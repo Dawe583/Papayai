@@ -62,6 +62,19 @@ Dvě kaskády, obě začínají lidskou položkou.
 | VIS-13 | medailon v kůži Surface | `etalon.css:3126`, `pohyb.css:3206`, `console.css:74`/`:210` | viz otázka 2 | měření na 402, obě kůže, `:hover` potvrzený | **volba vlastníka** |
 | ridic | obrazovka mimo nabídku | `preview/build.py:256`, `:371` | viz otázka 3 | `build` + klik v prohlížeči | **záměr není nikde napsaný** |
 
+> **Oprava 28. 9. 2026 k LI-22:** „aplikovat a zavolat `prirad_vlastnika('<mail>')`“
+> nestačí. Funkce (`supabase/migrations/20260926180000_vlastnictvi_dat.sql:497-531`)
+> doplňuje vlastníka na řádku 19 osobních tabulek, `li_accounts` a
+> `li_targets` (`:524-531`) a `li_leads.account` ani `li_companies.target`
+> neplní. Po migraci proto zůstanou nevidět 490 z 502 leadů (filtr je
+> `exists` přes `li_accounts`, `:612-626`, a 490 má `account is null`,
+> `produkcni-audit.md:20`) a všech 515 firem (filtr je `exists` přes
+> `li_targets`, `:634-647`, všech 515 má `target = null` a `li_targets` má
+> 0 řádků, `produkcni-audit.md:22` a `:43`), a funkce je neobnoví. Chybí tu
+> třetí lidský krok: co s 490 leady bez účtu a 515 firmami bez cíle. Počty
+> jsou zaznamenaný snímek auditu, ne živý dotaz. Viz `tasks/plan-1.0.2.md`,
+> Vlna 2 bod 2.5.
+
 ## Kandidáti z backlogu, které ledger nezná
 
 Všichni mají oporu v `docs/16-backlog.md`; žádný není vymyšlený. Většina je

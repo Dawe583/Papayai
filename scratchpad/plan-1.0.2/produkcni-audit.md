@@ -121,6 +121,22 @@ klienti         516 096 B  | kontakty 360 448 B | li_jobs/platby/li_actions/seod
 11. **`supabase_migrations.schema_migrations` není zdroj pravdy** — 26 řádků, poslední `20260923185337`, ale `dopln_vlastnika_cile`, trigger `vlastnik_cilu_pred_vlozenim` a `li_lead_to_job` v `public` existují.
 12. **Nasazení `20260926180000` schová celý dataset.** Podle `supabase/migrations/20260926180000_vlastnictvi_dat.sql:221-233` prázdný sloupec znamená „nevidí ho nikdo": 490 leadů bez `account` a 515 firem bez `target` by zmizelo oběma, dokud někdo nespustí `public.prirad_vlastnika('<mail>')` (sám soubor píší na `:46-54` a `:80-83`).
 
+> **Oprava 28. 9. 2026:** Věta „490 leadů bez `account` a 515 firem bez `target`
+> by zmizelo oběma, dokud někdo nespustí `public.prirad_vlastnika('<mail>')`“ je
+> ve dvou věcech nepřesná. **Za prvé** u `li_leads` nejde o prázdný vlastník na
+> řádku, ale o `exists` přes `li_accounts`
+> (`supabase/migrations/20260926180000_vlastnictvi_dat.sql:612-626`), a
+> `prirad_vlastnika` (`:497-531`) `li_leads.account` nikdy nezapisuje. Těch 490
+> leadů tedy po migraci neuvidí nikdo a nikdo je nepřidělí. Zbývajících 12
+> leadů má `account = 'max'` (`:21`) a ten jediný účet má vlastníka vyplněného
+> (`:93`), takže zůstanou vidět jen jeho vlastníkovi, druhému ne. **Za druhé**
+> všech 515 firem má `target = null` (`:22`), filtr jde přes `li_targets`
+> (`:634-647`) a tabulka má 0 řádků (`:43`). `prirad_vlastnika` přiřazuje
+> vlastníka jen řádkům `li_targets` (`:524-531`) a `li_companies.target`
+> nenaváže, takže firmy jsou po nasazení neviditelné oběma natrvalo a funkce
+> je neobnoví. Čísla jsou zaznamenaný snímek tohoto auditu, ne živý dotaz.
+> Opravená verze rozhodnutí je v `tasks/plan-1.0.2.md`, Vlna 2 bod 2.5.
+
 ## Co je potřeba udělat s daty
 
 | # | co | lidské rozhodnutí? |
@@ -137,6 +153,17 @@ klienti         516 096 B  | kontakty 360 448 B | li_jobs/platby/li_actions/seod
 | 10 | **`li_settings` zapisuje kdokoli z allowlistu** — migrace to vědomě nechává (`:180-195`) a volá to „vystavené řešení" | **Ano** |
 | 11 | **`docs/16-backlog.md:32-34` opravit** — `20260922010000` je aplikovaná | Ne |
 | 12 | **1,4 MB TOASTu v `li_leads`** ze surového textu profilu | Ne, ale je to růst DB |
+
+> **Oprava 28. 9. 2026 k řádku 9 tabulky výš:** „schová 502 leadů“ je špatně
+> počítáno i špatně pojmenováno. Viditelných nebude 502, ale 490 z 502 (490
+> mají `account is null`, `produkcni-audit.md:20`) a těch funkce
+> `prirad_vlastnika` neobnoví, protože `li_leads.account` nezapisuje
+> (`20260926180000:497-531`). U 515 firem je číslo správné, jen neodvratné:
+> filtr jde přes `li_companies.target` na `li_targets` (`:634-647`), všech 515
+> ho má `null` a `li_targets` je prázdná (`:22`, `:43`), a funkce přiřadí
+> vlastníka jen cílům (`:524-531`), ne firmám. Blokátor „zablokovaná na
+> `prirad_vlastnika`“ tedy nestačí: je potřeba dopředu rozhodnout, co s 490
+> leady bez účtu a 515 firmami bez cíle, a to je lidské rozhodnutí.
 
 ## Co jsem neměřil a proč
 

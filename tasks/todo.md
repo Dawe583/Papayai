@@ -98,6 +98,14 @@ hlášky je ale slovník databáze, ne člověka, a to je kandidát na opravu co
 
 **Co zůstává lidský krok:** `20260926180000` a `public.prirad_vlastnika`.
 
+> **Oprava 28. 9. 2026:** Vedle migrace a `prirad_vlastnika` chybí třetí
+> lidský krok: po `20260926180000` zůstanou nevidět 490 z 502 leadů a všech
+> 515 firem, protože filtr jde přes `li_accounts` a `li_targets` a funkce
+> (`20260926180000:497-531`, `:524-531`) `li_leads.account` ani
+> `li_companies.target` nezapisuje. Podrobně u položky LI-22 níž, počty jsou
+> zaznamenaný snímek `scratchpad/plan-1.0.2/produkcni-audit.md:20`, `:22`
+> a `:43`.
+
 ### Závěrečný manifest s novou bránou, 27. září 2026
 
 Po přidání brány `migrace-pg` běžel plný manifest znovu: **71 bran, 71 exit 0,
@@ -1900,6 +1908,19 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 - **Důkaz:** Sloupec vlastníka existoval jen na `li_accounts`, takže dnes si tři lidé v startupu navzájem viděli a přepisovali zakázky, platby, klienty, sliby, zápisy a návrhy. Protože vlastnictví nebylo, poslední zápis přepsal předchozí, a to pak vypadá jako „data se nenačetla“. `supabase/migrations/0015_li_schema.sql` má sloupec `account` na `li_leads`, `li_jobs` a `li_actions`, takže filtr přes účet je možný a Lov při tom nesmí přestat psát.
 - **Evidence:** LI-12, LI-13.
 - **Zbývá / omezení:** Migrace je v repu a otestovaná, ale **neaplikovaná**. Na tomto stroji není `supabase` CLI, žádné `supabase/.temp` a žádný `service_role` klíč; jediné přihlašovací údaje v repu jsou veřejný klíč v `preview/ucet.js:78-79`, a ten na všech 35 tabulkách vidí prázdno, protože RLS je odfiltruje. Nasazení a `prirad_vlastnika('<mail>')` musí udělat člověk. Klíč `service_role` nesmí přijít do chatu, do souboru v repu ani do CI logu; `docs/30-soukromi.md:90-104` zaznamenává, že repo je veřejné a uniklý klíč je aktivně skenovaná díra.
+
+- **Oprava 28. 9. 2026:** Řádek „Hotovo, když“ výše je nedostatečné, protože
+  `select public.prirad_vlastnika('<mail>')` nestačí vrátit nenulové číslo.
+  Filtr `li_leads` je `exists` přes `li_accounts`
+  (`supabase/migrations/20260926180000_vlastnictvi_dat.sql:612-626`) a 490
+  z 502 leadů má `account is null`, takže je po migraci neuvidí nikdo a
+  funkce (`:497-531`) jim účet nedoplní. Filtr `li_companies` je `exists` přes
+  `li_targets` (`:634-647`), všech 515 firem má `target = null` a `li_targets`
+  má 0 řádků, takže neuvidí je nikdo a funkce je neobnoví, protože přiřazuje
+  vlastníka jen řádkům `li_targets` (`:524-531`). Počty jsou zaznamenaný
+  snímek `scratchpad/plan-1.0.2/produkcni-audit.md:20`, `:22` a `:43`, ne
+  živý dotaz. Hotovo je teprve tehdy, když je i rozhodnuto, co s 490 leady
+  bez účtu a 515 firmami bez cíle. Viz `tasks/plan-1.0.2.md`, Vlna 2 bod 2.5.
 
 
 ### VIS-11 | Zkrácený zápis přechodu přepí pružinu medailonu doku v kůži Surface

@@ -1038,3 +1038,19 @@ v produkční databázi** a tlačítko „Make it a job“ na Leads už pracuje;
 v `tasks/todo.md`, oddíl „NASAZENÍ DO PRODUKCE, 27. září 2026“. Otevřené
 zůstává jen `20260926180000` a `prirad_vlastnika('<mail>')`, protože komu patří
 řádek, je lidské rozhodnutí, ne dotaz.
+
+> **Oprava 28. 9. 2026:** „Otevřené zůstává jen `20260926180000` a
+> `prirad_vlastnika('<mail>')`“ podhodnocuje rozsah lidského kroku. Funkce
+> (`supabase/migrations/20260926180000_vlastnictvi_dat.sql:497-531`) doplňuje
+> `owner_user_id` jen tam, kde je sloupec prázdný, a to na 19 osobních
+> tabulkách, `li_accounts` a `li_targets` (`:524-531`). `li_leads` ani
+> `li_companies` vlastníka na řádku nemají: filtr vede přes účet
+> (`:612-626`) a přes cíl (`:634-647`). Po migraci proto zůstanou nevidět
+> 490 z 502 leadů (490 mají `account is null`,
+> `scratchpad/plan-1.0.2/produkcni-audit.md:20`) a všech 515 firem (všech
+> 515 má `target = null` a `li_targets` má 0 řádků, `produkcni-audit.md:22`
+> a `:43`), protože funkce `li_leads.account` ani `li_companies.target`
+> nezapisuje. Počty jsou zaznamenaný snímek auditu, ne živý dotaz. Vedle
+> migrace a `prirad_vlastnika` je tedy třetí lidský krok: rozhodnout, jestli
+> se těm řádkům účet a cíl doplní, nebo se záměrně vyřadí. Viz
+> `tasks/plan-1.0.2.md`, Vlna 2 bod 2.5.

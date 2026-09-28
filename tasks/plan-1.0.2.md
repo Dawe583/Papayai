@@ -81,7 +81,7 @@ věci něco platit.
 | 2.2 | **NVIDIA API Trial ToS 4.3** zakazuje nahrávat osobní údaje identifikovatelné osoby. `lihunt/profile-research.js:38,68,110,118` posílá text cizího LinkedIn profilu do `integrate.api.nvidia.com`, totéž `li_nvidia_exchange` (`20260919260000:12,18`-`:20`). | smlouva je tvoje, ne kód | (a) vypnout výzkum profilu; (b) nechat a zapsat, že jsi to přijal; (c) posílat jen agregáty |
 | 2.3 | **490 `synx` řádků v `li_leads`**: patří do `li_leads`, nebo do vlastní tabulky? | mění to, co UI ukazuje a kolik to váží | (a) vlastní tabulka, (b) nechat, (c) smazat |
 | 2.4 | **`li_companies.target` a mrtvé tlačítko**: má se `target` vůbec plnit, nebo se má přepsat podmínka v `li_lead_to_job`? | u `services` lovu cíle neexistují, takže podmínka je v tomto režimu nedosažitelná | (a) plnit `target` i u starých firem; (b) zrušit třetí kontrolu v `li_lead_to_job`; (c) UI tlačítko schovat, když akce nemůže projít |
-| 2.5 | **Oddělení dat (`LI-22`)**: nasazení `20260926180000` **schová celý dataset** — prázdný vlastník znamená „nevidí ho nikdo“, takže 502 leadů a 515 firem zmizí oběma, dokud neproběhne `prirad_vlastnika('<mail>')`. `service_role` nesmí do chatu ani do repa. | komu patří 462 klientů, 2 zakázky a 12 plateb, je lidské rozhodnutí | (a) nejprve `prirad_vlastnika` pro oba, pak migrace; (b) migraci odložit |
+| 2.5 | **Oddělení dat (`LI-22`)**: nasazení `20260926180000` **schuje 490 leadů a 515 firem oběma, ostatní data přetrví**. `li_leads` se filtruje přes účet (`20260926180000:612-626`), takže **490 z 502 leadů zmizí oběma natrvalo**: `prirad_vlastnika` (`:497-531`) doplňuje `owner_user_id` jen tam, kde je prázdný, a `li_leads.account` vůbec nezapisuje. Zbývajících 12 leadů má `account = 'max'`, ten jediný účet má vlastníka vyplněného, takže zůstanou vidět jen jemu. `li_companies` se filtruje přes cíl (`:634-647`), všech 515 firem má `target = null` a `li_targets` je prázdná, takže **zmizí oběma natrvalo a `prirad_vlastnika` je neobnoví**, protože přiřazuje vlastníka jen řádkům `li_targets` (`:524-531`). Počty 502, 490, 12, 515 a 0 jsou zaznamenaný snímek `produkcni-audit.md`, ne živý dotaz. `service_role` nesmí do chatu ani do repa. | komu patří 462 klientů, 2 zakázky a 12 plateb, je lidské rozhodnutí, a stejně tak co s 490 leady bez účtu a 515 firmami bez cíle, protože RPC je neobnoví | (a) nejprve `prirad_vlastnika` pro oba, pak migrace; (b) před nasazením doplnit `li_leads.account` a navázat `li_companies.target` na cíl, jinak ty dva soubory zůstanou nevidět natrvalo; (c) 490 leadů a 515 firem záměrně karanténit, třeba mimo RLS nebo do vlastní tabulky, a vzdát se jich; (d) migraci odložit |
 | 2.6 | **`li_settings` zapisuje kdokoli z allowlistu** (`96b-automation-management.js:243` píše `hunt_account` i `hunt_config` celé, `:68`-`:70` čtyři `autopilot_*` klíče). David může přepsat lov Maxovi. Migrace to vědomě nechává a volá to „vystavené řešení“ | dvě osoby, dvě konfigurace | (a) vlastník per účet; (b) zůstane sdílené a zapsané |
 | 2.7 | `VIS-13` medailon v kůži Surface, záměr u obrazovky `ridic`, vizuální smlouva `PLN-02` pro 43 ploch | viz `backlog-triage.md` §Otázky 1–3 | viz tam |
 
@@ -123,8 +123,18 @@ obrazovka nechybí“** — to je pravda o souborech a nepravda o tom, co backlo
 
 - Migrace `20260926190000`, `20260926200000` a `20260927010000` jsou **v produkci**
   od 27. září 2026, ověřené dotazy i rollbackem.
-- `20260926180000` se **neaplikuje**, dokud `prirad_vlastnika` nerozhodne, komu
-  patří 502 leadů a 515 firem.
+- `20260926180000` se **neaplikuje**, dokud se nerozhodne komu patří 462
+  klientů, 2 zakázky a 12 plateb, **a dokud se nerozhodne, co s 490 leady
+  bez `account` a 515 firmami bez `target`**: po migraci je neuvidí nikdo
+  a `prirad_vlastnika` je neobnoví. Důkaz: filtr `li_leads` je `exists`
+  přes `li_accounts` (`20260926180000:612-626`) a 490 z 502 leadů má
+  `account is null` (`produkcni-audit.md:20`), filtr `li_companies` je
+  `exists` přes `li_targets` (`:634-647`) a všech 515 firem má
+  `target = null`, když `li_targets` má 0 řádků (`produkcni-audit.md:22`,
+  `:43`). Samotná funkce (`:497-531`) `li_leads.account` ani
+  `li_companies.target` nezapisuje, vlastníka doplňuje jen 19 osobním
+  tabulkám, `li_accounts` a `li_targets` (`:524-531`). Počty jsou zaznamenaný
+  snímek auditu, ne živý dotaz. Viz Vlna 2 bod 2.5.
 - Veřejný signup zůstává fail-closed.
 - `VIS-11` je opravené podle smlouvy materiálu, `VIS-12` opravené včetně návratu
   čtyř obrazovek LinkedInu do nabídky a brány `projdi`, která teď čte
