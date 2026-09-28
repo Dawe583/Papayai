@@ -1648,6 +1648,45 @@
 .q-vypinac[aria-checked="true"] { background: var(--akcent); }
 .q-vypinac[aria-checked="true"]::before { transform: translateX(16px); }
 
+/* HIG, materials, doslovne: "The primary exception to this is for
+   controls in the content layer with a transient interactive element
+   like sliders and toggles; in these cases, the element takes on a
+   Liquid Glass appearance to emphasize its interactivity when a person
+   activates it."
+   https://developer.apple.com/design/human-interface-guidelines/materials
+
+   Tohle v repu chybelo. Prepinac byl v obou stavech stejny barevny
+   valcek, takze zapnuti skla v Nesettings nemalo na prepinacich zadny
+   viditelny dusledek a uzivatel hlasi, ze sklo "vubec nefunguje".
+   Sklo se sice zapnulo, ale pouze na jedne ploše v cele aplikaci.
+
+   Jen ve stavu zapnutem, protoze HIG rika "when a person activates
+   it". Vypnuty prepinac zustava standardni material, jinak by sklo
+   lezelo na kazdem prepinaci v seznamu a to je presne ten prislus,
+   ktery HIG zakazuje: "Limit these effects to the most important
+   functional elements in your app."
+
+   !important je tu schvalne: preview/pohyb.css ma
+   `.plochy * { box-shadow: none !important }`, takze LG stin bez
+   !important neprojde. Stejne to resi i zbytek liquid-vrstva.css. */
+body.plochy.liquid .q-vypinac[aria-checked="true"] {
+  background: var(--akcent) !important;
+  border: 1px solid var(--lg-glass-border) !important;
+  border-top-color: var(--lg-glass-highlight) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-sm)) saturate(var(--lg-saturate-soft)) !important;
+  backdrop-filter: blur(var(--lg-blur-sm)) saturate(var(--lg-saturate-soft)) !important;
+  box-shadow: var(--lg-shadow-sm) !important;
+}
+/* Barva stopy zůstává akcentová. Pokus s bílou výplní skla tady prokázal,
+   že výplň na stopě zabilo signál zapnutí: zapnutý a vypnutý přepínač
+   pak vypadaly stejně a lišily se jen polohou knoflíku, takže stav nesl
+   jediný znak místo dvou. HIG, color: "When you need to emphasize a
+   primary action, consider tinting the glass." */
+body.plochy.liquid .q-vypinac[aria-checked="true"]::before {
+  background: var(--lg-text-primary) !important;
+  box-shadow: none !important;
+}
+
 /* ============================================================
    ZAŠKRTÁVÁTKO A PŘEPÍNAČ. .q-zatrzitko, .q-radio
 

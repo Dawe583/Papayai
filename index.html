@@ -3490,6 +3490,18 @@ background-image: radial-gradient(var(--plocha-4) 0 1.5px, transparent 1.5px);
 }
 .q-vypinac[aria-checked="true"] { background: var(--akcent); }
 .q-vypinac[aria-checked="true"]::before { transform: translateX(16px); }
+body.plochy.liquid .q-vypinac[aria-checked="true"] {
+  background: var(--akcent) !important;
+  border: 1px solid var(--lg-glass-border) !important;
+  border-top-color: var(--lg-glass-highlight) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-sm)) saturate(var(--lg-saturate-soft)) !important;
+  backdrop-filter: blur(var(--lg-blur-sm)) saturate(var(--lg-saturate-soft)) !important;
+  box-shadow: var(--lg-shadow-sm) !important;
+}
+body.plochy.liquid .q-vypinac[aria-checked="true"]::before {
+  background: var(--lg-text-primary) !important;
+  box-shadow: none !important;
+}
 .q-zatrzitko,
 .q-radio {
   position: relative;
