@@ -114,6 +114,8 @@ const BRANY = [
     co: 'izolovany PostgreSQL v PGlite: RPC zpetneho vyhledavani a odvozeneho outreachu odvozene ze zdroje; padne, kdyz se vysledek da ziskat z klienta, nebo kdyz se klic vraci bez vlastnictvi uctu' },
   { klic: 'li-backend-secrets', prikaz: 'node', skript: 'supabase/tests/li-backend-secrets.cjs', potrebuje: ['@electric-sql/pglite'], argumenty: ['supabase/tests/li-backend-secrets.cjs'],
     co: 'izolovany PostgreSQL v PGlite: zapisy tajemstvi jen vlastnikem, prohlizec nic neprecte, stav jen pravda nepravda, prazdna hodnota neprepise; padne, kdyz se klic vrati prohlizeci, nebo kdyz zapise kdokoli z allowlistu' },
+  { klic: 'li-discovery-sestaveni', prikaz: 'node', skript: 'supabase/tests/li-discovery-sestaveni.cjs', argumenty: ['supabase/tests/li-discovery-sestaveni.cjs'],
+    co: 'cisty klon: vyhodi gitignorovany worker.js, pusti build.mjs a overi, ze se zase vytvori, ze index.ts na nej ukazuje a ze porad stoji gitignore; padne, kdyz je z cisteho klonu Edge Function nenasaditelna, coz dosud nikdo neslozil' },
   { klic: "workspace-guard-safety", prikaz: "python3", argumenty: ["supabase/tests/workspaces/test_safety.py"], co: "source: ruceni bez PostgreSQL a bez site, bezpecnostni routovani guardu; padne, kdyz guard pusti zapis, ktery ma zustat jen cteni" },
   { klic: "retired-edge", prikaz: "deno", skript: "supabase/functions/lovec-hunt/nasucho_test.ts",
     argumenty: ["test", "--config", "supabase/functions/lovec-hunt/deno.json", "supabase/functions/lovec-hunt/nasucho_test.ts"],
