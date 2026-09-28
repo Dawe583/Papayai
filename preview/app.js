@@ -122,6 +122,21 @@ window.Etalon = window.Etalon || {};
   function O() { return window.Etalon.obrazovky || {}; }
   function MODULY() { return D.MODULY; }
 
+  /** Text, který do HTML přichází z dat, je značka, dokud ho neprojde
+      tady. '&' musí být první, jinak by se entity, které vznikly tady,
+      uneskovaly podruhé. Uvozovka ' je tu vedle " schválně: moduly
+      skládají atributy jednoduchými uvozovkami stejně jako dvojitými,
+      takže text s apostrofem by jinak vyskočil z atributu. &#39; se
+      kreslí jako ', tedy u textu se na obrazovce nic nemění. */
+  function esc(t) {
+    return String(t)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   // ============================================================
   // STŮL
   //
@@ -403,9 +418,6 @@ window.Etalon = window.Etalon || {};
     var id = 'ucet-nabidka-' + (pohled || 'x');
     // Text v atributu i v obsahu prochází escapem: jméno i adresa jsou
     // data člověka, ne značka.
-    function esc(t) {
-      return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-    }
     var inicialy = esc(jmeno.trim().charAt(0).toUpperCase() || 'M');
     return '<div class="q-ucet bok-ucet">' +
       '<button type="button" class="q-ucet-spoust q-karta" data-otevre="#' + id + '"' +
@@ -1418,10 +1430,14 @@ window.Etalon = window.Etalon || {};
     // Instance plynulosti se musí zničit dřív, než innerHTML její plochu
     // vyhodí z dokumentu. Plachta obsah přepisuje při každém otevření.
     Plynule.vypniDesku();
+    // Nadpis plochy je text, ne značka. Do plachty jde i hodnota z dat
+    // ('Update ' + word.slovo na Radaru), takže se umyje tady, na
+    // jednom místě, a volající posílá surovou hodnotu. Obsah pod ním
+    // je HTML zadávaný záměrně, ten se týká jiného pravidla.
     plocha.innerHTML =
       '<i class="uchyt"></i>' +
       '<div class="stage">' +
-      '<span class="lbl mt3" id="plocha-nadpis">' + nadpis + '</span>' +
+      '<span class="lbl mt3" id="plocha-nadpis">' + esc(nadpis) + '</span>' +
       '<div class="telo mt3">' + (obsahHtml || '') + '</div>' +
       '</div>';
     plocha.classList.add('on');
@@ -1515,9 +1531,13 @@ window.Etalon = window.Etalon || {};
     // Řádek výběru je div, ne tlačítko, protože vystouplý materiál by
     // z desky udělal seznam předmětů. Roli a tabulátor proto dostane
     // rovnou tady, aby se dalo vybírat i klávesnicí.
+    // Řádek umývá text sám, jako plachta nadpis. Volající tedy posílá
+    // surovou hodnotu a nemusí volat esc() dvacet pětkrát na dvou
+    // místech, kde se to snadno zapomene. Kdo sem posle už escapovaný
+    // text, ten uvidí entitu v entitě, tedy &amp;amp; místo &.
     seznam.innerHTML = polozky.map(function (p, i) {
-      return '<div class="row" role="button" tabindex="0" data-i="' + i + '"><span class="k">' + p.nadpis + '</span>' +
-        (p.pod ? '<span class="v muted">' + p.pod + '</span>' : '') + '</div>';
+      return '<div class="row" role="button" tabindex="0" data-i="' + i + '"><span class="k">' + esc(p.nadpis) + '</span>' +
+        (p.pod ? '<span class="v muted">' + esc(p.pod) + '</span>' : '') + '</div>';
     }).join('') || '<div class="txt muted mt2">Nothing to choose from.</div>';
     // Řádky se do seznamu sypou po sobě, ne najednou. Deska si příchod
     // sama nenasadila, protože nese jediný kus, takže je to tady.
