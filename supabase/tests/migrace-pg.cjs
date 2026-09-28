@@ -27,7 +27,7 @@
  * Použití: node supabase/tests/migrace-pg.cjs
  */
 'use strict';
-const { execFileSync, spawnSync } = require('node:child_process');
+const { execFileSync, spawnSync, spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -36,6 +36,7 @@ const root = path.resolve(__dirname, '..', '..');
 const migrace = path.join(root, 'supabase', 'migrations');
 const shim = path.join(__dirname, 'pg-shim.sql');
 const dukaz = path.join(__dirname, 'pg-dukaz.sql');
+const dukazRozpoctu = path.join(__dirname, 'pg-rozpocet-serazene.sql');
 const data = path.join(os.tmpdir(), 'papayai-pg-data-' + process.pid);
 const sock = path.join(os.tmpdir(), 'papayai-pg-' + process.pid);
 const port = 55432 + (process.pid % 500);
@@ -83,9 +84,55 @@ const BEZ_ROZSIRENI = /^\s*create extension[^;]*(pg_cron|pg_net)[^;]*;/;
 // byt: staré migrace -> data odpovídající běžícímu datovci -> až pak dvě
 // nové, protože přesně tak to vypadá u Supabase. Kdyby se pustily ve smyce,
 // nestihly by data a poslední krok by neověřoval přesun, který má ověřovat.
-const NOVE = ['20260926190000_li_hunt_po_uctatech.sql', '20260926200000_lead_na_zakazku.sql', '20260927020000_li_rozpocet.sql'];
+const NOVE = ['20260926190000_li_hunt_po_uctatech.sql', '20260926200000_lead_na_zakazku.sql', '20260927020000_li_rozpocet.sql', '20260927150000_li_rozpocet_serazene.sql'];
 let soubory = 0;
 let nasazeno = 0;
+// Dve nezavisla spojeni: druhe musi skutecne cekat na advisory zamek
+// prvniho. Druhy beh kombinuje stary primy vloz a RPC bez uctu.
+async function soubeh(mesic, prvni, druhy, primo = false) {
+  const sqlA = primo
+    ? `insert into public.li_search_usage(account,source,month,credits) values (${prvni},'serper','${mesic}',100);`
+    : `select public.li_record_search_usage(${prvni},'serper','${mesic}',100);`;
+  const sqlB = `select public.li_record_search_usage(${druhy},'serper','${mesic}',1);`;
+  const a = spawn('psql', Q('-X', '-A', '-t'), { stdio: ['pipe', 'pipe', 'pipe'] });
+  let vysledekA = '', chybaA = '';
+  a.stdout.on('data', chunk => { vysledekA += chunk; });
+  a.stderr.on('data', chunk => { chybaA += chunk; });
+  a.stdin.write('set role service_role;\nbegin;\n' + sqlA + "\nselect 'ZAMEK_DRZEN';\n");
+  let b;
+  try {
+    for (let n = 0; n < 100 && !vysledekA.includes('ZAMEK_DRZEN'); n++)
+      await new Promise(resolve => setTimeout(resolve, 20));
+    if (!vysledekA.includes('ZAMEK_DRZEN')) throw new Error('prvni transakce nedrzi zamek: ' + chybaA);
+    b = spawn('psql', Q('-X', '-A', '-t', '-c', 'set role service_role; ' + sqlB), { stdio: ['ignore', 'pipe', 'pipe'] });
+    let chybaB = '';
+    b.stderr.on('data', chunk => { chybaB += chunk; });
+    const dokonceniB = new Promise(resolve => b.on('close', resolve));
+    let ceka = false;
+    for (let n = 0; n < 100; n++) {
+      const probe = psql(Q('-A', '-t', '-c',
+        "select count(*) from pg_stat_activity where wait_event='advisory' and query like '%li_record_search_usage%' and pid <> pg_backend_pid()"));
+      if (Number(probe.trim()) > 0) { ceka = true; break; }
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    if (!ceka) throw new Error('druha transakce necekala na mesicni zamek: ' + chybaB);
+    const dokonceniA = new Promise(resolve => a.on('close', resolve));
+    a.stdin.end('commit;\n');
+    const kodB = await dokonceniB;
+    const kodA = await dokonceniA;
+    if (kodA !== 0 || kodB === 0 || !chybaB.includes('Mesicni rozpocet placeneho hledani vycerpan'))
+      throw new Error('soubeh neocekavane vysel: A=' + kodA + ' B=' + kodB + ' ' + chybaA + ' ' + chybaB);
+    const utraceno = Number(psql(Q('-A', '-t', '-c',
+      `select coalesce(sum(credits),0) from public.li_search_usage where month='${mesic}'`)).trim());
+    if (utraceno !== 100) throw new Error('po soubehu utraceno ' + utraceno + ' misto 100');
+    console.log('PASS  soubeh ' + mesic + ': druha transakce cekala na zamek a po potvrzeni prvni prekroceni odmitla');
+  } finally {
+    if (a.exitCode === null) a.kill();
+    if (b && b.exitCode === null) b.kill();
+  }
+}
+
+(async () => {
 try {
   // Socketový adresář musí existovat dřív, než se server startuje; jinak
   // server vypíše "could not create lock file" a nepohne se.
@@ -133,6 +180,13 @@ try {
   for (const r of pady.concat(chyby)) throw new Error(r.replace(/^psql:[^ ]+ /, ''));
   if (seli.length < 20) throw new Error('cekalo se nejmene 20 potvrzeni, prislo ' + seli.length);
   for (const r of seli) console.log(r);
+  const nove = spawnSync('psql', Q('-f', dukazRozpoctu), { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  if (nove.status !== 0) throw new Error(String(nove.stderr).split('\n').find(r => r.includes('ERROR')) || 'novy dukaz SQL selhal');
+  const noveRadky = String(nove.stderr).split('\n').map(r => r.replace(/^.*NOTICE:\s*/, '')).filter(r => r.startsWith('PASS  '));
+  if (noveRadky.length < 7) throw new Error('novy dukaz SQL nema sedm potvrzeni: ' + noveRadky.length);
+  for (const r of noveRadky) console.log(r);
+  await soubeh('2026-12', "'ucet-a'", "'ucet-a'");
+  await soubeh('2027-01', 'null', "'ucet-a'", true);
   console.log('migrace ' + nasazeno + ' z ' + soubory + ' na skutecnem PostgreSQL, potvrzeni ' + seli.length + ', pad ' + pady.length);
 } catch (e) {
   cleanup();
@@ -140,3 +194,4 @@ try {
   process.exit(1);
 }
 cleanup();
+})().catch(e => { cleanup(); console.error('migrace-pg: ' + String(e.message || e)); process.exitCode = 1; });

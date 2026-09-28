@@ -37,18 +37,16 @@ enough. Registered under `prime/brany.js`:
 | `li-delete-guard` | `li-delete-guard-policy-scope.cjs` | the delete guards on `li_accounts` and `li_leads` |
 | `li-hunt-uctaty` | `li-hunt-po-uctatech.cjs` | `20260926190000`: hunt state keyed by account, `hunt_enabled` as the permission, and `lihunt/beh.js` reading and writing only the hunted account's row |
 | `lead-na-zakazku` | `lead-na-zakazku.cjs` | `20260926200000`: `li_lead_to_job` as one transaction, and the UI in `preview/moduly/96-lautomation.js` reporting only what the server confirmed |
-| `li-rozpocet` | `li-rozpocet.cjs` | `20260927020000`: the monthly paid-search credit limit enforced in the database. Falls when the function does not read `li_settings.linkedin_search_monthly`, does not compare against it, refuses only after the insert, is reachable by `public`, `anon` or `authenticated`, leaves direct inserts open for `service_role`, or when `lihunt/` writes to `li_search_usage` itself instead of calling `li_record_search_usage`. Runs the real `lihunt/beh.js` against an in-memory database with the same rule: under the limit it records and returns the remainder, over the limit it refuses and nothing lands in the table, and an exhausted month sends zero paid requests. 20 mutated copies in a temporary directory must all fail it. |
-| `migrace-pg` | `migrace-pg.cjs` | **all 46 migrations on a real PostgreSQL**, not on text: it starts its own cluster in a temporary directory, runs every migration in order, seeds data that matches a running database, applies the three new migrations on top of it, and asserts 49 things about behaviour, the newest 24 of them about the credit limit. It then stops and deletes the cluster. Measured on PostgreSQL 17.11: 46/46 migrations, 49/49 assertions. Without `initdb` on the machine it prints `SKIP` with the reason and exits 0, because a silent green would be a lie; everything else is red. |
+| `li-rozpocet` | `li-rozpocet.cjs` | Historical static and in-memory contract for `20260927020000`. It intentionally verifies why direct `service_role` INSERT was retained for the deployed older Edge worker; the new migration is exercised by the real-Postgres gate below, not by changing this historical contract. |
+| `migrace-pg` | `migrace-pg.cjs` | Starts an isolated local PostgreSQL cluster, applies migrations with fixtures before the four staged migrations, then runs 49 original assertions, nine new ledger assertions in `pg-rozpocet-serazene.sql`, and two real two-session races. Both races require observing the second backend wait on the month advisory lock, then assert that only 100 credits are persisted and the second request is refused. One race uses two RPCs; the other uses a direct NULL-account INSERT followed by an account RPC. No production database is contacted. Without `initdb`, the gate prints `SKIP` and exits 0. |
 
-`migrace-pg` needs three files beside it: `pg-shim.sql` (the parts of the
-Supabase platform a bare PostgreSQL does not have: the `anon` and
-`authenticated` roles, the `auth` schema with `auth.uid()`, `auth.role()` and
-`auth.jwt()`, the allowlist table, `vault`, `net` and `cron.schedule`),
-`pg-data.sql` (three accounts with three owners, three targets, two companies,
-two leads and a hunt that has already run) and `pg-dukaz.sql` (the 49
-assertions). The only edit made to the migrations themselves is that the two
-`create extension` lines for `pg_cron` and `pg_net` are dropped, because a bare
-PostgreSQL has no such extensions; the line that does it is in the gate.
+`migrace-pg` uses `pg-shim.sql` for Supabase-specific roles and services,
+`pg-data.sql` for isolated fixture rows, `pg-dukaz.sql` for the original 49
+assertions, and `pg-rozpocet-serazene.sql` for the new credit-limit assertions.
+The harness removes only the two `create extension` lines for `pg_cron` and
+`pg_net`, which are unavailable in bare PostgreSQL. Tests do not exercise
+PostgREST, deployed Edge versions or production permissions; they prove the
+database functions and triggers against actual PostgreSQL sessions.
 
 What this gate proves that reading text cannot: the plpgsql compiles, `setval`
 and `on conflict (account) where account is not null` behave as the text says,
