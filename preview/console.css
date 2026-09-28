@@ -228,7 +228,12 @@ body.app.plochy .s-nabidka .mod .telo { min-width:0; flex:1; }
 body.app.plochy .s-nabidka .mod .znak { margin:0; flex:0 0 24px; min-width:24px; height:24px; }
 body.plochy.plochy .s-nabidka .mod .znak svg { width:24px; height:24px; padding:0; box-sizing:border-box; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; color:inherit; filter:none; transform:none; }
 body.plochy.plochy .s-nabidka .mod .znak svg :is(path,circle,line,polyline,rect) { fill:none; stroke:currentColor; }
-body.app.plochy .s-nabidka .mod .q-odznak > i.znak { min-width:16px; width:auto; height:16px; min-height:16px; font-size:10px; line-height:16px; padding:0 3px; }
+/* Odznak v dlaždici hlavní nabídky. 10 bodů je 1 bod pod Apple laťkou
+   pro iOS a iPadOS (11 pt, 03-typography.md 1.1), proto --t6, tedy
+   12 bodů. Výška 16 bodů a proklad 16 bodů zůstávají, takže poměr se
+   zmenší z 1,6 na 1,33, což je přesně Apple Caption 1. Změřeno
+   staticky, viz 03-typography.md krok 1. */
+body.app.plochy .s-nabidka .mod .q-odznak > i.znak { min-width:16px; width:auto; height:16px; min-height:16px; font-size:var(--t6); line-height:16px; padding:0 3px; }
 body.plochy .s-nabidka .mod .q-odznak { min-height:24px; }
 body.app.plochy .s-nabidka .najezd .mods .mod { animation:none !important; will-change:auto; }
 body.plochy .s-auto .aut-rules > h2 { line-height:1.4; }

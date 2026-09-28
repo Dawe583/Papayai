@@ -1648,12 +1648,12 @@
 .q-vypinac[aria-checked="true"] { background: var(--akcent); }
 .q-vypinac[aria-checked="true"]::before { transform: translateX(16px); }
 
-/* HIG, materials, doslovne: "The primary exception to this is for
-   controls in the content layer with a transient interactive element
-   like sliders and toggles; in these cases, the element takes on a
-   Liquid Glass appearance to emphasize its interactivity when a person
-   activates it."
-   https://developer.apple.com/design/human-interface-guidelines/materials
+/* HIG, materials, doslovne: "An exception to this is for controls in
+   the content layer with a transient interactive element like sliders
+   and toggles; in these cases, the element takes on a Liquid Glass
+   appearance to emphasize its interactivity when a person activates
+   it."
+   https://developer.apple.com/design/human-interface-guidelines/materials#Liquid-Glass
 
    Tohle v repu chybelo. Prepinac byl v obou stavech stejny barevny
    valcek, takze zapnuti skla v Nesettings nemalo na prepinacich zadny
@@ -2334,7 +2334,20 @@ body.plochy.liquid .q-vypinac[aria-checked="true"]::before {
 .q-osa-radek { display: flex; gap: 12px; }
 .q-osa-sloupec { display: flex; flex-direction: column; align-items: center; flex: none; width: 12px; }
 .q-osa-bod { width: 12px; height: 12px; margin-top: 5px; border-radius: var(--r-plny); background: var(--plocha-4); flex: none; }
-.q-osa-radek.ted .q-osa-bod { background: var(--akcent); }
+/* TVAR NA OSE, NE JEN BARVA. accessibility#Vision: "Offer visual
+   indicators, like distinct shapes or icons, in addition to color",
+   color#Inclusive-color: "be sure to provide the same information in
+   alternative ways". Osu kresli preview/moduly/40-obchod.js:656 a :661
+   a preview/moduly/72-github.js:1407 a :1427, řádek nese popisek a žádný
+   aria-label, takže barva byla jediný nosič stavu. Nejnovější stopa
+   (třída ted) je od teď prstenec, ne plná tečka.
+
+   SLOVNÍK TVARŮ JE STEJNÝ JAKO U ZNAČEK DRUHU TERMÍNU
+   (preview/screens/24-terminy.html:392-409, kde se tvaruje v hraně a
+   v ořezu a nikdy stínem): kruh, prstenec, čtverec, trojúhelník. Čísla
+   jsou ta stejná jako u termínů, jen na 12 bodech místo pěti.
+   border-box je z etalon.css:1722, takže prstenec má vně 12 bodů. */
+.q-osa-radek.ted .q-osa-bod { background: none; border: var(--w-s) solid var(--akcent); }
 .q-osa-cara { flex: 1; width: var(--w-s); background: var(--rule-d); margin: 4px 0; }
 .q-osa-obsah { padding-bottom: var(--s2); min-width: 0; }
 .q-osa-obsah .cas { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
@@ -4630,7 +4643,21 @@ body.plochy .q-segmenty-jezdec {
 /* ===== DELENY VOLIC, VELIKOSTI. .q-segmenty =====
    Velky pro zahlavi (48), maly pro nastroje (32). Ikona s mezerou 6. */
 .q-segmenty.velke .q-segment { min-height: 48px; padding: 0 20px; font-size: var(--t4); }
-.q-segmenty.male .q-segment { min-height: 32px; padding: 0 10px; font-size: var(--t6); }
+.q-segmenty.male .q-segment { position: relative; min-height: 32px; padding: 0 10px; font-size: var(--t6); }
+/* CÍL DOTYKU MALÉHO SEGMENTU. Kresba má 32 bodů, prst dostane
+   --dotyk pseudoprvkem, přesně jako u .q-utrzek-kopie, .q-den a
+   .q-toggle v tomhle souboru. Hodnota je --dotyk, tedy 44 podle
+   Buttons, "a button needs a hit region of at least 44x44 pt"
+   (06-components.md krok 1). position: relative je na .q-segment
+   proto, aby se pseudoprvvek počítal od středu segmentu a ne od
+   nějakého předka venku.
+
+   OTEVŘENÁ VĚC, BRÁNA TO ZMĚŘÍ. .q-segmenty má overflow: hidden
+   (výše v tomhle oddílu), takže svislou část pseudoprvku ořízne hrana
+   skupiny. Zápis je stejný jako u ostatních rodin, které ořez nemají;
+   jestli má být svislý cíl opravdu 44, musí se to rozhodnout na
+   .q-segmenty, ne tady. Změřeno zatím jen staticky, bez prohlížeče. */
+.q-segmenty.male .q-segment::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--dotyk); height: var(--dotyk); transform: translate(-50%, -50%); }
 .q-segment { display: inline-flex; align-items: center; gap: 6px; }
 
 /* ===== BOCNICE, PATA. .q-bocnice-pata =====
@@ -4744,13 +4771,32 @@ body.plochy .q-segmenty-jezdec {
   clip-path: inset(-1000px 0);
 }
 .q-svih-akce { position: absolute; right: 0; top: 0; bottom: 0; display: flex; border-radius: inherit; }
-.q-svih-akce button { width: 64px; color: #fff; font-size: var(--t5); }
+.q-svih-akce button { width: 64px; font-size: var(--t5); }
 .q-svih-akce button:last-child {
   border-start-end-radius: inherit;
   border-end-end-radius: inherit;
 }
-.q-svih-akce button.uspech { background: var(--uspech); }
-.q-svih-akce button.pozor { background: var(--pozor); }
+/* TUŠ NA PLNÉ STAVOVÉ PLOŠCE NENÍ #fff A NENÍ V UNIVERSÁLNÍM PŘÍKLADU
+   #000. Bielá proti --uspech v Noci (surface.css:129, #e5e5e5) měří
+   1,26:1 a je to jediné podkročení pod 3:1 v celém měření
+   (05-accessibility.md, nález 3.5a). Naopak --uspech-tuz a --pozor-tuz
+   jsou natvrdo #000000 (knihovna.css:141-143) a proti --uspech v Dni
+   (#303030, surface.css:117) by daly 1,59:1, tedy by je vyměnilo za
+   jiný pokles. Token tuše, který se v obou kuzích převrátí, je v
+   slovníku jediný: --akcent-tuz (etalon.css:563, popis "contrastText").
+
+   NAMĚŘENO 28. září 2026, vzorec WCAG 2.2 na hodnotách výše:
+   Dni bílá na #303030 13,20:1 a na #181818 17,76:1; Noc složená
+   rgba(0, 0, 0, 0.87) na #e5e5e5 13,27:1 a na #ffffff 16,07:1.
+   Všechny čtyři nad laťkou 4,5:1.
+
+   TUŠ JDE NA STAVOVÉ TLAČÍTKO, NE NA VŠECHNY. Absolutní bílá byla na
+   obecném selektoru, a proto ji nesou i .klidna a .tichy, které plochu
+   stavovou nemají a stojí na podkladu řádku. Bez ní zdědí tuš řádku,
+   která se v obou kuzích převrátí sám. .tichy má vlastní zápis na
+   preview/screens/24-terminy.html:314-317. */
+.q-svih-akce button.uspech { background: var(--uspech); color: var(--akcent-tuz); }
+.q-svih-akce button.pozor { background: var(--pozor); color: var(--akcent-tuz); }
 /* ŘÁDEK MÁ SVOU ZEM, JINAK ÚKONY PROSVÍTAJÍ POŘÁD. Úkony leží absolutně
    UVNITŘ obalu (right: 0), takže je ořez nikdy neschová: schovat je může
    jedině řádek, který přes ně leží. .q-polozka má ale background: none
@@ -4838,11 +4884,16 @@ body.plochy .q-svih-obsah {
 
 /* ===== OSA KOMPAKTNI A KARTY. .q-osa =====
    Kompaktni ma cas v radku udalosti, karty nesou obrysovou kartu.
-   Stavove body: uspech zeleny, varovani oranzovy. */
+   Stavove body: uspech zeleny ctverec, varovani oranzovy trojuhelnik. */
 .q-osa.kompaktni .q-osa-obsah .co { display: flex; gap: 8px; align-items: baseline; }
 .q-osa.kompaktni .cas { margin-left: auto; flex: none; }
-.q-osa .q-osa-bod.uspech { background: var(--uspech); }
-.q-osa .q-osa-bod.varovani { background: var(--varovani); }
+/* TVAR DRŽÍ TRETÍ STAV OSE, BARVA UŽ NENÍ JEDINÁ. Totéž slovo jako
+   u bodu ted výš, taž jen čtverec a trojúhelník, převzaté z pěti
+   bodových značek v preview/screens/24-terminy.html:407 a :409:
+   zaoblení var(--w-s) a ořez polygon(50% 0, 100% 100%, 0 100%).
+   Barva zůstává druhá zpráva, ne jediná. */
+.q-osa .q-osa-bod.uspech { background: var(--uspech); border-radius: var(--w-s); }
+.q-osa .q-osa-bod.varovani { background: var(--varovani); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .q-osa.karty .q-osa-obsah { padding-bottom: 12px; }
 .q-osa.karty .q-karta { margin: 0; }
 .q-osa.karty .nadpis { display: block; font-size: var(--t5); font-weight: 500; }

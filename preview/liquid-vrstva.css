@@ -250,6 +250,63 @@ body.plochy.liquid .q-fab {
      drzet sama sebe, jinak plna plocha splyne se zemi pod sebou. */
 }
 
+/* ------------------------------------------------------------
+   VYNUCENE BARVY PROHLIZECE. Posledni brana, ne reseni.
+
+   NAMERENO 28. zari 2026 (05-accessibility.md, nalez 3.3a): pod
+   samotnym forced-colors: active si sklo drzelo pruhlednost
+   rgba(255, 255, 255, 0.6) i rozostreni blur(24px) saturate(1.6)
+   a hranici 1px rgb(0, 0, 0), protoze tenhle soubor blok
+   forced-colors nemel vubec a v kombinaci body.plochy.liquid
+   vyhrala sklena vrstva. Sklo je material a material ma v tomhle
+   rezimu mit hranu, ne pruhledny film.
+
+   PROCHAZI SE PO SELECTORECH, NE PO ELEMENTECH. Seznam je stejny
+   jako ve vetvi prefers-reduced-transparency vyse, proto je to
+   stejna osum nosniku a stejne dve lišty. --material-plna je
+   jediny zapis v repu, co "plna plocha misto skla" znamena
+   (viz etalon.css a povel.css). Hrana je CanvasText, protoze to je
+   barva, kterou v tomhle rezimu vykresli prohlizec; psat token
+   lg- je tady bez prednosti, prohlizec barvu premapuje sam.
+
+   KOLIK JE TO CITACE A KOLIK ROZHODNUTI REPA: rozhodnuti. HIG
+   nepojmenovava zadne systemove nastaveni, ktere by odpovidalo
+   forced-colors, a je to vlastnost prohlizece a Windows, ne volba
+   v iOS Nastaveni. Apple v materials#Liquid-Glass rika, ze se
+   podoba materialu ridi tim, co si clovek zapne: "turn on
+   accessibility settings that reduce transparency or increase
+   contrast in the interface". Sem tim zamerame na pruhlednost a na
+   kontrast, coz je tazsi odhadnout. HIG to neresi pro web.
+
+   Toto NENI HLAVNI MECHANISMUS. Hlavni mechanismus je druhy nosic,
+   tvar nebo slovo vedle barvy, napriklad .q-osa-bod v knihovne.css
+   (05-accessibility.md, 7.1). Tohle je pojistka pro cizi platformy.
+   ------------------------------------------------------------ */
+@media (forced-colors: active) {
+  body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+                                  .volic, .q-fab, .q-nabidka, .povel-deska) {
+    background: var(--material-plna) !important;
+    border: 1px solid CanvasText !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
+    background: var(--material-plna) !important;
+    border: 1px solid CanvasText !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+    background: var(--material-plna) !important;
+    border: 1px solid CanvasText !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  /* Ram tu zustava, a je to zamer, stejne jako ve vetvi
+     prefers-reduced-transparency: vynucene barvy nesedi s vlastnim
+     stinem a bez hrany by plna plocha splynula se zemi pod sebou. */
+}
+
 /* Plny kontrast jde zvlast, stejne jako v etalon.css. HIG popisuje
    zvyseni kontrastu jako samostatnou volbu a ta znamena totez co
    snizena pruhlednost PLUS silnejsi hranci, protoze 8 % kryti

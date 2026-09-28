@@ -5086,17 +5086,14 @@ textarea.psaci { resize: none; line-height: 1.55; }
   border-top: 1px dashed var(--ink-3);
 }
 .graf .ref.plna::after { border-top-style: solid; border-top-color: var(--ink-2); }
-.graf .ref b {
-  position: absolute;
-  right: 0;
-  bottom: 2px;
-  font-style: normal;
-  font-size: 8.5px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
+/* PRAVIDLO .graf .ref b ODSMĚLO. 8,5 bodu je 2,5 pod Apple laťkou
+   pro iOS a iPadOS (11 pt, 03-typography.md 1.1) a selector se nikdy
+   nekreslil: nahlédnuto 28. září 2026 přes grep na `class="[^"]*\bref\b`
+   v preview/, ve všech 43 souborech preview/screens/ a ve všech
+   modulech, nula výskytů zápisu, jen CSS selektory v etalon.css,
+   grafy.css a preview/screens/23-vyhled.html:179. Bez značky nemá co
+   kreslit. Výsledek je beze změny, protože se nekreslilo ani předtím.
+   Zůstává tu jen poznámka, aby ho někdo nepřipsal znovu. */
 
 /* Rytá věta pod obsahem odsud ODEŠLA, nebyl to úklid, byla to oprava.
    Stálo tu druhé .pod se stejnou trojicí vlastností jako v etalonu výš,

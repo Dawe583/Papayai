@@ -28,7 +28,15 @@
      barvam na kazde obrazovce. */
   --lg-text-primary: rgba(0, 0, 0, 0.87);
   --lg-text-secondary: rgba(0, 0, 0, 0.6);
-  --lg-text-tertiary: rgba(0, 0, 0, 0.38);
+  /* TRETI STUPEN UZ NENI TEXTOVA BARVA. rgba(0, 0, 0, 0.38) na bile
+     meri 2,68:1 a na lozisku #e5e9ee 2,61:1 (04-color.md, tabulka
+     kontrastu), tedy pod laťkou 4,5:1 i pod laťkou 3:1 pro nesmyslne
+     pouziti. accessibilita#Vision: "Strive to meet color contrast
+     minimum standards." Token proto nese barvu druheho stupne a nejde
+     o text: jediny dalsi spotrebovatel je .lg-input::placeholder nize,
+     ktery misto nej ma na byt viditelne. V kuzi skla se stejne
+     prepise na --neu-ink-3 (preview/neu.css:45), ktery meri 5,60:1. */
+  --lg-text-tertiary: var(--lg-text-secondary);
 
   /* Stav. Proc: focus musi byt vzdy videt z klavesnice, ostatni tri nesou
      vyznam a proto berou tmavejsi stupen s rezervou na kontrast. */
@@ -126,7 +134,11 @@ body.skin-noc {
 
   --lg-text-primary: #ffffff;
   --lg-text-secondary: rgba(255, 255, 255, 0.7);
-  --lg-text-tertiary: rgba(255, 255, 255, 0.45);
+  /* Noc ma stejne duvody jako Den, viz zapis v denni sade: rgba(255,
+     255, 255, 0.45) na cernu meri 4,41:1, tedy je docela pod laťkou
+     4,5:1, a premysleny text v tomhle stupni neni. Token proto nese
+     barvu druheho stupne, ktery na cernu meri 9,96:1. */
+  --lg-text-tertiary: var(--lg-text-secondary);
 
   --lg-focus: #bbdefb;
   --lg-success: #a2e9c1;

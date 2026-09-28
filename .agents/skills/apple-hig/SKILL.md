@@ -135,6 +135,11 @@ V CSS to jsou:
 > "Avoid relying solely on color to differentiate between objects, indicate
 > interactivity, or communicate essential information."
 
+Věta je ze stránky **color**, oddíl Inclusive color, ne z Accessibility
+(nahlédnuto 28. září 2026 v živém JSON, accessibility.json na „solely on
+color" nulu nemá, color.json má):
+https://developer.apple.com/design/human-interface-guidelines/color#Inclusive-color
+
 Barva sama nikdy nese význam. Vždy text nebo tvar vedle ní.
 
 ## Zaoblení — HIG tohle neurčuje
@@ -175,7 +180,8 @@ Papayai **vždy token**, nikdy číslo v bodech — to je pravidlo repa
 
 ## Vazba na tohle repo
 
-- `preview/design-system.css` — jednojazyčný LG slovník (tokeny od řádku 11)
+- `preview/design-system.css` — jednojazyčný LG slovník (blok `--lg-` tokenů
+  začíná na řádku 7, první token na řádku 21)
 - `preview/neu.css` — neumorfní výchozí kůže. `body.plochy` je vždy
   přidáno (`preview/app.js:2299`); stará uložená hodnota `plochy:false`
   ho nevypíná. `liquid` je oddělený přepínač druhé kůže.
