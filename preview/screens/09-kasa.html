@@ -972,6 +972,15 @@
               <b>The till is empty</b>
               No paid or issued invoice yet. It adds up here on its own once
               the first invoice draft goes out.
+              <!-- PRÁZDNÁ POKLADNA JE "JEŠTĚ NEZAČALO", ne čistota:
+                   první faktura je úkon, který tu člověk udělá sám.
+                   Tlačítko je uvnitř prázdna, protože patří jen jemu:
+                   jakmile rozpad nabude řádek, prázdno se schová a
+                   tlačítko zmizí s ním. Tichý styl, ne vystoupený, protože
+                   vystoupené tlačítko New invoice už nese hlava (řádek 860)
+                   a na desce smí být vystoupený předmět jen jeden. -->
+              <div class="center mt3"><button class="q-btn tichy siroky" type="button"
+                data-akce="novafaktura">New invoice</button></div>
             </div>
           </div>
         </div>

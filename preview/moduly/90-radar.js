@@ -1193,7 +1193,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join('');
     if (!kod) {
       kod = '<div class="prazdno"><b>No leads waiting</b>Write the next inquiry down here ' +
-        'and it will not get lost.</div>';
+        'and it will not get lost.' +
+        // Fronta bez leadu je "ještě nezačalo", ne čistota: poptávka je
+        // úkon, který udělá člověk, a tlačítko mluví stejně jako to nad
+        // formulářem, aby se obě místa držela jednoho hesla.
+        '<div class="center mt3"><button class="q-btn tichy" type="button" ' +
+        'data-akce="poptUloz">Log the inquiry</button></div></div>';
     }
     if (host.dataset.slozeno !== kod) {
       host.innerHTML = kod;

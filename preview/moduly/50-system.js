@@ -476,15 +476,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     /* ÚČET V HARMONICE PŘÍSTROJ, druhá vlna (Kokonut UI
        user-account-menu.tsx, q-ucet). Jméno je z dat (kdo sedí
        u přístroje), adresa od Supabase přes Etalon.ucet; když se nikdo
-       nepřihlásil, stojí místo adresy věta, ne prázdno: prázdný řádek
-       vypadá jako nenačtený, kdežto věta je odpověď. Iniciála je pro
-       oči a odečítač ji přeskočí, jméno stojí vedle ní celé. */
-    var jmeno = D.jmenoCloveka(D.ja()) || 'At the device';
-    pis(el, 'ucetJmeno', jmeno);
-    pis(el, 'ucetIni', jmeno.charAt(0).toUpperCase());
+       nepřihlásil, stojí místo jména prázdný stav, ne jméno vymyšlené:
+       "At the device" znělo jako jméno člověka a na podobizně z něj
+       zbyla iniciála A. Podobizna bez písmena je prázdný stav, který je
+       pravdivý, a prázdný řádek navíc vypadá jako nenačtený, proto
+       druhý řádek nese větu. Iniciála je pro oči, odečítač ji přeskočí. */
     var u = window.Etalon.ucet;
     var kdo = (u && typeof u.kdo === 'function') ? u.kdo() : null;
-    pis(el, 'ucetMail', (kdo && kdo.mail) ? kdo.mail : 'not signed in');
+    var jmeno = D.jmenoCloveka(D.ja());
+    pis(el, 'ucetJmeno', jmeno || (kdo ? 'Signed in' : 'Not signed in'));
+    pis(el, 'ucetIni', jmeno ? jmeno.charAt(0).toUpperCase() : '');
+    pis(el, 'ucetMail', (kdo && kdo.mail) ? kdo.mail
+      : (kdo ? 'the account has no address' : 'nothing is written to the database'));
     // Cesta do úpravy pro toho, kdo podržení nesvede: čtečky a spínače
     // posílají jen prostý klik. Tlačítko je vizuálně schované a v úpravě
     // zhasne, protože už není kam vést.
@@ -1335,17 +1338,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (pramen) pramen.setAttribute('data-skin', stavPacky('tma') ? 'noc' : 'den');
 
     /* ÚČET V HARMONICE PŘÍSTROJ, druhá vlna (Kokonut UI
-       user-account-menu.tsx, q-ucet). Jméno je z dat (kdo sedí
-       u přístroje), adresa od Supabase přes Etalon.ucet; když se nikdo
-       nepřihlásil, stojí místo adresy věta, ne prázdno: prázdný řádek
-       vypadá jako nenačtený, kdežto věta je odpověď. Iniciála je pro
-       oči a odečítač ji přeskočí, jméno stojí vedle ní celé. */
-    var jmeno = D.jmenoCloveka(D.ja()) || 'At the device';
-    pis(el, 'ucetJmeno', jmeno);
-    pis(el, 'ucetIni', jmeno.charAt(0).toUpperCase());
+       user-account-menu.tsx, q-ucet). Prázdný stav účtu, viz druhý
+       stejný blok v kresliUpravy: jméno, které není, se nenapodobňuje,
+       a podobizna zůstane bez písmena. */
     var u = window.Etalon.ucet;
     var kdo = (u && typeof u.kdo === 'function') ? u.kdo() : null;
-    pis(el, 'ucetMail', (kdo && kdo.mail) ? kdo.mail : 'not signed in');
+    var jmeno = D.jmenoCloveka(D.ja());
+    pis(el, 'ucetJmeno', jmeno || (kdo ? 'Signed in' : 'Not signed in'));
+    pis(el, 'ucetIni', jmeno ? jmeno.charAt(0).toUpperCase() : '');
+    pis(el, 'ucetMail', (kdo && kdo.mail) ? kdo.mail
+      : (kdo ? 'the account has no address' : 'nothing is written to the database'));
 
     doPole(el, 'limitDPH', D.cislo(n.limitDPH));
 

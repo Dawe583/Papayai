@@ -20,6 +20,36 @@ function contrastRatio(foreground, background) {
   return (light + 0.05) / (dark + 0.05);
 }
 
+/* LAŤKA VELIKOSTI PÍSMA. Apple, typography: výchozí velikost pro iOS je
+   17 bodů a nejmenší, jakou má být text čitelný, je 11 bodů. Měří se
+   viditelný text, tedy uzel, který má vlastní obsah: prázdný uzel velikost
+   písma nemá a skrytá plocha se na obrazovce nečte. Tvrzení je o chování
+   (žádný viditelný text pod jedenácti body), ne o konkrétní hodnotě, aby
+   posun žebříku o dva body nerozbil nic, co by kdy šlo vidět. */
+async function zadniVelikostPisma(p, kde) {
+  const drobne = await p.evaluate(() => {
+    const out = [];
+    const videt = el => {
+      const s = getComputedStyle(el);
+      if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    };
+    for (const el of document.querySelectorAll('.view.on, .view.on *')) {
+      if (!videt(el)) continue;
+      let text = '';
+      for (const uzel of el.childNodes) if (uzel.nodeType === 3) text += uzel.nodeValue;
+      if (!text.trim()) continue;
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      if (size < 11) out.push({ text: text.trim().slice(0, 30), size });
+    }
+    return out;
+  });
+  assert.equal(drobne.length, 0,
+    kde + ': viditelný text pod 11 body, laťka Apple pro iOS. Naměřeno: ' + JSON.stringify(drobne));
+  return drobne;
+}
+
 /* Průhlednost barvy, kterou prohlížeč vrací. Tento test už dlouho držel
    konkrétní hodnoty výplně skla (0,6 a 0,78) místo tvrzení o chování, takže
    jediná přípustná změna průhlednosti skla ho složila, aniž by se pokazilo
@@ -66,6 +96,7 @@ function jePolopruhledne(c, klic) {
       }));
       assert.ok(Math.min(...contrast.backgrounds.map(bg => contrastRatio(contrast.foreground, bg))) >= 4.5,
         'ink-3 contrast on the darkest well stop must meet 4.5:1: ' + JSON.stringify(contrast));
+      await zadniVelikostPisma(page, 'Úvod, ' + colorScheme);
       if (colorScheme === 'dark') {
         await page.evaluate(() => Etalon.app.jdi('nastaveni'));
         await page.locator('.q-harmonika-hlava').filter({ hasText: 'Device' }).click();
@@ -158,6 +189,7 @@ function jePolopruhledne(c, klic) {
         assert.ok(wide.layout >= wide.stage * 0.95, 'wide layout uses at least 95% of the stage: ' + JSON.stringify(wide));
         assert.ok(wide.main >= wide.stage * 0.65, 'wide main column uses at least 65% of the stage: ' + JSON.stringify(wide));
         assert.ok(wide.overflow <= 2, 'wide view has no horizontal page overflow: ' + JSON.stringify(wide));
+        await zadniVelikostPisma(page, 'Přehled na stole, ' + colorScheme);
         const theme = await page.evaluate(() => ({
           meta: document.querySelector('meta[name="theme-color"]:not([media])').content,
           page: getComputedStyle(document.body).getPropertyValue('--page').trim()
@@ -238,6 +270,7 @@ function jePolopruhledne(c, klic) {
         Etalon.app.nastavRezimy();
         Etalon.app.jdi('knihovna');
       });
+      await zadniVelikostPisma(page, 'Knihovna, ' + colorScheme);
       await page.waitForFunction(() => document.querySelector('.view.on .q-fab'));
       const fab = await page.evaluate(() => {
         const button = document.querySelector('.view.on .q-fab');
