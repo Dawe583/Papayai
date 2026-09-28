@@ -31,6 +31,7 @@ import pathlib
 import plistlib
 import re
 import struct
+import subprocess
 import sys
 
 KOREN = pathlib.Path(__file__).resolve().parents[2]
@@ -523,13 +524,39 @@ BINARNI = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".woff", ".woff2",
            ".ttf", ".otf", ".pdf", ".zip", ".dmg", ".ipa", ".mp4", ".mov"}
 
 
+def soubory_repozitare():
+    """Právě to, co git sleduje, jako cesty od kořene.
+
+    PROČ NE rglob. Tato brána tvrdí "tajemství v repozitáři", a do
+    repozitáře se nedostane to, co je v .gitignore. Měřeno 28. září
+    2026: rglob nalezl lokální `.env` se SUPABASE_ACCESS_TOKEN, který
+    `.gitignore:58` vyřazuje a který v repu nikdy nebyl, a brána padla
+    kvůli souboru, který odeslat na App Store ani nejde. Totéž platí
+    pro `node_modules` a pro kopie repozitáře v `.worktrees`, kde se
+    každý nález zopakuje.
+
+    Není to slabší kontrola, je to kontrola toho, co brána slibuje:
+    spustí se nad přesně tím, co by šlo pushnout. Nezsledovaný soubor
+    bez výjimky v .gitignore chytí CI při prvním `git add`, ne tady.
+
+    Selže-li git, vrátí prázdný seznam a brána to označí jako nález:
+    ticho by tvrdila, že prohledala něco, co neprohledala.
+    """
+    try:
+        hotovo = subprocess.run(
+            ["git", "-C", str(KOREN), "ls-files", "-z"],
+            capture_output=True, text=True, timeout=60, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return [x for x in hotovo.stdout.split("\0") if x]
+
 def tajemstvi():
     print("\n10. Tajemství v repozitáři")
     nalezy, souboru = [], 0
-    for p in sorted(KOREN.rglob("*")):
+    for rel in soubory_repozitare():
+        p = KOREN / rel
         if not p.is_file():
             continue
-        rel = kde(p)
         if any(m in "/" + rel for m in MIMO) or SNIMEK.match(rel):
             continue
         if p.suffix.lower() in BINARNI:
@@ -553,10 +580,14 @@ def tajemstvi():
             for n, r in enumerate(t.splitlines(), 1):
                 if vz.search(r):
                     nalezy.append("%s:%d  [%s]" % (rel, n, jmeno))
+    if not souboru:
+        nalezy.append("git ls-files nevrátil žádný soubor; tajemství se "
+                      "neprohledalo, to je nález, ne čistý běh")
     rekni(not nalezy,
-          "v %d textových souborech není klíč, token ani Team ID (nálezů: %d)"
-          % (souboru, len(nalezy)),
-          nalezy or ["prohledáno %d souborů %d vzorky" % (souboru, len(TAJEMSTVI))])
+          "v %d textových souborech, které git sleduje, není klíč, token "
+          "ani Team ID (nálezů: %d)" % (souboru, len(nalezy)),
+          nalezy or ["prohledáno %d sledovaných souborů %d vzorky"
+                     % (souboru, len(TAJEMSTVI))])
 
 
 def main():
