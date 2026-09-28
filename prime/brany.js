@@ -41,9 +41,11 @@
      node prime/brany.js build fikce     jen jmenované brány (klíč vlevo
                                          v tabulce), na měření a na ladění
 
-   Tři SQL testy (`li-worker-contract`, `li-backend-discovery`,
-   `li-backend-secrets`) zůstávají neregistrované, dokud v repu není
-   `@electric-sql/pglite`; jejich adresa je v `supabase/tests/README.md`.
+  Tři SQL testy (`li-worker-contract`, `li-backend-discovery`,
+  `li-backend-secrets`) jedou v izolovaném PostgreSQL přes PGlite. Běží,
+  když se najde `@electric-sql/pglite` v místním `node_modules` nebo
+  v prefixu z `supabase/tests/README.md`; když chybí, spadnou na chybějící
+  modul, ne projdou tiše.
 
    Návratový kód: 0, když všechny spuštěné brány vrátily nulu, jinak kód
    té první, která nevrátila. */
@@ -106,6 +108,12 @@ const BRANY = [
   { klic: 'lead-na-zakazku', prikaz: 'node', argumenty: ['supabase/tests/lead-na-zakazku.cjs'], co: 'source: text migrace li_lead_to_job, cesta v preview/moduly/96-lautomation.js a beh nad odpovedi serveru se stejnym klicem; padne, kdyz cislo zakazky nebo vypocet vase dostane klient, kdyz da zapsat leadu ciziho uctu, nebo kdyz ui hlasi uspech drive, nez server odpovedi' },
   { klic: 'li-rozpocet', prikaz: 'node', argumenty: ['supabase/tests/li-rozpocet.cjs'], co: 'source: text migrace 20260927020000 a klienta v lihunt/, ktery pise spotrebu, plus pet behovych kontrol nad lihunt/beh.js s touz pametovou databazi; padne, kdyz funkce limit necte z li_settings, kdyz ho neporovnava, kdyz odmita az po insertu, kdyz je dosažitelná pro public, anon nebo authenticated, kdyz prime vklady do li_search_usage zustavaji otevrene pro service_role, nebo kdyby klient psal do tabulky primo a obešel ji' },
   { klic: 'migrace-pg', prikaz: 'node', argumenty: ['supabase/tests/migrace-pg.cjs'], co: 'skutecny PostgreSQL: vlastni cluster v /tmp, vsechny 46 migrace v poradi, data odpovidajici beziicimu datovci, az pak tri nove, a 49 tvrzeni o chovani; padne, kdyz migrace neprosly, kdyz lov po presunu ztrati beh, cislo nebo stav, kdyz opakovani znovu zapne vypnuty Lov, kdyz rezervace neni na ucet, kdyz klic poctatosti nedodrzi jednu zakazku, kdyz mesicni strop kreditu neodmitne preskoreni nebo nebere cislo z li_settings, nebo kdyz funkce zustane pro public, anon nebo neznajiciho vlastnika' },
+  { klic: 'li-worker-contract', prikaz: 'node', skript: 'supabase/tests/li-worker-contract.cjs', potrebuje: ['@electric-sql/pglite'], argumenty: ['supabase/tests/li-worker-contract.cjs'],
+    co: 'izolovany PostgreSQL v PGlite: vlastnictvi uctu, RLS, jednoznačnost fronty, pujcna jednoho lovu, zastaveni, rezervace pred kliknutim, neodvisla zpucnity zprav, nejiste vysledky, idempotentni dokonceni a tydenni kadence; padne, kdyz test nebezi, kdyz si test drzi seznam migrace zastarale a necha vlastni migrace preskocit, nebo kdyz se chovani da obejit' },
+  { klic: 'li-backend-discovery', prikaz: 'node', skript: 'supabase/tests/li-backend-discovery.cjs', potrebuje: ['@electric-sql/pglite'], argumenty: ['supabase/tests/li-backend-discovery.cjs'],
+    co: 'izolovany PostgreSQL v PGlite: RPC zpetneho vyhledavani a odvozeneho outreachu odvozene ze zdroje; padne, kdyz se vysledek da ziskat z klienta, nebo kdyz se klic vraci bez vlastnictvi uctu' },
+  { klic: 'li-backend-secrets', prikaz: 'node', skript: 'supabase/tests/li-backend-secrets.cjs', potrebuje: ['@electric-sql/pglite'], argumenty: ['supabase/tests/li-backend-secrets.cjs'],
+    co: 'izolovany PostgreSQL v PGlite: zapisy tajemstvi jen vlastnikem, prohlizec nic neprecte, stav jen pravda nepravda, prazdna hodnota neprepise; padne, kdyz se klic vrati prohlizeci, nebo kdyz zapise kdokoli z allowlistu' },
   { klic: "workspace-guard-safety", prikaz: "python3", argumenty: ["supabase/tests/workspaces/test_safety.py"], co: "source: ruceni bez PostgreSQL a bez site, bezpecnostni routovani guardu; padne, kdyz guard pusti zapis, ktery ma zustat jen cteni" },
   { klic: "retired-edge", prikaz: "deno", skript: "supabase/functions/lovec-hunt/nasucho_test.ts",
     argumenty: ["test", "--config", "supabase/functions/lovec-hunt/deno.json", "supabase/functions/lovec-hunt/nasucho_test.ts"],
@@ -198,6 +206,23 @@ function souboryFikce() {
    a ať to jde ověřit grepem. */
 const ROHATKY = ['MEZERY_ZNOVU', 'KOMPOZICE_ZNOVU', 'PRETEK_ZNOVU'];
 
+/* Kde hledat modul pro ty tři SQL kontrakty. Nejdřív místní závislost
+   v repu, pak izolovaný prefix z `supabase/tests/README.md`, aby do
+   `package.json` nedostala knihovna, kterou potřebují jen tyto tři testy.
+   Nenajde-li se nic, NODE_PATH zůstane jak byl: brána pak spadne na
+   chybějící modul, což je správně. Nespustený test nic netvrdí a ticho
+   přeskočit by bylo přesně to, co tyto tři brány mají chránit. */
+const PGLITE_PREFIX = [KOREN, path.join(os.tmpdir(), 'papayai-li-db-test')];
+
+function pgliteNodePath() {
+  for (const prefix of PGLITE_PREFIX) {
+    if (fs.existsSync(path.join(prefix, 'node_modules', '@electric-sql', 'pglite'))) {
+      return path.join(prefix, 'node_modules');
+    }
+  }
+  return null;
+}
+
 function prostrediBezRohatek() {
   const e = Object.assign({}, process.env);
   for (const jmeno of ROHATKY) delete e[jmeno];
@@ -205,6 +230,8 @@ function prostrediBezRohatek() {
     try { e.PLAYWRIGHT_PATH = require.resolve('playwright', { paths: [KOREN] }); }
     catch (_) { /* A browser child still fails closed when its dependency is absent. */ }
   }
+  const pglite = pgliteNodePath();
+  if (pglite) e.NODE_PATH = e.NODE_PATH ? e.NODE_PATH + path.delimiter + pglite : pglite;
   return e;
 }
 
@@ -272,7 +299,7 @@ function main() {
 
   if (preflight) {
     console.log('PREFLIGHT ONLY: vybrané gate soubory existují; žádná brána nebyla spuštěna. ' + label);
-    console.log('Runtime prerequisites: node, python3; Deno test vyžaduje deno na PATH. Browser gates vyžadují PLAYWRIGHT_PATH nebo installed playwright.');
+    console.log('Runtime prerequisites: node, python3; Deno test vyžaduje deno na PATH. Browser gates vyžadují PLAYWRIGHT_PATH nebo installed playwright. SQL kontrakty vyžadují @electric-sql/pglite: ' + (pgliteNodePath() || 'NENALEZENO, tyto tri brany spadnou') + '.');
     process.exit(0);
   }
 

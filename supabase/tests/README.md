@@ -4,14 +4,20 @@
 contract twice, and later outreach migrations against isolated PostgreSQL
 in PGlite. It uses test fixtures and never connects to Supabase.
 
-PowerShell, from the repository root:
+From the repository root, any POSIX shell:
 
-```powershell
-$liTestRuntime = Join-Path $env:TEMP 'papayai-li-db-test'
-npm install --prefix $liTestRuntime @electric-sql/pglite --no-audit --no-fund
-$env:NODE_PATH = Join-Path $liTestRuntime 'node_modules'
+```sh
+liTestRuntime="${TMPDIR:-/tmp}/papayai-li-db-test"
+npm install --prefix "$liTestRuntime" @electric-sql/pglite --no-audit --no-fund
+export NODE_PATH="$liTestRuntime/node_modules"
 node supabase/tests/li-worker-contract.cjs
 ```
+
+PowerShell is the same three commands with `Join-Path $env:TEMP` and `$env:NODE_PATH`.
+
+`prime/brany.js` finds that prefix on its own, so the registered gates need
+no environment set by hand. PGlite stays out of the repository's
+`package.json` because only these three tests need it.
 
 The checks cover account ownership, RLS, stale app writes, queue uniqueness,
 single-account leases, the stop switch, pre-click reservations, independent
@@ -22,16 +28,20 @@ requests: these checks exercise the PostgreSQL functions but do not replace a
 multi-connection concurrency test on a staging database. Working hours are
 overridden only inside the test database.
 
-## Tests that need no PGlite
+## Which tests need PGlite
 
 `li-worker-contract.cjs`, `li-backend-discovery.cjs` and `li-backend-secrets.cjs`
-are the three tests that need `@electric-sql/pglite`; they are not registered in
-`prime/brany.js` for that reason. The remaining tests read migration and source
-text, or run the code against an in-memory client, so plain `node <file>` is
-enough. Registered under `prime/brany.js`:
+are the three tests that need `@electric-sql/pglite`. They are registered in
+`prime/brany.js` under their own keys, and the runner finds the prefix itself.
+The remaining tests read migration and source text, or run the code against an
+in-memory client, so plain `node <file>` is enough. Registered under
+`prime/brany.js`:
 
 | Gate | File | What it holds |
 | --- | --- | --- |
+| `li-worker-contract` | `li-worker-contract.cjs` | 99 checks in isolated PGlite PostgreSQL: account ownership, RLS, stale app writes, queue uniqueness, single-account leases, the stop switch, pre-click reservations, independent message eligibility, uncertain outcomes, idempotent completion, and the hunt lease with its weekly cadence. The migration list is the reason this gate is worth running: a hardcoded list once let it skip the repository's own new migrations and still report a pass. |
+| `li-backend-discovery` | `li-backend-discovery.cjs` | 52 checks that the discovery and source-backed outreach SQL stays server-side and account-bound |
+| `li-backend-secrets` | `li-backend-secrets.cjs` | owner-only secret writes, no browser reads, boolean status, key validation, empty preserves, service-only config, scheduler URL and the Stop gate |
 | `vlastnictvi-dat` | `vlastnictvi-dat.cjs` | owner column and per-user policies, including the account filter for LinkedIn tables |
 | `li-job-requeue` | `li-job-requeue.cjs` | requeue inside the claim, before a finished expired lease is released |
 | `li-delete-guard` | `li-delete-guard-policy-scope.cjs` | the delete guards on `li_accounts` and `li_leads` |

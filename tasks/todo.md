@@ -1794,16 +1794,23 @@ rodiče `b72399c`, opravy po něm `9e9aacc`. Oba rodiče jsou
 
 ### LI-14 | Tři SQL testy čekají na @electric-sql/pglite
 
-- **Stav:** blocked. **Priorita:** P0. **Oblast:** qa. **Plán/nález:** LI-04.
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** qa. **Plán/nález:** LI-04.
 - **Závisí na:** LI-13.
-- **Zdroje:** `supabase/tests/li-worker-contract.cjs`, `supabase/tests/li-backend-discovery.cjs`, `supabase/tests/li-backend-secrets.cjs`, `supabase/tests/README.md:11`, `prime/brany.js:45`-`:46`.
-- **Změna:** Tyto tři testy jsou napsané a v repu, ale **nejdou zaregistrovat do manifestu**, protože v repu není `@electric-sql/pglite`; bez emulovaného PostgreSQL se nedají spustit. Postup instalace do odděleného kořene je zapsaný v `supabase/tests/README.md:11` (`npm install --prefix $liTestRuntime @electric-sql/pglite --no-audit --no-fund`) a tatáž věc je i v hlavičce `prime/brany.js`, aby se mezera nezapomněla při čtení manifestu.
-- **Hotovo, když:** Závislost je nainstalovaná a tři testy jsou v manifestu jako vlastní brány.
-- **Ověření:** `npm install --prefix $liTestRuntime @electric-sql/pglite` podle README a spuštění tří testů.
-- **Návrat/omezení dopadu:** Dokud to není, `li-worker-contract`, `li-backend-discovery` a `li-backend-secrets` **nikdy nespustí** v automatickém běhu; zelený běh manifestu o nich neříká nic.
-- **Důkaz:** `prime/brany.js:45`-`:46` to přiznává v hlavičce; `supabase/tests/README.md:11` dává přesný příkaz.
+- **Zdroje:** `supabase/tests/li-worker-contract.cjs`, `supabase/tests/li-backend-discovery.cjs`, `supabase/tests/li-backend-secrets.cjs`, `supabase/tests/README.md:7`-`:20`, `prime/brany.js`.
+- **Co bylo špatně:** tvrzení „nejdou zaregistrovat do manifestu, protože v repu není `@electric-sql/pglite`“ nebylo přesné. Závislost nemusí být v `package.json`; stačí, aby ji runner našel. Tvrzení navíc nemohlo být pravdivé samo o sobě, protože stejný text v `prime/brany.js:45`-`:46` to psal jako důvod, proč je ta věta v repu, takže se sama sebepotvrzovala.
+- **Změna:** `prime/brany.js` si ji sám dohledá — nejdřív místní `node_modules`, pak prefix `${TMPDIR:-/tmp}/papayai-li-db-test/node_modules` z README — a přidá ho do `NODE_PATH` pro děti. Knihovna zůstává mimo `package.json`, protože ji potřebují jen tyto tři testy. Tři brány mají v manifestu vlastní klíč vedle `migrace-pg`.
+- **Hotovo, když:** Závislost je nainstalovaná a tři testy jsou v manifestu jako vlastní brány. **Hotovo 28. září 2026.**
+- **Ověření:** `node prime/brany.js --list` vrací **76** položek (bylo 72). `node prime/brany.js li-worker-contract li-backend-discovery li-backend-secrets` — všechny tři kód 0: **99 kontrol**, **52 kontroly**, a tajemstva prošla celá. `--preflight` vypíše nalezenou cestu k PGlite.
+- **Návrat/omezení dopadu:** Předtím tyto tři testy v automatickém běhu **nikdy nespustily** a zelený běh manifestu o jejich pokrytí neříkal nic. Teď spadnou, pokud závislost chybí: runner je nepřeskočí, test skončí na chybějícím modulu.
+- **Důkaz:** `li-worker-contract` hlásí 99 kontrol proti izolovanému PostgreSQL v PGlite, což je o **34 víc**, než uvádělo staré hlášení, protože se po opravě kolegy (`5f77d25`) pustila i vlastní migrace, které si test dřív držel ve zastaralém seznamu.
 - **Evidence:** [RUNNER](#evidence-runner), [RELEASE](#evidence-release).
-- **Zbývá / omezení:** **Jediná možná oprava je instalace závislosti.** Tady se nic neopravuje kódem, a proto stav zůstává `blocked`.
+- **Zbývá / omezení:** PGlite je v adresáři `/tmp`, takže po restartu stroje je potřeba `npm install` znovu. To je záměr: závislost se neplácí do `package-lock.json` kvůli třem testům. Znovu běží samovolně, jakmile `prime/brany.js` najde cestu; jinak brány padají, ne přeskočí.
+
+### LI-29 | `prime/brany.js` měl v hlavičce větu, kterou nemohl ověřit
+
+- **Stav:** implemented. **Priorita:** P2. **Oblast:** qa.
+- **Co bylo špatně (tentýž mechanismus jako `LI-12` a `LI-13`):** hlavička `prime/brany.js:44`-`:46` tvrdila, že tři SQL testy „zůstávají neregistrované, dokud v repu není `@electric-sql/pglite`“. To je tvrzení o stavu světa, které se v téže větě stalo svým vlastním důvodem — kdyby je někdo přidal, věta by sama sebe zrušila, a nikdo nemusel nic měřit. `supabase/tests/README.md` měl navíc jen PowerShell postup, takže na macOS nebyl spusťitelný.
+- **Změna:** viz `LI-14`. Hlavička teď říká, co runner dělá, a `--preflight` vypíše nalezenou cestu k PGlite nebo slovo `NENALEZENO`, podle kterého je jasné, že tyto tři brány spadnou.
 
 ### LI-15 | Dvě opravy cíle dotyku: checkboxy 13x13 a vstupy v rámu knihovny
 
