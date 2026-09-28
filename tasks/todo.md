@@ -2031,11 +2031,15 @@ Zobecně: **zelený běh je výsledek běhu, ne vlastnost kódu.** Když se do s
 - **Ověření:** `migrace-pg` **53 z 53 migrací a 49 tvrzení na skutečném PostgreSQL, pád 0**, včetně devíti nových SQL tvrzení a **dvou skutečných dvousezeních souběžných případů**: stejný účet RPC proti RPC, a přímý INSERT s `account IS NULL` proti RPC s účtem. V obou případech druhá relace čekala na zámek a pak dostala odmítnutí, zůstatek zůstal přesně 100.
 - **Zbývá, zapsáno aby to nebylo čteno jako hotové:** strop **sám** v `li_settings` píše kdokoli z allowlistu (`20260926161000:229-234`), takže je jen tak spolehlivý jako toto nastavení. To je vlna 2 bod 2.6 a je to vlastníkovo rozhodnutí, tady se nemění.
 
-### LI-26 | `lihunt/zapis.js` zapisuje spotřebu až po zaplaceném dotazu
+### LI-26 | `lihunt/zapis.js` zapisoval spotřebu až po zaplaceném dotazu
 
-- **Stav:** in-progress, **nepraveno**, zapsáno. **Priorita:** P1. **Oblast:** Lov.
-- **Změřeno:** `lihunt/sber.js` rezervuje před dotazem (`:828` před `:831`, `:888` před `:889`, `:908` před `:910`), takže odmítnutí stropem zastaví běh dřív, než peníze vyjdou. `lihunt/zapis.js:184-190` naproti tomu nejdřív uloží firmy a leady a spotřebu zapíše až v `:206-237`, tedy **po** placeném vyhledávání. Odmítnutí tam peníze nezastaví, jen zapíše, že byla utracena.
-- **Hotovo, když:** oba skripty mají stejné pořadí a test na to existuje.
+- **Stav:** implemented. **Priorita:** P1. **Oblast:** Lov. **Vyřešeno 28. září 2026.**
+- **Co přesně bylo špatně, změřeno:** jsou dvě cesty a špatná byla jen ta druhá. **Produkce** (`beh.js` → `sber` s `options.memory` a `onUsage`) rezervuje každý placený dotaz ještě před ním — `beh.js:227`-`:236` volá `li_record_search_usage` přes `onUsage`, a `sber.js:648`, `:932`, `:992`, `:1014` volají `onUsage` před dotazem. **Příkazová řádka** (`node lihunt/sber.js` a pak `node lihunt/zapis.js`) `onUsage` neměla, takže sber peníze utratil a účetnictví dopsal až druhý proces. Strop to nemohl zastavit, jen to mohl zapsat — a to byl jediný důvod, proč vlastní komentář v `zapis.js` přiznával „peníze u placeného zdroje už jsou“.
+- **Změna:** `sber.js` má `rezervaceZRadky()`, která při `HUNT_SUPABASE_URL` a `HUNT_SUPABASE_KLIC` volá stejnou databázovou funkci před každým placeným dotazem a odmítnutí ukončí běh dřív, než vyjde. Bez těchto proměnných se běží dál bez rezervace, aby suchý běh zůstal suchý.
+- **Proč ne dvojnásobek:** sber teď píše do `spotreba.json` pole `odvedeno` a `zapis.js` zapisuje **rozdíl**, ne součet. Bez pole `odvedeno` (starý soubor, suchý běh) je rozdíl celý součet, takže se spotřeba nikdy neztratí.
+- **Ověření:** `lihunt/spotreba-test.cjs` (nový, 14 souborů v sadě) — čisté funkce `obalOdvedeneho` a `rozdilZapisu` bez sítě: odvedení každého dotazu, nerozpočítání původního `onUsage`, nula pro suchý běh, rozdíl na každý zdroj zvlášť, starý soubor bez `odvedeno`, záporná hodnota na nulu, strop 2000. `lihunt` 48/48, `lihunt-testy` 14/14.
+- **Potvrzeno mutací:** nahrazení rozdílu součtem (tedy dvojnásobný zápis) shodí test na `sber si vše rezervoval před dotazem, zapis nedopíše nic`.
+
 
 ### LI-27 | Model Lovce nebyl odolný proti smrti poskytovatele
 

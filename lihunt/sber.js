@@ -806,6 +806,32 @@ function slozDavku(cil, nalezy) {
 
 /* ---------- beh ---------- */
 
+
+/* CO UZ BYLO ZAPSANO. Kdyz bezi s onUsage (produkcni cesta beh.js),
+   kazdy placeny dotaz se rezervuje jeste pred tim, nez vyjde, takze
+   ucetnictvi uz v tabulce je a zapis.js to nesmi zapsat podruhe.
+   Kdyz onUsage neni (prikazova radka bez klicu), odvedeno zustava
+   nula a zapis.js zapise cely soucet, jako drive.
+
+   Rozdil misto dvojiho zapisu resi to, ze sber pise do
+   spotreba.json, co uz odvedl, a zapis.js si to odecte. Vraci
+   upravenou kopii options, ne meni puvodni objekt: main si necha
+   volatele premeny, coz by jim mohlo prepsat konfiguraci behu.
+
+   Jen otevrena sluzba, ktera spocita, ne zapisuje. */
+function obalOdvedeneho(options) {
+  const odvedeno = {serper: 0, places: 0};
+  const puvodni = options && options.onUsage;
+  if (!puvodni) return {options: options || {}, odvedeno};
+  const zabaleny = Object.assign({}, options, {onUsage: async (source, credits) => {
+    const kus = credits || 1;
+    const r = await puvodni(source, kus);
+    if (source === 'serper') odvedeno.serper += kus;
+    else if (source === 'places') odvedeno.places += kus;
+    return r;
+  }});
+  return {options: zabaleny, odvedeno};
+}
 async function main(options) {
   options = options || {};
   const koren = __dirname;
@@ -842,6 +868,8 @@ async function main(options) {
   let serperCelkem = 0;
   let placesZbyva = PLACES_NA_BEH;
   let placesCelkem = 0;
+  const {options: moznosti, odvedeno} = obalOdvedeneho(options);
+  options = moznosti;
   const varovani = [];
 
   for (const cil of aktivni) {
@@ -1042,21 +1070,61 @@ async function main(options) {
   fs.mkdirSync(path.dirname(cil), { recursive: true });
   fs.writeFileSync(cil, JSON.stringify(davka, null, 2) + '\n');
   /* Spotreba placenych zdroju pro zapis: mesicni strop hlida
-     databaze, tenhle soubor je jen jeji vstup. */
+     databaze, tenhle soubor je jen jeji vstup. Pole `odvedeno`
+     rika, kolik z toho sber uz rezervoval sam pred dotazem, aby
+     zapis.js neodectel nikdy dvojite. Bez onUsage je nula a zapis
+     zapise cely soucet. */
   const mesic = denISO(new Date()).slice(0, 7);
   fs.writeFileSync(path.join(koren, 'data', 'spotreba.json'),
-    JSON.stringify({ mesic: mesic, serper: serperCelkem, places: placesCelkem }, null, 2) + '\n');
+    JSON.stringify({ mesic: mesic, serper: serperCelkem, places: placesCelkem,
+      odvedeno: { serper: odvedeno.serper, places: odvedeno.places } }, null, 2) + '\n');
   console.log('SBER hotovo: ' + davka.length + ' firem, serper dotazu ' + serperCelkem +
-    ', places dotazu ' + placesCelkem + ' -> ' + cil);
+    ', places dotazu ' + placesCelkem +
+    ' (z toho odvedeno pred dotazem: ' + (odvedeno.serper + odvedeno.places) + ') -> ' + cil);
 }
 
-if (require.main === module) main().catch(e => { console.error(e.message); process.exitCode = 1; });
+
+/* REZERVACE Z PRIKAZOVE RADKY. Produkci pocitaji dotazy pred tim, nez
+   vyjdou (beh.js predava onUsage). Z prikazove radky se to dlouho
+   nedelo, takze sber penize utratil a ucetnictvi dopisal az zapis.js,
+   ktery az bezi. Mesicni strop to nemohl zastavit, jen to mohl
+   zapsat. Tady se pri klicich zavola stejna databazova funkce pred
+   kazdym placenym dotazem, a odmitnuti beh ukonci drive, nez vyjde.
+
+   Bez HUNT_SUPABASE_URL a HUNT_SUPABASE_KLIC se spise bez rezervace
+   a zapis.js odecte cely soucet, jako predtim: suchy beh musi zustat
+   suchy, ne musi spadnout. */
+async function rezervaceZRadky() {
+  const url = String(process.env.HUNT_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const key = String(process.env.HUNT_SUPABASE_KLIC || '').trim();
+  if (!url || !key) return undefined;
+  const mesic = denISO(new Date()).slice(0, 7);
+  return async (source, credits) => {
+    const r = await fetch(url + '/rest/v1/rpc/li_record_search_usage', {
+      method: 'POST',
+      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usage_account: null, usage_source: source,
+        usage_month: mesic, usage_credits: credits || 1 })
+    });
+    const telo = await r.text();
+    if (!r.ok) {
+      let msg = telo;
+      try { msg = (JSON.parse(telo) || {}).message || telo; } catch (e) { /* surovy text */ }
+      throw new Error('SBER mesicni strop odmitl ' + source + ': ' + msg);
+    }
+    try { return JSON.parse(telo); } catch (e) { return telo; }
+  };
+}
+
+if (require.main === module) rezervaceZRadky()
+  .then(onUsage => main({ onUsage }))
+  .catch(e => { console.error(e.message); process.exitCode = 1; });
 
 module.exports = {
   firemniProfily,
   sber: main, aresNameVariants, aresObohaceni, nejlepsiShoda,
   slozDavku: slozDavku, skore: skore, vyrazeni: vyrazeni,
-  najdiProfilyOsob, dotazTokeny,
+  najdiProfilyOsob, dotazTokeny, obalOdvedeneho: obalOdvedeneho,
   relativniDen: relativniDen, mzdaKc: mzdaKc, normaNazvu: normaNazvu,
   podobnost: podobnost, kartaJobsCz: kartaJobsCz, kartaPraceCz: kartaPraceCz,
   kartaProfesia: kartaProfesia, serperVyber: serperVyber, profilUrl:profilUrl,aresCinitele:aresCinitele

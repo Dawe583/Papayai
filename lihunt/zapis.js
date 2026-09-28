@@ -40,6 +40,28 @@ function liId(prefix) {
     Math.floor(Math.random() * 900 + 100);
 }
 
+/* KOLIK JESTE ZAPISAT. spotreba.json nese soucet za mesic a pole
+   `odvedeno`, ktere rika, kolik z toho sber uz rezervoval pred
+   dotazem. Zapisuje se rozdil, jinak by se kazdy placeny dotaz
+   zapsal dvakrat.
+
+   Chybi-li `odvedeno` (beh pred touto opravou, nebo suchy beh bez
+   HUNT_SUPABASE_*), je to nula a zapisuje se cely soucet, aby se
+   spotreba nikdy neztratila. Zbytek nesmi byt zaporny ani vetsi
+   nez 2000 na zdroj, coz je strop jednoho radku v tabulce.
+
+   Ciste, bez sitě a bez souboru, aby to slo otestovat. */
+function rozdilZapisu(spotreba) {
+  const odvedeno = (spotreba && spotreba.odvedeno) || {serper: 0, places: 0};
+  const pocet = function (x) {
+    return Math.max(0, Math.min(2000, Math.round(Number(x) || 0)));
+  };
+  return {
+    serper: Math.max(0, pocet(spotreba.serper) - pocet(odvedeno.serper)),
+    places: Math.max(0, pocet(spotreba.places) - pocet(odvedeno.places))
+  };
+}
+
 async function dotaz(url, key, cesta, volba) {
   let r;
   try {
@@ -193,25 +215,37 @@ async function main() {
      strop se dnes hlida v databazi, ne v tomhle souboru, a
      klient bezi na service_role, ktery RLS obchazi, takze
      kontrola tady by byla obejitelná. Ucet je prazdny (spolecny
-     beh z prikazové radky), serper i places mají kazdý svůj
-     zdroj a radek nese az 100 kreditu, takže soucet jde po
-     kouscich. Kdyz strop odmitne, je to chyba behu, ne ticho:
-     penize u placeneho zdroje uz jsou a ucetní zaznam o nich
-     nesmi chybet. */
+     beh z prikazove radky), serper i places maji kazdy svuj
+     zdroj a radek nese az 100 kreditu, takze soucet jde po
+     kouscich.
+
+     JEN ROZDIL. Kdyz sber bezel s HUNT_SUPABASE_* rezervoval kazdy
+     placeny dotaz jeste pred nim (lihunt/sber.js, rezervaceZRadky),
+     ucetnictvi uz v tabulce je a zapsat ho jeste jednou by byl
+     dvojnásobek. spotreba.json proto nese pole `odvedeno` a tady se
+     odecte. Chybi-li (beh pred touto opravou, nebo suchy beh bez
+     klicu), je to nula a zapise se cely soucet, jako drive.
+
+     Kdyz strop odmitne, je to chyba behu, ne ticho: penize u
+     placeneho zdroje muzou byt u placeneho zdroje uz venku a ucetni
+     zaznam o nich nesmi chybet. */
   let spotreba = null;
   try {
     spotreba = JSON.parse(fs.readFileSync(
       path.join(path.dirname(zdroj), 'spotreba.json'), 'utf8'));
   } catch (e) { /* davka bez sberu nema spotrebu, to neni chyba */ }
   if (spotreba && spotreba.mesic) {
-    const zdroje = [['serper', spotreba.serper], ['places', spotreba.places]];
-    const pocet = function (par) {
-      return Math.max(0, Math.min(2000, Math.round(Number(par[1]) || 0)));
-    };
+    const zbyvaNaZdroj = rozdilZapisu(spotreba);
+    const zdroje = [['serper', zbyvaNaZdroj.serper], ['places', zbyvaNaZdroj.places]];
     let zapsano = 0;
+    const celkem = zbyvaNaZdroj.serper + zbyvaNaZdroj.places;
+    if (celkem === 0) {
+      console.log('ZAPIS spotreba: sber si rezervoval vse pred dotazem, ' +
+        'zapisuje 0 kreditu navic (mesic ' + spotreba.mesic + ').');
+    }
     try {
       for (let d = 0; d < zdroje.length; d++) {
-        let zbyva = pocet(zdroje[d]);
+        let zbyva = zdroje[d][1];
         while (zbyva > 0) {
           const kus = Math.min(100, zbyva);
           const vLimitu = await rpc(url, key, 'li_record_search_usage', {
@@ -227,10 +261,8 @@ async function main() {
         }
       }
     } catch (e) {
-      let pozadovano = 0;
-      for (let d = 0; d < zdroje.length; d++) pozadovano += pocet(zdroje[d]);
       console.log('ZAPIS spotreba za ' + spotreba.mesic + ' odmitnuta na ' +
-        (pozadovano - zapsano) + ' kreditu: ' +
+        (celkem - zapsano) + ' kreditu: ' +
         String((e && e.telo && e.telo.message) || (e && e.message) || e));
       console.log('ZAPIS penize u placeneho zdroje uz jsou, ucetní zaznam ne. ' +
         'Zvedni li_settings.linkedin_search_monthly a beh zopakuj.');
@@ -242,4 +274,4 @@ async function main() {
 
 if (require.main === module) main();
 
-module.exports = { normaNazvu: normaNazvu };
+module.exports = { normaNazvu: normaNazvu, rozdilZapisu: rozdilZapisu };
