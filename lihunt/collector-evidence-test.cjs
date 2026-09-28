@@ -17,8 +17,18 @@ assert.equal(pick([hit('wrong','Jan Novákowski Acme Systems')]),null,'name subs
 assert.equal(pick([hit('right','Jan Novak Acme Systems')]).confidence,'name_and_company','diacritics do not break name match');
 assert.equal(s.serperVyber('test',{organic:[hit('short','Li Bo Acme Systems')]},'Li Bo','Acme Systems').sediJmeno,true,'short names require real matching tokens');
 assert.equal(pick([hit('wrong','Jan Novák Acme Software')]).sediFirma,false,'every meaningful company token must match');
-const ambiguous=pick([hit('one','Jan Novák Acme Systems'),hit('two','Jan Novák Acme Systems')]);
-assert.equal(ambiguous.confidence,'ambiguous');assert.equal(ambiguous.profil,'');
+  // Drive se pri viccere nez jedne shode profil zahazoval. Namerno
+  // v zari: 377 leadu ve stavu NEW, tri s profilem, protoze Google u
+  // beznych ceskych jmen vraci vice lidi. Profil se ted vrati, ale
+  // neni to povoleni posilat: nese confidence=ambiguous a needsReview,
+  // a poslat ho muze az overeni proti zaznamu o firme v
+  // `profile-research.js` a `pozvanky.js:overenyVyzkum`.
+  const ambiguous=pick([hit('one','Jan Novák Acme Systems'),hit('two','Jan Novák Acme Systems')]);
+  assert.equal(ambiguous.confidence,'ambiguous');
+  assert.equal(ambiguous.profil,'https://www.linkedin.com/in/one','an ambiguous search still yields the best candidate for review');
+  assert.equal(ambiguous.needsReview,true,'a candidate is never verified identity');
+  assert.equal(ambiguous.sediFirma,true,'company match is reported truthfully for every candidate');
+  assert.equal(ambiguous.candidates.length,2,'all candidates stay on record for a person to choose');
 const registry={zaznamy:[{primarniZaznam:true,statutarniOrgany:[
   {datumVymazu:'2020-01-01',clenoveOrganu:[{fyzickaOsoba:{jmeno:'Old',prijmeni:'Person'}}]},
   {nazevOrganu:'Jednatelé',clenoveOrganu:[

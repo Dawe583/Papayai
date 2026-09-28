@@ -8,7 +8,12 @@ const path = require('path');
 const fs = require('fs');
 const { Klient, adresarProfilu } = require('./klient');
 const {zamkniProfil}=require('./zamek');
-const { smiSe, cekaniPred } = require('./rozpocet');
+// `pracovniDoba` tu schvalne neni. Pred 20260923165603 se pouzivala ve
+// stavu 'ceka na pracovni dobu', ale po odstraneni casove brany z
+// `smiSe` nemel `smycka.js` uz jedine pouziti a tahle radka by bila
+// nepouzitou promennou. V `rozpocet.js` zustava vyexportovana, protoze
+// ji testuje `nasucho.js` a jeste porad popisuje, kdy je casovy ramec.
+const { smiSe, cekaniPred, prodlevaCteni } = require('./rozpocet');
 const { smiUloha, cistychSchvaleni } = require('./fronta');
 const { Prohlizec } = require('./prohlizec');
 const { zaloguj } = require('./zaznam');
@@ -28,7 +33,18 @@ let followupZprava = false;
 
 
 const PAUZA_MEZI_KOLY = 60000;
-const UDRZBA_PO_MINUTACH = 15;
+/* Ud rzba chodila kazdych 15 minut a brala 50 leadu: 32 pruchodu denne
+ * po 50 nacteni, tedy 1600 nacteni na ucet, zatimco odeslani delalo
+ * 14 pozvanek. Cteni bylo 99 procent kontaktu se strankou a bez jedine
+ * pauzy mezi profily. Dve rychle cisla: interval 4 hodiny a 20 leadu
+ * dava 6 pruchodu denne po 20, tedy 120 nacteni, misto 1600. */
+const UDRZBA_PO_MINUTACH = 240;
+const UDRZBA_LIMIT = 20;
+/* Pozvanka na LinkedInu po ~3 tydnech vyprsi. Starší INVITED už nemá
+ * co potvrdit, takže se nedává do dotazu a nezvedá počet nactení. */
+const POZVAN_DNI = 21;
+/* Po tomto věku konverzace může mít odpověď nebo visí follow-up. */
+const UDRZBA_IDLE_DNI = 3;
 const KLID_PO_CHECKPOINTU = 24 * 3600000;
 const DAVKA = 20;
 
@@ -37,12 +53,35 @@ function cekej(ms) {
 }
 
 /* Ktery radek z li_accounts smi tenhle stroj brat. Vraci prazdno,
-   kdyz ucet v seznamu neni nebo je vypnuty: stroj pak nebere nic,
-   ale cizi frontu nevezme nikdy. Ciste kvuli testu nasucho. */
+ * kdyz ucet v seznamu neni nebo je vypnuty: stroj pak nebere nic,
+ * ale cizi frontu nevezme nikdy. Ciste kvuli testu nasucho. */
 function vyberUcty(seznam, mujUcet) {
   return (Array.isArray(seznam) ? seznam : []).filter(function (u) {
     return u && u.id === mujUcet && u.active !== false;
   });
+}
+
+/* Cte jen leady, ktere maji otevrenou otazku: neodpovezenou pozvanku
+ * uvnitr vyprseni, prijate spojeni cekajici na prvni zpravu, nebo
+ * konverzaci, ktera lezi tak dlouho, ze pripadne prisla odpoved nebo je
+ * due follow-up. Vsechno ostatni na LinkedInu neotevira vubec.
+ *
+ * Ciste: vraci retezec dotazu, zadna sit. */
+function udrzbaDotaz(ucet, ted, limit, offset) {
+  const den = (d) => new Date(ted - d * 86400000).toISOString().replace(/\.\d+Z$/, 'Z');
+  return '?select=id,linkedin_url,stage' +
+    '&account=eq.' + encodeURIComponent(ucet) +
+    '&smazano=eq.false' +
+    '&or=(' +
+      'and(stage.eq.INVITED,invited_at.gte.' + den(POZVAN_DNI) + '),' +
+      'and(stage.eq.ACCEPTED,last_msg_at.is.null),' +
+      'and(stage.in.(MSG1,MSG2,MSG3),last_msg_at.lt.' + den(UDRZBA_IDLE_DNI) + ')' +
+    ')' +
+    /* Nejstarsi konverzace first, aby se neprechodily, prazdne
+     * last_msg_at (INVITED) hned za nimi. */
+    '&order=last_msg_at.asc.nullsfirst,id.asc' +
+    '&limit=' + limit +
+    '&offset=' + (offset || 0);
 }
 
 async function hlavni() {
@@ -360,9 +399,9 @@ async function hlavni() {
     /* Match replies by sender profile; optimistic writes preserve concurrent triage. */
     try {
       await prohlizec.otevri();
-      const leady = await klient.cti('li_leads', '?select=id,linkedin_url,stage&account=eq.'+encodeURIComponent(ucet.id)+'&stage=in.(INVITED,ACCEPTED,MSG1,MSG2,MSG3)&smazano=eq.false&order=id.asc&limit=50&offset='+(udrzbaOffset[ucet.id] || 0));
-      udrzbaOffset[ucet.id] = leady.length < 50 ? 0 : (udrzbaOffset[ucet.id] || 0) + 50;
-      const nalezy = await prohlizec.prectiSchranku(leady);
+      const leady = await klient.cti('li_leads', udrzbaDotaz(ucet.id, Date.now(), UDRZBA_LIMIT, udrzbaOffset[ucet.id] || 0));
+      udrzbaOffset[ucet.id] = leady.length < UDRZBA_LIMIT ? 0 : (udrzbaOffset[ucet.id] || 0) + UDRZBA_LIMIT;
+      const nalezy = await prohlizec.prectiSchranku(leady, {prodleva: prodlevaCteni});
       await zapisNalezy(klient,ucet.id,leady,nalezy);
       if (nalezy && nalezy.length) zaloguj(ucet.id + ': ' + nalezy.length + ' odpovedi k potvrzeni');
     } catch (e) {
@@ -414,4 +453,4 @@ if (require.main === module) hlavni().catch(function (e) {
   process.exit(1);
 });
 
-module.exports = { hlavni: hlavni, vyberUcty: vyberUcty };
+module.exports = { hlavni: hlavni, vyberUcty: vyberUcty, udrzbaDotaz: udrzbaDotaz };

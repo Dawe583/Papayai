@@ -16,7 +16,10 @@
 const render = require('./render');
 
 const DEN = 24 * 60 * 60 * 1000;
-const FAZE_MSG2 = ['INVITED', 'ACCEPTED', 'MSG1'];
+/* MSG2 je due po 4 dnech. Tri dny jsou nejnižší bezpečný okraj: lead se
+ * do dotazu dostane dřív, než je due, nikdy později. */
+const OMEZ_DNI = 3;
+const FAZE_MSG2 = ['MSG1'];
 const FAZE_MSG3 = ['MSG1', 'MSG2'];
 
 function idUlohy() {
@@ -117,14 +120,23 @@ async function planuj(klient, ucet, opts) {
     '?select=id,account,stage,full_name,opener,opener_status,last_msg_at,company_id,linkedin_url,data,reply_needs_review,profile_needs_review' +
     '&smazano=eq.false' +
     '&account=eq.' + encodeURIComponent(ucet) +
-    '&stage=in.(MSG1,MSG2)');
-  if (!Array.isArray(leady) || !leady.length) return { vytvoreno: 0, preskoceno: 0 };
+    '&stage=in.(MSG1,MSG2)' +
+    // Bez tohoto datoveho filtru se cetla cela historie MSG leadov pri
+    // kazdem kole, to znamena 60x za hodinu na 200 radku po strance.
+    '&last_msg_at=not.is.null&last_msg_at=lt.' + new Date(ted - OMEZ_DNI * DEN).toISOString());
+  if (!Array.isArray(leady) || !leads.length) return { vytvoreno: 0, preskoceno: 0 };
 
+  /* Spocte se jen akce techhle leadu, ne cela historie uctu. Vazane na
+   * lead_id, ne na datum: kdyby se filtrovalo jen datumem, starsi
+   * zprava by se nepoctala, pocet by byl nizsi a msg2 by se poslal
+   * podruhe. */
   let akce = [];
   try {
+    const ids = leady
+      .map((l) => '"' + String(l.id).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"')
+      .map(encodeURIComponent).join(',');
     akce = await pages('li_actions',
-      '?select=lead_id,kind,dry_run&account=eq.' + encodeURIComponent(ucet) +
-      '&kind=eq.message');
+      '?select=lead_id,kind,dry_run&kind=eq.message&lead_id=in.(' + ids + ')');
   } catch (e) { throw new Error('Cannot verify previous messages; follow-ups stopped.'); }
   const odeslano = {};
   (Array.isArray(akce) ? akce : []).forEach(function (a) {

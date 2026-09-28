@@ -3,7 +3,7 @@
 'use strict';
 const {randomUUID} = require('node:crypto');
 const {over} = require('./overit');
-const {sber} = require('./sber');
+const {sber,najdiProfilyOsob} = require('./sber');
 const {audit} = require('./audit');
 const {priprav} = require('./analyza');
 const {researchPerson} = require('./profile-research');
@@ -12,8 +12,15 @@ const {renderBalicek} = require('../zpravy/render');
 const plan = require('./plan');
 const DEFAULTS = {inzeraty:false};
 // These bounds keep one Edge invocation short. They are batch sizes, not
-// weekly/monthly quotas; the next scheduled invocation continues the search.
-const RUN_COMPANIES = 3, RUN_SERPER_REQUESTS = 10, RUN_PLACES_REQUESTS = 2;
+// weekly or monthly quotas, and they are not a budget: raising them costs
+// Serper and Places credits, which is a decision the operator makes in
+// Papayai, not here. What actually ends a run is the wall clock, checked
+// by beforeDeadline, and a partial run still records what it found.
+const RUN_COMPANIES = 20, RUN_SERPER_REQUESTS = 120, RUN_PLACES_REQUESTS = 20;
+// Retries of a known person are worth doing, but they must never cost a
+// run its search. See proved(): this is a share of the batch, not a
+// branch that replaces it.
+const RETRY_NA_BEH = 3;
 // PostgreSQL JSONB rejects NUL and lone UTF-16 surrogates. Sanitize after
 // all excerpt truncation, which can otherwise split a valid astral character.
 function databaseValue(value) {
@@ -169,33 +176,39 @@ async function importuj(client, batch, accounts, targets, beforeWrite=async()=>{
 }
 async function proved(client, account, deps={}) {
   const env=deps.env||process.env;
-  const previous=await client.cti('li_hunt_state','?select=status,last_finished_at,requested_at&limit=1');
+  // `li_hunt_state` ma uz radek na kazdou schranku, ne jeden radek
+  // vsech. Filtr na `account` je tu proto, aby si tri lovici nepletli
+  // stav: bez nej by kazdy videl posledni beh kohokoli.
+  const previous=await client.cti('li_hunt_state','?select=status,last_finished_at,requested_at,last_started_at,run_number&account=eq.'+encodeURIComponent(account)+'&limit=1');
+  const requestedAt=previous[0]?.requested_at;
   const retryAt=Date.parse(previous[0]?.last_finished_at)+15*60000;
-  if(previous[0]?.status==='failed'&&retryAt>Date.now()&&!(Date.parse(previous[0]?.requested_at)>Date.parse(previous[0]?.last_finished_at)))return {skipped:true,retryAt:new Date(retryAt).toISOString()};
+  if(previous[0]?.status==='failed'&&retryAt>Date.now()&&!(Date.parse(requestedAt)>Date.parse(previous[0]?.last_finished_at)))return {skipped:true,retryAt:new Date(retryAt).toISOString()};
   const token=await client.rpc('li_claim_hunt',{account_key:account});
   if(!token) return {skipped:true};
   try {
     const rows=await client.cti('li_settings','?select=key,value&key=eq.hunt_config');
     const targets=await all(client,'li_targets','?select=*&order=id.asc');
-    const runState=await client.cti('li_hunt_state','?select=run_number&limit=1');
+    const runState=await client.cti('li_hunt_state','?select=run_number&account=eq.'+encodeURIComponent(account)+'&limit=1');
     const c=config(rows[0]?.value||{},targets,Math.max(0,Number(runState[0]?.run_number||1)-1));
     if(!c.cile.length) throw new Error('Add an active search target in Papayai');
     const existingCompanies=await all(client,'li_companies','?select=*&order=id.asc');
     const accounts=await all(client,'li_accounts','?select=*&order=id.asc');
-    const existingLeads=await all(client,'li_leads','?select=*&stage=eq.NEW&opener_status=eq.draft&account=eq.'+encodeURIComponent(account)+'&smazano=eq.false&order=id.asc');
-    const retry=retryBatch(existingCompanies,existingLeads,accounts,account,previous[0]?.requested_at);
+    const sender=accounts.find(a=>a.id===account&&a.active&&!a.smazano&&a.owner_user_id);
     c.tydenniLimit=Math.min(RUN_COMPANIES,deps.maxCompanies||RUN_COMPANIES);
     if(!env.SERPER_KEY&&!deps.collect&&!deps.research) throw new Error('SERPER_KEY is missing from Papayai backend secrets.');
-    if(!retry.length&&!c.inzeraty&&!c.cile.some(t=>t.places?.dotazy?.some(q=>String(q).trim()))) throw new Error('Add Places queries to an active search target in Papayai');
-    if(!retry.length&&!c.inzeraty&&!env.PLACES_KEY&&!deps.collect) throw new Error('PLACES_KEY is missing from Papayai backend secrets.');
     const month=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7);
     const assertAllowed=async()=>{
       if(deps.signal?.aborted)throw new Error('Backend research deadline reached');
-      const state=await client.cti('li_hunt_state','?select=status,run_token,lease_expires_at&limit=1');
+      const state=await client.cti('li_hunt_state','?select=status,run_token,lease_expires_at,hunt_enabled&account=eq.'+encodeURIComponent(account)+'&limit=1');
       if(state[0]?.status!=='running'||state[0]?.run_token!==token||!(Date.parse(state[0]?.lease_expires_at)>Date.now())) throw new Error('Hunt lease expired; stopped before another request');
-      const switches=await client.cti('li_settings','?select=key,value&key=in.(autopilot_stop,autopilot_hunt,hunt_account)');
+      // Kdo smi lovit, je sloupec na radku, ktery zapisuje
+      // `li_set_outreach_mode` pri prepinaci v aplikaci. Drive to byla
+      // kontrola `hunt_account === account`, coz znamenalo, ze z tri
+      // schranek mohla lovit jedna a ostatni dvě nikdy.
+      if(state[0]?.hunt_enabled!==true) throw new Error('Hunting stopped from Papayai');
+      const switches=await client.cti('li_settings','?select=key,value&key=in.(autopilot_stop,autopilot_hunt)');
       const s=Object.fromEntries(switches.map(x=>[x.key,x.value]));
-      if(s.autopilot_stop===true||s.autopilot_hunt!==true||s.hunt_account!==account) throw new Error('Hunting stopped from Papayai');
+      if(s.autopilot_stop===true||s.autopilot_hunt!==true) throw new Error('Hunting stopped from Papayai');
       const sender=await client.cti('li_accounts','?select=active,smazano,owner_user_id&id=eq.'+encodeURIComponent(account)+'&limit=1');
       if(!sender[0]?.active||sender[0]?.smazano||!sender[0]?.owner_user_id)throw new Error('Hunting account is no longer active or bound');
     };
@@ -204,7 +217,27 @@ async function proved(client, account, deps={}) {
       await client.vloz('li_search_usage',[{account,source,month,credits}]);
     };
     const boundedHttp=(url,options={})=>publicHttp(url,{...options,signal:deps.signal});
-    const {davka}=retry.length?{davka:retry}:await beforeDeadline((deps.collect||sber)({cile:c,memory:true,onUsage,env,http:boundedHttp,excludeCompanies:existingCompanies.filter(f=>f.discovery_completed_at||f.smazano||f.excluded)}),deps.signal);
+    // Hledani profilu pro lidi, ktere uz existuji, stoji pred nactenim
+    // `existingLeads` vyse: ty nove URL musi videt i bežný research
+    // v tomhle behu, jinak by se pustily az priste kolo. Stoji AZ po
+    // `onUsage`, aby se kazdy dotaz zapsal do `li_search_usage` a
+    // `assertAllowed` stal pred kazdym z nich.
+    const dohledane=await dohledejProfily(client,account,{env,onUsage,findProfiles:deps.findProfiles},existingCompanies,sender);
+    if(dohledane.nalezeno)zaloguj('dohledano '+dohledane.nalezeno+' profilu z '+dohledane.hledano+' jmen');
+    // AZ TED se ctou leady, protoze az do ted nemeli sve nove URL a
+    // `retryBatch` by je videl bez profilu a neposlal by je do vyzkumu.
+    const existingLeads=await all(client,'li_leads','?select=*&stage=eq.NEW&opener_status=eq.draft&account=eq.'+encodeURIComponent(account)+'&smazano=eq.false&order=id.asc');
+    const retry=retryBatch(existingCompanies,existingLeads,accounts,account,requestedAt);
+    if(!retry.length&&!c.inzeraty&&!c.cile.some(t=>t.places?.dotazy?.some(q=>String(q).trim()))) throw new Error('Add Places queries to an active search target in Papayai');
+    if(!retry.length&&!c.inzeraty&&!env.PLACES_KEY&&!deps.collect) throw new Error('PLACES_KEY is missing from Papayai backend secrets.');
+    // Hledani NIKDY nesmi byt preskoceno kvuli retry. Drive to bylo
+    // `retry.length ? {davka:retry} : sber(...)`, takze jediny lead s
+    // blokovanou investigaci posadil kolo na neurcitou dobu a kolo
+    // prevy nebylo nove firmy. Namereno: 100+ behu, 0 firem, Serper
+    // devetkrat za cely zari. Retry si bere tri sloty a hledani jde
+    // vzdy.
+    const nalezene=await beforeDeadline((deps.collect||sber)({cile:c,memory:true,onUsage,env,http:boundedHttp,excludeCompanies:existingCompanies.filter(f=>f.discovery_completed_at||f.smazano||f.excluded)}),deps.signal);
+    const davka=[...retry.slice(0,RETRY_NA_BEH),...nalezene.davka];
     if(davka.length)await beforeDeadline((deps.audit||audit)({davka,memory:true,noPaidSearch:true,http:boundedHttp}),deps.signal);
     await assertAllowed();
     let scrapes=0;
@@ -214,8 +247,8 @@ async function proved(client, account, deps={}) {
     }});
     const result=davka.length?await importuj(client,davka,accounts,targets,assertAllowed,account,c.mode==='services'?(c.serviceIds||plan.DEFAULTS.serviceIds):null,research):{companies:0,leads:0,updated:0,drafts:0,profiles:0};
     if(retry.length)result.researched_existing=true;
-    if(!davka.length)result.reason='No new companies in this search. The next run tries another query.';
-    else if(!davka.some(f=>!f.excluded&&(f.lide||[]).length))result.reason='Companies researched; no current contact person found in public registry data.';
+    if(!nalezene.davka.length)result.reason='No new companies in this search. The next run tries another query.';
+    else if(!nalezene.davka.some(f=>!f.excluded&&(f.lide||[]).length))result.reason='Companies researched; no current contact person found in public registry data.';
     else if(result.leads+result.updated>0&&!result.drafts)result.reason='Research saved. Evidence or sender signature is insufficient for a message draft; see Leads.';
     if(await client.rpc('li_finish_hunt',{account_key:account,run_token:token,success:true,result_detail:JSON.stringify(result)})!==true) throw new Error('Hunt completion was not recorded');
     return result;
@@ -224,4 +257,61 @@ async function proved(client, account, deps={}) {
     throw e;
   }
 }
-module.exports={proved,importuj,config,profile,databaseValue,retryBatch,untouchedDraft,verifiedDraft};
+/* Vyhleda profily pro leady, ktere uz v databazi jsou, maji jmeno a
+ * profil jeste nemaji. Vraci {hledano, nalezeno}.
+ *
+ * Ciste rozhodneni je vyjadreno selekci v dotazu, pristup k internetu
+ * je az v `najdiProfilyOsob`. Testovatelne bez site: mock klient vrati
+ * prazdne pole a bez klice se nic neptace. */
+const HLEDANI_COOLDOWN_DNI = 14;
+const HLEDANI_LIMIT = 200;
+
+async function dohledejProfily(client, account, deps, companies, sender) {
+  const env=deps.env||process.env;
+  if(!env.SERPER_KEY||deps.collect||!sender)return {hledano:0,nalezeno:0};
+  const leady=await client.cti('li_leads',
+    '?select=id,full_name,title,company_id,data' +
+    '&stage=eq.NEW&opener_status=eq.draft&linkedin_url=is.null&smazano=eq.false' +
+    '&or=(account.is.null,account.eq.'+encodeURIComponent(account)+')' +
+    '&order=id.asc&limit='+HLEDANI_LIMIT);
+  if(!Array.isArray(leady)||!leady.length)return {hledano:0,nalezeno:0};
+  const hledanoOd=Date.now()-HLEDANI_COOLDOWN_DNI*86400000;
+  const nazvy=new Map(companies.map(f=>[f.id,f.name]));
+  const osoby=leady
+    .filter(l=>l.full_name&&l.full_name.trim()&&nazvy.get(l.company_id)&&
+      // Neopakovat stejnou osobu po dva tydny. Bez toho by kazdy beh
+      // znovu platil za vsechny, ktere se nepodarilo najit.
+      Date.parse(l.data?.profileSearch?.searchedAt||0)<=hledanoOd)
+    .map(l=>({leadId:l.id,jmeno:l.full_name,firma:nazvy.get(l.company_id),row:l}));
+  if(!osoby.length)return {hledano:0,nalezeno:0};
+  // Injektovatelne, jako `deps.collect` a `deps.research`: test nesmi
+  // chodit na sit a vBeh testu dosazuje vlastni.
+  const find=deps.findProfiles||najdiProfilyOsob;
+  const nalezene=await find(
+    osoby.map(({leadId,jmeno,firma})=>({leadId,jmeno,firma})),
+    env.SERPER_KEY,Math.min(RUN_SERPER_REQUESTS,osoby.length),deps.onUsage);
+  let zapsano=0;
+  for(const n of nalezene){
+    const r=osoby.find(o=>o.leadId===n.leadId);
+    if(!r)continue;
+    await client.oprav('li_leads','?id=eq.'+encodeURIComponent(n.leadId)+'&smazano=eq.false',{
+      linkedin_url:n.profil,
+      data:{...(r.row.data||{}),profileSearch:{searchedAt:new Date().toISOString(),
+        dotaz:n.dotaz,confidence:n.confidence,matchedCompany:n.matchedCompany,
+        candidates:n.candidates,sources:n.sources}}
+    });
+    zapsano++;
+  }
+  // I ty, ktere se nenasly, si odhlasuji pokus. Bez toho by kazdy beh
+  // znovu zkousel stejne lidi a nikdy se nedostal k dalsim.
+  for(const o of osoby){
+    if(nalezene.some(n=>n.leadId===o.leadId))continue;
+    await client.oprav('li_leads','?id=eq.'+encodeURIComponent(o.leadId)+'&smazano=eq.false&linkedin_url=is.null',{
+      data:{...(o.row.data||{}),profileSearch:{searchedAt:new Date().toISOString(),confidence:'not_found'}}
+    });
+  }
+  return {hledano:osoby.length,nalezeno:zapsano};
+}
+
+module.exports={proved,importuj,config,profile,databaseValue,retryBatch,untouchedDraft,verifiedDraft,dohledejProfily,
+  RUN_SERPER_REQUESTS:RUN_SERPER_REQUESTS,RUN_PLACES_REQUESTS:RUN_PLACES_REQUESTS,RUN_COMPANIES:RUN_COMPANIES,RETRY_NA_BEH:RETRY_NA_BEH};

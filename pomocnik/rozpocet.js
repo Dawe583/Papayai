@@ -10,6 +10,14 @@ const PAUZA_PO_PETI = 600;
 const RANO = 9;
 const VECER = 17;
 
+/* Cteni profilu pri udrzbe je jina zelezo nez odeslani. Udrzba chodila
+ * kazdych 15 minut, brala 50 leadu a nacitala je bez jedine pauzy, tedy
+ * 1600 nacteni na ucet denne. Odeslani delalo 14 pozvanek, takze
+ * cteni bylo 99 procent kontaktu se strankou. Proto ma vlastni, kratsi
+ * prodlevu: cil je rozlozit cteni, ne ho zastavit. */
+const CTENI_MIN = 15;
+const CTENI_MAX = 45;
+
 function nahodnaProdleva() {
   return PRODLEVA_MIN + Math.floor(Math.random() * (PRODLEVA_MAX - PRODLEVA_MIN + 1));
 }
@@ -32,6 +40,12 @@ function cekaniPred(poradiAkce) {
   return nahodnaProdleva();
 }
 
+/* Prodlévá mezi dvěma načtenými profily při údržbě. Kratší než
+ * PRODLEVA_MIN, protože jde o čtení, ne o kliknutí do konverzace. */
+function prodlevaCteni() {
+  return CTENI_MIN + Math.floor(Math.random() * (CTENI_MAX - CTENI_MIN + 1));
+}
+
 /* Smi se vubec sahnout na ucet: zadna pauza po
  * checkpointu, rozpocet nad nulou. Vraci duvod, ne boolean: duvod
  * prazdny znamena ano a pomocnik ho nepise nikam. */
@@ -45,6 +59,7 @@ function smiSe(ucet, stav) {
 module.exports = {
   PRODLEVA_MIN: PRODLEVA_MIN, PRODLEVA_MAX: PRODLEVA_MAX,
   PAUZA_PO_PETI: PAUZA_PO_PETI,
-  nahodnaProdleva: nahodnaProdleva, pracovniDoba: pracovniDoba,
-  cekaniPred: cekaniPred, smiSe: smiSe
+  CTENI_MIN: CTENI_MIN, CTENI_MAX: CTENI_MAX,
+  nahodnaProdleva: nahodnaProdleva, prodlevaCteni: prodlevaCteni,
+  pracovniDoba: pracovniDoba, cekaniPred: cekaniPred, smiSe: smiSe
 };

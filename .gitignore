@@ -53,3 +53,9 @@ preview/_*.js
 preview/_*.html
 preview/_*.py
 
+
+# Stav Supabase CLI. `npx supabase link` a kazde nasazeni funkce sem
+# zapisuji propojeni projektu a verzi CLI. Je to stav tohoto stroje,
+# ne vlastnost repozitare, a v jinem repozitari by lide zbytecne
+# nasazovali do sveho projektu.
+supabase/.temp/

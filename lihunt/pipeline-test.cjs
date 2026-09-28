@@ -7,17 +7,18 @@ const {proved}=require('./beh');
 const {audit}=require('./audit');
 const {researchFixture}=require('./research-fixture.cjs');
 async function main(){
- const tables={li_companies:[],li_leads:[],li_jobs:[],li_search_usage:[],
-  li_accounts:[{id:'sender',active:true,owner_user_id:'owner',segments:[],data:{podpis:'Podpis'}}],
-  li_targets:[{id:'target',active:true,segment:'admin',countries:['CZ'],keywords:['evidence'],data:{places:{dotazy:['fixture services']}}}],
-  li_settings:[{key:'hunt_config',value:{tydenniLimit:1,serperNaBeh:2,placesNaBeh:1}},{key:'hunt_account',value:'sender'},{key:'autopilot_hunt',value:true},{key:'autopilot_stop',value:false},{key:'autopilot_invite',value:false},{key:'autopilot_message',value:false}],
-  li_hunt_state:[{status:'running',run_token:'lease',lease_expires_at:new Date(Date.now()+3600000).toISOString()}]};
- const calls=[];
- const client={cti:async(t,q)=>{
+  const tables={li_companies:[],li_leads:[],li_jobs:[],li_search_usage:[],
+   li_accounts:[{id:'sender',active:true,owner_user_id:'owner',segments:[],data:{podpis:'Podpis'}}],
+   li_targets:[{id:'target',active:true,segment:'admin',countries:['CZ'],keywords:['evidence'],data:{places:{dotazy:['fixture services']}}}],
+   li_settings:[{key:'hunt_config',value:{tydenniLimit:1,serperNaBeh:2,placesNaBeh:1}},{key:'hunt_account',value:'sender'},{key:'autopilot_hunt',value:true},{key:'autopilot_stop',value:false},{key:'autopilot_invite',value:false},{key:'autopilot_message',value:false}],
+   li_hunt_state:[{account:'sender',status:'running',run_number:1,hunt_enabled:true,run_token:'lease',lease_expires_at:new Date(Date.now()+3600000).toISOString()}]};
+  const calls=[];
+  const client={cti:async(t,q)=>{
    if(t==='li_settings'&&q.includes('key=eq.hunt_config'))return tables[t].filter(x=>x.key==='hunt_config');
+   if(t==='li_hunt_state')return structuredClone(tables[t].filter(r=>q.includes('account=eq.'+r.account)));
    return structuredClone(tables[t]||[]);
   },oprav:async(t,q,changes)=>{assert.equal(t,'li_companies');Object.assign(tables[t][0],changes);},vloz:async(t,rows)=>{assert.notEqual(t,'li_jobs','discovery must never queue sending');tables[t].push(...structuredClone(rows));},
-  rpc:async(name,args)=>{calls.push(name);if(name==='li_claim_hunt')return 'lease';if(name==='li_finish_hunt'){assert.equal(args.success,true,args.result_detail);return true;}throw Error('Unexpected RPC '+name);}};
+   rpc:async(name,args)=>{calls.push(name);if(name==='li_claim_hunt')return 'lease';if(name==='li_finish_hunt'){assert.equal(args.success,true,args.result_detail);return true;}throw Error('Unexpected RPC '+name);}};
  const result=await proved(client,'sender',{collect:collectFixture,research:researchFixture,audit:opts=>audit({...opts,http:async()=>({status:200,telo:'<html lang="cs"><head><title>Firma</title></head><body><h1>Firma</h1><p>'+('Obsah '.repeat(90))+'</p></body></html>',ms:50})})});
  assert.equal(result.leads,1);assert.equal(result.drafts,1);assert.equal(result.profiles,1);
  const lead=tables.li_leads[0];
@@ -30,7 +31,11 @@ async function main(){
  assert.ok(lead.data.analysis.observations.length>=2);assert.ok(lead.data.analysis.pain.startsWith('Hypotéza'));
  assert.ok(lead.data.sources.some(s=>s.kind==='registry'));assert.ok(lead.data.sources.some(s=>s.kind==='search_result'&&!s.pageFetched));
  assert.equal(tables.li_search_usage.length,3);assert.equal(tables.li_search_usage.filter(x=>x.source==='serper').reduce((n,x)=>n+x.credits,0),11);assert.equal(tables.li_jobs.length,0);
- assert.deepEqual(calls,['li_claim_hunt','li_finish_hunt']);
+ // Nezajima nas presne poradi, ale tri veci: lov se zabral, bezi pod
+ // vlastnim stavem schranky, a beh se ukoncil zapisem dokladu.
+ assert.equal(calls.filter(n=>n==='li_claim_hunt').length,1);
+ assert.equal(calls[calls.length-1],'li_finish_hunt');
+ assert.equal(calls.filter(n=>n==='li_finish_hunt').length,1);
  assert.equal(tables.li_settings.find(x=>x.key==='autopilot_message').value,false);
  tables.li_companies=[];tables.li_leads=[];tables.li_search_usage=[];calls.length=0;
  const missing=await proved(client,'sender',{collect:async opts=>{const batch=await collectFixture(opts);batch.davka[0].lide[0].linkedinUrl='';return batch;},audit:async()=>{},research:researchFixture});

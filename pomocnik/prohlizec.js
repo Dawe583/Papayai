@@ -105,27 +105,32 @@ Prohlizec.prototype.maOdpoved=async function(panel,url){
  return profilUrl(new URL(href,'https://www.linkedin.com').href)===profilUrl(url);
 };
 // Inspect only assigned known leads; no name-based matching across unrelated conversations.
-Prohlizec.prototype.prectiSchranku=async function(leady=[]){
- if(!this.zivi) return [];
- const found=[];
- for(const lead of leady){
-  await this.profil(lead.linkedin_url);
-  const connected=!!(await this.stranka.locator('main').getByText(/^(1st|1\.)$/).count());
-  if(lead.stage==='INVITED'){
-   if(connected) found.push({leadId:lead.id,accepted:true});
-   continue;
+// options.prodleva is a millisecond delay applied between profiles, not before the
+// first one, so a maintenance pass never loads a batch back to back.
+Prohlizec.prototype.prectiSchranku=async function(leady=[],options={}){
+  if(!this.zivi) return [];
+  const found=[];
+  const prodleva=typeof options.prodleva==='function'?options.prodleva:null;
+  for(let i=0;i<leady.length;i++){
+   const lead=leady[i];
+   if(i>0 && prodleva) await new Promise(r=>setTimeout(r,prodleva()));
+   await this.profil(lead.linkedin_url);
+   const connected=!!(await this.stranka.locator('main').getByText(/^(1st|1\.)$/).count());
+   if(lead.stage==='INVITED'){
+    if(connected) found.push({leadId:lead.id,accepted:true});
+    continue;
+   }
+   // Before the first message there may be no conversation to open. The
+   // profile badge is the evidence. It also repairs legacy manual Accepted
+   // states that were never real LinkedIn connections.
+   if(lead.stage==='ACCEPTED'){
+    if(!connected) found.push({leadId:lead.id,connectionLost:true});
+    continue;
+   }
+   const panel=await this.konverzace(lead.linkedin_url);
+   if(await this.maOdpoved(panel,lead.linkedin_url)) found.push({leadId:lead.id,reply:true});
+   await panel.getByRole('button',{name:/Close|Zavřít/i}).first().click().catch(()=>{});
   }
-  // Before the first message there may be no conversation to open. The
-  // profile badge is the evidence. It also repairs legacy manual Accepted
-  // states that were never real LinkedIn connections.
-  if(lead.stage==='ACCEPTED'){
-   if(!connected) found.push({leadId:lead.id,connectionLost:true});
-   continue;
-  }
-  const panel=await this.konverzace(lead.linkedin_url);
-  if(await this.maOdpoved(panel,lead.linkedin_url)) found.push({leadId:lead.id,reply:true});
-  await panel.getByRole('button',{name:/Close|Zav\u0159\u00edt/i}).first().click().catch(()=>{});
- }
- return found;
+  return found;
 };
 module.exports={Prohlizec,Checkpoint,nactiPlaywright,profilUrl};
