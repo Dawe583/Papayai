@@ -2012,3 +2012,47 @@ Manifest bran byl při sloučení větve `automatizace-final` **bajtově nezměn
 Proto je dnes v `prime/brany.js` **67 bran**, o devět víc než 58: `lihunt`, `lihunt-testy`, `helper-testy`, `li-discovery-auth`, `li-job-requeue`, `li-delete-guard`, `workspace-guard-safety`, `automation-ui`, `automation-profile-ui` (`LI-13`). Ty navíc nevznikly jako kosmetika: devět bran odhalilo, že oslabené kontroly v `preview/lautomation-nasucho.js` a `preview/lautomation-browser-test.cjs` byly zelené (`LI-12`), chybějící dotaz na nastavení v `nactiPosilani()` (`LI-16`) a rozsah `li_search_usage` (`LI-19`). Ještě tři SQL testy pořád mimo manifest čekají na závislost (`LI-14`), a to je jediná věc, kterou se tady nedaří opravit jinak než instalací.
 
 Zobecně: **zelený běh je výsledek běhu, ne vlastnost kódu.** Když se do stromu přidá kód, jeho pokrytí se nepřenáší automaticky ze staršího běhu.
+
+## Sloučení `origin/automatizace-final` a tvrdění stropu, 28. září 2026
+
+### LI-25 | Strop kreditů šlo obejít a souběžné volání ho překročilo
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** databáze. **Plán/nález:** `tasks/plan-1.0.2.md` vlna 1.1, přijímací kritorium.
+- **Co bylo špatně (přečteno v SQL, ne odhadnuto):** `li_record_search_usage()` (`20260927020000:140-186`) čte strop a srovnává, ale `li_search_usage` **nemá žádný trigger**. Migrace záměrně nechala `service_role` přímý zápis do tabulky (`20260927020000:256-269`), protože nasazená edge je verze 16 a volá `vloz` přímo. Kdokoliv s tou tajnou služební žánlivou hodnotou tedy mohl poslat řádek přímo do REST a obejít porovnání úplně. Druhá chyba: `:167-181` je obyčejné `SELECT sum(...)` následované `INSERTem`, bez `FOR UPDATE`, bez `pg_advisory_xact_lock` a bez jedinečného indexu, takže dvě souběžné relace mohly obě číst stejný zbytek a obě projít.
+- **Proč to nešlo spravit revokem:** revok `service_role` je no-op, pokud je `service_role` vlastníkem tabulky, a i kdyby ne, zlomil by živý běh Lovu, dokud nenasadíme nový edge. Proto je vynucení **triggerem na každý INSERT i UPDATE**, takže i starý přímý `vloz` se započítá a odmítne, až by překročil strop. Revok zůstává zakomentovaný, do souboru, do kterého se vejde podmínka „až bude edge verze 17“.
+- **Změna:** `supabase/migrations/20260927150000_li_rozpocet_serazene.sql` (nová) — stejný měsíční `pg_advisory_xact_lock` v RPC i v triggeru, `BEFORE INSERT OR UPDATE` trigger, který kontroluje strop pro každého zapisujícího, a `SECURITY INVOKER` hlídač `DELETE`, který pustí jen vlastníka tabulky nebo superuživatele, protože účetnictví za peníze je jen doplňované, ne mazané.
+- **Ověření:** `migrace-pg` **53 z 53 migrací a 49 tvrzení na skutečném PostgreSQL, pád 0**, včetně devíti nových SQL tvrzení a **dvou skutečných dvousezeních souběžných případů**: stejný účet RPC proti RPC, a přímý INSERT s `account IS NULL` proti RPC s účtem. V obou případech druhá relace čekala na zámek a pak dostala odmítnutí, zůstatek zůstal přesně 100.
+- **Zbývá, zapsáno aby to nebylo čteno jako hotové:** strop **sám** v `li_settings` píše kdokoli z allowlistu (`20260926161000:229-234`), takže je jen tak spolehlivý jako toto nastavení. To je vlna 2 bod 2.6 a je to vlastníkovo rozhodnutí, tady se nemění.
+
+### LI-26 | `lihunt/zapis.js` zapisuje spotřebu až po zaplaceném dotazu
+
+- **Stav:** in-progress, **nepraveno**, zapsáno. **Priorita:** P1. **Oblast:** Lov.
+- **Změřeno:** `lihunt/sber.js` rezervuje před dotazem (`:828` před `:831`, `:888` před `:889`, `:908` před `:910`), takže odmítnutí stropem zastaví běh dřív, než peníze vyjdou. `lihunt/zapis.js:184-190` naproti tomu nejdřív uloží firmy a leady a spotřebu zapíše až v `:206-237`, tedy **po** placeném vyhledávání. Odmítnutí tam peníze nezastaví, jen zapíše, že byla utracena.
+- **Hotovo, když:** oba skripty mají stejné pořadí a test na to existuje.
+
+### LI-27 | Model Lovce nebyl odolný proti smrti poskytovatele
+
+- **Stav:** implemented. **Priorita:** P1. **Oblast:** Lov.
+- **Co bylo špatně:** `hunter/mozek.js` držel `nvidia/nemotron-3.5-lightning-30b-a3b` ve verzi `1.0-preview` natvrno a **bez jediné náhrady**, přestože plán zaznamenal, že náhrada `deepseek-v4-flash-0731` skončila HTTP 410. Bez náhrady stačí, že NVIDIA trial ukončí.
+- **Změna:** kandidáti jsou konfigurovaní prostředím, **výchozí seznam je prázdný**, a kandidát bez klíče se vůbec nespustí. `hunter/beh.js` propouští nové proměnné do dítěte (jinak by konfigurace v produkci tiše chyběla). `hunter/outreach.js` zapisoval `{provider:'nvidia'}` i když odpověděl jiný kandidát; teď zapisuje toho, kdo skutečně odpověděl, a když nikdo, nezapisuje nikoho.
+- **Ověření:** `mozek`, `hunter`, `outreach`, `retired-opener` všechny kód 0.
+- **Nezapojeno a proč:** Token Harbor byl sondován 28. září 2026, oba volné modely vrátily **HTTP 429 `rate_limit_exceeded`** s `Retry-After: 2713`. Náhrada, která selže pod zátěží, je horší než jasné selhání, proto zapojen není. Zapsáno v `hunter/README.md`.
+
+### LI-28 | `docs/03-design.md` učil design, který D12 zrušilo
+
+- **Stav:** implemented. **Priorita:** P2. **Oblast:** dokumentace.
+- **Co bylo špatně:** soubor z 20. srpna 2026 stále učil plochý systém MUI/HeroUI jako současný, ale rozhodnutí **D12** v `docs/rebuild/decisions.md:94-153` (27. září 2026) ho přebilo: základem je neumorfismus, Liquid Glass je volitelná vrstva, Surface je nevolitelný fallback. Skill `papayai-kuze-surface` přitom nebyl celý zastaralý, jen si sám vymezil, že platí na legacy Surface.
+- **Změna:** nahoře je datovaný banner s odkazem na D12, přepsané oddíly mají poznámku `> Zastaralé (D12, …)` místo smazání, opraveny dvě lži: jazyk rozhraní není čeština (`tasks/todo.md:439-445` anglický kontrakt) a `prefers-reduced-transparency` se **respektuje** (`preview/liquid-vrstva.css:227-237`).
+- **Opravené stavové věty jinde:** `docs/17-navod.md` tvrdil, že účet a synchronizace nejsou, že je potřeba `ANTHROPIC_API_KEY` (ve skutečnosti `NVIDIA_API_KEY`), že `package.json` není a že Playwright musí být globální. **Tvrzení o globálním Playwrightu bylo zdrojem chybného závěru, že brány `projdi` a `mezery` nespustitelné nejsou** — `package.json:24-26` má místní závislost a Chromium se spouští. `docs/20-upgrade.md` tvrdil osm bran a zákaz `prefers-reduced-motion`, který kód implementuje.
+- **Ověření:** `fikce`, `accessibility`, `console-design`, `ux-states` kód 0; build 41 obrazovek a 2 vysunuté plochy.
+
+### Záměrně neaplikováno, 28. září 2026
+
+`20260926180000_vlastnictvi_dat.sql` a `public.prirad_vlastnika` **zůstávají nenasazené** a v této práci se nespustily. Audit potvrdil, že žádný ze sloučených commitů na tuto migraci neodkazuje, `prirad_vlastnika` nevolá ani netvrzení o izolaci. Oprava plánu přinesla i věc, která tam chyběla: `prirad_vlastnika` **neumí** přiřadit `li_leads.account` ani `li_companies.target` (`:497-531`), takže po migraci by 490 leadů a 515 firem neviděl nikdo a RPC by je neobnovilo. Třetím lidským krokem je proto rozhodnout, co s nimi udělat.
+
+### Otevřená rozhodnutí vlastníka, vzniklá 28. září 2026
+
+1. **`li_remaining_budget(text,text)` je volatelný z prohlížeče.** Grant na `authenticated` je z `20260927120000:119` a existoval už dřív, tenhle sloučení ho nezavedlo. Přihlášený člověk z allowlistu si může přečíst zbývající kvótu pozvánek za libovolný aktivní účet, tedy i účet druhého člověka — protože `je_nas()` je členství v allowlistu, ne vlastnictví. Stejně jsou otevřené agregáty výkonu v `20260927092000:147-154`. **Bez toho, že to vlastník schválí, jsou to vědomé, ne náhodné.**
+2. **Čtyři z pěti nových migrací nejsou bezpečné na slepo.** `090000` přepíše pracovní hodiny na 24/7, `092000` otevře agregáty a přepíše práh, `120000` nastaví 14 denně a 100 týdně a zruší hlídku hodin, `140000` **vloží nové řádky a soft-skoopí původní** (`smazano=true`) a stále je neodstraní.
+3. **`140000` nevyřeší plán 2.3.** Změřeno: vloží osoby do **téže tabulky** `li_leads` (`:47-65`), takže v ní zůstanou dvě podoby řádků, a `UPDATE` má jiný predikát než `INSERT` (`:66-69` proti `:76-82`), takže může schovat zdroj, aniž vytvoří jediného člověka. `preview/sklad.js:1454-1482` sice náhrobky z modelu vyřadí, ale RLS je nefiltruje (`0017_li_rls.sql:50-55`), takže je přímým dotazem pořád vidět. Otázka „patří 490 firemních záznamů do `li_leads`“ zůstává otevřená.
+4. **Bezpečnostní nález k `li_settings`** — viz LI-25.
