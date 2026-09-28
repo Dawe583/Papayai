@@ -1774,17 +1774,6 @@ font-size: 11px;
   border-top: 1px dashed var(--ink-3);
 }
 .graf .ref.plna::after { border-top-style: solid; border-top-color: var(--ink-2); }
-.graf .ref b {
-  position: absolute;
-  right: 0;
-  bottom: 2px;
-  font-style: normal;
-  font-size: 8.5px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
 .start.probouzeni {
   --probuzeni: 0.24s;
 --start-obeh: 50px;
@@ -3859,7 +3848,7 @@ transition: color var(--t-ovladac) var(--ease-inout);
 .q-osa-radek { display: flex; gap: 12px; }
 .q-osa-sloupec { display: flex; flex-direction: column; align-items: center; flex: none; width: 12px; }
 .q-osa-bod { width: 12px; height: 12px; margin-top: 5px; border-radius: var(--r-plny); background: var(--plocha-4); flex: none; }
-.q-osa-radek.ted .q-osa-bod { background: var(--akcent); }
+.q-osa-radek.ted .q-osa-bod { background: none; border: var(--w-s) solid var(--akcent); }
 .q-osa-cara { flex: 1; width: var(--w-s); background: var(--rule-d); margin: 4px 0; }
 .q-osa-obsah { padding-bottom: var(--s2); min-width: 0; }
 .q-osa-obsah .cas { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
@@ -5149,7 +5138,8 @@ ZDROJE CHOVANI A VERZE. MUI 9.3.1, HeroUI 2.4.26, Radix UI
 .q-radio-skup { display: flex; flex-direction: column; gap: 4px; }
 .q-radio-skup .q-volba .popis { display: block; font-size: var(--t6); color: var(--ink-3); }
 .q-segmenty.velke .q-segment { min-height: 48px; padding: 0 20px; font-size: var(--t4); }
-.q-segmenty.male .q-segment { min-height: 32px; padding: 0 10px; font-size: var(--t6); }
+.q-segmenty.male .q-segment { position: relative; min-height: 32px; padding: 0 10px; font-size: var(--t6); }
+.q-segmenty.male .q-segment::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--dotyk); height: var(--dotyk); transform: translate(-50%, -50%); }
 .q-segment { display: inline-flex; align-items: center; gap: 6px; }
 .q-bocnice-pata {
   display: flex; align-items: center; gap: 8px;
@@ -5203,13 +5193,13 @@ ZDROJE CHOVANI A VERZE. MUI 9.3.1, HeroUI 2.4.26, Radix UI
   clip-path: inset(-1000px 0);
 }
 .q-svih-akce { position: absolute; right: 0; top: 0; bottom: 0; display: flex; border-radius: inherit; }
-.q-svih-akce button { width: 64px; color: #fff; font-size: var(--t5); }
+.q-svih-akce button { width: 64px; font-size: var(--t5); }
 .q-svih-akce button:last-child {
   border-start-end-radius: inherit;
   border-end-end-radius: inherit;
 }
-.q-svih-akce button.uspech { background: var(--uspech); }
-.q-svih-akce button.pozor { background: var(--pozor); }
+.q-svih-akce button.uspech { background: var(--uspech); color: var(--akcent-tuz); }
+.q-svih-akce button.pozor { background: var(--pozor); color: var(--akcent-tuz); }
 .q-svih-obsah { position: relative; border-radius: inherit; background: var(--panel-a); }
 body.plochy .q-svih-obsah {
   background-color: var(--sk-list-barva);
@@ -5252,8 +5242,8 @@ body.plochy .q-svih-obsah {
 .q-pole-pocitadlo { align-self: flex-end; font-size: var(--t6); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .q-osa.kompaktni .q-osa-obsah .co { display: flex; gap: 8px; align-items: baseline; }
 .q-osa.kompaktni .cas { margin-left: auto; flex: none; }
-.q-osa .q-osa-bod.uspech { background: var(--uspech); }
-.q-osa .q-osa-bod.varovani { background: var(--varovani); }
+.q-osa .q-osa-bod.uspech { background: var(--uspech); border-radius: var(--w-s); }
+.q-osa .q-osa-bod.varovani { background: var(--varovani); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .q-osa.karty .q-osa-obsah { padding-bottom: 12px; }
 .q-osa.karty .q-karta { margin: 0; }
 .q-osa.karty .nadpis { display: block; font-size: var(--t5); font-weight: 500; }
@@ -11656,7 +11646,7 @@ body.app .view > .screen > .stage > .q-karta.deska-bok {
   --lg-scrim: rgba(0, 0, 0, 0.32);
 --lg-text-primary: rgba(0, 0, 0, 0.87);
   --lg-text-secondary: rgba(0, 0, 0, 0.6);
-  --lg-text-tertiary: rgba(0, 0, 0, 0.38);
+--lg-text-tertiary: var(--lg-text-secondary);
 --lg-focus: #1565c0;
   --lg-success: #0e793c;
   --lg-warning: #936316;
@@ -11724,7 +11714,7 @@ body.skin-noc {
   --lg-scrim: rgba(0, 0, 0, 0.55);
 --lg-text-primary: #ffffff;
   --lg-text-secondary: rgba(255, 255, 255, 0.7);
-  --lg-text-tertiary: rgba(255, 255, 255, 0.45);
+--lg-text-tertiary: var(--lg-text-secondary);
 --lg-focus: #bbdefb;
   --lg-success: #a2e9c1;
   --lg-warning: #fbdba7;
@@ -15173,6 +15163,27 @@ body.plochy.liquid .q-fab {
     backdrop-filter: none !important;
   }
 }
+@media (forced-colors: active) {
+  body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+                                  .volic, .q-fab, .q-nabidka, .povel-deska) {
+    background: var(--material-plna) !important;
+    border: 1px solid CanvasText !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
+    background: var(--material-plna) !important;
+    border: 1px solid CanvasText !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+    background: var(--material-plna) !important;
+    border: 1px solid CanvasText !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
 @media (prefers-contrast: more) {
   body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                   .volic, .q-fab, .q-nabidka, .povel-deska) {
@@ -15370,7 +15381,7 @@ body.app.plochy .s-nabidka .mod .telo { min-width:0; flex:1; }
 body.app.plochy .s-nabidka .mod .znak { margin:0; flex:0 0 24px; min-width:24px; height:24px; }
 body.plochy.plochy .s-nabidka .mod .znak svg { width:24px; height:24px; padding:0; box-sizing:border-box; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; color:inherit; filter:none; transform:none; }
 body.plochy.plochy .s-nabidka .mod .znak svg :is(path,circle,line,polyline,rect) { fill:none; stroke:currentColor; }
-body.app.plochy .s-nabidka .mod .q-odznak > i.znak { min-width:16px; width:auto; height:16px; min-height:16px; font-size:10px; line-height:16px; padding:0 3px; }
+body.app.plochy .s-nabidka .mod .q-odznak > i.znak { min-width:16px; width:auto; height:16px; min-height:16px; font-size:var(--t6); line-height:16px; padding:0 3px; }
 body.plochy .s-nabidka .mod .q-odznak { min-height:24px; }
 body.app.plochy .s-nabidka .najezd .mods .mod { animation:none !important; will-change:auto; }
 body.plochy .s-auto .aut-rules > h2 { line-height:1.4; }
@@ -18046,6 +18057,15 @@ font-size: 8pt;
               <b>The till is empty</b>
               No paid or issued invoice yet. It adds up here on its own once
               the first invoice draft goes out.
+              <!-- PRÁZDNÁ POKLADNA JE "JEŠTĚ NEZAČALO", ne čistota:
+                   první faktura je úkon, který tu člověk udělá sám.
+                   Tlačítko je uvnitř prázdna, protože patří jen jemu:
+                   jakmile rozpad nabude řádek, prázdno se schová a
+                   tlačítko zmizí s ním. Tichý styl, ne vystoupený, protože
+                   vystoupené tlačítko New invoice už nese hlava (řádek 860)
+                   a na desce smí být vystoupený předmět jen jeden. -->
+              <div class="center mt3"><button class="q-btn tichy siroky" type="button"
+                data-akce="novafaktura">New invoice</button></div>
             </div>
           </div>
         </div>
@@ -24261,11 +24281,11 @@ __|</pre>
              by se k němu dalo dostat jedině tabulátorem, protože schované
              pole nebere ťuknutí. -->
         <div class="row">
-          <span class="k">As of</span>
+          <span class="k">As of, M/D/YYYY</span>
           <span class="v datum">
             <input class="rucne tab" type="text" inputmode="decimal" data-pole="zustatekKdy"
-                  placeholder="M/D/YYYY"
-                  aria-label="Day the balance is from, typed">
+                 
+                  aria-label="Day the balance is from, typed, M/D/YYYY">
             <!-- BUBLINA (q-bublina plus data-napoveda, vlna 16, položka 6
                  auditu). Klíč je jediný ovladač obrazovky bez jediného
                  písmene, takže se z něj bez najetí nedá poznat, co udělá;
@@ -24527,9 +24547,9 @@ __|</pre>
                       data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Liquid Glass"></button>
             </div>
             <div class="row packa">
-              <span class="k">Lock on open</span>
+              <span class="k">Cover the app at every open</span>
               <button class="q-vypinac" role="switch" aria-checked="true"
-                      data-akce="packa" data-klic="zamek" data-napoveda="The app opens locked and the papaya unlocks it" aria-label="Lock on open"></button>
+                      data-akce="packa" data-klic="zamek" data-napoveda="The app opens behind a cover and the papaya lifts it" aria-label="Cover the app at every open"></button>
             </div>
             <div class="row packa">
               <span class="k">Microphone and transcript</span>
@@ -26861,7 +26881,7 @@ __|</pre>
           <span class="lbl">Composer field</span>
           <div class="vzorek pod-sebou">
             <div class="q-psaci-pole" data-psaci-pole data-min="52" data-max="200">
-              <textarea class="q-psaci-pole-vstup" placeholder="Say what happened"></textarea>
+              <textarea class="q-psaci-pole-vstup" placeholder="Say what happened" aria-label="Message"></textarea>
               <div class="q-psaci-pole-pata">
                 <label class="q-psaci-pole-sponka" aria-label="Attach"><span aria-hidden="true">+</span><input type="file" hidden></label>
                 <button class="q-psaci-pole-pilulka" aria-pressed="false" data-rezim="konkretni"><i class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M12 4v16"/></svg></i><span class="popisek">Specific</span></button>
@@ -46697,12 +46717,13 @@ function esc(s) {
   }
 function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 function cislo(n) { return D.cislo(n || 0); }
-function prazdno(nadpis, veta, kam) {
+function prazdno(nadpis, veta, kam, akce) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
     return '<div class="prazdno">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         m.ico + '</svg>' : '') +
-      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) +
+      (akce || '') + '</div>';
   }
 function radek(k, v, atr) {
     return '<div class="row"' + (atr || '') + '><span class="k">' + k +
@@ -47081,7 +47102,9 @@ seznam(p(el, 'seznam'), vybrane.map(function (z) {
                   'zakazky')
         : prazdno('Nothing on the bench',
                   'Start the first job. Nothing gets invoiced without one.',
-                  'zakazky'));
+                  'zakazky',
+'<div class="center mt3"><button class="q-btn tichy" type="button"' +
+                  ' data-go="nova">New job</button></div>'));
 var archiv = D.archiv();
       var zasuvka = p(el, 'zasuvka');
       if (zasuvka) zasuvka.hidden = archiv.length === 0;
@@ -51198,6 +51221,10 @@ function esc(s) {
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+function odkazExterni(x) {
+    if (typeof x !== 'string' || !/^https?:\/\/[^\s"'<>]+$/.test(x)) return '';
+    return x.slice(0, 300);
+  }
 function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 function iniciala(jmeno) {
     var slova = String(jmeno || '').trim().split(/\s+/).filter(Boolean);
@@ -53903,10 +53930,14 @@ function profilCrmKod(k, sPlati) {
     if (typeof D.kontextOsloveni === 'function') {
       try { cx = D.kontextOsloveni({ klient: k.id }); } catch (e) { cx = null; }
     }
-    var puvod = k.zdrojUrl
-      ? '<a href="' + esc(k.zdrojUrl) + '" target="_blank" rel="noopener">' +
-        esc(k.zdrojUrl) + '</a>'
-      : '<span class="muted">not recorded</span>';
+var puvodText = veta(k.zdrojUrl, 300);
+    var puvodUrl = odkazExterni(puvodText);
+    var puvod = puvodUrl
+      ? '<a href="' + esc(puvodUrl) + '" target="_blank" rel="noopener">' +
+        esc(puvodUrl) + '</a>'
+      : (puvodText
+        ? '<span>' + esc(puvodText) + '</span>'
+        : '<span class="muted">not recorded</span>');
     return radek('Status', '<span class="tab">' + esc(stavKartyEn(k.stav)) + '</span>') +
       radek('Source', esc(zdroj || 'manual entry') +
         (cx ? ' <span class="muted">' + (cx.teply ? 'warm' : 'cold') + '</span>' : '')) +
@@ -55295,12 +55326,13 @@ var packa = el.querySelector('[data-akce="packa"][data-klic="tma"]');
     pis(el, 'skinPopis', stavPacky('auto') ? 'follows the system' : 'set by hand');
 var pramen = el.querySelector('.q-btn.skin[data-akce="auto"]');
     if (pramen) pramen.setAttribute('data-skin', stavPacky('tma') ? 'noc' : 'den');
-var jmeno = D.jmenoCloveka(D.ja()) || 'At the device';
-    pis(el, 'ucetJmeno', jmeno);
-    pis(el, 'ucetIni', jmeno.charAt(0).toUpperCase());
-    var u = window.Etalon.ucet;
+var u = window.Etalon.ucet;
     var kdo = (u && typeof u.kdo === 'function') ? u.kdo() : null;
-    pis(el, 'ucetMail', (kdo && kdo.mail) ? kdo.mail : 'not signed in');
+    var jmeno = D.jmenoCloveka(D.ja());
+    pis(el, 'ucetJmeno', jmeno || (kdo ? 'Signed in' : 'Not signed in'));
+    pis(el, 'ucetIni', jmeno ? jmeno.charAt(0).toUpperCase() : '');
+    pis(el, 'ucetMail', (kdo && kdo.mail) ? kdo.mail
+      : (kdo ? 'the account has no address' : 'nothing is written to the database'));
 ukaz(el, 'uprava', false);
 slozeni(p(el, 'nabidkaLista'), kodListy());
     slozeni(p(el, 'nabidkaFronty'), kodFront());
@@ -55760,12 +55792,13 @@ el.querySelectorAll('[data-akce="packa"]').forEach(function (b) {
 pis(el, 'skinPopis', stavPacky('auto') ? 'follows the system' : 'set by hand');
 var pramen = el.querySelector('.q-btn.skin[data-akce="auto"]');
     if (pramen) pramen.setAttribute('data-skin', stavPacky('tma') ? 'noc' : 'den');
-var jmeno = D.jmenoCloveka(D.ja()) || 'At the device';
-    pis(el, 'ucetJmeno', jmeno);
-    pis(el, 'ucetIni', jmeno.charAt(0).toUpperCase());
-    var u = window.Etalon.ucet;
+var u = window.Etalon.ucet;
     var kdo = (u && typeof u.kdo === 'function') ? u.kdo() : null;
-    pis(el, 'ucetMail', (kdo && kdo.mail) ? kdo.mail : 'not signed in');
+    var jmeno = D.jmenoCloveka(D.ja());
+    pis(el, 'ucetJmeno', jmeno || (kdo ? 'Signed in' : 'Not signed in'));
+    pis(el, 'ucetIni', jmeno ? jmeno.charAt(0).toUpperCase() : '');
+    pis(el, 'ucetMail', (kdo && kdo.mail) ? kdo.mail
+      : (kdo ? 'the account has no address' : 'nothing is written to the database'));
 doPole(el, 'limitDPH', D.cislo(n.limitDPH));
 kresliPenize(el, n);
     kresliCenik(el, n);
@@ -58710,6 +58743,12 @@ var DL_SKUPINY = [
     ['pozdeji', 'Later'],
     ['bezData', 'Without date']
   ];
+var DL_DRUK = {
+    'faktura': 'payment due on an invoice',
+    'ukol': 'day a task is due',
+    'smlouva': 'day a contract runs out',
+    'moje': 'my own tax or insurance date'
+  };
 function dlSkupinaDne(den, dnes) {
     if (den < dnes) return 'poSplatnosti';
     if (den === dnes) return 'dnes';
@@ -58752,8 +58791,9 @@ function dlBezData() {
       });
   }
 function radekDated(u) {
-    var znacka = '<span class="tm-znacka"><i class="tm-tecka t-' +
-      esc(u.druh) + '" aria-hidden="true"></i></span>';
+var znacka = '<span class="tm-znacka"><i class="tm-tecka t-' +
+      esc(u.druh) + '" role="img" aria-label="' +
+      esc(DL_DRUK[u.druh] || 'deadline') + '"></i></span>';
     var bok = u.den
       ? '<span class="tm-bok"><span class="neu-chip">' + esc(D.datumKratce(u.den)) +
         '</span><span class="neu-chip">' + esc(D.zbyva(u.den)) + '</span></span>'
@@ -60091,9 +60131,9 @@ function seznamLidi(g) {
     return D.lide().map(function (c) {
       var pripojen = g ? g.pripojen(c.id) : false;
       var ucet = g ? g.ucet(c.id) : '';
-      return '<div class="row">' +
+return '<div class="row">' +
         '<span class="k">' +
-        (c.id === ja ? '<i class="tecka" aria-hidden="true"></i>' : '') +
+        (c.id === ja ? '<i class="tecka" role="img" aria-label="This is you"></i>' : '') +
         esc(D.jmenoCloveka(c.id)) + '</span>' +
         '<span class="v muted">' +
         (pripojen ? esc(ucet || 'connected') : 'not connected') +
@@ -64067,7 +64107,9 @@ function kresliPoptavku(el) {
     }).join('');
     if (!kod) {
       kod = '<div class="prazdno"><b>No leads waiting</b>Write the next inquiry down here ' +
-        'and it will not get lost.</div>';
+        'and it will not get lost.' +
+'<div class="center mt3"><button class="q-btn tichy" type="button" ' +
+        'data-akce="poptUloz">Log the inquiry</button></div></div>';
     }
     if (host.dataset.slozeno !== kod) {
       host.innerHTML = kod;
@@ -66139,8 +66181,15 @@ function otevriApp(spojeniObjekt) {
       return;
     }
 var host = '';
-    try { host = new URL(spojeniObjekt.url).hostname; } catch (e) { host = ''; }
-    if (/\.supabase\.co$/i.test(host)) {
+    try {
+      var u = new URL(spojeniObjekt.url);
+      if (/^https?:$/.test(u.protocol)) host = u.hostname;
+    } catch (e) { host = ''; }
+    if (!host) {
+      rekni('This is not a web address, so nothing opens.');
+      return;
+    }
+if (/\.supabase\.co$/i.test(host)) {
       rekni('This is the database connection. Replies are triaged in Replies.');
       return;
     }
@@ -69609,6 +69658,14 @@ document.querySelectorAll('.view').forEach(function (v) {
   });
 function O() { return window.Etalon.obrazovky || {}; }
   function MODULY() { return D.MODULY; }
+function esc(t) {
+    return String(t)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 var STUL = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
 function naStole() { return !!(STUL && STUL.matches); }
 function snizenyPohyb() {
@@ -69724,10 +69781,7 @@ function radekUctu(pohled) {
     if (!jmeno) jmeno = 'Me';
     var mail = mam ? (kdo.mail || 'account without an address') : 'Not signed in';
     var id = 'ucet-nabidka-' + (pohled || 'x');
-function esc(t) {
-      return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-    }
-    var inicialy = esc(jmeno.trim().charAt(0).toUpperCase() || 'M');
+var inicialy = esc(jmeno.trim().charAt(0).toUpperCase() || 'M');
     return '<div class="q-ucet bok-ucet">' +
       '<button type="button" class="q-ucet-spoust q-karta" data-otevre="#' + id + '"' +
       ' aria-haspopup="menu" aria-expanded="false" aria-label="Account, ' + esc(jmeno) + ', ' + esc(mail) + '">' +
@@ -70287,10 +70341,10 @@ function plachta(nadpis, obsahHtml) {
     if (!plocha.classList.contains('on')) plochaOdkud = document.activeElement;
     if ('inert' in HTMLElement.prototype) plocha.inert = false;
 Plynule.vypniDesku();
-    plocha.innerHTML =
+plocha.innerHTML =
       '<i class="uchyt"></i>' +
       '<div class="stage">' +
-      '<span class="lbl mt3" id="plocha-nadpis">' + nadpis + '</span>' +
+      '<span class="lbl mt3" id="plocha-nadpis">' + esc(nadpis) + '</span>' +
       '<div class="telo mt3">' + (obsahHtml || '') + '</div>' +
       '</div>';
     plocha.classList.add('on');
@@ -70349,8 +70403,8 @@ function vyber(nadpis, polozky, hotovo) {
     if (!telo) return;
     var seznam = telo.querySelector('.list');
 seznam.innerHTML = polozky.map(function (p, i) {
-      return '<div class="row" role="button" tabindex="0" data-i="' + i + '"><span class="k">' + p.nadpis + '</span>' +
-        (p.pod ? '<span class="v muted">' + p.pod + '</span>' : '') + '</div>';
+      return '<div class="row" role="button" tabindex="0" data-i="' + i + '"><span class="k">' + esc(p.nadpis) + '</span>' +
+        (p.pod ? '<span class="v muted">' + esc(p.pod) + '</span>' : '') + '</div>';
     }).join('') || '<div class="txt muted mt2">Nothing to choose from.</div>';
 P.lamely(seznam);
     hrany(plocha.querySelector('.stage'));
