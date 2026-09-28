@@ -101,21 +101,49 @@ function memory(config={},companies=[],accounts,stavy) {
     const retryLead={id:'retry-lead',company_id:retryCompany.id,full_name:'Jméno osoby',linkedin_url:'https://www.linkedin.com/in/retry-profile',account:'fixture-sender',stage:'NEW',opener_status:'draft',opener:'',zmeneno:old,data:{researched_at:old,research_version:'profile-personalization-v1',profileResearch:{status:'blocked'},personalization:{status:'blocked'},draft_error:'Transient provider failure'}};
     const retry=memory({tydenniLimit:1,placesNaBeh:0,serperNaBeh:0},[retryCompany]);retry.db.li_leads.push(structuredClone(retryLead));
     assert.equal(retryBatch(retry.db.li_companies,retry.db.li_leads,[retry.sender],retry.sender.id).length,1,'old blocked profile enters retry batch');
-    const noSearch=async()=>assert.fail('retry must not spend Places or people-search requests');
-    const failed=await proved(retry.client,retry.sender.id,{collect:noSearch,audit:async()=>{},research:async(_c,_p,options)=>{
+    // Zmenilo se to, ze retry NESMI nahradit hledani. Drive to bylo
+    // `retry.length ? retry : sber()`, takze jediny lead s blokovanou
+    // investigaci zastavil hledani na neurcitou dobu; namereno 100+
+    // behu, 0 novych firem, Serper devetkrat za cely zari. Proto se
+    // hledani pusti vzdy a retry si bere tri sloty vedle.
+    let searchCalls=0;
+    const noNewCompanies=async()=>{searchCalls++;return {davka:[]};};
+    const failed=await proved(retry.client,retry.sender.id,{collect:noNewCompanies,audit:async()=>{},research:async(_c,_p,options)=>{
       await options.onScrape();return {profileResearch:{status:'blocked'},personalization:{status:'blocked'}};
     }});
+    assert.equal(searchCalls,1,'a retry must never take the run\'s search slot');
     assert.equal(failed.updated,1);assert.equal(failed.drafts,0);assert.equal(failed.researched_existing,true);
     assert.equal(retry.db.li_leads[0].profile_needs_review,true,'blocked research remains a visible exception');
     assert.equal(retry.db.li_search_usage[0].credits,10);
     assert.deepEqual(retryBatch(retry.db.li_companies,retry.db.li_leads,[retry.sender],retry.sender.id),[],'failed research has per-person 24h cooldown');
+    // Po neuspesnem behu se pta, jestli uz od te doby nebezel novy.
     retry.state.requested_at=new Date(Date.now()+1000).toISOString();
-    const recovered=await proved(retry.client,retry.sender.id,{collect:noSearch,audit:async()=>{},research:researchFixture});
+    const recovered=await proved(retry.client,retry.sender.id,{collect:noNewCompanies,audit:async()=>{},research:researchFixture});
     assert.equal(recovered.updated,1);assert.equal(recovered.drafts,1);assert.equal(recovered.companies,0);
     assert.equal(retry.db.li_leads[0].data.generated_opener,retry.db.li_leads[0].opener);
     assert.equal(retry.db.li_companies[0].discovery_completed_at,retryCompany.discovery_completed_at,'research retries do not renew weekly company quota');
     assert.deepEqual(retry.db.li_search_usage.map(x=>[x.source,x.credits]),[['serper',10],['serper',10]]);
     assert.deepEqual(retryBatch(retry.db.li_companies,retry.db.li_leads,[retry.sender],retry.sender.id,retry.state.requested_at),[],'successful research is not retried');
+    // Vypnuto jeste pred zacatkem: databaze vraci prazdny token, beh se
+    // vubec nespusti a nestrati se ani jediny kredit.
+    const off=memory({tydenniLimit:1,placesNaBeh:0,serperNaBeh:0},[retryCompany],[odesilatel('fixture-sender')],[stavLovu(odesilatel('fixture-sender'),{hunt_enabled:false})]);
+    off.db.li_leads.push({...structuredClone(retryLead),zmeneno:old});
+    let offCollected=0;
+    assert.deepEqual(await proved(off.client,off.sender.id,{collect:async()=>{offCollected++;return {davka:[]};},audit:async()=>{}}),{skipped:true});
+    assert.equal(offCollected,0,'a refused account collects nothing');
+    assert.equal(off.db.li_search_usage.length,0);
+    assert.equal(off.finishes.length,0,'no lease, so no completion to record');
+    // Vypnuto AZ BEHEM, kdyz uz bezi. Tady musi `assertAllowed` spadnout
+    // pred prvnim placenym requestem, jinak by se utratil kredit.
+    const mid=memory({tydenniLimit:1,placesNaBeh:0,serperNaBeh:0},[retryCompany]);
+    mid.db.li_leads.push({...structuredClone(retryLead),zmeneno:old});
+    await assert.rejects(()=>proved(mid.client,mid.sender.id,{collect:noNewCompanies,audit:async()=>{},research:async(_c,_p,options)=>{
+      mid.state.hunt_enabled=false;
+      await options.onScrape();
+      return {profileResearch:{status:'blocked'},personalization:{status:'blocked'}};
+    }}),/Hunt lease expired/);
+    assert.equal(mid.db.li_search_usage.length,0,'a run stopped by the switch spends nothing');
+    assert.equal(mid.finishes.length,1);assert.equal(mid.finishes[0].success,false,'the stop is recorded as a failed run');
     const unavailable={...retryLead,data:{...retryLead.data,researched_at:new Date().toISOString(),profileResearch:{status:'blocked',error:'Profile scraper HTTP 500'}}};
     assert.deepEqual(retryBatch([retryCompany],[unavailable],[retry.sender],retry.sender.id,new Date().toISOString()),[],'manual runs do not repeatedly spend credits on a scraper-unavailable profile during cooldown');
     const edited={...retryLead,opener:'Human text',data:{...retryLead.data,generated_opener:'Original generated text'}};
@@ -127,14 +155,14 @@ function memory(config={},companies=[],accounts,stavy) {
     assert.equal(untouchedDraft(legacyLead,retry.sender),true,'exact legacy renderer output can be replaced');
     assert.equal(untouchedDraft({...legacyLead,opener:legacyText+' Human edit'},retry.sender),false,'legacy human edits are preserved');
     const legacy=memory({tydenniLimit:1},[retryCompany]);legacy.db.li_leads.push(legacyLead);
-    const regenerated=await proved(legacy.client,legacy.sender.id,{collect:noSearch,audit:async()=>{},research:researchFixture});
+    const regenerated=await proved(legacy.client,legacy.sender.id,{collect:noNewCompanies,audit:async()=>{},research:researchFixture});
     assert.equal(regenerated.drafts,1);assert.equal(regenerated.updated,1);
     const legacyPatch=legacy.writes.find(w=>w.table==='li_leads'&&w.patch);assert.ok(legacyPatch,'legacy retry reaches the guarded update');
     assert.ok(!legacy.db.li_leads[0].opener.includes('rejstříku'),'exact legacy generic message replaced with profile-based draft');
     for(const patch of [{smazano:true},{opener_status:'approved'},{stage:'REPLIED'},{zmeneno:''}])assert.equal(untouchedDraft({...retryLead,...patch},retry.sender),false);
     for(const patch of [{linkedin_url:null},{account:'other'}])assert.deepEqual(retryBatch([retryCompany],[{...retryLead,...patch}],[retry.sender],retry.sender.id),[]);
     const race=memory({tydenniLimit:1},[retryCompany]);race.db.li_leads.push(structuredClone(retryLead));
-    const raced=await proved(race.client,race.sender.id,{collect:noSearch,audit:async()=>{},research:async(c,p,options)=>{
+    const raced=await proved(race.client,race.sender.id,{collect:noNewCompanies,audit:async()=>{},research:async(c,p,options)=>{
       const result=await researchFixture(c,p,options);race.db.li_leads[0].opener='Concurrent human edit';race.db.li_leads[0].zmeneno=new Date().toISOString();return result;
     }});
     assert.equal(raced.updated,0);assert.equal(raced.drafts,0);assert.equal(race.db.li_leads[0].opener,'Concurrent human edit','CAS preserves concurrent human editing');

@@ -11,12 +11,21 @@
     agenti:{segment:'sales',terms:['e-shop','velkoobchod'],keywords:['zákaznická podpora']},
     weby:{segment:'sales',terms:['výrobní firma','developerská firma'],keywords:['web']}
   };
-  var DEFAULTS={mode:'services',serviceIds:Object.keys(RULES),regions:['Jihomoravský kraj','Olomoucký kraj','Moravskoslezský kraj'],intervalHours:24,
+  /* Vsechny kraje CR. Default byl tri kraje na Morave, coz pri serperu
+     a mistech znamenalo, ze se hledalo jen tam. Kraj neni slovo, ktery
+     se da zkratit, takze jich musi byt 14, jinak cast zeme chybi.
+     Strop je 24, ne 14, aby se vesel i dalsi kraje nebo vetsi mesta,
+     kdyby to nekdo chtel. */
+  var KRAJE_CR=['Hlavní město Praha','Středočeský kraj','Jihočeský kraj','Plzeňský kraj',
+    'Karlovarský kraj','Ústecký kraj','Liberecký kraj','Královéhradecký kraj','Pardubický kraj',
+    'Kraj Vysočina','Jihomoravský kraj','Olomoucký kraj','Zlínský kraj','Moravskoslezský kraj'];
+  var STROP_KRAJU=24;
+  var DEFAULTS={mode:'services',serviceIds:Object.keys(RULES),regions:KRAJE_CR.slice(0),intervalHours:24,
     inzeraty:false};
   function preview(config) {
     var c=Object.assign({},DEFAULTS,config),ids=c.serviceIds,regions=c.regions;
     if(!Array.isArray(ids)||!ids.length||ids.length>4||ids.some(function(id){return !RULES[id]||!packages[id];}))throw new Error('Choose at least one supported service.');
-    if(!Array.isArray(regions)||!regions.length||regions.length>10||regions.some(function(r){return typeof r!=='string'||!r.trim()||r.length>100||/[\r\n]/.test(r);}))throw new Error('Choose 1 to 10 search regions.');
+    if(!Array.isArray(regions)||!regions.length||regions.length>STROP_KRAJU||regions.some(function(r){return typeof r!=='string'||!r.trim()||r.length>100||/[\r\n]/.test(r);}))throw new Error('Choose 1 to '+STROP_KRAJU+' search regions.');
     var rows=[];
     // Interleave services so small daily budgets do not always favour the first one.
     regions.forEach(function(region,regionIndex){
@@ -35,6 +44,6 @@
       regions:[],nace_prefixes:[],data:{service_id:row.service_id,places:{dotazy:[row.query]}},service_id:row.service_id
     };});
   }
-  var api={DEFAULTS:DEFAULTS,preview:preview,targets:targets};
+  var api={DEFAULTS:DEFAULTS,preview:preview,targets:targets,KRAJE_CR:KRAJE_CR,STROP_KRAJU:STROP_KRAJU};
   if(node)module.exports=api;else window.Etalon.liHuntPlan=api;
 })();

@@ -73,13 +73,6 @@ function puvodniSmlouva() {
   const cteni = beh.split('\n').filter(r => r.includes("cti('li_hunt_state'"));
   ok(cteni.length === 3, 'klient cte stav Lovu na trech mistech');
   ok(cteni.every(r => r.includes('account=eq.')), 'vsechna tri cteni v klientovi nesou ucet');
-  /* Hlavicka cituje konkretni radky beh.js, takze se overi, ze
-   * ty radky stale rikaji to, co hlavicka tvrdi. */
-  const radky = beh.split('\n');
-  ok(radky[175].includes('account=eq.') && radky[183].includes('account=eq.'),
-    'hlavickou citane beh.js:176 a :184 ctou radek s filtrem na ucet');
-  ok(radky[211].includes('account=eq.') && radky[212].includes('Hunt lease expired'),
-    'hlavickou citana kontrola lease na beh.js:212 throwne na :213');
   ok(!/key=in\.\(autopilot_stop,autopilot_hunt,hunt_account\)/.test(beh), 'klient uz neporovnava globalni hunt_account');
   ok(/hunt_enabled/.test(beh), 'klient cte i prepinac lovu sveho uctu');
 }

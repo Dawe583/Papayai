@@ -239,7 +239,11 @@ async function main() {
   const tedFu = Date.now();
   const denMs = 24 * 60 * 60 * 1000;
   const lideFu = [
-    { id: 'a', account: 'max', stage: 'ACCEPTED', opener_status: 'sent',
+    // Lead 'a' musi byt MSG1: po odeslane zprave nastavuje li_finish_job
+    // stage na MSG1 az MSG3, takze ACCEPTED s vyplnou last_msg_at je
+    // stav, ktery v databazi neni. Drive tady FAZE_MSG2 obsahovala
+    // ACCEPTED i INVITED, ale dotaz v planuj() vraci jen MSG1 a MSG2.
+    { id: 'a', account: 'max', stage: 'MSG1', opener_status: 'sent',
       last_msg_at: new Date(tedFu - 5 * denMs).toISOString() },
     { id: 'b', account: 'max', stage: 'REPLIED', opener_status: 'sent',
       last_msg_at: new Date(tedFu - 9 * denMs).toISOString() },
@@ -255,6 +259,12 @@ async function main() {
   kontrola('odpoved se necha', !faze.b);
   kontrola('msg3 po 7 dnech', faze.c === 'msg3');
   kontrola('bez zpravy nic', !faze.d);
+  // ACCEPTED s jiz odeslanou zpravou nesmi vyradit nic, i kdyby stale
+  // v tabulce zustal. MSG2 ma pomer zprava: 1, MSG3 pomer zprava: 2.
+  kontrola('ACCEPTED bez msg2', !vyberFollowup(
+    [{ id: 'e', account: 'max', stage: 'ACCEPTED', opener_status: 'sent',
+       last_msg_at: new Date(tedFu - 5 * denMs).toISOString() }],
+    { e: 1 }, tedFu).length);
 
   /* 12. Renderer offline se strukturnimi daty: zadna jmena, zadne
      firmy, jen slova pojmenovavajici pole. */
@@ -275,7 +285,34 @@ async function main() {
   kontrola('renderer slozi msg2', !res.chyba && res.msg2.indexOf('Dobrý den,') === 0);
   kontrola('renderer slozi msg3', !res.chyba && res.msg3.indexOf('Podpis') > 0);
 
-  /* 13. Legacy opener je vypnuty i bez klice. Nesmi vytvorit
+  /* 13. Udrzba cte jen leady s otevrenou otazkou, v omezenych davkach.
+     Drive brala 50 leadu kazdych 15 minut, tedy 1600 na ucet denne. */
+  const { udrzbaDotaz } = require('./smycka');
+  const tedUd = Date.parse('2026-09-27T12:00:00.000Z');
+  const dotazUd = udrzbaDotaz('max', tedUd, 20, 0);
+  kontrola('udrzba ma limit 20', dotazUd.indexOf('&limit=20') > 0);
+  kontrola('udrzba neni cela fronta', dotazUd.indexOf('limit=50') < 0);
+  kontrola('udrzba cte tri stavy', /stage\.eq\.INVITED/.test(dotazUd) &&
+    /stage\.eq\.ACCEPTED/.test(dotazUd) && /stage\.in\.\(MSG1,MSG2,MSG3\)/.test(dotazUd));
+  // INVITAN ceka 21 dni, konverzace 3 dny. Oba okraje jsou absolutni
+  // casy, ne relativni, aby se dotaz nesmenil za behu.
+  kontrola('udrzba striezne 21 dni', dotazUd.indexOf('2026-09-06T12:00:00Z') > 0);
+  kontrola('udrzba striezne 3 dny', dotazUd.indexOf('2026-09-24T12:00:00Z') > 0);
+  kontrola('udrzba nema desetinnou cast', !/\.000Z/.test(dotazUd));
+  kontrola('udrzba ma offset', dotazUd.indexOf('&offset=0') > 0);
+  kontrola('udrzba filtruje smazane', dotazUd.indexOf('&smazano=eq.false') > 0);
+  kontrola('udrzba razeni nejstarsi first',
+    dotazUd.indexOf('last_msg_at.asc.nullsfirst') > 0);
+  const { prodlevaCteni, CTENI_MIN, CTENI_MAX } = require('./rozpocet');
+  let vsechnyProdlevy = true;
+  for (let i = 0; i < 200; i++) {
+    const p = prodlevaCteni();
+    if (p < CTENI_MIN || p > CTENI_MAX) vsechnyProdlevy = false;
+  }
+  kontrola('prodleva cteni v mezich', vsechnyProdlevy);
+  kontrola('prodleva cteni neni nulova', prodlevaCteni() > 0);
+
+  /* 14. Legacy opener je vypnuty i bez klice. Nesmi vytvorit
      fallback draft; validaci pro Hunter meri opener-nasucho.js. */
   const opener = require('../zpravy/opener');
   kontrola('opener existuje', typeof opener.generujOpener === 'function');
