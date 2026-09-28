@@ -262,6 +262,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  /** Adresa z cizího zdroje, tedy z radaru, z kontaktu nebo ze zálohy.
+      Do href se pustí jen jako http nebo https, stejně jako to dělá
+      odkaz() v sablony.js a zvenkuOdkaz() v app.js. Přes esc() by
+      totiž prošlo javascript: i data: a esc() utaví jen značku, ne
+      schéma. Cokoli jiného než adresa se vrací jako prázdno, ne jako
+      původní text, aby se chybná hodnota nedostala do atributu. */
+  function odkazExterni(x) {
+    if (typeof x !== 'string' || !/^https?:\/\/[^\s"'<>]+$/.test(x)) return '';
+    return x.slice(0, 300);
+  }
+
   function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
   /** Iniciála do medailonku (.q-avatar). Nejvýš dvě písmena ze dvou
@@ -4342,10 +4353,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (typeof D.kontextOsloveni === 'function') {
       try { cx = D.kontextOsloveni({ klient: k.id }); } catch (e) { cx = null; }
     }
-    var puvod = k.zdrojUrl
-      ? '<a href="' + esc(k.zdrojUrl) + '" target="_blank" rel="noopener">' +
-        esc(k.zdrojUrl) + '</a>'
-      : '<span class="muted">not recorded</span>';
+    // Adresa, odkud firma do karty přišla. Je to volný řetězec
+    // z databáze a může přijít i ze zálohy, takže do href se pustí
+    // jen přes odkazExterni. Když schéma neprojde, zůstane adresa
+    // čitelná jako text bez kotvy: prázdný href by sebral kliknutí a
+    // stejně by lhal, že tam něco je.
+    var puvodText = veta(k.zdrojUrl, 300);
+    var puvodUrl = odkazExterni(puvodText);
+    var puvod = puvodUrl
+      ? '<a href="' + esc(puvodUrl) + '" target="_blank" rel="noopener">' +
+        esc(puvodUrl) + '</a>'
+      : (puvodText
+        ? '<span>' + esc(puvodText) + '</span>'
+        : '<span class="muted">not recorded</span>');
     return radek('Status', '<span class="tab">' + esc(stavKartyEn(k.stav)) + '</span>') +
       radek('Source', esc(zdroj || 'manual entry') +
         (cx ? ' <span class="muted">' + (cx.teply ? 'warm' : 'cold') + '</span>' : '')) +

@@ -600,9 +600,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       rekni('Answering happens in Replies, sending runs on the home computer.');
       return;
     }
-    // URL databáze není adresa aplikace. /app na Supabase končí 404.
+    // Adresa se smí otevřít jen jako http nebo https. Bez téhle kontroly
+    // tady prošlo javascript: i data:, protože new URL() takovou adresu
+    // nerozpozná jako chybu a hostname je u ní prázdný, takže hlídka
+    // .supabase.co pod ní projde a okno otevře skript místo aplikace.
+    // Schéma se tady zkouší přes new URL, protože se z něj bere i
+    // hostname a ve dvou místech by se ty kontroly mohly rozejít.
     var host = '';
-    try { host = new URL(spojeniObjekt.url).hostname; } catch (e) { host = ''; }
+    try {
+      var u = new URL(spojeniObjekt.url);
+      if (/^https?:$/.test(u.protocol)) host = u.hostname;
+    } catch (e) { host = ''; }
+    if (!host) {
+      rekni('This is not a web address, so nothing opens.');
+      return;
+    }
+    // URL databáze není adresa aplikace. /app na Supabase končí 404.
     if (/\.supabase\.co$/i.test(host)) {
       rekni('This is the database connection. Replies are triaged in Replies.');
       return;
