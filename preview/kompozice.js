@@ -373,6 +373,11 @@ const MAX_KROKU = 12;
 
 const ZEBRIK = [8, 16, 24, 40, 48, 72];
 const ZEBRIK_TOL = 0.5;
+/* Odtud vzhůru se rádius nepovažuje za stupeň zaoblení, ale za tvar:
+   appka píše plný kruh svými vlastními tokeny a --r-plny začíná na
+   9999. Procento se s body porovnat nedá, a 50 z "50%" by se jinak
+   bralo jako padesát bodů. */
+const KRUH_OD = 100;
 
 /* Deset pravidel. `smer` je -1, když je horší menší číslo, +1, když větší.
    `latka` je cílová laťka ze zadání, `tol` je tolerance rohatky. */
@@ -754,6 +759,7 @@ const ZMER = async (vstup) => {
   };
   let inkL = 1e9, inkR = -1e9;
   const radiusy = new Map();
+  const kruhy = new Map();
   const stiny = new Map();
   const pisma = new Map();
   const proklady = new Map();
@@ -855,28 +861,36 @@ const ZMER = async (vstup) => {
       z.l = Math.min(z.l, q.l + dx); z.t = Math.min(z.t, q.t + dy);
       z.r = Math.max(z.r, q.r + dx); z.b = Math.max(z.b, q.b + dy);
 
-      const w = q.r - q.l, h = q.b - q.t;
       if (z.radius && z.radius !== '0px' && (z.kryje || z.hranice || z.stin)) {
-        // Pilulka a kruh jsou v doktríně jedna hodnota, ne dvě: rádius
-        // rovný polovině kratší strany je tvar, ne stupeň zaoblení.
-        //
-        // MĚŘÍ SE VLASTNÍ KRABICE PRVKU, NE OŘÍZNUTÝ PRŮNIK. Tvar prvku
-        // je jeho vlastnost a nemění se tím, kolik z něj právě kouká nad
-        // ohybem. Do vlny 13 se sem dosazovalo w a h z průniku, takže
-        // tlačítko 68 na 44 s rádiem 12 se v tom kroku rolování, ve
-        // kterém z něj bylo vidět posledních 16 bodů, počítalo jako
-        // pilulka: 12 >= 16/2 - 0,5. Metrika pak nezávisela na kresbě,
-        // ale na tom, kde se zastavilo rolování, a stačilo změnit
-        // odsazení plochy, aby se rádiusy Reportu na 402 "zhoršily"
-        // z 2 na 3, aniž by se v CSS hnul jediný řádek.
-        const vw = vlastni.width, vh = vlastni.height;
-        // Count radius sizes, not the shorthand's corner arrangement. A joined
-        // table body with "0px 0px 18px 18px" uses the same 18px family as its
-        // standalone sibling. Mixed nonzero sizes still count separately.
-        const hodnoty = new Set((z.radius.match(/[\d.]+/g) || []).map(Number).filter(r => r > 0));
-        for (const r of hodnoty) {
-          const jmeno = r >= Math.min(vw, vh) / 2 - 0.5 ? 'pilulka' : r + 'px';
-          radiusy.set(jmeno, (radiusy.get(jmeno) || 0) + 1);
+        /* ŽEBŘÍK RÁDIUSŮ STOJÍ NA VELIKOSTI, NE NA JMÉNĚ. Laťka pravidla 8
+           jsou tři hodnoty, takže se do ní počítá jen to, co je napsané
+           v bodech a je to méně než sto.
+           
+           Dřív se jméno dávalo podle velikosti krabice prvku: prvek, jehož
+           rádius sahal do poloviny jeho vlastní kratší strany, se jmenoval
+           "pilulka" a všem ostatním zůstalo "12px". Tím jeden pixel dostal
+           dvě jména. Tlačítko 40 na 24 s rádiem 12 bylo pilulka, protože
+           12 >= 24/2 - 0,5, a velká plocha se stejným dvanácti byla 12px:
+           čtyři schody místo tří. Klienti to 28. září naměřily jako
+           12px, 18px, 28px, pilulka.
+           
+           Kruh do žebříku nepočítá vůbec. Appka kreslí kulatý tvar svými
+           tokeny, --r-plny: 9999 v app.css, 999px v console.css a 50% na
+           medailonu v liště a na měřidle SEO. Procento se proti bodům
+           porovnat nedá, a padesát z "50%" se tu dřív bralo jako padesát
+           bodů, takže záměrně kulatý prvek vypadal jako čtvrtý schod.
+           
+           Kruh je tvar, pilulka je důsledek velikosti, a ani jedno, ani
+           druhé není další stupeň zaoblení. Proto se relativní rádius a
+           všechno od KRUH_OD bodů vypisuje zvlášť do kruhy: reportuje
+           se to, ale do žebříku pravidla 8 nepočítá. */
+        const hodnoty = new Set((z.radius.match(/[\d.]+%?/g) || []).filter(v => parseFloat(v) > 0));
+        for (const v of hodnoty) {
+          const r = parseFloat(v);
+          const px = !v.endsWith('%');
+          const jmeno = px ? r + 'px' : v;
+          const kam = px && r < vstup.kruhOd ? radiusy : kruhy;
+          kam.set(jmeno, (kam.get(jmeno) || 0) + 1);
         }
       }
       if (z.stin) stiny.set(z.stin, (stiny.get(z.stin) || 0) + 1);
@@ -1282,6 +1296,7 @@ const ZMER = async (vstup) => {
     dotyk: dotykPod, dotykKde, cilu: cile.length,
     hust,
     radiu: radiusy.size, radiuKde: [...radiusy.keys()],
+    kruhu: kruhy.size, kruhyKde: [...kruhy.keys()],
     stinu: stiny.size, stinuMimo: mimoElevace.length,
     okraj: zaokr(okraj), okrajL: okrajL === null ? null : zaokr(okrajL),
     okrajP: okrajP === null ? null : zaokr(okrajP),
@@ -1402,7 +1417,7 @@ async function pruchod(p, cile, ARG, chyby, zebrikElevace) {
         await p.waitForTimeout(USAZENI);
         const m = await p.evaluate(ZMER, {
           klid: KLID_SNIMKU, strop: STROP_SNIMKU, maxKroku: MAX_KROKU,
-          zebrik: ZEBRIK, zebrikTol: ZEBRIK_TOL, zebrikElevace
+          zebrik: ZEBRIK, zebrikTol: ZEBRIK_TOL, zebrikElevace, kruhOd: KRUH_OD
         });
         if (!m) {
           chyby.push('CHYBA: obrazovka ' + v + ' se na ' + zar.sirka + ' nevykreslila');
@@ -1762,6 +1777,22 @@ function zapisRohatku(data, cile) {
   zeb.sort((a, b) => b.m.zebrik - a.m.zebrik).slice(0, 10).forEach(r => console.log(
     '  žebřík ' + String(r.m.zebrik).padStart(3) + ' hodnot mimo  ' + r.nazev.padEnd(sloupec) +
     String(r.sirka).padStart(6) + '  ' + r.m.zebrikKde.join(', ')));
+  const rad = [];
+  const kruhPocit = new Map();
+  SIRKY.forEach(zar => cile.forEach(({ v, nazev }) => {
+    const m = data[zar.sirka + '|' + v];
+    if (!m) return;
+    if (m.radiu) rad.push({ nazev, sirka: zar.sirka, m });
+    m.kruhyKde.forEach(x => kruhPocit.set(x, (kruhPocit.get(x) || 0) + 1));
+  }));
+  rad.sort((a, b) => b.m.radiu - a.m.radiu).slice(0, 10).forEach(r => console.log(
+    '  rádius ' + String(r.m.radiu).padStart(3) + ' v žebříku  ' + r.nazev.padEnd(sloupec) +
+    String(r.sirka).padStart(6) + '  ' + r.m.radiuKde.join(', ')));
+  /* Tvary se vypisují zvlášť, protože do žebříku rádiusů nepatří: brána,
+     která umí říct jen "několik", neukáže, kdo ten čtvrtý schod přidal. */
+  console.log('tvar mimo žebřík rádiusů: ' + (kruhPocit.size
+    ? [...kruhPocit].map(([x, n]) => x + ' na ' + n + ' měřeních').join(', ')
+    : 'žádný'));
 
   const vse = Object.values(data);
   console.log('\nrolování: kroků nejvíc ' + Math.max(...vse.map(x => x.kroku)) +
