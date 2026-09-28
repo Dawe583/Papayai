@@ -113,12 +113,11 @@ D12 rika, ze oboji plati narove.
 | --- | --- | --- | --- |
 | Neumorphismus | `preview/neu.css` | `plochy` | VYCHOZI |
 | Liquid Glass | `preview/liquid-vrstva.css` + `preview/design-system.css` | `plochy liquid` | PREPINATELNA |
-| Surface | `preview/etalon.css` | bez `plochy` | treti stav, pro plochu bez skla |
+| Surface | `preview/etalon.css` | bez `plochy` | legacy fallback, v UI nevybiratelny |
 
 CO SE TIM ZMENI TECHNICKY:
-- `app.js:2293` je chraneny: `if (n.plochy !== false)`. Vychozi je skeuo
-  i bez zmeny ulozene hodnoty, a da se zpet prepnout. Dalsi radek prida
-  `liquid`, coz bez nej LG vrstva nenabehne.
+- Puodni implementacni zapis pouzival `if (n.plochy !== false)`; jeho
+  opravu a duvod zachycuje oprava D12 nize. Vzhled prepina samostatne `liquid`.
 - Prepinač v UI nesmi byt mrtevý radek. Dnes `13-nastaveni.html:718-721`
   byl text bez ovladace a `data-klic="plochy"` v UI nebylo nikde (0 vysledku).
   Dnes uz je to skutecny `<button class="q-vypinac" data-klic="liquid">`
@@ -137,6 +136,18 @@ kartach" - tedy ne.
 
 Kazde sklenene pravidlo ma `prefers-reduced-transparency: reduce` a
 `prefers-contrast: more` vetev. To neni volitelne.
+
+## Oprava implementace D12: plochy je pevny zaklad
+
+V testu na 3008 CSS px se prokazalo, ze stara lokalni hodnota
+`plochy=false` vypne tridu zakladni kuze. `.console-layout` se tim zmensil
+z 2664px na 564px a hlavni sloupec z 1938px na 196px; zaroven neplatily
+selektory `body.plochy.liquid`, takze prepinac skla vypadal mrtvy.
+
+`nastavRezimy()` proto vzdy nasazuje `body.plochy`. Hodnota `plochy` ve
+starem ulozisti zustava kvuli kompatibilite, ale uz neurcuje kuzi; pouze
+`liquid` prepina nepovinny material ovladani a navigace. Jde o opravu D12,
+ne o treti uzivatelsky vzhled.
 
 D10 ZUSTAVA V PLATNOSTI TAM, KDE D12 NEROZHODNE: zadna cizi UI knihovna,
 zadna fikce, zadna ruseni tras, stin je vzdy token, kontrast textu 4.5:1.

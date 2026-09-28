@@ -2292,14 +2292,12 @@ window.Etalon = window.Etalon || {};
     // Barva lišty prohlížeče jde podle skutečně nasazené třídy, ne podle
     // toho, kdo o skinu rozhodl. Jedno místo pravdy pro ruční přebití
     // i pro návrat pod systém.
-    // D12: vychozi kuzi je NEUMORPHISMUS. Trida plochy NENI Surface, i kdyz
-    // tak zni - viz neu.css:47 (body.plochy .screen = --neu-bg) a
-    // etalon.css:1165 (body.plochy .material sklo rusi a stavi Surface bez
-    // nej). Do 27. zari 2026 slo plochy bezpodminecne, takze pod skeu se nikdy
-    // nepodhledel a jedina z dostupnych kuzi byla Surface.
-    // Dnes je vychozi skeuo (plochy) a vedle nej Liquid Glass: druha vrstva
-    // pro ovladani a navigaci, viz liquid-vrstva.css a .agents/skills/apple-hig.
-    if (n.plochy !== false) document.body.classList.add('plochy');
+    // D12: neumorfismus je zaklad a Liquid Glass je druha volitelna vrstva.
+    // Trida plochy se proto nemuze ridit starou hodnotou ulozenou v zarizeni:
+    // pri plochy=false mela na 3008px .console-layout 564px misto 2664px,
+    // hlavni sloupec 196px misto 1938px a selektory .plochy.liquid neplatily.
+    // Plochy zustavaji zaklad; samostatny prepinac ridi jen n.liquid.
+    document.body.classList.add('plochy');
     if (n.liquid) document.body.classList.add('liquid');
     var meta = document.querySelector('meta[name="theme-color"]:not([media])');
     if (meta) {

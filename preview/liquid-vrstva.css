@@ -19,32 +19,12 @@
 
 /* ------------------------------------------------------------
    !IMPORTANT NA STINU JE NUTNOST, NE OPATRNOST.
-   preview/pohyb.css, radek 1455:
-
-     .plochy *,
-     .plochy *::before,
-     .plochy *::after {
-       box-shadow: none !important;
-       text-shadow: none !important;
-     }
-
-   Tento skrt plati i pro prvky s tridou .plochy na tele a ma
-   deklaraci s !important. Bez !important na nasem stinu by vyhrál
-   on a LG stin by se na obrazovce neobjevil vubec, neboli tiše.
-   Vyhrava se proti nemu jen !important na nasi strane, proto ho
-   nesou vsechny stiny nize.
-   ------------------------------------------------------------ */
-
-/* ------------------------------------------------------------
-   PROCH ZEBRIK, NE NAD NIM. Dusvod, proč je kazda vlastnost
-   !important: kuze si na tech samech nosnicich pise !important
-   do materialu, tady v prev/ neu.css radku 167 (.q-fab), 241
-   (.povel-deska, .q-nabidka) a 240 (.q-segmenty, .volic) a
-   app.css:2820 (.dock). Dva !important se nerozhoduji poradim
-   souboru, ale vahou, proto je tu trida liquid napsana dvakrat:
-   vaha vysuje z 0,3,1 na 0,4,1 a tato vrstva tak vyhraje, i kdyby
-   byla sestavena pred timito soubory. Zdvojene plochy v CSS
-   nepomoci; je to dalsi vaha selektoru.
+   preview/pohyb.css vypina stiny na body.plochy * !important.
+   Bezne sklo ma specificitu 0,3,1 a tuto vahu porazi.
+   Dock je vyjimka: app.css a console.css pouzivaji
+   body.app.plochy .view > .screen > .dock (0,5,1), proto ma
+   vlastni override 0,6,1 nize. Namereno: bez nej mel dock pri
+   aktivnim skle alpha 0, neu gradient a tri vrstvy neu stinu.
    ------------------------------------------------------------ */
 
 /* ------------------------------------------------------------
@@ -120,6 +100,18 @@ body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
      vrstvy box-shadow by byly dva recepty proti stropu vyse,
      zatimco barva ramu zadny recept nepridava. Tento zapis je
      doslovne z design-system.css u .lg-card. */
+  border-top-color: var(--lg-glass-highlight) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+}
+
+/* Dock a FAB maji konkretnejsi neumorfni material nez spolecne sklo.
+   Na 3008px mel dock 264x1485, alpha 0, neu gradient a tri vrstvy stinu,
+   ackoli blur bezel. Specificita 0,6,1 meni jen material ovladacich ploch. */
+body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+  background: var(--lg-glass-fill) !important;
+  border: 1px solid var(--lg-glass-border) !important;
   border-top-color: var(--lg-glass-highlight) !important;
   box-shadow: var(--lg-shadow-md) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
@@ -244,6 +236,16 @@ body.plochy.liquid .q-fab {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
+  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+    background: var(--material-plna) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+    background: var(--material-plna) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
   /* Ram tu zustava, a je to zamer: bez rozostreni musi hrance
      drzet sama sebe, jinak plna plocha splyne se zemi pod sebou. */
 }
@@ -263,6 +265,13 @@ body.plochy.liquid .q-fab {
   body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
     background: var(--material-plna) !important;
     border-color: var(--lg-text-secondary) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+    background: var(--material-plna) !important;
+    border-color: var(--lg-text-secondary) !important;
+    border-top-color: var(--lg-text-secondary) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }

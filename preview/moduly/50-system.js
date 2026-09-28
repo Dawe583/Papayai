@@ -566,14 +566,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (klic === 'auto') return n.skin !== 'skin-den' && n.skin !== 'skin-noc';
     if (klic === 'tma') return skinNoci();
     if (klic === 'svetlo') return n.svetlo !== false;
-    // POVRCH, tedy volba mezi dvěma vzhledy: zapnuto je Liquid Glass,
-    // vypnuto bílý 3D skeuomorfismus. V datech se pořád ukládá klíč
-    // plochy ve starém smyslu (true = sklo vypnuté), protože na třídu
-    // body.plochy se jmenovitě vážou brány projdi.js, kompozice.js a
-    // stul.js a přejmenovat se nedá; obrácení směru tedy dělá jedině
-    // tahle řádka. Staré instalace s plochým režimem zapnutým
-    // (plochy: true) tak dostanou skeuomorfismus, tedy druhý vzhled
-    // místo prvního, což je přesně ta poloha, kterou si vybraly.
+    // Legacy stav plochy bez aktualniho ovladace. D12 drzi body.plochy
+    // jako neumorfni zaklad; stare n.plochy se kvuli kompatibilite uklada,
+    // ale vzhled ani LG neridi. Viditelna packa pouziva samostatne liquid.
     if (klic === 'plochy') return n.plochy !== true;
     return n[klic] === true;
   }
@@ -1361,15 +1356,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // jen skin: je to jediná páčka, kterou je vidět na první pohled.
     pis(el, 'pristrojPopis', 'Device, skin ' +
       (stavPacky('auto') ? 'follows the system' : (stavPacky('tma') ? 'Night' : 'Day')));
-    // D12: vedle Surface stoji i Liquid Glass, takze material uz neni
-    // jediny a nesmí se psat napevno. Radek se jmenuje po prave zapnute
-    // kuzi, proto radek v HTML nenese hotove jmeno a je tohle jedno
-    // misto pravdy: kresba bezi pri kazde zmene, takze stav prepinace a
-    // jmeno v radku nemuzou rozejit. Popisek prepinace nese tentyž
-    // text, aby z predeciace znel to, co je na obrazovce.
-    // Radek nese NAZEV PREPINACE, ne nazev prave zapnute kuzi. Kdyby tady
-    // bylo "Surface", radek by lhal pri kazdem stavu: pri vypnutem LG je
-    // zapnuty skeuo, ne Surface. Zmereno 27. zari ve dvou stavech.
+    // D12: radek nese nazev volitelneho prepinace, ne jmeno zakladni kuze.
+    // Neumorfismus je vzdy aktivni a stare n.plochy se tu nevyhodnocuje;
+    // jediny aktualni prepinac materialu je liquid.
     pis(el, 'povrchKuz', 'Liquid Glass');
     var vypinacKuze = el.querySelector('[data-akce="packa"][data-klic="liquid"]');
     if (vypinacKuze) vypinacKuze.setAttribute('aria-label', 'Liquid Glass');

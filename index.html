@@ -14867,7 +14867,8 @@ body.plochy .s-nabidka .row i.znak { color: var(--ink) !important; }
 body.plochy .s-report .stats .n { line-height: 1.4; }
 :root, body.skin-den {
   --neu-bg:#d5dbe2; --neu-povrch:#e5e9ee; --neu-top:#fbfcfd; --neu-bottom:#cbd3dc; --neu-well:#c3ccd6;
-  --neu-ink:#1d2834; --neu-ink-2:#3d4e60; --neu-ink-3:#4c5d70;
+  --neu-ink:#1d2834; --neu-ink-2:#3d4e60;
+--neu-ink-3:#44536a;
   --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(63,79,98,.36); --neu-stin-svetly:rgba(255,255,255,.98);
   --neu-stin-46:rgba(63,79,98,.166); --neu-stin-30:rgba(63,79,98,.108); --neu-stin-65:rgba(63,79,98,.234); --neu-stin-54:rgba(63,79,98,.194);
   --neu-table-border:rgba(48,64,82,.34); --neu-selected:rgba(69,88,108,.11); --neu-selected-border:rgba(45,63,82,.42);
@@ -14901,10 +14902,8 @@ body.skin-den.skin-den, body.skin-noc.skin-noc {
   --sk-1:var(--neu-out); --sk-2:var(--neu-key); --sk-3:var(--neu-float); --sk-4:var(--neu-float); --sk-v:var(--neu-in); --sk-s:var(--neu-in);
   --sk-ryt-barva:var(--neu-edge); --sk-lis:none;
   --akcent:var(--neu-ink); --akcent-tmava:var(--neu-ink); --akcent-tuz:var(--neu-bg);
-  --lg-glass-fill:var(--neu-povrch); --lg-glass-fill-elevated:var(--neu-top);
-  --lg-text-primary:var(--neu-ink); --lg-text-secondary:var(--neu-ink-2); --lg-text-tertiary:var(--neu-ink-3);
-  --lg-shadow-sm:var(--neu-key); --lg-shadow-md:var(--neu-out); --lg-shadow-lg:var(--neu-float);
-  --surface-hover:var(--neu-top); --surface-line:color-mix(in srgb,var(--neu-ink) 20%,transparent);
+--lg-text-primary:var(--neu-ink); --lg-text-secondary:var(--neu-ink-2); --lg-text-tertiary:var(--neu-ink-3);
+--surface-hover:var(--neu-top); --surface-line:color-mix(in srgb,var(--neu-ink) 20%,transparent);
   --r-s:12px; --r-m:18px; --r-l:28px;
   background:var(--neu-bg) !important; color:var(--neu-ink);
 }
@@ -15094,7 +15093,7 @@ body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px
   body.plochy .neu-input { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
   body.plochy .neu-toggle { outline:1px solid var(--neu-ink-3); outline-offset:-1px; }
 }
-body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                 .volic, .q-fab) {
   background: var(--lg-glass-fill) !important;
   border: 1px solid var(--lg-glass-border) !important;
@@ -15103,15 +15102,7 @@ border-top-color: var(--lg-glass-highlight) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
   backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
 }
-body.plochy.liquid.liquid :is(.q-nabidka, .povel-deska) {
-  background: var(--lg-glass-fill-elevated) !important;
-  border: 1px solid var(--lg-glass-border) !important;
-  border-top-color: var(--lg-glass-highlight) !important;
-  box-shadow: var(--lg-shadow-md) !important;
-  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
-  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
-}
-body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
   background: var(--lg-glass-fill) !important;
   border: 1px solid var(--lg-glass-border) !important;
   border-top-color: var(--lg-glass-highlight) !important;
@@ -15119,7 +15110,23 @@ body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
   -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
   backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
 }
-body.plochy.liquid.liquid :is(.crm-panel, .q-karta, .sk-plat, .deska-bok,
+body.plochy.liquid :is(.q-nabidka, .povel-deska) {
+  background: var(--lg-glass-fill-elevated) !important;
+  border: 1px solid var(--lg-glass-border) !important;
+  border-top-color: var(--lg-glass-highlight) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+}
+body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
+  background: var(--lg-glass-fill) !important;
+  border: 1px solid var(--lg-glass-border) !important;
+  border-top-color: var(--lg-glass-highlight) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+}
+body.plochy.liquid :is(.crm-panel, .q-karta, .sk-plat, .deska-bok,
                                .dock, .q-nabidka, .povel-deska)
   :is(.console-toolbar, .crm-toolbar) {
   background: transparent !important;
@@ -15128,33 +15135,50 @@ body.plochy.liquid.liquid :is(.crm-panel, .q-karta, .sk-plat, .deska-bok,
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-body.plochy.liquid.liquid .q-fab {
+body.plochy.liquid .q-fab {
   color: var(--lg-text-primary) !important;
 }
 @media (prefers-reduced-transparency: reduce) {
-  body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+  body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                   .volic, .q-fab, .q-nabidka, .povel-deska) {
     background: var(--material-plna) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+  body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
+    background: var(--material-plna) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+    background: var(--material-plna) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
     background: var(--material-plna) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
 }
 @media (prefers-contrast: more) {
-  body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+  body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                   .volic, .q-fab, .q-nabidka, .povel-deska) {
     background: var(--material-plna) !important;
     border-color: var(--lg-text-secondary) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+  body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
     background: var(--material-plna) !important;
     border-color: var(--lg-text-secondary) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+    background: var(--material-plna) !important;
+    border-color: var(--lg-text-secondary) !important;
+    border-top-color: var(--lg-text-secondary) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -24480,17 +24504,15 @@ __|</pre>
               <button class="q-vypinac" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="zvuk" data-napoveda="Short clicks on taps, saves and errors" aria-label="Interface sounds"></button>
             </div>
-            <!-- D12: jeden material, den a noc zustavaji volitelne, a vedle
-                 Surface stoji jeste druha kuz: Liquid Glass. Dnes je vychozi
-                 Surface, takze prepinac stoji vypnuty a popisek vpravo mizi;
-                 kresliNastaveni() (50-system.js) prestane psat nazev, kuz
-                 se prehodi stejnou cestou jako ostatnich pet pack (data-akce
-                 packa, jediny zapis je D.nastav). Sklo plati pro vrstvu
-                 ovladani a navigace, ne pro obsah karty. -->
+            <!-- D12: neumorfismus je pevny zaklad; druhy vzhled je Liquid
+                 Glass. Stara ulozena hodnota plochy ho nevypina, protoze
+                 tim drive zmizelo plne rozlozeni a selektory LG. Den a noc
+                 zustavaji volitelne; prepinac ridi pouze klic liquid. Sklo
+                 plati pro ovladani a navigaci, ne pro obsah karty. -->
             <div class="row packa">
               <span class="k" data-p="povrchKuz"></span>
               <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Surface"></button>
+                      data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Liquid Glass"></button>
             </div>
             <div class="row packa">
               <span class="k">Lock on open</span>
@@ -68102,7 +68124,7 @@ var rows=[{key:'hunt_account',value:account},{key:'autopilot_hunt',value:enabled
     if (view === 'nastaveni') return '<span class="lbl">Outreach provider keys</span><p class="pod mt1">Replace an expired Serper key here. The automatic discovery scheduler retries on its own; no helper restart is needed.</p>' + backendForm();
     if (view === 'automation-accounts') return form('account', 'Add sender account', input('id','Mailbox ID used by the helper', 'text', true) + input('label','Display name','text',true) + input('signature','Message signature','text',true) + input('segments','Segments, separated by commas')) + '<p class="pod">After saving, choose Use my account on your sender. Sign in to the PC helper with the same Papayai account and mailbox ID.</p>';
     if (view === 'automation-leads') return form('lead','Add lead', input('name','Full name','text',true) + input('company','Company name','text',true) + input('profile','LinkedIn profile URL','url',true) + select('account','Sender account','') + input('segment','Segment','text',true) + select('country','Country','<option value="CZ">Czechia</option><option value="SK">Slovakia</option>') + textarea('opener','Opener draft (optional)')) + form('editLead','Update lead profile', select('editLead','Lead','') + input('profile','LinkedIn profile URL','url',true) + select('editAccount','Sender account',''));
-    return backendForm() + form('hunt','Save and enable automatic outreach',serviceFields() + select('huntAccount','Sender account for prepared drafts','') + '<label class="q-vlucick"><input class="q-vlucick-cil" type="checkbox" name="inzeraty"> Include job listings</label><p class="pod">Save once. Papayai then finds companies and people, verifies profiles, prepares personalized drafts, sends connection invitations and detects accepted connections. Search-provider credits are not capped in Papayai. LinkedIn invitations stop after 100 successful sends in a rolling seven-day window. Messages are never sent before you review them. Approving a message immediately queues that exact text for your persistent helper.</p><p class="pod" data-li-hunt-state></p><button class="q-btn mt2" type="button" data-li-run-hunt>Run discovery now</button><p class="pod">Optional first test or retry. Normal discovery continues automatically on the saved schedule.</p>') +
+    return backendForm() + form('hunt','Save and enable automatic outreach',serviceFields() + select('huntAccount','Sender account for prepared drafts','') + '<label class="q-vlucick"><input class="q-vlucick-cil" type="checkbox" name="inzeraty"> Include job listings</label><p class="pod">Save once. Papayai then finds companies and people, verifies profiles, prepares personalized drafts, sends connection invitations and detects accepted connections. The server enforces the monthly search-provider credit cap configured in Automation settings. LinkedIn invitations stop after 100 successful sends in a rolling seven-day window. Messages are never sent before you review them. Approving a message immediately queues that exact text for your persistent helper.</p><p class="pod" data-li-hunt-state></p><button class="q-btn mt2" type="button" data-li-run-hunt>Run discovery now</button><p class="pod">Optional first test or retry. Normal discovery continues automatically on the saved schedule.</p>') +
       form('target','Save search target', '<input type="hidden" name="id">' + input('label','Target name','text',true) + input('segment','Segment','text',true) + input('keywords','Job keywords, separated by commas','text',true) + input('countries','Country codes, CZ or SK, separated by commas','text',true) + input('regions','Regions, separated by commas') + input('nace','NACE prefixes, separated by commas') + textarea('pain','Observed problem') + textarea('places','Places search queries, one per line')) + '<div data-li-targets class="q-seznam mt2"></div>' +
       form('prepare','Prepare message draft',select('lead','Lead','') + select('package','Message package','<option value="automatizace">Automation</option><option value="leadgen">Lead generation</option><option value="agenti">Agents</option><option value="weby">Websites</option>') + '<p class="pod">Enter verified context for the selected package. Missing required details prevent generation. Nothing is sent until approval.</p>' + contextFields.map(function (x) { return input(x[0],x[1]); }).join(''));
   }
@@ -70765,7 +70787,7 @@ document.body.classList.remove('skin-den', 'skin-noc', 'plochy', 'liquid');
       var tma = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       document.body.classList.add(tma ? 'skin-noc' : 'skin-den');
     }
-if (n.plochy !== false) document.body.classList.add('plochy');
+document.body.classList.add('plochy');
     if (n.liquid) document.body.classList.add('liquid');
     var meta = document.querySelector('meta[name="theme-color"]:not([media])');
     if (meta) {

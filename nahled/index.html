@@ -33905,7 +33905,10 @@ body.plochy .s-report .stats .n { line-height: 1.4; }
 /* Console material. One light, three physical roles: chassis, instrument and key. */
 :root, body.skin-den {
   --neu-bg:#d5dbe2; --neu-povrch:#e5e9ee; --neu-top:#fbfcfd; --neu-bottom:#cbd3dc; --neu-well:#c3ccd6;
-  --neu-ink:#1d2834; --neu-ink-2:#3d4e60; --neu-ink-3:#4c5d70;
+  --neu-ink:#1d2834; --neu-ink-2:#3d4e60;
+  /* Ink-3 drzi popisky citelne na studne: puvodni mel 4.16:1 proti
+     #c3ccd6; tahle hodnota ma 4.80:1 a zustava svetlejsi nez ink-2. */
+  --neu-ink-3:#44536a;
   --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(63,79,98,.36); --neu-stin-svetly:rgba(255,255,255,.98);
   --neu-stin-46:rgba(63,79,98,.166); --neu-stin-30:rgba(63,79,98,.108); --neu-stin-65:rgba(63,79,98,.234); --neu-stin-54:rgba(63,79,98,.194);
   --neu-table-border:rgba(48,64,82,.34); --neu-selected:rgba(69,88,108,.11); --neu-selected-border:rgba(45,63,82,.42);
@@ -33941,9 +33944,11 @@ body.skin-den.skin-den, body.skin-noc.skin-noc {
   --sk-1:var(--neu-out); --sk-2:var(--neu-key); --sk-3:var(--neu-float); --sk-4:var(--neu-float); --sk-v:var(--neu-in); --sk-s:var(--neu-in);
   --sk-ryt-barva:var(--neu-edge); --sk-lis:none;
   --akcent:var(--neu-ink); --akcent-tmava:var(--neu-ink); --akcent-tuz:var(--neu-bg);
-  --lg-glass-fill:var(--neu-povrch); --lg-glass-fill-elevated:var(--neu-top);
+  /* LG tokeny dedi design-system.css. Plny --neu-povrch je nesmi prepsat:
+     namereno alpha=1 na .q-tabs, takze filtr nemel co prosklit. */
   --lg-text-primary:var(--neu-ink); --lg-text-secondary:var(--neu-ink-2); --lg-text-tertiary:var(--neu-ink-3);
-  --lg-shadow-sm:var(--neu-key); --lg-shadow-md:var(--neu-out); --lg-shadow-lg:var(--neu-float);
+  /* LG elevace take dedi design-system.css: --neu-out meritelne vracel
+     na dock tri vrstvy skeu stinu i pri zapnutem sklu. */
   --surface-hover:var(--neu-top); --surface-line:color-mix(in srgb,var(--neu-ink) 20%,transparent);
   --r-s:12px; --r-m:18px; --r-l:28px;
   background:var(--neu-bg) !important; color:var(--neu-ink);
@@ -34237,32 +34242,12 @@ body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px
 
 /* ------------------------------------------------------------
    !IMPORTANT NA STINU JE NUTNOST, NE OPATRNOST.
-   preview/pohyb.css, radek 1455:
-
-     .plochy *,
-     .plochy *::before,
-     .plochy *::after {
-       box-shadow: none !important;
-       text-shadow: none !important;
-     }
-
-   Tento skrt plati i pro prvky s tridou .plochy na tele a ma
-   deklaraci s !important. Bez !important na nasem stinu by vyhrál
-   on a LG stin by se na obrazovce neobjevil vubec, neboli tiše.
-   Vyhrava se proti nemu jen !important na nasi strane, proto ho
-   nesou vsechny stiny nize.
-   ------------------------------------------------------------ */
-
-/* ------------------------------------------------------------
-   PROCH ZEBRIK, NE NAD NIM. Dusvod, proč je kazda vlastnost
-   !important: kuze si na tech samech nosnicich pise !important
-   do materialu, tady v prev/ neu.css radku 167 (.q-fab), 241
-   (.povel-deska, .q-nabidka) a 240 (.q-segmenty, .volic) a
-   app.css:2820 (.dock). Dva !important se nerozhoduji poradim
-   souboru, ale vahou, proto je tu trida liquid napsana dvakrat:
-   vaha vysuje z 0,3,1 na 0,4,1 a tato vrstva tak vyhraje, i kdyby
-   byla sestavena pred timito soubory. Zdvojene plochy v CSS
-   nepomoci; je to dalsi vaha selektoru.
+   preview/pohyb.css vypina stiny na body.plochy * !important.
+   Bezne sklo ma specificitu 0,3,1 a tuto vahu porazi.
+   Dock je vyjimka: app.css a console.css pouzivaji
+   body.app.plochy .view > .screen > .dock (0,5,1), proto ma
+   vlastni override 0,6,1 nize. Namereno: bez nej mel dock pri
+   aktivnim skle alpha 0, neu gradient a tri vrstvy neu stinu.
    ------------------------------------------------------------ */
 
 /* ------------------------------------------------------------
@@ -34330,7 +34315,7 @@ body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px
    povrch. Kde vyska plocha skryva vlastni roh, vyzaduje si to
    vlastni pravidlo, ne genericky polomer.
    ------------------------------------------------------------ */
-body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                 .volic, .q-fab) {
   background: var(--lg-glass-fill) !important;
   border: 1px solid var(--lg-glass-border) !important;
@@ -34344,9 +34329,21 @@ body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
   backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
 }
 
+/* Dock a FAB maji konkretnejsi neumorfni material nez spolecne sklo.
+   Na 3008px mel dock 264x1485, alpha 0, neu gradient a tri vrstvy stinu,
+   ackoli blur bezel. Specificita 0,6,1 meni jen material ovladacich ploch. */
+body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+  background: var(--lg-glass-fill) !important;
+  border: 1px solid var(--lg-glass-border) !important;
+  border-top-color: var(--lg-glass-highlight) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+}
+
 /* Prekryvne vrstvy, kde je textu vic: menu a paleta prikazu. HIG pro
    ne doslova rika, ze patri do regular varianty. */
-body.plochy.liquid.liquid :is(.q-nabidka, .povel-deska) {
+body.plochy.liquid :is(.q-nabidka, .povel-deska) {
   background: var(--lg-glass-fill-elevated) !important;
   border: 1px solid var(--lg-glass-border) !important;
   border-top-color: var(--lg-glass-highlight) !important;
@@ -34362,7 +34359,7 @@ body.plochy.liquid.liquid :is(.q-nabidka, .povel-deska) {
    toolbar (console.css radek 312) a kazdy panel, ktery je pod
    sklem, by si na nem vypalil druhou kuzi se svym vlastnim
    stinem. Sklo, ktere lezi na skle, neni vrstva, je to chyba. */
-body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
   background: var(--lg-glass-fill) !important;
   border: 1px solid var(--lg-glass-border) !important;
   border-top-color: var(--lg-glass-highlight) !important;
@@ -34380,7 +34377,7 @@ body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
    panelove (soucty 7/14/30 dni v pipeline, filtry v nabidkách a
    slibych, prevod na klientovi, metriky v SEO) zustavaji plast,
    protoze jsou v content layer. */
-body.plochy.liquid.liquid :is(.crm-panel, .q-karta, .sk-plat, .deska-bok,
+body.plochy.liquid :is(.crm-panel, .q-karta, .sk-plat, .deska-bok,
                                .dock, .q-nabidka, .povel-deska)
   :is(.console-toolbar, .crm-toolbar) {
   background: transparent !important;
@@ -34395,7 +34392,7 @@ body.plochy.liquid.liquid :is(.crm-panel, .q-karta, .sk-plat, .deska-bok,
    prečitala, takze barva prebira z tokenu materialu. Je to
    "Help ensure legibility by using vibrant colors on top of
    materials" (HIG, color), nikoli nova barva. */
-body.plochy.liquid.liquid .q-fab {
+body.plochy.liquid .q-fab {
   color: var(--lg-text-primary) !important;
 }
 
@@ -34451,13 +34448,23 @@ body.plochy.liquid.liquid .q-fab {
    ne jen prepnout.
    ------------------------------------------------------------ */
 @media (prefers-reduced-transparency: reduce) {
-  body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+  body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                   .volic, .q-fab, .q-nabidka, .povel-deska) {
     background: var(--material-plna) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+  body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
+    background: var(--material-plna) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+    background: var(--material-plna) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
     background: var(--material-plna) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -34471,16 +34478,23 @@ body.plochy.liquid.liquid .q-fab {
    snizena pruhlednost PLUS silnejsi hranci, protoze 8 % kryti
    ramu neni na zvysenem kontrastu videt. */
 @media (prefers-contrast: more) {
-  body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+  body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                   .volic, .q-fab, .q-nabidka, .povel-deska) {
     background: var(--material-plna) !important;
     border-color: var(--lg-text-secondary) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+  body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
     background: var(--material-plna) !important;
     border-color: var(--lg-text-secondary) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+    background: var(--material-plna) !important;
+    border-color: var(--lg-text-secondary) !important;
+    border-top-color: var(--lg-text-secondary) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -47981,17 +47995,15 @@ INVOICES ISSUED
               <button class="q-vypinac" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="zvuk" data-napoveda="Short clicks on taps, saves and errors" aria-label="Interface sounds"></button>
             </div>
-            <!-- D12: jeden material, den a noc zustavaji volitelne, a vedle
-                 Surface stoji jeste druha kuz: Liquid Glass. Dnes je vychozi
-                 Surface, takze prepinac stoji vypnuty a popisek vpravo mizi;
-                 kresliNastaveni() (50-system.js) prestane psat nazev, kuz
-                 se prehodi stejnou cestou jako ostatnich pet pack (data-akce
-                 packa, jediny zapis je D.nastav). Sklo plati pro vrstvu
-                 ovladani a navigace, ne pro obsah karty. -->
+            <!-- D12: neumorfismus je pevny zaklad; druhy vzhled je Liquid
+                 Glass. Stara ulozena hodnota plochy ho nevypina, protoze
+                 tim drive zmizelo plne rozlozeni a selektory LG. Den a noc
+                 zustavaji volitelne; prepinac ridi pouze klic liquid. Sklo
+                 plati pro ovladani a navigaci, ne pro obsah karty. -->
             <div class="row packa">
-              <span class="k" data-p="povrchKuz">Surface</span>
+              <span class="k" data-p="povrchKuz">Liquid Glass</span>
               <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Surface"></button>
+                      data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Liquid Glass"></button>
             </div>
             <div class="row packa">
               <span class="k">Lock on open</span>

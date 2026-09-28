@@ -714,17 +714,15 @@
               <button class="q-vypinac" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="zvuk" data-napoveda="Short clicks on taps, saves and errors" aria-label="Interface sounds"></button>
             </div>
-            <!-- D12: jeden material, den a noc zustavaji volitelne, a vedle
-                 Surface stoji jeste druha kuz: Liquid Glass. Dnes je vychozi
-                 Surface, takze prepinac stoji vypnuty a popisek vpravo mizi;
-                 kresliNastaveni() (50-system.js) prestane psat nazev, kuz
-                 se prehodi stejnou cestou jako ostatnich pet pack (data-akce
-                 packa, jediny zapis je D.nastav). Sklo plati pro vrstvu
-                 ovladani a navigace, ne pro obsah karty. -->
+            <!-- D12: neumorfismus je pevny zaklad; druhy vzhled je Liquid
+                 Glass. Stara ulozena hodnota plochy ho nevypina, protoze
+                 tim drive zmizelo plne rozlozeni a selektory LG. Den a noc
+                 zustavaji volitelne; prepinac ridi pouze klic liquid. Sklo
+                 plati pro ovladani a navigaci, ne pro obsah karty. -->
             <div class="row packa">
-              <span class="k" data-p="povrchKuz">Surface</span>
+              <span class="k" data-p="povrchKuz">Liquid Glass</span>
               <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Surface"></button>
+                      data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Liquid Glass"></button>
             </div>
             <div class="row packa">
               <span class="k">Lock on open</span>

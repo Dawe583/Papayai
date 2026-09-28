@@ -1,11 +1,20 @@
 ---
 name: papayai-kuze-surface
-description: Pravidla kůže Surface v appce Papayai podle docs/material.md. Použij při jakékoli změně vzhledu: pozadí, stínu, rádiusu, písma na ovládacím prvku, nové karty nebo nového pole. Popisuje pět stupňů hmoty (zem, plát, list, studna, klávesa), zákaz plochy v ploše, stín výhradně tokenem, pravidlo body.plochy a !important, rádiusy 12, 18 a 26 a rytou sazbu; telefon a stůl se musí shodovat.
+description: Use only when explicitly editing the legacy Surface material in Papayai. The active default is neumorphism; consult D12 and apple-hig for current skins.
 ---
 
 # Kůže Surface
 
 Zdroj pravdy je `docs/material.md`. Tenhle skill je jeho zkratka.
+
+## Aktualni stav vzhledu
+
+D12 v `docs/rebuild/decisions.md` urcuje neumorfismus jako vychozi kuzi a
+Liquid Glass jako volitelnou druhou vrstvu pro ovladani a navigaci. Tento
+skill plati pouze pro legacy Surface pravidla, ne pro obecne zmeny vzhledu.
+`body.plochy` dnes znamena neumorfni zaklad a `app.js` ho vzdy zapina;
+stara ulozena hodnota `plochy:false` se kvuli kompatibilite ponecha, ale
+nesmi kuzi vypnout. Pro Liquid Glass pouzij `apple-hig` a `liquid-vrstva.css`.
 
 ## Pět stupňů hmoty
 

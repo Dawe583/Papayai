@@ -176,18 +176,21 @@ Papayai **vždy token**, nikdy číslo v bodech — to je pravidlo repa
 ## Vazba na tohle repo
 
 - `preview/design-system.css` — jednojazyčný LG slovník (tokeny od řádku 11)
-- `preview/neu.css` — skeuo kůže, `body.plochy` je vždy přidáno
-  (`preview/app.js:2293`), takže **Surface je výchozí a skeuo je mrtvý kód**
+- `preview/neu.css` — neumorfní výchozí kůže. `body.plochy` je vždy
+  přidáno (`preview/app.js:2299`); stará uložená hodnota `plochy:false`
+  ho nevypíná. `liquid` je oddělený přepínač druhé kůže.
 - `preview/pohyb.css` — `.plochy * { box-shadow: none !important }`, proto LG
   stíny potřebují `!important`, jinak se neobjeví
 - `preview/elevace.js` — žebřík elevace, čtený čtyřmi branami
-- `docs/rebuild/decisions.md` — D1 vs D10, dva protichůdné příkazy z 7. září
+- `docs/rebuild/decisions.md` — D12 je aktuální rozhodnutí; D1 a D10 jsou
+  pouze historie. Oprava implementace D12 zaznamenává trvalý základ `plochy`.
 
 ## Historie rozhodnutí
 
 | Datum | Co |
 | --- | --- |
-| 7. 9. 2026 | D1: jeden jazyk LG, Surface i skeuo končí |
-| 7. 9. 2026 | D10: „Neumorphism je jediny jazyk, **glass konci**" — David, druhý příkaz, ruší D1 |
+| 7. 9. 2026 | D1: jeden jazyk LG, Surface i skeuo končí; historické |
+| 7. 9. 2026 | D10: neumorfismus, glass končí; později nahrazeno D12 |
 | 8. 9. 2026 | D11: pracovní plocha, neu zůstává, 44px dotyk |
-| 27. 9. 2026 | Vlastník: neumorphismus zůstává, přidat Liquid Glass podle HIG |
+| 27. 9. 2026 | D12: neumorfismus default, Liquid Glass podle HIG jako druhá kůže |
+| 28. 9. 2026 | Oprava D12: `plochy` zůstává pevný základ i při staré uložené false |

@@ -1,7 +1,10 @@
 /* Console material. One light, three physical roles: chassis, instrument and key. */
 :root, body.skin-den {
   --neu-bg:#d5dbe2; --neu-povrch:#e5e9ee; --neu-top:#fbfcfd; --neu-bottom:#cbd3dc; --neu-well:#c3ccd6;
-  --neu-ink:#1d2834; --neu-ink-2:#3d4e60; --neu-ink-3:#4c5d70;
+  --neu-ink:#1d2834; --neu-ink-2:#3d4e60;
+  /* Ink-3 drzi popisky citelne na studne: puvodni mel 4.16:1 proti
+     #c3ccd6; tahle hodnota ma 4.80:1 a zustava svetlejsi nez ink-2. */
+  --neu-ink-3:#44536a;
   --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(63,79,98,.36); --neu-stin-svetly:rgba(255,255,255,.98);
   --neu-stin-46:rgba(63,79,98,.166); --neu-stin-30:rgba(63,79,98,.108); --neu-stin-65:rgba(63,79,98,.234); --neu-stin-54:rgba(63,79,98,.194);
   --neu-table-border:rgba(48,64,82,.34); --neu-selected:rgba(69,88,108,.11); --neu-selected-border:rgba(45,63,82,.42);
@@ -37,9 +40,11 @@ body.skin-den.skin-den, body.skin-noc.skin-noc {
   --sk-1:var(--neu-out); --sk-2:var(--neu-key); --sk-3:var(--neu-float); --sk-4:var(--neu-float); --sk-v:var(--neu-in); --sk-s:var(--neu-in);
   --sk-ryt-barva:var(--neu-edge); --sk-lis:none;
   --akcent:var(--neu-ink); --akcent-tmava:var(--neu-ink); --akcent-tuz:var(--neu-bg);
-  --lg-glass-fill:var(--neu-povrch); --lg-glass-fill-elevated:var(--neu-top);
+  /* LG tokeny dedi design-system.css. Plny --neu-povrch je nesmi prepsat:
+     namereno alpha=1 na .q-tabs, takze filtr nemel co prosklit. */
   --lg-text-primary:var(--neu-ink); --lg-text-secondary:var(--neu-ink-2); --lg-text-tertiary:var(--neu-ink-3);
-  --lg-shadow-sm:var(--neu-key); --lg-shadow-md:var(--neu-out); --lg-shadow-lg:var(--neu-float);
+  /* LG elevace take dedi design-system.css: --neu-out meritelne vracel
+     na dock tri vrstvy skeu stinu i pri zapnutem sklu. */
   --surface-hover:var(--neu-top); --surface-line:color-mix(in srgb,var(--neu-ink) 20%,transparent);
   --r-s:12px; --r-m:18px; --r-l:28px;
   background:var(--neu-bg) !important; color:var(--neu-ink);
