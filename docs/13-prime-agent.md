@@ -3,13 +3,18 @@
 Tento dokument je prekonany. Prime Agent ani OpenRouter nejsou soucasti
 aktualniho Hunter runtime a tenhle soubor neni provozni navod.
 
+> Oprava (2026-09-28): tento dokument popisuje historicky Prime Agent
+> a puvodni jediny model. Dnes je NVIDIA primarni, dalsi kandidati
+> se nastavuji v prostredi a bez sveho klice se nezkouseji. Vychozi
+> seznam nahrad je prazdny. Token Harbor neni zapojen: oba volne
+> modely vratily HTTP 429. Aktualni navod je `hunter/README.md`.
+
 Aktualni architekturu, datovy tok, bezpecnostni hranice a pravdivy stav drzi
 `hunter/README.md`. Strucne:
 
-- `hunter/mozek.js` vola primo NVIDIA HTTP API,
-- jediny nakonfigurovany model je presne
-  `nvidia/nemotron-3.5-lightning-30b-a3b`,
-- neni povolen fallback na jiny model nebo poskytovatele,
+- `hunter/mozek.js` vola primarne NVIDIA HTTP API,
+- vychozi model `nvidia/nemotron-3.5-lightning-30b-a3b` lze nastavit,
+- dalsi kandidati jsou volitelni, bez konfigurace a klice se nespousteji,
 - kanonicke nalezy se publikuji do Supabase `li_leads.data.hunter`, ne do
   statickeho souboru v koreni repozitare,
 - GitHub Actions Hunter workflow byl odstranen a neni produkcni planovac,
@@ -29,7 +34,7 @@ nabizi free API endpoint, nikoli neomezeny provoz. Autentizovane volani
 noveho modelu z RPi skoncilo timeoutem. Uspesna inference neni potvrzena.
 Request pouziva
 `chat_template_kwargs.enable_thinking` (`true` pro `high`/`max`, `false`
-pro `none`), nikoli `reasoning_effort`. Endpoint zustava NVIDIA bez fallbacku.
+pro `none`), nikoli `reasoning_effort`. Tehdy nebyla nakonfigurovana nahrada.
 
 Ziva kontrola RPi zjistila nepouzitelnou hodnotu databazoveho klice delky 11
 a REST schema HTTP 401. Klice Hlidace a Serperu jsou prazdne, autorizacni

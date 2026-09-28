@@ -5,11 +5,13 @@ do souboru a ceka na odpovedni soubor se stejnym otiskem. Neni to produkcni
 runtime, planovac, databazovy import ani nahrada kanonicke publikace do
 Supabase.
 
-Repozitarova konfigurace po schvaleni uzivatelem vola jen NVIDIA HTTP s
-modelem `nvidia/nemotron-3.5-lightning-30b-a3b`. Prime Agent ani OpenRouter
-do ni nepatri a nema fallback. Katalog model obsahuje a NVIDIA nabizi free
-API endpoint, nikoli zaruku neomezeneho provozu. Autentizovana inference
-noveho modelu neni potvrzena: dotazy z RPi skoncily timeoutem.
+Vychozi je prime NVIDIA HTTP s modelem
+`nvidia/nemotron-3.5-lightning-30b-a3b`. Model i dalsi kandidati
+se nastavuji v prostredi (`hunter/README.md`); nahrady jsou ve vychozim
+stavu prazdne a bez vlastniho klice se nezkouseji. Prime Agent ani
+OpenRouter nejsou automaticka nahrada. Autentizovana inference z RPi
+nebyla potvrzena: dotazy skoncily timeoutem.
+
 Rucni predavka konfiguraci nemeni a
 nesmi vybrat jiny model.
 

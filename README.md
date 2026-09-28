@@ -29,13 +29,18 @@ na Pi prošel suchými testy Hunteru, Outreach i nové modelové brány.
 Migrace 0022 ani živé RPC nejsou potvrzené. Žádné skutečné Synx záznamy
 nebyly čteny ani importovány a žádné outreach návrhy nebyly vygenerovány.
 
-Hunter i Outreach používají podle nového zadání pevný přímý NVIDIA model
-`nvidia/nemotron-3.5-lightning-30b-a3b`, bez OpenRouter fallbacku a bez
-Prime Agent runtime. Model je v živém katalogu a NVIDIA jeho endpoint
-[uvádí jako bezplatný](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b).
+Hunter i Outreach volají primárně přímé NVIDIA API s výchozím modelem
+`nvidia/nemotron-3.5-lightning-30b-a3b`. Model lze nastavit prostředím;
+seznam náhradních poskytovatelů a modelů je ve výchozím stavu prázdný.
+Jen výslovně nastavený kandidát s dostupným klíčem může odpovědět.
+Prime Agent runtime není součástí cesty. NVIDIA model je v živém katalogu
+a jeho endpoint [uvádí jako bezplatný](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b).
 To není záruka neomezeného provozu. Dva autentizované dotazy z Pi
 skončily timeoutem; úspěšná inference není potvrzená. Historický DeepSeek skončil HTTP 410,
 není náhradním modelem.
+
+Dne 28. září 2026 vrátily oba volné modely Token Harbor HTTP 429, proto
+Token Harbor není nastavený jako náhrada (viz `hunter/README.md`).
 
 Aktuální databázový klíč na Pi vrací HTTP 401 a chybí povinný `HLIDAC_TOKEN`.
 Prázdný `SERPER_API_KEY` vypíná volitelný briefing. Autorizace runtime

@@ -10,9 +10,12 @@ Tento oddíl má přednost před historickými stavy níže.
   Přihlášení je skutečné a neexistuje demo identita.
 - Desktop používá postranní navigaci, telefon spodní dock. Grafy a mobilní
   chování používají upravenou vrstvu Motion.
-- Hunter volá přímo NVIDIA a má pevně jediný model
-  `nvidia/nemotron-3.5-lightning-30b-a3b`. Nemá OpenRouter fallback ani Prime
-  Agent runtime.
+- Hunter volá primárně přímo NVIDIA s výchozím modelem
+  `nvidia/nemotron-3.5-lightning-30b-a3b`. Model i náhradní kandidáti se
+  nastavují prostředím; výchozí seznam náhrad je prázdný a kandidát bez
+  klíče se nespouští. OpenRouter ani Prime Agent runtime nejsou v cestě.
+  Dne 28. září 2026 vrátily oba volné modely Token Harbor HTTP 429, proto
+  Token Harbor není náhradou.
 - Hunter workflow v GitHub Actions, kořenový `nalezy.json`, jeho Vercel
   hlavička a statický zapisovač byly odstraněny. Kanonický nález je lead
   v Supabase s původem v `li_leads.data.hunter`; z těchto leadů se plní
