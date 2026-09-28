@@ -707,6 +707,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ['bezData', 'Without date']
   ];
 
+  // Druh terminu slovem, ne tvarem. Značka rozlišuje čtyři druhy
+  // tvarem (prstenec, široká cára, úzká cára, trojuhelník) a oko
+  // z toho tvaru čte, čtecí obrazovka ne: značka je kresba, ne
+  // text. HIG, accessibility#Vision, říká přesně to, nabídnout vedle
+  // barvy i jiný znak. Věty jsou stejné, jaké drží legenda druhů v
+  // 65-kalendar.js, jen jich tu je čtyř, protože jiné druhy do
+  // tohoto seznamu nepadají. Text je anglický, protože anglické je
+  // celé UI.
+  var DL_DRUK = {
+    'faktura': 'payment due on an invoice',
+    'ukol': 'day a task is due',
+    'smlouva': 'day a contract runs out',
+    'moje': 'my own tax or insurance date'
+  };
+
   function dlSkupinaDne(den, dnes) {
     if (den < dnes) return 'poSplatnosti';
     if (den === dnes) return 'dnes';
@@ -762,8 +777,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       where they live: the terminy link they arrive with would only
       redraw this same screen. */
   function radekDated(u) {
+    // Popisek neopisuje tvar, ale říká, co ten tvar v datech
+    // znamená. Cizí druh, kdyby přišel, zůstane holé slovo
+    // deadline, nikoli český klíč.
     var znacka = '<span class="tm-znacka"><i class="tm-tecka t-' +
-      esc(u.druh) + '" aria-hidden="true"></i></span>';
+      esc(u.druh) + '" role="img" aria-label="' +
+      esc(DL_DRUK[u.druh] || 'deadline') + '"></i></span>';
     var bok = u.den
       ? '<span class="tm-bok"><span class="neu-chip">' + esc(D.datumKratce(u.den)) +
         '</span><span class="neu-chip">' + esc(D.zbyva(u.den)) + '</span></span>'

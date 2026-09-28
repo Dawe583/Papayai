@@ -290,9 +290,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return D.lide().map(function (c) {
       var pripojen = g ? g.pripojen(c.id) : false;
       var ucet = g ? g.ucet(c.id) : '';
+      // Bodka znamená "to jsi ty". Je to kresba, takže bez popisku
+      // by čtecí obrazovka přečetla jen jméno a stav a nepoznala,
+      // který řádek je vlastní. Slovo je stejné, jaké píše
+      // lgClenoveHtml níže (", you"), a je anglické, protože
+      // anglické je celé UI.
       return '<div class="row">' +
         '<span class="k">' +
-        (c.id === ja ? '<i class="tecka" aria-hidden="true"></i>' : '') +
+        (c.id === ja ? '<i class="tecka" role="img" aria-label="This is you"></i>' : '') +
         esc(D.jmenoCloveka(c.id)) + '</span>' +
         '<span class="v muted">' +
         (pripojen ? esc(ucet || 'connected') : 'not connected') +
