@@ -2057,9 +2057,18 @@ Zobecně: **zelený běh je výsledek běhu, ne vlastnost kódu.** Když se do s
 - **Opravené stavové věty jinde:** `docs/17-navod.md` tvrdil, že účet a synchronizace nejsou, že je potřeba `ANTHROPIC_API_KEY` (ve skutečnosti `NVIDIA_API_KEY`), že `package.json` není a že Playwright musí být globální. **Tvrzení o globálním Playwrightu bylo zdrojem chybného závěru, že brány `projdi` a `mezery` nespustitelné nejsou** — `package.json:24-26` má místní závislost a Chromium se spouští. `docs/20-upgrade.md` tvrdil osm bran a zákaz `prefers-reduced-motion`, který kód implementuje.
 - **Ověření:** `fikce`, `accessibility`, `console-design`, `ux-states` kód 0; build 41 obrazovek a 2 vysunuté plochy.
 
+### LI-30 | Nikdo nesložil, že Edge nešla postavit z čistého klonu
+
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** qa. **Vyřešeno 28. září 2026.**
+- **Co bylo špatně:** `LI-10` popisuje přesně tuto mezera a nikde v repu nebyla brána, která by ji zkusila zjistit. Chyba se projevila až při nasazení, kde ji člověk opraví za draho, a nikdo nevěděl, že mezera existuje.
+- **Změna:** nová brána `li-discovery-sestaveni` (`supabase/tests/li-discovery-sestaveni.cjs`) vyhodí gitignoraný `worker.js`, čímž nastaví přesný stav čistého klonu, pustí `build.mjs` a ověří pět věcí: soubor se znovu vytvoří, není prázdný, má `createRequire` hlavičku, kterou `build.mjs` přidává, obsahuje to, co `index.ts` importuje, a pořád je gitignorovaný. Poslední bod je obousměrný: kdyby přestal být ignorovaný, přestal by být jediným zdrojem pravdy a začal by se dostávat do commitů.
+- **Ověření:** brána kód 0 za 496 ms. **Potvrzeno mutací:** `build.mjs` s `process.exit(1)` ji shodí na kód 1, po obnovení je zelená.
+- **Co pořád neřeší, zapsáno aby to nebylo čteno jako hotové:** `LI-10` zůstává `blocked`. Brána dokazuje, že se to **sestavit dá**, ne že to **nasadit jde**. `supabase/config.toml` v repu stále není a nasazení je vlastníkovo.
+
 ### Záměrně neaplikováno, 28. září 2026
 
 `20260926180000_vlastnictvi_dat.sql` a `public.prirad_vlastnika` **zůstávají nenasazené** a v této práci se nespustily. Audit potvrdil, že žádný ze sloučených commitů na tuto migraci neodkazuje, `prirad_vlastnika` nevolá ani netvrzení o izolaci. Oprava plánu přinesla i věc, která tam chyběla: `prirad_vlastnika` **neumí** přiřadit `li_leads.account` ani `li_companies.target` (`:497-531`), takže po migraci by 490 leadů a 515 firem neviděl nikdo a RPC by je neobnovilo. Třetím lidským krokem je proto rozhodnout, co s nimi udělat.
+
 
 ### Otevřená rozhodnutí vlastníka, vzniklá 28. září 2026
 
