@@ -1,3 +1,5 @@
+> **Stav k 28. září 2026:** Tento soubor zachycuje historickou plochou doktrínu MUI/HeroUI z 20. srpna 2026, nikoli výchozí vzhled dnešní aplikace. Přebíjí ji rozhodnutí [D12](rebuild/decisions.md#L94-L153) (`docs/rebuild/decisions.md:94-153`, 27. září 2026): základem je neumorfismus (`body.plochy`), Liquid Glass (`.liquid`) je volitelná vrstva pouze pro navigaci a ovladače, Surface bez `plochy` zůstává jen nevolitelným historickým fallbackem. Následující měření a důvody se zachovávají jako historie; pravidla povrchu označená níže se při nové práci nepoužívají.
+
 # Design systém
 
 Plochý minimalismus podle Material UI a HeroUI. Cílem je, aby appka
@@ -8,6 +10,8 @@ málo barev.
 ---
 
 ## ZMĚNA DOKTRÍNY, 20. SRPNA 2026
+
+> Zastaralé (D12, `docs/rebuild/decisions.md:94-153`): tabulka rušení skeuomorfismu a plochá náhrada popisují rozhodnutí z 20. srpna, nikoli současnou výchozí kůži.
 
 Tenhle dokument byl 20. srpna 2026 přepsán na výslovné přání Davida.
 Jeho slova, doslova:
@@ -53,6 +57,8 @@ kostra.
 
 ### Co z toho vzala zpátky kůže Surface, 3. září 2026
 
+> Zastaralé (D12, `docs/rebuild/decisions.md:94-153`): `body.plochy` dnes značí výchozí neumorfismus, nikoli volitelný Surface. Liquid Glass se přidává třídou `.liquid`; bez `plochy` je pouze historický fallback.
+
 Appka má od vlny s druhým vzhledem DVĚ kůže. Tenhle dokument popisuje
 **sklo**, tedy plochý minimalismus podle MUI a HeroUI, a všechno výš
 i níž platí právě pro něj. Druhá kůže se jmenuje **Surface**, zapíná
@@ -79,6 +85,8 @@ platí beze změny.
 
 ## Co zůstává beze změny
 
+> Zastaralé (D12, `docs/rebuild/decisions.md:94-153`): tvrzení o neměnném plochém povrchu a níže uvedené hodnoty MUI nejsou současnou smlouvou kůže; jazyk rozhraní je v tabulce opraven samostatně.
+
 Tohle není doporučení, je to výslovné vymezení hranice změny. Kdo bude
 překreslovat povrch, na následující čísla nesahá.
 
@@ -95,7 +103,7 @@ překreslovat povrch, na následující čísla nesahá.
 | Kontrast textu | nejméně 4.5:1 proti vykresleným pixelům | Přístupnost bod 1 níž, hlídá `preview/check.js` |
 | Seznam modulů na stole | 240 bodů | `--bok-sirka` v `app.css:351` |
 | Písmo | Space Grotesk, přibalený, osa vah 300 až 700 | `preview/pismo/README.md` |
-| Jazyk rozhraní | čeština, i v hláškách a chybách | celá appka, brána na to není, drží to revize |
+| Jazyk rozhraní | angličtina pro texty viditelné v aplikaci včetně hlášek a chyb; české komentáře a dokumentace zůstávají | `docs/20-upgrade.md:21-22,144-154`, `preview/screens/13-nastaveni.html:723-725`, `preview/moduly/96b-automation-management.js:116-132` |
 | Pořadí oddělování | nejdřív mezera, pak linka, teprve pak plocha | oddíl Dělicí linky níž |
 | Prázdno je stav | prázdná obrazovka se nezaplňuje výplní | oddíl Stavba obrazovky níž |
 
@@ -222,6 +230,8 @@ minimální výškou, je tatáž komponenta.
 
 ## Stavba obrazovky
 
+> Zastaralé (D12, `docs/rebuild/decisions.md:129-138`): níže popsané plochy a stíny MUI nejsou receptem pro výchozí neumorfismus; volitelné sklo patří pouze na navigaci a ovladače.
+
 Obrazovka se skládá ze čtyř věcí a z ničeho jiného.
 
 - **Plocha** je obdélník s vlastním podkladem. Říká "tohle patří
@@ -333,6 +343,8 @@ appka je hlavní stav a měří ji `preview/projdi.js` vlastním průchodem.
 ---
 
 ## Barva
+
+> Zastaralé (D12, `docs/rebuild/decisions.md:94-153`): paleta a barevné tokeny MUI/HeroUI níže patří k historické ploché kůži, ne k dnešnímu výchozímu povrchu.
 
 **Patnáct hodnot. Dvanáct neutrálních a jedna akcentní ve dvou tónech.**
 Nic víc. Kdyby měla přibýt druhá barva, zapíše se to sem, ne do CSS.
@@ -559,6 +571,8 @@ e8  #1e1e1e (0.119)                  e24 #2a2a2a (0.165)
 
 ## Elevace
 
+> Zastaralé (D12, `docs/rebuild/decisions.md:94-153`): žebřík plochých MUI stínů nezakazuje zapuštění a světlo výchozí neumorfní kůže.
+
 **Pět úrovní. Nula, jedna, čtyři, osm, dvacet čtyři.** MUI jich má
 pětadvacet (`_mui_material/package/styles/shadows.js`), appka jich
 používá pět a víc jich mít nesmí.
@@ -605,6 +619,8 @@ a lůžko se překreslují na plochu grey 100 nebo na obrys 1 bod
 ---
 
 ## Zaobleni, ohraničení, dělicí linky
+
+> Zastaralé (D12, `docs/rebuild/decisions.md:94-153`): jediný rádius 4 body a pravidlo stín NEBO obrys nepopisují dnešní výchozí kůži.
 
 ### Zaobleni: jedna hodnota, 4 body
 
@@ -662,6 +678,8 @@ dává stejný smysl jako v rytém.
 
 ## Typografie
 
+> Zastaralé (D12, `docs/rebuild/decisions.md:94-153`): zákaz rytiny a typografické recepty MUI níže nejsou pravidlem pro současný neumorfní povrch.
+
 **Šest velikostí. Nemění se.** Jsou zavedené kompozičním systémem
 a stojí v `preview/etalon.css:207` až `225`. Písmo je Space Grotesk,
 přibalený, nepřebírá se Roboto.
@@ -695,6 +713,8 @@ skinu.
 ---
 
 ## Stavy
+
+> Zastaralé (D12, `docs/rebuild/decisions.md:94-153`): krytí a vykreslení stavů podle MUI níže nejsou závazným receptem pro současnou kůži.
 
 Šest stavů a jedna soustava krytí, doslova z
 `createPalette.js` (`getLight` a `getDark`, klíč `action`):
@@ -746,6 +766,8 @@ vanilla JS. Stisk se kreslí podkladem a hotovo.
 
 ## Pohyb
 
+> Zastaralé (D12, `docs/rebuild/decisions.md:94-153`): časování MUI níže není současná vizuální doktrína; tvrzení o ignorování systémového snížení pohybu navíc neodpovídá dnešní implementaci.
+
 Čtyři křivky a sedm dob, doslova
 z `_mui_material/package/styles/createTransitions.js`:
 
@@ -794,6 +816,8 @@ normativní, takže rozpor v ní není nepřesnost, je to dvojí zadání.
 ---
 
 ## Komponenty
+
+> Zastaralé (D12, `docs/rebuild/decisions.md:94-153`): katalog anatomie a povinné přebírání vzhledu komponent MUI/HeroUI nejsou receptem pro nynější neumorfismus.
 
 Katalog přestává být katalogem předmětů a stává se katalogem MUI
 komponent. Anatomie se přebírá doslova, v bodech, ze zdrojů uvedených
@@ -894,6 +918,8 @@ Aby to nikdo nemusel dohledávat:
 
 ## Dva skiny
 
+> Zastaralé (D12, `docs/rebuild/decisions.md:94-153`): barvy, elevace a geometrie Den/Noc níže popisují historický plochý vzhled, ne výchozí neumorfní kůži.
+
 **Den**: podklad #ffffff, text černá s krytím, plochy bílé odlišené
 stínem, akcent #1976d2.
 
@@ -915,6 +941,8 @@ Přepínání je podle systému, nebo ručně přepínačem v Nastavení.
 (`preview/check.js:945`, `preview/etalon.css:140`, `preview/etalon.css:495`,
 `preview/projdi.js:1924` a další). Kdo bude body přečíslovávat, ať
 současně opraví ty odkazy.
+
+> Zastaralé (D12, `docs/rebuild/decisions.md:137-138`): pro body o pohybu, průhlednosti a přepínači bez elevace níže platí novější implementace a rozhodnutí D12, ne popsaný plochý režim.
 
 1. **Kontrast textu minimálně 4.5:1** vůči skutečnému podkladu v místě
    textu, měřený na vykreslených pixelech, ne proti tokenu. Viz oddíl
@@ -971,10 +999,11 @@ současně opraví ty odkazy.
    platí, jak je zapsané, a kdo ho chce změnit, musí se zeptat Davida,
    ne dokumentu.
 5. **Snížení průhlednosti**, tedy `prefers-reduced-transparency: reduce`,
-   se NErespektuje ze stejného důvodu a stejným rozhodnutím. Průsvitné
-   vrstvy v ploché appce nekreslí materiál, kreslí stav (najetí, vybráno,
-   zaostřeno), a stav je informace. Zploštění by ji neubralo, jen by
-   z appky ubralo odezvu, kterou si David výslovně vyžádal.
+   se respektuje: volitelná vrstva Liquid Glass při této preferenci
+   nahrazuje sklo plnou plochou (`preview/liquid-vrstva.css:227-237`);
+   stejně ji zpracovává základní materiál
+   (`preview/etalon.css:1415-1425`). D12 vyžaduje tuto větev pro každé
+   skleněné pravidlo (`docs/rebuild/decisions.md:137-138`).
 6. **Zvýšení kontrastu** přidá plochám obrys 1 bod.
 7. **Režim bez elevace** jako vlastní přepínač (v kódu se pořád jmenuje
    plochý režim): zachová geometrii a rozvržení, zahodí stíny.
@@ -1057,6 +1086,8 @@ pohybem.
 
 ## Čeho se vyvarovat
 
+> Zastaralé (D12, `docs/rebuild/decisions.md:94-153`): níže uvedené zákazy bílých hran, zapuštění, rádiusů a světla vlevo nahoře náležely pouze plochému vzhledu.
+
 Seznam je nový, stará verze se rušila celá.
 
 - **Druhá barva.** Šest sémantických barev z MUI ani HeroUI se nebere.
@@ -1113,6 +1144,8 @@ vektor. Nezměněný dluh z minulé verze doktríny.
 ---
 
 ## Brány
+
+> Zastaralé (D12, `docs/rebuild/decisions.md:94-153`): historická tabulka měření ploché doktríny není aktuální seznam bran; platí manifest `prime/brany.js --list`.
 
 Doktrína je normativní jen potud, pokud ji něco měří.
 

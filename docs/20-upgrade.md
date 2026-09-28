@@ -40,8 +40,11 @@ součástky (výška na jeden bod, rádius na půl bodu, barvy na nulu)
 a velikost buňky mřížky i sloupce grafu na celý bod. Dneska je 24 z 27
 obrazovek bez jediného rozdílu.
 
-**Osm bran do nuly.** `build.py`, `check.js`, `projdi.js`, `stul.js`,
-`shoda.js`, `hunter/nasucho.js`, `tym/nasucho.js`, `ios/Papayai/nasucho.py`.
+**Osm bran byl historický základ.** `build.py`, `check.js`, `projdi.js`,
+`stul.js`, `shoda.js`, `hunter/nasucho.js`, `tym/nasucho.js`,
+`ios/Papayai/nasucho.py` byly seznamem při sepsání plánu. Aktuální
+manifest `prime/brany.js --list` registruje 72 bran; jejich soubory
+zkontroluje `prime/brany.js --preflight`. Řiď se manifestem, ne osmičkou.
 
 **Žádné pomlčky.** V obsahu repozitáře nesmí být U+2010 až U+2015 ani
 U+2212. `build.py` na tom tvrdě padá.
@@ -92,13 +95,13 @@ obrazovka dostane tolik postranních bloků, aby na 1920 nezůstal ani
 jeden sloupec prázdný, a všechny ty bloky musí být čtení, které tam
 patří, ne výplň.
 
-### 2. Knihovny se nedají nainstalovat, tak se přepíšou
+### 2. Knihovny pro React se do statické appky nepřebírají přímo
 
 shadcn/ui, Radix, TanStack Table, Recharts, Motion, Sonner i cmdk jsou
-balíčky pro React. Papayai je jeden soubor bez Reactu, bez sestavovacího
-řetězce a bez `node_modules`. Nainstalovat je znamená přepsat 27
-obrazovek a 19 modulů, tedy 18 338 řádků, do Reactu, přidat bundler
-a ztratit vlastnost "otevře se z disku". To se nestane.
+balíčky pro React. Papayai je statická appka bez Reactu a bez bundleru;
+má však místní `package.json` a `node_modules` pro Playwright
+(`package.json:1-26`). Přepis celé appky do Reactu by zrušil vlastnost
+"otevře se z disku". Tento plán to nepožaduje.
 
 **Udělá se to, co repozitář už jednou udělal s MUI a HeroUI.**
 `preview/knihovna.html` dneska nese 21 rodin součástek přepsaných do
@@ -132,14 +135,15 @@ se změřit:
 | Jeden akcent | Barva nese jednu věc, zbytek je tuš | Zelená mřížka a akcent zůstávají, nic dalšího |
 | Pohyb má hmotu | Pružina, ne lineární přechod, a nikdy jen posun | Přepsat časování na pružiny |
 
-### 4. Animace všude a bez výjimky už platí, doloží se to
+### 4. Animace se měří i při systémovém snížení pohybu
 
-`prefers-reduced-motion` v repozitáři není ani jednou jako pravidlo,
-jen dvakrát jako komentář o tom, že se vědomě ignoruje
-(`etalon.css:625`, `pohyb.css:1047`). Zadání je tedy splněné a upgrade
-ho nesmí porušit. Přibude k němu brána: každá nová rodina součástek
-musí mít pohyb při příchodu, při stisku a při změně stavu, a kdo ho
-nemá, ten sestavení neprojde.
+Původní plán požadoval animace na všech zařízeních bez výjimky. Dnešní
+implementace respektuje `prefers-reduced-motion: reduce` v
+`preview/surface.css:342-345`, `preview/neu.css:304` a
+`preview/console.css:357-359`; chování navíc ověřuje registrovaná
+brána `preview/accessibility-nasucho.cjs:50-88`. Nová práce tuto
+preferenci nesmí obcházet. Pohyb tam, kde je povolen, má smysluplně
+potvrzovat příchod, stisk a změnu stavu.
 
 ### 5. Anglicky je jenom to, co je vidět
 
@@ -250,7 +254,8 @@ Musí běžet AŽ za A1, protože oba potřebují `preview/build.py`.
   agenti totéž slovo čtyřmi způsoby.
 - Hotovo, když: v sestaveném `index.html` není mimo komentáře žádné
   české slovo z rámu, datum se píše `Aug 15`, číslo `43,773`, částka
-  pořád s `Kč`, a všech osm bran je na nule.
+  pořád s `Kč`, a tehdejších osm bran je na nule; pro dnešní
+  ověření rozhoduje manifest `prime/brany.js --list`.
 
 ### Vlna 1: součástky. Šest agentů, souběžně
 
@@ -308,10 +313,12 @@ Zdroj: Motion.
 Přepsat časování na pružiny s tuhostí a tlumením místo `cubic-bezier`
 tam, kde se něco chytá a pouští: plachta, dialog, medailon, přepínač,
 karta při stisku. Přidat postupný náběh seznamu (`stagger`) a plynulý
-přesun prvku mezi dvěma stavy. **Žádné `prefers-reduced-motion`**,
-platí zadání ze 100 procent zařízení. Doplnit pohyb tam, kde dneska
-není: prázdné stavy, chybové hlášky, přepnutí polohy grafu, řazení
-tabulky.
+přesun prvku mezi dvěma stavy. Původní zákaz
+`prefers-reduced-motion` je překonaný; současná implementace
+omezuje volitelný pohyb při systémové preferenci (`preview/surface.css:342-345`,
+`preview/neu.css:304`, `preview/console.css:357-359`).
+Doplnit smysluplný pohyb prázdných stavů, chybových hlášek,
+přepnutí polohy grafu a řazení tabulky tam, kde preference dovolí.
 
 Hotovo, když: každá obrazovka má při příchodu pohyb, žádný přechod není
 delší než 420 ms, a `projdi.js` má nula chyb.
@@ -420,7 +427,8 @@ přes tabulku z B3, Knihovna součástek dostane nové rodiny z B1.
 `preview/stul.js`, `preview/shoda.js` a smí sáhnout kamkoli, když
 opravuje pád brány.
 
-- Spustit všech osm bran a srovnat je do nuly.
+- Spustit všech osm tehdejších bran a srovnat je do nuly; při dnešní
+  práci vybrat dotčené brány z manifestu `prime/brany.js --list`.
 - Přidat do `check.js` měření mačkání: řádek, který má `line-height`
   pod 1,35, nebo prvek, jehož text přetéká rodiče, je nález. Tohle je
   brána proti tomu, aby se Davidova stížnost číslo 1 vrátila.

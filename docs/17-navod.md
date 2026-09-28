@@ -23,29 +23,28 @@ odložit o měsíc a nic se nestane.
 | 4 | Ceník po typech práce | Settings | 10 minut | ano, jinak Audit mlčí o slevách |
 | 5 | Jména na GitHubu u tří lidí | Settings, zásuvka Lidé | 5 minut | ne, ale bez nich je půlka Reportu mrtvá |
 | 6 | Nasazení na Vercel | vercel.com | půl hodiny poprvé, pak nic | ano, jinak to není na telefonu |
-| 7 | `HLIDAC_TOKEN` a `ANTHROPIC_API_KEY` | tajemství repozitáře | půl hodiny i s registrací | ano, jinak Hunter nikdy neběží |
+| 7 | `HLIDAC_TOKEN` a `NVIDIA_API_KEY` | tajemství repozitáře | půl hodiny i s registrací | ano, jinak Hunter nikdy neběží |
 | 8 | `SERPER_API_KEY` | tajemství repozitáře | 5 minut | ne |
 | 9 | `TYM_TOKEN` a `tym/repa.txt` | tajemství a soubor | 10 minut | ne, jen pro cizí repozitáře |
 | 10 | Kontrola nastavení Actions | GitHub, Settings | 5 minut | ano, jinak si Hunter nesmí commitnout |
 | 11 | Nářadí na stole (Node, Python, Playwright) | vlastní notebook | půl hodiny | jen když chceš sestavovat sám |
 | 12 | Úklid starých nálezů v `nalezy.json` | repozitář | hotovo 14. 8. | už ne, uklizeno |
 
-Body 1 až 5 jsou appka a jdou udělat hned, i offline. Body 6 až 10 jsou
-provoz venku. Bod 11 potřebuješ, jen když chceš sám měnit zdroje a pouštět
-brány.
+Body 1 až 5 se zapisují v appce po přihlášení a potřebují připojení
+k Supabase. Body 6 až 10 jsou provoz venku. Bod 11 potřebuješ, jen
+když chceš sám měnit zdroje a pouštět brány. Provozní data jsou
+výhradně v Supabase (`README.md:3-5`); bez sítě zůstává jen schránka.
 
 ---
 
 # Část A: nastavení v appce
 
-Všechno v téhle části je v jedné obrazovce. Otevřeš ji stiskem medailonu
-uprostřed lišty a v nabídce vybereš **Settings**. Nic z toho nikam neodchází,
-zůstává to v telefonu nebo v prohlížeči, ve kterém to zapíšeš.
-
-**Zapíšeš to na každém zařízení zvlášť.** Appka nemá účet ani synchronizaci,
-takže telefon a notebook jsou dvě různé databáze. Když nechceš vyplňovat
-dvakrát, vyplň to jednou, v Settings pod Data udělej export a na druhém
-zařízení import.
+Všechno v téhle části se nastavuje v appce po přihlášení k účtu
+Supabase Auth (`README.md:3-5`, `preview/ucet.js:72-95`). Otevři
+**Settings**. Provozní data se ukládají do Supabase, ne do oddělených
+databází telefonu a notebooku. Přihlášení na druhém zařízení je cesta
+k týmž datům; dokud není uzavřené potvrzování zápisů serverem (DAT-01),
+nepovažuj pouhé zobrazení změny za důkaz úspěšné synchronizace.
 
 ## 1. Zůstatek na účtu a den, ke kterému platí
 
@@ -281,29 +280,23 @@ další práce se nespustí a `nalezy.json` zůstane ležet tak, jak byl. Appka
 si toho nevšimne: ukazuje to, co v souboru je, dokud to není starší než
 třicet dní, pak Radar řekne "Hunter se zatím neozval."
 
-## 11. `ANTHROPIC_API_KEY`, klíč k modelu
+## 11. `NVIDIA_API_KEY`, klíč k modelu
 
-**Co to je.** Přihlášení k modelu. Používají ho tři práce Lovce: posudek,
-briefing a psaní návrhů oslovení. Sběr ani zápis ho nemají, a je to zámek,
-ne opomenutí.
+**Co to je.** Přihlášení k přímému NVIDIA API pro model Lovce
+`nvidia/nemotron-3.5-lightning-30b-a3b` (`hunter/mozek.js:11-13,29-32`).
+Lovec nepoužívá Anthropic ani náhradní Prime Agent runtime
+(`README.md:32-38`).
 
-**Kde to vezmeš.** console.anthropic.com, sekce API keys. Je to placené,
-odhad provozu je asi 20 Kč měsíčně, viz tabulka v `hunter/README.md`.
+**Kde to vezmeš.** U NVIDIA Build. Nabídka modelu jako bezplatného
+není zárukou neomezeného provozu ani úspěšného běhu
+(`README.md:32-38`).
 
-**Kam to vložit.** Tajemství jménem `ANTHROPIC_API_KEY`.
+**Kam to vložit.** Tajemství jménem `NVIDIA_API_KEY`.
 
-**Povinné.** Ano, pro Lovce.
+**Povinné.** Ano, pro modelové práce Lovce.
 
-**Když to chybí.** Sběr proběhne a uloží artefakt, ale hned další práce
-skončí větou "Nastav ANTHROPIC_API_KEY, nebo spusť prime-agent a přihlas se
-přes /login". Nic se nezapíše, `nalezy.json` zůstane ležet.
-
-**Na vlastním notebooku je i druhá cesta.** Spustíš `prime-agent`, napíšeš
-`/login` a přihlásíš se předplatným Claude Pro nebo Max. Pozor na účtování:
-takové běhy jdou přes extra usage a platí se po tokenech, ne proti limitům
-předplatného. Přihlášení přes `/login` má navíc přednost před proměnnou
-prostředí, takže když se na stole diví, proč to jede z jiného účtu, tak
-proto. Podrobně v `docs/13-prime-agent.md`.
+**Když to chybí.** Modelová brána klíč odmítne a žádný posudek
+ani návrh oslovení z ní nevznikne (`hunter/mozek.js:29-32`).
 
 ## 12. `SERPER_API_KEY`, hledání pro briefing
 
@@ -384,34 +377,29 @@ Na to, aby appka běžela na telefonu, nepotřebuješ nic z toho.
 
 ## 15. Node 22 a Python 3
 
-Sestavení je `python3 preview/build.py`, agenti jsou holý Node bez jediné
-závislosti. Žádný `package.json`, žádné `npm install`. Ověřeno na Node 22
-a Pythonu 3.11.
+Sestavení je `python3 preview/build.py`; v kořeni je `package.json`
+s místní závislostí `playwright` (`package.json:1-26`).
 
-## 16. Playwright na pevné cestě
+## 16. Playwright z místní závislosti
 
-**Co to je.** Prohlížeč, kterým se pouští obě kontrolní brány,
-`preview/check.js` a `preview/projdi.js` (a k tomu `dev.js` a `icons.js`).
+**Co to je.** Prohlížeč pro brány `preview/check.js`,
+`preview/projdi.js` a `preview/mezery.js`. Skripty volají
+`require('playwright')` (`preview/check.js:105`,
+`preview/projdi.js:66`, `preview/mezery.js:265`).
 
-**Kde to vezmeš.** `npm install -g playwright` a k tomu stažení prohlížeče
-podle jeho návodu.
+**Kde to vezmeš.** V kořeni spusť `npm install` a nainstaluj
+prohlížeč Chromium pro Playwright. Modul se bere z místního
+`node_modules/playwright`, ne z pevné globální cesty
+(`/opt/node22/lib/node_modules/playwright`).
 
-**Háček.** Všechny čtyři skripty si Playwright berou z natvrdo napsané
-cesty `/opt/node22/lib/node_modules/playwright`. Na tvém notebooku ta cesta
-skoro jistě nebude a globální instalace jinam nepomůže. Buď nainstaluj Node
-s předponou `/opt/node22`, nebo tam udělej symbolický odkaz na to, kam ti
-Playwright doopravdy spadl.
-
-**Když to chybí.** Brány skončí hláškou, že modul nejde najít
-(`Cannot find module`). Sestavení `build.py` běží dál, to Playwright
-nepotřebuje.
+**Když to chybí.** Prohlížečové brány se nespustí; doplň místní
+závislost a Chromium. Sestavení `build.py` Playwright nepotřebuje.
 
 ## 17. `prime-agent` na notebooku
 
-Jen když chceš pouštět Lovce z ruky: `npm install -g prime-agent` a k tomu
-`ANTHROPIC_API_KEY` v prostředí nebo `/login`, viz bod 11. Workflow si ho
-v Actions instaluje samo, včetně kontroly otisku balíku, takže tam není co
-řešit.
+Jen když chceš používat starší postupy popsané v historickém
+`docs/13-prime-agent.md`. Současný Lovec používá přímé NVIDIA API,
+ne Prime Agent runtime (`README.md:32-38`).
 
 Zkouška nasucho `node hunter/nasucho.js` a `node tym/nasucho.js` **nepotřebuje
 síť, klíč ani účet** a projede celý řetěz na uložených vzorcích. Když něco
@@ -454,22 +442,22 @@ teď bere verzi 1 i 2; návrhy oslovení z dvojky zatím nekreslí, jen je nezah
 
 # Jak si ověřím, že jsem nic nerozbil
 
-Tři brány, pouštějí se po sobě a musí projít všechny:
+Aktuální seznam bran a dostupnost jejich souborů zjistíš z kořene takto:
 
 ```
-python3 preview/build.py
-node preview/check.js
-node preview/projdi.js
+node prime/brany.js --list
+node prime/brany.js --preflight
 ```
 
-Čísla, která teď vycházejí, aby bylo s čím porovnávat:
-
-- `build.py`: 29 obrazovek, 18 modulů v nabídce, vymyšlená data ani
-  v appce, ani v galerii
-- `check.js`: obrazovek 29, **problémových 0**, rolujících se s výjimkou 4
-- `projdi.js`: obrazovek 30, **k opravě 0**, úkonů 18, **z toho selhalo 0**,
-  chyb 0, v prázdné appce potíží 0, použitelná zhruba za 110 až 125 ms
-  (tohle jedno číslo kolísá podle stroje, ostatní ne)
+Konkrétní brány spusť podle změněných souborů příkazem
+`node prime/brany.js <klíč> <klíč>`. Následující stará čísla
+29 obrazovek a 30 pohledů
+už nepopisují dnešní galerii. Příkaz
+`find preview/screens -maxdepth 1 -type f -name '*.html' | wc -l`
+naměřil 28. září 2026 **43 fragmentů**: registr
+`preview/build.py:171-258,404-407` z nich používá 41 obrazovek a
+2 vysunuté plochy, jak uvádí `README.md:50-52`. Počty v průchodu
+`projdi` ber vždy z jeho aktuálního běhu, ne ze starého snímku.
 
 Agenti mají vlastní zkoušky, které nepotřebují síť ani klíče:
 
@@ -492,11 +480,11 @@ node tym/nasucho.js
 | Jména na GitHubu | Report bez commitů, Board ukáže holé přihlašovací jméno | ne |
 | Nasazení na Vercel | Radar i Report zůstanou prázdné napořád | ne |
 | `HLIDAC_TOKEN` | běh Lovce červený hned v prvním kroku | ano |
-| `ANTHROPIC_API_KEY` | běh Lovce červený v posudku | ano |
+| `NVIDIA_API_KEY` | modelové práce Lovce nedostanou přístup k NVIDIA API | ano |
 | `SERPER_API_KEY` | jedna věta v logu, oslovení obecnější | ne |
 | `TYM_TOKEN` | cizí repozitář má v `tym.json` stav `chybi` | ne |
 | Právo zápisu v Actions | běh projde a spadne až na `git push` | ano |
-| Playwright na pevné cestě | brány nejdou spustit | ano |
+| Místní Playwright nebo Chromium | prohlížečové brány nejdou spustit | ano |
 
 ---
 
