@@ -12,11 +12,13 @@ GitHub Actions nebo korenovy `nalezy.json` nejsou provozni navod.
 
 ### Hotove v repozitari
 
-- Modelova brana v `hunter/mozek.js` vola primo NVIDIA HTTP API.
-- Jediny nakonfigurovany model je presne
-  `nvidia/nemotron-3.5-lightning-30b-a3b`.
-- Neni tu OpenRouter fallback ani Prime Agent runtime. Pri nedostupnosti
-  modelu se nesmi potichu zvolit jiny model.
+- Modelová brána v `hunter/mozek.js` zkouší nejdřív NVIDIA HTTP API.
+- Výchozí model `nvidia/nemotron-3.5-lightning-30b-a3b` lze změnit
+  přes `HUNTER_NVIDIA_MODEL`. Další poskytovatelé se zapínají výhradně
+  konfigurací a bez klíče se přeskočí; výchozí seznam náhrad je prázdný.
+- Není tu automatický OpenRouter ani Prime Agent runtime. Pokud žádný
+  model neodpoví, chyba vypíše pokusy, přeskočené klíče a poslední
+  odpověď poskytovatele; žádný nález se nevydává za výstup modelu.
 - `hunter/beh.js` sklada produkcni retezec a `hunter/publikuj.js` uklada nove
   nalezy do Supabase.
 - Kanonicky nalez z Hunteru je lead v `li_leads` s puvodem v
@@ -75,22 +77,49 @@ kanonicka databaze a nesmi se vydavat za produkcni stav.
 
 ## Modelova brana
 
-`hunter/mozek.js` je jedine misto, ktere smi volat model. Pouziva:
+`hunter/mozek.js` volá primárně přímé NVIDIA chat completions. Nastavení:
 
-- poskytovatele `nvidia`,
-- model `nvidia/nemotron-3.5-lightning-30b-a3b`,
-- klic `NVIDIA_API_KEY`,
-- primy endpoint NVIDIA pro chat completions.
+- `NVIDIA_API_KEY`: klíč k primárnímu NVIDIA API.
+- `HUNTER_NVIDIA_MODEL`: volitelná identita primárního modelu, výchozí
+  `nvidia/nemotron-3.5-lightning-30b-a3b`.
+- `HUNTER_MOZEK_KANDIDATI`: volitelné pole JSON v pořadí náhrad,
+  například `[{"provider":"zaloha","model":"schvaleny-model","url":"https://api.poskytovatel.cz/v1/chat/completions"}]`.
+  Výchozí hodnota je prázdné pole. Uveď jen poskytovatele s ověřeným
+  kompatibilním API, podporou použitých schémat a podmínkami pro tato data.
+- `HUNTER_FALLBACK_API_KEY`: výchozí klíč náhrad. Kandidát může mít vlastní
+  pole `keyEnv`, například `"keyEnv":"HUNTER_ALTERNATIVA_API_KEY"`. Pak musí
+  být v prostředí dostupná právě tato proměnná. Kandidát bez svého klíče
+  se přeskočí. Do JSON ani repozitáře samotný klíč nepatří.
+
+Pokud primární klíč chybí, lze použít pouze výslovně nakonfigurovaného
+kandidáta s vlastním klíčem. Bez jediného dostupného klíče se celý Hunter
+zastaví ještě před sběrem a nahlásí přeskočené poskytovatele.
+
+Na RPi patří konfigurace Hunteru a klíč náhrad do soukromého
+`/etc/papayai-runtime/hunter.env`, pro Outreach do
+`/etc/papayai-runtime/outreach.env`; NVIDIA klíč zůstává v
+`/etc/papayai-runtime/nvidia.env`. `hunter/beh.js` předává tyto hodnoty
+jen modelovým podprocesům. Bez ověřeného poskytovatele nevyplňuj
+`HUNTER_MOZEK_KANDIDATI` ani klíč náhrad.
 
 Volajici predava systemove zadani, cizi vstup a schema vystupu. Brana omezuje
 velikost pozadavku i odpovedi, overuje JSON a muze opravit neplatny tvar.
 Model nema shell, soubory ani databazovy klic. Prime Agent ani OpenRouter do
 teto cesty nepatri.
 
-Request pouziva `chat_template_kwargs.enable_thinking`: `true` pro
-`high`/`max`, `false` pro `none`. Nepodporovany parametr `reasoning_effort`
-se neposila. Pri nedostupnosti se beh zastavi, bez fallbacku na jiny model
-nebo poskytovatele.
+Primární NVIDIA request používá `chat_template_kwargs.enable_thinking`:
+`true` pro `high`/`max`, `false` pro `none`. Náhradní OpenAI kompatibilní
+request tento parametr neposílá. Všechny odpovědi se ověřují schématem.
+Při celkovém selhání se zapíše čitelná chyba a krok skončí nenulovým kódem;
+žádná výplň ani domnělá odpověď se nevytvoří.
+Outreach ukládá poskytovatele a model ze skutečně ověřené odpovědi, ne
+z výchozí konfigurace. Bez odpovědi žádný návrh s poskytovatelem neukládá.
+
+Dne 2026-09-28 byl z této stanice vyzkoušen `tokenharbor` na
+`https://tokenharbor.ai/v1`: `mimo-v2.5:free` vrátil HTTP 429 za 284 ms,
+`deepseek-v4.1-flash:free` HTTP 429 za 182 ms. Obě odpovědi měly
+`rate_limit_exceeded` a `Retry-After: 2713`. Funkční inference ani použitelné
+produkční limity nejsou potvrzeny, proto tento poskytovatel není náhradou.
 
 ## Bezpecnost a zapis
 

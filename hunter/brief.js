@@ -453,9 +453,9 @@ async function main() {
       'Řetěz běží dál bez briefu.');
     return;
   }
-  if (!mozek.maKlic()) {
-    console.log('Hunter: briefing přeskočen, ' + mozek.radaKeKlici() +
-      ' Řetěz běží dál bez briefu.');
+  if (!mozek.maDostupnyKlic()) {
+    console.log('Hunter: briefing přeskočen, chybí NVIDIA_API_KEY i klíč nakonfigurované náhrady. ' +
+      'Řetěz běží dál bez briefu.');
     return;
   }
 

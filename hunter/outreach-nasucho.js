@@ -8,6 +8,8 @@ const path = require('path');
 const docasne = fs.mkdtempSync(path.join(os.tmpdir(), 'papayai-outreach-'));
 process.env.HUNTER_DATA_DIR = docasne;
 const { pruchod, povolen } = require('./outreach');
+const { navrhProLead } = require('./pisar');
+const mozek = require('./mozek');
 async function main() {
   const firma = { id: 'firma', name: 'Firma', zmeneno: '2026-09-21T00:00:00Z', data: {} };
   const lead = { id: 'lead', stage: 'NEW', opener: '', opener_status: 'draft', zmeneno: firma.zmeneno, data: {} };
@@ -35,7 +37,9 @@ async function main() {
     r.opener = volby.body.p_opener;
     return true;
   } };
-  const vysledek = await pruchod(db, async () => ({ opener: 'Návrh', opora: 'firma' }));
+  const vysledek = await pruchod(db, async () => ({
+    opener: 'Návrh', opora: 'firma', provider: 'nvidia', model: mozek.MODEL,
+  }));
   assert.equal(vysledek.navrzeno, 204);
   assert.equal(vysledek.soubeh, 1);
   assert.equal(radky[1].opener, 'Ruční návrh');
@@ -43,6 +47,43 @@ async function main() {
   assert.ok(dotazu > 2);
   const podruhe = await pruchod(db, async () => { throw new Error('Existující návrh se nesmí znovu generovat'); });
   assert.equal(podruhe.navrzeno, 0);
+  const ulozene = [];
+  const malyDb = { async dotaz(cesta, volby) {
+    if (cesta.startsWith('li_leads?')) return ulozene.length ? [] : [{ ...lead, id: 'skutecna-provenience', firma }];
+    ulozene.push(volby.body.p_outreach);
+    return true;
+  } };
+  const stare = ['NVIDIA_API_KEY', 'HUNTER_MOZEK_KANDIDATI', 'HUNTER_FALLBACK_API_KEY'].map((k) => process.env[k]);
+  process.env.NVIDIA_API_KEY = 'test-only';
+  process.env.HUNTER_MOZEK_KANDIDATI = JSON.stringify([
+    { provider: 'zaloha', model: 'alternativa', url: 'https://api.provider.test/v1/chat/completions' },
+  ]);
+  process.env.HUNTER_FALLBACK_API_KEY = 'test-only';
+  const opener = 'Firma řeší web. Mělo by to pro Vás využití?';
+  try {
+    const model = (p) => mozek.volej({ ...p, stahni: async (url, options) => {
+      const id = JSON.parse(options.body).model;
+      if (id === mozek.MODEL) return new Response('', { status: 410 });
+      return Response.json({ model: id, choices: [{ finish_reason: 'stop',
+        message: { content: JSON.stringify({ opener, opora: 'firma' }) } }] });
+    } });
+    await pruchod(malyDb, (l, f) => navrhProLead(l, f, model));
+    assert.equal(ulozene.length, 1);
+    assert.equal(ulozene[0].provider, 'zaloha');
+    assert.equal(ulozene[0].model, 'alternativa');
+
+    const zadnyZapis = { async dotaz(cesta) {
+      if (cesta.startsWith('li_leads?')) return [{ ...lead, id: 'vypadek', firma }];
+      throw new Error('Po selhání modelů nesmí vzniknout záznam poskytovatele');
+    } };
+    await assert.rejects(pruchod(zadnyZapis, (l, f) => navrhProLead(l, f,
+      (p) => mozek.volej({ ...p, stahni: async () => new Response('', { status: 410 }) }))), /žádný model neodpověděl/);
+  } finally {
+    ['NVIDIA_API_KEY', 'HUNTER_MOZEK_KANDIDATI', 'HUNTER_FALLBACK_API_KEY'].forEach((k, i) => {
+      if (stare[i] === undefined) delete process.env[k];
+      else process.env[k] = stare[i];
+    });
+  }
   console.log('Outreach nasucho: stránkování, souběh, opakovaný průchod a zákazy prošly.');
 }
 main().catch((e) => { console.error(e.message); process.exitCode = 1; }).finally(() => fs.rmSync(docasne, { recursive: true, force: true }));

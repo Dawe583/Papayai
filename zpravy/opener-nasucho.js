@@ -52,9 +52,11 @@ test('canonical Hunter still validates drafts with an injected offline model', a
   const { navrhProLead } = require('../hunter/pisar');
   const company = { name: 'Test Firma', data: {} };
   const text = 'Test Firma řeší web. Mělo by to pro Vás využití?';
-  const result = await navrhProLead({}, company, async () => ({ opener: text, opora: 'firma' }));
-  assert.deepEqual(result, { opener: text, opora: 'firma' });
+  const result = await navrhProLead({}, company, async () => ({
+    odpoved: { opener: text, opora: 'firma' }, provider: 'offline', model: 'test',
+  }));
+  assert.deepEqual(result, { opener: text, opora: 'firma', provider: 'offline', model: 'test' });
   await assert.rejects(navrhProLead({}, company, async () => ({
-    opener: 'Test Firma bez povinné otázky.', opora: 'firma',
+    odpoved: { opener: 'Test Firma bez povinné otázky.', opora: 'firma' }, provider: 'offline', model: 'test',
   })), { neplatnyNavrh: true });
 });

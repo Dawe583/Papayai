@@ -352,10 +352,11 @@ async function main() {
     return;
   }
 
-  /* Na klíč se ptá mozek, ne tenhle soubor. Souborový diagnostický režim
-     klíč nepotřebuje; přímý NVIDIA režim ano. */
-  if (mozek.rezim() !== mozek.REZIM_SOUBOR && !mozek.maKlic()) {
-    konec(mozek.radaKeKlici());
+  /* Diagnostický soubor klíč nepotřebuje; síťový režim potřebuje aspoň
+     jednoho nakonfigurovaného poskytovatele s klíčem. */
+  if (mozek.rezim() !== mozek.REZIM_SOUBOR && !mozek.maDostupnyKlic()) {
+    konec('Chybí NVIDIA_API_KEY i klíč nakonfigurované náhrady. ' +
+      'Nastav HUNTER_MOZEK_KANDIDATI a klíč poskytovatele.');
   }
 
   // Fakta se berou až tady, po ověření vstupu: zámek na návrhu je levnější
@@ -383,7 +384,7 @@ async function main() {
     ' nálezů, uloženo do ' + cil + '.');
 }
 
-/** Soukromý návrh pro kanonický lead. Žádný fallback, schválení ani odeslání. */
+/** Soukromý návrh pro kanonický lead. Provenience patří ke skutečné odpovědi. */
 async function navrhProLead(lead, firma, volejModel = volej) {
   const { overOtevreny } = require('../zpravy/opener');
   const text = (v) => typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 600) : '';
@@ -397,8 +398,8 @@ async function navrhProLead(lead, firma, volejModel = volej) {
   };
   for (const k of Object.keys(fakta)) if (!fakta[k]) delete fakta[k];
   if (!fakta.firma) throw new Error('pisar: lead nemá ověřený název firmy');
-  const odpoved = await volejModel({
-    krok: 'outreach', model: MODEL, usili: USILI, cekaniMs: 180000, maxTokens: 4000,
+  const { odpoved, provider, model } = await volejModel({
+    krok: 'outreach', model: MODEL, usili: USILI, cekaniMs: 180000, maxTokens: 4000, sMetadaty: true,
     system: [
       'Píšeš pouze návrh prvního oslovení pro ruční kontrolu, ne odeslanou zprávu.',
       'David dělá weby a webové aplikace, automatizace a agenty, reklamní kampaně a školení.',
@@ -422,7 +423,7 @@ async function navrhProLead(lead, firma, volejModel = volej) {
       !fakta[odpoved.opora] || !opener.includes(fakta[odpoved.opora])) {
     throw Object.assign(new Error('pisar: návrh leadu neprošel kontrolou textu a opory'), { neplatnyNavrh: true });
   }
-  return { opener, opora: odpoved.opora };
+  return { opener, opora: odpoved.opora, provider, model };
 }
 
 if (require.main === module) main();

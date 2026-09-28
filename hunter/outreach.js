@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { klient, filtr } = require('./databaze');
-const { navrhProLead, MODEL } = require('./pisar');
+const { navrhProLead } = require('./pisar');
 const { DATA } = require('./spolecne');
 
 const ZAKAZY = ['opt_out', 'opted_out', 'do_not_contact', 'unsubscribed', 'excluded', 'blocked'];
@@ -63,11 +63,12 @@ async function pruchod(db, generuj = navrhProLead) {
         vysledek.preskoceno++;
         continue;
       }
+      if (!navrh.provider || !navrh.model) throw new Error('outreach: návrh nemá ověřeného poskytovatele a model');
       // RPC zamyká oba řádky a porovná jejich verze. UI/import vyhrává závod.
       const ulozeno = await db.dotaz('rpc/hunter_save_draft', { method: 'POST', body: {
         p_id: lead.id, p_lead_version: lead.zmeneno, p_company_version: firma.zmeneno,
         p_opener: navrh.opener,
-        p_outreach: { provider: 'nvidia', model: MODEL, generated_at: new Date().toISOString(),
+        p_outreach: { provider: navrh.provider, model: navrh.model, generated_at: new Date().toISOString(),
           input_hash: hash, evidence_field: navrh.opora, mode: 'draft-only' },
       } });
       if (ulozeno === true) vysledek.navrzeno++;
