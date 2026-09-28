@@ -35,7 +35,11 @@ for(const match of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))vm.runInC
  db.li_targets = [];
  E.data.zmen = fn => fn(db);
  const source = fs.readFileSync(path.join(__dirname,'moduly/96b-automation-management.js'),'utf8');
- vm.runInContext(source.replace('  install(); D.pri(install);','  E.testManagementSubmit = submit; E.testLoadBackendStatus = loadBackendStatus; E.testHuntDefaults = huntDefaults; E.testHuntStatus = huntStatus; E.testDrawPlan = drawPlan; E.testRequestHunt = requestHunt; E.testFillOptions = fillOptions; install(); D.pri(install);'),ctx);
+ vm.runInContext(source.replace('  install(); D.pri(install);','  E.testManagementBuild = build; E.testManagementSubmit = submit; E.testLoadBackendStatus = loadBackendStatus; E.testHuntDefaults = huntDefaults; E.testHuntStatus = huntStatus; E.testDrawPlan = drawPlan; E.testRequestHunt = requestHunt; E.testFillOptions = fillOptions; install(); D.pri(install);'),ctx);
+ const huntCopy = E.testManagementBuild('automation');
+ assert.doesNotMatch(huntCopy,/Search-provider credits are not capped in Papayai\./);
+ assert.match(huntCopy,/The server enforces the monthly search-provider credit cap configured in Automation settings\./);
+ assert.match(huntCopy,/LinkedIn invitations stop after 100 successful sends in a rolling seven-day window\./);
  function form(kind, fields) { const result = {}; const nodes = Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,{value:v}])); return {dataset:{liForm:kind},elements:{namedItem:k=>nodes[k]||null},querySelector:()=>result}; }
  E.testManagementSubmit(form('account',{id:'sender',label:'Sender',signature:'Signature',segments:'admin'}));
  assert.equal(db.li_accounts[0].id,'sender');
