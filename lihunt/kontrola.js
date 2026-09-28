@@ -8,6 +8,12 @@
  * limit vlastne plati. Cislo stropu se v kodu nenachazi a
  * nesmi ho sem nikdo pridat: vlastnik ho meni v li_settings.
  *
+ * POČÍTÁ KREDITY, NE ŘÁDKY. dřív se ptalo na `select=id` s
+ * `Prefer: count=exact`, což vrátí počet řádků. Profilový scrape stojí
+ * víc kreditů než jedna a šel se do počtu jako jedna, takže čísla byla
+ * podhodnocená. Od migrace 20260927091000 je na tohle RPC
+ * li_search_spent, která vrací součet sloupce credits.
+ *
  * Pouziti:  HUNT_SUPABASE_URL=... HUNT_SUPABASE_KLIC=... node lihunt/kontrola.js
  *
  * Klic tu smi byt, protoze tenhle krok jen CTE soucty a dva

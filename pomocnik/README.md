@@ -106,6 +106,43 @@ Každá schránka má samostatný profil prohlížeče. V přihlašovacím okně
 ověřte, že zobrazený LinkedIn profil skutečně patří vybranému ID schránky;
 Supabase vlastnictví samo neurčuje, kdo je přihlášený na LinkedInu.
 
+## Odesílání bez dozoru přes noc a o víkendu
+
+Výchozí úloha z `windows/Instaluj-Ulohu.ps1` má jediný spouštěč, přihlášení
+do Windows, a principal `LogonType Interactive`. To je správné pro ruční
+spuštění a špatné pro posílání ve tři ráno v neděli: po restartu počítače bez
+přihlášení se úloha nespustí vůbec a do rána nic nepojde.
+
+Pro nepřetržitý chod je tu `windows/Nepretrzite-Ulohu.ps1`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File pomocnik\windows\Nepretrzite-Ulohu.ps1 -ConfigPath <cesta>
+```
+
+Přidá spouštěč opakující se každých 15 minut, `WakeToRun` pro probuzení
+a na napájení vypne standby, hibernaci a zavírání víka. Pustit znovu po
+každé změně konfigurace.
+
+Co je dovolené a co ne:
+
+| Stav počítače | Funguje? |
+| --- | --- |
+| Zamčená obrazovka | ano, prohlížeč běží dál |
+| Vypnutý displej | ano, jen světlo u stěny |
+| Režim spánku (standby) | vypnuto tímto skriptem |
+| Zavřené víko | vypnuto tímto skriptem |
+| Odhlášení | **ne** |
+| Vypnutý počítač | ne, spustí se při zapnutí a přihlášení |
+
+Odhlášení záměrně nepodporujeme. `prohlizec.js` spouští prohlížeč s
+oknem (`headless:false`), protože člověk musí vidět výzvu, když přijde.
+Relace bez přihlášeného uživatele nemá plochu, na kterou by se to dalo
+kreslit, a hrozilo by to, že se při výzvě zastaví něco, co nikdo neuvidí.
+
+Jak poznat, že pomocník žije: v Papayai na Accounts se řádek `worker_seen_at`
+posouvá každou minutu. Když stojí, počítač spí, je odhlášený, nebo proces
+spadl a ještě se nerozběhl.
+
 Pro existující instalaci lze nastavit `POMOCNIK_PROFIL` na její soukromou
 složku profilu. Token, pozastavení, doklady i LinkedIn profily pak používají
 tuto cestu; kód dál běží z aktuálního repozitáře.

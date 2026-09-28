@@ -527,9 +527,19 @@ function serperVyber(dotaz, odpoved, jmeno, firma) {
   if(!candidates.length)return null;
   candidates.sort((a,b)=>Number(b.sediFirma)-Number(a.sediFirma));
   const strong=candidates.filter(c=>c.sediFirma);
-  const ambiguous=strong.length>1||(!strong.length&&candidates.length>1);
   const chosen=candidates[0];
-  return {profil:ambiguous?'':chosen.url,sediJmeno:true,sediFirma:!ambiguous&&chosen.sediFirma,
+  // Drive se profil pri viccere nez jedne shode zahazoval (`profil:''`) a
+  // zapisoval ho do xray. Namerno: u beznych ceskych jmen vrati Google
+  // nekolik lidi a prazdny profil znamenal, ze se neposlalo nikdy nic.
+  // Namereno v zari: 377 leadu ve stavu NEW, z toho 3 s profilem.
+  //
+  // Uvolneni je bezpecne, protoze tahle vrstva NEMUZI byt brana: dolu
+  // pod ni je `profile-research.js`, ktery overuje profil proti
+  // zaznamu o firme, a nesmysl posilaji `profile_needs_review` a
+  // `pozvanky.js:overenyVyzkum`, ktera pusti jen `status='verified'`.
+  // Chybne prirazeni se tedy zastavi na overeni, ne az na kliku.
+  const ambiguous=strong.length>1||(!strong.length&&candidates.length>1);
+  return {profil:chosen.url,sediJmeno:true,sediFirma:chosen.sediFirma,
     confidence:ambiguous?'ambiguous':chosen.sediFirma?'name_and_company':'name_only',needsReview:true,
     candidates:candidates.slice(0,5).map(({url,title,quote})=>({url,title,quote})),
     sources:candidates.slice(0,5).map(({url,title,quote})=>({url,title,quote,kind:'search_result',retrievedVia:'serper_api',pageFetched:false}))};
@@ -552,6 +562,100 @@ function firemniProfily(response,company) {
       profileEvidence:{confidence:'name_and_company',needsReview:true,matchedName:true,matchedCompany:true,candidates:[{url,title:title.slice(0,300),quote:quote.slice(0,1000)}]}});
   }
   return found.slice(0,2);
+}
+
+/* Chybejici kus puvodni architektury: vyzkum umi profil CIST, ale ne ho
+ * NAJIT. `profile-research.js` ma
+ *
+ *   if(!profilUrl(person.linkedinUrl)) return blocked('LinkedIn profile
+ *   not found. Search must identify the person before analysis.');
+ *
+ * takze lead, ktery uz v databazi je a URL jeste nema, je navěcky
+ * zaseknuty. Hledani po jmenu existovalo, ale spoustelo se vyhradne
+ * pri objevovani uplne nove firmy (`sber.js` v petlce nad `cinitele`).
+ * Namereno: 590 jmen v databazi, tri profily, 100+ behu bez nove firmy.
+ *
+ * Tato funkce dela chybejici krok: jmeno + firma -> profil.
+ * Pouziva `serperVyber`, ktery po uvolneni vraci nejlepsiho
+ * kandidata i pri nejednoznacne shode. Neurcitost NEMAZE byt poslan:
+ * kandidat jde do `data.profileSearch` a na lead je `linkedin_url`, ale
+ * poslat ho muze az overeni v `profile-research.js` a podminka
+ * `pozvanky.js:overenyVyzkum`, ktera chce `status='verified'`.
+ *
+ * Kdyz firma chybi, jde se s prazdnou firmou a `sediFirma` pak vychazi
+ * false. Je to ucinene schvalne: prazdna firma by se porovnavala sama se
+ * sebou a kazdy kandidat by vypadal jako potvrzeny. */
+/* Tokeny pro DOTAZ do vyhledavace.
+ *
+ * V databazi jsou dva druhy poskozeni SMICENE dohromady:
+ *
+ *   A) UTF-8 bajty ctene jako Latin-1. Jedno pismeno s carou se
+ *      ulozilo jako dva znaky, takze jmeno ma o dva znaky vic.
+ *      Overeno na skutecnych datech: `LUBOM<C3><8D>R MAL<C3><8D>K`
+ *      ma 15 znaku, spravne `LUBOMIR MALIK` ma 13. Kod 0xc3 nasledovany
+ *      0x8d je v UTF-8 právě `Í`.
+ *   B) Hodnota v Latin-1 uložená správně, chyby žádné.
+ *
+ * Oba nejde opravit jedním příkazem: `convert_from(convert_to(...))`
+ * v databázi spadne na řádku B s `invalid byte sequence for encoding
+ * UTF8`, protože správné `Í` je jeden bajt 0xcd a za ním hned `R`.
+ *
+ * ROZDĚLÍME JE V JAVASCRIPTU, ALE NE PO U+FFFD. Prvni pokus rozpoznal
+ * poskozeni tak, ze prevedeni z latin1 do utf8 vrati U+FFFD kdyz puvodni
+ * bajty nebyly UTF-8. To je chybné a na skutecnych datech to selhalo:
+ * `IGOR BARTOŠ` je v databazi spravne, ma `Š` (U+0160), ktery v
+ * Latin-1 vubec neni, takze ho Node pri prevodu ztaci poskozi BEZ toho,
+ * aby vratil U+FFFD, a vysledek byl `IGOR BARTO`. Pri vlastnim behu by
+ * to poslalo do hledani spatne jmeno.
+ *
+ * SPRAVNE POZNAVACI ZNAK: C1 ridici znaky, U+0080 az U+009F.
+ * Dvojite kodovana hodnota ma par bajtu, ktery pri cteni jako Latin-1
+ * spadnou prave do tohoto rozsahu: `LUBOM<C3><8D>R` obsahuje U+008D.
+ * Zadne ceske jmeno ani firemni nazev takovy znak neobsahuje, takze je
+ * bezpecne ho pouzit jako rozpoznavaci pridavny pocet.
+ */
+const DOTAZ_MAZE = /[?!]/g;
+const C1 = /[\u0080-\u009f]/;
+function opravZnaky(value) {
+  const s=text(value);
+  if(!C1.test(s))return s;
+  const opravene=Buffer.from(s,'latin1').toString('utf8');
+  return opravene.indexOf('\uFFFD')>=0?s:opravene;
+}
+function dotazTokeny(value, rez) {
+  return (opravZnaky(value)
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(DOTAZ_MAZE, '')
+    .toLowerCase().match(/[a-z0-9]+/g) || [])
+    .filter(w => w.length > 1 && rez.indexOf(w) < 0);
+}
+const REZ_JMENO = ['ing','mgr','bc','dr','mudr','phdr','phd','mba'];
+const REZ_FIRMA = ['sro','as','spol','firma','inc','ltd','company','group','s','r','o'];
+
+async function najdiProfilyOsob(osoby, klic, rozpoctuZbyva, onUsage) {
+  const nalezene=[];
+  if(!klic)return nalezene;
+  let zbyva=Math.max(0,Number(rozpoctuZbyva)||0);
+  for(const o of (osoby||[])){
+    if(zbyva<=0)break;
+    const jmeno=dotazTokeny(o&&o.jmeno,REZ_JMENO);
+    const firma=dotazTokeny(normaNazvu(text(o&&o.firma)),REZ_FIRMA);
+    if(jmeno.length<2)continue;
+    // Dedupe: jmeno se castopada opakuje ve firme (`Pavel Rolf` +
+    // `Pavel Rolf autodoprava`) a v dotazu by se zbytecne opakovalo.
+    const vsechny=[...new Set(jmeno.concat(firma))].slice(0,8);
+    const dotaz=vsechny.join(' ')+' site:linkedin.com/in';
+    if(onUsage)await onUsage('serper');
+    const odp=await serperHledej(klic,dotaz,zbyva);
+    zbyva--;
+    if(!odp)continue;
+    // `serperVyber` si jmeno i firmu znormalizuje sam, takze mu lze
+    // poslat puvodni hodnoty a on si spocita stejne tokeny.
+    const vyber=serperVyber(dotaz,odp,text(o.jmeno),text(o.firma));
+    if(vyber&&vyber.profil)nalezene.push({leadId:o.leadId,profil:vyber.profil,confidence:vyber.confidence,
+      matchedCompany:vyber.sediFirma,dotaz:dotaz,candidates:vyber.candidates,sources:vyber.sources});
+  }
+  return nalezene;
 }
 
 /* ---------- Google Places (volitelne, jen s klicem) ---------- */
@@ -896,10 +1000,12 @@ async function main(options) {
             nalez.profileEvidence={confidence:vyber.confidence,needsReview:true,matchedName:vyber.sediJmeno,
               matchedCompany:vyber.sediFirma,candidates:vyber.candidates};
           }
-          if (vyber && vyber.sediJmeno && vyber.sediFirma) {
+          if (vyber && vyber.profil) {
+            // Profil se bere vzdy, kdyz sedi jmeno. Drive to vyzadovalo
+            // jeste `vyber.sediFirma`, takze shoda jen na jmeno skoncila
+            // tim, ze se profil ulozila do xray a neposlala se. Overeni
+            // profilu proti zaznamu o firme je az v `profile-research.js`.
             nalez.profil = vyber.profil;
-          } else if (vyber && vyber.sediJmeno && vyber.profil) {
-            nalez.xray = vyber.profil;
           }
         }
         lide.push(nalez);
@@ -950,6 +1056,7 @@ module.exports = {
   firemniProfily,
   sber: main, aresNameVariants, aresObohaceni, nejlepsiShoda,
   slozDavku: slozDavku, skore: skore, vyrazeni: vyrazeni,
+  najdiProfilyOsob, dotazTokeny,
   relativniDen: relativniDen, mzdaKc: mzdaKc, normaNazvu: normaNazvu,
   podobnost: podobnost, kartaJobsCz: kartaJobsCz, kartaPraceCz: kartaPraceCz,
   kartaProfesia: kartaProfesia, serperVyber: serperVyber, profilUrl:profilUrl,aresCinitele:aresCinitele

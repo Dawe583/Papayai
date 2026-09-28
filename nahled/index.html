@@ -34330,7 +34330,7 @@ body.app.plochy .datum { outline:1px solid var(--neu-ink-3); outline-offset:-1px
    povrch. Kde vyska plocha skryva vlastni roh, vyzaduje si to
    vlastni pravidlo, ne genericky polomer.
    ------------------------------------------------------------ */
-body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                 .volic, .q-fab) {
   background: var(--lg-glass-fill) !important;
   border: 1px solid var(--lg-glass-border) !important;
@@ -34346,7 +34346,7 @@ body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
 
 /* Prekryvne vrstvy, kde je textu vic: menu a paleta prikazu. HIG pro
    ne doslova rika, ze patri do regular varianty. */
-body.plochy.liquid.liquid :is(.q-nabidka, .povel-deska) {
+body.plochy.liquid :is(.q-nabidka, .povel-deska) {
   background: var(--lg-glass-fill-elevated) !important;
   border: 1px solid var(--lg-glass-border) !important;
   border-top-color: var(--lg-glass-highlight) !important;
@@ -34362,7 +34362,7 @@ body.plochy.liquid.liquid :is(.q-nabidka, .povel-deska) {
    toolbar (console.css radek 312) a kazdy panel, ktery je pod
    sklem, by si na nem vypalil druhou kuzi se svym vlastnim
    stinem. Sklo, ktere lezi na skle, neni vrstva, je to chyba. */
-body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
   background: var(--lg-glass-fill) !important;
   border: 1px solid var(--lg-glass-border) !important;
   border-top-color: var(--lg-glass-highlight) !important;
@@ -34380,7 +34380,7 @@ body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
    panelove (soucty 7/14/30 dni v pipeline, filtry v nabidkách a
    slibych, prevod na klientovi, metriky v SEO) zustavaji plast,
    protoze jsou v content layer. */
-body.plochy.liquid.liquid :is(.crm-panel, .q-karta, .sk-plat, .deska-bok,
+body.plochy.liquid :is(.crm-panel, .q-karta, .sk-plat, .deska-bok,
                                .dock, .q-nabidka, .povel-deska)
   :is(.console-toolbar, .crm-toolbar) {
   background: transparent !important;
@@ -34395,7 +34395,7 @@ body.plochy.liquid.liquid :is(.crm-panel, .q-karta, .sk-plat, .deska-bok,
    prečitala, takze barva prebira z tokenu materialu. Je to
    "Help ensure legibility by using vibrant colors on top of
    materials" (HIG, color), nikoli nova barva. */
-body.plochy.liquid.liquid .q-fab {
+body.plochy.liquid .q-fab {
   color: var(--lg-text-primary) !important;
 }
 
@@ -34451,13 +34451,13 @@ body.plochy.liquid.liquid .q-fab {
    ne jen prepnout.
    ------------------------------------------------------------ */
 @media (prefers-reduced-transparency: reduce) {
-  body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+  body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                   .volic, .q-fab, .q-nabidka, .povel-deska) {
     background: var(--material-plna) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+  body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
     background: var(--material-plna) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -34471,14 +34471,14 @@ body.plochy.liquid.liquid .q-fab {
    snizena pruhlednost PLUS silnejsi hranci, protoze 8 % kryti
    ramu neni na zvysenem kontrastu videt. */
 @media (prefers-contrast: more) {
-  body.plochy.liquid.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+  body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                   .volic, .q-fab, .q-nabidka, .povel-deska) {
     background: var(--material-plna) !important;
     border-color: var(--lg-text-secondary) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body.plochy.liquid.liquid :is(.console-toolbar, .crm-toolbar) {
+  body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
     background: var(--material-plna) !important;
     border-color: var(--lg-text-secondary) !important;
     -webkit-backdrop-filter: none !important;

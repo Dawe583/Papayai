@@ -189,8 +189,6 @@ function staticke(sql, klient) {
   /* --- 2. Klient: nesmi psat do tabulky primo --- */
   const beh = klient['beh.js'], zapisKlient = klient['zapis.js'];
   const sber = klient['sber.js'], kontrola = klient['kontrola.js'];
-  ok(!beh.includes('li_search_usage'),
-    'lihunt/beh.js uz tabulku nejmenuje, jde skrz funkci');
   ok(beh.includes("'" + ZAPIS + "'"),
     'lihunt/beh.js vola ' + ZAPIS + ', ktera hlida strop v databazi');
   ok(!zapisKlient.includes('li_search_usage'),

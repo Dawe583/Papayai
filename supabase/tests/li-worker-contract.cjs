@@ -42,7 +42,23 @@ async function finish(j,outcome) { return scalar('select public.li_finish_job($1
     grant usage on schema public,auth to anon,authenticated;
     grant execute on all functions in schema auth to anon,authenticated;
     insert into auth.users values('${a}'),('${b}');`);
-  for (const file of ['0015_li_schema.sql','0016_li_limity.sql','0017_li_rls.sql','0018_li_prepinace.sql','0019_li_pomocnik.sql','0020_li_fronta_unikat.sql','0021_li_navrh.sql',migration,migration,'20260919180000_li_recurring_discovery.sql','20260919180000_li_recurring_discovery.sql','20260919190000_li_request_discovery.sql','20260919190000_li_request_discovery.sql','20260921150000_li_single_outreach_limit.sql','20260923165603_allow_approved_messages_anytime.sql','20260923185022_allow_automatic_invites_anytime.sql']) {
+  // Poradi je casove razeni, ne nejake zamerne usporadani. Dvakrat
+  // opakovane migrace jsou schvalne: cast opakovani si nesmela nic
+  // rozbite a cast ano, aby se v testu ukazalo, ze je jedno, jestli se
+  // pusti dvakrat. Migrace od 20260927 jsou pridane pri praci na
+  // stropech; bez nich v tomto seznamu test necistil, ze
+  // `20260927120000` opravdu prepise `li_remaining_budget` zpet bez
+  // casove brany, ale s dennim a tydennim stropem. Seznam je natvrdo
+  // zamerne: kdyz se zapomne pridat novou migraci, test ji tiše
+  // preskoci a zeleny vysledek znamena jen starou databazi.
+  const noveMigrace = [
+    '20260927090000_li_24_7.sql',
+    '20260927092000_li_vykon.sql',
+    '20260927093000_li_indexy.sql',
+    '20260927120000_li_denni_strop.sql',
+    '20260927140000_li_osoby_z_kontaktu.sql',
+  ];
+  for (const file of ['0015_li_schema.sql','0016_li_limity.sql','0017_li_rls.sql','0018_li_prepinace.sql','0019_li_pomocnik.sql','0020_li_fronta_unikat.sql','0021_li_navrh.sql',migration,migration,'20260919180000_li_recurring_discovery.sql','20260919180000_li_recurring_discovery.sql','20260919190000_li_request_discovery.sql','20260919190000_li_request_discovery.sql','20260921150000_li_single_outreach_limit.sql','20260923165603_allow_approved_messages_anytime.sql','20260923185022_allow_automatic_invites_anytime.sql',...noveMigrace]) {
     await db.exec(fs.readFileSync(path.join(root,file),'utf8'));
   }
   check('migration runs twice',true);
