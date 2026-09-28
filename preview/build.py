@@ -109,7 +109,16 @@ VYMYSLENE_TVARY = (
     ("cislo objednavky", r"\bOBJ\s+20\d{2}/\d{3}\b"),
     ("ICO", r"\b0000000\d\b"),
     ("telefon", r"\+420[\s0-9]{7,}"),
-    ("mail", r"\b[A-Za-z0-9._%%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
+    # 28. zari 2026, plany k Apple: vzor mailu cetl i suffix
+    # meritka. V "papayai-16x16@1x.png", coz je skutecny soubor v
+    # ios/Papayai/Papayai/Assets.xcassets/AppIcon.appiconset/, se
+    # \b pred "papayai-16x16" pres zavinac naskocil na domenu
+    # "1x.png" a brana hlasila 28 nalezu, zadny zaznam. Vylucene
+    # jsou jen 1x, 2x a 3x za zavinacem, tri meritka od Apple.
+    # Adresu, ktera je vymysleny zaznam, vzor hlasi porad: ma za
+    # zavinacem domenu, ktera meritkem neni, a ta projde. Toto je
+    # jedina zmena, zbytek vzoru je stejny.
+    ("mail", r"\b[A-Za-z0-9._%%-]+@(?!1x\b|2x\b|3x\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
     # 4. zari 2026, faze 0 vlny 18: jmeno osoby tvaru iniciala, tecka
     # a prijmeni. Prezilo v 45-pipeline.html, protoze zadny z tvaru
     # vyse ho nezna. Lookbehind misto \b vlevo, protoze proste \b
