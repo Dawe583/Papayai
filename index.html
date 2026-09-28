@@ -46717,13 +46717,12 @@ function esc(s) {
   }
 function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 function cislo(n) { return D.cislo(n || 0); }
-function prazdno(nadpis, veta, kam, akce) {
+function prazdno(nadpis, veta, kam) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
     return '<div class="prazdno">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         m.ico + '</svg>' : '') +
-      '<b>' + esc(nadpis) + '</b>' + esc(veta) +
-      (akce || '') + '</div>';
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 function radek(k, v, atr) {
     return '<div class="row"' + (atr || '') + '><span class="k">' + k +
@@ -47102,9 +47101,7 @@ seznam(p(el, 'seznam'), vybrane.map(function (z) {
                   'zakazky')
         : prazdno('Nothing on the bench',
                   'Start the first job. Nothing gets invoiced without one.',
-                  'zakazky',
-'<div class="center mt3"><button class="q-btn tichy" type="button"' +
-                  ' data-go="nova">New job</button></div>'));
+                  'zakazky'));
 var archiv = D.archiv();
       var zasuvka = p(el, 'zasuvka');
       if (zasuvka) zasuvka.hidden = archiv.length === 0;

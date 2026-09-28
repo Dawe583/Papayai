@@ -164,13 +164,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       zapuštěná studna. Třída neu-card-well tu dříve vytvořila plochu
       uvnitř plochy a na Jobs nesoustředný pár r18 pad0 nad r12. Materiál
       i odsazení proto nese rodič podle pravidel .list > .prazdno. */
-  function prazdno(nadpis, veta, kam, akce) {
+  function prazdno(nadpis, veta, kam) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
     return '<div class="prazdno">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         m.ico + '</svg>' : '') +
-      '<b>' + esc(nadpis) + '</b>' + esc(veta) +
-      (akce || '') + '</div>';
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 
   function radek(k, v, atr) {
@@ -830,14 +829,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
                   'zakazky')
         : prazdno('Nothing on the bench',
                   'Start the first job. Nothing gets invoiced without one.',
-                  'zakazky',
-                  // Prázdný ponk je "ještě nezačalo", ne čistota: první
-                  // zakázku zapíše člověk a tlačítko vede na formulář,
-                  // který už hlava téhle obrazovky nabízí dvakrát
-                  // (řádky 330 a 626). Tichý styl, ne vystoupený, aby na
-                  // desce zůstala jediná vystoupená plocha.
-                  '<div class="center mt3"><button class="q-btn tichy" type="button"' +
-                  ' data-go="nova">New job</button></div>'));
+                  'zakazky'));
 
       var archiv = D.archiv();
       var zasuvka = p(el, 'zasuvka');
