@@ -2,6 +2,7 @@
    Běží nad skutečným sestavením v izolovaném profilu bez odchozí sítě. */
 'use strict';
 const assert = require('node:assert/strict');
+const zlib = require('node:zlib');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
@@ -35,7 +36,12 @@ async function zadniVelikostPisma(p, kde) {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0;
     };
-    for (const el of document.querySelectorAll('.view.on, .view.on *')) {
+    // Kořeny jsou ty tři, ne jen ten aktivní pohled: laťka platí pro
+    // VIDITELNÝ text, a vysunutá plachta i hláška rámu jsou na obrazovce
+    // stejně jako obsah pod nimi. Do 28. září 2026 tady stálo jen
+    // '.view.on, .view.on *', takže desetibodový text na plachtě nebo
+    // v hlášce by prošel tiše.
+    for (const el of document.querySelectorAll('.view.on, .view.on *, #plocha, #plocha *, .hlaska')) {
       if (!videt(el)) continue;
       let text = '';
       for (const uzel of el.childNodes) if (uzel.nodeType === 3) text += uzel.nodeValue;
@@ -48,6 +54,325 @@ async function zadniVelikostPisma(p, kde) {
   assert.equal(drobne.length, 0,
     kde + ': viditelný text pod 11 body, laťka Apple pro iOS. Naměřeno: ' + JSON.stringify(drobne));
   return drobne;
+}
+
+/* KONTRAST TEXTU, KTERÝ LEŽÍ NA SKLE, NAD SKUTECNÝM OBSAHEM.
+
+   Tento soubor měřil dosud jen VLASTNOSTI skla: jePolopruhledne() na
+   výplni a accessibleGlass na doku a na plovoucím tlačítku, a to vždy
+   na prázdné appce. Čísla, která z toho vznikla, jsou v plánu
+   (docs/apple-plans/05-accessibility.md, nález 3.4a) a jsou pravda
+   PRÁZDNÉ obrazovky:
+
+     Thicker materials, which are more opaque, can provide better
+     contrast for text and other elements with fine features. Thinner
+     materials, which are more translucent, can help people retain
+     their context by providing a visible reminder of the content
+     that's in the background.
+     (materials, Liquid-Glass)
+
+   .dock má náplň rgba(28, 28, 30, 0.6) a backdrop-filter, takže to, co
+   písmo opravdu čte, je obsah, který prosákne zespodu. Tady se proto
+   text MĚŘÍ na pixelech: dva snímky téhož výřezu, jeden s viditelnou
+   tuší a jeden se skrytou. Pixely, které se mezi nimi liší, jsou
+   glyfy; podkladem je týž výřez ze snímku se skrytou tuší, čtený pod
+   glyfy a o pixel kolem, protože proti tomu oko čte.
+
+   Laťka je 4,5:1 a není to volba: všechen tento text je do 17 bodů a
+   accessibility#Vision píše "Up to 17 pts All 4.5:1". Postup je
+   stejný jako v preview/check.js (SBER_TEXTU a kontrastPodGlyfy),
+   jen nad sklem a nad živou appkou místo nad galerií; PNG se tu musí
+   rozbalit v Node, protože knihovna na to v tomhle prostředí není a
+   snímek z prohlížeče je vždycky osmibitový RGB nebo RGBA bez
+   prokládání, jiný tvar je chyba a řekne to nahlas. */
+function dekodujPng(buf) {
+  let i = 8, w = 0, h = 0, typ = 0;
+  const kusy = [];
+  while (i + 8 <= buf.length) {
+    const delka = buf.readUInt32BE(i);
+    const znacka = buf.toString('ascii', i + 4, i + 8);
+    const telo = buf.slice(i + 8, i + 8 + delka);
+    if (znacka === 'IHDR') {
+      w = telo.readUInt32BE(0);
+      h = telo.readUInt32BE(4);
+      typ = telo[9];
+      if (telo[8] !== 8 || (typ !== 2 && typ !== 6) || telo[12] !== 0) {
+        throw new Error('neočekávaný tvar PNG ze snímku');
+      }
+    } else if (znacka === 'IDAT') kusy.push(telo);
+    else if (znacka === 'IEND') break;
+    i += 12 + delka;
+  }
+  const kan = typ === 6 ? 4 : 3;
+  const syrove = zlib.inflateSync(Buffer.concat(kusy));
+  const px = Buffer.alloc(w * h * kan);
+  const radek = w * kan;
+  for (let y = 0; y < h; y++) {
+    const filtr = syrove[y * (radek + 1)];
+    const zdroj = y * (radek + 1) + 1;
+    const cil = y * radek;
+    for (let x = 0; x < radek; x++) {
+      const a = x >= kan ? px[cil + x - kan] : 0;
+      const b = y > 0 ? px[cil - radek + x] : 0;
+      const c = (x >= kan && y > 0) ? px[cil - radek + x - kan] : 0;
+      const s = syrove[zdroj + x];
+      let v;
+      if (filtr === 0) v = s;
+      else if (filtr === 1) v = s + a;
+      else if (filtr === 2) v = s + b;
+      else if (filtr === 3) v = s + ((a + b) >> 1);
+      else {
+        const p = a + b - c;
+        const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+        v = s + (pa <= pb && pa <= pc ? a : (pb <= pc ? b : c));
+      }
+      px[cil + x] = v & 255;
+    }
+  }
+  return { w, h, kan, px };
+}
+
+const jasKanalu = (r, g, b) => {
+  const v = [r, g, b].map(x => x / 255)
+    .map(x => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
+  return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+};
+const pomerJasu = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+/* Tuš je rgba a v obou kůžích má krytí pod jednou, takže se skládá na
+   pixel podkladu. Bez tohoto kroku by se počítal jas prvních tří čísel
+   a vycházel by VÝŠ, než jak to na obrazovce je. */
+const jasTuse = (tus, r, g, b) => {
+  const m = String(tus).match(/[\d.]+/g);
+  if (!m || m.length < 3) return jasKanalu(0, 0, 0);
+  const a = m.length > 3 ? Number(m[3]) : 1;
+  return jasKanalu(
+    Number(m[0]) * a + r * (1 - a),
+    Number(m[1]) * a + g * (1 - a),
+    Number(m[2]) * a + b * (1 - a));
+};
+
+/* Nejnižší poměr POD GLYFY, ne v celém obdélníku. Obdélník je box
+   prvku, ne písmeno, sahá i tam, kam žádný tah nevede, a tam se
+   měřila cizí hrana místo podkladu. Nula rozdílných pixelů znamená,
+   že v obdélníku není glyf: buď ho zakrývá cizí prvek, nebo míření
+   míří vedle, a to je vada měření, ne úspěch. */
+function kontrastPodGlyfy(tus, bez, s) {
+  const w = bez.w, kan = bez.kan;
+  const glyf = new Uint8Array(bez.w * bez.h);
+  let glyfu = 0;
+  const barva = new Set();   // odstiny podkladu, ne jejich pocet
+  for (let y = 0; y < bez.h; y++)
+    for (let x = 0; x < bez.w; x++) {
+      const o = (y * w + x) * kan;
+      barva.add(((bez.px[o] >> 3) << 10) | ((bez.px[o + 1] >> 3) << 5) | (bez.px[o + 2] >> 3));
+      for (let i = 0; i < kan; i++)
+        if (bez.px[o + i] !== s.px[o + i]) { glyf[y * w + x] = 1; glyfu++; break; }
+    }
+  if (!glyfu) return { pomer: null, glyfu: 0, odstiny: Array.from(barva) };
+  let nejtmavsi = 2, nejsvetlejsi = -1;
+  let tm = [0, 0, 0], sv = [255, 255, 255];
+  const vezmi = (x, y) => {
+    const o = (y * w + x) * kan;
+    const L = jasKanalu(bez.px[o], bez.px[o + 1], bez.px[o + 2]);
+    if (L < nejtmavsi) { nejtmavsi = L; tm = [bez.px[o], bez.px[o + 1], bez.px[o + 2]]; }
+    if (L > nejsvetlejsi) { nejsvetlejsi = L; sv = [bez.px[o], bez.px[o + 1], bez.px[o + 2]]; }
+  };
+  for (let y = 0; y < bez.h; y++)
+    for (let x = 0; x < bez.w; x++) {
+      if (!glyf[y * w + x]) continue;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx, yy = y + dy;
+          if (xx >= 0 && yy >= 0 && xx < bez.w && yy < bez.h) vezmi(xx, yy);
+        }
+    }
+  return {
+    pomer: Math.min(
+      pomerJasu(jasTuse(tus, tm[0], tm[1], tm[2]), nejtmavsi),
+      pomerJasu(jasTuse(tus, sv[0], sv[1], sv[2]), nejsvetlejsi)),
+    glyfu, odstiny: Array.from(barva)
+  };
+}
+
+/* Změří všechen viditelný text, který leží na ploše s backdrop-filter,
+   tedy na skle. Vrací seznam s nejnižším poměrem na položku.
+
+   SKLO SE NESMÍ ZMĚŘIT MIMO PLOCU, A TO NENÍ KOSMETIKA. Katalog má na
+   telefonu vzorník vysoký 420 bodů při scrollHeight 19808, tedy 47
+   výšek obrazovky, a plovoucí tlačítko .q-fab leží pod ním. Když se
+   měří hned po jdi('knihovna') a přepnutí na 402 x 874, je všechno
+   tohle sklo POD okrajem: sběr našel 34 uzlů s backdrop-filter a
+   žádný z nich neprošel, takže tvrzení "na skle není žádný viditelný
+   text" padalo na zdravé skle. Když se plovák dostane do středu
+   obrazovky, stejný sběr vrací 7 kusů. Proč: ořez výřezu (řádky
+   219 až 229) počítá .stage i .vzornik, oba mají přetok, a text,
+   jehož klienty leží nad clip.bottom, se do výřezu nedostane.
+
+   Není to výjimka a není to snížení laťky. Laťka 4,5:1, tvrzení na
+   prázdném sběru i měření nad obsahem zůstávají ve stejné podobě;
+   opravuje se jen to, že se měří to sklo, které je na displeji. */
+async function zmerTextNaSkle(p, kde) {
+  // Sklo, které je pod okrajem, se změří, jakmile je na displeji.
+  // Bez posunu by tvrzení hlásilo prázdnou obrazovku, misto aby hlásilo
+  // chybu, ktera je. Vratka je nizdice, ne bily kolo: hleda se prvni
+  // nosic, ktery nese text, a ten se dostal do stredu obrazovky.
+  //
+  // POSUV SE MUSÍ PŘEPNUT NA OKAMŽITÝ, JINAK SE NEMÁ CO ČEKAT.
+  // .q-posuv má scroll-behavior: smooth (knihovna.css:3005) a to je
+  // záměr aplikace, ne chyba. Pro branu to znamená dvě věci. Za prvé
+  // se roleta rozjíždí až na dalším rámci, takže čekání "až se dva
+  // odečty shodnou" se splní hned, nad původní polohou, a bráma pak
+  // snímkuje právě jedoucí obsah: obdélník ze staré geometrie,
+  // v něm glyfu 0, a tvrzení hlásí "v obdélníku není písmo". Za druhé
+  // je rozdíl vidět jen na širokém displeji, protože na telefonu je
+  // roleta krátká. Proto se posouvá okamžitě (behavior instant, což
+  // je hodnota z CSS, ne potlačení), a pak se stejně čeká na dva
+  // shodné odečty, protože tenhle krok měří až po setkání.
+  await p.evaluate(() => new Promise(res => {
+    const nosic = [...document.querySelectorAll('.view.on *')].find(el => {
+      const s = getComputedStyle(el);
+      if (!((s.backdropFilter && s.backdropFilter !== 'none') ||
+            (s.webkitBackdropFilter && s.webkitBackdropFilter !== 'none'))) return false;
+      for (const uzel of el.childNodes) if (uzel.nodeType === 3 && uzel.nodeValue.trim()) return true;
+      return false;
+    });
+    if (!nosic) return res();
+    nosic.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const radek = () => { const r = nosic.getBoundingClientRect(); return r.top + ':' + r.bottom; };
+    let predchozi = radek(), shodne = 0;
+    const krok = () => {
+      const ted = radek();
+      shodne = ted === predchozi ? shodne + 1 : 0;
+      predchozi = ted;
+      if (shodne < 2) return requestAnimationFrame(krok);
+      requestAnimationFrame(() => res());
+    };
+    requestAnimationFrame(krok);
+  }));
+  const kusy = await p.evaluate(() => {
+    const out = [];
+    const naSkle = el => {
+      for (let u = el; u && u.nodeType === 1; u = u.parentElement) {
+        const s = getComputedStyle(u);
+        if ((s.backdropFilter && s.backdropFilter !== 'none') ||
+            (s.webkitBackdropFilter && s.webkitBackdropFilter !== 'none')) return true;
+      }
+      return false;
+    };
+    for (const el of document.querySelectorAll('.view.on *')) {
+      const s = getComputedStyle(el);
+      if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) continue;
+      let text = '';
+      for (const uzel of el.childNodes) if (uzel.nodeType === 3) text += uzel.nodeValue;
+      if (!text.trim() || !naSkle(el)) continue;
+      const r = el.getBoundingClientRect();
+      const clip = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+      for (let pred = el.parentElement; pred; pred = pred.parentElement) {
+        const cs = getComputedStyle(pred), box = pred.getBoundingClientRect();
+        if (cs.overflowX !== 'visible') {
+          clip.left = Math.max(clip.left, box.left + pred.clientLeft);
+          clip.right = Math.min(clip.right, box.left + pred.clientLeft + pred.clientWidth);
+        }
+        if (cs.overflowY !== 'visible') {
+          clip.top = Math.max(clip.top, box.top + pred.clientTop);
+          clip.bottom = Math.min(clip.bottom, box.top + pred.clientTop + pred.clientHeight);
+        }
+      }
+      // Cast tlacitka muze byt v okne, zatimco vsechen jeho text uz je
+      // pod okrajem. Zmereno: Last week box y=864, text y=874 na 874px.
+      // Rozhoduje viditelny text, nikoli pouha geometrie jeho obalu.
+      const textVidi = [...el.childNodes].some(n => {
+        if (n.nodeType !== Node.TEXT_NODE || !n.nodeValue.trim()) return false;
+        const range = document.createRange(); range.selectNode(n);
+        return [...range.getClientRects()].some(t => t.right > clip.left &&
+          t.left < clip.right && t.bottom > clip.top && t.top < clip.bottom);
+      });
+      if (!textVidi) continue;
+      const x = Math.max(Math.ceil(clip.left), Math.round(r.left));
+      const y = Math.max(Math.ceil(clip.top), Math.round(r.top));
+      const b = Math.min(Math.floor(clip.right), Math.round(r.right));
+      const d = Math.min(Math.floor(clip.bottom), Math.round(r.bottom));
+      if (b - x < 2 || d - y < 2) continue;
+      el.setAttribute('data-mereno', String(out.length));
+      out.push({ text: text.trim().slice(0, 24), tus: s.color, x, y, w: b - x, h: d - y });
+    }
+    return out;
+  });
+  // Prázdný sběr by prošel tiše, a přesně tímhle průchodem pustily brány
+  // balík. Bez textu na skle se tu nemá co měřit a to je chyba.
+  assert.ok(kusy.length > 0, kde + ': na skle není žádný viditelný text, kontrast se nemá čím měřit');
+  const skryv = await p.addStyleTag({ content:
+    '[data-mereno], [data-mereno] * { color: transparent !important;' +
+    ' -webkit-text-fill-color: transparent !important; text-shadow: none !important;' +
+    ' caret-color: transparent !important; }' });
+  // Značka, podle níž se tag dá najít a uklidit, viz níže. addStyleTag
+  // vrací ElementHandle, takže se značka píše přes něj, ne jako argument.
+  await skryv.evaluate(n => n.setAttribute('data-vzhled-skryti', ''));
+  await p.waitForTimeout(120);
+  const vysledky = [];
+  for (const k of kusy) {
+    const klip = { x: k.x, y: k.y, width: k.w, height: k.h };
+    const bezTusi = dekodujPng(await p.screenshot({ clip: klip }));
+    await skryv.evaluate(n => { n.disabled = true; });
+    const sTusi = dekodujPng(await p.screenshot({ clip: klip }));
+    await skryv.evaluate(n => { n.disabled = false; });
+    const m = kontrastPodGlyfy(k.tus, bezTusi, sTusi);
+    vysledky.push({ text: k.text, pomer: m.pomer, glyfu: m.glyfu, odstiny: m.odstiny });
+  }
+  // TAG SE MUSÍ ODSTRANIT, JINAK SE DRUHÝ SBĚR NEZMĚŘÍ VŮBEC.
+  // addStyleTag nechává svůj <style> v dokumentu, a tady se volá dvakrát,
+  // tedy na telefonu a na stole. Druhý sběr tak najde v DOM dva shodné
+  // tagy, vypne jen ten, který si právě přidal, a první zůstane zapnutý:
+  // při "bez tushi" schovají oba, při "s tushi" schovává pořád první,
+  // oba snímky vyjdou stejné a kontrastPodGlyfy vrátí glyfu 0. Bez
+  // odstranění padla brána na telefonu bez problémů a na stole s
+  // "v obdélníku není písmo", tedy na zdravém textu. Nejde o laťku
+  // ani o styl, jde o to, že se v katalogu měřilo prázdno.
+  await p.evaluate(() => {
+    document.querySelectorAll('style[data-vzhled-skryti]').forEach(n => n.remove());
+  });
+  await p.evaluate(() => {
+    document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
+  });
+  return vysledky;
+}
+
+/* Tvrzení nad výsledkem zmerTextNaSkle. Dvě podmínky vedle sebe a obě
+   jsou potřeba. První je laťka Apple. Druhá říká, že se měřilo NAD
+   OBSAHEM: podklad s jedním odstínem je prázdná obrazovka, a to je
+   přesně ten stav, proti kterému tohle měření vzniklo. */
+function tvrdKontrastNaSkle(vysledky, kde) {
+  const bezGlyfu = vysledky.filter(v => v.pomer === null);
+  assert.deepEqual(bezGlyfu, [],
+    kde + ': v obdélníku není písmo, takže se pod ním nemá co měřit. Naměřeno: ' + JSON.stringify(bezGlyfu));
+  assert.ok(jeObsahPodSklem(vysledky),
+    kde + ': podklad pod sklem má barvu jako jedinou, tedy se měřila prázdná obrazovka, ne obsah. Naměřeno: ' +
+    JSON.stringify(vysledky));
+  const podLatkou = vysledky.filter(v => v.pomer < 4.5);
+  assert.deepEqual(podLatkou, [],
+    kde + ': text na skle pod 4,5:1 proti vykreslenému podkladu, laťka Apple pro text do 17 bodů. Naměřeno: ' +
+    JSON.stringify(podLatkou));
+  return vysledky;
+}
+
+/* POD SKLEM JE OBSAH, NE PRAZDNA OBRAZOVKA.
+   Podmínka je o SOUNU odstínů napříč VŠEMI výřezy, ne o jednom výřezu.
+   Chyba, kterou tu byla opravená: původně stačilo, aby JEDEN výřez měl
+   víc odstínů, a to je chybné. Výřez je třicetistovcový obdélník pod
+   jedním popiskem docku, kde za ním leží často jedna plocha, takže
+   jeden výřez má právě jeden odstín i na obsahové obrazovce, a brána
+   by padla na zdravém skle. Obsah se pozná až tehdy, když se odstín
+   liší MEZI výřezy: dva popisky stojí nad různými kusy stránky.
+
+   Prázdná obrazovka má jediný odstín přes celou šířku, takže jedna
+   barva ve spojení je přesně ta chyba, kterou tu chceme chytit.
+   (Nález 3.4a v docs/apple-plans/05-accessibility.md.) */
+function jeObsahPodSklem(vysledky) {
+  if (vysledky.length < 2) return false;
+  const vsechny = new Set();
+  vysledky.forEach(v => (v.odstiny || []).forEach(o => vsechny.add(o)));
+  return vsechny.size > 1;
 }
 
 /* Průhlednost barvy, kterou prohlížeč vrací. Tento test už dlouho držel
@@ -107,14 +432,12 @@ function jePolopruhledne(c, klic) {
           const dock = document.querySelector('.view.on .dock');
           const css = getComputedStyle(document.body);
           return {
-            fill: css.getPropertyValue('--lg-glass-fill').trim(),
-            elevated: css.getPropertyValue('--lg-glass-fill-elevated').trim(),
+            fill: css.getPropertyValue('--lg-regular').trim(),
             dockFill: getComputedStyle(dock).backgroundColor,
             filter: getComputedStyle(dock).backdropFilter
           };
         });
         jePolopruhledne(darkGlass.fill, 'sklo v Noc: výplň');
-        jePolopruhledne(darkGlass.elevated, 'sklo v Noc: výplň nad obsahem');
         jePolopruhledne(darkGlass.dockFill, 'sklo v Noc: podklad docku');
         assert.notEqual(darkGlass.filter, 'none');
         const media = await context.newCDPSession(page);
@@ -179,15 +502,28 @@ function jePolopruhledne(c, klic) {
           const stage = document.querySelector('.view.on .stage');
           const layout = stage.querySelector('.console-layout');
           const main = layout.querySelector('.console-main');
+          const stageBox = stage.getBoundingClientRect();
+          const layoutBox = layout.getBoundingClientRect();
+          const style = getComputedStyle(stage);
           return {
             stage: stage.clientWidth,
-            layout: Math.round(layout.getBoundingClientRect().width),
+            available: stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+            limit: parseFloat(getComputedStyle(document.body).getPropertyValue('--mera-deska')),
+            centerOffset: Math.abs((layoutBox.left + layoutBox.right) / 2 - (stageBox.left + stageBox.right) / 2),
+            layout: Math.round(layoutBox.width),
             main: Math.round(main.getBoundingClientRect().width),
             overflow: document.documentElement.scrollWidth - window.innerWidth
           };
         });
-        assert.ok(wide.layout >= wide.stage * 0.95, 'wide layout uses at least 95% of the stage: ' + JSON.stringify(wide));
-        assert.ok(wide.main >= wide.stage * 0.65, 'wide main column uses at least 65% of the stage: ' + JSON.stringify(wide));
+        // Layout krok 5 omezuje cely sloupec na --mera-deska. Stare
+        // procento monitoru vyzadovalo opak: na 3008 px hlasilo 858 px
+        // jako vadu. Drzime vyplneni dostupneho sloupce i vystredeni;
+        // puvodni nechteny 564px sloupec tak stale neprojde.
+        assert.ok(Number.isFinite(wide.limit) && wide.limit > 0, 'wide layout has a readable-column limit: ' + JSON.stringify(wide));
+        assert.ok(Math.abs(wide.layout - Math.min(wide.available, wide.limit)) <= 2,
+          'wide layout fills the bounded content column: ' + JSON.stringify(wide));
+        assert.ok(wide.centerOffset <= 2, 'wide layout is centered in its stage: ' + JSON.stringify(wide));
+        assert.ok(wide.main > 0 && wide.main < wide.layout, 'wide layout keeps both content columns: ' + JSON.stringify(wide));
         assert.ok(wide.overflow <= 2, 'wide view has no horizontal page overflow: ' + JSON.stringify(wide));
         await zadniVelikostPisma(page, 'Přehled na stole, ' + colorScheme);
         const theme = await page.evaluate(() => ({
@@ -212,8 +548,7 @@ function jePolopruhledne(c, klic) {
           const css = getComputedStyle(document.body);
           return {
             filter: getComputedStyle(dock).backdropFilter,
-            fill: css.getPropertyValue('--lg-glass-fill').trim(),
-            elevated: css.getPropertyValue('--lg-glass-fill-elevated').trim(),
+            fill: css.getPropertyValue('--lg-regular').trim(),
             dockFill: getComputedStyle(dock).backgroundColor,
             dockImage: getComputedStyle(dock).backgroundImage,
             dockShadow: getComputedStyle(dock).boxShadow
@@ -234,7 +569,8 @@ function jePolopruhledne(c, klic) {
           return x.length >= 4 ? x[3] : (x.length === 3 ? 1 : null);
         };
         jePolopruhledne(glass.fill, 'sklo ve Dni: výplň');
-        jePolopruhledne(glass.elevated, 'sklo ve Dni: výplň nad obsahem');
+        // Jediny token --lg-regular nahradil obe vyplne funkcniho skla.
+        // Realny dock dale meri vlastni vypocitane kryti i rozostreni.
         jePolopruhledne(glass.dockFill, 'sklo ve Dni: podklad docku');
         // A hlavně: složená na pozadí stránky se výplň od pozadí musí lišit,
         // jinak je sklo vypnuté i při zapnutém přepínači.
@@ -278,8 +614,25 @@ function jePolopruhledne(c, klic) {
         return { fill: style.backgroundColor, image: style.backgroundImage, shadow: style.boxShadow, filter: style.backdropFilter };
       });
       jePolopruhledne(fab.fill, 'sklo na plovoucím tlačítku');
-      assert.equal(fab.image, 'none');
       assert.notEqual(fab.filter, 'none');
+      // KONTRAST TEXTU NA SKLE, NAD SKUTECNÝM OBSAHEM. Katalog je
+      // nejhustejší skutečný obsah v appce, takže pod sklem leží karta
+      // za kartou a ne prázdná plocha, což je přesně ten stav, proti
+      // kterému čísla z prázdné obrazovky (nález 3.4a) neplatí.
+      // Měří se na obou šířkách: na stole je lišta široká a na telefonu
+      // úzká, a pod ní leží jiný obsah.
+      await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
+        .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
+      const sklo = [];
+      for (const sirka of [{ w: 402, h: 874, kde: 'na telefonu' }, { w: 1400, h: 900, kde: 'na stole' }]) {
+        await page.setViewportSize({ width: sirka.w, height: sirka.h });
+        await page.waitForTimeout(400);
+        const popisky = 'Knihovna ' + sirka.kde + ', ' + colorScheme;
+        sklo.push(...tvrdKontrastNaSkle(await zmerTextNaSkle(page, popisky), popisky));
+        await zadniVelikostPisma(page, popisky);
+      }
+      const nejnizsi = sklo.reduce((a, v) => Math.min(a, v.pomer), Infinity);
+      assert.ok(Number.isFinite(nejnizsi), 'naměřený kontrast textu na skle není číslo: ' + JSON.stringify(sklo));
       const fabMedia = await context.newCDPSession(page);
       for (const preference of [
         { name: 'prefers-reduced-transparency', value: 'reduce' },

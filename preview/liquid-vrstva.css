@@ -1,10 +1,67 @@
 /* ============================================================
-   LIQUID GLASS NAD KUZI, DRUHA VRSTVA (D12, 27. zari 2026)
+   LIQUID GLASS, FUNKCNI VRSTVA (D12, 27. zari 2026)
    Jazyk v tomhle souboru NENI muje. Ctu tokeny z
    preview/design-system.css a nestaci si sve. Dve sady --lg- v
    repu je chyba, takze tady neni ani jedna nova: jen var().
+
+   OBSAHOVA VRSTVA NENI V TOMHLE SOUBORU. "Don't use Liquid Glass in
+   the content layer. [...] Instead, use standard materials for
+   elements in the content layer, such as app backgrounds." (HIG,
+   materials). Karty, seznamy, tabulky a studny nesou --mat-* z
+   design-system.css a kresli je preview/neu.css. Tady zustava
+   jediny nosic skla v repu a jimi: dock, jeho toolbar, hlavickove
+   toolbary, plovouci tlacitko a prekryvne menu.
    ============================================================ */
 
+
+/* ------------------------------------------------------------
+   !IMPORTANT ZMERENO, NE PREVEZENO Z PODILU RESETU.
+   Tahle hlava drive rikala, ze "!important na stinu je nutnost,
+   ne opatrnost", protoze "preview/pohyb.css vypina stiny na
+   body.plochy * !important" a "bezne sklo ma specificitu 0,3,1 a
+   tuto vahu porazi". To je na vaze chybne: reset ma (0,1,0) a
+   (0,3,1) je vetsi, takze reset tyto nosice neporazi vubec a
+   !important u nich nestoji za boj s resetem. Stoji za neco jineho
+   nebo je nepotrebuje, takze se to nerozsirovalo dal.
+
+   ZMERENO 29. zari 2026, Chromium, 1440x900, sestavena appka s
+   aktualnima zdroji v poradi build.py, sklo zapnute na tele a
+   vsechny obrazovky zapnute. Nosicu je 146: dock, lišta zalozek,
+   zalozky, segment, jezdec, plovouci tlacitko, menu, paleta
+   prikazu, hlavickovy a panelovy toolbar. Kazdy !important se
+   zkusil PO SOBE, v sestave ktera se lisi od zakladni jednim
+   slovem, a snimalo se 19 vypocitanych vlastnosti na kazdem
+   nosici, pred i po. Vecve medii byly mereny tak, ze jejich
+   @media podminka byla v sestave nahradena @media all, coz
+   zmereni jejich vlastni stav.
+
+   Z 60 !important v tomhle souboru:
+     - 8 je MRTVYCH a byly odstraneny,
+     - 37 je ZIVYCH a zustalo,
+     - 15 je -webkit-backdrop-filter, ktery Chromium vubec neresi,
+       takze prohlizec o nich neni svedek a nebyly sahnuty.
+   MRTVYCH je 8 mimo medii: hranu na liste (radek 150), filtr na
+   liste (153), hranu na menu (160), filtr na menu (163),
+   podklad a hranu na toolbaru (174 a 175), filtr na toolbaru
+   (178) a barvu textu plovouciho tlacitka (233).
+
+   DUKAZ, ZE SE NIC NEPOHNULO. Snimek puvodniho stavu a snimek
+   dnesniho se shoduji na 0 z 8 x 146 = 1168 prvkum x 19
+   vlastnosti, zvysene ve dvou kuzich a ve vsech ctyrech
+   stavech (zakladni stav a tri medii vetve). Kdyby se cokoli
+   pohnulo, vratil by se ten jeden !important zpet.
+
+   DUKAZ, ZE ZIVYCH ZIVYCH JSOU. Bez !important u zakladnih
+   tri nosicu zpet spadne dock na reliefovy spad misto skla,
+   zmizi stin na 54 nosicich, karta u prislavku v sobe si vezme
+   podklad vlyv, ktery v sobe bezi nestalo, a toolbar v karte
+   ztrati podklad i hranu. V medialnich vetvich zustava !important
+   na podkladu i na filtru, protoze bez nej podminka v @media
+   prestane vitezit nad zakladnim pravidlem stejne vahy.
+
+   CO SE TIM NEZMENI. Reset v preview/pohyb.css:1455-1459 zustava
+   tak, jak je, a to je jine rozhodnuti s vlastnim merenim.
+   ------------------------------------------------------------ */
 /* ------------------------------------------------------------
    ZAPINA SE JEDNOU TRIDOU, NE PREPINACEM V TOMTO SOUBORU.
    body.plochy je vzdy (app.js, nastavRezimy, radek 2293), takze
@@ -15,16 +72,6 @@
 
    DVA JAZYKY ZUSTAVAJI. Zde se nema kuze: na vyjmenovanych
    nosnicich se vymeni material za pruhledny, geometrie zustava.
-   ------------------------------------------------------------ */
-
-/* ------------------------------------------------------------
-   !IMPORTANT NA STINU JE NUTNOST, NE OPATRNOST.
-   preview/pohyb.css vypina stiny na body.plochy * !important.
-   Bezne sklo ma specificitu 0,3,1 a tuto vahu porazi.
-   Dock je vyjimka: app.css a console.css pouzivaji
-   body.app.plochy .view > .screen > .dock (0,5,1), proto ma
-   vlastni override 0,6,1 nize. Namereno: bez nej mel dock pri
-   aktivnim skle alpha 0, neu gradient a tri vrstvy neu stinu.
    ------------------------------------------------------------ */
 
 /* ------------------------------------------------------------
@@ -68,14 +115,15 @@
    of the underlying content", "components that float above media
    backgrounds") nema kam patrit.
 
-   ZE DVOU VYPLNI DVE UROVNE. --lg-glass-fill na chrome, kde se
-   cte jen popisek; --lg-glass-fill-elevated na prekryvne menu a
-   paletu prikazu, kde je textu vic. Je to doslova ta veta z HIG
-   vyse, prelozena na dve tloustky materialu: HIG popisuje
-   "Thicker materials, which are more opaque, can provide better
-   contrast for text and other elements with fine features."
-   Obje vypelne jsou bezbarve, takze rozdil neni v barve, jen v
-   kryti.
+   ZE DVOU VYPLNI JEDNA VARIANTA. Dvě výplně skla nebyly dva
+   materiály, byly dva stromy nad stejnou plochou, coz HIG zakazuje.
+   Zbyla jediná a jmenuje se podle varianty, kterou sklo má:
+   "Liquid Glass provides two variants - regular and clear" a "Use
+   the regular variant when background content might create
+   legibility issues, or when components have a significant amount
+   of text, such as alerts, sidebars, or popovers." Popover tedy nese
+   regular, stejně jako lišta. Číselně je to tatáž 0,42, která byla
+   na liště, takže lišta se nepohne.
    ------------------------------------------------------------ */
 
 /* ------------------------------------------------------------
@@ -92,41 +140,29 @@
    povrch. Kde vyska plocha skryva vlastni roh, vyzaduje si to
    vlastni pravidlo, ne genericky polomer.
    ------------------------------------------------------------ */
+/* Dock a FAB mají vyšší váhu (0,4,1) než společné sklo (0,3,1):
+   na 3008px měl dock 264x1485, alpha 0, neu gradient a tři vrstvy
+   stínu, ačkoli blur bezel. Váha mění jen materiál ovládacích ploch,
+   deklarace jsou stejné, proto je to jeden blok se dvěma selektory
+   a ne dva stejné bloky. */
 body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
-                                .volic, .q-fab) {
-  background: var(--lg-glass-fill) !important;
-  border: 1px solid var(--lg-glass-border) !important;
-  /* Lesk shora jako barva horni hrany, ne jako druhy stin. Dve
-     vrstvy box-shadow by byly dva recepty proti stropu vyse,
-     zatimco barva ramu zadny recept nepridava. Tento zapis je
-     doslovne z design-system.css u .lg-card. */
-  border-top-color: var(--lg-glass-highlight) !important;
-  box-shadow: var(--lg-shadow-md) !important;
-  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
-  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
-}
-
-/* Dock a FAB maji konkretnejsi neumorfni material nez spolecne sklo.
-   Na 3008px mel dock 264x1485, alpha 0, neu gradient a tri vrstvy stinu,
-   ackoli blur bezel. Specificita 0,6,1 meni jen material ovladacich ploch. */
+                         .volic, .q-fab),
 body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
-  background: var(--lg-glass-fill) !important;
-  border: 1px solid var(--lg-glass-border) !important;
-  border-top-color: var(--lg-glass-highlight) !important;
+  background: var(--lg-regular) !important;
+  border: 1px solid var(--lg-regular-label);
   box-shadow: var(--lg-shadow-md) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
-  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
 }
 
 /* Prekryvne vrstvy, kde je textu vic: menu a paleta prikazu. HIG pro
    ne doslova rika, ze patri do regular varianty. */
 body.plochy.liquid :is(.q-nabidka, .povel-deska) {
-  background: var(--lg-glass-fill-elevated) !important;
-  border: 1px solid var(--lg-glass-border) !important;
-  border-top-color: var(--lg-glass-highlight) !important;
+  background: var(--lg-regular) !important;
+  border: 1px solid var(--lg-regular-label);
   box-shadow: var(--lg-shadow-md) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
-  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
 }
 
 /* Toolbar v hlavicce obrazovky je ovladaci vrstva, toolbar nohou
@@ -137,12 +173,11 @@ body.plochy.liquid :is(.q-nabidka, .povel-deska) {
    sklem, by si na nem vypalil druhou kuzi se svym vlastnim
    stinem. Sklo, ktere lezi na skle, neni vrstva, je to chyba. */
 body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
-  background: var(--lg-glass-fill) !important;
-  border: 1px solid var(--lg-glass-border) !important;
-  border-top-color: var(--lg-glass-highlight) !important;
+  background: var(--lg-regular);
+  border: 1px solid var(--lg-regular-label);
   box-shadow: var(--lg-shadow-md) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
-  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
 }
 
 /* VYJIMKA VYNUTENA PREPRAVIDLEM VYSE, VYZADUJE SI VLASTNI BLOK.
@@ -164,13 +199,40 @@ body.plochy.liquid :is(.crm-panel, .q-karta, .sk-plat, .deska-bok,
   backdrop-filter: none !important;
 }
 
+/* SKLO NA SKLE, DRUHY PRVOK. 37 prvků .q-ucet-nabidka leželo uvnitř
+   .dock, který je sám skleněný, tedy dvě instance téže vrstvy, ne
+   dvě vrstvy. Z HIG to vyplývá z 1.2 (sklo je jedna vrstva nad
+   obsahem) a z 1.5 (omezení na nejdůležitější funkční prvky);
+   věta, která to zakazuje doslova, v HIG není.
+
+   PROČ NE PRŮHLEDNĚ, PROČ --material-plna. Toolbar v liště je
+   průhledný, protože v liště stejně nic jiného nekreslí. Účetní
+   menu je jiné: plave PŘES položky lišty (app.css:1055, konsole.css
+   řádek 285), takže průhledné menu by nechalo prosvítat popisky
+   slotů pod sebou. Měřeno: při --mat-thick (0,62) by prosvítající
+   popisek --ink-2 vyšel na 1,27:1 proti ploše menu, tedy na hranici
+   viditelnosti. Proto plná plocha, stejný token, jaký už tenhle
+   soubor používá ve větvích pro sníženou průhlednost a forced
+   colors: jediný zápis v repu pro "plocha místo skla".
+
+   STIN ZDE NENI RECEPT. box-shadow: none neni vypocitaty stin, takze
+   pocet receptu proti stropu vyse se nemeni. */
+body.plochy.liquid :is(.dock, .q-nabidka, .povel-deska, .crm-panel,
+                        .q-karta, .sk-plat, .deska-bok) :is(.q-nabidka) {
+  background: var(--material-plna) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* Plovouci tlacitko drzi barvu textu ze sve podkladove plochy
    (bila na akcentu). Na bezbarvem skle by bila na svetle skle
    prečitala, takze barva prebira z tokenu materialu. Je to
    "Help ensure legibility by using vibrant colors on top of
    materials" (HIG, color), nikoli nova barva. */
 body.plochy.liquid .q-fab {
-  color: var(--lg-text-primary) !important;
+  color: var(--lg-text-primary);
 }
 
 /* Ukazatel vybrane zalozky, segmentu a jezdec nejsou sklo. Lezi NA
@@ -192,9 +254,11 @@ body.plochy.liquid .q-fab {
 
    Proto tady NENI a byt nesmi: .q-karta, .deska-bok, .list,
    .q-seznam, table.q-tabulka, .stats .stat, .sk-plat, grafy a
-   text. Tyhle vsechny nesou kuze z neu.css dal, beze zmeny.
-   Seznam je tu schvalne vypsany, protoze selektor, ktery neco
-   prehlidne, nepozna se: prostě tam nenapise nic.
+   text. Tyhle vsechny nesou standardni material z --mat-* podle
+   1.8, tedy "ultra-thin, thin, regular (default), and thick",
+   ktery kresli preview/neu.css. Seznam je tu schvalne vypsany,
+   protoze selektor, ktery neco prehlidne, nepozna se: prostě tam
+   nenapise nic.
 
    VYJIMKA, KTEROU HIG POVOLUJE: vypis elementu, kde smi byt sklo
    i v content layer, zahrnuje prepinace, prepinaci prvky a jezdce.
@@ -210,12 +274,22 @@ body.plochy.liquid .q-fab {
 /* ------------------------------------------------------------
    SNIZENI PRUHLEDNOSTI NENI VOLITELNE.
    HIG: vzhled materialu zavisi na systemovem nastaveni, ktere
-   umi "reduce transparency" nebo zvysit kontrast. Skleneni se
-   v obou vetvich meni na plnou plochu a filtr se vypina.
-   Plocha je --material-plna, stejny token, jaky uz na tohle
-   dotaz pouziva etalon.css a povel.css, protoze to je jediny
-   zapis v repu, co "plna plocha misto skla" znamena. Novy vzhled
-   nevymyslime.
+   umi "reduce transparency" nebo zvysit kontrast. Skleneni i
+   standardni materialy se v obou vetvich meni na plnou plochu a
+   filtr se vypina. Plocha je --material-plna, stejny token, jaky uz
+   na tohle dotaz pouziva etalon.css a povel.css, protoze to je
+   jediny zapis v repu, co "plna plocha misto skla" znamena. Novy
+   vzhled nevymyslime.
+
+   OBSAHOVA VRSTVA JDE TOKENEM, NE SEZNAMEM. Dnes tyhle tri vetve
+   pokryvaly jen sklenene nosniky, tedy presne ty prvky, u kterych
+   Apple snizeni pruhlednosti nepozaduje, protoze na standardnich
+   materialech se pruhlednost nesnizuje. Prepisem --mat-* na tele
+   sevets material spusti vsude, kde je nese karta, seznam, tabulka
+   nebo studna, tedy na 381 prvkich obsahove vrstvy na 1440, bez
+   vyjmenovani jedineho z nich. Ctyri materialy tim splynou v jednu
+   plnou plochu, coz je spravne: bez pruhlednosti neni z ceho
+   rozlisovat jednotlive vrstvy a rozhoduji obrysy.
 
    WebKit tento dotaz vubec numi precist (webkit.org/b/175497,
    zmineno v etalon.css), tedy na iPhonu vetev nespusti a sklo
@@ -225,6 +299,12 @@ body.plochy.liquid .q-fab {
    ne jen prepnout.
    ------------------------------------------------------------ */
 @media (prefers-reduced-transparency: reduce) {
+  body.plochy.liquid {
+    --mat-ultrathin: var(--material-plna);
+    --mat-thin: var(--material-plna);
+    --mat-regular: var(--material-plna);
+    --mat-thick: var(--material-plna);
+  }
   body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                   .volic, .q-fab, .q-nabidka, .povel-deska) {
     background: var(--material-plna) !important;
@@ -232,11 +312,6 @@ body.plochy.liquid .q-fab {
     backdrop-filter: none !important;
   }
   body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
-    background: var(--material-plna) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
     background: var(--material-plna) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -262,12 +337,15 @@ body.plochy.liquid .q-fab {
    rezimu mit hranu, ne pruhledny film.
 
    PROCHAZI SE PO SELECTORECH, NE PO ELEMENTECH. Seznam je stejny
-   jako ve vetvi prefers-reduced-transparency vyse, proto je to
-   stejna osum nosniku a stejne dve lišty. --material-plna je
-   jediny zapis v repu, co "plna plocha misto skla" znamena
-   (viz etalon.css a povel.css). Hrana je CanvasText, protoze to je
-   barva, kterou v tomhle rezimu vykresli prohlizec; psat token
-   lg- je tady bez prednosti, prohlizec barvu premapuje sam.
+   jako ve vetvi prefers-reduced-transparency vyse, tedy stejna
+   osum nosniku a stejne dve vahy (spolecne sklo a dock s FAB).
+   --material-plna je jediny zapis v repu, co "plna plocha misto
+   skla" znamena (viz etalon.css a povel.css), a stejne zadani plati
+   pro materialy: viz prepis --mat-* ve vetvi vyse, ktery bezi drive
+   a plati i tady, protoze je psany na tele a ne na nosnicich.
+   Hrana je CanvasText, protoze to je barva, kterou v tomhle rezimu
+   vykresli prohlizec; psat token lg- je tady bez prednosti,
+   prohlizec barvu premapuje sam.
 
    KOLIK JE TO CITACE A KOLIK ROZHODNUTI REPA: rozhodnuti. HIG
    nepojmenovava zadne systemove nastaveni, ktere by odpovidalo
@@ -310,25 +388,33 @@ body.plochy.liquid .q-fab {
 /* Plny kontrast jde zvlast, stejne jako v etalon.css. HIG popisuje
    zvyseni kontrastu jako samostatnou volbu a ta znamena totez co
    snizena pruhlednost PLUS silnejsi hranci, protoze 8 % kryti
-   ramu neni na zvysenem kontrastu videt. */
+   ramu neni na zvysenem kontrastu videt. Zadani pro materialy je
+   stejne jako ve vetvi vyse: bez pruhlednosti neni z ceho
+   rozlisovat vrstvy, takze vsechny ctyri splynou v plnou plochu a
+   rozhoduji obrysy. */
 @media (prefers-contrast: more) {
+  body.plochy.liquid {
+    --mat-ultrathin: var(--material-plna);
+    --mat-thin: var(--material-plna);
+    --mat-regular: var(--material-plna);
+    --mat-thick: var(--material-plna);
+  }
   body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                   .volic, .q-fab, .q-nabidka, .povel-deska) {
     background: var(--material-plna) !important;
-    border-color: var(--lg-text-secondary) !important;
+    border-color: var(--lg-text-plny) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
   body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
     background: var(--material-plna) !important;
-    border-color: var(--lg-text-secondary) !important;
+    border-color: var(--lg-text-plny) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
   body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
     background: var(--material-plna) !important;
-    border-color: var(--lg-text-secondary) !important;
-    border-top-color: var(--lg-text-secondary) !important;
+    border-color: var(--lg-text-plny) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }

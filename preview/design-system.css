@@ -1,42 +1,146 @@
-/* Liquid Glass tokeny, slovnik bez ucinku. Proc: soubor zatim cte jen
-   build.py a zadne pravidlo tokeny s predponou lg- necte, tak se zadna
-   obrazovka nezmeni. Predpona lg- patri jen nove vrstve a se stavajicimi
-   tokeny se nepotka. Svetly vzhled je vychozi, Noc ho prebiji pres
-   body.skin-noc, coz je trida, kterou prepinani skinu v appce pouziva. */
+/* Dve vrstvy materialu, jeden slovnik, zadne pravidlo si nesvoje hodnoty.
+   --lg-* je funkci vrstva: sklo na liste, na dialogu a na plovoucim
+   tlacitku. --mat-* je obsahova vrstva: ctyri standardni materialy, tri
+   urovne popisku, tri urovne vyplne a jeden oddelovac. Rozdil neni
+   vkus, ale vrstva: "Liquid Glass forms a distinct functional layer for
+   controls and navigation elements - like tab bars and sidebars - that
+   floats above the content layer" (HIG, materials).
+
+   Zdroj kazde hodnoty je v komentaru pod tokenem a je vzdy jeden ze
+   tri: A je doslovna veta z Apple, M je mereni prohlizecem nad
+   sestavenou appkou, R je hodnota, ktera v repu uz byla a byla
+   zmecena. Odhad do tohoto souboru neprijde.
+
+   Svetly vzhled je vychozi, Noc ho prebiji pres body.skin-noc, coz je
+   trida, kterou prepinani skinu v appce pouziva. */
 
 :root, body.skin-den {
-  /* Sklo. Proc: sklo stoji na polopruhledne plose a rozostreni pod ni,
-     plna barva by byla textura. Zvysena vypln patri tomu, co lezi nad
-     obsahem a drzi text.
+  /* Sklo, jedna varianta. "Liquid Glass provides two variants - regular
+     and clear - that you can choose when building custom components or
+     styling some system components." (HIG, materials)
 
-     HODNOTY DOLŮ JSOU ZMĚŘENÉ, NE ODHADnuté. Předchozí trojice
-     0,6 / 0,08 / 0,55 se v letkém skinu nečetla vůbec: bílý lesk
-     0,55 ležel na bílé výplni a hrana 0,08 byla pod zrakem. Zapnuté
-     sklo tak vypadalo stejně jako vypnuté a přepínač vypadal mrtvý.
-     Změřeno 28. září 2026 na stolu 1440 a na telefonu 402.
+     CLEAR SE NEZAVADI. "The clear variant is highly translucent, which
+     is ideal for prioritizing the visibility of the underlying
+     content" a "for components that float above media backgrounds -
+     such as photos and videos". Papayai pod funkcni vrstvou nema ani
+     fotografii, ani video, takze clear nema kam patrit a zustane
+     nedefinovany zamerne.
 
-     Výplň je průhlednější, aby pod ní bylo vidět, co sklo stojí nad;
-     hrana je dvojnásobná, aby byla vidět; lesk zůstává bílý, protože
-     teď proti průhlednější výplni vyjde. */
-  --lg-glass-fill: rgba(255, 255, 255, 0.42);
-  --lg-glass-fill-elevated: rgba(255, 255, 255, 0.62);
-  --lg-glass-border: rgba(15, 23, 42, 0.16);
-  --lg-glass-highlight: rgba(255, 255, 255, 0.85);
-  --lg-scrim: rgba(0, 0, 0, 0.32);
+     DVOU VYPLNI BY BYLY DVE SKLA NAD SEBE. Dnes tu byly --lg-glass-fill
+     a --lg-glass-fill-elevated, coz nejsou dva materialy, ale dva
+     stromy nad stejnou plochou. Popover ma dostat regular, ktery je
+     pro "alerts, sidebars, or popovers" (HIG, materials).
 
-  /* Text. Proc: tri stupne staci na hierarchii, vice by svedlo k separetnim
-     barvam na kazde obrazovce. */
+     --lg-regular je M: 0,42 je namerena vyplne doku, 28. zari 2026 na
+     1440 i na 402. C-islo se nemeni, jmeno ano.
+     --lg-regular-label je M: 0,16 je namerena barva hrany skla, dnes
+     --lg-glass-border. HIG k hrane skla zadne cislo ani predpis nedava,
+     takze cislo zustava merene a jmeno se zmenilo na to, co cislo
+     dela: drzi hranu, ktery neni treba kreslit bílou.
+     --lg-dim je A: "If the underlying content is bright, consider adding
+     a dark dimming layer of 35% opacity." Je to jedine cislo, ktere
+     stranka materials pro material vubec vydava, a patri stmavé vrstve
+     POD sklem, ne do jeho výplne. Papayai ho dnes nepotrebuje, protoze
+     pod funkcni vrstvou neni jasny podklad. Neni to dnesni --lg-scrim
+     0,32, ktery plnil modaly; ten je jiny ucel a zemre s nim. */
+  --lg-regular: rgba(255, 255, 255, 0.42);
+  --lg-regular-label: rgba(15, 23, 42, 0.16);
+  --lg-dim: rgba(0, 0, 0, 0.35);
+
+  /* Obsahova vrstva, ctyri standardni materialy. "In addition to Liquid
+     Glass, iOS and iPadOS continue to provide four standard materials -
+     ultra-thin, thin, regular (default), and thick - which you can use
+     in the content layer to help create visual distinction." (HIG,
+     materials)
+
+     HIG neudava pro material ani kryti, ani rozostreni, ani zaobleni,
+     takze kazde cislo tady je merene. M: prvni kryti je nejmensi, pri
+     kterem se plocha od zeme lisi alespon 1,05:1, a to je pomer, ktery
+     repozitar sam meri mezi plochami (etalon.css:6920-6921 meri 1,03:1
+     proti karte a 1,05:1 proti zemi). Zemi bere z --neu-bg
+     (preview/neu.css:3, mereno rgb(213,219,226)), nadavame bile, protoze
+     denni material je svetly. Dalsi tri kryti jsou od prvniho o stejny
+     krok 0,14, takze je to schod, ne odhad.
+
+       0,14   plocha #dbe0e6   proti zemi 1,050:1
+       0,28   plocha #e1e5ea   proti zemi 1,102:1
+       0,42   plocha #e7eaee   proti zemi 1,156:1
+       0,62   plocha #eff1f4   proti zemi 1,235:1
+
+     R: 0,42 a 0,62 jsou cisla, ktera v repu uz byla a byla zmecena:
+     0,42 je vyplne skla na liste, 0,62 je vyplne prekryvneho menu.
+     Regular tedy drzi presne namerenou vypln doku a .lg-chip vychazi
+     po dobyte stejne. Co se zmieni, je podlozka, ne hodnota. Skutecny
+     stoh dnes vypada takhle: zeme #d5dbe2, obrazovka #dbe0e6, karta
+     #eaedf1, tedy karta proti obrazovce 1,131:1.
+
+     KTERY MATERIAL KAM PATRI, JE Z TABULKY materials, ktera stranka
+     uvadi jen pro tvOS, ale jmena jsou platformni: ultraThin pro
+     cele obrazovky ve svetle, thin pro prekryvne pohledy ve svetle,
+     regular pro prekryvne pohledy bez pozadavku na barvu, thick pro
+     prekryvne pohledy v tmave. */
+  --mat-ultrathin: rgba(255, 255, 255, 0.14);
+  --mat-thin: rgba(255, 255, 255, 0.28);
+  --mat-regular: rgba(255, 255, 255, 0.42);
+  --mat-thick: rgba(255, 255, 255, 0.62);
+
+  /* Popisky materialu. "Labels and fills both have several levels of
+     vibrancy [...] The name of a level indicates the relative amount of
+     contrast between an element and the background: The default level
+     has the highest contrast, whereas quaternary (when it exists) has
+     the lowest contrast." (HIG, materials)
+
+     R: barvy nejsou vymysleny, jsou z contentu, ktery appka uz ma.
+     --mat-label-1 je --neu-ink (preview/neu.css:4), -2 je --neu-ink-2
+     (:5) a -3 je --neu-ink-3 (:7), vsechny tri namerene 28. zari 2026
+     v prohlizeci: #1d2834, #3d4e60, #44536a. Obsahova vrstva tak
+     nemeni barvu popisku, meni plochu pod nimi.
+
+     QUATERNARY SE NEZAVADI. "avoid using quaternary on top of the thin
+     and ultraThin materials, because the contrast is too low" a
+     Papayai ma thin i ultraThin ve slovniku. Token, ktery nesmi stat
+     vedle dvou dalsich, by v repu nepracoval. */
+  --mat-label-1: #1d2834;
+  --mat-label-2: #3d4e60;
+  --mat-label-3: #44536a;
+
+  /* Výplne, tri urovne, jedna barva na kuzi. R: barva je --neu-selected
+     (preview/neu.css:11), tedy barva vybraneho stavu, ktery appka uz
+     merila. M: 0,11 je nejsilnejsi ztrojice, 0,07 lezi mezi nimi
+     (proti --mat-regular dava 1,101:1, kde fill-1 dava 1,166:1 a
+     fill-3 1,056:1) a 0,04 je nejmensi kryti, pri kterem se vypeln
+     od materialu jeste lisi, tedy prave ta latka 1,05:1. Vsechny tri
+     drzi --mat-label-1 nad 4,5:1, mereno 10,63:1, 11,25:1 a 11,73:1. */
+  --mat-fill-1: rgba(69, 88, 108, 0.11);
+  --mat-fill-2: rgba(69, 88, 108, 0.07);
+  --mat-fill-3: rgba(69, 88, 108, 0.04);
+
+  /* Oddelovac, jediná hodnota. "Labels and fills both have several
+     levels of vibrancy; separators have one level." (HIG, materials)
+     R: 0,34 je --neu-table-border (preview/neu.css:10), ktery dnes
+     kresli obrys seznamu a tabulky. M: proti všem ctyrem materialum
+     meri 1,78:1 az 1,83:1, takze hrana drzi na kazdem z nich, ne jen
+     na jednom. */
+  --mat-separator: rgba(48, 64, 82, 0.34);
+
+  /* Text na skle. Proc: dva stupne staci na hierarchii, vice by svedlo
+     k separetnim barvam na kazde obrazovce. Treti stupen neni barva
+     textu: rgba(0,0,0,0.38) na bile meri 2,68:1 a na lozisku #e5e9ee
+     2,61:1 (docs/apple-plans/04-color.md, tabulka kontrastu), tedy
+     pod latkou 4,5:1 i pod latkou 3:1 pro nesmyslne pouziti. Misto
+     nej nese --mat-label-3, coz je popisek materialu, a cte ho jen
+     .lg-input::placeholder nize. */
   --lg-text-primary: rgba(0, 0, 0, 0.87);
   --lg-text-secondary: rgba(0, 0, 0, 0.6);
-  /* TRETI STUPEN UZ NENI TEXTOVA BARVA. rgba(0, 0, 0, 0.38) na bile
-     meri 2,68:1 a na lozisku #e5e9ee 2,61:1 (04-color.md, tabulka
-     kontrastu), tedy pod laťkou 4,5:1 i pod laťkou 3:1 pro nesmyslne
-     pouziti. accessibilita#Vision: "Strive to meet color contrast
-     minimum standards." Token proto nese barvu druheho stupne a nejde
-     o text: jediny dalsi spotrebovatel je .lg-input::placeholder nize,
-     ktery misto nej ma na byt viditelne. V kuzi skla se stejne
-     prepise na --neu-ink-3 (preview/neu.css:45), ktery meri 5,60:1. */
-  --lg-text-tertiary: var(--lg-text-secondary);
+  /* Hrana bez alfy. Proč: na plném kontrastu sklo neni průhledné, takže
+     průhledná hranice se na plné ploše nepozná a obrys zmizí.
+     --lg-text-secondary nese alfa 0,6 v Den i v Noc, a to je správné
+     pro text na skle, kde průhlednost nese hierarchii. Tady ale obrys
+     nese jedinou informaci, která vrstvu od vrstvy odlišuje, takže musí
+     být plný. Token existuje jen pro tuhle vetev prefers-contrast.
+     Zmereno v Chromiu na .q-fab pri prefers-contrast: more, pred
+     zmenou rgba(0, 0, 0, 0.6) ve vsech ctyrech stranach. */
+  --lg-text-plny: #0b0b0c;
 
   /* Stav. Proc: focus musi byt vzdy videt z klavesnice, ostatni tri nesou
      vyznam a proto berou tmavejsi stupen s rezervou na kontrast. */
@@ -88,13 +192,13 @@
   /* Stin a elevace. Proc: stiny jsou doslovne recepty zebriku ELEVACE_SKLO
      z preview/elevace.js (MUI 1, 4, 8), ne vlastni. Brana porovnava presne
      retezce, takze vlastni recept by pridal dva nove a zvedl rohatku
-     STROP_MIMO. Sklo nese blur a prusvitnost, stin jen drzi uroven. */
+     STROP_MIMO. Sklo nese blur a prusvitnost, stin jen drzi uroven.
+     Tri zápisy, tri recepty. Dalsi tri deklarace, ktere tu byly,
+     --lg-elevation-1 az -3, byly doslovnou kopii techto tri a nic
+     je necetlo, takze zmizely; duplikat neni rezerva, je to hluk. */
   --lg-shadow-sm: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
   --lg-shadow-md: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
   --lg-shadow-lg: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
-  --lg-elevation-1: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
-  --lg-elevation-2: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
-  --lg-elevation-3: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
 
   /* Pohyb. Proc: kratke casy a jedna krivka drzi klid, odchod je kratsi
      nez prichod. Snizeny pohyb se resi u nasazeni, ne v tokenu. */
@@ -124,21 +228,68 @@
   --lg-z-lock: 100;
 }
 
-/* Noc. Proc: prebiji se jen barvy a stiny, geometrie zustava spolecna. */
+/* Noc. Proc: prebiji se jen barvy, geometrie i kryti zustavaji spolecne,
+   protoze mereni laťky jsou stejne a zadni nezavisi na tom, zda je pod
+   nimi svetlo nebo tma. */
 body.skin-noc {
-  --lg-glass-fill: rgba(28, 28, 30, 0.6);
-  --lg-glass-fill-elevated: rgba(28, 28, 30, 0.72);
-  --lg-glass-border: rgba(255, 255, 255, 0.12);
-  --lg-glass-highlight: rgba(255, 255, 255, 0.08);
-  --lg-scrim: rgba(0, 0, 0, 0.55);
+  /* R: barva skla je nocni vyplne skla, ktera v repu byla, 0,6 a 0,72
+     jsou její namerena kryti. --lg-dim se tu neopakuje: Apple vydala
+     jedno cislo a vydala ho pro jasny podklad, coz Noc neni. */
+  --lg-regular: rgba(28, 28, 30, 0.6);
+  --lg-regular-label: rgba(255, 255, 255, 0.12);
+
+  /* Obsahova vrstva v noci: tatyž material, tmavejsi. R: barva materialu
+     je nocni vyplne skla rgb(28,28,30), kryti jsou tatyž co ve dne, coz
+     odpovida "the same four, other colours, the same measurements"
+     (docs/apple-plans/01-materials.md, 3.4). M: proti zemi #202832 meri
+     0,14 -> 1,021:1, 0,28 -> 1,041:1, 0,42 -> 1,062:1, 0,62 -> 1,090:1.
+
+     PRVNI DVA JSOU POD LATKOU 1,05:1 A JE TO VYSLEDEK, NE VYBER.
+     Latka 1,05:1 je pomer, ktery repozitar meri ve dne mezi plochami
+     nad svetlou zemi. V noci je podklad tmavy a material je taky tmavy,
+     takze rozdil ploch je z podstaty mensi. Rozhoduji tam jine veci a
+     obe drzi: karta proti obrazovce meri 1,052:1, coz je vedle
+     1,06:1, ktere etalon.css:6920-6921 v noci taky meri, a popisek
+     drzi 7,91:1 i v nejtencim materialu. Skutecny stoh: zeme #202832,
+     obrazovka #1f262f, karta #1e2228. */
+  --mat-ultrathin: rgba(28, 28, 30, 0.14);
+  --mat-thin: rgba(28, 28, 30, 0.28);
+  --mat-regular: rgba(28, 28, 30, 0.42);
+  --mat-thick: rgba(28, 28, 30, 0.62);
+
+  --mat-label-1: #f3f6f9;
+  --mat-label-2: #ccd6e0;
+  --mat-label-3: #adbdcc;
+
+  /* R: barva je nocni --neu-selected (preview/neu.css:18). M: 0,12 je
+     nejsilnejsi, 0,07 lezi mezi (proti --mat-regular 1,202:1, kde
+     fill-1 dava 1,390:1) a 0,02 je nejmensi kryti, pri kterem se vypeln
+     od materialu jeste lisi, tedy prave ta latka 1,05:1 (meri 1,051:1).
+     --mat-label-1 nad vsemi drzi 4,5:1, mereno 10,48:1, 12,12:1 a
+     13,87:1. */
+
+  /* NEJSLABSI VYPLN ZATIM NEMA SPOTREBOVATELE. Je to schod, ne
+     zbytek: HIG jmenuje tri urovne vyplne a kazda ma v HIG jinou
+     hloubku kontrastu, takze schod bez nejake patnici neni schod.
+     Vyplni, kterou dnes kresli obsah, je --mat-fill-1 (pole, tlacitko,
+     dražka prepinace, hlavicka tabulky); --mat-fill-3 je urcena pro
+     stav, ktery nesmi slibovat, tedy pro vypnute ovladani, az bude
+     takovy stav v repu psany. */
+  --mat-fill-1: rgba(218, 232, 246, 0.12);
+  --mat-fill-2: rgba(218, 232, 246, 0.07);
+  --mat-fill-3: rgba(218, 232, 246, 0.02);
+
+  /* R: 0,3 je nocni --neu-table-border (preview/neu.css:19). M: proti
+     všem ctyrem materialum meri 2,39:1 az 2,42:1. */
+  --mat-separator: rgba(218, 232, 246, 0.3);
 
   --lg-text-primary: #ffffff;
   --lg-text-secondary: rgba(255, 255, 255, 0.7);
+  --lg-text-plny: #ffffff;   /* viz duvod v denni sade, radek 135 */
   /* Noc ma stejne duvody jako Den, viz zapis v denni sade: rgba(255,
      255, 255, 0.45) na cernu meri 4,41:1, tedy je docela pod laťkou
-     4,5:1, a premysleny text v tomhle stupni neni. Token proto nese
-     barvu druheho stupne, ktery na cernu meri 9,96:1. */
-  --lg-text-tertiary: var(--lg-text-secondary);
+     4,5:1, a premysleny text v tomhle stupni neni. Misto tretiho
+     stupne je tu --mat-label-3, ktery meri 7,63:1 na materialu. */
 
   --lg-focus: #bbdefb;
   --lg-success: #a2e9c1;
@@ -150,25 +301,29 @@ body.skin-noc {
   --lg-shadow-sm: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
   --lg-shadow-md: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
   --lg-shadow-lg: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
-  --lg-elevation-1: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
-  --lg-elevation-2: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
-  --lg-elevation-3: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
 }
 
 /* Grafy. Prazdne schvalne, paleta prijde s vrstvou grafu. Proc: barvy dat
    patri ke kresbe a stupnicim, ne k plose, tak se zavedou az s ni. */
 
 /* Stavova primitiva. Proc: nacitani, prazdno a chyba musi vypadat stejne
-   ve dne i v noci, proto berou jen lg- tokeny. Prazdny stav nenese zadny
-   text ani cislo, ramec plni az appka svymi daty. Chyba drzi misto pro
-   tlacitko Opakovat, ktere je obyceny .lg-btn uvnitr. */
+   ve dne i v noci, proto berou jen mat- tokeny. Jsou to prvky obsahove
+   vrstvy, takze podle "Instead, use standard materials for elements in
+   the content layer" (HIG, materials) nesou standardni material, nikoli
+   sklo. Prazdny stav nenese zadny text ani cislo, ramec plni az appka
+   svymi daty. Chyba drzi misto pro tlacitko Opakovat, ktere je obyceny
+   .lg-btn uvnitr. */
 .lg-loading {
   display: block;
   min-height: 16px;
   border-radius: var(--lg-radius-sm);
-  border: 1px solid var(--lg-glass-border);
-  background-color: var(--lg-glass-fill);
-  background-image: linear-gradient(100deg, transparent 30%, var(--lg-glass-highlight) 50%, transparent 70%);
+  border: 1px solid var(--mat-separator);
+  background-color: var(--mat-regular);
+  /* Průhledná stopa místo bílého lesku: na standardním materiálu není
+     bílá barva k dispozici a vymýšlený lesk by byl jediný díl kresby,
+     který by v repu neměl původ. Beru prostřední výplň, která je
+     měřená. */
+  background-image: linear-gradient(100deg, transparent 30%, var(--mat-fill-2) 50%, transparent 70%);
   background-size: 200% 100%;
   color: transparent;
   pointer-events: none;
@@ -191,9 +346,9 @@ body.skin-noc {
   text-align: center;
   font-size: var(--lg-font-size-md);
   line-height: var(--lg-line-base);
-  color: var(--lg-text-secondary);
-  background: var(--lg-glass-fill);
-  border: 1px dashed var(--lg-glass-border);
+  color: var(--mat-label-2);
+  background: var(--mat-regular);
+  border: 1px dashed var(--mat-separator);
   border-radius: var(--lg-radius-md);
 }
 .lg-error {
@@ -204,9 +359,9 @@ body.skin-noc {
   padding: var(--lg-space-xl);
   font-size: var(--lg-font-size-md);
   line-height: var(--lg-line-base);
-  color: var(--lg-text-primary);
-  background: var(--lg-glass-fill);
-  border: 1px solid var(--lg-glass-border);
+  color: var(--mat-label-1);
+  background: var(--mat-regular);
+  border: 1px solid var(--mat-separator);
   border-left: 3px solid var(--lg-error);
   border-radius: var(--lg-radius-md);
 }
@@ -223,23 +378,25 @@ body.skin-noc {
   padding-left: var(--lg-safe-left);
 }
 
-/* Zakladni komponenty. Proc: karta, tlacitko, stitek a pole stoji na
-   stejnych lg- tokenech jako stavy, takze den i noc funguji bez nove
-   barvy. Tlacitko a pole maji nejmensi cil 44px, aby sel trefit prstem
-   i klavesnici. Zadny JS, jen tridy, obrazovky je zatim nepouzivaji. */
+/* Základní komponenty. Proc: karta, tlačítko, štítek a pole stojí na
+   stejných mat- tokenech jako stavy, takže den i noc fungují bez nové
+   barvy. Jsou to prvky obsahové vrstvy, tedy standardní materiál: karta
+   není skleněná a tlačítko není výjimka, protože "An exception to this
+   is for controls in the content layer with a transient interactive
+   element like sliders and toggles" (HIG, materials). Pole a tlačítko
+   nesou výplň, protože výplně jsou právě pro ovládání na materiálu.
+   Tlačítko a pole mají nejmenší cíl 44px, aby šlo trefit prstem
+   i klávesnicí. Zádný JS, jen třídy, obrazovky je zatím nepoužívají. */
 .lg-card {
   display: block;
   padding: var(--lg-space-xl);
-  color: var(--lg-text-primary);
-  background: var(--lg-glass-fill);
-  border: 1px solid var(--lg-glass-border);
-  /* Svetla horni hrana misto druheho stinu: border neni box-shadow,
-     takze zebrik elevace nehneme. Sklo tim dostane lesk shora. */
-  border-top-color: rgba(255, 255, 255, 0.7);
+  color: var(--mat-label-1);
+  background: var(--mat-regular);
+  border: 1px solid var(--mat-separator);
   border-radius: var(--lg-radius-md);
   box-shadow: var(--lg-shadow-md);
-  backdrop-filter: blur(var(--lg-blur-md)) saturate(var(--lg-saturate-standard));
-  -webkit-backdrop-filter: blur(var(--lg-blur-md)) saturate(var(--lg-saturate-standard));
+  /* Žádný backdrop-filter. Karta je obsahová vrstva a HIG to zakazuje;
+     stín zůstává, protože ten je elevace, ne materiál. */
 }
 .lg-btn {
   display: inline-flex;
@@ -250,9 +407,9 @@ body.skin-noc {
   padding: 0 var(--lg-space-lg);
   font-size: var(--lg-font-size-md);
   line-height: var(--lg-line-base);
-  color: var(--lg-text-primary);
-  background: var(--lg-glass-fill-elevated);
-  border: 1px solid var(--lg-glass-border);
+  color: var(--mat-label-1);
+  background: var(--mat-fill-1);
+  border: 1px solid var(--mat-separator);
   border-radius: var(--lg-radius-sm);
   box-shadow: var(--lg-shadow-sm);
   cursor: pointer;
@@ -271,9 +428,12 @@ body.skin-noc {
   padding: 0 var(--lg-space-md);
   font-size: var(--lg-font-size-sm);
   line-height: var(--lg-line-base);
-  color: var(--lg-text-secondary);
-  background: var(--lg-glass-fill);
-  border: 1px solid var(--lg-glass-border);
+  color: var(--mat-label-2);
+  /* Výplň je po čísle tatáž, jakou nesla výplň skla (0,42 je
+     namerena vyplne doku), takže štítek vychází stejně. Hrana je
+     jediná, která se mění, a mění se na jedinou hranu systému. */
+  background: var(--mat-regular);
+  border: 1px solid var(--mat-separator);
   border-radius: var(--lg-radius-full);
 }
 .lg-input {
@@ -283,13 +443,14 @@ body.skin-noc {
   padding: 0 var(--lg-space-md);
   font-size: var(--lg-font-size-md);
   line-height: var(--lg-line-base);
-  color: var(--lg-text-primary);
-  background: var(--lg-glass-fill);
-  border: 1px solid var(--lg-glass-border);
+  color: var(--mat-label-1);
+  /* Pole je výplň na materiálu, ne sklo a ne reliéf. */
+  background: var(--mat-fill-1);
+  border: 1px solid var(--mat-separator);
   border-radius: var(--lg-radius-sm);
 }
 .lg-input::placeholder {
-  color: var(--lg-text-tertiary);
+  color: var(--mat-label-3);
 }
 
 /* Focus. Proc: ovladani z klavesnice musi byt videt, krouzek ma aspon
@@ -308,22 +469,24 @@ body.skin-noc {
   outline-offset: 2px;
 }
 
-/* Svetelne pole. Proc: sklo je videt jen kdyz ma za sebou co lamat.
-   Plocha bila splachne blur i prusvitnost do neviditelna. Pole lezi
-   na .screen (viditelna plocha pod kartami), ne jen na body (to kryje
-   .screen nepruhlednou). Monochromaticke (doktrina zustava cernobila),
-   svetlo shora zleva, sotva znatelne, aby drzel kontrast textu na
-   pixelech. Vyssi specificita prebije app.css bez ohledu na poradi.
-   !important je nutnost, ne opatrnost: reset body.plochy drzi pozadi
-   s !important a bez nej by pole prohralo v obou rezimech. Az Surface
-   odejde (D1), padne i tahle valka. */
+/* Obrazovka je standardní materiál ultraThin: "ultraThin: Full-screen
+   views that require a light color scheme" (HIG, materials). Základ tady
+   není barva, ale materiál, a jeho krytí je měřené (0,14 proti zemi
+   1,050:1). Odlesk zdroje světla zůstává, protože monochrátní
+   doktrina černobílá je věc světla, ne věc materiálu.
+
+   TOTO NENÍ ŽIVÝ VLASTNÍK POZADÍ OBRAZOVKY. Živý zápis je
+   preview/console.css:3, ktery ma stejnou vahu (0,4,1) a v sestavení
+   chodí pozdeji, takže tento zápis je jen shoda s cillem pro pripad,
+   kdyby obrazovka nebyla uvnitr body.app. Kdyz se bude prepnout
+   vzhled, prepisuje se console.css:3, ne tento soubor. */
 body.app.skin-den,
 body.app.skin-den .view .screen {
   background:
     radial-gradient(120% 55% at 12% -5%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 60%),
     radial-gradient(90% 45% at 95% 18%, rgba(17, 24, 39, 0.14), rgba(17, 24, 39, 0) 62%),
     radial-gradient(130% 65% at 50% 112%, rgba(17, 24, 39, 0.18), rgba(17, 24, 39, 0) 60%),
-    #e2e5ea !important;
+    var(--mat-ultrathin) !important;
   background-attachment: fixed;
 }
 body.app.skin-noc,
@@ -332,7 +495,7 @@ body.app.skin-noc .view .screen {
     radial-gradient(120% 55% at 12% -5%, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 60%),
     radial-gradient(90% 45% at 95% 18%, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0) 62%),
     radial-gradient(130% 65% at 50% 112%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 60%),
-    #0e0f12 !important;
+    var(--mat-ultrathin) !important;
   background-attachment: fixed;
 }
 

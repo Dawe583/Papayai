@@ -4185,16 +4185,40 @@ async function prazdnaAppka(b, ukony) {
     };
     const KLIK = 'button, [role="button"], a[href], [data-akce], [data-go]';
     const PSANI = 'input, textarea, select';
+    // Ovladač musí být NA DISPLEJI. Skupina "Input well" si jinak odpověděla
+    // tlačítkem .q-hledani-clear, které soucastky.js (hledani(), řádek 1318)
+    // přidává ke každému hledacímu poli: je skryté atributem hidden, dokud
+    // se do pole nepíše, a .q-hledani-clear[hidden] má display: none
+    // (knihovna.css:6150). Naměřeno v klidu, 402 na 874, html.ui-premium:
+    // clear.hidden true, display none, transitionDuration 0s. Prst ho v
+    // rozestavěném vzorníku nezmáčkne, takže brála rodina za svůj prvek
+    // něco, co tam není, a hlásila dva nálezy na zdravém poli.
+    const naDispleji = el => {
+      const s = getComputedStyle(el);
+      if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    };
     const skupiny = [...document.querySelectorAll('.s-knihovna .vzornik > .skupina')];
     if (!skupiny.length) throw new Error('ve vzorníku se nenašla ani jedna .skupina');
 
+    // Pořadí zůstává to původní: nejdřív tlačítko, pak pole. Mění se
+    // jedině to, že se obě hledání omezí na to, co je na displeji.
+    // .pod je vysvětlivka pod vzorkem: nikdy nenese ovladač, ale kdyby
+    // náhodou obsahovala odkaz, nebyl by to úkon rodiny.
+    // Počet přeskočených prvků jde do výsledku, aby úbytek pokrytí nebyl
+    // tichý. Není to výjimka: laťka zůstává stejná, jen se už neměří
+    // prvek, který na displeji není.
+    let preskoceno = 0;
+    const bezPodu = sk => [...sk.querySelectorAll(KLIK + ', ' + PSANI)].filter(el => !el.closest('.pod'));
     const rodiny = skupiny.map(sk => {
       const lbl = sk.querySelector(':scope > .lbl');
       const jmeno = lbl ? lbl.textContent.trim() : '(bez jména)';
-      // .pod je vysvětlivka pod vzorkem: nikdy nenese ovladač, ale
-      // kdyby náhodou obsahovala odkaz, nebyl by to úkon rodiny.
-      const vune = [...sk.querySelectorAll(KLIK)].find(el => !el.closest('.pod'));
-      const prvek = vune || [...sk.querySelectorAll(PSANI)].find(el => !el.closest('.pod'));
+      const vse = bezPodu(sk);
+      const viditelne = vse.filter(naDispleji);
+      preskoceno += vse.length - viditelne.length;
+      const vune = viditelne.find(el => el.matches(KLIK));
+      const prvek = vune || viditelne.find(el => el.matches(PSANI));
       return { jmeno, prvek };
     });
 
@@ -4220,7 +4244,8 @@ async function prazdnaAppka(b, ukony) {
     if (bezPohybu.length) throw new Error(bezPohybu.length + ' nálezů bez přechodu při stisku: ' +
       bezPohybu.join(', '));
     return zkousene.length + ' rodin zkoušeno ve skle i naplocho, ' +
-      Object.keys(KNIHOVNA_VYJIMKY).length + ' vyňato s důvodem, všechny zkoušené mají přechod';
+      Object.keys(KNIHOVNA_VYJIMKY).length + ' vyňato s důvodem, všechny zkoušené mají přechod' +
+      (preskoceno ? '; ' + preskoceno + ' skrytých ovladačů přeskočeno (na displeji nejsou)' : '');
   });
 
   /* NOVÉ RODINY DRUHÉ VLNY POD PRSTEM.
