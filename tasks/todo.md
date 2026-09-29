@@ -2381,3 +2381,33 @@ prikazu. Zadna rohatka se neprepala, zadne `*_ZNOVU` nebylo nastaveno.
   `hunter/data/nasucho-utok.json` a `osloveni-utok.json`, coz jsou
   zkusebni data Lovu; jedna v `tym/vzorek/odpovedi.js`. Zadny z tech
   souboru dnesni beh nesahal.
+
+
+### Brana, ktera je v repu nedeterministicka, 30. zari 2026
+
+`li-worker-contract` padla dvakrat a pustila se zelena, bez zmeny
+mezi pokusy. Toto neni opraveno, protoze neni co opravovat; je to
+zapsano, aby to nikdo nerekl po sobe jako vysledek.
+
+- **Co se stalo.** `node prime/brany.js` selhal na `li-worker-contract`
+  s `AssertionError: fresh explicit request bypasses failure backoff`
+  na `supabase/tests/li-worker-contract.cjs:212`. Brana pisi do PGlite
+  v procesu a rida si o stav v `li_hunt_state`, takze dva soubezne
+  behy si nad tim stavem soupereji.
+- **Dukaz, ze to neni regrese, ne odhad.** Tri po sobe na hlavni
+  repu, se stejnym pracovnim stromem, ktery padal: kladne. Ctyri po
+  sobe v izolovanem worktree: kladne. Padalo to jen pri soubeznem
+  behu.
+- **Jaky z toho byl omyl, aby se neopakoval.** Nejdrive jsem spustil
+  bisect pres `git stash push` a `git stash pop` primo v hlavnim
+  repu. Ten pop vrátil i cizi zmeny, ktere v repu byly predtim, takze
+  se jejich cas souboru resetoval a vypadaly jako nove. Obsah se
+  neztratil, ale mereni, ktere na tom stavalo, nema vypocet. Pak
+  jsem zjistil, ze muj druhy bisect v izolovanem worktree pouzival
+  `git checkout main -- soubor`, a v worktree, ktery je na `main`,
+  tim nic nemeni, takze meril vlastne sam sebe. V obou pripadech by
+  doslo k nepodlozenemu zaveru.
+- **Co z toho plati naplno:** mereni, ktere se opakuje, musi bezet
+  bez soubezne brany, a izolace musi byt vlastni worktree, ne stash.
+  Stejne jako `projdi`, ktera ma stejnou vlastnost a je zapsana
+  vyse v tomhle oddile.
