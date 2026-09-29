@@ -36,6 +36,7 @@
 const fs = require('fs');
 const path = require('path');
 const {websiteOperator} = require('./website-operator');
+const {klic, hlavicky} = require('./klic');
 
 const UA = 'Mozilla/5.0 (compatible; Papayai-lihunt/1; +https://dsakapp.vercel.app)';
 const PRODLEVA_VYPIS_MIN = 3000;
@@ -1096,13 +1097,16 @@ async function main(options) {
    suchy, ne musi spadnout. */
 async function rezervaceZRadky() {
   const url = String(process.env.HUNT_SUPABASE_URL || '').trim().replace(/\/+$/, '');
-  const key = String(process.env.HUNT_SUPABASE_KLIC || '').trim();
-  if (!url || !key) return undefined;
+  /* Cteni klice je v lihunt/klic.js, sdilene se zapisem. Stejne jako
+     zapis.js tak bere i novy sb_secret_ ze SUPABASE_SECRET_KEYS, a ten
+     nesmi jet v Authorization, protoze to neni JWT. */
+  const k = klic(process.env);
+  if (!url || !k.klic) return undefined;
   const mesic = denISO(new Date()).slice(0, 7);
   return async (source, credits) => {
     const r = await fetch(url + '/rest/v1/rpc/li_record_search_usage', {
       method: 'POST',
-      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      headers: hlavicky(k),
       body: JSON.stringify({ usage_account: null, usage_source: source,
         usage_month: mesic, usage_credits: credits || 1 })
     });

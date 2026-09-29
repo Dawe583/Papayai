@@ -4,7 +4,13 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const {stripTypeScriptTypes}=require('node:module');
 const {webcrypto}=require('node:crypto');
-const source=fs.readFileSync(__dirname+'/index.ts','utf8').replace("import { proved, researchPerson } from './worker.js';",'');
+/* Import se zde vyhazuje tim, ze se nahradi celym radek, ne tim, ze
+ * se najde nejaky presny retezec. Kdyz index.ts nacte o nejaky dalsi
+ * symbol z worker.js, tato brana by padla na SyntaxError misto toho, aby
+ * rikala, co se zmenilo, a to by byl klam, protoze by brana selhala
+ * kvuli sve vlastni citlivosti na text. Vyhazuje se cely radek, ktery
+ * na tenhle import ukazuje, at si importuje cokoliv. */
+const source=fs.readFileSync(__dirname+'/index.ts','utf8').replace(/^import\s*\{[^}]*\}\s*from\s*'\.\/worker\.js';\s*$/m,'');
 /* Dva ucty jednoho cloveka, zapnuty druhy: takhle vypada stav po
  * 20260926190000, kdy si clovek zapne Lov pro druhou schranku.
  * Fixture bez id a bez radku stavu by k brane nevedela nic, takze
@@ -15,6 +21,13 @@ async function setup(overrides={},zdroj=source) {
   const accounts=overrides.ACCOUNTS||[{id:'ucet-a',active:true,smazano:false,owner_user_id:'owner'},{id:'ucet-b',active:true,smazano:false,owner_user_id:'owner'}];
   const stavy=overrides.HUNT_STATE||[{account:'ucet-b',hunt_enabled:true}];
   const ctx=vm.createContext({Deno:{env:{toObject:()=>env},serve:fn=>handler=fn},EdgeRuntime:{waitUntil:p=>background.push(p)},crypto:webcrypto,TextEncoder,TextDecoder,Response,Request,AbortController,AbortSignal,setTimeout,clearTimeout,console,
+    // Cteni sluzebniho klice sem bezi jako skutecny kod, ne jako fixture.
+    // Kdyby to byla konstanta, brana by nikdy nevidela, ze index.ts posila
+    // sb_secret_ jen do `apikey`, coz je jedina vec, kterou tahle zmena
+    // dela. Puvodni SUPABASE_SERVICE_ROLE_KEY ve fixture zustava, aby se
+    // stara cesta taky chovala tak, jak chovala.
+    klic:require('../../../lihunt/klic.js').klic,
+    hlavicky:require('../../../lihunt/klic.js').hlavicky,
     proved:async(_db,account,deps)=>{assert.equal(deps.maxCompanies,1);dispatched++;vykonane.push(account);return{};},researchPerson:()=>{},fetch:async(url,options)=>{
       requests.push({url,options});
       if(url.endsWith('/rpc/li_discovery_server_config'))return Response.json(overrides.VAULT_CONFIG || {});

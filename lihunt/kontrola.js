@@ -23,18 +23,17 @@
  * neni co a beh jine vetve (nasucho) tim nepadne. */
 
 'use strict';
+const {klic, hlavicky} = require('./klic');
 
 /* Dve read-only funkce misto dvou selectu na tabulku: obe ctou
    stejny limit a stejne radky, takze cislo, ktere tady vypise,
    je cislo, ktere brana na konci dne pusti. */
-async function cti(url, key, jmeno, args) {
+async function cti(url, klic, jmeno, args) {
   const r = await fetch(url + '/rest/v1/rpc/' + jmeno, {
     method: 'POST',
-    headers: {
-      apikey: key,
-      Authorization: 'Bearer ' + key,
-      'Content-Type': 'application/json'
-    },
+    /* hlavicky() vi, jestli jde o JWT, ktery musi jet v obou
+       hlavickach, nebo o novy sb_secret_, ktery jen v apikey. */
+    headers: hlavicky(klic),
     body: JSON.stringify(args || {}),
     /* Timeout 25 s, stejna hodnota jako sber.js:343 a public-http.js:145.
        Proc tady: kontrola bezi v workflow prvni a ma odblokovat beh, ne
@@ -51,8 +50,9 @@ async function cti(url, key, jmeno, args) {
 
 async function main() {
   const url = String(process.env.HUNT_SUPABASE_URL || '').trim().replace(/\/+$/, '');
-  const key = String(process.env.HUNT_SUPABASE_KLIC || '').trim();
-  if (!/^https:\/\/[^/]+/i.test(url) || !key) {
+  /* Cteni klice je v lihunt/klic.js, sdilene se zapisem a sberem. */
+  const k = klic(process.env);
+  if (!/^https:\/\/[^/]+/i.test(url) || !k.klic) {
     console.log('KONTROLA bez klice neni co secist, poustim dal.');
     process.exit(0);
   }
@@ -65,8 +65,8 @@ async function main() {
   const ucet = String(process.env.HUNT_UCET || '').trim() || null;
   let strop, zbyva;
   try {
-    strop = await cti(url, key, 'li_search_credit_limit', {});
-    zbyva = await cti(url, key, 'li_remaining_search_budget', { account_key: ucet, usage_month: mesic });
+    strop = await cti(url, k, 'li_search_credit_limit', {});
+    zbyva = await cti(url, k, 'li_remaining_search_budget', { account_key: ucet, usage_month: mesic });
   } catch (e) {
     console.log('KONTROLA rozpocte se nedal precist: bez cisla se neutraci, stop: ' + String((e && e.message) || e));
     process.exit(1);

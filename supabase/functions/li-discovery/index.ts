@@ -1,19 +1,43 @@
 // Papayai owns discovery. Personal helpers only execute approved deliveries.
-import { proved, researchPerson } from './worker.js';
+import { proved, researchPerson, klic, hlavicky } from './worker.js';
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-discovery-secret', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 const env = Deno.env.toObject();
 const url = env.SUPABASE_URL;
-const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
+// Service key is read through the shared reader in lihunt/klic.js, which
+// prefers the new sb_secret_ dictionary (SUPABASE_SECRET_KEYS) and falls
+// back to the legacy service_role key. Supabase deprecates the legacy keys
+// by the end of 2026. sb_secret_ is NOT a JWT, so it may only travel in the
+// `apikey` header; the legacy key still needs both headers. The reader owns
+// that difference so no call site has to re-derive it.
+const service = klic(env);
+const serviceKey = service.klic;
 const required = ['SERPER_KEY', 'PLACES_KEY', 'PAPAYAI_NVIDIA_KEY'];
 
 function client(token: string, signal?: AbortSignal) {
+  /* Two kinds of callers, two kinds of header.
+   *
+   * A signed-in person passes a user session JWT, which is a JWT and so
+   * belongs in Authorization: Bearer, next to the project's apikey.
+   *
+   * The service key is the caller's own credential. Under the legacy
+   * service_role key that is a JWT too and it must ride in both headers
+   * or the call does not pass. Under sb_secret_ it is not a JWT: it goes
+   * in apikey only, because the platform parses Authorization as a JWT
+   * and rejects the request with Invalid JWT. Sending the same string in
+   * both headers is not a workaround either.
+   *
+   * lihunt/klic.js decides which case this is, so the handler does not
+   * carry a second copy of that rule. */
+  const hlavickyPro = () => (token === serviceKey
+    ? hlavicky(service)
+    : { ...hlavicky(service), Authorization: 'Bearer ' + token });
   async function request(route: string, options: RequestInit = {}) {
     const response = await fetch(url + '/rest/v1/' + route, {
       ...options, signal: signal || AbortSignal.timeout(15000),
-      headers: { apikey: serviceKey, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', ...options.headers },
+      headers: { ...hlavickyPro(), ...options.headers },
     });
     if (!response.ok) throw new Error('Database request failed (' + response.status + ')');
     const text = await response.text();
@@ -87,7 +111,10 @@ Deno.serve(async (request: Request) => {
     let uid = '';
     if (!scheduler) {
       if (!bearer) return json({ error: 'Sign in required' }, 401);
-      const userResponse = await fetch(url + '/auth/v1/user', { headers: { apikey: serviceKey, Authorization: 'Bearer ' + bearer }, signal: AbortSignal.timeout(15000) });
+      // The session here is a user JWT, so it rides in Authorization.
+      // The apikey beside it is the project's key and is subject to the
+      // same rule as everywhere else: sb_secret_ in apikey only.
+      const userResponse = await fetch(url + '/auth/v1/user', { headers: { ...hlavicky(service), Authorization: 'Bearer ' + bearer }, signal: AbortSignal.timeout(15000) });
       if (!userResponse.ok) return json({ error: 'Invalid session' }, 401);
       uid = (await userResponse.json()).id || '';
       if (!uid || await client(bearer).rpc('je_nas', {}) !== true) return json({ error: 'Workspace access required' }, 403);
@@ -113,6 +140,41 @@ Deno.serve(async (request: Request) => {
     const lovici = accounts.filter((a) => povolene.has(a.id));
     if (!lovici.length) return json({ error: 'No sender account has discovery switched on. Switch hunting on for a sender account in Papayai.' }, 409);
     const targets = scheduler ? lovici : lovici.slice(0, 1);
+    // EDGE LIMITY, stav k 29. zari 2026, jen z oficialni dokumentace
+    // (https://supabase.com/docs/guides/functions/limits, ceteno tenhle den).
+    // V repu je do ted zapsana jen hlavicka "must answer within 150 s", a to
+    // je nepresne, protoze 150 s neni jediny limit a neni ani ten, ktery
+    // tuhle funkci svazuje. Cely seznam:
+    //
+    //   Pamet                     256 MB
+    //   Wall clock (delka workera) Free 150 s, Placen 400 s
+    //   Idle timeout (bez odpovedi) 150 s -> bez odpovedi 504
+    //   CPU cas na request         2 s (nestaci do tohoto, asynchronni I/O se nespocita)
+    //   Velikost funkce            20 MB pres CLI, 5 MB kdyz se bundluje na serveru
+    //   Pocet funkci               Free 100, Pro 1000, Team 2000, Enterprise bez limitu
+    //   Delka zpravy v logu        10 000 znaku
+    //   Logovaci threshold         100 udalosti na 10 s
+    //   Rekurze                    30 requestu na jedno stopovani v okne 60 s
+    //   Vychodni porty             25 a 587 zakazane
+    //   Tajemstvi                  az 100 na projekt, jmeno do 256 znaku, hodnota do 48 KiB,
+    //                             jmeno nesmi zacinat na SUPABASE_
+    //
+    // PROCH ZDE JE 145 S A NE 150
+    //
+    // Toto mereni neni na wall clock, ale na idle timeout, a to je jediny
+    // limit, ktery je 150 s na vsech planech. Placenych 400 s se ho
+    // netyka, takze rezerva 145 s sedi i tam, kde by 400 s dovolilo delsi
+    // beh. Padeset sekund navic neni zbytecnych 5 s marginu: po abortu se
+    // jeste musi ulozit overeny vysledek, ktery proved vraci az po odpovedi
+    // NVIDIA, a bez nej zustane lov bez zaznamu o tom, co vyslo.
+    //
+    // CO SE ZLEMIT NESMI
+    //
+    // CPU 2 s je neni delka behu, ale skutecny cas na procesoru, takze se
+    // sem netyka a vetsi mnozstvi cekani na sit v nem nesedi. 5 MB
+    // serveroveho bundlu je vetsi ohrozeni nez 150 s: worker.js je ted
+    // okolo 165 kB, takze je masova rezerva, ale kazdy novy require v
+    // lihunt/ do nej pribude a karta se nemusi hlidat jinde.
     const controller = new AbortController();
     // Hosted Edge Functions must answer within 150 s. Leave a small margin for
     // persisting the validated result after NVIDIA finishes its response.

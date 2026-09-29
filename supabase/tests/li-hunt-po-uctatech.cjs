@@ -485,7 +485,11 @@ function opakovanyBeh(text) {
  * padem: vypnuty ucet se nesmi objevit ani v jednom rezimu. */
 const EDGE = path.join(__dirname, '..', 'functions', 'li-discovery', 'index.ts');
 function edgeZdroj(zdroj) {
-  return (zdroj === undefined ? fs.readFileSync(EDGE, 'utf8') : zdroj).replace("import { proved, researchPerson } from './worker.js';", '');
+  /* Cely radek s importem, ne presny retezec, viz auth-test.cjs: kdyby
+     index.ts nactel o nejaky dalsi symbol z worker.js, tahle brana by
+     padla na SyntaxError misto toho, aby rikala, co se zmenilo. */
+  return (zdroj === undefined ? fs.readFileSync(EDGE, 'utf8') : zdroj)
+    .replace(/^import\s*\{[^}]*\}\s*from\s*'\.\/worker\.js';\s*$/m, '');
 }
 async function edge(zdroj, { stavy, hlavicka } = {}) {
   const { stripTypeScriptTypes } = require('node:module');
@@ -502,6 +506,10 @@ async function edge(zdroj, { stavy, hlavicka } = {}) {
     Deno: { env: { toObject: () => env }, serve: fn => { handler = fn; } },
     EdgeRuntime: { waitUntil: p => cekajici.push(p) },
     crypto: webcrypto, TextEncoder, TextDecoder, Response, Request, AbortController, AbortSignal, setTimeout, clearTimeout, console,
+    /* Cteni klicu bezi jako skutecny kod lihunt/klic.js, ne jako fixture,
+       aby brana videla, ktera hlavicka se posila pri novem sb_secret_. */
+    klic: require('../../lihunt/klic.js').klic,
+    hlavicky: require('../../lihunt/klic.js').hlavicky,
     proved: async (_db, ucet) => { spustene.push(ucet); return {}; },
     researchPerson: () => {},
     fetch: async (url, options) => {

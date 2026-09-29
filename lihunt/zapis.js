@@ -27,6 +27,12 @@
 const fs = require('fs');
 const path = require('path');
 const { over } = require('./overit');
+/* Cteni sluzebniho klice je v lihunt/klic.js, sdilene s hunterem a edge
+ * funkci. Supabase do konce roku 2026 nahradí klic HUNT_SUPABASE_KLIC
+ * kratkym retezcem sb_secret_, ktery neni JWT a musi jet jen v hlavicce
+ * apikey. Starý klíč je JWT, a proto musí jet v obou. Rozhodnout to tady
+ * znovu by byla druhá kopie pravidla, která by časem odešla jinak. */
+const { klic, hlavicky, SLOVNIK } = require('./klic');
 
 function normaNazvu(s) {
   return String(s || '').trim().toLowerCase()
@@ -62,15 +68,15 @@ function rozdilZapisu(spotreba) {
   };
 }
 
-async function dotaz(url, key, cesta, volba) {
+async function dotaz(url, klic, cesta, volba) {
   let r;
   try {
     r = await fetch(url + cesta, Object.assign({
-      headers: {
-        apikey: key,
-        Authorization: 'Bearer ' + key,
-        'Content-Type': 'application/json'
-      },
+      /* hlavicky() vi, jestli je klic JWT (stary service_role, musi jet
+         v obou hlavickach) nebo ne (novy sb_secret_, jen v apikey).
+         Volalo se to drivejsi rucne a pri novem klici by to poslalo
+         Bearer, ktery server odmitne. */
+      headers: hlavicky(klic),
       /* Timeout 25 s. Stejna hodnota jako sber.js:343 a
          public-http.js:145, kde je to taky nejvyssi pripustny strop
          celeho Lovce, takze sem nejde lepsi. Proc tady: dotaz() je
@@ -93,10 +99,10 @@ async function dotaz(url, key, cesta, volba) {
   return json;
 }
 
-async function stavajici(url, key) {
-  const firmy = await dotaz(url, key,
+async function stavajici(url, klic) {
+  const firmy = await dotaz(url, klic,
     '/rest/v1/li_companies?select=id,name_norm,country,segment&limit=5000');
-  const lide = await dotaz(url, key,
+  const lide = await dotaz(url, klic,
     '/rest/v1/li_leads?select=linkedin_url&limit=5000');
   const znamFirmy = {};
   (Array.isArray(firmy) ? firmy : []).forEach(function (f) {
@@ -110,17 +116,15 @@ async function stavajici(url, key) {
   return { firmy: znamFirmy, profily: znameProfily };
 }
 
-async function vloz(url, key, tabulka, radky) {
+async function vloz(url, klic, tabulka, radky) {
   const VELIKOST = 100;
   for (let i = 0; i < radky.length; i += VELIKOST) {
-    await dotaz(url, key, '/rest/v1/' + tabulka, {
+    await dotaz(url, klic, '/rest/v1/' + tabulka, {
       method: 'POST',
-      headers: {
-        apikey: key,
-        Authorization: 'Bearer ' + key,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal'
-      },
+      /* Hlavicky klicu nesmely byt vypisany znovu. Object.assign v dotaz()
+         slouci presne tohle, takze by klic v druhem hlavickovem objektu
+         prestal existovat a vloz by sel bez nej. */
+      headers: { Prefer: 'return=minimal' },
       body: JSON.stringify(radky.slice(i, i + VELIKOST))
     });
   }
@@ -128,8 +132,8 @@ async function vloz(url, key, tabulka, radky) {
 
 /* Serverova funkce misto vlozu do tabulky. Je to jedina cesta,
    kterou vi, ze prochazi strop. */
-async function rpc(url, key, jmeno, args) {
-  return dotaz(url, key, '/rest/v1/rpc/' + jmeno, {
+async function rpc(url, klic, jmeno, args) {
+  return dotaz(url, klic, '/rest/v1/rpc/' + jmeno, {
     method: 'POST',
     body: JSON.stringify(args)
   });
@@ -151,14 +155,20 @@ async function main() {
     process.exit(1);
   }
   const url = String(process.env.HUNT_SUPABASE_URL || '').trim().replace(/\/+$/, '');
-  const key = String(process.env.HUNT_SUPABASE_KLIC || '').trim();
-  if (!/^https:\/\/[^/]+/i.test(url) || !key) {
-    console.log('ZAPIS overeno, neni kam psat: chybi HUNT_SUPABASE_URL nebo HUNT_SUPABASE_KLIC.');
+  /* Bez klice se pise do prazdna a konci nulou, jako dosud: suchy beh musi
+   * zustat suchy a nesmi spadnout jen proto, ze ho nikdo nenastavil.
+   * Promenna se uz necte primo, protoze vedle HUNT_SUPABASE_KLIC umi
+   * cteni vzit i novy sb_secret_ ze SUPABASE_SECRET_KEYS, a Lov tak
+   * prezije prechod bez zmeny v tomto souboru. */
+  const k = klic(process.env);
+  if (!/^https:\/\/[^/]+/i.test(url) || !k.klic) {
+    console.log('ZAPIS overeno, neni kam psat: chybi HUNT_SUPABASE_URL nebo klic Supabase (' +
+      SLOVNIK + ' nebo HUNT_SUPABASE_KLIC).');
     process.exit(0);
   }
   let zname;
   try {
-    zname = await stavajici(url, key);
+    zname = await stavajici(url, k);
   } catch (e) {
     console.log('ZAPIS stav databaze se nedal precist, koncim kodem 1.');
     process.exit(1);
@@ -204,8 +214,8 @@ async function main() {
     });
   });
   try {
-    if (noveFirmy.length) await vloz(url, key, 'li_companies', noveFirmy);
-    if (noviLide.length) await vloz(url, key, 'li_leads', noviLide);
+    if (noveFirmy.length) await vloz(url, k, 'li_companies', noveFirmy);
+    if (noviLide.length) await vloz(url, k, 'li_leads', noviLide);
   } catch (e) {
     console.log('ZAPIS vlozeni selhalo, koncim kodem 1.');
     process.exit(1);
@@ -248,7 +258,7 @@ async function main() {
         let zbyva = zdroje[d][1];
         while (zbyva > 0) {
           const kus = Math.min(100, zbyva);
-          const vLimitu = await rpc(url, key, 'li_record_search_usage', {
+          const vLimitu = await rpc(url, k, 'li_record_search_usage', {
             usage_account: null,
             usage_source: zdroje[d][0],
             usage_month: String(spotreba.mesic),

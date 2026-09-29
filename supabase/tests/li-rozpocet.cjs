@@ -364,8 +364,14 @@ const MUTACE = [
     t => t.replace("\nnotify pgrst, 'reload schema';", "\ndrop table if exists public.li_search_usage;\nnotify pgrst, 'reload schema';")],
   ['klient pise do tabulky primo', 'beh.js',
     t => t.replace("return client.rpc('li_record_search_usage',{usage_account:account,usage_source:source,usage_month:month,usage_credits:credits});", "return client.vloz('li_search_usage',[{account,source,month,credits}]);")],
+  /* Kotva je retezec `await rpc(url, `, ne cele jmeno promenne s klicem.
+     Promenna se v zapis.js jmenuje jinak, protoze si ji ted bere
+     lihunt/klic.js, ktery vraci celý objekt kvuli hlavickam. Kdyby zde
+     byla napsana hodnota promenne, mutace by prestala fungovat pri
+     jakemkoli prejmenovani a brana by padla s "text vubec nezmenila",
+     coz by vypadalo jako chyba v kodu, ktery vlastne nikdo nemenil. */
   ['zapis.js pise do tabulky primo', 'zapis.js',
-    t => t.replace("const vLimitu = await rpc(url, key, 'li_record_search_usage', {", "const vLimitu = await vloz(url, key, 'li_search_usage', [{account:null,source:zdroje[d][0],month:String(spotreba.mesic),credits:kus}]), true, {")],
+    t => t.replace("await rpc(url, ", "await vloz(url, { klic: null, zpusob: '', jeStary: true }, 'li_search_usage', [{account:null,source:zdroje[d][0],month:String(spotreba.mesic),credits:kus}]), null, {")],
   ['zapis.js posila vetsi kus nez CHECK dovoli', 'zapis.js',
     t => t.replace('const kus = Math.min(100, zbyva);', 'const kus = zbyva;')],
   ['sber.js ma zase mrtvou konstantu', 'sber.js',
