@@ -91,6 +91,16 @@ body.app .datum .klic {
   min-width: 48px;
 }
 
+/* The keyboard-accessible native date input overlays the same hit area.
+   Settings measured 144x26 before this fix, below Apple's 28px minimum,
+   while its adjacent typed field and calendar key already had 48px. */
+body.app .datum .kalendar {
+  top: -13px;
+  bottom: auto;
+  height: 48px;
+  min-height: 48px;
+}
+
 /* The installed PWA uses the operating system safe area from app.css. */
 body.app .view > .screen > .notch {
   display: none !important;
