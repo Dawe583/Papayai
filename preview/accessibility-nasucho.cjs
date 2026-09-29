@@ -1,4 +1,18 @@
-/* Built app accessibility contracts. No network, business persistence, or forced animation finish. */
+/* Built app accessibility contracts. No network, business persistence, or forced animation finish.
+
+   TEXT ENLARGEMENT IS NOT LOCKED, AND THAT IS THE RULE.
+   The first two tests used to REQUIRE `maximum-scale=1` and
+   `user-scalable=no` in the viewport and `touch-action: pan-x pan-y` on
+   the root, and to REQUIRE that a second finger and the WebKit
+   gesture events be cancelled. That is the one sentence Apple puts a
+   number to and rules out, "Ideally, give people the option to enlarge
+   text by at least 200 percent (or 140 percent in watchOS apps)"
+   (accessibility, Vision). The owner picked Apple as the authority for
+   this repository, so the gate now asserts the opposite on all four
+   points. The pinned board, which is a different thing and stays
+   (a drag that starts outside any scroller is still cancelled, test 3),
+   is a preference of the owner, not an Apple rule, and is not
+   asserted here. */
 'use strict';
 const {test,before,after}=require('node:test');
 const assert=require('node:assert/strict');
@@ -24,19 +38,43 @@ async function open(mode='no-preference',mobile=false) {
  await page.waitForTimeout(500);
  return {page,context};
 }
-test('mobile viewport and root touch actions preserve the required pinch ban',async()=>{
+test('mobile viewport and root touch actions leave text enlargement to the browser',async()=>{
  const {page,context}=await open('no-preference',true);try{
  const r=await page.evaluate(()=>({meta:document.querySelector('meta[name=viewport]').content,actions:[document.documentElement,document.body].map(e=>getComputedStyle(e).touchAction)}));
- assert.match(r.meta,/maximum-scale=1/);assert.match(r.meta,/user-scalable=no/);
- for(const action of r.actions)assert.equal(action,'pan-x pan-y');
+ // Apple, accessibility#Vision: "Ideally, give people the option to
+ // enlarge text by at least 200 percent". Tvrzení je o tom, co VIEWPORT
+ // NESMÍ, ne o hodnotě, kterou by brána sama zvolila: dvě set procent
+ // je minimum, strop se nestaví, a minimum-scale=1 je zákaz oddálit,
+ // ne zblížit, takže padá s ním.
+ assert.match(r.meta,/width=device-width/);
+ assert.match(r.meta,/initial-scale=1/);
+ assert.doesNotMatch(r.meta,/user-scalable\s*=\s*no/i);
+ assert.doesNotMatch(r.meta,/minimum-scale/);
+ const strop=/maximum-scale\s*=\s*([\d.]+)/.exec(r.meta);
+ if(strop)assert.ok(Number(strop[1])>=2,'maximum-scale must leave room for 200 percent, measured: '+strop[1]);
+ // app.css u pan-x pan-y píše doslova, že na html to VYPÍNÁ
+ // PŘIBLÍŽENÍ, a Pointer Events počítá průnik hodnot do dokumentu.
+ // Proto se tvrdí obě vrstvy a zakazuje se hodnota, která štípnutí
+ // vyjímá; auto a pan-x pan-y pinch-zoom (tedy manipulation) procházejí.
+ for(const action of r.actions)assert.match(action,/pinch-zoom|auto/,action);
  }finally{await context.close();}
 });
-test('mobile multitouch and WebKit gesture events remain blocked; shell guard remains',async()=>{
+test('mobile multitouch and WebKit gesture events reach the browser; the pinned board guard stays',async()=>{
  const {page,context}=await open('no-preference',true);try{
  const r=await page.evaluate(()=>{
  function move(target,n){const e=new Event('touchmove',{bubbles:true,cancelable:true});Object.defineProperty(e,'touches',{value:Array.from({length:n},()=>({clientX:5,clientY:5}))});target.dispatchEvent(e);return e.defaultPrevented;}
  return{multi:move(document.body,2),single:move(document.body,1),gestures:['gesturestart','gesturechange','gestureend'].map(name=>{const e=new Event(name,{bubbles:true,cancelable:true});document.dispatchEvent(e);return e.defaultPrevented;})};
- });assert.equal(r.multi,true);assert.equal(r.single,true);assert.deepEqual(r.gestures,[true,true,true]);
+ });
+ // Safari řeší štípnutí vlastní řadou gesturestart, gesturechange a
+ // gestureend, která neleží v dotykovém modelu, takže zrušení
+ // touchmove dvěma prsty přiblížení nezabije, ale zrušení těch tří
+ // ano. Kdyby tady zůstalo true, tvrzení v prvním testu by bylo lež.
+ assert.equal(r.multi,false);
+ assert.deepEqual(r.gestures,[false,false,false]);
+ // Připíchnutá deska zůstává a je jiná věc: je to zákaz tahu mimo
+ // rolovací schránku, ne zákaz zvětšení, a je zapsaný
+ // (app.js, ZÁMEK DESKA) jako požadavek vlastníka.
+ assert.equal(r.single,true);
  }finally{await context.close();}
 });
 test('component one-finger controls preserve their existing touch restrictions',async()=>{

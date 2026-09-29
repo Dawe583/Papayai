@@ -1559,7 +1559,24 @@ def sestav_appku(css: str) -> str:
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- VIEWPORT BEZ ZÁMKU ŠKÁLOVÁNÍ. Do vlny 20 tu stálo
+     "minimum-scale=1, maximum-scale=1, user-scalable=no". maximum-scale
+     a user-scalable přímo vyjímají to, co Apple v jediné větě s číslem
+     požaduje: accessibility#Vision "Ideally, give people the option to
+     enlarge text by at least 200 percent (or 140 percent in watchOS
+     apps)". minimum-scale=1 je zákaz oddálit, patří k témuž zámku a
+     brána accessibility ho dnes vyžaduje, aby v meta nebyl, takže
+     odešel s nimi. Zbývá width, počáteční měřítko a viewport-fit=cover,
+     který potřebuje výřez pro plochu u Safe Area.
+
+     POZOR: uvolnění téhle značky samo nestačí. Zámek přiblížení drží
+     ještě app.css (html a body.app nesou touch-action: pan-x pan-y,
+     což podle Pointer Events přiblížení vyjímá) a app.js (touchmove
+     ruší dvěma prsty a gesturestart, gesturechange a gestureend jsou
+     zrušené všechny). Než se 200 procent pisma na iPhonu opravdu
+     ukáže, musí odejít i ty dvě pojistky; viz
+     docs/apple-plans/05-accessibility.md, nález 3.8a. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>%s</title>
 <meta name="description" content="A personal instrument for solo work. Jobs, time, money and notes in one place.">
 <!-- POŘADÍ ROZHODUJE. Prohlížeč bere PRVNÍ theme-color, jehož media
