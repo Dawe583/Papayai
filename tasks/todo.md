@@ -2332,3 +2332,52 @@ nastaveno, žádný commit, push, reset ani checkout neproběhl.
 - **Co NEbylo ověřeno, a je to třeba číst doslova:** celý manifest `node prime/brany.js` nebyl spuštěn, protože předchozí běh stojí na tom, že manifest je přerušený právě na `projdi`; po opravě by šel dál, ale spuštění trvá a nebylo v zadání. `node prime/brany.js odkaz-guard` nebyl spuštěn, jen byl nalezen v manifestu na `prime/brany.js:77`. Chování dvojitého escapování nebylo ověřeno v prohlížeči. Kontrast plováků v Noci nebyl změřen. `docs/09-agent.md`, `hunter/data/*` a `tym/vzorek/odpovedi.js` nebyly opraveny, protože nejsou vlastnictvím tohoto běhu. Tvrzení o širokém rozvržení (`wide layout`) z HEAD nebylo opraveno ani vyloženo, protože padá před oběma opravami.
 
 
+
+
+### Dalsi cast dne, 30. zari 2026, mereni pred sloucim
+
+Zapsano jako mereni, ne jako zaznam o praci. Cisla jsou z vystupu
+prikazu. Zadna rohatka se neprepala, zadne `*_ZNOVU` nebylo nastaveno.
+
+- **Nalez, ktery se neopravil, a je zamerne takto zapsan.**
+  `node preview/apple-gate-material.cjs` exit 1: hlidka B, plochy v
+  obsahove vrstve s vyplni mimo materialovy slovnik, 152; hlidka C,
+  plochy s reliefem, 160. Obema je spolecna prycina: `box-shadow:
+  var(--sk-N) !important` na konkretni plocha, ne tokenu, takze to neni
+  opravitelne prepisem jednoho tokenu. Katalog soucastek vypada jako
+  nejvetsi zdroj a nejvetsi cast jeho nalezu je ukazka, ne ovladac.
+  **Toto neni opravene a neni opravitelne v ramci dne.**
+- **`node preview/apple-gate-layer.cjs` exit 1, tri hlidky:**
+  A, sklo v obsahove vrstve mimo vyjimku, 48 ze 164 mereni;
+  B, obrazovka a mereni bez jedineho kusu skla mimo plochu, 20;
+  C, prechodne ovladani se sklem, ale neaktivovane, 20.
+  Hlidka B rika, ze sklo vypnuto na 20 dvojicich obrazovka a sirka;
+  to je stav nastaveni, ne chyba CSS. Hlidka C je navrch, ktery
+  vypada rekny: sklenene ovladani, ktere nikdo nezapnul.
+- **`node preview/apple-gate-prominence.cjs` exit 0, poprve.**
+  Rohatka byla prazdna, takze brana nic nemerila a padala na tom, ze
+  nezměřená kontrola nic netvrdi. Rohatka ma dnes 80 dvojic
+  obrazovka a sirka s merenymi pocty, zapsanymi postupem mereni.
+  Negativni kontrola cetiri plna tlacitka ve vzoru spocitala, ticha
+  nespocitala. **Je to merena latka, ne cíl.**
+- **`node preview/apple-gate-skle-na-skle.cjs` exit 1 pri nule nalezu.**
+  Nalez skla na skle: 0. Padá jen proto, ze 8 dvojic obrazovka a sirka
+  nema sklo vůbec, takze brana nemela co merit. To je vlastni tvar toho
+  nálezu, ne chyba.
+- **`node prime/brany.js` selhal poprve za tuto vlnu.** Poprve dosahl
+  konce a zabil jej az jeden krok daleko. Drivejsi beh selhal na
+  `projdi` po 273 s a 35 bran za ni vubec nespustilo, vcetne vsech
+  sesti bran Apple a `vzhled`. Toto je primo dukaz, ktery oddil
+  "Zeleny beh pred sloucenim neni zeleny beh po slouceni" predavalo
+  slovy.
+- **`npm test` je poprve zeleny, exit 0, OK light i OK dark.** Ctyri
+  padnuta tvrzeni se rozdelila na tri chyby mereni a jednu skutecnou
+  chybu CSS, vsechny popsané v commitu 93724e1.
+- **`python3 preview/fikce.py` je cervena na cizich souborech mimo
+  `preview/` a je cervena taky pred timto dnem.** Ctyri nalezene
+  adresy, zadna v `index.html` ani v `nahled/index.html`:
+  `docs/09-agent.md:413` `info@firma.cz`, ktery je v repu jako
+  priklad nedostatecnosti, ne jako zaznam; dve v
+  `hunter/data/nasucho-utok.json` a `osloveni-utok.json`, coz jsou
+  zkusebni data Lovu; jedna v `tym/vzorek/odpovedi.js`. Zadny z tech
+  souboru dnesni beh nesahal.
