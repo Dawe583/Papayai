@@ -2680,6 +2680,34 @@ hlavičce toho souboru, jinak si zapíše cizí rozbití jako vlastní normu.
 `li-discovery-sestaveni`. **Žádná z nich dnes neprošla, to se nesmí číst
 jako zelená.**
 
+### Dalsi dávka, 30. září 2026: `shoda`, `skeu`
+
+**`shoda` je zelená, 0, 126 sekund.** Přísná shoda kresby na 402 a 1440
+drží po převodu obsahové vrstvy na materiál.
+
+**`skeu` padá dvakrát na pád prohlížeče, ne na nález.** Poprvé v dávce
+vedle `shody`: `page.waitForTimeout: Page crashed` na
+`preview/skeu-test.js:247`. Podruhé samotná, 76 sekund:
+`page.waitForTimeout: Target page, context or browser has been closed` na
+též řádce. **Před pádem brála na 41 obrazovkách a všechny řádky hlásily
+OK**, tedy nulový přeteč obrazovky, nulový přeteč plochy, nulové
+přetečení prvků a textu. To je stejná vlastnost, kterou ledger už zapisuje
+u `projdi` a `li-worker-contract`: brána v tomhle repu není
+deterministická a padá na zdroj prohlížeče, ne na design.
+
+**JEDNO TVRZENÍ, KTERÉ JSEM SI ŘEKL A NENÍ PRAVDA.** Z řádků `doc=0,
+stage=0, prvky=0, text=0` jsem usoudil, že brána měří prázdnou stránku.
+Není to pravda: to jsou **počty přetečení**, ne počty prvků, a nula u nich
+je přesně to, co má být. Nepoznal jsem význam sloupců, protože jsem si
+je neodkryl. Zapsáno, aby to nezůstalo jako chybný závěr v hlavě.
+
+### Dalsi dávka, 30. září 2026: `grafy`, `soucastky` zelené
+
+Obě zelené, `grafy` za 6,6 s a `soucastky` za 2,0 s. `soucastky` běží
+nad pultem `preview/knihovna.html`, ne nad sestavenou appkou, takže
+zlustý katalog se jí netýká, a to je v souladu s tím, co píše
+`preview/knihovna.html:41-45`: pult do appky nepatří.
+
 ### Co z tohoto oddilu nejde tvrdit
 
 1. **Že je vlna zelená.** Spuštěny byly `material` a `layer`, dvakrát
