@@ -21,6 +21,35 @@ function contrastRatio(foreground, background) {
   return (light + 0.05) / (dark + 0.05);
 }
 
+/* SLOŽENÍ PRŮHLEDNÉHO TOKENU NAD PODKLADEM. Rozhodnutí vlastníka D31,
+   30. září 2026. Brána si dřív vzala hodnotu tokenu jako řetězec z
+   výpočetního stylu a posílala ji do `contrastRatio`, který umí jen
+   hex. `luminance()` na `rgba(69, 88, 108, 0.11)` nevrací chybu, ale
+   nesmysl: `[\da-f]{2}` vytáhne z řetězce dvojice, které v barvě nejsou,
+   a laťka pak vyjde proti nesmyslnému podkladu. Pro `#ffffff` to fungovalo,
+   pro materiál to nefunguje, a `--mat-*` je od 30. září 2026 poloprůhledný
+   výslovně: "By allowing color to pass through from background to
+   foreground, a material establishes visual hierarchy" (HIG, materials).
+
+   Tato funkce neskládá odhad, nechá složit prohlížeč. Drží canvas o
+   velikosti jednoho bodu, vypíše do něj podklad a na něj vrstvu, a
+   přečte výsledný bod. To je stejný postup, jaký používá
+   `preview/check.js` nad vykreslenými pixely, tady nad třemi hodnotami
+   z výpočetního stylu. Laťka 4,5:1 se nemění. */
+async function slozNadPodkladem(page, vrstva, podklad) {
+  return page.evaluate(([v, p]) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 1;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = p;
+    g.fillRect(0, 0, 1, 1);
+    g.fillStyle = v;
+    g.fillRect(0, 0, 1, 1);
+    const d = g.getImageData(0, 0, 1, 1).data;
+    return '#' + [d[0], d[1], d[2]].map(x => x.toString(16).padStart(2, '0')).join('');
+  }, [vrstva, podklad]);
+}
+
 /* LAŤKA VELIKOSTI PÍSMA. Apple, typography: výchozí velikost pro iOS je
    17 bodů a nejmenší, jakou má být text čitelný, je 11 bodů. Měří se
    viditelný text, tedy uzel, který má vlastní obsah: prázdný uzel velikost
@@ -412,15 +441,32 @@ function jePolopruhledne(c, klic) {
       assert.equal(await page.evaluate(() => document.body.classList.contains('plochy')), true);
       assert.equal(await page.evaluate(() => document.body.classList.contains('liquid')), false);
       assert.equal(await page.evaluate(() => document.body.classList.contains('skin-noc')), colorScheme === 'dark');
-      const contrast = await page.evaluate(() => ({
-        foreground: getComputedStyle(document.body).getPropertyValue('--ink-3').trim(),
-        backgrounds: [
-          getComputedStyle(document.body).getPropertyValue('--neu-well').trim(),
-          getComputedStyle(document.body).getPropertyValue('--neu-top').trim()
-        ]
-      }));
-      assert.ok(Math.min(...contrast.backgrounds.map(bg => contrastRatio(contrast.foreground, bg))) >= 4.5,
-        'ink-3 contrast on the darkest well stop must meet 4.5:1: ' + JSON.stringify(contrast));
+      const tokeny = await page.evaluate(() => {
+        const s = getComputedStyle(document.body);
+        const vezmi = t => s.getPropertyValue(t).trim();
+        return {
+          foreground: vezmi('--ink-3'),
+          /* Podklad má dvě vrstvy, ne jednu. `--page` je poloprůhledný
+             materiál a leží na barvě dokumentu, která je jediná neprůhledná
+             vrstva v celém řetězci. Kdyby se složila jen jedna, do
+             výsledku by se dostal průhledný základ canvasu a poměr by byl
+             porovnán s barvou, která na displeji není. */
+          zaklad: getComputedStyle(document.documentElement).backgroundColor,
+          podklad: vezmi('--page'),
+          vrstvy: { studna: vezmi('--neu-well'), vrchol: vezmi('--neu-top') }
+        };
+      });
+      const plnaPodklad = await slozNadPodkladem(page, tokeny.podklad, tokeny.zaklad);
+      const merene = {};
+      for (const [klic, hodnota] of Object.entries(tokeny.vrstvy)) {
+        merene[klic] = await slozNadPodkladem(page, hodnota, plnaPodklad);
+      }
+      const pomer = Object.fromEntries(
+        Object.entries(merene).map(([k, v]) => [k, contrastRatio(tokeny.foreground, v)]));
+      assert.ok(Math.min(...Object.values(pomer)) >= 4.5,
+        'ink-3 contrast on the darkest well stop must meet 4.5:1 against the '
+        + 'COMPOSITED backdrop, not against the raw token: '
+        + JSON.stringify({ ...tokeny, slozene: merene, pomer }));
       await zadniVelikostPisma(page, 'Úvod, ' + colorScheme);
       if (colorScheme === 'dark') {
         await page.evaluate(() => Etalon.app.jdi('nastaveni'));

@@ -598,6 +598,14 @@ body.app.plochy.plochy {
    textu pod laťkou a 5 mačkání textu. Těch 99 patří do cizích změn
    v pracovním stromi, ne do dnešní vlny. */
 
+body.app.plochy.plochy {
+  --neu-bg: var(--mat-ultrathin);
+  --neu-povrch: var(--mat-regular);
+  --neu-top: var(--mat-thick);
+  --neu-bottom: var(--mat-regular);
+  --neu-well: var(--mat-fill-1);
+  --neu-povrch-2: var(--mat-thin);
+}
 body.plochy.plochy .screen .stage :is(.lbl, .head-line):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka))) {
   background: transparent !important;
   box-shadow: none !important;

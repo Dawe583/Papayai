@@ -624,3 +624,64 @@ repu není. Mění geometrii 31 obrazovek a rozbija `shoda`, `mezery`,
 `kompozice`, `grafy`, `console-design` a možná `ux-states`, takže nesmí
 klouznout pred kroky 1 az 4 téhož planu. Zapsáno jako rozhodnutí, ne jako
 provedená práce.
+
+## D31. Brana `vzhled` slozi pruhledne tokeny nad podkladem (30. zari 2026)
+
+Rozhodnuto. `--mat-*` zustava pruhledny, protoze material, ktery
+nepropousti, neni material. Meni se brana, ne system.
+
+CO BYLO SPATNE. `preview/vzhled-test.js` si bral hodnotu `--ink-3` a
+hodnoty `--neu-well` a `--neu-top` jako retezec z vypocetniho stylu a
+posilal ji do `contrastRatio`, ktery umi jen hex (`preview/vzhled-test.js:13`).
+`luminance()` na `rgba(69, 88, 108, 0.11)` nevraci chybu, ale nesmysl:
+`[\da-f]{2}` vytahne z retezce dvojice, ktere v barve nejsou, a latka pak
+vyjde proti nesmyslnemu podkladu. Pro nepruhledne barvy to fungovalo, pro
+material to fungovat nema. "By allowing color to pass through from
+background to foreground, a material establishes visual hierarchy"
+(HIG, materials).
+
+ROZHODNUTI. `slozNadPodkladem()` necha slozit podklad a vrstvu
+prohlizeč na canvasu o jednom bodu a precte vysledny pixel. Podklad ma
+dvě vrstvy, ne jednu: `--page` je pruhledny material a lezi na barve
+dokumentu, ktera je jedina nepruhledna vrstva v celem retezci. Kdyby se
+slozila jen jedna, do vysledku by se dostal pruhledny zaklad canvasu a
+pomer by byl porovnan s barvou, ktera na displeji neni. **Latka 4,5:1 se
+nemeni.**
+
+DUSLEDEK. Hlidka B brany `material` jde ze 124 na 38 mereni, viz
+`tasks/todo.md`, oddil "Treti zamek".
+
+## D32. Odznak na dlazdici, ne na zalozce (30. zari 2026)
+
+Rozhodnuto, zavira bod 1 z D22. Odznak, ktery nese pocet nebo stav,
+sedi na dlazdici. Zalozka ma vyssi hierarchickou vazu a odznak na ni se
+schova pod popisek.
+
+Papayai je monochromaticka kuze (D28), takze odznak musi mit tvar nebo
+znacku vedle barvy: "Avoid relying solely on color to differentiate between
+objects, indicate interactivity, or communicate essential information."
+(HIG, color)
+
+## D33. Index vypisuje odvozene pocet obrazovek (30. zari 2026)
+
+Rozhodnuto, zavira D23. Je pravda 41, protoze 41 je to, co uzivatel muze
+otevrit. V `preview/screens/13-nastaveni.html:1196` ale bylo `22 screens`,
+zbytek cisla doplnuje `D.kusy(a.pocetObrazovek(), 'screen')` v
+`preview/moduly/50-system.js:1385`.
+
+**Proto cislo ze znacely ven.** Odvozene cislo patri do kodu, ne do
+znacky: tvrda hodnota ve znacce lhala jeste pred tim, nez se appka
+nacela, a po smazani katalogu podle D27 by lhala znovu a jine cislo.
+
+## D24. Ikona zustava plochy raster (30. zari 2026)
+
+Rozhodnuto, zavira D24. Duvod pro vrstvenou ikonu v Icon Composer byl
+podle sameho zapisu v tomhle souboru systemove Liquid Glass efekty, a
+D14 s D26 Liquid Glass z `main` odvadi. Tym duvod zeslabnul a vyhodu,
+ktera by zbyla, je prace v jinem dodavateli.
+
+FAKTA, KTERA TIM NENI POTREBA MERIT ZNOVU: SHA-256 vsech jedenacti
+polozek v `Contents.json` dava jen osm ruznych hodnot, tedy rucne
+zmensena sada misto jednoho vektoru, a deset mac souboru je predem
+vymaskovanych, pruhlednych je 35,42 procenta platna
+(`docs/apple-plans/11-remaining-sections.md`).

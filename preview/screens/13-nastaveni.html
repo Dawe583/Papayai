@@ -1193,7 +1193,15 @@
         <button class="cesta sk-klavesa" data-go="rejstrik">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h7v7h-7z"/><path d="M13.5 3.5h7v7h-7z"/><path d="M3.5 13.5h7v7h-7z"/><path d="M13.5 13.5h7v7h-7z"/></svg>
           <span class="lbl">Index</span>
-          <span class="stav" data-p="rejstrikPod">22 screens</span>
+          <!-- Žádné číslo v značce. D33, 30. září 2026: tady bylo
+               `22 screens` a registrace v preview/build.py má 41
+               obrazovek. Číslo sem doplní `D.kusy(a.pocetObrazovek(),
+               'screen')` v preview/moduly/50-system.js:1385, takže
+               značka s tvrdou hodnotou byla lhát ještě před tím, než
+               se appka načetla, a po smazání katalogu podle D27 by
+               lhala znovu. Odvozené číslo patří do kódu, ne do
+               značky. -->
+          <span class="stav" data-p="rejstrikPod"></span>
         </button>
       </div>
 
@@ -1218,7 +1226,12 @@
           </label>
         </div>
         <div class="q-dialog-pata">
-          <button class="q-btn holy" data-akce="zrus">Back</button>
+          <!-- Cancel, ne Back. Apple, alerts: "If there's a destructive
+               action, include a Cancel button to give people a clear,
+               safe way to avoid the action." Zrušení tady není návrat
+               v hierarchii (toolbars), je to vyjití z dialogu beze
+               změny. Tlačítko zůstává q-btn holy, tedy vedlejší. -->
+          <button class="q-btn holy" data-akce="zrus">Cancel</button>
           <!-- DRŽENÍ MÍSTO ŤUKNUTÍ, druhá vlna (Kokonut UI hold-button,
                knihovna.css q-btn.drzeni, západka P.drzeni v pohyb.js).
                Táž značka jako v dialogu na obrazovce Data, protože

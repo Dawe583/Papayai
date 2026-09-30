@@ -2708,6 +2708,41 @@ nad pultem `preview/knihovna.html`, ne nad sestavenou appkou, takže
 zlustý katalog se jí netýká, a to je v souladu s tím, co píše
 `preview/knihovna.html:41-45`: pult do appky nepatří.
 
+### Čtyři rozhodnutí vlastníka po měření, 30. září 2026
+
+Zapsaná v `docs/rebuild/decisions.md` jako D31, D32, D33 a D24.
+
+**D31 je rozhodnutí, které otevřelo 86 měření.** Brána `vzhled` si
+brala hodnoty tokenů jako řetězec z výpočetního stylu a posílala je do
+`contrastRatio`, který umí jen hex (`preview/vzhled-test.js:13`), takže
+`luminance()` na `rgba(...)` vytáhla dvojice, které v té barvě nejsou, a
+laťka vyšla proti nesmyslu. Teď skládá podklad a vrstvu prohlížeč na
+canvasu o jednom bodu a čte výsledný pixel.
+
+**První běh po té opravě ukázal druhý pád, který není vůbec tady.** Tvrzení
+o `ink-3` už prochází, a padá až `preview/vzhled-test.js:636`:
+"sklo složené na pozadí se od pozadí nesmí lišit o méně než 8 jednotek
+RGB, jinak je přepínač zapnutý a sklo stejně nevidět", naměřeno 0. To
+je pravda o barvě zapnutého přepínače: `--akcent` je neprůhledný, takže
+pod sklem není co rozostřovat. **Rozhodnutí o tom, jak má zapnutý
+přepínač vypadat, není zapsané a je věc pro vlastníka**: buď
+akcentová výplň přejde na polopruhledné barvení skla, jak to HIG dovoluje
+("consider tinting the glass"), nebo toto tvrzení brány padá, protože u
+neprůhledné výplně není sklo vidět z podstaty věci, ne kvůli chybě.
+Zapsáno, protože brána bez toho nedojde do zelena a kazda dalsi vlna
+narazi na stejnou vec.
+
+**D33 je hotovo udelane a je to jedna vec.** Číslo `22 screens` je pryč
+ze značky; zbytek doplnuje kód, ktery pocet spocita
+(`preview/moduly/50-system.js:1385`). Odvozene cislo patri do kodu, ne do
+znacky, jinak by lhalo znovu po kazdem smazani obrazovky.
+
+**D32 je zapsane a neprovedene.** Odznak na dlaždici místo na záložce
+vyžaduje najít součástku, která dnes odznak na záložce nese, a to je práce
+na komponentě, ne na značce.
+
+**D24 je zavrena bez zmeny.** Ikona je plochý raster a zůstává jím.
+
 ### Co z tohoto oddilu nejde tvrdit
 
 1. **Že je vlna zelená.** Spuštěny byly `material` a `layer`, dvakrát
