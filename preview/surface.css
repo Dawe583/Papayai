@@ -49,12 +49,26 @@ body.plochy {
   --varovani-tich-tuz: #68440c;
   --sk-ryt-barva: transparent;
   --sk-lis: none;
-  --sk-1: 1px 2px 3px -1px rgba(28,28,28,0.12),2px 5px 12px -5px rgba(28,28,28,0.12),inset 0 1px 0 rgba(255,255,255,0.9);
-  --sk-2: 1px 2px 3px -1px rgba(28,28,28,0.16),3px 7px 16px -6px rgba(28,28,28,0.16),inset 0 1px 0 rgba(255,255,255,0.95);
-  --sk-3: 2px 3px 5px -2px rgba(28,28,28,0.14),5px 12px 24px -10px rgba(28,28,28,0.18),inset 0 1px 0 rgba(255,255,255,0.9);
-  --sk-4: 2px 4px 8px -3px rgba(28,28,28,0.16),8px 20px 40px -14px rgba(28,28,28,0.24),inset 0 1px 0 rgba(255,255,255,0.9);
-  --sk-v: inset 1px 2px 4px rgba(28,28,28,0.1),inset 0 1px 1px rgba(28,28,28,0.08),0 1px 0 rgba(255,255,255,0.85);
-  --sk-s: inset 1px 2px 4px rgba(28,28,28,0.16),inset 0 1px 1px rgba(28,28,28,0.12);
+  /* ŽEBŘÍK BEZ RELIÉFU (D26). Každý stupeň dřív nesl i vnitřní vrstvu
+     `inset 0 1px 0 rgba(255,255,255,...)`, tedy bílý skos na horní hraně.
+     Ten je reliéf: hlídka C brány material pro každou plochu obsahové
+     vrstvy hledá ve VYPOČTENÉM stínu slovo inset
+     (preview/apple-gate-material.cjs:138). Vnější vrstvy zůstávají, protože
+     stín je elevace, nikoli materiál (komentář u .lg-card,
+     preview/design-system.css:397). Hodnoty jsou jen ty vnější, jinak
+     stejné, žádná nová.
+
+     --sk-v (vryp) a --sk-s (stisk) mají naopak jen vnitřní vrstvy a žádnou
+     vnější, takže po odchodu reliéfu není z čeho čerpat: oba `none`.
+     Vryp není nic jiného než znak zapuštění (viz oddíl ŽEBŘÍK ELEVACE
+     v preview/etalon.css:6318) a stisk je posun, ne propad (viz
+     preview/neu.css:289-293). */
+  --sk-1: 1px 2px 3px -1px rgba(28,28,28,0.12),2px 5px 12px -5px rgba(28,28,28,0.12);
+  --sk-2: 1px 2px 3px -1px rgba(28,28,28,0.16),3px 7px 16px -6px rgba(28,28,28,0.16);
+  --sk-3: 2px 3px 5px -2px rgba(28,28,28,0.14),5px 12px 24px -10px rgba(28,28,28,0.18);
+  --sk-4: 2px 4px 8px -3px rgba(28,28,28,0.16),8px 20px 40px -14px rgba(28,28,28,0.24);
+  --sk-v: none;
+  --sk-s: none;
 }
 
 body.plochy.skin-noc {
@@ -97,12 +111,15 @@ body.plochy.skin-noc {
   --akcent-tich: #464646;
   --akcent-tich-tuz: #e1e1e1;
   --varovani-tich-tuz: #fbdba7;
-  --sk-1: 1px 2px 3px -1px rgba(0,0,0,0.28),2px 5px 12px -5px rgba(0,0,0,0.22),inset 0 1px 0 rgba(255,255,255,0.08);
-  --sk-2: 1px 2px 3px -1px rgba(0,0,0,0.32),3px 7px 16px -6px rgba(0,0,0,0.28),inset 0 1px 0 rgba(255,255,255,0.1);
-  --sk-3: 2px 3px 5px -2px rgba(0,0,0,0.3),5px 12px 24px -10px rgba(0,0,0,0.32),inset 0 1px 0 rgba(255,255,255,0.08);
-  --sk-4: 2px 4px 8px -3px rgba(0,0,0,0.32),8px 20px 40px -14px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.1);
-  --sk-v: inset 1px 2px 4px rgba(0,0,0,0.25),inset 0 1px 1px rgba(0,0,0,0.2),0 1px 0 rgba(255,255,255,0.06);
-  --sk-s: inset 1px 2px 4px rgba(0,0,0,0.32),inset 0 1px 1px rgba(0,0,0,0.22);
+  /* Totéž co ve dne (viz žebřík výš): jen vnější vrstvy, --sk-v a --sk-s
+     `none`. V noci se bílý skos čte jako vnější náběžek na tmavé zemi,
+     takže jeho odchod je v noci zřetelnější než ve dne. */
+  --sk-1: 1px 2px 3px -1px rgba(0,0,0,0.28),2px 5px 12px -5px rgba(0,0,0,0.22);
+  --sk-2: 1px 2px 3px -1px rgba(0,0,0,0.32),3px 7px 16px -6px rgba(0,0,0,0.28);
+  --sk-3: 2px 3px 5px -2px rgba(0,0,0,0.3),5px 12px 24px -10px rgba(0,0,0,0.32);
+  --sk-4: 2px 4px 8px -3px rgba(0,0,0,0.32),8px 20px 40px -14px rgba(0,0,0,0.4);
+  --sk-v: none;
+  --sk-s: none;
 }
 
 /* Quiet instrument. The shared finish is loaded after screen geometry.
@@ -224,7 +241,14 @@ body.plochy.plochy .q-alert {
 }
 body.plochy .q-alert .znak { color: var(--ink); }
 
-/* A short upper-left highlight gives the controls a tactile edge. */
+/* Reliéf z kůže plochy odchází. Dřív tady stál vnější kontaktní stín
+   0 1px 2px a nad ním inset 0 1px 0, tedy bílý vnitřní skos. Inset
+   vrstva je přesně to, co hlídka C brány material počítá jako reliéf
+   (preview/apple-gate-material.cjs:138). Zůstává jen vnější vrh,
+   protože stín je elevace, nikoli materiál (komentář u .lg-card,
+   preview/design-system.css:397). Hranu tlačítka nese --mat-separator,
+   který sem staví preview/neu.css:167 váhou 0,3,1 a později v sestavení,
+   takže tenhle zápis hranu nepřepisuje. */
 body.plochy.plochy :is(.q-btn, .pill) {
   font-size: 13px;
   font-weight: 500;
@@ -233,7 +257,7 @@ body.plochy.plochy :is(.q-btn, .pill) {
   min-height: 40px;
   background: var(--sk-ovladac);
   border: 1px solid var(--surface-line);
-  box-shadow: 0 1px 2px #00000012, inset 0 1px 0 #ffffff40 !important;
+  box-shadow: 0 1px 2px #00000012 !important;
   color: var(--ink);
 }
 body.plochy.plochy :is(.q-btn.plny, .q-btn.akcent, .pill.solid, .q-fab) {
@@ -247,18 +271,29 @@ body.plochy.plochy :is(.q-btn.tichy, .q-btn.text, .pill.ghost) {
   border-color: transparent;
   box-shadow: none !important;
 }
+/* Vryp --sk-v odchází z kůže plochy. Token už nenese vlastní recept:
+   přebírá ho --neu-in z preview/neu.css:37 a to jsou tři inset vrstvy
+   bez jediné vnější, tedy čistý reliéf. Hranu skupiny nese
+   --mat-separator z preview/neu.css:160; ten má váhu 0,2,1 proti 0,3,1
+   tady, takže se mu tenhle zápis do hrany neplete. */
 body.plochy.plochy :is(.seg, .q-segmenty, .volic) {
   border-radius: 8px;
   text-transform: none;
   letter-spacing: 0;
-  box-shadow: var(--sk-v) !important;
+  box-shadow: none !important;
 }
 body.plochy.plochy .seg { font-size: 12px; }
+/* Vrypované pole je reliéf: inset 0 1px 2px je vnitřní stín a hlídka C
+   brány material jej počítá (preview/apple-gate-material.cjs:138).
+   Pole v obsahové vrstvě nese výplň a hranu, ne vryp, přesně jak je
+   píše preview/neu.css:159-160 a .lg-input v preview/design-system.css:448.
+   Tento zápis má váhu 0,3,1 proti 0,2,1 v neu.css, takže bez přepisu
+   těchto tří řádků by dál přebíjel materiál vrstvy. */
 body.plochy.plochy :is(.q-pole-vstup, .groove, .q-select, .q-hledani) {
   border-radius: 8px;
-  background: var(--sk-vryp-plocha);
-  border: 1px solid var(--surface-line);
-  box-shadow: inset 0 1px 2px #0000000c !important;
+  background: var(--mat-fill-1);
+  border: 1px solid var(--mat-separator);
+  box-shadow: none !important;
   color: var(--ink);
 }
 body.plochy.plochy .q-pole-popisek { font-family: var(--surface-sans); }
@@ -267,7 +302,10 @@ body.plochy.plochy .q-psaci-pole-vstup { border-radius: 0; box-shadow: none !imp
 body.plochy :is(button, a, input, textarea, select, [tabindex]):focus-visible {
   outline: 2px solid var(--ink); outline-offset: 3px;
 }
-body.plochy.plochy :is(.q-btn, .pill):active { transform: translateY(1px); box-shadow: var(--sk-s) !important; }
+/* Stisk není vpadlý stín. --sk-s se tu přebírá z --neu-in
+   (preview/neu.css:37), což jsou tři inset vrstvy, tedy reliéf.
+   Odpověď na stisk je posun, jak píše preview/neu.css:293. */
+body.plochy.plochy :is(.q-btn, .pill):active { transform: translateY(1px); box-shadow: none !important; }
 @media (hover: hover) {
   body.plochy.plochy :is(.list > .row[data-go], .q-polozka.klik, .q-btn.tichy, .pill.ghost):hover {
     background: var(--surface-hover);
@@ -392,7 +430,45 @@ body.plochy.plochy .q-segmenty-jezdec {
   background: var(--sk-plocha);
 }
 
-body.plochy { --sk-1: none; }
+/* POSLEDNÍ ZÁMEK NA ŽEBŘÍK. Zápis výš (body.plochy, váha 0,1,1) nestačí:
+   preview/neu.css:37 přesměrovává všech šest tokenů na --neu-out, --neu-key,
+   --neu-float a --neu-in, tedy na recepty, které mají inset vrstvu
+   (neu.css:41-44), a stojí pod zdvojenou `body.skin-den.skin-den` (váha 0,2,1)
+   POZDĚJI ve sestavení. Bez tohoto zámku by se žebřík vrátil k reliéfu
+   právě v kůži, kterou má tato vlna zrovna čistit, a hlídka C brány
+   material by počítala stejný vryp znovu.
+
+   Zámek je na `body.app.plochy.plochy`, tedy 0,3,1: třída app je na body
+   trvale (preview/build.py:1610) a zdvojená plochy je zde idiom tohoto
+   souboru. Váha 0,3,1 je těžší než onen blok v neu.css; 0,2,1 by s ním
+   byla remíza a prohrál by na pořadí, protože neu.css chodí v balíku
+   později. Bez téhle převahy by se žebřík vrátil k reliéfu.
+   Hodnoty jsou doslova žebřík výš, jen bez vnitřních vrstev: vnější vrh,
+   tedy elevace, kterou design-system.css:397 u .lg-card výslovně dovoluje,
+   zůstává a odchází jen reliéf. --sk-v a --sk-s jsou `none`, protože mají
+   jen vnitřní vrstvy: vryp je po odchodu reliéfu prázdný a stisk je posun
+   (preview/neu.css:289-293).
+
+   ŽEBŘÍK V ETALONU (preview/etalon.css:6325 a 6503) zůstává beze změny:
+   je to mrtvý zápis, přebitý už týmž `body.plochy` z tohoto souboru,
+   který v balíku chodí později. */
+body.app.plochy.plochy {
+  --sk-1: 1px 2px 3px -1px rgba(28,28,28,0.12),2px 5px 12px -5px rgba(28,28,28,0.12);
+  --sk-2: 1px 2px 3px -1px rgba(28,28,28,0.16),3px 7px 16px -6px rgba(28,28,28,0.16);
+  --sk-3: 2px 3px 5px -2px rgba(28,28,28,0.14),5px 12px 24px -10px rgba(28,28,28,0.18);
+  --sk-4: 2px 4px 8px -3px rgba(28,28,28,0.16),8px 20px 40px -14px rgba(28,28,28,0.24);
+  --sk-v: none;
+  --sk-s: none;
+}
+/* Noc: tatáž hodnota, jen noční barvy ze žebříku výš. */
+body.app.plochy.plochy.skin-noc {
+  --sk-1: 1px 2px 3px -1px rgba(0,0,0,0.28),2px 5px 12px -5px rgba(0,0,0,0.22);
+  --sk-2: 1px 2px 3px -1px rgba(0,0,0,0.32),3px 7px 16px -6px rgba(0,0,0,0.28);
+  --sk-3: 2px 3px 5px -2px rgba(0,0,0,0.3),5px 12px 24px -10px rgba(0,0,0,0.32);
+  --sk-4: 2px 4px 8px -3px rgba(0,0,0,0.32),8px 20px 40px -14px rgba(0,0,0,0.4);
+  --sk-v: none;
+  --sk-s: none;
+}
 body.plochy.plochy .screen .stage :is(.lbl, .head-line):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka))) {
   background: transparent !important;
   box-shadow: none !important;

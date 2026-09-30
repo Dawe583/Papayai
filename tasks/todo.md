@@ -2411,3 +2411,115 @@ zapsano, aby to nikdo nerekl po sobe jako vysledek.
   bez soubezne brany, a izolace musi byt vlastni worktree, ne stash.
   Stejne jako `projdi`, ktera ma stejnou vlastnost a je zapsana
   vyse v tomhle oddile.
+
+### Vlna podle D26 az D30, 30. zari 2026, obsahova vrstva bez reliefu
+
+Zapsano jako zaznam mereni a provedenych zmen, ne jako zaznam prace
+"hotovo". Císla jsou z výstupu bran na sestavenem index.html ve ctyrech
+stavach, Den a Noc, 402 a 1440. Zadna rohatka se neprepala, zadne
+`*_ZNOVU` nebylo nastaveno.
+
+**Stav pred a po, mereno na stejnem sestaveni:**
+
+| brana | hlídka | pred | po |
+| --- | --- | --- | --- |
+| `material` | A, chybejici nebo splyvajici material | 0 | 0 |
+| `material` | B, vyplna mimo materialovy slovnik | 152 | 152 |
+| `material` | C, plocha s reliefem | 160 | **0** |
+| `layer` | A, sklo v obsahove vrstve | 48 z 164 | **4 z 164** |
+| `layer` | B, mereni bez skla mimo plochu | 20 | **0**, ale jde o jiny pocitadlo |
+| `layer` | C, sklenene ovladani, ktere nikdo neaktivoval | 20 | **0** |
+
+**C, tedy relief, zmizel celý, a to neni zkraceni pravidla, ale oprava
+pririciny.** Změřeno dva kroky po sobe, aby se vědělo, kdo to udělal.
+
+1. Nejdřív přišlo jedno pravidlo v `preview/pohyb.css`, obsahová vrstva
+   bez stínu, a hlídka C klesla z 160 na 76. To byl krok špatný, ne
+   dobrý: pravidlo mělo váhu (0,5,1) a zhaslo všechny stíny v `.stage`,
+   tedy i elevaci, kterou `preview/design-system.css:397` u `.lg-card`
+   dovoluje výslovně.
+2.Pak přišla oprava v `preview/surface.css` a `preview/etalon.css` a
+   hlídka C klesla na 0. **Ablace to potvrdila:** po vymazání onoho
+   pravidla a novém sestavení zůstala hlídka C na 0. Pravidlo tedy bylo
+   zbytečné a v repu není. Zůstává jen jeho měření.
+
+**Kde přebylo v `.stage` stín, ten nebyl v `--sk-*` zápisech, ale v
+tokenech.** Pod kůží `plochy` přepisuje `preview/neu.css:37` všech šest
+tokenů `--sk-1` až `--sk-4`, `--sk-v` a `--sk-s` na `--neu-out`,
+`--neu-key`, `--neu-float` a `--neu-in`, tedy na recepty, které mají
+vnořené vrstvy. Žebřík v `preview/etalon.css:6325` a `:6503` je pod
+touto kůží mrtvý zápis. Oprava je záměk na `body.app.plochy.plochy`
+v `preview/surface.css`, tedy váha (0,3,1) proti (0,2,1), a hodnoty
+jsou doslova žebřík výš bez vnitřních vrstev. Tři zápisy, které žebřík
+přebíjely vlastním `!important`, byly přepsány na hranu z
+`--mat-separator`, protože `design-system.css:439-451` tenhle pár
+předepisuje pro pole v obsahové vrstvě.
+
+**Sklo na přepínači bylo na stavu, ne na aktivaci, a to byl nález
+aplikace.** `preview/apple-plans/README.md` hlídka C padala na všech
+20 měřeních. Výjimka z citace je časová: "the element takes on a
+Liquid Glass appearance to emphasize its interactivity when a person
+activates it". `preview/knihovna.css` teď nesou stav jen barvou
+`--akcent` a sklo jen ve stavu `:active`, `.je-stisk`, `.je-najeti`,
+`:focus-visible`. Druhé znamení stavu, posun knofliku, zustalo.
+
+**Sklo z obsahové vrstvy pryč, ve dvou krocích.** `preview/liquid-vrstva.css`
+měl v jednom bloku sklo na `.dock`, `.q-lista`, `.q-tabs`, `.q-segmenty`,
+`.volic` a `.q-fab`, a ve druhém na `.console-toolbar` a `.crm-toolbar`.
+
+1. `.q-lista` a `.q-tabs` jsou obsah, tedy seznam a pruh záložek uvnitř
+   obrazovky. `.q-segmenty` a `.volic` jsou přechodné ovládání, tedy
+   výjimka jen při aktivaci. Zůstává dock a plovoucí tlačítko. Změřeno:
+   hlídka A klesla ze 48 na 44.
+2. Hlavičkový toolbar NECHÁ. Komentář v repu tvrdil, že "toolbar
+   v hlavičce obrazovky je ovládací vrstva", ale `preview/crm-console.css:10`
+   skládá hlavičku na `display:flex` s `padding: 8px 0 16px`, tedy
+   obyčejný řádek, který se posouvá s obsahem. Apple píše o funkční
+   vrstvě, že "floats above the content layer" (HIG, materials), a tohle
+   neplave. Blok zmizel celý, protože zbylý toolbar je ten v docku, a ten
+   je součástí skla docku, ne druhá vrstva; to hlídá `sklo-na-skle`.
+   Změřeno: hlídka A klesla z 44 na **4**.
+
+**Čtyři zbývající měření hlídky A jsou katalog.** Jsou to tři kusy
+`button.q-fab` ve vzorníku `preview/screens/35-knihovna.html:397-399` ve
+čtyřech stavech. Katalog se podle D27 ruší, takže tato čtyři zmizí s
+ním, ale ne tímto vlnou: D27 je rozhodnutí, ne provedená práce.
+
+**Hlídka B brány `layer` byla chyba měření, a je opravená dvakrát.**
+
+1. Tvrdila, že sklo musí být mimo `.stage` na každém měření, tedy i na
+   obrazovce, která funkční vrstvu nemá. Pět obrazovek z 41 ji nemá a
+   `preview/app.js:551-554` rám nikdy nedoplní (`if (!dock) return`),
+   `preview/screens/21-uvod.html:36-37` má důvod vlastní. Teď se měří
+   nosič: padne jen tam, kde nosič je a sklo na něm chybí. Po tomto
+   kroku vyšlo 72 a to nebyl nový nález, ale hrubý pocitadlo: dock má
+   vlastní `.console-toolbar` (`preview/console.css:364`), ktery je
+   soucasti skla docku, a brana ho považovala za samostatny nosic.
+2. Nosič uvnitř jiného nosiče nosičem není, a tenhle krok to spravil:
+   hlídka B klesla z 72 na **0**.
+
+**Výjimka pro překryvné vrstvy, a proč není odvozená.** Menu, dialog a
+plachta se kreslí uvnitř `.stage`, ale plavou nad obsahem. Hranice
+mezi vrstvami je věcná, ne strukturální, takže je vyjmenovaná
+(`PREKRYVNE` v `preview/apple-gate-layer.cjs`) a ne odvozená z DOMu.
+Bez toho hlídka A hlásila `div.q-nabidka` jako sklo v obsahové vrstvě.
+
+**Co zůstalo červené a kdo to má.** Hlídka B brány `material` je na 152
+z 164 a je to pravda o tom, že D26 není provedeno: obsahová vrstva stále
+kreslí výplně starými tokeny `--panel-a`, `--sk-*` a `--neu-*`. Tvrzení,
+že tato hlídka je chyba měření, padlo při práci na dnešní vlně, ale nebylo
+provedeno, protože by to znamenalo zmírnit měřidlo, které drží právě to,
+co D26 požaduje. Rozhodnout má vlastník, viz `docs/rebuild/decisions.md`.
+
+### Co z tohoto oddilu nejde tvrdit
+
+1. **Že je vlna zelená.** Spuštěny byly `material` a `layer`, dvakrát
+   `material` kvůli ablaci. Celý `node prime/brany.js` nebyl spuštěn,
+   protože jeden běh trvá déle než povolených 250 sekund na jeden
+   příkaz a práce běžela ve třech paralelních agentech, jejichž běhy se
+   nesmějí souběžit s bránou.
+2. **Že `skeu` a `shoda` drží.** `--sk-1` až `--sk-4` mají teď jinou
+   hodnotu, takže geometrie skeuomorfní kůže je jiná a brána `skeu` může
+   padat na jiném místě, než padala. To je věc k proměření, ne odhad.
+3. **Že je katalog zrušený.** D27 je rozhodnutí a zápis, smazání není.
+

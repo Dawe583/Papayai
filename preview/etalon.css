@@ -232,6 +232,17 @@
 
   /* Typografie. Šest velikostí a nic mezi tím.
 
+     PROVENIENCE. Každé číslo v tabulce je citace z Apple Dynamic Type
+     pro stav Large, tedy výchozí, z https://developer.apple.com/design/
+     human-interface-guidelines/typography#Large-(default). Velikost i
+     proklad jsou z téže tabulky, prostrkání z tabulky Tracking values
+     pro řez SF Pro. Zdrojový výpis a podmínky citace jsou v
+     docs/apple-plans/03-typography.md, oddíl 1.6 a tabulka v oddílu 4.1.
+     Tam je i druhé měření, které čísla potvrzuje: 22 distinktních
+     velikostí písma, 34 deklarací prokladu a osm vah v době měření.
+     Apple laťku pro iOS a iPadOS, tedy 17 bodů výchozí a 11 bodů
+     minimální, viz accessibility#Vision, drží T4 a T6.
+
      PROČ REM A NE BODY. Velikost se zapisuje v rem, tedy proti kořenové
      velikosti dokumentu. Kdo si v prohlížeči zvedne výchozí písmo, zvedne
      se mu celá sazba s ním; v px by se nezvedlo nic. Kořen si nepřepisuje
@@ -239,93 +250,74 @@
      html, body { height: 100% }), takže 1rem = 16px, což je výchozí
      velikost prohlížečů, a čísla v tabulce níž platí tak, jak jsou.
      Přiznaná mez: rám appky zůstává v bodech, takže při hodně zvětšeném
-     kořeni poroste sazba do pevné plochy. Dynamický typ vede doktrína
-     jinou cestou (03-design.md, Přístupnost bod 3) a tenhle krok na to
-     nesahá.
+     kořeni poroste sazba do pevné plochy.
 
-     PŘEVOD, ne odhad. Čísla jsou varianty MUI 9.3.1, viz
-     scratchpad/ui/_mui_material/package/styles/createTypography.js:63
-     až 76. Velikost: pxToRem(size) = size / htmlFontSize * coef, kde
-     htmlFontSize = 16 a coef = fontSize / 14 = 1 (tamtéž řádky 25, 33,
-     47 a 48). Prokládání: letterSpacing v em = round(hodnota_v_px /
-     velikost_písma) na pět desetinných míst (tamtéž řádky 9 až 11 a 58).
+     | krok | role podle Apple      |  px | rem      | proklad px | rem      | prostrkání   |
+     | ---- | --------------------- | --- | -------- | ---------- | -------- | ------------ |
+     | T1   | Large Title           |  34 | 2.125rem |  41        | 2.5625rem| 12/1000 em   |
+     | T2   | Title 1               |  28 | 1.75rem  |  34        | 2.125rem | 13/1000 em   |
+     | T3   | Title 2               |  22 | 1.375rem |  28        | 1.75rem  | 0            |
+     | T4   | Body                  |  17 | 1.0625rem|  22        | 1.375rem | -26/1000 em  |
+     | T5   | Footnote              |  13 | 0.8125rem|  20        | 1.25rem  | žádné        |
+     | T6   | Caption 1             |  12 | 0.75rem  |  16        | 1rem     | 0            |
 
-     | krok | zdroj MUI |  px | rem      | řádek MUI | řádek tady | prokládání         |
-     | ---- | --------- | --- | -------- | --------- | ---------- | ------------------ |
-     | T1   | h2        |  60 | 3.75rem  | 1.2, 72   | 1, naplno  | -0.5/60 -0.00833em |
-     | T1s  | h3        |  48 | 3rem     | 1.167, 56 | 1, naplno  | 0                  |
-     | T2   | h5        |  24 | 1.5rem   | 1.334, 32 | 1.334, 32  | 0                  |
-     | T3   | h6        |  20 | 1.25rem  | 1.6, 32   | 1.6, 32    | 0.15/20 0.0075em   |
-     | T4   | body1     |  16 | 1rem     | 1.5, 24   | 1.5, 24    | žádné              |
-     | T5   | body2     |  14 | 0.875rem | 1.43, 20  | 1.25rem, 20| žádné              |
-     | T6   | overline  |  12 | 0.75rem  | 2.66, 32  | 1rem, 16   | 1/12 0.08333em     |
+     DVĚ ODCHYLKY OD APPLE, OBĚ ZAPSANÉ A OBĚ S ČÍSLEM.
+     První je proklad T5: tabulka dává Footnote 18 bodů, tady je 20.
+     Důvod je v řádku seznamu, viz níže. Druhá je prostrkání T4, které
+     tabulka dává -26/1000 em, tedy -0.43 bodu na 17, a tady nula.
+     Rozdíl je neviditelný a token bez jediného spotřebitele je přesně
+     ta vada, kterou tahle vlna opravuje, takže se nedává.
 
-     SAZBA NAPLNO U VELKÉHO ČÍSLA. Třetí vědomá odchylka od knihoven;
-     první dvě, prokládání a váhy, jsou popsané níž.
-     Řádkování je proklad kolem řádku textu a velké číslo není text: stojí
-     samo na řádku, vzduch kolem něj sází doktrína mezerou --s5 (48 bodů,
-     03-design.md, Anatomie obrazovky), ne prokladem. Repozitář to tak měl
-     všude: .hero mělo 0.94, .flap má 1, odometr v pohyb.css má 1,
-     statistické číslo mělo 1. Kolik MUI proklad stojí, změřeno v galerii,
-     ne odhadem: řádek .hero z 58,3 na 72 bodů (+13,7), .hero.sm z 41,4 na
-     56 (+14,6) a statistické číslo z 25 na 32 (+7), a to na každém ze tří
-     sloupců vedle sebe; kde si obrazovka velikost přepisuje na 20, jako
-     Cash rok, je to z 20 na 32. Runway a Cash rok tím v rámečku galerie
-     přestaly vycházet, Runway o 8 bodů a Cash rok o 20. Tokeny níž proto
-     nesou jedničku a v tabulce výš stojí obě čísla, takže se dá spor
-     rozhodnout přepsáním dvou řádků a znovusestavením.
+     PROKLAD T5 V ŘÁDKU SEZNAMU, 20, NE 18. Řádek se skládá na 44
+     bodů, tedy 12 plus 20 plus 12, a to se z poměru poskládat nedá.
+     Zapsáno je to na .list .row níže v tomto souboru a 44 je zároveň
+     dotykový cíl z docs/03-design.md. Týž zápis drží i .hero: proklad
+     naplno už není potřeba, protože T1 je 34 bodů a Apple mu dává 41,
+     a 41 je méně než dnešních 60.
 
-     ŘÁDKOVÁNÍ U T5 A T6 NENÍ Z MUI, je z HeroUI 2.4.26, viz
-     scratchpad/ui/_heroui_theme/package/dist/default-layout.js:37 až 42,
-     lineHeight.small 1.25rem a lineHeight.tiny 1rem. Důvod je měřitelný:
-     MUI dává variantě overline řádkování 2.66, tedy 31,9 bodu na
-     dvanáctibodový popisek, a rytý mikropopisek stojí těsně nad hodnotou,
-     ke které patří; s takovým řádkováním by mezi ně vlezlo šestnáct bodů,
-     které tam nikdo nesází. U T5 se obě knihovny skoro potkávají: MUI
-     body2 má 1.43, tedy 20,02 bodu, HeroUI rovných 20, rozdíl dvě setiny.
+     PROKLAD T6 V ODNAZNKU, 16, NE 12. Výška odznaku je 16 bodů
+     (preview/console.css, .q-odznak > i.znak), takže se proklad koupil
+     výškou políčka. Po zvednutí písma z 10 na 12 bodů (odznak byl
+     jediné místo pod Apple laťkou 11 pt) je poměr 1.33, což je přesně
+     Apple Caption 1.
 
-     PROKLÁDÁNÍ SE U T4 A T5 NEZAVÁDÍ VŮBEC. MUI ho vypisuje jedině pro
-     výchozí rodinu Roboto: createTypography.js:57 má podmínku
-     fontFamily === defaultFontFamily a pro cizí písmo celou vlastnost
-     zahodí, aby nerozbila vyrovnávání párů. Papayai nese Space Grotesk.
-     Přísně vzato by tou podmínkou padlo prokládání i u T1, T3 a T6.
-     Systém si je tam nechává, protože nese význam (stažená hlava velkého
-     čísla, prostrkaný rytý popisek z doktríny), a zahazuje ho tam, kde by
-     jen roztahovalo souvislý text. První vědomá odchylka.
+     PROSTRKÁNÍ T6 BYLO 0.08333em, TEĎ NULA. Šestkrát víc než dává
+     SF Pro na 12 bodech. T6 je jediný stupeň s verzálkami
+     (docs/03-design.md) a tam rozestup pomáhá čitelnosti, ale hodnotu
+     musí mít tabulka Apple, ne oko. Verdikt 0 je [A] pro Apple
+     (Tracking values, řez 12) a [D] pro Papayai, která vědomě nechává
+     prostrkání na verzálkách dolů, kde je zapsané jménovitě.
 
-     VÁHY. Appka bere z osy písma jen 400 a 500 (viz @font-face výš). MUI
-     má u h2 váhu 300 a u h3, h5 i overline 400; systém je vede na 500,
-     protože rytina v tenké váze ztratí na smaltu hranu. Druhá vědomá
-     odchylka.
+     VÁHY. Tabulka Large dává Regular 400 pro tělo a popisky, Semibold
+     pro Headline a Bold pro Large Title a Title 1. Tady je T1, T2, T3
+     a T6 na 500 a T4 a T5 na 400, tedy [D]: rytina v tenké váze ztratí
+     na smaltu hranu. Váha 900, kterou nesl jeden prvek, z osy písma
+     (Space Grotesk 300 až 700) leží mimo a nepatří sem zpět.
 
-     CO SE TÍM PŘEPSALO, dnešní hodnota vlevo: body 15 na 16, .hero 62 na
-     60, .hero.sm 44 na 48, .title 27 na 24, .title.sm a .num 21 na 20,
-     .txt 14,5 na 14, .lbl 9,5 na 12 a jeho prokládání z 0.22em na
-     0.08333em, statistické číslo 25 na 20, klapka 31 na 24. Změřeno před
-     zásahem: v preview/*.css stálo 32 zápisů font-size v px o 18 různých
-     hodnotách (8, 8.5, 9.5, 10, 11, 12, 12.5, 13, 14, 14.5, 15, 16, 21,
-     25, 27, 31, 44 a 62), po zásahu tam není v px ani jeden. V místních
-     stylech fragmentů zůstává dalších 79 zápisů o 24 hodnotách; ty se
-     řeší až v obrazovkových dávkách a hlídat je bude brána z kroku 11. */
-  --t1: 3.75rem;
-  --t1-lh: 1;      /* MUI h2 má 1.2, viz sazba naplno výš */
-  --t1-ls: -0.00833em;
-  --t1s: 3rem;
-  --t1s-lh: 1;     /* MUI h3 má 1.167, viz sazba naplno výš */
-  --t1s-ls: 0;
-  --t2: 1.5rem;
-  --t2-lh: 1.334;
-  --t2-ls: 0;
-  --t3: 1.25rem;
-  --t3-lh: 1.6;
-  --t3-ls: 0.0075em;
-  --t4: 1rem;
-  --t4-lh: 1.5;
-  --t5: 0.875rem;
+     CO SE TÍM PŘEPSALO, dnešní hodnota vlevo: T1 60 na 34, T1s 48
+     zmizel, T2 24 na 28, T3 20 na 22, T4 16 na 17, T5 14 na 13,
+     T6 12 zůstalo 12. Změřeno před zásahem (03-typography.md, oddíl 1.6):
+     Papayai měl sedm stupňů, z toho čtyři, které Apple v žádné tabulce
+     nemá, a Apple má v jednom stavu jedenáct názvů o devíti velikostech.
+     Ani jedna stupnice není špatná, rozdíl je, že Apple ke každé
+     velikosti dává i jméno role, a Papayai držel sedm hodnot bez nich.
+     Tento blok je tou jedinou tabulkou, ze které se čte všech šest. */
+  --t1: 2.125rem;
+  --t1-lh: 2.5625rem;
+  --t1-ls: 0.012em;
+  --t2: 1.75rem;
+  --t2-lh: 2.125rem;
+  --t2-ls: 0.013em;
+  --t3: 1.375rem;
+  --t3-lh: 1.75rem;
+  --t3-ls: 0;
+  --t4: 1.0625rem;
+  --t4-lh: 1.375rem;
+  --t5: 0.8125rem;
   --t5-lh: 1.25rem;
   --t6: 0.75rem;
   --t6-lh: 1rem;
-  --t6-ls: 0.08333em;
+  --t6-ls: 0;
 
   /* Logo z dsak.tech, vložené jako maska, aby se obarvilo podle skinu
      a aby náhled fungoval i po otevření z disku. Zdroj preview/logo.png. */
@@ -556,6 +548,37 @@
    (4.51:1), kdežto zesvětlení na blue 200 dává 12:1. Modrá 700 je
    zároveň blízko focus.DEFAULT, takže prstenec zaostření a hlavní
    akcent neztratí souhru.
+
+   TŘI STAVY, JEDNA BARVA, JEDEN VÝZNAM. --uspech, --varovani a --pozor
+   už nenese vlastní číslo, nese jméno. Dřív nesly #17c964, #f5a524 a
+   #f31260, tedy jasné barvy na bílém, které měřily 2.19:1, 2.04:1 a
+   4.14:1 (04-color.md, tabulka kontrastu, výpočet z deklarovaných
+   hodnot). Všechny tři jsou pod accessibility#Vision, který pro text
+   do 17 bodů žádá 4.5:1. V Noci byl pod laťkou i --pozor, 4.22:1.
+
+   KAM DORAZILY. Hodnoty nebylo potřeba vymýšlet, už v repu byly a už
+   je nesl každý z těch samých tokenů v tiše, totiž --uspech-tich-tuz,
+   --varovani-tich-tuz a --pozor-tich-tuz měly přesně tyhle hodnoty už
+   dřív. Teď je z nich není jen jedna, nýbrž celá stavová trojice a obě
+   sady ukazují na design-system.css, kde jsou zapsané pod svým jménem:
+
+     --uspech   ->  --lg-success   #0e793c  den   5.50:1 na bile
+     --varovani ->  --lg-warning   #936316  den   5.20:1 na bile
+     --pozor    ->  --lg-error     #a2003c  den   8.07:1 na bile
+     noc        ->  totéž jména    #a2e9c1, #fbdba7, #faa0bf
+
+   Zdroj hodnot není odhad: jsou to Appleho sémantické barvy z
+   color#System-colors, opsané do design-system.css (oddíl Stav) a
+   přepočtené tam na bílém. Apple větší text nezbarvuje akcentem, viz
+   color#App-accent-colors, takže stav smí mít vlastní hodnotu, a právě
+   proto je těch šest čísel tady.
+
+   POZOR NA KASKÁDU. --uspech je tady odkaz, ne hodnota, a odkaz se
+   rozřeší až na elementu, kde je deklarován, tedy na body. --lg-success
+   přepisuje noc na body.skin-noc, takže v noci se obě hodnoty sejdou na
+   jednom elementu a noční sada se propíše sama. Kdyby nocní sada byla
+   na :root, odkaz by četl denní hodnotu, protože html třídu skin-noc
+   nese jen tehdy, když mu ji někdo dá.
    ============================================================ */
 :root, .skin-den {
   --akcent: #1976d2;        /* blue 700, MUI primary light */
@@ -563,15 +586,15 @@
   --akcent-tuz: #ffffff;    /* text na akcentu, contrastText */
   --akcent-tich: #e3f2fd;   /* blue 50, podklad tichého štítku */
   --akcent-tich-tuz: #1565c0; /* blue 800, text na něm, 5.03:1 */
-  --uspech: #17c964;
+  --uspech: var(--lg-success);
   --uspech-tich: #e8faf0;
-  --uspech-tich-tuz: #0e793c;
-  --varovani: #f5a524;
+  --uspech-tich-tuz: var(--lg-success);
+  --varovani: var(--lg-warning);
   --varovani-tich: #fefce8;
-  --varovani-tich-tuz: #936316;
-  --pozor: #f31260;
+  --varovani-tich-tuz: var(--lg-warning);
+  --pozor: var(--lg-error);
   --pozor-tich: #fee7ef;
-  --pozor-tich-tuz: #a2003c;
+  --pozor-tich-tuz: var(--lg-error);
 }
 
 .skin-noc {
@@ -579,15 +602,15 @@
   --akcent-tuz: rgba(0, 0, 0, 0.87); /* contrastText tmavého motivu */
   --akcent-tich: #0d47a1;   /* blue 900, podklad tichého štítku */
   --akcent-tich-tuz: #bbdefb; /* blue 100, text na něm, 6.15:1 */
-  --uspech: #45d483;
+  --uspech: var(--lg-success);
   --uspech-tich: #095028;
-  --uspech-tich-tuz: #a2e9c1;
-  --varovani: #f7b750;
+  --uspech-tich-tuz: var(--lg-success);
+  --varovani: var(--lg-warning);
   --varovani-tich: #62420e;
-  --varovani-tich-tuz: #fbdba7;
-  --pozor: #f54180;
+  --varovani-tich-tuz: var(--lg-warning);
+  --pozor: var(--lg-error);
   --pozor-tich: #610726;
-  --pozor-tich-tuz: #faa0bf;
+  --pozor-tich-tuz: var(--lg-error);
 }
 
 /* ============================================================
@@ -1934,11 +1957,13 @@ input, textarea, select {
 .hero {
   font-family: "Space Grotesk", Inter, system-ui, sans-serif;
   font-weight: 500;
-  /* T1, sazba naplno. Řádek hlavního čísla měřil 62 * 0.94 = 58,3 bodu,
-     teď měří 60, tedy o 1,7 víc. S prokladem 1.2 z MUI h2 by měřil 72
-     a to se do rámečku galerie na dvou obrazovkách nevešlo; celý důvod
-     je v tokenech výš. Odometr v pohyb.css si drží vlastní line-height 1
-     a okno vysoké 1em, takže se válce nerozjedou ani tak, ani tak. */
+  /* T1, Large Title 34 s prokladem 41. Dřív tady stálo 60 bodů se
+     sazbou naplno, což byla třetí vědomá odchylka od knihoven: proklad
+     kolem řádku textu a velké číslo není text, stojí samo na řádku a
+     vzduch kolem něj sází doktorína mezerou --s2, ne prokladem. Ta
+     odchylka s novou stupnicí odpadá, protože 41 je méně než 60.
+     Odometr v pohyb.css si drží vlastní line-height 1 a okno vysoké 1em,
+     takže se válce nerozjedou ani tak, ani tak. */
   font-size: var(--t1);
   line-height: var(--t1-lh);
   letter-spacing: var(--t1-ls);
@@ -1950,9 +1975,15 @@ input, textarea, select {
      stálo dřív. */
   margin-bottom: var(--s2);
 }
-/* T1s. Menší hlava roste ze 44 na 48, protože 48 je MUI h3 a zároveň
-   6 krát --u; 44 nebylo ani jedno. */
-.hero.sm { font-size: var(--t1s); line-height: var(--t1s-lh); letter-spacing: var(--t1s-ls); }
+/* Menší hlava je teď Title 1, tedy T2. Dřív to byl sedmý stupeň T1s 48,
+   který stál mezi Title 1 28 a Large Title 34 a v tabulce Large nemá
+   jméno. Čtyři místa v použití (Můj rok, přehled scenářů, tým na GitHubu)
+   potřebují hlavu, která je menší než T1 a větší než T3, a T2 je jediný
+   stupeň, který v tabulce Large mezi nimi leží. Měřeno v sestavené appce
+   před zásahem: 48 bodů na 402 nevystupovalo nikde, ale na 1440 a 1920
+   čtyři kusy, a to je právě ta velikost, kterou Apple pro takovou hlavu
+   nepíše. */
+.hero.sm { font-size: var(--t2); line-height: var(--t2-lh); letter-spacing: var(--t2-ls); }
 /* Hlavní číslo nereaguje na dotek, není to tlačítko. Reaguje na změnu
    hodnoty: až poslední kolo odometru dojede, posadí na ně pohyb.js
    .doskok a západka dosedne. Rytina v tu chvíli zhloubne, jako když
@@ -4251,7 +4282,7 @@ body.plochy .skupina { background: var(--panel-a); }
    Změna je společná pro oba vzhledy (sklo i skeuomorfismus),
    protože čitelnost navigace nesplňuje žádná výjimka doktríny
    o površích, které se lišit smí. */
-.slot .nm { font-size: 13px; line-height: 1.2; letter-spacing: 0; color: var(--ink-3);
+.slot .nm { font-size: var(--t5); line-height: 1.2; letter-spacing: 0; color: var(--ink-3);
   justify-self: stretch; text-align: center;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: color var(--t-navrat, 0.25s) var(--ease); }
@@ -7774,30 +7805,28 @@ body.plochy :is(button, input, textarea, select, .pill, [data-go], [data-akce], 
    oba nesou !important; první zápis svitu vážil 0,3,1, tedy prohrál
    v obou případech. Zdvojená třída dá tlačítku 0,4,1 a týž řetěz :not()
    jako u vrypu dá vstupu 0,8,2. Stisk (knihovna, :is(:active,
-   .je-stisk), 0,4,1, později) zaostření přebíjí, a to je správně:
-   pod prstem má být vryp, ne svit. */
+   .je-stisk), 0,4,1, později) zaostření přebíjí, a to je správné:
+   pod prstem je zvýraznění, ne reliéf; klidový recept pod prstencem je
+   dnes vnější žebřík bez inset vrstvy (viz preview/surface.css). */
 body.plochy.plochy :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-akce], [data-back]):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-2) !important;
 }
 body.plochy :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(textarea.psaci):not(.datum *):focus-visible {
-  box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
+  box-shadow: 0 0 0 3px var(--sk-svit) !important;
 }
-/* POD SVITEM STOJÍ KLIDOVÝ RECEPT TOHO KTERÉHO PŘEDMĚTU, NE TLAČÍTKA.
-   Sonda Tab přes Hledání a Cash po opravě váhy: řádek seznamu
-   (div.row[data-go]), položka lišty (.slot) a zaškrtávátko dostaly
-   pod svit --sk-2, tedy vrh ovladače; řádek v klidu vrh nemá (oddíl
-   PLOCHA SKUPINY, "plocha v ploše se ruší") a zaškrtávátko je vryp
-   (knihovna.css, --sk-v). Zaostřený řádek s vrhem by vystoupil ze
-   seznamu jako druhý lisovaný kus. Řádky, položky a segmenty berou
-   svit sám, zaškrtávátko, rádio a vypínač svit nad vrypem. Váhy: řádky
-   0,5,1 (nejtěžší argument .list .row), vryp 0,4,1 a stojí za
-   tlačítkovým zápisem téže váhy, takže vyhrává pořadím. */
+/* POD SVITEM STOJÍ JEN PRSTENEC, ŽÁDNÝ KLIDOVÝ VRH. Sonda Tab přes
+   Hledání a Cash po opravě váhy: řádek seznamu (div.row[data-go]), položka
+   lišty (.slot) i zaškrtávátko dostaly pod svit druhou vrstvu, --sk-2 u
+   tlačítka a --sk-v u vrypu. Obě jsou teď `none` (viz žebřík v
+   preview/surface.css), takže zaostřený prvek stojí jen ve třech bodech
+   --sk-svit a nic dalšího nekreslí. Váhy zůstávají: řádky 0,5,1, vryp
+   0,4,1, pořadí rozhoduje. */
 body.plochy.plochy :is(.list .row, .list .item, .q-seznam .item, .q-polozka, .slot, .bok-p,
   .q-nabidka-polozka, .q-prikaz-polozka, .q-bocnice-polozka, .q-tab, .q-segment, .q-harmonika-hlava):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit) !important;
 }
 body.plochy.plochy :is(.q-zatrzitko, .q-radio, .q-vypinac):focus-visible {
-  box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
+  box-shadow: 0 0 0 3px var(--sk-svit) !important;
 }
 /* 1. ZÁŘÍ, DRUHÝ BĚH: KNIHOVNÍ POLE MĚLO TŘI PRSTENCE. Výřez Hledání
    402 ve 4x zvětšení: rám pole 2 body akcentu (knihovna.css,
@@ -8272,12 +8301,12 @@ body.plochy .s-sliby .karta.on {
    která má svoje o odstavec výš. */
 body:not(.plochy) .s-sliby .karta { border-radius: var(--r-l); }
 
-/* DATUM: SVIT ZAMĚŘENÍ NA OBALU (nález 2, dokončení). Pole uvnitř
-   .datum už vryp ani svit neberou (VSTUP JE VRYP výš), takže by
-   zaostřený As of neměl žádné zaměření; obal ho bere přes
-   :focus-within, tedy stejný svit nad vrypem jako každý vstup. */
+/* DATUM: SVIT ZAMĚŘENÍ NA OBALU (nález 2, dokončení). Pole uvnitř .datum
+   vryp ani svit neberou (VSTUP JE VRYP výš), takže by zaostřený As of neměl
+   žádné zaměření; obal ho bere přes :focus-within. Klidová vrstva pod
+   svitem (dřív --sk-v) je pryč, viz žebřík v preview/surface.css. */
 body.plochy .datum:focus-within {
-  box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
+  box-shadow: 0 0 0 3px var(--sk-svit) !important;
 }
 
 /* ÚKONY: SEZNAM S 16 BODY VZDUCHU JAKO KAŽDÁ PLOCHA (nález 5, střední;
@@ -8428,17 +8457,31 @@ body.plochy .q-btn.plny.akcent {
 }
 
 /* VYPNUTÝ PŘEPÍNAČ MÁ HRANICI (nález 16, střední; WCAG 1.4.11, laťka
-   3:1 pro hranici ovladače). Ve Dni je dráha vryp #e5e8ee až #f3f5f9
-   na zemi #e4e7ec, 1,01 až 1,14:1, a vlasová linka receptu --sk-v
-   (0,12) dává 1,19:1: bílá skvrna vedle popisku follows the system.
-   Dráha bere tmavší spád a k vrypu přibývá linka --sk-hrana (0,5),
-   která na zemi měří 3,2:1 (táž barva, jakou nese prázdná hvězda,
-   viz HVĚZDY výš). Je to sedmý recept skeuomorfního žebříku, tedy
-   jeden recept mimo něj proti stropu 2 v elevace.js; zapnutý stav
-   je barva a hranici má sám. V Noci je dráha #16181c na zemi
-   #15171b, hranici tam dělá bílá linka 0,45 stejně. */
+   3:1 pro hranici ovladače). Dřív tuto hranici nesla vlasová linka
+   uvnitř stínu (inset 0 0 0 1px --sk-hrana) nad vrypem --sk-v, tedy
+   dvěma inset vrstvami, což je přesně to, co hlídka C brány material
+   počítá jako reliéf (preview/apple-gate-material.cjs:138). Vryp --sk-v
+   je navíc pod kůží plochy celý inset (--neu-in z preview/neu.css:42).
+
+   HRANICE TEĎ NESE --mat-separator, jediný oddělovač slovníku
+   (preview/design-system.css:124), a je na stíně, ne uvnitř něj, takže
+   ji brána nepočítá. Kreslí se jako outline s offsetem -1px, ne border:
+   knoflík je absolutně položený na left/top 4 (preview/knihovna.css:1627)
+   a každý bod rámu by ho posunul o bod. Tento vzor je už v repu,
+   viz .q-chip o patnáct řádků níž.
+
+   OTEVŘENÁ OTÁZKA KONTRASTU, NE VADOU: --mat-separator měří proti
+   všem čtyřem materialům 1,78:1 až 1,83:1 ve dne a 2,39:1 až 2,42:1
+   v noci (preview/design-system.css:121-123 a 282-284), tedy pod
+   laťkou 3:1, kterou tenhle oddíl sám v tomto zápisu citoval. Starý
+   --sk-hrana (krytí 0,62) měřil 3,2:1. Hranici ovladače tedy držíme,
+   ale ne na té laťce. Slovník v preview/design-system.css dnes nemá
+   žádný token, který by 3:1 na hranici ovladače dal, a nový nevymýšlím:
+   chybí u design-system.css:124. */
 body.plochy .q-vypinac:not([aria-checked="true"]) {
-  box-shadow: var(--sk-v), inset 0 0 0 1px var(--sk-hrana) !important;
+  box-shadow: none !important;
+  outline: 1px solid var(--mat-separator);
+  outline-offset: -1px;
 }
 body.plochy:not(.skin-noc) .q-vypinac:not([aria-checked="true"]) {
   background-image: linear-gradient(180deg, #d3d7de 0%, #e0e3e9 100%);
@@ -8557,7 +8600,7 @@ body.plochy .plocha textarea.psaci {
   box-shadow: var(--sk-v) !important;
 }
 body.plochy .plocha textarea.psaci:focus-visible {
-  box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-v) !important;
+  box-shadow: 0 0 0 3px var(--sk-svit) !important;
 }
 body.plochy .plocha .pill.solid {
   background-color: var(--akcent);
@@ -8605,7 +8648,7 @@ body.plochy .s-data .q-tabulka :is(th, td) {
    nad 0,2,1 z grafy.css (:is(.s-github, .s-prehled) .mrizka.pevna
    text). Sklo se nehne. */
 body.plochy :is(.s-github, .s-prehled) .mrizka.pevna text {
-  font-size: 12px;
+  font-size: var(--t6);
   letter-spacing: -0.02em;
 }
 

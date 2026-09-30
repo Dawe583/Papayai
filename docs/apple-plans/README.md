@@ -219,6 +219,125 @@ každého je dokument a oddíl.
 Tři fáze. Rozdělení není podle velikosti změny, ale podle toho, kdo musí
 odpovědět.
 
+### Stav 28. září 2026, co z těchto tří fází je hotovo
+
+Tento blok je tady proto, že patří k seznamu fází níže a nesmí je
+přerušovat. Je to stav, ne plán: plány se nemění, jen se k nim přidá
+poznámka, co z nich už leží ve stromě. Zapsáno 28. září 2026 proti commitu
+`0e30b29`. **Čísla jsou přepsaná z commitů, které je změřily;
+`python3 preview/build.py` ani manifest bran za tento zápis neběhely.**
+
+**Fáze A. Z 12 rozhodnutí vlastníka není zapsané ani jedno.**
+`docs/rebuild/decisions.md` má 12 čísel D a poslední je D12 z 27. září 2026,
+D13 neexistuje. Jedno z nich, uvolnění `user-scalable=no`, se přesto v repu
+udělalo, viz fáze C níže, a bez zapsaného rozhodnutí. To je lidský krok,
+ne práce agenta.
+
+**Fáze B. Ze 16 položek je 14 hotových, 1 zčásti a 1 nezačatá.**
+
+| Č. | Položka | Stav | Kde to dnes je |
+| --- | --- | --- | --- |
+| 1 | XSS, kroky 1 až 4 | zčásti, změřeno v prohlížeči | `preview/app.js:131`, `:1440`, `:1539`; hlídka schématu ve dvou modulech |
+| 2 | podkročení kontrastu 1,26:1 | hotovo | `preview/knihovna.css:4798` a `:4799` |
+| 3 | `--lg-text-tertiary` pod 3:1 | hotovo | `preview/design-system.css:39` a `:141` |
+| 4 | odznak pod Apple laťkou | hotovo | `preview/console.css:236` |
+| 5 | mrtvý kód pod laťkou | hotovo, pravidlo smazáno | `preview/etalon.css:5089` |
+| 6 | tvarový nosič na ose | hotovo | `preview/knihovna.css:2350`, `:4895`, `:4896` |
+| 7 | slovní nosič u vlastního řádku | hotovo | `preview/moduly/73-pripojeni.js:300` |
+| 8 | přístupný název druhu termínu | hotovo | `preview/moduly/70-terminy.js:718` a `:783` |
+| 9 | vynucené barvy na skle | hotovo, jen staticky | `preview/liquid-vrstva.css:285` |
+| 10 | tři lživé citace | hotovo | `preview/knihovna.css:1651`, `.agents/skills/apple-hig/SKILL.md:141` a `:183` |
+| 11 | segment malý na 44 bodů | hotovo, otevřená věc | `preview/knihovna.css:4646` a `:4660` |
+| 12 | clear a zrušovací tlačítko | nezačato, dvě různé věci | viz poznámka pod tabulkou |
+| 13 | viditelné popisky | hotovo | `preview/screens/35-knihovna.html:1317`, `preview/screens/13-nastaveni.html:446` |
+| 14 | prázdné stavy dostanou akci | hotovo na třech obrazovkách | `preview/screens/09-kasa.html:983`, `preview/screens/26-radar.html:1217`, `preview/moduly/90-radar.js:1201` |
+| 15 | `Lock on open` a `At the device` | hotovo, jinak než je napsáno | `preview/screens/13-nastaveni.html:728` a `:730` |
+| 16 | laťka 11 bodů v bráně | hotovo, měření | `preview/vzhled-test.js:29` |
+
+Čísla `soubor:řádek` v seznamech níže jsou původní, ze dne 28. září ráno.
+Po dnešních úpravách jsou v osmi souborech posunutá a opravené jsou tady,
+ne v plánech, aby se v seznamu fází nic nepřesouvalo:
+`preview/console.css:231` je dnes `:236`, `preview/knihovna.css:4747` je
+dnes `:4798`, `preview/knihovna.css:2336`-`:2337` je `:2350` a
+`preview/knihovna.css:4844`-`:4845` je `:4895`-`:4896`,
+`preview/knihovna.css:4633` je `:4646`, `preview/etalon.css:5094` je
+smazané pravidlo, jehož poznámka je na `:5089`, `preview/app.js:1421`-`:1426`
+je `:1440`, `preview/moduly/70-terminy.js:765`-`:766` je `:783` a
+`preview/moduly/73-pripojeni.js:295` je `:300`. Blok
+`forced-colors` v `preview/liquid-vrstva.css` měl být pod řádkem 227 a je
+na `:285`. `preview/knihovna.css:1651` sedí, ten soubor v tomhle místě
+nerostl.
+
+**Co to u jednotlivých položek znamená, aby to nebylo čteno jako hotové:**
+
+1. XSS: kroky 1 až 3 jsou hotové a změřené v prohlížeči nad sestaveným
+   artefaktem, ne jen nad zdrojem. Krok 4 je udělaný ve dvou modulech z
+   osmi a zbytek není. Navíc většina volajících `vyber()` posílá dál
+   vlastní `esc()`, takže jméno s `&` se v seznamu ukáže jako `&amp;`.
+   Bezpečné to je, vidět to není.
+3. Token: to je ta změna, kterou má podle autora zachytit brána
+   `liquid-zapnuti`. Ta v této vlně neběžela, takže "hotovo" znamená
+   "opraveno a neproti měření", ne "prošlo".
+9. Vynucené barvy: zapsáno staticky, v prohlížeči to nikdo neměřil. Je to
+   také rozhodnutí repu, ne citace z Apple, a tak to i zůstává.
+11. Segment: `.q-segmenty` má `overflow: hidden`, takže svislou část cíle
+   dotyku ořízne hrana skupiny. Jestli má být cíl opravdu 44 bodů vysoký,
+   musí se to rozhodnout na `.q-segmenty`, ne na pravidle segmentu.
+12. Tato položka jsou dvě různé věci a stojí různě. Hledací pole je
+   `<input type="search">` bez vlastního ovládání na zrušení
+   (`preview/screens/35-knihovna.html:578`), to nezačalo. Zrušovací
+   tlačítko v dialogu v repu už je, `preview/app.js:1510`, a tato vlna do
+   něj nesáhla, takže se nezaznamenává jako nově hotové.
+14. Kandidátů byly čtyři, vyhrály tři. U prázdného ponku na Zakázkách se
+   tlačítko vrátilo, protože akce `New job` je na téhle obrazovce už
+   dvakrát a třetí kopie způsobila dvě regrese v bráně `kompozice`.
+15. Přejmenován byl **jeden** přepínač, `Lock on open` na
+   `Cover the app at every open`. `At the device` přepínač nebyl, byl to
+   název účtu, a ten byl odstraněn, ne přejmenován: prázdný stav nese
+   `Signed in` nebo `Not signed in` a podobizna zůstává bez písmena.
+16. Laťka je kontrola v `preview/vzhled-test.js`, spouští se na úvodu,
+   na přehledu na stole a v knihovně. Měří viditelný uzel s vlastním
+   obsahem, takže prázdný uzel velikost písma nemá.
+
+**Jedna věc, kterou tahle vlna v repu zrušila, a musí to být známé,
+protože je zapsaná opačně.** `06-components.md:828` píše, že pravidlo 8
+brány `kompozice` počítá `pilulka` jako jednu hodnotu, a řádku "Zůstává".
+Dnes to neplatí. Jméno rádiusu se odvozuje z hodnoty v bodech
+(`preview/kompozice.js:892`), takže jeden pixel už nese jedno jméno a ne
+dvě, a laťka pravidla 8 zůstává `<= 3 rádiusy` (`preview/kompozice.js:401`),
+ale kruh a procento se do ní nepočítají a vypisují se zvlášť. Rohatka
+byla přeměřena dokumentovaným postupem a přepsána; kontrolní průchod přes
+obě pravidla na téže geometrii vysvětlil 123 slotů ze 123 a nula
+zůstala nevysvětlená.
+
+**Fáze C. Rozpracovaná, nedokončená, nic nepotvrzeno.** V pracovním stromu
+leží nesdělené změny v `preview/build.py`, `preview/app.css`,
+`preview/console.css`, `preview/design-system.css`, `preview/etalon.css`,
+`preview/liquid-vrstva.css`, `preview/neu.css`,
+`preview/accessibility-nasucho.cjs` a `preview/vzhled-test.js`. Z toho, co jde
+přečíst, jsou to položky 2, 3, 7, 8, 9 a 16: omezený a vystředěný sloupec,
+jediná šířka lišty, obsahová vrstva na `--mat-*` se sklem jako funkční vrstvou,
+přepis žebříku typografie na hodnoty z tabulky Apple Dynamic Type a uvolnění
+zámku škálování. **Seznam je snímek okamžiku a prací přibývá. Nic z toho není
+commitnuto, sestaveno ani zagatováno, takže o tom nelze říct, že je hotové,
+ani to, že je zelené.** Ostatní položky fáze C nezačaly. Fáze C přitom měla
+stát za rozhodnutími z fáze A a dvě z jejích položek jsou bez větve
+nevratné.
+
+**Jedna brána se při tom otočila, a to patří do této věty na stejnou úroveň.**
+`preview/accessibility-nasucho.cjs` dřív vyžadoval `maximum-scale=1` a
+`user-scalable=no` ve viewportu, `touch-action: pan-x pan-y` na kořeni a
+potlačení druhého prstu i tří WebKit gestur. Dnes tvrdí opak, tedy že zvětšování
+textu zamykat nesmí, a potlačení jednoho prstu ponechává, protože připíchnutá
+deska je zákaz tahu mimo rolovací schránku, ne zákaz zvětšení. **To je změna
+směru tvrzení, ne doplnění testu, a je to bod 4 fáze A, který musí zapsat
+člověk.**
+
+Podrobný záznam, včetně dvou regresí na Zakázkách, přepisu rohatky a toho,
+co se dnešní práce nechala udělat, je v `tasks/todo.md`, oddíl
+`Vlna podle plánů v docs/apple-plans/, 28. září 2026`, položky AP-01 až
+AP-09.
+
 ### Fáze A, rozhodnutí vlastníka, než se staví cokoliv
 
 Každá položka je otázka, kterou plán výslovně nechává otevřenou, a odkaz

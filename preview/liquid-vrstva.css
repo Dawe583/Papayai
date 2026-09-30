@@ -145,9 +145,36 @@
    stínu, ačkoli blur bezel. Váha mění jen materiál ovládacích ploch,
    deklarace jsou stejné, proto je to jeden blok se dvěma selektory
    a ne dva stejné bloky. */
-body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
-                         .volic, .q-fab),
+/* SKLO PATŘÍ NA FUNKČNÍ VRSTVU. `.q-lista` a `.q-tabs` byly v tomhle
+   výčtu do 30. září 2026 a jsou to obsahové součástky: seznam a pruh
+   záložek uvnitř obrazovky. "Don't use Liquid Glass in the content
+   layer. [...] Instead, use standard materials for elements in the
+   content layer, such as app backgrounds." (HIG, materials). Změřeno
+   30. září 2026, brána `layer`
+   (preview/apple-gate-layer.cjs) hlídka A: 48 měření ze 164 mělo sklo
+   v obsahové vrstvě a mezi nosiči byly právě `div.q-tabs` a
+   `div.q-lista`. `.q-segmenty` a `.volic` jsou zvlášť: Apple dovolí
+   sklo na ovládání, "when a person activates it", tedy ve chvíli
+   aktivace, ne trvale; viz druhé pravidlo pod tím. `.q-fab` je
+   plovoucí tlačítko, tedy funkční vrstva, a zůstává. */
+body.plochy.liquid :is(.dock, .q-fab),
 body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+  background: var(--lg-regular) !important;
+  border: 1px solid var(--lg-regular-label);
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
+}
+
+/* PŘECHODNÉ OVLÁDÁNÍ, SKLO JEN PŘI AKTIVACI. Výjimka z citace je
+   časová, ne stavová: "the element takes on a Liquid Glass appearance
+   to emphasize its interactivity when a person activates it" (HIG,
+   materials). Přepínač, který je jen zapnutý, nikdo právě neaktivuje,
+   a brála `layer` to padala i na všech dvanácti přepínačích noční
+   kůže. Seznam stavů je stejný jako v bráně, aby pravidlo a měření
+   nemohly říkat dvě věci. */
+body.plochy.liquid :is(.q-segmenty, .volic, .q-jezdec, .q-segment)
+  :is(:active, .je-stisk, .je-najeti, :focus-visible) {
   background: var(--lg-regular) !important;
   border: 1px solid var(--lg-regular-label);
   box-shadow: var(--lg-shadow-md) !important;
@@ -165,39 +192,26 @@ body.plochy.liquid :is(.q-nabidka, .povel-deska) {
   backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
 }
 
-/* Toolbar v hlavicce obrazovky je ovladaci vrstva, toolbar nohou
-   uvnitr panelu je obsah. Oba se jmenuji stejne, takze to musi
-   rici vyjimka, ne seznam selektoru.
-   Stejne tak toolbar, ktery uz lezi na skle: dock ma vlastni
-   toolbar (console.css radek 312) a kazdy panel, ktery je pod
-   sklem, by si na nem vypalil druhou kuzi se svym vlastnim
-   stinem. Sklo, ktere lezi na skle, neni vrstva, je to chyba. */
-body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
-  background: var(--lg-regular);
-  border: 1px solid var(--lg-regular-label);
-  box-shadow: var(--lg-shadow-md) !important;
-  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
-  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
-}
+/* HLAVIČKOVÝ TOOLBAR NENÍ FUNKČNÍ VRSTVA, PROTOŽE NECHRÁ. Tady stál
+   blok, který sklil `.console-toolbar` a `.crm-toolbar`, a komentář
+   výše tvrdil, že "toolbar v hlavičce obrazovky je ovládací vrstva".
+   Změřeno 30. září 2026, brána `layer`
+   (preview/apple-gate-layer.cjs) hlídka A: 24 ze 28 zbývajících měření
+   padalo právě na `div.crm-toolbar`. A kontrola stavu to potvrzuje:
+   `preview/crm-console.css:10` skládá hlavičku na `display:flex` s
+   `padding: 8px 0 16px`, tedy obyčejný řádek v obsahu, který se
+   posouvá s obrazovkou. Apple píše o funkční vrstvě, že "floats above
+   the content layer" (HIG, materials), a tohle neplave. Hranice mezi
+   vrstvami je věcná, ne strukturální, a tady je věcná odpověď: řádek
+   tlačítek v nadpisu obrazovky je obsah.
 
-/* VYJIMKA VYNUTENA PREPRAVIDLEM VYSE, VYZADUJE SI VLASTNI BLOK.
-   :not(.crm-panel *) by byl slozity selektor Selectors 4 a Safari
-   pred 16.4 by cele pravidlo zahodilo, vcetne kudlic, ktere jsou
-   spravne. Proto je to kladne vylouceni s potomkem, ne negace.
-   Namreno na 13 vyskytu .crm-toolbar v markupech: hlavickove
-   (s-clienti, pipeline, klient, nabidky, sliby, SEO) skleni,
-   panelove (soucty 7/14/30 dni v pipeline, filtry v nabidkách a
-   slibych, prevod na klientovi, metriky v SEO) zustavaji plast,
-   protoze jsou v content layer. */
-body.plochy.liquid :is(.crm-panel, .q-karta, .sk-plat, .deska-bok,
-                               .dock, .q-nabidka, .povel-deska)
-  :is(.console-toolbar, .crm-toolbar) {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
+   Blok zmizel celý, ne se zúžil, protože zbylé nosiče nejsou žádné:
+   toolbar uvnitř docku (`preview/console.css:364`) je součástí skla
+   docku, ne druhá vrstva, a to hlídá brána `sklo-na-skle`. Výjimka pod
+   tímto komentářem, která sklu na panelových toolbarech říkala ne,
+   tím pádem neměla co vyjmovat a zmizela s ním. Zůstává sklo na docku,
+   na plovoucím tlačítku, na překryvných vrstvách a na přechodném
+   ovládání při aktivaci.
 
 /* SKLO NA SKLE, DRUHY PRVOK. 37 prvků .q-ucet-nabidka leželo uvnitř
    .dock, který je sám skleněný, tedy dvě instance téže vrstvy, ne

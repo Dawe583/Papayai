@@ -1,0 +1,311 @@
+/* BRÁNA MATERIÁLU. Obsahová vrstva nese standardní materiál, ne reliéf.
+   Zdroj pravidla je docs/apple-plans/01-materials.md, krok 19, a oddíl
+   1.8. Citace z Appleho vlastního JSONu:
+
+     https://developer.apple.com/tutorials/data/design/human-interface-guidelines/materials.json
+
+   "In addition to Liquid Glass, iOS and iPadOS continue to provide four
+   standard materials - ultra-thin, thin, regular (default), and thick -
+   which you can use in the content layer to help create visual
+   distinction."
+
+   A druhá věta, ze které část "not a relief" vychází, je z téže
+   stránky a říká, že materiál je výplň, která barvou propouští:
+
+   "Materials help visually separate foreground elements, such as text
+   and controls, from background elements, such as content and solid
+   colors. By allowing color to pass through from background to
+   foreground, a material establishes visual hierarchy to help people
+   more easily retain a sense of place."
+
+   Reliéf je opak výplně: místo barvy, která propouští, tam je
+   vrypovaný stín, který říká, jak moc je plocha vystoupená. Podle
+   08-principles.md oddíl 2.3 právě to je důvod, proč neumorfismus
+   obsahové vrstvě odporuje.
+
+   ČTYŘI MATERIÁLY, NE JEDEN. Čtyři jména z citace jsou čtyři
+   různé výplně a Apple je vyjmenovává proto, že mezi nimi je
+   rozdíl. Kdyby všechny čtyři měly stejnou hodnotu, nebyl by to
+   materiálový systém, ale jedna barva pod čtyřmi jmény. Proto brána
+   kontroluje, že čtyři výplně jsou čtyři různé hodnoty, a to v obou
+   kůžích.
+
+   CO MĚŘÍ
+
+   Otevře SESTAVENOU appku (file:// nad index.html) přes sdílenou cestu
+   v preview/apple-gate-journey.cjs, ve dvou kůžích a na dvou šířkách,
+   projde všechny obrazovky přes window.Etalon.app.jdi() a na každé:
+
+     hlídka A  čtyři standardní materiály existují a jsou čtyři
+               různé výplně, v obou kůžích
+     hlídka B  plocha v obsahové vrstvě, která něco kreslí, má výplň
+               z materiálového slovníku, ne z jiného tokenu
+     hlídka C  plocha v obsahové vrstvě nese žádný reliéf, tedy žádný
+               stín s inset vrstvou
+
+   Hlídka C je důležitá a je zvlášť, protože reliéf se v repozitáři
+   pozná jediným znakem: každý zápis v preview/neu.css (--neu-out,
+   --neu-in, --neu-key, --neu-float) má inset vrstvu, protože
+   vrypovaný reliéf je definovaný právě dvojicí inset a outset stínu.
+   Stín bez insetu je zvýraznění hrany, což je jiná věc, a do
+   této hlídky nepatří.
+
+   JAK BRÁNA UMÍ SPADNOUT
+
+   Negativní kontrola: brána si vloží do stránky čtyři vzorové plochy,
+   z nichž každá má spadnout z jiného důvodu (výplně mimo slovník,
+   reliéf, chybějící materiál) a jedna, která prošít musí, a vyžaduje,
+   aby tentýž kód, kterým pak měří appku, na vzoru spadl. */
+
+'use strict';
+
+const J = require('./apple-gate-journey.cjs');
+
+/* Čtyři standardní materiály podle citace, včetně nadřazených tokenů,
+   kterými se v repu kreslí výplně a hranice (01-materials.md, krok 12
+   a 15; design-system.css, oddíl "Obsahová vrstva"). */
+const MATERIALY = [
+  '--mat-ultrathin', '--mat-thin', '--mat-regular', '--mat-thick',
+  '--mat-fill-1', '--mat-fill-2', '--mat-fill-3', '--mat-separator'
+];
+const CTYRI = ['--mat-ultrathin', '--mat-thin', '--mat-regular', '--mat-thick'];
+
+/* Měření jedné obrazovky. Běží v prohlížeči, takže si nesmí sáhnout
+   na nic z Node a všechno si nese ve vstupu. */
+const ZMER = (vstup) => {
+  const view = document.querySelector('.view.on');
+  if (!view) return null;
+
+  const znacka = el => el.tagName.toLowerCase() +
+    (typeof el.className === 'string' && el.className.trim()
+      ? '.' + el.className.trim().split(/\s+/)[0] : '');
+
+  /* Výplně tokenů se čtou z těla, protože jsou to zděděné hodnoty a
+     tělo je jedno místo, kde jsou všech osm definované. Vyjde
+     doslovný zápis, tedy to, co napsal design-system.css. */
+  const naTele = {};
+  const telo = getComputedStyle(document.body);
+  vstup.materialy.forEach(t => { naTele[t] = (telo.getPropertyValue(t) || '').trim(); });
+
+  const ctyri = vstup.ctyri.map(t => naTele[t]);
+  const chybi = ctyri.filter(v => !v).length;
+  const ruznych = new Set(ctyri.filter(Boolean)).size;
+
+  const slovnik = new Set();
+  vstup.materialy.forEach(t => { if (naTele[t]) slovnik.add(naTele[t]); });
+
+  const videt = el => {
+    let n = el;
+    while (n && n.nodeType === 1) {
+      const s = getComputedStyle(n);
+      if (s.display === 'none' || s.visibility === 'hidden') return false;
+      n = n.parentElement;
+    }
+    return true;
+  };
+
+  /* Plocha obsahové vrstvy, která něco kreslí: má barevné pozadí,
+     obrázkové pozadí, nebo stín. Bez krytí 0,03 to je prázdný
+     kontejner, ktery nestojí za zápis do seznamu ploch. */
+  const kryci = c => {
+    const m = String(c).match(/[\d.]+/g);
+    if (!m) return 0;
+    return m.length > 3 ? Number(m[3]) : 1;
+  };
+
+  const mimo = [];
+  const reliefy = [];
+  let ploch = 0;
+  const vse = view.querySelectorAll('.stage *');
+  for (let i = 0; i < vse.length; i++) {
+    const el = vse[i];
+    if (!videt(el)) continue;
+    const s = getComputedStyle(el);
+    const pozadi = s.backgroundColor;
+    const obrazek = s.backgroundImage;
+    const stin = s.boxShadow;
+    const kresli = kryci(pozadi) >= 0.03 || (obrazek && obrazek !== 'none')
+      || (stin && stin !== 'none');
+    if (!kresli) continue;
+    /* Plocha musí být dost velká, jinak do seznamu spadne každý
+       pixelový obdélník, který někde kreslí podtržku. */
+    const r = el.getBoundingClientRect();
+    if (r.width < 40 || r.height < 24) continue;
+    ploch++;
+
+    /* Hlídka C, reliéf. Inset vrstva ve stínu je podepsaný znak
+       vrypování, viz hlavičku. */
+    if (stin && /inset/.test(stin)) {
+      reliefy.push({ znacka: znacka(el), stin: stin.slice(0, 60) });
+    }
+
+    /* Hlídka B, výplně mimo slovník. Prázdné pozadí s obrázkem
+       pozadí je materiál jen tehdy, když ten obrázek nese token
+       ze slovníku; zde se ptáme na výplň, a obrázkové pozadí
+       posuzuje hlídka C přes inset. */
+    if (kryci(pozadi) >= 0.03 && !slovnik.has(pozadi)) {
+      mimo.push({ znacka: znacka(el), pozadi: pozadi });
+    }
+  }
+
+  return {
+    ploch,
+    chybi,
+    ruznych,
+    mimo: mimo.length,
+    mimoKde: mimo.slice(0, 8).map(x => x.znacka + ' ' + x.pozadi),
+    reliefy: reliefy.length,
+    reliefyKde: reliefy.slice(0, 8).map(x => x.znacka)
+  };
+};
+
+/* Negativní kontrola, viz hlavičku. */
+const KONTROLA = (vstup) => {
+  const host = document.createElement('div');
+  host.id = 'brana-material-vzor';
+  host.style.cssText = 'position:fixed;left:-99999px;top:0;width:600px;height:400px';
+  const telo = getComputedStyle(document.body);
+  const pravy = vstup.materialy.map(t => (telo.getPropertyValue(t) || '').trim());
+  host.innerHTML = '<div class="stage">'
+    /* mimo slovník */
+    + '<div class="q-fiktura" id="vz-mimo" style="width:300px;height:60px;background:rgb(1,2,3)"></div>'
+    /* reliéf, inset ve stínu
+
+       !important tu NENÍ kosmetika a nesahá na to, co brána měří.
+       V preview/pohyb.css:1455 stojí `.plochy *, .plochy *::before,
+       .plochy *::after { box-shadow: none !important }` a tenhle
+       reset je záměrný, samostatný a odložený, takže se ho tady
+       nesmí dotknout. Bez !important se však inset ze vzoru vyčte
+       zpět jako `none`, brána by hlásila "negativní kontrola
+       nepoznala vzor" a přestala by měřit vůbec.
+
+       Proč právě tady a ne mimo .plochy: skutečné plochy, které
+       v kůži plochy sklo nebo stín opravdu nesou, tenhle reset
+       přemagají stejným způsobem, tedy !important na vlastním
+       pravidle (například preview/liquid-vrstva.css:153, :163 a
+       :178 mají `box-shadow: var(--lg-shadow-md) !important`).
+       Vzorec tedy musí vyhrát stejnou cestou, jakou by vyhrála
+       skutečná chyba, jinak by negativní kontrola měřila jinou
+       kůži, ne jakou brána pak zkoumá na vlastních obrazovkách.
+
+       Změřeno v Chromiu nad sestaveným index.html: bez !important
+       se inset čte jako `none`, s !important jako
+       `rgba(0, 0, 0, 0.4) 1px 1px 1px 0px inset`. Tvrzení, které
+       kontrola hlídá, zůstává stejné: inset ve stínu musí být
+       zpozorovatelný. */
+    + '<div class="q-fiktura" id="vz-relief" style="width:300px;height:60px;background:rgb(4,5,6);'
+    + 'box-shadow:inset 1px 1px 1px rgba(0,0,0,.4) !important"></div>'
+    /* správná výplně, prošít musí */
+    + '<div class="q-fiktura" id="vz-spravne" style="width:300px;height:60px"></div>'
+    + '</div>';
+  document.body.appendChild(host);
+
+  const spravne = host.querySelector('#vz-spravne');
+  spravne.style.background = pravy[2] || 'transparent';
+
+  const s = el => getComputedStyle(el);
+  const vysledek = {
+    mimo: s(host.querySelector('#vz-mimo')).backgroundColor,
+    relief: /inset/.test(s(host.querySelector('#vz-relief')).boxShadow),
+    spravne: s(spravne).backgroundColor
+  };
+  host.remove();
+  return vysledek;
+};
+
+(async () => {
+  const zacatek = Date.now();
+  const jenPohled = process.argv.slice(2).filter(a => a.slice(0, 2) !== '--')[0] || null;
+
+  const { b, p, pohledy, ARG, chyby } = await J.otevri();
+  const cile = J.vyber(pohledy, jenPohled);
+  const vstup = { materialy: MATERIALY, ctyri: CTYRI, arg: ARG };
+
+  const kontrola = await p.evaluate(KONTROLA, vstup);
+  const slovnik = new Set(await p.evaluate(v => v.map(t =>
+    (getComputedStyle(document.body).getPropertyValue(t) || '').trim()), MATERIALY));
+  const kontrolaOk = kontrola.mimo === 'rgb(1, 2, 3)' && kontrola.relief === true
+    && slovnik.has(kontrola.spravne);
+  if (!kontrolaOk) {
+    await b.close();
+    J.ukonci(1, 'BRÁNA MATERIÁLU: negativní kontrola nepoznala vzor, '
+      + 'takže by přestala měřit vůbec a hlásila by prázdno jako shodu');
+  }
+
+  const { data, chyby: chybyCesty } = await J.prechod(p, {
+    cile,
+    mereni: ZMER,
+    vstup,
+    sirky: J.SIRKY,
+    skiny: J.SKINY
+  });
+  chyby.push(...chybyCesty);
+  await b.close();
+
+  console.log('BRÁNA MATERIÁLU: obsahová vrstva nese čtyři standardní materiály, ne reliéf');
+  console.log('citace: Apple materials, "iOS and iPadOS continue to provide four standard '
+    + 'materials - ultra-thin, thin, regular (default), and thick - which you can use in '
+    + 'the content layer"; https://developer.apple.com/design/human-interface-guidelines/materials');
+  console.log('šírky: ' + J.SIRKY.map(s => s.sirka + ' na ' + s.vyska).join(', ')
+    + ', skiny: ' + J.SKINY.map(s => s[1]).join(' a ')
+    + ', obrazovek: ' + cile.length + ', režim: brána');
+
+  console.log('\n===== TŘI HLÍDKY =====');
+  const sloupec = Math.max(...cile.map(x => x.nazev.length), 16);
+  console.log('obrazovka'.padEnd(sloupec) + 'ploch'.padStart(8) + 'mimo slovník'.padStart(13)
+    + 'reliefů'.padStart(10));
+  let spatnychA = 0, spatnychB = 0, spatnychC = 0, bezPloch = [];
+  cile.forEach(({ v, nazev }) => {
+    J.SIRKY.forEach(zar => {
+      J.SKINY.forEach(([, skin]) => {
+        const m = data[zar.sirka + '|' + skin + '|' + v];
+        if (!m) return;
+        console.log(nazev.padEnd(sloupec) + String(m.ploch).padStart(8)
+          + String(m.mimo).padStart(13) + String(m.reliefy).padStart(10));
+        if (m.chybi || m.ruznych < 4) {
+          spatnychA++;
+          if (m.chybi) console.log('    A chybí materiálů: ' + m.chybi + ' ze 4, '
+            + 'rozlišných výplní: ' + m.ruznych);
+          else console.log('    A čtyři materiály nejsou čtyři různé výplně, '
+            + 'rozlišných: ' + m.ruznych);
+        }
+        if (m.mimo) {
+          spatnychB++;
+          if (m.mimoKde && m.mimoKde.length) {
+            console.log('    B mimo slovník: ' + m.mimoKde.join(', '));
+          }
+        }
+        if (m.reliefy) {
+          spatnychC++;
+          if (m.reliefyKde && m.reliefyKde.length) {
+            console.log('    C reliéf: ' + m.reliefyKde.join(', '));
+          }
+        }
+        if (!m.ploch) bezPloch.push(nazev + ' na ' + zar.sirka + ' (' + skin + ')');
+      });
+    });
+  });
+
+  console.log('\nhlídka A, měření s chybějícím nebo splývajícím materiálem: ' + spatnychA);
+  console.log('hlídka B, plochy v obsahové vrstvě s výplní mimo materiálový slovník: ' + spatnychB);
+  console.log('hlídka C, plochy v obsahové vrstvě s reliéfem: ' + spatnychC);
+  console.log('měření bez jediné plochy, tedy kde se nepočítalo nic: ' + bezPloch.length
+    + (bezPloch.length ? ' (' + bezPloch.slice(0, 8).join(', ') + ')' : ''));
+  console.log('\nnegativní kontrola: vzor mimo slovník, vzorový reliéf a vzorová '
+    + 'výplně mimo materiál byly rozeznány');
+  console.log('reliéf se poznává inset vrstvou ve stínu: každý zápis v '
+    + 'preview/neu.css (--neu-out, --neu-in, --neu-key, --neu-float) ji má');
+
+  console.log('\nchyby v konzoli: ' + (chyby.length ? chyby.length : 'žádné'));
+  chyby.slice(0, 10).forEach(x => console.log('  ' + x));
+  console.log('trvalo: ' + Math.round((Date.now() - zacatek) / 1000) + ' s');
+
+  const nalez = chyby.length + spatnychA + spatnychB + spatnychC + bezPloch.length;
+  J.ukonci(nalez, nalez
+    ? 'čtyři standardní materiály nejsou čtyři, nebo obsahová vrstva nese '
+      + 'výplň mimo slovník, nebo nese reliéf'
+    : 'obsahová vrstva nese čtyři standardní materiály, žádný reliéf');
+})().catch(e => {
+  console.error(e && e.stack ? e.stack : e);
+  process.exit(1);
+});

@@ -72,8 +72,18 @@ const BRANY = [
     co: 'kde leží vymyšlené záznamy v appce a v galerii' },
   { klic: "session", prikaz: "node", argumenty: ["preview/session-nasucho.js"], co: "source VM: auth identity a session" },
   { klic: "storage-privacy", prikaz: "node", argumenty: ["--test", "preview/storage-privacy-test.cjs"], co: "source VM: private errors and unknown writes" },
-  { klic: "accessibility", prikaz: "node", argumenty: ["--test", "preview/accessibility-nasucho.cjs"], co: "built: reduced motion and mobile zoom lock" },
+  { klic: "accessibility", prikaz: "node", argumenty: ["--test", "preview/accessibility-nasucho.cjs"], co: "built: reduced motion, a zvětšování textu zůstává prohlížeči; padne, když hlavička zase zavře user-scalable nebo maximum-scale, když kořen zase zakáže přiblížení, když dvouprstový touchmove nebo gesturestart zase přiblížení zabijí, nebo kdy se ztratí připíchnutí desky a jednoprstový tah mimo rolovací schránku zase ujede" },
   { klic: "gh-session", prikaz: "node", argumenty: ["preview/gh-session-nasucho.js"], co: "source VM: GitHub import identity" },
+  { klic: 'odkaz-guard', prikaz: 'node', argumenty: ['preview/odkaz-guard-test.cjs'],
+    co: 'source VM: jedno misto, kde se rozhoduje, smi-li adresa z dat do href nebo do okna; padne, kdyz se pravidlo rozejde na dve, kdyz odkaz() pusti jine nez http a https, kdyz host() pusti jine schema, kdyz otevriApp otevre bez sdilene hlidky, nebo kdyz se do mailto dostane parametr z adresy' },
+  { klic: 'undo', prikaz: 'node', argumenty: ['preview/undo-test.cjs'],
+    co: 'source VM: undo na mazani zakazky vrati zakazku, neplacenou platbu na PUVODNI poradi, odvazeny nabidku a slib i odvazenu zaplacenou fakturu, a dve smazane zakazky za sebou jdou vratit jedna po druhe; padne, kdyz Undo prida platbu na konec, kdyz ji zdvoji, nebo kdyz vraci jen posledni' },
+  { klic: 'apple-inputs-regression', prikaz: 'node', argumenty: ['preview/apple-inputs-regression-test.cjs'],
+    co: 'source VM: jedine escapovani vyberu, stejny URL guard a textove jmeno dne vcetne typu udalosti' },
+  { klic: 'apple-hit-role-regression', prikaz: 'node', argumenty: ['preview/apple-hit-role-test.cjs'],
+    co: 'source browser: AX role a jmena, skryte a inertni prvky, cil dotyku vcetne skutecneho 1px negativniho vzoru a mutantu' },
+  { klic: 'search-clear', prikaz: 'node', argumenty: ['preview/search-clear-test.cjs'],
+    co: 'source browser: clear hledani, klavesnice, navrat fokusu, input/change, 44px cil, idempotence a readonly/disabled ochrana' },
   { klic: "fixture", prikaz: "node", argumenty: ["preview/fixture-regression-test.cjs"], co: "built: RAM fixture a restart bez persistence" },
   { klic: "pipeline", prikaz: "node", argumenty: ["preview/pipeline-design-test.cjs", "--built"], co: "built: Pipeline geometrie" },
   { klic: "pipeline-navigation", prikaz: "node", argumenty: ["preview/pipeline-design-test.cjs", "--built", "--navigation"], co: "built: scope, stage union a finance" },
@@ -144,6 +154,28 @@ const BRANY = [
   { klic: 'ux-states', prikaz: 'node', argumenty: ['preview/ux-states-test.js', '--built'], co: 'UX nad sestaveným artefaktem' },
   { klic: 'pretek', prikaz: 'node', argumenty: ['preview/pretek.js'],
     co: 'nic nepřetéká, šest tříd nálezu ve čtyřech kombinacích' },
+  /* ŠEST BRÁN PODLE PLÁNŮ APPLE (docs/apple-plans/README.md, Fáze C,
+     bod 6). Jsou poslední z řady s prohlížečem a před třemi
+     nejdražšími, protože každá z nich projede všechny obrazovky ve
+     dvou kůžích na dvou šířkách, stejně jako kompozice.js, a stojí
+     tedy víc než většina ostatních. Každá si nese svou vlastní
+     negativní kontrolu, takže kdyby její měření přestalo něco
+     hledat, spadne na kontrole dřív, než by začala hlásit prázdno
+     jako shodu. Cesta, kterou sdílejí, je v
+     preview/apple-gate-journey.cjs a je to ta samá, jakou používají
+     preview/mezery.js a preview/kompozice.js. */
+  { klic: 'layer', prikaz: 'node', argumenty: ['preview/apple-gate-layer.cjs'],
+    co: 'sklo jen ve funkční vrstvě: padne, když skleněný prvek leží v obsahové vrstvě mimo přepínače a jezdce, když funkční nosič, který na obrazovce je, sklo nemá, nebo když je skleněné ovládání, které právě nikdo neaktivoval' },
+  { klic: 'sklo-na-skle', prikaz: 'node', argumenty: ['preview/apple-gate-skle-na-skle.cjs'],
+    co: 'skleněný prvek bez skleněného předka, i ve zavřeném menu: padne na účetním menu uvnitř lišty a na každém jiném skle na skle, a padne i tehdy, když se sklo vůbec neplatilo a brána neměřila' },
+  { klic: 'material', prikaz: 'node', argumenty: ['preview/apple-gate-material.cjs'],
+    co: 'čtyři standardní materiály v obsahové vrstvě, ne reliéf: padne, když čtyři materiály nejsou čtyři různé výplně, když plocha kreslí výplní mimo materiálový slovník, nebo když plocha nese inset stín' },
+  { klic: 'prominence', prikaz: 'node', argumenty: ['preview/apple-gate-prominence.cjs'],
+    co: 'počet výrazných tlačítek na obrazovce proti rohatce: padne, když přibyne nad zapsaný dnešní stav, a padne i s prázdnou rohatkou, protože neměřená kontrola nic netvrdí; katalog součástek a rozcestník náhledu se nepočítají' },
+  { klic: 'hit', prikaz: 'node', argumenty: ['preview/apple-gate-hit.cjs'],
+    co: 'Apple minimum dotykového cíle 28x28 bodů, měřeno na cíli včetně klikacího pseudoprvku, ne na kresbě: padne na každém ovládání pod 28, laťku 44 tady neměří, protože drží kompozice a skeu' },
+  { klic: 'role', prikaz: 'node', argumenty: ['preview/apple-gate-role.cjs'],
+    co: 'každé ovládání má roli a jméno, dialog mažící má vedle tlačítka zrušení: padne na ovládání bez role, na tlačítku jen s kresbou, na dialozi, kde maže, a když se výpočet jména rozjede s tím, co vidí prohlížeč' },
   { klic: 'hunter', prikaz: 'node', argumenty: ['hunter/nasucho.js'],
     co: 'Hunter nasucho, bez produkční sítě a zápisů' },
   { klic: 'mozek', prikaz: 'node', argumenty: ['hunter/mozek-nasucho.js'], co: 'pevný model a API kontrakt' },
@@ -208,7 +240,7 @@ function souboryFikce() {
 
 /* Rohatky. Vypisují se jmenovitě, ať je v kódu vidět, co se maže a proč,
    a ať to jde ověřit grepem. */
-const ROHATKY = ['MEZERY_ZNOVU', 'KOMPOZICE_ZNOVU', 'PRETEK_ZNOVU'];
+const ROHATKY = ['MEZERY_ZNOVU', 'KOMPOZICE_ZNOVU', 'PRETEK_ZNOVU', 'PROMINENCE_ZNOVU'];
 
 /* Kde hledat modul pro ty tři SQL kontrakty. Nejdřív místní závislost
    v repu, pak izolovaný prefix z `supabase/tests/README.md`, aby do

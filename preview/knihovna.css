@@ -529,7 +529,7 @@
    nesplňují 44, takže z balíčku zůstává odsazení do stran a velikost
    písma, a výšku drží dotyk. Velké tlačítko má 48, tedy nad 44, a to se
    respektuje. */
-.q-btn.mala { padding: 4px 12px; font-size: 13px; line-height: var(--t5-lh); border-radius: var(--r-m); }
+.q-btn.mala { padding: 4px 12px; font-size: var(--t5); line-height: var(--t5-lh); border-radius: var(--r-m); }
 .q-btn.velka { min-height: 48px; padding: 8px 24px; font-size: var(--t4); line-height: var(--t4-lh); border-radius: var(--r-m); }
 .q-btn.siroky { width: 100%; }     /* HeroUI button.js:384, w-full */
 
@@ -1655,24 +1655,75 @@
    it."
    https://developer.apple.com/design/human-interface-guidelines/materials#Liquid-Glass
 
-   Tohle v repu chybelo. Prepinac byl v obou stavech stejny barevny
-   valcek, takze zapnuti skla v Nesettings nemalo na prepinacich zadny
-   viditelny dusledek a uzivatel hlasi, ze sklo "vubec nefunguje".
-   Sklo se sice zapnulo, ale pouze na jedne ploše v cele aplikaci.
+   SKLO PATRI NA PRUBEH AKTIVACE, NE NA STAV, a to je cela podminka (c),
+   kterou citace drzi vedle (a) ovladani a (b) prechodneho interaktivniho
+   prvku. Prepinae ve stavu aria-checked="true" je ulozena hodnota, ne
+   udalost, ktera prave prochazi. Dnesni prepis "sklo jen ve stavu
+   zapnutem" bere slovo "when" jako "pokud je zapnuty", coz je jina
+   veta: 1.5 mluvi o tom, KOLIK prvku ma byt sklenenych, a 1.4 o tom,
+   KDY. Dnes je 1.5 splneno za cenu toho, ze 1.4 neplati.
+   Rozhodnuti v repu: docs/apple-plans/01-materials.md, 2.3 (radek 407,
+   "Prepinae ve stavu zapnutem neni aktivovany prvek, je to ulozeny
+   stav") a tabulka nadrzovana na konci, radek 821, ktera predepisuje
+   omezit skleneni na :active nebo :focus-visible misto staleho
+   [aria-checked="true"].
 
-   Jen ve stavu zapnutem, protoze HIG rika "when a person activates
-   it". Vypnuty prepinac zustava standardni material, jinak by sklo
-   lezelo na kazdem prepinaci v seznamu a to je presne ten prislus,
-   ktery HIG zakazuje: "Limit these effects to the most important
-   functional elements in your app."
+   PREKVAP, KTERY STAL VE FILE ZA VYSVETLENIM TOHOHOTO: uzivatel hlasi,
+   ze sklo "vubec nefunguje". Cast pravdy je v kazdem prepinaci z
+   katalogu, ktery se rusi, a ta cast se spravi sama. Druha cast neni
+   ve vypinacich vubec a zustava: viz odstavec o nepruhledne ploche niz.
+
+   SELAKTOR JE PSANY PO CTVERICI HLAVICKY preview/apple-gate-layer.cjs
+   (r. 61-66), ktera pro hlidku C meri :active, .je-stisk, .je-najeti a
+   :focus-visible na prvku i na jeho predcich, aby pravidlo a brana rikaly
+   totez. Z techto ctyr dnes v aplikaci plnou vyhovu nesou dva: :active
+   pri stisku a :focus-visible pri ovladani klavesnici. .je-stisk a
+   .je-najeti jsou vlastni slova repozitare pro stisk a najeti, ale
+   mimo katalog je nikdo nepridava: v preview/soucastky.js:826-827 se
+   jen uklizeji a .je-najeti pridava preview/kokonut.js:948, ale to je
+   platno na kreslicich slotech simulace, ne na prepinaci. Zustavaji
+   v selektoru dopredu, aby stav, ktery prida dalsi vektor ovladani,
+   nemusel potom hadat, ktery z piatu stavu brana uznava.
+   .je-zaostreno je peti vlastni slovo pro ostrost a je v selektoru
+   take: stav, ktery brana nepozná, nemuze nikoho oklamat, a je to
+   stejna dvojice, kterou uz v tomhle souboru pisi r. 5779 a r. 4272.
 
    !important je tu schvalne: preview/pohyb.css ma
    `.plochy * { box-shadow: none !important }`, takze LG stin bez
-   !important neprojde. Stejne to resi i zbytek liquid-vrstva.css. */
+   !important neprojde. Stejne to resi i zbytek liquid-vrstva.css.
+
+   Hrana na prepinaci neni a nebyla. Radek 5265 to pise vyrecne
+   merene: palec stoji uvnitr na left: 4px, top: 4px, tedy octu od
+   padding boxu, a jednobodovy ram by ho posunul o bod a v zapnute
+   pozici by mu vlevo zbyly ctyri body a vpravo dva. Border, ktery
+   dnes nese --lg-regular-label, tomu vyrecne proti, takze tedy
+   zmizel spolu s permanentnim sklem. */
+
+/* STAV. Toto je zvýraznění stavu, ne materiál, a proto je tu jen
+   barva. Druhé znamení stavu, posun knofliku, nese
+   .q-vypinac[aria-checked="true"]::before na radku 1649 a nedavalo
+   se to, protoze stav nese ani jednim znamenim barvu samotnou (HIG,
+   color: "Avoid relying solely on color to differentiate between
+   objects, indicate interactivity, or communicate essential
+   information."). */
 body.plochy.liquid .q-vypinac[aria-checked="true"] {
   background: var(--akcent) !important;
-  border: 1px solid var(--lg-glass-border) !important;
-  border-top-color: var(--lg-glass-highlight) !important;
+}
+
+/* AKTIVACE. Tahle je ta vycimka z citace: sklo zduraznuje, ze prvek
+   je prave zivy, takže je tu jen ve stavu, kdy ho clovek aktivuje.
+   Výplň se tady nemení záměrně: --akcent je v preview/neu.css:58
+   prejmenovan na --neu-ink, tedy #1d2834 ve dni a #f3f6f9 v noci, a
+   obě jsou neprůhledné. backdrop-filter filtruje to, co je pod prvkem
+   vykresleno, a vlastní neprůhledná plocha se kresli az NA ten
+   filtrovaný obraz, takže rozostření nemá co roztáhnout a sklo je na
+   přepínači nečitelné. To není vada tohoto pravidla, je to vlastnost
+   výplně, kterou by musel rozhodnout materiálový slovník v
+   preview/design-system.css nebo barva --akcent v preview/neu.css,
+   a na to se tu nesaha. Viditelná část LG odezvy proto nesou stín
+   --lg-shadow-sm a samotny prechod z barvy, oba venku z plochy. */
+body.plochy.liquid .q-vypinac:is(:active, .je-stisk, .je-najeti,
+                                   :focus-visible, .je-zaostreno) {
   -webkit-backdrop-filter: blur(var(--lg-blur-sm)) saturate(var(--lg-saturate-soft)) !important;
   backdrop-filter: blur(var(--lg-blur-sm)) saturate(var(--lg-saturate-soft)) !important;
   box-shadow: var(--lg-shadow-sm) !important;
@@ -2448,7 +2499,14 @@ body.plochy.liquid .q-vypinac[aria-checked="true"]::before {
 /* Odkaz, HeroUI Link. Podtržení je hover, ne klid: v seznamu odkazů pod
    sebou je trvalé podtržení hustší než text sám. Barva je akcent, tedy
    táž, jakou má tlačítko, protože obojí je akce. */
-.q-odkaz { color: var(--akcent); text-decoration: none; cursor: pointer; }
+/* Tlačítko musí dědit sazbu, jinak si <button> nechá výchozí stav
+   prohlížeče. Naměřeno 28. září 2026 v sestavené appce na Nastavení:
+   13,3333 bodu na jediném viditelném textovém uzlu, tlačítko "Sign in".
+   Hodnota je mimo Apple laťku pro iOS (11 pt), mimo šest stupňů z
+   03-typography.md 4.1 a mimo každou jinou stupnici v repu, protože to
+   není naše číslo, ale prohlížečovo. Tady je 13, tedy Footnote a T5,
+   přesně jak u každého jiného popisku tlačítka. */
+.q-odkaz { color: var(--akcent); text-decoration: none; cursor: pointer; font: inherit; }
 .q-odkaz.je-najeti { text-decoration: underline; }
 .q-odkaz.tichy { color: var(--ink-2); }
 .q-odkaz.tichy.je-najeti { color: var(--ink); }
@@ -2695,6 +2753,8 @@ body.plochy.liquid .q-vypinac[aria-checked="true"]::before {
 .q-prikaz-radek input {
   flex: 1;
   min-width: 0;
+  /* Parent height alone left the actual input at 20px on 402/1440. */
+  height: var(--dotyk);
   border: 0;
   background: none;
   color: var(--ink);
@@ -6116,6 +6176,52 @@ body.plochy .q-pruh > .dil {
 .q-hledani .vstup:focus { outline: none; }
 .q-hledani .vstup::placeholder { color: var(--ink-3); }
 .q-hledani .vstup::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+/* Skutecny cil ma 44 bodu. Prazdny clear nema slot ani krok Tabu.
+
+   PRECHOD PRI STISKU, KTERY TU CHYBEL. Brana projdi padala na
+   'Input well' s vetou 'Input well', protoze rodina bere PRVNI
+   stisknutelny prvek a v tehle rodine to neni input, ale tohle
+   tlacitko: soucastky.js:1318 ho prida ke kazdemu .q-hledani, ktery
+   ma input[type=search], a ve vzorniku lezi drive nez psaci plocha.
+   Sonda (sonda-input-well.cjs, 29. zari 2026, sestavena appka,
+   Chromium, oba povrchy) ukazala, ze tohle tlacitko ma
+   transition-property all a transition-duration 0s, tedy nulu, zatim
+   co prave vypocitane pole i obal hlaseji nenulovou dobu. Chyba tedy
+   nebyla v .q-pole-vstup (knihovna.css:1876 ma prechod na
+   border-color spravne) ale v tomhle tlacitku, coz do CSS bez upravy
+   nemohlo spadnout.
+
+   VZOR JE SOUSEDNI KROVKA, NE ODHAD. .q-cislo (vyse, radek 4624) je
+   taky 44x44 tlacitko uvnitr drazky a ma pres tenhle zapis: barva
+   pozadi 0,15 s, zmenna 0,1 s, stisk scale(0,92). Kripkove kratky
+   pohyb, protoze tlacitko je male a stoji u pole, ne na plocha
+   dlouheho dojezdu.
+
+   Je to skutecne ovladani, ne kresba: soucastky.js:1327 na nej
+   posloucha klik, vyprazni pole a zavola focus, a ma aria-label
+   'Clear search', tedy hlasi cteci softwaru. Tlacitko, ktere nema
+   prechod pri stisku, je past, protoze prst se na neco bez odezvy
+   spoji. */
+.q-hledani-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-m);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-out), transform 0.1s var(--ease-out);
+}
+.q-hledani-clear:is(:hover, .je-najeti) { background: var(--dotek); }
+.q-hledani-clear:active,
+.q-hledani-clear.je-stisk { transform: scale(0.92); }
+.q-hledani-clear[hidden] { display: none; }
 
 /* ============================================================
    C) NOVÉ RODINY V KŮŽI SURFACE
