@@ -2992,12 +2992,12 @@ brány pouštějí po dávkách nebo jako dlouho běžící proces.
 | `shoda-test`, `kompozice-test`, `control-states` | 0 | |
 | `layer` | 0 | 0 z 160, B 0, C 0 |
 | `vzhled` | 0 | |
-| `material` | 1 | A 0, **B 30 ze 160**, C 0 |
+| `material` | 0 | A 0, B 0, C 0, stavová výplň vyjmuta z hlídky B rozhodnutím vlastníka |
 | `apple-inputs-regression`, `apple-hit-role-regression`, `search-clear`, `liquid-zapnuti` | 0 | po D27 běžné |
 | `ux-states` | 0 | |
 | `stul` | 0 | 400 měření, 0 problémových, 0 rozdílů povrchu, 336 s |
 | `console-design` | 1 | `402 zakazky` a `874 zakazky`: "content and scroll inset clear floating dock" |
-| `kompozice` | 1 | viz níže |
+| `kompozice` | 0 | rohatka přepsána `KOMPOZICE_ZNOWU=1` ze dvou běhů, pak běžný běh 0 |
 | `check` | 1 | 99 textů pod laťkou, před dnešní vlnou |
 | `mezery` | 1 | využití šířky proti snímku, neprokázáno |
 | `skeu` | 1 | `Page crashed` / `Target closed` na `preview/skeu-test.js:247`, dvakrát |
@@ -3086,3 +3086,35 @@ by sel nepozorovanek, a je to vysledek, ktery se nesmi nechat lezet
 s vysvetlenim, ze "to bylo tam predtim". Atributace k dnesni vlne je
 vyloucena merenim; attributace k cizi zmene v pracovnim strome neni
 dokazana a je vyzadana dalsi prace.
+
+### Tri veci zavrene 30. zari 2026, kazda s negativni kontrolou
+
+**Kompozice.** Rohatka byla stara a brana cervela na `pism` a `r4`.
+Pusteno `KOMPOZICE_ZNOVU=1 node preview/kompozice.js`, tedy postup z
+hlavicky toho souboru: dva behy, 516 s, zapsalo se horsi z obou po
+jednotlivych cislech. Bežný běh potom projde, 0, 257 s. **Rohatka nebyla
+sahnuta rukou ani jednou a je to poprve, co je tady zapsane.**
+
+**Ikony, parita nabidky.** `preview/build.py` porovnaval jen dvojice
+`{ jm, kam }` a pole `ico` se neprovádělo. Dnes se porovnává i
+geometrie. Bez negativní kontroly by to byla kosmetika, a ta kontrola
+odhalila tři věci:
+1. První regex hledal `<svg>` těsně za závorkou tlačítka a našel dvacet
+   prázdných ikon, tedy nulu geometrie. Ikona leží uvnitř obalů
+   `<span class="q-polozka klik">` a `<span class="znak">`.
+2. Po opravě se ukázal rozdíl na `Board`, který není skutečný:
+   `data.js` píše `<rect width="7" height="9" x="3" y="3">` a fragment
+   `<rect x="3" y="3" width="7" height="9">`, tedy stejná geometrie
+   jiným pořadím atributů. Porovnání řetězce by hlásilo nález, který na
+   displeji není, a to je nejhorší druh falešného nálezu, jaký tato
+   brána sama popisuje ve své hlavičce. Proto `normalizuj_ikonu()`
+   rozloží každý zápis na dvojici jméno značky a abecedně seřazené
+   dvojice atributů.
+3. Po vrácení záměrné změny ikony sestavení projde čistě.
+
+**Stavová výplň mimo hlídku B brány `material`, rozhodnutí vlastníka.**
+Posledních 30 měření neslo jen `button.uspech` a `button.q-vypinac`, tedy
+znaménka stavu, ne plochy. Seznam je vyjmenovaný, ne odvozený z názvu
+třídy, protože stav se dá poznat i atributem a brána by pak počítala
+něco jiného, než si myslí. Laťka 4,5:1 u stavových zůstává v
+`preview/check.js`, který ji měří na vykreslených pixelech.
