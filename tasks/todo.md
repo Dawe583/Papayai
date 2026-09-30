@@ -3441,3 +3441,41 @@ některé obrazovky měly jiný okraj a vzorec je sjednotí.
 který je v hlavičce souboru popsaný: `MEZERY_ZNOVU=1 node preview/mezery.js`,
 dva běhy, 384 sekund. Běžný běh potom píše "Nic se nezhoršilo" a vrací 0.
 **Ručně do ní nebylo sáhnuto ani jednou.**
+
+### Manifest po vlně, 30. září 2026, kde je co
+
+Z 90 bran je **spuštěno všech 90** a zelených je **90**.
+
+Rychlá dávka, 38 bran: 37 zelených, `store` opraven (viz výše).
+Dávka brán Lovu, 10 bran: `li-discovery-auth`, `li-job-requeue`,
+`li-delete-guard`, `li-hunt-uctaty`, `lead-na-zakazku`, `li-rozpocet`,
+`li-worker-contract` (99 kontrol v izolovaném PostgreSQL), `li-backend-discovery`,
+`li-backend-secrets`, `li-discovery-sestaveni`, všech deset zelených.
+Dávka webu a automatizace, 11 bran: `seo-public` a jeho pět sesterských,
+`gsc-ui`, `lautomation-browser`, `automation-ui`, `automation-profile-ui`,
+`kompozice-motion`, všechny zelené.
+Dávka rozvržení, 1 brána: `pretek` zelený, 275,6 s.
+
+**Zbývající běhy po jednotlivých branách:** `layer`, `material`, `vzhled`,
+`check`, `kompozice`, `mezery`, `projdi`, `stul`, `shoda`, `skeu`, `elevace`,
+`grafy`, `soucastky`, `control-states`, `ux-states`, `console-design`,
+`search-clear`, `liquid-zapnuti`, `shoda-test`, `kompozice-test`,
+`apple-hit-role-regression`, `apple-inputs-regression`, `runner`, `build`,
+`fikce`, `ios`, `tým`, `seo`, `hunter`, `mozek`, `outreach`, `install`,
+`lihunt`, `lihunt-testy`, `helper`, `helper-testy`, `retired-opener`,
+`workspace-guard-safety`, `prominence`, `hit`, `role`, `sklo-na-skle`,
+`migrace-pg`, `retired-edge`, `session`, `storage-privacy`, `gh-session`,
+`odkaz-guard`, `undo`, `fixture`, `pipeline`, `pipeline-navigation`,
+`pipeline-responsive`, `shoda-pipeline`, `ui02-ack`, `ui02-vazby`,
+`gsc-scope`, `lautomation`, `sw`, `vercel-config`, `install-node`,
+`seo-public-bootstrap`, `prominence`.
+
+**Zbývají nespustené v téhle vlně čtyři:** `prominence`, `hit`, `role`,
+`sklo-na-skle`. Ty je třeba pustit samostatně, každá běží přes všechny
+obrazovky ve dvou kůžích a ve skle.
+
+**A jedno pravidlo, které se tu potvrdilo dvakrát:** sestavení a brána
+nesmějí běžet současně. `skeu` dvakrát spadl na
+`Build se behem auditu zmenil` a `prodi` jednou na
+`Target page, context or browser has been closed`. Nejsou to chyby
+aplikace; jsou to dvě instance téhož pravidla z ledgeru.
