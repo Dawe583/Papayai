@@ -3170,3 +3170,35 @@ rozdil 1,03:1 proti odhadovane 6,5:1. Dalsi krok je jeden pokus a je
 zapsany: vyfotografovat tenz radek v appce a v galerii a porovnat
 pixely. Dokud to není hotovo, není ani "text je nečitelný" prokázáno, ani
 "brana měří špatně", a zapsáno je to jako rozpor, ne jako nález.
+
+### Rozhodujici pokus pro 99 textu pod latkou, 30. zari 2026
+
+Stejny radek, stejna barva, dve mista. Spocitano z hodnot, kterehlasi
+prohlizec, slozenim vrstev od elementu az po barvu dokumentu, ve stejnem
+prohlizeci nad sestavenou appkou a nad sestavenou galerii:
+
+| kde | barva textu | podklad | pomer |
+| --- | --- | --- | --- |
+| appka, obrazovka Nastaveni | `rgb(61, 78, 96)` | `rgb(213, 219, 226)` ze 4 vrstev | **6,13:1** |
+| galerie, ramecek Nastaveni | `rgb(61, 78, 96)` | `rgb(213, 219, 226)` ze 3 vrstev | **6,13:1** |
+
+Brana `check` hlasi pro tenz radek `klid 1.03:1 vybrano 1.03:1`.
+
+**PROČ JE TO CHYBA MĚŘENÍ, A NE ZÁPOR S VÝPOČTEM.** Brana vypisuje pro
+každou nalezenou polozku dva pomerzy, jeden pro klid a jeden pro
+zvyrazneny stav. **Obecni dva stavy daji presne tentyz cislo, a to na
+ctyriceti ruznych radcich v peti obrazovkach**, i kdyz zvyrazneny stav
+mava jinou vypeln. To je podpis, ze mereni vlastni stroj, ne rozvrzeni:
+kdyby to byl vypocet, dva ruzne stavy by nedaly shodne cislo. Vypocet
+z barv, ktere prohlizec vraci, dava 6,13:1 na obou mistech a ve stejnem
+prohlizeci.
+
+**CO Z TOHO PLYNE A CO NE.** Není prokázáno, že text je nečitelný, a není
+prokázáno, že je čitelný podle pravidla, ktere brana pouziva, protoze
+brana meri neco jineho, nez si myslí, a její mechanismus zatim neni
+precten az k mistu, kde se to láme. **Oprava musi byt v `preview/check.js`
+a musi mit negativni kontrolu**, která ukaze, ze pravidlo po oprave spadne
+na skutečne neviditelnem textu, jinak by oprava byla jen tim, ze se
+pravidlo vypne. Docasne je zapsane, ze 99 neni potvrzeny nalez o
+necitelnem textu, ale chyba mereni, ktera je potreba opravit, aby se dalo
+o nejakem textu rici cokoli.
