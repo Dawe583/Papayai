@@ -2507,9 +2507,40 @@ Bez toho hlídka A hlásila `div.q-nabidka` jako sklo v obsahové vrstvě.
 **Co zůstalo červené a kdo to má.** Hlídka B brány `material` je na 152
 z 164 a je to pravda o tom, že D26 není provedeno: obsahová vrstva stále
 kreslí výplně starými tokeny `--panel-a`, `--sk-*` a `--neu-*`. Tvrzení,
-že tato hlídka je chyba měření, padlo při práci na dnešní vlně, ale nebylo
-provedeno, protože by to znamenalo zmírnit měřidlo, které drží právě to,
-co D26 požaduje. Rozhodnout má vlastník, viz `docs/rebuild/decisions.md`.
+z toho, že je to chyba měření, padlo při práci na dnešní vlně, ale po
+kontrole primárního zdroje padlo i ono. Viz odstavec níže.
+
+**Kontrola primárního zdroje, 30. září 2026, a oprava jednoho tvrzení.**
+Staženo `https://developer.apple.com/tutorials/data/design/human-interface-guidelines/materials.json`,
+tedy Appleho vlastní JSON, ne vykreslené HTML. Doslovně: "Don't use Liquid
+Glass in the content layer. [...] Instead, use **standard materials** for
+elements in the content layer, such as app backgrounds. An exception to
+this is for controls in the content layer with a transient interactive
+element like **sliders** and **toggles**; in these cases, the element takes
+on a Liquid Glass appearance to emphasize its interactivity when a person
+activates it."
+
+Dvě věci z toho, co stojí za závěrem dnešní vlny:
+
+1. Výjimka jmenuje jezdec a přepínač, ne "ovládání" obecně, a je
+   časová ("when a person activates it"). Dnešní oprava přepínače je
+   tedy v souladu s citací doslova, ne v jejím duchu.
+2. **Tvrzení, že hlídka B brány `material` je chyba měření, je slabší,
+   než znělo v auditní zprávě.** Citace nepovídá "can use", říká "use
+   standard materials for elements in the content layer". Měřidlo, které
+   v obsahové vrstvě vyžaduje standardní materiál, tedy drží přesně to, co
+   Apple píše, a není opravou, kterou by šlo zmírnit. **Proto se nemění.**
+
+Rozsah práce, která z toho zbývá, je zmapován, ne odhadnut:
+`preview/app.css` (`.zamek`, `.start`, lišta), `preview/etalon.css`
+(`.skupina`, `.pill`, `.medallion`, `.instrument`, `.volic`, `.psaci`,
+`.q-dialog`), `preview/crm-console.css` (`.crm-panel`, `.crm-metrics`),
+`preview/grafy.css` (`.q-kostka.graf`, `.graf-bublina`, `.q-okno-pruh`),
+`preview/knihovna.css` (`.q-papir`, `.q-tab`, `.q-pole`, `.q-jezdec`),
+`preview/kokonut.css` (`.q-stoh-karta`, `.q-preklop`, `.q-kolotoc`),
+`preview/pohyb.css` (`.sheet`, `.plochy .screen`) a osm fragmentů
+obrazovek v `preview/screens/`. To je práce pro další vlnu a má vlastní
+bránu, bránu `material`.
 
 ### Co z tohoto oddilu nejde tvrdit
 
