@@ -588,15 +588,34 @@ body.app.plochy.plochy {
 
    Kdyby to nebylo tónované, `--mat-*` by byly jen čtyři odstíny bílé. */
 :root { background: #d5dbe2; }
-body.skin-noc { background: #202832; }
+/* Noc musí být na kořeni stejně jako den, jinak barví tělo, ale
+   `documentElement` zůstane světlý a brána `vzhled` si ho bere jako
+   spodní vrstvu při skládání. Změřeno 30. září 2026: v noci vyšlo
+   `zaklad rgb(213, 219, 226)`, tedy denní tón, a světlý `--ink-3`
+   na něm nemohl projít. Třída kůže leží na těle, proto je třeba
+   `:has()`; jinak by noc šla jen na vnitřní vrstvu. */
+:root:has(> body.skin-noc) { background: #202832; }
 
 body.app.plochy.plochy {
   --neu-out: var(--sk-1);
   --neu-key: var(--sk-2);
   --neu-float: var(--sk-3);
   --neu-in: none;
-  --material-plna: var(--mat-regular);
+  /* --material-plna NENÍ alias na --mat-regular, protože by to byl kruh.
+     V `preview/liquid-vrstva.css:316` přepisuje větev
+     `prefers-reduced-transparency: reduce` všechny čtyři `--mat-*` právě
+     na `--material-plna`, tedy když by tenhle token ukazoval na
+     `--mat-regular`, dostal by kruh `--material-plna -> --mat-regular ->
+     --material-plna`. Kruhový odkaz je neplatný v okamžiku výpočtu
+     hodnoty, oba tokeny se zruší a `background: var(--material-plna)` ve
+     větvi pro omezenou průhlednost skončí jako průhledné. Změřeno
+     30. září 2026: brána `vzhled` v tomhle režimu četla
+     `rgba(0, 0, 0, 0)`. Jde o neprůhlednou plochu, takže tady patří
+     neprůhledná hodnota, a je to barva země, kterou už kůže plochy
+     měla (`preview/neu.css:19` a `:30`). */
+  --material-plna: #d5dbe2;
 }
+body.app.plochy.plochy.skin-noc { --material-plna: #202832; }
 
 /* TŘETÍ ZÁMEK, ŠEST BAREV POD ZEMÍ: ZMĚŘENO A VRÁCENO. Zápis, který
    sem patřil, přesměroval `--neu-bg`, `--neu-povrch`, `--neu-top`,

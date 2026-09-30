@@ -300,7 +300,7 @@
 
         <div class="hstack fazovka mt2">
           <span class="q-chip akcent prijel" data-p="faze">Build</span>
-          <div class="phases" data-akce="faze" data-p="pasek">
+          <div class="phases" data-akce="faze" data-p="pasek" aria-label="Change job phase">
             <i class="done"></i>
             <i class="done"></i>
             <i class="done"></i>
@@ -504,7 +504,16 @@
           Cash, but nothing links to them anymore. This cannot be undone.
         </div>
         <div class="q-dialog-pata">
-          <button class="q-btn holy" data-akce="smazZpet">Back</button>
+          <!-- ZRUŠENÍ, NE ZPĚT. Apple, alerts: "If there's a destructive
+               action, include a Cancel button to give people a clear,
+               safe way to avoid the action." Tlačítko vlevo zavírá
+               dialog bez smazání, tedy neruší žádný krok v historii a
+               slovo Back patří návratu do hierarchie (toolbars: "the
+               standard Back button lets them retrace their steps through
+               a hierarchy of information"), tady
+               klamalo. Zůstává q-btn holy, tedy vedlejší: primární
+               role má jen ničivá akce vedle. -->
+          <button class="q-btn holy" data-akce="smazZpet">Cancel</button>
           <!-- DRŽENÍ MÍSTO DRUHÉHO ŤUKNUTÍ (Kokonut UI hold-button.tsx
                1.0.0, modifikátor .drzeni v preview/knihovna.css, cvaknutí
                přes P.drzeni v pohyb.js).

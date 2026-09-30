@@ -588,7 +588,12 @@
           </label>
         </div>
         <div class="q-dialog-pata">
-          <button class="q-btn holy" data-akce="zrus">Back</button>
+          <!-- Cancel, ne Back. Apple, alerts: "If there's a destructive
+               action, include a Cancel button to give people a clear,
+               safe way to avoid the action." Tady zrušení neznamená
+               krok v historii, nýbrž vyjití beze změny; slovo Back
+               patří návratu do hierarchie (toolbars). -->
+          <button class="q-btn holy" data-akce="zrus">Cancel</button>
           <!-- DRŽENÍ MÍSTO ŤUKNUTÍ, druhá vlna (Kokonut UI
                hold-button, přeneseno do knihovna.css jako q-btn.drzeni;
                západku drží P.drzeni v pohyb.js). Zaškrtnutí je souhlas

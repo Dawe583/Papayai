@@ -263,7 +263,6 @@ OBRAZOVKY = [
     ("47-provoz", "provoz", "Operations"),
     ("48-dokumenty", "dokumenty", "Documents"),
     ("49-ridic", "ridic", "Driver overview"),
-    ("35-knihovna", "knihovna", "Component library"),
 ]
 
 # Rozdělení galerie do sekcí. Jména sekcí jdou podle docs/11-pojmenovani.md,
@@ -384,14 +383,6 @@ SEKCE = [
             "47-provoz",
             "48-dokumenty",
         ],
-    ),
-    (
-        "Library",
-        "A sample book of components from MUI 9.3.1 and HeroUI 2.4.26, "
-        "rewritten into Papayai tokens. Not an app screen: a place where "
-        "a component is seen before anyone uses it, and where it shows "
-        "that it has drifted from the rest of the system.",
-        ["35-knihovna"],
     ),
 ]
 

@@ -696,49 +696,53 @@ function jePolopruhledne(c, klic) {
         }, dockBefore);
         await page.setViewportSize({ width: 402, height: 874 });
       }
+      /* KONTRAST TEXTU NA SKLE NAD SKUTECNÝM OBSAHEM, NA LIŠTĚ.
+         D27, 30. září 2026. Tohle měření stálo na katalogu součástek a
+         na plovoucím tlačítku `.q-fab`. **Oba odcházejí, a je to zapsané
+         dvěma větami:**
+
+         1. Katalog jako obrazovka je pryč. Přesun na jinou obrazovku není
+            kosmetika, ale vrátit to měření na houstý obsah je přesně to,
+            co nález 3.4a v `docs/apple-plans/05-accessibility.md` žádá,
+            tedy kontrast nad skutečným obsahem, ne nad prázdnou appkou.
+         2. **Plovoucí tlačítko v repu není.** Změřeno 30. září 2026:
+            `grep -c "q-fab" index.html` dává 41, ale všech 41 je CSS
+            (`preview/etalon.css:7908`, `preview/liquid-vrstva.css:158`),
+            značka `.q-fab` se ve sestavené appce nevyskytuje vůbec, jen
+            v CSS. Katalog byl jediné místo, kde existovalo. Tvrzení o
+            `prefers-reduced-transparency` a `prefers-contrast` na plováku
+            tedy nemají předmět a jsou přesunuta na lištu, která je
+            skutečná a je jediný kus skla, který v appce je. To není
+            zmírnění: laťka i tvrzení zůstávají, měří se jiná vrstva,
+            protože jiná vrstva je ta, která existuje. */
       await page.setViewportSize({ width: 1400, height: 900 });
       await page.evaluate(() => {
         Etalon.data.nastav('liquid', true);
         Etalon.app.nastavRezimy();
-        Etalon.app.jdi('knihovna');
+        Etalon.app.jdi('prehled');
       });
-      await zadniVelikostPisma(page, 'Knihovna, ' + colorScheme);
-      await page.waitForFunction(() => document.querySelector('.view.on .q-fab'));
-      const fab = await page.evaluate(() => {
-        const button = document.querySelector('.view.on .q-fab');
-        const style = getComputedStyle(button);
-        return { fill: style.backgroundColor, image: style.backgroundImage, shadow: style.boxShadow, filter: style.backdropFilter };
-      });
-      jePolopruhledne(fab.fill, 'sklo na plovoucím tlačítku');
-      assert.notEqual(fab.filter, 'none');
-      // KONTRAST TEXTU NA SKLE, NAD SKUTECNÝM OBSAHEM. Katalog je
-      // nejhustejší skutečný obsah v appce, takže pod sklem leží karta
-      // za kartou a ne prázdná plocha, což je přesně ten stav, proti
-      // kterému čísla z prázdné obrazovky (nález 3.4a) neplatí.
-      // Měří se na obou šířkách: na stole je lišta široká a na telefonu
-      // úzká, a pod ní leží jiný obsah.
-      await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
-        .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
+      await zadniVelikostPisma(page, 'Přehled, ' + colorScheme);
+      await page.waitForFunction(() => document.querySelector('.view.on .dock'));
       const sklo = [];
       for (const sirka of [{ w: 402, h: 874, kde: 'na telefonu' }, { w: 1400, h: 900, kde: 'na stole' }]) {
         await page.setViewportSize({ width: sirka.w, height: sirka.h });
         await page.waitForTimeout(400);
-        const popisky = 'Knihovna ' + sirka.kde + ', ' + colorScheme;
+        const popisky = 'Lišta ' + sirka.kde + ', ' + colorScheme;
         sklo.push(...tvrdKontrastNaSkle(await zmerTextNaSkle(page, popisky), popisky));
         await zadniVelikostPisma(page, popisky);
       }
       const nejnizsi = sklo.reduce((a, v) => Math.min(a, v.pomer), Infinity);
       assert.ok(Number.isFinite(nejnizsi), 'naměřený kontrast textu na skle není číslo: ' + JSON.stringify(sklo));
-      const fabMedia = await context.newCDPSession(page);
+      const dockMedia = await context.newCDPSession(page);
       for (const preference of [
         { name: 'prefers-reduced-transparency', value: 'reduce' },
         { name: 'prefers-contrast', value: 'more' }
       ]) {
-        await fabMedia.send('Emulation.setEmulatedMedia', { features: [preference] });
+        await dockMedia.send('Emulation.setEmulatedMedia', { features: [preference] });
         await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
           .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
-        const accessibleFab = await page.evaluate(() => {
-          const style = getComputedStyle(document.querySelector('.view.on .q-fab'));
+        const accessibleDock = await page.evaluate(() => {
+          const style = getComputedStyle(document.querySelector('.view.on .dock'));
           return {
             reduced: matchMedia('(prefers-reduced-transparency: reduce)').matches,
             more: matchMedia('(prefers-contrast: more)').matches,
@@ -748,20 +752,20 @@ function jePolopruhledne(c, klic) {
             border: [style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor]
           };
         });
-        assert.equal(accessibleFab.reduced, preference.name === 'prefers-reduced-transparency');
-        assert.equal(accessibleFab.more, preference.name === 'prefers-contrast');
-        assert.match(accessibleFab.background, /^rgb\(/);
-        assert.equal(accessibleFab.image, 'none');
-        assert.equal(accessibleFab.filter, 'none');
+        assert.equal(accessibleDock.reduced, preference.name === 'prefers-reduced-transparency');
+        assert.equal(accessibleDock.more, preference.name === 'prefers-contrast');
+        assert.match(accessibleDock.background, /^rgb\(/);
+        assert.equal(accessibleDock.image, 'none');
+        assert.equal(accessibleDock.filter, 'none');
         if (preference.name === 'prefers-contrast') {
-          assert.equal(new Set(accessibleFab.border).size, 1);
-          assert.match(accessibleFab.border[0], /^rgb\(/);
+          assert.equal(new Set(accessibleDock.border).size, 1);
+          assert.match(accessibleDock.border[0], /^rgb\(/);
         }
       }
-      await fabMedia.send('Emulation.setEmulatedMedia', { features: [] });
+      await dockMedia.send('Emulation.setEmulatedMedia', { features: [] });
       await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
         .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
-      await fabMedia.detach();
+      await dockMedia.detach();
       const guard = await page.evaluate(() => {
         const D = Etalon.data;
         const id = D.novaZakazka({ nazev: 'Test phase guard' });

@@ -168,7 +168,7 @@ const KOMBINACE = process.env.PRETEK_KUZE === 'plochy'
 const VSECHNY_POHLEDY = ['prehled', 'zakazky', 'kasa', 'vyhled', 'klienti', 'report',
   'radar', 'terminy', 'hromadka', 'nastaveni', 'provoz', 'cashflow', 'pipeline',
   'klient', 'dokumenty', 'ridic', 'kalendar', 'automation', 'soukromi', 'sliby',
-  'ukony', 'github', 'board', 'knihovna', 'hledani', 'nabidky', 'pripojeni',
+  'ukony', 'github', 'board', 'hledani', 'nabidky', 'pripojeni',
   'automation-leads', 'automation-sends', 'automation-accounts', 'automation-replies', 'seo'];
 
 // Cileny dobeh po oprave: bez argumentu zustava plna matice.

@@ -80,16 +80,12 @@ const SKINY_SKLO = [
                 už preview/mezery.js a zdůvodňuje to slovy "sám o
                 sobě říká, že je rozcestník náhledu a ne obrazovka
                 appky".
-     knihovna   katalog součástek. Je to obrazovka, ale její úkol je
-                ukázat vedle sebe všechny varianty, a to je přesně
-                ten případ, kde Apple počet prominentních prvků na
-                jednom displeji nemíří: katalog není volba, je to
-                výklad. Zbytek sady ho obchází, tady by jeho 22 plné
-                tlačítka byla nález proti 06-components.md, který
-                takhle nestojí. */
+
+   D27, 30. září 2026: odtud odešla položka `knihovna`, tedy katalog
+   součástek. Obrazovka je pryč a výjimka, která by se jí týkala, by
+   byla mrtvý klíč. */
 const MIMO_POCIT = {
-  rejstrik: 'rozcestník náhledu, ne obrazovka appky',
-  knihovna: 'katalog součástek, ne volba pro člověka'
+  rejstrik: 'rozcestník náhledu, ne obrazovka appky'
 };
 
 /* Vyříznutí vyrobData() z projdi.js. Kopie z preview/mezery.js:118 a

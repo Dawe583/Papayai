@@ -4060,249 +4060,29 @@ async function prazdnaAppka(b, ukony) {
       ', se třídou stisk 0';
   });
 
-  /* POHYB V KNIHOVNĚ SOUČÁSTEK (docs/20-upgrade.md, vlna 3, D1 Brány).
-     "Přidat do projdi.js měření pohybu: každá rodina součástek
-     v knihovna.html musí mít nenulovou dobu přechodu při stisku. Brána
-     proti návratu stížnosti číslo 5", tedy že animace a interaktivní
-     součástky běží na všech zařízeních bez výjimek. Knihovna stojí mimo
-     hlavní obchůzku (POHLEDY ji neobsahuje, viz "pohledy, které hlavní
-     průchod nezkouší" níž), takže potřebuje vlastní krok.
+  /* MĚŘENÍ POHYBU RODIN SOUČÁSTEK BYLO ODSTRANĚNO S KATALOGEM.
+     D27, 30. září 2026. Katalog součástek jako obrazovka je pryč, a s
+     ním oba úkony, které do něj chodily: "každá rodina v Knihovně
+     součástek má při stisku nenulový přechod, ve skle i naplocho" a
+     "nové rodiny mají v obou kůžích nenulový přechod při stisku".
+     Oba měřily `.s-knihovna .vzornik > .skupina` a oba měřily jen
+     vzorek, ne výrobek.
 
-     ROZŠÍŘENO 1. ZÁŘÍ A JE TO OPRAVA, NE OZDOBA. Zkoušený prvek se
-     hledal jen uvnitř .vzorek ('.vzorek button, .vzorek [role=button]...'),
-     ale jedenáct rodin kreslí svou ukázku bez .vzorek obalu vůbec (Card,
-     List, Slider, Combobox, Command palette, Calendar, Accordion,
-     Collapsible, Dialog, Sheet from the right, Resizable panels), takže
-     jejich tlačítka brána nikdy nenašla a tiše je vynechávala, beze
-     slova. Card má přitom v patě dvě tlačítka a Calendar 12 dnů:
-     jedenáct rodin se skutečným stiskem procházelo bránou, jako by
-     neměly co zmáčknout. Selektor teď hledá v CELÉ .skupina.
+     CO SE TIM ZTRÁCÍ, A JE TO ZAPSÁNO, NE SCHOVÁNO. Zmizí pokrytí
+     stisku pro Card, List, Slider, Combobox, Command palette,
+     Calendar, Accordion, Collapsible, Dialog, Sheet a Resizable
+     panels, protože ty ukázky žily jen ve vzorníku. Ty součástky ale
+     žijí v appce, takže pokrytí se dá vrátit jinudy: úkon má chodit po
+     skutečných obrazovkách a hledat ty třídy tam, kde se opravdu
+     používají, ne po skupinách vzorku. To je práce na kroku 13
+     (`docs/apple-plans/06-components.md`, rozsáhlé změny v
+     komponentách), a nesmí se to nahradit tím, že se prohlížeč vrátí
+     na katalog, protože katalog podle D27 neexistuje a jeho vzorky
+     nejsou výrobek.
 
-     Přibyl i input/textarea/select: stisk je jen jedno ze tří
-     interaktivních gest (press/hover/focus), která tenhle úkol žádá,
-     a pole (Field, outlined and filled) má opravdový přechod na
-     zaostření (knihovna.css, .q-pole-vstup:focus mění border-color přes
-     --t-pole), jenže bez <input> v selektoru ho brána nikdy nezkusila.
-     Přednost mají prvky, na které se dá KLIKNOUT (button, role=button,
-     odkaz, data-akce/data-go): rodina, která vedle tlačítka nese
-     i vyhledávací pole (Combobox, Command palette), se má zkoušet na
-     tlačítku, ne na poli, protože stisk appky je gesto kliku, ne psaní.
-     Pole se bere, jen když v rodině není nic jiného stisknutelného.
-
-     VÝJIMKY JSOU TEĎ VYPSANÉ, NE TICHÉ. Rodina bez jediného
-     stisknutelného prvku se do 1. září jen přeskočila (return bez
-     zápisu), takže brána mlčela o tom, kolik rodin vůbec vynechává
-     a proč. Dvacet devět rodin ve vzorníku je čistě popisných, nebo ukazuje
-     jen TVAR, ne CHOVÁNÍ (viz hlavička 35-knihovna.html, "VZORNÍK
-     UKAZUJE TVAR, LAVICE UKAZUJE CHOVÁNÍ"): jsou vypsané
-     v KNIHOVNA_VYJIMKY s důvodem, po vzoru VYJIMKY o kus níž u brány
-     KÁZEŇ ELEVACE. Rodina bez tlačítka a BEZ zápisu v týhle tabulce je
-     nález, ne výjimka, a bránu shodí: jinak by jedenáctá tichá mezera
-     z léta zase nebyla vidět.
-
-     MĚŘÍ SE VE SKLE I NAPLOCHO (docs/37-vlna14.md, oba povrchy druhého
-     vzhledu). Plochý režim podle pohyb.css zahazuje jen box-shadow
-     a text-shadow (".plochy *, ::before, ::after { box-shadow: none
-     !important; text-shadow: none !important }"), transition ani
-     animation-duration nesahá, takže obě smyčky dnes vrací týž
-     výsledek; brána to i tak měří v obou, protože je to přesně ten
-     druh tichého rozjetí, které by jinak zůstalo bez měření do dne, kdy
-     naplocho někdo přechod skutečně umlčí. Přepínání kopíruje zápis
-     o kus níž u "animace běží i v plochém režimu"
-     (document.body.classList.add/remove('plochy')), tedy jediné jiné
-     místo v tomhle souboru, které tuhle třídu přehazuje ručně.
-
-     Měří se v KLIDU, ne simulovaným :active: transition-duration platí
-     na PRAVIDLE, které řídí přechod TAM I ZPĚT, a čte se stejně, ať se
-     prvek zrovna mačká, nebo ne (stejná logika jako "plochý režim
-     zahodí přechody" o kus výš, kde se dřív měřilo totéž). Tahle
-     metoda má jednu mez: nevidí přechod, který existuje JEN uvnitř
-     :active a nikde jinde (transition-duration bez transition-property
-     se počítá proti výchozí "all", takže platí, ale jen po dobu stisku).
-     Přesně na tohle narazila Accordion (.q-harmonika-hlava): dobu měl
-     jen scoped zápis v tomhle souboru pod .s-knihovna, ne hlava sama,
-     takže by ji tahle brána hlásila jako nález i přesto, že stisk
-     doopravdy animuje. Opraveno v pohyb.css (hlava dostala vlastní
-     nepodmíněný přechod, stejný jako záložka), ne obcházením v týhle
-     bráně: brána má měřit pravdu, ne vědět o výjimkách z ní. */
-  await p.evaluate(() => window.Etalon.app.jdi('knihovna'));
-  /* VZORNÍK SE SKLÁDÁ PO DÁVKÁCH A ČEKAT NA NĚJ PEVNOU DOBU BYLA
-     LOTERIE. Napevno tu stálo 320 ms a průchod pak měřil jednou 47
-     rodin, podruhé 51, podle toho, kolik jich stroj stihl složit;
-     rodina zastižená rozestavěná nemá zapojený ovladač a brána ji
-     ohlásila jako nález, který v appce není. Čeká se proto, až počet
-     rodin dvakrát po sobě vyjde stejně, tedy až vzorník přestane růst.
-     Nález, který přijde jednou ze tří spuštění, se neopravuje, protože
-     se nedá zopakovat, a naučí lidi bránu přespouštět. */
-  await p.waitForFunction(() => {
-    const n = document.querySelectorAll('.s-knihovna .vzornik > .skupina').length;
-    const bylo = window.__vzornik || 0;
-    window.__vzornik = n;
-    return n > 0 && n === bylo;
-  }, null, { timeout: 15000, polling: 300 }).catch(() => {});
-  await p.waitForTimeout(320);
-  await zkus('každá rodina v Knihovně součástek má při stisku nenulový přechod, ve skle i naplocho', () => {
-    // Popisné rodiny a ukázky tvaru bez zapojeného chování (vzorník
-    // ukazuje TVAR, lavice dole ukazuje CHOVÁNÍ, viz hlavička souboru
-    // 35-knihovna.html). Jméno musí sedět se štítkem .lbl doslova.
-    const KNIHOVNA_VYJIMKY = {
-      'Badge and avatar': 'odznak a avatar nesou informaci, nemačkají se',
-      'Surface, ten steps of elevation': 'vzorník hloubky, žádný stupeň se nemačká',
-      'Liquid glass · material': 'vzorek materiálu na ukázkové desce, ne ovladač',
-      'Aspect ratio': 'rozvržení, nemá se co zmáčknout',
-      'Alert, quiet variant': 'statická ukázka hlášky, tlačítko Undo tu není zapojené',
-      'Alert: filled, outlined, with a title': 'statická ukázka hlášky bez zapojeného tlačítka',
-      'Toast': 'Undo je tu popisek, ne zapojené tlačítko (vzorník ukazuje tvar, ne chování)',
-      'Steps, horizontal and vertical': 'stav postupu, kroky se nemačkají',
-      'Table, zebra and sorting': 'šipky řazení jsou tu jen stav aria-sort, klik zapojený není',
-      'Divider': 'čára, nic se na ní nemačká',
-      'Scroll area with its own thumb': 'rolovací plocha, palec se nemačká, jen ho vede prst',
-      'Linear progress': 'ukazatel hodnoty, ne ovladač',
-      'Circular progress and spinner': 'ukazatel hodnoty a načítání, ne ovladač',
-      'Skeleton': 'kostra načítání, ne ovladač',
-      'Drawer from the bottom': 'zapuštěná ukázka zásuvky, položka uvnitř nenese úkon',
-      'Timeline': 'záznam událostí, ne ovladač',
-      'Ascii · the empty states of the app': 'kresba prázdného stavu, ne ovladač',
-      // Dvanáct rodin druhé vlny (Kokonut UI a bklit). Vzorník vyrostl
-      // ze 48 na 84 skupin, z toho 12 nových nic nemačká: jsou to buď
-      // texty se stavem, kresby dat, nebo podklad. Kdyby se do téhle
-      // tabulky nezapsaly, brána by hlásila 12 nálezů na klidném DOM.
-      'Waiting log': 'deník kroků čekání, ne ovladač',
-      'Thinking text': 'věta stavu, nic se nemačká',
-      'Shimmer label': 'popisek čekání nad kostrou, ne ovladač',
-      'Word switcher': 'text po příchodu, nic se nemačká',
-      'Typewriter': 'přepis přijíždí po znacích, ne ovladač',
-      'Transfer state': 'stav úkonu, prstenec do fajfky, bez tlačítka',
-      'Dot field': 'pole teček pod obsahem, ne ovladač',
-      'Empty state paths': 'kresba prázdného stavu jako Ascii',
-      'Beams ground': 'podklad kůže skla, ne ovladač',
-      // Tři skupiny kreseb bklit: data s bublinou, ne ovladače. Střed
-      // slunce je tlačítko návratu, ale skupina se hodnotí podle tvaru,
-      // stejně jako Table nebo Linear progress o kus výš.
-      'Charts: funnel, gauge, radar': 'kresby dat s bublinou, ne ovladače',
-      'Charts: rings, sunburst, sankey': 'kresby dat s bublinou, ne ovladače (střed slunce je tlačítko návratu, skupina se hodnotí podle tvaru)',
-      'Charts: scatter, squares, composed': 'kresby dat s bublinou, ne ovladače'
-    };
-    const KLIK = 'button, [role="button"], a[href], [data-akce], [data-go]';
-    const PSANI = 'input, textarea, select';
-    // Ovladač musí být NA DISPLEJI. Skupina "Input well" si jinak odpověděla
-    // tlačítkem .q-hledani-clear, které soucastky.js (hledani(), řádek 1318)
-    // přidává ke každému hledacímu poli: je skryté atributem hidden, dokud
-    // se do pole nepíše, a .q-hledani-clear[hidden] má display: none
-    // (knihovna.css:6150). Naměřeno v klidu, 402 na 874, html.ui-premium:
-    // clear.hidden true, display none, transitionDuration 0s. Prst ho v
-    // rozestavěném vzorníku nezmáčkne, takže brála rodina za svůj prvek
-    // něco, co tam není, a hlásila dva nálezy na zdravém poli.
-    const naDispleji = el => {
-      const s = getComputedStyle(el);
-      if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) return false;
-      const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0;
-    };
-    const skupiny = [...document.querySelectorAll('.s-knihovna .vzornik > .skupina')];
-    if (!skupiny.length) throw new Error('ve vzorníku se nenašla ani jedna .skupina');
-
-    // Pořadí zůstává to původní: nejdřív tlačítko, pak pole. Mění se
-    // jedině to, že se obě hledání omezí na to, co je na displeji.
-    // .pod je vysvětlivka pod vzorkem: nikdy nenese ovladač, ale kdyby
-    // náhodou obsahovala odkaz, nebyl by to úkon rodiny.
-    // Počet přeskočených prvků jde do výsledku, aby úbytek pokrytí nebyl
-    // tichý. Není to výjimka: laťka zůstává stejná, jen se už neměří
-    // prvek, který na displeji není.
-    let preskoceno = 0;
-    const bezPodu = sk => [...sk.querySelectorAll(KLIK + ', ' + PSANI)].filter(el => !el.closest('.pod'));
-    const rodiny = skupiny.map(sk => {
-      const lbl = sk.querySelector(':scope > .lbl');
-      const jmeno = lbl ? lbl.textContent.trim() : '(bez jména)';
-      const vse = bezPodu(sk);
-      const viditelne = vse.filter(naDispleji);
-      preskoceno += vse.length - viditelne.length;
-      const vune = viditelne.find(el => el.matches(KLIK));
-      const prvek = vune || viditelne.find(el => el.matches(PSANI));
-      return { jmeno, prvek };
-    });
-
-    const bezDuvodu = rodiny.filter(r => !r.prvek && !KNIHOVNA_VYJIMKY[r.jmeno]).map(r => r.jmeno);
-    if (bezDuvodu.length) throw new Error(bezDuvodu.length +
-      ' rodin bez ovladače a bez zapsaného důvodu v KNIHOVNA_VYJIMKY: ' + bezDuvodu.join(', '));
-
-    const zkousene = rodiny.filter(r => r.prvek);
-    if (!zkousene.length) throw new Error('ve vzorníku se nenašla ani jedna zkoušená rodina');
-
-    const bezPohybu = [];
-    ['sklo', 'plochy'].forEach(povrch => {
-      document.body.classList.toggle('plochy', povrch === 'plochy');
-      zkousene.forEach(r => {
-        const s = getComputedStyle(r.prvek);
-        const trva = s.transitionDuration.split(',').map(t => parseFloat(t));
-        const maPrechod = s.transitionProperty !== 'none' && trva.some(t => t > 0);
-        if (!maPrechod) bezPohybu.push(povrch + ' ' + r.jmeno);
-      });
-    });
-    document.body.classList.remove('plochy');
-
-    if (bezPohybu.length) throw new Error(bezPohybu.length + ' nálezů bez přechodu při stisku: ' +
-      bezPohybu.join(', '));
-    return zkousene.length + ' rodin zkoušeno ve skle i naplocho, ' +
-      Object.keys(KNIHOVNA_VYJIMKY).length + ' vyňato s důvodem, všechny zkoušené mají přechod' +
-      (preskoceno ? '; ' + preskoceno + ' skrytých ovladačů přeskočeno (na displeji nejsou)' : '');
-  });
-
-  /* NOVÉ RODINY DRUHÉ VLNY POD PRSTEM.
-
-     Zkouška o kus výš se ptá skupin vzorníku a bere z každé PRVNÍ
-     stisknutelný prvek, takže se u složené rodiny trefí do dítěte
-     (u sdílení do hlavního tlačítka, u voliče týmu do minus) a kořen
-     rodiny nikdy nezměří. Tahle zkouška jde po jménech ze zadání
-     druhé vlny a měří přesně ty prvky, které prst mačká.
-
-     MĚŘÍ SE scale A translate, NE JEN transform. Stisk se u těchhle
-     rodin píše do samostatných vlastností, protože tři z nich mají
-     transform obsazený vlastním pohybem (kus sdílení translateX -8,
-     dlaždice reflektoru náklon matrix3d, karta stohu složení stohu)
-     a zápis do transform by jim ho přepsal. Kdo by stisk vrátil do
-     transform, tuhle zkoušku tím neshodí, a proto se čte i on.
-
-     NAMĚŘENO PŘED OPRAVOU: z pětadvaceti nových rodin mělo pod prstem
-     odpověď sedm, v kůži Surface jen čtyři. Po opravě (pohyb.css,
-     oddíl STISK NOVÝCH RODIN DRUHÉ VLNY) odpovídá čtyřiadvacet. */
-  await p.evaluate(() => window.Etalon.app.jdi('knihovna'));
-  await p.waitForTimeout(320);
-  await zkus('nové rodiny mají v obou kůžích nenulový přechod při stisku', () => {
-    const RODINY = [
-      ['q-preklop', '.q-preklop'],
-      ['q-stoh', '.q-stoh'],
-      ['q-sdileni', '.q-sdileni-hlavni'],
-      ['q-nastroje', '.q-nastroje-kus'],
-      ['q-tym-volic', '.q-tym-volic [data-krok]'],
-      ['q-ucet', '.q-ucet-spoust']
-    ];
-    const potize = [];
-    let merenych = 0;
-    ['sklo', 'plochy'].forEach(povrch => {
-      document.body.classList.toggle('plochy', povrch === 'plochy');
-      RODINY.forEach(([jmeno, sel]) => {
-        const el = document.querySelector('.s-knihovna ' + sel);
-        if (!el) { potize.push(povrch + ' ' + jmeno + ' ve vzorníku není'); return; }
-        const s = getComputedStyle(el);
-        const vlastnosti = s.transitionProperty.split(',').map(x => x.trim());
-        const doby = s.transitionDuration.split(',').map(x => parseFloat(x));
-        // Doba se páruje s vlastností po indexu; hledá se nenulová doba
-        // u té vlastnosti, do které se stisk doopravdy píše.
-        const nese = ['scale', 'translate', 'transform', 'all'];
-        const ma = vlastnosti.some((v, i) => nese.indexOf(v) >= 0 && doby[i % doby.length] > 0);
-        if (!ma) {
-          potize.push(povrch + ' ' + jmeno + ' (' + s.transitionProperty + ', ' +
-            s.transitionDuration + ')');
-        }
-        merenych++;
-      });
-    });
-    document.body.classList.remove('plochy');
-    if (potize.length) throw new Error(potize.length + ' rodin bez přechodu stisku: ' +
-      potize.join('; '));
-    return merenych + ' měření (6 rodin krát 2 kůže), všechny mají nenulový přechod';
-  });
+     Třicet dvě rodiny s výslovně zapsaným důvodem v KNIHOVNA_VYJIMKY
+     odcházejí se stejným zápisem, protože výjimky bez vzorku, ke
+     kterému by se vztahovaly, by byly mrtvý text. */
 
   await p.evaluate(() => {
     document.querySelectorAll('.plocha.on, .sheet.on').forEach(n => n.classList.remove('on'));

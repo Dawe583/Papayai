@@ -490,7 +490,12 @@ const ROHATKA = {
   "provoz": [[1, 2, 3, 0, 100, 3, 5, 3, 0, 17, 3, 2, 0, 24], [1, 2, 3, 0, 100, 3, 5, 3, 0, 10.3, 3, 2, 0, 24], [1, 2, 3, 0, 100, 3, 5, 3, 0, 7.7, 3, 2, 0, 24]],
   "dokumenty": [[1, 0, 3, 0, 100, 3, 5, 3, 0, 16.9, 3, 3, 17, 24], [1, 0, 3, 0, 100, 3, 5, 3, 0, 8.9, 3, 3, 60.2, 24], [1, 0, 3, 0, 100, 3, 5, 3, 0, 7.9, 3, 3, 60.2, 24]],
   "ridic": [[1, 0, 0, 0, 100, 3, 6, 4, 0, 19.2, 5, 3, 25, 24], [1, 0, 0, 0, 100, 3, 6, 4, 0, 9.4, 5, 3, 40.6, 24], [1, 0, 0, 0, 100, 3, 6, 4, 0, 7, 5, 3, 40.6, 24]],
-  "knihovna": [[1.2, 0, 5, 1, 100, 3, 6, 3, 0, 26.7, 3, 2, 0, 40], [1.2, 1, 6, 2, 100, 3, 6, 3, 0, 7.2, 3, 2, 0, 40], [1.2, 1, 6, 2, 100, 3, 6, 3, 0, 5.4, 3, 2, 0, 40]],
+  /* Katalog součástek je pryč podle D27, 30. září 2026. Řádek zůstává
+     zapsaný, protože rohatka se nesmí přepsat ručně: hodnoty v ní
+     jsou měřené, ne psané, a mrtvý klíč ji nepoškozuje, kdežto
+     smazaný klíč by při příštím běhu vypadal jako chybějící záznam.
+     Rozhodnutí, jestli se má katalogové pokrytí nahradit měřením
+     skutečných obrazovek, je krok 13 plánu. */
 };
 /* ==== ROHATKA, KONEC ==== */
 

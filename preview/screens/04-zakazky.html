@@ -449,6 +449,26 @@
         </div>
       </div>
 
+      <!-- VRÁCENÍ SMAZANÉ ZAKÁZKY. Zadní vzor jako na hromádce
+           (11-hromadka.html, q-toast s Undo), ale tady, protože tady je
+           vidět VÝSLEDEK: řádek zmizí ze seznamu a tady se dá Undo
+           Ťuknout. Apple, undo-and-redo: "Show the results of an undo
+           or redo. Sometimes, the most recent action that people want
+           to undo affects content or an area that's no longer
+           visible. In cases like this, it's crucial to highlight the
+           result of each undo and redo." Druhá věta téže stránky,
+           "Let people undo multiple times", má pak v modulu
+           10-cas.js na ose hromádku, ne jedno pole: dvě smazané
+           zakázky za sebou se vrátí obě.
+
+           Schované, dokud to modul neodkryje, a zůstává na obrazovce,
+           dokud nezhasne okno, i když se mezitím odejde jinam a člověk
+           se vrátí. Obsluhuje ho O.zakazky v preview/moduly/10-cas.js. -->
+      <div class="q-toast mt3" data-p="toastSmaz" role="status" hidden>
+        <span data-p="toastSmazText"></span>
+        <button class="akce" type="button" data-akce="smazVratit">Undo</button>
+      </div>
+
       <!-- KATALOG: CO SE DÁ NABÍDNOUT. Číselník, ne zakázky. Řádek tady
            neříká, co se dělá, říká, co se dá prodat, a tím se od seznamu
            nad sebou liší: nemá číslo, nemá klienta, nemá fázi ani částku.

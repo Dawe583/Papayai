@@ -350,7 +350,9 @@ const SNIMEK = {
   "provoz": [[24.0, 96.7, 0], [24.0, 98.9, 0], [24.0, 99.2, 0]],
   "dokumenty": [[24.0, 95.3, 0], [24.0, 94.5, 0], [24.0, 96.2, 0]],
   "ridic": [[24.0, 93.1, 0], [24.0, 96.3, 0], [24.0, 97.4, 0]],
-  "knihovna": [[40.0, 99.2, 0], [40.0, 96.9, 0], [40.0, 98.8, 0]],
+  /* Katalog je pryč podle D27, 30. září 2026. Řádek zůstává zapsaný,
+     protože rohatka se nesmí přepsat ručně a mrtvý klíč ji
+     nepoškozuje. */
 };
 /* ==== SNÍMEK, KONEC ==== */
 

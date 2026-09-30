@@ -2804,6 +2804,61 @@ barvu jako jedinou`, což je obrazovka, která podle D27 odchází a která
 je zapsaná výše jako pád před dnešní vlnou, s bajt po bajtu stejnými
 hodnotami při vypnutých zámcích.
 
+### D27 PROVEDENO, 30. září 2026: katalog součástek je pryč
+
+Obrazovka i její registrace, galerie, výjimka v `MIMO_POCIT`, dvojice
+úkolů v `projdi.js`, výjimka přetečení a slovník v `check.js`, seznam
+obrazovek v `pretek.js`. Sestavení prošlo a `build` i `fikce` jsou
+zelené, **obrazovek je 40**, galerie o 86 tisíc znaků menší.
+
+**Rohatka zůstala zapsaná.** Řádek `knihovna` v `preview/kompozice.js` a
+`preview/mezery.js` je mrtvý klíč, a to je záměr: rohatka se nesmí
+přepsat ručně, hodnoty v ní jsou měřené, ne psané, a mrtvý klíč ji
+nepoškozuje, kdežto smazaný klíč by při příštím běhu vypadal jako
+chybějící záznam.
+
+**Tři věci, které tím byly zjištěny a stojí za zápisem:**
+
+1. **Plovoucí tlačítko v repu není.** `grep -c "q-fab" index.html` dává
+   41, ale všech 41 je CSS (`preview/etalon.css:7908`,
+   `preview/liquid-vrstva.css:158`); značka `.q-fab` se ve sestavené
+   appce nevyskytuje vůbec. Katalog byl jediné místo, kde existovalo.
+   Měření kontrastu na skle a tvrzení pro `prefers-reduced-transparency`
+   a `prefers-contrast` proto neměly předmět a jsou přesunuty na lištu,
+   což je jediný kus skla, který v appce skutečně je.
+2. **Zaniklo pokrytí stisku pro jedenáct rodin součástek**, Card, List,
+   Slider, Combobox, Command palette, Calendar, Accordion, Collapsible,
+   Dialog, Sheet a Resizable panels. Ty ukázky žily jen ve vzorníku.
+   Zapsáno v `preview/projdi.js` u místa, kde úkony byly, a patří kroku
+   13: pokrytí se musí vrátit na skutečné obrazovky, ne na vzorek.
+3. **Třicet dvě rodiny s výslovně zapsaným důvodem v `KNIHOVNA_VYJIMKY`
+   odšly se stejným zápisem**, protože výjimka bez vzorku, ke kterému by
+   se vztahovala, by byla mrtvý text.
+
+### Stav bran po D27
+
+| brána | stav |
+| --- | --- |
+| `layer` | **0 z 160, B 0, C 0, exit 0** |
+| `vzhled` | **exit 0** |
+| `material` | A 0, **B 34 ze 160**, C 0 |
+| `elevace`, `grafy`, `soucastky`, `shoda-test`, `kompozice-test`, `control-states`, `build`, `fikce`, `runner` | 0 |
+
+**DVA PÁDY, KTERÉ JSEM SI ZPŮSOBIL A JSOU OPRAVENÉ, A OBA JSOU O
+TYPICKOU CHYBU PRŮHLEDNÉHO MATERIÁLU:**
+
+1. `--material-plna` ukazoval na `--mat-regular`, a větev
+   `prefers-reduced-transparency: reduce` v
+   `preview/liquid-vrstva.css:316` přepisuje všechny čtyři `--mat-*`
+   právě na `--material-plna`. Vznikl **kruh mezi vlastními vlastnostmi**,
+   který je neplatný v okamžiku výpočtu hodnoty, oba tokeny se zrušily a
+   podklad v tomhle režimu skončil jako `rgba(0, 0, 0, 0)`. Kruhový odkaz
+   mezi vlastními vlastnostmi je tichý, ne loudá.
+2. Noc byla na `body.skin-noc`, takže `documentElement` zůstal světlý.
+   Brána si ho bere jako spodní vrstvu při skládání a v noci dostala
+   denní tón `rgb(213, 219, 226)`. Třída kůže leží na těle, takže noční
+   tón musí být na kořeni přes `:root:has(> body.skin-noc)`.
+
 ### Co z tohoto oddilu nejde tvrdit
 
 1. **Že je vlna zelená.** Spuštěny byly `material` a `layer`, dvakrát
