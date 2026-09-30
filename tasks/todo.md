@@ -3327,3 +3327,45 @@ text je "Balance, Kč", a od něj vyjít po řetězci až k prvnímu předku,
 který něco kreslí, a vypsat všechna pravidla, která na něj sedí,
 v pořadí, s vahami. Podle dosud zjištěného je to jeden soubor a dvě
 stránky výstupu.
+
+### KOŘEN NÁLEZU, 30. září 2026: plocha stála na černém rámu
+
+**Vyřešeno. `check` je zelená: 0 textu pod laťkou, nejtesnější poměr
+5,60:1, a je to měření na pixelech, ne výpočet z tokenu.**
+
+Příčina. Rám telefonu `.phone` má
+`linear-gradient(145deg, #383838, #050505)` (`preview/etalon.css:1841`),
+tedy skoro černý, a stojí na něm celá plocha. Plocha nesla
+`--mat-ultrathin`, tedy bílou s krytím 0,14
+(`preview/neu.css:132`), takže jí prosákla skoro celá ta černota ven.
+V aplikaci to nebylo vidět, protože nad plochou kreslí karta, seznam
+nebo bok; v galerii v bloku CESTY na Nastavení nekreslí nikdo, a text
+ležel přímo na rámu.
+
+Zápis, který to vyřešil, je v `preview/neu.css:132`: podklad obrazovky
+nese tón, který už kůže plochy měla (`preview/neu.css:19` a `:30`) a
+který má dnes `:root` v `preview/surface.css`. **Plátno není materiál,
+plocha je podkladová vrstva, a materiál bez podkladu nemá nad čím
+propouštět.** To je táž věta, kterou už tady stojí pro plátno, a tentokrát
+platila o obrazovce.
+
+**Tři věci, které k tomu vedly, a všechny jsou zapsané proto, že
+některá z nich sváděla půl dne:**
+
+1. Brána `check` měří v galerii, ne v aplikaci. To je zapsané v jejím
+   vlastním komentáři na `preview/check.js:1994` a v jejím sběru, který
+   hledá `.phone-slot` a `.slot-cap`.
+2. Výstup brány byl rozpor sám se sebou: její měření tokenu na konci
+   téhož běhu psalo pro stejnou tuš `6,13:1 ok`, její měření na řádku
+   `1,03:1`. **Dvě čísla z téhož běhu, která nejdou dohromady, jsou
+   znamení, ne nepříznivý výsledek.**
+3. Sonda, která to měla najít, vracela "žádné pravidlo" kvůli chybě
+   nástroje, ne kvůli stavu stránky: `if (r.cssRules)` vyhodí i běžné
+   `CSSStyleRule`, protože ten má v moderním prohlížeči `cssRules`
+   prázdné. **Oprava na `r.cssRules && r.cssRules.length && !r.selectorText`
+   odhalila dva zápisy, které sedí na `.list` v galerii, a z nich ten
+   druhý vedl k rámu.**
+
+**Výstup brány po opravě:** 0 textu pod laťkou v klidu i po zvýraznění,
+0 vad měření, 2 mačkání textu, 42 obrazovek, 0 problémových. Materiál
+drží A 0 a C 0, vrstva 0 ze 160, B 0, C 0.
