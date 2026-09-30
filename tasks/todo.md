@@ -3144,3 +3144,29 @@ popisky materiálu použité jako výplň. To je jiná práce než ta, kterou
 dělal agent na `preview/neu.css` a `preview/app.css`, a je to krok 3
 fáze C: dočistit obsahovou vrstvu na materiál v těch souborech, kde
 výplně definuje samotná součástka.
+
+### Kde mereni 99 bezi a jeste nesvedene, 30. zari 2026
+
+Sonda v zive appce 30. zari 2026, sestavena appka, obrazovka Nastaveni,
+denni kuze na plochy, bez upravy jakehokoli souboru:
+
+    span.k  "Balance, Kč"   barva rgb(61, 78, 96)   podklad pruhledny
+    div.row                  barva rgb(29, 40, 52)   podklad pruhledny
+    div.list.tight           podklad rgba(255, 255, 255, 0.42)
+    div.console-main         obrazek linear-gradient(145deg, rgba(255,255,255,0...)
+
+Tedy v APPCE je klic tmavy na svetle, ne `#3d4e60` na bilou, a pomer je
+daleko nad latkou. **Brana ale meri v GALERII**, ne v appce: jeji vlastni
+komentar na `preview/check.js:1994` rika, ze snimky se foti ve sestavene
+galerii, ktera ma 13 650 bodu vysky, a ze radek se foti bez `fullPage`
+po okne s odrolovanim zpet na nulu, protoze vnoreni odrolovani se do
+souradnic nepromitne. Klicovou vypnu a pozadavky zmeri dva snimky
+policka, text schovany a text viditelny, tedy je to mereni na pixelech a
+je poctive.
+
+**Co z toho plyne a co ne.** Z plneho rozboru zatim neplyne, ze je vadny
+text; plyne, ze **brana a appka meri ruzna místa** a mezi nimi je
+rozdil 1,03:1 proti odhadovane 6,5:1. Dalsi krok je jeden pokus a je
+zapsany: vyfotografovat tenz radek v appce a v galerii a porovnat
+pixely. Dokud to není hotovo, není ani "text je nečitelný" prokázáno, ani
+"brana měří špatně", a zapsáno je to jako rozpor, ne jako nález.
