@@ -2542,6 +2542,27 @@ Rozsah práce, která z toho zbývá, je zmapován, ne odhadnut:
 obrazovek v `preview/screens/`. To je práce pro další vlnu a má vlastní
 bránu, bránu `material`.
 
+**Seznam souborů pro D27, aby to nebyl pokus naslepo.** Katalog je
+obrazovka, ne pult: `preview/knihovna.html:41-45` píše, že pult do appky
+nepatří, a zapsaný je v `preview/build.py:266`. Odstranit se musí toto,
+postupně, s přeměřením po každém kroku:
+
+1. `preview/build.py:266` (registrace obrazovky) a `:394` (sekce galerie).
+2. `preview/screens/35-knihovna.html`, celý fragment, 1 825 řádků.
+3. `preview/apple-gate-journey.cjs:83` a `:92`, zápis v `MIMO_POCIT`.
+4. `preview/check.js`, blok kolem `:623` až `:643`, který rozbalí vzorek
+   katalogu, a zápis ve slovníku kolem `:1379`.
+5. `preview/projdi.js`, úkon od `:4123` do `:4285`, který chodí na
+   obrazovku `knihovna` a mění přechod každé rodiny součástek.
+6. `preview/pretek.js:171`, seznam obrazovek.
+7. Rohatka: `preview/kompozice.js:493` a `preview/mezery.js:353` mají
+   řádek pro `knihovna`. **Toho se nesmá dotknout jinak než
+   dokumentovaným postupem přepisu snímku**, jinak se vlastní rozbití
+   zapíše jako nová latka. To je krok s vlastním měřením.
+8. `preview/screens/13-nastaveni.html:1196` tvrdí `22 screens` a
+   registrace má 41. S jedním smazaným obrazovkem je rozdíl větší, ale
+   číslo je špatně pořád už teď, viz `09-patterns.md` krok 1.
+
 ### Co z tohoto oddilu nejde tvrdit
 
 1. **Že je vlna zelená.** Spuštěny byly `material` a `layer`, dvakrát
