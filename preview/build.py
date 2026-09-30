@@ -549,12 +549,20 @@ def rozbal_listu(frag: str, prochozi: bool) -> str:
 
 
 def moduly_z_dat() -> list:
-    """Dvojice (jméno, pohled) z Etalon.data.MODULY, v pořadí, jak jsou tam."""
+    """Trojice (jméno, pohled, ikona) z Etalon.data.MODULY, v pořadí, jak
+    jsou tam. Ikona se čte od 30. září 2026, aby se porovnávala i
+    geometrie, ne jen název a pohled."""
     zdroj = (PREVIEW / "data.js").read_text(encoding="utf-8")
     m = re.search(r"var MODULY = \[(.*?)\n  \];", zdroj, flags=re.S)
     if not m:
         return []
-    return re.findall(r"\{ jm: '([^']+)', kam: '([^']+)'", m.group(1))
+    return [
+        (jm, kam, ico or '')
+        for jm, kam, ico in re.findall(
+            r"\{ jm: '([^']+)', kam: '([^']+)'(?:,\s*ico: '([^']*)')?\s*\}",
+            m.group(1), flags=re.S,
+        )
+    ]
 
 
 def moduly_z_fragmentu() -> list:
@@ -576,10 +584,76 @@ def moduly_z_fragmentu() -> list:
     ]
 
 
+def ikony_z_fragmentu() -> dict:
+    """Geometrie ikony ze statického opisu v 02-nabidka.html, podle
+    (jméno, pohled). Nové od 30. září 2026: dřív se v této bráně
+    porovnávaly jen názvy a pohledy, takže duplikát kresby v tomhle
+    souboru vedle `preview/data.js` prošel bez hlasu."""
+    frag = nacti("02-nabidka")
+    mrizka = re.search(
+        r'<div class="mods[^"]*"[^>]*>(.*?)\n      </div>', frag, flags=re.S
+    )
+    if not mrizka:
+        return {}
+    vysledek = {}
+    for kam, vnitro, jm in re.findall(
+        r'<button class="mod" data-go="([a-z-]+)">(.*?)'
+        r'<span class="lbl">([^<]+)</span>',
+        mrizka.group(1),
+        flags=re.S,
+    ):
+        # Ikona leží uvnitř obalů `<span class="q-polozka klik">` a
+        # `<span class="znak">`, takže se hledá až za `data-go`, ne
+        # těsně za závorku tlačítka. První pokus tohoto pravidla hledal
+        # `<svg` těsně za `>` a našel dvacet prázdnýchikon, tedy nulu
+        # geometrie, a kontrola ztiše nic nekontrolovala.
+        svg = re.search(r'<svg[^>]*>(.*?)</svg>', vnitro, flags=re.S)
+        vysledek[(jm, kam)] = svg.group(1).strip() if svg else ""
+    return vysledek
+
+
+def normalizuj_ikonu(ico: str) -> str:
+    """Geometrie ikony bez ohledu na pořadí atributů.
+
+    Nalez 30. září 2026: kontrola na první pokus spadla na skutečný
+    rozdíl a na neskutečný zároveň. `Board` má v `preview/data.js`
+    `<rect width="7" height="9" x="3" y="3" ...>` a ve fragmentu
+    `<rect x="3" y="3" width="7" height="9" ...>`, tedy stejnou geometrii
+    jiným pořadím atributů. Kdyby se porovnával řetězec, brána by hlásila
+    nález, který na displeji není, a to je nejhorší druh falešného
+    nálezu, jaký tato brána sama popisuje ve své hlavičce.
+
+    Proto se každý zápis rozloží na dvojici (jméno značky, abecedně
+    seřazené dvojice atributů) a porovnává se to. Pořadí atributů je
+    kresba, kterou prohlížeč překvapí ne, a je tedy podle
+    `docs/apple-plans/01-materials.md` a pravidla D9 v repu věc, kterou
+    se nesmí vydávat za shodu jen proto, že je nevidět."""
+    casti = []
+    for znacka, atributy in re.findall(r'<([a-zA-Z]+)\s*([^>/]*)/?>', ico or ""):
+        dvojice = tuple(sorted(re.findall(r'([a-zA-Z-]+)="([^"]*)"', atributy)))
+        casti.append((znacka.lower(), dvojice))
+    return "|".join("%s(%s)" % (z, ", ".join("%s=%s" % d for d in dvojice)) for z, dvojice in casti)
+
+
 def zkontroluj_nabidku() -> tuple:
     """Nabídka se v appce kreslí z MODULY, v galerii ze statického opisu.
-    Dva seznamy téhož se rozejdou vždycky, tak ať se to pozná při sestavení
+    Tři seznamy téhož se rozejdou vždycky, tak ať se to pozná při sestavení
     a ne až na snímku, kde v nabídce chybí obrazovka, která tam patří.
+
+    OD 30. ZÁŘÍ 2026 SE POROVNÁVÁ TAKÉ GEOMETRIE IKONY. Dřív se
+    porovnávaly jen dvojice `{ jm, kam }` a pole `ico` se v tomto
+    porovnání neprovádělo, takže duplikát kresby v `02-nabidka.html`
+    byl nechráněný, i když vedle ležela brána, která by ho chránila
+    mohla. Změřeno 30. září 2026 agentem: jedna a tatáž ikona má v repu
+    35 míst (chevron dolů), 18 (chevron vpravo), 11 (plus), 10 (lupa) a
+    osm (chevron vlevo), a geometrie se přitom liší i mezi různými
+    Lucide cestami, třeba chevron vpravo je v Lucide `m9 18 6-6-6-6` a
+    v ruční kresbě `m9 6 6 6-6 6`. Rozdíl není kosmetický, je to jiná
+    ikona. Toto je nejlevnější místo, kde se dá přírůstek zastavit, a
+    je to jeden soubor.
+
+    Kmen zůstává stejný: rozejít se dají dvěma způsoby a každý znamená
+    něco jiného.
 
     Rozejít se dají dvěma způsoby a každý znamená něco jiného:
 
@@ -605,16 +679,32 @@ def zkontroluj_nabidku() -> tuple:
     if not frag:
         return (["mřížka .mods se v 02-nabidka.html nenašla"], [])
 
+    data_dvojice = [(j, k) for j, k, _ in data]
     chyby = [
         "přebývá ve fragmentu: %s (%s)" % (jm, kam)
         for jm, kam in frag
-        if (jm, kam) not in data
+        if (jm, kam) not in data_dvojice
     ]
+    # Geometrie ikony, porovnávaná od 30. září 2026. Porovnává se jen
+    # tam, kde se názvy shodují, a prázdné `ico` se nepočítá jako shoda,
+    # protože prázdná ikona a chybějící ikona nejsou totéž.
+    mapa_ico = {j: i for j, _, i in data}
+    ikony = ikony_z_fragmentu()
+    for jm, kam in frag:
+        if (jm, kam) not in data_dvojice:
+            continue
+        z_dat = mapa_ico.get(jm, "")
+        z_fragmentu = ikony.get((jm, kam), "")
+        if z_dat and z_fragmentu and normalizuj_ikonu(z_dat) != normalizuj_ikonu(z_fragmentu):
+            chyby.append(
+                "ikona '%s' se v 02-nabidka.html liší od data.js: %s vs %s"
+                % (jm, z_fragmentu[:40], z_dat[:40])
+            )
 
     # Pořadí se porovnává jen na tom, co mají oba seznamy. Modul, který
     # ve fragmentu ještě není, pořadí zbytku nemíchá.
-    spolecne_data = [m for m in data if m in frag]
-    spolecne_frag = [m for m in frag if m in data]
+    spolecne_data = [m for m in data_dvojice if m in frag]
+    spolecne_frag = [m for m in frag if m in data_dvojice]
     if spolecne_data != spolecne_frag:
         chyby.append(
             "stejné položky, jiné pořadí: %s vs %s"
@@ -623,7 +713,7 @@ def zkontroluj_nabidku() -> tuple:
     if chyby:
         chyby.insert(0, "nabídka v galerii nesedí s Etalon.data.MODULY")
 
-    zaostava = [m for m in data if m not in frag]
+    zaostava = [m for m in data_dvojice if m not in frag]
     return (chyby, zaostava)
 
 

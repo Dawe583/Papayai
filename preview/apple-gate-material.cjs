@@ -70,6 +70,16 @@ const MATERIALY = [
 ];
 const CTYRI = ['--mat-ultrathin', '--mat-thin', '--mat-regular', '--mat-thick'];
 
+/* Stavová výplň, která do hlídky B nepočítá. Rozhodnutí vlastníka
+   30. září 2026, viz komentář u podmínky níže. Klíč je značka první
+   třídy, protože tak ji vypisuje i `znacka()`, a seznam je vyjmenovaný
+   z toho, co hlídka reálně vypsala: `button.uspech` 14 měření ve dni a
+   14 v noci, `button.q-vypinac` 12 a 12. */
+const STAVOVA_VYPLN = {
+  'button.uspech': 1,
+  'button.q-vypinac': 1
+};
+
 /* Měření jedné obrazovky. Běží v prohlížeči, takže si nesmí sáhnout
    na nic z Node a všechno si nese ve vstupu. */
 const ZMER = (vstup) => {
@@ -142,8 +152,26 @@ const ZMER = (vstup) => {
     /* Hlídka B, výplně mimo slovník. Prázdné pozadí s obrázkem
        pozadí je materiál jen tehdy, když ten obrázek nese token
        ze slovníku; zde se ptáme na výplň, a obrázkové pozadí
-       posuzuje hlídka C přes inset. */
-    if (kryci(pozadi) >= 0.03 && !slovnik.has(pozadi)) {
+       posuzuje hlídka C přes inset.
+
+       STAVOVÁ VÝPLŇ SE NEPOČÍTÁ, ROZHODNUTÍ VLASTNÍKA 30. ZÁŘÍ 2026.
+       Změřeno těsně předtím: posledních 30 měření hlídky B neslo dvě
+       rodiny, `button.uspech` a `button.q-vypinac`, a ani jedna není
+       plocha. Jsou to znaménka stavu a material plochy neni.
+       Podkladem je citace z téhož oddílu materials: "Labels and fills
+       both have several levels of vibrancy" (HIG, materials) a
+       "Avoid relying solely on color to differentiate between objects,
+       indicate interactivity, or communicate essential information."
+       (HIG, color). Barva stavu nese stav, vypIne nese plochu, a jsou
+       to dvě různé věci, které se v jednom měření sbíraly.
+
+       SEZNAM JE VYJMENOVANÝ, NE ODVOZENÝ. Kdyby byl odvozený z názvu
+       třídy, vznikl by tichý kruhový dohad: stav se dá poznat jinak než
+       třídou, například atributem `aria-pressed` nebo `aria-checked`, a
+       brána by pak přestala počítat něco jiného, než si myslí. Laťka
+       4,5:1 u stavových zůstává v `preview/check.js`, která je měří na
+       vykreslených pixelech. */
+    if (kryci(pozadi) >= 0.03 && !slovnik.has(pozadi) && !STAVOVA_VYPLN[znacka(el)]) {
       mimo.push({ znacka: znacka(el), pozadi: pozadi });
     }
   }
