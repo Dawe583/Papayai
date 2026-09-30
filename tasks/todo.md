@@ -2743,6 +2743,22 @@ na komponentě, ne na značce.
 
 **D24 je zavrena bez zmeny.** Ikona je plochý raster a zůstává jím.
 
+### D31 v číslech, 30. září 2026
+
+| brána | hlídka | před D31 | po D31 |
+| --- | --- | --- | --- |
+| `material` | B, výplně mimo materiálový slovník | 124 | **38** |
+| `material` | A | 0 | 0 |
+| `material` | C | 0 | 0 |
+| `layer` | A / B / C | 4 / 0 / 0 | 4 / 0 / 0 |
+
+Zámek na šest barev pod zemí je v repu zpět a hlídka B je na **38 ze
+164**. Zbývajících 38 nese `.q-chip` a `div.skupina` a plochy, které si
+barvu berou z jiného zdroje; to je práce na kroku 3, ne na této vlně.
+
+`layer` A je pořád 4 ze 164 a je to stále ten samý vzorník katalogu:
+tři kusy `button.q-fab` ve čtyřech stavech. Zmizí s katalogem podle D27.
+
 ### Co z tohoto oddilu nejde tvrdit
 
 1. **Že je vlna zelená.** Spuštěny byly `material` a `layer`, dvakrát
