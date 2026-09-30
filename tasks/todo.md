@@ -2869,6 +2869,116 @@ a cizí, a D27 se jich netýká. Změny nebyly vráceny, protože by to byli
 cizí změny; zapsáno je to tady, aby to nebylo překvapení při čtení
 historie.
 
+### Tři audity paralelních agentů, 30. září 2026
+
+Žádný z agentů neupravil soubor. Všechno níže je čtení a počítání.
+
+#### 1. Katalog, který v repu není
+
+Po zrušení katalogu jako obrazovky (D27) nezbyl seznam, podle kterého
+se šlo dosud. Z `docs/apple-plans/` ho bylo nutné vytáhnout znovu a při
+tom vyšly čtyři rozpory, které jsou v plánu zapsané a jež dnes brání
+použít plán jako zadání pro práci:
+
+1. `06-components.md` má v tabulce **65 řádků, ne 64**. Vlastní souhrn
+   na `:791-792` píše 30/13/17/4, což je 64, a v tabulce je 31 `ano`,
+   protože řádek 745 (`.q-bocnice`) má verdikt "ano, ale mimo aplikaci".
+2. `09-patterns.md` má **69 řádků tabulky, ne 53**. Číslo 53 v oddílu
+   2.3 je počet **distinktních názvů** vzorců (34 přijmout + 15 přiznat
+   + 4 přeskočit), zatímco tabulka rozšiřuje 16 vzorců na více řádků
+   ("přijmout s výhradou", "přiznat jako mezera"). Obě čísla jsou
+   pravdivá a znamenají různé věci.
+3. **"Krok 17" v `11-remaining-sections.md` neexistuje**, ten soubor nemá
+   žádný oddíl kroků. Krok 17 je položka 17 v
+   `docs/apple-plans/README.md:523-526`.
+4. `06-components.md:943-948` píše "Devět součástek" a vyjmenuje jich
+   jedenáct.
+
+**A jedna věc, která je důležitější než ty čtyři:** **všechny odkazy na
+řádky v `preview/knihovna.css` a `preview/etalon.css` v plánu jsou
+zastaralé.** Knihovna od 28. září 2026 rostla o 51 až 111 řádků, takže
+odkaz na `.dock` míří o 31 až 73 řádků níž. Katalog používaný jako
+podklad musí mít řádky přepočítané, jinak míří do nepřílišných míst.
+
+#### 2. Soustava ikon: pět vrstev, žádný zdroj pravdy
+
+1. `preview/ikony.js` drží 30 cest `CESTY` (Lucide 1.47.0 a 1.48.0,
+   ISC) jako jediný deklarativní zdroj. **Vykresluje se z nich 6**, protože
+   `VYBER` na řádcích 93 až 100 má 6 selektorů, a exportované
+   `Etalon.ikony.svg`, `.seznam`, `.projdi` a `.nahrad` na řádku 211
+   **nemají v repu žádného volajícího** (grep v celém `preview/` vrací
+   jediný hit, a to je komentář na řádku 9 samotného `ikony.js`).
+2. Převážná část kresby je **ručně psané inline SVG ve 23 fragmentech
+   obrazovek, 7 modulech, `app.js` a `povel.js`**, tedy 32 souborech,
+   s tloušťkou 1,5, 1, 6, 1, 8 nebo žádnou.
+3. `preview/data.js:2169-2231`, dvacet položek `MODULY[].ico`, je
+   **duplikováno ruka** do `preview/screens/02-nabidka.html:15-54` a do
+   `preview/moduly/50-system.js:324`.
+4. Část znakových ikon je v CSS (`content: "O"`, `content: "\2026"`,
+   slunce a měsíc z `border-radius` a `box-shadow`) a část je text
+   (`&times;`, `+`, `-`, `i`, `!`).
+5. Raster: `preview/icons.js` generuje pět PNG do kořenové složky
+   `icons/` a jeden znak má **šest reprezentací v repu**: `logo.svg`,
+   `logo.png`, dva data-URI v `preview/etalon.css:324-325`, vložení v
+   `preview/build.py` a `preview/dev.js`, a maska v `preview/icons.js`.
+
+**Opakování stejné ikony, počet míst a z toho v appce:** chevron dolů 35
+(19), chevron vpravo 18 (18), plus 11 (1), lupa 10 (3), chevron vlevo 8
+(7), kalendář má **pět různých geometrií**, dokument čtyři, osoba
+čtyři, zaškrtnutí tři, obálka tři.
+
+**Tři nálezy, které stojí za rozhodnutí:**
+
+1. `sjednotZnacku` sjednocuje pouze **tloušťku**, ne geometrii
+   (`preview/ikony.js:157`, podmínka končí na `tah >= 2`). Ručně kreslená
+   geometrie zůstává a dostane Lucide vzhled, takže různé ikony vypadají
+   stejně, ale nejsou stejné.
+2. **Parita menu je hlídána, ikony ne.** `preview/build.py:551-627`
+   (`moduly_z_dat`, `zkontroluj_nabidku`) porovnává z `data.js` jen
+   dvojice `{ jm, kam }`; pole `ico` se v tom porovnání neprovádí.
+   Duplikat geometrie v `02-nabidka.html` je proto nechráněný, i když
+   vedle něj leží brána, která by ho chránila.
+3. Rozdíl mezi Lucide a ruční kresbou **není kosmetický, je to jiná
+   ikona**: chevron vpravo je v Lucide `m9 18 6-6-6-6` a v ruční kresbě
+   `m9 6 6 6-6 6`; lupa má v Lucide kruh `r=8` a v ruční kresbě `r=6.2`
+   s jinou úhlopříčkou.
+
+`preview/sablony.js` **není součástí problému**: je to čistý generátor
+textu, grep na `svg|path|icon|ico|glyph|img|emoji` v celém souboru
+vrací nulu a jediný čtenář je `preview/moduly/95-outreach.js`.
+
+#### 3. Ikona aplikace v `Assets.xcassets`
+
+Vyjde 11 PNG, manifest hlásí 11, **všech jedenáct délek souhlasí** s
+tabulkou v `docs/apple-plans/11-remaining-sections.md`. Potvrzeno
+pohledem na vykreslený raster, že **deset mac souborů je předem
+vymaskovaných**: u 512@2x je plocha squircle s průhlednými rohy a
+viditelná destička má prázdné okraje kolem 90 px na každé straně z
+1024; u 16@1x je značka nerozpoznatelná a svislé čáry splývají;
+iOS soubor 1024 je plně platný bez zaoblení, což souhlasí s
+`ios/Papayai/store.py:188`, který pro něj vyžaduje `not alfa`.
+
+**Rozpor v dokumentu, který je třeba opravit:** řádek 72 tvrdí, že sada
+je "pět ručně zmenšených rastrů rozložených do deseti slotů". Z deseti
+mac souborů po změření délky vychází **sedm různých rastrů** (513,
+1 028, 2 232, 5 961, 19 047, 70 338, 173 572 bajtů), protože tři
+dvojice mají stejnou délku. Sedm plus jeden iOS dává osm, což souhlasí
+s řádkem 68. Slovo "pět" si tedy s vlastním řádkem 68 protířečí.
+
+**35,42 procenta průhledného plátna nebylo změřeno**, protože v tomhle
+běžišti není nainstalovaný žádný shell a alfa kanál PNG se nedá přečíst.
+Z dostupných údajů ale lze spočítat, že rozporu s plochou 840 krát 840
+není: pro tvrdý obdélník by průhledných bylo 32,71 procenta, pro
+zaoblený obdélník s poloměrem r platí
+`průhledné = 342 976 + (4 - π)·r²`, a požadovaných 35,42 procenta dává
+`r` přibližně 182 bodů, tedy 21,7 procenta strany, což je přesně pásmo
+macOS squircle. **Číslo tedy není v rozporu, ale zůstává neověřené
+měření**, a k jeho ověření je potřeba skript, který přečte alfa kanál.
+
+**D24 je zapsané správně a soustavy se netýká.** Rozhodnutí je o jednom
+souboru a v `Assets.xcassets` je přesně to, co říká: jeden iOS
+univerzální 1024, deset mac slotů, žádný Icon Composer, žádná vrstva.
+
 ### Co z tohoto oddilu nejde tvrdit
 
 1. **Že je vlna zelená.** Spuštěny byly `material` a `layer`, dvakrát
