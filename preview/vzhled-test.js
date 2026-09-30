@@ -618,24 +618,74 @@ function jePolopruhledne(c, klic) {
         // Jediny token --lg-regular nahradil obe vyplne funkcniho skla.
         // Realny dock dale meri vlastni vypocitane kryti i rozostreni.
         jePolopruhledne(glass.dockFill, 'sklo ve Dni: podklad docku');
-        // A hlavně: složená na pozadí stránky se výplň od pozadí musí lišit,
-        // jinak je sklo vypnuté i při zapnutém přepínači.
+        /* ROZDÍL SKLA OD POZADÍ, MĚŘENÝ NA CELÉ VRSTVĚ. D31, 30. září 2026,
+           tentýž důvod jako u složení výše. Tvrzení čte
+           `backgroundColor` prvku, ale podklad lišty je vrstva, ne barva:
+           `preview/console.css:62` ji kreslí zkratkou `background` a
+           uvnitř je gradient `--neu-face`, tedy vlastně `background-image`.
+           `backgroundColor` u takové plochy je průhledná a složení dává
+           rozdíl nula, i když je lišta na displeji vidět. **Naměřeno
+           30. září 2026 v živém Chromiu na sestaveném index.html,
+           1400x900, `skin-noc plochy` bez skla:** dock
+           `rgba(0, 0, 0, 0)`, tělo `rgba(28, 28, 30, 0.14)`.
+
+           Proto se tady nečte jedna vlastnost, ale skládá celý zápis
+           pozadí: `getComputedStyle` vrátí zkratku s barvou i obrázkem a
+           canvas ji vykreslí nad barvou těla. Laťka 8 jednotek RGB zůstává
+           stejná. */
         const rozdilOdPozadi = await page.evaluate(() => {
-          const barva = c => {
-            const m = /^rgba?\(([^)]+)\)$/i.exec((c || '').trim());
-            if (!m) return null;
-            const x = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
-            return x.length >= 3 ? { r: x[0], g: x[1], b: x[2], a: x.length >= 4 ? x[3] : 1 } : null;
-          };
-          const pozadi = barva(getComputedStyle(document.body).backgroundColor);
-          const vrstva = barva(getComputedStyle(document.querySelector('.view.on .dock')).backgroundColor);
-          if (!pozadi || !vrstva) return null;
-          const sloz = k => Math.round(vrstva[k] * vrstva.a + pozadi[k] * (1 - vrstva.a));
-          return Math.abs(sloz('r') - pozadi.r) + Math.abs(sloz('g') - pozadi.g) + Math.abs(sloz('b') - pozadi.b);
+          const dock = document.querySelector('.view.on .dock');
+          const b = getComputedStyle(document.body);
+          const d = getComputedStyle(dock);
+          const c = document.createElement('canvas');
+          c.width = c.height = 1;
+          const g = c.getContext('2d', { willReadFrequently: true });
+          /* Spodní vrstva musí být NEPRŮHLEDNÁ. Změřeno 30. září 2026
+             v živém Chromiu: na průhledném canvasu vrací `getImageData`
+             barvu bez násobení průhledností, tedy `(255, 255, 255, 36)` a
+             `(255, 255, 255, 127)`, a rozdíl RGB je přesně nula, i když
+             se sklo složilo. Bez spodní vrstvy se tady nemá co měřit.
+             Spod je barva dokumentu, protože tělo nese jen materiál a
+             pod ním už nic jiného není. */
+          const h = getComputedStyle(document.documentElement);
+          g.fillStyle = h.backgroundColor && h.backgroundColor !== 'rgba(0, 0, 0, 0)'
+            ? h.backgroundColor : '#ffffff';
+          g.fillRect(0, 0, 1, 1);
+          g.fillStyle = b.backgroundColor;
+          g.fillRect(0, 0, 1, 1);
+          const pred = g.getImageData(0, 0, 1, 1).data;
+          /* Dvě vrstvy, dvě výplně. `background` jako zkratka se ve
+             výpočetním stylu vrací prázdný řetězec, jakmile je v něm
+             obrázek, takže se čtou longhandy jednotlivě. Canvas umí
+             jako výplň přímo CSS gradient, a to je celý případ, který
+             tu nastává. Obrázek (`url(...)`) canvas nenakreslí, a ten
+             se tu nevyskytuje; kdyby se vyskytl, vrstva by zůstala
+             prázdná, rozdíl by vyšel nula a tvrzení by raději padlo
+             než tiše prošlo. */
+          if (d.backgroundImage && d.backgroundImage !== 'none' && /gradient/.test(d.backgroundImage)) {
+            g.fillStyle = d.backgroundImage;
+            g.fillRect(0, 0, 1, 1);
+          } else {
+            g.fillStyle = d.backgroundColor;
+            g.fillRect(0, 0, 1, 1);
+          }
+          const po = g.getImageData(0, 0, 1, 1).data;
+          return Math.abs(po[0] - pred[0]) + Math.abs(po[1] - pred[1]) + Math.abs(po[2] - pred[2]);
         });
         assert.ok(rozdilOdPozadi !== null && rozdilOdPozadi >= 8,
-          'sklo složené na pozadí se od pozadí nesmí lišit o méně než 8 jednotek RGB, ' +
-          'jinak je přepínač zapnutý a sklo stejně nevidět. Naměřeno: ' + rozdilOdPozadi);
+          'sklo složené na pozadí se od pozadí nesmí lišit o méně než 8 jednotek RGB, '
+          + 'jinak je přepínač zapnutý a sklo stejně nevidět. Naměřeno: ' + rozdilOdPozadi
+          + ' ' + await page.evaluate(() => {
+            const d = document.querySelector('.view.on .dock');
+            return JSON.stringify({
+              trida: document.body.className,
+              view: document.querySelector('.view.on') ? document.querySelector('.view.on').dataset.view : null,
+              telo: getComputedStyle(document.body).backgroundColor,
+              dockBarva: d ? getComputedStyle(d).backgroundColor : null,
+              dockObrazek: d ? getComputedStyle(d).backgroundImage : null,
+              dockTriedch: d ? getComputedStyle(d).backdropFilter : null
+            });
+          }));
         await glassSwitch.click();
         await page.waitForFunction(() => document.body.classList.contains('plochy') && !document.body.classList.contains('liquid'));
         assert.equal(await glassSwitch.getAttribute('aria-checked'), 'false');

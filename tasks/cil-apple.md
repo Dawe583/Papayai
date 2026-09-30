@@ -10,6 +10,35 @@ hotovo, a pořadí, kterým se k němu dojde. Zapsáno je to tady, protože
 splnění smaže, a ledger v `tasks/todo.md` zapisuje, co se stalo, ne kam
 se jde.
 
+
+## Co "všechno hotovo" obnáší, a to je ta věta, kterou vlastník upřesnil
+
+Předělání není jen materiál a tokeny. Je to **každá UI/UX komponenta,
+každý prvek a každá ikonka** v aplikaci. Konkrétně to znamená:
+
+1. **`docs/apple-plans/06-components.md`, 64 posuzovaných položek.** Dnešní
+   stav podle rozcestníku: 30 shodných, 13 nesouladných, 17 neprokázaných,
+   4 mimo HIG. Třináct nesouladných je práce, sedmnáct neprokázaných je
+   práce, čtyři mimo HIG jsou kandidáti na zrušení, ne na opravu.
+2. **`docs/apple-plans/09-patterns.md`, 34 vzorců přijmout, 15 přiznat,
+   4 přeskočit.** Největší mezera je Undo: `smazZakazku()` nemá co
+   vracet.
+3. **Každá ikona.** `preview/icons/`, `ios/Papayai/Papayai/Assets.xcassets/`
+   a `manifest.webmanifest`. D24 rozhodlo, že ikona zůstává plochý raster,
+   **to je rozhodnutí o jedné ikoně aplikace, ne o soustavě ikon
+   v rozhraní.** Soustava ikon se znovu posuzuje, jinak by plochý raster
+   v launcheru a jinak kreslené ikony v konzole byly dvě řeči.
+4. **Každý prvek, který nese význam bez barvy.** "Avoid relying solely on
+   color to differentiate between objects, indicate interactivity, or
+   communicate essential information." (HIG, color) Zkouška je na každé
+   položce katalogu z bodu 1, ne na souhrnu.
+
+**Proč to píšu druhý a větší odstavec.** První verze tohoto souboru
+měřila jen materiály, vrstvy a barvy a vypadala jako hotová věc, když
+`material` hlídka C klesla na nulu. To je přesně ten omyl, který
+`docs/apple-plans/08-principles.md` oddíl 2.3 popisuje: vrstva sama o
+sobě neřekne, jestli je součástka správná. **Materiál je podmínka, ne
+výsledek.**
 ## Co znamená hotovo, brána po bráně
 
 1. `node prime/brany.js` vrátí nulu **dvakrát po sobě na stejném

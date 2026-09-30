@@ -372,7 +372,18 @@ body.plochy .q-reflektor-linka { display: none; }
   body.app.plochy .view > .screen > .dock {
     border: 1px solid var(--surface-line);
     border-radius: 18px;
-    background: var(--sk-plocha) !important;
+    /* Lišta na telefonu nese materiál, ne nic. Zámek na výplně v tomhle
+       souboru nuluje `--sk-plocha` na `none`, protože to je zápis do
+       `background-image` a v gradientu staré kůže není co propouštět.
+       Jenže tady je to jediný zápis o podkladu lišty, takže po nule
+       měla lišta ve kůži bez skla úplně průhledné pozadí. Změřeno
+       30. září 2026 v živém Chromiu na sestaveném index.html,
+       `skin-noc plochy` bez skla: `rgba(0, 0, 0, 0)`. A brána `vzhled`
+       to převedla na nulu, protože sklo složené na průhledném podkladu
+       dává stejnou barvu jako podklad sám
+       (`preview/vzhled-test.js:623-638`). Funkční vrstva bez skla má
+       nést materiál, ne průhlednost. */
+    background: var(--mat-thick) !important;
     box-shadow: 0 3px 16px #00000012 !important;
   }
   body.app.plochy .dock .slot .nm { font-size: 11px; letter-spacing: 0; text-transform: none; }
@@ -502,7 +513,14 @@ body.app.plochy.plochy.skin-noc {
    `background-color` z barevného tokenu, nebo materiál vrstvy
    (preview/neu.css:160 pro pole, `:168` pro tlačítka). */
 body.app.plochy.plochy {
-  --panel-a: var(--mat-ultrathin);
+  /* Panel a zem nesmí být tatáž hodnota. Když byly obě `--mat-ultrathin`,
+     plocha obrazovky a lišta dostaly stejnou barvu a brána `vzhled`
+     naměřila rozdíl skla od pozadí přesně 0 jednotek RGB
+     (`preview/vzhled-test.js:636`), tedy sklo, které je zapnuté a stejně
+     není vidět. Země je nejslabší vrstva podle "ultraThin: Full-screen
+     views that require a light color scheme" (HIG, materials), plocha nad
+     ní je o stupeň silnější. */
+  --panel-a: var(--mat-regular);
   --panel-b: var(--mat-ultrathin);
   --plocha-1: var(--mat-regular);
   --plocha-2: var(--mat-thin);
@@ -551,6 +569,27 @@ body.app.plochy.plochy {
    reliéfu z něj není nic. Drážky a jamky mají od toho nahradit
    `--mat-fill-1` a hranu, což je dvojice, kterou
    `preview/design-system.css:448` předepisuje pro pole v obsahové vrstvě. */
+/* PLATNO MUSÍ MÍT TÓN, MATERIÁL NAD NÍM TEPRVE ČTE.
+   Změřeno 30. září 2026 v živém Chromiu na sestaveném index.html,
+   1400x900, `skin-den plochy liquid`, obrazovka Nastavení: tělo
+   `rgba(255, 255, 255, 0.14)`, lišta `rgba(255, 255, 255, 0.42)`,
+   rozdíl RGB po složení **0**. Bílé sklo na bílé stránce je bílé, to
+   není chyba měření, to je fyzika průhledného na průhledném.
+
+   Apple to má vyřešené jinak: výplň, která propouští barvu, potřebuje
+   podklad, který má tón. `--mat-ultrathin` je bílá s krytím 0,14 a nad
+   bílým plátnem nechává všechno bílé. Proto tady je plátno, což je
+   jediná neprůhledná vrstva v celém řetězci, a nese tón.
+
+   HODNOTA NENÍ VYMÝŠLENÁ. Je to barva země, kterou už v repu měla kůže
+   plochy, tedy `preview/neu.css:19` `--neu-bg`. D26 odstraňuje reliéf,
+   ne odstraňuje tón podkladu, a tón podkladu není vizuální prvek, který
+   by nesl relief. Hodnota pro Noc je `preview/neu.css:30`.
+
+   Kdyby to nebylo tónované, `--mat-*` by byly jen čtyři odstíny bílé. */
+:root { background: #d5dbe2; }
+body.skin-noc { background: #202832; }
+
 body.app.plochy.plochy {
   --neu-out: var(--sk-1);
   --neu-key: var(--sk-2);

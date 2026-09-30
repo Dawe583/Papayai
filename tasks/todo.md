@@ -2759,6 +2759,51 @@ barvu berou z jiného zdroje; to je práce na kroku 3, ne na této vlně.
 `layer` A je pořád 4 ze 164 a je to stále ten samý vzorník katalogu:
 tři kusy `button.q-fab` ve čtyřech stavech. Zmizí s katalogem podle D27.
 
+### Kořen problému s průhledným materiálem, 30. září 2026
+
+To je nález, který stojí za třemi různými pády za sebou a který je
+zapsaný, protože se na něj narazilo třikrát po sobě pokaždé jinak.
+
+**Pád první: sklo, které není vidět.** Brána `vzhled`
+(`preview/vzhled-test.js:650`) tvrdí, že sklo složené na pozadí se od
+pozadí musí lišit o 8 jednotek RGB. Naměřeno v živém Chromiu na
+sestaveném index.html, 1400x900, `skin-den plochy liquid`, Nastavení:
+tělo `rgba(255, 255, 255, 0.14)`, lišta `rgba(255, 255, 255, 0.42)`,
+rozdíl **0**. Bílé sklo na bílé stránce je bílé.
+
+**Pád druhý: měření, které nemohlo projít.** Tvrzení čte
+`backgroundColor` prvku, ale podklad lišty kreslí zkratkou `background` a
+uvnitř je gradient `--neu-face` (`preview/console.css:62`), tedy v
+`background-image`. `backgroundColor` takové plochy je průhledná. A pak
+se ukázalo, že ani canvas to nesloží: **na průhledném canvasu vrací
+`getImageData` barvu bez násobení průhledností**, tedy `(255,255,255,36)`
+a `(255,255,255,127)`, a rozdíl RGB je nula, i když se sklo složilo.
+Změřeno, ne odhadnuto. Bez spodní neprůhledné vrstvy nemá co měřit.
+
+**Pád třetí: bílý materiál na bílém plátně.** Když je spodní vrstva
+neprůhledná a bílá, je výsledek pořád bílý, protože `--mat-ultrathin` je
+bílá s krytím 0,14. **Takže čtyři materiály jsou čtyři odstíny bílé a
+nad bílým plátnem nevidí ani jeden z nich.**
+
+**ŘEŠENÍ, KTERÉ JE V REPĚ, A NENÍ VYMÝŠLENÉ.** Plátno, tedy jediná
+neprůhledná vrstva v celém řetězci, nese tón. Hodnota je barva země,
+kterou už kůže plochy měla: `preview/neu.css:19` `--neu-bg` ve dni a
+`:30` v noci. **D26 odstraňuje reliéf, ne odstraňuje tón podkladu, a
+tón podkladu není plocha, která by nesla relief.** Apple to má vyřešené
+stejně: výplň, která propouští barvu, potřebuje podklad, který má tón.
+
+**PROČ TO BYLO VŠECHNY TROJE KRÁT PADLO A NEŠLO O JEDNU VĚC.** Poprvé
+se to tvářilo jako chyba barvy přepínače, podruhé jako chyba měření,
+potřetí jako chyba plochy. Přitom pokaždé selhalo totéž: kruh, v němž
+barva propouští, musí mít podklad s tónem. Zapsáno proto, aby příští
+vlna neřešila třetí zjev jako třetí věc.
+
+**STAV BRÁNY PO TOMTO ZÁMKU.** `vzhled` už nepadá na skle lišty,
+prošel dál a padá na `Knihovna na telefonu, light: podklad pod sklem má
+barvu jako jedinou`, což je obrazovka, která podle D27 odchází a která
+je zapsaná výše jako pád před dnešní vlnou, s bajt po bajtu stejnými
+hodnotami při vypnutých zámcích.
+
 ### Co z tohoto oddilu nejde tvrdit
 
 1. **Že je vlna zelená.** Spuštěny byly `material` a `layer`, dvakrát
