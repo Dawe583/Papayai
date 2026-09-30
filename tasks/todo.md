@@ -3243,3 +3243,48 @@ o nejakem textu rici cokoli.
    s tím, co každý přinesl a proč byl vrácen, a to včetně té, kterou
    jsem sám obrátil na druhou stranu a dostal přesně 1,00:1 na všech
    políčkách. Tento rozpor je nerozřešený.
+
+### Rozdíl mezi appkou a galerií, měřený a nevyřešený, 30. září 2026
+
+**Co je zjištěno a změřeno.** Brána `check` měří kontrast na řádcích
+v GALERII, ne v appce, a to jí její vlastní komentář na
+`preview/check.js:1994` potvrzuje ("snímek na sestavené galerii, která
+má 13 650 bodů výšky"). Totéž potvrzuje její sběr, který hledá
+`.phone-slot` a `.slot-cap`. Sonda v živém Chromiu nad sestavenou
+appkou a nad sestavenou galerií, stejný prvek, totéž značení
+(`div.list.tight` s řádkem "Balance, Kč"):
+
+| kde | výplň řádku | podklad |
+| --- | --- | --- |
+| appka | `rgba(255, 255, 255, 0.42)` | `--panel-a` přes `--plocha-1` |
+| galerie | `rgba(0, 0, 0, 0)` | rámeček telefonu prosáká ven |
+
+**To znamená, že 99 nálezů brány `check` je pravda pro galerii a nepravda
+pro výrobek.** Galerie je referenční list a má ukazovat to, co appka
+ukazuje; tohle je tedy nález o galerii, ne o textu.
+
+**Pokus, který nevyšel, a je zapsán se vším.** Zámky v
+`preview/surface.css` jsou na `body.app.plochy.plochy`, tedy 0,3,1, a
+třída `app` je na těle jen v appce (`preview/build.py:1610`). Připadlo mi,
+že galerie třídy `app` nemá, a zámky tak minuly. **Snížení na
+`body.plochy.plochy` je vráceno**, protože váha klesla na 0,2,1, stejnou
+má přesměrování v `preview/neu.css` na `body.skin-den.skin-den`, a
+`neu.css` v balíku chodí AŽ ZA `surface.css` (`preview/build.py:1534`
+až `:1541`), takže při remíze vyhrává on. Změřeno: hlídka C brány
+`material` skočila z 0 na 130. **Třída `app` v těch zámcích je nosná a
+zůstává.**
+
+**Co tedy je prokázáno a co ne.** Prokázáno je, že se appka a galerie
+liší v tom, jak vykreslí výplň pod řádkem, a že těch 99 nálezů se
+galerie týká a aplikace ne. **Neprokázáno je**, které pravidlo v galerii
+výplň ruší: ve sestavené galerii je `body.plochy .list { background-color:
+var(--plocha-1) }` přítomno a v pořadí stejně jako v aplikaci, ale
+computed styl vrací průhlednou, tedy něco ho v galerii přebíjí. Hledáno
+bylo `background: transparent !important` na `.list` (nalezeno
+`body.plochy .crm-panel > :is(.list,.q-seznam)`, což však na Nastavení
+nesedí) a vlastní CSS galerie v `preview/build.py` (nic nenalezeno).
+
+**Další krok je jeden a je zapsaný:** vyhledat v sestavené galerii
+všechna pravidla, jejichž selektor obsahuje `.list` a která nesou
+`background`, a porovnat jejich pořadí a váhu s pravidlem
+`body.plochy .list`. To je práce na jednom souboru a dva příkazy.
