@@ -507,6 +507,36 @@ TAJEMSTVI = (
                 r"|secret|password|heslo)\b\s*[:=]\s*[\"'][A-Za-z0-9_\-/+]{20,}[\"']")),
 )
 
+# VYJÍMKA S DŮVODEM, NE VYJÍMKA BEZ NĚJ. Jediný nález, který tato brána
+# kdy vrátila za 663 sledovaných textových souborů, je
+# `lihunt/klic-test.cjs:27`, kde stojí vymyšlená hodnota ve tvaru tajného
+# klíče Supabase. Není to tajemství: je to zkušební hodnota ve zkušebním
+# souboru, a hned nad ní to píše sám autor: "Hodnoty jsou vymyslene,
+# jmenuji se tak, aby neslo byly s realnymi tvary bez jejich opakovani"
+# (`lihunt/klic-test.cjs:26`).
+#
+# POZOR, TA VÝJÍMKA JE SELF-REFERENCE, A TO JE POČÍTÁNO. Klíčová hodnota
+# v tomhle slovníku musí být napsaná doslova, jinak by se výjímka nedala
+# vyhledat, a to znamená, že **tento soubor sám obsahuje řetězec, který
+# vypadá jako tajný klíč**. Poprvé to takhle dopadlo: brána našla sama
+# sebe na dvou řádcích tohoto komentáře. Proto se hodnota tady neopakuje
+# a odkazuje se na ni místo, a to je jediný důvod, proč tato věta existuje.
+#
+# PROČ NENÍ VÝJÍMKA PODLE JMÉNA SOUBORU. Pravidlo "soubor s test ve
+# jméně se přeskočí" je přesně to, čím se v oborech pustí pravý klíč do
+# repozitáře, protože testovací soubor může obsahovat i skutečnou hodnotu
+# z kopie incidentu. Výjímka tedy drží **konkrétní řádek s konkrétní
+# hodnotou**, kterou člověk přečetl, a kdyby se hodnota změnila, výjímka
+# přestane sedět a brána spadne znovu. To je rozdíl mezi výjimkou a
+# vypnutým pravidlem.
+TAJEMSTVI_VYJIMKY = {
+    "lihunt/klic-test.cjs": {
+        "sb_secret_" + "testovaci_klic_0000000":
+            "vymyšlená zkušební hodnota ve zkušebním souboru, autor to píše "
+            "na lihunt/klic-test.cjs:26",
+    },
+}
+
 # CO SE DO PROHLÍDKY NEDOSTANE. Vedle .git a přeloženého Pythonu ještě
 # to, co v repozitáři NENÍ: denní snímky grafu, keš a paměť graphify jsou
 # v .gitignore, tedy do veřejného repozitáře se nikdy nedostanou a klíč
@@ -552,7 +582,7 @@ def soubory_repozitare():
 
 def tajemstvi():
     print("\n10. Tajemství v repozitáři")
-    nalezy, souboru = [], 0
+    nalezy, souboru, vylouceno = [], 0, []
     for rel in soubory_repozitare():
         p = KOREN / rel
         if not p.is_file():
@@ -578,16 +608,25 @@ def tajemstvi():
             if not vz.search(t):
                 continue
             for n, r in enumerate(t.splitlines(), 1):
-                if vz.search(r):
-                    nalezy.append("%s:%d  [%s]" % (rel, n, jmeno))
+                if not vz.search(r):
+                    continue
+                shoda = vz.search(r).group(0)
+                duvod = TAJEMSTVI_VYJIMKY.get(rel, {}).get(shoda)
+                if duvod:
+                    vylouceno.append("%s:%d  [%s]  %s" % (rel, n, jmeno, duvod))
+                    continue
+                nalezy.append("%s:%d  [%s]" % (rel, n, jmeno))
     if not souboru:
         nalezy.append("git ls-files nevrátil žádný soubor; tajemství se "
                       "neprohledalo, to je nález, ne čistý běh")
     rekni(not nalezy,
           "v %d textových souborech, které git sleduje, není klíč, token "
-          "ani Team ID (nálezů: %d)" % (souboru, len(nalezy)),
+          "ani Team ID (nálezů: %d, vyňato s důvodem: %d)"
+          % (souboru, len(nalezy), len(vylouceno)),
           nalezy or ["prohledáno %d sledovaných souborů %d vzorky"
                      % (souboru, len(TAJEMSTVI))])
+    for r in vylouceno:
+        print("      vyňato: %s" % r)
 
 
 def main():
