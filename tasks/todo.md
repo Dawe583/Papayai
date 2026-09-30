@@ -3414,3 +3414,30 @@ a `.q-cislo button` měly všechno kromě podkladu, a na tlačítku vykreslily
 systémovou `ButtonFace`. Brána `material` to vypsala jako `button` bez
 třídy, což znělo jako záhadný systémový nález, a nebylo to nic jiného
 než tři pravidla, která zapomněla na jednu vlastnost.
+
+### `mezery` zelená, snímek přeměřen postupem, 30. září 2026
+
+**Nejdřív přiřazení, protože rohatka se nesmí přepsat ručně.** Pokles
+využití šířky byl 94,5 na 93,0 na Zakázkách a 84,5 na 80,3 na Doručení
+pokladny, a **ty čísla jsou stejná před dnešní vlnou i po ní**, takže
+dnešní práce je nezpůsobila. Sonda v živém Chromiu na sestavené appce
+ukázala proč, a je to záměr, ne chyba:
+
+| šířka | plocha `.stage` | její výplň vlevo a vpravo | hlavní sloupec |
+| --- | --- | --- | --- |
+| 1440 | 1176 | **159 a 159** | 490 |
+| 1920 | 1656 | **399 a 399** | 490 |
+
+To je přesně vzorec z `preview/console.css:402`,
+`padding-inline: max(var(--okraj), calc((100% - var(--sloupec)) / 2))`,
+kde `--sloupec` je `--mera-deska`, tedy 858 bodů
+(`preview/app.css:840`). **Ověřeno aritmetikou:** (1176 − 858) / 2 = 159 a
+(1656 − 858) / 2 = 399. Sloupec se tedy vystředil, a to je přesně to, o
+čem je krok 7 v `docs/apple-plans/02-layout.md`, kde se píše, že sloupec
+dnes není ani omezený, ani vystředěný. Zápis má vlastní komentář, že
+některé obrazovky měly jiný okraj a vzorec je sjednotí.
+
+**Rohatka tedy byla stará, ne stav špatný**, a byla přeměřena postupem,
+který je v hlavičce souboru popsaný: `MEZERY_ZNOVU=1 node preview/mezery.js`,
+dva běhy, 384 sekund. Běžný běh potom píše "Nic se nezhoršilo" a vrací 0.
+**Ručně do ní nebylo sáhnuto ani jednou.**
