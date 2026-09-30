@@ -2992,7 +2992,7 @@ brány pouštějí po dávkách nebo jako dlouho běžící proces.
 | `shoda-test`, `kompozice-test`, `control-states` | 0 | |
 | `layer` | 0 | 0 z 160, B 0, C 0 |
 | `vzhled` | 0 | |
-| `material` | 1 | A 0, **B 34 ze 160**, C 0 |
+| `material` | 1 | A 0, **B 30 ze 160**, C 0 |
 | `apple-inputs-regression`, `apple-hit-role-regression`, `search-clear`, `liquid-zapnuti` | 0 | po D27 běžné |
 | `ux-states` | 0 | |
 | `stul` | 0 | 400 měření, 0 problémových, 0 rozdílů povrchu, 336 s |

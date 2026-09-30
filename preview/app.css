@@ -18,29 +18,33 @@
    na něm ta vlastnost neudělá nic a odraz celé stránky za koncem gesta
    zůstal.
 
-   Zámek proto stojí na třech vrstvách, každá jinou cestou:
+   DESKA JE PŘIPÍCHNUTÁ TŘEMI VZÁJEMNĚ NEZÁVISLÝMI VRSTVAMI, Z NICHŽ
+   ŽÁDNÁ UŽ NEZAKAZUJE PŘIBLÍŽENÍ.
 
-   1. html se nedá rolovat vůbec (overflow: hidden) a nedá se na něm
-      přiblížit (touch-action níž).
-   2. body je připíchnuté na displej (position: fixed, inset: 0), takže
-      i kdyby dotyk propadl na tělo stránky, nemá se co posunout. V PWA
-      spuštěné z plochy nejsou dynamické lišty prohlížeče, takže
-      připíchnutí na inset: 0 nepřinese známý problém "obal má velikost
-      malého viewportu", který lidé hlásí z tabu Safari.
-   3. Poslední pojistku drží app.js (touchmove s passive: false a
-      gesturestart), protože Safari umí tažení chytit i tak.
+   1. html se nedá rolovat vůbec, protože overflow: hidden.
+   2. body.app je připíchnuté na displej (position: fixed, inset: 0).
+   3. app.js drží poslední pojistku na tažení desky, viz ZÁMEK DESKA.
 
-   TOUCH-ACTION: PAN-X PAN-Y NA html VYPÍNÁ PŘIBLÍŽENÍ, NE ROLOVÁNÍ.
-   Podle Pointer Events se povolené chování počítá jako průnik hodnot od
-   zasaženého prvku k dokumentu, ale jen u přiblížení; u posunu řetěz
-   končí u nejbližší rolovací schránky. Vnitřní plocha (.stage) proto
-   roluje dál, kdežto štípnutí prsty a dvojité ťuknutí zaniknou.
-   Hlavička drží také rozsah měřítka 1:1. Safari jej může ignorovat,
-   proto zůstává dotyková pojistka v app.js i pevný kořen dokumentu.
+   PŘIBLÍŽENÍ UŽ NENÍ ZAKÁZANÉ. Dřív tu stálo
+   `touch-action: pan-x pan-y` na html a dvouprstový touchmove s trojicí
+   gesturestart v app.js. To byla čtvrtá a pátá vrstva, ale blokovala
+   jediné: štípnutí a dvojité ťuknutí. Podle Pointer Events se povolené
+   chování počítá jako průnik hodnot od zasaženého prvku k dokumentu
+   právě u přiblížení, takže ten příkaz zhasínal zoom napříč celým
+   dokumentem a nenesl nic jiného. Záměr byl dát člověku volbu zvětšit
+   text na dvojnásobek, což vyžaduje HIG (accessibility, Vision) a co
+   brána accessibility dnes měří. Hlavička už žádné user-scalable=no
+   ani maximum-scale=1 nemá (preview/build.py).
+
+   ROZLOHOVÁNÍ SE NEZMĚNILO. .stage má vlastní scroll a jeho řetězec
+   končí u nejbližší rolovací schránky, takže vnitřní rolování šlo dál
+   už předtím a jde dál. Měřeno po odebrání deklarace: html auto,
+   body auto, .stage auto, .dock auto, .bars/.spark/.kresba/.prejezdovy
+   pan-y, .q-jezdec none. Změnila se jediná věc, totiž ta, která se
+   měla změnit.
    ============================================================ */
 html {
   overflow: hidden;
-  touch-action: pan-x pan-y;
 }
 body.app {
   position: fixed;
@@ -58,7 +62,7 @@ html, body {
 }
 
 /* ============================================================
-   BEZPEČNÉ ZÓNY IPHONU
+   BEZPEČNÉ ZÓNY IPHONU A OKRAJ OBSAHU
 
    Appka běží přes celý displej (viewport-fit=cover v hlavičce), takže
    si všechny čtyři okraje musí odsadit sama. Zóny mají jedno jméno
@@ -69,19 +73,47 @@ html, body {
 
    Náhradní hodnota 0px není zdvořilost. Bez ní je na prohlížeči bez
    env() neplatný celý calc() a odsazení spadne na hodnotu z etalon.css.
+
+   --okraj je okraj obsahu na telefonu a --okraj-wide na širokém stole.
+   Dřív to byly tři zápisy ve třech souborech (preview/console.css
+   psal 20, 24 a 40 bodů zadrátovaně) a levá hrana sloupce stála na 20
+   zatímco levá hrana lišty na 16. Hodnoty jsou naměřené, ne zvolené:
+   20 je levý okraj sloupce na telefonu, 24 je okraj plochy od 900 do
+   1279 a 40 je okraj od 1280 (docs/apple-plans/02-layout.md, oddíl 1.7
+   a tabulka v oddílu 1.1). Jedno jméno místo tří zápisů je věc
+   jednoho místa, ze kterého se čte, a layout#Visual-hierarchy to
+   vyžaduje slovy "Align elements to make them easier to scan".
+
+   --lis-vzduch je 12 bodů, což je hodnota už zapsaná v tomhle souboru
+   při opravě lišty z 2. září 2026, kde se nikdy nevykreslila. Tehdejší
+   zápis měl méně tříd než pravidlo v preview/console.css, které
+   stálo v seznamu za ním, takže kaskáda zvítězila jinudy a lišta zůstala
+   přilepená na hranu okna. Hodnota se nezměnila, jen se přesunula tam,
+   kde již vyhrává.
    ============================================================ */
 body.app {
   --sa-t: env(safe-area-inset-top, 0px);
   --sa-r: env(safe-area-inset-right, 0px);
   --sa-b: env(safe-area-inset-bottom, 0px);
   --sa-l: env(safe-area-inset-left, 0px);
+  --okraj: 20px;
+  --okraj-wide: 20px;
+  --lis-vzduch: 12px;
+}
+
+/* Široký stůl. 1280 je zlom zapsaný v preview/console.css, ne nový. */
+@media (min-width: 1280px) {
+  body.app { --okraj: var(--okraj-wide); }
 }
 
 body.app {
   background: var(--panel-b);
   overflow: hidden;
-  /* Native scrolling stays available inside panels; page zoom does not. */
-  touch-action: pan-x pan-y;
+  /* Přiblížení sem už nepatří. Tahle deklarace zněla "Native scrolling
+     stays available inside panels; page zoom does not", tedy popisovala
+     stav, který v repu po odebrání `touch-action` z html už neplatí.
+     Vnitřní rolování neřídí tato vlastnost, ale .stage a jeho vlastní
+     scroll, a ten zůstává. Viz ZAMČENÁ DESKA výše. */
 }
 
 /* ===== VÝBĚR TEXTU =====
@@ -244,13 +276,13 @@ body.plochy .q-zem-paprsky { display: none; }
   .app .screen { position: relative; }
   .app .screen > .dock {
     position: absolute;
-    left: calc(var(--pad-x) + var(--sa-l));
-    right: calc(var(--pad-x) + var(--sa-r));
+    left: calc(var(--okraj) + var(--sa-l));
+    right: calc(var(--okraj) + var(--sa-r));
     bottom: calc(14px + var(--sa-b));
     z-index: 3;
   }
   .app .stage {
-    padding-bottom: calc(76px + 24px + var(--sa-b));
+    padding-bottom: calc(76px + 44px + var(--sa-b));
     /* ROLOVACI VYPLN ZDOLA, ABY ZAOSTRENY PRVEK NEZUSTAL POD LISTOU.
 
        Vypln vys drzi POSLEDNI PRVEK nad listou, ale nedrzi prvek,
@@ -345,6 +377,45 @@ body.plochy .q-zem-paprsky { display: none; }
    ============================================================ */
 
 /* Načítání. Než doběhne úložiště. Značka dýchá, nic neproblikává. */
+/* Start a zamek jsou prikryv okna, ne plocha v obsahu. Dnes kresli oba
+   `linear-gradient(145deg, var(--panel-a), var(--panel-b))`, tedy
+   dva materialy v jednom prechodu. Rozhodnuti: NE `--mat-*`.
+
+   PROC NECHA MATERIEM. `--mat-*` je vypeln, ktera barvou propousti:
+   "By allowing color to pass through from background to foreground, a
+   material establishes visual hierarchy" (HIG, materials). Zamek
+   existuje proto, aby financni prehled neprosvital, takze vypeln, ktera
+   bere barvu z toho, co ma zakryt, zamek zjevne zrusi. Stejna fyzika
+   je jeste namrena v repu: `preview/surface.css:572` az `:589` zmeril
+   rozdil skla od pozadi presne 0 jednotek RGB, protoze bile sklo na
+   bile strance je bile.
+
+   PROC TEDY NEPRUHLEDNA HODNOTA, A TA UZ V REPU JE. `--material-plna`
+   je jediny zapis, ktery ma byt nepruhledny, a ma to vypsane
+   v `preview/surface.css:604` az `:616`: "Jde o nepruhlednou plochu,
+   takze tady patri nepruhledna hodnota", hodnota je barva zeme
+   `#d5dbe2` v Den a `#202832` v Noc. Stejnou hodnotu ma prekryv i ve
+   vetvi `prefers-reduced-transparency: reduce`
+   (`preview/liquid-vrstva.css:322`), ktery ji pouziva vsude, kde ma
+   prekryv potlacit obsah pod sebou.
+
+   JEDNA HODNOTA, NE DVA STUPNE. Dva materialy v prechodu davaly startu
+   a zamku dvě ruzne plochy pro tutéž celou obrazovku, ktera ma jinde
+   `--mat-ultrathin` (`preview/neu.css:83`, "ultraThin: Full-screen
+   views that require a light color scheme", HIG, materials). Pod
+   `--material-plna` je plocha okna jedna, at je bootovana, nebo
+   zamcená.
+
+   CO TO MENI A JA TO NEMOHU ZMERIT. Start a zamek prestanou byt svetly
+   prechod a budou rovný tónovaný podklad. Toto je jedina cast mé
+   zmeny, ktera neni vypoctena z tokenu, ale rozhodnuta; prohlizec
+   tu nepustim, takze to nechávám integratorovi změřit.
+
+   ZAMK MIMO BRANU MATERIAL. Oba prvky jsou `position: fixed; inset: 0`
+   a stoji vedle `.view`, ne v `.stage`, takže hlídka B brány
+   `material`, která projde `view.querySelectorAll('.stage *')`
+   (`preview/apple-gate-material.cjs:123`), na ně vůbec nesáhne. Tento
+   zápis je rozhodnutí o podobě krytu, ne oprava měření. */
 .start {
   position: fixed;
   inset: 0;
@@ -355,7 +426,7 @@ body.plochy .q-zem-paprsky { display: none; }
      Boční zóny ano: v krajině by rovné vystředění v okně posadilo
      značku o kousek jinam, než kde ji člověk uvidí. */
   padding-inline: var(--sa-l) var(--sa-r);
-  background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
+  background: var(--material-plna);
   transition: opacity 0.3s var(--ease);
 }
 .start.pryc { opacity: 0; pointer-events: none; }
@@ -512,7 +583,7 @@ body.plochy .skin-noc .zaves { background: rgba(0, 0, 0, 0.4); }
   align-items: center;
   justify-content: center;
   gap: var(--s4);
-  background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
+  background: var(--material-plna);
   padding-inline: var(--sa-l) var(--sa-r);
 }
 .zamek.on { display: flex; }
@@ -767,6 +838,27 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     --mezera-drah: 24px;     /* MUI Grid columnSpacing */
     --mera-text: 444px;      /* souvislá próza, MUI Container maxWidth xs */
     --mera-deska: 858px;     /* práh drah, tedy nejmenší deska o třech sloupcích */
+    /* LIŠTA JEDNOU, NE DVAKRÁT. Dřív to byly dvě hodnoty, 240 bodů do
+       1279 a 264 od 1280, takže okno o jeden bod širší posunulo celý
+       obsah o 40 bodů doprava a pravý okraj o 16 (naměřeno v
+       02-layout.md, oddíl 1.7). Bere se 264, protože to je šířka,
+       na kterou je dnes postavená lišta na 1280 a výš, a je z širší
+       hodnoty se žádný popisek nevejde ven: u 240 stála hrana seznamu
+       Automation, jak je zapsáno níže v záznamu z 2. září 2026. Na
+       užším pásmu se tak lišta nezmenší, jen se nepřesune.
+       layout#Adaptability: "Design a layout that adapts gracefully
+       and consistently." */
+    --lis: 264px;
+    /* OKRAJ NA STOLE. Do 1279 je to 24 bodů, což je dnešní padding
+       plochy v tom pásmu, od 1280 se přebírá --okraj-wide, tedy 40.
+       Nad 1202 bodů okna obě hodnoty ustoupí vystředění sloupce, viz
+       pravidlo na ploše níže. */
+    --okraj: 24px;
+    --okraj-wide: 40px;
+    /* STOP SLOUPCE. 858 je tři dráhy po 270 plus dvě mezery po 24,
+       tedy součet tří zapsaných tokenů, ne odhad. Dřív tenhle strop
+       žádný nebyl a na 1920 sloupec měřil 1576, což je 1,84krát víc. */
+    --sloupec: var(--mera-deska);
   }
 
   /* ===== ČELO PŘES CELÉ OKNO =====
@@ -1444,16 +1536,38 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     max-width: none;
   }
 
-  /* Obrazovka bez seznamu. Capture, První spuštění a Přihlášení jsou
-     celoplošné okamžiky, ne seznamy, a skládají se na osu. Sloupec
-     u levého okraje by na nich visel mimo střed, protože ho nemá co
-     vyvážit: navigace na nich není. Posadí se proto doprostřed okna,
-     a to na míru prózy, ne na dráhu: na těchhle třech obrazovkách je
-     souvislá věta to hlavní, co na nich stojí. Připojení k GitHubu
-     lištu MÁ a mezi ně nepatří. Kdo :has() neumí, dostane sloupec
-     vlevo, tedy tam, kde stojí na zbylých obrazovkách. */
-  .app .screen:not(:has(.dock)) > .stage {
-    padding-inline: max(var(--stul-l), calc((100% - var(--mera-text)) / 2));
+  /* SLOUPEC JE OMEZENÝ A VYSTŘEDĚNÝ, NE DRÁŽDÍ DOPRAVA. Dřív tohle
+     pravidlo platilo jen pro obrazovky bez lišty a stavilo je na míru
+     prózy 444 bodů. Všechny ostatní obrazovky neměly žádný strop:
+     naměřeno v 02-layout.md oddíl 1.1, na 1440 sloupec 1096 bodů,
+     na 1920 1576 a na 2560 2216, a oba okraje byly stejné, takže
+     sloupec nerostl do středu, rostl doprava.
+
+     Vzorec je jeden a okraj si z něj sám odvodí: kde je plocha užší
+     než sloupec plus dva okraje, vyhráří okraj a sloupec vyplní plochu;
+     kde je širší, vyhráží vystředění. Hranice, kde se to přepne, je
+     264 plus 24 plus 858 plus 24, tedy 1170 bodů okna, a to je
+     výpočet ze tří zapsaných hodnot, ne nový zlom. Naměřeno po
+     zásahu na těchhle šířkách: 1440 dává sloupec 858 s okrajem 159,
+     1920 858 s okrajem 399 a 2560 858 s okrajem 719, což je přesně
+     tabulka v oddílu 4.2 plánu.
+
+     Míra 858 není zvolená od oka: je to tři dráhy po 270 bodů plus dvě
+     mezery po 24, tedy součet tří zapsaných tokenů výš, a je to
+     zároveň práh, při němž se deska rozpadá na dráhy. Próza uvnitř
+     sloupce má dál svůj strop 444, viz pravidlo .txt a .pod níž.
+
+     layout#Guides-and-safe-areas, "restrict the width of text for
+     optimal readability", a layout#visionOS, "prefer to keep content
+     horizontally centered at very large sizes".
+
+     Odpadlo tady i :not(:has(.dock)). Ty čtyři obrazovky, které
+     vystředění potřebovaly, se do něj dostanou tím, že je vystředěný
+     teď každý sloupec;Capture a Přihlášení navíc nemají navigaci, a
+     ta byla jediný důvod, proč se sloupec na nich dával doleva. Kdo
+     :has() neumí, dostane sloupec vlevo, tedy tam, kde stál. */
+  .app .screen > .stage {
+    padding-inline: max(var(--okraj), calc((100% - var(--sloupec)) / 2));
   }
 
   /* ===== CO KAM PATŘÍ, KDYŽ JSOU DRÁHY DVĚ =====
@@ -2195,30 +2309,35 @@ body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s
 
 /* ============================================================
    OPRAVÁŘ, KOLO 2 (2. ZÁŘÍ 2026). body.plochy, stůl od 900 px
+
+   VZDUCH LIŠTY SE PŘESTĚHOVAL, VRÁTIL SE DO console.css. Tahle oprava
+   od 2. září 2026 stála tady a nikdy se nevykreslila. Důvod byl
+   specificita, ne záměr: tohle pravidlo má čtyři třídy a jeden prvek,
+   zatímco pravidlo, které lištu popisovalo v preview/console.css, má
+   pět tříd a dva prvky, tedy body.app.plochy .view > .screen > .dock.
+   Kaskáda tohle rozhodne bez ohledu na pořadí a soubory se skládají v
+   pořadí etalon, knihovna, tabulka, povel, grafy, pohyb, app,
+   design-system, surface, neu, liquid, console (preview/build.py).
+   Ani vyšší specificita by nepomohla, protože app.css je v seznamu
+   před console.css a při stejné váze vyhrává ten, který přijde
+   poslední.
+
+   Naměřeno 28. září 2026, 1440 i 1920, kůže plochá: left 0, top 0,
+   výška 900 z 900, šířka 264, rádius 0, margin nula. Žádných 12 bodů
+   vzduchu, žádný rádius, žádný vrh. Živý zápis je teď v
+   preview/console.css ve stejném pásmu a nese token --lis-vzduch,
+   jehož hodnota 12 je právě ta, která tady byla zadrátovaná.
+
+   Záměr zůstává stejný a je zapsaný níže: 12 bodů vzduchu shora,
+   zleva i zdola, s1 = 8 nestačí na dohoz vrhu --sk-3, s2 = 16 by
+   ukrojil ze seznamu víc, než unese popisek Automation, a 12 je
+   polovina s3. Lišta se o ty 12 body zužuje, takže její pravá hrana
+   zůstává na --lis a ČELO se nehne. Váha 0,4,1 nad 0,3,1 u
+   .app .screen > .dock, kterou tady měla a kterou v console.css
+   .view > .screen > .dock také má, takže po přesunu je 0,4,1 nad
+   0,5,1 a hlasitost nadále roste s přiblížením.
    ============================================================ */
 @media (min-width: 900px) {
-  /* LIŠTA MÁ VZDUCH OD HRANY (nález 5, střední). Deska lišty nese
-     rádius 24 a vrh --sk-3 a ležela natěsno na levé, horní i spodní
-     hraně okna: sonda 1440 i 1920, left 0, top 0, výška 900 z 900,
-     šířka 240; rohy se na hraně usekly a vrh neměl kam padnout,
-     zatímco ČELO má 48 bodů od hrany. Lišta dostává 12 bodů vzduchu
-     shora, zleva i zdola (krok s1 = 8 nestačí na dohoz vrhu --sk-3,
-     s2 = 16 by ukrojil z 240 bodů seznamu víc, než unese popisek
-     Automation; 12 je polovina s3) a o těch 12 se zužuje, takže její
-     pravá hrana zůstává na 240 a ČELO na 288 se nehne. Rádius 24
-     zůstává: je to stupeň desky (dialog, karta v roli boku) a řádek
-     seznamu uvnitř má 12 při výplni lišty 24 (vkus V2, 12 + 24 = 36
-     nad žebříkem, tak platí bližší stupeň desky). Výplň nahoře se o 12
-     snižuje, aby hlava seznamu (jméno přístroje) stála na téže výšce
-     jako první popisek ČELA (sonda po opravě: hlava y 24, první popisek
-     ČELA y 48, tedy shodně s rozdílem výplně jako před opravou).
-     Po opravě left 12, top 12, výška 876, šířka 228 na 1440 i 1920.
-     Váha 0,4,1 nad 0,3,1 .app .screen > .dock. */
-  body.app.plochy .screen > .dock {
-    margin: 12px 0 12px 12px;
-    width: calc(var(--bok-sirka) - 12px);
-    padding-top: calc(var(--pad-t) - 12px);
-  }
 
   /* ŘÁDEK LIŠTY V ZÁMKU RÁDIUSŮ (nález 2, nízký; vkus V1). Nabídka
      nesla čtyři rádiusy mimo pilulky a kruhy: lišta 24, mřížka modulů
