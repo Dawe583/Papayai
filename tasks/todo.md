@@ -3061,3 +3061,28 @@ aby se odhalování skutečně rozehlo. Řešení je na straně skriptu.
    padat na jiném místě, než padala. To je věc k proměření, ne odhad.
 3. **Že je katalog zrušený.** D27 je rozhodnutí a zápis, smazání není.
 
+### Kde presne je 99 textu pod latkou, 30. zari 2026, a kdo za to neni
+
+Zmereno a svedeno na jednu vec: z 99 je **98 v jednom pravidle**, a to
+je "kontrast textu na radku seznamu, v klidu i ve zvyraznenem stavu".
+Zbylvysledujici jedna je `button.seg` "Everyone" na Zakahazach, 1,59:1.
+
+**Priznaky nejsou rozptylene, ony jsou systemove.** Ze 41 pod latkou je
+6 na 1,18:1, 5 na 1,23:1, 4 na 1,13:1 a zbytek mezi 1,04 a 1,27:1, a
+vzorec je stejny na kazde: `span.k` (klic radku) na Settings, `span.v`
+na Sends a Leads, `span.jmeno` na Accounts, vzdy v denni kuzi na plochy.
+Pomer tak mizivy, ze barva textu a barva podkladu jsou skoro stejne.
+
+**Dukaz, ze to neni dnesni vlna, mereno, ne odhadnuto.** 30. zari 2026
+pustena brana `check` dvakrat: na soucasnem strome a na strome, kde jsou
+vschny ctyri zamky v `preview/surface.css` a `preview/neu.css` vypnute
+selektorem, ktery v repu neni. **Oba behy hlasi 99 textu pod latkou a
+2 mackani textu.** Rozdil oproti drivejsimu behu je jedna jednotka u
+mackani, 5 oproti 2, a ten souvisi s tim, ze katalog podle D27 neexistuje.
+
+**Co z toho jeste potreba udelat.** Vetsina nalezu ma pomer kolem
+1,1:1, tedy barva textu je prakticky barva podkladu. To neni stav, ktery
+by sel nepozorovanek, a je to vysledek, ktery se nesmi nechat lezet
+s vysvetlenim, ze "to bylo tam predtim". Atributace k dnesni vlne je
+vyloucena merenim; attributace k cizi zmene v pracovnim strome neni
+dokazana a je vyzadana dalsi prace.
