@@ -129,7 +129,27 @@ body.skin-den.skin-den, body.skin-noc.skin-noc {
    chodi pozdeji. Tady plati v galerii, ktera nema body.app. Kdyz se
    bude prepnout vzhled, prepisuje se console.css:3 na --mat-ultrathin
    a tahle veta zanikne. */
-body.plochy .screen { background:var(--mat-ultrathin) !important; color:var(--neu-ink); }
+/* PLATNO JE NEPRŮHLEDNÉ, PROTOŽE OBRAZOVKA STOJÍ NA ČERNÉM RÁMU.
+   30. září 2026. Rám `.phone` má
+   `linear-gradient(145deg, #383838, #050505)` (`preview/etalon.css:1841`)
+   a stojí na něm celá plocha, takže `--mat-ultrathin`, tedy bílá s
+   krytím 0,14, nechává prosáknout téměř celou tu černotu ven.
+   V aplikaci to nebylo vidět, protože nad plochou kreslí karta, seznam
+   nebo bok; v galerii je to vidět, protože v bloku CESTY na Nastavení
+   nekreslí nic a text leží přímo na rámu. Naměřeno v živém Chromiu nad
+   sestavenou galerií: `div.screen.s-nastaveni` vychází
+   `rgba(255,255,255,0.14)` a pod ním `div.phone` s tím tmavým
+   gradientem, tedy podklad s jasem 0,067, a brána `check` z toho hlásila
+   99 nálezů "text pod laťkou" s poměrem 1,03:1 až 1,27:1, zatímco její
+   vlastní měření tokenu na konci téhož běhu píše pro stejnou tuš 6,13:1.
+
+   MATERIÁL NEMÁ NAD ČÍM PROPOUŠTĚT, A TO PLATÍ JAKO MATERIÁL, NE JAKO
+   VÝPLŇ. Obrazovka je podkladová vrstva, ne součástka nad jinou
+   součástkou, a tedy má tón. Klad je barva země, kterou už kůže plochy
+   měla (`preview/neu.css:19` a `:30`) a kterou má dnes `:root` v
+   `preview/surface.css`. */
+body.plochy .screen { background:#d5dbe2 !important; color:var(--neu-ink); }
+body.plochy.skin-noc .screen { background:#202832 !important; }
 /* Karta, plocha a studna nesou standardni material a hranu misto
    --neu-face a --neu-out. Hodnoty kryti a hrany jsou merene v
    design-system.css.
