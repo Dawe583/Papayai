@@ -3202,3 +3202,44 @@ na skutečne neviditelnem textu, jinak by oprava byla jen tim, ze se
 pravidlo vypne. Docasne je zapsane, ze 99 neni potvrzeny nalez o
 necitelnem textu, ale chyba mereni, ktera je potreba opravit, aby se dalo
 o nejakem textu rici cokoli.
+
+### Co zavřelo toto kolo a co zůstalo otevřené, 30. září 2026
+
+**ZAVŘENO A ZMĚŘENO.**
+
+1. `store` zelená, 27 z 27. Nález byl `lihunt/klic-test.cjs:27`, kde stojí
+   `sb_secret_testovaci_klic_0000000`, tedy vymyšlená hodnota ve zkušebním
+   souboru, a autor to píše hned nad ní na řádku 26. Výjímka drží
+   **konkrétní řádek s konkrétní hodnotou**, ne jméno souboru: pravidlo
+   "soubor s test ve jméně se přeskočí" je přesně to, čím se pustí pravý
+   klíč do repozitáře. Negativní kontrola: po změně hodnoty v
+   `klic-test.cjs` brána spadne znovu, nálezů 1, vyňato 0.
+2. `console-design` zelená, 24 měření, 0 chyb. Brána měří na
+   `preview/console-design-test.js:131` podmínku
+   `padding[2] >= dockCover + 8`, tedy spodní odstin plochy proti tomu,
+   kolik zabírá lišta. Odstin jde z 108 na 120 bodů.
+3. `vzhled` zelená, `layer` zelená, `kompozice` zelená, `projdi` zelená,
+   `stul` zelený, `store` zelená, a `material` má hládku C na 0.
+
+**OTEVŘENÉ A ZMĚŘENÉ, NE VYŘEŠENÉ.**
+
+4. `material` hládka B je na **28 ze 160**, ne na nule, a tři agenti na
+   třech souborech ji neposunuli, ba přidali dvě měření. Zbylí nosiči:
+   `button` bez třídy (16), `div.q-alert` (10), `div.instrument` (4),
+   `button.medallion` (4). `div.q-alert` nese ve všech pěti variantách
+   stav, takže patří do výjimky, kterou vlastník 30. září rozhodl, a ta
+   výjimka je v bráně vyjmenovaná jen pro dvě položky. `div.instrument`
+   a `button.medallion` jsou kusy v liště, tedy funkční vrstva, ale
+   `el.closest()` na seznam funkční vrstvy je nechytá, protože v téhle
+   sestavě neleží uvnitř prvku `.dock`. **Pokus o opravu tím byl
+   spražen, protože neměl naměřený přínos, a je vrácen.**
+5. `check` stále hlásí 99 nálezů "text pod laťkou" a to je rozpor, který
+   je teď zřetelný, ne odhadnutý. Brána na konci téhož běhu píše pro
+   stejnou tuš `Den ink-2 #3d4e60 6.13:1 ok`, a její měření na řádku
+   píše 1,03:1 až 1,27:1 v klidu i ve zvýrazněném stavu. Nově vypisuje,
+   co si reálně vysamplovala: luminancie 0,067 a 0,076, tedy téměř
+   přesně vlastní tuš. **Podklad, který brána měřila, je podle všeho
+   text, ne podkladová plocha.** Tři pokusy o opravu měření jsou zapsané
+   s tím, co každý přinesl a proč byl vrácen, a to včetně té, kterou
+   jsem sám obrátil na druhou stranu a dostal přesně 1,00:1 na všech
+   políčkách. Tento rozpor je nerozřešený.
