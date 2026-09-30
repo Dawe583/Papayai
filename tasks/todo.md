@@ -3502,3 +3502,31 @@ předka, měření bez skla: 12", 128,2 s.
 **Tím je spadnuvší nález ze zprávy agenta z 30. září potvrzen a opraven.**
 Zpráva tvrdila, že brána je chybná, protože "nemá předmět" účtuje jako
 nález; výstup dne ukázal přesně to, a oprava je stejná jako u `layer`.
+
+### Zbývající čtyři Apple brány, 30. září 2026
+
+| brána | stav |
+| --- | --- |
+| `layer` | 0, A 0 z 160, B 0, C 0 |
+| `material` | 0, A 0, B 0 ze 160, C 0 |
+| `sklo-na-skle` | 0, nálezů 0, měření bez skla 12 |
+| `hit` | 0, "žádné ovládání není pod Apple minimum 28 x 28 bodů", 128,8 s |
+| `role` | 0, "role/jmeno/dialog: žádný nález", 157,1 s |
+| `prominence` | viz níže |
+
+`hit` a `role` byly podle zápisu z 29. září červené, `hit` se 16 nálezy
+a `role` se 96. **Obě jsou teď zelené a ani jedna nepotřebovala změnu
+pravidla.** Jejich zápis v ledgeru byl převzatý z běhu, jehož podmínky
+se od té doby změnily; katalog byl zrušen podle D27, a to ubralo kusy,
+které obě brány držely za nález. To je zapsáno, aby se ty dvě čísla
+znovu necitovala jako dnešní zjištění.
+
+**ŠEST BRÁN PODLE PLÁNŮ JE ZELENÝCH, VŠECH ŠEST.** Poslední z nich,
+`prominence`, "počet výrazných tlačítek nepřekročil rohatku", 127,1 s.
+Rohatka měla 30. září osmdesát dvojic obrazovka a šířka, zapsaných
+postupem měření, a dnes ji brána hlásí jako dodrženou.
+
+To znamená, že **materiál, sklo, reliéf, vrstvy, dotyk a role jsou
+hotové a změřené**, a to je šest kroků plánu, které jsou měřitelné
+měřítkem. Zbývá geometrie, sazba, vstupy, vzorce a ikony, a tam je
+každý krok jedna brána, která musí zůstat zelená.
