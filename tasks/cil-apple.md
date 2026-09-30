@@ -39,6 +39,35 @@ měřila jen materiály, vrstvy a barvy a vypadala jako hotová věc, když
 `docs/apple-plans/08-principles.md` oddíl 2.3 popisuje: vrstva sama o
 sobě neřekne, jestli je součástka správná. **Materiál je podmínka, ne
 výsledek.**
+
+## Cíl v jedné větě, zapsaný vlastníkem 30. září 2026
+
+> Pokud je hotovo tohle, je hotovo všechno: **každá položka seznamu v
+> `tasks/todo.md` a každý krok přeprodej v `docs/apple-plans/`, včetně
+> všech UI/UX komponent, všech prvků a celé soustavy ikon.** Materiál je
+> podmínka, komponenta je výsledek.
+
+To rozlišuje dvě práce, které se v téhle vlně pléstly: převést obsahovou
+vrstvu na standardní materiály je přibližně polovina cesty, a na druhé
+půlce je 117 položek plánu a soustava ikon, kterou nikdo dosud
+nezmapoval. Katalog součástek jako obrazovka byl 30. září 2026 zrušen
+(D27), takže **seznam, podle kterého se šlo dosud, v repu už není** a
+musí vzniknout znovu z `docs/apple-plans/06-components.md`,
+`09-patterns.md` a `11-remaining-sections.md`.
+
+## Kdo na tom pracuje a v jakém pořadí
+
+1. **Měření.** Dokud se neví, co je červené, je každá změna hádání.
+   Manifest má 90 bran, běží po dávkách, protože jeden běh trvá déle
+   než 250 sekund na jeden příkaz.
+2. **Materiál a obsahová vrstva.** Zámky v `preview/surface.css` jsou
+     hotové; zbývá `material` hlídka B.
+3. **Převrat kůže, kroky 1 až 5.** To je největší kus práce a má
+   jediné pořadí, v `preview/neu.css` oddíl 4, kroky 1 až 7.
+4. **Komponenty, vzorce a ikony.** 117 položek plánu, katalog pryč.
+5. **Uzavření.** Zelený manifest dvakrát po sobě, plány smazané podle
+   D25, ledger a README odpovídající změřenému stavu.
+
 ## Co znamená hotovo, brána po bráně
 
 1. `node prime/brany.js` vrátí nulu **dvakrát po sobě na stejném
