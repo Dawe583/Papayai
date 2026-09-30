@@ -469,6 +469,135 @@ body.app.plochy.plochy.skin-noc {
   --sk-v: none;
   --sk-s: none;
 }
+
+/* ZÁMEK NA VÝPLNĚ. Tady je stejná věc jako u žebříku výš, jen u barev.
+   Změřeno 30. září 2026, brána `material`
+   (preview/apple-gate-material.cjs) hlídka B na sestaveném index.html ve
+   čtyřech stavech: 152 ze 164 měření mělo v `.stage` plochu, která kreslí
+   výplň mimo `--mat-*` slovník. Pořadí nosičů podle počtu měření:
+   `span.q-chip` 88, `span.lbl` 44, `input` 30, `th` 20, `div.skupina` 16,
+   `span.q-avatar` 12, `button.plan-chip` 12, `select` 12, `div.stat` 12.
+   Všechny ty barvy jsou jedno z šesti starých `--neu-*` barev, ale
+   nejsou zapsané přímo: plocha, na které sedí, si je bere přes
+   `--plocha-1` až `--plocha-4`, `--panel-a` a `--panel-b`,
+   `--sk-plocha` a `--sk-plocha-barva`, `--sk-ovladac`,
+   `--sk-vryp-plocha` a `--sk-plat`. Kdyby se přepsalo všech asi sto
+   míst, kde se ty tokeny čtou, byl by v repu sto zápisů, které říkají
+   totéž. Token je jedno místo, a je to i místo, kde je pravda.
+
+   MAPOVÁNÍ. Čtyři staré odstíny šedé nesly rozdíl mezi plochou, vrybem a
+   vyšším stupněm, takže i material musí mít čtyři hodnoty, jinak by
+   obsahová vrstva ztratila hloubku, kterou dnes drží. Hodnoty jsou
+   doslova ze `preview/design-system.css` oddíl "Obsahová vrstva":
+   `--mat-ultrathin` je podklad celé obrazovky, `--mat-regular` je
+   "regular (default)" podle citace v oddílu 1, `--mat-thin` je stupeň
+   pod ním a `--mat-fill-1` a `--mat-fill-2` jsou výplně na materiálu,
+   ne materiály. Který stupeň kam patří, je věc hodnot, ne vkusu:
+   `--plocha-1` je podložní plocha, `--plocha-2` je plocha o stupeň výše,
+   `--plocha-3` a `-4` jsou jamky a drážky, tedy výplně.
+
+   Pět tokenů je `none`, protože jsou zápisem do `background-image`, kde
+   dnes leží gradient ze staré kůže: materiál barvou propouští, takže v
+   něm gradient není co dělat. Podklad za nimi už nese buď
+   `background-color` z barevného tokenu, nebo materiál vrstvy
+   (preview/neu.css:160 pro pole, `:168` pro tlačítka). */
+body.app.plochy.plochy {
+  --panel-a: var(--mat-ultrathin);
+  --panel-b: var(--mat-ultrathin);
+  --plocha-1: var(--mat-regular);
+  --plocha-2: var(--mat-thin);
+  --plocha-3: var(--mat-fill-1);
+  --plocha-4: var(--mat-fill-2);
+  --sk-plocha: none;
+  --sk-plocha-barva: var(--mat-regular);
+  --sk-plocha-tmava: var(--mat-thick);
+  --sk-plat: none;
+  --sk-ovladac: none;
+  --sk-vryp-plocha: none;
+  /* Čtyři barvné podklady pod posledními dvěma kroky, jinak by plocha,
+     seznam, studna a plát skončily na jedné hodnotě a obsahová vrstva
+     by přestala rozlišovat plochy. Změřeno 30. září 2026, brána
+     `vzhled`: s jednou hodnotou padla na tvrzení, že podklad pod sklem
+     má jedinou barvu, tedy že se měřila prázdná obrazovka. Pořadí je
+     stejné jako u `--plocha-*` výš: plocha slabě, seznam silněji, studna
+     výplň, plát nejsilnější. */
+  --sk-list-barva: var(--mat-thin);
+  --sk-studna-barva: var(--mat-fill-1);
+  --sk-plat-barva: var(--mat-thick);
+  --sk-list: none;
+}
+
+/* DRUHÝ ZÁMEK, TENTOKRÁT NA ČTYŘECH TOKENECH, KDE RELIÉF ČTE
+   PŘÍMO. Žebřík výš nestačí, protože část ploch nečte `--sk-*`, ale
+   `--neu-out`, `--neu-key`, `--neu-float` a `--neu-in` napřímo.
+   Změřeno 30. září 2026, brána `material` hlídka C, po prvním zámeku na
+   výplně: 108 měření, z toho 96 na `div.console-main`
+   (`preview/console.css:14`, `box-shadow: var(--neu-out) !important`),
+   16 na `button.q-polozka`, 12 na `a.pr-day` a zbytek po jednom kusu na
+   `div.pr-bars`, `div.mods`, `div.q-nabidka`, `div.q-dialog` a
+   `div.q-plachta`.
+
+   Hodnoty NENOU nové recepty, ale doslova ty ze žebříku výš: `--neu-out`
+   převezme `--sk-1`, `--neu-key` `--sk-2` a `--neu-float` `--sk-3`.
+   Nejdřív tu byly vlastní hodnoty, vnější dvojice stínů z
+   `preview/neu.css:41` až `:44` bez `inset` vrstvy, a brána `elevace` to
+   zmerila jako tři recepty mimo žebřík proti stropu dvou
+   (`preview/elevace.js`, 30. září 2026, 3 mimo žebřík v Den i v Noci).
+   Stejný tvar stínu dvěma jmény je přesně to, co žebřík zakazuje, takže
+   teď na ty tokeny jen ukazují a receptů je v repu méně, ne předtím.
+   Vnější stín zůstává, protože stín je elevace a tu Apple dovoluje;
+   odchází vnořená vrstva, tedy reliéf. `--neu-in` je `none`, protože je
+   vryp samotný: má jen tři `inset` a žádný vnější stín, takže po odchodu
+   reliéfu z něj není nic. Drážky a jamky mají od toho nahradit
+   `--mat-fill-1` a hranu, což je dvojice, kterou
+   `preview/design-system.css:448` předepisuje pro pole v obsahové vrstvě. */
+body.app.plochy.plochy {
+  --neu-out: var(--sk-1);
+  --neu-key: var(--sk-2);
+  --neu-float: var(--sk-3);
+  --neu-in: none;
+  --material-plna: var(--mat-regular);
+}
+
+/* TŘETÍ ZÁMEK, ŠEST BAREV POD ZEMÍ: ZMĚŘENO A VRÁCENO. Zápis, který
+   sem patřil, přesměroval `--neu-bg`, `--neu-povrch`, `--neu-top`,
+   `--neu-bottom` a `--neu-well` na `--mat-*`, protože z nich si bere
+   barvu zbytek obsahové vrstvy (`preview/neu.css:45` až `:55`:
+   `--neu-face`, `--surf-a`, `--well-a`, `--sk-studna`). Výsledek byl
+   dobrý a byl zapsán: hlídka B brány `material` klesla z **128 na 38
+   měření**, hlídka C zůstala 0, brána `elevace` je zelená. Pořadí
+   měření před zámkem: `span.q-chip` 208, `input` 60, `th` 40,
+   `input.psaci` 36, `div.skupina` 32, `button.plan-chip` 24, `select` 24,
+   `div.stat` 24, `div.q-alert` 20.
+
+   VRÁCENO, PROČ: brána `vzhled` padla na `preview/vzhled-test.js:422`,
+   a to na tvrzení, které po přeměně nemá jak projít. Test si bere
+   hodnotu `--ink-3` a hodnoty `--neu-well` a `--neu-top` jako **řetězec
+   z výpočetního stylu** a porovná je jako neprůhledné barvy. Dokud to
+   byly neprůhledné hex barvy, šlo to. `--mat-*` jsou poloprůhledné
+   výplně, které barvou propouští podkladovou vrstvu, takže poměr se
+   musí počítat nad složením, ne nad jedním barevným řetězcem. Naměřená
+   hodnota v chybě je `{"foreground":"#44536a","backgrounds":["rgba(69,
+   88, 108, 0.11)","rgba(255, 255, 255, 0.62)"]}`, tedy laťka 4,5:1
+   počítaná nad barvou, která sama o sobě nad žádným podkladem nestojí.
+
+   DVĚ VĚCI, KDE JE ROZHODNUTÍ, A NEJSOU TO PŘEHLÁDKA ANI OBNOVENÝ
+   STAV. Buď se brána `vzhled` změní tak, aby skládala průhledné tokeny
+   nad podkladem, jak to dělá `preview/check.js` nad vykreslenými
+   pixely, nebo `--mat-*` dostanou neprůhledné hodnoty, čímž přestanou
+   být materiálem. První je brána, která se nesmí zmírnit, druhé je
+   systém, který nesmí lhát. Změnu má udělat člověk, a to je tentýž
+   bod, který `docs/apple-plans/05-accessibility.md` oddíl 3.4a zapisuje
+   jako krok 12: měření kontrastu nad skutečným obsahem.
+
+   JEDNO TVRZENÍ BYLO V TOMTO SOUBORU ŠPATNĚ A JE OPRAVENÉ. Když zámek
+   vznikl poprvé, bylo v kandidátce "brána `check` padla na 99 textech
+   pod laťkou" a zámek měl kvůli tomu odejít. **Neplatilo to pro něj.**
+   Změřeno 30. září 2026 se všemi třemi zámky tohoto souboru vypnutými,
+   tedy na stromu, kde zámek není: `preview/check.js` hlásí týchž 99
+   textu pod laťkou a 5 mačkání textu. Těch 99 patří do cizích změn
+   v pracovním stromi, ne do dnešní vlny. */
+
 body.plochy.plochy .screen .stage :is(.lbl, .head-line):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka))) {
   background: transparent !important;
   box-shadow: none !important;

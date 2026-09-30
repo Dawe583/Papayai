@@ -2563,6 +2563,85 @@ postupně, s přeměřením po každém kroku:
    registrace má 41. S jedním smazaným obrazovkem je rozdíl větší, ale
    číslo je špatně pořád už teď, viz `09-patterns.md` krok 1.
 
+### Pokracovani stejne vlny, 30. zari 2026, zamky na barevne slovniku
+
+Zapsano po mereni, ne pred. Cislar jsou z vystupu bran na sestavenem
+index.html ve ctyrech stavech, Den a Noc, 402 a 1440.
+
+| brana | hlidka | pred touto casti | po |
+| --- | --- | --- | --- |
+| `material` | B, vyplna mimo materialovy slovnik | 152 | **124** |
+| `material` | C, plocha s reliefem | 0 | **0** |
+| `material` | A, chybejici nebo splyvajici material | 0 | 0 |
+| `elevace` | recepty stinu mimo zebrik | 3 proti stropu 2 | **0** |
+| `layer` | A / B / C | 4 / 0 / 0 | 4 / 0 / 0 |
+
+**Tri zamky, tri soubory, jeden vlastnik.** Vsechny tri jsou v
+`preview/surface.css` na `body.app.plochy.plochy`, tedy 0,3,1, coz je
+tezsi nez puvodni zapis v `preview/neu.css` (0,2,1) a tak vyhrava i
+na poradi.
+
+1. **Zamek na vypIne.** `--panel-a`, `--panel-b`, `--plocha-1` az
+   `--plocha-4` a pet gradientu ze stare kuze jdou na `--mat-*`, coz
+   jsou polopruhledne vypIne. Podklad za nimi nese bud barevny token,
+   nebo material vrstvy.
+2. **Zamek na relief, ktery se cte primo.** Cast ploch nece `--sk-*`,
+   ale `--neu-out`, `--neu-key`, `--neu-float` a `--neu-in` naprimo.
+   Ty ted ukazuji na `--sk-1`, `--sk-2` a `--sk-3`, tedy na recepty
+   ze zebriku, a `--neu-in` je `none`. **Nejdrive tu byly vlastni
+   hodnoty**, vnejsi dvojice stinu bez `inset`, a brana `elevace` je
+   zmerila jako tri recepty mimo zebrik proti stropu dvou. Stejny tvar
+   stinu dvema jmeny je presne to, co zebrik zakazuje, takze tokeny ted
+   jen ukazuji a receptu je v repu min, ne predtim.
+3. **Zamek na sest barev pod zemi: ZMERENO A VRACENO.** Premerovalo
+   `--neu-bg`, `--neu-povrch`, `--neu-top`, `--neu-bottom` a `--neu-well`
+   na `--mat-*`. Vysledek byl dobry: hlidka B klesla z 128 na **38**,
+   hlidka C zustala 0, `elevace` zelena. **Padla brana `vzhled`**, na
+   `preview/vzhled-test.js:422`, ktera si bere `--ink-3`, `--neu-well` a
+   `--neu-top` jako retezec z vypocetniho stylu a porovnava je jako
+   nepruhledne barvy. `--mat-*` jsou polopruhledne, takze pomer musi
+   byt pocitany nad slozenim, ne nad jednim retezcem. Zamek je venku a
+   duvod je v `preview/surface.css` u neho.
+
+**DVA TVRDENI, KTERA SE MINULE OPSYLE, A OBA JSOU ZAPSANA.**
+
+1. "Zamek na sest barev zpusobil 99 textu pod latkou v brane `check`."
+   **Neplatilo.** Zmereno 30. zari 2026 se vsemi tremi zamky vypnutymi:
+   `preview/check.js` hlasi techz **99 textu pod latkou** a **5 mackani
+   textu**. Tych 99 neni z dnesni vlny, patri do cizich zmen v pracovnim
+   strome, ktere dnesni commit nezahrnuje.
+2. "Brana `vzhled` padá kvuli ploše, kterou dnesni vlna zplostila."
+   **Neplatilo.** Zmereno 30. zari 2026 se vsemi tremi zamky vypnutymi,
+   brana padla na `Knihovna na telefonu, light: podklad pod sklem ma barvu
+   jako jedinou` a namerene hodnoty byly **bajt po bajtu stejne**,
+   vcetne `pomer 12.007965929827924` a stejneho seznamu 34 odstinu.
+   Podklad, ktery se meri, se dnesnimi zmenami vubec nemenil. Padnuti
+   je na obrazovce, ktera podle D27 odchazi.
+
+**Co zbyva cervene a kdo to ma.** Hlidka B brany `material` je na 124 z
+164. Zbyvaji tokeny, ktere si berou barvu primo ze sesti starych
+`--neu-*` barev, a neprejde to jinak nez rozhodnutim o tom, zda ma
+obsahova vrstva nosit pruhledne materialy a prestat byt nepruhledna, nebo
+zda se ma upravit brana `vzhled`, aby skladala pruhledne tokeny nad
+podkladem. To je `docs/apple-plans/05-accessibility.md` krok 12 a patří
+to vlastnikovi.
+
+### Co z tohoto oddilu nejde tvrdit
+
+1. **Že je vlana zelená.** Spustena byla cela rychla cast manifestu, 38
+   bran po kusech: 37 zelena, cervena `store` s jednim nalezem
+   z 27 overeni, coz je `ios/Papayai/store.py` a nesouvisi s CSS.
+   Z prohlizece byly spusteny `elevace` (0), `vzhled` (1, duvod zapsan
+   vyse), `material`, `layer` a `check`. **Nespusteny** jsou `projdi`,
+   `shoda`, `shoda-skeu`, `skeu`, `grafy`, `soucastky`, `kompozice`,
+   `mezery`, `stul`, `pretek`, `control-states`, `console-design`,
+   `ux-states` a pet dalsich bran s prohlizecem. Manifest ma 90 bran a
+   jeden beh trva dele nez 250 sekund na jeden prikaz, takze se musi
+   delit na davky po dvou az trech.
+2. **Že je `check` zelený.** Pred timto dnem byl cerveny na 99 textech
+   pod latkou a na 5 mackani, a zmereno s vypnutymi zámky je tam ted
+   zustal. Regresi dnesni vlny v tom nevidim, ale opravu taky nevidim.
+
 ### Co z tohoto oddilu nejde tvrdit
 
 1. **Že je vlna zelená.** Spuštěny byly `material` a `layer`, dvakrát
