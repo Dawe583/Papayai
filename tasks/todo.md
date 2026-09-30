@@ -3288,3 +3288,42 @@ nesedí) a vlastní CSS galerie v `preview/build.py` (nic nenalezeno).
 všechna pravidla, jejichž selektor obsahuje `.list` a která nesou
 `background`, a porovnat jejich pořadí a váhu s pravidlem
 `body.plochy .list`. To je práce na jednom souboru a dva příkazy.
+
+### Pátrání po pravidle, které v galerii výplň řádku maže, 30. září 2026
+
+**Jedna věc je při tom prokázána a stojí za to, aby byla napsaná.**
+Sonda, která ve třech průchodech vrátila "žádné pravidlo", byla
+**chybná**, a to kvůli jedné větě: `if (r.cssRules)`. V moderním
+prohlížeči má i běžné `CSSStyleRule` vlastnost `cssRules`, prázdnou,
+takže podmínka vyhodila každé pravidlo šablónu a na jeho deklarace se
+nikdo nepodíval. **Stejnou chybu měly i dvě dřívější sondy v tomhle
+zápisu, a proto "nulové" výsledky vypadaly jako výsledek, místo aby
+byly chybou nástroje.** Po opravě na
+`if (r.cssRules && r.cssRules.length && !r.selectorText)` se v galerii
+najdou dva zápisy, které na `.list` sedí:
+
+| pořadí | selektor | co dělá |
+| --- | --- | --- |
+| 469 | `body.plochy .list, ...` | `background-color: var(--plocha-1)` |
+| 3974 | `body.plochy.plochy :is(.list, .q-seznam, ...)` | `background: transparent !important` |
+
+Druhý je záměrný a patří do `preview/surface.css:187`: seznam má být
+průhledný, protože plochu kreslí nad ním rodič. **V aplikaci to platí,
+v galerii ne**, protože v CRM konzoli je nad seznamem `.crm-panel`, a ten
+má `background: transparent !important` (`preview/console.css`), tedy je
+průhledný taky.
+
+**Pokus, který se vrátil, protože neměl naměřený přínos.** Dát
+`.list` a `.q-seznam` vlastní `background: var(--mat-regular)` je
+v pořadí po pravidle, které je maže, a `--mat-regular` na prvku i na
+těle skutečně vyhodnotí na `rgba(255, 255, 255, 0.42)`. Po opravě se
+počet stále rovná 99, takže **pravidlo, které brána opravdu měří, není
+tenhle seznam.** Sonda totiž vybírala první `.list` v rámečku, zatímco
+brána hlásí pole ve zvláštním bloku CESTY, tedy v jiném seznamu. **Vrátit
+to, protože změna bez naměřeného přínosu je v tomhle repu zakázaná.**
+
+**Co zbývá, a je to jeden krok.** Sonda musí najít ten `.k`, jehož
+text je "Balance, Kč", a od něj vyjít po řetězci až k prvnímu předku,
+který něco kreslí, a vypsat všechna pravidla, která na něj sedí,
+v pořadí, s vahami. Podle dosud zjištěného je to jeden soubor a dvě
+stránky výstupu.
