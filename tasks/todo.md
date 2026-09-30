@@ -3369,3 +3369,28 @@ některá z nich sváděla půl dne:**
 **Výstup brány po opravě:** 0 textu pod laťkou v klidu i po zvýraznění,
 0 vad měření, 2 mačkání textu, 42 obrazovek, 0 problémových. Materiál
 drží A 0 a C 0, vrstva 0 ze 160, B 0, C 0.
+
+### Zbývajících 20 měření hládky B, 30. září 2026, a proč je to tři nosiče
+
+**Stav:** `material` A 0, **B 20 ze 160**, C 0. Z 152 na 20 přišlo
+včetně tří oprav: zámků na výplně, položky nabídky a stavových barev.
+
+Zbývajících dvacet měření jsou **tři nosiče**, každý čtyřikrát:
+
+| nosič | hodnota, kterou brána čte | kde je |
+| --- | --- | --- |
+| `i.jezdec` | `rgb(213, 219, 226)` | palec posuvníku |
+| `div.instrument` | `rgb(213, 219, 226)` | dlaždice měřiče v konzoli |
+| `button.medallion` | `rgb(213, 219, 226)` | tlačítko nabídky |
+
+**Všechny tři čtou stejnou hodnotu a ta je denní tón země**, tedy
+presně barva, kterou dnes dostal podklad obrazovky
+(`preview/neu.css:132`). To je stopa, kterou je třeba ověřit, ne
+přepnout: buď ty prvky nesou tón země výslovně, takže to je chyba, nebo
+mají vlastní průhlednou výplň a brána čte něco jiného, než si myslí.
+Rozliší to jedna přímá otázka na výpočetní styl prvku v živém
+prohlížeči, a to je přesně to, co se tu ještě neudělalo.
+
+**Co je tedy dořešené a dořešené být nemusí:** `material` B není nula,
+ale je to už tři nosiče a ne rozptyl. Zbytek kroku 3 fáze C je právě
+tyhle tři a nic jiného.
