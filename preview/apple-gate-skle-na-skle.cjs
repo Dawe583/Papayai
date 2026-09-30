@@ -211,10 +211,29 @@ const KONTROLA = () => {
   chyby.slice(0, 10).forEach(x => console.log('  ' + x));
   console.log('trvalo: ' + Math.round((Date.now() - zacatek) / 1000) + ' s');
 
-  nalez += chyby.length + bezSkla.length;
+  /* OBRAZOVKA BEZ FUNKČNÍ VRSTVY NENÍ NÁLEZ, A BRÁNA TO MUSÍ ŘÍCT
+     JINAK NEŽ MLČÍ. 30. září 2026: dvanáct měření bez jediného kusu
+     skla, to je celkem čtyři na Úvodu a čtyři na Zachycení, se přičítalo
+     do nálezů stejně jako sklo na skle, a brána byla červená s nulovým
+     počtem nálezů. Stejnou chybu měla hlídka B brány `layer` a ta je
+     spravená z 30. září 2026 (`preview/apple-gate-layer.cjs`, nosič
+     místo obrazovky); tady se to neopravilo.
+
+     Úvod a Zachycení nemají lištu ani jiný nosič, takže sklo na nich
+     není co porovnávat. To se vypíše vedle, ale nepočítá. **Aby
+     nespadla brána, která přestala měřit vůbec**, zůstává podmínka na
+     úrovni běhu: aspoň jedno měření musí sklo vidět, jinak je to
+     nález o sobě. */
+  const mereno = Object.values(data).filter(Boolean).filter(m => m.skle);
+  if (!mereno.length) {
+    console.log('\n  žádné měření nevidělo sklo, brána tedy neměřila vůbec');
+    nalez += 1;
+  }
+  nalez += chyby.length;
   J.ukonci(nalez, nalez
     ? 'sklo leží na skle, nebo se sklo vůbec neplatilo a brána neměřila'
-    : 'žádný skleněný prvek nemá skleněného předka');
+    : 'žádný skleněný prvek nemá skleněného předka, '
+      + 'měření bez skla: ' + bezSkla.length);
 })().catch(e => {
   console.error(e && e.stack ? e.stack : e);
   process.exit(1);

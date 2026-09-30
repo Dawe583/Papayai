@@ -3479,3 +3479,26 @@ nesmějí běžet současně. `skeu` dvakrát spadl na
 `Build se behem auditu zmenil` a `prodi` jednou na
 `Target page, context or browser has been closed`. Nejsou to chyby
 aplikace; jsou to dvě instance téhož pravidla z ledgeru.
+
+### `sklo-na-skle` zelená, 30. září 2026, negativní kontrolou
+
+**Co padalo a proč.** Dvanáct měření bez jediného kusu skla, čtyři na
+Úvodu a čtyři na Zachycení, se přičítalo do nálezů stejně jako sklo na
+skle, a brána byla červená **při nulovém počtu nálezů**. Úvod a Zachycení
+nemají lištu ani jiný funkční nosič, takže sklo na nich není co
+porovnávat. Stejnou chybu měla hlídka B brány `layer` a ta je spravená
+(`preview/apple-gate-layer.cjs`, nosič místo obrazovky); tady se to
+neopravilo.
+
+**Oprava.** Měření bez skla se vypíše vedle a nepočítá, a aby nespadla
+brána, která přestala měřit vůbec, zůstává podmínka na úrovni běhu:
+aspoň jedno měření musí sklo vidět, jinak je to nález o sobě.
+
+**Negativní kontrola.** Do `preview/liquid-vrstva.css` byla na jeden
+běh přidána `.dock` do výčtu, který nese sklo, tedy sklo na skle. Brána
+spadla. Po vrácení je zelená: "žádný skleněný prvek nemá skleněného
+předka, měření bez skla: 12", 128,2 s.
+
+**Tím je spadnuvší nález ze zprávy agenta z 30. září potvrzen a opraven.**
+Zpráva tvrdila, že brána je chybná, protože "nemá předmět" účtuje jako
+nález; výstup dne ukázal přesně to, a oprava je stejná jako u `layer`.
