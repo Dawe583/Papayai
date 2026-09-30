@@ -74,10 +74,20 @@ const CTYRI = ['--mat-ultrathin', '--mat-thin', '--mat-regular', '--mat-thick'];
    30. září 2026, viz komentář u podmínky níže. Klíč je značka první
    třídy, protože tak ji vypisuje i `znacka()`, a seznam je vyjmenovaný
    z toho, co hlídka reálně vypsala: `button.uspech` 14 měření ve dni a
-   14 v noci, `button.q-vypinac` 12 a 12. */
+   14 v noci, `button.q-vypinac` 12 a 12.
+
+   Doplňují je dvě položky, zjištěné 30. září 2026: `div.q-alert` 10
+   měření a `button.q-alert` 2. Agent, který prošel celý soubor
+   `preview/knihovna.css`, ověřil všech pět variant hlášky na řádcích
+   1026 až 1049 a **všechny nesou stav**: základní je informační
+   (`--akcent-tich`), tři závažnosti nesou svou vlastní a `.plny` plnou
+   barvu téhož stavu. Hláška tedy není plocha, je to znaménko, a převést
+   ji na materiál by znamenalo, že přestane být stavem. */
 const STAVOVA_VYPLN = {
   'button.uspech': 1,
-  'button.q-vypinac': 1
+  'button.q-vypinac': 1,
+  'div.q-alert': 1,
+  'button.q-alert': 1
 };
 
 /* Měření jedné obrazovky. Běží v prohlížeči, takže si nesmí sáhnout

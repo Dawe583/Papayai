@@ -4683,6 +4683,20 @@ body.plochy .q-segmenty-jezdec {
   font-size: var(--t5);
   text-align: left;
   transition: background-color 0.15s var(--ease-out);
+  /* TLAČÍTKO NENÍ TLAČÍTKO, JE TO POLOŽKA NABÍDKY. 30. září 2026: tohle
+     pravidlo nastavovalo šířku, výplň, rádius, sazbu a zarovnání, ale
+     ne podklad, takže položka neměla žádný a na tlačítku vykreslila
+     systémovou `ButtonFace`. Brána `material` hládka B to vypsala jako
+     čtyři měření `button` bez třídy, tedy právě tyto čtyři položky
+     (Print or PDF, Markdown, JSON, CSV v `preview/screens/30-report.html`
+     řádky 577 až 580). Výplň je tady stejná jako u `.q-odkaz`
+     (`preview/knihovna.css:2558`), tedy žádná; barvu textu položka
+     dědí po ploše, jinak by seděla černá na tmavé. */
+  background: none;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
 }
 .q-menu-plocha [role="menuitem"]:is(:hover, .je-najeti) { background: var(--dotek); }
 
