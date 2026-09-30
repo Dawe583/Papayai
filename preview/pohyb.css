@@ -39,11 +39,13 @@
      .doskok  .klape  .hleda  .prave  .odklopena  .poplach  .nahrava
    Nasazuje je pohyb.js. Kdo si je nasadí ručně, musí je taky sundat.
 
-   Vypínač pohybu žádný není. Plochý režim (.plochy na body) je čistě
-   vzhledový přepínač: zahodí stíny, přechody a zrno, pohyb nechává.
-   Systémové snížení pohybu appka vědomě ignoruje, je to rozhodnutí
-   Davida ze 14. srpna (docs/16-backlog.md, položka 7): animace
-   a efekty běží všude, na PC i na mobilu, bez omezení a výjimek.
+   Plochý režim (.plochy na body) je čistě vzhledový přepínač: zahodí
+   stíny, přechody a zrno, pohyb nechává. Opačně to není: systémové
+   snížení pohybu se respektuje, viz SNÍŽENÝ POHYB na konci souboru.
+   Sem do 30. září 2026 stálo "Vypínač pohybu žádný není ... appka
+   vědomě ignoruje", podle zadání ze 14. srpna (docs/16-backlog.md,
+   položka 7). D8 v docs/rebuild/decisions.md to přepsalo a tahle
+   věta byla poslední, kdo staré zadání v repu hlásil.
    ============================================================ */
 
 :root {
@@ -1458,7 +1460,6 @@ body.plochy::after { display: none; }
   box-shadow: none !important;
   text-shadow: none !important;
 }
-
 .plochy .screen { background-image: none; background-color: var(--panel-a); }
 .plochy .obj,
 .plochy .pill,
@@ -2819,18 +2820,16 @@ body.plochy .q-prubeh-cteni {
    cubic-bezier pro prohlížeče bez linear(). Pátý token by byl druhé
    jméno pro tutéž dráhu a doktrína by ho vedla jako novou dobu.
 
-   CO SE Z VKUSU NEPŘEBÍRÁ, A PROČ. P6 (prefers-reduced-motion: jen
-   krytí do 0,2 s) a P8 (slabý stroj, navigator.hardwareConcurrency
-   do 4, vynechá volitelné animace) se tu záměrně nezavádějí: David
-   14. srpna rozhodl "animace a efekty všude, na PC i na mobilu, bez
-   omezení a výjimek" a tím vědomě zrušil vypínání pohybu přes snížení
-   pohybu v systému (docs/16-backlog.md, zadání ze 14. srpna, a hlavička
-   tohohle souboru). Stav 1. září: jediný blok reduced-motion v kůži
-   zastavuje 5 dekorativních smyček (etalon.css:1443), hardwareConcurrency
-   se v pohyb.js nečte (0 výskytů), a tak to má zůstat, dokud se to
-   rozhodnutí neobrátí. Kdyby se obrátilo, levné místo je hlavička
-   pohyb.js: podle matchMedia('(prefers-reduced-motion: reduce)')
-   nastavit --t-lamela na 0,15 s a přeskočit najezd().
+   CO SE Z VKUSU PŘEBÍRÁ A PROČ. P6 (prefers-reduced-motion) se tu
+   zavádí, P8 (slabý stroj, navigator.hardwareConcurrency do 4, vynechá
+   volitelné animace) pořád ne. Zadání ze 14. srpna 2026 bylo v D8
+   (docs/rebuild/decisions.md) přepsáno doslova: "prefers-reduced-motion
+   se respektuje, cíl 44px, focus a klávesnice zůstává v branách. Starší
+   doktrína pohybu všude je tímto přepsána." V CSS se to projevilo jednou
+   větí, viz SNÍŽENÝ POHYB na konci souboru. hardwareConcurrency se
+   v pohyb.js nečte dodnes (0 výskytů, ověřeno 30. září 2026) a je to
+   jiná věc: HIG tento dotaz nepojmenovává, takže je to naše volba,
+   ne jejich pravidlo.
    ============================================================ */
 
 /* ----- Příchod na pružině a v řadě (Motion) -----
@@ -3464,9 +3463,11 @@ body.plochy .volic .seg {
 
    Kazda nova rodina ma pohyb pri prichodu (do 0.30 s), pri stisku
    (0.10 az 0.15 s) a pri zmene stavu (do 0.40 s). Vsechny doby drzi
-   strop 420 ms doktriny. Zadny prefers-reduced-motion: zadani bezi
-   na 100 procentech zarizeni bez vyjimky (docs/20-upgrade.md,
-   rozhodnuti 4). Zdroje casovani: Motion 13.4.0 (pruziny), MUI
+   strop 420 ms doktriny. prefers-reduced-motion se tady neresi jinak
+   nez jinde: kazda z techto rodin stoji na 0,01 ms pri snizenem
+   pohybu, viz SNIZENY POHYB na konci souboru a D8
+   (docs/rebuild/decisions.md).
+   Zdroje casovani: Motion 13.4.0 (pruziny), MUI
    enteringScreen 225 ms a leavingScreen 195 ms, Sonner 2.0.7 (stoh).
    ============================================================ */
 @keyframes q-pohyb-spodek { from { transform: translateY(100%); } to { transform: none; } }
@@ -3494,3 +3495,105 @@ body.plochy .volic .seg {
 .q-rychla.je-otevreno .q-rychla-akce:nth-child(1) { animation: q-prichod 0.2s var(--ease-out) both; }
 .q-rychla.je-otevreno .q-rychla-akce:nth-child(2) { animation: q-prichod 0.2s var(--ease-out) 0.04s both; }
 .q-rychla.je-otevreno .q-rychla-akce:nth-child(3) { animation: q-prichod 0.2s var(--ease-out) 0.08s both; }
+
+/* ============================================================
+   SNÍŽENÝ POHYB (prefers-reduced-motion: reduce)
+
+   Tento soubor je největší zásoba pohybu v repu: 51 @keyframes, 61
+   zápisů `animation:` v kódu, jeden `animation-name:` a 150 pravidel,
+   na kterých je nějaký pohyb (počteno nástrojem, ne odhadem,
+   30. září 2026). Do 30. září 2026 tu nebyl jediný @media
+   (prefers-reduced-motion) a celou větev překrýval
+   plášť v preview/surface.css:391, který stojí na `body.plochy *`.
+   Ten dnes funguje, protože preview/app.js:2336 přidává třídu plochy na
+   body bezpodmínečně; právě proto je tahle větev pojistka a ne
+   oprava zjevné vady. Je psaná tady, protože plášť má jiný vlastníka a
+   sem se nesmí psát, a protože soubor, který vlastní všech 150 pravidel,
+   má odpovědět za to, co sám rozjíždí.
+
+   CO ŘÍKÁ HIG (accessibility, #Cognitive):
+   "People who are prone to these effects can turn on the Reduce Motion
+   accessibility setting. When this setting is active, ensure your app or
+   game responds by reducing automatic and repetitive animations,
+   including zooming, scaling, and peripheral motion."
+   A z materiálů (materials, #Liquid-Glass):
+   "Avoiding animating into and out of blurs"
+   HIG nepojmenovává žádný konkrétní seznam @media, takže výčet
+   animací níže je naše volba podle té věty, ne jejich seznam:
+   HIG to neřeší.
+
+   PODLAVEK, NE `animation: none`. Rozdíl je v kresbě. Podlasek nechá
+   animaci dosednout na její poslední klíčový snímek a pak ji zmrazí;
+   `none` by výkon zrušil a prvek by spadl zpět na vlastní vlastnosti,
+   což u dvou odchodů znamená prvek, který zůstane na obrazovce.
+   `.q-hlas.odchazi` má `forwards` a koncový snímek q-pohyb-toast-ven
+   (translateX 40px, opacity 0), `.q-alert.odchazi` má `reverse both` a
+   drží si první snímek q-prijel-zdola, tedy opacity 0. Podlasek je
+   schová hned, `none` by je nechal viset, dokud je skript nesmete.
+
+   PROČ PRÁVE TYTO VLASTNOSTI.
+     1. ZASTAVENÍ, NE VYNULOVÁNÍ. Podlasek ponechá animaci existovat,
+        takže události animationend a transitionend pořád odpálí.
+        Skript na ně dnes spoléhat nemůže a ani nespoléhá: app.js:3512
+        a pohyb.js:880 mají v komentáři napsáno, že raději časovač,
+        protože animationend se neozve, když je pohyb vypnutý. Podlasek
+        tenhle stav jen zjednoduší, nerozbije ho.
+     2. VÝZNAM ZŮSTÁVÁ. Podlasek nechá každou rodinu dosednout na její
+        POSLEDNÍ klíčový snímek, a ten je v tomhle souboru vždy klidový
+        stav prvku, ne půl dráhy: q-vyrostl a q-vysuv končí na
+        `transform: none` a opacity 1, prichod na opacity 1, dojezd na
+        `translate: 0 0`, cuknuti na `translate: 0 0`, cvaknuti na
+        `scale: 1`, hasnuti na průhlednosti 0,22, zamitnuti a odraz na
+        `translateX(0)`. Kde animace fill nemá, prvek se na konci
+        vrátí na vlastní hodnoty, což je tentýž klid.
+     3. LOOPIČKY. `animation-iteration-count: 1` zavírá všechny smyčky
+        souboru: hleda (0,9 s), oba spiny prstence medailonu (5 s a
+        0,9 s), dech (1,6 s) a pulse-poplach. Každá z nich má 0 % a 100 %
+        ve stejném stavu (spin je v etalon.css:4398 a končí na
+        rotate(360deg), tedy tam, kde začal), takže stojí v klidu a ne
+        v půli cesty.
+     4. RAZÍZENÍ. `animation-delay: 0ms` ruší rozestup lamel
+        (--t-radek, krok sloupce 26 ms, krok fázového pásku 28 ms, krok
+        rychlé volby 40 ms) a 120 ms zpoždění u `.kresba.merak`. Bez toho
+        by řada lamela ještě čekala, než se vůbec rozjede.
+     5. VÁHA. `!important` je tady povinný, protože bez něj v kaskádě
+        vyhrává pořadí a pak váha, a v tomhle soubori i v těch pozdějších
+        stojí pravidla vysoké váhy: tady `body.plochy.plochy .q-btn.plny`
+        (váha 0,4,1) v oddílu POHYB DRUHÉHO VZHLEDU výš, v surface.css
+        `body.plochy.plochy :is(.q-btn, .pill)`. Podlasek o váze 0,0,1 by
+        neprobral ani jedno z nich.
+     6. CO SE NEMYSLÍ. `scroll-behavior` sem nepatří: hladké rolování
+        vede Lenis v motion.js, ne tento soubor, a plášť v surface.css
+        to má na svém místě.
+
+   JEDNA VÝJIMKA, A PROČ. `.q-prubeh-cteni` (průběh čtení) je indikátor,
+   ne pohyb: je to přímá odpověď na polohu prstu, ne automatická nebo
+   opakující se animace, jak HIG v citaci nahoře popisuje. Navíc nese
+   číslo, ne zdobnost: čára ukazuje, kolik se z papíru přečetlo, a
+   podlasek by ji zmrazil na 100 %. `animation-duration: auto` vrací
+   ScrollTimeline na celou dráhu, takže čára jede dál, jen ne hladce.
+   Bez prohlížeče, který umí animation-timeline, je záloha
+   `transform: scaleX(var(--cteni, 0))`, kterou píše app.js:992, a tu
+   podlasek vůbec neřeší, protože to není animace.
+
+   CO CSS ZASTAVIT NEUMÍ, A KDOU TO PATŘÍ. Web Animations API je mimo
+   kaskádu: `el.animate(...)` v pohyb.js (jiskry `.q-jiskra`), v
+   motion.js a v kompozice.js (odhalování grafů) se podlasek nedotkne.
+   `preview/kompozice-motion-test.cjs:30` navíc vyžaduje, že se reveal
+   skutečně rozehne, takže ten se nesmí zrušit v kódu. Řešení je na
+   straně skriptu, ne v tomto souboru; viz závěrečná zpráva.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  body *,
+  body *::before,
+  body *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+  }
+  @supports (animation-timeline: scroll()) {
+    .q-prubeh-cteni { animation-duration: auto !important; }
+  }
+}

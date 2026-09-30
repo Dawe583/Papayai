@@ -3016,6 +3016,39 @@ a rohatka nebyla přepsána**, protože rohatka je zapsaný měřený stav a
 přepsat ji ručně je přesně to, co oddíl "Zelený běh před sloučením není
 zelený běh po sloučení" v `tasks/todo.md` zakazuje.
 
+### Pojistka na pohyb, krok 11, 30. září 2026
+
+`preview/pohyb.css` neměl žádnou větev `prefers-reduced-motion`, a to
+proti D8 v `docs/rebuild/decisions.md`, který tvrdí opak. Hlavička souboru
+navíc doslova hlásila "Vypínač pohybu žádný není ... appka vědomě
+ignoruje", tedy staré zadání ze 14. srpna, a to byla poslední věta v
+repu, která je hlásila. **Tři místa v témže souboru to opakovala** a
+všechny tři jsou přepsané.
+
+Větev je jedna a je na konci souboru: `animation-duration`,
+`animation-delay`, `animation-iteration-count`, `transition-duration` a
+`transition-delay` na `body *` a jeho pseudoselektorů, všechno
+`!important`. Počítáno na souboru, ne odhadnuto: **ze 65 pravidel
+žádajících pohyb jich větev zastaví 64 a bez omezení běží jedno**,
+`.q-prubeh-cteni`, záměrně, protože je to odpověď na polohu prstu, ne
+automatická animace.
+
+**Podlasek 0,01 ms, ne `animation: none`**, protože `none` by zrušil
+výkon a dva odchody hlášek by skončily jinde: `.q-hlas.odchazi` má
+`forwards` a koncový snímek `q-pohyb-toast-ven`, `.q-alert.odchazi` má
+`reverse both` a drží si první snímek.
+
+**Ověřeno branami po změně, což je to, co brief zakázal a stejně je
+nutné udělat:** `vzhled` 0, `kompozice-motion` 0 (4 případy odhalování
+v JavaScriptu a 4 skutečné negativní kontroly 1 px), `soucastky` 0,
+`grafy` 0, `control-states` 0.
+
+**Co CSS zastavit neumí a je věc do další vlny:** Web Animations API je
+mimo kaskádu. `el.animate(...)` v `preview/pohyb.js` (jiskry `.q-jiskra`),
+`preview/motion.js` a `preview/kompozice.js` (odhalování grafů) se
+podlasku nedotkne, a `preview/kompozice-motion-test.cjs:30` navíc vyžaduje,
+aby se odhalování skutečně rozehlo. Řešení je na straně skriptu.
+
 ### Co z tohoto oddilu nejde tvrdit
 
 1. **Že je vlna zelená.** Spuštěny byly `material` a `layer`, dvakrát

@@ -1358,27 +1358,62 @@ body.plochy .graf-prazdno-box { min-height: var(--graf-pas, 74px); }
 /* ============================================================
    SKEUOMORFNÍ REŽIM, KRESBA DAT. body.plochy
 
-   Tokeny a žebřík drží preview/etalon.css (oddíl DRUHÝ VZHLED).
+   Materiál drží `preview/design-system.css` (oddíl Obsahová vrstva),
+   žebřík `--sk-*` drží `preview/etalon.css` (oddíl DRUHÝ VZHLED) a od
+   30. září 2026 ho graf na nádobách a drahách v obsahové vrstvě nepoužívá.
 
    PRAVIDLO PRO GRAF JE PŘÍSNĚJŠÍ NEŽ PRO ZBYTEK APPKY: kresba dat
-   hloubku NEDOSTÁVÁ. Sloupec se stínem je sloupec, jehož výška se dá
-   přečíst dvakrát, jednou z kresby a jednou ze stínu, a druhé čtení
-   lže o pár bodů. Doktrína to má u grafů napsané jinými slovy (kresba
-   je plná tuš), tady se jen dodržuje i v materiálu, který hloubku
-   nabízí všude jinde.
+   hloubku NEDOSTÁVÁ a od 30. září 2026 hloubku nedostává ani to, co
+   kolem ní. Sloupec se stínem je sloupec, jehož výška se dá přečíst
+   dvakrát, jednou z kresby a jednou ze stínu, a druhé čtení lže o pár
+   bodů.
 
-   Hloubku proto berou jenom dvě věci kolem grafu: PLOCHA, na které
-   graf leží, a BUBLINA, která nad ním plave. Obojí je nádoba, ne data.
+   DVĚ VĚCI KOLEM GRAFU, PLATFORMA A BUBLINA, JSOU OBSAH, NE
+   FUNKČNÍ VRSTVA. Obojí je nádoba, ne data, a nádoba v obsahové vrstvě
+   nese standardní materiál, ne reliéf. Citace, podle níž je to
+   rozhodnutí, ne vkus:
+     materials 1.3: "Don't use Liquid Glass in the content layer.
+       Instead, use standard materials for elements in the content
+       layer, such as app backgrounds."
+     materials 1.8: "four standard materials - ultra-thin, thin,
+       regular (default), and thick - which you can use in the content
+       layer to help create visual distinction."
+   Výplň tedy `--mat-regular` a hrana `--mat-separator`, což je ta
+   dvojice, kterou `preview/design-system.css:448` předepisuje pro pole
+   v obsahové vrstvě a kterou používá i `preview/surface.css:292`.
+   Stojí to dvě věty: materiál je výplň, která barvou propouští, takže
+   v něm není co dělat gradient, a stín v obsahové vrstvě znamená, že
+   plocha vyčnívá, místo aby se jen lišila.
+
+   HLUBOKÁ PODOBNOST, ODJCHÁZÍ. Plocha, bublina, kostra, pruh legendy
+   a pruh okna četly do 30. září 2026 šest tokenů z žebříku `--sk-*`,
+   z nichž čtyři už zámky v `preview/surface.css:515` přesměrovávaly
+   na `--mat-*` a dva (`--sk-v`, `--sk-s`) byly `none`. Graf tedy
+   kreslil reliéf pojmenovaný jinak, než ho kreslila zbytek obsahové
+   vrstvy, a dvě výplně zůstaly mimo materiál: gradient `--sk-studna`
+   ve studně a gradient `--sk-ram-plat` na plátu. Věty níž je
+   převádějí na `--mat-*` napřímo a zapisují, co to stojí. Na ovládací
+   prvky graf stín z žebříku nechává, viz oddíl TŘI MÍSTA níž.
    ============================================================ */
 
-/* Bublina nad datovým bodem je plovoucí chrome, tedy stupeň 3. Ve skle
-   nese --e-8, tedy recept MUI Menu a Popover; ve skeuomorfním režimu
-   týž stupeň žebříku, jen z jiného materiálu. Bez tohohle řádku by jí
-   pohyb.css stín sebral a bublina by na kresbě ležela bez hrany. */
+/* Bublina nad datovým bodem. Nález N12 stál na tom, že
+   "pravidlo .plochy * { box-shadow: none !important }" v pohyb.css
+   sebralo i stín ze skla a bublina tak ležela na bílé kartě bez
+   hrany. Týmž stínem to spravit nejde, protože ho maže totéž
+   pravidlo. Hrana se nemaže: 1px `--mat-separator` zůstane, i když
+   se vypne všechen stín.
+
+   POZNÁMKA K JMÉNU. `.graf .bublina` je původní jméno téhle
+   bubliny; dnes v repu není jediný prvek, který by tuto třídu
+   nesl (grep přes `preview/*.js`, `preview/moduly/*.js` a
+   `preview/screens/*.html` na 30. září 2026 vrátil jen `.graf-bublina`,
+   `.q-bublina` a `.q-chat-bublina`). Živá bublina grafu je
+   `.graf-bublina` a má pravidla níž. Tohle se nesmazalo, protože
+   kdo ji přejmenuje, je vlastník `preview/kresba.js` a
+   `preview/app.js`, ne tento soubor. */
 body.plochy .graf .bublina {
-  background-color: var(--plocha-1);
-  background-image: var(--sk-plocha);
-  box-shadow: var(--sk-3) !important;
+  background-color: var(--mat-regular);
+  border: 1px solid var(--mat-separator);
 }
 
 /* Sloupce, čáry, dílky a jejich základna zůstávají plochou tuší.
@@ -1500,12 +1535,17 @@ body.plochy .graf .kresba {
 /* SKEUOMORFNÍ REŽIM, TOKENY. Vodicí linka 0,07 tuše na plastu
    #eff1f5 měří 1,154:1, tedy o něco míň než na papíru; 0,09 dá
    1,204:1 a to je práh, na kterém je linka ještě vidět a ještě
-   neřeže data. Dráha je vryp, tedy tmavší plast --sk-plocha-tmava
-   (#dfe3e9 ve Dni, 1,14:1 proti #eff1f5: hranici nese vlasová linka
-   receptu --sk-v, ne barva sama). */
+   neřeže data. Dráha je prázdné místo ve stupnici, tedy výplň nad
+   plochou okna, a od 30. září 2026 je to `--mat-thick`: zámek
+   `preview/surface.css:531` přesměrovává `--sk-plocha-tmava` právě
+   na něj, takže hodnota je stejná a mění se jen slovník, podle
+   kterého graf čte. Hranu dráhy už nenese recept `--sk-v`, ten je
+   od zámků `none`; hranu má dnes barva dráhy proti ploše okna, a
+   u zubků budíku a drážky prstence vlasová linka `--sk-hrana`,
+   kterou viz oddíl HRANICE ZOUBKU A DRÁHY V SURFACE níž. */
 body.plochy {
   --graf-vodic: rgba(17, 17, 17, 0.09);
-  --graf-draha: var(--sk-plocha-tmava);
+  --graf-draha: var(--mat-thick);
 }
 body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 
@@ -2442,14 +2482,17 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 
    Pravidlo z oddílu výš platí beze změny: KRESBA DAT HLOUBKU
    NEDOSTÁVÁ. Sloupec, kostička, díl, oblouk, stuha a bod jsou plochá
-   tuš. Hloubku berou jenom nádoby a dráhy, tedy to, do čeho jsou data
-   uložena, ne data sama.
+   tuš. Od 30. září 2026 hloubku nedostává ani to, co je obklopuje:
+   dráhy a nádoby v obsahové vrstvě nesou standardní materiál.
 
-   Kvůli pravidlu ".plochy * { box-shadow: none !important }" v pohyb
-   .css (řádek 1267) musí každý stín v Surface stát s !important na
-   selektoru body.plochy (váha 0,2,1 proti 0,1,0). Recept se bere
-   z žebříku --sk-*, nikdy jako literál rgba: preview/elevace.js
-   počítá recepty a Surface má strop 2 při dnešní nule.
+   PROČ UŽ TU NENÍ ŽÁDNÝ STÍN. Do tohoto místa musel každý stín v Surface
+   stát s !important na selektoru body.plochy, protože pravidlo
+   ".plochy * { box-shadow: none !important }" v pohyb.css je sebralo.
+   Recept se bral z žebříku `--sk-*` (pouze `--sk-1` az `--sk-3`, žádný
+   literál rgba, protože `preview/elevace.js` recepty počítá). Teď tu
+   stojí jediný `--sk-2` a jediný `--sk-s`, a oba na OVLADAČÍCH níž.
+   Nádoby a dráhy dostaly materiál a hranu, jak je v obsahové vrstvě
+   správně.
    ============================================================ */
 body.plochy .kresba .sloupec,
 body.plochy .kresba .kostka,
@@ -2467,53 +2510,82 @@ body.plochy .kresba .zoubek {
   filter: none !important;
 }
 
-/* DRÁHY JSOU VRYPY. Drážka nad sloupcem z kostiček, dráha prstence
-   a pruh legendy jsou prohlubně v desce, ne barevné plochy: token
-   --graf-draha se v Surface přepisuje na --sk-plocha-tmava (výš
-   v tomhle souboru) a hranu jim dá vlasová linka receptu --sk-v.
-   SVG stín neumí jako box-shadow, proto ho nesou jen ty dráhy, které
-   jsou HTML: pruh legendy a pruh okna. */
+/* DRÁHY JSOU VÝPLNĚ, NE VRYPY. Drážka nad sloupcem z kostiček, dráha
+   prstence, pruh legendy a pruh okna jsou prázdné místo ve stupnici,
+   ne barevná plocha, a materiál je výplň, která barvou propouští.
+   `--graf-draha` v Surface nese `--mat-thick` (viz tokeny výš) a tady
+   totéž. Hrana: viz oddíl HRANICE ZOUBKU A DRÁHY V SURFACE níž, kde
+   dráhy v SVG nesou vlasová linka `--sk-hrana`, protože recept `--sk-v`
+   je od zámků v `preview/surface.css` `none` a SVG stín neumí jako
+   box-shadow. Tady jde o dráhy, které jsou HTML, takže stačí stupeň
+   materiálu: bílá s krytím 0,62 proti plátu, který je bílá s krytím
+   0,42, a proti oknu, které je navíc břidlice s krytím 0,11. To jsou
+   dva kroky materiálu, ne jeden, a dráha se v obou kůžích ztmavuje
+   stejným směrem. */
 body.plochy .graf-legenda .kus .pruh,
 body.plochy .q-okno-pruh {
-  background-color: var(--sk-plocha-tmava);
-  box-shadow: var(--sk-v) !important;
+  background-color: var(--mat-thick);
 }
-/* Kostra grafu a plocha, na které kresba leží, jsou nádoby: dostanou
-   první stupeň žebříku i s vlasovou linkou, kterou recept nese. */
+/* Kostra grafu a plocha, na které kresba leží, jsou nádoby: výplň
+   `--mat-regular` a hrana `--mat-separator`, stejná dvojice jako u
+   pole v obsahové vrstvě (`preview/design-system.css:448`). Tělo
+   kostry kreslí pravidlo `.kresba.kostra .kostra-cara` níž na `--ink`
+   s krytím 0,55, tedy na tmavší podkladech je čitelnější než na
+   prázdné kresbě. Číselný poměr se tady neuvádí záměrně: materiál je
+   poloprůhledný, takže se musí skládat na vykreslených pixelech, a
+   to je krok 10 v `docs/apple-plans/05-accessibility.md`, ne hádanka
+   nad dvěma barvami z kalkulačky. */
 body.plochy .q-kostra.graf {
-  background-color: var(--plocha-1);
-  background-image: var(--sk-plocha);
+  background-color: var(--mat-regular);
+  border: 1px solid var(--mat-separator);
   border-radius: var(--r-m);
-  box-shadow: var(--sk-1) !important;
 }
-/* Střed slunce je OVLADAČ, ne kresba: plast --sk-2, při stisku
-   zamáčknutý --sk-s, přesně jako tlačítko v liště. */
+/* TŘI MÍSTA, KDE STÍN ZŮSTAL, A PROČ. Nejsou to nádoby grafu, jsou to
+   ovládací prvky, a ty mají jinou výslovnou výjimku. materials 1.4:
+   "An exception to this is for controls in the content layer with a
+   transient interactive element like sliders and toggles". Tři
+   podmínky musejí platit současně, (a) ovládání, (b) přechodný
+   interaktivní prvek, (c) právě když ho člověk aktivoval; tady platí
+   (a) a (b) naplno a (c) jen pro stav :active, tedy jak to Apple píše.
+
+   1. STŘED SLUNCE je jezdec (bklit sunburst slider). Výplň dnes
+      nese `--sk-ovladac`, který je od zámku v `preview/surface.css`
+      `none`, takže je prázdná a tvar nese stín žebříku. Nedoplňovat to
+      jiném krytím bez měření by znamenalo vymyslet barvu, kterou
+      nikdo nepočítal; je to věc pro `preview/pohyb.css` a vlastníka
+      jezdce.
+   2. ÚCHYT OKNA je táhák okna. Čtyři body na dvacet čtyři jsou
+      malé, a výhradně obrys by z nich udělal celý prvek: stín žebříku
+      je zde jediný nosič, že je tu, kde ho prst hledá.
+   3. PILULKA DATA nese hodnotu (`.graf-pilulka` má plnou výplň
+      `--ink` a barvený text), tedy je to data, ne nádoba. I datová
+      plocha se musí od kresby odpojit, jinak čte se z ní graf.
+
+   ŽÁDNÝ Z NICH NENÍ RELIÉF. `--sk-1` az `--sk-3` jsou po zámku
+   v `preview/surface.css` vnější stíny bez jediné inset vrstvy, a
+   právě inset je znak, podle kterého bráha `material` hlídka C
+   pozná reliéf (`preview/apple-gate-material.cjs:138`). Stín je
+   elevace, a tu Apple v obsahové vrstvě dovoluje.
+   */
 body.plochy .q-slunce-stred:not(:disabled) {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
 body.plochy .q-slunce-stred:not(:disabled):active { box-shadow: var(--sk-s) !important; }
-/* Úchyt okna je taky ovladač. Čtyři body na dvacet čtyři nesou stín
-   žebříku, ne obrys: obrys by na čtyřech bodech byl celý prvek. */
 body.plochy .q-okno-uchyt {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
 body.plochy .q-okno-uchyt:active { box-shadow: var(--sk-s) !important; }
-/* Pilulka data je štítek nad kresbou: v Surface první stupeň, aby
-   se od desky oddělila hranou a ne jen barvou. */
 body.plochy .graf-pilulka { box-shadow: var(--sk-1) !important; }
-/* BUBLINA V SURFACE SPLÝVALA S KARTOU, 2. září, opravář dráhy kresby.
-   Naměřeno na Kase 402 v kůži plochy: box-shadow bubliny computed
-   "none", protože pravidlo .plochy * { box-shadow: none !important }
-   v pohyb.css sebralo i --e-8 ze skla, a bublina 122 na 46 bodů tak
-   ležela na bílé kartě bez jediné hrany (nález N12). Recept je
-   --sk-3, tedy TÝŽ stupeň žebříku, jaký v Surface nese plovoucí
-   chrome (nabídka, plachta), a nese vlasovou linku
-   inset 0 0 0 1px, jak žebřík žádá; nový recept mimo žebřík by přibyl
-   do počtu, který hlídá projdi.js. Váha selektoru je 0,2,1, tedy nad
-   .plochy *, a proto tu musí stát !important. */
-body.plochy .graf-bublina { box-shadow: var(--sk-3) !important; }
+/* BUBLINA NAD DATOVÝM BODEM. Pravidlo s `--sk-3` tady stálo kvůli
+   nálezu N12 (bublina 122 na 46 bodů ležela na bílé kartě bez hrany,
+   protože `.plochy * { box-shadow: none !important }` sebral i `--e-8`
+   ze skla) a je dnes přebité pozdějším pravidlem na `.graf-bublina`
+   níž, které stín přepisuje na `--sk-2`. Oba zápisy odchází: bublina
+   má od 30. září 2026 výplň `--mat-regular` a vlasovou hranu
+   `--graf-draha`, viz pravidlo u `.graf-bublina` na konci souboru.
+   Hrana se nemaže, stín ano, a to je přesně ta výměna, o kterou šlo. */
 /* Kresba dat v Surface nikdy nemá vrženou tuš pod písmem: dvě čtení
    téhož čísla, jedno z písma a jedno ze stínu, a to druhé lže. */
 body.plochy .kresba text { text-shadow: none !important; }
@@ -2521,17 +2593,27 @@ body.plochy .kresba text { text-shadow: none !important; }
 /* HRANICE ZOUBKU A DRÁHY V SURFACE, 2. září, opravář dráhy kresby
    (návrh O1 od stavitele rám, čísla jsou jeho).
 
-   Prázdný zoubek budíku a dráha prstence leží na vrypu
-   --sk-plocha-tmava (#dfe3e9). Výplň sama hranici 3:1 (WCAG 1.4.11
-   pro kresbu stavu) nese: token měří 1,29:1 proti bílému vršku karty
-   a 1,14:1 proti spodku #eff1f5, a token o 3:1 by byl #a0a7b3, tedy
-   tmavší než potlačená tuš, takže by prázdný zoubek vypadal jako
-   plný. Hranici proto nese vlasová linka --sk-hrana (0,5 břidlice)
-   kreslená NA dráze: nad #dfe3e9 dává rgb(120, 126, 136), tedy
-   4,11:1 proti bílému vršku karty, 3,63:1 proti spodku a 3,19:1
-   proti dráze samé; v Noci 3,13, 4,08 a 4,43:1. Dosavadní --rule-d
-   (0,12 tuše) měří na téže dráze jen 1,63:1 a 1,45:1, tedy pod
-   laťkou. Totéž stojí napsané u tokenu v etalon.css. */
+   Prázdný zoubek budíku a dráha prstence leží na dráze, tedy dnes na
+   `--mat-thick` (dřív `--sk-plocha-tmava` #dfe3e9). Výplň sama hranici
+   3:1 (WCAG 1.4.11 pro kresbu stavu) nese: token měří 1,29:1 proti
+   bílému vršku karty a 1,14:1 proti spodku #eff1f5, a token o 3:1 by
+   byl #a0a7b3, tedy tmavší než potlačená tuš, takže by prázdný zoubek
+   vypadal jako plný. Hranici proto nese vlasová linka --sk-hrana
+   (0,5 břidlice) kreslená NA dráze: nad #dfe3e9 dává rgb(120, 126,
+   136), tedy 4,11:1 proti bílému vršku karty, 3,63:1 proti spodku a
+   3,19:1 proti dráze samé; v Noci 3,13, 4,08 a 4,43:1. Dosavadní
+   --rule-d (0,12 tuše) měří na téže dráze jen 1,63:1 a 1,45:1, tedy
+   pod laťkou. Totéž stojí napsané u tokenu v etalon.css.
+
+   PROČ TU `--sk-hrana` ZŮSTÁVÁ, AČKOLI JE TO TOKEN ZE ŽEBŘÍKU.
+   Je to BARVA, ne recept reliéfu: žádný stín, žádná vrstva, žádný
+   gradient. Nese ho čára osy, drážka prstence a prázdný zoubek, tedy
+   místa, kde člověk čte stav, a čte je z barvy proti podkladu. Kdyby
+   šel na `--mat-separator` (krytí 0,34 místo 0,62), spadl by pod
+   laťku 3:1, kterou tato věta sama dovoluje tomu, co je stav, ne
+   rytmus stupnice. Záměna by tedy nebyla kosmetika, byla by ztráta
+   nosiče. materials 1.8 totiž dává čtyři materiály na VÝPLNĚ, ne na
+   čáry kresby. */
 body.plochy .kresba.budik .drazka,
 body.plochy .kresba.budik .zoubek,
 body.plochy .kresba.prstence .drazka {
@@ -2597,6 +2679,22 @@ body.plochy .kresba.prstence .drazka {
    ze 733 na 709; krok mezi sloupci se tím nemění, protože ho drží
    --graf-krok v bodech.
 
+   PLÁT UŽ NENÍ LISOVANÝ, 30. září 2026. Plát nesl gradient
+   `--sk-ram-plat` jako hranu a stín `--sk-1` jako zdvih, tedy dvě
+   čtení téhož rámu: jedno z barvy a druhé ze stínu, a to druhé lže
+   o pár bodů, protože stín leží mimo hranu. Rám teď nese barva:
+   výplň `--mat-regular` a hrana `--mat-separator` o šířce
+   `--plat-ram`, tedy dvojice, kterou `preview/design-system.css:448`
+   předepisuje pro pole v obsahové vrstvě. Šířka hrany je pořád 1 bod,
+   protože `--sk-ram-plat-w` je doslova `1px`; jen to už není jméno
+   žebříku, ale délka. Čitelnost rámu zůstává: plát je bílá s krytím
+   0,42 nad tónovanou zemí `#d5dbe2` (`preview/surface.css:590`) a
+   hrana je břidlice s krytím 0,34 nad tímto plátem. Rámeček je tedy
+   viditelnější stopa než jakýkoli rytmus stupnice uvnitř, proti němuž
+   je každá řada grafu plná tuš na `--graf-rada-1` až `--graf-rada-4`.
+   Stín se tu už nesmí objevit: `.plochy *` v pohyb.css ho stejně
+   sebralo a výsledek byl stejný, jen zapsaný podruhé.
+
    CO SE NEZAPOUŠTÍ. Budík si drážku kreslí sám (.kresba.budik
    .drazka) a druhá studna kolem první je dvě okna v sobě; jiskra
    měří 40 bodů na výšku a rám by ji přerostl; hustota a mřížka
@@ -2605,14 +2703,10 @@ body.plochy .kresba.prstence .drazka {
    a plát už má vlastní (.q-kostra.graf výš).
    ============================================================ */
 body.plochy .graf-host:not(.kresba-roluje) {
-  --plat-ram: var(--sk-ram-plat-w);
-  border: var(--plat-ram) solid transparent;
+  --plat-ram: 1px;
+  border: var(--plat-ram) solid var(--mat-separator);
   border-radius: var(--r-l);
-  background-color: var(--sk-plocha-barva);
-  background-image: var(--sk-plocha), var(--sk-ram-plat);
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
-  box-shadow: var(--sk-1) !important;
+  background-color: var(--mat-regular);
   padding: calc(12px - var(--plat-ram));
 }
 body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
@@ -2621,13 +2715,25 @@ body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
   --plat-ram: 0px;
   border: 0;
   background-color: transparent;
-  background-image: none;
   box-shadow: none !important;
   padding: 0;
 }
-/* Studna. Selektor je těžší než škrt box-shadow o pár řádků výš
-   (body.plochy .graf .kresba, váha 0,3,1), proto tam kresba dál
-   stojí ve výčtu a nemusí se přepisovat. */
+/* Studna, tedy okno, do kterého je graf vyříznutý. Výplň je
+   `--mat-fill-1` a nic jiného: dvoustopý gradient `--sk-studna`
+   (#cfd4de do #e0e4ec) byl reliéf, tedy přesně to, co v obsahové
+   vrstvě být nesmí, protože hovoří o tom, JAK HLUBOKO okno leží,
+   místo aby se jen lišilo. Materiál je výplň, která barvou propouští.
+   Záměna je bezpečná i pro oko: okno teď dělí od plátu stupeň materiálu,
+   ne jeho odstín. Plát je bílá s krytím 0,42 a studna bílá s krytím
+   0,42 navíc s břidlicí 0,11, tedy o jeden stupeň tmavší, a v obou
+   kůžích stejným směrem.
+
+   HRANU STUDNY NELZE NÉST insetem, protože inset je reliéf (brána
+   `material`, hlídka C, `preview/apple-gate-material.cjs:138`), a
+   obrys by zmenšil kresbu, což hlídá `preview/shoda.js` na bod. Hranu
+   tedy nese rozdíl materiálu spolu s rádiusem, a hloubku okna nese
+   jediná stínová vrstva, která v repu zůstala: viněta v oddílu
+   HLOUBKA OKNA V SURFACE níž. */
 /* RÁDIUS STUDNY JE VNITŘNÍ, 5. září, dráha D1: studna leží v plátu
    r 26 s výplní 12, takže soustředný rádius je 14 (--r-vnitrni,
    docs/material.md 7.3), ne 18 (--r-m). Brána pretek.js hlásila
@@ -2637,9 +2743,8 @@ body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
    místo 5,3. */
 body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
   border-radius: var(--r-vnitrni);
-  background-color: var(--sk-studna-barva);
-  background-image: var(--sk-studna);
-  box-shadow: var(--sk-v) !important;
+  background-color: var(--mat-fill-1);
+  box-shadow: none !important;
 }
 /* KRUHOVÁ KRESBA POTŘEBUJE VZDUCH V OKNĚ. Prstenec, prstence, slunce
    a pavučina mají rozměr z tokenu, ne z dráhy, takže se svg lepí na
@@ -2756,8 +2861,9 @@ body.plochy .graf-host > .kresba.pavucina .uroven {
    Zbytek, tedy plný díl s tuší, tělo dostane.
 
    Hodnoty: bílá 0,30 nahoře, nula v 52 procentech výšky, břidlice
-   0,16 dole, tedy týž profil, jaký nese --sk-plocha na plátu (bílá
-   nahoře, spád do 145 stupňů, tmavší spodek), jen zmenšený na výšku
+   0,16 dole, tedy týž profil směrem, jaký nesla `--sk-plocha` na
+   plátu před zámky v `preview/surface.css` (bílá nahoře, spád do
+   145 stupňů, tmavší spodek), jen zmenšený na výšku
    dílu. Spočítáno na složené barvě: nad tuší --ink-2 (0,7 černé
    na dně studny #e0e4ec, tedy rgb(67, 68, 71)) zvedne bílá 0,30
    vršek na rgb(124, 124, 126) a břidlice 0,16 srazí patu na
@@ -2830,10 +2936,11 @@ body.plochy .kresba .sk-svit {
   transform: translateY(1.5px);
 }
 /* Zarážky spádu. Bílá shora, nula v 52 procentech, břidlice dole:
-   týž profil, jaký nese --sk-plocha na plátu, jen zmenšený na výšku
-   tvaru. V Noci je bílá slabší a tmavá silnější, protože na grafitu
-   je zkosení hrana natočená ke světlu a stín je to, co dělá tvar
-   (týž důvod, jaký má žebřík --sk-* v etalon.css). */
+   týž profil směrem, jaký nesla `--sk-plocha` na plátu před zámky
+   v `preview/surface.css`, jen zmenšený na výšku tvaru. V Noci je
+   bílá slabší a tmavá silnější, protože na grafitu je zkosení hrana
+   natočená ke světlu a stín je to, co dělá tvar (týž důvod, jaký má
+   žebřík `--sk-*` v etalon.css). */
 .kresba .sk-spad-a { stop-color: #ffffff; stop-opacity: 0.34; }
 .kresba .sk-spad-b { stop-color: #ffffff; stop-opacity: 0; }
 .kresba .sk-spad-c { stop-color: #111827; stop-opacity: 0.18; }
@@ -2947,6 +3054,12 @@ body.plochy .kresba.prstenec.mirim-nekdo .dil:not(.mirim) { opacity: 0.72; }
   border-left: 1px dashed var(--ink-3);
   opacity: 0.5;
 }
+/* ZNAČKA UDÁLOSTI JE OVLADAČ, ne data. Stojí na ose, má vlastní
+   zásahovou plochu 44 na 44, `cursor: pointer` a stav :active, tedy
+   přesně tři podmínky výjimky materials 1.4 pro ovládací prvek
+   v obsahové vrstvě. Hranu už má (`border: 1px solid var(--rule-d)`
+   výše) a při stisku se stín záměrně zruší, tedy `--sk-s`, což je
+   od zámku v `preview/surface.css` `none`. */
 body.plochy .graf-host .znacka { box-shadow: var(--sk-2) !important; }
 body.plochy .graf-host .znacka:active { box-shadow: var(--sk-s) !important; }
 
@@ -3154,7 +3267,8 @@ body.plochy .graf .kresba:is(.skladane, .kobliha, .merak, .histogram) {
    lem je plná barva.
 
    BARVA LEMU JE BARVA PLOCHY, NE BÍLÁ. Ve skle je to --plocha-1,
-   v Surface DNO STUDNY (--sk-studna-barva), protože tam čísla leží
+   v Surface DNO STUDNY, tedy `--mat-fill-1` (dřív `--sk-studna-barva`,
+   stejná hodnota), protože tam čísla leží
    v okně, ne na kartě. Bílý lem by v Noci Surface udělal kolem
    každé číslice světlou skvrnu: bílá proti dnu studny #1f242a je
    15,6:1, tedy lem by byl vidět víc než číslo.
@@ -3185,7 +3299,12 @@ body.plochy .graf .kresba:is(.skladane, .kobliha, .merak, .histogram) {
    a stroke barvu studny na všech; před opravou vracelo "normal"
    a "none" na všech 58. */
 .kresba { --graf-lem: var(--plocha-1); }
-body.plochy .kresba { --graf-lem: var(--sk-studna-barva); }
+/* Hodnota je stejná jako byla: `--sk-studna-barva` přesměrovává zámek
+   `preview/surface.css:543` na `--mat-fill-1`. Mění se jen jméno, podle
+   kterého si graf říká o barvu dna okna, protože barva pod textem musí
+   být barva materiálu, ne barva žebříku. Čitelnost čísel je tím
+   nedotčena, ta se opírá o poměr 6,38:1 měřený výš. */
+body.plochy .kresba { --graf-lem: var(--mat-fill-1); }
 .kresba text {
   paint-order: stroke fill;
   stroke: var(--graf-lem);
@@ -3277,10 +3396,10 @@ body.plochy .kresba { --graf-lem: var(--sk-studna-barva); }
 
 /* ===== 3. HLOUBKA OKNA V SURFACE =====
 
-   Vryp --sk-v dává oknu hranu: tmavou fazetu vlevo nahoře a světlou
-   vpravo dole, tedy obrácenou proti vystouplému (docs/material.md,
-   oddíl 2.2). Hrana ale řekne jenom to, že okno JE; nic neříká
-   o tom, jak je hluboké, protože dno je rovnoměrně nasvícené.
+   Okno už nemá vryp `--sk-v`: ten je od zámku v `preview/surface.css`
+   `none` a hranu studny nese rozdíl materiálu a rádius, viz oddíl
+   SKEUOMORFNÍ REŽIM, NOVÉ KRESBY výš. Tato vrstva říká něco jiného,
+   a to je věc, kterou barva neudělá.
 
    VINĚTA JE STÍN, KTERÝ NA DNO NEDOPADNE. Do díry svítí jedno
    světlo pod 145 stupni a k rohům se dostane nejmíň; radiální
@@ -3298,15 +3417,19 @@ body.plochy .kresba { --graf-lem: var(--sk-studna-barva); }
    --ink-3 nad nejtmavším místem viněty drží proti svému lemu 6,32:1
    místo 6,38:1, protože číslo leží na lemu, ne na dně.
 
-   NENÍ TO BOX-SHADOW. Je to vrstva výplně nad tokenem --sk-studna
-   v témže background-image, takže žebřík elevace zůstává netknutý
-   a preview/elevace.js nemá co počítat. */
+   NENÍ TO BOX-SHADOW A NAD TÍM JE JEN VÝPLŇ. Je to jediná vrstva
+   v témže background-image, kreslená NAD výplní `--mat-fill-1`, takže
+   žebřík elevace zůstává netknutý a `preview/elevace.js` nemá co
+   počítat. Kdyby tu zůstala druhá vrstva `var(--sk-studna)`, překryla
+   by výplň materiálu zpět gradientem a okno by se vrátilo k reliéfu.
+   Kdyby zmizela, okno by bylo plochá výplň, která se od plátu liší
+   jedním stupněm, a oko by v něm nečetlo nic hlubokého. Pět procent
+   v rohu je jediná hloubková stopa, která v repu zůstala. */
 body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
   background-image:
     radial-gradient(118% 118% at 46% 40%,
       rgba(17, 24, 39, 0) 56%,
-      rgba(17, 24, 39, 0.05) 100%),
-    var(--sk-studna);
+      rgba(17, 24, 39, 0.05) 100%);
 }
 
 /* ===== 4. GRAF, KTERÝ ČÍSLA ZAMLČEL, TO MUSÍ PŘIZNAT =====
@@ -3437,9 +3560,17 @@ body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.
    ============================================================ */
 .kresba text { line-height: 16px; }
 
-/* Surface: jeden mělký vryp pro kresbu, tuš a měřitelná hierarchie.
-   Inspirace: bklit grid, axis a series-point-marker (main, 5. 9. 2026).
-   Rodiny používají stejné tokeny, včetně HTML sloupců a legendy. */
+/* Surface: jedna hloubka materiálu pro kresbu, tuš a měřitelnou
+   hierarchii. Inspirace: bklit grid, axis a series-point-marker
+   (main, 5. 9. 2026). Rodiny používají stejné tokeny, včetně HTML
+   sloupců a legendy.
+
+   VŠECHNY SMĚSI STOJÍ NA `--mat-fill-1`, NE NA `--sk-studna-barva`.
+   Hodnota je taž stejná, zámek `preview/surface.css:543` na ni
+   přesměrovává, a jméno je teď to, co v repu znamená barva podkladu
+   v okně. Směsi s `--ink` zůstávají stejné na přesně desetinné místo,
+   takže řady grafu, dráha, lem textu a čtyři stupně hustoty mřížky
+   měří dál to, co měřily 30. září. */
 body.plochy :is(.graf-host, .kresba, .bars, .spark, .mrizka.pevna, .graf-legenda, .graf-bublina, .graf-pilulka) {
   --uspech: var(--ink-2);
   --varovani: var(--ink-3);
@@ -3447,15 +3578,15 @@ body.plochy :is(.graf-host, .kresba, .bars, .spark, .mrizka.pevna, .graf-legenda
   --graf-rada-1: var(--ink);
   --graf-rada-2: var(--ink-2);
   --graf-rada-3: var(--ink-3);
-  --graf-rada-4: color-mix(in srgb, var(--ink) 46%, var(--sk-studna-barva));
+  --graf-rada-4: color-mix(in srgb, var(--ink) 46%, var(--mat-fill-1));
   --graf-rada-akcent: var(--akcent);
-  --graf-draha: color-mix(in srgb, var(--ink) 18%, var(--sk-studna-barva));
+  --graf-draha: color-mix(in srgb, var(--ink) 18%, var(--mat-fill-1));
   --graf-vodic: var(--rule-d);
-  --graf-lem: var(--sk-studna-barva);
-  --mrizka-0: var(--plocha-3);
+  --graf-lem: var(--mat-fill-1);
+  --mrizka-0: var(--mat-fill-1);
   --mrizka-1: var(--graf-rada-4);
-  --mrizka-2: color-mix(in srgb, var(--ink) 64%, var(--sk-studna-barva));
-  --mrizka-3: color-mix(in srgb, var(--ink) 82%, var(--sk-studna-barva));
+  --mrizka-2: color-mix(in srgb, var(--ink) 64%, var(--mat-fill-1));
+  --mrizka-3: color-mix(in srgb, var(--ink) 82%, var(--mat-fill-1));
   --mrizka-4: var(--ink);
 }
 body.plochy .graf-host:not(.kresba-roluje) {
@@ -3515,10 +3646,20 @@ body.plochy .graf-legenda i { white-space: normal; overflow-wrap: anywhere; colo
   padding: 10px 12px;
   border-radius: 12px;
 }
+/* ŽIVÁ BUBLINA GRAFU. Tento zápis `background: var(--sk-plocha)` byl od
+   30. září 2026 tichý rozklad: `--sk-plocha` je od zámku
+   `preview/surface.css:529` `none`, takže zkrácený zápis `background`
+   zrušil i barvu pozadí a vrátil ji na průhlednou. Tím se zrušilo to,
+   co hlavička `.graf-bublina` (viz oddíl BUBLINA S HODNOTOU) měří a
+   schvaluje: plný podklad, protože bublina leží NAD kresbou a přes
+   průsvitné místo by prosvítal graf. Výplň je proto `--mat-regular`,
+   tedy standardní materiál, a hranu nese už existující vlasová linka
+   `--graf-draha` (barva dráhy smíšená s inkem o 18 %), kterou stín
+   předtím jen zdvojnásoboval. Stín odchází: `.plochy *` v pohyb.css
+   by ho stejně sebral, a hranu `.plochy *` nemaže. */
 body.plochy .graf-bublina {
-  background: var(--sk-plocha);
+  background: var(--mat-regular);
   border: 1px solid var(--graf-draha);
-  box-shadow: var(--sk-2) !important;
 }
 .graf-bublina .hodnoty > span { min-width: 0; }
 .graf-bublina .hodnoty em { min-width: 0; }
