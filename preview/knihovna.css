@@ -4652,6 +4652,20 @@ body.plochy .q-segmenty-jezdec {
 .q-menu-polozka > button {
   padding: 6px 10px; border-radius: var(--r-m); font-size: var(--t5);
   transition: background-color 0.15s var(--ease-out);
+  /* HLAVA NABÍDKY NENÍ TLAČÍTKO, JE TO HLAVA NABÍDKY. Stejná věc jako u
+     položek o pár řádků níž a z téhož důvodu: pravidlo nastavovalo
+     výplň, rádius, sazbu a přechod, ale ne podklad, takže na
+     `preview/screens/32-github.html:542` hlava "Queues" a "Data"
+     vykreslila systémovou `ButtonFace`. Brána `material` hládka B to
+     vypsala jako poslední měření: šest kusů `button` bez třídy s hodnotou
+     `rgb(239, 239, 239)` a šest s `rgb(107, 107, 107)`, tedy barva
+     systémová i barva systémového textu. Hlava se rozlišuje od
+     okolí šedým podkladem, a to je zamýšlený vzhled, ne chyba. */
+  background: none;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
 }
 .q-menu-polozka > button:is(:hover, .je-najeti) { background: var(--dotek); }
 .q-menu-polozka > button[aria-expanded="true"] { background: var(--vybrano); }
@@ -4733,6 +4747,18 @@ body.plochy .q-segmenty-jezdec {
   width: 44px; min-height: 44px; display: grid; place-items: center;
   font-size: 18px; color: var(--ink-2);
   transition: background-color 0.15s var(--ease-out), transform 0.1s var(--ease-out);
+  /* Tlačítko minus a plus u čísla je součástí rámečku, ne tlačítko
+     nad plochou. 30. září 2026: pravidlo dávalo šířku, výšku, sazbu,
+     barvu a přechod, ale ne podklad, takže na `preview/screens/06-nova-zakazka.html`
+     řádky 489 a 494 vykreslily systémovou `ButtonFace`. To byly
+     poslední čtyři měření hládky B brány `material`, dvě tlačítka
+     ve dvou kůžích. Krok venku rámečku (`overflow: hidden` na
+     `.q-cislo`) znamená, že podklad tlačítka nemá být vidět, a
+     `background: none` je tedy správně i podle vzhledu. */
+  background: none;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
 }
 .q-cislo button:is(:hover, .je-najeti) { background: var(--dotek); }
 .q-cislo button:active { transform: scale(0.92); }

@@ -513,28 +513,29 @@ body.app.plochy.plochy.skin-noc {
    `background-color` z barevného tokenu, nebo materiál vrstvy
    (preview/neu.css:160 pro pole, `:168` pro tlačítka). */
 body.app.plochy.plochy {
-  /* OBRAZOVKA JE NEPRŮHLEDNÁ, PROTOŽE LEŽÍ NA ČERNÉM RÁMU. 30. září 2026.
-     Rám přístroje `.phone` má `background: linear-gradient(145deg, #383838,
-     #050505)` (`preview/etalon.css:1841`), tedy skoro černý, a `.screen` na
-     něm kreslí `linear-gradient(145deg, var(--panel-a), var(--panel-b))`.
-     Dokud `--panel-a` a `--panel-b` ukazovaly na `--mat-ultrathin`, tedy na
-     bílou s krytím 0,14, prosvítal ten skoro černý rám obrazovkou ven a
-     popisky materiálu na ní zčernaly.
+  /* OBRAZOVKA NENÍ TOKEN, JE TO PLATNO, A TÓN PATŘÍ JINAMU. 30. září 2026.
+     `--panel-a` dlouho dělal dvě věci najednou: podklad celé obrazovky
+     a výplň panelu. Podklad musí být neprůhledný, protože rámeček telefonu
+     `linear-gradient(145deg,#383838,#050505)` (`preview/etalon.css:1841`)
+     je skoro černý a `--mat-ultrathin`, tedy bílá s krytím 0,14, by
+     nechala prosáknout téměř celou tu černotu ven. Výplň panelu
+     musí být materiál, protože panel stojí nad jiným panelem.
 
-     Naměřeno 30. září 2026, brána `check`: 98 ze 99 nálezů "text pod
-     laťkou" spadlo na tmavý ráme, kde stojí text tmavý taky, tedy na
-     poměry 1,03:1 až 1,27:1. **Podklad obrazovky je tedy neprůhledný
-     a nese tón, jinak by materiál nad ním neměl nad čím propouštět.**
-     Barva je barva země, kterou už kůže plochy měla
-     (`preview/neu.css:19` a `:30`), a stejnou má `:root` o kus níž, což
-     není náhoda: obě vrstvy stojí na témž rámci.
+     Když tón sedl na `--panel-a`, dostaly ho i tři kusy, které panelem
+     nejsou, a brána `material` hládka B je vypsala jako posledních
+     dvacet měření: `div.instrument`, `button.medallion` a `i.jezdec`,
+     každý čtyřikrát, všechny s hodnotou `rgb(213, 219, 226)`, tedy
+     přesně s tónem. **Podklad obrazovky tón má, panel materiál.** Tón
+     zůstává v `preview/neu.css:132` na `.screen`, kde patří, a tady se
+     `--panel-a` vrací na materiál, jak byl.
 
      Panel a zem nesmí být tatáž hodnota, jinak plocha obrazovky a lišta
      dostanou stejnou barvu a brána `vzhled` naměří rozdíl skla od pozadí
      přesně 0 jednotek RGB (`preview/vzhled-test.js:636`), tedy sklo, které
-     je zapnuté a stejně není vidět. */
-  --panel-a: #d5dbe2;
-  --panel-b: #dfe4ea;
+     je zapnuté a stejně není vidět. Proto `--panel-b` je o stupeň
+     slabší, ne stejný. */
+  --panel-a: var(--mat-regular);
+  --panel-b: var(--mat-ultrathin);
   --plocha-1: var(--mat-regular);
   --plocha-2: var(--mat-thin);
   --plocha-3: var(--mat-fill-1);
