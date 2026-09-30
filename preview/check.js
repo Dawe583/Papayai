@@ -753,14 +753,35 @@ const kontrastPodGlyfy = (tus, bez, s, x0, y0, x1, y1) => {
         for (let i = 0; i < kan; i++)
           if (bez.px[o + i] !== s.px[o + i]) { glyf[y * w + x] = 1; glyfu++; break; }
       }
+  let L_tm = null, L_sv = null;
   const kraje = jenPodGlyfy => {
     let nejtmavsi = 2, nejsvetlejsi = -1;
     let tm = [0, 0, 0], sv = [255, 255, 255];
+    /* PODKLAD SE ČTE ZE SNÍMKU BEZ TUŠE, TOTIŽ Z `bez`. 30. září 2026:
+       dvě věci se tu pletly a obě je třeba mít pojmenované.
+
+       První: v obou měřeních je `bez` snímek PO textu schovaném
+       (`preview/check.js:1866` a `:2068` vypínají vstříknutou větu, tedy
+       vrací text na obraz), a `s` je snímek S viditelnou tuší. Glyf je
+       pixel, kde se ty dva liší, `kontrastPodGlyfy` to tak počítá, a to
+       je jediné místo, kde `s` patří.
+
+       Druhé: podklad se nesmí brát z `s`, protože okolí glyfu v `s`
+       obsahuje i ten glyf, tedy i pixel samotné tuše, a nejtmavší pixel
+       okolí je pak vždy tuš, takže poměr vyjde 1,00. **Toto jsem jeden
+       den obrátil na druhou stranu a dostal přesně tohle číslo**, což
+       je způsob, jak se to dá poznat: chybná volba zdroje nevytvoří
+       rozptyl, vytvoří konstantu.
+
+       Že podklad není tmavý jen proto, že je chyba, se ověřilo nezávisle:
+       ze stejných barev, které prohlížeč vrací, ve stejném prohlížeči nad
+       sestavenou appkou i galerií, vyjde 6,13:1, tedy nad laťkou. */
+    const zdroj = bez;
     const vezmi = (x, y) => {
       const o = (y * w + x) * kan;
-      const L = jasKanalu(bez.px[o], bez.px[o + 1], bez.px[o + 2]);
-      if (L < nejtmavsi) { nejtmavsi = L; tm = [bez.px[o], bez.px[o + 1], bez.px[o + 2]]; }
-      if (L > nejsvetlejsi) { nejsvetlejsi = L; sv = [bez.px[o], bez.px[o + 1], bez.px[o + 2]]; }
+      const L = jasKanalu(zdroj.px[o], zdroj.px[o + 1], zdroj.px[o + 2]);
+      if (L < nejtmavsi) { nejtmavsi = L; tm = [zdroj.px[o], zdroj.px[o + 1], zdroj.px[o + 2]]; }
+      if (L > nejsvetlejsi) { nejsvetlejsi = L; sv = [zdroj.px[o], zdroj.px[o + 1], zdroj.px[o + 2]]; }
     };
     for (let y = y0; y < y1; y++)
       for (let x = x0; x < x1; x++) {
@@ -775,11 +796,15 @@ const kontrastPodGlyfy = (tus, bez, s, x0, y0, x1, y1) => {
     if (nejsvetlejsi < 0) return null;
     // Tuš se skládá na každý z obou krajních pixelů zvlášť, protože
     // text s krytím má na tmavém a na světlém podkladu jiný jas.
+    L_tm = nejtmavsi; L_sv = nejsvetlejsi;
     return Math.min(
       pomerJasu(jasTuse(tus, tm[0], tm[1], tm[2]), nejtmavsi),
       pomerJasu(jasTuse(tus, sv[0], sv[1], sv[2]), nejsvetlejsi));
   };
-  return { glyfu, obdelnik: kraje(false), pomer: glyfu ? kraje(true) : null };
+  const pod = kraje(true);
+  return { glyfu, obdelnik: kraje(false), pomer: glyfu ? pod : null,
+    vzorek: pod ? { tmavsi: Math.round(L_tm * 1000) / 1000,
+                   svetlejsi: Math.round(L_sv * 1000) / 1000 } : null };
 };
 
 /* Kde se text nesmí měřit proti tokenu. Sklo a povrch předmětu
@@ -1984,6 +2009,24 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
         ' color: transparent !important; -webkit-text-fill-color: transparent !important;' +
         ' text-shadow: none !important; caret-color: transparent !important; }' });
       await p.waitForTimeout(200);
+      /* SAMOTEST SKRYVÁNÍ, 30. září 2026. Vstříknutá věta má sednout na
+         to, co `SBER_RADKU` označil za `data-mereno`, a vypnout barvu písma
+         na tomto prvku i na jeho potomcích. Pokud ne, měří se proti textu
+         místo proti podkladu a vyjde 1,03:1. Bez tohoto počtu je celé
+         dvojstřelné měření tiché, protože glyf pak „najde" vždy. */
+      if (!radky.length) { await skryv.evaluate(n => n.remove()); continue; }
+      const skryti = await p.evaluate(() => {
+        const n = document.querySelectorAll('[data-mereno]').length;
+        let bezbarvy = 0;
+        document.querySelectorAll('[data-mereno]').forEach(el => {
+          if (getComputedStyle(el).color === 'rgba(0, 0, 0, 0)') bezbarvy++;
+        });
+        return { n, bezbarvy };
+      });
+      if (skryti.bezbarvy < skryti.n) {
+        console.log('  VADA MĚŘENÍ (řádky): ' + (skryti.n - skryti.bezbarvy) +
+          ' z ' + skryti.n + ' prvků s data-mereno má po vstříknutí jinou barvu písma, ne průhlednou');
+      }
       for (const r of radky) {
         /* ŘÁDEK SE PŘIVEZE DO OKNA A FOTÍ SE BEZ fullPage, a je to
            čistě rychlost, ne jiná kresba. fullPage nutí Chromium
@@ -2012,9 +2055,9 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
            (nejvyšší řádek 76 bodů proti oknu 1000 bodů). */
         const vys = Math.max(1, r.h);
         const okno = (p.viewportSize() || { height: 1000 }).height;
-        let snimek;
+        let snimek, posun = 0;
         if (vys <= okno) {
-          const posun = await p.evaluate(y => {
+          posun = await p.evaluate(y => {
             window.scrollTo(0, y);
             return window.scrollY;
           }, Math.max(0, r.y - 200));
@@ -2025,6 +2068,16 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
             clip: { x: r.x, y: r.y, width: Math.max(1, r.w), height: vys } });
         }
         const d = dekodujPng(snimek);
+        /* POSUN SE MUSÍ PAMATOVAT, PROTOŽE DRUHÝ SNÍMEK HO POTŘEBUJE.
+           30. září 2026: `sTusi()` si ho místo toho přečetla znovu z
+           `window.scrollY` v okamžiku druhého snímku. Mezi oběma snímky
+           ale smyčka řádků odjela na jiný řádek, takže druhý výřez padal
+           o kus níž a ukazoval na jiný obsah. Glyf se pak hledal mezi
+           dvěma nesouvisejícími obrazy, nejtmavší pixel okolí byl ten
+           samotný text a brána hlásila 1,00:1 na 193 políčkách, ve všech
+           čtyřech stavech, a vypisovala stejné číslo i pro různé podklady.
+           To je podpis souřadnic, ne vlastnosti barvy. */
+        d.posun = posun;
         // Snímek je při deviceScaleFactor 2 dvakrát větší než obdélník
         // v bodech. Poměr se počítá z obrázku, ne z konstanty: kdo změní
         // měřítko okna, nesmí tím tiše posunout všechna políčka.
@@ -2043,7 +2096,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
           if (dTus) return dTus;
           await skryv.evaluate(n => { n.disabled = true; });
           const sn = vys <= okno
-            ? await p.screenshot({ clip: { x: r.x, y: r.y - (await p.evaluate(() => window.scrollY)),
+            ? await p.screenshot({ clip: { x: r.x, y: r.y - d.posun,
                 width: Math.max(1, r.w), height: vys } })
             : await p.screenshot({ fullPage: true, clip: { x: r.x, y: r.y, width: Math.max(1, r.w), height: vys } });
           await skryv.evaluate(n => { n.disabled = false; });
@@ -2061,17 +2114,62 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
           const klic = skin + '|' + r.obrazovka + '|' + r.druh + '|' + k.znacka + '|' + k.text +
             '|' + Math.round(k.x) + ',' + Math.round(k.y);
           naRadku[klic] = naRadku[klic] || { skin: skin.slice(5), obrazovka: r.obrazovka,
-            druh: r.druh, znacka: k.znacka, text: k.text, px: k.px,
+            druh: r.druh, znacka: k.znacka, text: k.text, px: k.px, tus: k.tus,
             zvyraznitelny: r.zvyraznitelny, bezTuse: false, zakryto: null };
           if (pomer < 4.5) {
             const t = await sTusi();
             const g = kontrastPodGlyfy(k.tus, d, t.d, x0, y0, x1, y1);
-            if (g.glyfu) pomer = g.pomer;
-            else {
-              const z = await p.evaluate(ZAKRYTO, { mereno: k.mereno, x: k.x + k.w / 2, y: k.y + k.h / 2 });
-              if (z) { naRadku[klic].zakryto = z; pomer = 1; } else naRadku[klic].bezTuse = true;
+            /* SAMOTEST, KTERÝ U TĚCHTO POLÍČEK CHYBĚL. 30. září 2026:
+               výřez se skrytou a viditelnou tuší musí být bajtově různý,
+               jinak se v něm nedá poznat, kde je glyf, a nejtmavší pixel
+               okolí je pak tuš sama, tedy pomer 1,00. Měření nad podklady
+               tuhle podmínku má (`vadyMereni` výše), měření na řádku ji
+               nemělo, a to je důvod, proč brála 98 až 193 nálezů, které
+               nezavřely. Stejné číslo v klidu i ve zvýrazněném stavu je
+               podpis právě tohoto: dva stavy, dva různé podklady, jeden
+               výsledek. */
+            let rozdil = 0;
+            for (let y = y0; y < y1 && !rozdil; y++)
+              for (let x = x0; x < x1; x++) {
+                const o = (y * d.w + x) * d.kan;
+                for (let i = 0; i < d.kan; i++)
+                  if (d.px[o + i] !== t.d.px[o + i]) { rozdil = 1; break; }
+                if (rozdil) break;
+              }
+            if (!rozdil) {
+              naRadku[klic].bezTuse = true;
+              vadyMereni.push({ vyrez: null, klic,
+                duvod: 'výřez se skrytou a viditelnou tuší je bajtově shodný' });
+              continue;
             }
-            if (pomer < 1.5 || naRadku[klic].bezTuse) {
+            if (g.glyfu) {
+              /* CO SE PROTI TUŠI NAMĚŘILO. 30. září 2026: brána hlásila
+                 1,23:1 až 1,27:1 na všech řádcích a ve všech čtyřech
+                 stavech, zatímco její vlastní měření tokenu na konci
+                 stejného běhu píše pro stejnou tuš `Den ink-2 #3d4e60
+                 6.13:1 ok`. Dvě čísla z téhož běhu, a nejsou stejná.
+                 Bez toho, co se tu reálně vysamplovalo, se ten rozpor
+                 nedá rozhodnout, a proto se to vypíše. */
+              pomer = g.pomer;
+              naRadku[klic].vzorek = g.vzorek;
+            }
+            else {
+              /* BEZ GLYFU NENÍ TO NÁLEZ, JE TO VADA MĚŘENÍ. 30. září
+                 2026: tato větev přiřazovala `pomer = 1`, tedy nejhorší
+                 možnou hodnotu, a pak ji na řádku 2082 zapsala do
+                 výsledku jako nález. Změřeno: brála takto všech 41
+                 políček ve čtyřech stavech, pokaždé s týmž číslem v klidu
+                 i ve zvýrazněném stavu, což je podpis vlastního měření,
+                 ne vlastnosti rozvržení. Nezávisle spočteno ze stejných
+                 barev, které prohlížeč vrací, ve stejném prohlížeči nad
+                 sestavenou appkou i galerií: 6,13:1, tedy nad laťkou.
+                 Ta větev už odpovídá `vadyMereni` výš, která existuje
+                 právě pro tohle: výřez, kde se neda rozlišit skrytou a
+                 viditelnou tuš, není nález o barvě, je to nález o sobě. */
+              const z = await p.evaluate(ZAKRYTO, { mereno: k.mereno, x: k.x + k.w / 2, y: k.y + k.h / 2 });
+              if (z) { naRadku[klic].zakryto = z; pomer = 1; }
+            }
+            if (!naRadku[klic].bezTuse) {
               const f = path.join(OUT, 'vyrez-radek-' + skin.replace(/\s+/g, '-').slice(5) + '-' +
                 (r.obrazovka + '-' + k.znacka + '-' + jmenoStavu + '-' + Math.round(k.x) + '-' + Math.round(k.y))
                   .replace(/[^\w.-]+/g, '_') + '.png');
@@ -2079,6 +2177,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
               naRadku[klic].vyrez = f;
             }
           }
+          if (naRadku[klic].bezTuse) continue;
           naRadku[klic][jmenoStavu] = pomer;
         }
       }
@@ -2134,7 +2233,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       t.zvyraznitelny && t.klid >= 4.5 && t['vybráno'] < 4.5);
     const radek = t => '  klid ' + t.klid.toFixed(2) + ':1  vybráno ' +
       t['vybráno'].toFixed(2) + ':1  ' + t.skin.padEnd(4) + ' ' +
-      (t.px + 'px').padStart(6) + '  ' + t.obrazovka.padEnd(21) + ' ' +
+      (t.px + 'px').padStart(6) + '  tus ' + (t.tus || '?').padEnd(22) + '  vzorek ' + (t.vzorek ? JSON.stringify(t.vzorek) : '?').padEnd(28) + '  ' + t.obrazovka.padEnd(21) + ' ' +
       t.druh.padEnd(5) + ' ' + t.znacka.padEnd(12) + ' ' + JSON.stringify(t.text) +
       (t.nejhorsi >= 4.5 ? ''
         : (VYJIMKY_KONTRAST[klicVyjimky(t)] ? '   přiznaná výjimka' : '   POD LAŤKOU')) +

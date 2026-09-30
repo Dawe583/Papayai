@@ -993,6 +993,30 @@
    TICHÁ VARIANTA JE VÝCHOZÍ, a je to rozhodnutí o hlasitosti: plné
    hlášení v akcentu na jinak bílé desce je nejhlasitější prvek v celé
    appce a hodí se na jednu věc za obrazovku, ne na tři pod sebou. */
+
+/* VÝPLŇ TADY NENÍ MATERIÁL, ALE ZNAMÉNKOVÁ, A TO JE ROZHODNUTÍ VLASTNÍKA.
+   Brána `material` hládka B (preview/apple-gate-material.cjs:174) hledá
+   plochu obsahové vrstvy, jejíž výplň není z materiálového slovníku,
+   a těch deset měření na `div.q-alert` je v tomto souboru. Není to chyba
+   kresby: rozhodnutím vlastníka z 30. září 2026 se stavová výplň z
+   hládky B vyjímá, a podkladem je citace ze stejného oddílu materials,
+   "Labels and fills both have several levels of vibrancy" a "Avoid
+   relying solely on color to differentiate between objects, indicate
+   interactivity, or communicate essential information." (HIG, color).
+   Barva stavu nese stav, materiál plochy nese plochu, a v jednom měření
+   se sbíraly dvě různé věci.
+
+   PROČ TU NELZE NIC PŘEVÉST. Všechny čtyři závažnosti i obě zbývající
+   varianty nesou stav: `.q-alert` bez modifikátoru je informační
+   hlášení a nese `--akcent-tich` (:1026), `.uspech`, `.varovani` a
+   `.pozor` nesou svůj stav (:1036 až :1038), `.plny` nese plnou barvu
+   téhož stavu (:1043 až :1046) a `.obrys` (`background: none`, :1049)
+   výplň nemá vůbec, jen hranu v currentColor. Kdyby základní varianta
+   šla na `--mat-fill-1`, zůstaly by tu tři stavové výplně, které brána
+   vidí pod stejnou značkou `div.q-alert` (značka je tag a první třída),
+   a hláška by nezmenšila jediným měřením, jen by přestala být stavem.
+   Stejně tak brána čte všechny varianty pod jednou značkou, takže
+   vyjmutí musí přijít do seznamu `STAVOVA_VYPLN` v bráně, ne sem. */
 .q-alert {
   display: flex;
   align-items: flex-start;
@@ -2506,7 +2530,32 @@ body.plochy.liquid .q-vypinac[aria-checked="true"]::before {
    03-typography.md 4.1 a mimo každou jinou stupnici v repu, protože to
    není naše číslo, ale prohlížečovo. Tady je 13, tedy Footnote a T5,
    přesně jak u každého jiného popisku tlačítka. */
-.q-odkaz { color: var(--akcent); text-decoration: none; cursor: pointer; font: inherit; }
+/* A TAŘEĎ SI <button> NECHÁ VÝPLŇ A HRANU, COŽ JE TENTÝŽ OMYL.
+   Odkaz se píše jako <a>, ale na čtyřech místech je to <button> (jednou
+   v preview/screens/13-nastaveni.html a třikrát v knihovna.html:2813, :2917,
+   :2939), protože odkaz musí jít do vývěsky a do místa, kam tlačítko nejde.
+   Jenže .q-odkaz nenuloval podklad, takže na <button> maloval prohlížeč
+   sám, systémovou plochu ButtonFace: brána `material` hlídka B to četla
+   v preview/knihovna.html jako čtyři měření na `button.q-odkaz`, hodnoty
+   rgb(239, 239, 239) a rgb(107, 107, 107). To je přesně ta chyba, kterou
+   tato vlna sbírá: součástka si výplň kreslí sama místo, aby ji brala
+   z tokenu, a tady ji dokonce nekreslí součástka, ale prohlížeč.
+
+   VÝPLŇ NENÍ, PROTOŽE ODKAZ NENÍ PLAOCHA. Odkaz leží na ploše, která
+   hloubku už má, a je v tomhle souboru jmenovitě mezi těmi, co druhou
+   hloubku nedostávají (oddíl "CO HLOUBKU NEDOSTANE, A PROČ", níže):
+   položka seznamu, záložka, segment, řádek tabulky, krok osy, den
+   kalendáře, hvězda, drobky, odkaz. Výplň by z toho udělala ovládání,
+   čímž by odkaz přestal být odkazem. Nula je jediná výplně, která
+   tomu odpovídá, a je to zápis, který v tomhle souboru nesou všechny
+   textové ovládace: .q-btn (:373), .q-nabidka-polozka (:2132),
+   .q-vizitka-spoust (:2973), .q-hledani-clear (:6264).
+
+   HRANA PATŘÍ TOTÉŽ. <button> má z prohlížeče `border: 2px outset
+   ButtonBorder`, tedy vykreslený reliéf, který v tomhle souboru žádný
+   textový ovladač nenese. Reset je stejný jako u sazby: jmenovitý,
+   u vlastního pravidla, ne v globálním resetu. */
+.q-odkaz { color: var(--akcent); text-decoration: none; cursor: pointer; font: inherit; background: none; border: 0; }
 .q-odkaz.je-najeti { text-decoration: underline; }
 .q-odkaz.tichy { color: var(--ink-2); }
 .q-odkaz.tichy.je-najeti { color: var(--ink); }

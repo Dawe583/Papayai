@@ -513,15 +513,28 @@ body.app.plochy.plochy.skin-noc {
    `background-color` z barevného tokenu, nebo materiál vrstvy
    (preview/neu.css:160 pro pole, `:168` pro tlačítka). */
 body.app.plochy.plochy {
-  /* Panel a zem nesmí být tatáž hodnota. Když byly obě `--mat-ultrathin`,
-     plocha obrazovky a lišta dostaly stejnou barvu a brána `vzhled`
-     naměřila rozdíl skla od pozadí přesně 0 jednotek RGB
-     (`preview/vzhled-test.js:636`), tedy sklo, které je zapnuté a stejně
-     není vidět. Země je nejslabší vrstva podle "ultraThin: Full-screen
-     views that require a light color scheme" (HIG, materials), plocha nad
-     ní je o stupeň silnější. */
-  --panel-a: var(--mat-regular);
-  --panel-b: var(--mat-ultrathin);
+  /* OBRAZOVKA JE NEPRŮHLEDNÁ, PROTOŽE LEŽÍ NA ČERNÉM RÁMU. 30. září 2026.
+     Rám přístroje `.phone` má `background: linear-gradient(145deg, #383838,
+     #050505)` (`preview/etalon.css:1841`), tedy skoro černý, a `.screen` na
+     něm kreslí `linear-gradient(145deg, var(--panel-a), var(--panel-b))`.
+     Dokud `--panel-a` a `--panel-b` ukazovaly na `--mat-ultrathin`, tedy na
+     bílou s krytím 0,14, prosvítal ten skoro černý rám obrazovkou ven a
+     popisky materiálu na ní zčernaly.
+
+     Naměřeno 30. září 2026, brána `check`: 98 ze 99 nálezů "text pod
+     laťkou" spadlo na tmavý ráme, kde stojí text tmavý taky, tedy na
+     poměry 1,03:1 až 1,27:1. **Podklad obrazovky je tedy neprůhledný
+     a nese tón, jinak by materiál nad ním neměl nad čím propouštět.**
+     Barva je barva země, kterou už kůže plochy měla
+     (`preview/neu.css:19` a `:30`), a stejnou má `:root` o kus níž, což
+     není náhoda: obě vrstvy stojí na témž rámci.
+
+     Panel a zem nesmí být tatáž hodnota, jinak plocha obrazovky a lišta
+     dostanou stejnou barvu a brána `vzhled` naměří rozdíl skla od pozadí
+     přesně 0 jednotek RGB (`preview/vzhled-test.js:636`), tedy sklo, které
+     je zapnuté a stejně není vidět. */
+  --panel-a: #d5dbe2;
+  --panel-b: #dfe4ea;
   --plocha-1: var(--mat-regular);
   --plocha-2: var(--mat-thin);
   --plocha-3: var(--mat-fill-1);

@@ -207,12 +207,12 @@
 }
 .q-psaci-pole-pilulka[aria-pressed="true"] {
   border-color: var(--akcent);
-  background: color-mix(in srgb, var(--akcent) 15%, transparent);
+  background: var(--mat-regular);
   color: var(--akcent);
 }
 .q-psaci-pole-sponka.je-najeti,
 .q-psaci-pole-pilulka.je-najeti,
-.q-psaci-pole-volic.je-najeti { background: var(--dotek); }
+.q-psaci-pole-volic.je-najeti { background: var(--mat-thin); }
 .q-psaci-pole-sponka.je-stisk,
 .q-psaci-pole-pilulka.je-stisk,
 .q-psaci-pole-volic.je-stisk { transform: scale(0.96); }
@@ -262,7 +262,7 @@
 .q-psaci-pole.s-volicem .q-psaci-pole-oddel {
   width: var(--w-s);
   height: 16px;
-  background: var(--rule-d);
+  background: var(--mat-separator);
 }
 
 /* PSACÍ POLE JE V KŮŽI SURFACE JEDEN KUS HMOTY: PLÁT, DO KTERÉHO JE
@@ -325,8 +325,7 @@ body.plochy .q-psaci-pole-volic {
   box-shadow: var(--sk-2) !important;
 }
 body.plochy .q-psaci-pole-pilulka[aria-pressed="true"] {
-  background-image: var(--sk-lesk-barva), none;
-  background-color: color-mix(in srgb, var(--akcent) 15%, transparent);
+  background-color: var(--mat-regular);
 }
 body.plochy .q-psaci-pole-sponka.je-stisk,
 body.plochy .q-psaci-pole-pilulka.je-stisk,
@@ -360,14 +359,26 @@ body.plochy .q-psaci-pole-odeslat.q-btn:disabled {
    u tlačítek knihovny, a jen pod (hover: hover) and (pointer: fine),
    aby dotyk nezůstal viset na posledním doteku.
 
-   Ve skle je to vrstva --dotek (týž tón jako řádek seznamu), v kůži
-   se posune spodek přechodu z #f1f3f7 na #e9ecf2 (--sk-ovladac-najeti,
-   rozdíl jasu 1,04:1: světlo se pohnulo, barva ne, vkus H3 a M4).
-   Přitisknutá pilulka najetí nebere, ta už svou barvu má. */
+   VÝPLŇ NAJETÍ JE MATERIÁL, NE DOTEK. --dotek je rgba(0, 0, 0, 0.04)
+   ve dni a rgba(0, 0, 0, 0.18) v noci, tedy stín ruky nad deskou, a je
+   mimo materiálový slovník: brána `material` hlídka B by ho počítala
+   jako výplň obsahové vrstvy, která si kreslí vlastní. Klávesa v klidu
+   je --sk-klavesa-barva, tedy --mat-fill-2, takže nejtišší stupeň,
+   který se od ní ještě liší, je --mat-thin.
+
+   NAMĚŘENO NAD SLOŽENÝM BODEM, ne nad jedním řetězcem. Podklad paty je
+   plát --mat-regular a klávesa na něm leží; klid 6,751:1 a 9,134:1 pro
+   --ink-2, tedy --mat-label-2, najetí --mat-thin 7,228:1 a 9,816:1,
+   vybraná pilulka --mat-regular s --akcent, tedy --mat-label-1,
+   13,809:1 a 15,217:1. Všechny tři nad laťkou 4,5:1 pro běžný text.
+   Klad proti najetí dává 1,071:1 a 1,075:1, tedy nad cílem 1,05:1,
+   který design-system.css:57 píše jako nejmenší rozdíl, při kterém je
+   plocha od země ještě vidět. Přitisknutá pilulka najetí nebere, ta už
+   svou barvu má. */
 @media (hover: hover) and (pointer: fine) {
   .q-psaci-pole-sponka:hover,
   .q-psaci-pole-volic:hover,
-  .q-psaci-pole-pilulka:not([aria-pressed="true"]):hover { background-color: var(--dotek); }
+  .q-psaci-pole-pilulka:not([aria-pressed="true"]):hover { background-color: var(--mat-thin); }
   /* ODEZVA BARVOU I OBRYSEM, NE JEN VÝPLNÍ (ui-design ze seznamu
      awesome skills, pravidlo D5 dodatku: "Add hover color and outline
      interactions"). Samotný posun spodku přechodu z #f1f3f7 na #e9ecf2
@@ -385,7 +396,7 @@ body.plochy .q-psaci-pole-odeslat.q-btn:disabled {
   }
 }
 body.plochy .q-psaci-pole.s-volicem .q-psaci-pole-oddel {
-  background: var(--sk-ryha-tmava, var(--rule-d));
+  background: var(--mat-separator);
   box-shadow: none !important;
 }
 
@@ -1174,8 +1185,13 @@ body.plochy .q-prevod-jadro {
   text-align: center;
   transition: background-color var(--t-stav, 0.2s) var(--ease-out);
 }
+/* Tažení je stav obsahové vrstvy, tedy výplň, ne barva namíchaná z
+   akcentu: color-mix() je mimo materiálový slovník a hlídka B brány
+   `material` by jej počítala. Rám --mat-regular dává nad studnou
+   --mat-fill-1 rozdíl 1,187:1 ve dni a 1,217:1 v noci, tedy viditelný
+   stav, a --ink-3 proti němu drží 6,261:1 a 7,030:1. */
 .q-nahrani-plocha[data-stav="tazeni"] {
-  background: color-mix(in srgb, var(--akcent) 10%, var(--plocha-2));
+  background: var(--mat-regular);
 }
 .q-nahrani-plocha[data-stav="chyba"] { outline: var(--w-m) solid var(--pozor); outline-offset: -2px; }
 .q-nahrani-ilustrace,
@@ -1379,7 +1395,9 @@ body.plochy .q-podobizna-volba-nahled:active {
   transition: background-color var(--t-ovladac) var(--ease-out),
               transform var(--t-stisk, 0.08s) var(--press, var(--ease));
 }
-.q-ucet-spoust.je-najeti { background: var(--dotek); }
+/* Klávesa leží na plátu, takže nejtišší materiál nad její výplní
+   --mat-fill-2 je --mat-thin; proti --ink-3 drží 7,073:1 a 8,524:1. */
+.q-ucet-spoust.je-najeti { background: var(--mat-thin); }
 .q-ucet-spoust.je-stisk { transform: scale(0.96); }
 .q-ucet-text { flex: 1; min-width: 0; }
 .q-ucet-text b {
@@ -1641,15 +1659,36 @@ body.plochy .q-sdileni-kus + .q-sdileni-kus { border-left-color: var(--sk-ryha-t
 }
 .q-nastroje-kus svg,
 .q-nastroje-prepinac svg { width: 16px; height: 16px; flex: none; }
-/* Tuš na akcentu je --akcent-tuz, ne bílá. V Noci je akcent #90caf9
-   (blue 200) a bílý text by na něm měl 1,54:1; --akcent-tuz drží
-   v obou skinech přes 4,5:1, protože se se skinem obrací (etalon.css,
-   tytéž dvojice používá .q-btn.plny.akcent v knihovna.css:436). */
+/* VYBRANÝ KUS NESE MATERIÁL, NE AKCENT.
+   Dřív nesl `background: var(--akcent)`. V kůži ten token ukazuje na
+   --neu-ink: neu.css:107 to píše na `body.skin-den.skin-den`, tedy
+   váhou 0,2,1, a je v sestavení za surface.css:42, který to na
+   `body.plochy` píše váhou 0,1,0. --neu-ink je zároveň --mat-label-1,
+   takže brána `material` hlídka B hlásila právě tuhle barvu jako výplň
+   na `button.q-nastroje-kus`, čtyřikrát: dvě barvy, dvě šířky.
+   Obsahová vrstva stav značí výplní: "Labels and fills both have
+   several levels of vibrancy" (HIG, materials), takže vybraný kus
+   bere --mat-regular, stejně jako vybraná pilulka psacího pole, a
+   popisek --mat-label-1, jak to dělá design-system.css:362 a :446.
+
+   NAMĚŘENO NAD SLOŽENÝM BODEM, ne nad jedním řetězcem (barva materiálu
+   sama o sobě nad žádným podkladem nestojí). Podklad kusu je složenina
+   plátna, dvou --mat-ultrathin (tělo a .screen) a dráhy --mat-fill-1:
+   rgb(206.89, 212.93, 219.74) ve dni a rgb(53.40, 60.29, 68.94) v noci.
+   Klid --ink-3, tedy --mat-label-3, proti tomu 5,273:1 a 5,776:1;
+   najetí --mat-thin 5,920:1 a 6,597:1; vybraný kus --mat-label-1 proti
+   --mat-regular 11,990:1 a 12,455:1. Všechny tři nad laťkou 4,5:1.
+   Klad proti najetí dává 1,123:1 a 1,142:1, tedy nad cílem 1,05:1,
+   který design-system.css:57 píše jako nejmenší rozdíl, při kterém je
+   plocha od země ještě vidět. */
 .q-nastroje-kus[aria-pressed="true"] {
-  background: var(--akcent);
-  color: var(--akcent-tuz);
+  background: var(--mat-regular);
+  color: var(--mat-label-1);
 }
-.q-nastroje-kus.je-najeti { background: var(--dotek); }
+/* Kus v klidu výplň nemá (leží v dráze jako zapuštěné tlačítko dráhy,
+   viz etalon.css:7533), nejde tedy o prázdnou kontejnerovou mezeru:
+   popisek stojí na samotné dráze. */
+.q-nastroje-kus.je-najeti { background: var(--mat-thin); }
 .q-nastroje-kus.je-stisk,
 .q-nastroje-prepinac.je-stisk { transform: scale(0.96); }
 .q-nastroje-popisek { display: inline-block; }
@@ -1658,7 +1697,7 @@ body.plochy .q-sdileni-kus + .q-sdileni-kus { border-left-color: var(--sk-ryha-t
   background: var(--plocha-1);
   color: var(--ink-2);
 }
-.q-nastroje-prepinac[aria-pressed="true"] { background: var(--akcent); color: var(--akcent-tuz); border-color: transparent; }
+.q-nastroje-prepinac[aria-pressed="true"] { background: var(--mat-regular); color: var(--mat-label-1); border-color: transparent; }
 /* Off a On stojí oba v DOM ve slotu pevné šířky; ukazuje se ten,
    který platí, druhý má krytí 0 a místo si drží. */
 .q-nastroje-prepinac > span { display: inline-block; }
@@ -1681,8 +1720,7 @@ body.plochy .q-nastroje-kus { box-shadow: none !important; }
    pár vedla s odchylkou 4 body proti toleranci 2 v pretek.js. */
 body.plochy :is(.q-nastroje-kus, .q-nastroje-prepinac) { border-radius: var(--r-vnitrni-m); }
 body.plochy .q-nastroje-kus[aria-pressed="true"] {
-  background-image: var(--sk-lesk-barva), none;
-  background-color: var(--akcent);
+  background-color: var(--mat-regular);
   box-shadow: var(--sk-2) !important;
 }
 body.plochy .q-nastroje-prepinac {
@@ -1692,8 +1730,7 @@ body.plochy .q-nastroje-prepinac {
   box-shadow: var(--sk-2) !important;
 }
 body.plochy .q-nastroje-prepinac[aria-pressed="true"] {
-  background-image: var(--sk-lesk-barva), none;
-  background-color: var(--akcent);
+  background-color: var(--mat-regular);
   box-shadow: var(--sk-s) !important;
 }
 /* Stisk je propadnutí DO dráhy lišty, ne zmenšení: transform scale
@@ -1993,7 +2030,12 @@ body.plochy .q-zprava-odpoved {
   width: 40px;
   height: 40px;
   border-radius: var(--r-m);
-  background: color-mix(in srgb, var(--akcent) 10%, transparent);
+  /* Nejslabší výplň, první její spotřebitel v repu (design-system.css:271
+     píše, že dosud neměla). Dřív to byl color-mix() akcentu, tedy barva
+     popisku použitá jako plocha. Znak nese --akcent, tedy --mat-label-1,
+     a proti dlaždici --mat-regular s výplní --mat-fill-3 drží
+     12,317:1 ve dni a 14,164:1 v noci. */
+  background: var(--mat-fill-3);
   color: var(--akcent);
   outline: var(--w-s) solid color-mix(in srgb, var(--akcent) 30%, transparent);
 }

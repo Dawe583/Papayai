@@ -4,7 +4,7 @@ body.app.plochy { --bok-sirka:0px; --celo:100%; --stul-l:28px; --stul-r:28px; }
 body.app.plochy .view > .screen { padding:0 !important; background:var(--neu-bg) !important; }
 body.app.plochy .view > .screen > .stage {
   width:100%; max-width:none !important;
-  margin:0 !important; padding:24px 20px 120px !important; box-sizing:border-box; scroll-padding-block:24px 108px;
+  margin:0 !important; padding:calc(24px + var(--sa-t)) calc(var(--okraj) + var(--sa-r)) calc(76px + 44px + var(--sa-b)) calc(var(--okraj) + var(--sa-l)) !important; box-sizing:border-box; scroll-padding-block:24px 120px;
 }
 body.app.plochy .view > .screen > .stage:not(.crm-shell) { display:block !important; }
 body.app.plochy .view > .screen > .stage::before,
@@ -39,7 +39,7 @@ body.plochy .console-main :is(.hero,.big) { font-variant-numeric:tabular-nums; }
 body.plochy .console-main .deska-hlava { margin-bottom:24px; }
 body.plochy .console-main .chart-frame { width:100%; }
 body.plochy .s-radar .q-segmenty[data-rada="poloha"] { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; min-width:0; }
-body.plochy .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:0; padding-inline:5px; font-size:12px; }
+body.plochy .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:0; padding-inline:5px; font-size:var(--t6); }
 @media (max-width:599px) {
   /* At 375px the status sentence used to widen the non-shrinking dial
      column and push the findings label 7px outside the screen. */
@@ -48,7 +48,7 @@ body.plochy .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:0; p
   body.plochy .s-radar .dial-wrap .pod { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
   body.plochy .s-radar .hero-info .hstack { flex-direction:column; align-items:flex-start; gap:8px; }
 }
-body.plochy .console-main > .lbl:first-child { display:block; margin-bottom:12px; font-size:15px; line-height:24px; }
+body.plochy .console-main > .lbl:first-child { display:block; margin-bottom:12px; font-size:var(--t5); line-height:var(--t5-lh); }
 body.plochy .console-main :is(.stats,.stats.divided) { gap:16px; }
 body.app.plochy .view > .screen > .dock {
   --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3);
@@ -141,31 +141,38 @@ body.plochy .dock :is(.dock-rule,.zar,.well-round) { display:none; }
 body.plochy .s-prehled .pr-obal { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; }
 body.plochy .s-prehled .pr-hlava { grid-column:1/-1; margin:0 0 4px; flex-wrap:wrap; gap:16px; }
 body.plochy .s-prehled .pr-hlava > div { flex:1 0 180px; min-width:0; }
-body.plochy .s-prehled .pr-titulek { font-size:36px; line-height:52px; letter-spacing:-.04em; font-weight:650; }
-body.plochy .s-prehled .pr-datum { font-size:14px; line-height:22px; }
+/* Nadpis Přehledu je nadpis obrazovky v konzoli, tedy Title 1 a T2.
+   Dřív 36 bodů, což je hodnota, kterou nepíše ani tabulka Large, ani
+   žádný token; 03-typography.md 4.1 dává T2 právě nadpisu obrazovky. */
+body.plochy .s-prehled .pr-titulek { font-size:var(--t2); line-height:var(--t2-lh); letter-spacing:var(--t2-ls); font-weight:650; }
+body.plochy .s-prehled .pr-datum { font-size:var(--t5); line-height:var(--t5-lh); }
 body.plochy .s-prehled :is(.pr-hero,.pr-outlook,.pr-agenda,.pr-tym,.pr-rok) { padding:28px; border-radius:var(--neu-radius-l); }
-body.plochy .s-prehled .pr-hero-cislo { font-size:52px; line-height:60px; letter-spacing:-.045em; }
-body.plochy .s-prehled .pr-hero-cislo .mena { font-size:16px; }
+/* Hlavní číslo Přehledu je Large Title, tedy T1. Dřív 52 bodů se
+   sazbou 60 a prokladem -0.045em, což je hodnota mimo každou stupnici.
+   03-typography.md 4.1 přiřazuje T1 hlavnímu číslu Cash, Přehledu a
+   Zakázek, a tabulka Large mu dává 34 bodů a proklad 41. */
+body.plochy .s-prehled .pr-hero-cislo { font-size:var(--t1); line-height:var(--t1-lh); letter-spacing:var(--t1-ls); }
+body.plochy .s-prehled .pr-hero-cislo .mena { font-size:var(--t4); }
 body.plochy .s-prehled .pr-hero-hlavni { border-radius:0 !important; }
 body.plochy .s-prehled .pr-hero-vedlejsi { display:flex; flex-direction:column; gap:18px; margin-top:24px; }
 body.plochy .s-prehled .pr-hero-mensi { padding:0; }
-body.plochy .s-prehled .pr-hero-hodnota { font-size:28px; line-height:36px; }
+body.plochy .s-prehled .pr-hero-hodnota { font-size:var(--t2); line-height:var(--t2-lh); }
 .pr-caption { display:flex; align-items:center; gap:10px; }
 .pr-icon { flex:none; }
 .pr-chart { margin-top:24px; min-width:0; }
 .pr-chart svg { width:100%; display:block; overflow:visible; }
 .pr-bars { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:24px; padding:24px 24px 14px; border-radius:18px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; }
-.pr-bar-column { min-width:0; text-align:center; font-size:12px; color:var(--neu-ink-2); }
+.pr-bar-column { min-width:0; text-align:center; font-size:var(--t6); color:var(--neu-ink-2); }
 .pr-bar-track { height:172px; display:flex; align-items:flex-end; justify-content:center; margin-bottom:12px; border-bottom:1px solid var(--surface-line); }
 .pr-bar-track i { display:block; width:55%; max-width:46px; border-radius:7px 7px 0 0; background:var(--neu-ink); }
 .pr-bar-track i.negative { background:repeating-linear-gradient(135deg,var(--neu-ink) 0 3px,var(--neu-well) 3px 6px); }
-.pr-chart-note { font-size:12px; line-height:20px; color:var(--neu-ink-2); }
+.pr-chart-note { font-size:var(--t6); line-height:var(--t6-lh); color:var(--neu-ink-2); }
 .pr-line-chart { height:142px; }
 .pr-chart-grid { fill:none; stroke:var(--surface-line); vector-effect:non-scaling-stroke; }
 .pr-chart-line { fill:none; stroke:var(--neu-ink); stroke-width:2.5; vector-effect:non-scaling-stroke; }
 .pr-chart-area { fill:var(--neu-ink); opacity:.12; }
-.pr-chart-axis { display:flex; justify-content:space-between; font-size:11px; color:var(--neu-ink-2); }
-.pr-values { font-size:12px; }
+.pr-chart-axis { display:flex; justify-content:space-between; font-size:var(--t6); color:var(--neu-ink-2); }
+.pr-values { font-size:var(--t6); }
 .pr-values summary { min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--neu-ink-2); }
 .pr-values summary::before {
   content:'';
@@ -182,20 +189,20 @@ body.plochy .s-prehled .pr-hero-hodnota { font-size:28px; line-height:36px; }
 .pr-values dl { margin:0; }
 .pr-values dl > div { display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid var(--surface-line); }
 .pr-values dd { margin:0; font-variant-numeric:tabular-nums; }
-.pr-chart-footer { display:flex; justify-content:space-between; gap:12px; font-size:12px; margin-top:14px; }
-.pr-text-link { color:var(--neu-ink); font-size:14px; min-height:44px; display:inline-flex; align-items:center; text-underline-offset:4px; }
+.pr-chart-footer { display:flex; justify-content:space-between; gap:12px; font-size:var(--t6); margin-top:14px; }
+.pr-text-link { color:var(--neu-ink); font-size:var(--t5); min-height:44px; display:inline-flex; align-items:center; text-underline-offset:4px; }
 .pr-chart-empty { min-height:140px; display:flex; flex-direction:column; justify-content:center; }
-.pr-chart-table { font-size:13px; margin-top:10px; }
+.pr-chart-table { font-size:var(--t5); margin-top:10px; }
 .pr-chart-table summary { min-height:44px; cursor:pointer; }
 .pr-chart-table table { width:100%; text-align:left; }
 .pr-chart-table td,.pr-chart-table th { padding:8px; border-bottom:1px solid var(--surface-line); }
 body.plochy .s-prehled .pr-mrizka { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
 body.plochy .s-prehled .pr-dlazdice { opacity:1; background:var(--neu-face); box-shadow:var(--neu-key) !important; min-height:94px; padding:18px; border-radius:22px; }
-body.plochy .s-prehled .pr-dlazdice .telo > span:first-child { font-size:15px; }
-body.plochy .s-prehled .pr-dlazdice .druhy { font-size:12px; color:var(--neu-ink-2); }
+body.plochy .s-prehled .pr-dlazdice .telo > span:first-child { font-size:var(--t5); }
+body.plochy .s-prehled .pr-dlazdice .druhy { font-size:var(--t6); color:var(--neu-ink-2); }
 .pr-week { display:grid; grid-template-columns:repeat(7,minmax(44px,1fr)); gap:8px; margin:20px 0; padding-block:6px; overflow-x:auto; overscroll-behavior-x:contain; }
-.pr-day { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:76px; border:0; border-radius:12px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; color:var(--neu-ink); font:inherit; font-size:12px; }
-.pr-day b { font-size:18px; font-weight:600; }
+.pr-day { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:76px; border:0; border-radius:12px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; color:var(--neu-ink); font:inherit; font-size:var(--t6); }
+.pr-day b { font-size:var(--t4); font-weight:600; }
 .pr-day.today { background:var(--neu-face); box-shadow:var(--neu-key) !important; }
 .pr-day .pr-day-dot { width:4px; height:4px; border-radius:50%; background:var(--neu-ink); }
 .pr-quicklinks { display:flex; flex-wrap:wrap; gap:8px 24px; }
@@ -208,21 +215,62 @@ body.plochy .s-nabidka .console-main { --console-pad:0px; background:transparent
 body.plochy .s-nabidka .console-aside { display:none; }
 body.plochy .s-nabidka .nabHlava { display:flex; align-items:center; justify-content:space-between; gap:20px; }
 body.plochy .s-nabidka .nabHlava > div { min-width:0; }
-body.plochy .s-nabidka .menu-eyebrow { display:block; margin-bottom:4px; color:var(--neu-ink-3); font-size:11px; line-height:16px; font-weight:650; letter-spacing:.14em; text-transform:uppercase; }
-body.plochy .s-nabidka .nabHlava > div > .lbl { margin:0; color:var(--neu-ink); font-size:30px; line-height:36px; font-weight:650; letter-spacing:-.035em; }
-body.plochy .s-nabidka .menu-pod { margin:6px 0 0; color:var(--neu-ink-2); font-size:13px; line-height:20px; }
+body.plochy .s-nabidka .menu-eyebrow { display:block; margin-bottom:4px; color:var(--neu-ink-3); font-size:var(--t6); line-height:var(--t6-lh); font-weight:650; letter-spacing:.14em; text-transform:uppercase; }
+/* Nadpis obrazovky v konzoli je Title 1, tedy T2. Dřív 30 bodů a
+   proklad -0.035em; to je hodnota, kterou nepíše ani Apple, ani token.
+   03-typography.md 4.1 přiřazuje T2 nadpisu modulu a nadpisu obrazovky
+   v konzoli. */
+body.plochy .s-nabidka .nabHlava > div > .lbl { margin:0; color:var(--neu-ink); font-size:var(--t2); line-height:var(--t2-lh); font-weight:650; letter-spacing:var(--t2-ls); }
+body.plochy .s-nabidka .menu-pod { margin:6px 0 0; color:var(--neu-ink-2); font-size:var(--t5); line-height:var(--t5-lh); }
 body.plochy .s-nabidka .menu-vzhled { flex:none; width:44px; min-width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; font-size:0; }
 body.plochy .s-nabidka .menu-vzhled::before { content:''; width:16px; height:16px; border:1.5px solid currentColor; border-radius:50%; box-shadow:inset -5px -3px 0 -3px currentColor; }
 body.app.plochy .s-nabidka .mods { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:24px 0 0; padding:12px; border:0; border-radius:30px; background:var(--neu-face) !important; box-shadow:var(--neu-out) !important; overflow:visible; isolation:isolate; }
 body.plochy .s-nabidka .menu-skupina { min-width:0; padding:4px; border:0; }
-body.plochy .s-nabidka .menu-skupina-nazev { position:relative; z-index:2; margin:0; padding:8px 10px 6px; color:var(--neu-ink-3); font-size:11px; line-height:16px; font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
+body.plochy .s-nabidka .menu-skupina-nazev { position:relative; z-index:2; margin:0; padding:8px 10px 6px; color:var(--neu-ink-3); font-size:var(--t6); line-height:var(--t6-lh); font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
 body.plochy .s-nabidka .menu-radky { position:relative; z-index:1; display:flex; flex-direction:column; }
 body.plochy .s-nabidka .mod { position:relative; z-index:1; min-width:0; width:100%; appearance:none; padding:0; border:0; background:transparent !important; color:var(--neu-ink); font:inherit; }
 body.app.plochy .s-nabidka .mod .q-polozka { width:100%; height:52px; min-height:52px; flex-direction:row; justify-content:flex-start; gap:14px; padding:8px 12px; border:0; border-radius:14px; background:transparent !important; box-shadow:none !important; translate:none !important; transform:none !important; }
-body.app.plochy .s-nabidka .mod:is(:hover,:focus-visible) .q-polozka { background:color-mix(in srgb,var(--neu-selected) 55%,transparent) !important; }
-body.app.plochy .s-nabidka .mod.je-aktualni .q-polozka { color:var(--neu-focus); border-radius:10px; background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; box-shadow:none !important; }
+/* VYPLN OBAVA STAVU JE Z MATERIALOVEHO SLOVNIKU, NE SIJI KRESLI
+   SUDASTKA. Brana materialu, hlidka B
+   (preview/apple-gate-material.cjs), propise kazdou plochu v .stage,
+   ktera ma kryti pozadi 0,03 a vice, jejiz vypisana barva neni v
+   osmi --mat-* slovniku. Zmereno 30. zari 2026: cttyri mereni
+   span.q-polozka, barva color(srgb 0.113725 0.156863 0.203922 / 0.14)
+   ve dni a color(srgb 0.952941 0.964706 0.976471 / 0.14) v noci.
+
+   KTERA Z DVOU RUZYCH VYPLNI TO BYLO. Neni to --neu-selected, jak se zda
+   zadani: rgba(69,88,108,.11) smichane na 55 % s pruhlednou dava
+   kryti 0,0605 a odtin 0,270588 0,345098 0,423529. Mereni ma odtin
+   0,113725 0,156863 0,203922, tedy presne --neu-ink, a kryti 0,14,
+   tedy presne color-mix(in srgb,var(--neu-ink) 14%,transparent).
+   Spadlo tedy druhe pravidlo, to s .je-aktualni; prvni je ve stejne
+   soucastce a ma stejnou vadu, takze se spravuji obe.
+
+   PODKLAD JE DESKA, NE POZADI OBRAZOVKY. .mods nesi --neu-face, tedy
+   gradient --neu-top 0 %, --neu-povrch 46 %, --neu-bottom 100 % po
+   145 stupnich z leveho horniho do pravniho dolniho rohu. Vypeln se
+   sklada s timto gradientem, ne s barvou stranky, takze pomer byl
+   spocitan pro vsechny tri zastavky a za nejhorsi se vezme ta, ktera
+   je pro dany text nejmene vhodná. WCAG 2.2, relativni svetlost
+   L = 0,2126 R + 0,7152 G + 0,0722 B s kazdym kanalem linearizovanym
+   (c/12,92 do 0,04045, jinak ((c + 0,055)/1,055)^2,4) a pomer
+   (L1 + 0,05)/(L2 + 0,05).
+
+   PROČ FILL-1 NA NAJEZD A FILL-2 NA DOSEDLOU. U :hover a :focus-visible
+   neni jiny nosic stavu nez vypeln, a ten proto bere nejsilnejsi z
+   trojice. Dosedla polozka ma nosice tri: vypeln, barvu popisku
+   (--neu-focus misto --neu-ink) a vahu 650 (pravidlo .lbl nize), a jeji
+   text je jediny v teto soucastce, ktery neni --neu-ink. Proto ma
+   --mat-fill-2: na nejtmavsi zastavce desky ve dni drzi --neu-focus na
+   4,63:1, zatimco --mat-fill-1 by tam dal 4,40:1, tedy pod latkou
+   4,5:1. Je to jedine prirazeni z tech dvou tokenu, ktere drzi kazdy
+   mereny pomer nad latkou v obou kuzich. Dnesni vypeln na dosedle
+   polozce dava v te same kuzi 3,94:1, takze se pomer zlepsil.
+   Staticky, brana neinvokovana. */
+body.app.plochy .s-nabidka .mod:is(:hover,:focus-visible) .q-polozka { background:var(--mat-fill-1) !important; }
+body.app.plochy .s-nabidka .mod.je-aktualni .q-polozka { color:var(--neu-focus); border-radius:10px; background:var(--mat-fill-2) !important; box-shadow:none !important; }
 body.app.plochy .s-nabidka .mod.je-aktualni .q-polozka::before { content:none; }
-body.app.plochy .s-nabidka .mod .lbl { color:inherit !important; font-size:14px; line-height:20px; font-weight:520; letter-spacing:0; text-align:left; text-shadow:none !important; }
+body.app.plochy .s-nabidka .mod .lbl { color:inherit !important; font-size:var(--t5); line-height:var(--t5-lh); font-weight:520; letter-spacing:0; text-align:left; text-shadow:none !important; }
 body.app.plochy .s-nabidka .mod.je-aktualni .lbl { color:inherit !important; font-weight:650; }
 body.app.plochy .s-nabidka .mod .telo { min-width:0; flex:1; }
 body.app.plochy .s-nabidka .mod .znak { margin:0; flex:0 0 24px; min-width:24px; height:24px; }
@@ -249,10 +297,40 @@ body.plochy .phone-slot .dock .slots .slot { min-width:0; width:100%; padding:5p
 body.plochy .phone-slot .dock .hole { width:64px; }
 @media (max-width:899px) {
   /* Screen padding is zero: the scrolling stage owns all four safe areas.
-     The dock covers 100px plus the bottom inset; 108px leaves 8px for focus. */
+     The dock covers 100px plus the bottom inset; 120px leaves 8px for
+     focus. The bottom number is now written as the two things it is
+     made of: the measured 76px dock height plus the 44px touch target
+     (02-layout.md 4.7). The side number is --okraj, so the content
+     edge and the dock edge are the same value and cannot drift apart
+     again; they were 20 and 16 before, a 4px mismatch, and from 600 up
+     it was 20 against 24 the other way round. */
   body.app.plochy .view > .screen > .stage {
-    padding:calc(24px + var(--sa-t)) calc(20px + var(--sa-r)) calc(120px + var(--sa-b)) calc(20px + var(--sa-l)) !important;
-    scroll-padding-block:calc(24px + var(--sa-t)) calc(108px + var(--sa-b));
+    padding:calc(24px + var(--sa-t)) calc(var(--okraj) + var(--sa-r)) calc(76px + 44px + var(--sa-b)) calc(var(--okraj) + var(--sa-l)) !important;
+    /* ROLOVACI VYPLN ZDOLA JE TOTÉZ CO OBSAHOVA, A BYLA O 12 NIŽŠÍ.
+       Dvě vlastnosti, na které se brá console-design ptá, jsou právě
+       padding-bottom a scroll-padding-bottom stage, a obě musí
+       být aspoň o 8 bodů větší, než kolik lišta zakrývá, což se
+       měří jako spodní hrana stage minus horní hrana lišty
+       (preview/console-design-test.js:131). Naměřeno 30. září 2026,
+       dump scratchpad/prime-design-nav/built-measurements.json:
+         402 zakazky  padding 154  rolovaci 142  zakryto 135,1875
+         874 zakazky  padding 141  rolovaci 129  zakryto 122,1875
+       Padding procházel, rolovací výplň ne, chybělo jí 1,1875 bodu.
+
+       PROČ BYLA O 12 NIŽŠÍ. Sto osm ve slovníku předpokládá lištu
+       přesně vysokou 76, jak ji píše min-height na pravidle níž, a
+       přičítal k tomu 24 vzduchu a 8 rezervy. Deska ale roste s
+       obsahem: na Zakázkách vyšla 77,1875, takže odhad výšky lišty
+       nestačil. Nových 120 je číslo, které už na řádku nad nese
+       padding-bottom, takže obě vlastnosti nemohou rozejít a čtenář
+       nemusí hledat, kterou z nich autor myslel. Rezerva proti
+       dnešní je 10,8125 bodu, stejná, jakou měla výplň obsahová.
+
+       ODSTIN SE NEMENI. Rolovací výplň nesmírá plochu, jen posouvá,
+       kam prohlížeč zarovná zazočený prvek, a větší hodnota ten
+       prvek jen zvedne, takže podmínku "poslední cíl menu zůstává
+       nad lištou" (tamtéž, řádek 139) může jen splnit snáze. */
+    scroll-padding-block:calc(24px + var(--sa-t)) calc(120px + var(--sa-b));
   }
   body.app.plochy .view > .screen > .dock { padding:8px 10px; min-height:76px; }
   body.app.plochy .dock .slots { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px minmax(0,1fr) minmax(0,1fr); gap:4px; width:100%; align-items:center; padding:0; }
@@ -265,19 +343,36 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .medallion:is(:active,.stisk) { scale:.96; transition-duration:80ms; box-shadow:var(--neu-in) !important; }
 }
 @media (min-width:900px) {
-  /* Rail je fixni (vlevo, 264px), takze sedi NAD obsahem. Aby neprekryval
-     zadnou sekci, dostava cely .screen garantovany levy odsazeni o sirku
-     railu: content nikdy nezacina pod nim. Rail sam je fixed, takze
-     odsazeni provedna ignoruje. */
-  body.app.plochy .view > .screen { padding:0 0 0 264px !important; }
-  body.app.plochy .view > .screen > .dock { position:fixed; top:0; left:0; right:auto; bottom:0; width:264px; height:100vh; padding:16px 12px; border-radius:0; overflow-y:auto; scroll-padding-block:8px; z-index:30; box-sizing:border-box; }
+  /* Rail je fixni (vlevo), takze sedi NAD obsahem. Aby neprekryval zadnou
+     sekci, dostava cely .screen garantovany levy odsazeni o sirku railu:
+     content nikdy nezacina pod nim. Rail sam je fixed, takze odsazeni
+     provedna ignoruje.
+
+     SIRKA JEDNOU, NE DVAKRAT. Drevni stav mel 240 bodu do 1279 a 264
+     bodu doprava a pravy okraj o 16. Sirokost se nyni cte z --lis
+     (preview/app.css) a je jedna: 264. Je to ta, na kterou je dnes
+     postavena lista na 1280 a vys, takze se na uzsim pasmu neni nic
+     uzsi, jen se to neposune.
+
+     VZDUCH. Dvanact bodu shora, zleva i zdola. Tahle cast opravy z
+     2. zari 2026 stala v preview/app.css a nevykreslila se nikdy:
+     tam mela ctiri tridy a jeden prvek, tady je pet trid a dva prvky,
+     jen se presunula tam, kde vyhrava, a cte se z --lis-vzduch.
+     Height auto s top i bottom zadanymi dava vysku okna minus 24, tedy
+     na 900 vysokem okne 876, coz je presne to, co puvodni oprava
+     slibovala. Rady radius prevzima --r-sklo, stejne radej jako dialog
+     a plachta (preview/app.css, .sheet.plocha), aby kor nerostl s kuzi.
+     sidebars#Best-practices: "sidebars can float above content in the
+     Liquid Glass layer". */
+  body.app.plochy .view > .screen { padding:0 var(--sa-r) 0 calc(var(--lis) + var(--sa-l)) !important; }
+  body.app.plochy .view > .screen > .dock { position:fixed; top:calc(var(--lis-vzduch) + var(--sa-t)); left:calc(var(--lis-vzduch) + var(--sa-l)); right:auto; bottom:calc(var(--lis-vzduch) + var(--sa-b)); width:calc(var(--lis) - var(--lis-vzduch)); height:auto; padding:12px; border-radius:var(--r-sklo); overflow-y:auto; scroll-padding-block:8px; z-index:30; box-sizing:border-box; }
   /* Auto height keeps the rail's bottom padding after a long list; fixed
      100% let overflow clip the final row and its focus ring at the viewport. */
   body.app.plochy .dock .bok { display:flex; flex-direction:column; height:auto; gap:4px; overflow:visible; }
   .console-toolbar { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:10px; flex:none; }
   body.app.plochy .dock .bok-znak { display:flex; align-items:center; gap:12px; margin:0 0 4px; padding:0; font-size:23px; line-height:24px; letter-spacing:-.04em; color:var(--neu-ink); text-decoration:none; }
   .console-emblem { display:flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:14px; background-color:var(--neu-povrch); background-image:var(--logo-svg),var(--neu-face); background-position:center,center; background-repeat:no-repeat,no-repeat; background-size:32px 32px,100% 100%; box-shadow:var(--neu-key) !important; }
-  .console-toolbar small { display:block; font-size:11px; line-height:16px; font-weight:400; letter-spacing:0; color:var(--neu-ink-2); }
+  .console-toolbar small { display:block; font-size:var(--t6); line-height:var(--t6-lh); font-weight:400; letter-spacing:0; color:var(--neu-ink-2); }
   .console-tools { display:flex; flex-direction:column; gap:8px; align-items:stretch; }
   body.app.plochy .dock .bok-povel { width:auto; margin:0; min-height:40px; }
   body.app.plochy .dock .q-ucet { width:auto; flex:none; margin:0; }
@@ -286,15 +381,25 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.app.plochy .dock .slots { display:flex; flex-direction:column; gap:2px; width:100%; padding:0; overflow:visible; }
   body.app.plochy .dock .slots .bok-p { display:flex; flex-direction:row; justify-content:flex-start; align-items:center; gap:10px; min-width:0; width:100%; height:46px; min-height:46px; margin:0; padding:0 8px; border:0; border-radius:10px; color:var(--neu-ink-2); background:transparent !important; box-shadow:none !important; }
   body.app.plochy .dock .slots .bok-p svg { width:20px; height:20px; flex:none; color:inherit; stroke:currentColor; }
-  body.app.plochy .dock .slots .bok-p .nm { font-size:13px; line-height:20px; letter-spacing:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; font-weight:550; }
+  body.app.plochy .dock .slots .bok-p .nm { font-size:var(--t5); line-height:var(--t5-lh); letter-spacing:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; font-weight:550; }
   body.app.plochy .dock .slots .bok-p.on,
   body.app.plochy .dock .slots .bok-p[aria-current="page"] { color:var(--neu-focus); background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; box-shadow:none !important; }
   body.app.plochy .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
-  body.app.plochy .view > .screen:has(> .dock) > .stage { padding:28px 40px 32px !important; height:100dvh; scroll-padding-block:28px 32px; }
+  /* SLOUPEC OBSAHU JE OMEZENY A VYSTREDENY, OKRAJ SI Z NEJ OVDOCI.
+     Pred timto padem plocha nesla 28/40/32 a od 900 do 1279 jinou sadu
+     24/24/28, takze pet obrazovek z jedenacti melo jiny okraj nez zbytek
+     a vsechny bez vyznamu. Vzorec je stejny jako v preview/app.css:
+     kde je plocha uzsi nez sloupec plus dva okraje, vyhraje okraj; kde je
+     sirsi, vyhraje vystredeni. Hranice prepnuti vychazi 264 plus 24
+     plus 858 plus 24, tedy 1170 bodu okna, a je to vypocet ze tri
+     zapsanych hodnot, ne novy zlom. layout#Grids: "Use consistent
+     spacing." */
+  body.app.plochy .view > .screen:has(> .dock) > .stage { padding:28px max(var(--okraj),calc((100% - var(--sloupec)) / 2)) 32px !important; height:100dvh; scroll-padding-block:28px 32px; }
   /* Stable gutters on both sides keep every CRM panel centered while a
-     native scrollbar is present. The 24px padding plus the 16px gutter
-     preserves the same 40px optical margin as the other workspaces. */
-  body.app.plochy .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:24px !important; scrollbar-gutter:stable both-edges; }
+     native scrollbar is present. The gutter is kept, the separate 24px
+     padding is not: five screens used to have a different edge from
+     the rest and the formula gives them the same one. */
+  body.app.plochy .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:max(var(--okraj),calc((100% - var(--sloupec)) / 2)) !important; scrollbar-gutter:stable both-edges; }
   body.app.plochy .view > .screen:not(:has(> .dock)) > .stage { padding:60px max(28px,calc((100% - 640px)/2)) !important; }
   body.app.plochy .view > .screen.s-knihovna:not(:has(> .dock)) > .stage { padding-inline:max(40px,calc((100% - 1280px)/2)) !important; }
   /* Report tabs need 286px plus 48px of aside padding. The old 280px
@@ -310,14 +415,14 @@ body.plochy .phone-slot .dock .hole { width:64px; }
   body.plochy .s-nabidka .mods { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 @media (min-width:900px) and (max-width:1279px) {
-  /* Reserve the same 240px as the rail, not the wide layout's 264px. */
-  body.app.plochy .view > .screen { padding-left:240px !important; }
-  body.app.plochy .view > .screen > .dock { height:100vh; width:240px; padding:12px; }
-  body.app.plochy .dock .bok { gap:4px; }
+  /* Zbylo tu pet pravidel, z toho tri byla mrtve. Sirku listy, jeji
+     padding a levy odsazeni plochy uz nese --lis z preview/app.css,
+     takze padeset sedm listu konci na 1279 neni vyjimka, ktera se lisi
+     sirkou, ale je to posledni pasmo predtym nez se plocha zacne
+     vystredovat. Radek listu ma v obou pasmech stejne odsazeni, protoze
+     uz neni uzsi. Zbytek pasma je skutecne jine: dve drahy vedle sebe
+     misto tri a mensi bok, protoze je plocha uzsi. */
   body.app.plochy .dock .console-toolbar { min-height:40px; }
-  body.app.plochy .dock .slots { gap:2px; padding:0; }
-  body.app.plochy .dock .slots .bok-p { gap:8px; padding:0 6px; }
-  body.app.plochy .view > .screen:has(> .dock) > .stage { padding:24px 24px 28px !important; scroll-padding-block:24px 28px; }
   .console-layout { grid-template-columns:minmax(0,1fr) minmax(230px,.42fr); gap:20px; }
   .console-tools .bok-povel { max-width:none; }
   body.plochy .s-prehled .pr-obal { grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr); }
