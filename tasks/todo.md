@@ -2859,6 +2859,16 @@ TYPICKOU CHYBU PRŮHLEDNÉHO MATERIÁLU:**
    denní tón `rgb(213, 219, 226)`. Třída kůže leží na těle, takže noční
    tón musí být na kořeni přes `:root:has(> body.skin-noc)`.
 
+**JEDNA VĚC, KTEROU JSEM UDĚLAL ŠPATNĚ, A JE ZAPSANÁ, NE SCHOVANÁ.**
+Do commitu `02baa41` se dostaly i tři cizí fragmenty obrazovek,
+`preview/screens/04-zakazky.html`, `05-zakazka.html` a `22-data.html`,
+protože jsem do stagingu hodil celý `preview/screens/` a ne jen
+`35-knihovna.html`, který jsem chtěl smazat. **Jejich změny nejsou
+moje a nepatří k popisu toho commitu.** V repu byly už předtím, necommitnute
+a cizí, a D27 se jich netýká. Změny nebyly vráceny, protože by to byli
+cizí změny; zapsáno je to tady, aby to nebylo překvapení při čtení
+historie.
+
 ### Co z tohoto oddilu nejde tvrdit
 
 1. **Že je vlna zelená.** Spuštěny byly `material` a `layer`, dvakrát
