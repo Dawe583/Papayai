@@ -171,7 +171,7 @@ const ZMER = (vstup) => {
        brána by pak přestala počítat něco jiného, než si myslí. Laťka
        4,5:1 u stavových zůstává v `preview/check.js`, která je měří na
        vykreslených pixelech. */
-    if (kryci(pozadi) >= 0.03 && !slovnik.has(pozadi) && !STAVOVA_VYPLN[znacka(el)]) {
+    if (kryci(pozadi) >= 0.03 && !slovnik.has(pozadi) && !vstup.stavova[znacka(el)]) {
       mimo.push({ znacka: znacka(el), pozadi: pozadi });
     }
   }
@@ -247,7 +247,7 @@ const KONTROLA = (vstup) => {
 
   const { b, p, pohledy, ARG, chyby } = await J.otevri();
   const cile = J.vyber(pohledy, jenPohled);
-  const vstup = { materialy: MATERIALY, ctyri: CTYRI, arg: ARG };
+  const vstup = { materialy: MATERIALY, ctyri: CTYRI, stavova: STAVOVA_VYPLN, arg: ARG };
 
   const kontrola = await p.evaluate(KONTROLA, vstup);
   const slovnik = new Set(await p.evaluate(v => v.map(t =>

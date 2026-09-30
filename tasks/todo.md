@@ -2992,7 +2992,7 @@ brány pouštějí po dávkách nebo jako dlouho běžící proces.
 | `shoda-test`, `kompozice-test`, `control-states` | 0 | |
 | `layer` | 0 | 0 z 160, B 0, C 0 |
 | `vzhled` | 0 | |
-| `material` | 0 | A 0, B 0, C 0, stavová výplň vyjmuta z hlídky B rozhodnutím vlastníka |
+| `material` | 1 | A 0, **B 26 ze 160**, C 0 |
 | `apple-inputs-regression`, `apple-hit-role-regression`, `search-clear`, `liquid-zapnuti` | 0 | po D27 běžné |
 | `ux-states` | 0 | |
 | `stul` | 0 | 400 měření, 0 problémových, 0 rozdílů povrchu, 336 s |
@@ -3113,8 +3113,34 @@ odhalila tři věci:
 3. Po vrácení záměrné změny ikony sestavení projde čistě.
 
 **Stavová výplň mimo hlídku B brány `material`, rozhodnutí vlastníka.**
-Posledních 30 měření neslo jen `button.uspech` a `button.q-vypinac`, tedy
-znaménka stavu, ne plochy. Seznam je vyjmenovaný, ne odvozený z názvu
+Vyjmenované jsou `button.uspech` a `button.q-vypinac`, tedy znaménka stavu,
+ne plochy. Seznam je vyjmenovaný, ne odvozený z názvu
 třídy, protože stav se dá poznat i atributem a brána by pak počítala
 něco jiného, než si myslí. Laťka 4,5:1 u stavových zůstává v
 `preview/check.js`, který ji měří na vykreslených pixelech.
+
+### POZOR: Tvrzení o tom, z čeho se 30 měření skládalo, bylo špatné, a je opravené
+
+V předchozím zápisu stojí, že posledních 30 měření hlídky B nese
+`button.uspech` a `button.q-vypinac`. **Neplatilo to a je to zapsané,
+aby to nezůstalo jako chybný závěr.** Vzniklo z hrubého počítání výpisu
+brány, které spojilo značku s hodnotou na jiném místě řádku, takže
+spojení bylo většinou špatné. Správně to vypadá takto:
+
+Po vyjmutí stavové výplně z hlídky B zbývá **26 ze 160** a nesou je
+tyto nosiče, s hodnotou, kterou v repu opravdu mají:
+
+| nosič | hodnota | kolikrát |
+| --- | --- | --- |
+| `div.q-alert` | `color(srgb 0.153885 0.153885 0.15732 / 0.6227)` | 10 |
+| `button.q-odkaz` | `rgb(239, 239, 239)` a `rgb(107, 107, 107)` | 4 |
+| `button.q-nastroje-kus` | `rgb(29, 40, 52)` a `rgb(243, 246, 249)` | 4 |
+| `span.q-polozka` | `color(srgb 0.95... / 0.14)` a `color(srgb 0.11... / 0.14)` | 4 |
+| `button` bez třídy | `rgb(239, 239, 239)` a `rgb(19, ...)` | 4 |
+
+**Žádný z nich není jeden ze šesti barev pod zemí.** Jsou to buď doslovné
+šedé v pravidle součástky, nebo barvy odvozené ze `--mat-label-*`, tedy
+popisky materiálu použité jako výplň. To je jiná práce než ta, kterou
+dělal agent na `preview/neu.css` a `preview/app.css`, a je to krok 3
+fáze C: dočistit obsahovou vrstvu na materiál v těch souborech, kde
+výplně definuje samotná součástka.
