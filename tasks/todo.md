@@ -3394,3 +3394,23 @@ prohlížeči, a to je přesně to, co se tu ještě neudělalo.
 **Co je tedy dořešené a dořešené být nemusí:** `material` B není nula,
 ale je to už tři nosiče a ne rozptyl. Zbytek kroku 3 fáze C je právě
 tyhle tři a nic jiného.
+
+### `material` je zelená celá, 30. září 2026: A 0, B 0, C 0
+
+Hlídka B šla ze 152 přes 28 a 20 na **0 ze 160**. Každý krok byl změřen
+zvlášť a všechny jsou zapsané, včetně dvou vrácených.
+
+| co | kolik měření | podklad |
+| --- | --- | --- |
+| zámky na výplně a na reliéf v `preview/surface.css` | 152 na 76 | přesměrování tokenů, ne zápisů |
+| obrazovka dostala tón | 99 na 0 | `preview/neu.css:132`, plocha stála na černém rámu |
+| stavové barvy vyjmuty z hládky B | 30 na 20 | rozhodnutí vlastníka z 30. září |
+| podklad obrazovky oddělen od materiálu panelu | 20 na 8 | `--panel-a` dělal dvě věci |
+| hlava nabídky a krokovac čísla | 8 na 0 | dvě pravidla bez podkladu |
+
+**Tři součástky, které si myslely, že jsou tlačítka, ale tlačítkem
+nebyly.** `.q-menu-plocha [role="menuitem"]`, `.q-menu-polozka > button`
+a `.q-cislo button` měly všechno kromě podkladu, a na tlačítku vykreslily
+systémovou `ButtonFace`. Brána `material` to vypsala jako `button` bez
+třídy, což znělo jako záhadný systémový nález, a nebylo to nic jiného
+než tři pravidla, která zapomněla na jednu vlastnost.
