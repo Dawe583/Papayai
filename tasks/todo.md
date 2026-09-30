@@ -2642,6 +2642,44 @@ to vlastnikovi.
    pod latkou a na 5 mackani, a zmereno s vypnutymi zámky je tam ted
    zustal. Regresi dnesni vlny v tom nevidim, ale opravu taky nevidim.
 
+### Manifest po dávkách, 30. září 2026, co bylo spuštěno a co ne
+
+Manifest má 90 bran a jeden celý běh trvá déle než 250 sekund na jeden
+příkaz, takže běží po dávkách. Zapsáno je to, co skutečně doběhlo.
+
+| dávka | brány | výsledek |
+| --- | --- | --- |
+| rychlá, bez prohlížeče | 38 bran | **37 zelených**, `store` 1 nález z 27 |
+| Apple a vzhled | `material`, `layer`, `elevace`, `vzhled`, `check` | `material` B 124, `elevace` 0, `layer` 4/0/0, `vzhled` 1, `check` 99 |
+| rytmus | `mezery` | **1**, zbytek dávky se nespustil |
+
+**`store` je červený na jednom nálezu ze 27** (`ios/Papayai/store.py`) a
+nesouvisí s CSS. `build` a `fikce` jsou zelené, `fikce` hlásí nula
+vymyšlených záznamů, což je oproti zápisu z 29. září jiný stav, než byl
+v repu tenkrát.
+
+**`mezery` je červený na využití šířky proti zapsanému snímku**, ne na
+dírách a ne na přetečení: na 402 i 1440 i 1920 je největší souvislé
+prázdno 48 bodů, přetečení celkem 0 a ořezů 3 jen na `New job`. Proti
+snímku kleslo využití, nejvíc na `Inbox` 84,5 na 80,3 a na `Jobs` 94,5 na
+93,0. **Tohle není přiřazeno dnešní vlně a není to prokázané.** Dnešní
+změny mění barvu a stín, ne šířku a ne rozestupy, takže je pravděpodobné,
+ že prislo z cizich změn v `preview/app.css` a `preview/console.css`,
+ které v pracovním stromi leží necommitnuté. **Ablace nebyla provedena**,
+ protože brána běží 199 sekund a vlnu už nezavřela. Kdo to bude
+uzavírat, má pustit `mezery` s `MEZERY_ZNOVU` přesně podle postupu v
+hlavičce toho souboru, jinak si zapíše cizí rozbití jako vlastní normu.
+
+**Nespusteno zůstalo 46 bran:** `projdi`, `shoda`, `shoda-skeu`, `skeu`,
+`grafy`, `soucastky`, `shoda-test`, `kompozice-test`, `kompozice-motion`,
+`control-states`, `console-design`, `ux-states`, `pretek`,
+`sklo-na-skle`, `prominence`, `hit`, `role`, `liquid-zapnuti`, `stul`,
+`kompozice`, `gsc-ui`, `lautomation-browser`, `apple-hit-role-regression`,
+`search-clear`, pět bran `seo-public`, devět bran `li-*`,
+`migrace-pg`, `li-worker-contract`, `retired-edge` a
+`li-discovery-sestaveni`. **Žádná z nich dnes neprošla, to se nesmí číst
+jako zelená.**
+
 ### Co z tohoto oddilu nejde tvrdit
 
 1. **Že je vlna zelená.** Spuštěny byly `material` a `layer`, dvakrát
