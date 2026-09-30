@@ -2979,6 +2979,43 @@ měření**, a k jeho ověření je potřeba skript, který přečte alfa kanál
 souboru a v `Assets.xcassets` je přesně to, co říká: jeden iOS
 univerzální 1024, deset mac slotů, žádný Icon Composer, žádná vrstva.
 
+### Měření po D27, 30. září 2026, co je zelené a co ne
+
+Jeden běh manifestu trvá déle než 250 sekund na jeden příkaz, takže se
+brány pouštějí po dávkách nebo jako dlouho běžící proces.
+
+| brána | stav | poznámka |
+| --- | --- | --- |
+| `runner`, `build`, `fikce` | 0 | 40 obrazovek, 0 vymyšlených záznamů |
+| `elevace`, `grafy`, `soucastky` | 0 | |
+| `shoda` | 0 | 126 s |
+| `shoda-test`, `kompozice-test`, `control-states` | 0 | |
+| `layer` | 0 | 0 z 160, B 0, C 0 |
+| `vzhled` | 0 | |
+| `material` | 1 | A 0, **B 34 ze 160**, C 0 |
+| `apple-inputs-regression`, `apple-hit-role-regression`, `search-clear`, `liquid-zapnuti` | 0 | po D27 běžné |
+| `ux-states` | 0 | |
+| `stul` | 0 | 400 měření, 0 problémových, 0 rozdílů povrchu, 336 s |
+| `console-design` | 1 | `402 zakazky` a `874 zakazky`: "content and scroll inset clear floating dock" |
+| `kompozice` | 1 | viz níže |
+| `check` | 1 | 99 textů pod laťkou, před dnešní vlnou |
+| `mezery` | 1 | využití šířky proti snímku, neprokázáno |
+| `skeu` | 1 | `Page crashed` / `Target closed` na `preview/skeu-test.js:247`, dvakrát |
+| `store` | 1 | 1 nález ze 27 v `ios/Papayai/store.py` |
+| `projdi` | 0 | 27 obrazovek, 64 ukonu, selhalo 0, chyb 0, potizi v prazdne appce 0 |
+
+**`kompozice` je červená na dvou pravidlech, která se zvedla na téměř
+každé obrazovce:** pravidlo `pism` (různé velikosti písma na obrazovce)
+šlo z 4 na 5 na Zakázkách a z 9 na 10 na Přehledu, a pravidlo `r4`
+(násobky čtyř v prokladu) z 4 na 6 na Zakázkách, z 8 na 9 na Přehledu a
+z 0 na 1 v Hlavní nabídce. **Oba posuny jsou systémové, plus jedna až
+dvě jednotky, ne jeden divoký nález.** Dnešní vlna mění barvu a stín,
+nikoli sazbu ani proklady, takže je to pravděpodobně cizí změna v pracovním
+stromi nebo stav, který je starší než rohatka. **Ablace nebyla provedena
+a rohatka nebyla přepsána**, protože rohatka je zapsaný měřený stav a
+přepsat ji ručně je přesně to, co oddíl "Zelený běh před sloučením není
+zelený běh po sloučení" v `tasks/todo.md` zakazuje.
+
 ### Co z tohoto oddilu nejde tvrdit
 
 1. **Že je vlna zelená.** Spuštěny byly `material` a `layer`, dvakrát
