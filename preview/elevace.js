@@ -136,7 +136,7 @@ const ELEVACE_SKEU = {
 };
 
 /* ŽEBŘÍK KŮŽE SURFACE, NOC. Doslovná kopie týchž tokenů z bloku
-   "body.plochy.skin-noc, body.plochy .skin-noc" v preview/etalon.css.
+   "body:is(.skin-den,.skin-noc) .skin-noc" v preview/etalon.css.
 
    TÝŽ TVAR, JINÁ SÍLA: posun, rozostření i rozptyl jsou do posledního
    bodu shodné s ELEVACE_SKEU výš, mění se jen barvy a krytí. Bílý
@@ -188,8 +188,8 @@ function surfaceZebrik(selector, zebrik, noc) {
   zebrik.sk2sked = zebrik.sk2 + (noc ? ',inset 1px 0 0 rgba(0,0,0,0.45)' : ',inset 1px 0 0 rgba(17,24,39,0.14)');
   zebrik.skvhrana = zebrik.skv + (noc ? ',inset 0 0 0 1px rgba(255,255,255,0.45)' : ',inset 0 0 0 1px rgba(17,24,39,0.62)');
 }
-surfaceZebrik('body.plochy {', ELEVACE_SKEU, false);
-surfaceZebrik('body.plochy.skin-noc {', ELEVACE_SKEU_NOC, true);
+surfaceZebrik('body:is(.skin-den,.skin-noc) {', ELEVACE_SKEU, false);
+surfaceZebrik('body:is(.skin-den,.skin-noc).skin-noc {', ELEVACE_SKEU_NOC, true);
 /* Console contract, explicitly approved by the 8 September rebuild.
    Four exact structural recipes use one upper-left light, with separate
    measured day/night colours. No generic multi-shadow exemption exists. */
@@ -281,7 +281,7 @@ const ELEVACE = Object.assign({}, ELEVACE_SKLO, ELEVACE_SKEU,
 // 11 receptu mimo puvodni zebrik. Limit se snizuje z 12 podle rohatky.
 const STROP_MIMO = 11;
 
-/* STROP RECEPTŮ MIMO ŽEBŘÍK PRO DRUHÝ VZHLED (body.plochy).
+/* STROP RECEPTŮ MIMO ŽEBŘÍK PRO DRUHÝ VZHLED (body:is(.skin-den,.skin-noc)).
 
    VLASTNÍ ČÍSLO, NE SDÍLENÉ, protože se měří jiný materiál. Sklo má
    pět stupňů MUI, skeuomorfismus sedm zápisů vlastních, a recepty mimo
@@ -342,7 +342,7 @@ const STROP_MIMO_SKEU = 2;
      sklo, Noc    9 receptů mimo žebřík
 
    Táž čísla vyšla nad sestavením S druhým vzhledem, do posledního
-   receptu shodně: skeuomorfní vrstva leží celá pod body.plochy, takže
+   receptu shodně: skeuomorfní vrstva leží celá pod kůží, takže
    do skla nepřidává nic.
 
    PROČ SE TEDY STROP_MIMO NEZVEDÁ. Protože by to zvedlo laťku i tam,
@@ -403,8 +403,8 @@ const ZMER_ELEVACE = (vstup) => {
     zkusebni.style.removeProperty('box-shadow');
     /* !important NA ZKUŠEBNÍM PRVKU, a je to nutnost, ne opatrnost.
        Prvek visí v document.body, takže na něj platí pravidla stránky,
-       a preview/pohyb.css nese ".plochy * { box-shadow: none
-       !important }". Ve druhém vzhledu (body.plochy) tedy obyčejný
+       a preview/pohyb.css nese "body:is(.skin-den,.skin-noc) * { box-shadow: none
+       !important }". Ve druhém vzhledu tedy obyčejný
        vložený styl prohrál a VŠECHNY stupně žebříku se znormalizovaly
        na "none": brána pak hlásila každý skeuomorfní recept jako recept
        mimo žebřík. Změřeno: pět receptů mimo z pěti použitých, tedy sto
@@ -696,12 +696,10 @@ async function brana() {
     : path.resolve(__dirname, '..');
   const adresa = 'file://' + path.join(koren, 'index.html');
 
-  /* Dva vzhledy krát dva skiny. Skin se měří taky, protože recept se
-     v Noci může lišit (karta si ve skle bere obrys místo stínu) a
-     recept, který nastane jen v jednom skinu, je pořád recept. */
+  /* Den a Noc mají standardní materiál v obsahu a sklo na ovládání. */
   const REZIMY = [
-    { jmeno: 'console, Den', trida: 'app skin-den plochy', zebrik: ELEVACE_SKEU, strop: STROP_MIMO_SKEU },
-    { jmeno: 'console, Noc', trida: 'app skin-noc plochy', zebrik: ELEVACE_SKEU_NOC, strop: STROP_MIMO_SKEU }
+    { jmeno: 'sklo, Den', trida: 'app skin-den liquid', zebrik: ELEVACE, strop: STROP_MIMO },
+    { jmeno: 'sklo, Noc', trida: 'app skin-noc liquid', zebrik: ELEVACE, strop: STROP_MIMO }
   ];
 
   const b = await chromium.launch();

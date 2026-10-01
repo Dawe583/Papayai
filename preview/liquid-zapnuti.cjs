@@ -32,7 +32,13 @@ async function stav(page) {
     const dock = document.querySelector('.view.on .dock') ||
                  document.querySelector('.q-dock') || document.querySelector('.dock');
     const d = dock ? getComputedStyle(dock) : null;
-    const fill = d ? d.getPropertyValue('--lg-glass-fill').trim() : '';
+    // --lg-glass-fill byl prejmenovan na --lg-regular (design-system.css,
+    // poznamka "DVOU VYPLNI BY BYLY DVE SKLA NAD SEBE"): jedna vyplne
+    // misto dvou, cislo 0,42 se nezmenilo. Kdyby tu zostalo stare
+    // jmeno, brana by cetla prazdno, alpha by vyselo null a padla by
+    // vety "vypeln skla musi byt pruhledna" nad vyplni, ktera v repu
+    // je a ma alpha 0,42.
+    const fill = d ? d.getPropertyValue('--lg-regular').trim() : '';
     // Průhlednost se hledá ve všech zápisech, které prohlížeč vrací:
     // `rgba(r, g, b, a)`, `rgb(r, g, b) / a` i devítimístný hex. Když se
     // přečte jen hex, `rgba(255,255,255,0.42)` vrátí null a kontrola
@@ -83,33 +89,33 @@ async function stav(page) {
   assert.ok(await hlava.count(), 'hlava harmoniky ' + panel + ' v Nastavení není');
   if ((await hlava.getAttribute('aria-expanded')) === 'false') await hlava.click();
   await prepinac.waitFor({ state: 'visible', timeout: 15000 });
-  assert.equal(await prepinac.getAttribute('aria-checked'), 'false',
-    'přepínač Liquid Glass musí být na začátku vypnutý');
+  assert.equal(await prepinac.getAttribute('aria-checked'), 'true',
+    'přepínač Liquid Glass musí být na začátku zapnutý');
 
   const pred = await stav(stranka);
-  assert.equal(pred.plochy, true, 'základ je neumorfismus: body musí mít plochy');
-  assert.equal(pred.liquid, false, 'Liquid Glass je vrstva navíc, ne základ');
-  assert.ok(pred.povrch, 'materiál neumorfismu musí být nastavený i bez Liquid Glass');
+  assert.equal(pred.plochy, false, 'výchozí kůže nesmí zapnout reliéf');
+  assert.equal(pred.liquid, true, 'Liquid Glass je výchozí vrstva');
+  assert.ok(pred.povrch, 'obsah musí mít vlastní materiál');
 
-  // --- zapnutí -----------------------------------------------------
+  // Vypnutí skla nechává obsahové materiály na místě.
   await prepinac.click();
-  await stranka.waitForFunction(() => document.body.classList.contains('liquid'),
-    null, { timeout: 5000 }).catch(() => assert.fail('po kliknutí nepřibyla třída liquid na body'));
+  await stranka.waitForFunction(() => !document.body.classList.contains('liquid'),
+    null, { timeout: 5000 }).catch(() => assert.fail('po kliknutí zůstala třída liquid na body'));
   await stranka.waitForTimeout(250);
 
   const po = await stav(stranka);
-  assert.equal(await prepinac.getAttribute('aria-checked'), 'true',
-    'přepínač má po kliknutí hlásit zapnutý stav');
-  assert.equal(po.plochy, true, 'neumorfismus nesmí Liquid Glass vypnout');
-  assert.equal(po.liquid, true, 'třída liquid musí na body být');
+  assert.equal(await prepinac.getAttribute('aria-checked'), 'false',
+    'přepínač má po kliknutí hlásit vypnutý stav');
+  assert.equal(po.plochy, false, 'vypnutí skla nesmí zapnout reliéf');
+  assert.equal(po.liquid, false, 'třída liquid musí z body zmizet');
 
   assert.ok(po.dock, 'dock musí v layoutu existovat, jinak se vrstva nemá kde ukázat');
   // Sklo je průhledná vrstva s rozostřením. Kdyby se změnil jen stín nebo
   // jen barva podkladu, přepínač by byl kosmetický a ne přepínač.
   assert.notEqual(po.dockBg, pred.dockBg,
     'podklad docku se musí při zapnutí skla změnit, jinak je vrstva mrtvá');
-  assert.ok(po.dockBlur && po.dockBlur !== 'none',
-    'dok musí mít backdrop-filter, jinak není vidět sklo, ale jen průhlednost. Naměřeno: ' + po.dockBlur);
+  assert.ok(pred.dockBlur && pred.dockBlur !== 'none',
+    'výchozí dok musí mít backdrop-filter. Naměřeno: ' + pred.dockBlur);
 
   // CO TATO BRÁNA OVĚŘUJE A CO NE.
   //
@@ -124,21 +130,21 @@ async function stav(page) {
   // a tvářila se zelená. Tvrzení o viditelnosti patří do
   // `preview/vzhled-test.js`, ne sem. Tady zůstává jen to, co se dá
   // změřit bez domýšlení: hodnoty, které prohlížeč spočítal.
-  assert.ok(po.dockAlpha !== null && po.dockAlpha < 0.85,
-    'výplň skla musí být průhledná, jinak pod ní nic není. Naměřeno alpha: ' + po.dockAlpha);
+  assert.ok(pred.dockAlpha !== null && pred.dockAlpha < 0.85,
+    'výplň skla musí být průhledná. Naměřeno alpha: ' + pred.dockAlpha);
 
-  // --- vypnutí -----------------------------------------------------
+  // Návrat skla musí obnovit původní výpočetní styl.
   await prepinac.click();
-  await stranka.waitForFunction(() => !document.body.classList.contains('liquid'),
-    null, { timeout: 5000 }).catch(() => assert.fail('třída liquid po druhém kliknutí zůstala na body'));
+  await stranka.waitForFunction(() => document.body.classList.contains('liquid'),
+    null, { timeout: 5000 }).catch(() => assert.fail('třída liquid se po druhém kliknutí nevrátila'));
   await stranka.waitForTimeout(250);
 
   const zpet = await stav(stranka);
-  assert.equal(zpet.liquid, false, 'po vypnutí nesmí třída liquid zůstat');
-  assert.equal(await prepinac.getAttribute('aria-checked'), 'false',
-    'přepínač má hlásit vypnutý stav');
+  assert.equal(zpet.liquid, true, 'po zapnutí se musí třída liquid vrátit');
+  assert.equal(await prepinac.getAttribute('aria-checked'), 'true',
+    'přepínač má hlásit zapnutý stav');
   assert.equal(zpet.povrch, pred.povrch,
-    'materiál se musí vrátit přesně na hodnotu před zapnutím');
+    'obsahový materiál se přepnutím skla nesmí změnit');
 
   // --- přežití volby ------------------------------------------------
   // `uloz()` v preview/data.js:1489-1504 odkládá zápis do localStorage o
@@ -149,7 +155,6 @@ async function stav(page) {
     if (!klic) return null;
     try { return JSON.parse(localStorage.getItem(klic)).liquid; } catch (e) { return null; }
   });
-  await prepinac.click();
   await stranka.waitForFunction(() => document.body.classList.contains('liquid'),
     null, { timeout: 5000 });
   await stranka.waitForFunction(() => {
@@ -170,8 +175,8 @@ async function stav(page) {
   const poReload = await stav(stranka);
   assert.equal(poReload.liquid, true,
     'zapnutá volba musí přežít reload, jinak je přepínač jen na jeden render');
-  assert.equal(poReload.plochy, true,
-    'ani po reloadu nesmí Liquid Glass vypnout neumorfismus');
+  assert.equal(poReload.plochy, false,
+    'ani po reloadu se nesmí vrátit reliéf');
   assert.equal(poReload.dockBlur && poReload.dockBlur !== 'none', true,
     'po reloadu musí být sklo na doku skutečně rozostřené, ne jen uložená hodnota');
 

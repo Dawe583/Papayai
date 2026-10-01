@@ -154,11 +154,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Do značek nesmí nic syrového. Jména lidí i účtů se píšou rukou
       a účet se může jmenovat po značce, kterou by prohlížeč vzal vážně. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   /** Den i s rokem. Report se dělá i za loňský měsíc a "August 7" bez
       roku by u něj tvrdilo něco jiného, než co se počítalo. Čárka před

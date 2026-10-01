@@ -37,7 +37,9 @@ function environment(vault) {
     }
   };
   vm.createContext(ctx);
-  for (const file of ['data.js','gh.js','ucet.js']) vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),ctx);
+  // esc.js stojí v sestavení úplně první a moduly si jeho esc jen
+  // půjčují, takže ho musí dostat i tenhle samostatný vm kontext.
+  for (const file of ['esc.js','data.js','gh.js','ucet.js']) vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),ctx);
   const E = ctx.window.Etalon;
   // Mirrors the root app hookup, after ucet exists and before reload listener.
   if (E.gh.pripojRelaci) E.gh.pripojRelaci();
@@ -187,9 +189,14 @@ test('actual app binds GitHub identity cleanup before its reload observer', () =
   const end = source.indexOf('  var SPINAC_MENU', start);
   assert.ok(start > 0 && end > start);
   const order = [], observers = [];
-  const window = { Etalon: { data: {}, gh: { pripojRelaci() { order.push('github'); } },
+  // app.js si esc jen pujcuje na vrcholu sveho obalu (app.js:129), tedy az za
+  // znamkou var SPINAC_MENU, kterou usek dole bere. esc.js se proto musi
+  // dodat rucne, jinak by v useku nebylo odkud esc vzit.
+  const window = { Etalon: { esc: require('./esc.js'), data: {},
+    gh: { pripojRelaci() { order.push('github'); } },
     ucet: { priRelaci(fn) { order.push('reload'); observers.push(fn); } } } };
-  vm.runInNewContext(source.slice(start, end), { window, document: { body: { replaceChildren() {} } }, location: { reload() {} } });
+  vm.runInNewContext(source.slice(start, end) + '\nvar esc = window.Etalon.esc;',
+    { window, document: { body: { replaceChildren() {} } }, location: { reload() {} } });
   assert.deepEqual(order, ['github', 'reload']);
   assert.equal(observers.length, 1);
 });

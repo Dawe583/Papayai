@@ -247,7 +247,7 @@ OBRAZOVKY = [
     # (13-nastaveni.html:1188), tedy táž cesta, jakou mají Data a
     # Připojení. Řádek pod mřížkou v 02-nabidka.html je dnes jen ve skle:
     # kůže Surface schová celý .console-aside (console.css:159 a :290),
-    # a body.plochy si appka nasazuje vždy (app.js:2293), takže ve
+    # a body:is(.skin-den,.skin-noc) si appka nasazuje vždy (app.js:2315), takže ve
     # skutečně dodávané kůži tenhle řádek nemá box. Změřeno v Chromium
     # na sestaveném index.html 26. září 2026, 1440 i 402, obě kůže:
     # Nastavení → Index → Privacy policy, dvě kliky, cíl data-view=
@@ -1185,7 +1185,7 @@ def skript_skinu() -> str:
       s = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
         ? 'skin-noc' : 'skin-den';
     }
-    document.body.className = 'app ' + s + ' plochy';
+    document.body.className = 'app ' + s;
   } catch (e) {}
 })();
 </script>""" % klic.group(1)
@@ -1536,6 +1536,14 @@ def sestav_appku(css: str) -> str:
         [
             cti(j)
             for j in (
+                # esc.js stojí úplně první, protože window.Etalon.esc si
+                # bere každý další soubor na vrcholu svého obalu. Kdyby
+                # stál později, vezmuli by si prázdnou hodnotu jednou při
+                # načtení a esc() by pak nic neescapoval. Vyjímka je
+                # screens/42-automation.html, jehož inline skript běží
+                # před touto sloučeninou, ten volá window.Etalon.esc(...)
+                # přímo a až při kreslení.
+                "esc.js",
                 "seo-public.js",
                 "seo-public-feed.js",
                 "data.js",
@@ -1650,13 +1658,21 @@ def sestav_appku(css: str) -> str:
      odešel s nimi. Zbývá width, počáteční měřítko a viewport-fit=cover,
      který potřebuje výřez pro plochu u Safe Area.
 
-     POZOR: uvolnění téhle značky samo nestačí. Zámek přiblížení drží
-     ještě app.css (html a body.app nesou touch-action: pan-x pan-y,
-     což podle Pointer Events přiblížení vyjímá) a app.js (touchmove
-     ruší dvěma prsty a gesturestart, gesturechange a gestureend jsou
-     zrušené všechny). Než se 200 procent pisma na iPhonu opravdu
-     ukáže, musí odejít i ty dvě pojistky; viz
-     docs/apple-plans/05-accessibility.md, nález 3.8a. -->
+     ZOOM LOCK IS OPEN IN ALL THREE LAYERS NOW. This tag used to be
+     only the first of three: app.css (html and body.app carried
+     touch-action: pan-x pan-y, which excludes zoom per Pointer
+     Events) and app.js (touchmove cancelled two fingers and
+     gesturestart, gesturechange and gestureend were all cancelled).
+     All of that is gone. app.css sets no touch-action on html or body
+     at all; the only one left is .app .medallion
+     { touch-action: manipulation }, which removes the double-tap delay
+     on a single circular control and never locked the page.
+     app.js:2204 lets a two-finger touchmove pass instead of cancelling
+     it, and app.js has no gesturestart, gesturechange or gestureend
+     listener at all. See the comment above that listener, and the
+     accessibility gate, which requires the two-finger touchmove and
+     gesturestart to stay uncancelled. Nothing else holds the lock;
+     see docs/apple-plans/05-accessibility.md, finding 3.8a. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>%s</title>
 <meta name="description" content="A personal instrument for solo work. Jobs, time, money and notes in one place.">
@@ -1688,7 +1704,7 @@ def sestav_appku(css: str) -> str:
 %s
 </style>
 </head>
-<body class="app skin-den plochy">
+<body class="app skin-den">
 %s
 %s
 %s
@@ -1966,7 +1982,7 @@ def sestav_galerii(css: str) -> str:
 %s
 </style>
 </head>
-<body class="skin-den plochy">
+<body class="skin-den">
 %s
 <div class="wrap">
   <header class="head">
@@ -2040,7 +2056,13 @@ def sestav_galerii(css: str) -> str:
         JMENO,
         "\n\n".join(kusy),
         POZNAMKY,
-        (PREVIEW / "ikony.js").read_text(encoding="utf-8"),
+        # esc.js jde do galerie z téhož důvodu jako do appky: inline skript
+        # fragmentu 42-automation.html je součástí galerie a kreslí přes
+        # window.Etalon.esc. Galerie data nemá, takže se kreslí jen tam,
+        # kde se kreslilo dřív, ale esc v ní být musí.
+        (PREVIEW / "esc.js").read_text(encoding="utf-8")
+        + "\n"
+        + (PREVIEW / "ikony.js").read_text(encoding="utf-8"),
     )
 
 

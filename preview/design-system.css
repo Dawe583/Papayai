@@ -177,7 +177,11 @@
   --lg-space-3xl: 48px;
 
   /* Pismo. Proc: malo velikosti nese hierarchii vahou a mistem, ne poctem
-     rezu. Metriky chteji tabularni cislice, aby se nesypal sloupec. */
+     rezu. Metriky chteji tabularni cislice, aby se nesypal sloupec. Sklenena
+     stupnice ma vlastni cteni a neni to etalonova: 11, 13, 15, 20, 28, 34
+     proti 12, 13, 17, 22, 28, 34 u --t6 az --t1. Alias na --t tu nejde,
+     ukazal by 17 misto 15 na .plan-radek (preview/screens/37-kalendar.html:310)
+     a rozzarostil radek o 2,8 bodu. */
   --lg-font-size-xs: 11px;
   --lg-font-size-sm: 13px;
   --lg-font-size-md: 15px;
@@ -344,7 +348,7 @@ body.skin-noc {
   gap: var(--lg-space-sm);
   padding: var(--lg-space-2xl) var(--lg-space-xl);
   text-align: center;
-  font-size: var(--lg-font-size-md);
+  font-size: var(--t4);
   line-height: var(--lg-line-base);
   color: var(--mat-label-2);
   background: var(--mat-regular);
@@ -357,7 +361,7 @@ body.skin-noc {
   align-items: flex-start;
   gap: var(--lg-space-sm);
   padding: var(--lg-space-xl);
-  font-size: var(--lg-font-size-md);
+  font-size: var(--t4);
   line-height: var(--lg-line-base);
   color: var(--mat-label-1);
   background: var(--mat-regular);
@@ -405,7 +409,7 @@ body.skin-noc {
   min-height: 44px;
   min-width: 44px;
   padding: 0 var(--lg-space-lg);
-  font-size: var(--lg-font-size-md);
+  font-size: var(--t4);
   line-height: var(--lg-line-base);
   color: var(--mat-label-1);
   background: var(--mat-fill-1);
@@ -426,7 +430,7 @@ body.skin-noc {
   align-items: center;
   min-height: 32px;
   padding: 0 var(--lg-space-md);
-  font-size: var(--lg-font-size-sm);
+  font-size: var(--t5);
   line-height: var(--lg-line-base);
   color: var(--mat-label-2);
   /* Výplň je po čísle tatáž, jakou nesla výplň skla (0,42 je
@@ -441,7 +445,7 @@ body.skin-noc {
   width: 100%;
   min-height: 44px;
   padding: 0 var(--lg-space-md);
-  font-size: var(--lg-font-size-md);
+  font-size: var(--t4);
   line-height: var(--lg-line-base);
   color: var(--mat-label-1);
   /* Pole je výplň na materiálu, ne sklo a ne reliéf. */

@@ -59,11 +59,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return x;
   }
 
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   function slozeni(el, kod) {
     if (!el || el.dataset.slozeno === kod) return el;

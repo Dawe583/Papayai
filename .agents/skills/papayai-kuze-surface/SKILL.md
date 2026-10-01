@@ -12,7 +12,7 @@ Zdroj pravdy je `docs/material.md`. Tenhle skill je jeho zkratka.
 D12 v `docs/rebuild/decisions.md` urcuje neumorfismus jako vychozi kuzi a
 Liquid Glass jako volitelnou druhou vrstvu pro ovladani a navigaci. Tento
 skill plati pouze pro legacy Surface pravidla, ne pro obecne zmeny vzhledu.
-`body.plochy` dnes znamena neumorfni zaklad a `app.js` ho vzdy zapina;
+`body:is(.skin-den,.skin-noc)` dnes znamena neumorfni zaklad a `app.js` ho vzdy
 stara ulozena hodnota `plochy:false` se kvuli kompatibilite ponecha, ale
 nesmi kuzi vypnout. Pro Liquid Glass pouzij `apple-hig` a `liquid-vrstva.css`.
 
@@ -40,9 +40,10 @@ v `preview/etalon.css` pro dráhy bez vlastní rodiny.
 1. Píše se VÝHRADNĚ tokenem, nikdy v bodech. Recepty mimo žebřík počítá
    `preview/elevace.js`, strop je 2 (`STROP_MIMO_SKEU`), a rohatka smí
    klesat, ne růst.
-2. Každé pravidlo kůže začíná `body.plochy` a každý stín nese
+2. Každé pravidlo kůže začíná `body:is(.skin-den,.skin-noc)` a každý stín nese
    `!important`. `preview/pohyb.css` má
-   `.plochy *, .plochy *::before, .plochy *::after { box-shadow: none
+   `body:is(.skin-den,.skin-noc) *, body:is(.skin-den,.skin-noc) *::before,
+   body:is(.skin-den,.skin-noc) *::after { box-shadow: none
    !important; text-shadow: none !important }`, takže bez `!important`
    stín vůbec nevznikne a pozná se to jen snímkem.
 3. Jeden zdroj světla, vlevo nahoře, pod 145 stupni. Všechny výplně

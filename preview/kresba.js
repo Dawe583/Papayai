@@ -293,8 +293,8 @@ window.Etalon = window.Etalon || {};
      světlém dílu (splyne), ani na tmavém (zmizí). V SVG se lem dělá
      JEDINĚ přes paint-order: tah se vykreslí před výplní, takže písmo
      dostane haló bez druhého elementu. text-shadow je slepá cesta,
-     preview/pohyb.css řádek 1457 ho v kůži Surface maže pravidlem
-     ".plochy * { text-shadow: none !important }", takže by lem ve
+     preview/pohyb.css řádek 1467 ho v kůži Surface maže pravidlem
+     "body:is(.skin-den,.skin-noc) * { text-shadow: none !important }", takže by lem ve
      Surface nebyl vůbec.
 
      Píše se PREZENTAČNÍMI ATRIBUTY, ne slohem. Prezentační atribut má

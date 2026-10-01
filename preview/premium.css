@@ -25,10 +25,10 @@ html.ui-premium {
 }
 html.ui-premium:has(body.skin-noc) { color-scheme: dark; }
 html.ui-premium body.skin-noc { color-scheme: dark; }
-body.plochy :is(.head-line, .q-hlavicka, .pr-head) {
+body:is(.skin-den,.skin-noc) :is(.head-line, .q-hlavicka, .pr-head) {
   border-bottom-color: var(--fx-hairline);
 }
-body.plochy :is(.head-line, .q-hlavicka) :is(h1, h2, .title) {
+body:is(.skin-den,.skin-noc) :is(.head-line, .q-hlavicka) :is(h1, h2, .title) {
   color: var(--neu-ink);
   font-weight: 650;
 }
@@ -42,10 +42,10 @@ html.ui-premium :is(button, a, summary, [role="button"]) {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-/* A 16px editing surface also avoids Safari's focus-driven page zoom.
-   The same control keeps the same type size on phone and desktop. */
+/* Editační pole má pro Safari nejméně stupeň Body, aby při zaměření
+   samo nezvětšovalo stránku. Token reaguje také na větší kořenové písmo. */
 body.app :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]), textarea, select) {
-  font-size: max(16px, 1em) !important;
+  font-size: max(var(--t4), 1em) !important;
 }
 /* A ripple establishes a containing block only when the control has none.
    Its zero specificity preserves absolute/fixed targets during pointerdown. */
@@ -126,13 +126,13 @@ html.ui-premium :is(input, textarea, select, .q-pole-vstup, .neu-input, .lg-inpu
   border-color: var(--fx-focus) !important;
 }
 /* Dock is the main physical control surface. */
-body.plochy .dock {
+body:is(.skin-den,.skin-noc) .dock {
   border: 1px solid var(--fx-hairline);
   transition: border-color var(--fx-fast) var(--fx-ease), filter var(--fx-fast) var(--fx-ease);
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  html.ui-premium body:not(.plochy) :is(.dock, .sheet.on, .q-dialog, .q-nabidka, .povel-deska) {
+  html.ui-premium body.liquid :is(.dock, .sheet.on, .q-dialog, .q-nabidka, .povel-deska) {
     -webkit-backdrop-filter: blur(20px) saturate(160%);
     backdrop-filter: blur(20px) saturate(160%);
   }
@@ -152,7 +152,7 @@ html.ui-premium.fx-paused *::after {
 /* System requests change intensity, never the final state or tactile response. */
 
 /* Count figures are typography, never small white badges. */
-body.app.plochy.plochy .pocet {
+body.app:is(.skin-den,.skin-noc) .pocet {
   border:0 !important;
   background:transparent !important;
   background-image:none !important;
@@ -161,7 +161,7 @@ body.app.plochy.plochy .pocet {
 
 /* Tables are reading surfaces, not cards. Numbers keep alignment and row
    separators, while the shared outer light frame disappears everywhere. */
-body.app.plochy.plochy :is(table.q-tabulka,table.crm-table,.tb .tb-okno,.crm-table-wrap) {
+body.app:is(.skin-den,.skin-noc) :is(table.q-tabulka,table.crm-table,.tb .tb-okno,.crm-table-wrap) {
   border:0 !important;
   outline:0 !important;
   border-radius:0 !important;
@@ -190,14 +190,14 @@ body.app.plochy.plochy :is(table.q-tabulka,table.crm-table,.tb .tb-okno,.crm-tab
    oba skiny, druhy radek tabulky pod grafem: th i td mají 1px solid
    a STEJNOU barvu, Den color(srgb 0.113725 0.156863 0.203922 / 0.2),
    Noc color(srgb 0.952941 0.964706 0.976471 / 0.24). */
-body.app.plochy.plochy :is(table.q-tabulka,table.crm-table) thead th,
-body.app.plochy.plochy :is(.lbl,.head-line):has(+ table.q-tabulka) {
+body.app:is(.skin-den,.skin-noc) :is(table.q-tabulka,table.crm-table) thead th,
+body.app:is(.skin-den,.skin-noc) :is(.lbl,.head-line):has(+ table.q-tabulka) {
   border-color:transparent !important;
   background:transparent !important;
   background-image:none !important;
   box-shadow:none !important;
 }
-html.ui-premium body.app.plochy.plochy .view.on > .screen > .stage :is(.lbl,.head-line):has(+ table.q-tabulka) {
+html.ui-premium body.app:is(.skin-den,.skin-noc) .view.on > .screen > .stage :is(.lbl,.head-line):has(+ table.q-tabulka) {
   border:0 !important;
   outline:0 !important;
   border-radius:0 !important;
@@ -205,8 +205,8 @@ html.ui-premium body.app.plochy.plochy .view.on > .screen > .stage :is(.lbl,.hea
   background-image:none !important;
   box-shadow:none !important;
 }
-html.ui-premium body.app.plochy.plochy .view.on > .screen > .stage :is(.lbl,.head-line):has(+ table.q-tabulka)::before,
-html.ui-premium body.app.plochy.plochy .view.on > .screen > .stage :is(.lbl,.head-line):has(+ table.q-tabulka)::after {
+html.ui-premium body.app:is(.skin-den,.skin-noc) .view.on > .screen > .stage :is(.lbl,.head-line):has(+ table.q-tabulka)::before,
+html.ui-premium body.app:is(.skin-den,.skin-noc) .view.on > .screen > .stage :is(.lbl,.head-line):has(+ table.q-tabulka)::after {
   display:none !important;
 }
 

@@ -535,6 +535,16 @@ TAJEMSTVI_VYJIMKY = {
             "vymyšlená zkušební hodnota ve zkušebním souboru, autor to píše "
             "na lihunt/klic-test.cjs:26",
     },
+    # tasks/todo.md:3226 cituje tu samou vymyslenou hodnotu, kdyz popisuje
+    # vysvetleni vyjimky vyse. Je to jedina zminka v repu mimo zkuzebni
+    # soubor, a je to zminka, ne pouziti. Stejny duvod jako vyse: soubor
+    # s `test` ve jmenu se nepreskakuje, drzi se konkretni hodnota, ktery
+    # se zmeni, takze vyjimka prestane sedet a brana spadne znovu.
+    "tasks/todo.md": {
+        "sb_secret_" + "testovaci_klic_0000000":
+            "ledgerova poznamka, ktera tu hodnotu jen cituje pri popisu "
+            "vyjimky na radeku 3226, neni to pouzita hodnota",
+    },
 }
 
 # CO SE DO PROHLÍDKY NEDOSTANE. Vedle .git a přeloženého Pythonu ještě

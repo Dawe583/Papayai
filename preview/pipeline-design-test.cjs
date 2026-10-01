@@ -25,7 +25,7 @@ if (!builtOnly) {
   assert(view > 0 && start > view && end > start && content.endsWith('</div>'), 'Locate Pipeline source boundaries');
   html = html.slice(0, start) + content + html.slice(end);
   const cssStart = html.indexOf('body.app .s-klienti .q-btn');
-  const last = 'body.plochy .crm-search { width: 100%; }\n}';
+  const last = 'body:is(.skin-den,.skin-noc) .crm-search { width: 100%; }\n}';
   const cssEnd = html.indexOf(last, cssStart);
   assert(cssStart > 0 && cssEnd > cssStart, 'Locate CRM stylesheet boundaries');
   html = html.slice(0, cssStart) + fs.readFileSync(path.join(__dirname, 'crm-console.css'), 'utf8') + html.slice(cssEnd + last.length);
@@ -212,7 +212,7 @@ async function navigationContract(page, label, width) {
         await page.evaluate(skin => {
           document.querySelector('#zamek')?.classList.remove('on');
           Etalon.data.nastav('uvidel', true);
-          document.body.className = 'app plochy skin-' + skin;
+          document.body.className = 'app skin-' + skin;
           Etalon.app.jdi('pipeline');
         }, skin);
         await page.waitForTimeout(USAZENI);

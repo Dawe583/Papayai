@@ -84,15 +84,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return el;
   }
 
-  /** Počet, který se nepřepisuje celý. Přestaví se jen ta číslice, která se
-      opravdu změnila, a dosedne podle směru: v Inboxu ubývá zdola, protože
-      se zápis vytáhl ze štosu, a přibývá seshora, jak na něj padá další. */
-  function pisPocet(el, klic, text) {
-    var x = p(el, klic);
-    if (x) P.zmena(x, text);
-    return x;
-  }
-
   // ============================================================
   // POHYB OBRAZOVKY
   //
@@ -198,11 +189,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Zápisy píše člověk a přepis diktuje mikrofon, takže se do značek
       nesmí dostat syrové. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
@@ -217,10 +204,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     '|_-_|\n' +
     ' /_/';
 
-  function prazdno(nadpis, veta, kam) {
+  function prazdno(nadpis, veta, kam, akce) {
     return '<div class="prazdno">' +
       '<pre class="ascii" aria-hidden="true">' + KRESBA_ZAPISU + '</pre>' +
-      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 
   /** Prázdný nález na Hledání, druhá vlna (Kokonut UI
@@ -922,7 +909,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!a || !w) return;
     var volby = D.lide().map(function (c) {
       return {
-        nadpis: esc(c.jm),
+        nadpis: c.jm,
         pod: c.id === w.kdo ? 'captured it' : (c.id === D.ja() ? 'that is me' : ''),
         kdo: c.id
       };
@@ -943,12 +930,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var out = [];
     var navrh = w.navrh ? D.zakazka(w.navrh) : null;
     if (navrh) {
-      out.push({ nadpis: esc(stitek(navrh)), pod: 'the app guesses', zakazka: navrh.id,
+      out.push({ nadpis: stitek(navrh), pod: 'the app guesses', zakazka: navrh.id,
                  popis: stitek(navrh) });
     }
     D.zive().concat(D.vPeci()).forEach(function (z) {
       if (navrh && z.id === navrh.id) return;
-      out.push({ nadpis: esc(stitek(z)), pod: esc(D.FAZE[z.faze]), zakazka: z.id,
+      out.push({ nadpis: stitek(z), pod: D.FAZE[z.faze], zakazka: z.id,
                  popis: stitek(z) });
     });
     out.push({ nadpis: 'Leave it', pod: 'stays in Inbox', lezet: true });
@@ -968,7 +955,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     // Plocha přejede celou obrazovku, takže si musí nést i to, co se
     // právě zařazuje. Popiskem výběru je proto text zápisu.
-    a.vyber(esc(w.text), kamPatri(w), function (v) {
+    a.vyber(w.text, kamPatri(w), function (v) {
       if (v.lezet) { rekni('Stays in Inbox'); return; }
       Z.cvak('cedule');
       // Zařazená položka odjede stranou a teprve pak se zapíše. Kdyby se
@@ -1467,7 +1454,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Je to jedna otázka, tak se ptá jednou.
       var vicLidi = D.jsouCizi(vse);
 
-      pisPocet(el, 'pocet', String(ceka.length));
+      // Počet do hlavy už nejde. Do 1. října 2026 stál v nadpisu jako
+      // odznak a psal se sem (pisPocet na 'pocet'); D32
+      // (decisions.md:654) poslal odznak na dlaždici, kterou Hromádka
+      // nemá. Počet se čte na dlaždici Inboxu v hlavní nabídce
+      // (znackaModulu v 50-system.js:350, ceka() na :225) a na dlaždici
+      // Inboxu na Přehledu (data-p="inbox", 08-prehled.js:191).
+
       kresliFiltr(el, vicLidi);
       // Prázdno má dvě příčiny a každá si zaslouží jinou větu. Uklizeno
       // je jen tehdy, když je prázdný celý Inbox: pod filtrem Já může
@@ -1873,7 +1866,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     } else {
       kod += prazdno('Nothing to search yet',
         'Add a job or record a note. Then search covers all of it at once.',
-        'hledani');
+        'hledani', '<div class="center mt3">' +
+          '<button class="q-btn tichy" type="button" data-go="nova">New job</button></div>');
     }
     slozeni(p(el, 'nalezy'), kod);
 

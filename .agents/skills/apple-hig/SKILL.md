@@ -20,6 +20,148 @@ souboru, odpověď je „HIG to neřeší" — ne odhad.
 Výpisy níže jsou **doslovné citace z těchto stránek**, včetně odkazů na
 sekci. Když se stránka změní, citace je zastaralá — ověř ji znovu, nehádej.
 
+## Principy, doslova
+
+Zdroj všech citací v tomhle oddílu:
+<https://developer.apple.com/design/human-interface-guidelines/design-principles>,
+staženo 28. září 2026. **Nejsou to pravidla k poslouchání, ale nástroj
+k vážení.** Úvod stránky říká:
+
+> "There's no one right way to apply these principles. Instead, they're
+> tools to help you weigh competing priorities and make key decisions on
+> the path to a great design."
+
+"There's no one right way" neznamená "cokoli je správně". Znamená to,
+že se dvě zásady občas omlouvají a musíš umět říct, které dvě a proč
+vyhrála ta druhá.
+
+### Purpose
+
+<https://developer.apple.com/design/human-interface-guidelines/design-principles#Purpose>
+
+> "Create value. The best designs reflect a constant orientation toward
+> what makes a product genuinely useful."
+
+> "Keep focused. Prioritize your app's most important features by
+> aligning with how people want to use it, and focus on making those
+> features truly great."
+
+> "Find new ways to solve the problem. Investigate existing solutions,
+> and avoid re-creating them."
+
+### Agency
+
+<https://developer.apple.com/design/human-interface-guidelines/design-principles#Agency>
+
+> "Stay out of the way. The best designs are unobtrusive and present when
+> people need them."
+
+> "Give people the freedom to explore. Let them move through your
+> interface and access features without being locked into specific flows
+> or modes."
+
+> "Help people recover from mistakes. [...] Build forgiveness into your
+> design, and make it easy."
+
+### Responsibility
+
+<https://developer.apple.com/design/human-interface-guidelines/design-principles#Responsibility>
+
+> "Be fully transparent about what your product does and why. [...] when
+> gathering data, be clear about what you collect and how you use it."
+
+> "Keep people's information safe. Only collect what your product needs
+> to function, and handle it with care."
+
+### Familiarity
+
+<https://developer.apple.com/design/human-interface-guidelines/design-principles#Familiarity>
+
+> "Use concepts that people know. Draw on both to make your interface
+> feel familiar and intuitive."
+
+> "Keep visuals and interactions consistent. Once you establish a
+> behavior or appearance for an element, apply it throughout your
+> design."
+
+> "Provide clear feedback. Give people clear signals about what's
+> happening as they use your app."
+
+### Flexibility
+
+<https://developer.apple.com/design/human-interface-guidelines/design-principles#Flexibility>
+
+> "Design for everyone. [...] Treat accessibility as a priority from the
+> start."
+
+> "Preserve a person's context. Keep content and controls in consistent,
+> predictable positions, and use natural animations to ease transitions."
+
+> "Consider a variety of input methods. [...] including voice, touch,
+> keyboard, and more."
+
+> "Approach every platform with intention. Your software should feel
+> polished and at home wherever it runs."
+
+### Simplicity
+
+<https://developer.apple.com/design/human-interface-guidelines/design-principles#Simplicity>
+
+> "Include just what's necessary. Simplicity isn't minimalism."
+
+> "Be concise. Choose exactly the words you need to convey a concept or
+> label a control."
+
+> "Establish hierarchy. Prioritize recognizable controls and a
+> consistent structure that helps people understand where they are and
+> what comes next."
+
+### Craft
+
+<https://developer.apple.com/design/human-interface-guidelines/design-principles#Craft>
+
+> "Quality sets the tone. Every element of your design shows people how
+> much you care."
+
+> "Experiment and iterate. [...] be willing to discard what doesn't
+> work."
+
+> "Maintain your craft. Shipping isn't the finish line."
+
+### Delight
+
+<https://developer.apple.com/design/human-interface-guidelines/design-principles#Delight>
+
+> "Identify the emotion you want to inspire."
+
+> "Create defining moments. Every interaction is a chance to show what
+> your software stands for."
+
+> "Don't mistake delight for decoration. [...] don't let pursuit of
+> delight for its own sake get in the way of your product's core
+> purpose."
+
+> "Consider the whole. Delight emerges as the sum of the consideration
+> that you put into your product."
+
+### Jak s principy pracovat v Papayai
+
+1. **Purpose a Agency proti sobě.** Papayai je pracovní konzole: princip
+   "Keep focused" tlačí na to ubrat, "Give people the freedom to explore"
+   tlačí nic neuzavírat. V Papayai vyhrává Focus, protože nejde o
+   hračku. Napiš to do návrhu, ne jen do mysli.
+2. **Simplicity proti Craft.** Oba jsou závazné. "Include just what's
+   necessary" neznamená "udělej to levně". Když se omlouvají, vyhrává
+   provedení, ne rozsah.
+3. **Flexibility, "Preserve a person's context"**, je to, proč telefon a
+   stůl používají stejnou součástku a lišta má jednu šířku. Tady
+   Papayai HIG neodporuje, nýbrž ho plní.
+4. **Delight je jako poslední.** "Don't mistake delight for decoration."
+   Pracovní obsah nesmí být nahrazen ilustrací.
+5. **Když je věta z tohohle oddílu v rozporu s věcí z oddílu Materials,
+   napiš to do `docs/rebuild/decisions.md` jako rozhodnutí.** Ne tichě
+   vyber jednu a jdi dál.
+
 ## Materials — nejčastější chyba
 
 > "Liquid Glass forms a distinct functional layer for controls and navigation
@@ -50,7 +192,9 @@ grafy, obrázky. Tam patří standard materiály.
 > in your app."
 
 **Dvě skleněné vrstvy v repu = chyba.** Ne dvě kůže, ne dvě sady tokenů.
-Jedna. Papayai to má už zaznamenané v `docs/rebuild/decisions.md`.
+Jedna. V repu je jediný nosič skla, `preview/liquid-vrstva.css`, a hraje
+jen pod třídou `liquid` na těle. Skutečnost drží `docs/material.md` a
+rozhodnutí v `docs/rebuild/decisions.md`.
 
 ## Dvě varianty, ne jedna
 
@@ -84,6 +228,31 @@ přibyl, potřebuje tmavou dimming vrstvu:
 > reminder of the content that's in the background."
 
 Opačnost a krytí jdou proti sobě. Výběr podle potřeby, ne podle efektu.
+
+**Čtyři materiály v repu, jména z tabulky HIG.** Nejdřív tokeny
+(`preview/design-system.css`, hodnoty jsou v komentáři nad každým):
+
+| Token | Den | Noc | Kde v Papayai |
+| --- | --- | --- | --- |
+| `--mat-ultrathin` | bílá 0,14 | `rgb(28,28,30)` 0,14 | podklad stránky (`--neu-bg`), ne samotná obrazovka |
+| `--mat-thin` | bílá 0,28 | `rgb(28,28,30)` 0,28 | překryvné menu ve dne |
+| `--mat-regular` | bílá 0,42 | `rgb(28,28,30)` 0,42 | karta, dialog, plachta, štítek |
+| `--mat-thick` | bílá 0,62 | `rgb(28,28,30)` 0,62 | plné tlačítko, překryv v noci |
+
+K tomu patří jednoheslové příkazy stejné sekce: `--mat-label-1` až `-3`
+(tři úrovně vibrancy popisku), `--mat-fill-1` až `-3` (výplně na
+materiálu, ne materiály) a `--mat-separator` (jediná hodnota, protože
+"separators have one level"). Úroveň quaternary se nepoužije, HIG ji
+zakažuje na `thin` a `ultraThin`.
+
+**Výjimka, která je změřená:** podklad aplikace nenese materiál, ale tón.
+Materiál barvou propouští a nad čím propouštět musí mít barvu, jinak se
+černý rám náhledu prosákne ven. Důvod s čísly je v `preview/neu.css`.
+
+**Reliéf v obsahové vrstvě není.** Karta, seznam, tabulka, pole i studna
+nesou `--mat-*` a hranu `--mat-separator`, žádný inset stín. Brána
+`material` padá, když tam nějaký je. Třída `plochy` se na tělo stránky
+nepřidává a už žádná kůže ji nečeká.
 
 ## Barva — dvě pravidla, obě protiřečí intuici
 
@@ -152,6 +321,10 @@ Co HIG *má*: kapsle a zaoblené tvary jako korektní součást a HIG mluví o
 "capsule shape". Konkrétní hodnoty v Papayai drží `--lg-radius-*` v
 `preview/design-system.css` (8/12/16/24/32/999) a `--r-*` v `preview/etalon.css`.
 
+Vlastní obsahová vrstva má druhou škálu, `--neu-radius-s/m/l/plny`
+(12, 18, 28, 999) v `preview/neu.css`. Když píšeš rádius, rozhodni se,
+které vrstvě prvek patří, a vezmi hodnotu odtud.
+
 Když vlastník řekne „všechno zaoblené", znamená to **vnější obrysy**, ne
 vnitřní hranu textu, ostřejší okraj karty, nebo hranu grafu. Zaoblení
 kontrastu textu ničí čitelnost.
@@ -159,10 +332,11 @@ kontrastu textu ničí čitelnost.
 ## Elevace
 
 Apple má systém `GroupBox`/stínů s nepřímým světlem, ale **HIG nepublikuje
-číselný žebřík**, který by se dal zkopírovat. Papayai má vlastní žebřík:
-`preview/elevace.js`, čtený čtyřmi branami, se stropem. Stín je v
-Papayai **vždy token**, nikdy číslo v bodech — to je pravidlo repa
-(`docs/material.md`), ne citace z Apple.
+číselný žebřík**, který by se dal zkopírovat. Papayai má vlastní žebřík
+`preview/elevace.js`, se stropem, který je rohatka, ne cíl. Čte ho
+`preview/check.js`, `preview/kompozice.js`, `preview/projdi.js` a brána
+`elevace` sama. Stín je v Papayai **vždy token**, nikdy číslo v bodech,
+a to je pravidlo repa (`docs/material.md`), ne citace z Apple.
 
 ## Jak to používat
 
@@ -174,22 +348,32 @@ Papayai **vždy token**, nikdy číslo v bodech — to je pravidlo repa
 3. Každý návrh musí mít `prefers-reduced-transparency` a
    `prefers-contrast: more` větev.
 4. Když chceš novou barvu, **nejprve zjisti jestli není systémová** a zda
-   neodporuje pravidlu o vibrant colors. Papayai má jediný akcent den
-   `#1976d2` a noc `#90caf9`; nová barva musí mít důvod.
+   neodporuje pravidlu o vibrant colors. Kůže je monochromatická
+   (rozhodnutí D28): akcent je barva inkoustu, `--akcent: var(--neu-ink)`
+   v `preview/neu.css`, a modré hodnoty `#1976d2` a `#90caf9` zůstaly
+   jen jako starší zápis v `preview/etalon.css`. Jediné, co smí být
+   modré, je zaostření, token `--neu-focus`. Nová barva musí mít důvod.
 5. Když nejsi si jistý, **zjisti to z webu, nehádej**, a řekni to v odpovědi.
 
 ## Vazba na tohle repo
 
-- `preview/design-system.css` — jednojazyčný LG slovník (blok `--lg-` tokenů
-  začíná na řádku 7, první token na řádku 21)
-- `preview/neu.css` — neumorfní výchozí kůže. `body.plochy` je vždy
-  přidáno (`preview/app.js:2299`); stará uložená hodnota `plochy:false`
-  ho nevypíná. `liquid` je oddělený přepínač druhé kůže.
-- `preview/pohyb.css` — `.plochy * { box-shadow: none !important }`, proto LG
-  stíny potřebují `!important`, jinak se neobjeví
-- `preview/elevace.js` — žebřík elevace, čtený čtyřmi branami
-- `docs/rebuild/decisions.md` — D12 je aktuální rozhodnutí; D1 a D10 jsou
-  pouze historie. Oprava implementace D12 zaznamenává trvalý základ `plochy`.
+- `preview/design-system.css`: dva slovníky v jednom souboru. `--lg-*`
+  je funkční vrstva, `--mat-*` je obsahová. Blok tokenů začíná na řádku
+  17, první `--lg-` token je na řádku 46, první `--mat-` na řádku 82.
+- `preview/neu.css`: kresba obsahové vrstvy. Kůže je na těle jako
+  `body:is(.skin-den,.skin-noc)`; třída `plochy` se už nepřidává a stará
+  uložená hodnota `plochy` kůži neřídí.
+- `preview/liquid-vrstva.css`: jediný nosič skla, hraje jen pod třídou
+  `liquid`. Sklo je výchozí stav (D29), přepínač je v Nastavení.
+- `preview/surface.css`: přepisuje starší `--sk-*` na `--mat-*` nebo na
+  `none`, takže reliéf v obsahové vrstvě nekreslí.
+- `preview/pohyb.css`: `body:is(.skin-den,.skin-noc) * { box-shadow: none
+  !important }` a totéž pro `::before` a `::after`. Reset zůstává,
+  rozhodnutí D37.
+- `preview/elevace.js`: žebřík elevace a stropy mimo něj.
+- `docs/material.md`: materiál, vrstvy, kůže a co zbylo z reliéfu.
+- `docs/rebuild/decisions.md`: aktuální rozhodnutí je poslední číslo
+  v souboru, ne D12. D1, D10, D12 a D14 jsou historie.
 
 ## Historie rozhodnutí
 
@@ -200,3 +384,10 @@ Papayai **vždy token**, nikdy číslo v bodech — to je pravidlo repa
 | 8. 9. 2026 | D11: pracovní plocha, neu zůstává, 44px dotyk |
 | 27. 9. 2026 | D12: neumorfismus default, Liquid Glass podle HIG jako druhá kůže |
 | 28. 9. 2026 | Oprava D12: `plochy` zůstává pevný základ i při staré uložené false |
+| 29. 9. 2026 | D14: Liquid Glass z `main` pryč, neumorfismus na větev `neumorphism` |
+| 29. 9. 2026 | D16: `user-scalable=no` uvolněno, přiblížení jde |
+| 29. 9. 2026 | D26: oprava D14, čte se původní zpráva vlastníka: `main` má být Liquid Glass |
+| 30. 9. 2026 | D28: plochá kůže zůstává monochromatická, stav nese tvar a poloha |
+| 30. 9. 2026 | D29: přepínač Liquid Glass zůstává, výchozí stav je sklo |
+| 30. 9. 2026 | D31: `--mat-*` zůstává průhledný, brána `vzhled` skládá podklad |
+| 1. 10. 2026 | D37: reset stínů v `preview/pohyb.css` zůstává, krok 7 plánu se neprovede |

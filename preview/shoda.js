@@ -279,19 +279,11 @@ const ZARIZENI = [
   { sirka: 402, vyska: 874, jmeno: 'telefon' },
   { sirka: 1440, vyska: 900, jmeno: 'stůl' }
 ];
-const SKINY = [['skin-den', 'Den'], ['skin-noc', 'Noc']];
+const SKINY = [['skin-den liquid', 'Den'], ['skin-noc liquid', 'Noc']];
 
 const argy = process.argv.slice(2);
 const PRISNE = argy.includes('--prisne');
-// Console is now the only shipped material. Keep --skeu CLI compatible.
-const SKEU = true;
 const jenPohled = argy.filter(a => a.slice(0, 2) !== '--')[0] || null;
-
-const NASTAV_SKEU = skeu => {
-  if (!skeu) return;
-  window.Etalon.data.nastav('plochy', true);
-  document.body.classList.add('plochy');
-};
 
 /* Druhy součástek. Pořadí je pořadí přednosti: prvek patří do prvního
    druhu, na který sedne, a víckrát se nepočítá. Proto stojí sloupec
@@ -619,7 +611,6 @@ if (require.main === module) (async () => {
   await p.waitForFunction(() => !!(window.Etalon && window.Etalon.app), null, { timeout: 15000 })
     .catch(() => chyby.push('CHYBA: appka nenaběhla, window.Etalon.app chybí'));
   await p.waitForTimeout(600);
-  await p.evaluate(NASTAV_SKEU, SKEU);
 
   const nasazeno = await p.evaluate(() => ({
     zakazky: (window.Etalon.data.db.zakazky || []).length,
@@ -690,12 +681,11 @@ if (require.main === module) (async () => {
     for (const [trida, jmenoSkinu] of SKINY) {
       await p.evaluate(s => {
         document.body.classList.remove('skin-den', 'skin-noc');
-        document.body.classList.add('app', s);
-      }, trida);
+        document.body.classList.add('app', 'liquid', s);
+      }, trida.split(' ')[0]);
       await p.waitForTimeout(250);
       for (const { v } of cile) {
         await p.evaluate(([x, id]) => window.Etalon.app.jdi(x, id), [v, ARG[v] || null]);
-        if (SKEU) await p.evaluate(() => document.body.classList.add('plochy'));
         const state = await p.evaluate(NASTAV_STAV, v);
         if (v === 'pipeline') console.log('UI state ' + zar.sirka + '/' + jmenoSkinu + ': ' + JSON.stringify(state));
         // Příchod obrazovky je animace a obdélníky i barvy během ní lžou.
@@ -728,6 +718,7 @@ if (require.main === module) (async () => {
       }
     }
   }
+
   await b.close();
 
   const A = ZARIZENI[0], B = ZARIZENI[1];
@@ -849,11 +840,12 @@ if (require.main === module) (async () => {
     SKINY.every(([, jm]) => proSkin(jm) === proSkin(SKINY[0][1]));
   const vidi = pole => skinyStejne ? pole.filter(r => r.skin === SKINY[0][1]) : pole;
 
+
   console.log('BRÁNA SHODY ZAŘÍZENÍ: ' + A.sirka + ' na ' + A.vyska + ' (' + A.jmeno +
     ') proti ' + B.sirka + ' na ' + B.vyska + ' (' + B.jmeno + ')');
   console.log('obrazovek: ' + cile.length + ', skiny: ' + SKINY.map(s => s[1]).join(' a ') +
     ', režim: ' + (PRISNE ? 'přísný' : 'smířlivý') +
-    ', materiál: ' + (SKEU ? 'skeu (plochy)' : 'sklo (fixture)'));
+    ', materiál: sklo');
 
   console.log('\n===== 1. POČET SOUČÁSTEK =====');
   console.log('Kolik prvků každého druhu je vidět v ploše. Musí to být totéž číslo.');
@@ -955,4 +947,11 @@ if (require.main === module) (async () => {
   process.exit(chyby.length || (PRISNE && rozdilu) ? 1 : 0);
 })();
 
-module.exports = { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY, NASTAV_SKEU, NASTAV_STAV };
+module.exports = { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY, NASTAV_STAV };
+
+/* NASTAV_SKEU tu kdys byla a uz neni. Kdyz se trida plochy presunula z
+   tela na prepinac nastaveni.plochy, vypadla definice, ale zustala v
+   tomto seznamu, takze kazdy require tohoto souboru padal na
+   ReferenceError drive, nez vubec neco meril. To lezi na radeku nad
+   radek 378, kde NASTAV_STAV opravdu je, a nesmime to byt smichane:
+   tahle meri stav obrazovky, tamta prepina vzhled. */

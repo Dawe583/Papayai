@@ -471,8 +471,8 @@
 .dojizdi:not(:is(.stage, .celo-tok) > *) {
   animation: dojezd var(--t-lamela) var(--ease-out, ease) backwards;
 }
-body.plochy :is(.stage, .celo-tok) > .dojizdi > *,
-body.plochy .dojizdi:not(:is(.stage, .celo-tok) > *) {
+body:is(.skin-den,.skin-noc) :is(.stage, .celo-tok) > .dojizdi > *,
+body:is(.skin-den,.skin-noc) .dojizdi:not(:is(.stage, .celo-tok) > *) {
   animation-duration: var(--t-pruzina-karta);
   animation-timing-function: var(--pruzina-karta);
 }
@@ -1003,8 +1003,8 @@ i.klesa {
    volný (grep etalon.css a app.css, 0 výskytů). Prstenec 1 bod akcentu
    na 35 % a 10 bodů rozptylu na 18 %, tytéž hodnoty jako u aktivního
    řádku boku níž. V kůži plochy musí stín stát s !important
-   (".plochy *::before { box-shadow: none !important }" níž), pod
-   selektorem body.plochy (váha 0,3,1 proti 0,1,0). Recept není na
+   ("body:is(.skin-den,.skin-noc) *::before { box-shadow: none !important }" níž), pod
+   selektorem body:is(.skin-den,.skin-noc) (váha 0,3,1 proti 0,1,0). Recept není na
    žebříku, ale elevace.js čte box-shadow prvků, ne pseudoprvků
    (elevace.js:327), stejně jako u .bok-p::before. */
 .stats .stat::before {
@@ -1018,7 +1018,7 @@ i.klesa {
               0 0 10px color-mix(in srgb, var(--akcent) 18%, transparent);
   transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease);
 }
-body.plochy .stats .stat::before {
+body:is(.skin-den,.skin-noc) .stats .stat::before {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--akcent) 35%, transparent),
               0 0 10px color-mix(in srgb, var(--akcent) 18%, transparent) !important;
 }
@@ -1414,7 +1414,7 @@ body.plochy .stats .stat::before {
    grafu na 1.02:1 a drážka hledání na 1.68:1, tedy přesně tam, kde
    byly před opravou popsanou v 03-design.md.
    ============================================================ */
-body.plochy::after { display: none; }
+body:is(.skin-den,.skin-noc)::after { display: none; }
 
 /* TOHLE PRAVIDLO ZŮSTÁVÁ TAK ŠIROKÉ, JAK JE, A JE TO ROZHODNUTÍ
    Z MĚŘENÍ, NE SETRVAČNOST (vlna HLOUBKA, dráha pohybu).
@@ -1434,7 +1434,7 @@ body.plochy::after { display: none; }
    se muselo přepsat naráz, v devíti souborech, které vlastní devět
    různých drah. To není zúžení, to je přestavba.
 
-   Zúžit ji na "co není body.plochy" taky nejde: skoro celá appka je
+   Zúžit ji na "co není body:is(.skin-den,.skin-noc)" taky nejde: skoro celá appka je
    psaná bez předpony (.q-karta, .row, .well) a stíny skla jsou napsané
    právě tam. Kdyby hvězdička přestala platit na nepředponovaná
    pravidla, rozsvítily by se v kůži Surface VŠECHNY stíny skla, tedy
@@ -1444,31 +1444,38 @@ body.plochy::after { display: none; }
    transition-property box-shadow a nějaký stín doopravdy kreslí; každý
    z nich je jeden takový kandidát na dvojitý stín.
 
-   Zůstává tedy hvězdička a s ní smlouva: každý box-shadow v kůži
-   Surface stojí s !important pod selektorem, který začíná body.plochy
+   Zůstává tedy hvězdička a s ní smlouda: každý box-shadow v kůži
+   Surface stojí s !important pod selektorem, který začíná body:is(.skin-den,.skin-noc)
    (docs, material.md, oddíl 3, bod 2). Platí i pro ::before a ::after,
    proto jsou v selektoru všechny tři.
+
+   KROK 6, 30. ZÁŘÍ 2026: hvězdička přepsána z `.plochy *` na
+   `body:is(.skin-den,.skin-noc) *`, tedy na selektor kůže. Dvě deklarace
+   uvnitř zůstávají !important, to je ta smlouva výše a nemění se. Bez
+   tohoto přepisu by po odpojení třídy plochy z těla reset spadl, stíny by
+   se vrátily všude a brána `elevace` by vyskočila; proto šel reset přepsat
+   jako první, dřív než app.js přestane třídu přidávat.
 
    CO Z TOHO PLYNE PRO POHYB. Stín se v téhle kůži nedá plynule
    přecházet, ani kdyby se chtělo: cílový i výchozí stav jsou obě
    deklarace s !important a mezi nimi prohlížeč interpoluje, ale vkus
    P2 to zakazuje. Hloubka se proto dělá posunem a krytím vrstvy, viz
    oddíl PROPADNUTÍ KLÁVESY DO PLÁTU níž. */
-.plochy *,
-.plochy *::before,
-.plochy *::after {
+body:is(.skin-den,.skin-noc) *,
+body:is(.skin-den,.skin-noc) *::before,
+body:is(.skin-den,.skin-noc) *::after {
   box-shadow: none !important;
   text-shadow: none !important;
 }
-.plochy .screen { background-image: none; background-color: var(--panel-a); }
-.plochy .obj,
-.plochy .pill,
-.plochy .medallion,
-.plochy .instrument,
-.plochy .knob,
-.plochy .lever::after,
-.plochy .lever.skinPrepinac .kotouc,
-.plochy .volic .jezdec {
+body:is(.skin-den,.skin-noc) .screen { background-image: none; background-color: var(--panel-a); }
+body:is(.skin-den,.skin-noc) .obj,
+body:is(.skin-den,.skin-noc) .pill,
+body:is(.skin-den,.skin-noc) .medallion,
+body:is(.skin-den,.skin-noc) .instrument,
+body:is(.skin-den,.skin-noc) .knob,
+body:is(.skin-den,.skin-noc) .lever::after,
+body:is(.skin-den,.skin-noc) .lever.skinPrepinac .kotouc,
+body:is(.skin-den,.skin-noc) .volic .jezdec {
   background-image: none;
   background-color: var(--surf-a);
 }
@@ -1486,19 +1493,19 @@ body.plochy::after { display: none; }
    takže by to bylo pravidlo, které nikdy nic neudělá, stejně jako
    opsané zaostření pole níž. Změřeno v prohlížeči: naplocho hlásí
    background-image "none" v obou skinech i bez něj. */
-.plochy .well,
-.plochy .groove,
-.plochy .lever,
-.plochy .volic,
-.plochy .datum,
-.plochy .datum .kalendar,
-.plochy .lever.skinPrepinac .mesic,
-.plochy .medallion .face,
+body:is(.skin-den,.skin-noc) .well,
+body:is(.skin-den,.skin-noc) .groove,
+body:is(.skin-den,.skin-noc) .lever,
+body:is(.skin-den,.skin-noc) .volic,
+body:is(.skin-den,.skin-noc) .datum,
+body:is(.skin-den,.skin-noc) .datum .kalendar,
+body:is(.skin-den,.skin-noc) .lever.skinPrepinac .mesic,
+body:is(.skin-den,.skin-noc) .medallion .face,
 /* Rámeček zaškrtnutí je studna jako každá jiná a přechod studny má taky.
    Do tohohle výčtu chyběl, i když v obrysovém výčtu níž stál, takže mu
    plochý režim vzal hloubku a přechod nechal. Našla to zkouška plochého
    režimu v preview/projdi.js, jakmile začala obcházet celou appku. */
-.plochy .chk .box,
+body:is(.skin-den,.skin-noc) .chk .box,
 /* Studny, které si obrazovky kreslí samy, mimo sdílené třídy: úchop
    zásuvky v Settings a v Jobs. Přechod studny nesou stejný jako .well,
    jen jim ho dává vlastní <style> fragmentu, takže je výčty nahoře
@@ -1507,28 +1514,28 @@ body.plochy::after { display: none; }
    třídy: styl fragmentu (.s-nastaveni .drawer .rukojet) stojí v
    sestavené appce AŽ ZA tímhle souborem, takže by shodná síla prohrála
    pořadím. Proto tu je .screen navíc, ne pro obrazovku, ale pro sílu. */
-.plochy .screen .drawer .rukojet,
-.plochy .dock .well-round {
+body:is(.skin-den,.skin-noc) .screen .drawer .rukojet,
+body:is(.skin-den,.skin-noc) .dock .well-round {
   background-image: none;
   background-color: var(--well-a);
 }
-.plochy .pill.solid { background-color: var(--ink); }
-.plochy .pill.ghost { background-color: transparent; }
+body:is(.skin-den,.skin-noc) .pill.solid { background-color: var(--ink); }
+body:is(.skin-den,.skin-noc) .pill.ghost { background-color: transparent; }
 /* Zdůrazněný sloupec už je plná tuš i za normálu, tak tu není co
    dorovnávat. */
 
 /* Sklo je taky přechod. Naplocho zůstane jen ciferník, stejně jako při
    snížené průhlednosti. */
-.plochy .dial-glass,
-.plochy .dial-lift { display: none; }
-.plochy .grad-a,
-.plochy .grad-b { stop-color: var(--well-b); }
+body:is(.skin-den,.skin-noc) .dial-glass,
+body:is(.skin-den,.skin-noc) .dial-lift { display: none; }
+body:is(.skin-den,.skin-noc) .grad-a,
+body:is(.skin-den,.skin-noc) .grad-b { stop-color: var(--well-b); }
 
 /* Vlákno broušeného kovu je textura, ta jde pryč s přechody. */
-.plochy .instrument::before,
-.plochy .knob::before,
-.plochy .medallion::before,
-.plochy .medallion .face::before { display: none; }
+body:is(.skin-den,.skin-noc) .instrument::before,
+body:is(.skin-den,.skin-noc) .knob::before,
+body:is(.skin-den,.skin-noc) .medallion::before,
+body:is(.skin-den,.skin-noc) .medallion .face::before { display: none; }
 
 /* Obrys místo hloubky. Kreslí dovnitř, aby se nezměnila geometrie.
    Kotouč páčky skinu a jezdec voliče nesou obrys --ink-3 jen ve svém
@@ -1556,25 +1563,25 @@ body.plochy::after { display: none; }
    Vlastní obrys měsíce kreslí tentýž kruh o vrstvu výš a hranice je
    zpátky. Spočtený styl na tohle nestačí a nikdy nestačil, proto to
    zkouška plochého režimu v preview/projdi.js měří na pixelech. */
-.plochy .obj,
-.plochy .pill,
-.plochy .medallion,
-.plochy .instrument,
-.plochy .knob,
-.plochy .well,
-.plochy .groove,
-.plochy .lever,
-.plochy .lever::after,
-.plochy .lever.skinPrepinac .kotouc,
-.plochy .lever.skinPrepinac .mesic,
-.plochy .volic,
-.plochy .volic .jezdec,
-.plochy .datum,
-.plochy .s-report .papir,
-.plochy .s-kasa .gauge.sklo,
-.plochy .chk .box,
-.plochy .screen .drawer .rukojet,
-.plochy .dock .well-round {
+body:is(.skin-den,.skin-noc) .obj,
+body:is(.skin-den,.skin-noc) .pill,
+body:is(.skin-den,.skin-noc) .medallion,
+body:is(.skin-den,.skin-noc) .instrument,
+body:is(.skin-den,.skin-noc) .knob,
+body:is(.skin-den,.skin-noc) .well,
+body:is(.skin-den,.skin-noc) .groove,
+body:is(.skin-den,.skin-noc) .lever,
+body:is(.skin-den,.skin-noc) .lever::after,
+body:is(.skin-den,.skin-noc) .lever.skinPrepinac .kotouc,
+body:is(.skin-den,.skin-noc) .lever.skinPrepinac .mesic,
+body:is(.skin-den,.skin-noc) .volic,
+body:is(.skin-den,.skin-noc) .volic .jezdec,
+body:is(.skin-den,.skin-noc) .datum,
+body:is(.skin-den,.skin-noc) .s-report .papir,
+body:is(.skin-den,.skin-noc) .s-kasa .gauge.sklo,
+body:is(.skin-den,.skin-noc) .chk .box,
+body:is(.skin-den,.skin-noc) .screen .drawer .rukojet,
+body:is(.skin-den,.skin-noc) .dock .well-round {
   outline: 1px solid var(--ink-3);
   outline-offset: -1px;
 }
@@ -1586,7 +1593,7 @@ body.plochy::after { display: none; }
 /* Vzorek JÁ v legendě grafu na Reportu je jen vnitřní prstenec
    v box-shadow: bez náhrady by legenda naplocho ukazovala dva pojmy
    a jeden vzorek. Obrys je plnou tuší jako prstenec, který nahrazuje. */
-.plochy .s-report .legenda .obrys {
+body:is(.skin-den,.skin-noc) .s-report .legenda .obrys {
   outline: 1px solid var(--ink);
   outline-offset: -1px;
 }
@@ -1601,7 +1608,7 @@ body.plochy::after { display: none; }
 /* Vroubkování je taky přechod. Zbude z něj čárkovaný prstenec, tedy
    to, jak se vroubkování kreslí ve výkresu. Otáčení tím neztratíme,
    a na otáčení stojí informace, že běží zápis. */
-.plochy .medallion .ring {
+body:is(.skin-den,.skin-noc) .medallion .ring {
   inset: 2px;   /* aby prstenec nesplynul s obrysem medailonu */
   background: none;
   border: 1px dashed var(--ink-3);
@@ -1611,9 +1618,9 @@ body.plochy::after { display: none; }
 }
 
 /* Klapka je v plochém režimu prostá černá cedule s ryskou pantu. */
-.plochy .flap { background: var(--ink); color: var(--page); }
-.plochy .flap::after { top: 50%; height: 1px; background: var(--page); }
-.plochy .flap.gap { background: none; }
+body:is(.skin-den,.skin-noc) .flap { background: var(--ink); color: var(--page); }
+body:is(.skin-den,.skin-noc) .flap::after { top: 50%; height: 1px; background: var(--page); }
+body:is(.skin-den,.skin-noc) .flap.gap { background: none; }
 
 /* VIS-08 restores reduced motion. premium.css supplies the CSS override;
    pohyb.js handles immediate values, callbacks and optional JS effects. */
@@ -1968,7 +1975,7 @@ body.plochy::after { display: none; }
    a filter. Odezvu mělo jen sedm: q-btn.plny, q-fab, q-klavesa,
    q-tab, q-segment, q-zatrzitko a q-psaci-pole-odeslat, a z nich
    tři jen naplocho. V kůži Surface je to horší než ve skle, protože
-   ".plochy * { box-shadow: none !important }" (řádek 1418) bere
+   "body:is(.skin-den,.skin-noc) * { box-shadow: none !important }" (řádek 1464) bere
    sklu i tu odpověď, kterou nese zapuštění stínem.
 
    PÍŠE SE DO scale A translate, NE DO transform. Tři z těch rodin
@@ -2061,7 +2068,7 @@ button.q-den {
    translate, NE transform: tři z těch rodin mají transform obsazený
    (viz oddíl stisku výš). Stín o stupeň výš nese v Surface filtr
    --sk-zvednuti, protože přímý přechod box-shadow zakazuje P2
-   a v téhle kůži by ho stejně umlčelo ".plochy * { box-shadow: none
+   a v téhle kůži by ho stejně umlčelo "body:is(.skin-den,.skin-noc) * { box-shadow: none
    !important }". Ve skle se zvedá jen prvek; sklo si stín drží samo.
 
    ZVEDNUTÍ USTUPUJE STISKU: :not(.stisk, :active) je tam proto, aby
@@ -2071,7 +2078,7 @@ button.q-den {
       .q-podobizna-volba-nahled, .q-kolotoc-kus):hover:not(.stisk, :active) {
     translate: 0 -2px;
   }
-  body.plochy :is(.q-preklop, .q-stoh, .q-ucet-spoust, .q-nahrani-plocha,
+  body:is(.skin-den,.skin-noc) :is(.q-preklop, .q-stoh, .q-ucet-spoust, .q-nahrani-plocha,
       .q-podobizna-volba-nahled, .q-kolotoc-kus):hover:not(.stisk, :active) {
     filter: var(--sk-zvednuti);
   }
@@ -2190,69 +2197,50 @@ button.q-den {
   transition-timing-function: var(--press);
 }
 
-/* ===== STISK TLAČÍTEK VE SKLE, 2. září, opravář =====
-   Kůže plochy dostala stisk čtyř tlačítkových rodin 2. září
-   (oddíl "Stisk tlačítek kůže" dole, translateY 1 bod); ve SKLE,
-   tedy ve výchozí kůži bez .plochy, zůstala nula. Naměřeno na
-   sestavené appce, obrazovka Component library, telefon 402 x 874,
-   po nasazení živé třídy .stisk z pohyb.js a odečtu 420 ms poté:
-     .q-btn.plny            transform none, scale none, translate none
-     .q-btn.tichy           totéž
-     .q-fab                 totéž
-     .q-psaci-pole-odeslat  totéž
-   Ve stejném odečtu měla táž čtveřice v kůži plochy translateY(1px),
-   tedy chyběl jen sklu.
+/* ===== STISK TLAČÍTEK VE SKLE ODEŠL S TŘÍDOU PLOCHY, 2. října 2026 =====
 
-   PROČ TO NEZACHRÁNÍ :active. knihovna.css:435 dává plnému tlačítku
-   vrstvu stavu na ::before (opacity 0,16) a věší ji na :active
-   a .je-stisk. .je-stisk je pozice pro katalog (nasazuje ji jen
-   soucastky.js, 0 výskytů v appce) a :active na dotykovém displeji
-   Chromium nasadí až po prahu a někdy vůbec, což je celý důvod, proč
-   pohyb.js .stisk vůbec zavedl (oddíl ODEZVA NA DOTEK výš). Prst
-   tedy dostal odpověď jen náhodou; myš vždycky. Tady se .stisk
-   dopisuje jako rovnocenná značka, ne místo :active.
+   Tyhle dvě pravidla nesla větev "nejdeme v ploché kůži", tedy
+   body:not(.plochy). Tělo stránky v appce třídu plochy dnes nikdy nemá:
+   nastavRezimy v app.js přepisuje třídy na těle a nasazuje jen skin-den
+   nebo skin-noc (app.js:2306 až 2312). Podmínka je tedy trvale
+   pravdivá a obě pravidla platila VŽDY, i v té kůži, kterou měla
+   vynechat. Ve vzorníku je tělo "skin-den plochy", ale ten si žádnou
+   z vrstev pohyb.css vůbec nenačítá.
 
-   JEDNO PRAVIDLO, NE ČTYŘI VÝJIMKY. Váha body:not(.plochy)
-   :is(.q-btn.plny, ...):is(.stisk, :active) je 0,4,1, tedy nad
-   knihovna.css (0,3,1) i nad ".plochy * { box-shadow: none
-   !important }" (řádek 1418), který stejně míří na stín a ne na
-   pohyb; a body:not(.plochy) zaručuje, že se to nesečte s bodem
-   dolů, který táž čtveřice dostává v kůži plochy (jinak by šla
-   o dva body).
+   A PLAČILA SPOLU S KŮŽNÍM STISKEM. translate: 0 1px se sečetlo
+   s transform: translate(1px, 1px) z kůžního pravidla níž (řádek 2922),
+   protože translate a transform jsou dvě různé vlastnosti a obě se
+   skládají.
+   .q-btn.plny, .q-btn.tichy, .q-fab a
+   .q-psaci-pole-odeslat se tedy pod prstem posouvaly o jeden bod doprava
+   a o DVA dolů. Komentář, který tu stál dřív, tvrdil do písmene, že
+   body:not(.plochy) zaručuje, že se to nesečte, "jinak by šla o dva
+   body". Podmínka byla mrtvá, pojistka neplatila a ta věta lhala.
 
-   translate, NE transform: plovák (.q-fab) se v katalogu i v appce
-   posouvá transformem z vlastního rozvržení a psací pole si
-   transform bere na výsuv nabídky. Samostatná vlastnost se
-   s transformem skládá.
+   PROČ SE MAŽE, A NE PŘEPISUJE NA KŮŽI. Kůže stisk té čtveřice řeší
+   sama: řádek 2864 dává celé čtveřici pružinový přechod transformu a
+   translate, řádek 2922 posun po ose světla 145 stupňů. Rodina
+   .q-psaci-pole-odeslat v značce nikdy není sama, vždy nese i
+   .q-btn.plny (knihovna.html:2012 a 2035, 10-zapis.html:358,
+   11-hromadka.html:408, 27-outreach.html:460), takže ji 2922 pokrývá
+   stejně jako plné tlačítko. Větev pro plochou kůži tedy neměla v kůži
+   co říkat a překlopení by tam dalo druhý posun navíc.
 
-   VÝČET SE OPISUJE CELÝ. Naměřené transition-property těch rodin ve
-   skle je "background-color, box-shadow, border-color, color"
-   (0,25 s, cubic-bezier(0.4, 0, 0.2, 1)) a u plováku samotné
-   "box-shadow"; kdyby tu stálo holé "transition: translate", ty
-   čtyři by se ztratily. Plovák výčtem získá tři přechody navíc
-   (barva výplně, hrany a tuše za --t-ovladac), což je totéž, co má
-   plné tlačítko vedle něj, ne nová doba.
-
-   STÍN SE NEPŘECHÁZÍ ODSUD (vkus P1 a P2): box-shadow zůstává na
-   hodnotách a dobách z knihovna.css, tenhle zápis mu jen nechává
-   místo ve výčtu. */
-body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-psaci-pole-odeslat) {
-  transition-property: background-color, box-shadow, border-color, color, translate;
-  transition-duration: var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
-                       var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
-                       var(--t-pruzina-karta);
-  transition-timing-function: var(--ease-inout), var(--ease-inout), var(--ease-inout),
-                              var(--ease-inout), var(--pruzina-karta);
-}
-body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab,
-    .q-psaci-pole-odeslat):is(.stisk, :active) {
-  translate: 0 1px;
-  transition-duration: var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
-                       var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
-                       var(--t-stisk, 0.08s);
-  transition-timing-function: var(--ease-inout), var(--ease-inout), var(--ease-inout),
-                              var(--ease-inout), var(--press);
-}
+   STAV A PŘECHODY SE NEOZVEDOU. Naměřeno na zdrojových vrstvách
+   (složeno ve stejném pořadí jako build.py, tělo "app skin-den" i
+   "app skin-noc", třída .stisk z pohyb.js, odečet po 450 ms): výčet
+   z prvního pravidla (0,3,1) v kůži nikdy neplatil. U .q-btn.plny,
+   .q-btn.tichy a .q-psaci-pole-odeslat má kůžní výčet z 2864 váhu
+   0,5,1, u .q-fab váhu 0,3,1, tedy stejnou, a vyhrává jen tím, že stojí
+   níže. Po smazání je proto computed transition-property u všech pěti
+   rodin stejné jako před ním. Přechod dál nese 2864 (pružina karty) a
+   stisk 2922 (--t-stisk na --press), tedy přesně to, co popisuje oddíl
+   "Stisk tlačítek kůže" na řádku 2846. Naměřený rozdíl je jediný:
+   stisk těch čtyř rodin šel před opravou o jeden bod doprava a o DVA
+   dolů (x 1,00 a y 2,00 v obou kůžích), po opravě o jeden a jeden
+   (x 1,00 a y 1,00); .q-klavesa, kterou větev nikdy nesahala, šla i
+   dřív 1,00 a 1,00. Mrtvé pravidlo, které už nekreslí, se tu nenechává,
+   viz stejné rozhodnutí u .q-utrzek .kopice o patnáct řádků níž. */
 /* Vrstva stavu plného tlačítka (knihovna.css:435, MUI state layer)
    se rozsvítí i pod prstem, ne jen pod myší a ne jen v katalogu.
    Hodnota 0,16 je tady OPSANÁ z knihovna.css a je to vědomý dluh:
@@ -2299,7 +2287,7 @@ body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab,
    naměřeno na sestavené appce. Přitom je to největší cíl v appce
    (nález na Radaru, klient v kartotéce) a jediný, který na ťuknutí
    nedal žádnou odpověď. V kůži plochy k tomu patří stín stisku --sk-s,
-   ten ale musí stát s !important v knihovna.css (viz .plochy * výš),
+   ten ale musí stát s !important v knihovna.css (viz body:is(.skin-den,.skin-noc) * výš),
    návrh je u jejího vlastníka. */
 .q-karta:is([data-go], [data-akce], [data-back]):is(.stisk, :active) {
   transform: translateY(1px);
@@ -2336,7 +2324,7 @@ body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab,
     transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
                 transform var(--t-stav, 0.15s) var(--ease-out, ease);
   }
-  body.plochy .q-karta:is([data-go], [data-akce], [data-back]):hover:not(.stisk) {
+  body:is(.skin-den,.skin-noc) .q-karta:is([data-go], [data-akce], [data-back]):hover:not(.stisk) {
     transform: translate3d(0, -2px, 0);
     filter: var(--sk-zvednuti);
     transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
@@ -2513,8 +2501,8 @@ body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab,
    neinstaluje (docs/20-upgrade.md, oddíl 2). Skript je v pohyb.js,
    tady jen třídy, které nasazuje, a doby. Pravidlo oddílu výš platí:
    nic tu nehýbe rozvržením, jen transform, opacity a stín vrstvou.
-   V kůži plochy stojí každý stín s !important pod body.plochy, protože
-   ".plochy * { box-shadow: none !important }" výš by ho jinak smazal,
+   V kůži plochy stojí každý stín s !important pod body:is(.skin-den,.skin-noc), protože
+   "body:is(.skin-den,.skin-noc) * { box-shadow: none !important }" výš by ho jinak smazal,
    a bere se jen ze žebříku --sk-1 až --sk-4, --sk-v, --sk-s
    (elevace.js počítá recepty, strop 2 při dnešní nule).
    ============================================================ */
@@ -2534,7 +2522,7 @@ body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab,
 }
 .prazdno .q-slova .q-slovo,
 .prazdno.q-slova .q-slovo { animation-name: prazdno-dosedlo; }
-body.plochy .q-slova .q-slovo {
+body:is(.skin-den,.skin-noc) .q-slova .q-slovo {
   animation-duration: var(--t-pruzina-karta);
   animation-timing-function: var(--pruzina-karta);
 }
@@ -2554,7 +2542,7 @@ body.plochy .q-slova .q-slovo {
   border-radius: 8px;
   will-change: transform;
 }
-body.plochy .q-stehovani {
+body:is(.skin-den,.skin-noc) .q-stehovani {
   background: var(--sk-plocha);
   box-shadow: var(--sk-2) !important;
 }
@@ -2619,8 +2607,8 @@ body.plochy .q-stehovani {
   left: 100%;
   justify-content: flex-start;
 }
-body.plochy .prejizdi { filter: var(--sk-zvednuti); }
-body.plochy .prejizdi::after {
+body:is(.skin-den,.skin-noc) .prejizdi { filter: var(--sk-zvednuti); }
+body:is(.skin-den,.skin-noc) .prejizdi::after {
   background: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
 }
@@ -2642,7 +2630,7 @@ body.plochy .prejizdi::after {
   touch-action: none;
   box-shadow: var(--e-8);
 }
-body.plochy .tazeny { box-shadow: var(--sk-3) !important; }
+body:is(.skin-den,.skin-noc) .tazeny { box-shadow: var(--sk-3) !important; }
 
 /* ===== Smyčky mimo obraz stojí (inView s návratem) =====
    Pulz kontrolky, neurčitý pruh a kroužek stojí, když nejsou v obraze
@@ -2672,7 +2660,7 @@ body.plochy .tazeny { box-shadow: var(--sk-3) !important; }
   pointer-events: none;
   z-index: 60;
 }
-body.plochy .q-jiskra {
+body:is(.skin-den,.skin-noc) .q-jiskra {
   outline: 1px solid var(--sk-hrana);
   outline-offset: -1px;
 }
@@ -2765,7 +2753,7 @@ body.plochy .q-jiskra {
     animation-timeline: scroll(nearest);
   }
 }
-body.plochy .q-prubeh-cteni {
+body:is(.skin-den,.skin-noc) .q-prubeh-cteni {
   height: 4px;
   box-shadow: var(--sk-v) !important;
 }
@@ -2793,7 +2781,7 @@ body.plochy .q-prubeh-cteni {
 }
 
 /* ============================================================
-   POHYB DRUHÉHO VZHLEDU. body.plochy
+   POHYB DRUHÉHO VZHLEDU. body:is(.skin-den,.skin-noc)
 
    Kůže plochy (etalon.css, oddíl DRUHÝ VZHLED) je lisovaný plast se
    žebříkem stínů --sk-1 az --sk-4, --sk-v a --sk-s. Pohyb v ní má
@@ -2805,7 +2793,7 @@ body.plochy .q-prubeh-cteni {
 
    CO SE TU SMÍ PŘECHÁZET. Jen transform, opacity a background-color,
    a stín jedině vrstvou s krytím (P1). Stíny kůže stojí v knihovna.css
-   a etalon.css s !important (kvůli ".plochy * { box-shadow: none
+   a etalon.css s !important (kvůli "body:is(.skin-den,.skin-noc) * { box-shadow: none
    !important }" výš) a odsud se nepřepisují: kde má stisk nebo najetí
    změnit stín, je to návrh u vlastníka toho souboru a tady je jen
    pohyb. Najetí jen pod (hover: hover) a (pointer: fine), na dotyku
@@ -2845,12 +2833,12 @@ body.plochy .q-prubeh-cteni {
    ve skle, 270 ms pružina na plastu, sled 4 x 32 + 270 = 398 ms proti
    353. Odchod (.odchazi) zůstává 195 ms, tedy pořád kratší než
    příchod (P4). */
-body.plochy .najezd > *:not(.mods, .q-alert, .q-toast, .prazdno, .rule),
-body.plochy .najezd .mods > *,
-body.plochy .lamely > *:not(.rule),
-body.plochy .q-karta.prijel,
-body.plochy .q-papir.prijel,
-body.plochy .q-alert:not(.odchazi) {
+body:is(.skin-den,.skin-noc) .najezd > *:not(.mods, .q-alert, .q-toast, .prazdno, .rule),
+body:is(.skin-den,.skin-noc) .najezd .mods > *,
+body:is(.skin-den,.skin-noc) .lamely > *:not(.rule),
+body:is(.skin-den,.skin-noc) .q-karta.prijel,
+body:is(.skin-den,.skin-noc) .q-papir.prijel,
+body:is(.skin-den,.skin-noc) .q-alert:not(.odchazi) {
   animation-duration: var(--t-pruzina-karta);
   animation-timing-function: var(--pruzina-karta);
 }
@@ -2873,10 +2861,10 @@ body.plochy .q-alert:not(.odchazi) {
    kratší blend, než jaký dnes dělá knihovna přímo na box-shadow;
    vrstva s krytím pro ten přechod je návrh u vlastníka knihovna.css,
    stejně jako lesk najetí (--sk-ovladac-najeti) na :hover. */
-body.plochy.plochy .q-btn.plny,
-body.plochy.plochy .q-btn.tichy,
-body.plochy.plochy .q-fab,
-body.plochy.plochy .q-klavesa {
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-btn.plny,
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-btn.tichy,
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-fab,
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-klavesa {
   transition: background-color var(--t-ovladac, 0.25s) var(--ease-inout),
               color var(--t-stav, 0.15s) var(--ease-out, ease),
               border-color var(--t-ovladac, 0.25s) var(--ease-inout),
@@ -2931,7 +2919,7 @@ body.plochy.plochy .q-klavesa {
    zůstává jeden bod na osu, tedy dráha 1,41 bodu; dvojnásobek by pod
    tlačítkem nechal díru, viz odstavec POSUN ZŮSTÁVÁ JEDEN BOD níž,
    který platí dál. */
-body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active) {
+body:is(.skin-den,.skin-noc) :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active) {
   transform: translate(1px, 1px);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press);
@@ -2947,7 +2935,7 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
    a ta ve výčtu nebyla.
 
    NAMĚŘENO PŘED OPRAVOU sondou v Playwrightu, sestavená appka,
-   file://index.html, 402 na 874, body.plochy skin-den, třída .stisk
+   file://index.html, 402 na 874, body:is(.skin-den,.skin-noc) skin-den, třída .stisk
    nasazená skutečnou událostí pointerdown a odečtená po 420 ms:
      obrazovka Nastavení, .q-btn.plny
        klid  transform none,                stín rgba(17,24,39,0.14) 0 1px 1px ... (--sk-2)
@@ -2967,7 +2955,7 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
    žebříku, žádný nový: brána preview/elevace.js má strop 2 recepty
    mimo žebřík a stojí na 1, tenhle zápis do toho čísla nevstupuje.
    Podle smlouvy stojí s !important a pod selektorem, který začíná
-   body.plochy (material.md 3.2), protože jinak by ho smazala
+   body:is(.skin-den,.skin-noc) (material.md 3.2), protože jinak by ho smazala
    hvězdička v oddílu PLOCHÝ REŽIM výš.
 
    PROČ TO NENÍ VRSTVA S KRYTÍM. Zvednutí karty se o vrstvu opírá
@@ -3009,7 +2997,7 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
    drží knihovna.css; barevné tlačítko si lesk přes barvu drží
    pravidlem s váhou 0,5,1 tamtéž. Doby beze změny: --t-stisk 0,08 s
    a posun o bod z pravidla výš. */
-body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active, .je-stisk) {
+body:is(.skin-den,.skin-noc) :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active, .je-stisk) {
   background-image: var(--sk-ovladac-najeti), var(--sk-ram-v);
   box-shadow: var(--sk-s) !important;
 }
@@ -3047,7 +3035,7 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
      Na věc, která se nedá zmáčknout, se neukazuje (vkus H1). Ve
      stisku zůstává kvůli vzorníku, kde ji galerie mačká naslepo
      třídou .je-stisk, a kvůli shodě s knihovna.css:3347. */
-  body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab):hover:not(.stisk, :active, .je-stisk, [disabled], [aria-disabled="true"]) {
+  body:is(.skin-den,.skin-noc) :is(.q-btn.plny, .q-btn.tichy, .q-fab):hover:not(.stisk, :active, .je-stisk, [disabled], [aria-disabled="true"]) {
     translate: 0 -1px;
     transition: background-color var(--t-ovladac, 0.25s) var(--ease-inout),
                 color var(--t-stav, 0.15s) var(--ease-out, ease),
@@ -3064,8 +3052,8 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
    nasazuje .stisk na pointerdown pro každé ukazovátko, takže :active
    bez .stisk nastane jen bez skriptu; i tak sedne. */
 @media (hover: hover) and (pointer: fine) {
-  body.plochy .q-karta:is([data-go], [data-akce], [data-back]):hover:active,
-  body.plochy .q-alert:is([data-go], [data-akce], button):hover:active {
+  body:is(.skin-den,.skin-noc) .q-karta:is([data-go], [data-akce], [data-back]):hover:active,
+  body:is(.skin-den,.skin-noc) .q-alert:is([data-go], [data-akce], button):hover:active {
     transform: translate(1px, 1px);
     transition-duration: var(--t-stisk, 0.08s);
     transition-timing-function: var(--press);
@@ -3111,12 +3099,12 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
    než noční zem a stín by zem rozsvítil. Týž důvod platí i tady, tedy
    zvednutí v Noci nese čerň a vyšší krytí: 0,12 břidlice na noční zemi
    dá poměr 1,02:1, tedy zvednutí by nebylo vidět vůbec. */
-body.plochy {
+body:is(.skin-den,.skin-noc) {
   --sk-zvednuti: drop-shadow(4px 8px 8px rgba(17, 24, 39, 0.12))
                  drop-shadow(8px 18px 14px rgba(17, 24, 39, 0.12));
 }
-body.plochy.skin-noc,
-body.plochy .skin-noc {
+body:is(.skin-den,.skin-noc).skin-noc,
+body:is(.skin-den,.skin-noc) .skin-noc {
   --sk-zvednuti: drop-shadow(4px 8px 8px rgba(0, 0, 0, 0.42))
                  drop-shadow(8px 18px 14px rgba(0, 0, 0, 0.36));
 }
@@ -3126,12 +3114,12 @@ body.plochy .skin-noc {
    tak svou dobu --t-stisk nechává; stisk v kůži k tomu dostává
    i filter za --t-stisk, aby stín z najetí odešel s kartou dolů
    v témže snímku a ne za 250 ms po ní. */
-body.plochy .q-karta {
+body:is(.skin-den,.skin-noc) .q-karta {
   transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
               transform var(--t-pruzina-karta) var(--pruzina-karta),
               filter var(--t-ovladac, 0.25s) var(--ease-out, ease);
 }
-body.plochy .q-karta:is([data-go], [data-akce], [data-back]):is(.stisk, :active) {
+body:is(.skin-den,.skin-noc) .q-karta:is([data-go], [data-akce], [data-back]):is(.stisk, :active) {
   transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
               transform var(--t-stisk, 0.08s) var(--press),
               filter var(--t-stisk, 0.08s) var(--press);
@@ -3191,20 +3179,20 @@ body.plochy .q-karta:is([data-go], [data-akce], [data-back]):is(.stisk, :active)
    oba obsazené; kotouč navíc nemá overflow, takže by vrstva ležela
    přes kresbu ciferníku. Skokový přepis je tady lepší než třetí
    pseudoprvek, který by nebylo kam dát. */
-body.plochy .medallion {
+body:is(.skin-den,.skin-noc) .medallion {
   transition-property: transform, translate, scale, background-color;
   transition-duration:
     var(--t-pruzina-karta), var(--t-pruzina-karta), var(--t-pruzina-drzeni), var(--t-stav, 0.15s);
   transition-timing-function:
     var(--pruzina-karta), var(--pruzina-karta), var(--pruzina-drzeni), var(--ease-out, ease);
 }
-body.plochy .medallion:is(.stisk, :active) {
+body:is(.skin-den,.skin-noc) .medallion:is(.stisk, :active) {
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press, var(--ease));
 }
 @media (hover: hover) and (pointer: fine) {
-  body.plochy .medallion:hover:not(.stisk) { translate: 0 -1px; }
-  body.plochy .medallion:hover:not(.sviti) > .zar { opacity: 0.5; }
+  body:is(.skin-den,.skin-noc) .medallion:hover:not(.stisk) { translate: 0 -1px; }
+  body:is(.skin-den,.skin-noc) .medallion:hover:not(.sviti) > .zar { opacity: 0.5; }
 }
 
 /* ----- SETRVAČNOST LISTU NA PLÁTU (vlna HLOUBKA, 2. září) -----
@@ -3232,7 +3220,7 @@ body.plochy .medallion:is(.stisk, :active) {
    POUZE V KŮŽI SURFACE. Sklo nemá plát ani list, má jednu skleněnou
    desku, a vlek by na ní neměl co po čem klouzat; navíc se sklo v téhle
    vlně nesmí změnit ani o bod. */
-body.plochy .stage.vlecen :is(.row, .item, .q-polozka, .q-osa-radek):not(.ceka) {
+body:is(.skin-den,.skin-noc) .stage.vlecen :is(.row, .item, .q-polozka, .q-osa-radek):not(.ceka) {
   translate: 0 var(--sk-vlek, 0px);
   transition: translate var(--t-pruzina-karta) var(--pruzina-karta);
 }
@@ -3254,7 +3242,7 @@ body.plochy .stage.vlecen :is(.row, .item, .q-polozka, .q-osa-radek):not(.ceka) 
    drží box-shadow ve výčtu, který smlouva materiálu zakazuje
    (material.md 3.5, vkus P2).
 
-   ZÚŽENÍ JE NA body.plochy, ABY SE SKLA NEDOTKLO ANI O BOD. Váha je
+   ZÚŽENÍ JE NA body:is(.skin-den,.skin-noc), ABY SE SKLA NEDOTKLO ANI O BOD. Váha je
    0,2,0 az 0,3,0 s prvkem navíc proti původním 0,1,0 az 0,2,0 a
    pravidlo stojí v souboru později, takže vyhraje obojím. Sklo si
    svoje čtyři výčty nechává doslova, jak byly.
@@ -3265,14 +3253,14 @@ body.plochy .stage.vlecen :is(.row, .item, .q-polozka, .q-osa-radek):not(.ceka) 
    a rozepisovat kvůli jedné mrtvé položce celý zápis by přidalo
    pravidlo, které nic nezmění na obraze. Kdo pole v Surface překreslí,
    ať si ho vezme s sebou. */
-body.plochy .knob {
+body:is(.skin-den,.skin-noc) .knob {
   transition-property: transform, scale;
   transition-duration: var(--t-navrat, 0.24s), var(--t-pruzina-drzeni);
   transition-timing-function: var(--ease), var(--pruzina-drzeni);
 }
-body.plochy .groove { transition-property: none; }
-body.plochy .chk .box { transition: background 0.2s var(--snap); }
-body.plochy .q-jezdec-hlava {
+body:is(.skin-den,.skin-noc) .groove { transition-property: none; }
+body:is(.skin-den,.skin-noc) .chk .box { transition: background 0.2s var(--snap); }
+body:is(.skin-den,.skin-noc) .q-jezdec-hlava {
   transition: transform var(--t-stav, 0.15s) var(--ease-out, ease);
 }
 
@@ -3291,13 +3279,13 @@ body.plochy .q-jezdec-hlava {
    ne stín na řádku: stín se nepřechází (P1), krytí ano. Pseudoprvek
    ::before je na stole volný (pilulku v něm kreslí etalon.css jen pod
    900 body, kolík je ::after) a stín na něm smí stát jedině
-   s !important, protože ".plochy *::before" výš ho jinak smaže; je to
+   s !important, protože "body:is(.skin-den,.skin-noc) *::before" výš ho jinak smaže; je to
    táž váha, jakou nesou všechny stíny kůže. Prstenec je 1 bod akcentu
    na 35 % a 10 bodů rozptylu na 18 %: na bílém plastu je to vidět
    jako svit, ne jako rámeček; v Noci akcent #90caf9 na grafitu svítí
    sám, tak jsou čísla stejná. Řádek Record (.drzi) a Skin si nechávají
    svá pravidla z app.css; tohle sahá jen na .on. */
-body.plochy .dock .bok-p {
+body:is(.skin-den,.skin-noc) .dock .bok-p {
   transition: opacity var(--t-navrat, 0.25s) var(--ease),
               transform var(--t-navrat, 0.25s) var(--ease),
               background-color var(--t-stav, 0.15s) var(--ease-out, ease);
@@ -3307,7 +3295,7 @@ body.plochy .dock .bok-p {
    téhle řádky by mu dobu stisku přepsala zpět na 250 ms. Naměřeno
    před opravou: .bok-p.stisk po 200 ms transform translateY(0,975 px),
    tedy pořád v cestě; s ní je dole za 80 ms a zpátky za 250 (P4). */
-body.plochy .dock .bok-p:is(.stisk, :active) { transition-duration: var(--t-stisk, 0.08s); }
+body:is(.skin-den,.skin-noc) .dock .bok-p:is(.stisk, :active) { transition-duration: var(--t-stisk, 0.08s); }
 
 /* SEGMENT VOLIČE NEPŘECHÁZÍ BARVU (nález 8, střední; vkus P1: pohyb,
    který nic nesděluje, se škrtá). etalon.css .volic .seg nese
@@ -3330,7 +3318,7 @@ body.plochy .dock .bok-p:is(.stisk, :active) { transition-duration: var(--t-stis
    s !important a drážka --sk-v s !important, mezi dvěma !important
    se nic nepřelévá tak, aby to k něčemu bylo. Filtr a posun zůstávají
    beze změny, doby taky. */
-body.plochy .volic .seg {
+body:is(.skin-den,.skin-noc) .volic .seg {
   transition-property: filter, transform;
   transition-duration: 50ms, var(--t-pruzina-karta);
   transition-timing-function: var(--ease-out, ease), var(--pruzina-karta);
@@ -3339,7 +3327,7 @@ body.plochy .volic .seg {
   /* Najetí na nedosednutý řádek: tón z app.css (--dotek) zůstává,
      tady se jen srovnává doba na --t-stav, protože stav se rozsvítí,
      nedojíždí, a 250 ms z etalonu bylo na tón řádku dlouho. */
-  body.plochy .dock .bok-p:hover:not(.on) { background-color: var(--dotek); }
+  body:is(.skin-den,.skin-noc) .dock .bok-p:hover:not(.on) { background-color: var(--dotek); }
 }
 
 /* ============================================================
@@ -3504,7 +3492,7 @@ body.plochy .volic .seg {
    na kterých je nějaký pohyb (počteno nástrojem, ne odhadem,
    30. září 2026). Do 30. září 2026 tu nebyl jediný @media
    (prefers-reduced-motion) a celou větev překrýval
-   plášť v preview/surface.css:391, který stojí na `body.plochy *`.
+   plášť v preview/surface.css:391, který stojí na `body:is(.skin-den,.skin-noc) *`.
    Ten dnes funguje, protože preview/app.js:2336 přidává třídu plochy na
    body bezpodmínečně; právě proto je tahle větev pojistka a ne
    oprava zjevné vady. Je psaná tady, protože plášť má jiný vlastníka a
@@ -3558,9 +3546,9 @@ body.plochy .volic .seg {
         by řada lamela ještě čekala, než se vůbec rozjede.
      5. VÁHA. `!important` je tady povinný, protože bez něj v kaskádě
         vyhrává pořadí a pak váha, a v tomhle soubori i v těch pozdějších
-        stojí pravidla vysoké váhy: tady `body.plochy.plochy .q-btn.plny`
+        stojí pravidla vysoké váhy: tady `body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-btn.plny`
         (váha 0,4,1) v oddílu POHYB DRUHÉHO VZHLEDU výš, v surface.css
-        `body.plochy.plochy :is(.q-btn, .pill)`. Podlasek o váze 0,0,1 by
+        `body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.q-btn, .pill)`. Podlasek o váze 0,0,1 by
         neprobral ani jedno z nich.
      6. CO SE NEMYSLÍ. `scroll-behavior` sem nepatří: hladké rolování
         vede Lenis v motion.js, ne tento soubor, a plášť v surface.css

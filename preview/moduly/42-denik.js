@@ -40,16 +40,13 @@ window.Etalon = window.Etalon || {};
 
   // ============================================================
   // NÁŘADÍ
-  // Táž trojice jako v 40-obchod.js a 90-radar.js: modul si ji nese
-  // sám, protože moduly se skládají v pořadí jmen a sdílené nářadí
-  // by vyžadovalo pořadí, na které se nesmí spoléhat.
+  // Stejné nářadí jako v 40-obchod.js a 41-seo.js. Modul si nese jen
+  // odkaz: esc je jedna funkce na celou appku a stojí v preview/esc.js,
+  // který sestavení skládá úplně první. Pořadí modulů tedy nehraje
+  // roli, na rozdíl od 01-guard-odkazu.js, který se hledá až při použití.
   // ============================================================
 
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   function radek(k, v) {
     return '<div class="row"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>';

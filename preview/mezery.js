@@ -275,8 +275,8 @@ const SIRKY = [
   { sirka: 1440, vyska: 900, jmeno: 'notebook' },
   { sirka: 1920, vyska: 900, jmeno: 'monitor' }
 ];
-// Measure the shipped console, not the removed glass-only shell.
-const SKINY = [['skin-den plochy', 'Den'], ['skin-noc plochy', 'Noc']];
+// Měříme dodávaný vzhled se sklem v obou barevných režimech.
+const SKINY = [['skin-den liquid', 'Den'], ['skin-noc liquid', 'Noc']];
 
 const argy = process.argv.slice(2);
 const jenPohled = argy.filter(a => a.slice(0, 2) !== '--')[0] || null;
@@ -928,7 +928,7 @@ function zapisSnimek(data, cile) {
         if (!nastaveno) {
           await p.setViewportSize({ width: zar.sirka, height: zar.vyska });
           await p.waitForTimeout(300);
-          await p.evaluate(() => { document.body.className = 'app skin-den plochy'; });
+          await p.evaluate(() => { document.body.className = 'app skin-den liquid'; });
           nastaveno = true;
         }
         await p.evaluate(([x, id]) => window.Etalon.app.jdi(x, id), [v, ARG[v] || null]);

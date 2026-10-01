@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
     const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.setContent('<body class="plochy"><div id="line"></div><div id="spark"></div><div id="gauge"></div><div id="hist"></div><div id="empty"></div><div id="legend"></div><div class="graf"><div id="bars" class="bars"></div></div></body>');
+    await page.setContent('<body class="skin-den liquid"><div id="line"></div><div id="spark"></div><div id="gauge"></div><div id="hist"></div><div id="empty"></div><div id="legend"></div><div class="graf"><div id="bars" class="bars"></div></div></body>');
     await page.addStyleTag({ path: path.join(__dirname, 'etalon.css') });
     await page.addStyleTag({ path: path.join(__dirname, 'grafy.css') });
     await page.addStyleTag({ content: 'body{padding:32px;margin:0}body>div{margin-bottom:24px;max-width:100%}#bars{height:74px;--graf-pas:74px;--graf-zaklad:20px}#bars>div{width:24px;height:40px}' });

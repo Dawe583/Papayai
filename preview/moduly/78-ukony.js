@@ -89,11 +89,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Do značek nesmí nic syrového. Text zápisu i název zakázky se píšou
       rukou a můžou v sobě mít cokoli. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   /** Zápis značek jen tehdy, když se opravdu liší. Kresli() běží při
       každé změně dat a zbytečné přepsání by shodilo zaostření. */

@@ -19,7 +19,7 @@ const USAZENI = (Number((motion.match(/var PRICHOD_HOTOV = (\d+)/) || [])[1]) ||
       const c = await b.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
       const p = await c.newPage(); await bezSite(p); await p.addInitScript(fixture, { verze });
       await p.goto('file://' + path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'), 'index.html'));
-      await p.evaluate(() => { document.querySelector('#zamek')?.classList.remove('on'); Etalon.data.nastav('uvidel', true); document.body.className = 'app plochy skin-den'; Etalon.app.jdi('pipeline'); });
+      await p.evaluate(() => { document.querySelector('#zamek')?.classList.remove('on'); Etalon.data.nastav('uvidel', true); document.body.className = 'app skin-den'; Etalon.app.jdi('pipeline'); });
       const state = await p.evaluate(NASTAV_STAV, 'pipeline');
       assert.deepEqual(state, { view: 'pipeline', scope: 'all', layout: 'list' });
       // Match shoda's entrance wait, finish offscreen motion, then its final 60ms.

@@ -5,6 +5,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { bezSite } = require('./sit');
 const source = fs.readFileSync(path.join(__dirname, 'moduly/96-lautomation.js'), 'utf8');
+const escSource = fs.readFileSync(path.join(__dirname, 'esc.js'), 'utf8');
 const html = fs.readFileSync(path.join(__dirname, 'screens/41-automation-replies.html'), 'utf8');
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -14,7 +15,7 @@ const html = fs.readFileSync(path.join(__dirname, 'screens/41-automation-replies
     await bezSite(isolated);
     await isolated.route('**/*', route => route.abort());
     await isolated.setContent(html);
-    const result = await isolated.evaluate(async (source) => {
+    const result = await isolated.evaluate(async ({ source, escSource }) => {
       const session={uid:'a',epoch:1}, listeners=[], calls=[], notices=[];
       window.mode='denied';
       window.Etalon={data:{db:{nastaveni:{lautomation:{url:'https://project.invalid',key:'fake-anon'}},li_leads:[],li_jobs:[],li_accounts:[],li_companies:[]},
@@ -27,6 +28,11 @@ const html = fs.readFileSync(path.join(__dirname, 'screens/41-automation-replies
       // Access required i po mode='ok' a tvrzeni "po prepisu se da cist"
       // nemohlo projit. Tady se mock opravuje, ne tvrzeni.
       window.fetch=async(url,options)=>{calls.push({url,method:options.method});return {status:window.mode==='denied'?403:200,ok:window.mode!=='denied',json:async()=>url.includes('/rpc/je_nas')?true:[]};};
+      // 96-lautomation.js si esc jen pujcuje na vrcholu sveho obalu
+      // (radku 223). Tahle isolated stranka neni sestaveni, takze esc.js
+      // musi dojit pred modulem, jinak by kresleni skoncilo na
+      // "esc is not a function".
+      (0,eval)(escSource);
       (0,eval)(source);
       const el=document.querySelector('.s-replies'),screen=Etalon.obrazovky['automation-replies'];
       screen.sestav(el);screen.kresli(el);
@@ -88,7 +94,7 @@ const html = fs.readFileSync(path.join(__dirname, 'screens/41-automation-replies
       // 'ready', protoze to by rikalo, ze se da cist, aniz se zadalo.
       if(!['error','unavailable'].includes(switched.status)||switched.rows)throw Error(JSON.stringify(switched));
       return {error,retry,switched,network:'All fetches mocked; every external route blocked'};
-    }, source);
+    }, { source, escSource });
     console.log(JSON.stringify({ sourceOnly: true, ...result }));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

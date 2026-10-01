@@ -444,8 +444,24 @@
              nabídku o položku kratší, ne položku, která nic neudělá.
              Ve fragmentu stojí prázdný stav, tedy to, co je na obrazovce
              první den; řádky sem patří jen ty, které David zapsal. -->
+          <!-- PRÁZDNÁ PRACOVNA JE "JEŠTĚ NEZAČALO", ne čistota (krok 8
+               z docs/apple-plans/09-patterns.md:810, věta "Tlačítko tam,
+               kde prázdno znamená ještě nezačalo"). První zakázku tu člověk
+               založí sám.
+               Tlačítko je uvnitř prázdna, ne vedle něj, aby patřilo jen
+               jemu: jakmile seznam naplní, prázdno se schová a tlačítko
+               zmizí s ním.
+               Tichý styl, ne vystoupený: akcentní New job už nese BOK na
+               řádku 659 a jeho komentář na :655 slibuje, že je na celé
+               obrazovce jediné vystoupené tlačítko. Tohle je druhá cesta
+               ke stejnému formuláři, tichá, a brána prominence je počítá
+               zvlášť. Není to tedy zdvojení akce, ale její přiblížení ke
+               stavu, o kterém mluví. -->
           <div class="prazdno"><b>No jobs yet</b>The first inquiry you log
-            starts the list and the phases fill in from there.</div>
+            starts the list and the phases fill in from there.
+            <div class="center mt3"><button class="q-btn tichy" type="button"
+              data-go="nova">New job</button></div>
+          </div>
         </div>
       </div>
 

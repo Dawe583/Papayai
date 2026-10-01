@@ -125,10 +125,10 @@
   backdrop-filter: blur(3px);
 }
 /* V plochém režimu zbude závěsu jen krytí. Bez tohohle pravidla by
-   v něm zůstalo rozostření, které tam nikdo neobjednal: .plochy *
+   v něm zůstalo rozostření, které tam nikdo neobjednal: body:is(.skin-den,.skin-noc) *
    v pohyb.css maže stíny, ne filtry. Vynucené barvy si závěs bere
    zvlášť dole, protože ony ho samy neodrozostří. */
-body.plochy .povel-kryt {
+body:not(.liquid) .povel-kryt {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -277,15 +277,15 @@ body.plochy .povel-kryt {
 }
 
 /* PLOCHÝ REŽIM. Plná barva místo průsvitu, žádný filtr, žádný lesk,
-   stejný vzor jako v etalon.css a pohyb.css. Rám ubere .plochy *
+   stejný vzor jako v etalon.css a pohyb.css. Rám ubere body:is(.skin-den,.skin-noc) *
    v pohyb.css (box-shadow: none !important). */
-body.plochy .povel-deska {
+body:not(.liquid) .povel-deska {
   background: var(--material-plna);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-body.plochy .povel-deska::after,
-body.plochy .povel-deska::before { display: none; }
+body:not(.liquid) .povel-deska::after,
+body:not(.liquid) .povel-deska::before { display: none; }
 
 /* KDO PRŮHLEDNOST NECHCE A KDO MÁ VYNUCENÉ BARVY. Týž pár dotazů,
    jaký má etalon.css u svých nosníků skla; paleta v jeho výčtech
@@ -712,7 +712,7 @@ body.plochy .povel-deska::before { display: none; }
 }
 .q-naseptavac-pata .q-klavesa { flex: none; }
 .q-naseptavac-pata > span { flex: none; white-space: nowrap; }
-body.plochy .q-naseptavac-pata {
+body:is(.skin-den,.skin-noc) .q-naseptavac-pata {
   border-top-color: var(--sk-ryha-tmava, var(--rule-d));
   box-shadow: none !important;
 }

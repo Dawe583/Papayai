@@ -59,15 +59,15 @@ body:is(.plochy,.skin-den,.skin-noc) .graf-host > svg.kresba {
    supplies all needed depth; a rounded square or inset card around the SVG is
    decorative duplication and reads as generated UI chrome. The gallery has
    no .app class, but must use the same unframed readout as the workspace. */
-body:is(.app,.plochy).plochy.plochy .graf-host:has(svg.kresba.prstenec),
-body:is(.app,.plochy).plochy.plochy .center.graf-host {
+body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .graf-host:has(svg.kresba.prstenec),
+body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .center.graf-host {
   padding:0 !important;
   border:0 !important;
   border-radius:0 !important;
   background:transparent !important;
   box-shadow:none !important;
 }
-body:is(.app,.plochy).plochy.plochy .graf-host > svg.kresba.prstenec {
+body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .graf-host > svg.kresba.prstenec {
   padding:0 !important;
   border:0 !important;
   border-radius:0 !important;
@@ -282,11 +282,11 @@ body .graf-tabulka table { border-spacing: 0; font-size: inherit; line-height: i
 /* Vaznost. Toto musi vyhrat preview/surface.css:284, ktery dava bunkam
    datove tabulky v kuzi plochy line-height: 1.45, tedy 20,3 bodu pri
    pismu 14, a ma vaznost (0,4,1). Tady je proto selektor
-   body.plochy.plochy .graf-tabulka table.q-tabulka :is(caption, th, td),
+   body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .graf-tabulka table.q-tabulka :is(caption, th, td),
    tedy (0,4,3): dve plochy, graf-tabulka, q-tabulka, a telo, th nebo td.
    Bez q-tabulka v selektoru by vaznost vysela a pravidlo by neplatilo, coz
    se da poznat jedině merenim, ne ctenim. */
-body.plochy.plochy .graf-tabulka table.q-tabulka :is(caption, th, td) {
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .graf-tabulka table.q-tabulka :is(caption, th, td) {
   font-size: inherit;
   line-height: inherit;
 }

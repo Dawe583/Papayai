@@ -45,6 +45,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // Rám se skládá až za moduly, takže se hledá při každém použití.
   function A() { return window.Etalon.app || null; }
+  function ODK() { return window.Etalon.odkazy || null; }
   function rekni(text) { var a = A(); if (a) a.rekni(text); }
 
   var NS = 'http://www.w3.org/2000/svg';
@@ -176,11 +177,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Nadpis, věta i jméno zdroje přišly ze souboru, který psal agent
       nad cizími stránkami. app.js je sice umyl, ale do značek se
       nesmí dostat syrové ani tak. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   function cislo(n) { return D.cislo(n || 0); }
   function kc(n) { return cislo(n) + ' Kč'; }
@@ -689,13 +686,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ten nález dívám. Bez URL řádek není, prázdný odkaz nikam nevede. */
   function zdroj(n) {
     if (!n.url) return '';
+    var odk = ODK();
+    var adresa = odk ? odk.odkaz(n.url) : '';
     // data-akce dostane řádek i tady, i když ho neobsluhuje skript:
     // app.css na něj věší cíl pro palec a bez toho by byl odkaz o dvacet
     // bodů užší než sousední řádky a dělicí linky by se rozešly.
-    return '<a class="item" data-akce="zdroj" href="' + esc(n.url) + '" ' +
-      'target="_blank" rel="noreferrer noopener">' +
-      '<div><div class="txt">Open the source</div>' +
-      '<div class="sub">' + esc(domena(n.url)) + '</div></div></a>';
+    return (adresa
+      ? '<a class="item" data-akce="zdroj" href="' + esc(adresa) + '" ' +
+        'target="_blank" rel="noreferrer noopener">'
+      : '<div class="item">') +
+      '<div><div class="txt">' + (adresa ? 'Open the source' : 'Source') + '</div>' +
+      '<div class="sub">' + esc(domena(n.url)) + '</div></div>' +
+      (adresa ? '</a>' : '</div>');
   }
 
   /** Schování. U nepřijatého nálezu je to odmítnutí, u přijatého jen

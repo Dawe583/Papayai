@@ -1211,7 +1211,7 @@
       var sirkaPod = podS.getBoundingClientRect().width;
       /* KOTOUČ S POVRCHEM SE MĚŘÍ CELÝ, HOLÝ TEXT JEN CIFROU, 5. září,
          dráha D1. V Surface je střed plastový kotouč (grafy.css
-         body.plochy .q-slunce-stred: --sk-ovladac a --sk-2), tedy
+         body:is(.skin-den,.skin-noc) .q-slunce-stred: --sk-ovladac a --sk-2), tedy
          deska, a od 5. září pilulka o šířce textu plus 2 krát 8; ve
          skle nemá pozadí ani stín a vidět je z něj jen číslo. Díra se
          proto měří na to, co je vidět: na kotouč, když má povrch,

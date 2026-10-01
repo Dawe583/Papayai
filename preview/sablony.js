@@ -102,12 +102,18 @@ window.Etalon = window.Etalon || {};
     return /[.!?:]$/.test(s) ? s : s + '.';
   }
 
-  /** Odkaz se do textu pustí jen jako https. Nález prošel sítem
-      v app.js, karta klienta ale ne, a odkaz se tady lepí do zprávy,
-      kterou člověk pošle dál pod svým jménem. */
+  /** Odkaz se do textu pustí jen jako https, a nezkrácený. Nález
+      prošel sítem v app.js, karta klienta ale ne, a odkaz se tady
+      lepí do zprávy, kterou člověk pošle dál pod svým jménem, tak se
+      zkracovat nesmí a http by byl odstup o schématu. Schema má jedno
+      místo, sdílenou hlídku adres (01-guard-odkazu.js); tady se jen
+      ptáme na její ostřejší variantu. Ta se hledá při použití, ne
+      jednou, protože tento soubor se skládá před moduly. Bez ní se
+      odkaz do zprávy nedostane, což je správný stav, ne chyba. */
   function odkaz(x) {
     var s = text(x);
-    return /^https:\/\/[^\s"'<>]+$/.test(s) ? s : '';
+    var o = window.Etalon.odkazy;
+    return o && typeof o.httpsAdresa === 'function' ? o.httpsAdresa(s) : '';
   }
 
   /** První písmeno velké. Názvy služeb jsou v ceníku malým písmem,

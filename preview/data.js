@@ -249,13 +249,10 @@ window.Etalon = window.Etalon || {};
         fakturaDalsi: 0,
         skin: 'auto',
         zvuk: false,
-        plochy: true,
-        // D12: dva jazyky vedle sebe. Sklo se zapina prepinacem a je
-        // vychozi VYPNUTE. Pozor, plochy NENI Surface, i kdyz to slovo zni:
-        // neu.css:47 stavi pod body.plochy podklad --neu-bg, takze plochy
-        // JE neumorfismus. Surface vznika, kdyz se plochy vypne a sklo
-        // prestane rvat etalon.css:1165. Vychozi je tedy skeuo.
-        liquid: false,
+        plochy: false,
+        // D29: nové zařízení začíná se sklem. Staré plochy přečte
+        // jednorázová migrace na studeném startu níže.
+        liquid: true,
         zamek: true,
         probuzeno: '',
         uvidel: false,
@@ -6312,6 +6309,13 @@ window.Etalon = window.Etalon || {};
     ZARIZENI_KLICE.forEach(function (k) {
       if (z[k] !== undefined) db.nastaveni[k] = z[k];
     });
+    // Původní plochy=false znamenalo sklo, plochy=true reliéf.
+    // Explicitní novější volba liquid má před starou třídou přednost.
+    if (z.liquid === undefined && typeof z.plochy === 'boolean') {
+      db.nastaveni.liquid = !z.plochy;
+      doZarizeni(db);
+    }
+    db.nastaveni.plochy = false;
   }());
 
   window.Etalon.data = {

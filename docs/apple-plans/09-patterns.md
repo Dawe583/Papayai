@@ -3,6 +3,8 @@
 Plan, ne změna. Kód, brány, doklady ani git se tu nemění. Jeden výstup:
 tento soubor.
 
+> Každé číslo v tomhle plánu je z 28. září 2026, když je uvedeno bez jiného data. Opravy po tomto dni mají své vlastní datum a zůstávají ve větě vedle staršího údaje, aby šlo poznat, kde se plán rozešel s kódem. Když se měří znovu, je zapiš nové číslo s novým datem a staré nech být.
+
 Předmět otázky: dvacet pět stran HIG Patterns a šedesát čtyři stránky HIG
 Components mluví o tom, jak má konkrétní chování vypadat.
 `docs/apple-plans/08-principles.md` řešil, zda Papayai stojí na vlastní
@@ -625,14 +627,14 @@ důvod. Citace jsou z oddílu 1.
 | Progress indicators | "When possible, use a determinate progress indicator" | neurčitý kroužek 48 bodů a neurčitý pruh, kde podíl známý není | `preview/screens/04-zakazky.html:351-354` | přijmout. Podíl čekání na serveru opravdu není známý |
 | Progress indicators, refresh | "they also expect automatic refreshes to occur periodically" | tah od horní hrany otevírá Hledání, ne obnovuje data | `preview/app.js:2064-2065,2097` | přiznat. Největší rozpor v gestovém návrhu, viz krok 9 |
 | Feedback | "Warn people when they initiate a task that can cause data loss that's unexpected and irreversible" | dialog `Delete job` s držením 420 ms, `Erase everything` s držením 1200 ms a zaškrtnutím | `preview/screens/05-zakazka.html:499-530`, `preview/screens/13-nastaveni.html:1206-1230` | přijmout. Nejlepší shoda v repozitáři |
-| Feedback, varování | "don't warn people when data loss is the expected result of their action" | `smazVydaj` a smazání klienta jedou bez dotazu, jen s hláškou | `preview/moduly/20-penize.js:309-341` | přijmout. Odpovídá vzoru, ale Undo chybí |
-| Alerts | "Avoid displaying alerts for common, undoable actions, even when they're destructive" | tři `aria-modal` dialogy, všechny nevratné | `preview/screens/05-zakazka.html:499`, `preview/screens/13-nastaveni.html:1207`, `preview/screens/22-data.html:569` | přijmout |
+| Feedback, varování | "don't warn people when data loss is the expected result of their action" | `smazVydaj` nemá Undo; smazání klienta se potvrzuje volbou `Delete card` / `Keep`, ale nevrací se | `preview/moduly/20-penize.js:357-360`, `preview/moduly/40-obchod.js:1766-1800` | přijmout s výhradou. Vydání očekávaného smazání nemusí mít další varování, ale možnost vrácení u výdaje a klienta chybí |
+| Alerts | "Avoid displaying alerts for common, undoable actions, even when they're destructive" | mazání zakázky má potvrzovací dialog i nově Undo; mazání všeho zůstává nevratné | `preview/screens/05-zakazka.html:499-530`, `preview/moduly/10-cas.js:1214-1280`, `preview/screens/13-nastaveni.html:1206-1230` | přijmout s výhradou. Dialog při mazání zakázky je i přes Undo stále přítomen |
 | Alerts, role tlačítka | "Don't assign the primary role to a button that performs a destructive action" | `q-btn plny pozor drzeni` je plné, tedy prominent, a je destruktivní | `preview/screens/05-zakazka.html:525-530` | přiznat. Tlačítko drží, takže je nebezpečné i prominent. `Back` je `q-btn holy`, tedy vedlejší, což je správně |
 | Alerts, počet | "Avoid displaying more than four buttons in an action sheet" | dvě tlačítka ve všech třech dialogech | `preview/screens/05-zakazka.html:527-530` | přijmout |
-| Action sheets | "Make destructive choices visually prominent" | `vyber()` kreslí `Pod` a `Nadpis`, destruktivitu neodlišuje | `preview/app.js:1511-1533` | přiznat. `Clear` a `Keep` v `svihUklid` jsou oba `q-polozka`, bez destruktivního stylu |
-| Undo and redo | "Let people undo multiple times" | jeden Undo na jednom místě, v Inboxu | `preview/moduly/30-zapis.js:1100-1117` | přiznat. `zpet()` v `app.js:1301` je návrat v historii, ne zrušení úkonu, a jméno to mate |
-| Undo and redo | "Show the results of an undo or redo" | `rekni('Back in Inbox')`, vizuálně se nic nezmizí | `preview/moduly/30-zapis.js:1117` | přiznat. Chybí návrat do viditelného místa |
-| Undo, mazání | "People generally expect to undo every action they've performed" | `smazZakazku()` nemá co vracet, `A().zpet()` je navigace | `preview/moduly/10-cas.js:1121-1122` | přiznat jako mezera. Nejzávažnější neshoda, viz krok 4 |
+| Action sheets | "Make destructive choices visually prominent" | `vyber()` nerozlišuje destruktivitu; `Clear` a `Keep` ve `svihUklid` mají v datech různé příznaky, ale vykreslené řádky neodlišuje tento modul | `preview/app.js:1511-1533`, `preview/moduly/30-zapis.js:1140-1171` | přiznat. Samotné předání `clear: true` neprokazuje viditelnou roli |
+| Undo and redo | "Let people undo multiple times" | dvě mazání zakázek jdou vrátit po sobě zásobníkem; Inbox drží jen poslední stav v proměnné `vratit` | `preview/moduly/10-cas.js:115-200`, `preview/undo-test.cjs:202-212`, `preview/moduly/30-zapis.js:1100-1116,1156` | přiznat mimo zakázky. Brána `undo` dokazuje dvojí Undo zakázky, ne Inbox ani redo |
+| Undo and redo | "Show the results of an undo or redo" | Undo zakázky stojí na seznamu Jobs v oznámení, Inbox po vrácení řekne `Back in Inbox`, ale nevede k právě vrácenému řádku | `preview/moduly/10-cas.js:126-200`, `preview/moduly/30-zapis.js:1100-1116` | přiznat pro Inbox. Zakázka už má viditelný návrat, brána `undo` však nekontroluje výdaj, klienta, Inbox ani redo |
+| Undo, mazání | "People generally expect to undo every action they've performed" | `smazZakazku()` ukládá stav před zápisem; Undo vrací zakázku, neplacené platby na původní místo, odváženou zaplacenou fakturu, nabídku i slib | `preview/moduly/10-cas.js:1214-1280`, `preview/undo-test.cjs:184-212` | přiznat zbývající mezeru. Zakázka je hotová a brána `undo` je podle posledního běhu zelená; výdaj, klient, Inbox a redo touto bránou pokryté nejsou |
 | Gestures | "Add custom gestures only when necessary" | tři gesta na jednom tlačítku, klik, otočení, tažení | `preview/app.js:1642-1745` | přijmout s výhradou. Klávesnicové náhrady M, A a `/` existují na `app.js:2220,2233,2234` |
 | Gestures | "Don't assume that people can use a specific gesture" | Escape, M, A a `/` | `preview/app.js:2211-2234` | přijmout. Nejlepší část gestového návrhu |
 | Gestures, hledání | "Use shortcut gestures to supplement standard gestures, not replace them" | tah od horní hrany (`y < 90`) otevírá Hledání | `preview/app.js:2064-2065` | přiznat. Horní hrana je rezervovaná oblast pro systémové akce |
@@ -669,8 +671,8 @@ důvod. Citace jsou z oddílu 1.
 | Offering help | "directly relate the help you provide to the precise action or task people are doing right now" | tabulka gest na úvodu, `nápověda` u přepínačů | `preview/screens/21-uvod.html:181-211` | přijmout |
 | Charts | "Charts provide efficient ways to communicate complex information" | křivka Runway, pruh Cash, budík poslaných | `preview/moduly/05-graf.js` | přijmout |
 | Collaboration and sharing | "Place the Share button in a convenient location, like a toolbar" | `Copied. You send it.` v Radaru a Outreach | `preview/screens/26-radar.html:1314` | přijmout. Kopíruje se text, ne soubor |
-| Notifications | "you have to get their consent" | žádné notifikace | neexistuje | přeskočit. Webová PWA je neposílá |
-| Drag and drop | "As much as possible, support drag and drop throughout your app" | žádný drag zdroj | neexistuje | přeskočit. Jediný člověk, tabulkový vstup, žádný přesun mezi místy |
+| Notifications | "you have to get their consent" | žádné notifikace | neexistuje | přeskočit. Neodesílají se, a není tedy k čemu žádat souhlas |
+| Drag and drop | "As much as possible, support drag and drop throughout your app" | CRM karta se mezi fázemi táhne; soubory se přetahují do nahrávací plochy | `preview/moduly/40-obchod.js:3951-3974`, `preview/kokonut.js:609-618`, `preview/soucastky.js:2052-2064` | přijmout s výhradou. Není to nepoužitý vzor. U CRM je na hrubém ukazovátku tah zakázaný; ověřit rovnocennou klávesnicovou změnu fáze, kterou tento řádek nedokazuje |
 | Going full screen | "Support full-screen mode when it makes sense" | neexistuje | neexistuje | přeskočit. Žádné video, žádná hra |
 | Ratings and reviews | "Ask for a rating only after people have demonstrated engagement" | žádná žádost | neexistuje | přeskočit. Soukromá aplikace pro jednoho člověka, v App Storu není |
 | Index, počet | **HIG to neřeší** | fragment tvrdí `22 screens`, registrace má 41, běh přepíše na `D.pocetObrazovek()` | `preview/screens/13-nastaveni.html:1196`, `preview/moduly/50-system.js:1383` | přiznat. Jediné prokazatelně nepravdivé tvrzení ve zdroji |
@@ -679,11 +681,15 @@ důvod. Citace jsou z oddílu 1.
 
 | Verdikt | Počet | Které |
 | --- | --- | --- |
-| přijmout | 34 | Launching, Onboarding, Lists, Settings, Search, Search fields, Writing, Loading, Progress, Feedback, Alerts, Action sheets, Undo, Gestures, Tab bars, Tab views, Modality, Sheets, Entering data, Text fields, Managing accounts, Privacy, Dark mode, Motion, Accessibility, Layout, Toggles, Context menus, Collections, Scroll views, File management, Offering help, Charts, Collaboration |
-| přiznat | 15 | Launching obnovení, Settings rozsah, Search scope, Alerts role, Action sheets destruktivita, Undo výsledek, Undo mazání, Gestures hledání, Sidebars, Split views, Managing accounts mazání, Entering data validace, Progress refresh, Multitasking, Index počet |
-| přeskočit | 4 | Notifications, Drag and drop, Going full screen, Ratings and reviews |
+| přijmout včetně výhrad | 49 | Řádky oddílu 2.2 s verdiktem přijmout, včetně Drag and drop; výhrady jsou zapsané přímo u dané položky |
+| přiznat | 17 | Launching obnovení, Progress refresh, Alerts role, Action sheets destruktivita, Undo několikrát, Undo výsledek, Undo mimo zakázku, Gestures hledání, Sidebars, Split views výběr, Split views šířka, Sheets tlačítka, Entering data validace, Managing accounts odklad přihlášení a mazání, Multitasking, Index počet |
+| přeskočit | 3 | Notifications, Going full screen, Ratings and reviews |
 
-Přeskočit znamená, že vzor neplatí pro tento produkt, ne že je porušen.
+Počty jsou počty verdiktů v tabulce 2.2, nikoli témat z původního
+souhrnu. Tabulka má 69 řádků: 49 + 17 + 3. Starý souhrn 34 + 15 + 4
+neodpovídal ani své vlastní tabulce. Drag and drop se nepřeskakuje:
+CRM tah i přetažení souborů jsou ve zdrojích. Přijmout s výhradou není
+potvrzení přístupné náhradní cesty pro každý tah.
 
 ## 3. Seznam změn po souborech
 
@@ -691,8 +697,6 @@ Tabulka pro písaře. Každý řádek je jeden commit, žádný řádek nemění
 
 | Soubor | Co se mění | Proč, citace | Riziko |
 | --- | --- | --- | --- |
-| `preview/moduly/10-cas.js:1074-1123` | `smazZakazku()` schová stav před úkonem a `A().zpet()` nahradí vlastním `vratit`, aby šlo zakázku vrátit z hlášky | "Let people undo multiple times" | střední. `ui02-ack` kliká na `smazOpravdu` a čte server; Undo nesmí změnit hrob, protože hrob je to, co se upsalo |
-| `preview/moduly/10-cas.js:1114-1121` | věta `Job ... deleted` dostane tlačítko Undo v hlášce | "Show the results of an undo or redo" | nízké. Mění značku, `check.js` měří kontrast |
 | `preview/app.js:1114-1123,3549` | přejmenovat `zpet()` na `zpetView()` a uvolnit jméno `zpet` pro zrušení úkonu | "Help people predict the results of undo and redo" | střední. `zpet` je vystaveno v `window.Etalon.app` a voláno z `projdi.js`, `povel.js` a `pohyb.js` |
 | `preview/moduly/20-penize.js:309-341,597-599` | `smazVydaj` a smazání klienta dostanou Undo v hlášce místo tichého smazání | "Let people undo multiple times" | nízké. Serverový zápis jde přes frontu, Undo musí jít stejnou cestou |
 | `preview/app.js:1511-1533` | `vyber()` dostane `Back` a destruktivní řádek dostane tlačítko s držením místo `div.row` | "Make destructive choices visually prominent" a "Provide an alternative to the Done button" | střední. `vyber` volá šest modulů, změna značky řádku se dotkne všech |
@@ -710,6 +714,16 @@ Tabulka pro písaře. Každý řádek je jeden commit, žádný řádek nemění
 | `preview/screens/13-nastaveni.html:1196` | `22 screens` v fragmentu opravit na počet z registrace, nebo odstranit, protože běh to stejně přepíše | **HIG to neřeší**, jde o nepravdivé tvrzení ve zdroji | nízké |
 | `preview/app.js:429-431` | přidat `Delete account` vedle `Sign out`, s potvrzovacím dialogem, který maže relaci i data | "you must also help them delete it, not just deactivate it" | vysoké. `session` a `storage-privacy` sahají na `odhlas()` a na `resetRelace()` |
 | `preview/moduly/74-ucet.js:121-122` | `vycistiHeslo()` rozšířit na nové heslo, aby se po každém pokusu čistilo i pole obnovy | "Never prepopulate a password field" | nízké |
+
+Tabulka v tomhle oddílu už neobsahuje Undo na mazání zakázky. Původně
+navrhovala dva řádky pro `preview/moduly/10-cas.js`, které stavěly druhé
+Undo. To už existuje: `smazZakazku()` (`preview/moduly/10-cas.js:1214-1281`)
+ukládá stav před zápisem do hromádky `vratitZakazky` a `vratZakazku()`
+(`:175-205`) ho vrací, tedy zakázku, neplacené faktury na původní místo
+(`d.platby.splice(Math.min(r.poradi, d.platby.length), 0, r.platba)`, `:189`),
+odváženou zaplacenou fakturu, nabídku i slib. Stojí to za sebou i dvakrát,
+protože hromádka je `pop()`, ne jedno pole. Dokazuje to brána `undo`
+(`prime/brany.js:79-80`, `preview/undo-test.cjs:184-212`).
 
 ## 4. Brány, které kódují jiné pravidlo, než chce Apple
 
@@ -741,13 +755,13 @@ něj má být. **Tyto soubory se v tomto plánu neupravují.**
 | `storage-privacy` | `preview/storage-privacy-test.cjs:36-38` | prázdný ACK zůstává `unknown` a nevyplachuje čekající zápisy | nechat |
 | `build` | `preview/build.py:1890` | padá na U+2010 až U+2015 a U+2212 | nechat. Tento dokument je psaný podle `skill://papayai-pomlcky` |
 | `fikce` | `preview/fikce.py` | hledá vymyšlené záznamy v appce, galerii, `docs` a `lovec` | nechat. Žádná věta v oddílu 1 není záznam podniku |
+| `undo` | `preview/undo-test.cjs:184-212` | Undo na mazání zakázky vrátí zakázku, neplacenou platbu na původní pořadí, odváženou nabídku a slib i odváženou zaplacenou fakturu, a dvě smazané zakázky za sebou jdou vrátit jedna po druhé | rozšířit na jmenovitý výčet úkonů, které Undo nemají, protože jsou nevratné, a ne na všechno, co se vrátit dá. Dnes nepokrývá výdaj, klienta, Inbox ani redo |
 
-Dvě nové brány, které tento plán potřebuje a dnes nejsou:
+Jedna nová brána, kterou tento plán potřebuje a dnes není:
 
 | Nový klíč | Co má tvrdit | Citace |
 | --- | --- | --- |
 | `prazdno` | Na každé obrazovce, která může být prázdná, má prázdný stav titulek, jednu větu a jedno tlačítko s akcí, která ten stav ukončí. Titulek je `b`, věta pod ním, tlačítko pod obojím. Stejná výška na 320 a 1440. Výjimka: stavy, které znamenají čistotu, akci nemají | "Provide clear next steps on any blank screens" a "give them a button or link to do so if possible" |
-| `undo` | Každý destruktivní úkon, který není nevratný, má stav uložený před zápisem a tlačítko Undo v hlášce. Nevratné úkony jsou jmenovitě: `smazZakazku`, `vycisti` v Nastavení, `vycisti` v Datech | "Let people undo multiple times" |
 
 ## 5. Ordered implementation steps
 
@@ -769,10 +783,13 @@ takže jde o věrnost, ne o shodu. Brány `build`, `projdi`, `check`.
 Šest přepínačů za sebou na dva. Mění výšku obrazovky, proto brány
 `mezery`, `kompozice`, `pretek`, `shoda`. První krok, který něco měří.
 
-**Krok 4. Undo na mazání zakázky.** `preview/moduly/10-cas.js:1074-1123`.
-Stav se schová před zápisem, hláška dostane tlačítko. Serverový hrob se
-nemění. První krok, který mění data, a proto musí jít s úpravou `ui02-ack`
-ve stejném commitu. Brány `ui02-ack`, `storage-privacy`, `projdi`.
+**Krok 4. Hotovo před psáním tohoto plánu. Undo na mazání zakázky.**
+`preview/moduly/10-cas.js:1214-1281` a `:175-205`. Stav se schovává před
+zápisem do hromádky `vratitZakazky`, hláška na seznamu Jobs dostane
+tlačítko Undo, a Undo vrací zakázku i to, co smazání odvázalo. Serverový
+hrob se nemění. Tento krok nesmí být znovu napsán, protože by stavěl
+druhé Undo vedle hromádky, která už existuje. Brána `undo`
+(`preview/undo-test.cjs`) to dokazuje.
 
 **Krok 5. Undo na výdaj, klienta a zápis.**
 `preview/moduly/20-penize.js:309-341`,
@@ -780,9 +797,11 @@ ve stejném commitu. Brány `ui02-ack`, `storage-privacy`, `projdi`.
 `storage-privacy`, `projdi`, `lautomation`.
 
 **Krok 6. Přejmenovat `zpet()` na `zpetView()`.**
-`preview/app.js:1114-1123` a export na `:3549`. Bez toho nejde kroky 4 a 5
-psat čistě, protože jméno `zpet` už patří zrušení úkonu. Brány `projdi`,
-`ux-states`.
+`preview/app.js:1114-1123` a export na `:3549`. Dnes `zpet()` je pořád
+návrat v historii (`preview/moduly/10-cas.js:81-84` to přiznává), takže
+krok platí dál. Podmínkou už není krok 4, ten hotový je; podmínkou je
+krok 5, aby se jméno `zpet` uvolnilo zrušení úkonu, až bude ho potřebovat
+více než jedno místo. Brány `projdi`, `ux-states`.
 
 **Krok 7. `vyber()` dostane Zpět a destruktivní styl.**
 `preview/app.js:1511-1533`. Změna značky řádku, dotkne se šesti modulů.
@@ -816,8 +835,30 @@ dialog, serverová relace i data. Musí projít `session` a `storage-privacy`
 bez změny jejich smyslu. Brány `session`, `storage-privacy`, `projdi`,
 `ui02-ack`.
 
-**Krok 13. Nová brána `undo`.** `prime/brany.js:67-170` a nový soubor.
-Jmenovitý výčet nevratných úkonů, ne všechno, co se dá vrátit.
+**Krok 13. Brána `undo` rozšířit na ostatní úkony.**
+`prime/brany.js:79-80` a `preview/undo-test.cjs`. Klíč `undo` dnes existuje
+a kryje jen mazání zakázky. Rozšíření má být jmenovitý výčet úkonů, které
+Undo nemají, protože jsou nevratné, ne to, co se vrátit dá. Kandidáti jsou
+výdaj (`preview/moduly/20-penize.js:357-360`), smazání klienta
+(`preview/moduly/40-obchod.js:1766-1800`), Inbox, který drží jen poslední
+stav v proměnné `vratit` (`preview/moduly/30-zapis.js:1068,1156,1189`), a
+redo, které v repu není.
+
+**Krok 13 je HOTOVÝ, 1. října 2026**, viz `docs/rebuild/decisions.md` D42.
+Brána má teď jmenovitý výčet pěti kandidátů s verdiktem pro každý
+(`preview/undo-test.cjs`, hlavička na začátku souboru) a kryje dva: smazání
+zakázky a Inbox. Tvrzení vzrostla ze 24 na 38.
+
+Tři kandidáti byli odmítnuti a to je zapsané, ne přehlédnuté:
+
+- **výdaj** chybí a chybět by měl, ale tvrzení "u výdaje Undo není" by
+  zavřelo dveře kroku 5, který ho má doplnit. Chybějící Undo je vada, ne
+  smlouva, a vadu nemá trefit podložka,
+- **smazání klienta** je podle téže věty Apple nevratný úkon, protože maže
+  vazby, které se nedají dopočítat, a na ten patří alert, který tam je,
+  ne Undo,
+- **redo** v repu není a do výčtu zničitelných úkonů nepatří; věta Apple
+  omezuje horní mez, když už daná věc existuje, neříká, že má existovat.
 
 **Krok 14. Srovnat `docs/16-backlog.md` a `docs/20-upgrade.md`.** Seznam
 bran a položka UI-12, která má dnes `Stav: in-progress` a nedodělané

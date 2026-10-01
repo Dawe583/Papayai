@@ -39,8 +39,8 @@
 .public-seo :is(summary,button):focus-visible { outline:2px solid var(--neu-focus); outline-offset:3px; }
 @media (forced-colors:active) { .public-seo,.public-seo-gauge,.public-seo-refresh { border:1px solid CanvasText; } .public-seo-value { stroke:CanvasText; } }
 @media (min-width:900px) {
-  body.plochy .s-prehled .pr-obal > .public-seo { grid-row:2; }
-  body.plochy .s-prehled :is(.pr-hero,.pr-outlook) { grid-row:3; }
+  body:is(.skin-den,.skin-noc) .s-prehled .pr-obal > .public-seo { grid-row:2; }
+  body:is(.skin-den,.skin-noc) .s-prehled :is(.pr-hero,.pr-outlook) { grid-row:3; }
 }
 
 /* These two linear forms have no parent gap. Console grids provide their own. */
@@ -48,8 +48,8 @@
 
 /* Keep Overview on its established 28px console rhythm. */
 /* The explicit error state reuses Accounts type and a full 16px inner gap. */
-body.plochy .s-accounts .console-main > .q-alert { gap:8px; }
-body.plochy .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-height:20px; padding-block:8px; }
+body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert { gap:8px; }
+body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font-size:14px; line-height:20px; padding-block:8px; }
 
 /* Collapsed public summary uses the same axes as the surrounding form. */
 .public-seo-summary { display:grid; align-items:stretch; gap:8px; margin:16px 0; }

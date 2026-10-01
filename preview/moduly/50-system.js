@@ -84,11 +84,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Jména klientů i obsah zálohy píše člověk, takže se do značek
       nesmí dostat syrové. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   /** Prázdný stav se kresbou schránky z písma. Značka modulu odešla
       s ASCII rodinou z etalonu (docs/23-vlna4-promakanost.md,
@@ -569,8 +565,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (klic === 'auto') return n.skin !== 'skin-den' && n.skin !== 'skin-noc';
     if (klic === 'tma') return skinNoci();
     if (klic === 'svetlo') return n.svetlo !== false;
-    // Legacy stav plochy bez aktualniho ovladace. D12 drzi body.plochy
-    // jako neumorfni zaklad; stare n.plochy se kvuli kompatibilite uklada,
+    // Legacy stav plochy bez aktualniho ovladace. D12 drzi kuzi plochy
+    // (body:is(.skin-den,.skin-noc)) jako neumorfni zaklad; stare n.plochy se kvuli kompatibilite uklada,
     // ale vzhled ani LG neridi. Viditelna packa pouziva samostatne liquid.
     if (klic === 'plochy') return n.plochy !== true;
     return n[klic] === true;
@@ -1183,7 +1179,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     a.vyber(POPIS_SLOTU[i], zap.map(function (m) {
       var kde = ted.indexOf(m.kam);
       return {
-        nadpis: esc(m.jm),
+        nadpis: m.jm,
         pod: kde >= 0 ? 'now ' + POPIS_SLOTU[kde].toLowerCase() : 'not in the dock',
         kam: m.kam
       };

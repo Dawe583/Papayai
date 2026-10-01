@@ -8,6 +8,8 @@ měřené čísla a zákaz. Zbytek je kód, který by se psal dvakrát.
 
 Dokument nic nemění. Popisuje stav, vyjádřitelnost a návrh brán.
 
+> Každé číslo v tomhle plánu je z 28. září 2026, když je uvedeno bez jiného data. Opravy po tomto dni mají své vlastní datum a zůstávají ve větě vedle staršího údaje, aby šlo poznat, kde se plán rozešel s kódem. Když se měří znovu, je zapiš nové číslo s novým datem a staré nech být.
+
 ## 0. Zdroje a jak se četly
 
 Appleho dokumentace je JavaScriptová aplikace a prosté HTML je prázdné.
@@ -530,10 +532,10 @@ Aplikace má dva písmové systémy, ne jeden.
 | Kde | Deklarace | Co to je |
 | --- | --- | --- |
 | `preview/etalon.css:102-106` | `@font-face "Space Grotesk"`, `font-weight: 300 700`, base64 WOFF2 | přibalený subset latin a latin-ext, licence OFL v `preview/pismo/README.md` |
-| `preview/etalon.css:1747` | `"Space Grotesk", Inter, -apple-system, system-ui, sans-serif` | tělo, zdroj pravdy |
-| `preview/etalon.css:2880` | `ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace` | `.ascii`, záměrně jiná rodina (`preview/etalon.css:2868-2871`) |
-| `preview/surface.css:115` | `--surface-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif` | vrstva Surface, **systémové písmo** |
-| `preview/surface.css:116` | `--surface-display: "Space Grotesk", sans-serif` | titulky Surface |
+| `preview/etalon.css:1788` | `"Space Grotesk", Inter, -apple-system, system-ui, sans-serif` | tělo, zdroj pravdy |
+| `preview/etalon.css:2929` | `ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace` | `.ascii`, záměrně jiná rodina |
+| `preview/surface.css:132` | `--surface-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif` | vrstva Surface, **systémové písmo** |
+| `preview/surface.css:133` | `--surface-display: "Space Grotesk", sans-serif` | titulky Surface |
 | `preview/chart-design.css:17` | `--chart-font: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif` | grafy, bez Interu |
 | `preview/print.css:181` | `"Space Grotesk", Inter, system-ui, sans-serif` | tisk |
 | `preview/build.py:1655,1663` | `"Space Grotesk", Inter, system-ui, sans-serif` | galerie, bez `-apple-system` |
@@ -542,11 +544,11 @@ Aplikace má dva písmové systémy, ne jeden.
 přepadává na systémové písmo**. K přímému padání na systémové písmo
 dochází ve čtyřech místech:
 
-1. `preview/surface.css:115` je deklarováno jako systémové písmo
+1. `preview/surface.css:132` je deklarováno jako systémové písmo
    přímo, takže na iPhone, iPad a Macu sedí **přímo SF Pro**. Na
    Windows sedí Segoe UI, na Androidu Roboto. Papayai má v tomhle
    místě dvě různé podoby rozhraní podle zařízení.
-2. `preview/etalon.css:1747` má `-apple-system` až za Interem, takže
+2. `preview/etalon.css:1788` má `-apple-system` až za Interem, takže
    náhrada se použije jen když chybí Space Grotesk i Inter.
 3. `preview/chart-design.css:17` nemá Inter, takže padá o dva kroky
    dřív.
@@ -556,7 +558,7 @@ SF Pro jako **samostatný webfont** v repozitáři není a být nemůže.
 Appleho licence písma to neumožňuje a Apple je na webu neposkytuje.
 Jediná poctivá náhrada je `-apple-system`, tedy systémové písmo
 zařízení, a ta je dostupná jen tam, kde systém SF Pro skutečně má.
-Zbytek je `preview/etalon.css:1747` jedno pravidlo a nic jiného.
+Zbytek je `preview/etalon.css:1788` jedno pravidlo a nic jiného.
 
 Rozdíl je v repozitáři vidět. `preview/pismo/README.md:50-56` popisuje
 přesně past, do které by padlo každé měření šířky písma bez
@@ -690,11 +692,11 @@ Tabulka je pro pořadí práce. Každý řádek má důvod v citaci.
 | `preview/screens/34-prihlaseni.html:298` | `font-family` ve slovní značce SVG změnit z `system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif` na `inherit` | "Maintain visual consistency across all interface icons in your app" ne, ale jde o konzistenci sazby; dnes je to jediné místo, kde logotyp kreslí cizí písmo vedle Space Grotesku | nízké, ale měření šířky loga v `preview/shoda.js` může přesunout pixel |
 | `preview/chart-design.css:17` | doplnit `Inter` mezi Space Grotesk a `-apple-system`, aby graf padal stejně jako tělo | "Maintain visual consistency across all interface icons in your app" ve variantě pro sazbu; dnes graf padá o dva kroky dřív než tělo | nízké, zásah do šířky popisků v grafech, brána `grafy` |
 | `preview/build.py:1655,1663` | doplnit `-apple-system` do galerie, aby se chovala jako appka | stejná jednotná sazba | velmi nízké, galerie se měří `shoda-skeu` |
-| `preview/etalon.css:1747` | **nepřidávat** SF Pro jako webfont; místo toho doplnit `Inter` už je, takže nic. Změna je jen komentář, že `-apple-system` je jediná náhrada | "Integrate seamlessly with the San Francisco system font" nelze splnit mimo Apple platformu, **HIG to neřeší** | nulové, ale bez zápisu se to zopakuje |
+| `preview/etalon.css:1788` | **nepřidávat** SF Pro jako webfont; místo toho doplnit `Inter` už je, takže nic. Změna je jen komentář, že `-apple-system` je jediná náhrada | "Integrate seamlessly with the San Francisco system font" nelze splnit mimo Apple platformu, **HIG to neřeší** | nulové, ale bez zápisu se to zopakuje |
 | `preview/zvuk.js:27,204` | přidat `haptika: false` do výchozího nastavení a podmínit `navigator.vibrate` | "Let people turn off or mute haptics, and make sure people can still enjoy your app or game without them." | střední, dotkne se `preview/data.js:633` seznamu zařízeních klíčů a obrazovky Nastavení |
-| `preview/data.js:250,267,633` | nový klíč `haptika` ve výchozím nastavení a v `ZARIZENI_KLICE` | stejná citace | střední, viz brána `vzhled` |
-| `preview/build.py:1553` | zrušit `maximum-scale=1` a `user-scalable=no` ve viewportu | "Ideally, give people the option to enlarge text by at least 200 percent" | **vysoké**, láme bránu `accessibility`, viz oddíl 6 |
-| `preview/etalon.css:235-244` | doplnit pravidlo zvětšování sazby, například kořen v `rem` reagující na předvolbu prohlížeče, a opravit větu "tenhle krok na to nesahá" | "Dynamický Type is a systemwide setting"; web nemá Dynamic Type, náhradou je krok sazby | **vysoké**, mění geometrii, brány `mezery`, `kompozice`, `shoda`, `skeu` |
+| `preview/data.js:250,264,633` | nový klíč `haptika` ve výchozím nastavení a v `ZARIZENI_KLICE` | stejná citace | střední, viz brána `vzhled` |
+| `preview/build.py:1660` | viewport už je `width=device-width, initial-scale=1, viewport-fit=cover`, tedy `maximum-scale=1` a `user-scalable=no` jsou pryč. Beze změny | "Ideally, give people the option to enlarge text by at least 200 percent" | nulové. Záměna proběhla podle D16 v `docs/rebuild/decisions.md:278-282`, `touch-action: pan-x pan-y` je z `html` odebraný (`preview/app.css:28-35`) a brána `accessibility` tvrdí opak (`preview/accessibility-nasucho.cjs:51-54`) |
+| `preview/etalon.css:1788` a tokenová tabulka | sazba je už v `rem`, takže předvolba prohlížeče ji zvedá sama (`preview/etalon.css:232-250`). Zbývá jen přiznaná mez: rám appky stojí v bodech, takže při hodně zvětšeném kořeni poroste sazba do pevné plochy | "Dynamický Type is a systemwide setting"; web nemá Dynamic Type, náhradou je krok sazby | **vysoké**, mění geometrii, brány `mezery`, `kompozice`, `shoda`, `skeu` |
 | `preview/app.js:2286-2291` | ruční Den a Noc přepsat na volitelnou výjimku, výchozí `auto` už je | "Avoid offering an app-specific appearance setting." | střední, viz brána `vzhled`, je to rozhodnutí majitele |
 | `preview/build.py:1550` a `manifest.webmanifest` | `lang="en"` a `"lang": "en"` přepsat na `cs` | pravidlo pro jazyk a lokalizaci **HIG to neřeší** na stažených stránkách; argument je česká věta v UI | nízké, ale je to věc širší než technologie, patří do jiného oddílu |
 | kdekoliv sdílení | přidat `navigator.share` s `canShare` kontrolou | "Use the Share button to display an activity view." | střední, chybí místo v UI, `soucastky` brána |
@@ -819,7 +821,7 @@ Každý krok je dodatelný sám a má bránu, která ho dokazuje.
 | 3 | `navigator.share` s `canShare` a záložní cestou, když API není | 4 h, jedno volání a jedno tlačítko | `soucastky` |
 | 4 | temná varianta logotypu a jedné značky, pokud vůbec | 3 h, dvě SVG | `shoda` a `soucastky`; **brána `ios` musí nejdřív dostat novou cestu do `ZNAME`** |
 | 5 | Web Push pro Deadlines, jedno místo, souhlas před prvním | 6 h, service worker + UI souhlasu | `sw` a `projdi` |
-| 6 | zrušit zákaz zoomu a přidat krok sazby proti předvolbě prohlížeče | 5 h, jedno pravidlo v `preview/etalon.css` a jedno slovo ve viewportu | `accessibility` po opravě `preview/accessibility-nasucho.cjs:30-31`; **opětovně nahrát `shoda`, `mezery`, `kompozice`, `skeu`** |
+| 6 | Zákaz zoomu je uvolněný, dál je jen rám appky v bodech (`preview/etalon.css:250`) | 5 h, jedno pravidlo v `preview/etalon.css` a jedno slovo ve viewportu | `accessibility` po opravě `preview/accessibility-nasucho.cjs:30-31`; **opětovně nahrát `shoda`, `mezery`, `kompozice`, `skeu`** |
 | 7 | hlasové popisky pro grafy a bubliny | 4 h, ARIA | nový test v `preview/accessibility-nasucho.cjs` |
 | 8 | vzhledy ikony dark, clear, tinted v `Contents.json` | 6 h, grafika | `ios` po opravě `ios/Papayai/nasucho.py:149-150` |
 
@@ -842,7 +844,7 @@ změnit.
    `preview/kompozice.js:799` a `preview/shoda.js:279-280` měří na
    šířce 402 a 1440 proti zapsaným hodnotám. Zvětšení sazby je
    znovunahrání všech tří, ne přepis čísel.
-2. `preview/etalon.css:238-243` přiznává, že rám appky zůstává
+2. `preview/etalon.css:250` přiznává, že rám appky zůstává
    v bodech: "při hodně zvětšeném kořeni poroste sazba do pevné
    plochy". Krok 6 tedy musí zároveň vyřešit rám, jinak se text
    ořízne, což je přesně to, co `docs/03-design.md:953` zakazuje.
@@ -872,7 +874,7 @@ změnit.
 4. Je SF Pro na webu vůbec přípustná? Odpověď je ne, protože
    `-apple-system` funguje jen na Apple platformě a Papayai má
    Surface vrstvu právě na systémovém písmu
-   (`preview/surface.css:115`). To je věc pro oddíl typografie,
+   (`preview/surface.css:132`). To je věc pro oddíl typografie,
    ne pro tento.
 5. Chce David zrušit zákaz zoomu? Brána `accessibility` dnes tvrdí,
    že je správný. Apple tvrdí, že ne. Toto je největší rozpor

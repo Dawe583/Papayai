@@ -437,9 +437,17 @@ function jePolopruhledne(c, klic) {
       await page.goto('file://' + path.join(root, 'index.html'));
       await page.waitForFunction(() => window.Etalon?.app);
       await page.waitForSelector('#start', { state: 'detached' });
-      assert.equal(await page.evaluate(() => Etalon.data.db.nastaveni.plochy), true);
-      assert.equal(await page.evaluate(() => document.body.classList.contains('plochy')), true);
-      assert.equal(await page.evaluate(() => document.body.classList.contains('liquid')), false);
+      assert.equal(await page.evaluate(() => Etalon.data.db.nastaveni.plochy), false);
+      /* Telo nese PRAVE JEDNU kuzi. Predtim tu bylo tvrzeni na .plochy,
+         ktere telo nikdy nema, takze prochazelo v kazdem stavu a nechytalo
+         nic. Kuzi se zkontroluje oboji: ze nejaka je, a ze nejsou obe. */
+      const kuzi = await page.evaluate(() => ({
+        den: document.body.classList.contains('skin-den'),
+        noc: document.body.classList.contains('skin-noc')
+      }));
+      assert.ok(kuzi.den || kuzi.noc, 'telo nese alespon jednu kuzi');
+      assert.ok(!(kuzi.den && kuzi.noc), 'telo nese prave jednu kuzi, ne obe');
+      assert.equal(await page.evaluate(() => document.body.classList.contains('liquid')), true);
       assert.equal(await page.evaluate(() => document.body.classList.contains('skin-noc')), colorScheme === 'dark');
       const tokeny = await page.evaluate(() => {
         const s = getComputedStyle(document.body);
@@ -472,8 +480,6 @@ function jePolopruhledne(c, klic) {
         await page.evaluate(() => Etalon.app.jdi('nastaveni'));
         await page.locator('.q-harmonika-hlava').filter({ hasText: 'Device' }).click();
         const darkSwitch = page.locator('[data-akce="packa"][data-klic="liquid"]');
-        await darkSwitch.click();
-        await page.waitForFunction(() => document.body.classList.contains('liquid'));
         const darkGlass = await page.evaluate(() => {
           const dock = document.querySelector('.view.on .dock');
           const css = getComputedStyle(document.body);
@@ -521,25 +527,28 @@ function jePolopruhledne(c, klic) {
           .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
         await media.detach();
         assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('.view.on .dock')).backdropFilter), 'none');
-        await darkSwitch.click();
-        await page.waitForFunction(() => !document.body.classList.contains('liquid'));
       }
+      // Staré plochy=false bez hodnoty liquid znamená původní sklo;
+      // explicitní uložená volba liquid má před historickou třídou přednost.
       for (const flat of [false, true]) {
-        await page.evaluate(value => {
-          Etalon.data.nastav('plochy', value);
-          Etalon.data.nastav('skin', 'skin-den');
-          Etalon.data.nastav('uvidel', true);
-        }, flat);
-        await page.waitForTimeout(350);
+        await page.evaluate(([k, value]) => {
+          localStorage.setItem(k + '-zarizeni', JSON.stringify({
+            skin: 'skin-den', plochy: value, uvidel: true
+          }));
+        }, [key, flat]);
         await page.reload();
         await page.waitForFunction(() => window.Etalon?.app);
         await page.waitForSelector('#start', { state: 'detached' });
-        assert.equal(await page.evaluate(() => Etalon.data.db.nastaveni.plochy), flat);
-        assert.equal(await page.evaluate(() => document.body.classList.contains('plochy')), true);
+        /* Stejna vec po ulozene volbe: kuzi, ktera je v ulozisti, musi byt
+           jedina na tele. Zadna jina nesmi viset vedle ni. */
+        const kuzi = await page.evaluate(() => ({
+          den: document.body.classList.contains('skin-den'),
+          noc: document.body.classList.contains('skin-noc')
+        }));
+        assert.deepEqual(kuzi, { den: true, noc: false }, 'ulozena kuzi skin-den musi byt jedina na tele');
+        assert.equal(await page.evaluate(() => document.body.classList.contains('liquid')), !flat);
         const stored = await page.evaluate(k => JSON.parse(localStorage.getItem(k + '-zarizeni')), key);
-        assert.deepEqual(Object.keys(stored).sort(), ['liquid', 'plochy', 'skin', 'uvidel']);
-        assert.equal(stored.plochy, flat);
-        assert.equal(stored.liquid, false);
+        assert.equal(stored.liquid, !flat);
         assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
         await page.setViewportSize({ width: 3008, height: 1485 });
         await page.evaluate(() => Etalon.app.jdi('vyhled'));
@@ -579,6 +588,10 @@ function jePolopruhledne(c, klic) {
         assert.equal(theme.meta, theme.page);
         await page.evaluate(() => Etalon.app.jdi('nastaveni'));
         await page.locator('.q-harmonika-hlava').filter({ hasText: 'Device' }).click();
+        await page.evaluate(() => {
+          Etalon.data.nastav('liquid', false);
+          Etalon.app.nastavRezimy();
+        });
         const glassSwitch = page.locator('[data-akce="packa"][data-klic="liquid"]');
         assert.equal(await glassSwitch.getAttribute('aria-label'), 'Liquid Glass');
         const dockBefore = await page.evaluate(() => {
@@ -587,7 +600,7 @@ function jePolopruhledne(c, klic) {
           return { image: style.backgroundImage, color: style.backgroundColor, shadow: style.boxShadow };
         });
         await glassSwitch.click();
-        await page.waitForFunction(() => document.body.classList.contains('plochy') && document.body.classList.contains('liquid'));
+        await page.waitForFunction(() => document.body.classList.contains('liquid'));
         assert.equal(await glassSwitch.getAttribute('aria-checked'), 'true');
         const glass = await page.evaluate(() => {
           const dock = document.querySelector('.view.on .dock');
@@ -687,7 +700,7 @@ function jePolopruhledne(c, klic) {
             });
           }));
         await glassSwitch.click();
-        await page.waitForFunction(() => document.body.classList.contains('plochy') && !document.body.classList.contains('liquid'));
+        await page.waitForFunction(() => !document.body.classList.contains('liquid'));
         assert.equal(await glassSwitch.getAttribute('aria-checked'), 'false');
         assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.view.on .dock')).backdropFilter), 'none');
         await page.waitForFunction(before => {
@@ -781,7 +794,7 @@ function jePolopruhledne(c, klic) {
       assert.equal(guard.valid, 'call');
       assert.deepEqual(errors, []);
       await context.close();
-      console.log('OK: ' + colorScheme + ', neumorphism i pro obě staré uložené volby, metadata, jen vzhled na disku, validace fází');
+      console.log('OK: ' + colorScheme + ', výchozí sklo i migrace historických voleb, metadata, jen vzhled na disku, validace fází');
     }
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

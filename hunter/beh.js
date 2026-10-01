@@ -36,6 +36,12 @@ async function krok(skript, argumenty, klice) {
 }
 async function main() {
   if (process.env.PAPAYAI_RUNTIME_AUTHORIZED !== '1') throw new Error('Hunter: produkční běh není autorizovaný');
+  /* SUPABASE_SERVICE_ROLE_KEY je porad povinny, protoze dnes v repu jsou
+     vyplnene jen legacy klice a zadny jiny zdroj sluzebniho klice tady neni.
+     SUPABASE_SECRET_KEYS je volitelny a slouzi k prechodu: jakmile se
+     objevi, precte ho lihunt/klic.js a stara promenna prestane byt
+     potreba. Bez tohoto povoleni by se vymena klicu v prostredi nesla
+     jen do databaze.js, ne do kroku, ktery ji fakticky pouziva. */
   for (const k of ['HLIDAC_TOKEN', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']) {
     if (!process.env[k]) throw new Error('Hunter: chybí ' + k);
   }
@@ -52,7 +58,7 @@ async function main() {
   await krok('brief.js', [], ['NVIDIA_API_KEY', 'SERPER_API_KEY']);
   await krok('pisar.js', [], ['NVIDIA_API_KEY']);
   await krok('publikuj.js', [SOUBORY.osloveni],
-    ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'PAPAYAI_RUNTIME_AUTHORIZED']);
+    ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEYS', 'PAPAYAI_RUNTIME_AUTHORIZED']);
   console.log('Hunter: kanonický zápis dokončen.');
 }
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exitCode = 1; });

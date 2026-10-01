@@ -22,9 +22,22 @@ function run(code, names, context = {}) {
     '\n({' + names.join(',') + '})', context);
 }
 
+// Půjčené jméno. Pravidlo escapování stojí v preview/esc.js a app.js si ho
+// jen půjčuje pod svým vlastním jménem, aby tady brála to, co rám používá.
+// Bez window by se esc nikdy nespojil, proto se obojí pustí v jednom kontextu.
+function varuj(code, name) {
+  const start = code.search(new RegExp('var ' + name + ' = '));
+  assert.ok(start >= 0, name + ' ma v app.js vlastni jmeno');
+  return code.slice(start, code.indexOf(';', start) + 1);
+}
+const pujcene = { window: { Etalon: {} } };
+vm.runInNewContext(source('esc.js'), pujcene);
+vm.runInNewContext(varuj(source('app.js'), 'esc'), pujcene);
+const esc = pujcene.esc;
+assert.equal(typeof esc, 'function', 'esc je z adresare jeden kus a app.js ho ma verejne');
+
 const text = '& < > " \'';
 const frame = source('app.js');
-const esc = run(frame, ['esc']).esc;
 const note = source('moduly/30-zapis.js');
 const trade = source('moduly/40-obchod.js');
 
@@ -42,7 +55,8 @@ test('AP-01: vyber dostane surovy nadpis i pod a escapuje prave jednou', () => {
 
   // Skutecny renderer ramce, bez DOM a bez vykonani volby.
   const list = { addEventListener() {} };
-  const renderer = run(frame, ['esc', 'vyber'], {
+  const renderer = run(frame, ['vyber'], {
+    esc,
     plachta: () => ({ querySelector: () => list }),
     plocha: { querySelector: () => ({}) },
     P: { lamely() {} }, hrany() {}, Z: { cvak() {} }, zavriPlochu() {}
@@ -155,7 +169,8 @@ function map(code, name) {
 }
 const calendar = source('moduly/65-kalendar.js');
 const meaning = map(calendar, 'VYZNAM');
-const calendarMarks = run(calendar, ['esc', 'typDruhu', 'tecky', 'radekAgendy'], {
+const calendarMarks = run(calendar, ['typDruhu', 'tecky', 'radekAgendy'], {
+  esc,
   VYZNAM: meaning, DRUH: map(calendar, 'DRUH'),
   TYP: map(calendar, 'TYP'), TYPJMENO: map(calendar, 'TYPJMENO'),
   D: { datumKratce: () => '', zbyva: () => '' }

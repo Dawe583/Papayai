@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const mozek = require('./mozek');
 const EXPECTED = 'nvidia/nemotron-3.5-lightning-30b-a3b';
+const ZALOHA = mozek.ZALOHA;
 process.env.NVIDIA_API_KEY = 'test-only-not-a-credential';
 process.env.HUNTER_MOZEK = 'nvidia';
 const schema = { type: 'object', additionalProperties: false, required: ['ready'],
@@ -49,12 +50,40 @@ test('removed DeepSeek model is rejected before any request', async () => {
   assert.equal(calls, 0);
 });
 
-test('HTTP 410 stops without another model or provider', async () => {
-  const urls = [];
-  await assert.rejects(mozek.volej({ ...question, stahni: async (url) => {
-    urls.push(url); return new Response('{}', { status: 410 });
+/* Tahle kontrola dřív hlídala, že po HTTP 410 nejkde volání nikam jinam,
+   protože záloha žádná nebyla. Od vlny 3 položky 3.4 je záloha jedna a
+   je to právě tento případ, který má zachytit: primární model je ve
+   verzi 1.0-preview, může skončit, a bez druhého pokusu by Lov skončil
+   s chybou, i když by NVIDIA klíč i trial byl v pořádku. Proto se tady
+   čekají DVA dotazy na stejný endpoint a druhý je ten záložní model.
+   Kdyby záloha vypadla z kandidátů, propadla by tato kontrola. */
+test('HTTP 410 přejde na záložní model ve stejném repu', async () => {
+  const dotazy = [];
+  await assert.rejects(mozek.volej({ ...question, stahni: async (url, options) => {
+    dotazy.push(JSON.parse(options.body).model);
+    return new Response('{}', { status: 410 });
   } }), /410/);
-  assert.deepEqual(urls, ['https://integrate.api.nvidia.com/v1/chat/completions']);
+  assert.deepEqual(dotazy, [mozek.MODEL, ZALOHA],
+    'po 410 se nezkousila zaloha, takze je retezec neduplikaty: ' + JSON.stringify(dotazy));
+});
+
+/* Záloha musí být jiný model než primární. Kdyby to byl tentýž, Lov by
+   zopakoval stejný dotaz a dostal stejnou odpověď, takže by řetězec
+   vypadal dlouhý a nefungoval by. */
+test('záloha je jiný model, ne jen tentýž dotaz znovu', () => {
+  assert.notEqual(mozek.kandidati()[1].model, mozek.MODEL);
+  assert.notEqual(mozek.kandidati()[1].provider, mozek.kandidati()[0].provider);
+  assert.doesNotMatch(mozek.kandidati()[1].model, /1\.0-preview/,
+    'zaloha ve verzi 1.0-preview by nesla stejne riziko jako primarni model');
+});
+
+/* Záloha nesmí být na jiném trialu jiného poskytovatele jen proto, že byl
+   přidán. Musí jet přes stejný endpoint a stejný klíč jako primární. */
+test('záloha jde přes stejný endpoint a stejný klíč jako primární model', () => {
+  const [primarni, zaloha] = mozek.kandidati();
+  assert.equal(zaloha.url, primarni.url);
+  assert.equal(zaloha.keyEnv, primarni.keyEnv);
+  assert.equal(zaloha.url, mozek.API);
 });
 
 test('a provider response for a different model is rejected', async () => {

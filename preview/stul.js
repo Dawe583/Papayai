@@ -344,8 +344,8 @@ const SIRKY = [1024, 1194, 1280, 1440, 1920];
    takže se čísla dají porovnávat mezi branami. */
 const TELEFON = { width: 390, height: 844 };
 const VYSKA = 900;
-// The console is the only shipped material, including migrated glass preferences.
-const SKINY = [['skin-den plochy', 'Den'], ['skin-noc plochy', 'Noc']];
+// Měříme dodávaný vzhled se sklem v obou barevných režimech.
+const SKINY = [['skin-den liquid', 'Den'], ['skin-noc liquid', 'Noc']];
 
 const jenSirka = Number(process.argv[2]) || null;
 const jenPohled = process.argv[3] || null;

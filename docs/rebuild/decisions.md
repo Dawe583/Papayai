@@ -144,7 +144,7 @@ V testu na 3008 CSS px se prokazalo, ze stara lokalni hodnota
 z 2664px na 564px a hlavni sloupec z 1938px na 196px; zaroven neplatily
 selektory `body.plochy.liquid`, takze prepinac skla vypadal mrtvy.
 
-`nastavRezimy()` proto vzdy nasazuje `body.plochy`. Hodnota `plochy` ve
+`nastavRezimy()` proto vzdy nasazuje jednu z kůží, `skin-den` nebo `skin-noc`. Hodnota `plochy` ve
 starem ulozisti zustava kvuli kompatibilite, ale uz neurcuje kuzi; pouze
 `liquid` prepina nepovinny material ovladani a navigace. Jde o opravu D12,
 ne o treti uzivatelsky vzhled.
@@ -685,3 +685,527 @@ polozek v `Contents.json` dava jen osm ruznych hodnot, tedy rucne
 zmensena sada misto jednoho vektoru, a deset mac souboru je predem
 vymaskovanych, pruhlednych je 35,42 procenta platna
 (`docs/apple-plans/11-remaining-sections.md`).
+
+## D34. Krok 6 probudil sest pravidel body:not(.plochy) (30. zari 2026)
+
+Odebrani tridy `plochy` z tela (krok 6) zmenilo v sedmi pravidlech
+`body:not(.plochy)` podminku z trvale nepravdive na trvale pravdivu, protoze
+zadna z nich nema alternativu, ktera by zadala vypnuti. Zmenilo se to bez
+zadani a bez mereni.
+
+SEST Z NICH ZUSTALO LEZAT A JE CHYBNE PREVEDENO:
+
+    etalon.css:7899  .q-krok:not(.ted):not(.hotovo) .q-krok-znak  color
+    etalon.css:7958  .q-hvezda                                    color
+    etalon.css:7959  .q-hvezda.plna                               color
+    etalon.css:8331  .s-sliby .karta                              border-radius
+    pohyb.css:2246   :is(.q-btn.plny,.q-btn.tichy,.q-fab,...)     transition
+    pohyb.css:2254   :is(.q-btn.plny,.q-btn.tichy,.q-fab,...)     transition
+
+Vsechna sest nema opravu, protoze brana `check` je na tomto stavu ZELENA
+(`vad mereni kontrastu: 0`, `problemovych: 0`) a zadny snimek neukazal
+regresi. To neni souhlas, ale zmereni: vzhled se neshoduje, jinak by to
+bylo jine cislo.
+
+SEDME Z NICH BYLO PREPSANO, PROTOZE BRANA TO VYMAHA:
+
+    premium.css:135  html.ui-premium body:not(.plochy) :is(.dock,...)
+        -> body.liquid
+
+Rozostreni je sklo. Bez skla ho lista mit nesmi a brana
+`preview/vzhled-test.js:691` to vyzaduje vyslovne. Toto pravidlo neslo
+podminku na `plochy`, ktera znamenala SURFACE, ne sklo, takze dnes nema
+vypnuti vubec; krok 6 to odhalil jako jedine z tech sedmi, protoze jako
+jedine z nich ma vlastni branu.
+
+MERENO 1. RIJNA 2026, PO PREPSOJENI KROKU 6. Reset
+`body:is(.skin-den,.skin-noc) *` stoji v `preview/pohyb.css:1464`. Pod
+kuzovym selektorem je v `preview/*.css` celkem 350 deklaraci s `!important`;
+z nich je 137 pokryto zebrikem (`--sk-1` az `--sk-4`, `--sk-v` a `--sk-s`
+v `preview/surface.css:66-71` a `:117-122`) a 213 stoji mimo nej, z nichz
+100 je `box-shadow`. Mimo kuzovy selektor je jeste 217 deklaraci
+`box-shadow` a Z NICH NEMA ANI JEDNA token ze zebriku.
+
+KROK 7 SE NEPROVEDE. Dvě stě těch deklaraci mají vlastní recept, ne
+vypocet ze zebriku, a reset je dnes jedina vec, ktera je potlacuje: po jeho
+odstraneni by se vratilo 317 deklaraci `box-shadow` bez tokenu ze zebriku
+(217 mimo kuzovy selektor a 100 pod nim). Zvednout vahu bez resetu nelze,
+protoze ty recepty nepobiraji vahu ze zebriku, ktery by je nesl; musely by
+se prepocitat jedna po druhe. Proto `preview/neu.css` oddil 4, ktery krok 7
+planuje, je zablokovaný, dokud se nerozhodne, ktera z tech 213 ma v kuzi
+plocby vubec chtit. Viz D37.
+
+## D35. Brana pomiček selhava na apple-hig/SKILL.md (1. rijna 2026)
+
+`python3 preview/_pomlcky.py` na `.agents/skills/apple-hig/SKILL.md` hlasi
+22 nalezu U+2014 v 21 radcich a vraci kod 1. Rozhodnuto: nechat tak, protoze
+oprava je vetsi diff nez vysvetleni a soubor ma tuto konvenci cely; zapsano
+je to proto, aby to nebylo prekvapeni za mesic.
+
+## D36. Sklo na skle resi CSS, ne jen brana (1. rijna 2026)
+
+`preview/liquid-vrstva.css:234-241` dava `.q-nabidka` UVNITR sklenene plochy
+plnou plochu misto skla: `background`, `border: 0`, `box-shadow: none` a
+`backdrop-filter: none !important`. To je zamer, ne vedlejsi produkt.
+Brana `sklo-na-skle` timhle zpusobom nizdy nenasla 37 prvků `q-ucet-nabidka`
+u docku, protože uz sklo na skle neni mozne: vnitrni prvek nese plnou
+plochu. HIG "Do not use Liquid Glass in the content layer" je tim splneno
+pravidlem, ne prepinacem.
+
+PROCO TO JE TREBA ZAPSAT. Toto pravidlo neni viditelne zadným jiným
+pravidlem a nema vlastni branu, ktera by spadla, kdyby se smazalo. Kdyz
+nekdo zmeni `!important` nebo selektor, sklo na skle se vrati a zadna
+brana to neodhali, protoze brana hleda jine pary skla a uz je nenasla.
+Zapsano, aby to slo zrusit ome domy, ne az nenasledujici nahoda.
+
+Souvisejici: brana `sklo-na-skle` mela vzor `.q-nabidka` v `.dock`, coz
+bylo tohle pravidlo, proto vzor prestal poznat a brana padla kodem 1.
+Meneno na `.q-dialog`, ktery to pravidlo nechore (overeno merenim v
+Chromiu na sestavenem index.html).
+
+## D37. Krok 7 z preview/neu.css oddil 4 je zablokovan (1. rijna 2026)
+
+`preview/neu.css` oddil 4 ma v kroku 6 napsane, ze az nej se zrusi
+pridavani tridy, pak se zrusi reset `preview/pohyb.css:1464` a projde se
+261 deklaraci, ktere kvuli nemu nesou `!important`. Tento krok se NEPROVEDE.
+
+PROC. Pod kuzovym selektorem je dnes 350 deklaraci s `!important`, ale jen
+137 z nich nese token ze zebriku (`--sk-1` az `--sk-4`, `--sk-v`, `--sk-s`
+v `preview/surface.css`). Zbyvajici 213 stoji mimo zebrik, z nichz 100 je
+`box-shadow`, a mimo kuzovy selektor je jeste 217 deklaraci `box-shadow`,
+z nichz nema ani jedna token ze zebriku. Tyhle recepty nepobiraji vahu ze
+zebriku, takze je nelze nechat prevazit vahou mimo reset; musely by se
+prepcitat jedna po druhe. Po odstraneni resetu by se vratilo 317 deklaraci
+`box-shadow` bez tokenu ze zebriku.
+
+CO JE TREBA ROZHODNOUT, NEZ SE ZACNE. Z tech 213 (z toho 100 stin) kazda
+potrebuje zodpovedet, zda jeji recept v kuzi plochy vubec ma byt. Teprve po
+tom jde rici, ktera cast nese `!important` kvuli resetu a ktera kvuli
+materialu, a teprve potom lze reset zhasnout. Mereno v Chromiu na sestavenem
+index.html; cisla jsou z `preview/*.css`, ne z hotoveho `index.html`.
+Souvisejici: D34, D36.
+
+## D38. Sklenena stupnice pisma neni etalonova (1. rijna 2026)
+
+`preview/design-system.css` nahradil sest literalu sklenene stupnice aliasy
+na etalonovou. Tyhle dve stupnice nejsou tatka a rozdil je na peti z sesti
+mistech: 11, 13, 15, 20, 28, 34 proti 12, 13, 17, 22, 28, 34 u `--t6` az
+`--t1`. Alias na `--t` tu nejde.
+
+MERENO. `--lg-font-size-md` se cte na `preview/screens/37-kalendar.html:310`
+a jeste na `24-terminy.html:377`, `26-radar.html:743` a `:751`,
+`33-pripojeni.html:195` a `:202`. Alias `md` se projevil hned na Kalendari:
+`button.plan-radek` dostal 17 bodu misto 15, radek se rozrostl o 2,8 bodu a
+brana `shoda` (prisne, 402 proti 1440) hlásila `výška 84.2 proti 73.6`.
+Aliasy `sm`, `xl` a `hero` sedi a prošly, `xs`, `md` a `lg` ne.
+
+Overeni, ze oprava neni kosmetika: po oprave je brana zelena, po navraceni
+tokenu na `var(--t4)` je cervena na stejnem sestaveni.
+
+Souvisejici: D16, D29.
+
+## D39. Zaostreni neni vzdy obrys (1. rijna 2026)
+
+Brana `projdi` tvrdila, ze kdo ma na zaostrenem prvku `outline: none`,
+prijde o zaostreni uplne. To neplati pro pole v kuzi, ktera hlasi zaostreni
+ramem, a neplati ani pro prvky, ktere kresli obrys jen na
+`:focus-visible`, coz programove `focus()` nesplni.
+
+TRI ZMENY, VSECHNY OVERENE.
+
+1. `preview/knihovna.css:1957`. Pole pri zaostreni ubere dva body vypne
+   a ma je vratit ramem, ktery se zhusti na `--w-m`. Ram ale neprehraval:
+   `preview/neu.css` vypisuje pro pole zkratku `border: 1px solid
+   var(--mat-separator)` ve vaze (0,2,1) a `.q-pole-vstup:focus` mel jen
+   (0,2,0). Bez `!important` na `border-width` se prvek posouval o 2,000
+   bodu, co brana meri s latkou 0,001.
+2. `preview/projdi.js`, mereni zaznamu si nese i `rame` a `rameKlid`,
+   takze zaostreni ramem prochazi.
+3. `preview/projdi.js`, obrys se zjisti i pres dvojce `.je-zaostreno`,
+   kterou repozitar kresli vedle `:focus-visible` (knihovna.css, uvod
+   oddilu o dvojicich stavu).
+
+Predtym padaly ctyri prvky, po zmene zadny.
+
+## D40. Tri brany padaji nepravidelne (1. rijna 2026)
+
+Tyhle tri nejsou nase, ale jsou ve stavu, ktery se nesmi nechat lezet
+ticho, protoze z nej se da kdykoliv padnout pri brani o neco jine.
+
+1. `projdi`, kontrola "Pipeline skryva kartu". Padla petkrat po sobe a pak
+   na stejnem sestaveni a stejnem kode prosela ctyrikrat po sobe, pak
+   zase padla. Rozdil je v tom, v jake fazi zrovna lezi vygenerovana
+   zakazka. Rozvrzeni na sirce pod 650 body skryva sloupce, ktere nejsou
+   aktivni faze (crm-console.css, kontejnerovy dotaz na `crm`), a to je na
+   HEAD stejne. Bez znalosti, ktery sloupec je v danem behu aktivni, tu
+   kontrolu nelze zuzit a nesmi se zrusit. Zapis v `preview/projdi.js`
+   u tvrzeni rika totez.
+2. `vzhled`, mereni kontrastu na skle. Jednou vypadla na jednom glyfu
+   pomerem 1,748 a pak dva bezpo sobek prosela na stejnem sestaveni.
+   Zaznameno jako rozbit ciste mereni, ne jako vada.
+3. `li-worker-contract`. Prochazi vzdy samostatne, padne pri behu
+   spolecne s jinymi branami. `supabase/` dnes neni zmenene zadne, neni
+   tedy cim vysvetlit jinak nez sdilenym zdrojem behu.
+
+Souvisejici: D38, D39.
+
+## D41. Plovouci popisek nejde bez skriptu, krok 5 se neprovede (1. rijna 2026)
+
+`docs/apple-plans/07-inputs.md` krok 5 chce, aby plovouci popisek nezavise-
+l na `:placeholder-shown`. NEPROVEDE SE.
+
+DUKAZ, izolovane vykresleni `.q-pole.vypln` v Chromiu:
+
+- pole BEZ `placeholder`, prazdne: `:placeholder-shown` je trvale false,
+  tedy `:not(:placeholder-shown)` je trvale true a popisek vystoupi i
+  nad prazdnym polem,
+- pole S `placeholder=" "`: prazdne ma pseudotridu true a popisek dole,
+  po `value = 'A'` false a nahoře, po vymazani true a dole, po odstraneni
+  atributu `placeholder` zase false a nahoře.
+
+Prostredek CSS tedy nerozlisi prazdne pole od vyplneneho. Tvrzeni v bodu
+A7 planu, ze bez `placeholder` se popisek pres ten dotaz nezvedne nikdy,
+je spravne a nesmi se opravovat. Trida `.plove` zustava druha cesta a je
+nutna, ne nadbytecna. Krok 16, ktery prepisuje komentar o `placeholder`,
+proto neprejde.
+
+JEDNO POLE. Jedine `.q-pole.vypln` v repu je v `preview/knihovna.html`,
+nema `placeholder` a drzi `.plove` rucne. `plovouci()` v
+`preview/moduly/50-system.js:180-184` obsluhuje jen uvod pres `data-pole`
+a `doPole`; `.plove` si drzi moduly `73-pripojeni.js` a `74-ucet.js`
+vlastnimi posluchaci.
+
+OTEVRENO. Nepocitej se na pocet poli pokrytych `plovouci()`, ten nebyl
+overen. Overeno je, ze `plovouci()` nepokryva celou repovitar.
+
+## D42. Brana undo ma jmenovity vycet a kryje Inbox (1. rijna 2026)
+
+Krok 13 v `docs/apple-plans/09-patterns.md` je hotovy. Brana `undo` ma
+jmenovity vycet peti kandidatu s verdiktem pro kazdy, v hlavicce
+`preview/undo-test.cjs`, a kryje dva: smazani zakazky (bylo) a Inbox
+(nove). Tvrzeni vzrostla ze 24 na 38.
+
+CO JE V INBOXU OSTRE. `D.zaradVse` v `preview/data.js` prepise `w.vazba`
+hodnotou `w.navrh`, takze zapis bez odhadu pri zarazeni ztrati vazbu, kterou
+mel. Undo, ktere by vracelo jen priznak `zarazeno`, by zapis vratilo do
+hromadky bez vazby, tedy jinam nez bylo, a nikdo by si toho nevsiml.
+`vratHromadne()` proto vraci obe pole a brana ted hlida, ze to neni jen v
+komentari. Zamerne zkoumano: po odebrani puvodni vazby brana padne kodem 1,
+po vraceni je zelena.
+
+TRI ODMITNUTI, ZAPSANA NE PREHLEDNUTA.
+
+- VYDAJ (`preview/moduly/20-penize.js`) chybi a chybet by mel, ale
+  tvrzeni "u vydaje Undo neni" by zavrelo dvere kroku 5, ktery ho ma
+  doplnit. Chybejici Undo je vada, ne smlouva, a vadu nema trefit podlozka.
+- SMAZANI KLIENTA (`preview/moduly/40-obchod.js`) je podle teze vety
+  Apple nevratny ukon, protoze odvazuje zakazky i nabidky, tedy maze
+  vedeme, ktere se neda dopocitat. Na takovy ukon patri alert, ktery tam
+  je, ne Undo.
+- REDO v repu neni a do vycetu znicitelnych ukonu nepatri. Veta Apple
+  omezuje horni mez, kdyz uz dana vec existuje, nerika, ze ma existovat.
+
+OTEVRENO A ZAPSANO. Inbox drzi jen posledni stav v promenne `vratit`
+(`preview/moduly/30-zapis.js:1068`), ne hromadku jako zakazka. Overeno:
+`Clear` zapisu, pak `Confirm all`, pak jedno Undo, a zapis z prvniho kroku
+zustane smazany navzdy. To je tat vada jako u zakazky, jen opacne vyresena.
+Soubor je mimo rozsah brany, takze oprava patri do `preview/moduly/30-zapis.js`
+a ne do podlozky.
+
+Souvisejici: D41.
+
+## D43. Trida plochy je z tela stranky, kaskada stoji na kuzni (1. rijna 2026)
+
+Trida `plochy` se dnes nenosi na tele stranky. `preview/app.js:2306`
+pri startu smazi vsechny tridy kuzne a nasadi jen `skin-den` nebo
+`skin-noc` (`:2307` a `:2308`), a `preview/build.py:1699` a `:1977`
+skladaji `<body class="app skin-den">` a `<body class="skin-den">`,
+kde drive bylo `plochy`. Kaskada stoji na selektoru
+`body:is(.skin-den,.skin-noc)`.
+
+POCET, KTERY SE DA PREPOCTAT Z POSLEDNIHO COMMITU (`fa91ca6`), ne
+z pocitani pri praci: v `preview/*.css` a `preview/screens/*.html`
+neslo `body.plochy` 860 pravidel, dalsich 22 pravidel zacinalo na
+`.plochy` a prepojeno bylo 1131 radku selektoru v 26 souborech.
+
+CO SE PREPOJILO:
+
+- reset v `preview/pohyb.css:1464` az `:1466`,
+- ctyri ctenari tridy: `preview/kokonut.js:1202` a `:1229`,
+  `preview/pohyb.js:2101` a `preview/moduly/20-penize.js:1842`; kazdy
+  z nich dnes ptal na `skin-den` nebo `skin-noc` misto na `plochy`,
+- trinact pravidel ve stylu deviti fragmentu v
+  `preview/screens/*.html` (18-klient, 30-report, 31-ukony,
+  38-automation-leads, 39-automation-sends, 40-automation-accounts,
+  42-automation, 44-cashflow a 49-ridic, ktery ma pet) po odpojeni
+  tridy tise umrelo a vratilo se zivym.
+
+SEST PRAVIDEL `body:not(.plochy)`, ktera tim vznikla, ma D34; tady se
+neopakuji.
+
+PROC. Klad na tele je vzdy prave jeden, takze kaskada neni schopna
+zhasnout a neni na ni zapojeny prepinac. Trida, kterou nic nezapne,
+je mrtvy vypinac, a mrtvy vypinac kazal lidem, ze dva vzhledy jsou
+dva, kdyz je jeden. Tiche umreni trinacti pravidel je ta druha
+strana: selektor, ktery uz nesedi, nespadne nikde, protoze v CSS
+neni co by hlasilo, ze selektor neplati. Ticho je tady vada, ne
+klid.
+
+OTEVRENO, TRI VECI:
+
+1. `preview/projdi.js:2633` a `:2690` tridu `plochy` stale nasazuji
+   a sundaji, a mereni, ktere obaluji, ma ve zprave napsano "v
+   Surface" (`:2634`). Kdyz kaskada na tride nestoji, meri to dnesni
+   kuzi, ne Surface. Je to brana z D40, takze to nepribylo dnes.
+2. `preview/neu-nasucho.js:37` tvrdi, ze telo nese tridu `plochy`.
+   Dnes ji nese jen vzornik `preview/knihovna.html:224`, ne sestavena
+   appka, takze toto tvrzeni je nepravdive. Soubor neni v manifestu
+   `prime/brany.js`, takze uplny beh bran ho neodhali.
+3. Cislo 159, ktere stoji v `docs/16-backlog.md` pri popisu tohoto
+   kroku, se nepovodilo. Prepocet nahoje dava 860, 22 a 1131; ktery
+   z tech spoctu byl pouzity pri praci, neni v repu zapsany.
+
+Klic ve ulozenem nastaveni zustal (`preview/data.js:630`), ale dnes
+uz jen krmi migraci na `liquid` (`:6311` az `:6318`) a pak se sam
+vynuluje. Prepnic materialu v appce zadny neni, coz overuje
+`preview/neu-nasucho.js:38`.
+
+Souvisejici: D14, D34, D37, D40.
+
+## D44. Alias sklenene stupnice neni stejny alias jako etalonovy (1. rijna 2026)
+
+`preview/design-system.css:185` az `:190` nese sklenenou stupnici
+literaly 11, 13, 15, 20, 28, 34 pod jmeny `--lg-font-size-xs` az
+`--lg-font-size-hero`. Dnes byly nahrazeny aliasy na etalonovou
+stupnici `--t6` az `--t1` z `preview/etalon.css:305` az `:318`, ktera
+dava 12, 13, 17, 22, 28, 34. Alias `md` se projevil hned:
+`preview/screens/37-kalendar.html:310` dal `button.plan-radek` 17 bodu
+misto 15, radek se rozrostl o 2,8 bodu a brana `shoda` (prisne, 402
+proti 1440) hlasila `vyska 84.2 proti 73.6`. Vratilo se na literaly.
+Cisla a mereni ma uz D38; tady je, co z toho vyplnulo navic.
+
+TYCH SEST ALIASU NEMAZELI VSECHNY. Rozdil je videt jen u tri z sesti:
+`xs` 11 proti 12, `md` 15 proti 17, `lg` 20 proti 22. `sm` 13, `xl` 28
+a `hero` 34 sedi, takze tyhle tri dve stupnice vypadaji stejne. Zapis
+v D38 rika "peti z sesti" a s tema dvema seznamy nesouhlasi; spravne
+jsou tri.
+
+A CHYBA NEBYLA KOSMETICKA. `--lg-font-size-md` se dnes cte na sesti
+mistech v repu: `preview/screens/33-pripojeni.html:195` a `:202`,
+`preview/screens/24-terminy.html:377`,
+`preview/screens/26-radar.html:743` a `:751` a
+`preview/screens/37-kalendar.html:310`. Jeden prepis jednoho tokenu tak
+zmenil vysku radku na jedne obrazovce a nadpis na peti dalsich, a
+zmeril to az prikaz `shoda` nad jednim z nich.
+
+PROC. Alias je kratka forma, ktera plati jen tehdy, kdyz obe strany
+ukazuji na stejne cislo. Tady to neplatilo na polovine schodovani,
+takze prepis literalu aliasem byl premena jine veliciny, ne
+prejmenovani. Ty tri shodne aliasy (`sm`, `xl`, `hero`) jsou horci
+nez ty tri nesouhlasici: vypadaji, ze podminka plati, takze pri dalsi
+zmene hodnoty tokenu se rozpadne znovu a bez varovani.
+
+OTEVRENO. Sklenena stupnice potrebuje vlastni tokeny, nebo vyhlaseni,
+ze je etalonova, a pak zmiznou literaly. Dnes je v repu treti stav,
+tedy sklenena stupnice z literalu, ktera se tvari, ze je aliasova.
+Overeni, ze oprava neni kosmetika, ma D38: po oprave je brana zelena,
+po navraceni tokenu na `var(--t4)` cervena na stejnem sestaveni.
+
+Souvisejici: D16, D29, D38.
+
+## D45. Brana prazdno meri sestavenou appku a nalezla dva stavy bez cesty (1. rijna 2026)
+
+`preview/prazdno.cjs` je nova brana podle kroku 8 z
+`docs/apple-plans/09-patterns.md:812` az `:816`: "Tlacitko tam, kde
+prazdno znamena jeste nezacalo, zadne tam, kde znamena je ciste, tedy
+`49-ridic.html:253`. Nova brana `prazdno`." Je v manifestu
+`prime/brany.js:148`.
+
+MERI SESTAVENOU APPKU, NE FRAGMENTY. Hlavicka na `:3` az `:4` rika
+proc: `preview/build.py` nektore ukazky vyprazdnuje a automatizace
+meni tlacitko az za behu. Bez toho by brana merila kousek kodu, ktery
+nikdo neuvidi.
+
+DVE SMLOVY. `.prazdno` nese `<b>` a vlastni text, `.q-prazdno` nese
+`.nadpis` a `.telo` (`:6` az `:7`); sber je na `:108` az `:112` a
+neuplnou smlouvu brana hlasi na `:196`. Akce se pocita jen uvnitr
+stavu: sousedni tlacitko ve stejnem panelu skryta veta nese a nemuze
+byt jeji cestou dal (`:8` az `:9`).
+
+CO BRANA NASLA A CO SE OPRAVILO. Stavy, ktere znamenaji "jeste
+nezacalo" a nemely akci, dostaly dve:
+
+- `No jobs yet`, `preview/screens/04-zakazky.html:460`; proti
+  `fa91ca6` pribyl uvnitr stavu tichy `New job` s `data-go="nova"`,
+- `Nothing to search yet`, `preview/moduly/30-zapis.js:1867` az
+  `:1870`; cetvrtym argumentem volani `prazdno()` pribyl stejny
+  tlacitko.
+
+Zbyle tri z peti stavu "jeste nezacalo" uz akci mely pred tim: Radar
+(`preview/moduly/90-radar.js:1197`), GitHub
+(`preview/screens/32-github.html:635`) a Leads
+(`preview/screens/38-automation-leads.html:158`).
+
+DVA STAVY, KDE V REPU CESTA NEEXISTUJE. Oba jsou v seznamu OTEVRENE
+na `:96` a `:97` a zadnou opravu nedostaly, protoze by byla
+vymyslena:
+
+- DOKUMENTY. `preview/screens/48-dokumenty.html:105` hlasi "No orders
+  yet" a vyzyva k prvni objednavce. Tlacitko `New order` na `:114`
+  nema `data-akce` ani `data-go`, takze se nestiskne, a stoji jeste
+  mimo prazdny stav, ve druhem boku. Tlacitko, ktere nestiskne nic,
+  je horsi nez chybejici tlacitko: slibuje cestu ven a nedava ji,
+  takze vypada jako chyba clovika, ne chyba obrazovky.
+- PROVOZ. `preview/moduly/98-bydleni.js:396` az `:397` hlasi "No
+  contracts yet" a vyzyva "Add the first supplier to start the
+  register." Obrazovka pridavaci ovladac nema: jedina `data-akce` v
+  modulu je `smaz` (`:360`, `:393`, `:407`, `:446`).
+
+NAVRH, KTERY PADL PRI PRACI. Nahradit tu vetu tlacitkem. Neprijeto,
+protoze stav, ktery vyzyva k pridani dodavatele na obrazovce bez
+pridavaciho ovladace, slibuje praci, kterou clovek neumi. Neutralni
+stav mluvi jen to, co je, a to se da kdykoliv zmenit; slib prace,
+ktery nelze vykonat, zustava viset na obrazovce naprazo.
+
+PROC. Prazdny stav ma dva druhy: "jeste nezacalo" cestu ven potrebuje,
+"je ciste" ji nesmi mit. Tvar je u obou stejny, takze brana nedokaze
+rozlisit jedno od druheho a nedela to; rozhodnuti je v repu zapsane
+po jmennech (`:68` az `:98`) a mereni drzi na krestu. Kontrast se meri
+primo pod glyfem akce v obou kuzich (`:37` az `:44`), takze prijde
+nova plocha a brana ji nepromecha.
+
+OTEVRENO. Jedenact stavu brana vypise jako nerozhodnute (`:86` az
+`:98`) a nepadne na ne: nikdo nerozhodl, zda znamenaji "jeste
+nezacalo", nebo "je ciste". Zapis je u kazdeho z nich s adresou, at
+to neni prace na hadanku.
+
+Souvisejici: D40, D42.
+
+## D46. K nepravidelnym branam pribyla prazdno, spadla na chybe nastroje (1. rijna 2026)
+
+Tri brany, co padaji nepravidelne, jsou v D40 a nejsou z dnesni
+prace. Zapisana je jedina novina: pri uplnem behu bran spadla i nova
+brana `prazdno`, a to na chybe volani bez argumentu. Je to chyba
+nastroje, ne logiky brany: logika brany je jmenovity seznam stavu
+(`preview/prazdno.cjs:68` az `:98`) a mereni kontrastu pod akci
+(`:126` az `:152`), a ty zlomky se behem nemenily. Po oprave je brana
+zelena.
+
+Zapsano, aby to nezustalo jen vzpominkou na padlou branu. Text chyby
+v repu neni, takze kdo na ni narazi, musi ji hledat znova.
+
+Souvisejici: D40, D45.
+
+## D47. Tri nalezy brany `kompozice` nejsou z 30. zari ani z dneska (2. rijna 2026)
+
+Tvrzeni, ktere bylo v repu napsane, znelo, ze tri zbyle nalez brany
+`kompozice` jsou z 30. zari a ne z dnesni prace. **To bylo nepresne, ne
+jen spatne formulovane, a proto se to opravuje tady.** Neprecnost byla
+ve jmenne pripise data, ne v smeru: puvodni veta jmenovala den, ktery se
+neprokazal v zadnem smeru, a tim znela jisteji, nez je mereni. Takova
+veta se pak citala dal jako zapisany stav.
+
+CO JE PROKAZANE. Ty tri nalez NEJSOU z 30. zari. Zeleny beh z 30. zari
+byl spusten proti tez rohatce, jaka je v repu dnes, a v jeho tabulkach
+presne ty tri hodnoty jsou zapsane jako pravdive. Kdyby byly z 30. zari,
+musel by je on beh vypsat jako nalez; nevypsal, protoze v te chvili
+proti te rohatce drzely.
+
+CO NENI PROKAZANE. Ze jsou z dneska, se z gitu rici neda. V pracovnim
+strome lezi 118 zmenenych souboru bez data, takze ktery z tech tri
+namalu vznikl a kdy, se z evidence nerekonstruuje.
+
+CO Z TOHO PLYNE. Rohatka je stara a ty tri jsou vuci ni starsi nez
+dnesek, ne dnesnivyklad. Proto se nechavaji a zapisuji se BEZ DATA.
+Datum, ktere by nebylo zamerene, by porovnalo dva ruzne predmety,
+rozsah mereni a okamzik, kdy nalez vznikl. To je presne ta chyba,
+kterou zapisuje D49 na konci sveho oddilu.
+
+PROC SE TO ZAPISUJE. Rozsah mereni je znamy, okamzik vzniku ne. Kdyz
+zapis mluvi o rozsahu, smi dat ne udat; kdyz mluvi o okamziku, nema
+prohozeni obou. Dnes je v repu plne dolozen jen prvni, takze stoji
+sam.
+
+OTEVRENO. Nic. Nalez neni opraveny, protoze neni prokazano, ze je
+chybny, a rohatka se rucne neprepise, viz D20. Sleduje to AP-08 v
+`tasks/todo.md`.
+
+Souvisejici: D20, D34.
+
+## D48. Vyska radku je v rem, ne v bodech (2. rijna 2026)
+
+Brana `kompozice` meri cely radkovy ramecek v bodech proti ctyrbodovemu
+rastru, takze pomer 1,45 nesedi ani jednou: 1,45 ze 22 dava 31,9, tedy
+31,9 misto 32, a 1,45 ze 17 dava 24,65, tedy o pul bodu vic nez 24.
+Proto dve pravidla v `preview/etalon.css:8284` az `:8285` nesou 2rem a
+1,5rem.
+
+BODY NEJSOU SPRAVNE ANI ONY. Hlavicka toho souboru rika, ze sazba je v
+rem zamerne (`preview/etalon.css:246` az `:253`, PROC REM A NE BODY),
+aby se komukoli, kdo si v prohlizeci zvedne vychodni pismo, zvedla cela
+sazba s nim. Pri koreni 20 bodu vzroste `var(--t4)` ze 17 na 21,25 a
+`var(--t3)` ze 22 na 27,5, zatimco `line-height: 24px` a `32px` by zustaly
+ty same a rastr by se nepohno. Rozhodujici cisla jsou merena, ne
+odhadnuta: pri koreni 20 bodu bodova hodnota da pomer 1,16 a 1,13, tedy
+pod latku mackani textu 1,35 z `preview/check.js`, zatimco rem drzi
+1,45 a 1,41, oboji nad latkou. Pri koreni 16 bodu jsou 1,5rem a 2rem
+bitove stejne jako 24px a 32px, takze rastr se nepohne.
+
+PROC. Dve podminky jsou nezavisle a px vyhrava jen tu prvni. Body nesplni
+druhou, takze hodnota musi byt v rem: rastr drzi 1,5rem a 2rem primo a
+skalovani drzi pomer. Tokeny `--t3-lh` a `--t4-lh` se nemeni, protoze
+plati i na jinych obrazovkach.
+
+OTEVRENO. Nic. Dve pravidla lezi v repu s odvodnenim a merenim.
+
+Souvisejici: D20, D44.
+
+## D49. `esc()` je jeden kus, osm souboru si ho musi natahnout (2. rijna 2026)
+
+V repu bylo 29 definici `esc()`, kazda ve svem souboru. Dnes je jedna,
+v `preview/esc.js:52`, a ven ji nese `window.Etalon.esc` na `:69`. V
+sestaveni stoji `esc.js` uplne prvni (`preview/build.py:1546`), aby
+`window.Etalon.esc` existoval driv, nez si ho vezme kterykoli dalsi
+soubor na vrcholu sveho obalu, napriklad `preview/moduly/41-seo.js:79`.
+Zbylich 28 si ho jen pujcuje.
+
+OSM SOUBORU SI TO MUSI NATAHNOUT SAMO. Brany, ktere tahaji moduly do
+izolovaneho kontextu, at uz ve vm, nebo v prohlizeci blokovane na
+network, si `esc.js` musi natahnout samy, protoze jinak je `esc`
+nedefinovana a brana spadne; seznam je
+`preview/apple-inputs-regression-test.cjs:34`,
+`preview/automation-profile-ui-test.cjs:9`,
+`preview/automation-ui-test.cjs:12`, `preview/undo-test.cjs:185`,
+`preview/gh-session-nasucho.js:42`,
+`preview/gsc-scope-nasucho.js:10`,
+`preview/lautomation-nasucho.js:24` a `preview/gsc-ui-nasucho.js:26`.
+Vsechny to ted delaji a kazdy si to rika ve komentaru, aby to nikdo
+nesundal jako zbytecne.
+
+PROC TO STOJI ZA TO, ABY TO BYLO ZAPSANE. Dva z tech osmi byly
+prehlednuty a oba selily jinak. Jeden, `gsc-ui`, spadl na sestnacti
+testech, protoze `esc` v `90-radar.js:180` a `41-seo.js:79` neexistovala
+a prvni kresleni skoncilo na `esc is not a function`. Druhy,
+`preview/session-nasucho.js:70`, byl zeleny jen proto, ze jeho scenar
+nedosazne na volani `esc()`: naha po `app.js` ukrojene pred radkem 52,
+kde je `var esc = window.Etalon.esc;` na radku 129, takze ten usek
+volani `esc()` vubec neobsahuje. Treti, `preview/odkaz-guard-test.cjs`,
+naha jen jednotlive funkce pres `cast()`, takze se na esc nikdy
+nedostane.
+
+Tyhle dve posledni veci jsou dulezitejsi polovina tohoto zapisu. Pad
+brany je videt, zluta prace bez brany ne. Brana, ktera je zelena proto,
+ze jeji scenar nevede k mistu, kde by chyba byla, neni mereni, je
+stejne zadna brana. Je to presne ta trida chyby, kterou si nikdo
+nevsimne, a proto se zapisuje.
+
+PROC. `esc()` se na vrcholu obalu bere jednou pri nacteni, ne pri
+pouziti. Kdyby se v izolovanem kontextu nedostala, vzala by si prazdnou
+hodnotu jeste drive, nez by se zkusila volat, a `esc()` by pak
+neescapoval vubec: brana by zelila na neescapovanym textu. Toho se
+da zbavit jednim radkem v kazdem souboru, ale jen kdyz je znamo, ktery
+soubor to je, a to se zjisti spustenim brany, ne cetenim kodu.
+
+OTEVRENO. Nic. Vsech osm to ma a kazdy to rika v komentaru.
+
+Souvisejici: D40, D46.

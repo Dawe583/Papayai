@@ -4,12 +4,21 @@ Plan, ne změna. Zdroje, kód, brány ani git se tu nemění. Jediný
 výstup: tento soubor.
 
 Předmět: vyměnit materiálovou vrstvu Papayai. Dnes je základem
-neumorfismus (`preview/neu.css`, třída `plochy`) a Liquid Glass je
-nepovinná druhá vrstva (`preview/liquid-vrstva.css`, třída `liquid`,
-`preview/app.js:2300-2301`). Vlastník rozhodl, že aplikace stojí na
-Appleho pokynech a Liquid Glass je výchozí materiál, a neumorfismus
-odejde na vlastní větev. Tento plán popisuje, co přesně se musí
+neumorfismus (`preview/neu.css`, kaskáda na `body:is(.skin-den,.skin-noc)`)
+a Liquid Glass je funkční vrstva na ovládání a navigaci
+(`preview/liquid-vrstva.css`, třída `liquid`). Sklo je dnes **výchozí
+zapnuté** (`preview/data.js:255`, `liquid: true`). Vlastník rozhodl, že
+aplikace stojí na Appleho pokynech a Liquid Glass je výchozí materiál, a
+neumorfismus odejde na vlastní větev. Tento plán popisuje, co přesně se musí
 změnit v materiálové vrstvě, aby to byla pravda a ne přejmenování.
+
+> **Stav k 2. říjnu 2026.** Tři věty tohoto plánu o dnešku neplatí a jsou
+> opravené níže v textu, ne smazané: třída `plochy` už na těle stránky není
+> (kaskáda stojí na `body:is(.skin-den,.skin-noc)`, viz `2.2`), sklo je
+> výchozí zapnuté, ne vypnuté (viz `2.2` a `2.14` řádek 2) a obsahová vrstva
+> už nese standardní materiály `--mat-*`, ne reliéf (viz `2.1`). Kroky
+> `10` až `14` v oddílu 6 jsou z velké části hotové. Měření v oddílu 2 je
+> historie ze 28. září 2026 a zůstává beze změny.
 
 Sousední plán `docs/apple-plans/08-principles.md` řeší otázku, zda
 vlastní doktrína, nebo Apple. Tento plán neopakuje jeho verdikt,
@@ -335,6 +344,11 @@ Každý řádek má měření nebo soubor a řádek. Měřeno 28. září 2026,
 Playwright, sestavené `index.html` přes `file://`, `body` =
 `app skin-den plochy` a `app skin-den plochy liquid`.
 
+**Tato tabulka je historie a zůstává tak.** Třída `plochy` v ní uvedená už
+na těle stránky není, viz `2.2`; dnešní tělo nese `app skin-den` nebo
+`app skin-noc`, plus `liquid`, a sklo je zapnuté. Čísla se znovu
+nepočítala.
+
 ### 2.0 Naměřený stav, čísla
 
 | Měření | 1440x900 | 402x874 |
@@ -364,38 +378,90 @@ liště. Sklo jako materiál celé aplikace neexistuje. Výjimkou jsou
 tři obrazovky, kde sklo není nikde, a dvě, kde je na třech
 místech současně.
 
-### 2.1 Neuomorfní základ, proti `1.3`
+### 2.1 Neuomorfní podklad, proti `1.3`
 
-`preview/neu.css:2-12` definuje 24 barevných tokenů pro jeden
-světelný reliéf, `preview/neu.css:13-20` totéž pro noc, a
-`preview/neu.css:21-51` čtyři hloubkové recepty
+`preview/neu.css:18-27` definuje 24 barevných tokenů pro jeden
+světelný reliéf, `preview/neu.css:29-35` totéž pro noc, a
+`preview/neu.css:37-51` hloubkové recepty
 (`--neu-out`, `--neu-in`, `--neu-float`, `--neu-key`) plus
-`--neu-face`, což je spád `linear-gradient(145deg, ...)`.
-`preview/neu.css:52` dává celé obrazovce `background: var(--neu-bg)`.
+`--neu-face`. `preview/neu.css:151` dává celé obrazovce
+`background:#d5dbe2` ve Dni, `:152` `#202832` v Noci.
+
+Čísla řádků v této větě jsou opravená 2. říjnu 2026. V době měření
+28. září 2026 ukazovala na `preview/neu.css:2-12`, `:13-20` a `:21-51`;
+soubor mezitím přebyl tokeny `--mat-*` a posunul se.
 
 Živý `materials.json` neobsahuje slovo `neumorph`, `skeuomorph`
 ani `emboss`, ani jednou. **HIG to neřeší.** Neumorfismus není
 odmítnutý, není řešený. Je mimo slovník.
 
-Pro rozsah tohoto plánu je to důležité jednou: obsahová vrstva
-musí podle `1.3` používat standardní materiály, a standardní
-materiály se v HIG popisují jako průhlednost nad obsahem. Reliéf
-nad obsahem nestojí. Buď se obsahová vrstva přepíše na standardní
-materiály, nebo Papayai nemá obshovou vrstvu podle Appleho slovníku
-vůbec.
+Z původního odstunce zde platí **jen první věta**. Ta druhá, že obsahová
+vrstva musí používat standardní materiály, byla 28. září 2026 výzva a dnes
+je hotová věc.
 
-### 2.2 `body.plochy` jako základ, proti `1.3`
+Změna 29. září 2026, potvrzená 2. říjnu 2026 v kódu: **obsahová vrstva už
+reliéf nenese, nese standardní materiály.**
 
-`preview/app.js:2300` nasazuje `plochy` bezpodmínečně,
-`preview/app.js:2301` nasazuje `liquid` jen podle uložené volby.
-`preview/neu.css:52` dává `.screen` barvu `--neu-bg`, naměřeno
+- `preview/design-system.css:82-85` má čtyři standardní materiály
+  `--mat-ultrathin`, `--mat-thin`, `--mat-regular`, `--mat-thick`,
+  `preview/design-system.css:114-116` tři úrovně výplně `--mat-fill-1`
+  až `--mat-fill-3` a `:124` jeden oddělovač `--mat-separator`.
+- Karta, seznam a plát ty tokeny nesou. `preview/neu.css:160-163` je
+  `body:is(.skin-den,.skin-noc) :is(.neu-card,.q-karta,.sk-plat)` s
+  `background:var(--mat-regular)`, `border:1px solid var(--mat-separator)`
+  a `box-shadow:none !important`. Seznam dostává totéž na
+  `preview/neu.css:167-176`.
+- Důkaz proti tomu, že je to jen komentář: `preview/app.js:2321-2323`
+  to píše výslovně. "OBSAHOVA VRSTVA UZ MATERIAL NENI SKLO: od 29. zari
+  2026 nesou karty, seznamy, tabulky a prekryvy standardni materialy
+  `--mat-*` ... takze obsah neni skleneny ani reliefni."
+- Starý reliéf zůstal jen na ovládání a na plovoucí ploše. `preview/neu.css:71-77`
+  uvádí žebřík `--sk-*` a píše, že obsah dostal `--mat-*` místo nich.
+
+Neuorfní podklad ale zůstává a je vědomý: `preview/neu.css:151-152` dává
+celé obrazovce `background:#d5dbe2` ve Dni a `#202832` v Noci. To je
+podklad pod standardními materiály, ne obsahová vrstva sama.
+
+### 2.2 Kaskáda stojí na `body:is(.skin-den,.skin-noc)`, proti `1.3`
+
+**Opraveno 2. říjnu 2026.** Tato věta byla 28. září 2026 pravdivá a dnes
+neplatí. Třída `plochy` se na tělo stránky nepřidává a nepřidávala by se
+v žádném stavu.
+
+Co je dnes v kódu:
+
+- `preview/app.js:2306` suná ze těla `skin-den`, `skin-noc` i `liquid` a pak
+  `preview/app.js:2307-2312` nasadí právě jednu kůži, ruční
+  `skin-den`/`skin-noc`, jinak podle `prefers-color-scheme`.
+  `preview/app.js:2327` nasadí `liquid` jen podle `n.liquid`.
+- Kaskáda stojí na `body:is(.skin-den,.skin-noc)`. Důkaz mimo slova:
+  `preview/neu.css:151` je
+  `body:is(.skin-den,.skin-noc) .screen { background:#d5dbe2 }`,
+  `preview/pohyb.css:1463-1465` je reset
+  `body:is(.skin-den,.skin-noc) * { box-shadow: none !important }`
+  a `preview/surface.css:392` totéž pro `prefers-reduced-motion`.
+- Klíč `nastaveni.plochy` v repu zůstává, ale už kůži neřídí.
+  `preview/data.js:6318` ho po migraci natvrdo přepisuje na `false` a
+  `preview/moduly/50-system.js:568-571` říká, že je to legacy stav bez
+  ovladače. Přepínač v Nastavení je jediný živý, a to
+  `data-klic="liquid"` v `preview/screens/13-nastaveni.html:725`.
+
+Z původního znění zůstává platit měření podkladu:
+`preview/neu.css:151` dává `.screen` barvu `--neu-bg`, naměřeno
 `rgb(213, 219, 226)`, tedy `#d5dbe2`, což je přesně `--neu-bg`
-z `preview/neu.css:3`.
+z `preview/neu.css:19`.
 
-Výsledek: výchozí stav aplikace má 0 skleněných prvků a celá
-plocha je jeden reliéf. To není Appleho stav, ve kterém by
-fungovala věta z `1.2` o tom, že obsah prokluzuje pod funkcí
-vrstvou.
+Druhá oprava, stejného data: **výchozí stav už sklo má.** Měření
+28. září 2026 říkalo "výchozí stav aplikace má 0 skleněných prvků", protože
+tehdy byl `liquid` vypnutý. Dnes je `liquid: true` v
+`preview/data.js:255` a to vyžaduje brána `vzhled`, která na startu tvrdí,
+tělo sklo nese (`preview/vzhled-test.js:450`). Výchozí stav tedy není
+"celá plocha je jeden reliéf", ale "reliéfový podklad, standardní materiály
+v obsahu a sklo na ovládání".
+
+Zbývá z toho oddílu jedno tvrzení o dnešku, které **platí dál**: obsah
+prokluzuje pod funkční vrstvou (`1.2`) je pořád pravda, jen už ji nenese
+nulový počet skleněných prvků, ale nosiče z `preview/liquid-vrstva.css:160`.
 
 ### 2.3 Přepínač Liquid Glass, proti `1.4`
 
@@ -532,49 +598,48 @@ Když se účetní menu otevře, sedí sklo na skle. To je přesně to,
 co `preview/liquid-vrstva.css:138` označuje za chybu, a to, co
 `1.11` odvozuje z `1.2` a `1.5`.
 
-### 2.10 Chybějící obsahová vrstva podle `1.3`
+### 2.10 Obsahová vrstva, proti `1.3`
 
-`preview/design-system.css` má v denním bloku (`:7-117`) 66
-tokenů `--lg-*` a dalších 18 v nočním (`:120-144`), dohromady 84
-deklarací. Z nich:
+**Opraveno 2. říjnu 2026.** Nadpis oddílu i věta "chybějící obsahová vrstva"
+byly 28. září 2026 pravdivé a dnes ne. V `--lg-*` slovníku je stále jen
+funkční vrstva, ale obsahová vrstva už má vlastní tokeny mimo `--lg-*`:
 
-| Skupina | Počet | Řádky |
-| --- | --- | --- |
-| sklo | 5 | `:21-25` |
-| text | 3 | `:29-31` |
-| stav | 4 | `:35-38` |
-| rozostření a sytost | 7 | `:42-48` |
-| rádius | 6 | `:51-56` |
-| mezery | 7 | `:59-65` |
-| písmo | 10 | `:69-78` |
-| stín a elevace | 6 | `:84-89` |
-| pohyb | 6 | `:93-98` |
-| bezpečné okraje | 4 | `:102-105` |
-| vrstvy | 8 | `:109-116` |
+- `preview/design-system.css:82-85` čtyři standardní materiály
+  `--mat-ultrathin`, `--mat-thin`, `--mat-regular`, `--mat-thick`,
+  což jsou přesně čtyři materiály, které Apple podle `1.8` jmenuje
+  (`ultra-thin`, `thin`, `regular`, `thick`),
+- `preview/design-system.css:103-105` tři úrovně popisku
+  `--mat-label-1` až `--mat-label-3`,
+- `preview/design-system.css:114-116` tři úrovně výplně `--mat-fill-1`
+  až `--mat-fill-3`,
+- `preview/design-system.css:124` jeden oddělovač `--mat-separator`,
+  který je jediné jméno, jež dnes oddělovač v repu má.
 
-**Jeden z 66 denních tokenů není materiál obsahové vrstvy.**
-V `--lg-*` slovníku není ani `ultraThin`, ani `thin`, ani
-`regular`, ani `thick`. Nejsou tam čtyři materiály, které Apple
-podle `1.8` jmenuje jako nástroj na odlišení v obsahové vrstvě.
+Žádný z těchto tokenů není pouze slovník: viz `2.1`, kde je důkaz
+v `preview/neu.css:160-163` a `:167-176`.
 
-Vedle toho `.lg-card` (`preview/design-system.css:218-231`) je
-jediná skleněná třída, která by patřila do obsahu, a
-`preview/neu.css:53-56` ji záměrně vynechává ze seznamu
-skinových ploch, aby se nedostala do vrstvy. Třída je tedy
-napsaná, nepoužitá a zakázaná zároveň. Z osmi tříd
-`lg-loading`, `lg-empty`, `lg-error`, `lg-safe`, `lg-card`,
-`lg-btn`, `lg-btn-primary`, `lg-chip`, `lg-input` je v markupu
-živá jediná, `.lg-chip`, a to 12krát
-(`docs/rebuild/decisions.md:159-168`).
+Z původního odstupu zde zůstává platit, že `.lg-card`
+(`preview/design-system.css:218-231`) je jediná skleněná třída, která by
+patřila do obsahu, a `preview/neu.css` ji záměrně vynechává ze seznamu
+skinových ploch. Důvod se ale 2. říjnu 2026 změnil z "aby se nedostala do
+vrstvy" na to, že v repu není ani jeden výskyt `class="... lg-card ..."`
+a `preview/neu.css:155-158` píše, že přidat jednu třídu by ji bez varování
+hodilo do seznamu. Třída je tedy stále nepoužitá, ale už není zakázaná.
 
-### 2.11 Nulový oddělovač a chybějící vibrance podle `1.8`
+### 2.11 Jeden oddělovač, chybějící vibrance podle `1.8`
 
-Apple jmenuje jedinou výchozí hodnotu oddělovače, která "works
-well on all materials". Papayai oddělovač jako token nemá.
-V `preview/etalon.css:6179` je `--rule-d`
-`rgba(17, 24, 39, 0.12)` a v `preview/neu.css:10`
-`--neu-table-border` `rgba(48, 64, 82, 0.34)`, to jsou dva
-různé oddělovače s dvěma jmény a žádným společným zápisem.
+**Opraveno 2. říjnu 2026.** Tvrzení "Papayai oddělovač jako token nemá" bylo
+28. září 2026 pravdivé a dnes ne. Oddělovač má jedno jméno:
+`--mat-separator` v `preview/design-system.css:124`, denní hodnota
+`rgba(48, 64, 82, 0.34)` v noci `rgba(218, 232, 246, 0.3)`. Důkaz, že ho
+obsahová vrstva nese: `preview/neu.css:162` je
+`border:1px solid var(--mat-separator)` na kartách a `preview/neu.css:174`
+na seznamech.
+
+Vibrance pořád chybí, to tvrzení zůstává. Co z původní dvojice jmen zůstalo:
+`--rule-d` a `--neu-table-border` v repu dál existují vedle
+`--mat-separator` jako tři různé oddělovače, ne dva. Chybí ale společná
+konvence, ne token.
 
 ### 2.12 `prefers-reduced-transparency` větev
 
@@ -596,21 +661,28 @@ standardní materiál, ne na sklo. Dnes jsou napsané ve slovníku
 
 ### 2.14 Shrnutí rozporů
 
-| # | Tvrzení | Soubor a řádek | Co říká Apple |
-| --- | --- | --- | --- |
-| 1 | obsahová vrstva je reliéf | `preview/neu.css:2-51` | `1.3`, `1.8`; o neumorfismu `HIG to neřeší` |
-| 2 | výchozí stav nemá sklo | `preview/app.js:2300` | `1.2` |
-| 3 | zapnutý přepínač je trvale skleněný | `preview/knihovna.css:1672-1679` | `1.4` |
-| 4 | sklo vždy s `!important` kvůli hvězdičce | `preview/pohyb.css:1455-1460` | kaskáda, ne HIG |
-| 5 | dvě výplně skla | `preview/design-system.css:21-22` | `1.8`, jména bez čísel |
-| 6 | bílý lesk na hraně skla | `preview/design-system.css:24` | `1.10` |
-| 7 | skleněný text dědí barvu reliéfu | `preview/neu.css:45` | `1.10` |
-| 8 | hrana skleněné lišty je barva reliéfu | `preview/liquid-vrstva.css:103`, měřeno | `1.10` |
-| 9 | 37 prvků skla na skle | `preview/liquid-vrstva.css:157-165` | `1.11` |
-| 10 | 0 tokenů pro obsahovou vrstvu | `preview/design-system.css:7-117` | `1.3`, `1.8` |
-| 11 | dva oddělovače, žádný společný | `preview/etalon.css:6179`, `preview/neu.css:10` | `1.8` |
-| 12 | přístupnostní větev jen na skle | `preview/liquid-vrstva.css:227-278` | `1.9` |
-| 13 | stavové třídy ve slovníku skla | `preview/design-system.css:153-200` | `1.3` |
+Sloupec "dnes" v tabulce je opravený 2. říjnu 2026 proti kódu. Tři řádky
+byly 28. září 2026 pravdivé a dnes ne, jeden vznikl nově.
+
+| # | Tvrzení 28. září 2026 | Stav 2. říjnu 2026 | Soubor a řádek dnes | Co říká Apple |
+| --- | --- | --- | --- | --- |
+| 1 | obsahová vrstva je reliéf | **neplatí**, obsah nese `--mat-*` | `preview/neu.css:160-163` | `1.3`, `1.8`; o neumorfismu `HIG to neřeší` |
+| 2 | výchozí stav nemá sklo | **neplatí**, `liquid: true` | `preview/data.js:255` | `1.2` |
+| 3 | zapnutý přepínač je trvale skleněný | platí dál | `preview/knihovna.css:1672-1679` | `1.4` |
+| 4 | sklo vždy s `!important` kvůli hvězdičce | platí dál, selektor se přejmenoval | `preview/pohyb.css:1463-1465` | kaskáda, ne HIG |
+| 5 | dvě výplně skla | platí dál | `preview/design-system.css:21-22` | `1.8`, jména bez čísel |
+| 6 | bílý lesk na hraně skla | platí dál | `preview/design-system.css:24` | `1.10` |
+| 7 | skleněný text dědí barvu reliéfu | otevřené, neověřeno dnes | `preview/neu.css:45` už neobsahuje skleněný text | `1.10` |
+| 8 | hrana skleněné lišty je barva reliéfu | otevřené, neověřeno dnes | `preview/liquid-vrstva.css:103` | `1.10` |
+| 9 | 37 prvků skla na skle | měření ze 28. září 2026, neopakováno | `preview/liquid-vrstva.css:157-165` | `1.11` |
+| 10 | 0 tokenů pro obsahovou vrstvu | **neplatí**, je jich 24 | `preview/design-system.css:82-124` | `1.3`, `1.8` |
+| 11 | dva oddělovače, žádný společný | **neplatí**, `--mat-separator` existuje | `preview/design-system.css:124` | `1.8` |
+| 12 | přístupnostní větev jen na skle | otevřené, neověřeno dnes | `preview/liquid-vrstva.css:227-278` | `1.9` |
+| 13 | stavové třídy ve slovníku skla | platí dál | `preview/design-system.css:153-200` | `1.3` |
+
+Řádky 7, 8 a 12 nebyly opravené, protože k jejich ověření je potřeba
+přehrát měření v prohlížeči, což je mimo `python3 preview/_pomlcky.py`.
+Zůstávají otevřené, ne opravené odhadem.
 
 ## 3. Cílový materiálový systém
 
@@ -764,6 +836,28 @@ jen s jiným číslem.
 Každý řádek má důvod s odkazem na oddíl 1 a riziko. Soubory v
 oddílu 4 se v tomto plánu neupravují.
 
+**Stav 2. říjnu 2026.** Tabulka vznikla 28. září 2026 a je seznamem
+chybějících změn, ne záznamem o tom, jak vypadá `main`. Čtyři skupiny
+řádků jsou hotové a jejich selektory v kódu už nejsou v uvedeném tvaru:
+
+- `4.3` řádek `:52` a `:57-60` až `:118`: `body.plochy .screen` i přepisy
+  obsahové vrstvy z reliéfu na `--mat-*`. Dnes
+  `preview/neu.css:151` a `:160-163`.
+- `4.5` celý sloupec `plochy`: selektory `.plochy *`, `body.plochy::after`,
+  `.plochy .screen` i dlouhý výčet `.plochy .X` z těla stránky zmizely.
+  Dnes `preview/pohyb.css:1463-1468` stojí na
+  `body:is(.skin-den,.skin-noc) *` a komentuje to na `:1452-1458`.
+  Řádek o oddílu "POHYB DRUHÉHO VZHLEDU" zůstává otevřený, ten soubor
+  ještě existuje.
+- `4.6` řádek `:330` `STROP_MIMO_SKEU` zůstává na `main`, protože
+  `preview/elevace.js:192` ho stále skládá pod `body:is(.skin-den,.skin-noc)`,
+  ne pod `plochy`.
+- `4.6` řádek `:702-705` `REZIMY`: dnes už ne `app skin-den plochy`, ale
+  `preview/elevace.js:700-702` má `app skin-den liquid` a
+  `app skin-noc liquid`, tedy přesně ta kombinace, kterou tabulka žádala.
+
+Zbývající řádky jsou návrhy a zůstávají návrhy.
+
 ### 4.1 `preview/design-system.css`
 
 | Co | Proč | Riziko |
@@ -772,8 +866,8 @@ oddílu 4 se v tomto plánu neupravují.
 | Zmenšit blok textu ze tří na dva tokeny a přejmenovat na `label` a `secondaryLabel` z `1.8` | `1.8` jmenuje úrovně, papyajské jména je nekopírují | nízká: dvě tři místa čtení |
 | Vymazat `--lg-glass-highlight` (`:24`) | `1.10` | střední: čtou `preview/liquid-vrstva.css:103,115,126,142,161,275` a `preview/knihovna.css:1675` |
 | Sloupec `--lg-shadow-*` a `--lg-elevation-*` (`:84-89`) sloučit na tři zápisy | `HIG to neřeší`, duplikát | nízká pro CSS, ale viz 5.2, brána `elevace` |
-| Přidat blok `--mat-*` pro čtyři standardní materiály, tři úrovně popisků, tři výplně a jeden oddělovač | `1.3`, `1.8` | nízká, tokeny jsou zatím nepoužité |
-| `.lg-card` (`:218-231`) přepsat z `--lg-*` na `--mat-*` a zrušit jako skleněnou | `1.3`; dnes je zakázaná i nepoužitá (`preview/neu.css:53-56`) | nízká, v markupu 0 výskytů |
+| Přidat blok `--mat-*` pro čtyři standardní materiály, tři úrovně popisků, tři výplně a jeden oddělovač | `1.3`, `1.8` | **hotovo**, viz stav oddílu 4. Tokeny jsou v `preview/design-system.css:82-124` a čtou je `preview/neu.css`, `preview/surface.css` a `preview/kokonut.css` |
+| `.lg-card` (`:218-231`) přepsat z `--lg-*` na `--mat-*` a zrušit jako skleněnou | `1.3`; 2. říjnu 2026 nepoužitá a nezakázaná, viz `2.10` | nízká, v markupu 0 výskytů |
 | `.lg-btn`, `.lg-btn-primary` (`:232-254`) nechat na standardním materiálu, ne na skle | `1.3` | nízká, v markupu 0 výskytů |
 | `.lg-loading`, `.lg-empty`, `.lg-error` (`:153-200`) přepsat na `--mat-*` | `2.13` bod 13, `1.3` | nízká, v markupu 0 výskytů |
 | Větev `prefers-reduced-transparency` na `.screen` (`:308-325`) přepsat na `--mat-regular` | `1.9`; dnes zaručuje, že pole čitelná, což už řeší materiál | nízká |
@@ -798,12 +892,12 @@ oddílu 4 se v tomto plánu neupravují.
 | Co | Proč | Riziko |
 | --- | --- | --- |
 | Zrušit přepis `--lg-text-*` na `:45` | `1.10`; dnes skleněný text dědí barvu reliéfu, viz 2.7 | střední: po zrušení se barva textu na skle změní, je to jediný bod smíchání dvou systémů |
-| `:52` `body.plochy .screen` nahradit standardním materiálem | `1.3` | vysoké: mění podkladovou plochu celé aplikace |
-| `:57-60`, `:63-74`, `:101-108`, `:118`, `:269-277` přepsat z reliéfu na `--mat-*` | `1.3`, `1.8` | vysoké: 381 prvků obsahové vrstvy na 1440 |
-| `:120-123` studny, `:124-151` tlačítka, `:176-195` plná tlačítka | `1.4`; tlačítko není přepínač ani jezdec | střední |
-| `:250` dialogy a plachty na `regular` | `1.8`, tabulka: `regular` je "Overlay views that partially obscure onscreen content" | střední |
-| `:262-264` `.neu-toggle` | `1.4` je výjimka, ale jen během aktivace | nízká |
-| `:306-318` větev `prefers-contrast` ponechat, přepsat na `--mat-*` | `1.9` | nízká |
+| `:52` `body.plochy .screen` nahradit standardním materiálem | `1.3` | **hotovo**, viz stav oddílu 4. Dnes `preview/neu.css:151-152` |
+| `:57-60`, `:63-74`, `:101-108`, `:118`, `:269-277` přepsat z reliéfu na `--mat-*` | `1.3`, `1.8` | **hotovo pro karty, seznamy a plát**, viz stav oddílu 4. Dnes `preview/neu.css:160-163` a `:167-176`; počet 381 je z 28. září 2026 |
+| `:120-123` studny, `:124-151` tlačítka, `:176-195` plná tlačítka | `1.4`; tlačítko není přepínač ani jezdec | střední; studny a pole jsou 2. říjnu 2026 na `--mat-fill-1`, viz `preview/neu.css:229`, otevřené |
+| `:250` dialogy a plachty na `regular` | `1.8`, tabulka: `regular` je "Overlay views that partially obscure onscreen content" | **hotovo**, dnes `preview/neu.css:383-384`, v Noci `--mat-thick` |
+| `:262-264` `.neu-toggle` | `1.4` je výjimka, ale jen během aktivace | **hotovo**, dnes `preview/neu.css:402-403` na `--mat-fill-1` a `--mat-thick` |
+| `:306-318` větev `prefers-contrast` ponechat, přepsat na `--mat-*` | `1.9` | nízká, otevřené |
 | `:1` komentář "Console material" nahradit | po přesunu na větev je větev jiná | žádná |
 
 Poznámka k rozsahu. `preview/neu.css` má 318 řádků a je
@@ -829,16 +923,17 @@ otázky 4 a 5), ne tento plán. Tento plán říká, co musí být na
 
 | Co | Proč | Riziko |
 | --- | --- | --- |
-| `:1455-1460` `.plochy *` zrušit spolu s předponou `plochy` | kaskáda, ne HIG; dnes 132 deklarace `box-shadow` s `!important` pod selektorem s `plochy` podle `:1425-1428` | vysoké: je to jedno pravidlo, na kterém stojí celý soubor |
-| `:1415` `body.plochy::after` | totéž | nízká |
-| `:1462` `.plochy .screen` | totéž | střední |
-| `:1463-1576` dlouhý výčet `.plochy .X` (objekt, pilulka, značka, přístroj, knoflík, studna, drážka, páčka, volič, datum, zaškrtávátko, úchop) | totéž | vysoké: `:1479-1481` říká, že studny zůstávají tmavší i naplocho, což je zadání pro dvě kůže |
-| `:2794-3346` celý oddíl "POHYB DRUHÉHO VZHLEDU" | totéž | vysoké |
-| `:3115-3122` `--sk-zvednuti` | `:2062-2064` přiznává, že se v této kůži uplno umlčí, protože stín je zrušen | střední |
+| `:1455-1460` `.plochy *` zrušit spolu s předponou `plochy` | kaskáda, ne HIG | **hotovo 30. září 2026**, dnes `preview/pohyb.css:1463-1465` |
+| `:1415` `body.plochy::after` | totéž | **hotovo**, selektor v repu není |
+| `:1462` `.plochy .screen` | totéž | **hotovo**, dnes `preview/pohyb.css:1469` `body:is(.skin-den,.skin-noc) .screen` |
+| `:1463-1576` dlouhý výčet `.plochy .X` (objekt, pilulka, značka, přístroj, knoflík, studna, drážka, páčka, volič, datum, zaškrtávátko, úchop) | totéž | **hotovo**, dnes `preview/neu.css:160-176` na `--mat-*`; `:1479-1481` už v repu nejsou |
+| `:2794-3346` celý oddíl "POHYB DRUHÉHO VZHLEDU" | totéž | vysoké, **zůstává**, soubor ho má dál |
+| `:3115-3122` `--sk-zvednuti` | `:2062-2064` přiznává, že se v této kůži uplno umlčí, protože stín je zrušen | střední, otevřené |
 
-Po zrušení `plochy` jako předpony je `preview/pohyb.css` soubor o
-pohybu jednoho systému. Druhý vzhled v něm dnes zabírá zhruba
-polovinu souboru.
+Věta pod tabulkou platí dál a je dnes přesnější, ne byla: po odpojení
+`plochy` jako předpony je `preview/pohyb.css` soubor o pohybu jednoho
+systému, ale systém ten je kůže `skin-den`/`skin-noc`, ne `plochy`.
+Druhý vzhled v něm zabírá zhruba polovinu souboru a zůstává tam.
 
 ### 4.6 `preview/elevace.js`
 
@@ -848,10 +943,10 @@ polovinu souboru.
 | `:196-219` `consoleZebrik` | recepty reliéfu; po přesunu na větev zůstávají jen pro `--mat-*` | střední |
 | `:222-223` sloučení `ELEVACE_SKLO` a `ELEVACE_SKEU` | dnes tři žebříky v jednom objektu | střední |
 | `:282` `STROP_MIMO = 11` | viz 5.2 | střední |
-| `:330` `STROP_MIMO_SKEU = 2` | zrušit spolu s `plochy` | nízká |
+| `:330` `STROP_MIMO_SKEU = 2` | zrušit spolu s `plochy` | nízká, **zůstává**: `preview/elevace.js:191-192` skládá žebřík pod `body:is(.skin-den,.skin-noc)`, ne pod `plochy` |
 | `:372` `STROP_MIMO_SKLO_APPKA = 13` | viz 5.2 | nízká |
 | `:524-558` `KOMPONENTY` | 33 položek, z toho `['.q-vypinac, .lever', 'přepínač']` na `:531` je podle `1.4` jediný, kdo smí být skleněný v obsahu | střední |
-| `:702-705` `REZIMY` | dnes `app skin-den plochy` a `app skin-noc plochy`; po přestavbě kombinace s `liquid` | vysoké, viz 5.2 |
+| `:702-705` `REZIMY` | po přestavbě kombinace s `liquid` | **hotovo**, dnes `preview/elevace.js:700-702` `app skin-den liquid` a `app skin-noc liquid` |
 
 ### 4.7 Obrazovky, které si kreslí vlastní povrch
 
@@ -869,10 +964,11 @@ Devatenáct souborů v `preview/screens/` píše do svého vlastního
 
 Těchto 19 obrazovek je třeba přepsat stejně jako
 `preview/etalon.css:7620-7623` a `preview/knihovna.css`, tedy na
-`--mat-*`. Každý zápis v `<style>` uvnitř obrazovky je
-`body.plochy`-selektor s vlastním `!important` a dnes se jimi
-brány nehlídají, protože neznají `--sk-*` mimo `preview/etalon.css`
-a `preview/neu.css`.
+`--mat-*`. Věta o `body.plochy`-selektorech je z 28. září 2026 a dnes
+neplatí: `preview/screens/` má dnes 36 výskytů `body.plochy` a všechny
+jsou uvnitř komentářů, žádný není v živém `!important` pravidle. Kaskáda
+v těchto souborech stojí na `body:is(.skin-den,.skin-noc)`. Tvrzení, že se
+jimi brány nehlídají, zůstává stejné.
 
 Dále šest `.crm-toolbar` v `preview/liquid-vrstva.css:148-156`:
 `preview/screens/17-klienti.html:2`, `19-nabidky.html:2`,
@@ -885,9 +981,9 @@ správně.
 
 | Co | Proč | Riziko |
 | --- | --- | --- |
-| `:2285-2301` `nastavRezimy` | dnes `plochy` bezpodmínečně a `liquid` podle volby. Po přestavbě musí být `liquid` výchozí a `plochy` neexistuje | vysoké: chyba tady shodila `.console-layout` na 564 bodů podle `docs/rebuild/decisions.md:142-145` |
-| `:2302-2306` barva lišty prohlížeče | bere `--page`, dnes `--neu-bg` | střední |
-| kód, který píše `localStorage` | `preview/data.js` `ZARIZENI_KLICE` podle `docs/rebuild/decisions.md:125-127` | střední: starý klíč `plochy` musí zůstat čitelný, jinak se vzhled rozbije po restartu |
+| `:2285-2301` `nastavRezimy` | dnes `plochy` bezpodmínečně a `liquid` podle volby. Po přestavbě musí být `liquid` výchozí a `plochy` neexistuje | **hotovo**, dnes `preview/app.js:2306-2327`; `liquid` je výchozí v `preview/data.js:255` |
+| `:2302-2306` barva lišty prohlížeče | bere `--page`, dnes `--neu-bg` | střední, otevřené |
+| kód, který píše `localStorage` | `preview/data.js` `ZARIZENI_KLICE` podle `docs/rebuild/decisions.md:125-127` | **hotovo, ale opačně, než tabulka chtěla**: `preview/data.js:630` má `ZARIZENI_KLICE = ['skin', 'plochy', 'liquid', 'uvidel']`, tedy `plochy` ve výčtu zůstává. Jen už kůži neřídí: `preview/data.js:6318` ho po migraci natvrdo píše na `false` a `preview/moduly/50-system.js:568-571` ho označuje za legacy stav bez ovladače. Klíč zůstává čitelný, jak tabulka požaduje |
 
 ### 4.9 `preview/etalon.css`
 

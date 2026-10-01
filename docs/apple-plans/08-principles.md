@@ -285,12 +285,17 @@ dvou stránkách nestaví nic.
 
 ### 2.1 Co D12 tvrdí
 
-`docs/rebuild/decisions.md:98-101`: výchozí kůže je neumorphismus, třída
+`docs/rebuild/decisions.md:98-101`: výchozí kůže je neumorfismus, třída
 `plochy`, podle `preview/neu.css:47` (`body.plochy .screen { background:
 var(--neu-bg) }`). `docs/rebuild/decisions.md:106-107`: druhá kůže je
 Liquid Glass, udělaná přesně podle Apple HIG, HIG je jediný zdroj.
 `docs/rebuild/decisions.md:129-131`: sklo patří pouze na vrstvu ovládání a
 navigace, obsah zůstává bez skla.
+
+První věta je citace rozhodnutí D12 a jako citace zůstává pravdivá.
+Opravený 2. říjnu 2026 je pouze odkaz na kód: `preview/neu.css:47` dnes
+neexistuje, kaskáda stojí na `body:is(.skin-den,.skin-noc)` a podklad
+`.screen` je v `preview/neu.css:151-152`. Viz `2.5` a oddíl 3.4.
 
 D12 tedy už přebírá jednu větu z HIG doslova a správně,
 `docs/rebuild/decisions.md:132-135`. Chyba je jinde. D12 přijímá jedno
@@ -428,16 +433,31 @@ Konkretní cena v souborech, žádné odhady:
 
 | Co | Kde | Co se stane |
 | --- | --- | --- |
-| `preview/neu.css` | 318 řádků, tokeny `--neu-*` a `--sk-*` | odejde do větve |
+| `preview/neu.css` | 318 řádků, tokeny `--neu-*` a `--sk-*` | odejde do větve. Dnes 696 řádků, viz `2.5` poznámka |
 | `STROP_MIMO` | `preview/elevace.js:282`, dnes 11 | dráha pro obsahovou vrstvu se přepočítá |
-| `STROP_MIMO_SKEU` | `preview/elevace.js:330`, dnes 2 | zruší se, s ním dráha `body.plochy` |
+| `STROP_MIMO_SKEU` | `preview/elevace.js:330`, dnes 2 | **zůstává na `main`**, dráha `body.plochy` neexistuje, viz poznámka |
 | `STROP_MIMO_SKLO_APPKA` | `preview/elevace.js:372`, dnes 13 | přeměří se na standardní materiály |
 | `ELEVACE_SKEU` | `preview/elevace.js:186-189` | dnes dva žebříky, jeden na kůži |
-| `brany` `shoda-skeu` | `prime/brany.js:133-134` | odjde za větev |
-| `brany` `skeu` | `prime/brany.js:135` | odjde za větev |
+| `brany` `shoda-skeu` | `prime/brany.js:152` | odjde za větev |
+| `brany` `skeu` | `prime/brany.js:154` | odjde za větev |
 | `neu-nasucho.js` | 591 řádků, `preview/neu-nasucho.js:1-4` | odjde za větev |
 | `skeu-test.js` | 302 řádků, `preview/skeu-test.js:1-5` | odjde za větev |
 | `docs/material.md` | 420 řádků | stane se historický |
+
+Poznámka 2. říjnu 2026 k dvěma řádkům tabulky. Řádek `STROP_MIMO_SKEU`
+psal, že se zruší spolu s `plochy`. To se nestalo, protože `plochy`
+zaniklo jako třída na těle, ne jako kůže: `preview/elevace.js:191-192` skládá
+`ELEVACE_SKEU` pod `body:is(.skin-den,.skin-noc)` a
+`preview/elevace.js:330` drží `STROP_MIMO_SKEU = 2` dál. Stejně tak
+`preview/elevace.js:284-286` má nad `STROP_MIMO` nadpis, který dnes píše
+`body:is(.skin-den,.skin-noc)`, ne `plochy`. Řádek je opravený na
+"zůstává", protože jeho důvod odpadl, ne protože se práce udělala.
+
+Počty řádků v tabulce jsou z 28. září 2026 a dnes neplatí:
+`preview/neu.css` má 696 řádků místo 318,
+`preview/skeu-test.js` 19620 B, `preview/neu-nasucho.js` 44785 B,
+`docs/material.md` 10950 B. Ostatní hodnoty v tabulce jsou čísla
+konstant, ne počty řádků, a ta sedí.
 
 Co se **nepotřebuje** měřit, protože Apple to nevydal: žádný cílový poměr
 stínu, žádný počet stupňů hloubky, žádný rádius, žádný kontrast reliéfu.
@@ -489,16 +509,31 @@ Tato část je mapa, ne návrh. `file:line` ukazuje, kde text dnes tvrdí staré
 
 ### 3.4 Kód, který přenese změnu
 
-| Místo | Dnes | Co s tím |
+| Místo | Dnes, 2. říjnu 2026 | Co s tím |
 | --- | --- | --- |
-| `preview/app.js:2280-2302` | `nastavRezimy()`, `document.body.classList.add('plochy')` bezpodmínečně na řádku 2300, `liquid` podle `n.liquid` na 2301 | `plochy` přestane být základ, přestane se přidávat vždy |
-| `preview/data.js:633` | `ZARIZENI_KLICE = ['skin', 'plochy', 'liquid', 'uvidel']` | `plochy` se vrátí do seznamu jako volitelné |
-| `preview/screens/13-nastaveni.html:723-725` | přepínač `data-klic="liquid"` | stane se výchozí hodnotou, ne volbou |
-| `preview/neu.css:40-55` | tokeny `--sk-*`, `--r-s:12px`, `--r-m:18px`, `--r-l:28px` | do větve |
-| `preview/neu.css:47` | `body.plochy .screen { background: var(--neu-bg) }` | do větve |
-| `preview/etalon.css:1165-1170` | `body.plochy .material` staví plnou plochu | bez změny, fallback |
-| `preview/liquid-vrstva.css` | 278 řádků, živá vrstva skla | stane se základem |
-| `preview/design-system.css` | 343 řádků, LG slovník | zůstane, převezme roli základního materiálu |
+| `preview/app.js:2301-2327` | `nastavRezimy()`, `document.body.classList.remove('skin-den', 'skin-noc', 'liquid')` na 2306, jedna kůže podle `n.skin` nebo systému na 2307-2312, `liquid` podle `n.liquid` na 2327 | **hotovo**, `plochy` se nepřidává |
+| `preview/data.js:630` | `ZARIZENI_KLICE = ['skin', 'plochy', 'liquid', 'uvidel']` | `plochy` ve výčtu zůstal, ale jako legacy; viz níže |
+| `preview/data.js:6318` | `db.nastaveni.plochy = false` po migraci | drží, legacy stav nesmí kůži řídit |
+| `preview/moduly/50-system.js:568-571` | `plochy` jako "Legacy stav plochy bez aktualniho ovladace" | drží, to je dnešní zápis |
+| `preview/data.js:255` | `liquid: true` | **hotovo**, `liquid` je výchozí |
+| `preview/screens/13-nastaveni.html:725` | přepínač `data-klic="liquid"`, popisek "Liquid Glass" v `preview/moduly/50-system.js:1360` | **hotovo**, je to jediný živý přepínač vzhledu |
+| `preview/neu.css:37-51` | tokeny `--sk-*`, `--neu-radius-*` | do větve |
+| `preview/neu.css:151-152` | `body:is(.skin-den,.skin-noc) .screen { background:#d5dbe2 }` | do větve, selektor se přejmenoval |
+| `preview/etalon.css:1188-1191` | `body:not(.liquid)` vypíná plné plochy | bez změny, fallback |
+| `preview/liquid-vrstva.css` | živá vrstva skla, jediný nosič v repu, viz `:12` | zůstává funkční vrstvou, ne základem celé aplikace |
+| `preview/design-system.css` | LG slovník plus blok `--mat-*` v `:82-124` | **hotovo**, slovník má obě vrstvy |
+
+Sloupec "Dnes" v této tabulce je přepsaný 2. říjnu 2026. Tabulka vznikla
+28. září 2026 a její tři řádky o `plochy` v `preview/app.js:2280-2302`,
+`preview/neu.css:47` a `preview/etalon.css:1165-1170` popisovaly selektory,
+které v repu dnes nejsou. Řádek o `data.js:633` byl opravený na `data.js:630`,
+řádek o `neu.css:40-55` na `neu.css:37-51`.
+
+Jedna věta v této tabulce už 28. září 2026 neplatila a dnes neplatí dál:
+`preview/liquid-vrstva.css` má "stát se základem". Základ je
+neumorfní podklad `preview/neu.css:151-152` a standardní materiály
+`--mat-*` v obsahu; sklo je funkční vrstva na ovládání a navigaci, což
+říká i hlavička samotného souboru `preview/design-system.css:1-8`.
 
 ## 4. Seznam změn po souborech, jen doktrina
 
@@ -582,6 +617,12 @@ green.
 `preview/neu-nasucho.js` a `docs/material.md` na větev. `main` zůstane
 zelený, protože na něm ještě běží `body.plochy`.
 
+**Stav kroku 4, 2. říjnu 2026:** poslední věta neplatí, tělo už `body.plochy`
+`není a kaskáda stojí na `body:is(.skin-den,.skin-noc)`. Soubory na větev
+neodešly, všechny čtyři jsou na `main` dál. Kroky 4 a 5 se proto dnes
+překrývají: to, co krok 4 popisoval jako "důvod, proč můžeme přesunout",
+už v repu není.
+
 **Krok 5. Obrátit výchozí kůži v kódu.** `preview/app.js:2280-2302`: třída
 `plochy` se přestane přidávat bezpodmínečně a začne se řídit nastavením.
 `preview/data.js:633`: `plochy` se vrátí do `ZARIZENI_KLICE` jako volba.
@@ -590,28 +631,75 @@ neumorfismus jako volitelná položka vedle. Jde o jeden commit, protože bez
 `data.js` volba nepřežije restart a bez `app.js` třída nezapne. První
 skutečný vizuální krok.
 
+**Stav kroku 5, 2. říjnu 2026, hotovo, ale jinak, než krok popisoval.**
+`preview/app.js:2306-2327` `plochy` nepřidává a `liquid` přidává podle
+volby. `liquid: true` je výchozí v `preview/data.js:255`, takže sklo je
+zapnuté. Rozdíl proti plánu je jediný a je podstatný: **neumorfismus se
+nestal volitelnou položkou vedle skla.** Tělo nese vždy právě jednu kůži,
+`skin-den` nebo `skin-noc` (`preview/app.js:2307-2312`), a `--mat-*` v
+`preview/neu.css:160-176` znamená, že obsah nese standardní materiály.
+Volba, která v UI zůstala, je jediná a jmenuje se Liquid Glass
+(`preview/screens/13-nastaveni.html:725`).
+
+V `preview/data.js:630` `plochy` ve `ZARIZENI_KLICE` zůstal, ale jako
+legacy bez vlivu: `preview/data.js:6318` ho píše na `false` a
+`preview/moduly/50-system.js:568-571` to píše výslovně.
+
 **Krok 6. Přeměřit stropy.** `preview/elevace.js:282`, `:330`, `:372` a
 `:186-189`. `STROP_MIMO_SKEU` zrušit. Tohle je jediný krok, který měří, a
 proto jediný, který může být zelený jen po opakovaném běhu.
+
+**Stav kroku 6, 2. říjnu 2026:** `STROP_MIMO_SKEU` se nezrušil, viz poznámku
+v `2.5`. Zrušení ztratilo důvod, protože `body.plochy` už neexistuje, ale
+`preview/elevace.js:191-192` skládá žebřík pod kůží a konstanta na `:330`
+se měří dál. Zbývající tři hodnoty jsou čísla konstant a ta se nezměnila.
 
 **Krok 7. Přepsat obsah přepínače.** `preview/liquid-zapnuti.cjs:1-20` a
 `prime/brany.js:113-114`. Brána má ověřovat, že sklo je základ a že
 neuteče do obsahové vrstvy. Teď ověřuje opačné, totiž že se dá vypnout.
 
+**Stav kroku 7, 2. říjnu 2026, otevřené.** `prime/brany.js:130` popis
+brány `liquid-zapnuti` stále říká "zivý přepínač Liquid Glass v Nastavení" a
+"padne, když je přepínač kosmetický", tedy stále ověřuje, že se dá vypnout.
+Zadání kroku ("sklo je základ") se ale nezměnilo a je dnes jinak, než bylo
+28. září 2026: sklo je **volitelné a zároveň výchozí**, takže brána, která
+požaduje, aby šlo vypnout, je pořád správná. Popisek brány byl jen
+zkopírovaný ze staré situace.
+
 **Krok 8. Rozdělit `shoda.js`.** `prime/brany.js:131-135`. Klíče
 `shoda-skeu` a `skeu` odebrat z `main`, vložit do větve.
+
+**Stav kroku 8, 2. říjnu 2026, nezačato.** Oba klíče na `main` jsou,
+`prime/brany.js:152` `shoda-skeu` a `:154` `skeu`. Čísla řádků v kroku jsou
+z 28. září 2026, dnes jsou o dvacet dále.
 
 **Krok 9. Nová brána `hierarchy`.** Nahradí rozpočet vystoupené plochy,
 který `preview/elevace.js:8-23` zrušil před návratem neumorfismu. Musí
 mít rohatku, ne cíl, jinak padne na prvním běhu.
 
+**Stav kroku 9, 2. říjnu 2026, nezačato a možná zbytečná.** Klíče
+`hierarchy` v `prime/brany.js` nejsou. Místo něj vznikly čtyři jiné
+Apple brány, `preview/apple-gate-hit.cjs`, `apple-gate-journey.cjs`,
+`apple-gate-prominence.cjs` a `apple-gate-role.cjs`, plus `layer`
+(`preview/apple-gate-layer.cjs`) a `material`
+(`preview/apple-gate-material.cjs`). Jestliže je `hierarchy` ještě potřeba,
+musí se nejdřív rozhodnout, jestli ho nenahrazuje `prominence` a `role`,
+protože obě měří totéž jinou optikou.
+
 **Krok 10. Nová brána `layer`.** Sklo jen na ovládání a navigaci, doslovná
 citace z materials. Tahle brána je jediná, která bude vykonávat to, co D12
 tvrdí už teď slovem a nikdo to neměřil.
 
+**Stav kroku 10, 2. říjnu 2026, hotovo.** `preview/apple-gate-layer.cjs`,
+17599 B, zapsaný v `prime/brany.js:176`. Zkoumáno 30. září 2026, viz hlavička
+souboru.
+
 **Krok 11. Přejmenovat `premium` na `hierarchy` kontrakt.** Nejdřív
 `preview/premium-nasucho.js:1-2`, jeho jméno kóduje cizí doktrínu, a pak
 brána samotná.
+
+**Stav kroku 11, 2. říjnu 2026, nezačato.** `preview/premium-nasucho.js`
+v repu je. Klíč `hierarchy` v `prime/brany.js` není, viz krok 9.
 
 **Krok 12. Srovnat seznamy bran a backlog.** `docs/16-backlog.md:981-988`,
 `docs/20-upgrade.md:37-44`, `.agents/skills/papayai-brany/SKILL.md:13-27`.

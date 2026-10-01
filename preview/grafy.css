@@ -909,7 +909,7 @@
    (smlouva dráhy MATERIÁL, oddíl 3) a min-height by ve skle posunula
    všechno pod grafem o 74 minus 17 bodů. Ve skle ta vada zůstává
    a je v hlášení vlny i s číslem. */
-body.plochy .graf-prazdno {
+body:is(.skin-den,.skin-noc) .graf-prazdno {
   min-height: var(--graf-pas, 74px);
   display: flex;
   align-items: center;
@@ -925,8 +925,8 @@ body.plochy .graf-prazdno {
 .graf-prazdno-box { text-align: left; }
 .graf-prazdno-box .ascii { margin: 0 0 var(--s1); }
 .graf-prazdno-box .graf-prazdno { margin: 0; }
-body.plochy .graf-prazdno-box .graf-prazdno { min-height: 0; }
-body.plochy .graf-prazdno-box { min-height: var(--graf-pas, 74px); }
+body:is(.skin-den,.skin-noc) .graf-prazdno-box .graf-prazdno { min-height: 0; }
+body:is(.skin-den,.skin-noc) .graf-prazdno-box { min-height: var(--graf-pas, 74px); }
 
 /* ============================================================
    ČÁRA, PLOCHA A JISKRA
@@ -1256,7 +1256,7 @@ body.plochy .graf-prazdno-box { min-height: var(--graf-pas, 74px); }
    takže zaostření neposune ani bod, jak žádá brána projdi.js
    ("zaostření klávesnicí neposune ani bod"). Měkký svit akcentu
    (bklit focus-ring, krytí 0,25) jde přes box-shadow, a ten by
-   v kůži Surface musel obcházet pravidlo .plochy * z pohyb.css;
+   v kůži Surface musel obcházet pravidlo body:is(.skin-den,.skin-noc) * z pohyb.css;
    dva body odsazení dělají tutéž práci levněji.
 
    Kontrast obrysu drží akcent: ve Dni Surface 5,07:1 proti zemi
@@ -1356,7 +1356,7 @@ body.plochy .graf-prazdno-box { min-height: var(--graf-pas, 74px); }
    který popisuje docs/28-main-dodelani.md v oddílu 3.3. Odešlo celé. */
 
 /* ============================================================
-   SKEUOMORFNÍ REŽIM, KRESBA DAT. body.plochy
+   SKEUOMORFNÍ REŽIM, KRESBA DAT. body:is(.skin-den,.skin-noc)
 
    Materiál drží `preview/design-system.css` (oddíl Obsahová vrstva),
    žebřík `--sk-*` drží `preview/etalon.css` (oddíl DRUHÝ VZHLED) a od
@@ -1397,7 +1397,7 @@ body.plochy .graf-prazdno-box { min-height: var(--graf-pas, 74px); }
    ============================================================ */
 
 /* Bublina nad datovým bodem. Nález N12 stál na tom, že
-   "pravidlo .plochy * { box-shadow: none !important }" v pohyb.css
+   "pravidlo body:is(.skin-den,.skin-noc) * { box-shadow: none !important }" v pohyb.css
    sebralo i stín ze skla a bublina tak ležela na bílé kartě bez
    hrany. Týmž stínem to spravit nejde, protože ho maže totéž
    pravidlo. Hrana se nemaže: 1px `--mat-separator` zůstane, i když
@@ -1411,7 +1411,7 @@ body.plochy .graf-prazdno-box { min-height: var(--graf-pas, 74px); }
    `.graf-bublina` a má pravidla níž. Tohle se nesmazalo, protože
    kdo ji přejmenuje, je vlastník `preview/kresba.js` a
    `preview/app.js`, ne tento soubor. */
-body.plochy .graf .bublina {
+body:is(.skin-den,.skin-noc) .graf .bublina {
   background-color: var(--mat-regular);
   border: 1px solid var(--mat-separator);
 }
@@ -1420,11 +1420,11 @@ body.plochy .graf .bublina {
    Vypisuje se to jmenovitě, ne mlčením: bez tohohle výčtu by se sloupce
    svezly s obecným pravidlem pro předměty a graf by dostal hloubku,
    kterou tenhle oddíl zakazuje. */
-body.plochy .graf .bars i,
-body.plochy .graf .bars .bar,
-body.plochy .graf .bars::after,
-body.plochy .graf .spark,
-body.plochy .graf .kresba {
+body:is(.skin-den,.skin-noc) .graf .bars i,
+body:is(.skin-den,.skin-noc) .graf .bars .bar,
+body:is(.skin-den,.skin-noc) .graf .bars::after,
+body:is(.skin-den,.skin-noc) .graf .spark,
+body:is(.skin-den,.skin-noc) .graf .kresba {
   box-shadow: none !important;
   text-shadow: none !important;
 }
@@ -1543,11 +1543,11 @@ body.plochy .graf .kresba {
    od zámků `none`; hranu má dnes barva dráhy proti ploše okna, a
    u zubků budíku a drážky prstence vlasová linka `--sk-hrana`,
    kterou viz oddíl HRANICE ZOUBKU A DRÁHY V SURFACE níž. */
-body.plochy {
+body:is(.skin-den,.skin-noc) {
   --graf-vodic: rgba(17, 17, 17, 0.09);
   --graf-draha: var(--mat-thick);
 }
-body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
+body:is(.skin-den,.skin-noc).skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 
 /* ============================================================
    TŘI PRUŽINY KRESBY
@@ -2478,7 +2478,7 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
 }
 
 /* ============================================================
-   SKEUOMORFNÍ REŽIM, NOVÉ KRESBY. body.plochy
+   SKEUOMORFNÍ REŽIM, NOVÉ KRESBY. body:is(.skin-den,.skin-noc)
 
    Pravidlo z oddílu výš platí beze změny: KRESBA DAT HLOUBKU
    NEDOSTÁVÁ. Sloupec, kostička, díl, oblouk, stuha a bod jsou plochá
@@ -2486,26 +2486,26 @@ body.plochy.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10); }
    dráhy a nádoby v obsahové vrstvě nesou standardní materiál.
 
    PROČ UŽ TU NENÍ ŽÁDNÝ STÍN. Do tohoto místa musel každý stín v Surface
-   stát s !important na selektoru body.plochy, protože pravidlo
-   ".plochy * { box-shadow: none !important }" v pohyb.css je sebralo.
+   stát s !important na selektoru body:is(.skin-den,.skin-noc), protože pravidlo
+   "body:is(.skin-den,.skin-noc) * { box-shadow: none !important }" v pohyb.css je sebralo.
    Recept se bral z žebříku `--sk-*` (pouze `--sk-1` az `--sk-3`, žádný
    literál rgba, protože `preview/elevace.js` recepty počítá). Teď tu
    stojí jediný `--sk-2` a jediný `--sk-s`, a oba na OVLADAČÍCH níž.
    Nádoby a dráhy dostaly materiál a hranu, jak je v obsahové vrstvě
    správně.
    ============================================================ */
-body.plochy .kresba .sloupec,
-body.plochy .kresba .kostka,
-body.plochy .kresba .segment,
-body.plochy .kresba .halo,
-body.plochy .kresba .dil,
-body.plochy .kresba .oblouk,
-body.plochy .kresba .polygon,
-body.plochy .kresba .uzel,
-body.plochy .kresba .stuha,
-body.plochy .kresba .jadro,
-body.plochy .kresba .obal,
-body.plochy .kresba .zoubek {
+body:is(.skin-den,.skin-noc) .kresba .sloupec,
+body:is(.skin-den,.skin-noc) .kresba .kostka,
+body:is(.skin-den,.skin-noc) .kresba .segment,
+body:is(.skin-den,.skin-noc) .kresba .halo,
+body:is(.skin-den,.skin-noc) .kresba .dil,
+body:is(.skin-den,.skin-noc) .kresba .oblouk,
+body:is(.skin-den,.skin-noc) .kresba .polygon,
+body:is(.skin-den,.skin-noc) .kresba .uzel,
+body:is(.skin-den,.skin-noc) .kresba .stuha,
+body:is(.skin-den,.skin-noc) .kresba .jadro,
+body:is(.skin-den,.skin-noc) .kresba .obal,
+body:is(.skin-den,.skin-noc) .kresba .zoubek {
   box-shadow: none !important;
   filter: none !important;
 }
@@ -2522,8 +2522,8 @@ body.plochy .kresba .zoubek {
    0,42, a proti oknu, které je navíc břidlice s krytím 0,11. To jsou
    dva kroky materiálu, ne jeden, a dráha se v obou kůžích ztmavuje
    stejným směrem. */
-body.plochy .graf-legenda .kus .pruh,
-body.plochy .q-okno-pruh {
+body:is(.skin-den,.skin-noc) .graf-legenda .kus .pruh,
+body:is(.skin-den,.skin-noc) .q-okno-pruh {
   background-color: var(--mat-thick);
 }
 /* Kostra grafu a plocha, na které kresba leží, jsou nádoby: výplň
@@ -2535,7 +2535,7 @@ body.plochy .q-okno-pruh {
    poloprůhledný, takže se musí skládat na vykreslených pixelech, a
    to je krok 10 v `docs/apple-plans/05-accessibility.md`, ne hádanka
    nad dvěma barvami z kalkulačky. */
-body.plochy .q-kostra.graf {
+body:is(.skin-den,.skin-noc) .q-kostra.graf {
   background-color: var(--mat-regular);
   border: 1px solid var(--mat-separator);
   border-radius: var(--r-m);
@@ -2567,20 +2567,20 @@ body.plochy .q-kostra.graf {
    pozná reliéf (`preview/apple-gate-material.cjs:138`). Stín je
    elevace, a tu Apple v obsahové vrstvě dovoluje.
    */
-body.plochy .q-slunce-stred:not(:disabled) {
+body:is(.skin-den,.skin-noc) .q-slunce-stred:not(:disabled) {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
-body.plochy .q-slunce-stred:not(:disabled):active { box-shadow: var(--sk-s) !important; }
-body.plochy .q-okno-uchyt {
+body:is(.skin-den,.skin-noc) .q-slunce-stred:not(:disabled):active { box-shadow: var(--sk-s) !important; }
+body:is(.skin-den,.skin-noc) .q-okno-uchyt {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
-body.plochy .q-okno-uchyt:active { box-shadow: var(--sk-s) !important; }
-body.plochy .graf-pilulka { box-shadow: var(--sk-1) !important; }
+body:is(.skin-den,.skin-noc) .q-okno-uchyt:active { box-shadow: var(--sk-s) !important; }
+body:is(.skin-den,.skin-noc) .graf-pilulka { box-shadow: var(--sk-1) !important; }
 /* BUBLINA NAD DATOVÝM BODEM. Pravidlo s `--sk-3` tady stálo kvůli
    nálezu N12 (bublina 122 na 46 bodů ležela na bílé kartě bez hrany,
-   protože `.plochy * { box-shadow: none !important }` sebral i `--e-8`
+   protože `body:is(.skin-den,.skin-noc) * { box-shadow: none !important }` sebral i `--e-8`
    ze skla) a je dnes přebité pozdějším pravidlem na `.graf-bublina`
    níž, které stín přepisuje na `--sk-2`. Oba zápisy odchází: bublina
    má od 30. září 2026 výplň `--mat-regular` a vlasovou hranu
@@ -2588,7 +2588,7 @@ body.plochy .graf-pilulka { box-shadow: var(--sk-1) !important; }
    Hrana se nemaže, stín ano, a to je přesně ta výměna, o kterou šlo. */
 /* Kresba dat v Surface nikdy nemá vrženou tuš pod písmem: dvě čtení
    téhož čísla, jedno z písma a jedno ze stínu, a to druhé lže. */
-body.plochy .kresba text { text-shadow: none !important; }
+body:is(.skin-den,.skin-noc) .kresba text { text-shadow: none !important; }
 
 /* HRANICE ZOUBKU A DRÁHY V SURFACE, 2. září, opravář dráhy kresby
    (návrh O1 od stavitele rám, čísla jsou jeho).
@@ -2614,9 +2614,9 @@ body.plochy .kresba text { text-shadow: none !important; }
    rytmus stupnice. Záměna by tedy nebyla kosmetika, byla by ztráta
    nosiče. materials 1.8 totiž dává čtyři materiály na VÝPLNĚ, ne na
    čáry kresby. */
-body.plochy .kresba.budik .drazka,
-body.plochy .kresba.budik .zoubek,
-body.plochy .kresba.prstence .drazka {
+body:is(.skin-den,.skin-noc) .kresba.budik .drazka,
+body:is(.skin-den,.skin-noc) .kresba.budik .zoubek,
+body:is(.skin-den,.skin-noc) .kresba.prstence .drazka {
   stroke: var(--sk-hrana);
 }
 
@@ -2692,7 +2692,7 @@ body.plochy .kresba.prstence .drazka {
    hrana je břidlice s krytím 0,34 nad tímto plátem. Rámeček je tedy
    viditelnější stopa než jakýkoli rytmus stupnice uvnitř, proti němuž
    je každá řada grafu plná tuš na `--graf-rada-1` až `--graf-rada-4`.
-   Stín se tu už nesmí objevit: `.plochy *` v pohyb.css ho stejně
+   Stín se tu už nesmí objevit: `body:is(.skin-den,.skin-noc) *` v pohyb.css ho stejně
    sebralo a výsledek byl stejný, jen zapsaný podruhé.
 
    CO SE NEZAPOUŠTÍ. Budík si drážku kreslí sám (.kresba.budik
@@ -2702,14 +2702,14 @@ body.plochy .kresba.prstence .drazka {
    prohlížeči chová jinak zleva a zprava; kostra je stav načítání
    a plát už má vlastní (.q-kostra.graf výš).
    ============================================================ */
-body.plochy .graf-host:not(.kresba-roluje) {
+body:is(.skin-den,.skin-noc) .graf-host:not(.kresba-roluje) {
   --plat-ram: 1px;
   border: var(--plat-ram) solid var(--mat-separator);
   border-radius: var(--r-l);
   background-color: var(--mat-regular);
   padding: calc(12px - var(--plat-ram));
 }
-body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
+body:is(.skin-den,.skin-noc) :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
   .q-seznam, .list, .q-harmonika, .mods, .papir, .q-preklop,
   .q-dialog, .sheet, .material, .hp-cesta, .q-kolotoc) .graf-host {
   --plat-ram: 0px;
@@ -2741,7 +2741,7 @@ body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-alert, .q-utrzek,
    (dvakrát), Zakázkách a Boardu, 6 klíčů na stav (pretek-rohatka.json).
    Menší oblouk zároveň míň ukusuje z rohu: hloubka 0,293 r je 4,1
    místo 5,3. */
-body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
+body:is(.skin-den,.skin-noc) .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
   border-radius: var(--r-vnitrni);
   background-color: var(--mat-fill-1);
   box-shadow: none !important;
@@ -2756,7 +2756,7 @@ body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.
    z 96 na 76 bodů a shoda.js měří velikost kresby na bod.
    Naměřeno na Kase 402: svg jde z 96 na 116 bodů, kresba uvnitř
    zůstává 96. */
-body.plochy .graf-host > svg.kresba:is(.prstenec, .prstence, .slunce, .pavucina) {
+body:is(.skin-den,.skin-noc) .graf-host > svg.kresba:is(.prstenec, .prstence, .slunce, .pavucina) {
   box-sizing: content-box;
   padding: 10px;
 }
@@ -2764,7 +2764,7 @@ body.plochy .graf-host > svg.kresba:is(.prstenec, .prstence, .slunce, .pavucina)
 /* Vrstva značek událostí je absolutní vůči hostiteli, tedy vůči
    jeho VNITŘNÍ hraně, ne vůči kresbě. Bez tohohle posunu by kroužek
    události stál o 12 bodů vlevo od bodu, ke kterému patří. */
-body.plochy .graf-host:not(.kresba-roluje) > .znacky {
+body:is(.skin-den,.skin-noc) .graf-host:not(.kresba-roluje) > .znacky {
   left: 12px;
   right: 12px;
   top: 12px;
@@ -2811,15 +2811,15 @@ body.plochy .graf-host:not(.kresba-roluje) > .znacky {
    --ink-3 je ve Dni Surface 0,66 černé, tedy na dně studny
    6,588:1, nad laťkou 4,5:1. V Noci nese osa --sk-hrana, což je
    bílá 0,45: na dně studny #262b32 dává 4,133:1. */
-body.plochy {
+body:is(.skin-den,.skin-noc) {
   --graf-draha: #bfc6d2;
   --graf-vodic: rgba(17, 17, 17, 0.11);
 }
-body.plochy.skin-noc { --graf-draha: #3a3f48; }
-body.plochy .graf-host > .kresba .zaklad,
-body.plochy .graf-host > .kresba .osa,
-body.plochy .graf-host > .kresba .oddelovac,
-body.plochy .graf-host > .kresba.pavucina .uroven {
+body:is(.skin-den,.skin-noc).skin-noc { --graf-draha: #3a3f48; }
+body:is(.skin-den,.skin-noc) .graf-host > .kresba .zaklad,
+body:is(.skin-den,.skin-noc) .graf-host > .kresba .osa,
+body:is(.skin-den,.skin-noc) .graf-host > .kresba .oddelovac,
+body:is(.skin-den,.skin-noc) .graf-host > .kresba.pavucina .uroven {
   stroke: var(--sk-hrana);
 }
 
@@ -2870,10 +2870,10 @@ body.plochy .graf-host > .kresba.pavucina .uroven {
    rgb(59, 61, 66), tedy rozdíl mezi vrškem a patou dílu 2,607:1.
    Silnější spád nebyl zkoušen, protože už tenhle je na hraně, kde
    by světlý vršek začal vypadat jako druhý díl. */
-body.plochy .graf .bars .bar i:not(.chybi):not(.git):not(.vazene):not(.ub) {
+body:is(.skin-den,.skin-noc) .graf .bars .bar i:not(.chybi):not(.git):not(.vazene):not(.ub) {
   position: relative;
 }
-body.plochy .graf .bars .bar i:not(.chybi):not(.git):not(.vazene):not(.ub)::after {
+body:is(.skin-den,.skin-noc) .graf .bars .bar i:not(.chybi):not(.git):not(.vazene):not(.ub)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -2900,14 +2900,14 @@ body.plochy .graf .bars .bar i:not(.chybi):not(.git):not(.vazene):not(.ub)::afte
    prstence a bodu rozptylu. Mimo kůži Surface se nekreslí vůbec:
    sklo se nesmí změnit ani o bod. */
 .kresba .sk-telo { display: none; }
-body.plochy .kresba .sk-telo { display: inline; pointer-events: none; }
+body:is(.skin-den,.skin-noc) .kresba .sk-telo { display: inline; pointer-events: none; }
 /* TRYCHTÝŘ SI BERE JEN NECELOU POLOVINU SPÁDU. Trychtýř je složený
    ze tří haló s krytím 0,18, 0,3 a 0,58, tedy z velmi světlé tuše;
    plný spád přes ně položený je přebil (snímek zakazky-stul-den:
    z trojice odstupňovaných obrysů se stala jedna kovová trubka
    a stupně se z ní přestaly dát přečíst). Při 0,45 zůstane objem
    a stupně jsou pořád vidět. Data nad hmotou, jak zadání žádá. */
-body.plochy .kresba.trychtyr .sk-telo { opacity: 0.45; }
+body:is(.skin-den,.skin-noc) .kresba.trychtyr .sk-telo { opacity: 0.45; }
 /* ZTLUMENÍ PŘI NAJETÍ SE TĚLA TÝKÁ TAKY. U trychtýře a rozptylu to
    vyjde samo, protože tělo leží uvnitř téže skupiny (.segment,
    .cil.bod) a ztlumení sedí na ní. Sloupec složené kresby je ale
@@ -2916,7 +2916,7 @@ body.plochy .kresba.trychtyr .sk-telo { opacity: 0.45; }
    víc než ten, na kterém se stojí. Tlumí se proto všechna těla
    naráz: sloupec pod prstem tím přijde o spád a zůstane plnou tuší,
    což je zvýraznění samo o sobě. */
-body.plochy .kresba.slozena.mirim-nekdo .sk-telo { opacity: 0.3; }
+body:is(.skin-den,.skin-noc) .kresba.slozena.mirim-nekdo .sk-telo { opacity: 0.3; }
 /* Svit pod čárou. Není to vržený stín (ten by čáře přidal druhou,
    silnější osu a hodnota by se dala číst dvakrát), je to táž cesta
    posunutá o 1,5 bodu dolů, tenčí a skoro průhledná: čára tím sedí
@@ -2924,7 +2924,7 @@ body.plochy .kresba.slozena.mirim-nekdo .sk-telo { opacity: 0.3; }
    402: svit má krytí 0,16, tedy proti dnu #e0e4ec 1,05:1, což je
    pod prahem, na kterém by se dal splést s daty. */
 .kresba .sk-svit { display: none; }
-body.plochy .kresba .sk-svit {
+body:is(.skin-den,.skin-noc) .kresba .sk-svit {
   display: inline;
   fill: none;
   stroke: var(--sk-hrana);
@@ -2957,7 +2957,7 @@ body.plochy .kresba .sk-svit {
    změnit ani o bod. Odkrýt ji ve skle je samostatné rozhodnutí pro
    samostatnou vlnu. */
 .kresba.prstenec .drazka { display: none; }
-body.plochy .kresba.prstenec .drazka {
+body:is(.skin-den,.skin-noc) .kresba.prstenec .drazka {
   display: inline;
   fill: none;
   stroke: var(--graf-draha);
@@ -2966,8 +2966,8 @@ body.plochy .kresba.prstenec .drazka {
    When a segment is inspected it must recede instead of becoming the most
    opaque circle in the stack. Keeping neighbouring segments at 72% preserves
    the whole distribution while the selected segment still lifts physically. */
-body.plochy .kresba.prstenec.mirim-nekdo .sk-telo { opacity: 0.28; }
-body.plochy .kresba.prstenec.mirim-nekdo .dil:not(.mirim) { opacity: 0.72; }
+body:is(.skin-den,.skin-noc) .kresba.prstenec.mirim-nekdo .sk-telo { opacity: 0.28; }
+body:is(.skin-den,.skin-noc) .kresba.prstenec.mirim-nekdo .dil:not(.mirim) { opacity: 0.72; }
 
 /* ============================================================
    ZNAČKY UDÁLOSTÍ NA OSE
@@ -3060,8 +3060,8 @@ body.plochy .kresba.prstenec.mirim-nekdo .dil:not(.mirim) { opacity: 0.72; }
    v obsahové vrstvě. Hranu už má (`border: 1px solid var(--rule-d)`
    výše) a při stisku se stín záměrně zruší, tedy `--sk-s`, což je
    od zámku v `preview/surface.css` `none`. */
-body.plochy .graf-host .znacka { box-shadow: var(--sk-2) !important; }
-body.plochy .graf-host .znacka:active { box-shadow: var(--sk-s) !important; }
+body:is(.skin-den,.skin-noc) .graf-host .znacka { box-shadow: var(--sk-2) !important; }
+body:is(.skin-den,.skin-noc) .graf-host .znacka:active { box-shadow: var(--sk-s) !important; }
 
 /* ============================================================
    HUSTOTA: ZTLUMENÍ, ČTVRTLETÍ, VÍKEND
@@ -3078,8 +3078,8 @@ body.plochy .graf-host .znacka:active { box-shadow: var(--sk-s) !important; }
    při 0,3 klesne rozdíl mezi stupněm 1 a 4 z 6,83:1 na 1,58:1, tedy
    mřížka se změní v šedý závoj a nedá se z ní nic přečíst; při 0,45
    zbývá 2,06:1 a stupně se od sebe pořád poznají. */
-body.plochy .kresba.hustota.mirim-nekdo rect:not(.mirim),
-body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
+body:is(.skin-den,.skin-noc) .kresba.hustota.mirim-nekdo rect:not(.mirim),
+body:is(.skin-den,.skin-noc) .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
 /* Souhra s legendou: najetí na vzorek stupně ztlumí buňky ostatních
    stupňů (kresba.js sází stupen-N na hostitele). */
 .kresba.hustota.stupen-0 rect:not(.u0),
@@ -3208,7 +3208,7 @@ body.plochy .mrizka.pevna.mirim-nekdo rect:not(.mirim) { opacity: 0.45; }
 
 /* Plochy rezim, nove kresby. Data zustavaji plochou tusi, hloubku
    berou jen nadoba (plocha grafu) a bublina nad bodem. */
-body.plochy .graf .kresba:is(.skladane, .kobliha, .merak, .histogram) {
+body:is(.skin-den,.skin-noc) .graf .kresba:is(.skladane, .kobliha, .merak, .histogram) {
   box-shadow: none !important;
   text-shadow: none !important;
 }
@@ -3304,7 +3304,7 @@ body.plochy .graf .kresba:is(.skladane, .kobliha, .merak, .histogram) {
    kterého si graf říká o barvu dna okna, protože barva pod textem musí
    být barva materiálu, ne barva žebříku. Čitelnost čísel je tím
    nedotčena, ta se opírá o poměr 6,38:1 měřený výš. */
-body.plochy .kresba { --graf-lem: var(--mat-fill-1); }
+body:is(.skin-den,.skin-noc) .kresba { --graf-lem: var(--mat-fill-1); }
 .kresba text {
   paint-order: stroke fill;
   stroke: var(--graf-lem);
@@ -3425,7 +3425,7 @@ body.plochy .kresba { --graf-lem: var(--mat-fill-1); }
    Kdyby zmizela, okno by bylo plochá výplň, která se od plátu liší
    jedním stupněm, a oko by v něm nečetlo nic hlubokého. Pět procent
    v rohu je jediná hloubková stopa, která v repu zůstala. */
-body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
+body:is(.skin-den,.skin-noc) .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
   background-image:
     radial-gradient(118% 118% at 46% 40%,
       rgba(17, 24, 39, 0) 56%,
@@ -3571,7 +3571,7 @@ body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.
    v okně. Směsi s `--ink` zůstávají stejné na přesně desetinné místo,
    takže řady grafu, dráha, lem textu a čtyři stupně hustoty mřížky
    měří dál to, co měřily 30. září. */
-body.plochy :is(.graf-host, .kresba, .bars, .spark, .mrizka.pevna, .graf-legenda, .graf-bublina, .graf-pilulka) {
+body:is(.skin-den,.skin-noc) :is(.graf-host, .kresba, .bars, .spark, .mrizka.pevna, .graf-legenda, .graf-bublina, .graf-pilulka) {
   --uspech: var(--ink-2);
   --varovani: var(--ink-3);
   --pozor: var(--ink);
@@ -3589,55 +3589,55 @@ body.plochy :is(.graf-host, .kresba, .bars, .spark, .mrizka.pevna, .graf-legenda
   --mrizka-3: color-mix(in srgb, var(--ink) 82%, var(--mat-fill-1));
   --mrizka-4: var(--ink);
 }
-body.plochy .graf-host:not(.kresba-roluje) {
+body:is(.skin-den,.skin-noc) .graf-host:not(.kresba-roluje) {
   min-width: 0;
   background: none;
   box-shadow: none !important;
 }
-body.plochy .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
+body:is(.skin-den,.skin-noc) .graf-host > svg.kresba:not(.budik):not(.jiskra):not(.hustota):not(.kostra):not(.prstenec) {
   background:transparent;
   border-radius:0;
   box-shadow:none !important;
 }
-body.plochy .kresba .sk-spad-c { stop-color: #000; stop-opacity: 0.12; }
-body.plochy .kresba .sk-spad-a { stop-opacity: 0.22; }
-body.plochy .kresba text {
+body:is(.skin-den,.skin-noc) .kresba .sk-spad-c { stop-color: #000; stop-opacity: 0.12; }
+body:is(.skin-den,.skin-noc) .kresba .sk-spad-a { stop-opacity: 0.22; }
+body:is(.skin-den,.skin-noc) .kresba text {
   font-family: inherit;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   text-transform: none;
   fill: var(--ink);
 }
-body.plochy .kresba :is(text.popisek, text.osa-y, text.osa-x, text.dilek, text.stred-popis) {
+body:is(.skin-den,.skin-noc) .kresba :is(text.popisek, text.osa-y, text.osa-x, text.dilek, text.stred-popis) {
   font-size: var(--t6, 12px);
   font-weight: 400;
   fill: var(--ink-3);
   stroke: none;
 }
-body.plochy .kresba text.graf-cislo:not(.osa-y):not(.osa-x) { font-weight: 600; }
-body.plochy .graf-host > .kresba :is(.vodic, .cas-vodic, .osa, .uroven) {
+body:is(.skin-den,.skin-noc) .kresba text.graf-cislo:not(.osa-y):not(.osa-x) { font-weight: 600; }
+body:is(.skin-den,.skin-noc) .graf-host > .kresba :is(.vodic, .cas-vodic, .osa, .uroven) {
   stroke: var(--graf-vodic);
   stroke-width: 1;
 }
-body.plochy .graf-host > .kresba .zaklad { stroke: var(--graf-draha); }
-body.plochy .kresba .cara { stroke-width: 2; }
-body.plochy .kresba .r1.cara:not(.carkovana) {
+body:is(.skin-den,.skin-noc) .graf-host > .kresba .zaklad { stroke: var(--graf-draha); }
+body:is(.skin-den,.skin-noc) .kresba .cara { stroke-width: 2; }
+body:is(.skin-den,.skin-noc) .kresba .r1.cara:not(.carkovana) {
   stroke: var(--graf-rada-2);
   stroke-dasharray: 5 3;
   stroke-dashoffset: 0;
   animation: graf-nabeh 0.24s var(--ease-out) both;
 }
-body.plochy .kresba.rozptyl .cil.bod.mirim .obal {
+body:is(.skin-den,.skin-noc) .kresba.rozptyl .cil.bod.mirim .obal {
   stroke: var(--ink);
   stroke-width: 2;
   opacity: 1;
 }
-body.plochy .kresba.rozptyl .cil.bod[data-id] { cursor: pointer; }
-body.plochy .kresba.rozptyl .cil.bod.pozor .obal { stroke-dasharray: 2 2; }
-body.plochy .kresba.rozptyl .cil.bod.varovani .obal { stroke-dasharray: 4 2; }
-body.plochy .graf-legenda { gap: 8px 16px; }
-body.plochy .graf-legenda .kus { min-width: 0; max-width: 100%; min-height: 28px; }
-body.plochy .graf-legenda i { white-space: normal; overflow-wrap: anywhere; color: var(--ink-3); }
+body:is(.skin-den,.skin-noc) .kresba.rozptyl .cil.bod[data-id] { cursor: pointer; }
+body:is(.skin-den,.skin-noc) .kresba.rozptyl .cil.bod.pozor .obal { stroke-dasharray: 2 2; }
+body:is(.skin-den,.skin-noc) .kresba.rozptyl .cil.bod.varovani .obal { stroke-dasharray: 4 2; }
+body:is(.skin-den,.skin-noc) .graf-legenda { gap: 8px 16px; }
+body:is(.skin-den,.skin-noc) .graf-legenda .kus { min-width: 0; max-width: 100%; min-height: 28px; }
+body:is(.skin-den,.skin-noc) .graf-legenda i { white-space: normal; overflow-wrap: anywhere; color: var(--ink-3); }
 .graf-osa-popis { margin: 8px 0 0; font-size: var(--t6, 12px); line-height: 16px; color: var(--ink-3); }
 .graf-bublina {
   max-width: min(300px, calc(100vw - 16px));
@@ -3655,9 +3655,9 @@ body.plochy .graf-legenda i { white-space: normal; overflow-wrap: anywhere; colo
    průsvitné místo by prosvítal graf. Výplň je proto `--mat-regular`,
    tedy standardní materiál, a hranu nese už existující vlasová linka
    `--graf-draha` (barva dráhy smíšená s inkem o 18 %), kterou stín
-   předtím jen zdvojnásoboval. Stín odchází: `.plochy *` v pohyb.css
-   by ho stejně sebral, a hranu `.plochy *` nemaže. */
-body.plochy .graf-bublina {
+   předtím jen zdvojnásoboval. Stín odchází: `body:is(.skin-den,.skin-noc) *` v pohyb.css
+   by ho stejně sebral, a hranu `body:is(.skin-den,.skin-noc) *` nemaže. */
+body:is(.skin-den,.skin-noc) .graf-bublina {
   background: var(--mat-regular);
   border: 1px solid var(--graf-draha);
 }
@@ -3672,7 +3672,7 @@ body.plochy .graf-bublina {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-body.plochy :is(.kresba, .bars, .spark, .mrizka.pevna, .graf-legenda .kus):focus-visible {
+body:is(.skin-den,.skin-noc) :is(.kresba, .bars, .spark, .mrizka.pevna, .graf-legenda .kus):focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }

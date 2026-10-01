@@ -680,7 +680,17 @@ async function main() {
   overit('oprava nerecykluje neověřený text',
     tvar.dotazy.length === 2 && !JSON.stringify(tvar.dotazy[1]).includes('neovereny-pokyn'));
   const nikdy = await zkusMozek('nikdy');
-  overit('opakovaně neplatný JSON není úspěch', !!nikdy.chyba && nikdy.dotazy.length === 3);
+  /* Dřív to bylo přesně 3, protože byl jediný kandidát. Od vlny 3
+     položky 3.4 jsou dva a kontrola má vyjádřit vlastnost, ne počet:
+     neplatný tvar se nesmí vytvořit úspěchem a smí být zkoušen jen
+     vmezi daným počtem pokusů na kandidáta. Tvrzení, že je dotazů
+     přesně 6, je jen důsledek dvou kandidátů a tří oprav, a kdyby se
+     přidala záloha, padla by brána kvůli aritmetice, ne kvůli chybě. */
+  overit('opakovaně neplatný JSON není úspěch', !!nikdy.chyba && nikdy.dotazy.length === 2 * 3,
+    'pokusu: ' + nikdy.dotazy.length);
+  overit('neplatný tvar se zkouší jen v mezi oprav, ne bez konce',
+    nikdy.dotazy.length <= 8 && nikdy.dotazy.every((d) => d.model === mozek.MODEL || d.model === mozek.ZALOHA),
+    'dotazy jdou jen na modely ze seznamu kandidátů');
   const bezKlice = await zkusMozek('bezKlice');
   overit('HTTP 401 se neopakuje', !!bezKlice.chyba && bezKlice.dotazy.length === 1);
   const useknuty = await zkusMozek('useknuty');

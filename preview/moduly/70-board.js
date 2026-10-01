@@ -114,11 +114,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Do značek nesmí nic syrového. Jména lidí i názvy zakázek se píšou
       rukou a majitel se navíc může jmenovat po značce, kterou by
       prohlížeč vzal vážně. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   /** První písmeno velké. Stavy chodí z dat malým písmem (nazvyStavu
       v data.js), protože se píšou doprostřed věty ve štítku; na začátku

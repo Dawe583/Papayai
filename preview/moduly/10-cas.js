@@ -75,6 +75,134 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (x) P.zmena(x, text);
     return x;
   }
+  // ============================================================
+  // OZNAM SMÁZÁNÍ A JEHO ZPĚT
+  //
+  // Do vlny 20 tady nebylo kam se vrátit. smazZakazku() na konci volal
+  // A().zpet(), což je NÁVRAT V HISTORII (app.js, funkce zpet), ne
+  // zrušení úkonu, a jméno to dělalo z obou jednu věc. Zakázka zmizela,
+  // v hlášce stálo "Job 001 deleted" a nedalo se s ní nic dělat.
+  //
+  // APPLE, undo-and-redo, dvě věty, obě se tady drží:
+  //   "Let people undo multiple times. Avoid placing unnecessary limits
+  //    on the number of times people can undo or redo."
+  //   "Show the results of an undo or redo. Sometimes, the most recent
+  //    action that people want to undo affects content or an area
+  //    that's no longer visible. In cases like this, it's crucial to
+  //    highlight the result of each undo and redo to keep people from
+  //    thinking that the action had no effect."
+  //
+  // PRVNÍ VĚTA ŘÍKÁ, ŽE STAV NENÍ JEDNO POLE. Je to hromádka, protože
+  // dvě zakázky smazané za sebou mají být vratné obě: Undo vrací tu
+  // poslední.
+  //
+  // DRUHÁ ŘÍKÁ, ŽE SE UKAZUJE VÝSLEDEK. Výsledkem je, že řádek zmizí
+  // ze seznamu, takže Undo patří na seznam, ne na detail, který už
+  // neexistuje. Oznámení proto kreslí O.zakazky, tedy ta obrazovka,
+  // na kterou A().zpet() stejně odvede, a drží ho, dokud nezhasne
+  // okno, i když se mezitím člověk podívá jinam a vrátí se.
+  //
+  // SRADNOU SE NEMĚNÍ. data.js doFronty() dá do fronty náhrobek a
+  // sklad.js pošle nahoru PATCH se smazano: true; Undo naopak zapíše
+  // zakázku znovu a nahoru jde POST s resolution=merge-duplicates,
+  // který v sobě nese smazano: false (sklad.js, zakazky.nahoru).
+  // Když se Undo stihne před odesláním, zápis do fronty vůbec nevznikne;
+  // když až po, řádek se znovu objeví. Nejde o dvě pravdy, jde o dvě
+  // okamžiky téhož stavu, a brána ui02-ack Undo necvaká, takže její
+  // tvrzení o náhrobku zůstává stejné.
+  // ============================================================
+
+  var OZNAM_VIDET = 6000;
+  var OZNAM_ODCHOD = 195;
+  var vratitZakazky = [];
+  var casovacOznamu = null;
+  var casovacUklidu = null;
+
+  /** Hluboká kopie záznamu. Záznamy jsou prosté JSON a jdou do
+      databáze, takže JSON je jedno a pravdivé; ruční opis klíčů by
+      zapomněl na pole, která přibyla v některé z devatenácti vln. */
+  function kopie(x) { return x ? JSON.parse(JSON.stringify(x)) : x; }
+
+  function hostVratit() {
+    return document.querySelector('.view.on [data-p="toastSmaz"]');
+  }
+
+  function schovejVratit() {
+    var x = hostVratit();
+    if (!x) return;
+    x.classList.remove('odchazi');
+    x.hidden = true;
+  }
+
+  /** Oznámení s cestou zpátky na obrazovce, na kterou se člověk právě
+      vrátil. Změna hidden spouští příchod znovu, protože se mění
+      display; jinak by druhé oznámení jen přepsalo to první pod ruka. */
+  function ukazVratit(veta) {
+    var x = hostVratit();
+    if (!x) return false;
+    var t = x.querySelector('[data-p="toastSmazText"]');
+    if (t && t.textContent !== veta) t.textContent = veta;
+    if (x.hidden) {
+      x.classList.remove('odchazi');
+      x.hidden = true;
+      void x.offsetWidth;
+      x.hidden = false;
+    }
+    return true;
+  }
+
+  function vetaVratit() {
+    var n = vratitZakazky.length;
+    if (n === 1) return 'One job deleted, Undo brings it back';
+    return n + ' jobs deleted, Undo brings back the last of them';
+  }
+
+  function casujVratit() {
+    clearTimeout(casovacOznamu);
+    clearTimeout(casovacUklidu);
+    casovacOznamu = setTimeout(function () {
+      vratitZakazky.length = 0;
+      var x = hostVratit();
+      if (!x) return;
+      x.classList.add('odchazi');
+      casovacUklidu = setTimeout(schovejVratit, OZNAM_ODCHOD);
+    }, OZNAM_VIDET);
+  }
+
+  /** Zpět na detailu chybělo, tady je na seznamu. Vrátí zakázku, její
+      neplacené faktury i vazby, které smazání odvázalo, a řekne to
+      nahlas pro odečítač. */
+  function vratZakazku() {
+    var stav = vratitZakazky.pop();
+    if (!stav) return;
+    clearTimeout(casovacOznamu);
+    clearTimeout(casovacUklidu);
+    schovejVratit();
+    D.zmen(function (d) {
+      if (!Array.isArray(d.zakazky)) d.zakazky = [];
+      if (!d.zakazky.some(function (x) { return x && x.id === stav.id; })) {
+        d.zakazky.push(stav.zakazka);
+      }
+      if (Array.isArray(d.platby)) {
+        stav.platby.forEach(function (r) {
+          if (d.platby.some(function (x) { return x && x.id === r.platba.id; })) return;
+          d.platby.splice(Math.min(r.poradi, d.platby.length), 0, r.platba);
+        });
+        stav.odvazane.forEach(function (pid) {
+          d.platby.forEach(function (x) {
+            if (x && x.id === pid && x.zakazka === null) x.zakazka = stav.id;
+          });
+        });
+      }
+      stav.vazby.forEach(function (v) {
+        var rada = d[v.druh];
+        if (!Array.isArray(rada)) return;
+        rada.forEach(function (x) { if (x && x.id === v.id && x.zakazka === null) x.zakazka = stav.id; });
+      });
+    });
+    Z.cvak('kov');
+    A().rekni('Job ' + stav.popis + ' back');
+  }
 
   /** Číslo bez směru, tedy zápis, u kterého nahoru a dolů nic neznamená.
       Změněný kus dosedne shora jako číslice na vodoměru. */
@@ -146,11 +274,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Jména klientů a názvy zakázek píše uživatel, takže se do značek
       nesmí dostat syrová. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
@@ -163,13 +287,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       Prázdno je obsah existujícího seznamu nebo vysunuté desky, ne další
       zapuštěná studna. Třída neu-card-well tu dříve vytvořila plochu
       uvnitř plochy a na Jobs nesoustředný pár r18 pad0 nad r12. Materiál
-      i odsazení proto nese rodič podle pravidel .list > .prazdno. */
-  function prazdno(nadpis, veta, kam) {
+      i odsazení proto nese rodič podle pravidel .list > .prazdno.
+
+      Čtvrtý parametr akce je nepovinný a je to kód, ne text: tlačítko
+      uvnitř prázdna patří tomu stavu, ne seznamu, a schová se s ním.
+      Dostává ho prázdno, které znamená "ještě nezačalo", tedy stav, kde
+      první věc zapíše člověk; prázdno, které znamená "je čistě", akci
+      nemá. Krok 8 z docs/apple-plans/09-patterns.md:810. */
+  var PRVNI_ZAKAZKA = '<div class="center mt3">' +
+    '<button class="q-btn tichy" type="button" data-go="nova">New job</button></div>';
+
+  function prazdno(nadpis, veta, kam, akce) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
     return '<div class="prazdno">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         m.ico + '</svg>' : '') +
-      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 
   function radek(k, v, atr) {
@@ -781,6 +914,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           prerovnejPonk(el);
           return;
         }
+        // UNDO v oznámení pod seznamem. Stojí PŘED vším ostatním,
+        // protože tenhle posluchač běží dřív než obsluha rámu a
+        // tlačítko Undo není data-go, takže by bez téhle větve spadlo
+        // do cizí větve kdo a nic by neudělalo.
+        var vrat = e.target.closest('[data-akce="smazVratit"]');
+        if (vrat) { e.stopPropagation(); vratZakazku(); return; }
         var b = e.target.closest('[data-akce="kdo"]');
         if (!b) return;
         D.nastavFiltr('zakazky', b.dataset.kdo);
@@ -790,6 +929,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     },
 
     kresli: function (el) {
+      // Oznámení o vrácení žije ve stavu modulu, ne v kresbě: když
+      // člověk po smazání odejde jinam a za chvíli se na Jobs vrátí,
+      // Undo je pořád tady, dokud neskončí jeho okno. Kresli běží
+      // při každé změně dat, takže se tady jen připomene, že stav
+      // žije, a vlastní odkrytí má na sobě ukazVratit.
+      if (vratitZakazky.length) ukazVratit(vetaVratit());
       // Filtr se ptá celého ponku, ne toho vyfiltrovaného, viz komentář
       // u kresliFiltr výš.
       var vseZive = D.zive();
@@ -827,9 +972,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         ? prazdno('Nothing in that phase',
                   'Turn a chip off above and the bench comes back.',
                   'zakazky')
+        // Rozdíl mezi dvěma prázdny je v tom, zda se do stavu dá
+        // zakázka. Zúžený štítek je čistota s vypnutým filtrem a jeho
+        // akce je ten štítek nad seznamem, ne další tlačítko pod větou.
+        // Prázdná dílna je "ještě nezačalo" (krok 8 z
+        // docs/apple-plans/09-patterns.md:810) a první zakázku tu člověk
+        // založí sám, takže tlačítko v nájezdu patří k němu. Akcentní
+        // New job v BOKu (04-zakazky.html:659) zůstává jediné vystoupené
+        // tlačítko na obrazovce; tohle je tichá druhá cesta.
         : prazdno('Nothing on the bench',
                   'Start the first job. Nothing gets invoiced without one.',
-                  'zakazky'));
+                  'zakazky', PRVNI_ZAKAZKA));
 
       var archiv = D.archiv();
       var zasuvka = p(el, 'zasuvka');
@@ -980,7 +1133,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function plochaFazi(el) {
     var z = zakazkaVDetailu();
     if (!z) return;
-    var telo = A().plachta('Phases of job ' + esc(z.cislo),
+    var telo = A().plachta('Phases of job ' + z.cislo,
       '<div class="list tight" data-faze></div>' +
       '<div class="rule bleed mt4"></div>' +
       '<span class="lbl mt3">How long in each phase</span>' +
@@ -1030,7 +1183,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var z = zakazkaVDetailu();
     if (!z) return;
     var c = seznamZakazky(z);
-    var telo = A().plachta(c ? esc(c.nazev) : 'Checklist',
+    var telo = A().plachta(c ? c.nazev : 'Checklist',
       '<div data-body></div>');
     if (!telo) return;
     var telo2 = telo.querySelector('[data-body]');
@@ -1078,6 +1231,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var popis = z.cislo;
     var smazanoPlateb = 0;
     var odvazanoPlateb = 0;
+    // Stav PŘED zápisem, aby se to dalo vrátit. Hluboká kopie zakázky
+    // je nutná, protože zmen() vyhodí ten objekt, který byl v datech,
+    // a ten by bez kopie ukazoval na starý obsah. Platby a vazby se
+    // neodstraňují, jen odvazují, takže se pamatují pořadí a id, ne
+    // celé kusy, a vracejí se na své místo. Viz OZNAM SMÁZÁNÍ výš.
+    var stav = { id: id, popis: popis, zakazka: kopie(z), platby: [], odvazane: [], vazby: [] };
     D.zmen(function (d) {
       d.zakazky = d.zakazky.filter(function (x) { return x.id !== id; });
       // Platby se do téhle chvíle nechávaly ležet úplně, a byla to vada.
@@ -1094,9 +1253,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       //   zmizí, zmizí i on, jinak by v Po lhůtě strašila pohledávka
       //   za něco, co v přístroji není, a nešla by odstranit: appka
       //   fakturu smazat neumí.
-      d.platby = (d.platby || []).filter(function (p) {
+      d.platby = (d.platby || []).filter(function (p, poradi) {
         if (!p || p.zakazka !== id) return true;
-        if (p.zaplaceno) { p.zakazka = null; odvazanoPlateb++; return true; }
+        if (p.zaplaceno) { p.zakazka = null; stav.odvazane.push(p.id); odvazanoPlateb++; return true; }
+        stav.platby.push({ poradi: poradi, platba: p });
         smazanoPlateb++;
         return false;
       });
@@ -1105,7 +1265,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // obchodu, slib se dal člověku a zápis je surová myšlenka.
       ['nabidky', 'sliby', 'zapisy'].forEach(function (druh) {
         if (!Array.isArray(d[druh])) return;
-        d[druh].forEach(function (x) { if (x && x.zakazka === id) x.zakazka = null; });
+        d[druh].forEach(function (x) {
+          if (!x || x.zakazka !== id) return;
+          stav.vazby.push({ druh: druh, id: x.id });
+          x.zakazka = null;
+        });
       });
     });
     Z.cvak('mechanika');
@@ -1119,7 +1283,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       veta += ', paid ones stay in Cash';
     }
     A().rekni(veta);
+    // Stav jde do hromádky ještě PŘED odchodem, aby ho vzalo
+    // A().zpet() s sebou na seznam, kde je Undo. Pořadí je tady
+    // podstatné: kdyby se ukazovalo až po zpet(), host by hledal na
+    // obrazovce, která se teprve překresluje.
+    vratitZakazky.push(stav);
     A().zpet();
+    ukazVratit(vetaVratit());
+    casujVratit();
   }
 
   // ============================================================
@@ -2021,7 +2192,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'klient') {
           if (!D.db.klienti.length) { A().rekni('No clients yet'); return; }
           A().vyber('Client', D.db.klienti.map(function (k) {
-            return { nadpis: esc(k.jmeno), pod: esc(k.mesto || ''), jmeno: k.jmeno };
+            return { nadpis: k.jmeno, pod: k.mesto || '', jmeno: k.jmeno };
           }), function (v) {
             el.querySelector('[data-pole="klient"]').value = v.jmeno;
             hintKlienta(el);

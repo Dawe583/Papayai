@@ -18,7 +18,12 @@ async function setup(t){
   window.Etalon={ucet:{mam:()=>true,kdo:()=>({uid:authFixture.uid}),epoch:()=>authFixture.epoch},
    app:{rekni:t=>notifications.push(t),prekresli(){}}};
  });
- for(const file of ['data.js','moduly/90-radar.js','moduly/41-seo.js'])await page.addScriptTag({content:fs.readFileSync(path.join(__dirname,file),'utf8')});
+ // esc.js stojí v sestavení úplně první a moduly si jeho esc jen půjčují
+ // na vrcholu svého obalu (41-seo.js:79, 90-radar.js:180). Tahle stránka
+ // si moduly natahuje sama, ne ze sestavení, takže musí dostat i esc.js.
+ // Bez něj je v obou esc neexistující a první kreslení spadne na
+ // "esc is not a function".
+ for(const file of ['esc.js','data.js','moduly/90-radar.js','moduly/41-seo.js'])await page.addScriptTag({content:fs.readFileSync(path.join(__dirname,file),'utf8')});
  await page.evaluate(()=>{
   window.el=document.querySelector('#studio');window.api=Etalon.seo;
   window.scope={property:'sc-domain:a.invalid',from:'2026-01-01',to:'2026-01-31',type:'web'};

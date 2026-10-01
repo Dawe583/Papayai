@@ -33,7 +33,7 @@
      Osm bodů dovnitř dráhy, dvanáct do stran a dolů jako u řádků
      seznamu, aby tlačítko sedělo na téže svislici jako text nad ním. */
   .s-cashflow .dph-volba { display: flex; gap: var(--s2); margin-top: var(--s2); }
-  body.plochy .s-cashflow .dph-volba { margin: var(--s2) 12px 12px; padding: 8px; }
+  body:is(.skin-den,.skin-noc) .s-cashflow .dph-volba { margin: var(--s2) 12px 12px; padding: 8px; }
   /* Deska s obsahem. Jmenuje se plat, ne plocha, a je to oprava
      z 3. zari: .plocha je globalni jmeno vysouvaci plachty (app.css:450,
      position fixed, inset 0, z-index 45). Vaha 0,2,0 tady sice prebila

@@ -1,4 +1,11 @@
 # Upgrade: celá obrazovka, čistý text, hlubší design
+> **Stav k 1. říjnu 2026:** Tento soubor je plán ze 21. srpna 2026, ne
+> dnešní doktrína. Zadání v odstavci níž je doslovné a platí dál, plány,
+> vlny a odhady jsou záznam té doby a nejsou zakázané práce. Dnešní
+> podklad o vzhledu je `docs/apple-design.md` a `docs/material.md`,
+> dnešní rozhodnutí `docs/rebuild/decisions.md`. Materiál se od té doby
+> změnil z ploché kůže podle MUI na systém `--mat-*` a sklo ve funkční
+> vrstvě; to má čísla D14, D26, D28, D29 a D31.
 
 Zadání ze 21. srpna, celé a doslova, protože z něj plyne všechno ostatní:
 
@@ -30,21 +37,25 @@ Motion, Sonner, cmdk. K nim platí i dřívější zadání na MUI a HeroUI.
 Tohle nejsou zásady, jsou to měřené vlastnosti, které dneska platí,
 a každá z nich má bránu.
 
-**Jeden soubor, který jede z disku.** `/index.html` má 2,0 MB a otevře
+**Jeden soubor, který jede z disku.** `/index.html` má dnes 3,1 MB
+(3 254 247 bajtů, změřeno 1. října 2026) a otevře
 se bez serveru, bez sítě a bez instalace. Skládá ho `preview/build.py`
 z `preview/`. Sestavené soubory se nikdy neupravují ručně.
 
 **Shoda telefonu se stolem.** `preview/shoda.js` porovnává 402 na 874
 proti 1440 na 900 a hlídá tři míry: počet součástek každého druhu, tvar
 součástky (výška na jeden bod, rádius na půl bodu, barvy na nulu)
-a velikost buňky mřížky i sloupce grafu na celý bod. Dneska je 24 z 27
-obrazovek bez jediného rozdílu.
+a velikost buňky mřížky i sloupce grafu na celý bod. Když se to měřilo při
+sepsání plánu, bylo 24 z 27 obrazovek bez jediného rozdílu; dnes jich
+registrace `OBRAZOVKY` v `preview/build.py` má 40, takže to číslo je
+záznam a ne údaj.
 
 **Osm bran byl historický základ.** `build.py`, `check.js`, `projdi.js`,
 `stul.js`, `shoda.js`, `hunter/nasucho.js`, `tym/nasucho.js`,
-`ios/Papayai/nasucho.py` byly seznamem při sepsání plánu. Aktuální
-manifest `prime/brany.js --list` registruje 72 bran; jejich soubory
-zkontroluje `prime/brany.js --preflight`. Řiď se manifestem, ne osmičkou.
+`ios/Papayai/nasucho.py` byly seznamem při sepsání plánu. Dnes manifest
+`prime/brany.js` registruje 89 bran (počítáno 1. října 2026 ze seznamu
+`BRANY`); jejich soubory zkontroluje `prime/brany.js --preflight`.
+Řiď se manifestem, ne osmičkou.
 
 **Žádné pomlčky.** V obsahu repozitáře nesmí být U+2010 až U+2015 ani
 U+2212. `build.py` na tom tvrdě padá.
@@ -89,7 +100,8 @@ Sloupce jsou `minmax(270px, 1fr)`, takže poslední zbytek se rozpustí do
 se lišit smí.
 
 Z toho ale plyne úkol, který se nedá obejít: **obrazovka musí mít čím ty
-sloupce naplnit.** Dneska má bok jen 13 obrazovek z 27 a skoro všechny
+sloupce naplnit.** Při sepsání plánu měla postranní blok 13 obrazovek
+ze 27 a skoro všechny
 jenom jeden. Wave 2 proto není kosmetika, je to hlavní práce: každá
 obrazovka dostane tolik postranních bloků, aby na 1920 nezůstal ani
 jeden sloupec prázdný, a všechny ty bloky musí být čtení, které tam
@@ -139,8 +151,8 @@ se změřit:
 
 Původní plán požadoval animace na všech zařízeních bez výjimky. Dnešní
 implementace respektuje `prefers-reduced-motion: reduce` v
-`preview/surface.css:342-345`, `preview/neu.css:304` a
-`preview/console.css:357-359`; chování navíc ověřuje registrovaná
+`preview/surface.css:391`, `preview/neu.css:443` a
+`preview/console.css:467`; chování navíc ověřuje registrovaná
 brána `preview/accessibility-nasucho.cjs:50-88`. Nová práce tuto
 preferenci nesmí obcházet. Pohyb tam, kde je povolen, má smysluplně
 potvrzovat příchod, stisk a změnu stavu.
@@ -315,8 +327,8 @@ tam, kde se něco chytá a pouští: plachta, dialog, medailon, přepínač,
 karta při stisku. Přidat postupný náběh seznamu (`stagger`) a plynulý
 přesun prvku mezi dvěma stavy. Původní zákaz
 `prefers-reduced-motion` je překonaný; současná implementace
-omezuje volitelný pohyb při systémové preferenci (`preview/surface.css:342-345`,
-`preview/neu.css:304`, `preview/console.css:357-359`).
+omezuje volitelný pohyb při systémové preferenci (`preview/surface.css:391`,
+`preview/neu.css:443`, `preview/console.css:467`).
 Doplnit smysluplný pohyb prázdných stavů, chybových hlášek,
 přepnutí polohy grafu a řazení tabulky tam, kde preference dovolí.
 

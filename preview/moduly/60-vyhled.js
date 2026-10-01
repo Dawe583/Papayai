@@ -213,11 +213,7 @@ window.Etalon = window.Etalon || {};
 
   /** Jména zakázek a klientů píše uživatel, do značek se nesmí dostat
       syrová. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   function cislo(n) { return D.cislo(n || 0); }
   function kc(n) { return cislo(n) + ' Kč'; }

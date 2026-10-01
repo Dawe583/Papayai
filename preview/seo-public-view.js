@@ -5,7 +5,7 @@
   var model = browser ? window.Etalon.seoPublic : require('./seo-public.js');
   var LABELS = { technika: 'Technical', obsah: 'Content', stranka: 'On-page', schema: 'Structured data',
     rychlost: 'Performance', ai: 'AI discoverability', obrazky: 'Images' };
-  function esc(value) { return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var esc = browser ? window.Etalon.esc : require('./esc.js');
   function render(input, status) {
     var value = model.sanitize(input);
     var heading = '<div class="public-seo-heading"><div><span class="public-seo-domain">dsak.tech</span><h2>Website health</h2></div>' +

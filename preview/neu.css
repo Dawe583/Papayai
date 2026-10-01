@@ -75,7 +75,7 @@ body.skin-den.skin-den, body.skin-noc.skin-noc {
      delat" (komentar u tamtech peti), a podklad nese barva.
 
      HODNOTA JE PATRAVY STUPEN, NE HLAVNI. Zamek na tri uz drzi na
-     `body.app.plochy.plochy` v `preview/surface.css:530` az `:545`:
+     `body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc)` v `preview/surface.css:530` az `:545`:
      `--sk-plocha-barva` (karta) `--mat-regular`, `--sk-list-barva`
      (seznam) `--mat-thin`, `--sk-studna-barva` (studna)
      `--mat-fill-1` a `--sk-plat-barva` (plat) `--mat-thick`. Klic musi
@@ -95,9 +95,9 @@ body.skin-den.skin-den, body.skin-noc.skin-noc {
      `--material-plna`, ktery je zamerne nepruhledny literalu
      `#d5dbe2` (`preview/surface.css:616`), prave kvuli tomuto kruhu.
 
-     VACHA: tento blok ma 0,2,1, takze prevazi `body.plochy` (0,1,1) ve
+     VACHA: tento blok ma 0,2,1, takze prevazi `body:is(.skin-den,.skin-noc)` (0,1,1) ve
      `preview/etalon.css`, ktery tokeny psal, a neprebiha sam se sebou
-     pod `body.app.plochy.plochy` (0,3,1) v `preview/surface.css`,
+     pod `body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc)` (0,3,1) v `preview/surface.css`,
      ktery `--sk-klavesa-barva` nedeklaruje vubec. */
   --sk-klavesa:none; --sk-klavesa-barva:var(--mat-fill-2);
   --sk-plat-barva:var(--neu-povrch); --sk-plocha-barva:var(--neu-povrch); --sk-list-barva:var(--neu-povrch); --sk-studna-barva:var(--neu-well);
@@ -148,8 +148,8 @@ body.skin-den.skin-den, body.skin-noc.skin-noc {
    součástkou, a tedy má tón. Klad je barva země, kterou už kůže plochy
    měla (`preview/neu.css:19` a `:30`) a kterou má dnes `:root` v
    `preview/surface.css`. */
-body.plochy .screen { background:#d5dbe2 !important; color:var(--neu-ink); }
-body.plochy.skin-noc .screen { background:#202832 !important; }
+body:is(.skin-den,.skin-noc) .screen { background:#d5dbe2 !important; color:var(--neu-ink); }
+body:is(.skin-den,.skin-noc).skin-noc .screen { background:#202832 !important; }
 /* Karta, plocha a studna nesou standardni material a hranu misto
    --neu-face a --neu-out. Hodnoty kryti a hrany jsou merene v
    design-system.css.
@@ -157,14 +157,14 @@ body.plochy.skin-noc .screen { background:#202832 !important; }
    sem v ramci obsahove vrstvy patril, ale v markupu neni ani jednoho
    vyskytu a jedno pridani tridy by ho bez varovani pridalo do
    seznamu vyse. Karta v neskeu se nazyva .neu-card. */
-body.plochy :is(.neu-card,.q-karta,.sk-plat) {
+body:is(.skin-den,.skin-noc) :is(.neu-card,.q-karta,.sk-plat) {
   background:var(--mat-regular) !important; color:var(--mat-label-1);
   border:1px solid var(--mat-separator);
   border-radius:var(--neu-radius-m); box-shadow:none !important;
 }
 /* Only live record owners get a plane. Layout wrappers remain
    transparent; the listed side panel owns its child list's perimeter. */
-body.app.plochy .view > .screen :is(
+body.app:is(.skin-den,.skin-noc) .view > .screen :is(
   .q-seznam.prejezdovy,
   :is(.list,.q-seznam):not(:is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.graf-host) :is(.list,.q-seznam)),
   .deska-bok:has(> :is(.list,.q-seznam):not(:empty))
@@ -175,7 +175,7 @@ body.app.plochy .view > .screen :is(
   box-shadow:none !important;
   overflow:hidden;
 }
-body.app.plochy .view > .screen :is(
+body.app:is(.skin-den,.skin-noc) .view > .screen :is(
   .q-seznam.prejezdovy,
   :is(.list,.q-seznam):not(:is(.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.graf-host) :is(.list,.q-seznam))
 ) > :is(.row,.q-polozka) {
@@ -184,24 +184,24 @@ body.app.plochy .view > .screen :is(
 }
 /* Grid-nested panels need the same inset as direct console-aside panels;
    otherwise their text touches the frame even though the owner is raised. */
-body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) {
+body.app:is(.skin-den,.skin-noc) .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) {
   padding:24px;
 }
 /* The side-panel owner already supplies the inset. Adding row padding again
    shifts its values 16px off the heading axis (Job detail: 13px imbalance). */
-body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) > :is(.list,.q-seznam) > :is(.row,.q-polozka) {
+body.app:is(.skin-den,.skin-noc) .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) > :is(.list,.q-seznam) > :is(.row,.q-polozka) {
   padding-inline:0;
   border-radius:0;
 }
 /* Insets on framed side panels are content, not a second raised owner.
    With an 18px outer radius and 24px inset their concentric radius is zero. */
-body.app.plochy .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) > :is(.stats,.q-callout) {
+body.app:is(.skin-den,.skin-noc) .view > .screen .deska-bok:has(> :is(.list,.q-seznam):not(:empty)) > :is(.stats,.q-callout) {
   border-radius:0;
   background:transparent !important;
   box-shadow:none !important;
 }
 /* The outer data panel above is the single perimeter owner. */
-body.app.plochy .view > .screen :is(
+body.app:is(.skin-den,.skin-noc) .view > .screen :is(
   .deska-bok:has(> :is(.list,.q-seznam):not(:empty))
 ) > :is(.list,.q-seznam) {
   border:0;
@@ -211,7 +211,7 @@ body.app.plochy .view > .screen :is(
 }
 /* Structural tracks never draw a second plate around an already materialized
    direct child. The child owns the radius and depth. */
-body.app.plochy .view > .screen .deska-bok:has(> :is(.sk-plat,.stats,.center,.volic,.cesta):not([hidden])):not(:has(> :is(.list,.q-seznam):not(:empty))) {
+body.app:is(.skin-den,.skin-noc) .view > .screen .deska-bok:has(> :is(.sk-plat,.stats,.center,.volic,.cesta):not([hidden])):not(:has(> :is(.list,.q-seznam):not(:empty))) {
   padding:0;
   border:0;
   border-radius:0;
@@ -219,19 +219,19 @@ body.app.plochy .view > .screen .deska-bok:has(> :is(.sk-plat,.stats,.center,.vo
   box-shadow:none !important;
 }
 .neu-card,.neu-card-well { padding:24px; min-width:0; box-sizing:border-box; }
-body.plochy :is(.neu-card,.q-karta) .q-karta { box-shadow:none !important; background:transparent !important; }
+body:is(.skin-den,.skin-noc) :is(.neu-card,.q-karta) .q-karta { box-shadow:none !important; background:transparent !important; }
 /* Studna a pole jsou vyplne na materialu, ne relief. Vyplne jsou
    presne pro ovladani na materialu ("Labels and fills both have
    several levels of vibrancy", HIG, materials) a vyjimka se sklem
    je jen jezdec a prepinac, kdyz je clovek prave aktivoval (HIG,
    materials). Pole proto neni sklo. */
-body.plochy :is(.neu-card-well,.neu-input,.lg-input,.q-pole-vstup,.groove,.q-select,.q-hledani,.q-segmenty,.volic) {
+body:is(.skin-den,.skin-noc) :is(.neu-card-well,.neu-input,.lg-input,.q-pole-vstup,.groove,.q-select,.q-hledani,.q-segmenty,.volic) {
   background:var(--mat-fill-1) !important; color:var(--mat-label-1); border:1px solid var(--mat-separator);
   border-radius:var(--neu-radius-s); box-shadow:none !important;
 }
 /* Match the legacy Surface selector's specificity so its 40px button
    cannot defeat the console's actual 44px minimum and 20px text rhythm. */
-body.plochy.plochy :is(.neu-btn,.lg-btn,.q-btn,.pill,.neu-btn-primary) {
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.neu-btn,.lg-btn,.q-btn,.pill,.neu-btn-primary) {
   min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px;
   font:inherit; font-size:14px; line-height:20px; font-weight:600; border:1px solid var(--mat-separator); border-radius:var(--neu-radius-s);
   background:var(--mat-fill-1) !important; color:var(--mat-label-1); box-shadow:none !important; cursor:pointer;
@@ -253,22 +253,22 @@ body.plochy.plochy :is(.neu-btn,.lg-btn,.q-btn,.pill,.neu-btn-primary) {
 /* A hover fill is paint inside a physical face, never a rectangular layer
    laid over rounded plastic. Keep each family rounded and clip every state to
    that same silhouette; pills/chips retain their capsule geometry. */
-body.plochy.plochy :is(.q-btn,.neu-btn,.neu-btn-primary,.slot) {
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.q-btn,.neu-btn,.neu-btn-primary,.slot) {
   border-radius:var(--neu-radius-s);
   background-clip:padding-box !important;
 }
-body.plochy.plochy :is(.pill,.q-chip) {
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.pill,.q-chip) {
   border-radius:999px;
   background-clip:padding-box !important;
 }
 /* Menu hover plates are concentric with their actual parent: the regular
    menu keeps four pixels of inset, while the flush result well keeps none. */
-body.plochy.plochy .q-nabidka > .q-nabidka-polozka {
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-nabidka > .q-nabidka-polozka {
   border-radius:calc(var(--neu-radius-m) - 4px);
   background-clip:padding-box !important;
 }
-body.plochy.plochy .nalezy > .q-nabidka-polozka { border-radius:22px; }
-body.plochy .ui-ikona {
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .nalezy > .q-nabidka-polozka { border-radius:22px; }
+body:is(.skin-den,.skin-noc) .ui-ikona {
   display:block;
   width:18px;
   height:18px;
@@ -277,7 +277,7 @@ body.plochy .ui-ikona {
   stroke:currentColor;
   vector-effect:non-scaling-stroke;
 }
-body.plochy :is([data-cislo-menis],[data-cislo-vic],.q-hlas-zavri,.q-chip .smaz) .ui-ikona {
+body:is(.skin-den,.skin-noc) :is([data-cislo-menis],[data-cislo-vic],.q-hlas-zavri,.q-chip .smaz) .ui-ikona {
   width:16px;
   height:16px;
 }
@@ -293,7 +293,7 @@ body.plochy :is([data-cislo-menis],[data-cislo-vic],.q-hlas-zavri,.q-chip .smaz)
    denni plnou desku mela vlastni, odchazi s prechodem, protoze
    --mat-thick neni bila plocha s cernou hranou, kterou bylo treba
    v noci opravovat. */
-body.plochy.plochy :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-primary,.lg-btn-primary,.q-fab) {
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-primary,.lg-btn-primary,.q-fab) {
   background:var(--mat-thick) !important;
   color:var(--mat-label-1) !important;
   border:1px solid var(--mat-separator);
@@ -301,14 +301,14 @@ body.plochy.plochy :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-primary,.l
 }
 /* Vedlejsi akce si nechaji 44px cil, ale nesmi soutezit s plnou
    deskou. Viditelna je jen pri najeti a pri fokusu, geometrie se nemeni. */
-body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost) {
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost) {
   position:relative;
   isolation:isolate;
   background:transparent !important;
   border:0;
   box-shadow:none !important;
 }
-body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost)::before {
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost)::before {
   content:'';
   position:absolute;
   inset:0;
@@ -319,11 +319,11 @@ body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost)::before
   background:transparent;
   box-shadow:none !important;
 }
-body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):focus-visible::before {
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):focus-visible::before {
   background:var(--mat-fill-1);
 }
 @media (hover:hover) {
-  body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):hover::before {
+  body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):hover::before {
     background:var(--mat-fill-1);
     border-color:var(--mat-separator);
   }
@@ -348,27 +348,27 @@ body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:di
    plus: nesou v tomhle souboru stejny klidovy material z pravidla 117, ale
    nejete nemely zadnectl. */
 @media (hover:hover) {
-  body.plochy.plochy :is(.neu-btn,.neu-btn-primary,.q-btn:not(.plny,.tichy,.text,.holy,.povel,.posuv,.skin,.drzeni)):not(:disabled):not([aria-disabled="true"]):hover {
+  body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.neu-btn,.neu-btn-primary,.q-btn:not(.plny,.tichy,.text,.holy,.povel,.posuv,.skin,.drzeni)):not(:disabled):not([aria-disabled="true"]):hover {
     filter:brightness(1.06);
   }
 }
-body.plochy.plochy :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):active::before {
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.q-btn.tichy,.q-btn.text,.q-btn.holy,.pill.ghost):not(:disabled):not([aria-disabled="true"]):active::before {
   background:var(--mat-fill-1);
 }
 /* Odezva na stisk je posun, ne vpadlý stín. Tak to má už skleněná
    vrstva: "Proto tu NENI stín na :hover ani na :active" (viz blok o
    stropu v preview/liquid-vrstva.css). Kdo ma vlastni stisk jinak,
    at si ho zapise na svem nosnici. */
-body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary):not(:disabled):not([aria-disabled="true"]):active { transform:translateY(2px); }
+body:is(.skin-den,.skin-noc) :is(.neu-btn,.q-btn,.pill,.neu-btn-primary):not(:disabled):not([aria-disabled="true"]):active { transform:translateY(2px); }
 /* Disabled keys cannot visually promise a press, including inherited :active. */
-body.plochy.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary):is(:disabled,[aria-disabled="true"]) {
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.neu-btn,.q-btn,.pill,.neu-btn-primary):is(:disabled,[aria-disabled="true"]) {
   cursor:not-allowed;
   transform:none !important;
 }
 /* Vybraný segment a jezdec nejsou sklo, ale nejsou ani reliéf: leží na
    materiálu a výběr musí být viditelný i bez stínu. "Avoid relying
    solely on color to differentiate between objects" (HIG, color). */
-body.plochy.plochy :is(.q-segment.je-tady,.q-segmenty-jezdec) { background:var(--mat-thick); box-shadow:none !important; border-radius:8px; }
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.q-segment.je-tady,.q-segmenty-jezdec) { background:var(--mat-thick); box-shadow:none !important; border-radius:8px; }
 /* Překryvné vrstvy berou materiál podle tabulky materials, která říká:
    "thin: Overlay views that partially obscure onscreen content and
    require a light color scheme", "regular: Overlay views that partially
@@ -379,33 +379,33 @@ body.plochy.plochy :is(.q-segment.je-tady,.q-segmenty-jezdec) { background:var(-
    elevace, ne materiál (docs/apple-plans/01-materials.md, 3.5). Mereno:
    --mat-label-1 na --mat-thin 11,81:1, na --mat-regular 12,39:1 a na
    --mat-thick 13,23:1 ve dne, 14,29:1, 14,57:1 a 14,96:1 v noci. */
-body.plochy :is(.q-nabidka,.povel-deska) { background:var(--mat-thin) !important; color:var(--mat-label-1); border:1px solid var(--mat-separator); border-radius:var(--neu-radius-m); box-shadow:var(--neu-float) !important; }
-body.plochy :is(.q-dialog,.q-plachta,.sheet) { background:var(--mat-regular) !important; color:var(--mat-label-1); border:1px solid var(--mat-separator); border-radius:var(--neu-radius-m); box-shadow:var(--neu-float) !important; }
-body.skin-noc.plochy :is(.q-nabidka,.povel-deska,.q-dialog,.q-plachta,.sheet) { background:var(--mat-thick) !important; }
-body.plochy :is(.q-pole-vstup,.neu-input,.lg-input)::placeholder { color:var(--mat-label-3); opacity:1; }
+body:is(.skin-den,.skin-noc) :is(.q-nabidka,.povel-deska) { background:var(--mat-thin) !important; color:var(--mat-label-1); border:1px solid var(--mat-separator); border-radius:var(--neu-radius-m); box-shadow:var(--neu-float) !important; }
+body:is(.skin-den,.skin-noc) :is(.q-dialog,.q-plachta,.sheet) { background:var(--mat-regular) !important; color:var(--mat-label-1); border:1px solid var(--mat-separator); border-radius:var(--neu-radius-m); box-shadow:var(--neu-float) !important; }
+body.skin-noc :is(.q-nabidka,.povel-deska,.q-dialog,.q-plachta,.sheet) { background:var(--mat-thick) !important; }
+body:is(.skin-den,.skin-noc) :is(.q-pole-vstup,.neu-input,.lg-input)::placeholder { color:var(--mat-label-3); opacity:1; }
 /* Text selection in the light command field is a focused inset state, not the
    global black ink reversal. It remains visibly selected without turning the
    search box into a dark slab. */
-body.skin-den.plochy.plochy .povel-vstup::selection {
+body.skin-den .povel-vstup::selection {
   background:color-mix(in srgb,var(--neu-focus) 30%,var(--neu-bg));
   color:var(--neu-ink);
 }
-body.plochy :is(button,a,input,textarea,select,[tabindex]):focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:3px; }
-body.plochy [hidden] { display:none !important; }
-body.plochy .neu-input { width:100%; min-height:44px; padding:10px 14px; font:inherit; box-sizing:border-box; }
+body:is(.skin-den,.skin-noc) :is(button,a,input,textarea,select,[tabindex]):focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:3px; }
+body:is(.skin-den,.skin-noc) [hidden] { display:none !important; }
+body:is(.skin-den,.skin-noc) .neu-input { width:100%; min-height:44px; padding:10px 14px; font:inherit; box-sizing:border-box; }
 /* Přepínač v kůži konzole. Drážka je výplň, knoflík je nejsilnější
    materiál, protože poloha nese stav a barva sama nikdy: "Avoid
    relying solely on color to differentiate between objects" (HIG,
    color). Sklo sem podle HIG nesmí: výjimka je jen právě aktivovaný
    prvek ("when a person activates it"), a to je výjimka pro
    přepínač v obsahové vrstvě, ne pro tuto konzolovou třídu. */
-body.plochy .neu-toggle { width:56px; height:32px; border:0; border-radius:16px; background:var(--mat-fill-1); box-shadow:none !important; }
-body.plochy .neu-toggle::after { content:''; display:block; width:24px; height:24px; border-radius:50%; background:var(--mat-thick); border:1px solid var(--mat-separator); box-shadow:none !important; transform:translateX(4px); }
-body.plochy .neu-toggle[aria-checked=true]::after { transform:translateX(28px); }
+body:is(.skin-den,.skin-noc) .neu-toggle { width:56px; height:32px; border:0; border-radius:16px; background:var(--mat-fill-1); box-shadow:none !important; }
+body:is(.skin-den,.skin-noc) .neu-toggle::after { content:''; display:block; width:24px; height:24px; border-radius:50%; background:var(--mat-thick); border:1px solid var(--mat-separator); box-shadow:none !important; transform:translateX(4px); }
+body:is(.skin-den,.skin-noc) .neu-toggle[aria-checked=true]::after { transform:translateX(28px); }
 /* Každá datová tabulka má jednu obvodovou hranu a jeden materiál. Hrana
    patří tabulce, ne buňce: oddělovač sloupců by přidal vizuální šum,
    zatímco jeden rytý oddělovač řádků nese jednotlivé záznamy. */
-body.plochy table.q-tabulka:not(.tb-mrizka) {
+body:is(.skin-den,.skin-noc) table.q-tabulka:not(.tb-mrizka) {
   border-collapse:separate;
   border-spacing:0;
   border:1px solid var(--mat-separator);
@@ -416,21 +416,21 @@ body.plochy table.q-tabulka:not(.tb-mrizka) {
 }
 /* tabulka.js delegates the single perimeter to .tb-okno. Neutralize the
    earlier generic q-tabulka frame so the nested table cannot draw a second. */
-body.plochy table.q-tabulka.tb-mrizka {
+body:is(.skin-den,.skin-noc) table.q-tabulka.tb-mrizka {
   border:0;
   border-radius:0;
   background:transparent;
   box-shadow:none !important;
 }
-body.plochy table.q-tabulka:not(.tb-mrizka) thead th { background:var(--mat-fill-1); }
+body:is(.skin-den,.skin-noc) table.q-tabulka:not(.tb-mrizka) thead th { background:var(--mat-fill-1); }
 /* Separators sit on the top of every visible row after the first. Hidden
    template/action rows can therefore never leave a doubled bottom edge. */
-body.plochy table.q-tabulka:not(.tb-mrizka) tbody td { border-bottom:0; }
-body.plochy table.q-tabulka:not(.tb-mrizka) tbody tr:not([hidden]) ~ tr:not([hidden]) > td { border-top:1px solid var(--mat-separator); }
+body:is(.skin-den,.skin-noc) table.q-tabulka:not(.tb-mrizka) tbody td { border-bottom:0; }
+body:is(.skin-den,.skin-noc) table.q-tabulka:not(.tb-mrizka) tbody tr:not([hidden]) ~ tr:not([hidden]) > td { border-top:1px solid var(--mat-separator); }
 /* The generic owner rules above must not restart a rounded box under a real
    data heading. app.css gives that heading the top face; this rule leaves the
    list or table responsible only for the two sides and the bottom. */
-body.app.plochy .view > .screen :is(.lbl,.head-line):not(:is(.head-line,.list,.q-seznam,.q-harmonika,
+body.app:is(.skin-den,.skin-noc) .view > .screen :is(.lbl,.head-line):not(:is(.head-line,.list,.q-seznam,.q-harmonika,
   .mods,.stats,.q-callout,.q-karta,.crm-panel,.sk-plat,.neu-card,.deska-bok,.tb-okno,.drawer,.dock,.sheet,.q-dialog,.material) *)
   + :is(.list,.q-seznam,table.q-tabulka:not(.tb-mrizka)) {
   margin-top:0;
@@ -439,8 +439,8 @@ body.app.plochy .view > .screen :is(.lbl,.head-line):not(:is(.head-line,.list,.q
   border-top-right-radius:0;
 }
 /* The date groove keeps a crisp 3:1+ boundary in both materials. */
-body.app.plochy .datum { outline:1px solid var(--mat-label-3); outline-offset:-1px; }
-@media (prefers-reduced-motion:reduce) { body.plochy :is(.neu-btn,.q-btn,.pill,.neu-btn-primary) { transition:none; } }
+body.app:is(.skin-den,.skin-noc) .datum { outline:1px solid var(--mat-label-3); outline-offset:-1px; }
+@media (prefers-reduced-motion:reduce) { body:is(.skin-den,.skin-noc) :is(.neu-btn,.q-btn,.pill,.neu-btn-primary) { transition:none; } }
 
 /* Apple HIG Increase Contrast (apple-design.md, Responsive Behavior).
    Když clovek na iOS zapne Increase Contrast, zvysime hranice soucastek
@@ -452,10 +452,10 @@ body.app.plochy .datum { outline:1px solid var(--mat-label-3); outline-offset:-1
    v obou kuzich lisi od sebe, protoze popisek nese material, ne
    vlastni barvu kule. */
 @media (prefers-contrast: more) {
-  body.plochy .neu-btn,
-  body.plochy .neu-btn-primary { outline:1px solid var(--mat-label-3); outline-offset:-1px; }
-  body.plochy .neu-input { outline:1px solid var(--mat-label-3); outline-offset:-1px; }
-  body.plochy .neu-toggle { outline:1px solid var(--mat-label-3); outline-offset:-1px; }
+  body:is(.skin-den,.skin-noc) .neu-btn,
+  body:is(.skin-den,.skin-noc) .neu-btn-primary { outline:1px solid var(--mat-label-3); outline-offset:-1px; }
+  body:is(.skin-den,.skin-noc) .neu-input { outline:1px solid var(--mat-label-3); outline-offset:-1px; }
+  body:is(.skin-den,.skin-noc) .neu-toggle { outline:1px solid var(--mat-label-3); outline-offset:-1px; }
 }
 
 /* ============================================================================
@@ -476,26 +476,27 @@ body.app.plochy .datum { outline:1px solid var(--mat-label-3); outline-offset:-1
    ------------------------------------------------------------------------
    1. JEDNO PRAVIDO, Z KTOREHO SE VEDE BOJ O STIN
 
-   preview/pohyb.css:1455-1459, jedno pravidlo, dve deklarace:
-
-     .plochy *, .plochy *::before, .plochy *::after {
+   preview/pohyb.css:1464-1469, jedno pravidlo, dve deklarace:
+     body:is(.skin-den,.skin-noc) *,
+     body:is(.skin-den,.skin-noc) *::before,
+     body:is(.skin-den,.skin-noc) *::after {
        box-shadow: none !important;
        text-shadow: none !important;
      }
 
-   POCET, ne odhad. V preview/*.css je celkem 436 deklaraci box-shadow.
-   Z toho 261 lezi pod selektorem, ktery obsahuje .plochy, a ma
-   !important. Pod selektorem s .plochy BEZ !important je jich 7.
-   Mimo .plochy je 168. Samotny pohyb.css ma 13, z toho 7 s .plochy
-   a !important (1018, 1458, 2555, 2621, 2643, 2766, 2939).
-   text-shadow je v preview/*.css 15, z toho jeden v pohyb.css:1459.
-   Vsech !important v preview/*.css je 447, z toho 265 na box-shadow.
+   POCET, ne odhad. V preview/*.css je celkem 460 deklaraci box-shadow.
+   Z toho 237 lezi pod selektorem, ktery zacina na body:is(.skin-den,.skin-noc),
+   a ma !important. Pod stejnym selektorem BEZ !important je jich 6.
+   Mimo nej je 217. Samotny pohyb.css ma 13, z toho 7 s kuzovym selektorem
+   a !important (1021, 1464, 2564, 2630, 2652, 2775, 3019).
+   text-shadow je v preview/*.css 16, z toho jeden v pohyb.css:1468.
+   Vsech !important v preview/*.css je 619, z toho 275 na box-shadow.
 
    ROZDELENI PODLE VAHY, protoze to je dulezitejsi nez celkovy pocet.
    Reset ma vahu (0,1,0). Z 261 deklaraci s !important jich 112 lezi na
    selektoru o vaze (0,2,*) nebo mensi, kde reset opravdu rozhoduje, a
    149 uz na selektoru, ktery reset prevazuji bez nej (napr. app.css:768
-   body.plochy .stats .stat, (0,2,1)). Tedy reset neni duvodem u vsech,
+   body:is(.skin-den,.skin-noc) .stats .stat, (0,2,1)). Tedy reset neni duvodem u vsech,
    jen u necele petiny z nich.
 
    SKLENENA VRSTVA JE DUKAZ, ZE REZET NEPREBILA VSE. V
@@ -538,7 +539,7 @@ body.app.plochy .datum { outline:1px solid var(--mat-label-3); outline-offset:-1
 
    PET MIST, ZE KTERYCH JE TREBA RICT, CO PREPNUTI UDELA:
 
-   a) preview/pohyb.css:1415 body.plochy::after { display: none } a
+   a) preview/pohyb.css:1415 body:is(.skin-den,.skin-noc)::after { display: none } a
       :1455-1459 reset a :1462 .plochy .screen. Po prepnutí zmizi tri
       pravidla naraz. Reset spadne a s nim 261 + 15 !important, ktere se
       da smazat v jednom pruchodu.
@@ -548,7 +549,7 @@ body.app.plochy .datum { outline:1px solid var(--mat-label-3); outline-offset:-1
       vyplne viewport, lišta se nestabilizuje a konzole ma dva módy
       rozvržení. To je geometrie, ne materiál, a nesmí se to s materialem
       zaměnit.
-   c) preview/etalon.css:2443 prepisuje na body.plochy asi 60 vlastnich
+   c) preview/etalon.css:2443 prepisuje na body:is(.skin-den,.skin-noc) asi 60 vlastnich
       vlastnosti naraz (--sk-*, --ink*, --plocha-1 az -4, --panel-a/b,
       --rule-d, --r-s/m/l) a :2548 dalsich 14 (--sk-2/3/4, --sk-v/s,
       --r-m/l, --sk-lesk, --r-sklo, --material). Tyhle dva bloky jsou
@@ -558,7 +559,7 @@ body.app.plochy .datum { outline:1px solid var(--mat-label-3); outline-offset:-1
       contain-intrinsic-size na kartach, ktere nejsou otevrene. To je
       vypocet, ne kresba: prepnuti zmeni, kolik se kresli a kdy.
       Stejny typ zmeny je display 86 a pointer-events 15.
-   e) preview/neu.css:325 (tedy tento soubor) body.plochy [hidden]
+   e) preview/neu.css:325 (tedy tento soubor) body:is(.skin-den,.skin-noc) [hidden]
       { display: none !important }. Bez tridy se [hidden] prestane
       respec tovat v kuzi, coz je jine chovani, ne vizualni zmena.
 
@@ -585,24 +586,23 @@ body.app.plochy .datum { outline:1px solid var(--mat-label-3); outline-offset:-1
      'uvidel']. Klient musi starou hodnotu precist, jinak se vzhled po
      restartu rozbije.
    Brany, ktere nehledaji klic, ale text nebo stav:
-   - preview/elevace.js:191-192 si parsuje CSS retezec 'body.plochy {'
+   - preview/elevace.js:191-192 si parsuje CSS retezec 'body:is(.skin-den,.skin-noc) {'
      a stavi z nej zebrik ELEVACE_SKEU. Bez tridy neni co parsovat.
      :406-407 popisuje reset jako duvod, proc ve druhem vzhledu stiny
      nehrajou.
    - preview/console-design-test.js:35 hleda doslovne
-     'body.app.plochy { --bok-sirka:0px;' az do 'body {\\n  --chart-paper:'.
+     'body.app:is(.skin-den,.skin-noc) { --bok-sirka:0px;' az do 'body {\\n  --chart-paper:'.
      Bez tridy spadne na null.
-   - preview/check.js:843 VZHLEDY = ['skin-den plochy', 'skin-noc
-     plochy'], :1677 className = 'skin-noc plochy', :1779 a :2215
-     stejna dvojice.
-   - preview/grafy-test.js:13 si dava <body class="plochy"> do fixture.
-   - preview/neu-nasucho.js:37-38 tvrdi, ze trida je na tele a ze
+   - preview/check.js:851 VZHLEDY = ['skin-den liquid', 'skin-noc
+     liquid'], a stejna dvojice na :1682 a :1784. Telo nese kuzi, ne
+     tridu plochy.
+   - preview/grafy-test.js si uz do fixture tridu plochy nedava.
+   - preview/neu-nasucho.js:37-47 tvrdi, ze telo nese kuzi, a v :47 ze
      prepinac materialu v appce neni.
    A je tu jeste jedno misto, o kterem se da rict, ze neni appka, ale
-   sestaveni: preview/build.py:1593 <body class="app skin-den plochy">
-   a :1871 <body class="skin-den plochy">. Trida je zapsana v plasti
-   sestaveni, takze samotny app.js ji nezrusi; bez zmeny v build.py
-   bude galerii i sestavene appce pohnuta bez tridy.
+   sestaveni: preview/build.py:1699 <body class="app skin-den"> a :1977
+   <body class="skin-den"> pro galerii. Ani plaste sestaveni tridu
+   plochy na telo nepise, takze ji tam neni co zrusit.
 
    ------------------------------------------------------------------------
    4. PORADI PREPNUTI. Co musi byt hotovo, nez app.js:2326 prestane

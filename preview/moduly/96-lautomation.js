@@ -147,7 +147,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   // ============================================================
-  // PŘIPOJENÍ: Tři stavy – lokální, externí, žádné
+  // PŘIPOJENÍ: Tři stavy - lokální, externí, žádné
   //
   // 27. srpna se sem vestavěla adresa cizího projektu a jeho publishable
   // klíč, aby se nemuselo nic vyplňovat. 30. srpna to jde ven a připojení
@@ -184,6 +184,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function rekni(text) { var a = A(); if (a) a.rekni(text); }
   var Z = window.Etalon.zvuk || { cvak: function () {} };
 
+  // Sdílená hlídka adres z dat. Hledá se při použití jako rám, ne
+  // jednou: pořadí modulů drží build.py podle jména souboru. Bez ní se
+  // adresa do okna vůbec nepustí, což je správný stav, ne chyba.
+  function ODK() { return window.Etalon.odkazy || null; }
+
   // ============================================================
   // NÁŘADÍ
   // ============================================================
@@ -215,11 +220,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Text z cizí databáze jde do značek vždycky přes esc(): názvy firem
       a poznámky píše kdokoli na LinkedInu, ne my. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   function radekHodnoty(k, v, tridaV) {
     return '<div class="row"><span class="k">' + esc(k) + '</span>' +
@@ -604,13 +605,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // tady prošlo javascript: i data:, protože new URL() takovou adresu
     // nerozpozná jako chybu a hostname je u ní prázdný, takže hlídka
     // .supabase.co pod ní projde a okno otevře skript místo aplikace.
-    // Schéma se tady zkouší přes new URL, protože se z něj bere i
-    // hostname a ve dvou místech by se ty kontroly mohly rozejít.
-    var host = '';
-    try {
-      var u = new URL(spojeniObjekt.url);
-      if (/^https?:$/.test(u.protocol)) host = u.hostname;
-    } catch (e) { host = ''; }
+    // Schéma má jedno místo, sdílenou hlídku adres (01-guard-odkazu.js),
+    // která se ptá přes new URL, protože se z ní bere i hostname a ve
+    // dvou místech by se ty kontroly mohly rozejít. Adresa se do okna
+    // pustí v původním znění, jen s doplněnou cestou /app.
+    var host = ODK() ? ODK().host(spojeniObjekt.url) : '';
     if (!host) {
       rekni('This is not a web address, so nothing opens.');
       return;
@@ -717,8 +716,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Řádek vede na adresu firmy, jinak na LinkedIn, jinak stojí jako
     // text. Odkaz se píše jen pro http(s), cizí databáze nemá právo
     // do obrazovky vkládat jiné schéma.
-    var adresa = (firma && firma.job_url) || x.linkedin_url || x.xray_url || '';
-    if (!/^https?:\/\//i.test(String(adresa))) adresa = '';
+    var odk = ODK();
+    var adresa = odk ? odk.odkaz((firma && firma.job_url) || x.linkedin_url || x.xray_url || '') : '';
     var atributy = adresa
       ? '<a class="q-polozka klik" href="' + esc(adresa) + '"' +
         ' target="_blank" rel="noopener noreferrer">'
@@ -2159,8 +2158,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function radekOdpovedi(x) {
     var jmeno = x.full_name || ('Lead ' + (x.id === undefined ? '' : '#' + x.id));
-    var adresa = String(x.linkedin_url || '');
-    if (!/^https?:\/\//i.test(adresa)) adresa = '';
+    var odk = ODK();
+    var adresa = odk ? odk.odkaz(x.linkedin_url || '') : '';
     var handle = handleZAdresy(adresa);
 
     var opener = String(x.opener_status || '').toLowerCase();
@@ -2674,13 +2673,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function zdrojLeadu(source, fallbackTitle) {
     if (typeof source === 'string') source = {url:source};
     if (!source || typeof source !== 'object') return '';
+    var odk = ODK();
+    var adresa = odk ? odk.odkaz(source.url || source.source_url || '') : '';
+    if (!adresa) return '';
     var url;
     try {
-      url = new URL(source.url || source.source_url || '');
-      if (!/^https?:$/.test(url.protocol) || url.username || url.password) return '';
+      url = new URL(adresa);
+      if (url.username || url.password) return '';
     } catch (e) { return ''; }
     var title = source.title || fallbackTitle || url.hostname;
-    return '<a href="' + esc(url.href) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + '</a>' +
+    return '<a href="' + esc(adresa) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + '</a>' +
       (source.quote ? '<p class="pod">' + esc(source.quote) + '</p>' : '');
   }
 
@@ -2903,7 +2905,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      vychází. Rozepsaný text drží koncept v paměti modulu, takže ho
      překreslení z cizí změny nesmaže: po překreslení se otevřený
      editor postaví znovu i s konceptem. Uložení i zrušení končí
-     překreslením (uložení datovou změnou, zrušení prázdnou). */
+     překreslením (uložení datovou změnou, zrušení prázdnou).
+
+     POLE MÁ VLASTNI JMENO, NE JMENO ŘÁDKU. Titulek sedí v sousedním
+     <span class="jmeno"> a ten v AX není součástí jména sousedního
+     pole: jméno se počítá jen z labelu, aria-labelu a vlastního
+     obsahu textarea. Změřeno v Chromiu přes Accessibility.getPartialAXTree
+     nad markupem z této funkce: bez aria-label vrátí pole prázdné
+     jméno, s ním "Opener text". Vnoření do řádku sdružení nedělá, a
+     label tu být nemůže, protože textarea není uvnitř labelu a řádek
+     je tlačítko, do něhož label nepatří. */
   var otevrenyEditor = null;
 
   function otevriEditor(el, kolekce, id, pole, titulek, hodnota) {
@@ -2912,7 +2923,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!radek) { otevrenyEditor = null; return; }
     radek.innerHTML =
       '<span class="telo"><span class="jmeno">' + esc(titulek) + '</span>' +
-      '<textarea class="psaci mt1" rows="3">' + esc(hodnota || '') + '</textarea></span>' +
+      '<textarea class="psaci mt1" rows="3" aria-label="' + esc(titulek) + '">' +
+      esc(hodnota || '') + '</textarea></span>' +
       '<span class="akce"><button class="q-btn plny akcent" type="button"' +
       ' data-akce="editorUloz">Save</button> ' +
       '<button class="q-btn tichy" type="button" data-akce="editorZrus">Cancel</button></span>';

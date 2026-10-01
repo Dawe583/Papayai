@@ -894,8 +894,8 @@
      bez backdrop-filter dostane karta neprůhlednou plochu bez rámu,
                tedy týž papír jako před vlnou 6, a s ním i týž obrys.
    NAPLOCHO OBRYS NENÍ A DO VLNY 18 ANI NEBYL, jen to tu stálo napsané:
-   pravidlo body.plochy .skin-noc .q-karta { box-shadow: inset ... }
-   nemělo !important a preview/pohyb.css (.plochy * u řádku 1456) maže
+   pravidlo body:is(.skin-den,.skin-noc) .skin-noc .q-karta { box-shadow: inset ... }
+  nemělo !important a preview/pohyb.css (body:is(.skin-den,.skin-noc) * u řádku 1464) maže
    každý box-shadow bez něj. Naměřeno sondou nad sestavením před
    smazáním (scratchpad/wf/D2/sonda-0-noc.log): noční karta v kůži
    Surface hlásila box-shadow jen z receptu --sk-1, obrys --rule-d
@@ -1028,7 +1028,7 @@
   font-size: var(--t5);
   line-height: var(--t5-lh);
 }
-.q-alert > .znak { flex: none; padding: 7px 0; font-size: 22px; line-height: 1; }
+.q-alert > .znak { flex: none; padding: 7px 0; font-size: var(--t3); line-height: 1; }
 .q-alert > .telo { padding: 8px 0; min-width: 0; flex: 1; }
 .q-alert-titulek { display: block; font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; margin-bottom: 2px; }
 .q-alert > .akce { margin-left: auto; padding: 4px 0 0 16px; margin-right: -8px; }
@@ -1114,7 +1114,7 @@
    nikdo nezná a přechod na auto neexistuje. Strop 900 je odhad shora,
    tedy stejný postup, jaký si už drží zásuvka v 13-nastaveni.html. */
 /* SPODNÍ LINKA JE SKLO. V kůži Surface ji přebije rám plátu z etalonu
-   (body.plochy .q-harmonika { border: var(--plat-ram) solid transparent },
+   (body:is(.skin-den,.skin-noc) .q-harmonika { border: var(--plat-ram) solid transparent },
    etalon.css u řádku 7222, vlna 18 K1): zkratka border shodí
    i border-bottom, takže linka odchází a hranu harmoniky nese po celém
    obvodu rám --sk-ram-plat. Je to záměr, ne ztráta: rám a linka
@@ -1713,7 +1713,7 @@
    stejna dvojice, kterou uz v tomhle souboru pisi r. 5779 a r. 4272.
 
    !important je tu schvalne: preview/pohyb.css ma
-   `.plochy * { box-shadow: none !important }`, takze LG stin bez
+   `body:is(.skin-den,.skin-noc) * { box-shadow: none !important }`, takze LG stin bez
    !important neprojde. Stejne to resi i zbytek liquid-vrstva.css.
 
    Hrana na prepinaci neni a nebyla. Radek 5265 to pise vyrecne
@@ -1730,7 +1730,7 @@
    color: "Avoid relying solely on color to differentiate between
    objects, indicate interactivity, or communicate essential
    information."). */
-body.plochy.liquid .q-vypinac[aria-checked="true"] {
+body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"] {
   background: var(--akcent) !important;
 }
 
@@ -1746,7 +1746,7 @@ body.plochy.liquid .q-vypinac[aria-checked="true"] {
    preview/design-system.css nebo barva --akcent v preview/neu.css,
    a na to se tu nesaha. Viditelná část LG odezvy proto nesou stín
    --lg-shadow-sm a samotny prechod z barvy, oba venku z plochy. */
-body.plochy.liquid .q-vypinac:is(:active, .je-stisk, .je-najeti,
+body:is(.skin-den,.skin-noc).liquid .q-vypinac:is(:active, .je-stisk, .je-najeti,
                                    :focus-visible, .je-zaostreno) {
   -webkit-backdrop-filter: blur(var(--lg-blur-sm)) saturate(var(--lg-saturate-soft)) !important;
   backdrop-filter: blur(var(--lg-blur-sm)) saturate(var(--lg-saturate-soft)) !important;
@@ -1757,7 +1757,7 @@ body.plochy.liquid .q-vypinac:is(:active, .je-stisk, .je-najeti,
    pak vypadaly stejně a lišily se jen polohou knoflíku, takže stav nesl
    jediný znak místo dvou. HIG, color: "When you need to emphasize a
    primary action, consider tinting the glass." */
-body.plochy.liquid .q-vypinac[aria-checked="true"]::before {
+body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
   background: var(--lg-text-primary) !important;
   box-shadow: none !important;
 }
@@ -1946,7 +1946,15 @@ body.plochy.liquid .q-vypinac[aria-checked="true"]::before {
 }
 .q-pole-vstup::placeholder { color: var(--ink-3); }
 .q-pole-vstup.je-najeti { border-color: var(--ink-3); }
-.q-pole-vstup:focus { border-color: var(--akcent); border-width: var(--w-m); padding: 15.5px 13px; outline: none; }
+/* Zaostřené pole si ubere dva body výplně a má je vrátit rámem, který je
+   tlustší, protože jinak se prvek zaostřením posune o 2 body a tohle měří
+   brana projdi s latkou 0,001. Rám ale nepřebije samo: preview/neu.css
+   vypisuje pro pole zkratku `border: 1px solid var(--mat-separator)` ve vaze
+   (0,2,1), zatímco toto pravidlo má (0,2,0). Proto je tady border-width s
+   !important, jinak by se hlásila výška 59 v klidu a 57 zaostřené.
+   Odpovídá tomu zápis v preview/etalon.css u plovoucího popisku, kde
+   26 + 7 v klidu a 25 + 6 zaostřené stejně počítá na rám. */
+.q-pole-vstup:focus { border-color: var(--akcent); border-width: var(--w-m) !important; padding: 15.5px 13px; outline: none; }
 /* VLAJECEK. Checkbox generovany 96b-automation-management.js ma v prohlizeci
    13 x 13 bodu. Dostalo 44 x 44, tedy dolni latku pro dotykove cile
    z docs/apple-design.md, kterou drzi i brana kompozice, a nepotrebuje
@@ -1985,16 +1993,14 @@ body.plochy.liquid .q-vypinac[aria-checked="true"]::before {
   transform-origin: top left;
   transition: transform var(--t-pole) var(--ease-out), color var(--t-pole) var(--ease-out);
 }
-/* POPISEK SE ZVEDNE SÁM, BEZ SKRIPTU. Do 20. srpna ho zvedalo jedině
-   zaostření nebo ruční třída .plove, takže si každá obrazovka musela
-   navěsit vlastní posluchač na input; Připojení a Přihlášení ho měly
-   obě, tedy dvakrát totéž. Našli to dva agenti nezávisle na sobě.
-
-   Zaplněné pole pozná CSS samo, přes :placeholder-shown. Podmínka je,
-   že pole má zástupný text, i kdyby jen mezeru: bez placeholderu ta
-   pseudotřída nikdy neplatí a popisek by zůstal dole i nad textem.
-   Kdo staví pole, píše proto placeholder=" ", a knihovna si to hlídá
-   sama tím, že varianta bez něj nemá jak zafungovat. */
+/* Popisek při vyplnění rozpozná CSS jen u pole s placeholderem.
+   Bez placeholderu je :placeholder-shown trvale false, takže
+   :not(:placeholder-shown) platí i pro prázdné pole a popisek vystoupí
+   nad prázdným polem. Ověřeno v Chromiu na variantě .q-pole.vypln:
+   prázdné pole bez placeholderu má transform translate(0, -9px)
+   scale(0.75), prázdné s placeholder=" " transform none.
+   Třída .plove proto zůstává druhou cestou pro pole, která svůj stav
+   určují skriptem nebo mají popisek záměrně zvednutý. */
 .q-pole .q-pole-vstup:not(:placeholder-shown) ~ .q-pole-popisek,
 .q-pole.plove .q-pole-popisek,
 .q-pole:focus-within .q-pole-popisek, .q-pole.je-zaostreno .q-pole-popisek {
@@ -2359,7 +2365,7 @@ body.plochy.liquid .q-vypinac[aria-checked="true"]::before {
   padding: 0;
   background: none;
   color: var(--plocha-4);
-  font-size: 24px;
+  font-size: var(--t3);
   line-height: 1;
   cursor: pointer;
   /* Táž doba jako .q-btn (MUI/HeroUI shoda na čtvrt vteřině, viz tam):
@@ -2369,7 +2375,7 @@ body.plochy.liquid .q-vypinac[aria-checked="true"]::before {
   transition: color var(--t-ovladac) var(--ease-inout);
 }
 .q-hvezda.plna { color: var(--varovani); }
-.q-hvezdy.mala .q-hvezda { font-size: 18px; }
+.q-hvezdy.mala .q-hvezda { font-size: var(--t4); }
 
 /* Segmenty, MUI ToggleButtonGroup. ToggleButton.js:56 dává odsazení 11
    a rádius tvaru; sousedi se slepují jako u skupiny tlačítek.
@@ -3514,7 +3520,7 @@ body.plochy.liquid .q-vypinac[aria-checked="true"]::before {
 }
 
 /* ============================================================
-   SKEUOMORFNÍ REŽIM, RODINY SOUČÁSTEK. body.plochy
+   SKEUOMORFNÍ REŽIM, RODINY SOUČÁSTEK. body:is(.skin-den,.skin-noc)
 
    Tokeny, žebřík elevace, podklad a plovoucí chrome drží
    preview/etalon.css, oddíl DRUHÝ VZHLED. Tady stojí jenom to, co je
@@ -3541,10 +3547,10 @@ body.plochy.liquid .q-vypinac[aria-checked="true"]::before {
    Nemají vodorovné vnitřní odsazení, takže by jim text dosedl na hranu
    plochy; kreslí se proto pseudoprvkem přetékajícím o dvanáct bodů ven,
    viz etalon.css, oddíl PLOCHA, KTERÁ VYTÉKÁ Z OBSAHOVÉ ŠÍŘKY. */
-body.plochy .q-alert,
-body.plochy .q-chip,
-body.plochy .q-avatar,
-body.plochy .q-utrzek {
+body:is(.skin-den,.skin-noc) .q-alert,
+body:is(.skin-den,.skin-noc) .q-chip,
+body:is(.skin-den,.skin-noc) .q-avatar,
+body:is(.skin-den,.skin-noc) .q-utrzek {
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-1) !important;
 }
@@ -3577,10 +3583,10 @@ body.plochy .q-utrzek {
    BAREVNÉ A OBRYSOVÉ HLÁŠENÍ RÁM NEBEROU: barva je jejich zpráva a bere
    si jen lesk (pravidlo níž), obrys kreslí hranici sám (border
    currentColor) a plné hlášení je barva taky. */
-body.plochy .q-karta,
-body.plochy .q-papir,
-body.plochy .q-vizitka,
-body.plochy .q-alert:not(:is(.akcent, .uspech, .varovani, .pozor, .plny, .obrys)) {
+body:is(.skin-den,.skin-noc) .q-karta,
+body:is(.skin-den,.skin-noc) .q-papir,
+body:is(.skin-den,.skin-noc) .q-vizitka,
+body:is(.skin-den,.skin-noc) .q-alert:not(:is(.akcent, .uspech, .varovani, .pozor, .plny, .obrys)) {
   --plat-ram: var(--sk-ram-plat-w);
   border: var(--plat-ram) solid transparent;
   background-image: var(--sk-plocha), var(--sk-ram-plat);
@@ -3595,16 +3601,16 @@ body.plochy .q-alert:not(:is(.akcent, .uspech, .varovani, .pozor, .plny, .obrys)
    pata 8 na 12, vizitka 12, hlášení 6 na 16. :where() drží váhu 0,1,1,
    aby obrazovka, která si patě sama nuluje odsazení (09-kasa.html
    .s-faktura .q-karta-pata, 12-hledani.html), vyhrála dál. */
-body.plochy :where(.q-karta-hlava) { padding: calc(12px - var(--plat-ram, 0px)); }
-body.plochy :where(.q-karta-telo) { padding: calc(20px - var(--plat-ram, 0px)) 0 calc(24px - var(--plat-ram, 0px)); }
-body.plochy :where(.q-karta-pata) { padding: calc(8px - var(--plat-ram, 0px)) calc(12px - var(--plat-ram, 0px)); }
-body.plochy :where(.q-vizitka) { padding: calc(12px - var(--plat-ram, 0px)); }
-body.plochy :where(.q-alert:not(:is(.akcent, .uspech, .varovani, .pozor, .plny, .obrys))) {
+body:is(.skin-den,.skin-noc) :where(.q-karta-hlava) { padding: calc(12px - var(--plat-ram, 0px)); }
+body:is(.skin-den,.skin-noc) :where(.q-karta-telo) { padding: calc(20px - var(--plat-ram, 0px)) 0 calc(24px - var(--plat-ram, 0px)); }
+body:is(.skin-den,.skin-noc) :where(.q-karta-pata) { padding: calc(8px - var(--plat-ram, 0px)) calc(12px - var(--plat-ram, 0px)); }
+body:is(.skin-den,.skin-noc) :where(.q-vizitka) { padding: calc(12px - var(--plat-ram, 0px)); }
+body:is(.skin-den,.skin-noc) :where(.q-alert:not(:is(.akcent, .uspech, .varovani, .pozor, .plny, .obrys))) {
   padding: calc(6px - var(--plat-ram, 0px)) calc(16px - var(--plat-ram, 0px));
 }
 /* Callout is a quiet plate too; its semantic left stripe remains the
    visible edge while the other sides carry the plate frame. */
-body.plochy .q-callout {
+body:is(.skin-den,.skin-noc) .q-callout {
   --plat-ram: var(--sk-ram-plat-w);
   border: var(--plat-ram) solid transparent;
   border-left: 3px solid var(--ink-3);
@@ -3614,16 +3620,16 @@ body.plochy .q-callout {
   box-shadow: var(--sk-1) !important;
   padding: calc(10px - var(--plat-ram)) calc(12px - var(--plat-ram));
 }
-body.plochy .q-callout.uspech { border-left-color: var(--uspech); }
-body.plochy .q-callout.pozor { border-left-color: var(--pozor); }
+body:is(.skin-den,.skin-noc) .q-callout.uspech { border-left-color: var(--uspech); }
+body:is(.skin-den,.skin-noc) .q-callout.pozor { border-left-color: var(--pozor); }
 
 /* Barevný štítek a barevné hlášení si výplň nechávají a berou si jen
    lesk. Kdyby dostaly bílý materiál, zmizel by z nich stav, a stav je
    to jediné, proč jsou barevné. */
-body.plochy :is(.q-chip, .q-alert):is(.akcent, .uspech, .varovani, .pozor) {
+body:is(.skin-den,.skin-noc) :is(.q-chip, .q-alert):is(.akcent, .uspech, .varovani, .pozor) {
   background-image: var(--sk-lesk);
 }
-body.plochy :is(.q-chip, .q-alert).obrys {
+body:is(.skin-den,.skin-noc) :is(.q-chip, .q-alert).obrys {
   background-image: none;
   box-shadow: none !important;
 }
@@ -3632,16 +3638,16 @@ body.plochy :is(.q-chip, .q-alert).obrys {
    režimu se mapují na čtyři stupně žebříku, aby vzorník ukázal řadu,
    která v tomhle materiálu doopravdy existuje, a ne deset odstínů
    jednoho stínu. */
-body.plochy .q-papir.hl0 { box-shadow: none !important; }
-body.plochy .q-papir.hl6,
-body.plochy .q-papir.hl8,
-body.plochy .q-papir.hl12 { box-shadow: var(--sk-3) !important; }
-body.plochy .q-papir.hl16,
-body.plochy .q-papir.hl24 { box-shadow: var(--sk-4) !important; }
+body:is(.skin-den,.skin-noc) .q-papir.hl0 { box-shadow: none !important; }
+body:is(.skin-den,.skin-noc) .q-papir.hl6,
+body:is(.skin-den,.skin-noc) .q-papir.hl8,
+body:is(.skin-den,.skin-noc) .q-papir.hl12 { box-shadow: var(--sk-3) !important; }
+body:is(.skin-den,.skin-noc) .q-papir.hl16,
+body:is(.skin-den,.skin-noc) .q-papir.hl24 { box-shadow: var(--sk-4) !important; }
 /* Kostra je zástupný obdélník za obsah, který se teprve načítá. Plocha
    ji nese, ne hloubka: zástupný obdélník s vlastním stínem by tvrdil,
    že tam něco je. */
-body.plochy .q-kostra { box-shadow: none !important; }
+body:is(.skin-den,.skin-noc) .q-kostra { box-shadow: none !important; }
 
 /* ===== STUPEŇ 2: OVLÁDACÍ PRVKY V KLIDU =====
 
@@ -3654,14 +3660,14 @@ body.plochy .q-kostra { box-shadow: none !important; }
    plastové tlačítko se pod prstem zamáčkne, tedy zkosení se převrátí
    dovnitř a předmět sedne. Bod je nejmenší posun, který je vidět
    a nerozhodí řádek; dva už by pod tlačítkem nechaly díru. */
-body.plochy .q-btn.plny,
-body.plochy .q-btn.tichy,
-body.plochy .q-fab,
-body.plochy .q-klavesa,
-body.plochy .q-krok-znak,
-body.plochy .q-jezdec-hlava,
-body.plochy .q-tabs-ukazatel,
-body.plochy .q-vypinac::before {
+body:is(.skin-den,.skin-noc) .q-btn.plny,
+body:is(.skin-den,.skin-noc) .q-btn.tichy,
+body:is(.skin-den,.skin-noc) .q-fab,
+body:is(.skin-den,.skin-noc) .q-klavesa,
+body:is(.skin-den,.skin-noc) .q-krok-znak,
+body:is(.skin-den,.skin-noc) .q-jezdec-hlava,
+body:is(.skin-den,.skin-noc) .q-tabs-ukazatel,
+body:is(.skin-den,.skin-noc) .q-vypinac::before {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
@@ -3688,13 +3694,13 @@ body.plochy .q-vypinac::before {
    v preview/pohyb.css, tedy v druhem bloku skladaneho indexu, zatimco
    tento zapis lezi v prvnim, v preview/knihovna.css, ktery build.py:2028
    az 2034 sklada jeste pred nim. Pruhina presto vyhrava, protoze ma vyssi
-   vahu, (0,4,1) proti (0,3,1) na body.plochy.plochy :is(...). Je to
+   vahu, (0,4,1) proti (0,3,1) na body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(...). Je to
    jedine misto v cely kuzi ovladacu, kde poradi vrstev vedle a rozhoduje
    vaha, takze kazda dalsi oprava v teto oblasti musi pocitat s vahou, ne s
    umistenim v souboru. */
-body.plochy .q-btn.plny,
-body.plochy .q-klavesa,
-body.plochy .q-fab {
+body:is(.skin-den,.skin-noc) .q-btn.plny,
+body:is(.skin-den,.skin-noc) .q-klavesa,
+body:is(.skin-den,.skin-noc) .q-fab {
   transition: background-color var(--t-ovladac) var(--ease-inout),
               box-shadow var(--t-stisk, 0.08s) var(--ease-inout),
               transform var(--t-stisk, 0.08s) var(--ease-inout),
@@ -3716,7 +3722,7 @@ body.plochy .q-fab {
    K8 jmenuje i .q-btic; taková třída v repozitáři není (grep 0
    výskytů), nejblíž je .q-btn.kruh, což je tvarový modifikátor
    .q-btn.plny nebo .q-btn.tichy, a ty tenhle výčet nese. */
-body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active, .je-stisk) {
+body:is(.skin-den,.skin-noc) :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :active, .je-stisk) {
   background-image: var(--sk-ovladac-najeti), var(--sk-ram-v);
   box-shadow: var(--sk-s) !important;
   transform: translateY(1px);
@@ -3732,12 +3738,12 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-klavesa):is(.stisk, :activ
    vzorník a galerii bez podmínky. .q-klavesa tu není: je to <kbd>,
    nápověda, ne ovladač, a na věc, která se nedá zmáčknout, se
    neukazuje (týž důvod jako u zvednutí v pohyb.css). */
-body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab).je-najeti {
+body:is(.skin-den,.skin-noc) :is(.q-btn.plny, .q-btn.tichy, .q-fab).je-najeti {
   background-image: var(--sk-lesk), var(--sk-ovladac-najeti), var(--sk-ram);
   background-clip: padding-box, padding-box, border-box;
 }
 @media (hover: hover) and (pointer: fine) {
-  body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab):hover:not(:is(.stisk, :active, .je-stisk, [disabled], [aria-disabled="true"])) {
+  body:is(.skin-den,.skin-noc) :is(.q-btn.plny, .q-btn.tichy, .q-fab):hover:not(:is(.stisk, :active, .je-stisk, [disabled], [aria-disabled="true"])) {
     background-image: var(--sk-lesk), var(--sk-ovladac-najeti), var(--sk-ram);
     background-clip: padding-box, padding-box, border-box;
   }
@@ -3746,8 +3752,8 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab).je-najeti {
    pruh shora, stín zdola. Je to táž dvojice jako u bílého materiálu,
    jen kreslená přes barvu, takže se nemusí sázet druhá sada výplní pro
    každý stav. Tuš na barvě se nemění, tedy ani měřený kontrast. */
-body.plochy .q-btn.plny:is(.akcent, .uspech, .varovani, .pozor),
-body.plochy .q-fab:is(.akcent, .uspech, .varovani, .pozor) {
+body:is(.skin-den,.skin-noc) .q-btn.plny:is(.akcent, .uspech, .varovani, .pozor),
+body:is(.skin-den,.skin-noc) .q-fab:is(.akcent, .uspech, .varovani, .pozor) {
   background-image: var(--sk-lesk-barva);
 }
 /* ODZNAK LESK NEDOSTANE, a je to změřené. Značka je vysoká 20 bodů
@@ -3755,22 +3761,22 @@ body.plochy .q-fab:is(.akcent, .uspech, .varovani, .pozor) {
    lesku (viz --sk-lesk-barva v etalonu): bílá tuš na akcentu v ní
    spadla ze 4,60:1 na 3,16:1. Hloubku jí nese stupeň 1, tedy stín
    a zkosení po obvodu, a to se sazby netýká. */
-body.plochy .q-odznak > .znak {
+body:is(.skin-den,.skin-noc) .q-odznak > .znak {
   background-image: none;
   box-shadow: var(--sk-1) !important;
 }
 /* Obrysové, holé a tlumené tlačítko hloubku nemají a mít nemají: jsou
    to textové akce, tedy odkaz s cílem dotyku, ne předmět. Doktrína to
    říká u MUI variant text a outlined stejně. */
-body.plochy :is(.q-btn.obrys, .q-btn.holy, .q-btn.tlumeny, .q-btn.duch) {
+body:is(.skin-den,.skin-noc) :is(.q-btn.obrys, .q-btn.holy, .q-btn.tlumeny, .q-btn.duch) {
   background-image: none;
   box-shadow: none !important;
 }
-body.plochy .q-btn.obrys,
-body.plochy .q-btn.duch { border-color: var(--sk-hrana); }
+body:is(.skin-den,.skin-noc) .q-btn.obrys,
+body:is(.skin-den,.skin-noc) .q-btn.duch { border-color: var(--sk-hrana); }
 /* Skupina tlačítek: sousedé sdílejí hranu, takže mezi nimi nesmí stát
    dva vrhy proti sobě. Vnitřní hrany nese vlasová linka skupiny. */
-body.plochy .q-skupina > .q-btn.plny + .q-btn.plny {
+body:is(.skin-den,.skin-noc) .q-skupina > .q-btn.plny + .q-btn.plny {
   box-shadow: var(--sk-2), var(--sk-hrana-skupina) !important;
 }
 
@@ -3785,15 +3791,15 @@ body.plochy .q-skupina > .q-btn.plny + .q-btn.plny {
    v knihovně border 1 bod a při zaostření 2 body akcentu; kdyby vryp
    rám nahradil, ztratilo by pole stav zaostření, a to je informace,
    ne ozdoba. Vryp leží pod rámem a mění se s ním jenom hloubka. */
-body.plochy .q-pole-vstup,
-body.plochy .q-vyber-vstup,
-body.plochy .q-kombo-vstup,
-body.plochy .q-tabs,
-body.plochy .q-segmenty,
-body.plochy .q-vypinac,
-body.plochy .q-jezdec-draha,
-body.plochy .q-pruh,
-body.plochy .q-kod {
+body:is(.skin-den,.skin-noc) .q-pole-vstup,
+body:is(.skin-den,.skin-noc) .q-vyber-vstup,
+body:is(.skin-den,.skin-noc) .q-kombo-vstup,
+body:is(.skin-den,.skin-noc) .q-tabs,
+body:is(.skin-den,.skin-noc) .q-segmenty,
+body:is(.skin-den,.skin-noc) .q-vypinac,
+body:is(.skin-den,.skin-noc) .q-jezdec-draha,
+body:is(.skin-den,.skin-noc) .q-pruh,
+body:is(.skin-den,.skin-noc) .q-kod {
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
 }
@@ -3802,48 +3808,48 @@ body.plochy .q-kod {
    klesla s plnou výplní na jas 0,74, tedy prázdné políčko vypadalo
    zaškrtnuté. S mělkou výplní zůstává na 0,93 a recept stínu se
    nemění, takže bráně nepřibývá další. */
-body.plochy .q-zatrzitko,
-body.plochy .q-radio {
+body:is(.skin-den,.skin-noc) .q-zatrzitko,
+body:is(.skin-den,.skin-noc) .q-radio {
   background-image: var(--sk-vryp-mala);
   box-shadow: var(--sk-v) !important;
 }
 /* Zapnutý přepínač, zaškrtnuté políčko a naplněný díl pruhu jsou
    barva, ne materiál: barva JE ta zpráva. Berou si tedy lesk přes
    barvu, tak jako plné tlačítko o oddíl výš. */
-body.plochy .q-vypinac[aria-checked="true"],
-body.plochy .q-zatrzitko[aria-checked="true"],
-body.plochy .q-zatrzitko[aria-checked="mixed"] {
+body:is(.skin-den,.skin-noc) .q-vypinac[aria-checked="true"],
+body:is(.skin-den,.skin-noc) .q-zatrzitko[aria-checked="true"],
+body:is(.skin-den,.skin-noc) .q-zatrzitko[aria-checked="mixed"] {
   background-color: var(--akcent);
   background-image: var(--sk-lesk-barva);
 }
-body.plochy .q-pruh > .dil,
-body.plochy .q-jezdec-dil { background-image: var(--sk-lesk-barva); }
+body:is(.skin-den,.skin-noc) .q-pruh > .dil,
+body:is(.skin-den,.skin-noc) .q-jezdec-dil { background-image: var(--sk-lesk-barva); }
 /* Kód a útržek jsou text v důlku, takže rytina popisku by je rozmazala.
    Vypíná se jmenovitě, protože jinak by ji zdědily po .lbl v etalonu. */
-body.plochy .q-kod,
-body.plochy .q-utrzek { text-shadow: none !important; }
+body:is(.skin-den,.skin-noc) .q-kod,
+body:is(.skin-den,.skin-noc) .q-utrzek { text-shadow: none !important; }
 
 /* ===== STUPEŇ 3: PLOVOUCÍ CHROME =====
    Nabídka, vyskočení, našeptávač, bublina, oznámení, výsuv, bočnice.
    Leží NAD obrazovkou a musí to být poznat i na bílém: proto tři
    vrstvy vrhu se záporným rozsahem, tedy stín, který se od prvku
    odlepí a rozředí. */
-body.plochy .q-nabidka,
-body.plochy .q-vyskok,
-body.plochy .q-naseptavac .nalezy,
-body.plochy .q-kombo-plocha,
-body.plochy .q-bublina,
-body.plochy .q-toast,
-body.plochy .q-vysuv,
-body.plochy .q-bocnice,
-body.plochy .q-zasuvka {
+body:is(.skin-den,.skin-noc) .q-nabidka,
+body:is(.skin-den,.skin-noc) .q-vyskok,
+body:is(.skin-den,.skin-noc) .q-naseptavac .nalezy,
+body:is(.skin-den,.skin-noc) .q-kombo-plocha,
+body:is(.skin-den,.skin-noc) .q-bublina,
+body:is(.skin-den,.skin-noc) .q-toast,
+body:is(.skin-den,.skin-noc) .q-vysuv,
+body:is(.skin-den,.skin-noc) .q-bocnice,
+body:is(.skin-den,.skin-noc) .q-zasuvka {
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-3) !important;
 }
 /* Oznámení má obrácený povrch (tuš ve Dni), takže bílý materiál by
    z něj sebral to, čím se odlišuje od karty. Zůstává mu výplň a bere
    si lesk přes barvu jako každý barevný předmět v tomhle režimu. */
-body.plochy .q-toast {
+body:is(.skin-den,.skin-noc) .q-toast {
   background-color: var(--ink);
   background-image: var(--sk-lesk-barva);
 }
@@ -3852,7 +3858,7 @@ body.plochy .q-toast {
    Nejvyšší patro. Pod nimi leží stínítko přes celou obrazovku, takže
    si vrh můžou dovolit nejdelší; dialog sám sedí v etalonu, protože
    je zároveň plovoucím sklem. */
-body.plochy .q-plachta {
+body:is(.skin-den,.skin-noc) .q-plachta {
   background-color: var(--plocha-1);
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-4) !important;
@@ -3882,14 +3888,14 @@ body.plochy .q-plachta {
    začíná sloupec s body přesně na oblouku --r-l a první bod se čte
    proti jeho lesku. Svisle se nepřidává nic, spodní odsazení nese
    .q-osa-obsah (--s2). */
-body.plochy .q-osa {
+body:is(.skin-den,.skin-noc) .q-osa {
   border-radius: var(--r-l);
   background-color: var(--plocha-1);
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-1) !important;
   padding: 12px 12px 0;
 }
-body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-seznam, .list,
+body:is(.skin-den,.skin-noc) :is(.q-karta, .q-papir, .q-vizitka, .q-seznam, .list,
   .q-harmonika, .mods, .papir, .q-preklop, .q-dialog, .sheet,
   .material, .q-stoh-karta) .q-osa {
   background-image: none;
@@ -3914,7 +3920,7 @@ body.plochy :is(.q-karta, .q-papir, .q-vizitka, .q-seznam, .list,
    nepřibývá recept a outline-offset -1 ji drží uvnitř, takže nezabere
    ani bod rozvržení. Týž postup, jakým etalon vrací hranu statistice
    uvnitř desky. */
-body.plochy .q-segmenty {
+body:is(.skin-den,.skin-noc) .q-segmenty {
   outline: var(--w-s) solid var(--sk-ryha-tmava, transparent);
   outline-offset: -1px;
 }
@@ -3931,23 +3937,23 @@ body.plochy .q-segmenty {
    nesou stín z knihovny (jezdec záložek, segmenty) a bez tohohle
    výčtu by jim zůstal recept ze skla, tedy sedmý recept navíc v bráně
    kázně elevace. */
-body.plochy .q-polozka,
-body.plochy .q-tab,
-body.plochy .q-segment,
-body.plochy .q-den,
-body.plochy .q-hvezda,
-body.plochy .q-odkaz,
-body.plochy .q-drobky,
-body.plochy .q-delitko,
-body.plochy .q-osa-bod,
-body.plochy .q-jezdec-ryska,
-body.plochy .q-tabulka th,
-body.plochy .q-tabulka td { box-shadow: none !important; }
+body:is(.skin-den,.skin-noc) .q-polozka,
+body:is(.skin-den,.skin-noc) .q-tab,
+body:is(.skin-den,.skin-noc) .q-segment,
+body:is(.skin-den,.skin-noc) .q-den,
+body:is(.skin-den,.skin-noc) .q-hvezda,
+body:is(.skin-den,.skin-noc) .q-odkaz,
+body:is(.skin-den,.skin-noc) .q-drobky,
+body:is(.skin-den,.skin-noc) .q-delitko,
+body:is(.skin-den,.skin-noc) .q-osa-bod,
+body:is(.skin-den,.skin-noc) .q-jezdec-ryska,
+body:is(.skin-den,.skin-noc) .q-tabulka th,
+body:is(.skin-den,.skin-noc) .q-tabulka td { box-shadow: none !important; }
 /* Vybraný den kalendáře a vybraný segment jsou předmět, ne řádek:
    je to jediná věc na obrazovce, na kterou se zrovna ukazuje. */
-body.plochy .q-den.dnes,
-body.plochy .q-den[aria-selected="true"],
-body.plochy .q-segment[aria-pressed="true"] {
+body:is(.skin-den,.skin-noc) .q-den.dnes,
+body:is(.skin-den,.skin-noc) .q-den[aria-selected="true"],
+body:is(.skin-den,.skin-noc) .q-segment[aria-pressed="true"] {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
@@ -3985,7 +3991,7 @@ body.plochy .q-segment[aria-pressed="true"] {
     žádný dotaz na snížený pohyb tady není a nesmí přibýt.
 
    VŠECHNY NOVÉ STÍNY NESOU !important, protože je pořád nutné
-   přebít ".plochy *" z pohyb.css (váha 0,2,1 těsně nad 0,1,0).
+   přebít "body:is(.skin-den,.skin-noc) *" z pohyb.css (váha 0,2,1 těsně nad 0,1,0).
    ============================================================ */
 
 /* KARTA NA STOLE POD KURZOREM VYVSTANE O STUPEŇ. Jen předměty
@@ -3995,10 +4001,10 @@ body.plochy .q-segment[aria-pressed="true"] {
    na box-shadow je pod --t-ovladac (0,25 s), tedy rychlost, kterou
    už zná tlačítko; delší by kartu nechalo viset ve vzduchu. */
 @media (hover: hover) and (pointer: fine) {
-  body.plochy :is(.q-karta, .q-papir):not(.hl0) {
+  body:is(.skin-den,.skin-noc) :is(.q-karta, .q-papir):not(.hl0) {
     transition: box-shadow var(--t-ovladac) var(--ease-inout);
   }
-  body.plochy :is(.q-karta, .q-papir):not(.hl0):is(:hover, .je-najeti) {
+  body:is(.skin-den,.skin-noc) :is(.q-karta, .q-papir):not(.hl0):is(:hover, .je-najeti) {
     box-shadow: var(--sk-2) !important;
   }
 }
@@ -4009,8 +4015,8 @@ body.plochy .q-segment[aria-pressed="true"] {
    a tatáž hodnota jako u MUI emphasized, tedy přesah, který je
    vidět, ale nepřebije přesnost součástky. Pružina jede vždycky,
    viz hlavička oddílu: na sto procentech zařízení bez výjimky. */
-body.plochy .q-jezdec-hlava,
-body.plochy .q-vypinac::before {
+body:is(.skin-den,.skin-noc) .q-jezdec-hlava,
+body:is(.skin-den,.skin-noc) .q-vypinac::before {
   transition:
     transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow var(--t-stisk, 0.08s) var(--ease-inout);
@@ -4025,7 +4031,7 @@ body.plochy .q-vypinac::before {
    úspěch, varovanie) si barvu ponechávají: barva JE ta zpráva
    a vryp by ji vypláchl; mění se jen neutrální .q-chip bez
    stavové třídy. */
-body.plochy .q-chip:not(:is(.akcent, .uspech, .varovani, .pozor, .obrys)) {
+body:is(.skin-den,.skin-noc) .q-chip:not(:is(.akcent, .uspech, .varovani, .pozor, .obrys)) {
   background-image: var(--sk-vryp-mala);
   box-shadow: var(--sk-v) !important;
 }
@@ -4035,7 +4041,7 @@ body.plochy .q-chip:not(:is(.akcent, .uspech, .varovani, .pozor, .obrys)) {
    q-segmenty), jen zjasní výplň, ať prst vidí, kde by skončil.
    Odpovídá stisku segmentu voliče v etalonu, jen o stupeň tišeji. */
 @media (hover: hover) and (pointer: fine) {
-  body.plochy .q-segment:not([aria-pressed="true"]):is(:hover, .je-najeti) {
+  body:is(.skin-den,.skin-noc) .q-segment:not([aria-pressed="true"]):is(:hover, .je-najeti) {
     background-image: var(--sk-ovladac-najeti);
   }
 }
@@ -4104,11 +4110,11 @@ body.plochy .q-chip:not(:is(.akcent, .uspech, .varovani, .pozor, .obrys)) {
   .q-btn[data-povel].je-najeti::before { animation: q-povel-lesk 0.375s var(--ease-out) forwards; }
 }
 @keyframes q-povel-lesk { to { transform: translateX(100%); } }
-body.plochy .q-btn.povel::before,
-body.plochy .q-btn[data-povel]::before { display: none; }
+body:is(.skin-den,.skin-noc) .q-btn.povel::before,
+body:is(.skin-den,.skin-noc) .q-btn[data-povel]::before { display: none; }
 @media (hover: hover) {
-  body.plochy .q-btn.povel:hover,
-  body.plochy .q-btn.povel.je-najeti {
+  body:is(.skin-den,.skin-noc) .q-btn.povel:hover,
+  body:is(.skin-den,.skin-noc) .q-btn.povel.je-najeti {
     background-image: var(--sk-ovladac-najeti);
     transform: translateY(-1px);
   }
@@ -4140,8 +4146,8 @@ body.plochy .q-btn[data-povel]::before { display: none; }
   .q-btn.posuv.je-najeti .q-btn-posuv > span:first-child { transform: translateY(-100%); opacity: 0; }
   .q-btn.posuv:hover .q-btn-posuv > span:last-child,
   .q-btn.posuv.je-najeti .q-btn-posuv > span:last-child { transform: none; opacity: 1; }
-  body.plochy .q-btn.posuv:hover,
-  body.plochy .q-btn.posuv.je-najeti { background-image: var(--sk-ovladac-najeti); transform: translateY(-1px); }
+  body:is(.skin-den,.skin-noc) .q-btn.posuv:hover,
+  body:is(.skin-den,.skin-noc) .q-btn.posuv.je-najeti { background-image: var(--sk-ovladac-najeti); transform: translateY(-1px); }
 }
 
 /* ----- Jezdec segmentů a záložek. Kokonut morphic-navbar 1.0.0,
@@ -4169,7 +4175,7 @@ body.plochy .q-btn[data-povel]::before { display: none; }
 }
 .q-segmenty[data-jezdec] .q-segment { position: relative; z-index: 1; background: none; }
 .q-segmenty[data-jezdec] .q-segment[aria-pressed="true"] { background: none; color: var(--ink); }
-body.plochy .q-segmenty-jezdec {
+body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
@@ -4488,7 +4494,7 @@ body.plochy .q-segmenty-jezdec {
 .q-barva-vzorek[aria-checked="true"] {
   color: #fff; box-shadow: 0 0 0 2px var(--plocha-1), 0 0 0 4px var(--vzorek, var(--ink-3));
 }
-.q-barva-vzorek[aria-checked="true"]::after { content: "\2713"; font-size: 14px; }
+.q-barva-vzorek[aria-checked="true"]::after { content: "\2713"; font-size: var(--t5); }
 
 /* ===== MISTNI NABIDKA. .q-kontext =====
    Oblast s teckovanym lemem rika, ze tu neco je. Nabidka je absolutni
@@ -4745,7 +4751,7 @@ body.plochy .q-segmenty-jezdec {
 .q-cislo:is(:focus-within, .je-zaostreno) { border-color: var(--akcent); box-shadow: 0 0 0 1px var(--akcent); }
 .q-cislo button {
   width: 44px; min-height: 44px; display: grid; place-items: center;
-  font-size: 18px; color: var(--ink-2);
+  font-size: var(--t4); color: var(--ink-2);
   transition: background-color 0.15s var(--ease-out), transform 0.1s var(--ease-out);
   /* Tlačítko minus a plus u čísla je součástí rámečku, ne tlačítko
      nad plochou. 30. září 2026: pravidlo dávalo šířku, výšku, sazbu,
@@ -4778,7 +4784,7 @@ body.plochy .q-segmenty-jezdec {
   stroke-dasharray: calc(var(--dil, 0) * 1.13) 200;
   transition: stroke-dasharray 0.4s var(--ease-out);
 }
-.q-kruh2 text { font-size: 11px; fill: var(--ink-2); text-anchor: middle; transform: rotate(90deg); transform-origin: center; }
+.q-kruh2 text { font-size: var(--t6); fill: var(--ink-2); text-anchor: middle; transform: rotate(90deg); transform-origin: center; }
 .q-kruh2.neurcity .hodnota { stroke-dasharray: 30 200; animation: q-kruh-toc 1.2s linear infinite; }
 @keyframes q-kruh-toc { to { transform: rotate(360deg); } }
 .q-kruh2.neurcity .hodnota { transform-origin: center; }
@@ -4790,23 +4796,12 @@ body.plochy .q-segmenty-jezdec {
 .q-radio-skup .q-volba .popis { display: block; font-size: var(--t6); color: var(--ink-3); }
 
 /* ===== DELENY VOLIC, VELIKOSTI. .q-segmenty =====
-   Velky pro zahlavi (48), maly pro nastroje (32). Ikona s mezerou 6. */
+   Velký pro záhlaví (48), malý pro nástroje (44). Původních 32 bodů
+   malého segmentu nestačilo: jeho 44bodový pseudoprvek ořízlo
+   overflow: hidden na .q-segmenty. Samotný prvek proto nese celý
+   44bodový cíl i bez závislosti na neviditelné kresbě. */
 .q-segmenty.velke .q-segment { min-height: 48px; padding: 0 20px; font-size: var(--t4); }
-.q-segmenty.male .q-segment { position: relative; min-height: 32px; padding: 0 10px; font-size: var(--t6); }
-/* CÍL DOTYKU MALÉHO SEGMENTU. Kresba má 32 bodů, prst dostane
-   --dotyk pseudoprvkem, přesně jako u .q-utrzek-kopie, .q-den a
-   .q-toggle v tomhle souboru. Hodnota je --dotyk, tedy 44 podle
-   Buttons, "a button needs a hit region of at least 44x44 pt"
-   (06-components.md krok 1). position: relative je na .q-segment
-   proto, aby se pseudoprvvek počítal od středu segmentu a ne od
-   nějakého předka venku.
-
-   OTEVŘENÁ VĚC, BRÁNA TO ZMĚŘÍ. .q-segmenty má overflow: hidden
-   (výše v tomhle oddílu), takže svislou část pseudoprvku ořízne hrana
-   skupiny. Zápis je stejný jako u ostatních rodin, které ořez nemají;
-   jestli má být svislý cíl opravdu 44, musí se to rozhodnout na
-   .q-segmenty, ne tady. Změřeno zatím jen staticky, bez prohlížeče. */
-.q-segmenty.male .q-segment::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--dotyk); height: var(--dotyk); transform: translate(-50%, -50%); }
+.q-segmenty.male .q-segment { min-height: var(--dotyk); padding: 0 10px; font-size: var(--t6); }
 .q-segment { display: inline-flex; align-items: center; gap: 6px; }
 
 /* ===== BOCNICE, PATA. .q-bocnice-pata =====
@@ -4967,7 +4962,7 @@ body.plochy .q-segmenty-jezdec {
    Plát v plátu by byla deska v desce (smlouva materiálu, bod 3),
    a holá zem uvnitř plátu by byla díra. */
 .q-svih-obsah { position: relative; border-radius: inherit; background: var(--panel-a); }
-body.plochy .q-svih-obsah {
+body:is(.skin-den,.skin-noc) .q-svih-obsah {
   background-color: var(--sk-list-barva);
   background-image: var(--sk-list);
   box-shadow: none !important;
@@ -5125,7 +5120,7 @@ body.plochy .q-svih-obsah {
 .tb-spodek { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); margin-top: var(--s2); flex-wrap: wrap; }
 
 /* ============================================================
-   SKEUOMORFNI REZIM, NOVE RODINY. body.plochy
+   SKEUOMORFNI REZIM, NOVE RODINY. body:is(.skin-den,.skin-noc)
 
    Mapovani na ctyri stupne zebriku z etalonu: co lezi NAD podkladem
    (karta, kanban, kpi, prazdno, obraz), co je ZAPUSTENE (cislo, stitky,
@@ -5133,38 +5128,38 @@ body.plochy .q-svih-obsah {
    hlas, kontext). Vsechny stiny nesou !important, protoze pohyb.css
    je maze s !important a ten se v teto vlne needituje.
    ============================================================ */
-body.plochy :is(.q-banner, .q-callout, .q-kanban, .q-kpi, .q-rychla-akce button,
+body:is(.skin-den,.skin-noc) :is(.q-banner, .q-callout, .q-kanban, .q-kpi, .q-rychla-akce button,
   .q-nahrat-radek, .q-prazdno, .q-obraz) {
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-1) !important;
 }
-body.plochy .q-rozsah-draha::before,
-body.plochy :is(.q-cislo, .q-stitky,
+body:is(.skin-den,.skin-noc) .q-rozsah-draha::before,
+body:is(.skin-den,.skin-noc) :is(.q-cislo, .q-stitky,
   .q-kolotoc-snimek, .q-chat-bublina, .q-kostra.graf) {
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
 }
-body.plochy :is(.q-chat-radek.moje .q-chat-bublina,
+body:is(.skin-den,.skin-noc) :is(.q-chat-radek.moje .q-chat-bublina,
   .q-barva-vzorek[aria-checked="true"], .q-kruh2 .hodnota) {
   background-image: var(--sk-lesk-barva);
 }
-body.plochy :is(.q-spodek, .q-rozbal-plocha, .q-menu-plocha, .q-datum-plocha,
+body:is(.skin-den,.skin-noc) :is(.q-spodek, .q-rozbal-plocha, .q-menu-plocha, .q-datum-plocha,
   .q-vicevyber-plocha, .q-hlas, .q-kontext) {
   background-image: var(--sk-plocha);
   box-shadow: var(--sk-3) !important;
 }
-body.plochy .q-barva-vzorek {
+body:is(.skin-den,.skin-noc) .q-barva-vzorek {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
-body.plochy .q-barva-vzorek:is(:active, .je-stisk) {
+body:is(.skin-den,.skin-noc) .q-barva-vzorek:is(:active, .je-stisk) {
   box-shadow: var(--sk-s) !important;
   transform: translateY(1px);
 }
-body.plochy :is(.q-kanban, .q-kpi):is(:hover, .je-najeti) {
+body:is(.skin-den,.skin-noc) :is(.q-kanban, .q-kpi):is(:hover, .je-najeti) {
   box-shadow: var(--sk-2) !important;
 }
-body.plochy :is(.q-svih, .q-obsah-odkaz, .q-strom-radek, .q-kolotoc-tecky,
+body:is(.skin-den,.skin-noc) :is(.q-svih, .q-obsah-odkaz, .q-strom-radek, .q-kolotoc-tecky,
   .q-rozsah-vypln, .q-jiskra-radek, .q-pruvodce-telo) {
   box-shadow: none !important;
 }
@@ -5223,7 +5218,7 @@ body.plochy :is(.q-svih, .q-obsah-odkaz, .q-strom-radek, .q-kolotoc-tecky,
       ne jiná barva.)
 
    4. VELKÝ RÁDIUS. Bere se z tokenů --r-s 12, --r-m 18 a --r-l 26,
-      které si etalon vlnou 17 zvedl jen pod body.plochy. Žádné číslo
+      které si etalon vlnou 17 zvedl jen pod body:is(.skin-den,.skin-noc). Žádné číslo
       v bodech: kdo bude chtít rohy hnout, hne jimi v etalonu.
 
    RYTINU PÍSMA TENHLE SOUBOR NEOPISUJE. Pátý idiom korpusu (stín
@@ -5270,7 +5265,7 @@ body.plochy :is(.q-svih, .q-obsah-odkaz, .q-strom-radek, .q-kolotoc-tecky,
    PROČ SE NEPÍŠE background ZKRATKOU. Zkratka by přepsala
    background-color, kterou tlačítku dává jeho stavová třída
    (.q-btn.plny.akcent a spol.), a barevná tlačítka by zbělela. */
-body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab) {
+body:is(.skin-den,.skin-noc) :is(.q-btn.plny, .q-btn.tichy, .q-fab) {
   border: var(--sk-ram-w) solid transparent;
   background-image: var(--sk-ovladac), var(--sk-ram);
   background-origin: border-box;
@@ -5283,7 +5278,7 @@ body.plochy :is(.q-btn.plny, .q-btn.tichy, .q-fab) {
    tlačítka pak nebyl vidět vůbec. Naměřeno sondou nad sestavením
    (scratchpad/wf/D2/sonda-1.log, akcentStisk: clip "padding-box,
    border-box, padding-box"), oprava vlny 18 spolu s K8. */
-body.plochy :is(.q-btn.plny, .q-fab):is(.akcent, .uspech, .varovani, .pozor) {
+body:is(.skin-den,.skin-noc) :is(.q-btn.plny, .q-fab):is(.akcent, .uspech, .varovani, .pozor) {
   background-image: var(--sk-lesk-barva), var(--sk-ram);
   background-clip: padding-box, padding-box, border-box;
 }
@@ -5301,16 +5296,16 @@ body.plochy :is(.q-btn.plny, .q-fab):is(.akcent, .uspech, .varovani, .pozor) {
    3,16:1); najetí na barvě nese zvednutí o bod z pohyb.css. Váha
    0,5,1 přebíjí obě pravidla oddílu STUPEŇ 2 bez ohledu na pořadí
    a vrací dvouhodnotový ořez, který by po třívrstvém najetí zůstal. */
-body.plochy :is(.q-btn.plny, .q-fab):is(.akcent, .uspech, .varovani, .pozor):is(.stisk, :active, .je-stisk) {
+body:is(.skin-den,.skin-noc) :is(.q-btn.plny, .q-fab):is(.akcent, .uspech, .varovani, .pozor):is(.stisk, :active, .je-stisk) {
   background-image: var(--sk-lesk-barva), var(--sk-ram-v);
   background-clip: padding-box, padding-box, border-box;
 }
-body.plochy :is(.q-btn.plny, .q-fab):is(.akcent, .uspech, .varovani, .pozor).je-najeti {
+body:is(.skin-den,.skin-noc) :is(.q-btn.plny, .q-fab):is(.akcent, .uspech, .varovani, .pozor).je-najeti {
   background-image: var(--sk-lesk-barva), var(--sk-ram);
   background-clip: padding-box, padding-box, border-box;
 }
 @media (hover: hover) and (pointer: fine) {
-  body.plochy :is(.q-btn.plny, .q-fab):is(.akcent, .uspech, .varovani, .pozor):hover:not(:is(.stisk, :active, .je-stisk)) {
+  body:is(.skin-den,.skin-noc) :is(.q-btn.plny, .q-fab):is(.akcent, .uspech, .varovani, .pozor):hover:not(:is(.stisk, :active, .je-stisk)) {
     background-image: var(--sk-lesk-barva), var(--sk-ram);
     background-clip: padding-box, padding-box, border-box;
   }
@@ -5319,7 +5314,7 @@ body.plochy :is(.q-btn.plny, .q-fab):is(.akcent, .uspech, .varovani, .pozor).je-
    znak kroku kresbu 24 bodů), takže dvoubodový rám by jim snědl líc.
    Bod stačí: naměřeno na klávese, kde dvoubodový rám nechal na výšku
    17 bodů líce z 21, jednobodový 19. */
-body.plochy :is(.q-klavesa, .q-krok-znak, .q-segmenty-jezdec, .q-tabs-ukazatel) {
+body:is(.skin-den,.skin-noc) :is(.q-klavesa, .q-krok-znak, .q-segmenty-jezdec, .q-tabs-ukazatel) {
   border: 1px solid transparent;
   background-image: var(--sk-ovladac), var(--sk-ram);
   background-origin: border-box;
@@ -5327,7 +5322,7 @@ body.plochy :is(.q-klavesa, .q-krok-znak, .q-segmenty-jezdec, .q-tabs-ukazatel) 
 }
 /* Znak kroku v běhu a hotový krok jsou barva, ne materiál, tak jako
    barevné tlačítko o kus výš: nechávají si výplň a berou si lesk. */
-body.plochy :is(.q-krok.ted, .q-krok.hotovo) .q-krok-znak {
+body:is(.skin-den,.skin-noc) :is(.q-krok.ted, .q-krok.hotovo) .q-krok-znak {
   background-image: var(--sk-lesk-barva), var(--sk-ram);
   /* tři vrstvy, tři hodnoty ořezu, viz LESK PŘES BARVU JSOU DVĚ VRSTVY výš */
   background-clip: padding-box, padding-box, border-box;
@@ -5344,8 +5339,8 @@ body.plochy :is(.q-krok.ted, .q-krok.hotovo) .q-krok-znak {
    PALEC DOSTÁVÁ RÁM O BODU. Kresba palce je 16 bodů; dvoubodový rám
    by z něj nechal líc dvanáct bodů, tedy tři čtvrtiny, a palec by se
    četl jako kroužek. S jedním bodem zůstává líc čtrnáct. */
-body.plochy .q-vypinac { background-image: var(--sk-studna); }
-body.plochy .q-vypinac::before {
+body:is(.skin-den,.skin-noc) .q-vypinac { background-image: var(--sk-studna); }
+body:is(.skin-den,.skin-noc) .q-vypinac::before {
   border: 1px solid transparent;
   background-image: var(--sk-ovladac), var(--sk-ram);
   background-origin: border-box;
@@ -5360,7 +5355,7 @@ body.plochy .q-vypinac::before {
    studny #cfd4de je 1,47:1, kdežto proti dosavadní --sk-vryp-plocha
    byl 1,29:1. Zapnutá dráha si barvu drží (barva JE ta zpráva) a bere
    si lesk přes ni, tak jako plné tlačítko. */
-body.plochy .q-vypinac[aria-checked="true"] {
+body:is(.skin-den,.skin-noc) .q-vypinac[aria-checked="true"] {
   background-image: var(--sk-lesk-barva);
 }
 
@@ -5372,13 +5367,13 @@ body.plochy .q-vypinac[aria-checked="true"] {
    DRÁHY (nahoře tmavý), protože prázdné políčko je důlek; zaškrtnuté
    nese rám PŘEDMĚTU (nahoře světlý), protože plné políčko je knoflík.
    Je to táž dvojice směrů jako --sk-v proti --sk-2. */
-body.plochy :is(.q-zatrzitko, .q-radio):not([aria-checked="true"]):not([aria-checked="mixed"]) {
+body:is(.skin-den,.skin-noc) :is(.q-zatrzitko, .q-radio):not([aria-checked="true"]):not([aria-checked="mixed"]) {
   border-color: transparent;
   background-image: var(--sk-vryp-mala), var(--sk-ram-v);
   background-origin: border-box;
   background-clip: padding-box, border-box;
 }
-body.plochy :is(.q-zatrzitko, .q-radio):is([aria-checked="true"], [aria-checked="mixed"]) {
+body:is(.skin-den,.skin-noc) :is(.q-zatrzitko, .q-radio):is([aria-checked="true"], [aria-checked="mixed"]) {
   border-color: transparent;
   background-image: var(--sk-lesk-barva), var(--sk-ram);
   background-origin: border-box;
@@ -5391,7 +5386,7 @@ body.plochy :is(.q-zatrzitko, .q-radio):is([aria-checked="true"], [aria-checked=
    [aria-checked="true"] výš, kde se mění jen border-color), takže by
    mu rám předmětu vzal to jediné, čím stav nese. Vrací se mu rám
    dráhy: kolečko je miska a značka v ní leží. */
-body.plochy .q-radio[aria-checked="true"] {
+body:is(.skin-den,.skin-noc) .q-radio[aria-checked="true"] {
   background-image: var(--sk-vryp-mala), var(--sk-ram-v);
 }
 
@@ -5407,23 +5402,23 @@ body.plochy .q-radio[aria-checked="true"] {
    dráhou 4, tedy 48; teď je 24 a 16 nad dráhou 8, tedy zase 48. Cíl
    dotyku 44 tím zůstává a řádek, ve kterém jezdec stojí, se nehne.
    Rýsky jdou o dva body níž, aby zůstaly uprostřed dráhy. */
-body.plochy .q-jezdec { padding: 24px 0 16px; }
-body.plochy .q-jezdec-draha {
+body:is(.skin-den,.skin-noc) .q-jezdec { padding: 24px 0 16px; }
+body:is(.skin-den,.skin-noc) .q-jezdec-draha {
   height: 8px;
   background-image: var(--sk-studna);
 }
-body.plochy .q-jezdec-ryska { top: 3px; }
+body:is(.skin-den,.skin-noc) .q-jezdec-ryska { top: 3px; }
 /* Hlava jezdce je knoflík: rám o bodu (kresba 20 bodů, viz palec
    přepínače) a k tomu líc, tedy vnitřní deska s obráceným spádem.
    Pseudoprvek ::before je u téhle rodiny volný, ::after nese cíl
    dotyku (viz oddíl JEZDEC výš). */
-body.plochy .q-jezdec-hlava {
+body:is(.skin-den,.skin-noc) .q-jezdec-hlava {
   border: 1px solid transparent;
   background-image: var(--sk-ovladac), var(--sk-ram);
   background-origin: border-box;
   background-clip: padding-box, border-box;
 }
-body.plochy .q-jezdec-hlava::before {
+body:is(.skin-den,.skin-noc) .q-jezdec-hlava::before {
   content: "";
   position: absolute;
   inset: 4px;
@@ -5467,7 +5462,7 @@ body.plochy .q-jezdec-hlava::before {
    .q-pole.chyba .q-pole-vstup má 0,3,0 a přebíjí i tenhle blok, takže
    si linku --pozor drží samo. Totéž platí pro výplňovou variantu
    .q-pole.vypln .q-pole-vstup. */
-body.plochy .q-pole-vstup {
+body:is(.skin-den,.skin-noc) .q-pole-vstup {
   border-color: transparent;
   background-image: var(--sk-vryp-plocha), var(--sk-ram-v);
   background-origin: border-box;
@@ -5480,12 +5475,12 @@ body.plochy .q-pole-vstup {
      patnáct ostatních studní. */
   border-radius: var(--r-vnitrni);
 }
-body.plochy .q-pole-vstup:focus {
+body:is(.skin-den,.skin-noc) .q-pole-vstup:focus {
   border-color: var(--akcent);
   background-image: var(--sk-vryp-plocha);
   background-clip: padding-box;
 }
-body.plochy .q-pole-vstup:is(:hover, .je-najeti) {
+body:is(.skin-den,.skin-noc) .q-pole-vstup:is(:hover, .je-najeti) {
   border-color: var(--ink-3);
   background-image: var(--sk-vryp-plocha);
   background-clip: padding-box;
@@ -5521,13 +5516,13 @@ body.plochy .q-pole-vstup:is(:hover, .je-najeti) {
    dostává rám dráhy. Klikací štítek je naopak předmět, protože je to
    jediný ovladač své řady (viz RADA FILTRU MA MEZERU 12 výš), a bere
    si rám předmětu i výplň klávesy. */
-body.plochy .q-chip:not(:is(.akcent, .uspech, .varovani, .pozor, .obrys, .klik)) {
+body:is(.skin-den,.skin-noc) .q-chip:not(:is(.akcent, .uspech, .varovani, .pozor, .obrys, .klik)) {
   border: 1px solid transparent;
   background-image: var(--sk-vryp-mala), var(--sk-ram-v);
   background-origin: border-box;
   background-clip: padding-box, border-box;
 }
-body.plochy .q-chip.klik:not(.obrys) {
+body:is(.skin-den,.skin-noc) .q-chip.klik:not(.obrys) {
   border: 1px solid transparent;
   background-image: var(--sk-ovladac), var(--sk-ram);
   background-origin: border-box;
@@ -5538,13 +5533,13 @@ body.plochy .q-chip.klik:not(.obrys) {
    stín, obě vrstvy výplně zůstávaly jako v klidu (sonda-0.log,
    chipStisk proti chipKlid: stejný řetězec). Výplň najetí a rám dráhy,
    tak jako u tlačítka v oddílu STUPEŇ 2. */
-body.plochy .q-chip.klik:not(.obrys):is(.stisk, :active, .je-stisk) {
+body:is(.skin-den,.skin-noc) .q-chip.klik:not(.obrys):is(.stisk, :active, .je-stisk) {
   background-image: var(--sk-ovladac-najeti), var(--sk-ram-v);
   box-shadow: var(--sk-s) !important;
 }
 /* Číselník a pole se štítky mají rám z kresby jeden bod, tak jako
    vstupní pole, a jsou to taky důlky: obojí se do nich píše. */
-body.plochy :is(.q-cislo, .q-stitky) {
+body:is(.skin-den,.skin-noc) :is(.q-cislo, .q-stitky) {
   border-color: transparent;
   background-image: var(--sk-vryp-plocha), var(--sk-ram-v);
   background-origin: border-box;
@@ -5563,9 +5558,9 @@ body.plochy :is(.q-cislo, .q-stitky) {
    border, jenže segmenty stojí v obalu s overflow: hidden a border na
    jednom z nich by o dva body posunul sousedy pokaždé, když se volba
    změní. Líc se kreslí druhou vrstvou výplně a nic neposouvá. */
-body.plochy :is(.q-segmenty, .q-tabs) { background-image: var(--sk-studna); }
-body.plochy .q-segment[aria-pressed="true"],
-body.plochy .q-den.dnes:not([aria-selected="true"]) {
+body:is(.skin-den,.skin-noc) :is(.q-segmenty, .q-tabs) { background-image: var(--sk-studna); }
+body:is(.skin-den,.skin-noc) .q-segment[aria-pressed="true"],
+body:is(.skin-den,.skin-noc) .q-den.dnes:not([aria-selected="true"]) {
   background-image: var(--sk-lic), var(--sk-ovladac);
 }
 /* VYBRANÝ DEN SI BARVU NECHÁVÁ, A JE TO OPRAVA NÁLEZU, NE VKUS.
@@ -5577,7 +5572,7 @@ body.plochy .q-den.dnes:not([aria-selected="true"]) {
    barva, ne materiál, tak jako plné tlačítko a zapnutý přepínač:
    bere si tedy lesk PŘES barvu a rám, kterým se barva jen ztmaví.
    Kontrast bílé tuše na --akcent tím zůstává, jaký měřil check.js. */
-body.plochy .q-den[aria-selected="true"] {
+body:is(.skin-den,.skin-noc) .q-den[aria-selected="true"] {
   border: 1px solid transparent;
   background-image: var(--sk-lesk-barva), var(--sk-ram);
   background-origin: border-box;
@@ -5602,14 +5597,14 @@ body.plochy .q-den[aria-selected="true"] {
    v drážce --r-l s odsazením 4, tedy 26 mínus 4 je 22, což je při
    výšce dílu 44 zároveň pilulka (F "q-volic-dil r26 pad4 > r18",
    2 klíče). Sklo se nehne: tokeny soustřednosti platí jen pod
-   body.plochy (etalon.css, --r-vnitrni-m u řádku 6498).
+   body:is(.skin-den,.skin-noc) (etalon.css, --r-vnitrni-m u řádku 6498).
 
    .q-segment TOKEN NEBERE, AČKOLIV HO K2 JMENUJE: díly děleného
    voliče stojí v obalu s overflow hidden a odsazením 0, tedy vnitřní
    rovná se vnější a dítě ořezává rodič; vlastní rádius 14 uvnitř ořezu
    18 by byl nový nález F, protože pretek.js měří rádius dítěte proti
    rádiusu rodiče mínus padding-left (pretek.js u řádku 372). */
-body.plochy :is(.q-tab, .q-tabs-ukazatel, .q-nabidka > .q-nabidka-polozka,
+body:is(.skin-den,.skin-noc) :is(.q-tab, .q-tabs-ukazatel, .q-nabidka > .q-nabidka-polozka,
   .q-toggle-skupina-polozka, .q-vicevyber-plocha [role="option"]) {
   border-radius: var(--r-vnitrni-m);
 }
@@ -5618,21 +5613,21 @@ body.plochy :is(.q-tab, .q-tabs-ukazatel, .q-nabidka > .q-nabidka-polozka,
    odsazení, kde vnitřní rovná se vnější, tedy 18: první běh
    pretek.js po zápisu hlásil nový klíč "nalezy q-nabidka-polozka r18
    pad0 > r14" (scratchpad/wf/D2/pretek-1.log), proto ten kombinátor. */
-body.plochy .q-bocnice-polozka { border-radius: calc(var(--r-m) - var(--u)); }
-body.plochy .q-volic-dil { border-radius: calc(var(--r-l) - 4px); }
+body:is(.skin-den,.skin-noc) .q-bocnice-polozka { border-radius: calc(var(--r-m) - var(--u)); }
+body:is(.skin-den,.skin-noc) .q-volic-dil { border-radius: calc(var(--r-l) - 4px); }
 
 /* ----- Podobizna. .q-avatar -----
    Prstenec kolem podobizny je hranice, ne výška, a hranice patří rámu
    (viz poznámka u .q-avatary o osmém receptu brány). Podobizna ve
    skupině si rám nebere: tam hranici kreslí rám v barvě plochy, aby
    se překrývající se kolečka oddělila. */
-body.plochy .q-avatar {
+body:is(.skin-den,.skin-noc) .q-avatar {
   border: var(--sk-ram-w) solid transparent;
   background-image: var(--sk-plocha), var(--sk-ram);
   background-origin: border-box;
   background-clip: padding-box, border-box;
 }
-body.plochy .q-avatary > .q-avatar {
+body:is(.skin-den,.skin-noc) .q-avatary > .q-avatar {
   border-color: var(--plocha-1);
   background-image: var(--sk-plocha);
   background-clip: padding-box;
@@ -5644,7 +5639,7 @@ body.plochy .q-avatary > .q-avatar {
    plochu desky a dělila je jenom vlasová linka. Stín se nepřidává
    žádný, hlavička je pořád v seznamu prvků BEZ hloubky o kus výš;
    mění se výplň a spodní linka. */
-body.plochy .q-tabulka thead th {
+body:is(.skin-den,.skin-noc) .q-tabulka thead th {
   background-image: var(--sk-vryp-plocha);
   border-bottom-color: var(--sk-ryha-tmava);
 }
@@ -5652,8 +5647,8 @@ body.plochy .q-tabulka thead th {
 /* ----- Pruh průběhu. .q-pruh -----
    Drážka jde do studny, naplněný díl si k lesku bere rám předmětu:
    plnění je hmota, která v drážce roste, ne barevná čára. */
-body.plochy .q-pruh { background-image: var(--sk-studna); }
-body.plochy .q-pruh > .dil {
+body:is(.skin-den,.skin-noc) .q-pruh { background-image: var(--sk-studna); }
+body:is(.skin-den,.skin-noc) .q-pruh > .dil {
   background-image: var(--sk-lesk-barva), var(--sk-ram);
   background-origin: border-box;
   /* tři vrstvy (lesk přes barvu jsou dvě), tři hodnoty ořezu, jinak
@@ -6328,14 +6323,14 @@ body.plochy .q-pruh > .dil {
 /* Zapuštěné prstence a drážky: knoflík, kontrolka, kotouč, číselník,
    drážka pokroku, volič, vyhledávací pole. Všechny jsou DÍRA v desce,
    takže berou týž vryp a týž obrácený rám. */
-body.plochy :is(.q-knoflik, .q-led, .q-kotouc, .q-drazka, .q-volic, .q-onoff, .q-kolebka) {
+body:is(.skin-den,.skin-noc) :is(.q-knoflik, .q-led, .q-kotouc, .q-drazka, .q-volic, .q-onoff, .q-kolebka) {
   border: 1px solid transparent;
   background-image: var(--sk-studna), var(--sk-ram-v);
   background-origin: border-box;
   background-clip: padding-box, border-box;
   box-shadow: var(--sk-v) !important;
 }
-body.plochy :is(.q-cifernik, .q-hledani) {
+body:is(.skin-den,.skin-noc) :is(.q-cifernik, .q-hledani) {
   border: 1px solid transparent;
   background-image: var(--sk-vryp-plocha), var(--sk-ram-v);
   background-origin: border-box;
@@ -6348,8 +6343,8 @@ body.plochy :is(.q-cifernik, .q-hledani) {
    pseudoprvek se do :is() dát nedá (Selectors 4, oddíl 3.3, pseudo
    element není součástí compound selectoru, který :is přijímá)
    a celý seznam by tím zneplatnil. */
-body.plochy .q-knoflik::before,
-body.plochy :is(.q-onoff .palec, .q-kolebka .pul,
+body:is(.skin-den,.skin-noc) .q-knoflik::before,
+body:is(.skin-den,.skin-noc) :is(.q-onoff .palec, .q-kolebka .pul,
   .q-volic-dil[aria-pressed="true"]) {
   border: 1px solid transparent;
   background-image: var(--sk-ovladac), var(--sk-ram);
@@ -6360,29 +6355,29 @@ body.plochy :is(.q-onoff .palec, .q-kolebka .pul,
 /* Sešlápnutá polovina kolébky se propadne DO desky, tedy vymění
    stupeň 2 za stisk. Je to týž pohyb jako u klávesy (viz STISK JE
    POSUN O BOD výš), jen se nevrací: kolébka v té poloze zůstane. */
-body.plochy .q-kolebka[aria-pressed="true"] .pul.horni,
-body.plochy .q-kolebka[aria-pressed="false"] .pul.dolni {
+body:is(.skin-den,.skin-noc) .q-kolebka[aria-pressed="true"] .pul.horni,
+body:is(.skin-den,.skin-noc) .q-kolebka[aria-pressed="false"] .pul.dolni {
   background-image: var(--sk-studna), var(--sk-ram-v);
   box-shadow: var(--sk-s) !important;
 }
 /* Tlačítko s vnitřní deskou. Rám 2 body jako u plného tlačítka, líc
    vlastním spádem --sk-lic, tedy tři vrstvy z předlohy marcelodolza. */
-body.plochy .q-plotna {
+body:is(.skin-den,.skin-noc) .q-plotna {
   border: var(--sk-ram-w) solid transparent;
   background-image: var(--sk-ovladac), var(--sk-ram);
   background-origin: border-box;
   background-clip: padding-box, border-box;
   box-shadow: var(--sk-2) !important;
 }
-body.plochy .q-plotna::before { background-image: var(--sk-lic); }
+body:is(.skin-den,.skin-noc) .q-plotna::before { background-image: var(--sk-lic); }
 /* Stisk přepíná rám na rám dráhy (K8), najetí přidává vrstvu lesku
    nad výplň a nechává stín --sk-2; líc ::before se nemění, leží nad
    tím a lesk je vidět v šestibodovém prstenci mezi rámem a lícem. */
-body.plochy .q-plotna:is(.stisk, :active, .je-stisk) {
+body:is(.skin-den,.skin-noc) .q-plotna:is(.stisk, :active, .je-stisk) {
   background-image: var(--sk-ovladac-najeti), var(--sk-ram-v);
   box-shadow: var(--sk-s) !important;
 }
-body.plochy .q-plotna.je-najeti {
+body:is(.skin-den,.skin-noc) .q-plotna.je-najeti {
   background-image: var(--sk-lesk), var(--sk-ovladac-najeti), var(--sk-ram);
   background-clip: padding-box, padding-box, border-box;
 }
@@ -6394,22 +6389,22 @@ body.plochy .q-plotna.je-najeti {
    .q-btn.plny a .q-fab (3547 a 3552) a drzi shape, ktery zadava pravidlo
    6060, takze vyska plotny ani jeji prumer se nepohybuji. */
 @media (hover: hover) and (pointer: fine) {
-  body.plochy .q-plotna:hover:not(:is(.stisk, :active, .je-stisk, [disabled], [aria-disabled="true"])) {
+  body:is(.skin-den,.skin-noc) .q-plotna:hover:not(:is(.stisk, :active, .je-stisk, [disabled], [aria-disabled="true"])) {
     background-image: var(--sk-lesk), var(--sk-ovladac-najeti), var(--sk-ram);
     background-clip: padding-box, padding-box, border-box;
   }
 }
 /* Kotouč knoflíku a střed načítacího kotouče jsou líc, ne materiál
    desky: mají obrácený spád, aby se od prstence odlišily i bez stínu. */
-body.plochy .q-kotouc::after { background-image: var(--sk-lic); }
+body:is(.skin-den,.skin-noc) .q-kotouc::after { background-image: var(--sk-lic); }
 /* Bublina nápovědy plave, tedy stupeň 3, a její spoušť je knoflík. */
-body.plochy .q-napoveda .text,
-body.plochy .q-napoveda .text::before {
+body:is(.skin-den,.skin-noc) .q-napoveda .text,
+body:is(.skin-den,.skin-noc) .q-napoveda .text::before {
   background-color: var(--plocha-1);
   background-image: var(--sk-plocha);
 }
-body.plochy .q-napoveda .text { box-shadow: var(--sk-3) !important; }
-body.plochy .q-napoveda .znak {
+body:is(.skin-den,.skin-noc) .q-napoveda .text { box-shadow: var(--sk-3) !important; }
+body:is(.skin-den,.skin-noc) .q-napoveda .znak {
   border: 1px solid transparent;
   background-image: var(--sk-ovladac), var(--sk-ram);
   background-origin: border-box;
@@ -6418,7 +6413,7 @@ body.plochy .q-napoveda .znak {
 }
 /* Naplněný díl drážky je hmota v drážce: lesk přes barvu a rám
    předmětu, tak jako naplněný díl pruhu o oddíl výš. */
-body.plochy .q-drazka > .dil {
+body:is(.skin-den,.skin-noc) .q-drazka > .dil {
   background-image: var(--sk-lesk-barva), var(--sk-ram);
   background-origin: border-box;
   /* tři vrstvy (lesk přes barvu jsou dvě), tři hodnoty ořezu, jinak
@@ -6428,8 +6423,8 @@ body.plochy .q-drazka > .dil {
 }
 /* Malé popisky potřebují jeden čitelný obrys, ne druhou rytou hranu.
    Lisování zůstává jen na velké hodnotě číselníku. */
-body.plochy :is(.q-onoff .palec, .q-kolebka .pul, .q-volic-dil,
+body:is(.skin-den,.skin-noc) :is(.q-onoff .palec, .q-kolebka .pul, .q-volic-dil,
   .q-cifernik .popis, .q-plotna, .q-napoveda .znak) {
   text-shadow: none !important;
 }
-body.plochy .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }
+body:is(.skin-den,.skin-noc) .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }

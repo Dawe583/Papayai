@@ -210,8 +210,8 @@ const KONTROLA = (vstup) => {
     /* reliéf, inset ve stínu
 
        !important tu NENÍ kosmetika a nesahá na to, co brána měří.
-       V preview/pohyb.css:1455 stojí `.plochy *, .plochy *::before,
-       .plochy *::after { box-shadow: none !important }` a tenhle
+       V preview/pohyb.css:1464 stojí `body:is(.skin-den,.skin-noc) *`
+       a jeho ::before a ::after, každý s `box-shadow: none !important`, a tenhle
        reset je záměrný, samostatný a odložený, takže se ho tady
        nesmí dotknout. Bez !important se však inset ze vzoru vyčte
        zpět jako `none`, brána by hlásila "negativní kontrola

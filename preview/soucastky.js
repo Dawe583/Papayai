@@ -1310,7 +1310,32 @@ window.Etalon = window.Etalon || {};
     ukaz();
   }
 
+  // Clear je skutecne tlacitko, aby hledani nebylo zavisle na WebKitu.
+  // Input udalost znovu prepocita filtry pripojene ke hledacimu poli.
+  function hledani(el) {
+    var vstup = el.querySelector('input[type="search"]');
+    if (!vstup) return;
+    var clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'q-hledani-clear';
+    clear.setAttribute('aria-label', 'Clear search');
+    clear.textContent = 'x';
+    el.appendChild(clear);
+    function srovnej() { clear.hidden = !vstup.value; }
+    vstup.addEventListener('input', srovnej);
+    vstup.addEventListener('change', srovnej);
+    clear.addEventListener('click', function () {
+      if (vstup.disabled || vstup.readOnly) return;
+      vstup.value = '';
+      vstup.dispatchEvent(new Event('input', { bubbles: true }));
+      vstup.dispatchEvent(new Event('change', { bubbles: true }));
+      vstup.focus();
+    });
+    srovnej();
+  }
+
   function navesitPrvek(el) {
+    if (el.classList.contains('q-hledani') && jednou(el, 'hledani')) hledani(el);
     if (el.hasAttribute('data-vrstva') && jednou(el, 'vrstva')) {
       var druh = el.getAttribute('data-vrstva');
       if (druh === 'dialog' && !el.getAttribute('role')) {
@@ -1414,7 +1439,7 @@ window.Etalon = window.Etalon || {};
     '[data-menu-lista], [data-vicevyber], [data-barva], [data-nahrat], ' +
     '[data-rozsah], [data-rychla], [data-dvojite], [data-rozbal], [data-svih], ' +
     '[data-datum], [data-kontext], [data-obraz], [data-obsah], ' +
-    '[data-hlas-stack], [data-hlas-pridej]';
+    '[data-hlas-stack], [data-hlas-pridej], .q-hledani';
 
   function navesit(koren) {
     koren = koren || document;

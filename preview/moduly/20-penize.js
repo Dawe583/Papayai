@@ -163,10 +163,24 @@ window.Etalon = window.Etalon || {};
 
   /** Text do značek, kde se text opravdu skládá z kusů. Používá se
       jedině tam, kde se řetězec lepí z dat, tedy ve výběru zakázky. */
-  function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  var esc = window.Etalon.esc;
+
+  /** Odchozí spojení, jehož schéma se musí potvrdit, než se pustí do
+      href nebo do location.href. Stejný vzor jako odkazExterni() v
+      40-obchod.js a zvenkuOdkaz() v app.js: přes esc() by totiž prošlo
+      javascript: i data:, protože esc() utaví jen značku, ne schéma.
+      Tady je seznam schémat záměrně krátký a je to celý jeho účel:
+      papír jde do mailového klienta, nic jiného. Adresa se sestaví
+      tady z osvědčených kusů a vrátí se jen tehdy, když celý řetězec
+      začíná povoleným schématem a neobsahuje řádek, který by rozbil
+      hlavičku. Adresář vrací prázdno, ne původní text, aby se chybná
+      hodnota nikdy nedostala do atributu ani do location. */
+  function spojeniSchematem(casti, povolena) {
+    var s = String(casti || '');
+    var schema = s.slice(0, s.indexOf(':') + 1).toLowerCase();
+    if (povolena.indexOf(schema) < 0) return '';
+    if (/[\r\n]/.test(s)) return '';
+    return s;
   }
 
   /** Řádek seznamu na daném místě. Když už tam stojí, vrátí se ten
@@ -1825,7 +1839,7 @@ window.Etalon = window.Etalon || {};
         // na ryté desce k nerozeznání od rýh materiálu (--graf-vodic
         // 0,09), kdežto tečkovaný rastr se od rýhy liší tvarem. Ve skle
         // zůstávají linky, protože tam se rýhy nekreslí.
-        rastr: document.body.classList.contains('plochy') ? 'tecky' : null,
+        rastr: (document.body.classList.contains('skin-den') || document.body.classList.contains('skin-noc')) ? 'tecky' : null,
         znacky: znackyFaktur(mesice),
         tween: true,
         format: function (x) { return kc(x); },
@@ -2793,8 +2807,10 @@ window.Etalon = window.Etalon || {};
     }
     if (co === 'mail') {
       var predmet = encodeURIComponent('Invoice');
-      window.location.href = 'mailto:?subject=' + predmet +
-        '&body=' + encodeURIComponent(radky);
+      var odkaz = spojeniSchematem('mailto:?subject=' + predmet +
+        '&body=' + encodeURIComponent(radky), ['mailto:']);
+      if (!odkaz) { oznamNaplose(el, 'The mail link is not safe to open.'); return; }
+      window.location.href = odkaz;
     }
   }
 

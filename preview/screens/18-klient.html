@@ -334,7 +334,7 @@
   .crm-email .crm-pole { display: grid; gap: var(--s1); min-width: 0; }
   .crm-email .crm-pole :is(input, textarea) { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--vrstva-obrys); border-radius: var(--r-m); padding: var(--s1); font: inherit; font-size: var(--t5); line-height: 1.45; color: var(--ink); background: var(--plocha-1); }
   .crm-email .crm-pole textarea { resize: vertical; }
-  body.plochy .crm-email .crm-pole :is(input, textarea) { background-image: var(--sk-vryp-mala); box-shadow: var(--sk-v) !important; }
+  body:is(.skin-den,.skin-noc) .crm-email .crm-pole :is(input, textarea) { background-image: var(--sk-vryp-mala); box-shadow: var(--sk-v) !important; }
   /* LG SJEDNOCENI SE 46. Proc: stary detail zustava trasou, ale profil,
      stav, zdroj, stitky, teplota, dalsi krok a follow-up ukazuje stejne
      jako novy. Rada se lame, dlouha adresa puvodu se zalomi, na 402 nic

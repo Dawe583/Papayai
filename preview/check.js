@@ -830,9 +830,9 @@ const PODKLADY = [
   ['.medallion', 'medailon']
 ];
 
-/* DVA VZHLEDY, ČTYŘI TŘÍDY BODY.CLASSNAME. Do dneška se tenhle soubor
+/* DVA VZHLEDY, DVĚ TŘÍDY BODY.CLASSNAME. Do dneška se tenhle soubor
    ptal jen na Den a Noc (document.body.className = 'skin-den' nebo
-   'skin-noc'), tedy jen na sklo: druhý vzhled (body.plochy, viz
+   'skin-noc'), tedy jen na sklo: druhý vzhled (body:is(.skin-den,.skin-noc), viz
    etalon.css, DRUHÝ VZHLED: BÍLÝ 3D SKEUOMORFISMUS) se tu nikdy
    nezapnul, ani jednou, na žádném z obou pixelových měření níž.
    Token --ink-3 na skeuomorfním --sk-zem tak nikdy neprošel bránou,
@@ -842,13 +842,14 @@ const PODKLADY = [
    ta past, kterou popisuje 03-design.md, oddíl Druhé měření).
 
    Proto obě pixelová měření (SBER_TEXTU níž a SBER_RADKU) teď jedou ve
-   čtyřech třídách, ne ve dvou: ke Dni a Noci přibývá "skin-den plochy"
-   a "skin-noc plochy". Token-based souhrn kousek níž (proměnná
+   dvou třídách těla, "skin-den liquid" a "skin-noc liquid", a druhý
+   vzhled je v obou. Třída plochy na těle není a nesmí se sem psát,
+   druhý vzhled nese kůže. Token-based souhrn kousek níž (proměnná
    kontrast) se NEROZŠIŘUJE ze stejného důvodu, pro který vznikl tenhle
    komentář: čte tokeny, ne pixely, takže by na druhém vzhledu jenom
    lhal. */
-// Both shipped console skins; the removed glass mode is not a product state.
-const VZHLEDY = ['skin-den plochy', 'skin-noc plochy'];
+// Oba dodávané barevné režimy mají materiál v obsahu a sklo na ovládání.
+const VZHLEDY = ['skin-den liquid', 'skin-noc liquid'];
 
 /* Sběr políček textu do 24 bodů, který na panelu neleží. Vrací je
    v souřadnicích stránky, aby se daly vyfotit.
@@ -1679,7 +1680,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const den = await p.evaluate(zmer);
   const denE = await p.evaluate(ZMER_ELEVACE,
     { koren: '.phone-slot .screen', zebrik: ELEVACE });
-  await p.evaluate(() => { document.body.className = 'skin-noc plochy'; });
+  await p.evaluate(() => { document.body.className = 'skin-noc liquid'; });
   await p.waitForTimeout(400);
   const noc = await p.evaluate(zmer);
   const nocE = await p.evaluate(ZMER_ELEVACE,
@@ -1781,7 +1782,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       return { panel: [v('--panel-a'), v('--panel-b')], ink: [v('--ink'), v('--ink-2'), v('--ink-3')] };
     };
     const puvodni = document.body.className;
-    const skiny = { Den: cti('skin-den plochy'), Noc: cti('skin-noc plochy') };
+    const skiny = { Den: cti('skin-den liquid'), Noc: cti('skin-noc liquid') };
     document.body.className = puvodni;
     const out = [];
     for (const [jm, s] of Object.entries(skiny))
@@ -2018,10 +2019,13 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       const skryti = await p.evaluate(() => {
         const n = document.querySelectorAll('[data-mereno]').length;
         let bezbarvy = 0;
+        const neskrute = [];
         document.querySelectorAll('[data-mereno]').forEach(el => {
           if (getComputedStyle(el).color === 'rgba(0, 0, 0, 0)') bezbarvy++;
+          else neskrute.push(el.getAttribute('data-mereno'));
         });
-        return { n, bezbarvy };
+        window.__neskryte = new Set(neskrute);
+        return { n, bezbarvy, neskrute: neskrute.length };
       });
       if (skryti.bezbarvy < skryti.n) {
         console.log('  VADA MĚŘENÍ (řádky): ' + (skryti.n - skryti.bezbarvy) +
@@ -2104,6 +2108,19 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
           return dTus;
         };
         for (const k of r.policka) {
+          /* PRVEK, KTERÝ SE NESKRÝL, NENÍ NÁLEZ O BARVĚ. 30. září 2026:
+             samotest výše našel, že po vstříknutí zůstává z 137 označených
+             prvků 8 se svou barvou, a právě ty generovaly snímky, v nichž
+             je "podklad" pod písmenem ten text. Brána je pak měří proti
+             sobě, vychází 1,03:1 a hlásí to jako nález o kontrastu.
+             Takové políčko jde do `vadyMereni`, ne do výsledku: brána
+             nemá jak poznat barvu podkladu, když v něm vidí vlastní písmeno,
+             a to je nález o jejím měření, ne o rozvržení. */
+          if (await p.evaluate(m => !!(window.__neskryte && window.__neskryte.has(m)), k.mereno)) {
+            vadyMereni.push({ vyrez: null, klic: k.mereno,
+              duvod: 'prvek si po vstříknutí ponechal barvu písma, takže se nedá poznat podklad' });
+            continue;
+          }
           if (k.pruhledna) { pruhlednychNaRadku++; continue; }
           const x0 = Math.max(0, Math.round((k.x - r.x) * mer));
           const y0 = Math.max(0, Math.round((k.y - r.y) * mer));
@@ -2285,7 +2302,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
 
   /* MAČKÁNÍ TEXTU. Den proti Noci se neměří dvakrát: sazba se mezi nimi
      neliší, jen barva (materiál mění barvu, ne geometrii, viz hlavičku).
-     Sklo proti druhému vzhledu (body.plochy) ale změřit musí, protože
+     Sklo proti druhému vzhledu (body:is(.skin-den,.skin-noc)) ale změřit musí, protože
      tam geometrie stejná NENÍ: etalon.css, oddíl PLOCHA SKUPINY A
      ODSAZENÍ, dává řádku seznamu ve druhém vzhledu navíc 12 bodů
      vodorovné výplně z obou stran (DVANÁCT, NE ŠESTNÁCT), a užší řádek

@@ -75,6 +75,24 @@ Tento oddíl má přednost před historickými stavy níže.
 - Produkční nasazení Vercelu se ověřuje až po pushi proti přesnému commitu.
   Výsledek patří do release evidence a neodvozuje se ze zdrojů repozitáře.
 
+## Dnes rozhodnuto, 1. rijna 2026
+
+Zapsano do `docs/rebuild/decisions.md`, D43 az D46:
+
+- trida `plochy` je z tela stranky a kaskada stoji na
+  `body:is(.skin-den,.skin-noc)`; sest spravedlivych pravidel
+  `body:not(.plochy)` ma D34,
+- sklenena stupnice pisma neni etalonova a chyba v jednom tokenu
+  nebyla kosmeticka, protoze se ten token cte na sesti mistech,
+  D44 s D38,
+- nova brana `prazdno` meri sestavenou appku a nalezla dva stavy, kde
+  v repu cesta neexistuje, D45,
+- k nepravidelnym branam z D40 pribyla `prazdno`, spadla na chybe
+  nastroje a po oprave je zelena, D46.
+
+Otevreno z D43: `preview/projdi.js:2633` stale meri v Surface pomoci
+tridy, kterou kaskada uz necte, a `preview/neu-nasucho.js:37` tvrdi,
+ze telo tridu nese, coz sestavena appka dnes neni pravda.
 
 ## Dokonceni neumorphism, 8. zari 2026
 
@@ -82,6 +100,49 @@ Aktualni vizualni vrstva a nasledne review navazuji na D10.
 Rozsah, opravy a overeni jsou v `docs/rebuild/neumorphism-review.md`.
 Pri hodnoceni teto prace ma tento dokument prednost pred starsimi
 popisy dvou prepinatelnych materialu.
+
+## Trida plochy je z tela stranky, 1. rijna 2026
+
+Prevzalo se rozhodnuti D14 tak, az jde az do kroku. Trida `plochy` se
+dnes **nenosi na tele stranky**. Kaskada stoji na selektoru kuzne
+`body:is(.skin-den,.skin-noc)`, prepinac zustal v `nastaveni.plochy`,
+ktery ma opacny vyznam: true znamena sklo vypnute.
+
+Co se s tim udelalo, krok za krokem a s merenim:
+
+1. devet deset devet set selektoru `body.plochy` a sest deset
+   selektoru zacinajicich na `.plochy` prespojeno na selektor kuzne ve
+   vsech `preview/*.css` a v `preview/screens/*.html`,
+2. reset v `preview/pohyb.css:1464` presel ze `*` na `*` pod kuzni, jinak
+   by po odpojeni tridy spadl a stiny by se vratily vsude,
+3. trida se odpojila v `preview/app.js` a `preview/build.py`,
+4. ctyri ctenari tridy v `preview/kokonut.js`, `preview/pohyb.js` a
+   `preview/moduly/20-penize.js` se prepojili na kuzn, chovani zustalo
+   stejne, protoze kuzn je na tele vzdy prave jedna,
+5. `preview/premium.css:135`, ktery nesl rozostreni podminkou
+   `body:not(.plochy)`, ted nese `body.liquid`, protoze rozostreni je
+   sklo a bez skla ho lista mit nesmi,
+6. trinact obrazovkove specifickych pravidel v `preview/screens/*.html`
+   po odpojeni tridy tiše umrelo a vratilo se zivym.
+
+Tri veci, ktere se pri tom nasly a stoji za zapsani:
+
+- **Sklenena stupnice pisma neni etalonova.** Sest literalu 11, 13, 15,
+  20, 28, 34 bylo nahrazeno aliasy na `--t6` az `--t1`, ktere dávaji 12,
+  13, 17, 22, 28, 34. Vratilo se na literaly, D38.
+- **Zaostreni neni vzdy obrys.** Pole v kuzi hlasi zaostreni ramem a
+  ramec mu chybel, proto ho prebiralo pravidlo s vyssi vahou. D39.
+- **Krok 7 z `preview/neu.css` oddil 4 se neprovede**, protoze z 350
+  deklaraci s `!important` jen 137 nese token ze zebriku. D37.
+
+Overeno 1. rijna 2026, kazda brana pustena samostatne: `check`, `vzhled`,
+`elevace`, `material`, `layer`, `shoda`, `shoda-skeu`, `shoda-test`,
+`shoda-pipeline`, `pipeline`, `pipeline-zdroj`, `pipeline-responsive`,
+`store` a `li-worker-contract` vsechny kód 0. `projdi` je jedina cervena
+a ma jednu nepravidelnou kontrolu skryte karty v kanbanu, D40.
+
+Podrobnosti kazdeho rozhodnuti jsou v `docs/rebuild/decisions.md`, D34 az
+D40.
 
 ## Aktuální UI, 6. září 2026
 

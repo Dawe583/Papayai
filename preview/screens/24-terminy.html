@@ -101,8 +101,8 @@
      je pak přesně padding-box plátu a při rolování zakrývá řádky,
      ne rám. Obrazovkově specifický selektor přebíjí obecnou stolní nulu,
      která nulovala výplň, aby text seděl na hraně; s rámem plátu sedí na
-     12 jako řádky. Sklo se nehne, selektor nese body.plochy. */
-  body.app.plochy .view > .screen.s-terminy .q-seznam > .skupina {
+     12 jako řádky. Sklo se nehne, selektor nese body:is(.skin-den,.skin-noc). */
+  body.app:is(.skin-den,.skin-noc) .view > .screen.s-terminy .q-seznam > .skupina {
     margin-inline: 0;
     padding-left: calc(12px - var(--plat-ram, 0px));
     padding-right: calc(12px - var(--plat-ram, 0px));

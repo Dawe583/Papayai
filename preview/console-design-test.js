@@ -32,7 +32,7 @@ fs.mkdirSync(out, { recursive: true });
       const css = fs.readFileSync(path.join(__dirname, 'console.css'), 'utf8');
       // Removal matters: appending new CSS cannot undo a deleted outline:0.
       const replaced = await page.evaluate(css => {
-        const start = 'body.app.plochy { --bok-sirka:0px;';
+        const start = 'body.app { --bok-sirka:0px;';
         const end = 'body {\n  --chart-paper:';
         for (const style of document.querySelectorAll('style')) {
           const text = style.textContent, a = text.indexOf(start), b = text.indexOf(end, a);

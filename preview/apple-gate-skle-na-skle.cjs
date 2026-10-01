@@ -110,13 +110,23 @@ const ZMER = () => {
 };
 
 /* Negativní kontrola, viz hlavičku. Vzor má dvě skleněné plochy v sobě
-   a jednu samostatnou, která prošít musí. */
+   a jednu samostatnou, která prošít musí.
+
+   DŮVOD, PROČ JE VZOR .q-dialog A NE .q-nabidka. Původně tu bylo
+   .q-nabidka v .dock, protože to byl skutečný nález, který brána hlídá.
+   Ten nález je ale dnes vyřešen v samotném CSS: preview/liquid-vrstva.css
+   :234-241 dává .q-nabidka Uvnitř skla plnou plochu místo skla, a to
+   `backdrop-filter: none !important`, což přebije i inline styl vzoru.
+   Kontrola tedy přestala poznat svůj vzor a brána padla, místo aby
+   hlásila nález. Vzor musí být dvojice, kterou to pravidlo NECHOŘE,
+   jinak negativní kontrola měří něco, co už v aplikaci neexistuje.
+   .q-dialog v .dock dnes nese sklo v obou a kontrola ho pozná. */
 const KONTROLA = () => {
   const host = document.createElement('div');
   host.id = 'brana-skle-vzor';
   host.style.cssText = 'position:fixed;left:-99999px;top:0;width:300px;height:200px';
   host.innerHTML = '<div class="dock" id="vz-dock" style="backdrop-filter:blur(4px)">'
-    + '<div class="q-nabidka" id="vz-menu" style="backdrop-filter:blur(4px)">menu</div>'
+    + '<div class="q-dialog" id="vz-menu" style="backdrop-filter:blur(4px)">menu</div>'
     + '</div>'
     + '<div class="q-btn" id="vz-tichy">bez skla</div>';
   document.body.appendChild(host);

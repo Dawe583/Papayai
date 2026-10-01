@@ -8,6 +8,8 @@ commit nevznikl. Všechna čísla, která nejsou citace, jsou naměřená 28. z�
 (`skin-den`, `skin-noc`) a obě varianty povrchu (`plochy` bez skla, `plochy`
 plus `liquid`). Měřicí skripty ležely v `/tmp`, v repozitáři není nic.
 
+> Každé číslo v tomhle plánu je z 28. září 2026, když je uvedeno bez jiného data. Opravy po tomto dni mají své vlastní datum a zůstávají ve větě vedle staršího údaje, aby šlo poznat, kde se plán rozešel s kódem. Když se měří znovu, je zapiš nové číslo s novým datem a staré nech být.
+
 Jedna výjimka z `skill://papayai-pomlcky`: citace z Apple jsou slovo od slova
 a obsahují vlastní pomlčky, včetně U+2014. Vlastní text tohoto dokumentu je bez
 nich. `python3 preview/_pomlcky.py docs/apple-plans/05-accessibility.md` proto
@@ -491,68 +493,92 @@ dostupný název. **HIG to neřeší.**
 
 ### 3.1 Přehled: co v CSS je a co chybí
 
-Přítomnost preference dotazů v `preview/`, stav 28. září 2026:
+Přítomnost preference dotazů v `preview/`. Řádky psané 28. září 2026 jsou
+opravené 1. října 2026 podle příkazu
+`grep -rn "^@media (prefers-\|^@media (forced-colors" preview/*.css`, který
+dává **22 bloků ve 12 souborech**. Jediný blok mimo CSS je
+`preview/screens/36-prehled.html:98` a najde ho
+`grep -rn "@media (prefers-\|@media (forced-colors" preview/screens/*.html`.
+Započítány jsou skutečné bloky, ne zmínky v komentářích. Dva řádky
+`preview/etalon.css:1738-1739` jsou citace v komentáři, ne bloky, a první
+příkaz proto začíná na začátku řádku, aby je nechytil. Proto je `app.css`
+v seznamu chybějících, přestože slovo `prefers-reduced-transparency` na
+`radku 398` obsahuje.
 
-| Dotaz | Soubory, které ho mají | Soubory, které mu chybí |
+| Dotaz | Bloky, které ho mají | Soubory, které mu chybí |
 | --- | --- | --- |
-| `prefers-reduced-motion` | `etalon.css:1460`, `neu.css:304`, `console.css:357`, `surface.css:342`, `premium.css:203`, `design-system.css:330`, `chart-design.css:221`, `screens/36-prehled.html:98` | `app.css` (2 882 radku, 1 `@keyframes`, 10 `animation:`), `pohyb.css` (3 496 radku, 51 `@keyframes`, 64 `animation:`), `liquid-vrstva.css` (278 radku, 0 animaci), `povel.css`, `tabulka.css` |
-| `prefers-reduced-transparency` | `etalon.css:1415`, `liquid-vrstva.css:227`, `povel.css:294`, `tabulka.css:407` | `neu.css`, `surface.css`, `premium.css`, `console.css`, `app.css`, `pohyb.css`, `design-system.css`, `chart-design.css` |
-| `prefers-contrast` | `liquid-vrstva.css:257`, `neu.css:313`, `premium.css:214` | `etalon.css` (8 759 radku, hlavni soubor tokenu), `app.css`, `pohyb.css`, `console.css`, `surface.css`, `povel.css`, `tabulka.css`, `design-system.css`, `chart-design.css`, `seo-public.css` |
-| `forced-colors` | `etalon.css:1431`, `povel.css:307`, `tabulka.css:416`, `premium.css:218`, `seo-public.css:40` | `liquid-vrstva.css`, `neu.css`, `app.css`, `pohyb.css`, `console.css`, `surface.css`, `design-system.css`, `chart-design.css` |
+| `prefers-reduced-motion` | `etalon.css:1501`, `pohyb.css:3593`, `surface.css:391`, `console.css:467`, `neu.css:443`, `premium.css:213`, `design-system.css:507`, `chart-design.css:221`, `screens/36-prehled.html:98` | `app.css` (3 001 radku, 1 `@keyframes`, 10 `animation:`), `povel.css`, `tabulka.css`, `knihovna.css`, `grafy.css`, `liquid-vrstva.css` |
+| `prefers-reduced-transparency` | `etalon.css:1436`, `liquid-vrstva.css:315`, `povel.css:294`, `tabulka.css:407` | `surface.css`, `app.css`, `pohyb.css`, `premium.css`, `console.css`, `design-system.css`, `chart-design.css`, `knihovna.css` |
+| `prefers-contrast` | `etalon.css:1457`, `liquid-vrstva.css:409`, `neu.css:454`, `premium.css:224` | `app.css`, `pohyb.css`, `console.css`, `surface.css`, `povel.css`, `tabulka.css`, `chart-design.css`, `design-system.css`, `knihovna.css`, `seo-public.css` |
+| `forced-colors` | `etalon.css:1472`, `liquid-vrstva.css:377`, `povel.css:307`, `tabulka.css:416`, `premium.css:228`, `seo-public.css:40` | `neu.css`, `app.css`, `pohyb.css`, `console.css`, `surface.css`, `design-system.css`, `chart-design.css`, `knihovna.css` |
 
 Co jednotlive bloky dnes skutečně dělají:
 
-- `preview/etalon.css:1415-1430`, `prefers-reduced-transparency`: `.material`,
+- `preview/etalon.css:1436-1455`, `prefers-reduced-transparency`: `.material`,
   `.app .dock`, `.q-dialog`, `.sheet.on`, `.q-karta`, `.deska-bok`,
   `.stats .stat` dostanou `background: var(--material-plna)`,
   `backdrop-filter: none` a zhasnou `::before` i `::after`.
-- `preview/etalon.css:1431-1448`, `forced-colors`: tytez prvky dostanou
+- `preview/etalon.css:1457-1470`, `prefers-contrast`: jen `.material`,
+  `.app .dock`, `body .q-dialog` a `.sheet.on`, tytez tri kroky, ale bez
+  `.q-karta`, `.deska-bok` a `.stats .stat`.
+- `preview/etalon.css:1472-1489`, `forced-colors`: prvky dostanou
   `background: Canvas`, `color: CanvasText`, `border: 1px solid CanvasText`.
-- `preview/etalon.css:1460-1466`, `prefers-reduced-motion`: zastavi pět
-  animovaných pseudo-prvku, mezi nimi obe aurory.
-- `preview/liquid-vrstva.css:227-251`, `prefers-reduced-transparency`:
-  `body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty, .volic,
+- `preview/etalon.css:1501-1508`, `prefers-reduced-motion`: zastavi pět
+  animovaných pseudo-prvku, mezi nimi obě aurory.
+- `preview/liquid-vrstva.css:315-340`, `prefers-reduced-transparency`:
+  `body:is(.skin-den,.skin-noc).liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty, .volic,
   .q-fab, .q-nabidka, .povel-deska)` plus `.console-toolbar`, `.crm-toolbar`
   a `.view > .screen :is(.dock, .q-fab)` dostanou `var(--material-plna)
   !important` a `backdrop-filter: none !important`. Ram zůstává schválně,
-  viz komentar na `preview/liquid-vrstva.css:249-250`.
-- `preview/liquid-vrstva.css:257-277`, `prefers-contrast`: totez plus
-  `border-color: var(--lg-text-secondary) !important`.
-- `preview/neu.css:304`, `prefers-reduced-motion`: vypíná `transition` na
+  viz komentář na `preview/liquid-vrstva.css:338-339`.
+- `preview/liquid-vrstva.css:377-400`, `forced-colors`: stejní nosiči, navíc
+  `border: 1px solid CanvasText !important`.
+- `preview/liquid-vrstva.css:409-435`, `prefers-contrast`: stejní nosiči,
+  navíc `border-color: var(--lg-text-plny) !important`.
+- `preview/neu.css:443`, `prefers-reduced-motion`: vypíná `transition` na
   `.neu-btn`, `.q-btn`, `.pill`, `.neu-btn-primary`.
-- `preview/neu.css:313-318`, `prefers-contrast`: `.neu-btn`,
-  `.neu-btn-primary`, `.neu-input`, `.neu-toggle` dostanou
-  `outline: 1px solid var(--neu-ink-3)`.
-- `preview/console.css:357-359`, `prefers-reduced-motion`: `.console-layout *`,
+- `preview/neu.css:454-459`, `prefers-contrast`: `.neu-btn`,
+  `.neu-btn-primary`, `.neu-input` a `.neu-toggle` dostanou
+  `outline: 1px solid var(--mat-label-3)`, ne `--neu-ink-3`.
+- `preview/console.css:467-469`, `prefers-reduced-motion`: `.console-layout *`,
   `.console-toolbar *`, `.menu-znak` bez přechodu a bez animace.
-- `preview/surface.css:342-346`, `prefers-reduced-motion`: plášť přes
-  `body.plochy *` nastavuje `animation-duration: .01ms`,
+- `preview/pohyb.css:3593-3606`, `prefers-reduced-motion`: podlasek na všech
+  `body *`, `::before` i `::after`, s výjimkou `.q-prubeh-cteni`.
+- `preview/surface.css:391-395`, `prefers-reduced-motion`: plášť přes
+  `body:is(.skin-den,.skin-noc) *` nastavuje `animation-duration: .01ms`,
   `animation-iteration-count: 1`, `transition-duration: .01ms`,
   `scroll-behavior: auto`.
-- `preview/premium.css:203-213`, `prefers-reduced-motion`: `--fx-*` tokeny na
+- `preview/premium.css:213-223`, `prefers-reduced-motion`: `--fx-*` tokeny na
   `.01ms`, `--fx-hover-y: 0px`, `scroll-behavior: auto`.
-- `preview/premium.css:214-217`, `prefers-contrast`: `--fx-hairline:
+- `preview/premium.css:224-227`, `prefers-contrast`: `--fx-hairline:
   currentColor` a `border-width: 2px` na `button, input, textarea, select,
   summary, [role=button]`.
-- `preview/premium.css:218-224`, `forced-colors`: `filter: none` a
+- `preview/premium.css:228-235`, `forced-colors`: `filter: none` a
   `background-image: none` na vsem.
 - `preview/povel.css:294-306` a `preview/tabulka.css:407-415`,
   `prefers-reduced-transparency`: `.povel-deska` a hlavičky přilepené tabulky.
 - `preview/povel.css:307` a `preview/tabulka.css:416`, `forced-colors`:
   totez do `Canvas`.
-- `preview/design-system.css:330` a `preview/chart-design.css:221`,
+- `preview/design-system.css:507` a `preview/chart-design.css:221`,
   `prefers-reduced-motion`: `.lg-loading`, `.lg-empty`, `.lg-error` a
   `.kresba`, `.graf-legenda`, `.bars`.
 - `preview/seo-public.css:40`, `forced-colors`: `border: 1px solid CanvasText`.
 - `preview/screens/36-prehled.html:98-105`, `prefers-reduced-motion`:
   prehledove dlazdice a tlačítka.
 
-`preview/app.css` a `preview/pohyb.css` nemaji **žádný** preference dotaz. Ne
-sirku, ne pruhlednost, ne kontrast, ne vynucené barvy. V `pohyb.css` je
-pritom 51 `@keyframes` a 64 zapisu `animation:`, tedy nejvetsi zasoba pohybu
-v repu, a ani jeden z nich nemá vlastní odpoved na `prefers-reduced-motion`.
-Dnes to překrývá plášť v `preview/surface.css:342-346`, ale jen pro
-`body.plochy`.
+`preview/app.css` nemá **žádný** preference dotaz. Ne sirku, ne pruhlednost,
+ne kontrast, ne vynucené barvy. `preview/pohyb.css` ho má, a má ho od 30.
+září 2026: `@media (prefers-reduced-motion: reduce)` na `pohyb.css:3593-3606`
+podlaskem zastaví `animation-duration`, `animation-delay`,
+`animation-iteration-count` i obě doby přechodů, s výjimkou
+`.q-prubeh-cteni`, kterému `@supports (animation-timeline: scroll())` na
+`:3603-3605` vrátí `animation-duration: auto`. Je to vlastní odpověď
+souboru, ne pojistka za plášť. V `pohyb.css` je pritom 52 `@keyframes` a 66
+zápisů `animation:`, tedy největší zásoba pohybu v repu.
+`preview/surface.css:391-395` má vlastní `@media (prefers-reduced-motion:
+reduce)` a stojí na `body:is(.skin-den,.skin-noc) *`, ne na `body.plochy *`.
+Dnes tedy oba soubory odpovídají samy za sebe a plášť už není jediné místo,
+kde se pohyb zastavuje.
 
 ### 3.2 `prefers-reduced-motion`: stav je lepší, než se dříve psalo
 
@@ -577,14 +603,21 @@ nastaveni:
   pole**. Něteče nic.
 - `getComputedStyle('.screen', '::before').animationName` je pořád
   `aurora-rotace`, ale `animationDuration` je `1e-05s` a
-  `animationIterationCount` je `1`. Je to `preview/surface.css:342-346`, který
-  přes `body.plochy *` nastavi `animation-duration: .01ms` a
-  `animation-iteration-count: 1`.
+  `animationIterationCount` je `1`. Dnes to není jedno místo, ale dvě:
+  `preview/surface.css:391-395` přes `body:is(.skin-den,.skin-noc) *` a
+  `preview/pohyb.css:3593-3606` přes `body *`. Oba nastavují
+  `animation-duration: .01ms` a `animation-iteration-count: 1`.
 - `getComputedStyle('.dock', '::before').animationName` je `none`.
 
-**Zaver:** tahle vetev je hotova a je merena. Výhrada je organizacni. Plast
-v `preview/surface.css:342-346` funguje, dokud nekdo neprida animaci mimo
-`body.plochy`, a plan na to nemá pojistku. Viz 4.4.
+**Zaver:** tahle vetev je hotova a je merena. To, co tu chybelo, pojistka
+do vlastního souboru, je v repu od 30. září 2026 v
+`preview/pohyb.css:3593-3606`. Viz 4.4.
+
+Pozor na citaci výš: tři řádky v `docs/20-upgrade.md:317` ukazují na
+`preview/surface.css:342-345`, `preview/neu.css:304` a
+`preview/console.css:357-359`. Dnes v těchto místech žádný
+`prefers-reduced-motion` není, plášť je na `surface.css:391`. Citace je
+verzita, ta věta v `docs/20-upgrade.md` se musí opravit jinde.
 
 ### 3.3 Snížená průhlednost a zvýšený kontrast: sklo funguje, vynucené barvy ne
 
@@ -599,18 +632,26 @@ zapnute, obrazovka s dockem. Mereno na `.view.on .dock`:
 | **`forced-colors: active`** | **`rgba(255, 255, 255, 0.6)`** | **`blur(24px) saturate(1.6)`** | `1px rgb(0, 0, 0)` |
 | všechny tři dohromady | `rgb(255, 255, 255)` | `none` | `1px rgb(0, 0, 0)` |
 
-**Nález 3.3a.** Pod samotnym `forced-colors: active` si sklo drží pruhlednost
-`alpha 0.6` i rozostreni `blur(24px) saturate(1.6)`. `preview/etalon.css:1431`
-to má vyresene pro `.app .dock`, ale `preview/liquid-vrstva.css` nemá žádný
-blok `forced-colors` vubec, takze v kombinaci `body.plochy.liquid` +
-`forced-colors` vyhrává skleněná vrstva. Apple (`materials#Liquid-Glass`) váže
-podobu materialu na přístupnostní nastaveni; tady zůstává pruhledne a
-rozostrene.
+**Nález 3.3a, opravený 1. října 2026.** Pod samotnym `forced-colors: active`
+si sklo drželo pruhlednost `alpha 0.6` i rozostreni
+`blur(24px) saturate(1.6)`. To je stav z 28. září 2026 a dnes už neplatí.
+`preview/liquid-vrstva.css:377-400` má `@media (forced-colors: active)`, který
+na osmi skleněných nosičích přepíše `background` na
+`var(--material-plna)`, zruší `-webkit-backdrop-filter` i `backdrop-filter` a
+hradí `1px solid CanvasText`. `preview/etalon.css:1472-1489` má totéž pro
+`.material`, `.app .dock`, `body .q-dialog` a `.sheet.on`, a navíc
+`color: CanvasText`. Nález se z plánu vyřaduje jako hotový.
 
-**Nález 3.3b.** `prefers-contrast: more` meni jen hranici, ne text. Ve všech
-čtyřech pripadech zůstává `color` na `.view.on .dock` `rgb(243, 246, 249)`,
-tedy totez. Apple (`accessibility#Vision`) zada, aby při zapnutém Increase
-Contrast byla zajištěná **vyssi barevna sada**, ne jen silnější obrys.
+**Nález 3.3b, opravený 1. října 2026.** Tvrzení "mění jen hranici, ne text"
+bylo 28. září 2026 pravdivé a dnes je jen z poloviny. Dnes existují dva
+bloky `prefers-contrast: more`: `preview/etalon.css:1457-1470`, který
+zesiluje skleněné plochy, a `preview/liquid-vrstva.css:409-435`, který
+kromě hranice `border-color` přepisuje i výplň `--mat-*` na `--material-plna`
+a vypíná rozostrení. Barvu textu a symbolů ale ani jeden z nich nemění:
+`--lg-text-primary` se v obou kuzích nepřepisuje, takže `.view.on .dock`
+ponechává `color` na `rgb(243, 246, 249)`. Apple (`accessibility#Vision`)
+zadá, aby při zapnutém Increase Contrast byla zajištěná **vyssi barevna
+sada**, ne jen silnější obrys, a ta chybí dál.
 
 ### 3.4 Text na skle: kontrast naměřený, ale pravidlo Apple neplatí
 
@@ -648,9 +689,15 @@ riziko popisuje primo:
 > translucent, can help people retain their context by providing a visible
 > reminder of the content that's in the background.
 
-Dnes neexistuje žádná měřicí laťka, která by text na skle merila **nad
-skutečným obsahem**. `preview/vzhled-test.js:111-117` meri jen vlastnosti
-skla v prázdné appce, ne poměr textu na skle.
+Věta "neexistuje žádná měřicí laťka" platila 28. září 2026 a dnes už ne.
+`preview/vzhled-test.js` dnes rozbalí snímek PNG v Node (`dekodujPng()`),
+bere dva snímky téhož výřezu, jeden s viditelnou tuší a jeden se skrytou,
+glyfy jsou pixely, které se mezi nimi liší, a podkladem je výřez ze snímku
+se skrytou tuší. Laťka je 4,5:1 a je zdůvodněná citací
+`accessibility#Vision` "Up to 17 pts All 4.5:1" (`preview/vzhled-test.js:100-114`).
+Stejná laťka se používá i pro `prefers-reduced-transparency` a
+`prefers-contrast` na doku a na plováku (`preview/vzhled-test.js:490-514`,
+`:738-759`). Měření tedy existuje a běží na živé appce, ne na prázdné.
 
 **Nález 3.4b.** Papayaino zvyseny kontrast na skle neprepina barvu symbolu ani
 textu (`color#Liquid-Glass-color`):
@@ -816,18 +863,23 @@ To je jedina měřicí laťka na dotykove cíle v repu a plati jen pro
 
 > Dnešní implementace respektuje `prefers-reduced-motion: reduce`
 
-a `index.html` v koreni nese:
+a `index.html` v koreni dnes nese:
 
 ```
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ```
 
-`user-scalable=no` a `maximum-scale=1` znamenaji, že cteni obrazovka i
-zvednute prstem pismo vypnout neda. `preview/accessibility-nasucho.cjs:30` to
-nereseno jako povinnost:
+Zápis v `preview/build.py:1660`. `user-scalable=no` ani `maximum-scale=1` v
+repu nejsou. To byl stav 28. září 2026; rozhodnutí D16
+(`docs/rebuild/decisions.md:278-282`) je uvolnilo a `preview/app.css:28-35`
+to popisuje slovy "PŘIBLÍŽENÍ UŽ NENÍ ZAKÁZANÉ". Záměna je i v braně,
+`preview/accessibility-nasucho.cjs:51-54` dnes tvrdí opak toho, co tu
+stálo 28. září:
 
 ```
-assert.match(r.meta,/maximum-scale=1/);assert.match(r.meta,/user-scalable=no/);
+assert.doesNotMatch(r.meta,/user-scalable\s*=\s*no/i);
+const strop=/maximum-scale\s*=\s*([\d.]+)/.exec(r.meta);
+if(strop)assert.ok(Number(strop[1])>=2,'maximum-scale must leave room for 200 percent, measured: '+strop[1]);
 ```
 
 Apple (`accessibility#Vision`) tady necha volbu, ale rve o ni:
@@ -835,11 +887,13 @@ Apple (`accessibility#Vision`) tady necha volbu, ale rve o ni:
 > Ideally, give people the option to enlarge text by at least 200 percent (or
 > 140 percent in watchOS apps).
 
-**Nález 3.8a.** Zamek prevraceni je v prime s Apple (`touch-action: pan-x pan-y`
-na `html` a `body`, branou overene na `accessibility-nasucho.cjs:31`) a
-zamek pristupnosti s nimi. Oba zamykaji stejnou věc z ruznych duodu a dnes
-zastupuji jedno druhe. To je rozporna zadání, ne chyba, která se da opravit
-jednim prepnutim.
+**Nález 3.8a, zastaralý.** Tvrzení "oba zamykaji stejnou věc" bylo 28. září
+2026 pravdivé a dnes neplatí. `touch-action: pan-x pan-y` je z `html`
+odebrany, dvouprstovy `touchmove` v `preview/app.js:2213-2216` se propousti
+(`if (e.touches && e.touches.length > 1) return;`) a zamek ve viewportu
+neni. Z obou zámků nezůstal ani jeden. Co zůstalo, je priznaná mez
+`preview/etalon.css:250`: rám appky stoji v bodech, takze pri hodne
+zvetsenem pismu pise ven z plochy.
 
 **Nález 3.8b.** Rozvrzeni na 200 % pisma vydrzi. Měřeno Playwright,
 `html { font-size: 32px }` proti vychozimu 16 px, 9 obrazovek, obě kuze:
@@ -874,19 +928,35 @@ nesahá, soubory bran se nesahá.
 
 | Soubor | Co se mení | Proc (citace) | Riziko |
 | --- | --- | --- | --- |
-| `preview/liquid-vrstva.css` | Pridat blok `forced-colors: active` vedle `prefers-reduced-transparency` na radku 227, který sklenenou vrstvu nuluje (`--material-plna`, `backdrop-filter: none`) a da ji plnou hranici. Dnes chybi (3.3a) | `materials#Liquid-Glass`: "turn on accessibility settings that reduce transparency or increase contrast in the interface" | Nizky. Vetsina uzivatelu sem nechodí, coz je vlastne vada. `preview/vzhled-test.js:109-117` to nezkousi |
-| `preview/liquid-vrstva.css` | V bloku `prefers-contrast` na radku 257 pridat přepis barevnych tokenu textu a symbolu, nejen `border-color`. Dnes meni jen hranici (3.3b) | `color#Liquid-Glass-color`: "By default, symbols and text on these elements follow a monochromatic color scheme, becoming darker when the underlying content is light, and lighter when it's dark" | Stredni. Zmena barvy popisku docku je videt. `preview/liquid-zapnuti.cjs` meri `dockFill` a `dockBlur`, ne barvu pisma, takze spadne spis jina brana |
-| `preview/etalon.css` | Doplnit `prefers-contrast: more` vedle `prefers-reduced-transparency` na radku 1415, pro `--sk-hrana`, `--rule-d` a `--neu-ink-3`. Dnes chybi, a je to hlavni soubor tokenu (8 759 radku) | `accessibility#Vision`: "ensure it at least provides a higher contrast color scheme when the system setting Increase Contrast is turned on" | Vysoky. Tokeny zivaji v desitkach souboru, zvysena hrana je vizualni zmena v cele appce. `preview/check.js` meri kontrast na galerii, který by zvysena hrana mohla posunout |
-| `preview/pohyb.css` | Doplnit `prefers-reduced-motion: reduce` na 51 `@keyframes` a 64 `animation:`, které dnes spolehaji na plášť v `preview/surface.css:342` | `accessibility#Cognitive`: "ensure your app or game responds by reducing automatic and repetitive animations, including zooming, scaling, and peripheral motion" | Stredni. Duplikace toho, co plášť uz dělá, ale pojistka proti animaci mimo `body.plochy`. `preview/kompozice-motion-test.cjs:31` vyzaduje, ze se reveal skutečně rozehraje, takze blok nesmi lezet na ceste, kudy jde ten transform |
+| `preview/liquid-vrstva.css` | V bloku `prefers-contrast` na `radku 409-435` pridat přepis barevnych tokenu textu a symbolu, nejen `border-color` a výplně `--mat-*` (3.3b) | `color#Liquid-Glass-color`: "By default, symbols and text on these elements follow a monochromatic color scheme, becoming darker when the underlying content is light, and lighter when it's dark" | Stredni. Zmena barvy popisku docku je videt. `preview/liquid-zapnuti.cjs` meri `dockFill` a `dockBlur`, ne barvu pisma, takze spadne spis jina brana |
+| `preview/etalon.css` | Rozsirit blok `prefers-contrast: more` z `radku 1457-1470` na `--sk-hrana`, `--rule-d` a `--neu-ink-3`. Dnes v bloku jsou jen skleněné plochy `.material`, `.app .dock`, `body .q-dialog` a `.sheet.on`, tokeny hran a `--neu-ink-3` chybějí. Soubor má 8 828 radku | `accessibility#Vision`: "ensure it at least provides a higher contrast color scheme when the system setting Increase Contrast is turned on" | Vysoky. Tokeny zivaji v desitkach souboru, zvysena hrana je vizualni zmena v cele appce. `preview/check.js` meri kontrast na galerii, který by zvysena hrana mohla posunout |
 | `preview/app.css` | Pridat `prefers-reduced-motion: reduce` pro 1 `@keyframes` a 10 `animation:` (3.7) | `accessibility#Cognitive`, viz vyse | Nizky, plochy 10 zapisu |
 | `preview/knihovna.css` | Prepakovat `color: #fff` na `.q-svih-akce button` na radku 4747 tak, aby pouzival token tuhu místo absolutni bílé. Dnes 1,26:1 v Noci (3.5a) | `accessibility#Vision`: "These colors have their own accessible variants that automatically adapt when people adjust their color preferences" | Nizky. Jde o jednu vlastnost na jednom selektoru. Je to ale vizualni zmena v obou kuzich, takze se musí prolozat obrazovky |
 | `preview/knihovna.css` | Dat `.q-osa-bod` a `.q-osa .q-osa-bod.uspech` a `.q-osa .q-osa-bod.varovani` (radky 2336-2337, 4844-4845) tvarovy rozdíl vedle barevneho, stejne jako v `preview/screens/24-terminy.html:392-409` | `accessibility#Vision`: "Offer visual indicators, like distinct shapes or icons, in addition to color" | Stredni. Tři stavy na ose, tvar musí byt rozlisitelny na 12 px. Osu používají `preview/moduly/40-obchod.js:656`, `:661` a `preview/moduly/72-github.js:1407`, `:1427` |
 | `preview/moduly/70-terminy.js` | Pridat druh terminu do pristupneho nazvu radku, vedle tvaroveho `tm-tecka` na radku 765-766 | `accessibility#Vision`: "Your interface doesn't rely on any single method to convey information" | Nizky. Jen atribut, žádná zmena rozvrhu. Ale text mimo `index.html` nesmi vypadat jako vymysleny zaznam, takze jmeno terminu musí byt z pole, ne z inventare |
 | `preview/moduly/73-pripojeni.js` | Dat `i.tecka` na radku 295 slovni nosic, nebo vedle nej dostat `aria-label` | `color#Inclusive-color`: "be sure to provide the same information in alternative ways" | Nizky |
-| `preview/surface.css` | Rozsirit blok `prefers-reduced-motion` na radku 342 tak, aby pokryl i stavy bez `body.plochy` | `accessibility#Vision`: "ideally, give people the option to enlarge text" (obecne o systemovych prizpusobeni) | Nizky. Sirsi selektor, stejne chovani |
-| `preview/app.css` a `index.html` | Uvolnit `maximum-scale=1` a `user-scalable=no` z viewport meta, které je v sestavenem `index.html` | `accessibility#Vision`: "Ideally, give people the option to enlarge text by at least 200 percent" | **Vysoky.** `preview/accessibility-nasucho.cjs:30` to vylozeno jako povinnost, brana spadne. Rozvrh na 200 % jiz vydrzi (3.8b), takze technicky je to hotove, ale to je zmenka rozhodnuti vlastnika, ne prace |
 | `docs/apple-design.md` | Opravit bod 4 (radky 21-22), který tvrdi 44 x 44 bez vyjimek, a doplnit druhou latku 28 x 28. Zdroj nahradit z `awesome-design-md` (radky 3-5) primou citaci z HIG | `accessibility#Mobility`: "Minimum control size ... iOS, iPadOS 44x44 pt 28x28 pt" | Ziadny, je to dokumentace |
 | `docs/20-upgrade.md` | Doplnit oddil o tom, ze `prefers-reduced-motion` existuje od vlny 11, a to písměně | `accessibility#Cognitive`, viz 3.2 | Ziadny, je to dokumentace |
+
+Čtyři řádky odsud byly vyňaty, protože jejich práce je v repu hotová a
+nesmí se psát podruhé:
+
+- `preview/liquid-vrstva.css`, blok `forced-colors: active`. Je na
+  `radku 377-400` a dělá to, co řádek sliboval (nález 3.3a).
+- `preview/pohyb.css`, `prefers-reduced-motion: reduce`. Je na
+  `radku 3593-3606` a je to podlasek na všech pěti sloupcích animace,
+  s výjimkou `.q-prubeh-cteni`, která má `animation-duration: auto`
+  v `radku 3603-3605`.
+- `preview/surface.css`, rozšíření pláště. Blok je na `radku 391-395`
+  a stojí na `body:is(.skin-den,.skin-noc) *`, tedy pokrývá i stavy bez
+  `body.plochy`. Řádek chtěl právě tohle.
+- `preview/app.css` a viewport, uvolnění přiblížení. Viewport v
+  `preview/build.py:1660` je `width=device-width, initial-scale=1,
+  viewport-fit=cover`, `maximum-scale=1` ani `user-scalable=no` v repu
+  nejsou, `touch-action: pan-x pan-y` je z `html` odebraný
+  (`preview/app.css:28-35`) a gestury v `preview/app.js:2185-2216`
+  dvouprstový touchmove propouštějí. Rozhodnutí je D16 v
+  `docs/rebuild/decisions.md:278-282`.
 
 ## 5 Které brány se rozbijí
 
@@ -894,15 +964,15 @@ nesahá, soubory bran se nesahá.
 
 | Klic brány | Soubor | Dnes hlida | Co by melo hlidat pod Apple | Spadne to |
 | --- | --- | --- | --- | --- |
-| `accessibility` | `preview/accessibility-nasucho.cjs` | Jen `prefers-reduced-motion` a zamek multi-touchu, popis na `prime/brany.js:76` rika "reduced motion and mobile zoom lock" | Krome toho take `prefers-reduced-transparency`, `prefers-contrast` a `forced-colors` na skle, laťku 28 x 28 na dotykovych cilech a kontrast 4,5:1 na textu nad sklem | Spadne na `preview/accessibility-nasucho.cjs:30`, az se uvolni `user-scalable=no` |
-| `vzhled` | `preview/vzhled-test.js` | Kontrast `--ink-3` proti `--neu-well` a `--neu-top` na radku 67-68, který není v provazani s barvou, kterou text vidi; dale `prefers-reduced-transparency` a `prefers-contrast` na doku (radky 90-118) a na FAB (radky 252-274) | Kontrast mereny na skutečně vykreslenych pixelech nad obsahem, ne na prázdné appce, a lide s textem na skle, ne jen s vlastnostmi skla (3.4a). Dnes `accessibleGlass.background` na radku 111 overuje jen `/^rgb\(/` a `filter === 'none'` | Spadne, az `prefers-contrast` změní barvu pisma na doku, protože dnes tvrdi `assert.equal(accessibleGlass.more, ...)` a `border` jednu barvu, coz zustane platit, ale brana neumí nic noveho |
+| `accessibility` | `preview/accessibility-nasucho.cjs` | Jen `prefers-reduced-motion` a zamek multi-touchu, popis na `prime/brany.js:76` rika "reduced motion and mobile zoom lock". Zákaz přiblížení už v repu není, brána tedy hlídá jen to, co zbylo, a `radku 30` je `open()`, ne tvrzení o viewportu | Krome toho take `prefers-reduced-transparency`, `prefers-contrast` a `forced-colors` na skle, laťku 28 x 28 na dotykovych cilech a kontrast 4,5:1 na textu nad sklem | Nespadne na uvolnění `user-scalable=no`, to je hotovo. Spadne až při prvním zvýšení kontrastu na skle |
+| `vzhled` | `preview/vzhled-test.js` | Kontrast `--ink-3` proti `--neu-well` a `--neu-top` na radku 67-68; `prefers-reduced-transparency` a `prefers-contrast` na doku (radky 490-514) a na FAB (radky 738-759); text na skle mereny na vykreslenych pixelech, laťka 4,5:1 (`radky 100-114` a `dekodujPng()`) | Zmereni s `forced-colors` a s barvou pisma pri zvysenem kontrastu, protože dnes tvrdi `assert.equal(accessibleGlass.more, ...)` a `border` jednu barvu, coz zustane platit, ale brana neumí nic noveho (3.3b) | Spadne, az `prefers-contrast` změní barvu pisma na doku |
 | `ux-states` | `preview/ux-states-test.js --built` | ARIA a obsahove stavy, hledání, `aria-activedescendant` | Tvarovy nosic stavu vedle barvy, coz `preview/knihovna.css:2336` a `preview/screens/24-terminy.html:392-409` dělají | Nespadne, ale pokryva další cast 3.6 |
 | `control-states` | `preview/control-states-test.js` | Jedna laťka 44 px na radku 38, nad `.tichy` ve vestavěné sablone z radku 19 | Druha laťka Apple, 28 x 28, na všech ovladacich, ne na jednom vzorku. A rozestupy, protože Apple rika, ze `accessibility#Mobility`: "Consider spacing between controls as important as size" | Spadne, az se změní vyska `.tichy` pod 44 |
 | `seo` | `seo/nasucho.js` | SEO bez site a bez modelu, popis na `prime/brany.js:159` | Nic, k pristupnosti se nevztahuje. Na rozdíl od `seo-public` (`preview/seo-public.css:40`) nemá vynucené barvy | Nespadne |
-| `liquid-zapnuti` | `preview/liquid-zapnuti.cjs` | Ze prepinac v Nastaveni je skutecny prepinac, ne kosmetika (popis na `prime/brany.js:114-115`) | K tomu, ze sklo zanikne i při `prefers-reduced-transparency` a při `forced-colors`, a ze volba zustane po reloadu v techto stavech. Dnes meri jen `dockBlur`, `dockFill` a `dockAlpha` v zakladnim stavu | Spadne az pridame `forced-colors` do `preview/liquid-vrstva.css`, protože brana nemá emulaci media |
+| `liquid-zapnuti` | `preview/liquid-zapnuti.cjs` | Ze prepinac v Nastaveni je skutecny prepinac, ne kosmetika (popis na `prime/brany.js:114-115`). Meri jen `dockBlur`, `dockFill` a `dockAlpha` v zakladnim stavu (radky 61-63) | K tomu, ze sklo zanikne i při `prefers-reduced-transparency` a při `forced-colors`, a ze volba zustane po reloadu v techto stavech. Bloky pro obe veteve v `preview/liquid-vrstva.css` uz existuji (radky 315 a 377), takže chybi jen emulace media v brane | Spadne, az brana umi emulovat media; pomenit CSS uz neni potreba |
 | `check` | `preview/check.js` | Kontrast textu do 24 bodu na skle a v drazce, mereny na vykreslenych pixelech, laťka 4,5:1 (`preview/check.js:1911`, `:2123`) | Další sloupec pro mereni s `forced-colors` a s `prefers-contrast`, protože laťka 4,5:1 se při zvysenem kontrastu zvedne. Bez toho brana neumí rici, jestli zvysena barevna sada vysla | Spadne při prvnim zvyseni kontrastu na galerii |
 | `projdi` | `preview/projdi.js` | Nula k oprave, nula chyb v konzoli, prazdna appka bez potizi (popis na `prime/brany.js:126`) | Nic noveho | Nespadne |
-| `kompozice-motion` | `preview/kompozice-motion-test.cjs` | Scroll-linked reveal a realne negativni ovladace, radka 31 vyzaduje `translateY(2.8px)` | To same plus overeni, že se to při `prefers-reduced-motion` nerozbehne, ale nezmizi. Dnes emulaci media vubec nepouziva | Spadne az pridame blok do `preview/pohyb.css`, pokud se dotkne adapteru |
+| `kompozice-motion` | `preview/kompozice-motion-test.cjs` | Scroll-linked reveal a realne negativni ovladace, radka 31 vyzaduje `translateY(2.8px)` | To same plus overeni, že se to při `prefers-reduced-motion` nerozbehne, ale nezmizi. Blok v `preview/pohyb.css:3593-3606` existuje; chybi jen to, že brana media neemuluje | Spadne, az brana umi emulovat media; pomenit CSS uz neni potreba |
 | `premium` | `preview/premium-nasucho.js` | Apple a premium kontrakt (`docs/apple-design.md:61`) | Zvyseny kontrast a vynucené barvy, které `preview/premium.css:214-224` uz má, ale nikdo je nemeri | Nespadne, ale chybi pokrytí |
 | `console-design` | `preview/console-design-test.js` | Konzolovy design | Kontrast textu na konzolovych plochach, kde je `preview/console.css:357-359` jedina odpoved na `prefers-reduced-motion` a žádná na ostatni tři dotazy | Nespadne |
 | `skeu`, `shoda`, `shoda-skeu`, `stul`, `mezery`, `kompozice` | `preview/skeu-test.js`, `preview/shoda.js`, `preview/stul.js`, `preview/mezery.js`, `preview/kompozice.js` | Geometrie a rozvrzeni v zakladnim stavu | Nic, pokud zustane vsechno v zakladnim stavu. Kdyby se zmenila vyska cehokoli, spadnou | Nespadnou, pokud se nemeni zakladni stav |
@@ -932,22 +1002,27 @@ Brana: `node prime/brany.js build fikce`, protože jde o text v kodu.
 Brana: `node prime/brany.js laukonen 2>&1` neexistuje, pouzije se
 `node preview/ukony-test.js`, který prochazi obrazovku Pripojeni.
 
-**Krok 5, vynucené barvy na skle, 1 soubor.**
-`preview/liquid-vrstva.css`, blok `forced-colors: active` pod radkem 227.
+**Krok 5, hotovo. Vynucené barvy na skle, 1 soubor.**
+`preview/liquid-vrstva.css:377-400`, blok `forced-colors: active` nad
+`prefers-reduced-transparency`. Existuje a nesmí se psát podruhé.
 Brana: `node prime/brany.js liquid-zapnuti` a `node prime/brany.js vzhled`.
 
 **Krok 6, barva textu na skle při zvysenem kontrastu, 1 soubor.**
-`preview/liquid-vrstva.css:257-277`.
+`preview/liquid-vrstva.css:409-435`. Blok existuje a mění `border-color` a
+výplň `--mat-*`, ale ne barvu pisma, což je zbytek nálezu 3.3b.
 Brana: `node prime/brany.js vzhled`.
 
 **Krok 7, zvyseny kontrast v hlavnim souboru tokenu, 1 soubor, nejvetsi.**
-`preview/etalon.css`, nový blok vedle radku 1415. Toto je jediny krok, který
-může rozborit vizualni základ.
+`preview/etalon.css`, blok `prefers-contrast: more` na `radku 1457-1470`
+rozsirit o `--sk-hrana`, `--rule-d` a `--neu-ink-3`. Toto je jediny krok,
+ktery muze rozborit vizualni zaklad.
 Brana: `node preview/check.js` (kontrast na galerii), `node preview/elevace.js`
 (stiny), `node preview/shoda.js --prisne --skeu` (skeuomorfi).
 
-**Krok 8, pojistka na pohyb, 2 soubory.**
-`preview/pohyb.css` a `preview/app.css`, vlastní `prefers-reduced-motion`.
+**Krok 8, pojistka na pohyb, 1 soubor z puvodních dvou.**
+`preview/pohyb.css:3593-3606` je hotovo, vlastní `prefers-reduced-motion`
+doplňuje. Zbývá `preview/app.css`, kde je 1 `@keyframes` a 10 zápisů
+`animation:` a dosud žádný preference dotaz.
 Brana: `node prime/brany.js accessibility kompozice-motion`. Pozor na
 `preview/kompozice-motion-test.cjs:31`, ten vyzaduje, ze se reveal rozbehne.
 
@@ -956,25 +1031,22 @@ Brana: `node prime/brany.js accessibility kompozice-motion`. Pozor na
 Mereni, ne zmena vzhledu.
 Brana: ta sama, plus všechny, co meri ovládání.
 
-**Krok 10, mereni kontrastu nad skutečným obsahem, 1 soubor.**
-`preview/vzhled-test.js`. Dnes meri prazdnou appku (3.4a).
+**Krok 10, hotovo. Mereni kontrastu nad skutečným obsahem.**
+`preview/vzhled-test.js` meri text na skle na vykreslenych pixelech s laťkou
+4,5:1 (`radky 100-114`, `dekodujPng()`). Zbývá rozšířit stejnou laťku na
+`forced-colors` a na barvu pisma při `prefers-contrast`.
 Brana: ta sama.
 
 **Krok 11, mereni vynucenych barev a zvyseneho kontrastu v `check.js`, 1 soubor.**
 `preview/check.js`, další sloupec.
 Brana: ta sama.
 
-**Krok 12, uvolnit `user-scalable=no`, 1 sestaveny vystup.**
-Rozhodne az vlastnik, viz 7.1.
-Brana: `node prime/brany.js accessibility build` spadne na
-`preview/accessibility-nasucho.cjs:30` a to je záměr.
 
 **Krok 13, opravit `docs/apple-design.md` a `docs/20-upgrade.md`, 2 soubory.**
 Brana: `python3 preview/_pomlcky.py docs/apple-design.md docs/20-upgrade.md`.
 
-Poradi je zamerne od nejmensiho. Krok 1 je jeden atribut, krok 12 je
-zmenka rozhodnuti, krok 7 je jediny, který sahne na vizualni základ celé
-aplikace.
+Poradi je zamerne od nejmensiho. Krok 1 je jeden atribut, krok 7 je jediny,
+ktery sahne na vizualni zaklad cele aplikace.
 
 ## 7 Rizika a otevřené otázky pro vlastníka
 

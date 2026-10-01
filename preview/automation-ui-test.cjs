@@ -9,6 +9,8 @@ const el = {dataset:{},querySelector(s){if(!slots.has(s)) slots.set(s,{dataset:{
 let navigated='';
 const E = {data:{db,pri(){},kusy:(n,s)=>n+" "+s,cislo:String,den:()=> '2026-09-19',dnes:()=>new Date()},obrazovky:{},app:{jdi:view=>{navigated=view;},rekni(){}},ucet:{adresa:()=> 'https://project.supabase.co',token:()=> 'session',klic:()=> 'anon',kdo:()=>({uid:'test-user',mail:'test@example.invalid'})}};
 const ctx = vm.createContext({window:{Etalon:E,fetch:async url=>({ok:true,json:async()=>url.endsWith('/rpc/je_nas') ? true : []})},document:{querySelector:()=>null,addEventListener(){}},console,setTimeout,clearTimeout,AbortController,URL,Date});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'esc.js'),'utf8'),ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'moduly/01-guard-odkazu.js'),'utf8'),ctx);
 const html = fs.readFileSync(path.join(__dirname,'screens/42-automation.html'),'utf8');
 for(const match of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))vm.runInContext(match[1],ctx);
 (async()=>{

@@ -35,11 +35,7 @@ window.Etalon = window.Etalon || {};
     if (z && z.cvak) { try { z.cvak(jak); } catch (e) {} }
   }
 
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   // ============================================================
   // SKÓRE

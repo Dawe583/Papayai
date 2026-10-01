@@ -111,11 +111,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Jména klientů píše uživatel a chodí i uvnitř vět ze scenar(),
       do značek se nesmí dostat syrová. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   // Vlastní kusy() odsud odešlo 21. srpna, množné číslo drží D.kusy
   // v data.js (docs/21-slovnik.md). Tvar jednotky bez čísla zůstává,

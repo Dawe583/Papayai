@@ -4,12 +4,9 @@
 
      SOUČÁSTKY Z KNIHOVNY, 20. srpna. Inbox je podle dokumentace
      nejpoužívanější obrazovka v celé appce a do dneška to byl seznam
-     řádků a nad ním velké číslo bez kontextu. Nasazeno je šest
+     řádků a nad ním velké číslo bez kontextu. Nasazeno je pět
      součástek z preview/knihovna.css:
 
-       q-odznak    počet nevyřízených sedí v rohu nadpisu. Číslo bez
-                   slova nad sebou nic neznamená, tady se čte jako
-                   Inbox tři.
        q-tabs      přepínač Já a Všichni. Do dneška to byla dvě slova
                    vedle sebe, kde stav nesl jenom kontrast tuše;
                    jezdec je vidět i koutkem oka.
@@ -22,16 +19,23 @@
        q-karta     otevřený zápis v BOKU, hlavička a pod ní celý text.
        q-toast     potvrzení hromadného zařazení s možností Zpět.
 
-     BARVA JE JEN NA DVOU MÍSTECH a obě něco znamenají: odznak s počtem
-     (akcent, protože nevyřízené jsou práce, ne chyba) a plné tlačítko
-     Potvrdit vše. Druh záznamu ani jméno člověka barvu nenesou, je to
-     kategorie, ne stav.
+     BARVA JE JEN NA JEDNOM MÍSTĚ a něco znamená: plné tlačítko
+     Potvrdit vše, akcentem, protože potvrzuje práci. Odznak s počtem
+     z hlavy odešel a s ním i druhé barvené místo. Druh záznamu ani
+     jméno člověka barvu nenesou, je to kategorie, ne stav.
 
-     POČET UŽ NENÍ HLAVNÍ ČÍSLO. Do 20. srpna tu stálo .hero, tedy T1
-     60 bodů, samo na řádku. Šedesátibodová trojka nese pořád tutéž
-     jednu informaci jako dvacetibodový odznak u slova Inbox, jenom
-     zabere pětinu obrazovky nad ohybem. Odznak je MUI Badge (Badge.js:25),
-     tedy dvacet bodů v rohu obalu.
+     POČET Z NADPISU ODEŠEL A Z HLAVY NEZBYL. Do 20. srpna tu stálo
+     .hero, tedy T1 60 bodů, samo na řádku. Do 1. října to byl
+     dvacetibodový odznak v rohu slova Inbox (MUI Badge, Badge.js:25),
+     tedy dvacet bodů v rohu obalu a dvanáct bodů odsuny, aby neseděl na
+     posledním písmenu. D32 (docs/rebuild/decisions.md:654) odznak
+     poslal na dlaždici: odznak, který nese počet nebo stav, sedí na
+     dlaždici, a nadpis obrazovky dlaždice není. Počet se čte dál, na
+     dlaždicích, kde se na něj ptát smysl má: u řádku Inboxu v hlavní
+     nabídce (ceka() na :225 kreslí odznak přes znackaModulu na :350) a
+     v dlaždici Inboxu na Přehledu (36-prehled.html:154,
+     data-p="inbox"). Hlava je teď holý název a nic dalšího, takže se
+     v ní nic nepřekrývá.
 
      KDO ZÁPIS POŘÍDIL SE KRESLÍ CELÉMU SEZNAMU, NEBO NIKOMU. Podobizna
      stojí u řádku jen tehdy, když v hromádce leží zápisy víc lidí, tedy
@@ -110,13 +114,6 @@
      a proto je psané na obě třídy. */
   .s-hromadka .q-tabs.filtr:empty { display: none; }
 
-  /* Odznak sedí v rohu obalu a přesahuje o svou polovinu ven, tedy
-     o deset bodů z dvaceti (MUI Badge.js:25). Obalem je tu slovo, ne
-     ikona, takže by těch deset bodů leželo na posledním písmenu.
-     Dvanáct bodů vpravo je odsune za text: deset na půlku odznaku a dva
-     na mezeru. Změřeno na slově INBOX v T6, kde poslední X měřilo
-     osm bodů. */
-  .s-hromadka .q-odznak > .lbl { padding-right: 12px; }
 
   /* Schované součástky. Atribut hidden schovává tím, že prohlížeč
      nastaví display: none, jenže .q-karta, .q-toast i .q-avatar mají
@@ -200,13 +197,16 @@
 
     <div class="stage">
 
-      <!-- HLAVA OBRAZOVKY: název a v jeho rohu počet. Odznak sedí v rohu
-           obalu, ne vedle něj, takže obalem je popisek sám. -->
+      <!-- HLAVA OBRAZOVKY: samotný název. Počet z ní odešel 1. října 2026
+           podle D32 (decisions.md:654-663): odznak, který nese počet
+           nebo stav, sedí na dlaždici, a nadpis obrazovky dlaždice
+           není. Nadpis byl obal odznaku a nese čtrnáct bodů odsuny,
+           aby na něj odznak nesedal; bez odznaku je ta pravidla
+           zbytečná a s ní i pravidlo na :119, které odešlo.
+           Křížení přes všechny dráhy pod ním (:170) zůstává, protože
+           hlavička je pořád první řada mřížky. -->
       <div class="mt3">
-        <span class="q-odznak">
-          <span class="lbl">Inbox</span>
-          <span class="znak akcent" data-p="pocet">3</span>
-        </span>
+        <span class="lbl">Inbox</span>
       </div>
 
       <!-- Jezdec je 80 procent šířky záložky, tedy 40 procent pásu o dvou

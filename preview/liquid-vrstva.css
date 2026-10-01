@@ -18,7 +18,7 @@
    !IMPORTANT ZMERENO, NE PREVEZENO Z PODILU RESETU.
    Tahle hlava drive rikala, ze "!important na stinu je nutnost,
    ne opatrnost", protoze "preview/pohyb.css vypina stiny na
-   body.plochy * !important" a "bezne sklo ma specificitu 0,3,1 a
+   body:is(.skin-den,.skin-noc) * !important" a "bezne sklo ma specificitu 0,3,1 a
    tuto vahu porazi". To je na vaze chybne: reset ma (0,1,0) a
    (0,3,1) je vetsi, takze reset tyto nosice neporazi vubec a
    !important u nich nestoji za boj s resetem. Stoji za neco jineho
@@ -64,7 +64,7 @@
    ------------------------------------------------------------ */
 /* ------------------------------------------------------------
    ZAPINA SE JEDNOU TRIDOU, NE PREPINACEM V TOMTO SOUBORU.
-   body.plochy je vzdy (app.js, nastavRezimy, radek 2293), takze
+   body:is(.skin-den,.skin-noc) je vzdy (app.js, nastavRezimy, radek 2293), takze
    tato vrstva ma jedinou podminku: navic .liquid. Prepinac v UI
    je ve hleve jine prace; tady je jen misto, kam se jeho trida
    nasadi. Bez .liquid je soubor ztotozneny se zemi, tedy
@@ -77,7 +77,7 @@
 /* ------------------------------------------------------------
    STROP: JEDEN REPT, NE DVA. Zde je skoro cela rezerva.
    preview/elevace.js hlida oba vzhledy zvlast, protoze materialy
-   jsou dva. Pro body.plochy plati ELEVACE_SKEU se STROP_MIMO_SKEU
+   jsou dva. Pro body:is(.skin-den,.skin-noc) plati ELEVACE_SKEU se STROP_MIMO_SKEU
    rovny 2 a podle komentare u toho cisla je tam mereny JEDEN
    recept mimo zebrik. Rezerva je tedy jedina.
 
@@ -157,8 +157,8 @@
    sklo na ovládání, "when a person activates it", tedy ve chvíli
    aktivace, ne trvale; viz druhé pravidlo pod tím. `.q-fab` je
    plovoucí tlačítko, tedy funkční vrstva, a zůstává. */
-body.plochy.liquid :is(.dock, .q-fab),
-body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+body:is(.skin-den,.skin-noc).liquid :is(.dock, .q-fab),
+body.app:is(.skin-den,.skin-noc).liquid .view > .screen :is(.dock, .q-fab) {
   background: var(--lg-regular) !important;
   border: 1px solid var(--lg-regular-label);
   box-shadow: var(--lg-shadow-md) !important;
@@ -173,7 +173,7 @@ body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
    a brála `layer` to padala i na všech dvanácti přepínačích noční
    kůže. Seznam stavů je stejný jako v bráně, aby pravidlo a měření
    nemohly říkat dvě věci. */
-body.plochy.liquid :is(.q-segmenty, .volic, .q-jezdec, .q-segment)
+body:is(.skin-den,.skin-noc).liquid :is(.q-segmenty, .volic, .q-jezdec, .q-segment)
   :is(:active, .je-stisk, .je-najeti, :focus-visible) {
   background: var(--lg-regular) !important;
   border: 1px solid var(--lg-regular-label);
@@ -184,7 +184,7 @@ body.plochy.liquid :is(.q-segmenty, .volic, .q-jezdec, .q-segment)
 
 /* Prekryvne vrstvy, kde je textu vic: menu a paleta prikazu. HIG pro
    ne doslova rika, ze patri do regular varianty. */
-body.plochy.liquid :is(.q-nabidka, .povel-deska) {
+body:is(.skin-den,.skin-noc).liquid :is(.q-nabidka, .povel-deska) {
   background: var(--lg-regular) !important;
   border: 1px solid var(--lg-regular-label);
   box-shadow: var(--lg-shadow-md) !important;
@@ -231,7 +231,7 @@ body.plochy.liquid :is(.q-nabidka, .povel-deska) {
 
    STIN ZDE NENI RECEPT. box-shadow: none neni vypocitaty stin, takze
    pocet receptu proti stropu vyse se nemeni. */
-body.plochy.liquid :is(.dock, .q-nabidka, .povel-deska, .crm-panel,
+body:is(.skin-den,.skin-noc).liquid :is(.dock, .q-nabidka, .povel-deska, .crm-panel,
                         .q-karta, .sk-plat, .deska-bok) :is(.q-nabidka) {
   background: var(--material-plna) !important;
   border: 0 !important;
@@ -245,7 +245,7 @@ body.plochy.liquid :is(.dock, .q-nabidka, .povel-deska, .crm-panel,
    prečitala, takze barva prebira z tokenu materialu. Je to
    "Help ensure legibility by using vibrant colors on top of
    materials" (HIG, color), nikoli nova barva. */
-body.plochy.liquid .q-fab {
+body:is(.skin-den,.skin-noc).liquid .q-fab {
   color: var(--lg-text-primary);
 }
 
@@ -313,24 +313,24 @@ body.plochy.liquid .q-fab {
    ne jen prepnout.
    ------------------------------------------------------------ */
 @media (prefers-reduced-transparency: reduce) {
-  body.plochy.liquid {
+  body:is(.skin-den,.skin-noc).liquid {
     --mat-ultrathin: var(--material-plna);
     --mat-thin: var(--material-plna);
     --mat-regular: var(--material-plna);
     --mat-thick: var(--material-plna);
   }
-  body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+  body:is(.skin-den,.skin-noc).liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                   .volic, .q-fab, .q-nabidka, .povel-deska) {
     background: var(--material-plna) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
+  body:is(.skin-den,.skin-noc).liquid :is(.console-toolbar, .crm-toolbar) {
     background: var(--material-plna) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+  body.app:is(.skin-den,.skin-noc).liquid .view > .screen :is(.dock, .q-fab) {
     background: var(--material-plna) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -346,7 +346,7 @@ body.plochy.liquid .q-fab {
    samotnym forced-colors: active si sklo drzelo pruhlednost
    rgba(255, 255, 255, 0.6) i rozostreni blur(24px) saturate(1.6)
    a hranici 1px rgb(0, 0, 0), protoze tenhle soubor blok
-   forced-colors nemel vubec a v kombinaci body.plochy.liquid
+   forced-colors nemel vubec a v kombinaci body:is(.skin-den,.skin-noc).liquid
    vyhrala sklena vrstva. Sklo je material a material ma v tomhle
    rezimu mit hranu, ne pruhledny film.
 
@@ -375,20 +375,20 @@ body.plochy.liquid .q-fab {
    (05-accessibility.md, 7.1). Tohle je pojistka pro cizi platformy.
    ------------------------------------------------------------ */
 @media (forced-colors: active) {
-  body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+  body:is(.skin-den,.skin-noc).liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                   .volic, .q-fab, .q-nabidka, .povel-deska) {
     background: var(--material-plna) !important;
     border: 1px solid CanvasText !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
+  body:is(.skin-den,.skin-noc).liquid :is(.console-toolbar, .crm-toolbar) {
     background: var(--material-plna) !important;
     border: 1px solid CanvasText !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+  body.app:is(.skin-den,.skin-noc).liquid .view > .screen :is(.dock, .q-fab) {
     background: var(--material-plna) !important;
     border: 1px solid CanvasText !important;
     -webkit-backdrop-filter: none !important;
@@ -407,26 +407,26 @@ body.plochy.liquid .q-fab {
    rozlisovat vrstvy, takze vsechny ctyri splynou v plnou plochu a
    rozhoduji obrysy. */
 @media (prefers-contrast: more) {
-  body.plochy.liquid {
+  body:is(.skin-den,.skin-noc).liquid {
     --mat-ultrathin: var(--material-plna);
     --mat-thin: var(--material-plna);
     --mat-regular: var(--material-plna);
     --mat-thick: var(--material-plna);
   }
-  body.plochy.liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
+  body:is(.skin-den,.skin-noc).liquid :is(.dock, .q-lista, .q-tabs, .q-segmenty,
                                   .volic, .q-fab, .q-nabidka, .povel-deska) {
     background: var(--material-plna) !important;
     border-color: var(--lg-text-plny) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body.plochy.liquid :is(.console-toolbar, .crm-toolbar) {
+  body:is(.skin-den,.skin-noc).liquid :is(.console-toolbar, .crm-toolbar) {
     background: var(--material-plna) !important;
     border-color: var(--lg-text-plny) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body.app.plochy.liquid .view > .screen :is(.dock, .q-fab) {
+  body.app:is(.skin-den,.skin-noc).liquid .view > .screen :is(.dock, .q-fab) {
     background: var(--material-plna) !important;
     border-color: var(--lg-text-plny) !important;
     -webkit-backdrop-filter: none !important;

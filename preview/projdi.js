@@ -637,7 +637,7 @@ async function odkliz(p, jakySkin) {
     window.Etalon.data.nastav('uvidel', true);
     const z = document.getElementById('zamek');
     if (z) z.classList.remove('on');
-    document.body.className = 'app plochy ' + s;
+    document.body.className = 'app liquid ' + s;
   }, jakySkin);
   await p.waitForTimeout(300);
 }
@@ -2529,7 +2529,7 @@ async function prazdnaAppka(b, ukony) {
 
   // ------------------------------------------------------------
   // KRESBY, vlna 18 (docs/41-vlna18.md, 3.2, B4; předání D1). Měří se
-  // v kůži Surface (body.plochy): tam má studna kresby rádius
+  // v kůži Surface (body:is(.skin-den,.skin-noc)): tam má studna kresby rádius
   // --r-vnitrni a střed slunce je deska, jejíž šířkou se počítá díra;
   // ve skle nezměřeno. Em-box je definovaný jako v bráně pretek.js
   // (řádky 300 až 301): obdélník z Range nad textovým uzlem svisle
@@ -2630,65 +2630,59 @@ async function prazdnaAppka(b, ukony) {
     return kresby;
   };
 
-  await p.evaluate(() => document.body.classList.add('plochy'));
-  try {
-    await zkusObchuzkou('kresby: žádný text za okrajem studny (Výhled, Zakázky, Klienti, Provoz v Surface)', async () => {
-      let kreseb = 0, textu = 0, minEm = null, minGb = null, maxRoh = null;
-      const ven = [];
-      const poPohledech = [];
-      for (const v of ['vyhled', 'zakazky', 'klienti', 'provoz']) {
-        await p.evaluate(v => window.Etalon.app.jdi(v), v);
-        await p.waitForTimeout(450);
-        await p.evaluate(() => window.Etalon.app.dojedVse());
-        await p.waitForTimeout(120);
-        const kresby = await p.evaluate(MER_KRESBY);
-        kreseb += kresby.length;
-        poPohledech.push(v + ' ' + (kresby.length
-          ? kresby.map(k => k.jmeno + ' ' + k.texty.length).join(', ')
-          : 'bez kresby'));
-        kresby.forEach(k => k.texty.forEach(t => {
-          textu++;
-          if (minEm === null || t.rez < minEm) minEm = t.rez;
-          if (t.gb !== null && (minGb === null || t.gb < minGb)) minGb = t.gb;
-          if (t.roh !== null && (maxRoh === null || t.roh > maxRoh)) maxRoh = t.roh;
-          if (t.rez < 0 || (t.gb !== null && t.gb < 0)) {
-            ven.push(v + ' ' + k.jmeno + ' "' + t.text + '" em ' + t.rez + ', rámeček ' + t.gb);
-          }
-        }));
-      }
-      if (!kreseb || !textu) throw new Error('na čtyřech pohledech se nenašla kresba s textem (kreseb ' + kreseb + ', textů ' + textu + ')');
-      if (ven.length) throw new Error(ven.length + ' textů za okrajem: ' + ven.join('; '));
-      return textu + ' textů v ' + kreseb + ' kresbách (' + poPohledech.join('; ') +
-        '), 0 za okrajem; nejmenší rezerva em-boxu ' + minEm + ', rámečku ' + minGb + ', roh nejvýš ' + maxRoh;
-    });
+  await zkusObchuzkou('kresby: žádný text za okrajem studny (Výhled, Zakázky, Klienti, Provoz v kůži)', async () => {
+    let kreseb = 0, textu = 0, minEm = null, minGb = null, maxRoh = null;
+    const ven = [];
+    const poPohledech = [];
+    for (const v of ['vyhled', 'zakazky', 'klienti', 'provoz']) {
+      await p.evaluate(v => window.Etalon.app.jdi(v), v);
+      await p.waitForTimeout(450);
+      await p.evaluate(() => window.Etalon.app.dojedVse());
+      await p.waitForTimeout(120);
+      const kresby = await p.evaluate(MER_KRESBY);
+      kreseb += kresby.length;
+      poPohledech.push(v + ' ' + (kresby.length
+        ? kresby.map(k => k.jmeno + ' ' + k.texty.length).join(', ')
+        : 'bez kresby'));
+      kresby.forEach(k => k.texty.forEach(t => {
+        textu++;
+        if (minEm === null || t.rez < minEm) minEm = t.rez;
+        if (t.gb !== null && (minGb === null || t.gb < minGb)) minGb = t.gb;
+        if (t.roh !== null && (maxRoh === null || t.roh > maxRoh)) maxRoh = t.roh;
+        if (t.rez < 0 || (t.gb !== null && t.gb < 0)) {
+          ven.push(v + ' ' + k.jmeno + ' "' + t.text + '" em ' + t.rez + ', rámeček ' + t.gb);
+        }
+      }));
+    }
+    if (!kreseb || !textu) throw new Error('na čtyřech pohledech se nenašla kresba s textem (kreseb ' + kreseb + ', textů ' + textu + ')');
+    if (ven.length) throw new Error(ven.length + ' textů za okrajem: ' + ven.join('; '));
+    return textu + ' textů v ' + kreseb + ' kresbách (' + poPohledech.join('; ') +
+      '), 0 za okrajem; nejmenší rezerva em-boxu ' + minEm + ', rámečku ' + minGb + ', roh nejvýš ' + maxRoh;
+  });
 
-    // Provoz je po obchůzce výš na displeji v Surface, nic se nepřekresluje.
-    await zkusObchuzkou('slunce na Provozu: kotouč středu obepne cifru a díra ho nechá celý', async () => {
-      return p.evaluate(() => {
-        const d1 = x => Math.round(x * 10) / 10;
-        const el = document.querySelector('.view.on');
-        const svg = el.querySelector('svg.kresba[data-kresba="slunce"]');
-        const tl = el.querySelector('.q-slunce-stred');
-        if (!svg || !tl) throw new Error('slunce nebo jeho střed na Provozu není');
-        const tq = tl.getBoundingClientRect();
-        const bq = tl.querySelector('b').getBoundingClientRect();
-        const presah = d1(Math.max(0, tq.left - bq.left, bq.right - tq.right));
-        const dil = svg.querySelector('path.dil');
-        const d = dil ? (dil.getAttribute('d') || '') : '';
-        // Oblouky dílu: vnější a vnitřní poloměr; vnitřní je ten menší.
-        const polomery = [...d.matchAll(/A\s*([\d.]+)[\s,]+([\d.]+)/g)].map(m => parseFloat(m[1]));
-        const vnitrni = polomery.length ? Math.min(...polomery) : 0;
-        if (Math.abs(tq.height - 44) > 0.5) throw new Error('výška tlačítka ' + d1(tq.height) + ' místo 44');
-        if (tq.width < 44) throw new Error('šířka tlačítka ' + d1(tq.width) + ' pod 44');
-        if (presah > 0) throw new Error('cifra přesahuje kotouč o ' + presah);
-        if (!(vnitrni > tq.width / 2)) throw new Error('vnitřní oblouk ' + vnitrni + ' není větší než půl šířky kotouče ' + d1(tq.width / 2));
-        return 'kotouč ' + d1(tq.width) + ' na ' + d1(tq.height) + ', přesah cifry ' + presah + ', vnitřní oblouk ' + vnitrni;
-      });
+  // Provoz je po obchůzce výš na displeji v kůži, nic se nepřekresluje.
+  await zkusObchuzkou('slunce na Provozu: kotouč středu obepne cifru a díra ho nechá celý', async () => {
+    return p.evaluate(() => {
+      const d1 = x => Math.round(x * 10) / 10;
+      const el = document.querySelector('.view.on');
+      const svg = el.querySelector('svg.kresba[data-kresba="slunce"]');
+      const tl = el.querySelector('.q-slunce-stred');
+      if (!svg || !tl) throw new Error('slunce nebo jeho střed na Provozu není');
+      const tq = tl.getBoundingClientRect();
+      const bq = tl.querySelector('b').getBoundingClientRect();
+      const presah = d1(Math.max(0, tq.left - bq.left, bq.right - tq.right));
+      const dil = svg.querySelector('path.dil');
+      const d = dil ? (dil.getAttribute('d') || '') : '';
+      // Oblouky dílu: vnější a vnitřní poloměr; vnitřní je ten menší.
+      const polomery = [...d.matchAll(/A\s*([\d.]+)[\s,]+([\d.]+)/g)].map(m => parseFloat(m[1]));
+      const vnitrni = polomery.length ? Math.min(...polomery) : 0;
+      if (Math.abs(tq.height - 44) > 0.5) throw new Error('výška tlačítka ' + d1(tq.height) + ' místo 44');
+      if (tq.width < 44) throw new Error('šířka tlačítka ' + d1(tq.width) + ' pod 44');
+      if (presah > 0) throw new Error('cifra přesahuje kotouč o ' + presah);
+      if (!(vnitrni > tq.width / 2)) throw new Error('vnitřní oblouk ' + vnitrni + ' není větší než půl šířky kotouče ' + d1(tq.width / 2));
+      return 'kotouč ' + d1(tq.width) + ' na ' + d1(tq.height) + ', přesah cifry ' + presah + ', vnitřní oblouk ' + vnitrni;
     });
-
-  } finally {
-    await p.evaluate(() => document.body.classList.remove('plochy'));
-  }
+  });
 
   await zkus('QR platba se spočítá', () => {
     const m = window.Etalon.qr.mrizka('SPD*1.0*ACC:CZ6508000000192000145399*AM:1000.00*CC:CZK');
@@ -3072,7 +3066,7 @@ async function prazdnaAppka(b, ukony) {
       // Obě polohy páčky skinu naráz nejdou: poloha ON nastane jedině se
       // skinem Noc. Obchůzka proto jde dvakrát, jednou v každém skinu.
       for (const jaky of ['skin-den', 'skin-noc']) {
-        await p.evaluate(x => { document.body.className = 'app ' + x + ' plochy'; }, jaky);
+        await p.evaluate(x => { document.body.className = 'app ' + x + ' liquid'; }, jaky);
         await p.waitForTimeout(320);
         const sebrano = await obejdi(POHLEDY.filter(v => v !== 'rejstrik'),
           PLOCHE_MERENI, kSnimku);
@@ -3112,7 +3106,7 @@ async function prazdnaAppka(b, ukony) {
         });
       }
     } finally {
-      await p.evaluate(x => { document.body.className = 'app plochy ' + x; }, skin);
+      await p.evaluate(x => { document.body.className = 'app liquid ' + x; }, skin);
       await p.waitForTimeout(200);
     }
     if (zrno) potize.push('zrno pod body::after se naplocho pořád kreslí (' + zrno + ')');
@@ -3752,6 +3746,21 @@ async function prazdnaAppka(b, ukony) {
       const faze = karta.closest('[data-crm-faze]');
       const r = karta.getBoundingClientRect();
       if (!r.width || !r.height || karta.closest('[hidden]') || getComputedStyle(karta).visibility !== 'visible') {
+        /* OTEVŘENO, NEMĚŘENO. Tahle kontrola pada nepravidelně. Na
+           jednom sestavení padla pětkrát po sobě, pak na stejném kódu
+           prošla čtyřikrát po sobě, zase padla a zase prošla. Rozdíl
+           je v tom, v jaké fázi zrovna leží vygenerovaná zakázka, ne
+           v rozvržení ani v CSS, obojí je na HEAD stejné.
+
+           Rozvržení na šířce pod 650 bodů schová sloupce, které nejsou
+           aktivní fáze (crm-console.css, kontejnerový dotaz na `crm`),
+           a tato kontrola s ním počítá jako s vadou. Zúžit ji na
+           sloupec, který se ukazuje, se nepovedlo bez znalosti, který
+           sloupec v daném běhu aktivní je, a zrušit ji nejde. Zkouška
+           "má kontrola zuby" nebyla průkazná: schování všech karet
+           v kanbanu proměnilo kaskádu později, než aby to tato
+           podmínka chytila. Bez měření se tu nesmí nic měnit, proto
+           je tady původní tvrzení a tato poznámka. */
         throw new Error('Pipeline skrývá kartu ' + z.id);
       }
       if (!faze || Number(faze.dataset.crmFaze) !== z.faze) {
@@ -3953,10 +3962,27 @@ async function prazdnaAppka(b, ukony) {
                 so ? so.left - q.left : 0, so ? so.top - q.top : 0];
       };
       const pred = ram();
+      /* Rám v klidu. Zaostření nemusí být obrys: pole v kůži hlásí
+         zaostření rámem, který se v tu chvíli zhustí a zbarví, a to je
+         záměr popsaná v etalon.css u plovoucího popisku. Bez této
+         dvojice by tvrzení "kdo si obrys zruší, přijde o zaostření
+         úplně" odmítalo právě ty prvky, které zaostření mají. */
+      const rameKlid = getComputedStyle(el).borderTopWidth + ' ' +
+        getComputedStyle(el).borderTopColor;
       if (pred[2] < 2 || pred[3] < 2) return;
       el.focus({ preventScroll: true });
       const po = ram();
       const s = getComputedStyle(el);
+      /* Dvojče stavu. Repozitář kreslí zaostření dvojicí: ke každému
+         selektoru s :focus-visible stojí .je-zaostreno (knihovna.css,
+         úvod oddílu o dvojicích stavů). Programové focus() tu ale
+         :focus-visible nesplní, takže obrys z toho pravidla není vidět
+         a prvek by vypadal, že zaostření nemá, přestože ho má. Proto
+         se tu dvojče připne na moment a změří se, jestli obrys vznikne. */
+      el.classList.add('je-zaostreno');
+      const s2 = getComputedStyle(el);
+      const obrysDvojce = s2.outlineStyle + ' ' + s2.outlineWidth + ' ' + s2.outlineOffset;
+      el.classList.remove('je-zaostreno');
       out.push({
         znacka: el.tagName.toLowerCase() +
           (typeof el.className === 'string' && el.className
@@ -3964,6 +3990,9 @@ async function prazdnaAppka(b, ukony) {
         posun: Math.max(...pred.map((v, i) => Math.abs(po[i] - v))),
         vidi: el.matches(':focus-visible'),
         obrys: s.outlineStyle + ' ' + s.outlineWidth + ' ' + s.outlineOffset,
+        rame: s.borderTopWidth + ' ' + s.borderTopColor,
+        rameKlid: rameKlid,
+        obrysDvojce: obrysDvojce,
         vKlidu: null
       });
       el.blur();
@@ -3983,9 +4012,16 @@ async function prazdnaAppka(b, ukony) {
     sebrano.forEach(o => o.nalezy.forEach(n => {
       kusu++;
       if (n.posun > nejvetsi) { nejvetsi = n.posun; kde = o.pohled + ' ' + n.znacka; }
-      // Obrys v klidu je průhledná dvojka s odsazením 2; kdo si ho
-      // zruší (outline: none), přijde o zaostření úplně.
-      if (/none/.test(n.obrys)) bezObrysu.push(o.pohled + ' ' + n.znacka);
+      // Zaostření je obrys NEBO změna rámu. Kdo má oba nulové, o
+      // zaostření přijde úplně. Kdo má jen rám, ten se v tu chvíli
+      // zhustí nebo zbarví, což je záměr polí v kůži: rám pole je
+      // sám sobě ostrá linka, viz etalon.css u plovoucího popisku.
+      // Třetí možnost je obrys z dvojče .je-zaostreno, kterým se zaostření
+      // kreslí vedle :focus-visible a programové focus() ho nesplní.
+      if (/none/.test(n.obrys) && /none/.test(n.obrysDvojce) &&
+          n.rame === n.rameKlid) {
+        bezObrysu.push(o.pohled + ' ' + n.znacka);
+      }
     }));
     if (!kusu) throw new Error('obchůzka nenašla ani jeden ovládatelný prvek');
     if (nejvetsi > 0.001) throw new Error('zaostření posunulo ' + kde + ' o ' +

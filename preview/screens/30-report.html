@@ -506,8 +506,8 @@
        stejně jako ve skle. Boky se rozmisťují samy a dosednou vedle
        nich, pořadí ani počet se nemění (shoda.js počítá viditelné
        součástky, ne řádky). */
-    body.plochy .view > .screen.s-report > .stage > [data-p="telo"],
-    body.plochy .view > .screen.s-report > .stage > [data-p="prazdno"] {
+    body:is(.skin-den,.skin-noc) .view > .screen.s-report > .stage > [data-p="telo"],
+    body:is(.skin-den,.skin-noc) .view > .screen.s-report > .stage > [data-p="prazdno"] {
       grid-row: 2 / span 4;
     }
   }

@@ -187,8 +187,8 @@
      Odsazení 16 bodů, ne 12: uvnitř stojí kresba i tlačítko, tedy
      ovladač u hrany, a ne jen odstavec (kresba i věta začínaly na
      hraně, změřeno vlevo 0 bodů). Šestnáct je rung ze žebříku doktríny
-     (8, 16, 24, 40, 48, 72). Za body.plochy, sklo se nehne. */
-  body.plochy .s-auto .sk-plat { padding: var(--s2); }
+     (8, 16, 24, 40, 48, 72). Za body:is(.skin-den,.skin-noc), sklo se nehne. */
+  body:is(.skin-den,.skin-noc) .s-auto .sk-plat { padding: var(--s2); }
 </style>
 
 <div class="phone">
@@ -458,11 +458,11 @@
           return x;
         }
 
-        function esc(s) {
-          return String(s === null || s === undefined ? '' : s)
-            .replace(/&/g, '&amp;').replace(/[<]/g, '&lt;')
-            .replace(/[>]/g, '&gt;').replace(/"/g, '&quot;');
-        }
+        /* Žádná vlastní esc tady. Tento skript běží při rozbalení značek,
+           tedy dřív, než se složí skript appky, a window.Etalon.esc by tu
+           ještě neexistoval. Místa, která kreslí, se proto ptají na
+           window.Etalon.esc(...) až v okamžiku kreslení. Pravidlo samo
+           stojí v preview/esc.js. */
 
         function cislo(n) {
           var d = D();
@@ -615,7 +615,7 @@
            (scaleX z levého okraje, 300 ms), svit v rohu kreslí CSS. */
         function radekNalezu(x) {
           if (!x || typeof x !== 'object') {
-            return '<div class="q-reflektor-dlazdice"><h3>' + esc(x) + '</h3>' +
+            return '<div class="q-reflektor-dlazdice"><h3>' + window.Etalon.esc(x) + '</h3>' +
               '<i class="q-reflektor-linka" aria-hidden="true"></i></div>';
           }
           // NADPIS PATŘÍ NA PRVNÍ MÍSTO. Modul 97-pravidla.js vydává
@@ -631,12 +631,12 @@
           var kam = String(x.kam || x.go || x.pohled || '');
           var jde = /^[a-z][a-z-]*$/.test(kam) &&
             !!document.querySelector('.view[data-view="' + kam + '"]');
-          var telo = '<h3>' + esc(jmeno) + '</h3>' +
-            (veta ? '<p>' + esc(veta) + '</p>' : '') +
+          var telo = '<h3>' + window.Etalon.esc(jmeno) + '</h3>' +
+            (veta ? '<p>' + window.Etalon.esc(veta) + '</p>' : '') +
             '<i class="q-reflektor-linka" aria-hidden="true"></i>';
           if (jde) {
             return '<a class="q-reflektor-dlazdice" href="#" data-go="' +
-              esc(kam) + '">' + telo + '</a>';
+              window.Etalon.esc(kam) + '">' + telo + '</a>';
           }
           return '<div class="q-reflektor-dlazdice">' + telo + '</div>';
         }
@@ -914,8 +914,8 @@
               } else {
                 cisla = cislo(r.osloveno) + ' / ' + cislo(r.odpovedi) + ' / ' + cislo(r.schuzky);
               }
-              return '<div class="row"><span class="k">' + esc(jmeno.trim() || 'Queue') +
-                '</span><span class="v tab">' + esc(cisla) + '</span></div>';
+              return '<div class="row"><span class="k">' + window.Etalon.esc(jmeno.trim() || 'Queue') +
+                '</span><span class="v tab">' + window.Etalon.esc(cisla) + '</span></div>';
             }).join(''));
           })();
 

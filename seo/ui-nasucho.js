@@ -30,6 +30,9 @@ async function overUi({ navrh, hosty, overit }) {
       zvenku: { seo: () => cteni, seoProWeb: (hash) => cteni.weby.find((w) => w.otisk === hash) || null,
         seoMeze: () => ({ strop: 14, archiv: 60 }) } } };
   const context = vm.createContext({ window, TextEncoder, Uint8Array, location: { hash: '' } });
+  // 41-seo.js si esc jen půjčuje ze sdíleného kusu, takže ho musí dostat
+  // i tenhle vm kontext, ne jen sestavená appka.
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../preview/esc.js'), 'utf8'), context);
   vm.runInContext(zdroj, context);
   const ui = window.Etalon.seoKarta;
   const katalog = require('./kontroly/katalog');

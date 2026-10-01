@@ -11,7 +11,11 @@ const { chromium } = require('playwright');
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('file://' + path.join(__dirname, 'knihovna.html'));
-    assert.equal(await page.locator('body').evaluate(e => e.classList.contains('plochy')), true);
+    const commandInputs = await page.locator('.q-prikaz-radek input').evaluateAll(inputs =>
+      inputs.map(input => input.getBoundingClientRect().height));
+    assert.ok(commandInputs.length > 0, 'Command fields must be measured');
+    assert.ok(commandInputs.every(height => height >= 44),
+      'Command fields have actual 44px targets, not only a tall wrapper: ' + commandInputs.join(','));
     assert.ok(await page.locator('.panel.skin-noc').count() > 0);
     const track = await page.locator('.q-rozsah-draha').first().evaluate(e => getComputedStyle(e, '::before').boxShadow);
     assert.notEqual(track, 'none');
@@ -19,10 +23,15 @@ const { chromium } = require('playwright');
       const label=e.getBoundingClientRect(), host=e.parentElement.getBoundingClientRect();
       return label.top >= host.top && label.bottom <= host.bottom;
     }), true, 'Textarea label stays beside its field');
+    // Přepínač materiálu na pultu. Dvě tlačítka si vyměňují aria-pressed
+    // a výplň (plny proti obrys), ale třída, kterou skript píše na tělo,
+    // dnes neslyší žádný selektor kaskády, takže kůže se nezmění. Tlačítka
+    // se proto zkouší jen jako stavový přepínač, ne jako změna vzhledu.
     await page.locator('[data-pult-material="sklo"]').click();
-    assert.equal(await page.locator('body').evaluate(e => e.classList.contains('plochy')), false);
     assert.equal(await page.locator('[data-pult-material="sklo"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('[data-pult-material="plochy"]').getAttribute('aria-pressed'), 'false');
     await page.locator('[data-pult-material="plochy"]').click();
+    assert.equal(await page.locator('[data-pult-material="plochy"]').getAttribute('aria-pressed'), 'true');
     const numbers = await page.evaluate(() => {
       const S = Etalon.soucastky;
       function field(attrs, value) {
@@ -99,6 +108,6 @@ const { chromium } = require('playwright');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     }
     assert.deepEqual(errors, []);
-    console.log('Součástky: desetinný číselník a události, FileList a omezení dropu, disabled barvy, zapuštěná dráha, oba materiály/skiny, 402/1440 prošly.');
+    console.log('Součástky: desetinný číselník a události, FileList a omezení dropu, disabled barvy, zapuštěná dráha, přepínač materiálu pultu, 402/1440 prošly.');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

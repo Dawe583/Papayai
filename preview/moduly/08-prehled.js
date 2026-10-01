@@ -47,12 +47,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (x && x.innerHTML !== kod) x.innerHTML = kod;
   }
 
-  /* Jmeno udalosti psal clovek a jde do innerHTML, takze projde myckou. */
-  function esc(x) {
-    return String(x === null || x === undefined ? '' : x)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  /* Jmeno udalosti psal clovek a jde do innerHTML, takze projde myckou.
+     Mycka je jedna na celou appku, viz preview/esc.js. */
+  var esc = window.Etalon.esc;
 
   /* Pocet do dlazdice. Nula se pise nulou, ne prazdnem: prazdne misto
      vypada jako nenacteny radek, kdeZto nula je odpoved. Dlazdice se

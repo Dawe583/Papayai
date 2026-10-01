@@ -1,8 +1,6 @@
-/* Skeuomorfni vzhled se meri samostatne: stul a projdi si nastavuji
-   body bez plochy. Tady zadny takovy prechod neni. Vsechny rozmery
-   zahrnuji i obsah pod ohybem, ne jen zrovna viditelny screenshot.
-   Spusteni: node preview/skeu-test.js (playwright z node_modules)
-   PAPAYAI_OUT meni koren buildu, SKEU_OUT adresar reportu a snimku. */
+/* Měření dodávaného vzhledu se sklem a standardními materiály.
+   Všechny rozměry zahrnují i obsah pod ohybem.
+   PAPAYAI_OUT mění kořen buildu, SKEU_OUT adresář reportu a snímků. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -213,8 +211,8 @@ function measure() {
     async function check(view, width, skin, variant) {
       current = [view, variant || 'default', width, skin].join('/');
       await page.evaluate(([v, id, s]) => {
-        document.body.classList.remove('skin-den', 'skin-noc', 'sklo');
-        document.body.classList.add('app', 'plochy', s);
+        document.body.classList.remove('skin-den', 'skin-noc');
+        document.body.classList.add('app', 'liquid', s);
         Etalon.app.jdi(v, id);
         const stage = document.querySelector('.view.on .stage');
         if (stage) stage.scrollTop = 0;
@@ -248,7 +246,7 @@ function measure() {
       assert.strictEqual(await page.locator('.view.on').getAttribute('data-view'), view, 'Navigace nedosla na pozadovanou obrazovku: ' + current);
       const measurements = await page.evaluate(measure);
       assert(!measurements.error, current + ': ' + measurements.error);
-      assert(measurements.bodyClasses.includes('plochy'), 'Hlavni vzhled se behem auditu vypnul');
+      assert(measurements.bodyClasses.includes('liquid'), 'Sklo se behem auditu vypnulo');
       assert(measurements.bodyClasses.includes(skin), 'Pozadovany skin se behem auditu zmenil');
       if (view === 'vyhled') {
         if (variant === 'open-details') assert(measurements.detailsBodyElements > 0, 'Expanded Runway body must actually enter the measurement');

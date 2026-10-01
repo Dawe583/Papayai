@@ -256,21 +256,52 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Jména klientů a texty slibů píše uživatel, takže se do značek
       nesmí dostat syrová. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  var esc = window.Etalon.esc;
+
+  /** Odchozí spojení, jehož schéma se musí potvrdit, než se pustí do
+      href nebo do location.href. Stejné schéma jako sdílená hlídka
+      adres v 01-guard-odkazu.js a zvenkuOdkaz() v app.js: přes esc() by
+      totiž prošlo javascript: i data:, protože esc() utaví jen značku,
+      ne schéma. Tady je seznam schémat záměrně krátký a je to celý jeho
+      účel. Adresa se sestaví tady z osvědčených kusů a vrátí se jen
+      tehdy, když celý řetězec začíná povoleným schématem a neobsahuje
+      řádek, který by rozbil hlavičku. Adresář vrací prázdno, ne původní
+      text, aby se chybná hodnota nikdy nedostala do atributu. */
+  function spojeniSchematem(casti, povolena) {
+    var s = String(casti || '');
+    var schema = s.slice(0, s.indexOf(':') + 1).toLowerCase();
+    if (povolena.indexOf(schema) < 0) return '';
+    if (/[\r\n]/.test(s)) return '';
+    return s;
   }
 
-  /** Adresa z cizího zdroje, tedy z radaru, z kontaktu nebo ze zálohy.
-      Do href se pustí jen jako http nebo https, stejně jako to dělá
-      odkaz() v sablony.js a zvenkuOdkaz() v app.js. Přes esc() by
-      totiž prošlo javascript: i data: a esc() utaví jen značku, ne
-      schéma. Cokoli jiného než adresa se vrací jako prázdno, ne jako
-      původní text, aby se chybná hodnota nedostala do atributu. */
-  function odkazExterni(x) {
-    if (typeof x !== 'string' || !/^https?:\/\/[^\s"'<>]+$/.test(x)) return '';
-    return x.slice(0, 300);
+  /* Adresa z cizího zdroje, tedy z radaru, z kontaktu nebo ze zálohy.
+     Tady už žádnou vlastní hlídku nemá: schéma má jedno místo, a to
+     je sdílené nářadí 01-guard-odkazu.js. Dřív tu byla lokální kopie
+     a vedle ní ještě dvě jinde; pravidlo se tak rozešlo na čtyři
+     místa a šlo opravit jen jedno. Chybí-li nářadí, adresa se do href
+     vůbec nedostane, což je správný stav, ne chyba. */
+  function ODK() { return window.Etalon.odkazy || null; }
+
+  /* E-mail, ne adresa. Do mailto: nesmí nic jiného a hlavně ne hodnota
+     s '?subject=' nebo '&bcc=' v sobě, protože by si do mailto dopisala
+     vlastní parametry.
+
+     Vzor je tu JEDEN na celý soubor a je na whitelistu, ne na
+     blacklistu. Dřív tu byly dva černé seznamy znaků a oba nechaly
+     projít '?', '&' a '=', protože to nejsou mezera ani závorka. Tedy
+     právě ty znaky, kvůli kterým se ta kontrola psala. Seznam, co
+     nepustit, se rozšiřuje, když přibude nějaký prohlížečový
+     trik; seznam, co pustit, se rozšiřuje jen, když se objeví
+     skutečný e-mail, a to je řídké.
+
+     Bez encodeURIComponent nejdou, protože zpercentuje i '@' a mailto
+     by pak nedorazil. */
+  var MAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
+
+  function mailtoPro(x) {
+    var s = String(x === null || x === undefined ? '' : x).trim();
+    return MAIL.test(s) ? 'mailto:' + s : '';
   }
 
   function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
@@ -741,7 +772,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var a = A();
     if (!a || !z) return;
     var kdo = D.jmenoKlienta(z.klient) || z.nazev;
-    a.dialog('Retainer, ' + esc(kdo),
+    a.dialog('Retainer, ' + kdo,
       z.pausal ? 'Now ' + kc(z.pausal) + ' a month' : 'How much a month, in Kč',
       function (text) {
         var castka = zPole(text);
@@ -760,7 +791,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (jeho.length === 1) { zeptejSeNaPausal(jeho[0]); return; }
     a.vyber('Which job', jeho.map(function (z) {
       return {
-        nadpis: esc(z.cislo + ' ' + z.nazev),
+        nadpis: z.cislo + ' ' + z.nazev,
         pod: z.pausal ? kc(z.pausal) + ' a month' : 'no retainer',
         id: z.id
       };
@@ -1002,7 +1033,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       (DN() ? DN().telo(k) : '') +
       '<div class="hstack between mt3">' +
       '<a class="kontaktni" data-akce="kontakt" data-id="' + esc(k.id) + '"' +
-      (k.kontakt ? ' href="mailto:' + esc(k.kontakt) + '"' : '') + '>' +
+      (function () { var m = mailtoPro(k.kontakt);
+        return m ? ' href="' + esc(m) + '"' : ''; })() +
       '<span class="lbl">Write</span>' +
       '<span class="adresa">' + esc(k.kontakt || 'Add a contact') + '</span></a>' +
       '<button class="q-btn tichy" data-akce="slib" data-id="' + esc(k.id) + '">Promise</button>' +
@@ -1666,7 +1698,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var odkaz = p(el, 'mail');
     pis(el, 'adresa', k.kontakt || 'Add a contact');
     if (!odkaz) return;
-    if (k.kontakt) odkaz.setAttribute('href', 'mailto:' + k.kontakt);
+    // Schema i tvar e-mailu ma jedno misto, mailtoPro() vyse: esc()
+    // utavi jen znamku, ne schema, takze by jim proselo i javascript:,
+    // a hodnota s '?subject=' nebo '&bcc=' v sobe by si do mailto
+    // dopisala vlastni parametry. Bez encodeURIComponent nejdou, protoze
+    // zpercentuje i '@' a mailto by pak nedorazil. Prazdno nebo
+    // nepodobne e-mailu znamenaji, ze se href vubec nenastavi a odkaz
+    // zustane neadresovatelny, stejne jako u chybejiciho kontaktu.
+    var mailHref = mailtoPro(k.kontakt);
+    if (mailHref) odkaz.setAttribute('href', mailHref);
     else odkaz.removeAttribute('href');
     odkaz.title = k.kontakt ? 'Write to ' + k.kontakt : 'No contact yet';
   }
@@ -1723,7 +1763,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var k = zKartoteky ? D.klient(zKartoteky) : klientVDetailu();
     var a = A();
     if (!k || !a) return;
-    a.vyber('Delete card ' + esc(k.jmeno), [
+    a.vyber('Delete card ' + k.jmeno, [
       { nadpis: 'Yes, delete', pod: 'jobs and proposals stay', ano: true },
       { nadpis: 'Keep', pod: 'nothing happens', ano: false }
     ], function (v) {
@@ -1905,7 +1945,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function crmEmailNahled(klientId, sablonaId, zakazkaId) {
     var a = A(), email = crmEmail(klientId, sablonaId, zakazkaId);
     if (!a || !email) return;
-    if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email.komu)) {
+    if (!mailtoPro(email.komu)) {
       rekni('Add a valid client e-mail first'); dopisKontakt(klientId); return;
     }
     var telo = a.plachta('E-mail preview', '<div class="crm-email">' +
@@ -1931,7 +1971,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var zakazky = zakazkyKlienta(klientId);
       if (v.id === 'ozvani' || !zakazky.length) { crmEmailNahled(klientId, v.id, null); return; }
       a.vyber('Choose job', zakazky.map(function (z) {
-        return { nadpis: esc(z.nazev), pod: esc(z.cislo || ''), id: z.id };
+        return { nadpis: z.nazev, pod: z.cislo || '', id: z.id };
       }), function (z) { if (z) crmEmailNahled(klientId, v.id, z.id); });
     });
   }
@@ -2327,7 +2367,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     if (n.stav === 'odeslaná') {
       var jmeno = D.jmenoKlienta(n.klient) || 'proposal';
-      a.vyber('Proposal ' + esc(jmeno), [
+      a.vyber('Proposal ' + jmeno, [
         { nadpis: 'Accepted', pod: kc(n.cena), stav: 'přijatá' },
         { nadpis: 'Rejected', pod: 'I will ask why', stav: 'odmítnutá' },
         { nadpis: 'Sent again', pod: 'silence starts today', stav: 'odeslaná' }
@@ -2396,9 +2436,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var a = A();
     if (!a) return;
     var jmeno = D.jmenoKlienta(n.klient) || 'proposal';
-    a.vyber('Accepted, ' + esc(kc(n.cena)), [
+    a.vyber('Accepted, ' + kc(n.cena), [
       { nadpis: 'Start the job',
-        pod: esc('for ' + jmeno + ', price filled in'), zaloz: true },
+        pod: 'for ' + jmeno + ', price filled in', zaloz: true },
       { nadpis: 'Just looking', pod: 'nothing happens', zaloz: false }
     ], function (v) {
       if (v.zaloz) zakazkaZNabidky(n);
@@ -2430,7 +2470,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return;
     }
     a.vyber('To whom', D.db.klienti.map(function (k) {
-      return { nadpis: esc(k.jmeno), pod: esc(k.mesto || ''), id: k.id };
+      return { nadpis: k.jmeno, pod: k.mesto || '', id: k.id };
     }), function (v) {
       a.dialog('Proposal', 'How much, in Kč', function (text) {
         var cena = zPole(text);
@@ -2853,7 +2893,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!a || !s) return;
     var volby = D.lide().map(function (c) {
       return {
-        nadpis: esc(c.jm),
+        nadpis: c.jm,
         pod: c.id === s.kdo ? 'holds it now' : (c.id === D.ja() ? 'that is me' : ''),
         kdo: c.id
       };
@@ -2871,7 +2911,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function zeptejSeNaSlib(komu, jmeno) {
     var a = A();
     if (!a) return;
-    a.dialog(jmeno ? 'Promise, ' + esc(jmeno) : 'New promise', 'What did you promise',
+    a.dialog(jmeno ? 'Promise, ' + jmeno : 'New promise', 'What did you promise',
       function (text) {
       var co = veta(text, 90);
       if (!co) { rekni('An empty promise is not one'); return; }
@@ -4128,7 +4168,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           var contactId = b.dataset.id;
           var contact = kpKontakty(argument()).find(function(c) { return c.id === contactId; });
           if (!contact || !A()) { crmChyba(el, 'This contact no longer exists. Reopen the client workspace.'); return; }
-          A().vyber('Remove contact ' + esc(contact.jmeno), [
+          A().vyber('Remove contact ' + contact.jmeno, [
             { nadpis: 'Remove contact', pod: 'The client and its work stay.', ano: true },
             { nadpis: 'Keep contact', pod: 'Return without changing anything.', ano: false }
           ], function(v) {
@@ -4355,11 +4395,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     // Adresa, odkud firma do karty přišla. Je to volný řetězec
     // z databáze a může přijít i ze zálohy, takže do href se pustí
-    // jen přes odkazExterni. Když schéma neprojde, zůstane adresa
-    // čitelná jako text bez kotvy: prázdný href by sebral kliknutí a
-    // stejně by lhal, že tam něco je.
+    // jen přes sdílenou hlídku adres (ODK().odkaz()). Když schéma
+    // neprojde, zůstane adresa čitelná jako text bez kotvy: prázdný
+    // href by sebral kliknutí a stejně by lhal, že tam něco je.
     var puvodText = veta(k.zdrojUrl, 300);
-    var puvodUrl = odkazExterni(puvodText);
+    var odk = ODK();
+    var puvodUrl = odk ? odk.odkaz(puvodText) : '';
     var puvod = puvodUrl
       ? '<a href="' + esc(puvodUrl) + '" target="_blank" rel="noopener">' +
         esc(puvodUrl) + '</a>'

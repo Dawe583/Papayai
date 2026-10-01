@@ -34,12 +34,21 @@ async function waitForPanelFaces(page) {
     // Open the cosmetic cover through its handler so keyboard inert state also clears.
     await page.evaluate(() => document.getElementById('zamek')?.click());
     await page.waitForFunction(() => !document.getElementById('zamek')?.classList.contains('on'));
-    assert(await page.evaluate(() => document.body.classList.contains('plochy')), 'Stara volba skla nesmi vratit druhy material');
+    // Tělo nese KŮŽI, ne třídu plochy. D12 odstranila `plochy` z těla
+    // a nahradila ji kůží `skin-den` a `skin-noc` (app.js, funkce kůže).
+    // Starý uložený klíč `plochy` ve volbě vzhledu zůstává, ale třídu na
+    // těle už nevrací, takže se tu netvrží, že tam je.
+    const kuzi = await page.evaluate(() => ({
+      den: document.body.classList.contains('skin-den'),
+      noc: document.body.classList.contains('skin-noc')
+    }));
+    assert(kuzi.den || kuzi.noc, 'Stara volba skla nesmi vzit kuzi plochy');
+    assert(!(kuzi.den && kuzi.noc), 'Telo nese prave jednu kuzi, ne obe');
     assert.equal(await page.locator('[data-klic="plochy"]').count(), 0, 'V appce zustal prepinac materialu');
     if (tableSurfacesOnly) {
       // Exercise the three owned source sheets without rebuilding shared output.
       // Appending them is deliberate: every production selector below starts at
-      // body.plochy and therefore still has to beat the existing Surface rules.
+      // body:is(.skin-den,.skin-noc) and therefore still has to beat the existing Surface rules.
       for (const name of ['tabulka.css', 'neu.css', 'crm-console.css']) {
         await page.addStyleTag({ content: fs.readFileSync(path.join(__dirname, name), 'utf8') });
       }
@@ -55,7 +64,7 @@ async function waitForPanelFaces(page) {
       for (const [width, height] of [[402, 874], [1024, 768], [1440, 900], [1920, 1080]]) {
         await page.setViewportSize({ width, height });
         for (const skin of ['den', 'noc']) {
-          await page.evaluate(skin => { document.body.className = 'app plochy skin-' + skin; }, skin);
+          await page.evaluate(skin => { document.body.className = 'app skin-' + skin; }, skin);
           for (const [view, selectors] of Object.entries(examples)) {
             await page.evaluate(view => Etalon.app.jdi(view), view);
             for (const selector of selectors) {
@@ -273,7 +282,7 @@ async function waitForPanelFaces(page) {
     for (const width of [402, 1024, 1440]) {
       await page.setViewportSize({ width, height: width === 402 ? 874 : (width === 1024 ? 768 : 900) });
       for (const skin of ['den', 'noc']) {
-        await page.evaluate(skin => { document.body.className = 'app plochy skin-' + skin; }, skin);
+        await page.evaluate(skin => { document.body.className = 'app skin-' + skin; }, skin);
         const views = await page.locator('.view[data-view]').evaluateAll(xs => xs.map(x => x.dataset.view).filter(x => x !== 'rejstrik'));
         assert.equal(views.length, 41, 'Root modules and internal detail views must all remain reachable');
         for (const view of views) {

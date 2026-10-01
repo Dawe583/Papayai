@@ -63,11 +63,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Texty povinností jsou psané v kódu, ale slib z nich vzniká a čte se
       zpátky ze slibů, kam se dá psát rukou. Do značek nesmí nic syrového. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   /** Texty povinností jsou psané jako pokračování věty ("kdo nasazuje
       chatboty"). Na panelu stojí samostatně, tak začínají velkým. */

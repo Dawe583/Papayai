@@ -90,11 +90,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Jména firem píše uživatel a nálezy nesou text z cizích stránek,
       do značek se nesmí dostat syrové. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   function radek(k, v, tridaV) {
     return '<div class="row"><span class="k">' + esc(k) + '</span>' +

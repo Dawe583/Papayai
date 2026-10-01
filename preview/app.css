@@ -199,7 +199,7 @@ body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
   pointer-events: none;
 }
 .app .q-zem-paprsky[hidden],
-body.plochy .q-zem-paprsky { display: none; }
+body:is(.skin-den,.skin-noc) .q-zem-paprsky { display: none; }
 
 /* Rytá čára vedená přes celou desku končí u hrany displeje, ne u okraje
    obsahu. Když okraj o bezpečnou zónu naroste, musí o tutéž zónu
@@ -549,12 +549,12 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   background: rgba(17, 24, 39, 0.24);
   transition: opacity 0.15s var(--ease-out, ease);
 }
-body.plochy .zaves.on {
+body:is(.skin-den,.skin-noc) .zaves.on {
   opacity: 1;
   transition-duration: var(--t-prichod, 0.225s);
 }
-body.plochy.skin-noc .zaves,
-body.plochy .skin-noc .zaves { background: rgba(0, 0, 0, 0.4); }
+body:is(.skin-den,.skin-noc).skin-noc .zaves,
+body:is(.skin-den,.skin-noc) .skin-noc .zaves { background: rgba(0, 0, 0, 0.4); }
 .plocha .stage {
   display: flex;
   flex-direction: column;
@@ -983,7 +983,7 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     padding: 0 10px 0 24px;
     /* Rádius tokenem, ne v bodech: osmička je --r-s skla napsaná
        číslem. Ve skle vyjde táž osmička, v kůži Surface ji přebíjí
-       body.app.plochy .dock .bok-p (--r-m) o oddíl níž. */
+       body.app:is(.skin-den,.skin-noc) .dock .bok-p (--r-m) o oddíl níž. */
     border-radius: var(--r-s);
     text-align: left;
   }
@@ -1835,7 +1835,7 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
 }
 
 /* ============================================================
-   SKEUOMORFNÍ REŽIM, ROZVRŽENÍ DESKY. body.plochy
+   SKEUOMORFNÍ REŽIM, ROZVRŽENÍ DESKY. body:is(.skin-den,.skin-noc)
 
    Tokeny a žebřík drží preview/etalon.css (oddíl DRUHÝ VZHLED),
    rodiny součástek preview/knihovna.css. Tady stojí to, co je
@@ -1846,7 +1846,7 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
    preview/pohyb.css (build.py, pořadí css, pohyb_css, app_css,
    styly_css), takže je to jediné místo, kde stačí shodná váha
    a nemusí se přidávat další. Stíny !important mají pořád, ten je
-   kvůli ".plochy * { box-shadow: none !important }" nutný odkudkoliv.
+   kvůli "body:is(.skin-den,.skin-noc) * { box-shadow: none !important }" nutný odkudkoliv.
 
    ÚROVEŇ KAŽDÉ NÁDOBY ROZVRŽENÍ, A PROČ PRÁVĚ TA
 
@@ -1897,7 +1897,7 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
    svítících pláten 0, getComputedStyle display "none" a
    getBoundingClientRect 0 na 0 bodů, tedy v kůži Surface
    nekreslí ani bod a kontrast desek ani textu snížit nemůže. Drží to
-   pravidlo "body.plochy .q-zem-paprsky { display: none }" v oddílu
+   pravidlo "body:is(.skin-den,.skin-noc) .q-zem-paprsky { display: none }" v oddílu
    PAPRSKY POD ZEMÍ výš; důvod je tam popsaný (zem tu má jeden kužel
    světla, dvanáct pohyblivých pruhů by z jednoho světla udělalo
    dvanáct).
@@ -1911,14 +1911,14 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
 
    Plochu skupin a mřížky rozcestníku sází etalon.css, oddíl PLOCHA
    SKUPINY; bok ji nedostává vůbec, důvod je tamtéž. */
-body.plochy .stats .stat {
+body:is(.skin-den,.skin-noc) .stats .stat {
   background-image: none;
   box-shadow: none !important;
 }
 /* Tlačítko modulu je průhledný obal se semantikou (screens/02-nabidka.html),
    kresbu nese .q-polozka uvnitř. Kdyby si obal vzal materiál, ležely by
    na sobě dvě plochy a mřížka by měla dvojitou hranu. */
-body.plochy .mod {
+body:is(.skin-den,.skin-noc) .mod {
   background-image: none;
   box-shadow: none !important;
 }
@@ -1928,12 +1928,12 @@ body.plochy .mod {
    bere lesk přes barvu a ne bílý materiál; kdyby zbělela, splynula by
    s deskou pod sebou. Zámek je celoobrazovková vrstva, takže vrh
    nepotřebuje vůbec: nemá nad čím ležet. */
-body.plochy .hlaska {
+body:is(.skin-den,.skin-noc) .hlaska {
   background-image: var(--sk-lesk-barva);
   box-shadow: var(--sk-3) !important;
 }
 
-/* HLÁŠKA MUSÍ BÝT NAD PLACHTOU A NAD ZÁVĚSEM. body.plochy
+/* HLÁŠKA MUSÍ BÝT NAD PLACHTOU A NAD ZÁVĚSEM. body:is(.skin-den,.skin-noc)
 
    Věta výš říká "nad vším", jenže rejstřík vrstev v tomhle souboru ji
    drží na 40, a to je POD závěsem (44) i pod vysouvací plochou (45).
@@ -1956,11 +1956,11 @@ body.plochy .hlaska {
    sonner (toast nad dialogem) i MUI Snackbar. Změřeno po opravě:
    telefon 12,11:1 a stůl 10,96:1 i s otevřenou plochou.
 
-   SKLO SE NEHNE ANI O BOD: pravidlo nese body.plochy, mimo něj zůstává
+   SKLO SE NEHNE ANI O BOD: pravidlo nese body:is(.skin-den,.skin-noc), mimo něj zůstává
    40. Že stejné pořadí potřebuje i sklo, stojí v hlášení jako nález
    pro dráhu, která sklo vlastní; tady se sklo měnit nesmí. */
-body.plochy .hlaska { z-index: 46; }
-body.plochy .zamek {
+body:is(.skin-den,.skin-noc) .hlaska { z-index: 46; }
+body:is(.skin-den,.skin-noc) .zamek {
   background-color: var(--sk-zem);
   background-image: var(--sk-zem-lesk);
   box-shadow: none !important;
@@ -1981,11 +1981,11 @@ body.plochy .zamek {
    stupeň 2 na černé kartě znamená bílé zkosení u horní hrany, tedy
    přesně tu odlesklou hranu, jakou má skutečná plastová klapka.
    Mezera mezi klapkami (.flap.gap) nic nekreslí, tak nic nedostane. */
-body.plochy .flap { box-shadow: var(--sk-2) !important; }
-body.plochy .flap.gap { box-shadow: none !important; }
+body:is(.skin-den,.skin-noc) .flap { box-shadow: var(--sk-2) !important; }
+body:is(.skin-den,.skin-noc) .flap.gap { box-shadow: none !important; }
 
 /* ============================================================
-   VZDUCH KOLEM PLOCHY NA TELEFONU. body.plochy, do 899,98 px
+   VZDUCH KOLEM PLOCHY NA TELEFONU. body:is(.skin-den,.skin-noc), do 899,98 px
 
    Ve skle nemá seznam ani bok vrh, takže nevadilo, že okraj displeje
    drží .screen (výplň 16) a .stage s overflow-x: clip začíná přesně
@@ -2010,21 +2010,21 @@ body.plochy .flap.gap { box-shadow: none !important; }
 
    VÁHA. .app .view .screen.s-zapis > .stage (screens/10-zapis.html)
    sází padding-left z var(--stul-l), který pod 900 px neexistuje,
-   takže by se na Zápisu odsazení propadlo na nulu; body.app.plochy
+   takže by se na Zápisu odsazení propadlo na nulu; body.app:is(.skin-den,.skin-noc)
    s pěti třídami (0,5,1) tuhle čtyřtřídovou sestavu (0,4,0) přebíjí.
 
    Zdroj: taste-skill S1 (stín patří ke tvaru, ne k jeho ořezu)
    a doktrína vzduchu s2 = 16 od hrany displeje (docs/03-design.md).
    ============================================================ */
 @media (max-width: 899.98px) {
-  body.app.plochy .view > .screen {
+  body.app:is(.skin-den,.skin-noc) .view > .screen {
     padding-left: 0;
     padding-right: 0;
   }
-  body.app.plochy .view > .screen > .stage {
+  body.app:is(.skin-den,.skin-noc) .view > .screen > .stage {
     padding-left: calc(var(--pad-x) + var(--sa-l));
     padding-right: calc(var(--pad-x) + var(--sa-r));
-    /* ZAOSTŘENÝ PRVEK NESMÍ SKONČIT POD LIŠTOU. body.plochy, telefon
+    /* ZAOSTŘENÝ PRVEK NESMÍ SKONČIT POD LIŠTOU. body:is(.skin-den,.skin-noc), telefon
 
        Lišta je na telefonu plovoucí deska (position: absolute,
        z-index 3, 370 na 76 bodů na 16,784 při okně 402 na 874)
@@ -2053,7 +2053,7 @@ body.plochy .flap.gap { box-shadow: none !important; }
        v jiném mediálním dotazu a bez lišty; kdyby se sdílely, vypnutí
        jedné by tiše vyplo druhou.
 
-       SKLO SE NEHNE ANI O BOD: pravidlo nese body.app.plochy. Že
+       SKLO SE NEHNE ANI O BOD: pravidlo nese body.app:is(.skin-den,.skin-noc). Že
        stejnou rolovací výplň potřebuje i sklo, stojí v hlášení jako
        nález pro dráhu, která sklo vlastní.
        Zdroj: vkus H2 (zásah a zaměření musí být vidět) a WCAG 2.4.11
@@ -2071,7 +2071,7 @@ body.plochy .flap.gap { box-shadow: none !important; }
   }
 
   /* ===== LIŠTA SE ZVEDLA O 10 BODŮ, ABY JÍ DISPLEJ NEUSEKL VRH =====
-     body.plochy, telefon
+     body:is(.skin-den,.skin-noc), telefon
 
      NAMĚŘENO PŘED OPRAVOU (sestavená appka, Playwright, 402 na 874,
      Den i Noc, kůže plochy): deska lišty 370 na 76 na souřadnici
@@ -2103,17 +2103,17 @@ body.plochy .flap.gap { box-shadow: none !important; }
      obrazovce telefonu; 32 v žebříku rozestupů vůbec není. Zbylých
      19 procent hloubky je přiznaná cena.
 
-     PROČ JEN body.plochy. Vrh --sk-3 má jenom kůže Surface; sklo má
+     PROČ JEN body:is(.skin-den,.skin-noc). Vrh --sk-3 má jenom kůže Surface; sklo má
      pod lištou vlastní kresbu a smlouva materiálu zakazuje hnout se
      sklem byť o bod. Že by týž vzduch slušel i sklu, je nález pro
      dráhu, která sklo vlastní, ne důvod ho tady přepsat.
      Zdroj: vkus S1 (stín patří ke tvaru, ne k jeho ořezu). */
-  body.app.plochy .view > .screen > .dock {
+  body.app:is(.skin-den,.skin-noc) .view > .screen > .dock {
     bottom: calc(24px + var(--sa-b));
   }
 }
 
-/* BOK JE SLOUPEC, NE KARTA. body.plochy
+/* BOK JE SLOUPEC, NE KARTA. body:is(.skin-den,.skin-noc)
 
    etalon.css u řádku 1148 (pozůstatek plochého režimu z vlny 12) dává
    v tomhle režimu :is(.q-karta, .deska-bok, .stats .stat) plnou bílou
@@ -2132,11 +2132,11 @@ body.plochy .flap.gap { box-shadow: none !important; }
    za ním). Až etalon řádek 1148 opraví, tohle nic nepřebíjí a jen
    drží průhlednost, aby se výplň nevrátila pod jiným jménem.
    Zdroj: taste-skill V3 (žádná karta v kartě, sloupec není karta). */
-body.app.plochy .view > .screen > .stage > .deska-bok:not(.q-karta) { background-color: transparent; }
-body.app.plochy .stats .stat { background-color: transparent; }
+body.app:is(.skin-den,.skin-noc) .view > .screen > .stage > .deska-bok:not(.q-karta) { background-color: transparent; }
+body.app:is(.skin-den,.skin-noc) .stats .stat { background-color: transparent; }
 
 @media (min-width: 900px) {
-  /* KARTA V ROLI BOKU MĚŘÍ TOLIK, KOLIK MÁ OBSAHU. body.plochy, stůl
+  /* KARTA V ROLI BOKU MĚŘÍ TOLIK, KOLIK MÁ OBSAHU. body:is(.skin-den,.skin-noc), stůl
 
      Mřížka roztahuje položky na výšku řady (align-self: normal se
      u mřížky chová jako stretch) a nad 858 bodech výřezu to u čtyř
@@ -2167,17 +2167,17 @@ body.app.plochy .stats .stat { background-color: transparent; }
 
      Váha: druhý selektor opakuje :has(...) ze společné spodní hrany,
      protože ta váží 0,10,1 a prostý (0,6,1) by ji nepřebil. */
-  body.app.plochy .view > .screen > .stage > .q-karta.deska-bok,
-  body.app.plochy .view > .screen > .stage:has(> .deska-bok ~ .deska-bok ~ .deska-bok ~ .deska-bok)
+  body.app:is(.skin-den,.skin-noc) .view > .screen > .stage > .q-karta.deska-bok,
+  body.app:is(.skin-den,.skin-noc) .view > .screen > .stage:has(> .deska-bok ~ .deska-bok ~ .deska-bok ~ .deska-bok)
     > .q-karta.deska-bok {
     align-self: start;
     height: max-content;
   }
-  body.app.plochy .view > .screen > .stage > :is(.list, .q-seznam, .q-karta, .q-harmonika, .mods) {
+  body.app:is(.skin-den,.skin-noc) .view > .screen > .stage > :is(.list, .q-seznam, .q-karta, .q-harmonika, .mods) {
     align-self: start;
   }
 
-  /* ZPĚT JE HLAVA PŘES CELOU DESKU, NE PRVNÍ ŘÁDEK ČELA. body.plochy, stůl
+  /* ZPĚT JE HLAVA PŘES CELOU DESKU, NE PRVNÍ ŘÁDEK ČELA. body:is(.skin-den,.skin-noc), stůl
 
      Řádek mřížky sdílí ČELO a BOK, takže tlačítko Zpět o 44 bodech
      dostalo řadu vysokou jako první bok: Zakázka na 1440 back b 92,
@@ -2194,12 +2194,12 @@ body.app.plochy .stats .stat { background-color: transparent; }
      733,3), aby zastínění při najetí nebylo pruh přes celou desku;
      výška 44 zůstává, tedy cíl dotyku i tvar součástky beze změny.
      Zdroj: taste-skill H3 (rozměry nesmí skákat) a H2 (cíl 44). */
-  body.app.plochy .view > .screen > .stage > .back:first-child {
+  body.app:is(.skin-den,.skin-noc) .view > .screen > .stage > .back:first-child {
     grid-column: 1 / -1;
     justify-self: start;
   }
 
-  /* DNO DESKY MÁ TOLIK VZDUCHU JAKO STRANY. body.plochy, stůl
+  /* DNO DESKY MÁ TOLIK VZDUCHU JAKO STRANY. body:is(.skin-den,.skin-noc), stůl
 
      Po odrolování na konec zbývalo pod posledním blokem 24 bodů
      (rozpěrka ::after 24, nebo padding-bottom s3 na plochách s bokem),
@@ -2210,16 +2210,16 @@ body.app.plochy .stats .stat { background-color: transparent; }
      souboru, takže vyhrává pořadím.
      Zdroj: doktrína s5 = 48 (docs/03-design.md), Kokonut UI (stejný
      vzduch na všech stranách rámu). */
-  body.app.plochy .view > .screen > .stage { padding-bottom: var(--s5); }
-  body.app.plochy .view > .screen > .stage::after { display: none; }
+  body.app:is(.skin-den,.skin-noc) .view > .screen > .stage { padding-bottom: var(--s5); }
+  body.app:is(.skin-den,.skin-noc) .view > .screen > .stage::after { display: none; }
 }
 
 /* ============================================================
-   OPRAVÁŘ, KOLO 1 (2. ZÁŘÍ 2026). body.plochy, stůl od 900 px
+   OPRAVÁŘ, KOLO 1 (2. ZÁŘÍ 2026). body:is(.skin-den,.skin-noc), stůl od 900 px
 
    Nálezy kritiků nad rozvržením desky v kůži plochy, každý před
    opravou přeměřený (Playwright, 1440 na 900 a 1920 na 900). Sklo se
-   nehne: každý selektor nese body.plochy. Váhy: body.app.plochy
+   nehne: každý selektor nese body:is(.skin-den,.skin-noc). Váhy: body.app:is(.skin-den,.skin-noc)
    .view > .screen > .stage > X je 0,5,1 a stojí za oddílem výš
    v tomtéž souboru, takže vyhrává pořadím tam, kde je váha stejná.
    ============================================================ */
@@ -2242,8 +2242,8 @@ body.app.plochy .stats .stat { background-color: transparent; }
    dávka 24 zůstává: 24 nad čárou plus 0 pod ní bylo 24, teď je 24
    z okraje toho, co po čáře následuje. Bez mediálního dotazu, aby
    jedna věc měla jednu pravdu na obou zařízeních. */
-body.app.plochy .view > .screen > .stage > .rule.bleed { display: none; }
-body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s3); }
+body.app:is(.skin-den,.skin-noc) .view > .screen > .stage > .rule.bleed { display: none; }
+body.app:is(.skin-den,.skin-noc) .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s3); }
 
 @media (min-width: 900px) {
   /* OBSAH BOKU STOJÍ NA HRANĚ SLOUPCE (nález 18, střední). Bloky ČELA
@@ -2253,7 +2253,7 @@ body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s
      neviditelná; v kůži jsou to tři zuby na jedné svislici: Cash 1440
      hrany 288 (6 bloků), 304 (2), 683 (5). Dráha bez výplně, karta
      v roli boku si výplň nechává (je to karta). */
-  body.app.plochy .view > .screen > .stage > .deska-bok:not(.q-karta) {
+  body.app:is(.skin-den,.skin-noc) .view > .screen > .stage > .deska-bok:not(.q-karta) {
     padding-left: 0;
     padding-right: 0;
   }
@@ -2264,8 +2264,8 @@ body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s
      jsou plné. Sloupce se dopočítají ze šířky: čtyři na 733 (1440),
      tři na 622 (1920). Dlaždice zůstává 177 nejméně, tedy nezmenšená
      součástka (doktrína: na stole víc sloupců, ne větší kusy). */
-  body.app.plochy .s-nabidka .stage > .mods,
-  body.app.plochy .s-nabidka .stage > .celo-tok > .mods {
+  body.app:is(.skin-den,.skin-noc) .s-nabidka .stage > .mods,
+  body.app:is(.skin-den,.skin-noc) .s-nabidka .stage > .celo-tok > .mods {
     grid-template-columns: repeat(auto-fill, minmax(177px, 1fr));
     width: 100%;
   }
@@ -2282,7 +2282,7 @@ body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s
      deska v zavřeném stavu koukala zespodu do okna. Šířka 640 je
      ČELO na 1440 (564) plus dvě výplně 24 a 28; na užším okně 90 vw.
      Úchyt se schová: na stole se plocha netahá prstem. */
-  body.plochy .sheet.plocha {
+  body:is(.skin-den,.skin-noc) .sheet.plocha {
     inset: 0;
     margin: auto;
     width: min(640px, 90vw);
@@ -2298,23 +2298,23 @@ body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s
     border-radius: var(--r-sklo);
     overflow: hidden;
   }
-  body.plochy .sheet.plocha:not(.on) { transform: translate3d(0, 100vh, 0); }
-  body.plochy .sheet.plocha .stage {
+  body:is(.skin-den,.skin-noc) .sheet.plocha:not(.on) { transform: translate3d(0, 100vh, 0); }
+  body:is(.skin-den,.skin-noc) .sheet.plocha .stage {
     height: auto;
     max-height: 80vh;
     padding: var(--s3) var(--s3) var(--s3);
   }
-  body.plochy .sheet.plocha .uchyt { display: none; }
+  body:is(.skin-den,.skin-noc) .sheet.plocha .uchyt { display: none; }
 }
 
 /* ============================================================
-   OPRAVÁŘ, KOLO 2 (2. ZÁŘÍ 2026). body.plochy, stůl od 900 px
+   OPRAVÁŘ, KOLO 2 (2. ZÁŘÍ 2026). body:is(.skin-den,.skin-noc), stůl od 900 px
 
    VZDUCH LIŠTY SE PŘESTĚHOVAL, VRÁTIL SE DO console.css. Tahle oprava
    od 2. září 2026 stála tady a nikdy se nevykreslila. Důvod byl
    specificita, ne záměr: tohle pravidlo má čtyři třídy a jeden prvek,
    zatímco pravidlo, které lištu popisovalo v preview/console.css, má
-   pět tříd a dva prvky, tedy body.app.plochy .view > .screen > .dock.
+   pět tříd a dva prvky, tedy body.app:is(.skin-den,.skin-noc) .view > .screen > .dock.
    Kaskáda tohle rozhodne bez ohledu na pořadí a soubory se skládají v
    pořadí etalon, knihovna, tabulka, povel, grafy, pohyb, app,
    design-system, surface, neu, liquid, console (preview/build.py).
@@ -2349,7 +2349,7 @@ body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s
      neopraveno v hlášení: 24 řádků po 40 je 960 a s hlavou a patou
      1110 proti 840 bodům obsahu lišty na 900, pata Record, Skin, Menu
      by sjela pod okno; 30 bodů drží laťku WCAG 2.5.8 (24). */
-  body.app.plochy .dock .bok-p { border-radius: var(--r-m); }
+  body.app:is(.skin-den,.skin-noc) .dock .bok-p { border-radius: var(--r-m); }
 }
 
 /* ============================================================
@@ -2380,10 +2380,10 @@ body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s
   scroll-padding-inline: 16px;
 }
 
-/* ŘÁDKY PATY BOKU V KŮŽI SURFACE. body.plochy, stůl od 900 px.
+/* ŘÁDKY PATY BOKU V KŮŽI SURFACE. body:is(.skin-den,.skin-noc), stůl od 900 px.
    Oba řádky jsou ovladače, tedy stupeň 2 žebříku (--sk-2, plast
    ovladače --sk-ovladac) s vlasovou linkou uvnitř receptu, s !important
-   kvůli ".plochy * { box-shadow: none !important }" v pohyb.css, váha
+   kvůli "body:is(.skin-den,.skin-noc) * { box-shadow: none !important }" v pohyb.css, váha
    0,4,1 nad 0,3,1 knihovna.css (.q-btn.obrys tam stín nemá schválně,
    je to textová akce; tady je to řádek lišty s klávesou, tedy předmět
    jako Command Button z Kokonut UI). Najetí jen pod hover: hover:
@@ -2392,8 +2392,8 @@ body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s
    (--sk-hrana) jde pryč, hranu nese linka receptu. Nabídka účtu je
    plovoucí chrome, tedy --sk-3 na --sk-plat jako lišta. */
 @media (min-width: 900px) {
-  body.plochy .dock .bok-povel,
-  body.plochy .dock .q-ucet-spoust.q-karta {
+  body:is(.skin-den,.skin-noc) .dock .bok-povel,
+  body:is(.skin-den,.skin-noc) .dock .q-ucet-spoust.q-karta {
     border-color: transparent;
     background-color: var(--panel-a);
     background-image: var(--sk-ovladac);
@@ -2409,27 +2409,27 @@ body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s
     transition: transform var(--t-stisk, 0.08s) var(--ease-inout, ease),
                 background-color var(--t-stav, 0.15s) var(--ease-out, ease);
   }
-  body.plochy .dock .bok-povel:is(.stisk, :active),
-  body.plochy .dock .q-ucet-spoust:is(.stisk, :active) {
+  body:is(.skin-den,.skin-noc) .dock .bok-povel:is(.stisk, :active),
+  body:is(.skin-den,.skin-noc) .dock .q-ucet-spoust:is(.stisk, :active) {
     background-image: var(--sk-ovladac-najeti);
     box-shadow: var(--sk-s) !important;
     transform: translateY(1px);
   }
-  body.plochy .dock .q-ucet-nabidka {
+  body:is(.skin-den,.skin-noc) .dock .q-ucet-nabidka {
     background-color: var(--panel-a);
     background-image: var(--sk-plat);
     box-shadow: var(--sk-3) !important;
   }
   @media (hover: hover) and (pointer: fine) {
-    body.plochy .dock .bok-povel:hover,
-    body.plochy .dock .q-ucet-spoust:hover {
+    body:is(.skin-den,.skin-noc) .dock .bok-povel:hover,
+    body:is(.skin-den,.skin-noc) .dock .q-ucet-spoust:hover {
       background-image: var(--sk-ovladac-najeti);
     }
   }
 }
 
 /* ============================================================
-   VLNA 17, KOSTRA: SKUPINA MÁ HLAVU A DESKU. body.plochy
+   VLNA 17, KOSTRA: SKUPINA MÁ HLAVU A DESKU. body:is(.skin-den,.skin-noc)
 
    Davidovo zadání, doslova: "snáz se dělat neviditelné vizuálně rohy
    všeho ... a aplikace vypadala co nejvíce úhledně a ne tak
@@ -2506,7 +2506,7 @@ body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s
    .q-karta-hlava) a druhá hlava nad ní by byly dvě hlavy na jedné
    desce.
 
-   SKLO SE NEHNE ANI O BOD: každý selektor nese body.plochy.
+   SKLO SE NEHNE ANI O BOD: každý selektor nese body:is(.skin-den,.skin-noc).
    Zdroj: uiverse.io/elements?search=skeuomorphism (deska s ryté
    hlavou nese 19 z 53 součástek se štítkem skeuomorphism),
    doktrína rozestupů a taste-skill V3.
@@ -2544,7 +2544,7 @@ body.app.plochy .view > .screen > .stage > .rule.bleed + * { margin-top: var(--s
    zůstal na svislici řádků pod ní (shoda.js měří šířku, ne rám).
    Tři pravidla (plát, prázdno, osamělý řádek) nesla tentýž zápis
    třikrát; teď je jednou, sourozence vybírá :is() se třemi :has(). */
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+body:is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
   .drawer, .dock, .sheet, .q-dialog, .material) *):is(
   :has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka)):not(:has(+
@@ -2569,7 +2569,7 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
    HORNÍ RÁM NA NULE (K7): rám plátu z etalonu (border 1 bod) by pod
    hlavou kreslil vlasovou linku, kterou hlava schválně nemá; boční
    rámy obou kusů na sebe navazují a horní rám nese jen hlava. */
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+body:is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
   .drawer, .dock, .sheet, .q-dialog, .material) *)
   + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka) {
@@ -2592,7 +2592,7 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
    v barvě plochy: dole na hlavě spodní čtvrtina líce, nahoře na těle
    barva plátu. Kryje jen řádku švu, obvodové linky po stranách
    zůstávají, jak je nese každý plát. Cíl K7: poměr na švu 1,00. */
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+body:is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
   .drawer, .dock, .sheet, .q-dialog, .material) *):is(
   :has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka)):not(:has(+
@@ -2601,7 +2601,7 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
   :has(+ .q-polozka)) {
   position: relative;
 }
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+body:is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
   .drawer, .dock, .sheet, .q-dialog, .material) *):is(
   :has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka)):not(:has(+
@@ -2619,21 +2619,21 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
   background-position: 0 100%;
   pointer-events: none;
 }
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+body:is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
   .drawer, .dock, .sheet, .q-dialog, .material) *)
   + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka),
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+body:is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
   .drawer, .dock, .sheet, .q-dialog, .material) *)
   + .prazdno + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout) {
   position: relative;
 }
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+body:is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
   .drawer, .dock, .sheet, .q-dialog, .material) *)
   + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka)::before,
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+body:is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .crm-panel, .sk-plat, .neu-card, .deska-bok, .tb-okno,
   .drawer, .dock, .sheet, .q-dialog, .material) *)
   + .prazdno + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout)::before {
@@ -2670,7 +2670,7 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
    NIC, tedy o obdélníku kolem ničeho. Tenhle prvek naopak obsah má,
    a to ten nejdůležitější: značku modulu, nadpis a větu, co dělat
    dál. */
-body.plochy .prazdno:not(:is(.list, .q-seznam, .q-harmonika, .mods,
+body:is(.skin-den,.skin-noc) .prazdno:not(:is(.list, .q-seznam, .q-harmonika, .mods,
   .q-callout, .q-karta, .drawer, .stats) *) {
   padding: var(--s3) 12px;
   border-radius: var(--r-l);
@@ -2683,7 +2683,7 @@ body.plochy .prazdno:not(:is(.list, .q-seznam, .q-harmonika, .mods,
    tělo. Horní rám nula z téhož důvodu jako u plátu (K7): prázdno na
    zemi nese rám z etalonu (oddíl PRÁZDNO NA ZEMI) a pod hlavou by
    kreslil linku navíc. */
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+body:is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
   + .prazdno:not(:is(.list, .q-seznam, .q-harmonika, .mods, .q-callout, .q-karta, .drawer, .stats) *) {
   margin-top: 0;
@@ -2693,7 +2693,7 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
 }
 
 /* ============================================================
-   SVISLÝ RYTMUS NA JEDNU DÁVKU. body.plochy
+   SVISLÝ RYTMUS NA JEDNU DÁVKU. body:is(.skin-den,.skin-noc)
 
    Sonda mimo repozitář, táž jako výš (40 obrazovek krát dvě šířky),
    změřila mezeru MEZI SOUSEDNÍMI DESKAMI, tedy mezi plátem a tím, co
@@ -2732,15 +2732,15 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
    jedna dávka mezi boky. Naměřeno na Klientech 402: mezera mezi
    deskou OVERDUE a hlavou ATTENTION 68 bodů před, 24 po.
    ============================================================ */
-body.plochy :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta,
+body:is(.skin-den,.skin-noc) :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta,
   .prazdno):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta,
   .drawer, .dock, .sheet, .q-dialog, .material) *)
   + :not(.hlaska, .zamek, .zaves, .dock, .sheet, .q-dialog, .material) {
   margin-top: var(--s3);
 }
-body.plochy .deska-bok:not(.q-karta) { padding-top: 0; padding-bottom: 0; }
+body:is(.skin-den,.skin-noc) .deska-bok:not(.q-karta) { padding-top: 0; padding-bottom: 0; }
 @media (max-width: 899.98px) {
-  body.plochy .view > .screen > .stage > .deska-bok + .deska-bok { margin-top: var(--s3); }
+  body:is(.skin-den,.skin-noc) .view > .screen > .stage > .deska-bok + .deska-bok { margin-top: var(--s3); }
 }
 
 /* HLAVA SKUPINY PŘESKOČÍ SCHOVANÉHO SOUROZENCE. Fragmenty sázejí
@@ -2753,7 +2753,7 @@ body.plochy .deska-bok:not(.q-karta) { padding-top: 0; padding-bottom: 0; }
    Jeden schovaný sourozenec se proto přeskakuje. Že se obě větve
    nevykreslí naráz, drží fragment: je to jedno místo se dvěma
    stavy, ne dvě skupiny. */
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+body:is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
   + .prazdno + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout) {
   margin-top: 0;
@@ -2772,7 +2772,7 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
    (etalon.css, "plocha v ploše se ruší"), venku si ho bere sám.
    Vrh stupeň 1 jako plát, ne stupeň 2: je to plocha se skupinou,
    ne klávesa. */
-body.plochy .q-polozka:not(:is(.list, .q-seznam, .q-harmonika, .mods, .q-callout,
+body:is(.skin-den,.skin-noc) .q-polozka:not(:is(.list, .q-seznam, .q-harmonika, .mods, .q-callout,
   .q-karta, .drawer, .stats, .dock, .sheet, .q-dialog, .material) *) {
   /* Rám plátu (K7): týž zápis jako plát v etalonu, aby osamělý řádek
      nebyl jediná deska appky bez tloušťky. Odsazení řádku si etalon
@@ -2787,7 +2787,7 @@ body.plochy .q-polozka:not(:is(.list, .q-seznam, .q-harmonika, .mods, .q-callout
   box-shadow: var(--sk-1) !important;
 }
 /* Hlavu nad osamělým řádkem dává pravidlo HLAVA SKUPINY (třetí :has). */
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+body:is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
   + .q-polozka:not(:is(.list, .q-seznam, .q-harmonika, .mods, .q-callout, .q-karta,
   .drawer, .stats, .dock, .sheet, .q-dialog, .material) *) {
@@ -2860,13 +2860,13 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
    pod nimi nikdy nestojí nadpis skupiny. Selektory nesmí vnořovat
    :has() do :has() (Chromium takový selektor zahodí celý, ověřeno
    CSS.supports, scratchpad/wf/D3), proto jsou obě podoby .pair
-   vypsané zvlášť. Sklo se nehne: každý selektor nese body.plochy. */
-body.plochy :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero), .hstack.deska-hlava:has(> .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+   vypsané zvlášť. Sklo se nehne: každý selektor nese body:is(.skin-den,.skin-noc). */
+body:is(.skin-den,.skin-noc) :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero), .hstack.deska-hlava:has(> .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
   .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) {
   position: relative;
   isolation: isolate;
 }
-body.plochy :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero), .hstack.deska-hlava:has(> .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+body:is(.skin-den,.skin-noc) :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero), .hstack.deska-hlava:has(> .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
   .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *)::before {
   content: '';
   position: absolute;
@@ -2882,30 +2882,30 @@ body.plochy :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero), 
   box-shadow: var(--sk-1) !important;
   pointer-events: none;
 }
-body.plochy .hstack.deska-hlava:has(> .hero):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+body:is(.skin-den,.skin-noc) .hstack.deska-hlava:has(> .hero):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
   .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) {
   padding: 12px;
 }
-body.plochy :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+body:is(.skin-den,.skin-noc) :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
   .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) {
   padding: 0 0 12px;
 }
-body.plochy :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+body:is(.skin-den,.skin-noc) :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
   .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) > .lbl {
   margin: var(--sk-ram-plat-w) var(--sk-ram-plat-w) 0;
   padding: var(--s1) calc(12px - var(--sk-ram-plat-w));
   border-radius: calc(var(--r-l) - var(--sk-ram-plat-w)) calc(var(--r-l) - var(--sk-ram-plat-w)) 0 0;
   background-image: var(--sk-lic-plat);
 }
-body.plochy :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+body:is(.skin-den,.skin-noc) :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
   .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) > .lbl + :is(.hero, .hstack) {
   padding: 0 12px;
 }
-body.plochy :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero), .hstack.deska-hlava:has(> .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+body:is(.skin-den,.skin-noc) :is(.pair:has(> .lbl + .hero), .pair:has(> .lbl + .hstack > .hero), .hstack.deska-hlava:has(> .hero)):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
   .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) .hero {
   margin-bottom: 0;
 }
-body.plochy .pair:has(> .lbl + .hstack > .hero):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
+body:is(.skin-den,.skin-noc) .pair:has(> .lbl + .hstack > .hero):not(:is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-karta, .sk-plat,
   .graf-host, .hp-cesta, .q-kolotoc, .drawer, .dock, .sheet, .q-dialog, .material) *) .graf-host:not(.kresba-roluje) {
   background-color: transparent;
   background-image: none;
@@ -2914,7 +2914,7 @@ body.plochy .pair:has(> .lbl + .hstack > .hero):not(:is(.list, .q-seznam, .q-har
 }
 
 /* ============================================================
-   PLOVOUCÍ CHROME NESE NEJVYŠŠÍ STUPEŇ. body.plochy
+   PLOVOUCÍ CHROME NESE NEJVYŠŠÍ STUPEŇ. body:is(.skin-den,.skin-noc)
 
    Plachta i dialog mají v etalon.css --sk-4 s odůvodněním "Dialog
    a plachta jsou nejvyšší patro, tedy stupeň 4"; lišta u toho zůstala
@@ -2933,10 +2933,10 @@ body.plochy .pair:has(> .lbl + .hstack > .hero):not(:is(.list, .q-seznam, .q-har
    telefonu, což tentýž oddíl už jednou zvážil a zamítl; jedno patro
    navíc ve vrhu je levnější než 26 bodů obsahu.
 
-   Váha 0,2,1 je táž jako u body.plochy .dock v etalonu, tenhle soubor
+   Váha 0,2,1 je táž jako u body:is(.skin-den,.skin-noc) .dock v etalonu, tenhle soubor
    se sází za ním, takže vyhrává pořadím. Sklo se nehne: selektor nese
-   body.plochy. */
-body.plochy .dock { box-shadow: var(--sk-4) !important; }
+   body:is(.skin-den,.skin-noc). */
+body:is(.skin-den,.skin-noc) .dock { box-shadow: var(--sk-4) !important; }
 
 /* OKRAJ PRVNÍHO ŘÁDKU V TĚLE SKUPINY SE RUŠÍ. Plát nemá výplň ani rám
    nahoře, takže okraj jeho prvního dítěte se z něj podle CSS 2.1
@@ -2956,10 +2956,10 @@ body.plochy .dock { box-shadow: var(--sk-4) !important; }
    rozbilo. Okraj prvního řádku uvnitř plátu stejně nemá co dělat:
    vzduch u horní hrany dělá výplň plátu, ne okraj řádku, a etalon
    totéž říká u .list > .prazdno. */
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+body:is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
   + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .prazdno) > :first-child,
-body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
+body:is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmonika,
   .mods, .stats, .q-callout, .q-karta, .drawer, .dock, .sheet, .q-dialog, .material) *)
   + .prazdno + :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout) > :first-child {
   margin-top: 0;
@@ -2998,4 +2998,83 @@ body.plochy :is(.lbl, .head-line):not(:is(.head-line, .list, .q-seznam, .q-harmo
 body.app .view > .screen > .stage > .q-karta.deska-bok {
   align-self: start;
   min-height: min-content;
+}
+
+/* ============================================================
+   SNÍŽENÝ POHYB (prefers-reduced-motion: reduce)
+
+   VLASTNÍ ODPOVĚĎ TOHOTO SOUBORU, ne pojistka za plášť. Tenhle
+   soubor vlastní deset zápisů `animation:` a jediný vlastní
+   `@keyframes` (zamek-dech), takže odpovídá za to, co sám rozjíždí.
+   Plášť v `preview/pohyb.css:3593-3606` (podlasek přes `body *`) a
+   v `preview/surface.css:391-395` zůstává a dál zkracuje všechno;
+   tahle větev je psaná tady, protože plášť má jiného vlastníka a
+   sem se do něj nesmí psát. Dnes by v repu nešlo o změnu, kterou by
+   šlo vidět, protože plášť tyhle tři smyčky zastavuje už teď.
+
+   CO ŘÍKÁ HIG (accessibility, #Cognitive): "People who are prone to
+   these effects can turn on the Reduce Motion accessibility
+   setting. When this setting is active, ensure your app or game
+   responds by reducing automatic and repetitive animations,
+   including zooming, scaling, and peripheral motion." Konkrétní
+   seznam dotazů HIG neudává, takže výčet níže je volba podle té
+   věty: HIG to neřeší.
+
+   TŘI SMYČKY, CO STOJÍ. Zápis `infinite` je v tomhle souboru
+   právě třikrát a všechny tři jsou automatické a opakující se,
+   neodpovídají žádnému stisku ani posunu prstu. To je přesně to,
+   co citace výše popisuje.
+     - `.zamek .medallion .face > svg`, start-dech, 1,6 s, scale 1
+       až 1,05 tam a zpět. Škálování, které HIG jmenuje výslovně,
+       a pohyb na okraji zorného pole: zámek je překryv celého
+       okna a medailon je jediné, co se na něm hýbe, dokud
+       člověk neklepne.
+     - `.zamek .lbl`, zamek-dech, 1,6 s, krytí 0,55 až 1 tam a
+       zpět. Popisek zámečního krytu.
+     - `.start .znak`, dychani, 1,8 s. Dnes se neaplikuje na nic:
+       zavaděč v `preview/build.py:1018-1036` kreslí `.medallion` a
+       `.start-stav`, žádný `.znak` v repu není, a `preview/app.js:3513`
+       kryt po 380 ms odpojí (brány čekají na `#start` ve stavu
+       detached). Napsáno tu schválně, aby smyčka nemohla ožít, až
+       někdo znak na kryt vrátí.
+
+   PROČ `animation: none` A NE PODLASEK. U těchto tří nejde o přechod,
+   který má něco sdělit. Prvek nezmizí, jen zůstane stát ve své
+   vlastní hodnotě: medailon ve scale 1, popisek v krytí 1. Stejně
+   to má udělaná i aurora v `preview/etalon.css:1501-1507`, kde
+   paprsky zůstávají vykreslené a jen se neotáčejí.
+
+   PĚT PŘÍCHODŮ A ODCHODŮ, CO ZŮSTÁVÁ. Čtyři přechody obrazovky
+   (prichod, prichod-zpet, odchod, odchod-zpet) a příchod hlášky
+   (hlaska-ven) se podlaskem neskutečně nestaví, jen dosednou na
+   svůj konečný klíčový snímek: obrazovka přijede viditelná, hláška
+   se objeví, odcházející obrazovka zmizí. Tady by `none` byla chyba,
+   ne pocta k citaci: `odchod` končí na opacity 0 a má `both`, takže
+   `none` by nechala odcházející obrazovku viset na displeji do té
+   doby, než ji skript uklidí. Totéž je psané v
+   `preview/pohyb.css:3532-3539`.
+
+   VÁHA. `!important` je tady povinný, protože plášť v surface.css a
+   v premium.css nese stejnou hodnotu jen s `!important` a je
+   na `body:is(.skin-den,.skin-noc) *` a `html.ui-premium *`, tedy
+   na nižší váze než tyhle selektory. Bez `!important` by odpověď
+   tohoto souboru přestala platit právě v okamžiku, kdy by někdo
+   plášť znovu posunul.
+
+   CO TADY NEJDE. `.view.on > .screen` a `.view.odchazi > .screen`
+   mají `animation: none` už teď, tedy v tomhle dotazu nemají co
+   říct. Přechody v tomhle souboru (kryt zavaděče, závěs plachty)
+   nechává plášť, ten je má v `preview/surface.css:391-395` a
+   `preview/pohyb.css:3600`; opakovat je tady by byla druhá pravda.
+   Web Animations API je mimo kaskádu a tenhle soubor žádný nemá.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .start .znak,
+  .zamek .medallion .face > svg,
+  .zamek .lbl { animation: none !important; }
+  .view.on > .screen > .stage,
+  .view.on.zpet > .screen > .stage,
+  .view.odchazi > .screen > .stage,
+  .view.odchazi-zpet > .screen > .stage,
+  .hlaska.on { animation-duration: .01ms !important; }
 }

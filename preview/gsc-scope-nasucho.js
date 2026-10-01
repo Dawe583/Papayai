@@ -7,7 +7,7 @@ function environment(){
  const disk=new Map();
  const c={window:{Etalon:{}},localStorage:{getItem:k=>disk.get(k)||null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)},Date,TextEncoder,console,setTimeout:()=>0,clearTimeout(){}};
  vm.createContext(c);
- for(const file of ['data.js','moduly/90-radar.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
+ for(const file of ['esc.js','data.js','moduly/90-radar.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),c);
  return {ctx:c,api:c.window.Etalon.seo,D:c.window.Etalon.data,disk};
 }
 const scope={property:'https://a.example.invalid/',from:'2026-09-01',to:'2026-09-21',type:'web'};

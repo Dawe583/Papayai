@@ -122,20 +122,11 @@ window.Etalon = window.Etalon || {};
   function O() { return window.Etalon.obrazovky || {}; }
   function MODULY() { return D.MODULY; }
 
-  /** Text, který do HTML přichází z dat, je značka, dokud ho neprojde
-      tady. '&' musí být první, jinak by se entity, které vznikly tady,
-      uneskovaly podruhé. Uvozovka ' je tu vedle " schválně: moduly
-      skládají atributy jednoduchými uvozovkami stejně jako dvojitými,
-      takže text s apostrofem by jinak vyskočil z atributu. &#39; se
-      kreslí jako ', tedy u textu se na obrazovce nic nemění. */
-  function esc(t) {
-    return String(t)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+  /** Rám si esc jen půjčuje, pravidlo je jedno na celou appku a stojí
+      v preview/esc.js. Jméno tady zůstává, protože přes něj brána
+      apple-inputs-regression-test.cjs bere to, co rám skutečně
+      používá. */
+  var esc = window.Etalon.esc;
 
   // ============================================================
   // STŮL
@@ -2179,7 +2170,18 @@ window.Etalon = window.Etalon || {};
   // David 30. srpna: "na mobilu aby nebylo mozne pohybovat prstem
   // obrazovku". Styl už appku připíchl na displej (app.css, oddíl
   // ZAMČENÁ DESKA), tohle je pojistka pro případy, kdy Safari tažení
-  // chytí i tak, a jediná cesta, jak vypnout štípnutí prsty.
+  // chytí i tak.
+  //
+  // PŘIBLÍŽENÍ UŽ TADY NEZAKAZUJE. Dřív tohle místo mělo ještě dvě
+  // větve, `if (e.touches.length > 1) { e.preventDefault(); return; }`
+  // a posluchače na gesturestart, gesturechange a gestureend. Ty
+  // blokovaly štípnutí dvěma prsty a dvojité ťuknutí, protože Safari
+  // řeší zoom vlastní řadou událostí mimo dotykový model. Šlo tedy
+  // o čtvrtou a pátou vrstvu, která nedělala nic jiného než to, že
+  // bránila zvětšit text, což HIG vyžaduje nechat člověku (brána
+  // accessibility to dnes měří). Kdyby zůstaly, brána by hlásila
+  // zelenou, přiblížení by ale pořád nešlo, a to je přesně ta tichá
+  // lež, kterou tato poznámka zaznamenává.
   //
   // PASSIVE: FALSE JE TU PODMÍNKA, NE VOLBA. Safari od iOS 11.3
   // registruje touchstart a touchmove na dokumentu jako pasivní, a
@@ -2188,22 +2190,21 @@ window.Etalon = window.Etalon || {};
   //
   // ROLOVÁNÍ SE NESMÍ ZABÍT. Zahazuje se jedině tažení, které nezačalo
   // v žádné rolovací schránce, tedy tažení samotné desky. Uvnitř
-  // seznamu, plachty nebo katalogu se dotek nechává být.
-  //
-  // GESTURESTART JE JEDINÁ CESTA KE ŠTÍPNUTÍ. preventDefault na
-  // touchmove přiblížení dvěma prsty nezastaví, protože Safari ho řeší
-  // vlastní řadou událostí mimo dotykový model. Ty tři události nejsou
-  // ve standardu a jinde než ve WebKitu nevzniknou, takže je tenhle
-  // blok jinde bez následku.
+  // seznamu, plachty nebo katalogu se dotek nechává být, a je jich
+  // tam .stage, plachta i katalog, takže vnitřní posun zůstává.
   // ============================================================
+  // Počet prstů tu není jen detail. Jedno prsto znamená tah, a ten se
+  // zahazuje podle pravidla níže. Dva prsty nebo víc znamenají gesto
+  // přiblížení, a to se nechá projít, protože brána accessibility
+  // vyžaduje, aby dvouprstý touchmove nebyl zrušený (viz její druhý
+  // test). Tato větev tedy přiblížení nezakazuje, naopak mu nechává
+  // cestu, a je to táž podmínka, kterou tu předtím hlídala větev
+  // `if (e.touches.length > 1) { e.preventDefault(); return; }` jen
+  // s opačným znaménkem: ta bránila, tahle propouští.
   document.addEventListener('touchmove', function (e) {
-    if (e.touches.length > 1) { e.preventDefault(); return; }
+    if (e.touches && e.touches.length > 1) return;
     if (!schrankaPod(e.target)) e.preventDefault();
   }, { passive: false });
-
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (jm) {
-    document.addEventListener(jm, function (e) { e.preventDefault(); }, { passive: false });
-  });
 
   // Klávesnice. Na telefonu se neuplatní, na stole se jí chodí všude.
   document.addEventListener('keydown', function (e) {
@@ -2302,7 +2303,7 @@ window.Etalon = window.Etalon || {};
     // Kuze se ridi TRIDOU, takze se tridy musi nejdrive SUNOUT, jinak
     // vypnuty prepinac nic neudela a trida zustane viset. Do 27. zari 2026
     // to tady nebylo a plochy slo bezpodminecne, takze nebylo co vypnout.
-    document.body.classList.remove('skin-den', 'skin-noc', 'plochy', 'liquid');
+    document.body.classList.remove('skin-den', 'skin-noc', 'liquid');
     if (n.skin === 'skin-den' || n.skin === 'skin-noc') {
       document.body.classList.add(n.skin);
     } else {
@@ -2317,7 +2318,14 @@ window.Etalon = window.Etalon || {};
     // pri plochy=false mela na 3008px .console-layout 564px misto 2664px,
     // hlavni sloupec 196px misto 1938px a selektory .plochy.liquid neplatily.
     // Plochy zustavaji zaklad; samostatny prepinac ridi jen n.liquid.
-    document.body.classList.add('plochy');
+    // OBSAHOVA VRSTVA UZ MATERIAL NENI SKLO: od 29. zari 2026 nesou karty,
+    // seznamy, tabulky a prekryvy standardni materialy --mat-* (viz
+    // preview/neu.css a preview/design-system.css), takze obsah neni
+    // skleneny ani reliefni. ZDE SE MENI TRIDY NA TELE: vyse se zahodila
+    // skin-den, skin-noc i liquid a zpet se nasadi jen ta, ktera plati,
+    // plus liquid podle volby. Material samotny se nemeni, plochy stale
+    // jde bezpodminecne. Prepnout to je az samostatny krok
+    // (docs/apple-plans/01-materials.md, krok 10 a 11) a ma vlastni mereni.
     if (n.liquid) document.body.classList.add('liquid');
     var meta = document.querySelector('meta[name="theme-color"]:not([media])');
     if (meta) {

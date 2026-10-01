@@ -308,11 +308,7 @@ window.Etalon = window.Etalon || {};
   /** Do značek nesmí nic syrového. Jména zakázek a klientů se píšou
       rukou a klient se může jmenovat po značce, kterou vezme prohlížeč
       vážně. Buňka s vlastní kresbou si escapuje sama, viz hlavičku. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   function jeFn(x) { return typeof x === 'function'; }
 

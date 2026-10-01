@@ -21,6 +21,8 @@ function fixture(fetcher) {
   const expose = `window.review = { ctiTabulku, zkus, dotazVlastni, ctiTep, nactiPosilani, nactiUcty, cti, obsluzMistni,
     cacheKeys: () => Object.keys(cteno), cached: () => ({ leads: posledniLeady, accounts: posledniUcty, heartbeat: posledniTep }) };`;
   const index = source.lastIndexOf('})();');
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'esc.js'), 'utf8'),
+    { window, URL, Date, Promise, AbortController, setTimeout: window.setTimeout, clearTimeout: window.clearTimeout });
   vm.runInNewContext(source.slice(0, index) + expose + source.slice(index), { window, URL, Date, Promise, AbortController,
     setTimeout: window.setTimeout, clearTimeout: window.clearTimeout, document: { createElement: () => element() } });
   return { api: window.review, window, session, calls, timers, notices, D,

@@ -61,11 +61,7 @@ function slozeni(host, kod) {
 }
 
 /** Names and titles are typed by people, nothing raw goes to markup. */
-function esc(s) {
-  return String(s === null || s === undefined ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
+var esc = window.Etalon.esc;
 
 function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
@@ -354,7 +350,8 @@ function tecky(u) {
   });
   var kod = '<span class="kal-tecky">';
   druhy.slice(0, 3).forEach(function (k) {
-    kod += '<i class="kal-tecka t-' + esc(k) + '" aria-hidden="true"></i>';
+    kod += '<i class="kal-tecka t-' + esc(k) + '" role="img" aria-label="' +
+      esc(VYZNAM[k] || 'event') + '"></i>';
   });
   if (u.length > 3) kod += '<b class="kal-kolik">' + u.length + '</b>';
   return kod + '</span>';
@@ -642,7 +639,8 @@ function radekAgendy(u) {
   var typ = typDruhu(u.druh);
   var pod = (TYPJMENO[typ] || DRUH[u.druh] || u.druh) + (u.pod ? ' \u00b7 ' + u.pod : '');
   var znacka = '<span class="plan-znacka"><i class="kal-tecka t-' +
-    esc(u.druh) + '" aria-hidden="true"></i></span>';
+    esc(u.druh) + '" role="img" aria-label="' +
+    esc(VYZNAM[u.druh] || 'event') + '"></i></span>';
   var bok = u.den
     ? '<span class="plan-bok"><span class="neu-chip">' + esc(D.datumKratce(u.den)) +
       '</span><span class="neu-chip">' + esc(D.zbyva(u.den)) + '</span></span>'
@@ -1192,7 +1190,7 @@ function zeptejSeNaSchuzku() {
   };
   a.vyber('Who and what', [{ nadpis: 'No client', pod: 'just a name', id: '' }]
     .concat((D.db.klienti || []).map(function (k) {
-      return { nadpis: esc(k.jmeno), pod: esc(k.mesto || ''), id: k.id };
+      return { nadpis: k.jmeno, pod: k.mesto || '', id: k.id };
     })), function (v) {
     klientId = (v && v.id) || filtry.klient || null;
     a.dialog('Meeting, ' + D.datumKratce(den), 'Name the meeting', function (text) {

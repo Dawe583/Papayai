@@ -50,15 +50,15 @@
      --sk-ryha-tmava, tedy táž ryha jako dělicí linky, a je to obrys,
      ne stín, takže bráně kázně elevace nepřibývá recept.
 
-     Sklo se nehne: obě pravidla nesou body.plochy. */
-  body.plochy .s-ridic .kpi {
+     Sklo se nehne: obě pravidla nesou body:is(.skin-den,.skin-noc). */
+  body:is(.skin-den,.skin-noc) .s-ridic .kpi {
     border-radius: var(--r-l);
     background-color: var(--sk-plocha-barva);
     background-image: var(--sk-plocha);
     box-shadow: var(--sk-1) !important;
     padding: 12px;
   }
-  body.plochy .s-ridic .kpi .stat {
+  body:is(.skin-den,.skin-noc) .s-ridic .kpi .stat {
     border-radius: var(--r-s);
     background-color: var(--sk-list-barva);
     background-image: var(--sk-list);
@@ -118,7 +118,7 @@
      Dvanáct bodů dovnitř studny je táž dávka, jakou si bere plát
      kolem ní; bez ní by první řádek Markdownu seděl na oblouku. */
   .s-ridic .report { white-space: pre-wrap; }
-  body.plochy .s-ridic .report { padding: 12px; }
+  body:is(.skin-den,.skin-noc) .s-ridic .report { padding: 12px; }
   /* PLÁT KOLEM STUDNY MĚŘÍ TOLIK, CO STUDNA. app.css dává próze
      (.txt, .pod, .prazdno, .sub) strop --mera-text 444 bodů, kdežto
      obal je dítě jeviště a bral si celých 564: naměřeno na 1440
@@ -127,15 +127,15 @@
      opravdu je (strop prózy plus dvakrát dvanáct odsazení), a
      max-width: 100% ho na telefonu drží uvnitř dráhy, kde próza strop
      nemá a nejdelší řádka Markdownu je delší než displej. */
-  body.plochy .s-ridic .sk-plat { width: fit-content; max-width: 100%; }
+  body:is(.skin-den,.skin-noc) .s-ridic .sk-plat { width: fit-content; max-width: 100%; }
   /* STUDNA V PLÁTU BERE SOUSTŘEDNÝ RÁDIUS (vlna 18, K2). Plát má
      --r-l 26 a po rámu plátu z D0 výplň 11 bodů, studna uvnitř nesla
      --r-m 18: brána pretek.js hlásila F "ridic sk-plat txt r26 pad11
      > r18", rezerva 3 body na 402, 768 i 1440 (scratchpad/h-pretek.log
      řádek 34), a klíč s pad11 stál mimo rohatku. --r-vnitrni je 26
      mínus 12, tedy 14; proti 26 mínus 11 je rozdíl 1 bod pod tolerancí
-     2. Sklo se nehne, pravidlo nese body.plochy. */
-  body.plochy .s-ridic .sk-plat > .txt.sk-studna { border-radius: var(--r-vnitrni); }
+     2. Sklo se nehne, pravidlo nese body:is(.skin-den,.skin-noc). */
+  body:is(.skin-den,.skin-noc) .s-ridic .sk-plat > .txt.sk-studna { border-radius: var(--r-vnitrni); }
 </style>
 <div class="phone">
   <div class="screen s-ridic">

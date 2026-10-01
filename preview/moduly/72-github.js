@@ -78,6 +78,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Rám se skládá až za moduly, takže se hledá při každém použití.
   function A() { return window.Etalon.app || null; }
 
+  // Adresy z dat maji jedno pravidlo; bez sdilene hlidky zustanou textem.
+  function ODK() { return window.Etalon.odkazy || null; }
+
   // Sdílené nářadí grafů. Hledá se při použití, ne teď: pořadí modulů
   // drží build.py podle jména souboru a obrazovka se o něj nemá opírat.
   function G() { return window.Etalon.graf; }
@@ -142,11 +145,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Cizí text se do značek nesmí dostat syrový. Čtečka ho už umyla
       a ostrouhala, tady projde ještě přes esc(), protože se skládá
       do innerHTML. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  var esc = window.Etalon.esc;
 
   /* MNOŽNÉ ČÍSLO SI TENHLE MODUL NEPÍŠE. Vlastní kusy(n, jedna, dve,
      pet) tu stála do 21. srpna a byla to česká trojice tvarů; anglicky
@@ -1375,14 +1374,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function hlavaPolozky(x) {
     var text = esc(x.nadpis) + (x.repo ? ', ' + esc(x.repo) : '');
-    // Odkaz prošel myčkou zvenkuOdkaz, tedy jen https na GitHub.
+    // Vstupni mycka nenahrazuje hlidku u DOM: data muze dodat i import.
+    var odk = ODK();
+    var adresa = odk ? odk.odkaz(x.url) : '';
     // Odkaz nese obě třídy schválně. q-odkaz je součástka z knihovny,
     // .txt je sazba etalonu a k ní se váže pravidlo obrazovky, které
     // drží podtržení VIDITELNÉ I BEZ NAJETÍ: na dotykovém displeji
     // žádný hover není a q-odkaz sám podtrhává až při najetí, takže by
     // z odkazu na dotyku nezbylo žádné znamení. Zkouší to projdi.js.
-    return x.url
-      ? '<a class="q-odkaz txt" href="' + esc(x.url) + '" target="_blank" rel="noreferrer noopener">' + text + '</a>'
+    return adresa
+      ? '<a class="q-odkaz txt" href="' + esc(adresa) + '" target="_blank" rel="noreferrer noopener">' + text + '</a>'
       : '<span class="txt">' + text + '</span>';
   }
 

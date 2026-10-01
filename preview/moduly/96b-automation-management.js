@@ -3,7 +3,7 @@
   'use strict';
   var E = window.Etalon, D = E.data, O = E.obrazovky;
   function arr(k) { return Array.isArray(D.db[k]) ? D.db[k] : []; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var esc = window.Etalon.esc;
   function tell(s) { if (E.app) E.app.rekni(s); }
   function id(p) { return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10); }
   function list(v) { return String(v || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean); }

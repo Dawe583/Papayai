@@ -187,6 +187,11 @@ A dále:
 v Papayai jediné místo, kde smí být kontrast nižší, a to jsou velká čísla
 (T1 60, T2 24 a nad). Všechno pod 18 bodů drží 4.5:1.
 
+**Opraveno 2. říjnu 2026.** Závorka "(T1 60, T2 24 a nad)" je z 28. září
+2026 a dnes neplatí: dnešní stupnice nemá žádný stupeň od 18 bodů výš
+kromě T1 34, viz `1.6`. Výrok o tom, že 3:1 platí od 18 bodů, zůstává
+pravdivý, je to citace pravidla, ne měření Papayai.
+
 ### 1.5 Vlastní písmo a jeho přístupnost
 
 > "Make sure custom fonts are legible. People need to be able to read your
@@ -232,7 +237,7 @@ Subhead Semibold, Footnote Semibold, Caption 1 Semibold, Caption 2 Semibold.
 
 Všech sedm velikostí Papayai proti tomu:
 
-| Papayai | px | Apple Large (výchozí) | shoda |
+| Papayai 28. září 2026 | px | Apple Large (výchozí) | shoda |
 | --- | --- | --- | --- |
 | T1 | 60 | Large Title 34 | ne, 26 bodů navíc |
 | T1s | 48 | mezi Title 1 28 a Large Title 34 | ne, žádný styl |
@@ -242,11 +247,33 @@ Všech sedm velikostí Papayai proti tomu:
 | T5 | 14 | Footnote 13 nebo mezi | ne, žádný styl |
 | T6 | 12 | Caption 1 12 | ano, velikost |
 
-Papayai má **sedm** stupňů, Apple v jednom Dynamic Type stavu má **jedenáct
-názvů, z toho devět různých velikostí** (34, 28, 22, 20, 17, 16, 15, 13, 12,
-11). Ani jedna stupnice není špatná. Rozdíl je, že Apple ke každé velikosti
-dává i jméno role a i zdůrazněnou váhu, a Papayai drží sedm hodnot, které
-Apple v žádné tabulce nemá (48 a 60 jako samostatné, 24 a 14 jako samostatné).
+Papayai měla **sedm** stupňů, Apple v jednom Dynamic Type stavu má
+**jedenáct názvů, z toho devět různých velikostí** (34, 28, 22, 20, 17, 16,
+15, 13, 12, 11). Ani jedna stupnice nebyla špatná. Rozdíl byl, že Apple ke
+každé velikosti dává i jméno role a i zdůrazněnou váhu, a Papayai držela
+sedm hodnot, které Apple v žádné tabulce nemá (48 a 60 jako samostatné,
+24 a 14 jako samostatné).
+
+**Opraveno 2. říjnu 2026.** Tabulka výše je historie, ale poslední věta
+už neplatí: **Papayai má dnes šest stupňů, ne sedm, a sedm je cílová hodnota
+oddílu 4.** Dnešní stav, ověřený v kódu:
+
+| Papayai 2. říjnu 2026 | px | zdroj v repu |
+| --- | --- | --- |
+| T1 | 34 | `preview/etalon.css:305` `2.125rem` |
+| T2 | 28 | `preview/etalon.css:308` `1.75rem` |
+| T3 | 22 | `preview/etalon.css:311` `1.375rem` |
+| T4 | 17 | `preview/etalon.css:314` `1.0625rem` |
+| T5 | 13 | `preview/etalon.css:316` `0.8125rem` |
+| T6 | 12 | `preview/etalon.css:318` `0.75rem` |
+
+Třída `T1s` zanikla, v repu není ani jeden výskyt `--t1s`. Šest hodnot
+34, 28, 22, 17, 13, 12 je přesně cílová stupnice oddílu 4.1, a to
+nedokazuje, že krok 1 proběhl, protože stupnice sedm čísel má dnes
+`preview/design-system.css:180-190` ve slovníku skla (11, 13, 15, 20, 28,
+34). Důkaz, že jde o etalonovou stupnici a ne o skleněnou, je psaný
+v `preview/design-system.css:180-184`: "Sklenena stupnice ma vlastni cteni
+a neni to etalonova".
 
 ### 1.7 Co se děje s prokladem
 
@@ -367,12 +394,17 @@ sám píše:
 
 [#Using-system-fonts](https://developer.apple.com/design/human-interface-guidelines/typography#Using-system-fonts)
 
-**Tedy:** prostrkání se nepřebírá z cizího písma do SF. Papayai dnes
-používá 0.08333em u T6 (`preview/etalon.css:328`), což je +83/1000 em při
-12 bodech, tedy šestkrát víc než SF Pro u 12 a čtrnáctkrát víc než SF Pro
-u 6. To je volba pro přibalené písmo, kde Apple laťku nedává. Není to rozpor
-s HIG, ale je to volba, která stojí za zvážení, protože T6 je 12 bodů, tedy
-Caption 1, kde Apple píše 0.
+**Tedy:** prostrkání se nepřebírá z cizího písma do SF.
+
+**Opraveno 2. říjnu 2026.** Původní věta "Papayai dnes používá
+0.08333em u T6 (preview/etalon.css:328)" neplatí. Dnes
+`preview/etalon.css:320` je `--t6-ls: 0`, tedy přesně hodnota, kterou
+Apple v tabulce Tracking values píše pro Caption 1. Tato volba, kterou oddíl
+z původní věty považoval za otevřenou, je udělaná, viz `4.3`.
+
+Argument, proč nula dává smysl, zůstává: T6 je 12 bodů, tedy Caption 1,
+kde Apple píše 0. Zůstává i věta, že prostrkání se nepřebírá z cizího
+písma do SF, to je pravidlo, ne hodnota.
 
 ## 2. Naměřený stav Papayai
 
@@ -661,7 +693,18 @@ Důvod neúplného zvětšení je deklarativní: **z 506 deklarací `font-size` 
 
 ### 2.11 Mapa deklarací, soubor po souboru
 
-Tokeny stupnice, `preview/etalon.css:310-328`:
+Tokeny stupnice dne, `preview/etalon.css:304-320`:
+
+```
+--t1: 2.125rem (34)   --t1-lh: 2.5625rem   --t1-ls: 0.012em
+--t2: 1.75rem (28)    --t2-lh: 2.125rem    --t2-ls: 0.013em
+--t3: 1.375rem (22)   --t3-lh: 1.75rem     --t3-ls: 0
+--t4: 1.0625rem (17)  --t4-lh: 1.375rem    (prostrkání žádné)
+--t5: 0.8125rem (13)  --t5-lh: 1.25rem     (prostrkání žádné)
+--t6: 0.75rem (12)    --t6-lh: 1rem        --t6-ls: 0
+```
+
+**Opraveno 2. říjnu 2026.** Blok výše byl v době měření 28. září 2026:
 
 ```
 --t1: 3.75rem (60)   --t1-lh: 1        --t1-ls: -0.00833em
@@ -673,7 +716,14 @@ Tokeny stupnice, `preview/etalon.css:310-328`:
 --t6: 0.75rem (12)   --t6-lh: 1rem     --t6-ls: 0.08333em
 ```
 
-Druhá rodina tokenů, `preview/design-system.css:69-77`:
+Rozdíl není kosmetický a je vidět ve třech věcech: **šest místo sedmi**
+stupňů, **hodnoty 34, 28, 22, 17, 13, 12** místo 60, 48, 24, 20, 16, 14, 12
+a **prostrkání T6 na nulu** místo `0.08333em`. Třetí z nich je největší
+jednotlivá změna prostrkání v tomto plánu, viz oddíl 4.3. Dnešní blok je
+psaný v `preview/etalon.css:302-303` jako jediná tabulka, ze které se čte
+všech šest.
+
+Druhá rodina tokenů, `preview/design-system.css:185-190`:
 
 ```
 --lg-font-size-xs: 11px   --lg-line-tight: 1.15
@@ -691,6 +741,31 @@ zavedená v Liquid Glass vrstvě a žije vedle `--t*`. Hodnoty 11, 13, 15, 20,
 `screens/37-kalendar.html:272,310,337,357,368`, `design-system.css:180,193,239,260,272`
 a `screenshot`-ových stylech.
 
+**Opraveno 2. říjnu 2026, a to je ta chyba, na kterou se dá narazit podruhé.**
+Věta "dvě stupnice" platí dál, ale z toho, co ji podpíralo, už neplatí dvě
+věci:
+
+1. Řádek tokenů výše byl citovaný jako `preview/design-system.css:69-77`,
+   dnes je to `preview/design-system.css:185-190`. Hodnoty 11, 13, 15, 20,
+   28, 34 sedí, ale soubor přibyl tokeny `--mat-*` a posunul se.
+2. **Ta skleněná stupnice není etalonová a nikdy nebyla, ale dnes to v repu
+   stojí napsané výslovně, kdežto plán to tvrdí jen jako předpoklad.**
+   `preview/design-system.css:180-184` píše doslova: "Sklenena stupnice ma
+   vlastni cteni a neni to etalonova: 11, 13, 15, 20, 28, 34 proti 12, 13,
+   17, 22, 28, 34 u --t6 az --t1. Alias na --t tu nejde, ukazal by 17
+   misto 15 na .plan-radek a rozzarostil radek o 2,8 bodu."
+
+Druhá věta vysvětluje, proč nešla prostá záměna. Etalonová stupnice dnes
+nesou hodnoty 12, 13, 17, 22, 28, 34, tedy shodu s plánovým cílem z `4.1`,
+a skleněná 11, 13, 15, 20, 28, 34. Rozdíl není v tom, že by jedna byla
+špatně, ale v tom, že jsou to dvě různé stupnice s různými účely.
+
+Chyba, která se v tomto plánu objevila dvakrát, je jiná a je důležitější:
+plán si do sloupce "Papayai" a do bloku `--t*` zapsal hodnoty staré
+etalonové stupnice, 60, 48, 24, 20, 16, 14, 12, jako by to byla jediná
+stupnice v repu. Poprvé v `1.6`, podruhé v `2.11`. Poprvé i podruhé to byla
+tatáž chyba, obě místa měla v `preview/etalon.css:304-320` jediný zdroj.
+
 Úplný seznam `font-size` deklarací mimo `print.css` podle souboru:
 
 | soubor | px hodnoty (počet deklarací) | tokenové |
@@ -700,7 +775,7 @@ a `screenshot`-ových stylech.
 | `console.css` | 12 x7, 11 x4, 14 x3, 13 x3, 15 x2, 0, 10, 16, 18, 23, 28, 30, 36, 52 | 0 |
 | `crm-console.css` | 14 x15, 13 x6, 20 x2, 16, 23, 24, 32, `clamp(32px,3.5vw,54px)`, `clamp(26px,2.7vw,40px)` | `inherit` x1 |
 | `design-system.css` | 0 | `--lg-font-size-md` x4, `--lg-font-size-sm` x1 |
-| `etalon.css` | 11 x2, 12, 13, 8.5 | `--t6` x12, `--t5` x12, `--t3` x4, `--t4` x3, `--t2` x2, `--t1`, `--t1s` |
+| `etalon.css` | 11 x2, 12, 13, 8.5 | `--t6` x12, `--t5` x12, `--t3` x4, `--t4` x3, `--t2` x2, `--t1`. **`--t1s` zanikl**, viz `2.11` |
 | `grafy.css` | 0 | `--t6` x33, `--t5` x6, `--t4` x3, `--mrizka-popisek` x2, `--t6, 12px` x2 |
 | `knihovna.css` | 18 x2, 13, 22, 24, 14, 11, `1.75rem` | `--t5` x59, `--t6` x45, `--t4` x11, `--t3` x8, `--t2` |
 | `kokonut.css` | 0 | `--t6` x18, `--t5` x10, `--t2` x5, `--t4` x4, `--t3` x4 |
@@ -818,14 +893,30 @@ stupnice, dvě šířky.
 Proto je tabulka jedna a sloupec "402 x 874" vyplňuje měřený výskyt, ne
 cíl.
 
-| stupeň | cíl px | zdroj | váha | proklad px | proklad zdroj | prostrkání | zdroj | dnešní T stupeň | naměřený výskyt na 402 |
+| stupeň | cíl px | zdroj | váha | proklad px | proklad zdroj | prostrkání | zdroj | dnešní T stupeň, 2. říjnu 2026 | naměřený výskyt na 402, 28. září 2026 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | 34 | **[A]** Large Title 34, Large (default) | 500 | 41 | **[A]** Large Title leading 41 | +0.40 bodu | **[A]** SF Pro tracking 34 = +12/1000 em = +0.40 | T1 60 | 3 |
-| T2 | 28 | **[A]** Title 1 28, Large (default) | 500 | 34 | **[A]** Title 1 leading 34 | +0.38 | **[A]** SF Pro tracking 32 = +13/1000 em | T1s 48 | 0 |
-| T3 | 22 | **[A]** Title 2 22, Large (default) | 500 | 28 | **[A]** Title 2 leading 28 | 0 | **[A]** SF Pro tracking 22 = 0 je blízko, tabulka dává -12/1000 | T2 24 | 7 |
-| T4 | 17 | **[A]** Body 17 (také výchozí velikost iOS) | 400 | 22 | **[A]** Body leading 22 | -0.43 | **[A]** SF Pro tracking 17 = -26/1000 em | T3 20 a T4 16 | 21 (20 px) |
-| T5 | 13 | **[A]** Footnote 13, Large (default) | 400 | 18 | **[A]** Footnote leading 18 | -0.08 | **[A]** SF Pro tracking 13 = -6/1000 em | T5 14 | 60 |
-| T6 | 12 | **[A]** Caption 1 12, Large (default) | 500 | 16 | **[A]** Caption 1 leading 16 | 0 | **[A]** SF Pro tracking 12 = 0 | T6 12 | 357 |
+| T1 | 34 | **[A]** Large Title 34, Large (default) | 500 | 41 | **[A]** Large Title leading 41 | +0.40 bodu | **[A]** SF Pro tracking 34 = +12/1000 em = +0.40 | **T1 34, hotovo** | 3 |
+| T2 | 28 | **[A]** Title 1 28, Large (default) | 500 | 34 | **[A]** Title 1 leading 34 | +0.38 | **[A]** SF Pro tracking 32 = +13/1000 em | **T2 28, hotovo** | 0 |
+| T3 | 22 | **[A]** Title 2 22, Large (default) | 500 | 28 | **[A]** Title 2 leading 28 | 0 | **[A]** SF Pro tracking 22 = 0 je blízko, tabulka dává -12/1000 | **T3 22, hotovo** | 7 |
+| T4 | 17 | **[A]** Body 17 (také výchozí velikost iOS) | 400 | 22 | **[A]** Body leading 22 | -0.43 | **[A]** SF Pro tracking 17 = -26/1000 em | **T4 17, hotovo** | 21 (20 px) |
+| T5 | 13 | **[A]** Footnote 13, Large (default) | 400 | 18 | **[A]** Footnote leading 18 | -0.08 | **[A]** SF Pro tracking 13 = -6/1000 em | **T5 13, hotovo** | 60 |
+| T6 | 12 | **[A]** Caption 1 12, Large (default) | 500 | 16 | **[A]** Caption 1 leading 16 | 0 | **[A]** SF Pro tracking 12 = 0 | **T6 12, hotovo** | 357 |
+
+**Opraveno 2. říjnu 2026.** Sloupec "dnešní T stupeň" původně obsahoval
+`T1 60`, `T1s 48`, `T2 24`, `T3 20 a T4 16`, `T5 14`, `T6 12`, tedy starou
+stupnici, a to je **tatáž chyba potřetí** v tomto plánu, po `1.6` a `2.11`.
+Dnešní `preview/etalon.css:304-320` už má přesně hodnoty ze sloupce
+"cíl px", takže poslední sloupec se zrušil jako zbytečný a nahradila ho
+věta, že cílová stupnice je v repu hotová.
+
+Sloupec "naměřený výskyt na 402" zůstává a je z 28. září 2026. Je to
+počet výskytů starých hodnot, ne dnešní, a nadpis mu říká "naměřený
+výskyt", ne "dnešní výskyt". Po přepočtu na novou stupnici se nepočítal
+znovu a neopravoval jsem ho, protože by to byl odhad.
+
+Sloveso "hotovo" v tabulce znamená jen to, že hodnota v `preview/etalon.css`
+sedí s cílem. Neznamená to, že proklady, váhy a prostrkání z této tabulky
+byly přepsány, a neznamená to, že brána `kompozice` dnes prochází.
 
 **Šest stupňů, šest velikostí, šest prokladů, šest sad prostrkání.** To je
 přesně to, co už hlídá brána `kompozice` pravidlem `pisem` a `prokl`.
@@ -855,21 +946,31 @@ drobnosti, které se podle oddílu 1.7 mají zachovat:
   10 bodech. Po zvednutí písma na 12 bude poměr 1.33, což je přesně Apple
   Caption 1. **[D]**, ale shodné.
 
-### 4.3 Prostrkání, které se nemění
+### 4.3 Prostrkání
+
+Původní nadpis byl "Prostrkání, které se nemění" a zůstal tak jen pro T4
+a T5. Nadpis opraven, protože T6 se 2. říjnu 2026 změnilo, viz níže.
 
 Papayai dnes nepřebírá prostrkání u T4 a T5 a je to záměr
 (`docs/03-design.md:697-698`): "MUI ho počítá výhradně pro Roboto a u
 cizího písma ho sám vynechává". Cílová stupnice tohle mění, protože
 prostrkání do T4 dává Apple sám (-0.43 bodu na 17). **Pokud se na to
 nesouhlasí, T4 může mít 0 a je to [D].** Rozdíl je 0.43 bodu na 17, tedy
-nepoznatelný.
+nepoznatelný. T4 a T5 jsou 2. říjnu 2026 stále bez prostrkání:
+`preview/etalon.css:313-317` má u `--t4` jen `-lh` a u `--t5` jen `-lh`,
+žádné `-ls`. Tato část oddílu platí dál.
 
-T6 dnes drží 0.08333em, tedy +83/1000 em na 12 bodech, což je šestkrát
-víc než SF Pro na 12 (0). Cíl dává 0. **To je největší jednotlivá změna
-prostrkání v tomto plánu.** Důvod: T6 je 12 bodů, Caption 1, a Apple tam
-v tabulce Tracking values píše nulu. T6 je jediný stupeň s verzálkami
-(`docs/03-design.md:703`), a tam rozestup pomáhá čitelnosti. **[D]** by se
-to zrušilo, kontrast je vysoký a 87 deklarací prostrkání se přepisuje.
+T6 **už 0.08333em nedrží.** Tato věta byla 28. září 2026 pravdivá, dnes
+neplatí: `preview/etalon.css:320` je `--t6-ls: 0`, tedy přesně cílová
+hodnota, kterou oddíl 4.1 žádal. Největší jednotlivá změna prostrkání
+v tomto plánu se udělala.
+
+Z původního odstavce zde zůstává pravdivý důvod, proč cílová nula dává smysl:
+T6 je 12 bodů, Caption 1, a Apple v tabulce Tracking values píše nulu.
+Nepravdivé už jsou dvě věci: hodnota 0.08333em, kterou T6 držel, a věta
+"87 deklarací prostrkání se přepisuje", která byla odhad rozsahu a dnes
+se neověřila. Argument `docs/03-design.md:703` o verzálkách zůstává
+relevantní, ale jako **[D]** proti hotovému stavu, ne jako otevřená volba.
 
 ### 4.4 Váhy
 
@@ -1188,7 +1289,8 @@ Rozsah: 21 deklarací ve čtyřech souborech.
 Soubor `preview/etalon.css:328` (`--t6-ls`) a 87 deklarací
 `letter-spacing` ve 24 hodnotách.
 
-Proč: [A] SF Pro tracking 12 = 0. Dnešních 0.08333em je šestkrát víc.
+Proč: [A] SF Pro tracking 12 = 0. Původních 0.08333em bylo šestkrát víc,
+2. říjnu 2026 je v `preview/etalon.css:320` nula. Krok 9 se udělal.
 Viz 4.3.
 
 Brána: `node prime/brany.js shoda` (prostrkání je jedno ze tří porovnávaných
@@ -1306,17 +1408,23 @@ rozhodnout podle toho, k čemu čísla na obrazovce slouží.
 
 ### O5. Prostrkání T6
 
-`--t6-ls: 0.08333em` na 12 bodech dává +1 bod rozestupu na písmenu.
+`--t6-ls: 0.08333em` na 12 bodech dávalo +1 bod rozestupu na písmenu.
 Apple pro Caption 1 píše nulu. T6 je jediný stupeň s verzálkami
 (`docs/03-design.md:703`) a verzálky s rozestupem jsou běžná praxe.
 
-Risk: při zrušení prostrkání se odznak a stav zmenší o 1 bod na znak a
-verzálky přestanou držet rytmus. T6 nese 357 prvků na telefonu a 419 na
-stolu, je to nejpoužívanější stupeň v appce.
+**Odpověď 2. říjnu 2026: prostrkání bylo zrušeno, proti tomuto zápisu.**
+Dnes `preview/etalon.css:320` je `--t6-ls: 0`. Rozhodla hodnota v repu,
+ne argument o verzálkách. Viz `4.3`.
 
-Otázka: zrušit, nebo ponechat jako vědomou odchylku? Apple laťku na
-prostrkání přibaleného písma nevydává, takže **odchylka je legitimní** a
-dá se obhájit. Krok 9 to nechává na vlastníkovi.
+Z toho, co tady bylo, zůstává platit počet: T6 nese 357 prvků na telefonu
+a 419 na stolu, je to nejpoužívanější stupeň v appce, a proto se prostrkání
+zpravovalo nejcitlivěji. Risk "při zrušení prostrkání se odznak a stav
+zmenší o 1 bod na znak" se jako přijatelný vyhodnotil. Počty prvků jsou
+z 28. září 2026 a nepočítaly se znovu.
+
+Otázka, která tedy zůstává otevřená, není "zrušit, nebo ponechat". Je to,
+jestli T6 opravdu potřebuje verzálky, nebo jestli `docs/03-design.md:703`
+potřebuje dnes jinou věc, protože jediný stupeň s verzálkami ztratil rozestup.
 
 ### O6. Vazba na `docs/apple-design.md`
 

@@ -74,7 +74,7 @@
 
 /* Okno drží jediný souvislý rám pro stolní mřížku i mobilní seznam.
    Hloubka je pod klávesou a nad listem: tabulka je nástroj, ne další plát. */
-body.plochy .tb .tb-okno {
+body:is(.skin-den,.skin-noc) .tb .tb-okno {
   border:1px solid var(--neu-table-border);
   border-radius:var(--neu-radius-m);
   background:var(--sk-list);
@@ -376,15 +376,15 @@ body.plochy .tb .tb-okno {
 }
 
 /* PLOCHÝ REŽIM. Týž vzor jako v etalon.css a pohyb.css: plná barva,
-   žádný filtr, žádný lesk. Rám ubere .plochy * v pohyb.css
+   žádný filtr, žádný lesk. Rám ubere body:is(.skin-den,.skin-noc) * v pohyb.css
    (box-shadow: none !important), což vrátí hlavičce holou linku. */
-body.plochy .tb.je-prilepena .tb-mrizka thead th,
-body.plochy .tb.je-prilepena .tb-okno > .tb-hlavicka {
+body:not(.liquid) .tb.je-prilepena .tb-mrizka thead th,
+body:not(.liquid) .tb.je-prilepena .tb-okno > .tb-hlavicka {
   background: var(--material-plna);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-body.plochy .tb .tb-okno > .tb-hlavicka::after { display: none; }
+body:not(.liquid) .tb .tb-okno > .tb-hlavicka::after { display: none; }
 
 /* KDO PRŮHLEDNOST NECHCE A KDO MÁ VYNUCENÉ BARVY. Etalon.css má na
    tohle dvojici dotazů u svých nosníků skla (oddíl KDYŽ ČLOVĚK

@@ -2035,7 +2035,7 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // SETRVAČNOST LISTU NA PLÁTU. Jen kůže Surface (body.plochy).
+  // SETRVAČNOST LISTU NA PLÁTU. Jen kůže Surface (body:is(.skin-den,.skin-noc)).
   //
   // Kůže má pět úrovní povrchu a LIST je lehká plocha ležící na PLÁTU
   // (docs, material.md, oddíl 1): řádek, položka, buňka. Ležící, tedy
@@ -2098,7 +2098,7 @@ window.Etalon = window.Etalon || {};
     // list a rolování je v appce nejčastější událost vůbec. Uklidí se
     // jedině plocha, na které vlek doopravdy visí, tedy po přepnutí
     // kůže za jízdy.
-    if (bezPohybu() || !document.body.classList.contains('plochy')) {
+    if (bezPohybu() || !(document.body.classList.contains('skin-den') || document.body.classList.contains('skin-noc'))) {
       if (pl.classList.contains('vlecen')) vlekZrus(pl);
       return;
     }

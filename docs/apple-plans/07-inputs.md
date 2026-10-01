@@ -7,6 +7,8 @@ Stránka je JavaScript aplikace, takže text se nečte z HTML, ale z JSONu
 Tenhle soubor je jen seznam podstránek. Věta, která sem patří, žije v
 podstránkách, a ty se tahou stejnou cestou:
 
+> Každé číslo v tomhle plánu je z 28. září 2026, když je uvedeno bez jiného data. Opravy po tomto dni mají své vlastní datum a zůstávají ve větě vedle staršího údaje, aby šlo poznat, kde se plán rozešel s kódem. Když se měří znovu, je zapiš nové číslo s novým datem a staré nech být.
+
 ```
 curl -sL -o /tmp/tf.json \
   https://developer.apple.com/tutorials/data/design/human-interface-guidelines/text-fields.json
@@ -392,7 +394,7 @@ Apple o `FileList` a o `accept` neříká. **HIG to neřeší.**
 | A4 | `preview/moduly/41-seo.js:632,635` | `placeholder="Unknown unless supplied or in CSV"` nese význam popisku | 1.1 |
 | A5 | `preview/screens/13-nastaveni.html` `zustatekKdy` | `placeholder="M/D/YYYY"` je tvrdý formát, ne nápověda; Apple říká formát ne předpokládat | 1.2 |
 | A6 | `preview/screens/12-hledani.html`, `05-zakazka.html` | 21 polí má jen `aria-label`, vizitelný text chybí | 1.1 |
-| A7 | `preview/knihovna.css:1923` | plovoucí popisek se zvedá přes `:placeholder-shown`, tedy mechanismus navázaný na placeholder. Bez `placeholder` se nezvedne nikdy, a `preview/knihovna.css:1919` to přiznává | 1.1 |
+| A7 | `preview/knihovna.css:1998` | plovoucí popisek se zvedá přes `:placeholder-shown`, tedy mechanismus navázaný na placeholder. Bez `placeholder` se přes ten dotaz nezvedne nikdy, a `preview/knihovna.css:1993-1997` to přiznává. Vedle dotazu existuje i třída `.plove`, kterou přepíná `plovouci()` v `preview/moduly/50-system.js:180-184`, takže popisek se zvedá i bez placeholderu, pokud tenhle skript běží. Chybí jen u polí, kde skript není | 1.1 |
 
 ### 3.2 Klávesnice a validace
 
@@ -423,7 +425,7 @@ Apple o `FileList` a o `accept` neříká. **HIG to neřeší.**
 | D1 | `preview/app.js:1424` a `preview/moduly/90-radar.js:1758,1770` | `'Search intent for ' + wz.slovo` jde do `plachta()` a do `innerHTML` bez escapu. **Změřeno: spouštěč se spustil.** | SEC-07 |
 | D2 | `preview/app.js:1519,1520` a `preview/moduly/40-obchod.js:1917,2867`, `preview/moduly/90-radar.js:1758` | `vyber()` neescapuje, čtyři volající z 25 mu to musí udělat | SEC-07 |
 | D3 | `preview/moduly/40-obchod.js:4346`, `72-github.js:1385`, `90-radar.js:695`, `96-lautomation.js:610,710,2175,2670` | URL z dat jde do `href` a `window.open` bez allowlistu schématu | SEC-07 |
-| D4 | `preview/app.js:406` | `esc()` je definováno v osmi modulech zvlášť, pokaždé stejně, a nechává `'` | SEC-07 |
+| D4 | `preview/app.js:406` | `esc()` bylo definováno v **devítiadvaceti** souborech zvlášť, pokaždé stejně, a v 27 z nich nechávalo `'`. **Vyřešeno 1. 10. 2026, krok 3:** jedna definice v `preview/esc.js` jako `window.Etalon.esc`, apostrof escapuje všude. | SEC-07 |
 | D5 | `preview/sklad.js` a `preview/moduly/50-system.js:2068` | záloha zůstává v paměti okna po stažení, do dalšího sezení | SEC-07 |
 | D6 | `preview/kokonut.js:618` a `preview/soucastky.js:2036` | `e.dataTransfer.files[0]` se bere bez kontroly, že je soubor a ne zástupná položka adresáře | SEC-07 |
 
@@ -436,16 +438,11 @@ Apple o `FileList` a o `accept` neříká. **HIG to neřeší.**
 | `preview/app.js:1421-1426` | `plachta()` escapuje `nadpis`, jako to dělá `vazba()` v 10-cas.js | 1.1, D1 | nízké, titulky jsou doslové v 23 z 25 případů |
 | `preview/app.js:1518-1521` | `vyber()` escapuje `p.nadpis` a `p.pod` sám, volající `esc()` zruší | D2 | střední, 21 volajících escapuje, dvojitý esc dá `&amp;amp;` |
 | `preview/app.js:1554-1600` | lehká paleta, `aria-expanded` až po otevření | 1.4, C5 | nízké |
-| `preview/app.js:406` | `esc()` doplní o `'` | D4 | nízké |
-| `preview/moduly/10-cas.js:149` | stejná definice `esc()` | D4 | nízké |
-| `preview/moduly/20-penize.js:166` | stejná definice `esc()` | D4 | nízké |
-| `preview/moduly/30-zapis.js:201` | stejná definice `esc()` | D4 | nízké |
-| `preview/moduly/40-obchod.js:259` | stejná definice `esc()` | D4 | nízké |
-| `preview/moduly/41-seo.js:78` | stejná definice `esc()` | D4 | nízké |
-| `preview/moduly/72-github.js:145` | stejná definice `esc()` | D4 | nízké |
-| `preview/moduly/90-radar.js:179` | stejná definice `esc()` | D4 | nízké |
-| `preview/moduly/95-outreach.js:93` | stejná definice `esc()` | D4 | nízké |
-| `preview/moduly/96-lautomation.js:218` | stejná definice `esc()` | D4 | nízké |
+| `preview/app.js:406` | `esc()` doplní o `'`. **HOTOVO 1. 10. 2026** | D4 | nízké |
+| 27 souborů (24 modulů, `povel.js`, `tabulka.js`, `seo-public-view.js`, fragment `42-automation.html`) | vlastní definice `esc()` | D4 | nízké |
+| 28 souborů | `esc()` si půjčuje z `preview/esc.js` jako `window.Etalon.esc` | D4 | nízké |
+| `preview/esc.js` | ta jedna definice, `& < > " '` | D4 | nízké |
+| `preview/build.py` | `esc.js` v sestavení první, aby si ho ostatní vzali existující | D4 | nízké |
 | `preview/moduly/20-penize.js:3078`, `3260` | `inputmode="numeric"` na `decimal` | 1.3, B2 | střední, lajtna `soucastky` šifuje desetinný krok |
 | `preview/moduly/20-penize.js:3078` | validace částky při vstupu, ne až po odeslání | 1.2, B3 | nízké |
 | `preview/moduly/50-system.js:1713` | `jeEtalon()` zná tabulku typů a odmítne cizí hodnotu | 1.2, B5, SEC-07 | vysoké, dotýká se každého importu |
@@ -459,8 +456,8 @@ Apple o `FileList` a o `accept` neříká. **HIG to neřeší.**
 | `preview/screens/26-radar.html` | popisky místo `placeholder=" "` | 1.1, A3 | střední |
 | `preview/moduly/41-seo.js:632,635` | popisek z `.q-pole-napoveda` | 1.1, A4 | nízké |
 | `preview/screens/13-nastaveni.html` | `M/D/YYYY` do `aria-label` a do `.q-pole-napoveda`, placeholder nechat prázdný | 1.2, A5 | střední, brána `shoda` hlídá sazbu |
-| `preview/knihovna.css:1923` | plovoucí popisek se nesmí opírat o `:placeholder-shown` | 1.1, A7 | vysoké, sahá na 26 polí a na bránu `shoda` |
-| `preview/knihovna.css:1860` | doplnit `.q-pole-vstup::-webkit-search-cancel-button` jako Clear | 1.4, C7 | nízké |
+| `preview/knihovna.css:1998` | plovoucí popisek se nesmí opírat o `:placeholder-shown` | 1.1, A7 | vysoké, sahá na 26 polí a na bránu `shoda` |
+| `preview/knihovna.css:6256` | doplnit `.q-pole-vstup::-webkit-search-cancel-button` jako Clear. Dnes se tenhle vlastní prvek jen schovává, a to na `.q-hledani .vstup`, ne na `.q-pole-vstup` | 1.4, C7 | nízké |
 
 ---
 
@@ -497,8 +494,9 @@ Každý krok jde poslat samostatně a má svou bránu.
 | 1 | `preview/app.js:1421-1426` escapuje `nadpis` v `plachta()`. Tři řádky, jeden soubor. | `build` |
 | 2 | `preview/app.js:1518-1521` `vyber()` escapuje sám, volající `esc()` zrušit. Jeden soubor, dvacet pět míst. | `build`, `projdi` |
 | 3 | `preview/app.js:406` a osm modulů: `esc()` doplní o `'`, definice se zkrátí na jeden sdílený kus v `preview/povel.js` | `build`, `gh-session` |
+| 3 | HOTOVO 1. 10. 2026. Změřeno, ne odhadnuto: v `preview/` bylo **29** definic `esc()`, ne osm. 21 bajtově totožných, 3 lišily se rozdělením řádků, 2 názvem parametru, 1 (`seo-public-view.js`) neměla ochranu proti `null`. Apostrof escapovaly 2, `app.js` a `moduly/96b-automation-management.js`, obě na `&#39;`. Definice je v `preview/esc.js` jako `window.Etalon.esc`, ne v `povel.js`: `povel.js` se v sestavení skládá až za `tabulka.js`, který si `esc` bere na 27 místech. | `build`, `gh-session` |
 | 4 | Allowlist schématu pro `href` a `window.open` ve třech modulech. Vzorec už existuje, `preview/app.js:2426`. | `build`, `automation-ui` |
-| 5 | `preview/knihovna.css:1923` plovoucí popisek nezávisí na `:placeholder-shown` | `shoda`, `kompozice` |
+| 5 | `preview/knihovna.css:1998` plovoucí popisek nezávisí na `:placeholder-shown` | `shoda`, `kompozice` |
 | 6 | `preview/screens/34-prihlaseni.html` a `33-pripojeni.html` dostanou viditelné popisky | `shoda`, `accessibility` |
 | 7 | `preview/screens/26-radar.html` popisky místo mezery | `shoda` |
 | 8 | `preview/moduly/20-penize.js:3078,3260` `inputmode="decimal"` a validace při vstupu | `soucastky` |
@@ -507,9 +505,14 @@ Každý krok jde poslat samostatně a má svou bránu.
 | 11 | Focus bez `setTimeout`, `preview/app.js:1497` a `preview/moduly/50-system.js:1995` | `projdi`, `soucastky` |
 | 12 | `preview/povel.js:681` `aria-expanded` podle stavu | `accessibility` |
 | 13 | `preview/screens/13-nastaveni.html` `M/D/YYYY` do popisku, `preview/moduly/41-seo.js:632,635` popisky | `shoda` |
-| 14 | Clear v poli, `preview/knihovna.css:1860` | `soucastky` |
+| 14 | Clear v poli, `preview/knihovna.css:6256` | `soucastky` |
 | 15 | Nová brána `vstupy` nad `preview/screens/*.html` a sestaveným `index.html`, která vyžaduje popisek u každého pole a `inputmode` u peněz a data | nový klíč v `prime/brany.js` |
-| 16 | `preview/knihovna.css:1919` a `1921` komentář o `placeholder=" "` se přepíše, až bude krok 5 hotový | `build` |
+| 16 | `preview/knihovna.css:1993-1997` komentář o `placeholder=" "` se přepíše, až bude krok 5 hotový | `build` |
+
+Krok 5 je **rozhodnut 1. října 2026 a neprovede se**, viz odpověď na R2.
+Zůstávají dvě cesty, `:placeholder-shown` a `.plove`, a `.plove` je ta
+nutná, protože CSS nerozliší prázdné pole od vyplněného bez zástupného
+textu.
 
 Kroky 1 až 4 dohromady zavřou to, co SEC-07 popisuje jako "Untrusted text nespustí
 JS" a "cizí URL neotevře privileged bridge". Kroky 5 až 7 a 13 zavřou
@@ -525,12 +528,47 @@ zavřou "validace a kontrola importu".
 se objeví v názvu zakázky. Řešení je v kroku 2, ale musí se projít všech
 dvacet pět míst, ne jen ty čtyři, co dnes neescapují. Kdo to udělá a kdy?
 
-**R2. Kroku 5 je krok 5.** `preview/knihovna.css:1923` se opírá o
+**R2. Kroku 5 je krok 5.** `preview/knihovna.css:1998` se opírá o
 `:placeholder-shown` ve 26 polích. Mechanismus, který to nese, je psaný
-jednou v CSS a jednou v komentáři `preview/knihovna.css:1919`. Pokud popisek
-přestane viset na placeholderu, je potřeba nový zdroj stavu, a ten musí
-souhlasit s tím, kdy je pole prázdné. Bez toho popisek skočí při prvním
-znaku nebo nepojede vůbec. Kdo to navrhne?
+jednou v CSS a jednou v komentáři `preview/knihovna.css:1993-1997`. Vedle
+dotazu už existuje druhá cesta, třída `.plove`, kterou přepíná `plovouci()`
+v `preview/moduly/50-system.js:180-184`; polovina problému je tedy
+vyřešená a krok 5 musí říct, kterou cestu nechá jako jedinou. Pokud popisek
+přestane viset na placeholderu, je potřeba zdroj stavu, který souhlasí s tím,
+kdy je pole prázdné. Bez toho popisek skočí při prvním znaku nebo nepojede
+vůbec. Kdo to navrhne?
+
+**R2 ODPOVĚZ, 1. října 2026, měřeno v Chromiu.** Krok 5 se neprovede a
+otázka „kdo to navrhne" má odpověď: **bez JavaScriptu to nejde, takže
+zdroj stavu musí být skript, a ten už v repu je.** Důkaz je izolované
+vykreslení `.q-pole.vypln`:
+
+- pole **bez** `placeholder`, prázdné: `:placeholder-shown` je trvale
+  `false`, tedy `:not(:placeholder-shown)` je trvale `true` a popisek
+  vystoupí i nad prázdným polem,
+- pole **s** `placeholder=" "`: prázdné má pseudotřídu `true` a popisek
+  dole, po `value = 'A'` pseudotřída `false` a popisek nahoře, po
+  vymazání zase `true` a dole, po odstranění atributu `placeholder` zase
+  `false` a nahoře.
+
+Prostředek CSS tedy nerozliší prázdné pole od vyplněného. Tvrzení „bez
+`placeholder` se přes ten dotaz nezvedne nikdy" v bodě A7 je tedy **v
+pořádku a nesmí se opravovat**. Třída `.plove` zůstává druhá cesta a je
+nutná, ne nadbytečná.
+
+JEDNO `.q-pole.vypln` V REPU. `preview/knihovna.html`, jediné pole této
+varianty, nemá `placeholder` a drží `.plove` ručně. `plovouci()` v
+`preview/moduly/50-system.js:180-184` obsluhuje jen úvod přes
+`data-pole` a `doPole`; ostatní `.plove` si drží moduly `73-pripojeni.js`
+a `74-ucet.js` vlastními posluchači. **NEPOČÍTEJ SE** na počet polí,
+která tím jsou pokryta, ten nebyl ověřen; ověřeno je, že `plovouci()`
+nepokrývá celou repozitář. To je otevřená práce, ne závěr.
+
+KROK 16 ZÁVISÍ NA TOMHLE. Komentář o `placeholder=" "` v
+`preview/knihovna.css` se nepřepíše, protože krok 5 neproběhne, a
+přepisovat ho bez důvodu by byl klam.
+
+Související: `docs/rebuild/decisions.md`, D41.
 
 **R3. Kroku 9 může rozbít starou zálohu.** `jeEtalon()` dnes kontroluje tvar
 kolekcí, ne hodnoty. Kontrola typů odmítne zálohu, která se načte, ale

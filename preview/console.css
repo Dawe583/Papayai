@@ -1,56 +1,56 @@
 /* Workspace console: a full-width instrument deck replaces the side rail.
    Content flows independently in the working area and the context rail. */
-body.app.plochy { --bok-sirka:0px; --celo:100%; --stul-l:28px; --stul-r:28px; }
-body.app.plochy .view > .screen { padding:0 !important; background:var(--neu-bg) !important; }
-body.app.plochy .view > .screen > .stage {
+body.app:is(.skin-den,.skin-noc) { --bok-sirka:0px; --celo:100%; --stul-l:28px; --stul-r:28px; }
+body.app:is(.skin-den,.skin-noc) .view > .screen { padding:0 !important; background:var(--neu-bg) !important; }
+body.app:is(.skin-den,.skin-noc) .view > .screen > .stage {
   width:100%; max-width:none !important;
   margin:0 !important; padding:calc(24px + var(--sa-t)) calc(var(--okraj) + var(--sa-r)) calc(76px + 44px + var(--sa-b)) calc(var(--okraj) + var(--sa-l)) !important; box-sizing:border-box; scroll-padding-block:24px 120px;
 }
-body.app.plochy .view > .screen > .stage:not(.crm-shell) { display:block !important; }
-body.app.plochy .view > .screen > .stage::before,
-body.app.plochy .view > .screen > .stage::after { display:none !important; }
-body.app.plochy .view > .screen > .stage > * { max-width:none; min-width:0; }
+body.app:is(.skin-den,.skin-noc) .view > .screen > .stage:not(.crm-shell) { display:block !important; }
+body.app:is(.skin-den,.skin-noc) .view > .screen > .stage::before,
+body.app:is(.skin-den,.skin-noc) .view > .screen > .stage::after { display:none !important; }
+body.app:is(.skin-den,.skin-noc) .view > .screen > .stage > * { max-width:none; min-width:0; }
 .console-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; width:100%; align-items:start; }
 .console-main { --console-pad:24px; min-width:0; padding:var(--console-pad); border-radius:calc(var(--console-pad) + var(--neu-radius-m)); background:var(--neu-face); box-shadow:var(--neu-out) !important; }
 .console-main > :is(.neu-card,.prazdno,.aut-rules,.q-sbaleni,.sk-plat,.q-alert) { border-radius:var(--neu-radius-m) !important; }
 /* Standalone headings are ink on their parent instrument. app.css keeps the
    face only when a heading is the top half of an attached data instrument. */
-body.app.plochy .view > .screen .head-line:not(:has(+ :is(.list,.q-seznam,.q-harmonika,.mods,.stats,.q-callout,.q-tabulka,.prazdno,.q-polozka))) { --sk-1:none; background:transparent !important; box-shadow:none !important; }
-body.plochy :is(.q-kolebka,.q-psaci-pole) { border-radius:16px !important; }
-body.plochy :is(.q-tym-volic-ovladani,.dph-volba) { border-radius:20px !important; }
-body.plochy .q-nahrani-plocha { border-radius:24px !important; }
-body.plochy .q-nahrani-plocha .q-btn { border-radius:999px !important; }
-body.plochy .q-nahrani-ram { border-radius:28px !important; }
-body.app.plochy .volic .seg { margin:0; border:0; min-height:44px; padding:8px 6px; }
+body.app:is(.skin-den,.skin-noc) .view > .screen .head-line:not(:has(+ :is(.list,.q-seznam,.q-harmonika,.mods,.stats,.q-callout,.q-tabulka,.prazdno,.q-polozka))) { --sk-1:none; background:transparent !important; box-shadow:none !important; }
+body:is(.skin-den,.skin-noc) :is(.q-kolebka,.q-psaci-pole) { border-radius:16px !important; }
+body:is(.skin-den,.skin-noc) :is(.q-tym-volic-ovladani,.dph-volba) { border-radius:20px !important; }
+body:is(.skin-den,.skin-noc) .q-nahrani-plocha { border-radius:24px !important; }
+body:is(.skin-den,.skin-noc) .q-nahrani-plocha .q-btn { border-radius:999px !important; }
+body:is(.skin-den,.skin-noc) .q-nahrani-ram { border-radius:28px !important; }
+body.app:is(.skin-den,.skin-noc) .volic .seg { margin:0; border:0; min-height:44px; padding:8px 6px; }
 /* A wrapped microphone label pulled adjacent switch centers to 42.5px.
    The 48px rows keep their expanded 44px targets separate. */
-body.app.plochy .s-nastaveni .row.packa { min-height:48px; align-items:center; }
-body.plochy .s-ridic .kpi { border-radius:24px !important; }
-body.plochy .s-ridic .sk-plat:has(> .txt) { border-radius:28px !important; padding:12px; }
-body.app.plochy .crm-inset > .graf-prazdno-box { border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; }
+body.app:is(.skin-den,.skin-noc) .s-nastaveni .row.packa { min-height:48px; align-items:center; }
+body:is(.skin-den,.skin-noc) .s-ridic .kpi { border-radius:24px !important; }
+body:is(.skin-den,.skin-noc) .s-ridic .sk-plat:has(> .txt) { border-radius:28px !important; padding:12px; }
+body.app:is(.skin-den,.skin-noc) .crm-inset > .graf-prazdno-box { border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; }
 .console-main > * { max-width:100%; }
 .console-main > :first-child { margin-top:0; }
 .console-aside { display:flex; flex-direction:column; gap:24px; min-width:0; }
-body.plochy .console-aside > .deska-bok { margin:0; width:100%; max-width:none; padding:24px; border-radius:var(--neu-radius-m); background:var(--neu-face) !important; box-shadow:var(--neu-out) !important; box-sizing:border-box; }
-body.plochy .console-main :is(.deska-celo,.celo-tok,.celo) { max-width:none; }
-body.plochy .console-main .deska-bok { max-width:100%; }
-body.plochy .console-main > .rule.bleed { margin-inline:0; }
-body.plochy .console-main :is(.hero,.big) { font-variant-numeric:tabular-nums; }
-body.plochy .console-main .deska-hlava { margin-bottom:24px; }
-body.plochy .console-main .chart-frame { width:100%; }
-body.plochy .s-radar .q-segmenty[data-rada="poloha"] { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; min-width:0; }
-body.plochy .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:0; padding-inline:5px; font-size:var(--t6); }
+body:is(.skin-den,.skin-noc) .console-aside > .deska-bok { margin:0; width:100%; max-width:none; padding:24px; border-radius:var(--neu-radius-m); background:var(--neu-face) !important; box-shadow:var(--neu-out) !important; box-sizing:border-box; }
+body:is(.skin-den,.skin-noc) .console-main :is(.deska-celo,.celo-tok,.celo) { max-width:none; }
+body:is(.skin-den,.skin-noc) .console-main .deska-bok { max-width:100%; }
+body:is(.skin-den,.skin-noc) .console-main > .rule.bleed { margin-inline:0; }
+body:is(.skin-den,.skin-noc) .console-main :is(.hero,.big) { font-variant-numeric:tabular-nums; }
+body:is(.skin-den,.skin-noc) .console-main .deska-hlava { margin-bottom:24px; }
+body:is(.skin-den,.skin-noc) .console-main .chart-frame { width:100%; }
+body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; min-width:0; }
+body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:0; padding-inline:5px; font-size:var(--t6); }
 @media (max-width:599px) {
   /* At 375px the status sentence used to widen the non-shrinking dial
      column and push the findings label 7px outside the screen. */
-  body.plochy .s-radar .rada-top { display:grid; grid-template-columns:minmax(124px,1fr) minmax(72px,.55fr); gap:16px; }
-  body.plochy .s-radar .dial-wrap { min-width:0; width:100%; }
-  body.plochy .s-radar .dial-wrap .pod { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
-  body.plochy .s-radar .hero-info .hstack { flex-direction:column; align-items:flex-start; gap:8px; }
+  body:is(.skin-den,.skin-noc) .s-radar .rada-top { display:grid; grid-template-columns:minmax(124px,1fr) minmax(72px,.55fr); gap:16px; }
+  body:is(.skin-den,.skin-noc) .s-radar .dial-wrap { min-width:0; width:100%; }
+  body:is(.skin-den,.skin-noc) .s-radar .dial-wrap .pod { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+  body:is(.skin-den,.skin-noc) .s-radar .hero-info .hstack { flex-direction:column; align-items:flex-start; gap:8px; }
 }
-body.plochy .console-main > .lbl:first-child { display:block; margin-bottom:12px; font-size:var(--t5); line-height:var(--t5-lh); }
-body.plochy .console-main :is(.stats,.stats.divided) { gap:16px; }
-body.app.plochy .view > .screen > .dock {
+body:is(.skin-den,.skin-noc) .console-main > .lbl:first-child { display:block; margin-bottom:12px; font-size:var(--t5); line-height:var(--t5-lh); }
+body:is(.skin-den,.skin-noc) .console-main :is(.stats,.stats.divided) { gap:16px; }
+body.app:is(.skin-den,.skin-noc) .view > .screen > .dock {
   --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3);
   --akcent:var(--neu-ink); --akcent-tuz:var(--neu-bg);
   /* surface.css still declares graphite variables on the retired side rail.
@@ -61,18 +61,18 @@ body.app.plochy .view > .screen > .dock {
   --surface-hover:var(--neu-top);
   background:var(--neu-face) !important; box-shadow:var(--neu-float) !important; color:var(--neu-ink);
 }
-body.app.plochy .view > .screen > .dock .q-ucet-spoust.q-karta { background:var(--neu-face) !important; color:var(--neu-ink); }
-body.app.plochy .dock .slots .bok-p.on .nm { color:var(--neu-focus); }
-body.plochy .dock .slot { color:var(--neu-ink); }
-body.plochy .dock .slot .nm { color:inherit; }
-body.plochy .dock :is(.slot.on,.slot[aria-current="page"]) {
+body.app:is(.skin-den,.skin-noc) .view > .screen > .dock .q-ucet-spoust.q-karta { background:var(--neu-face) !important; color:var(--neu-ink); }
+body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on .nm { color:var(--neu-focus); }
+body:is(.skin-den,.skin-noc) .dock .slot { color:var(--neu-ink); }
+body:is(.skin-den,.skin-noc) .dock .slot .nm { color:inherit; }
+body:is(.skin-den,.skin-noc) .dock :is(.slot.on,.slot[aria-current="page"]) {
   background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important;
   color:var(--neu-focus) !important;
   box-shadow:none !important;
 }
-body.plochy .dock .slot:focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:2px; }
-body.plochy .dock .medallion { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
-body.plochy .dock .medallion :is(.face,.ring,.lem) { background:transparent !important; box-shadow:none !important; }
+body:is(.skin-den,.skin-noc) .dock .slot:focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:2px; }
+body:is(.skin-den,.skin-noc) .dock .medallion { background:var(--neu-face) !important; box-shadow:var(--neu-key) !important; }
+body:is(.skin-den,.skin-noc) .dock .medallion :is(.face,.ring,.lem) { background:transparent !important; box-shadow:none !important; }
 /* ZKRACENY ZAPIS TU BRAL PRUZINU A VRACEL STIN, KTERY SMLOUVA ZAKAZUJE.
 
    DVE PRAVIDLA O NECO NIZS, KTERA MAJI RAJ A ZAMYSLENE:
@@ -95,7 +95,7 @@ body.plochy .dock .medallion :is(.face,.ring,.lem) { background:transparent !imp
    v doku vykresleny neni (je to zapsane v preview/pohyb.css:3176-3178),
    a kdo zmeri na 1440, najde jen dva .medallion.static u spoustece
    hlasu a usoudi, ze chybi. */
-body.plochy .dock .medallion {
+body:is(.skin-den,.skin-noc) .dock .medallion {
   width:52px; height:52px;
   /* SEZNAM PRO SURFACE, NE PRO OBE KUZE. ZKRACENY ZAPIS, KTERY TU
      Drive stal, byl transition:scale 180ms var(--ease-out), tedy seznam
@@ -123,40 +123,40 @@ body.plochy .dock .medallion {
   transition-timing-function:
     var(--pruzina-karta), var(--pruzina-karta), var(--pruzina-drzeni), var(--ease-out, ease);
 }
-body.plochy .dock .medallion .face { display:flex; justify-content:center; align-items:center; }
-body.plochy .dock .medallion .pecka { display:none; }
-body.plochy .dock .medallion .menu-znak { width:24px; height:24px; overflow:visible; color:var(--neu-ink); fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; }
-body.plochy .dock .medallion .menu-znak path:nth-child(2) { stroke-width:1.35; }
-body.plochy .dock .menu-znak path { transform-box:fill-box; transform-origin:center; }
-body.plochy .dock .medallion[aria-expanded=true] .menu-znak path:first-child { transform:translateY(4.5px) rotate(45deg); }
-body.plochy .dock .medallion[aria-expanded=true] .menu-znak path:nth-child(2) { opacity:0; }
-body.plochy .dock .medallion[aria-expanded=true] .menu-znak path:last-child { transform:translateY(-4.5px) rotate(-45deg); }
-body.plochy .dock .medallion[aria-expanded=true] { box-shadow:var(--neu-in) !important; }
-body.plochy .s-zapis .hlas-spoustec .hlas-znak { overflow:visible; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
-body.plochy .s-zapis .hlas-spoustec[aria-pressed=true] { box-shadow:var(--neu-in) !important; }
-body.plochy .s-zapis .hlas-spoustec[aria-pressed=true] .hlas-znak { stroke-width:2.1; }
-body.plochy .dock :is(.dock-rule,.zar,.well-round) { display:none; }
+body:is(.skin-den,.skin-noc) .dock .medallion .face { display:flex; justify-content:center; align-items:center; }
+body:is(.skin-den,.skin-noc) .dock .medallion .pecka { display:none; }
+body:is(.skin-den,.skin-noc) .dock .medallion .menu-znak { width:24px; height:24px; overflow:visible; color:var(--neu-ink); fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; }
+body:is(.skin-den,.skin-noc) .dock .medallion .menu-znak path:nth-child(2) { stroke-width:1.35; }
+body:is(.skin-den,.skin-noc) .dock .menu-znak path { transform-box:fill-box; transform-origin:center; }
+body:is(.skin-den,.skin-noc) .dock .medallion[aria-expanded=true] .menu-znak path:first-child { transform:translateY(4.5px) rotate(45deg); }
+body:is(.skin-den,.skin-noc) .dock .medallion[aria-expanded=true] .menu-znak path:nth-child(2) { opacity:0; }
+body:is(.skin-den,.skin-noc) .dock .medallion[aria-expanded=true] .menu-znak path:last-child { transform:translateY(-4.5px) rotate(-45deg); }
+body:is(.skin-den,.skin-noc) .dock .medallion[aria-expanded=true] { box-shadow:var(--neu-in) !important; }
+body:is(.skin-den,.skin-noc) .s-zapis .hlas-spoustec .hlas-znak { overflow:visible; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
+body:is(.skin-den,.skin-noc) .s-zapis .hlas-spoustec[aria-pressed=true] { box-shadow:var(--neu-in) !important; }
+body:is(.skin-den,.skin-noc) .s-zapis .hlas-spoustec[aria-pressed=true] .hlas-znak { stroke-width:2.1; }
+body:is(.skin-den,.skin-noc) .dock :is(.dock-rule,.zar,.well-round) { display:none; }
 /* Overview mixes a financial instrument, a compact outlook and an agenda.
    A single continuous contribution panel gets the whole width. */
-body.plochy .s-prehled .pr-obal { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; }
-body.plochy .s-prehled .pr-hlava { grid-column:1/-1; margin:0 0 4px; flex-wrap:wrap; gap:16px; }
-body.plochy .s-prehled .pr-hlava > div { flex:1 0 180px; min-width:0; }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-obal { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-hlava { grid-column:1/-1; margin:0 0 4px; flex-wrap:wrap; gap:16px; }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-hlava > div { flex:1 0 180px; min-width:0; }
 /* Nadpis Přehledu je nadpis obrazovky v konzoli, tedy Title 1 a T2.
    Dřív 36 bodů, což je hodnota, kterou nepíše ani tabulka Large, ani
    žádný token; 03-typography.md 4.1 dává T2 právě nadpisu obrazovky. */
-body.plochy .s-prehled .pr-titulek { font-size:var(--t2); line-height:var(--t2-lh); letter-spacing:var(--t2-ls); font-weight:650; }
-body.plochy .s-prehled .pr-datum { font-size:var(--t5); line-height:var(--t5-lh); }
-body.plochy .s-prehled :is(.pr-hero,.pr-outlook,.pr-agenda,.pr-tym,.pr-rok) { padding:28px; border-radius:var(--neu-radius-l); }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-titulek { font-size:var(--t2); line-height:var(--t2-lh); letter-spacing:var(--t2-ls); font-weight:650; }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-datum { font-size:var(--t5); line-height:var(--t5-lh); }
+body:is(.skin-den,.skin-noc) .s-prehled :is(.pr-hero,.pr-outlook,.pr-agenda,.pr-tym,.pr-rok) { padding:28px; border-radius:var(--neu-radius-l); }
 /* Hlavní číslo Přehledu je Large Title, tedy T1. Dřív 52 bodů se
    sazbou 60 a prokladem -0.045em, což je hodnota mimo každou stupnici.
    03-typography.md 4.1 přiřazuje T1 hlavnímu číslu Cash, Přehledu a
    Zakázek, a tabulka Large mu dává 34 bodů a proklad 41. */
-body.plochy .s-prehled .pr-hero-cislo { font-size:var(--t1); line-height:var(--t1-lh); letter-spacing:var(--t1-ls); }
-body.plochy .s-prehled .pr-hero-cislo .mena { font-size:var(--t4); }
-body.plochy .s-prehled .pr-hero-hlavni { border-radius:0 !important; }
-body.plochy .s-prehled .pr-hero-vedlejsi { display:flex; flex-direction:column; gap:18px; margin-top:24px; }
-body.plochy .s-prehled .pr-hero-mensi { padding:0; }
-body.plochy .s-prehled .pr-hero-hodnota { font-size:var(--t2); line-height:var(--t2-lh); }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-hero-cislo { font-size:var(--t1); line-height:var(--t1-lh); letter-spacing:var(--t1-ls); }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-hero-cislo .mena { font-size:var(--t4); }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-hero-hlavni { border-radius:0 !important; }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-hero-vedlejsi { display:flex; flex-direction:column; gap:18px; margin-top:24px; }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-hero-mensi { padding:0; }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-hero-hodnota { font-size:var(--t2); line-height:var(--t2-lh); }
 .pr-caption { display:flex; align-items:center; gap:10px; }
 .pr-icon { flex:none; }
 .pr-chart { margin-top:24px; min-width:0; }
@@ -196,40 +196,40 @@ body.plochy .s-prehled .pr-hero-hodnota { font-size:var(--t2); line-height:var(-
 .pr-chart-table summary { min-height:44px; cursor:pointer; }
 .pr-chart-table table { width:100%; text-align:left; }
 .pr-chart-table td,.pr-chart-table th { padding:8px; border-bottom:1px solid var(--surface-line); }
-body.plochy .s-prehled .pr-mrizka { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-body.plochy .s-prehled .pr-dlazdice { opacity:1; background:var(--neu-face); box-shadow:var(--neu-key) !important; min-height:94px; padding:18px; border-radius:22px; }
-body.plochy .s-prehled .pr-dlazdice .telo > span:first-child { font-size:var(--t5); }
-body.plochy .s-prehled .pr-dlazdice .druhy { font-size:var(--t6); color:var(--neu-ink-2); }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-mrizka { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-dlazdice { opacity:1; background:var(--neu-face); box-shadow:var(--neu-key) !important; min-height:94px; padding:18px; border-radius:22px; }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-dlazdice .telo > span:first-child { font-size:var(--t5); }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-dlazdice .druhy { font-size:var(--t6); color:var(--neu-ink-2); }
 .pr-week { display:grid; grid-template-columns:repeat(7,minmax(44px,1fr)); gap:8px; margin:20px 0; padding-block:6px; overflow-x:auto; overscroll-behavior-x:contain; }
 .pr-day { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:76px; border:0; border-radius:12px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; color:var(--neu-ink); font:inherit; font-size:var(--t6); }
 .pr-day b { font-size:var(--t4); font-weight:600; }
 .pr-day.today { background:var(--neu-face); box-shadow:var(--neu-key) !important; }
 .pr-day .pr-day-dot { width:4px; height:4px; border-radius:50%; background:var(--neu-ink); }
 .pr-quicklinks { display:flex; flex-wrap:wrap; gap:8px 24px; }
-body.plochy .s-prehled .pr-rok, body.plochy .s-prehled [data-p=rokPrazdno] { grid-column:1/-1; }
-body.plochy .s-prehled [data-p=rokPrazdno] { margin:0; padding:24px 28px; border-radius:22px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; }
-body.plochy .s-prehled .pr-klid { grid-column:1/-1; margin:0; }
-body.plochy .s-uvod .q-podobizna-volba-nahled { border-radius:12px !important; }
-body.plochy .s-nabidka .console-layout { grid-template-columns:minmax(0,1fr); width:min(100%,1080px); max-width:1080px; margin-inline:auto; }
-body.plochy .s-nabidka .console-main { --console-pad:0px; background:transparent !important; box-shadow:none !important; border:0; outline:0; }
-body.plochy .s-nabidka .console-aside { display:none; }
-body.plochy .s-nabidka .nabHlava { display:flex; align-items:center; justify-content:space-between; gap:20px; }
-body.plochy .s-nabidka .nabHlava > div { min-width:0; }
-body.plochy .s-nabidka .menu-eyebrow { display:block; margin-bottom:4px; color:var(--neu-ink-3); font-size:var(--t6); line-height:var(--t6-lh); font-weight:650; letter-spacing:.14em; text-transform:uppercase; }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-rok, body:is(.skin-den,.skin-noc) .s-prehled [data-p=rokPrazdno] { grid-column:1/-1; }
+body:is(.skin-den,.skin-noc) .s-prehled [data-p=rokPrazdno] { margin:0; padding:24px 28px; border-radius:22px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; }
+body:is(.skin-den,.skin-noc) .s-prehled .pr-klid { grid-column:1/-1; margin:0; }
+body:is(.skin-den,.skin-noc) .s-uvod .q-podobizna-volba-nahled { border-radius:12px !important; }
+body:is(.skin-den,.skin-noc) .s-nabidka .console-layout { grid-template-columns:minmax(0,1fr); width:min(100%,1080px); max-width:1080px; margin-inline:auto; }
+body:is(.skin-den,.skin-noc) .s-nabidka .console-main { --console-pad:0px; background:transparent !important; box-shadow:none !important; border:0; outline:0; }
+body:is(.skin-den,.skin-noc) .s-nabidka .console-aside { display:none; }
+body:is(.skin-den,.skin-noc) .s-nabidka .nabHlava { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+body:is(.skin-den,.skin-noc) .s-nabidka .nabHlava > div { min-width:0; }
+body:is(.skin-den,.skin-noc) .s-nabidka .menu-eyebrow { display:block; margin-bottom:4px; color:var(--neu-ink-3); font-size:var(--t6); line-height:var(--t6-lh); font-weight:650; letter-spacing:.14em; text-transform:uppercase; }
 /* Nadpis obrazovky v konzoli je Title 1, tedy T2. Dřív 30 bodů a
    proklad -0.035em; to je hodnota, kterou nepíše ani Apple, ani token.
    03-typography.md 4.1 přiřazuje T2 nadpisu modulu a nadpisu obrazovky
    v konzoli. */
-body.plochy .s-nabidka .nabHlava > div > .lbl { margin:0; color:var(--neu-ink); font-size:var(--t2); line-height:var(--t2-lh); font-weight:650; letter-spacing:var(--t2-ls); }
-body.plochy .s-nabidka .menu-pod { margin:6px 0 0; color:var(--neu-ink-2); font-size:var(--t5); line-height:var(--t5-lh); }
-body.plochy .s-nabidka .menu-vzhled { flex:none; width:44px; min-width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; font-size:0; }
-body.plochy .s-nabidka .menu-vzhled::before { content:''; width:16px; height:16px; border:1.5px solid currentColor; border-radius:50%; box-shadow:inset -5px -3px 0 -3px currentColor; }
-body.app.plochy .s-nabidka .mods { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:24px 0 0; padding:12px; border:0; border-radius:30px; background:var(--neu-face) !important; box-shadow:var(--neu-out) !important; overflow:visible; isolation:isolate; }
-body.plochy .s-nabidka .menu-skupina { min-width:0; padding:4px; border:0; }
-body.plochy .s-nabidka .menu-skupina-nazev { position:relative; z-index:2; margin:0; padding:8px 10px 6px; color:var(--neu-ink-3); font-size:var(--t6); line-height:var(--t6-lh); font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
-body.plochy .s-nabidka .menu-radky { position:relative; z-index:1; display:flex; flex-direction:column; }
-body.plochy .s-nabidka .mod { position:relative; z-index:1; min-width:0; width:100%; appearance:none; padding:0; border:0; background:transparent !important; color:var(--neu-ink); font:inherit; }
-body.app.plochy .s-nabidka .mod .q-polozka { width:100%; height:52px; min-height:52px; flex-direction:row; justify-content:flex-start; gap:14px; padding:8px 12px; border:0; border-radius:14px; background:transparent !important; box-shadow:none !important; translate:none !important; transform:none !important; }
+body:is(.skin-den,.skin-noc) .s-nabidka .nabHlava > div > .lbl { margin:0; color:var(--neu-ink); font-size:var(--t2); line-height:var(--t2-lh); font-weight:650; letter-spacing:var(--t2-ls); }
+body:is(.skin-den,.skin-noc) .s-nabidka .menu-pod { margin:6px 0 0; color:var(--neu-ink-2); font-size:var(--t5); line-height:var(--t5-lh); }
+body:is(.skin-den,.skin-noc) .s-nabidka .menu-vzhled { flex:none; width:44px; min-width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; font-size:0; }
+body:is(.skin-den,.skin-noc) .s-nabidka .menu-vzhled::before { content:''; width:16px; height:16px; border:1.5px solid currentColor; border-radius:50%; box-shadow:inset -5px -3px 0 -3px currentColor; }
+body.app:is(.skin-den,.skin-noc) .s-nabidka .mods { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:24px 0 0; padding:12px; border:0; border-radius:30px; background:var(--neu-face) !important; box-shadow:var(--neu-out) !important; overflow:visible; isolation:isolate; }
+body:is(.skin-den,.skin-noc) .s-nabidka .menu-skupina { min-width:0; padding:4px; border:0; }
+body:is(.skin-den,.skin-noc) .s-nabidka .menu-skupina-nazev { position:relative; z-index:2; margin:0; padding:8px 10px 6px; color:var(--neu-ink-3); font-size:var(--t6); line-height:var(--t6-lh); font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
+body:is(.skin-den,.skin-noc) .s-nabidka .menu-radky { position:relative; z-index:1; display:flex; flex-direction:column; }
+body:is(.skin-den,.skin-noc) .s-nabidka .mod { position:relative; z-index:1; min-width:0; width:100%; appearance:none; padding:0; border:0; background:transparent !important; color:var(--neu-ink); font:inherit; }
+body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .q-polozka { width:100%; height:52px; min-height:52px; flex-direction:row; justify-content:flex-start; gap:14px; padding:8px 12px; border:0; border-radius:14px; background:transparent !important; box-shadow:none !important; translate:none !important; transform:none !important; }
 /* VYPLN OBAVA STAVU JE Z MATERIALOVEHO SLOVNIKU, NE SIJI KRESLI
    SUDASTKA. Brana materialu, hlidka B
    (preview/apple-gate-material.cjs), propise kazdou plochu v .stage,
@@ -267,34 +267,34 @@ body.app.plochy .s-nabidka .mod .q-polozka { width:100%; height:52px; min-height
    mereny pomer nad latkou v obou kuzich. Dnesni vypeln na dosedle
    polozce dava v te same kuzi 3,94:1, takze se pomer zlepsil.
    Staticky, brana neinvokovana. */
-body.app.plochy .s-nabidka .mod:is(:hover,:focus-visible) .q-polozka { background:var(--mat-fill-1) !important; }
-body.app.plochy .s-nabidka .mod.je-aktualni .q-polozka { color:var(--neu-focus); border-radius:10px; background:var(--mat-fill-2) !important; box-shadow:none !important; }
-body.app.plochy .s-nabidka .mod.je-aktualni .q-polozka::before { content:none; }
-body.app.plochy .s-nabidka .mod .lbl { color:inherit !important; font-size:var(--t5); line-height:var(--t5-lh); font-weight:520; letter-spacing:0; text-align:left; text-shadow:none !important; }
-body.app.plochy .s-nabidka .mod.je-aktualni .lbl { color:inherit !important; font-weight:650; }
-body.app.plochy .s-nabidka .mod .telo { min-width:0; flex:1; }
-body.app.plochy .s-nabidka .mod .znak { margin:0; flex:0 0 24px; min-width:24px; height:24px; }
-body.plochy.plochy .s-nabidka .mod .znak svg { width:24px; height:24px; padding:0; box-sizing:border-box; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; color:inherit; filter:none; transform:none; }
-body.plochy.plochy .s-nabidka .mod .znak svg :is(path,circle,line,polyline,rect) { fill:none; stroke:currentColor; }
+body.app:is(.skin-den,.skin-noc) .s-nabidka .mod:is(:hover,:focus-visible) .q-polozka { background:var(--mat-fill-1) !important; }
+body.app:is(.skin-den,.skin-noc) .s-nabidka .mod.je-aktualni .q-polozka { color:var(--neu-focus); border-radius:10px; background:var(--mat-fill-2) !important; box-shadow:none !important; }
+body.app:is(.skin-den,.skin-noc) .s-nabidka .mod.je-aktualni .q-polozka::before { content:none; }
+body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .lbl { color:inherit !important; font-size:var(--t5); line-height:var(--t5-lh); font-weight:520; letter-spacing:0; text-align:left; text-shadow:none !important; }
+body.app:is(.skin-den,.skin-noc) .s-nabidka .mod.je-aktualni .lbl { color:inherit !important; font-weight:650; }
+body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .telo { min-width:0; flex:1; }
+body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .znak { margin:0; flex:0 0 24px; min-width:24px; height:24px; }
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .s-nabidka .mod .znak svg { width:24px; height:24px; padding:0; box-sizing:border-box; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; color:inherit; filter:none; transform:none; }
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .s-nabidka .mod .znak svg :is(path,circle,line,polyline,rect) { fill:none; stroke:currentColor; }
 /* Odznak v dlaždici hlavní nabídky. 10 bodů je 1 bod pod Apple laťkou
    pro iOS a iPadOS (11 pt, 03-typography.md 1.1), proto --t6, tedy
    12 bodů. Výška 16 bodů a proklad 16 bodů zůstávají, takže poměr se
    zmenší z 1,6 na 1,33, což je přesně Apple Caption 1. Změřeno
    staticky, viz 03-typography.md krok 1. */
-body.app.plochy .s-nabidka .mod .q-odznak > i.znak { min-width:16px; width:auto; height:16px; min-height:16px; font-size:var(--t6); line-height:16px; padding:0 3px; }
-body.plochy .s-nabidka .mod .q-odznak { min-height:24px; }
-body.app.plochy .s-nabidka .najezd .mods .mod { animation:none !important; will-change:auto; }
-body.plochy .s-auto .aut-rules > h2 { line-height:1.4; }
-body.plochy .s-leads .row .k { color:var(--neu-ink) !important; font-weight:600; }
-body.plochy.skin-noc .s-leads .row .k { color:#fff !important; }
-body.plochy :is(.s-leads,.s-sends,.s-accounts,.s-replies) .console-main > .prazdno.sk-plat { width:100%; max-width:none; box-sizing:border-box; }
-body.plochy :is(.s-leads,.s-sends,.s-accounts,.s-replies) .prazdno [data-p="prazdnoVeta"] { max-width:444px; margin-inline:auto; }
-body.plochy .s-knihovna .q-karta:has(> .q-karta-obraz) { min-height:420px; }
-body.plochy .s-prihlaseni [data-p="prihStavServeru"] { margin-top:24px; }
+body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .q-odznak > i.znak { min-width:16px; width:auto; height:16px; min-height:16px; font-size:var(--t6); line-height:16px; padding:0 3px; }
+body:is(.skin-den,.skin-noc) .s-nabidka .mod .q-odznak { min-height:24px; }
+body.app:is(.skin-den,.skin-noc) .s-nabidka .najezd .mods .mod { animation:none !important; will-change:auto; }
+body:is(.skin-den,.skin-noc) .s-auto .aut-rules > h2 { line-height:1.4; }
+body:is(.skin-den,.skin-noc) .s-leads .row .k { color:var(--neu-ink) !important; font-weight:600; }
+body:is(.skin-den,.skin-noc).skin-noc .s-leads .row .k { color:#fff !important; }
+body:is(.skin-den,.skin-noc) :is(.s-leads,.s-sends,.s-accounts,.s-replies) .console-main > .prazdno.sk-plat { width:100%; max-width:none; box-sizing:border-box; }
+body:is(.skin-den,.skin-noc) :is(.s-leads,.s-sends,.s-accounts,.s-replies) .prazdno [data-p="prazdnoVeta"] { max-width:444px; margin-inline:auto; }
+body:is(.skin-den,.skin-noc) .s-knihovna .q-karta:has(> .q-karta-obraz) { min-height:420px; }
+body:is(.skin-den,.skin-noc) .s-prihlaseni [data-p="prihStavServeru"] { margin-top:24px; }
 /* Gallery frames are phones even when the containing browser is desktop-sized. */
-body.plochy .phone-slot .dock .slots { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px minmax(0,1fr) minmax(0,1fr); gap:4px; }
-body.plochy .phone-slot .dock .slots .slot { min-width:0; width:100%; padding:5px 0; display:grid; }
-body.plochy .phone-slot .dock .hole { width:64px; }
+body:is(.skin-den,.skin-noc) .phone-slot .dock .slots { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px minmax(0,1fr) minmax(0,1fr); gap:4px; }
+body:is(.skin-den,.skin-noc) .phone-slot .dock .slots .slot { min-width:0; width:100%; padding:5px 0; display:grid; }
+body:is(.skin-den,.skin-noc) .phone-slot .dock .hole { width:64px; }
 @media (max-width:899px) {
   /* Screen padding is zero: the scrolling stage owns all four safe areas.
      The dock covers 100px plus the bottom inset; 120px leaves 8px for
@@ -304,7 +304,7 @@ body.plochy .phone-slot .dock .hole { width:64px; }
      edge and the dock edge are the same value and cannot drift apart
      again; they were 20 and 16 before, a 4px mismatch, and from 600 up
      it was 20 against 24 the other way round. */
-  body.app.plochy .view > .screen > .stage {
+  body.app:is(.skin-den,.skin-noc) .view > .screen > .stage {
     padding:calc(24px + var(--sa-t)) calc(var(--okraj) + var(--sa-r)) calc(76px + 44px + var(--sa-b)) calc(var(--okraj) + var(--sa-l)) !important;
     /* ROLOVACI VYPLN ZDOLA JE TOTÉZ CO OBSAHOVA, A BYLA O 12 NIŽŠÍ.
        Dvě vlastnosti, na které se brá console-design ptá, jsou právě
@@ -332,15 +332,15 @@ body.plochy .phone-slot .dock .hole { width:64px; }
        nad lištou" (tamtéž, řádek 139) může jen splnit snáze. */
     scroll-padding-block:calc(24px + var(--sa-t)) calc(120px + var(--sa-b));
   }
-  body.app.plochy .view > .screen > .dock { padding:8px 10px; min-height:76px; }
-  body.app.plochy .dock .slots { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px minmax(0,1fr) minmax(0,1fr); gap:4px; width:100%; align-items:center; padding:0; }
-  body.app.plochy .dock .slots .hole { display:block; width:64px; min-width:64px; }
-  body.app.plochy .dock .slots .slot { display:grid; min-width:0; width:100%; padding:5px 0; min-height:48px; gap:6px; }
-  body.app.plochy .dock .slots .slot .nm { min-width:0; max-width:100%; }
+  body.app:is(.skin-den,.skin-noc) .view > .screen > .dock { padding:8px 10px; min-height:76px; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px minmax(0,1fr) minmax(0,1fr); gap:4px; width:100%; align-items:center; padding:0; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots .hole { display:block; width:64px; min-width:64px; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots .slot { display:grid; min-width:0; width:100%; padding:5px 0; min-height:48px; gap:6px; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots .slot .nm { min-width:0; max-width:100%; }
   /* One selected state only: a flat grey full tile. */
-  body.app.plochy .dock .slots .slot:is(.on,[aria-current="page"]) { background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; color:var(--neu-focus) !important; box-shadow:none !important; }
-  body.app.plochy .dock .medallion { z-index:3; padding:0; left:calc(50% - 26px); top:calc(50% - 26px); border-radius:50% !important; transform:none !important; translate:0 0 !important; }
-  body.app.plochy .dock .medallion:is(:active,.stisk) { scale:.96; transition-duration:80ms; box-shadow:var(--neu-in) !important; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots .slot:is(.on,[aria-current="page"]) { background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; color:var(--neu-focus) !important; box-shadow:none !important; }
+  body.app:is(.skin-den,.skin-noc) .dock .medallion { z-index:3; padding:0; left:calc(50% - 26px); top:calc(50% - 26px); border-radius:50% !important; transform:none !important; translate:0 0 !important; }
+  body.app:is(.skin-den,.skin-noc) .dock .medallion:is(:active,.stisk) { scale:.96; transition-duration:80ms; box-shadow:var(--neu-in) !important; }
 }
 @media (min-width:900px) {
   /* Rail je fixni (vlevo), takze sedi NAD obsahem. Aby neprekryval zadnou
@@ -364,27 +364,27 @@ body.plochy .phone-slot .dock .hole { width:64px; }
      a plachta (preview/app.css, .sheet.plocha), aby kor nerostl s kuzi.
      sidebars#Best-practices: "sidebars can float above content in the
      Liquid Glass layer". */
-  body.app.plochy .view > .screen { padding:0 var(--sa-r) 0 calc(var(--lis) + var(--sa-l)) !important; }
-  body.app.plochy .view > .screen > .dock { position:fixed; top:calc(var(--lis-vzduch) + var(--sa-t)); left:calc(var(--lis-vzduch) + var(--sa-l)); right:auto; bottom:calc(var(--lis-vzduch) + var(--sa-b)); width:calc(var(--lis) - var(--lis-vzduch)); height:auto; padding:12px; border-radius:var(--r-sklo); overflow-y:auto; scroll-padding-block:8px; z-index:30; box-sizing:border-box; }
+  body.app:is(.skin-den,.skin-noc) .view > .screen { padding:0 var(--sa-r) 0 calc(var(--lis) + var(--sa-l)) !important; }
+  body.app:is(.skin-den,.skin-noc) .view > .screen > .dock { position:fixed; top:calc(var(--lis-vzduch) + var(--sa-t)); left:calc(var(--lis-vzduch) + var(--sa-l)); right:auto; bottom:calc(var(--lis-vzduch) + var(--sa-b)); width:calc(var(--lis) - var(--lis-vzduch)); height:auto; padding:12px; border-radius:var(--r-sklo); overflow-y:auto; scroll-padding-block:8px; z-index:30; box-sizing:border-box; }
   /* Auto height keeps the rail's bottom padding after a long list; fixed
      100% let overflow clip the final row and its focus ring at the viewport. */
-  body.app.plochy .dock .bok { display:flex; flex-direction:column; height:auto; gap:4px; overflow:visible; }
+  body.app:is(.skin-den,.skin-noc) .dock .bok { display:flex; flex-direction:column; height:auto; gap:4px; overflow:visible; }
   .console-toolbar { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:10px; flex:none; }
-  body.app.plochy .dock .bok-znak { display:flex; align-items:center; gap:12px; margin:0 0 4px; padding:0; font-size:23px; line-height:24px; letter-spacing:-.04em; color:var(--neu-ink); text-decoration:none; }
+  body.app:is(.skin-den,.skin-noc) .dock .bok-znak { display:flex; align-items:center; gap:12px; margin:0 0 4px; padding:0; font-size:23px; line-height:24px; letter-spacing:-.04em; color:var(--neu-ink); text-decoration:none; }
   .console-emblem { display:flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:14px; background-color:var(--neu-povrch); background-image:var(--logo-svg),var(--neu-face); background-position:center,center; background-repeat:no-repeat,no-repeat; background-size:32px 32px,100% 100%; box-shadow:var(--neu-key) !important; }
   .console-toolbar small { display:block; font-size:var(--t6); line-height:var(--t6-lh); font-weight:400; letter-spacing:0; color:var(--neu-ink-2); }
   .console-tools { display:flex; flex-direction:column; gap:8px; align-items:stretch; }
-  body.app.plochy .dock .bok-povel { width:auto; margin:0; min-height:40px; }
-  body.app.plochy .dock .q-ucet { width:auto; flex:none; margin:0; }
-  body.app.plochy .dock .q-ucet-spoust { min-height:42px; padding:5px 12px; }
-  body.app.plochy .dock .q-ucet-nabidka { top:auto; bottom:12px; }
-  body.app.plochy .dock .slots { display:flex; flex-direction:column; gap:2px; width:100%; padding:0; overflow:visible; }
-  body.app.plochy .dock .slots .bok-p { display:flex; flex-direction:row; justify-content:flex-start; align-items:center; gap:10px; min-width:0; width:100%; height:46px; min-height:46px; margin:0; padding:0 8px; border:0; border-radius:10px; color:var(--neu-ink-2); background:transparent !important; box-shadow:none !important; }
-  body.app.plochy .dock .slots .bok-p svg { width:20px; height:20px; flex:none; color:inherit; stroke:currentColor; }
-  body.app.plochy .dock .slots .bok-p .nm { font-size:var(--t5); line-height:var(--t5-lh); letter-spacing:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; font-weight:550; }
-  body.app.plochy .dock .slots .bok-p.on,
-  body.app.plochy .dock .slots .bok-p[aria-current="page"] { color:var(--neu-focus); background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; box-shadow:none !important; }
-  body.app.plochy .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
+  body.app:is(.skin-den,.skin-noc) .dock .bok-povel { width:auto; margin:0; min-height:40px; }
+  body.app:is(.skin-den,.skin-noc) .dock .q-ucet { width:auto; flex:none; margin:0; }
+  body.app:is(.skin-den,.skin-noc) .dock .q-ucet-spoust { min-height:42px; padding:5px 12px; }
+  body.app:is(.skin-den,.skin-noc) .dock .q-ucet-nabidka { top:auto; bottom:12px; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots { display:flex; flex-direction:column; gap:2px; width:100%; padding:0; overflow:visible; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p { display:flex; flex-direction:row; justify-content:flex-start; align-items:center; gap:10px; min-width:0; width:100%; height:46px; min-height:46px; margin:0; padding:0 8px; border:0; border-radius:10px; color:var(--neu-ink-2); background:transparent !important; box-shadow:none !important; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p svg { width:20px; height:20px; flex:none; color:inherit; stroke:currentColor; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p .nm { font-size:var(--t5); line-height:var(--t5-lh); letter-spacing:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; font-weight:550; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on,
+  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p[aria-current="page"] { color:var(--neu-focus); background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; box-shadow:none !important; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
   /* SLOUPEC OBSAHU JE OMEZENY A VYSTREDENY, OKRAJ SI Z NEJ OVDOCI.
      Pred timto padem plocha nesla 28/40/32 a od 900 do 1279 jinou sadu
      24/24/28, takze pet obrazovek z jedenacti melo jiny okraj nez zbytek
@@ -394,25 +394,25 @@ body.plochy .phone-slot .dock .hole { width:64px; }
      plus 858 plus 24, tedy 1170 bodu okna, a je to vypocet ze tri
      zapsanych hodnot, ne novy zlom. layout#Grids: "Use consistent
      spacing." */
-  body.app.plochy .view > .screen:has(> .dock) > .stage { padding:28px max(var(--okraj),calc((100% - var(--sloupec)) / 2)) 32px !important; height:100dvh; scroll-padding-block:28px 32px; }
+  body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage { padding:28px max(var(--okraj),calc((100% - var(--sloupec)) / 2)) 32px !important; height:100dvh; scroll-padding-block:28px 32px; }
   /* Stable gutters on both sides keep every CRM panel centered while a
      native scrollbar is present. The gutter is kept, the separate 24px
      padding is not: five screens used to have a different edge from
      the rest and the formula gives them the same one. */
-  body.app.plochy .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:max(var(--okraj),calc((100% - var(--sloupec)) / 2)) !important; scrollbar-gutter:stable both-edges; }
-  body.app.plochy .view > .screen:not(:has(> .dock)) > .stage { padding:60px max(28px,calc((100% - 640px)/2)) !important; }
-  body.app.plochy .view > .screen.s-knihovna:not(:has(> .dock)) > .stage { padding-inline:max(40px,calc((100% - 1280px)/2)) !important; }
+  body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:max(var(--okraj),calc((100% - var(--sloupec)) / 2)) !important; scrollbar-gutter:stable both-edges; }
+  body.app:is(.skin-den,.skin-noc) .view > .screen:not(:has(> .dock)) > .stage { padding:60px max(28px,calc((100% - 640px)/2)) !important; }
+  body.app:is(.skin-den,.skin-noc) .view > .screen.s-knihovna:not(:has(> .dock)) > .stage { padding-inline:max(40px,calc((100% - 1280px)/2)) !important; }
   /* Report tabs need 286px plus 48px of aside padding. The old 280px
      minimum overflowed by 52px at 1440; keep controls inside their column. */
   .console-layout { grid-template-columns:minmax(0,1fr) minmax(340px, .36fr); gap:28px; max-width:1800px; margin:auto; }
   .console-main { --console-pad:24px; }
-  body.plochy .s-prehled .pr-obal { grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr) minmax(240px,.8fr); max-width:1800px; margin:auto; }
-  body.plochy .s-prehled .pr-hero { grid-column:1/3; grid-row:2; }
-  body.plochy .s-prehled .pr-outlook { grid-column:3; grid-row:2; }
-  body.plochy .s-prehled .pr-mrizka { grid-column:1/-1; grid-template-columns:repeat(4,minmax(0,1fr)); }
-  body.plochy .s-prehled .pr-agenda { grid-column:1/3; }
-  body.plochy .s-prehled .pr-tym { grid-column:3; }
-  body.plochy .s-nabidka .mods { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  body:is(.skin-den,.skin-noc) .s-prehled .pr-obal { grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr) minmax(240px,.8fr); max-width:1800px; margin:auto; }
+  body:is(.skin-den,.skin-noc) .s-prehled .pr-hero { grid-column:1/3; grid-row:2; }
+  body:is(.skin-den,.skin-noc) .s-prehled .pr-outlook { grid-column:3; grid-row:2; }
+  body:is(.skin-den,.skin-noc) .s-prehled .pr-mrizka { grid-column:1/-1; grid-template-columns:repeat(4,minmax(0,1fr)); }
+  body:is(.skin-den,.skin-noc) .s-prehled .pr-agenda { grid-column:1/3; }
+  body:is(.skin-den,.skin-noc) .s-prehled .pr-tym { grid-column:3; }
+  body:is(.skin-den,.skin-noc) .s-nabidka .mods { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 @media (min-width:900px) and (max-width:1279px) {
   /* Zbylo tu pet pravidel, z toho tri byla mrtve. Sirku listy, jeji
@@ -422,43 +422,43 @@ body.plochy .phone-slot .dock .hole { width:64px; }
      vystredovat. Radek listu ma v obou pasmech stejne odsazeni, protoze
      uz neni uzsi. Zbytek pasma je skutecne jine: dve drahy vedle sebe
      misto tri a mensi bok, protoze je plocha uzsi. */
-  body.app.plochy .dock .console-toolbar { min-height:40px; }
+  body.app:is(.skin-den,.skin-noc) .dock .console-toolbar { min-height:40px; }
   .console-layout { grid-template-columns:minmax(0,1fr) minmax(230px,.42fr); gap:20px; }
   .console-tools .bok-povel { max-width:none; }
-  body.plochy .s-prehled .pr-obal { grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr); }
-  body.plochy .s-prehled .pr-hero { grid-column:1; }
-  body.plochy .s-prehled .pr-outlook { grid-column:2; }
-  body.plochy .s-prehled .pr-agenda { grid-column:1; }
-  body.plochy .s-prehled .pr-tym { grid-column:2; }
+  body:is(.skin-den,.skin-noc) .s-prehled .pr-obal { grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr); }
+  body:is(.skin-den,.skin-noc) .s-prehled .pr-hero { grid-column:1; }
+  body:is(.skin-den,.skin-noc) .s-prehled .pr-outlook { grid-column:2; }
+  body:is(.skin-den,.skin-noc) .s-prehled .pr-agenda { grid-column:1; }
+  body:is(.skin-den,.skin-noc) .s-prehled .pr-tym { grid-column:2; }
 }
 @media (min-width:900px) and (max-width:1280px) {
   .console-layout { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:599px) {
-  body.plochy .s-prehled :is(.pr-hero,.pr-outlook,.pr-agenda,.pr-tym,.pr-rok) { padding:22px; }
+  body:is(.skin-den,.skin-noc) .s-prehled :is(.pr-hero,.pr-outlook,.pr-agenda,.pr-tym,.pr-rok) { padding:22px; }
   .console-main { --console-pad:22px; }
   .pr-week { gap:5px; }
   .pr-day { min-height:68px; }
-  body.plochy .s-prehled .pr-dlazdice { padding:14px; }
+  body:is(.skin-den,.skin-noc) .s-prehled .pr-dlazdice { padding:14px; }
 }
 
 /* Mobile Menu is one calm scrollable instrument. Rows never form a tile grid. */
 @media (max-width:899px) {
-  body.app.plochy .s-nabidka .console-layout { width:min(100%,480px); min-height:0; margin-inline:auto; align-content:start; }
-  body.app.plochy .s-nabidka .console-main { --console-pad:0px; outline:0; }
-  body.app.plochy .s-nabidka .console-aside { display:none; }
-  body.app.plochy .s-nabidka .mods { grid-template-columns:minmax(0,1fr) !important; gap:10px; margin-top:20px; padding:10px; border-radius:28px; }
-  body.app.plochy .s-nabidka .menu-skupina { padding:2px; }
-  body.app.plochy .s-nabidka .menu-skupina + .menu-skupina { padding-top:10px; border-top:1px solid var(--surface-line); }
-  body.app.plochy .s-nabidka .menu-skupina-nazev { padding:6px 10px 4px; }
-  body.app.plochy .s-nabidka .mod .q-polozka { height:52px; min-height:52px; padding:8px 12px; gap:14px; }
+  body.app:is(.skin-den,.skin-noc) .s-nabidka .console-layout { width:min(100%,480px); min-height:0; margin-inline:auto; align-content:start; }
+  body.app:is(.skin-den,.skin-noc) .s-nabidka .console-main { --console-pad:0px; outline:0; }
+  body.app:is(.skin-den,.skin-noc) .s-nabidka .console-aside { display:none; }
+  body.app:is(.skin-den,.skin-noc) .s-nabidka .mods { grid-template-columns:minmax(0,1fr) !important; gap:10px; margin-top:20px; padding:10px; border-radius:28px; }
+  body.app:is(.skin-den,.skin-noc) .s-nabidka .menu-skupina { padding:2px; }
+  body.app:is(.skin-den,.skin-noc) .s-nabidka .menu-skupina + .menu-skupina { padding-top:10px; border-top:1px solid var(--surface-line); }
+  body.app:is(.skin-den,.skin-noc) .s-nabidka .menu-skupina-nazev { padding:6px 10px 4px; }
+  body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .q-polozka { height:52px; min-height:52px; padding:8px 12px; gap:14px; }
 }
 @media (max-width:359px) {
-  body.app.plochy .s-nabidka .mods { padding-inline:8px; }
+  body.app:is(.skin-den,.skin-noc) .s-nabidka .mods { padding-inline:8px; }
 }
 @media (max-height:720px) and (max-width:899px) {
-  body.app.plochy .s-nabidka .stage { overflow-y:auto; }
-  body.app.plochy .s-nabidka .console-layout { min-height:0; align-content:start; }
+  body.app:is(.skin-den,.skin-noc) .s-nabidka .stage { overflow-y:auto; }
+  body.app:is(.skin-den,.skin-noc) .s-nabidka .console-layout { min-height:0; align-content:start; }
 }
 
 /* The menu transition owns the stage until the route changes again.

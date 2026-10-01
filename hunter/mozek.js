@@ -14,6 +14,59 @@ const MODEL = String(process.env.HUNTER_NVIDIA_MODEL || '').trim() || 'nvidia/ne
 const API = 'https://integrate.api.nvidia.com/v1/chat/completions';
 // Pro náhrady nastav HUNTER_FALLBACK_API_KEY nebo jejich vlastní keyEnv.
 const FALLBACK_KLIC = 'HUNTER_FALLBACK_API_KEY';
+
+/* NÁHRADNÍ ŘETĚZEC, proč je tady, a proč je uvnitř NVIDIA.
+ *
+ * PROČ VŮBEC NÁHRADA
+ *
+ * Primární model je verze 1.0-preview a NVIDIA má v právu katalogu
+ * bod 1.3 Pre-Release: "not intended for use in production or
+ * business-critical systems" a může "abandon development and terminate
+ * the availability of a pre-release service at any time without
+ * liability". To není teoretická hrozba, ta se už projevila: náhrada
+ * deepseek-ai/deepseek-v4-flash-0731 skončila HTTP 410 dne 21. 9. 2026
+ * a s ní celá záloha, která nikdy nebyla. Stačilo by, že NVIDIA trial
+ * ukončí, a Lov by bez modelu skončil.
+ *
+ * PROČ ZAHRADIT NVIDIA, NE NOVÉHO POSKYTOVATELE
+ *
+ * Jiného poskytovatele zde není, protože jediný dosud vyzkoušený
+ * (Token Harbor, https://tokenharbor.ai/v1) vrátil 28. 9. 2026 na oba
+ * volné modely HTTP 429 s Retry-After 2713 s, takže jeho limity nejsou
+ * potvrzené a náhrada, která selhává pod zátěží, je horší než jasné
+ * selhání. Toto je zapsané i v hunter/README.md:118-122. Dalšího kandidáta
+ * s ověřeným výkonem, cenou a podmínkami pro osobní údaje zatím nemáme.
+ * Když přibude, jde o jeden řádek v HUNTER_MOZEK_KANDIDATI, ne o změnu
+ * tohoto souboru.
+ *
+ * PROČ PRÁVĚ TENTO MODEL
+ *
+ * nvidia/nemotron-3-super-120b-a12b, ověřeno na katalogu 29. 9. 2026:
+ * verze "v1.0 - GA", tedy není preview a neplatí na něj bod 1.3.
+ * Stejný endpoint, stejný klíč, stejný OpenAI kompatibilní tvar, a
+ * stejný přepínač přemýšlení přes chat_template_kwargs
+ * enable_thinking, takže všechna čtyři volání v hunteru (posud,
+ * brief, pisar a rešerše) jdou bez změny.
+ *
+ * JE TO JEN VÝCHOZÍ POŘADÍ, NE ZÁRUKA
+ *
+ * Kandidáti se čtou z HUNTER_MOZEK_KANDIDATI a ten v repu zůstává
+ * prázdný, takže kdo chce jiné pořadí, si ho nastaví. Výchozí seznam
+ * zde proto obsahuje jen tohle: je to pořadí, u kterého je známé, že
+ * obě položky jsou na stejném trialu, a když by to byla jiná
+ * poskytovatelova služba, nebyla by náhrada, ale jen další věc, o
+ * kterou je potřeba se zeptat. */
+const NÁHRADNI = [{
+  provider: 'nvidia-super',
+  model: 'nvidia/nemotron-3-super-120b-a12b',
+  url: API,
+  keyEnv: 'NVIDIA_API_KEY',
+}];
+/* Vyjádřeno dvakrát, protože brána `mozek` musí jméno zálohy znát, aniž
+   by ho sama odhadovala z textu. Kdyby se záloha přejmenovala, brána by
+   padla s rozdílnou hodnotou místo toho, aby tiše projela. */
+const ZALOHA = NÁHRADNI[0].model;
+
 const POKUSY = 3;
 const POKUSY_LIMIT = 5;
 const PRODLEVA_MS = 5000;
@@ -36,7 +89,12 @@ function rezim() { return String(process.env.HUNTER_MOZEK || 'nvidia').trim().to
 function kandidati() {
   const vysledek = [{ provider: 'nvidia', model: MODEL, url: API, keyEnv: 'NVIDIA_API_KEY' }];
   const nastaveni = String(process.env.HUNTER_MOZEK_KANDIDATI || '').trim();
-  if (!nastaveni) return vysledek;
+  /* Nastavení v prostředí nenahrazuje výchozí řetězec, ale přidává se
+     za něj. Kdyby ho nahradilo, stačilo by proměnnou vyprazdnit a Lov
+     by přišel o zálohu, kterou právě přidáváme, a nikdo by nevěděl,
+     že nějaká byla. Změna pořadí je věc vlastníka a jde udělat
+     přesunutím modelu na začátek toho pole. */
+  if (!nastaveni) return vysledek.concat(NÁHRADNI);
   let dalsi;
   try { dalsi = JSON.parse(nastaveni); }
   catch (_) { throw new Error('mozek: HUNTER_MOZEK_KANDIDATI musí být pole JSON'); }
@@ -55,7 +113,10 @@ function kandidati() {
     }
     vysledek.push({ provider: k.provider, model: k.model, url: u.href, keyEnv });
   }
-  return vysledek;
+  /* Kandidáti z prostředí jsou na řadě před výchozí zálohou, protože kdo
+     si je nastavil, chce je zkusit dřív, než dostane náhradu, kterou
+     nikdo nežádal. */
+  return vysledek.concat(NÁHRADNI);
 }
 function maDostupnyKlic() {
   return kandidati().some((k) => !!String(process.env[k.keyEnv] || '').trim());
@@ -291,6 +352,18 @@ async function volej(p) {
       }
       posledniChyba = e;
       posledni = e.status ? 'HTTP ' + e.status : e.message;
+      /* 401 a 403 znamenaji, ze klice samotneho nestaci. Kdyby tyhle
+         dva kandidati nesli stejny klic, jak nese vychozí záloha, zkusil
+         by se druhy stejny dotaz se stejnym vysledkem a chyba by trvala
+         dvorak tak dlouho, kolik je kandidátu. Navíc by operátor v logu
+         videl dva dotazy na chybu, kterou opravit jde jen vyměnou klíče.
+         Proto se na takovou chybu dalsi kandidat v tomhle běhu nezkouší a
+         hláška to řekne. Chyba jiného tvaru, třeba 410 nebo 500, se
+         zkouší dál, protože nový model může odpovědět jinak. */
+      if (e.status === 401 || e.status === 403) {
+        posledni += ' (klíč poskytovatele nepřijat, další model se stejným klíčem se netrycuje)';
+        break;
+      }
     }
   }
   const zprava = 'mozek: žádný model neodpověděl; zkoušeno: ' + (zkuseni.join(', ') || 'nic') +
@@ -299,5 +372,5 @@ async function volej(p) {
   console.error(zprava);
   throw Object.assign(new Error(zprava), { neplatnyNavrh: !!posledniChyba?.neplatnyNavrh });
 }
-module.exports = { MODEL, API, volej, vyjmiJson, maKlic, radaKeKlici,
+module.exports = { MODEL, API, volej, vyjmiJson, maKlic, radaKeKlici, ZALOHA,
   rezim, otisk, cekaSe, jeCekani, kandidati, maDostupnyKlic, REZIM_SOUBOR };

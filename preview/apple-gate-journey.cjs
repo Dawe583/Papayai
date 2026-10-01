@@ -59,18 +59,18 @@ const SIRKY = [
 /* Skiny jsou dva a oba se měří. Materiál je ve dvou kůžích jiný a
    01-materials.md oddíl 2.0 to měří v obou. */
 const SKINY = [
-  ['skin-den plochy', 'Den'],
-  ['skin-noc plochy', 'Noc']
+  ['skin-den', 'Den'],
+  ['skin-noc', 'Noc']
 ];
 
-/* Sklo žije pod body.plochy.liquid (preview/liquid-vrstva.css, oddíl
+/* Sklo žije pod kůží s třídou liquid (preview/liquid-vrstva.css, oddíl
    ZAPINA SE JEDNOU TRIDOU), takže brána, která sklo měří, musí tu
    třídu nasadit. Toto je třetí seznam vedle SKINY a je od něj
    schválně jiný: přepínač v UI je jiná práce a preview/liquid-zapnuti.cjs
    ji měří. */
 const SKINY_SKLO = [
-  ['skin-den plochy liquid', 'Den'],
-  ['skin-noc plochy liquid', 'Noc']
+  ['skin-den liquid', 'Den'],
+  ['skin-noc liquid', 'Noc']
 ];
 
 /* Obrazovky, které se do počtu nepočítají, ale vejdou se do výpisu.

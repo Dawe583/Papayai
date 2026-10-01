@@ -1199,7 +1199,7 @@
 
     function pust() {
       if (bezi) return;
-      if (document.body.classList.contains('plochy')) return;
+      if (document.body.classList.contains('skin-den') || document.body.classList.contains('skin-noc')) return;
       if (document.visibilityState !== 'visible') return;
       if (!rozmer()) return;
       var r = el.getBoundingClientRect();
@@ -1226,7 +1226,7 @@
     });
     if (window.MutationObserver) {
       new MutationObserver(function () {
-        if (document.body.classList.contains('plochy')) { stuj(); el.hidden = true; }
+        if (document.body.classList.contains('skin-den') || document.body.classList.contains('skin-noc')) { stuj(); el.hidden = true; }
         else pust();
       }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
