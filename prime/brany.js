@@ -77,7 +77,7 @@ const BRANY = [
   { klic: 'odkaz-guard', prikaz: 'node', argumenty: ['preview/odkaz-guard-test.cjs'],
     co: 'source VM: jedno misto, kde se rozhoduje, smi-li adresa z dat do href nebo do okna; padne, kdyz se pravidlo rozejde na dve, kdyz odkaz() pusti jine nez http a https, kdyz host() pusti jine schema, kdyz otevriApp otevre bez sdilene hlidky, nebo kdyz se do mailto dostane parametr z adresy' },
   { klic: 'undo', prikaz: 'node', argumenty: ['preview/undo-test.cjs'],
-    co: 'source VM: undo na mazani zakazky vrati zakazku, neplacenou platbu na PUVODNI poradi, odvazeny nabidku a slib i odvazenu zaplacenou fakturu, a dve smazane zakazky za sebou jdou vratit jedna po druhe; padne, kdyz Undo prida platbu na konec, kdyz ji zdvoji, nebo kdyz vraci jen posledni' },
+    co: 'source VM: undo na mazani zakazky vrati zakazku, neplacenou platbu na PUVODNI poradi, odvazeny nabidku a slib i odvazenu zaplacenou fakturu, dve smazane zakazky za sebou jdou vratit jedna po druhe, a Undo v Inboxu vrati zapis do hromadky i s jeho puvodni vazbou na zakazku; padne, kdyz Undo prida platbu na konec, kdyz ji zdvoji, kdyz vraci jen posledni, nebo kdyz v Inboxu vrati jen priznak a ne vazbu' },
   { klic: 'apple-inputs-regression', prikaz: 'node', argumenty: ['preview/apple-inputs-regression-test.cjs'],
     co: 'source VM: jedine escapovani vyberu, stejny URL guard a textove jmeno dne vcetne typu udalosti' },
   { klic: 'apple-hit-role-regression', prikaz: 'node', argumenty: ['preview/apple-hit-role-test.cjs'],
@@ -86,6 +86,13 @@ const BRANY = [
     co: 'source browser: clear hledani, klavesnice, navrat fokusu, input/change, 44px cil, idempotence a readonly/disabled ochrana' },
   { klic: "fixture", prikaz: "node", argumenty: ["preview/fixture-regression-test.cjs"], co: "built: RAM fixture a restart bez persistence" },
   { klic: "pipeline", prikaz: "node", argumenty: ["preview/pipeline-design-test.cjs", "--built"], co: "built: Pipeline geometrie" },
+  /* Zdrojova injektaz, kterou --built preskakuje: bezi blok
+     if (!builtOnly) v preview/pipeline-design-test.cjs, tedy vnoření
+     fragmentu Pipeline a presmykovani crm-console.css do sestaveni.
+     Kotva na rádku 28 zila mezi pravidlem z pohyb.css a pravidlem
+     z crm-console.css; s --built se na ni nikdo nepodival a selektory
+     po prestaveni rozjely tiše. Tato brana ji hlida. */
+  { klic: "pipeline-zdroj", prikaz: "node", argumenty: ["preview/pipeline-design-test.cjs"], co: "source-injected: vnoření fragmentu a CRM kotva, kterou --built preskakuje" },
   { klic: "pipeline-navigation", prikaz: "node", argumenty: ["preview/pipeline-design-test.cjs", "--built", "--navigation"], co: "built: scope, stage union a finance" },
   { klic: "pipeline-responsive", prikaz: "node", argumenty: ["preview/pipeline-design-test.cjs", "--built", "--navigation", "--responsive"], co: "built: 20 responsive Pipeline stavů" },
   { klic: "shoda-pipeline", prikaz: "node", argumenty: ["preview/shoda-pipeline-test.cjs"], co: "built: All/List a přesná negativní kontrola" },
@@ -138,6 +145,8 @@ const BRANY = [
     co: 'stíny mimo žebřík' },
   { klic: 'check', prikaz: 'node', argumenty: ['preview/check.js'],
     co: 'nula problémových obrazovek, nula textu pod kontrastní laťkou' },
+  { klic: 'prazdno', prikaz: 'node', argumenty: ['preview/prazdno.cjs'],
+    co: 'sestavená appka: prázdné stavy obou smluv, jméno a pixelový kontrast akcí, začít proti čistému stavu' },
   { klic: 'shoda', prikaz: 'node', argumenty: ['preview/shoda.js', '--prisne'],
     co: 'přísná shoda kresby na 402 a na 1440' },
   { klic: 'shoda-skeu', prikaz: 'node', argumenty: ['preview/shoda.js', '--prisne', '--skeu'],
