@@ -3712,3 +3712,40 @@ stupnice, `--neu-radius-*` (12/18/28) a `--lg-radius-*`
 součítá je. Zjednotit `--lg-radius-*` na stejné tři kroky by snížilo
 počet různých zaoblení, kde je plocha směs obou vrstev. To je práce,
 která by snížila laťku místo toho, aby se jí vyhnula.
+
+### `hust` změřeno na dvou sestaveních: tři řádky jsou pod rohatkou i ve stavbě `8f3a9a1`, 2. října 2026
+
+D47 v `docs/rebuild/decisions.md` zapsalo, že tři zbylé nálezy `hust` nejsou
+z 30. září ani z dneška, ale bez data a bez porovnání. Tohle je ta chybějící
+polovina: měření proti dvěma zmrazeným stavbám.
+
+| obrazovka | rohatka | stavba `8f3a9a1` | dnešní stavba |
+| --- | --- | --- | --- |
+| Jobs 1440 | 8,2 | 7,6 | 7,6 |
+| Report 1920 | 9,5 | 8,9 | 8,9 |
+| Cashflow 1440 | 8,2 | 8,1 | 7,6 |
+
+**Postup.** `hustota()` vzata doslova z `preview/kompozice.js`, spolu s
+`videt` téže brány a s fixture `vyrobData()` téže brány z
+`preview/projdi.js`. Běželo to v jednorázovém skriptu Playwright
+`/tmp/papayai-hust-probe.cjs` nad `git show 8f3a9a1:index.html` a kopií
+dnešního `index.html`. Obě kůže, den i noc, shodně ve všech šesti případech,
+takže maximum obou je rovno jedné kůži. Brána nebere maximum, ale hodnotu
+dále od pásma 12 až 55 %; všechny tady jsou pod 12 %, takže to platí pod
+oběma pravidly.
+
+**Co z toho plyne.**
+
+* **Jobs 1440 a Report 1920 mají dnes stejnou hodnotu jako ve stavbě
+  `8f3a9a1`**, 7,6 proti 7,6 a 8,9 proti 8,9.
+* **Cashflow 1440 klesl z 8,1 na 7,6**, tedy o 0,5.
+* **Rohatku zavedl commit `be34bb5` ze 30. září 2026.**
+
+**Proč se rohatka nepřepsala.** Přepis by zapsal nevysvětlenou regresi jako
+novou normu, a to D9 zakazuje. Pokles Cashflow se nepovedlo izolovat na
+jednu změnu, takže je zapsán jako nevysvětlený, ne odhadovaný. Dva ze tří
+řádků mají dnes stejnou hodnotu jako ve stavbě `8f3a9a1`, takže dnešní
+práce není příčinou tohoto nálezu.
+
+**Otevřeno, mimo tuto změnu:** co posunulo tyto tři řádky mezi 30. zářím a
+2. říjnem. To je práce na pozdější vlnu, ne součást této.

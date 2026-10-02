@@ -1587,3 +1587,92 @@ nepíšelo nic nového. Proto se to musí měřit branami, ne jen pustit
 sestavení.
 
 Souvisejici: D43, D55, D52, D9.
+
+## D58. Tri radky `hust` jsou pod rohatkou uz ve stavbe 8f3a9a1 (2. rijna 2026)
+
+D47 zapsalo, že tři zbylé nálezy brány `kompozice` nejsou z 30. září ani
+z dneška, ale bez data a bez porovnání. Tady je to změřeno.
+
+Metrika `hust` je krytí textových ohraničujících obdélníků v okně, v
+procentech. Brána má na `hust` tři červené řádky:
+
+| obrazovka | rohatka | stavba `8f3a9a1` | dnesní stavba |
+| --- | --- | --- | --- |
+| Jobs 1440 | 8,2 | 7,6 | 7,6 |
+| Report 1920 | 9,5 | 8,9 | 8,9 |
+| Cashflow 1440 | 8,2 | 8,1 | 7,6 |
+
+**JAK TO BYLO ZMĚŘENO.** Funkce `hustota()` byla vytažena doslova z
+`preview/kompozice.js`, spolu s helperem `videt` téže brány a s testovacím
+fixture `vyrobData()` téže brány z `preview/projdi.js`, a pustila se
+v jednorázovém skriptu Playwright `/tmp/papayai-hust-probe.cjs` proti dvěma
+zmrazeným kopiím sestavené aplikace: `git show 8f3a9a1:index.html` a kopie
+dnešního `index.html`. Měřily se obě kůže; den i noc daly ve všech šesti
+případech shodné hodnoty, takže maximum obou je rovno hodnotě jedné kůže a
+porovnání s rohatkou platí stejně. Brána nebere prosté maximum, ale hustotu,
+která je dále od svého pásma 12 až 55 %; všechny hodnoty tady jsou pod
+12 %, takže výsledek platí pod oběma pravidly.
+
+**CO TO ZNEMILO.** Jobs 1440 a Report 1920 mají dnes stejnou hodnotu jako
+ve stavbě `8f3a9a1`, 7,6 proti 7,6 a 8,9 proti 8,9. Cashflow klesl z 8,1
+na 7,6. Rohatku zavedl commit `be34bb5` ze 30. září 2026.
+
+**PROČ SE ROHATKA NEPŘEPISUJE.** Přepis by zapsal nevysvětlenou regresi jako
+novou normu, a to D9 zakazuje. Příčina poklesu Cashflow nebyla izolována na
+jednu změnu, takže se zapisuje jako nevysvětlená, ne odhadovaná. Dva ze tří
+řádků mají dnes stejnou hodnotu jako ve stavbě `8f3a9a1`, takže dnešní
+práce není příčinou tohoto nálezu.
+
+**OTEVŘENO, MIMO TUTO ZMĚNU.** Co posunulo tyto tři řádky mezi 30. zářím a
+2. říjnem, zůstává otevřené na pozdější vlnu a není součástí této změny.
+
+Doplňuje D47: totéž tvrzení, tenkrát bez data a bez porovnání, teď datované
+a změřené.
+
+Souvisejici: D47, D9, D20, D52.
+
+## D59. Migrace `li_hunt_hranice_pozadovku` byla zvrácena, jeji puvodni tvrzeni se nepodarilo overit (2. rijna 2026)
+
+Brana `li-worker-contract` padala na `fresh explicit request bypasses failure
+backoff` a nepadala vzdy. Agent, kteremu byla zadana, vyrobil migraci
+`supabase/migrations/20261002090000_li_hunt_hranice_pozadovku.sql`, ktera
+prevedla podminku v `li_claim_hunt` z `requested_at > last_finished_at` na
+`>=`, a pridal do zkousky `supabase/tests/li-worker-contract.cjs` hranicni
+pripad, ktery rovnost casovych razek vynucuje.
+
+**TVRDENI V MIGRACI NEPROSAVLO.** Migrace argumentuje takto: "Dve hodnoty
+now() v jednom prikazu UPDATE jsou stejne, takze requested_at =
+last_finished_at presne ... Rozhoduje tedy, zda se dva prikazy vejdou do
+jedne milisekundy, a ne logika."
+
+Cteni kodu to vyvraci, a tak to neni opsane jako predpoklad, ale jako zmereni.
+V `li-worker-contract.cjs` je `admin()` (`db.exec`) a `scalar()`
+(`db.query`) dve ruzne cesty na dve ruzne transakce: radek
+`last_finished_at=now()` se nastavuje v jedne, `li_request_hunt()` pak bezi
+v dalsi. `now()` je `transaction_timestamp()`, tedy zacalek transakce, a
+rozdve oddelene transakce nedavaji stejnou hodnotu.
+
+Dalsi tri veci, ktere migrace porusovala:
+
+1. **Opak `>` je idiomat peti migrací**, kterymi ta podminka prosela
+   (20260919190000, 20260919200000, 20260919250000, 20260926190000 a dnesni
+   `li_claim_hunt`). `>=` by byl prvni v repu, ktery by pravidlo zmenil.
+2. **Nebyla zapsana do `NOVE`** v `supabase/tests/migrace-pg.cjs:87`, takze
+   by se pustila ve smyce, ktera prochazi vsechny migrace, misto aby se
+   pustila v zadane poradi. Jejich casove razky jsou vetsi nez u tech
+   v `NOVE`, takze by se ocitla pred `20260927150000`, ktery patri do `NOVE`.
+3. **Neprosla zadnou branu.** Prepis i hranicni pripad byly v repu, ale
+   `li-worker-contract` ani `migrace-pg` nebyly s vysledkem po uprave
+   spusteny, protoze agent hlasi, ze nic nespustil.
+
+**PROC VRACENO, A NEOPRAVENO JINAK.** Migrace meni produkcni funkci a opira
+se o tvrzeni, ktere se nepodarilo overit; to je presne ta vada, kterou D9
+popisuje jako "zapsat si vlastni rozbiti jako normu", jen obracena: tady by
+se zapsala vlastni oprava, ktera nic neopravuje. Vratila se, hranicni pripad
+z zkousky zmizel, a prycina nepravidelneho padu zustala nezjistena.
+
+**CO ZBILO VYZKUMOVAT.** Vypadatnuti je porad nepopsana pricina, ne
+prokazana chyba. Rozhodne mereni: brana pusena opakovane, aby se vedelo,
+zda vubec a s jakou cetnosti pada, a s cim ve stavu se lisi.
+
+Souvisejici: D9, D58, D47.

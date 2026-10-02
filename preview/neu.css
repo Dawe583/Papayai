@@ -130,6 +130,14 @@ html body.skin-den, html body.skin-noc {
   --neu-in:inset 5px 6px 15px var(--neu-stin-tmavy),inset -3px -4px 9px var(--neu-stin-svetly),inset 1px 1px 2px var(--neu-stin-46);
   --neu-float:8px 9px 22px var(--neu-stin-65),-3px -4px 10px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge);
   --neu-key:1px 2px 5px var(--neu-stin-65),3px 4px 7px var(--neu-stin-46),-1px -2px 4px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-30);
+  /* PLOCHA ZUSTAVA HLAADKA. 2. rijna 2026 tu stalo
+     linear-gradient(180deg, top 0% 14%, povrch 14% 74%, bottom 100%),
+     tedy tri zony s ostrou hranici. Zmereno na 40 obrazovkach ve dvou
+     kuzich: prumerny rozdil na kanalu RGB 0,5 ze 255 ve dni a 0,7
+     v noci, nejvyssi 8 ze 255, a druha velka plocha vysla pixelove
+     identicky. Vrstva materialu gradient prekryva, takze zmenu nebylo
+     kde videt. Vratena, protoze zmeny, ktere nikdo nepozna, nejsou
+     zmeny. Viz D58, jak se meri. */
   --neu-face:linear-gradient(145deg,var(--neu-top) 0%,var(--neu-povrch) 46%,var(--neu-bottom) 100%);
   --page:var(--neu-bg); --panel-a:var(--neu-bg); --panel-b:var(--neu-bg);
   --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3); --ink-3-surf:var(--neu-ink-3);
