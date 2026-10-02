@@ -64,9 +64,7 @@ async function waitForPanelFaces(page) {
       for (const [width, height] of [[402, 874], [1024, 768], [1440, 900], [1920, 1080]]) {
         await page.setViewportSize({ width, height });
         for (const skin of ['den', 'noc']) {
-          // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
-          // etalon.css bez druhe instance nikdy nesestavil.
-          await page.evaluate(skin => { document.body.className = 'app skin-' + skin + ' skin-' + skin; }, skin);
+          await page.evaluate(skin => { document.body.className = 'app skin-' + skin; }, skin);
           for (const [view, selectors] of Object.entries(examples)) {
             await page.evaluate(view => Etalon.app.jdi(view), view);
             for (const selector of selectors) {
@@ -284,7 +282,7 @@ async function waitForPanelFaces(page) {
     for (const width of [402, 1024, 1440]) {
       await page.setViewportSize({ width, height: width === 402 ? 874 : (width === 1024 ? 768 : 900) });
       for (const skin of ['den', 'noc']) {
-        await page.evaluate(skin => { document.body.className = 'app skin-' + skin + ' skin-' + skin; }, skin);
+        await page.evaluate(skin => { document.body.className = 'app skin-' + skin; }, skin);
         const views = await page.locator('.view[data-view]').evaluateAll(xs => xs.map(x => x.dataset.view).filter(x => x !== 'rejstrik'));
         assert.equal(views.length, 41, 'Root modules and internal detail views must all remain reachable');
         for (const view of views) {

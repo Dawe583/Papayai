@@ -198,10 +198,7 @@ async function nacti(p, trida) {
     window.Etalon.data.nastav('uvidel', true);
     const z = document.getElementById('zamek');
     if (z) z.classList.remove('on');
-    // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
-    // etalon.css bez druhe instance nikdy nesestavil. s je "skin-den"
-    // nebo "skin-den liquid", prvni token je kuz.
-    document.body.className = 'app ' + s + ' ' + s.split(' ')[0];
+    document.body.className = 'app ' + s;
   }, trida);
   await p.addStyleTag({ content: `
     * { animation:none !important; transition:none !important; }

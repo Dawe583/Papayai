@@ -17,9 +17,7 @@ function jas(rgb) {
     await page.goto('file://' + path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'), 'index.html'));
     await page.waitForFunction(() => window.Etalon && Etalon.app);
     for (const skin of ['den', 'noc']) {
-      // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
-      // etalon.css bez druhe instance nikdy nesestavil.
-      await page.evaluate(skin => { document.body.className = 'app plochy skin-' + skin + ' skin-' + skin; Etalon.app.jdi('klienti'); }, skin);
+      await page.evaluate(skin => { document.body.className = 'app plochy skin-' + skin; Etalon.app.jdi('klienti'); }, skin);
       // Přepnutí kůže má přechod barvy; měří se klidový stav.
       await page.waitForTimeout(500);
       const button = page.getByRole('button', { name: 'New client', exact: true });

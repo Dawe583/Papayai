@@ -780,10 +780,7 @@ const ZMER = (vstup) => {
     await p.setViewportSize({ width: sirka, height: VYSKA });
     await p.waitForTimeout(300);
     for (const [trida, jmenoSkinu] of SKINY) {
-      // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
-      // etalon.css bez druhe instance nikdy nesestavil. s je vzdy
-      // "skin-den liquid" nebo "skin-noc liquid", prvni token je kuz.
-      await p.evaluate(s => { document.body.className = 'app ' + s + ' ' + s.split(' ')[0]; }, trida);
+      await p.evaluate(s => { document.body.className = 'app ' + s; }, trida);
       await p.waitForTimeout(250);
       console.log('\n===== ' + sirka + ' na ' + VYSKA + ', ' + jmenoSkinu + ' =====');
       console.log(hlava);
@@ -891,7 +888,7 @@ const ZMER = (vstup) => {
   await p.setViewportSize(TELEFON);
   await p.waitForTimeout(400);
   for (const [trida, jmenoSkinu] of SKINY) {
-    await p.evaluate(x => { document.body.className = 'app ' + x + ' ' + x.split(' ')[0]; }, trida);
+    await p.evaluate(x => { document.body.className = 'app ' + x; }, trida);
     await p.waitForTimeout(250);
     for (const { v } of pohledy) {
       if (jenPohled && v !== jenPohled) continue;

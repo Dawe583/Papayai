@@ -1166,13 +1166,11 @@ def skript_skinu() -> str:
     var n = {};
     try { n = JSON.parse(localStorage.getItem('%s-zarizeni')) || {}; } catch (e) {}
     var s = n.skin;
-    /* KUZ SE PISE NA TELO DVAKRAT. Selektor skin-den.skin-den v
-       neu.css a etalon.css bez druhe instance nikdy nesestavil. */
     if (s !== 'skin-den' && s !== 'skin-noc') {
       s = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
         ? 'skin-noc' : 'skin-den';
     }
-    document.body.className = 'app ' + s + ' ' + s;
+    document.body.className = 'app ' + s;
   } catch (e) {}
 })();
 </script>""" % klic.group(1)
@@ -1691,10 +1689,7 @@ def sestav_appku(css: str) -> str:
 %s
 </style>
 </head>
-<body class="app skin-den skin-den">
-<!-- KUZ SE PISE DVAKRAT, VIZ SKRIPT SKINU NAD TELO: selektor
-     skin-den.skin-den v neu.css a etalon.css bez druhe instance
-     nikdy nesestavil. -->
+<body class="app skin-den">
 %s
 %s
 %s
@@ -1965,10 +1960,7 @@ def sestav_galerii(css: str) -> str:
 %s
 </style>
 </head>
-<body class="skin-den skin-den">
-<!-- KUZ SE PISE DVAKRAT, VIZ SKRIPT SKINU NAD TELO: selektor
-     skin-den.skin-den v neu.css a etalon.css bez druhe instance
-     nikdy nesestavil. -->
+<body class="skin-den">
 %s
 <div class="wrap">
   <header class="head">
@@ -2009,10 +2001,8 @@ def sestav_galerii(css: str) -> str:
   var lever = document.getElementById('skin');
   lever.addEventListener('click', function () {
     lever.classList.toggle('on');
-    /* Prepínač musí kladnout obě instance kůže najednou: classList
-       jednu ubere a druhou nechá, zpět se tedy nedostane. */
-    var kuz = document.body.classList.contains('skin-noc') ? 'skin-den' : 'skin-noc';
-    document.body.className = kuz + ' ' + kuz;
+    document.body.classList.toggle('skin-noc');
+    document.body.classList.toggle('skin-den');
   });
 </script>
 </body>

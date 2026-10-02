@@ -865,8 +865,8 @@ const PODKLADY = [
 ];
 
 /* DVA VZHLEDY, DVĚ TŘÍDY BODY.CLASSNAME. Do dneška se tenhle soubor
-   ptal jen na Den a Noc (document.body.className = 'skin-den skin-den' nebo
-   'skin-noc skin-noc'), tedy jen na sklo: druhý vzhled (body:is(.skin-den,.skin-noc), viz
+   ptal jen na Den a Noc (document.body.className = 'skin-den' nebo
+   'skin-noc'), tedy jen na sklo: druhý vzhled (body:is(.skin-den,.skin-noc), viz
    etalon.css, DRUHÝ VZHLED: BÍLÝ 3D SKEUOMORFISMUS) se tu nikdy
    nezapnul, ani jednou, na žádném z obou pixelových měření níž.
    Token --ink-3 na skeuomorfním --sk-zem tak nikdy neprošel bránou,
@@ -1799,11 +1799,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const den = await p.evaluate(zmer);
   const denE = await p.evaluate(ZMER_ELEVACE,
     { koren: '.phone-slot .screen', zebrik: ELEVACE });
-  /* KUZ SE PISE NA TELO DVAKRAT. Selektor skin-den.skin-den v neu.css a
-     etalon.css bez druhe instance nikdy nesestavil. Daleko v tomhle
-     souboru, kde se trida sklada za behu, se k tomu pripojuje
-     s.split(' ')[0]. */
-  await p.evaluate(() => { document.body.className = 'skin-noc skin-noc liquid'; });
+  await p.evaluate(() => { document.body.className = 'skin-noc liquid'; });
   await p.waitForTimeout(400);
   const noc = await p.evaluate(zmer);
   const nocE = await p.evaluate(ZMER_ELEVACE,
@@ -1905,7 +1901,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       return { panel: [v('--panel-a'), v('--panel-b')], ink: [v('--ink'), v('--ink-2'), v('--ink-3')] };
     };
     const puvodni = document.body.className;
-    const skiny = { Den: cti('skin-den skin-den liquid'), Noc: cti('skin-noc skin-noc liquid') };
+    const skiny = { Den: cti('skin-den liquid'), Noc: cti('skin-noc liquid') };
     document.body.className = puvodni;
     const out = [];
     for (const [jm, s] of Object.entries(skiny))
@@ -1944,7 +1940,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const textNaPodkladu = [];
   for (const skin of VZHLEDY) {
     await p.evaluate(s => {
-      document.body.className = s + ' ' + s.split(' ')[0];
+      document.body.className = s;
       document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
       document.querySelectorAll('[data-mereno-nosic]').forEach(n => n.removeAttribute('data-mereno-nosic'));
     }, skin);
@@ -2179,7 +2175,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       for (const skin of VZHLEDY) {
         await cdp.send('Emulation.setEmulatedMedia', { features: [pref.vlastnost] });
         await p.evaluate(s => {
-          document.body.className = s + ' ' + s.split(' ')[0];
+          document.body.className = s;
           document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
           document.querySelectorAll('[data-mereno-nosic]').forEach(n => n.removeAttribute('data-mereno-nosic'));
         }, skin);
@@ -2310,7 +2306,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   for (const skin of VZHLEDY) {
     for (const [jmenoStavu, zvyraznit] of radkoveStavy) {
       await p.evaluate(([s, zv]) => {
-        document.body.className = s + ' ' + s.split(' ')[0];
+        document.body.className = s;
         document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
         /* ROLOVÁNÍ ZPÁTKY NA NULU, JINAK SE FOTÍ JINDE, NEŽ SE MĚŘÍ.
            Sběr textu výš si každý prvek přiváží do zřetele, takže po
@@ -2648,7 +2644,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
      může zalomit text, který se v tenčím skle vešel na jeden řádek. */
   let mackaniVse = [];
   for (const trida of ['skin-den plochy']) {
-    await p.evaluate(t => { document.body.className = t + ' ' + t.split(' ')[0]; }, trida);
+    await p.evaluate(t => { document.body.className = t; }, trida);
     await p.waitForTimeout(300);
     const dilci = await p.evaluate(SBER_MACKANI);
     dilci.forEach(m => { m.vzhled = trida; });
@@ -2681,7 +2677,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   // Snímky po sekcích, ať se dá výsledek prohlédnout po částech.
   const shots = [];
   for (const skin of VZHLEDY) {
-    await p.evaluate(s => { document.body.className = s + ' ' + s.split(' ')[0]; }, skin);
+    await p.evaluate(s => { document.body.className = s; }, skin);
     await p.waitForTimeout(350);
     const sekce = await p.$$('.sect');
     for (let i = 0; i < sekce.length; i++) {

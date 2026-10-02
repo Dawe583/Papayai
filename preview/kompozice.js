@@ -1126,9 +1126,10 @@ const ZMER = async (vstup) => {
      Naměřeno 2. října 2026 na Zakázkách při 402 bodech: uvnitř
      `.prazdno` stojí nadpis, za ním věta na dva řádky a pak tlačítko.
      `<b>` končí na 67, `.center.mt3` začíná na 135, tedy mezera 68,
-     která je dvakrát dvacet za sebou plus 24 z okraje `.mt3`. Okraj 24
-     je na žebříku, a brála ho jako nález hodnota, která v CSS nikde
-     není. Rozhodnutí o mezeře tady žádné není, a proto se taková
+     která se složí z marginu 4 pod nadpisem, dvou řádků věty po 20 a
+     okraje 24 z `.mt3`: 4 + 40 + 24 = 68. Okraj 24 je na žebříku, a
+     brála ho jako nález hodnota, která v CSS nikde není.
+     Rozhodnutí o mezeře tady žádné není, a proto se taková
      dvojice nepočítá.
 
      Přeskočí se jen text, ne prázdný uzel: mezera mezi prázdným
@@ -1419,10 +1420,7 @@ async function nacti(p, trida) {
     window.Etalon.data.nastav('uvidel', true);
     const z = document.getElementById('zamek');
     if (z) z.classList.remove('on');
-    // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
-    // etalon.css bez druhe instance nikdy nesestavil. s je vzdy
-    // "skin-den liquid" nebo "skin-noc liquid", prvni token je kuz.
-    document.body.className = 'app ' + s + ' ' + s.split(' ')[0];
+    document.body.className = 'app ' + s;
   }, trida);
   // This gate measures settled layout, not reveal motion. A waiting .ceka
   // card carries a static 9px translate even when getAnimations() is empty:

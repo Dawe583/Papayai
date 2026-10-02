@@ -756,10 +756,7 @@ async function pruchod(p, cile, ARG, chyby) {
     await p.setViewportSize({ width: zar.sirka, height: zar.vyska });
     await p.waitForTimeout(350);
     for (const [trida, jmenoSkinu] of SKINY) {
-      // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
-      // etalon.css bez druhe instance nikdy nesestavil. s je vzdy
-      // "skin-den liquid" nebo "skin-noc liquid", prvni token je kuz.
-      await p.evaluate(s => { document.body.className = 'app ' + s + ' ' + s.split(' ')[0]; }, trida);
+      await p.evaluate(s => { document.body.className = 'app ' + s; }, trida);
       await p.waitForTimeout(250);
       for (const { v } of cile) {
         await p.evaluate(([x, id]) => window.Etalon.app.jdi(x, id), [v, ARG[v] || null]);
@@ -931,7 +928,7 @@ function zapisSnimek(data, cile) {
         if (!nastaveno) {
           await p.setViewportSize({ width: zar.sirka, height: zar.vyska });
           await p.waitForTimeout(300);
-          await p.evaluate(() => { document.body.className = 'app skin-den skin-den liquid'; });
+          await p.evaluate(() => { document.body.className = 'app skin-den liquid'; });
           nastaveno = true;
         }
         await p.evaluate(([x, id]) => window.Etalon.app.jdi(x, id), [v, ARG[v] || null]);

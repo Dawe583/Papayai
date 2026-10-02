@@ -1661,9 +1661,9 @@ body:is(.skin-den,.skin-noc) .q-sdileni-kus + .q-sdileni-kus { border-left-color
 .q-nastroje-prepinac svg { width: 16px; height: 16px; flex: none; }
 /* VYBRANÝ KUS NESE MATERIÁL, NE AKCENT.
    Dřív nesl `background: var(--akcent)`. V kůži ten token ukazuje na
-   --neu-ink: neu.css:107 to píše na `body.skin-den.skin-den`, tedy
-   váhou 0,2,1, a je v sestavení za surface.css:42, který to na
-   `body:is(.skin-den,.skin-noc)` píše váhou 0,1,0. --neu-ink je zároveň --mat-label-1,
+   --neu-ink: neu.css:166 to píše na `html body.skin-den`, tedy váhou
+   0,1,2, aby to přesáhlo `body:is(.skin-den,.skin-noc)` v surface.css:42,
+   který to píše váhou 0,1,1. --neu-ink je zároveň --mat-label-1,
    takže brána `material` hlídka B hlásila právě tuhle barvu jako výplň
    na `button.q-nastroje-kus`, čtyřikrát: dvě barvy, dvě šířky.
    Obsahová vrstva stav značí výplní: "Labels and fills both have

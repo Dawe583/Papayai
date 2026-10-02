@@ -212,9 +212,7 @@ async function navigationContract(page, label, width) {
         await page.evaluate(skin => {
           document.querySelector('#zamek')?.classList.remove('on');
           Etalon.data.nastav('uvidel', true);
-          // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
-          // etalon.css bez druhe instance nikdy nesestavil.
-          document.body.className = 'app skin-' + skin + ' skin-' + skin;
+          document.body.className = 'app skin-' + skin;
           Etalon.app.jdi('pipeline');
         }, skin);
         await page.waitForTimeout(USAZENI);

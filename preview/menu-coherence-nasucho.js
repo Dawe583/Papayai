@@ -20,10 +20,8 @@ const root = path.join(__dirname, '..');
       await page.goto('file://' + path.join(root, 'index.html'), { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(300);
       for (const skin of ['den', 'noc']) {
-        // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
-        // etalon.css bez druhe instance nikdy nesestavil.
         await page.evaluate(skin => {
-          document.body.className = 'app plochy skin-' + skin + ' skin-' + skin;
+          document.body.className = 'app plochy skin-' + skin;
           Etalon.app.jdi('nabidka');
         }, skin);
         await page.waitForTimeout(60);

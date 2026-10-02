@@ -33,12 +33,10 @@ const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="t
 <mask id="skinSrpek" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
 <rect width="24" height="24" fill="#fff"/><circle class="srpek" cx="22" cy="1" r="7" fill="#000"/></mask></defs></svg>`;
 
-// KUZ SE PISE DVAKRAT, TELO I PREPINAC: selektor skin-den.skin-den v
-// neu.css a etalon.css bez druhe instance nikdy nesestavil.
 const page = `<!doctype html><html lang="cs"><head><meta charset="utf-8">
 <title>${name}</title><style>${css}
 body { display: grid; place-items: center; min-height: 100vh; padding: 40px; }
-</style></head><body class="skin-den skin-den">${DEFS}${body}</body></html>`;
+</style></head><body class="skin-den">${DEFS}${body}</body></html>`;
 
 fs.mkdirSync(OUT, { recursive: true });
 const html = path.join(OUT, name + '.html');
@@ -98,7 +96,7 @@ fs.writeFileSync(html, page);
   const den = path.join(OUT, name + '-den.png');
   const noc = path.join(OUT, name + '-noc.png');
   await phone.screenshot({ path: den });
-  await p.evaluate(() => { document.body.className = 'skin-noc skin-noc'; });
+  await p.evaluate(() => { document.body.className = 'skin-noc'; });
   await p.waitForTimeout(250);
   await phone.screenshot({ path: noc });
   await b.close();

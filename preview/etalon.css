@@ -1485,10 +1485,18 @@ body:not(.liquid) .sheet.on::after { display: none; }
      složených v pořadí build.py, čtyři kombinace kůže a materiálu:
      s jednou třídou kůže se ve Dni nezmění vůbec nic, ale v Noci tiše
      prohrávají hrana (zůstane 0,45) a linka (zůstane 0,15), protože je
-     přebíjí zápis na řádku 6733 a zápis surface.css, oba (0,2,1) a
+     přebíjí zápis na řádku 6733 a zápis surface.css, oba (0,1,1) a
      oba až za tady. Větev by vypadala, jako by fungovala, a v Noci by
-     nefungovala. */
-  body:is(.skin-den,.skin-noc).skin-den.skin-den {
+     nefungovala.
+
+     DVOJENÁ TŘÍDA BYLA MRTVÁ V KAŽDÉM PROHLÍŽEČI. Selektor byl
+     `body:is(.skin-den,.skin-noc).skin-den.skin-den`, ale třída je
+     SADA: parser `class="skin-den skin-den"` nechá jen jednu, takže
+     požadavek na dvě stejné třídy nesedí nikde. Chromium to z
+     laskavosti vyhoví, Safari ne. Váha se proto zvedla zdvojením
+     TAGU, ne třídy: `html body.skin-den` má (0,1,2) proti (0,1,1) v
+     surface.css. Viz docs/rebuild/decisions.md D57. */
+  html body.skin-den {
     /* HRANA OVLADAČE, 0,62 na 0,70. Měření je v tomhle souboru na 402
        bodech a rozhoduje nejtěsnější sloupec tabulky, přístroj Radaru:
        3,57:1 na 4,57:1, tedy rezerva nad laťkou 3:1 z 19 na 52
@@ -1523,7 +1531,7 @@ body:not(.liquid) .sheet.on::after { display: none; }
        stupeň a nesplyne s ním. */
     --neu-ink-3: var(--neu-ink-2);
   }
-  body:is(.skin-den,.skin-noc).skin-noc.skin-noc {
+  html body.skin-noc {
     /* HRANA OVLADAČE, 0,45 na 0,55. Tady je laťka 3:1 splněná už dnes
        s dvojnásobnou rezervou (nejtěsnější sloupec tabulky, volič,
        6,21:1), takže tenhle krok není pro laťku a nesmí se tak

@@ -309,10 +309,14 @@ const ROHATKA = {
   'preview/screens/50-seo.html|pozice': 'pozice klicoveho slova, type=number bez inputmode (nález B2)',
   'preview/screens/50-seo.html|cil': 'cilova pozice, type=number bez inputmode (nález B2)',
   'preview/moduly/20-penize.js|input@3670': 'skryte pole importu faktur, videt neni',
-  'preview/moduly/40-obchod.js|input@3793': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
-  'preview/moduly/40-obchod.js|select@3797': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
-  'preview/moduly/40-obchod.js|input@3798': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
-  'preview/moduly/40-obchod.js|select@3819': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
+  // Radky posunuty 2. rijna 2026 o +43, protoze se v 40-obchod.js pridal
+  // filtrVypni a radek v dialogu objednavky. Ctyri vyjimky by jinak
+  // byly mrtve a brana by padla na ctyri nepriznané nálezy, coz je
+  // presne to, proč mrtvy radek rohatky pada (viz D36 v hlavicce).
+  'preview/moduly/40-obchod.js|input@3836': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
+  'preview/moduly/40-obchod.js|select@3840': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
+  'preview/moduly/40-obchod.js|input@3841': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
+  'preview/moduly/40-obchod.js|select@3862': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
   'preview/moduly/41-seo.js|kpSeoWeb': 'web klienta, jen aria-label (nález A6)',
   'preview/moduly/50-system.js|jmeno': 'dialog zalohy, jen aria-label (nález A6)',
   'preview/moduly/70-terminy.js|datum': 'datum slibu psane rucne, inputmode chybi (nález B2)',

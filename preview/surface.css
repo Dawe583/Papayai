@@ -444,16 +444,16 @@ body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-segmenty-jezdec {
 /* POSLEDNÍ ZÁMEK NA ŽEBŘÍK. Zápis výš (body:is(.skin-den,.skin-noc), váha 0,1,1) nestačí:
    preview/neu.css:37 přesměrovává všech šest tokenů na --neu-out, --neu-key,
    --neu-float a --neu-in, tedy na recepty, které mají inset vrstvu
-   (neu.css:41-44), a stojí pod zdvojenou `body.skin-den.skin-den` (váha 0,2,1)
-   POZDĚJI ve sestavení. Bez tohoto zámku by se žebřík vrátil k reliéfu
+   (neu.css:41-44), a stojí pod `html body.skin-den` (váha 0,1,2), který
+   v balíku chodí POZDĚJI. Bez tohoto zámku by se žebřík vrátil k reliéfu
    právě v kůži, kterou má tato vlna zrovna čistit, a hlídka C brány
    material by počítala stejný vryp znovu.
 
    Zámek je na `body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc)`, tedy 0,3,1: třída app je na body
    trvale (preview/build.py:1610) a zdvojená plochy je zde idiom tohoto
-   souboru. Váha 0,3,1 je těžší než onen blok v neu.css; 0,2,1 by s ním
-   byla remíza a prohrál by na pořadí, protože neu.css chodí v balíku
-   později. Bez téhle převahy by se žebřík vrátil k reliéfu.
+   souboru. Váha 0,3,1 je těžší než onen blok v neu.css (0,1,2), takže
+   žebřík vyhraje i přesto, že neu.css chodí v balíku později. Bez téhle
+   převahy by se žebřík vrátil k reliéfu.
    Hodnoty jsou doslova žebřík výš, jen bez vnitřních vrstev: vnější vrh,
    tedy elevace, kterou design-system.css:397 u .lg-card výslovně dovoluje,
    zůstává a odchází jen reliéf. --sk-v a --sk-s jsou `none`, protože mají

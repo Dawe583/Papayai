@@ -58,6 +58,17 @@ function pouziti() {
 
 const CESTY = slovnik();
 const POUZITI = pouziti();
+/* POZOR NA PRAZDNY SEZNAM. Kdyby regex v pouziti() jednou prestal
+   sednout, POUZITI by byl prazdny, obe chyby by byly prazdne a brana
+   by sverila, ze nic neni spatne, aniz by cokoli změřila. To je presne
+   ta vada, kterou ma v repu prominence ("padne i s prázdnou rohatkou")
+   a prazdno ("při nulovém počtu stavů brána tvrdě padá"). Proto se
+   pocet tady overuje a vypise. Naměřeno 2. října 2026: 14.
+   Stejně tak musi byt CESTY neprázdná. */
+assert.ok(POUZITI.length > 0,
+  'pouziti() nalezlo 0 data-ikona, brana by prosla bez mereni: regex nesedi');
+assert.ok(CESTY.size > 0,
+  'CESTY je prazdna, brana by prosla bez mereni: hledani selektoru v ikony.js nesedi');
 const chybyJmeno = POUZITI.filter(p => !CESTY.has(p.jmeno))
   .map(p => p.jmeno + ' v ' + p.soubor);
 assert.deepEqual(chybyJmeno, [],

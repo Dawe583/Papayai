@@ -67,28 +67,26 @@ body.skin-noc {
   --neu-akcent:#6fd08c; --neu-akcent-text:#6fd08c;
   --neu-akcent-tuz:#0e1a1f;
 }
-/* SEL EKTOR NEMUSÍ BÝT MRTVÝ, STAČÍ, ABY BYLA TŘÍDA DVOJÍ.
+/* SEL EKTOR: DVOJENA TRIDA NEFUNGUJE A NIKDY NEFUNGOVALA.
 
-   Tento blok psal `body.skin-den.skin-den`, což vyžaduje dvě stejné
-   třídy na těle, a do 2. října 2026 je nikdo nenapodal: build.py psal
-   `'app ' + s` a `nastavRezimy()` třídu jen přidávala. Naměřeno ten den:
-   `grep -c 'skin-den skin-den' index.html` je 0.
+   Tento blok dlouho psal `body.skin-den.skin-den`, coz vyzaduje dve
+   stejne tridy na tele. Trida je ale SADA, ne retezec: parser
+   `class="skin-den skin-den"` nechá jen jednu, takze takovy selektor
+   nemůže sednout v zadnem prohlizeči.
 
-   Proto tenhle blok NIKDY NEPLATIL: --neu-face, --sk-1 až --sk-4,
-   --sk-zem, --sk-plat, --sk-ovladac i --akcent s nově --akcent-ink.
-   Každý zápis, který je četl, dostal neplatnou hodnotu a tiše spadl na
-   dědictví. Tytéž mrtvé selektory byly ještě v `preview/etalon.css:1491`
-   a `:1526`, takže práce na zvýšeném kontrastu z 2. září také nikde
-   neplatila.
+   Naměřeno 2. rijna 2026 v Chromiu, ktery zde hra ve svůj prospech:
+   `getAttribute('class')` vraci `app skin-den liquid`, tedy jednu
+   tridu, a `matches('body.skin-den.skin-den')` presto vraci true.
+   To je Chromiumova laskavost, ne chovani prohlizece. Safari a
+   Firefox by blok neresily, takže brany zelené v CI by na iOS byly
+   slepé a tokeny `--neu-face`, `--sk-*` i `--akcent` by na pristroji
+   neexistovaly.
 
-   OPRAVA NENÍ V TOMTO SOUBORU. Změnil by se jen selektor a zůstaly by
-   mr tvé ty ostatní. Místo toho build.py i `nastavRezimy()` píší třídu
-   dvakrát, takže všech pět míst ožije najednou, se stejnou vahou
-   (0,2,1), kterou si tenhle zápis už předtím myslel. Třída je dvakrát
-   proto, že má vyhrát specificitu nad `surface.css`, který píše
-   `body:is(.skin-den,.skin-noc)` a v kaskádě jde až po tomto souboru.
-   Viz docs/rebuild/decisions.md D57. */
-body.skin-den.skin-den, body.skin-noc.skin-noc {
+   Proto je ted selektor `html body.skin-den`, ktery sedne v kazdem
+   prohlizeči a ma porad vahu (0,1,2) proti `surface.css`, kde stoji
+   `body:is(.skin-den,.skin-noc)` o vaze (0,1,1). Dvakrat se pise
+   TAG, ne trida. Viz docs/rebuild/decisions.md D57. */
+html body.skin-den, html body.skin-noc {
   --neu-radius-s:12px; --neu-radius-m:18px; --neu-radius-l:28px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
   /* Depth is hierarchical, not uniformly large: instruments sit above the
      ground, controls sit above instruments, and only the dock floats. */

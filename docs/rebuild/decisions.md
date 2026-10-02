@@ -1387,7 +1387,7 @@ Jsou to tri lomene cary, ne pet ikon. Chyba byla v tom, ze se porovnal
 
 PRAKTICKY DUSLEZEK, KTERY Z TOHO VYPLYNUL. `normalizuj_ikonu()` v
 `preview/build.py:615` nepozna, ze dve cesty vedou pres stejne body, takze
-kontrola v `zkontroluj_nabidku()` by hlásila rozdil, kdyby se s ipka
+kontrola v `zkontroluj_nabidku()` by hlásila rozdíl, kdyby se šipka
 jednou ocitla v `data.js` a podruhe v `02-nabidka.html`, a rozdil by tam
 nebyl. Proto se zapis na kanonicky tvar **neprepisuje**: sjednoceni
 zápisu je kosmetika, ktera by sama o sobe nic nezarucila, a pravidlo, ktere
@@ -1528,30 +1528,49 @@ na zvýšeném kontrastu z 2. září 2026 (commit `145b8a0`), která posílila
 nesvítila.** Brána `check` přitom měří text i pod `prefers-contrast:`
 more` a byla zelená, protože měřila hodnoty výchozí, ne ty zamýšlené.
 
-**PROČ SE NEMĚNIL SEL EKTOR.** Zdvojená třída nebyla hloupost, byla
-zamýšlená specificita: chtěla vyhrát nad `surface.css`, který píše
-`body:is(.skin-den,.skin-noc)` a v kaskádě jde až po `neu.css`. Kdyby
-selektor nahradit za `body:is(.skin-den,.skin-noc)`, váha by klesla z
-(0,2,1) na (0,1,1) a `surface.css` by ho přepsal, tedy by se neopravilo
-nic, jen by to přestalo být vidět jinde.
+**PRVNÍ POKUS BYL ŠPATNÝ A BYL ZAPSÁNÝ DŘÍV, NEŽ BYL ZAMĚŘENÝ.**
+Nejdřív jsem napsal, že oprava je v tom, kdo třídu píše, a nechal
+`skript_skinu`, `nastavRezimy` i všech 28 bran zapisovat třídu dvakrát.
+**To nefunguje a fungovat nemůže.** Třída je SADA, ne řetězec: parser
+`class="skin-den skin-den"` nechá jen jednu `skin-den`, takže požadavek na
+dvě stejné třídy nesedí v žádném prohlížeči.
 
-**OPRAVA JE V TOM, KDO TRÍDU PIŠE.** Třída kůže se píše dvakrát, a to
-na všech místech, která ji píší:
+**JAK SE TO NEPOZOROVALO.** Měřeno 2. října 2026 v Chromiu na sestavené
+appce: `document.body.getAttribute('class')` vrací
+`app skin-den liquid`, tedy jednu třídu, a
+`document.body.matches('body.skin-den.skin-den')` přesto vrací `true`.
+Chromium takový selektor z laskavosti vyhoví. Safari a Firefox by nesedly.
+To je přesně ta vada, kterou D9 a D46 v tomhle ledgeru zapisují: zelená
+brána, která popisuje dokument, jaký se nepostaví. Než jsem to zjistil,
+byl text "opraveno" už v repu.
 
-* `preview/build.py:1175` (skript, který ji přepíná za běhu),
-* `preview/build.py:1694` a `:1968` (statická těla sestavení),
-* `preview/app.js:2320` (`nastavRezimy`, tedy i přepínač Den a Noc),
-* a **všech 28 míst v branách**, která si kůži nastavují sama, jinak by
-  měřily dokument, jaký se nikdy nepostaví. To je ta část, na kterou se
-  dá zapomenout, a proto je to zapsané.
+**OPRAVA, KTERÁ FUNGUJE V KAŽDÉM PROHLÍŽEČI.** Váha se zvedne zdvojením
+**TAGU**, ne třídy:
 
-Pozor na `classList`: `classList.add('skin-den skin-den')` zdvojené
-tokeny **nepřijme**, protože `DOMTokenList.add()` token, který už tam je,
-přeskočí. Jediný způsob je `className = '...'` řetězcem.
+| soubor | před | po |
+| --- | --- | --- |
+| `preview/neu.css:89` | `body.skin-den.skin-den, body.skin-noc.skin-noc` | `html body.skin-den, html body.skin-noc` |
+| `preview/etalon.css:1499` | `body:is(.skin-den,.skin-noc).skin-den.skin-den` | `html body.skin-den` |
+| `preview/etalon.css:1534` | `body:is(.skin-den,.skin-noc).skin-noc.skin-noc` | `html body.skin-noc` |
 
-**CO SE ZMĚNILO VZHLEDEM.** Všechno v těchto blocích začne platit, takže
+`html body.skin-den` má váhu (0,1,2), `body:is(.skin-den,.skin-noc)` v
+`preview/surface.css` má (0,1,1). Váha tedy zůstává nad `surface.css`,
+ který jde v kaskádě až po `neu.css`, a selektor přesto sedí všude.
+Zvýšený kontrast z 2. září (`--sk-hrana` 0,62 na 0,70 a `--rule-d` na
+0,29) tím začne platit poprvé.
+
+Pozor na `classList` pro každého, kdo to zkusí znovu:
+`classList.add('skin-den skin-den')` zdvojené tokeny **nepřijme**, protože
+`DOMTokenList.add()` token, který už tam je, přeskočí.
+
+**KDY BY SE TO POZNALO, KDYBY NEBYLY BRÁNY.** WebKit tu v repu není
+nainstalovaný, takže to změřeno není. Změřit to jde jedině
+`npx playwright install webkit` a pak pustit `preview/check.js` proti
+WebKitu. Zapsáno jako otevřené, ne jako hotové.
+
+**CO SE ZMĚNILO VZHLEDEM.** Všechny tyto bloky začnou platit, takže
 výška lišty, reliéf ploch a barva zaostření se změní, i když se v CSS
-nepíšelo nic nového. To je důvod, proč se ta oprava musí měřit branami a
-ne jen přepustit sestavení.
+nepíšelo nic nového. Proto se to musí měřit branami, ne jen pustit
+sestavení.
 
-Souvisejici: D43, D55, D52.
+Souvisejici: D43, D55, D52, D9.

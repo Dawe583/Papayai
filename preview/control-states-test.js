@@ -23,9 +23,7 @@ const { bezSite } = require('./sit');
       await page.mouse.move(0, 0);
       await page.evaluate(async s => {
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-        // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
-        // etalon.css bez druhe instance nikdy nesestavil.
-        document.body.className = 'app skin-' + s + ' skin-' + s;
+        document.body.className = 'app skin-' + s;
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       }, skin);
       // Skin and focus transitions are paint only. Measure the resting target,

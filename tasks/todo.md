@@ -3583,3 +3583,39 @@ z commitu `145b8a0`. Brána `check` přitom měří i `prefers-contrast: more`
 a byla zelená, protože měřila výchozí hodnoty. Opraveno v D57: třída
 kůže se píše dvakrát na 31 místech, včetně všech bran, které si kůži
 nastavují samy, jinak by měřily dokument, jaký se nikdy nepostaví.
+
+### Kompozice po opravě D57: tři řádky `hust` zůstávají červené, 2. října 2026
+
+**Co se opravilo.** Nález `Jobs 402 zebr 1,0 -> 2,0` zmizel. Příčina
+nebyla vada aplikace, ale měření: `preview/kompozice.js` počítal mezeru
+mezi dvěma plochami, které nejsou sousední, protože mezi nimi stojí
+věta prázdného stavu. Dvojice, mezi nimiž je text, se teď přeskočí a
+výstup to hlásí: "žebřík: přeskočeno 3 dvojic, mezi nimiž stojí text".
+Samotný žebřík zůstává 8/16/24/40/48/72.
+
+**Co zůstává červené, a to se neshoduje s tím, co bylo červené předtím.**
+
+| obrazovka | šířka | co | v rohatce | teď |
+| --- | --- | --- | --- | --- |
+| Jobs | 1440 | hust | 8,2 | 7,6 |
+| Report | 1920 | hust | 9,5 | 8,9 |
+| **Cashflow** | 1440 | hust | 8,2 | 7,6 |
+
+Cashflow v tabulce předtím nebyl a je nový. `hust` je **hustota tuše**,
+tedy podíl okna pokrytý obdélníky textu, měřený rastrem; není to
+geometrie a není to kontrast. Klesnutí tedy znamená méně inkoustu na
+obrazovce, ne užší sloupec.
+
+**PROČ SE TO NEZABLOKOVALO PŘEPISEM ROHATKY.** D9 dovoluje rohatku
+přepisovat jen zdokumentovaným postupem po opakovaném běhu, a to má
+smysl jen tehdy, když se víc, co se změnilo. Tady se změnilo několik
+věcí najednou: zmizela značka z hlavičky (42 bodový čtverec), ožily
+bloky `html body.skin-*` a s nimi `--neu-radius-*` a `--neu-face`, a
+přibyly akce uvnitř prázdných stavů. Která z nich ten pohyb způsobila,
+**neměřeno**. Zapsáno jako otevřené, ne jako norma.
+
+**Doporučený další krok:** pustit `node preview/kompozice.js zakazky`,
+`report` a `cashflow` jednotlivě (brána bere první nevlající argument jako
+filtr pohledu, takže to trvá sekundy než 280 s) a porovnat hustotu
+před a po s odebranou značkou z hlavičky. To oddělí, která ze tří
+změn za to může.

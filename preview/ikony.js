@@ -38,11 +38,12 @@ window.Etalon = window.Etalon || {};
 
        * `data-ikona="..."` se v repu objevuje jen v
          `preview/screens/18-klient.html`, 14x, a jmenuje 14 ruznych
-         ikon. Z tech je jedno `x`, ktere uz kresli VYBER.
+         ikon. Z tech je jedno `x`, ktere uz kresli VYBER, takze
+         dalsich trinact jmen zustalo jen kvuli markupu.
        * mimo tenhle fragment neni `data-ikona` nikde, ani v
          `preview/moduly/*.js`.
 
-     Tychz trinact set jmen se nesmazalo, protoze kresba detailu
+     Tech trinact set jmen se nesmazalo, protoze kresba detailu
      klienta si cestu pise primo do markupu a je s CESTY shodna
      bajt po bajtu. Zbytek, arrow-right, bell, calendar, check,
      chevron-down, chevron-left, chevron-right, command, download,
