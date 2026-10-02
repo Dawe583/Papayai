@@ -714,6 +714,26 @@
               <button class="q-vypinac" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="zvuk" data-napoveda="Short clicks on taps, saves and errors" aria-label="Interface sounds"></button>
             </div>
+            <!-- Haptika, krok 2 z docs/apple-plans/10-technologies.md.
+                 Apple v playing-haptics: "Make haptics optional". Do 28. září
+                 přepínač nebyl a haptika běžela pořád, viz zvuk.js:27
+                 "haptika běží vždycky".
+
+                 Páčka je ve výchozí podobě ZAPNUTÁ, a to je schválené.
+                 Volitelný není totéž co vypnutý: kdo ji nepřepne, musí
+                 dostat přesně to, co dostával dosud. Vypne ji až
+                 výslovný dotyk. Zvuk má vlastní páčku nad ní, dvě věci,
+                 dvě volby, a jedna druhou neruší.
+
+                 Řádek je v zadání skrytý a odkryje ho jen kresliNastaveni,
+                 a to jen tam, kde prohlížeč navigator.vibrate má. Safari
+                 na iOS ho nemá, a přepínač, který by tam visel a nic
+                 neměnil, by byl horší než žádný. -->
+            <div class="row packa" data-p="radekHaptika" hidden>
+              <span class="k">Haptics</span>
+              <button class="q-vypinac" role="switch" aria-checked="true"
+                      data-akce="packa" data-klic="haptika" data-napoveda="The device taps back under the finger. On by default, and every tap answers. Sound has its own switch" aria-label="Haptics"></button>
+            </div>
             <!-- D12: neumorfismus je pevny zaklad; druhy vzhled je Liquid
                  Glass. Stara ulozena hodnota plochy ho nevypina, protoze
                  tim drive zmizelo plne rozlozeni a selektory LG. Den a noc

@@ -836,6 +836,67 @@ až `:1417` popisuje nativní větev jako blokovanou na podpisu
 a vlastnictví distribuční identity, a to tento plán nemění a nemůže
 změnit.
 
+### 7.1 Krok 2 hotov, a co se v něm opravilo
+
+**Předpoklad v řádku 2 nebyl přesný a je to třeba říct.** Krok 2
+počítal s tím, že haptika v repu je, ale běží vždycky, tedy s tím, že
+chybí jen přepínač. Chybí přepínač, ale to je ta menší polovina
+věty, kterou je nutné zopravit směrem opačným: podle původního
+>předpisu by totiž někdo došel k závěru, že v repu haptika žádná není.
+Je. `preview/zvuk.js:204-205` volá `navigator.vibrate`, soubor je
+v sestavení (`preview/build.py:1561`, v sestaveném `index.html` na
+řádku 33337) a volají ho 240 míst po modulech. Stejnou věc ostatně
+přiznává tabulka v oddílu 4 na `10-technologies.md:654`. Nepravda
+byla jen v tom, že se to neopakovalo jinde.
+
+**VÝCHOZÍ STAV SE ZMĚNIT NESMÍ, A NEZMĚNIL SE.** Řádek 2 i oddíl 5 na
+`10-technologies.md:696-697` počítaly s `haptika: false` ve výchozím
+nastavení. To by všem sebralo vibraci najednou: klíč v datech chybí a
+chybějící klíč se čte jako vypnutý. To je regrese, ne oprava.
+Proto **výchozí stav zůstal zapnutý**: `preview/zvuk.js` má
+`hapnuto = true` a `stavPacky` v
+`preview/moduly/50-system.js:571-576` čte chybějící klíč jako `true`,
+stejně jako to dělá u `svetlo`. Volitelný není totéž co vypnutý:
+přepínač umí haptiku zhasnout, ne ji zaniknout.
+
+Naměřeno 2. října 2026 nad sestaveným `index.html`, Chromium,
+402 x 874, záznam do `navigator.vibrate` před načtením stránky.
+Vychozí podoba bez jediného dotyku: `guma` 8, `kov` 18, `tik` 4,
+`medailon` [14, 26, 6], `cedule` žádná, `mechanika` [10, 40, 10],
+`chyba` [22, 60, 22], tedy tabulka `HMAT` beze změny a šest ze sedmi
+materiálů vibruje, stejně jako před krokem. Po vypnutí přepínače je
+ všech sedm záznamů prázdných. Po zapnutí znovu přesně tato tabulka a
+rozdíl oproti výchozímu stavu je prázdný, tedy nevzniklo nic nového.
+
+**ŘÁDEK JE SCHOVANÝ TAM, KDE API NENÍ.** `navigator.vibrate` je mimo
+Safari na iOS. Řádek Haptics má proto `data-p="radekHaptika"` a je
+schovaný, dokud `haptikaJde()` v
+`preview/moduly/50-system.js:606` neřekne, že API existuje. Přepínač,
+který by visel a nedělal nic, by byl horší než žádný. Zařízení bez API
+bylo ověřeno zvlášť, viz `05-accessibility.md:1065`.
+
+**NEDOKONČENO A ZAMÝŠLENO TADY.** Přepínač se ukládá do `nastaveni`
+vedle `zvuk` a **nepřežije studený start**: `uloz()`
+(`preview/data.js:1486`) zapisuje na disk jen `doZarizeni()`, a ta
+kopíruje výhradně `ZARIZENI_KLICE` (`preview/data.js:630`), kde
+`haptika` není. `srovnejStin()` (`preview/data.js:1922`) porovnává jen
+`KOLEKCE_NAHORU`, firmu, profil a `seoData`, takže změna do fronty pro
+databázi nedostane, a `preview/sklad.js:68-78` nahoru přemapovává jen
+`nastaveni.cenik`, `odlozeneNalezy`, `radar` a `lide`. Stejně to má
+dnes `zvuk`, `svetlo`, `mikrofon` a `zamek`. Tady se to nemení.
+
+**VEDLEJŠÍ VĚC, KTEROU KROK 2 NEŘEŠÍ.** Materiál `chyba` má zvuk
+`null` (`preview/zvuk.js:190`) a hmat ano, takže chyba se hlásí výhradně
+vibrací, ve 25 místech. Kdo vypne haptiku a má zvuk vypnutý, zůstane
+bez odezvy úplně. To je věc pro jiný krok a tady se to nechává.
+
+**HLEDÁNÍ, KTERÉ PADLO.** Tvrzení v `10-technologies.md:797` o
+`preview/vzhled-test.js:140`, které mělo padnout na seznamu uložených
+klíčů, v repu už není: dnes je tam jen `assert.equal(stored.liquid, ...)`
+na `preview/vzhled-test.js:551`. Oprava, kterou řádek 2 požaduje, proto
+není potřeba.
+
+
 ## 8. Rizika a otevřené otázky
 
 **Rizika**

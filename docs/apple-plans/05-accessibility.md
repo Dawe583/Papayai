@@ -1062,7 +1062,7 @@ by znamenalo tvrdit něco o vecech, které web neudělá.
 | Reduce Motion na iOS | WebKit `prefers-reduced-transparency` nečte vůbec, `preview/etalon.css:1404-1409` to má zapsané s odkazem na webkit.org/b/175497. `prefers-reduced-motion` a `prefers-contrast` WebKit čte | Tohle je opravené ručním přepínačem `body.plochy`, který už existuje (`preview/liquid-vrstva.css:195-205`, brána `liquid-zapnuti`). Žádná webová náhrada není lepší než přepínač, který vlastník zná |
 | Vynucené barvy systému | iOS má Reduce Transparency jako volbu, ne jako režim vynucených barev. `forced-colors` je vlastnost prohlížeče a Windows | `forced-colors` zůstává jako pojistka pro cizí platformy, ne jako náhrada za Apple nastavení. Jeho úkolem je být poslední brána, ne hlavní mechanismus. Hlavní mechanismus musí být druhý nosič informace, tvar nebo slovo |
 | VoiceOver popisky | Safari na webu má VoiceOver, ale `aria-label` musí být napsaný ručně, žádný systémový automatismus není | Každý stav, který dnes nese jen barva, dostane slovo. Konkrétně `preview/moduly/70-terminy.js:765` a `preview/knihovna.css:2336`. Apple: "Describe your app's interface and content for VoiceOver" |
-| Haptika | `navigator.vibrate` je mimo Safari | `preview/zvuk.js` existuje, haptika ne. Apple: "consider pairing that sound with matching haptics" je "consider", ne povinnost. **HIG to neřeší** pro web, kde haptika není dostupná |
+| Haptika | `navigator.vibrate` je mimo Safari na iOS. Mimo toho haptika v Papayai **je**, a to už od dřív, ne od kroku 2. `preview/zvuk.js:204-205` ji volá, soubor je v sestavení (`preview/build.py:1561`) a volají ho 240 míst po modulech | Tohle je opravené, ale opravené špatně a je to třeba zapsat. **Věta z 28. září, že "haptika ne", byla nepravdivá.** Chyběl přepínač, ne haptika. Krok 2 z `10-technologies.md` přidal přepínač Haptics do harmoniky Přístroj v `preview/screens/13-nastaveni.html:732-736` a podmínku v `preview/zvuk.js:217`. Výchozí stav zůstal zapnutý, aby nikdo nepřišel o vibraci. Apple: "consider pairing that sound with matching haptics" je "consider", ne povinnost, a to platí dál. **HIG to neřeší** pro web, kde haptika není dostupná. Zařízení bez API bylo ověřeno zvlášť, viz 7.4 |
 | Assistive Access | Je to systémová aplikace, která si přepisuje rozvržení cizí aplikace. Web v Safari běží uvnitř jednoho AssistantAccess kontejneru | Netýká se. Papayai má jednu obrazovku na jednu práci, `accessibility#Cognitive` "Identify the core functionality of your app" je v podstatě to, co už dělá |
 | Časové skrytí | Systémová automatická zavíračka nemá ekvivalent | `accessibility#Cognitive`: "Prefer dismissing views with an explicit action". Dnes se všechno zavírá tlačítkem, to je splněné |
 
@@ -1100,7 +1100,50 @@ by znamenalo tvrdit něco o vecech, které web neudělá.
    v tomto dokumentu. Body 1 az 12 se po záměně musejí zkontrolovat, protože
    dnes mluví o věcech, kterých HIG v téhle podobě nestaví.
 
-### 7.3 Co tenhle plan zavazuje
+7. **Materiál `chyba` hlásí chybu jen hmatem, takže vypnutá haptika
+   z něj dělá ticho.** `preview/zvuk.js:190` má pro `chyba` zvuk `null`,
+   haptiku `[22, 60, 22]`, a `cvak('chyba')` volá 25 míst. Kdo má přepínač
+   haptiky vypnutý **a** zvuk vypnutý, což je po kroku 2 možné v obou
+   případech, dostane úplné ticho, i když appka právě odmítla uložit.
+   Přepínač haptiky byl zapnutý, takže je to věc, kterou musí někdo
+   dodělat. Změna, která by to vyřešila, patří do `chyba` v
+   `preview/zvuk.js` a musí ji vlastník potvrdit, protože zvuk chyby je
+   záměrný. **Neděláno, a to záměrně.**
+
+### 7.3 Haptika a hlas: dvě věci, které se v repu nesčítají, a proč
+
+**VIBRACE A ČTENÍ NAHLAS SE V REPU NESČÍTÁJÍ, PROTOŽE ČTENÍ NAHLAS V
+REPU NENÍ.** Grep na `speechSynthesis`, `webkitSpeechSynthesis`,
+`SpeechSynthesisUtterance`, `getVoices`, `speak(` a `voiceuri` přes celý
+repozitář bez `.worktrees/` vrací nulu výskytů. Aplikace nemá žádný
+hlasový výstup. Jediné, co vypadá jako hlas, je `rekni()` na
+`preview/app.js:1351`, a ten je viditelný štítek `hlaska`, který vyjede a
+zase schová, ne mluvení. Sloveso `hlas` a `voice` v repu znamená vstup,
+tedy nahrávání hlasu do zápisu (`preview/moduly/30-zapis.js:298` čte
+`window.SpeechRecognition`), nikoli výstup.
+
+**PROČ TO NENÍ JEN ŠŤÁSTÍ.** `accessibility#Hearing` na
+`05-accessibility.md:183-186` říká opak, ne zákaz: "Use haptics in
+addition to audio cues ... consider pairing that sound with matching
+haptics". To je *consider*, ne povinnost, a je to v souladu s tím, že
+každá věc v Papayai má nejvýše jednoho nosiče, ne dva zároveň. Kdyby
+Papayai někdy přidala mluvení, musí se to rozhodnout znovu a zapsat to
+sem. Do té doby je toto odpověď na otázku "co kdyby": nic, protože druhý
+kanál v repu neexistuje.
+
+**ZAŘÍZENÍ BEZ `navigator.vibrate`.** Safari na iOS metodu nemá, a tam
+haptika zapnout nejde. Řádek Haptics má proto `data-p="radekHaptika"` a
+je schovaný, dokud `haptikaJde()` v `preview/moduly/50-system.js:606`
+neřekne, že API existuje. **Ověřeno 2. října 2026 nad sestaveným
+`index.html` v Chromium s metodou smazanou z `Navigator.prototype` před
+načtením stránky:** `typeof navigator.vibrate` je `undefined`, řádek zůstal
+schovaný, stav v datech se nezměnil, `cvak('kov')` i `cvak('chyba')`
+proběhly bez jediné chyby na stránce a nula `pageerror`. Podmínka
+`if (h && navigator.vibrate)` na `preview/zvuk.js:214` je beze změny, takže
+bez API se nikdy nepokusí volat to, co tam není. To je ta chyba, na
+které dnes spadla jiná brána, a tady je vyřazená dopředu.
+
+### 7.4 Co tenhle plan zavazuje
 
 Tři veci, které se nesmí zapomenout, az bude hotovo.
 

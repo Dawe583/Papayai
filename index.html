@@ -12478,7 +12478,7 @@ body.app .view > .screen.s-kasa > .stage.cash-stage {
   body.app .view > .screen.s-kasa > .stage.cash-stage > * { width: 100%; max-width: none; }
   .s-kasa .cash-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
   .s-kasa .cash-title { margin: 0 0 6px; font: 600 30px/1.2 var(--surface-sans, system-ui); letter-spacing: -.03em; color: var(--ink); }
-  .s-kasa .cash-date { display: block; color: var(--ink-3); font-size: 13px; line-height: 1.5; }
+  .s-kasa .cash-date { display: block; color: var(--ink-3); font-size: var(--t5); line-height: 1.5; }
   .s-kasa .cash-toolbar .hstack { flex-wrap: wrap; gap: 12px; }
   .s-kasa .cash-summary {
     display: grid; gap: 24px; min-width: 0; padding: 24px;
@@ -13044,7 +13044,7 @@ max-width: var(--mera-text);
     border: 1px solid var(--ink-2);
   }
   .s-kalendar .kal-kolik {
-    font-size: 11px;
+    font-size: var(--lg-font-size-xs);
     line-height: 1;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
@@ -14170,7 +14170,7 @@ body.app .view > .screen.s-pripojeni > .stage { grid-auto-flow: row dense; }
 .s-prihlaseni .head-line { justify-content: flex-end; }
   .s-prihlaseni .head-line .back { margin-right: auto; }
 .s-prihlaseni .pod {
-    font-size: 12px;
+    font-size: var(--t6);
     line-height: 1.45;
     color: var(--ink-3);
   }
@@ -14408,7 +14408,7 @@ body:is(.skin-den,.skin-noc) .s-ridic .sk-plat > .txt.sk-studna { border-radius:
   .s-scenarios .mira .kraj.p { text-align: right; }
   .s-scenarios .mira .stred { flex: 1; min-width: 0; text-align: center; }
   .s-scenarios .mira .num { line-height: 1; margin-top: 3px; }
-.s-scenarios .mira .num.slovo { font-family: inherit; font-size: 13px; line-height: 1.3; }
+.s-scenarios .mira .num.slovo { font-family: inherit; font-size: var(--t5); line-height: 1.3; }
   .s-scenarios .mira .hero { line-height: 0.94; }
 .s-scenarios .pruhy .q-pruh + .q-pruh-hlava { margin-top: var(--s2); }
 .s-scenarios .pruhy .q-pruh.pred > .dil { background: var(--track); }
@@ -24603,6 +24603,26 @@ __|</pre>
               <button class="q-vypinac" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="zvuk" data-napoveda="Short clicks on taps, saves and errors" aria-label="Interface sounds"></button>
             </div>
+            <!-- Haptika, krok 2 z docs/apple-plans/10-technologies.md.
+                 Apple v playing-haptics: "Make haptics optional". Do 28. září
+                 přepínač nebyl a haptika běžela pořád, viz zvuk.js:27
+                 "haptika běží vždycky".
+
+                 Páčka je ve výchozí podobě ZAPNUTÁ, a to je schválené.
+                 Volitelný není totéž co vypnutý: kdo ji nepřepne, musí
+                 dostat přesně to, co dostával dosud. Vypne ji až
+                 výslovný dotyk. Zvuk má vlastní páčku nad ní, dvě věci,
+                 dvě volby, a jedna druhou neruší.
+
+                 Řádek je v zadání skrytý a odkryje ho jen kresliNastaveni,
+                 a to jen tam, kde prohlížeč navigator.vibrate má. Safari
+                 na iOS ho nemá, a přepínač, který by tam visel a nic
+                 neměnil, by byl horší než žádný. -->
+            <div class="row packa" data-p="radekHaptika" hidden>
+              <span class="k">Haptics</span>
+              <button class="q-vypinac" role="switch" aria-checked="true"
+                      data-akce="packa" data-klic="haptika" data-napoveda="The device taps back under the finger. On by default, and every tap answers. Sound has its own switch" aria-label="Haptics"></button>
+            </div>
             <!-- D12: neumorfismus je pevny zaklad; druhy vzhled je Liquid
                  Glass. Stara ulozena hodnota plochy ho nevypina, protoze
                  tim drive zmizelo plne rozlozeni a selektory LG. Den a noc
@@ -33207,6 +33227,7 @@ var ctx = null;
   var mix = null;        
   var buf = null;        
   var zapnuto = false;   
+var hapnuto = true;    
   var dotek = false;     
   var naposled = {};     
 var HLASITOST = 0.7;
@@ -33320,7 +33341,7 @@ function cvak(druh) {
       var ted = Date.now();
       if (naposled[druh] > 0 && ted - naposled[druh] < ROZESTUP) return;
       naposled[druh] = ted;
-var h = HMAT[druh];
+var h = hapnuto ? HMAT[druh] : null;
       if (h && navigator.vibrate) {
         try { navigator.vibrate(h); } catch (e) {}
       }
@@ -33337,7 +33358,12 @@ function nastavZvuk(stav) {
     zapnuto = !!stav;
     if (zapnuto && dotek) { kontext(); probud(); }
   }
-window.Etalon.zvuk = { cvak: cvak, nastavZvuk: nastavZvuk };
+function nastavHaptiku(stav) {
+    hapnuto = !!stav;
+  }
+window.Etalon.zvuk = {
+    cvak: cvak, nastavZvuk: nastavZvuk, nastavHaptiku: nastavHaptiku
+  };
 })();
 window.Etalon = window.Etalon || {};
 (function () {
@@ -48196,6 +48222,36 @@ function odmitni(tlacitko, text) {
     Z.cvak('chyba');
     rekni(text);
   }
+var CASTKA_VETA = 'An amount takes digits, and one comma or dot for the decimals.';
+  var CASTKA_TVAR = /^\d*([.,]\d*)?$/;
+function castkaZnese(x) {
+    var s = String(x === undefined || x === null ? '' : x).trim();
+    if (s.charAt(0) === '-') s = s.slice(1);
+    return CASTKA_TVAR.test(s);
+  }
+function hlidajCastku(pole) {
+    if (!pole) return;
+    var ozn = pole.closest ? pole.closest('.q-pole') : null;
+    var napoveda = null;
+function zkontroluj() {
+      var spatne = !castkaZnese(pole.value);
+if (spatne) pole.setAttribute('aria-invalid', 'true');
+      else pole.removeAttribute('aria-invalid');
+if (!ozn) return;
+      ozn.classList.toggle('chyba', spatne);
+      if (!spatne) {
+        if (napoveda) { ozn.removeChild(napoveda); napoveda = null; }
+        return;
+      }
+      if (napoveda) { napoveda.textContent = CASTKA_VETA; return; }
+      napoveda = document.createElement('div');
+      napoveda.className = 'q-pole-napoveda';
+      napoveda.textContent = CASTKA_VETA;
+      ozn.appendChild(napoveda);
+    }
+zkontroluj();
+    pole.addEventListener('input', zkontroluj);
+  }
 var KATEGORIE = ['Software', 'Hardware', 'Marketing', 'Office',
                    'Taxes', 'Other'];
 function oznamTridu(telo, trida) {
@@ -48236,7 +48292,7 @@ function otevriVydaj() {
     var dnesek = D.den(D.dnes());
     var telo = a.plachta('Add expense',
       '<label class="q-pole">' +
-        '<input class="q-pole-vstup" inputmode="numeric" placeholder=" " data-pole="castka">' +
+        '<input class="q-pole-vstup" inputmode="decimal" placeholder=" " data-pole="castka">' +
         '<span class="q-pole-popisek">Amount, Kč</span></label>' +
       '<label class="q-pole mt3">' +
         '<input class="q-pole-vstup" type="text" maxlength="60" placeholder=" " data-pole="popis">' +
@@ -48265,6 +48321,7 @@ var poleCastka = telo.querySelector('[data-pole="castka"]');
     var prepinac = telo.querySelector('[role="switch"]');
     var btnOk = telo.querySelector('[data-ok]');
     var btnZrus = telo.querySelector('[data-zrus]');
+    hlidajCastku(poleCastka);
 btnZrus.addEventListener('click', function () {
       Z.cvak('guma');
       a.zavriPlochu();
@@ -48402,7 +48459,7 @@ function otevriNovouFakturu(tlacitko) {
           }).join('') +
         '</div></div>' +
       '<label class="q-pole mt3">' +
-        '<input class="q-pole-vstup" inputmode="numeric" placeholder=" " data-pole="castka">' +
+        '<input class="q-pole-vstup" inputmode="decimal" placeholder=" " data-pole="castka">' +
         '<span class="q-pole-popisek">Amount, Kč</span></label>' +
       '<label class="q-pole mt3">' +
         '<input class="q-pole-vstup" type="text" maxlength="60" placeholder=" " data-pole="nazev">' +
@@ -48421,6 +48478,7 @@ var obalKlientu = telo.querySelector('[role="group"]');
     var poleSplatnost = telo.querySelector('[data-pole="splatnost"]');
     var btnOk = telo.querySelector('[data-ok]');
     var btnZrus = telo.querySelector('[data-zrus]');
+    hlidajCastku(poleCastka);
 btnZrus.addEventListener('click', function () {
       Z.cvak('guma');
       a.zavriPlochu();
@@ -53824,7 +53882,10 @@ var D = window.Etalon.data;
 var P = window.Etalon.pohyb || {
     zamitni: function () {}, svetlo: function () {}, povolNaklon: function () {}
   };
-  var Z = window.Etalon.zvuk || { cvak: function () {}, nastavZvuk: function () {} };
+  var Z = window.Etalon.zvuk || {
+    cvak: function () {}, nastavZvuk: function () {},
+    nastavHaptiku: function () {}
+  };
 function A() { return window.Etalon.app || null; }
   function rekni(text) { var a = A(); if (a) a.rekni(text); }
 function projev() { var a = A(); if (a) a.prekresli(); }
@@ -54086,8 +54147,12 @@ function stavPacky(klic) {
     if (klic === 'auto') return n.skin !== 'skin-den' && n.skin !== 'skin-noc';
     if (klic === 'tma') return skinNoci();
     if (klic === 'svetlo') return n.svetlo !== false;
+if (klic === 'haptika') return n.haptika !== false;
 if (klic === 'plochy') return n.plochy !== true;
     return n[klic] === true;
+  }
+function haptikaJde() {
+    return !!(window.navigator && typeof window.navigator.vibrate === 'function');
   }
 function skinPodleSystemu() {
     if (stavPacky('auto')) { rekni('Skin already follows the system'); return; }
@@ -54144,6 +54209,9 @@ if (byl) P.svetlo(false); else P.povolNaklon();
     } else if (klic === 'zvuk') {
       D.nastav('zvuk', !byl);
 Z.nastavZvuk(!byl);
+    } else if (klic === 'haptika') {
+D.nastav('haptika', !byl);
+      Z.nastavHaptiku(!byl);
     } else if (klic === 'liquid') {
       D.nastav('liquid', !byl);
 if (a) a.nastavRezimy();
@@ -54507,6 +54575,8 @@ function kresliNastaveni(el) {
 el.querySelectorAll('[data-akce="packa"]').forEach(function (b) {
       b.setAttribute('aria-checked', stavPacky(b.dataset.klic) ? 'true' : 'false');
     });
+ukaz(el, 'radekHaptika', haptikaJde());
+Z.nastavHaptiku(stavPacky('haptika'));
 pis(el, 'skinPopis', stavPacky('auto') ? 'follows the system' : 'set by hand');
 var pramen = el.querySelector('.q-btn.skin[data-akce="auto"]');
     if (pramen) pramen.setAttribute('data-skin', stavPacky('tma') ? 'noc' : 'den');
@@ -54710,13 +54780,87 @@ kresliKdo(el);
   };
 var TABULKY = ['zakazky', 'platby', 'klienti', 'nabidky',
                  'zapisy', 'sliby', 'rozhodnuti', 'checklisty', 'cenik', 'naklady'];
+var duvodZamitnuti = '';
+function typHodnoty(x) {
+    if (x === null) return 'nothing';
+    if (Array.isArray(x)) return 'a list';
+    if (typeof x === 'object') return 'a record';
+    if (typeof x === 'number') return 'a number';
+    if (typeof x === 'string') return 'text';
+    if (typeof x === 'boolean') return 'true or false';
+    return typeof x;
+  }
+function jeZaznam(x) {
+    return !!x && typeof x === 'object' && !Array.isArray(x);
+  }
+var HLOUBKA_MAX = 6;
+function typSedi(reference, cizi, cesta, hloubka) {
+if (reference === null || reference === undefined) return true;
+if (cizi === null) return true;
+    if (hloubka > HLOUBKA_MAX) return true;
+    var a = typHodnoty(reference), b = typHodnoty(cizi);
+    if (a !== b) {
+      duvodZamitnuti = 'The file has ' + cesta + ' as ' + b + ', but this app writes ' + a + ' there.';
+      return false;
+    }
+    if (a === 'a list') {
+if (!reference.length) return true;
+      for (var i = 0; i < cizi.length; i++) {
+        if (!typSedi(reference[0], cizi[i], cesta + ' item ' + (i + 1), hloubka + 1)) return false;
+      }
+      return true;
+    }
+    if (a === 'a record') {
+      for (var k in cizi) {
+        if (!Object.prototype.hasOwnProperty.call(cizi, k)) continue;
+if (!Object.prototype.hasOwnProperty.call(reference, k)) continue;
+        if (!typSedi(reference[k], cizi[k], cesta + '.' + k, hloubka + 1)) return false;
+      }
+      return true;
+    }
+    return true;
+  }
 function jeEtalon(text) {
+    duvodZamitnuti = '';
     var x;
-    try { x = JSON.parse(text); } catch (e) { return false; }
-    if (!x || typeof x !== 'object') return false;
-    if (!x.nastaveni || typeof x.nastaveni !== 'object') return false;
-    if (!Array.isArray(x.nastaveni.sloty) || !Array.isArray(x.nastaveni.vypnute)) return false;
-    return TABULKY.every(function (k) { return Array.isArray(x[k]); });
+    try { x = JSON.parse(text); } catch (e) { duvodZamitnuti = 'The file does not read as JSON.'; return false; }
+    if (!x || typeof x !== 'object' || Array.isArray(x)) { duvodZamitnuti = 'The file is not a record.'; return false; }
+    if (!x.nastaveni || typeof x.nastaveni !== 'object' || Array.isArray(x.nastaveni)) { duvodZamitnuti = 'The file has no settings.'; return false; }
+    if (!Array.isArray(x.nastaveni.sloty) || !Array.isArray(x.nastaveni.vypnute)) { duvodZamitnuti = 'The tab list in the file does not read as a list.'; return false; }
+    if (!TABULKY.every(function (k) { return Array.isArray(x[k]); })) {
+      duvodZamitnuti = 'The file is missing one of the ' + TABULKY.length + ' collections.';
+      return false;
+    }
+for (var t = 0; t < TABULKY.length; t++) {
+      var radky = x[TABULKY[t]];
+      for (var r = 0; r < radky.length; r++) {
+        if (jeZaznam(radky[r])) continue;
+        duvodZamitnuti = 'Item ' + (r + 1) + ' of ' + TABULKY[t] + ' is not a record.';
+        return false;
+      }
+    }
+var db = (D && D.db) ? D.db : null;
+    if (!db) return true;
+if (!typSedi(db.nastaveni, x.nastaveni, 'nastaveni', 0)) return false;
+for (var v in x) {
+      if (!Object.prototype.hasOwnProperty.call(x, v)) continue;
+      if (v === 'nastaveni' || TABULKY.indexOf(v) >= 0) continue;
+      if (!Object.prototype.hasOwnProperty.call(db, v)) continue;
+      if (!typSedi(db[v], x[v], v, 0)) return false;
+    }
+var referenceTabulky = ['cenik', 'checklisty'];
+    for (var g = 0; g < referenceTabulky.length; g++) {
+      var jmeno = referenceTabulky[g];
+      var vzor = db[jmeno];
+      if (!Array.isArray(vzor) || !vzor.length) continue;
+      for (var w = 0; w < x[jmeno].length; w++) {
+        if (!typSedi(vzor[0], x[jmeno][w], jmeno + ' item ' + (w + 1), 0)) return false;
+      }
+    }
+    return true;
+  }
+function vetaZamitnuti(kde) {
+    return duvodZamitnuti ? (duvodZamitnuti + ' ' + kde) : kde;
   }
 function jdeFakturoid() {
     var pen = window.Etalon.penize;
@@ -54900,14 +55044,14 @@ function naPapir(text) {
 function zalohuZTextu(text) {
     if (!jeEtalon(text)) {
       Z.cvak('chyba');
-      rekni('That file is not from ' + (window.Etalon.jmeno || 'Papayai'));
+      rekni(vetaZamitnuti('That file is not from ' + (window.Etalon.jmeno || 'Papayai') + '.'));
       return;
     }
     try {
       D.import(text);
     } catch (e) {
       Z.cvak('chyba');
-      rekni('That file is not from ' + (window.Etalon.jmeno || 'Papayai'));
+      rekni(vetaZamitnuti('That file is not from ' + (window.Etalon.jmeno || 'Papayai') + '.'));
       return;
     }
     var a = A();
@@ -54923,14 +55067,14 @@ function nactiZalohu(soubor) {
       var text = String(ctecka.result);
       if (!jeEtalon(text)) {
         Z.cvak('chyba');
-        rekni('That file is not from ' + (window.Etalon.jmeno || 'Papayai'));
+        rekni(vetaZamitnuti('That file is not from ' + (window.Etalon.jmeno || 'Papayai') + '.'));
         return;
       }
       try {
         D.import(text);
       } catch (e) {
         Z.cvak('chyba');
-        rekni('That file is not from ' + (window.Etalon.jmeno || 'Papayai'));
+        rekni(vetaZamitnuti('That file is not from ' + (window.Etalon.jmeno || 'Papayai') + '.'));
         return;
       }
 var a = A();
@@ -54946,14 +55090,14 @@ function nactiSkladZalohu() {
     if (!z || !z.text) { rekni('No backup from before the download'); return; }
     if (!jeEtalon(z.text)) {
       Z.cvak('chyba');
-      rekni('The backup from before the download is unreadable');
+      rekni(vetaZamitnuti('The backup from before the download is unreadable.'));
       return;
     }
     try {
       D.import(z.text);
     } catch (e) {
       Z.cvak('chyba');
-      rekni('The backup from before the download is unreadable');
+      rekni(vetaZamitnuti('The backup from before the download is unreadable.'));
       return;
     }
     var a = A();

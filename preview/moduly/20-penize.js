@@ -3016,6 +3016,92 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // VALIDACE ČÁSTKY PŘI VSTUPU, krok 8 plánu
+  // docs/apple-plans/07-inputs.md:502.
+  //
+  // Apple, Text fields, Best practices, 07-inputs.md:64-66:
+  // "if the only legitimate value for a field is a string of digits,
+  // your app needs to alert people if they've entered characters other
+  // than digits", a :82-85 "When you verify values as soon as people
+  // enter them, and provide feedback as soon as you detect a problem,
+  // you give them the opportunity to correct errors right away."
+  //
+  // CO SE ZMĚNILO OPROTI DŘÍVĚJŠKU, změřeno čtením. Plán psal o dvou
+  // věcech: inputmode="decimal" a validaci při vstupu. inputmode="numeric"
+  // už v repu BYLO, na obou polích částky, tehdy na :3094 a :3376, dnes
+  // po kroku na :3180 a :3463. Chyběla druhá věc: do dneška se částka
+  // hlídala až po stisku Add/Issue přes castkaZ(), takže člověk čekal na
+  // pád a pak si všechno přepisoval.
+  //
+  // JMÉNO FUNKCE V PLÁNU BYLO ŠPATNÉ. B3 v plánu mluvilo o zPole(); to
+  // jméno v tomhle souboru není a nikdy nebylo. zPole() je jen v
+  // 10-cas.js:342 a 40-obchod.js:421, oba na ceně zakázky, ne na částce
+  // výdaje. Tady se to jmenuje castkaZ(), níže v tomhle souboru. Opraveno
+  // v plánu 2. 10. 2026, aby tam nezůstalo viset jméno, které neexistuje.
+  //
+  // JEDNA FUNKCE NA OBA DIALOGY. Částka se píše na dvou místech, na
+  // výdaji a na ruční faktuře, a obě místa mají stejnou hlídku; kdyby
+  // to byla kopie, rozsouzila by se, jakmile by se jedna z nich změnila.
+  //
+  // CO NEPROHLAZOVAT. Tvar nepřijme prázdno, samotné minus a samotnou
+  // čárku: to jsou mezikroky, ne chyba, a vlajka by se rozsvítila, když
+  // člověk píše "-12". Věta se objeví, jen když v hodnotě je znak,
+  // který v žádné částce být nemůže, nebo dvě čárky. Záporné znaménko
+  // projde, protože o odeslání rozhodne castkaZ() a podmínka castka > 0,
+  // která tu byla od první verze a zůstává.
+  //
+  // OZNÁMENÍ. Třída q-pole.chyba, atribut aria-invalid a poznámka
+  // q-pole-napoveda jsou už v návrhovém systému (knihovna.css:2020-2024,
+  // ukázka v knihovna.html:2848). Nový styl se tedy nepíše a CSS se
+  // nedotýká. Věta jde do textContent, takže se neescapuje: je to
+  // konstanta z tohohle souboru, ne data, a textContent je bezpečná
+  // cesta i bez esc().
+  // ============================================================
+  var CASTKA_VETA = 'An amount takes digits, and one comma or dot for the decimals.';
+  var CASTKA_TVAR = /^\d*([.,]\d*)?$/;
+
+  function castkaZnese(x) {
+    var s = String(x === undefined || x === null ? '' : x).trim();
+    if (s.charAt(0) === '-') s = s.slice(1);
+    return CASTKA_TVAR.test(s);
+  }
+
+  /** Napojí hlídku na pole částky. Za běhu posluchače, ne při kreslení:
+      formulář žije do zavření plachty a s ní zmizí, takže si posluchače
+      může dovolit na prvku samotném, stejně jako napojVybery() výše. */
+  function hlidajCastku(pole) {
+    if (!pole) return;
+    var ozn = pole.closest ? pole.closest('.q-pole') : null;
+    var napoveda = null;
+
+    function zkontroluj() {
+      var spatne = !castkaZnese(pole.value);
+      // Za platné hodnoty je atribut mazán, ne psán na "false": pole pak
+      // má přesně ty značky, co mělo před krokem 8, a brány, které
+      // kresbu a atributy měří, nevidí rozdíl.
+      if (spatne) pole.setAttribute('aria-invalid', 'true');
+      else pole.removeAttribute('aria-invalid');
+      // Bez hosta jde hláška i třída jen tak, že je nevidět, ale
+      // aria-invalid musí fungovat vždycky, protože ten si přečte
+      // čtečka, ne CSS. Proto je hlídka na dvou řádcích, ne v jednom.
+      if (!ozn) return;
+      ozn.classList.toggle('chyba', spatne);
+      if (!spatne) {
+        if (napoveda) { ozn.removeChild(napoveda); napoveda = null; }
+        return;
+      }
+      if (napoveda) { napoveda.textContent = CASTKA_VETA; return; }
+      napoveda = document.createElement('div');
+      napoveda.className = 'q-pole-napoveda';
+      napoveda.textContent = CASTKA_VETA;
+      ozn.appendChild(napoveda);
+    }
+
+    zkontroluj();
+    pole.addEventListener('input', zkontroluj);
+  }
+
+  // ============================================================
   // VÝDAJE A RUČNÍ FAKTURA
   //
   // Vlna 6 (docs/26-vlna6.md, G2). Dva formuláře, oba na plachtě,
@@ -3091,7 +3177,7 @@ window.Etalon = window.Etalon || {};
     var dnesek = D.den(D.dnes());
     var telo = a.plachta('Add expense',
       '<label class="q-pole">' +
-        '<input class="q-pole-vstup" inputmode="numeric" placeholder=" " data-pole="castka">' +
+        '<input class="q-pole-vstup" inputmode="decimal" placeholder=" " data-pole="castka">' +
         '<span class="q-pole-popisek">Amount, Kč</span></label>' +
       '<label class="q-pole mt3">' +
         '<input class="q-pole-vstup" type="text" maxlength="60" placeholder=" " data-pole="popis">' +
@@ -3121,6 +3207,7 @@ window.Etalon = window.Etalon || {};
     var prepinac = telo.querySelector('[role="switch"]');
     var btnOk = telo.querySelector('[data-ok]');
     var btnZrus = telo.querySelector('[data-zrus]');
+    hlidajCastku(poleCastka);
 
     btnZrus.addEventListener('click', function () {
       Z.cvak('guma');
@@ -3373,7 +3460,7 @@ window.Etalon = window.Etalon || {};
           }).join('') +
         '</div></div>' +
       '<label class="q-pole mt3">' +
-        '<input class="q-pole-vstup" inputmode="numeric" placeholder=" " data-pole="castka">' +
+        '<input class="q-pole-vstup" inputmode="decimal" placeholder=" " data-pole="castka">' +
         '<span class="q-pole-popisek">Amount, Kč</span></label>' +
       '<label class="q-pole mt3">' +
         '<input class="q-pole-vstup" type="text" maxlength="60" placeholder=" " data-pole="nazev">' +
@@ -3393,6 +3480,7 @@ window.Etalon = window.Etalon || {};
     var poleSplatnost = telo.querySelector('[data-pole="splatnost"]');
     var btnOk = telo.querySelector('[data-ok]');
     var btnZrus = telo.querySelector('[data-zrus]');
+    hlidajCastku(poleCastka);
 
     btnZrus.addEventListener('click', function () {
       Z.cvak('guma');

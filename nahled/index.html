@@ -27686,7 +27686,7 @@ body.app.skin-noc .view .screen {
   body.app .view > .screen.s-kasa > .stage.cash-stage > * { width: 100%; max-width: none; }
   .s-kasa .cash-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
   .s-kasa .cash-title { margin: 0 0 6px; font: 600 30px/1.2 var(--surface-sans, system-ui); letter-spacing: -.03em; color: var(--ink); }
-  .s-kasa .cash-date { display: block; color: var(--ink-3); font-size: 13px; line-height: 1.5; }
+  .s-kasa .cash-date { display: block; color: var(--ink-3); font-size: var(--t5); line-height: 1.5; }
   .s-kasa .cash-toolbar .hstack { flex-wrap: wrap; gap: 12px; }
   .s-kasa .cash-summary {
     display: grid; gap: 24px; min-width: 0; padding: 24px;
@@ -28587,7 +28587,7 @@ body.app.skin-noc .view .screen {
   .s-scenarios .mira .num { line-height: 1; margin-top: 3px; }
   /* Přes rok se do serifové číslice nevejde, tak se z ní na ten jeden
      stav stane věta. Údaj to je pořád, jen se nedá napsat cifrou. */
-  .s-scenarios .mira .num.slovo { font-family: inherit; font-size: 13px; line-height: 1.3; }
+  .s-scenarios .mira .num.slovo { font-family: inherit; font-size: var(--t5); line-height: 1.3; }
   .s-scenarios .mira .hero { line-height: 0.94; }
 
   /* ===== DVA PRUHY =====
@@ -29368,7 +29368,7 @@ body.app.skin-noc .view .screen {
     border: 1px solid var(--ink-2);
   }
   .s-kalendar .kal-kolik {
-    font-size: 11px;
+    font-size: var(--lg-font-size-xs);
     line-height: 1;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
@@ -33094,7 +33094,7 @@ body.app.skin-noc .view .screen {
   /* Rytý mikropopisek pod poli a pod řádkem odhlášení. Stejné rozměry
      jako na ostatních obrazovkách, definuje si ho každá zvlášť. */
   .s-prihlaseni .pod {
-    font-size: 12px;
+    font-size: var(--t6);
     line-height: 1.45;
     color: var(--ink-3);
   }
@@ -49640,6 +49640,26 @@ INVOICES ISSUED
               <span class="k">Interface sounds</span>
               <button class="q-vypinac" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="zvuk" data-napoveda="Short clicks on taps, saves and errors" aria-label="Interface sounds"></button>
+            </div>
+            <!-- Haptika, krok 2 z docs/apple-plans/10-technologies.md.
+                 Apple v playing-haptics: "Make haptics optional". Do 28. září
+                 přepínač nebyl a haptika běžela pořád, viz zvuk.js:27
+                 "haptika běží vždycky".
+
+                 Páčka je ve výchozí podobě ZAPNUTÁ, a to je schválené.
+                 Volitelný není totéž co vypnutý: kdo ji nepřepne, musí
+                 dostat přesně to, co dostával dosud. Vypne ji až
+                 výslovný dotyk. Zvuk má vlastní páčku nad ní, dvě věci,
+                 dvě volby, a jedna druhou neruší.
+
+                 Řádek je v zadání skrytý a odkryje ho jen kresliNastaveni,
+                 a to jen tam, kde prohlížeč navigator.vibrate má. Safari
+                 na iOS ho nemá, a přepínač, který by tam visel a nic
+                 neměnil, by byl horší než žádný. -->
+            <div class="row packa" data-p="radekHaptika" hidden>
+              <span class="k">Haptics</span>
+              <button class="q-vypinac" role="switch" aria-checked="true"
+                      data-akce="packa" data-klic="haptika" data-napoveda="The device taps back under the finger. On by default, and every tap answers. Sound has its own switch" aria-label="Haptics"></button>
             </div>
             <!-- D12: neumorfismus je pevny zaklad; druhy vzhled je Liquid
                  Glass. Stara ulozena hodnota plochy ho nevypina, protoze

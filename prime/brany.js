@@ -147,6 +147,8 @@ const BRANY = [
     co: 'nula problémových obrazovek, nula textu pod kontrastní laťkou' },
   { klic: 'prazdno', prikaz: 'node', argumenty: ['preview/prazdno.cjs'],
     co: 'sestavená appka: prázdné stavy obou smluv, jméno a pixelový kontrast akcí, začít proti čistému stavu' },
+  { klic: 'vstupy', prikaz: 'node', argumenty: ['preview/vstupy.cjs'],
+    co: 'krok 15 z docs/apple-plans/07-inputs.md: viditelný popisek u kazdeho pole a inputmode u penez a rucne psaneho data, nad preview/screens/*.html, preview/moduly/*.js a sestavenym index.html v obou kuzich; padne na poli bez popisku, na penezi nebo datu bez inputmode, na nepriznanem nalezu, na mrtvem radku rohatky i na prazdne rohatce, a ma vlastni negativni kontrolu' },
   { klic: 'shoda', prikaz: 'node', argumenty: ['preview/shoda.js', '--prisne'],
     co: 'přísná shoda kresby na 402 a na 1440' },
   { klic: 'shoda-skeu', prikaz: 'node', argumenty: ['preview/shoda.js', '--prisne', '--skeu'],

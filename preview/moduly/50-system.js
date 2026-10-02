@@ -43,7 +43,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var P = window.Etalon.pohyb || {
     zamitni: function () {}, svetlo: function () {}, povolNaklon: function () {}
   };
-  var Z = window.Etalon.zvuk || { cvak: function () {}, nastavZvuk: function () {} };
+  var Z = window.Etalon.zvuk || {
+    cvak: function () {}, nastavZvuk: function () {},
+    nastavHaptiku: function () {}
+  };
 
   // Rám se skládá až za moduly, takže se na něj sahá až za běhu.
   function A() { return window.Etalon.app || null; }
@@ -565,11 +568,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (klic === 'auto') return n.skin !== 'skin-den' && n.skin !== 'skin-noc';
     if (klic === 'tma') return skinNoci();
     if (klic === 'svetlo') return n.svetlo !== false;
+    // Haptika je defaultně ZAPNUTÁ, jako byla vždy. Vypne ji až
+    // výslovné false, stejně jako svetlo na řádku výš. Klíč, který v
+    // datech vůbec není, se tedy čte jako true a ne jako false. Kdyby
+    // to bylo obráceně, krok 2 by vypnul vibraci všem, kdo si ji
+    // nikdy nepřepínal, a to by byla regrese, ne oprava.
+    if (klic === 'haptika') return n.haptika !== false;
     // Legacy stav plochy bez aktualniho ovladace. D12 drzi kuzi plochy
     // (body:is(.skin-den,.skin-noc)) jako neumorfni zaklad; stare n.plochy se kvuli kompatibilite uklada,
     // ale vzhled ani LG neridi. Viditelna packa pouziva samostatne liquid.
     if (klic === 'plochy') return n.plochy !== true;
     return n[klic] === true;
+  }
+
+  /* HAPTIKA JE VOLITELNÁ. Krok 2 z docs/apple-plans/10-technologies.md.
+     Apple v playing-haptics: "Make haptics optional" a "Let people turn
+     off or mute haptics, and make sure people can still enjoy your app or
+     game without them." Do 28. září tu přepínač nebyl a haptika běžela
+     vždycky, viz zvuk.js:27.
+
+     VÝCHOZÍ STAV SE NEMENÍ. Volitelný není totéž co vypnutý. Kdo si
+     haptiku nezapne, musí dostat přesně to, co dostával před krokem 2,
+     tedy vibraci. Proto stavPacky čte chybějící klíč jako true, stejně
+     jako to dělá u svetla, a zvuk.js má hapnuto = true. Plán v
+     10-technologies.md:697 psal do výchozího nastavení haptika: false, a
+     to by všem sebralo vibraci najednou, což je regrese, ne oprava.
+
+     PODMÍNKU MÁ ZVUK.JS, NE TADY. Tady je jen páčka. Vibrace se řeže u
+     zdroje, v cvak() na zvuk.js:217, a to je jediné místo v repu, kde
+     vibrace vznika. Tady se jen zapisuje stav a volá se nastavHaptiku,
+     stejně jako u zvuku, kde to dělá nastavZvuk.
+
+     KLÍČ JE haptika V nastavení, vedle zvuk. Klíč do data.js:250 nedostal
+     a potřebovat ho nemusí, protože chybějící klíč se tu čte jako true.
+     Stejně jako zvuk se ukládá do dat, ne do localStorage zarizeni, viz
+     ZARIZENI_KLICE v data.js:630, která haptiku neobsahuje. */
+  function haptikaJde() {
+    return !!(window.navigator && typeof window.navigator.vibrate === 'function');
   }
 
   /** Zpátky pod systém. Chodí se sem ťuknutím na popisek páčky skinu,
@@ -651,6 +686,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Nejdřív se zvuk pustí, teprve pak cvakne. Kdyby to bylo obráceně,
       // páčka, která zvuk zapíná, by jako jediná zůstala němá.
       Z.nastavZvuk(!byl);
+    } else if (klic === 'haptika') {
+      // Nejdřív zápis, pak předání do zvuk.js, stejné pořadí jako u
+      // zvuku: kdyby to bylo obráceně, páčka by na chvíli kázala stav,
+      // který v datech ještě není.
+      D.nastav('haptika', !byl);
+      Z.nastavHaptiku(!byl);
     } else if (klic === 'liquid') {
       D.nastav('liquid', !byl);
       // Zápis výš překreslil obrazovku ještě nad starou třídou na body,
@@ -1324,6 +1365,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     el.querySelectorAll('[data-akce="packa"]').forEach(function (b) {
       b.setAttribute('aria-checked', stavPacky(b.dataset.klic) ? 'true' : 'false');
     });
+    // Haptika se ukáže jen tam, kde přístroj umí vibrovat. Bez API by
+    // přepínač visel a nedělal nic, a to je horší než jeho nepřítomnost.
+    // Safari na iOS je přesně ten případ, viz haptikaJde() výš.
+    ukaz(el, 'radekHaptika', haptikaJde());
+    // Stav se předává i tady, ne jen v přehození páčky. Kresli běží při
+    // každé změně dat, takže tudy prochází i návrat ze zálohy, který
+    // páčku obejít nemusí. Doktrína jedné cesty: zápis jinde není.
+    Z.nastavHaptiku(stavPacky('haptika'));
     // Odkud se skin bere, drží popisek. Hloubka ani poloha páčky to samy
     // neunesou: obojí říká jen tma nebo světlo, ne kdo o tom rozhoduje.
     pis(el, 'skinPopis', stavPacky('auto') ? 'follows the system' : 'set by hand');
@@ -1708,13 +1757,198 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var TABULKY = ['zakazky', 'platby', 'klienti', 'nabidky',
                  'zapisy', 'sliby', 'rozhodnuti', 'checklisty', 'cenik', 'naklady'];
 
+  // ============================================================
+  // KONTROLA TVARU ZÁLOHY, KROK 9 PLÁNU
+  // docs/apple-plans/07-inputs.md:503.
+  //
+  // PROČ TO VADÍ, a proč je to horší než pád brány. Před krokem 9
+  // jeEtalon() kontrolovala JENOM tvar: že to je objekt, že nastaveni.sloty
+  // a nastaveni.vypnute jsou pole a že všech deset klíčů z TABULKY jsou
+  // pole. Typ hodnot uvnitř nikdo nehlídal. Záloha se tedy načetla,
+  // D.import() ji přijal a od té chvíle nesla data, která neodpovídají
+  // tomu, jak je appka píše. To není pád, to je tichá chyba, která se
+  // projeví až později, a to je ta nejhorší forma.
+  //
+  // KONKRÉTNÍ PŘÍKLAD, proč nejde o hypotézu. migruj() v data.js:1443-1446
+  // dělá `var od = x.verze || 0;` a pak `for (var v = od + 1; v <= VERZE; v++)`.
+  // Když je verze v souboru řetězec "18", je od + 1 řetězec "181", porovnání
+  // "181" <= 18 je false a MIGRACE SE NESPUSTÍ VŮBEC. Soubor se tváří
+  // načtený, chybějící pole se nedoplní a ty se to dozvědíš na nejhorším
+  // místě za týden. Stejně tak zůstatek místo čísla: D.vyhled() a odtok()
+  // v data.js s ním počítají a nepoznají, že je to text.
+  //
+  // ODKUD SE BERE TABULKA TYPŮ, A PROČ TO NENÍ PSANÝ SEZNAM. ROZHODNUTO
+  // 2. října 2026, poté co padla možnost dát tabulku typů do data.js.
+  //
+  // ZDROJ PRAVDY JE ŽIVÁ DATABÁZE, D.db. Ne seznam v tomto souboru a ne
+  // seznam v data.js. Typ se ptá u databázze, která je definici přesná
+  // vždycky: cokoli appka zapisuje, je v téže databázi číslo, kde se píše
+  // číslo, a to se nemůže rozejít, protože je to tatáž hodnota.
+  //
+  // ODMRÍKNUTÁ VARIANTA, aby se o ní někdo znovu nepýtal: manifest typů
+  // v data.js vedle osivo(), vyexportovaný ven. Zněla rozumně, osivo()
+  // je definice tvaru, bylo by to "na patném místě". Je špatná proto, že
+  // je psaná RUKOU. Osivo() je sám sebe definice, kterou appka plní, takže
+  // se nemůže rozejít s tím, co je v databázi. Ručně psaný seznam se
+  // rozejde tichounce v den, kdy někdo přidá pole nebo přepíše jeho typ,
+  // a nepozná to nikdo, protože porovnání je pak už jen mezi dvěma
+  // seznamy, ne mezi seznamem a pravdou. To je přesně ta chyba, kterou
+  // v téhle appce splácal někdo se skleněnou stupnicí. DRUHÉ MÍSTO, KDE
+  // JE PRAVDA, JE VŽDYCKY CHYBA; odvozování je jedno místo, takže zůstává.
+  //
+  // A PROČ ANI NENÍ CO ODTOVZOVAT V OSMÍ PRÁZDNÝCH TABULKÁCH. osivo()
+  // v data.js:187-363 je neveřejný, v repu není žádný soubor s popisem
+  // typů polí a žádná ukázková záloha v repu neleží. V těch osmi
+  // tabulkách proto není jediný živý řádek, z něhož by se typ vzal, a
+  // vzít ho jinde znamená psát ho odhadnutím. Odhad není měření.
+  //
+  // JEDNO OKNO, PROČ NIC NELETA. Zkontroluje se jen to, co je v databázi
+  // neprázdné a co import nepřepíše. Tím jsou nastaveni (celé, každé
+  // pole), cenik a checklisty, které osivo() plní vždycky, a nejvyšší
+  // čísla databáze, kde je verze a zalozeno. Osm ostatních tabulek je
+  // v osivu() PRÁZDNÝCH, takže v živých datech není jediný jejich řádek,
+  // z něhož by se dal typ vzít, a to je ta věta, kterou tady nechávám
+  // otevřenou, protože zavřít ji bez vymyšlení typů nejde.
+  //
+  // CO Z TOHO ZATÍM VYPLÝVÁ A ŘEKNI TO NEJASNĚJI. Vyplývá z toho, že se
+  // NESMÍ změnit, až někdo přidá řádek do některé z osmi tabulek: až
+  // potom se v živých datech objeví první řádek a reference pro něj
+  // existuje. Ten okamžik je poznat, není třeba ho hledat, a kdo přidává
+  // tabulku, je právě ten, kdo by měl vědět, že jí tím hlídka začne
+  // krytá být. Ticho by tam být nemělo.
+  //
+  // PROČ TO NEODMÍTNĚ VLASTNÍ ZÁLOHU. Reference je D.db, tedy data
+  // TOHOTO přístroje, ze kterých ta záloha kdysi vyšla. Cokoli appka
+  // sama zapsala, prochází. Nepřijde se jen soubor, který s daty tohoto
+  // přístroje nesouhlasí, a to je právě ta tichá chyba. Kdyby se to
+  // někdy rozbilo, musela by se nejdřív rozbít appka, ne tato hlídka.
+  // ============================================================
+
+  // Proč poslední zamítnutí nejde ven jako návratová hodnota: jeEtalon()
+  // je volaná ze tří míst (soubor, plocha na přetažení, záloha v paměti
+  // skladu) a všem třem je k dobru jedna věta, ne pravda/nepravda.
+  var duvodZamitnuti = '';
+
+  /** Jméno typu hodnoty, jak ho větě na displeji potřebuje člověk.
+      Anglicky, protože ta slova jdou do hlášky a hláška je anglická. */
+  function typHodnoty(x) {
+    if (x === null) return 'nothing';
+    if (Array.isArray(x)) return 'a list';
+    if (typeof x === 'object') return 'a record';
+    if (typeof x === 'number') return 'a number';
+    if (typeof x === 'string') return 'text';
+    if (typeof x === 'boolean') return 'true or false';
+    return typeof x;
+  }
+  /** Řádek tabulky musí být záznam. Před krokem 9 prošlo i ["ahoj"],
+      [null] i [[1,2]], protože Array.isArray(x[k]) říká jen to, že je to
+      pole, ne to, co je v něm. */
+  function jeZaznam(x) {
+    return !!x && typeof x === 'object' && !Array.isArray(x);
+  }
+
+  /** Hloubka, do které se typy porovnávají. Šest je rezerva nad
+      nastaveni.cenik (dvě úrovně); hlubší data nejsou v okně importu. */
+  var HLOUBKA_MAX = 6;
+
+  function typSedi(reference, cizi, cesta, hloubka) {
+    // Reference, která je prázdná, o typu nic neví a učit se z ní
+    // nesmíme: github je v osivu() null, takže bez tohoto pravidla by
+    // byl každý připojený přístroj zavřený a nepřipojený otevřený.
+    if (reference === null || reference === undefined) return true;
+    // Cizi prázdno projde všude. "Nevyplněno" je legitimní hodnota
+    // u každého volitelného pole a optovnull to nedělá.
+    if (cizi === null) return true;
+    if (hloubka > HLOUBKA_MAX) return true;
+    var a = typHodnoty(reference), b = typHodnoty(cizi);
+    if (a !== b) {
+      duvodZamitnuti = 'The file has ' + cesta + ' as ' + b + ', but this app writes ' + a + ' there.';
+      return false;
+    }
+    if (a === 'a list') {
+      // Prázdná reference typ prvků nezná a plná hodnota je jen jeden
+      // vzor: pole slotů je stejnorodé a v nastavení je jen jedno.
+      if (!reference.length) return true;
+      for (var i = 0; i < cizi.length; i++) {
+        if (!typSedi(reference[0], cizi[i], cesta + ' item ' + (i + 1), hloubka + 1)) return false;
+      }
+      return true;
+    }
+    if (a === 'a record') {
+      for (var k in cizi) {
+        if (!Object.prototype.hasOwnProperty.call(cizi, k)) continue;
+        // Klíč, kterého tato verze nezná, se nechá migraci: novější
+        // záloha v starší appce je jiná otázka než zkažená záloha.
+        if (!Object.prototype.hasOwnProperty.call(reference, k)) continue;
+        if (!typSedi(reference[k], cizi[k], cesta + '.' + k, hloubka + 1)) return false;
+      }
+      return true;
+    }
+    return true;
+  }
+
   function jeEtalon(text) {
+    duvodZamitnuti = '';
     var x;
-    try { x = JSON.parse(text); } catch (e) { return false; }
-    if (!x || typeof x !== 'object') return false;
-    if (!x.nastaveni || typeof x.nastaveni !== 'object') return false;
-    if (!Array.isArray(x.nastaveni.sloty) || !Array.isArray(x.nastaveni.vypnute)) return false;
-    return TABULKY.every(function (k) { return Array.isArray(x[k]); });
+    try { x = JSON.parse(text); } catch (e) { duvodZamitnuti = 'The file does not read as JSON.'; return false; }
+    if (!x || typeof x !== 'object' || Array.isArray(x)) { duvodZamitnuti = 'The file is not a record.'; return false; }
+    if (!x.nastaveni || typeof x.nastaveni !== 'object' || Array.isArray(x.nastaveni)) { duvodZamitnuti = 'The file has no settings.'; return false; }
+    if (!Array.isArray(x.nastaveni.sloty) || !Array.isArray(x.nastaveni.vypnute)) { duvodZamitnuti = 'The tab list in the file does not read as a list.'; return false; }
+    if (!TABULKY.every(function (k) { return Array.isArray(x[k]); })) {
+      duvodZamitnuti = 'The file is missing one of the ' + TABULKY.length + ' collections.';
+      return false;
+    }
+
+    // Řádek tabulky musí být záznam, jinak se v něm nepozná ani jedno
+    // pole a každý kreslící modul s ním dělá si co chce.
+    for (var t = 0; t < TABULKY.length; t++) {
+      var radky = x[TABULKY[t]];
+      for (var r = 0; r < radky.length; r++) {
+        if (jeZaznam(radky[r])) continue;
+        duvodZamitnuti = 'Item ' + (r + 1) + ' of ' + TABULKY[t] + ' is not a record.';
+        return false;
+      }
+    }
+
+    var db = (D && D.db) ? D.db : null;
+    if (!db) return true;
+
+    // Nastavení, celé. Tohle je ta část, která dnes mlčela a na kterou
+    // je krok 9 postaven: z ní se počítá runway a odtok.
+    if (!typSedi(db.nastaveni, x.nastaveni, 'nastaveni', 0)) return false;
+
+    // Nejvyšší čísla databáze: verze a zalozeno. verze je to nejtišší
+    // pole ze všech, viz důvod v hlavičce.
+    for (var v in x) {
+      if (!Object.prototype.hasOwnProperty.call(x, v)) continue;
+      if (v === 'nastaveni' || TABULKY.indexOf(v) >= 0) continue;
+      if (!Object.prototype.hasOwnProperty.call(db, v)) continue;
+      if (!typSedi(db[v], x[v], v, 0)) return false;
+    }
+
+    // Dvě tabulky, které osivo() plní vždycky, takže se z nich typ
+    // řádku vzít dá a je stejný na každém přístroji. cenik je jediný
+    // seznam řádků s číslem mimo nastavení, a právě to je případ, který
+    // plán v B5 popisoval.
+    var referenceTabulky = ['cenik', 'checklisty'];
+    for (var g = 0; g < referenceTabulky.length; g++) {
+      var jmeno = referenceTabulky[g];
+      var vzor = db[jmeno];
+      if (!Array.isArray(vzor) || !vzor.length) continue;
+      for (var w = 0; w < x[jmeno].length; w++) {
+        if (!typSedi(vzor[0], x[jmeno][w], jmeno + ' item ' + (w + 1), 0)) return false;
+      }
+    }
+    return true;
+  }
+
+  /** Věta, proč se nepřijalo. `kde` je ten, kdo se ptá: soubor z disku
+      nebo z plochy na přetažení, nebo záloha držená v paměti skladu.
+      Dnešní jediná věta "není to z Papyai" je pravdivá jen pro cizí
+      soubor, a u poškozené zálohy lže, protože poškozená záloha z Papyai
+      je. Proto je dnes první to, co nesouhlasilo, a až pak odkud. */
+  function vetaZamitnuti(kde) {
+    return duvodZamitnuti ? (duvodZamitnuti + ' ' + kde) : kde;
   }
 
   function jdeFakturoid() {
@@ -2002,14 +2236,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function zalohuZTextu(text) {
     if (!jeEtalon(text)) {
       Z.cvak('chyba');
-      rekni('That file is not from ' + (window.Etalon.jmeno || 'Papayai'));
+      rekni(vetaZamitnuti('That file is not from ' + (window.Etalon.jmeno || 'Papayai') + '.'));
       return;
     }
     try {
       D.import(text);
     } catch (e) {
       Z.cvak('chyba');
-      rekni('That file is not from ' + (window.Etalon.jmeno || 'Papayai'));
+      rekni(vetaZamitnuti('That file is not from ' + (window.Etalon.jmeno || 'Papayai') + '.'));
       return;
     }
     var a = A();
@@ -2026,14 +2260,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var text = String(ctecka.result);
       if (!jeEtalon(text)) {
         Z.cvak('chyba');
-        rekni('That file is not from ' + (window.Etalon.jmeno || 'Papayai'));
+        rekni(vetaZamitnuti('That file is not from ' + (window.Etalon.jmeno || 'Papayai') + '.'));
         return;
       }
       try {
         D.import(text);
       } catch (e) {
         Z.cvak('chyba');
-        rekni('That file is not from ' + (window.Etalon.jmeno || 'Papayai'));
+        rekni(vetaZamitnuti('That file is not from ' + (window.Etalon.jmeno || 'Papayai') + '.'));
         return;
       }
       // Záloha si nese i skin, plochý režim a zvuk, takže se režimy
@@ -2069,14 +2303,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!z || !z.text) { rekni('No backup from before the download'); return; }
     if (!jeEtalon(z.text)) {
       Z.cvak('chyba');
-      rekni('The backup from before the download is unreadable');
+      rekni(vetaZamitnuti('The backup from before the download is unreadable.'));
       return;
     }
     try {
       D.import(z.text);
     } catch (e) {
       Z.cvak('chyba');
-      rekni('The backup from before the download is unreadable');
+      rekni(vetaZamitnuti('The backup from before the download is unreadable.'));
       return;
     }
     var a = A();

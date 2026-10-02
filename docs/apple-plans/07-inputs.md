@@ -337,9 +337,14 @@ o tom, že je schránka most mezi appkami, tam **HIG to neřeší**.
 
 Záloha JSON:
 
-- kontrola tvaru `jeEtalon()`, `preview/moduly/50-system.js:1713` kontroluje
-  jen to, že `nastaveni.sloty` a `nastaveni.vypnute` jsou pole a že všech 16
-  klíčů z `TABULKY` je pole. **Neřeší typ hodnot uvnitř.**
+- kontrola tvaru `jeEtalon()`, tehdy `preview/moduly/50-system.js:1713`,
+  kontrolovala jen to, že `nastaveni.sloty` a `nastaveni.vypnute` jsou pole
+  a že všech **16** klíčů z `TABULKY` je pole. **Neřeší typ hodnot uvnitř.**
+  **OPRAVENO 2. 10. 2026, změřeno čtením, ne odhadnuto:** klíčů je
+  **10**, ne 16, viz `TABULKY` v `preview/moduly/50-system.js:1708`.
+  `checklisty` a `cenik` přibyly až s BUSINESS vlnou 13 a vlna 16,
+  plán je z 28. září a četl starší stav. Po kroku 9 kontroluje `jeEtalon()`
+  typy hodnot taky, viz R3 a B5.
 - `preview/moduly/50-system.js:2023` `nactiZalohu()`, `:2004` `zalohuZTextu()`,
   `:2068` `nactiSkladZalohu()`, všechny tři volají `D.import(text)`
 - export `preview/moduly/50-system.js:1964` `ulozZalohu()` přes blob
@@ -401,8 +406,8 @@ Apple o `FileList` a o `accept` neříká. **HIG to neřeší.**
 | # | Místo | Co je špatně | Zdroj |
 | --- | --- | --- | --- |
 | B1 | `preview/screens/33-pripojeni.html` `gh-token` | `type=password` s `inputmode="text"` a `autocomplete="off"`. `type=password` zašifruje heslo, GitHub token heslo není | 1.3 |
-| B2 | `preview/moduly/20-penize.js:3078` a `preview/screens/06-nova-zakazka.html` `nz-cena` | `inputmode="numeric"` na české klávesnici nenabízí oddělovač desetinného místa. `preview/screens/13-nastaveni.html` `zustatekKdy` používá `inputmode="decimal"` správně, tyhle ne | 1.3 |
-| B3 | `preview/moduly/20-penize.js:3078` | částka se nevaliduje při vstupu, až po odeslání přes `zPole()` | 1.2 |
+| B2 | `preview/moduly/20-penize.js:3180` a `:3463`, `preview/screens/06-nova-zakazka.html` `nz-cena` a `nz-odhad` | `inputmode="numeric"` na české klávesnici nenabízí oddělovač desetinného místa. `preview/screens/13-nastaveni.html` `zustatekKdy` používá `inputmode="decimal"` správně, tyhle ne. **OPRAVENO 2. 10. 2026, změřeno čtením, ne odhadnuto:** plán jmenoval jen `nz-cena` a jen jeden řádek v `20-penize.js`, ale `inputmode="numeric"` bylo na **dvou** polích částky v `20-penize.js` (tehdy `:3094` a `:3376`) a na **dvou** polích v `06-nova-zakazka.html`, na `nz-cena:459` i `nz-odhad:492`. Krok 8 přepsal obě pole v `20-penize.js` na `decimal`; **pole v HTML zůstávají `numeric`, protože do `preview/screens/*.html` tenhle krok nesahá.** Do `nz-odhad` sahá krok 15, ne krok 8 | 1.3 |
+| B3 | `preview/moduly/20-penize.js:3180` | částka se nevaliduje při vstupu, až po odeslání přes `castkaZ()`. **OPRAVENO 2. 10. 2026, změřeno čtením, ne odhadnuto:** plán zde psal `zPole()`, ale to jméno v `20-penize.js` není a nikdy nebylo. `zPole()` je jen v `preview/moduly/10-cas.js:342` a `preview/moduly/40-obchod.js:421`, oba na ceně zakázky, ne na částce výdaje. Tady se to jmenuje `castkaZ()`, `preview/moduly/20-penize.js:3601` | 1.2 |
 | B4 | `preview/moduly/96b-automation-management.js:16` `input()` | `type` jde z kódu (`'url'` na `preview/moduly/96b-automation-management.js:119`), ale `inputmode` se nedodá vůbec | 1.3 |
 | B5 | `preview/moduly/50-system.js:1713` `jeEtalon()` | importovaná záloha projde kontrolou tvaru a pak jde do `D.import()` bez jediné kontroly typu hodnot. Pole ze souboru se stanou hodnotou v DOM | 1.2, SEC-07 |
 
@@ -575,6 +580,36 @@ kolekcí, ne hodnoty. Kontrola typů odmítne zálohu, která se načte, ale
 nechá v poli řetězec místo čísla. To je správně, ale znamená to, že kdo má
 takovou zálohu, přijde o data. Je potřeba věta, která to řekne, a plocha,
 která ji ukáže. Kde bude stát?
+
+**R3 ODPOVĚZ, 2. října 2026, rozhodnutí.** Věta stojí na stávající
+hlášce, `rekni()`, a to je ta, kterou už používají všechny tři cesty
+importu: soubor z disku `nactiZalohu()`, plocha na přetažení
+`zalohuZTextu()` a záloha držená v paměti skladu `nactiSkladZalohu()`,
+všechny tři v `preview/moduly/50-system.js`. Nová plocha by byla jiná
+práce a hláška už na obrazovce Data stojí.
+
+Text je dvojí a pořadí je schválené: nejdřív CO nesouhlasilo, pak odkud.
+Před krokem 9 byla jediná věta a ta byla pravdivá jen pro cizí soubor,
+"That file is not from Papayai", a u poškozené zálohy lžila, protože
+poškozená záloha z Papyai je. `jeEtalon()` si teď drží důvod posledního
+zamítnutí a volající ho připojí, takže člověk dostane například "The file
+has nastaveni.zustatek as text, but this app writes a number there." místo
+věty o tom, že soubor není z Papyai.
+
+PROČ TO NENÍ ZTRÁTA DAT, AŽ NA TO PŘIJDE. Reference typů není seznam
+psaný rukou, ale živá databáze `D.db` toho přístroje. Záloha vyrobená
+tímhle přístrojem tedy projde vždycky, protože z té databáze vznikla.
+Nepřijde se jen soubor, který s daty přístroje nesouhlasí, a to je
+právě ta tichá chyba. **OVĚŘENO PROTI `D.export()`, ne tvrzeno:** hlídka
+byla pusťena na zálohu, kterou appka vyrobila sama, a prošla; totéž s
+řetězcem místo čísla spadla.
+
+CO ZŮSTÁVA OTEVŘENÉ, A TO SE NESKRÝVÁ. Osm z deseti tabulek je v `osivo()`
+prázdných, takže z nich nelze vzít typ jednoho řádku a v repu není žádný
+soubor, který by typy popisoval, ani žádná ukázková záloha. Typy řádků
+těch osmi tabulek se proto nekontrolují. Napsat je znamenalo by odhadnout
+je, a odhad není měření. Viz hlavička kroku 9 v
+`preview/moduly/50-system.js`, kde je to napsané stejně a s důvodem.
 
 **R4. Apple neodpovídá na nejdůležitější číslo.** Minimální velikost
 dotykového cíle je v tomhle dokumentu číslo z WCAG 2.2 AA, ne od Apple. Když

@@ -1315,6 +1315,60 @@ Brána: `node prime/brany.js kompozice`, `node prime/brany.js check`,
 Rozsah: 147 deklarací ve 11 souborech. Největší kus práce, nejmenší
 viditelný efekt do dne, když se k tomu přidá krok 6.
 
+**PROVEDENO 2. říjnu 2026, ZMĚŇTE ČÍSLA.** Číslo 147 je planový odhad
+z 28. září a dnešnímu stavu neodpovídá, a to dvěma způsoby:
+
+1. **147 je deklarací ve všech jedenácti souborech, ne ve fragmentech
+   obrazovek.** V `preview/screens/*.html` je dnes **26** deklarací
+   `font-size` v pixelech. Změřeno dnes, ne odhad.
+2. **Počet ve zbytku `preview/` je dnes 87 pixelových deklarací**, ne 147.
+   Rozdíl vznikl tím, že od 28. září byly části těch deklarací přepsány,
+   a dále tím, že tabulka v oddílu 2.11 sama nedává 147: její řádky
+   sečti a vyjde **139**. Číslo 147 tedy v plánu nesouhlasí samo se sebou,
+   dvakrát.
+
+Z 26 ve fragmentech obrazovek **odpovídá hodnotě tokenu 15**, tedy
+přepsat se dalo přímo. Z těch patnácti **byly přepsány čtyři**:
+`09-kasa.html:800` a `28-scenarios.html:92` (13 px na `--t5`),
+`34-prihlaseni.html:134` (12 px na `--t6`),
+`37-kalendar.html:218` (11 px na `--lg-font-size-xs`, tedy skleněnou
+stupnici, protože ten soubor mluví skleněně).
+
+**Jedenáct z těch patnácti zůstalo záměrně, to je vědomá volba, ne
+nedodělaná práce:**
+
+- **osm v `36-prehled.html`** (22 px dvakrát, 15 px třikrát, 12 px
+  třikrát). Obrazovka má vlastní souvislý žebříň 44 > 24 > 22 > 16 > 15
+  > 14 > 12 a nulové použití `--t*`; mluví jen `--neu-*`. Přepsat jen ty
+  čtyři, co číselně sedí, by zbytek žebře nechalo v pixelech a dvě cizí
+  stupnice přilepilo na třetí místní. Navíc by 22 řízené `--t3` přestalo
+  být v poměru s 24, které zůstalo 24.
+- **jeden v `09-kasa.html:120`** (22 px, `.flaps.uzke .flap`). Přesně
+  sedí na `--t3`, ale je to šířka dráhy jedné číslice, viz oddíl 2.12.
+- **jeden v `13-nastaveni.html:312`** (11 px, `.cesta .stav`). Číselně sedí
+  na `--lg-font-size-xs`, ale to je skleněná stupnice a Nastavení je
+  etalonová obrazovka. Komentář v souboru říká "o bod menší než popisek
+  pod polem", tedy 11 je vztah k T6, ne krok stupnice. Nasadit skleněný
+  token je přesně ta chyba aliasu, která byla 2. říjnu vrácena.
+- **jeden v `32-github.html:343`** (17 px, popisky měsíců v SVG). Viz 2.12.
+
+**Jedenáct zbývajících deklarací žádnému tokenu neodpovídá** a jsou
+hodnoty **26, 19, 24, 44, 16 a 14 šestkrát**. Z toho dvě (26 a 19 v
+`09-kasa.html:118,122`) jsou rozměr prvku, devět je velikost písma. Viz 2.12.
+
+**Co krok 10 nesplnil a nesplnil splnit nemůže: `shoda` nemá schopnost
+ověřit, že přepsání na tokeny nic nesrazilo.** Záměrná zkouška, zlomit
+`09-kasa.html:800` na 14 px, přebuildit a pustit `shoda`, skončila kódem 0,
+tedy zelená. Důvody jsou dva a oba jsou v `preview/shoda.js`: brána měří
+jen šest druhů součástek (`:306-316`) a `.cash-date` je holý `<span>`
+uvnitř `.cash-header`, na žádný z nich nesedí; a brána porovnává telefon
+proti stolu, takže změna stejná na obou šířkách se z obou stran odečte.
+**Pro krok 10 je `shoda` špatná brána a na 2.13 je nesmí používat.**
+
+Brány pustené 2. říjnu na této změně: `python3 preview/build.py` kód 0,
+`node prime/brany.js check` kód 0, `node prime/brany.js shoda` kód 0,
+`node prime/brany.js prazdno` kód 0.
+
 ## 7. Rizika a otevřené otázky
 
 ### O1. Dynamic Type na webu

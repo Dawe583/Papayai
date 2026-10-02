@@ -753,6 +753,39 @@ const kontrastPodGlyfy = (tus, bez, s, x0, y0, x1, y1) => {
         for (let i = 0; i < kan; i++)
           if (bez.px[o + i] !== s.px[o + i]) { glyf[y * w + x] = 1; glyfu++; break; }
       }
+  /* TUŠ, KTERÁ SE OPAKUDUJE NA OBRAZOVCE. Čte se ze `s`, tedy ze
+     snímku, kde je písmo vidět, a jen z pixelů, které patří glyfu.
+     `tus` ze zadání je jiná hodnota: ve vynucených barvách prohlížeč
+     barvu písma přepíše, ale -webkit-text-fill-color zůstane na
+     tokenu, a právě ten čte sběr. Naměřeno 2. října 2026 na
+     input.rucne v Nastavení, Noc: zadání rgb(243, 246, 249) proti
+     bílému podkladu dalo 1,08:1, ale na papíře jsou černé glyfy.
+
+     TUŠ JE PIXEL GLYFU, KTERÝ SE NEJLÍP LIŠÍ OD SVÉHO PODKLADU, ne
+     nejtmavší a ne nejsvětlejší. Glyf je totiž směs tuše a podkladu,
+     která se na hraně tahu promíchá, a v Noci je písmo světlé na
+     tmavém, takže nejtmavší pixel glyfu je podklad, ne tuš. V prvním
+     pokusu tu byla nejhlubší a v Noci to shodilo 47 políček z 96,
+     což je právě ta tichá chyba, pro kterou tahle věta existuje.
+
+     Rozdíl se počítá proti stejnému pixelu ve `bez`, kde tuše žádná
+     není, tedy proti tomu, co pod tím pixelem leží. */
+  let tusZObrazu = null;
+  if (glyfu) {
+    let nejvetsiRozdil = -1;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        if (!glyf[y * w + x]) continue;
+        const o = (y * w + x) * kan;
+        const rozdil = Math.abs(
+          jasKanalu(s.px[o], s.px[o + 1], s.px[o + 2]) -
+          jasKanalu(bez.px[o], bez.px[o + 1], bez.px[o + 2]));
+        if (rozdil > nejvetsiRozdil) {
+          nejvetsiRozdil = rozdil;
+          tusZObrazu = 'rgb(' + s.px[o] + ', ' + s.px[o + 1] + ', ' + s.px[o + 2] + ')';
+        }
+      }
+  }
   let L_tm = null, L_sv = null;
   const kraje = jenPodGlyfy => {
     let nejtmavsi = 2, nejsvetlejsi = -1;
@@ -803,6 +836,7 @@ const kontrastPodGlyfy = (tus, bez, s, x0, y0, x1, y1) => {
   };
   const pod = kraje(true);
   return { glyfu, obdelnik: kraje(false), pomer: glyfu ? pod : null,
+    tus: tusZObrazu,
     vzorek: pod ? { tmavsi: Math.round(L_tm * 1000) / 1000,
                    svetlejsi: Math.round(L_sv * 1000) / 1000 } : null };
 };
@@ -1287,6 +1321,91 @@ const ZAKRYTO = (k) => {
     ' ' + JSON.stringify((na.textContent || '').trim().slice(0, 12));
 };
 
+
+/* JEDEN PRŮCHOD PIXELOVÉHO KONTRASTU NAD ZBRANOU KOLEKCÍ POLÍČEK.
+
+   Vyjímá dva kroky, které dnes měření textu na skle (textNaPodkladu,
+   řádek 1821) a textu na řádku (radkoveStavy, řádek 1978) opakují
+   doslova: přepočet obdélníku těsně před focením (OSVEZ_TEXTU) a dva
+   snímky téhož výřezu, z nichž druhý má inkoust skrytý, takže
+   kontrastPodGlyfy ví, kde jsou glyfy.
+
+   PROČ SE TO NEVYTÁHLO DO JEDNÉ SMYČKY. Dnešní smyčka ukládá při
+   podezření pod 1,5:1 výřez do OUT a má vlastní výpis o políčkách,
+   která se nedala přepočítat. Nová měření pod preference dotazy do
+   OUT výřezy neukládají, protože jsou tabulková a ne důkazní. Táhnout
+   obojí do jedné funkce by znamenalo dotknout se běžícího měření
+   kvůli výřezům; sdílená je proto měřicí mechanika, ne výpis.
+
+   Vrací { out, zmizelo, pruhlednych }. Každý záznam v out má
+   bezTuse, tedy políčko, v němž samotest nenašel glyf a nic ho
+   nezakrývá; to je vada měření a jde do návratového kódu stejně jako
+   nález. */
+async function mereniPolicek(p, policka) {
+  const skryv = await p.addStyleTag({ content:
+    '[data-mereno], [data-mereno] *, [data-mereno]::placeholder {' +
+    ' color: transparent !important; -webkit-text-fill-color: transparent !important;' +
+    ' text-shadow: none !important; caret-color: transparent !important;' +
+    /* forced-color-adjust: none jen v tomhle pravidle. Ve vynucených
+       barvách prohlížeč přepíše barvu písma i při !important, takže by
+       druhý snímek měl stejný inkoust jako první a samotest by hlásil
+       vadné měření na každém políčku. Výjimka platí pro tento style
+       tag, ne pro stránku: první snímek se pořád kreslí v režimu, který
+       se měří. */
+    ' forced-color-adjust: none !important; }' });
+  const out = [];
+  let zmizelo = 0, pruhlednych = 0;
+  try {
+    for (const k of policka) {
+      if (k.pruhledna) { pruhlednych++; continue; }
+      const cerstve = await p.evaluate(OSVEZ_TEXTU, k);
+      if (!cerstve) { zmizelo++; continue; }
+      k.x = cerstve.x; k.y = cerstve.y; k.w = cerstve.w; k.h = cerstve.h;
+      const klip = { x: k.x, y: k.y, width: Math.max(1, k.w), height: Math.max(1, k.h) };
+      const snimek = await p.screenshot({ clip: klip });
+      await skryv.evaluate(n => { n.disabled = true; });
+      const sTusi = await p.screenshot({ clip: klip });
+      await skryv.evaluate(n => { n.disabled = false; });
+      const d = dekodujPng(snimek);
+      /* Tuš, se kterou se poměr počítá, se v režimech, které barvu
+         přepisují, NESMÍ brát ze zadání. Ve vynucených barvách
+         prohlížeč přepíše color na systémovou, ale -webkit-text-fill-color
+         zůstane na tokenu, a právě ten čte sběr. Naměřeno 2. října
+         2026 na input.rucne v Nastavení, Noc: zadání říkalo
+         rgb(243, 246, 249), tedy skoro bílá, zatímco na papíře jsou
+         černé glyfy. Poměr 1,08:1 byl výsledek toho, že se porovnávala
+         barva, která se nekreslí, s barvou, která se kreslí.
+
+         Tuš se proto bere z GLYFU, ne ze zadání: kontrastPodGlyfy už
+         zná, které pixely patří písmu (jsou to ty, co se liší mezi
+         snímkem s inkoustem a snímkem bez něj). Z těch se vezme
+         nejhlubší jako inkoust a zbytek je podklad. */
+      const bez = dekodujPng(sTusi);
+      const g = kontrastPodGlyfy(k.tus, d, bez, 0, 0, d.w, d.h);
+      /* ZÁMĚREM DVAKRÁT. První průchod jen řekne, jaká barva se na
+         papíře opravdu kreslí. Druhý spočítá poměr z ní a teprve ten
+         je výsledek. Jediný průchod by hlásil 1,08:1, protože první
+         dostane zadáním barvu, která se v tomhle režimu nekreslí.
+         Tam, kde se barva nemění, jsou oba průchody totožné a rozdíl
+         není. */
+      const v = g.tus && g.glyfu ? kontrastPodGlyfy(g.tus, d, bez, 0, 0, d.w, d.h) : g;
+      const pocitanaTus = v.tus || k.tus;
+      const zakryto = v.glyfu ? null : await p.evaluate(ZAKRYTO, { mereno: k.mereno,
+        x: klip.x + klip.width / 2, y: klip.y + klip.height / 2, vOkne: true });
+      out.push({ obrazovka: k.obrazovka, podklad: k.podklad, znacka: k.znacka,
+        text: k.text, px: k.px, tus: pocitanaTus, tusZadana: k.tus,
+        bezTuse: !v.glyfu && !zakryto, zakryto: zakryto || null,
+        /* Zda tuš byla skutečně zjištěna z obrazu. Kdyby se hledání
+           tuše rozbilo, byl by tu pocitanaTus jen přepis zadání a
+           sloupec by tiše měřil starou hodnotu. */
+        nalezenaTus: !!g.tus,
+        nejhorsi: v.glyfu ? v.pomer : (zakryto ? 1 : v.obdelnik) });
+    }
+  } finally {
+    await skryv.evaluate(n => n.remove());
+  }
+  return { out, zmizelo, pruhlednych };
+}
 /* Přiznané výjimky kontrastu na řádku seznamu. Klíč je
    skin|obrazovka|značka|text, hodnota je věta s důvodem a s naměřeným
    číslem. Řádek bez důvodu se sem nesmí zapsat, stejně jako u VYJIMKY
@@ -1883,7 +2002,14 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       const zakryto = g.glyfu ? null : await p.evaluate(ZAKRYTO, { mereno: k.mereno,
         x: klip.x + klip.width / 2, y: klip.y + klip.height / 2, vOkne: true });
       const bezTuse = !g.glyfu && !zakryto;
+      /* tusZObrazu je tuší, která se opravdu kreslí, čtená z glyfu.
+         Přidává se jen jako pole, žádné stávající číslo se tím nemění,
+         a slouží jedné věci: kontrole pod vynucenými barvami, která
+         potřebuje vědět, zda se písmo v tomhle režimu vůbec překreslilo,
+         a musí to porovnávat s tuší z obrazu, ne s barvou ze zadání.
+         Viz hlavička preview/vstupy.cjs, pátá vada. */
       const zaznam = { skin: skin.slice(5), ...k, bezTuse, zakryto,
+        tusZObrazu: g.tus || null,
         nejhorsi: g.glyfu ? g.pomer : (zakryto ? 1 : g.obdelnik) };
       /* Výřez pod 1,5:1 se ukládá k prohlédnutí: takové číslo je buď
          vada měření, nebo text, který doopravdy není vidět, a obojí se
@@ -1954,6 +2080,208 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const chybi = ['drážka voliče', 'drážka data', 'papír reportu']
     .filter(x => !podklady.has(x));
   if (chybi.length) console.log('  POTÍŽ: měření nenašlo podklad: ' + chybi.join(', '));
+
+  /* KONTRAST TEXTU POD VYNUCENÝMI BARVAMI A PŘI ZVÝŠENÉM KONTRASTU.
+
+     Zdroj pravidla je docs/apple-plans/05-accessibility.md, krok 11:
+     "preview/check.js, další sloupec. Brana: ta sama." Krok 10 z téhož
+     plánu říká, že laťka 4.5:1 z preview/vzhled-test.js je zatím
+     rozšířená jen na text na skle, a "zbývá rozšířit stejnou laťku na
+     forced-colors a na barvu pisma při prefers-contrast". Tohle je ta
+     druhá polovina.
+
+     PROČ TO NEMÁ NIC PODOBNÉHO V REPOZITÁŘI
+
+     Apple (accessibility, oddíl Vision): "If your app doesn't provide
+     this minimum contrast by default, ensure it at least provides a
+     higher contrast color scheme when the system setting Increase
+     Contrast is turned on." Dnes se v repu barva písma při
+     prefers-contrast: more neměří vůbec nikde: preview/vzhled-test.js
+     měří podklad a hranici skla, preview/knihovna.css má token
+     --lg-text-plny, který větev prefers-contrast v design-system.css
+     deklaruje, ale žádná bráda nepočítá, jestli se na pixelích
+     udrží 4.5:1. Bez měření se ten token smaže a nikdo nepozná.
+
+     forced-colors: active je jiná věc, než prefers-contrast, a je
+     vyřazené z rozsahu toho, co Apple popisuje (05-accessibility.md
+     oddíl 2.4: "HIG nepojmenovává žádné systémové nastavení, které by
+     odpovídalo forced-colors"). Papayai ho používá jako poslední
+     bránu a jako náhradu za barvoslepost. Měří se tady stejně jako
+     zvýšený kontrast, protože jde o tutéž otázku položenou podmínkou:
+     zda písmo v tomhle režimu drží laťku proti podkladu, který pod
+     ním je.
+
+     JAK SE REŽIM NASTAVÍ A PROČ SE TO OVĚŘUJE
+
+     Přes CDP Emulation.setEmulatedMedia, stejně jako v
+     preview/vzhled-test.js:500 a 754. Režim se po každém měření vrátí
+     na features: [], aby zbytek brány měřil v běžném režimu.
+
+     Ověření matchMedia je tu povinné a je to zvlášť důležité tady:
+     kdyby prohlížeč dotaz ignoroval, měření by spokojeně změřilo
+     běžný stav, vypsalo "vynucené barvy: žádný nález" a brána by
+     byla zelená. To je přesně ta tichá díra, kterou D36 (viz
+     docs/rebuild/decisions.md) vyřazuje: pravidlo, které se přestalo
+     měřit, musí říct nahlas a brána musí spadnout. Proto je tu
+     neshoda matchMedia s tím, co se žádalo, nález, ne poznámka.
+
+     JAK SE TO MĚŘÍ
+
+     Stejná mechanika jako textNaPodkladu výš: SBER_TEXTU(PODKLADY)
+     sebere políčka textu do 24 bodů, která neleží na panelu, tedy
+     sklo, drážky a papír reportu, a mereniPolicek je změří na
+     vykreslených pixelech. K podkladu se jde pixelem pod glyfy,
+     jako vždy; tokenový výpočet by tady lhal (03-design.md, oddíl
+     Druhé měření).
+
+     VYNUUCENÉ BARVY A SKLO. Skutečný stav z 1. října 2026
+     (liquid-vrstva.css:377-400) je, že @media (forced-colors: active)
+     přepíše podklad na var(--material-plna), zruší rozostření a
+     hradí 1px solid CanvasText. Měření to potvrzuje číslem, ne
+     čtením CSS. */
+  const PREFERENCE = [
+    { klic: 'forced-colors', dotaz: '(forced-colors: active)',
+      vlastnost: { name: 'forced-colors', value: 'active' },
+      popis: 'forced-colors: active' },
+    { klic: 'prefers-contrast', dotaz: '(prefers-contrast: more)',
+      vlastnost: { name: 'prefers-contrast', value: 'more' },
+      popis: 'prefers-contrast: more' }
+  ];
+  /* Tuš v běžném režimu, z téhož měření výš. Klíč je
+     skin|obrazovka|značka|text. Slouží k jedné otázce: ve vynucených
+     barvách musí barva písma skutečně změnit. getComputedStyle
+     systémovou barvu rozloží na rgb(), takže poznat ji podle jména
+     nelze a jméno by klamalo: rgb(0, 0, 0) je v CanvasText i v --ink
+     v Noci. Místo jména se ptá na změnu proti témuž políčku
+     v běžném režimu, což je právě otázka, kterou chceme znát:
+     dorazil režim na písmo, nebo ne. */
+  const klidovaTus = new Map(textNaPodkladu.filter(t => !t.bezTuse && t.tusZObrazu)
+    .map(t => [t.skin + '|' + t.obrazovka + '|' + t.znacka + '|' + t.text, t.tusZObrazu]));
+
+  /* Přiznané výjimky pod emulací, stejná kázeň jako VYJIMKY_KONTRAST
+     výš: klíč je emulace|skin|obrazovka|značka|text, hodnota je věta s
+     důvodem a s naměřeným číslem, a výjimka bez nálezu se hlásí jako
+     potíž, protože kryje i to, co vznikne potom. */
+  const VYJIMKY_PREFERENCE = {};
+  const klicPref = t => t.pref + '|' + t.skin + '|' + t.obrazovka + '|' + t.znacka + '|' + t.text;
+  const preferenceRady = {};
+  const preferencePotiz = [];
+  const trefeneVyjimky = new Set();
+  const cdp = await p.context().newCDPSession(p);
+  try {
+    for (const pref of PREFERENCE) {
+      let nalezeno = 0, mereno = 0, vady = 0, plati = 0, zmeneno = 0, srovnanych = 0;
+      let nalezenaTus = 0;
+      for (const skin of VZHLEDY) {
+        await cdp.send('Emulation.setEmulatedMedia', { features: [pref.vlastnost] });
+        await p.evaluate(s => {
+          document.body.className = s;
+          document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
+          document.querySelectorAll('[data-mereno-nosic]').forEach(n => n.removeAttribute('data-mereno-nosic'));
+        }, skin);
+        await p.waitForTimeout(350);
+        /* Potvrzení režimu, ne kosmetika. Kdyby prohlížeč dotaz
+           ignoroval, měření by spokojeně změřilo běžný stav a vypsalo
+           "vynucené barvy: žádný nález". */
+        const potvrzeni = await p.evaluate(q => matchMedia(q).matches, pref.dotaz);
+        if (!potvrzeni) {
+          preferencePotiz.push(pref.popis + ' (' + skin.slice(5) + '): prohlížeč dotaz ' +
+            pref.dotaz + ' nepotvrdil, měřilo by se v běžném režimu a nález by byl vymyšlený');
+          continue;
+        }
+        plati++;
+        await dojedPrechody(p);
+        await dojedPrichody(p);
+        const policka = await p.evaluate(SBER_TEXTU, PODKLADY);
+        const vysledek = await mereniPolicek(p, policka);
+        for (const t of vysledek.out) {
+          const zaznam = { ...t, pref: pref.klic, skin: skin.slice(5) };
+          vady += zaznam.bezTuse ? 1 : 0;
+          mereno++;
+          if (zaznam.bezTuse) continue;
+          /* Dorazil režim na písmo? Ptá se na změnu proti témuž
+             políčku v běžném režimu. Kdyby se barva nezměnila vůbec,
+             poměr by se počítal z barvy, která se v tomhle režimu
+             nekreslí, a ticho by to prošlo jako shoda. U
+             forced-colors je změna povinná: prohlížeč v něm přepíše
+             barvu písma systémovou. U prefers-contrast: more není:
+             nález 3.3b v 05-accessibility.md říká, že barvu písma
+             dnes nepřepisuje žádný z obou bloků, a právě tenhle
+             sloupec má to číslem dokázat. */
+          const klid = klidovaTus.get(zaznam.skin + '|' + zaznam.obrazovka + '|' +
+            zaznam.znacka + '|' + zaznam.text);
+          if (zaznam.nalezenaTus) nalezenaTus++;
+          if (klid) { srovnanych++; if (klid !== zaznam.tus) zmeneno++; }
+          if (zaznam.nejhorsi >= 4.5) continue;
+          nalezeno++;
+          if (VYJIMKY_PREFERENCE[klicPref(zaznam)]) { trefeneVyjimky.add(klicPref(zaznam)); continue; }
+          preferencePotiz.push(pref.popis + ' ' + zaznam.skin + ' ' + zaznam.obrazovka + ' ' +
+            zaznam.znacka + ' ' + JSON.stringify(zaznam.text) + '  ' +
+            zaznam.nejhorsi.toFixed(2) + ':1' +
+            (zaznam.zakryto ? '  ZAKRYTO ' + zaznam.zakryto : ''));
+        }
+        await p.evaluate(() => {
+          document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
+          document.querySelectorAll('[data-mereno-nosic]').forEach(n => n.removeAttribute('data-mereno-nosic'));
+          window.scrollTo(0, 0);
+        });
+      }
+      /* Režim musí dorazit na písmo. Kdyby se barva nezměnila ani u
+         jediného políčka, poměr pod laťkou by se počítal z barvy, která
+         se v tomhle režimu nekreslí, a sloupec by vypsal "nic pod
+         laťkou" pro stav, v němž se vůbec neměřilo. To je ta tichá
+         díra, kterou vyřazuje D36. */
+      /* KANÁR NA HLEDÁNÍ TUŠE. Tuš se musí umět odečíst z obrazu; když
+         se to rozbilo, měření by počítalo z hodnoty ze zadání, tedy
+         z barvy, která se nekreslí, a psalo by "nic pod laťkou".
+         Nula zjištěných tuší je proto nález, ne výsledek.
+         Zkoušeno záměrným testem 2. října 2026: hledání tuše bylo
+         zničeno, brána zůstala zelená, protože kontrola se dívala na
+         deklarovanou barvu, která se nemění vůbec. */
+      if (!nalezenaTus) {
+        preferencePotiz.push(pref.popis + ': tuš se nepodařilo odečíst z obrazu ani u jednoho ' +
+          'políčka, poměr se počítal z barvy ze zadání, která se nekreslí');
+      }
+      if (pref.klic === 'forced-colors' && srovnanych && !zmeneno) {
+        preferencePotiz.push(pref.popis + ': barva písma se nezměnila ani u jednoho políčka (' +
+          srovnanych + ' porovnaných proti běžnému režimu), režim na písmo nedorazil');
+      }
+      if (!plati) preferencePotiz.push(pref.popis + ': režim se nepodařilo zapnout v žádné kůži');
+      /* Nula změřených políček je nález, ne úspěch: prázdno se nesmí
+         vypsat jako shoda (D36, docs/rebuild/decisions.md). */
+      if (!mereno) preferencePotiz.push(pref.popis + ': nula změřených políček, režim se neměřil');
+      preferenceRady[pref.klic] = { mereno, nalezeno, vady, plati, zmeneno, srovnanych,
+        nalezenaTus };
+    }
+  } finally {
+    await cdp.send('Emulation.setEmulatedMedia', { features: [] });
+    await cdp.detach();
+  }
+  const mrtveVyjimky = Object.keys(VYJIMKY_PREFERENCE).filter(k => !trefeneVyjimky.has(k));
+  if (mrtveVyjimky.length) {
+    preferencePotiz.push('výjimka bez nálezu, tedy k smazání: ' + mrtveVyjimky.join(' / '));
+  }
+  console.log('\nkontrast textu do 24 bodů pod vynucenými barvami a při zvýšeném kontrastu:');
+  console.log('  laťka 4.5:1, měřeno na vykreslených pixelech pod glyfy, ' +
+    'přes CDP Emulation.setEmulatedMedia, režim potvrzen matchMedia v prohlížeči');
+  console.log('  ' + 'režim'.padEnd(24) + 'políček'.padStart(10) +
+    'pod laťkou'.padStart(12) + 'vad měření'.padStart(13));
+  PREFERENCE.forEach(pref => {
+    const r = preferenceRady[pref.klic] || { mereno: 0, nalezeno: 0, vady: 0 };
+    console.log('  ' + pref.popis.padEnd(24) + String(r.mereno).padStart(10) +
+      String(r.nalezeno).padStart(12) + String(r.vady).padStart(13));
+  });
+  if (preferencePotiz.length) {
+    console.log('  nálezů: ' + preferencePotiz.length);
+    preferencePotiz.slice(0, 20).forEach(x => console.log('    ' + x));
+    if (preferencePotiz.length > 20) console.log('    a ' + (preferencePotiz.length - 20) + ' dalších');
+  } else {
+    console.log('  nic pod laťkou, ' + PREFERENCE.map(pref => pref.popis + ' ' +
+      preferenceRady[pref.klic].mereno + ' políček').join(', '));
+  }
+  console.log('  obrazovek: ' + den.length + ', vzhledy: ' + VZHLEDY.join(' a ') +
+    '; laťku 3:1 pro velky text nad 24 body tento sloupec neuplatnuje, viz hlavicku souboru');
+
 
   /* KONTRAST TEXTU NA ŘÁDKU SEZNAMU, V KLIDU I VE ZVÝRAZNĚNÉM STAVU.
      Viz SBER_RADKU výš, proč to je vlastní oddíl a ne rozšíření
@@ -2299,6 +2627,13 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const vadMereni = vadyMereni.length + radkoveVady.length;
   const kontrastPotizi = propadlo.length + chybi.length + radkovePropadlo.length +
     vyjimkyBezNalezu.length + (radkove.length ? 0 : 1);
+  /* Vad měření pod emulací jde do kódu stejně jako nález: sloupec,
+     který by přestal hledat glyf, by o sobě prohlásil, že nic není
+     pod laťkou. preferencePotiz nese i případ, kdy se režim nepodařilo
+     zapnout a kdy se nezměnila barva písma, tedy stav, ve kterém se
+     vůbec neměřilo. */
+  const preferenceVady = Object.values(preferenceRady).reduce((a, r) => a + r.vady, 0);
+  const preferencePotizCelkem = preferencePotiz.length + preferenceVady;
 
   /* MAČKÁNÍ TEXTU. Den proti Noci se neměří dvakrát: sazba se mezi nimi
      neliší, jen barva (materiál mění barvu, ne geometrii, viz hlavičku).
@@ -2364,7 +2699,11 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
               ', textu pod laťkou: ' + kontrastPotizi +
               ', vad měření kontrastu: ' + vadMereni +
               ', mačkání textu: ' + mackani.length +
-              ', receptů stínu mimo žebřík: ' + nadRamec + ' (není brána, viz hlavičku)');
+              ', receptů stínu mimo žebřík: ' + nadRamec + ' (není brána, viz hlavičku)' +
+              ', pod vynucenými barvami a zvýšeným kontrastem: ' + preferencePotizCelkem +
+              ' (z toho vad měření ' + preferenceVady + ', změřeno ' +
+              PREFERENCE.map(pref => pref.klic + ' ' + preferenceRady[pref.klic].mereno).join(', ') + ')');
   console.log('snímky sekcí:\n  ' + shots.join('\n  '));
-  process.exit(spatne || errs.length || kontrastPotizi || vadMereni || mackani.length ? 1 : 0);
+  process.exit(spatne || errs.length || kontrastPotizi || vadMereni || mackani.length ||
+    preferencePotizCelkem ? 1 : 0);
 })();

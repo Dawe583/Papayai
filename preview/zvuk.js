@@ -1,10 +1,19 @@
 /* ============================================================
    Etalon, zvuk a haptika.
 
-   Tabulka je v docs/03-design.md, oddíl Zvuk a haptika. Haptika je
-   zapnutá vždycky, zvuk je volitelný a defaultně vypnutý. Důvod je
-   provozní: telefon má v kapse i v dílně často ztlumený zvuk, ale hmat
-   funguje pořád. Odezva se proto nesmí opírat o zvuk, jen ho přidávat.
+   Tabulka je v docs/03-design.md, oddíl Zvuk a haptika. Obojí je
+   volitelné a obojí má v Nastavení v harmonice Přístroj svou vlastní
+   páčku. Krok 2 z docs/apple-plans/10-technologies.md, Apple
+   v playing-haptics: "Make haptics optional". Volitelný není totéž co
+   vypnutý, a proto je haptika i po kroku 2 ve výchozí podobě zapnutá:
+   kdo si ji nezapne, nesmí poznat žádný rozdíl, protože vibrace měla
+   dosud každý. Přepínač ji umí zhasnout, ne ji zaniknout.
+
+   DVĚ PÁČKY, JEDNA PRO KAŽDÝ. Zvuk je defaultně vypnutý, haptika
+   defaultně zapnutá, a je to záměr, ne nedůsledek. Zvuk v dílně
+   překřikuje a telefon je v kapse ztlumený; hmat funguje pořád a je
+   jediná odezva, kterou člověk v kapse vůbec dostane. Proto zvuk
+   nikdy nenese rozhodnutí samo, jen se k němu přidává.
 
    Nic se nestahuje ze souborů. Každý zvuk se skládá až při stisku
    z oscilátoru a šumu. Důvod je doktrinální i praktický: appka nemá
@@ -24,7 +33,10 @@ window.Etalon = window.Etalon || {};
   var ctx = null;        // AudioContext, vzniká až po prvním doteku
   var mix = null;        // společné zesílení, jediné místo na hlasitost
   var buf = null;        // jeden kus bílého šumu na celý běh
-  var zapnuto = false;   // týká se jen zvuku, haptika běží vždycky
+  var zapnuto = false;   // zvuk, vlastní páčka, defaultně vypnutý
+  // Výchozí stav je ZAPNUTÝ, stejně jako před krokem 2. Kdo si haptiku
+  // nezapne, nesmí poznat žádný rozdíl, a to je podmínka, ne volba.
+  var hapnuto = true;    // haptika, vlastní páčka, defaultně zapnutá
   var dotek = false;     // prohlížeč pustí zvuk až po gestu uživatele
   var naposled = {};     // kdy naposled zněl který materiál
 
@@ -200,7 +212,17 @@ window.Etalon = window.Etalon || {};
       if (naposled[druh] > 0 && ted - naposled[druh] < ROZESTUP) return;
       naposled[druh] = ted;
 
-      var h = HMAT[druh];
+      // Haptika má svou páčku a ve výchozí podobě je ZAPNUTÁ, stejně
+      // jako před krokem 2. Kdo si ji nezapne, nesmí poznat žádný
+      // rozdíl, protože vibraci měla dosud každý. Vypnutá haptika je
+      // přesně tohle: h = null, podmínka neplatí a navigator.vibrate
+      // se vůbec nevolá. Tabulka HMAT zůstává nedotčená, jen se nečte,
+      // takže zapnutí nemůže přinést nic nového a rozšíření HMAT
+      // musí projít toutéž páčkou.
+      // Kdo by chtěl HMAT rozšířit nebo přejmenovat, musí si pamatovat,
+      // že nový materiál je slyšet jen se zapnutou haptikou. Bez ní je
+      // stejně tichý jako cedule, která v tabulce stojí schválně s null.
+      var h = hapnuto ? HMAT[druh] : null;
       if (h && navigator.vibrate) {
         try { navigator.vibrate(h); } catch (e) {}
       }
@@ -225,5 +247,15 @@ window.Etalon = window.Etalon || {};
     if (zapnuto && dotek) { kontext(); probud(); }
   }
 
-  window.Etalon.zvuk = { cvak: cvak, nastavZvuk: nastavZvuk };
+  /** Přepínač haptiky z nastavení. Nic jiného neřídí a nic jiného
+      nepotřebuje: haptika nemá kontext, jen vzorec, který se čte při
+      samotném cvaknutí. Na zařízení bez navigator.vibrate je to
+      neškodné, protože podmínka v cvak() stejně neplatí. */
+  function nastavHaptiku(stav) {
+    hapnuto = !!stav;
+  }
+
+  window.Etalon.zvuk = {
+    cvak: cvak, nastavZvuk: nastavZvuk, nastavHaptiku: nastavHaptiku
+  };
 })();
