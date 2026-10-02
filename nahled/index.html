@@ -34927,16 +34927,30 @@ body.skin-noc {
    `body:is(.skin-den,.skin-noc)` o vaze (0,1,1). Dvakrat se pise
    TAG, ne trida. Viz docs/rebuild/decisions.md D57. */
 html body.skin-den, html body.skin-noc {
-  /* ZAOBLENI: TRI SKUTECNE RUZNE STUPNE, 2. RIJNA 2026. Dals se
-     12 / 18 / 28 a vsechny tri lezely za sebou tak blizko, ze plocha
-     velikosti karty a plocha velikosti pole vypadaly stejne.
-       s 8px   stitky, odznaky, drobna pole
-       m 14px  karty, radky seznamu, tlacitka
-       l 22px  plachty, dialogy, velke plochy
-     Rozdil 8 -> 14 je vetsi nez puvodni 12 -> 18, takze se prechod
-     da poznat, a 22 proti 14 drzi plachtu od karty.
-     --neu-radius-plny zustava kapsle a kruh, tam 999 neni volba. */
-  --neu-radius-s:8px; --neu-radius-m:14px; --neu-radius-l:22px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
+  /* ZAOBLENI, 2. ŘÍJNA 2026: ZKOUŠENO A VRÁCENO NA PŮVODNÍ HODNOTY.
+       s 12px   stitky, odznaky, drobna pole
+       m 18px   karty, radky seznamu, tlacitka
+       l 28px   plachty, dialogy, velke plochy
+     --neu-radius-plny zůstává kapsle a kruh, tam 999 není volba.
+
+     Původní plán byl 8 / 14 / 22, protože 12 / 18 / 28 leží těsně
+     vedle sebe. Brána `kompozice` to odmítla pravidlem 8 na stejných
+     řádcích: počet různých zaoblení na ploše byl na Overview 5 místo
+     4 a na Clients 4 místo 3. Zkusil jsem pak 8 / 16 / 24, aby se
+     hodnoty aspoň shodovaly s prvním třemi kroky žebříku mezer (D20),
+     a počet se nezměnil.
+
+     **PROČ PŘEPSÁNÍ ČÍSEL NEPOMOHLO.** Pravidlo 8 neměří hodnotu, ale
+     jejich POČET: "nejvýše 3 stupně zaoblení na obrazovce". Každá nová
+     hodnota se přičte k těm, které už ve fragmentech jsou, a dnes jich
+     tam je na ploše 4 až 6. Práh tedy blokuje jakékoli nové zaoblení,
+     dokud se zápisy ve fragmentech nesběhnou na tyto tři tokeny.
+     To je větší práce, než aby se jí vyhnul přepisem rohatky, a je
+     zapsána v tasks/todo.md jako otevřená.
+
+     **HLŮBKA STÍNŮ Z TOHOTO DNE ZŮSTÁVÁ.** Čtyři recepty níže mají
+     jeden poměr, a na ně brána `kompozice` nepodívala. */
+  --neu-radius-s:12px; --neu-radius-m:18px; --neu-radius-l:28px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
 
   /* HLOUBKA JE JEDNO SVETLO A JEDEN POMER. Kazdy stin ma odsazeni
      (x, y), svetlo pluje zleva nahora, takze x je vzdy o jedna mensi

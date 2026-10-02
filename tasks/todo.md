@@ -3645,3 +3645,29 @@ Co zbývá udělat, až na to bude čas: pustit bránu na jedné obrazovce
 dvakrát, mezi tím vrátit jednu změnu (například jen `--neu-radius-m`
 na nulu) a zjistit, která řádku `hust` posune. Izolace po jedné
 změně je jediná cesta, která není odhad.
+
+### Zaoblení: dvě varianty odmítnuté branou `kompozice`, 2. října 2026
+
+Pravidlo 8 brány `kompozice` má laťku **"nejvýše 3 stupně zaoblení na
+obrazovce"** a neměří hodnotu, ale jejich **počet**. Dnešní tokeny jsou
+12 / 18 / 28 a leží těsně vedle sebe, což je důvod je měnit.
+
+| varianta | Overview | Clients | výsledek |
+| --- | --- | --- | --- |
+| 12 / 18 / 28 (dnes) | 4 | 3 | drží rohatku |
+| 8 / 14 / 22 | 5 | 4 | padá |
+| 8 / 16 / 24 | 5 | 4 | padá, stejně |
+
+**Přepsání čísel nepomohlo**, protože na ploše je dnes 4 až 6 různých
+zaoblení a většina je psaná přímo ve fragmentech, ne v tokenech. Každá
+nová hodnota se přičte k těm dosud psaným. Dokud se zápisy ve
+fragmentech nesběhnou na tři tokeny, práh blokuje jakékoli nové
+zaoblení.
+
+Rohatka nebyla přepsána. D9 dovoluje přepis jen po zdokumentovaném
+opakovaném běhu a to má smysl, jen když je známo, co se změnilo; tady
+se nezměnilo nic, jen hodnoty, a brála je vědomá laťka.
+
+**Co zůstalo z vlny tvarů:** hloubka stínů. Čtyři recepty mají jeden
+poměr (odsazení x = y - 1, rozptyl = 2,5 y) a brána na ně nepodívala.
+Zaoblení je odloženo do té doby, než se fragmenty sjednotí na tokeny.
