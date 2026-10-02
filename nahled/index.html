@@ -34927,13 +34927,35 @@ body.skin-noc {
    `body:is(.skin-den,.skin-noc)` o vaze (0,1,1). Dvakrat se pise
    TAG, ne trida. Viz docs/rebuild/decisions.md D57. */
 html body.skin-den, html body.skin-noc {
-  --neu-radius-s:12px; --neu-radius-m:18px; --neu-radius-l:28px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
-  /* Depth is hierarchical, not uniformly large: instruments sit above the
-     ground, controls sit above instruments, and only the dock floats. */
+  /* ZAOBLENI: TRI SKUTECNE RUZNE STUPNE, 2. RIJNA 2026. Dals se
+     12 / 18 / 28 a vsechny tri lezely za sebou tak blizko, ze plocha
+     velikosti karty a plocha velikosti pole vypadaly stejne.
+       s 8px   stitky, odznaky, drobna pole
+       m 14px  karty, radky seznamu, tlacitka
+       l 22px  plachty, dialogy, velke plochy
+     Rozdil 8 -> 14 je vetsi nez puvodni 12 -> 18, takze se prechod
+     da poznat, a 22 proti 14 drzi plachtu od karty.
+     --neu-radius-plny zustava kapsle a kruh, tam 999 neni volba. */
+  --neu-radius-s:8px; --neu-radius-m:14px; --neu-radius-l:22px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
+
+  /* HLOUBKA JE JEDNO SVETLO A JEDEN POMER. Kazdy stin ma odsazeni
+     (x, y), svetlo pluje zleva nahora, takze x je vzdy o jedna mensi
+     nez y, a rozptyl je vzdy 2,5nasobkem y. Tři recepty, ktere to
+     splnuji, a jeden, ktery doplňuje stin do plochy:
+
+       key    y 2  x 1  rozptyl  5   (5 / 2 = 2,5)
+       out    y 4  x 3  rozptyl 10   (10 / 4 = 2,5)
+       float  y 9  x 8  rozptyl 22   (22 / 9 = 2,4)
+       in     y 6  x 5  rozptyl 15   (15 / 6 = 2,5)
+
+     Dals recepty nesplnovaly pomer: key mel rozptyl 3 pri y 2, tedy
+     1,5, a float 18 pri y 8, tedy 2,25. Proto se dva nejnizsi
+     stiny chovaly jinak nez vysoke a plocha vypadala spis plocho.
+     Dals je prohlizeny svetlejsi strana, tak se svetlo neztraci. */
   --neu-out:3px 4px 10px var(--neu-stin-65),-2px -2px 7px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-30);
-  --neu-in:inset 6px 7px 14px var(--neu-stin-tmavy),inset -4px -5px 10px var(--neu-stin-svetly),inset 1px 1px 2px var(--neu-stin-46);
-  --neu-float:6px 8px 18px var(--neu-stin-65),-3px -4px 10px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge);
-  --neu-key:1px 2px 3px var(--neu-stin-65),3px 4px 7px var(--neu-stin-46),-1px -2px 4px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-30);
+  --neu-in:inset 5px 6px 15px var(--neu-stin-tmavy),inset -3px -4px 9px var(--neu-stin-svetly),inset 1px 1px 2px var(--neu-stin-46);
+  --neu-float:8px 9px 22px var(--neu-stin-65),-3px -4px 10px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge);
+  --neu-key:1px 2px 5px var(--neu-stin-65),3px 4px 7px var(--neu-stin-46),-1px -2px 4px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-30);
   --neu-face:linear-gradient(145deg,var(--neu-top) 0%,var(--neu-povrch) 46%,var(--neu-bottom) 100%);
   --page:var(--neu-bg); --panel-a:var(--neu-bg); --panel-b:var(--neu-bg);
   --ink:var(--neu-ink); --ink-2:var(--neu-ink-2); --ink-3:var(--neu-ink-3); --ink-3-surf:var(--neu-ink-3);
