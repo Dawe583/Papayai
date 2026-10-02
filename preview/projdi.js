@@ -3741,34 +3741,61 @@ async function prazdnaAppka(b, ukony) {
     if (JSON.stringify(kreslenaId) !== JSON.stringify(cekanaId)) {
       throw new Error('Pipeline kreslí jiná nebo duplicitní id zakázek');
     }
+    // Karta se smí schovat jen se svým sloupcem, ne sama od sebe. Board má
+    // dvě záměrné podoby a přepíná mezi nimi podle šířky kontejneru `crm`
+    // (crm-console.css): pod 650 body ukazuje jen sloupec aktivní fáze, nad
+    // ní všechny sloupce rozsahu. Původní podmínka o té podobě neřekla, a
+    // tak hlásila jako vadu to, co rozvržení dělá schválně. Naměřeno
+    // 2. října na sestavené appce: v okně brány, 390 bodů, má kontejner
+    // 350 bodů obsahu, je vidět sloupec 0 se dvěma kartami a deset z
+    // dvanácti karet má prázdný obdélník jen proto, že jejich sloupec
+    // má display:none; po vypnutí toho pravidla padá v tomtež okně nula.
+    const sloupecViditelny = sloupec => {
+      const r = sloupec.getBoundingClientRect();
+      return !!r.width && !!r.height && getComputedStyle(sloupec).display !== 'none';
+    };
     karty.forEach(karta => {
       const z = otevreneZakazky.find(z => z.id === karta.dataset.crmId);
       const faze = karta.closest('[data-crm-faze]');
       const r = karta.getBoundingClientRect();
-      if (!r.width || !r.height || karta.closest('[hidden]') || getComputedStyle(karta).visibility !== 'visible') {
-        /* OTEVŘENO, NEMĚŘENO. Tahle kontrola pada nepravidelně. Na
-           jednom sestavení padla pětkrát po sobě, pak na stejném kódu
-           prošla čtyřikrát po sobě, zase padla a zase prošla. Rozdíl
-           je v tom, v jaké fázi zrovna leží vygenerovaná zakázka, ne
-           v rozvržení ani v CSS, obojí je na HEAD stejné.
-
-           Rozvržení na šířce pod 650 bodů schová sloupce, které nejsou
-           aktivní fáze (crm-console.css, kontejnerový dotaz na `crm`),
-           a tato kontrola s ním počítá jako s vadou. Zúžit ji na
-           sloupec, který se ukazuje, se nepovedlo bez znalosti, který
-           sloupec v daném běhu aktivní je, a zrušit ji nejde. Zkouška
-           "má kontrola zuby" nebyla průkazná: schování všech karet
-           v kanbanu proměnilo kaskádu později, než aby to tato
-           podmínka chytila. Bez měření se tu nesmí nic měnit, proto
-           je tady původní tvrzení a tato poznámka. */
-        throw new Error('Pipeline skrývá kartu ' + z.id);
+      const schovana = !r.width || !r.height || karta.closest('[hidden]') ||
+        getComputedStyle(karta).visibility !== 'visible';
+      // V hlášení se jmenuje karta, ne to, co se hledalo v seznamu: kdyby
+      // zakázky v seznamu nebyla, `z.id` by byl undefined a hláška by
+      // neřekla, o kterou kartu jde.
+      if (schovana && (!faze || sloupecViditelny(faze))) {
+        throw new Error('Pipeline skrývá kartu ' + karta.dataset.crmId);
       }
       if (!faze || Number(faze.dataset.crmFaze) !== z.faze) {
-        throw new Error('Pipeline kreslí kartu ' + z.id + ' v nesprávné fázi');
+        throw new Error('Pipeline kreslí kartu ' + karta.dataset.crmId + ' v nesprávné fázi');
       }
       const odkaz = karta.querySelector('[data-crm-open="zakazka"]');
-      if (!odkaz || odkaz.dataset.id !== z.id) throw new Error('Pipeline karta neotevírá zakázku ' + z.id);
+      if (!odkaz || odkaz.dataset.id !== z.id) {
+        throw new Error('Pipeline karta neotevírá zakázku ' + karta.dataset.crmId);
+      }
     });
+    // Rozvržení má dvě záměrné podoby a obě se dají poznat z přepínače fází,
+    // který právě ukazuje, který sloupec je na řadě: když je lišta vidět,
+    // Board ukazuje jen sloupec aktivní fáze, když je schovaná, všechny
+    // sloupce rozsahu. Naměřeno 2. října na sestavené appce: hranice leží
+    // na 650 bodech šířky obsahu kontejneru `crm` (648 bodů ještě sloupce
+    // schová, 652 už ne), a netýká se to jen telefonu, protože postranní
+    // lišta zužuje obsah na šířce viewportu 900 až 963 na 588 až 648 bodů.
+    // Tvrzení tu zůstává, co znamená, ne kde přepadá.
+    const nav = el.querySelector('[data-p="crmStageNav"]');
+    const sloupce = Array.from(el.querySelectorAll('[data-p="crmKanban"] [data-crm-faze]'));
+    const ukazene = sloupce.filter(sloupecViditelny);
+    if (!ukazene.length) {
+      throw new Error('Pipeline neukazuje žádný sloupec');
+    }
+    const aktivni = sloupce.filter(s => s.classList.contains('pipeline-active-stage'));
+    if (nav && getComputedStyle(nav).display !== 'none') {
+      if (aktivni.length !== 1 || ukazene.length !== 1 || ukazene[0] !== aktivni[0]) {
+        throw new Error('Pipeline nedrží sloupec aktivní fáze, když je vidět přepínač fází');
+      }
+    } else if (ukazene.length !== sloupce.filter(s => !s.hidden).length) {
+      throw new Error('Pipeline schoval sloupec rozsahu');
+    }
     const vahy = D.konverze();
     const vazene = otevreneZakazky.reduce((s, z) => s + Math.round(Math.max(0, z.cena - D.vystaveno(z.id)) * vahy[z.faze].vaha), 0);
     if (text(el, 'crmVazene') !== D.cislo(vazene) + ' Kč') throw new Error('Pipeline nesedí vážený součet');

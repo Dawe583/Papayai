@@ -1209,3 +1209,156 @@ soubor to je, a to se zjisti spustenim brany, ne cetenim kodu.
 OTEVRENO. Nic. Vsech osm to ma a kazdy to rika v komentaru.
 
 Souvisejici: D40, D46.
+
+## D50. Brana projdi si nesla vlastni rozvrzeni misto sloupce (2. rijna 2026)
+
+Kontrola `Pipeline skryva kartu` v `preview/projdi.js` padala trikrat po
+sobe na klidnem repu, v kazdem behu jine id, a brana jeste 1. rijna nesla
+poznamku, ze je nepravidelna a ze se bez mereni nesmi nic menit. Mereni
+2. rijna ukazalo, ze nepravidelna nebyla. Padala vzdycky, kdyz bylo
+videt vic nez jedna otevrena zakazka, a hlasila rozvrzeni, ktere je
+zamerne.
+
+DUKAZ, mereno na sestavenem `index.html` ve stejnem okne, jakym brana meri
+(390x844, isMobile, `preview/projdi.js:145`), fixture vyrobData() dva zkusene
+zakazky v kazde ze sesti fazi:
+
+- kontejner `crm` ma 350 bodu obsahu, takze plati `@container crm
+  (max-width: 650px)` z `preview/crm-console.css:176-179`,
+- z sesti sloupcu je videt jen sloupec faze 0 (318x532 bodu), ostatni pet
+  ma `display:none` a obdelynik 0x0,
+- deset ze dvanacti karet ma obdelynik 0x0, ale ma `visibility: visible` a
+  zadneho predka `[hidden]`; dve karty faze 0 maji 294x204,
+- hranice lezi presne na 650 bodech obsahu kontejneru: 648 bodu jeste
+  schova sloupce a podminka padne na deset kart, 652 uz neschova a pada
+  nula,
+- ta zamerne skryta sloupce vypnuta, v tomtez oknu pada nula a vsechny
+  dvanacti karet ma 294x204.
+
+NEPRAVIDELNOST BYLA V DATECH, NE V REP. Hlaseni ukazuje prvni kartu
+prvniho sloupce, ktery neni aktivni faze, takze se jeho id mezi behy
+meni s fixture a pada jine. Dvakrat padalo i po sobe na 900 az 963
+bodech viewportu, kde postranni lista zuzije obsah kontejneru na 588 az
+648 bodu; brana tam dnes nedosahu, ale porucha tam je stejna. Drivejsi
+pruchody, ktere prosly, spadaly na repozitori, ktery mezitim nekdo
+prepisoval: brana meri sestaveny `index.html`, ne zdroje v `preview/`.
+
+PROC. `preview/crm-console.css:178` schova sloupce, ktere nejsou aktivni
+faze, a `preview/moduly/40-obchod.js:3869` na `.sloupec` ridi tridu
+`pipeline-active-stage`. To je zamerne a na HEAD se nemenilo. Vada tedy
+byla v podmince, ne v appce: ptala se jen na kartu a nezeptala se, jestli
+je videt sloupec, v nemz karta je. Podminka nyni rika, ze karta se smi
+schovat jen se svym sloupcem, a navic se pta, ktery sloupec je na rade:
+viditelny prepinac faz znamena, ze je ukazan sloupec aktivni faze, skryty
+prepznac, ze jsou ukazany vsechny sloupce rozsu.
+
+ZUBY, merene na zivem stavu sesti rozvrzeni, vzdy na textu opravy vyrezanem
+z `preview/projdi.js`, ne na jeho kopii. Cisty stav pri 390 mlci. Vsechny
+sloupce schovane padaji pri 390 i pri 1024 se zpravou `Pipeline neukazuje
+zadny sloupec`. Jeden sloupec schovany pri 1024 pada se zpravou `Pipeline
+schoval sloupec rozsu`. Jedna karta schovana ve viditelnem sloupci pada
+pri 390 i pri 1024 se zpravou `Pipeline skryva kartu z1`. Karta ve
+schovanem sloupci nespadne, protoze to je dovolena podoba rozvrzeni.
+Predchozi poznamka tvrdila, ze zkouska zuby nebyla prukazna, protoze
+schovani vsech karet v kanbanu promenilo kaskadu pozdeji; mereni to
+popirlo, promena padne okamzite.
+
+OTEVRENO. Mereno v kuzi Den s tekutym povrchem, ktera brana pouziva ve
+vlakne podle sveho argumentu; v kuzi Noc to neni mereno. Druha podoba
+rozvrzeni, seznam, ma vlastni mereni: v seznamu pri 390 i pri 1024 pada
+starou podminku nula a je videt vsechnych dvanact karet.
+
+Souvisejici: D40, D41, D46.
+
+## D51. Brana projdi si nesla dalsi nepravidelnost na zive siti (2. rijna 2026)
+
+Kontrola `seo-cteni` v `preview/projdi.js` je ctvrta nepravidelna brana
+tohoto repa a v zadnych starsich rozhodnutich o ni nebylo zminky. Padla
+jednou ze tri po sobe spustenych behu na klidnem repu, v tom prostrednim.
+Zbylé dvě kontroly z D50 v těch samych třech behu prošly, takže nejde o
+totéž.
+
+DUKAZ. Tři běhy `node prime/brany.js projdi` 2. října 2026 na sestaveném
+`index.html`, kódy 0, 1, 0. Prostřední běh skončil tímto řádkem, doslova:
+
+  SELHALO seo-cteni: návrat sítě obnoví veřejný feed bez soukromých cest a nálezových textů -> veřejný model po online: {"webu":1,"skore":70,"stranek":29,...,"stav":"loading"}, raw 0
+
+Souhrn běhu: `úkonů 64, z toho selhalo 1, chyb 0`. Padlá kontrola je
+`seo-cteni: návrat sítě obnoví veřejný feed bez soukromých cest a
+nálezových textů`.
+
+PROC. Podminka v `preview/projdi.js:1105` po vyvolání události `online`
+ceká na `seo.verejnych > pred`, tedy na to, aby narostl počet dotazů, a
+pak hned čte model a jeho stav. Počet dotazů se zvedne při odeslání
+dotazu, ne při příchodu odpovědi, takže čekání vůbec neplatí na to, co
+podminka o chvíli později tvrdí. Padá tedy na čekání na stav, který nemusí
+přijít včas. V prostředním běhu model dorazil celý a správný (jeden web,
+skóre 70, 29 stránek, `raw 0`, žádná soukromá cesta ani nálezový text), ale
+`window.Etalon.seoPublicFeed.get().status` tam byl ještě `loading`, kdežto
+podminka chce `ready`.
+
+OTEVRENO. Nespravuje se. Merení D6b v `scratchpad/wf/D6b/seo-cteni5.log`
+platí pro jinou podmínku, tam se na tento stav neptalo, takže je pad
+nový, ne opakovaný.
+
+POUCENKA. Sestavený výstup musí být mladší než poslední zápis do zdrojů,
+jinak se commitne lež. Brány čtou `/index.html`, ne `preview/`, takže
+2. října se to stalo dvakrát za jeden den a pokaždé byl na vině vlastník;
+oba dny jsou zapsané v D52. `python3 preview/build.py` je proto poslední krok
+před každým commitem, ne krok mezi dvěma věcmi.
+
+OTEVREENA VEC O UCIKU, NEOPRAVUJE SE. Volba haptickeho prepínace se neuklada
+na server a neprezije studeny start. `preview/data.js:630` drzi
+`ZARIZENI_KLICE = ['skin', 'plochy', 'liquid', 'uvidel']`, takze na disk
+pouzduje prave to, co je v tomhle seznamu, a `haptika` mezi to nema.
+Nahoru se zase neposila nic jineho nez `cenik`, `odlozeneNalezy`, `radar` a
+`lide`, viz mapu v `preview/sklad.js:66-79`. `nastaveni.haptika` se tedy
+neuklada nikam a po restartu se vraci vychozi stav. Stejne to maji `zvuk`,
+`svetlo`, `mikrofon` a `zamek`, takze to neni chyba haptickeho prepínace,
+ale vlastnost plna pro vsechna nastaveni pristroje: `preview/data.js:1724-1729`
+to rika zamerne, takova nastaveni nahoru nesmi, aby si jeden clovek
+prekladal vzhled druhemu. Rozhodnout je potreba, zda se `haptika` prida do
+`ZARIZENI_KLICE`, nebo to tak zustane. Zapsano tu schvalne, protoze na to
+pristej az po mesici pouzivani, a to je prilis pozde.
+
+Souvisejici: D50.
+
+## D52. Dvakrat za jeden den se merilo, zatimco nekdo psal, a ani jedno mereni nevylo tak, jak se zapisuje (2. rijna 2026)
+
+Tohle je zaznam, ne poucka. Dvě události, obě z 2. října, obě o tom, že
+brána běžela nad repozitářem, který mezitím někdo měnil.
+
+PRVNI UDALOST. Kontrola `Pipeline skryva kartu` v `preview/projdi.js` padala
+třikrát po sobě na klidném repu, pokaždé s jiným id, a jiné průchody téhož
+dne prošly. Příčina se měřila až 2. října a je v D50: brána nečte zdroje v
+`preview/`, ale sestavený `/index.html`. Dřívější průchody padaly na
+repozitáři, který mezitím někdo přepisoval, takže se měřilo sestavení, které
+už neodpovídalo tomu, co je v repu. Z toho vyšlo, že podmínka je vadná,
+protože hlásí rozvržení, které je záměrné, a ne že je rozvržení rozbitné.
+Záznam o opravě je v D50, zde je jen to, proč byla nepravidelná.
+
+DRUHA UDALOST. Téhož dne v 16:28:01 proběhlo `python3 preview/build.py`
+a vzniklo `index.html`, `nahled/index.html` a `sw.js`. V 16:37 vznikl
+`preview/screens/13-nastaveni.html` a v 16:38 `preview/moduly/50-system.js`,
+oba v rámci haptického přepínače jiného agenta. Od 16:39 do 17:0x pak běželo
+sedm bran (`check`, `shoda`, `vstupy`, `prazdno`, `undo`, `soucastky`,
+`storage-privacy`) a `projdi` třikrát, všechny zelené kromě jednoho běhu,
+který padl na `seo-cteni` z D51.
+
+CO Z TOHO VYPALO. Zelená zde neměla znamenat nic, protože všechny tyhle brány
+četly sestavení z 16:28, ve kterém haptický přepínač nebyl. Žádná z nich
+ho neměřila a žádná to neodhalila. Otevřené zůstaly `skeu`, `mezery` a
+`kompozice`: spoluautor přepínače je nepustil, protože nebyly v jeho zadání,
+a `preview/skeu-test.js:227-242` v pohledu `nastaveni` rozklikává všechny
+harmoniky pro variantu `expanded`, takže nový řádek Haptics v harmonice
+Přístroj se objeví ve snímcích, které se porovnávají, a baseline se tím mohl
+posunout. Zda se posunul, nebylo měřeno; je to odhad z kódu.
+
+TIMING BYL NEDETERMINOVANY. Brány nepoznají, že zdroj čtecí soubor mezitím
+změnil, a build si nedrží, z jakého stavu byl složen. Ochrana je
+jedinoduchá: před každým během brány zjistit, že je sestavení mladší než
+poslední zápis do zdrojů, což jde zjistit z časovek, a držet slot, tak aby
+nikdo jinej v té době do `preview/` nezapisoval. Zaznamenáno jako fakt,
+protože se to stane znovu a za měsíc to bude dělat někdo jiný.
+
+Souvisejici: D50, D51.
