@@ -1,6 +1,0 @@
-  ano  pomocnik/regrese.test.js  ℹ pass 13, ℹ fail 0
-  ano  pomocnik/rezim.test.js  ℹ pass 3, ℹ fail 0
-  ano  pomocnik/stav.test.js  ℹ pass 13, ℹ fail 0
-  ano  pomocnik/vyhledavaci-klice.test.js  ℹ pass 3, ℹ fail 0
-  ano  pomocnik/zamek.test.js  ℹ pass 4, ℹ fail 0
-Pomocnik sada: 5 z 5 souboru proslo.

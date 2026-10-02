@@ -1,1 +1,0 @@
-{"cases":2,"states":"all/list","counts":[{"sloupce grafu":0,"pole":24,"tlačítka":29,"štítky":41,"karty":0,"řádky seznamu":5},{"sloupce grafu":0,"pole":24,"tlačítka":29,"štítky":41,"karty":0,"řádky seznamu":5}]}

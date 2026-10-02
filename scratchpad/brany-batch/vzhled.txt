@@ -1,2 +1,0 @@
-OK: light, výchozí sklo i migrace historických voleb, metadata, jen vzhled na disku, validace fází
-OK: dark, výchozí sklo i migrace historických voleb, metadata, jen vzhled na disku, validace fází

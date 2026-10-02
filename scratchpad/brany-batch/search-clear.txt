@@ -1,1 +1,0 @@
-PASS search-clear: hidden, input, 44px, keyboard, focus, input/change, idempotence, readonly, disabled

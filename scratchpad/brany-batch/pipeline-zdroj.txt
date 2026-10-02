@@ -1,6 +1,0 @@
-{
-  "mode": "source-injected",
-  "hash": "28f935eb8888a03d4edfcdf53d987a79914526b5cbd35ea628c91a0acaa5a415",
-  "cases": 8,
-  "failures": []
-}

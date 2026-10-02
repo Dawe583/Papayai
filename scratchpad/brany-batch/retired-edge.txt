@@ -1,9 +1,0 @@
-running 5 tests from ./supabase/functions/lovec-hunt/nasucho_test.ts
-import reads no credentials and opens no network ... ok (185µs)
-legacy handler disabled for GET, even with credentials ... ok (5ms)
-legacy handler disabled for POST, even with credentials ... ok (185µs)
-legacy handler disabled for OPTIONS, even with credentials ... ok (216µs)
-legacy handler disabled for DELETE, even with credentials ... ok (569µs)
-
-ok | 5 passed | 0 failed (10ms)
-

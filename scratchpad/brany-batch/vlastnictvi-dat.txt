@@ -1,1 +1,0 @@
-Vlastnictvi dat: sloupec s kaskadou na 19 tabulkách, spouštěč před vložením, šest záměrných výrazů auth.uid(), u Linkedinu 3 tabulky přes účet, li_targets a li_companies přes vlastníka, povoleni i stav Lovu nedotčené, přiřazení jen pro service_role a s vráceným počtem. 104 checks passed.

@@ -1,8 +1,0 @@
-syntaxe sestavení: node --check prošel
-syntaxe sw.js: node --check prošel
-appka:   /index.html, 3288782 znaků
-keš obsluhy: etalon-28f935eb8888
-galerie: /nahled/index.html, 2731713 znaků
-obrazovek: 40, vysunutých ploch: 2
-moduly v nabídce: 20
-vymyšlená data: ani v appce, ani v galerii

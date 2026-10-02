@@ -1,4 +1,0 @@
-Outreach nasucho: stránkování, souběh, opakovaný průchod a zákazy prošly.
-
-==== chybovy vystup ====
-mozek: žádný model neodpověděl; zkoušeno: nvidia (nvidia/nemotron-3.5-lightning-30b-a3b), zaloha (alternativa), nvidia-super (nvidia/nemotron-3-super-120b-a12b); přeskočeno: nic; poslední chyba: HTTP 410. Zkontroluj dostupnost NVIDIA a NVIDIA_API_KEY, případně nastav HUNTER_MOZEK_KANDIDATI a HUNTER_FALLBACK_API_KEY.

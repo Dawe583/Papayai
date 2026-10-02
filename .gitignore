@@ -88,3 +88,10 @@ scratchpad/prime-design-nav/
 
 # supabase link
 supabase/.temp/
+
+# Vystupy bran se necommituji: pusti se znova a pisi sem samy.
+# Stav manifestu, ktery se citi, je scratchpad/brany-batch/stav.json.
+scratchpad/brany-batch/*.txt
+scratchpad/brany-batch/*.log
+scratchpad/brany-batch/*.marker
+scratchpad/brany-batch/vysledky.md

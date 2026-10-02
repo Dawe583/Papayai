@@ -1,1 +1,0 @@
-Lead na zakazku: 62 kontrol v migraci, 21 v UI a obchodu, 38 v behu cesty a 25 zmenenych kopii, ktere musely spadnout. 121 checks passed.
