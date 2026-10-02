@@ -3619,3 +3619,29 @@ přibyly akce uvnitř prázdných stavů. Která z nich ten pohyb způsobila,
 filtr pohledu, takže to trvá sekundy než 280 s) a porovnat hustotu
 před a po s odebranou značkou z hlavičky. To oddělí, která ze tří
 změn za to může.
+
+### Kterou ze tří změn pohlo `hust`, 2. října 2026: žádnou, a proto se rohatka nepřepisuje
+
+Tři řádky `hust` klesly o stejných 0,6 (Jobs 1440 8,2 na 7,6,
+Cashflow 1440 8,2 na 7,6, Report 1920 9,5 na 8,9). Tři nezávislé
+obrazovky nedrkou o stejnou hodnotu samy od sebe, takže je tu jedna
+sdílená příčina, a nejspíš zamýšlená změna. Nejlogičtější kandidát
+byla značka, protože hlavičku má každá obrazovka.
+
+**A ten kandidát padl při ověření.** Značka byla
+`<span class="console-emblem" aria-hidden="true"></span>`, tedy prázdný
+prvek bez jediného textového uzlu (`git show 8f3a9a1:preview/app.js`).
+Brána `hust` počítá `hustota()` v `preview/kompozice.js:968` jako
+součet obdélníků **textových uzlů**, ne ploch a ne obrázků. Odebrání
+prázdného `aria-hidden` obalu tedy její číslo nemůže změnit.
+
+**PROTO SE ROHATKA NEPŘEPSALA.** Tři změny přišly najednou a příčina
+zůstává nezjištěná. D9 dovoluje přepis jen zdokumentovaným postupem po
+opakovaném běhu, a to má smysl, jen když je známo, co se změnilo.
+Kdyby se rohatka přepsala teď, zapsalo by se vlastní rozbití jako
+norma, což je přesně ta věc, kterou D9 zakazuje.
+
+Co zbývá udělat, až na to bude čas: pustit bránu na jedné obrazovce
+dvakrát, mezi tím vrátit jednu změnu (například jen `--neu-radius-m`
+na nulu) a zjistit, která řádku `hust` posune. Izolace po jedné
+změně je jediná cesta, která není odhad.
