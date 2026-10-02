@@ -3671,3 +3671,44 @@ se nezměnilo nic, jen hodnoty, a brála je vědomá laťka.
 **Co zůstalo z vlny tvarů:** hloubka stínů. Čtyři recepty mají jeden
 poměr (odsazení x = y - 1, rozptyl = 2,5 y) a brána na ně nepodívala.
 Zaoblení je odloženo do té doby, než se fragmenty sjednotí na tokeny.
+
+### `rad` je počet různých zaoblení, ne žebřík: změřeno na dvou plochách, 2. října 2026
+
+Krátký běh na jedné obrazovce (`node preview/kompozice.js prehled`,
+17 s místo 260 s) řekl, co plný běh jen hádal:
+
+| obrazovka | hodnoty | počet | rohatka |
+| --- | --- | --- | --- |
+| Overview | 12px, 18px, 28px, **7px** | 4 | 4 |
+| Clients | 12px, 18px, 28px | 3 | 3 |
+
+**Tři věci, které to vyvrátily:**
+
+1. **Tokeny na těchto plochách nic nepřidávají.** Všech tři hodnoty
+   12 / 18 / 28 tam byly i před změnou, protože to jsou právě
+   `--neu-radius-s/m/l`. Jediná cizí je 7px.
+2. **Tvrzení, že 18px byla nová hodnota, je chybné.** 18px je
+   `--neu-radius-m` od začátku. Nové byly jen 8 a 22, proto padaly
+   obě varianty, a `8 / 16 / 24` nebylo lepší, protože 8 bylo na
+   Runway a Cashflow už dřív (Cashflow proto při té variantě padl
+   také). Volba hodnot proti této bráně je losování, ne postup.
+3. **Ona 7px není konkurující stupeň zaoblení.** Je to
+   `preview/console.css:167`, `.pr-bar-track i`, zaoblený konec
+   **dráhy pruhu**, ne roh karty. Přepsat ho na 12 / 18 / 28 by udělalo
+   čep z poloviny výšky pruhu. Druhá 7px je `preview/surface.css:359`,
+   ovládání vysoké 34 bodů.
+
+**PROČ SE NEPŘEPSALA ROHATKA ANI JEDNOU.** Pravidlo 8 nese v hlavičce
+brány "nejvýše 3 stupně zaoblení na obrazovce", ale dnes ho plní
+šest hodnot na pěti obrazovkách (Runway, Cash, Deadlines, Board,
+Driver overview, 6 na šířkách 402 i 1440) a **žádná z nich není
+označená**. Živý kontrakt tedy není číslo 3 z nadpisu, ale rohatka,
+a ta se dnes shoduje. Změna laťky by byla stejná podvržená oprava, jakou
+je D9 zakazuje.
+
+**Zbývá jedna skutečná práce, ne tři:** v repu jsou dvě paralelní
+stupnice, `--neu-radius-*` (12/18/28) a `--lg-radius-*`
+(`preview/design-system.css`, 8/12/16/24/32), a plocha, která míří obě,
+součítá je. Zjednotit `--lg-radius-*` na stejné tři kroky by snížilo
+počet různých zaoblení, kde je plocha směs obou vrstev. To je práce,
+která by snížila laťku místo toho, aby se jí vyhnula.
