@@ -3545,3 +3545,41 @@ To znamená, že **materiál, sklo, reliéf, vrstvy, dotyk a role jsou
 hotové a změřené**, a to je šest kroků plánu, které jsou měřitelné
 měřítkem. Zbývá geometrie, sazba, vstupy, vzorce a ikony, a tam je
 každý krok jedna brána, která musí zůstat zelená.
+
+### Nová paleta, značka pryč, pět mrtvých bloků, 2. října 2026
+
+Rozhodnutí vlastníka ze dne 2. října 2026: kůže přestává být
+monochromatická (D55 ruší D28), jde na hlubokou tyrkysovou v Dni a
+limetkovou v Noci, a značka s papajou mizí ze všech obrazovek (D56).
+
+| co | stav |
+| --- | --- |
+| paleta v `preview/neu.css` a `preview/design-system.css` | hotovo, každá hodnota naměřena |
+| tvrdé barvy mimo tokeny | živé klesly z 24 na 11 ve 14 souborech, zbytek jsou komentáře se zaznamenaným měřením |
+| značka v hlavičce, na úvodu, v sestavení i ve zdrojích | pryč, `preview/logo.svg` smazán |
+| `--logo-svg` a `--logo` | pryč z `preview/etalon.css`, `preview/icons.js` si teď bere `preview/logo.png` ze souboru |
+| mrtvý `.start .znak` s maskou na neexistujícím tokenu | smazán |
+| prázdné stavy | 11 nerozhodnutých z `preview/prazdno.cjs:86-98` rozhodnuto: 8 začínajících s akcí uvnitř stavu, 3 čisté bez akce |
+| `No subscriptions` | seznam měl jednoho zapisovatele a žádné tlačítko; přidáno `cfPredplNov` a plachta, odstraněn druhý stejně pojmenovaný stav ve stejné obrazovce |
+
+**Brány po změně, na jednom sestavení:** `check` 0 (před tím 1 nález),
+`material` 0, `prazdno` 0 (74 stavů, 30 pixelových kontrastů),
+`prominence` 0, `ikony` 0. `skins`, `ikony` a `prazdno` prošly poprvé
+po svém zápisu v `preview/prazdno.cjs` a `prime/brany.js`.
+
+**JEDEN NÁLEZ, KTERÝ MUSÍ ZŮSTAT.** `ink-3` #456070 měl proti rovným
+plochám 5,90 / 5,36 / 5,19:1, ale pod sklem v řádku seznamu na Documents
+naměřila brána na vykreslených pixelech 4,45:1. Pod sklem je výsledná
+plocha složená z materiálu a plochy pod ním, takže je tmavší než
+každý token, a aritmetika nad tokeny podhodnocuje. Proto se hodnota
+počítá z naměřeného: #3c5462, na skle 4,77:1.
+
+**PŘÍČINA, KTERÁ NENÍ KOSMETICKÁ A STÁLA V REPU OD 28. ZÁŘÍ.**
+Pět CSS bloků má selektor vyžadující stejnou třídu dvakrát na `<body>`
+(`preview/neu.css:85`, `preview/etalon.css:1491` a `:1526`). Nikdo ji
+dvakrát nenapodal: `grep -c 'skin-den skin-den' index.html` vracelo 0.
+Tyto bloky tedy nikdy neplatily, a to včetně práce na zvýšeném kontrastu
+z commitu `145b8a0`. Brána `check` přitom měří i `prefers-contrast: more`
+a byla zelená, protože měřila výchozí hodnoty. Opraveno v D57: třída
+kůže se píše dvakrát na 31 místech, včetně všech bran, které si kůži
+nastavují samy, jinak by měřily dokument, jaký se nikdy nepostaví.

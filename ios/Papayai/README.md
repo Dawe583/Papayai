@@ -88,16 +88,16 @@ Rodina `1,2` je podmínka té volby: bez rodiny 2 se okno na Macu drží
 velikosti telefonu a dvě dráhy stolu nad prahem 900 bodů by se
 neukázaly nikdy.
 
-**4. Ikona je přibalená.** `Papayai/Assets.xcassets`, deset položek pro
-Mac, tedy pět velikostí od 16 do 512 bodů ve dvou měřítkách, vyrobených
-z `icons/icon-512.png`, a k tomu jedenáctá položka pro telefon, plátno
-1024 **bez alfy**. Bez alfy je nutnost, ne volba: App Store Connect
-odmítne nahrání s ITMS-90717, a udělá to až po nahrání celého balíčku.
-Proto to měří `nasucho.py` z hlavičky PNG, ne oko. Art drží 82 % strany
-plátna, tedy 840 z 1024 bodů, což je 64,6 % plochy (měřeno 27. srpna nad
-`papayai-512x512@2x.png`); zbytek je průhledný okraj, protože macOS ikona
-si zaoblený tvar nese sama a bez okraje by Papayai v Docku přečnívala nad
-sousedy. Ikona pro telefon takový okraj nemá a mít nesmí, viz oddíl výš.
+**4. Ikona je přibalená.** `Papayai/Assets.xcassets/AppIcon.appiconset`
+nese jedinou položku, `universal`, `platform: ios`, `1024x1024`, a v ní
+jediný soubor `papayai-1024x1024-ios.png`. Bez alfy je nutnost, ne volba:
+App Store Connect odmítne nahrání s ITMS-90717, a udělá to až po nahrání
+celého balíčku. Proto to měří `nasucho.py` i `store.py` z hlavičky PNG,
+ne oko, a obě brány chodí každou položku katalogu, ne jen tu s `platform:
+ios`. Menší varianty systém odvodí sám, takže katalog nese jeden zdroj
+pravdy a ne sadu ručně zmenšených rastrů (D24, 30. září 2026). Značku
+drží 311 x 432 bodů v odsazení 295, 357, 295 a 297, tedy 28,8 % šířky
+plátna, a rohy dělá systém, takže průhledného okraje soubor nemá.
 
 ## Mikrofon
 

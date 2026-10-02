@@ -26,11 +26,30 @@ window.Etalon = window.Etalon || {};
 (function () {
   'use strict';
 
-  /* Presne cesty z lucide-static 1.47.0, s/lucide/package/icons/. Klic je
-     jmeno souboru bez .svg, hodnota vnitrek znacky. Petice minus, plus, x,
-     trash-2 a paperclip tu byla od zacatku; zbytek jsou znacky, ktere si
-     moduly dosud kreslily vlastni cestou (chevron-down 24 uziti, sipky,
-     check, search, calendar, clock, bell, user, download, info). */
+  /* Presne cesty z lucide-static 1.47.0 (a 1.48.0 u ikonek detailu
+     klienta), s/lucide/package/icons/. Klic je jmeno souboru bez .svg,
+     hodnota vnitrek znacky. Do repa z balicku nejde ani jeden soubor.
+
+     CO TU ZUSTAVA A CO BYLO SMAZANO 2. RIJNA 2026. Slovnik mel 30
+     položek, ale kreslilo se pet: minus, plus, x, trash-2 a paperclip,
+     tyhle pykne VYBER podle selektoru na tlacitku. Tucet dalsich
+     jmen nebylo kam vykreslit ani jednou: ne rendering (`jmeno()`), ani
+     popisek v markupu. Zmereno 2. rijna 2026 pres cely repo:
+
+       * `data-ikona="..."` se v repu objevuje jen v
+         `preview/screens/18-klient.html`, 14x, a jmenuje 14 ruznych
+         ikon. Z tech je jedno `x`, ktere uz kresli VYBER.
+       * mimo tenhle fragment neni `data-ikona` nikde, ani v
+         `preview/moduly/*.js`.
+
+     Tychz trinact set jmen se nesmazalo, protoze kresba detailu
+     klienta si cestu pise primo do markupu a je s CESTY shodna
+     bajt po bajtu. Zbytek, arrow-right, bell, calendar, check,
+     chevron-down, chevron-left, chevron-right, command, download,
+     info, search, settings a sliders-horizontal, se smazal: nikdo je
+     nekreslil, nikdo je nepojmenoval a vysly jen jako bytes v
+     sestaveni. Zda se nektery z nich vrati, rozhodne pouziti, ne
+     predem vypisany slovnik. */
   var CESTY = {
     minus: '<path d="M5 12h14"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
@@ -40,32 +59,12 @@ window.Etalon = window.Etalon || {};
       '<path d="M3 6h18"/>' +
       '<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
     paperclip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
-    search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
-    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
-    'chevron-right': '<path d="m9 18 6-6-6-6"/>',
-    'chevron-left': '<path d="m15 18-6-6 6-6"/>',
-    check: '<path d="M20 6 9 17l-5-5"/>',
-    calendar: '<path d="M8 2v3"/><path d="M16 2v3"/>' +
-      '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-    bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/>' +
-      '<path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>' +
       '<circle cx="12" cy="7" r="4"/>',
-    'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
-    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
-    download: '<path d="M12 15V3"/>' +
-      '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>' +
-      '<path d="m7 10 5 5 5-5"/>',
-    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/>' +
-      '<path d="M12 8h.01"/>',
-    settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/>' +
-      '<circle cx="12" cy="12" r="3"/>',
-    command: '<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/>',
-    'sliders-horizontal': '<path d="M10 5H3"/><path d="M12 19H3"/>' +
-      '<path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/>' +
-      '<path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/>' +
-      '<path d="M8 12H3"/>',
     /* Osm znacek pro detail klienta, pridanych 27. zari 2026 pri sjednoceni
        18-klient a 46-klient. Pred tim je tahalo z CDN unpkg.com/lucide, coz
        bralo check.js (chyba v konzoli) a odporovalo PWA bez site. Cesty jsou

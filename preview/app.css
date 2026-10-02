@@ -430,14 +430,12 @@ body:is(.skin-den,.skin-noc) .q-zem-paprsky { display: none; }
   transition: opacity 0.3s var(--ease);
 }
 .start.pryc { opacity: 0; pointer-events: none; }
-.start .znak {
-  width: 44px;
-  height: 44px;
-  background: var(--ink);
-  -webkit-mask: var(--logo) center / contain no-repeat;
-  mask: var(--logo) center / contain no-repeat;
-  animation: dychani 1.8s ease-in-out infinite;
-}
+/* `.start .znak` ZMIZEL 2. října 2026, viz decisions.md D56. Tohle
+   pravidlo kreslilo značku jako masku z tokenu `--logo`, který s
+   odchodem značky zmizel, a stejně už nikoho nekreslilo: startovní
+   plocha má `.medallion` a `.start-stav` a v jejím DOM žádný `.znak`
+   není. Mrtvé pravidlo s chybějícím tokenem je horší než jeho
+   nepřítomnost, protože brána kontrastu by ho četla jako barvu. */
 
 /* Rozbitá obrazovka. Modul spadl, ale appka stojí dál. Radši prázdná
    deska s větou než bílá stránka. */

@@ -8,30 +8,48 @@
    Akce se počítá jen uvnitř stavu: sousední tlačítko ve stejném panelu
    skrytá věta nenese, a nemůže být její cestou dál.
 
-   Čisté stavy, jednotlivé doložené volby, nikoli pravidlo podle slova:
-   49-ridic.html:253 No alerts: plán sám označuje čistou desku.
-   40-obchod.js:2869 An empty list is good news: bez otevřeného slibu je dobře.
-   40-obchod.js:2882 All done: zbývá jen seznam hotových.
-   30-zapis.js:1469 All clear: hromádka je vyřízená.
-   99-provoz.js:471 A clear desk: žádný čekající úkol.
-   20-penize.js:3749 Nothing overdue: všechny faktury včas.
-   23-vyhled.html:540 Nothing on the way a :705 Nothing found: žádný
-   příchozí příjem a žádný únik peněz.
-   36-prehled.html:183 Nothing in the next 7 days: žádná splatnost v agendě.
+   Čisté stavy, jednotlivé doložené volby, nikoli pravidlo podle slova.
+   Nové jsou z 2. října 2026 a každá má důvod, proč akce nemá:
+   98-bydleni.js:400-402 No contracts yet: dodavatel, pojištění ani
+     prohlídka nejsou na souboru, takže není co hlídat; výzva "Add the
+     first supplier" mluvila o zápisu, který nikdo v repu nevolá.
+   41-seo.js:249-251 SEO reading unavailable: web na kartě je, chybí
+     jen uložené čtení, a běh se z obrazovky spustit nedá.
+   41-seo.js:238 Offline: spojení je pryč, čekat musí člověk, ne
+     tlačítko.
+   Starší zůstávají: 49-ridic.html:253 No alerts, 40-obchod.js:2869
+   You owe nobody, :2882 All done, 30-zapis.js:1469 All clear,
+   99-provoz.js:471 No tasks, 20-penize.js:3937 Nothing overdue
+   (řádek 3749 je zastaralý, stav je dnes na 3937),
+   23-vyhled.html:540 Nothing on the way a :705 Nothing found,
+   36-prehled.html:183 Nothing in the next 7 days.
    13-nastaveni.html je jen <span> v hlavičce harmoniky, není stav.
 
-   Nerozhodnuté se vypisují po jménech a řádcích: chybějící snapshot,
-   záloha, scénáře, obchodní a SEO stavy neříkají, zda má člověk začít
-   nebo už je hotovo. 32-github.html má navíc Update from GitHub jinde
-   v bloku, který No GitHub snapshot nahrazuje: rozpor na jedné obrazovce.
-   Dokumenty: 48-dokumenty.html:105 hlásí No orders yet a vybízí
-   k první objednávce; tlačítko New order na :114 nemá data-akce
-   ani data-go, nic nespustí, a navíc stojí mimo prázdný stav.
-   Provoz: 98-bydleni.js:396-397 hlásí No contracts yet a vyzývá
-   k přidání dodavatele; obrazovka nemá přidávací ovladač a export
-   je pouze datová funkce. Obojí zůstává otevřené, bez vymyšlené akce.
-   .kal-prazdno v 37-kalendar.html:248 je CSS bez markupu i emitujícího
-   modulu; .q-prazdno.komaktni má jedno použití, ale žádnou definici CSS.
+   Začínající stavy mají akci UVNITŘ stavu, a to je volané na
+   existující kód, ne na nový. Nové z 2. října 2026:
+   40-obchod.js:1637 No clients yet (novaKarta), :1632 Nobody matches
+   (nová akce filtrVypni, :1536), :2708 No proposals na Nabídkách a
+   :3436 totéž v Pro slibích (zapisNabidku, :2497),
+   41-seo.js:513 No client sites on file (data-go="klienti"),
+   50-system.js:2365 Nothing to back up yet (data-go="nova"),
+   32-github.html:881 No GitHub snapshot (data-go="pripojeni"),
+   99-provoz.js:500 No orders yet (nová akce novaObj, :462, plachta
+   New order s polím dodavatele a částky, vzor z
+   20-penize.js:3442-3535).
+   Starší zůstávají: 04-zakazky.html:460, 30-zapis.js:1867,
+   90-radar.js:1197, 32-github.html:635, 38-automation-leads.html:158.
+
+   Dokumenty mají dva stavy s různou odpovědí a dlouho byly zaměněné.
+   `Nothing matches` (48-dokumenty.html:120) stojí ve sloupci hledacího
+   pole Archive search, takže je čistý a akci v sobě nemá; `No orders
+   yet` stojí v boku Orders a je začínající, takže akci má. Původně
+   neslo první z nich text i tlačítko druhého, a to byla věta o
+   objednávkách v poli, které hledá v archivu.
+
+   Nerozhodnuté zbyly dva a oba jsou vypsané níže v seznamu OTEVRENE
+   nebo v POHRIVENYCH STAVECH, které bránec nevidí. .kal-prazdno
+   v 37-kalendar.html:248 je CSS bez markupu i emitujícího modulu;
+   .q-prazdno.komaktni má jedno použití, ale žádnou definici CSS.
    Ani jedno se nesmí vydávat za živý prázdný stav.
 
    Kontrast přebírá dekódování PNG a měření pixelů pod glyfy přímo
@@ -71,31 +89,52 @@ const CISTE = [
   ['sliby', 'All done', '40-obchod.js:2882'],
   ['hromadka', 'All clear', '30-zapis.js:1469'],
   ['provoz', 'No tasks', '99-provoz.js:471'],
-  ['cashflow', 'Nothing overdue', '20-penize.js:3749'],
+  ['cashflow', 'Nothing overdue', '20-penize.js:3937'],
   ['vyhled', 'Nothing on the way', '23-vyhled.html:540'],
   ['vyhled', 'Nothing found', '23-vyhled.html:705'],
-  ['prehled', 'Nothing in the next 7 days', '36-prehled.html:183']
+  ['prehled', 'Nothing in the next 7 days', '36-prehled.html:183'],
+  ['provoz', 'No contracts yet', '98-bydleni.js:400-402'],
+  ['radar', 'SEO reading unavailable', '41-seo.js:249-251'],
+  ['klient-plus', 'SEO reading unavailable', '41-seo.js:249-251'],
+  ['radar', 'Offline', '41-seo.js:238']
 ];
 const ZACATEK = [
   ['zakazky', 'No jobs yet', '04-zakazky.html:460'],
   ['hledani', 'Nothing to search yet', '30-zapis.js:1867'],
   ['radar', 'No leads waiting', '90-radar.js:1197'],
   ['github', 'Your year is not loaded yet', '32-github.html:635'],
-  ['automation-leads', 'Sign in to Papayai', '38-automation-leads.html:158']
+  ['github', 'No GitHub snapshot', '32-github.html:881'],
+  ['automation-leads', 'Sign in to Papayai', '38-automation-leads.html:158'],
+  ['klienti', 'No clients yet', '40-obchod.js:1637-1642'],
+  ['klienti', 'Nobody matches', '40-obchod.js:1632-1636'],
+  ['nabidky', 'No proposals', '40-obchod.js:2708-2720'],
+  ['sliby', 'No proposals', '40-obchod.js:3436-3444'],
+  ['radar', 'No client sites on file', '41-seo.js:513-519'],
+  ['data', 'Nothing to back up yet', '50-system.js:2365-2375'],
+  ['dokumenty', 'No orders yet', '99-provoz.js:500-503'],
+  ['cashflow', 'No subscriptions', '20-penize.js:3977-3980']
 ];
+/* Zbývají tu stavy, u nichž kód dosud nerozhodl, jestli mají být čisté,
+   nebo začínající. U každého je psané, proč to nešlo rozhodnout tady. */
 const OTEVRENE = [
-  ['github', 'No GitHub snapshot', '32-github.html:857-865: Actions sbírá denně, ale Update from GitHub je v jiném, nahrazovaném bloku téže obrazovky; kód neurčuje, zda čekat, nebo jednat.'],
-  ['prehled', 'GitHub not connected', '36-prehled.html:199: příčinu známe, ale cesta v tomto stavu není určena.'],
-  ['scenarios', 'Nothing to compare against', '85-scenarios.js:865-869: chybí zůstatek, ale Settings je pouze v textu.'],
-  ['data', 'Nothing to back up yet', '50-system.js:2128-2131: nová data či čistý stav zálohy, kód nerozhodne.'],
-  ['klienti', 'No clients yet', '40-obchod.js:1607-1610: karta klienta může vzniknout z práce i přímo.'],
-  ['klienti', 'Nobody matches', '40-obchod.js:1604-1606: výsledek filtru není nový záznam.'],
-  ['nabidky', 'No proposals', '40-obchod.js:2679-2682: věta vybízí k zápisu, ale panel nemusí být místem založení.'],
-  ['seo', 'No client sites on file', '41-seo.js:500-502: chybějící web se přidává na kartě klienta.'],
-  ['seo', 'SEO reading unavailable', '41-seo.js:238-239: nepřítomné čtení není důkaz prázdné databáze.'],
-  ['dokumenty', 'No orders yet', '48-dokumenty.html:105,114: New order nemá data-akce ani data-go, nelze jej stisknout; navíc stojí mimo prázdný stav, který vyzývá k první objednávce.'],
-  ['provoz', 'No contracts yet', '98-bydleni.js:396-397: výzva k prvnímu dodavateli nemá na obrazovce přidávací ovladač, export je pouze datová funkce.']
+  ['prehled', 'GitHub not connected', '36-prehled.html:208: cesta do pripojeni uz ve stavu je (data-go="pripojeni"), ale brana stav nevidi, viz POHRIVENY KLASifikace.']
 ];
+
+/* POHRIVENÉ STAVY, KTERÉ BRÁNA NEVIDÍ. Nejsou v žádném seznamu, protože je
+   bránec nepozná a nemůže na ně nic tvrdit; jsou tu, aby nebyly zapomenuté.
+
+   `prehled` používá `.pr-prazdno`, ne `.prazdno` (36-prehled.html:80-81,
+   :130, :145, :183, :208), a bránec vybírá jen `.prazdno, .q-prazdno`
+   (prazdno.cjs:108 a :127). Selector se nesířil, protože dvě položky
+   na :130 a :145 jsou věty bez nadpisu (`Your paid invoices build this
+   chart.`, `Add your balance to see your runway.`), a šíření by je
+   hned shodilo s hlídkou neúplné smlouvy (prazdno.cjs:196). Než se
+   selektor rozšíří, musí se ty dvě věty rozhodnout stejně jako ostatní.
+
+   `scenarios` není vůbec pohled: build.py:406 a :1497 dávají
+   28-scenarios jako `<template data-plocha="scenarios">`, bránec projde
+   jen `.view[data-view]` (prazdno.cjs:163-164), takže tenhle stav v
+   bráně nemůže být vidět, dokud plocha není pohled. */
 
 const SBER = (view) => {
   const koren = document.querySelector('.view[data-view="' + view + '"]');

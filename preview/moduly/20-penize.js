@@ -3746,6 +3746,59 @@ window.Etalon = window.Etalon || {};
     return z.id;
   }
 
+  /* Predplatne melo jednoho zapisovatele a zadny tlacitko, takze seznam
+     Subscriptions nemohl naplnit nikdy. Toto je ta chybi, ktera se
+     projevila jako prazdny stav: brana preview/prazdno.cjs videla
+     "No subscriptions" a nevedela, jestli je to ciste, nebo zacatek.
+     byl to zacatek, protoze zapisovac existoval a chybelo jedno.
+
+     Plachta je stejna jako u faktury (otevriVydaj, :3174) a pole jsou
+     presne ty, ktere cfPridejPredplatne (:3734) cte: nazev, castka a
+     dalsi platba. Datum se nedoplnuje rucne, cfPridejPredplatne si
+     vezme dnes, kdyz nepujde. */
+  function otevriNovouPredplatne(tlacitko) {
+    var a = A();
+    if (!a) return;
+    var dalsi = D.den(D.dnes());
+    var telo = a.plachta('New subscription',
+      '<label class="q-pole mt3">' +
+        '<input class="q-pole-vstup" type="text" maxlength="80" placeholder=" " data-pole="nazev">' +
+        '<span class="q-pole-popisek">Subscription</span></label>' +
+      '<label class="q-pole mt3">' +
+        '<input class="q-pole-vstup" inputmode="decimal" placeholder=" " data-pole="castka">' +
+        '<span class="q-pole-popisek">Amount, Kč</span></label>' +
+      '<label class="q-pole mt3">' +
+        '<input class="q-pole-vstup" type="date" placeholder=" " value="' + dalsi + '" data-pole="dalsi">' +
+        '<span class="q-pole-popisek">Next payment</span></label>' +
+      '<div class="mt4"><button class="q-btn plny akcent siroky" type="button" data-ok>Add subscription</button></div>' +
+      '<div class="mt2"><button class="q-btn tichy siroky" type="button" data-zrus>Back</button></div>');
+    if (!telo) return;
+    var poleNazev = telo.querySelector('[data-pole="nazev"]');
+    var poleCastka = telo.querySelector('[data-pole="castka"]');
+    var poleDalsi = telo.querySelector('[data-pole="dalsi"]');
+    var btnOk = telo.querySelector('[data-ok]');
+    var btnZrus = telo.querySelector('[data-zrus]');
+    btnZrus.addEventListener('click', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+    });
+    btnOk.addEventListener('click', function () {
+      var castka = castkaZ(poleCastka.value);
+      if (!(castka > 0)) { odmitni(btnOk, 'Fill in an amount first.'); return; }
+      var id = cfPridejPredplatne({
+        nazev: poleNazev.value.trim(),
+        castka: castka,
+        dalsi: /^\d{4}-\d{2}-\d{2}$/.test(poleDalsi.value) ? poleDalsi.value : dalsi
+      });
+      if (!id) { odmitni(btnOk, 'The subscription was not added.'); return; }
+      Z.cvak('kov');
+      a.zavriPlochu();
+      rekni('Subscription ' + poleNazev.value.trim() + ' added, ' + kc(castka));
+      if (a) a.prekresli();
+    });
+    setTimeout(function () { try { poleNazev.focus(); } catch (e) {} }, 280);
+  }
+
   function cfSmazPredplatne(id) {
     if (!id) return false;
     var bylo = false;
@@ -3901,6 +3954,7 @@ window.Etalon = window.Etalon || {};
         if (b.dataset.akce === 'cfUpominka') cfZvedniUpominku(b.dataset.id);
         if (b.dataset.akce === 'cfPredplZaplat') cfZaplatPredplatne(b.dataset.id);
         if (b.dataset.akce === 'cfPredplSmaz') cfSmazPredplatne(b.dataset.id);
+        if (b.dataset.akce === 'cfPredplNov') { otevriNovouPredplatne(b); return; }
         if (b.dataset.akce === 'cfDph') cfPrepnoutDph();
         var a = window.Etalon.app;
         if (a) a.prekresli();
@@ -3921,7 +3975,9 @@ window.Etalon = window.Etalon || {};
         }).join('');
         if (host.dataset.slozeno !== radky) {
           host.innerHTML = radky ||
-            '<div class="prazdno"><b>No subscriptions</b>Nothing repeats.</div>';
+            '<div class="prazdno"><b>No subscriptions</b>Nothing repeats here yet.' +
+            '<div class="center mt3"><button class="q-btn tichy" type="button" ' +
+            'data-akce="cfPredplNov">New subscription</button></div></div>';
           host.dataset.slozeno = radky;
         }
       }

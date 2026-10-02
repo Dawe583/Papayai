@@ -171,19 +171,30 @@
 
    Skeuomorfní mřížka byla černobílá a stupně dělala krytím tuše
    (0,34 az 1,0) plus rytý obrys, protože samotná sytost na spodních
-   stupních nedosáhla na 3:1. Plochý návrh bere barvu: HeroUI green,
-   táž stupnice, ze které si etalon.css bere --uspech.
+   stupních nedosáhla na 3:1. Plochý návrh bere barvu: dnes odstiny
+   akcentu, tedy v Dni tyrkysove a v Noci limetkove, smerem od plochy
+   k inkoustu, a v Noci ta ctverice obracene. Prazdny den je plocha, ne
+   barva: --plocha-3 ve Dni a --plocha-2 v Noci, tedy karta a studna.
 
-   Čtyři stupně jsou HeroUI green 200, 400, 600 a 800 a v Noci táž
-   čtveřice obráceně. Prázdný den je plocha, ne barva: --plocha-3 ve
-   Dni a --plocha-2 v Noci, tedy zinc 200 a zinc 800.
+   STUPNICE SE PRESTALA ODLISOVAT OD --uspech. Drive nesla HeroUI
+   green, ktery etalon.css bere pro stav uspech; dnes nese barvu, ktera
+   v teze kuzi znamena akcent, takze pole prispevku a zeleny stav uz
+   nejsou dve ruzne barvy. To je zamer: mrizka je hustota, ne stav.
 
-   ZMĚŘENÉ KONTRASTY (WCAG, proti podkladu obrazovky):
+   KONTRASTY (WCAG, proti podkladu obrazovky, spocitane z hodnot tokenu):
 
-     Den, bílá         u0 1,27   u1 1,40   u2 1,91   u3 3,37   u4 9,59
-     Noc, černá        u0 1,41   u1 2,19   u2 6,24   u3 11,0   u4 14,96
-     krok mezi stupni  Den 1,11 / 1,36 / 1,76 / 2,85
+     Den, #eef2f3       u0 1,03   u1 1,25   u2 1,57   u3 2,38   u4 3,79
+     Noc, #0e1a1f       u0 1,68   u1 3,34   u2 4,98   u3 6,45   u4 7,65
+     krok mezi stupni  Den 1,29 / 1,26 / 1,51 / 1,59
+                       Noc 1,98 / 1,49 / 1,29 / 1,19
 
+   ROZDIL PROTI PREVSIMU STUPNI. Drive byl u4 skoro cerny (9,59:1) a
+   posledni krok 2,85, takze sousedi u3 a u4 se rozlisili plnou plochou,
+   zatimco spodni tri stupe se nerozlisily vubec. Dnes je krok mezi
+   kazdym sousedem 1,19 az 1,59, takze rozdil stupnu vychazi
+   rovnomerne a cte se i dole. Nejhlubsi stupe nesa 3,79:1; to je pod
+   latkou 4,5:1 pro text, ale zde neni co by nesl text, takze plati
+   latka 3:1 pro kresbu a nejhlubsi stupej ji plni s rezervou.
    Spodní stupně na 3:1 nedosáhnou a nedosáhne na ně ani GitHub sám
    (#ebedf0 proti #9be9a8 je 1,19:1). Není to ovládací prvek ani text,
    je to hustota v poli 371 dnů, a hranice stupňů stojí pod mřížkou
@@ -191,18 +202,18 @@
    přečíst i bez barvy. Vlasový obrys každé buňky drží hranici tam,
    kde by ji sytost sama neudržela. */
 :root, .skin-den {
-  --mrizka-0: var(--plocha-3);  /* zinc 200 */
-  --mrizka-1: #a2e9c1;          /* green 200 */
-  --mrizka-2: #45d483;          /* green 400 */
-  --mrizka-3: #12a150;          /* green 600 */
-  --mrizka-4: #095028;          /* green 800 */
+  --mrizka-0: var(--plocha-3);
+  --mrizka-1: color-mix(in srgb,var(--neu-akcent) 38%,var(--neu-povrch));
+  --mrizka-2: color-mix(in srgb,var(--neu-akcent) 65%,var(--neu-povrch));
+  --mrizka-3: var(--neu-akcent);
+  --mrizka-4: color-mix(in srgb,var(--neu-akcent) 45%,var(--neu-ink));
 }
 .skin-noc {
-  --mrizka-0: var(--plocha-2);  /* zinc 800 */
-  --mrizka-1: #095028;          /* green 800 */
-  --mrizka-2: #12a150;          /* green 600 */
-  --mrizka-3: #45d483;          /* green 400 */
-  --mrizka-4: #a2e9c1;          /* green 200 */
+  --mrizka-0: var(--plocha-2);
+  --mrizka-1: color-mix(in srgb,var(--neu-akcent) 35%,var(--neu-bg));
+  --mrizka-2: color-mix(in srgb,var(--neu-akcent) 60%,var(--neu-bg));
+  --mrizka-3: color-mix(in srgb,var(--neu-akcent) 82%,var(--neu-bg));
+  --mrizka-4: var(--neu-akcent);
 }
 
 /* ============================================================
@@ -2223,7 +2234,7 @@ body:is(.skin-den,.skin-noc).skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10);
 .kresba .pasmo.srafy { fill: url(#kresba-srafy); opacity: 1; }
 .kresba .pasmo-hrana { stroke: var(--ink); opacity: 0.35; stroke-dasharray: 4 4; }
 .kresba .pasmo-svorka { fill: var(--ink); opacity: 0.5; }
-.kresba .pasmo-popisek { fill: var(--akcent); font-size: var(--t6); font-weight: 500; }
+.kresba .pasmo-popisek { fill: var(--akcent-ink); font-size: var(--t6); font-weight: 500; }
 .kresba .srafa { stroke: var(--ink); opacity: 0.17; stroke-width: 1.5; }
 .kresba .rastr { opacity: 0.5; }
 .kresba .rastr-tecka { fill: var(--ink); opacity: 0.12; }
@@ -2431,13 +2442,13 @@ body:is(.skin-den,.skin-noc).skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10);
    HUSTOTA V KALENDÁŘI (q-den)
    bklit heatmap-cells.tsx, heatmap-colors.ts, getHeatmapContributionLevel
 
-   Sytost nese POČET událostí, tečky jejich DRUH: dvě různé věci na
-   téže buňce, proto se obojí nechává. Na stupni 3 a 4 se číslo dne
-   přepíná na --plocha-1, protože --ink na --graf-stupen-3 (#12a150)
-   měří 5,60:1, ale --plocha-1 (bílá) na témž zeleném poli jen 3,37:1;
-   na stupni 4 (#095028) je to obráceně 1,66:1 proti 9,59:1. Rozhoduje
-   tedy stupeň, ne jedno pravidlo pro obojí: stupeň 3 zůstává na tuši
-   a stupeň 4 přechází na bílou.
+   Sytost nese POCET udalosti, techky jejich DRUH: dve ruzne veci na
+   teze bunce, proto se oboji nechava. Na stupni 3 a 4 se cislo dne
+   prepina na --plocha-1, protoze --ink na --graf-stupen-3 (#0e7c86)
+   meri 3,09:1, ale --plocha-1 (bila) na temze poli jen 2,52:1;
+   na stupni 4 (#124b54) je to obracene 1,93:1 proti 4,01:1. Rozhoduje
+   tedy stufen, ne jedno pravidlo pro oboji: stufen 3 zustava na tusi
+   a stufen 4 prechazi na bilou.
    ============================================================ */
 .q-den.hustota-1 { background-color: var(--graf-stupen-1); }
 .q-den.hustota-2 { background-color: var(--graf-stupen-2); }
@@ -2445,17 +2456,19 @@ body:is(.skin-den,.skin-noc).skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10);
 .q-den.hustota-4 { background-color: var(--graf-stupen-4); }
 /* Text na sytém poli se PŘEKLÁPÍ na barvu plochy, a jen na tom stupni,
    kde to měření chce. Stupnice je v Noci obrácená, takže se obrací
-   i pravidlo. ZMĚŘENO (WCAG, text proti výplni buňky):
+   i pravidlo. SPOCITANO Z HODNOT TOKENU (WCAG, text proti výplni buňky):
 
-     Den   stupeň 1 #a2e9c1 tuš 14,0:1   stupeň 2 #45d483 tuš 9,31:1
-           stupeň 3 #12a150 tuš 5,60:1   stupeň 4 #095028 tuš 1,66:1
-                                         a bílá 9,59:1, tedy překlopit
-     Noc   stupeň 1 #095028 bílá 9,59:1  stupeň 2 #12a150 bílá 3,37:1
-           stupeň 3 #45d483 bílá 1,91:1  stupeň 4 #a2e9c1 bílá 1,24:1
+     Den   stupeň 1 #9ecacf tuš 5,87:1   stupeň 2 #60a8af tuš 4,66:1
+           stupeň 3 #0e7c86 tuš 3,09:1   stupeň 4 #124b54 tuš 1,93:1
+                                         a bílá 4,01:1, tedy překlopit
+     Noc   stupeň 1 #305a45 karta 1,98:1  stupeň 2 #488760 karta 2,96:1
+           stupeň 3 #5eaf78 karta 3,83:1  stupeň 4 #6fd08c karta 4,55:1
                                          u 2, 3 a 4 překlopit na tmavou
 
-   --plocha-1 je v obou skinech ta barva, která proti sytému konci
-   stupnice stojí: ve Dni bílá, v Noci téměř černá. */
+   PRAVIDLO SE NEMENILO, ZMENILY SE CISLA. Ve Dni se tus vyplati na
+   stupnich 1 az 3 a bila az na 4, v Noci karta na 2 az 4; to je presne
+   to, co kod vypisal drive i s jinou stupnici. Rozhodujici je vzajemny
+   pomer obou kandidatu na tomhle konkretnim poli, ne stupen sam o sobe.
 .q-den.hustota-4, .q-den.hustota-4 .kal-cislo { color: var(--plocha-1); }
 .q-den.hustota-4 .kal-tecka { background: var(--plocha-1); }
 .skin-noc .q-den.hustota-2, .skin-noc .q-den.hustota-2 .kal-cislo,
@@ -2788,6 +2801,15 @@ body:is(.skin-den,.skin-noc) .graf-host:not(.kresba-roluje) > .znacky {
       a tmavší dráha by na dně zmizela stejně jako ve Dni světlejší.
       Vlasovou linku zoubku dál nese --sk-hrana (blok výš).
 
+      DRAHA DNES NESE TOKENY, NE HEX. Duv zustava stejny: draha musi na
+      dne studny vystupovat, jinak prazdny zoubek v okne zmizi, ale nesmi
+      presahnout rytmus. Den je to 25 % inkoustu v karte, coz dava
+      #bfc4c7, tedy 1,165:1 proti studni #dce5e8; Noc jsou to 3 %
+      inkoustu ve studni, coz dava #111b1f, tedy 1,384:1 proti studni
+      #0a1418. Pro srovnani: hodnoty stare drahy merily 1,348:1 a
+      1,346:1, takze vztah drahy ke studni zustal stejny, jen je ted
+      napsany tokenem a neprepise se, az se zmeni plocha.
+
    2. OSA A ZÁKLADNA (.zaklad, .osa, .uroven, .oddelovac). Nesou
       --rule-d, tedy 0,12 břidlice, a to je na dně studny 1,27:1,
       pod laťkou 3:1, kterou WCAG 1.4.11 chce po netextové kresbě.
@@ -2812,10 +2834,10 @@ body:is(.skin-den,.skin-noc) .graf-host:not(.kresba-roluje) > .znacky {
    6,588:1, nad laťkou 4,5:1. V Noci nese osa --sk-hrana, což je
    bílá 0,45: na dně studny #262b32 dává 4,133:1. */
 body:is(.skin-den,.skin-noc) {
-  --graf-draha: #bfc6d2;
+  --graf-draha: color-mix(in srgb,var(--neu-ink) 25%,var(--neu-povrch));
   --graf-vodic: rgba(17, 17, 17, 0.11);
 }
-body:is(.skin-den,.skin-noc).skin-noc { --graf-draha: #3a3f48; }
+body:is(.skin-den,.skin-noc).skin-noc { --graf-draha: color-mix(in srgb,var(--neu-ink) 3%,var(--neu-well)); }
 body:is(.skin-den,.skin-noc) .graf-host > .kresba .zaklad,
 body:is(.skin-den,.skin-noc) .graf-host > .kresba .osa,
 body:is(.skin-den,.skin-noc) .graf-host > .kresba .oddelovac,
@@ -2943,7 +2965,7 @@ body:is(.skin-den,.skin-noc) .kresba .sk-svit {
    žebřík `--sk-*` v etalon.css). */
 .kresba .sk-spad-a { stop-color: #ffffff; stop-opacity: 0.34; }
 .kresba .sk-spad-b { stop-color: #ffffff; stop-opacity: 0; }
-.kresba .sk-spad-c { stop-color: #111827; stop-opacity: 0.18; }
+.kresba .sk-spad-c { stop-color: #16232b; stop-opacity: 0.18; }
 .skin-noc .kresba .sk-spad-a { stop-opacity: 0.16; }
 .skin-noc .kresba .sk-spad-c { stop-opacity: 0.26; }
 

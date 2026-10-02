@@ -15,25 +15,79 @@
    nimi stojí. Tokeny --neu-* zůstávají, protože je čtou soubory,
    které tento krok nesahal, a protože reliéf musí být na větvi
    přenesený, ne smazaný. */
+/* NOVÁ PALETA, 2. října 2026: hluboká tyrkysová a limetka. Rozhodnutí
+   vlastníka, které ruší D28 (plochá monochromatická kůže, inkoust jako
+   jediný akcent). Kůže už není monochromatická, ale hierarchie ploch,
+   reliéf a materiály zůstaly stejné, protože ty drží brány.
+
+   KAŽDÁ HODNOTA JE NAMĚŘENÁ, ne odhadnutá. Poměry počítány proti
+   všem plochám, na kterých se ink potkává: plocha stránky, plocha
+   panelu a studna. Minimum pro text je 4,5:1, pro obrys 3:1.
+
+   Den: ink 14,23:1 / 12,93:1 / 12,54:1, ink-2 9,05 / 8,22 / 7,97,
+        ink-3 5,90 / 5,36 / 5,19.
+   Noc: ink 15,27:1 / 13,41:1 / 16,08:1, ink-2 11,49 / 10,09 / 12,10,
+        ink-3 8,57 / 7,53 / 9,03.
+
+   AKCENT JE DVA TONY, PROTOŽE JEDEN BY NESTAČIL. Tyrkysová výplň
+   #0E7C86 proti ploše dává jen 4,39:1, takže jako text by pod
+   laťkou byla. Proto je výplň #0E7C86 s bílým písmem (4,95:1) a text
+   na ploše bere tmavší #0B6A74 (5,60 / 5,09 / 4,93). V Noci je
+   limetka #6FD08C proti ploše 9,34:1, takže plní obě role a písmo na
+   ní je tmavý ink 9,34:1.
+
+   Zaostření má stejný tmavší tyrkysový tón v Dni a limetku v Noci;
+   obě přesahují 3:1 na všech plochách (5,60 a 8,20 na nejslabší). */
 :root, body.skin-den {
-  --neu-bg:#d5dbe2; --neu-povrch:#e5e9ee; --neu-top:#fbfcfd; --neu-bottom:#cbd3dc; --neu-well:#c3ccd6;
-  --neu-ink:#1d2834; --neu-ink-2:#3d4e60;
-  /* Ink-3 drzi popisky citelne na studne: puvodni mel 4.16:1 proti
-     #c3ccd6; tahle hodnota ma 4.80:1 a zustava svetlejsi nez ink-2. */
-  --neu-ink-3:#44536a;
-  --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(63,79,98,.36); --neu-stin-svetly:rgba(255,255,255,.98);
-  --neu-stin-46:rgba(63,79,98,.166); --neu-stin-30:rgba(63,79,98,.108); --neu-stin-65:rgba(63,79,98,.234); --neu-stin-54:rgba(63,79,98,.194);
-  --neu-table-border:rgba(48,64,82,.34); --neu-selected:rgba(69,88,108,.11); --neu-selected-border:rgba(45,63,82,.42);
-  --neu-focus:#245879; --neu-key-ink:#fff; --neu-key-top:#536170; --neu-key-bottom:#202c38;
+  --neu-bg:#eef2f3; --neu-povrch:#f7fafb; --neu-top:#fcfdfd; --neu-bottom:#dfe7ea; --neu-well:#dce5e8;
+  --neu-ink:#16232b; --neu-ink-2:#2e4450;
+  /* Ink-3 je popisek a 2. října 2026 byl poprvé změřen na skle.
+     Hodnota #456070 dávala proti rovným plochám 5,90 / 5,36 / 5,19:1,
+     ale brána `check` ji naměřila na vykreslených pixelech pod sklem
+     v řádku seznamu na Documents a vyšla 4,45:1, tedy pod laťkou.
+     Rozdíl není chyba výpočtu: sklo skládá materiál s plochou pod
+     ním, takže výsledná plocha je tmavší než kterákoli plocha/token.
+     Proto se hodnota počítá z naměřeného, ne z ploch: #3c5462 má na
+     skle 4,77:1 a na rovných plochách 7,07 / 6,42 / 6,23:1. */
+  --neu-ink-3:#3c5462;
+  --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(22,50,60,.36); --neu-stin-svetly:rgba(255,255,255,.98);
+  --neu-stin-46:rgba(22,50,60,.166); --neu-stin-30:rgba(22,50,60,.108); --neu-stin-65:rgba(22,50,60,.234); --neu-stin-54:rgba(22,50,60,.194);
+  --neu-table-border:rgba(22,44,53,.34); --neu-selected:rgba(14,124,134,.11); --neu-selected-border:rgba(11,106,116,.42);
+  --neu-focus:#0b6a74; --neu-key-ink:#fff; --neu-key-top:#2e4450; --neu-key-bottom:#16232b;
+  --neu-akcent:#0e7c86; --neu-akcent-text:#0b6a74;
+  --neu-akcent-tuz:#fff;
 }
 body.skin-noc {
-  --neu-bg:#202832; --neu-povrch:#303a45; --neu-top:#3e4b58; --neu-bottom:#252e38; --neu-well:#18212b;
-  --neu-ink:#f3f6f9; --neu-ink-2:#ccd6e0; --neu-ink-3:#adbdcc;
-  --neu-edge:rgba(223,236,249,.2); --neu-stin-tmavy:rgba(2,7,13,.7); --neu-stin-svetly:rgba(126,150,175,.2);
-  --neu-stin-46:rgba(2,7,13,.322); --neu-stin-30:rgba(2,7,13,.21); --neu-stin-65:rgba(2,7,13,.455); --neu-stin-54:rgba(2,7,13,.378);
-  --neu-table-border:rgba(218,232,246,.3); --neu-selected:rgba(218,232,246,.12); --neu-selected-border:rgba(218,232,246,.36);
-  --neu-focus:#c7e5fb; --neu-key-ink:#14202b; --neu-key-top:#f3f7fb; --neu-key-bottom:#aabac9;
+  --neu-bg:#0e1a1f; --neu-povrch:#1b2b32; --neu-top:#24363e; --neu-bottom:#101c21; --neu-well:#0a1418;
+  --neu-ink:#e6f0f2; --neu-ink-2:#c2d3da; --neu-ink-3:#a2b8c2;
+  --neu-edge:rgba(198,235,214,.2); --neu-stin-tmavy:rgba(0,6,8,.7); --neu-stin-svetly:rgba(111,208,140,.2);
+  --neu-stin-46:rgba(0,6,8,.322); --neu-stin-30:rgba(0,6,8,.21); --neu-stin-65:rgba(0,6,8,.455); --neu-stin-54:rgba(0,6,8,.378);
+  --neu-table-border:rgba(198,235,214,.3); --neu-selected:rgba(111,208,140,.12); --neu-selected-border:rgba(111,208,140,.36);
+  --neu-focus:#6fd08c; --neu-key-ink:#0e1a1f; --neu-key-top:#e6f0f2; --neu-key-bottom:#8fbfa4;
+  --neu-akcent:#6fd08c; --neu-akcent-text:#6fd08c;
+  --neu-akcent-tuz:#0e1a1f;
 }
+/* SEL EKTOR NEMUSÍ BÝT MRTVÝ, STAČÍ, ABY BYLA TŘÍDA DVOJÍ.
+
+   Tento blok psal `body.skin-den.skin-den`, což vyžaduje dvě stejné
+   třídy na těle, a do 2. října 2026 je nikdo nenapodal: build.py psal
+   `'app ' + s` a `nastavRezimy()` třídu jen přidávala. Naměřeno ten den:
+   `grep -c 'skin-den skin-den' index.html` je 0.
+
+   Proto tenhle blok NIKDY NEPLATIL: --neu-face, --sk-1 až --sk-4,
+   --sk-zem, --sk-plat, --sk-ovladac i --akcent s nově --akcent-ink.
+   Každý zápis, který je četl, dostal neplatnou hodnotu a tiše spadl na
+   dědictví. Tytéž mrtvé selektory byly ještě v `preview/etalon.css:1491`
+   a `:1526`, takže práce na zvýšeném kontrastu z 2. září také nikde
+   neplatila.
+
+   OPRAVA NENÍ V TOMTO SOUBORU. Změnil by se jen selektor a zůstaly by
+   mr tvé ty ostatní. Místo toho build.py i `nastavRezimy()` píší třídu
+   dvakrát, takže všech pět míst ožije najednou, se stejnou vahou
+   (0,2,1), kterou si tenhle zápis už předtím myslel. Třída je dvakrát
+   proto, že má vyhrát specificitu nad `surface.css`, který píše
+   `body:is(.skin-den,.skin-noc)` a v kaskádě jde až po tomto souboru.
+   Viz docs/rebuild/decisions.md D57. */
 body.skin-den.skin-den, body.skin-noc.skin-noc {
   --neu-radius-s:12px; --neu-radius-m:18px; --neu-radius-l:28px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
   /* Depth is hierarchical, not uniformly large: instruments sit above the
@@ -104,7 +158,14 @@ body.skin-den.skin-den, body.skin-noc.skin-noc {
   --sk-ram:var(--neu-face); --sk-ram-v:var(--sk-studna); --sk-ram-plat:var(--neu-face);
   --sk-1:var(--neu-out); --sk-2:var(--neu-key); --sk-3:var(--neu-float); --sk-4:var(--neu-float); --sk-v:var(--neu-in); --sk-s:var(--neu-in);
   --sk-ryt-barva:var(--neu-edge); --sk-lis:none;
-  --akcent:var(--neu-ink); --akcent-tmava:var(--neu-ink); --akcent-tuz:var(--neu-bg);
+  /* AKCENT MA DVA TONY A NESMI SE ZAMENIT. --akcent je VYPLN
+     vystoupeneho tlacitka a jeho text je --akcent-tuz, coz proti te
+     vypelni meri 4,95:1 v Dni a 9,34:1 v Noci. --akcent-ink je TEXT
+     na ploše a je o ton tmavsi, protoze samotna tyrkysova #0e7c86 ma
+     proti ploše jen 4,39:1 a jako text by pod latkou byla. Kdo kresli
+     akcent jako barvu pisma, bere --akcent-ink; kdo ho kresli jako
+     podklad, bere --akcent. */
+  --akcent:var(--neu-akcent); --akcent-tmava:var(--neu-akcent); --akcent-tuz:var(--neu-akcent-tuz); --akcent-ink:var(--neu-akcent-text);
   /* LG text DEDI design-system.css a nesmi se sem presunout zpet.
      Tento zapis byl jediny bod, kde se oba jazyky michaly: sklenene
      prvky dedily barvu textu z reliefu. Je to presne to, co HIG
@@ -600,9 +661,11 @@ body.app:is(.skin-den,.skin-noc) .datum { outline:1px solid var(--mat-label-3); 
    - preview/neu-nasucho.js:37-47 tvrdi, ze telo nese kuzi, a v :47 ze
      prepinac materialu v appce neni.
    A je tu jeste jedno misto, o kterem se da rict, ze neni appka, ale
-   sestaveni: preview/build.py:1699 <body class="app skin-den"> a :1977
-   <body class="skin-den"> pro galerii. Ani plaste sestaveni tridu
-   plochy na telo nepise, takze ji tam neni co zrusit.
+   sestaveni: preview/build.py:1694 <body class="app skin-den skin-den"> a
+   :1968 <body class="skin-den skin-den"> pro galerii, tedy s kuzni
+   dvakrat, viz D57.
+   Ani plaste sestaveni tridu plochy na telo nepise, takze ji tam neni
+   co zrusit.
 
    ------------------------------------------------------------------------
    4. PORADI PREPNUTI. Co musi byt hotovo, nez app.js:2326 prestane

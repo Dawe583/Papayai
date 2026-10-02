@@ -9,11 +9,10 @@
   --fx-spring: cubic-bezier(.22, 1.18, .36, 1);
   --fx-press-scale: .975;
   --fx-hover-y: -2px;
-  --fx-focus: #245879;
+  --fx-focus: var(--neu-focus);
   --fx-hairline: rgba(44, 58, 72, .17);
 }
 body.skin-noc {
-  --fx-focus: #bdddf5;
   --fx-hairline: rgba(225, 236, 247, .15);
 }
 

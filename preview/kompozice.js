@@ -1118,6 +1118,37 @@ const ZMER = async (vstup) => {
      rozlišování zaokrouhluje na půl bodu. */
   const mimoZebrik = new Map();
   let mezerCelkem = 0;
+  /* Dvě plochy, mezi nimiž leží text, nejsou sousední. Žebřík měří
+     rozhodnutí o mezeře mezi dvěma sousedními sourozenci, a když mezi
+     nimi stojí věta, rozhodnutí žádné není: m = c.t - a.b pak sečte
+     výšku řádku té věty a okraj, který na ni teprve začíná.
+
+     Naměřeno 2. října 2026 na Zakázkách při 402 bodech: uvnitř
+     `.prazdno` stojí nadpis, za ním věta na dva řádky a pak tlačítko.
+     `<b>` končí na 67, `.center.mt3` začíná na 135, tedy mezera 68,
+     která je dvakrát dvacet za sebou plus 24 z okraje `.mt3`. Okraj 24
+     je na žebříku, a brála ho jako nález hodnota, která v CSS nikde
+     není. Rozhodnutí o mezeře tady žádné není, a proto se taková
+     dvojice nepočítá.
+
+     Přeskočí se jen text, ne prázdný uzel: mezera mezi prázdným
+     obalem a sousedem je skutečné rozhodnutí a zůstává počtená.
+     Přeskočené dvojice se vypíší, aby se pravidlo nesmělo potichu
+     rozšířit na cokoliv jiného. */
+  let mezerySKtextem = 0;
+  function jeMeziTextem(a, c) {
+    const rodic = a.el.parentElement;
+    if (!rodic || rodic !== c.el.parentElement) return false;
+    const uzly = [...rodic.childNodes];
+    const od = uzly.indexOf(a.el);
+    const do_ = uzly.indexOf(c.el);
+    if (od < 0 || do_ < 0) return false;
+    for (let k = Math.min(od, do_) + 1; k < Math.max(od, do_); k++) {
+      const u = uzly[k];
+      if (u.nodeType === 3 && u.textContent.trim()) return true;
+    }
+    return false;
+  }
   const podleRodiceB = new Map();
   bloky.forEach(z => {
     const k = z.el.parentElement;
@@ -1134,6 +1165,7 @@ const ZMER = async (vstup) => {
       if (prekrytX <= Math.min(a.r - a.l, c.r - c.l) * 0.5) continue;
       const m = c.t - a.b;
       if (m <= 0.5 || m > 200) continue;
+      if (jeMeziTextem(a, c)) { mezerySKtextem++; continue; }
       mezerCelkem++;
       if (!ZEBRIK_JE(m)) {
         const kl = (Math.round(m * 2) / 2).toFixed(1);
@@ -1286,6 +1318,7 @@ const ZMER = async (vstup) => {
     zebrikKde: [...mimoZebrik.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
       .map(([v, n]) => v + ' (' + n + 'x)'),
     mezerCelkem,
+    mezerySKtextem,
     osy: osyVse.length, temer, temerKde: temerKde.slice(0, 6),
     cislic: cisluCelkem ? zaokr((cisluTab / cisluCelkem) * 100) : 100,
     cisluCelkem, cisluTab,
@@ -1386,7 +1419,10 @@ async function nacti(p, trida) {
     window.Etalon.data.nastav('uvidel', true);
     const z = document.getElementById('zamek');
     if (z) z.classList.remove('on');
-    document.body.className = 'app ' + s;
+    // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
+    // etalon.css bez druhe instance nikdy nesestavil. s je vzdy
+    // "skin-den liquid" nebo "skin-noc liquid", prvni token je kuz.
+    document.body.className = 'app ' + s + ' ' + s.split(' ')[0];
   }, trida);
   // This gate measures settled layout, not reveal motion. A waiting .ceka
   // card carries a static 9px translate even when getAnimations() is empty:
@@ -1799,6 +1835,8 @@ function zapisRohatku(data, cile) {
     ' (strop ' + STROP_SNIMKU + ', klid ' + KLID_SNIMKU + ' snímky beze změny)');
   console.log('stín: receptů mimo žebřík elevace nejvíc ' +
     Math.max(...vse.map(x => x.stinuMimo || 0)) + ' na obrazovku');
+  console.log('žebřík: přeskočeno ' + vse.reduce((a, x) => a + (x.mezerySKtextem || 0), 0) +
+    ' dvojic, mezi nimiž stojí text; ty nejsou sousední, takže v nich není rozhodnutí o mezeře');
 
   if (ZNOVU) {
     const spolecne = {};

@@ -196,7 +196,16 @@
           <div class="mrizka-host" data-p="mrizka"></div>
           <div class="legenda mt1" data-p="legenda" aria-hidden="true"></div>
         </section>
-        <p class="pr-prazdno" data-p="rokPrazdno" hidden><b>GitHub not connected</b><span>Your year, day by day, appears here after connecting.</span></p>
+        <!-- BEZ SNIMKU NENI MLUZKA, ALE CESTA. Modul to rikal slovy
+             (08-prehled.js:265): misto mrizky stoji cesta k pripojeni.
+             Veta rikala pricinu, cesta v tomhle stavu chybela.
+             Je to stejna trida a stejny zapis, jakym tato obrazovka
+             vede ven ostatnimi vetami: textovy odkaz pr-text-link
+             (Open cash na :131, Set balance na :159) a data-go na
+             existujici pohled Pripojeni, coz je presne ta cesta,
+             kterou otevira i tlacitko Connect GitHub na GitHubu
+             (32-github.html:653). -->
+        <p class="pr-prazdno" data-p="rokPrazdno" hidden><b>GitHub not connected</b><span>Your year, day by day, appears here after connecting.</span> <a class="pr-text-link" href="#pripojeni" data-go="pripojeni">Connect GitHub</a></p>
 
       </div>
     </div>

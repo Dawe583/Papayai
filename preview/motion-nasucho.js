@@ -12,7 +12,9 @@ const { chromium } = require('playwright');
     await page.route(/^https?:/, route => route.abort());
     await page.setContent('<main><button id="control" class="q-btn plny">Control</button><div id="pulse" data-motion="zvyraznit">Pulse</div><div id="entry">Entry</div><div id="spring">Spring</div><div id="list"><span>One</span><span>Two</span></div></main>');
     await page.evaluate(() => {
-      document.body.className = 'app plochy skin-den';
+      // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
+      // etalon.css bez druhe instance nikdy nesestavil.
+      document.body.className = 'app plochy skin-den skin-den';
       document.documentElement.classList.add('ui-premium');
     });
     await page.addStyleTag({ path: path.join(__dirname, 'etalon.css') });
@@ -145,7 +147,7 @@ const { chromium } = require('playwright');
     await command.addStyleTag({ path: path.join(__dirname, 'povel.css') });
     const commandStates = [];
     for (const skin of ['skin-den', 'skin-noc']) {
-      await command.evaluate(skin => { document.body.className = 'plochy ' + skin; }, skin);
+      await command.evaluate(skin => { document.body.className = 'plochy ' + skin + ' ' + skin; }, skin);
       await command.locator('.povel-vstup').focus();
       await command.locator('.povel-vstup').evaluate(el => el.select());
       commandStates.push(await command.evaluate(() => {

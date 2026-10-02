@@ -100,9 +100,9 @@
      and ultraThin materials, because the contrast is too low" a
      Papayai ma thin i ultraThin ve slovniku. Token, ktery nesmi stat
      vedle dvou dalsich, by v repu nepracoval. */
-  --mat-label-1: #1d2834;
-  --mat-label-2: #3d4e60;
-  --mat-label-3: #44536a;
+  --mat-label-1: #16232b;
+  --mat-label-2: #2e4450;
+  --mat-label-3: #3c5462;
 
   /* Výplne, tri urovne, jedna barva na kuzi. R: barva je --neu-selected
      (preview/neu.css:11), tedy barva vybraneho stavu, ktery appka uz
@@ -111,9 +111,9 @@
      fill-3 1,056:1) a 0,04 je nejmensi kryti, pri kterem se vypeln
      od materialu jeste lisi, tedy prave ta latka 1,05:1. Vsechny tri
      drzi --mat-label-1 nad 4,5:1, mereno 10,63:1, 11,25:1 a 11,73:1. */
-  --mat-fill-1: rgba(69, 88, 108, 0.11);
-  --mat-fill-2: rgba(69, 88, 108, 0.07);
-  --mat-fill-3: rgba(69, 88, 108, 0.04);
+  --mat-fill-1: rgba(14, 124, 134, 0.11);
+  --mat-fill-2: rgba(14, 124, 134, 0.07);
+  --mat-fill-3: rgba(14, 124, 134, 0.04);
 
   /* Oddelovac, jediná hodnota. "Labels and fills both have several
      levels of vibrancy; separators have one level." (HIG, materials)
@@ -121,7 +121,7 @@
      kresli obrys seznamu a tabulky. M: proti všem ctyrem materialum
      meri 1,78:1 az 1,83:1, takze hrana drzi na kazdem z nich, ne jen
      na jednom. */
-  --mat-separator: rgba(48, 64, 82, 0.34);
+  --mat-separator: rgba(22, 44, 53, 0.34);
 
   /* Text na skle. Proc: dva stupne staci na hierarchii, vice by svedlo
      k separetnim barvam na kazde obrazovce. Treti stupen neni barva
@@ -256,14 +256,14 @@ body.skin-noc {
      1,06:1, ktere etalon.css:6920-6921 v noci taky meri, a popisek
      drzi 7,91:1 i v nejtencim materialu. Skutecny stoh: zeme #202832,
      obrazovka #1f262f, karta #1e2228. */
-  --mat-ultrathin: rgba(28, 28, 30, 0.14);
-  --mat-thin: rgba(28, 28, 30, 0.28);
-  --mat-regular: rgba(28, 28, 30, 0.42);
-  --mat-thick: rgba(28, 28, 30, 0.62);
+  --mat-ultrathin: rgba(4, 20, 24, 0.14);
+  --mat-thin: rgba(4, 20, 24, 0.28);
+  --mat-regular: rgba(4, 20, 24, 0.42);
+  --mat-thick: rgba(4, 20, 24, 0.62);
 
-  --mat-label-1: #f3f6f9;
-  --mat-label-2: #ccd6e0;
-  --mat-label-3: #adbdcc;
+  --mat-label-1: #e6f0f2;
+  --mat-label-2: #c2d3da;
+  --mat-label-3: #a2b8c2;
 
   /* R: barva je nocni --neu-selected (preview/neu.css:18). M: 0,12 je
      nejsilnejsi, 0,07 lezi mezi (proti --mat-regular 1,202:1, kde
@@ -279,13 +279,13 @@ body.skin-noc {
      dražka prepinace, hlavicka tabulky); --mat-fill-3 je urcena pro
      stav, ktery nesmi slibovat, tedy pro vypnute ovladani, az bude
      takovy stav v repu psany. */
-  --mat-fill-1: rgba(218, 232, 246, 0.12);
-  --mat-fill-2: rgba(218, 232, 246, 0.07);
-  --mat-fill-3: rgba(218, 232, 246, 0.02);
+  --mat-fill-1: rgba(111, 208, 140, 0.12);
+  --mat-fill-2: rgba(111, 208, 140, 0.07);
+  --mat-fill-3: rgba(111, 208, 140, 0.02);
 
   /* R: 0,3 je nocni --neu-table-border (preview/neu.css:19). M: proti
      všem ctyrem materialum meri 2,39:1 az 2,42:1. */
-  --mat-separator: rgba(218, 232, 246, 0.3);
+  --mat-separator: rgba(198, 235, 214, 0.3);
 
   --lg-text-primary: #ffffff;
   --lg-text-secondary: rgba(255, 255, 255, 0.7);

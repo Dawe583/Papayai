@@ -40,27 +40,6 @@
      který by systémové skrytí přebil. */
   .s-uvod [hidden] { display: none !important; }
 
-  /* Značka. Maska, ne obrázek, aby se obarvila tuší podle skinu.
-     Stejná cesta jako na medailonu a na startovní obrazovce.
-     Deska je svislý pružný sloupec, takže by se prázdná značka bez
-     flex none nechala stlačit obsahem pod sebou.
-
-     SELEKTOR MÍŘÍ DO UVÍTÁNÍ, NE NA CELOU DESKU. Psáno to bylo jako
-     .s-uvod .znak, jenže .znak je i jméno kolečka se znaménkem uvnitř
-     .q-alert z knihovny, a hláška "This overwrites what is in Settings."
-     jedno takové nese. Deska tím kreslila papáju 72 na 72 bodů doprostřed
-     žluté hlášky, uřízlou jejím spodním okrajem; naměřeno na 402 jako
-     span.znak 72 na 72 na souřadnici 32, 808 s pozadím var(--logo-svg).
-     Je to táž past, jakou vlna 11 chytila na .s-nabidka .mod .znak:
-     jméno součástky z knihovny se nesmí přebíjet z obrazovky bez toho,
-     aby se řeklo, KTERÁ ze součástek se myslí. */
-  .s-uvod .uvitani .znak {
-    display: block;
-    flex: none;
-    width: 72px;
-    height: 72px;
-    background: var(--logo-svg) center / contain no-repeat;
-  }
 
   /* ============================================================
      HLAVA ÚVODU STOJÍ NA STŘEDU, VLNA 13
@@ -77,10 +56,10 @@
      musela srovnat. Seznamy a pole pod schody zůstávají u levého
      okraje, protože to je čtení, ne uvítání.
 
-     Značka vyrostla z 56 na 72 bodů. Je to jediná kresba na desce
-     a v šestapadesáti se ztrácela mezi textem; dvaasedmdesát je krok
-     stupnice a pořád je menší než kotouč zavaděče (96), takže na sebe
-     ty dvě obrazovky navazují. */
+     ZNAČKA ZDE NENÍ. Do 2. října 2026 tu stála barevná papaya,
+     která vyrostla z 56 na 72 bodů, protože v šestapadesáti se ztrácela
+     mezi textem. Značka se z úvodu odstranila celá, viz oddíl HLAVA
+     ÚVODU níž; nadpis a věta se stále středí. */
   .s-uvod .uvitani {
     display: flex;
     flex-direction: column;
@@ -88,7 +67,7 @@
     text-align: center;
     /* Pole teček leží pod uvítáním, tedy si uvítání musí být hostitelem
        (q-tecky je position: absolute, inset 0) a mít vlastní vrstvení,
-       aby tečky nešly nad obsah. Značka, nadpis a věta stojí nad nimi. */
+       aby tečky nešly nad obsah. Nadpis a věta stojí nad nimi. */
     position: relative;
     isolation: isolate;
   }
@@ -128,8 +107,8 @@
       <!-- UVÍTÁNÍ, druhá vlna. Dvě rodiny z Kokonut UI:
 
            POLE TEČEK (.q-tecky, mouse-effect-card.tsx) leží pod
-           uvítáním jako podklad. Hustota je NULOVÁ pod značkou, nadpisem
-           a větou (data-tecky-vynech), protože preview/check.js hledá
+           uvítáním jako podklad. Hustota je NULOVÁ pod nadpisem a větou
+           (data-tecky-vynech), protože preview/check.js hledá
            nejtmavší bod pod textem a tečka pod písmenem by ho posunula;
            odtlačování jede jen pod hover:hover a pointer:fine, na dotyku
            by se zaseklo na posledním doteku. Krok 16 bodů, tečka 2 body,
@@ -147,9 +126,8 @@
            celkem 204, tedy do ČELA 370 se vejde s rezervou 166.
            Statický opis nese poslední slovo, tedy to, na kterém se
            zastaví: galerie ukazuje klidový stav. -->
-      <div class="uvitani mt4" data-tecky-vynech=".znak, .title, .txt">
+      <div class="uvitani mt4" data-tecky-vynech=".title, .txt">
         <div class="q-tecky" data-tecky data-krok="16" aria-hidden="true"></div>
-        <i class="znak"></i>
         <div class="title mt3">
           <span class="uv-wordmark">Papayai</span>
         </div>

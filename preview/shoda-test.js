@@ -12,11 +12,13 @@ const { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY } = require('./shoda');
     await page.evaluate(() => {
       window.preference = { plochy: false };
       window.Etalon = { data: { nastav: (k, v) => { window.preference[k] = v; } } };
-      document.body.className = 'app skin-den';
+      // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
+      // etalon.css bez druhe instance nikdy nesestavil.
+      document.body.className = 'app skin-den skin-den';
     });
     await page.evaluate(() => window.Etalon.data.nastav('plochy', false));
     assert.deepEqual(await page.evaluate(() => [window.preference.plochy, document.body.className]),
-      [false, 'app skin-den'], 'Default preserves the glass fixture and existing classes');
+      [false, 'app skin-den skin-den'], 'Default preserves the glass fixture and existing classes');
     /* Skeleton: prepnuc vzhled nesmi vracet tridu plochy na telo. Ta
        trida zmizela s krokem 6, kuzi nese skin-den nebo skin-noc a
        prepinac zustava v nastaveni.plochy, kde true znamena sklo
@@ -24,7 +26,7 @@ const { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY } = require('./shoda');
        jednou vrátil k pridavani tridy, spadlo by tady. */
     await page.evaluate(() => window.Etalon.data.nastav('plochy', true));
     assert.equal(await page.evaluate(() => window.preference.plochy), true, 'nastaveni.plochy carries the actual appearance preference');
-    assert.equal(await page.evaluate(() => document.body.className), 'app skin-den', 'appearance preference does not bring the removed plochy class back');
+    assert.equal(await page.evaluate(() => document.body.className), 'app skin-den skin-den', 'appearance preference does not bring the removed plochy class back');
     const html = `<style>
       html, body { margin:0; height:200px; overflow:hidden; }
       .screen { height:200px; overflow:hidden; }

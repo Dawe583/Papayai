@@ -449,7 +449,7 @@
   border: var(--w-m) solid var(--rule-d);
   color: var(--ink);
 }
-.q-btn.obrys.akcent { border-color: var(--akcent); color: var(--akcent); }
+.q-btn.obrys.akcent { border-color: var(--akcent); color: var(--akcent-ink); }
 .q-btn.obrys.uspech { border-color: var(--uspech); color: var(--uspech-tich-tuz); }
 .q-btn.obrys.varovani { border-color: var(--varovani); color: var(--varovani-tich-tuz); }
 .q-btn.obrys.pozor { border-color: var(--pozor); color: var(--pozor-tich-tuz); }
@@ -459,7 +459,7 @@
    8 bodů (Button.js:158, padding '6px 8px'), protože bez plochy nemá
    co odsazovat od hrany; nejmenší šířka zůstává. */
 .q-btn.holy { padding: 6px 8px; min-width: 0; }
-.q-btn.holy.akcent { color: var(--akcent); }
+.q-btn.holy.akcent { color: var(--akcent-ink); }
 .q-btn.holy.uspech { color: var(--uspech-tich-tuz); }
 .q-btn.holy.varovani { color: var(--varovani-tich-tuz); }
 .q-btn.holy.pozor { color: var(--pozor-tich-tuz); }
@@ -484,7 +484,7 @@
   border: var(--w-m) solid var(--rule-d);
   background: var(--plocha-2);
 }
-.q-btn.tlumeny.akcent { color: var(--akcent); }
+.q-btn.tlumeny.akcent { color: var(--akcent-ink); }
 .q-btn.tlumeny.uspech { color: var(--uspech-tich-tuz); }
 .q-btn.tlumeny.varovani { color: var(--varovani-tich-tuz); }
 .q-btn.tlumeny.pozor { color: var(--pozor-tich-tuz); }
@@ -498,7 +498,7 @@
   color: var(--ink);
 }
 .q-btn.duch.je-najeti { background: var(--ink); color: var(--plocha-1); }
-.q-btn.duch.akcent { border-color: var(--akcent); color: var(--akcent); }
+.q-btn.duch.akcent { border-color: var(--akcent); color: var(--akcent-ink); }
 .q-btn.duch.akcent.je-najeti { background: var(--akcent); color: var(--akcent-tuz); }
 .q-btn.duch.uspech { border-color: var(--uspech); color: var(--uspech-tich-tuz); }
 .q-btn.duch.uspech.je-najeti { background: var(--uspech); color: var(--uspech-tuz); }
@@ -650,7 +650,7 @@
    v barvě tuše; MUI si na to bere currentColor, tady je to token, aby
    se barva stavu nesla i do linky. */
 .q-chip.obrys { background: none; border: var(--w-s) solid var(--rule-d); padding: 0 11px; }
-.q-chip.obrys.akcent { border-color: var(--akcent); color: var(--akcent); }
+.q-chip.obrys.akcent { border-color: var(--akcent); color: var(--akcent-ink); }
 .q-chip.obrys.uspech { border-color: var(--uspech); color: var(--uspech-tich-tuz); }
 .q-chip.obrys.varovani { border-color: var(--varovani); color: var(--varovani-tich-tuz); }
 .q-chip.obrys.pozor { border-color: var(--pozor); color: var(--pozor-tich-tuz); }
@@ -2006,7 +2006,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
 .q-pole:focus-within .q-pole-popisek, .q-pole.je-zaostreno .q-pole-popisek {
   transform: translate(0, -25.5px) scale(0.75);
   background: var(--pole-podklad);
-  color: var(--akcent);
+  color: var(--akcent-ink);
 }
 /* Zaplněné, ale nezaostřené pole má popisek tuší, ne akcentem: akcent
    znamená tady se právě píše, ne tady něco stojí. Pravidlo výš je
@@ -2561,7 +2561,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
    ButtonBorder`, tedy vykreslený reliéf, který v tomhle souboru žádný
    textový ovladač nenese. Reset je stejný jako u sazby: jmenovitý,
    u vlastního pravidla, ne v globálním resetu. */
-.q-odkaz { color: var(--akcent); text-decoration: none; cursor: pointer; font: inherit; background: none; border: 0; }
+.q-odkaz { color: var(--akcent-ink); text-decoration: none; cursor: pointer; font: inherit; background: none; border: 0; }
 .q-odkaz.je-najeti { text-decoration: underline; }
 .q-odkaz.tichy { color: var(--ink-2); }
 .q-odkaz.tichy.je-najeti { color: var(--ink); }
@@ -2896,7 +2896,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
    blíž než k čemukoliv jinému. Poměr pod laťkou je tady zpráva, že
    ty dva prvky jsou jedna věc, ne že jsou nalepené. */
 .q-kombo-plocha { margin-top: 4px; }
-.q-kombo-polozka .znak { flex: none; display: flex; color: var(--akcent); opacity: 0; transition: opacity var(--t-stav) var(--ease-inout); }
+.q-kombo-polozka .znak { flex: none; display: flex; color: var(--akcent-ink); opacity: 0; transition: opacity var(--t-stav) var(--ease-inout); }
 .q-kombo-polozka[aria-selected="true"] .znak { opacity: 1; }
 
 /* ===== KALENDÁŘ. .q-kalendar, shadcn Calendar =====
@@ -2984,7 +2984,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
   text-underline-offset: 3px;
   transition: color var(--t-stav) var(--ease-inout);
 }
-.q-vizitka-spoust.je-najeti { color: var(--akcent); }
+.q-vizitka-spoust.je-najeti { color: var(--akcent-ink); }
 .q-vizitka {
   width: 260px;
   padding: 12px;
@@ -3504,12 +3504,12 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
   .q-kombo-vstup:hover { border-color: var(--ink-3); }
   .q-den:hover { background: var(--dotek); }
   .q-den[aria-selected="true"]:hover { background: var(--akcent); }
-  .q-vizitka-spoust:hover { color: var(--akcent); }
+  .q-vizitka-spoust:hover { color: var(--akcent-ink); }
   .q-prepazka-tah:hover { background: var(--akcent); }
   .q-toggle:hover { background: var(--dotek); }
   .q-toggle[aria-pressed="true"]:hover { background: var(--vybrano); }
   .q-bocnice-polozka:hover { background: var(--dotek); }
-  .q-sbaleni-hlava:hover { color: var(--akcent); }
+  .q-sbaleni-hlava:hover { color: var(--akcent-ink); }
   /* Rodiny z vlny D4. Najetí na přepínací skupině se vztahuje jen na
      nevybranou položku: vybraná má plnou plochu a stín a podbarvení
      najetím by ji přebilo, protože tenhle blok stojí na konci souboru. */
@@ -4738,7 +4738,7 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
 .q-vicevyber-plocha [role="option"]:is(:hover, .je-najeti) { background: var(--dotek); }
 .q-vicevyber-plocha [role="option"] .znak { color: transparent; }
 .q-vicevyber-plocha [role="option"][aria-selected="true"] { background: var(--vybrano); }
-.q-vicevyber-plocha [role="option"][aria-selected="true"] .znak { color: var(--akcent); }
+.q-vicevyber-plocha [role="option"][aria-selected="true"] .znak { color: var(--akcent-ink); }
 
 /* ===== CISLO. .q-cislo =====
    Minus, hodnota, plus v jednom ramecku. Krajni tlacitka 44 na 44,
@@ -4983,7 +4983,7 @@ body:is(.skin-den,.skin-noc) .q-svih-obsah {
 .q-obsah-obal { display: flex; gap: var(--s3); }
 .q-obsah { flex: none; display: flex; flex-direction: column; border-left: 2px solid var(--plocha-3); }
 .q-obsah-odkaz { padding: 4px 0 4px 12px; font-size: var(--t5); color: var(--ink-3); margin-left: -2px; border-left: 2px solid transparent; }
-.q-obsah-odkaz[aria-current="true"] { color: var(--akcent); border-left-color: var(--akcent); font-weight: 500; }
+.q-obsah-odkaz[aria-current="true"] { color: var(--akcent-ink); border-left-color: var(--akcent); font-weight: 500; }
 .q-obsah-text { flex: 1; min-width: 0; }
 
 /* ===== ZALOZKY SVISLE. .q-tabs.svisle =====

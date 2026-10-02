@@ -208,7 +208,7 @@
 .q-psaci-pole-pilulka[aria-pressed="true"] {
   border-color: var(--akcent);
   background: var(--mat-regular);
-  color: var(--akcent);
+  color: var(--akcent-ink);
 }
 .q-psaci-pole-sponka.je-najeti,
 .q-psaci-pole-pilulka.je-najeti,
@@ -2030,13 +2030,19 @@ body:is(.skin-den,.skin-noc) .q-zprava-odpoved {
   width: 40px;
   height: 40px;
   border-radius: var(--r-m);
-  /* Nejslabší výplň, první její spotřebitel v repu (design-system.css:271
-     píše, že dosud neměla). Dřív to byl color-mix() akcentu, tedy barva
-     popisku použitá jako plocha. Znak nese --akcent, tedy --mat-label-1,
-     a proti dlaždici --mat-regular s výplní --mat-fill-3 drží
-     12,317:1 ve dni a 14,164:1 v noci. */
+  /* Nejslabsi vypln, jeji prvnispotrebitel v repu (design-system.css:271
+     pise, ze dosud nemela). Drive to byl color-mix() akcentu, tedy barva
+     popisku pouzita jako plocha.
+
+     ZNAK NESE --akcent-ink, NE --akcent. --akcent je dnes VYPLN a proti
+     plose stranky dava v Dni 4,39:1, tedy pod latkou 4,5:1; jako pismo by
+     pod latkou byl. --akcent-ink je o ton tmavsi a proti dlazdici
+     --mat-regular s vyplni --mat-fill-3 drzi 5,829:1 ve dni a 8,364:1
+     v noci, spocitane z hodnot tokenu. Pro srovnani puvodni --akcent na
+     tez dlazdici dava 4,569:1, takze vypocet neni kdysi vetsi, jen
+     neprahove vyzadovana latka je nizsi. */
   background: var(--mat-fill-3);
-  color: var(--akcent);
+  color: var(--akcent-ink);
   outline: var(--w-s) solid color-mix(in srgb, var(--akcent) 30%, transparent);
 }
 .q-reflektor-odznak svg { width: 20px; height: 20px; }

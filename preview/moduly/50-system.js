@@ -101,10 +101,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     '|_|__|_|\n' +
     '|______|';
 
-  function prazdno(nadpis, veta, kam) {
+  // Akce je ctvrty parametr a lezi uvnitr stavu: sousedni tlacitko ve
+  // stejne plose prazdno nevyresi (preview/prazdno.cjs, SOUMLUVA AKCE).
+  function prazdno(nadpis, veta, kam, akce) {
     return '<div class="prazdno">' +
       '<pre class="ascii" aria-hidden="true">' + KRESBA_DAT + '</pre>' +
-      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 
   /** Číslo z pole. Bere se tabulkový zápis, jak ho appka sama vypisuje
@@ -2361,8 +2363,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     slozeni(p(el, 'pocty'), prazdny
       ? prazdno('Nothing to back up yet',
-                'Add a job or a client. A backup pays off once the database holds something.',
-                'data')
+                'A backup pays off once the database holds something. ' +
+                'Start with a job.',
+                // Cisty pristroj neni cista deska: zakazka ani klient
+                // jeste nejsou a appka nezacala. Nova zakazka je jediny
+                // zapis, ktery otevira samotna (data-go="nova", view
+                // nova), a je to i cesta, kterou zvou ostatni prazdna.
+                'data', '<div class="center mt3">' +
+                  '<button class="q-btn tichy" type="button" data-go="nova">' +
+                  'New job</button></div>')
       : pocty());
     pis(el, 'odkdy', prazdny ? 'Fresh install' : 'Since ' + datumSRokem(odkdy()));
     // Bok In the data je od vlny 16 strom všech šestnácti kolekcí,

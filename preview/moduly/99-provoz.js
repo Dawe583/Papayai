@@ -393,11 +393,73 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
   };
 
+  // ============================================================
+  // DIALOG NOVE OBJEDNAVKY
+  //
+  // Stejna kostra jako rucni faktura v 20-penize.js (otevriNovouFakturu):
+  // plachta, pole, Issue a Back. Objednavka ma jen dve pole, dodavatel a
+  // castku, coz zdaleka staci: treti by byl vymysleny formular.
+  //
+  // CISLO DOKLADU DIALOG NENESE. Bere ho rada z nastaveni (dkDalsiCislo),
+  // takze druhe cislo v dialogu by byla jen moznost chyby.
+  // CASTKU TU NESTESTUJI JINAK, NEZ JI TESTUJE dkPridejObjednavku:
+  // dva parsery by se jednou neshodly a vina by padla na dialog misto na
+  // zapis. Ta sama funkce vrati prazdne id, kdyz je castka nula.
+  // ============================================================
+  function otevriNovouObjednavku() {
+    var a = A();
+    if (!a) return;
+    var telo = a.plachta('New order',
+      '<label class="q-pole mt3">' +
+        '<input class="q-pole-vstup" type="text" maxlength="80" placeholder=" " data-pole="dodavatel">' +
+        '<span class="q-pole-popisek">Supplier</span></label>' +
+      '<label class="q-pole mt3">' +
+        '<input class="q-pole-vstup" inputmode="decimal" placeholder=" " data-pole="castka">' +
+        '<span class="q-pole-popisek">Amount, Kc</span></label>' +
+      '<div class="mt4"><button class="q-btn plny akcent siroky" type="button" data-ok>Issue order</button></div>' +
+      '<div class="mt2"><button class="q-btn tichy siroky" type="button" data-zrus>Back</button></div>');
+    if (!telo) return;
+
+    var poleDodavatel = telo.querySelector('[data-pole="dodavatel"]');
+    var poleCastka = telo.querySelector('[data-pole="castka"]');
+    var btnOk = telo.querySelector('[data-ok]');
+
+    function odmit(text, kam) {
+      if (P.zamitni) P.zamitni(btnOk);
+      Z.cvak('chyba');
+      rekni(text);
+      if (kam) { try { kam.focus(); } catch (e) {} }
+    }
+
+    telo.querySelector('[data-zrus]').addEventListener('click', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+    });
+
+    btnOk.addEventListener('click', function () {
+      var dodavatel = poleDodavatel.value.trim();
+      if (!dodavatel) { odmit('Name the supplier first.', poleDodavatel); return; }
+      var id = dkPridejObjednavku({ dodavatel: dodavatel, castka: poleCastka.value });
+      if (!id) { odmit('Fill in an amount first.', poleCastka); return; }
+      var z = dkObjednavky().filter(function (o) { return o.id === id; })[0];
+      Z.cvak('cedule');
+      a.zavriPlochu();
+      projev();
+      if (z) rekni('Issued Order ' + z.cislo + ', ' + kc(z.castka));
+    });
+
+    setTimeout(function () { try { poleDodavatel.focus(); } catch (e) {} }, 280);
+  }
+
   O.dokumenty = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
+        // CESTA VYSTUPU ZE STAVU "ZADNE OBJEDNAVKY". Tlacitko v prazdnu
+        // musi volat prave tuto vetev: akce, ktera stoji vedle prazdna,
+        // neni jeho cesta (brana preview/prazdno.cjs, hlavicka).
+        if (b.dataset.akce === 'novaObj') { otevriNovouObjednavku(); return; }
         if (b.dataset.akce === 'smazObj') {
           dkSmazObjednavku(b.dataset.id);
           Z.cvak('guma');
@@ -430,8 +492,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             esc(o.dodavatel) + '</span><span class="v tab">' +
             esc(cislo(o.castka)) + '</span></div>';
         }).join('')
+        // Prazdno v tomhle boku nese vlastni cestu, ne odkaz na tlacitko
+        // o pet radku pod sebou. Tichy styl je tu ten spravny: prazdno je
+        // hlavni stav obrazovky a vystoupene tlacitko by z nej udelalo
+        // hlavni akci cele obrazovky (totez na Zakazkach,
+        // 04-zakazky.html:462).
         : '<div class="prazdno"><b>No orders yet</b>' +
-          'Issue the first order to start the number range.</div>');
+          'Issue the first order to start the number range.' +
+          '<div class="center mt3"><button class="q-btn tichy" type="button" ' +
+          'data-akce="novaObj">New order</button></div></div>');
       if (P.lamely) P.lamely(p(el, 'dkObjednavky'));
     }
   };

@@ -402,13 +402,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       takže je to týž aparát jako v nabídce a liště. Čtvrtý parametr je
       kresba z písma: prázdno je stav, ne díra, a kresba ho řekne
       dřív než věta. */
-  function prazdno(nadpis, veta, kam, kresba) {
+  // Paty parametr je akce: musi lezet uvnitr stavu, protoze vyzva,
+  // ktera ma tlacitko jen vedle sebe, nikam nevede (preview/prazdno.cjs).
+  function prazdno(nadpis, veta, kam, kresba, akce) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
     return '<div class="prazdno neu-card-well">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         m.ico + '</svg>' : '') +
       (kresba ? '<pre class="ascii mt2" aria-hidden="true">' + kresba + '</pre>' : '') +
-      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
+  }
+
+  /** Obal pro tlacitko uvnitr prazdneho stavu. Tlacitko v plose vedle
+      stavu ho nevyresi, at je na hlavicce panelu, nebo v jeho boku;
+      cestu ma mit prazdno samo (viz prazdno). */
+  function vPrazdne(tlacitko) {
+    return '<div class="center mt3">' + tlacitko + '</div>';
   }
 
   function radek(k, v, atr) {
@@ -1524,6 +1533,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           prerovnejKartoteku(el);
           return;
         }
+        if (akce === 'filtrVypni') {
+          // Karta tu neni, jen je schovana, takze se krabice plni zpet.
+          // Vypne se hledani i stitky stavu, at to zustalo stejne bez
+          // ohledu na to, ktery filtr zrovna schovava. Kresli se rovnou:
+          // preskladani v prazdnem seznamu neni po com klouzat.
+          var hledani = el.querySelector('[data-crm-search]');
+          if (hledani) hledani.value = '';
+          delete el.dataset.crmSearch;
+          stavFiltr = {};
+          resetujDavkuKlientu();
+          Z.cvak('guma');
+          O.klienti.kresli(el);
+          return;
+        }
         if (akce === 'viceKlientu') {
           klientuViditelnych += KLIENTU_DAVKA;
           Z.cvak('guma');
@@ -1601,13 +1624,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       seznam(p(el, 'seznam'), zobrazene.map(function (x) {
         return { klic: x.k.id, kod: karta(x, pece[x.k.id], prumerTepla) };
       }), zuzeno
+        // Filtr neni zaznam, ktery chybi, a karta se nedoplni, jen
+        // vraci do krabice. Ve sestavene appce krabici vyprrazdnuje
+        // hledani (data-crm-search); stitky stavu nesou jen stavFiltr
+        // a radek pro ne v zadnem fragmentu neni, takze veta mluvi o
+        // hledani a tlacitko vypne oboji, at se to nemeni.
         ? prazdno('Nobody matches',
-                  'Turn a chip off above and the card box comes back.',
-                  'klienti', ASCII_SCHODY)
+                  'The search above hides every card. Clear it and they come back.',
+                  'klienti', ASCII_SCHODY,
+                  vPrazdne('<button class="q-btn tichy" type="button" ' +
+                    'data-akce="filtrVypni">Clear search</button>'))
         : prazdno(
             'No clients yet',
-            'A card appears with the first job. You can add one here too.',
-            'klienti', ASCII_SCHODY));
+            'A card comes with the first job, or one is written here.',
+            'klienti', ASCII_SCHODY,
+            vPrazdne('<button class="q-btn tichy" type="button" ' +
+              'data-akce="novy">New client</button>')));
 
       var vice = p(el, 'clVice');
       var zbyva = Math.max(0, vybrane.length - zobrazene.length);
@@ -2679,7 +2711,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }), prazdno(
         'No proposals',
         'Log what you sent, watch how long it lies.',
-        'nabidky', ASCII_OBALK));
+        // Deska nabidek je misto, kde nabidka vznika: zapisNabidku
+        // obsluhuje i tlacitko v hlavicce obrazovky (data-akce="nova"),
+        // takze cesta existuje a patri dovnitr prazdna. Bez karty na
+        // kartotce odmitne a rekne proc, coz je stary zavazek modulu.
+        'nabidky', ASCII_OBALK,
+        vPrazdne('<button class="q-btn tichy" type="button" ' +
+          'data-akce="nova">Log a proposal</button>')));
 
       kresliStoh(el, poradi);
 
@@ -3398,7 +3436,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }), prazdno(
           'No proposals',
           'Log what you sent, watch how long it lies.',
-          'nabidky', ASCII_OBALK));
+          // Tady bezi stejny stav v poloze Sliby, takze akce nese jmeno,
+          // ktere tenhle view zna (O.sliby.sestav, akce novy) a text
+          // hlavicky na teto obrazovce.
+          'nabidky', ASCII_OBALK,
+          vPrazdne('<button class="q-btn tichy" type="button" ' +
+            'data-akce="novy">Log a proposal</button>')));
       } else if (poloha === 'dnes') {
         kresliDnes(el, kontext, kontext2);
       } else {

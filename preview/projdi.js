@@ -637,7 +637,10 @@ async function odkliz(p, jakySkin) {
     window.Etalon.data.nastav('uvidel', true);
     const z = document.getElementById('zamek');
     if (z) z.classList.remove('on');
-    document.body.className = 'app liquid ' + s;
+    // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
+    // etalon.css bez druhe instance nikdy nesestavil. s je vzdy
+    // "skin-den" nebo "skin-noc".
+    document.body.className = 'app liquid ' + s + ' ' + s;
   }, jakySkin);
   await p.waitForTimeout(300);
 }
@@ -3066,7 +3069,7 @@ async function prazdnaAppka(b, ukony) {
       // Obě polohy páčky skinu naráz nejdou: poloha ON nastane jedině se
       // skinem Noc. Obchůzka proto jde dvakrát, jednou v každém skinu.
       for (const jaky of ['skin-den', 'skin-noc']) {
-        await p.evaluate(x => { document.body.className = 'app ' + x + ' liquid'; }, jaky);
+        await p.evaluate(x => { document.body.className = 'app ' + x + ' ' + x + ' liquid'; }, jaky);
         await p.waitForTimeout(320);
         const sebrano = await obejdi(POHLEDY.filter(v => v !== 'rejstrik'),
           PLOCHE_MERENI, kSnimku);
@@ -3106,7 +3109,7 @@ async function prazdnaAppka(b, ukony) {
         });
       }
     } finally {
-      await p.evaluate(x => { document.body.className = 'app liquid ' + x; }, skin);
+      await p.evaluate(x => { document.body.className = 'app liquid ' + x + ' ' + x; }, skin);
       await p.waitForTimeout(200);
     }
     if (zrno) potize.push('zrno pod body::after se naplocho pořád kreslí (' + zrno + ')');

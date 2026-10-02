@@ -30,42 +30,6 @@ SESTAVENI = "100"
 # na displeji.
 JMENO = "Papayai"
 
-# Značka appky: papaja, svisle symetrická, barevná (preview/logo.svg).
-# Čte se ze souboru a vkládá přímo do všech tváří medailonu, startu
-# i zámku; když soubor chybí, sestavení nespadne, jen značka chybí.
-# Maska z PNG zůstává ve --logo pro cesty, které kreslí jednobarevně.
-try:
-    LOGO_SVG = (pathlib.Path("preview") / "logo.svg").read_text(encoding="utf-8")
-except Exception:
-    LOGO_SVG = ""
-
-# Přechody ve značce se přejmenovávají v KAŽDÉ vložené kopii.
-#
-# PROČ. Odkaz fill="url(#papaya-flesh)" se v HTML řeší proti celému
-# dokumentu, ne proti svému <svg>. Značka stála v sestavení 33krát se
-# stejnými třemi identifikátory, takže všech 33 kopií ukazovalo na tu
-# první, a ta leží v div#zamek, který je vypnutý a měří 0 na 0 bodů.
-# Změřeno nad sestavenou appkou se zadrženým zákrytem #start, výřez
-# 66 na 66 bodů přes logo na zavaděči: 0 oranžových a 0 zelených
-# pixelů, kreslila se jen semínka #5D4037 a stopka #6D4C41. Dužina,
-# oba listy i výseva chyběly.
-#
-# Přípona je pořadové číslo vložení. Pořadí vkládání je dané, tedy
-# sestavení zůstává bit po bitu stejné a klíč keše obsluhy se
-# nerozbíhá mezi běhy.
-_LOGO_JMENA = re.compile(r"papaya-(flesh|leaf|glow)")
-_LOGO_KUSU = [0]
-
-
-def logo() -> str:
-    """Vrátí značku s identifikátory, které patří jen téhle kopii."""
-    if not LOGO_SVG:
-        return ""
-    _LOGO_KUSU[0] += 1
-    poradi = _LOGO_KUSU[0]
-    return _LOGO_JMENA.sub(lambda m: "papaya-%s-%d" % (m.group(1), poradi), LOGO_SVG)
-
-
 # ============================================================
 # HLIDAC VYMYSLENYCH DAT
 #
@@ -496,10 +460,11 @@ def dock(aktivni: str, prochozi: bool) -> str:
     nepřítomnost přestanou o appce cokoli tvrdit.
 
     VLNA 11 TU SROVNALA TŘI ROZDÍLY. Statická lišta nesla celou barevnou
-    papáju ze zavaděče (logo()), kdežto appka od 30. srpna kreslí tři
-    pecky; neměla vrstvu záře pod prstem ani lem čočky; a sloty stály
-    v <div>, ne v <nav>, takže odečítač na telefonu o hlavní navigaci
-    appky nevěděl, ačkoli na stole ji jako navigaci hlásila.
+    papáju ze zavaděče (značku z build.py, od 2. října 2026 pryč),
+    kdežto appka od 30. srpna kreslí tři pecky; neměla vrstvu záře pod
+    prstem ani lem čočky; a sloty stály v <div>, ne v <nav>, takže
+    odečítač na telefonu o hlavní navigaci appky nevěděl, ačkoli na
+    stole ji jako navigaci hlásila.
 
     NEU LISTA: deska je mekka vystoupla plocha neu-card, sloty jsou
     neu-btn s ikonkou a popiskem, aktivni slot je prolis pres
@@ -644,13 +609,39 @@ def zkontroluj_nabidku() -> tuple:
     porovnávaly jen dvojice `{ jm, kam }` a pole `ico` se v tomto
     porovnání neprovádělo, takže duplikát kresby v `02-nabidka.html`
     byl nechráněný, i když vedle ležela brána, která by ho chránila
-    mohla. Změřeno 30. září 2026 agentem: jedna a tatáž ikona má v repu
-    35 míst (chevron dolů), 18 (chevron vpravo), 11 (plus), 10 (lupa) a
-    osm (chevron vlevo), a geometrie se přitom liší i mezi různými
+    mohla.
+
+    TVRZENÍ O ROZDIELNÉ GEOMETRII BYLO VADNÉ A 2. ŘÍJNA 2026 JE OPRAVENO.
+    Původní text tu stál: "geometrie se přitom liší i mezi různými
     Lucide cestami, třeba chevron vpravo je v Lucide `m9 18 6-6-6-6` a
     v ruční kresbě `m9 6 6 6-6 6`. Rozdíl není kosmetický, je to jiná
-    ikona. Toto je nejlevnější místo, kde se dá přírůstek zastavit, a
-    je to jeden soubor.
+    ikona." Naměřeno 2. října 2026 přes všechny zdroje v `preview/`:
+    v repu je pět různých zápisů šipky a všechny pět kreslí stejné tři
+    body, jen od jiného konce.
+
+    | zápis | počet | body, které kreslí |
+    | --- | --- | --- |
+    | `m6 9 6 6 6-6` (chevron dolů, Lucide) | 36 | (6,9) (12,15) (18,9) |
+    | `m9 6 6 6-6 6` (ruční chevron vpravo) | 21 | (9,6) (15,12) (9,18) |
+    | `m15 6-6 6 6 6` (ruční chevron vlevo) | 8 | (15,6) (9,12) (15,18) |
+    | `m9 18 6-6-6-6` (chevron vpravo, Lucide) | 1 | (9,18) (15,12) (9,6) |
+    | `m15 18-6-6 6-6` (chevron vlevo, Lucide) | 1 | (15,18) (9,12) (15,6) |
+
+    Dvojice vpravo a vlevo jsou tedy tatáž lomená čára obrácená od konce,
+    ne dvě ikony. To má jeden praktický důsledek, který je dnes
+    důležitější než estetika: **porovnávání zápisem je na šipku
+    nespolehlivé.** `normalizuj_ikonu()` navíc nepoznává, že dvě cesty
+    vedou přes stejné body, takže kdyby se šipka jednou ocitla v
+    `data.js` a podruhé v `02-nabidka.html`, sestavení by hlásilo rozdíl
+    tam, kde žádný není. Proto se tady šipka nepřepisuje na kanonický
+    zápis: to by bylo kosmetické sjednocení, které by samo o sobě
+    nic nezaručilo, a pravidlo, které by jednou selhalo, je horší než
+    žádné.
+
+    Co zůstává platit: jedna a tatáž ikona má v repu na desítky míst
+    (dnes 36krát chevron dolů, 21krát chevron vpravo, 8krát chevron
+    vlevo) a je uložená na více místech. To je důvod, proč existuje
+    `preview/ikony.js` a proč je jeho geometrie zapsaná jednou.
 
     Kmen zůstává stejný: rozejít se dají dvěma způsoby a každý znamená
     něco jiného.
@@ -983,16 +974,12 @@ REJSTRIK = """<div class="screen rejstrik">
 ZAVES = """<div class="zaves" id="zaves" aria-hidden="true"></div>"""
 PLOCHA = ZAVES + """<div class="sheet plocha" id="plocha"></div>"""
 
-ZAMEK = (
-    """<div class="zamek" id="zamek">
+ZAMEK = """<div class="zamek" id="zamek">
   <button class="medallion static" aria-label="Unlock">
-    <i class="ring"></i><i class="face">"""
-    + logo()
-    + """</i>
+    <i class="ring"></i><i class="face"></i>
   </button>
   <span class="lbl">Unlocking</span>
 </div>"""
-)
 
 # Než doběhne úložiště. Jediný ukazatel načítání v celé appce.
 #
@@ -1020,9 +1007,7 @@ START = (
   <div class="medallion static">
     <i class="beh"></i>
     <i class="ring"></i>
-    <i class="face">"""
-    + logo()
-    + """</i>
+    <i class="face"></i>
   </div>
   <div class="ryty">
     <span class="jm">"""
@@ -1181,11 +1166,13 @@ def skript_skinu() -> str:
     var n = {};
     try { n = JSON.parse(localStorage.getItem('%s-zarizeni')) || {}; } catch (e) {}
     var s = n.skin;
+    /* KUZ SE PISE NA TELO DVAKRAT. Selektor skin-den.skin-den v
+       neu.css a etalon.css bez druhe instance nikdy nesestavil. */
     if (s !== 'skin-den' && s !== 'skin-noc') {
       s = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
         ? 'skin-noc' : 'skin-den';
     }
-    document.body.className = 'app ' + s;
+    document.body.className = 'app ' + s + ' ' + s;
   } catch (e) {}
 })();
 </script>""" % klic.group(1)
@@ -1704,7 +1691,10 @@ def sestav_appku(css: str) -> str:
 %s
 </style>
 </head>
-<body class="app skin-den">
+<body class="app skin-den skin-den">
+<!-- KUZ SE PISE DVAKRAT, VIZ SKRIPT SKINU NAD TELO: selektor
+     skin-den.skin-den v neu.css a etalon.css bez druhe instance
+     nikdy nesestavil. -->
 %s
 %s
 %s
@@ -1768,13 +1758,6 @@ GALERIE_CSS = """
 }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 72px 28px 120px; }
 .head { text-align: center; margin-bottom: 96px; }
-/* Značka v hlavičce galerie. display: block tady drží celé pravidlo:
-   <i> je ve výchozím stavu inline a inline prvku se šířka ani výška
-   nepřiřkne, takže značka měla 56 na 56 v předpisu a 0 na 0 na
-   displeji a nekreslila se vůbec. Změřeno na 1440 na 900:
-   display inline, 0,00 na 0,00 bodu, pozadí nastavené. */
-.head .mark { display: block; width: 56px; height: 56px; margin: 0 auto 26px;
-  background: var(--logo-svg) center / contain no-repeat; }
 .head h1 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500;
   font-size: clamp(44px, 7vw, 68px); line-height: 1.02; letter-spacing: -0.015em; text-shadow: var(--engrave); }
 .head p { color: var(--ink-2); max-width: 520px; margin: 20px auto 0; font-size: 15px; }
@@ -1854,7 +1837,7 @@ GALERIE = """
 <div class="cell">
   <div class="demo">
     <button class="medallion static nahrava" aria-label="Main menu">
-      <i class="ring"></i><i class="face">PAPAYA</i>
+      <i class="ring"></i><i class="face"></i>
     </button>
   </div>
   <div class="nm">Papaya</div>
@@ -1965,7 +1948,7 @@ def sestav_galerii(css: str) -> str:
         '<p class="sub">The catalogue is short on purpose. Most of what is '
         "in the app is not a component, it is text on a panel.</p>\n"
         '<div class="line"></div>\n<div class="gal">%s</div>\n</section>'
-        % GALERIE.replace("SWATCHES", SWATCHES).replace("PAPAYA", logo())
+        % GALERIE.replace("SWATCHES", SWATCHES)
     )
 
     return """<!doctype html>
@@ -1982,11 +1965,13 @@ def sestav_galerii(css: str) -> str:
 %s
 </style>
 </head>
-<body class="skin-den">
+<body class="skin-den skin-den">
+<!-- KUZ SE PISE DVAKRAT, VIZ SKRIPT SKINU NAD TELO: selektor
+     skin-den.skin-den v neu.css a etalon.css bez druhe instance
+     nikdy nesestavil. -->
 %s
 <div class="wrap">
   <header class="head">
-    <i class="mark"></i>
     <h1>%s</h1>
     <p>A personal instrument for solo work. Neumorphism, one light in the
        top left, soft surfaces and a clear next action.</p>
@@ -2024,8 +2009,10 @@ def sestav_galerii(css: str) -> str:
   var lever = document.getElementById('skin');
   lever.addEventListener('click', function () {
     lever.classList.toggle('on');
-    document.body.classList.toggle('skin-noc');
-    document.body.classList.toggle('skin-den');
+    /* Prepínač musí kladnout obě instance kůže najednou: classList
+       jednu ubere a druhou nechá, zpět se tedy nedostane. */
+    var kuz = document.body.classList.contains('skin-noc') ? 'skin-den' : 'skin-noc';
+    document.body.className = kuz + ' ' + kuz;
   });
 </script>
 </body>

@@ -312,6 +312,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // se do rozdělovníku nepíše, tak by rada "přidej řádek" lhala.
       // Sem patří i věta o tom, čí data to jsou: čte ji ten, kdo desku
       // vidí poprvé, a plné desce nebere vzduch.
+      // PROC JE TO CISTY STAV, NE "JESTE NEZACALO". Deska neni
+      // seznam, do ktereho se pise, ale odvozenina: D.rozdelovnik()
+      // (data.js:5508) sklada radky ze zivych zakazek (zive(), :5545)
+      // a nesplnenych slibu (db.sliby bez splneno, :5564). Nula tedy
+      // neznamena "jeste nezacalo", ale "neni co delit". Stejne to ma
+      // cisty stav Pending "You owe nobody" (40-obchod.js:2907), jehoz
+      // veta je dokonce "Log a promise the moment you make it": je to
+      // spis dobra zprava nez nedostatek, a New promise stoji v hlavicce
+      // obrazovky (20-sliby.html:2), mimo prazdno.
+      //
+      // PROC TLACITKO ZUSTAVA VNE. prazdno(...) tady nema parametr akce
+      // (70-board.js:132) a neni to zapomenuti: karta na zakazku jen
+      // ukazuje (data-go na zakazku, data.js:5559), zakazka vznika v
+      // Jobs. Kdyby slo o krok stavu, patril by dovnitr a musel by byt
+      // tichy jako u "No jobs yet" (04-zakazky.html:462). Uvnitr by tu
+      // lhal: veta stavu rika, ze se do rozdelovniku nepise.
+      // (Prazdno bez akce je v prazdno.cjs CISTE, ne ZACATEK.)
       return prazdno('Nothing to divide',
         'The roster fills itself from live jobs and unkept promises, ' +
         'from what lies in the shared database. Cards show up once there is work.',

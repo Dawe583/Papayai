@@ -83,9 +83,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // Prazdno nese .neu-card-well pro sklo a .prazdno pro stare selektory.
-  // Oboji, aby brany cteni nasly stav a sklo melo tvar.
-  function prazdno(nadpis, veta) {
-    return '<div class="prazdno neu-card-well"><b>' + esc(nadpis) + '</b><span>' + esc(veta) + '</span></div>';
+  // Oboji, aby brany cteni nasly stav a sklo melo tvar. Treti parametr je
+  // akce: tlacitko musi lezet uvnitr stavu, protoze vyzva, ktera ma
+  // tlacitko jen vedle sebe, neni cesta nikam (preview/prazdno.cjs,
+  // SOUMLUVA AKCE).
+  function prazdno(nadpis, veta, akce) {
+    return '<div class="prazdno neu-card-well"><b>' + esc(nadpis) + '</b><span>' +
+      esc(veta) + '</span>' + (akce || '') + '</div>';
   }
 
   function p(el, klic) { return el.querySelector('[data-p="' + klic + '"]'); }
@@ -235,8 +239,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     // Čtečka nevystavuje HTTP chybu ani průběh. Prázdné kdy není důkaz,
     // že běh nikdy neproběhl; nesmí se z něj odvodit zelený ani loading stav.
+    // Sem se dostane jen karta s webem na klientovi; bez webu zastavi
+    // jine prazdno driv. Bez ulozeneho cteni nelze rict, ktery web v
+    // poslednim behu chybi, takze stav neni o webech, ale o cteni:
+    // jeste nezacalo, ne cista databaze. Ctecka vraci objekt vzdycky
+    // (app.js, zvenku.seo), takze modul nerozlisi soubor od behu.
+    // Spustit beh z obrazovky neumi, tlacitko by tu bylo jen ozdobou,
+    // a proto prazdno zadny ovladac nema.
     return prazdno('SEO reading unavailable',
-      'No readable snapshot is available. If this persists after reload, check the SEO run.');
+      'The site is on file, but no SEO reading has been saved yet. ' +
+      'The next run fills this in.');
   }
 
   /** Nejvyšší závažnost v poli řádků, nebo prázdno. */
@@ -499,7 +511,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function prehled() {
     var klienti = (D.db.klienti || []).filter(function (k) { return D.webKlienta(k.web); });
     if (!klienti.length) return prazdno('No client sites on file',
-      'Add a web address on a client card to match its saved audit.');
+      'Add a web address on a client card to match its saved audit.',
+      // Web se nepridava tady, ale na karte klienta. Ram nese data-go
+      // na kazde polozce (app.js, klik na odkaz), takze tlacitko v
+      // prazdnem stavu je tatyz cesta, jakou ma bok obrazovky.
+      '<div class="center mt3"><button class="q-btn tichy" type="button" ' +
+      'data-go="klienti">Manage clients and websites</button></div>');
     var zv = ZV();
     var cteni = zv && zv.seo ? zv.seo() : { kdy: '', weby: [] };
     if (!cteni.kdy) return nedostupne();

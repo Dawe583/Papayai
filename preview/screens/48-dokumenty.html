@@ -97,12 +97,27 @@
             <div class="row"><span class="k"><span class="muted">More in archive</span></span><span class="v"></span></div>
           </div>
 
-          <!-- PRAZDNO. Zadne objednavky, a neni to chyba. -->
+          <!-- TOTO JE PRAZDNO HLEDANI, NE PRAZDNO OBJEDNAVEK.
+               Stoji ve sloupci .celo hledaciho pole Archive search
+               (od :70), ne v boku Orders, ktery kresli
+               99-provoz.js. Hledani, ktere nic nenaslo, neni spatna
+               zprava a neni co zacinat: je to CISTY STAV, a brana
+               preview/prazdno.cjs:203 takovehle stavy hlida tak, ze
+               v sobe nesmi mit zadnou akci.
+
+               Puvodni text tu stal "No orders yet / Issue the first
+               order to start the number range" a to mluvilo o stavu
+               objednavek, ktery tento prvek neni. Kdesi vec byla,
+               proto se to neopravilo pridanim tlacitka, ale
+               popisem toho, co tenhle prvek opravdu je. Cesta k
+               prvni objednavce zustala tam, kde je vyzvana pravda:
+               uvnitr prazdna v boku Orders (99-provoz.js:500-503),
+               kde je to opravdu ZACATEK. -->
           <span class="lbl mt3">Empty</span>
           <!-- PRÁZDNO STOJÍ V SEZNAMU, tak jako na starých obrazovkách:
                samo o sobě je to text bez povrchu, naměřeno 1,000 přes
                hranu (sonda preview/_desky.js). -->
-          <div class="list"><div class="prazdno"><b>No orders yet</b>Issue the first order to start the number range.</div></div>
+          <div class="list"><div class="prazdno"><b>Nothing matches</b>This search found no document in the archive.</div></div>
         </div>
 
         <!-- PRVNI BOK. Objednavky s ciselni radou. -->
@@ -111,7 +126,7 @@
           <div class="list tight mt1" data-p="dkObjednavky"></div>
 
           <div class="hstack mt2">
-            <button class="q-btn obrys" type="button">New order</button>
+            <button class="q-btn obrys" type="button" data-akce="novaObj">New order</button>
           </div>
         </div>
 

@@ -696,10 +696,12 @@ async function brana() {
     : path.resolve(__dirname, '..');
   const adresa = 'file://' + path.join(koren, 'index.html');
 
-  /* Den a Noc mají standardní materiál v obsahu a sklo na ovládání. */
+  /* Den a Noc mají standardní materiál v obsahu a sklo na ovládání.
+     Trida kuze jde dvakrat: selektor skin-den.skin-den v neu.css a
+     etalon.css bez druhe instance nikdy nesestavil. */
   const REZIMY = [
-    { jmeno: 'sklo, Den', trida: 'app skin-den liquid', zebrik: ELEVACE, strop: STROP_MIMO },
-    { jmeno: 'sklo, Noc', trida: 'app skin-noc liquid', zebrik: ELEVACE, strop: STROP_MIMO }
+    { jmeno: 'sklo, Den', trida: 'app skin-den skin-den liquid', zebrik: ELEVACE, strop: STROP_MIMO },
+    { jmeno: 'sklo, Noc', trida: 'app skin-noc skin-noc liquid', zebrik: ELEVACE, strop: STROP_MIMO }
   ];
 
   const b = await chromium.launch();

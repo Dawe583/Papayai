@@ -1362,3 +1362,196 @@ nikdo jinej v té době do `preview/` nezapisoval. Zaznamenáno jako fakt,
 protože se to stane znovu a za měsíc to bude dělat někdo jiný.
 
 Souvisejici: D50, D51.
+
+## D53. Trojúhelník šipky byl třikrát jiný zápis téže lomené čáry, ne jiná ikona (2. rijna 2026)
+
+Tvrzení, které stálo v `preview/build.py` jako zdůvodnění geometrické
+kontroly nabídky, bylo chybné. Stálo tam doslova: "geometrie se přitom liší
+i mezi různými Lucide cestami, třeba chevron vpravo je v Lucide
+`m9 18 6-6-6-6` a v ruční kresbě `m9 6 6 6-6 6`. Rozdíl není kosmetický, je
+to jiná ikona."
+
+**DUKAZ.** Pět různých zápisů šipky ve všech zdrojích `preview/`, 2. října
+2026: `m6 9 6 6 6-6` 36x, `m9 6 6 6-6 6` 21x, `m15 6-6 6 6 6` 8x,
+`m9 18 6-6-6-6` 1x, `m15 18-6-6 6-6` 1x. Poslední dvě jsou jen v
+`preview/ikony.js`. Body, které každý z nich kreslí:
+
+| zápis | body |
+| --- | --- |
+| `m6 9 6 6 6-6` | (6,9) (12,15) (18,9) |
+| `m9 6 6 6-6 6` a `m9 18 6-6-6-6` | (9,6) (15,12) (9,18), oba od opacneho konce |
+| `m15 6-6 6 6 6` a `m15 18-6-6 6-6` | (15,6) (9,12) (15,18), oba od opacneho konce |
+
+Jsou to tri lomene cary, ne pet ikon. Chyba byla v tom, ze se porovnal
+**zápis** misto **vysledku**.
+
+PRAKTICKY DUSLEZEK, KTERY Z TOHO VYPLYNUL. `normalizuj_ikonu()` v
+`preview/build.py:615` nepozna, ze dve cesty vedou pres stejne body, takze
+kontrola v `zkontroluj_nabidku()` by hlásila rozdil, kdyby se s ipka
+jednou ocitla v `data.js` a podruhe v `02-nabidka.html`, a rozdil by tam
+nebyl. Proto se zapis na kanonicky tvar **neprepisuje**: sjednoceni
+zápisu je kosmetika, ktera by sama o sobe nic nezarucila, a pravidlo, ktere
+jednou selhalo, je horsi nez zadne. Upraveny text je v `preview/build.py`
+oddíl `zkontroluj_nabidku()`.
+
+## D54. Slovník značek v `ikony.js` nedelal nic a nehlídal ho nikdo (2. rijna 2026)
+
+`preview/ikony-nasucho.js` existoval od 27. zari 2026 a nebyl v
+`prime/brany.js`. Bezel a nebezel: soubor ma 0,4 s, takze nikdo nezaznamenal,
+ze nebezi. **ZAPSANO DO MANIFESTU** vedle `role`, klíc `ikony`.
+
+Co ukazal prvnim behem: slovnik `CESTY` v `preview/ikony.js` mel 30 položek
+a vykreslovalo se pet. Zbytek nemel ani render (`jmeno()` zna jen pet
+selektoru z `VYBER`), ani popisek v markupu. Zmereno pres cely repo:
+`data-ikona="...""` se objevuje jen v `preview/screens/18-klient.html`,
+14x, a jmenuje 14 ruznych ikon; mimo tenhle fragment neni nikde, ani v
+`preview/moduly/*.js`. Trinact jmen se proto smazalo: `arrow-right`, `bell`,
+`calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`,
+`command`, `download`, `info`, `search`, `settings`, `sliders-horizontal`.
+Zbylo 17, z toho pet kresli `VYBER` a dvanact jmenuje markup.
+
+TY SAME CESTY JSOU DVAKRAT. Kresba detailu klienta si cestu pise primo do
+markupu a je s `CESTY` shodna bajt po bajtu. To je zamer, ne vada: kresba
+nesmi zavislet na tom, jestli JavaScript bezi. Dvakrat je to proto, ze
+slovnik neni jediny spisovatel, coz je stav, ktery brana nyni hlida.
+
+**NEGATIVNI KONTROLA, PROTOZE O TO TU JDE.** Uklid slovniku se 2. rijna
+2026 nejdriv rozsypal tak, ze zmazal i `clock` a `arrow-left`, ktere
+markup v `18-klient.html` jmenuje. Puvodni brana to nevidela, protoze
+bhala nad strankou, ktera si svg rucne napsala, takze vada byla ticha.
+Proto ma brana od ted dvě tvrzení nad zdroji repa, ne nad vygenerovanou
+strankou:
+
+1. **kazde `data-ikona="X"` ma zapis v `CESTY`**, jinak se ikona nedala
+   vykreslit;
+2. **vnitrni markup je shodny bajt po bajtu**, jinak lezi dve pravdy na
+   jednom miste.
+
+Odebrani jednoho jmena z `CESTY` brana padne, kodu 1. Po vraceni je
+zelena. Bez tehle negativni kontroly by vada zustala stejne ticha jako
+predtim.
+
+Souvisejici: D53.
+
+## D55. Kůže už není monochromatická, ale tyrkysová a limetková (2. rijna 2026)
+
+Rozhodnutí vlastníka, které **ruší D28**. D28 zavřelo otázku "barva jako
+zdroj stavu" tím, že kůže zůstala monochromatická a jediným akcentem byl
+inkoust. Ten inkoust je pryč a místo něj je v Dni tyrkysová a v Noci
+limetková.
+
+| | Den | Noc |
+| --- | --- | --- |
+| plocha stránky | `#eef2f3` | `#0e1a1f` |
+| plocha panelu | `#f7fafb` | `#1b2b32` |
+| studna (vpadlá) | `#dce5e8` | `#0a1418` |
+| ink / ink-2 / ink-3 | `#16232b` / `#2e4450` / `#456070` | `#e6f0f2` / `#c2d3da` / `#a2b8c2` |
+| akcent jako výplň | `#0e7c86`, text bílý | `#6fd08c`, text `#0e1a1f` |
+| akcent jako text | `#0b6a74` | `#6fd08c` |
+| zaostření | `#0b6a74` | `#6fd08c` |
+
+**PROČ DVA TONY AKCENTU A NE JEDEN.** Tyrkysová výplň `#0e7c86` proti
+denní ploše dává 4,39:1, tedy pod laťkou 4,5:1. Jeden odstín by tedy
+nesloužil současně jako výplň vystoupeného tlačítka a jako barva pisma,
+a barva pisma je ta, kterou hlídá `preview/check.js`. Proto `--akcent`
+znamená výplň a `--akcent-ink` text, a to je rozdíl, který se nesmí
+přepsat zpět.
+
+KAŽDÁ HODNOTA JE NAMĚŘENÁ, ne odhadnutá. Poměry počítány proti všem
+plochám, na kterých se ink potkává, tedy plocha, panel a studna:
+
+* Den: ink 14,23:1 / 12,93:1 / 12,54:1; ink-2 9,05 / 8,22 / 7,97; ink-3 5,90 / 5,36 / 5,19.
+* Noc: ink 15,27:1 / 13,41:1 / 16,08:1; ink-2 11,49 / 10,09 / 12,10; ink-3 8,57 / 7,53 / 9,03.
+* Bílý text na `#0e7c86` 4,95:1; `#0e1a1f` na `#6fd08c` 9,34:1.
+* Zaostření proti nejslabší ploše: 5,60:1 v Dni, 8,20:1 v Noci, tedy nad 3:1.
+
+**CO SE NEMĚNÍ.** Hierarchie ploch, reliéf, čtyři standardní materiály
+`--mat-*` a zaoblení zůstávají stejné, protože je drží brány `material`,
+`layer` a `sklo-na-skle` a ty se nemění jménem. Mění se barva pod nimi.
+
+**CO TOTIŽ ZŘÍDILO PALETU.** Tokeny, ne zápisy. `preview/neu.css` a
+`preview/design-system.css` nesou celou paletu, ale mimo ně leželo přes
+740 tvrdých hex hodnot v jedenácti souborech, takže přepis tokenů samotný
+by přebarvil jen část aplikace. Ty zápisy se přepisují na tokeny, kde to
+dává smysl, a kde ne, na hodnotu z tabulky výše.
+
+Souvisejici: D28 (zrušeno), D53, D12.
+
+## D56. Papaja zmizí z aplikace úplně (2. rijna 2026)
+
+Rozhodnutí vlastníka: značku odstranit ze všech obrazovek. Ne nahradit
+ani jinou značkou. V hlavičce konzole zůstane jen slovo.
+
+Co to znamená pro soubory: tokeny `--logo-svg` a `--logo`
+(`preview/etalon.css`), pravidlo `.console-emblem`
+(`preview/console.css`), značka `<span class="console-emblem">` v hlavičce
+(`preview/app.js`), značka na úvodní obrazovce
+(`preview/screens/21-uvod.html`), vstřikování značky do sestavení
+(`preview/build.py`) a zdrojový soubor `preview/logo.svg`.
+
+**Zkouška `preview/neu-nasucho.js` se neprovede tiše.** Dvě tvrzení o
+`.console-emblem` nepopisovala, že značka existuje, ale jak vypadá, takže
+by po smazání značky neměly čím selhat. Nyní tvrdí, že značka **není**,
+tedy po návratu se brána ozve.
+
+D24 (ikona jako plochý raster) zůstává v platnosti, protože jde o jinou
+otázku: launcher a manifest nejsou obrazovka aplikace. To, že papaja
+zmizí z rozhraní, neznamená, že zmizí z ikony na ploše. Pokud má zmizet
+i tam, je to jiné rozhodnutí a je třeba ho zapsat.
+
+Souvisejici: D24, D55.
+
+## D57. Pět CSS bloků nikdy neplatilo, protože třída kůže nikdy nebyla dvakrát (2. rijna 2026)
+
+**DUKAZ.** Pět pravidel v repu má selektor, který požaduje stejnou třídu
+dvakrát na `<body>`:
+
+* `preview/neu.css:85` `body.skin-den.skin-den, body.skin-noc.skin-noc`
+* `preview/etalon.css:1491` `body:is(.skin-den,.skin-noc).skin-den.skin-den`
+* `preview/etalon.css:1526` `body:is(.skin-den,.skin-noc).skin-noc.skin-noc`
+
+Naměřeno 2. října 2026 na sestavení: `grep -c 'skin-den skin-den'
+index.html` vrací **0**, a tatáž hodnota vyšla ve všech dvaceti
+zdrojových souborech. Třída se nikdy dvakrát nenapodala. `build.py`
+psal `'app ' + s` a `nastavRezimy()` v `preview/app.js` třídu jen
+odebírala a přidávala jednou.
+
+**CO TO ZNEMILO.** Blok v `preview/neu.css` nese `--neu-face`,
+`--sk-1` až `--sk-4`, `--sk-zem`, `--sk-plat`, `--sk-ovladac`,
+`--sk-list`, `--akcent` a spolu s ním i nově `--akcent-ink`. Každý zápis,
+který tyto tokeny četl, dostal neplatnou hodnotu a **tiše** spadl na
+dědictví. To je ta nejhorší forma: CSS chyba, která nic nevypadne.
+
+Druhý blok je vážnější. `preview/etalon.css:1491` a `:1526` jsou práce
+na zvýšeném kontrastu z 2. září 2026 (commit `145b8a0`), která posílila
+`--sk-hrana` z 0,62 na 0,70 a `--rule-d` na 0,29. **Ani ta nikdy
+nesvítila.** Brána `check` přitom měří text i pod `prefers-contrast:`
+more` a byla zelená, protože měřila hodnoty výchozí, ne ty zamýšlené.
+
+**PROČ SE NEMĚNIL SEL EKTOR.** Zdvojená třída nebyla hloupost, byla
+zamýšlená specificita: chtěla vyhrát nad `surface.css`, který píše
+`body:is(.skin-den,.skin-noc)` a v kaskádě jde až po `neu.css`. Kdyby
+selektor nahradit za `body:is(.skin-den,.skin-noc)`, váha by klesla z
+(0,2,1) na (0,1,1) a `surface.css` by ho přepsal, tedy by se neopravilo
+nic, jen by to přestalo být vidět jinde.
+
+**OPRAVA JE V TOM, KDO TRÍDU PIŠE.** Třída kůže se píše dvakrát, a to
+na všech místech, která ji píší:
+
+* `preview/build.py:1175` (skript, který ji přepíná za běhu),
+* `preview/build.py:1694` a `:1968` (statická těla sestavení),
+* `preview/app.js:2320` (`nastavRezimy`, tedy i přepínač Den a Noc),
+* a **všech 28 míst v branách**, která si kůži nastavují sama, jinak by
+  měřily dokument, jaký se nikdy nepostaví. To je ta část, na kterou se
+  dá zapomenout, a proto je to zapsané.
+
+Pozor na `classList`: `classList.add('skin-den skin-den')` zdvojené
+tokeny **nepřijme**, protože `DOMTokenList.add()` token, který už tam je,
+přeskočí. Jediný způsob je `className = '...'` řetězcem.
+
+**CO SE ZMĚNILO VZHLEDEM.** Všechno v těchto blocích začne platit, takže
+výška lišty, reliéf ploch a barva zaostření se změní, i když se v CSS
+nepíšelo nic nového. To je důvod, proč se ta oprava musí měřit branami a
+ne jen přepustit sestavení.
+
+Souvisejici: D43, D55, D52.

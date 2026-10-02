@@ -371,7 +371,6 @@ body:is(.skin-den,.skin-noc) .phone-slot .dock .hole { width:64px; }
   body.app:is(.skin-den,.skin-noc) .dock .bok { display:flex; flex-direction:column; height:auto; gap:4px; overflow:visible; }
   .console-toolbar { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:10px; flex:none; }
   body.app:is(.skin-den,.skin-noc) .dock .bok-znak { display:flex; align-items:center; gap:12px; margin:0 0 4px; padding:0; font-size:23px; line-height:24px; letter-spacing:-.04em; color:var(--neu-ink); text-decoration:none; }
-  .console-emblem { display:flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:14px; background-color:var(--neu-povrch); background-image:var(--logo-svg),var(--neu-face); background-position:center,center; background-repeat:no-repeat,no-repeat; background-size:32px 32px,100% 100%; box-shadow:var(--neu-key) !important; }
   .console-toolbar small { display:block; font-size:var(--t6); line-height:var(--t6-lh); font-weight:400; letter-spacing:0; color:var(--neu-ink-2); }
   .console-tools { display:flex; flex-direction:column; gap:8px; align-items:stretch; }
   body.app:is(.skin-den,.skin-noc) .dock .bok-povel { width:auto; margin:0; min-height:40px; }

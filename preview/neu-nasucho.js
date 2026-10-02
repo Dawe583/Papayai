@@ -64,7 +64,9 @@ async function waitForPanelFaces(page) {
       for (const [width, height] of [[402, 874], [1024, 768], [1440, 900], [1920, 1080]]) {
         await page.setViewportSize({ width, height });
         for (const skin of ['den', 'noc']) {
-          await page.evaluate(skin => { document.body.className = 'app skin-' + skin; }, skin);
+          // KUZ SE PISE DVAKRAT: selektor skin-den.skin-den v neu.css a
+          // etalon.css bez druhe instance nikdy nesestavil.
+          await page.evaluate(skin => { document.body.className = 'app skin-' + skin + ' skin-' + skin; }, skin);
           for (const [view, selectors] of Object.entries(examples)) {
             await page.evaluate(view => Etalon.app.jdi(view), view);
             for (const selector of selectors) {
@@ -282,7 +284,7 @@ async function waitForPanelFaces(page) {
     for (const width of [402, 1024, 1440]) {
       await page.setViewportSize({ width, height: width === 402 ? 874 : (width === 1024 ? 768 : 900) });
       for (const skin of ['den', 'noc']) {
-        await page.evaluate(skin => { document.body.className = 'app skin-' + skin; }, skin);
+        await page.evaluate(skin => { document.body.className = 'app skin-' + skin + ' skin-' + skin; }, skin);
         const views = await page.locator('.view[data-view]').evaluateAll(xs => xs.map(x => x.dataset.view).filter(x => x !== 'rejstrik'));
         assert.equal(views.length, 41, 'Root modules and internal detail views must all remain reachable');
         for (const view of views) {
@@ -398,15 +400,12 @@ async function waitForPanelFaces(page) {
           assert.equal(new Set(layout.navigation).size, 15, 'Navigation destinations must be unique');
           assert(layout.navigation.includes('github') && layout.navigation.includes('seo'), 'GitHub and SEO must be direct destinations');
           assert.equal(layout.dockX, 24); assert.equal(layout.dockY, 12); assert.equal(layout.dockWidth, width - 48);
-          const brand = await page.locator('.view.on .console-emblem').evaluate(el => ({
-            text: el.textContent.trim(), image: getComputedStyle(el).backgroundImage
-          }));
-          assert.equal(brand.text, '', 'Desktop brand must not fall back to the old p. monogram');
-          assert.notEqual(brand.image, 'none', 'Desktop brand must use the Papayai fruit mark');
+          assert.equal(await page.locator('.view.on .console-emblem').count(), 0,
+            'Desktop brand must carry no emblem: the Papayai fruit mark was removed on 2 October 2026');
           assert.equal(await page.locator('.view.on .console-tools .console-emblem').count(), 0,
-            'The Papayai fruit mark belongs to the upper-left brand, not beside Capture');
+            'No emblem may sit beside Capture either');
           assert.equal(await page.locator('.view.on .pr-logo').count(), 0,
-            'Overview must not duplicate the Papayai fruit mark beside Capture');
+            'Overview must not carry a brand mark of its own');
           const detailMarker = await page.locator('.view.on .pr-values summary').first().evaluate(el => {
             const c = getComputedStyle(el, '::before');
             return { content: c.content, width: parseFloat(c.width), transform: c.transform };

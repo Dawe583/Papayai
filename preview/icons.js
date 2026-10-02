@@ -8,9 +8,17 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const css = fs.readFileSync(path.join(root, 'preview/etalon.css'), 'utf8');
-const logo = (css.match(/--logo:\s*url\("([^"]+)"\)/) || [])[1];
-if (!logo) { console.error('logo se nepodařilo najít v etalon.css'); process.exit(1); }
+/* Zdroj ikony je preview/logo.png, ne token v etalon.css. Token
+   `--logo` tu do 2. rijna 2026 byl a znamka z aplikace zmizela
+   (decisions.md D56), takže by generator chtel barvu, kterou uz nikdo
+   nekresli. Ikona launcheru zustava, D24 ji neresi, a takhle si bere
+   obraz ze souboru, ktery v repu opravdu je. */
+const logoPng = path.join(root, 'preview/logo.png');
+if (!fs.existsSync(logoPng)) {
+  console.error('Zdroj ikony chybi: preview/logo.png');
+  process.exit(1);
+}
+const logo = 'data:image/png;base64,' + fs.readFileSync(logoPng).toString('base64');
 
 const out = path.join(root, 'icons');
 fs.mkdirSync(out, { recursive: true });
@@ -18,8 +26,9 @@ fs.mkdirSync(out, { recursive: true });
 // velikost, jméno, podíl loga na ploše, zaoblení v procentech
 const IKONY = [
   { s: 180, f: 'icon-180.png', logo: 0.46, r: 0 },      // apple touch icon, iOS si roh ořízne sám
-  { s: 192, f: 'icon-192.png', logo: 0.46, r: 22 },
-  { s: 512, f: 'icon-512.png', logo: 0.46, r: 22 },
+  // 192 a 512 jsou plnata ctverce: rohy ma vystrihnout system, ne png.
+  { s: 192, f: 'icon-192.png', logo: 0.46, r: 0 },
+  { s: 512, f: 'icon-512.png', logo: 0.46, r: 0 },
   { s: 512, f: 'icon-maskable.png', logo: 0.30, r: 0 }, // maskable má rezervu na ořez
   { s: 32, f: 'favicon-32.png', logo: 0.56, r: 0 },
 ];

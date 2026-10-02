@@ -145,23 +145,55 @@ def main():
     obrazky = obsah.get("images", [])
     macove = [o for o in obrazky if o.get("idiom") == "mac"]
     telefonni = [o for o in obrazky if o.get("idiom") in ("universal", "ios-marketing")]
-    rekni(len(macove) == 10, "deset položek pro mac, tedy pět velikostí ve dvou měřítkách")
-    rekni(len(telefonni) == 1, "jedna položka pro telefon, tedy plátno 1024")
-    rekni(len(obrazky) == len(macove) + len(telefonni),
-          "žádná položka navíc s cizím idiomem")
+    # D24 (30. zari 2026): ikona je plochy raster, ne vrstvena ikona
+    # v Icon Composer. Jediny zdroj pravdy je jeden obrazek 1024x1024 a
+    # system si mensi varianty odvodi sam, takze katalog nese JEDNU
+    # univerzalni polozku. Deset mac slotu tvrdilo, ze umime deset
+    # rasternu, coz nebyla pravda, a tahle brana tenhle stav vynucovala:
+    # katalog spravny proste nemohl projit. Proto je tu pocet zadany
+    # rucne a nejde odvozeny z jineho souboru.
+    rekni(not macove,
+          "v katalogu neni zadna polozka pro mac (nalezeno %d)" % len(macove))
+    rekni(len(obrazky) == 1,
+          "katalog nese jedinou polozku, tedy jeden zdroj pravdy (nalezeno %d)"
+          % len(obrazky))
+    rekni(len(obrazky) == len(telefonni),
+          "kazda polozka je pro telefon, zadna jina (jine nez univerzalni %d)"
+          % (len(obrazky) - len(telefonni)))
+    for o in obrazky:
+        rekni(o.get("idiom") == "universal" and o.get("platform") == "ios"
+              and o.get("size") == "1024x1024",
+              "polozka je univerzalni 1024x1024 pro iOS (idiom %s, platforma %s, velikost %s)"
+              % (o.get("idiom"), o.get("platform"), o.get("size")))
+        rekni("scale" not in o,
+              "polozka nema scale, mensi variantu odvodi system")
     chybne = [o.get("filename") for o in obrazky
               if not (kat / (o.get("filename") or "")).exists()]
     rekni(not chybne, "každá položka ukazuje na soubor, který existuje")
     for x in chybne:
         print("        chybí: %s" % x)
+    # PNG ve slozce, ktery katalog neuvadi, je pravy opak toho, co katalog
+    # rika: rasternu navic, o kterem nevi ani Xcode a ktery nic nestrili.
+    # Po smazani deseti mac souboru nesmi zustat ani jeden.
+    na_disku = sorted(p.name for p in kat.glob("*.png"))
+    v_katalogu = sorted(o.get("filename") or "" for o in obrazky)
+    rozdil = (["v katalogu, ale ne na disku: %s" % x
+               for x in sorted(set(v_katalogu) - set(na_disku))]
+              + ["na disku, ale ne v katalogu: %s" % x
+                 for x in sorted(set(na_disku) - set(v_katalogu))])
+    rekni(na_disku == v_katalogu,
+          "ve slozce lezi jen ty png, ktere katalog uvadi (%d na disku, %d v katalogu)"
+          % (len(na_disku), len(v_katalogu)))
+    for x in rozdil:
+        print("        %s" % x)
 
-    # ALFA V IKONĚ PRO OBCHOD JE TVRDÝ BLOKÁTOR, ne kosmetika. App Store
-    # Connect odmítne nahrání s ITMS-90717 a udělá to až po nahrání
-    # celého balíčku, takže se to jinak zjistí na konci, ne na začátku.
-    # macOS ikona alfu naopak MÁ MÍT: tam si zaoblený tvar nese soubor sám.
-    # Proto se čte typ barvy z hlavičky PNG, bajt 25, a proto se čte jen
-    # u položky pro telefon. Typ 4 a 6 nesou alfu, typ 0 a 2 ne; typ 3 je
-    # paleta a ta může nést alfu ve zvláštním úseku tRNS.
+    # ALFA V IKONE PRO OBCHOD JE TVRDY BLOKATOR, ne kosmetika. App Store
+    # Connect odmitne nahrani s ITMS-90717 a udela to az po nahrani
+    # celeho balicku, takze se to jinak zjisti na konci, ne na zacatku.
+    # Proto se cte typ barvy z hlavicky PNG, bajt 25. Typ 4 a 6 nesou
+    # alfu, typ 0 a 2 ne; typ 3 je paleta a ta muze nest alfu ve
+    # zvlastnim useku tRNS. Hlida se to u kazde polozky katalogu, ne
+    # jen u jedne vybrane.
     for o in telefonni:
         f = kat / (o.get("filename") or "")
         if not f.exists():

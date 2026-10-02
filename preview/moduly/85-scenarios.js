@@ -863,10 +863,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var telo;
 
     if (!maZustatek) {
+      // Tento bok neni vyzvou, ta uz na obrazovce stoji: blok vyzva
+      // (28-scenarios.html:415-426) ma jedine tlacitko cele obrazovky,
+      // Add account balance, ktery opravdu vede do Nastaveni. Veta tady
+      // proto jen rika, co v tomhle boku chybi, at se neopakuje a nema
+      // dve vyzvy k jedne veci.
       telo = '<div class="prazdno">' +
         '<pre class="ascii" aria-hidden="true">' + KRESBA_BOKU + '</pre>' +
-        '<b>Nothing to compare against</b>No account balance, so no runway ' +
-        'exists yet. Add it in Settings and this panel fills itself.';
+        '<b>Nothing to compare against</b>No account balance, so there is ' +
+        'no runway to measure. Setting the balance above fills this panel.';
     } else {
       // Reality, proti které se scénář čte: runway bez zásahu, peníze
       // do roka, paušály už sjednané v péči a klienti, o které může

@@ -155,39 +155,48 @@ def ikona(obsah):
     if not IKONY.is_dir():
         rekni(False, "AppIcon.appiconset neexistuje", ["chybí: %s" % kde(IKONY)])
         return
-    ios = [o for o in obsah if o.get("platform") == "ios"
-           or (o.get("idiom") == "universal" and o.get("size") == "1024x1024")]
-    rekni(bool(ios),
-          "v Contents.json stojí položka pro iOS (nalezeno %d)" % len(ios),
-          radky(IKONY / "Contents.json", r'"platform"\s*:\s*"ios"')
-          or ["hledáno v %s, sedí nula řádků" % kde(IKONY / "Contents.json")])
-    if not ios:
-        return
-    for o in ios:
+    # Kazda polozka katalogu, ne jen ta s platform ios. Brana predtim
+    # poustela deset mac slotu mezi sebou a vsechny jejich soubory nechala
+    # bez kontroly. D24 (30. zari 2026) zredukoval katalog na jednu
+    # univerzalni polozku 1024x1024, takze se ted chodi cely katalog od
+    # prvniho rádku do posledniho. Podminka "katalog neni prazdny" je tu
+    # schvalne: bez ni by prazdny seznam prosel smyckou bez jedineho
+    # verdiktu a brana by byla tautologie.
+    rekni(bool(obsah),
+          "katalog má aspoň jednu položku (položek: %d)" % len(obsah),
+          ["%s: %d položek v seznamu images"
+           % (kde(IKONY / "Contents.json"), len(obsah))]
+          if obsah
+          else ["%s: seznam images je prázdný" % kde(IKONY / "Contents.json")])
+    for poradi, o in enumerate(obsah, 1):
         jmeno = o.get("filename") or ""
         p = IKONY / jmeno
         misto = radky(IKONY / "Contents.json", re.escape(jmeno)) if jmeno else []
+        popis = "položka %d z %d, idiom %s, platforma %s" % (
+            poradi, len(obsah), o.get("idiom"), o.get("platform"))
         if not jmeno or not p.is_file():
-            rekni(False, "soubor ikony pro iOS chybí na disku",
+            rekni(False, "%s: soubor ikony chybí na disku" % popis,
                   misto + ["čekáno v %s" % kde(p)])
             continue
         h, chyba = hlavicka_png(p)
         if h is None:
-            rekni(False, "ikona pro iOS se nedá přečíst", ["%s: %s" % (kde(p), chyba)])
+            rekni(False, "%s: ikona se nedá přečíst" % popis,
+                  ["%s: %s" % (kde(p), chyba)])
             continue
         sirka, vyska, hloubka, typ, alfa, trns = h
         dukaz = ["%s: IHDR bajty 16 az 25, %dx%d, hloubka %d, typ barvy %d%s"
                  % (kde(p), sirka, vyska, hloubka, typ,
                     ", chunk tRNS" if trns else "")]
         rekni((sirka, vyska) == (1024, 1024),
-              "ikona pro iOS je 1024x1024 (naměřeno %dx%d)" % (sirka, vyska),
+              "%s: je 1024x1024 (naměřeno %dx%d)" % (popis, sirka, vyska),
               dukaz + misto)
-        # Typ barvy 6 je RGBA. Dnešní papayai-512x512@2x.png ho má a je to
-        # důvod, proč tahle brána vznikla: upload spadne na ITMS-90717 až
-        # po přeložení a podepsání, tedy po dvaceti minutách práce.
+        # Typ barvy 6 je RGBA a typ 4 je sedy s alfou; oboji odmita App
+        # Store Connect s ITMS-90717 a udela to az po nahrani celeho
+        # balicku. Driv tuto hlidku nesla jedina polozka s platform ios,
+        # dnes ji nese kazda polozka katalogu, at je to jakykoli idiom.
         rekni(not alfa,
-              "ikona pro iOS nemá alfa kanál (typ barvy %d, tRNS %s)"
-              % (typ, "ano" if trns else "ne"),
+              "%s: nemá alfa kanál (typ barvy %d, tRNS %s)"
+              % (popis, typ, "ano" if trns else "ne"),
               dukaz)
 
 

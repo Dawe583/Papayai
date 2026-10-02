@@ -393,8 +393,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             '<button class="q-btn tichy" data-akce="smaz" data-id="' + esc(s.id) +
             '" aria-label="Delete ' + esc(s.dodavatel) + '">Delete</button></div>';
         }).join('')
+        // Cisty stav, ne vyzva: obrazovka nema pridavaci ovladac a
+        // pridejSmlouvu (window.Etalon.zazemi) nema zadneho volajiciho,
+        // takze tlacitko zde by bylo jen ozdobou. Veta proto netyka
+        // zapisu a rika, co je pravda: v registru neni nic.
         : '<div class="prazdno"><b>No contracts yet</b>' +
-          'Add the first supplier to start the register.</div>');
+          'No supplier, insurance or inspection is on file, so there is ' +
+          'nothing to watch here.</div>');
       if (P.lamely) P.lamely(p(el, 'smSeznam'));
     }
   };

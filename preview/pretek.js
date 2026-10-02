@@ -154,9 +154,11 @@ const SIRKY = (process.env.PRETEK_SIRKY || '402,768,1440').split(',')
   .map(Number).filter(Boolean);
 
 /* Kombinace kůže a vzhledu. Jméno se používá i jako klíč rohatky. */
+// Trida kuze na tele jde dvakrat: selektor skin-den.skin-den v neu.css a
+// etalon.css bez druhe instance nikdy nesestavil.
 const VSECHNY_KOMBINACE = [
-  ['app skin-den plochy', 'Surface Den', 'plochy'],
-  ['app skin-noc plochy', 'Surface Noc', 'plochy']
+  ['app skin-den skin-den plochy', 'Surface Den', 'plochy'],
+  ['app skin-noc skin-noc plochy', 'Surface Noc', 'plochy']
 ];
 const KOMBINACE = process.env.PRETEK_KUZE === 'plochy'
   ? VSECHNY_KOMBINACE.slice(0, 1)

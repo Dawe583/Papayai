@@ -563,7 +563,7 @@ window.Etalon = window.Etalon || {};
         novy =
           '<i class="dock-rule"></i>' +
           '<div class="bok">' +
-          '<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled" aria-label="Papayai overview"><span class="console-emblem" aria-hidden="true"></span><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
+          '<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled" aria-label="Papayai overview"><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
           '<div class="console-tools">' + radekPovelu() +
           '<button type="button" class="q-btn console-capture" data-go="zapis">+ Capture</button>' +
           '<button type="button" class="q-btn" data-skin aria-label="Switch day and night">' + (document.body.classList.contains('skin-noc') ? 'Day mode' : 'Night mode') + '</button>' +
@@ -2303,13 +2303,21 @@ window.Etalon = window.Etalon || {};
     // Kuze se ridi TRIDOU, takze se tridy musi nejdrive SUNOUT, jinak
     // vypnuty prepinac nic neudela a trida zustane viset. Do 27. zari 2026
     // to tady nebylo a plochy slo bezpodminecne, takze nebylo co vypnout.
-    document.body.classList.remove('skin-den', 'skin-noc', 'liquid');
-    if (n.skin === 'skin-den' || n.skin === 'skin-noc') {
-      document.body.classList.add(n.skin);
-    } else {
-      var tma = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.body.classList.add(tma ? 'skin-noc' : 'skin-den');
-    }
+    // Trida kuznje se pise DVAKRAT a rucne, ne pres classList.
+    // `classList.add()` zdvojene tokeny neprijme, takze jediny zpusob,
+    // jak dostat `skin-den skin-den` na telo, je napsat className.
+    // Proc to vubec: pet pravidel v repu ma selektor
+    // `body.skin-den.skin-den` (preview/neu.css:85 a preview/etalon.css
+    // :1491, :1526), chteli vyhrat specificitu nad `surface.css` a az do
+    // 2. rijna 2026 nikdo tu tridu dvakrat nenapodal, takze tyto bloky
+    // nikdy neplatily. Viz docs/rebuild/decisions.md D57.
+    var kuz = (n.skin === 'skin-den' || n.skin === 'skin-noc') ? n.skin
+      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'skin-noc' : 'skin-den');
+    var ostatni = Array.prototype.filter.call(document.body.classList, function (c) {
+      return c && c !== 'skin-den' && c !== 'skin-noc' && c !== 'liquid' && c !== 'app';
+    });
+    document.body.className = ['app'].concat(ostatni, [kuz, kuz]).join(' ');
     // Barva lišty prohlížeče jde podle skutečně nasazené třídy, ne podle
     // toho, kdo o skinu rozhodl. Jedno místo pravdy pro ruční přebití
     // i pro návrat pod systém.

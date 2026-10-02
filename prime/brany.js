@@ -187,6 +187,8 @@ const BRANY = [
     co: 'Apple minimum dotykového cíle 28x28 bodů, měřeno na cíli včetně klikacího pseudoprvku, ne na kresbě: padne na každém ovládání pod 28, laťku 44 tady neměří, protože drží kompozice a skeu' },
   { klic: 'role', prikaz: 'node', argumenty: ['preview/apple-gate-role.cjs'],
     co: 'každé ovládání má roli a jméno, dialog mažící má vedle tlačítka zrušení: padne na ovládání bez role, na tlačítku jen s kresbou, na dialozi, kde maže, a když se výpočet jména rozjede s tím, co vidí prohlížeč' },
+  { klic: 'ikony', prikaz: 'node', argumenty: ['preview/ikony-nasucho.js'],
+    co: 'zdroj: znacky se kresli lokalne, ne z CDN; padne, kdyz se v repu objevi dalsi zdrojovy atribut, kdyz ikona chybi z CESTY v ikony.js, nebo kdyz se v HTML objevi cesta, ktera neni v repu' },
   { klic: 'hunter', prikaz: 'node', argumenty: ['hunter/nasucho.js'],
     co: 'Hunter nasucho, bez produkční sítě a zápisů' },
   { klic: 'mozek', prikaz: 'node', argumenty: ['hunter/mozek-nasucho.js'], co: 'pevný model a API kontrakt' },

@@ -329,10 +329,6 @@
   --t6-lh: 1rem;
   --t6-ls: 0;
 
-  /* Logo z dsak.tech, vložené jako maska, aby se obarvilo podle skinu
-     a aby náhled fungoval i po otevření z disku. Zdroj preview/logo.png. */
-  --logo-svg: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22 role=%22img%22 aria-label=%22Papayai%22%3E %3Cdefs%3E %3ClinearGradient id=%22papaya-flesh%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E %3Cstop offset=%220%22 stop-color=%22%23FFC15E%22/%3E %3Cstop offset=%220.55%22 stop-color=%22%23FF9F1C%22/%3E %3Cstop offset=%221%22 stop-color=%22%23F77F00%22/%3E %3C/linearGradient%3E %3ClinearGradient id=%22papaya-leaf%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E %3Cstop offset=%220%22 stop-color=%22%2374C69D%22/%3E %3Cstop offset=%221%22 stop-color=%22%232D6A4F%22/%3E %3C/linearGradient%3E %3CradialGradient id=%22papaya-glow%22 cx=%220.38%22 cy=%220.30%22 r=%220.75%22%3E %3Cstop offset=%220%22 stop-color=%22%23FFE29A%22 stop-opacity=%220.85%22/%3E %3Cstop offset=%220.55%22 stop-color=%22%23FFB703%22 stop-opacity=%220%22/%3E %3C/radialGradient%3E %3C/defs%3E %3Cpath d=%22M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z%22 fill=%22url(%23papaya-leaf)%22/%3E %3Cpath d=%22M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z%22 fill=%22url(%23papaya-leaf)%22/%3E %3Crect x=%2245%22 y=%227%22 width=%226%22 height=%2212%22 rx=%223%22 fill=%22%236D4C41%22/%3E %3Cpath d=%22M48 15 C 67 15 81 32 81 55 C 81 75 67 89 48 89 C 29 89 15 75 15 55 C 15 32 29 15 48 15 Z%22 fill=%22url(%23papaya-flesh)%22/%3E %3Cpath d=%22M48 15 C 67 15 81 32 81 55 C 81 75 67 89 48 89 C 29 89 15 75 15 55 C 15 32 29 15 48 15 Z%22 fill=%22url(%23papaya-glow)%22/%3E %3Ccircle cx=%2248%22 cy=%2246%22 r=%222.6%22 fill=%22%235D4037%22/%3E %3Ccircle cx=%2248%22 cy=%2257%22 r=%222.6%22 fill=%22%235D4037%22/%3E %3Ccircle cx=%2248%22 cy=%2268%22 r=%222.6%22 fill=%22%235D4037%22/%3E %3C/svg%3E");
-  --logo: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAALtElEQVR42t1ba2wc1RU+5947O7uzL+/a67Vjr53YsRMCtiEPJGiC85BRrDQQfqSEFhp+oDokbQUyaUBEdSP6o6JQtZUQjdT+aKAgpCLaqBWg0gZCVFAIdUlIm6wFjfOwHWI7sY3Xuzsz9/SHZ521vet9eO085pe9M3vnnu985zvnnnsXYP4vBgAixefCunfTXggAPEuA5g0IPo/vkYwx2rhxYz0APLJ48eL/XLhwIQYAuHXrVh6JRB5rWrZMnu/p6SUisr5DN4PnOQBAc3NzZXl5+X6HwxFVFIUqKyv9CY8jIihCdDnsdhkMBF5Zt25d7Tw7aM4ugYiwcOHCb9nt9ouWR4kz/lVVVZUvGQDO+ceJ+3a7/Up1dfWjiHhDgyAQEQKBwFOKUMgyLg4AknM+mAKAYwAgASAGACSEoIry8ueEEJBGNK9v2iMihEKhJzjnBAAGAJiWgTQDAJT0nC4Ep7Kysr0WE8QNFfPLli1bb7PZCAD0hOE5AJB4VuecU0VF1aYbRRMQANiLL77o0DStyzLESMR2AgAhxGBDQ8MkABjjn0wBYIINDoej59uPP+6zxsfrOu4BAILB4A8RMeF9ygAACiHA7XJ9ngIAAgAdEam0tPTHye8oZFVWSO+bx44dU4aHh39g5fKU41sxfXUSjIFQFGX83vQ5EhENDw21tbe3Oy2A8LqN/fr6+tVCiFSenGCAoiiDq1ev9l21n4HNZutMwwACAJNzTjU1NZsKzQJWoDHQMg76+/vXmoaRMDabiywAlBmekaZpUn9/f7P1f4IF7FoDwAFACiFo69atPkQE0zQbKQNFccptRAQhhJIhvFBK2cQYg/vvv99rsUzONjOwWQqe2dLSssjv9/+ls7NzPRFBNBotT5p0enOm0mBcM2b8BhKGEBGOnzy5pqSk5O+rVq2qt9jA5xsAAQBGQ0PDfUeOHDl6+fLlTS5X0SUAAF3XsxrAC96cX6qbus00TagoKxscGBhYf+LEiU/q6uq2McbMfHUhHwA4IhrV1dXbTp8+/eexsbESIYQZCpXzVAo/AwL5XAQA4Pf7uRDCjEaj7u7u7tfr6+t3AoDRnAcILI+YN5fetnTNxYsXX4vH4xIADCDghmFkny9xdlnMMAwgIg4AZjweN7u6ul6qqalp/WC86OJzBQACAO3cudN19suzr0SjUbSKHQYIIHIAHxHB682dAlJOSywMEdE0Tert7f39Aw88XGqxhM0FAAwR5cGDB5+JRCLVAGBYXgAiAgOMWXl1Zg28WjCl+B4DADM6NhY4+vGhfYgocymUWA7eN3fs2OEbHBjYkdSxSU5j8xYCqUKTAKh/sP+R1tbWslyqRZZD7MO7777bGovH/Vb+xWRpykUD8s0CKUJgkoN0Pe7s7Oy8L5eVI8vFa8PDw/eapknTenWYh/zmkQUSIZCObVISGYbRyjmHbPuJ2QJgIiJEo9HbUpagRLNUgBm9mzILpCvJI5HIEsMw0AqDggCAAEDHjx93IeKC1LVcbjGNc7OYQwvIQFtbmyfbiWUEoKOjAwEAzpw5U6ppmj+1iFHSX7l3srPJANmyxDRNped0j1LwNMg5lyQlpRGIiTogK+/mSQCW3XRpTIxRwQEAAKA06asQdUBWDMhqhY3ocDhwTgC4rptxKcJxfltiORBASin7+/tl7pWgtSrMcsU53z3BrK94PB4/fPiwkeyybKpDKcena7UP5x+AGb0k8uRgTosRKvjYBWEAEcHo6ChlOyYiYnFxMeYaAmiVglY1WpAaIzcRTE1T0nUdwuGwnYjQ6XAMw9VubnrCjPf0clE2EkJcJiIMh8NqurUHzakIpvYSSSlBGnItIpLT7X6TjSNFuUh1BgZIAECHqr6FiDQyMvIN0zQTn8+jBqQfg0a+Hv7u9u3bi5qaml51ezzHAECB8Z2hQuQXxe1ynalfuvTljo4O++jo6HYLsFmHsMgtBNICYEZjsbKDBw/+8sqVK4/eddfabSdOHPvbyMjIIsuAfDcyTAAQmqZdrl+y5MEjR45cPnny5C+i0egimKkbPDIHDDBNkyEyTNuQIDKHhoa2l5SU/PSjj97/YuXKleu8Xu9nlvFGnsZzt9t9fsWKFRs//fTTo4sWLWofGR5+kohmbIWP5IBA1gB4PJ4RXdcjMy0XpJTm4ODgs4FA4KXDhw93P/TYQ/cWFRV9ZIFg5mq8pmnhhoaGtR9++OHRioqKfefOnXvBGA9+NoNQk89XVfhUzDkHh8NxAtLv303s5jLGKBAIvMoYg6effrrY5/X+e3wpgbql5j2NjY3O5LE1TTuV/Iymad133nnnIiEElJWV/TrpoIVM814JAOR0Os+Gw2G10NU7Z4yB3+d7K2HkDAAQAMQZY1RaWvo6Yww2bNhQo2napQRwqQBwOBynEmOrqhpZ3rB8BQDAggULfmMZH8/wTgMAqKio6JDVESpolSsAAEKh0JNp9v3TglBWVvYzAIC6urptVu5PzQDHOAM4Y1RXW9sOABAMLtjNGMvG+IlzBOXl5c/lI/BZacWmTZtq7Koas+gmM0xIAoCuKArV1tauZYxBSUnJEQuAsy2NLVND4CQAkMfjOUFErLGx8Q7VppoZaD9pC11VVVqzZs3yXJqiOYdBMBj8Y5ZhMEFLj8fzLyLCJUuWbBacE+f8XEtLy9QQ+BwRqaampg0RwefzvQfTj9jM+B6/z/ePXOmfS5yQlBJDtaFnVVWNJ3qFmUADADk2NnbH7bfffvepU6fesalqhIhUVVUpucQmIptqs8nNmze/0dTUVBcZHV0P2W1/EwCQzWaD2oWLn7UqxDlrXXAAgMrKyh9lKUwTp8QqKipeVhQFvF7vUcH5SEdHhz1pXQCqzXbW7Xb/T1EUsI7GZa01iEjlweDP8zlYmatSmgDAe/v6nvf7fK8hYjblLgMAHB0dXYmAgIhnkDHh9/un7C2ggohfxuNxjEajq61SN5MndQBQiouL3+vp69tjbdXJuQQAAECahsG/unTpYbvN9ka2NX8sGisBBNDs9jjnHFpbW6fVMHbVPqZpGhFRdRZ5XAcAxefzfbBnz54tFmMkzNMBawTrfJ/Lpb1upaqUdLU2K8nj8V5yOp0QDJYe0DRnlIjUKSHQV15e/ldVVcHpdHZlKLjiiEiBQODQ/v37tdn0NvItFmh8BUssGos/VFxc/DtEnLHmn1hIUZq+AiJIKbNRL4Nzrvj9/jfffvvtTW1tbZGOjg5WiKXxrJhQFap6Ielo7DQGeL3jDPD5fAe8Hm+MiCaLoGrrCwaDmRigIyKVlJTsT+oLzqrim225mGAC7+3rfSoQCOxjjGVgAmIsHotO142MvjcYY6KoqOhXAwMDbbquJ35ZIq8lAAkQpK7roqen5yehUOj5DCCwWCwWRUQzh9ZLwviXh4aGniAikVRtXhdtcQIAk4jE+fPn9/h8vt+m0wTd1IExhlN1YHJLDKc1Rfx+/58GBga+L6XkSaFxXe0L0HjfxOT9/f3fc7vd76dshsjsG64WS7jL5fps165d37FSHUEBU12hN0YSwkdbtmx52OVyfZU4R5ToqRIRIOJ0g4mmnQEiInTYHV+vWrXqwX379kUKEfNzDUDCx/zAgQMXqhYs2K4oSmLSxBgDRVEcDJGmATCdAVIIIaoXVu86dOjQ6Ty6StcMgIm4/W9X1zt+v/8FBGBAFB8ZGUYhOENkKVR/nNXRaBStNQYr9vsPhLvCB2bRV7xmAIAliryvr+8Zzek8GtfjQU3TSEqSnLNJIUBEgICg63rcZrORYegBp+b84qndu3dKc0L04EYDIKEHRn1T/QOa5uxev359hd1m+xwAkGhyKCNjCiIeb29vL3Y5XWMVlRXf3L1792ihRW8+AUjoAev8Z2fPrbfe2goAvpLS0jeEovSapjkRB3v37hUuTRsoLi7+Q3d3d2DpLbfcFw6HTyX6CXATXJMCfvny5Wuam5snSuHGxkbnPXffs26enTPvV8LjmAEohJv8V+TpvHtNjP4/yQQUpoXD2zoAAAAASUVORK5CYII=");
 }
 
 
@@ -435,34 +431,35 @@
 
 /* Skin Den, bílá plocha */
 :root, .skin-den {
-  /* Plochy. Čtyři stupně nad bílou, z MUI grey. Doktrína (03-design.md,
-     oddíl Stavba obrazovky, "Proč není žebřík ploch čtyřmi pevnými
-     šedými") dává rolím content1 az content4 žebřík elevace; ve Dni se
-     role kreslí šedým podkladem zapuštěných a vybraných ploch:
-     2 grey 100 pole a drážka, 3 grey 200 hlavička tabulky a najetá
-     karta, 4 grey 300 vybraný řádek a stopa grafu. */
-  --plocha-1: #ffffff;
-  --plocha-2: #f5f5f5;  /* grey 100 */
-  --plocha-3: #eeeeee;  /* grey 200 */
-  --plocha-4: #e0e0e0;  /* grey 300 */
+  /* Plochy. Od 2. rijna 2026 je ctyri stupne palety, ne sada sedi nad
+     bielou: --neu-top, --neu-povrch, --neu-bottom a --neu-well. Roly
+     content1 az content4 maji poradi stejne, takze zebrik ploch drzi
+     vysku; kazda zastavka nese ton z palette, ktery ma vlastni mereni
+     kontrastu proti zemi, karte i studni. Zadne cislo tu neni odhad:
+     vsechny ctyri hodnoty jsou z preview/neu.css:42. */
+  --plocha-1: var(--neu-top);
+  --plocha-2: var(--neu-povrch);
+  --plocha-3: var(--neu-bottom);
+  --plocha-4: var(--neu-well);
 
   /* Stará jména ploch. Dvojice mají obě půlky stejné, takže z každého
      přechodu vyjde jednolitá barva. */
-  --panel-a: #ffffff;
-  --panel-b: #ffffff;
-  --surf-a: #f5f5f5;
-  --surf-b: #f5f5f5;
-  --well-a: #f5f5f5;
-  --well-b: #f5f5f5;
+  --panel-a: var(--neu-povrch);
+  --panel-b: var(--neu-povrch);
+  --surf-a: var(--neu-povrch);
+  --surf-b: var(--neu-bottom);
+  --well-a: var(--neu-well);
+  --well-b: var(--neu-bg);
 
   /* Zkosení. Průhledné, takže 53 stínů, které je čtou, nekreslí nic. */
 
-  /* Tuš. MUI light.text, viz hlavičku. Ink-3 slouží i pro 12px popisky
-     na neu pozadí #e2e6ec; 0.6 měřilo 4.45:1, tedy těsně pod latkou 4.5:1,
-     proto 0.64 (naměřeno 4.78:1, still vedlejší, ne stavová barva). */
-  --ink: rgba(0, 0, 0, 0.87);
-  --ink-2: rgba(0, 0, 0, 0.7);
-  --ink-3: rgba(0, 0, 0, 0.64);
+  /* Tus. Od 2. rijna 2026 je to tri odstiny palety z preview/neu.css:43,
+     ktere nesou vlastni mereni (Den 14,23:1, 9,05:1 a 5,90:1 na zemi).
+     drive tokeny nejsou kryti cerne, ale nepruhledne barvy: rytost
+     popisku ridi --neu-ink-3, ne průhlednost. */
+  --ink: var(--neu-ink);
+  --ink-2: var(--neu-ink-2);
+  --ink-3: var(--neu-ink-3);
   --ink-vyp: rgba(0, 0, 0, 0.38);
   --ink-volic: rgba(0, 0, 0, 0.7);
   --ink-3-surf: rgba(0, 0, 0, 0.6);
@@ -470,12 +467,12 @@
   /* Linka. MUI divider, tloušťku 1 bod má tamtéž dividerWeight.
      Druhá linka zkosení (--rule-l) je průhledná: plochá linka je jedna
      čára, ne drážka se světlou hranou. */
-  --rule-d: rgba(0, 0, 0, 0.12);
+  --rule-d: var(--neu-stin-30);
 
-  /* Nepopsaná dráha ukazatele. Netextový prvek, laťka 3:1. Grey 500
-     na bílé dává jen 2.68:1, takže jde krok nahoru na grey 600, tentýž
-     krok, který doktrína dělá u vypnutého textu ze stejného důvodu. */
-  --track: #757575;  /* grey 600 */
+  /* Nepopsana draha ukazatele. Netextovy prvek, latka 3:1. Berne
+     --neu-ink-3, tedy popisek, ktery v Den meri 5,90:1 na zemi, tedy
+     s rezervou; laťka 3:1 je prekocena dvojnasobne. */
+  --track: var(--neu-ink-3);  /* popisek, ne vlastni odstin */
 
   /* Materiálové koeficienty. Nula znamená, že se sklo, kov ani zrno
      nekreslí. Tokeny zůstávají, aby pravidla, která je čtou, dál
@@ -488,43 +485,42 @@
   --vybrano: rgba(0, 0, 0, 0.08);   /* MUI action.selected */
   --zaostreno: rgba(0, 0, 0, 0.12); /* MUI action.focus */
 
-  /* Plocha kolem rámu přístroje. Doktrína: podklad obrazovky je
-     ve Dni #ffffff (MUI background.default), plochu od něj odlišuje
-     jedině stín. */
-  --page: #ffffff;
+  /* Plocha kolem ramu pristroje. Doktrina: podklad obrazovky je ve Dni
+     barva zeme, tedy --neu-bg, kterou prevzira i preview/neu.css:186,
+     a plochu od nej odlisuje jedine stin. */
+  --page: var(--neu-bg);
 }
 
 /* Skin Noc, černá plocha */
 .skin-noc {
-  /* Žebřík ploch je v Noci bílý překryv na plné černé, hodnoty
-     spočítal vzorec MUI getOverlayAlpha.js a doktrína je vyjmenovává
-     doslova (03-design.md, oddíl Plochy a linky):
-     e1 #0d0d0d, e4 #171717, e8 #1e1e1e, e24 #2a2a2a. */
-  --plocha-1: #0d0d0d;  /* překryv 0.051, tedy elevace 1 */
-  --plocha-2: #171717;  /* překryv 0.092, tedy elevace 4 */
-  --plocha-3: #1e1e1e;  /* překryv 0.119, tedy elevace 8 */
-  --plocha-4: #2a2a2a;  /* překryv 0.165, tedy elevace 24 */
+  /* Zebrik ploch ma od 2. rijna 2026 stejne ctyri zastavky jako Den, ale
+     v radu Noc: --neu-top, --neu-povrch, --neu-bottom a --neu-well.
+     Nejsou to bile prekryvy na cerni, ale merene odstiny hluboke
+     tyrkysove, kazdy s vlastnim pomerem proti zemi, karte i studni;
+     hodnoty jsou z preview/neu.css:55. */
+  --plocha-1: var(--neu-top);
+  --plocha-2: var(--neu-povrch);
+  --plocha-3: var(--neu-bottom);
+  --plocha-4: var(--neu-well);
 
-  /* Displej je v Noci čerň: MUI má background.DEFAULT v tmavém motivu
-     na #121212, appka drží svůj OLED podklad #000000, doktrína ho
-     výslovně nechává ("Noc z dnešního OLED podkladu"). Karta nad ním
-     nese překryv podle elevace. */
-  --panel-a: #000000;
-  --panel-b: #000000;
-  --surf-a: #0d0d0d;
-  --surf-b: #0d0d0d;
-  --well-a: #171717;
-  --well-b: #171717;
+  /* Displej v Noci nese plnou plochu, ne ceru: panel je --neu-povrch,
+     tedy hluboka tyrkysova, karta nad nim --neu-top. Cerna by dala
+     nejslabsim pomerum prave tam, kde ma byt nejvyssi rezerva. */
+  --panel-a: var(--neu-povrch);
+  --panel-b: var(--neu-povrch);
+  --surf-a: var(--neu-povrch);
+  --surf-b: var(--neu-bottom);
+  --well-a: var(--neu-well);
+  --well-b: var(--neu-bg);
 
 
-  /* Tuš. Hlavní tuš je čistě bílá podle doktríny (oddíl Barva,
-     tabulka Text), zbytek nese MUI dark.text. Krytí 0.55 u tuše 3
-     je kvůli laťce 4.5:1: MUI má 0.5, což na černé dá 6.1:1 a projde
-     taky, ale rezerva je menší než na pixelech karty, kde podklad
-     není čistě černý. */
-  --ink: #ffffff;
-  --ink-2: rgba(255, 255, 255, 0.7);
-  --ink-3: rgba(255, 255, 255, 0.55);
+  /* Tus. Od 2. rijna 2026 je to tri odstiny palety z preview/neu.css:56,
+     ktere nesou vlastni mereni (Noc 15,27:1, 11,49:1 a 8,57:1 na zemi).
+     Drive tokeny nejsou kryti bile, ale nepruhledne barvy: rytost
+     popisku ridi --neu-ink-3, ne průhlednost. */
+  --ink: var(--neu-ink);
+  --ink-2: var(--neu-ink-2);
+  --ink-3: var(--neu-ink-3);
   --ink-vyp: rgba(255, 255, 255, 0.38);
   --ink-volic: rgba(255, 255, 255, 0.7);
   --ink-3-surf: rgba(255, 255, 255, 0.6);
@@ -532,9 +528,9 @@
   /* V Noci se linka otáčí: MUI kreslí v tmavém motivu světlou čáru
      rgba(255,255,255,0.12). Skeuomorfní verze tu měla tmavou drážku
      se světlou hranou, ta končí spolu s materiálem. */
-  --rule-d: rgba(255, 255, 255, 0.12);
+  --rule-d: var(--neu-stin-30);
 
-  --track: #bdbdbd;  /* grey 400, na černé 11:1 s rezervou */
+  --track: var(--neu-ink-3);  /* popisek, 8,57:1 na zemi */
 
 
 
@@ -543,12 +539,12 @@
   --vybrano: rgba(255, 255, 255, 0.16);
   --zaostreno: rgba(255, 255, 255, 0.12);
 
-  --page: #000000;
+  --page: var(--neu-bg);
 }
 
 /* ============================================================
-   AKCENT A STAVOVÉ BARVY. Nezávisí na skinu v odstínu, jen v tom,
-   která hodnota ze stupnice se vezme, aby text na ní prošel.
+   AKCENT A STAVOVE BARVY. Od 2. rijna 2026 akcent nese dva tony
+   palety z preview/neu.css:51 a :61, ne odstin MUI blue.
 
    Stupnice je MUI 9.3.1, _mui_material/package/colors/blue.js.
    Doktrína (03-design.md, oddíl Akcentní barva) vyjmenovává: Den main
@@ -591,35 +587,35 @@
    nese jen tehdy, když mu ji někdo dá.
    ============================================================ */
 :root, .skin-den {
-  --akcent: #1976d2;        /* blue 700, MUI primary light */
-  --akcent-tmava: #1565c0;  /* blue 800, najetí na hlavní tlačítko */
-  --akcent-tuz: #ffffff;    /* text na akcentu, contrastText */
-  --akcent-tich: #e3f2fd;   /* blue 50, podklad tichého štítku */
-  --akcent-tich-tuz: #1565c0; /* blue 800, text na něm, 5.03:1 */
+  --akcent: var(--neu-akcent); --akcent-ink: var(--neu-akcent-text); /* vypeln, bily text na ni */
+  --akcent-tmava: var(--neu-akcent);  /* paleta nema dalsi odstin */
+  --akcent-tuz: var(--neu-akcent-tuz); /* text na akcentu, 4,95:1 */
+  --akcent-tich: var(--neu-selected);  /* podklad ticheho stitku */
+  --akcent-tich-tuz: var(--neu-akcent-text); /* text na nem, 5,60:1 */
   --uspech: var(--lg-success);
-  --uspech-tich: #e8faf0;
+  --uspech-tich: var(--mat-fill-1);
   --uspech-tich-tuz: var(--lg-success);
   --varovani: var(--lg-warning);
-  --varovani-tich: #fefce8;
+  --varovani-tich: var(--mat-fill-2);
   --varovani-tich-tuz: var(--lg-warning);
   --pozor: var(--lg-error);
-  --pozor-tich: #fee7ef;
+  --pozor-tich: var(--mat-fill-3);
   --pozor-tich-tuz: var(--lg-error);
 }
 
 .skin-noc {
-  --akcent: #90caf9;        /* blue 200, MUI primary dark */
-  --akcent-tuz: rgba(0, 0, 0, 0.87); /* contrastText tmavého motivu */
-  --akcent-tich: #0d47a1;   /* blue 900, podklad tichého štítku */
-  --akcent-tich-tuz: #bbdefb; /* blue 100, text na něm, 6.15:1 */
+  --akcent: var(--neu-akcent); --akcent-ink: var(--neu-akcent-text); /* limetka, plna i jako text */
+  --akcent-tuz: var(--neu-akcent-tuz); /* tmavy ink na ni, 9,34:1 */
+  --akcent-tich: var(--neu-selected);  /* podklad ticheho stitku */
+  --akcent-tich-tuz: var(--neu-akcent-text); /* limetka na nem */
   --uspech: var(--lg-success);
-  --uspech-tich: #095028;
+  --uspech-tich: var(--mat-fill-1);
   --uspech-tich-tuz: var(--lg-success);
   --varovani: var(--lg-warning);
-  --varovani-tich: #62420e;
+  --varovani-tich: var(--mat-fill-2);
   --varovani-tich-tuz: var(--lg-warning);
   --pozor: var(--lg-error);
-  --pozor-tich: #610726;
+  --pozor-tich: var(--mat-fill-3);
   --pozor-tich-tuz: var(--lg-error);
 }
 
@@ -701,7 +697,7 @@
 .skin-noc { color-scheme: dark; }
 
 :root, .skin-den {
-  --material-plna: #ffffff;                      /* plocha 1 Dne */
+  --material-plna: var(--neu-bg);                /* plocha 1 Dne */
   /* VLNA 7: OPRAVDIVÁ PRŮHLEDNOST. Do teď tint 0.68 nad téměř bílým
      pozadím = sklo neviditelné (Davidova výtka). Apple Regular material
      sedí na 10 až 30 procentech tintu a definici hrany nesou RIM LIGHT
@@ -784,7 +780,7 @@
   --znacka: #e36414;
 }
 .skin-noc {
-  --material-plna: #18181b;                      /* plocha 1 Noci */
+  --material-plna: var(--neu-bg);                /* plocha 1 Noci */
   --material-prusvit: rgba(22, 24, 34, 0.06);
   --obsah-plna: transparent;
   --material: var(--material-plna);
@@ -1535,7 +1531,7 @@ body:not(.liquid) .sheet.on::after { display: none; }
        po zpevnění 5,78:1. Rozestup proti --neu-ink-2 se nepoškodil,
        1,095:1 na 1,099:1, takže popisek zůstává viditelně třetí
        stupeň a nesplyne s ním. */
-    --neu-ink-3: #3a475c;
+    --neu-ink-3: var(--neu-ink-2);
   }
   body:is(.skin-den,.skin-noc).skin-noc.skin-noc {
     /* HRANA OVLADAČE, 0,45 na 0,55. Tady je laťka 3:1 splněná už dnes
@@ -1563,7 +1559,7 @@ body:not(.liquid) .sheet.on::after { display: none; }
        rezervu než druhý stupeň a doháněl ji. Výsledný rozestup
        1,110:1 je zhruba denní (1,095:1), tedy v obou kůžích je
        mezi ink-2 a ink-3 stejný viditelný stupeň. */
-    --neu-ink-3: #bfccd9;
+    --neu-ink-3: var(--neu-ink-2);
   }
 }
 
@@ -3495,19 +3491,19 @@ body:is(.skin-den,.skin-noc) .skupina { background: var(--panel-a); }
    projde, kdežto modrá 500 na modré 50 ne. */
 .pill.akcent.solid, .pill.akcent.stin { background: var(--akcent); color: var(--akcent-tuz); }
 .pill.akcent.solid::before, .pill.akcent.stin::before { background: var(--akcent-tuz); }
-.pill.akcent:is(.ghost, .obrys) { color: var(--akcent); box-shadow: inset 0 0 0 var(--w-m) var(--akcent); }
+.pill.akcent:is(.ghost, .obrys) { color: var(--akcent-ink); box-shadow: inset 0 0 0 var(--w-m) var(--akcent); }
 .pill.akcent:is(.plocha, .zeslaba) { background: var(--akcent-tich); color: var(--akcent-tich-tuz); }
-.pill.akcent:not(.solid):not(.stin):not(.ghost):not(.obrys):not(.plocha):not(.zeslaba) { color: var(--akcent); }
+.pill.akcent:not(.solid):not(.stin):not(.ghost):not(.obrys):not(.plocha):not(.zeslaba) { color: var(--akcent-ink); }
 
 .pill.uspech.solid { background: var(--uspech); color: var(--akcent-tuz); }
 .pill.uspech:is(.plocha, .zeslaba) { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
 .pill.uspech:is(.ghost, .obrys) { color: var(--uspech-tich-tuz); box-shadow: inset 0 0 0 var(--w-m) var(--uspech); }
 
-.pill.varovani.solid { background: var(--varovani); color: #000000; }
+.pill.varovani.solid { background: var(--varovani); color: var(--akcent-tuz); }
 .pill.varovani:is(.plocha, .zeslaba) { background: var(--varovani-tich); color: var(--varovani-tich-tuz); }
 .pill.varovani:is(.ghost, .obrys) { color: var(--varovani-tich-tuz); box-shadow: inset 0 0 0 var(--w-m) var(--varovani); }
 
-.pill.pozor.solid { background: var(--pozor); color: #ffffff; }
+.pill.pozor.solid { background: var(--pozor); color: var(--akcent-tuz); }
 .pill.pozor:is(.plocha, .zeslaba) { background: var(--pozor-tich); color: var(--pozor-tich-tuz); }
 .pill.pozor:is(.ghost, .obrys) { color: var(--pozor-tich-tuz); box-shadow: inset 0 0 0 var(--w-m) var(--pozor); }
 
@@ -4542,17 +4538,17 @@ body:is(.skin-den,.skin-noc) .skupina { background: var(--panel-a); }
    context"), a tři pecky jsou nejmenší tvar, který takový přechod
    unese: krajní dvě se protáhnou v příčky a zkříží, prostřední zmizí.
 
-   ROZTEČ 8 BODŮ vychází z plodu: v celé papáji (preview/logo.svg) leží
-   pecky na 46, 57 a 68 v soustavě 96 bodů, tedy po jedenácti z
-   devadesáti šesti. Tvář má 44 bodů, jedenáct z devadesáti šesti je
-   z ní 5,04, jenže pecka sama má 5 bodů, takže by se okraje dotýkaly.
-   Osmička je nejbližší krok, který drží mezeru rovnou průměru, a je
-   to zároveň hustotní hodnota systému.
+   ROZTEČ 8 BODŮ. Pecka má průměr 5 bodů (--pecka-r 2,5 na poloměr),
+   takže rozteč 5 by dala okraje přesně na sebe. Šest by mezi nimi
+   nechalo jediný bod, což je málo; osmička nechá tři body volna.
+   Je to zároveň první krok stupnice mezer (--s1, žebřík 8, 16, 24,
+   40, 48, 72). Původně tato rozteč vyšla z obrysu plodu, který
+   v repu od 2. října 2026 není; číslo 8 se tím nezměnilo, drží ho
+   geometrie pecky.
 
    BARVA JE AKCENT, NE TUŠ. Tuš by ve Dni na světlém skle zmizela a
-   v Noci by z pecek zbyly tři díry; oranžová drží na obojím a je to
-   táž barva, jakou má plod na zavaděči, takže značka nemění rodinu,
-   jen podrobnost. */
+   v Noci by z pecek zbyly tři díry; oranžová drží na obojím, takže
+   značka nemění rodinu, jen podrobnost. */
 .medallion .face {
   --pecka-r: 2.5px;
 }
@@ -5882,7 +5878,7 @@ body:is(.skin-den,.skin-noc) {
      CO SE TÍM ZÍSKALO. Tmavší zem zvedá kontrast VŠEHO tmavého, co na
      ní leží: plná tuš, obrys ovladače, rýha i vlasová linka plátu.
      Bílá plocha přestává být barvou pozadí a stává se předmětem. */
-  --sk-zem: #d8dce5;
+  --sk-zem: var(--neu-bg);
 
   /* ZRNO. SVG feTurbulence jako data: URI, dlaždice 180 na 180 bodů.
 
@@ -5959,7 +5955,7 @@ body:is(.skin-den,.skin-noc) {
      hlubší spád už není potřeba a jen by ubíral rezervu potlačené tuši. */
   --sk-zem-lesk:
     var(--sk-zrno),
-    radial-gradient(112% 74% at 10% -14%, #dce0e8 0%, rgba(220, 224, 232, 0.55) 26%, rgba(220, 224, 232, 0) 64%),
+    radial-gradient(112% 74% at 10% -14%, var(--neu-top) 0%, color-mix(in srgb, var(--neu-top) 55%, transparent) 26%, transparent 64%),
     radial-gradient(132% 104% at 92% 118%, rgba(17, 24, 39, 0.07) 0%, rgba(17, 24, 39, 0.025) 44%, rgba(17, 24, 39, 0) 72%);
 
   /* PLÁT: NESOUCÍ DESKA. Karta, papír, skupina, seznam, statistika.
@@ -5976,10 +5972,10 @@ body:is(.skin-den,.skin-noc) {
      nesou ji fazeta a vrh v receptu --sk-1 (zkosení inset 0 1px 0
      bílé nahoře, inset 0 -1px 0 tmavé dole, vlasová linka
      inset 0 0 0 1px), a ty se nehnuly. */
-  --sk-plocha: linear-gradient(145deg, #ffffff 0%, #fcfdff 52%, #f7f9fc 100%);
+  --sk-plocha: linear-gradient(145deg, var(--neu-top) 0%, var(--neu-povrch) 52%, var(--neu-povrch) 100%);
   /* Plná barva plátu pro chvíli, kdy se přechod nevykreslí (tisk,
      forced-colors, snímek bez obrázků). Je to prostředek spádu. */
-  --sk-plocha-barva: #fcfdff;
+  --sk-plocha-barva: var(--neu-povrch);
 
   /* DESKA PEVNÉHO CHROMU. Lišta, bok na stole, materiál, plachta.
 
@@ -6013,12 +6009,12 @@ body:is(.skin-den,.skin-noc) {
      6,30:1 a --ink-2 (0,72 černé) 7,72:1, obojí nad laťkou 4,5:1.
      Přechod jde pod 145 stupni jako u --sk-plocha, světlo vlevo
      nahoře. */
-  --sk-plat: linear-gradient(145deg, #dee2ea 0%, #d9dde6 54%, #d4d8e1 100%);
+  --sk-plat: linear-gradient(145deg, var(--neu-bottom) 0%, var(--neu-well) 54%, var(--neu-well) 100%);
   /* Plná barva desky, když se přechod nevykreslí. Sází se jí
      background-color lišty, materiálu a plachty (oddíl PLOVOUCÍ
      CHROME níž); do vlny 15 tam stálo --panel-a, tedy bílá, a bez
      přechodu z toho byla bílá lišta pod bílými kartami. */
-  --sk-plat-barva: #d9dde6;
+  --sk-plat-barva: var(--neu-bottom);
 
   /* LIST: LEHKÁ PLOCHA NA PLÁTU. Řádek seznamu, položka, hlavička
      karty, statistická buňka, tedy věc, která má být od plátu k
@@ -6042,8 +6038,8 @@ body:is(.skin-den,.skin-noc) {
   --sk-list:
     linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0px, rgba(255, 255, 255, 0) 1px),
     linear-gradient(0deg, rgba(17, 24, 39, 0.07) 0px, rgba(17, 24, 39, 0) 1px),
-    linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
-  --sk-list-barva: #f9fbfd;
+    linear-gradient(180deg, var(--neu-top) 0%, var(--neu-povrch) 100%);
+  --sk-list-barva: var(--neu-povrch);
 
   /* STUDNA: ZAPUŠTĚNÁ PLOCHA. Graf, vstupní pole, pás postupu, dráha
      přepínače. Opak plátu: světlo shora znamená, že se stíní HORNÍ
@@ -6068,8 +6064,8 @@ body:is(.skin-den,.skin-noc) {
      STUDNA SE KRESLÍ JEN V PLÁTU, NIKDY NA ZEMI. Jas zemi je 0,714
      a vršek studny 0,656, takže studna na zemi drží 1,08:1, tedy zase
      nic. Kdo chce zapustit graf, musí mu nejdřív dát plát pod ním. */
-  --sk-studna: linear-gradient(180deg, #cfd4de 0%, #d8dce5 54%, #e0e4ec 100%);
-  --sk-studna-barva: #d8dce5;
+  --sk-studna: linear-gradient(180deg, var(--neu-well) 0%, var(--neu-bg) 54%, var(--neu-bottom) 100%);
+  --sk-studna-barva: var(--neu-well);
 
   /* KLÁVESA: NEJVYŠŠÍ PATRO. Tlačítko, pilulka, medailon, dlaždice.
      Ostřejší horní hrana než plát a měkčí spodek, aby palec viděl,
@@ -6091,8 +6087,8 @@ body:is(.skin-den,.skin-noc) {
      DO plátu místo aby se od oka vzdálila. */
   --sk-klavesa:
     linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0px, rgba(255, 255, 255, 0.12) 10px, rgba(255, 255, 255, 0) 16px),
-    linear-gradient(145deg, #ffffff 0%, #f5f7fa 54%, #eef1f6 100%);
-  --sk-klavesa-barva: #f5f7fa;
+    linear-gradient(145deg, var(--neu-top) 0%, var(--neu-povrch) 54%, var(--neu-bottom) 100%);
+  --sk-klavesa-barva: var(--neu-povrch);
 
   /* SVIT ZAMĚŘENÍ. Přeneseno z bklit: měkký akcentový svit místo
      tvrdého obrysu.
@@ -6110,7 +6106,7 @@ body:is(.skin-den,.skin-noc) {
      tedy 6,28:1 proti zemi, 6,05:1 proti desce a 8,18:1 proti spodku
      karty, všude nad laťkou netextového kontrastu 3:1 (vkus T5,
      WCAG 1.4.11). Zdroj: bklit (měkký akcentový svit u zaměření). */
-  --sk-svit: rgba(13, 71, 161, 0.25);
+  --sk-svit: color-mix(in srgb, var(--neu-akcent) 25%, transparent);
   /* PRSTENEC KNIHOVNY SE PŘEPOČÍTÁVÁ TADY. knihovna.css dává
      --prstenec: var(--akcent) v :root, a vlastní vlastnost se
      dosazuje tam, kde je zapsaná, ne tam, kde se čte: prstenec tedy
@@ -6118,7 +6114,7 @@ body:is(.skin-den,.skin-noc) {
      zaostřené pole: outline rgb(25,118,210), tedy #1976d2, 3,71:1
      proti zemi, kdežto akcent kůže #1565c0 drží 4,64:1). Zápis na
      body:is(.skin-den,.skin-noc) ho dosadí znovu, už z blue 800. Totéž v Noci níž. */
-  --prstenec: var(--akcent);
+  --prstenec: var(--neu-focus);
 
   /* VYFRÉZOVANÁ RÝHA. Dvě barvy pro dělicí linku .rule.
 
@@ -6128,15 +6124,15 @@ body:is(.skin-den,.skin-noc) {
      takže rozpočet receptů se nehne. 0,14 místo 0,12: rýha má stěnu,
      ne šeď, a o dvě setiny výš je to poznat, aniž by linka začala
      dělit obsah natvrdo. */
-  --sk-ryha-tmava: rgba(17, 24, 39, 0.14);
-  --sk-ryha-svetla: rgba(255, 255, 255, 0.92);
+  --sk-ryha-tmava: var(--neu-stin-46);
+  --sk-ryha-svetla: var(--neu-stin-svetly);
   /* Ovladač je klávesa bez vrchního lesku (lesk si komponenty sázejí
      samy přes --sk-lesk, aby ho barevné tlačítko dostalo jiný, viz
      --sk-lesk-barva níž). Spodek jde ve vlně 15 z #f1f3f7 na #eef1f6,
      tedy o 0,02 jasu níž, aby klávesa držela proti bílému plátu
      1,13:1 místo 1,11:1. */
-  --sk-ovladac: linear-gradient(145deg, #ffffff 0%, #eef1f6 100%);
-  --sk-ovladac-najeti: linear-gradient(145deg, #ffffff 0%, #e4e8ef 100%);
+  --sk-ovladac: linear-gradient(145deg, var(--neu-top) 0%, var(--neu-bottom) 100%);
+  --sk-ovladac-najeti: linear-gradient(145deg, var(--neu-top) 0%, var(--neu-well) 100%);
   /* RÁM A LÍC. Vlna 18 (4. září), K1. Do té doby ležely --sk-ram,
      --sk-ram-v, --sk-ram-w a --sk-lic "dočasně" v knihovna.css (řádky
      4804 až 4839) s komentářem, že patří sem; teď je definuje etalon
@@ -6177,19 +6173,19 @@ body:is(.skin-den,.skin-noc) {
      Líc plátu je táž myšlenka o stupeň tišeji: od spodku plátu #f7f9fc
      k bílé, tedy 1,04:1 v sobě, aby se pod textem nepral se spádem
      145 stupňů, který nese --sk-plocha. */
-  --sk-lic: linear-gradient(to top, #f2f5f9 0%, #ffffff 100%);
-  --sk-lic-plat: linear-gradient(to top, #f7f9fc 0%, #ffffff 100%);
+  --sk-lic: linear-gradient(to top, var(--neu-bottom) 0%, var(--neu-top) 100%);
+  --sk-lic-plat: linear-gradient(to top, var(--neu-povrch) 0%, var(--neu-top) 100%);
   /* Vryp vstupního pole je STUDNA v malém: tmavá horní stěna, světlé
      dno. Ve vlně 15 o stupeň hloub (#e5e8ee na #dfe3eb), aby pole na
      bílém plátu drželo 1,31:1 místo 1,25:1; hloubka pole musí zůstat
      nad hloubkou listu (1,08:1), jinak se pole a řádek pletou. */
-  --sk-vryp-plocha: linear-gradient(180deg, #dfe3eb 0%, #eff2f7 100%);
+  --sk-vryp-plocha: linear-gradient(180deg, var(--neu-well) 0%, var(--neu-bottom) 100%);
   /* Mělký vryp pro drobné kruhy (zaškrtávátko, rádio). Hluboký vryp
      v kruhu o dvaceti bodech ztmavne tak, že prázdné políčko vypadá
      zaškrtnuté: naměřeno na 20 bodech, horní třetina kruhu klesla
      s --sk-vryp-plocha na jas 0,74, kdežto tady zůstává na 0,93. Mělčí
      výplň, týž recept stínu. */
-  --sk-vryp-mala: linear-gradient(180deg, #f0f2f6 0%, #ffffff 100%);
+  --sk-vryp-mala: linear-gradient(180deg, var(--neu-povrch) 0%, var(--neu-top) 100%);
   --sk-lesk: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 54%);
   /* LESK PŘES BARVU SE MĚŘÍ V BODECH, NE V PROCENTECH, A JE TO
      KONTRASTNÍ ROZHODNUTÍ. Procentní lesk (0.30 bílé nahoře, do nuly
@@ -6289,7 +6285,7 @@ body:is(.skin-den,.skin-noc) {
      #eff1f5 a 3,19:1 proti dráze samé, všechno nad 3:1. Linka --rule-d
      (0,12) na téže dráze měří jen 1,63:1 a 1,45:1, takže pro zoubky
      nestačí; kresby.js má u budíku brát --sk-hrana, viz hlášení. */
-  --sk-plocha-tmava: #dfe3e9;
+  --sk-plocha-tmava: var(--neu-well);
 
   /* PŘEPSANÉ TOKENY APPKY. Mění se povrch, ne role. Každý token si
      nechává svůj význam ze žebříku ploch (plocha 1 nejvýš, 4 nejníž),
@@ -6302,19 +6298,19 @@ body:is(.skin-den,.skin-noc) {
      zůstávají tytéž, jen se soustava opře o tmavší nulu; kdyby se
      posunula jen zem, byly by --plocha-3 a --plocha-4 světlejší než
      podklad, na kterém stojí, a hierarchie by se převrátila. */
-  --page: #d8dce5;
-  --panel-a: #ffffff;
-  --panel-b: #eef1f6;
-  --plocha-1: #ffffff;
-  --plocha-2: #eaeef4;
-  --plocha-3: #e2e6ee;
-  --plocha-4: #d4d8e1;
-  --surf-a: #f7f9fc;
-  --surf-b: #e9edf3;
-  --well-a: #dfe3eb;
-  --well-b: #eff2f7;
-  --rule-d: rgba(17, 24, 39, 0.12);
-  --material: #ffffff;
+  --page: var(--neu-bg);
+  --panel-a: var(--neu-povrch);
+  --panel-b: var(--neu-bottom);
+  --plocha-1: var(--neu-top);
+  --plocha-2: var(--neu-povrch);
+  --plocha-3: var(--neu-bottom);
+  --plocha-4: var(--neu-well);
+  --surf-a: var(--neu-povrch);
+  --surf-b: var(--neu-bottom);
+  --well-a: var(--neu-well);
+  --well-b: var(--neu-bottom);
+  --rule-d: var(--neu-stin-30);
+  --material: var(--neu-top);
   --obsah-plna: transparent;
 
   /* AKCENT JDE O STUPEŇ TMAVŠÍ A JE TO MĚŘENÍ, NE VKUS. Blue 700
@@ -6352,14 +6348,14 @@ body:is(.skin-den,.skin-noc) {
      do vlny 15 stálo jako --akcent-tmava. Bílá tuš na plném tlačítku
      si polepší z 5,75:1 na 8,63:1.
 
-     NAJETÍ MUSELO DÁL. --akcent-tmava je barva plného tlačítka pod
-     kurzorem a musí být tmavší než klid, jinak najetí není vidět.
-     #08306b (jas 0,032) drží proti #0d47a1 poměr 1,48:1, tedy tolik
-     co dřív dvojice blue 800 a blue 900 (1,51:1), a bílá tuš na něm
-     měří 12,76:1. Je to jediná nová hodnota v téhle stupnici a stojí
-     tu proto, že MUI blue pod 900 už žádný stupeň nemá. */
-  --akcent: #0d47a1;
-  --akcent-tmava: #08306b;
+     PALETA MÁ DVA TONY, NE STUPNICI. --akcent je vypeln a --akcent-tmava
+     bere stejnou vypeln, protoze tyrkysova #0e7c86 ma proti zemi jen
+     4,39:1 a dalsi odstin dolu by byl pod latkou 4,5:1 pro text. Text
+     na vypelni nese --akcent-tuz (bila, 4,95:1) a text na ploche
+     --akcent-ink (#0b6a74, 5,60:1). Hodnoty i jejich mereni jsou
+     v preview/neu.css:32 az :40, tady se jen neopakuji. */
+  --akcent: var(--neu-akcent);
+  --akcent-tmava: var(--neu-akcent);
 
   /* POTLAČENÁ TUŠ O ŠEST SETIN VÝŠ, ZE STEJNÉHO DŮVODU. Krytí 0.6
      bylo počítané proti bílé (5,74:1); proti zemi #e4e7ec dává 5,37:1
@@ -6625,7 +6621,7 @@ body:is(.skin-den,.skin-noc) .skin-noc {
      --ink-3 (bílá 0,6) na zemi měří 7,18:1 místo 6,97:1 v nejtmavším
      bodě a 6,71:1 místo 6,35:1 v nejsvětlejším (vykreslené body,
      Home 402 a Settings 1440). */
-  --sk-zem: #0f1114;
+  --sk-zem: var(--neu-bg);
   /* Týž spád do stínu v protějším rohu jako ve Dni výš, tedy táž
      motivace (D2), jen na grafitu. Do 1. září nesl kužel 126% 82% at
      16% -8% z #23262c a spád rgba(0,0,0,0.20) do 58%; na 402 bodech
@@ -6653,7 +6649,7 @@ body:is(.skin-den,.skin-noc) .skin-noc {
      a 6,71:1 v nejsvětlejším, dřív 6,97:1 a 6,35:1, tedy oboje nahoru. */
   --sk-zem-lesk:
     var(--sk-zrno),
-    radial-gradient(112% 74% at 10% -14%, #1b1f25 0%, rgba(27, 31, 37, 0.55) 26%, rgba(27, 31, 37, 0) 64%),
+    radial-gradient(112% 74% at 10% -14%, var(--neu-top) 0%, color-mix(in srgb, var(--neu-top) 55%, transparent) 26%, transparent 64%),
     radial-gradient(132% 104% at 92% 118%, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.12) 44%, rgba(0, 0, 0, 0) 72%);
 
   /* NOČNÍ ŽEBŘÍK. Vlna 17, 3. září. Týž tvar jako ve Dni (dva vnější
@@ -6733,8 +6729,8 @@ body:is(.skin-den,.skin-noc) .skin-noc {
   /* PLÁT V NOCI. Spád zkrácený, viz --sk-zem výš: od #3a3f48 (0,0493)
      k #2f343b (0,0338), tedy karta má sama v sobě poměr 1,19 místo
      1,79. Proti zemi drží nahoře 1,79:1 a dole 1,51:1. */
-  --sk-plocha: linear-gradient(145deg, #3a3f48 0%, #353a42 54%, #2f343b 100%);
-  --sk-plocha-barva: #353a42;
+  --sk-plocha: linear-gradient(145deg, var(--neu-top) 0%, var(--neu-povrch) 54%, var(--neu-povrch) 100%);
+  --sk-plocha-barva: var(--neu-povrch);
   /* LIST V NOCI. Světlo je pořád shora, jen odlesk je slabší (bílá
      0,10 místo 0,95, jinak by na grafitu svítil jako neon) a spodní
      proužek je černý 0,30 místo břidlicového 0,07, protože na tmavém
@@ -6743,16 +6739,16 @@ body:is(.skin-den,.skin-noc) .skin-noc {
   --sk-list:
     linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0px, rgba(255, 255, 255, 0) 1px),
     linear-gradient(0deg, rgba(0, 0, 0, 0.30) 0px, rgba(0, 0, 0, 0) 1px),
-    linear-gradient(180deg, #3e434c 0%, #33383f 100%);
-  --sk-list-barva: #383d45;
+    linear-gradient(180deg, var(--neu-top) 0%, var(--neu-povrch) 100%);
+  --sk-list-barva: var(--neu-povrch);
   /* STUDNA V NOCI. Tmavá nahoře, světlejší dole jako ve Dni, jen o
      patro níž: vršek #191d23 (0,0121) drží proti vršku plátu 1,60:1
      a proti jeho spodku 1,37:1, dno #262b32 (0,0231) proti vršku plátu
      1,35:1. Studna je tmavší než zem (0,0055 az 0,0135), takže i v Noci
      platí, že se kreslí jen v plátu: na zemi by dno měřilo 1,31:1
      obráceně, tedy studna by na zemi vypadala jako vyvýšenina. */
-  --sk-studna: linear-gradient(180deg, #191d23 0%, #1f242a 54%, #262b32 100%);
-  --sk-studna-barva: #1f242a;
+  --sk-studna: linear-gradient(180deg, var(--neu-well) 0%, var(--neu-bottom) 54%, var(--neu-bg) 100%);
+  --sk-studna-barva: var(--neu-bottom);
   /* KLÁVESA V NOCI. Vrchní lesk 0,16 bílé (na grafitu stačí šestina
      toho, co na bílé, aby hrana byla natočená ke světlu), výplň
      o stupeň nad plátem.
@@ -6768,8 +6764,8 @@ body:is(.skin-den,.skin-noc) .skin-noc {
      a laťka 4,5:1 zůstává s rezervou; na vršku #4e545e 7,6:1. */
   --sk-klavesa:
     linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0px, rgba(255, 255, 255, 0.04) 10px, rgba(255, 255, 255, 0) 16px),
-    linear-gradient(145deg, #4e545e 0%, #454b56 54%, #3a3f48 100%);
-  --sk-klavesa-barva: #454b56;
+    linear-gradient(145deg, var(--neu-top) 0%, var(--neu-povrch) 54%, var(--neu-bottom) 100%);
+  --sk-klavesa-barva: var(--neu-top);
   /* Deska chromu (lišta, materiál, plachta) o stupeň TMAVŠÍ než karta
      a o stupeň světlejší než zem, tedy stejné pořadí jako ve Dni.
      Do vlny 15 byla světlejší než karta a spouštěč účtu na ní měřil
@@ -6777,13 +6773,13 @@ body:is(.skin-den,.skin-noc) .skin-noc {
      1,17:1 (lišta se od země odlepí i bez stínu) a proti spodku karty
      #2f343b 1,29:1, tedy karta na liště je vidět. --ink-3 na
      nejtmavším konci desky #15181d dává 7,03:1, nad 4,5:1. */
-  --sk-plat: linear-gradient(145deg, #1d2127 0%, #191d22 54%, #15181d 100%);
-  --sk-plat-barva: #191d22;
+  --sk-plat: linear-gradient(145deg, var(--neu-bottom) 0%, var(--neu-bg) 54%, var(--neu-well) 100%);
+  --sk-plat-barva: var(--neu-bottom);
   /* Prstenec zaostření z nočního akcentu #90caf9 (13,23:1 proti nové
      zemi), krytí 0,25 na desce dává 1,78:1 proti kartě; sám by
      neprošel, ale nese ho ještě obrys 1px plný akcent (Den výš, bklit). */
-  --sk-svit: rgba(144, 202, 249, 0.25);
-  --prstenec: var(--akcent);
+  --sk-svit: color-mix(in srgb, var(--neu-akcent) 25%, transparent);
+  --prstenec: var(--neu-focus);
   /* Rýha linky .rule: stín 0,5 černé a pod ním odlesk 0,12 bílé.
      Na kartě #2a2d33 dává stín rgb(21,22,25) 1,80:1 a odlesk
      rgb(56,59,64) 1,33:1; linka je tak vidět z obou stran, přesně jako
@@ -6792,8 +6788,8 @@ body:is(.skin-den,.skin-noc) .skin-noc {
   --sk-ryha-svetla: rgba(255, 255, 255, 0.12);
   /* Ovladač jde s klávesou o stupeň výš (K4): vršek #4e545e místo
      #434952, spodek #3a3f48 místo #31363f; najetí o krok nad tím. */
-  --sk-ovladac: linear-gradient(145deg, #4e545e 0%, #3a3f48 100%);
-  --sk-ovladac-najeti: linear-gradient(145deg, #575d67 0%, #434952 100%);
+  --sk-ovladac: linear-gradient(145deg, var(--neu-top) 0%, var(--neu-bottom) 100%);
+  --sk-ovladac-najeti: linear-gradient(145deg, var(--neu-top) 0%, var(--neu-povrch) 100%);
   /* RÁM A LÍC V NOCI (K1, viz Den výš). Tmavá polovina rámu ovladače
      jde na čerň 0,62, protože břidlice #111827 je světlejší než noční
      plast #353a42 a rám by hranu rozsvítil místo ztmavit; světlá jde
@@ -6808,10 +6804,10 @@ body:is(.skin-den,.skin-noc) .skin-noc {
   --sk-ram: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.62));
   --sk-ram-v: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), rgba(255, 255, 255, 0.10));
   --sk-ram-plat: linear-gradient(to bottom, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0.55));
-  --sk-lic: linear-gradient(to top, #2e333b 0%, #454b56 100%);
-  --sk-lic-plat: linear-gradient(to top, #2f343b 0%, #3a3f48 100%);
-  --sk-vryp-plocha: linear-gradient(180deg, #111419 0%, #1e2228 100%);
-  --sk-vryp-mala: linear-gradient(180deg, #171a1f 0%, #2f343b 100%);
+  --sk-lic: linear-gradient(to top, var(--neu-bottom) 0%, var(--neu-top) 100%);
+  --sk-lic-plat: linear-gradient(to top, var(--neu-bg) 0%, var(--neu-bottom) 100%);
+  --sk-vryp-plocha: linear-gradient(180deg, var(--neu-well) 0%, var(--neu-bottom) 100%);
+  --sk-vryp-mala: linear-gradient(180deg, var(--neu-bg) 0%, var(--neu-bottom) 100%);
   --sk-lesk: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 54%);
   --sk-lesk-barva: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.22) 100%);
   /* V NOCI NESE HRANU SVĚTLO, NE STÍN. Černá na grafitu nemá čím
@@ -6844,21 +6840,21 @@ body:is(.skin-den,.skin-noc) .skin-noc {
      spodku měřila 1,26:1 a proti novému vršku 1,71:1; s #1c2026 je to
      1,29:1 a 1,74:1, tedy dráha zůstane pod kartou i pod novou zemí
      (proti #0f1114 1,17:1). Aktivní zoubek #90caf9 proti dráze 12,3:1. */
-  --sk-plocha-tmava: #1c2026;
+  --sk-plocha-tmava: var(--neu-well);
 
-  --page: #0f1114;
-  --panel-a: #353a42;
-  --panel-b: #2b2f36;
-  --plocha-1: #353a42;
-  --plocha-2: #2b2f36;
-  --plocha-3: #22262c;
-  --plocha-4: #434952;
-  --surf-a: #383d45;
-  --surf-b: #2d323a;
-  --well-a: #14171c;
-  --well-b: #22262c;
-  --rule-d: rgba(255, 255, 255, 0.14);
-  --material: #353a42;
+  --page: var(--neu-bg);
+  --panel-a: var(--neu-povrch);
+  --panel-b: var(--neu-bottom);
+  --plocha-1: var(--neu-top);
+  --plocha-2: var(--neu-povrch);
+  --plocha-3: var(--neu-bottom);
+  --plocha-4: var(--neu-well);
+  --surf-a: var(--neu-top);
+  --surf-b: var(--neu-bottom);
+  --well-a: var(--neu-well);
+  --well-b: var(--neu-bg);
+  --rule-d: var(--neu-stin-30);
+  --material: var(--neu-top);
 
   /* TUŠ A AKCENT SE V NOCI VRACEJÍ K NOČNÍM HODNOTÁM. Blok pro Den výš
      sráží --ink-3 na 0.66 ČERNÉ a akcent na blue 800, protože tam se
@@ -6871,10 +6867,10 @@ body:is(.skin-den,.skin-noc) .skin-noc {
      čerň, takže bílá s krytím 0.55 na něm dává 5,28:1 a s 0.60 dává
      6,00:1. Je to tentýž krok o šest setin jako ve Dni a ze stejného
      důvodu, jen opačným směrem. */
-  --ink-3: rgba(255, 255, 255, 0.6);
-  --ink-3-surf: rgba(255, 255, 255, 0.6);
-  --akcent: #90caf9;
-  --akcent-tmava: #bbdefb;
+  --ink-3: var(--neu-ink-3);
+  --ink-3-surf: var(--neu-ink-3);
+  --akcent: var(--neu-akcent);
+  --akcent-tmava: var(--neu-akcent);
 
   /* STAV ŘÁDKU JE V NOCI NA PLASTU PROHLUBEŇ, NE SVĚTLO. body:is(.skin-den,.skin-noc)
 
@@ -8067,7 +8063,7 @@ body:not(.plochy) .q-hvezda.plna { color: var(--varovani-tich-tuz); }
    v místě, kde popisek leží (horní třetina, #2f333a z --sk-plat je
    uprostřed mezi #33373e a #2a2e34): rozdíl 1,04:1 na obě strany. */
 body:is(.skin-den,.skin-noc).skin-noc .q-pole .q-pole-popisek,
-body:is(.skin-den,.skin-noc) .skin-noc .q-pole .q-pole-popisek { background: #2f333a; }
+body:is(.skin-den,.skin-noc) .skin-noc .q-pole .q-pole-popisek { background: var(--neu-bottom); }
 
 /* VAROVNÉ HLÁŠENÍ V NOCI JE TÓN, NE PLOCHA (kolo 3, nález kritika
    telefonu N14, střední). Knihovna sází .q-alert.varovani na
@@ -8516,7 +8512,7 @@ body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-pole.je-zaostreno .q-pol
    jméno #bbdefb, 13:1 na zemi #15171b. Podtržení nese odkaz i bez
    barvy (vkus T5, WCAG 1.4.1: barva není jediný nositel). */
 body:is(.skin-den,.skin-noc) a.q-odkaz:not(.tichy) {
-  color: var(--akcent-tmava);
+  color: var(--akcent-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -8624,7 +8620,7 @@ body:is(.skin-den,.skin-noc) .q-vypinac:not([aria-checked="true"]) {
   outline-offset: -1px;
 }
 body:is(.skin-den,.skin-noc):not(.skin-noc) .q-vypinac:not([aria-checked="true"]) {
-  background-image: linear-gradient(180deg, #d3d7de 0%, #e0e3e9 100%);
+  background-image: linear-gradient(180deg, var(--neu-bottom) 0%, var(--neu-well) 100%);
 }
 
 /* ŠTÍTEK V PLOŠE BEZ VLASTNÍHO VRHU (nález 4, nízký; vkus V3, doktrína
@@ -9391,7 +9387,7 @@ body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
   border: var(--w-m) solid var(--rule-d);
   color: var(--ink);
 }
-.q-btn.obrys.akcent { border-color: var(--akcent); color: var(--akcent); }
+.q-btn.obrys.akcent { border-color: var(--akcent); color: var(--akcent-ink); }
 .q-btn.obrys.uspech { border-color: var(--uspech); color: var(--uspech-tich-tuz); }
 .q-btn.obrys.varovani { border-color: var(--varovani); color: var(--varovani-tich-tuz); }
 .q-btn.obrys.pozor { border-color: var(--pozor); color: var(--pozor-tich-tuz); }
@@ -9401,7 +9397,7 @@ body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
    8 bodů (Button.js:158, padding '6px 8px'), protože bez plochy nemá
    co odsazovat od hrany; nejmenší šířka zůstává. */
 .q-btn.holy { padding: 6px 8px; min-width: 0; }
-.q-btn.holy.akcent { color: var(--akcent); }
+.q-btn.holy.akcent { color: var(--akcent-ink); }
 .q-btn.holy.uspech { color: var(--uspech-tich-tuz); }
 .q-btn.holy.varovani { color: var(--varovani-tich-tuz); }
 .q-btn.holy.pozor { color: var(--pozor-tich-tuz); }
@@ -9426,7 +9422,7 @@ body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
   border: var(--w-m) solid var(--rule-d);
   background: var(--plocha-2);
 }
-.q-btn.tlumeny.akcent { color: var(--akcent); }
+.q-btn.tlumeny.akcent { color: var(--akcent-ink); }
 .q-btn.tlumeny.uspech { color: var(--uspech-tich-tuz); }
 .q-btn.tlumeny.varovani { color: var(--varovani-tich-tuz); }
 .q-btn.tlumeny.pozor { color: var(--pozor-tich-tuz); }
@@ -9440,7 +9436,7 @@ body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
   color: var(--ink);
 }
 .q-btn.duch.je-najeti { background: var(--ink); color: var(--plocha-1); }
-.q-btn.duch.akcent { border-color: var(--akcent); color: var(--akcent); }
+.q-btn.duch.akcent { border-color: var(--akcent); color: var(--akcent-ink); }
 .q-btn.duch.akcent.je-najeti { background: var(--akcent); color: var(--akcent-tuz); }
 .q-btn.duch.uspech { border-color: var(--uspech); color: var(--uspech-tich-tuz); }
 .q-btn.duch.uspech.je-najeti { background: var(--uspech); color: var(--uspech-tuz); }
@@ -9592,7 +9588,7 @@ body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
    v barvě tuše; MUI si na to bere currentColor, tady je to token, aby
    se barva stavu nesla i do linky. */
 .q-chip.obrys { background: none; border: var(--w-s) solid var(--rule-d); padding: 0 11px; }
-.q-chip.obrys.akcent { border-color: var(--akcent); color: var(--akcent); }
+.q-chip.obrys.akcent { border-color: var(--akcent); color: var(--akcent-ink); }
 .q-chip.obrys.uspech { border-color: var(--uspech); color: var(--uspech-tich-tuz); }
 .q-chip.obrys.varovani { border-color: var(--varovani); color: var(--varovani-tich-tuz); }
 .q-chip.obrys.pozor { border-color: var(--pozor); color: var(--pozor-tich-tuz); }
@@ -10948,7 +10944,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
 .q-pole:focus-within .q-pole-popisek, .q-pole.je-zaostreno .q-pole-popisek {
   transform: translate(0, -25.5px) scale(0.75);
   background: var(--pole-podklad);
-  color: var(--akcent);
+  color: var(--akcent-ink);
 }
 /* Zaplněné, ale nezaostřené pole má popisek tuší, ne akcentem: akcent
    znamená tady se právě píše, ne tady něco stojí. Pravidlo výš je
@@ -11503,7 +11499,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
    ButtonBorder`, tedy vykreslený reliéf, který v tomhle souboru žádný
    textový ovladač nenese. Reset je stejný jako u sazby: jmenovitý,
    u vlastního pravidla, ne v globálním resetu. */
-.q-odkaz { color: var(--akcent); text-decoration: none; cursor: pointer; font: inherit; background: none; border: 0; }
+.q-odkaz { color: var(--akcent-ink); text-decoration: none; cursor: pointer; font: inherit; background: none; border: 0; }
 .q-odkaz.je-najeti { text-decoration: underline; }
 .q-odkaz.tichy { color: var(--ink-2); }
 .q-odkaz.tichy.je-najeti { color: var(--ink); }
@@ -11838,7 +11834,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
    blíž než k čemukoliv jinému. Poměr pod laťkou je tady zpráva, že
    ty dva prvky jsou jedna věc, ne že jsou nalepené. */
 .q-kombo-plocha { margin-top: 4px; }
-.q-kombo-polozka .znak { flex: none; display: flex; color: var(--akcent); opacity: 0; transition: opacity var(--t-stav) var(--ease-inout); }
+.q-kombo-polozka .znak { flex: none; display: flex; color: var(--akcent-ink); opacity: 0; transition: opacity var(--t-stav) var(--ease-inout); }
 .q-kombo-polozka[aria-selected="true"] .znak { opacity: 1; }
 
 /* ===== KALENDÁŘ. .q-kalendar, shadcn Calendar =====
@@ -11926,7 +11922,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
   text-underline-offset: 3px;
   transition: color var(--t-stav) var(--ease-inout);
 }
-.q-vizitka-spoust.je-najeti { color: var(--akcent); }
+.q-vizitka-spoust.je-najeti { color: var(--akcent-ink); }
 .q-vizitka {
   width: 260px;
   padding: 12px;
@@ -12446,12 +12442,12 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
   .q-kombo-vstup:hover { border-color: var(--ink-3); }
   .q-den:hover { background: var(--dotek); }
   .q-den[aria-selected="true"]:hover { background: var(--akcent); }
-  .q-vizitka-spoust:hover { color: var(--akcent); }
+  .q-vizitka-spoust:hover { color: var(--akcent-ink); }
   .q-prepazka-tah:hover { background: var(--akcent); }
   .q-toggle:hover { background: var(--dotek); }
   .q-toggle[aria-pressed="true"]:hover { background: var(--vybrano); }
   .q-bocnice-polozka:hover { background: var(--dotek); }
-  .q-sbaleni-hlava:hover { color: var(--akcent); }
+  .q-sbaleni-hlava:hover { color: var(--akcent-ink); }
   /* Rodiny z vlny D4. Najetí na přepínací skupině se vztahuje jen na
      nevybranou položku: vybraná má plnou plochu a stín a podbarvení
      najetím by ji přebilo, protože tenhle blok stojí na konci souboru. */
@@ -13680,7 +13676,7 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
 .q-vicevyber-plocha [role="option"]:is(:hover, .je-najeti) { background: var(--dotek); }
 .q-vicevyber-plocha [role="option"] .znak { color: transparent; }
 .q-vicevyber-plocha [role="option"][aria-selected="true"] { background: var(--vybrano); }
-.q-vicevyber-plocha [role="option"][aria-selected="true"] .znak { color: var(--akcent); }
+.q-vicevyber-plocha [role="option"][aria-selected="true"] .znak { color: var(--akcent-ink); }
 
 /* ===== CISLO. .q-cislo =====
    Minus, hodnota, plus v jednom ramecku. Krajni tlacitka 44 na 44,
@@ -13925,7 +13921,7 @@ body:is(.skin-den,.skin-noc) .q-svih-obsah {
 .q-obsah-obal { display: flex; gap: var(--s3); }
 .q-obsah { flex: none; display: flex; flex-direction: column; border-left: 2px solid var(--plocha-3); }
 .q-obsah-odkaz { padding: 4px 0 4px 12px; font-size: var(--t5); color: var(--ink-3); margin-left: -2px; border-left: 2px solid transparent; }
-.q-obsah-odkaz[aria-current="true"] { color: var(--akcent); border-left-color: var(--akcent); font-weight: 500; }
+.q-obsah-odkaz[aria-current="true"] { color: var(--akcent-ink); border-left-color: var(--akcent); font-weight: 500; }
 .q-obsah-text { flex: 1; min-width: 0; }
 
 /* ===== ZALOZKY SVISLE. .q-tabs.svisle =====
@@ -16830,19 +16826,30 @@ body:is(.skin-den,.skin-noc) .q-naseptavac-pata {
 
    Skeuomorfní mřížka byla černobílá a stupně dělala krytím tuše
    (0,34 az 1,0) plus rytý obrys, protože samotná sytost na spodních
-   stupních nedosáhla na 3:1. Plochý návrh bere barvu: HeroUI green,
-   táž stupnice, ze které si etalon.css bere --uspech.
+   stupních nedosáhla na 3:1. Plochý návrh bere barvu: dnes odstiny
+   akcentu, tedy v Dni tyrkysove a v Noci limetkove, smerem od plochy
+   k inkoustu, a v Noci ta ctverice obracene. Prazdny den je plocha, ne
+   barva: --plocha-3 ve Dni a --plocha-2 v Noci, tedy karta a studna.
 
-   Čtyři stupně jsou HeroUI green 200, 400, 600 a 800 a v Noci táž
-   čtveřice obráceně. Prázdný den je plocha, ne barva: --plocha-3 ve
-   Dni a --plocha-2 v Noci, tedy zinc 200 a zinc 800.
+   STUPNICE SE PRESTALA ODLISOVAT OD --uspech. Drive nesla HeroUI
+   green, ktery etalon.css bere pro stav uspech; dnes nese barvu, ktera
+   v teze kuzi znamena akcent, takze pole prispevku a zeleny stav uz
+   nejsou dve ruzne barvy. To je zamer: mrizka je hustota, ne stav.
 
-   ZMĚŘENÉ KONTRASTY (WCAG, proti podkladu obrazovky):
+   KONTRASTY (WCAG, proti podkladu obrazovky, spocitane z hodnot tokenu):
 
-     Den, bílá         u0 1,27   u1 1,40   u2 1,91   u3 3,37   u4 9,59
-     Noc, černá        u0 1,41   u1 2,19   u2 6,24   u3 11,0   u4 14,96
-     krok mezi stupni  Den 1,11 / 1,36 / 1,76 / 2,85
+     Den, #eef2f3       u0 1,03   u1 1,25   u2 1,57   u3 2,38   u4 3,79
+     Noc, #0e1a1f       u0 1,68   u1 3,34   u2 4,98   u3 6,45   u4 7,65
+     krok mezi stupni  Den 1,29 / 1,26 / 1,51 / 1,59
+                       Noc 1,98 / 1,49 / 1,29 / 1,19
 
+   ROZDIL PROTI PREVSIMU STUPNI. Drive byl u4 skoro cerny (9,59:1) a
+   posledni krok 2,85, takze sousedi u3 a u4 se rozlisili plnou plochou,
+   zatimco spodni tri stupe se nerozlisily vubec. Dnes je krok mezi
+   kazdym sousedem 1,19 az 1,59, takze rozdil stupnu vychazi
+   rovnomerne a cte se i dole. Nejhlubsi stupe nesa 3,79:1; to je pod
+   latkou 4,5:1 pro text, ale zde neni co by nesl text, takze plati
+   latka 3:1 pro kresbu a nejhlubsi stupej ji plni s rezervou.
    Spodní stupně na 3:1 nedosáhnou a nedosáhne na ně ani GitHub sám
    (#ebedf0 proti #9be9a8 je 1,19:1). Není to ovládací prvek ani text,
    je to hustota v poli 371 dnů, a hranice stupňů stojí pod mřížkou
@@ -16850,18 +16857,18 @@ body:is(.skin-den,.skin-noc) .q-naseptavac-pata {
    přečíst i bez barvy. Vlasový obrys každé buňky drží hranici tam,
    kde by ji sytost sama neudržela. */
 :root, .skin-den {
-  --mrizka-0: var(--plocha-3);  /* zinc 200 */
-  --mrizka-1: #a2e9c1;          /* green 200 */
-  --mrizka-2: #45d483;          /* green 400 */
-  --mrizka-3: #12a150;          /* green 600 */
-  --mrizka-4: #095028;          /* green 800 */
+  --mrizka-0: var(--plocha-3);
+  --mrizka-1: color-mix(in srgb,var(--neu-akcent) 38%,var(--neu-povrch));
+  --mrizka-2: color-mix(in srgb,var(--neu-akcent) 65%,var(--neu-povrch));
+  --mrizka-3: var(--neu-akcent);
+  --mrizka-4: color-mix(in srgb,var(--neu-akcent) 45%,var(--neu-ink));
 }
 .skin-noc {
-  --mrizka-0: var(--plocha-2);  /* zinc 800 */
-  --mrizka-1: #095028;          /* green 800 */
-  --mrizka-2: #12a150;          /* green 600 */
-  --mrizka-3: #45d483;          /* green 400 */
-  --mrizka-4: #a2e9c1;          /* green 200 */
+  --mrizka-0: var(--plocha-2);
+  --mrizka-1: color-mix(in srgb,var(--neu-akcent) 35%,var(--neu-bg));
+  --mrizka-2: color-mix(in srgb,var(--neu-akcent) 60%,var(--neu-bg));
+  --mrizka-3: color-mix(in srgb,var(--neu-akcent) 82%,var(--neu-bg));
+  --mrizka-4: var(--neu-akcent);
 }
 
 /* ============================================================
@@ -18882,7 +18889,7 @@ body:is(.skin-den,.skin-noc).skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10);
 .kresba .pasmo.srafy { fill: url(#kresba-srafy); opacity: 1; }
 .kresba .pasmo-hrana { stroke: var(--ink); opacity: 0.35; stroke-dasharray: 4 4; }
 .kresba .pasmo-svorka { fill: var(--ink); opacity: 0.5; }
-.kresba .pasmo-popisek { fill: var(--akcent); font-size: var(--t6); font-weight: 500; }
+.kresba .pasmo-popisek { fill: var(--akcent-ink); font-size: var(--t6); font-weight: 500; }
 .kresba .srafa { stroke: var(--ink); opacity: 0.17; stroke-width: 1.5; }
 .kresba .rastr { opacity: 0.5; }
 .kresba .rastr-tecka { fill: var(--ink); opacity: 0.12; }
@@ -19090,13 +19097,13 @@ body:is(.skin-den,.skin-noc).skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10);
    HUSTOTA V KALENDÁŘI (q-den)
    bklit heatmap-cells.tsx, heatmap-colors.ts, getHeatmapContributionLevel
 
-   Sytost nese POČET událostí, tečky jejich DRUH: dvě různé věci na
-   téže buňce, proto se obojí nechává. Na stupni 3 a 4 se číslo dne
-   přepíná na --plocha-1, protože --ink na --graf-stupen-3 (#12a150)
-   měří 5,60:1, ale --plocha-1 (bílá) na témž zeleném poli jen 3,37:1;
-   na stupni 4 (#095028) je to obráceně 1,66:1 proti 9,59:1. Rozhoduje
-   tedy stupeň, ne jedno pravidlo pro obojí: stupeň 3 zůstává na tuši
-   a stupeň 4 přechází na bílou.
+   Sytost nese POCET udalosti, techky jejich DRUH: dve ruzne veci na
+   teze bunce, proto se oboji nechava. Na stupni 3 a 4 se cislo dne
+   prepina na --plocha-1, protoze --ink na --graf-stupen-3 (#0e7c86)
+   meri 3,09:1, ale --plocha-1 (bila) na temze poli jen 2,52:1;
+   na stupni 4 (#124b54) je to obracene 1,93:1 proti 4,01:1. Rozhoduje
+   tedy stufen, ne jedno pravidlo pro oboji: stufen 3 zustava na tusi
+   a stufen 4 prechazi na bilou.
    ============================================================ */
 .q-den.hustota-1 { background-color: var(--graf-stupen-1); }
 .q-den.hustota-2 { background-color: var(--graf-stupen-2); }
@@ -19104,17 +19111,19 @@ body:is(.skin-den,.skin-noc).skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10);
 .q-den.hustota-4 { background-color: var(--graf-stupen-4); }
 /* Text na sytém poli se PŘEKLÁPÍ na barvu plochy, a jen na tom stupni,
    kde to měření chce. Stupnice je v Noci obrácená, takže se obrací
-   i pravidlo. ZMĚŘENO (WCAG, text proti výplni buňky):
+   i pravidlo. SPOCITANO Z HODNOT TOKENU (WCAG, text proti výplni buňky):
 
-     Den   stupeň 1 #a2e9c1 tuš 14,0:1   stupeň 2 #45d483 tuš 9,31:1
-           stupeň 3 #12a150 tuš 5,60:1   stupeň 4 #095028 tuš 1,66:1
-                                         a bílá 9,59:1, tedy překlopit
-     Noc   stupeň 1 #095028 bílá 9,59:1  stupeň 2 #12a150 bílá 3,37:1
-           stupeň 3 #45d483 bílá 1,91:1  stupeň 4 #a2e9c1 bílá 1,24:1
+     Den   stupeň 1 #9ecacf tuš 5,87:1   stupeň 2 #60a8af tuš 4,66:1
+           stupeň 3 #0e7c86 tuš 3,09:1   stupeň 4 #124b54 tuš 1,93:1
+                                         a bílá 4,01:1, tedy překlopit
+     Noc   stupeň 1 #305a45 karta 1,98:1  stupeň 2 #488760 karta 2,96:1
+           stupeň 3 #5eaf78 karta 3,83:1  stupeň 4 #6fd08c karta 4,55:1
                                          u 2, 3 a 4 překlopit na tmavou
 
-   --plocha-1 je v obou skinech ta barva, která proti sytému konci
-   stupnice stojí: ve Dni bílá, v Noci téměř černá. */
+   PRAVIDLO SE NEMENILO, ZMENILY SE CISLA. Ve Dni se tus vyplati na
+   stupnich 1 az 3 a bila az na 4, v Noci karta na 2 az 4; to je presne
+   to, co kod vypisal drive i s jinou stupnici. Rozhodujici je vzajemny
+   pomer obou kandidatu na tomhle konkretnim poli, ne stupen sam o sobe.
 .q-den.hustota-4, .q-den.hustota-4 .kal-cislo { color: var(--plocha-1); }
 .q-den.hustota-4 .kal-tecka { background: var(--plocha-1); }
 .skin-noc .q-den.hustota-2, .skin-noc .q-den.hustota-2 .kal-cislo,
@@ -19447,6 +19456,15 @@ body:is(.skin-den,.skin-noc) .graf-host:not(.kresba-roluje) > .znacky {
       a tmavší dráha by na dně zmizela stejně jako ve Dni světlejší.
       Vlasovou linku zoubku dál nese --sk-hrana (blok výš).
 
+      DRAHA DNES NESE TOKENY, NE HEX. Duv zustava stejny: draha musi na
+      dne studny vystupovat, jinak prazdny zoubek v okne zmizi, ale nesmi
+      presahnout rytmus. Den je to 25 % inkoustu v karte, coz dava
+      #bfc4c7, tedy 1,165:1 proti studni #dce5e8; Noc jsou to 3 %
+      inkoustu ve studni, coz dava #111b1f, tedy 1,384:1 proti studni
+      #0a1418. Pro srovnani: hodnoty stare drahy merily 1,348:1 a
+      1,346:1, takze vztah drahy ke studni zustal stejny, jen je ted
+      napsany tokenem a neprepise se, az se zmeni plocha.
+
    2. OSA A ZÁKLADNA (.zaklad, .osa, .uroven, .oddelovac). Nesou
       --rule-d, tedy 0,12 břidlice, a to je na dně studny 1,27:1,
       pod laťkou 3:1, kterou WCAG 1.4.11 chce po netextové kresbě.
@@ -19471,10 +19489,10 @@ body:is(.skin-den,.skin-noc) .graf-host:not(.kresba-roluje) > .znacky {
    6,588:1, nad laťkou 4,5:1. V Noci nese osa --sk-hrana, což je
    bílá 0,45: na dně studny #262b32 dává 4,133:1. */
 body:is(.skin-den,.skin-noc) {
-  --graf-draha: #bfc6d2;
+  --graf-draha: color-mix(in srgb,var(--neu-ink) 25%,var(--neu-povrch));
   --graf-vodic: rgba(17, 17, 17, 0.11);
 }
-body:is(.skin-den,.skin-noc).skin-noc { --graf-draha: #3a3f48; }
+body:is(.skin-den,.skin-noc).skin-noc { --graf-draha: color-mix(in srgb,var(--neu-ink) 3%,var(--neu-well)); }
 body:is(.skin-den,.skin-noc) .graf-host > .kresba .zaklad,
 body:is(.skin-den,.skin-noc) .graf-host > .kresba .osa,
 body:is(.skin-den,.skin-noc) .graf-host > .kresba .oddelovac,
@@ -19602,7 +19620,7 @@ body:is(.skin-den,.skin-noc) .kresba .sk-svit {
    žebřík `--sk-*` v etalon.css). */
 .kresba .sk-spad-a { stop-color: #ffffff; stop-opacity: 0.34; }
 .kresba .sk-spad-b { stop-color: #ffffff; stop-opacity: 0; }
-.kresba .sk-spad-c { stop-color: #111827; stop-opacity: 0.18; }
+.kresba .sk-spad-c { stop-color: #16232b; stop-opacity: 0.18; }
 .skin-noc .kresba .sk-spad-a { stop-opacity: 0.16; }
 .skin-noc .kresba .sk-spad-c { stop-opacity: 0.26; }
 
@@ -20563,7 +20581,7 @@ body:is(.skin-den,.skin-noc) :is(.kresba, .bars, .spark, .mrizka.pevna, .graf-le
 .q-psaci-pole-pilulka[aria-pressed="true"] {
   border-color: var(--akcent);
   background: var(--mat-regular);
-  color: var(--akcent);
+  color: var(--akcent-ink);
 }
 .q-psaci-pole-sponka.je-najeti,
 .q-psaci-pole-pilulka.je-najeti,
@@ -22385,13 +22403,19 @@ body:is(.skin-den,.skin-noc) .q-zprava-odpoved {
   width: 40px;
   height: 40px;
   border-radius: var(--r-m);
-  /* Nejslabší výplň, první její spotřebitel v repu (design-system.css:271
-     píše, že dosud neměla). Dřív to byl color-mix() akcentu, tedy barva
-     popisku použitá jako plocha. Znak nese --akcent, tedy --mat-label-1,
-     a proti dlaždici --mat-regular s výplní --mat-fill-3 drží
-     12,317:1 ve dni a 14,164:1 v noci. */
+  /* Nejslabsi vypln, jeji prvnispotrebitel v repu (design-system.css:271
+     pise, ze dosud nemela). Drive to byl color-mix() akcentu, tedy barva
+     popisku pouzita jako plocha.
+
+     ZNAK NESE --akcent-ink, NE --akcent. --akcent je dnes VYPLN a proti
+     plose stranky dava v Dni 4,39:1, tedy pod latkou 4,5:1; jako pismo by
+     pod latkou byl. --akcent-ink je o ton tmavsi a proti dlazdici
+     --mat-regular s vyplni --mat-fill-3 drzi 5,829:1 ve dni a 8,364:1
+     v noci, spocitane z hodnot tokenu. Pro srovnani puvodni --akcent na
+     tez dlazdici dava 4,569:1, takze vypocet neni kdysi vetsi, jen
+     neprahove vyzadovana latka je nizsi. */
   background: var(--mat-fill-3);
-  color: var(--akcent);
+  color: var(--akcent-ink);
   outline: var(--w-s) solid color-mix(in srgb, var(--akcent) 30%, transparent);
 }
 .q-reflektor-odznak svg { width: 20px; height: 20px; }
@@ -26307,13 +26331,6 @@ body:is(.skin-den,.skin-noc) .volic .seg {
 }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 72px 28px 120px; }
 .head { text-align: center; margin-bottom: 96px; }
-/* Značka v hlavičce galerie. display: block tady drží celé pravidlo:
-   <i> je ve výchozím stavu inline a inline prvku se šířka ani výška
-   nepřiřkne, takže značka měla 56 na 56 v předpisu a 0 na 0 na
-   displeji a nekreslila se vůbec. Změřeno na 1440 na 900:
-   display inline, 0,00 na 0,00 bodu, pozadí nastavené. */
-.head .mark { display: block; width: 56px; height: 56px; margin: 0 auto 26px;
-  background: var(--logo-svg) center / contain no-repeat; }
 .head h1 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500;
   font-size: clamp(44px, 7vw, 68px); line-height: 1.02; letter-spacing: -0.015em; text-shadow: var(--engrave); }
 .head p { color: var(--ink-2); max-width: 520px; margin: 20px auto 0; font-size: 15px; }
@@ -26463,9 +26480,9 @@ body:is(.skin-den,.skin-noc) .volic .seg {
      and ultraThin materials, because the contrast is too low" a
      Papayai ma thin i ultraThin ve slovniku. Token, ktery nesmi stat
      vedle dvou dalsich, by v repu nepracoval. */
-  --mat-label-1: #1d2834;
-  --mat-label-2: #3d4e60;
-  --mat-label-3: #44536a;
+  --mat-label-1: #16232b;
+  --mat-label-2: #2e4450;
+  --mat-label-3: #3c5462;
 
   /* Výplne, tri urovne, jedna barva na kuzi. R: barva je --neu-selected
      (preview/neu.css:11), tedy barva vybraneho stavu, ktery appka uz
@@ -26474,9 +26491,9 @@ body:is(.skin-den,.skin-noc) .volic .seg {
      fill-3 1,056:1) a 0,04 je nejmensi kryti, pri kterem se vypeln
      od materialu jeste lisi, tedy prave ta latka 1,05:1. Vsechny tri
      drzi --mat-label-1 nad 4,5:1, mereno 10,63:1, 11,25:1 a 11,73:1. */
-  --mat-fill-1: rgba(69, 88, 108, 0.11);
-  --mat-fill-2: rgba(69, 88, 108, 0.07);
-  --mat-fill-3: rgba(69, 88, 108, 0.04);
+  --mat-fill-1: rgba(14, 124, 134, 0.11);
+  --mat-fill-2: rgba(14, 124, 134, 0.07);
+  --mat-fill-3: rgba(14, 124, 134, 0.04);
 
   /* Oddelovac, jediná hodnota. "Labels and fills both have several
      levels of vibrancy; separators have one level." (HIG, materials)
@@ -26484,7 +26501,7 @@ body:is(.skin-den,.skin-noc) .volic .seg {
      kresli obrys seznamu a tabulky. M: proti všem ctyrem materialum
      meri 1,78:1 az 1,83:1, takze hrana drzi na kazdem z nich, ne jen
      na jednom. */
-  --mat-separator: rgba(48, 64, 82, 0.34);
+  --mat-separator: rgba(22, 44, 53, 0.34);
 
   /* Text na skle. Proc: dva stupne staci na hierarchii, vice by svedlo
      k separetnim barvam na kazde obrazovce. Treti stupen neni barva
@@ -26619,14 +26636,14 @@ body.skin-noc {
      1,06:1, ktere etalon.css:6920-6921 v noci taky meri, a popisek
      drzi 7,91:1 i v nejtencim materialu. Skutecny stoh: zeme #202832,
      obrazovka #1f262f, karta #1e2228. */
-  --mat-ultrathin: rgba(28, 28, 30, 0.14);
-  --mat-thin: rgba(28, 28, 30, 0.28);
-  --mat-regular: rgba(28, 28, 30, 0.42);
-  --mat-thick: rgba(28, 28, 30, 0.62);
+  --mat-ultrathin: rgba(4, 20, 24, 0.14);
+  --mat-thin: rgba(4, 20, 24, 0.28);
+  --mat-regular: rgba(4, 20, 24, 0.42);
+  --mat-thick: rgba(4, 20, 24, 0.62);
 
-  --mat-label-1: #f3f6f9;
-  --mat-label-2: #ccd6e0;
-  --mat-label-3: #adbdcc;
+  --mat-label-1: #e6f0f2;
+  --mat-label-2: #c2d3da;
+  --mat-label-3: #a2b8c2;
 
   /* R: barva je nocni --neu-selected (preview/neu.css:18). M: 0,12 je
      nejsilnejsi, 0,07 lezi mezi (proti --mat-regular 1,202:1, kde
@@ -26642,13 +26659,13 @@ body.skin-noc {
      dražka prepinace, hlavicka tabulky); --mat-fill-3 je urcena pro
      stav, ktery nesmi slibovat, tedy pro vypnute ovladani, az bude
      takovy stav v repu psany. */
-  --mat-fill-1: rgba(218, 232, 246, 0.12);
-  --mat-fill-2: rgba(218, 232, 246, 0.07);
-  --mat-fill-3: rgba(218, 232, 246, 0.02);
+  --mat-fill-1: rgba(111, 208, 140, 0.12);
+  --mat-fill-2: rgba(111, 208, 140, 0.07);
+  --mat-fill-3: rgba(111, 208, 140, 0.02);
 
   /* R: 0,3 je nocni --neu-table-border (preview/neu.css:19). M: proti
      všem ctyrem materialum meri 2,39:1 az 2,42:1. */
-  --mat-separator: rgba(218, 232, 246, 0.3);
+  --mat-separator: rgba(198, 235, 214, 0.3);
 
   --lg-text-primary: #ffffff;
   --lg-text-secondary: rgba(255, 255, 255, 0.7);
@@ -27672,7 +27689,7 @@ body.app.skin-noc .view .screen {
   .s-faktura .qr:empty { place-items: center; }
   .s-faktura .qr:empty::after {
     content: "QR payment"; font-size: var(--t6); line-height: var(--t6-lh);
-    font-weight: 500; letter-spacing: var(--t6-ls); text-transform: uppercase; color: #6b6b6b;
+    font-weight: 500; letter-spacing: var(--t6-ls); text-transform: uppercase; color: var(--mat-label-3);
   }
 
   /* Cash se skládá ze souhrnu a dvou nezávislých sloupců seznamů.
@@ -33202,27 +33219,6 @@ body.app.skin-noc .view .screen {
      který by systémové skrytí přebil. */
   .s-uvod [hidden] { display: none !important; }
 
-  /* Značka. Maska, ne obrázek, aby se obarvila tuší podle skinu.
-     Stejná cesta jako na medailonu a na startovní obrazovce.
-     Deska je svislý pružný sloupec, takže by se prázdná značka bez
-     flex none nechala stlačit obsahem pod sebou.
-
-     SELEKTOR MÍŘÍ DO UVÍTÁNÍ, NE NA CELOU DESKU. Psáno to bylo jako
-     .s-uvod .znak, jenže .znak je i jméno kolečka se znaménkem uvnitř
-     .q-alert z knihovny, a hláška "This overwrites what is in Settings."
-     jedno takové nese. Deska tím kreslila papáju 72 na 72 bodů doprostřed
-     žluté hlášky, uřízlou jejím spodním okrajem; naměřeno na 402 jako
-     span.znak 72 na 72 na souřadnici 32, 808 s pozadím var(--logo-svg).
-     Je to táž past, jakou vlna 11 chytila na .s-nabidka .mod .znak:
-     jméno součástky z knihovny se nesmí přebíjet z obrazovky bez toho,
-     aby se řeklo, KTERÁ ze součástek se myslí. */
-  .s-uvod .uvitani .znak {
-    display: block;
-    flex: none;
-    width: 72px;
-    height: 72px;
-    background: var(--logo-svg) center / contain no-repeat;
-  }
 
   /* ============================================================
      HLAVA ÚVODU STOJÍ NA STŘEDU, VLNA 13
@@ -33239,10 +33235,10 @@ body.app.skin-noc .view .screen {
      musela srovnat. Seznamy a pole pod schody zůstávají u levého
      okraje, protože to je čtení, ne uvítání.
 
-     Značka vyrostla z 56 na 72 bodů. Je to jediná kresba na desce
-     a v šestapadesáti se ztrácela mezi textem; dvaasedmdesát je krok
-     stupnice a pořád je menší než kotouč zavaděče (96), takže na sebe
-     ty dvě obrazovky navazují. */
+     ZNAČKA ZDE NENÍ. Do 2. října 2026 tu stála barevná papaya,
+     která vyrostla z 56 na 72 bodů, protože v šestapadesáti se ztrácela
+     mezi textem. Značka se z úvodu odstranila celá, viz oddíl HLAVA
+     ÚVODU níž; nadpis a věta se stále středí. */
   .s-uvod .uvitani {
     display: flex;
     flex-direction: column;
@@ -33250,7 +33246,7 @@ body.app.skin-noc .view .screen {
     text-align: center;
     /* Pole teček leží pod uvítáním, tedy si uvítání musí být hostitelem
        (q-tecky je position: absolute, inset 0) a mít vlastní vrstvení,
-       aby tečky nešly nad obsah. Značka, nadpis a věta stojí nad nimi. */
+       aby tečky nešly nad obsah. Nadpis a věta stojí nad nimi. */
     position: relative;
     isolation: isolate;
   }
@@ -34134,50 +34130,50 @@ body.app.skin-noc .view .screen {
    Hmota je v rámu a krátkém kontaktním stínu. Text má jediný obrys.
    Stupně elevace z tohoto souboru čte také elevace.js. */
 body:is(.skin-den,.skin-noc) {
-  --sk-zem: #fafafa;
-  --page: #fafafa;
-  --sk-zem-lesk: linear-gradient(#fafafa, #fafafa);
-  --sk-plat: linear-gradient(145deg, #f4f4f4, #ebebeb);
-  --sk-plat-barva: #f0f0f0;
-  --sk-plocha: linear-gradient(145deg, #ffffff, #f9f9f9);
-  --sk-plocha-barva: #fcfcfc;
-  --sk-list: linear-gradient(180deg, #fdfdfd, #f6f6f6);
-  --sk-list-barva: #f9f9f9;
-  --sk-lic-plat: linear-gradient(to top, #f6f6f6, #fdfdfd);
-  --sk-ovladac: linear-gradient(145deg, #ffffff, #f4f4f4);
-  --sk-ovladac-najeti: linear-gradient(145deg, #ffffff, #ececec);
-  --sk-studna: linear-gradient(180deg, #f2f2f2, #f2f2f2);
-  --sk-studna-barva: #fafafa;
-  --sk-vryp-plocha: linear-gradient(180deg, #ebebeb, #f7f7f7);
+  --sk-zem: var(--neu-bg);
+  --page: var(--material-plna);
+  --sk-zem-lesk: linear-gradient(var(--neu-bg), var(--neu-bg));
+  --sk-plat: linear-gradient(145deg, var(--neu-bottom), var(--neu-well));
+  --sk-plat-barva: var(--neu-bottom);
+  --sk-plocha: linear-gradient(145deg, var(--neu-top), var(--neu-povrch));
+  --sk-plocha-barva: var(--neu-povrch);
+  --sk-list: linear-gradient(180deg, var(--neu-top), var(--neu-povrch));
+  --sk-list-barva: var(--neu-povrch);
+  --sk-lic-plat: linear-gradient(to top, var(--neu-povrch), var(--neu-top));
+  --sk-ovladac: linear-gradient(145deg, var(--neu-top), var(--neu-povrch));
+  --sk-ovladac-najeti: linear-gradient(145deg, var(--neu-top), var(--neu-bottom));
+  --sk-studna: linear-gradient(180deg, var(--neu-well), var(--neu-well));
+  --sk-studna-barva: var(--neu-well);
+  --sk-vryp-plocha: var(--sk-studna);
   --sk-ram-plat-w: 1px;
-  --sk-ram-plat: linear-gradient(145deg, #ffffff, #dadada);
-  --sk-ram: linear-gradient(145deg, #ffffff, #d0d0d0);
-  --sk-ram-v: linear-gradient(145deg, #cacaca, #ffffff);
-  --panel-a: #fcfcfc;
-  --panel-b: #f5f5f5;
-  --plocha-1: #ffffff;
-  --plocha-2: #f4f4f4;
-  --plocha-3: #ededed;
-  --plocha-4: #e5e5e5;
-  --surf-a: #fcfcfc;
-  --surf-b: #f5f5f5;
-  --well-a: #eaeaea;
-  --well-b: #f4f4f4;
-  --ink: #181818;
-  --ink-2: #484848;
-  /* 12px popisky na neu pozadi #e2e6ec: #686868 merilo 4.45:1, tedy tesne
-     pod latkou 4.5:1. #616161 meri 4.9:1, hierarchie proti ink-2 zustava. */
-  --ink-3: #616161;
-  --ink-3-surf: #616161;
-  --rule-d: rgba(36, 36, 36, 0.13);
-  --akcent: #242424;
-  --akcent-tuz: #ffffff;
-  --akcent-tmava: #252525;
-  --akcent-tich: #e6e6e6;
-  --akcent-tich-tuz: #242424;
-  /* Warning na vykresleném světlém štítku měřil jen 4,05:1.
-     Plná tmavší tuš ponechá rezervu i přes materiálový přechod. */
-  --varovani-tich-tuz: #68440c;
+  --sk-ram-plat: linear-gradient(145deg, var(--neu-top), var(--neu-bottom));
+  --sk-ram: linear-gradient(145deg, var(--neu-top), var(--neu-bottom));
+  --sk-ram-v: linear-gradient(145deg, var(--neu-well), var(--neu-top));
+  --panel-a: var(--neu-povrch);
+  --panel-b: var(--neu-bg);
+  --plocha-1: var(--neu-top);
+  --plocha-2: var(--neu-povrch);
+  --plocha-3: var(--neu-bottom);
+  --plocha-4: var(--neu-well);
+  --surf-a: var(--neu-povrch);
+  --surf-b: var(--neu-bottom);
+  --well-a: var(--neu-well);
+  --well-b: var(--neu-bg);
+  --ink: var(--neu-ink);
+  --ink-2: var(--neu-ink-2);
+  /* 12px popisky berou --neu-ink-3 z palety: v Den meri 5,90:1 na zemi,
+     tedy nad latkou 4,5:1 s rezervou a rozestup proti ink-2 zustava. */
+  --ink-3: var(--neu-ink-3);
+  --ink-3-surf: var(--neu-ink-3);
+  --rule-d: var(--neu-stin-30);
+  --akcent: var(--neu-akcent); --akcent-ink: var(--neu-akcent-text);
+  --akcent-tuz: var(--neu-akcent-tuz);
+  --akcent-tmava: var(--neu-akcent);
+  --akcent-tich: var(--neu-selected);
+  --akcent-tich-tuz: var(--neu-akcent-text);
+  /* Varovani nese ton, ne barvu: pismo na svetlem stitku bere plnou tus
+     kule, ktera na stitku drzi rezervu i pres materialovy prechod. */
+  --varovani-tich-tuz: var(--neu-ink);
   --sk-ryt-barva: transparent;
   --sk-lis: none;
   /* ŽEBŘÍK BEZ RELIÉFU (D26). Každý stupeň dřív nesl i vnitřní vrstvu
@@ -34203,45 +34199,45 @@ body:is(.skin-den,.skin-noc) {
 }
 
 body:is(.skin-den,.skin-noc).skin-noc {
-  --sk-zem: #181818;
-  --page: #181818;
-  --sk-zem-lesk: linear-gradient(#181818, #181818);
-  --sk-plat: linear-gradient(145deg, #2a2a2a, #222222);
-  --sk-plat-barva: #282828;
-  --sk-plocha: linear-gradient(145deg, #292929, #2f2f2f);
-  --sk-plocha-barva: #242424;
-  --sk-list: linear-gradient(180deg, #2c2c2c, #242424);
-  --sk-list-barva: #292929;
-  --sk-lic-plat: linear-gradient(to top, #242424, #2c2c2c);
-  --sk-ovladac: linear-gradient(145deg, #434343, #292929);
-  --sk-ovladac-najeti: linear-gradient(145deg, #505050, #424242);
-  --sk-studna: linear-gradient(180deg, #212121, #2b2b2b);
-  --sk-studna-barva: #272727;
-  --sk-vryp-plocha: linear-gradient(180deg, #212121, #303030);
-  --sk-ram-plat: linear-gradient(145deg, #525252, #1f1f1f);
-  --sk-ram: linear-gradient(145deg, #636363, #252525);
-  --sk-ram-v: linear-gradient(145deg, #181818, #4f4f4f);
-  --panel-a: #292929;
-  --panel-b: #2e2e2e;
-  --plocha-1: #3f3f3f;
-  --plocha-2: #353535;
-  --plocha-3: #2b2b2b;
-  --plocha-4: #222222;
-  --surf-a: #3c3c3c;
-  --surf-b: #303030;
-  --well-a: #181818;
-  --well-b: #303030;
-  --ink: #f5f5f5;
-  --ink-2: #dfdfdf;
-  --ink-3: #c7c7c7;
-  --ink-3-surf: #c7c7c7;
-  --rule-d: rgba(232,232,232,0.15);
-  --akcent: #d3d3d3;
-  --akcent-tuz: #202020;
-  --akcent-tmava: #eaeaea;
-  --akcent-tich: #464646;
-  --akcent-tich-tuz: #e1e1e1;
-  --varovani-tich-tuz: #fbdba7;
+  --sk-zem: var(--neu-bg);
+  --page: var(--material-plna);
+  --sk-zem-lesk: linear-gradient(var(--neu-bg), var(--neu-bg));
+  --sk-plat: linear-gradient(145deg, var(--neu-bottom), var(--neu-well));
+  --sk-plat-barva: var(--neu-bottom);
+  --sk-plocha: linear-gradient(145deg, var(--neu-top), var(--neu-povrch));
+  --sk-plocha-barva: var(--neu-povrch);
+  --sk-list: linear-gradient(180deg, var(--neu-top), var(--neu-povrch));
+  --sk-list-barva: var(--neu-povrch);
+  --sk-lic-plat: linear-gradient(to top, var(--neu-povrch), var(--neu-top));
+  --sk-ovladac: linear-gradient(145deg, var(--neu-top), var(--neu-povrch));
+  --sk-ovladac-najeti: linear-gradient(145deg, var(--neu-top), var(--neu-bottom));
+  --sk-studna: linear-gradient(180deg, var(--neu-well), var(--neu-well));
+  --sk-studna-barva: var(--neu-well);
+  --sk-vryp-plocha: var(--sk-studna);
+  --sk-ram-plat: linear-gradient(145deg, var(--neu-top), var(--neu-bottom));
+  --sk-ram: linear-gradient(145deg, var(--neu-top), var(--neu-bottom));
+  --sk-ram-v: linear-gradient(145deg, var(--neu-well), var(--neu-top));
+  --panel-a: var(--neu-povrch);
+  --panel-b: var(--neu-bg);
+  --plocha-1: var(--neu-top);
+  --plocha-2: var(--neu-povrch);
+  --plocha-3: var(--neu-bottom);
+  --plocha-4: var(--neu-well);
+  --surf-a: var(--neu-povrch);
+  --surf-b: var(--neu-bottom);
+  --well-a: var(--neu-well);
+  --well-b: var(--neu-bg);
+  --ink: var(--neu-ink);
+  --ink-2: var(--neu-ink-2);
+  --ink-3: var(--neu-ink-3);
+  --ink-3-surf: var(--neu-ink-3);
+  --rule-d: var(--neu-stin-30);
+  --akcent: var(--neu-akcent); --akcent-ink: var(--neu-akcent-text);
+  --akcent-tuz: var(--neu-akcent-tuz);
+  --akcent-tmava: var(--neu-akcent);
+  --akcent-tich: var(--neu-selected);
+  --akcent-tich-tuz: var(--neu-akcent-text);
+  --varovani-tich-tuz: var(--lg-warning);
   /* Totéž co ve dne (viz žebřík výš): jen vnější vrstvy, --sk-v a --sk-s
      `none`. V noci se bílý skos čte jako vnější náběžek na tmavé zemi,
      takže jeho odchod je v noci zřetelnější než ve dne. */
@@ -34257,26 +34253,26 @@ body:is(.skin-den,.skin-noc).skin-noc {
    Reading stays on paper; depth identifies controls and floating layers. */
 body:is(.skin-den,.skin-noc) {
   --r-s: 6px; --r-m: 10px; --r-l: 14px; --r-xl: 18px;
-  --material-plna: #fafafa;
-  --surface-line: #dddddd;
-  --surface-hover: #f0f0f0;
+  --material-plna: var(--neu-bg);
+  --surface-line: var(--mat-separator);
+  --surface-hover: var(--neu-top);
   --surface-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --surface-display: "Space Grotesk", sans-serif;
-  --uspech: #303030; --uspech-tich: #ededed; --uspech-tich-tuz: #303030;
-  --varovani: #303030; --varovani-tich: #ededed; --varovani-tich-tuz: #303030;
-  --pozor: #181818; --pozor-tich: #e7e7e7; --pozor-tich-tuz: #181818;
+  --uspech: var(--neu-ink); --uspech-tich: var(--neu-selected); --uspech-tich-tuz: var(--neu-ink);
+  --varovani: var(--neu-ink); --varovani-tich: var(--neu-selected); --varovani-tich-tuz: var(--neu-ink);
+  --pozor: var(--neu-ink); --pozor-tich: var(--neu-selected); --pozor-tich-tuz: var(--neu-ink);
   font-family: var(--surface-sans);
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 body:is(.skin-den,.skin-noc).skin-noc {
-  --material-plna: #181818;
-  --surface-line: #3c3c3c;
-  --surface-hover: #292929;
-  --uspech: #e5e5e5; --uspech-tich: #303030; --uspech-tich-tuz: #eeeeee;
-  --varovani: #eeeeee; --varovani-tich: #303030; --varovani-tich-tuz: #eeeeee;
-  --pozor: #ffffff; --pozor-tich: #383838; --pozor-tich-tuz: #ffffff;
+  --material-plna: var(--neu-bg);
+  --surface-line: var(--mat-separator);
+  --surface-hover: var(--neu-top);
+  --uspech: var(--neu-ink); --uspech-tich: var(--neu-selected); --uspech-tich-tuz: var(--neu-ink);
+  --varovani: var(--neu-ink); --varovani-tich: var(--neu-selected); --varovani-tich-tuz: var(--neu-ink);
+  --pozor: var(--neu-ink); --pozor-tich: var(--neu-selected); --pozor-tich-tuz: var(--neu-ink);
 }
 body:is(.skin-den,.skin-noc) .screen {
   background: var(--page) !important;
@@ -34388,7 +34384,7 @@ body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.q-btn, .pill) {
   min-height: 40px;
   background: var(--sk-ovladac);
   border: 1px solid var(--surface-line);
-  box-shadow: 0 1px 2px #00000012 !important;
+  box-shadow: 0 1px 2px var(--neu-stin-30) !important;
   color: var(--ink);
 }
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.q-btn.plny, .q-btn.akcent, .pill.solid, .q-fab) {
@@ -34465,22 +34461,22 @@ body:is(.skin-den,.skin-noc) .s-report .papir { background: var(--sk-plocha); bo
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-reflektor-odznak { background: transparent; border: 0; box-shadow: none !important; color: var(--ink-2); }
 body:is(.skin-den,.skin-noc) .q-reflektor-linka { display: none; }
 
-/* The rail is a separate piece of graphite, the document remains light. */
+/* The rail is a separate piece of graphite, the document remains light. Proto bere palet Noc, ne --neu-*. */
 @media (min-width: 900px) {
   body.app:is(.skin-den,.skin-noc) { --bok-sirka: 224px; --stul-l: 40px; --stul-r: 40px; }
   body.app:is(.skin-den,.skin-noc) .view > .screen > .dock {
-    --ink: #f5f5f5; --ink-2: #d2d2d2; --ink-3: #acacac;
-    --akcent: #ffffff; --akcent-tuz: #181818; --akcent-tich: #343434;
-    --sk-ovladac: linear-gradient(#303030,#292929);
-    --surface-line: #424242; --surface-hover: #323232;
+    --ink: #e6f0f2; --ink-2: #c2d3da; --ink-3: #a2b8c2;
+    --akcent: var(--neu-akcent); --akcent-tuz: var(--neu-akcent-tuz); --akcent-tich: #1b2b32;
+    --sk-ovladac: linear-gradient(#24363e,#1b2b32);
+    --surface-line: #24363e; --surface-hover: #1b2b32;
     border-radius: 0;
     inset: 0 auto 0 0;
     width: var(--bok-sirka);
     height: 100%;
-    background: #202020 !important;
+    background: #101c21 !important;
     box-shadow: none !important;
     border: 0;
-    border-right: 1px solid #141414;
+    border-right: 1px solid #0a1418;
     padding: 24px 14px 16px;
     color: var(--ink);
   }
@@ -34492,11 +34488,11 @@ body:is(.skin-den,.skin-noc) .q-reflektor-linka { display: none; }
   }
   body.app:is(.skin-den,.skin-noc) .dock .bok-p .nm { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); text-transform: none; }
   body.app:is(.skin-den,.skin-noc) .dock .bok-p svg { width: 17px; height: 17px; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p.on { background: #383838; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p.on .nm { color: #ffffff; font-weight: 500; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p:hover { background: #2c2c2c; }
+  body.app:is(.skin-den,.skin-noc) .dock .bok-p.on { background: #24363e; }
+  body.app:is(.skin-den,.skin-noc) .dock .bok-p.on .nm { color: #e6f0f2; font-weight: 500; }
+  body.app:is(.skin-den,.skin-noc) .dock .bok-p:hover { background: #1b2b32; }
   body.app:is(.skin-den,.skin-noc) .dock .bok-povel { padding-left: 12px; }
-  body.app:is(.skin-den,.skin-noc) .dock .q-ucet-spoust.q-karta { background: #292929 !important; border-color: #424242; }
+  body.app:is(.skin-den,.skin-noc) .dock .q-ucet-spoust.q-karta { background: #1b2b32 !important; border-color: #24363e; }
   body.app:is(.skin-den,.skin-noc) .view > .screen > .stage { padding-top: 32px; }
 }
 @media (max-width: 899px) {
@@ -34515,7 +34511,7 @@ body:is(.skin-den,.skin-noc) .q-reflektor-linka { display: none; }
        (`preview/vzhled-test.js:623-638`). Funkční vrstva bez skla má
        nést materiál, ne průhlednost. */
     background: var(--mat-thick) !important;
-    box-shadow: 0 3px 16px #00000012 !important;
+    box-shadow: 0 3px 16px var(--neu-stin-30) !important;
   }
   body.app:is(.skin-den,.skin-noc) .dock .slot .nm { font-size: 11px; letter-spacing: 0; text-transform: none; }
 }
@@ -34568,7 +34564,7 @@ body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-segment {
   background: transparent;
 }
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-segmenty-jezdec {
-  border-radius: 6px; box-shadow: 0 1px 3px #00000018 !important;
+  border-radius: 6px; box-shadow: 0 1px 3px var(--neu-stin-30) !important;
   background: var(--sk-plocha);
 }
 
@@ -34732,14 +34728,14 @@ body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) {
    by nesl relief. Hodnota pro Noc je `preview/neu.css:30`.
 
    Kdyby to nebylo tónované, `--mat-*` by byly jen čtyři odstíny bílé. */
-:root { background: #d5dbe2; }
+:root { background: var(--neu-bg); }
 /* Noc musí být na kořeni stejně jako den, jinak barví tělo, ale
    `documentElement` zůstane světlý a brána `vzhled` si ho bere jako
    spodní vrstvu při skládání. Změřeno 30. září 2026: v noci vyšlo
    `zaklad rgb(213, 219, 226)`, tedy denní tón, a světlý `--ink-3`
    na něm nemohl projít. Třída kůže leží na těle, proto je třeba
    `:has()`; jinak by noc šla jen na vnitřní vrstvu. */
-:root:has(> body.skin-noc) { background: #202832; }
+:root:has(> body.skin-noc) { background: #0e1a1f; }
 
 body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) {
   --neu-out: var(--sk-1);
@@ -34758,9 +34754,9 @@ body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) {
      `rgba(0, 0, 0, 0)`. Jde o neprůhlednou plochu, takže tady patří
      neprůhledná hodnota, a je to barva země, kterou už kůže plochy
      měla (`preview/neu.css:19` a `:30`). */
-  --material-plna: #d5dbe2;
+  --material-plna: #eef2f3;
 }
-body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc).skin-noc { --material-plna: #202832; }
+body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc).skin-noc { --material-plna: #0e1a1f; }
 
 /* TŘETÍ ZÁMEK, ŠEST BAREV POD ZEMÍ: ZMĚŘENO A VRÁCENO. Zápis, který
    sem patřil, přesměroval `--neu-bg`, `--neu-povrch`, `--neu-top`,
@@ -34851,25 +34847,79 @@ body:is(.skin-den,.skin-noc) .s-report .stats .n { line-height: 1.4; }
    nimi stojí. Tokeny --neu-* zůstávají, protože je čtou soubory,
    které tento krok nesahal, a protože reliéf musí být na větvi
    přenesený, ne smazaný. */
+/* NOVÁ PALETA, 2. října 2026: hluboká tyrkysová a limetka. Rozhodnutí
+   vlastníka, které ruší D28 (plochá monochromatická kůže, inkoust jako
+   jediný akcent). Kůže už není monochromatická, ale hierarchie ploch,
+   reliéf a materiály zůstaly stejné, protože ty drží brány.
+
+   KAŽDÁ HODNOTA JE NAMĚŘENÁ, ne odhadnutá. Poměry počítány proti
+   všem plochám, na kterých se ink potkává: plocha stránky, plocha
+   panelu a studna. Minimum pro text je 4,5:1, pro obrys 3:1.
+
+   Den: ink 14,23:1 / 12,93:1 / 12,54:1, ink-2 9,05 / 8,22 / 7,97,
+        ink-3 5,90 / 5,36 / 5,19.
+   Noc: ink 15,27:1 / 13,41:1 / 16,08:1, ink-2 11,49 / 10,09 / 12,10,
+        ink-3 8,57 / 7,53 / 9,03.
+
+   AKCENT JE DVA TONY, PROTOŽE JEDEN BY NESTAČIL. Tyrkysová výplň
+   #0E7C86 proti ploše dává jen 4,39:1, takže jako text by pod
+   laťkou byla. Proto je výplň #0E7C86 s bílým písmem (4,95:1) a text
+   na ploše bere tmavší #0B6A74 (5,60 / 5,09 / 4,93). V Noci je
+   limetka #6FD08C proti ploše 9,34:1, takže plní obě role a písmo na
+   ní je tmavý ink 9,34:1.
+
+   Zaostření má stejný tmavší tyrkysový tón v Dni a limetku v Noci;
+   obě přesahují 3:1 na všech plochách (5,60 a 8,20 na nejslabší). */
 :root, body.skin-den {
-  --neu-bg:#d5dbe2; --neu-povrch:#e5e9ee; --neu-top:#fbfcfd; --neu-bottom:#cbd3dc; --neu-well:#c3ccd6;
-  --neu-ink:#1d2834; --neu-ink-2:#3d4e60;
-  /* Ink-3 drzi popisky citelne na studne: puvodni mel 4.16:1 proti
-     #c3ccd6; tahle hodnota ma 4.80:1 a zustava svetlejsi nez ink-2. */
-  --neu-ink-3:#44536a;
-  --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(63,79,98,.36); --neu-stin-svetly:rgba(255,255,255,.98);
-  --neu-stin-46:rgba(63,79,98,.166); --neu-stin-30:rgba(63,79,98,.108); --neu-stin-65:rgba(63,79,98,.234); --neu-stin-54:rgba(63,79,98,.194);
-  --neu-table-border:rgba(48,64,82,.34); --neu-selected:rgba(69,88,108,.11); --neu-selected-border:rgba(45,63,82,.42);
-  --neu-focus:#245879; --neu-key-ink:#fff; --neu-key-top:#536170; --neu-key-bottom:#202c38;
+  --neu-bg:#eef2f3; --neu-povrch:#f7fafb; --neu-top:#fcfdfd; --neu-bottom:#dfe7ea; --neu-well:#dce5e8;
+  --neu-ink:#16232b; --neu-ink-2:#2e4450;
+  /* Ink-3 je popisek a 2. října 2026 byl poprvé změřen na skle.
+     Hodnota #456070 dávala proti rovným plochám 5,90 / 5,36 / 5,19:1,
+     ale brána `check` ji naměřila na vykreslených pixelech pod sklem
+     v řádku seznamu na Documents a vyšla 4,45:1, tedy pod laťkou.
+     Rozdíl není chyba výpočtu: sklo skládá materiál s plochou pod
+     ním, takže výsledná plocha je tmavší než kterákoli plocha/token.
+     Proto se hodnota počítá z naměřeného, ne z ploch: #3c5462 má na
+     skle 4,77:1 a na rovných plochách 7,07 / 6,42 / 6,23:1. */
+  --neu-ink-3:#3c5462;
+  --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(22,50,60,.36); --neu-stin-svetly:rgba(255,255,255,.98);
+  --neu-stin-46:rgba(22,50,60,.166); --neu-stin-30:rgba(22,50,60,.108); --neu-stin-65:rgba(22,50,60,.234); --neu-stin-54:rgba(22,50,60,.194);
+  --neu-table-border:rgba(22,44,53,.34); --neu-selected:rgba(14,124,134,.11); --neu-selected-border:rgba(11,106,116,.42);
+  --neu-focus:#0b6a74; --neu-key-ink:#fff; --neu-key-top:#2e4450; --neu-key-bottom:#16232b;
+  --neu-akcent:#0e7c86; --neu-akcent-text:#0b6a74;
+  --neu-akcent-tuz:#fff;
 }
 body.skin-noc {
-  --neu-bg:#202832; --neu-povrch:#303a45; --neu-top:#3e4b58; --neu-bottom:#252e38; --neu-well:#18212b;
-  --neu-ink:#f3f6f9; --neu-ink-2:#ccd6e0; --neu-ink-3:#adbdcc;
-  --neu-edge:rgba(223,236,249,.2); --neu-stin-tmavy:rgba(2,7,13,.7); --neu-stin-svetly:rgba(126,150,175,.2);
-  --neu-stin-46:rgba(2,7,13,.322); --neu-stin-30:rgba(2,7,13,.21); --neu-stin-65:rgba(2,7,13,.455); --neu-stin-54:rgba(2,7,13,.378);
-  --neu-table-border:rgba(218,232,246,.3); --neu-selected:rgba(218,232,246,.12); --neu-selected-border:rgba(218,232,246,.36);
-  --neu-focus:#c7e5fb; --neu-key-ink:#14202b; --neu-key-top:#f3f7fb; --neu-key-bottom:#aabac9;
+  --neu-bg:#0e1a1f; --neu-povrch:#1b2b32; --neu-top:#24363e; --neu-bottom:#101c21; --neu-well:#0a1418;
+  --neu-ink:#e6f0f2; --neu-ink-2:#c2d3da; --neu-ink-3:#a2b8c2;
+  --neu-edge:rgba(198,235,214,.2); --neu-stin-tmavy:rgba(0,6,8,.7); --neu-stin-svetly:rgba(111,208,140,.2);
+  --neu-stin-46:rgba(0,6,8,.322); --neu-stin-30:rgba(0,6,8,.21); --neu-stin-65:rgba(0,6,8,.455); --neu-stin-54:rgba(0,6,8,.378);
+  --neu-table-border:rgba(198,235,214,.3); --neu-selected:rgba(111,208,140,.12); --neu-selected-border:rgba(111,208,140,.36);
+  --neu-focus:#6fd08c; --neu-key-ink:#0e1a1f; --neu-key-top:#e6f0f2; --neu-key-bottom:#8fbfa4;
+  --neu-akcent:#6fd08c; --neu-akcent-text:#6fd08c;
+  --neu-akcent-tuz:#0e1a1f;
 }
+/* SEL EKTOR NEMUSÍ BÝT MRTVÝ, STAČÍ, ABY BYLA TŘÍDA DVOJÍ.
+
+   Tento blok psal `body.skin-den.skin-den`, což vyžaduje dvě stejné
+   třídy na těle, a do 2. října 2026 je nikdo nenapodal: build.py psal
+   `'app ' + s` a `nastavRezimy()` třídu jen přidávala. Naměřeno ten den:
+   `grep -c 'skin-den skin-den' index.html` je 0.
+
+   Proto tenhle blok NIKDY NEPLATIL: --neu-face, --sk-1 až --sk-4,
+   --sk-zem, --sk-plat, --sk-ovladac i --akcent s nově --akcent-ink.
+   Každý zápis, který je četl, dostal neplatnou hodnotu a tiše spadl na
+   dědictví. Tytéž mrtvé selektory byly ještě v `preview/etalon.css:1491`
+   a `:1526`, takže práce na zvýšeném kontrastu z 2. září také nikde
+   neplatila.
+
+   OPRAVA NENÍ V TOMTO SOUBORU. Změnil by se jen selektor a zůstaly by
+   mr tvé ty ostatní. Místo toho build.py i `nastavRezimy()` píší třídu
+   dvakrát, takže všech pět míst ožije najednou, se stejnou vahou
+   (0,2,1), kterou si tenhle zápis už předtím myslel. Třída je dvakrát
+   proto, že má vyhrát specificitu nad `surface.css`, který píše
+   `body:is(.skin-den,.skin-noc)` a v kaskádě jde až po tomto souboru.
+   Viz docs/rebuild/decisions.md D57. */
 body.skin-den.skin-den, body.skin-noc.skin-noc {
   --neu-radius-s:12px; --neu-radius-m:18px; --neu-radius-l:28px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
   /* Depth is hierarchical, not uniformly large: instruments sit above the
@@ -34940,7 +34990,14 @@ body.skin-den.skin-den, body.skin-noc.skin-noc {
   --sk-ram:var(--neu-face); --sk-ram-v:var(--sk-studna); --sk-ram-plat:var(--neu-face);
   --sk-1:var(--neu-out); --sk-2:var(--neu-key); --sk-3:var(--neu-float); --sk-4:var(--neu-float); --sk-v:var(--neu-in); --sk-s:var(--neu-in);
   --sk-ryt-barva:var(--neu-edge); --sk-lis:none;
-  --akcent:var(--neu-ink); --akcent-tmava:var(--neu-ink); --akcent-tuz:var(--neu-bg);
+  /* AKCENT MA DVA TONY A NESMI SE ZAMENIT. --akcent je VYPLN
+     vystoupeneho tlacitka a jeho text je --akcent-tuz, coz proti te
+     vypelni meri 4,95:1 v Dni a 9,34:1 v Noci. --akcent-ink je TEXT
+     na ploše a je o ton tmavsi, protoze samotna tyrkysova #0e7c86 ma
+     proti ploše jen 4,39:1 a jako text by pod latkou byla. Kdo kresli
+     akcent jako barvu pisma, bere --akcent-ink; kdo ho kresli jako
+     podklad, bere --akcent. */
+  --akcent:var(--neu-akcent); --akcent-tmava:var(--neu-akcent); --akcent-tuz:var(--neu-akcent-tuz); --akcent-ink:var(--neu-akcent-text);
   /* LG text DEDI design-system.css a nesmi se sem presunout zpet.
      Tento zapis byl jediny bod, kde se oba jazyky michaly: sklenene
      prvky dedily barvu textu z reliefu. Je to presne to, co HIG
@@ -35436,9 +35493,11 @@ body.app:is(.skin-den,.skin-noc) .datum { outline:1px solid var(--mat-label-3); 
    - preview/neu-nasucho.js:37-47 tvrdi, ze telo nese kuzi, a v :47 ze
      prepinac materialu v appce neni.
    A je tu jeste jedno misto, o kterem se da rict, ze neni appka, ale
-   sestaveni: preview/build.py:1699 <body class="app skin-den"> a :1977
-   <body class="skin-den"> pro galerii. Ani plaste sestaveni tridu
-   plochy na telo nepise, takze ji tam neni co zrusit.
+   sestaveni: preview/build.py:1694 <body class="app skin-den skin-den"> a
+   :1968 <body class="skin-den skin-den"> pro galerii, tedy s kuzni
+   dvakrat, viz D57.
+   Ani plaste sestaveni tridu plochy na telo nepise, takze ji tam neni
+   co zrusit.
 
    ------------------------------------------------------------------------
    4. PORADI PREPNUTI. Co musi byt hotovo, nez app.js:2326 prestane
@@ -36340,7 +36399,6 @@ body:is(.skin-den,.skin-noc) .phone-slot .dock .hole { width:64px; }
   body.app:is(.skin-den,.skin-noc) .dock .bok { display:flex; flex-direction:column; height:auto; gap:4px; overflow:visible; }
   .console-toolbar { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:10px; flex:none; }
   body.app:is(.skin-den,.skin-noc) .dock .bok-znak { display:flex; align-items:center; gap:12px; margin:0 0 4px; padding:0; font-size:23px; line-height:24px; letter-spacing:-.04em; color:var(--neu-ink); text-decoration:none; }
-  .console-emblem { display:flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:14px; background-color:var(--neu-povrch); background-image:var(--logo-svg),var(--neu-face); background-position:center,center; background-repeat:no-repeat,no-repeat; background-size:32px 32px,100% 100%; box-shadow:var(--neu-key) !important; }
   .console-toolbar small { display:block; font-size:var(--t6); line-height:var(--t6-lh); font-weight:400; letter-spacing:0; color:var(--neu-ink-2); }
   .console-tools { display:flex; flex-direction:column; gap:8px; align-items:stretch; }
   body.app:is(.skin-den,.skin-noc) .dock .bok-povel { width:auto; margin:0; min-height:40px; }
@@ -36440,13 +36498,55 @@ body.app .view.menu-bez-posunu.on > .screen > .stage { animation:none !important
 /* Premium data surfaces: the outer screen owns depth. Plot geometry and
    numeric scales keep their literal meaning on every screen. */
 body {
-  --chart-paper: var(--neu-povrch,#e8edf0); --chart-face: transparent;
-  --chart-ink: var(--neu-ink,#19242d); --chart-label: var(--neu-ink-2,#445460);
-  --chart-primary: var(--neu-focus,#245879);
+  --chart-paper: var(--neu-povrch,#f7fafb); --chart-face: transparent;
+  --chart-ink: var(--neu-ink,#16232b); --chart-label: var(--neu-ink-2,#2e4450);
+  --chart-primary: var(--neu-focus,#0b6a74);
+  /* RADA MA CTYRI POLE A NESMI BYT MONOCHROMATICKA. D28 nesla radu
+     cistym odstinem inkoustu (68/48/30 procent), takze rada drzela
+     rozliceni jen ve svetlosti a vsechny barvy byly jedna. Nova paleta
+     ma dva odlisne odstiny, tyrkysovou a limetkovou, takze rada ma
+     jeden odstin navic a zbytek si drzi svetelnostni vzestup, ktery
+     brana r4 meri.
+
+     ROZDIL JE DANY DVEMA cisLY, ne odhadem. Pro kazdou dvojici je
+     vypsano, jak daleko od sebe jsou: pomerem svetlosti (ten hlida
+     brana r4, protoze neumi cist odstin) a rozdilem v CIELAB vcetne
+     nasimulovane deuteranopie a protanopie (barvu precitaji i lidi s
+     vadou videni). Kde je pomer svetlosti maly, musi odstin nest vlastni
+     prumer, a naopak.
+
+       Dni, papir #f7fafb
+         s1 tyrkysova #0b6a74   6,02:1   svetlost L*41
+         s2 limetkova #2f5346   8,18:1   L*32   (28 % limetky do inkoustu)
+         s3 ink 48 %            2,98:1   L*60
+         s4 ink 30 %            1,88:1   L*75
+
+         Nejblizsi dvojice je s1/s2 s pomerem svetlosti 1,36; drive to
+         nesla s1/s2 s pomerem 1,41, tedy o neco mensi. Tyto dva odstiny
+         ale drzi 25,2 v deuteranopii, coz je vic, nez mela stara rada
+         v kterekoli dvojici. Dalsi nejblizsi dvojice s3/s4 ma pomer
+         1,59, stejny jako drive.
+
+       Noc, papir #1b2b32
+         s1 limetkova #6fd08c    7,70:1   L*76   (zamerena na tokenu)
+         s2 ledova   #e6f0f2    12,59:1   L*94
+         s3 tyrkysova svetla  5,74:1   L*67
+         s4 ink 30 %             2,46:1   L*42
+
+     PROC NOC NENI KOPIE DNE. Na svetle ploche se daji barvy rozeznat
+     odstinem, na tmeve ploche ne: kazda rada, ktera ma na grafitu 3:1,
+     stoji v pasmu svetlosti L*67 az L*94 a z palety v nem lezi jen
+     ledova a tyrkysova. Limetka nese hlavni radek, takze jeji sousedi
+     musi byt modrave, protoze v deuteranopii limetka hazi na zluto a
+     modra je od zluta nejdal. Neutrilni stupen by se s ni sebral; to
+     mereno dalo 7,6, tedy horsi, nez u stare rady.
+
+     Spodni stupen ma 2,46:1 a drive 2,55:1, takze to neni sestup, ale
+     stejny duvod jako predtim: vedlejsi radu nese popisek primo u sebe. */
+  --chart-series-2: color-mix(in srgb,var(--neu-akcent) 28%,var(--chart-ink));
   --chart-rule: color-mix(in srgb,var(--chart-ink) 20%,transparent);
   --chart-grid: color-mix(in srgb,var(--chart-ink) 11%,transparent);
   --chart-track: color-mix(in srgb,var(--chart-ink) 14%,transparent);
-  --chart-series-2: color-mix(in srgb,var(--chart-ink) 68%,transparent);
   --chart-series-3: color-mix(in srgb,var(--chart-ink) 48%,transparent);
   --chart-series-4: color-mix(in srgb,var(--chart-ink) 30%,transparent);
   --chart-density-0: color-mix(in srgb,var(--chart-ink) 7%,transparent);
@@ -36461,6 +36561,19 @@ body.skin-noc {
   --chart-rule: color-mix(in srgb,var(--chart-ink) 24%,transparent);
   --chart-grid: color-mix(in srgb,var(--chart-ink) 14%,transparent);
   --chart-track: color-mix(in srgb,var(--chart-ink) 18%,transparent);
+  /* RADA V NOCI MA JINE POLE NEZ V DNI, ZAMERENA, NE ZPISANA. Duv je
+     v bloku vyse: na grafitu se barva nese jinak nez na svetle ploche.
+     s2 je cely inkoust, s3 je tyrkysova zvedena do bile, aby se od
+     limetky v deuteranopii co nejvic vzdalovala, a s4 zustava spodni
+     stupen svetelnostniho vzestupu.
+
+     TYRKYSOVA #0e7c86 TADY JE JEDINY ZBYTEK HEX, A JE TO PALETOVA HODNOTA,
+     NE NOVOTIN. V Noci neni v zadnem tokenu tyrkysova, jen limetka, takze
+     bez ni nemame modry sused pro limetku. Kdyby ji paleta nesla jako
+     token, spisal by se sem token a tato poznamka zmizela. */
+  --chart-series-2: var(--chart-ink);
+  --chart-series-3: color-mix(in srgb,#0e7c86 45%,var(--neu-ink-2));
+  --chart-series-4: color-mix(in srgb,var(--chart-ink) 30%,transparent);
   --chart-float: 0 18px 40px rgb(0 0 0 / 42%);
 }
 body:is(.plochy,.skin-den,.skin-noc) :is(.graf-host,.graf,.kresba,.bars,.spark,.mrizka.pevna,.graf-legenda,.graf-bublina,.graf-pilulka) {
@@ -37008,7 +37121,10 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
 
 </style>
 </head>
-<body class="skin-den">
+<body class="skin-den skin-den">
+<!-- KUZ SE PISE DVAKRAT, VIZ SKRIPT SKINU NAD TELO: selektor
+     skin-den.skin-den v neu.css a etalon.css bez druhe instance
+     nikdy nesestavil. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="dialGrad" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0" class="grad-a"/><stop offset="1" class="grad-b"/></linearGradient>
@@ -37020,7 +37136,6 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
 <rect width="24" height="24" fill="#fff"/><circle class="srpek" cx="22" cy="1" r="7" fill="#000"/></mask></defs></svg>
 <div class="wrap">
   <header class="head">
-    <i class="mark"></i>
     <h1>Papayai</h1>
     <p>A personal instrument for solo work. Neumorphism, one light in the
        top left, soft surfaces and a clear next action.</p>
@@ -37128,7 +37243,16 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
           <div class="mrizka-host" data-p="mrizka"></div>
           <div class="legenda mt1" data-p="legenda" aria-hidden="true"></div>
         </section>
-        <p class="pr-prazdno" data-p="rokPrazdno" hidden><b>GitHub not connected</b><span>Your year, day by day, appears here after connecting.</span></p>
+        <!-- BEZ SNIMKU NENI MLUZKA, ALE CESTA. Modul to rikal slovy
+             (08-prehled.js:265): misto mrizky stoji cesta k pripojeni.
+             Veta rikala pricinu, cesta v tomhle stavu chybela.
+             Je to stejna trida a stejny zapis, jakym tato obrazovka
+             vede ven ostatnimi vetami: textovy odkaz pr-text-link
+             (Open cash na :131, Set balance na :159) a data-go na
+             existujici pohled Pripojeni, coz je presne ta cesta,
+             kterou otevira i tlacitko Connect GitHub na GitHubu
+             (32-github.html:653). -->
+        <p class="pr-prazdno" data-p="rokPrazdno" hidden><b>GitHub not connected</b><span>Your year, day by day, appears here after connecting.</span> <a class="pr-text-link" href="#pripojeni" data-go="pripojeni">Connect GitHub</a></p>
 
       </div>
     </div>
@@ -47323,6 +47447,24 @@ INVOICES ISSUED
 . . . .</pre>
         <b>No GitHub snapshot</b>
         <span>Actions collects it once a day.</span>
+        <!-- CEKAT, NEBO JEDNAT. Veta sama ridila, ze Actions sbira
+             denne, coz je pravda, ale nevedela, co s tim clovek ma.
+             Akce proto stoji UVNITR stavu: brana preview/prazdno.cjs
+             nema uctovat sousedni tlacitko v stejnem panelu a vedle
+             prazdna v tomhle bloku stejne stoji jine prazdno.
+             Je to doslova tlacitko z Memo roku na :628, stejny
+             zapis, stejna cesta data-go do zasuvky Pripojeni; jine
+             chovani ani jina barva, jen tlumene, protoze ve stavu bez
+             snimku neni hlavni akce.
+             NELZE TO BEZ DVE AKCE NA JEDNE OBRAZOVCE. Modul kresli
+             Muj rok jen pri snimku (72-github.js:1737) a tohle
+             prazdno jen bez nej (:1765), takže se obe nikdy neukazuji
+             zaroven. Stejne jako na Zakazkach (04-zakazky.html:447) je
+             to druha cesta ke stavu, o kterem mluvi, ne zdvojeni
+             akce. -->
+        <div class="center mt3">
+          <button class="q-btn obrys" type="button" data-go="pripojeni">Update from GitHub</button>
+        </div>
       </div>
 
       <!-- ============================================================
@@ -48551,8 +48693,8 @@ INVOICES ISSUED
       <!-- UVÍTÁNÍ, druhá vlna. Dvě rodiny z Kokonut UI:
 
            POLE TEČEK (.q-tecky, mouse-effect-card.tsx) leží pod
-           uvítáním jako podklad. Hustota je NULOVÁ pod značkou, nadpisem
-           a větou (data-tecky-vynech), protože preview/check.js hledá
+           uvítáním jako podklad. Hustota je NULOVÁ pod nadpisem a větou
+           (data-tecky-vynech), protože preview/check.js hledá
            nejtmavší bod pod textem a tečka pod písmenem by ho posunula;
            odtlačování jede jen pod hover:hover a pointer:fine, na dotyku
            by se zaseklo na posledním doteku. Krok 16 bodů, tečka 2 body,
@@ -48570,9 +48712,8 @@ INVOICES ISSUED
            celkem 204, tedy do ČELA 370 se vejde s rezervou 166.
            Statický opis nese poslední slovo, tedy to, na kterém se
            zastaví: galerie ukazuje klidový stav. -->
-      <div class="uvitani mt4" data-tecky-vynech=".znak, .title, .txt">
+      <div class="uvitani mt4" data-tecky-vynech=".title, .txt">
         <div class="q-tecky" data-tecky data-krok="16" aria-hidden="true"></div>
-        <i class="znak"></i>
         <div class="title mt3">
           <span class="uv-wordmark">Papayai</span>
         </div>
@@ -50876,6 +51017,10 @@ Alerts:
             <div class="row"><span class="k">Phone <span class="muted">2026-10-01</span></span><span class="v tab">800</span></div>
           </div>
 
+          <div class="hstack mt2">
+            <button class="q-btn obrys" type="button" data-akce="cfPredplNov">New subscription</button>
+          </div>
+
           <!-- PREPLNENI. Faktury po splatnosti, nejstarsi prvni, nad
                deset radku se zbytek secte do jednoho. Radky drzi jen
                tvar pole, obsah pise modul; zaznam tu zadny nestoji. -->
@@ -50938,11 +51083,25 @@ Alerts:
         </div>
       </div>
 
-      <!-- PRAZDNO. Stav, ne chyba: nova firma jeste nic neodebira. -->
-      <span class="lbl mt3">Empty</span>
-      <!-- PRÁZDNO STOJÍ V SEZNAMU, tak jako na starých obrazovkách:
-           samo o sobě je to text bez povrchu. -->
-      <div class="list"><div class="prazdno"><b>No subscriptions</b>Nothing repeats. Add the first cost that comes every month.</div></div>
+      <!-- TENTO BLOK BYL DRIVEJ PRAZDNY STAV S TYMZ NADPISEM A SE SMYZEL.
+
+           Seznam Subscriptions se kresli do data-p="cfPredplatne"
+           (20-penize.js:3915) a ten pri prazdne tabulce kresli vlastni
+           .prazdno s nadpisem "No subscriptions" na :3923. Oba kusy se
+           tedy zobrazovaly najednou, a brana preview/prazdno.cjs by
+           videla dva stavy se stejnym nadpisem, z nichz kazdy musi mit
+           jinou odpoved.
+
+           Navic byl neupresny: rikal "Add the first cost that comes
+           every month", ale seznam Subscriptions neplni opakovanym
+           nakladem, nýbrž z D.db.predplatne, kteryž do 2. rijna 2026
+           nemel zadneho zapisovatele. Data-akce="vydaj" by tu navic
+           byla mrtva, protože cashflow má vlastni sestav (20-penize.js
+           :3897) a "vydaj" nezna.
+
+           Proto je stav jen jeden a je pravdivý: vznikne až bude
+           predplatne, a zacne ho tlacitko New subscription o pet radku
+           vyse, ktere maze data-akce="cfPredplNov". -->
 
     </div>
 
@@ -51213,12 +51372,27 @@ Alerts:
             <div class="row"><span class="k"><span class="muted">More in archive</span></span><span class="v"></span></div>
           </div>
 
-          <!-- PRAZDNO. Zadne objednavky, a neni to chyba. -->
+          <!-- TOTO JE PRAZDNO HLEDANI, NE PRAZDNO OBJEDNAVEK.
+               Stoji ve sloupci .celo hledaciho pole Archive search
+               (od :70), ne v boku Orders, ktery kresli
+               99-provoz.js. Hledani, ktere nic nenaslo, neni spatna
+               zprava a neni co zacinat: je to CISTY STAV, a brana
+               preview/prazdno.cjs:203 takovehle stavy hlida tak, ze
+               v sobe nesmi mit zadnou akci.
+
+               Puvodni text tu stal "No orders yet / Issue the first
+               order to start the number range" a to mluvilo o stavu
+               objednavek, ktery tento prvek neni. Kdesi vec byla,
+               proto se to neopravilo pridanim tlacitka, ale
+               popisem toho, co tenhle prvek opravdu je. Cesta k
+               prvni objednavce zustala tam, kde je vyzvana pravda:
+               uvnitr prazdna v boku Orders (99-provoz.js:500-503),
+               kde je to opravdu ZACATEK. -->
           <span class="lbl mt3">Empty</span>
           <!-- PRÁZDNO STOJÍ V SEZNAMU, tak jako na starých obrazovkách:
                samo o sobě je to text bez povrchu, naměřeno 1,000 přes
                hranu (sonda preview/_desky.js). -->
-          <div class="list"><div class="prazdno"><b>No orders yet</b>Issue the first order to start the number range.</div></div>
+          <div class="list"><div class="prazdno"><b>Nothing matches</b>This search found no document in the archive.</div></div>
         </div>
 
         <!-- PRVNI BOK. Objednavky s ciselni radou. -->
@@ -51227,7 +51401,7 @@ Alerts:
           <div class="list tight mt1" data-p="dkObjednavky"></div>
 
           <div class="hstack mt2">
-            <button class="q-btn obrys" type="button">New order</button>
+            <button class="q-btn obrys" type="button" data-akce="novaObj">New order</button>
           </div>
         </div>
 
@@ -51306,55 +51480,7 @@ Alerts:
 <div class="cell">
   <div class="demo">
     <button class="medallion static nahrava" aria-label="Main menu">
-      <i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
-  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
-       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
-       papája: dužina od medové po sytou oranžovou, listy zelené.
-       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
-  <defs>
-    <linearGradient id="papaya-flesh-3" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFC15E"/>
-      <stop offset="0.55" stop-color="#FF9F1C"/>
-      <stop offset="1" stop-color="#F77F00"/>
-    </linearGradient>
-    <linearGradient id="papaya-leaf-3" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#74C69D"/>
-      <stop offset="1" stop-color="#2D6A4F"/>
-    </linearGradient>
-    <radialGradient id="papaya-glow-3" cx="0.38" cy="0.30" r="0.75">
-      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
-      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-
-  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-3)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-3)"/>
-
-  <!-- Stopka. -->
-  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
-
-  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
-  <path d="M48 15
-           C 67 15 81 32 81 55
-           C 81 75 67 89 48 89
-           C 29 89 15 75 15 55
-           C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh-3)"/>
-  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
-  <path d="M48 15
-           C 67 15 81 32 81 55
-           C 81 75 67 89 48 89
-           C 29 89 15 75 15 55
-           C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow-3)"/>
-  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
-       do textury, ve velké řeknou "papaja" bez slov. -->
-  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
-  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
-  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
-</svg>
-</i>
+      <i class="ring"></i><i class="face"></i>
     </button>
   </div>
   <div class="nm">Papaya</div>
@@ -51530,11 +51656,30 @@ window.Etalon = window.Etalon || {};
 (function () {
   'use strict';
 
-  /* Presne cesty z lucide-static 1.47.0, s/lucide/package/icons/. Klic je
-     jmeno souboru bez .svg, hodnota vnitrek znacky. Petice minus, plus, x,
-     trash-2 a paperclip tu byla od zacatku; zbytek jsou znacky, ktere si
-     moduly dosud kreslily vlastni cestou (chevron-down 24 uziti, sipky,
-     check, search, calendar, clock, bell, user, download, info). */
+  /* Presne cesty z lucide-static 1.47.0 (a 1.48.0 u ikonek detailu
+     klienta), s/lucide/package/icons/. Klic je jmeno souboru bez .svg,
+     hodnota vnitrek znacky. Do repa z balicku nejde ani jeden soubor.
+
+     CO TU ZUSTAVA A CO BYLO SMAZANO 2. RIJNA 2026. Slovnik mel 30
+     položek, ale kreslilo se pet: minus, plus, x, trash-2 a paperclip,
+     tyhle pykne VYBER podle selektoru na tlacitku. Tucet dalsich
+     jmen nebylo kam vykreslit ani jednou: ne rendering (`jmeno()`), ani
+     popisek v markupu. Zmereno 2. rijna 2026 pres cely repo:
+
+       * `data-ikona="..."` se v repu objevuje jen v
+         `preview/screens/18-klient.html`, 14x, a jmenuje 14 ruznych
+         ikon. Z tech je jedno `x`, ktere uz kresli VYBER.
+       * mimo tenhle fragment neni `data-ikona` nikde, ani v
+         `preview/moduly/*.js`.
+
+     Tychz trinact set jmen se nesmazalo, protoze kresba detailu
+     klienta si cestu pise primo do markupu a je s CESTY shodna
+     bajt po bajtu. Zbytek, arrow-right, bell, calendar, check,
+     chevron-down, chevron-left, chevron-right, command, download,
+     info, search, settings a sliders-horizontal, se smazal: nikdo je
+     nekreslil, nikdo je nepojmenoval a vysly jen jako bytes v
+     sestaveni. Zda se nektery z nich vrati, rozhodne pouziti, ne
+     predem vypisany slovnik. */
   var CESTY = {
     minus: '<path d="M5 12h14"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
@@ -51544,32 +51689,12 @@ window.Etalon = window.Etalon || {};
       '<path d="M3 6h18"/>' +
       '<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
     paperclip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
-    search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
-    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
-    'chevron-right': '<path d="m9 18 6-6-6-6"/>',
-    'chevron-left': '<path d="m15 18-6-6 6-6"/>',
-    check: '<path d="M20 6 9 17l-5-5"/>',
-    calendar: '<path d="M8 2v3"/><path d="M16 2v3"/>' +
-      '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-    bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/>' +
-      '<path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>' +
       '<circle cx="12" cy="7" r="4"/>',
-    'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
-    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
-    download: '<path d="M12 15V3"/>' +
-      '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>' +
-      '<path d="m7 10 5 5 5-5"/>',
-    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/>' +
-      '<path d="M12 8h.01"/>',
-    settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/>' +
-      '<circle cx="12" cy="12" r="3"/>',
-    command: '<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/>',
-    'sliders-horizontal': '<path d="M10 5H3"/><path d="M12 19H3"/>' +
-      '<path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/>' +
-      '<path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/>' +
-      '<path d="M8 12H3"/>',
     /* Osm znacek pro detail klienta, pridanych 27. zari 2026 pri sjednoceni
        18-klient a 46-klient. Pred tim je tahalo z CDN unpkg.com/lucide, coz
        bralo check.js (chyba v konzoli) a odporovalo PWA bez site. Cesty jsou
@@ -51726,8 +51851,10 @@ window.Etalon = window.Etalon || {};
   var lever = document.getElementById('skin');
   lever.addEventListener('click', function () {
     lever.classList.toggle('on');
-    document.body.classList.toggle('skin-noc');
-    document.body.classList.toggle('skin-den');
+    /* Prepínač musí kladnout obě instance kůže najednou: classList
+       jednu ubere a druhou nechá, zpět se tedy nedostane. */
+    var kuz = document.body.classList.contains('skin-noc') ? 'skin-den' : 'skin-noc';
+    document.body.className = kuz + ' ' + kuz;
   });
 </script>
 </body>
