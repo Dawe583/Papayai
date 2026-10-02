@@ -12,13 +12,21 @@
      odešel s nimi. Zbývá width, počáteční měřítko a viewport-fit=cover,
      který potřebuje výřez pro plochu u Safe Area.
 
-     POZOR: uvolnění téhle značky samo nestačí. Zámek přiblížení drží
-     ještě app.css (html a body.app nesou touch-action: pan-x pan-y,
-     což podle Pointer Events přiblížení vyjímá) a app.js (touchmove
-     ruší dvěma prsty a gesturestart, gesturechange a gestureend jsou
-     zrušené všechny). Než se 200 procent pisma na iPhonu opravdu
-     ukáže, musí odejít i ty dvě pojistky; viz
-     docs/apple-plans/05-accessibility.md, nález 3.8a. -->
+     ZOOM LOCK IS OPEN IN ALL THREE LAYERS NOW. This tag used to be
+     only the first of three: app.css (html and body.app carried
+     touch-action: pan-x pan-y, which excludes zoom per Pointer
+     Events) and app.js (touchmove cancelled two fingers and
+     gesturestart, gesturechange and gestureend were all cancelled).
+     All of that is gone. app.css sets no touch-action on html or body
+     at all; the only one left is .app .medallion
+     { touch-action: manipulation }, which removes the double-tap delay
+     on a single circular control and never locked the page.
+     app.js:2204 lets a two-finger touchmove pass instead of cancelling
+     it, and app.js has no gesturestart, gesturechange or gestureend
+     listener at all. See the comment above that listener, and the
+     accessibility gate, which requires the two-finger touchmove and
+     gesturestart to stay uncancelled. Nothing else holds the lock;
+     see docs/apple-plans/05-accessibility.md, finding 3.8a. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Papayai</title>
 <meta name="description" content="A personal instrument for solo work. Jobs, time, money and notes in one place.">
@@ -424,6 +432,16 @@ body:not(.liquid) .sheet.on::after { display: none; }
   .material::before, .app .dock::before, body .q-dialog::before, .sheet.on::before,
   .material::after, .app .dock::after, body .q-dialog::after, .sheet.on::after {
     display: none;
+  }
+body:is(.skin-den,.skin-noc).skin-den.skin-den {
+--sk-hrana: rgba(17, 24, 39, 0.70);
+--rule-d: rgba(36, 36, 36, 0.29);
+--neu-ink-3: #3a475c;
+  }
+  body:is(.skin-den,.skin-noc).skin-noc.skin-noc {
+--sk-hrana: rgba(255, 255, 255, 0.55);
+--rule-d: rgba(232, 232, 232, 0.29);
+--neu-ink-3: #bfccd9;
   }
 }
 @media (forced-colors: active) {
@@ -10400,23 +10418,6 @@ transition-property: background-color, scale, translate;
   transform: translateY(1px);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press);
-}
-body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-psaci-pole-odeslat) {
-  transition-property: background-color, box-shadow, border-color, color, translate;
-  transition-duration: var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
-                       var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
-                       var(--t-pruzina-karta);
-  transition-timing-function: var(--ease-inout), var(--ease-inout), var(--ease-inout),
-                              var(--ease-inout), var(--pruzina-karta);
-}
-body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab,
-    .q-psaci-pole-odeslat):is(.stisk, :active) {
-  translate: 0 1px;
-  transition-duration: var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
-                       var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
-                       var(--t-stisk, 0.08s);
-  transition-timing-function: var(--ease-inout), var(--ease-inout), var(--ease-inout),
-                              var(--ease-inout), var(--press);
 }
 .q-btn.plny.stisk::before { opacity: 0.16; }
 .q-karta { transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni), transform var(--t-pruzina-karta) var(--pruzina-karta); }
@@ -47379,7 +47380,7 @@ if (typeof P.spocti === 'function') {
         }
 if (akce === 'vydaj') otevriVydaj();
         if (akce === 'novafaktura') otevriNovouFakturu(b);
-        if (akce === 'smazVydaj') zeptejSeSmazani(b.dataset.id);
+        if (akce === 'smazVydaj') smazVydaj(b.dataset.id);
         if (akce === 'zaplatit') zaplatPlatbu(b.dataset.id, b);
 if (akce === 'vyberPlatbu') prepniVyberPlatby(b.dataset.id);
         if (akce === 'vybratVse') vybratVsePlatby();
@@ -48285,32 +48286,57 @@ btnZrus.addEventListener('click', function () {
     });
 setTimeout(function () { try { poleCastka.focus(); } catch (e) {} }, 280);
   }
-function zeptejSeSmazani(id) {
-    var a = A();
-    if (!a) return;
-    var x = (D.db.naklady || []).filter(function (n) {
-      return n && n.id === id;
-    })[0];
-    if (!x) return;
-    var telo = a.plachta('Delete expense?',
-      '<div class="txt mt3">' + esc(x.popis || x.nazev || '') +
-        '<span class="muted"> · ' + esc(x.druh || 'Other') + '</span>, ' +
-        kc(x.castka) + '</div>' +
-      '<div class="pod mt2">The expense leaves the list and the sum of ' +
-        'operating cost with it. Deleting cannot be undone.</div>' +
-      '<div class="mt4"><button class="q-btn plny pozor siroky" type="button" data-smaz>Delete</button></div>' +
-      '<div class="mt2"><button class="q-btn tichy siroky" type="button" data-zpet>Back</button></div>');
-    if (!telo) return;
-    oznamTridu(telo, 's-potvrzeni');
-    telo.querySelector('[data-smaz]').addEventListener('click', function () {
-      Z.cvak('guma');
-      a.zavriPlochu();
-      if (D.smazNaklad(id)) rekni('Expense deleted');
+var OZNAM_VIDET = 8000;
+  var vratitNaklady = [];
+  var casovacVratit = null;
+function kopie(x) { return x ? JSON.parse(JSON.stringify(x)) : x; }
+function vetaVratit(stav) {
+    var n = vratitNaklady.length;
+    if (n > 1) return n + ' expenses deleted, Undo brings back the last of them';
+    return 'Expense ' + stav.popis + ' deleted, Undo brings it back';
+  }
+function casujVratit() {
+    clearTimeout(casovacVratit);
+    casovacVratit = setTimeout(function () { vratitNaklady.length = 0; }, OZNAM_VIDET);
+  }
+function ukazVratit(veta, zpet) {
+    var p = window.Etalon.povel;
+    if (p && typeof p.rekni === 'function') {
+      p.rekni(veta, { doba: OZNAM_VIDET, akce: { text: 'Undo', kdyz: zpet } });
+      return;
+    }
+    rekni(veta);
+  }
+function smazVydaj(id) {
+    var rada = D.db.naklady || [];
+    var poradi = -1;
+    for (var i = 0; i < rada.length; i++) {
+      if (rada[i] && rada[i].id === id) { poradi = i; break; }
+    }
+    if (poradi < 0) return;
+var stav = {
+      id: id,
+      popis: rada[poradi].popis || rada[poradi].nazev || 'this one',
+      poradi: poradi,
+      naklad: kopie(rada[poradi])
+    };
+    if (!D.smazNaklad(id)) return;
+    Z.cvak('guma');
+    vratitNaklady.push(stav);
+    casujVratit();
+    ukazVratit(vetaVratit(stav), vratNaklad);
+  }
+function vratNaklad() {
+    var stav = vratitNaklady.pop();
+    if (!stav) return;
+    clearTimeout(casovacVratit);
+    D.zmen(function (d) {
+      if (!Array.isArray(d.naklady)) d.naklady = [];
+      if (d.naklady.some(function (x) { return x && x.id === stav.id; })) return;
+      d.naklady.splice(Math.min(stav.poradi, d.naklady.length), 0, stav.naklad);
     });
-    telo.querySelector('[data-zpet]').addEventListener('click', function () {
-      Z.cvak('guma');
-      a.zavriPlochu();
-    });
+    Z.cvak('kov');
+    rekni('Expense ' + stav.popis + ' back');
   }
 var PREVOD_DOBA = 4000;
   var prevodCas = null;

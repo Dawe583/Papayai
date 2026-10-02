@@ -20,23 +20,28 @@
                                     Krok 1 a Krok 2.
      Inbox            30-zapis.js  MÁ Undo. Drží poslední stav.
                                     Krok 3.
-     výdaj            20-penize.js NEMÁ a MĚL BY. Chybí, viz níže.
+     výdaj            20-penize.js MÁ Undo od kroku 5 plánu. Hromádka,
+                                    ne jedno pole, dvě smazané výdaje
+                                    za sebou jdou vrátit obě. Krok 4.
      smazání klienta  40-obchod.js NEMÁ a MÍT NEMUSÍ. Viz níže.
      redo            nikde v repu MIMO. Viz níže.
 
-   PROČ SE VÝDAJ A KLIENT NEPROSAZUJÍ JAKO TVRZENÍ. Oba nemají Undo a
-   podle Apple by ho měli, ale brána to tvrdit nesmí. Tvrzení "tady
-   Undo není" by při pinu zavřelo dveře plánovému kroku 5
-   (09-patterns.md:794-797), který má Undo oběma přidat, a brána by pak
-   padala sama na sobě. Chybějící Undo je vada, ne smlouva, a vadu
-   nemá trefit podložka. Viz PROČ ANO A PROČ NE dole.
+   PROČ SE KLIENT NEPROSAZUJE JAKO TVRZENÍ. Chybějící Undo je vada,
+   ne smlouva, a vadu nemá trefit podložka: tvrzení "u klienta Undo
+   není" by zavřelo dveře tomu, že jednou bude. U výdaje to takhle
+   nestálo. Dokud v 20-penize.js chybělo, brána nesměla tvrdit, že
+   tam Undo JE, protože by padala sama na sobě a plánový krok 5
+   (09-patterns.md:794-797) by neměl kam psát. Když modul Undo
+   dostal, tvrzení se obrátilo a Krok 4 tady je. Viz PROČ ANO A
+   PROČ NE dole.
 
    CO TU TVRDÍ, PO JEDNOTLIVÝCH KROCÍCH (Apple, undo-and-redo):
-     "Let people undo multiple times."      -> Krok 2, dvě zakázky;
-                                               v Inboxu jednou
-     "Show the results of an undo or redo"  -> Undo je na obrazovce,
-                                               kde řádek zmizel, tedy
-                                               na Jobs a v Inboxu
+     "Let people undo multiple times."      -> Krok 2, dvě zakázky,
+                                               v Inboxu jednou,
+                                               Krok 4 dvě výdaje
+     "Show the results of an undo or redo"  -> Undo je tam, kde řádek
+                                               zmizel: na Jobs, v
+                                               Inboxu, u výdaje
 
    Věci, které se tu kontrolují zvlášť, protože to jsou ta místa,
    kde se Undo láme:
@@ -46,7 +51,17 @@
         Kdyby stav byl jedno pole, třetí bod by selhal,
      4. zápis, který měl vazbu na zakázku, dostane po Undo SVOU vazbu
         zpátky, ne prázdnou. Zařazení bez odhadu vazbu maže, takže
-        Undo, který vrací jen příznak, by tu vazbu ztratil potichu.
+        Undo, který vrací jen příznak, by tu vazbu ztratil potichu,
+     5. výdaj se vrací na SVOU pozici v db.naklady a se CELÝM
+        záznamem, tedy i s vazbou na zakázku a s měsíčním opakováním.
+        Undo, které by zkusilo spočítat chybějící pole zpátky, by je
+        vymyslelo jiné a záznam by se už nikdy nevrátil do Původní
+        podoby,
+     6. dvě smazané výdaje jdou vrátit obě, Undo vrací tu poslední.
+        Stejná past jako bod 3, a v repu se to potrefilo už u Inboxu,
+        kde stav držel v proměnné `vratit` a dvě smazání za sebou
+        nešla vrátit obě. Zásobník je hromádka s push a pop, ne
+        jedno pole.
 
    PROČ ANO A PROČ NE, slovy plánu. Apple, Alerts (09-patterns.md
    :220-226): "you don't need to alert people about data loss every time
@@ -61,17 +76,26 @@
      s e-mailem a souborem, který Apple jmenuje, a plán to potvrzuje
      v tabulce 2.2 (09-patterns.md:630): "Vydání očekávaného smazání
      nemusí mít další varování, ale možnost vrácení u výdaje a klienta
-     chybí." Dnes je tedy špatně obojí: velká plocha místo Undo. Chybí to
-     v 20-penize.js:3153-3182, kde dialog sám píše "Deleting cannot be
-     undone." Oprava je v modulu, tenhle krok se jí nedotýká.
+     chybí." Bylo tedy špatně obojí: velká plocha místo Undo, a dialog
+     v 20-penize.js, který sám psal "Deleting cannot be undone.", ačkoli
+     výdaj šel vrátit celý, protože jde o prostý řádek bez odvazovaných
+     vazeb. Krok 5 plánu (:794-797) ten dialog zrušil a dal mu Undo
+     v hlášce se stohem (povel.js). Krok 4 tady drží, že se Undo
+     opravdu nabízí, že se vrací celý záznam na jeho místo, a že dvě
+     smazání za sebou jdou vrátit obě.
 
-     KLIENT. Řídce se to, ale nejde o jednu kartu: provedSmazani
-     (40-obchod.js:1780-1801) odvazuje zakázky i nabídky, tedy ztrácí
-     vědění, které se nedá dopočítat, protože po smazání zůstane jen
-     prázdné pole. Podle téže věty Apple je to "uncommon destructive
-     action that they can't undo", a na tu se má alert, ne Undo. Alert
-     tam je. Chybí Undo, který by byl lepší, to plán píše jako nízké
-     riziko v :701, a to není důvod pro bránu tvrdit chybějící věc.
+     KLIENT A ROZDÍL, KTERÝ SE NESMÍ ZAMĚSTIT. Výdaj a klient
+     vypadají stejně: dva křížky, dvě malá tlačítka. Rozdíl je v tom,
+     co smazání bere. Výdaj je jeden řádek a jeho kopie se vejde do
+     paměti, takže se vrátí celý. Klient maže vazby, a to ne na
+     jednom místě: provedSmazani (40-obchod.js:1780-1801) odvazuje
+     zakázky i nabídky, tedy ztrácí vědění, které se nedá dopočítat,
+     protože po smazání zůstane jen prázdné pole. Podle téže věty
+     Apple je to "uncommon destructive action that they can't undo",
+     a na ten se má alert, který v repu je, ne Undo. Křížek u jednoho
+     řádku a křížek u cizí osoby jsou dvě různé věci a nesmějí se
+     sjednotit. Plán píše chybějící Undo u klienta jako nízké riziko
+     (:701), a to není důvod pro bránu tvrdit chybějící věc.
 
      REDO. Není v repu a brána na to nesmí sahat. Apple větu o počtu
      ("Avoid placing unnecessary limits on the number of times people
@@ -131,7 +155,11 @@ const stage = uzel({});
    Dolní čtyři funce patří Inboxu (30-zapis.js). Semantika je opsaná
    z data.js doslova: zaradVse přepíše vazbu odhadem, nezarazene
    hází jen nezaražené, podleFiltru tady nic nefiltruje. kdyby se to
-   tady chovalo jinak, Krok 3 by padal na nesmyslu místo na vadu. */
+   tady chovalo jinak, Krok 3 by padal na nesmyslu místo na vadu.
+
+   smazNaklad patří Kroku 4. Je opsaný z data.js doslova (filter po
+   id, true když něco ubylo). Kdyby tady vracel jinak, Krok 4 by padal
+   na nesmyslu místo na vadu. */
 const D = {
   db,
   zmen(fn){ fn(db); },
@@ -154,25 +182,54 @@ const D = {
     });
     return n;
   },
+  smazNaklad(id){
+    if (!id) return false;
+    let bylo = false;
+    D.zmen(d => {
+      const pred = d.naklady.length;
+      d.naklady = d.naklady.filter(x => x && x.id !== id);
+      bylo = d.naklady.length < pred;
+    });
+    return bylo;
+  },
   FAZE: ['new','smluv','predani'], cislo: String
 };
 let hlas = [];
+/* Stoh hlášek (povel.js). Modul posílá do stohu hlášku s tlačítkem
+   Undo; tady se odloží, kdo ji nabídl a s jakou akcí, aby Krok 4
+   stiskl to pravé tlačítko, ne zavolal vedlejší funkci. Stoh samotný
+   je kus DOM, o který tu nejde. */
+let stoh = [];
+const povel = {
+  rekni(text, volby){
+    stoh.push({ text: text, akce: (volby && volby.akce) || null });
+    return 'h' + stoh.length;
+  }
+};
 /* Ptání v ploše. Modul si ji řídí sám, takže tady jen odložíme, kdo se
    ptal, a krok 3 odpoví. Ticho by nebylo na místě: potvrzení je věc,
    kterou brála chce vidět. */
 let dotaz = null;
+/* Otevřené plachty. Zapisuje se sem, protože Krok 4 tvrdí, že smazání
+   výdaje žádnou neotevírá, a ticho tady na místě není: plachta, která
+   se neotevřela, a plachta, na kterou se nikdo nepodíval, v tomhle
+   zápisu vypadají stejně. */
+let plachty = [];
 let navigace = [];
 const E = {
   data: D,
   obrazovky: {},
   pohyb: new Proxy({}, { get(){ return function(){ return true; }; } }),
   zvuk: { cvak(){} },
+  qr: {},
+  povel,
   app: {
     arg: null, aktualni: 'zakazky',
     jdi(v){ navigace.push(v); }, prekresli(){},
     rekni(t){ hlas.push(t); },
     zpet(){ navigace.push('zpet'); },
-    plachta(){ return null; },
+    plachta(nadpis){ plachty.push(nadpis); return null; },
+    zavriPlochu(){},
     vyber(nadpis, polozky, hotovo){ dotaz = { nadpis, polozky, hotovo }; }
   },
   ucet: { mam(){ return true; } }
@@ -185,10 +242,12 @@ vm.runInContext('window.location = window.location || { hash: "" };', ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'esc.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'moduly/10-cas.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'moduly/30-zapis.js'), 'utf8'), ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname, 'moduly/20-penize.js'), 'utf8'), ctx);
 
 const O = E.obrazovky;
 assert.ok(O.zakazky && O.zakazky.sestav, 'O.zakazky musí být v modulu');
 assert.ok(O.zakazka && O.zakazka.sestav, 'O.zakazka musí být v modulu');
+assert.ok(O.kasa && O.kasa.sestav, 'O.kasa musí být v modulu');
 
 
 /* ---------- Data: dvě zakázky, dvě platby, nabídka a slib ------------ */
@@ -371,6 +430,91 @@ assert.equal(w2.vazba, zA, 'Undo musí vrátit i VAZBU, ne jen příznak: ' + JS
 assert.equal(oznInbox.hidden, true, 'oznámení po Undu zmizí, jinak by Undo nabízelo dvakrát');
 assert.ok(hlas.indexOf('Back in Inbox') >= 0, 'Undo v Inboxu musí říct nahlas, že je zpět');
 
+/* ---------- Krok 4: výdaj, Undo místo dialogu ----------------------
+   Třetí zásobník, třetí úkon, třetí plocha. Křížek u jednoho řádku
+   se v UI jmenuje stejně jako křížek u zakázky, ale rozdíl je v tom,
+   co smazání bere, a právě proto má jiný dialog: žádný.
+
+   DATA. Tři výdaje v pořadí e1, e2, e3 a prostřední z nich nese všechna
+   pole, o která jde: vazbu na zakázku, měsíční opakování a jeho
+   datum. db.naklady se v UI řadí nové nahoře (novyNaklad dělá unshift),
+   takže prostřední řádek musí být prostřední taky, a to je důvod, proč
+   se vrací POŘADÍ, ne jen přítomnost.
+
+   e2 je zlý případ pro Undo, které vrací jen částku: částka je jediné
+   pole, které se v dialogu a v hlášce vůbec ukazuje. Kdyby Undo
+   sestavovalo řádek znovu, zbylo by pět nul, žádná zakázka a žádné
+   opakování, a chyba by byla v tichu jen do dalšího měsíce, kdy se
+   součet provozu nesedl. Tady se proto tvrdí celý záznam. */
+db.naklady.push(
+  { id: 'e1', popis: 'Fuel', druh: 'Travel', castka: 300, datum: '2026-09-01',
+    zakazka: null, mesicne: false, dalsi: '', predplatne: false },
+  { id: 'e2', popis: 'Hosting', druh: 'Software', castka: 500, datum: '2026-09-05',
+    zakazka: zA, mesicne: true, dalsi: '2026-10-05', predplatne: false },
+  { id: 'e3', popis: 'Paper', druh: 'Office', castka: 200, datum: '2026-09-09',
+    zakazka: null, mesicne: false, dalsi: '', predplatne: false }
+);
+const e2Pred = JSON.parse(JSON.stringify(db.naklady[1]));
+const poradiNakladyPred = db.naklady.map(n => n.id);
+const vsechnyPred = JSON.parse(JSON.stringify(db.naklady));
+
+const elKasa = uzel({});
+const hKasa = poslouchej(elKasa);
+O.kasa.sestav(elKasa);
+assert.ok(hKasa.length >= 1, 'O.kasa.sestav musí navěsit klik posluchače');
+function kasaKlik(id) {
+  const b = uzel({ dataset: { akce: 'smazVydaj', id: id } });
+  b.closest = (s) => (s === '[data-akce]' ? b : null);
+  posli(hKasa, b);
+}
+/* Poslední hláška ze stohu a její tlačítko. Tlačítko se stiskne jako
+   ve stohu, tedy přes akci, kterou modul poslal, ne zavoláním vedlejší
+   funkce: jinak by test ověřoval, že funkce existuje, a ne to, že na
+   ni míří to tlačítko, které člověk vidí. */
+function posledniHlaska() {
+  const h = stoh[stoh.length - 1];
+  assert.ok(h, 'úkon musí něco říct, jinak o Undo nikdo neví');
+  return h;
+}
+function stiskniUndo() {
+  const h = posledniHlaska();
+  assert.ok(h.akce && typeof h.akce.kdyz === 'function', 'hláška musí mít Undo, ne jen text');
+  h.akce.kdyz();
+}
+
+const plachtyPred = plachty.length;
+kasaKlik('e2');
+assert.equal(plachty.length, plachtyPred, 'smazání výdaje je běžný úkon, takže žádný dialog');
+assert.equal(db.naklady.filter(n => n.id === 'e2').length, 0, 'výdaj musí po smazání zmizet');
+assert.deepEqual(db.naklady.map(n => n.id), ['e1', 'e3'], 'zbylé výdaje musí zůstat v pořadí');
+assert.ok(posledniHlaska().text.indexOf('Hosting') >= 0,
+  'hláška musí jmenovat výdaj, který zmizel: ' + posledniHlaska().text);
+
+stiskniUndo();
+assert.deepEqual(db.naklady.map(n => n.id), poradiNakladyPred,
+  'výdaj musí být zpět na SVÉM poradi, ne na konci: ' + JSON.stringify(db.naklady.map(n => n.id)));
+assert.deepEqual(db.naklady[1], e2Pred, 'Undo musí vrátit CELÝ záznam, i s vazbou na zakázku a s měsíčním opakováním');
+assert.equal(db.naklady.length, 3, 'výdaj se nesmí zduplikovat');
+assert.ok(hlas.some(t => t.indexOf('Hosting') >= 0 && t.indexOf('back') >= 0),
+  'Undo musí říct nahlas, jaký výdaj je zpět: ' + JSON.stringify(hlas.slice(-2)));
+
+/* DVĚ MAZÁNÍ ZA SEBOU, HROMÁDKA, NE JEDNO POLE. Tohle je ta past, ve
+   které to v repu už jednou spadlo: u Inboxu držel stav jen poslední
+   v proměnné, takže dvě smazání za sebou nešla vrátit obě. */
+kasaKlik('e1');
+kasaKlik('e3');
+assert.equal(db.naklady.length, 1, 'dva výdaje jsou pryč');
+stiskniUndo();
+assert.deepEqual(db.naklady.map(n => n.id), ['e2', 'e3'], 'první Undo vrací POSLEDNÍ smazaný výdaj');
+assert.equal(db.naklady.filter(n => n.id === 'e1').length, 0,
+  'první výdaj zůstává smazaný, to je hromádka, ne jedno pole');
+stiskniUndo();
+assert.deepEqual(db.naklady.map(n => n.id), poradiNakladyPred,
+  'druhé Undo musí vrátit i ten první, protože je tam hromádka');
+assert.deepEqual(db.naklady, vsechnyPred, 'po dvou Undech musí být celý seznam stejný jako před smazáním');
+
 console.log('OK: undo na mazání zakázky vrátí zakázku, platbu na původním místě, ' +
-  'odváženou nabídku a slib, dvě smazané za sebou jdou vrátit obě, a Undo v Inboxu ' +
-  'vrátí zápis do hromádky i s jeho původní vazbou na zakázku');
+  'odváženou nabídku a slib, dvě smazané za sebou jdou vrátit obě, Undo v Inboxu ' +
+  'vrátí zápis do hromádky i s jeho původní vazbou na zakázku, a smazání výdaje je ' +
+  'bez dialogu, Undo vrací celý záznam na jeho místo a dvě smazané výdaje za sebou ' +
+  'jdou vrátit obě');

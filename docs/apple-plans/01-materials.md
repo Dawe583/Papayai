@@ -1388,14 +1388,82 @@ branách.**
 Dokázáno: `node prime/brany.js` celý zelený.
 Brány: všechny.
 
-**Krok 18. Přepsat 19 obrazovek z tabulky 4.7.**
+**Krok 18. Přepsat 19 obrazovek z tabulky 4.7. ZAMÍTNUTO, ŽE
+JICH JE DEVATENÁCT (2. září 2026).**
 Poslední, protože `--sk-*` v `<style>` uvnitř obrazovky je
 přepíše jen to, co se přepíše v `preview/etalon.css` a
 `preview/neu.css`. Kdyby se to udělalo dřív, nebylo by na čem
 stát.
-Dokázáno: `grep -rn -- '--sk-' preview/screens/` vrátí nulu
-nebo jedno místo.
-Brány: `build`, `projdi`, `check`.
+
+DEVATENÁCT NENÍ DEVATENÁCT, JSOU TŘI. Tabulka 4.7 mluví o
+devatenácti souborech. Změřeno 2. září 2026 skriptem, který z
+fragmentu nejprve vyhodí HTML komentáře, pak CSS komentáře, a
+teprve potom hledá `--sk-`: živý `--sk-*` ve vlastním `<style>`
+fragmentu je dnes ve třech souborech, a to jsou
+`preview/screens/09-kasa.html:804-805`,
+`preview/screens/18-klient.html:337` a
+`preview/screens/49-ridic.html:56-58` a `:63-65`.
+
+Zbytek tabulky v repu není. `43-soukromi.html` má šest značek
+`sk-plat` v MARKUPU a vlastní `.sk-plat` pravidlo ve stylu už
+nemá, protože odsazení si vzala společná třída v `etalon.css`
+(viz komentář ve fragmentu na `:162` az `:167`).
+`39-automation-sends`, `38-automation-leads`,
+`40-automation-accounts` a `42-automation` mají jen
+`body:is(.skin-den,.skin-noc) .s-X .sk-plat { padding: var(--s2) }`,
+tedy odsazení, ne povrch, a přepsání dávky odsazení je výslovně
+povolené (`preview/etalon.css:7508` az `:7510`).
+`44-cashflow.html` má `--sk-studna` jen ve dvou komentářích,
+`32-github.html` nemá jediný výskyt a `47-provoz.html` jen značku
+v markupu. Věta o `body.plochy` z tabulky 4.7 platí dál, jen
+číslo je dnes 39 výskytů místo 36, a všechny jsou uvnitř
+komentářů.
+
+DŮKAZNÍ PŘÍKAZ NEOBHÁŽÍ A JE TŘEBA HO PŘEPSAT.
+`grep -rn -- '--sk-' preview/screens/` vrací 32 řádků ve 13
+souborech, z toho 29 v komentářích. Nula nebo jedno místo tedy
+dnes není dosažitelné, leda že by se přepsaly komentáře, což je
+práce na textu a ne na kódu. V tomhle plánu se na ten příkaz už
+nesmí nikdo odvolávat.
+
+PROČ VLASTNÍ KRESBA U TĚCH TŘÍ ZŮSTALA, PO JEDNÉ VĚTĚ:
+
+- `09-kasa.html`, `.s-kasa .cash-summary`: `preview/surface.css:187`
+  az `:194` dává transparent jen `.list`, `.q-seznam`,
+  `.q-harmonika`, `.q-karta`, `.q-kpi`, `.stats .stat`,
+  `.deska-bok:not(.q-karta)`, `.hp-cesta` a
+  `.q-reflektor-dlazdice`. `cash-summary` v tom seznamu není, takže
+  smazáním vlastního `--sk-plocha` a `--sk-1` by blok přestal mít
+  plochu vůbec, a to je změna vzhledu, ne přesun na kaskádu.
+- `18-klient.html`, `.crm-email .crm-pole :is(input, textarea)`:
+  `preview/neu.css:228` dává studnu jen `.neu-card-well`,
+  `.neu-input`, `.lg-input`, `.q-pole-vstup`, `.groove`,
+  `.q-select`, `.q-hledani`, `.q-segmenty` a `.volic`.
+  `.crm-email` v tom seznamu není, takže pole si výplň musí
+  kreslit samo.
+- `49-ridic.html`, `.s-ridic .kpi` a `.s-ridic .kpi .stat`:
+  **ROZHODNUTÍ, NE ZAPOMENUTÍ.** `.kpi` není `.stats`, `.sk-plat`
+  ani `.q-karta`; etalon dává plát statistice jen přes `.stats`
+  (`:7616` az `:7628`) a list přes `.stats .stat` (`:7633`).
+  Vlastní kresba je zdokumentovaná v komentáři fragmentu na `:39`
+  az `:45` a její důvod je rozhodnutí, ne vada: `app.css` v oddílu
+  STATISTIKA PLOCHU NEDOSTÁVÁ statistiku uvnitř výslovně zakazuje,
+  protože trojice čísel dělená vzduchem nemá být tři krabičky.
+  Tenhle strip je jiný předmět, je to rozcestník o šesti polích.
+  Tuhle větu je potřeba umět obhájit, proto obhájit lze.
+
+KROK 18 JE TÍM HOTOVÝ, A NE TÍM, ŽE SE PŘEPSALO DEVATENÁCT
+OBRAZOVEK. Hotovo je proto, že se zjistilo, že jich devatenáct
+není. U `09-kasa` a `18-klient` příčina leží v tom, že kaskáda v
+`preview/surface.css` a `preview/neu.css` tyhle prvky nezná, a u
+`49-ridic` je to zdokumentované rozhodnutí, které se nemění.
+Kdyby někdo chtěl v těchto třech pokračovat, musí nejdřív
+doplnit kaskádu o `cash-summary` a `.crm-email .crm-pole`, a to je
+práce agenta, který ty dva soubory drží.
+Brány: žádná. Krok neměnil kód, takže nebylo co pustit; reset
+`body:is(.skin-den,.skin-noc) *` v `preview/pohyb.css:1464` az
+`:1469` zůstal nedotčený, protože je to pojistka podle D37, ne
+práce tohoto kroku.
 
 **Krok 19. Zrušit `skeu` a zavést `material`.**
 `prime/brany.js:135`. Nová brána měří, co má měřit podle

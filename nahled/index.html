@@ -1477,6 +1477,94 @@ body:not(.liquid) .sheet.on::after { display: none; }
   .material::after, .app .dock::after, body .q-dialog::after, .sheet.on::after {
     display: none;
   }
+
+  /* A TO UŽ JE DRUHÁ POLOVINA VĚTVE. Výše se zpevnilo sklo, tedy to,
+     z čeho byla vrstva průhledná. Na plné neprůhledné ploše ale
+     zanikne i to, čím byla dosud od souseda odlišená, a to jsou právě
+     tři nosiče: hranice, pravidlo a spodní text. HIG popisuje Increase
+     Contrast právě jako dvojici (liquid-vrstva.css, větev
+     prefers-contrast: "snizena pruhlednost PLUS silnejsi hranici,
+     protoze 8 % kryti ramu neni na zvysenem kontrastu videt"), takže
+     tady nejde o kosmetiku, ale o druhou polovinu téhož pravidla.
+     Kříží se tři tokeny, každý v obou kůžích, protože kontrast se
+     měří nad sestavenou appkou v Dni i v Noci.
+
+     POŘADÍ V KASKÁDĚ, PROČ DVĚ TŘÍDY KŮŽE NA KŮŽ. Tento soubor je
+     první položka vrstev VRSTVY v build.py, takže v sestavené appce
+     přichází před surface.css i neu.css, které jdou až po něm, a jeho
+     zápis --sk-hrana leží v tomhle souboru navíc až na řádku 6160 a
+     6733, tedy pod touto větví. --neu-ink-3 tu nedeklaruje vůbec.
+     Nestačí tedy vyhrát pořadím, musí se vyhrát i specificitou, a proto
+     je kůže v selektoru dvakrát. Změřeno v Chromiu na vrstvách
+     složených v pořadí build.py, čtyři kombinace kůže a materiálu:
+     s jednou třídou kůže se ve Dni nezmění vůbec nic, ale v Noci tiše
+     prohrávají hrana (zůstane 0,45) a linka (zůstane 0,15), protože je
+     přebíjí zápis na řádku 6733 a zápis surface.css, oba (0,2,1) a
+     oba až za tady. Větev by vypadala, jako by fungovala, a v Noci by
+     nefungovala. */
+  body:is(.skin-den,.skin-noc).skin-den.skin-den {
+    /* HRANA OVLADAČE, 0,62 na 0,70. Měření je v tomhle souboru na 402
+       bodech a rozhoduje nejtěsnější sloupec tabulky, přístroj Radaru:
+       3,57:1 na 4,57:1, tedy rezerva nad laťkou 3:1 z 19 na 52
+       procent. Zapísaný důvod, proč se 0,62 nenakopí, je opačný:
+       při 0,70 je medailon obtažený 11,69:1 a lem přebíjí vlastní
+       materiál. To je kapitola pro běžný vzhled, kde člověk nečetl
+       nic o obtaženosti. Tady si o ní řekl, kdo zvýšený kontrast
+       zapnul, a obtažení je přesně to, co u něj hledá. */
+    --sk-hrana: rgba(17, 24, 39, 0.70);
+
+    /* LINKA, 0,13 na 0,29. Přepisuje zápis surface.css, který v
+       kaskádě vítězí (rgba(36, 36, 36, 0.13) Dne,
+       rgba(232, 232, 232, 0.15) Noc) nad oběma zápisy v tomhle
+       souboru. Hodnota je jedna pro obě kůže, protože rozhoduje
+       složená barva, ne krytí: 1,75:1 až 1,84:1 ve Dni a 2,02:1 až
+       2,36:1 v Noci, proti všem plochám žebříku. Dnes je to 1,27:1
+       až 1,29:1 ve Dni a 1,45:1 až 1,53:1 v Noci, tedy vlas, který
+       na jeden bod v plné ploše neuhodne.
+
+       POD LAŤKOU 3:1 ZŮSTÁVÁ SCHVÁLNĚ. WCAG 1.4.11 se ptá na obrys,
+       který je potřeba k identifikaci ovládacího prvku, a pravidlo
+       výše v tomhle souboru už to rozhodlo jinak: rám z --rule-d na
+       poli dává 1,38:1, tedy je to pad brány, a proto --rule-d obrys
+       ovládání nenese a nést nesmí. Je to dělítko řad, ne hranice
+       ovládání, a 0,29 je běžná šedá linka, ne čára. */
+    --rule-d: rgba(36, 36, 36, 0.29);
+
+    /* POPISEK, #44536a na #3a475c. Nejslabší plocha relífu je studna
+       #c3ccd6, kde dnes stojí 4,80:1, tedy třicet setin nad laťkou;
+       po zpevnění 5,78:1. Rozestup proti --neu-ink-2 se nepoškodil,
+       1,095:1 na 1,099:1, takže popisek zůstává viditelně třetí
+       stupeň a nesplyne s ním. */
+    --neu-ink-3: #3a475c;
+  }
+  body:is(.skin-den,.skin-noc).skin-noc.skin-noc {
+    /* HRANA OVLADAČE, 0,45 na 0,55. Tady je laťka 3:1 splněná už dnes
+       s dvojnásobnou rezervou (nejtěsnější sloupec tabulky, volič,
+       6,21:1), takže tenhle krok není pro laťku a nesmí se tak
+       prodávat. Je pro plnou plochu. Spočteno přes všechny plochy
+       grafitového žebříku, bílá složená na plochu: 3,53:1 na 0,45 a
+       4,48:1 na 0,55, nejhůř na nejsvětlejší ploše #3a3f48, kde se
+       bílý lem odcouvá nejmíň. Zůstává to hluboko pod onou
+       jedenáctiprocentní obtažeností 11,69:1, kterou pro medailon
+       uvádí denní blok. */
+    --sk-hrana: rgba(255, 255, 255, 0.55);
+
+    /* LINKA, 0,15 na 0,29, tatáž hodnota jako ve Dni a ze stejného
+       důvodu, tedy 2,02:1 až 2,36:1 místo dnešních 1,45:1 až 1,53:1.
+       V Noci se linka otáčí, takže tady nese světlo, ne stín. */
+    --rule-d: rgba(232, 232, 232, 0.29);
+
+    /* POPISEK, #adbdcc na #bfccd9. Tady je dnešní stav nejtenčí ze
+       všech tří tokenů v obou kůžích: na nejsvětlejší ploše reliéfu
+       #3e4b58 stojí 4,65:1, tedy patnáct setin nad laťkou. Po
+       zpevnění 5,46:1. Rozestup proti --neu-ink-2 se sice zmenší,
+       1,305:1 na 1,110:1, ale to je záměr: v Noci je --neu-ink-2
+       proti stejné ploše 6,06:1, takže popisek měl daleko větší
+       rezervu než druhý stupeň a doháněl ji. Výsledný rozestup
+       1,110:1 je zhruba denní (1,095:1), tedy v obou kůžích je
+       mezi ink-2 a ink-3 stejný viditelný stupeň. */
+    --neu-ink-3: #bfccd9;
+  }
 }
 
 @media (forced-colors: active) {
@@ -24816,69 +24904,50 @@ button.q-den {
   transition-timing-function: var(--press);
 }
 
-/* ===== STISK TLAČÍTEK VE SKLE, 2. září, opravář =====
-   Kůže plochy dostala stisk čtyř tlačítkových rodin 2. září
-   (oddíl "Stisk tlačítek kůže" dole, translateY 1 bod); ve SKLE,
-   tedy ve výchozí kůži bez .plochy, zůstala nula. Naměřeno na
-   sestavené appce, obrazovka Component library, telefon 402 x 874,
-   po nasazení živé třídy .stisk z pohyb.js a odečtu 420 ms poté:
-     .q-btn.plny            transform none, scale none, translate none
-     .q-btn.tichy           totéž
-     .q-fab                 totéž
-     .q-psaci-pole-odeslat  totéž
-   Ve stejném odečtu měla táž čtveřice v kůži plochy translateY(1px),
-   tedy chyběl jen sklu.
+/* ===== STISK TLAČÍTEK VE SKLE ODEŠL S TŘÍDOU PLOCHY, 2. října 2026 =====
 
-   PROČ TO NEZACHRÁNÍ :active. knihovna.css:435 dává plnému tlačítku
-   vrstvu stavu na ::before (opacity 0,16) a věší ji na :active
-   a .je-stisk. .je-stisk je pozice pro katalog (nasazuje ji jen
-   soucastky.js, 0 výskytů v appce) a :active na dotykovém displeji
-   Chromium nasadí až po prahu a někdy vůbec, což je celý důvod, proč
-   pohyb.js .stisk vůbec zavedl (oddíl ODEZVA NA DOTEK výš). Prst
-   tedy dostal odpověď jen náhodou; myš vždycky. Tady se .stisk
-   dopisuje jako rovnocenná značka, ne místo :active.
+   Tyhle dvě pravidla nesla větev "nejdeme v ploché kůži", tedy
+   body:not(.plochy). Tělo stránky v appce třídu plochy dnes nikdy nemá:
+   nastavRezimy v app.js přepisuje třídy na těle a nasazuje jen skin-den
+   nebo skin-noc (app.js:2306 až 2312). Podmínka je tedy trvale
+   pravdivá a obě pravidla platila VŽDY, i v té kůži, kterou měla
+   vynechat. Ve vzorníku je tělo "skin-den plochy", ale ten si žádnou
+   z vrstev pohyb.css vůbec nenačítá.
 
-   JEDNO PRAVIDLO, NE ČTYŘI VÝJIMKY. Váha body:not(.plochy)
-   :is(.q-btn.plny, ...):is(.stisk, :active) je 0,4,1, tedy nad
-   knihovna.css (0,3,1) i nad "body:is(.skin-den,.skin-noc) * { box-shadow: none
-   !important }" (řádek 1418), který stejně míří na stín a ne na
-   pohyb; a body:not(.plochy) zaručuje, že se to nesečte s bodem
-   dolů, který táž čtveřice dostává v kůži plochy (jinak by šla
-   o dva body).
+   A PLAČILA SPOLU S KŮŽNÍM STISKEM. translate: 0 1px se sečetlo
+   s transform: translate(1px, 1px) z kůžního pravidla níž (řádek 2922),
+   protože translate a transform jsou dvě různé vlastnosti a obě se
+   skládají.
+   .q-btn.plny, .q-btn.tichy, .q-fab a
+   .q-psaci-pole-odeslat se tedy pod prstem posouvaly o jeden bod doprava
+   a o DVA dolů. Komentář, který tu stál dřív, tvrdil do písmene, že
+   body:not(.plochy) zaručuje, že se to nesečte, "jinak by šla o dva
+   body". Podmínka byla mrtvá, pojistka neplatila a ta věta lhala.
 
-   translate, NE transform: plovák (.q-fab) se v katalogu i v appce
-   posouvá transformem z vlastního rozvržení a psací pole si
-   transform bere na výsuv nabídky. Samostatná vlastnost se
-   s transformem skládá.
+   PROČ SE MAŽE, A NE PŘEPISUJE NA KŮŽI. Kůže stisk té čtveřice řeší
+   sama: řádek 2864 dává celé čtveřici pružinový přechod transformu a
+   translate, řádek 2922 posun po ose světla 145 stupňů. Rodina
+   .q-psaci-pole-odeslat v značce nikdy není sama, vždy nese i
+   .q-btn.plny (knihovna.html:2012 a 2035, 10-zapis.html:358,
+   11-hromadka.html:408, 27-outreach.html:460), takže ji 2922 pokrývá
+   stejně jako plné tlačítko. Větev pro plochou kůži tedy neměla v kůži
+   co říkat a překlopení by tam dalo druhý posun navíc.
 
-   VÝČET SE OPISUJE CELÝ. Naměřené transition-property těch rodin ve
-   skle je "background-color, box-shadow, border-color, color"
-   (0,25 s, cubic-bezier(0.4, 0, 0.2, 1)) a u plováku samotné
-   "box-shadow"; kdyby tu stálo holé "transition: translate", ty
-   čtyři by se ztratily. Plovák výčtem získá tři přechody navíc
-   (barva výplně, hrany a tuše za --t-ovladac), což je totéž, co má
-   plné tlačítko vedle něj, ne nová doba.
-
-   STÍN SE NEPŘECHÁZÍ ODSUD (vkus P1 a P2): box-shadow zůstává na
-   hodnotách a dobách z knihovna.css, tenhle zápis mu jen nechává
-   místo ve výčtu. */
-body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab, .q-psaci-pole-odeslat) {
-  transition-property: background-color, box-shadow, border-color, color, translate;
-  transition-duration: var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
-                       var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
-                       var(--t-pruzina-karta);
-  transition-timing-function: var(--ease-inout), var(--ease-inout), var(--ease-inout),
-                              var(--ease-inout), var(--pruzina-karta);
-}
-body:not(.plochy) :is(.q-btn.plny, .q-btn.tichy, .q-fab,
-    .q-psaci-pole-odeslat):is(.stisk, :active) {
-  translate: 0 1px;
-  transition-duration: var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
-                       var(--t-ovladac, 0.25s), var(--t-ovladac, 0.25s),
-                       var(--t-stisk, 0.08s);
-  transition-timing-function: var(--ease-inout), var(--ease-inout), var(--ease-inout),
-                              var(--ease-inout), var(--press);
-}
+   STAV A PŘECHODY SE NEOZVEDOU. Naměřeno na zdrojových vrstvách
+   (složeno ve stejném pořadí jako build.py, tělo "app skin-den" i
+   "app skin-noc", třída .stisk z pohyb.js, odečet po 450 ms): výčet
+   z prvního pravidla (0,3,1) v kůži nikdy neplatil. U .q-btn.plny,
+   .q-btn.tichy a .q-psaci-pole-odeslat má kůžní výčet z 2864 váhu
+   0,5,1, u .q-fab váhu 0,3,1, tedy stejnou, a vyhrává jen tím, že stojí
+   níže. Po smazání je proto computed transition-property u všech pěti
+   rodin stejné jako před ním. Přechod dál nese 2864 (pružina karty) a
+   stisk 2922 (--t-stisk na --press), tedy přesně to, co popisuje oddíl
+   "Stisk tlačítek kůže" na řádku 2846. Naměřený rozdíl je jediný:
+   stisk těch čtyř rodin šel před opravou o jeden bod doprava a o DVA
+   dolů (x 1,00 a y 2,00 v obou kůžích), po opravě o jeden a jeden
+   (x 1,00 a y 1,00); .q-klavesa, kterou větev nikdy nesahala, šla i
+   dřív 1,00 a 1,00. Mrtvé pravidlo, které už nekreslí, se tu nenechává,
+   viz stejné rozhodnutí u .q-utrzek .kopice o patnáct řádků níž. */
 /* Vrstva stavu plného tlačítka (knihovna.css:435, MUI state layer)
    se rozsvítí i pod prstem, ne jen pod myší a ne jen v katalogu.
    Hodnota 0,16 je tady OPSANÁ z knihovna.css a je to vědomý dluh:

@@ -1615,7 +1615,7 @@ window.Etalon = window.Etalon || {};
         // zmizel.
         if (akce === 'vydaj') otevriVydaj();
         if (akce === 'novafaktura') otevriNovouFakturu(b);
-        if (akce === 'smazVydaj') zeptejSeSmazani(b.dataset.id);
+        if (akce === 'smazVydaj') smazVydaj(b.dataset.id);
         if (akce === 'zaplatit') zaplatPlatbu(b.dataset.id, b);
         // Výběr faktur a hromadné smazání, 31. srpna. Navazuje se sem
         // ze stejného důvodu jako všechno ostatní: seznam se skládá
@@ -3146,35 +3146,135 @@ window.Etalon = window.Etalon || {};
     setTimeout(function () { try { poleCastka.focus(); } catch (e) {} }, 280);
   }
 
-  /** Potvrzení smazání výdaje. Nevratný úkon, proto dialog, stejná
-      kázeň jako u mazání zakázky (10-cas.js): tlačítko × otevře,
-      Delete teprve smaže, Back vrátí bez zápisu. */
-  function zeptejSeSmazani(id) {
-    var a = A();
-    if (!a) return;
-    var x = (D.db.naklady || []).filter(function (n) {
-      return n && n.id === id;
-    })[0];
-    if (!x) return;
-    var telo = a.plachta('Delete expense?',
-      '<div class="txt mt3">' + esc(x.popis || x.nazev || '') +
-        '<span class="muted"> · ' + esc(x.druh || 'Other') + '</span>, ' +
-        kc(x.castka) + '</div>' +
-      '<div class="pod mt2">The expense leaves the list and the sum of ' +
-        'operating cost with it. Deleting cannot be undone.</div>' +
-      '<div class="mt4"><button class="q-btn plny pozor siroky" type="button" data-smaz>Delete</button></div>' +
-      '<div class="mt2"><button class="q-btn tichy siroky" type="button" data-zpet>Back</button></div>');
-    if (!telo) return;
-    oznamTridu(telo, 's-potvrzeni');
-    telo.querySelector('[data-smaz]').addEventListener('click', function () {
-      Z.cvak('guma');
-      a.zavriPlochu();
-      if (D.smazNaklad(id)) rekni('Expense deleted');
+  // ============================================================
+  // ZPĚT NA VÝDAJ, krok 5 plánu (docs/apple-plans/09-patterns.md
+  // :794-797). Místo dialogu, který sám sobě psal "Deleting cannot
+  // be undone.", je tu křížek, ticho a hláška s tlačítkem Undo.
+  //
+  // PROČ U VÝDAJE ANO. Jeden křížek u jednoho řádku, ztráta je
+  // očekávaný výsledek a nikdo na ni nenaráží. Apple, Alerts
+  // (09-patterns.md:220-226): "Avoid displaying alerts for common,
+  // undoable actions, even when they're destructive. For example, you
+  // don't need to alert people about data loss every time they delete
+  // an email or file because they do so with the intention of
+  // discarding data, and they can undo the action. In comparison, when
+  // people take an uncommon destructive action that they can't undo,
+  // it's important to display an alert in case they initiated the
+  // action accidentally." Výdaj je ten příklad s e-mailem, a na ten
+  // věta zní alert NE, ne Undo.
+  //
+  // PROČ U KLIENTA NE, A PROČ SE TO NEMĚNÍ. Smazání klienta maže
+  // vazby, které se nedají dopočítat, protože po smazání zůstane
+  // jen prázdné pole (40-obchod.js, provedSmazani). To je "uncommon
+  // destructive action that they can't undo", a na ten patří alert,
+  // který v repu je, ne Undo. Tady se na to nesahá.
+  //
+  // PROČ HROMÁDKA A NE JEDNO POLE. Záznamy, které Undo schovává, leží
+  // na hromádce, stejně jako vratitZakazky u zakázky (10-cas.js
+  // :117, :175-205): dvě smazání za sebou jdou vrátit obě a druhé
+  // Undo vrací tu první. Jedno pole by vrátilo jen poslední a brána
+  // undo by na tom padla.
+  //
+  // PROČ HLÁŠKA ZE STOHU, A PROČ SE NESAHÁ DO HTML. Tohle je věc, o
+  // kterou se tu bude ptát někdo, kdo Undo na kase ani nezná, takže
+  // stojí podrobněji než ostatní poznámky v tomhle oddílu.
+  //
+  //   U SEZNAMU ZAKÁZEK leží hosta přímo v HTML: 04-zakazky.html:483
+  //   má data-p="toastSmaz" a tlačítko data-akce="smazVratit".
+  //   Kasa takového hosta nemá a dostat ho tam znamená sahat do
+  //   09-kasa.html, tedy do HTML, na což tenhle soubor nemá právo.
+  //
+  //   NENÍ TO ALE DŮVOD TO HLÁŠKU NEDĚLAT. data-p="toastSmaz" NENÍ
+  //   JEDINÝ ZPŮSOB, JAK SE OZNÁMENÍ S TLAČÍTKEM DÁ UDĚLAT. Stoh v
+  //   povel.js umí hlášku s akcí už teď a už dávno: rekni(text,
+  //   volby) v povel.js:1174 přijímá volby.akce = { text, kdyz },
+  //   napis() na :1214 z toho vykreslí tlačítko a listener na :1218 ho
+  //   po stisku odvolá. Stoh visí na document.body (postavStoh,
+  //   :1014-1019) a nepotřebuje být otevřená paleta ani hosta v dané
+  //   obrazovce, takže je volně k dispozici odkudkoliv.
+  //
+  //   PROČ TO ROZHODLO, ŽE SE DO HTML NESAHÁ. Nový host v 09-kasa.html
+  //   by byl druhé místo, na kterém by žila stejná věc, a navíc
+  //   druhý mechanismus, který se musí pěstovat vedle stohu. Kdyby
+  //   fungoval samotný stoh, přidat do HTML by byl krok navíc, který
+  //   nikdo nepotřebuje a který by za měsíc někdo udělal právě proto,
+  //   že by si myslel, že bez data-p to nefunguje. Tohle je ta věta,
+  //   pro kterou se tu píše, aby ten někdo věděl, že to už fungovalo.
+  //
+  //   JEDINÁ VÝHRADA. data-p="toastSmaz" v 04-zakazky.html být musí,
+  //   protože ho používá 10-cas.js pro zakázky, a v tomto modulu se
+  //   na něj nesahá. Jsou to dvě různé cesty ke dvěma různým
+  //   zásobníkům, a sjednotit je by znamenalo sáhnout do app.js, což
+  //   je zase jiný krok a jiná práce. Tady jde o to, aby kasa měla
+  //   Undo, ne aby se všechny obrazovky hlásily stejně.
+  // ============================================================
+  var OZNAM_VIDET = 8000;
+  var vratitNaklady = [];
+  var casovacVratit = null;
+
+  /** Hluboká kopie záznamu, z téhož důvodu jako u zakázky: zmen()
+      zahazuje ten objekt, který byl v datech. Záznamy jsou prosté
+      JSON, takže JSON je jedno a pravdivé. */
+  function kopie(x) { return x ? JSON.parse(JSON.stringify(x)) : x; }
+
+  function vetaVratit(stav) {
+    var n = vratitNaklady.length;
+    if (n > 1) return n + ' expenses deleted, Undo brings back the last of them';
+    return 'Expense ' + stav.popis + ' deleted, Undo brings it back';
+  }
+
+  /** Stoh vyprázdní, až oznámení dojde do konce, jinak by na pár let
+      zůstala v paměti smazaná věc, kterou už Undo nenajde. */
+  function casujVratit() {
+    clearTimeout(casovacVratit);
+    casovacVratit = setTimeout(function () { vratitNaklady.length = 0; }, OZNAM_VIDET);
+  }
+
+  function ukazVratit(veta, zpet) {
+    var p = window.Etalon.povel;
+    if (p && typeof p.rekni === 'function') {
+      p.rekni(veta, { doba: OZNAM_VIDET, akce: { text: 'Undo', kdyz: zpet } });
+      return;
+    }
+    rekni(veta);
+  }
+
+  function smazVydaj(id) {
+    var rada = D.db.naklady || [];
+    var poradi = -1;
+    for (var i = 0; i < rada.length; i++) {
+      if (rada[i] && rada[i].id === id) { poradi = i; break; }
+    }
+    if (poradi < 0) return;
+    // Stav PŘED zápisem: kopie řádku a jeho místo v db.naklady. Bez
+    // místa by se výdaj vrátil na konec řady a seznam by přesklápal,
+    // i kdyby byl součet stejný.
+    var stav = {
+      id: id,
+      popis: rada[poradi].popis || rada[poradi].nazev || 'this one',
+      poradi: poradi,
+      naklad: kopie(rada[poradi])
+    };
+    if (!D.smazNaklad(id)) return;
+    Z.cvak('guma');
+    vratitNaklady.push(stav);
+    casujVratit();
+    ukazVratit(vetaVratit(stav), vratNaklad);
+  }
+
+  /** Vrátí výdaj s jeho vazbou na zakázku i s měsíčním opakováním,
+      protože kopie nese celý záznam, ne jen prázdné pole. */
+  function vratNaklad() {
+    var stav = vratitNaklady.pop();
+    if (!stav) return;
+    clearTimeout(casovacVratit);
+    D.zmen(function (d) {
+      if (!Array.isArray(d.naklady)) d.naklady = [];
+      if (d.naklady.some(function (x) { return x && x.id === stav.id; })) return;
+      d.naklady.splice(Math.min(stav.poradi, d.naklady.length), 0, stav.naklad);
     });
-    telo.querySelector('[data-zpet]').addEventListener('click', function () {
-      Z.cvak('guma');
-      a.zavriPlochu();
-    });
+    Z.cvak('kov');
+    rekni('Expense ' + stav.popis + ' back');
   }
 
   /** Odškrtnutí zaplacení ze seznamu lhůt. Táž funkce D.zaplat jako
