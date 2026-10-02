@@ -70638,13 +70638,13 @@ prekresli();
   }
 function nastavRezimy() {
     var n = D.db.nastaveni;
-var kuz = (n.skin === 'skin-den' || n.skin === 'skin-noc') ? n.skin
-      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'skin-noc' : 'skin-den');
-    var ostatni = Array.prototype.filter.call(document.body.classList, function (c) {
-      return c && c !== 'skin-den' && c !== 'skin-noc' && c !== 'liquid' && c !== 'app';
-    });
-    document.body.className = ['app'].concat(ostatni, [kuz, kuz]).join(' ');
+document.body.classList.remove('skin-den', 'skin-noc', 'liquid');
+    if (n.skin === 'skin-den' || n.skin === 'skin-noc') {
+      document.body.classList.add(n.skin);
+    } else {
+      var tma = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.body.classList.add(tma ? 'skin-noc' : 'skin-den');
+    }
 if (n.liquid) document.body.classList.add('liquid');
     var meta = document.querySelector('meta[name="theme-color"]:not([media])');
     if (meta) {

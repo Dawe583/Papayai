@@ -1554,8 +1554,21 @@ byl text "opraveno" už v repu.
 | `preview/etalon.css:1534` | `body:is(.skin-den,.skin-noc).skin-noc.skin-noc` | `html body.skin-noc` |
 
 `html body.skin-den` má váhu (0,1,2), `body:is(.skin-den,.skin-noc)` v
-`preview/surface.css` má (0,1,1). Váha tedy zůstává nad `surface.css`,
- který jde v kaskádě až po `neu.css`, a selektor přesto sedí všude.
+`preview/surface.css` má (0,1,1). Selektor tedy sedí všude a má vyšší
+váhu než jediný zápis, kterému směl přehrát.
+
+**KDE VÁHA OPRAVDU BÍT MUSÍ A KDE JE JEN POJIŠŤOVNA.** Pořadí souborů
+zjistíme v `preview/build.py:1608-1624`:
+`design-system.css` → VRSTVY (`etalon.css` a spol.) → `surface.css` →
+`neu.css` → zbytek. Tedy **`surface.css` je PŘED `neu.css`, ne po něm.**
+
+* Dva bloky v `preview/etalon.css` jsou uvnitř VRSTVY, tedy před
+  `surface.css`. Při váze (0,1,1) by prohrály stejnou váhu na pořadí a
+  `surface.css` by je přepsal. **Zvýšení váhy je tam nutné.**
+* Blok v `preview/neu.css` jde až po `surface.css`, takže by vyhrál
+  i bez zvýšení, jen na pořadí. Tam je (0,1,2) pojišťovna na to, kdyby
+  pořadí někdo jednou otočil.
+
 Zvýšený kontrast z 2. září (`--sk-hrana` 0,62 na 0,70 a `--rule-d` na
 0,29) tím začne platit poprvé.
 
