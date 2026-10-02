@@ -1,0 +1,1 @@
+URL guard: jedno schema, href, window.open a mailto jsou vsechny fail-closed

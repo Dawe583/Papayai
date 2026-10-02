@@ -1,0 +1,42 @@
+UI state 402/Den: {"view":"pipeline","scope":"all","layout":"list"}
+UI state 402/Noc: {"view":"pipeline","scope":"all","layout":"list"}
+UI state 1440/Den: {"view":"pipeline","scope":"all","layout":"list"}
+UI state 1440/Noc: {"view":"pipeline","scope":"all","layout":"list"}
+BRÁNA SHODY ZAŘÍZENÍ: 402 na 874 (telefon) proti 1440 na 900 (stůl)
+obrazovek: 40, skiny: Den a Noc, režim: přísný, materiál: sklo
+
+===== 1. POČET SOUČÁSTEK =====
+Kolik prvků každého druhu je vidět v ploše. Musí to být totéž číslo.
+Žádný rozdíl. Součástek je na obou zařízeních stejně na všech obrazovkách.
+
+===== 2. TVAR SOUČÁSTKY =====
+Výška (tolerance 1 bod), rádius (0.5 bodu) a barvy (bez tolerance) na vzorku.
+Žádný rozdíl. Porovnaných vzorků: 2696.
+
+===== 3. VELIKOST BUŇKY MŘÍŽKY A SLOUPCE GRAFU =====
+Musí sedět na bod. Šířka se neposuzuje tam, kde buňka vyplňuje rodiče.
+Žádný rozdíl.
+
+===== SOUČET PO DRUZÍCH =====
+druh               počet    tvar  na bod   obrazovky
+sloupce grafu          0       0       0
+pole                   0       0       0
+tlačítka               0       0       0
+štítky                 0       0       0
+karty                  0       0       0
+řádky seznamu          0       0       0
+buňky mřížky           0       0       0
+
+obrazovek bez jediného rozdílu: 40 z 40
+rám appky (mimo měření, viz hlavička):
+  402   tlačítek navigace 5   lišta dole ano, seznam modulů ne, stavový řádek ne
+  1440  tlačítek navigace 25  lišta dole ano, seznam modulů ano, stavový řádek ne
+
+porovnaných vzorků: 2696, výšek nehlášeno kvůli jinému zalomení: 140
+neposuzováno, protože pořadí nemá s čím párovat: podpisů s jiným počtem prvků 0, mřížek, které jsou mřížkou jen na jedné šířce 0
+rozdílů celkem: 0 (počet 0, tvar 0, na bod 0), z toho Den 0 a Noc 0
+Den a Noc mají tytéž nálezy na týchž prvcích, materiál mění barvu, ne
+geometrii. Vypisuje se proto jen Den.
+chyby v konzoli: žádné
+PŘÍSNÝ REŽIM: nula rozdílů. Appka vypadá na telefonu a na počítači stejně.
+trvalo: 111 s

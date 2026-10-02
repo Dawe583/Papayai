@@ -1,0 +1,31 @@
+===== PŘETÉKÁNÍ, 402, 768, 1440 na 874, 1024, 900 =====
+
+--- Surface Den: unikátních klíčů 0 ---
+třída  celkem  po obrazovkách
+  A       0    
+  B       0    
+  C       0    
+  D       0    
+  E       0    
+  F       0    
+  stav výchozí: 0 klíčů, 0 výskytů
+  stav rozbaleno: 0 klíčů, 0 výskytů
+
+--- Surface Noc: unikátních klíčů 0 ---
+třída  celkem  po obrazovkách
+  A       0    
+  B       0    
+  C       0    
+  D       0    
+  E       0    
+  F       0    
+  stav výchozí: 0 klíčů, 0 výskytů
+  stav rozbaleno: 0 klíčů, 0 výskytů
+
+přiznané výjimky (1), viz VYJIMKY_PRETEK: vyhled|E deska|3
+reel počítadla .odo .d .col, vyňatý z třídy A podle selektoru: 168 textů
+rozbaleno na jeden průchod třiceti pohledů: harmonik 47, karet 5, voličů 1
+
+chyby v konzoli: žádné
+nálezů celkem 12, kombinací 2, šířek 3, pohledů 31, potíží 0, trvalo 273 s
+JSON s obdélníky: /tmp/etalon-dev/pretek.json

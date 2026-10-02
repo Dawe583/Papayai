@@ -1,0 +1,1 @@
+OK: undo na mazání zakázky vrátí zakázku, platbu na původním místě, odváženou nabídku a slib, dvě smazané za sebou jdou vrátit obě, a Undo v Inboxu vrátí zápis do hromádky i s jeho původní vazbou na zakázku

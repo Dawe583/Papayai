@@ -1,0 +1,1 @@
+Edge sestaveni: z cisteho klonu jde worker.js postavit, index.ts na nej ukazuje a git ho ignoruje.

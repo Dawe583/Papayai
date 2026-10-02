@@ -1,0 +1,1 @@
+LI database contract: 99 checks passed (isolated PostgreSQL/PGlite).

@@ -1,0 +1,24 @@
+✔ read HTTP 401 omits raw body and keeps controlled message (6.62125ms)
+✔ read HTTP 403 omits raw body and keeps controlled message (1.770833ms)
+✔ read HTTP 409 omits raw body and keeps controlled message (1.097375ms)
+✔ read HTTP 503 omits raw body and keeps controlled message (1.021417ms)
+✔ queued post HTTP conflict retains queue and sanitized diagnostics (1.829417ms)
+✔ queued patch HTTP conflict retains queue and sanitized diagnostics (1.849625ms)
+✔ read response.text rejection is normalized and does not apply or advance (1.077208ms)
+✔ body failure after post remains unknown and cannot blindly retry (1.664541ms)
+✔ body failure after patch remains unknown and cannot blindly retry (1.156125ms)
+✔ explicit odesliVse does not expose response.text error in UI (1.052042ms)
+✔ explicit stahniVse does not expose response.text error in UI (0.973959ms)
+✔ empty ACK remains unknown without draining pending writes (0.999625ms)
+✔ successful ACK and data roundtrip unchanged (1.441542ms)
+✔ stale body rejection cannot report or alter new identity (0.881208ms)
+✔ body rejection after explicit upload also blocks another explicit upload (0.876833ms)
+✔ direct fetch failure remains sanitized and ambiguous for a write (0.867959ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85.846834

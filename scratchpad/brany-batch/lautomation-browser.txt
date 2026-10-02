@@ -1,0 +1,1 @@
+{"sourceOnly":true,"error":{"status":"unavailable","emptyHidden":true,"errorVisible":true,"chip":"Access required","retryButtons":1},"retry":{"status":"ready","emptyVisible":true,"calls":2},"switched":{"status":"unavailable","rows":""},"network":"All fetches mocked; every external route blocked"}

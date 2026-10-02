@@ -1,0 +1,4 @@
+den pointer: quiet secondary, correct hover, keyboard focus, 44px target, inert disabled control
+noc pointer: quiet secondary, correct hover, keyboard focus, 44px target, inert disabled control
+den touch: quiet secondary, correct hover, keyboard focus, 44px target, inert disabled control
+noc touch: quiet secondary, correct hover, keyboard focus, 44px target, inert disabled control

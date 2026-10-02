@@ -1,0 +1,10 @@
+Brány Papayai, výstupy v /var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-1sL15e
+SUBSET: dílčí ověření, nikoli úplná release sada.
+
+  NE   kompozice  kód 1  264.8 s  /var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-1sL15e/kompozice.txt
+
+| brána | kód | poslední řádek | doba |
+| --- | --- | --- | --- |
+| kompozice | 1 | trvalo: 265 s | 264.8 s |
+
+Běh zastavila brána s kódem 1. Celý výstup je v /var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-1sL15e.

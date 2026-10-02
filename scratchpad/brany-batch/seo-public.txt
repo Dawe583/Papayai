@@ -1,0 +1,29 @@
+✔ a public projection exists independently of auth, CRM and crypto digest (10.5985ms)
+✔ explicit apex alias resolves to the same public identity (0.360542ms)
+✔ a public projection copies only approved aggregate fields (0.425834ms)
+✔ legacy content date does not become measured time or success heartbeat (0.464291ms)
+✔ invalid document, dates, scores and category values fail closed (1.9ms)
+✔ blocked or failed crawl is not a zero score or healthy empty report (0.39075ms)
+✔ duplicate identity is rejected and unrelated sites are not copied (0.30125ms)
+✔ the producer imports exactly the same pure projection in Node without window (0.845125ms)
+✔ public feed and bootstrap pass through the same allowlist again (0.316667ms)
+✔ canonical feed rejects wrong identity, malformed aggregates and fictional history (0.780959ms)
+✔ actual timestamped history is copied narrowly, not synthesized from snapshot date (0.216875ms)
+✔ producer ISO milliseconds work and equivalent history instants are duplicates (0.128375ms)
+✔ future claimed measurements and impossible coverage fail closed (0.06475ms)
+✔ Python build obtains a public-only bootstrap from the shared Node sanitizer (116.696375ms)
+✔ future content dates cannot poison snapshot ordering (0.424584ms)
+✔ recorded timestamps require matching successful measurement and known method (0.168209ms)
+✔ legacy cards adapt only the validated public aggregate without raw findings or other sites (0.290375ms)
+✔ only the two approved domain fingerprints match the public identity (0.056917ms)
+✔ public producer trace fields are bounded and copied only in the approved forms (0.403709ms)
+✔ a recorded public audit must include at least one assessed HTML page (0.101625ms)
+✔ public history rejects scores measured by a different audit method version (0.119875ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143.096083

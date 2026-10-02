@@ -1,0 +1,147 @@
+pohled          pretec  nadListou  elevaci  mimoZebrik
+uvod               638          .        2           0
+prehled           1894      -1774        2           0
+nabidka            640       -520        2           0
+zakazky           1040       -920        4           0
+zakazka            915       -795        3           0
+nova               869       -749        3           0
+vyhled            2582      -2462        3           0
+kasa              2843      -2723        3           0
+zapis              863          .        2           0
+hromadka           493       -373        4           0
+hledani            909       -789        4           1
+klienti           2027          .        1           0   výjimka: krabice s kartami, karty jsou otisky do panelu
+klient            2890      -2770        3           0
+nabidky           1482      -1361        3           0
+sliby             1334      -1214        3           0
+terminy           3162      -3042        2           0
+radar             1221      -1101        4           0
+outreach           392       -272        4           0
+board             2140      -2020        3           0
+report             887       -767        4           0
+ukony             1987      -1867        3           0
+github             993       -873        4           0
+pripojeni          970       -850        3           0
+prihlaseni         131          .        3           0
+data              1012       -892        4           0
+nastaveni         1248      -1128        4           0
+rejstrik          1341      -1221        3           0   výjimka: rozcestník náhledu, 22 řádků se nemá vejít na displej
+
+elevaci je počet různých receptů stínu na obrazovce, mimoZebrik kolik
+z nich není na žebříku doktríny (0, 1, 4, 8, 24, viz preview/elevace.js).
+Přes celou appku: 1 různých receptů mimo žebřík, strop 11
+Strop je rohatka, ne laťka: cíl je nula a číslo smí jenom klesat. Kdo
+část povrchu překreslí, ať sníží STROP_MIMO na to, co naměřil, aby se
+recepty nedaly vrátit. Rozpočet vyvýšené plochy se stropem 18 procent
+tady stál do 19. srpna a skončil s doktrínou, viz komentář u měření.
+nejčastější recepty mimo žebřík:
+  na  1 obrazovkách  rgba(13, 71, 161, 0.25) 0px 0px 0px 3px
+
+Roluje se na: uvod (+638), prehled (+1894), nabidka (+640), zakazky (+1040), zakazka (+915), nova (+869), vyhled (+2582), kasa (+2843), zapis (+863), hromadka (+493), hledani (+909), klient (+2890), nabidky (+1482), sliby (+1334), terminy (+3162), radar (+1221), outreach (+392), board (+2140), report (+887), ukony (+1987), github (+993), pripojeni (+970), prihlaseni (+131), data (+1012), nastaveni (+1248)
+To není chyba. Plocha appky roluje schválně, protože seznamy rostou
+s daty a dynamický typ zvětšuje písmo. Vejít se musí galerie, ne appka.
+
+zkušební data vyrobená za běhu, po řádcích: klienti 6, zakazky 16, platby 12, nabidky 6, zapisy 6, sliby 6, rozhodnuti 3, checklisty 3, cenik 6, naklady 4, kontakty 3, majetek 4, smlouvy 6, ukoly 6, cesty 6, predplatne 4, objednavky 4, aktivity 5
+v repozitáři z nich neleží ani řádek, vznikla ve vyrobData() a zmizí s oknem.
+Od 3. září jsou strukturální: text je slovo, které pojmenovává pole, čísla
+jsou nula nebo jediná částka stejná pro všechny řádky, datum se počítá
+z dneška. Rozptyl hodnot v nich není a co se tím přestalo zkoušet, stojí níž.
+k tomu zkušební /tym.json z vyrobTymJson() přes malý http server, v repozitáři
+z něj taky neleží ani řádek; zkouší se jím GitHub a Report nad daty
+
+ok      vyhled() vrátí dvanáct měsíců a runway -> 12 měsíců, runway 9 týdnů
+ok      terminovnik() vrátí povinnosti a aspoň jedna platí -> 7 povinností, platí 5
+ok      sjednaný paušál se projeví v pausalniPrijem() -> 10000 Kč měsíčně, 12 plateb v pipeline
+ok      predpoved() vrací šest měsíců a odděluje jisté od vážených -> 6 měsíců, jisté 60000 a vážené 15000
+ok      Home opisuje čísla od vlastníků a nepočítá vlastní -> 30 cest ven, 1 ztlumených řádků
+ok      Home grafy sdileji hodnoty Cash a Runway a nezamlci chybejici zustatek -> 6 prijmovych mesicu, 6 projekci, 7 dni; neznamy zustatek nema krivku
+ok      nová zakázka vznikne a dostane číslo -> číslo 017
+ok      dva rychle za sebou na Create založí jedinou zakázku -> dva tlaky, jedna zakazka; dalsi formular zalozi dalsi
+ok      posun fáze zapíše historii -> call
+ok      zápis se zařadí z Inboxu -> zařazeno 4, hádáno na z16
+ok      fakturace vytvoří platbu -> 10000 Kč
+ok      hledání najde zakázku i klienta -> 49 nálezů
+ok      dnes obvolat vrátí přesné číslo nad zkušebními daty -> 4 karty, ve frontě follow upu 3
+ok      naplanovany kontakt ridi dnesni frontu i pred sedmym dnem -> budouci, dnesni, uzavreny a neplatny termin
+ok      migrace 16 doplní výchozí hodnoty a druhý průchod nic nemění -> druhý průchod shodný, 30268 znaků
+ok      duplicitní jméno se ohlásí před založením -> 6 kandidátů podle jména, neznámé 0, podle domény 1
+ok      klient vznikne jen přes D.novyKlient a má stav -> stav klient, web https://web.test
+ok      lead se převede na klienta a osa nese stav -> osa 2 řádky, stav klient
+ok      aktivita se zapíše a objeví se v ose i v posledním kontaktu -> poslední kontakt 2026-10-02 na 2026-10-02
+ok      Home opisuje počet dnes obvolat od D.dnesObvolat() -> 4 na Home, věta "Clients to call today", řádek vede na sliby
+ok      dnes obvolat na Pending: poloha Today kreslí přesně tolik řádků co D.dnesObvolat() -> 4 řádky, hlava 4 To call, 3 overdue, koše 3/1/0/0
+ok      Convert na Radaru převede lead na klienta a fronta leadů se vyprázdní -> 1 lead před, po Convert 0 řádků a prázdno No leads waiting, k5 klient, 1 aktivita druhu stav na ose
+ok      Log v kartě zapíše aktivitu s dalším krokem a karta zůstane otevřená -> karta k3: aktivit 0 na 1, další krok 2026-12-31, karta otevřená, pole prázdné, deník 1 řádek
+ok      kresby: žádný text za okrajem studny (Výhled, Zakázky, Klienti, Provoz v kůži) -> 42 textů v 5 kresbách (vyhled cara 11, trychtyr 8; zakazky trychtyr 16; klienti rozptyl 7; provoz slunce 0), 0 za okrajem; nejmenší rezerva em-boxu 2, rámečku 0, roh nejvýš null
+ok      slunce na Provozu: kotouč středu obepne cifru a díra ho nechá celý -> kotouč 61.5 na 44, přesah cifry 0, vnitřní oblouk 34.2
+ok      QR platba se spočítá -> 33 modulů
+ok      export a import projdou tam a zpátky -> 19 zakázek
+ok      hlavni nabidka ukazuje presne to, co je v Etalon.data.MODULY -> 20 permanent modules match Etalon.data.MODULY, plus the separate Voice capture utility
+ok      druhý vzhled kreslí tvrdou hranici, drží netextový kontrast a nemá zrno -> 60 kusů na 8 druzích komponent v obou skinech, z toho 50 změřených na pixelech, nejhorší netextový kontrast 6.71:1
+ok      cíle dotyku drží 44 bodů napříč appkou -> 229 cílů na 17 druzích, z toho segmentů 2, nejmenší 44 bodů
+ok      animace běží i v plochém režimu -> pulse 2.6s, running
+ok      Runway bez zůstatku pošle do nastavení místo čísla -> výzva a cesta do nastavení
+ok      vyplněný zůstatek přepočítá Runway hned -> 12 týdnů, until December 22
+ok      datum jde zapsat z číselné klávesnice a kalendář se otevře prstem -> 6 tvarů z klávesnice, klíč 48 bodů, kalendář do drážky 10/1/2026
+ok      daňový režim změní odtok i runway -> odtok 94982 na 84998, runway 205 dní na 229 dní
+ok      nález na Runwayi se otevře a odložení ho schová -> 1 finding, odloženo R6-n2, zbylo 0
+ok      vysunuté plochy Cash a Runwaye se otevřou i s vlastním stylem -> kasa-rok [data-p="sloupce"] svg 1x, faktura .qr 1x, scenarios .pult .paka 4x
+SELHALO šest obrazovek BUSINESS vlny kreslí nad daty -> page.evaluate: Error: Pipeline skrývá kartu zmuq4epwl122
+    at eval (eval at evaluate (:311:30), <anonymous>:90:15)
+    at Array.forEach (<anonymous>)
+    at eval (eval at evaluate (:311:30), <anonymous>:70:11)
+    at async <anonymous>:337:30
+ok      zaostření klávesnicí neposune ani bod -> 552 prvků na 26 obrazovkách, největší posun 0.000 bodu
+ok      po ťuknutí nezůstává přilepené zvýraznění -> 468 řádků, svítí 0, pod ukazovátkem 0, se třídou stisk 0
+  ✓ Clients: 1000 záznamů vykreslí 30 karet za 27.5 ms, Load more pak 60
+ok      seo-cteni: veřejný feed načte pouze allowlist a raw CRM audit vůbec nežádá -> public dotazů 1, raw dotazů 0, jen dsak.tech aggregate
+ok      seo-cteni: návrat sítě obnoví veřejný feed bez soukromých cest a nálezových textů -> public dotazů 2, raw 0, skóre 70, 29 stránek
+ok      karta kpSeo nikdy nepřipojí veřejný dsak report k jinému klientskému webu -> web.test bez auditu, 0 číselníků/detailů, raw dotazů 0
+ok      SEO přehled Radaru otevře audit existujícího klienta -> Radar -> Client plus k2
+ok      karta kpSeo: klient bez webu nese prázdný stav s polem a pole uloží jen rozpoznaný web -> No web on file s polem; "nic" se neuložilo, WWW.Jiny.TEST/cesta jako https://www.jiny.test, karta: Web not in the last SEO run
+ok      karta kpSeo: bez klienta i cizí web mají bezpečný prázdný stav -> No client selected; padly.test: Web not in the last SEO run
+ok      čtečka tym.json drží zákryt týdnů lidí s kořenovými -> 3 účty, zákryt drží, rozbitému zůstalo prázdno
+ok      obrazovka GitHub kreslí data: hero s aria, lidé, tři významy nuly -> hero 105 s aria, 3 účty a 2 pruhy, repa web/api/mobil
+ok      přepínač Commity/Řádky přehodí graf i věty -> Řádky i zpět, věty a šrafování sedí
+ok      mřížka příspěvků kreslí rok po dnech, nula je vlastní stupeň -> 365 buněk, 104 prázdných, série 5
+ok      Home kreslí tutéž mřížku příspěvků jako GitHub -> 365 buněk shodných, legenda na jedné řádce
+ok      hero týmu se zmenší, když je na desce Můj rok -> tým na .hero.sm, Můj rok v plné velikosti, předěl stojí
+ok      token nikdy neodejde se zálohou a odhlášení ho doopravdy smaže -> v záloze není, import ho nepodstrčí, odhlášení maže i klíč
+ok      Připojení: obě polohy, podrobnost za ťuknutím, token se nevypisuje -> 2 lidí, token se nevypisuje, odhlášení maže token i snímek
+ok      bez snímku ukáže GitHub výzvu k připojení, ne prázdno -> výzva místo mřížky, tělo týmu stojí, hero zpátky velké
+ok      cíle dotyku na GitHubu drží 44 bodů -> 4 cílů, všechny aspoň 44 bodů
+ok      fronta PR se otevře ťuknutím i jedním Enterem -> Enter jednou přepne, klik jednou přepne, 5 odkazů podtržených
+ok      Report pod Já: pruh týdnů člověka a jen jeho sloučené PR -> okno 5 týdnů, sloučené jen vybraného člověka a za období
+ok      Report pod Všichni: kořenové týdny s tuší a sloučené všech -> okno 5 týdnů s tuší, sloučené obou, oddíl GitHubu stojí
+ok      papír reportu unese na malém telefonu aspoň osm řádků -> na 375x667 nejmíň 41 řádků
+ok      prázdná appka: Home píše 0 k obvolání, větu Nothing to call today. a řádek je ztlumený -> 0, "Nothing to call today.", řádek .prazdny vede na sliby
+ok      prázdná appka: poloha Today na Pending nese Nothing to call today -> prázdno "Nothing to call today", 0 řádků
+ok      prázdná appka: deník na kartě klienta bez aktivit nese prázdný stav -> 1 prvek .prazdno (No activity yet, Log the first call.), 0 řádků deníku
+
+PRÁZDNÁ APPKA, tak jak se otevře po instalaci:
+  pohledů projito 41, výpočtů nad prázdnem 46, použitelná za 204 ms
+  pohledy v appce, které hlavní průchod nezkouší: kalendar, seo, automation-leads, automation-sends, automation-accounts, automation-replies, automation, soukromi, cashflow, pipeline, klient-plus, provoz, dokumenty, ridic
+  bez chyby v konzoli, každý pohled se vykreslil a nic nepočítá s prázdnem
+
+CO SE OD 3. ZÁŘÍ UŽ NEZKOUŠÍ. Zkušební data jsou strukturální, tedy bez
+rozptylu hodnot (David, 3. září 2026). Oslabené úkony, 5:
+  ~ mřížka příspěvků kreslí rok po dnech, nula je vlastní stupeň
+      stupnice sytosti má pět stupňů a nad stejnými dny se pozná jen nula a nenula, plnou tuš u4 už nikdo nežádá
+  ~ nález na Runwayi se otevře a odložení ho schová
+      nálezy se nedají naladit, takže úkon má dvě větve a nad daty bez nálezu zkouší jenom prázdný stav
+  ~ vysunuté plochy Cash a Runwaye se otevřou i s vlastním stylem
+      kolik dílků má kresba uvnitř plochy se nevynucuje, jen vypisuje
+  ~ vyplněný zůstatek přepočítá Runway hned
+      runway smí vyjít i "přes rok", protože odtok stojí na jediné částce; číslo týdnů s datem se nevynucuje
+  ~ daňový režim změní odtok i runway
+      runway na straně záloh smí být poctivé null, protože příjem se ladit nesmí
+Co se nad stejnými řádky nezměří vůbec:
+  - jak se láme dlouhá částka, protože všechny částky jsou stejně dlouhé
+  - jestli se sloupce grafu liší výškou, protože všechny měsíce jsou stejné
+  - jestli seznam řadí podle čísla a ne podle pořadí v poli, protože čísla dokladů jsou prázdná
+  - jestli se jméno klienta zalomí, protože je jednoslovné a krátké
+Úkonů 64: 41 z nich stálo už před 3. zářím a ubylo jim co tvrdit, zbytek přibyl ve vlně 18 (CRM, SEO, kresby).
+
+použitelná za 171 ms od otevření
+obrazovek 27, k opravě 0, úkonů 64, z toho selhalo 1, chyb 0, v prázdné appce potíží 0
+snímky v /tmp/etalon-dev

@@ -1,0 +1,59 @@
+BRÁNA VÝRAZNOSTI: počet výrazných tlačítek na obrazovce proti rohatce
+citace: Apple buttons, "Keep the number of prominent buttons to one or two per view" a "Use style - not size - to visually distinguish the preferred choice"; https://developer.apple.com/design/human-interface-guidelines/buttons
+šírky: 402 na 874, 1440 na 900, skiny: Den a Noc, obrazovek: 40, režim: brána
+cílová věta Apple: jedno až dvě výrazná tlačítka na obrazovku
+
+===== VÝRAZNÁ TLAČÍTKA =====
+obrazovka             402    1440  rohatka 402/1440   cíl
+First run               1       1  1/1            1 až 2
+Overview                1       1  1/1            1 až 2
+Main menu               0       0  0/0            1 až 2
+Jobs                    2       2  2/2            1 až 2
+Job detail              1       1  1/1            1 až 2
+New job                 1       1  1/1            1 až 2
+Runway                  1       1  1/1            1 až 2
+Cash                    1       1  1/1            1 až 2
+Capture, recording      2       2  2/2            1 až 2
+Inbox                   1       1  1/1            1 až 2
+Search                  0       0  0/0            1 až 2
+Clients                 0       0  0/0            1 až 2
+Client detail           2       2  2/2            1 až 2
+Proposals               0       0  0/0            1 až 2
+Promises                0       0  0/0            1 až 2
+Deadlines               0       0  0/0            1 až 2
+Calendar                0       0  0/0            1 až 2
+SEO                     0       0  0/0            1 až 2
+Radar                   1       1  1/1            1 až 2
+Outreach                0       0  0/0            1 až 2
+Leads                   2       2  2/2            1 až 2
+Sends                   0       0  0/0            1 až 2
+Accounts                1       1  1/1            1 až 2
+Replies                 0       0  0/0            1 až 2
+Automation              5       5  5/5            1 až 2
+Board                   0       0  0/0            1 až 2
+Report                  1       1  1/1            1 až 2
+Actions                 0       0  0/0            1 až 2
+GitHub                  0       0  0/0            1 až 2
+GitHub connection       1       1  1/1            1 až 2
+Sign in                 1       1  1/1            1 až 2
+Data and backup         2       2  2/2            1 až 2
+Settings                4       4  4/4            1 až 2
+Privacy policy          0       0  0/0            1 až 2
+Cashflow                0       0  0/0            1 až 2
+Pipeline                0       0  0/0            1 až 2
+Client plus             1       1  1/1            1 až 2
+Operations              0       0  0/0            1 až 2
+Documents               0       0  0/0            1 až 2
+Driver overview         0       0  0/0            1 až 2
+
+===== PROTI ROHATCE =====
+Nic se nezhoršilo proti rohatce.
+rohatka je strop, ne cíl: cílová věta Apple je jedno až dvě výrazná tlačítka na obrazovku a vypisuje se v tabulce
+
+negativní kontrola: čtyři plná tlačítka ve vzoru se spočítala, tiché se nespocitalo
+výrazné je .q-btn.plny, .q-fab, .neu-btn-primary, .lg-btn-primary, .pill.solid
+výrazné není .q-btn.tichy, .q-btn.obrys, .q-btn.holy (soubor voleb nebo vedlejší akce)
+
+chyby v konzoli: žádné
+trvalo: 132 s
+počet výrazných tlačítek nepřekročil rohatku

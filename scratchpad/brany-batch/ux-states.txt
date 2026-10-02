@@ -1,0 +1,11 @@
+✔ IME confirmation and candidate navigation do not execute palette commands (778.9225ms)
+✔ Empty palette results have a persistent accessible status outside the listbox (538.83475ms)
+✔ Shared dialog keeps its field name after typing and saves the entered value (856.629875ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2210.961625

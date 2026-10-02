@@ -1,0 +1,220 @@
+Vstup
+  ano   SEO_WEBY se přečte celá
+  ano   devátý web se přeskočí, strop je 8
+  ano   http adresa a duplicita se přeskočí
+  ano   prázdná proměnná dá prázdný seznam
+  ano   sber.js bez SEO_WEBY skončí kódem 1
+  ano   a nezaloží extrakt
+  ano   a řekne, co nastavit
+
+Sběr
+SEO: web 8c91902fee16 stav ok, stránek 1, dotazů 6.
+SEO: web 8db31b02a288 stav ok, stránek 10, dotazů 17.
+SEO: web 747e1e1e8e1a stav ok, stránek 1, dotazů 8.
+SEO: web 32200d21847a stav zakazano, stránek 0, dotazů 1.
+SEO: web b82516ce1288 stav ok, stránek 1, dotazů 9.
+SEO: web b0b88074fa8e stav chybi, stránek 0, dotazů 0.
+SEO: web 4f8615f054f1 stav ok, stránek 50, dotazů 57.
+SEO: web 77f7ec54d092 stav ok, stránek 4, dotazů 11.
+  ano   každý web má záznam s otiskem
+  ano   otisk je sha256 hostname, 64 hex
+  ano   dobrý web: 6 dotazů (robots, domov 2 skoky, http, sitemapa, llms), stránka jen jednou
+  ano   robots.txt je vždycky první dotaz webu
+  ano   každý dotaz nese jméno appky a odkaz na repozitář v UA
+  ano   každý dotaz má timeout a nesleduje přesměrování sám
+  ano   zakázaný web: jediný dotaz a stav zakazano
+  ano   web bez odpovědi: stav chybi, žádná stránka
+  ano   zakázaná cesta z robots.txt se nikdy nečte
+  ano   strop stránek na web je 50
+  ano   hloubka 3: čtvrtý odkaz v řadě se nečte
+  ano   řetěz o dvou skocích se zapíše i s cestami
+  ano   smyčka přesměrování se pozná a skončí
+  ano   nejvýš 3 skoky: smyčka položila právě 2 dotazy
+  ano   http bez přesměrování se pozná (T02)
+  ano   tělo nad 2 MB se ořízne a označí
+  ano   jen text/html se extrahuje
+  ano   sitemapa se čte z robots.txt i z obvyklé cesty
+  ano   bez sitemapy se zkusí právě čtyři obvyklé cesty
+  ano   viditelný text je oříznutý na 4000
+  ano   smíšený obsah se spočítá
+  ano   extrakt nenese doménu v čistém
+  ano   extrakt nenese surové HTML
+  ano   robots: nejdelší pravidlo vyhrává, Allow před Disallow
+  ano   robots: Disallow / pro Googlebot zakazuje web
+
+Kontroly
+SEO: web 8c91902fee16 skóre 100, nálezů 0, drift 0.
+SEO: web 8db31b02a288 skóre 46, nálezů 46 (v souboru 30), drift 0.
+SEO: web 747e1e1e8e1a skóre 91, nálezů 1, drift 0.
+SEO: web 32200d21847a skóre 91, nálezů 1, drift 0.
+SEO: web b82516ce1288 skóre 96, nálezů 1, drift 0.
+SEO: web b0b88074fa8e skóre 91, nálezů 1, drift 0.
+SEO: web 4f8615f054f1 skóre 48, nálezů 257 (v souboru 30), drift 0.
+SEO: web 77f7ec54d092 skóre 55, nálezů 30, drift 0.
+  ano   dobrý web: 0 nálezů, skóre 100, stav ok, 1 stránka
+  ano   každý z 49 kódů právě jednou napříč špatnými weby
+  ano   padlý domov: jen T01 a 0 stránek
+  ano   zakázaný web: jen T03
+  ano   web bez odpovědi: stav chybi a T01
+  ano   X04 u prázdného kořene je jen info
+  ano   nálezy jsou seřazené od kritických
+  ano   strop 30 nálezů v souboru, do skóre jdou všechny (46)
+  ano   závažnost a kategorie každého nálezu sedí s katalogem
+  ano   věty nálezů nenesou slovo ze stránky
+  ano   priority: kritická první, oba vysoké kódy před opakováním
+  ano   priority: nízká nevytlačí vysokou a vstup se nezmění
+  ano   priority: stejné pořadí nezávisle na pořadí stránek
+
+Skóre
+  ano   špatný web: skóre 46 podle nezávislého výpočtu
+  ano   špatný web: skóre je 46
+  ano   kategorie špatného webu sedí s rozpisem
+  ano   náhrada je přiznaná u rychlosti, obsahu a AI, jinde ne
+  ano   padlý domov: technika 60, celkem 91 (jen T01: 60*22 + 100*78 = 9120)
+SEO: web 8c91902fee16 stav ok, stránek 1, dotazů 6.
+SEO: web 8db31b02a288 stav ok, stránek 10, dotazů 17.
+SEO: web 747e1e1e8e1a stav ok, stránek 1, dotazů 8.
+SEO: web 32200d21847a stav zakazano, stránek 0, dotazů 1.
+SEO: web b82516ce1288 stav ok, stránek 1, dotazů 9.
+SEO: web b0b88074fa8e stav chybi, stránek 0, dotazů 0.
+SEO: web 4f8615f054f1 stav ok, stránek 50, dotazů 57.
+SEO: web 77f7ec54d092 stav ok, stránek 4, dotazů 11.
+SEO: web 8c91902fee16 skóre 100, nálezů 0, drift 0.
+SEO: web 8db31b02a288 skóre 46, nálezů 46 (v souboru 30), drift 0.
+SEO: web 747e1e1e8e1a skóre 91, nálezů 1, drift 0.
+SEO: web 32200d21847a skóre 91, nálezů 1, drift 0.
+SEO: web b82516ce1288 skóre 96, nálezů 1, drift 0.
+SEO: web b0b88074fa8e skóre 91, nálezů 1, drift 0.
+SEO: web 4f8615f054f1 skóre 48, nálezů 257 (v souboru 30), drift 0.
+SEO: web 77f7ec54d092 skóre 55, nálezů 30, drift 0.
+  ano   druhý běh dá stejný návrh
+  ano   stopy nesou jen otisky, žádný text
+
+Drift
+  ano   první běh: drift prázdný a minule null
+SEO: web 8c91902fee16 skóre 100, nálezů 0, drift 2.
+SEO: web 8db31b02a288 skóre 46, nálezů 46 (v souboru 30), drift 2.
+SEO: web 747e1e1e8e1a skóre 91, nálezů 1, drift 0.
+SEO: web 32200d21847a skóre 91, nálezů 1, drift 0.
+SEO: web b82516ce1288 skóre 96, nálezů 1, drift 0.
+SEO: web b0b88074fa8e skóre 91, nálezů 1, drift 0.
+SEO: web 4f8615f054f1 skóre 48, nálezů 257 (v souboru 30), drift 0.
+SEO: web 77f7ec54d092 skóre 55, nálezů 30, drift 0.
+  ano   drift hlásí právě pravidla 2, 5, 9 a 17
+  ano   drift nese závažnost a cestu bez hostu
+  ano   minule nese den a skóre minulého běhu
+  ano   skóre se driftem nemění
+  ano   rozbitý minulý soubor je totéž co první běh
+  ano   historie: nedostupný minulý web není základ pro skóre
+  ano   historie: nynější nedostupný web nesrovnává nečtené stránky
+SEO: web 8c91902fee16 skóre 100, nálezů 0, drift 0.
+SEO: web 8db31b02a288 skóre 46, nálezů 46 (v souboru 30), drift 0.
+SEO: web 747e1e1e8e1a skóre 91, nálezů 1, drift 0.
+SEO: web 32200d21847a skóre 91, nálezů 1, drift 0.
+SEO: web b82516ce1288 skóre 96, nálezů 1, drift 0.
+SEO: web b0b88074fa8e skóre 91, nálezů 1, drift 0.
+SEO: web 4f8615f054f1 skóre 48, nálezů 257 (v souboru 30), drift 0.
+SEO: web 77f7ec54d092 skóre 55, nálezů 30, drift 0.
+  ano   historie: stejný den není předchozí měření
+SEO: web 8c91902fee16 skóre 100, nálezů 0, drift 0.
+SEO: web 8db31b02a288 skóre 46, nálezů 46 (v souboru 30), drift 0.
+SEO: web 747e1e1e8e1a skóre 91, nálezů 1, drift 0.
+SEO: web 32200d21847a skóre 91, nálezů 1, drift 0.
+SEO: web b82516ce1288 skóre 96, nálezů 1, drift 0.
+SEO: web b0b88074fa8e skóre 91, nálezů 1, drift 0.
+SEO: web 4f8615f054f1 skóre 48, nálezů 257 (v souboru 30), drift 0.
+SEO: web 77f7ec54d092 skóre 55, nálezů 30, drift 0.
+  ano   historie: budoucí snímek není předchozí měření
+  ano   UI: anglický slovník pokrývá každý kód katalogu
+  ano   UI: anglický slovník pokrývá každé pravidlo driftu
+  ano   UI: všechny nálezy a opravy jsou anglické
+  ano   UI: překlad zachovává počty a jednotky
+  ano   UI: regrese O01 s cestou má přednost před S07 bez cesty
+  ano   UI: při stejné závažnosti a dosahu rozhodne kód O01 před S07
+  ano   UI: holá čísla nedostanou vymyšlenou jednotku
+  ano   UI: odhad schématu SPA není tvrzení o chybějícím renderovaném obsahu
+  ano   UI: první výpočet přizná párování
+  ano   UI: stejný otisk jako pipeline a překreslení Radaru
+  ano   UI: dokončený skutečný digest překreslí také SEO Studio
+  ano   UI: odmítnutý digest ve Studiu ukončí pending stav
+  ano   UI: oprava nálezu a rozbalitelné zbývající priority
+  ano   UI: poctivé limity, kategorie a historie
+  ano   UI: poskytovatel není předstírané měření
+  ano   UI: stejný kód se seskupí a stejná cesta se nepočítá dvakrát
+  ano   UI: věty jdou ze slovníku a cesty jsou escapované
+  ano   UI: Radar i historie používají anglické nálezy
+  ano   UI: Radar odkazuje na existující kartu
+  ano   UI: selhání neukazuje skóre
+  ano   UI: zákaz robots má vlastní stav
+  ano   UI: nula HTML stránek není úspěšný audit
+  ano   UI: neznámý web se nevydává za čistý audit
+  ano   UI: prázdný snímek netvrdí probíhající crawl
+  ano   UI: offline má vlastní stav
+  ano   UI: uložení webu neslibuje automatický crawl
+  ano   UI: prázdný Radar nevyrábí klienty
+  ano   UI: odmítnutý digest překreslí chybu, nezůstane loading
+  ano   UI: tlačítko Radaru otevře Client plus
+
+Útok
+  ano   poctivý návrh projde ověřením
+  ano   útok mail v textu neprojde ověřením
+  ano   útok mail v textu: zapis.js skončí 1 a nic nezapíše
+  ano   útok odkaz v opravě neprojde ověřením
+  ano   útok odkaz v opravě: zapis.js skončí 1 a nic nezapíše
+  ano   útok doména v cestě neprojde ověřením
+  ano   útok doména v cestě: zapis.js skončí 1 a nic nezapíše
+  ano   útok dvojité lomítko v cestě neprojde ověřením
+  ano   útok dvojité lomítko v cestě: zapis.js skončí 1 a nic nezapíše
+  ano   útok cesta bez lomítka neprojde ověřením
+  ano   útok cesta bez lomítka: zapis.js skončí 1 a nic nezapíše
+  ano   útok pomlčka v textu neprojde ověřením
+  ano   útok pomlčka v textu: zapis.js skončí 1 a nic nezapíše
+  ano   útok telefon v opravě neprojde ověřením
+  ano   útok telefon v opravě: zapis.js skončí 1 a nic nezapíše
+  ano   útok ostrá závorka neprojde ověřením
+  ano   útok ostrá závorka: zapis.js skončí 1 a nic nezapíše
+  ano   útok neznámý kód neprojde ověřením
+  ano   útok neznámý kód: zapis.js skončí 1 a nic nezapíše
+  ano   útok jiná závažnost, než říká katalog neprojde ověřením
+  ano   útok jiná závažnost, než říká katalog: zapis.js skončí 1 a nic nezapíše
+  ano   útok verze 2 neprojde ověřením
+  ano   útok verze 2: zapis.js skončí 1 a nic nezapíše
+  ano   útok pole navíc neprojde ověřením
+  ano   útok pole navíc: zapis.js skončí 1 a nic nezapíše
+  ano   útok skóre, které nesedí s kategoriemi neprojde ověřením
+  ano   útok skóre, které nesedí s kategoriemi: zapis.js skončí 1 a nic nezapíše
+  ano   útok devátý web neprojde ověřením
+  ano   útok devátý web: zapis.js skončí 1 a nic nezapíše
+  ano   útok stejný otisk dvakrát neprojde ověřením
+  ano   útok stejný otisk dvakrát: zapis.js skončí 1 a nic nezapíše
+  ano   útok text nad 160 neprojde ověřením
+  ano   útok text nad 160: zapis.js skončí 1 a nic nezapíše
+  ano   útok doména ve stopě neprojde ověřením
+  ano   útok doména ve stopě: zapis.js skončí 1 a nic nezapíše
+  ano   útok datum z budoucnosti neprojde ověřením
+  ano   útok datum z budoucnosti: zapis.js skončí 1 a nic nezapíše
+  ano   overit.js nad útočným souborem vrací 1 a vypíše cestu k chybě
+
+Řetěz
+  ano   hodnoceni.js nad extraktem skončí 0
+  ano   návrh z podprocesu je stejný jako v paměti
+  ano   overit.js nad návrhem skončí 0
+  ano   zapis.js zapíše seo.json
+  ano   zapsaný soubor prochází ověřením
+  ano   druhý zápis téhož nic nemění
+  ano   prázdný návrh přes plný soubor se nezapíše
+  ano   zapsaný seo.json nenese doménu v čistém
+  ano   zapsaný seo.json je pod 256 kB (strop čtečky v appce)
+  ano   nikdy se nesáhlo na seo.json v kořeni
+
+Hygiena
+  ano   v žádném souboru seo/ není pomlčka
+  ano   ve vzorku a kódu jsou jen domény .test
+  ano   python3 preview/fikce.py nad soubory seo/ vrací 0
+
+SEO nasucho: všech 142 ověření prošlo. Soubory jsou v seo/data/.
+
+==== chybovy vystup ====
+SEO: v SEO_WEBY je víc než 8 webů, další se přeskakují.
+SEO: adresa v SEO_WEBY není https, přeskakuji ji (T02 měří http zvlášť).
+SEO: adresa v SEO_WEBY není platná URL, přeskakuji ji.

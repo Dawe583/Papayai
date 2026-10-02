@@ -1,0 +1,1 @@
+Job requeue: block inside li_claim_job, before expired-lease termination, all four conditions, no permission change. 14 checks passed.

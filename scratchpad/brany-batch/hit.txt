@@ -1,0 +1,182 @@
+BRÁNA CÍLE DOTYKU: žádné ovládání pod Apple minimum 28 x 28 bodů
+citace: Apple accessibility, oddíl Mobility, "Platform Default control size Minimum control size iOS, iPadOS 44x44 pt 28x28 pt"; https://developer.apple.com/design/human-interface-guidelines/accessibility
+výchozí laťka 44 se tady neměří: drží ji preview/kompozice.js pravidlo 6 a preview/skeu-test.js, aby jeden nález neměl dvě jména
+šírky: 402 na 874, 1440 na 900, skiny: Den a Noc, obrazovek: 40, režim: brána
+měří se CÍL, tedy rámeček plus klikací pseudoprvek, ne kresba
+
+===== CÍLE POD MINIMEM =====
+obrazovka           ovladačůpod 28 na 28 pod 44 (jen hlášeno)
+First run                  5        0            0
+First run                  5        0            0
+First run                  5        0            0
+First run                  5        0            0
+Overview                  20        0            0
+Overview                  20        0            0
+Overview                  39        0            2
+Overview                  39        0            2
+Main menu                 27        0            0
+Main menu                 27        0            0
+Main menu                 46        0            2
+Main menu                 46        0            2
+Jobs                      20        0            0
+Jobs                      20        0            0
+Jobs                      39        0            2
+Jobs                      39        0            2
+Job detail                21        0            3
+Job detail                21        0            3
+Job detail                40        0            5
+Job detail                40        0            5
+New job                   21        0            0
+New job                   21        0            0
+New job                   40        0            2
+New job                   40        0            2
+Runway                    21        0            2
+Runway                    21        0            2
+Runway                    40        0            4
+Runway                    40        0            4
+Cash                      34        0            1
+Cash                      34        0            1
+Cash                      53        0            3
+Cash                      53        0            3
+Capture, recording         9        0            0
+Capture, recording         9        0            0
+Capture, recording         9        0            0
+Capture, recording         9        0            0
+Inbox                     12        0            0
+Inbox                     12        0            0
+Inbox                     31        0            2
+Inbox                     31        0            2
+Search                    13        0            0
+Search                    13        0            0
+Search                    32        0            2
+Search                    32        0            2
+Clients                   25        0            0
+Clients                   25        0            0
+Clients                   25        0            0
+Clients                   25        0            0
+Client detail             22        0            0
+Client detail             22        0            0
+Client detail             41        0            2
+Client detail             41        0            2
+Proposals                 18        0            0
+Proposals                 18        0            0
+Proposals                 37        0            2
+Proposals                 37        0            2
+Promises                  11        0            0
+Promises                  11        0            0
+Promises                  30        0            2
+Promises                  30        0            2
+Deadlines                 64        0            0
+Deadlines                 64        0            0
+Deadlines                 83        0            2
+Deadlines                 83        0            2
+Calendar                  91        0            0
+Calendar                  91        0            0
+Calendar                 110        0            2
+Calendar                 110        0            2
+SEO                       21        0            0
+SEO                       21        0            0
+SEO                       40        0            2
+SEO                       40        0            2
+Radar                     16        0            0
+Radar                     16        0            0
+Radar                     35        0            2
+Radar                     35        0            2
+Outreach                  11        0            0
+Outreach                  11        0            0
+Outreach                  30        0            2
+Outreach                  30        0            2
+Leads                     10        0            0
+Leads                     10        0            0
+Leads                     29        0            2
+Leads                     29        0            2
+Sends                      8        0            0
+Sends                      8        0            0
+Sends                     27        0            2
+Sends                     27        0            2
+Accounts                   8        0            0
+Accounts                   8        0            0
+Accounts                  27        0            2
+Accounts                  27        0            2
+Replies                    6        0            0
+Replies                    6        0            0
+Replies                   25        0            2
+Replies                   25        0            2
+Automation                15        0            0
+Automation                15        0            0
+Automation                34        0            2
+Automation                34        0            2
+Board                     24        0            0
+Board                     24        0            0
+Board                     43        0            2
+Board                     43        0            2
+Report                    11        0            0
+Report                    11        0            0
+Report                    30        0            2
+Report                    30        0            2
+Actions                   12        0            0
+Actions                   12        0            0
+Actions                   31        0            2
+Actions                   31        0            2
+GitHub                     9        0            0
+GitHub                     9        0            0
+GitHub                    28        0            2
+GitHub                    28        0            2
+GitHub connection         12        0            0
+GitHub connection         12        0            0
+GitHub connection         31        0            2
+GitHub connection         31        0            2
+Sign in                    6        0            0
+Sign in                    6        0            0
+Sign in                    6        0            0
+Sign in                    6        0            0
+Data and backup           18        0            2
+Data and backup           18        0            2
+Data and backup           37        0            4
+Data and backup           37        0            4
+Settings                  26        0            0
+Settings                  26        0            0
+Settings                  45        0            2
+Settings                  45        0            2
+Privacy policy            12        0            0
+Privacy policy            12        0            0
+Privacy policy            31        0            2
+Privacy policy            31        0            2
+Cashflow                   8        0            0
+Cashflow                   8        0            0
+Cashflow                  27        0            2
+Cashflow                  27        0            2
+Pipeline                  32        0            0
+Pipeline                  32        0            0
+Pipeline                  80        0            2
+Pipeline                  80        0            2
+Client plus               26        0            0
+Client plus               26        0            0
+Client plus               45        0            2
+Client plus               45        0            2
+Operations                19        0            2
+Operations                19        0            2
+Operations                38        0            4
+Operations                38        0            4
+Documents                 10        0            0
+Documents                 10        0            0
+Documents                 29        0            2
+Documents                 29        0            2
+Driver overview            7        0            0
+Driver overview            7        0            0
+Driver overview           26        0            2
+Driver overview           26        0            2
+
+nálezů pod Apple minimum 28: 0
+měření bez jediného ovládání: 0
+
+co se neměří a proč:
+  a[href]   odkaz, ne ovládání; 05-accessibility.md 7.2 bod 4 nechává na vlastníkovi
+  svg       zobrazení stavu s aria-label, ne ovládání; totéž místo
+
+negativní kontrola: vzor 20x20 a 40x24 spadl, vzor 40x40 a 44x44 prošel, vzor s kresbou 20 bodů a cílem 44 bodů prošel
+rodina: button, input, select, textarea, summary, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="slider"], .q-segment
+
+chyby v konzoli: žádné
+trvalo: 127 s
+žádné ovládání není pod Apple minimum 28 x 28 bodů

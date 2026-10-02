@@ -1,0 +1,28 @@
+✔ late successful refresh must not revive A after logout (19.947084ms)
+✔ late refresh 200 cannot replace or erase B (1.898917ms)
+✔ late refresh 401 cannot replace or erase B (2.120958ms)
+✔ logout wipes private data, queue and cursor without writing tombstones (1.515542ms)
+✔ same-user refresh retains pending work (1.135375ms)
+✔ storage account switch wipes old private state (1.180834ms)
+✔ late private read 200 cannot cross identity or retry as B (1.583791ms)
+✔ late private read 401 cannot cross identity or retry as B (1.419167ms)
+✔ app clears private DOM and reloads its existing origin exactly once per document (1.828375ms)
+✔ same identity refresh does not reload the app (1.196833ms)
+✔ same-user storage refresh retains data and blocks old refresh failure (1.215583ms)
+✔ queued logout storage event for A must not wipe new B work (1.081ms)
+✔ late account delete 200 cannot erase or invoke fallback for B (3.311375ms)
+✔ late account delete 404 cannot erase or invoke fallback for B (1.264042ms)
+✔ late password grant cannot restore a logged out identity (0.954917ms)
+✔ late password recovery cannot replace B session (1.054459ms)
+✔ late save 200 cannot clear B queue or send another request (1.789209ms)
+✔ late save 401 cannot clear B queue or send another request (1.780959ms)
+✔ legacy A archive in localStorage is untouched and never auto-restored as B (2.1745ms)
+✔ legacy A archive in IndexedDB is untouched and never auto-restored as B (1.779ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53.033584

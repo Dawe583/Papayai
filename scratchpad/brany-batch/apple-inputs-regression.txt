@@ -1,0 +1,49 @@
+Inventar vyber(): 25 volajicich
+10-cas.js:2187
+10-cas.js:2194
+30-zapis.js:918
+30-zapis.js:958
+30-zapis.js:1152
+30-zapis.js:1194
+40-obchod.js:792
+40-obchod.js:1213
+40-obchod.js:1766
+40-obchod.js:1967
+40-obchod.js:1973
+40-obchod.js:2370
+40-obchod.js:2439
+40-obchod.js:2472
+40-obchod.js:2902
+40-obchod.js:2918
+40-obchod.js:4171
+50-system.js:1179
+65-kalendar.js:1191
+65-kalendar.js:1226
+70-board.js:464
+70-terminy.js:491
+70-terminy.js:845
+90-radar.js:1765
+90-radar.js:1820
+✔ AP-01: vyber dostane surovy nadpis i pod a escapuje prave jednou (1.653ms)
+✔ AP-01: oba vybery majitele predaji surovy text (0.931792ms)
+✔ AP-01: vsechny volajici vyber nemaji predcasny esc titulku ani poli (10.328834ms)
+✔ AP-01: sourozenecke titulky plachta a dialog take zustanou surove (1.522625ms)
+✔ AP-02: 72-github.js/hlavaPolozky/{"url":""} sdilene fail-closed href (1.619291ms)
+✔ AP-02: 90-radar.js/zdroj/{"url":""} sdilene fail-closed href (1.158125ms)
+✔ AP-02: 96-lautomation.js/radekLeada/{"company":{"job_url":""}} sdilene fail-closed href (1.401917ms)
+✔ AP-02: 96-lautomation.js/radekLeada/{"linkedin_url":""} sdilene fail-closed href (1.466917ms)
+✔ AP-02: 96-lautomation.js/radekLeada/{"xray_url":""} sdilene fail-closed href (1.474083ms)
+✔ AP-02: 96-lautomation.js/radekOdpovedi/{"linkedin_url":""} sdilene fail-closed href (1.56475ms)
+✔ AP-02: 96-lautomation.js/zdrojLeadu/"" sdilene fail-closed href (1.534458ms)
+✔ AP-02: 96-lautomation.js/zdrojLeadu/{"source_url":""} sdilene fail-closed href (1.794708ms)
+✔ AP-02: research zachova zakaz prihlasovacich udaju v URL (0.55625ms)
+✔ AP-04: grid a agenda maji pristupny druh udalosti ze stejne legendy (0.614917ms)
+✔ AP-04: kresba gridu ma stejne tridy, poradi, tri znacky a pocet (0.116709ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.289459

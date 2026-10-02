@@ -1,0 +1,1 @@
+Profile research UI: legacy blocking, readiness, sources and escaping passed

@@ -1,0 +1,87 @@
+PASS first installation with all units absent
+PASS stopped installation
+PASS failed units with no process
+PASS papayai-hunter.service live MainPID
+PASS papayai-hunter.service live ControlPID
+PASS papayai-hunter.service nonempty cgroup
+PASS papayai-hunter.service unknown load state
+PASS papayai-outreach.service live MainPID
+PASS papayai-outreach.service live ControlPID
+PASS papayai-outreach.service nonempty cgroup
+PASS papayai-outreach.service unknown load state
+PASS papayai-hunter.timer live MainPID
+PASS papayai-hunter.timer live ControlPID
+PASS papayai-hunter.timer nonempty cgroup
+PASS papayai-hunter.timer unknown load state
+PASS papayai-outreach.timer live MainPID
+PASS papayai-outreach.timer live ControlPID
+PASS papayai-outreach.timer nonempty cgroup
+PASS papayai-outreach.timer unknown load state
+PASS papayai-hunter.timer timer enabled
+PASS papayai-hunter.timer timer enabled-runtime
+PASS papayai-hunter.timer timer static
+PASS papayai-hunter.timer timer 
+PASS papayai-hunter.timer timer unknown
+PASS papayai-outreach.timer timer enabled
+PASS papayai-outreach.timer timer enabled-runtime
+PASS papayai-outreach.timer timer static
+PASS papayai-outreach.timer timer 
+PASS papayai-outreach.timer timer unknown
+PASS preflight-only makes no writes
+PASS credential replacement rejected
+PASS papayai-hunter.service enabled
+PASS papayai-outreach.service enabled
+PASS non-root rejected before writes
+PASS papayai-hunter.service active
+PASS papayai-hunter.service activating
+PASS papayai-hunter.service deactivating
+PASS papayai-hunter.service reloading
+PASS papayai-hunter.service unknown
+PASS papayai-hunter.service empty
+PASS papayai-hunter.service error
+PASS papayai-outreach.service active
+PASS papayai-outreach.service activating
+PASS papayai-outreach.service deactivating
+PASS papayai-outreach.service reloading
+PASS papayai-outreach.service unknown
+PASS papayai-outreach.service empty
+PASS papayai-outreach.service error
+PASS papayai-hunter.timer active
+PASS papayai-hunter.timer activating
+PASS papayai-hunter.timer deactivating
+PASS papayai-hunter.timer reloading
+PASS papayai-hunter.timer unknown
+PASS papayai-hunter.timer empty
+PASS papayai-hunter.timer error
+PASS papayai-outreach.timer active
+PASS papayai-outreach.timer activating
+PASS papayai-outreach.timer deactivating
+PASS papayai-outreach.timer reloading
+PASS papayai-outreach.timer unknown
+PASS papayai-outreach.timer empty
+PASS papayai-outreach.timer error
+Installer nasucho: 62 passed, 0 failed.
+Installed release a0b83771f255cb84312e39d8e3658e85ddddc9978e7db043c33eee3f63bb0472; not started; existing credentials unchanged.
+Installed release a0b83771f255cb84312e39d8e3658e85ddddc9978e7db043c33eee3f63bb0472; not started; existing credentials unchanged.
+PASS promotion success
+PASS promotion reload_failure
+PASS promotion unit_write_failure
+PASS promotion unsafe_current
+PASS promotion unsafe_env
+PASS promotion unsafe_node
+PASS promotion owner_base
+PASS promotion owner_config
+PASS promotion owner_env
+PASS promotion owner_binary
+Installed release a0b83771f255cb84312e39d8e3658e85ddddc9978e7db043c33eee3f63bb0472; not started; existing credentials unchanged.
+PASS promotion reuse_symlink
+Installed release a0b83771f255cb84312e39d8e3658e85ddddc9978e7db043c33eee3f63bb0472; not started; existing credentials unchanged.
+PASS promotion reuse_writable
+Installed release a0b83771f255cb84312e39d8e3658e85ddddc9978e7db043c33eee3f63bb0472; not started; existing credentials unchanged.
+PASS promotion reuse_owner
+PASS promotion rollback_failure
+PASS promotion wrong_node_pin
+PASS promotion wrong_node_bytes
+Installed release a0b83771f255cb84312e39d8e3658e85ddddc9978e7db043c33eee3f63bb0472; not started; existing credentials unchanged.
+Installed release a0b83771f255cb84312e39d8e3658e85ddddc9978e7db043c33eee3f63bb0472; not started; existing credentials unchanged.
+PASS promotion restrictive_umask

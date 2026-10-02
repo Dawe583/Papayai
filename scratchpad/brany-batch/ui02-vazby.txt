@@ -1,0 +1,13 @@
+{
+  "mode": "built",
+  "chyby": [],
+  "report": [
+    "zakazka: {\"id\":\"zmuq4dbxw679\",\"delkaNazev\":71}",
+    "320: {\"preteceni\":0,\"orezany\":[],\"poleDrziCelýNazev\":71,\"viditelny\":true}",
+    "390: {\"preteceni\":0,\"orezany\":[],\"poleDrziCelýNazev\":71,\"viditelny\":true}",
+    "1440: {\"preteceni\":0,\"orezany\":[],\"poleDrziCelýNazev\":71,\"viditelny\":true}",
+    "klient: {\"id\":\"k1\",\"otevrel\":true,\"jmeno\":\"Klient dlouheho jmena\",\"hledany\":\"Klient dlouheho jmena\"}",
+    "finance: {\"zaplaceno\":\"Paid 1,000\",\"poFakture\":\"kasa\",\"plachta\":true,\"spent\":\"1,000\"}",
+    "chyby v konzoli: žádné"
+  ]
+}

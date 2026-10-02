@@ -1,0 +1,21 @@
+✔ bootstrap is synchronous and allowlisted before any auth or network (3.049ms)
+✔ missing or invalid bootstrap is explicit unavailable, never fake zero (0.695416ms)
+✔ fetch is public-only and relative to deployed subpath (17.311416ms)
+✔ 304 keeps the snapshot without reading an empty body and sends ETag conditionally (1.308458ms)
+✔ malformed, private-tainted and older responses cannot replace a good snapshot (1.642958ms)
+✔ 404, 500, network rejection and 304 without bootstrap remain honest (3.641292ms)
+✔ deadline settles even when transport ignores abort; calls coalesce (1.038333ms)
+✔ oversized streamed responses stop reading and keep the bootstrap (1.591166ms)
+✔ a newer valid snapshot is atomic and subscribers see only sanitized data (1.701083ms)
+✔ redirects and response URL substitution are refused without credential forwarding (1.047583ms)
+✔ a missing readable stream never falls back to an unbounded text allocation (0.442208ms)
+✔ deadline cancels an open stream and late chunks do not start more reads (0.55ms)
+✔ connectivity recovery retries the public feed without auth or duplicate pending requests (0.53825ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40.125417

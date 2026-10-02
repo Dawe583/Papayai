@@ -1,0 +1,232 @@
+
+Sběr
+Tým: DavidSak/dsakapp, 6 commitů, 3 otevřených PR, 3 sloučených, 2 přiřazených issues, 2 zavřených, 4 revizí, stav ok.
+  ano   verze je 1, tedy ta, kterou appka umí
+  ano   vzniklo je dnešek
+Tým: DavidSak/dsakapp, 0 commitů, 0 otevřených PR, 0 sloučených, 0 přiřazených issues, 0 zavřených, 0 revizí, stav ok.
+  ano   noc mezi místním a UTC dnem zůstane na dni GitHubu
+  ano   okno začíná nedělí, ať jsou týdny celé
+  ano   okno je delší než zadaných 30 dní právě o posun na neděli
+  ano   okno začíná před 30 dny a končí dneškem
+  ano   v tabulce jsou čtyři účty, robot ani nepřipojený commit ne
+  ano   nejvíc commitů je nahoře
+  ano   commity se počítají po lidech a tentýž commit na dvou větvích jen jednou
+  ano   při shodě commitů rozhoduje objem a teprve pak jméno
+  ano   kdo má řádky a žádný přečtený commit, je v tabulce taky, ale poslední
+  ano   poslední větev je ta, na které má člověk nejnovější vlastní commit
+  ano   kdo nemá vlastní větev, má u sebe tu výchozí
+  ano   větev, která mezitím zmizela, běh nepoloží
+  ano   zapomenutá větev bez commitu v okně se do tabulky neplete
+  ano   commit z budoucnosti ani commit starší než okno se nepočítá
+  ano   den poslední práce sedí
+  ano   repozitář poslední práce sedí
+  ano   otevřené pull requesty se počítají autorovi
+  ano   přiřazené issues se počítají tomu, kdo je má
+
+Objem a čas
+  ano   přidané řádky se počítají ze statistiky, ne z diffů
+  ano   ubrané řádky se počítají zvlášť, smazaný řádek je práce taky
+  ano   týden mimo okno se do řádků nepočítá
+  ano   robot ani nepřipojený účet nemá ve statistice co dělat
+  ano   nesmyslné číslo se usekne o strop, ne aby se zapsal miliarda
+  ano   počítají se DNY práce, ne commity: dva commity v jednom dni jsou jeden den
+  ano   kdo dělal jeden den, má jeden den
+  ano   dní práce nikdy není víc než dní okna
+  ano   soubory se počítají jen ze sloučených pull requestů
+  ano   týdnů je tolik, kolik jich do okna padne
+  ano   každý člověk má stejné týdny jako celý tým
+  ano   týdny jdou po sobě po sedmi dnech
+  ano   poslední týden je ten rozdělaný, tedy ten, ve kterém je dnešek
+  ano   součet týdnů dá součet za okno
+  ano   v týdnu s dvěma commity v jednom dni je jeden den
+  ano   týden, ve kterém nikdo nic neudělal, v souboru je, jen s nulami
+  ano   týmový týden je součtem lidí
+  ano   u týdne je vidět, kolik lidí ten týden vůbec dělalo
+  ano   týdenní součet řádků se usekne o strop stejně jako ten celkový
+
+Pull requesty a revize
+  ano   otevřené pull requesty jsou tři
+  ano   nejstarší je nahoře
+  ano   id se skládá z repozitáře a čísla
+  ano   nadpis se skládá z čísla, neopisuje se
+  ano   odkaz se skládá, i když API nabízí jiný
+  ano   revize je první podle abecedy, ne první z odpovědi
+  ano   pull request bez revize má prázdno
+  ano   pull request od robota zůstane bez autora
+  ano   stáří sedí na den
+  ano   u otevřeného je vidět, jak je velký
+  ano   a kolik revizí už dostal
+  ano   sloučené pull requesty jsou tři, ten mimo okno mezi nimi ne
+  ano   nejčerstvější sloučení je nahoře
+  ano   den sloučení je v souboru, ať se dá report udělat za období
+  ano   objem sloučené práce je vidět
+  ano   sloučení se počítá autorovi
+  ano   zavřený bez sloučení se počítá zvlášť, není to totéž
+  ano   zavřený bez sloučení se do seznamu sloučených nedostane
+  ano   sloučené mimo okno se nepočítá ani nevypisuje
+  ano   revize se počítá tomu, kdo revidoval, ne autorovi
+  ano   dvě revize od téhož člověka na jednom pull requestu jsou jedna
+  ano   revize na vlastním pull requestu se nepočítá
+  ano   revize starší než okno se nepočítá
+  ano   zavřené issues se počítají tomu, kdo je měl
+  ano   zavřené issue mimo okno, nikomu nepřiřazené ani pull request se nepočítá
+  ano   nepřiřazené issue se nesbírá a pull request v seznamu issues taky ne
+  ano   issue má složený nadpis
+  ano   odkaz issue vede na issues
+  ano   při víc přiřazených se bere první podle abecedy
+
+Repozitáře
+  ano   repozitář je v souboru i se stavem
+  ano   za repozitář sedí commity, pull requesty, issues i revize
+  ano   a kolik lidí tam dělalo
+  ano   den poslední práce v repozitáři sedí
+  ano   člověk má rozpad po repozitářích
+Tým: DavidSak/dsakapp, 6 commitů, 3 otevřených PR, 3 sloučených, 2 přiřazených issues, 2 zavřených, 4 revizí, stav ok.
+Tým: DavidSak/etalon-web, 3 commitů, 0 otevřených PR, 0 sloučených, 0 přiřazených issues, 0 zavřených, 0 revizí, stav ok.
+  ano   dva repozitáře dají dva řádky, oba v pořádku
+  ano   vlastní repozitář zůstane první, pořadí se nemíchá
+  ano   commity se sčítají přes repozitáře
+  ano   a je vidět, kolik čeho je kde
+  ano   řádky se sčítají přes repozitáře taky
+  ano   součet přes lidi není vyšší než číslo za repozitář
+  ano   dva repozitáře projdou ověřením
+Tým: DavidSak/dsakapp, 6 commitů, 3 otevřených PR, 3 sloučených, 2 přiřazených issues, 2 zavřených, 4 revizí, stav ok.
+  ano   repozitář, na který token nedosáhne, běh nepoloží
+  ano   a je v souboru se stavem chybi, ne jako nula práce
+  ano   a všechna jeho čísla jsou nula
+  ano   a soubor s chybějícím repozitářem projde ověřením
+Tým: DavidSak/dsakapp, 6 commitů, 3 otevřených PR, 3 sloučených, 2 přiřazených issues, 2 zavřených, 4 revizí, stav bezStatistiky.
+  ano   statistika, která se teprve počítá, běh nepoloží
+  ano   a repozitář to má napsané stavem, ať se nula nesplete s nulou
+  ano   commity se přitom počítají dál, ty se statistiky neberou
+  ano   a soubor bez statistiky projde ověřením
+  ano   na statistiku se zkusilo zeptat víc než jednou
+
+Cizí text
+  ano   v souboru není pokyn z nadpisu pull requestu
+  ano   v souboru není značka script
+  ano   v souboru není e-mail z podpisu v gitu
+  ano   v souboru není příjmení z podpisu v gitu
+  ano   v souboru není zpráva commitu
+  ano   v souboru není nadpis pull requestu
+  ano   v souboru není text revize
+  ano   v souboru není jméno větve, které neprošlo vzorem
+  ano   v souboru není jméno robota
+  ano   v souboru není adresa z API, která vedla jinam
+  ano   v souboru není ostrá závorka
+  ano   v souboru není pomlčka
+  ano   každý nadpis se dá složit z čísla
+  ano   každý odkaz vede na github.com a na ten správný repozitář
+  ano   soubor se vejde do stropu, který appka přečte
+  ano   a vejde se i ten největší, který stropy vůbec dovolí
+  ano   žádný strop appky se nepřekročil
+
+Zámek
+  ano   poctivý návrh projde
+  ano   nadpis opsaný z GitHubu neprojde
+  ano   odkaz na cizí doménu neprojde
+  ano   odkaz jako javascript neprojde
+  ano   odkaz na jiný repozitář neprojde
+  ano   issue s odkazem na pull request neprojde
+  ano   id, které nesedí s repozitářem, neprojde
+  ano   pomlčka ve jméně větve neprojde
+  ano   řídicí znak ve jméně větve neprojde
+  ano   jméno robota v hranatých závorkách neprojde
+  ano   pole navíc neprojde
+  ano   text navíc v kořeni neprojde
+  ano   chybějící pole neprojde
+  ano   chybějící týdny u člověka neprojdou
+  ano   záporný počet commitů neprojde
+  ano   nesmyslně velký počet commitů neprojde
+  ano   nesmyslně velký počet řádků neprojde
+  ano   neznámá verze neprojde
+  ano   datum z budoucnosti neprojde
+  ano   jeden účet dvakrát neprojde
+  ano   jedno id dvakrát neprojde
+  ano   začátek okna, který není neděle, neprojde
+  ano   počet dní, který nesedí s oknem, neprojde
+  ano   díra v řadě týdnů neprojde
+  ano   jiný počet týdnů u člověka neprojde
+  ano   součet týdnů, který nesedí se součtem za okno, neprojde
+  ano   součet přes repozitáře, který nesedí, neprojde
+  ano   týmový týden, který nesedí se součtem lidí, neprojde
+  ano   počet lidí v týdnu, který nesedí, neprojde
+  ano   víc dní práce, než má okno, neprojde
+  ano   den poslední práce mimo okno neprojde
+  ano   osm dní v týdnu neprojde
+  ano   neznámý stav repozitáře neprojde
+  ano   chybějící repozitář s číslem neprojde
+  ano   repozitář u člověka, který není v seznamu, neprojde
+  ano   položka z repozitáře, který není v seznamu, neprojde
+  ano   sloučený pull request, který je zároveň otevřený, neprojde
+  ano   sloučení mimo okno neprojde
+  ano   stáří, které nesedí se dnem sloučení, neprojde
+  ano   víc lidí, než se vejde do tabulky, neprojde
+  ano   víc pull requestů, než se vejde do seznamu, neprojde
+
+Zápis
+  ano   poctivý návrh se zapíše
+  ano   zapsalo se přesně to, co prošlo ověřením
+  ano   stejný obsah se podruhé nezapisuje, tedy hodinový běh necommituje
+  ano   otrávený návrh zápis odmítne
+  ano   a v cíli zůstane ten poctivý soubor
+  ano   do hlášky se cizí text nepřepíše celý
+
+Supabase
+  ano   bez obou proměnných se na druhou cestu nesáhne vůbec
+  ano   a na výstupu nepřibude ani řádek: chování je totožné s dřívějškem
+  ano   a v cíli leží týž soubor, jaký tam ležel dosud
+  ano   cíl se nezaloží ani z jedné proměnné samotné, protože adresa bez klíče je 401
+  ano   a z obou se přenese adresa bez mezer a bez lomítka na konci
+  ano   s oběma proměnnými se týž server ozve, takže předchozí zkoušky něco měří
+  ano   snímek se vloží, i když se soubor nezměnil, protože rozhoduje tabulka
+  ano   nejdřív se čte poslední snímek, a tím dotazem, na kterém stojí index z migrace
+  ano   a teprve pak se vkládá
+  ano   klíč jde v hlavičce, v obou, jak Supabase chce
+  ano   a v adrese není ani jednou, aby se neusadil v logu Actions
+  ano   odpověď se nevrací, protože ji nikdo nečte
+  ano   posílá se jediný sloupec, snímek, a čas vzniku ne: ten si doplní server ze svých hodin
+  ano   a je v něm přesně to, co prošlo ověřením
+  ano   týž snímek se nevkládá podruhé, tedy hodinový běh tabulku nenafoukne
+  ano   ale snímek starší než 3 dny se vloží znovu, ať ho appka nezahodí jako prošlý
+  ano   odmítnutý klíč položí běh, ať se běh ptá sám
+  ano   a neopakuje se: třikrát 401 je jen třikrát táž chyba
+  ano   záloha se pořizuje dřív než ostrý zápis, takže pádem druhé cesty soubor nezmizí
+  ano   a klíč se do hlášky nedostane
+
+Prázdný stav
+Tým: DavidSak/dsakapp, 0 commitů, 0 otevřených PR, 0 sloučených, 0 přiřazených issues, 0 zavřených, 0 revizí, stav ok.
+  ano   prázdný repozitář dá platný soubor
+  ano   a v něm prázdné seznamy, ne chybějící
+  ano   a týdny v něm jsou, jen samé nuly: prázdný týden je taky odpověď
+  ano   a repozitář v něm je se stavem ok, protože přečíst se povedl
+
+Výpadek
+  ano   spadlý povinný repozitář ukončí sběr
+  ano   a zkusí to víc než jednou, než to vzdá
+  ano   když nejde přečíst ani vlastní repozitář, běh skončí a nic se nepřepíše
+  ano   a do souboru se z nedosažitelného repozitáře nedostane nic
+
+Dotazy
+  ano   ptá se jen na api.github.com
+  ano   a jen na vlastní repozitář
+  ano   a jen na to, co má sbírat: repozitář, větve, commity, PR, revize, issues a statistiku
+  ano   na větev s diakritikou ani se značkou se neptá vůbec
+  ano   na text ani na komentáře se neptá
+  ano   token jde v hlavičce, ne v adrese
+  ano   dvacet pět dotazů na repozitář, tedy nic zbytečného navíc
+  ano   podrobnosti se čtou jen u pull requestů, které v okně žijí
+  ano   kořenový tym.json zkouška nezaložila ani nezměnila
+
+Psaní
+  ano   v žádném souboru Týmu není pomlčka
+
+Tým nasucho: všechno prošlo. Soubory jsou v tym/data/.
+
+==== chybovy vystup ====
+Tým: větev zmizela-vetev se nepovedlo přečíst, jde se dál. (HTTP 404 na /repos/DavidSak/dsakapp/commits?sha=zmizela-vetev&since=2026-08-30T00%3A00%3A00Z&per_page=100&page=1)
+Tým: větev zmizela-vetev se nepovedlo přečíst, jde se dál. (HTTP 404 na /repos/DavidSak/dsakapp/commits?sha=zmizela-vetev&since=2026-08-30T00%3A00%3A00Z&per_page=100&page=1)
+Tým: větev zmizela-vetev se nepovedlo přečíst, jde se dál. (HTTP 404 na /repos/DavidSak/dsakapp/commits?sha=zmizela-vetev&since=2026-08-30T00%3A00%3A00Z&per_page=100&page=1)
+Tým: na repozitář DavidSak/etalon-ios token nedosáhne (HTTP 404 na /repos/DavidSak/etalon-ios). GITHUB_TOKEN, který Actions dává sám, platí jen na repozitář, ve kterém běh běží. Na další je potřeba vlastní token jen ke čtení v tajemství TYM_TOKEN, nebo pustit stejnou práci v tom repozitáři zvlášť, viz tym/README.md. Běh pokračuje bez něj a ten repozitář má v tym.json stav chybi, ať se z nul nedá vyčíst, že se tam nedělá.
+Tým: větev zmizela-vetev se nepovedlo přečíst, jde se dál. (HTTP 404 na /repos/DavidSak/dsakapp/commits?sha=zmizela-vetev&since=2026-08-30T00%3A00%3A00Z&per_page=100&page=1)
+Tým: DavidSak/dsakapp je bez statistiky řádků, běh pokračuje. GitHub si ji počítá až na první zeptání, tak to zkusí příští běh. (nepovedlo se /repos/DavidSak/dsakapp/stats/contributors ani na 3 pokusy: HTTP 202, statistika se teprve počítá)

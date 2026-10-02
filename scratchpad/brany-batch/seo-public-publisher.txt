@@ -1,0 +1,36 @@
+SEO: web 8ef1bfe92f1b stav ok, stránek 1, dotazů 8.
+SEO: web 8ef1bfe92f1b skóre 71, nálezů 13, drift 0.
+SEO: web 8ef1bfe92f1b stav chybi, stránek 0, dotazů 0.
+SEO: web 8ef1bfe92f1b stav zakazano, stránek 0, dotazů 1.
+SEO: web 8ef1bfe92f1b stav ok, stránek 3, dotazů 11.
+SEO: web 8ef1bfe92f1b skóre 63, nálezů 19, drift 0.
+SEO: web 8ef1bfe92f1b stav ok, stránek 3, dotazů 11.
+SEO: web 8ef1bfe92f1b skóre 76, nálezů 13, drift 0.
+SEO: web 8ef1bfe92f1b stav ok, stránek 2, dotazů 10.
+SEO: web 8ef1bfe92f1b skóre 69, nálezů 14, drift 0.
+✔ crawler records actual completion clock, not legacy content date (33.839708ms)
+✔ first actual success adds one real history point and trace only (1.912ms)
+✔ unchanged content advances measurement heartbeat but not last_changed_at (0.730166ms)
+✔ same run replay is idempotent and contradictory replay is rejected (0.944041ms)
+✔ zero HTML pages cannot create a successful score or history (0.323875ms)
+✔ failed attempt retains the last actual success without an invented score (1.154417ms)
+✔ legacy timestamps remain unknown and historical minule never invents a point (0.477208ms)
+✔ future and older measurements, stale sidecars and malformed provenance fail closed (1.4175ms)
+✔ method changes start a new comparable series; saved rows are bounded (22.421125ms)
+✔ atomic file is sanitized, readable before rename, and failed rename keeps old bytes (14.913833ms)
+✔ CLI uses explicit tmp paths, validates before replacing, and never builds the app (151.915916ms)
+✔ CI publishes fresh arithmetic metadata without model or app build activation (0.54675ms)
+✔ new content changes last_changed_at while zero-page legacy remains unavailable (0.726083ms)
+✔ crawl page budget and explicit modern provenance are validated (0.560792ms)
+✔ file fsync failure preserves old bytes; directory fsync follows readable rename (21.888667ms)
+✔ legacy writer content dedupe does not suppress a real public heartbeat (134.97125ms)
+✔ failed homepage attempt is counted, robots block is not a failed fetch (1.039041ms)
+✔ healthy internal redirect is skipped coverage, not a failed page; errors remain failures (3.688333ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 403.712167

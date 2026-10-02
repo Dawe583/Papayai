@@ -1,0 +1,37 @@
+✔ external error is not empty: 401 (6.913917ms)
+✔ own project error is not empty: 401 (1.314167ms)
+✔ external error is not empty: 403 (2.134541ms)
+✔ own project error is not empty: 403 (1.499125ms)
+✔ external error is not empty: 500 (1.52ms)
+✔ own project error is not empty: 500 (0.922541ms)
+✔ external error is not empty: network (1.079375ms)
+✔ own project error is not empty: network (1.239333ms)
+✔ external error is not empty: invalid JSON (1.80375ms)
+✔ own project error is not empty: invalid JSON (2.652583ms)
+✔ external error is not empty: wrong shape (0.955583ms)
+✔ own project error is not empty: wrong shape (0.822458ms)
+✔ external error is not empty: 304 (0.785167ms)
+✔ own project error is not empty: 304 (0.773458ms)
+✔ valid acknowledged array is the only healthy empty (0.902ms)
+✔ missing session is unavailable without a request (1.644792ms)
+✔ 400 missing-column retry is bounded, not an empty fallback (2.031875ms)
+✔ Sends optional authorization failure is not zero pending (2.800375ms)
+✔ Accounts optional authorization failure is not empty accounts (1.4635ms)
+✔ UID and epoch scope the cache, including A logout then A (1.355458ms)
+✔ late success from A cannot draw after UID B without another render (5.548167ms)
+✔ late error from A cannot notify B (1.24675ms)
+✔ current error shows unavailable, no healthy empty, and a manual retry (1.826083ms)
+✔ missing-column fallback never removes a filter and retries at most once (3.914375ms)
+✔ body deadline rejects even when abort is ignored, and late data stays rejected (1.309792ms)
+✔ human retry writes no data table, its only non-GET is the access check, and failed redraws reuse the error (2.651208ms)
+✔ logout clears charts and account legend as well as rows (0.85825ms)
+✔ heartbeat failure remains an error even when account rows complete (1.166958ms)
+✔ connection key is never serialized into cache keys, DOM or public errors (1.634792ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.285166

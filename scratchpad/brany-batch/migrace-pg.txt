@@ -1,0 +1,65 @@
+PASS  povoleni projde pres auth.jwt email je_nas=true
+PASS  stav Lovu ma radek jen pro nastaveny ucet radku=1
+PASS  nastaveny ucet ma lov povoleny, ostatni ne A=true
+PASS  li_claim_hunt nema execute pro nikoho, rezervace jde jen skrzi backend anon/authenticated/service_role = false/false/false
+PASS  li_backend_hunt ma execute jen pro service_role service_role ano, anon ne
+PASS  ucet bez povoleni Lovu si nezazene, i kdyz jde o vlastni ucet B hunt_enabled=false
+PASS  zapnuti vlastniho Lovu zapise jeho radek a jeho znamenk o rozhodnuti enabled=true
+PASS  zapnuti jednoho uctu nesahne na stav druheho radku=2
+PASS  zazene vraci token jen vlastnimu uctu, stav jineho zustava prazdny B token ziskan, A token null
+PASS  ukonceni vlastniho behu zaznamena uspech jen uctu, ktery bezel B run_number=1, A run_number=7
+PASS  vypnuti Lovu necha radek na ucet, jen vypnuty a s rozhodnutim enabled=false, decided=true
+PASS  po opakovani migrace zustava vypnuty, kdo ho vypnul B enabled=false
+PASS  po opakovani migrace si ucet, ktery bezel, nic neztrati A enabled=true run=7 status=done
+PASS  po opakovani migrace nevznikne radek tam, kde ho nebylo radku=2 (C bez sveho uctu: 0)
+PASS  po opakovani zustava vypnuty ucet nepustitelný i pro backend claim B po vypnuti = null
+PASS  RPC zalozi zakazku a vrati jeji id id=z111040c4-4604-445a-98ab-6a55c390418c
+PASS  cislo zakazky jde precist stejne, jako to dela preview/data.js:5784 cislo=001
+PASS  stejny klic vraci stejnou zakazku a nestvori druhou already=true
+PASS  jiny klic u stejneho leadu taky nestvori druhou zakazku zakazek=1
+PASS  vazba existuje a nese klic poctatosti vazeb=1
+PASS  prazdny klic odmitnut (22023)
+PASS  cizi lead odmitnut (42501)
+PASS  cizi volajici nezalozil zadnou zakazku, ale vidi jen vlastni slipec zakazek celkem=1
+PASS  anon ma funkci zablokovanou
+PASS  smazani leadu ukonci vazbu a nechava zakazku vazeb=0 zakazek=1
+PASS  po migraci nema prohlizec prime vklady do li_search_usage mereno pred blanket grantem: anon=false, authenticated=false, service_role=true
+PASS  zapis spotreby ma execute jen pro service_role service_role ano, anon ne, authenticated ne
+PASS  zbytek pro UI ma authenticated, anon ne authenticated ano, anon ne
+PASS  limit se cte z li_settings, ne z kodu limit=250
+PASS  spotreba pod limitem projde a vrati zbytek slo 100 z 250, zbyva 150
+PASS  oba placene zdroje se scitaji dohromady, ne zvlast serper 100 + places 100, zbyva 50
+PASS  strop odmitl (23514)
+PASS  odmitnuty pocet se do tabulky nedostal v tabulce 200 kreditu, ne 251
+PASS  cizi ucet ma vlastni rozpoct a uctu A se netyka B zapsal 100+100+50, A porad ma 50
+PASS  prazdny ucet bez sdilenych radku ma cely strop C ma 250
+PASS  zapis bezu uctu bere cely mesicni soucet (450 z 450 s B)
+PASS  ani radek bezu uctu se do tabulky nedostal radku celkem 5 (2 u A, 3 u B), z toho bez uctu 0
+PASS  spatny mesic ma kod 22023, ne 23514 z CHECKu kod=22023
+PASS  vice nez 100 kreditu na radek ma kod 22023 a neproselo kod=22023
+PASS  neznamy zdroj ma kod 22023 a neproselo kod=22023
+PASS  po zmene li_settings se limit i zbytek zmeni limit 205, uctu A zbyva 5
+PASS  po zmene limitu 6 kreditu neproslo
+PASS  presne pod novym limitem projde a zbytek neni zaporny zbyva 0
+PASS  klic, ktery neni cislo, pada na vychozich 250 a zbytek se prepocital limit 250, uctu A zbyva 45
+PASS  pod vychozimi 250 dalsich 46 kreditu neproslo
+PASS  pod vychozimi 250 projde az po nulu, ne pres nulu zbyva 0
+PASS  anon zapis spotreby nezvola
+PASS  prihlaseny zapis spotreby nezvola
+PASS  prihlaseny si zbytek precist muze, to je jedine co ziskal zbyva 0
+PASS  stary Edge muze vlozit primy zapis pod stropem 
+PASS  uprava kreditu se take meri proti stropu 
+PASS  primy zapis nad stropem je odmitnut 
+PASS  RPC doplni presne zbytek stropu 
+PASS  RPC dalsi kredit odmitne 
+PASS  zvyseni nastaveni ihned uvolni dalsi kredit 
+PASS  sdilena spotreba se pocita do stropu uctu 
+PASS  service_role nesmaze kreditni evidenci 
+PASS  vlastnik smi opravovat kreditni evidenci 
+PASS  soubeh 2026-12: druha transakce cekala na zamek a po potvrzeni prvni prekroceni odmitla
+PASS  soubeh 2027-01: druha transakce cekala na zamek a po potvrzeni prvni prekroceni odmitla
+migrace 53 z 53 na skutecnem PostgreSQL, potvrzeni 49, pad 0
+
+==== chybovy vystup ====
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.

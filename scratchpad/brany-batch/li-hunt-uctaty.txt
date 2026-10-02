@@ -1,0 +1,5 @@
+Hunt po uctatech: 93 statickych tvrzeni nad migraci, 15 behavioralnich nad lihunt/beh.js se tremy ucty, 6 nad opakovanym behem migrace a 6 nad Edge funkci; klicem je ucet, stav se presne jednou presune na ucet z nastaveni, rezervace, ukonceni i zadani behu ctou a prepisuji radek sveho uctu, prihlaseny musi byt vlastnikem, zadna funkce neni pro public nebo anon a rezervace nemaji zadny grant. Lov, ktery clovek vypnul, po opakovanem behu migrace zustava vypnuty, rucni spusteni bezi na uctu, ktery zadala databaze, a planovac obehne jen zapnute ucty. Klient precetl stav 4x, veskere cteni neslo ucet A, zapsal 1 radek spotreby a zadny radek cizi uctu. Celkem 660 kontrol, z toho 19 zmutovanych kopii, ktere kontrola nesmela pustit.
+
+==== chybovy vystup ====
+(node:10018) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

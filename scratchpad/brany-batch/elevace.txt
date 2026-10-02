@@ -1,0 +1,14 @@
+žebřík elevace, recepty stínu přes celou appku, 402 na 874
+pohledů: 41
+
+sklo, Den               mimo žebřík:  0   strop 11
+sklo, Noc               mimo žebřík:  3   strop 11
+    rgba(0, 0, 0, 0.32) 1px 2px 3px -1px, rgba(0, 0, 0, 0.28) 3px 7px 16px -6px
+    rgba(0, 0, 0, 0.28) 1px 2px 3px -1px, rgba(0, 0, 0, 0.22) 2px 5px 12px -5px
+    rgba(0, 0, 0, 0.3) 2px 3px 5px -2px, rgba(0, 0, 0, 0.32) 5px 12px 24px -10px
+
+Strop je rohatka, ne laťka: cíl je nula a číslo smí jenom klesat.
+Kdo část povrchu překreslí, ať sníží STROP_MIMO_SKLO_APPKA nebo
+STROP_MIMO_SKEU na to, co naměřil, aby se recepty nedaly vrátit.
+Rohatku skla nad obchůzkou preview/projdi.js drží STROP_MIMO, to je
+jiný rozsah a jiné číslo; viz komentář u STROP_MIMO_SKLO_APPKA.

@@ -1,0 +1,28 @@
+✔ full manifest covers maintained gates and existing gate files (7.055333ms)
+✔ missing selected child fails preflight before any build (0.875ms)
+✔ missing unselected child does not prevent a scoped run (0.628667ms)
+✔ unknown gate fails with 64 without running children (0.654167ms)
+✔ subset follows manifest order and deduplicates requests (0.898375ms)
+✔ failed child preserves exact exit and stops subsequent gates (0.68025ms)
+✔ spawn error is a failure (0.530625ms)
+✔ signal is a failure (0.53125ms)
+✔ ratchet variables are removed only from child environment (0.668042ms)
+✔ complete stdout and stderr are saved per gate without truncation (0.743417ms)
+✔ log failure cannot report success (1.047ms)
+✔ list is explicit inventory only and never executes a gate (0.512375ms)
+✔ preflight checks selected scripts but never builds or executes gates (0.84825ms)
+✔ retired Edge gets native Deno test without elevated permissions (0.558084ms)
+✔ installed project Playwright fills only an absent explicit path (0.483958ms)
+✔ list and preflight cannot be combined into an ambiguous success (0.44875ms)
+✔ new build-dependent Pipeline gates never silently inject source (0.557666ms)
+✔ Node --test preflight checks its actual script, never the flag (0.834625ms)
+✔ storage-privacy preflight checks its script and dispatches native Node --test (1.154875ms)
+✔ accessibility preflight checks its script and dispatches native Node --test (1.614334ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25.4915

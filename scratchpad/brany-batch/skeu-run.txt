@@ -1,0 +1,10 @@
+Brány Papayai, výstupy v /var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-2uAJiL
+SUBSET: dílčí ověření, nikoli úplná release sada.
+
+  ano  skeu  kód 0  207.0 s  /var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-2uAJiL/skeu.txt
+
+| brána | kód | poslední řádek | doba |
+| --- | --- | --- | --- |
+| skeu | 0 | {"buildHash":"be14b211027ae2064f2259719f124ed158249594da992be379d41... | 207.0 s |
+
+Všechny spuštěné brány vrátily nulu.
