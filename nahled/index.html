@@ -1495,10 +1495,18 @@ body:not(.liquid) .sheet.on::after { display: none; }
      složených v pořadí build.py, čtyři kombinace kůže a materiálu:
      s jednou třídou kůže se ve Dni nezmění vůbec nic, ale v Noci tiše
      prohrávají hrana (zůstane 0,45) a linka (zůstane 0,15), protože je
-     přebíjí zápis na řádku 6733 a zápis surface.css, oba (0,2,1) a
+     přebíjí zápis na řádku 6733 a zápis surface.css, oba (0,1,1) a
      oba až za tady. Větev by vypadala, jako by fungovala, a v Noci by
-     nefungovala. */
-  body:is(.skin-den,.skin-noc).skin-den.skin-den {
+     nefungovala.
+
+     DVOJENÁ TŘÍDA BYLA MRTVÁ V KAŽDÉM PROHLÍŽEČI. Selektor byl
+     `body:is(.skin-den,.skin-noc).skin-den.skin-den`, ale třída je
+     SADA: parser `class="skin-den skin-den"` nechá jen jednu, takže
+     požadavek na dvě stejné třídy nesedí nikde. Chromium to z
+     laskavosti vyhoví, Safari ne. Váha se proto zvedla zdvojením
+     TAGU, ne třídy: `html body.skin-den` má (0,1,2) proti (0,1,1) v
+     surface.css. Viz docs/rebuild/decisions.md D57. */
+  html body.skin-den {
     /* HRANA OVLADAČE, 0,62 na 0,70. Měření je v tomhle souboru na 402
        bodech a rozhoduje nejtěsnější sloupec tabulky, přístroj Radaru:
        3,57:1 na 4,57:1, tedy rezerva nad laťkou 3:1 z 19 na 52
@@ -1533,7 +1541,7 @@ body:not(.liquid) .sheet.on::after { display: none; }
        stupeň a nesplyne s ním. */
     --neu-ink-3: var(--neu-ink-2);
   }
-  body:is(.skin-den,.skin-noc).skin-noc.skin-noc {
+  html body.skin-noc {
     /* HRANA OVLADAČE, 0,45 na 0,55. Tady je laťka 3:1 splněná už dnes
        s dvojnásobnou rezervou (nejtěsnější sloupec tabulky, volič,
        6,21:1), takže tenhle krok není pro laťku a nesmí se tak
@@ -22034,9 +22042,9 @@ body:is(.skin-den,.skin-noc) .q-sdileni-kus + .q-sdileni-kus { border-left-color
 .q-nastroje-prepinac svg { width: 16px; height: 16px; flex: none; }
 /* VYBRANÝ KUS NESE MATERIÁL, NE AKCENT.
    Dřív nesl `background: var(--akcent)`. V kůži ten token ukazuje na
-   --neu-ink: neu.css:107 to píše na `body.skin-den.skin-den`, tedy
-   váhou 0,2,1, a je v sestavení za surface.css:42, který to na
-   `body:is(.skin-den,.skin-noc)` píše váhou 0,1,0. --neu-ink je zároveň --mat-label-1,
+   --neu-ink: neu.css:166 to píše na `html body.skin-den`, tedy váhou
+   0,1,2, aby to přesáhlo `body:is(.skin-den,.skin-noc)` v surface.css:42,
+   který to píše váhou 0,1,1. --neu-ink je zároveň --mat-label-1,
    takže brána `material` hlídka B hlásila právě tuhle barvu jako výplň
    na `button.q-nastroje-kus`, čtyřikrát: dvě barvy, dvě šířky.
    Obsahová vrstva stav značí výplní: "Labels and fills both have
@@ -34571,16 +34579,16 @@ body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-segmenty-jezdec {
 /* POSLEDNÍ ZÁMEK NA ŽEBŘÍK. Zápis výš (body:is(.skin-den,.skin-noc), váha 0,1,1) nestačí:
    preview/neu.css:37 přesměrovává všech šest tokenů na --neu-out, --neu-key,
    --neu-float a --neu-in, tedy na recepty, které mají inset vrstvu
-   (neu.css:41-44), a stojí pod zdvojenou `body.skin-den.skin-den` (váha 0,2,1)
-   POZDĚJI ve sestavení. Bez tohoto zámku by se žebřík vrátil k reliéfu
+   (neu.css:41-44), a stojí pod `html body.skin-den` (váha 0,1,2), který
+   v balíku chodí POZDĚJI. Bez tohoto zámku by se žebřík vrátil k reliéfu
    právě v kůži, kterou má tato vlna zrovna čistit, a hlídka C brány
    material by počítala stejný vryp znovu.
 
    Zámek je na `body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc)`, tedy 0,3,1: třída app je na body
    trvale (preview/build.py:1610) a zdvojená plochy je zde idiom tohoto
-   souboru. Váha 0,3,1 je těžší než onen blok v neu.css; 0,2,1 by s ním
-   byla remíza a prohrál by na pořadí, protože neu.css chodí v balíku
-   později. Bez téhle převahy by se žebřík vrátil k reliéfu.
+   souboru. Váha 0,3,1 je těžší než onen blok v neu.css (0,1,2), takže
+   žebřík vyhraje i přesto, že neu.css chodí v balíku později. Bez téhle
+   převahy by se žebřík vrátil k reliéfu.
    Hodnoty jsou doslova žebřík výš, jen bez vnitřních vrstev: vnější vrh,
    tedy elevace, kterou design-system.css:397 u .lg-card výslovně dovoluje,
    zůstává a odchází jen reliéf. --sk-v a --sk-s jsou `none`, protože mají
@@ -34899,28 +34907,26 @@ body.skin-noc {
   --neu-akcent:#6fd08c; --neu-akcent-text:#6fd08c;
   --neu-akcent-tuz:#0e1a1f;
 }
-/* SEL EKTOR NEMUSÍ BÝT MRTVÝ, STAČÍ, ABY BYLA TŘÍDA DVOJÍ.
+/* SEL EKTOR: DVOJENA TRIDA NEFUNGUJE A NIKDY NEFUNGOVALA.
 
-   Tento blok psal `body.skin-den.skin-den`, což vyžaduje dvě stejné
-   třídy na těle, a do 2. října 2026 je nikdo nenapodal: build.py psal
-   `'app ' + s` a `nastavRezimy()` třídu jen přidávala. Naměřeno ten den:
-   `grep -c 'skin-den skin-den' index.html` je 0.
+   Tento blok dlouho psal `body.skin-den.skin-den`, coz vyzaduje dve
+   stejne tridy na tele. Trida je ale SADA, ne retezec: parser
+   `class="skin-den skin-den"` nechá jen jednu, takze takovy selektor
+   nemůže sednout v zadnem prohlizeči.
 
-   Proto tenhle blok NIKDY NEPLATIL: --neu-face, --sk-1 až --sk-4,
-   --sk-zem, --sk-plat, --sk-ovladac i --akcent s nově --akcent-ink.
-   Každý zápis, který je četl, dostal neplatnou hodnotu a tiše spadl na
-   dědictví. Tytéž mrtvé selektory byly ještě v `preview/etalon.css:1491`
-   a `:1526`, takže práce na zvýšeném kontrastu z 2. září také nikde
-   neplatila.
+   Naměřeno 2. rijna 2026 v Chromiu, ktery zde hra ve svůj prospech:
+   `getAttribute('class')` vraci `app skin-den liquid`, tedy jednu
+   tridu, a `matches('body.skin-den.skin-den')` presto vraci true.
+   To je Chromiumova laskavost, ne chovani prohlizece. Safari a
+   Firefox by blok neresily, takže brany zelené v CI by na iOS byly
+   slepé a tokeny `--neu-face`, `--sk-*` i `--akcent` by na pristroji
+   neexistovaly.
 
-   OPRAVA NENÍ V TOMTO SOUBORU. Změnil by se jen selektor a zůstaly by
-   mr tvé ty ostatní. Místo toho build.py i `nastavRezimy()` píší třídu
-   dvakrát, takže všech pět míst ožije najednou, se stejnou vahou
-   (0,2,1), kterou si tenhle zápis už předtím myslel. Třída je dvakrát
-   proto, že má vyhrát specificitu nad `surface.css`, který píše
-   `body:is(.skin-den,.skin-noc)` a v kaskádě jde až po tomto souboru.
-   Viz docs/rebuild/decisions.md D57. */
-body.skin-den.skin-den, body.skin-noc.skin-noc {
+   Proto je ted selektor `html body.skin-den`, ktery sedne v kazdem
+   prohlizeči a ma porad vahu (0,1,2) proti `surface.css`, kde stoji
+   `body:is(.skin-den,.skin-noc)` o vaze (0,1,1). Dvakrat se pise
+   TAG, ne trida. Viz docs/rebuild/decisions.md D57. */
+html body.skin-den, html body.skin-noc {
   --neu-radius-s:12px; --neu-radius-m:18px; --neu-radius-l:28px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
   /* Depth is hierarchical, not uniformly large: instruments sit above the
      ground, controls sit above instruments, and only the dock floats. */
@@ -37121,10 +37127,7 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
 
 </style>
 </head>
-<body class="skin-den skin-den">
-<!-- KUZ SE PISE DVAKRAT, VIZ SKRIPT SKINU NAD TELO: selektor
-     skin-den.skin-den v neu.css a etalon.css bez druhe instance
-     nikdy nesestavil. -->
+<body class="skin-den">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="dialGrad" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0" class="grad-a"/><stop offset="1" class="grad-b"/></linearGradient>
@@ -51668,11 +51671,12 @@ window.Etalon = window.Etalon || {};
 
        * `data-ikona="..."` se v repu objevuje jen v
          `preview/screens/18-klient.html`, 14x, a jmenuje 14 ruznych
-         ikon. Z tech je jedno `x`, ktere uz kresli VYBER.
+         ikon. Z tech je jedno `x`, ktere uz kresli VYBER, takze
+         dalsich trinact jmen zustalo jen kvuli markupu.
        * mimo tenhle fragment neni `data-ikona` nikde, ani v
          `preview/moduly/*.js`.
 
-     Tychz trinact set jmen se nesmazalo, protoze kresba detailu
+     Tech trinact set jmen se nesmazalo, protoze kresba detailu
      klienta si cestu pise primo do markupu a je s CESTY shodna
      bajt po bajtu. Zbytek, arrow-right, bell, calendar, check,
      chevron-down, chevron-left, chevron-right, command, download,
@@ -51851,10 +51855,8 @@ window.Etalon = window.Etalon || {};
   var lever = document.getElementById('skin');
   lever.addEventListener('click', function () {
     lever.classList.toggle('on');
-    /* Prepínač musí kladnout obě instance kůže najednou: classList
-       jednu ubere a druhou nechá, zpět se tedy nedostane. */
-    var kuz = document.body.classList.contains('skin-noc') ? 'skin-den' : 'skin-noc';
-    document.body.className = kuz + ' ' + kuz;
+    document.body.classList.toggle('skin-noc');
+    document.body.classList.toggle('skin-den');
   });
 </script>
 </body>
