@@ -4217,3 +4217,34 @@ Pokud je chyba nástroje, brána je třeba opravit. Pokud je chyba
 aplikace, je třeba opravit aplikaci. **Z rozdílu mezi číslem a obrázkem
 se nedá rozhodnout, která z těch dvou je, a proto se nepouštím do
 žádné opravy, dokud to není rozlišené.**
+
+### 3,76:1 se neda zopakovat ani replikaci metody brany, 2. rijna 2026
+
+Doplnění. Zopakoval jsem přesně to, co `kontrast()` v
+`preview/prazdno.cjs` dělá: našel jsem obdélník akce, uložil výřez,
+přidal styl, který její barvu písma udělá průhlednou, a uložil druhý
+výřez.
+
+Výsledek: **druhý snímek je správný**, ukazuje tmavě zelenou výplň
+tlačítka se světlou hranou, tedy podklad, proti kterému bráva
+porovnává. Písmeno má `rgb(230,240,242)`, podklad je tmavě zelený,
+a to dává přibližně **8:1, ne 3,76:1**.
+
+**TROJÍ POKUS, TŘI VÝSLEDKY.**
+1. Zvednutí denní karty: bajtově stejné hodnoty.
+2. Snížení výplně tlačítka z 0,11 na 0,07: změna se prokazatelně
+   projevila, hodnota se nezměnila.
+3. Replikace metody brány: podklad se vykreslí správně a 3,76:1
+   z něj nevychází.
+
+**CO Z TOHO SMÍ ŘÍCT.** Že číslo, které brána vypisuje, se z této
+aplikace nedá získat ani tak, že její vlastní postup zopakuji. To
+přesouvá podezření z aplikace na nástroj, ale **nepotvrzuje ho**,
+protože brána běží ve stavu, který moje sonda nenastavuje: bere
+fixture z `preview/projdi.js` a zapisuje do `localStorage`.
+
+**PROČ TO NECHÁM OTEVŘENÉ A NEOPRAVUI.** Opravit by šlo dvěma
+směry a oba jsou špatné bez znalosti, který je správný: přepsat
+bránu, nebo měřit aplikaci. Přepsat bránu znamená měřit jinak,
+než dodnes, a to je zásah do nástroje, který má držet laťku, ne
+aby ji uvolňoval.
