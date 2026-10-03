@@ -393,6 +393,26 @@ body:is(.skin-den,.skin-noc) .prazdno b { color: var(--ink); font-weight: 500; }
 body:is(.skin-den,.skin-noc) .q-harmonika-hlava { font-family: var(--surface-sans); font-size: 14px; font-weight: 500; }
 body:is(.skin-den,.skin-noc) .q-harmonika-polozka + .q-harmonika-polozka { border-top: 1px solid var(--rule-d); }
 body:is(.skin-den,.skin-noc) .s-report .papir { background: var(--sk-plocha); border: 1px solid var(--surface-line); box-shadow: none !important; }
+
+/* PAPIR REPORTU POD ZVSENYM KONTRASTEM, 2. rijna 2026. Zapis stoji
+   tady, ne v `preview/etalon.css`, protoze tento soubor se sklada
+   az za etalon.css a pravidlo z :395 patri prave jemu: bez toho by
+   kazdy pokus v etalon.css prohrál na poradi, i kdyz mel stejnou
+   vahu.
+
+   `--lg-regular` je vypel skla, a to je jen funkci vrstva nad
+   obsahem. `.papir` je obsah, ma pruhledny podklad, a jeho text pak
+   stoji na ploše, ktera se pri zvysenem kontrastu zvedne. Naměřeno
+   v Noci: `#e6f0f2` proti `rgba(198,235,214,0.12)`, tedy 2,59:1 proti
+   latce 4,5:1.
+
+   Pod plnou plochou se kresba papiru (`repeating-linear-gradient` na
+   `.papir .text`) vypne, protoze je to dekorace a pod plnou plochou by
+   nebyla citelna. */
+@media (prefers-contrast: more) {
+  body:is(.skin-den,.skin-noc) .s-report .papir { background: var(--material-plna); border-color: var(--surface-line); box-shadow: none !important; }
+  body:is(.skin-den,.skin-noc) .s-report .papir .text { background: none; color: var(--mat-label-1); -webkit-text-fill-color: var(--mat-label-1); }
+}
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-reflektor-odznak { background: transparent; border: 0; box-shadow: none !important; color: var(--ink-2); }
 body:is(.skin-den,.skin-noc) .q-reflektor-linka { display: none; }
 

@@ -14752,6 +14752,10 @@ body:is(.skin-den,.skin-noc) .prazdno b { color: var(--ink); font-weight: 500; }
 body:is(.skin-den,.skin-noc) .q-harmonika-hlava { font-family: var(--surface-sans); font-size: 14px; font-weight: 500; }
 body:is(.skin-den,.skin-noc) .q-harmonika-polozka + .q-harmonika-polozka { border-top: 1px solid var(--rule-d); }
 body:is(.skin-den,.skin-noc) .s-report .papir { background: var(--sk-plocha); border: 1px solid var(--surface-line); box-shadow: none !important; }
+@media (prefers-contrast: more) {
+  body:is(.skin-den,.skin-noc) .s-report .papir { background: var(--material-plna); border-color: var(--surface-line); box-shadow: none !important; }
+  body:is(.skin-den,.skin-noc) .s-report .papir .text { background: none; color: var(--mat-label-1); -webkit-text-fill-color: var(--mat-label-1); }
+}
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-reflektor-odznak { background: transparent; border: 0; box-shadow: none !important; color: var(--ink-2); }
 body:is(.skin-den,.skin-noc) .q-reflektor-linka { display: none; }
 @media (min-width: 900px) {

@@ -4055,3 +4055,33 @@ neukáže.
 nad `nahled/index.html` dnes popisují stejné plochy, takže je lze
 porovnávat. Tvrzení opačné, které jsem si zapsal před třemi zápisy,
 bylo odvozené jen z jednoho rozdílu v pozadí, a ten je opravený.
+
+### Dva nálezy `check` na papíru reportu zavřené, 2. října 2026
+
+`check` je zelená. Nález `prefers-contrast: more`, `div.papir` a
+`div.text` na Reportu, 2,59:1 proti laťce 4,5:1, je vyřešen.
+
+**PŘÍČINA BYLA POŘADÍ SOUBORŮ, NE HODNOTA.** Vlastníkem pravidla je
+`preview/surface.css:395`:
+`body:is(.skin-den,.skin-noc) .s-report .papir { background: var(--sk-plocha) }`.
+Soubor `surface.css` se skládá **až za** `etalon.css`, takže zápis
+v `etalon.css` prohrál na pořadí, i když měl stejnou váhu. Tři moje
+pokusy stály v `etalon.css`, a proto se nález hýbal mezi 2,41 a 2,59
+a pak znovu 2,41:1, ale nikdy nevyřešen.
+
+Sonda, která to nakonec ukázala, prošla všechna pravidla stylesheetu,
+která `.papir` sedí, a vypsala, které z nich na první z nich sedí.
+
+**OPRAVA.** Zápis je v `preview/surface.css` hned za pravidlem, které
+přebíjí, se stejnou vahou a pořadím po něm. Podklad dostává
+`--material-plna`, tedy v Noci `#0e1a1f`, a text `--mat-label-1`,
+tedy `#e6f0f2`. Kresba papíru (`repeating-linear-gradient` na
+`.papir .text`) se pod zvýšeným kontrastem vypne, protože je to
+dekorace a pod plnou plochou by nebyla čitelná.
+
+**PROČ VLASTNÍM DĚLOVÁNÍM.** `--lg-regular` je výplň skla, a to je
+funkční vrstva nad obsahem. `.papir` je obsah s průhledným podkladem.
+Zkoušel jsem na papíru výplň skla, pak plný podklad, pak barvu textu,
+pokaždé v `etalon.css`. Ani jednou jsem nešel ověřit, kdo to pravidlo
+vlastní a v jakém pořadí se soubory skládají. Kdybych to udělal
+dřív, jeden pokus by stačil.
