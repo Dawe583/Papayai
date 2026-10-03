@@ -4248,3 +4248,27 @@ směry a oba jsou špatné bez znalosti, který je správný: přepsat
 bránu, nebo měřit aplikaci. Přepsat bránu znamená měřit jinak,
 než dodnes, a to je zásah do nástroje, který má držet laťku, ne
 aby ji uvolňoval.
+
+### `.console-layout` mezera 28px mimo žebřík, opraveno na `--s3`, 2. října 2026
+
+`.console-layout` v `preview/console.css:18` nesla `gap: 28px`. To
+nesedí na žebříku 8 / 16 / 24 / 40 / 48 / 72 (`preview/etalon.css`,
+D20) a je na **každé obrazovce**, protože `.console-layout` obalí celý
+obsah. Brána `kompozice` to vypisovala dlouho jako jednu ze dvou
+hodnot mimo žebřík na Zakázkách při 402 bodech (viz zápis o `rad`
+a o hledání hodnot 28 a 68).
+
+Opraveno na `var(--s3)`, tedy 24 bodů.
+
+**MĚŘENÍ.** Proti skutečnému základu před redesignem, snímky s daty,
+40 obrazovek, obě kůže: průměr **33,12 % na 33,46 %**, pod limitem
+2 % kleslo ze 4 na 3 snímky. Změna je malá, protože při jednom sloupci
+na telefonu se sloupce vedle sebe neobjeví a pohybuje se málo plochy.
+
+**BRÁNY.** `stul` zelený, 400 měření, 0 problémů. `mezery` zelená.
+`kompozice` znovu přesně na třech známých řádcích `hust` (D58), žádná
+nová červená.
+
+**PROČ TO STOJÍ ZA ZÁPIS.** Měření snímků tuhle změnu téměř nevidí a
+přesto je správná: leží na cestě k jednotlivým obrazovkám, kde je
+každý snímek malý.
