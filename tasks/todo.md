@@ -4305,3 +4305,30 @@ počtu (3 chyby, 38 nerozhodnutých, 74 stavů, 30 kontrastů).
 
 **ZŮSTÁVAJÍ POD LIMITEM.** `uvod-den` 0,98, `prihlaseni-den` 1,18,
 `klienti-den` 1,62.
+
+### Ověření měřicího nástroje: nula u `--neu-bottom` byla hodnotou, ne chybou nástroje
+
+Měření snímků bylo podezřelé, protože dvě změny po sobě daly
+**0,00 %**. Ověřeno experimentem: záměna gradientu
+`--neu-face` za dva stopu místo tří dala **7,37 %** průměru přes
+80 snímků.
+
+**Závěr: nástroj měří správně.** Nula u `--neu-bottom` z
+`#dfe7ea` na `#d2e0e5` znamená, že posun na jednotlivých kanálech
+(R 13, G 7, B 11) leží na většině míst **pod prahem 8/255 na kanál**,
+a ne že by se změna nevykreslila. Kde gradient dohranoluje, tam je
+posun vidět, a tam právě nebylo dost plochy.
+
+**PROČ TO PÍŠU.** V této vlně se dvakrát stalo, že změna nedala
+rozdíl, a jednou z toho vznikl závěr, že grafový systém je jiný
+soubor. Ukázalo se, že systém byl správný a hledal jsem špatně, ale
+**až po tom, co jsem měřicí nástroj nezpochýbnil**. Kdybych ho
+neověřil, mohl bych z takových nul stavět závěry o kódu. Je to
+stejná chyba jako u `body.skin-den.skin-den`: zelená brána nebo
+klidné měření, které popisuje něco jiného.
+
+**CO Z TOHO VYPLÝVÁ PRO ZBYTEK PRÁCE.** Posun barev pod osmnácti
+bodů na kanál se v tomto nástroji nepozná. Zploštění, které jsem
+přijal jako "33 % změny", tedy reálně obsahuje i změny, které měření
+nezachytilo, a změny, které se vůbec neprojevily. Podobně malé
+posuny už nesahám.
