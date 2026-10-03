@@ -4,7 +4,7 @@ Plan, ne změna. Kód, brány, doklady ani git se v tomto plánu nemění.
 Jeden výstup: tento soubor.
 
 Předmět otázky: má součástková knihovna Papayai (`preview/knihovna.css`,
-6189 řádků, `preview/knihovna.html`, `preview/screens/35-knihovna.html`,
+6189 řádků, `preview/knihovna.html`,
 `preview/soucastky.js` 2501 řádků) stát na tom, co Apple píše do
 Human Interface Guidelines, a kde se vědomě odchyluje. Součástka je tu
 jednotkou, kterou brány měří, takže shoda s Apple je zároveň otázka, co
@@ -243,8 +243,15 @@ Zdroj: <https://developer.apple.com/design/human-interface-guidelines/sidebars>
 > "Consider letting people hide the sidebar. People sometimes want to
 > hide the sidebar to create more room for content details or to reduce
 > distraction. When possible, let people hide and show the sidebar using
-> the platform-specific interactions they already know. Avoid hiding the
-> sidebar by default to ensure that it remains discoverable."
+> the platform-specific interactions they already know."
+
+> "Avoid hiding the sidebar by default to ensure that it remains
+> discoverable."
+
+Druhá citace je z téhož oddílu `Best practices`, ale ne bezprostředně
+následující. Mezi nimi Apple píše, že na iPadOS lidé čekají systémové
+gesto okraje, na macOS tlačítko nebo příkaz, a že na visionOS se okno
+sidebaru spíš roztáhne, takže ho lidé skrývat nemusí.
 
 > "Consider using a tab bar first. A tab bar provides more space to
 > feature content, and offers enough flexibility to navigate between
@@ -395,10 +402,16 @@ Zdroj: <https://developer.apple.com/design/human-interface-guidelines/lists-and-
 > easier to read and scan."
 
 > "Use descriptive column headings in a multicolumn table. Use nouns or
-> short noun phrases with title-style capitalization, and don't add
+> short noun phrases with [odkaz na Apple Style Guide], and don't add
 > ending punctuation. If you don't include a column heading in a
 > single-column table view, use a label or a header to help people
 > understand the context."
+
+Hranaté závorky označují místo, kde je v JSON uzel `reference` na
+externí stránku Apple Style Guide
+(`https://support.apple.com/guide/applestyleguide/`). Jeho viditelné
+slovo v textu stránky není, takže se zde nedoplňuje. Doslovné slovo po
+odkazu je "title-style capitalization" a je na odkazu, ne v citaci.
 
 > "When it provides value, let people click a column heading to sort a
 > table view based on that column. If people click the heading of a
@@ -418,11 +431,13 @@ Zdroj: <https://developer.apple.com/design/human-interface-guidelines/lists-and-
 
 Zdroj: <https://developer.apple.com/design/human-interface-guidelines/outline-views>
 
-> "Make it easy to people to expand or collapse nested containers."
+> "Make it easy for people to expand or collapse nested containers."
 
-Citace výše je s překlepem v originále tak, jak je na stránce. Doslovná
-verze poslední věty: "Make it easy for people to expand or collapse
-nested containers."
+Předchozí verze tohoto dokumentu citovala zde "Make it easy to people to
+expand or collapse nested containers." a označovala to za překlep v
+originále. Ke dnešnímu datu je to neplatné: v
+`outline-views.json` stojí "easy for people". Překlep v originále už není,
+doslovná citace proto zní tak, jak Apple píše dnes.
 
 > "Retain people's expansion choices. If people expand various levels of
 > an outline view to reach a specific item, store the state so you can
@@ -468,9 +483,17 @@ Zdroj: <https://developer.apple.com/design/human-interface-guidelines/alerts>
 > a stack."
 
 > "Use the destructive style to identify a button that performs a
-> destructive action people didn't deliberately choose. In contrast,
-> people appreciate an alert that draws their attention to a button that
-> can perform a destructive action they didn't originally intend."
+> destructive action people didn't deliberately choose."
+
+> "In contrast, people appreciate an alert that draws their attention to a
+> button that can perform a destructive action they didn't originally
+> intend."
+
+Druhá citace je poslední věta téhož odstavce. Mezi nimi Apple píše dvě
+věty o tom, že když lidé zničivou akci vybrali sami, například smazání do
+koše, tak na ni destruktivní styl nepřidává, protože ta akce byla jejich
+záměr, a že výhoda potvrzení klávesou Return je větší než opakování
+informace o nebezpečí.
 
 > "If there's a destructive action, include a Cancel button to give
 > people a clear, safe way to avoid the action."
@@ -586,7 +609,12 @@ Zdroj: <https://developer.apple.com/design/human-interface-guidelines/sliders>
 > ability to enter a specific value in a text field."
 
 > "Consider using a label to introduce a slider. Labels generally use
-> title-style capitalization and end with a colon."
+> [odkaz na Apple Style Guide] and end with a colon."
+
+Hranaté závorky označují uzel `reference` na externí stránku Apple Style
+Guide (`https://help.apple.com/applestyleguide/`). Jeho viditelné slovo v
+textu stránky není. Doslovné slovo na odkazu je "title-style
+capitalization" a je na odkazu, ne v citaci.
 
 Papayai jezdec umí, ale stepper ne. **HIG to neřeší** pro tento
 konkrétní krok, protože stepper v knihovně není vůbec a stránka
@@ -651,9 +679,15 @@ Zdroj: <https://developer.apple.com/design/human-interface-guidelines/popovers>
 > outside its bounds. Discard people's work only when they click or tap an
 > explicit Cancel button."
 
-> "Avoid displaying popovers in compact views. Reserve popovers for wide
-> views; for compact views, use all available screen space by presenting
-> information in a full-screen modal view like a sheet instead."
+> "Avoid displaying popovers in compact views. Make your app or game
+> dynamically adjust its layout based on the size class of the content
+> area. Reserve popovers for wide views; for compact views, use all
+> available screen space by presenting information in a full-screen modal
+> view like a sheet instead."
+
+Věta o dynamickém přizpůsobení velikosti třídy obsahu je v originále
+mezi první a třetí větou, dřívější verze tohoto dokumentu ji vynechala a
+zbudila dvě nesousedící věty dohromady.
 
 ### 1.15 Výběr hodnoty
 
@@ -768,7 +802,7 @@ to dnes neměří a nikdo to neověřil) a **HIG to neřeší**.
 | Nabídka `.q-nabidka` | Menus | "write a label that clearly and succinctly describes it", "use title-style capitalization" | `preview/knihovna.css:2039-2072`, položky `role="menuitem"`; použito 48x, mimo jiné účet `preview/app.js:418-431` | ano |
 | Nabídka, jednotnost ikon | Menus | "provide icons for all menu items in a group, or none of them" | účetní nabídka je bez ikon vůbec (`preview/app.js:424-430`), což je jednotné | ano |
 | Nabídka, pořadí | Menus | "Prefer listing important or frequently used menu items first" | Profil, Lidé, Sync, odhrada, Sign in (`preview/app.js:424-430`) | neprokázáno |
-| Lišta příkazů `.q-menu-lista` | The menu bar | "Make every toolbar item available as a command in the menu bar" | `preview/knihovna.css:4528-4569`, jen ve dvou obrazovkách, mimo pruh | ne |
+| Lišta příkazů `.q-menu-lista` | Toolbars | "Make every toolbar item available as a command in the menu bar" | `preview/knihovna.css:4528-4569`, jen ve dvou obrazovkách, mimo pruh | ne |
 | Segmenty `.q-segmenty` | Segmented controls | "all segments are usually equal in width", "no more than about five segments on iPhone" | `preview/knihovna.css:2311-2326`; použití `preview/screens/09-kasa.html:854` (2), `preview/screens/14-kasa-rok.html:156` (2), `preview/screens/26-radar.html:877` (4) | ano |
 | Segmenty, cíl dotyku | Buttons | "at least 44x44 pt" | varianta `.velke` 48 bodů (`:4632`), varianta `.male` 32 bodů (`:4633`) a u té není žádný pseudoprvek na 44 | ne |
 | Segmenty, směs textu a ikony | Segmented controls | "Prefer using either text or images - not a mix of both" | směs nebyla přepočítána | neprokázáno |
@@ -845,7 +879,7 @@ Nové brány, které vzniknou:
 | --- | --- | --- |
 | ` prominence` (název bez mezery: `prominence`) | Na žádné obrazovce nejsou více než dvě tlačítka s výraznou variantou | Buttons, "Keep the number of prominent buttons to one or two per view" |
 | `hit` | Každý ovládč z rodiny tlačítek, přepínačů, zaškrtávávek, rádiových tlačítek a segmentů má cíl 44 na 44, a to i tam, kde je kresba menší | Buttons, "a button needs a hit region of at least 44x44 pt" |
-| `role` | Tlačítko, které maže, nese zrušovací nebo ničivou roli, a dialog, který maže, má vedle tlačítka zrušovací | Alerts, "Don't assign the primary role to a button that performs a destructive action", "include a Cancel button" |
+| `role` | Tlačítko, které maže, nese zrušovací nebo ničivou roli, a dialog, který maže, má vedle tlačítka zrušovací | Buttons, "Don't assign the primary role to a button that performs a destructive action"; Alerts, "include a Cancel button" |
 
 ## 5. Ordered implementation steps
 
@@ -858,9 +892,9 @@ větev CSS. Prokáže `skeu` a `kompozice`, oba dnes mají v rohatce nulu
 v kolik dotyku, takže se rohatka nezmění.
 
 **Krok 2. Tlačítko Clear v hledacím poli.** `preview/knihovna.css:6067`.
-Rodina `.q-hledani` je jen ve vzorníku (`preview/knihovna.html:539`,
-`preview/screens/35-knihovna.html:578,1692`), takže je to změna bez
-dotyku aplikace. Prokáže `soucastky`.
+Rodina `.q-hledani` je jen ve vzorníku (`preview/knihovna.html:539`),
+`preview/knihovna.css:6029-6067`), takže je to změna bez dotyku aplikace.
+Prokáže `soucastky`.
 
 **Krok 3. Zrušovací tlačítko v dialogu.** Tři obrazovky, jedno slovo:
 `preview/screens/05-zakazka.html:507`,

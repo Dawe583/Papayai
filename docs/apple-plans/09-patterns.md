@@ -544,8 +544,18 @@ Táž stránka, jediné číslo, které Apple o velikosti ovládání vydala:
 
 <https://developer.apple.com/design/human-interface-guidelines/charts>
 
-> "Charts provide efficient ways to communicate complex information without
-> requiring people to read and interpret a lot of text."
+> "An effective chart highlights a few key pieces of information in a
+> dataset, helping people gain insights and make decisions."
+
+Předchozí verze tohoto dokumentu citovala zde "Charts provide efficient
+ways to communicate complex information without requiring people to read
+and interpret a lot of text." Tato věta není nikde v Appleho datech:
+`charts.json` má 53 610 bajtů a hledání ve všech 58 stažených slugech
+není návratu ani pro "Charts provide", ani pro "efficient ways", ani pro
+"communicate complex". Citace výše je nejbližší věta, kterou stránka
+skutečně má. Vyžaduje vyznačit v grafu několik málo klíčových údajů,
+neříká nic o objemu textu, o tom, kolik prvků graf smí mít, ani o tom,
+který typ grafu se hodí.
 
 #### File management
 
@@ -610,8 +620,8 @@ důvod. Citace jsou z oddílu 1.
 | Launching | "Launch instantly ... a couple of seconds" | start čeká na `window.Etalon.app` a na `zavriZakryt()`, jinak běží | `preview/app.js:3405-3437` | přijmout. Webová PWA nemá launch screen, ten v iOS systém kreslí sám. **HIG to neřeší** pro konkrétní číslo |
 | Launching, obnovení stavu | "Restore the previous state when your app restarts" | historie obrazovek žije, poloha rolování se neobnovuje | `preview/app.js:1141-1176` | přiznat. 41 obrazovek a klávesnice, `scrollTop` se po návratu ztrácí |
 | Onboarding | "Postpone nonessential setup flows or customization steps" | čísla nejsou povinná, krok Start čeká na zůstatek | `preview/screens/21-uvod.html:160-178` | přijmout. Krok `Numbers` ale zůstává rozdělaný, dokud není zůstatek |
-| Onboarding, délka | "design a brief, enjoyable experience" | tři kroky, tabulka gest, podobizna, dvě čísla | `preview/screens/21-uvod.html:167-325` | přijmout. 332 řádků fragmentu, tři kroky. Vyhovuje |
-| Onboarding, volitelnost | "If you let people skip the tutorial when they first launch" | přeskočit nelze, Start je jediné tlačítko vedle Sign in | `preview/screens/21-uvod.html:318-327` | přijmout. Volitelné to být nemusí, `Start the device` je podmínka, ne výuka. **HIG to neřeší** pro počet povinných kroků |
+| Onboarding, délka | "design a brief, enjoyable experience" | tři kroky, tabulka gest, podobizna, dvě čísla | `preview/screens/21-uvod.html:147-155` | přijmout. Tři kroky na `:147` Gestures, `:151` Numbers a `:155` Start. Vyhovuje |
+| Onboarding, volitelnost | "If you let people skip the tutorial when they first launch" | přeskočit nelze, Start je jediné tlačítko vedle Sign in | `preview/screens/21-uvod.html:302-304` | přijmout. `Start the device` na `:303` a `Sign in` na `:304`. Volitelné to být nemusí, `Start the device` je podmínka, ne výuka. **HIG to neřeší** pro počet povinných kroků |
 | Lists and tables | "Keep item text succinct so row content is comfortable to read" | řádek nese dvojici `.lbl` a `.druhy` | `preview/screens/11-hromadka.html:298-311` | přijmout. Dvě řádky na řádek, krátké |
 | Lists and tables | "When possible, limit the number of rows" | seznamy nemají strop, jen `ZVENKU_STROP = 5` u Radaru | `preview/app.js:2401` | přijmout. Už existuje, jinde data berou celé, což Apple dovoluje |
 | Lists and tables, zpětná vazba | "Provide appropriate feedback when people select a list item" | kliknutí na řádek otevře detail, `Z.cvak()` přehrává zvuk | `preview/app.js:1642-1661` | přijmout |
@@ -619,7 +629,7 @@ důvod. Citace jsou z oddílu 1.
 | Settings, proti systému | "Respect people's systemwide settings" | `Night skin` má přepínač ruční volby vedle tlačítka `follows the system` | `preview/screens/13-nastaveni.html:697-706` | přijmout s výhradou. Tlačítko vrací do systému a popisek to říká, takže redundantní verze není |
 | Settings, rozsah | "Put general, infrequently changed settings in your custom settings area" | všechno v Nastavení, devět zavřených bloků | `preview/screens/13-nastaveni.html:523-1111` | přijmout |
 | Search | "Aim to make your app's content searchable through a single location" | obrazovka `12-hledani` a paleta `povel.js` na Ctrl+K | `preview/screens/12-hledani.html:263`, `preview/app.js:1550-1600` | přijmout. Paleta hledá jen v `MODULY` (`app.js:1563`), je to zkratka na obrazovku, ne druhé hledání |
-| Search | "If possible, start search immediately when a person types" | hledá se při psaní, tlačítko Hledat není | `preview/screens/12-hledani.html:35-40` | přijmout |
+| Search fields | "If possible, start search immediately when a person types" | hledá se při psaní, tlačítko Hledat není | `preview/screens/12-hledani.html:35-40` | přijmout. Citace je ze stránky `search-fields`, ne `searching`, a tomu odpovídá i oddíl 1.2 |
 | Search, rozsah | "Clearly display the current scope of a search" | rozcestník v boku počítá nálezy po druzích, scope bar není | `preview/screens/12-hledani.html:320-330` | přijmout s výhradou. Scope bar chybí, viz oddíl 3 |
 | Writing, prázdný stav | "give them a button or link to do so if possible" | 29 značek `.prazdno`, text bez tlačítka | `preview/screens/04-zakazky.html:447-448` | přijmout s výhradou. Některé mají větu, žádné nemá akci, viz oddíl 3 |
 | Writing, prázdný stav | "don't show crucial information that could then disappear" | prázdno je u Papayai trvalé, ne dočasné | `preview/screens/09-kasa.html:967-975` | přijmout. Tato věta tu nepřekáží, naopak je důvod, proč prázdno nese `b` s názvem stavu |
@@ -629,8 +639,8 @@ důvod. Citace jsou z oddílu 1.
 | Feedback | "Warn people when they initiate a task that can cause data loss that's unexpected and irreversible" | dialog `Delete job` s držením 420 ms, `Erase everything` s držením 1200 ms a zaškrtnutím | `preview/screens/05-zakazka.html:499-530`, `preview/screens/13-nastaveni.html:1206-1230` | přijmout. Nejlepší shoda v repozitáři |
 | Feedback, varování | "don't warn people when data loss is the expected result of their action" | `smazVydaj` nemá Undo; smazání klienta se potvrzuje volbou `Delete card` / `Keep`, ale nevrací se | `preview/moduly/20-penize.js:357-360`, `preview/moduly/40-obchod.js:1766-1800` | přijmout s výhradou. Vydání očekávaného smazání nemusí mít další varování, ale možnost vrácení u výdaje a klienta chybí |
 | Alerts | "Avoid displaying alerts for common, undoable actions, even when they're destructive" | mazání zakázky má potvrzovací dialog i nově Undo; mazání všeho zůstává nevratné | `preview/screens/05-zakazka.html:499-530`, `preview/moduly/10-cas.js:1214-1280`, `preview/screens/13-nastaveni.html:1206-1230` | přijmout s výhradou. Dialog při mazání zakázky je i přes Undo stále přítomen |
-| Alerts, role tlačítka | "Don't assign the primary role to a button that performs a destructive action" | držení je `q-btn obrys pozor drzeni`, tedy obrys, ne plná výplň; primární role v dialogu není žádná | `preview/screens/05-zakazka.html:541`, `preview/screens/22-data.html:617`, `preview/screens/13-nastaveni.html:1269`, `preview/moduly/20-penize.js:899` | ano. Zrušení je `q-btn holy`, tedy vedlejší, a držení je obrys, takže ani jedno není primární; brána `prominence` čte jako výrazné jen `.q-btn.plny` (`preview/apple-gate-prominence.cjs:71`) |
-| Alerts, počet | "Avoid displaying more than four buttons in an action sheet" | dvě tlačítka ve všech třech dialogech | `preview/screens/05-zakazka.html:527-530` | přijmout |
+| Buttons, role v dialogu | "Don't assign the primary role to a button that performs a destructive action" | držení je `q-btn obrys pozor drzeni`, tedy obrys, ne plná výplň; primární role v dialogu není žádná | `preview/screens/05-zakazka.html:541`, `preview/screens/22-data.html:617`, `preview/screens/13-nastaveni.html:1269`, `preview/moduly/20-penize.js:899` | ano. Citace je ze stránky `buttons`, ne `alerts`, a tomu odpovídá i oddíl 1.3. Zrušení je `q-btn holy`, tedy vedlejší, a držení je obrys, takže ani jedno není primární; brána `prominence` čte jako výrazné jen `.q-btn.plny` (`preview/apple-gate-prominence.cjs:71`) |
+| Action sheets, počet | "Avoid displaying more than four buttons in an action sheet" | dvě tlačítka ve všech třech dialogech | `preview/screens/05-zakazka.html:527-530` | přijmout. Citace je ze stránky `action-sheets`, ne `alerts`, a tomu odpovídá i oddíl 1.2 |
 | Action sheets | "Make destructive choices visually prominent" | `vyber()` nerozlišuje destruktivitu; `Clear` a `Keep` ve `svihUklid` mají v datech různé příznaky, ale vykreslené řádky neodlišuje tento modul | `preview/app.js:1511-1533`, `preview/moduly/30-zapis.js:1140-1171` | přiznat. Samotné předání `clear: true` neprokazuje viditelnou roli |
 | Undo and redo | "Let people undo multiple times" | dvě mazání zakázek jdou vrátit po sobě zásobníkem; Inbox drží jen poslední stav v proměnné `vratit` | `preview/moduly/10-cas.js:115-200`, `preview/undo-test.cjs:202-212`, `preview/moduly/30-zapis.js:1100-1116,1156` | přiznat mimo zakázky. Brána `undo` dokazuje dvojí Undo zakázky, ne Inbox ani redo |
 | Undo and redo | "Show the results of an undo or redo" | Undo zakázky stojí na seznamu Jobs v oznámení, Inbox po vrácení řekne `Back in Inbox`, ale nevede k právě vrácenému řádku | `preview/moduly/10-cas.js:126-200`, `preview/moduly/30-zapis.js:1100-1116` | přiznat pro Inbox. Zakázka už má viditelný návrat, brána `undo` však nekontroluje výdaj, klienta, Inbox ani redo |
@@ -653,7 +663,7 @@ důvod. Citace jsou z oddílu 1.
 | Sheets, uchyt | "Include a grabber in a resizable sheet" | `.uchyt` je skrytý, plocha nemá detenty | `preview/app.css:2193` | přijmout. Uchyt by lhal, protože plocha není měnitelné výšky. **HIG to neřeší** pro velikost úchytu |
 | Entering data | "Never prepopulate a password field" | pole je prázdné ve zdroji, `vycistiHeslo()` maže po každém pokusu | `preview/moduly/74-ucet.js:121-122` | přijmout |
 | Text fields | "Always use a secure text field when your app asks for sensitive data" | `type="password"` na poli hesla | `preview/screens/34-prihlaseni.html:332` | přijmout |
-| Entering data, validace | "make the button available only after people enter the data you require" | `Start the device` je enabled vždy, krok `Numbers` zůstává rozdělaný | `preview/screens/21-uvod.html:325` | přiznat. Tlačítko jde, i když krok nesplněný, a nesrovnalost je jen ve schodech |
+| Entering data, validace | "make the button available only after people enter the data you require" | `Start the device` je enabled vždy, krok `Numbers` zůstává rozdělaný | `preview/screens/21-uvod.html:303`, krok `Numbers` na `:151` | přiznat. Tlačítko jde, i když krok nesplněný, a nesrovnalost je jen ve schodech |
 | Managing accounts | "Delay sign-in for as long as possible" | od vlny 13 je přihlášení podmínka, ne přídavek | `preview/screens/21-uvod.html:263-276` | přiznat. Vědomá volba proti vzoru, zdůvodněná jednou trvalou kopíí dat v Supabase |
 | Managing accounts, mazání | "you must also help them delete it, not just deactivate it" | jen `Sign out`, žádné mazání účtu | `preview/app.js:429-431` | přiznat jako mezera. `docs/30-soukromi.md` to slibuje, kód to nemá |
 | Managing accounts, název | "Always identify the authentication method you offer" | tlačítko `Sign in`, žádná zmínka metody | `preview/screens/34-prihlaseni.html:348` | přijmout. E-mail a heslo je srozumitelná formulace, Apple dovoluje `Sign In` |
@@ -669,7 +679,7 @@ důvod. Citace jsou z oddílu 1.
 | Scroll views | "Support default scrolling gestures and keyboard shortcuts" | vlastní rolování na `q-harmonika`, jinak systémové | `preview/knihovna.css` | přijmout s výhradou. Rolování v harmonice je vlastní, ale pružné |
 | File management | "Help people be confident that their work is always preserved" | `Save backup` a `Erase everything` | `preview/screens/22-data.html:311,537` | přijmout. Záloha je manuální, Apple by chtěl periodickou |
 | Offering help | "directly relate the help you provide to the precise action or task people are doing right now" | tabulka gest na úvodu, `nápověda` u přepínačů | `preview/screens/21-uvod.html:181-211` | přijmout |
-| Charts | "Charts provide efficient ways to communicate complex information" | křivka Runway, pruh Cash, budík poslaných | `preview/moduly/05-graf.js` | přijmout |
+| Charts | "An effective chart highlights a few key pieces of information in a dataset" | křivka Runway, pruh Cash, budík poslaných | `preview/moduly/05-graf.js` | přijmout. Věta vyžaduje, aby graf vyznačoval málo klíčových údajů, a neříká nic o objemu textu ani o tom, kolik prvků smí mít. Podle ní se tři grafy v jedné kartě posuzují samostatně, ne jako souprava |
 | Collaboration and sharing | "Place the Share button in a convenient location, like a toolbar" | `Copied. You send it.` v Radaru a Outreach | `preview/screens/26-radar.html:1314` | přijmout. Kopíruje se text, ne soubor |
 | Notifications | "you have to get their consent" | žádné notifikace | neexistuje | přeskočit. Neodesílají se, a není tedy k čemu žádat souhlas |
 | Drag and drop | "As much as possible, support drag and drop throughout your app" | CRM karta se mezi fázemi táhne; soubory se přetahují do nahrávací plochy | `preview/moduly/40-obchod.js:3951-3974`, `preview/kokonut.js:609-618`, `preview/soucastky.js:2052-2064` | přijmout s výhradou. Není to nepoužitý vzor. U CRM je na hrubém ukazovátku tah zakázaný; ověřit rovnocennou klávesnicovou změnu fáze, kterou tento řádek nedokazuje |
