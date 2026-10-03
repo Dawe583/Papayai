@@ -4790,7 +4790,7 @@ na liště telefonu. Od `3ab8fd1` jsou v repu tři necommitnuté změny.
 
 **ŽÍHANÝ ŘÁDEK NENÍ HLAVNÍ ŘÁDEK.** Zebra řádků devítisloupcové
 `.crm-table` nesla `var(--sk-studna)`, tedy přesně tu výplň, kterou má
-hlavička (`preview/crm-console.css:99`), a striped řádek tak vypadal jako
+hlavička (`preview/crm-console.css:99`), a žíhaný řádek tak vypadal jako
 hlavička, což oko čte dřív než tokeny. Lichý řádek nyní bere
 `var(--dotek)`, definovaný v obou kůžích na třech místech:
 `preview/etalon.css:474` (`rgba(0, 0, 0, 0.04)` ve dne), `:528`
@@ -4822,11 +4822,22 @@ kde se hledá, jsou beze změny.
 **OVĚŘENO MĚŘENÍM, NE ČTENÍM.** `kontrastPodGlyfy` byla vytažena z
 `preview/check.js` stejně, jako to dělá `preview/prazdno.cjs:70-85`, tedy
 přes `vm.runInNewContext`, a spuštěna na výřezu 40x40 s podkladem
-`rgb(206, 210, 207)` a písmem `rgb(200, 204, 201)`. Vrátila **400 glyfů**
-a poměr **13,743998479894374**. Stejný skript nad
-`git show 3ab8fd1:preview/check.js` vrátil **0 glyfů**, `pomer: null`,
-`tus: null`, `vzorek: null`, tedy přesně to chybějící měření. Oba skripty
-jsou smazané.
+`rgb(206, 210, 207)` a písmem `rgb(200, 204, 201)`, tedy s rozdílem
+kanálů 6. Vrátila **400 glyfů** a poměr **1,0624261184412842**. Stejný
+skript nad `git show 3ab8fd1:preview/check.js` vrátil **0 glyfů**,
+`pomer: null`, `tus: null`, `vzorek: null`, tedy přesně to chybějící
+měření. Oba skripty jsou smazané.
+
+**OPRAVENÉ ČÍSLO, A PROČ BYLO ŠPATNÉ.** Tento oddil původně psal poměr
+**13,743998479894374** a to bylo číslo jiné barvy. Skript předával jako
+`tus` `rgb(0, 0, 0)`, tedy černou, a 13,74 je správný výsledek pro černou
+tuš na tom podkladu. Skutečná tuš toho výřezu je `rgb(200, 204, 201)`
+a správný poměr pro tenhle pár je **1,0624261184412842**, tedy zhruba
+1,06:1, jak se na barevný rozdíl 6 z 255 čeká. **Počet glyfů 400 byl
+od začátku správně**, ten záchranný průchod měřil, jen s chybnou barvou
+tuše. Je to chyba měřicího skriptu, ne měření v `check.js`, a zapsána
+je tu místo opravy, protože chybné číslo, které nikdo neopraví, je
+horší než chybějící.
 
 **CO SE NEMĚŘILO, PRVNÍ VĚTA: NENÍ TO ZELENÁ MANIFEST.** Seznam
 v `prime/brany.js` má **92 klíčů** a dnes jich bylo spuštěno **72**.
