@@ -4511,3 +4511,33 @@ hlavičce nástroje.
 **PROČ NENÍ BRANA.** `prime/brany.js` není v hranicích, v nichž lze
 editovat. Nástroj se volá ručně a v tomhle zápisu to je řečeno, ne
 předstíráno.
+
+### Přeměřeno na čistém souboru, 2. října 2026: 35,75 %
+
+Po opravě patnácti cudých plus řádků v `preview/neu.css` jsou čísla
+přeměřena od znovu, aby neplatilo nic, co bylo naměřeno nad
+rozbitým CSS.
+
+| | před opravou CSS | po opravě |
+| --- | --- | --- |
+| průměr přes 80 snímků | 35,66 % | **35,75 %** |
+| snímků nad limitem 2 % | 78 ze 80 | **78 ze 80** |
+| pod limitem | `uvod-den` 0,98, `klienti-den` 1,62 | stejné |
+
+Rozdíl je malý, a to je v pořádku: chybějící deklarace se týkala
+`--neu-key`, který v repu čtou pět pravidel, takže na ploše snímku
+nešlo o moc. **Oprava ale musela přijít**, protože do té doby žádná
+brála CSS neparsovala a chyba mohla přežít libovolně dlouho.
+
+**MEDIAN ZMĚNĚNÝCH PIXELŮ JE 57 056** na snímek ze 351 348, tedy
+16 %. To je druhý ukazatel, který se v této vlně ukázal jako
+potřebný: procento plochy je správné pro velké plochy, ale u změn na
+okraji prvku je účinější počet pixelů. Oba jsou v tomhle zápisu.
+
+**KDE JSEM KONEC KVIDU.** 78 ze 80 snímků je nad limitem. Zbývají dva
+denní: `uvod-den` 0,98 % a `klienti-den` 1,62 %. Důvod je v paletě a
+je změřený: denní materiál je `rgba(255,255,255,0.32)` na ploše
+`#eef2f3`, tedy na téměř bílé na téměř bílé, kdežto noční je
+limetkový na `#0e1a1f`, a proto se v noci pohybují i 46 až 65 %.
+Zatemnit denní plochy by znamenalo změnit paletu z D55, a ta se
+v této práci nemění.
