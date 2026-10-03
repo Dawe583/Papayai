@@ -4028,3 +4028,30 @@ dnes sám dopustil: rozbité závorky a zápisy, které se nikdy neprosadily.
 Není to kontrola sémantická. `li-worker-contract` padá na
 `supabase/tests/li-worker-contract.cjs:212` a ten je mimo `preview/`,
 takže ho tato kontrola vůbec nesahá.
+
+### Galerie a appka se shodují na měřených plochách, 2. října 2026
+
+Po opravě pozadí obrazovky jsem proměřil, nakolik se ty dva
+dokumenty liší, protože `check` čte galerii a každé moje měření čte
+`index.html`. Kdyby se lišily, měření by popisovalo jinou aplikaci,
+než jaká se postaví.
+
+**Sada, ne neshoda.** Naměřeno na Přehledu v obou kůžích:
+
+| | appka | galerie |
+| --- | --- | --- |
+| pozadí obrazovky, Den | `#eef2f3` | `#eef2f3` |
+| pozadí obrazovky, Noc | `#0e1a1f` | `#0e1a1f` |
+| výplň karty, Den | `rgba(255,255,255,0.32)` | `rgba(255,255,255,0.32)` |
+| výplň karty, Noc | `rgba(198,235,214,0.14)` | `rgba(198,235,214,0.14)` |
+
+Karta se kreslí z `--mat-regular` přímo, a ten má oba dokumenty
+stejný. Rozdíl zůstává jen u tokenů `--neu-*`, které
+`preview/surface.css:734` přepisuje na `--mat-*` pouze v těle s třídou
+`app`; karta přes `--mat-regular` jde, takže se to na měřené ploše
+neukáže.
+
+**CO Z TOHO VYPLÝVÁ.** Měření snímků nad `index.html` a brána `check`
+nad `nahled/index.html` dnes popisují stejné plochy, takže je lze
+porovnávat. Tvrzení opačné, které jsem si zapsal před třemi zápisy,
+bylo odvozené jen z jednoho rozdílu v pozadí, a ten je opravený.
