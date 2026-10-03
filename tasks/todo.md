@@ -4400,3 +4400,44 @@ zapsaná tady jako nález k dořešení.
 pokusy o barvu grafu daly 0,00 %. Ne proto, že by grafy nebyly
 významné, ale proto, že jsou malé. Dosadit větší plochu by znamenalo
 vymyslet graf, který tam není, a to je jiná práce s jiným měřítkem.
+
+### OPRAVA VLASTNÍHO ČTENÍ PRAVIDLA, 2. října 2026: pravidlo je na obrazovku, ne na průměr
+
+Pravidlo z počátku této práce zní: "Změny vizuální, které v měření
+snímků vykážou rozdíl menší než **2 % plochy obrazovky**, se vrátí a
+necommitují." Úspěšné kritérium říká totéž: "U **žádné obrazovky**
+není rozdíl menší než 2 %".
+
+**Já jsem je četl jako průměr přes všech 80 snímků.** To byla konzervativní
+volba, ne znění, a měla svůj důsledek: vracel jsem změny, které
+pravidlo propouští. Konkrétně přebarvení sloupců grafu na Přehledu,
+které jsem dvakrát označil za "0,08 %, pod limitem, vráceno".
+
+**Správně, na obrazovku:** `prehled-den` **3,29 %** a `prehled-noc`
+**3,29 %**, tedy nad limitem v obou kůžích. Změna propouští.
+
+**CO JE TEDY SCHVÁLENO A ZŮSTÁVÁ.** `.pr-bar-track i` v
+`preview/console.css` nese od dneška `var(--neu-akcent)` místo
+`var(--neu-ink)`. To je barva, kterou vlastník zvolil pro paletu, a
+značka nese data, ne dekoraci.
+
+**CO ZŮSTÁVAJI VRÁCENO A PROČ.** Akcent prstence na kase. Viz
+`chart-design.css:89`, který přepisuje `--graf-rada-akcent` na
+`--chart-ink`, tedy na `--neu-ink`, a akcent tím neutralizuje, zatímco
+záměr je zapsaný v `grafy.css:1120-1134` doslova. Oprava se projevila,
+ale na kase dává **1,89 %** v Dni a **1,90 %** v Noci, tedy pod limitem,
+a podle pravidla vrácena. Druhý pokus, přesměrovat i dráhu prstence na
+`--chart-grid`, dal přesně stejné hodnoty, protože `kolo drazka` ten
+token nečte.
+
+**CO Z TOHO UŽ NEPLATÍ.** Zápis "pravidlo je sporné a čeká na
+rozhodnutí vlastníka" je chybný. Není sporné; já jsem je četl jinak
+než je napsané a eskaloval jsem na vlastní chybu. **Odpověď na otázku,
+kterou jsem ti položil, zní: pravidlo platí tak, jak je napsané,
+tedy na obrazovku, a od toho dne je taky používám.**
+
+**PROČ TO BYLO DOBRÉ ESKALOVAT I S CHYBNÝM PŘEDPOKLADEM.** Protože
+jsem to nechal stát otevřené místo abych přiřadil, že pravidlo je
+nejisté. Kdybych to prohlásil za sporné, viselo by to ve frontě bez
+odpovědi. Jenže správná odpověď byla, že chyba je moje, a ta se dá
+opravit okamžitě.

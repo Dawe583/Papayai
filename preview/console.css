@@ -169,7 +169,7 @@ body:is(.skin-den,.skin-noc) .s-prehled .pr-hero-hodnota { font-size:var(--t2); 
 .pr-bars { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:24px; padding:24px 24px 14px; border-radius:18px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; }
 .pr-bar-column { min-width:0; text-align:center; font-size:var(--t6); color:var(--neu-ink-2); }
 .pr-bar-track { height:172px; display:flex; align-items:flex-end; justify-content:center; margin-bottom:12px; border-bottom:1px solid var(--surface-line); }
-.pr-bar-track i { display:block; width:55%; max-width:46px; border-radius:7px 7px 0 0; background:var(--neu-ink); }
+.pr-bar-track i { display:block; width:55%; max-width:46px; border-radius:7px 7px 0 0; background:var(--neu-akcent); }
 .pr-bar-track i.negative { background:repeating-linear-gradient(135deg,var(--neu-ink) 0 3px,var(--neu-well) 3px 6px); }
 .pr-chart-note { font-size:var(--t6); line-height:var(--t6-lh); color:var(--neu-ink-2); }
 .pr-line-chart { height:142px; }
