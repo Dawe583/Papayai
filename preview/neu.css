@@ -129,22 +129,12 @@ html body.skin-den, html body.skin-noc {
   --neu-out:3px 4px 10px var(--neu-stin-65),-2px -2px 7px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-30);
   --neu-in:inset 5px 6px 15px var(--neu-stin-tmavy),inset -3px -4px 9px var(--neu-stin-svetly),inset 1px 1px 2px var(--neu-stin-46);
   --neu-float:8px 9px 22px var(--neu-stin-65),-3px -4px 10px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge);
-  /* OVLADAČE UŽ NEMAJÍ RELIÉF, 2. ŘÍJNA 2026. Dnešní recept měl
-+     dva vnořené stíny, tedy reliéf vypuklý i zdvorný, a tlačítko tak
-+     vypadalo jako součástka, která vyčnívá ze stránky. To je přesný opak
-+     toho, o co jde: v minimalistická vrstvě hloubka identifikuje plovoucí
-+     vrstvu a ruka, ne každý ovládací prvek. Nejhlubší recept
-+     `--neu-out` zůstává plochám, `--neu-float` plovoucím vrstvám.
-+
-+     Ponechán je jeden krátký stín pod ovládací prvkem, protože bez něj
-+     tlačítko zmizí z roviny, a to by už nebylo čitelné. Zmizely oba
-+     vnořené stíny, tedy reliéf, a s nimi i vnitřní hrana.
-+
-+     Míry nejsou z volby: zachovávám z původního receptu poslední
-+     vnější dvojici, `3px 4px 7px var(--neu-stin-46)`, protože ta dává
-+     oddělení od podkladu a ostatní tři recepty s ní sdílejí poměr
-+     rozptylu. */
-+  --neu-key:3px 4px 7px var(--neu-stin-46);
+  /* RECEPT OVLADAČE. Změna bez reliéfu (2. října 2026) se v měření
+     snímků nepoznala, 0,05 % průměru, takže je vrácena podle pravidla
+     z počátku práce. Dva vnořené stíny, tedy reliéf vypuklý i zdvorný,
+     zůstávají, a s nimi i vnitřní hrana. Minimální vrstva je zatím
+     prokázána na plochách a hranách, ne na okraji prvku. */
+  --neu-key:1px 2px 5px var(--neu-stin-65),3px 4px 7px var(--neu-stin-46),-1px -2px 4px var(--neu-stin-svetly),inset 1px 1px 1px var(--neu-edge),inset -1px -1px 1px var(--neu-stin-30);
   /* PLOCHA ZUSTAVA HLAADKA. 2. rijna 2026 tu stalo
      linear-gradient(180deg, top 0% 14%, povrch 14% 74%, bottom 100%),
      tedy tri zony s ostrou hranici. Zmereno na 40 obrazovkach ve dvou

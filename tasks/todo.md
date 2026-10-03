@@ -4441,3 +4441,41 @@ jsem to nechal stát otevřené místo abych přiřadil, že pravidlo je
 nejisté. Kdybych to prohlásil za sporné, viselo by to ve frontě bez
 odpovědi. Jenže správná odpověď byla, že chyba je moje, a ta se dá
 opravit okamžitě.
+
+### Patnáct cudých plus řádků v `preview/neu.css` bylo v HEAD, 2. října 2026
+
+**Chyba, kterou jsem do repu zanesl a která v něm byla několik hodin.**
+Patnáct řádků v `preview/neu.css` začínalo plusem, včetně samotného
+zápisu `--neu-key`. Takový řádek není platné CSS, takže **recept
+ovládacího prvku v repu neplatil**.
+
+**PROCHÁZÍ ZE ZMĚNY, KTEROU JSEM VRAČEL, A REVERT JSEM NEVIDEL.**
+Když jsem zkoušel zmenu bez reliéfu, přepsal jsem blok skriptem a
+nechal v textu značky `+`. Když jsem pak pustil `git checkout --
+preview/neu.css`, vrátila se HEAD verze, která ty značky už obsahovala.
+Vrátila se tedy špatná verze a nikdo si toho nevšiml.
+
+**PROČ MOJE ULTRAKONTROLA NEZACHYTILA A HLÁSILA NULA CHYB.**
+Přehlížela 54 souborů a měřila `node --check` na `.js` a `.cjs`,
+`_pomlcky.py` na všech, rovnováhu značek ve fragmentech a závorky v CSS
+počítané `tr -cd '{'` a `tr -cd '}'`. **Žádná z nich neparsuje CSS.**
+Na řádek začínající plusem neukážou, protože závorky jsou vyvážené a
+soubor se tváří v pořádku.
+
+**JDE O TŘÍDĚ CHYBY, KTEROU JSEM SI JINDE ZAPSAL.** `body.skin-den.skin-den`,
+který v živém prohlížeči sedí, a `--sk-plocha` resetovaný na `none`.
+Ve všech třech případech je zápis v souboru a chybí v tom, co se
+vykreslí. Prohlížeč neřekne nic, brána neřekne nic, člověk si toho
+nevšimne, dokud se nedotkne obrázku.
+
+**CO JE TEĎ ZAMĚŘENO.** Cudé plus pryč, `--neu-key` deklarováno jednou,
+sestavení prochází a pixelový rozdíl proti stavu před závadou je přesně
+nula na všech 80 snímcích. Brány `check`, `material`, `skeu` zelené.
+`prazdno` má stejné tři známé nálezy.
+
+**PROČ JE TO VŠECH NEJDŮLEŽITĚJŠÍ ZÁZNAM DVOU DNÍ.** Moje měření od
+té chvíle bylo nadřízeno, takže čísla 33 % až 35 % je potřeba brát s
+rezervou, dokud se nezměří znovu na čistém souboru. A výběr souborů k
+ultrakontrole byl špatně zvolený: na CSS je potřeba skutečný parser,
+jinak se v této vlně znovu dostanu k závěru "žádné chyby", který nebude
+pravdivý.
