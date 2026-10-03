@@ -4108,3 +4108,40 @@ Cizí soubory vyňaty z vlastního commitu: `preview/spolehlivost.css`
 a `docs/rebuild/data-reliability.md` se dostaly do commitu s paletou
 omylem, když jsem použil `git add -A -- docs preview`. Vráceny do
 stavu necommitovaného, aby o nich rozhodl vlastník.
+
+### Tři akce v prázdných stavech pod latkou, příčina nezjištěna, 2. října 2026
+
+Manifest odhalil tři chyby, které jsem do dneška přidal já, a to
+zploštěním obsahové vrstvy z 2. října:
+
+| obrazovka | stav | kontrast akce |
+| --- | --- | --- |
+| report | No activity in this period | 3,76:1 |
+| github | Your year is not loaded yet | 4,23:1 |
+| automation | Sign in to Papayai | 4,45:1 |
+
+Laťka je 4,5:1. **Vrateno.**
+
+**CO JE ZMĚŘENO.** Sonda na živé appce na akci Reportu:
+tlačítko má `color: rgb(22,35,43)`, tedy nejtmavší inkoust, a
+`background: rgba(14,124,134,0.11)`, tedy tyrkysovou výplň
+`--mat-fill-1`, na kartě `rgba(255,255,255,0.32)`.
+
+**DVA POKUSY, ŽÁDNÝ NEZMĚŘIL.**
+
+1. Zvednutí denního `--mat-regular` z 0,32 na 0,38 a `--mat-thick`
+   z 0,46 na 0,52 dalo **bajtově stejné tři hodnoty**. Vráceno,
+   protože změna neměla žádný vliv a nepatří do diffu.
+2. Snížení tyrkysové výplně `--mat-fill-1` z 0,11 na 0,07 se
+   **prokazatelně projevilo**: sonda po zásahu vrací
+   `background: rgba(14,124,134,0.07)`. A brána přesto vrátila
+   **stejné 3,76:1**. Vráceno.
+
+**PROČ JE TO DŮLEŽITÉ A NEUZavřENÉ.** Druhý pokus říká, že kontrast
+akce v této bráně **nezávisí na výplni tlačítka**, ačkoli je
+výplň na tlačítku vidět a měřena. To znamená, že brána nečte
+kontrast tlačítka proti jeho vlastnímu podkladu, ale něco jiného,
+pravděpodobně proti tomu, co je namalováno pod glify včetně karty a
+podkladu obrazovky. Dokud se nezjistí, jak přesně, nelze s tímto
+přiblížením pracovat, protože hodnota 3,76:1 neodpovídá nicemu, co
+soubor na disku obsahuje.
