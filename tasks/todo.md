@@ -4580,3 +4580,33 @@ příčiny, kterou nemám.
 dostat daleko. **Tři nálezy z jedné brány, které nedávají smysl dohromady,
 jsou dalším důkazem, že něco neodpovídá měření**, a ne tři chyby
 v aplikaci.
+
+### Tři vysvětlení vyvrácena, 2. října 2026
+
+V předchozím zápisu jsem vyjmenoval tři možné příčiny, proč brána píše
+3,76:1, když její vlastní měřicí kód na jejím vlastním výřezu dává
+5,94:1. **Všechny tři jsou teď vyvráceny.**
+
+1. **„Brána vybere jiný prvek." Vyvráceno.** Stav má dvě akce a obě
+   nesou stejnou výplň `rgba(14,124,134,0.11)` v Dni a
+   `rgba(111,208,140,0.12)` v Noci, se stejnou barvou písma. Vyzkoušel
+   jsem obě.
+2. **„Stav se hromadí při průchodu všemi obrazovkami." Vyvráceno.**
+   Projitých všech 40 obrazovek v jedné instanci stránky, stejně jako
+   brána, dává tytéž dvě akce se stejnými barvami. Změřeno pro obě kůže.
+3. **„Brána čte jinou vlastnost než `color`." Vyvráceno.**
+   `preview/prazdno.cjs` čte `webkitTextFillColor || color`. Změřeno:
+   `webkitTextFillColor` je na obou akcách **identický** s `color`,
+   tedy brána stejně jako já čte `rgb(22,35,43)` a `rgb(230,240,242)`.
+
+**ZŮSTÁVÁ JEDINÁ VĚC, KTEROU ZVENKU NEVIDÍM.** Zbývá, že se liší něco
+uvnitř samotného běhu brány, tedy v její smyčce, v jejím screenshotu
+nebo v tom, v jakém pořadí prvků zapisuje do výstupu. To jde zjistit
+jen úpravou brány, což je zásah do nástroje, který má držet laťku,
+a proto to nedo dělám.
+
+**PROČ TO PÍŠU JAKO VÝSLEDEK, NE JAKO PŘÍČINU.** Tři z jmenovaných
+příčin jsem vyvátil měřením, ne odhadem, a to je pokrok. Zbývající
+příčina není vyloučena, jen nemá název. Nepsat sem "brána má chybu"
+by bylo stejné chyby, jako když jsem z jedné nuly usoudil na jiný
+soubor.
