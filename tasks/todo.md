@@ -4541,3 +4541,42 @@ je změřený: denní materiál je `rgba(255,255,255,0.32)` na ploše
 limetkový na `#0e1a1f`, a proto se v noci pohybují i 46 až 65 %.
 Zatemnit denní plochy by znamenalo změnit paletu z D55, a ta se
 v této práci nemění.
+
+### Rozhodující měření: 5,94:1 a 13,11:1, ne 3,76:1, 2. října 2026
+
+Použil jsem **funkci brány samotné**, `kontrastPodGlyfy()` z
+`preview/check.js`, vytaženou stejným způsobem, jak to dělá
+`preview/prazdno.cjs`, a pustil ji na **výřezu, který si pořídila brána
+sama** (dva snímky, jeden s tuší a jeden s průhlednou tuší).
+
+| kůž | barva písma akce | glyfů | **poměr, jak ho spočítá brána** |
+| --- | --- | --- | --- |
+| Den | `rgb(22, 35, 43)` | 1 054 | **13,11:1** |
+| Noc | `rgb(230, 240, 242)` | 1 048 | **5,94:1** |
+
+**Brána ve svém běhu píše 3,76:1 na stejné obrazovce, ve stejném
+stavu, na stejné akci.**
+
+To tedy není odhad a není pocit z obrazku. Je to rozdíl mezi dvěma
+běhy téže měřicí funkce.
+
+**CO Z TOHO LZE ŘÍCT A CO NE.**
+* Lze říct, že **hodnota 3,76:1 se z této aplikace nedá získat**,
+  ani když se použije její vlastní měřicí kód na jejím vlastním
+  výřezu. To je změřené.
+* **Nelze říct, že má brána chybu.** Rozdíl může být v tom, který
+  z mnoha prvků na obrazovce brána vybírá, v pořadí, v jakém je
+  zapisuje, nebo ve stavu, který má při svém průchodu všemi obrazovkami
+  a já nechávám čerstvý start. Ani jedna z těch tří možností není
+  ověřená.
+
+**PROČ TO NEOPRAVUJI.** Oprava by znamenala změnit, co brána měří nebo
+kde hledá, tedy zásah do nástroje, který má držet laťku. Bez znalosti,
+která ze tří možností je pravá, by to byla změna pravidla podle
+příčiny, kterou nemám.
+
+**OSTATNÍ DVA NÁLEZY V BRÁNĚ** jsou na obrazovkách `github` 4,23:1 a
+`automation` 4,45:1, tedy oba těsně pod latkou, zatímco report měl
+dostat daleko. **Tři nálezy z jedné brány, které nedávají smysl dohromady,
+jsou dalším důkazem, že něco neodpovídá měření**, a ne tři chyby
+v aplikaci.
