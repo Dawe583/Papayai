@@ -4882,3 +4882,67 @@ popisky v ní jsou, se mezi běhy mění, takže její seznam není dnes
 seznamem nálezů, nýbrž momentkou. To je důvod, proč se výše píše
 "popisky na liště", ne čtyři konkrétní čísla: ta byla správná při
 prvním běhu a při druhém už nebyla.
+
+### Kontrola citací HIG proti Appleovu JSON, 3. října 2026: pět citací ověřeno, tři místa přehnaná
+
+Pravidlo je zapsané v `tasks/cil-apple.md:120-131` a znovu v
+`docs/20-upgrade.md`: každá citace HIG se ověřuje proti JSON, který Apple
+publikuje pod každým slugem. Do dnes to nikdo nespustil proti dnešním
+pěti změnám, takže ta práce stála na citacích z plánu a ne na textu
+Apple.
+
+Ověřeno dnes na `https://developer.apple.com/tutorials/data/design/human-interface-guidelines/<slug>.json`,
+HTTP 200 na všech slugech. Všech pět citací je v Appleově JSON doslova
+verbatim:
+
+| slug | věta |
+| --- | --- |
+| buttons | "Don't assign the primary role to a button that performs a destructive action, even if that action is the most likely choice" |
+| toolbars | "Don't title windows with your app name" |
+| popovers | "Show one popover at a time" |
+| lists-and-tables | "Consider using alternating row colors in a multicolumn table" |
+| outline-views | "Retain people's expansion choices. If people expand various levels of an outline view to reach a specific item, store the state so you can display it again the next time." |
+
+**Tři místa, kde změna jde dál, než říká věta, nebo naopak. To jsou
+skutečné nálezy té kontroly, ne formulace.**
+
+1. **Položka 748.** Věta z `toolbars` spravuje názvy oken a pohledů.
+   `toolbars.json` neobsahuje jediný výskyt "accessib" a neříká nic o
+   popisování navigačního odkazu. Odstranění `aria-label="Papayai
+   overview"` je správné podle čtení plánu a podle D56, ale nestojí na
+   této větě HIG.
+
+2. **Položka 728.** `buttons.json` jmenuje destruktivní vzhled jako
+   systémovou červeň, neříká nic o obrysu proti výplni. A `alerts.json`
+   říká pravý opak toho, co změna implicitně předpokládala: "when people
+   deliberately choose a destructive action, such as Empty Trash, the
+   resulting alert doesn't apply the destructive style to the Empty Trash
+   button because the button performs the person's original intent", a
+   Return potvrzuje. Papayai vyžaduje ťuk a pak podržení, takže
+   destruktivní akce byla zvolena záměrně, a červeně podtíněný obrys
+   `pozor` na potvrzovacím tlačítku je přesně to, co má podle Apple
+   chybět. Část změny o primární roli je správná; zbývající červený
+   nádech je otevřená otázka pro vlastníka, ne dohodnutý bod.
+
+3. **Položka 759.** HIG chce stav uchovat "so you can display it again
+   the next time", tedy přes view změny a návraty, ne jen překreslení.
+   Dnešní Set v `preview/soucastky.js:1809` přežije překreslení a umře
+   při reloadu. Komentář tam to zdůvodňuje zákazem zapisovat obchodní
+   data na disk z AGENTS.md, ale stav rozbalení je stav pohledu, ne
+   obchodní data, takže to zdůvodnění nedrží. Uložení do localStorage
+   by větě vyhovělo a bylo by to nová kategorie lokálních dat, kterou
+   vlastník povolí nebo odmítne.
+
+**NEOVĚŘENÁ PLOCHA.** Dva plánové dokumenty nesou 51 odlišných citací
+HIG na 68 řádkových instancích, dnes jich bylo spot-checkováno 11 a
+všech 11 verbatim. Zbývajících 11 řádků je v plánu označeno "přijmout s
+výhradou". Z tohoto oddílu se nesmí číst "dodrženy všechny pokyny".
+
+**ČTYŘI ZASTARALÉ ODKAZY V PLÁNU.** Zapisuji je, protože právě ony jsou
+důvodem, proč si čtenář může myslet opak:
+
+| plán | tvrdí | je ve skutečnosti |
+| --- | --- | --- |
+| `docs/apple-plans/06-components.md:757` | `.zebra` na `preview/knihovna.css:1264` | na `:1288`; a plan tvrdí, že zebra je nepoužitá, kdežto `preview/crm-console.css:132` ji dnes používá |
+| `:767` | `.q-popover` na `preview/knihovna.css:2915-2944` | na `:3043-3070` |
+| `:759` | obsluha stromu na `preview/soucastky.js:1772` | na `:1798-1901` |

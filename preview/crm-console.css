@@ -98,11 +98,38 @@ body:is(.skin-den,.skin-noc) .crm-table th, body:is(.skin-den,.skin-noc) .crm-ta
 body:is(.skin-den,.skin-noc) .crm-table tbody tr:last-child td { border-bottom: 0; }
 body:is(.skin-den,.skin-noc) .crm-table th { font-weight: 600; background: var(--sk-studna); }
 /* Žárovkové řádky, stejný trik jako `.q-tabulka.zebra` v preview/knihovna.css:1288.
-   Obal maluje plochu seznamu, liché řádky berou stavový token --dotek, tedy
-   krytí, ne studnu z hlavičky, takže devět sloupců zůstává čitelných, kde oko
-   přechází na další jméno (backlog 757).
-   Buňky, ne řádek: `.crm-table` má border-collapse: separate. */
-body:is(.skin-den,.skin-noc) .crm-table tbody tr:nth-child(odd) td { background: var(--dotek); }
+   Obal maluje plochu seznamu, liché řádky berou krytí, ne studnu z hlavičky,
+   takže devět sloupců zůstává čitelných, kde oko přechází na další jméno
+   (backlog 757).
+   Buňky, ne řádek: `.crm-table` má border-collapse: separate.
+
+   PROČ NENÍ --dotek. Token má tří definice (:474 černá 0,04 ve Dni, :528
+   bílá 0,08 v Noci) a ta třetí vyhrává: u `body:is(.skin-den,.skin-noc)
+   .skin-noc` na skle na tmavém podkladu je --dotek černá 0,18
+   (preview/etalon.css:6957), kdežto ve Dni zůstává černá 0,04 (:474).
+   Naměřeno nad sestavenou appkou, SEO studio, hlavička dotazů, 9 sloupců,
+   1440, oba kůže, Playwright:
+     Den  --dotek rgba(0,0,0,0.04)   vykreslený pruh rgb(236,238,238) proti
+          sudému rgb(246,248,248), tedy 1,093:1
+     Noc  --dotek rgba(0,0,0,0.18)   vykreslený pruh rgb(30,44,44) proti
+          sudému rgb(38,54,55), tedy 1,147:1
+   Čtyřapůlkrát silnější krytí nedá čtyřapůlkrát silnější pruh, protože
+   podklad je tmavý. Hlavička se k porovnání nehodí: v premium vzhledu
+   nemá výplň vůbec, `preview/premium.css:192` ji shazuje na transparent
+   (blok :192-197, `background:transparent !important`, tedy proti
+   --sk-studna z :99). Hlavičku neodlišuje plocha, ale písmo, a plocha
+   hlavičky je stejná jako plocha sudého řádku.
+   Kůže nesmí jet různou silou, a proto tu bereme krytí z --ink, který je
+   v obou kůžích barva textu (`--ink: var(--neu-ink)` na
+   preview/etalon.css:450 a :511, tedy černá #16232b ve Dni ze
+   preview/neu.css:43 a světlá #e6f0f2 v Noci ze :62). Zápis je stejný
+   jako u ostatních stavových vrstev (preview/console.css:65 a 74), jen
+   tam jde o --neu-ink, který --ink jen aliasuje.
+   Naměřeno po změně, stejná brána: Den 1,082:1, Noc 1,096:1, tedy
+   souměr do setiny. Směr je opačný a to je v pořádku: ve Dni je pruh
+   rgb(237,239,240), tedy tmavší než sudý řádek, v Noci rgb(46,61,62),
+   tedy světlejší. V obou kůžích je pruh slabý a hlavičce se nepodobá. */
+body:is(.skin-den,.skin-noc) .crm-table tbody tr:nth-child(odd) td { background: color-mix(in srgb, var(--ink) 4%, transparent); }
 body:is(.skin-den,.skin-noc) .crm-table td { overflow-wrap: anywhere; }
 body:is(.skin-den,.skin-noc) .crm-client-grid .karta:not(.otevrena) { content-visibility:auto; contain:layout style paint; contain-intrinsic-size:0 176px; }
 body:is(.skin-den,.skin-noc) .crm-load-more { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:14px; margin-top:24px; padding-top:24px; border-top:1px solid var(--neu-table-border); color:var(--neu-ink-2); font-size:13px; line-height:20px; }
