@@ -3844,3 +3844,22 @@ opravu (výplň skla, plný podklad papíru, barva textu papíru) daly
 které brána měří: `preview/check.js` čte galerii (`nahled/index.html`),
 ne sestavenou appku. Příčina v ukázkovém vzorku reportu v galerii
 zůstává nezjištěná.
+
+### Grafy se v měření nevidí, 2. října 2026: změna vrácena
+
+Zkusil jsem minimalistické grafy přes tokeny: `--chart-label` z
+`--neu-ink-2` na 34 % inku, `--chart-grid` z 11 % na 6 %, `--chart-rule`
+z 20 % na 14 %. Měření na 80 snímcích dalo **průměr 0,00 %**.
+
+Důvod není v hodnotách. **Grafy se v galerii vykreslují prázdné.** Na
+snímku Přehledu je karta "Paid, October" prázdná, bez jediného sloupce,
+takže tokeny, kterými se kreslí, nemají na čem se ukázat. Měření
+snímků tedy grafy vůbec nesleduje.
+
+Podle pravidla dohodnutého na začátku této práce, tedy že změna s
+rozdílem pod 2 % se vrátí a necommituje, je tato vrácena.
+
+Co z toho plyne pro další práci: **grafy se tímto nástrojem ověřit
+nedají.** Buď se musí změřit na sestavené appce s daty, nebo se musí
+uvést nový způsob měření, který je ukáže. Dokud takový není, jakákoli
+změna grafů bude psaná naslepo a to je přesně to, co tahle vlna nechce.
