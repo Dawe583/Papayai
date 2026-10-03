@@ -224,6 +224,55 @@ function kontrastPodGlyfy(tus, bez, s) {
   };
 }
 
+/* PŘEPNUTÍ TUŠE JE PŘECHOD BARVY, NE OKAMŽITÝ STAV.
+
+   Skrytí tuše tu nebylo čekáním na čas, ale na to, aby barva dojela.
+   `.slot .nm` má v preview/etalon.css:4456
+   `transition: color var(--t-navrat, 0.25s) var(--ease)`, takže
+   `n.disabled = true` rozjede barvu a hned potom je snímek pořízen
+   uprostřed přechodu. Změřeno 3. října 2026 v živém Chromiu na
+   sestaveném index.html, 402 x 874, `skin-den`, DSF 2: po přepnutí
+   hlásí `getAnimations()` na všech čtyřech popiscích lišty čtyři
+   běžící CSSTransition a po dvou dalších rámcích stále.
+
+   NAMĚŘENO NA TÉŽ LIŠTĚ, DESET BĚHŮ BRÁNY NA BYTE SHODNÉM SESTAVENÍ:
+
+   1. Bez čekání. Druhý snímek je pořízen dřív, než stav vykreslí, takže
+      oba snímky ukazují totéž. Rozdíl mezi nimi byl 3 až 18 ze 255 na
+      kanál, kdežto skutečná tuš proti podkladu dělá 169 až 185. Ink se
+      ve druhém snímku neobjevila vůbec a `kontrastPodGlyfy` počítal ten
+      rozdíl jako glyfy: glyfů 377 až 689, ale poměr kolísal mezi 2,445
+      a 10,976 podle toho, kde zrovna ležel šum. Žádná barva se přitom
+      nezměnila, jen poloha šumu, a proto byl výsledek brány jiný
+      pokaždé.
+   2. Po dvou rámcích. Ink je ve druhém snímku (rozdíl 169 až 185), ale
+      přechod ještě běží, takže poměr u "Ctrl K" na stole skákal mezi
+      5,667 a 6,325.
+   3. Po tomto čekání, tedy až přechody doběhnou a jeden rámec se
+      vykreslí. Ve všech deseti bězích vyšlo u všech 26 výřezů (4 na
+      telefonu, 22 na stole) pořád stejné číslo, rozptyl nula, a hodnoty
+      souhlasily na čtyři desetinná místa s měřením bez této masky
+      (například popisky na liště v Dni 5,061 a 10,861 proti 10,976).
+
+   Laťka 4,5:1 se nemění, nemění se co se měří ani kde. Mění se jen to,
+   že snímek se pořídí v ustáleném stavu, ne v přechodu. */
+async function pockejNaBarvu(p) {
+  // Dva rámce, ne jeden: přechod vzniká až na dalším rámci a bez nich
+  // by `getAnimations()` nic nesplnilo a čekání by skončilo hned.
+  await p.evaluate(() => new Promise(res =>
+    requestAnimationFrame(() => requestAnimationFrame(() => res()))));
+  await p.evaluate(() => Promise.all(
+    [...document.querySelectorAll('[data-mereno]')]
+      .flatMap(el => el.getAnimations({ subtree: true }))
+      // Nekonečné animace se nedočkají, tady se přeskakují stejně jako
+      // v ostatních krocích tohoto souboru.
+      .filter(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)
+      .map(a => a.finished.catch(() => {}))));
+  // Ještě jeden vykreslený rámec, ať je na displeji konečný stav.
+  await p.evaluate(() => new Promise(res =>
+    requestAnimationFrame(() => requestAnimationFrame(() => res()))));
+}
+
 /* Změří všechen viditelný text, který leží na ploše s backdrop-filter,
    tedy na skle. Vrací seznam s nejnižším poměrem na položku.
 
@@ -338,14 +387,16 @@ async function zmerTextNaSkle(p, kde) {
   // Značka, podle níž se tag dá najít a uklidit, viz níže. addStyleTag
   // vrací ElementHandle, takže se značka píše přes něj, ne jako argument.
   await skryv.evaluate(n => n.setAttribute('data-vzhled-skryti', ''));
-  await p.waitForTimeout(120);
+  await pockejNaBarvu(p);
   const vysledky = [];
   for (const k of kusy) {
     const klip = { x: k.x, y: k.y, width: k.w, height: k.h };
     const bezTusi = dekodujPng(await p.screenshot({ clip: klip }));
     await skryv.evaluate(n => { n.disabled = true; });
+    await pockejNaBarvu(p);
     const sTusi = dekodujPng(await p.screenshot({ clip: klip }));
     await skryv.evaluate(n => { n.disabled = false; });
+    await pockejNaBarvu(p);
     const m = kontrastPodGlyfy(k.tus, bezTusi, sTusi);
     vysledky.push({ text: k.text, pomer: m.pomer, glyfu: m.glyfu, odstiny: m.odstiny });
   }
