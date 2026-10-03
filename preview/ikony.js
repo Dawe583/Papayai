@@ -90,8 +90,15 @@ window.Etalon = window.Etalon || {};
       '<rect x="2" y="4" width="20" height="16" rx="2"/>'
   };
 
+  /* data-krok nese dve ruzne veci: u .q-cislo je to velikost kroku cisla
+     (data-krok="1" znamená po jednom), u tlacitka .q-tym-volic je to
+     kolik lidi tlacitko ubere nebo prida. Bez :not(.q-cislo) se ciselnik
+     s krokem jedna spadal do druhe veci a nahrad() mu vymetl vsechny
+     deti a nechal v sobe jednu plusovou ikonu: ZMERENO v Chromiu nad
+     sestavenou appkou na scenari, kde ma paka Time off krok 1. */
   var VYBER = [
-    '[data-cislo-menis]', '[data-cislo-vic]', '[data-krok="-1"]', '[data-krok="1"]',
+    '[data-cislo-menis]', '[data-cislo-vic]',
+    '[data-krok="-1"]:not(.q-cislo)', '[data-krok="1"]:not(.q-cislo)',
     '.q-hlas-zavri', '.q-chip .smaz',
     'button[aria-label="Close"]', 'button[aria-label="Dismiss"]',
     'button[aria-label="Zavřít"]',
@@ -114,8 +121,8 @@ window.Etalon = window.Etalon || {};
   }
 
   function jmeno(el) {
-    if (el.matches('[data-cislo-menis],[data-krok="-1"]')) return 'minus';
-    if (el.matches('[data-cislo-vic],[data-krok="1"]')) return 'plus';
+    if (el.matches('[data-cislo-menis],[data-krok="-1"]:not(.q-cislo)')) return 'minus';
+    if (el.matches('[data-cislo-vic],[data-krok="1"]:not(.q-cislo)')) return 'plus';
     if (el.matches('button[aria-label="Delete expense"]')) return 'trash-2';
     if (el.matches('.q-psaci-pole-sponka > span')) return 'paperclip';
     if (el.matches('.q-hlas-zavri,.q-chip .smaz')) return 'x';

@@ -399,18 +399,47 @@ body:is(.skin-den,.skin-noc) :is([data-cislo-menis],[data-cislo-vic],.q-hlas-zav
   width:16px;
   height:16px;
 }
-/* Plna tlacitka nesou nejsilnejsi material a hranu, ne stin. Apple na
-   primarni akci dovoli barvu: "Apply color sparingly [...] reserve it
+/* Plná tlačítka nesou nejsilnější materiál a hranu, ne stín. Apple na
+   primární akci dovolí barvu: "Apply color sparingly [...] reserve it
    for elements that truly benefit from emphasis, such as status
-   indicators or primary actions" (HIG, color). Monochromaticky
-   dokument tedy nese svetlou desku na jedne ploche, coz je
-   --mat-thick, a pod ni --mat-label-1: mereno 13,23:1 ve dne a
-   14,96:1 v noci. Deska proti karte meri 1,04:1 ve dne a 1,02:1 v
-   noci, tedy stejny rád jako 1,03:1 a 1,06:1, ktere etalon.css:6920-6921
-   v repu uz meri pro plochu, ktera neni material. Densni vyjimka, ktera
-   denni plnou desku mela vlastni, odchazi s prechodem, protoze
-   --mat-thick neni bila plocha s cernou hranou, kterou bylo treba
-   v noci opravovat. */
+   indicators or primary actions" (HIG, color). Dokument tedy nese
+   desku na jedné ploše, což je --mat-thick, a pod ní --mat-label-1.
+   V obou kůžích je ten materiál průhledný, takže se podklad skládá z
+   vrstev, a pár se proto měří na hotových pixelech pod glyfy, ne na
+   dvou barevných hodnotách vedle sebe.
+
+   NAMĚŘENO 3. října 2026 nad sestaveným index.html, prázdné stavy
+   brány prazdno, kůže Den a Noc, telefon 402 na 874, mechanismus
+   check.js (kontrastPodGlyfy), bez masky brány:
+
+     Den  Connect GitHub   15,50:1   podklad rgb(252,252,253)
+     Den  Open Settings    15,60:1   podklad rgb(252,252,252)
+     Noc  Connect GitHub    4,23:1   podklad rgb(93,117,109)  L=0,1615
+     Noc  Open Settings     4,45:1   podklad rgb(91,114,107)  L=0,1532
+
+   Písmeno --mat-label-1 má v Noci L=0,8556, laťka 4,5:1 tedy žádá
+   podklad L<=0,15122 a obě desky leží o 0,0103 a o 0,0020 nad ní.
+   Proto hodnota 14,96:1, která tu byla psaná pro Noc, neplatí:
+   měřila desku položenou přímo na zem. Pod plným tlačítkem v Noci
+   leží ještě vrstvy: div.console-main nese gradient
+   rgba(198,235,214,0.22) až 0,14, prázdný stav .prazdno 0,14, teprve
+   tlačítko 0,22. Součet tří světlých vrstev je to, co se měří.
+   Opačný směr nepomůže: noční materiály jsou světlé tóny na tmavé
+   zemi, takže větší krytí dělá desku světlejší. Naměřeno při krytí
+   0,30 vychází 3,46:1 a 3,71:1, tedy horší.
+
+   CO Z TOHO VYPLÝVÁ. Číslo je volba vlastníka, ne oprava pravidla.
+   Jediná zbývající páka je krytí --mat-thick v Noci a to D55
+   (docs/rebuild/decisions.md) výslovně zmrazuje; mimo těchto tlačítek
+   ten token v Noci nese dialogy a plachty (neu.css:502), lištu docku
+   (surface.css:468), palec přepínače (neu.css:521) a dráhy grafů
+   (grafy.css:1559 a :2540). Víc krytí je špatný směr, méně mění
+   celou nocní paletu. Barva se proto nehádla.
+
+   Deska proti kartě měří 1,04:1 ve dni a 1,02:1 v noci, tedy stejný
+   řád jako 1,03:1 a 1,06:1, které etalon.css:6920-6921 už měří pro
+   plochu, která není materiál; ty dvě hodnoty z tohoto průchodu
+   znovu neměří. */
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.q-btn.plny,.q-btn.akcent,.pill.solid,.neu-btn-primary,.lg-btn-primary,.q-fab) {
   background:var(--mat-thick) !important;
   color:var(--mat-label-1) !important;

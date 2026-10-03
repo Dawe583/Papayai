@@ -199,52 +199,40 @@
   .s-scenarios .paka.nula .hod { color: var(--ink-3); }
   /* Jezdec bez stupnice. Prázdná kartotéka není chyba, ale hlava,
      kterou nejde nikam posunout, by lhala. */
-  .s-scenarios .paka.mrtva .q-jezdec-hlava,
-  .s-scenarios .paka.mrtva .q-jezdec-popis { display: none; }
-  /* POPISEK HODNOTY SE NA KONCÍCH DRÁHY ZASTAVÍ O JEJÍ HRANU.
-     Knihovna ho středí na hlavě (knihovna.css: left: var(--hodnota);
-     transform: translateX(-50%)), takže na nule vyjede polovinou své
-     šířky vlevo za začátek dráhy. Karta se ořezává (overflow: hidden,
-     viz odsazení pultu níž), takže se ta polovina neschová, ale uřízne.
-     Změřeno v Chromiu nad sestavenou appkou na 402, skin Den, všechny
-     čtyři páky na nule:
-
-       tělo karty     40 az 362      (karta 16 az 386, odsazení 24)
-       popisek "none"     20 az 60   tedy 20 bodů před hranou obsahu
-       popisek "nobody"   12 az 68   tedy 4 body UŘÍZNUTÉ hranou karty
-
-     Na 1440 sedí "nobody" přesně na vnější hraně karty (438), tedy
-     o vlas líp a pořád mimo obsah. Popisek se tím lepí na okraj plochy
-     a čte se jako štítek karty, ne jako hodnota pod hlavou jezdce.
-
-     Náhrada za translateX(-50%) je translateX(-1 krát --hodnota):
-     na nule vyjde nula, tedy levá hrana popisku na začátku dráhy, na
-     stu procentech minus sto procent, tedy pravá hrana na jejím konci,
-     a v půli přesně to, co dělá knihovna. Popisek tak nikdy neopustí
-     dráhu a přitom se s hlavou pohybuje spojitě. Cena je, že mimo
-     střed dráhy není popisek přesně nad hlavou: u padesátibodové
-     bubliny je odchylka nejvýš čtvrtina její šířky, tedy 12 bodů, což
-     je pod šířkou hlavy (20) a bublina zůstává čitelně u ní. */
-  .s-scenarios .paka .q-jezdec-popis {
-    transform: translateX(calc(-1 * var(--hodnota, 0%)));
-  }
+  .s-scenarios .paka.mrtva .q-jezdec-hlava { display: none; }
+  /* DOPLŇUJÍCÍ POLE A STEPPER. Apple, sliders, "Consider supplementing a
+     slider with a corresponding text field and stepper. ... Adding a
+     stepper provides a convenient way for people to increment in whole
+     values." Doplňující ovladač je .q-cislo z knihovny (minus, hodnota,
+     plus), stojí pod dráhou vpravo, aby se četl jako ovladač té páky a ne
+     jako bublina na hlavě. Vstup je z knihovny úzký na tři číslice, tedy
+     na cenu v desítkách; na penězích a týdnech se roztáhne na 96 bodů,
+     jinak by se v něm číslo schválno kroutilo. */
+  .s-scenarios .paka .q-cislo { margin: 0 0 var(--s2) auto; }
+  .s-scenarios .paka .q-cislo input { width: 96px; }
+  /* Páka Ztráta klienta pole nemá. Její stupnice není číselná řada, ale
+     seznam jmen, a Apple to přesně odmítá: "Especially when a slider
+     represents a wide range of values ... the ability to enter a specific
+     value in a text field." Do číselného pole by se muselo psát číslo,
+     které tu znamená index, a to by lhalo. */
 
   /* Tažení po jezdci nesmí rolovat plochu pod ním. */
   .s-scenarios .paka .q-jezdec { touch-action: none; }
   /* Zaostření drží celý jezdec, ne jeho hlava: šipky patří jednomu prvku
      a dva cíle tabulátoru na jedné páce by znamenaly dvě zastávky na
      jednu hodnotu. Prstenec se proto kreslí na hlavu, ale rozhoduje o něm
-     obal. Barva je --prstenec z knihovny, tedy táž modrá jako všude
-     jinde v appce. */
-  .s-scenarios .paka[tabindex]:focus-visible { outline: none; }
-  .s-scenarios .paka[tabindex]:focus-visible .q-jezdec-hlava {
+     obal. role="slider" leží na .q-jezdec, ne na .paka: děti slideru jsou
+     v ARIA představované, takže vstup a tlačítka stepperu uvnitř role
+     "slider" by čtečka neviděla. Barva je --prstenec z knihovny, tedy
+     táž modrá jako všude jinde v appce. */
+  .s-scenarios .q-jezdec[tabindex]:focus-visible { outline: none; }
+  .s-scenarios .q-jezdec[tabindex]:focus-visible .q-jezdec-hlava {
     box-shadow: 0 0 0 var(--w-m) var(--prstenec), var(--e-1);
   }
   /* Pod prstem hlava přestane dohánět: při tažení má sedět pod prstem,
      ne za ním. */
   .s-scenarios .paka.tahne .q-jezdec-hlava,
-  .s-scenarios .paka.tahne .q-jezdec-dil,
-  .s-scenarios .paka.tahne .q-jezdec-popis { transition: none; }
+  .s-scenarios .paka.tahne .q-jezdec-dil { transition: none; }
 
   /* Spodní skupina drží dole u palce. Když varování narostou, ubere se
      vzduch nad ní, ne poloha pák: ovladač, který uskakuje podle toho,
@@ -435,16 +423,15 @@
              podle počtu možností. -->
         <div class="q-karta pult">
           <div class="q-karta-telo">
-          <div class="paka" data-paka="zakazka" role="slider" tabindex="0"
-               style="--hodnota: 67%"
-               aria-label="I take a job" aria-valuemin="0" aria-valuemax="300000"
-               aria-valuenow="200000" aria-valuetext="200,000 Kč">
+          <div class="paka" data-paka="zakazka">
             <div class="hlava">
-              <span class="lbl">Job</span>
+              <label class="lbl" for="paka-zakazka">Job</label>
               <span class="hod">200,000 Kč</span>
             </div>
-            <div class="q-jezdec">
-              <span class="q-jezdec-popis">200,000</span>
+            <div class="q-jezdec" role="slider" tabindex="0"
+                 style="--hodnota: 67%"
+                 aria-label="I take a job" aria-valuemin="0" aria-valuemax="300000"
+                 aria-valuenow="200000" aria-valuetext="200,000 Kč">
               <div class="q-jezdec-draha">
                 <i class="q-jezdec-dil"></i>
                 <i class="q-jezdec-ryska" style="left: 0%"></i>
@@ -455,17 +442,21 @@
               </div>
               <i class="q-jezdec-hlava"></i>
             </div>
+            <div class="q-cislo" data-cislo data-min="0" data-max="300000" data-krok="5000">
+              <button type="button" data-cislo-menis aria-label="One step less">-</button>
+              <input id="paka-zakazka" type="text" inputmode="numeric" value="200000">
+              <button type="button" data-cislo-vic aria-label="One step more">+</button>
+            </div>
           </div>
-          <div class="paka nula" data-paka="klient" role="slider" tabindex="0"
-               style="--hodnota: 0%"
-               aria-label="I lose a client" aria-valuemin="0" aria-valuemax="3"
-               aria-valuenow="0" aria-valuetext="nobody">
+          <div class="paka nula" data-paka="klient">
             <div class="hlava">
               <span class="lbl">Client lost</span>
               <span class="hod">nobody</span>
             </div>
-            <div class="q-jezdec">
-              <span class="q-jezdec-popis">nobody</span>
+            <div class="q-jezdec" role="slider" tabindex="0"
+                 style="--hodnota: 0%"
+                 aria-label="I lose a client" aria-valuemin="0" aria-valuemax="3"
+                 aria-valuenow="0" aria-valuetext="nobody">
               <div class="q-jezdec-draha">
                 <i class="q-jezdec-dil"></i>
                 <i class="q-jezdec-ryska" style="left: 0%"></i>
@@ -477,16 +468,15 @@
               <i class="q-jezdec-hlava"></i>
             </div>
           </div>
-          <div class="paka" data-paka="pausal" role="slider" tabindex="0"
-               style="--hodnota: 40%"
-               aria-label="I sign a retainer" aria-valuemin="0" aria-valuemax="30000"
-               aria-valuenow="12000" aria-valuetext="12,000 Kč">
+          <div class="paka" data-paka="pausal">
             <div class="hlava">
-              <span class="lbl">Monthly retainer</span>
+              <label class="lbl" for="paka-pausal">Monthly retainer</label>
               <span class="hod">12,000 Kč</span>
             </div>
-            <div class="q-jezdec">
-              <span class="q-jezdec-popis">12,000</span>
+            <div class="q-jezdec" role="slider" tabindex="0"
+                 style="--hodnota: 40%"
+                 aria-label="I sign a retainer" aria-valuemin="0" aria-valuemax="30000"
+                 aria-valuenow="12000" aria-valuetext="12,000 Kč">
               <div class="q-jezdec-draha">
                 <i class="q-jezdec-dil"></i>
                 <i class="q-jezdec-ryska" style="left: 0%"></i>
@@ -497,17 +487,21 @@
               </div>
               <i class="q-jezdec-hlava"></i>
             </div>
+            <div class="q-cislo" data-cislo data-min="0" data-max="30000" data-krok="1000">
+              <button type="button" data-cislo-menis aria-label="One step less">-</button>
+              <input id="paka-pausal" type="text" inputmode="numeric" value="12000">
+              <button type="button" data-cislo-vic aria-label="One step more">+</button>
+            </div>
           </div>
-          <div class="paka nula" data-paka="volno" role="slider" tabindex="0"
-               style="--hodnota: 0%"
-               aria-label="I take time off" aria-valuemin="0" aria-valuemax="8"
-               aria-valuenow="0" aria-valuetext="none">
+          <div class="paka nula" data-paka="volno">
             <div class="hlava">
-              <span class="lbl">Time off</span>
+              <label class="lbl" for="paka-volno">Time off</label>
               <span class="hod">none</span>
             </div>
-            <div class="q-jezdec">
-              <span class="q-jezdec-popis">none</span>
+            <div class="q-jezdec" role="slider" tabindex="0"
+                 style="--hodnota: 0%"
+                 aria-label="I take time off" aria-valuemin="0" aria-valuemax="8"
+                 aria-valuenow="0" aria-valuetext="none">
               <div class="q-jezdec-draha">
                 <i class="q-jezdec-dil"></i>
                 <i class="q-jezdec-ryska" style="left: 0%"></i>
@@ -518,8 +512,13 @@
               </div>
               <i class="q-jezdec-hlava"></i>
             </div>
+            <div class="q-cislo" data-cislo data-min="0" data-max="8" data-krok="1">
+              <button type="button" data-cislo-menis aria-label="One step less">-</button>
+              <input id="paka-volno" type="text" inputmode="numeric" value="0">
+              <button type="button" data-cislo-vic aria-label="One step more">+</button>
+            </div>
           </div>
-          </div>
+        </div>
         </div>
 
         <!-- Scénář nesmí být slepá ulička. Cesta ven je rytý řádek,

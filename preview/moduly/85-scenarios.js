@@ -598,35 +598,71 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     draha.insertAdjacentHTML('beforeend', kod);
   }
 
+  /** Dráha jedné páky. role="slider", tabindex a --hodnota stojí na
+      .q-jezdec, ne na .paka: role slideru má v ARIA děti představované,
+      takže vstup a tlačítka doplňujícího pole by uvnitř .paky zmizela
+      čtečce. .paka zůstává řádkem, pozná se podle data-paka a hledají
+      ji i pointerová obsluha a preview/pohyb.js. */
+  function jezdec(radek) {
+    return radek ? radek.querySelector('.q-jezdec') : null;
+  }
+
+  /** Hodnota do doplňujícího pole a do jeho stepperu. Apple, sliders,
+      "Consider supplementing a slider with a corresponding text field and
+      stepper." .q-cislo z knihovny nesla vstup a dvě krajní tlačítka;
+      cisloKrok() v preview/soucastky.js je obsluhuje samo, ale své meze
+      si přečte jednou při navázání a na kreslení pultu se jich nedotkne.
+      Proto se sem propisují z PAKY a stejnými čísly se zhasínají krajní
+      tlačítka na krajích stupnice: jinak by plus na maximu zůstalo
+      zapnuté a mrtvé. Do vstupu se píše číslo bez oddělovače a bez
+      jednotky, protože do pole se píše hodnota, kterou jde přečíst znovu
+      a opsat. Hodnota mimo stupnici se v poli ukáže ta, která se opravdu
+      uložila, protože kreslí() ji srovná na krok z PAKY a pak ji zapíše
+      zpět. */
+  function kresliPole(radek, p, v, text) {
+    var pole = radek.querySelector('.q-cislo');
+    if (!pole) return;
+    var vstup = pole.querySelector('input');
+    if (!vstup) return;
+    pole.setAttribute('data-min', String(p.min));
+    pole.setAttribute('data-max', String(p.max));
+    pole.setAttribute('data-krok', String(p.krok));
+    var psany = String(v);
+    if (vstup.value !== psany) vstup.value = psany;
+    vstup.setAttribute('aria-valuenow', psany);
+    vstup.setAttribute('aria-valuetext', text);
+    var menis = pole.querySelector('[data-cislo-menis]');
+    var vic = pole.querySelector('[data-cislo-vic]');
+    if (menis) menis.disabled = v <= p.min;
+    if (vic) vic.disabled = v >= p.max;
+  }
+
   function kresliPaky(el, s) {
     PAKY.forEach(function (p) {
       var radek = el.querySelector('[data-paka="' + p.klic + '"]');
-      if (!radek) return;
+      var draha = jezdec(radek);
+      if (!draha) return;
 
       var vb = volby(p);
       var v = srovnej(p, s[p.klic], vb);
       s[p.klic] = v;
 
-      // Poloha se zapisuje na obal páky, ne na díl a hlavu zvlášť: vlastní
-      // vlastnost se dědí, takže si ji dráha, díl i hlava vezmou samy.
-      // Do 20. srpna to byly dvě vlastnosti (--p pro hlavici, --b pro
+      // Poloha se zapisuje na dráhu jezdce, ne na díl a hlavu zvlášť:
+      // vlastní vlastnost se dědí, takže si ji dráha, díl i hlava vezmou
+      // samy. Do 20. srpna to byly dvě vlastnosti (--p pro hlavici, --b pro
       // náplň) a musely se zapisovat obě, protože náplň uměla růst i doleva
       // kvůli páce Zdražení; ta odešla a s ní i druhá proměnná.
       var x = poloha(p, v, vb);
-      radek.style.setProperty('--hodnota', Math.round(x * 1000) / 10 + '%');
-      rysky(radek.querySelector('.q-jezdec-draha'), vb ? vb.length : 5);
+      draha.style.setProperty('--hodnota', Math.round(x * 1000) / 10 + '%');
+      rysky(draha.querySelector('.q-jezdec-draha'), vb ? vb.length : 5);
 
       var text = slovy(p, v, vb);
       var hod = radek.querySelector('.hod');
       if (hod && hod.textContent !== text) hod.textContent = text;
-      // Popisek nad hlavou nese hodnotu bez jednotky: jednotku říká řádek
-      // nad dráhou a na 402 bodech by se popisek s ní zalomil. Strhává se
-      // anglická jednotka (weeks, Kč zůstává podle glosáře), ne česká:
-      // po překladu by starý regex na týdny nedosáhl a popisek by opakoval
-      // to, co stojí o pár bodů vedle.
-      var pop = radek.querySelector('.q-jezdec-popis');
-      var krat = String(text).replace(/\s*(Kč|weeks?)\s*$/, '');
-      if (pop && pop.textContent !== krat) pop.textContent = krat;
+      // Doplňující pole má jen číselnou stupnici. U výběru klienta je
+      // stupnicí seznam jmen a psaním čísla by se do něj muselo psát
+      // pořadí, což je jiné číslo než to, co stojí na páce.
+      if (!vb) kresliPole(radek, p, v, text);
 
       // Páka na nule nekřičí. Kdyby měla plnou tuš pořád, vypadal by
       // pult, že jsou zatažené všechny čtyři.
@@ -635,10 +671,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // kterou nejde nikam posunout, by lhala.
       radek.classList.toggle('mrtva', !!vb && vb.length < 2);
 
-      radek.setAttribute('aria-valuemin', vb ? 0 : p.min);
-      radek.setAttribute('aria-valuemax', vb ? Math.max(0, vb.length - 1) : p.max);
-      radek.setAttribute('aria-valuenow', vb ? indexVolby(vb, v) : v);
-      radek.setAttribute('aria-valuetext', text);
+      draha.setAttribute('aria-valuemin', vb ? 0 : p.min);
+      draha.setAttribute('aria-valuemax', vb ? Math.max(0, vb.length - 1) : p.max);
+      draha.setAttribute('aria-valuenow', vb ? indexVolby(vb, v) : v);
+      draha.setAttribute('aria-valuetext', text);
     });
   }
 
@@ -684,6 +720,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var poslX = 0, poslCas = 0, rychlost = 0;
 
     pult.addEventListener('pointerdown', function (e) {
+      // Doplňující pole a stepper leží v .paky, ale ne na dráze. Klik na
+      // tlačítko nesmí jet jako tah, jinak by jedno stisknutí minusu
+      // posunulo hlavici pod prstem a krok z toho nevznikl.
+      if (e.target.closest('.q-cislo')) return;
       var radek = e.target.closest('[data-paka]');
       if (!radek || radek.classList.contains('mrtva')) return;
       vede = radek;
@@ -693,10 +733,30 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       el.__tazeno = Date.now();
       radek.classList.add('tahne');
       // Páka pod prstem je zároveň ta, na kterou míří šipky. Bez tohohle
-      // by se muselo napřed tabovat na to, na co už člověk sáhl.
-      radek.focus();
+      // by se muselo napřed tabovat na to, na co už člověk sáhl. Zaostřuje
+      // se dráha, protože role="slider" a tabindex stojí na .q-jezdec.
+      var cil = jezdec(radek);
+      if (cil) cil.focus();
       try { radek.setPointerCapture(e.pointerId); } catch (chyba) {}
       tahni(e);
+    });
+
+    /* DOPLŇUJÍCÍ POLE A STEPPER. Apple, sliders: "Consider supplementing a
+       slider with a corresponding text field and stepper." Posluchač sedí
+       na pultu, ne na poli, a tím pořadím: událost nejdřív doběhne na
+       samotný vstup, kde cisloKrok() z preview/soucastky.js srazí psanou
+       hodnotu na svůj krok a teprve pak se doběhne sem. Tady už je ve
+       vstupu číslo, jaké se opravdu uloží. */
+    pult.addEventListener('change', function (e) {
+      if (!e.target.closest || !e.target.closest('.q-cislo')) return;
+      var vstup = e.target.closest('.q-cislo').querySelector('input');
+      var radek = e.target.closest('[data-paka]');
+      if (!vstup || !radek) return;
+      var p = pakaPodle(radek.dataset.paka);
+      if (!p || volby(p)) return;
+      var hodnota = Number(vstup.value);
+      if (!isFinite(hodnota)) return;
+      nastav(el, radek, hodnota);
     });
 
     pult.addEventListener('pointermove', function (e) {
@@ -763,8 +823,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Šipky po stupnici, Home a End na kraje. Appka si šipkami přepíná
       moduly, takže se z páky nesmí pustit dál: na ovladači znamenají
-      krok, ne skok jinam. */
+      krok, ne skok jinam. Z doplňujícího pole se nesmí pustit vůbec:
+      šipka má v poli posunout kurzor a vlastní krok má na sobě ten
+      spinbutton, který tam cisloKrok() z preview/soucastky.js drží. */
   function klavesa(el, e) {
+    if (e.target && e.target.closest && e.target.closest('.q-cislo')) return;
     var radek = e.target && e.target.closest ? e.target.closest('[data-paka]') : null;
     if (!radek || radek.classList.contains('mrtva')) return;
     var p = pakaPodle(radek.dataset.paka);

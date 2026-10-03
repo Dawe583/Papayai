@@ -67,7 +67,45 @@ body.app:is(.skin-den,.skin-noc) .view > .screen > .dock {
   background:var(--neu-face) !important; box-shadow:var(--neu-float) !important; color:var(--neu-ink);
 }
 body.app:is(.skin-den,.skin-noc) .view > .screen > .dock .q-ucet-spoust.q-karta { background:var(--neu-face) !important; color:var(--neu-ink); }
-body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on .nm { color:var(--neu-focus); }
+/* DOSEDLÁ POLOŽKA VERTIKÁLNÍHO BOKU BERE NEJSILNĚJŠÍ NEUTRÁLNÍ INK, NE AKCENT.
+   Brána vzhled (preview/vzhled-test.js, krok zmerTextNaSkle) padala na
+   popisku "Overview" na stole v kůži Den: 3,8985:1 proti vykreslenému
+   podkladu #bfced2 (L=0,5987). Laťka Apple pro text do 17 bodů je 4,5:1
+   a písmo .bok-p .nm je 13 bodů, tedy --t5 (viz řádek pod ním).
+
+   MĚŘENO 3. října 2026 nad sestaveným index.html, kůž Den, 1400x900,
+   DSF 2, s rovnou cestou vrstev od popisku dolů, hodnoty z výpočetního
+   stylu:
+
+     span.nm              tuš #0b6a74 (--neu-focus), podklad průhledný
+     button.bok-p.on      výplň color-mix(--neu-ink 14%), tedy
+                          rgba(22,35,43,0.14)
+     nav.slots, div.bok   průhledné
+     div.dock             sklo rgba(198,224,232,0.55) a backdrop-filter
+                          blur(34px) saturate(1.6)
+     div.screen.s-prehled rgba(255,255,255,0.10)
+     body                 gradienty, barva rgba(255,255,255,0.10)
+     html                 #eef2f3
+
+   POČTY. --neu-focus #0b6a74 má L=0,1164, vykreslený podklad L=0,5987,
+   tedy (0,6487)/(0,1664) = 3,8985:1. Laťka by tady vyžadovala podklad
+   L>=0,6988, a to je směrem VEN z barvy, ne do ní: výplň řádku podklad
+   zvedne z #dae9ed (L=0,7930) na #bfced2 (L=0,5987). Opačný směr nepomůže,
+   jen zhorší, protože denní materiály jsou světlé tóny na světlé zemi.
+
+   PROČ --neu-ink A NE --neu-focus. Dosedlá položka má nosiče tři: výplň
+   řádku, barvu popisku a znak, který bere currentColor z řádku (řádek
+   níže s `stroke:currentColor`). Výplň 14 % je nosič barvy NENÍ, takže po
+   odebrání akcentu z popisku zůstává výplň, která je poznačky bez barvy,
+   a znak se nedívně nezmění. Obracená varianta, akcent a žádná deska, by
+   nesla stav pouze barvou, což HIG v kontrastu nedovoluje. --neu-ink dává
+   na tomhle podkladu 9,9086:1 a v Noci #e6f0f2 na #29363a 10,57:1, tedy
+   v obou kůžích nad laťkou s rezervou.
+
+   CO SE NEMĚNÍ. Laťka 4,5:1, co se měří, kde se měří, krytí výplně řádku,
+   token --neu-focus sám o sobě a čtyři materiály --mat-*, které D55
+   (docs/rebuild/decisions.md) výslovně zmrazuje. */
+body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on .nm { color:var(--neu-ink); }
 body:is(.skin-den,.skin-noc) .dock .slot { color:var(--neu-ink); }
 body:is(.skin-den,.skin-noc) .dock .slot .nm { color:inherit; }
 body:is(.skin-den,.skin-noc) .dock :is(.slot.on,.slot[aria-current="page"]) {
@@ -386,8 +424,9 @@ body:is(.skin-den,.skin-noc) .phone-slot .dock .hole { width:64px; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p { display:flex; flex-direction:row; justify-content:flex-start; align-items:center; gap:10px; min-width:0; width:100%; height:46px; min-height:46px; margin:0; padding:0 8px; border:0; border-radius:10px; color:var(--neu-ink-2); background:transparent !important; box-shadow:none !important; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p svg { width:20px; height:20px; flex:none; color:inherit; stroke:currentColor; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p .nm { font-size:var(--t5); line-height:var(--t5-lh); letter-spacing:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; font-weight:550; }
+  /* Tady se řídí i znak, který bere currentColor z řádku (řádek 425). */
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on,
-  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p[aria-current="page"] { color:var(--neu-focus); background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; box-shadow:none !important; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p[aria-current="page"] { color:var(--neu-ink); background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; box-shadow:none !important; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
   /* SLOUPEC OBSAHU JE OMEZENY A VYSTREDENY, OKRAJ SI Z NEJ OVDOCI.
      Pred timto padem plocha nesla 28/40/32 a od 900 do 1279 jinou sadu
