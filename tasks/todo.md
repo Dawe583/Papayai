@@ -3944,3 +3944,50 @@ ale je malá.
 
 Buď se pravidlo zúží na obrazovky, kterých se změna dotýká, nebo se
 zruší. **Zatím je dodrženo doslova, tedy vráceno.**
+
+### Pozadí obrazovky bylo natvrdo v staré paletě, 2. října 2026
+
+**OPRAVA ČÍSLA, KTERÉ JSEM PŘEDEPSAL.** V předchozích zápisech uvádím
+průměr **52,59 %**. To je nepravdivé: měřeno proti mezilehlému základu,
+který už obsahoval část dnešní práce. **Proti skutečnému základu,
+tjeba stavu před redesignem s daty, vychází průměr 33,12 %** a pod
+limitem 2 % zůstávají 4 ze 80, stejné čtyři snímky
+(`uvod-den` 0,98, `klienti-den` 1,06, `prihlaseni-den` 1,18,
+`zapis-den` 1,63).
+
+**PRAVÁ VADA.** `preview/neu.css:254-255` měl pozadí obrazovky zapsané
+natvrdo a s `!important`: starou modrošedou `#d5dbe2` v Dni a
+`#202832` v Noci. Paleta z 2. října na obrazovku vůbec nedostala.
+Naměřeno na obou dokumentech před opravou: sestavená appka i galerie
+vracely `.screen` s těmito starými hodnotami.
+
+**PROČ TO ZNIČILO DVĚ BRÁNY.** Brána `check` čte galerii
+(`preview/check.js:121` čte `nahled/index.html`), takže měřila
+obrazovku ve staré paletě. A můj vlastní kontrastní pokus na papíru
+reportu dělal bajtově stejné 2,41:1 třikrát po sobě, protože jsem
+upravoval halu nad plochou, která vlastně neměnila barvu podkladu.
+Po opravě pozadí se nález pohnul na **2,59:1**, tedy brána už vidí
+novou paletu.
+
+**DRUHÁ VADA, MOJE.** `preview/surface.css:734` přepisuje `--neu-bg` na
+`var(--mat-ultrathin)` v těle, které má třídu `app`. Noční
+`--mat-ultrathin` jsem v této vlně nastavil na limetkové
+`rgba(198,235,214,0.05)`, takže pozadí aplikace v Noci bylo
+průhledně limetkové místo tmavého. Naměřeno před opravou:
+`--neu-bg` vracelo `rgba(198,235,214,0.05)`. Vráceno na tmavý odstín
+`rgba(4,20,24,0.10)`, zploštění 0,14 na 0,10 zůstalo.
+
+**CO Z TOHO PLYNE PRO DALŠÍ PRÁCI.** Oba dokumenty se nesmějí lišit
+v tom, jakou plochu mají na obrazovce. Dnes se lišily, protože přepis
+v `surface.css` je na `body.app` a galerie tuto třídu nemá. Každé měření
+nad `index.html` a každé měření brán nad `nahled/index.html` tak
+popisují dvě různé aplikace. To je věc, kterou je potřeba spravit,
+než se dá věřit jakémukoli měření.
+
+**NEUZAVŘENO.** `check` má dva nálezy pod `prefers-contrast: more`,
+`div.papir` a `div.text` na Reportu, 2,59:1. Sonda na galerii ukázala,
+že text je `rgb(230,240,242)` tedy `--mat-label-1` správně, podklad
+obrazovky je správně `#0e1a1f`, ale samotný papír nese
+`rgba(198,235,214,0.12)`, tedy `--mat-regular`, a můj zápis
+`background: var(--material-plna)` v `preview/etalon.css` ho
+nepřebil. Příčina, proč jej nepřebírá, nebyla zjištěna.

@@ -316,7 +316,16 @@ body.skin-noc {
 
      Laťka 1,05:1 je v noci už dnes překročená i při nejtenčím
      materiálu, a to je vysledek, ne volba (viz komentář nad). */
-  --mat-ultrathin: rgba(198, 235, 214, 0.05);
+
+  /* PRVNI Z NECH JDE JINAK NEŽ OSTATNI TRI, 2. října 2026. Tento token
+     slouží dvěma věcem najednou: je materiálem Č. 1 a zároveň jím
+     `preview/surface.css:734` nahrazuje země celé aplikace v těle s
+     třídou `app`. Proto musí být tmavý. Ostatní tři bary jsou
+     limetkové odstíny a zemí se nestávají. Zploštění zůstává na všech
+     čtyřech, jen barva u nejtenčího je tmavá. Naměřeno: před zásahem
+     `--neu-bg` v Noci vracelo `rgba(198,235,214,0.05)`, tedy
+     průhlednou limetkovou plochu místo pozadí. */
+  --mat-ultrathin: rgba(4, 20, 24, 0.10);
   --mat-thin: rgba(198, 235, 214, 0.09);
   --mat-regular: rgba(198, 235, 214, 0.14);
   --mat-thick: rgba(198, 235, 214, 0.22);

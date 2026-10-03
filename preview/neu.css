@@ -249,10 +249,20 @@ html body.skin-den, html body.skin-noc {
    MATERIÁL NEMÁ NAD ČÍM PROPOUŠTĚT, A TO PLATÍ JAKO MATERIÁL, NE JAKO
    VÝPLŇ. Obrazovka je podkladová vrstva, ne součástka nad jinou
    součástkou, a tedy má tón. Klad je barva země, kterou už kůže plochy
-   měla (`preview/neu.css:19` a `:30`) a kterou má dnes `:root` v
-   `preview/surface.css`. */
-body:is(.skin-den,.skin-noc) .screen { background:#d5dbe2 !important; color:var(--neu-ink); }
-body:is(.skin-den,.skin-noc).skin-noc .screen { background:#202832 !important; }
+   měla (`preview/neu.css:19` a `:30`).
+/* POZADÍ OBRAZOVKY BYLO NATVRDO A PALETA HO MINULA, 2. října 2026.
+   Zde stála stará modrošedá `#d5dbe2` v Dni a `#202832` v Noci,
+   psaná přímo a ne přes token. Naměřeno na sestavené appce i na
+   galerii: `.screen` vracelo právě tyhle hodnoty. To znamená, že
+   brána `check`, která čte galerii, měřila obrazovku ve staré paletě
+   a vůbec nezachytila, že paleta je nová. Paleta z 2. října se na
+   obrazovku vůbec nedostala.
+
+   Proto je tu teď jen odkaz na token a žádný vlastní barevný zápis.
+   `--neu-bg` obě kůže už nese (`preview/neu.css:42` a `:55`), takže
+   se příští paleta na této větě projeví sama. */
+body:is(.skin-den,.skin-noc) .screen { background:var(--neu-bg) !important; color:var(--neu-ink); }
+body:is(.skin-den,.skin-noc).skin-noc .screen { background:var(--neu-bg) !important; }
 /* Karta, plocha a studna nesou standardni material a hranu misto
    --neu-face a --neu-out. Hodnoty kryti a hrany jsou merene v
    design-system.css.
