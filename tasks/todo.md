@@ -4085,3 +4085,26 @@ Zkoušel jsem na papíru výplň skla, pak plný podklad, pak barvu textu,
 pokaždé v `etalon.css`. Ani jednou jsem nešel ověřit, kdo to pravidlo
 vlastní a v jakém pořadí se soubory skládají. Kdybych to udělal
 dřív, jeden pokus by stačil.
+
+### Úklid 2. října 2026: 21 MB na 1,0 MB
+
+Smazáno, protože je to všechno znovu vytvořitelné a nikdo to nečte:
+
+| co | velikost | proč |
+| --- | --- | --- |
+| `scratchpad/prime-design-nav/` | 1,4 MB | snímky, je v `.gitignore:87` |
+| `scratchpad/plan-1.0.1/design/pilot/` | 19 MB | výstup brány `pipeline`, `.gitignore:86` |
+| `preview/__pycache__` | 188 K | cache Pythonu, `.gitignore:2` |
+| dočasné snímky a logy v `/tmp` | — | pracovní plocha této vlny |
+
+`scratchpad/brany-batch/` zůstává: je to záznam posledního běhu bran.
+`plan-1.0.1/{root,design,operations,functions}` a `plan-1.0.2` zůstávají,
+protože je citují `docs/rebuild/1.0.1-*.md` a `tasks/plan-1.0.2.md`.
+
+Předání poradce v `scratchpad/*.md` už v repu nejsou, smazána byla
+na začátku dne a jejich obsah je rozhodnutý v D55, D56, D57 a D58.
+
+Cizí soubory vyňaty z vlastního commitu: `preview/spolehlivost.css`
+a `docs/rebuild/data-reliability.md` se dostaly do commitu s paletou
+omylem, když jsem použil `git add -A -- docs preview`. Vráceny do
+stavu necommitovaného, aby o nich rozhodl vlastník.
