@@ -4272,3 +4272,36 @@ nová červená.
 **PROČ TO STOJÍ ZA ZÁPIS.** Měření snímků tuhle změnu téměř nevidí a
 přesto je správná: leží na cestě k jednotlivým obrazovkám, kde je
 každý snímek malý.
+
+### Panel CRM ztratil svou plochu, 2. října 2026: 33,46 % na 35,30 %
+
+`.crm-panel` v `preview/crm-console.css` nesla
+`background: var(--sk-plocha)`. **Ten token je záměrně resetovaný na
+`none`** (`preview/surface.css:607`), protože obsahová vrstva sklem
+nekreslí. Panel tedy měl pravidlo, které mu plochu nedávalo, a zůstal
+průhledný.
+
+**Naměřeno na živé appce na Klientech při 402 bodech:** `crm-workspace`
+zabírá 376 259 bodů, tedy **43 % plochy obrazovky**, a `crm-panel`
+166 299 bodů, tedy **19 %**. Obojí s `rgba(0, 0, 0, 0)`. Je to největší
+plocha bez podkladu v celé obrazovce.
+
+Panel je obsahová vrstva, takže patří na standardní materiál. Je
+`--mat-regular`, tedy přesně to, co obsahová vrstva nosí jinde a co je
+v materiálovém slovníku brány `material`. **Žádná nová barva nevznikla.**
+Stín a obrys jdou z `--neu-out` a `--mat-separator`, protože `--sk-1`
+jako stín byl také zresetovaný.
+
+**DRUHÁ INSTANCE MEZERY MIMO ŽEBŘÍK.** `.crm-workspace` nesla
+`gap: 28px`, stejně jako `.console-layout`. Opraveno na `var(--s3)`.
+
+**MĚŘENÍ.** Proti skutečnému základu, snímky s daty, 40 obrazovek,
+obě kůže: **průměr 33,46 % na 35,30 %**. `zapis-den` překročil hranici
+2 % (1,63 na 3,91), `klienti-den` vyšplhal z 1,06 na 1,62.
+
+**BRÁNY.** `pipeline`, `check`, `soucastky`, `material`, `prominence`
+všechny zelené. `prazdno` má stále tytéž tři známé nálezy, beze změny
+počtu (3 chyby, 38 nerozhodnutých, 74 stavů, 30 kontrastů).
+
+**ZŮSTÁVAJÍ POD LIMITEM.** `uvod-den` 0,98, `prihlaseni-den` 1,18,
+`klienti-den` 1,62.

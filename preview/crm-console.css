@@ -11,9 +11,27 @@ body:is(.skin-den,.skin-noc) .crm-heading { display: flex; align-items: end; jus
 body:is(.skin-den,.skin-noc) .crm-heading h1 { font-size: clamp(32px, 3.5vw, 54px); letter-spacing: -0.045em; line-height: 1.4; margin: 0 0 12px; font-weight: 650; }
 body:is(.skin-den,.skin-noc) .crm-heading p { margin: 0; max-width: 66ch; line-height: 1.6; }
 body:is(.skin-den,.skin-noc) .crm-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-body:is(.skin-den,.skin-noc) .crm-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 0.36fr); align-items: start; gap: 28px; }
+/* Druhá instance mezery mimo žebřík, 2. října 2026. Stejná jako v
+   `.console-layout`: 28 bodů nesedí na 8 / 16 / 24 / 40 / 48 / 72.
+   Je to `--s3`. */
+body:is(.skin-den,.skin-noc) .crm-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 0.36fr); align-items: start; gap: var(--s3); }
 body:is(.skin-den,.skin-noc) .crm-rail { display: grid; gap: 24px; min-width: 0; align-content: start; }
-body:is(.skin-den,.skin-noc) .crm-panel { --crm-panel-padding: 28px; padding: var(--crm-panel-padding); min-width: 0; border-radius: var(--r-l, 26px); background: var(--sk-plocha); box-shadow: var(--sk-1) !important; border: 1px solid var(--neu-table-border); overflow-wrap: anywhere; }
+/* PANEL CRM ZTRATIL SVOU PLOCHU, 2. října 2026. `.crm-panel` měl
+   `background: var(--sk-plocha)`, ale `--sk-plocha` je záměrně
+   resetovaný na `none` (`preview/surface.css:607`), protože obsahová
+   vrstva nemá kreslit sklem. Panel tak zůstal průhledný.
+
+   Naměřeno na živé appce na obrazovce Klienti při 402 bodech:
+   `crm-workspace` zabírá 376 259 bodů (43 % plochy obrazovky) a
+   `crm-panel` 166 299 bodů (19 %), obojí s `background:
+   rgba(0, 0, 0, 0)`. To je nejvyšší jediná plocha bez podkladu
+   v celé obrazovce.
+
+   Panel je obsahová vrstva, takže patří na standardní materiál, ne na
+   sklo. `--mat-regular` je přesně to, co obsahová vrstva nosí jinde a
+   je v materiálovém slovníku brány `material`, takže nevzniká žádná
+   nová barva. */
+body:is(.skin-den,.skin-noc) .crm-panel { --crm-panel-padding: 28px; padding: var(--crm-panel-padding); min-width: 0; border-radius: var(--r-l, 26px); background: var(--mat-regular); box-shadow: var(--neu-out) !important; border: 1px solid var(--mat-separator); overflow-wrap: anywhere; }
 /* The inset keeps its 18px corner. Its chassis adds the real padding:
    46 = 28 + 18 on desktop, 40 = 22 + 18 on the phone. */
 body:is(.skin-den,.skin-noc) .crm-panel:has(> .crm-inset) { --crm-inset-radius: 18px; border-radius: calc(var(--crm-panel-padding) + var(--crm-inset-radius)); }
