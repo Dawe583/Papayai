@@ -1802,10 +1802,17 @@ window.Etalon = window.Etalon || {};
      ROZBALENÉ VĚTVE ZŮSTÁVAJÍ ROZBALENÉ. Obsah stromu kreslí modul při
      každé změně dat a každý výkres vrátil všechny větve zavřené, takže
      rozkliknutý uzel se po jednom přepisu zase zavřel (položka 759).
-     Stav stojí tady, v tomhle Setu: AGENTS.md zakazuje zapisovat obchodní
-     data na disk, takže ani localStorage, a stav živ jen do konce
-     relace. Klíč si nese uzel v data-strom-klic a modul si ho před
-     kreslením vyhledá v stromJeRozbaleny(). */
+     Stav stojí tady, v tomhle Setu, a přežije jen překreslení, ne reload
+     stránky. Větši si toho HIG v outline-views žádá: "Retain people's
+     expansion choices. If people expand various levels of an outline view
+     to reach a specific item, store the state so you can display it again
+     the next time." Ta věta sahá přes změny pohledu a návraty, takže Set
+     jí neodpovídá. Uložení do localStorage by odpovídalo, ale je to nová
+     kategorie lokálních dat, kterou povolí nebo odmítne vlastník.
+     Zákaz zapisovat obchodní data na disk z AGENTS.md NENÍ důvodem, proč
+     tu stav je: ten se týká obchodních dat, stav rozbalení je stav pohledu.
+     Klíč si nese uzel v data-strom-klic a modul si ho před kreslením
+     vyhledá v stromJeRozbaleny(). */
   var rozbaleneStromy = new Set();
 
   function stromJeRozbaleny(klic) {

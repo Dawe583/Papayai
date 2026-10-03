@@ -4734,15 +4734,38 @@ otevřený popover.
 
 **757, střídavé barvy řádků.** Pravidlo `.q-tabulka.zebra` existovalo
 na `preview/knihovna.css:1288` a aplikace ho nikde nepoužívala.
-Liché řádky tabulky `.crm-table` teď berou stejný token studny,
-který má hlavička. **Tohle je viditelná změna a je to jediná věc
-v dnešní vlně, kterou vlastník může chtít vidět.**
+Liché řádky tabulky `.crm-table` teď berou
+`color-mix(in srgb, var(--ink) 4%, transparent)` zapisované na buňku
+(`preview/crm-console.css:132`), tedy krytí z barvy textu, a ne token
+studny. **Tohle je viditelná změna a je to jediná věc v dnešní vlně,
+kterou vlastník může chtít vidět.**
+
+**OPRAVA VĚTY NAD TÍM, 3. října 2026: UVEDENÝ DŮVOD NEDRŽEL.** Tento
+odstavec původně tvrdil, že liché řádky berou "stejný token studny,
+který má hlavička", a tím je odůvodňoval. V kódu to neplatí:
+`preview/crm-console.css:99` sice `.crm-table th` dává
+`background: var(--sk-studna)`, ale `preview/premium.css:192-198` to
+v aplikaci shazuje, takže hlavička v obou kůžích žádnou výplň nemá a
+nebylo co napodobovat. Mimo `body.app` výplň zůstává, ale tam `.crm-table`
+není; hlavičku s výplní má v katalogu jen `.q-tabulka`, viz
+`preview/knihovna.css:5643`. Appleova věta "Consider using alternating
+row colors in a multicolumn table" (`lists-and-tables`) je úvaha k
+zvážení, ne požadavek. **Co dnes přibylo, je neutrální pruh, původní
+odůvodnění bylo nepravdivé a jestli pruh zůstane, je to vlastníkovo
+rozhodnutí.** Nepravdivé číslo se tady nemaže: měření, která drží, jsou
+vypsaná níže v oddílu "Tři změny po 3ab8fd1".
 
 **759, "Nezapomínat na volbu rozbalení."** Rozbalení stromu se už při
 každém překreslení nesrazí. Stav žije v `Set` v
-`preview/soucastky.js` po celou dobu životnosti stránky, protože
-AGENTS.md zakazuje zapisovat provozní data na disk: žádný
-`localStorage`, žádný zápis do Supabase. Větve nesou
+`preview/soucastky.js`, tedy do konce životnosti stránky; **OPRAVA
+3. října 2026: dřívější verze tohoto odstavce odůvodňovala tenhle Set
+zákazem zapisovat provozní data na disk z AGENTS.md. To není důvod,
+proč tu stav je: zákaz se týká obchodních dat, stav rozbalení je stav
+pohledu, a HIG v `outline-views` chce víc, než Set umí** (přežije
+překreslení, ale ne reload; "store the state so you can display it
+again the next time" znamená i návrat do pohledu). Uložení do
+`localStorage` by větě vyhovělo a bylo by novou kategorií lokálních
+dat, kterou vlastník povolí nebo odmítne. Větve nesou
 `data-strom-klic`, klíč je název skupiny v
 `preview/moduly/50-system.js` a název repozitáře v
 `preview/moduly/72-github.js`, a oba moduly se ptají
@@ -4788,15 +4811,59 @@ změnou kódu.
 Předchozí zápis končil u noční výplně pod dvěma akcemi a u čtyř popisků
 na liště telefonu. Od `3ab8fd1` jsou v repu tři necommitnuté změny.
 
-**ŽÍHANÝ ŘÁDEK NENÍ HLAVNÍ ŘÁDEK.** Zebra řádků devítisloupcové
-`.crm-table` nesla `var(--sk-studna)`, tedy přesně tu výplň, kterou má
-hlavička (`preview/crm-console.css:99`), a žíhaný řádek tak vypadal jako
-hlavička, což oko čte dřív než tokeny. Lichý řádek nyní bere
-`var(--dotek)`, definovaný v obou kůžích na třech místech:
-`preview/etalon.css:474` (`rgba(0, 0, 0, 0.04)` ve dne), `:528`
-(`rgba(255, 255, 255, 0.08)` v noci) a `:6957` (`rgba(0, 0, 0, 0.18)`
-pro tmavý režim). Zapisuje se na buňku, protože `.crm-table` má
-`border-collapse: separate`, stejně jako `.q-polozka.klik:hover`.
+**ŽÍHANÝ ŘÁDEK: V APLIKACI HLAVIČKA ŽÁDNOU VÝPLŇ NEMÁ.** Tento odstavec
+původně stál na větě "žíhaný řádek tak vypadal jako hlavička, což oko čte
+dřív než tokeny". **Ta věta je vyvrácena a nesmí se znovu citovat.**
+Důvod: `preview/premium.css:192-198`, selektor
+`body.app:is(.skin-den,.skin-noc) :is(table.q-tabulka,table.crm-table) thead th`,
+nesou `background:transparent !important` a `background-image:none
+!important`, takže v obou kůžích shazují výplň, kterou by jinak neslo
+`preview/crm-console.css:99` (`.crm-table th { background: var(--sk-studna) }`).
+Měření nad sestavenou aplikací to potvrzuje: `getComputedStyle` na `th`
+v tabulce CRM vrací `rgba(0, 0, 0, 0)`, zatímco buňka žíhaného řádku
+rozliší token řádku. **Hlavička tedy žádnou výplň nemá a žíhaný řádek
+nenapodoboval hlavičku, protože nebylo co napodobovat; změna je
+neutrální pruh.**
+
+**VÝJIMKA ROZSAHU, KTERÁ TADY JE A KDE.** Mimo `body.app` se výplň
+hlavičky neztrácí: katalog `preview/knihovna.html` má
+`<body class="skin-den plochy">`, žádnou třídu `app`, a `premium.css`
+vůbec nenačítá, takže `.q-tabulka thead th` si ponechá
+`background-image: var(--sk-vryp-plocha)` z
+`preview/knihovna.css:5643`. **Ale `.crm-table` v katalogu není ani
+jednou** (`grep -c 'crm-table' preview/knihovna.html` vrací 0), a
+zmeněný žíhaný řádek je v aplikaci, ne v katalogu. Odtud tenhle
+rozdíl: hlavičku s výplní má katalog u `.q-tabulka`, aplikace u
+`.crm-table` nemá žádnou.
+
+**CO DNES STOJÍ V KÓDU.** Lichý řádek `.crm-table` bere
+`color-mix(in srgb, var(--ink) 4%, transparent)`, zapisované na buňku,
+protože `.crm-table` má `border-collapse: separate`, stejně jako
+`.q-polozka.klik:hover`. `--dotek` se nepoužívá, protože má tři
+definice a v rozsahu aplikace vyhrává ta třetí: `preview/etalon.css:474`
+(`rgba(0, 0, 0, 0.04)` ve dni), `:528` (`rgba(255, 255, 255, 0.08)`
+v noci) a `:6957` (`rgba(0, 0, 0, 0.18)` pro tmavý režim), tedy v noci
+4,5krát silnější krytí než ve dni.
+
+**MĚŘENÍ, KTERÁ DRŽÍ, A TA, KTERÁ BY BYLA ŠPATNÁ.** Nad sestavenou
+aplikací, SEO studio, hlavička dotazů, devět sloupců, 1440, oba kůže:
+`--dotek` by dal vykreslený pruh `rgb(236,238,238)` proti sudému
+`rgb(246,248,248)` ve dni, tedy **1,093:1**, a `rgb(30,44,44)` proti
+`rgb(38,54,55)` v noci, tedy **1,147:1**. Nový zápis měří **1,082:1**
+ve dni a **1,096:1** v noci, tedy souměr do setiny, ale opačným směrem:
+ve dni je pruh `rgb(237,239,240)`, tedy tmavší než sudý řádek, v noci
+`rgb(46,61,62)`, tedy světlejší. Čtyřapůlkrát silnější krytí nedá
+čtyřapůlkrát silnější pruh, protože podklad je tmavý.
+
+**CO ZMĚNILA POLOŽKA 757 A CO NE.** Věta Apple
+"Consider using alternating row colors in a multicolumn table"
+(`lists-and-tables`, viz tabulka citací níže) je úvaha k zvážení, ne
+požadavek, a sama o sobě tedy žádnou změnu nevyžaduje. Kdyby člověk
+četl tenhle zápis jako "757 nám říká udělat pruh", je to chyba čtení.
+**Pravdivý závěr dne je tenhle: dnes přibyl neutrální pruh, původní
+odůvodnění bylo nepravdivé, a jestli pruh zůstane, je to vlastníkovo
+rozhodnutí.** Nepravdivou větu o hlavičce tu nemažu potichu, nech je
+v ledgeru s opravou, protože to je pravidlo tohoto souboru.
 
 **ZÁCHRAMNÝ PRŮCHOD MASKY GLYFŮ.** Rozdíl pixelu mezi snímkem s textem
 a snímkem bez textu JE kontrast glyfu proti jeho vlastnímu podkladu.
