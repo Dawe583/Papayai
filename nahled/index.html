@@ -37341,7 +37341,21 @@ body:is(.skin-den,.skin-noc) .s-pipeline .pipeline-decisions { display: flex; fl
 body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert { border-radius:18px; }
 
 /* Public aggregate only. One raised report; category tracks are recessed. */
-.public-seo { box-sizing:border-box; width:100%; min-width:0; grid-column:1 / -1; padding:16px; margin:0; color:var(--neu-ink); background:var(--neu-face); border-radius:var(--neu-radius-m); box-shadow:var(--neu-out); font-size:14px; line-height:20px; }
+/* TATO KARTA JE JEDINÁ, KTERÁ SI KRESLÍ PLOCHU Z GRADIENTU
+   `--neu-face` MÍSTO STANDARDNÍHO MATERIÁLU, 2. října 2026. Všechny
+   ostatní karty v obsahové vrstvě nesou `--mat-*`, jak má být podle
+   citace v `preview/design-system.css`: standardní materiály jsou pro
+   obsahovou vrstvu a sklo je pro funkční vrstvu nad ní.
+
+   Naměřeno na živé appce na Přihlášení při 402 bodech: vevnitř této
+   karty je `public-seo-detail-body` 283 181 bodů, tedy 32 % plochy
+   obrazovky, průhledný, a nese hlavní text obrazovky. Karta pod ním
+   měla vlastní gradient místo materiálu, takže byla jedinou plochou
+   svého druhu v celé aplikaci.
+
+   Opraveno na `--mat-regular` a obrys na `--mat-separator`, tedy
+   stejné tokeny, jaké dostal panel CRM. **Žádná nová barva nevznikla.** */
+.public-seo { box-sizing:border-box; width:100%; min-width:0; grid-column:1 / -1; padding:16px; margin:0; color:var(--neu-ink); background:var(--mat-regular); border:1px solid var(--mat-separator); border-radius:var(--neu-radius-m); box-shadow:var(--neu-out); font-size:14px; line-height:20px; }
 .public-seo * { box-sizing:border-box; }
 .public-seo-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
 .public-seo-domain { color:var(--neu-ink-2); font-size:14px; line-height:20px; }

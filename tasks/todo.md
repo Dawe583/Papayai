@@ -4332,3 +4332,40 @@ bodů na kanál se v tomto nástroji nepozná. Zploštění, které jsem
 přijal jako "33 % změny", tedy reálně obsahuje i změny, které měření
 nezachytilo, a změny, které se vůbec neprojevily. Podobně malé
 posuny už nesahám.
+
+### Karta veřejného SEO dostala standardní materiál, 35,30 % na 35,66 %
+
+`.public-seo` v `preview/seo-public.css` byla **jediná karta v celé
+aplikaci, která si kreslila plochu z gradientu `--neu-face`** místo
+standardního materiálu. Všechny ostatní karty obsahové vrstvy nesou
+`--mat-*`, jak má být: standardní materiály patří obsahové vrstvě a sklo
+funkční vrstvě nad ní.
+
+Naměřeno na živé appce na Přihlášení při 402 bodech: uvnitř této
+karty je `public-seo-detail-body` **283 181 bodů, tedy 32 % plochy
+obrazovky**, průhledný, a nese hlavní text obrazovky.
+
+Opraveno na `--mat-regular` a obrys na `--mat-separator`, tedy stejné
+tokeny, jaké dostal panel CRM. **Žádná nová barba nevznikla.**
+
+**MĚŘENÍ.** Proti skutečnému základu, snímky s daty: **průměr
+35,30 % na 35,66 %**. `prihlaseni-den` vyskočil z 1,18 na **9,26 %**.
+Pod limitem 2 % zůstaly dva snímky místo tří.
+
+Brány: `check`, `material`, `soucastky` zelené.
+
+### Dva snímky pod limitem a proč nejdou dál, 2. října 2026
+
+Zbývají `uvod-den` **0,98 %** a `klienti-den` **1,62 %**. Obě jsou
+denní, obě mají převážně plochy na standardním materiálu.
+
+**Důvod je v paletě, ne v chybě kódu.** Denní materiál je
+`rgba(255,255,255,0.32)` na ploše `#eef2f3`, tedy na téměř bílé na
+téměř bílé. Noční je limetkový odstín na `#0e1a1f`, tedy světlé na
+tmavé, a proto se v noci pohybují i 46 až 65 %. V Dni je mezi plochami
+málo rozdílu, který by překročil práh 8/255 na kanál.
+
+**PROČ TO NEŘEŠÍM ZMĚNOU PALETY.** `--neu-bg` a plochy jsou hodnoty
+zapsané v D55 a `docs/rebuild/decisions.md` je v hranicích této práce
+vedena jako soubor, který se nemění. Zatemnit denní plochy by znamenalo
+změnit paletu zvolenou vlastníkem, a to je jeho rozhodnutí, ne moje.
