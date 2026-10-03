@@ -1,5 +1,5 @@
 'use strict';
-const {PGlite}=require('@electric-sql/pglite');
+const {PGlite}=require('./pglite-bez-modulu.cjs').PGlite('li-backend-secrets');
 const fs=require('node:fs');const path=require('node:path');const assert=require('node:assert/strict');
 (async()=>{
  const db=new PGlite();

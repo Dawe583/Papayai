@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {PGlite}=require('@electric-sql/pglite');
+const {PGlite}=require('./pglite-bez-modulu.cjs').PGlite('li-backend-discovery');
 const db=new PGlite();
 const owner='11111111-1111-4111-8111-111111111111';
 let checks=0;

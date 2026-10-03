@@ -1,13 +1,15 @@
 /* Runs actual PostgreSQL migrations against an isolated in-memory PGlite database.
  * Install @electric-sql/pglite outside the checkout, then set NODE_PATH to its
  * node_modules directory. No network, credentials or real database are used.
+ * Without the module this gate says so in one line and exits 1; it never
+ * reports a pass it did not measure. See ./pglite-bez-modulu.cjs.
  * node supabase/tests/li-worker-contract.cjs
  */
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { PGlite } = require('@electric-sql/pglite');
+const { PGlite } = require('./pglite-bez-modulu.cjs').PGlite('li-worker-contract');
 const root = path.resolve(__dirname, '..', 'migrations');
 const migration = '20260919120000_li_worker_contract.sql';
 let checks = 0;

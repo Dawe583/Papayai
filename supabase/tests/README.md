@@ -19,6 +19,14 @@ PowerShell is the same three commands with `Join-Path $env:TEMP` and `$env:NODE_
 no environment set by hand. PGlite stays out of the repository's
 `package.json` because only these three tests need it.
 
+Without that install the three gates do not pass and do not stay quiet
+about it: `./pglite-bez-modulu.cjs` prints one `SKIP` line naming the
+missing module and the install command, and exits 1. That is a deliberate
+difference from `migrace-pg`, which exits 0 on a missing PostgreSQL because
+`li-hunt-po-uctatech.cjs` and `lead-na-zakazku.cjs` read the migrations as
+text instead. These three have no such fallback: without PGlite they check
+nothing at all, so a zero here would be a claim nobody measured.
+
 The checks cover account ownership, RLS, stale app writes, queue uniqueness,
 single-account leases, the stop switch, pre-click reservations, independent
 message eligibility, uncertain outcomes, idempotent completion, and the hunt lease
