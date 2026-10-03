@@ -3863,3 +3863,24 @@ Co z toho plyne pro další práci: **grafy se tímto nástrojem ověřit
 nedají.** Buď se musí změřit na sestavené appce s daty, nebo se musí
 uvést nový způsob měření, který je ukáže. Dokud takový není, jakákoli
 změna grafů bude psaná naslepo a to je přesně to, co tahle vlna nechce.
+
+### Grafy kreslí `--graf-*`, ne `--chart-*`, 2. října 2026
+
+Předchozí zápis měřil změnu `--chart-*` tokenů na snímcích bez dat
+a dostal 0,00 %. Měření s daty (fixture z `preview/projdi.js`, stejná,
+kterou používá brána `projdi`) dalo 0,04 %, tedy pořád nic.
+
+**PŘÍČINA NENÍ V HODNOTÁCH, ALE VE SLOVNÍKU.** Grafy nekreslí
+`--chart-*`. Kreslí je `preview/kresba.js` přes tokeny `--graf-*`
+(`--graf-sirka`, `--graf-krok`, `--graf-pas`, `--graf-zaklad`,
+`--graf-draha`), a ty jsou v `preview/grafy.css`. Rodina `--chart-*` je
+vedlejší slovník pro jinou vrstvu a vykreslený graf z ní nečte.
+
+**CO Z TOHO VYPLÝVÁ PRO DALŠÍ PRÁCI.** Předchozí zápis v tomto souboru
+nesmazal, že `--chart-*` je mimo slovník, protože to je pravda a
+`grafy` to takhle hlídá. Jen nesmí být zaměněna za slovník, kterým se
+kreslí graf. Změna minimalistických grafů patří do `preview/grafy.css`
+a `preview/kresba.js`, a musí se měřit na sestavené appce s fixture,
+ne v galerii, kde jsou grafy prázdné.
+
+Změna vrácena podle dohodnutého pravidla: rozdíl 0,04 % je pod 2 %.
