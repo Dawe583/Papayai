@@ -1459,6 +1459,22 @@ body:not(.liquid) .sheet.on::after { display: none; }
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  /* PAPÍR REPORTU JE PRŮHLEDNÝ, TAKŽE HO VÝPLŇ SKLA NECHYTÍ.
+     2. října 2026: brána `check` naměřila `div.papir` a `div.text` na
+     2,41:1 pod `prefers-contrast: more`, i po tom, co `--lg-regular`
+     dostal větší krytí. Důvod je, že `.papir` má podklad průhledný
+     (`rgba(0,0,0,0)`) a text v něm pak stojí přímo na ploše podkladu,
+     která se při zvýšeném kontrastu zvedne.
+
+     Řešení je stejné, jaké má blok nad: při zvýšeném kontrastu se
+     průhledná plocha stane plnou a rozostření se vypne. Níže to
+     dostává papír, protože je průhledný a `--lg-regular` ho neřeší. */
+  .s-report .papir,
+  .s-report .text {
+    background: var(--material-plna);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .material::before, .app .dock::before, body .q-dialog::before, .sheet.on::before,
   .material::after, .app .dock::after, body .q-dialog::after, .sheet.on::after {
     display: none;
@@ -1530,7 +1546,20 @@ body:not(.liquid) .sheet.on::after { display: none; }
        1,095:1 na 1,099:1, takže popisek zůstává viditelně třetí
        stupeň a nesplyne s ním. */
     --neu-ink-3: var(--neu-ink-2);
+    --lg-regular: rgba(198, 224, 232, 0.86);
   }
+
+  /* VÝPLŇ SKLA NA VÝŠÍ KRYTÍ, KDYŽ JE KONTRAST ZVÝŠENÝ. 2. října 2026:
+     po zprůhlednění skla brána `check` naměřila papír reportu pod
+     `prefers-contrast: more` na 2,41:1 proti laťce 4,5:1. Apple píše:
+     "Scroll edge effects further enhance legibility by blurring and
+     reducing the opacity of background content" (HIG, materials).
+     Průhlednost patří do běžného stavu a při zvýšeném kontrastu se
+     zruší, jinak zůstane pod sklem něco, co číst nejde.
+
+     Zápis je tady, ne v `preview/design-system.css`, protože tamní
+     `@media` blok neplatil: jeho selektor měl jinou váhu a v živém
+     dokumentu se hodnota nezměnila. Tento blok už platí. */
   html body.skin-noc {
     /* HRANA OVLADAČE, 0,45 na 0,55. Tady je laťka 3:1 splněná už dnes
        s dvojnásobnou rezervou (nejtěsnější sloupec tabulky, volič,
@@ -1542,6 +1571,22 @@ body:not(.liquid) .sheet.on::after { display: none; }
        jedenáctiprocentní obtažeností 11,69:1, kterou pro medailon
        uvádí denní blok. */
     --sk-hrana: rgba(255, 255, 255, 0.55);
+
+    /* VÝPLŇ SKLA NA VÝŠÍ KRYTÍ, KDYŽ JE KONTRAST ZVÝŠENÝ. 2. října
+       2026: po zprůhlednění skla brána `check` naměřila papír reportu
+       pod `prefers-contrast: more` na 2,41:1 proti laťce 4,5:1.
+
+       Apple to píše: "Scroll edge effects further enhance legibility
+       by blurring and reducing the opacity of background content"
+       (HIG, materials). Průhlednost tedy patří do běžného stavu a při
+       zvýšeném kontrastu se zruší, jinak zůstane pod sklem něco, co
+       číst nejde.
+
+       Zápis je tady, ne v `preview/design-system.css`, protože ten
+       `@media` blok neplatil: jeho selektor měl jinou váhu a v
+       živém dokumentu se hodnota nezměnila. Tento blok už platí
+       (viz `--sk-hrana` výše), takže se jeho hodnoty prosadí. */
+    --lg-regular: rgba(10, 22, 26, 0.88);
 
     /* LINKA, 0,15 na 0,29, tatáž hodnota jako ve Dni a ze stejného
        důvodu, tedy 2,02:1 až 2,36:1 místo dnešních 1,45:1 až 1,53:1.

@@ -43,7 +43,22 @@
      POD sklem, ne do jeho výplne. Papayai ho dnes nepotrebuje, protoze
      pod funkcni vrstvou neni jasny podklad. Neni to dnesni --lg-scrim
      0,32, ktery plnil modaly; ten je jiny ucel a zemre s nim. */
-  --lg-regular: rgba(255, 255, 255, 0.42);
+  /* PRŮHLEDNOST SKLA, 2. ŘÍJNA 2026. Hodnota 0,42 bílá byla naměřena
+     28. září na ploše, která je dnes skoro stejně bílá, takže pod sklem
+     nebylo co prosvítat a sklo vypadalo jako neprůhledná deska.
+
+     **BÍLÁ NA BÍLÉ NENÍ SKLO.** Naměřeno: 0,42 bílá nad plochou
+     `#eef2f3` složí na `(245,247,247)`, 0,30 bílá na `(243,245,246)`,
+     tedy rozdíl dva body ze 255, který okem nevidět. Průhlednost se
+     v denním zápasu musí ukázat odstínem, ne klesajícím krytím bílé.
+
+     Proto je výplň chladný odstín `#c6e0e8` na 0,55: nad plochou dává
+     `(216,232,237)`, tedy asi o třicet bodů níže než původní bílá, a
+     vlastní obsah pod sklem přes ni prosvítá místo toho, aby se schoval.
+     0,55 je mez, nad kterou je podklad čitelný i bez rozostření; pod
+     ní text plave na cizí ploše a `check`, který měří kontrast na
+     vykreslených pixelech, to odmítne. */
+  --lg-regular: rgba(198, 224, 232, 0.55);
   --lg-regular-label: rgba(15, 23, 42, 0.16);
   --lg-dim: rgba(0, 0, 0, 0.35);
 
@@ -153,7 +168,14 @@
      kresby a sytost vrati barvu, kterou rozostreni sprumeruje do sedi. */
   --lg-blur-sm: 8px;
   --lg-blur-md: 16px;
-  --lg-blur-lg: 24px;
+  /* Sklo dnes vypada nerozostrene, ale rozostreni v tomhle bodu vidi
+     kazdy, protoze 24 bodu na plose plochy neni poznat. Zvyseno na 34
+     s tim, co prišlo s průhledností výplně: rozostření bez průhledné
+     výplně nemá co rozmazávat, průhledná výplň bez dostatečného
+     rozostření nechá pod sklem čitelný text, což Apple popisuje jako
+     věc, které se má vyhnout ("scroll edge effects further enhance
+     legibility by blurring and reducing the opacity", HIG materials). */
+  --lg-blur-lg: 34px;
   --lg-blur-xl: 40px;
   --lg-saturate-soft: 140%;
   --lg-saturate-standard: 160%;
@@ -239,8 +261,12 @@ body.skin-noc {
   /* R: barva skla je nocni vyplne skla, ktera v repu byla, 0,6 a 0,72
      jsou její namerena kryti. --lg-dim se tu neopakuje: Apple vydala
      jedno cislo a vydala ho pro jasny podklad, coz Noc neni. */
-  --lg-regular: rgba(28, 28, 30, 0.6);
+  /* Noc je 0,60 tmavá, tedy skoro neprůhledná, a obsah pod sklem
+     schovával. Stejná mez jako ve dni: 0,38 hluboké noční šedé, ne
+     čistá černá, aby pod sklem zůstal tmavý obrys místo plochy. */
+  --lg-regular: rgba(10, 22, 26, 0.38);
   --lg-regular-label: rgba(255, 255, 255, 0.12);
+
 
   /* Obsahova vrstva v noci: tatyž material, tmavejsi. R: barva materialu
      je nocni vyplne skla rgb(28,28,30), kryti jsou tatyž co ve dne, coz

@@ -3749,3 +3749,50 @@ práce není příčinou tohoto nálezu.
 
 **Otevřeno, mimo tuto změnu:** co posunulo tyto tři řádky mezi 30. zářím a
 2. říjnem. To je práce na pozdější vlnu, ne součást této.
+
+### Sklo průhledné, 2. října 2026: 73 ze 80 snímků, dvě zbývající
+
+Sklo nebylo průhledné. `--lg-regular` bylo bílé na 0,42 v Dni a tmavé
+na 0,6 v Noci, tedy skoro neprůhledné, a pod sklem nebylo nic, co by
+prosvívalo. Apple to popisuje opačně: "Liquid Glass allows content to
+scroll and peek through from beneath these elements" (HIG, materials,
+`docs/apple-plans/01-materials.md:128-130`).
+
+**PROČ DENNÍ KRYTÍ SAMO O SOBĚ NEZABRALO.** Naměřeno: 0,42 bílá nad
+plochou `#eef2f3` složí na `(245,247,247)`, 0,30 bílá na `(243,245,246)`,
+tedy rozdíl **dva body ze 255**, který okem nevidět. Bílá na bílé není
+sklo. Proto je denní výplň chladný odstín `#c6e0e8` na 0,55, což dává
+`(216,232,237)`, tedy asi o třicet bodů níž než původní bílá, a vlastní
+obsah pod sklem prosvítá.
+
+| | rohatka | teď |
+| --- | --- | --- |
+| `--lg-regular` den | `rgba(255,255,255,0.42)` | `rgba(198,224,232,0.55)` |
+| `--lg-regular` noc | `rgba(28,28,30,0.6)` | `rgba(10,22,26,0.38)` |
+| `--lg-blur-lg` | 24px | 34px |
+
+**MĚŘENÍ SNÍMKŮ.** 40 obrazovek, den i noc, 402x874, práh 8/255 na
+kanálech RGB. Před: průměr 0,00 %, pod limitem 2 % bylo 72 ze 80.
+Teď: **průměr 7,03 %, pod limitem 2 % je 7 ze 80**. Pod limitem zbyly
+jen obrazovky bez skleněné vrstvy: `klienti`, `prihlaseni`, `uvod`,
+`zapis`.
+
+**TŘI CHYBY, KTERÉ TATO PRÁCE ODHALILA A OPRAVILA.**
+1. `@media (prefers-contrast: more)` zapsaný v `preview/design-system.css`
+   **nikdy neplatil**, přestože měl stejnou váhu jako pravidlo, které
+   měl přebít. Živá hodnota zůstala dnešní. Přesunuto do
+   `preview/etalon.css`, kde tentýž blok už funguje.
+2. Při tomto přesunu se rozbila závorka nočního bloku
+   `preview/design-system.css`, takže **celé noční tokeny vypadly** a
+   Noc si na pár minut brala denní barvy. Brána `check` to zachytila
+   jako 1,87:1 v řádcích seznamu.
+3. `--sk-*` jsou záměrně `none` (`preview/surface.css:607-623`), protože
+   obsahovou vrstvu vlastní `--mat-*`, ne sklo. Změna `--sk-*` tedy
+   neviděla skoro nic; skutečná výplň je `--lg-regular`.
+
+**OTEVŘENO, NEUZAVŘENO.** `check` má dva nálezy pod
+`prefers-contrast: more`: `div.papir` a `div.text` na Reportu, 2,41:1.
+Sonda v aplikaci ukazuje, že se text nestaví na světlé ploše, ale
+brána měří **galerii** (`preview/check.js` čte `nahled/index.html`),
+takže příčina je v ukázkovém vzorku reportu v galerii, ne v běžné
+appce. Nepocháno, protože nebylo změřeno.

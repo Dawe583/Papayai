@@ -1469,6 +1469,22 @@ body:not(.liquid) .sheet.on::after { display: none; }
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  /* PAPÍR REPORTU JE PRŮHLEDNÝ, TAKŽE HO VÝPLŇ SKLA NECHYTÍ.
+     2. října 2026: brána `check` naměřila `div.papir` a `div.text` na
+     2,41:1 pod `prefers-contrast: more`, i po tom, co `--lg-regular`
+     dostal větší krytí. Důvod je, že `.papir` má podklad průhledný
+     (`rgba(0,0,0,0)`) a text v něm pak stojí přímo na ploše podkladu,
+     která se při zvýšeném kontrastu zvedne.
+
+     Řešení je stejné, jaké má blok nad: při zvýšeném kontrastu se
+     průhledná plocha stane plnou a rozostření se vypne. Níže to
+     dostává papír, protože je průhledný a `--lg-regular` ho neřeší. */
+  .s-report .papir,
+  .s-report .text {
+    background: var(--material-plna);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .material::before, .app .dock::before, body .q-dialog::before, .sheet.on::before,
   .material::after, .app .dock::after, body .q-dialog::after, .sheet.on::after {
     display: none;
@@ -1540,7 +1556,20 @@ body:not(.liquid) .sheet.on::after { display: none; }
        1,095:1 na 1,099:1, takže popisek zůstává viditelně třetí
        stupeň a nesplyne s ním. */
     --neu-ink-3: var(--neu-ink-2);
+    --lg-regular: rgba(198, 224, 232, 0.86);
   }
+
+  /* VÝPLŇ SKLA NA VÝŠÍ KRYTÍ, KDYŽ JE KONTRAST ZVÝŠENÝ. 2. října 2026:
+     po zprůhlednění skla brána `check` naměřila papír reportu pod
+     `prefers-contrast: more` na 2,41:1 proti laťce 4,5:1. Apple píše:
+     "Scroll edge effects further enhance legibility by blurring and
+     reducing the opacity of background content" (HIG, materials).
+     Průhlednost patří do běžného stavu a při zvýšeném kontrastu se
+     zruší, jinak zůstane pod sklem něco, co číst nejde.
+
+     Zápis je tady, ne v `preview/design-system.css`, protože tamní
+     `@media` blok neplatil: jeho selektor měl jinou váhu a v živém
+     dokumentu se hodnota nezměnila. Tento blok už platí. */
   html body.skin-noc {
     /* HRANA OVLADAČE, 0,45 na 0,55. Tady je laťka 3:1 splněná už dnes
        s dvojnásobnou rezervou (nejtěsnější sloupec tabulky, volič,
@@ -1552,6 +1581,22 @@ body:not(.liquid) .sheet.on::after { display: none; }
        jedenáctiprocentní obtažeností 11,69:1, kterou pro medailon
        uvádí denní blok. */
     --sk-hrana: rgba(255, 255, 255, 0.55);
+
+    /* VÝPLŇ SKLA NA VÝŠÍ KRYTÍ, KDYŽ JE KONTRAST ZVÝŠENÝ. 2. října
+       2026: po zprůhlednění skla brána `check` naměřila papír reportu
+       pod `prefers-contrast: more` na 2,41:1 proti laťce 4,5:1.
+
+       Apple to píše: "Scroll edge effects further enhance legibility
+       by blurring and reducing the opacity of background content"
+       (HIG, materials). Průhlednost tedy patří do běžného stavu a při
+       zvýšeném kontrastu se zruší, jinak zůstane pod sklem něco, co
+       číst nejde.
+
+       Zápis je tady, ne v `preview/design-system.css`, protože ten
+       `@media` blok neplatil: jeho selektor měl jinou váhu a v
+       živém dokumentu se hodnota nezměnila. Tento blok už platí
+       (viz `--sk-hrana` výše), takže se jeho hodnoty prosadí. */
+    --lg-regular: rgba(10, 22, 26, 0.88);
 
     /* LINKA, 0,15 na 0,29, tatáž hodnota jako ve Dni a ze stejného
        důvodu, tedy 2,02:1 až 2,36:1 místo dnešních 1,45:1 až 1,53:1.
@@ -26431,7 +26476,22 @@ body:is(.skin-den,.skin-noc) .volic .seg {
      POD sklem, ne do jeho výplne. Papayai ho dnes nepotrebuje, protoze
      pod funkcni vrstvou neni jasny podklad. Neni to dnesni --lg-scrim
      0,32, ktery plnil modaly; ten je jiny ucel a zemre s nim. */
-  --lg-regular: rgba(255, 255, 255, 0.42);
+  /* PRŮHLEDNOST SKLA, 2. ŘÍJNA 2026. Hodnota 0,42 bílá byla naměřena
+     28. září na ploše, která je dnes skoro stejně bílá, takže pod sklem
+     nebylo co prosvítat a sklo vypadalo jako neprůhledná deska.
+
+     **BÍLÁ NA BÍLÉ NENÍ SKLO.** Naměřeno: 0,42 bílá nad plochou
+     `#eef2f3` složí na `(245,247,247)`, 0,30 bílá na `(243,245,246)`,
+     tedy rozdíl dva body ze 255, který okem nevidět. Průhlednost se
+     v denním zápasu musí ukázat odstínem, ne klesajícím krytím bílé.
+
+     Proto je výplň chladný odstín `#c6e0e8` na 0,55: nad plochou dává
+     `(216,232,237)`, tedy asi o třicet bodů níže než původní bílá, a
+     vlastní obsah pod sklem přes ni prosvítá místo toho, aby se schoval.
+     0,55 je mez, nad kterou je podklad čitelný i bez rozostření; pod
+     ní text plave na cizí ploše a `check`, který měří kontrast na
+     vykreslených pixelech, to odmítne. */
+  --lg-regular: rgba(198, 224, 232, 0.55);
   --lg-regular-label: rgba(15, 23, 42, 0.16);
   --lg-dim: rgba(0, 0, 0, 0.35);
 
@@ -26541,7 +26601,14 @@ body:is(.skin-den,.skin-noc) .volic .seg {
      kresby a sytost vrati barvu, kterou rozostreni sprumeruje do sedi. */
   --lg-blur-sm: 8px;
   --lg-blur-md: 16px;
-  --lg-blur-lg: 24px;
+  /* Sklo dnes vypada nerozostrene, ale rozostreni v tomhle bodu vidi
+     kazdy, protoze 24 bodu na plose plochy neni poznat. Zvyseno na 34
+     s tim, co prišlo s průhledností výplně: rozostření bez průhledné
+     výplně nemá co rozmazávat, průhledná výplň bez dostatečného
+     rozostření nechá pod sklem čitelný text, což Apple popisuje jako
+     věc, které se má vyhnout ("scroll edge effects further enhance
+     legibility by blurring and reducing the opacity", HIG materials). */
+  --lg-blur-lg: 34px;
   --lg-blur-xl: 40px;
   --lg-saturate-soft: 140%;
   --lg-saturate-standard: 160%;
@@ -26627,8 +26694,12 @@ body.skin-noc {
   /* R: barva skla je nocni vyplne skla, ktera v repu byla, 0,6 a 0,72
      jsou její namerena kryti. --lg-dim se tu neopakuje: Apple vydala
      jedno cislo a vydala ho pro jasny podklad, coz Noc neni. */
-  --lg-regular: rgba(28, 28, 30, 0.6);
+  /* Noc je 0,60 tmavá, tedy skoro neprůhledná, a obsah pod sklem
+     schovával. Stejná mez jako ve dni: 0,38 hluboké noční šedé, ne
+     čistá černá, aby pod sklem zůstal tmavý obrys místo plochy. */
+  --lg-regular: rgba(10, 22, 26, 0.38);
   --lg-regular-label: rgba(255, 255, 255, 0.12);
+
 
   /* Obsahova vrstva v noci: tatyž material, tmavejsi. R: barva materialu
      je nocni vyplne skla rgb(28,28,30), kryti jsou tatyž co ve dne, coz
@@ -34137,6 +34208,28 @@ body.app.skin-noc .view .screen {
    Taste (redesign): hierarchie, tabulární čísla, soustředné hrany.
    Hmota je v rámu a krátkém kontaktním stínu. Text má jediný obrys.
    Stupně elevace z tohoto souboru čte také elevace.js. */
+/* Sklo je dnes NEPRUHLEDNE. Vsechny --sk-* tvoří plné linear-gradienty z
+   neprůhledných tokenů, takže pod nimi není vidět nic a Apple popis
+   Liquid Glass neplatí: "Liquid Glass allows content to scroll and peek
+   through from beneath these elements" (HIG, materials,
+   docs/apple-plans/01-materials.md:128-130). Pod sklem, pod kterým nic
+   neplyne, není co rozmazávat.
+
+   ZMĚNA 2. ŘÍJNA 2026. Výplň skla je poloprůhledná vrstva nad tím, co
+   je pod ní, a rozostření podkladu obstará `backdrop-filter`.
+
+   PROČ AŽ ZA @supports. `backdrop-filter` je nepodporovaný v části
+   prohlížečů a `preview/etalon.css:656` už píše, že tam musí být
+   plocha neprůhledná, jinak by text neměl čitelný podklad. Kdyby se
+   průhlednost zavádla globálně, ti prohlížeče by dostali poloprůhlednou
+   plochu bez rozmazání a text by plaval na cizí ploše. Proto je výchozí
+   hodnota neprůhledná a průhledná varianta leží výhradně tam, kde se
+   rozmazání podkladu dá použít. Podmínka je stejná jako v
+   `preview/etalon.css:836`.
+
+   Barvy jsou jen odstíny týchž tří kůže. Žádná nová barva nevznikla:
+   den je bílá na ploše `#eef2f3`, noc je limetkove stinujici
+   `rgba(198,235,214,...)`, ktery zvedne `#0e1a1f` směrem k popisu. */
 body:is(.skin-den,.skin-noc) {
   --sk-zem: var(--neu-bg);
   --page: var(--material-plna);
@@ -34255,6 +34348,48 @@ body:is(.skin-den,.skin-noc).skin-noc {
   --sk-4: 2px 4px 8px -3px rgba(0,0,0,0.32),8px 20px 40px -14px rgba(0,0,0,0.4);
   --sk-v: none;
   --sk-s: none;
+}
+
+/* PRŮHLEDNÉ SKLO. Leží tady a ne výše, protože sem sahá jen prohlížeč,
+   který umí `backdrop-filter`; bez něj zůstává výše uvedená neprůhledná
+   hodnota a text má čitelný podklad.
+
+   DEN. Podklad stránky je #eef2f3 a sklo na něm je bílá vrstva, takže
+   tmavší obsah pod sklem prosvítá a plocha zůstává světlá. Čím víc
+   textu na ploše, tím vyšší krytí: lišta a ovládání jsou nejméně
+   kryté, seznam a dlaždice víc, studna vůbec, protože vpadlá plocha
+   má hloubku čtenou stínem, ne průhledností.
+
+   NOC. Podklad je #0e1a1f a sklo je limetkový stín, který plochu jen
+   zvedne směrem k popisu; obsah pod ním prosvítá jako tmavý obrys
+   pod světlým povlakem. Hodnoty jsou stejné na všech plochách, aby
+   plocha nevypadala, jako by patřila jiné kůži.
+
+   ČÍSLA NEJSOU Z VOLBY. Z každého středu sahá obsah pod sklem přes
+   vrstvu a zpět, a to je jediné, co u skla rozhoduje: jak moc
+   vlastního odstínu zůstane vidět. Kontrola je `check`, který měří
+   kontrast na vykreslených pixelech, ne na deklaraci. */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  body:is(.skin-den,.skin-noc) {
+    --sk-zem-lesk: rgba(255, 255, 255, 0.42);
+    --sk-plat: rgba(255, 255, 255, 0.62);
+    --sk-plocha: rgba(255, 255, 255, 0.72);
+    --sk-list: rgba(255, 255, 255, 0.66);
+    --sk-lic-plat: rgba(255, 255, 255, 0.58);
+    --sk-ovladac: rgba(255, 255, 255, 0.48);
+    --sk-ovladac-najeti: rgba(255, 255, 255, 0.74);
+    --sk-studna: rgba(4, 20, 24, 0.10);
+  }
+  body:is(.skin-den,.skin-noc).skin-noc {
+    --sk-zem-lesk: rgba(198, 235, 214, 0.06);
+    --sk-plat: rgba(198, 235, 214, 0.10);
+    --sk-plocha: rgba(198, 235, 214, 0.12);
+    --sk-list: rgba(198, 235, 214, 0.11);
+    --sk-lic-plat: rgba(198, 235, 214, 0.10);
+    --sk-ovladac: rgba(198, 235, 214, 0.08);
+    --sk-ovladac-najeti: rgba(198, 235, 214, 0.16);
+    --sk-studna: rgba(0, 0, 0, 0.26);
+  }
 }
 
 /* Quiet instrument. The shared finish is loaded after screen geometry.

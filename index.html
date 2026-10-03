@@ -427,6 +427,12 @@ body:not(.liquid) .sheet.on::after { display: none; }
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+.s-report .papir,
+  .s-report .text {
+    background: var(--material-plna);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .material::before, .app .dock::before, body .q-dialog::before, .sheet.on::before,
   .material::after, .app .dock::after, body .q-dialog::after, .sheet.on::after {
     display: none;
@@ -435,9 +441,11 @@ html body.skin-den {
 --sk-hrana: rgba(17, 24, 39, 0.70);
 --rule-d: rgba(36, 36, 36, 0.29);
 --neu-ink-3: var(--neu-ink-2);
+    --lg-regular: rgba(198, 224, 232, 0.86);
   }
-  html body.skin-noc {
+html body.skin-noc {
 --sk-hrana: rgba(255, 255, 255, 0.55);
+--lg-regular: rgba(10, 22, 26, 0.88);
 --rule-d: rgba(232, 232, 232, 0.29);
 --neu-ink-3: var(--neu-ink-2);
   }
@@ -11695,7 +11703,7 @@ body.app .view > .screen > .stage > .q-karta.deska-bok {
 
 
 :root, body.skin-den {
---lg-regular: rgba(255, 255, 255, 0.42);
+--lg-regular: rgba(198, 224, 232, 0.55);
   --lg-regular-label: rgba(15, 23, 42, 0.16);
   --lg-dim: rgba(0, 0, 0, 0.35);
 --mat-ultrathin: rgba(255, 255, 255, 0.14);
@@ -11718,7 +11726,7 @@ body.app .view > .screen > .stage > .q-karta.deska-bok {
   --lg-error: #a2003c;
 --lg-blur-sm: 8px;
   --lg-blur-md: 16px;
-  --lg-blur-lg: 24px;
+--lg-blur-lg: 34px;
   --lg-blur-xl: 40px;
   --lg-saturate-soft: 140%;
   --lg-saturate-standard: 160%;
@@ -11769,7 +11777,7 @@ body.app .view > .screen > .stage > .q-karta.deska-bok {
   --lg-z-lock: 100;
 }
 body.skin-noc {
---lg-regular: rgba(28, 28, 30, 0.6);
+--lg-regular: rgba(10, 22, 26, 0.38);
   --lg-regular-label: rgba(255, 255, 255, 0.12);
 --mat-ultrathin: rgba(4, 20, 24, 0.14);
   --mat-thin: rgba(4, 20, 24, 0.28);
@@ -14534,6 +14542,28 @@ body:is(.skin-den,.skin-noc).skin-noc {
   --sk-4: 2px 4px 8px -3px rgba(0,0,0,0.32),8px 20px 40px -14px rgba(0,0,0,0.4);
   --sk-v: none;
   --sk-s: none;
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  body:is(.skin-den,.skin-noc) {
+    --sk-zem-lesk: rgba(255, 255, 255, 0.42);
+    --sk-plat: rgba(255, 255, 255, 0.62);
+    --sk-plocha: rgba(255, 255, 255, 0.72);
+    --sk-list: rgba(255, 255, 255, 0.66);
+    --sk-lic-plat: rgba(255, 255, 255, 0.58);
+    --sk-ovladac: rgba(255, 255, 255, 0.48);
+    --sk-ovladac-najeti: rgba(255, 255, 255, 0.74);
+    --sk-studna: rgba(4, 20, 24, 0.10);
+  }
+  body:is(.skin-den,.skin-noc).skin-noc {
+    --sk-zem-lesk: rgba(198, 235, 214, 0.06);
+    --sk-plat: rgba(198, 235, 214, 0.10);
+    --sk-plocha: rgba(198, 235, 214, 0.12);
+    --sk-list: rgba(198, 235, 214, 0.11);
+    --sk-lic-plat: rgba(198, 235, 214, 0.10);
+    --sk-ovladac: rgba(198, 235, 214, 0.08);
+    --sk-ovladac-najeti: rgba(198, 235, 214, 0.16);
+    --sk-studna: rgba(0, 0, 0, 0.26);
+  }
 }
 body:is(.skin-den,.skin-noc) {
   --r-s: 6px; --r-m: 10px; --r-l: 14px; --r-xl: 18px;
