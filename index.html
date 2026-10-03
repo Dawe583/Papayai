@@ -14431,19 +14431,16 @@ body:is(.skin-den,.skin-noc) .s-ridic .sk-plat > .txt.sk-studna { border-radius:
     color: var(--ink);
   }
 .s-scenarios .paka.nula .hod { color: var(--ink-3); }
-.s-scenarios .paka.mrtva .q-jezdec-hlava,
-  .s-scenarios .paka.mrtva .q-jezdec-popis { display: none; }
-.s-scenarios .paka .q-jezdec-popis {
-    transform: translateX(calc(-1 * var(--hodnota, 0%)));
-  }
+.s-scenarios .paka.mrtva .q-jezdec-hlava { display: none; }
+.s-scenarios .paka .q-cislo { margin: 0 0 var(--s2) auto; }
+  .s-scenarios .paka .q-cislo input { width: 96px; }
 .s-scenarios .paka .q-jezdec { touch-action: none; }
-.s-scenarios .paka[tabindex]:focus-visible { outline: none; }
-  .s-scenarios .paka[tabindex]:focus-visible .q-jezdec-hlava {
+.s-scenarios .q-jezdec[tabindex]:focus-visible { outline: none; }
+  .s-scenarios .q-jezdec[tabindex]:focus-visible .q-jezdec-hlava {
     box-shadow: 0 0 0 var(--w-m) var(--prstenec), var(--e-1);
   }
 .s-scenarios .paka.tahne .q-jezdec-hlava,
-  .s-scenarios .paka.tahne .q-jezdec-dil,
-  .s-scenarios .paka.tahne .q-jezdec-popis { transition: none; }
+  .s-scenarios .paka.tahne .q-jezdec-dil { transition: none; }
 .s-scenarios .spodni { padding-top: var(--s1); margin-bottom: var(--s3); }
 .s-scenarios .telo { display: flex; flex-direction: column; flex: 1; }
 .s-scenarios [data-p="vyzva"] { margin-top: auto; margin-bottom: auto; }
@@ -15307,7 +15304,7 @@ body.app:is(.skin-den,.skin-noc) .view > .screen > .dock {
   background:var(--neu-face) !important; box-shadow:var(--neu-float) !important; color:var(--neu-ink);
 }
 body.app:is(.skin-den,.skin-noc) .view > .screen > .dock .q-ucet-spoust.q-karta { background:var(--neu-face) !important; color:var(--neu-ink); }
-body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on .nm { color:var(--neu-focus); }
+body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on .nm { color:var(--neu-ink); }
 body:is(.skin-den,.skin-noc) .dock .slot { color:var(--neu-ink); }
 body:is(.skin-den,.skin-noc) .dock .slot .nm { color:inherit; }
 body:is(.skin-den,.skin-noc) .dock :is(.slot.on,.slot[aria-current="page"]) {
@@ -15472,8 +15469,8 @@ body.app:is(.skin-den,.skin-noc) .dock .bok { display:flex; flex-direction:colum
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p { display:flex; flex-direction:row; justify-content:flex-start; align-items:center; gap:10px; min-width:0; width:100%; height:46px; min-height:46px; margin:0; padding:0 8px; border:0; border-radius:10px; color:var(--neu-ink-2); background:transparent !important; box-shadow:none !important; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p svg { width:20px; height:20px; flex:none; color:inherit; stroke:currentColor; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p .nm { font-size:var(--t5); line-height:var(--t5-lh); letter-spacing:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; font-weight:550; }
-  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on,
-  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p[aria-current="page"] { color:var(--neu-focus); background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; box-shadow:none !important; }
+body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on,
+  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p[aria-current="page"] { color:var(--neu-ink); background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; box-shadow:none !important; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
 body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage { padding:28px max(var(--okraj),calc((100% - var(--sloupec)) / 2)) 32px !important; height:100dvh; scroll-padding-block:28px 32px; }
 body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:max(var(--okraj),calc((100% - var(--sloupec)) / 2)) !important; scrollbar-gutter:stable both-edges; }
@@ -26741,16 +26738,15 @@ __|</pre>
              podle počtu možností. -->
         <div class="q-karta pult">
           <div class="q-karta-telo">
-          <div class="paka" data-paka="zakazka" role="slider" tabindex="0"
-               style="--hodnota: 67%"
-               aria-label="I take a job" aria-valuemin="0" aria-valuemax="300000"
-               aria-valuenow="200000" aria-valuetext="200,000 Kč">
+          <div class="paka" data-paka="zakazka">
             <div class="hlava">
-              <span class="lbl">Job</span>
+              <label class="lbl" for="paka-zakazka">Job</label>
               <span class="hod">200,000 Kč</span>
             </div>
-            <div class="q-jezdec">
-              <span class="q-jezdec-popis">200,000</span>
+            <div class="q-jezdec" role="slider" tabindex="0"
+                 style="--hodnota: 67%"
+                 aria-label="I take a job" aria-valuemin="0" aria-valuemax="300000"
+                 aria-valuenow="200000" aria-valuetext="200,000 Kč">
               <div class="q-jezdec-draha">
                 <i class="q-jezdec-dil"></i>
                 <i class="q-jezdec-ryska" style="left: 0%"></i>
@@ -26761,17 +26757,21 @@ __|</pre>
               </div>
               <i class="q-jezdec-hlava"></i>
             </div>
+            <div class="q-cislo" data-cislo data-min="0" data-max="300000" data-krok="5000">
+              <button type="button" data-cislo-menis aria-label="One step less">-</button>
+              <input id="paka-zakazka" type="text" inputmode="numeric" value="200000">
+              <button type="button" data-cislo-vic aria-label="One step more">+</button>
+            </div>
           </div>
-          <div class="paka nula" data-paka="klient" role="slider" tabindex="0"
-               style="--hodnota: 0%"
-               aria-label="I lose a client" aria-valuemin="0" aria-valuemax="3"
-               aria-valuenow="0" aria-valuetext="nobody">
+          <div class="paka nula" data-paka="klient">
             <div class="hlava">
               <span class="lbl">Client lost</span>
               <span class="hod">nobody</span>
             </div>
-            <div class="q-jezdec">
-              <span class="q-jezdec-popis">nobody</span>
+            <div class="q-jezdec" role="slider" tabindex="0"
+                 style="--hodnota: 0%"
+                 aria-label="I lose a client" aria-valuemin="0" aria-valuemax="3"
+                 aria-valuenow="0" aria-valuetext="nobody">
               <div class="q-jezdec-draha">
                 <i class="q-jezdec-dil"></i>
                 <i class="q-jezdec-ryska" style="left: 0%"></i>
@@ -26783,16 +26783,15 @@ __|</pre>
               <i class="q-jezdec-hlava"></i>
             </div>
           </div>
-          <div class="paka" data-paka="pausal" role="slider" tabindex="0"
-               style="--hodnota: 40%"
-               aria-label="I sign a retainer" aria-valuemin="0" aria-valuemax="30000"
-               aria-valuenow="12000" aria-valuetext="12,000 Kč">
+          <div class="paka" data-paka="pausal">
             <div class="hlava">
-              <span class="lbl">Monthly retainer</span>
+              <label class="lbl" for="paka-pausal">Monthly retainer</label>
               <span class="hod">12,000 Kč</span>
             </div>
-            <div class="q-jezdec">
-              <span class="q-jezdec-popis">12,000</span>
+            <div class="q-jezdec" role="slider" tabindex="0"
+                 style="--hodnota: 40%"
+                 aria-label="I sign a retainer" aria-valuemin="0" aria-valuemax="30000"
+                 aria-valuenow="12000" aria-valuetext="12,000 Kč">
               <div class="q-jezdec-draha">
                 <i class="q-jezdec-dil"></i>
                 <i class="q-jezdec-ryska" style="left: 0%"></i>
@@ -26803,17 +26802,21 @@ __|</pre>
               </div>
               <i class="q-jezdec-hlava"></i>
             </div>
+            <div class="q-cislo" data-cislo data-min="0" data-max="30000" data-krok="1000">
+              <button type="button" data-cislo-menis aria-label="One step less">-</button>
+              <input id="paka-pausal" type="text" inputmode="numeric" value="12000">
+              <button type="button" data-cislo-vic aria-label="One step more">+</button>
+            </div>
           </div>
-          <div class="paka nula" data-paka="volno" role="slider" tabindex="0"
-               style="--hodnota: 0%"
-               aria-label="I take time off" aria-valuemin="0" aria-valuemax="8"
-               aria-valuenow="0" aria-valuetext="none">
+          <div class="paka nula" data-paka="volno">
             <div class="hlava">
-              <span class="lbl">Time off</span>
+              <label class="lbl" for="paka-volno">Time off</label>
               <span class="hod">none</span>
             </div>
-            <div class="q-jezdec">
-              <span class="q-jezdec-popis">none</span>
+            <div class="q-jezdec" role="slider" tabindex="0"
+                 style="--hodnota: 0%"
+                 aria-label="I take time off" aria-valuemin="0" aria-valuemax="8"
+                 aria-valuenow="0" aria-valuetext="none">
               <div class="q-jezdec-draha">
                 <i class="q-jezdec-dil"></i>
                 <i class="q-jezdec-ryska" style="left: 0%"></i>
@@ -26824,8 +26827,13 @@ __|</pre>
               </div>
               <i class="q-jezdec-hlava"></i>
             </div>
+            <div class="q-cislo" data-cislo data-min="0" data-max="8" data-krok="1">
+              <button type="button" data-cislo-menis aria-label="One step less">-</button>
+              <input id="paka-volno" type="text" inputmode="numeric" value="0">
+              <button type="button" data-cislo-vic aria-label="One step more">+</button>
+            </div>
           </div>
-          </div>
+        </div>
         </div>
 
         <!-- Scénář nesmí být slepá ulička. Cesta ven je rytý řádek,
@@ -35361,7 +35369,8 @@ briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>' +
       '<rect x="2" y="4" width="20" height="16" rx="2"/>'
   };
 var VYBER = [
-    '[data-cislo-menis]', '[data-cislo-vic]', '[data-krok="-1"]', '[data-krok="1"]',
+    '[data-cislo-menis]', '[data-cislo-vic]',
+    '[data-krok="-1"]:not(.q-cislo)', '[data-krok="1"]:not(.q-cislo)',
     '.q-hlas-zavri', '.q-chip .smaz',
     'button[aria-label="Close"]', 'button[aria-label="Dismiss"]',
     'button[aria-label="Zavřít"]',
@@ -35378,8 +35387,8 @@ function svg(jmeno) {
     return obal.firstChild;
   }
 function jmeno(el) {
-    if (el.matches('[data-cislo-menis],[data-krok="-1"]')) return 'minus';
-    if (el.matches('[data-cislo-vic],[data-krok="1"]')) return 'plus';
+    if (el.matches('[data-cislo-menis],[data-krok="-1"]:not(.q-cislo)')) return 'minus';
+    if (el.matches('[data-cislo-vic],[data-krok="1"]:not(.q-cislo)')) return 'plus';
     if (el.matches('button[aria-label="Delete expense"]')) return 'trash-2';
     if (el.matches('.q-psaci-pole-sponka > span')) return 'paperclip';
     if (el.matches('.q-hlas-zavri,.q-chip .smaz')) return 'x';
@@ -62848,42 +62857,76 @@ Přepisují se jen tehdy, když se jejich počet opravdu změnil. Kartotéka
     }
     draha.insertAdjacentHTML('beforeend', kod);
   }
+/** Dráha jedné páky. role="slider", tabindex a --hodnota stojí na
+      .q-jezdec, ne na .paka: role slideru má v ARIA děti představované,
+      takže vstup a tlačítka doplňujícího pole by uvnitř .paky zmizela
+      čtečce. .paka zůstává řádkem, pozná se podle data-paka a hledají
+      ji i pointerová obsluha a preview/pohyb.js. */
+  function jezdec(radek) {
+    return radek ? radek.querySelector('.q-jezdec') : null;
+  }
+/** Hodnota do doplňujícího pole a do jeho stepperu. Apple, sliders,
+      "Consider supplementing a slider with a corresponding text field and
+      stepper." .q-cislo z knihovny nesla vstup a dvě krajní tlačítka;
+      cisloKrok() v preview/soucastky.js je obsluhuje samo, ale své meze
+      si přečte jednou při navázání a na kreslení pultu se jich nedotkne.
+      Proto se sem propisují z PAKY a stejnými čísly se zhasínají krajní
+      tlačítka na krajích stupnice: jinak by plus na maximu zůstalo
+      zapnuté a mrtvé. Do vstupu se píše číslo bez oddělovače a bez
+      jednotky, protože do pole se píše hodnota, kterou jde přečíst znovu
+      a opsat. Hodnota mimo stupnici se v poli ukáže ta, která se opravdu
+      uložila, protože kreslí() ji srovná na krok z PAKY a pak ji zapíše
+      zpět. */
+  function kresliPole(radek, p, v, text) {
+    var pole = radek.querySelector('.q-cislo');
+    if (!pole) return;
+    var vstup = pole.querySelector('input');
+    if (!vstup) return;
+    pole.setAttribute('data-min', String(p.min));
+    pole.setAttribute('data-max', String(p.max));
+    pole.setAttribute('data-krok', String(p.krok));
+    var psany = String(v);
+    if (vstup.value !== psany) vstup.value = psany;
+    vstup.setAttribute('aria-valuenow', psany);
+    vstup.setAttribute('aria-valuetext', text);
+    var menis = pole.querySelector('[data-cislo-menis]');
+    var vic = pole.querySelector('[data-cislo-vic]');
+    if (menis) menis.disabled = v <= p.min;
+    if (vic) vic.disabled = v >= p.max;
+  }
 function kresliPaky(el, s) {
     PAKY.forEach(function (p) {
       var radek = el.querySelector('[data-paka="' + p.klic + '"]');
-      if (!radek) return;
+      var draha = jezdec(radek);
+      if (!draha) return;
 var vb = volby(p);
       var v = srovnej(p, s[p.klic], vb);
       s[p.klic] = v;
-// Poloha se zapisuje na obal páky, ne na díl a hlavu zvlášť: vlastní
-      // vlastnost se dědí, takže si ji dráha, díl i hlava vezmou samy.
-      // Do 20. srpna to byly dvě vlastnosti (--p pro hlavici, --b pro
+// Poloha se zapisuje na dráhu jezdce, ne na díl a hlavu zvlášť:
+      // vlastní vlastnost se dědí, takže si ji dráha, díl i hlava vezmou
+      // samy. Do 20. srpna to byly dvě vlastnosti (--p pro hlavici, --b pro
       // náplň) a musely se zapisovat obě, protože náplň uměla růst i doleva
       // kvůli páce Zdražení; ta odešla a s ní i druhá proměnná.
       var x = poloha(p, v, vb);
-      radek.style.setProperty('--hodnota', Math.round(x * 1000) / 10 + '%');
-      rysky(radek.querySelector('.q-jezdec-draha'), vb ? vb.length : 5);
+      draha.style.setProperty('--hodnota', Math.round(x * 1000) / 10 + '%');
+      rysky(draha.querySelector('.q-jezdec-draha'), vb ? vb.length : 5);
 var text = slovy(p, v, vb);
       var hod = radek.querySelector('.hod');
       if (hod && hod.textContent !== text) hod.textContent = text;
-      // Popisek nad hlavou nese hodnotu bez jednotky: jednotku říká řádek
-      // nad dráhou a na 402 bodech by se popisek s ní zalomil. Strhává se
-      // anglická jednotka (weeks, Kč zůstává podle glosáře), ne česká:
-      // po překladu by starý regex na týdny nedosáhl a popisek by opakoval
-      // to, co stojí o pár bodů vedle.
-      var pop = radek.querySelector('.q-jezdec-popis');
-      var krat = String(text).replace(/\s*(Kč|weeks?)\s*$/, '');
-      if (pop && pop.textContent !== krat) pop.textContent = krat;
+      // Doplňující pole má jen číselnou stupnici. U výběru klienta je
+      // stupnicí seznam jmen a psaním čísla by se do něj muselo psát
+      // pořadí, což je jiné číslo než to, co stojí na páce.
+      if (!vb) kresliPole(radek, p, v, text);
 // Páka na nule nekřičí. Kdyby měla plnou tuš pořád, vypadal by
       // pult, že jsou zatažené všechny čtyři.
       radek.classList.toggle('nula', !p.zmena(v));
       // Páka bez stupnice. Prázdná kartotéka není chyba, ale hlavice,
       // kterou nejde nikam posunout, by lhala.
       radek.classList.toggle('mrtva', !!vb && vb.length < 2);
-radek.setAttribute('aria-valuemin', vb ? 0 : p.min);
-      radek.setAttribute('aria-valuemax', vb ? Math.max(0, vb.length - 1) : p.max);
-      radek.setAttribute('aria-valuenow', vb ? indexVolby(vb, v) : v);
-      radek.setAttribute('aria-valuetext', text);
+draha.setAttribute('aria-valuemin', vb ? 0 : p.min);
+      draha.setAttribute('aria-valuemax', vb ? Math.max(0, vb.length - 1) : p.max);
+      draha.setAttribute('aria-valuenow', vb ? indexVolby(vb, v) : v);
+      draha.setAttribute('aria-valuetext', text);
     });
   }
 /** Poloha prstu na dráze. Měří se dráha, ne celý řádek: hlava jezdce
@@ -62923,6 +62966,10 @@ function tahni(e) {
     // JELA, když pustila, ne jak rychle jela na začátku.
     var poslX = 0, poslCas = 0, rychlost = 0;
 pult.addEventListener('pointerdown', function (e) {
+      // Doplňující pole a stepper leží v .paky, ale ne na dráze. Klik na
+      // tlačítko nesmí jet jako tah, jinak by jedno stisknutí minusu
+      // posunulo hlavici pod prstem a krok z toho nevznikl.
+      if (e.target.closest('.q-cislo')) return;
       var radek = e.target.closest('[data-paka]');
       if (!radek || radek.classList.contains('mrtva')) return;
       vede = radek;
@@ -62932,10 +62979,29 @@ pult.addEventListener('pointerdown', function (e) {
       el.__tazeno = Date.now();
       radek.classList.add('tahne');
       // Páka pod prstem je zároveň ta, na kterou míří šipky. Bez tohohle
-      // by se muselo napřed tabovat na to, na co už člověk sáhl.
-      radek.focus();
+      // by se muselo napřed tabovat na to, na co už člověk sáhl. Zaostřuje
+      // se dráha, protože role="slider" a tabindex stojí na .q-jezdec.
+      var cil = jezdec(radek);
+      if (cil) cil.focus();
       try { radek.setPointerCapture(e.pointerId); } catch (chyba) {}
       tahni(e);
+    });
+/* DOPLŇUJÍCÍ POLE A STEPPER. Apple, sliders: "Consider supplementing a
+       slider with a corresponding text field and stepper." Posluchač sedí
+       na pultu, ne na poli, a tím pořadím: událost nejdřív doběhne na
+       samotný vstup, kde cisloKrok() z preview/soucastky.js srazí psanou
+       hodnotu na svůj krok a teprve pak se doběhne sem. Tady už je ve
+       vstupu číslo, jaké se opravdu uloží. */
+    pult.addEventListener('change', function (e) {
+      if (!e.target.closest || !e.target.closest('.q-cislo')) return;
+      var vstup = e.target.closest('.q-cislo').querySelector('input');
+      var radek = e.target.closest('[data-paka]');
+      if (!vstup || !radek) return;
+      var p = pakaPodle(radek.dataset.paka);
+      if (!p || volby(p)) return;
+      var hodnota = Number(vstup.value);
+      if (!isFinite(hodnota)) return;
+      nastav(el, radek, hodnota);
     });
 pult.addEventListener('pointermove', function (e) {
       if (vede) {
@@ -62997,8 +63063,11 @@ function pust() {
   }
 /** Šipky po stupnici, Home a End na kraje. Appka si šipkami přepíná
       moduly, takže se z páky nesmí pustit dál: na ovladači znamenají
-      krok, ne skok jinam. */
+      krok, ne skok jinam. Z doplňujícího pole se nesmí pustit vůbec:
+      šipka má v poli posunout kurzor a vlastní krok má na sobě ten
+      spinbutton, který tam cisloKrok() z preview/soucastky.js drží. */
   function klavesa(el, e) {
+    if (e.target && e.target.closest && e.target.closest('.q-cislo')) return;
     var radek = e.target && e.target.closest ? e.target.closest('[data-paka]') : null;
     if (!radek || radek.classList.contains('mrtva')) return;
     var p = pakaPodle(radek.dataset.paka);
