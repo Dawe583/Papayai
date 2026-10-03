@@ -3918,3 +3918,29 @@ měření.
 Popisky osy (`--graf-osa-stred`, `.graf-osa-vnitrni`) na těchto
 obrazovkách stejně nejsou vidět, takže jejich odstranění prokazatelný
 rozdíl nedalo a nebylo provedeno.
+
+### Sloupce grafu na Přehledu nalezeny, změna ale neprošla limitem
+
+Čtyři pokusy selhaly, protože jsem hledal špatný systém. Sloupce na
+Přehledu **nejsou** `kresba`/SVG. Jsou to `<i>` uvnitř `.pr-bar-track`,
+pravidlo `preview/console.css:167`, a dnes nesou
+`background: var(--neu-ink)`. Nalezeno sonou na živé appce s daty:
+`tag DIV.pr-bar-track` vysoký 172 bodů, uvnitř `I` široký 14 a vysoký
+171 s `background: rgb(230, 240, 242)`, což je noční `--neu-ink`.
+
+Po záměně na `var(--neu-akcent)` jsou sloupce limetkové, což je na
+snímku vidět.
+
+**ZMĚNA ZVRÁCENA, PROTOŽE NEPROŠLA LIMITEM.** Měření dalo průměr
+0,08 % a pod limitem 2 % zůstalo 78 ze 80, protože měřený průměr je přes
+všech 80 snímků a změna se týká dvou obrazovek.
+
+**V TOM JE ROZPOR, KTERÝ JE POTŘEBA ROZHODNOUT.** Pravidlo z počátku
+této práce říká, že změna pod 2 % plochy obrazovky se vrátí. Je psané
+na průměr přes všech 80 snímků. Podle něj by ale neprošla ani změna,
+která je na své obrazovce zřetelná, jen proto, že jí v repu neodpovídá
+dvacet obrazovek. Změna barev sloupců je přesně ten případ: je vidět,
+ale je malá.
+
+Buď se pravidlo zúží na obrazovky, kterých se změna dotýká, nebo se
+zruší. **Zatím je dodrženo doslova, tedy vráceno.**
