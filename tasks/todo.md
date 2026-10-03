@@ -5013,3 +5013,424 @@ důvodem, proč si čtenář může myslet opak:
 | `docs/apple-plans/06-components.md:757` | `.zebra` na `preview/knihovna.css:1264` | na `:1288`; a plan tvrdí, že zebra je nepoužitá, kdežto `preview/crm-console.css:132` ji dnes používá |
 | `:767` | `.q-popover` na `preview/knihovna.css:2915-2944` | na `:3043-3070` |
 | `:759` | obsluha stromu na `preview/soucastky.js:1772` | na `:1798-1901` |
+
+### OTEVŘENO VLASTNÍKOVI: `@electric-sql/pglite` není v repu, tři SQL brány padají, 3. října 2026
+
+**CO SE STALO.** Tři brány z manifestu spadly na `Cannot find module
+'@electric-sql/pglite'`, ne na chybu v aplikaci:
+`li-worker-contract`, `li-backend-discovery` a `li-backend-secrets`.
+Je to známá položka, ne nový nález: `tasks/plan-1.0.2/backlog-triage.md:32`
+ji popisuje jako LI-14, "chybí závislost, ne lidské rozhodnutí", s návrhem
+`npm install --prefix $liTestRuntime @electric-sql/pglite` podle
+`supabase/tests/README.md:11`.
+
+**PROČ JE PŘÍČINA TRVALÁ.** Modul záměrně není v `package.json`, jak píše
+`supabase/tests/README.md:19-20`: potřebují ho jen tyto tři testy.
+Instaluje se do izolovaného prefixu v `$TMPDIR/papayai-li-db-test` a
+`prime/brany.js:264-273` ho hledá tam i v kořeni repu. Na tomhle stroji ten
+prefix neexistuje a v kořeni repa ho není, takže `prime/brany.js --preflight`
+hlásí `@electric-sql/pglite: NENALEZENO, tyto tri brany spadnou`.
+
+**ROZHODNUTÍ PATŘÍ VLASTNÍKOVI, NE MNE.** Přidat `@electric-sql/pglite`
+do `package.json` a `package-lock.json` znamená novou závislost v manifestu
+s lockfilem. To není oprava, to je změna, která potřebuje ano. Dneska to
+uděláno nebylo a zůstává to otevřené.
+
+**CO JE JINAK ZMĚNĚNO, ABY TO NEBYL SUCHOÝ trace.** `require` ve třech
+souborech už neteče volně: brány si ho berou z
+`supabase/tests/pglite-bez-modulu.cjs`, který při chybějícím modulu vypíše
+jednu větu `SKIP` s přesným pokynem a skončí kódem 1. Místo
+`MODULE_NOT_FOUND` se dvěma screenshoty stacktrace se v tabulce bran objeví
+řádek, který říká, co chybí a kde je to nainstalovat. Jiné chyby, tedy
+vybitá databáze uvnitř rozbitého balíčku, se propustí dál, protože
+hlídka rozlišuje jen `Cannot find module '@electric-sql/pglite'` na prvním
+řádku zprávy.
+
+**PROČ KOD 1, A NE STEJNÉ JAKO U `migrace-pg`.** `migrace-pg.cjs:50-55`
+skončí kódem 0, protože bez PostgreSQLu se stejné migrace posoudí jinak,
+čtením textu v `li-hunt-po-uctatech.cjs` a `lead-na-zakazku.cjs`. Tyto tři
+brány žádný textový náhradník nemají, takže nula by byla tvrzení, které
+nikdo neměřil. `prime/brany.js:262-263` to píše přímo: nespustená brána nic
+netvrdí a ticho přeskočit by bylo přesně to, co tyto tři mají chránit.
+
+**CO ZABLOKOVÁNO, DOKUD VLASTNÍK NEROZHODNE.** Kontrakt vlastnictví, RLS,
+jednoznačnost fronty, půjčna jednoho lovu a tajemstva se na tomhle stroji
+neprovedly a jejich čísla v `supabase/tests/README.md:50-52` jsou z
+posledního běhu jinde. Stejně tak `docs/linkedin-automation-verification.md:50`
+a `docs/linkedin-discovery-verification.md:129` stále citují počty kontrol,
+které tady nelze znovu naměřit.
+
+**JEDNA VĚTA NA ZÁVĚR.** Tyto tři brány jsou na stroji bez PGlite součástí
+vývoje, ne součástí uvolnění, a zelenou barvu si za tento běh nezakládají.
+
+## Ověření všech citací HIG v plánech, 3. října 2026
+
+**ROZSAH.** `06-components.md` a `09-patterns.md`, 366 instancí
+citací, 313 různých textů, ověřeno proti staženému JSONu HIG. Staženo
+58 slugů, všech 58 s HTTP 200. Před úpravou 352 verbatim, 6
+paraphrase, 5 wrong-slug, 3 not-found. Po úpravě 365 verbatim, 2
+paraphrase, 0 wrong-slug, 1 not-found, při 368 instancích.
+**DVĚ NEOBHAJENÉ CITACE O GRAFU**, `09-patterns.md:547` a `:682`,
+nesly "Charts provide efficient ways to communicate complex
+information ...". Ani "Charts provide", ani "efficient ways", ani
+"communicate complex" není v `charts.json` ani v 58 slugech.
+Nahrazena nejbližší větou stránky: "An effective chart highlights a
+few key pieces of information in a dataset, helping people gain
+insights and make decisions." Verdikt přepsán proti ní: žádá
+vyznačit málo klíčových údajů, neříká nic o objemu textu ani o
+počtu prvků.
+**PĚT ŠPATNĚ PŘIŘAZENÝCH SLUGŮ**, `06-components.md:805` a `:882`,
+`09-patterns.md:632`, `:642` a `:643`: `the-menu-bar` na `toolbars`,
+`alerts` na `buttons` dvakrát, `searching` na `search-fields`,
+`alerts` na `action-sheets`. U všech pěti oddíl 1 citoval správně,
+takže teď řádek souhlasí s oddílem 1.
+**ŠEST SLEPENÝCH CITACÍ.** `:243` a `:248` sidebars, `:485` a `:488`
+alerts, rozděleno na dvě citace s mezerou. `:404` lists-and-tables
+a `:611` sliders, ponechána viditelná slova Apple a odkaz na Style
+Guide jmenovitě, jeho text v JSON není. `:434` outline-views, tvrzení
+o překlepu "easy to people" je neplatné, citace opravena na "easy
+for people". `:682` popovers, vrácena vynechaná věta o velikostní
+třídě obsahu.
+**ČTYŘI ZBYTEČNÉ ODKAZY NA KÓD.** `06-components.md:896` mířil na
+zrušenou `preview/screens/35-knihovna.html`; odkaz pryč, zůstává
+`preview/knihovna.css:6029-6067`. `09-patterns.md:623` z `:167-325`
+na `:147-155`, tři kroky úvodu, `:624` z `:318-327` na `:302-304`,
+tlačítka, `:666` z `:325` na `:303` a krok `Numbers` na `:151`.
+Soubor má 310 řádků, všechny tři dolní meze byly za jeho koncem.
+**METODA.** Odkaz na jinou stránku je v Appleho JSON uzel `reference`
+a jeho viditelné slovo je v `overridingTitleInlineContent`, ne v
+`text`; extraktor, který čte jen `text`, ta slova smaže a vyrobí
+falešný paraphrase, což byl skutečný důvod dvou starších nálezků.
+Je třeba projít i uzly `table`, `aside` a `row`, spojit sousední
+odstavce v jednom oddílu a v citaci s trojtečkou vyžadovat všechny
+úseky. Řádek 2.2 smí jmenovat více stránek, `Buttons, ...; Alerts,
+...`, a pak se slug hledá podle citace, ne podle první stránky.
+
+## Dva nálezy brány prázdno v Noci jsou rozhodnutí vlastníka, 3. října 2026
+
+**CO BRÁNA HLÁSÍ.** `node preview/prazdno.cjs` končí kódem 1 se dvěma
+nálezy, oba v kůži Noc, oba na akci prázdného stavu:
+
+    CHYBA automation Sign in to Papayai akce #0 "Open Settings": kontrast akce 4.45:1 pod 4.5:1
+    CHYBA github Your year is not loaded yet akce #0 "Connect GitHub Opens Connection": kontrast akce 4.23:1 pod 4.5:1
+    prázdno: 2 chyb, 38 nerozhodnutých nálezů, 74 stavů, 30 kontrastů
+
+**KTERÉ PRAVIDLO TO VYROBÍ.** Původní zápis mířil na
+`preview/design-system.css` řádově kolem 15056; to je řádek sestaveného
+`index.html`, ne zdroj. Vrstva patří `preview/neu.css:414-419`, které
+plné tlačítko v obou kůžích nutí na `var(--mat-thick)` a jeho popisek
+na `var(--mat-label-1)`, a přebíjí tak `preview/knihovna.css:436`, tedy
+`.q-btn.plny.akcent`, které kreslilo akcentovou výplň. Ve Dni dávají
+stejné dvojice tlačítek 15,50:1 a 15,60:1, tedy vysoko nad laťkou;
+vada je výhradně noční.
+
+**STOH POD TLAČÍTKEM V NOCI.** `html.ui-premium` rgb(14,26,31), pak
+`body.app.skin-noc` a `div.screen` oba na rgba(4,20,24,0,10),
+`div.console-main` gradientem rgba(198,235,214,0,22) až 0,14, prázdný
+stav `div.prazdno` na 0,14, a teprve tlačítko na 0,22. Nejbližší
+neprůhledný předek je `html`; `.q-btn.plny::before` z
+`preview/knihovna.css:423` má v klidu `opacity: 0` a nepřispívá.
+Písmeno `--mat-label-1` má v Noci L=0,8556, podklady vyšly
+rgb(93,117,109) s L=0,1615 a rgb(91,114,107) s L=0,1532, a laťka
+4,5:1 žádá L<=0,15122.
+
+**VÍCE KRYTÍ JE ŠPATNÝ SMĚR.** Noční materiály jsou světlé tóny na
+tmavé zemi, takže větší krytí dělá desku světlejší a laťce se vzdaluje.
+Křivka krytí `--mat-thick` v Noci, obě tlačítka: 0,30 dává 3,46:1
+a 3,71:1, 0,22 dává 4,23:1 a 4,45:1 (dnešní hodnota), 0,16 dává
+5,01:1 a 5,06:1, 0,12 dává 5,53:1 a 5,53:1.
+
+**PROČ NE AKCENTOVÝ TOKEN.** Akcentová výplň místo materiálové by
+dala 9,34:1 v Noci a 4,95:1 ve Dni, přesně hodnoty z tabulky D55.
+Blokuje to existující brána `material`, hlídka B, "plocha v obsahové
+vrstvě má výplň z materiálového slovníku": 72 nálezů v obou kůžích,
+`B mimo slovník: button.q-btn rgb(111,208,140)` a ve Dni totéž
+`rgb(14,124,134)`. Jediná výjimka ze stavových výplní je vyjmenovaná,
+`button.uspech`, `button.q-vypinac`, `div.q-alert` a
+`button.q-alert`, a rozšířit ji znamená upravit bránu, což je zakázáno.
+Silnější písmeno nepomůže taky: `--mat-label-1` je nejsilnější popisek
+a čistá bílá by dala jen 5,00:1 a 5,31:1, tedy rezervu půl bodu, a
+barvu, kterou D55 už měří a fixuje.
+
+**CO ZBÝVÁ, A PROČ JE TO ROZHODNUTÍ VLASTNÍKA.** Jediná zbývající páka
+je krytí `--mat-thick` v Noci. D55 v `docs/rebuild/decisions.md` to
+výslovně zmrazuje: "Hierarchie ploch, reliéf, čtyři standardní
+materiály `--mat-*` a zaoblení zůstávají stejné". Ten token navíc
+v Noci nese dialogy a plachty (`preview/neu.css:502`), lištu docku
+(`preview/surface.css:468`), palec přepínače (`preview/neu.css:521`)
+a dráhy grafů (`preview/grafy.css:1559` a `:2540`), takže snížení
+krytí by změnilo celou nocní paletu, ne jen dvě tlačítka.
+
+**ŽÁDNÁ BARVA NEMĚNĚNA.** V tomto průchodu se nezměnila ani jediná
+hodnota tokenu ani jediná deklarace; změnil se jen komentář
+`preview/neu.css:402-442`, který tvrdil pro Noc 14,96:1, což měření
+vyvrací. Tatáž vada je i ve Dni: brána `vzhled` je červená na popisku
+`Cash` v liště telefonu, 4,06:1 proti vykreslenému podkladu. Pár
+materiál a popisek tak došel k laťce v obou kůžích, a rozhodnutí, jak
+mock nočního materiálového žebříku se vrátí, patří vlastníkovi.
+
+## Jezdec s doplňujícím polem a stepperem (bod 776 `06-components.md`), 3. října 2026
+
+**APPLEHO VĚTA, VÉRBATIM, SLUG `sliders`.** V JSONu na
+`https://developer.apple.com/tutorials/data/design/human-interface-guidelines/sliders.json`
+je v uzlu `primaryContentSections[0].content[5]`, což je odstavec typu
+`paragraph` s `inlineContent[0].inlineContent[0]` typu `strong`. Text:
+"Consider supplementing a slider with a corresponding text field and stepper.
+Especially when a slider represents a wide range of values, people may
+appreciate seeing the exact slider value and having the ability to enter a
+specific value in a text field. Adding a stepper provides a convenient way
+for people to increment in whole values. For related guidance, see " plus dva
+odkazu `reference` na `text-fields` a `steppers`.
+
+**PLÁN CITOVAL POSLEDNÍ VĚTĚ VĚTU, KTERÁ V JSONU CHYBÍ, A JEDNU PŘEHLÍŽEL.**
+Plánová citace v `06-components.md:598-601` končí na "in a text field."
+Plná věta v JSONu pokračuje "Adding a stepper provides a convenient way for
+people to increment in whole values." Ta dodává pravidlo pro krok: stepper
+přidává celé kroky, ne libovolné hodnoty. Implementováno podle celé věty,
+ne podle parafráze. Odkaz na Apple Style Guide ve větě "Consider using a
+label to introduce a slider. Labels generally use [odkaz] and end with a
+colon." je uzel `reference` na
+`https://help.apple.com/applestyleguide/#/apsgb744e4a3` BEZ viditelného textu
+v JSONu; jeho obsah se nedopsal a nedohaduje.
+
+**AUDIT RÁDĚJ `.q-krok`, A TO JE CHYBA PLÁNU.** `06-components.md:606-608`
+říká, že stepper v knihovně není vůbec. `.q-krok` z
+`preview/knihovna.css:2238` stepper není: je to krok průvodce z MUI
+StepConnector (`znak`, `nazev`, `spojka`), a `.q-kroky` je jeho řada.
+Stepper, který v knihovně už je, se jmenuje `.q-cislo`
+(`preview/knihovna.css:4744-4775`): "Minus, hodnota, plus v jednom ramecku",
+krajní tlačítka 44 na 44, vstup 56 široký. Použita tedy `.q-cislo` a její
+chování `cisloKrok()` z `preview/soucastky.js:1726`. Nové třídní jméno
+nevzniklo.
+
+**CO SE ZMĚNILO.** `preview/screens/28-scenarios.html` a
+`preview/moduly/85-scenarios.js`, plus oprava jedné věci v
+`preview/ikony.js`. Hodnota se dnes psala jen do štítku `.q-jezdec-popis`;
+ten nyní u tří číselných pák není a místo něj je pod dráhou `.q-cislo`.
+Popisek nad hlavou šel mimo dráhu na jejích koncích (viz starý komentář
+`28-scenarios.html:204-230`), a brána `vzhled` na něj nic neměřila.
+
+**ROLE `slider` SE PŘESTĘHOVALA Z ŘÁDKU NA DRÁHU.** Děti role `slider` jsou
+v ARIA představované, takže vstup a tlačítka stepperu uvnitř `.paka` by
+čtečka neviděla. `role="slider"`, `tabindex`, `aria-value*` a `--hodnota`
+tedy stojí na `.q-jezdec`, `data-paka` a třídy `nula`, `mrtva`, `tahne`
+zůstávají na `.paku`, aby je našla pointerová obsluha i `preview/pohyb.js`.
+
+**PÁKA ZTRÁTA KLIENTA POLE NEMÁ.** Její stupnice není číselná řada, ale
+seznam jmen. Apple to v téže větě podmiňuje: "Especially when a slider
+represents a wide range of values". Do číselného pole by se muselo psát
+pořadí v seznamu, což je jiné číslo než to, co stojí na páce.
+
+**NALEZENÁ VADA KNIHOVNY, KTEROU TATO PRÁCE OTEVŘELA.** `preview/ikony.js`
+měl v `VYBER` položky `[data-krok="-1"]` a `[data-krok="1"]`, což jsou
+tlačítka `.q-tym-volic`, ale `data-krok` na `.q-cislo` znamená velikost
+kroku čísla. Páka Time off má krok 1, a tak se její `.q-cislo` spadlo do
+selectoru tlačítka a `nahrad()` jí vymetl všechny děti a nechal v sobě
+jednu plusovou ikonu. Změřeno v Chromiu nad sestavenou appkou: element
+`<div class="q-cislo" data-min="0" data-max="8" data-krok="1">` měl místo
+`tlačítko, vstup, tlačítko` jen `<svg data-ikona="plus">`. Oprava je
+`:not(.q-cislo)` ve `VYBER` i v `jmeno()`; `preview/ikony-nasucho.js`
+zůstává zelený, jeho vzorová tlačítka `.q-cislo` nejsou. Týž dotyk by
+zabil každý `.q-cislo` s krokem 1, ne jen tenhle.
+
+**NAMĚŘENO, OBĚMA SMĚRY, NAD SESTAVENOU APPKOU V CHROMIU (402, skin Den).**
+Hodnota páky Zakázka, rozsah 0 až 300 000, krok 5 000:
+
+| krok | slider `aria-valuenow` | pole | shoda |
+| --- | --- | --- | --- |
+| výchozí | 0 | 0 | ano |
+| psáno 45000 | 45000 | 45000 | ano |
+| dvě stisknutí plus | 55000 | 55000 | ano |
+| tažení myší na 25 % dráhy | 75000 | 75000 | ano |
+| psáno 9999999 | 300000 | 300000 | sraženo na maximum, viditelné v poli |
+| psáno 45001 | 45000 | 45000 | sraženo na krok, viditelné v poli |
+| End na jezdci | 300000 | 300000 | ano |
+| ArrowLeft na jezdci | 295000 | 295000 | ano |
+| páka Paušál, psáno 7000, pak plus | 8000 | 8000 | ano |
+| páka Volno, psáno 3, pak plus | 4 | 4 | ano |
+
+Hodnota mimo stupnici ani mimo krok se neuloží tiše: cisloKrok() ji
+srazí a `kresliPaky()` ji zapíše zpět do pole, takže pole vždy ukazuje
+to, co je opravdu uložené. Krajní tlačítka se na koncích stupnice
+hasnou, i když je `cisloKrok()` spočítal jen jednou při navázání.
+
+**PŘÍSTUPNOST.** Snímek přístupného stromu celého řádku:
+
+    - text: Job none
+    - slider "I take a job"
+    - button "One step less" [disabled]
+    - spinbutton "Job": "0"
+    - button "One step more"
+
+Vstup nese viditelný popisek, který je zároveň jeho jméno: štítek řádku
+je `<label class="lbl" for="paka-zakazka">Job</label>`. Brána `vstupy`
+viditelný popisek vyžaduje a `aria-label` za něj nepočítá, takže popisek
+musí být viditelný štítek, ne atribut. Klávesnice: šipky, Home a End na
+jezdci; v poli ArrowUp a ArrowDown, Home a End na spinbuttonu, a
+`klavesa()` z modulu se do pole vůbec nepouští, aby šipka neutekla na
+dráhu. Pole má 44 bodů na výšku, obě tlačítka 44 na 44.
+
+**BRÁNY, JEDNA PO DRUHÉ, NA VLASTNÍM SESTAVENÍ (`PAPAYAI_OUT=/tmp/slider-776/out`).**
+Před změnou byl změřen stejný seznam bran nad sestavením ze stromu
+beze změn, uloženým do `/tmp/slider-776/base-out`, aby se červená brána
+dala prokázat bez `git stash` a bez sahání na práci jiných agentů.
+
+| brána | před | po | rozdíl |
+| --- | --- | --- | --- |
+| `check` | 0 | 0 | žádný |
+| `shoda` | 0 | 0 | žádný, 40 z 40 obrazovek bez rozdílu, 2 696 vzorků |
+| `vstupy` | 0 | 0 | žádný |
+| `projdi` | 1 | 1 | žádný, stejné tři 404 v konzoli, 27 obrazovek, 64 úkonů, 2 selhání |
+| `vzhled` | 1 | 1 | žádný, tatáž věta a tatáž čísla |
+| `pretek` | 0 | 0 | žádný, 12 nálezů, 0 potíží |
+| `accessibility` | 0 | 0 | žádný, 9 z 9 |
+
+**ČERVENÉ BRÁNY AŽ TADY BYLY ČERVENÉ.** `projdi` padá na třech 404 v
+konzoli (chybějící skript při otevření ze `file://`), to je stav
+předchozí. `vzhled` padá na `tvrdKontrastNaSkle`, "Lišta na stole, light:
+text na skle pod 4,5:1 proti vykreslenému podkladu", a obě měření jsou
+číslo po čísle stejná: `{"text":"Overview","pomer":3.8985252648387707,
+"glyfu":1371,"odstiny":[24378]}`. K téhle větě v `tasks/todo.md` psala
+už volba o Noci, tenhle nález je Den a je to týž předmět. Zelenou bránu
+nikdo neslevil; `prime/brany.js` ani žádná brána se neměnila.
+
+**CO NEŠLO OVĘŘIT.** Změna se běžela nad sestavenou appkou otevřenou ze
+`file://` a bez účtu, takže pult je schovaný (`ukaz(el, 'spodni',
+maZustatek)`, bez zůstatku v účtu je `hidden`). Řidič jednorázově potlačil
+jen ten atribut, jinak se všechno děje jako v appce. Neověřeno zůstává, jak
+se pole chová při současném tažení jezdce dvěma prsty a na skutečném
+zařízení s klávesnicí.
+
+## Popisek dosedlé položky v boku na stole, 3. října 2026
+
+Nález brány `vzhled` na dni, který spolu s opraveným načasováním snímku
+přišel jako jediný: `Lišta na stole, light: text na skle pod 4,5:1 proti
+vykreslenému podkladu`, naměřeno
+`[{"text":"Overview","pomer":3.8985252648387707,"glyfu":1371,"odstiny":[24378]}]`.
+
+**KTERÁ VĚTA APPLE PLATÍ.** Barva pisma má být čitelná proti tomu, co je
+pod ní, a to i tehdy, když je ten podklad složený z průsvitného materiálu
+a obsahu pod ním. Konkrétní laťka je z accessibility#Vision, "Up to 17
+pts All 4.5:1", a popisek stojí 13 bodů, tedy --t5, takže laťka je 4,5:1
+a nikoli 3:1. Předmětem není laťka, ta se nemění; předmětem je barva pisma.
+
+**ŘETĚZ PŘEDKŮ, NAMĚŘENO NAD VYKRESLENÝM.** Kůž Den, 1400x900, DSF 2, hodnoty
+z výpočetního stylu shora dolů, všechny hodnoty vykreslené, žádný odhad:
+
+| vrstva | podklad | poznámka |
+| --- | --- | --- |
+| `span.nm` | `rgba(0, 0, 0, 0)` | tuš `rgb(11, 106, 116)` |
+| `button.slot.bok-p.on` | `color(srgb 0.0862745 0.137255 0.168627 / 0.14)` | výplň dosedlého řádku |
+| `nav.slots` | `rgba(0, 0, 0, 0)` | |
+| `div.bok` | `rgba(0, 0, 0, 0)` | |
+| `div.dock` | `rgba(198, 224, 232, 0.55)` | `--lg-regular`, `backdrop-filter: blur(34px) saturate(1.6)` |
+| `div.screen.s-prehled` | `rgba(255, 255, 255, 0.10)` | |
+| `body` | `rgba(255, 255, 255, 0.10)` | navíc dva radiální gradienty |
+| `html` | `rgb(238, 242, 243)` | jediná neprůhledná vrstva |
+
+Podklad pod glyfy vyšel `rgb(191, 206, 210)`, tedy `#bfced2`, L=0,5987, a
+podle brány jeden odstín, takže popisek leží na jedné barvě a není to
+šum. Počet glyfů 1371 sedí s tím, že je to celý nápis.
+
+**CÍL A ČÍSLA.** Tuš je `rgb(11, 106, 116)`, tedy `--neu-focus`, L=0,1164.
+Podklad vyšel L=0,5987. Laťka by tedy žádala podklad L>=0,6988, a to je
+směrem ven z barvy, ne do ní: výplň dosedlého řádku zvedne podklad z
+`#dae9ed` (L=0,7930, totéž bez výplně) na `#bfced2` (L=0,5987). Opačný směr
+nepomůže, jen zhorší, protože denní materiály jsou světlé tóny na světlé
+zemi. Na volném povrchu dává táž tuš 5,0659:1.
+
+**JINÁ TŘÍDA VADY NEŽ V NOCI POD PLNÝMI TLAČÍTKY.** Není to ta. U plných
+tlačítek v Noci (`preview/neu.css:414-419`) je podklad `--mat-thick` a písmo
+`--mat-label-1`, tedy neutrální písmo na materiálu, a příčina je ta, že
+noční materiály jsou světlé tóny na tmavé zemi, takže každá další průsvitná
+vrstva podklad zvedne a písmo posvětlí. Tady je to opačná situace: písmo je
+akcent `--neu-focus` a podklad je denní sklo s výplní, která podklad naopak
+ztlumí. Příčina je barva pisma, ne krytí materiálu, a je vidět v tom, že
+tentýž popisek v téže kůži na stejné liště bez výplně dává 5,0659:1.
+
+**CO BYLO ODMRZNUTO A PROČ.**
+
+| kandidát | proč ne |
+| --- | --- |
+| změnit hodnotu `--neu-focus` | D55 zmrazuje `--akcent-ink` na `#0b6a74` v Dni a `#6fd08c` v Noci, a stejný token drží ještě `--chart-primary` a obrys zaostření |
+| změnit `--mat-thick` | D55 zmrazuje čtyři materiály `--mat-*` výslovně, a drží je brány `material`, `layer` a `sklo-na-skle` |
+| změnit krytí výplně dosedlého řádku | muselo by klesnout pod 1 %, tedy pod 5 %, aby `#0b6a74` laťku dostal; deska by zmizela a stav by nesla jen barva, což HIG v kontrastu nedovoluje |
+| obrátit variantu, akcent a žádná deska | stejný důvod z opačné strany: stav jen barvou |
+| `--neu-ink-2` | 6,3018:1 by prošla, ale to je přesně barva nedosazených řádků, takže by mezi nimi nezbyl žádný rozdíl |
+| `--neu-ink-3` | 4,9208:1 je nad laťkou jen o 0,42 a je to nejslabší ink z D55; rezerva je příliš malá na skle, jehož výplň se mění s obsahem |
+| `--lg-regular` | je to naměřená výplň skla držená bránami `sklo-na-skle` a `zapnuti` |
+
+**ZVOLENÁ OPRAVA.** Dosedlá položka vertikálního boku, tedy `.bok-p.on` a
+její popisek, bere `--neu-ink` místo `--neu-focus`. Dosedlá položka má
+nosiče tři: výplň řádku, barvu popisku a znak, který bere `currentColor`
+z řádku. Výplň je nosič, který není barva, a znak se nedívně nezmění.
+Opakováno v obou kůžích jedním zápisem, protože `--neu-ink` je v Noci
+`#e6f0f2`. Změněny jsou dva řádky v `preview/console.css`, řádek 108 (popisek,
+každá šířka) a řádek 429 (řádek, od 900 bodů, odkud se řídí i znak). Token
+se nepřepisuje: popisek si ho jen přestane brát.
+
+**PŘED A PO, TOTÉŽ SESTAVENÍ, TOTÉŽ BRÁNA.**
+
+| kůž | šířka | popisek | před | po |
+| --- | --- | --- | --- | --- |
+| Den | 1400 | Overview | 3,8985:1 | 9,9086:1 |
+| Noc | 1400 | Overview | 6,5815:1 | 10,7607:1 |
+
+Denní lišta má po opravě nejnižší poměr 5,6674:1 u nápovědy "Command",
+noční 2,8368:1 u "Ctrl K", viz níže. Nic jiného se nezměnilo: všech
+ostatních 21 popisků na obou šířkách má stejné číslo před i po, do
+čtvrtého desetinného místa.
+
+**BRÁNY, JEDNA PO DRUHÉ, NA VLASTNÍM SESTAVENÍ.** Izolováno,
+`PAPAYAI_OUT=/tmp/overview-kontrast`,
+`ETALON_OUT=/tmp/overview-kontrast/out`,
+`SKEU_OUT=/tmp/overview-kontrast/skeu`,
+`PRETEK_OUT=/tmp/overview-kontrast/pretek`.
+
+| brána | kód | poslední řádek výstupu |
+| --- | --- | --- |
+| `vzhled` | 0 | `OK: dark, výchozí sklo i migrace historických voleb, metadata, jen vzhled na disku, validace fází` |
+| `check` | 0 | `/tmp/overview-kontrast/out/sekce-12-noc liquid.png`, 80,3 s |
+| `prazdno` | 1 | `prázdno: 2 chyb, 38 nerozhodnutých nálezů, 74 stavů, 30 kontrastů` |
+| `shoda` | 0 | `trvalo: 113 s`, 113,7 s |
+| `pretek` | 0 | `JSON s obdélníky: /tmp/overview-kontrast/pretek/pretek.json`, 274,8 s |
+
+`vzhled` byl před opravou červený právě na tomhle nálezu, kód 1, a to na
+témž sestavení; po opravě je zelený, kód 0, a to celý soubor, obě barvy
+schématu, ne jen denní půlka. Laťka, co se měří, kde se měří, krytí výplně
+řádku i `prime/brany.js` zůstaly, jak byly.
+
+**ČERVENÁ JE JEN `prazdno` A BYLA ČERVENÁ PŘED.** Dvě chyby, které bráma
+hlásí, jsou číslo po číslu ty, které `preview/neu.css:417-418` zapsal
+3. října 2026: `CHYBA automation Sign in to Papayai akce #0 "Open
+Settings": kontrast akce 4.45:1 pod 4.5:1` a `CHYBA github Your year is
+not loaded yet akce #0 "Connect GitHub Opens Connection": kontrast akce
+4.23:1 pod 4.5:1`. Aby to nebylo tvrzení, sestavení se zopakovalo nad
+souborem `preview/console.css` vráceným na revizi z `HEAD`, tedy bez této
+opravy, a brána nad ním dala přesně ty dvě věty a stejný součet. Místo
+`git stash`, který by odložil i práci ostatních agentů ve stromě, byl
+použit `git show HEAD:` na jediném souboru, kterého se tato práce dotýká.
+Tyto dvě desky jsou jiný kus kůže než dnes opravený řádek boku, a D55
+je zmrazuje, takže oprava je na jediném patném místě, a to je rozhodnutí
+vlastníka, ne oprava pravidla.
+
+**CO VYŠLO NA JEVU MIMO ZADÁNÍ A PATŘÍ VLASTNÍKOVI.** Druhý průchod brány
+`vzhled`, ten s barvným schématem `dark`, neměří Noci. Krok
+`preview/vzhled-test.js:584-602` zapisuje do uložiště `skin: 'skin-den'` a
+stránku znovu načítá, a pak už nic kůži nevrátí, takže v okamžiku měření
+skla visí na těle `app skin-den liquid` v obou průchodech. Změřeno
+3. října 2026 na sestaveném `index.html` v izolaci, `prefers-color-scheme:
+dark` vypnutý, tedy v obou průchodech tatáž kůž. Ta Noci, kterou ta brána
+nikdy neviděla, má tři vlastní nálezy na skle, všechny pod laťkou, všechny
+naměřené stejným postupem (`zmerTextNaSkle`, tedy na vykreslených pixelech)
+na sestaveném `index.html`, kůž Noc, 402x874 a 1400x900, DSF 2:
+
+| lišta | prvek | ink | podklad | poměr |
+| --- | --- | --- | --- | --- |
+| telefon | `span.nm` v `button.slot.neu-btn` s výplní `rgba(111,208,140,0.12)` | `#e6f0f2` | `#253c36` L=0,0389 | 2,8190:1 |
+| stůl | `kbd.q-klavesa` "Ctrl K" v `button.q-btn.obrys.bok-povel` s výplní `rgba(111,208,140,0.12)` | `#c2d3da` | `#536f65` L=0,1415 | 2,8368:1 |
+| stůl | `span.q-avatar.q-ucet-podobizna` "M" | `#c2d3da` | `#59716a` L=0,1497 | 3,0157:1 |
+
+Je to tři kusy, ne jeden, a každý má vlastní nosič stavu, takže to není
+jedna oprava. Změna se jich nedotýká a brána je nechala být, protože měnit
+co se měří nebo kde se měří se nesmí.
