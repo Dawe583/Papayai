@@ -511,8 +511,15 @@
                slovo Back patří návratu do hierarchie (toolbars: "the
                standard Back button lets them retrace their steps through
                a hierarchy of information"), tady
-               klamalo. Zůstává q-btn holy, tedy vedlejší: primární
-               role má jen ničivá akce vedle. -->
+               klamalo. Zůstává q-btn holy, tedy vedlejší.
+
+               V DIALOGU NENÍ PRIMÁRNÍ ROLE VŮBEC. Apple, buttons:
+               "Don't assign the primary role to a button that performs
+               a destructive action", a smazání tu je jediná věc,
+               kterou dialog umí. Plné tlačítko by zvýraznilo právě ten
+               úkon, který se omylem spustí tláčátkem palce, takže
+               držení je q-btn obrys, tedy vedlejší role, a barvu pozoru
+               nese jen ono vedle zrušení. -->
           <button class="q-btn holy" data-akce="smazZpet">Cancel</button>
           <!-- DRŽENÍ MÍSTO DRUHÉHO ŤUKNUTÍ (Kokonut UI hold-button.tsx
                1.0.0, modifikátor .drzeni v preview/knihovna.css, cvaknutí
@@ -531,7 +538,7 @@
                i v půlce plnění. Nápis se mění posuvem (q-btn-posuv):
                oba texty leží v DOM, slot má šířku toho delšího, takže
                se dialog při držení nehne o bod (vkus H3). -->
-          <button class="q-btn plny pozor drzeni" type="button"
+          <button class="q-btn obrys pozor drzeni" type="button"
                   data-akce="smazOpravdu" data-drzeni="420">
             <span class="q-btn-drzeni-plneni" aria-hidden="true"></span>
             <span class="q-btn-posuv"><span>Hold to delete</span><span>Release</span></span>

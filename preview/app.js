@@ -563,7 +563,14 @@ window.Etalon = window.Etalon || {};
         novy =
           '<i class="dock-rule"></i>' +
           '<div class="bok">' +
-          '<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled" aria-label="Papayai overview"><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
+          // BEZ JMENA APLIKACE V DOSTUPNEM JMENE. D56 zlikvidovalo značku
+          // z rozhraní a s ní i predmet, ktery ji sem vracel: aria-label
+          // "Papayai overview" (oldsi retezec je v
+          // docs/apple-plans/06-components.md:748 jako nevyhovujici
+          // polozka, Apple toolbars "Don't title windows with your app
+          // name"). Jmeno tedy nese viditelny text, jmeno prostoru a
+          // podtitulek, stejne jako jinde v boku.
+          '<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled"><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
           '<div class="console-tools">' + radekPovelu() +
           '<button type="button" class="q-btn console-capture" data-go="zapis">+ Capture</button>' +
           '<button type="button" class="q-btn" data-skin aria-label="Switch day and night">' + (document.body.classList.contains('skin-noc') ? 'Day mode' : 'Night mode') + '</button>' +

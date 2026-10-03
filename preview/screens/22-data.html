@@ -607,8 +607,14 @@
                dřív, vidí, že nespustil nic.
                Bez pohyb.js se držení nenavěsí a tlačítko zůstává
                obyčejné: 50-system.js si to hlídá příznakem, viz
-               O.data.sestav. -->
-          <button class="q-btn plny pozor drzeni" data-akce="vycistiOpravdu" data-drzeni="1200" disabled><span class="q-btn-drzeni-plneni" aria-hidden="true"></span><span class="q-btn-posuv"><span>Hold to erase</span><span aria-hidden="true">Release</span></span></button>
+               O.data.sestav.
+
+               Role je obrys, ne plný, stejně jako v dialogu na Datech a
+               na zakázce: Apple, buttons "Don't assign the primary role
+               to a button that performs a destructive action". Držení
+               je jediný úkon, který dialog umí, a plné tlačítko by ho
+               právě zvýraznilo; barvu pozoru nese obrys. -->
+          <button class="q-btn obrys pozor drzeni" data-akce="vycistiOpravdu" data-drzeni="1200" disabled><span class="q-btn-drzeni-plneni" aria-hidden="true"></span><span class="q-btn-posuv"><span>Hold to erase</span><span aria-hidden="true">Release</span></span></button>
         </div>
       </div>
     </div>

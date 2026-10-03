@@ -308,7 +308,11 @@ const ROHATKA = {
   'preview/screens/45-pipeline.html|cena': 'cena v Pipeline, type=number bez inputmode (nález B2)',
   'preview/screens/50-seo.html|pozice': 'pozice klicoveho slova, type=number bez inputmode (nález B2)',
   'preview/screens/50-seo.html|cil': 'cilova pozice, type=number bez inputmode (nález B2)',
-  'preview/moduly/20-penize.js|input@3670': 'skryte pole importu faktur, videt neni',
+  // Radky posunuty 3. rijna 2026 o +4, protoze se v 20-penize.js pridal
+  // komentar nad tlacitkem smazani faktury v dialogu. Bez posunu by radek
+  // rohatky zstal 3670 a brana by padla na jeden nepriznany nalez, coz je
+  // presne to, proč mrtvy radek rohatky pada (viz D36 v hlavicce).
+  'preview/moduly/20-penize.js|input@3674': 'skryte pole importu faktur, videt neni',
   // Radky posunuty 2. rijna 2026 o +43, protoze se v 40-obchod.js pridal
   // filtrVypni a radek v dialogu objednavky. Ctyri vyjimky by jinak
   // byly mrtve a brana by padla na ctyri nepriznané nálezy, coz je

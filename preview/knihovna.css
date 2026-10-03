@@ -4243,12 +4243,13 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
 .q-btn.drzeni { position: relative; overflow: hidden; }
 .q-btn.drzeni > * { position: relative; z-index: 1; }
 /* PLNĚNÍ JE TUŠ, NE DRUHÁ BARVA POZORU. Návrh vlny počítal s --pozor
-   0,3, jenže tlačítko na držení je q-btn.plny.pozor, tedy plocha už
-   JE --pozor, a růžová na růžové nebyla vidět vůbec: na snímku pultu
-   se plnění v půlce neprojevilo ani o jeden stupeň jasu. Tuš s krytím
-   0,24 ztmaví plochu ve Dni a prosvětlí ji v Noci (--ink se se skinem
-   obrací), takže se pruh čte v obou. Bílý nápis nad ním neztrácí:
-   #f31260 s tuší 0,24 je tmavší, tedy poměr k bílé roste. */
+   0,3, jenže tlačítko na držení neslo barvu pozoru už plochou (tehdy
+   q-btn.plny.pozor), a růžová na růžové nebyla vidět vůbec: na snímku
+   pultu se plnění v půlce neprojevilo ani o jeden stupeň jasu. Dnes je
+   držení q-btn.obrys.pozor, tedy plocha je barva podkladu a pozor nese
+   jen obrys, ale tuš zůstává: krytí 0,24 ztmaví plochu ve Dni a
+   prosvětlí ji v Noci (--ink se se skinem obrací), takže se pruh čte
+   v obou a nápis nad ním neztrácí kontrast. */
 .q-btn-drzeni-plneni {
   position: absolute;
   inset: 0;

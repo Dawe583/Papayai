@@ -15800,6 +15800,7 @@ body:is(.skin-den,.skin-noc) .crm-table { border-collapse: separate; border-spac
 body:is(.skin-den,.skin-noc) .crm-table th, body:is(.skin-den,.skin-noc) .crm-table td { padding: 16px 14px; border-bottom: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); line-height: 1.5; }
 body:is(.skin-den,.skin-noc) .crm-table tbody tr:last-child td { border-bottom: 0; }
 body:is(.skin-den,.skin-noc) .crm-table th { font-weight: 600; background: var(--sk-studna); }
+body:is(.skin-den,.skin-noc) .crm-table tbody tr:nth-child(odd) td { background: var(--sk-studna); }
 body:is(.skin-den,.skin-noc) .crm-table td { overflow-wrap: anywhere; }
 body:is(.skin-den,.skin-noc) .crm-client-grid .karta:not(.otevrena) { content-visibility:auto; contain:layout style paint; contain-intrinsic-size:0 176px; }
 body:is(.skin-den,.skin-noc) .crm-load-more { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:14px; margin-top:24px; padding-top:24px; border-top:1px solid var(--neu-table-border); color:var(--neu-ink-2); font-size:13px; line-height:20px; }
@@ -17302,8 +17303,15 @@ font-size: 8pt;
                slovo Back patří návratu do hierarchie (toolbars: "the
                standard Back button lets them retrace their steps through
                a hierarchy of information"), tady
-               klamalo. Zůstává q-btn holy, tedy vedlejší: primární
-               role má jen ničivá akce vedle. -->
+               klamalo. Zůstává q-btn holy, tedy vedlejší.
+
+               V DIALOGU NENÍ PRIMÁRNÍ ROLE VŮBEC. Apple, buttons:
+               "Don't assign the primary role to a button that performs
+               a destructive action", a smazání tu je jediná věc,
+               kterou dialog umí. Plné tlačítko by zvýraznilo právě ten
+               úkon, který se omylem spustí tláčátkem palce, takže
+               držení je q-btn obrys, tedy vedlejší role, a barvu pozoru
+               nese jen ono vedle zrušení. -->
           <button class="q-btn holy" data-akce="smazZpet">Cancel</button>
           <!-- DRŽENÍ MÍSTO DRUHÉHO ŤUKNUTÍ (Kokonut UI hold-button.tsx
                1.0.0, modifikátor .drzeni v preview/knihovna.css, cvaknutí
@@ -17322,7 +17330,7 @@ font-size: 8pt;
                i v půlce plnění. Nápis se mění posuvem (q-btn-posuv):
                oba texty leží v DOM, slot má šířku toho delšího, takže
                se dialog při držení nehne o bod (vkus H3). -->
-          <button class="q-btn plny pozor drzeni" type="button"
+          <button class="q-btn obrys pozor drzeni" type="button"
                   data-akce="smazOpravdu" data-drzeni="420">
             <span class="q-btn-drzeni-plneni" aria-hidden="true"></span>
             <span class="q-btn-posuv"><span>Hold to delete</span><span>Release</span></span>
@@ -24322,8 +24330,14 @@ __|</pre>
                dřív, vidí, že nespustil nic.
                Bez pohyb.js se držení nenavěsí a tlačítko zůstává
                obyčejné: 50-system.js si to hlídá příznakem, viz
-               O.data.sestav. -->
-          <button class="q-btn plny pozor drzeni" data-akce="vycistiOpravdu" data-drzeni="1200" disabled><span class="q-btn-drzeni-plneni" aria-hidden="true"></span><span class="q-btn-posuv"><span>Hold to erase</span><span aria-hidden="true">Release</span></span></button>
+               O.data.sestav.
+
+               Role je obrys, ne plný, stejně jako v dialogu na Datech a
+               na zakázce: Apple, buttons "Don't assign the primary role
+               to a button that performs a destructive action". Držení
+               je jediný úkon, který dialog umí, a plné tlačítko by ho
+               právě zvýraznilo; barvu pozoru nese obrys. -->
+          <button class="q-btn obrys pozor drzeni" data-akce="vycistiOpravdu" data-drzeni="1200" disabled><span class="q-btn-drzeni-plneni" aria-hidden="true"></span><span class="q-btn-posuv"><span>Hold to erase</span><span aria-hidden="true">Release</span></span></button>
         </div>
       </div>
     </div>
@@ -25156,8 +25170,13 @@ __|</pre>
                jeden úkon dvakrát jinak. Práh 1200 ms je zdůvodněný
                u dvojčete v 22-data.html: maže se databáze celého týmu.
                Zaškrtnutí zůstává souhlasem, držení je ruka na tom,
-               že se to stane teď. -->
-          <button class="q-btn plny pozor drzeni" data-akce="vycistiOpravdu" data-drzeni="1200" disabled><span class="q-btn-drzeni-plneni" aria-hidden="true"></span><span class="q-btn-posuv"><span>Hold to erase</span><span aria-hidden="true">Release</span></span></button>
+               že se to stane teď. Role je obrys, ne plný, stejně jako
+               v dialogu na Datech a na zakázce: Apple, buttons "Don't
+               assign the primary role to a button that performs a
+               destructive action". Držení je jediný úkon, který dialog
+               umí, a plné tlačítko by ho právě zvýraznilo; barvu pozoru
+               nese obrys. -->
+          <button class="q-btn obrys pozor drzeni" data-akce="vycistiOpravdu" data-drzeni="1200" disabled><span class="q-btn-drzeni-plneni" aria-hidden="true"></span><span class="q-btn-posuv"><span>Hold to erase</span><span aria-hidden="true">Release</span></span></button>
         </div>
       </div>
     </div>
@@ -37021,7 +37040,8 @@ function tisice(n) {
 function zavriOstatni(krome) {
     [].slice.call(document.querySelectorAll(
       '.q-rozbal-plocha.je-otevreno, .q-menu-plocha.je-otevreno, ' +
-      '.q-vicevyber-plocha.je-otevreno, .q-datum-plocha.je-otevreno'
+      '.q-vicevyber-plocha.je-otevreno, .q-datum-plocha.je-otevreno, ' +
+      '.q-popover.je-otevreno'
     )).forEach(function (p) {
       if (p !== krome && p.classList.contains('je-otevreno')) {
         var v = vrstvy.get(p);
@@ -37287,6 +37307,10 @@ function autoVyska(el) {
     pole.addEventListener('input', rust);
     rust();
   }
+var rozbaleneStromy = new Set();
+function stromJeRozbaleny(klic) {
+    return !!klic && rozbaleneStromy.has(klic);
+  }
 function strom(el) {
     function viditelne() {
       return [].slice.call(el.querySelectorAll('[role="treeitem"]')).filter(function (p) {
@@ -37313,6 +37337,11 @@ function strom(el) {
       if (otevrit) skupina.removeAttribute('hidden');
       else skupina.setAttribute('hidden', '');
       p.setAttribute('aria-expanded', otevrit ? 'true' : 'false');
+      var klic = p.getAttribute('data-strom-klic');
+      if (klic) {
+        if (otevrit) rozbaleneStromy.add(klic);
+        else rozbaleneStromy.delete(klic);
+      }
     }
     function vyber(p) {
       [].slice.call(el.querySelectorAll('[aria-selected="true"]')).forEach(function (x) {
@@ -37320,6 +37349,8 @@ function strom(el) {
       });
       p.setAttribute('aria-selected', 'true');
     }
+[].slice.call(el.querySelectorAll('[data-strom-klic][aria-expanded="true"]'))
+      .forEach(function (p) { rozbaleneStromy.add(p.getAttribute('data-strom-klic')); });
     el.addEventListener('click', function (e) {
       var radek = e.target.closest ? e.target.closest('[role="treeitem"]') : null;
       if (!radek || !el.contains(radek)) return;
@@ -37847,6 +37878,7 @@ window.Etalon.soucastky = {
     cisloKrok: cisloKrok,
     autoVyska: autoVyska,
     strom: strom,
+    stromJeRozbaleny: stromJeRozbaleny,
     menuLista: menuLista,
     viceVyber: viceVyber,
     barva: barva,
@@ -47007,7 +47039,7 @@ var telo = a.plachta('Delete ' + D.kusy(vybrane.length, 'invoice') + '?',
       '<div class="pod mt2">This deletes the invoices in the database, so ' +
         'they disappear for the whole team, not just on this device. ' +
         'Deleting cannot be undone.</div>' +
-      '<div class="mt4"><button class="q-btn plny pozor siroky" type="button" data-smaz>Delete</button></div>' +
+'<div class="mt4"><button class="q-btn obrys pozor siroky" type="button" data-smaz>Delete</button></div>' +
       '<div class="mt2"><button class="q-btn tichy siroky" type="button" data-zpet>Back</button></div>');
     if (!telo) return;
     oznamTridu(telo, 's-potvrzeni');
@@ -54945,6 +54977,11 @@ function vseKolekce() {
 var SIPKA_STROMU = '<i class="sipka" aria-hidden="true">' +
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" ' +
     'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></i>';
+function jeRozbalenaVStromu(klic) {
+    var K = window.Etalon && window.Etalon.soucastky;
+    if (!K || typeof K.stromJeRozbaleny !== 'function') return false;
+    return K.stromJeRozbaleny(klic);
+  }
 function zbytekDb() {
     var hlava = '<span class="lbl">In the data</span>';
     if (!vseKolekce()) {
@@ -54962,12 +54999,15 @@ function zbytekDb() {
       }).join('');
 var krok = prvni ? '0' : '-1';
       prvni = false;
-      return '<li role="treeitem" aria-expanded="false" aria-selected="false" ' +
-        'tabindex="' + krok + '">' +
+var klic = 'data:' + sk[0];
+      var otevrena = jeRozbalenaVStromu(klic);
+      return '<li role="treeitem" data-strom-klic="' + esc(klic) + '" ' +
+        'aria-expanded="' + (otevrena ? 'true' : 'false') + '" ' +
+        'aria-selected="false" tabindex="' + krok + '">' +
         '<span class="q-strom-radek">' + SIPKA_STROMU +
         '<span>' + esc(sk[0]) + '</span>' +
         '<span class="pocet tab">' + soucetSkupiny(sk) + '</span></span>' +
-        '<ul role="group" hidden>' + deti + '</ul></li>';
+        '<ul role="group"' + (otevrena ? '' : ' hidden') + '>' + deti + '</ul></li>';
     }).join('');
     return hlava +
       '<ul class="q-strom mt1" data-strom role="tree" ' +
@@ -58542,6 +58582,11 @@ function pocitane(t) {
 var SIPKA_STROMU =
     '<i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"' +
     ' fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></i>';
+function jeRozbalenaVStromu(klic) {
+    var K = window.Etalon && window.Etalon.soucastky;
+    if (!K || typeof K.stromJeRozbaleny !== 'function') return false;
+    return K.stromJeRozbaleny(klic);
+  }
 function detailRepa(r) {
     var pary = [
       ['Lines added', r.pridano],
@@ -58572,9 +58617,12 @@ return '<li class="item dira" role="treeitem" aria-selected="false" tabindex="' 
       return '<li class="item" role="treeitem" aria-selected="false" tabindex="' + prvni + '">' +
         hlava + '</li>';
     }
-    return '<li class="item" role="treeitem" aria-expanded="false" aria-selected="false"' +
+var klic = 'repa:' + r.repo;
+    var otevrena = jeRozbalenaVStromu(klic);
+    return '<li class="item" role="treeitem" data-strom-klic="' + esc(klic) + '"' +
+      ' aria-expanded="' + (otevrena ? 'true' : 'false') + '" aria-selected="false"' +
       ' tabindex="' + prvni + '">' + hlava +
-      '<ul role="group" hidden>' +
+      '<ul role="group"' + (otevrena ? '' : ' hidden') + '>' +
       deti.map(function (x) {
         var cislo = (typeof x[1] === 'number') ? D.cislo(x[1]) : x[1];
         var tab = (typeof x[1] === 'number') ? ' tab' : '';
@@ -69726,7 +69774,7 @@ var maDosed = jeVSeznamu(aktivniSlot);
         novy =
           '<i class="dock-rule"></i>' +
           '<div class="bok">' +
-          '<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled" aria-label="Papayai overview"><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
+'<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled"><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
           '<div class="console-tools">' + radekPovelu() +
           '<button type="button" class="q-btn console-capture" data-go="zapis">+ Capture</button>' +
           '<button type="button" class="q-btn" data-skin aria-label="Switch day and night">' + (document.body.classList.contains('skin-noc') ? 'Day mode' : 'Night mode') + '</button>' +

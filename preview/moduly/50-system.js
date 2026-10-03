@@ -2035,6 +2035,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" ' +
     'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></i>';
 
+  /** Byl tento uzel ve stromu rozbaleny naposledy? Odpovídá stav, který
+      si drží preview/soucastky.js, ne data v repu. Bez soucastky.js
+      (v testech) je odpověď ne, tedy všechno zavřené jako předtím. */
+  function jeRozbalenaVStromu(klic) {
+    var K = window.Etalon && window.Etalon.soucastky;
+    if (!K || typeof K.stromJeRozbaleny !== 'function') return false;
+    return K.stromJeRozbaleny(klic);
+  }
+
   /* CO V PŘÍSTROJI LEŽÍ, TŘETÍ BOK. Komentář ve fragmentu (22-data.html)
      slibuje tři sloupce vedle ČELA odjakživa: kolik toho leží, odkud se
      dá načíst, co se nedá vzít zpátky. Druhé dva mají desku, první nikdy
@@ -2053,6 +2062,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      SKUPINY JSOU ZAVŘENÉ. Otevřené by z boku udělaly devatenáct řádků
      nad sebou, což je na 402 skoro dva displeje; součet u skupiny přitom
      odpoví na otázku "je tam něco" bez jediného ťuknutí.
+
+     A ZAVŘENÉ ZŮSTANOU ZAVŘENÉ, KDYŽ JE ROZKLIKNE ČLOVĚK: stav větve
+     si drží soucastky.js v paměti pod data-strom-klic (759), takže
+     překres po každé změně dat už neroztahuje to, co člověk otevřel,
+     ani nesrazí zpět to, co nechal zavřené.
 
      PRÁZDNÝ STAV je věta, ne šestnáct nul. Nula u každé kolekce vypadá
      jako porucha, kdežto na čerstvé instalaci je to normální stav
@@ -2077,12 +2091,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // tady se jen nesmí rozdat víc nul najednou.
       var krok = prvni ? '0' : '-1';
       prvni = false;
-      return '<li role="treeitem" aria-expanded="false" aria-selected="false" ' +
-        'tabindex="' + krok + '">' +
+      // KLÍČ VETVE JE JMÉNO SKUPINY, protože KOLEKCE je konstanta a
+      // překres po změně dat nepohne ani pořadím, ani jmény. Stav si
+      // drží soucastky.js v paměti (759), tady se jen zeptá.
+      var klic = 'data:' + sk[0];
+      var otevrena = jeRozbalenaVStromu(klic);
+      return '<li role="treeitem" data-strom-klic="' + esc(klic) + '" ' +
+        'aria-expanded="' + (otevrena ? 'true' : 'false') + '" ' +
+        'aria-selected="false" tabindex="' + krok + '">' +
         '<span class="q-strom-radek">' + SIPKA_STROMU +
         '<span>' + esc(sk[0]) + '</span>' +
         '<span class="pocet tab">' + soucetSkupiny(sk) + '</span></span>' +
-        '<ul role="group" hidden>' + deti + '</ul></li>';
+        '<ul role="group"' + (otevrena ? '' : ' hidden') + '>' + deti + '</ul></li>';
     }).join('');
     return hlava +
       '<ul class="q-strom mt1" data-strom role="tree" ' +

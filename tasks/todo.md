@@ -4610,3 +4610,175 @@ příčin jsem vyvátil měřením, ne odhadem, a to je pokrok. Zbývající
 příčina není vyloučena, jen nemá název. Nepsat sem "brána má chybu"
 by bylo stejné chyby, jako když jsem z jedné nuly usoudil na jiný
 soubor.
+
+### Brána `prazdno` se mýlila dvakrát, ne jednou, 3. října 2026
+
+Otevřená otázka z předchozího zápisu je zavřená. Brána `prazdno`
+napsala "report No activity in this period: kontrast akce 3.76:1 pod
+4.5:1", zatímco její vlastní měřicí funkce `kontrastPodGlyfy()` na
+stejném stavu dala **13,11:1** v Dni a **5,94:1** v Noci. Příčina je
+dvě a obě jsou zjištěné měřením, ne odhadem.
+
+**PŘÍČINA PRVNÍ: STAV MÁ DVĚ AKCE A NÁLEZ NEJMENUJE TU, KTEROU
+MĚŘÍ.** Brána stav projde a změří obě akce, ale nález zapíše bez
+jména akce (`preview/prazdno.cjs`). Řádek 3,76:1 tedy patřil druhé
+akci "Open jobs", ne první "Connect or refresh GitHub".
+
+| akce | glyfů v Dni | glyfů v Noci | písmeno, které brána čte |
+| --- | --- | --- | --- |
+| "Connect or refresh GitHub" | 1 054 | 1 048 | `rgb(22,35,43)` a `rgb(230,240,242)` |
+| "Open jobs" | 472 | 466 | tatáž barva |
+
+**Počty glyfů jsou důkaz, ne formulace.** 1 054 proti 472 a 1 048
+proti 466 nejsou dvě zaokrouhlené hodnoty téhož prvku. Brána měřila
+dvě různé akce a reportovala tu druhou. Hodnoty 13,11:1 a 5,94:1
+z předchozího zápisu patří "Connect or refresh GitHub", jak je tam
+i napsané.
+
+**PŘÍČINA DRUHÁ, TAKÉ ZMĚŘENÁ: MASKA GLYFŮ BRALA JEDEN BYTE JAKO
+GLYF.** `preview/check.js` považovala za glyf jakýkoli jednobajtový
+rozdíl dvou screenshotů. Ale antialiasované zaoblené rohy tlačítka
+(`border-radius: 12px`, `border: 1px solid rgba(198,235,214,0.3)`)
+se liší o 1 až 8 z 255. Ty rohové pixely se staly "glyfy" a jeden
+světlý pixel okraje borderu se dostal do vzorku pozadí, které je
+minimum výřezu. Naměřeno na Noci, akce "Open jobs", výřez
+`{x:147,y:360,w:107,h:44}`: rozhodující pixel je `rgb(102,126,119)`,
+L = 0,1908, což dá 0,9055/0,2408 = 3,76:1. **Prahová hodnota 16 dá
+na stejném výřezu 6,02:1**, tedy nad latkou.
+
+Oprava je pojmenovaná konstanta `GLYF_PRAH = 16`, použitá znovu
+v selftestu na `preview/check.js:2497-2510`, aby na jednu otázku
+byla jediná odpověď. Latka 4,5:1, to, co se měří, i to, kde brána
+hledá, jsou nezměněné.
+
+**DVĚ DALŠÍ VADY OPRAVENÉ TÝMŽ PRŮCHODEM.** Každý nález `prazdno`
+teď jmenuje akci, kterou měřil, například `automation Sign in to
+Papayai akce #0 "Open Settings": kontrast akce 4.45:1 pod 4.5:1`. A
+zaznamenaný vzorek pozadí se teď čte před druhým průchodem celým
+obdélníkem, takže popisuje pozadí pod glyfy, ne pozadí celého
+rámečku.
+
+**BRÁNA ŠLA ZE TŘECH NÁLEZŮ NA DVA A ZBÝVAJÍCÍ DVA JSOU
+SKUTEČNÁ.** `github` "Connect GitHub" **4,23:1** a `automation`
+"Open Settings" **4,45:1**, oba v noční kůži. Ověřeno nezávislou
+metodou, která masku vůbec nepoužívá, histogrammem. Noční pozadí pod
+písmeny je `rgb(93,117,109)`, L = 0,1615, a `rgb(91,114,107)`,
+L = 0,1532; písmo je `rgb(230,240,242)`, L = 0,8555. Jejich denní
+ekvivalenty jsou **15,50** a **15,60**. Vada je tedy v noční
+akcentní výplni, kterou `preview/design-system.css` kolem řádku
+15 056 nahrazuje tokenem materiálu a tokenem popisku materiálu.
+
+**PROČ TO NECHÁVÁM VLASTNÍKOVI.** Je to otázka palety, ne chyba
+kódu, a zásah do barevného tokenu je volba, kterou si vlastník
+udělá sám. Měření je změřené a vada je popsaná, chybí jen
+rozhodnutí.
+
+**ODMÍTNUTÁ ZMĚNA, ZAPSANÁ PROTOŽE ODMÍTNUTÍ JE VÝSLEDEK.** Stejná
+jednobajtová maska je i v `preview/vzhled-test.js:189`. Stejný práh
+tam byl špatný a byl vrácen: po změně brána naměřila
+`pomer: null, glyfu: 0`, tedy prázdnou masku, protože v té bráně je
+písmo skryté jinou cestou a rozdíl pixelů mezi oběma screenshoty je
+malý. Brána `vzhled` je vrácena bajt po bajtu a stále hlásí čtyři
+popisky na liště telefonu ve světlé kůži: Jobs 4.151, Runway 2.445,
+Cash 4.151, Inbox 4.151. Ty čtyři zůstávají nevysvětlené a dnes se
+nemění.
+
+**PROČ SE TENTÝKRÁT NEROZŠÍŘILO.** Stejný symptom má dvě různé
+příčiny. Kopírovat práh z jedné brány do druhé bez změření její
+vlastní cesty k písmu znamená spoléhat na shodu, kterou nemám, a
+předchozí zápis právě na shodě mezi dvěma výsledky stál.
+
+### Audit součástí z plánů Apple, 3. října 2026: 27 řádků, 5 změn
+
+Ověřeno proti kódu, položka po položce, ne podle plánu:
+
+| | řádků | co s nimi |
+| --- | --- | --- |
+| už splněno | 11 | bez zásahu |
+| v plánu zastaralé | 2 | plán opraví vlastník |
+| vyvrácené kódem | 11 | viz níže |
+| vyžadující změnu | 5 | provedeny dnes |
+
+**VYVRÁCENÝ AUDIT JE VÝSLEDEK, NE OMYL.** Audit tvrdil, že tlačítka
+v upozornění píší "Back"; píší "Cancel", na
+`preview/screens/05-zakazka.html:516`,
+`preview/screens/13-nastaveni.html:1254` a
+`preview/screens/22-data.html:596`. Plán, který tvrdí něco jiného
+než kód, není zadání a nesmí se brát jako zadání.
+
+### Pět změn, každá ověřená, 3. října 2026
+
+Žádná z nich nemění vzhled aplikace víc, než vyžaduje věta z HIG.
+
+**728, "Nepřiřazovat primární roli tlačítku, které ničí."** Čtyři
+ničivá tlačítka shodila `plny` a nesou `obrys` s výstražnou barvou:
+`preview/screens/05-zakazka.html` (Hold to delete),
+`preview/screens/13-nastaveni.html` a `preview/screens/22-data.html`
+(Hold to erase), `preview/moduly/20-penize.js:895` (Delete invoices).
+Podržení pro potvrzení, `data` atributy, stav zakázáno i text štítku
+jsou nedotčené. Komentář v `preview/screens/05-zakazka.html`, který
+tvrdil opak, byl přepsán, a komentář v `preview/knihovna.css`, který
+starou třídu uváděl jako důvod výplně písma, opraven.
+
+**748, "Nenazývat okno jménem aplikace."** Přístupný název
+`aria-label="Papayai overview"` je z odkazu v záhlaví postranní lišty
+v `preview/app.js` pryč, název teď pochází z viditelného textu.
+`<title>Papayai</title>` v `preview/build.py` zůstává, protože
+titulek karty není titulek okna.
+
+**767, "Jedna popover najednou."** Do seznamu v `zavriOstatni()` v
+`preview/soucastky.js` přibyla `.q-popover.je-otevreno`, protože panel
+otevřený přes `data-vrstva="popover"` mohl zůstat otevřený vedle
+druhého. Katalog v `preview/knihovna.html` teď ukazuje přesně jeden
+otevřený popover.
+
+**757, střídavé barvy řádků.** Pravidlo `.q-tabulka.zebra` existovalo
+na `preview/knihovna.css:1288` a aplikace ho nikde nepoužívala.
+Liché řádky tabulky `.crm-table` teď berou stejný token studny,
+který má hlavička. **Tohle je viditelná změna a je to jediná věc
+v dnešní vlně, kterou vlastník může chtít vidět.**
+
+**759, "Nezapomínat na volbu rozbalení."** Rozbalení stromu se už při
+každém překreslení nesrazí. Stav žije v `Set` v
+`preview/soucastky.js` po celou dobu životnosti stránky, protože
+AGENTS.md zakazuje zapisovat provozní data na disk: žádný
+`localStorage`, žádný zápis do Supabase. Větve nesou
+`data-strom-klic`, klíč je název skupiny v
+`preview/moduly/50-system.js` a název repozitáře v
+`preview/moduly/72-github.js`, a oba moduly se ptají
+`stromJeRozbaleny()`, než kreslí.
+
+### Deset věcí otevřených vlastníkovi, 3. října 2026
+
+1. Noční akcentní výplně pod dvěma primárními akcemi, **4,23:1** a
+   **4,45:1** proti latce 4,5:1. Stojí za změnu dvou nočních
+   výplní; denní ekvivalenty 15,50 a 15,60 se nedotknou.
+2. `.q-bocnice` je součást bez jediného uživatele v aplikaci a
+   varianta `uzka` nemá spouštěč (D22 bod 2). Stojí za to najít
+   uživatele, nebo je z knihovny vyřadit.
+3. Lišta nabídky funguje na dvou obrazovkách a nemá vztah k liště
+   postranní lišty, přepínač den/noc není dostupný jako žádný
+   příkaz (bod 749).
+4. Pořadí prvních tří položek v účtovní nabídce (bod 770) nelze
+   změřit, jen zvolit.
+5. Medailon na liště telefonu naviguje, ale deklaruje
+   `aria-haspopup="true"` (bod 781).
+6. Změna šířky sloupců v tabulkách si protřečí s napsaným rozhodnutím
+   v `preview/screens/09-kasa.html:671-676` (bod 758).
+7. Sheet má jednu pevnou výšku a žádný detent (bod 765).
+8. `.q-fab` je v knihovně a neplave nikam (bod 780).
+9. `.q-rozbal` je menu, zatímco skutečná rodina rozbalovacích prvků
+   je `.q-sbaleni` se šesti ovládacími prvky na jedné obrazovce
+   (bod 785).
+10. `.prazdno` je použitý na 57 místech ve 33 souborech, `.q-prazdno`
+    na 4, z toho jeden mrtvý (bod 789).
+
+**CO ZŮSTÁVÁ NEMĚŘENÉ A PROČ.** Čtyři popisky na liště telefonu ve
+světlé kůži, tedy 4,151, 2,445, 4,151 a 4,151, nejsou vysvětlené
+nicím, co by se dalo zapsat jako příčina. Druhá metoda, kterou je
+šlo ověřit, dává prázdnou masku, takže dnes nemáme ani druhý
+odhad, jen výsledek brány `vzhled`. Pořadí tří položek v účtovní
+nabídce a noční výplň pod akcemi jsou naopak věci, které měření
+neumí posoudit: první je čistá volba, druhá je číslo, které už
+naměřeno je. Co se dnes neměří, je také nic, co by se dalo opravit
+změnou kódu.

@@ -1260,8 +1260,13 @@
                jeden úkon dvakrát jinak. Práh 1200 ms je zdůvodněný
                u dvojčete v 22-data.html: maže se databáze celého týmu.
                Zaškrtnutí zůstává souhlasem, držení je ruka na tom,
-               že se to stane teď. -->
-          <button class="q-btn plny pozor drzeni" data-akce="vycistiOpravdu" data-drzeni="1200" disabled><span class="q-btn-drzeni-plneni" aria-hidden="true"></span><span class="q-btn-posuv"><span>Hold to erase</span><span aria-hidden="true">Release</span></span></button>
+               že se to stane teď. Role je obrys, ne plný, stejně jako
+               v dialogu na Datech a na zakázce: Apple, buttons "Don't
+               assign the primary role to a button that performs a
+               destructive action". Držení je jediný úkon, který dialog
+               umí, a plné tlačítko by ho právě zvýraznilo; barvu pozoru
+               nese obrys. -->
+          <button class="q-btn obrys pozor drzeni" data-akce="vycistiOpravdu" data-drzeni="1200" disabled><span class="q-btn-drzeni-plneni" aria-hidden="true"></span><span class="q-btn-posuv"><span>Hold to erase</span><span aria-hidden="true">Release</span></span></button>
         </div>
       </div>
     </div>

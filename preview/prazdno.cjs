@@ -244,13 +244,21 @@ async function kontrast(p, view, stav, akce, mer) {
           if (clean || start) videne.add((clean || start)[2]);
           for (const a of stav.acts) {
             pocet.akce++;
-            if (!a.name) nalezy.push(`${v} ${stav.title}: tlačítko bez přístupného jména`);
-            if (!a.text) { nalezy.push(`${v} ${stav.title}: kontrast bez textového glyfu nelze změřit`); continue; }
+            /* KAŽDÝ NÁLEZ O AKCI MUSÍ ŘÍCT, KTEROU AKCI MĚŘIL. 3. října
+               2026: prázdný stav má dvě akce (např. "Connect or refresh
+               GitHub" a "Open jobs") a brána psala jen
+               `kontrast akce 3.76:1 pod 4.5:1`, takže se číslo nedalo
+               přiřadit k jednomu měření; 3.76 patřilo druhé akci, první
+               měřila 13.11:1 v Deň a 5.94:1 v Noci. Jméno akce je tedy
+               součást nálezu, ne jeho přívěsek. */
+            const kdo = `akce #${a.n} "${(a.text || a.name || '(bez textu)').replace(/\s+/g, ' ').slice(0, 40)}"`;
+            if (!a.name) nalezy.push(`${v} ${stav.title} ${kdo}: tlačítko bez přístupného jména`);
+            if (!a.text) { nalezy.push(`${v} ${stav.title} ${kdo}: kontrast bez textového glyfu nelze změřit`); continue; }
             try {
               const pomer = await kontrast(p, v, stav, a, mer);
               pocet.kontrasty++;
-              if (pomer < 4.5) nalezy.push(`${v} ${stav.title}: kontrast akce ${pomer.toFixed(2)}:1 pod 4.5:1`);
-            } catch (e) { nalezy.push(`${v} ${stav.title}: ${e.message}`); }
+              if (pomer < 4.5) nalezy.push(`${v} ${stav.title} ${kdo}: kontrast akce ${pomer.toFixed(2)}:1 pod 4.5:1`);
+            } catch (e) { nalezy.push(`${v} ${stav.title} ${kdo}: ${e.message}`); }
           }
         }
       }

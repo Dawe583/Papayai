@@ -742,6 +742,22 @@ const jasTuse = (tus, r, g, b) => {
    laťkou, protože cizí sloupec textu stojí vedle jeho glyfů, ne pod
    nimi. Pět nejtěsnějších políček na podkladu se pohnulo nejvýš
    o 0,05 (5,05 na 5,10:1). */
+/* PRAH GLYFU: JEDINY BOD, KDE SE ROZLIŠUJE MASKA. 3. října 2026.
+   Maska hlásila za glyf JAKÉKOLI jednotkové rozdíly, tedy i pixel, který
+   se od souseda liší o 1 až 8 ze 255. To je pod zrakem, ale za rohu
+   tlacitka to neni pod zrakem: `border-radius: 12px` a
+   `border: 1px solid rgba(198,235,214,0.3)` dávají antialiasované
+   zaoblení, jehož pixely se takto liší, a sousedství toho pixelu pak
+   strhlo světlý borderový bod do vzorku podkladu, který je minimum
+   výřezu. Naměřeno na Noci na tlacitku "Open jobs", výřez
+   {x:147,y:360,w:107,h:44}: rozhodující bod rgb(102,126,119), L=0.1908,
+   a z toho 0.9055/0.2408 = 3.76:1. Stejný výřez s prahem 16 dává
+   6.02:1, tedy nad laťkou. Skutečný tah písma se od podkladu liší o
+   desítky až stovky jednotek, takže 16 je pod rozlišením tvaru a nad
+   antialiasováním. Laťka 4.5:1, co se měří a kde se hledá, se tím
+   nemění. */
+const GLYF_PRAH = 16;
+
 const kontrastPodGlyfy = (tus, bez, s, x0, y0, x1, y1) => {
   const w = bez.w, kan = bez.kan;
   const glyf = new Uint8Array(bez.w * bez.h);
@@ -751,7 +767,7 @@ const kontrastPodGlyfy = (tus, bez, s, x0, y0, x1, y1) => {
       for (let x = x0; x < x1; x++) {
         const o = (y * w + x) * kan;
         for (let i = 0; i < kan; i++)
-          if (bez.px[o + i] !== s.px[o + i]) { glyf[y * w + x] = 1; glyfu++; break; }
+          if (Math.abs(bez.px[o + i] - s.px[o + i]) >= GLYF_PRAH) { glyf[y * w + x] = 1; glyfu++; break; }
       }
   /* TUŠ, KTERÁ SE OPAKUDUJE NA OBRAZOVCE. Čte se ze `s`, tedy ze
      snímku, kde je písmo vidět, a jen z pixelů, které patří glyfu.
@@ -834,11 +850,16 @@ const kontrastPodGlyfy = (tus, bez, s, x0, y0, x1, y1) => {
       pomerJasu(jasTuse(tus, tm[0], tm[1], tm[2]), nejtmavsi),
       pomerJasu(jasTuse(tus, sv[0], sv[1], sv[2]), nejsvetlejsi));
   };
+  /* VZOREK SE ČTE HNED, NE AŽ PO `kraje(false)`. 3. října 2026: `kraje`
+     zapisuje výsledek do `L_tm` a `L_sv`, takže druhý průchod přepsal
+     hodnoty pod glyfy hodnotami celého obdélníku a zapsaný vzorek
+     popisoval podklad mimo písmeno. Pod `pomer` je přitom správná hodnota
+     pod glyfy, protože `pod` je číslo, ne alias na `L_tm`. */
   const pod = kraje(true);
+  const vzorek = pod ? { tmavsi: Math.round(L_tm * 1000) / 1000,
+                        svetlejsi: Math.round(L_sv * 1000) / 1000 } : null;
   return { glyfu, obdelnik: kraje(false), pomer: glyfu ? pod : null,
-    tus: tusZObrazu,
-    vzorek: pod ? { tmavsi: Math.round(L_tm * 1000) / 1000,
-                   svetlejsi: Math.round(L_sv * 1000) / 1000 } : null };
+    tus: tusZObrazu, vzorek };
 };
 
 /* Kde se text nesmí měřit proti tokenu. Sklo a povrch předmětu
@@ -2473,12 +2494,18 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
                nezavřely. Stejné číslo v klidu i ve zvýrazněném stavu je
                podpis právě tohoto: dva stavy, dva různé podklady, jeden
                výsledek. */
+            /* TENTO SAMOTEST POUŽÍVÁ TENTÝŽ PRAH, CO MASKA GLYFU, A
+               ZÁMĚRNĚ. 3. října 2026: maska i samotest měřily "liší se
+               vůbec", takže výřez, kde se liší jen antialiasováním rohu,
+               prošel samotestem, ale neměl glyf, a řádku pak zůstal
+               poměr celého obdélníku bez vzorku a bez zakrytí, tedy
+               nález, který nic nevykazuje. Jedna otázka, jeden práh. */
             let rozdil = 0;
             for (let y = y0; y < y1 && !rozdil; y++)
               for (let x = x0; x < x1; x++) {
                 const o = (y * d.w + x) * d.kan;
                 for (let i = 0; i < d.kan; i++)
-                  if (d.px[o + i] !== t.d.px[o + i]) { rozdil = 1; break; }
+                  if (Math.abs(d.px[o + i] - t.d.px[o + i]) >= GLYF_PRAH) { rozdil = 1; break; }
                 if (rozdil) break;
               }
             if (!rozdil) {

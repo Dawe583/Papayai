@@ -1299,6 +1299,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     '<i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"' +
     ' fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></i>';
 
+  /** Byl tento uzel ve stromu rozbaleny naposledy? Odpovídá stav, který
+      si drží preview/soucastky.js, ne data v repu. Bez soucastky.js
+      (v testech) je odpověď ne, tedy všechno zavřené jako předtím. */
+  function jeRozbalenaVStromu(klic) {
+    var K = window.Etalon && window.Etalon.soucastky;
+    if (!K || typeof K.stromJeRozbaleny !== 'function') return false;
+    return K.stromJeRozbaleny(klic);
+  }
+
   /** Čísla, která se do řádku nevešla, jako děti uzlu. Vypisují se jen
       ta nenulová: nula u sloučených PR znamená "žádný se nesloučil"
       a to už řekne to, že řádek chybí, kdežto šest nul pod sebou je
@@ -1341,9 +1350,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return '<li class="item" role="treeitem" aria-selected="false" tabindex="' + prvni + '">' +
         hlava + '</li>';
     }
-    return '<li class="item" role="treeitem" aria-expanded="false" aria-selected="false"' +
+    // KLÍČ REPOZITÁŘE. Seznam se kreslí znovu při každém načtení
+    // a řazení se mění, jméno však ne, takže jméno je klíč, který
+    // přežije překres (759). Stav si drží preview/soucastky.js v paměti.
+    var klic = 'repa:' + r.repo;
+    var otevrena = jeRozbalenaVStromu(klic);
+    return '<li class="item" role="treeitem" data-strom-klic="' + esc(klic) + '"' +
+      ' aria-expanded="' + (otevrena ? 'true' : 'false') + '" aria-selected="false"' +
       ' tabindex="' + prvni + '">' + hlava +
-      '<ul role="group" hidden>' +
+      '<ul role="group"' + (otevrena ? '' : ' hidden') + '>' +
       deti.map(function (x) {
         var cislo = (typeof x[1] === 'number') ? D.cislo(x[1]) : x[1];
         var tab = (typeof x[1] === 'number') ? ' tab' : '';

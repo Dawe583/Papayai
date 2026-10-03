@@ -892,7 +892,11 @@ window.Etalon = window.Etalon || {};
       '<div class="pod mt2">This deletes the invoices in the database, so ' +
         'they disappear for the whole team, not just on this device. ' +
         'Deleting cannot be undone.</div>' +
-      '<div class="mt4"><button class="q-btn plny pozor siroky" type="button" data-smaz>Delete</button></div>' +
+      // Role je obrys, ne plný: Apple, buttons "Don't assign the primary
+      // role to a button that performs a destructive action". Mazání
+      // faktur je jediný úkon, který tenhle dialog umí, a plné tlačítko
+      // by ho právě zvýraznilo; barvu pozoru nese obrys.
+      '<div class="mt4"><button class="q-btn obrys pozor siroky" type="button" data-smaz>Delete</button></div>' +
       '<div class="mt2"><button class="q-btn tichy siroky" type="button" data-zpet>Back</button></div>');
     if (!telo) return;
     oznamTridu(telo, 's-potvrzeni');

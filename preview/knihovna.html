@@ -1839,11 +1839,14 @@
           <!-- Plovoucí panely jsou absolutní, místo v řádku si proto
                každá ukázka vyhrazuje výškou slotu, jinak by visela přes
                řádek následující. -->
-          <div style="height: 260px">
-            <span class="stav">otevřený pod kotvou</span>
+          <!-- Jen jedna plocha v ukázce visí otevřená (767): zavriOstatni()
+               v preview/soucastky.js by druhou stejně zavřela. Polohu dole
+               ukazuje živá ukázka na konci, ta nade tady. -->
+          <div style="height: 96px">
+            <span class="stav">zavřený pod kotvou</span>
             <span style="position: relative; display: inline-block;">
-              <button class="q-btn obrys" type="button" aria-haspopup="dialog" aria-expanded="true" tabindex="-1">Export</button>
-              <div class="q-popover dole je-otevreno" role="dialog" aria-label="Export">
+              <button class="q-btn obrys" type="button" aria-haspopup="dialog" aria-expanded="false" tabindex="-1">Export</button>
+              <div class="q-popover dole" role="dialog" aria-label="Export">
                 <div class="nadpis">Export</div>
                 <button class="q-nabidka-polozka" type="button" tabindex="-1"><span>PDF</span><span class="zkratka">&#8984;E</span></button>
                 <button class="q-nabidka-polozka" type="button" tabindex="-1"><span>CSV</span></button>
