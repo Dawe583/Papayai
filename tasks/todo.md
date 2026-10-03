@@ -4145,3 +4145,41 @@ pravděpodobně proti tomu, co je namalováno pod glify včetně karty a
 podkladu obrazovky. Dokud se nezjistí, jak přesně, nelze s tímto
 přiblížením pracovat, protože hodnota 3,76:1 neodpovídá nicemu, co
 soubor na disku obsahuje.
+
+### Co je přesně známo o třech nálezech v prázdných stavech
+
+Doplnění předchozího zápisu. **Příčina stále není zjištěná a tento
+zápis to nepopírá, jen přidává důkaz.**
+
+Sonda na všech akcích ve stavu `report / "No activity in this period"`:
+
+| kůž | tlačítko | barva písma | vlastní výplň |
+| --- | --- | --- | --- |
+| Den | Connect or refresh GitHub | `rgb(22,35,43)` | `rgba(14,124,134,0.11)` |
+| Den | Open jobs | `rgb(22,35,43)` | `rgba(14,124,134,0.11)` |
+| Noc | Connect or refresh GitHub | `rgb(230,240,242)` | `rgba(111,208,140,0.12)` |
+| Noc | Open jobs | `rgb(230,240,242)` | `rgba(111,208,140,0.12)` |
+
+**Žádné z nich ale nesplňuje 3,76:1.** Nejtmavší inkoust na světlé
+tyrkysové výplni je v denním zápisu nad 12:1 a světlý inkoust na noční
+limetkové výplni nad 10:1. Hodnota 3,76:1 tedy neodpovídá barvě
+písma proti výplni tlačítka, a to je ta věc, která je třeba zjistit.
+
+`preview/prazdno.cjs` totiž měří jinak: `kontrast()` načte dva výřezy,
+s tuší a s průhlednou tuší, a z nich `kontrastPodGlyfy()` z
+`preview/check.js` počítá rozdíl na **vykreslených pixelech**. Do
+výřezu tedy spadá i karta, její hrana, podklad obrazovky a všechny
+polopřůhledné vrstvy mezi nimi, ne jen výplň tlačítka.
+
+**TWO MOŽNÁ VYSVĚTLENÍ, ANI JEDNO NENÍ PROKÁZANÉ.**
+1. Výřez zachytí víc než samotné tlačítko a písmová řada patří
+   tmavšímu okolí, ne výplni. Pak by šlo o chybu nástroje.
+2. Měření běží nad jiným stavem obrazovky, než který má sonda:
+   bráňa si fixture z `preview/projdi.js` a zapisuje do `localStorage`,
+   sonda jde přes `bezSite()` a čistý start. Pak je rozdíl ve stavu,
+   ne v nástroji.
+
+**CO DĚLAT DÁL.** Rozlišit (1) a (2) jde jedním pokusem: pustit
+`node preview/prazdno.cjs report` se stejnou cestou, jakou běží brána,
+a porovnat výřez uložený bránou s tím, co vidí sonda. Do té doby
+zůstává zápis otevřený a nesmí se tvrdit, že příčina je známa.
