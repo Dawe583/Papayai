@@ -1795,17 +1795,17 @@ window.Etalon = window.Etalon || {};
     rust();
   }
 
-  /* STROM. WAI ARIA treeview: sipky chodi, sipka vpravo otevira,
-     vlevo zavira, hvezdicka rozbali vse, Enter vybere. Jeden krok
+  /* STROM. WAI ARIA treeview: šipky chodí, šipka vpravo otevírá,
+     vlevo zavírá, hvězdička rozbalí vše, Enter vybere. Jeden krok
      Tabu, zbytek tabindex -1.
 
-     ROZBALENE VETVE ZUSTAVAJI ROZBALENE. Obsah stromu kresli modul pri
-     kazde zmene dat a kazdy vykres vratil vsechny vetve zavrene, takze
-     rozkliknuty uzel se po jednom prepisu zase zavrel (polozka 759).
-     Stav stoji tady, v tomhle Setu: AGENTS.md zakazuje zapisovat obchodni
-     data na disk, takze ani localStorage, a stav ziv jen do konce
-     relace. Klic si nese uzel v data-strom-klic a modul si ho pred
-     kreslenim vyhleda v stromJeRozbaleny(). */
+     ROZBALENÉ VĚTVE ZŮSTÁVAJÍ ROZBALENÉ. Obsah stromu kreslí modul při
+     každé změně dat a každý výkres vrátil všechny větve zavřené, takže
+     rozkliknutý uzel se po jednom přepisu zase zavřel (položka 759).
+     Stav stojí tady, v tomhle Setu: AGENTS.md zakazuje zapisovat obchodní
+     data na disk, takže ani localStorage, a stav živ jen do konce
+     relace. Klíč si nese uzel v data-strom-klic a modul si ho před
+     kreslením vyhledá v stromJeRozbaleny(). */
   var rozbaleneStromy = new Set();
 
   function stromJeRozbaleny(klic) {
@@ -1850,8 +1850,8 @@ window.Etalon = window.Etalon || {};
       });
       p.setAttribute('aria-selected', 'true');
     }
-    /* Co prijde z kresby uz otecrene, to si zapamatuje taky: katalog
-       v knihovne.html kresli vetsve s atributem rovnou. */
+    /* Co přijde z kresby už otevřené, to si zapamatuje taky: katalog
+       v knihovne.html kreslí větve s atributem rovnou. */
     [].slice.call(el.querySelectorAll('[data-strom-klic][aria-expanded="true"]'))
       .forEach(function (p) { rozbaleneStromy.add(p.getAttribute('data-strom-klic')); });
     el.addEventListener('click', function (e) {

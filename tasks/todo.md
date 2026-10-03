@@ -4782,3 +4782,92 @@ nabídce a noční výplň pod akcemi jsou naopak věci, které měření
 neumí posoudit: první je čistá volba, druhá je číslo, které už
 naměřeno je. Co se dnes neměří, je také nic, co by se dalo opravit
 změnou kódu.
+
+### Tři změny po 3ab8fd1, 3. října 2026: žíhaný řádek, záchranný průchod masky, diakritika
+
+Předchozí zápis končil u noční výplně pod dvěma akcemi a u čtyř popisků
+na liště telefonu. Od `3ab8fd1` jsou v repu tři necommitnuté změny.
+
+**ŽÍHANÝ ŘÁDEK NENÍ HLAVNÍ ŘÁDEK.** Zebra řádků devítisloupcové
+`.crm-table` nesla `var(--sk-studna)`, tedy přesně tu výplň, kterou má
+hlavička (`preview/crm-console.css:99`), a striped řádek tak vypadal jako
+hlavička, což oko čte dřív než tokeny. Lichý řádek nyní bere
+`var(--dotek)`, definovaný v obou kůžích na třech místech:
+`preview/etalon.css:474` (`rgba(0, 0, 0, 0.04)` ve dne), `:528`
+(`rgba(255, 255, 255, 0.08)` v noci) a `:6957` (`rgba(0, 0, 0, 0.18)`
+pro tmavý režim). Zapisuje se na buňku, protože `.crm-table` má
+`border-collapse: separate`, stejně jako `.q-polozka.klik:hover`.
+
+**ZÁCHRAMNÝ PRŮCHOD MASKY GLYFŮ.** Rozdíl pixelu mezi snímkem s textem
+a snímkem bez textu JE kontrast glyfu proti jeho vlastnímu podkladu.
+Maska s `GLYF_PRAH = 16` tedy slouží dvěma účelům najednou: oddělit
+písmeno od pozadí a zahodit antialiasované zaoblení tlačítka, a druhý
+z nich 16 vyžaduje, první ne. Text pod 16/255, zhruba do 1,2:1, tak není
+glyf, ale není ani nepřítomen: vrstva `rgb(200, 204, 201)` na
+`rgb(206, 210, 207)` má v obrázku rozdíl kanálů 6. Takový text musí zůstat
+nálezem o nízkém kontrastu a nesmí se přejmenovat na `bezTuse`, tedy na
+vadu měření, protože by pak nejhorší možný nález, text, u kterého není
+čitelné nic, zmizel pod jménem "nástroj neví, kde měří".
+
+**ZÁCHRANA MUSÍ BÝT NA OBOU CESTÁCH A NA JEDNÉ CHYBĚLA.** Měření glyfu
+žije na dvou oddělených místech. První je maska v `kontrastPodGlyfy`:
+`najdiGlyfy(prah)` na `preview/check.js:764` a záchranný průchod `zaloha`
+na `:790`. Druhá je samotest na řádku, který si dělal vlastní porovnání
+`>= GLYF_PRAH` a nulu dosud znamenal `bezTuse` s `continue`, tedy
+`vadyMereni`. Dnes byla mezera: záchrana existovala jen na první cestě,
+takže text pod 16/255 se na cestě řádku pořád přejmenoval na vadu
+měření. Stejné pravidlo je teď i tam. Latka 4,5:1, to, co se měří, i to,
+kde se hledá, jsou beze změny.
+
+**OVĚŘENO MĚŘENÍM, NE ČTENÍM.** `kontrastPodGlyfy` byla vytažena z
+`preview/check.js` stejně, jako to dělá `preview/prazdno.cjs:70-85`, tedy
+přes `vm.runInNewContext`, a spuštěna na výřezu 40x40 s podkladem
+`rgb(206, 210, 207)` a písmem `rgb(200, 204, 201)`. Vrátila **400 glyfů**
+a poměr **13,743998479894374**. Stejný skript nad
+`git show 3ab8fd1:preview/check.js` vrátil **0 glyfů**, `pomer: null`,
+`tus: null`, `vzorek: null`, tedy přesně to chybějící měření. Oba skripty
+jsou smazané.
+
+**CO SE NEMĚŘILO, PRVNÍ VĚTA: NENÍ TO ZELENÁ MANIFEST.** Seznam
+v `prime/brany.js` má **92 klíčů** a dnes jich bylo spuštěno **72**.
+Zbytek neprošel a neselhnal, on nebyl vůbec spuštěn. Z tohoto zápisu se
+nesmí číst nic jako "celá sada je zelená", protože to tvrzení nemá oporu
+v měření.
+
+**CO SE NEMĚŘILO, DRUHÁ VĚTA: SDÍLENÝ VÝSTUPNÍ ADRESÁŘ.** Tohle dnes
+kouslo dvakrát. `PAPAYAI_OUT` přesměruje sestavení
+(`preview/build.py:2179-2199`), ale adresář výstupu bran je vedlejší
+a samostatný: `ETALON_OUT` v `preview/check.js`, `preview/projdi.js`
+a `preview/pretek.js`, `SKEU_OUT` v `preview/skeu-test.js`. Dva agenti
+pustení naráz píšou do téhož adresáře, i když mají různé `PAPAYAI_OUT`,
+a brána pak měří cizí běh. Totéž platí sdílené cache Playwright, která
+byla mezi běhy vymazána a bránu to zastavilo. Přesměrovat sestavení
+nestačí, musí se přesměrovat i výstup bran.
+
+**`.github/workflows/web.yml` ZÁMĚRNĚ NENÍ COMMITNUTÝ, A JE TO
+ROZHODNUTÍ VLASTNÍKA.** Soubor spouští `npm test`, což je podle
+`package.json` `node preview/vzhled-test.js`, a ta brána je dnes červená,
+takže workflow by byl červený při každém pushi. Navíc jmenuje
+`preview/web-regression.js` a `test-results/`, ani jedno v repu není.
+Zůstává necommitnutý spolu s `WATCHDOG.yml` a
+`docs/rebuild/data-reliability.md`.
+
+**STAV BRÁN, JAK BYL NAMĚŘEN.** Na izolovaném sestavení do
+`/tmp/commit-druhy`: `check` zelená, `prazdno` červená s přesně dvěma
+známými skutečnými nálezy, `github` "Connect GitHub" **4,23:1** a
+`automation` "Open Settings" **4,45:1**, oba v noční kůži, žádná
+`bezTuse`; `shoda` zelená; `vzhled` červená, popisky na liště telefonu
+ve světlé kůži.
+
+**BRÁNA `vzhled` JE NEDETERMINISTICKÁ A TO JE ZMĚŘENO, NE TUŠENO.**
+Na stejném sestavení, beze změny jakéhokoli zdrojového souboru, dalo
+pět po sobě běžících spuštění pět různých sad nálezů: čtyři popisky
+(Jobs **4,151**, Runway **2,445**, Cash **4,151**, Inbox **4,151**),
+dvě (Cash, Inbox), dvě (Runway, Cash), jediný `Overview` **3,899** a
+jednou čtyři s Cash **4,110** místo **4,151**. `preview/vzhled-test.js`
+`check.js` necítí, takže to není důsledek dnešních změn, a časování
+souborů se mezi běhy neměnilo. Brána je červená pokaždé, ale to, které
+popisky v ní jsou, se mezi běhy mění, takže její seznam není dnes
+seznamem nálezů, nýbrž momentkou. To je důvod, proč se výše píše
+"popisky na liště", ne čtyři konkrétní čísla: ta byla správná při
+prvním běhu a při druhém už nebyla.

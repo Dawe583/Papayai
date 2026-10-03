@@ -756,19 +756,40 @@ const jasTuse = (tus, r, g, b) => {
    desítky až stovky jednotek, takže 16 je pod rozlišením tvaru a nad
    antialiasováním. Laťka 4.5:1, co se měří a kde se hledá, se tím
    nemění. */
+
 const GLYF_PRAH = 16;
 
 const kontrastPodGlyfy = (tus, bez, s, x0, y0, x1, y1) => {
   const w = bez.w, kan = bez.kan;
-  const glyf = new Uint8Array(bez.w * bez.h);
-  let glyfu = 0;
-  if (s && s.w === bez.w && s.h === bez.h && s.kan === bez.kan)
-    for (let y = y0; y < y1; y++)
-      for (let x = x0; x < x1; x++) {
-        const o = (y * w + x) * kan;
-        for (let i = 0; i < kan; i++)
-          if (Math.abs(bez.px[o + i] - s.px[o + i]) >= GLYF_PRAH) { glyf[y * w + x] = 1; glyfu++; break; }
-      }
+  const najdiGlyfy = (prah) => {
+    const m = new Uint8Array(bez.w * bez.h);
+    let n = 0;
+    if (s && s.w === bez.w && s.h === bez.h && s.kan === bez.kan)
+      for (let y = y0; y < y1; y++)
+        for (let x = x0; x < x1; x++) {
+          const o = (y * w + x) * kan;
+          for (let i = 0; i < kan; i++)
+            if (Math.abs(bez.px[o + i] - s.px[o + i]) >= prah) { m[y * w + x] = 1; n++; break; }
+        }
+    return { glyf: m, glyfu: n };
+  };
+  /* JEDEN PRŮCHOD S PRAHEM, JEDEN ZÁCHYTNÝ BEZ NĚJ. 3. října 2026.
+     Maska s GLYF_PRAH je správná pro to, co se na papíře kreslí, ale
+     rozdíl v `bez` proti `s` JE KONTRAST GLYFU PROTI VLASTNÍMU PODKLADU,
+     takže text pod 16/255 (zhruba do 1,2:1) není glyf, ale není ani
+     nepřítomen: vrstva o barvě například rgb(200,204,201) na
+     rgb(206,210,207) má v obrázku rozdíl 6 a je to čitelný nález
+     "příliš nízký kontrast", nežádoucí by bylo hlásit to jako
+     `bezTuse`, tedy jako VADU MĚŘENÍ, protože pak by nejhorší možný
+     nález ("z textu není vidět nic") zmizel pod jménem "nástroj
+     neví, kde měří". Kdyby první průchod našel jediný glyf, záchrana
+     se nespouští a zaoblené rohy tlačítka zůstávají mimo masku
+     (viz GLYF_PRAH). Spouští se JEN při nule, tedy nejvýše jednou za
+     pole, a druhý průchod čte stejné dva snímky. */
+  const mask = najdiGlyfy(GLYF_PRAH);
+  const zaloha = mask.glyfu ? null : najdiGlyfy(1);
+  const glyf = zaloha ? zaloha.glyf : mask.glyf;
+  const glyfu = zaloha ? zaloha.glyfu : mask.glyfu;
   /* TUŠ, KTERÁ SE OPAKUDUJE NA OBRAZOVCE. Čte se ze `s`, tedy ze
      snímku, kde je písmo vidět, a jen z pixelů, které patří glyfu.
      `tus` ze zadání je jiná hodnota: ve vynucených barvách prohlížeč
@@ -2500,14 +2521,22 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
                prošel samotestem, ale neměl glyf, a řádku pak zůstal
                poměr celého obdélníku bez vzorku a bez zakrytí, tedy
                nález, který nic nevykazuje. Jedna otázka, jeden práh. */
-            let rozdil = 0;
-            for (let y = y0; y < y1 && !rozdil; y++)
-              for (let x = x0; x < x1; x++) {
-                const o = (y * d.w + x) * d.kan;
-                for (let i = 0; i < d.kan; i++)
-                  if (Math.abs(d.px[o + i] - t.d.px[o + i]) >= GLYF_PRAH) { rozdil = 1; break; }
-                if (rozdil) break;
-              }
+            /* Stejná otázka jako v `kontrastPodGlyfy`, jen ve dvou
+               průchodech. Rozdíl obou snímků JE kontrast glyfu proti
+               vlastnímu podkladu, takže text pod 16/255 je nález o nízkém
+               kontrastu, ne nepřítomnost: bez záchrany by se přejmenoval
+               na `bezTuse`, tedy na vadu měření. Spouští se jen při nule. */
+            const lisiSe = (prah) => {
+              let n = 0;
+              for (let y = y0; y < y1; y++)
+                for (let x = x0; x < x1; x++) {
+                  const o = (y * d.w + x) * d.kan;
+                  for (let i = 0; i < d.kan; i++)
+                    if (Math.abs(d.px[o + i] - t.d.px[o + i]) >= prah) { n++; break; }
+                }
+              return n;
+            };
+            const rozdil = lisiSe(GLYF_PRAH) || lisiSe(1);
             if (!rozdil) {
               naRadku[klic].bezTuse = true;
               vadyMereni.push({ vyrez: null, klic,
