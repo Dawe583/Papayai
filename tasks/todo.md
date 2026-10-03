@@ -4479,3 +4479,35 @@ rezervou, dokud se nezměří znovu na čistém souboru. A výběr souborů k
 ultrakontrole byl špatně zvolený: na CSS je potřeba skutečný parser,
 jinak se v této vlně znovu dostanu k závěru "žádné chyby", který nebude
 pravdivý.
+
+### UltRAKONTROLA MLA LA PRÁŤ, doplň nástroj na CSS, 2. října 2026
+
+Předchozí zápis o ultrakontrole 54 souborů s 0 chyb **neplatil**. Nevěřil
+jsem si vlastnímu měření právě v místě, kde selhalo.
+
+**CO KONTROLA DĚLALA A PROČ TO NESTAČILO.** `node --check` na `.js` a
+`.cjs`, `_pomlcky.py` na všech, rovnováha značek ve fragmentech a závorky
+v CSS počítané `tr -cd '{'` a `tr -cd '}'`. **Žádná z nich neparsuje
+CSS.** Patnáct řádků začínajících plusem prošlo, protože závorky jsou
+vyvážené.
+
+**CO JE NOVÉ.** `preview/css-ident-nasucho.js` hlásí přímo každý řádek,
+kde před prvním dvojtečkem není platný ident vlastnosti. Nástroj je
+zkoušen z obou stran: na souboru s uměle vloženým
+`+  --test-chyba: 1px;` hlásí chybu, bez něj mlčí.
+
+**PRVNÍ VERZE NÁSTROJE BYLA NECHUTNÁ.** Nejdřív jsem počítal deklarace
+a porovnával s tím, co přijal prohlížeč, a nástroj mlčel i na souboru
+s chybou, protože můj vzor na řádek začínající plusem vůbec nesedl.
+**Kontrola nástroje je tedy stejně důležitá jako jeho existence**, a to
+je druhé potvrzení téhož: nástroj, který nikdo nezkoušel, neříká nic.
+
+**VÝSLEDEK PŘEBĚHU REPA.** Všech 19 CSS souborů: **žádná neplatná
+deklarace nezůstala**. Tři nálezky jsou známé třídy falešných poplachů
+(proza ve víceřádkovém komentáři, selektor `body *::before`,
+pokračování víceřádkového selektoru začínající `+`) a jsou popsané v
+hlavičce nástroje.
+
+**PROČ NENÍ BRANA.** `prime/brany.js` není v hranicích, v nichž lze
+editovat. Nástroj se volá ručně a v tomhle zápisu to je řečeno, ne
+předstíráno.
