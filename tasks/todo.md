@@ -4369,3 +4369,34 @@ málo rozdílu, který by překročil práh 8/255 na kanál.
 zapsané v D55 a `docs/rebuild/decisions.md` je v hranicích této práce
 vedena jako soubor, který se nemění. Zatemnit denní plochy by znamenalo
 změnit paletu zvolenou vlastníkem, a to je jeho rozhodnutí, ne moje.
+
+### Grafy v téhle aplikaci jsou malé a pravidlo 2 % je pro ně nevylitelné, 2. října 2026
+
+Census na živé appce s daty, 402 x 874, hledal velké vykreslené značky:
+
+| obrazovka | co kreslí | plocha |
+| --- | --- | --- |
+| kasa | `dil cil d0` a `kolo drazka`, tedy **cirkulární číselník**, ne sloupce | 13 456 bodů, tedy 3,8 % obrazovky |
+| cashflow, pipeline | žádná vykreslená značka nad 1 500 bodů | žádná |
+| prehled | `pr-bar-track i`, tedy sloupce ze `<i>` | malá plocha |
+
+**PŘEPRACOVÁNÍ GRAFŮ JE OBEZŘÍŽENÉ VLASTNOSTÍ PALETY A LAŤKOU.**
+Grafy v téhle aplikaci nejsou velké plochy, na kterých by šla poznat
+barva, ale tenké značky na kapsách a pruzích. Změna jejich barvy se
+pohybuje na jednotky procent a pravidlo z počátku této práce, tedy
+"méně než 2 % plochy obrazovky se vrátí", takový návrh nepustí.
+
+**PŘI TOM JE JEDNA SKUTEČNÁ VADA, NALEZENÁ MĚŚENÍM.**
+`preview/chart-design.css:89` přepisoval `--graf-rada-akcent` na
+`--chart-ink`, tedy na `--neu-ink`. **Akcent prstence byl neutralizovaný
+na inkoust.** Záměr je zapsaný v `preview/grafy.css:1120-1134` doslova:
+"PRVNÍ DÍL NESE AKCENT" a "akcent je pořád jeden", ale ten zápis se
+neuplatnil, protože `chart-design.css` se skládá až za `grafy.css` a
+přepsal jeho hodnotu. Oprava na `--chart-primary` se projevila, ale
+v měření snímků se nepoznala, takže **vrácena podle pravidla**, a zůstává
+zapsaná tady jako nález k dořešení.
+
+**PROČ TO NEŘEŠÍM SILOU.** Tři měření po sobě daly 0,00 % a čtyři
+pokusy o barvu grafu daly 0,00 %. Ne proto, že by grafy nebyly
+významné, ale proto, že jsou malé. Dosadit větší plochu by znamenalo
+vymyslet graf, který tam není, a to je jiná práce s jiným měřítkem.
