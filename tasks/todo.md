@@ -3884,3 +3884,37 @@ a `preview/kresba.js`, a musí se měřit na sestavené appce s fixture,
 ne v galerii, kde jsou grafy prázdné.
 
 Změna vrácena podle dohodnutého pravidla: rozdíl 0,04 % je pod 2 %.
+
+### Grafy: čtyři pokusy, žádný nezměřil, barva sloupce nenalezena
+
+Pokus po pokusu na grafy, všechny vráceny, protože měření dalo pod
+limitu 2 %:
+
+| pokus | token nebo pravidlo | měření |
+| --- | --- | --- |
+| 1 | `--chart-label`, `--chart-grid`, `--chart-rule` bez dat | 0,00 % |
+| 2 | totéž s fixture z `preview/projdi.js` | 0,04 % |
+| 3 | `--graf-draha` na `--neu-akcent` | 0,00 % |
+| 4 | `.kresba .tecka { fill: var(--neu-akcent) }` | 0,00 % |
+
+**Co je ověřeno.** Fixture funguje: na snímku Přehledu s daty se
+vykreslí pět sloupců, kdežto v galerii je karta prázdná. Měření tedy
+grafy umí vidět, jen je zatím nenašlo.
+
+**Co není ověřeno a je to mezera, ne hotová věc.** Nevím, které
+pravidlo barví sloupce. Zkusil jsem `--chart-*` (slovník pro jinou
+vrstvu, graf je nečte), `--graf-draha` (ve `grafy.css:2837`, sloupec
+nebarví) a `.tecka` (`grafy.css:996`, taky ne). Ani jeden zápis nepohnul
+snímek o jediný bod, takže všechny tři byly chybné a všechny jsou
+vráceny.
+
+**PROČ JSEM PŘESTAL HÁDAT.** Každý další pokus by byl stejného tvaru
+jako předchozí, tedy pojmenovat token, který vypadá jako správný, a
+zjistit, že je v měření nula. Měření je tu jediná autorita a ta říká
+"toto nebarví sloupce". Další práce musí nejprve najít, které CSS
+pravidlo ty sloupce skutečně kreslí, a to je hledání v kódu, ne
+měření.
+
+Popisky osy (`--graf-osa-stred`, `.graf-osa-vnitrni`) na těchto
+obrazovkách stejně nejsou vidět, takže jejich odstranění prokazatelný
+rozdíl nedalo a nebylo provedeno.
