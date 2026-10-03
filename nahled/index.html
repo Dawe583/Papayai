@@ -37226,10 +37226,11 @@ body:is(.skin-den,.skin-noc) .crm-table th, body:is(.skin-den,.skin-noc) .crm-ta
 body:is(.skin-den,.skin-noc) .crm-table tbody tr:last-child td { border-bottom: 0; }
 body:is(.skin-den,.skin-noc) .crm-table th { font-weight: 600; background: var(--sk-studna); }
 /* Žárovkové řádky, stejný trik jako `.q-tabulka.zebra` v preview/knihovna.css:1288.
-   Obal maluje plochu seznamu, liché řádky berou studňový token z hlavičky, takže
-   devět sloupců zůstává čitelných, kde oko přechází na další jméno (backlog 757).
+   Obal maluje plochu seznamu, liché řádky berou stavový token --dotek, tedy
+   krytí, ne studnu z hlavičky, takže devět sloupců zůstává čitelných, kde oko
+   přechází na další jméno (backlog 757).
    Buňky, ne řádek: `.crm-table` má border-collapse: separate. */
-body:is(.skin-den,.skin-noc) .crm-table tbody tr:nth-child(odd) td { background: var(--sk-studna); }
+body:is(.skin-den,.skin-noc) .crm-table tbody tr:nth-child(odd) td { background: var(--dotek); }
 body:is(.skin-den,.skin-noc) .crm-table td { overflow-wrap: anywhere; }
 body:is(.skin-den,.skin-noc) .crm-client-grid .karta:not(.otevrena) { content-visibility:auto; contain:layout style paint; contain-intrinsic-size:0 176px; }
 body:is(.skin-den,.skin-noc) .crm-load-more { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:14px; margin-top:24px; padding-top:24px; border-top:1px solid var(--neu-table-border); color:var(--neu-ink-2); font-size:13px; line-height:20px; }
