@@ -18,7 +18,7 @@ Vetev: feat/papayai-liquid-glass-rebuild. Provozni data jsou od vlny 13 vyhradne
 
 ### 1.2 Tvary datovych kolekci
 
-- Verze modelu `VERZE=17` (`preview/data.js:82`). Klice uloziste se neprejmenovavaji: `KLIC='etalon-data'` (`preview/data.js:43`), `DB_JMENO='etalon'` (`preview/data.js:587`).
+- Verze modelu `VERZE=19` (`preview/data.js:88`). Klice uloziste se neprejmenovavaji: `KLIC='etalon-data'` (`preview/data.js:43`), `DB_JMENO='etalon'` (`preview/data.js:587`).
 - Prazdne osivo `osivo()` (`preview/data.js:181-342`): `verze`, `zalozeno`, `odlozeneNalezy`, `radar`, `github:null`, `nastaveni`, `klienti`, `zakazky`, `platby`, `nabidky`, `zapisy`, `sliby`, `rozhodnuti`, `checklisty`, `cenik`, `naklady`, `kontakty`, `majetek`, `smlouvy`, `ukoly`, `cesty`, `predplatne`, `objednavky`, `aktivity`. Korenovy `cenik` je pole polozek, `nastaveni.cenik` je mapa (`preview/data.js:208`, `preview/data.js:292-305`).
 - Faze zakazky jsou poradove cislo do `FAZE` (`preview/data.js:131-135`), hranice fakturace `FAZE_PREDANO` na `handover`.
 - Nastaveni se deli na firemni a pristrojove. Firemni klice `FIREMNI` (`preview/data.js:1805-1807`): zustatek, zustatekKdy, osobniOdber, danovyRezim, pausalniDan, rezerva, limitDPH, limitDPHihned, dphPlatce, dphSazba, dphObdobi. Pristrojove klice nahoru nesmi (`preview/sklad.js:85-89`, `preview/data.js:1787-1792`). Na disku smi zustat jen `skin`, `plochy`, `uvidel` (`preview/data.js:696-699`).
@@ -117,7 +117,7 @@ Jen vyctene z kodu, bez navrhu novych API.
 
 - Router: `preview/app.js:1041`, `preview/app.js:1126`, `preview/app.js:3666`, `preview/app.js:1010`, `preview/app.js:108`, `preview/app.js:1042`, `preview/app.js:1158`
 - Moduly: `preview/data.js:2208`, `preview/app.js:13`
-- Data: `preview/data.js:82`, `preview/data.js:43`, `preview/data.js:181`, `preview/data.js:131`, `preview/data.js:203`, `preview/data.js:1805`, `preview/data.js:696`
+- Data: `preview/data.js:88`, `preview/data.js:43`, `preview/data.js:181`, `preview/data.js:131`, `preview/data.js:203`, `preview/data.js:1805`, `preview/data.js:696`
 - Sync tvar: `preview/data.js:1683`, `preview/data.js:1695`, `preview/data.js:1725`, `preview/data.js:1610`, `preview/data.js:1625`, `preview/data.js:1883`, `preview/data.js:1930`, `preview/data.js:2069`, `preview/data.js:2101`
 - Tvary radku: `preview/sklad.js:341`, `preview/sklad.js:355`, `preview/sklad.js:634`, `preview/sklad.js:711`, `preview/sklad.js:747`, `preview/sklad.js:808`, `preview/sklad.js:828`
 - Id a cisla: `preview/data.js:5853`, `preview/data.js:5860`, `preview/data.js:6014`, `preview/data.js:6042`

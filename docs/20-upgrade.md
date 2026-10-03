@@ -37,8 +37,9 @@ Motion, Sonner, cmdk. K nim platí i dřívější zadání na MUI a HeroUI.
 Tohle nejsou zásady, jsou to měřené vlastnosti, které dneska platí,
 a každá z nich má bránu.
 
-**Jeden soubor, který jede z disku.** `/index.html` má dnes 3,1 MB
-(3 254 247 bajtů, změřeno 1. října 2026) a otevře
+**Jeden soubor, který jede z disku.** `/index.html` má dnes 3,3 MB
+(3 327 996 bajtů, po gzipu 843 944, změřeno 4. října 2026; velikost se mění
+s každým sestavením) a otevře
 se bez serveru, bez sítě a bez instalace. Skládá ho `preview/build.py`
 z `preview/`. Sestavené soubory se nikdy neupravují ručně.
 
@@ -53,8 +54,8 @@ záznam a ne údaj.
 **Osm bran byl historický základ.** `build.py`, `check.js`, `projdi.js`,
 `stul.js`, `shoda.js`, `hunter/nasucho.js`, `tym/nasucho.js`,
 `ios/Papayai/nasucho.py` byly seznamem při sepsání plánu. Dnes manifest
-`prime/brany.js` registruje 89 bran (počítáno 1. října 2026 ze seznamu
-`BRANY`); jejich soubory zkontroluje `prime/brany.js --preflight`.
+`prime/brany.js` registruje 92 bran (počítáno 4. října 2026 přes
+`grep -c "^  { klic:" prime/brany.js`); jejich soubory zkontroluje `prime/brany.js --preflight`.
 Řiď se manifestem, ne osmičkou.
 
 **Žádné pomlčky.** V obsahu repozitáře nesmí být U+2010 až U+2015 ani

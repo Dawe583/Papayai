@@ -13,7 +13,7 @@ a `nahled/index.html` (galerie) z `preview/screens/*.html`,
 - Router: `preview/app.js`, `jdi(jmeno,id,zpet)` nad `.view[data-view]`,
   `DOMOV='prehled'`, kontrakt modulu
   `Etalon.obrazovky[jmeno]={sestav,kresli,tik}`, sheets pres `Etalon.plochy`.
-- Datova vrstva: `preview/data.js`, `window.Etalon.data`, `VERZE=17`, prazdne
+- Datova vrstva: `preview/data.js`, `window.Etalon.data`, `VERZE=19`, prazdne
   osivo zamerne. Ciste funkce `penize/odtok/simulace/vyhled/pipeline/obrat*`.
 - Sit: `preview/sklad.js` je jedina cesta ven pres PostgREST, davky 200,
   retry po 401. Auth `preview/ucet.js`, trezor `etalon-ucet` mimo export.
@@ -32,7 +32,8 @@ a `nahled/index.html` (galerie) z `preview/screens/*.html`,
 
 ## 2. Obrazovky, trasy a moduly ze zdrojaku
 
-Sestaveni: 40 obrazovek, 3 vysunute plochy, 24 modulu v nabidce. Plny soupis
+Sestaveni: 40 obrazovek, 2 vysunute plochy, 20 modulu v nabidce (pocet
+skutecnych sourcu dnes, ne z 7. zari, kdy jich bylo 3 a 24). Plny soupis
 viz audit architektury v historii teto session. Podstatne:
 
 - Home `36-prehled`, menu `02-nabidka`, Jobs `04-zakazky` + detail `05-zakazka`

@@ -53,7 +53,7 @@ zůstává 0. Provoz 24/7 proto zatím není aktivovaný. Podrobnosti drží
 | Adresa | Co to je |
 | --- | --- |
 | `/` | Papayai jako web appka. Živá: čte data ze sdílené databáze a počítá z nich. Na celý displej a dá se přidat na plochu telefonu. |
-| `/nahled` | Galerie 41 obrazovek a 2 vysunutých ploch v rámečcích telefonu, s katalogem komponent (82 rodin). |
+| `/nahled` | Galerie 40 obrazovek a 2 vysunutých ploch v rámečcích telefonu, s katalogem komponent (82 rodin). |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
 
@@ -313,7 +313,7 @@ Etapy 1 až 4 z `docs/07-dodelani.md` stojí a jsou průchozí: peníze, zápis
 a obchod. Čtvrtá z nich byla čas a **19. srpna odešla celá**, viz
 `docs/16-backlog.md`, bod 3. Nad zbytkem je postavené doporučené jádro
 z `docs/08-cim-nahradit-cas.md`: Runway, Deadlines, vážená předpověď
-a rychlý start. Nakreslených a živých je 40 obrazovek (k tomu 3 vysunuté plochy), knihovna má 82 rodin komponent, data jsou skutečná,
+a rychlý start. Nakreslených a živých je 40 obrazovek (k tomu 2 vysunuté plochy), knihovna má 82 rodin komponent, data jsou skutečná,
 pohyb běží, ikony sedí na jedné mřížce a značka má vektor.
 
 Kontrola je automatická a musí projít celá:

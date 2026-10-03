@@ -150,10 +150,11 @@ Přestavba grafů, CRM/SEO a výchozího skeuomorfního vzhledu je popsaná
 v `docs/40-vlna17.md`; novější vizuální přestavbu a její ověření drží
 `docs/41-design-quiet.md`. Pro stav této práce
 platí tento novější dokument před historickými čísly níže. Aktuální
-sestavení má **41 obrazovek, 2 vysunuté plochy a 19 modulů v nabídce**
-(přeměřeno 26. září 2026: `OBRAZOVKY` v `preview/build.py` 41 položek,
-`PLACHTY` 2, `MODULY` v `preview/data.js:2153` 19 položek). Čísla 40/3/24,
-která tu stála do 26. září, už neplatí.
+sestavení má **40 obrazovek, 2 vysunuté plochy a 20 modulů v nabídce**
+(přeměřeno 4. října 2026: `OBRAZOVKY` v `preview/build.py` 40 položek,
+`PLACHTY` 2, `MODULY` v `preview/data.js:2165` 20 položek). Trojice 40/3/24,
+která tu stála do 26. září, už jako celek neplatí: 40 obrazovek sedí znovu,
+ale ploch jsou dvě a modulů v nabídce dvacet.
 Provozní data jsou výhradně v Supabase; místně se uchovává také volba
 materiálu `plochy` spolu se skinem a příznakem úvodu.
 
@@ -176,14 +177,14 @@ se nemaže, jen přestává lhát o dnešku.
 
 Co se tím kolem dokumentu srovnalo, změřeno 26. srpna:
 
-| údaj | naměřeno 16. az 20. srpna | naměřeno 26. srpna |
+| údaj | naměřeno 16. az 20. srpna | naměřeno 26. srpna, sloupec dnes přeměřen 4. října 2026 |
 | --- | --- | --- |
-| obrazovek v sestavení | 30 | **43** (`OBRAZOVKY` 41 + `PLACHTY` 2 v `preview/build.py`, `preview/screens/*.html` 43, přeměřeno 26. září 2026; 34 a 3 plochy psáno 27. srpna ve vlně 9) |
-| modulů v nabídce | 18 | 19, sedí (přeměřeno 26. září 2026) |
-| `index.html` | 1 468 116 B, po gzipu 471 580 B | **2 996 503 B, po gzipu 949 531 B** (přeměřeno na sestavení z vlny 4; dřív tady stálo 3 051 731 B / 969 642 B ze sestavení o pár hodin staršího, appka se během vlny mění) |
-| `VERZE` datové vrstvy | 8, pak 10 | **`VERZE` je dnes 11** (`preview/data.js:47`) |
-| povinných bran | 8 | **67** (přeměřeno 26. září 2026 přes `grep -cE "klic: ['\"]" prime/brany.js`; dřív 58, 27. srpna 11. Devět bran přibylo proto, že manifest při sloučení větve `automatizace-final` zůstal bajtově shodný, takže zelený běh nikdy nespustil kód z větve — viz `tasks/todo.md` `LI-13`) |
-| migrací v `supabase/migrations/` | 4 | **39** (přeměřeno 26. září 2026 přes `ls supabase/migrations/*.sql` sečtené po řádcích; 27. srpna 6) |
+| obrazovek v sestavení | 30 | **42** (`OBRAZOVKY` 40 + `PLACHTY` 2 v `preview/build.py`, `preview/screens/*.html` 42, přeměřeno 4. října 2026; 34 a 3 plochy psáno 27. srpna ve vlně 9) |
+| modulů v nabídce | 18 | **20** (přeměřeno 4. října 2026 přes `MODULY` v `preview/data.js:2165`; 19 už nesedí) |
+| `index.html` | 1 468 116 B, po gzipu 471 580 B | **3 327 996 B, po gzipu 843 944 B** (přeměřeno 4. října 2026 na sestavení v kořeni repozitáře; velikost se mění s každým sestavením, proto je to údaj ke dnešnímu dni, ne stálá vlastnost) |
+| `VERZE` datové vrstvy | 8, pak 10 | **`VERZE` je dnes 19** (`preview/data.js:88`) |
+| povinných bran | 8 | **92** (přeměřeno 4. října 2026 přes `grep -c "^  { klic:" prime/brany.js`; 26. září 67, dřív 58, 27. srpna 11. Devět bran přibylo proto, že manifest při sloučení větve `automatizace-final` zůstal bajtově shodný, takže zelený běh nikdy nespustil kód z větve — viz `tasks/todo.md` `LI-13`) |
+| migrací v `supabase/migrations/` | 4 | **53** (přeměřeno 4. října 2026 přes `ls supabase/migrations/*.sql`; 26. září 39, 27. srpna 6) |
 
 Sestavení se ztrojnásobilo a není to regrese ze škrtu hodin: mezi
 16. a 26. srpnem přibyly liquid glass plošně, Report s exporty, Kalendar,
@@ -347,7 +348,7 @@ Co z toho vyšlo v číslech, všechno změřené, ne odhadnuté:
 | Co | Před | Po |
 | --- | --- | --- |
 | obrazovek (`build.py`) | 32 | 30 |
-| modulů v nabídce | 19 | 18 (historické měření vlny ze srpna, tehdy sedělo; dnes 19, viz výše) |
+| modulů v nabídce | 19 | 18 (historické měření vlny ze srpna, tehdy sedělo; dnes 20, viz výše) |
 | pravidel Auditu | 14 | 8 |
 | strop nálezů na obrazovce | 5 | 3 |
 | úkonů v šuplíku Actions | 6 | 5 |
