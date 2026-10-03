@@ -3991,3 +3991,40 @@ obrazovky je správně `#0e1a1f`, ale samotný papír nese
 `rgba(198,235,214,0.12)`, tedy `--mat-regular`, a můj zápis
 `background: var(--material-plna)` v `preview/etalon.css` ho
 nepřebil. Příčina, proč jej nepřebírá, nebyla zjištěna.
+
+### Ultrakontrola 54 souborů, 2. října 2026: dvě vady, obě opravené
+
+Rozsah: všechny soubory změněné od `73c6491` ( paleta) do HEAD,
+sestavení vyřazeno, protože je generované. **54 souborů.**
+
+| kontrola | výsledek |
+| --- | --- |
+| `node --check` na všech `.js` a `.cjs` | 0 chyb |
+| `python3 preview/_pomlcky.py` na všech 54 | 0 chyb |
+| rovnováha značek ve fragmentech obrazovek | žádný soubor s rozdílem nad 3 |
+| závorky v CSS | 2 soubory nesalditují, **a to je stav před dneškem** |
+| setříditelné selektory (tažká třída dvakrát) | žádný |
+| zbytky staré palety | jen v komentářích, žádný živý zápis |
+
+**VADA 1, MOJE, ZRČILA ZAPOJENA.** `preview/neu.css:254-255` měl pozadí
+obrazovky psané napevno a s `!important`, ve staré paletě. Viz zápis
+výše. Opraveno na `var(--neu-bg)`.
+
+**VADA 2, MOJE.** Noční `--mat-ultrathin` byl limetkový, takže přes
+`preview/surface.css:734` se z něj stal průhledně limetkový zadní plocha
+aplikace. Opraveno na `rgba(4,20,24,0.10)`.
+
+**CO JSEM NEZAPSAL JAKO VADU, PROČ NE.** `preview/app.css` a
+`preview/neu.css` mají závorky v kódu nevrovnané (228 proti 227, respektive
+65 proti 62). **Je to stav před dneškem**, dnes jsem u `app.css` odebral
+jednu otevřenou i jednu zavřenou, takže rozdíl zůstal stejný, a
+`neu.css` je beze změny. Příčinou jsou závorky v řetězcích `content:`,
+dvě jsem našel a obě jsou legitimní. Aplikace se vykresluje správně a
+všechny brány, které měří, ji čtou v rozumných hodnotách, takže to není
+vada, ale nepsané pořadí.
+
+**MÉ MEZE V TÉTO KONTROLE.** Hledal jsem dvě třídy chyb, kterých jsem se
+dnes sám dopustil: rozbité závorky a zápisy, které se nikdy neprosadily.
+Není to kontrola sémantická. `li-worker-contract` padá na
+`supabase/tests/li-worker-contract.cjs:212` a ten je mimo `preview/`,
+takže ho tato kontrola vůbec nesahá.
