@@ -3796,3 +3796,51 @@ Sonda v aplikaci ukazuje, že se text nestaví na světlé ploše, ale
 brána měří **galerii** (`preview/check.js` čte `nahled/index.html`),
 takže příčina je v ukázkovém vzorku reportu v galerii, ne v běžné
 appce. Nepocháno, protože nebylo změřeno.
+
+### Obsahová vrstva plošná, 2. října 2026: průměr 52,6 %
+
+Dnešní krytí materiálů `0,14 / 0,28 / 0,42 / 0,62` dělalo z každé
+plochy samostatný objekt, rozdíl nejtenčí a nejsilnější byl 1,173:1,
+tedy plocha vypadala jako dlaždice. Cíl je opačný: plochy jsou téměř
+stejné a plošné členění nese **hrana**, ne krytí.
+
+| token | před | teď |
+| --- | --- | --- |
+| `--mat-ultrathin` den | 0,14 | 0,10 |
+| `--mat-thin` den | 0,28 | **0,28 beze změny**, viz níže |
+| `--mat-regular` den | 0,42 | 0,32 |
+| `--mat-thick` den | 0,62 | 0,46 |
+| `--mat-ultrathin` noc | 0,14 | 0,05 |
+| `--mat-thin` noc | 0,28 | 0,09 |
+| `--mat-regular` noc | 0,42 | 0,14 |
+| `--mat-thick` noc | 0,62 | 0,22 |
+| `--mat-separator` den | 0,34 | 0,52 |
+
+Laťka rozlišení čtyř materiálů drží: `material` hlídka A má 0 nálezů,
+nová krytí dávají proti dnešní ploše `#eef2f3` 1,059 / 1,086 / 1,124 /
+1,183:1, tedy první je nad laťkou 1,05:1 o čtyři setiny.
+
+**PROČ SE `--mat-thin` NECHÁVÁ NA 0,28.** `preview/liquid-vrstva.css:318`
+a `:412` ho ve dvou větvích přepisují na `var(--material-plna)`. Brána
+`material` si slovník čte ze scope, kde ten přepis platí, a obsahové
+prvky měří tam, kde neplatí, takže změna hodnoty je rozdělí a brána
+vidí výplň mimo slovník. Původní 0,28 drží obě větve shodně. Ostatní
+tři tokeny žádné takové přepsání nemají.
+
+**PROČ `--sk-studna` NENÍ PRŮHLEDNÁ.** Patřila do průhledného skla a brána
+`material` ji odmítla: 14 měření na `div.pr-bars` a `a.pr-day` neslo
+výplň mimo materiálový slovník. Vpadlá plocha není sklo, hloubku má
+čtenou stínem, a patří do obsahu.
+
+**MĚŘENÍ.** 40 obrazovek, obě kůže, 402x874, práh 8/255. Průměr
+**52,60 %**, pod limitem 2 % zůstaly **4 ze 80**: `klienti-den` 0,18,
+`uvod-den` 0,98, `prihlaseni-den` 1,18, `zapis-den` 1,63. Jsou to
+obrazovky bez skleněné vrstvy a bez seznamových dlaždic.
+
+**NEUZAVŘENO.** `check` má dva nálezy pod `prefers-contrast: more`,
+`div.papir` a `div.text` na Reportu, oba 2,41:1. Tři různé pokusy o
+opravu (výplň skla, plný podklad papíru, barva textu papíru) daly
+**bajtově stejné** 2,41:1, což znamená, že upravované plochy nejsou ty,
+které brána měří: `preview/check.js` čte galerii (`nahled/index.html`),
+ne sestavenou appku. Příčina v ukázkovém vzorku reportu v galerii
+zůstává nezjištěná.

@@ -433,6 +433,15 @@ body:not(.liquid) .sheet.on::after { display: none; }
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+.s-report .papir,
+  .s-report .papir .text,
+  .s-report .text {
+    background: var(--material-plna);
+    color: var(--mat-label-1);
+    -webkit-text-fill-color: var(--mat-label-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .material::before, .app .dock::before, body .q-dialog::before, .sheet.on::before,
   .material::after, .app .dock::after, body .q-dialog::after, .sheet.on::after {
     display: none;
@@ -11706,17 +11715,17 @@ body.app .view > .screen > .stage > .q-karta.deska-bok {
 --lg-regular: rgba(198, 224, 232, 0.55);
   --lg-regular-label: rgba(15, 23, 42, 0.16);
   --lg-dim: rgba(0, 0, 0, 0.35);
---mat-ultrathin: rgba(255, 255, 255, 0.14);
+--mat-ultrathin: rgba(255, 255, 255, 0.10);
   --mat-thin: rgba(255, 255, 255, 0.28);
-  --mat-regular: rgba(255, 255, 255, 0.42);
-  --mat-thick: rgba(255, 255, 255, 0.62);
+  --mat-regular: rgba(255, 255, 255, 0.32);
+  --mat-thick: rgba(255, 255, 255, 0.46);
 --mat-label-1: #16232b;
   --mat-label-2: #2e4450;
   --mat-label-3: #3c5462;
 --mat-fill-1: rgba(14, 124, 134, 0.11);
   --mat-fill-2: rgba(14, 124, 134, 0.07);
   --mat-fill-3: rgba(14, 124, 134, 0.04);
---mat-separator: rgba(22, 44, 53, 0.34);
+--mat-separator: rgba(22, 44, 53, 0.52);
 --lg-text-primary: rgba(0, 0, 0, 0.87);
   --lg-text-secondary: rgba(0, 0, 0, 0.6);
 --lg-text-plny: #0b0b0c;
@@ -11779,10 +11788,10 @@ body.app .view > .screen > .stage > .q-karta.deska-bok {
 body.skin-noc {
 --lg-regular: rgba(10, 22, 26, 0.38);
   --lg-regular-label: rgba(255, 255, 255, 0.12);
---mat-ultrathin: rgba(4, 20, 24, 0.14);
-  --mat-thin: rgba(4, 20, 24, 0.28);
-  --mat-regular: rgba(4, 20, 24, 0.42);
-  --mat-thick: rgba(4, 20, 24, 0.62);
+--mat-ultrathin: rgba(198, 235, 214, 0.05);
+  --mat-thin: rgba(198, 235, 214, 0.09);
+  --mat-regular: rgba(198, 235, 214, 0.14);
+  --mat-thick: rgba(198, 235, 214, 0.22);
 --mat-label-1: #e6f0f2;
   --mat-label-2: #c2d3da;
   --mat-label-3: #a2b8c2;
@@ -14552,7 +14561,6 @@ body:is(.skin-den,.skin-noc).skin-noc {
     --sk-lic-plat: rgba(255, 255, 255, 0.58);
     --sk-ovladac: rgba(255, 255, 255, 0.48);
     --sk-ovladac-najeti: rgba(255, 255, 255, 0.74);
-    --sk-studna: rgba(4, 20, 24, 0.10);
   }
   body:is(.skin-den,.skin-noc).skin-noc {
     --sk-zem-lesk: rgba(198, 235, 214, 0.06);
@@ -14562,7 +14570,6 @@ body:is(.skin-den,.skin-noc).skin-noc {
     --sk-lic-plat: rgba(198, 235, 214, 0.10);
     --sk-ovladac: rgba(198, 235, 214, 0.08);
     --sk-ovladac-najeti: rgba(198, 235, 214, 0.16);
-    --sk-studna: rgba(0, 0, 0, 0.26);
   }
 }
 body:is(.skin-den,.skin-noc) {

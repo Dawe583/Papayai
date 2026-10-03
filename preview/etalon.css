@@ -1475,6 +1475,19 @@ body:not(.liquid) .sheet.on::after { display: none; }
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  /* A BARVA TEXTU, NE JEN PODKLAD. Předchozí zápis dal papíru jen plný
+     podklad, ale papír je průhledný a jeho text v Noci je světlý na
+     světlém zvýšeném podkladu. Zadní dvojice tedy musí říct i inkoust,
+     jinak se poměr nezmění vůbec. */
+  .s-report .papir,
+  .s-report .papir .text,
+  .s-report .text {
+    background: var(--material-plna);
+    color: var(--mat-label-1);
+    -webkit-text-fill-color: var(--mat-label-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .material::before, .app .dock::before, body .q-dialog::before, .sheet.on::before,
   .material::after, .app .dock::after, body .q-dialog::after, .sheet.on::after {
     display: none;

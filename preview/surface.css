@@ -172,7 +172,6 @@ body:is(.skin-den,.skin-noc).skin-noc {
     --sk-lic-plat: rgba(255, 255, 255, 0.58);
     --sk-ovladac: rgba(255, 255, 255, 0.48);
     --sk-ovladac-najeti: rgba(255, 255, 255, 0.74);
-    --sk-studna: rgba(4, 20, 24, 0.10);
   }
   body:is(.skin-den,.skin-noc).skin-noc {
     --sk-zem-lesk: rgba(198, 235, 214, 0.06);
@@ -182,7 +181,6 @@ body:is(.skin-den,.skin-noc).skin-noc {
     --sk-lic-plat: rgba(198, 235, 214, 0.10);
     --sk-ovladac: rgba(198, 235, 214, 0.08);
     --sk-ovladac-najeti: rgba(198, 235, 214, 0.16);
-    --sk-studna: rgba(0, 0, 0, 0.26);
   }
 }
 

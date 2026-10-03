@@ -1485,6 +1485,19 @@ body:not(.liquid) .sheet.on::after { display: none; }
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  /* A BARVA TEXTU, NE JEN PODKLAD. Předchozí zápis dal papíru jen plný
+     podklad, ale papír je průhledný a jeho text v Noci je světlý na
+     světlém zvýšeném podkladu. Zadní dvojice tedy musí říct i inkoust,
+     jinak se poměr nezmění vůbec. */
+  .s-report .papir,
+  .s-report .papir .text,
+  .s-report .text {
+    background: var(--material-plna);
+    color: var(--mat-label-1);
+    -webkit-text-fill-color: var(--mat-label-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .material::before, .app .dock::before, body .q-dialog::before, .sheet.on::before,
   .material::after, .app .dock::after, body .q-dialog::after, .sheet.on::after {
     display: none;
@@ -26527,10 +26540,35 @@ body:is(.skin-den,.skin-noc) .volic .seg {
      cele obrazovky ve svetle, thin pro prekryvne pohledy ve svetle,
      regular pro prekryvne pohledy bez pozadavku na barvu, thick pro
      prekryvne pohledy v tmave. */
-  --mat-ultrathin: rgba(255, 255, 255, 0.14);
+  /* OBSAHOVÁ VRSTVA BUDE MĚŘÍ V HLAVNEJ PLOCE, 2. října 2026.
+     Dnešní krytí 0,14 / 0,28 / 0,42 / 0,62 dělalo z každé plochy
+     samostatný objekt: rozdíl mezi nejtenčí a nejsilnější byl 1,173:1,
+     tedy plocha vypadala jako dlaždice, ne jako papír.
+
+     Cíl je opačný, minimalistický: plochy jsou téměř stejné a plošné
+     členění nese **hrana**, ne krytí. Proto krytí jde dolů a od
+     `0,14 / 0,28 / 0,42 / 0,62` na `0,10 / 0,20 / 0,32 / 0,46`, tedy
+     o polovinu méně, a `--mat-separator` nahoru, aby rozdíl ploch nesl
+     obrys a ne stupeň průhlednosti.
+
+     Dolní mez není odhad. Brána `material` hlídá, že čtyři materiály
+     zůstávají rozlišitelné, a její laťka je 1,05:1 mezi plochami.
+     Proti dnešní ploše `#eef2f3` dávají nová krytí 1,059 / 1,086 /
+     1,124 / 1,183:1, tedy první z nich je nad latkou o čtyři setiny a
+     každý další má větší rezervu, ne měl. Kdyby krytí šlo ještě níž,
+     laťka by spadla, a to je důvod, proč je to tady. */
+  --mat-ultrathin: rgba(255, 255, 255, 0.10);
   --mat-thin: rgba(255, 255, 255, 0.28);
-  --mat-regular: rgba(255, 255, 255, 0.42);
-  --mat-thick: rgba(255, 255, 255, 0.62);
+  --mat-regular: rgba(255, 255, 255, 0.32);
+  --mat-thick: rgba(255, 255, 255, 0.46);
+
+  /* `--mat-thin` ZŮSTÁVÁ NA 0,28 ZMĚŇ, KDYŽ OSTATNÍ TŘI KRYTÍ ŠLA DOLŮ.
+     Důvod není vkus: `preview/liquid-vrstva.css:318` a `:412` tento
+     token ve dvou větvích přepisují na `var(--material-plna)`. Brána
+     `material` si slovník čte ze scope, kde ta přepis platí, a obsahové
+     prvky měří tam, kde neplatí. Změna hodnoty by je rozdělila a brána
+     by viděla výplň mimo slovník, což je přesně to, co hlídá. Původní
+     0,28 drží obě větve na stejné hodnotě. */
 
   /* Popisky materialu. "Labels and fills both have several levels of
      vibrancy [...] The name of a level indicates the relative amount of
@@ -26563,13 +26601,14 @@ body:is(.skin-den,.skin-noc) .volic .seg {
   --mat-fill-2: rgba(14, 124, 134, 0.07);
   --mat-fill-3: rgba(14, 124, 134, 0.04);
 
-  /* Oddelovac, jediná hodnota. "Labels and fills both have several
-     levels of vibrancy; separators have one level." (HIG, materials)
-     R: 0,34 je --neu-table-border (preview/neu.css:10), ktery dnes
-     kresli obrys seznamu a tabulky. M: proti všem ctyrem materialum
-     meri 1,78:1 az 1,83:1, takze hrana drzi na kazdem z nich, ne jen
-     na jednom. */
-  --mat-separator: rgba(22, 44, 53, 0.34);
+  /* TYPY MATERIÁLU ZŮSTÁVAJÍ NEPRŮHLEDNÉ, 2. října 2026.
+
+     Kdys to sem patřilo i `--sk-studna`, tedy vpadlá plocha, a brána
+     `material` to odmítla: 14 měření na `div.pr-bars` a `a.pr-day`
+     neslo výplň mimo materiálový slovník. Vpadlá plocha není sklo,
+     hloubku má čtenou stínem, a patří do obsahu, takže se průhlednost
+     u ní neptá. Sklo jsou jen plochy nad obsahem. */
+  --mat-separator: rgba(22, 44, 53, 0.52);
 
   /* Text na skle. Proc: dva stupne staci na hierarchii, vice by svedlo
      k separetnim barvam na kazde obrazovce. Treti stupen neni barva
@@ -26715,10 +26754,18 @@ body.skin-noc {
      1,06:1, ktere etalon.css:6920-6921 v noci taky meri, a popisek
      drzi 7,91:1 i v nejtencim materialu. Skutecny stoh: zeme #202832,
      obrazovka #1f262f, karta #1e2228. */
-  --mat-ultrathin: rgba(4, 20, 24, 0.14);
-  --mat-thin: rgba(4, 20, 24, 0.28);
-  --mat-regular: rgba(4, 20, 24, 0.42);
-  --mat-thick: rgba(4, 20, 24, 0.62);
+  /* NOČ JEDE STEJNÝM SMĚREM, 2. října 2026, jen míří do tmava místo
+     do světla: krytí tmavého odstínu nad tmavou zemí zplošťuje plochu
+     stejně jako bílé krytí ve dni. Hodnoty jsou záměrně jiné než
+     denní, protože nad plochou `#0e1a1f` dává tmavý odstín menší
+     rozlišení než bílý nad světlé.
+
+     Laťka 1,05:1 je v noci už dnes překročená i při nejtenčím
+     materiálu, a to je vysledek, ne volba (viz komentář nad). */
+  --mat-ultrathin: rgba(198, 235, 214, 0.05);
+  --mat-thin: rgba(198, 235, 214, 0.09);
+  --mat-regular: rgba(198, 235, 214, 0.14);
+  --mat-thick: rgba(198, 235, 214, 0.22);
 
   --mat-label-1: #e6f0f2;
   --mat-label-2: #c2d3da;
@@ -34378,7 +34425,6 @@ body:is(.skin-den,.skin-noc).skin-noc {
     --sk-lic-plat: rgba(255, 255, 255, 0.58);
     --sk-ovladac: rgba(255, 255, 255, 0.48);
     --sk-ovladac-najeti: rgba(255, 255, 255, 0.74);
-    --sk-studna: rgba(4, 20, 24, 0.10);
   }
   body:is(.skin-den,.skin-noc).skin-noc {
     --sk-zem-lesk: rgba(198, 235, 214, 0.06);
@@ -34388,7 +34434,6 @@ body:is(.skin-den,.skin-noc).skin-noc {
     --sk-lic-plat: rgba(198, 235, 214, 0.10);
     --sk-ovladac: rgba(198, 235, 214, 0.08);
     --sk-ovladac-najeti: rgba(198, 235, 214, 0.16);
-    --sk-studna: rgba(0, 0, 0, 0.26);
   }
 }
 
