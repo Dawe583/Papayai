@@ -4183,3 +4183,37 @@ polopřůhledné vrstvy mezi nimi, ne jen výplň tlačítka.
 `node preview/prazdno.cjs report` se stejnou cestou, jakou běží brána,
 a porovnat výřez uložený bránou s tím, co vidí sonda. Do té doby
 zůstává zápis otevřený a nesmí se tvrdit, že příčina je známa.
+
+### Výřez, který brána měří, s jejím číslem nesouhlasí, 2. října 2026
+
+Doplnění. Rozběh `node preview/prazdno.cjs report` dává **stejné
+3,76:1**, takže stav obrazovky příčinou není.
+
+Vykreslil jsem přesně ten výřez, který brána měří: obdélník
+akce `Connect or refresh GitHub` ve stavu `No activity in this period`,
+Noc. Výsledek je v `scratchpad/brany-batch/vyrez-akce-report-noc.png`,
+216 x 44 bodů, a ukazuje **světlý text na tmavé zelené**, zřetelně
+čitelné.
+
+**Naměřené vlastnosti akce, které tomu cropu odpovídají:**
+`color: rgb(230,240,242)`, `background: rgba(111,208,140,0.12)`.
+
+**PROČ TO NESEDÍ S 3,76:1.** Světlé písmo na tmavé ploše dává přes
+deset ku jedné. Hodnota 3,76:1 neodpovídá ani barvě písma proti výplni,
+ani tomu, co je na obrázku.
+
+**CO Z TOHO SMÍ ŘÍCT A CO NE.** Smí říct, že číslo brány a vykreslený
+výřez si odporují, a to je změřené. **Nesmí se říct, že je brána
+v rozporu**, protože je tu ještě vysvětlení, které jsem netestoval:
+brána měří dvě snímky toho výřezu, jeden s tuší a jeden s průhlednou
+tupší, a `kontrastPodGlyfy()` z `preview/check.js` je pak porovná.
+Kdyby se v tom výřezu nacházela jiná vrstva, kterou při prvním snímku
+vidí, ale při druhém ne, poměr by vyšel jiný než odpovídá barvám
+tlačítka. To je vysvětlení, ne důkaz, a je zapsané jako otevřené.
+
+**PROČ JE TO DŮLEŽITÉ PRO PUSH.** Tři nálezy v prázdných stavech jsou
+jediné, co dnes brání zelenému manifestu mimo známý `li-worker-contract`.
+Pokud je chyba nástroje, brána je třeba opravit. Pokud je chyba
+aplikace, je třeba opravit aplikaci. **Z rozdílu mezi číslem a obrázkem
+se nedá rozhodnout, která z těch dvou je, a proto se nepouštím do
+žádné opravy, dokud to není rozlišené.**
