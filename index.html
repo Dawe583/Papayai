@@ -2983,7 +2983,7 @@ transition: background-color var(--t-ovladac) var(--ease-inout),
 .q-btn.duch.pozor { border-color: var(--pozor); color: var(--pozor-tich-tuz); }
 .q-btn.duch.pozor.je-najeti { background: var(--pozor); color: var(--pozor-tuz); }
 .q-btn.mala { padding: 4px 12px; font-size: var(--t5); line-height: var(--t5-lh); border-radius: var(--r-m); }
-.q-btn.velka { min-height: 48px; padding: 8px 24px; font-size: var(--t4); line-height: var(--t4-lh); border-radius: var(--r-m); }
+.q-btn.velka { min-height: var(--dotyk); padding: 8px 24px; font-size: var(--t4); line-height: var(--t4-lh); border-radius: var(--r-m); }
 .q-btn.siroky { width: 100%; }     
 .q-btn.kruh {
   width: 40px;
@@ -12583,6 +12583,7 @@ body.app .view > .screen.s-kasa > .stage.cash-stage {
 .s-hledani .q-karta-hlava,
   .s-hledani .q-karta-pata { padding-left: 0; padding-right: 0; }
 .s-hledani [data-p="rozcestnik"]:empty { display: none; }
+.s-hledani [data-p="hledaniRozsah"]:empty { display: none; }
 .s-hledani .q-pole .ikona.dvojice { display: grid; }
   .s-hledani .ikona.dvojice > svg {
     grid-area: 1 / 1;
@@ -18934,6 +18935,32 @@ font-size: 8pt;
           </div>
         </div>
 
+        <!-- ROZSAH HLEDÁNÍ JAKO ŘADA ŠTÍTKŮ (q-filtry, knihovna.css,
+             oddíl FILTRY, vzorník 83; MUI Chip 9.3.1 v přepínacím režimu
+             nad Radix ToggleGroup 1.1.19, jeden výběr). Táž rodina jako
+             filtr fází na Zakázkách a filtr nálezů na Radaru: štítek
+             vysoký 44 bodů, jeden výběr, zapnutý nese tečku a akcent.
+
+             PROČ NAD VÝSLEDKY. Scope bar patří do místa, kde jsou
+             výsledky, a to doslova píše Apple (search-fields.json,
+             primaryContentSections/0/content/8): "you can include a scope
+             bar in the search results content area". Rozcestník v BOKU
+             zůstává a neduplikuje se: ten říká, KOLIK toho je po
+             druzích, a vede k celé kartě.
+
+             STAV SI DRŽÍ MODUL, NE ZNAČKA. data-prepinac="jeden" dává
+             šipkám chůzi a Enteru potvrzení, ale stav přepisuje
+             kresliHledani() v 30-zapis.js při každém překreslení, aby
+             přežil další písmeno v poli. Bez toho by štítky hlásaly jiné
+             jméno než to, co filtr opravdu ukazuje.
+
+             Přístupný název řady je "Search scope" z aria-label,
+             přístupný název každého štítku je jeho viditelný text
+             ("All 2", "Jobs 1"). Nic skrytého v tlačítku není. -->
+        <div class="q-filtry mt3" data-p="hledaniRozsah" data-prepinac="jeden"
+             data-putovni="vodorovne" data-putovni-prvek=".q-chip.klik"
+             aria-label="Search scope"></div>
+
         <div data-p="nalezy"></div>
       </div>
 
@@ -24572,6 +24599,82 @@ __|</pre>
         </div>
       </div>
 
+      <!-- JEDEN BLOK, DVĚ HARMONIKY. Dokud stálo všech sedm přepínačů
+           v jednom bloku Device, byl to souvislý valec, který se na
+           telefonu ničil dlouhým posouváním a nebylo v něm vidět, kde
+           jedno končí a druhé začíná. Apple v Settings píše
+           "Minimize the number of settings you offer"
+           (docs/apple-plans/09-patterns.md, řádek 628), a tenhle plán
+           tam rozdělení na dva podbloky výslovně požaduje a popisuje:
+           vzhled a zařízení (týž dokument, řádek 718). Tři a tři.
+
+           KDO ZŮSTAL KTERÝ. Vzhled bere to, co očím říká jak to má
+           vypadat: Night skin, Moving light, Liquid Glass. Zařízení bere
+           to, co přístroj dělá sám se sebou, a účet, pod kterým se do
+           něj píše: zvuk, haptika, krytí při otevření, mikrofon a
+           stahování nativních sestavení.
+
+           CO ZŮSTAL STEJNÉ. Obsluha harmoniky je jedna (sbaleni v
+           soucastky.js, most ven a otevrena v místním stylu níž), takže
+           druhé tělo nemá žádnou vlastní obsluhu, jen jiný prázdný
+           element s vlastním id, které už v hlavě čte aria-controls.
+           Id nast-pristroj zůstává na zařízení, jak bylo pojmenované
+           předtím, a pis() v 50-system.js doplňuje oba popisky. -->
+      <div class="drawer q-harmonika" id="nast-vzhled">
+        <button class="uchop q-harmonika-hlava" aria-controls="nast-vzhled-obsah">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg>
+          <span class="nm" id="nast-vzhled-nm" data-p="vzhledPopis"></span>
+          <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
+        </button>
+        <div class="obsah q-harmonika-telo" id="nast-vzhled-obsah" role="region" aria-labelledby="nast-vzhled-nm">
+          <div class="vnitrek">
+          <div class="list tight">
+            <!-- Tři přepínače, tedy MUI Switch. Stav a zápis drží jediná
+                 cesta v 50-system.js, podržení skinu vrací pod systém.
+                 Zařízení má vlastní seznam se stejnou cestou. -->
+            <!-- PRAMEN SKINU JE TLAČÍTKO, druhá vlna (Kokonut UI
+                 switch-button.tsx 1.0.0, přeneseno do knihovna.css jako
+                 q-btn.skin). Do téhle vlny to byl rytý popisek s třídou
+                 .tuk, tedy text, na který se dá ťuknout a nikde to
+                 nestojí: cíl pod prstem měřil 16 bodů výšky proti laťce
+                 44 (03-design.md, Přístupnost bod 9). Tlačítko drží 44,
+                 nese slunce, které se při najetí otočí o 180 stupňů za
+                 375 ms (jen pod hover:hover), a popisek se vyměňuje
+                 prolnutím ve slotu pevné šířky, takže se řádek při
+                 změně stavu nehne (vkus H3).
+                 Úkon zůstává týž: vrátit skin pod systém (data-akce
+                 auto v 50-system.js). Vedle něj stojí přepínač Den
+                 a Noc, tedy volba ruční; dvě různé věci, dva ovladače. -->
+            <div class="row packa">
+              <span class="k">Night skin</span>
+              <button class="q-btn obrys skin mala" type="button" data-akce="auto"
+                      data-skin="den" aria-label="Where the skin comes from">
+                <svg class="slunce" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>
+                <span class="q-btn-posuv"><span data-p="skinPopis"></span><span aria-hidden="true">Back to the system</span></span>
+              </button>
+              <button class="q-vypinac" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="tma" data-napoveda="Night skin by hand. The button on the left puts it back under the system" aria-label="Night skin"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Moving light</span>
+              <button class="q-vypinac" role="switch" aria-checked="true"
+                      data-akce="packa" data-klic="svetlo" data-napoveda="Highlights follow the tilt of the device" aria-label="Moving light"></button>
+            </div>
+            <!-- D12: neumorfismus je pevny zaklad; druhy vzhled je Liquid
+                 Glass. Stara ulozena hodnota plochy ho nevypina, protoze
+                 tim drive zmizelo plne rozlozeni a selektory LG. Den a noc
+                 zustavaji volitelne; prepinac ridi pouze klic liquid. Sklo
+                 plati pro ovladani a navigaci, ne pro obsah karty. -->
+            <div class="row packa">
+              <span class="k" data-p="povrchKuz"></span>
+              <button class="q-vypinac" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Liquid Glass"></button>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+
       <div class="drawer q-harmonika" id="nast-pristroj">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-pristroj-obsah">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/></svg>
@@ -24601,10 +24704,17 @@ __|</pre>
                pata) a se spouští, která je vodorovný řádek text plus
                podobizna, se pohádaly. Naměřeno na 402: jméno a adresa
                stály nad podobiznou na střed, karta 370 na 108 bodů
-               místo 370 na 60. Plochu, stín a rádius si spoušť nese
+               místo 370 na 60. Plochu, stín a rádius si spouští nese
                sama (kokonut.css, .q-ucet-spoust: --plocha-1, --e-1,
                --r-l a v Surface --sk-1), takže se druhou třídou nic
-               nezískalo. -->
+               nezískalo.
+
+               ÚČET ZŮSTAL TADY, KDE BYL. Nedává se do harmoniky
+               Appearance: to, pod jakým účtem se píše, není vzhled
+               plochy. Kdyby se přesunul do Appearance, kreslil by se
+               nad třemi přepínači a nebyl by k účtu blíž než k nim,
+               protože celá jeho nabídka (People, Sync, Sign out) míří na
+               to, co je mimo tuto obrazovku. -->
           <div class="q-ucet">
             <button class="q-ucet-spoust" type="button" data-otevre="#nast-ucet-nabidka"
                     aria-haspopup="menu" aria-expanded="false">
@@ -24624,36 +24734,9 @@ __|</pre>
           </div>
 
           <div class="list tight mt2">
-            <!-- Šest přepínačů, tedy MUI Switch. Stav a zápis drží jediná
-                 cesta v 50-system.js, podržení skinu vrací pod systém. -->
-            <!-- PRAMEN SKINU JE TLAČÍTKO, druhá vlna (Kokonut UI
-                 switch-button.tsx 1.0.0, přeneseno do knihovna.css jako
-                 q-btn.skin). Do téhle vlny to byl rytý popisek s třídou
-                 .tuk, tedy text, na který se dá ťuknout a nikde to
-                 nestojí: cíl pod prstem měřil 16 bodů výšky proti laťce
-                 44 (03-design.md, Přístupnost bod 9). Tlačítko drží 44,
-                 nese slunce, které se při najetí otočí o 180 stupňů za
-                 375 ms (jen pod hover:hover), a popisek se vyměňuje
-                 prolnutím ve slotu pevné šířky, takže se řádek při
-                 změně stavu nehne (vkus H3).
-                 Úkon zůstává týž: vrátit skin pod systém (data-akce
-                 auto v 50-system.js). Vedle něj stojí přepínač Den
-                 a Noc, tedy volba ruční; dvě různé věci, dva ovladače. -->
-            <div class="row packa">
-              <span class="k">Night skin</span>
-              <button class="q-btn obrys skin mala" type="button" data-akce="auto"
-                      data-skin="den" aria-label="Where the skin comes from">
-                <svg class="slunce" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>
-                <span class="q-btn-posuv"><span data-p="skinPopis"></span><span aria-hidden="true">Back to the system</span></span>
-              </button>
-              <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="tma" data-napoveda="Night skin by hand. The button on the left puts it back under the system" aria-label="Night skin"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">Moving light</span>
-              <button class="q-vypinac" role="switch" aria-checked="true"
-                      data-akce="packa" data-klic="svetlo" data-napoveda="Highlights follow the tilt of the device" aria-label="Moving light"></button>
-            </div>
+            <!-- Tři přepínače, tedy MUI Switch, a haptika čtvrtá, jen kde
+                 přístroj umí. Stav a zápis drží jediná cesta v 50-system.js,
+                 stejná jako v harmonice Appearance. -->
             <div class="row packa">
               <span class="k">Interface sounds</span>
               <button class="q-vypinac" role="switch" aria-checked="false"
@@ -24678,16 +24761,6 @@ __|</pre>
               <span class="k">Haptics</span>
               <button class="q-vypinac" role="switch" aria-checked="true"
                       data-akce="packa" data-klic="haptika" data-napoveda="The device taps back under the finger. On by default, and every tap answers. Sound has its own switch" aria-label="Haptics"></button>
-            </div>
-            <!-- D12: neumorfismus je pevny zaklad; druhy vzhled je Liquid
-                 Glass. Stara ulozena hodnota plochy ho nevypina, protoze
-                 tim drive zmizelo plne rozlozeni a selektory LG. Den a noc
-                 zustavaji volitelne; prepinac ridi pouze klic liquid. Sklo
-                 plati pro ovladani a navigaci, ne pro obsah karty. -->
-            <div class="row packa">
-              <span class="k" data-p="povrchKuz"></span>
-              <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Liquid Glass"></button>
             </div>
             <div class="row packa">
               <span class="k">Cover the app at every open</span>
@@ -45336,6 +45409,18 @@ function schovejVratit() {
     x.classList.remove('odchazi');
     x.hidden = true;
   }
+function vyprazdniVratit() {
+    vratitZakazky.length = 0;
+    clearTimeout(casovacOznamu);
+    clearTimeout(casovacUklidu);
+    var x = document.querySelector('[data-p="toastSmaz"]');
+    if (!x) return;
+    x.classList.remove('odchazi');
+    x.hidden = true;
+  }
+if (window.Etalon.ucet && window.Etalon.ucet.priRelaci) {
+    window.Etalon.ucet.priRelaci(vyprazdniVratit);
+  }
 function ukazVratit(veta) {
     var x = hostVratit();
     if (!x) return false;
@@ -46164,14 +46249,31 @@ function bokKlienta(z) {
       radek('Jobs', hodnota(String(Object.keys(jeho).length), true)) +
       radek('Contact', hodnota(k.kontakt || 'not set', false));
   }
+var potvrzeniVrstvy = new WeakMap();
+function vrstvaPotvrzeni(z) {
+    var uz = potvrzeniVrstvy.get(z);
+    if (uz !== undefined) return uz;
+    var K = window.Etalon && window.Etalon.soucastky;
+uz = (K && typeof K.vrstva === 'function') ? K.vrstva(z, { mimo: false }) : null;
+    potvrzeniVrstvy.set(z, uz);
+    return uz;
+  }
 function zavriSmazani(el) {
     var z = el.querySelector('[data-p="potvrzeni"]');
     if (!z || z.hidden) return;
-    z.hidden = true;
+    var v = vrstvaPotvrzeni(z);
+    if (v) v.zavri('ruc');
+z.hidden = true;
   }
 function otevriSmazani(el) {
     var z = el.querySelector('[data-p="potvrzeni"]');
     if (!z) return false;
+    var v = vrstvaPotvrzeni(z);
+    if (v) {
+      v.otevri();
+      Z.cvak('mechanika');
+      return true;
+    }
     z.hidden = false;
     Z.cvak('mechanika');
 var zpet = z.querySelector('[data-akce="smazZpet"]');
@@ -46266,7 +46368,11 @@ slozeni(p(el, 'jbTempo'), bokTempa(z));
       slozeni(p(el, 'workSouhrn'), kodWorkSouhrnu(z));
       slozeni(p(el, 'workBlokery'), kodWorkBlokeru(z));
 var potvrzeni = el.querySelector('[data-p="potvrzeni"]');
-      if (potvrzeni) potvrzeni.hidden = true;
+      if (potvrzeni) {
+        var vPot = vrstvaPotvrzeni(potvrzeni);
+        if (vPot) vPot.zavri('kresli');
+        potvrzeni.hidden = true;
+      }
     }
   };
 var TYPY = ['Web', 'App', 'Automatizace', 'Agent', 'LeadGen', 'Reklamy',
@@ -48349,6 +48455,7 @@ setTimeout(function () { try { poleCastka.focus(); } catch (e) {} }, 280);
 var OZNAM_VIDET = 8000;
   var vratitNaklady = [];
   var casovacVratit = null;
+  var idVratit = null;
 function kopie(x) { return x ? JSON.parse(JSON.stringify(x)) : x; }
 function vetaVratit(stav) {
     var n = vratitNaklady.length;
@@ -48359,10 +48466,20 @@ function casujVratit() {
     clearTimeout(casovacVratit);
     casovacVratit = setTimeout(function () { vratitNaklady.length = 0; }, OZNAM_VIDET);
   }
+function vyprazdniVratit() {
+    vratitNaklady.length = 0;
+    clearTimeout(casovacVratit);
+    var p = window.Etalon.povel;
+    if (p && typeof p.odsun === 'function' && idVratit) p.odsun(idVratit);
+    idVratit = null;
+  }
+if (window.Etalon.ucet && window.Etalon.ucet.priRelaci) {
+    window.Etalon.ucet.priRelaci(vyprazdniVratit);
+  }
 function ukazVratit(veta, zpet) {
     var p = window.Etalon.povel;
     if (p && typeof p.rekni === 'function') {
-      p.rekni(veta, { doba: OZNAM_VIDET, akce: { text: 'Undo', kdyz: zpet } });
+      idVratit = p.rekni(veta, { doba: OZNAM_VIDET, akce: { text: 'Undo', kdyz: zpet } });
       return;
     }
     rekni(veta);
@@ -48971,10 +49088,10 @@ function prazdno(nadpis, veta, kam, akce) {
       '<pre class="ascii" aria-hidden="true">' + KRESBA_ZAPISU + '</pre>' +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
-function prazdnoKresba(nadpis, veta) {
+function prazdnoKresba(nadpis, veta, akce) {
     return '<div class="prazdno">' +
       '<svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96" viewBox="-120 -48 240 96"></svg>' +
-      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 function zapisPodle(id) {
     return D.db.zapisy.filter(function (w) { return w.id === id; })[0] || null;
@@ -49418,6 +49535,12 @@ var OZNAM_VIDET = 6000;
   var casovacOznamu = null;
   var casovacUklidu = null;
 var vratit = null;
+function vetaVratit(byly) {
+    if (byly.length !== 1) return 'Back in Inbox';
+    var nazev = String(byly[0].nazev || '').trim();
+    if (!nazev) return 'Back in Inbox';
+    return 'Note ' + nazev + ' back in Inbox';
+  }
 function schovejOznam(el) {
     var x = p(el, 'toast');
     clearTimeout(casovacOznamu);
@@ -49457,7 +49580,7 @@ function vratHromadne(el) {
       });
     });
     Z.cvak('kov');
-    rekni('Back in Inbox');
+    rekni(vetaVratit(byly));
   }
 function svihZarad(id) {
     var w = zapisPodle(id);
@@ -49471,7 +49594,7 @@ function svihZarad(id) {
 function svihUklid(el, id) {
     var w = zapisPodle(id);
     if (!w) return;
-var stav = [{ id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno }];
+var stav = [{ id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno, nazev: w.text }];
     var a = A();
     function proved() {
       Z.cvak('kov');
@@ -49500,7 +49623,7 @@ var ceka = D.podleFiltru('hromadka', D.nezarazene());
     var slepych = ceka.filter(function (w) { return !w.navrh; }).length;
     var ids = ceka.map(function (w) { return w.id; });
     var stav = ceka.map(function (w) {
-      return { id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno };
+      return { id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno, nazev: w.text };
     });
     function proved() {
       Z.cvak('cedule');
@@ -49757,8 +49880,8 @@ function poSkupinach(nalezy) {
     });
     return poradi.map(function (jm) { return { nazev: jm, polozky: mapa[jm] }; });
   }
-function kodNalezu(nalezy) {
-    return poSkupinach(nalezy).map(function (s) {
+function kodNalezu(skupiny) {
+    return skupiny.map(function (s) {
       var vidno = s.polozky.slice(0, VE_SKUPINE);
       var zbyva = s.polozky.length - vidno.length;
 return '<div class="q-karta mt3" data-skupina="' + esc(s.nazev) + '">' +
@@ -49838,18 +49961,40 @@ return '<button class="q-polozka klik" type="button" data-akce="skoc" ' +
         '<span class="akce tab">' + s.polozky.length + '</span></button>';
       }).join('') + '</div>';
   }
+var SKUPINY_HLEDANI = [
+    ['Jobs', 'zakazky'], ['Clients', 'klienti'], ['Capture', 'zapisy'],
+    ['Decisions', 'rozhodnuti'], ['Proposals', 'nabidky'],
+    ['Invoices', 'platby'], ['Tasks', 'ukoly'], ['Promises', 'sliby'],
+    ['Contacts', 'kontakty'], ['Costs', 'naklady'],
+    ['Subscriptions', 'predplatne'], ['Contracts', 'smlouvy'],
+    ['Orders', 'objednavky'], ['Assets', 'majetek'], ['Trips', 'cesty']
+  ];
+function kodRozsahu(skupiny, rozsah) {
+    if (skupiny.length < 2) return '';
+    var pocet = {};
+    skupiny.forEach(function (s) { pocet[s.nazev] = s.polozky.length; });
+    function stitek(id, jm, n, zap) {
+      return '<button class="q-chip klik' + (zap ? ' akcent' : '') +
+        '" type="button" role="radio" data-akce="rozsah"' +
+        ' data-skupina="' + esc(id) + '"' +
+        ' aria-checked="' + (zap ? 'true' : 'false') + '"' +
+        ' aria-pressed="' + (zap ? 'true' : 'false') + '">' +
+        (zap ? '<i class="tecka"></i>' : '') + esc(jm) + ' ' + n + '</button>';
+    }
+    var celkem = skupiny.reduce(function (a, s) { return a + s.polozky.length; }, 0);
+    var rad = [stitek('', 'All', celkem, !rozsah)];
+    SKUPINY_HLEDANI.forEach(function (x) {
+      var n = pocet[x[0]];
+      if (n === undefined) return;
+      rad.push(stitek(x[0], x[0], n, rozsah === x[0]));
+    });
+    return rad.join('');
+  }
 function kodKorpusu() {
     var d = D.db;
-    return [
-      ['Jobs', d.zakazky], ['Clients', d.klienti], ['Capture', d.zapisy],
-      ['Decisions', d.rozhodnuti], ['Proposals', d.nabidky],
-      ['Invoices', d.platby], ['Tasks', d.ukoly], ['Promises', d.sliby],
-      ['Contacts', d.kontakty], ['Costs', d.naklady],
-      ['Subscriptions', d.predplatne], ['Contracts', d.smlouvy],
-      ['Orders', d.objednavky], ['Assets', d.majetek], ['Trips', d.cesty]
-    ].map(function (x) {
+    return SKUPINY_HLEDANI.map(function (x) {
       return '<div class="row"><span class="k">' + x[0] + '</span>' +
-        '<span class="v tab">' + ((x[1] || []).length) + '</span></div>';
+        '<span class="v tab">' + ((d[x[1]] || []).length) + '</span></div>';
     }).join('');
   }
 function naseptavacStav(el) {
@@ -49863,23 +50008,37 @@ function kresliHledani(el) {
     var dotaz = pole ? pole.value.trim() : '';
     naseptavacStav(el);
     var nalezy = (dotaz ? D.hledej(dotaz) : posledniZakazky()).map(opravZdroj);
+var skupiny = poSkupinach(nalezy);
+var rozsah = (el.dataset.hledaniRozsah || '');
+    if (rozsah && !skupiny.some(function (s) { return s.nazev === rozsah; })) {
+      rozsah = '';
+      delete el.dataset.hledaniRozsah;
+    }
+    var ukazane = rozsah
+      ? skupiny.filter(function (s) { return s.nazev === rozsah; })
+      : skupiny;
 var prik = dotaz ? prikazy(dotaz) : [];
 var panel = slozeni(p(el, 'prikazy'), kodPrikazu(prik));
     if (panel) panel.hidden = !prik.length;
+slozeni(p(el, 'hledaniRozsah'), kodRozsahu(skupiny, rozsah));
 var kod = '';
-    if (nalezy.length) kod += kodNalezu(nalezy);
+    if (nalezy.length) kod += kodNalezu(ukazane);
     else if (dotaz) {
-kod += prazdnoKresba(prik.length ? 'Nothing in the data' : 'No hit for that',
+var akceVypni = '<div class="center mt3">' +
+        '<button class="q-btn tichy" type="button" data-akce="dotazVypni">' +
+        'Clear search</button></div>';
+      kod += prazdnoKresba(prik.length ? 'Nothing in the data' : 'No hit for that',
         'Search covers all fifteen kinds of record, from jobs and clients ' +
-        'to invoices, tasks and contracts. Try a shorter word or a job number.');
-    } else {
+        'to invoices, tasks and contracts. Try a shorter word or a job number.',
+        akceVypni);
+} else {
       kod += prazdno('Nothing to search yet',
         'Add a job or record a note. Then search covers all of it at once.',
         'hledani', '<div class="center mt3">' +
           '<button class="q-btn tichy" type="button" data-go="nova">New job</button></div>');
     }
     slozeni(p(el, 'nalezy'), kod);
-slozeni(p(el, 'rozcestnik'), kodRozcestniku(poSkupinach(nalezy)));
+slozeni(p(el, 'rozcestnik'), kodRozcestniku(ukazane));
     slozeni(p(el, 'hledaniKorpus'), kodKorpusu());
 if (panel && prik.length && O.ukony && O.ukony.kresli) {
       try { O.ukony.kresli(panel); } catch (x) {}
@@ -49901,6 +50060,27 @@ projev();
 el.addEventListener('click', function (e) {
         if (e.target.closest('[data-akce="chybi"]')) {
           rekni('That screen is not here yet');
+          return;
+        }
+var v = e.target.closest('[data-akce="dotazVypni"]');
+        if (v) {
+          var ps = poleDotazu(el);
+          if (!ps) return;
+          ps.value = '';
+          delete el.dataset.hledaniRozsah;
+          Z.cvak('kov');
+          projev();
+          try { ps.focus(); } catch (x) {}
+          rekni('Search cleared');
+          return;
+        }
+var r = e.target.closest('[data-akce="rozsah"]');
+        if (r) {
+          var nova = r.dataset.skupina || '';
+          if ((el.dataset.hledaniRozsah || '') === nova) nova = '';
+          el.dataset.hledaniRozsah = nova;
+          Z.cvak('kov');
+          projev();
           return;
         }
 var s = e.target.closest('[data-akce="skoc"]');
@@ -50939,9 +51119,23 @@ function smazKlienta(zKartoteky) {
   }
 function provedSmazani(k, zKartoteky) {
     var id = k.id;
-    var jmeno = k.jmeno;
+    var jmeno = k.jmeno || 'this one';
     var zakazek = 0;
     var nabidek = 0;
+    var rada = D.db.klienti || [];
+    var poradi = -1;
+    for (var i = 0; i < rada.length; i++) {
+      if (rada[i] && rada[i].id === id) { poradi = i; break; }
+    }
+    if (poradi < 0) return;
+var vazby = [];
+    (D.db.zakazky || []).forEach(function (z) {
+      if (z && z.klient === id) vazby.push({ druh: 'zakazky', id: z.id });
+    });
+    (D.db.nabidky || []).forEach(function (n) {
+      if (n && n.klient === id) vazby.push({ druh: 'nabidky', id: n.id });
+    });
+    var stav = { id: id, jmeno: jmeno, poradi: poradi, klient: kopie(k), vazby: vazby };
     D.zmen(function (d) {
       d.klienti = d.klienti.filter(function (x) { return x.id !== id; });
       (d.zakazky || []).forEach(function (z) {
@@ -50955,9 +51149,60 @@ function provedSmazani(k, zKartoteky) {
     var veta = 'Card ' + jmeno + ' deleted';
     if (zakazek) veta += ', ' + D.kusy(zakazek, 'job') + ' left without a client';
     if (nabidek) veta += (zakazek ? ' and ' : ', ') + D.kusy(nabidek, 'proposal') + ' too';
+if (zKartoteky) { rozbalena = null; projev(); }
+    else A().zpet();
+    vratitKlienty.push(stav);
+    casujVratit();
+    ukazVratit(vetaVratit(stav), vratKlienta);
+  }
+var OZNAM_VIDET = 8000;
+  var vratitKlienty = [];
+  var casovacVratit = null;
+  var idVratit = null;
+function kopie(x) { return x ? JSON.parse(JSON.stringify(x)) : x; }
+function vetaVratit(stav) {
+    var n = vratitKlienty.length;
+    if (n > 1) return n + ' cards deleted, Undo brings back the last of them';
+    return 'Card ' + stav.jmeno + ' deleted, Undo brings it back';
+  }
+function casujVratit() {
+    clearTimeout(casovacVratit);
+    casovacVratit = setTimeout(function () { vratitKlienty.length = 0; }, OZNAM_VIDET);
+  }
+function vyprazdniVratit() {
+    vratitKlienty.length = 0;
+    clearTimeout(casovacVratit);
+    var p = window.Etalon.povel;
+    if (p && typeof p.odsun === 'function' && idVratit) p.odsun(idVratit);
+    idVratit = null;
+  }
+if (window.Etalon.ucet && window.Etalon.ucet.priRelaci) {
+    window.Etalon.ucet.priRelaci(vyprazdniVratit);
+  }
+function ukazVratit(veta, zpet) {
+    var p = window.Etalon.povel;
+    if (p && typeof p.rekni === 'function') {
+      idVratit = p.rekni(veta, { doba: OZNAM_VIDET, akce: { text: 'Undo', kdyz: zpet } });
+      return;
+    }
     rekni(veta);
-    if (zKartoteky) { rozbalena = null; projev(); return; }
-    A().zpet();
+  }
+function vratKlienta() {
+    var stav = vratitKlienty.pop();
+    if (!stav) return;
+    clearTimeout(casovacVratit);
+    D.zmen(function (d) {
+      if (!Array.isArray(d.klienti)) d.klienti = [];
+      if (d.klienti.some(function (x) { return x && x.id === stav.id; })) return;
+      d.klienti.splice(Math.min(stav.poradi, d.klienti.length), 0, stav.klient);
+      stav.vazby.forEach(function (v) {
+        (d[v.druh] || []).forEach(function (x) {
+          if (x && x.id === v.id && !x.klient) x.klient = stav.id;
+        });
+      });
+    });
+    Z.cvak('kov');
+    rekni('Card ' + stav.jmeno + ' back');
   }
 function otevreneKlienta(k) {
     var jeho = jehoZakazky(k.id);
@@ -54663,8 +54908,9 @@ var u = window.Etalon.ucet;
 doPole(el, 'limitDPH', D.cislo(n.limitDPH));
 kresliPenize(el, n);
     kresliCenik(el, n);
-pis(el, 'pristrojPopis', 'Device, skin ' +
+pis(el, 'vzhledPopis', 'Appearance, skin ' +
       (stavPacky('auto') ? 'follows the system' : (stavPacky('tma') ? 'Night' : 'Day')));
+    pis(el, 'pristrojPopis', 'Device, ' + (kdo ? 'signed in' : 'not signed in'));
 pis(el, 'povrchKuz', 'Liquid Glass');
     var vypinacKuze = el.querySelector('[data-akce="packa"][data-klic="liquid"]');
     if (vypinacKuze) vypinacKuze.setAttribute('aria-label', 'Liquid Glass');
@@ -55278,32 +55524,38 @@ pis(el, 'zalohaVeta', mam
         ', until you close it. Only a file keeps it.'
 : 'The database holds your work. A file is the copy you can take away.');
   }
+var potvrzeniVrstvy = new WeakMap();
+function vrstvaPotvrzeni(z) {
+    var uz = potvrzeniVrstvy.get(z);
+    if (uz !== undefined) return uz;
+    var K = window.Etalon && window.Etalon.soucastky;
+uz = (K && typeof K.vrstva === 'function') ? K.vrstva(z, { mimo: false }) : null;
+    potvrzeniVrstvy.set(z, uz);
+    return uz;
+  }
 function zavriPotvrzeni(el) {
     var z = p(el, 'potvrzeni');
     if (!z || z.hidden) return;
-    var okno = z.querySelector('.q-dialog');
-    function uklid() {
-      z.hidden = true;
-      if (okno) okno.hidden = false;
-      var chk = z.querySelector('[data-akce="rozumim"]');
-      if (chk) chk.setAttribute('aria-checked', 'false');
-      var ok = z.querySelector('[data-akce="vycistiOpravdu"]');
-      if (ok) ok.disabled = true;
-    }
-    if (okno && typeof P.odejdi === 'function') {
-      P.odejdi(okno, { kam: 'scale(0.96)', doba: 195 }).then(uklid);
-      return;
-    }
-    uklid();
+    var v = vrstvaPotvrzeni(z);
+    if (v) v.zavri('ruc');
+    z.hidden = true;
+var chk = z.querySelector('[data-akce="rozumim"]');
+    if (chk) chk.setAttribute('aria-checked', 'false');
+    var ok = z.querySelector('[data-akce="vycistiOpravdu"]');
+    if (ok) ok.disabled = true;
   }
 function otevriPotvrzeni(el) {
     var z = p(el, 'potvrzeni');
     if (!z) return false;
+    var v = vrstvaPotvrzeni(z);
+    if (v) {
+v.otevri();
+      Z.cvak('mechanika');
+      return true;
+    }
     z.hidden = false;
-var telo = z.querySelector('.q-dialog');
-    if (telo && typeof P.lamely === 'function') P.lamely(telo);
     Z.cvak('mechanika');
-var chk = z.querySelector('[data-akce="rozumim"]');
+    var chk = z.querySelector('[data-akce="rozumim"]');
     if (chk) { try { chk.focus(); } catch (e) {} }
     return true;
   }
@@ -67648,7 +67900,7 @@ function otevriEditor(el, kolekce, id, pole, titulek, hodnota) {
       '<span class="telo"><span class="jmeno">' + esc(titulek) + '</span>' +
       '<textarea class="psaci mt1" rows="3" aria-label="' + esc(titulek) + '">' +
       esc(hodnota || '') + '</textarea></span>' +
-      '<span class="akce"><button class="q-btn plny akcent" type="button"' +
+'<span class="akce"><button class="q-btn tichy" type="button"' +
       ' data-akce="editorUloz">Save</button> ' +
       '<button class="q-btn tichy" type="button" data-akce="editorZrus">Cancel</button></span>';
     var vstup = radek.querySelector('textarea');
@@ -69870,6 +70122,7 @@ var maDosed = jeVSeznamu(aktivniSlot);
           '<i class="well-round"></i>' +
 '<button class="medallion menu-spoustec neu-btn" data-medailon' +
           ' aria-label="' + (pohled && pohled.dataset.view === 'nabidka' ? 'Close' : 'Open') + ' workspace menu" aria-haspopup="true"' +
+          ' aria-keyshortcuts="M"' +
           ' aria-expanded="' + (pohled && pohled.dataset.view === 'nabidka' ? 'true' : 'false') + '">' +
           '<i class="lem"></i><i class="face">' + SPINAC_MENU + '</i></button>';
       }
