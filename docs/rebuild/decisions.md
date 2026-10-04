@@ -1676,3 +1676,25 @@ prokazana chyba. Rozhodne mereni: brana pusena opakovane, aby se vedelo,
 zda vubec a s jakou cetnosti pada, a s cim ve stavu se lisi.
 
 Souvisejici: D9, D58, D47.
+
+
+## D60. Graphite & Marigold a Precision outline jsou novy vizualni smer Papayai (4. rijna 2026)
+
+Rozhodnuti vlastnika po schvaleni smeru A, cele palety a ikonove varianty A. Nahrazuje barevne hodnoty D55, ale nerusi jeho materialovou hierarchii, reliéf, zaobleni ani ctyri standardni `--mat-*` role. Tyto vrstvy zustavaji; meni se jejich barevny zaklad. D55 se neupravuje a zustava historii.
+
+| Role | Den | Noc |
+| --- | --- | --- |
+| Stranka | `#F5F3EC` | `#171713` |
+| Panel | `#FFFDF6` | `#25241D` |
+| Ink / ink-2 | `#22211A` / `#555349` | `#F5F2E8` / `#D0CCB8` |
+| Akcentovy text / akcentova vypln / text na vyplni | `#624400` / `#6C4E00` / `#FFFFFF` | `#F1CC59` / `#F1CC59` / `#231E0C` |
+| Fokusovy obrys | `#6C4E00` | `#F1CC59` |
+| Ohraniceni / vybrana plocha | `#D5D1C3` / `#EEE8D8` | `#514E42` / `#37321E` |
+
+Role `--akcent` (vypln), `--akcent-ink` (text na plose) a `--akcent-tuz` (text na vyplni) zustavaji oddelene. Denni akcentovy text `#624400` ma 8,06:1 na strance `#F5F3EC`, 8,79:1 na panelu `#FFFDF6` a 7,32:1 na vybrane plose `#EEE8D8`. Nocni akcentovy text `#F1CC59` ma 11,57:1 na strance, 10,03:1 na panelu a 8,26:1 na vybrane plose. Fokusovy obrys `#6C4E00` v Dni a `#F1CC59` v Noci ma na plose stranky 6,93:1 a 11,57:1. Hlavni text na strance a panelu meri 13,90 az 16,05:1, sekundarni text 7,59 a 9,65:1, text primarniho tlacitka 7,70:1 ve dne a 10,71:1 v noci. Jde o pary jadra palety, ne o mereni vsech vykreslenych kombinaci. HIG ma minimum 4,5:1 pro text a doporucuje mirit na 7:1, zejmena u maleho textu. Kazdy skutecny stav, material, graf a fokus se musi zmerit po implementaci.
+
+Ikonovy jazyk je Precision outline: jedna licencne vhodna SVG rodina na mrizce 24, s jednotnym tahem a optickym zarovnanim. Aktivni stav je viditelny, ale popisky zustavaji. Do sdilene PWA se nekopiruji soubory Apple SF Symbols; soucasny `preview/ikony.js` uz vymezuje Lucide ISC jako povolenou licenci a SF Symbols jako zakazane (`preview/ikony.js:1-22`).
+
+Smer A znamena adaptivni pracoviste pro uzke a siroke obrazovky, ne novy router. Vlastni SVG grafy zustavaji; nativni Swift Charts se do sdilene PWA neprebira (`preview/build.py:144-231`, `:368-371`, `preview/kresba.js:1-11`). Datovy kontrakt a cesta zapisu zustavaji beze zmeny (`preview/data.js:610-651`, `:1509`). Ikona aplikace ani znacka se timto rozhodnutim nemeni.
+
+D55 zaznamenalo pres 740 pevnych hex hodnot v jedenacti souborech; samotna zmena tokenu proto nestaci (`docs/rebuild/decisions.md:1472-1476`). Implementace musi zmapovat celou aplikaci a overit den, noc, zvyseny kontrast a skutecne slozene povrchy. Souvisejici: D12, D29, D53, D55.
