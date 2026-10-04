@@ -45,6 +45,22 @@ async function waitForPanelFaces(page) {
     assert(kuzi.den || kuzi.noc, 'Stara volba skla nesmi vzit kuzi plochy');
     assert(!(kuzi.den && kuzi.noc), 'Telo nese prave jednu kuzi, ne obe');
     assert.equal(await page.locator('[data-klic="plochy"]').count(), 0, 'V appce zustal prepinac materialu');
+    const tokenyPovrchu = [
+      '--sk-zem-lesk', '--sk-plat', '--sk-plocha', '--sk-list', '--sk-lic-plat',
+      '--sk-ovladac', '--sk-ovladac-najeti'
+    ];
+    const staraAlfaPaleta = /rgba?\(\s*(?:255\s*,\s*255\s*,\s*255|198\s*,\s*235\s*,\s*214)\s*,/i;
+    for (const kuze of ['den', 'noc']) {
+      await page.evaluate(skin => { document.body.className = 'app skin-' + skin; }, kuze);
+      const skutecnePovrchy = await page.evaluate(tokeny => {
+        const styly = getComputedStyle(document.body);
+        return Object.fromEntries(tokeny.map(token => [token, styly.getPropertyValue(token).trim()]));
+      }, tokenyPovrchu);
+      for (const [token, povrch] of Object.entries(skutecnePovrchy)) {
+        assert(povrch, kuze + ' surface token ' + token + ' must have a value');
+        assert(!staraAlfaPaleta.test(povrch), kuze + ' surface token ' + token + ' must not use a retired D55 alpha color: ' + povrch);
+      }
+    }
     const ocekavanaMaterialPlna = { den: '#f5f3ec', noc: '#171713' };
     const ocekavanaZemeDokumentu = { den: 'rgb(245, 243, 236)', noc: 'rgb(23, 23, 19)' };
     for (const [kuze, ocekavana] of Object.entries(ocekavanaMaterialPlna)) {

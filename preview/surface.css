@@ -2,28 +2,11 @@
    Taste (redesign): hierarchie, tabulární čísla, soustředné hrany.
    Hmota je v rámu a krátkém kontaktním stínu. Text má jediný obrys.
    Stupně elevace z tohoto souboru čte také elevace.js. */
-/* Sklo je dnes NEPRUHLEDNE. Vsechny --sk-* tvoří plné linear-gradienty z
-   neprůhledných tokenů, takže pod nimi není vidět nic a Apple popis
-   Liquid Glass neplatí: "Liquid Glass allows content to scroll and peek
-   through from beneath these elements" (HIG, materials,
-   docs/apple-plans/01-materials.md:128-130). Pod sklem, pod kterým nic
-   neplyne, není co rozmazávat.
-
-   ZMĚNA 2. ŘÍJNA 2026. Výplň skla je poloprůhledná vrstva nad tím, co
-   je pod ní, a rozostření podkladu obstará `backdrop-filter`.
-
-   PROČ AŽ ZA @supports. `backdrop-filter` je nepodporovaný v části
-   prohlížečů a `preview/etalon.css:656` už píše, že tam musí být
-   plocha neprůhledná, jinak by text neměl čitelný podklad. Kdyby se
-   průhlednost zavádla globálně, ti prohlížeče by dostali poloprůhlednou
-   plochu bez rozmazání a text by plaval na cizí ploše. Proto je výchozí
-   hodnota neprůhledná a průhledná varianta leží výhradně tam, kde se
-   rozmazání podkladu dá použít. Podmínka je stejná jako v
-   `preview/etalon.css:836`.
-
-   Barvy jsou jen odstíny týchž tří kůže. Žádná nová barva nevznikla:
-   den je bílá na ploše `#eef2f3`, noc je limetkove stinujici
-   `rgba(198,235,214,...)`, ktery zvedne `#0e1a1f` směrem k popisu. */
+/* D60 Liquid Glass a čtyři standardní materiály jsou v
+   `design-system.css`; tokeny `--sk-*` zachovávají povrchové recepty
+   z D60 rolí. Starý `@supports` blok dával sedmi tokenům pevné alfa
+   barvy pro obě kůže; tři noční hodnoty přebíjely recept v živé PWA.
+   Regresní test měří všech sedm tokenů v obou kůžích. */
 body:is(.skin-den,.skin-noc) {
   --sk-zem: var(--neu-bg);
   --page: var(--material-plna);
@@ -144,45 +127,11 @@ body:is(.skin-den,.skin-noc).skin-noc {
   --sk-s: none;
 }
 
-/* PRŮHLEDNÉ SKLO. Leží tady a ne výše, protože sem sahá jen prohlížeč,
-   který umí `backdrop-filter`; bez něj zůstává výše uvedená neprůhledná
-   hodnota a text má čitelný podklad.
-
-   DEN. Podklad stránky je #eef2f3 a sklo na něm je bílá vrstva, takže
-   tmavší obsah pod sklem prosvítá a plocha zůstává světlá. Čím víc
-   textu na ploše, tím vyšší krytí: lišta a ovládání jsou nejméně
-   kryté, seznam a dlaždice víc, studna vůbec, protože vpadlá plocha
-   má hloubku čtenou stínem, ne průhledností.
-
-   NOC. Podklad je #0e1a1f a sklo je limetkový stín, který plochu jen
-   zvedne směrem k popisu; obsah pod ním prosvítá jako tmavý obrys
-   pod světlým povlakem. Hodnoty jsou stejné na všech plochách, aby
-   plocha nevypadala, jako by patřila jiné kůži.
-
-   ČÍSLA NEJSOU Z VOLBY. Z každého středu sahá obsah pod sklem přes
-   vrstvu a zpět, a to je jediné, co u skla rozhoduje: jak moc
-   vlastního odstínu zůstane vidět. Kontrola je `check`, který měří
-   kontrast na vykreslených pixelech, ne na deklaraci. */
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  body:is(.skin-den,.skin-noc) {
-    --sk-zem-lesk: rgba(255, 255, 255, 0.42);
-    --sk-plat: rgba(255, 255, 255, 0.62);
-    --sk-plocha: rgba(255, 255, 255, 0.72);
-    --sk-list: rgba(255, 255, 255, 0.66);
-    --sk-lic-plat: rgba(255, 255, 255, 0.58);
-    --sk-ovladac: rgba(255, 255, 255, 0.48);
-    --sk-ovladac-najeti: rgba(255, 255, 255, 0.74);
-  }
-  body:is(.skin-den,.skin-noc).skin-noc {
-    --sk-zem-lesk: rgba(198, 235, 214, 0.06);
-    --sk-plat: rgba(198, 235, 214, 0.10);
-    --sk-plocha: rgba(198, 235, 214, 0.12);
-    --sk-list: rgba(198, 235, 214, 0.11);
-    --sk-lic-plat: rgba(198, 235, 214, 0.10);
-    --sk-ovladac: rgba(198, 235, 214, 0.08);
-    --sk-ovladac-najeti: rgba(198, 235, 214, 0.16);
-  }
-}
+/* Sedm starých `--sk-*` tokenů mělo pevné D55 alfa hodnoty. Vyšší
+   specificita nočního selektoru z nich udržela tři v živé PWA. D60
+   povrchové recepty zůstávají v tomto souboru a `neu.css`; funkční
+   Liquid Glass zůstává v `design-system.css`. Test měří všech sedm
+   tokenů v obou kůžích. */
 
 /* Quiet instrument. The shared finish is loaded after screen geometry.
    Reading stays on paper; depth identifies controls and floating layers. */
