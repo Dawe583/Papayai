@@ -643,8 +643,8 @@ důvod. Citace jsou z oddílu 1.
 | Action sheets, počet | "Avoid displaying more than four buttons in an action sheet" | dvě tlačítka ve všech třech dialogech | `preview/screens/05-zakazka.html:527-530` | přijmout. Citace je ze stránky `action-sheets`, ne `alerts`, a tomu odpovídá i oddíl 1.2 |
 | Action sheets | "Make destructive choices visually prominent" | `vyber()` nerozlišuje destruktivitu; `Clear` a `Keep` ve `svihUklid` mají v datech různé příznaky, ale vykreslené řádky neodlišuje tento modul | `preview/app.js:1511-1533`, `preview/moduly/30-zapis.js:1140-1171` | přiznat. Samotné předání `clear: true` neprokazuje viditelnou roli |
 | Undo and redo | "Let people undo multiple times" | dvě mazání zakázek jdou vrátit po sobě zásobníkem; Inbox drží jen poslední stav v proměnné `vratit` | `preview/moduly/10-cas.js:115-200`, `preview/undo-test.cjs:202-212`, `preview/moduly/30-zapis.js:1100-1116,1156` | přiznat mimo zakázky. Brána `undo` dokazuje dvojí Undo zakázky, ne Inbox ani redo |
-| Undo and redo | "Show the results of an undo or redo" | Undo zakázky stojí na seznamu Jobs v oznámení, Inbox po vrácení řekne `Back in Inbox`, ale nevede k právě vrácenému řádku | `preview/moduly/10-cas.js:126-200`, `preview/moduly/30-zapis.js:1100-1116` | přiznat pro Inbox. Zakázka už má viditelný návrat, brána `undo` však nekontroluje výdaj, klienta, Inbox ani redo |
-| Undo, mazání | "People generally expect to undo every action they've performed" | `smazZakazku()` ukládá stav před zápisem; Undo vrací zakázku, neplacené platby na původní místo, odváženou zaplacenou fakturu, nabídku i slib | `preview/moduly/10-cas.js:1214-1280`, `preview/undo-test.cjs:184-212` | přiznat zbývající mezeru. Zakázka je hotová a brána `undo` je podle posledního běhu zelená; výdaj, klient, Inbox a redo touto bránou pokryté nejsou |
+| Undo and redo | "Show the results of an undo or redo" | Undo zakázky stojí na seznamu Jobs v oznámení, Inbox po vrácení řekne `Back in Inbox: <název>`, tedy s názvem právě vráceného zápisu; výdaj a karta klienta oznamují, co vrací | `preview/moduly/10-cas.js:126-200`, `preview/moduly/30-zapis.js:1100-1116` | přiznat pro Inbox. Název vráceného záznamu je od 4. října 2026 součástí hlášení, ale brána `undo` ho stále nezkontroluje, takže hlášení zůstává věcí člověka |
+| Undo, mazání | "People generally expect to undo every action they've performed" | `smazZakazku()` ukládá stav před zápisem; Undo vrací zakázku, neplacené platby na původní místo, odváženou zaplacenou fakturu, nabídku i slib. Od 4. října 2026 vrací i smazání výdaje a karty klienta | `preview/moduly/10-cas.js:1214-1280`, `preview/moduly/20-penize.js:3303-3369`, `preview/moduly/40-obchod.js:1801-1900`, `preview/undo-test.cjs:184-212` | přiznat zbývající mezeru. Zakázka, výdaj a klient hotové; brána `undo` pokrývá zakázku a výdaj, klienta a redo ne, a Inbox drží jen poslední stav |
 | Gestures | "Add custom gestures only when necessary" | tři gesta na jednom tlačítku, klik, otočení, tažení | `preview/app.js:1642-1745` | přijmout s výhradou. Klávesnicové náhrady M, A a `/` existují na `app.js:2220,2233,2234` |
 | Gestures | "Don't assume that people can use a specific gesture" | Escape, M, A a `/` | `preview/app.js:2211-2234` | přijmout. Nejlepší část gestového návrhu |
 | Gestures, hledání | "Use shortcut gestures to supplement standard gestures, not replace them" | tah od horní hrany (`y < 90`) otevírá Hledání | `preview/app.js:2064-2065` | přiznat. Horní hrana je rezervovaná oblast pro systémové akce |
@@ -765,7 +765,7 @@ něj má být. **Tyto soubory se v tomto plánu neupravují.**
 | `storage-privacy` | `preview/storage-privacy-test.cjs:36-38` | prázdný ACK zůstává `unknown` a nevyplachuje čekající zápisy | nechat |
 | `build` | `preview/build.py:1890` | padá na U+2010 až U+2015 a U+2212 | nechat. Tento dokument je psaný podle `skill://papayai-pomlcky` |
 | `fikce` | `preview/fikce.py` | hledá vymyšlené záznamy v appce, galerii, `docs` a `lovec` | nechat. Žádná věta v oddílu 1 není záznam podniku |
-| `undo` | `preview/undo-test.cjs:184-212` | Undo na mazání zakázky vrátí zakázku, neplacenou platbu na původní pořadí, odváženou nabídku a slib i odváženou zaplacenou fakturu, a dvě smazané zakázky za sebou jdou vrátit jedna po druhé | rozšířit na jmenovitý výčet úkonů, které Undo nemají, protože jsou nevratné, a ne na všechno, co se vrátit dá. Dnes nepokrývá výdaj, klienta, Inbox ani redo |
+| `undo` | `preview/undo-test.cjs:184-212` | Undo na mazání zakázky vrátí zakázku, neplacenou platbu na původní pořadí, odváženou nabídku a slib i odváženou zaplacenou fakturu, a dvě smazané zakázky za sebou jdou vrátit jedna po druhé | rozšířit na jmenovitý výčet úkonů, které Undo nemají, protože jsou nevratné, a ne na všechno, co se vrátit dá. Od 4. října 2026 Undo mají i výdaj a karta klienta, brána je ale stále nepokrývá |
 
 Jedna nová brána, kterou tento plán potřebuje a dnes není:
 
@@ -861,12 +861,12 @@ zakázky a Inbox. Tvrzení vzrostla ze 24 na 38.
 
 Tři kandidáti byli odmítnuti a to je zapsané, ne přehlédnuté:
 
-- **výdaj** chybí a chybět by měl, ale tvrzení "u výdaje Undo není" by
-  zavřelo dveře kroku 5, který ho má doplnit. Chybějící Undo je vada, ne
-  smlouva, a vadu nemá trefit podložka,
-- **smazání klienta** je podle téže věty Apple nevratný úkon, protože maže
-  vazby, které se nedají dopočítat, a na ten patří alert, který tam je,
-  ne Undo,
+- **výdaj a smazání klienta** obojí dostaly Undo 4. října 2026, takže
+  důvod, pro nějž tu byly vyškrtnuty, už neplatí. Tvrzení "u výdaje Undo
+  není" by je stejně jako dřív zavřelo dveře, proto je brána dodnes
+  nepokrývá, a to je mezera, ne rozhodnutí,
+- **Inbox** drží jen poslední stav v proměnné `vratit`, takže jde o
+  omezení, ne o chybějící vzorec,
 - **redo** v repu není a do výčtu zničitelných úkonů nepatří; věta Apple
   omezuje horní mez, když už daná věc existuje, neříká, že má existovat.
 

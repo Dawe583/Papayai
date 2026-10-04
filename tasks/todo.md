@@ -5434,3 +5434,104 @@ na sestaveném `index.html`, kůž Noc, 402x874 a 1400x900, DSF 2:
 Je to tři kusy, ne jeden, a každý má vlastní nosič stavu, takže to není
 jedna oprava. Změna se jich nedotýká a brána je nechala být, protože měnit
 co se měří nebo kde se měří se nesmí.
+
+## Druhá vlna 4. října 2026: artefakt měření, skutečný nález, pět řádků auditu
+
+**NÁLEZ BRÁNY `vzhled` NA ČTYŘECH POPISCÍCH BYL ARTEFAKT, NE VADA BAREV.**
+Čtyři popisky na liště telefonu v kůži světlo hlásila brána na 4,151 / 2,445 /
+4,151 / 4,151. `preview/etalon.css:4456` barvu popisku lišty přechází 0,25 s a
+brána pořídila druhý snímek, když přechod ještě běžel, takže rozdíl pixelů mezi
+snímky byl šum: maximální rozdíl kanálů byl 3 až 18 z 255, kdežto skutečný ink
+proti svému podkladu je 169 až 185. Deset běhů na jednom nezměněném sestavení dalo
+deset různých sad nálezů s poměry mezi 2,4448 a 10,9762 a tmavší pixely vždy ležely
+na okrajích výřezu nejméně 8 px od jakéhokoli skutečného glyfu. Brána teď před
+každým snímkem počká na dokončení přechodů; deset běhů po opravě dalo bajtově
+shodné výstupy. Nezávislé měření bez masky brány dává ty popisky 5,0607:1 (Jobs a
+Runway) a 10,8608:1 a 10,9762:1 (Cash a Inbox), vše nad laťkou.
+
+**CO BRÁNA NAŠLA POTOM, BYLO SKUTEČNÉ.** `Overview` na liště telefonu na stole
+měřil v kůži světlo 3,8985:1. Ink je `rgb(11,106,116)`, tedy `--neu-focus`,
+L=0,1164, vykreslený podklad `#bfced2`, L=0,5987, a 4,5:1 tedy potřebuje podklad
+L>=0,6988. Týž popisek na téže liště bez výplně vybraného řádku měří 5,0659:1, což
+je důkaz, že příčinou byla barva, ne krytí. Oprava: vybraná svislá položka lišty a
+její popisek teď berou `--neu-ink` místo `--neu-focus`, jedno pravidlo v
+`preview/console.css`. Změřeno po opravě: 9,9086:1 ve dne a 10,7607:1 v noci,
+zbývajících 21 popisků se nemění na čtvrté desetinné místo. `--akcent-ink` je
+zmrazen rozhodnutím D55, takže se tokenu nedotklo a popisek ho jen přestal číst.
+`vzhled` je zelený.
+
+**PĚT NOVÝCH ŘÁDKŮ APPLE AUDITU, U kaŽDÉHO VĚTA OVĚŘENA PROTI APPLE JSONU.**
+
+- Laťka pro rozsah hledání nad výsledky, složená z patnácti skupin, které už
+  existují, `All` první a jeden žetonek na skupinu, která má hity, stav na
+  screenovém prvku, takže přežije přefiltrování i každé stisknutí klávesy,
+  `role="radiogroup"` s názvem `Search scope`, `aria-checked` a `aria-pressed`
+  zapisované spolu, žetonek 44 px. Agent při tom zachytil dvě vlastní chyby:
+  žetonek vrací hledání podle názvu skupiny, co nikdy neskončí, a samotný `All`,
+  který stav jen přepisuje, neřídí.
+- Prázdný stav hledání nese skutečnou akci `Clear search`, protože nově přidané
+  tvrzení v `preview/ui02-vazby-test.cjs` dokázalo, že žádnou neměl. Věrbatim:
+  `prazdny stav nema akci: {"titulek":"No hit for that",...,"akce":[]}`.
+- Nastavení rozdělená na dvě harmoniky, `Appearance` s kůží Noc, pohyblivým
+  světlem a Liquid Glass, a `Device` s účtem, zvuky, vibracemi, obalem, mikrofonem
+  a stahováním, podle „Minimize the number of settings you offer“.
+- Escape teď zavírá potvrzovací dialog bez navigace zpět, protože nově přidané
+  tvrzení změřilo `Escape dialog nezavrel: {"hidden":false,"zive":1,"obrazovka":"zakazky"}`.
+  Obě potvrzení se staly vrstvami přes existující zásobník, takže globální
+  obsluha Escape už za otevřeného dialogu ne couvá.
+- Jezdec ve Scenarios dostal textové pole a stepper, které Apple žádá, a tvrzení
+  auditu, že knihovna stepper nemá, bylo chybné: stepper je `.q-cislo`, `.q-krok`
+  je krok čaroděje. Na povrch vyšla i vada knihovny, kontejner s `data-krok="1"`
+  vyprázdnil nahrazovač ikon, protože ten atribut měl dva významy; teď je vyřazený.
+
+**LOKÁTOR BRÁMY OPRAVENÝ, NE OSLABENÝ.** Po rozdělení Nastavení otevíral
+`preview/vzhled-test.js` harmoniku s popiskem `Device`, aby se dostal k přepínači
+Liquid Glass, který rozdělení přesunulo do `Appearance`, a brána vypršela. Změřená
+geometrie ukázala, že se harmoniky nepřekrývají a ani jedna není otevřená ve
+výchozím stavu, takže to byla křehká lokalizace, ne vada rozvržení. Lokátor teď
+jménuje harmoniku, která ovladač obsahuje, a každé tvrzení i práh zůstal beze změny.
+
+**DESET SKRIPT BRÁNY DOSTALO CHYBĚJÍCÍ TVRZENÍ, 41 NOVÝCH TVRZENÍ CELKEM.**
+Mezi nimi výjimka dotykové plochy 24 pt, nyní pojmenovaná pro každou rodinu
+ovladačů v `preview/kompozice.js`, opravený zastaralý seznam komponent v
+`preview/elevace.js` a `shoda`, která dostala řádek tabulky a položku záložek.
+Žádný práh nebyl zvýšen, žádná brána nebyla přeskočena a žádné tvrzení nebylo
+smazáno kvůli zelené barvě.
+
+**ČERVENÉ PO ÚPLNÉM MANIFESTU VŠECH 92 KLÍČŮ.** `prazdno` se dvěma skutečnými
+nočními nálezy `Open Settings` 4,45:1 a `Connect GitHub` 4,23:1, což je rozhodnutí
+palety vlastníka, protože rozhodnutí D55 zmrazuje `--mat-thick`; `kompozice` s pěti
+řádky proti svému zaznamenanému základu, z nichž tři jsou prokázaně staré a dva
+nikoli; a tři brány `li-*`, které teď tisknou výslovný SKIP a končí kódem 1,
+protože volitelný modul `@electric-sql/pglite` chybí, což je fail-closed záměrně.
+Vše ostatní je zelené, včetně `ui02-ack`, `ui02-vazby`, `vstupy`, `vzhled`, `undo`
+a `projdi`.
+
+**Z PĚTI ŘÁDKŮ `kompozice` JSOU PROKÁZANĚ STARÉ TŘI, ZBÝVAJÍ DVA NEJSOU.**
+Jobs 1440 hust, Report 1920 hust a Cashflow 1440 hust: rozhodnutí D58 v
+`docs/rebuild/decisions.md:1591-1632` jmenuje právě tyto tři jako známý spor a
+archivované logy bran z dneška, z před dvanácti hodin a ze sestavení HEAD starého
+dvanáct hodin hlásí stejné hodnoty, takže nejsou lítavé ani nové. Overview 1440
+hust (11,1 proti 10,5) a SEO 402 prox (1,0 proti 0,7): D58 je nejmenuje, nejsou
+zatím připsané, zůstávají otevřené a čekají na porovnání soubor po souboru proti
+sestavení HEAD; nikdo nedokázal, jestli je dnešní práce posunula. Směr je
+jednoznačný a je třeba ho číst správně: `hust` pod pásmem 12 procent znamená, že
+menší číslo je horší, a `prox` má `smer: -1`, takže menší poměr je také horší.
+Všech pět odchylek tedy míří od cíle, nejsou to zlepšení, a zaznamenaný základ
+zůstal záměrně nedotčen, protože rozhodnutí D9 zakazuje jeho ruční přepis.
+
+**BEZPEČNOSTNÍ POSOUZENÍ DNESNÍ PRÁCE: JEDEN NÁLEZ NÍZKÉHO RIZIKA, OPRAVENÝ.**
+Zásobníky Undo jsou moduloskopé pole, která se čistí jen osmisekundovým časovačem,
+a odhlášení je neresetovalo, takže Undo stisknuté těsně po přihlášení jiného
+člověka mohlo zapsat klientský záznam předchozího účtu do nového účtu a odeslat ho
+nahoru, protože `klienti` se synchronizuje. Všechny tři zásobníky a jejich
+hlášky se teď čistí přes existující reset sezení, ne přes novou cestu. Recenzent
+zároveň zapsal čestnou mez: ovladačový scénář prošel stejně s opravou i bez ní,
+protože těch osm sekund uplynulo samo od sebe, takže oprava je ověřena jako správná
+a bez regresí, ale ovladač neprokazuje stav před opravou. Zapisuji to tak, jak to je.
+
+**OPRAVY UDĚLANÉ V DOKUMENTECH, NE V KÓDU.** Tři řádky v
+`docs/apple-plans/09-patterns.md` říkaly, že kartu klienta nelze vzít zpět a že
+Undo žádnou položku nepojmenuje; obojí je od dneška zastaralé. Zastaralé odkazy na
+řádky bran v `preview/vstupy.cjs` byly po dnešních úpravách přepsány, protože čtyři
+vstupy se posunuly; u každého je poznámka, co je posunulo a o kolik.
