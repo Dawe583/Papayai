@@ -529,7 +529,13 @@ function jePolopruhledne(c, klic) {
       await zadniVelikostPisma(page, 'Úvod, ' + colorScheme);
       if (colorScheme === 'dark') {
         await page.evaluate(() => Etalon.app.jdi('nastaveni'));
-        await page.locator('.q-harmonika-hlava').filter({ hasText: 'Device' }).click();
+        // Harmonika se ted jmenuje Appearance, ne Device: Liquid Glass je
+        // vzhled plochy a 1. rijna se rozdelil blok na Appearance a Device
+        // (docs/apple-plans/09-patterns.md, radek 718). Brana hleda
+        // harmoniku podle popisku a po rozdeleni otevreta tu prazdnou, takze
+        // prepinac pod ni nebyl videt. Otevirame tu, kterou opravdu chce,
+        // a aserce i latky zustavaji stejne.
+        await page.locator('.q-harmonika-hlava').filter({ hasText: 'Appearance' }).click();
         const darkSwitch = page.locator('[data-akce="packa"][data-klic="liquid"]');
         const darkGlass = await page.evaluate(() => {
           const dock = document.querySelector('.view.on .dock');
@@ -638,13 +644,41 @@ function jePolopruhledne(c, klic) {
         }));
         assert.equal(theme.meta, theme.page);
         await page.evaluate(() => Etalon.app.jdi('nastaveni'));
-        await page.locator('.q-harmonika-hlava').filter({ hasText: 'Device' }).click();
+        // Viz vyse: Liquid Glass zil v harmonice Appearance.
+        await page.locator('.q-harmonika-hlava').filter({ hasText: 'Appearance' }).click();
         await page.evaluate(() => {
           Etalon.data.nastav('liquid', false);
           Etalon.app.nastavRezimy();
         });
         const glassSwitch = page.locator('[data-akce="packa"][data-klic="liquid"]');
         assert.equal(await glassSwitch.getAttribute('aria-label'), 'Liquid Glass');
+        /* Apple, toggles: "Use the switch toggle style only in a list row."
+           Tato veta je meritelna, proto se meri: prepinac neni prepinac
+           sama o sobe, ale ovladac na konci radku seznamu. Brana si proto
+           necte Radek, ne tlacitko, a chce tri veci: radek existuje,
+           nese viditelny popisek a prepinac v nem je opravdu koncovy.
+           role="switch" bez radku je stylisticky beze zbytku, tedy
+           presne ta veta, ktera by neplatila. */
+        const prepinacVRadku = await page.evaluate(() => {
+          const b = document.querySelector('.view.on [data-akce="packa"][data-klic="liquid"]');
+          const radek = b && b.closest('.row, .q-polozka, [role="listitem"]');
+          if (!b || !radek) return { radek: false };
+          const popis = radek.querySelector('.k');
+          const deti = [...radek.children].filter(x => x.getClientRects().length > 0);
+          return {
+            radek: true,
+            vDialogu: !!b.closest('.q-dialog'),
+            popis: popis ? popis.textContent.trim() : null,
+            popisViditelny: !!popis && popis.getClientRects().length > 0,
+            koncovy: deti.length > 0 && deti[deti.length - 1] === b
+          };
+        });
+        assert.ok(prepinacVRadku.radek && !prepinacVRadku.vDialogu,
+          'switch is a row control, not a free-standing button: '
+          + JSON.stringify(prepinacVRadku));
+        assert.ok(prepinacVRadku.popisViditelny && prepinacVRadku.koncovy,
+          'switch sits at the trailing end of a list row that carries its label: '
+          + JSON.stringify(prepinacVRadku));
         const dockBefore = await page.evaluate(() => {
           const dock = document.querySelector('.view.on .dock');
           const style = getComputedStyle(dock);
@@ -845,7 +879,7 @@ function jePolopruhledne(c, klic) {
       assert.equal(guard.valid, 'call');
       assert.deepEqual(errors, []);
       await context.close();
-      console.log('OK: ' + colorScheme + ', výchozí sklo i migrace historických voleb, metadata, jen vzhled na disku, validace fází');
+      console.log('OK: ' + colorScheme + ', výchozí sklo i migrace historických voleb, metadata, přepínač v řádku seznamu, jen vzhled na disku, validace fází');
     }
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -230,6 +230,51 @@ function makeServer() {
     if (!finance.plachta) chyby.push('Invoice neotevrel plachtu s fakturou');
     if (cislice(finance.spent) !== '1000') chyby.push('u klienta neni dohledatelne utraceno: ' + finance.spent);
 
+    /* Apple, writing: "Provide clear next steps on any blank screens." and
+       "An empty screen can be daunting if it isn't obvious what to do next,
+       so guide people on actions they can take, and give them a button or
+       link to do so if possible."
+
+       The empty state is measured on a real one: a search that matches
+       nothing, asked with a query built from the long job name so the name
+       this file exists for cannot leak into the blank screen. Three things
+       are read: there is an action a person can press, the title is short
+       enough to read as a title, and the sentence under it says what to do
+       rather than apologising for the void. */
+    const prazdno = await page.evaluate(async () => {
+      window.Etalon.app.jdi('hledani');
+      await new Promise(r => setTimeout(r, 400));
+      const pole = document.querySelector('.view[data-view="hledani"] [data-pole="dotaz"]');
+      pole.value = 'Zakazka s velmi dlouhym nazvem, ktery nema vysledek';
+      pole.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise(r => setTimeout(r, 400));
+      const videt = el => el.getClientRects().length > 0;
+      const p = [...document.querySelectorAll('.view[data-view="hledani"] [data-p="nalezy"] .prazdno')]
+        .filter(videt)[0];
+      if (!p) return { chybi: true };
+      const titulek = p.querySelector('b');
+      const veta = [...p.children].filter(x => x !== titulek)
+        .map(x => x.textContent.trim()).join(' ');
+      return {
+        titulek: titulek ? titulek.textContent.trim() : null,
+        titulekDelka: titulek ? titulek.textContent.trim().length : 0,
+        titulekRadku: titulek ? titulek.getClientRects().length : 0,
+        vetaDelka: veta.length,
+        akce: [...p.querySelectorAll('button, a[href], [role="button"]')]
+          .filter(videt).map(x => (x.textContent || '').trim() || x.getAttribute('aria-label') || ''),
+        text: p.textContent.replace(/\s+/g, ' ').trim().slice(0, 160)
+      };
+    });
+    report.push('prazdny stav hledani: ' + JSON.stringify(prazdno));
+    if (prazdno.chybi) chyby.push('hledani bez vysledku nezobrazilo prazdny stav');
+    else {
+      if (!prazdno.akce.length) chyby.push('prazdny stav nema akci: ' + JSON.stringify(prazdno));
+      if (!prazdno.titulek || !prazdno.titulekDelka) chyby.push('prazdny stav nema titulek: ' + JSON.stringify(prazdno));
+      if (prazdno.titulekDelka > 40) chyby.push('titulek prazdneho stavu ma ' + prazdno.titulekDelka + ' znaku: ' + prazdno.titulek);
+      if (prazdno.titulekRadku > 1) chyby.push('titulek prazdneho stavu se zalamuje na ' + prazdno.titulekRadku + ' radky: ' + prazdno.titulek);
+      if (prazdno.text.includes('Zakázka s velmi dlouhým názvem')) chyby.push('dlouhy nazev zakazky prosakl do prazdneho stavu: ' + prazdno.text);
+    }
+
     report.push('chyby v konzoli: ' + (chyby.length ? chyby.join(' | ') : 'žádné'));
     console.log(JSON.stringify({ mode: 'built', chyby, report }, null, 2));
     process.exitCode = chyby.length ? 1 : 0;

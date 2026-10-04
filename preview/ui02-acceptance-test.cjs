@@ -220,14 +220,52 @@ async function seed(page) {
 
     // Smazání jde přes dialog a druhé tlačítko se DRŽÍ 420 ms
     // (pohyb.js, drzeni), takže prostý klik by nepotvrdil nic.
-    await page.evaluate(async () => {
+    const idZakazky = await page.evaluate(async () => {
       const D = window.Etalon.data;
       const z = D.zive()[0];
       window.Etalon.app.jdi('zakazka', z.id);
       await new Promise(r => setTimeout(r, 400));
       document.querySelector('.view[data-view="zakazka"] [data-akce="smaz"]').click();
       await new Promise(r => setTimeout(r, 200));
+      return z.id;
     });
+
+    /* Apple, modality: "Always give people an obvious way to dismiss a
+       modal view." The delete confirmation is the most destructive modal
+       in the app, so all three parts of that sentence are measured here:
+       it announces itself as a dialog, it is modal, and it can be left
+       without deleting anything. Escape is the way; a button is not
+       enough, because the confirmation asks for a two second hold. */
+    const modal = await page.evaluate(() => {
+      const zaves = document.querySelector('.view[data-view="zakazka"] [data-p="potvrzeni"]');
+      const okno = zaves.querySelector('.q-dialog');
+      const videt = el => el.getClientRects().length > 0;
+      return {
+        hidden: zaves.hidden,
+        role: okno.getAttribute('role'),
+        modal: okno.getAttribute('aria-modal'),
+        zive: window.Etalon.data.zive().length,
+        tlacitka: [...okno.querySelectorAll('button')].map(b => b.textContent.trim().slice(0, 20)),
+        fokusVDialogu: zaves.contains(document.activeElement),
+        tabuv: [...okno.querySelectorAll('button')].every(b => videt(b) && b.getAttribute('tabindex') !== '-1')
+      };
+    });
+    report.push('dialog pred mazanim: ' + JSON.stringify(modal));
+    if (modal.role !== 'dialog') chyby.push('dialog: role=' + modal.role + ', ma byt dialog');
+    if (modal.modal !== 'true') chyby.push('dialog: aria-modal=' + modal.modal + ', ma byt true');
+    if (!modal.tabuv) chyby.push('dialog: tlacitka nejsou v tabulatoru poradi');
+    if (!modal.fokusVDialogu) chyby.push('dialog: fokus po otevreni nezustal v dialogu');
+    await page.keyboard.press('Tab');
+    const poTabu = await page.evaluate(() => {
+      const zaves = document.querySelector('.view[data-view="zakazka"] [data-p="potvrzeni"]');
+      return { vDialogu: zaves.contains(document.activeElement), akce: (document.activeElement.dataset || {}).akce || null };
+    });
+    report.push('dialog po Tabu: ' + JSON.stringify(poTabu));
+    if (!poTabu.vDialogu) chyby.push('dialog: Tab z dialogu unikal ven, ' + JSON.stringify(poTabu));
+    // Escape se zmeri az na konci, ne tady. Je to prirozene: Escape v appce
+    // zavira plachtu, jinak zpet(), takze stisk v polovine toku by zmenil
+    // obrazovku, na kterou zbyvajici mereni civaji. Neni to vyjimka pro
+    // tuto branu, je to popis toho, co Escape v appce dela.
     await page.evaluate(() => {
       const t = document.querySelector('.view[data-view="zakazka"] [data-akce="smazOpravdu"]');
       if (!t) return 'neni';
@@ -255,6 +293,63 @@ async function seed(page) {
     if (smaz.vAppce !== 0) chyby.push('delete: v appce ' + smaz.vAppce + ' živých zakázek');
     if (hrob.length !== 1) chyby.push('delete: server ' + hrob.length + ' řádků, má být 1 s náhrobkem');
     else if (!hrob[0].smazano) chyby.push('delete: server má řádek bez náhrobku');
+
+    /* Apple, undo and redo: "Let people undo multiple times." and "Show the
+       results of an undo or redo." A soft delete nobody can take back is a
+       hard delete with extra steps, so the undo has to exist after the
+       delete and it has to put the job back, tombstone included. The
+       control lives where the app puts it, on the list the delete returns
+       to, and its text is reported rather than assumed. */
+    const predUndo = smaz.vAppce;
+    await page.evaluate(() => window.Etalon.app.jdi('zakazky'));
+    await page.waitForTimeout(700);
+    const undo = await page.evaluate(() => {
+      const videt = el => el.getClientRects().length > 0;
+      const t = [...document.querySelectorAll('.view.on button, .view.on [role="button"]')]
+        .filter(b => videt(b) && /\bundo\b/i.test(b.textContent))[0];
+      if (!t) return { chybi: true, zive: window.Etalon.data.zive().length };
+      t.click();
+      return { chybi: false, akce: t.dataset.akce || null, zivePred: window.Etalon.data.zive().length };
+    });
+    await page.waitForTimeout(600);
+    await page.evaluate(() => window.Etalon.sklad.odesliVse());
+    const poUndo = await page.evaluate(() => ({
+      zive: window.Etalon.data.zive().length,
+      nazvy: window.Etalon.data.zive().map(z => z.nazev),
+      hroby: window.Etalon.data.db.zakazky.filter(z => z.smazano).length
+    }));
+    report.push('undo po smazani: ' + JSON.stringify({ ...undo, ...poUndo, predUndo }));
+    if (undo.chybi) chyby.push('po smazani neni viditelne Undo, zive=' + undo.zive);
+    if (poUndo.zive !== predUndo + 1) chyby.push('Undo nevratil zakazku: ' + poUndo.zive + ' misto ' + (predUndo + 1));
+    if (poUndo.hroby !== 0) chyby.push('Undo neodstranil nahrobek: ' + poUndo.hroby);
+
+    /* Apple, modality: "Always give people an obvious way to dismiss a
+       modal view." Escape je mereni az tady, po vsem, co nasledovalo
+       pred nim, aby jedno Escape nemohlo zmenit to, co se jeste meri.
+       Otevre se znovu stejny dialog, zmackne se Escape a chce se, aby
+       zmizel a nic nesmazal. */
+    await page.evaluate(async ([id]) => {
+      window.Etalon.app.jdi('zakazka', id);
+      await new Promise(r => setTimeout(r, 400));
+      document.querySelector('.view[data-view="zakazka"] [data-akce="smaz"]').click();
+      await new Promise(r => setTimeout(r, 250));
+    }, [idZakazky]);
+    const predEscape = await page.evaluate(() => window.Etalon.data.zive().length);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    const poEscape = await page.evaluate(() => {
+      const zaves = document.querySelector('.view[data-view="zakazka"] [data-p="potvrzeni"]');
+      const on = document.querySelector('.view.on');
+      return { hidden: zaves.hidden, zive: window.Etalon.data.zive().length,
+        obrazovka: on ? on.dataset.view : null };
+    });
+    report.push('Escape z dialogu: ' + JSON.stringify({ predEscape, ...poEscape }));
+    if (poEscape.hidden !== true) chyby.push('Escape dialog nezavrel: ' + JSON.stringify(poEscape));
+    if (poEscape.zive !== predEscape) chyby.push('Escape zakazku smazal: ' + JSON.stringify(poEscape));
+    await page.evaluate(() => {
+      const zrusit = document.querySelector('.view[data-view="zakazka"] [data-akce="smazZpet"]');
+      if (zrusit) zrusit.click();
+    });
 
     report.push('dotazu na server: ' + dvojice.log.length +
       ' (stažení všech kolekcí, zápis firmy, seodata, klienta, zakázky a checklistu, pak náhrobek)');

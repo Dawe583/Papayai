@@ -16,6 +16,24 @@ const widths = [375, 402, 1440, 1920];
 const skins = ['skin-den', 'skin-noc'];
 const errors = [], results = [];
 
+/* VYJIMKA 24 BODU, POJMENOVANA PO RODINACH. Latka 44 je citace Apple
+   (buttons: "As a general rule, a button needs a hit region of at least
+   44x44 pt"); vyjimka 24 x 24 neni Appleho, je to WCAG 2.2 AA 2.5.8 a
+   smi se pouzit jen tam, kde Apple o velikosti nepridava, tedy u
+   textoveho odkazu a popisku. U techto sedmi rodin vyzaduje Apple 44
+   vyslovne, takze vyjimka pro ne neprojde a zaznam to rika jmenovite
+   misto aby to zustalo v komentaru. */
+const RODINY_BEZ_VYJIMKY_24 = [
+  ['.q-btn', 'tlacitko'],
+  ['.q-fab', 'plovuci tlacitko'],
+  ['.q-segment', 'segment'],
+  ['.q-tab', 'zalozka'],
+  ['.q-vypinac', 'prepinac'],
+  ['.q-zatrzitko', 'zatrzitko'],
+  ['.q-radio', 'radio']
+];
+const VYJIMKA24_JE = 'odkaz nebo popisek';
+
 // Zdrojovy inventar cteme pres Python AST bez spusteni build.py.
 // Shoda jmen i poradi odhali chybejici, prebytecnou i duplicitni view;
 // samotny pocet by mohl projit nad jinou sadou obrazovek.
@@ -48,7 +66,17 @@ function fixture(jmeno = 'vyrobData', parametr = 'vstup') {
   throw new Error('Fixture nema konec');
 }
 
-function measure() {
+function measure(rodiny24) {
+  const rodiny44 = rodiny24 || [];
+  const vyjimkaJe = 'odkaz nebo popisek';
+  // Rodina se pta po skutecnem jmenovite zapsanem vyjimkou: kazdy ovladac
+  // si nese, komu vyjimka 24 vubec pripadne. Bez toho by vypocet pod 44
+  // a vypocet pod 24 byly dva stejne nevinne sloupce a nikdo by nevidel,
+  // ktera rodina si 24 odpustila.
+  const rodina = el => {
+    const nalezena = rodiny44.find(r => el.matches(r[0]));
+    return nalezena ? nalezena[1] : vyjimkaJe;
+  };
   const stage = document.querySelector('.view.on .stage');
   if (!stage) return { error: 'Aktivni obrazovka nema stage' };
   const round = n => Math.round(n * 10) / 10;
@@ -119,7 +147,7 @@ function measure() {
         const labelRect = associated.getBoundingClientRect();
         width = Math.max(width, labelRect.width); height = Math.max(height, labelRect.height);
       }
-      controls.push({ element: label(el), visualWidth: round(rect.width), visualHeight: round(rect.height), width: round(width), height: round(height), text: (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 80) });
+      controls.push({ element: label(el), rodina: rodina(el), visualWidth: round(rect.width), visualHeight: round(rect.height), width: round(width), height: round(height), text: (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 80) });
     }
   }
   const walker = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
@@ -146,6 +174,11 @@ function measure() {
   return { staleLoading, documentOverflow: round(documentOverflow), stageOverflow: round(stageOverflow), stageScrollOverflow: round(stageScrollOverflow), stageBleeds, elementOverflow, textOverflow,
     clipped, textNodes, detailsBodyElements, widestText: round(widestText), scrollAreas, controlCount: controls.length,
     controlsBelow44: controls.filter(c => c.width < 43.5 || c.height < 43.5), controlsBelow24: controls.filter(c => c.width < 23.5 || c.height < 23.5),
+    // Vyjimka 24 se nesmi pouzit u sedmi rodin, ktere Apple 44 vyzaduje
+    // vyslovne. Tento sloupec je prave ta vyjimka odmerena: prazdny je
+    // jediny spravny stav a nejde o nulu krasy, protoze kazdy ovladac
+    // nese svou rodinu.
+    pod44BezVyjimky: controls.filter(c => (c.width < 43.5 || c.height < 43.5) && c.rodina !== vyjimkaJe),
     bodyClasses: document.body.className, stageWidth: round(stageRect.width) };
 }
 
@@ -244,7 +277,7 @@ function measure() {
       if (view === 'radar' && !variant) await page.locator('.view.on [data-akce="poloha"][data-id="zvenku"]').click();
       await page.waitForTimeout(500);
       assert.strictEqual(await page.locator('.view.on').getAttribute('data-view'), view, 'Navigace nedosla na pozadovanou obrazovku: ' + current);
-      const measurements = await page.evaluate(measure);
+      const measurements = await page.evaluate(measure, RODINY_BEZ_VYJIMKY_24);
       assert(!measurements.error, current + ': ' + measurements.error);
       assert(measurements.bodyClasses.includes('liquid'), 'Sklo se behem auditu vypnulo');
       assert(measurements.bodyClasses.includes(skin), 'Pozadovany skin se behem auditu zmenil');
@@ -254,10 +287,11 @@ function measure() {
       }
       const row = { view, variant: variant || 'default', width, skin, ...measurements };
       results.push(row);
-      const failures = measurements.documentOverflow > 1 || measurements.stageOverflow > 1 || measurements.elementOverflow.length || measurements.textOverflow.length || measurements.staleLoading.length;
+      const failures = measurements.documentOverflow > 1 || measurements.stageOverflow > 1 || measurements.elementOverflow.length || measurements.textOverflow.length || measurements.staleLoading.length || measurements.pod44BezVyjimky.length;
       console.log(current + ': doc=' + measurements.documentOverflow + ', stage=' + measurements.stageOverflow +
         ', prvky=' + measurements.elementOverflow.length + ', text=' + measurements.textOverflow.length +
-        ', loading=' + measurements.staleLoading.length + ', orez=' + measurements.clipped.length + ', cile<44=' + measurements.controlsBelow44.length + (failures ? ' FAIL' : ' OK'));
+        ', loading=' + measurements.staleLoading.length + ', orez=' + measurements.clipped.length + ', cile<44=' + measurements.controlsBelow44.length +
+        ', cile<44 bez vyjimky 24=' + measurements.pod44BezVyjimky.length + (failures ? ' FAIL' : ' OK'));
       if ([402, 1440].includes(width) && (['prehled', 'sliby', 'nastaveni'].includes(view) || variant === 'web')) {
         await page.screenshot({ path: path.join(out, view + (variant ? '-' + variant : '') + '-' + width + '-' + skin + '.png') });
       }
@@ -283,12 +317,20 @@ function measure() {
       await page.setViewportSize({ width, height: 900 });
       for (const skin of skins) await check('prehled', width, skin, 'long-content');
     }
-    const failed = results.filter(r => r.error || r.documentOverflow > 1 || r.stageOverflow > 1 || r.elementOverflow.length || r.textOverflow.length || r.staleLoading.length);
+    const failed = results.filter(r => r.error || r.documentOverflow > 1 || r.stageOverflow > 1 || r.elementOverflow.length || r.textOverflow.length || r.staleLoading.length || r.pod44BezVyjimky.length);
+    // Vyjimka 24 se pocita po rodinach, aby se v reportu dalo rict, ktera
+    // si ji odpustila. Zadna z tech sedmi rodin si ji odpustit nesmi.
+    const vyjimkou = {};
+    for (const r of results) for (const c of r.controlsBelow44) vyjimkou[c.rodina] = (vyjimkou[c.rodina] || 0) + 1;
+    const bezVyjimky = results.flatMap(r => r.pod44BezVyjimky.map(c => r.view + '/' + r.width + '/' + r.skin + ' ' + c.rodina + ' ' + c.element + ' ' + c.width + 'x' + c.height));
+    assert.strictEqual(bezVyjimky.length, 0,
+      'Apple 44 nesmi vyjimku 24 u rodiny, kterou jmenuje vyslovne: ' + bezVyjimky.slice(0, 8).join(' | '));
     assert.strictEqual(crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'index.html'))).digest('hex'), buildHash, 'Build se behem auditu zmenil, vysledek by michal dve verze');
     const expectedMeasurements = widths.length * skins.length * (expectedViews.length + 3) + 2 * skins.length;
     assert.strictEqual(results.length, expectedMeasurements, 'Audit neprovedl vsechny obrazovky a varianty');
     const summary = { buildHash, publicSeoRequests, rawSeoRequests, inventory: expectedViews, views: views.length, measurements: results.length, failures: failed.length, consoleErrors: errors.length,
-      controlsBelow44: results.reduce((n, r) => n + r.controlsBelow44.length, 0), controlsBelow24: results.reduce((n, r) => n + r.controlsBelow24.length, 0) };
+      controlsBelow44: results.reduce((n, r) => n + r.controlsBelow44.length, 0), controlsBelow24: results.reduce((n, r) => n + r.controlsBelow24.length, 0),
+      vyjimka24PodleRodiny: vyjimkou, bezVyjimky24: bezVyjimky.length };
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ summary, errors, results }, null, 2));
     console.log(JSON.stringify(summary));
     if (failed.length || errors.length) process.exitCode = 1;

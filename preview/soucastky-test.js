@@ -16,6 +16,20 @@ const { chromium } = require('playwright');
     assert.ok(commandInputs.length > 0, 'Command fields must be measured');
     assert.ok(commandInputs.every(height => height >= 44),
       'Command fields have actual 44px targets, not only a tall wrapper: ' + commandInputs.join(','));
+    // Apple, buttons: "As a general rule, a button needs a hit region of at
+    // least 44x44 pt - in visionOS, 60x60 pt - to ensure that people can
+    // select it easily, whether they use a fingertip, a pointer, their eyes,
+    // or a remote." The SMALL segmented control is the one button family
+    // that is not sized by the 48px header variant: its own 44px
+    // pseudo hit region is clipped by overflow:hidden on .q-segmenty, so
+    // the element itself has to carry the 44pt height. Apple states 44x44;
+    // the width follows the label ("All" is 33.4px), so the height is the
+    // half this gate holds, and the width stays a measurement, not a rule.
+    const smallSegments = await page.locator('.q-segmenty.male .q-segment').evaluateAll(els =>
+      els.map(el => el.getBoundingClientRect().height));
+    assert.ok(smallSegments.length > 0, 'Small segmented control must be measured');
+    assert.ok(smallSegments.every(height => height >= 44),
+      'Small segmented control keeps a 44px segment: ' + smallSegments.join(','));
     assert.ok(await page.locator('.panel.skin-noc').count() > 0);
     const track = await page.locator('.q-rozsah-draha').first().evaluate(e => getComputedStyle(e, '::before').boxShadow);
     assert.notEqual(track, 'none');
@@ -108,6 +122,6 @@ const { chromium } = require('playwright');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     }
     assert.deepEqual(errors, []);
-    console.log('Součástky: desetinný číselník a události, FileList a omezení dropu, disabled barvy, zapuštěná dráha, přepínač materiálu pultu, 402/1440 prošly.');
+    console.log('Součástky: desetinný číselník a události, FileList a omezení dropu, disabled barvy, zapuštěná dráha, malý dělený volič 44 bodů, přepínač materiálu pultu, 402/1440 prošly.');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

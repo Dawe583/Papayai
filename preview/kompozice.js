@@ -379,6 +379,20 @@ const ZEBRIK_TOL = 0.5;
    bralo jako padesát bodů. */
 const KRUH_OD = 100;
 
+/* VÝJIMKA 24 BODŮ, POJMENOVANÁ PO RODINÁCH. Laťka pravidla 6 je 44
+   bodů a to je doslovná citace Apple (buttons: "As a general rule, a
+   button needs a hit region of at least 44x44 pt"). Výjimka 24 x 24 není
+   Appleho, je to WCAG 2.2 AA, kritérium 2.5.8, a smí se používat jen tam,
+   kde Apple o velikosti neříče, tedy u textových odkazů a popisků.
+
+   Tento seznam je ten zápis jmenovitě. Dřív se výjimka nevedla a
+   propadla každému novému rodinnému případu, který přišel do kaskády
+   později; teď je to jméno v kódu, ne slib v komentáři. Rodiny, které
+   Apple 44 vyžaduje výslovně, výjimku nedostávají, a to u všech
+   sedmi, ne jen u tlačítka. */
+const RODINY_BEZ_VYJIMKY_24 =
+  '.q-btn, .q-fab, .q-segment, .q-tab, .q-vypinac, .q-zatrzitko, .q-radio';
+
 /* Deset pravidel. `smer` je -1, když je horší menší číslo, +1, když větší.
    `latka` je cílová laťka ze zadání, `tol` je tolerance rohatky. */
 const PRAVIDLA = [
@@ -396,7 +410,7 @@ const PRAVIDLA = [
   { k: 'pisem',  c: 5,  jm: 'velikostí',  hl: 'pism', smer: 1,  tol: 0,    latka: '<= 6 velikostí písma' },
   { k: 'prokl',  c: 5,  jm: 'prokladů',   hl: 'prkl', smer: 1,  tol: 0,    latka: '<= 6 prokladů' },
   { k: 'mimo4',  c: 5,  jm: 'mimo rastr', hl: 'r4',   smer: 1,  tol: 0,    latka: 'nula prokladů mimo násobek 4' },
-  { k: 'dotyk',  c: 6,  jm: 'dotyk',      hl: 'dot',  smer: 1,  tol: 0,    latka: 'nula cílů pod 44 bez výjimky 24' },
+  { k: 'dotyk',  c: 6,  jm: 'dotyk',      hl: 'dot',  smer: 1,  tol: 0,    latka: 'nula cílů pod 44; 24 x 24 jen textový odkaz nebo popisek, ne .q-btn, .q-fab, .q-segment, .q-tab, .q-vypinac, .q-zatrzitko ani .q-radio' },
   { k: 'hust',   c: 7,  jm: 'hustota',    hl: 'hust', smer: 0,  tol: 0.5,  latka: '12 az 55 procent okna' },
   { k: 'radiu',  c: 8,  jm: 'rádius',     hl: 'rad',  smer: 1,  tol: 0,    latka: '<= 3 rádiusy' },
   { k: 'stinu',  c: 9,  jm: 'stín',       hl: 'stin', smer: 1,  tol: 0,    latka: '<= 5 receptů ze žebříku elevace' },
@@ -1222,7 +1236,12 @@ const ZMER = async (vstup) => {
      daleko (WCAG 2.2 AA, kritérium 2.5.8). Výjimka se tedy nezapisuje
      ručně, ona se měří. Rozměr bere fyzický border box i klikací
      pseudoprvek, kterým lehké textové ovladače rozšiřují hit area bez
-     nafouknutí řádku; ořezání hranou viewportu cíl nezmenšuje. */
+     nafouknutí řádku; ořezání hranou viewportu cíl nezmenšuje.
+
+     VÝJIMKA NENÍ VŠEM. U sedmi rodin, které Apple 44 vyžaduje výslovně,
+     se 24 nepřijímá vůbec, a to je jméno v kódu (RODINY_BEZ_VYJIMKY_24),
+     ne naděje, že je nikdo nepřidá. Výjimka zůstává tam, kde Apple o
+     velikosti neříče: textový odkaz a popisek. */
   const cile = vidne.filter(z => z.klik && z.el && z.el.isConnected);
   function rozmerCile(el) {
     const r = el.getBoundingClientRect();
@@ -1242,7 +1261,8 @@ const ZMER = async (vstup) => {
     const fyzicky = rozmerCile(z.el);
     const w = fyzicky.w, h = fyzicky.h;
     if (w >= 43.5 && h >= 43.5) return;
-    let ok = w >= 23.5 && h >= 23.5;
+    let ok = !(vstup.bezVyjimky && z.el.matches(vstup.bezVyjimky))
+      && w >= 23.5 && h >= 23.5;
     if (ok) {
       const cx = (z.l + z.r) / 2, cy = (z.t + z.b) / 2;
       ok = !cile.some(j => {
@@ -1450,7 +1470,8 @@ async function pruchod(p, cile, ARG, chyby, zebrikElevace) {
         await p.waitForTimeout(USAZENI);
         const m = await p.evaluate(ZMER, {
           klid: KLID_SNIMKU, strop: STROP_SNIMKU, maxKroku: MAX_KROKU,
-          zebrik: ZEBRIK, zebrikTol: ZEBRIK_TOL, zebrikElevace, kruhOd: KRUH_OD
+          zebrik: ZEBRIK, zebrikTol: ZEBRIK_TOL, zebrikElevace, kruhOd: KRUH_OD,
+          bezVyjimky: RODINY_BEZ_VYJIMKY_24
         });
         if (!m) {
           chyby.push('CHYBA: obrazovka ' + v + ' se na ' + zar.sirka + ' nevykreslila');

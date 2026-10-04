@@ -312,15 +312,37 @@ const ROHATKA = {
   // komentar nad tlacitkem smazani faktury v dialogu. Bez posunu by radek
   // rohatky zstal 3670 a brana by padla na jeden nepriznany nalez, coz je
   // presne to, proč mrtvy radek rohatky pada (viz D36 v hlavicce).
-  'preview/moduly/20-penize.js|input@3674': 'skryte pole importu faktur, videt neni',
-  // Radky posunuty 2. rijna 2026 o +43, protoze se v 40-obchod.js pridal
-  // filtrVypni a radek v dialogu objednavky. Ctyri vyjimky by jinak
-  // byly mrtve a brana by padla na ctyri nepriznané nálezy, coz je
-  // presne to, proč mrtvy radek rohatky pada (viz D36 v hlavicce).
-  'preview/moduly/40-obchod.js|input@3836': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
-  'preview/moduly/40-obchod.js|select@3840': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
-  'preview/moduly/40-obchod.js|input@3841': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
-  'preview/moduly/40-obchod.js|select@3862': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
+  // Radky posunuty 4. rijna 2026 o +8, protoze se v 20-penize.js
+  // opravila poznamka o Undo u klienta, ktera tvrdila, ze se karta
+  // smazani vrátit neda (viz blok ZPET NA KARTU KLIENTA v
+  // 40-obchod.js). Bez posunu by radek rohatky zstal 3674 a brana by
+  // padla na jeden nepriznany nalez, coz je presne to, proč mrtvy
+  // radek rohatky pada (viz D36 v hlavicce).
+  // Radky posunuty 4. rijna 2026 o +16, protoze se v 20-penize.js
+  // pridal reset stohu Undo pri odhlaseni (odhlaseni vyprrazdni stoh,
+  // casovac i hlasku se stohu, aby Undo z odhlaseneho uctu nezapsal
+  // naklad cizi). Blok lezi nad tlacitkem importu faktur. Bez posunu
+  // by radek rohatky zstal 3682 a brana by padla na jeden nepriznany
+  // nalez, coz je presne to, proč mrtvy radek rohatky pada (viz D36
+  // v hlavicce).
+  'preview/moduly/20-penize.js|input@3698': 'skryte pole importu faktur, videt neni',
+  // Radky posunuty 4. rijna 2026 o +123, protoze v 40-obchod.js
+  // pribyl blok ZPET NA KARTU KLIENTA (hromadka vratitKlienty,
+  // hlaska ze stohu s Undo, vratKlienta) a v provedSmazani se stav
+  // schovava pred zapisem. Ctyri vyjimky by jinak byly mrtve a brana
+  // by padla na ctyri nepriznane nalezy, coz je presne to, proč mrtvy
+  // radek rohatky pada (viz D36 v hlavicce).
+  // Radky posunuty 4. rijna 2026 o +17, protoze do 40-obchod.js pribyl
+  // reset stohu Undo pri odhlaseni (odhlaseni vyprrazdni stoh, casovac
+  // i hlasku se stohu, aby Undo z odhlaseneho uctu nezapsal kartu se
+  // jmenem a poznamkou cizi). Blok lezi nad dialogem CRM. Bez posunu
+  // by radky rohatky zustaly 3959, 3963, 3964 a 3985 a brana by padla
+  // na ctyri nepriznane nalezy, coz je presne to, proč mrtvy radek
+  // rohatky pada (viz D36 v hlavicce).
+  'preview/moduly/40-obchod.js|input@3976': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
+  'preview/moduly/40-obchod.js|select@3980': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
+  'preview/moduly/40-obchod.js|input@3981': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
+  'preview/moduly/40-obchod.js|select@4002': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
   'preview/moduly/41-seo.js|kpSeoWeb': 'web klienta, jen aria-label (nález A6)',
   'preview/moduly/50-system.js|jmeno': 'dialog zalohy, jen aria-label (nález A6)',
   'preview/moduly/70-terminy.js|datum': 'datum slibu psane rucne, inputmode chybi (nález B2)',

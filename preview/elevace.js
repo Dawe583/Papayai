@@ -520,21 +520,34 @@ const POVRCH = ['velikost písma', 'váha', 'prostrkání', 'proklad',
    .groove z obrazovek vytrácí a .q-pole, které ho nahrazuje, brána neznala.
 
    Kdo přejmenuje součástku v knihovně, přejmenuje ji i tady a v DRUHY
-   v preview/shoda.js. Jinak brána ztichne místo toho, aby spadla. */
+   v preview/shoda.js. Jinak brána ztichne místo toho, aby spadla.
+
+  4. října 2026 (Apple plán, docs/apple-plans/06-components.md, řádek brány
+  `elevace` v oddílu 4) se seznam doplnil o šest kusů, které knihovna už
+  má a které stůl dosud neporovnával: `.q-tabulka`, `.q-polozka`,
+  `.q-jezdec`, `.q-menu-lista`, `.q-nabidka-polozka` a
+  `.q-bocnice-polozka`. Zápis `.chk .box` přešel na `.q-zatrzitko`, jak
+  ten plán předpovídal: bez toho by přejmenování zaškrtávátka bránu
+  ztichilo. Naopak `.well` a `.knob` odešly, protože v knihovně ani v
+  sestavené appce už nejsou (viz KOMPONENTY_POVINNE níž). */
 const KOMPONENTY = [
   ['.q-btn, .pill', 'tlačítko'],
   ['.medallion', 'značka v liště'],
   ['.q-karta, .obj', 'karta'],
   ['.instrument', 'plocha přístroje'],
-  ['.well', 'zapuštěná plocha'],
   ['.q-pole, .groove', 'pole'],
   ['.q-vypinac, .lever', 'přepínač'],
   ['.q-tabs, .volic', 'volič'],
   ['.volic .seg', 'segment voliče'],
   ['.volic .jezdec', 'jezdec voliče'],
   ['.datum', 'pole data'],
-  ['.chk .box', 'zaškrtávátko'],
-  ['.knob', 'knoflík'],
+  ['.q-zatrzitko', 'zaškrtávátko'],
+  ['.q-jezdec', 'jezdec'],
+  ['.q-tabulka', 'tabulka'],
+  ['.q-polozka', 'řádek seznamu knihovny'],
+  ['.q-menu-lista', 'seznam menu'],
+  ['.q-nabidka-polozka', 'položka nabídky'],
+  ['.q-bocnice-polozka', 'položka bočního panelu'],
   ['.q-vysuv, .drawer', 'vysunutá plocha'],
   ['.q-seznam, .list', 'seznam'],
   ['.list .row', 'řádek seznamu'],
@@ -562,24 +575,32 @@ const KOMPONENTY = [
    a nic by nespadlo. Přesně takhle tiše propouštějí brány změny,
    o kterých si myslí, že je hlídají.
 
-   Pět jmen v seznamu vědomě není: karta, zapuštěná plocha,
-   zaškrtávátko a knoflík leží za zavřenou zásuvkou nebo v katalogu
-   etalon.css a průchod je nepotká. Až se objeví, začnou se měřit samy;
-   do povinných se doplní, až je průchod potká.
-   Šesté jméno, krytka, odsud odešlo s tou součástkou: doktrína
-   (docs/03-design.md, tabulka "Co se stalo se starými předměty")
-   nahradila sklopnou krytku dialogem, poslední kus na Detailu zakázky
-   je z něj teď taky, a jméno, které v appce nikdy nebude, by z povinného
-   seznamu dělalo bránu, která spadne pokaždé.
-   Sedmé jméno, sloupec grafu, odešlo 23. srpna (vlna 7): Runway
-   přestavěl sloupce na čárovou předpověď zůstatku (kresba.cara),
-   a sloupce pak zbyly jen v plachtě Cash rok a v Reportu nad živým
-   tym.json, kam průchod bez dat a bez otevřené plachty nedosáhne.
-   Z KOMPONENTY nezmizel: kdo sloupce potká, měří je dál. */
+   Tři jména v seznamu vědomě nejsou: karta a zaškrtávátko leží za
+   zavřenou zásuvkou nebo v katalogu etalon.css a průchod je nepotká.
+   Až se objeví, začnou se měřit samy; do povinných se doplní, až je
+   průchod potká.
+   Křivka, krytka, zapuštěná plocha a knoflík odsud odešly s těmi
+   součástkami: `.well` a `.knob` nejsou v knihovně ani jednou (grep 0
+   v preview/knihovna.css) a v sestaveném index.html nevystoupí, takže by
+   z povinného seznamu dělaly bránu, která spadne pokaždé. Zaškrtávátko
+   z toho seznamu neodešlo, jen se přejmenovalo: `.chk .box` je dnes
+   `.q-zatrzitko` (knihovna.css:1694 a dále) a starý selektor by bránu
+   ztichil, nebylo by co potkat.
+   Jméno sloupec grafu: Runway přestavěl sloupce na čárovou předpověď
+   zůstatku (kresba.cara) a sloupce pak zbyly jen v plachtě Cash rok a
+   v Reportu nad živým tym.json, kam průchod bez dat a bez otevřené
+   plachty nedosáhne. Z KOMPONENTY nezmizel: kdo sloupce potká, měří je
+   dál.
+   Tři jména přibyla 4. října 2026 spolu s knihovními kusy, které průchod
+   zatím nepotká: jezdec (`.q-jezdec`) je v knihovně jen jako CSS a značka
+   se v sestavené appce nevyskytuje, položka bočního panelu
+   (`.q-bocnice-polozka`) čeká na stolní konzoli z rady 3 v
+   docs/apple-plans/09-patterns.md, a zaškrtávátko zůstává za zásuvkou.
+   Z KOMPONENTY nezmizely: měří se, jakmile někdo je potká. */
 const KOMPONENTY_POVINNE = KOMPONENTY
   .map(x => x[1])
-  .filter(j => ['karta', 'zapuštěná plocha', 'zaškrtávátko',
-    'knoflík', 'sloupec grafu'].indexOf(j) < 0);
+  .filter(j => ['karta', 'zaškrtávátko', 'sloupec grafu',
+    'jezdec', 'položka bočního panelu'].indexOf(j) < 0);
 
 /** Povrch součástek v jednom kořeni. BĚŽÍ V PROHLÍŽEČI.
 

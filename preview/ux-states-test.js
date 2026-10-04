@@ -94,3 +94,86 @@ test('Shared dialog keeps its field name after typing and saves the entered valu
   await page.locator('.sheet [data-ok]').click();
   assert.equal(await page.evaluate(() => window.savedNote), 'Next step');
 });
+
+/* Apple, alerts: "If there’s a destructive action, include a Cancel button
+   to give people a clear, safe way to avoid the action." and "Always use the
+   title “Cancel” for a button that cancels an alert’s action."
+
+   Both sentences are measurable, so they are measured on the dialog that
+   actually destroys something, the Erase confirmation on Data. The footer
+   row is what the rule is about: a confirmation is a promise, and a promise
+   with four ways out is not read. The acknowledgement checkbox in the body
+   is not a button of the footer and is not counted as one; it is the
+   consent, not an exit. */
+test('Destructive confirmation keeps one cancel and at most two footer actions', async t => {
+  const page = await open(t);
+  await page.evaluate(() => Etalon.app.jdi('data'));
+  await page.locator('.view.on [data-akce="vycisti"]').click();
+  await page.waitForSelector('.view.on [data-p="potvrzeni"]:not([hidden]) .q-dialog');
+  const dialog = await page.evaluate(() => {
+    const okno = document.querySelector('.view.on [data-p="potvrzeni"] .q-dialog');
+    const pata = okno.querySelector('.q-dialog-pata');
+    return {
+      role: okno.getAttribute('role'),
+      modal: okno.getAttribute('aria-modal'),
+      popisky: pata ? [...pata.querySelectorAll('button')].map(b => b.textContent.trim()) : [],
+      vsech: okno.querySelectorAll('button').length
+    };
+  });
+  assert.equal(dialog.role, 'dialog', 'Confirmation announces itself as a dialog');
+  assert.equal(dialog.modal, 'true', 'Confirmation is modal');
+  assert.ok(dialog.popisky.length >= 2 && dialog.popisky.length <= 2,
+    'Destructive confirmation offers exactly two footer actions: ' + JSON.stringify(dialog));
+  assert.equal(dialog.popisky.filter(t => t === 'Cancel').length, 1,
+    'Exactly one footer action is titled Cancel: ' + JSON.stringify(dialog));
+});
+
+/* Apple, sheets: the grabber is the affordance, so the sheet has to answer
+   the gesture it advertises. A sheet that can only be dismissed by hunting
+   for a button does not drag. Real TouchEvents are dispatched on the sheet
+   content, the same passive document listeners the app registers, and the
+   sheet has to be gone afterwards, not merely moved. */
+test('Sheet is draggable and a downward drag dismisses it', async t => {
+  const page = await open(t);
+  // The grabber is the phone affordance; preview/app.css:2305 hides it on
+  // the desk layout, so the sheet is measured at the width that shows it.
+  await page.setViewportSize({ width: 402, height: 874 });
+  await page.evaluate(() => Etalon.app.dialog('Next step', 'Write a note', () => {}));
+  await page.waitForSelector('#plocha.on .uchyt');
+  const uchyt = await page.evaluate(() => {
+    const u = document.querySelector('#plocha.on .uchyt');
+    const r = u.getBoundingClientRect();
+    return { viditelny: r.width > 0 && r.height > 0, vyska: Math.round(r.height * 10) / 10 };
+  });
+  assert.ok(uchyt.viditelny, 'Sheet advertises the drag with a visible grabber: ' + JSON.stringify(uchyt));
+  await page.evaluate(() => {
+    const plachta = document.getElementById('plocha');
+    const cil = plachta.querySelector('.stage') || plachta;
+    const r = plachta.getBoundingClientRect();
+    const y0 = r.top + 12;
+    const udalost = (typ, y) => {
+      const t = new Touch({ identifier: 1, target: cil, clientX: r.left + 20, clientY: y });
+      return new TouchEvent(typ, {
+        touches: typ === 'touchend' ? [] : [t],
+        targetTouches: typ === 'touchend' ? [] : [t],
+        changedTouches: [t], bubbles: true, cancelable: true
+      });
+    };
+    cil.dispatchEvent(udalost('touchstart', y0));
+    cil.dispatchEvent(udalost('touchmove', y0 + 60));
+    cil.dispatchEvent(udalost('touchmove', y0 + 140));
+    cil.dispatchEvent(udalost('touchend', y0 + 140));
+  });
+  await page.waitForFunction(() => !document.getElementById('plocha').classList.contains('on'),
+    null, { timeout: 5000 });
+  const poTahu = await page.evaluate(() => {
+    const plachta = document.getElementById('plocha');
+    return {
+      on: plachta.classList.contains('on'),
+      inert: plachta.inert === true,
+      zavitrany: [...document.querySelectorAll('.view')].some(v => v.inert === true)
+    };
+  });
+  assert.equal(poTahu.on, false, 'A dragged sheet is dismissed, not left half open');
+  assert.equal(poTahu.zavitrany, false, 'A dismissed sheet hands the view back to the keyboard');
+});

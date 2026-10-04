@@ -44,17 +44,21 @@
 
    1. POČET SOUČÁSTEK. Kolik prvků každého druhu je na obrazovce vidět
       na telefonu a kolik na stole. Musí to být totéž číslo. Druhů
-      poznaných selektorem je šest, viz konstanta DRUHY níž: sloupce
-      grafu, pole, tlačítka, štítky, karty a řádky seznamu. Prvek patří
-      do PRVNÍHO druhu, na který sedne, takže se nepočítá dvakrát;
-      pořadí v seznamu je tedy pořadí přednosti, od nejužšího druhu
-      (sloupec grafu) k nejširšímu (řádek seznamu).
+      poznaných selektorem je osm, viz konstanta DRUHY níž: sloupce
+      grafu, pole, položka záložky, tlačítka, štítky, karty, řádek
+      tabulky a řádky seznamu. Položka záložky a řádek tabulky přibyly
+      4. října 2026 podle Apple plánu (docs/apple-plans/06-components.md,
+      brána `shoda`); oba se předtím počítaly do širšího druhu, a to je
+      přesně ta tichá propustka, pro kterou tenhle seznam existuje.
+      Prvek patří do PRVNÍHO druhu, na který sedne, takže se nepočítá
+      dvakrát; pořadí v seznamu je tedy pořadí přednosti, od nejužšího
+      druhu (sloupec grafu) k nejširšímu (řádek seznamu).
 
-      Sedmý druh, buňka mřížky, nese explicitní datovou roli:
-      mapa hustoty, kalendář nebo role grid. CSS grid sám nestačí. S ostatními šesti se
+      Devátý druh, buňka mřížky, nese explicitní datovou roli:
+      mapa hustoty, kalendář nebo role grid. CSS grid sám nestačí. S ostatními osmi se
       překrývá schválně, protože buňka je role, ne druh. Mřížka
       o samých tlačítkách by jinak neměla ani jednu buňku a její rozpad
-      by brána propásla.
+
 
    2. TVAR SOUČÁSTKY. Na vzorku prvků každého druhu se měří výška,
       rádius a barva pozadí a popředí. Musí sedět. Vzorek je nejvýš osm
@@ -309,11 +313,29 @@ const DRUHY = [
   ['pole', 'input, textarea, select, [contenteditable="true"], .psaci, .field, '
     + '.pole, .q-pole-vstup, .q-vyber-vstup, .q-naseptavac, .q-zatrzitko, '
     + '.q-radio, .q-vypinac, .q-jezdec'],
+  /* DRUHÝ A OSMÝ DRUH, 4. ŘÍJNA 2026. Apple plán
+     (docs/apple-plans/06-components.md, řádek brány `shoda` v oddílu 4)
+     jmenuje dva kusy, které appka kreslí a které tu dosud neměřily
+     samostatně: řádek tabulky a položku záložky. Oba se dnes počítají
+     do širšího druhu, a to je vada měření, ne úspornost: `tr` sedí v
+     řádku seznamu mezi `li` a `.q-polozka` a `.q-tab` mezi tlačítky, takže
+     je brála, ale neřekla, jak vysoké jsou, a jejich změnu by schovala
+     pod cizí prvek. Nový druh proto musí přijít PŘED širším, jinak by byl
+     mrtvý selektor, tedy přesně ta tichá propustka, pro kterou tenhle
+     seznam existuje.
+
+     Řádek záložky jde před tlačítko, protože záložka je užší druh
+     tlačítka. Řádek tabulky jde před řádek seznamu, protože tabulka je
+     užší. Počet se v obou případech hlásí dál (měření 1) a výška,
+     rádius i barva se porovnávají stejně (měření 2); jen se teď počítají
+     pod vlastním jménem, a to je věc, kterou se v protokolu dá hledat. */
+  ['položka záložky', '.q-tabs .q-tab'],
   ['tlačítka', 'button, [role="button"], .pill, .btn, .lever, .packa, .seg, '
     + '.q-btn, .q-fab, .q-tab, .q-segment, .q-odkaz, .q-klavesa'],
   ['štítky', '.lbl, .tab, .chip, .stitek, .badge, .sig, .lamp, .q-chip, .q-odznak'],
   ['karty', '.card, .obj, .instrument, .panel, .hero, .well, .jar, '
     + '.flap, .q-karta, .q-papir, .q-alert, .q-utrzek'],
+  ['řádek tabulky', '.q-tabulka tr'],
   ['řádky seznamu', '.list > *, .row, .item, li, tr, [role="listitem"], '
     + '[role="row"], .q-seznam > *, .q-polozka, .q-nabidka-polozka']
 ];

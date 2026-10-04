@@ -16,7 +16,14 @@ const { bezSite } = require('./sit');
       const host = document.createElement('section');
       host.id = 'control-states';
       host.style.cssText = 'position:fixed;inset:0;z-index:2147483647;padding:32px;background:var(--neu-bg);display:flex;align-items:start;gap:24px;flex-wrap:wrap';
-      host.innerHTML = '<button class="q-btn plny">Primary</button><button class="q-btn tichy">Secondary</button><button class="q-btn" disabled>Disabled</button>';
+      /* The host carries one control per button FAMILY, not three variants
+         of one. .q-btn.plny, .q-btn.tichy, .q-fab and .q-chip.klik are
+         four different press rules in the shipped cascade
+         (preview/knihovna.css:3794 and :5606), so the press state below is
+         asserted per family instead of on .q-btn alone. */
+      host.innerHTML = '<button class="q-btn plny">Primary</button><button class="q-btn tichy">Secondary</button><button class="q-btn" disabled>Disabled</button>'
+        + '<button class="q-fab siroka" aria-label="Compose">Compose</button>'
+        + '<button class="q-chip klik" type="button">Filter</button>';
       document.body.append(host);
     });
     for (const skin of ['den', 'noc']) {
@@ -52,7 +59,31 @@ const { bezSite } = require('./sit');
       await page.mouse.up();
       assert.equal(inert.transform, 'none', skin + ': disabled control must not depress');
       assert.equal(inert.cursor, 'not-allowed', skin + ': disabled control must not advertise a click');
-      console.log(skin + (touch ? ' touch' : ' pointer') + ': quiet secondary, correct hover, keyboard focus, 44px target, inert disabled control');
+      // Apple, buttons: a press has to be visible where it acts. The shipped
+      // cascade paints the press per family (preview/knihovna.css:3794 for
+      // .q-btn.plny, .q-btn.tichy and .q-fab, :5606 for .q-chip.klik), so the
+      // pointer is really held down on each family and the resting paint is
+      // compared with the held one. A family that repaints nothing under the
+      // finger has no press feedback at all, which is what this catches.
+      for (const rodina of ['.q-btn.plny', '.q-btn.tichy', '.q-fab', '.q-chip.klik']) {
+        const prvek = page.locator('#control-states ' + rodina).first();
+        await page.mouse.move(0, 0);
+        const klid = await prvek.evaluate(el => {
+          const s = getComputedStyle(el);
+          return [s.transform, s.boxShadow, s.backgroundImage, s.backgroundColor].join('|');
+        });
+        const ramecek = await prvek.boundingBox();
+        await page.mouse.move(ramecek.x + ramecek.width / 2, ramecek.y + ramecek.height / 2);
+        await page.mouse.down();
+        const stisk = await prvek.evaluate(el => {
+          const s = getComputedStyle(el);
+          return [s.transform, s.boxShadow, s.backgroundImage, s.backgroundColor].join('|');
+        });
+        await page.mouse.up();
+        assert.notEqual(stisk, klid,
+          skin + ': ' + rodina + ' must repaint while it is held down');
+      }
+      console.log(skin + (touch ? ' touch' : ' pointer') + ': quiet secondary, correct hover, keyboard focus, 44px target, inert disabled control, press state on .q-btn.plny/.q-btn.tichy/.q-fab/.q-chip.klik');
     }
     await page.close();
     }
