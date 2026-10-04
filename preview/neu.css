@@ -15,58 +15,44 @@
    nimi stojí. Tokeny --neu-* zůstávají, protože je čtou soubory,
    které tento krok nesahal, a protože reliéf musí být na větvi
    přenesený, ne smazaný. */
-/* NOVÁ PALETA, 2. října 2026: hluboká tyrkysová a limetka. Rozhodnutí
-   vlastníka, které ruší D28 (plochá monochromatická kůže, inkoust jako
-   jediný akcent). Kůže už není monochromatická, ale hierarchie ploch,
-   reliéf a materiály zůstaly stejné, protože ty drží brány.
+/* SCHVÁLENÁ PALETA GRAPHITE & MARIGOLD, D60 (4. října 2026). D60
+   mění barevný základ, ne materiálovou hierarchii, reliéf ani zaoblení.
 
-   KAŽDÁ HODNOTA JE NAMĚŘENÁ, ne odhadnutá. Poměry počítány proti
-   všem plochám, na kterých se ink potkává: plocha stránky, plocha
-   panelu a studna. Minimum pro text je 4,5:1, pro obrys 3:1.
-
-   Den: ink 14,23:1 / 12,93:1 / 12,54:1, ink-2 9,05 / 8,22 / 7,97,
-        ink-3 5,90 / 5,36 / 5,19.
-   Noc: ink 15,27:1 / 13,41:1 / 16,08:1, ink-2 11,49 / 10,09 / 12,10,
-        ink-3 8,57 / 7,53 / 9,03.
-
-   AKCENT JE DVA TONY, PROTOŽE JEDEN BY NESTAČIL. Tyrkysová výplň
-   #0E7C86 proti ploše dává jen 4,39:1, takže jako text by pod
-   laťkou byla. Proto je výplň #0E7C86 s bílým písmem (4,95:1) a text
-   na ploše bere tmavší #0B6A74 (5,60 / 5,09 / 4,93). V Noci je
-   limetka #6FD08C proti ploše 9,34:1, takže plní obě role a písmo na
-   ní je tmavý ink 9,34:1.
-
-   Zaostření má stejný tmavší tyrkysový tón v Dni a limetku v Noci;
-   obě přesahují 3:1 na všech plochách (5,60 a 8,20 na nejslabší). */
+   Jádro palety má změřený kontrast: hlavní text na stránce a panelu
+   13,90 až 16,05:1. Sekundární text na panelu má 7,59:1 a 9,65:1.
+   Akcentový text na stránce, panelu a výběru
+   8,06 / 8,79 / 7,32:1 ve dne a 11,57 / 10,03 / 8,26:1 v noci.
+   Text na primární výplni má 7,70:1 ve dne a 10,71:1 v noci. Jde o
+   plné barvy jádra; složené materiály a stavy vyžadují samostatné měření. */
 :root, body.skin-den {
-  --neu-bg:#eef2f3; --neu-povrch:#f7fafb; --neu-top:#fcfdfd; --neu-bottom:#dfe7ea; --neu-well:#dce5e8;
-  --neu-ink:#16232b; --neu-ink-2:#2e4450;
-  /* Ink-3 je popisek a 2. října 2026 byl poprvé změřen na skle.
-     Hodnota #456070 dávala proti rovným plochám 5,90 / 5,36 / 5,19:1,
-     ale brána `check` ji naměřila na vykreslených pixelech pod sklem
-     v řádku seznamu na Documents a vyšla 4,45:1, tedy pod laťkou.
-     Rozdíl není chyba výpočtu: sklo skládá materiál s plochou pod
-     ním, takže výsledná plocha je tmavší než kterákoli plocha/token.
-     Proto se hodnota počítá z naměřeného, ne z ploch: #3c5462 má na
-     skle 4,77:1 a na rovných plochách 7,07 / 6,42 / 6,23:1. */
-  --neu-ink-3:#3c5462;
-  --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(22,50,60,.36); --neu-stin-svetly:rgba(255,255,255,.98);
-  --neu-stin-46:rgba(22,50,60,.166); --neu-stin-30:rgba(22,50,60,.108); --neu-stin-65:rgba(22,50,60,.234); --neu-stin-54:rgba(22,50,60,.194);
-  --neu-table-border:rgba(22,44,53,.34); --neu-selected:rgba(14,124,134,.11); --neu-selected-border:rgba(11,106,116,.42);
-  --neu-focus:#0b6a74; --neu-key-ink:#fff; --neu-key-top:#2e4450; --neu-key-bottom:#16232b;
-  --neu-akcent:#0e7c86; --neu-akcent-text:#0b6a74;
-  --neu-akcent-tuz:#fff;
+  /* D60 mění odstín, ne pořadí reliéfu: horní plocha, panel, stránka,
+     spodní plocha a studna zůstávají pěti odlišnými zónami. */
+  --neu-bg:#f5f3ec; --neu-povrch:#fffdf6;
+  --neu-top:#fffef9; --neu-bottom:#eae8e2; --neu-well:#e4e2db;
+  --neu-ink:#22211a; --neu-ink-2:#555349;
+  /* Ink-3 je nejtišší čitelný popisek. Odvození z D60 drží odstup
+     bez nové barvy. Na šesti plochách měřeno nejméně 4,58:1 ve dne
+     a 6,65:1 v noci. */
+  --neu-ink-3:#66645a;
+  --neu-edge:rgba(255,253,246,.96); --neu-stin-tmavy:rgba(34,33,26,.36); --neu-stin-svetly:rgba(255,253,246,.98);
+  --neu-stin-46:rgba(34,33,26,.166); --neu-stin-30:rgba(34,33,26,.108); --neu-stin-65:rgba(34,33,26,.234); --neu-stin-54:rgba(34,33,26,.194);
+  --neu-table-border:#d5d1c3; --neu-selected:#eee8d8; --neu-selected-border:rgba(108,78,0,.42);
+  --neu-focus:#6c4e00; --neu-key-ink:#ffffff; --neu-key-top:#555349; --neu-key-bottom:#22211a;
+  --neu-akcent:#6c4e00; --neu-akcent-text:#624400;
+  --neu-akcent-tuz:#ffffff;
 }
 body.skin-noc {
-  --neu-bg:#0e1a1f; --neu-povrch:#1b2b32; --neu-top:#24363e; --neu-bottom:#101c21; --neu-well:#0a1418;
-  --neu-ink:#e6f0f2; --neu-ink-2:#c2d3da; --neu-ink-3:#a2b8c2;
-  --neu-edge:rgba(198,235,214,.2); --neu-stin-tmavy:rgba(0,6,8,.7); --neu-stin-svetly:rgba(111,208,140,.2);
-  --neu-stin-46:rgba(0,6,8,.322); --neu-stin-30:rgba(0,6,8,.21); --neu-stin-65:rgba(0,6,8,.455); --neu-stin-54:rgba(0,6,8,.378);
-  --neu-table-border:rgba(198,235,214,.3); --neu-selected:rgba(111,208,140,.12); --neu-selected-border:rgba(111,208,140,.36);
-  --neu-focus:#6fd08c; --neu-key-ink:#0e1a1f; --neu-key-top:#e6f0f2; --neu-key-bottom:#8fbfa4;
-  --neu-akcent:#6fd08c; --neu-akcent-text:#6fd08c;
-  --neu-akcent-tuz:#0e1a1f;
+  --neu-bg:#171713; --neu-povrch:#25241d;
+  --neu-top:#313029; --neu-bottom:#191914; --neu-well:#11110e;
+  --neu-ink:#f5f2e8; --neu-ink-2:#d0ccb8; --neu-ink-3:#bfbba8;
+  --neu-edge:rgba(245,242,232,.2); --neu-stin-tmavy:rgba(0,0,0,.7); --neu-stin-svetly:rgba(245,242,232,.2);
+  --neu-stin-46:rgba(0,0,0,.322); --neu-stin-30:rgba(0,0,0,.21); --neu-stin-65:rgba(0,0,0,.455); --neu-stin-54:rgba(0,0,0,.378);
+  --neu-table-border:#514e42; --neu-selected:#37321e; --neu-selected-border:rgba(241,204,89,.36);
+  --neu-focus:#f1cc59; --neu-key-ink:#231e0c; --neu-key-top:#f5f2e8; --neu-key-bottom:#d0ccb8;
+  --neu-akcent:#f1cc59; --neu-akcent-text:#f1cc59;
+  --neu-akcent-tuz:#231e0c;
 }
+
 /* SEL EKTOR: DVOJENA TRIDA NEFUNGUJE A NIKDY NEFUNGOVALA.
 
    Tento blok dlouho psal `body.skin-den.skin-den`, coz vyzaduje dve

@@ -43,23 +43,12 @@
      POD sklem, ne do jeho výplne. Papayai ho dnes nepotrebuje, protoze
      pod funkcni vrstvou neni jasny podklad. Neni to dnesni --lg-scrim
      0,32, ktery plnil modaly; ten je jiny ucel a zemre s nim. */
-  /* PRŮHLEDNOST SKLA, 2. ŘÍJNA 2026. Hodnota 0,42 bílá byla naměřena
-     28. září na ploše, která je dnes skoro stejně bílá, takže pod sklem
-     nebylo co prosvítat a sklo vypadalo jako neprůhledná deska.
-
-     **BÍLÁ NA BÍLÉ NENÍ SKLO.** Naměřeno: 0,42 bílá nad plochou
-     `#eef2f3` složí na `(245,247,247)`, 0,30 bílá na `(243,245,246)`,
-     tedy rozdíl dva body ze 255, který okem nevidět. Průhlednost se
-     v denním zápasu musí ukázat odstínem, ne klesajícím krytím bílé.
-
-     Proto je výplň chladný odstín `#c6e0e8` na 0,55: nad plochou dává
-     `(216,232,237)`, tedy asi o třicet bodů níže než původní bílá, a
-     vlastní obsah pod sklem přes ni prosvítá místo toho, aby se schoval.
-     0,55 je mez, nad kterou je podklad čitelný i bez rozostření; pod
-     ní text plave na cizí ploše a `check`, který měří kontrast na
-     vykreslených pixelech, to odmítne. */
-  --lg-regular: rgba(198, 224, 232, 0.55);
-  --lg-regular-label: rgba(15, 23, 42, 0.16);
+  /* D60 nahrazuje studenou vypln barvou panelu a zachovava kryti
+     0,55. Na strance se slozi na neutralni povrch; ink-2 meri 7,30:1
+     a ink 15,26:1. Hrana pouziva D60 ink pri puvodnim kryti 0,16.
+     Skutecne kombinace nad obsahem jeste meri brana check. */
+  --lg-regular: rgba(255, 253, 246, 0.55);
+  --lg-regular-label: rgba(34, 33, 26, 0.16);
   --lg-dim: rgba(0, 0, 0, 0.35);
 
   /* Obsahova vrstva, ctyri standardni materialy. "In addition to Liquid
@@ -94,27 +83,14 @@
      cele obrazovky ve svetle, thin pro prekryvne pohledy ve svetle,
      regular pro prekryvne pohledy bez pozadavku na barvu, thick pro
      prekryvne pohledy v tmave. */
-  /* OBSAHOVÁ VRSTVA BUDE MĚŘÍ V HLAVNEJ PLOCE, 2. října 2026.
-     Dnešní krytí 0,14 / 0,28 / 0,42 / 0,62 dělalo z každé plochy
-     samostatný objekt: rozdíl mezi nejtenčí a nejsilnější byl 1,173:1,
-     tedy plocha vypadala jako dlaždice, ne jako papír.
-
-     Cíl je opačný, minimalistický: plochy jsou téměř stejné a plošné
-     členění nese **hrana**, ne krytí. Proto krytí jde dolů a od
-     `0,14 / 0,28 / 0,42 / 0,62` na `0,10 / 0,20 / 0,32 / 0,46`, tedy
-     o polovinu méně, a `--mat-separator` nahoru, aby rozdíl ploch nesl
-     obrys a ne stupeň průhlednosti.
-
-     Dolní mez není odhad. Brána `material` hlídá, že čtyři materiály
-     zůstávají rozlišitelné, a její laťka je 1,05:1 mezi plochami.
-     Proti dnešní ploše `#eef2f3` dávají nová krytí 1,059 / 1,086 /
-     1,124 / 1,183:1, tedy první z nich je nad latkou o čtyři setiny a
-     každý další má větší rezervu, ne měl. Kdyby krytí šlo ještě níž,
-     laťka by spadla, a to je důvod, proč je to tady. */
-  --mat-ultrathin: rgba(255, 255, 255, 0.10);
-  --mat-thin: rgba(255, 255, 255, 0.28);
-  --mat-regular: rgba(255, 255, 255, 0.32);
-  --mat-thick: rgba(255, 255, 255, 0.46);
+  /* D60 pouziva teply panel jako vypln obsahovych materialu. Kryti
+     0,32 u regular se na strance #F5F3EC slilo do stejneho 8bitoveho
+     odstinu jako thin 0,28. Hodnota 0,36 vraci ctyri ruzne plochy:
+     #F6F4ED, #F8F6EF, #F9F7F0 a #FAF8F1. Hranu nese separator. */
+  --mat-ultrathin: rgba(255, 253, 246, 0.10);
+  --mat-thin: rgba(255, 253, 246, 0.28);
+  --mat-regular: rgba(255, 253, 246, 0.36);
+  --mat-thick: rgba(255, 253, 246, 0.46);
 
   /* `--mat-thin` ZŮSTÁVÁ NA 0,28 ZMĚŇ, KDYŽ OSTATNÍ TŘI KRYTÍ ŠLA DOLŮ.
      Důvod není vkus: `preview/liquid-vrstva.css:318` a `:412` tento
@@ -124,33 +100,21 @@
      by viděla výplň mimo slovník, což je přesně to, co hlídá. Původní
      0,28 drží obě větve na stejné hodnotě. */
 
-  /* Popisky materialu. "Labels and fills both have several levels of
-     vibrancy [...] The name of a level indicates the relative amount of
-     contrast between an element and the background: The default level
-     has the highest contrast, whereas quaternary (when it exists) has
-     the lowest contrast." (HIG, materials)
+  /* Popisky pouzivaji tri schvalene inkousty D60. Jejich barvy jsou
+     #22211A, #555349 a #66645A; ink-3 drzi nejmene 5,40:1 i na
+     nejsvetlejsim standardnim materialu. */
+  --mat-label-1: #22211a;
+  --mat-label-2: #555349;
+  --mat-label-3: #66645a;
 
-     R: barvy nejsou vymysleny, jsou z contentu, ktery appka uz ma.
-     --mat-label-1 je --neu-ink (preview/neu.css:4), -2 je --neu-ink-2
-     (:5) a -3 je --neu-ink-3 (:7), vsechny tri namerene 28. zari 2026
-     v prohlizeci: #1d2834, #3d4e60, #44536a. Obsahova vrstva tak
-     nemeni barvu popisku, meni plochu pod nimi.
-
-     QUATERNARY SE NEZAVADI. "avoid using quaternary on top of the thin
-     and ultraThin materials, because the contrast is too low" a
-     Papayai ma thin i ultraThin ve slovniku. Token, ktery nesmi stat
-     vedle dvou dalsich, by v repu nepracoval. */
-  --mat-label-1: #16232b;
-  --mat-label-2: #2e4450;
-  --mat-label-3: #3c5462;
-
-  /* Výplne, tri urovne, jedna barva na kuzi. R: barva je --neu-selected
-     (preview/neu.css:11), tedy barva vybraneho stavu, ktery appka uz
-     merila. M: 0,11 je nejsilnejsi ztrojice, 0,07 lezi mezi nimi
-     (proti --mat-regular dava 1,101:1, kde fill-1 dava 1,166:1 a
-     fill-3 1,056:1) a 0,04 je nejmensi kryti, pri kterem se vypeln
-     od materialu jeste lisi, tedy prave ta latka 1,05:1. Vsechny tri
-     drzi --mat-label-1 nad 4,5:1, mereno 10,63:1, 11,25:1 a 11,73:1. */
+  /* QUATERNARY SE NEZAVADI. "Avoid using quaternary on top of the thin
+     and ultraThin materials, because the contrast is too low"; tyto
+     materialy jsou v aktivnim slovniku a maji jen tri kontrastni urovne. */
+  /* Tyto výplně sdílejí obsahové i stavové role: ovládací prvky,
+     vkleslé plochy, grafy a úspěch, varování či chybu. D60 neurčuje
+     samostatné stavové odstíny. Zachovat alfy 0,11, 0,07 a 0,04, dokud
+     rozdělené role neprojdou měřením kontrastu v Chromiu. Konzumenti:
+     `surface.css`, `grafy.css`, `etalon.css` a `knihovna.css`. */
   --mat-fill-1: rgba(14, 124, 134, 0.11);
   --mat-fill-2: rgba(14, 124, 134, 0.07);
   --mat-fill-3: rgba(14, 124, 134, 0.04);
@@ -162,30 +126,21 @@
      neslo výplň mimo materiálový slovník. Vpadlá plocha není sklo,
      hloubku má čtenou stínem, a patří do obsahu, takže se průhlednost
      u ní neptá. Sklo jsou jen plochy nad obsahem. */
-  --mat-separator: rgba(22, 44, 53, 0.52);
+  /* D60 ink keeps the existing 0.52 alpha. Browser measurement over
+     the four standard faces gives a minimum contrast of 3.30:1. */
+  --mat-separator: rgba(34, 33, 26, 0.52);
 
-  /* Text na skle. Proc: dva stupne staci na hierarchii, vice by svedlo
-     k separetnim barvam na kazde obrazovce. Treti stupen neni barva
-     textu: rgba(0,0,0,0.38) na bile meri 2,68:1 a na lozisku #e5e9ee
-     2,61:1 (docs/apple-plans/04-color.md, tabulka kontrastu), tedy
-     pod latkou 4,5:1 i pod latkou 3:1 pro nesmyslne pouziti. Misto
-     nej nese --mat-label-3, coz je popisek materialu, a cte ho jen
-     .lg-input::placeholder nize. */
-  --lg-text-primary: rgba(0, 0, 0, 0.87);
-  --lg-text-secondary: rgba(0, 0, 0, 0.6);
-  /* Hrana bez alfy. Proč: na plném kontrastu sklo neni průhledné, takže
-     průhledná hranice se na plné ploše nepozná a obrys zmizí.
-     --lg-text-secondary nese alfa 0,6 v Den i v Noc, a to je správné
-     pro text na skle, kde průhlednost nese hierarchii. Tady ale obrys
-     nese jedinou informaci, která vrstvu od vrstvy odlišuje, takže musí
-     být plný. Token existuje jen pro tuhle vetev prefers-contrast.
-     Zmereno v Chromiu na .q-fab pri prefers-contrast: more, pred
-     zmenou rgba(0, 0, 0, 0.6) ve vsech ctyrech stranach. */
-  --lg-text-plny: #0b0b0c;
+  /* Text skla prebera dva stupne obsahu podle D60. Nad neutralnim
+     povrchem meri ink-2 7,30:1 a hlavni ink 15,26:1. Treti stupen
+     zustava vlastnosti obsahove vrstvy, ne skla. */
+  --lg-text-primary: var(--neu-ink);
+  --lg-text-secondary: var(--neu-ink-2);
+  /* Zvyseny kontrast pouziva plny hlavni ink, ne pruhledny text. */
+  --lg-text-plny: var(--neu-ink);
 
   /* Stav. Proc: focus musi byt vzdy videt z klavesnice, ostatni tri nesou
      vyznam a proto berou tmavejsi stupen s rezervou na kontrast. */
-  --lg-focus: #1565c0;
+  --lg-focus: var(--neu-focus);
   --lg-success: #0e793c;
   --lg-warning: #936316;
   --lg-error: #a2003c;
@@ -284,87 +239,49 @@
    protoze mereni laťky jsou stejne a zadni nezavisi na tom, zda je pod
    nimi svetlo nebo tma. */
 body.skin-noc {
-  /* R: barva skla je nocni vyplne skla, ktera v repu byla, 0,6 a 0,72
-     jsou její namerena kryti. --lg-dim se tu neopakuje: Apple vydala
-     jedno cislo a vydala ho pro jasny podklad, coz Noc neni. */
-  /* Noc je 0,60 tmavá, tedy skoro neprůhledná, a obsah pod sklem
-     schovával. Stejná mez jako ve dni: 0,38 hluboké noční šedé, ne
-     čistá černá, aby pod sklem zůstal tmavý obrys místo plochy. */
-  --lg-regular: rgba(10, 22, 26, 0.38);
-  --lg-regular-label: rgba(255, 255, 255, 0.12);
+  /* Nocni panel D60 zachovava kryti skla 0,38. Nad strankou se
+     sklada na teply grafit; sekundarni ink meri 10,60:1. Hrana
+     prebere svetly ink pri puvodnim kryti 0,12. */
+  --lg-regular: rgba(37, 36, 29, 0.38);
+  --lg-regular-label: rgba(245, 242, 232, 0.12);
 
+  /* Nocni standardni materialy pouzivaji neutralni cernou pro
+     ultrathin a panel D60 pro tri svetlejsi urovne. Nad strankou
+     #171713 se skladaji na ctyri odlisne plochy: #151511, #181814,
+     #191914 a #1A1A15. */
+  --mat-ultrathin: rgba(0, 0, 0, 0.10);
+  --mat-thin: rgba(37, 36, 29, 0.09);
+  --mat-regular: rgba(37, 36, 29, 0.14);
+  --mat-thick: rgba(37, 36, 29, 0.22);
 
-  /* Obsahova vrstva v noci: tatyž material, tmavejsi. R: barva materialu
-     je nocni vyplne skla rgb(28,28,30), kryti jsou tatyž co ve dne, coz
-     odpovida "the same four, other colours, the same measurements"
-     (docs/apple-plans/01-materials.md, 3.4). M: proti zemi #202832 meri
-     0,14 -> 1,021:1, 0,28 -> 1,041:1, 0,42 -> 1,062:1, 0,62 -> 1,090:1.
+  /* Inkousty obsahu navazuji na D60. Ink-3 drzi nejmene 9,06:1
+     napric ctyrmi nocnimi standardnimi materialy. */
+  --mat-label-1: #f5f2e8;
+  --mat-label-2: #d0ccb8;
+  --mat-label-3: #bfbba8;
 
-     PRVNI DVA JSOU POD LATKOU 1,05:1 A JE TO VYSLEDEK, NE VYBER.
-     Latka 1,05:1 je pomer, ktery repozitar meri ve dne mezi plochami
-     nad svetlou zemi. V noci je podklad tmavy a material je taky tmavy,
-     takze rozdil ploch je z podstaty mensi. Rozhoduji tam jine veci a
-     obe drzi: karta proti obrazovce meri 1,052:1, coz je vedle
-     1,06:1, ktere etalon.css:6920-6921 v noci taky meri, a popisek
-     drzi 7,91:1 i v nejtencim materialu. Skutecny stoh: zeme #202832,
-     obrazovka #1f262f, karta #1e2228. */
-  /* NOČ JEDE STEJNÝM SMĚREM, 2. října 2026, jen míří do tmava místo
-     do světla: krytí tmavého odstínu nad tmavou zemí zplošťuje plochu
-     stejně jako bílé krytí ve dni. Hodnoty jsou záměrně jiné než
-     denní, protože nad plochou `#0e1a1f` dává tmavý odstín menší
-     rozlišení než bílý nad světlé.
-
-     Laťka 1,05:1 je v noci už dnes překročená i při nejtenčím
-     materiálu, a to je vysledek, ne volba (viz komentář nad). */
-
-  /* PRVNI Z NECH JDE JINAK NEŽ OSTATNI TRI, 2. října 2026. Tento token
-     slouží dvěma věcem najednou: je materiálem Č. 1 a zároveň jím
-     `preview/surface.css:734` nahrazuje země celé aplikace v těle s
-     třídou `app`. Proto musí být tmavý. Ostatní tři bary jsou
-     limetkové odstíny a zemí se nestávají. Zploštění zůstává na všech
-     čtyřech, jen barva u nejtenčího je tmavá. Naměřeno: před zásahem
-     `--neu-bg` v Noci vracelo `rgba(198,235,214,0.05)`, tedy
-     průhlednou limetkovou plochu místo pozadí. */
-  --mat-ultrathin: rgba(4, 20, 24, 0.10);
-  --mat-thin: rgba(198, 235, 214, 0.09);
-  --mat-regular: rgba(198, 235, 214, 0.14);
-  --mat-thick: rgba(198, 235, 214, 0.22);
-
-  --mat-label-1: #e6f0f2;
-  --mat-label-2: #c2d3da;
-  --mat-label-3: #a2b8c2;
-
-  /* R: barva je nocni --neu-selected (preview/neu.css:18). M: 0,12 je
-     nejsilnejsi, 0,07 lezi mezi (proti --mat-regular 1,202:1, kde
-     fill-1 dava 1,390:1) a 0,02 je nejmensi kryti, pri kterem se vypeln
-     od materialu jeste lisi, tedy prave ta latka 1,05:1 (meri 1,051:1).
-     --mat-label-1 nad vsemi drzi 4,5:1, mereno 10,48:1, 12,12:1 a
-     13,87:1. */
-
-  /* NEJSLABSI VYPLN ZATIM NEMA SPOTREBOVATELE. Je to schod, ne
-     zbytek: HIG jmenuje tri urovne vyplne a kazda ma v HIG jinou
-     hloubku kontrastu, takze schod bez nejake patnici neni schod.
-     Vyplni, kterou dnes kresli obsah, je --mat-fill-1 (pole, tlacitko,
-     dražka prepinace, hlavicka tabulky); --mat-fill-3 je urcena pro
-     stav, ktery nesmi slibovat, tedy pro vypnute ovladani, az bude
-     takovy stav v repu psany. */
+  /* Nocní výplně sdílejí obsahové i stavové role: ovládací prvky,
+     vkleslé plochy, grafy a úspěch, varování či chybu. --mat-fill-3
+     používají chybové stavy a zvýrazněné dlaždice, není tedy nevyužitá
+     výplň pro vypnuté ovládání. D60 neurčuje samostatné stavové odstíny.
+     Zachovat alfy 0,12, 0,07 a 0,02, dokud rozdělené role neprojdou
+     měřením kontrastu v Chromiu. Konzumenti: `surface.css`, `grafy.css`,
+     `etalon.css`, `knihovna.css` a `kokonut.css`. */
   --mat-fill-1: rgba(111, 208, 140, 0.12);
   --mat-fill-2: rgba(111, 208, 140, 0.07);
   --mat-fill-3: rgba(111, 208, 140, 0.02);
 
-  /* R: 0,3 je nocni --neu-table-border (preview/neu.css:19). M: proti
-     všem ctyrem materialum meri 2,39:1 az 2,42:1. */
-  --mat-separator: rgba(198, 235, 214, 0.3);
+  /* D60 light ink preserves the existing 0.30 alpha; rendered line
+     contrast is at least 2.54:1 across the four faces. */
+  --mat-separator: rgba(245, 242, 232, 0.30);
 
-  --lg-text-primary: #ffffff;
-  --lg-text-secondary: rgba(255, 255, 255, 0.7);
-  --lg-text-plny: #ffffff;   /* viz duvod v denni sade, radek 135 */
-  /* Noc ma stejne duvody jako Den, viz zapis v denni sade: rgba(255,
-     255, 255, 0.45) na cernu meri 4,41:1, tedy je docela pod laťkou
-     4,5:1, a premysleny text v tomhle stupni neni. Misto tretiho
-     stupne je tu --mat-label-3, ktery meri 7,63:1 na materialu. */
+  /* Nocni sklo prebera ink D60. Nad neutralnim povrchem meri
+     sekundarni text 10,60:1; zvyseny kontrast bere hlavni ink. */
+  --lg-text-primary: var(--neu-ink);
+  --lg-text-secondary: var(--neu-ink-2);
+  --lg-text-plny: var(--neu-ink);
 
-  --lg-focus: #bbdefb;
+  --lg-focus: var(--neu-focus);
   --lg-success: #a2e9c1;
   --lg-warning: #fbdba7;
   --lg-error: #faa0bf;

@@ -690,7 +690,7 @@ body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) {
    `zaklad rgb(213, 219, 226)`, tedy denní tón, a světlý `--ink-3`
    na něm nemohl projít. Třída kůže leží na těle, proto je třeba
    `:has()`; jinak by noc šla jen na vnitřní vrstvu. */
-:root:has(> body.skin-noc) { background: #0e1a1f; }
+:root:has(> body.skin-noc) { background: #171713; }
 
 body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) {
   --neu-out: var(--sk-1);
@@ -708,10 +708,10 @@ body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) {
      30. září 2026: brána `vzhled` v tomhle režimu četla
      `rgba(0, 0, 0, 0)`. Jde o neprůhlednou plochu, takže tady patří
      neprůhledná hodnota, a je to barva země, kterou už kůže plochy
-     měla (`preview/neu.css:19` a `:30`). */
-  --material-plna: #eef2f3;
+     měla (`docs/rebuild/decisions.md:1687-1688`). */
+  --material-plna: #f5f3ec;
 }
-body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc).skin-noc { --material-plna: #0e1a1f; }
+body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc).skin-noc { --material-plna: #171713; }
 
 /* TŘETÍ ZÁMEK, ŠEST BAREV POD ZEMÍ: ZMĚŘENO A VRÁCENO. Zápis, který
    sem patřil, přesměroval `--neu-bg`, `--neu-povrch`, `--neu-top`,

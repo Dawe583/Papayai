@@ -45,6 +45,194 @@ async function waitForPanelFaces(page) {
     assert(kuzi.den || kuzi.noc, 'Stara volba skla nesmi vzit kuzi plochy');
     assert(!(kuzi.den && kuzi.noc), 'Telo nese prave jednu kuzi, ne obe');
     assert.equal(await page.locator('[data-klic="plochy"]').count(), 0, 'V appce zustal prepinac materialu');
+    const ocekavanaMaterialPlna = { den: '#f5f3ec', noc: '#171713' };
+    const ocekavanaZemeDokumentu = { den: 'rgb(245, 243, 236)', noc: 'rgb(23, 23, 19)' };
+    for (const [kuze, ocekavana] of Object.entries(ocekavanaMaterialPlna)) {
+      await page.evaluate(skin => { document.body.className = 'app skin-' + skin; }, kuze);
+      const skutecna = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--material-plna').trim().toLowerCase());
+      assert.equal(skutecna, ocekavana, kuze + ' opaque material ground');
+      const zemeDokumentu = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+      assert.equal(zemeDokumentu, ocekavanaZemeDokumentu[kuze], kuze + ' D60 document ground');
+    }
+    const ocekavanaPaleta = {
+      den: {
+        '--neu-bg': '#f5f3ec', '--neu-povrch': '#fffdf6', '--neu-ink': '#22211a',
+        '--neu-ink-2': '#555349', '--neu-akcent-text': '#624400', '--neu-akcent': '#6c4e00',
+        '--neu-akcent-tuz': '#ffffff', '--neu-focus': '#6c4e00',
+        '--neu-table-border': '#d5d1c3', '--neu-selected': '#eee8d8'
+      },
+      noc: {
+        '--neu-bg': '#171713', '--neu-povrch': '#25241d', '--neu-ink': '#f5f2e8',
+        '--neu-ink-2': '#d0ccb8', '--neu-akcent-text': '#f1cc59', '--neu-akcent': '#f1cc59',
+        '--neu-akcent-tuz': '#231e0c', '--neu-focus': '#f1cc59',
+        '--neu-table-border': '#514e42', '--neu-selected': '#37321e'
+      }
+    };
+    for (const [kuze, role] of Object.entries(ocekavanaPaleta)) {
+      await page.evaluate(skin => { document.body.className = 'skin-' + skin; }, kuze);
+      const skutecna = await page.evaluate(nazvy => {
+        const styly = getComputedStyle(document.body);
+        return Object.fromEntries(nazvy.map(token => [token, styly.getPropertyValue(token).trim().toLowerCase()]));
+      }, Object.keys(role));
+      assert.deepEqual(skutecna, role, kuze + ' Graphite & Marigold semantic tokens');
+    }
+    // Materiálové tóny vycházejí z jádra D60 a drží kontrast popisku.
+    const ocekavanePovrchy = {
+      den: { '--neu-top': [255, 254, 249], '--neu-bottom': [234, 232, 226], '--neu-well': [228, 226, 219], '--neu-ink-3': [102, 100, 90] },
+      noc: { '--neu-top': [49, 48, 41], '--neu-bottom': [25, 25, 20], '--neu-well': [17, 17, 14], '--neu-ink-3': [191, 187, 168] }
+    };
+    const vlastnostiPovrchu = {
+      '--neu-top': 'backgroundColor', '--neu-bottom': 'backgroundColor',
+      '--neu-well': 'backgroundColor', '--neu-ink-3': 'color'
+    };
+    for (const [kuze, ocekavano] of Object.entries(ocekavanePovrchy)) {
+      await page.evaluate(skin => { document.body.className = 'skin-' + skin; }, kuze);
+      const skutecne = await page.evaluate(vlastnosti => {
+        const rgb = hodnota => (hodnota.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+        return Object.fromEntries(Object.entries(vlastnosti).map(([token, vlastnost]) => {
+          const prvek = document.createElement('span');
+          prvek.style[vlastnost] = 'var(' + token + ')';
+          document.body.append(prvek);
+          const barva = rgb(getComputedStyle(prvek)[vlastnost]);
+          prvek.remove();
+          return [token, barva];
+        }));
+      }, vlastnostiPovrchu);
+      for (const [token, barva] of Object.entries(ocekavano)) {
+        assert(barva.every((kanal, index) => Math.abs(kanal - skutecne[token][index]) <= 1), kuze + ' D60 material tone ' + token + ': ' + skutecne[token]);
+      }
+      const kontrasty = await page.evaluate(() => {
+        const rgb = hodnota => (hodnota.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+        const lum = barva => barva.map(kanal => {
+          kanal /= 255;
+          return kanal <= .04045 ? kanal / 12.92 : Math.pow((kanal + .055) / 1.055, 2.4);
+        }).reduce((soucet, kanal, index) => soucet + kanal * [.2126, .7152, .0722][index], 0);
+        const barva = (token, vlastnost) => {
+          const prvek = document.createElement('span');
+          prvek.style[vlastnost] = 'var(' + token + ')';
+          document.body.append(prvek);
+          const vysledek = rgb(getComputedStyle(prvek)[vlastnost]);
+          prvek.remove();
+          return vysledek;
+        };
+        const ink = lum(barva('--neu-ink-3', 'color'));
+        return ['--neu-bg', '--neu-povrch', '--neu-top', '--neu-bottom', '--neu-well', '--neu-selected'].map(token => {
+          const plocha = lum(barva(token, 'backgroundColor'));
+          return (Math.max(ink, plocha) + .05) / (Math.min(ink, plocha) + .05);
+        });
+      });
+      console.log(kuze + ' D60 tertiary ink: minimum ' + Math.min(...kontrasty).toFixed(2) + ':1');
+      assert(kontrasty.every(pomer => pomer >= 4.5), kuze + ' D60 tertiary ink must meet 4.5:1 on every material surface: ' + kontrasty.join(', '));
+    }
+    const ocekavaneRelief = {
+      den: { '--neu-edge': [255, 253, 246, .96], '--neu-stin-tmavy': [34, 33, 26, .36], '--neu-stin-svetly': [255, 253, 246, .98], '--neu-stin-46': [34, 33, 26, .166], '--neu-stin-30': [34, 33, 26, .108], '--neu-stin-65': [34, 33, 26, .234], '--neu-stin-54': [34, 33, 26, .194] },
+      noc: { '--neu-edge': [245, 242, 232, .2], '--neu-stin-tmavy': [0, 0, 0, .7], '--neu-stin-svetly': [245, 242, 232, .2], '--neu-stin-46': [0, 0, 0, .322], '--neu-stin-30': [0, 0, 0, .21], '--neu-stin-65': [0, 0, 0, .455], '--neu-stin-54': [0, 0, 0, .378] }
+    };
+    for (const [kuze, ocekavano] of Object.entries(ocekavaneRelief)) {
+      await page.evaluate(skin => { document.body.className = 'skin-' + skin; }, kuze);
+      const skutecne = await page.evaluate(tokeny => {
+        const styl = getComputedStyle(document.body);
+        return Object.fromEntries(tokeny.map(token => {
+          const rgba = (styl.getPropertyValue(token).match(/rgba?\(([^)]+)\)/i)?.[1] || '').split(/[, ]+/).filter(Boolean).map(Number);
+          return [token, rgba];
+        }));
+      }, Object.keys(ocekavano));
+      assert.deepEqual(skutecne, ocekavano, kuze + ' D60 relief colors');
+    }
+    const ocekavanaSkla = {
+      den: { '--lg-regular': [255, 253, 246, .55], '--lg-regular-label': [34, 33, 26, .16], '--lg-text-primary': [34, 33, 26, 1], '--lg-text-secondary': [85, 83, 73, 1], '--lg-text-plny': [34, 33, 26, 1], '--lg-focus': [108, 78, 0, 1] },
+      noc: { '--lg-regular': [37, 36, 29, .38], '--lg-regular-label': [245, 242, 232, .12], '--lg-text-primary': [245, 242, 232, 1], '--lg-text-secondary': [208, 204, 184, 1], '--lg-text-plny': [245, 242, 232, 1], '--lg-focus': [241, 204, 89, 1] }
+    };
+    const vlastnostiSkla = { '--lg-regular': 'backgroundColor', '--lg-regular-label': 'borderColor', '--lg-text-primary': 'color', '--lg-text-secondary': 'color', '--lg-text-plny': 'color', '--lg-focus': 'outlineColor' };
+    for (const [kuze, ocekavano] of Object.entries(ocekavanaSkla)) {
+      await page.evaluate(skin => { document.body.className = 'skin-' + skin; }, kuze);
+      const skutecne = await page.evaluate(vlastnosti => Object.fromEntries(Object.entries(vlastnosti).map(([token, vlastnost]) => {
+        const prvek = document.createElement('span');
+        prvek.style[vlastnost] = 'var(' + token + ')';
+        document.body.append(prvek);
+        const styl = getComputedStyle(prvek)[vlastnost];
+        const hodnoty = (styl.match(/[\d.]+/g) || []).slice(0, 4).map(Number);
+        if (!/^rgba/i.test(styl)) hodnoty.push(1);
+        prvek.remove();
+        return [token, hodnoty];
+      })), vlastnostiSkla);
+      assert.deepEqual(skutecne, ocekavano, kuze + ' D60 Liquid Glass colors');
+      const kontrastSkla = await page.evaluate(() => {
+        const barva = (token, vlastnost) => {
+          const prvek = document.createElement('span');
+          prvek.style[vlastnost] = 'var(' + token + ')';
+          document.body.append(prvek);
+          const cisla = (getComputedStyle(prvek)[vlastnost].match(/[\d.]+/g) || []).map(Number);
+          prvek.remove();
+          return cisla.length > 3 ? cisla.slice(0, 4) : [...cisla.slice(0, 3), 1];
+        };
+        const lum = rgb => rgb.slice(0, 3).map(kanal => {
+          kanal /= 255;
+          return kanal <= .04045 ? kanal / 12.92 : Math.pow((kanal + .055) / 1.055, 2.4);
+        }).reduce((soucet, kanal, index) => soucet + kanal * [.2126, .7152, .0722][index], 0);
+        const fill = barva('--lg-regular', 'backgroundColor');
+        const ground = barva('--neu-bg', 'backgroundColor');
+        const composed = fill.slice(0, 3).map((kanal, index) => kanal * fill[3] + ground[index] * (1 - fill[3]));
+        return ['--lg-text-primary', '--lg-text-secondary'].map(token => {
+          const ink = lum(barva(token, 'color'));
+          const face = lum(composed);
+          return (Math.max(ink, face) + .05) / (Math.min(ink, face) + .05);
+        });
+      });
+      console.log(kuze + ' D60 Liquid Glass text contrast: ' + kontrastSkla.map(pomer => pomer.toFixed(2)).join(', ') + ':1');
+      assert(kontrastSkla.every(pomer => pomer >= 4.5), kuze + ' D60 Liquid Glass text contrast must meet 4.5:1');
+    }
+    const ocekavaneMaterialy = {
+      den: { '--mat-ultrathin': [255, 253, 246, .10], '--mat-thin': [255, 253, 246, .28], '--mat-regular': [255, 253, 246, .36], '--mat-thick': [255, 253, 246, .46], '--mat-label-1': [34, 33, 26, 1], '--mat-label-2': [85, 83, 73, 1], '--mat-label-3': [102, 100, 90, 1], '--mat-separator': [34, 33, 26, .52] },
+      noc: { '--mat-ultrathin': [0, 0, 0, .10], '--mat-thin': [37, 36, 29, .09], '--mat-regular': [37, 36, 29, .14], '--mat-thick': [37, 36, 29, .22], '--mat-label-1': [245, 242, 232, 1], '--mat-label-2': [208, 204, 184, 1], '--mat-label-3': [191, 187, 168, 1], '--mat-separator': [245, 242, 232, .30] }
+    };
+    const vlastnostiMaterialu = { '--mat-ultrathin': 'backgroundColor', '--mat-thin': 'backgroundColor', '--mat-regular': 'backgroundColor', '--mat-thick': 'backgroundColor', '--mat-label-1': 'color', '--mat-label-2': 'color', '--mat-label-3': 'color', '--mat-separator': 'borderColor' };
+    for (const [kuze, ocekavano] of Object.entries(ocekavaneMaterialy)) {
+      await page.evaluate(skin => { document.body.className = 'skin-' + skin; }, kuze);
+      const skutecne = await page.evaluate(vlastnosti => Object.fromEntries(Object.entries(vlastnosti).map(([token, vlastnost]) => {
+        const prvek = document.createElement('span');
+        prvek.style[vlastnost] = 'var(' + token + ')';
+        document.body.append(prvek);
+        const styl = getComputedStyle(prvek)[vlastnost];
+        const hodnoty = (styl.match(/[\d.]+/g) || []).slice(0, 4).map(Number);
+        if (!/^rgba/i.test(styl)) hodnoty.push(1);
+        prvek.remove();
+        return [token, hodnoty];
+      })), vlastnostiMaterialu);
+      assert.deepEqual(skutecne, ocekavano, kuze + ' D60 standard material tokens');
+      const metriky = await page.evaluate(() => {
+        const barva = (token, vlastnost) => {
+          const prvek = document.createElement('span');
+          prvek.style[vlastnost] = 'var(' + token + ')';
+          document.body.append(prvek);
+          const cisla = (getComputedStyle(prvek)[vlastnost].match(/[\d.]+/g) || []).map(Number);
+          prvek.remove();
+          return cisla.length > 3 ? cisla.slice(0, 4) : [...cisla.slice(0, 3), 1];
+        };
+        const lum = rgb => rgb.slice(0, 3).map(kanal => {
+          kanal /= 255;
+          return kanal <= .04045 ? kanal / 12.92 : Math.pow((kanal + .055) / 1.055, 2.4);
+        }).reduce((soucet, kanal, index) => soucet + kanal * [.2126, .7152, .0722][index], 0);
+        const ratio = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + .05) / (Math.min(la, lb) + .05); };
+        const zaklad = barva('--neu-bg', 'backgroundColor');
+        const povrchy = ['--mat-ultrathin', '--mat-thin', '--mat-regular', '--mat-thick'].map(token => {
+          const fill = barva(token, 'backgroundColor');
+          return fill.slice(0, 3).map((kanal, index) => kanal * fill[3] + zaklad[index] * (1 - fill[3]));
+        });
+        const ink3 = barva('--mat-label-3', 'color');
+        const cara = barva('--mat-separator', 'borderColor');
+        return {
+          povrchy: povrchy.map(rgb => rgb.map(Math.round).join(',')),
+          kontrastInk3: povrchy.map(rgb => ratio(ink3, rgb)),
+          kontrastCary: povrchy.map(rgb => ratio(cara.slice(0, 3).map((kanal, index) => kanal * cara[3] + rgb[index] * (1 - cara[3])), rgb))
+        };
+      });
+      console.log(kuze + ' D60 material surfaces: ' + metriky.povrchy.join(' | ') + '; ink-3 min ' + Math.min(...metriky.kontrastInk3).toFixed(2) + ':1; separator ' + Math.min(...metriky.kontrastCary).toFixed(2) + ':1');
+      assert(new Set(metriky.povrchy).size === 4, kuze + ' four standard materials must render as four distinct surfaces');
+      assert(metriky.kontrastInk3.every(pomer => pomer >= 4.5), kuze + ' tertiary material ink must meet 4.5:1');
+      assert(metriky.kontrastCary.every(pomer => pomer >= 1.5), kuze + ' material separators must remain visible at 1.5:1');
+    }
+    await page.evaluate(() => { document.body.className = 'app skin-den'; });
     if (tableSurfacesOnly) {
       // Exercise the three owned source sheets without rebuilding shared output.
       // Appending them is deliberate: every production selector below starts at
