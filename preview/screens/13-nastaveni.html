@@ -627,60 +627,39 @@
         </div>
       </div>
 
-      <div class="drawer q-harmonika" id="nast-pristroj">
-        <button class="uchop q-harmonika-hlava" aria-controls="nast-pristroj-obsah">
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/></svg>
-          <span class="nm" id="nast-pristroj-nm" data-p="pristrojPopis">Device, skin follows the system</span>
+      <!-- JEDEN BLOK, DVĚ HARMONIKY. Dokud stálo všech sedm přepínačů
+           v jednom bloku Device, byl to souvislý valec, který se na
+           telefonu ničil dlouhým posouváním a nebylo v něm vidět, kde
+           jedno končí a druhé začíná. Apple v Settings píše
+           "Minimize the number of settings you offer"
+           (docs/apple-plans/09-patterns.md, řádek 628), a tenhle plán
+           tam rozdělení na dva podbloky výslovně požaduje a popisuje:
+           vzhled a zařízení (týž dokument, řádek 718). Tři a tři.
+
+           KDO ZŮSTAL KTERÝ. Vzhled bere to, co očím říká jak to má
+           vypadat: Night skin, Moving light, Liquid Glass. Zařízení bere
+           to, co přístroj dělá sám se sebou, a účet, pod kterým se do
+           něj píše: zvuk, haptika, krytí při otevření, mikrofon a
+           stahování nativních sestavení.
+
+           CO ZŮSTAL STEJNÉ. Obsluha harmoniky je jedna (sbaleni v
+           soucastky.js, most ven a otevrena v místním stylu níž), takže
+           druhé tělo nemá žádnou vlastní obsluhu, jen jiný prázdný
+           element s vlastním id, které už v hlavě čte aria-controls.
+           Id nast-pristroj zůstává na zařízení, jak bylo pojmenované
+           předtím, a pis() v 50-system.js doplňuje oba popisky. -->
+      <div class="drawer q-harmonika" id="nast-vzhled">
+        <button class="uchop q-harmonika-hlava" aria-controls="nast-vzhled-obsah">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg>
+          <span class="nm" id="nast-vzhled-nm" data-p="vzhledPopis">Appearance, skin follows the system</span>
           <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
         </button>
-        <div class="obsah q-harmonika-telo" id="nast-pristroj-obsah" role="region" aria-labelledby="nast-pristroj-nm">
+        <div class="obsah q-harmonika-telo" id="nast-vzhled-obsah" role="region" aria-labelledby="nast-vzhled-nm">
           <div class="vnitrek">
-
-          <!-- ÚČET, druhá vlna (Kokonut UI user-account-menu.tsx,
-               přeneseno do kokonut.css a kokonut.js jako q-ucet;
-               nabídku otevírá soucastky.js přes data-otevre).
-
-               Kdo sedí u přístroje a pod kterým účtem se píše do
-               databáze, se do téhle vlny dalo z Nastavení přečíst jedině
-               tak, že se otevřela harmonika People (rádio se třemi
-               jmény) a k tomu obrazovka Sign in (adresa účtu). Dvě místa
-               pro jednu otázku. Účet je odpověď na první pohled a cesty
-               k oběma místům má v nabídce pod sebou.
-
-               Prstenec kolem podobizny je outline 2 body, ne stín:
-               elevace.js počítá recepty stínů a Surface má strop 2.
-               Jméno, adresu a iniciálu píše 50-system.js.
-
-               TŘÍDA q-karta SE NA SPOUŠŤ NEDÁVÁ, ačkoli ji plán zmiňuje:
-               .q-karta je v knihovna.css svislý sloupec (hlava, tělo,
-               pata) a se spouští, která je vodorovný řádek text plus
-               podobizna, se pohádaly. Naměřeno na 402: jméno a adresa
-               stály nad podobiznou na střed, karta 370 na 108 bodů
-               místo 370 na 60. Plochu, stín a rádius si spoušť nese
-               sama (kokonut.css, .q-ucet-spoust: --plocha-1, --e-1,
-               --r-l a v Surface --sk-1), takže se druhou třídou nic
-               nezískalo. -->
-          <div class="q-ucet">
-            <button class="q-ucet-spoust" type="button" data-otevre="#nast-ucet-nabidka"
-                    aria-haspopup="menu" aria-expanded="false">
-              <span class="q-ucet-text">
-                <b data-p="ucetJmeno"></b>
-                <span class="q-ucet-mail" data-p="ucetMail">not signed in</span>
-              </span>
-              <span class="q-avatar q-ucet-podobizna" data-p="ucetIni" aria-hidden="true">D</span>
-            </button>
-            <div id="nast-ucet-nabidka" class="q-nabidka q-ucet-nabidka" data-vrstva="nabidka" hidden>
-              <button class="q-nabidka-polozka" type="button" data-akce="otevriLidi">People</button>
-              <button class="q-nabidka-polozka" type="button" data-go="prihlaseni">Profile</button>
-              <button class="q-nabidka-polozka" type="button" data-akce="otevriSync">Sync</button>
-              <hr class="q-delitko">
-              <button class="q-nabidka-polozka q-ucet-odhlasit" type="button" data-go="prihlaseni">Sign out</button>
-            </div>
-          </div>
-
-          <div class="list tight mt2">
-            <!-- Šest přepínačů, tedy MUI Switch. Stav a zápis drží jediná
-                 cesta v 50-system.js, podržení skinu vrací pod systém. -->
+          <div class="list tight">
+            <!-- Tři přepínače, tedy MUI Switch. Stav a zápis drží jediná
+                 cesta v 50-system.js, podržení skinu vrací pod systém.
+                 Zařízení má vlastní seznam se stejnou cestou. -->
             <!-- PRAMEN SKINU JE TLAČÍTKO, druhá vlna (Kokonut UI
                  switch-button.tsx 1.0.0, přeneseno do knihovna.css jako
                  q-btn.skin). Do téhle vlny to byl rytý popisek s třídou
@@ -709,6 +688,83 @@
               <button class="q-vypinac" role="switch" aria-checked="true"
                       data-akce="packa" data-klic="svetlo" data-napoveda="Highlights follow the tilt of the device" aria-label="Moving light"></button>
             </div>
+            <!-- D12: neumorfismus je pevny zaklad; druhy vzhled je Liquid
+                 Glass. Stara ulozena hodnota plochy ho nevypina, protoze
+                 tim drive zmizelo plne rozlozeni a selektory LG. Den a noc
+                 zustavaji volitelne; prepinac ridi pouze klic liquid. Sklo
+                 plati pro ovladani a navigaci, ne pro obsah karty. -->
+            <div class="row packa">
+              <span class="k" data-p="povrchKuz">Liquid Glass</span>
+              <button class="q-vypinac" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Liquid Glass"></button>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer q-harmonika" id="nast-pristroj">
+        <button class="uchop q-harmonika-hlava" aria-controls="nast-pristroj-obsah">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/></svg>
+          <span class="nm" id="nast-pristroj-nm" data-p="pristrojPopis">Device, not signed in</span>
+          <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
+        </button>
+        <div class="obsah q-harmonika-telo" id="nast-pristroj-obsah" role="region" aria-labelledby="nast-pristroj-nm">
+          <div class="vnitrek">
+
+          <!-- ÚČET, druhá vlna (Kokonut UI user-account-menu.tsx,
+               přeneseno do kokonut.css a kokonut.js jako q-ucet;
+               nabídku otevírá soucastky.js přes data-otevre).
+
+               Kdo sedí u přístroje a pod kterým účtem se píše do
+               databáze, se do téhle vlny dalo z Nastavení přečíst jedině
+               tak, že se otevřela harmonika People (rádio se třemi
+               jmény) a k tomu obrazovka Sign in (adresa účtu). Dvě místa
+               pro jednu otázku. Účet je odpověď na první pohled a cesty
+               k oběma místům má v nabídce pod sebou.
+
+               Prstenec kolem podobizny je outline 2 body, ne stín:
+               elevace.js počítá recepty stínů a Surface má strop 2.
+               Jméno, adresu a iniciálu píše 50-system.js.
+
+               TŘÍDA q-karta SE NA SPOUŠŤ NEDÁVÁ, ačkoli ji plán zmiňuje:
+               .q-karta je v knihovna.css svislý sloupec (hlava, tělo,
+               pata) a se spouští, která je vodorovný řádek text plus
+               podobizna, se pohádaly. Naměřeno na 402: jméno a adresa
+               stály nad podobiznou na střed, karta 370 na 108 bodů
+               místo 370 na 60. Plochu, stín a rádius si spouští nese
+               sama (kokonut.css, .q-ucet-spoust: --plocha-1, --e-1,
+               --r-l a v Surface --sk-1), takže se druhou třídou nic
+               nezískalo.
+
+               ÚČET ZŮSTAL TADY, KDE BYL. Nedává se do harmoniky
+               Appearance: to, pod jakým účtem se píše, není vzhled
+               plochy. Kdyby se přesunul do Appearance, kreslil by se
+               nad třemi přepínači a nebyl by k účtu blíž než k nim,
+               protože celá jeho nabídka (People, Sync, Sign out) míří na
+               to, co je mimo tuto obrazovku. -->
+          <div class="q-ucet">
+            <button class="q-ucet-spoust" type="button" data-otevre="#nast-ucet-nabidka"
+                    aria-haspopup="menu" aria-expanded="false">
+              <span class="q-ucet-text">
+                <b data-p="ucetJmeno"></b>
+                <span class="q-ucet-mail" data-p="ucetMail">not signed in</span>
+              </span>
+              <span class="q-avatar q-ucet-podobizna" data-p="ucetIni" aria-hidden="true">D</span>
+            </button>
+            <div id="nast-ucet-nabidka" class="q-nabidka q-ucet-nabidka" data-vrstva="nabidka" hidden>
+              <button class="q-nabidka-polozka" type="button" data-akce="otevriLidi">People</button>
+              <button class="q-nabidka-polozka" type="button" data-go="prihlaseni">Profile</button>
+              <button class="q-nabidka-polozka" type="button" data-akce="otevriSync">Sync</button>
+              <hr class="q-delitko">
+              <button class="q-nabidka-polozka q-ucet-odhlasit" type="button" data-go="prihlaseni">Sign out</button>
+            </div>
+          </div>
+
+          <div class="list tight mt2">
+            <!-- Tři přepínače, tedy MUI Switch, a haptika čtvrtá, jen kde
+                 přístroj umí. Stav a zápis drží jediná cesta v 50-system.js,
+                 stejná jako v harmonice Appearance. -->
             <div class="row packa">
               <span class="k">Interface sounds</span>
               <button class="q-vypinac" role="switch" aria-checked="false"
@@ -733,16 +789,6 @@
               <span class="k">Haptics</span>
               <button class="q-vypinac" role="switch" aria-checked="true"
                       data-akce="packa" data-klic="haptika" data-napoveda="The device taps back under the finger. On by default, and every tap answers. Sound has its own switch" aria-label="Haptics"></button>
-            </div>
-            <!-- D12: neumorfismus je pevny zaklad; druhy vzhled je Liquid
-                 Glass. Stara ulozena hodnota plochy ho nevypina, protoze
-                 tim drive zmizelo plne rozlozeni a selektory LG. Den a noc
-                 zustavaji volitelne; prepinac ridi pouze klic liquid. Sklo
-                 plati pro ovladani a navigaci, ne pro obsah karty. -->
-            <div class="row packa">
-              <span class="k" data-p="povrchKuz">Liquid Glass</span>
-              <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="liquid" data-napoveda="Glass on the controls and navigation, the content stays the same" aria-label="Liquid Glass"></button>
             </div>
             <div class="row packa">
               <span class="k">Cover the app at every open</span>

@@ -2925,7 +2925,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="telo"><span class="jmeno">' + esc(titulek) + '</span>' +
       '<textarea class="psaci mt1" rows="3" aria-label="' + esc(titulek) + '">' +
       esc(hodnota || '') + '</textarea></span>' +
-      '<span class="akce"><button class="q-btn plny akcent" type="button"' +
+      /* ULOZIT JE VEDLEJSI AKCE RANKU, NE PREFERRED CHOICE OBRAZOVKY.
+         Dřív tady bylo `q-btn plny akcent`, tedy ta výrazná varianta,
+         kterou brána prominence čte jako výrazné tlačítko
+         (preview/apple-gate-prominence.cjs:71) a kterou HIG popisuje
+         slovy "Keep the number of prominent buttons to one or two per
+         view". Řádkový Uložit ale není volba člověka mezi akcemi
+         obrazovky, je to potvrzení právě otevřeného políčka, vedle
+         Zrušit. Proto je tichý, stejně jako Zrušit na řádku 2930:
+         `.q-btn.tichy` (preview/knihovna.css:472-476) má neutrální
+         plochu `--plocha-2`, zatímco výrazný `.q-btn.plny.akcent`
+         (:410, :436) si bere vlastní výplň `--akcent`. */
+      '<span class="akce"><button class="q-btn tichy" type="button"' +
       ' data-akce="editorUloz">Save</button> ' +
       '<button class="q-btn tichy" type="button" data-akce="editorZrus">Cancel</button></span>';
     var vstup = radek.querySelector('textarea');

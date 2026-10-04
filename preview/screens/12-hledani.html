@@ -42,6 +42,16 @@
      doktrína ho do BOKU řadí i proto, že v ČELE smí stát právě jeden
      hlavní seznam.
 
+     ROZSAH STOJÍ MEZI POLEM A NÁLEZY, NE V BOKU. Řada štítků je ovládč,
+     ne poznámka, a ovládč patří k tomu, čím řídí. Rozcestník v BOKU
+     zůstává, protože odpovídá na jinou otázku: on říká, KOLIK toho je po
+     druzích a kde se to dá otevřít, tady se hledá. Širší rozsah je
+     výchozí a zužuje se teprve tehdy, když je čím, takže štítky vyjíždějí
+     ve chvíli, kdy má která skupina co ukázat. Apple to vyžaduje výslovně:
+     "Clearly display the current scope of a search" (searching.json,
+     primaryContentSections/0/content/7), a scope bar přesně v místě, kde
+     jsou výsledky, je jeho vlastní příklad.
+
      Řádek v CLIENTS ukazuje součet za klienta, tedy počet zakázek.
      Odpracované hodiny z něj odešly s evidencí hodin, cenu neopisuje, ta
      už stojí o kus výš u zakázky.
@@ -180,6 +190,12 @@
      byl opis nadpisu pod ním. Pravidlo musí přebít display: flex
      z .q-seznam, proto je psané na obě třídy. */
   .s-hledani [data-p="rozcestnik"]:empty { display: none; }
+
+  /* Řada štítků rozsahu nad nálezy. Bez nálezů není co zužovat, takže
+     prázdný slot zhasne celý, stejně jako rozcestník v BOKU o kus níž.
+     Pravidlo musí přebít display: flex z .q-filtry, proto je psané na
+     obě třídy. */
+  .s-hledani [data-p="hledaniRozsah"]:empty { display: none; }
 </style>
 <style>
   /* Dvě ikony v jedné buňce, viz komentář u značky. Mřížka místo
@@ -281,6 +297,42 @@
             <kbd class="q-klavesa">Enter</kbd><span>to open</span>
             <kbd class="q-klavesa">Esc</kbd><span>to close</span>
           </div>
+        </div>
+
+        <!-- ROZSAH HLEDÁNÍ JAKO ŘADA ŠTÍTKŮ (q-filtry, knihovna.css,
+             oddíl FILTRY, vzorník 83; MUI Chip 9.3.1 v přepínacím režimu
+             nad Radix ToggleGroup 1.1.19, jeden výběr). Táž rodina jako
+             filtr fází na Zakázkách a filtr nálezů na Radaru: štítek
+             vysoký 44 bodů, jeden výběr, zapnutý nese tečku a akcent.
+
+             PROČ NAD VÝSLEDKY. Scope bar patří do místa, kde jsou
+             výsledky, a to doslova píše Apple (search-fields.json,
+             primaryContentSections/0/content/8): "you can include a scope
+             bar in the search results content area". Rozcestník v BOKU
+             zůstává a neduplikuje se: ten říká, KOLIK toho je po
+             druzích, a vede k celé kartě.
+
+             STAV SI DRŽÍ MODUL, NE ZNAČKA. data-prepinac="jeden" dává
+             šipkám chůzi a Enteru potvrzení, ale stav přepisuje
+             kresliHledani() v 30-zapis.js při každém překreslení, aby
+             přežil další písmeno v poli. Bez toho by štítky hlásaly jiné
+             jméno než to, co filtr opravdu ukazuje.
+
+             Přístupný název řady je "Search scope" z aria-label,
+             přístupný název každého štítku je jeho viditelný text
+             ("All 2", "Jobs 1"). Nic skrytého v tlačítku není. -->
+        <div class="q-filtry mt3" data-p="hledaniRozsah" data-prepinac="jeden"
+             data-putovni="vodorovne" data-putovni-prvek=".q-chip.klik"
+             aria-label="Search scope">
+          <button class="q-chip klik akcent" type="button" role="radio"
+                  data-akce="rozsah" data-skupina=""
+                  aria-checked="true" aria-pressed="true"><i class="tecka"></i>All 2</button>
+          <button class="q-chip klik" type="button" role="radio"
+                  data-akce="rozsah" data-skupina="Jobs"
+                  aria-checked="false" aria-pressed="false">Jobs 1</button>
+          <button class="q-chip klik" type="button" role="radio"
+                  data-akce="rozsah" data-skupina="Capture"
+                  aria-checked="false" aria-pressed="false">Capture 1</button>
         </div>
 
         <div data-p="nalezy">

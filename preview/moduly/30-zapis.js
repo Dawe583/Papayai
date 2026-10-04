@@ -219,11 +219,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nic se nenašlo a začínat se nemá čím, tak tam stojí dvanáct
       sinusových cest v jednom tónu, tedy plocha bez obsahu. Rozměr je
       v bodech (240 na 96 z viewBoxu), takže se na telefonu a na stole
-      nakreslí stejně velká. */
-  function prazdnoKresba(nadpis, veta) {
+      nakreslí stejně velká.
+
+      AKCE JE PARAMETR, JAKO U prazdno() VÝŠ. Prázdný stav, u kterého
+      není co nabídnout, ji vynechá a brána prázdno má na čisté stavy
+      výslovně zapsané; stav, který má kam jít, ji musí nést.
+
+      ODKUD JE TA VĚTA. Apple, writing, /primaryContentSections/0/content/18:
+      "Provide clear next steps on any blank screens." a tytéž
+      /content/18/inlineContent/1/text: "An empty screen can be daunting if
+      it isn't obvious what to do next, so guide people on actions they
+      can take, and give them a button or link to do so if possible."
+      Slovo "if possible" tu neplatí: co nabídnout tady existuje, drážka
+      je plná neznámého slova. */
+  function prazdnoKresba(nadpis, veta, akce) {
     return '<div class="prazdno">' +
       '<svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96" viewBox="-120 -48 240 96"></svg>' +
-      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 
   function zapisPodle(id) {
@@ -1035,6 +1047,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // tedy vazba a příznak u každého dotčeného zápisu, protože zápis
   // mohl mít vazbu z dřívějška a zaradVse() ji přepíše návrhem.
   //
+  // VYSLEDEK UNDO SE JMENUJE (Apple, undo-and-redo,
+  // /primaryContentSections/0/content/4): "Sometimes, the most recent
+  // action that people want to undo affects content or an area that's
+  // no longer visible. In cases like this, it's crucial to highlight
+  // the result of each undo and redo to keep people from thinking
+  // that the action had no effect". Oznaceni Undo, ktere je v
+  // q-toast, tuhle vetu neprevezme, takze po vraceni jmenuje zapis
+  // primo rekni(). Za jeden zapis se jmenuje, protoze jeden zapis je
+  // jediny, koho se veta tyka; za hromadne Confirm all zustava
+  // veta o miste, kam se veci vratily, protoze jednoho jmena tam
+  // neni a vymyslet si ho by byla hodnota, kterou v zaznamu neni.
+  // Prazdny text se nikdy nevypisuje: zapis bez textu vraci vetu
+  // beze jmena, ne prazdnou mezeru.
+  //
   // Doba je MUI Snackbar autoHideDuration: 6000 ms u zprávy s akcí,
   // tedy dvojnásobek proti krátkému sdělení. Za šest vteřin se dá
   // přečíst, kolik se toho zařadilo, a rozmyslet si to; delší oznámení
@@ -1053,6 +1079,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Stav před posledním hromadným zařazením. Prázdno znamená, že není
   // co vracet.
   var vratit = null;
+
+  /** Za jeden zapis jeho vlastni text, jinak veta o miste. Text se
+      bere z realneho zaznamu (w.text), ne sklada z id: id by
+      odecitac precetl jako cislo a nikdo by se pod nim nic nedoznal.
+      Nazev jde do hlasky cely, stejne jako v radku hromadky
+      (polozkaZapisu, esc(w.text)); nezkracuje se. */
+  function vetaVratit(byly) {
+    if (byly.length !== 1) return 'Back in Inbox';
+    var nazev = String(byly[0].nazev || '').trim();
+    if (!nazev) return 'Back in Inbox';
+    return 'Note ' + nazev + ' back in Inbox';
+  }
 
   function schovejOznam(el) {
     var x = p(el, 'toast');
@@ -1083,7 +1121,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Zpět. Vrátí zápisy do hromádky přesně do stavu, ve kterém byly,
-      a řekne to i nahlas: oznámení je pro oči, rekni() pro odečítač. */
+      a řekne to i nahlas: oznámení je pro oči, rekni() pro odečítač.
+      Veti je pojmenovany vysledek, ne jen misto, kam se veci vratily,
+      viz vetaVratit vyse a Apple undo-and-redo
+      /primaryContentSections/0/content/4. */
   function vratHromadne(el) {
     var byly = vratit;
     schovejOznam(el);
@@ -1099,7 +1140,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       });
     });
     Z.cvak('kov');
-    rekni('Back in Inbox');
+    rekni(vetaVratit(byly));
   }
 
   /** Úkony odkryté přejezdem doleva (q-svih).
@@ -1129,7 +1170,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!w) return;
     // Stav před úkonem se schová dřív, než se zapíše: Undo vrací
     // přesně to, co bylo, ne to, co si modul pamatuje ze zobrazení.
-    var stav = [{ id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno }];
+    // Nazev nejde do zapisu zpetky, ale jde do hlasky po Undu, aby
+    // veta rekla, KTERY zapis se vratil, viz vetaVratit.
+    var stav = [{ id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno, nazev: w.text }];
     var a = A();
     function proved() {
       Z.cvak('kov');
@@ -1167,7 +1210,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var slepych = ceka.filter(function (w) { return !w.navrh; }).length;
     var ids = ceka.map(function (w) { return w.id; });
     var stav = ceka.map(function (w) {
-      return { id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno };
+      return { id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno, nazev: w.text };
     });
     function proved() {
       Z.cvak('cedule');
@@ -1591,8 +1634,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return poradi.map(function (jm) { return { nazev: jm, polozky: mapa[jm] }; });
   }
 
-  function kodNalezu(nalezy) {
-    return poSkupinach(nalezy).map(function (s) {
+  function kodNalezu(skupiny) {
+    return skupiny.map(function (s) {
       var vidno = s.polozky.slice(0, VE_SKUPINE);
       var zbyva = s.polozky.length - vidno.length;
       // JEDNA SKUPINA, JEDNA KARTA. Do 20. srpna tu stál lepivý nadpis
@@ -1795,6 +1838,83 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }).join('') + '</div>';
   }
 
+  /** PATNÁCT SKUPIN, JEDEN SLOVNÍK. Seznam, který prochází hledej(), a
+      výpis "In the data" v BOKU jsou dva zápisy téže věci: jméno skupiny
+      a její počet. Kdyby měl každý svůj, rozešly by se, štítek rozsahu
+      by ukázal skupinu, jejíž počet bok neuvádí, a věta o dosahu
+      hledání by lhala proti seznamu vedle. Zdrojem pravdy je hledej()
+      v datech, kde každá kolekce nese skupina; sem se opisuje jeho
+      pořadí, protože pořadí skupin je pořadí, v jakém se data prohledávají,
+      tedy pořadí, jak člověk hledá. */
+  var SKUPINY_HLEDANI = [
+    ['Jobs', 'zakazky'], ['Clients', 'klienti'], ['Capture', 'zapisy'],
+    ['Decisions', 'rozhodnuti'], ['Proposals', 'nabidky'],
+    ['Invoices', 'platby'], ['Tasks', 'ukoly'], ['Promises', 'sliby'],
+    ['Contacts', 'kontakty'], ['Costs', 'naklady'],
+    ['Subscriptions', 'predplatne'], ['Contracts', 'smlouvy'],
+    ['Orders', 'objednavky'], ['Assets', 'majetek'], ['Trips', 'cesty']
+  ];
+
+  /** ROZSAH HLEDÁNÍ: ŘADA ŠTÍTKŮ NAD NÁLEZY.
+
+      Citace, obě z Appleho vlastních dat. searching.json, oddíl
+      primaryContentSections/0/content/7: "Clearly display the current
+      scope of a search." search-fields.json,
+      primaryContentSections/0/content/8: "For example, you can include a
+      scope bar in the search results content area to help people quickly
+      and easily filter search results."
+
+      Řada je q-filtry z knihovny, stejná jako na Zakázkách, na Radaru a
+      v Automatizaci: štítek vysoký 44 bodů, jeden výběr, stav v obou
+      atributech, které radiogroup čte. Nová třída ani nový skript nebyly
+      potřeba, a jméno štítku je jeho přístupný název, protože nic jiného
+      v tlačítku není schováno.
+
+      ALL JE PRVNÍ A SKUPINA SE PŘIDÁ, AŽ MÁ CO UKÁZAT. Patnáct skupin
+      už stojí v BOKU ve výpisu "In the data", kde se čte jako počet
+      v datech. Tady by patnáct štítků tlačilo výsledky dolů a většina by
+      byla prázdná. Širší rozsah je výchozí a zužuje se teprve když je
+      čím, což je i slovo Apple: "Default to a broader scope and let
+      people refine it as they need."
+
+      POČET JE V ŠTÍTKU. Bez něj je řada jen seznam názvů a nepoznáš,
+      že v zakázkách je nálezů víc než v zápisech.
+
+      JMÉNO SKUPINY JDE Z NÁLEZŮ, NE Z LITERÁLU. Zdrojem jsou položky,
+      které vrátilo hledej(); protáhnou se SKUPINAMI_HLEDANI, aby se v
+      řadě neobjevilo jméno, kterému neodpovídá řádek v BOKU.
+
+      NAD JEDNOU SKUPINOU SE NEKRESLÍ, stejně jako rozcestník v BOKU.
+      Štítek All sám o sobě není volba, je to opis stavu, a stav se
+      říká i slovy na kartách. Zúžit na jedinou skupinu, která tam je,
+      není co.
+
+      ALL NESE PRÁZDNÝ KLÍČ, NE JMÉNO. Klíč skupiny musí být jméno,
+      kterému odpovídá řádek v BOKU, a All mezi jmény nepatří. Kdyby
+      neslo "All", zapsalo by se do stavu skupina, kterou hledej()
+      nevrací, a hned by se zase zahodila. */
+  function kodRozsahu(skupiny, rozsah) {
+    if (skupiny.length < 2) return '';
+    var pocet = {};
+    skupiny.forEach(function (s) { pocet[s.nazev] = s.polozky.length; });
+    function stitek(id, jm, n, zap) {
+      return '<button class="q-chip klik' + (zap ? ' akcent' : '') +
+        '" type="button" role="radio" data-akce="rozsah"' +
+        ' data-skupina="' + esc(id) + '"' +
+        ' aria-checked="' + (zap ? 'true' : 'false') + '"' +
+        ' aria-pressed="' + (zap ? 'true' : 'false') + '">' +
+        (zap ? '<i class="tecka"></i>' : '') + esc(jm) + ' ' + n + '</button>';
+    }
+    var celkem = skupiny.reduce(function (a, s) { return a + s.polozky.length; }, 0);
+    var rad = [stitek('', 'All', celkem, !rozsah)];
+    SKUPINY_HLEDANI.forEach(function (x) {
+      var n = pocet[x[0]];
+      if (n === undefined) return;
+      rad.push(stitek(x[0], x[0], n, rozsah === x[0]));
+    });
+    return rad.join('');
+  }
+
   /** Co je v datech, do BOKU. Odpovídá na otázku, kterou prázdný výpis
       neumí: nenašlo se nic proto, že tam nic není, nebo proto, že se
       hledá špatně? Jsou to počty celku, ne počty nálezů; nálezy počítá
@@ -1812,16 +1932,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       druh záznamu prohledal a v datech žádný není. */
   function kodKorpusu() {
     var d = D.db;
-    return [
-      ['Jobs', d.zakazky], ['Clients', d.klienti], ['Capture', d.zapisy],
-      ['Decisions', d.rozhodnuti], ['Proposals', d.nabidky],
-      ['Invoices', d.platby], ['Tasks', d.ukoly], ['Promises', d.sliby],
-      ['Contacts', d.kontakty], ['Costs', d.naklady],
-      ['Subscriptions', d.predplatne], ['Contracts', d.smlouvy],
-      ['Orders', d.objednavky], ['Assets', d.majetek], ['Trips', d.cesty]
-    ].map(function (x) {
+    return SKUPINY_HLEDANI.map(function (x) {
       return '<div class="row"><span class="k">' + x[0] + '</span>' +
-        '<span class="v tab">' + ((x[1] || []).length) + '</span></div>';
+        '<span class="v tab">' + ((d[x[1]] || []).length) + '</span></div>';
     }).join('');
   }
 
@@ -1840,6 +1953,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var dotaz = pole ? pole.value.trim() : '';
     naseptavacStav(el);
     var nalezy = (dotaz ? D.hledej(dotaz) : posledniZakazky()).map(opravZdroj);
+    // Skupiny se počítají jednou a kreslí se z nich trojí podoba téhož
+    // seznamu: karty nad deskou, štítky rozsahu a rozcestník v BOKU.
+    // Rozdíl mezi nimi je jen ten, kdo je zobrazí.
+    var skupiny = poSkupinach(nalezy);
+
+    // Zvolený rozsah žije na obrazovce, ne v posledním výsledku, takže
+    // přežije každé další písmeno v poli. Když v novém dotazu v té skupině
+    // nic není, rozsah se vrací na All: stisknutý štítek, který nic
+    // nezužuje, by byl ovládč, který lže. Stejně to dělá filtr nálezů na
+    // Radaru, kde mizí, jakmile jím nic neprojde.
+    var rozsah = (el.dataset.hledaniRozsah || '');
+    if (rozsah && !skupiny.some(function (s) { return s.nazev === rozsah; })) {
+      rozsah = '';
+      delete el.dataset.hledaniRozsah;
+    }
+    var ukazane = rozsah
+      ? skupiny.filter(function (s) { return s.nazev === rozsah; })
+      : skupiny;
     // Bez dotazu se příkazy nenabízejí. Prázdná drážka ukazuje poslední
     // zakázky, tedy kde jsem, a vysypat pod to celou desku úkonů by z ní
     // udělalo druhé Actions. Příkaz je odpověď na napsané slovo.
@@ -1851,8 +1982,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var panel = slozeni(p(el, 'prikazy'), kodPrikazu(prik));
     if (panel) panel.hidden = !prik.length;
 
+    // Štítky rozsahu stojí nad nálezy, protože ovládají to, co je pod
+    // nimi. Bez nálezů není co zužovat, takže slot zůstane prázdný a
+    // pravidlo [data-p="hledaniRozsah"]:empty ve fragmentu ho schová.
+    slozeni(p(el, 'hledaniRozsah'), kodRozsahu(skupiny, rozsah));
+
     var kod = '';
-    if (nalezy.length) kod += kodNalezu(nalezy);
+    if (nalezy.length) kod += kodNalezu(ukazane);
     else if (dotaz) {
       // Když nad tím stojí příkaz, není pravda, že k dotazu nic není.
       // Něco tu je, jen se to nedá najít v datech, a to je jiná věta.
@@ -1860,9 +1996,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Do vlny 16 tu stálo pět kolekcí a hledej() jich od té vlny umí
       // patnáct (mezera M18); slíbený dosah menší než skutečný nechá
       // člověka hledat fakturu nebo úkol jinde, i když by je našel tady.
+      // Vymazat dotaz je jediný krok, který je tady pravdivý: hledání
+      // pokrývá všech patnáct druzí, takže nehledá se špatně, jen se
+      // hledá cizí slovo. Vzor akce je stejný jako "Nobody matches" na
+      // Klientech (40-obchod.js:1632, filtrVypni), stejná sazba
+      // q-btn tichy a stejný obal center mt3 (40-obchod.js:419).
+      var akceVypni = '<div class="center mt3">' +
+        '<button class="q-btn tichy" type="button" data-akce="dotazVypni">' +
+        'Clear search</button></div>';
       kod += prazdnoKresba(prik.length ? 'Nothing in the data' : 'No hit for that',
         'Search covers all fifteen kinds of record, from jobs and clients ' +
-        'to invoices, tasks and contracts. Try a shorter word or a job number.');
+        'to invoices, tasks and contracts. Try a shorter word or a job number.',
+        akceVypni);
+
     } else {
       kod += prazdno('Nothing to search yet',
         'Add a job or record a note. Then search covers all of it at once.',
@@ -1875,7 +2021,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // v něm počítají řádky místo toho, aby se vypisovaly. Příkazy do něj
     // nejdou: příkaz něco udělá, nález někam vede, a rozcestník je
     // o tom, kde nálezy leží.
-    slozeni(p(el, 'rozcestnik'), kodRozcestniku(poSkupinach(nalezy)));
+    slozeni(p(el, 'rozcestnik'), kodRozcestniku(ukazane));
     slozeni(p(el, 'hledaniKorpus'), kodKorpusu());
 
     // Údaj pod názvem příkazu a ztlumení nemožného úkonu počítá modul
@@ -1923,6 +2069,39 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       el.addEventListener('click', function (e) {
         if (e.target.closest('[data-akce="chybi"]')) {
           rekni('That screen is not here yet');
+          return;
+        }
+        // Prázdný nález nabízí vymazání dotazu. Pole se vyprázdní,
+        // překreslí se a kurzor se do něj vrátí, protože člověk po
+        // vymazání chce psát dál, ne hledat znovu tlačítkem. Rozsah
+        // jde na All, aby se zpět nevrátil stisknutý štítek na skupinu,
+        // která v prázdné desce není (kresliHledani to stejně srovnává).
+        // Věta se řekne nahlas: je to změna stavu obrazovky, ne jen
+        // její překreslení. Tlačítko je normální <button>, takže je na
+        // něm tabulátor a Enter i mezerník ho stisknou samy.
+        var v = e.target.closest('[data-akce="dotazVypni"]');
+        if (v) {
+          var ps = poleDotazu(el);
+          if (!ps) return;
+          ps.value = '';
+          delete el.dataset.hledaniRozsah;
+          Z.cvak('kov');
+          projev();
+          try { ps.focus(); } catch (x) {}
+          rekni('Search cleared');
+          return;
+        }
+        // Štítek rozsahu zužuje výpis na jednu skupinu. Opětovné ťuknutí
+        // na zapnutý štítek vrací All, stejně jako filtr nálezů na Radaru:
+        // zapnutý přepínač, který nejde vypnout, je past. Změna jen
+        // překreslí, nic se nezapisuje, proto projev() a ne zmen().
+        var r = e.target.closest('[data-akce="rozsah"]');
+        if (r) {
+          var nova = r.dataset.skupina || '';
+          if ((el.dataset.hledaniRozsah || '') === nova) nova = '';
+          el.dataset.hledaniRozsah = nova;
+          Z.cvak('kov');
+          projev();
           return;
         }
         // Rozcestník přiveze skupinu k horní hraně plochy, tedy celou

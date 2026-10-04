@@ -133,6 +133,25 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     x.classList.remove('odchazi');
     x.hidden = true;
   }
+  /** Odhlaseni vyprrazdni stoh, casovace a oznameni. Stejny krok bezi
+      pri prihlaseni jineho uctu, takze Undo z cehoz uctu nesmije prezit
+      do dalsiho. Hleda se host bez omezeni na .view.on, protoze po
+      odhlaseni uz obrazovka zakazek neni ta viditelna a oznameni by se
+      jinak vratilo az s dalsim prechodem. */
+  function vyprazdniVratit() {
+    vratitZakazky.length = 0;
+    clearTimeout(casovacOznamu);
+    clearTimeout(casovacUklidu);
+    var x = document.querySelector('[data-p="toastSmaz"]');
+    if (!x) return;
+    x.classList.remove('odchazi');
+    x.hidden = true;
+  }
+
+  if (window.Etalon.ucet && window.Etalon.ucet.priRelaci) {
+    window.Etalon.ucet.priRelaci(vyprazdniVratit);
+  }
+
 
   /** Oznámení s cestou zpátky na obrazovce, na kterou se člověk právě
       vrátil. Změna hidden spouští příchod znovu, protože se mění
@@ -1586,15 +1605,56 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // stojí ve fragmentu obrazovky mimo plochu, tady je jen jeho chování.
   // ============================================================
 
+  /* POTVRZENÍ JE VRSTVA (preview/soucastky.js, vrstva() ve stohu vrstev,
+     :380 a :226). Dřív si ho tenhle modul otevíral a zavíral sám, dvěma
+     přiřazeními k hidden, a Escape o něm nevěděl vůbec: jediný posluchač
+     Escape v appce je app.js:2264 a ten zavírá vysunutou plochu, jinak
+     krok zpět. Stisk při otevřeném potvrzení tedy neudělal nic s dialogem
+     a místo toho odvedl člověka zpět do seznamu, kde dialog zůstal ležet
+     (naměřeno v bráně ui02-ack: hidden false, obrazovka zakazky).
+     Vrchol stohu v soucastky.js poslouchá Escape v zachytávací fázi a
+     událost zastaví, takže k posluchači v app.js vůbec nedojde a krok zpět
+     se nestane. Jedno stisknutí, jedno zavření.
+
+     MIMO: FALSE JE ZÁMĚR. Dialog, který maže, se neuzavírá ťuknutím
+     vedle: člověk mířil na řádek pod závěsem, ne na zrušení cizího úkonu.
+     Tlačítko Cancel, držení na mazání a teď Escape, to jsou tři cesty ven.
+
+     PAST NA ZAOSTŘENÍ přijde z téže rodiny: Tab se v dialogu točí a
+     zaostření se po zavření vrátí na tlačítko, které dialog otevřelo. */
+  var potvrzeniVrstvy = new WeakMap();
+
+  function vrstvaPotvrzeni(z) {
+    var uz = potvrzeniVrstvy.get(z);
+    if (uz !== undefined) return uz;
+    var K = window.Etalon && window.Etalon.soucastky;
+    // Bez soucastky.js (brány nad zdroji) dialog funguje dál, jen bez
+    // Escape a bez pasti, tedy přesně jako před touto opravou.
+    uz = (K && typeof K.vrstva === 'function') ? K.vrstva(z, { mimo: false }) : null;
+    potvrzeniVrstvy.set(z, uz);
+    return uz;
+  }
+
   function zavriSmazani(el) {
     var z = el.querySelector('[data-p="potvrzeni"]');
     if (!z || z.hidden) return;
+    var v = vrstvaPotvrzeni(z);
+    if (v) v.zavri('ruc');
+    // Závěs se schová hned: .q-dialog-zaves nemá v knihovna.css žádný
+    // přechod, takže vrstva má dobu odchodu nulu a stejně to dělal
+    // dialog na zakázce před vrstvou.
     z.hidden = true;
   }
 
   function otevriSmazani(el) {
     var z = el.querySelector('[data-p="potvrzeni"]');
     if (!z) return false;
+    var v = vrstvaPotvrzeni(z);
+    if (v) {
+      v.otevri();
+      Z.cvak('mechanika');
+      return true;
+    }
     z.hidden = false;
     Z.cvak('mechanika');
     // Zaostření patří do dialogu, jinak by klávesnice zůstala stát na
@@ -1741,9 +1801,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(p(el, 'workBlokery'), kodWorkBlokeru(z));
 
       // Potvrzení smazání se při každém vstupu zavře. Otevřený dialog
-      // je rozdělaný úkon, ne stav zakázky.
+      // je rozdělaný úkon, ne stav zakázky. Vrcholu stohu vrstev se řekne
+      // o zavření tady, aby o dialogu nezapomněl dřív, než ho znovu potká
+      // další Escape.
       var potvrzeni = el.querySelector('[data-p="potvrzeni"]');
-      if (potvrzeni) potvrzeni.hidden = true;
+      if (potvrzeni) {
+        var vPot = vrstvaPotvrzeni(potvrzeni);
+        if (vPot) vPot.zavri('kresli');
+        potvrzeni.hidden = true;
+      }
     }
   };
 

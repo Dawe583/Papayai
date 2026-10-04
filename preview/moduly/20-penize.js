@@ -3254,11 +3254,19 @@ window.Etalon = window.Etalon || {};
   // action accidentally." Výdaj je ten příklad s e-mailem, a na ten
   // věta zní alert NE, ne Undo.
   //
-  // PROČ U KLIENTA NE, A PROČ SE TO NEMĚNÍ. Smazání klienta maže
-  // vazby, které se nedají dopočítat, protože po smazání zůstane
-  // jen prázdné pole (40-obchod.js, provedSmazani). To je "uncommon
-  // destructive action that they can't undo", a na ten patří alert,
-  // který v repu je, ne Undo. Tady se na to nesahá.
+  // PROC U KLIENTA ANO A PTANI ZUSTAVA. Tato poznamka kdysi psala, ze
+  // Undo u klienta byt nema, protoze "smazani klienta maze vazby,
+  // ktere se nedaji dopocitat". To tvrzeni neplatilo: provedSmazani
+  // v 40-obchod.js maze jednu kartu a u cizich zaznamu jen vyprrazdni
+  // pole klient, takze vycet dotcenych id je znamy pred zapisem a
+  // smazani je vratne. Klient ma od kroku 5 planu stejny vzor jako
+  // vydaj, hromadku vratitKlienty a hlasku ze stohu.
+  //
+  // JEDNO ROZDILNE ZUSTAVA, A TO JE PTANI. Vydaj je jeden krizek u
+  // jednoho radku, kde se ptat nema. Karta klienta drzi cizi jmeno
+  // a visi na ni cizi zakazky a nabidky, takze se pta dal presne
+  // jako predtim: Undo pribyl vedle plochy, ne misto ni. Viz blok
+  // ZPET NA KARTU KLIENTA v 40-obchod.js.
   //
   // PROČ HROMÁDKA A NE JEDNO POLE. Záznamy, které Undo schovává, leží
   // na hromádce, stejně jako vratitZakazky u zakázky (10-cas.js
@@ -3302,6 +3310,7 @@ window.Etalon = window.Etalon || {};
   var OZNAM_VIDET = 8000;
   var vratitNaklady = [];
   var casovacVratit = null;
+  var idVratit = null;
 
   /** Hluboká kopie záznamu, z téhož důvodu jako u zakázky: zmen()
       zahazuje ten objekt, který byl v datech. Záznamy jsou prosté
@@ -3321,10 +3330,25 @@ window.Etalon = window.Etalon || {};
     casovacVratit = setTimeout(function () { vratitNaklady.length = 0; }, OZNAM_VIDET);
   }
 
+  /** Odhlaseni vyprrazdni stoh, casovac i hlasku se stohu. Bez toho by
+      Undo z odhlaseneho uctu zapsal naklad cizi, protoze naklady lezi
+      v datech, ktere po novem prihlaseni patri jinemu uctu. */
+  function vyprazdniVratit() {
+    vratitNaklady.length = 0;
+    clearTimeout(casovacVratit);
+    var p = window.Etalon.povel;
+    if (p && typeof p.odsun === 'function' && idVratit) p.odsun(idVratit);
+    idVratit = null;
+  }
+
+  if (window.Etalon.ucet && window.Etalon.ucet.priRelaci) {
+    window.Etalon.ucet.priRelaci(vyprazdniVratit);
+  }
+
   function ukazVratit(veta, zpet) {
     var p = window.Etalon.povel;
     if (p && typeof p.rekni === 'function') {
-      p.rekni(veta, { doba: OZNAM_VIDET, akce: { text: 'Undo', kdyz: zpet } });
+      idVratit = p.rekni(veta, { doba: OZNAM_VIDET, akce: { text: 'Undo', kdyz: zpet } });
       return;
     }
     rekni(veta);

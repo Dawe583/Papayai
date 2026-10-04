@@ -1790,7 +1790,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       s potvrzením"), takže se ptá vysunutá plocha s výběrem, tedy táž
       součástka, kterou se v appce potvrzuje všechno ostatní. Bezpečná
       odpověď zůstala stejná: zavřením plochy se nesmaže nic, přesně jako
-      se nesmazalo nic pod sklopeným víkem. */
+      se nesmazalo nic pod sklopeným víkem.
+
+      Zpet z toho smazani je u karty stejny jako u vydaje: hlaska ze
+      stohu s tlacitkem Undo, viz blok ZPET NA KARTU KLIENTA niz.
+      Ptani zustava, protoze pta i potom, co Undo existuje. */
   function smazKlienta(zKartoteky) {
     var k = zKartoteky ? D.klient(zKartoteky) : klientVDetailu();
     var a = A();
@@ -1804,12 +1808,36 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Samotné smazání. Odděleně od ptaní, aby se dalo přečíst, co se
-      doopravdy stane s daty, bez plochy a tlačítek okolo. */
+      doopravdy stane s daty, bez plochy a tlačítek okolo.
+
+      STAV SE SCHOVA PRED ZAPISEM, ne po nem. Zmen() zahazuje ten
+      objekt, ktery byl v datech, takze kopie karty a vycet dotcenych
+      vazeb se musi vzit z radku, ktery jeste v db.klienti lezi.
+      Vazby jsou jen prazdna pole u cizich zaznamu, takze se vycet
+      dopocitat neda a musi se opsat tady, stejne jako stav.vazby
+      u zakazky v 10-cas.js:1259-1273. */
   function provedSmazani(k, zKartoteky) {
     var id = k.id;
-    var jmeno = k.jmeno;
+    var jmeno = k.jmeno || 'this one';
     var zakazek = 0;
     var nabidek = 0;
+    var rada = D.db.klienti || [];
+    var poradi = -1;
+    for (var i = 0; i < rada.length; i++) {
+      if (rada[i] && rada[i].id === id) { poradi = i; break; }
+    }
+    if (poradi < 0) return;
+    // Vazby, ktere smazani odvaze. Klice pole je v obou kolekcich
+    // stejny, takze jedno pole drzi obe, stejne jako stav.vazby
+    // u zakazky drzi 'nabidky', 'sliby' i 'zapisy' dohromady.
+    var vazby = [];
+    (D.db.zakazky || []).forEach(function (z) {
+      if (z && z.klient === id) vazby.push({ druh: 'zakazky', id: z.id });
+    });
+    (D.db.nabidky || []).forEach(function (n) {
+      if (n && n.klient === id) vazby.push({ druh: 'nabidky', id: n.id });
+    });
+    var stav = { id: id, jmeno: jmeno, poradi: poradi, klient: kopie(k), vazby: vazby };
     D.zmen(function (d) {
       d.klienti = d.klienti.filter(function (x) { return x.id !== id; });
       (d.zakazky || []).forEach(function (z) {
@@ -1823,9 +1851,121 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var veta = 'Card ' + jmeno + ' deleted';
     if (zakazek) veta += ', ' + D.kusy(zakazek, 'job') + ' left without a client';
     if (nabidek) veta += (zakazek ? ' and ' : ', ') + D.kusy(nabidek, 'proposal') + ' too';
+    // Oznameni mluvi misto hlasky ramu: oboji je ziva oblast a veta
+    // by stala dvakrat. Nejdrive odchod z obrazovky, ktera po smazani
+    // nema co ukazat, pak stav na hromadku, pak hlaska, aby Undo
+    // nabizelo uz ve chvili, kdy je na obrazovce kam se vratit.
+    if (zKartoteky) { rozbalena = null; projev(); }
+    else A().zpet();
+    vratitKlienty.push(stav);
+    casujVratit();
+    ukazVratit(vetaVratit(stav), vratKlienta);
+  }
+
+  // ============================================================
+  // ZPET NA KARTU KLIENTA, krok 5 planu (docs/apple-plans/09-patterns.md
+  // :804-806), tentyz vzor jako u vydaje v 20-penize.js:3302-3369 a
+  // u zakazky v 10-cas.js:115-205. Troti zasobnik, treti ukon, treti
+  // plocha, jedna a tataz hromadka s push a pop.
+  //
+  // PROC PTANI ZUSTAVA, KDYZTO UNDO PRIBYLO. Apple, Alerts
+  // (/primaryContentSections/0/content/5, alerts.json): "Avoid
+  // displaying alerts for common, undoable actions, even when
+  // they're destructive." Karta klienta je opacny pripad nez vydaj:
+  // drzi cizi jmeno, na nem visi cizi zakazky a cizi nabidky, a
+  // nikdo necekal, ze ji nekdo uklidi. Smazani se proto pta dal,
+  // presne jako se ptalo predtim, a Undo pribyva jako druha zachrana
+  // vedle plochy, ne misto ni.
+  //
+  // PROC UNDO PRECO VYRADILO, ZE KDYZ VAZBY NEJDOU POCITAT. Tvrzeni
+  // "vazby, ktere se nedaji dopocitat", ktere stalo v tehle funkci
+  // pred timto blokem, neplatilo: provedSmazani maze JEDNU kartu
+  // a u ostatnich zaznamu jen vyprrazdni pole klient, takze uplny
+  // vycet dotcenych id je znamy PRED zapisem. Bez vazeb, ktere by
+  // nesly dopocitat, je smazani vratne a Undo u karty patri vedle
+  // Undo u vydaje, ne vedle alertu.
+  //
+  // HLASKA ZE STOHU, PROC SE DO HTML NESAHA. data-p="toastSmaz" lezi
+  // jen na seznamu zakazek (04-zakazky.html:483) a tenhle soubor
+  // na nej nema pravo. Stoh v povel.js umi hlasku s akci uz ted
+  // (povel.js:1174 rekni(text, volby), :1214 napis(), :1218 listener)
+  // a visi na document.body, takze je k dispozici odkudkoliv. Stejny
+  // duvod a stejna veta jako v 20-penize.js:3269-3300; to je taz
+  // vec na dvou mistech, ne druhy mechanismus.
+  //
+  // HLASKA RAMU SE PO SMAZANI NEVOLA, ZATO PO UNDO ANO. Oznameni a
+  // hlaska ramu jsou obe zive oblasti a daly by tutez vetu dvakrat.
+  // Taz zasada jako u vydaje: po smazani mluvi stoh, po vraceni
+  // mluvi ramen, protoze po Undu uz zadne oznameni nesmi viset.
+  // ============================================================
+
+  var OZNAM_VIDET = 8000;
+  var vratitKlienty = [];
+  var casovacVratit = null;
+  var idVratit = null;
+
+  /** Hluboka kopie karty. Zmen() zahazuje ten objekt, ktery byl
+      v datech, a karta ma pole, ktera pribyvala ve vlnach; kopie
+      pres JSON je jedina, ktera nezapomene na nejake. */
+  function kopie(x) { return x ? JSON.parse(JSON.stringify(x)) : x; }
+
+  function vetaVratit(stav) {
+    var n = vratitKlienty.length;
+    if (n > 1) return n + ' cards deleted, Undo brings back the last of them';
+    return 'Card ' + stav.jmeno + ' deleted, Undo brings it back';
+  }
+
+  /** Stoh vyprazdni, az oznameni dojde do konce, jinak by na par let
+      zustala v pameti karta, kterou uz Undo nenajde. */
+  function casujVratit() {
+    clearTimeout(casovacVratit);
+    casovacVratit = setTimeout(function () { vratitKlienty.length = 0; }, OZNAM_VIDET);
+  }
+
+  /** Odhlaseni vyprrazdni stoh, casovac i hlasku se stohu. Bez toho by
+      Undo z odhlaseneho uctu zapsal kartu se jmenem a poznamkou cizi
+      do dat, ktera po novem prihlaseni patri jinemu uctu, a klienti
+      lezi v KOLEKCE_NAHORU, takze by odtekla nahoru. */
+  function vyprazdniVratit() {
+    vratitKlienty.length = 0;
+    clearTimeout(casovacVratit);
+    var p = window.Etalon.povel;
+    if (p && typeof p.odsun === 'function' && idVratit) p.odsun(idVratit);
+    idVratit = null;
+  }
+
+  if (window.Etalon.ucet && window.Etalon.ucet.priRelaci) {
+    window.Etalon.ucet.priRelaci(vyprazdniVratit);
+  }
+
+  function ukazVratit(veta, zpet) {
+    var p = window.Etalon.povel;
+    if (p && typeof p.rekni === 'function') {
+      idVratit = p.rekni(veta, { doba: OZNAM_VIDET, akce: { text: 'Undo', kdyz: zpet } });
+      return;
+    }
     rekni(veta);
-    if (zKartoteky) { rozbalena = null; projev(); return; }
-    A().zpet();
+  }
+
+  /** Vrati kartu na jeji misto v db.klienti a znovu pripoji vsechno,
+      co smazani odvazalo, stejne jako vratZakazku v 10-cas.js:175-205:
+      karta i vazby se berou z jedne hromadky, ne dopocitavaji. */
+  function vratKlienta() {
+    var stav = vratitKlienty.pop();
+    if (!stav) return;
+    clearTimeout(casovacVratit);
+    D.zmen(function (d) {
+      if (!Array.isArray(d.klienti)) d.klienti = [];
+      if (d.klienti.some(function (x) { return x && x.id === stav.id; })) return;
+      d.klienti.splice(Math.min(stav.poradi, d.klienti.length), 0, stav.klient);
+      stav.vazby.forEach(function (v) {
+        (d[v.druh] || []).forEach(function (x) {
+          if (x && x.id === v.id && !x.klient) x.klient = stav.id;
+        });
+      });
+    });
+    Z.cvak('kov');
+    rekni('Card ' + stav.jmeno + ' back');
   }
 
   /** Co u klienta visí. Tři fronty, každá z jiné kolekce, a všechny

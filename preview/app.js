@@ -610,8 +610,33 @@ window.Etalon = window.Etalon || {};
           // Nabídka je vlastní pohled, takže na to stačí selektor
           // .view[data-view="nabidka"] v etalon.css a značka zůstává
           // pro všechny obrazovky táž.
+          // ZKRATKA M, KDYŽ JI ODTUD OTEVŘEME. Apple toolbars,
+          // content[53] (macOS): "Make every toolbar item available as
+          // a command in the menu bar. Because people can customize
+          // the toolbar or hide it, it can't be the only place that
+          // presents a command." Medailon je položka lišty, a M je
+          // jediná z pěti skutečně svázaných zkratek, která na něj
+          // ukazuje: app.js:2261, if (e.key === 'm') { jdi('nabidka') },
+          // a to je přesně to, co dělá prepniNabidku ve stavu zavřeno
+          // (:1664-1666). Zavírá se Escape, ten je globální (:2239).
+          //
+          // ZNÁMKA, NE TLAČÍTKO. .zkratka v .q-nabidka-polozka
+          // (knihovna.css:2151) se sem nehodí: medailon je kruh o 60
+          // bodech z jedné ikony a viditelný klávesový nápis v něm
+          // by nebyl čitelný ani nakreslený. Zůstává tedy jen
+          // aria-keyshortcuts, stejná věta jako na řádku Command
+          // (:397), odkud se vzala i tato konvence.
+          //
+          // CO TU ZAZNENÍ NEBUDE. + Capture, přepínač skinu, řádek
+          // účtu a odkaz na Přehled zkratku nemají a nedostanou
+          // žádnou: Capture není v MODULY (data.js:2165-2226), takže
+          // ho nechytí ani číslice, Přehled ano, ale číslice míří na
+          // POZICI v seznamu, ne na jméno, a po vypnutí modulu se
+          // posune. Popisky, které by neplatily, jsou horší než
+          // žádné.
           '<button class="medallion menu-spoustec neu-btn" data-medailon' +
           ' aria-label="' + (pohled && pohled.dataset.view === 'nabidka' ? 'Close' : 'Open') + ' workspace menu" aria-haspopup="true"' +
+          ' aria-keyshortcuts="M"' +
           ' aria-expanded="' + (pohled && pohled.dataset.view === 'nabidka' ? 'true' : 'false') + '">' +
           '<i class="lem"></i><i class="face">' + SPINAC_MENU + '</i></button>';
       }

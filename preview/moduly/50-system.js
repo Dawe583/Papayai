@@ -1400,11 +1400,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     kresliPenize(el, n);
     kresliCenik(el, n);
-    // Přístroj je šest páček, které se nastaví jednou. Na desce zůstane
-    // to, na co se sahá často, tedy peníze a daň. Ze šuplíku ven kouká
-    // jen skin: je to jediná páčka, kterou je vidět na první pohled.
-    pis(el, 'pristrojPopis', 'Device, skin ' +
+    /* ZE ŠUPLÍKU VEN KOUKÁ JEN HLAVA. Každá harmonika v Nastavení nese
+       ve svém popisku to hlavní, co je uvnitř, viz cenikPopis,
+       lidePopis a listaPopis. Rozdělení bloku Device na Appearance a
+       Device (krok 3 tohoto plánu, docs/apple-plans/09-patterns.md:718)
+       rozdělilo i tohle: skin se přesunul do Appearance, takže jeho stav
+       hlásí Appearance. Zařízení hlásí účet, protože účet je jediné, co
+       uvnitř není přepínač a co se mění zvenčí, ne dotykem na páčku.
+
+       Oba popisky jsou věta, ne štítek verzálkami, viz komentář u .nm
+       v 13-nastaveni.html. */
+    pis(el, 'vzhledPopis', 'Appearance, skin ' +
       (stavPacky('auto') ? 'follows the system' : (stavPacky('tma') ? 'Night' : 'Day')));
+    pis(el, 'pristrojPopis', 'Device, ' + (kdo ? 'signed in' : 'not signed in'));
     // D12: radek nese nazev volitelneho prepinace, ne jmeno zakladni kuze.
     // Neumorfismus je vzdy aktivni a stare n.plochy se tu nevyhodnocuje;
     // jediny aktualni prepinac materialu je liquid.
@@ -2533,51 +2541,72 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // správně: loktem se nestane ani jedno, ale přečíst se dá jenom věta.
   // ============================================================
 
-  /* ODCHOD DIALOGU, druhá vlna (motion.dev/docs/animate, Motion 12.23;
-     P.odejdi v pohyb.js, týž recept jako app.js na dialogy rámu:
-     scale(0,96) a 195 ms, tedy odchod kratší než příchod).
+  /* POTVRZENÍ JE VRSTVA (preview/soucastky.js, vrstva() ve stohu vrstev,
+     :380 a :226), týž mechanismus, jakým se zavírají nabídky a ostatní
+     lehké plochy. Zavíral ho dosud tenhle modul ručně, P.odejdi na okně
+     (pohyb.js:2324, scale 0,96 a 195 ms), a Escape neřešil vůbec:
+     jediný posluchač Escape v appce je app.js:2264 a ten zavírá vysunutou
+     plochu, jinak krok zpět. Stisk tedy dialog nezavřel a ještě odvedl
+     člověka na jinou obrazovku. Vrchol stohu poslouchá Escape
+     v zachytávací fázi a událost zastaví, takže k posluchači v app.js
+     nedojde a krok zpět se nestane. Jedno stisknutí, jedno zavření.
 
-     Do téhle vlny dialog mizel skokem na hidden a byl to jediný dialog
-     v appce, který odcházel jinak než ostatní: app.js zavírá dialogy
-     rámu přes P.odejdi od první vlny. Odchází OKNO, ne závěs: závěs je
-     plocha přes celou obrazovku a scale na ní by hnul celým podkladem.
-     Okno se po dojezdu vrátí do viditelného stavu, protože P.odejdi mu
-     nasadí hidden, a schovaný zůstává jen závěs; jinak by se dialog
-     podruhé neotevřel. */
+     MIMO: FALSE JE ZÁMĚR. Dialog, který maže data celého týmu, se
+     neuzavírá ťuknutím vedle: člověk mířil na řádek pod závěsem, ne na
+     zrušení cizího úkonu. Cesty ven jsou tři: Cancel, držení na mazání
+     a Escape.
+
+     ODCHOD SE TIM ZMĚNIL Z P.odejdi NA NULU. .q-dialog-zaves nenese
+     v knihovna.css žádný přechod, takže vrstva skryje závěs hned a stejně
+     to dělal dialog na zakázce. Doba a křivka patří podle docs/03-design.md
+     CSS, ne skriptu; kdyby se chtěl vrátit pohyb, patří do knihovna.css.
+
+     LAMELY TĚLA už nevolá tenhle modul: vrstva je volá sama, na
+     .q-dialog-telo, tedy na tom jednom kusu, který je v dialogu
+     ovládací. To je týž chod, jaký mají dialogy rámu. */
+  var potvrzeniVrstvy = new WeakMap();
+
+  function vrstvaPotvrzeni(z) {
+    var uz = potvrzeniVrstvy.get(z);
+    if (uz !== undefined) return uz;
+    var K = window.Etalon && window.Etalon.soucastky;
+    // Bez soucastky.js (brány nad zdroji) dialog funguje dál, jen bez
+    // Escape a bez pasti, tedy přesně jako před touto opravou.
+    uz = (K && typeof K.vrstva === 'function') ? K.vrstva(z, { mimo: false }) : null;
+    potvrzeniVrstvy.set(z, uz);
+    return uz;
+  }
+
   function zavriPotvrzeni(el) {
     var z = p(el, 'potvrzeni');
     if (!z || z.hidden) return;
-    var okno = z.querySelector('.q-dialog');
-    function uklid() {
-      z.hidden = true;
-      if (okno) okno.hidden = false;
-      var chk = z.querySelector('[data-akce="rozumim"]');
-      if (chk) chk.setAttribute('aria-checked', 'false');
-      var ok = z.querySelector('[data-akce="vycistiOpravdu"]');
-      if (ok) ok.disabled = true;
-    }
-    if (okno && typeof P.odejdi === 'function') {
-      P.odejdi(okno, { kam: 'scale(0.96)', doba: 195 }).then(uklid);
-      return;
-    }
-    uklid();
+    var v = vrstvaPotvrzeni(z);
+    if (v) v.zavri('ruc');
+    z.hidden = true;
+    /* Zaškrtnutí je souhlas k JEDNOMU mazání a držení je ruka na tom, že
+       se stane teď. Zavřený dialog proto začíná zase od nuly: zaškrtnutí
+       se zruší a tlačítko na mazání zhasne. Bez toho by druhý pokus
+       mazal jedním stiskem. */
+    var chk = z.querySelector('[data-akce="rozumim"]');
+    if (chk) chk.setAttribute('aria-checked', 'false');
+    var ok = z.querySelector('[data-akce="vycistiOpravdu"]');
+    if (ok) ok.disabled = true;
   }
 
   function otevriPotvrzeni(el) {
     var z = p(el, 'potvrzeni');
     if (!z) return false;
+    var v = vrstvaPotvrzeni(z);
+    if (v) {
+      // Zaostření do dialogu, jinak by klávesnice zůstala stát na tlačítku
+      // pod závěsem, tedy na něčem, co už není vidět. Past na zaostření
+      // zaostří první ovládací prvek sám, tady je to zaškrtnutí.
+      v.otevri();
+      Z.cvak('mechanika');
+      return true;
+    }
     z.hidden = false;
-    // TĚLO LAMELAMI, druhá vlna (motion.dev/docs/stagger, Motion 12.23;
-    // P.lamely v pohyb.js, krok 32 ms, strop 4 kroky). Dialog má tři
-    // kusy obsahu (nadpis, věta, zaškrtnutí) a do téhle vlny naskočily
-    // naráz; po sobě je vidět, co se čte v jakém pořadí, a poslední
-    // dosedne zaškrtnutí, tedy to, co se má udělat. Tři kroky po
-    // 32 ms plus 280 ms lamely je 376 ms, pod stropem 420.
-    var telo = z.querySelector('.q-dialog');
-    if (telo && typeof P.lamely === 'function') P.lamely(telo);
     Z.cvak('mechanika');
-    // Zaostření patří do dialogu, jinak by klávesnice zůstala stát na
-    // tlačítku pod závěsem, tedy na něčem, co už není vidět.
     var chk = z.querySelector('[data-akce="rozumim"]');
     if (chk) { try { chk.focus(); } catch (e) {} }
     return true;
