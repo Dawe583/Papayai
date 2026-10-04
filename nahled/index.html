@@ -11373,6 +11373,49 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
    ZÁVĚS je černá s krytím 0.5, což je MUI Backdrop; není to token
    plochy, je to zatemnění, tedy táž věc v obou skinech. */
 .q-dialog-zaves { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 32px; }
+
+/* POHYB POTVRZENÍ. Závěs je od 4. října vrstva (soucastky.js,
+   vrstva()), a tím ztratil pohyb, který nesl P.odejdi (pohyb.js:2324):
+   scale 0,96 a 195 ms na okně, tedy na závěsu. Bez přechodu v CSS měla
+   vrstva dobu odchodu nulu a závěs se ukryl v jednom snímku. Doba a
+   křivka patří podle docs/03-design.md (oddíl Pohyb) do knihovna.css,
+   ne do skriptu.
+
+   Vzor je tentýž, jaký si nesou ostatní závěsy rodiny: .q-zaves (:2818)
+   bledne a vstup je pomalejší než odchod, .q-plachta (:2833) drží zavřený
+   stav v transformu a .je-otevreno ho ruší (:2852), .q-zaves.stred >
+   .q-dialog (:2830) zmenšuje dialog zevnitř závěsu. Měřítko 0,96 je to, co
+   měl P.odejdi, a 195 ms je --t-plocha-out, tedy leavingScreen, jak stojí
+   u plachty i u zásuvky.
+
+   PŘECHOD NA ZÁVĚSU NENÍ ZBYTEČNÝ. Dobu odchodu zná vrstva jen
+   z vypočteného stylu (soucastky.js, dobaOdchodu), a bez tohoto
+   pravidla by čekala nulu a závětří by předběhlo list. */
+.q-dialog-zaves {
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity var(--t-plocha-out) var(--ease-in),
+              transform var(--t-plocha-out) var(--ease-in);
+}
+.q-dialog-zaves.je-otevreno {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--t-plocha-in) var(--ease-out),
+              transform var(--t-plocha-in) var(--ease-out);
+}
+
+/* ANIMACE PŘÍCHODU NESMÍ DRŽET KONEC. Pohyb si na závěs nese
+   preview/pohyb.css:1776 (q-zaves na .q-dialog-zaves) a :1774
+   (q-vyrostl na .q-dialog) a obě jsou s both, tedy po dojetí drží
+   svou konečnou hodnotu dál. To je správné pro příchod a zaručené
+   to znemožní jakýkoli odchod: hotová animace má vyšší prioritu než
+   přechod i běžné pravidlo, takže závěs zhasne až skrytím celého prvku
+   (naměřeno 4. října na 402 x 874: opacity drží 1 do t = 249 ms a
+   skok na 0 přijde až s hidden ve 266 ms). Bez fill by přechod běžel.
+
+   Výběr je záměrný: fill se vypne jen tady, kde odchod potřebuje
+   vlastní hodnotu, a vstupní hodnoty animací zůstávají stejné. */
+body .q-dialog-zaves { animation-fill-mode: none; }
 /* NA MOBILU ZÁVĚS SVOU VÝPLNÍ SÁZÍ 16, NE 32. Stolní okraj 32 drží
    dialog od rohu okna, ať má stín kam padat; na telefonu roh není
    (dialog leží na celé obrazovce pod prstem) a 32 na obou stranách

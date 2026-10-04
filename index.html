@@ -3848,6 +3848,19 @@ border-radius: var(--r-plny);
 .q-vyskok { border-radius: var(--r-m); background: var(--plocha-1); box-shadow: var(--e-8); padding: 12px; }
 .skin-noc .q-vyskok { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-dialog-zaves { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 32px; }
+.q-dialog-zaves {
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity var(--t-plocha-out) var(--ease-in),
+              transform var(--t-plocha-out) var(--ease-in);
+}
+.q-dialog-zaves.je-otevreno {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--t-plocha-in) var(--ease-out),
+              transform var(--t-plocha-in) var(--ease-out);
+}
+body .q-dialog-zaves { animation-fill-mode: none; }
 @media (max-width: 899.98px) {
   .q-dialog-zaves { padding: 16px; }
 }

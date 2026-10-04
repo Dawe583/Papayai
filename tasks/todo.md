@@ -5535,3 +5535,45 @@ a bez regresí, ale ovladač neprokazuje stav před opravou. Zapisuji to tak, ja
 Undo žádnou položku nepojmenuje; obojí je od dneška zastaralé. Zastaralé odkazy na
 řádky bran v `preview/vstupy.cjs` byly po dnešních úpravách přepsány, protože čtyři
 vstupy se posunuly; u každého je poznámka, co je posunulo a o kolik.
+
+## 4. října 2026: potvrzení si vzalo zpět pohyb, který mu vrstva vzala
+
+**CO SE STALO.** Když se potvrzení nevratné akce stalo vrstvou
+(`preview/soucastky.js`, `vrstva()`, aby ho zavíral Escape), přestal ho zavírat
+`P.odejdi` z `preview/pohyb.js:2324`. Ten nesl dvě věci: `scale(0,96)` a
+**195 ms**. Ani jedna nezůstala: `.q-dialog-zaves` v `preview/knihovna.css`
+neměl žádný přechod, takže vrstva znala dobu odchodu nulu a závěs se ukryl
+v jednom snímku. Tichá regrese, protože Escape mezitím začal fungovat a nikdo
+v tu chvíli neměřil, jak to vypadá.
+
+**NAMĚŘENO PŘED (402 x 874, Playwright, snímek po snímku).** Escape v 33 ms
+odebral `.je-otevreno`, ale `opacity` držela 1 až do t = 249 ms a skok na 0
+přišel až s `hidden` ve 266 ms. Žádný pohyb.
+
+**PROČ JEN PŘECHOD NESTAČIL.** `preview/pohyb.css:1776` nese na závěsu
+animaci `q-zaves` a na `.q-dialog` (`preview/pohyb.css:1774`) `q-vyrostl`, obě
+s `both`. Hotová animace má vyšší prioritu než přechod i běžné pravidlo, takže
+dokud drží konečnou hodnotu, žádný odchod nespustí. Bez toho se hlásilo
+totéž co před opravou: `opacity` 1 do t = 249 ms.
+
+**OPRAVA, JEN V CSS.** Doba a křivka patří podle `docs/03-design.md` (oddíl
+Pohyb) do knihovna.css, ne do skriptu. Vzor je z rodiny závěsů:
+`.q-zaves` bledne a vstup je pomalejší než odchod, `.q-plachta` drží zavřený
+stav v transformu a `.je-otevreno` ho ruší. Závěs potvrzení tedy dostal
+opacity 0 a `transform: scale(0.96)`, a `.je-otevreno` opacity 1 a
+`transform: none`, s `--t-plocha-out` 195 ms a `--ease-in` na odchodu a
+`--t-plocha-in` 225 ms a `--ease-out` na vstupu. Navíc `animation-fill-mode:
+none` na `.q-dialog-zaves`, protože jinak příchod drží konec i po odchodu.
+
+**NAMĚŘENO PO (402 x 874, Data, Erase everything).** Příchod: třída přidána
+v 62 ms, `opacity` 0 → 1 v 296 ms (234 ms), měřítko závěsu 0,96 → 1 do 330 ms,
+pružina listu 0,75 → 1,011 → 1 do 363 ms. Odchod Escapem: třída odebrána
+v 33 ms, `opacity` 1 → 0,986 (49) → 0,223 (199) → 0 (232), měřítko
+1 → 0,9995 → 0,9689 → **0,96** (232). Naměřeno 199 ms proti deklarovaným 195,
+závěs ukrytý v 266 ms. Na Zakázce (Delete job, 1440 x 900) naměřeno totéž:
+36 → 234 ms, 0,96, skrytí v 251 ms.
+
+**BRÁNY NA IZOLOVANÉM SESTAVENÍ** (`PAPAYAI_OUT=/tmp/dialog-pohyb`).
+`vzhled` 0, `check` 0, `shoda` 0, `ux-states` 0, `role` 0, `ui02-ack` 0.
+Poslední z nich čte kořenové `index.html`, ne `PAPAYAI_OUT`, takže jeho výsledek
+mluví o předchozím kořenovém sestavení.
