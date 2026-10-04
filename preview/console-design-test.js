@@ -8,6 +8,29 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { bezSite } = require('./sit');
 const root = path.resolve(__dirname, '..');
+if (process.argv.includes('--static')) {
+  const consoleCss = fs.readFileSync(path.join(__dirname, 'console.css'), 'utf8');
+  const crm = fs.readFileSync(path.join(__dirname, 'crm-console.css'), 'utf8');
+  const premium = fs.readFileSync(path.join(__dirname, 'premium.css'), 'utf8');
+  assert.match(consoleCss, /\.skin-noc \.s-leads \.row \.k \{ color:\s*var\(--neu-ink\)/,
+    'lead text must use the D60 night-skin ink token');
+  assert.match(crm, /\.crm-panel \.crm-contact-actions \{ gap:\s*var\(--s2\)/,
+    'CRM contact action gap must retain the measured 16px threshold');
+  assert.match(crm, /\.screen \.stage\.crm-shell\s*\{[^}]*gap:\s*var\(--s3\)/s,
+    'CRM chassis gap must use the approved 24px spacing token');
+  assert.match(crm, /border-left:\s*1px solid var\(--mat-separator\)/,
+    'CRM metric separator must use the D60 material token');
+  assert.match(crm, /\.crm-shell input,[^{]+\{[^}]*border:\s*1px solid var\(--neu-ink-3\);/s,
+    'CRM field boundaries must use the D60 ink token with at least 3:1 contrast');
+  assert.match(crm, /border-bottom:\s*1px solid var\(--mat-separator\)/,
+    'CRM table separators must use the D60 material token');
+  assert.match(premium, /--fx-hairline:\s*var\(--lg-regular-label\)/,
+    'premium hairline must use the D60 glass-edge token');
+  assert.doesNotMatch(premium, /rgba\(44,\s*58,\s*72,\s*\.17\)|rgba\(225,\s*236,\s*247,\s*\.15\)/,
+    'premium layer must not retain the D55 light or dark hairline colors');
+  console.log('static: CRM spacing and D60 color tokens pass');
+  process.exit(0);
+}
 const out = path.resolve(process.env.ETALON_OUT || path.join(root, 'scratchpad/prime-design-nav'));
 const source = process.argv.includes('--source');
 const phase = source ? 'source' : 'built';

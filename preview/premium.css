@@ -10,10 +10,7 @@
   --fx-press-scale: .975;
   --fx-hover-y: -2px;
   --fx-focus: var(--neu-focus);
-  --fx-hairline: rgba(44, 58, 72, .17);
-}
-body.skin-noc {
-  --fx-hairline: rgba(225, 236, 247, .15);
+  --fx-hairline: var(--lg-regular-label);
 }
 
 html.ui-premium {

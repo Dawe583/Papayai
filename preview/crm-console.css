@@ -5,12 +5,15 @@
 body.app .s-klienti .q-btn, body.app .s-klienti .q-polozka { min-height: 48px; }
 /* Gallery frames can be 302px inside a 1240px viewport. Query the chassis
    content width, retaining deska for the app's existing shared queries. */
-body:is(.skin-den,.skin-noc) .screen .stage.crm-shell { display: flex !important; flex-direction: column; gap: 28px; width: 100%; max-width: none; --sirka-bloku: none; container-type: inline-size; container-name: deska crm; }
+body:is(.skin-den,.skin-noc) .screen .stage.crm-shell { display: flex !important; flex-direction: column; gap: var(--s3); width: 100%; max-width: none; --sirka-bloku: none; container-type: inline-size; container-name: deska crm; }
 body:is(.skin-den,.skin-noc) .crm-shell > * { width: 100%; max-width: none !important; min-width: 0; margin: 0; box-sizing: border-box; }
 body:is(.skin-den,.skin-noc) .crm-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding: 8px 0 16px; }
 body:is(.skin-den,.skin-noc) .crm-heading h1 { font-size: clamp(32px, 3.5vw, 54px); letter-spacing: -0.045em; line-height: 1.4; margin: 0 0 12px; font-weight: 650; }
 body:is(.skin-den,.skin-noc) .crm-heading p { margin: 0; max-width: 66ch; line-height: 1.6; }
 body:is(.skin-den,.skin-noc) .crm-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+/* Brána na 402 naměřila mezeru 8px proti okraji 14px (proximity 0,6),
+   hůř než rohatku 0,7. `--s2` dává 16px a drží mezeru v žebříku. */
+body:is(.skin-den,.skin-noc) .crm-panel .crm-contact-actions { gap: var(--s2); }
 /* Druhá instance mezery mimo žebřík, 2. října 2026. Stejná jako v
    `.console-layout`: 28 bodů nesedí na 8 / 16 / 24 / 40 / 48 / 72.
    Je to `--s3`. */
@@ -43,7 +46,7 @@ body:is(.skin-den,.skin-noc) .crm-section-head h2 { margin-bottom: 0; }
 body:is(.skin-den,.skin-noc) .crm-section-head h2 span { font-size: 14px; padding-left: 12px; }
 body:is(.skin-den,.skin-noc) .crm-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: var(--r-l,26px); background: var(--sk-plocha); box-shadow: var(--sk-1) !important; padding: 28px 12px; }
 body:is(.skin-den,.skin-noc) .crm-metrics > div { display: grid; align-content: start; gap: 12px; padding: 0 24px; min-width: 0; }
-body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 1px solid var(--sk-hrana,rgba(127,127,127,.25)); }
+body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 1px solid var(--mat-separator); }
 body:is(.skin-den,.skin-noc) .crm-metrics strong { font-size: clamp(26px,2.7vw,40px); font-weight: 600; line-height: 1.4; letter-spacing: -.04em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 body:is(.skin-den,.skin-noc) .crm-metrics .crm-readable { font-size: 23px; line-height: 32px; }
 body:is(.skin-den,.skin-noc) .crm-metrics span, body:is(.skin-den,.skin-noc) .crm-metrics small { font-size: 13px; line-height: 1.45; letter-spacing: normal; }
@@ -71,7 +74,9 @@ body:is(.skin-den,.skin-noc) .crm-shell [data-p="crmFronta"] .neu-chip { width: 
 body:is(.skin-den,.skin-noc) .crm-shell .prazdno pre { display: none; }
 body:is(.skin-den,.skin-noc) .crm-form, body:is(.skin-den,.skin-noc) .crm-shell .crm-obsah form { display: grid; gap: 16px; }
 body:is(.skin-den,.skin-noc) .crm-form label, body:is(.skin-den,.skin-noc) .crm-search, body:is(.skin-den,.skin-noc) .crm-pole { display: grid; gap: 8px; font-size: 13px; line-height: 1.5; min-width: 0; }
-body:is(.skin-den,.skin-noc) .crm-shell input, body:is(.skin-den,.skin-noc) .crm-shell select, body:is(.skin-den,.skin-noc) .crm-shell textarea { width: 100%; min-width: 0; min-height: 46px; padding: 12px 14px; border-radius: var(--r-s,12px); border: 1px solid var(--sk-hrana,rgba(127,127,127,.24)); box-sizing: border-box; color: inherit; background: var(--sk-studna); box-shadow: var(--sk-v) !important; font: inherit; }
+/* CRM pole: D60 materiálový oddělovač měl v prohlížeči v Noci jen 2,49:1
+   proti výplni. Ink-3 drží hranu nad hranicí 3:1 bez použití barvy focusu. */
+body:is(.skin-den,.skin-noc) .crm-shell input, body:is(.skin-den,.skin-noc) .crm-shell select, body:is(.skin-den,.skin-noc) .crm-shell textarea { width: 100%; min-width: 0; min-height: 46px; padding: 12px 14px; border-radius: var(--r-s,12px); border: 1px solid var(--neu-ink-3); box-sizing: border-box; color: inherit; background: var(--sk-studna); box-shadow: var(--sk-v) !important; font: inherit; }
 body:is(.skin-den,.skin-noc) .crm-shell .neu-btn { min-height: 44px; padding: 12px 18px; }
 body:is(.skin-den,.skin-noc) .crm-shell button[aria-pressed="true"] { background: var(--sk-studna); box-shadow: var(--sk-v) !important; }
 body:is(.skin-den,.skin-noc) .crm-shell :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
@@ -94,7 +99,7 @@ body:is(.skin-den,.skin-noc) .crm-pripad > summary span { display: block; }
 body:is(.skin-den,.skin-noc) .crm-inset { background: var(--sk-studna); box-shadow: var(--sk-v) !important; border-radius: var(--crm-inset-radius, var(--r-m,18px)); padding: 20px; min-width: 0; }
 body:is(.skin-den,.skin-noc) .crm-table-wrap { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--neu-table-border); border-radius: var(--neu-radius-m); background: var(--sk-list); box-shadow: var(--neu-out) !important; }
 body:is(.skin-den,.skin-noc) .crm-table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: left; font-size: 13px; }
-body:is(.skin-den,.skin-noc) .crm-table th, body:is(.skin-den,.skin-noc) .crm-table td { padding: 16px 14px; border-bottom: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); line-height: 1.5; }
+body:is(.skin-den,.skin-noc) .crm-table th, body:is(.skin-den,.skin-noc) .crm-table td { padding: 16px 14px; border-bottom: 1px solid var(--mat-separator); line-height: 1.5; }
 body:is(.skin-den,.skin-noc) .crm-table tbody tr:last-child td { border-bottom: 0; }
 body:is(.skin-den,.skin-noc) .crm-table th { font-weight: 600; background: var(--sk-studna); }
 /* Žárovkové řádky, stejný trik jako `.q-tabulka.zebra` v preview/knihovna.css:1288.
@@ -238,7 +243,7 @@ body:is(.skin-den,.skin-noc) .s-pipeline .pipeline-decisions { display: flex; fl
   body:is(.skin-den,.skin-noc) .crm-panel { --crm-panel-padding: 22px; }
   body:is(.skin-den,.skin-noc) .crm-metrics { grid-template-columns: minmax(0,1fr); gap: 22px; padding: 24px; }
   body:is(.skin-den,.skin-noc) .crm-metrics > div { padding: 0; }
-  body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 0; border-top: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); padding-top: 22px; }
+  body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 0; border-top: 1px solid var(--mat-separator); padding-top: 22px; }
   body:is(.skin-den,.skin-noc) .crm-workspace > aside { grid-template-columns: minmax(0,1fr); }
   body:is(.skin-den,.skin-noc) .crm-toolbar { gap: 10px; }
   body:is(.skin-den,.skin-noc) .crm-shell .row { flex-wrap: wrap; }

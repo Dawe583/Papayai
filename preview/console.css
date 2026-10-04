@@ -103,8 +103,8 @@ body.app:is(.skin-den,.skin-noc) .view > .screen > .dock .q-ucet-spoust.q-karta 
    v obou kůžích nad laťkou s rezervou.
 
    CO SE NEMĚNÍ. Laťka 4,5:1, co se měří, kde se měří, krytí výplně řádku,
-   token --neu-focus sám o sobě a čtyři materiály --mat-*, které D55
-   (docs/rebuild/decisions.md) výslovně zmrazuje. */
+   token --neu-focus sám o sobě a čtyři materiály --mat-*, které D60
+   (docs/rebuild/decisions.md) nyní schvaluje. */
 body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on .nm { color:var(--neu-ink); }
 body:is(.skin-den,.skin-noc) .dock .slot { color:var(--neu-ink); }
 body:is(.skin-den,.skin-noc) .dock .slot .nm { color:inherit; }
@@ -329,7 +329,7 @@ body:is(.skin-den,.skin-noc) .s-nabidka .mod .q-odznak { min-height:24px; }
 body.app:is(.skin-den,.skin-noc) .s-nabidka .najezd .mods .mod { animation:none !important; will-change:auto; }
 body:is(.skin-den,.skin-noc) .s-auto .aut-rules > h2 { line-height:1.4; }
 body:is(.skin-den,.skin-noc) .s-leads .row .k { color:var(--neu-ink) !important; font-weight:600; }
-body:is(.skin-den,.skin-noc).skin-noc .s-leads .row .k { color:#fff !important; }
+body:is(.skin-den,.skin-noc).skin-noc .s-leads .row .k { color:var(--neu-ink) !important; }
 body:is(.skin-den,.skin-noc) :is(.s-leads,.s-sends,.s-accounts,.s-replies) .console-main > .prazdno.sk-plat { width:100%; max-width:none; box-sizing:border-box; }
 body:is(.skin-den,.skin-noc) :is(.s-leads,.s-sends,.s-accounts,.s-replies) .prazdno [data-p="prazdnoVeta"] { max-width:444px; margin-inline:auto; }
 body:is(.skin-den,.skin-noc) .s-knihovna .q-karta:has(> .q-karta-obraz) { min-height:420px; }
