@@ -1,9 +1,9 @@
 /* Premium data surfaces: the outer screen owns depth. Plot geometry and
    numeric scales keep their literal meaning on every screen. */
 body {
-  --chart-paper: var(--neu-povrch,#f7fafb); --chart-face: transparent;
-  --chart-ink: var(--neu-ink,#16232b); --chart-label: var(--neu-ink-2,#2e4450);
-  --chart-primary: var(--neu-focus,#0b6a74);
+  --chart-paper: var(--neu-povrch); --chart-face: transparent;
+  --chart-ink: var(--neu-ink); --chart-label: var(--neu-ink-2);
+  --chart-primary: var(--neu-focus);
   /* RADA MA CTYRI POLE A NESMI BYT MONOCHROMATICKA. D28 nesla radu
      cistym odstinem inkoustu (68/48/30 procent), takze rada drzela
      rozliceni jen ve svetlosti a vsechny barvy byly jedna. Nova paleta
@@ -64,18 +64,11 @@ body.skin-noc {
   --chart-rule: color-mix(in srgb,var(--chart-ink) 24%,transparent);
   --chart-grid: color-mix(in srgb,var(--chart-ink) 14%,transparent);
   --chart-track: color-mix(in srgb,var(--chart-ink) 18%,transparent);
-  /* RADA V NOCI MA JINE POLE NEZ V DNI, ZAMERENA, NE ZPISANA. Duv je
-     v bloku vyse: na grafitu se barva nese jinak nez na svetle ploche.
-     s2 je cely inkoust, s3 je tyrkysova zvedena do bile, aby se od
-     limetky v deuteranopii co nejvic vzdalovala, a s4 zustava spodni
-     stupen svetelnostniho vzestupu.
-
-     TYRKYSOVA #0e7c86 TADY JE JEDINY ZBYTEK HEX, A JE TO PALETOVA HODNOTA,
-     NE NOVOTIN. V Noci neni v zadnem tokenu tyrkysova, jen limetka, takze
-     bez ni nemame modry sused pro limetku. Kdyby ji paleta nesla jako
-     token, spisal by se sem token a tato poznamka zmizela. */
+  /* Nocni rada zustava citelna na grafitu. D60 nema tyrkysovy token,
+     proto je treti odstin odvoden z marigold akcentu a sekundarniho ink.
+     Popisek rady zustava u dat; barva sama nenese jediny vyznam. */
   --chart-series-2: var(--chart-ink);
-  --chart-series-3: color-mix(in srgb,#0e7c86 45%,var(--neu-ink-2));
+  --chart-series-3: color-mix(in srgb,var(--neu-akcent) 45%,var(--neu-ink-2));
   --chart-series-4: color-mix(in srgb,var(--chart-ink) 30%,transparent);
   --chart-float: 0 18px 40px rgb(0 0 0 / 42%);
 }

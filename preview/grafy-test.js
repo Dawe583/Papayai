@@ -3,6 +3,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -13,6 +14,7 @@ const { chromium } = require('playwright');
     await page.setContent('<body class="skin-den liquid"><div id="line"></div><div id="spark"></div><div id="gauge"></div><div id="hist"></div><div id="empty"></div><div id="legend"></div><div class="graf"><div id="bars" class="bars"></div></div></body>');
     await page.addStyleTag({ path: path.join(__dirname, 'etalon.css') });
     await page.addStyleTag({ path: path.join(__dirname, 'grafy.css') });
+    await page.addStyleTag({ path: path.join(__dirname, 'neu.css') });
     await page.addStyleTag({ content: 'body{padding:32px;margin:0}body>div{margin-bottom:24px;max-width:100%}#bars{height:74px;--graf-pas:74px;--graf-zaklad:20px}#bars>div{width:24px;height:40px}' });
     await page.evaluate(() => { window.Etalon = {}; });
     await page.addScriptTag({ path: path.join(__dirname, 'moduly/05-graf.js') });
@@ -22,6 +24,29 @@ const { chromium } = require('playwright');
     await page.addScriptTag({ path: path.join(__dirname, 'kresba.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'kresby.js') });
     await page.addStyleTag({ path: path.join(__dirname, 'chart-design.css') });
+    const chartCss = ['chart-design.css', 'grafy.css'].map(file =>
+      fs.readFileSync(path.join(__dirname, file), 'utf8')).join('\n')
+      .replace(/\/\*[\s\S]*?\*\//g, '');
+    const retiredChartColors = ['#f7fafb', '#16232b', '#2e4450', '#0b6a74', '#0e7c86', '#6fd08c'];
+    assert.deepEqual(retiredChartColors.filter(color => chartCss.toLowerCase().includes(color)), [],
+      'Chart styles must not retain active D55 palette literals');
+    const chartMeasurements = await page.evaluate(() => {
+      const results = {};
+      for (const skin of ['den', 'noc']) {
+        document.body.className = 'skin-' + skin;
+        const style = getComputedStyle(document.body);
+        results[skin] = Object.fromEntries(['paper', 'ink', 'label', 'primary', 'series-2', 'series-3', 'series-4']
+          .map(name => [name, style.getPropertyValue('--chart-' + name).trim()]));
+        for (const [chartName, neuName] of [['paper', 'povrch'], ['ink', 'ink'], ['label', 'ink-2'], ['primary', 'focus']]) {
+          if (results[skin][chartName] !== style.getPropertyValue('--neu-' + neuName).trim()) {
+            throw new Error('Chart ' + chartName + ' must follow the D60 token in ' + skin);
+          }
+        }
+      }
+      return results;
+    });
+    assert(!JSON.stringify(chartMeasurements).toLowerCase().includes('#0e7c86'),
+      'Night chart series must not keep the retired D55 turquoise');
     const data = await page.evaluate(() => {
       const K = Etalon.kresba, G = Etalon.graf, q = id => document.getElementById(id);
       q('line').setAttribute('role', 'img');
@@ -328,5 +353,6 @@ const { chromium } = require('playwright');
       await page.screenshot({ path: process.env.PAPAYAI_GRAFY_SNIMEK, fullPage: true });
     }
     console.log('Grafy: osy, outlier, null a nula, legenda, klávesnice, obnovená data, cíl SEO, dotyk a shoda rozměrů prošly.');
+    console.log('D60 barvy grafů, Den/Noc: ' + JSON.stringify(chartMeasurements));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

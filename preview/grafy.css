@@ -2965,7 +2965,7 @@ body:is(.skin-den,.skin-noc) .kresba .sk-svit {
    žebřík `--sk-*` v etalon.css). */
 .kresba .sk-spad-a { stop-color: #ffffff; stop-opacity: 0.34; }
 .kresba .sk-spad-b { stop-color: #ffffff; stop-opacity: 0; }
-.kresba .sk-spad-c { stop-color: #16232b; stop-opacity: 0.18; }
+.kresba .sk-spad-c { stop-color: var(--ink); stop-opacity: 0.18; }
 .skin-noc .kresba .sk-spad-a { stop-opacity: 0.16; }
 .skin-noc .kresba .sk-spad-c { stop-opacity: 0.26; }
 
