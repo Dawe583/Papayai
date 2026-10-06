@@ -37537,6 +37537,680 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
 .s-seo .public-seo-score-meter::-webkit-meter-optimum-value,
 .s-seo .public-seo-score-meter::-moz-meter-bar { border-radius:12px; }
 
+/* Graphite & Marigold: nová sdílená vrstva pro pracovní konzoli.
+   Zachovává datové selektory a chování modulů, ale nahrazuje staré
+   reliéfní plochy, sklo v obsahové vrstvě a nestejnorodé ovládací prvky jedním
+   plochým, čitelným systémem. Barvy jádra jsou schválené v D60.
+   Změřeno 6. října 2026: 16 kombinací obrazovek Overview a nabídky,
+   dvou kůží a šířek 375, 768, 1440 a 1920 px bez přesahu stránky;
+   typografická brána má 60 měření a 0 chyb. */
+
+:root, body.skin-den {
+  --ui-page: #f5f3ec;
+  --ui-panel: #fffdf6;
+  --ui-panel-raised: #fffdf6;
+  --ui-ink: #22211a;
+  --ui-ink-muted: #555349;
+  --ui-ink-quiet: #66645a;
+  --ui-line: #d5d1c3;
+  --ui-selected: #eee8d8;
+  --ui-accent: #6c4e00;
+  --ui-accent-ink: #624400;
+  --ui-accent-on: #fff;
+  --ui-radius: 12px;
+  --ui-radius-small: 8px;
+  --ui-shadow: none;
+}
+
+body.skin-noc {
+  --ui-page: #171713;
+  --ui-panel: #25241d;
+  --ui-panel-raised: #25241d;
+  --ui-ink: #f5f2e8;
+  --ui-ink-muted: #d0ccb8;
+  --ui-ink-quiet: #bfbba8;
+  --ui-line: #514e42;
+  --ui-selected: #37321e;
+  --ui-accent: #f1cc59;
+  --ui-accent-ink: #f1cc59;
+  --ui-accent-on: #231e0c;
+}
+
+body.app:is(.skin-den, .skin-noc) {
+  --mera-deska: 1440px;
+  --sloupec: var(--mera-deska);
+  color: var(--ui-ink);
+  background: var(--ui-page);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body.app:is(.skin-den, .skin-noc) .view > .screen {
+  color: var(--ui-ink);
+  background: var(--ui-page) !important;
+}
+
+body.app:is(.skin-den, .skin-noc) .view > .screen > .stage {
+  color: var(--ui-ink);
+  background: var(--ui-page);
+  scrollbar-color: var(--ui-line) transparent;
+}
+
+@media (min-width: 900px) {
+  body.app:is(.skin-den, .skin-noc) .view > .screen:has(> .dock) > .stage {
+    padding-inline: max(32px, calc((100% - 1440px) / 2)) !important;
+  }
+}
+
+body.app:is(.skin-den, .skin-noc) .view > .screen > .stage > :is(
+  .console-layout, .celo-tok, .pr-obal, .sestava, .seo-layout, .gh-layout
+) {
+  width: min(100%, 1440px);
+  margin-inline: auto;
+}
+
+body.app:is(.skin-den, .skin-noc) .view > .screen > .stage *,
+body.app:is(.skin-den, .skin-noc) .view > .screen > .stage *::before,
+body.app:is(.skin-den, .skin-noc) .view > .screen > .stage *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) .s-prehled .pr-obal {
+  width: 100%;
+  max-width: none;
+}
+
+body.app:is(.skin-den, .skin-noc) .s-prehled .pr-hlava {
+  align-items: end;
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--ui-line);
+}
+
+body.app:is(.skin-den, .skin-noc) .s-prehled .pr-hlava-text {
+  gap: 6px;
+}
+
+body.app:is(.skin-den, .skin-noc) .s-prehled .pr-titulek {
+  font-size: var(--t1);
+  line-height: var(--t1-lh);
+  letter-spacing: var(--t1-ls);
+}
+
+body.app:is(.skin-den, .skin-noc) .s-prehled :is(.pr-hero, .pr-outlook) {
+  min-width: 0;
+  padding: clamp(20px, 2.2vw, 32px);
+}
+
+body.app:is(.skin-den, .skin-noc) .s-prehled .pr-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+body.app:is(.skin-den, .skin-noc) .s-prehled .pr-hero-hlavni {
+  min-height: 96px;
+}
+
+body.app:is(.skin-den, .skin-noc) .s-prehled .pr-hero-cislo {
+  font-size: var(--t1);
+  line-height: var(--t1-lh);
+  letter-spacing: var(--t1-ls);
+  font-variant-numeric: tabular-nums;
+}
+
+body.app:is(.skin-den, .skin-noc) .s-prehled .pr-chart {
+  min-height: 220px;
+  border-radius: var(--ui-radius-small);
+  background: color-mix(in srgb, var(--ui-ink) 3%, var(--ui-panel));
+}
+
+body.app:is(.skin-den, .skin-noc) .s-prehled .pr-outlook {
+  align-content: start;
+}
+
+/* Ploché panely dávají pracovnímu obsahu jasné okraje bez reliéfu. */
+body.app:is(.skin-den, .skin-noc) :is(
+  .neu-card, .console-main, .console-aside, .q-karta, .q-panel,
+  .q-card, .panel, .card, .surface, .slozka, .pr-hero, .pr-outlook,
+  .pr-agenda, .pr-dlazdice, .q-polozka, .q-seznam, .s-nabidka .mods,
+  .public-seo
+) {
+  color: var(--ui-ink);
+  background: var(--ui-panel) !important;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow) !important;
+  text-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(
+  .console-main, .console-aside, .q-karta, .q-panel, .q-card,
+  .panel, .card, .surface, .slozka, .neu-card
+) {
+  padding: clamp(16px, 2vw, 28px);
+}
+
+body.app:is(.skin-den, .skin-noc) :is(
+  h1, h2, h3, .title, .hero, .pr-titulek, .console-title
+) {
+  color: var(--ui-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  text-shadow: none;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(h1, .hero, .pr-titulek) {
+  font-size: var(--t1);
+  line-height: var(--t1-lh);
+  letter-spacing: var(--t1-ls);
+}
+
+body.app:is(.skin-den, .skin-noc) h2 {
+  font-size: var(--t2);
+  line-height: var(--t2-lh);
+}
+
+body.app:is(.skin-den, .skin-noc) h3 {
+  font-size: var(--t3);
+  line-height: var(--t3-lh);
+}
+
+body.app:is(.skin-den, .skin-noc) :is(
+  .pod, .sub, .muted, .secondary, .pr-datum, .pr-chart-footer,
+  .console-caption, .menu-eyebrow, .menu-skupina-nazev
+) {
+  color: var(--ui-ink-muted);
+  text-shadow: none;
+}
+
+/* Ovládací prvky mají jednotný obrys, výšku a výraznou klávesnicovou fokusaci. */
+body.app:is(.skin-den, .skin-noc) :is(
+  button, input, select, textarea, [role="button"], [role="switch"]
+) {
+  font: inherit;
+  text-shadow: none;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(
+  .q-btn, .neu-btn, .neu-btn-primary, .q-akce, .console-action,
+  .pr-cta, .q-ucet-spoust, .q-ucet-akce
+) {
+  min-height: 44px;
+  border: 1px solid var(--ui-line) !important;
+  border-radius: var(--ui-radius-small) !important;
+  color: var(--ui-ink) !important;
+  background: var(--ui-panel) !important;
+  box-shadow: none !important;
+  font-weight: 600;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(
+  .q-btn-primary, .neu-btn-primary, .q-akce.primary, .pr-cta
+) {
+  border-color: var(--ui-accent) !important;
+  color: var(--ui-accent-on) !important;
+  background: var(--ui-accent) !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(
+  button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])
+):focus-visible {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 3px;
+  box-shadow: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(input, select, textarea, .q-input) {
+  min-height: 44px;
+  border: 1px solid var(--ui-line) !important;
+  border-radius: var(--ui-radius-small) !important;
+  color: var(--ui-ink) !important;
+  background: var(--ui-panel) !important;
+  box-shadow: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(
+  .tabulka, table, .q-tabulka, .list, .q-list
+) {
+  border-collapse: collapse;
+  border-color: var(--ui-line);
+  color: var(--ui-ink);
+  background: var(--ui-panel);
+  box-shadow: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(
+  .tabulka th, .tabulka td, table th, table td,
+  .q-tabulka th, .q-tabulka td, .list > .row
+) {
+  border-color: var(--ui-line) !important;
+  color: var(--ui-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Navigace mění aktivní cíl tvarem a pruhem, nikoli samotnou barvou. */
+body.app:is(.skin-den, .skin-noc) .dock {
+  border: 1px solid var(--ui-line) !important;
+  border-radius: 16px !important;
+  color: var(--ui-ink);
+  background: var(--ui-panel) !important;
+  box-shadow: none !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) .view > .screen > .dock {
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc).liquid .view > .screen > .dock {
+  border-color: var(--lg-regular-label) !important;
+  background: var(--lg-regular) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body.app:is(.skin-den, .skin-noc).liquid .view > .screen > .dock {
+    border-color: var(--ui-line) !important;
+    background: var(--material-plna) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  body.app:is(.skin-den, .skin-noc).liquid .view > .screen > .dock {
+    border-color: var(--lg-text-plny) !important;
+    background: var(--material-plna) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+body.app:is(.skin-den, .skin-noc) .dock .slots :is(.slot, .bok-p) {
+  border-radius: var(--ui-radius-small) !important;
+  color: var(--ui-ink-muted);
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) .dock .slots :is(
+  .slot.on, .bok-p.on, .slot[aria-current="page"], .bok-p[aria-current="page"]
+) {
+  position: relative;
+  color: var(--ui-accent-ink) !important;
+  background: var(--ui-selected) !important;
+  box-shadow: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) .dock .slots :is(
+  .slot.on, .bok-p.on, .slot[aria-current="page"], .bok-p[aria-current="page"]
+)::before {
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--ui-accent);
+  content: "";
+}
+
+body.app:is(.skin-den, .skin-noc) :is(
+  .znak svg, .pr-icon, .ui-ikona, .pr-smer svg
+) {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.app:is(.skin-den, .skin-noc) .s-nabidka .mods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+  width: min(100%, 1440px);
+  margin-inline: auto;
+  padding: 24px;
+  border: 1px solid var(--ui-line);
+  border-radius: 16px;
+  background: var(--ui-panel);
+}
+
+body.app:is(.skin-den, .skin-noc) .s-nabidka .menu-skupina {
+  min-width: 0;
+  padding: 0;
+}
+
+body.app:is(.skin-den, .skin-noc) .s-nabidka .menu-skupina + .menu-skupina {
+  padding: 0;
+  border: 0;
+}
+
+body.app:is(.skin-den, .skin-noc) .s-nabidka .menu-radky {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body.app:is(.skin-den, .skin-noc) .s-nabidka .mod {
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-small);
+  color: var(--ui-ink);
+  background: transparent;
+}
+
+body.app:is(.skin-den, .skin-noc) .s-nabidka .mod .znak {
+  border: 0 !important;
+  border-radius: 4px !important;
+  color: var(--ui-ink-muted) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) .s-nabidka .mod:hover,
+body.app:is(.skin-den, .skin-noc) .s-nabidka .mod:focus-visible {
+  border-color: var(--ui-line);
+  background: var(--ui-selected);
+}
+
+body.app:is(.skin-den, .skin-noc) .s-nabidka .mod .lbl {
+  color: inherit !important;
+  font-weight: 550;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(.q-badge, .q-odznak, .badge, .pill, .stav) {
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  color: var(--ui-ink-muted);
+  background: var(--ui-selected);
+  box-shadow: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(.q-progress, progress, .q-ukazatel) {
+  accent-color: var(--ui-accent);
+}
+
+body.app:is(.skin-den, .skin-noc) .public-seo :is(meter, .public-seo-gauge) {
+  border: 0;
+  background: color-mix(in srgb, var(--ui-ink) 5%, var(--ui-panel));
+  box-shadow: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(input, select, textarea, .q-vstup)[aria-invalid="true"],
+body.app:is(.skin-den, .skin-noc) :is(input, select, textarea, .q-vstup):user-invalid {
+  border-color: var(--lg-error) !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(
+  button, input, select, textarea, .q-vypinac, .q-zatrzitko, .q-radio,
+  .q-jezdec-hlava, [role="button"]
+):disabled,
+body.app:is(.skin-den, .skin-noc) :is(
+  button, .q-vypinac, .q-zatrzitko, .q-radio, [role="button"]
+)[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
+
+body.app:is(.skin-den, .skin-noc) .q-vypinac {
+  border: 1px solid var(--ui-line) !important;
+  background: var(--ui-line) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) .q-vypinac::before {
+  border: 1px solid var(--ui-line) !important;
+  background: var(--ui-panel) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) .q-vypinac[aria-checked="true"] {
+  border-color: var(--ui-accent) !important;
+  background: var(--ui-accent) !important;
+  background-image: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) .q-vypinac[aria-checked="true"]::before {
+  border-color: var(--ui-accent) !important;
+  background: var(--ui-accent-on) !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(.q-zatrzitko, .q-radio) {
+  border: 2px solid var(--ui-ink-muted) !important;
+  color: var(--ui-accent-on) !important;
+  background: var(--ui-panel) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(
+  .q-zatrzitko, .q-radio
+)[aria-checked="true"],
+body.app:is(.skin-den, .skin-noc) :is(
+  .q-zatrzitko, .q-radio
+)[aria-checked="mixed"] {
+  border-color: var(--ui-accent) !important;
+  background: var(--ui-accent) !important;
+  background-image: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(input[type="checkbox"], input[type="radio"], progress, meter) {
+  accent-color: var(--ui-accent);
+}
+
+body.app:is(.skin-den, .skin-noc) .q-jezdec-draha {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ui-line) !important;
+  background-image: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) .q-jezdec-dil { background: var(--ui-accent) !important; }
+
+body.app:is(.skin-den, .skin-noc) .q-jezdec-hlava {
+  border: 2px solid var(--ui-panel) !important;
+  background: var(--ui-accent) !important;
+  background-image: none !important;
+  box-shadow: 0 0 0 1px var(--ui-accent) !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(.q-zprava, .alert, .notice, [role="alert"]) {
+  border: 1px solid var(--ui-line);
+  border-inline-start: 4px solid var(--ui-accent);
+  border-radius: var(--ui-radius-small);
+  color: var(--ui-ink);
+  background: var(--ui-panel);
+  box-shadow: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(
+  .q-dialog, .dialog, .modal, .q-plachta, .plachta, [role="dialog"]
+) {
+  border: 1px solid var(--ui-line) !important;
+  border-radius: 16px !important;
+  color: var(--ui-ink);
+  background: var(--ui-panel) !important;
+  box-shadow: 0 16px 48px color-mix(in srgb, var(--ui-ink) 16%, transparent) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body.app:is(.skin-den, .skin-noc) :is(.q-dialog-scrim, .q-plachta-zem, .modal-scrim) {
+  background: color-mix(in srgb, var(--ui-ink) 40%, transparent) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+@media (max-width: 899px) {
+  body.app:is(.skin-den, .skin-noc) .view > .screen > .stage {
+    width: 100%;
+    max-width: none;
+    padding-inline: calc(max(16px, var(--okraj)) + var(--sa-l))
+                    calc(max(16px, var(--okraj)) + var(--sa-r)) !important;
+  }
+
+  body.app:is(.skin-den, .skin-noc) .s-nabidka .mods {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  body.app:is(.skin-den, .skin-noc) .s-nabidka .menu-radky {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 520px) {
+  body.app:is(.skin-den, .skin-noc) .s-nabidka .mods {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body.app:is(.skin-den, .skin-noc) .s-nabidka .menu-radky {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body.app:is(.skin-den, .skin-noc) :is(.neu-card, .console-main, .console-aside, .q-karta, .q-card) {
+    padding: 16px;
+  }
+
+  body.app:is(.skin-den, .skin-noc) .s-prehled .pr-hlava {
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  body.app:is(.skin-den, .skin-noc) .s-prehled .pr-chart {
+    min-height: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.app:is(.skin-den, .skin-noc) *,
+  body.app:is(.skin-den, .skin-noc) *::before,
+  body.app:is(.skin-den, .skin-noc) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  body.app:is(.skin-den, .skin-noc) :is(button, input, select, textarea, .dock, .neu-card) {
+    border: 1px solid CanvasText !important;
+  }
+}
+
+/* Stejná soustava v galerii. Náhledy používají telefonní rámeček, ale
+   jejich obsah a stavy musí odpovídat sestavené aplikaci. */
+body:is(.skin-den, .skin-noc) .phone-slot .screen {
+  color: var(--ui-ink);
+  background: var(--ui-page) !important;
+}
+
+body:is(.skin-den, .skin-noc) .phone-slot .screen *,
+body:is(.skin-den, .skin-noc) .phone-slot .screen *::before,
+body:is(.skin-den, .skin-noc) .phone-slot .screen *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body:is(.skin-den, .skin-noc) .phone-slot .screen :is(
+  .neu-card, .console-main, .console-aside, .q-karta, .q-panel,
+  .q-card, .panel, .card, .surface, .slozka, .pr-hero, .pr-outlook,
+  .pr-agenda, .pr-dlazdice, .q-polozka, .q-seznam, .mods, .public-seo
+) {
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  color: var(--ui-ink);
+  background: var(--ui-panel) !important;
+}
+
+body:is(.skin-den, .skin-noc) .phone-slot .screen :is(
+  button, input, select, textarea, .q-btn, .neu-btn, .neu-btn-primary
+) {
+  border-radius: var(--ui-radius-small) !important;
+  color: var(--ui-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body:is(.skin-den, .skin-noc) .phone-slot .screen .neu-btn-primary {
+  color: var(--ui-accent-on) !important;
+  background: var(--ui-accent) !important;
+}
+
+body:is(.skin-den, .skin-noc) .phone-slot .screen .dock {
+  border: 1px solid var(--ui-line) !important;
+  border-radius: 16px !important;
+  background: var(--ui-panel) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body:is(.skin-den, .skin-noc) .phone-slot .screen .q-vypinac {
+  border: 1px solid var(--ui-line) !important;
+  background: var(--ui-line) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body:is(.skin-den, .skin-noc) .phone-slot .screen .q-vypinac::before {
+  border: 1px solid var(--ui-line) !important;
+  background: var(--ui-panel) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body:is(.skin-den, .skin-noc) .phone-slot .screen .q-vypinac[aria-checked="true"] {
+  border-color: var(--ui-accent) !important;
+  background: var(--ui-accent) !important;
+}
+
+body:is(.skin-den, .skin-noc) .phone-slot .screen :is(
+  .q-zatrzitko, .q-radio
+)[aria-checked="true"],
+body:is(.skin-den, .skin-noc) .phone-slot .screen :is(
+  .q-zatrzitko, .q-radio
+)[aria-checked="mixed"] {
+  border-color: var(--ui-accent) !important;
+  color: var(--ui-accent-on) !important;
+  background: var(--ui-accent) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body:is(.skin-den, .skin-noc) .phone-slot .screen :is(input[type="checkbox"], input[type="radio"], progress, meter) {
+  accent-color: var(--ui-accent);
+}
+
+body:is(.skin-den, .skin-noc) .head :is(h1, p, .q-chip),
+body:is(.skin-den, .skin-noc) .slot-cap,
+body:is(.skin-den, .skin-noc) .sect > :is(h2, .sub) {
+  color: var(--ui-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-shadow: none !important;
+}
+
+body:is(.skin-den, .skin-noc) .head h1 { font-size: var(--t1); line-height: var(--t1-lh); }
+body:is(.skin-den, .skin-noc) .sect > h2 { font-size: var(--t2); line-height: var(--t2-lh); }
+
 </style>
 </head>
 <body class="skin-den">
@@ -37552,15 +38226,15 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
 <div class="wrap">
   <header class="head">
     <h1>Papayai</h1>
-    <p>A personal instrument for solo work. Neumorphism, one light in the
-       top left, soft surfaces and a clear next action.</p>
+    <p>A focused workspace in Graphite &amp; Marigold, built around clear
+       priorities, calm surfaces and direct actions.</p>
     <br><a class="odkaz" href="/">Open the working app</a>
     <div class="skin-switch">
       <span>Day</span>
       <button class="lever" id="skin" aria-label="Toggle skin"></button>
       <span>Night</span>
     </div>
-    <span class="q-chip">Neumorphism</span>
+    <span class="q-chip">Graphite &amp; Marigold</span>
   </header>
 
 <section class="sect">

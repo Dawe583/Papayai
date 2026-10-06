@@ -627,10 +627,9 @@ function jePolopruhledne(c, klic) {
             overflow: document.documentElement.scrollWidth - window.innerWidth
           };
         });
-        // Layout krok 5 omezuje cely sloupec na --mera-deska. Stare
-        // procento monitoru vyzadovalo opak: na 3008 px hlasilo 858 px
-        // jako vadu. Drzime vyplneni dostupneho sloupce i vystredeni;
-        // puvodni nechteny 564px sloupec tak stale neprojde.
+        // Graphite omezuje obsah na uzivatelsky zadany desktopovy rozmer
+        // 1440 px. Mereni overuje, ze se sloupec pri sirce 3008 px
+        // vystredi, zustane v limitu a nezpusobi vodorovne pretoceni.
         assert.ok(Number.isFinite(wide.limit) && wide.limit > 0, 'wide layout has a readable-column limit: ' + JSON.stringify(wide));
         assert.ok(Math.abs(wide.layout - Math.min(wide.available, wide.limit)) <= 2,
           'wide layout fills the bounded content column: ' + JSON.stringify(wide));

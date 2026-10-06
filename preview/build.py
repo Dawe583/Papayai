@@ -1626,6 +1626,10 @@ def sestav_appku(css: str) -> str:
         # The premium layer is last on purpose: it unifies finish and tactile
         # response without changing the measured layout of individual screens.
         + cti("premium.css")
+        + "\n"
+        # Graphite is the active composition layer. It replaces the visual
+        # treatment while leaving screen data contracts and navigation intact.
+        + cti("graphite.css")
     )
     print_css = bez_komentaru_css(cti("print.css"))
 
@@ -1965,15 +1969,15 @@ def sestav_galerii(css: str) -> str:
 <div class="wrap">
   <header class="head">
     <h1>%s</h1>
-    <p>A personal instrument for solo work. Neumorphism, one light in the
-       top left, soft surfaces and a clear next action.</p>
+    <p>A focused workspace in Graphite &amp; Marigold, built around clear
+       priorities, calm surfaces and direct actions.</p>
     <br><a class="odkaz" href="/">Open the working app</a>
     <div class="skin-switch">
       <span>Day</span>
       <button class="lever" id="skin" aria-label="Toggle skin"></button>
       <span>Night</span>
     </div>
-    <span class="q-chip">Neumorphism</span>
+    <span class="q-chip">Graphite &amp; Marigold</span>
   </header>
 
 %s
@@ -2028,7 +2032,8 @@ def sestav_galerii(css: str) -> str:
         + "\n" + (PREVIEW / "console.css").read_text(encoding="utf-8")
         + "\n" + (PREVIEW / "chart-design.css").read_text(encoding="utf-8")
         + "\n" + (PREVIEW / "crm-console.css").read_text(encoding="utf-8")
-        + "\n" + (PREVIEW / "seo-public.css").read_text(encoding="utf-8"),
+        + "\n" + (PREVIEW / "seo-public.css").read_text(encoding="utf-8")
+        + "\n" + (PREVIEW / "graphite.css").read_text(encoding="utf-8"),
         DEFS,
         JMENO,
         "\n\n".join(kusy),
