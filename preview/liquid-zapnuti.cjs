@@ -38,7 +38,7 @@ async function stav(page) {
     // jmeno, brana by cetla prazdno, alpha by vyselo null a padla by
     // vety "vypeln skla musi byt pruhledna" nad vyplni, ktera v repu
     // je a ma alpha 0,42.
-    const fill = d ? d.getPropertyValue('--lg-regular').trim() : '';
+    const fill = d ? d.backgroundColor : '';
     // Průhlednost se hledá ve všech zápisech, které prohlížeč vrací:
     // `rgba(r, g, b, a)`, `rgb(r, g, b) / a` i devítimístný hex. Když se
     // přečte jen hex, `rgba(255,255,255,0.42)` vrátí null a kontrola
@@ -50,6 +50,8 @@ async function stav(page) {
         if (casti.length >= 4) return casti[3];
         if (casti.length === 3) return 1;
       }
+      const srgb = /^color\(srgb\s+[^/]+\/\s*([\d.]+)\)$/i.exec(fill);
+      if (srgb) return Number(srgb[1]);
       if (fill.length === 9 && fill.startsWith('#')) return parseInt(fill.slice(7), 16) / 255;
       return null;
     })();

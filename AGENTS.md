@@ -34,7 +34,7 @@ The service worker is written only for a root build (`preview/build.py:2209-2210
 **CSS order is fixed by the build.** First block concatenates `VRSTVY` (`preview/build.py:2154`): `etalon.css,
 knihovna.css, tabulka.css, povel.css, grafy.css, kokonut.css`. The second (`preview/build.py:1608-1629`):
 `design-system.css`, per-screen styles scraped from fragments, `surface.css`, `neu.css`, `liquid-vrstva.css`,
-`console.css`, `chart-design.css`, `crm-console.css`, `seo-public.css`, `premium.css` last. `print.css` ships in a
+`console.css`, `chart-design.css`, `crm-console.css`, `seo-public.css`, `premium.css`, `apple-liquid.css` last. `print.css` ships in a
 `media="print"` block. CSS and JS are comment-stripped (`preview/build.py:1280`, `:1602`) and the script is
 `node --check`ed (`preview/build.py:1249`). **JS order is binding** (`preview/build.py:1473-1477`): Lenis, Motion,
 `esc.js` first among app files, `seo-public*.js`, `data.js`, `gh.js`, `ucet.js`, `sklad.js`, `sync.js`, the tooling
@@ -170,14 +170,14 @@ the gate then measures somebody else's run (`tasks/todo.md:4915-4923`).
 | `manifest.webmanifest` | hand-written, committed, not generated; five icons |
 | `prime/brany.js` (423 lines) | the gate manifest, `BRANY` at `prime/brany.js:67-215` |
 | `tasks/todo.md` | the ledger; 83 items with stable IDs (`tasks/todo.md:7`) |
-| `docs/rebuild/decisions.md` | the decision log, D1 to D59 in 60 headings |
+| `docs/rebuild/decisions.md` | current design decisions D60 and D61 |
 | `docs/16-backlog.md`, `tasks/cil-apple.md` | work order and the current finish line |
 
 **Precedence, weakest to strongest**: dated historical section < dated historical document < top section of
 `docs/16-backlog.md` (`docs/16-backlog.md:5`) < `README.md` < newest decision in `docs/rebuild/decisions.md` < measured
-code. Read the last `D` number in that file; D1, D10, D12 and D14 are history. Reopening a decided item means a new
-number, never editing the old one. `docs/03-design.md` is named the design doctrine above, but its own line 1 says D12
-wins; the current substrate is `docs/apple-design.md` and `docs/material.md`.
+code. Read the last `D` number in that file; D61 is the active visual direction and D60 is superseded history. Reopening a
+decided item means a new number. The current design specification is `docs/design/apple-liquid-glass.md`, whose rules
+link directly to Apple's current Human Interface Guidelines.
 
 ## Runtime/Tooling Preferences
 

@@ -1627,9 +1627,9 @@ def sestav_appku(css: str) -> str:
         # response without changing the measured layout of individual screens.
         + cti("premium.css")
         + "\n"
-        # Graphite is the active composition layer. It replaces the visual
-        # treatment while leaving screen data contracts and navigation intact.
-        + cti("graphite.css")
+        # Posledni vrstva stanovuje aktivni jazyk Apple Liquid Glass.
+        # Obrazovky meni vzhled, jejich akce a data zustavaji zachovana.
+        + cti("apple-liquid.css")
     )
     print_css = bez_komentaru_css(cti("print.css"))
 
@@ -2033,7 +2033,7 @@ def sestav_galerii(css: str) -> str:
         + "\n" + (PREVIEW / "chart-design.css").read_text(encoding="utf-8")
         + "\n" + (PREVIEW / "crm-console.css").read_text(encoding="utf-8")
         + "\n" + (PREVIEW / "seo-public.css").read_text(encoding="utf-8")
-        + "\n" + (PREVIEW / "graphite.css").read_text(encoding="utf-8"),
+        + "\n" + (PREVIEW / "apple-liquid.css").read_text(encoding="utf-8"),
         DEFS,
         JMENO,
         "\n\n".join(kusy),

@@ -26,10 +26,10 @@
 
 const MODUL = '@electric-sql/pglite';
 
-/** Vrati PGlite, nebo ukonci branu s vysvetlenim, proc nebezi. */
+/** Vrati modul v ocakavanem tvaru, nebo ukonci branu s vysvetlenim. */
 function PGlite(jmenoBrany) {
   try {
-    return require(MODUL).PGlite;
+    return { PGlite: require(MODUL).PGlite };
   } catch (chyba) {
     /* Hleda se presne ta jedna zprava, kterou Node napise pro chybejici
        primou zavislost. Rozbity balicek pise jine cislo: `Cannot find

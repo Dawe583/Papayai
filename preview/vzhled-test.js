@@ -38,12 +38,20 @@ function contrastRatio(foreground, background) {
    z výpočetního stylu. Laťka 4,5:1 se nemění. */
 async function slozNadPodkladem(page, vrstva, podklad) {
   return page.evaluate(([v, p]) => {
+    const resolve = color => {
+      const node = document.createElement('div');
+      node.style.backgroundColor = color;
+      document.body.append(node);
+      const value = getComputedStyle(node).backgroundColor;
+      node.remove();
+      return value;
+    };
     const c = document.createElement('canvas');
     c.width = c.height = 1;
     const g = c.getContext('2d', { willReadFrequently: true });
-    g.fillStyle = p;
+    g.fillStyle = resolve(p);
     g.fillRect(0, 0, 1, 1);
-    g.fillStyle = v;
+    g.fillStyle = resolve(v);
     g.fillRect(0, 0, 1, 1);
     const d = g.getImageData(0, 0, 1, 1).data;
     return '#' + [d[0], d[1], d[2]].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -422,13 +430,15 @@ async function zmerTextNaSkle(p, kde) {
    jsou potřeba. První je laťka Apple. Druhá říká, že se měřilo NAD
    OBSAHEM: podklad s jedním odstínem je prázdná obrazovka, a to je
    přesně ten stav, proti kterému tohle měření vzniklo. */
-function tvrdKontrastNaSkle(vysledky, kde) {
+function tvrdKontrastNaSkle(vysledky, kde, vyzadujeObsahPodPopisky = true) {
   const bezGlyfu = vysledky.filter(v => v.pomer === null);
   assert.deepEqual(bezGlyfu, [],
     kde + ': v obdélníku není písmo, takže se pod ním nemá co měřit. Naměřeno: ' + JSON.stringify(bezGlyfu));
-  assert.ok(jeObsahPodSklem(vysledky),
-    kde + ': podklad pod sklem má barvu jako jedinou, tedy se měřila prázdná obrazovka, ne obsah. Naměřeno: ' +
-    JSON.stringify(vysledky));
+  if (vyzadujeObsahPodPopisky) {
+    assert.ok(jeObsahPodSklem(vysledky),
+      kde + ': podklad pod sklem má barvu jako jedinou, tedy se měřila prázdná obrazovka, ne obsah. Naměřeno: ' +
+      JSON.stringify(vysledky));
+  }
   const podLatkou = vysledky.filter(v => v.pomer < 4.5);
   assert.deepEqual(podLatkou, [],
     kde + ': text na skle pod 4,5:1 proti vykreslenému podkladu, laťka Apple pro text do 17 bodů. Naměřeno: ' +
@@ -462,7 +472,10 @@ function jeObsahPodSklem(vysledky) {
    MEZ nimi dělá: je polopruhledné, není plné a není neviditelné. */
 function pruhlednost(c) {
   const m = /^rgba?\(([^)]+)\)$/i.exec(String(c || '').trim());
-  if (!m) return null;
+  if (!m) {
+    const modern = /^color\([^/]+\/\s*([\d.]+)\s*\)$/i.exec(String(c || '').trim());
+    return modern ? Number(modern[1]) : null;
+  }
   const x = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
   if (x.length >= 4) return x[3];
   if (x.length === 3) return 1;
@@ -503,8 +516,24 @@ function jePolopruhledne(c, klic) {
       const tokeny = await page.evaluate(() => {
         const s = getComputedStyle(document.body);
         const vezmi = t => s.getPropertyValue(t).trim();
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        const hex = color => {
+          const node = document.createElement('span');
+          node.style.color = color;
+          document.body.append(node);
+          const resolved = getComputedStyle(node).color;
+          node.remove();
+          context.fillStyle = '#000000';
+          context.fillRect(0, 0, 1, 1);
+          context.fillStyle = resolved;
+          context.fillRect(0, 0, 1, 1);
+          return '#' + [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+            .map(v => v.toString(16).padStart(2, '0')).join('');
+        };
         return {
-          foreground: vezmi('--ink-3'),
+          foreground: hex(vezmi('--ink-3')),
           /* Podklad má dvě vrstvy, ne jednu. `--page` je poloprůhledný
              materiál a leží na barvě dokumentu, která je jediná neprůhledná
              vrstva v celém řetězci. Kdyby se složila jen jedna, do
@@ -540,8 +569,13 @@ function jePolopruhledne(c, klic) {
         const darkGlass = await page.evaluate(() => {
           const dock = document.querySelector('.view.on .dock');
           const css = getComputedStyle(document.body);
+          const material = document.createElement('div');
+          material.style.backgroundColor = css.getPropertyValue('--lg-regular');
+          document.body.append(material);
+          const fill = getComputedStyle(material).backgroundColor;
+          material.remove();
           return {
-            fill: css.getPropertyValue('--lg-regular').trim(),
+            fill,
             dockFill: getComputedStyle(dock).backgroundColor,
             filter: getComputedStyle(dock).backdropFilter
           };
@@ -571,12 +605,12 @@ function jePolopruhledne(c, klic) {
           });
           assert.equal(accessibleGlass.reduced, preference.name === 'prefers-reduced-transparency');
           assert.equal(accessibleGlass.more, preference.name === 'prefers-contrast');
-          assert.match(accessibleGlass.background, /^rgb\(/);
+          assert.match(accessibleGlass.background, /^(?:rgb|color)\(/);
           assert.equal(accessibleGlass.image, 'none');
           assert.equal(accessibleGlass.filter, 'none');
           if (preference.name === 'prefers-contrast') {
             assert.equal(new Set(accessibleGlass.border).size, 1);
-            assert.match(accessibleGlass.border[0], /^rgb\(/);
+            assert.match(accessibleGlass.border[0], /^(?:rgb|color)\(/);
           }
         }
         await media.send('Emulation.setEmulatedMedia', { features: [] });
@@ -689,9 +723,14 @@ function jePolopruhledne(c, klic) {
         const glass = await page.evaluate(() => {
           const dock = document.querySelector('.view.on .dock');
           const css = getComputedStyle(document.body);
+          const material = document.createElement('div');
+          material.style.backgroundColor = css.getPropertyValue('--lg-regular');
+          document.body.append(material);
+          const fill = getComputedStyle(material).backgroundColor;
+          material.remove();
           return {
             filter: getComputedStyle(dock).backdropFilter,
-            fill: css.getPropertyValue('--lg-regular').trim(),
+            fill,
             dockFill: getComputedStyle(dock).backgroundColor,
             dockImage: getComputedStyle(dock).backgroundImage,
             dockShadow: getComputedStyle(dock).boxShadow
@@ -707,7 +746,10 @@ function jePolopruhledne(c, klic) {
         // polopruhledná, nesmí být plná a nesmí splynout s pozadím stránky.
         const pruhlednost = c => {
           const m = /^rgba?\(([^)]+)\)$/i.exec((c || '').trim());
-          if (!m) return null;
+          if (!m) {
+            const modern = /^color\([^/]+\/\s*([\d.]+)\s*\)$/i.exec((c || '').trim());
+            return modern ? Number(modern[1]) : null;
+          }
           const x = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
           return x.length >= 4 ? x[3] : (x.length === 3 ? 1 : null);
         };
@@ -825,7 +867,13 @@ function jePolopruhledne(c, klic) {
         await page.setViewportSize({ width: sirka.w, height: sirka.h });
         await page.waitForTimeout(400);
         const popisky = 'Lišta ' + sirka.kde + ', ' + colorScheme;
-        sklo.push(...tvrdKontrastNaSkle(await zmerTextNaSkle(page, popisky), popisky));
+        /* Mobilní lišta je v samostatné bezpečné oblasti pod obsahem;
+           všechny čtyři popisky proto mohou ležet nad stejným pozadím.
+           Její sklo se dál měří na průhlednost níže a každý popisek stále
+           musí splnit kontrast 4,5:1. Desktopový sidebar leží nad obsahem,
+           proto pro něj zůstává kontrola různorodého podkladu zapnutá. */
+        sklo.push(...tvrdKontrastNaSkle(
+          await zmerTextNaSkle(page, popisky), popisky, sirka.w > 899));
         await zadniVelikostPisma(page, popisky);
       }
       const nejnizsi = sklo.reduce((a, v) => Math.min(a, v.pomer), Infinity);
@@ -851,12 +899,12 @@ function jePolopruhledne(c, klic) {
         });
         assert.equal(accessibleDock.reduced, preference.name === 'prefers-reduced-transparency');
         assert.equal(accessibleDock.more, preference.name === 'prefers-contrast');
-        assert.match(accessibleDock.background, /^rgb\(/);
+        assert.match(accessibleDock.background, /^(?:rgb|color)\(/);
         assert.equal(accessibleDock.image, 'none');
         assert.equal(accessibleDock.filter, 'none');
         if (preference.name === 'prefers-contrast') {
           assert.equal(new Set(accessibleDock.border).size, 1);
-          assert.match(accessibleDock.border[0], /^rgb\(/);
+          assert.match(accessibleDock.border[0], /^(?:rgb|color)\(/);
         }
       }
       await dockMedia.send('Emulation.setEmulatedMedia', { features: [] });

@@ -251,10 +251,10 @@ const KONTROLA = () => {
        bez skla   pozitivní kontrola, tato nesmí spadout
        plocha     sklo mimo plochu, to je pořád funkční vrstva */
   host.innerHTML = '<div class="stage">'
-    + '<div class="q-karta" id="vz-karta" style="backdrop-filter:blur(4px)">karta</div>'
+    + '<div class="q-karta" id="vz-karta" style="backdrop-filter:blur(4px)!important">karta</div>'
     + '<div class="q-btn" id="vz-tichy">bez skla</div>'
     + '</div>'
-    + '<div class="dock" id="vz-dock" style="backdrop-filter:blur(4px)">dock</div>';
+    + '<div class="dock" id="vz-dock" style="backdrop-filter:blur(4px)!important">dock</div>';
   document.body.appendChild(host);
 
   const nese = el => {
@@ -286,7 +286,8 @@ const KONTROLA = () => {
   if (!kontrolaOk) {
     await b.close();
     J.ukonci(1, 'BRÁNA VRSTVY: negativní kontrola nepoznala vzor, '
-      + 'takže by přestala měřit vůbec a hlásila by prázdno jako shodu');
+      + 'takže by přestala měřit vůbec a hlásila by prázdno jako shodu: '
+      + JSON.stringify(kontrola));
   }
 
   const { data, chyby: chybyCesty } = await J.prechod(p, {

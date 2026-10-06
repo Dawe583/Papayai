@@ -36,6 +36,10 @@
 async function bezSite(p) {
   await p.route(/^https?:\/\//i, function (route) {
     const u = route.request().url();
+    const host = new URL(u).hostname;
+    if (host === 'localhost' || host === '127.0.0.1' || host === '::1') {
+      return route.continue();
+    }
     if (/\/(rest|auth)\/v1\//.test(u)) {
       return route.fulfill({
         status: 200,
