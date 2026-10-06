@@ -2188,7 +2188,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           ' target="_blank" rel="noopener noreferrer"' +
           ' data-napoveda="Open the thread in LAutomation"' +
           ' aria-label="Open ' + esc(jmeno) + '">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">' +
           '<path d="M7 17 17 7M9 7h8v8"/></svg></a>'
         : '') +
       '</header>' +

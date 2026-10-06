@@ -3398,36 +3398,36 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       Klíč proti překreslení naprázdno: dojezd prstence trvá 0,4 s
       a kresli() běží při každé změně dat, takže by se oblouk točil
-      pořád dokola. Táž věta jako u prstence na Cash. */
+      pořád dokola. Táž věta jako u prstence na Cash.
+
+      DRUHÁ CESTA K HODNOTĚ je datová tabulka, ne legenda. Legenda by
+      v téhle hlavě stála pořád viditelná, tedy tytéž dvě čísla dvakrát
+      na výšku, zatímco tabulka je zavřený <details> a čte se jen tehdy,
+      když o ni člověk požádá (05-graf.js:665). Proto legenda:false zůstává
+      a tabulka bere řádky ze stejného seznamu dílů, který kresba kreslí.
+      Stav, který se nekreslí, musí tabulku uklidit: prstenec vrací dřív,
+      než doběhne pouzijVrstvu() (kresba.js:3775 proti :3972), takže by
+      tabulka minulého vykreslení visela dál vedle prázdna. Tytéž veřejná
+      dvířka, která používá kresba. */
   function kresliPrstenecSlibu(el, vsechny, ukaz) {
     var host = p(el, 'hlavaPrstenec');
     var K = window.Etalon.kresba;
     if (!host) return;
-    if (!ukaz || !K || !K.prstenec) { host.textContent = ''; delete host.dataset.prstenec; return; }
+    if (!ukaz || !K || !K.prstenec) { host.textContent = ''; delete host.dataset.prstenec; prstenecBezDat(host); return; }
     var hotovo = vsechny.filter(function (s) { return s.splneno; }).length;
-    var otevreno = vsechny.length - hotovo;
-    if (!vsechny.length) { host.textContent = ''; delete host.dataset.prstenec; return; }
+    var dily = prstenecDilySlibu(hotovo, vsechny.length - hotovo);
+    if (!vsechny.length) { host.textContent = ''; delete host.dataset.prstenec; prstenecBezDat(host); return; }
     var klic = hotovo + '/' + vsechny.length;
     if (host.dataset.prstenec === klic) return;
     host.dataset.prstenec = klic;
     K.prstenec(host, {
-      sirka: 96, vyska: 96,
-      dily: [
-        // Barvu dílu nese pole tuz, ne trida: kresba.js skládá třídu
-        // jako "dil cil " plus d.tuz a bez něj dosadí d0 az d3 ze
-        // žebříku tuše (kresba.js:2544). Naměřeno na 402 před opravou:
-        // splněná třetina byla #23262b (--ink), tedy k nerozeznání od
-        // otevřených dvou třetin; po opravě #1565c0 s kontrastem
-        // 5,08:1 proti --sk-zem.
-        { jmeno: 'Done', hodnota: hotovo, tuz: 'akcent', trida: 'akcent' },
-        { jmeno: 'Open', hodnota: otevreno, tuz: 'd2', trida: 'd2' }
-      ].filter(function (d) { return d.hodnota > 0; }),
-      stred: klic,
-      stredPopis: 'kept',
-      legenda: false,
-      linecap: 'round',
+      sirka: 96, vyska: 96, dily: dily,
+      stred: klic, stredPopis: 'kept', legenda: false, linecap: 'round',
       popis: 'Promises kept, ' + hotovo + ' of ' + vsechny.length,
-      prazdno: 'Nothing promised yet'
+      prazdno: 'Nothing promised yet',
+      souhrn: hotovo + ' of ' + vsechny.length + ' promises kept, ' + Math.round(hotovo / vsechny.length * 100) + ' %',
+      tabulka: dily.map(function (d) { return { popis: d.jmeno, hodnota: String(d.hodnota) }; }),
+      nadpisTabulky: 'Promises kept'
     });
   }
 
@@ -4466,21 +4466,78 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var host = p(el, 'clSegmentDonut');
     var K = window.Etalon.kresba;
     if (!host || !K || !K.prstenec) return;
+    var o = prstenecSegmentu(karty);
+    // Bez jednoho segmentu se prstenec nekresli, takže pouzijVrstvu()
+    // nedobehne a tabulka minulého vykreslení by visela dál vedle
+    // prázdna. Prázdný seznam ji odstraní, jinak ji 05-graf.js:688
+    // po podpisu radku nahradí novou.
+    if (!o.dily.length) prstenecBezDat(host);
+    host.textContent = '';
+    K.prstenec(host, o);
+  }
+
+  /** Volby prstence klientů po segmentech. Čistá funkce nad kartami,
+      protože kresba i datová tabulka berou tentýž počet: dva průchody
+      přes karty by se při přidání segmentu mohly rozejít. */
+  function prstenecSegmentu(karty) {
     var mapa = {};
     (karty || []).forEach(function (x) {
       var s = String((x.k && x.k.segment) || '').trim();
       if (!s) return;
       mapa[s] = (mapa[s] || 0) + 1;
     });
-    host.textContent = '';
-    K.prstenec(host, {
-      dily: Object.keys(mapa).sort().map(function (s) {
-        return { jmeno: s, hodnota: mapa[s] };
-      }),
+    var dily = Object.keys(mapa).sort().map(function (s) {
+      return { jmeno: s, hodnota: mapa[s] };
+    });
+    var celkem = dily.reduce(function (a, d) { return a + d.hodnota; }, 0);
+    return {
+      dily: dily,
       popis: 'Clients by segment',
       stredPopis: 'segmented',
-      prazdno: 'No segment set yet'
-    });
+      prazdno: 'No segment set yet',
+      souhrn: celkem + ' clients in ' + dily.length +
+        (dily.length === 1 ? ' segment' : ' segments'),
+      tabulka: dily.map(function (d) {
+        return { popis: d.jmeno, hodnota: String(d.hodnota) };
+      }),
+      nadpisTabulky: 'Clients by segment'
+    };
+  }
+
+  // ============================================================
+  // PRSTENCE: SPOLECNE POMOCKY
+  //
+  // Oba prstence tohoto modulu delaji stejnou vec: sestavit seznam
+  // dily, nechat kresbu z nej udelat datovou tabulku a umet ji zase
+  // uklidit, kdyz se prestane kreslit. Spolecne nastroje stoji zde,
+  // aby je nesahalo na vlastni misto kazdeho prstence.
+  // ============================================================
+
+  /** Dily prstence slibu z jednoho paru pocet. Stejny seznam kreslí
+      oblouk i tabulka, jinak by se obe rozchazily, az by nektery slib
+      vypadl jen z jedne z nich. Nulovy dil se nekreje, a proto se ani
+      neuvadi v tabulce: radek by pak rikal, ze cosi kresba nekresli. */
+  function prstenecDilySlibu(hotovo, otevreno) {
+    return [
+      // Barvu dílu nese pole tuz, ne trida: kresba.js skládá třídu
+      // jako "dil cil " plus d.tuz a bez něj dosadí d0 az d3 ze
+      // žebříku tuše (kresba.js:2544). Naměřeno na 402 před opravou:
+      // splněná třetina byla #23262b (--ink), tedy k nerozeznání od
+      // otevřených dvou třetin; po opravě #1565c0 s kontrastem
+      // 5,08:1 proti --sk-zem.
+      { jmeno: 'Done', hodnota: hotovo, tuz: 'akcent', trida: 'akcent' },
+      { jmeno: 'Open', hodnota: otevreno, tuz: 'd2', trida: 'd2' }
+    ].filter(function (d) { return d.hodnota > 0; });
+  }
+
+  /** Prstenec, ktery se nekresli, necha za sebou datovou tabulku
+      minuleho vykresleni: pouzijVrstvu() bezi az u nakreslene kresby a
+      prazdny stav se vraci driv (kresba.js:3775 proti :3972), takze by
+      tabulka s hodnotami, ktere uz v datech nejsou, visela vedle
+      prazdna. Toto jsou tytez verejne dvirka, ktera pouziva kresba. */
+  function prstenecBezDat(host) {
+    var G = window.Etalon.graf;
+    if (G && typeof G.tabulka === 'function') G.tabulka(host, []);
   }
 
   // Aliasy pro jmena obrazovek z build.py. Renderer se pise pod

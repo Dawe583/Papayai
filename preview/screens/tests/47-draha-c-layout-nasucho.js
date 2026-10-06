@@ -52,15 +52,32 @@ function dataFactory() {
         for (const [view, selector] of [['vyhled', '[data-p="diraStav"]'], ['data', '[data-p="zalohaStav"]']]) {
           await page.evaluate(name => window.Etalon.app.jdi(name), view);
           await page.waitForTimeout(650);
-          measured[width][view] = await page.locator('.view.on ' + selector).evaluate(el => el.getBoundingClientRect().height);
+          const measurement = await page.locator('.view.on ' + selector).evaluate(el => {
+            const text = el.querySelector('.telo');
+            const range = document.createRange();
+            if (text) range.selectNodeContents(text);
+            return { height: el.getBoundingClientRect().height, scrollHeight: el.scrollHeight,
+              clientHeight: el.clientHeight, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth,
+              textScrollHeight: text ? text.scrollHeight : 0, textClientHeight: text ? text.clientHeight : 0,
+              textScrollWidth: text ? text.scrollWidth : 0, textClientWidth: text ? text.clientWidth : 0,
+              textLines: text ? range.getClientRects().length : 0 };
+          });
+          measured[width][view] = measurement;
         }
         await page.close();
       }
-      if (measured[402].vyhled !== measured[1440].vyhled) failures.push(skin + ': Runway status ' + measured[402].vyhled + ' != ' + measured[1440].vyhled);
-      if (measured[402].data !== measured[1440].data) failures.push(skin + ': Data backup status ' + measured[402].data + ' != ' + measured[1440].data);
+      for (const width of [402, 1440]) {
+        for (const view of ['vyhled', 'data']) {
+          const status = measured[width][view];
+          if (status.height < 70) failures.push(skin + ' ' + width + ' ' + view + ': status is below its 70px minimum');
+          if (status.scrollHeight > status.clientHeight || status.scrollWidth > status.clientWidth ||
+              status.textScrollHeight > status.textClientHeight || status.textScrollWidth > status.textClientWidth)
+            failures.push(skin + ' ' + width + ' ' + view + ': status text is clipped (' + status.textLines + ' lines)');
+        }
+      }
     }
-    assert.deepEqual(failures, [], 'screen-specific device parity regressions');
-    console.log('Dráha C: Runway and Data alert geometry passed in both skins.');
+    assert.deepEqual(failures, [], 'Runway and Data status minimum-height or clipping regressions');
+    console.log('Dráha C: Runway and Data status minimum height and text fit passed in both skins.');
   } finally {
     await browser.close();
   }

@@ -1570,6 +1570,10 @@ const SBER_MACKANI = () => {
         .map(n => n.textContent.trim()).join(' ');
       if (!vlastniText) return;
       if (!videt(el)) return;
+      /* sr-only je schválně oříznutý: 1x1 bodová schránka s overflow
+         hidden je jeho podstata, odečítač ji přečte, oko neuvidí. Měřit
+         ji jako mačkání by znamenalo měřit vlastnost, ne vadu. */
+      if (el.classList.contains('sr-only')) return;
       const s = getComputedStyle(el);
       const fs = parseFloat(s.fontSize) || 0;
       if (!fs) return;

@@ -357,6 +357,22 @@ function tecky(u) {
   return kod + '</span>';
 }
 
+/** Accessible name of one day cell. The bare number says nothing about
+    what the day holds, and the marks under it are five pixel dots whose
+    kind the eye only guesses from colour. The name carries the full date
+    and then what the day actually holds, read off the same event array
+    the marks and the detail under the grid read off. Visible text does
+    not change: an aria-label is not rendered, so preview/check.js
+    measures no new text and no new background. */
+function jmenoDne(s, u) {
+  var den = D.datum(s);
+  if (!u.length) return den + ', no events';
+  return den + ', ' + u.length + ' ' + (u.length === 1 ? 'event' : 'events') +
+    ': ' + u.map(function (x) {
+      return (DRUH[x.druh] || 'Event') + ' ' + String(x.nadpis || '');
+    }).join(', ');
+}
+
 /** Six weeks, always. A steady grid height never jumps between months
     and days outside the month go dimmed, so the surplus never harms. */
 function mrizka(udalosti) {
@@ -370,7 +386,13 @@ function mrizka(udalosti) {
   // Header runs Monday to Sunday, the same cut as D.pondeli();
   // indexes 1 to 0 of the DNY_2 table.
   for (var i = 1; i <= 7; i++) {
-    hlavicka += '<span>' + D.DNY_2[i % 7] + '</span>';
+    // The full weekday name goes in the accessible name, the short form
+    // stays on screen. Chromium names a plain span from aria-label
+    // (role generic, name "Monday", measured), so no grid role is needed
+    // and none is added: preview/apple-gate-role.cjs:29 does not know
+    // gridcell, and a role on a native button would land in bezRole.
+    hlavicka += '<span aria-label="' + esc(D.DNY[i % 7]) + '">' +
+      D.DNY_2[i % 7] + '</span>';
   }
   hlavicka += '</div>';
 
@@ -408,6 +430,7 @@ function mrizka(udalosti) {
       (stupen ? ' hustota-' + stupen : '') +
       (s === dnesek ? ' dnes' : '') + '" data-den="' + s + '"' +
       ' data-sloupec="' + s + '"' +
+      ' aria-label="' + esc(jmenoDne(s, u)) + '"' +
       (s === vybranyDen ? ' aria-selected="true"' : '') + '>' +
       '<span class="kal-cislo">' + d.getDate() + '</span>' +
       (u.length ? tecky(u) : '') +

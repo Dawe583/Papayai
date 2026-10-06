@@ -545,29 +545,15 @@
    zároveň blízko focus.DEFAULT, takže prstenec zaostření a hlavní
    akcent neztratí souhru.
 
-   TŘI STAVY, JEDNA BARVA, JEDEN VÝZNAM. --uspech, --varovani a --pozor
-   už nenese vlastní číslo, nese jméno. Dřív nesly #17c964, #f5a524 a
-   #f31260, tedy jasné barvy na bílém, které měřily 2.19:1, 2.04:1 a
-   4.14:1 (04-color.md, tabulka kontrastu, výpočet z deklarovaných
-   hodnot). Všechny tři jsou pod accessibility#Vision, který pro text
-   do 17 bodů žádá 4.5:1. V Noci byl pod laťkou i --pozor, 4.22:1.
+   STAV MA SAMOSTATNY INK A VYPLN. Schvalene dvojice z redesign specu
+   oddeluji uspech, varovani a chybu od obecnych vyplni. V dennim vzhledu
+   meri kontrast 7,21:1, 7,55:1 a 7,19:1; v nocnim 8,66:1, 7,83:1 a
+   7,09:1. `neu-nasucho.js` pocita skutecny pomer kazde dvojice.
 
-   KAM DORAZILY. Hodnoty nebylo potřeba vymýšlet, už v repu byly a už
-   je nesl každý z těch samých tokenů v tiše, totiž --uspech-tich-tuz,
-   --varovani-tich-tuz a --pozor-tich-tuz měly přesně tyhle hodnoty už
-   dřív. Teď je z nich není jen jedna, nýbrž celá stavová trojice a obě
-   sady ukazují na design-system.css, kde jsou zapsané pod svým jménem:
-
-     --uspech   ->  --lg-success   #0e793c  den   5.50:1 na bile
-     --varovani ->  --lg-warning   #936316  den   5.20:1 na bile
-     --pozor    ->  --lg-error     #a2003c  den   8.07:1 na bile
-     noc        ->  totéž jména    #a2e9c1, #fbdba7, #faa0bf
-
-   Zdroj hodnot není odhad: jsou to Appleho sémantické barvy z
-   color#System-colors, opsané do design-system.css (oddíl Stav) a
-   přepočtené tam na bílém. Apple větší text nezbarvuje akcentem, viz
-   color#App-accent-colors, takže stav smí mít vlastní hodnotu, a právě
-   proto je těch šest čísel tady.
+   --lg-success, --lg-warning a --lg-error jsou inkousty. Jejich protismerne
+   `--lg-*-fill` tokeny jsou vyplne stitku; `--uspech`, `--varovani` a
+   `--pozor` zdedi stejne dvojice v aktivni kuzi. Obecne --mat-fill tokeny
+   zustavaji pro ovladani a grafy, ne pro stavove pozadi.
 
    POZOR NA KASKÁDU. --uspech je tady odkaz, ne hodnota, a odkaz se
    rozřeší až na elementu, kde je deklarován, tedy na body. --lg-success
@@ -583,13 +569,13 @@
   --akcent-tich: var(--neu-selected);  /* podklad ticheho stitku */
   --akcent-tich-tuz: var(--neu-akcent-text); /* text na nem, 5,60:1 */
   --uspech: var(--lg-success);
-  --uspech-tich: var(--mat-fill-1);
+  --uspech-tich: var(--lg-success-fill);
   --uspech-tich-tuz: var(--lg-success);
   --varovani: var(--lg-warning);
-  --varovani-tich: var(--mat-fill-2);
+  --varovani-tich: var(--lg-warning-fill);
   --varovani-tich-tuz: var(--lg-warning);
   --pozor: var(--lg-error);
-  --pozor-tich: var(--mat-fill-3);
+  --pozor-tich: var(--lg-error-fill);
   --pozor-tich-tuz: var(--lg-error);
 }
 
@@ -599,13 +585,13 @@
   --akcent-tich: var(--neu-selected);  /* podklad ticheho stitku */
   --akcent-tich-tuz: var(--neu-akcent-text); /* limetka na nem */
   --uspech: var(--lg-success);
-  --uspech-tich: var(--mat-fill-1);
+  --uspech-tich: var(--lg-success-fill);
   --uspech-tich-tuz: var(--lg-success);
   --varovani: var(--lg-warning);
-  --varovani-tich: var(--mat-fill-2);
+  --varovani-tich: var(--lg-warning-fill);
   --varovani-tich-tuz: var(--lg-warning);
   --pozor: var(--lg-error);
-  --pozor-tich: var(--mat-fill-3);
+  --pozor-tich: var(--lg-error-fill);
   --pozor-tich-tuz: var(--lg-error);
 }
 

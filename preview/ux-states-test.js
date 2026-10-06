@@ -177,3 +177,164 @@ test('Sheet is draggable and a downward drag dismisses it', async t => {
   assert.equal(poTahu.on, false, 'A dragged sheet is dismissed, not left half open');
   assert.equal(poTahu.zavitrany, false, 'A dismissed sheet hands the view back to the keyboard');
 });
+
+/* ============================================================
+   PLOCHY. Tři vysunuté plochy (kasa-rok, scenarios, faktura) se
+   otevírají přes window.Etalon.plochy a jdi(). Tady se měří, co
+   plocha slibuje: otevře se s obsahem, fokus do ní vstoupí, Escape
+   ji zavře, zavřená je inert a fokus se vrátí tam, odkud plocha
+   vyskočila. Osivo se vyrobí ve stránce přes vyrobData() ze zdroje
+   projdi.js, stejně jako v preview/console-design-test.js. */
+function vyrizniVyrobData() {
+  const src = fs.readFileSync(path.join(__dirname, 'projdi.js'), 'utf8');
+  const zac = src.indexOf('function vyrobData(vstup) {');
+  if (zac < 0) return null;
+  let hloubka = 0, konec = -1;
+  for (let i = src.indexOf('{', zac); i < src.length; i++) {
+    const c = src[i];
+    if (c === '{') hloubka++;
+    else if (c === '}') { hloubka--; if (!hloubka) { konec = i + 1; break; } }
+  }
+  if (konec < 0) return null;
+  try {
+    const f = new Function('return (' + src.slice(zac, konec) + ')')();
+    return typeof f === 'function' ? f : null;
+  } catch (e) {
+    return null;
+  }
+}
+const ZDROJ_DAT = fs.readFileSync(path.join(__dirname, 'data.js'), 'utf8');
+const KLIC = (ZDROJ_DAT.match(/var KLIC = '([^']+)'/) || [])[1] || null;
+const VERZE = Number((ZDROJ_DAT.match(/var VERZE = (\d+)/) || [])[1]) || null;
+
+async function openS(t, opts = {}) {
+  const context = await browser.newContext({
+    serviceWorkers: 'block',
+    reducedMotion: opts.reducedMotion ? 'reduce' : 'no-preference'
+  });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  t.after(() => assert.deepEqual(errors, [], 'No browser errors'));
+  await bezSite(page);
+  await page.route('http://papayai.test/', route => route.fulfill({ contentType: 'text/html', body: html }));
+  await page.addInitScript(key => {
+    localStorage.setItem(key + '-zarizeni', JSON.stringify({ skin: 'skin-den', uvidel: true }));
+  }, KLIC);
+  const vyrobData = vyrizniVyrobData();
+  assert.ok(vyrobData, 'vyrobData() se ze zdroje projdi.js nedala vyříznout');
+  await page.addInitScript(vyrobData, { klic: KLIC, verze: VERZE });
+  await page.goto('http://papayai.test/');
+  await page.waitForFunction(() => window.Etalon?.app && !document.querySelector('.start:not(.pryc)'));
+  await page.evaluate(() => document.getElementById('zamek')?.click());
+  return page;
+}
+
+async function plochaOtevrena(page, jmeno, id) {
+  await page.evaluate(({ jmeno, id }) => {
+    if (id) Etalon.app.jdi(jmeno, id);
+    else Etalon.app.jdi(jmeno);
+  }, { jmeno, id });
+  await page.waitForSelector('#plocha.on');
+  await page.waitForFunction(() => {
+    const stage = document.getElementById('plocha').querySelector('.stage');
+    return stage && stage.getBoundingClientRect().height > 200;
+  });
+}
+
+test('Pull-up surfaces open with content, take focus, dismiss with Escape, return it', async t => {
+  const page = await openS(t);
+  await page.setViewportSize({ width: 402, height: 874 });
+  for (const jmeno of ['kasa-rok', 'scenarios']) {
+    await page.evaluate(() => document.querySelector('.view.on button')?.focus());
+    const odkud = await page.evaluate(() => document.activeElement);
+    await plochaOtevrena(page, jmeno);
+    const stav = await page.evaluate(() => {
+      const stage = document.getElementById('plocha').querySelector('.stage');
+      return {
+        vyska: Math.round(stage.getBoundingClientRect().height),
+        nadpis: document.getElementById('plocha-nadpis')?.textContent || '',
+        fokusUvnitr: !!document.activeElement?.closest('#plocha'),
+        pretek: document.documentElement.scrollWidth
+      };
+    });
+    assert.ok(stav.vyska > 200, jmeno + ': sheet has visible content, stage ' + stav.vyska + 'px');
+    assert.ok(stav.nadpis.length > 0, jmeno + ': sheet carries its title');
+    assert.ok(stav.fokusUvnitr, jmeno + ': keyboard focus lands inside the sheet');
+    assert.ok(stav.pretek <= 402, jmeno + ': no viewport-wide horizontal scroll');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.getElementById('plocha').classList.contains('on'));
+    const zavrena = await page.evaluate(() => ({
+      inert: document.getElementById('plocha').inert === true,
+      zpet: document.activeElement
+    }));
+    assert.equal(zavrena.inert, true, jmeno + ': closed sheet is inert');
+    assert.equal(zavrena.zpet, odkud, jmeno + ': focus returns to the element focused before the sheet opened');
+  }
+});
+
+test('Faktura surface opens from a job and dismisses', async t => {
+  const page = await openS(t);
+  await page.setViewportSize({ width: 402, height: 874 });
+  const id = await page.evaluate(() => Etalon.data.db.zakazky[0].id);
+  await plochaOtevrena(page, 'faktura', id);
+  const stav = await page.evaluate(() => {
+    const hlavni = document.getElementById('plocha').querySelector('[data-akce="hlavni"]');
+    return {
+      nadpis: document.getElementById('plocha-nadpis')?.textContent || '',
+      hlavni: !!hlavni && hlavni.getBoundingClientRect().height > 0,
+      fokusUvnitr: !!document.activeElement?.closest('#plocha')
+    };
+  });
+  assert.match(stav.nadpis, /Invoice/, 'faktura sheet carries its title');
+  assert.ok(stav.hlavni, 'faktura sheet shows its main action');
+  assert.ok(stav.fokusUvnitr, 'faktura: keyboard focus lands inside the sheet');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.getElementById('plocha').classList.contains('on'));
+});
+
+test('Reduced motion: sheet opens without running animations', async t => {
+  const page = await openS(t, { reducedMotion: true });
+  await page.setViewportSize({ width: 402, height: 874 });
+  assert.ok(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches),
+    'context reports reduced motion');
+  await plochaOtevrena(page, 'kasa-rok');
+  await page.waitForTimeout(100);
+  const behy = await page.evaluate(() =>
+    document.getElementById('plocha').getAnimations({ subtree: true })
+      .filter(a => a.playState === 'running').length);
+  assert.equal(behy, 0, 'no animations run on the sheet under reduced motion');
+});
+
+test('Forced colors: sheet focus keeps a visible outline', async t => {
+  const page = await openS(t);
+  await page.setViewportSize({ width: 402, height: 874 });
+  await page.emulateMedia({ forcedColors: 'active' });
+  await plochaOtevrena(page, 'kasa-rok');
+  const obrys = await page.evaluate(() => {
+    const s = getComputedStyle(document.activeElement);
+    return { styl: s.outlineStyle, sirka: parseFloat(s.outlineWidth) };
+  });
+  assert.ok(obrys.styl !== 'none' && obrys.sirka >= 1,
+    'forced colors keep a visible focus outline: ' + JSON.stringify(obrys));
+});
+
+test('Sheet controls keep 44px touch targets', async t => {
+  const page = await openS(t);
+  await page.setViewportSize({ width: 402, height: 874 });
+  for (const jmeno of ['kasa-rok', 'scenarios', 'faktura']) {
+    const id = jmeno === 'faktura' ? await page.evaluate(() => Etalon.data.db.zakazky[0].id) : null;
+    await plochaOtevrena(page, jmeno, id);
+    const cile = await page.evaluate(() => {
+      const p = document.getElementById('plocha');
+      return [...p.querySelectorAll('button')]
+        .filter(b => b.getBoundingClientRect().height > 0)
+        .map(b => Math.round(b.getBoundingClientRect().height));
+    });
+    assert.ok(cile.length > 0, jmeno + ': sheet has visible buttons');
+    assert.ok(cile.every(h => h >= 44), jmeno + ': every sheet button is >=44px: ' + cile.join(','));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.getElementById('plocha').classList.contains('on'));
+  }
+});

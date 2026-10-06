@@ -555,29 +555,15 @@
    zároveň blízko focus.DEFAULT, takže prstenec zaostření a hlavní
    akcent neztratí souhru.
 
-   TŘI STAVY, JEDNA BARVA, JEDEN VÝZNAM. --uspech, --varovani a --pozor
-   už nenese vlastní číslo, nese jméno. Dřív nesly #17c964, #f5a524 a
-   #f31260, tedy jasné barvy na bílém, které měřily 2.19:1, 2.04:1 a
-   4.14:1 (04-color.md, tabulka kontrastu, výpočet z deklarovaných
-   hodnot). Všechny tři jsou pod accessibility#Vision, který pro text
-   do 17 bodů žádá 4.5:1. V Noci byl pod laťkou i --pozor, 4.22:1.
+   STAV MA SAMOSTATNY INK A VYPLN. Schvalene dvojice z redesign specu
+   oddeluji uspech, varovani a chybu od obecnych vyplni. V dennim vzhledu
+   meri kontrast 7,21:1, 7,55:1 a 7,19:1; v nocnim 8,66:1, 7,83:1 a
+   7,09:1. `neu-nasucho.js` pocita skutecny pomer kazde dvojice.
 
-   KAM DORAZILY. Hodnoty nebylo potřeba vymýšlet, už v repu byly a už
-   je nesl každý z těch samých tokenů v tiše, totiž --uspech-tich-tuz,
-   --varovani-tich-tuz a --pozor-tich-tuz měly přesně tyhle hodnoty už
-   dřív. Teď je z nich není jen jedna, nýbrž celá stavová trojice a obě
-   sady ukazují na design-system.css, kde jsou zapsané pod svým jménem:
-
-     --uspech   ->  --lg-success   #0e793c  den   5.50:1 na bile
-     --varovani ->  --lg-warning   #936316  den   5.20:1 na bile
-     --pozor    ->  --lg-error     #a2003c  den   8.07:1 na bile
-     noc        ->  totéž jména    #a2e9c1, #fbdba7, #faa0bf
-
-   Zdroj hodnot není odhad: jsou to Appleho sémantické barvy z
-   color#System-colors, opsané do design-system.css (oddíl Stav) a
-   přepočtené tam na bílém. Apple větší text nezbarvuje akcentem, viz
-   color#App-accent-colors, takže stav smí mít vlastní hodnotu, a právě
-   proto je těch šest čísel tady.
+   --lg-success, --lg-warning a --lg-error jsou inkousty. Jejich protismerne
+   `--lg-*-fill` tokeny jsou vyplne stitku; `--uspech`, `--varovani` a
+   `--pozor` zdedi stejne dvojice v aktivni kuzi. Obecne --mat-fill tokeny
+   zustavaji pro ovladani a grafy, ne pro stavove pozadi.
 
    POZOR NA KASKÁDU. --uspech je tady odkaz, ne hodnota, a odkaz se
    rozřeší až na elementu, kde je deklarován, tedy na body. --lg-success
@@ -593,13 +579,13 @@
   --akcent-tich: var(--neu-selected);  /* podklad ticheho stitku */
   --akcent-tich-tuz: var(--neu-akcent-text); /* text na nem, 5,60:1 */
   --uspech: var(--lg-success);
-  --uspech-tich: var(--mat-fill-1);
+  --uspech-tich: var(--lg-success-fill);
   --uspech-tich-tuz: var(--lg-success);
   --varovani: var(--lg-warning);
-  --varovani-tich: var(--mat-fill-2);
+  --varovani-tich: var(--lg-warning-fill);
   --varovani-tich-tuz: var(--lg-warning);
   --pozor: var(--lg-error);
-  --pozor-tich: var(--mat-fill-3);
+  --pozor-tich: var(--lg-error-fill);
   --pozor-tich-tuz: var(--lg-error);
 }
 
@@ -609,13 +595,13 @@
   --akcent-tich: var(--neu-selected);  /* podklad ticheho stitku */
   --akcent-tich-tuz: var(--neu-akcent-text); /* limetka na nem */
   --uspech: var(--lg-success);
-  --uspech-tich: var(--mat-fill-1);
+  --uspech-tich: var(--lg-success-fill);
   --uspech-tich-tuz: var(--lg-success);
   --varovani: var(--lg-warning);
-  --varovani-tich: var(--mat-fill-2);
+  --varovani-tich: var(--lg-warning-fill);
   --varovani-tich-tuz: var(--lg-warning);
   --pozor: var(--lg-error);
-  --pozor-tich: var(--mat-fill-3);
+  --pozor-tich: var(--lg-error-fill);
   --pozor-tich-tuz: var(--lg-error);
 }
 
@@ -9130,21 +9116,11 @@ body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
      nedá pracovat). */
   --vyp-kryti: 0.5;
 
-  /* Tuš na plné stavové ploše. HeroUI ji počítá funkcí readableColor
-     (dist/colors/semantic.js:264 a :269), tedy vybírá černou nebo bílou
-     podle jasu podkladu; u danger ji ale nepočítá a natvrdo bere bílou
-     (semantic.js:274). Ta bílá na red 500 #f31260 dává 4.14:1 a padá pod
-     laťku 4.5:1 z doktríny (03-design.md, Přístupnost bod 1), kdežto
-     černá na téže ploše dává 5.07:1. Bere se proto černá a je to vědomá
-     odchylka od balíčku, ne přehlédnutí. V Noci je pozor red 400
-     #f54180 a černá na něm dává 5.95:1, takže hodnota drží v obou
-     skinech a přepis pro .skin-noc není potřeba.
-
-     Akcent má vlastní token --akcent-tuz už v etalonu (blue 500 proti
-     bílé 4.61:1), tady jsou jen zbylé tři. */
-  --uspech-tuz: #000000;   /* green 500 proti černé 10.3:1 */
-  --varovani-tuz: #000000; /* yellow 500 proti černé 9.6:1 */
-  --pozor-tuz: #000000;    /* red 500 proti černé 5.07:1, viz výš */
+  /* Záloha mimo aktivní kůži. Černá na denním pozoru měří jen 2.49:1;
+     tělo s kůží přebírá adaptivní tuš v pravidle níže. */
+  --uspech-tuz: #000000;
+  --varovani-tuz: #000000;
+  --pozor-tuz: #000000;
 
   /* Nejmenší cíl dotyku. Není z balíčků, je z doktríny
      (03-design.md, Přístupnost bod 9) a etalon ho už drží číslem
@@ -9152,6 +9128,13 @@ body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
      v knihovně vyžádá dvacet součástek a opsaná 44 na dvaceti místech
      se rozejde. */
   --dotyk: 44px;
+}
+
+/* D60 stavové plochy mění jas mezi skiny; adaptivní tuš drží nejméně 8.15:1. */
+body:is(.skin-den,.skin-noc) {
+  --uspech-tuz: var(--neu-akcent-tuz);
+  --varovani-tuz: var(--neu-akcent-tuz);
+  --pozor-tuz: var(--neu-akcent-tuz);
 }
 
 /* ============================================================
@@ -9672,7 +9655,7 @@ body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.q-chip.mala { height: 24px; padding: 0 8px; }
+.q-chip.mala { height: var(--dotyk); padding: 0 8px; }
 .q-chip.akcent { background: var(--akcent-tich); color: var(--akcent-tich-tuz); }
 .q-chip.uspech { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
 .q-chip.varovani { background: var(--varovani-tich); color: var(--varovani-tich-tuz); }
@@ -11061,7 +11044,19 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
   padding: 0 4px;
   color: var(--ink-3);
   font-size: var(--t4);
-  line-height: 24px;
+  line-height: 1.412;
+  /* Řádkování POMĚREM, ne 24 body. `font-size` je `var(--t4)`, tedy
+     1,0625rem, a roste s písmem uživatele, zatímco pevné 24 bodů
+     zůstalo stát: naměřeno 6. října 2026 na sestavené appce na Radaru,
+     při kořeni 16/24/32 body, písmo 17/25,5/34 body proti řádku 24,
+     tedy poměr 1,41 / 0,94 / 0,71. Pod jedním se řádky překrývaly a
+     dvouřádkový popisek měl 36 bodů místo 48 a druhý řádek se ořízl.
+     24 / 17 = 1,412, takže při výchozím písmu zůstává geometrie stejná
+     (24,004 bodu, výška 18, horní hrana na 1472,9 naměřeno před i po)
+     a při větším se řádek roste s písmem. Token `--t4-lh` (1,375rem,
+     22 bodů) tu nejde: popisek je laděný na 24 a o dva body by se
+     posunul. Poměr je zde stejná volba jako u `.q-pole-napoveda`
+     (1,45) a `.txt.lg` (1,6) o kus níže. */
   pointer-events: none;
   transform-origin: top left;
   transition: transform var(--t-pole) var(--ease-out), color var(--t-pole) var(--ease-out);
@@ -13521,12 +13516,13 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
   font-size: var(--t6); font-style: normal;
 }
 .q-banner .telo, .q-callout .telo { flex: 1; min-width: 0; }
-.q-banner.varovani .znak { background: var(--varovani); color: #fff; }
+/* Bílý znak padá v Noci na 1.48:1; tichý pár drží nejméně 7:1. */
+.q-banner.varovani .znak { background: var(--varovani-tich); color: var(--varovani-tich-tuz); }
 .q-callout { border-left: 3px solid var(--ink-3); }
 .q-callout.uspech { border-left-color: var(--uspech); }
-.q-callout.uspech .znak { background: var(--uspech); color: #fff; }
+.q-callout.uspech .znak { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
 .q-callout.pozor { border-left-color: var(--pozor); }
-.q-callout.pozor .znak { background: var(--pozor); color: #fff; }
+.q-callout.pozor .znak { background: var(--pozor-tich); color: var(--pozor-tich-tuz); }
 
 /* ===== SPODNI LISTA. .q-spodek =====
    Sestra zasuvky: stejna stavba (rukojet, hlava, telo, pata), sirsi
@@ -13583,7 +13579,10 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
   font-size: var(--t5); line-height: var(--t5-lh);
   animation: q-prichod 0.24s var(--ease-out) both;
 }
-.q-chat-radek.moje .q-chat-bublina { background: var(--akcent); color: #fff; }
+/* TUŠ NA AKCENTOVÉ VÝPLNI, NE VŽDY BÍLÁ. D60 má v noci akcent #f1cc59
+   a bílá na něm měří 1,55:1, tedy hluboko pod laťkou 4,5:1. `--akcent-tuz`
+   je přesně tato role: #ffffff ve dni, #231e0c v noci. */
+.q-chat-radek.moje .q-chat-bublina { background: var(--akcent); color: var(--akcent-tuz); }
 .q-chat-bublina .cas { display: block; margin-top: 2px; font-size: var(--t6); opacity: 0.7; }
 .q-chat-bublina .fajfky { font-style: normal; }
 .q-chat-bublina .fajfky.precteno { opacity: 1; }
@@ -14113,7 +14112,9 @@ body:is(.skin-den,.skin-noc) .q-svih-obsah {
   border-radius: var(--r-plny); background: var(--plocha-3);
   font-size: var(--t6); color: var(--ink-2);
 }
-.q-tabs.svisle .q-tab[aria-selected="true"] .pocet { background: var(--akcent); color: #fff; }
+/* Totéž jako vlastní bublina v chatu (4580): počet na akcentové výplni bere
+   `--akcent-tuz`. Bílá by v noci na #f1cc59 měřila 1,55:1. */
+.q-tabs.svisle .q-tab[aria-selected="true"] .pocet { background: var(--akcent); color: var(--akcent-tuz); }
 
 /* ===== STITKY. .q-stitky =====
    Stitky s krizkem a vstupem v jednom ramecku. Pocet je jen pro
@@ -14183,7 +14184,7 @@ body:is(.skin-den,.skin-noc) .q-svih-obsah {
   border-radius: var(--r-plny); background: var(--plocha-4);
   font-size: var(--t6); font-style: normal;
 }
-.q-hlas.uspech .znak { background: var(--uspech); color: #fff; }
+.q-hlas.uspech .znak { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
 .q-hlas-zavri { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--r-plny); }
 .q-hlas-zavri:is(:hover, .je-najeti) { background: rgba(255, 255, 255, 0.15); }
 
@@ -19799,7 +19800,7 @@ body:is(.skin-den,.skin-noc) .kresba .sk-svit {
    žebřík `--sk-*` v etalon.css). */
 .kresba .sk-spad-a { stop-color: #ffffff; stop-opacity: 0.34; }
 .kresba .sk-spad-b { stop-color: #ffffff; stop-opacity: 0; }
-.kresba .sk-spad-c { stop-color: #16232b; stop-opacity: 0.18; }
+.kresba .sk-spad-c { stop-color: var(--ink); stop-opacity: 0.18; }
 .skin-noc .kresba .sk-spad-a { stop-opacity: 0.16; }
 .skin-noc .kresba .sk-spad-c { stop-opacity: 0.26; }
 
@@ -26602,23 +26603,12 @@ body:is(.skin-den,.skin-noc) .volic .seg {
      POD sklem, ne do jeho výplne. Papayai ho dnes nepotrebuje, protoze
      pod funkcni vrstvou neni jasny podklad. Neni to dnesni --lg-scrim
      0,32, ktery plnil modaly; ten je jiny ucel a zemre s nim. */
-  /* PRŮHLEDNOST SKLA, 2. ŘÍJNA 2026. Hodnota 0,42 bílá byla naměřena
-     28. září na ploše, která je dnes skoro stejně bílá, takže pod sklem
-     nebylo co prosvítat a sklo vypadalo jako neprůhledná deska.
-
-     **BÍLÁ NA BÍLÉ NENÍ SKLO.** Naměřeno: 0,42 bílá nad plochou
-     `#eef2f3` složí na `(245,247,247)`, 0,30 bílá na `(243,245,246)`,
-     tedy rozdíl dva body ze 255, který okem nevidět. Průhlednost se
-     v denním zápasu musí ukázat odstínem, ne klesajícím krytím bílé.
-
-     Proto je výplň chladný odstín `#c6e0e8` na 0,55: nad plochou dává
-     `(216,232,237)`, tedy asi o třicet bodů níže než původní bílá, a
-     vlastní obsah pod sklem přes ni prosvítá místo toho, aby se schoval.
-     0,55 je mez, nad kterou je podklad čitelný i bez rozostření; pod
-     ní text plave na cizí ploše a `check`, který měří kontrast na
-     vykreslených pixelech, to odmítne. */
-  --lg-regular: rgba(198, 224, 232, 0.55);
-  --lg-regular-label: rgba(15, 23, 42, 0.16);
+  /* D60 nahrazuje studenou vypln barvou panelu a zachovava kryti
+     0,55. Na strance se slozi na neutralni povrch; ink-2 meri 7,30:1
+     a ink 15,26:1. Hrana pouziva D60 ink pri puvodnim kryti 0,16.
+     Skutecne kombinace nad obsahem jeste meri brana check. */
+  --lg-regular: rgba(255, 253, 246, 0.55);
+  --lg-regular-label: rgba(34, 33, 26, 0.16);
   --lg-dim: rgba(0, 0, 0, 0.35);
 
   /* Obsahova vrstva, ctyri standardni materialy. "In addition to Liquid
@@ -26653,27 +26643,14 @@ body:is(.skin-den,.skin-noc) .volic .seg {
      cele obrazovky ve svetle, thin pro prekryvne pohledy ve svetle,
      regular pro prekryvne pohledy bez pozadavku na barvu, thick pro
      prekryvne pohledy v tmave. */
-  /* OBSAHOVÁ VRSTVA BUDE MĚŘÍ V HLAVNEJ PLOCE, 2. října 2026.
-     Dnešní krytí 0,14 / 0,28 / 0,42 / 0,62 dělalo z každé plochy
-     samostatný objekt: rozdíl mezi nejtenčí a nejsilnější byl 1,173:1,
-     tedy plocha vypadala jako dlaždice, ne jako papír.
-
-     Cíl je opačný, minimalistický: plochy jsou téměř stejné a plošné
-     členění nese **hrana**, ne krytí. Proto krytí jde dolů a od
-     `0,14 / 0,28 / 0,42 / 0,62` na `0,10 / 0,20 / 0,32 / 0,46`, tedy
-     o polovinu méně, a `--mat-separator` nahoru, aby rozdíl ploch nesl
-     obrys a ne stupeň průhlednosti.
-
-     Dolní mez není odhad. Brána `material` hlídá, že čtyři materiály
-     zůstávají rozlišitelné, a její laťka je 1,05:1 mezi plochami.
-     Proti dnešní ploše `#eef2f3` dávají nová krytí 1,059 / 1,086 /
-     1,124 / 1,183:1, tedy první z nich je nad latkou o čtyři setiny a
-     každý další má větší rezervu, ne měl. Kdyby krytí šlo ještě níž,
-     laťka by spadla, a to je důvod, proč je to tady. */
-  --mat-ultrathin: rgba(255, 255, 255, 0.10);
-  --mat-thin: rgba(255, 255, 255, 0.28);
-  --mat-regular: rgba(255, 255, 255, 0.32);
-  --mat-thick: rgba(255, 255, 255, 0.46);
+  /* D60 pouziva teply panel jako vypln obsahovych materialu. Kryti
+     0,32 u regular se na strance #F5F3EC slilo do stejneho 8bitoveho
+     odstinu jako thin 0,28. Hodnota 0,36 vraci ctyri ruzne plochy:
+     #F6F4ED, #F8F6EF, #F9F7F0 a #FAF8F1. Hranu nese separator. */
+  --mat-ultrathin: rgba(255, 253, 246, 0.10);
+  --mat-thin: rgba(255, 253, 246, 0.28);
+  --mat-regular: rgba(255, 253, 246, 0.36);
+  --mat-thick: rgba(255, 253, 246, 0.46);
 
   /* `--mat-thin` ZŮSTÁVÁ NA 0,28 ZMĚŇ, KDYŽ OSTATNÍ TŘI KRYTÍ ŠLA DOLŮ.
      Důvod není vkus: `preview/liquid-vrstva.css:318` a `:412` tento
@@ -26683,36 +26660,38 @@ body:is(.skin-den,.skin-noc) .volic .seg {
      by viděla výplň mimo slovník, což je přesně to, co hlídá. Původní
      0,28 drží obě větve na stejné hodnotě. */
 
-  /* Popisky materialu. "Labels and fills both have several levels of
-     vibrancy [...] The name of a level indicates the relative amount of
-     contrast between an element and the background: The default level
-     has the highest contrast, whereas quaternary (when it exists) has
-     the lowest contrast." (HIG, materials)
+  /* Popisky pouzivaji tri schvalene inkousty D60. Jejich barvy jsou
+     #22211A, #555349 a #66645A; ink-3 drzi nejmene 5,40:1 i na
+     nejsvetlejsim standardnim materialu. */
+  --mat-label-1: #22211a;
+  --mat-label-2: #555349;
+  --mat-label-3: #66645a;
 
-     R: barvy nejsou vymysleny, jsou z contentu, ktery appka uz ma.
-     --mat-label-1 je --neu-ink (preview/neu.css:4), -2 je --neu-ink-2
-     (:5) a -3 je --neu-ink-3 (:7), vsechny tri namerene 28. zari 2026
-     v prohlizeci: #1d2834, #3d4e60, #44536a. Obsahova vrstva tak
-     nemeni barvu popisku, meni plochu pod nimi.
+  /* QUATERNARY SE NEZAVADI. "Avoid using quaternary on top of the thin
+     and ultraThin materials, because the contrast is too low"; tyto
+     materialy jsou v aktivnim slovniku a maji jen tri kontrastni urovne. */
+  /* Obecné výplně zůstávají pro ovládací prvky, vkleslé plochy a grafy.
+     Stavové štítky mají samostatné dvojice lg-success, lg-warning a
+     lg-error, aby jejich význam nesdílel barvu běžného zvýraznění.
 
-     QUATERNARY SE NEZAVADI. "avoid using quaternary on top of the thin
-     and ultraThin materials, because the contrast is too low" a
-     Papayai ma thin i ultraThin ve slovniku. Token, ktery nesmi stat
-     vedle dvou dalsich, by v repu nepracoval. */
-  --mat-label-1: #16232b;
-  --mat-label-2: #2e4450;
-  --mat-label-3: #3c5462;
+     NE ODSTÍN BARVY, ODSTÍN TUŠE, 6. října 2026. Tyto tři hodnoty
+     nesly ještě D55: tyrkys `rgba(14, 124, 134, …)` ve dni a limetku
+     `rgba(111, 208, 140, …)` v noci. D60 barvu nahrazuje a říká, že
+     obecná výplň je materiál, ne odstín, takže je teď odstínem tuše
+     `#22211A` ve dni a `#F5F2E8` v noci. Krytí se drží na třech
+     schodech a jsou tři různé, což brána `material` vyžaduje.
+     Přepočteno přes skládání alfa na skutečnou plochu (0,06 / 0,04 /
+     0,02 ve dni, 0,07 / 0,045 / 0,025 v noci):
 
-  /* Výplne, tri urovne, jedna barva na kuzi. R: barva je --neu-selected
-     (preview/neu.css:11), tedy barva vybraneho stavu, ktery appka uz
-     merila. M: 0,11 je nejsilnejsi ztrojice, 0,07 lezi mezi nimi
-     (proti --mat-regular dava 1,101:1, kde fill-1 dava 1,166:1 a
-     fill-3 1,056:1) a 0,04 je nejmensi kryti, pri kterem se vypeln
-     od materialu jeste lisi, tedy prave ta latka 1,05:1. Vsechny tri
-     drzi --mat-label-1 nad 4,5:1, mereno 10,63:1, 11,25:1 a 11,73:1. */
-  --mat-fill-1: rgba(14, 124, 134, 0.11);
-  --mat-fill-2: rgba(14, 124, 134, 0.07);
-  --mat-fill-3: rgba(14, 124, 134, 0.04);
+       výplň 1  #E8E6DF   tuš --mat-label-3 4,76:1  (bylo 4,65:1)
+       výplň 2  #EDEBE4   tuš --mat-label-3 4,98:1  (bylo 4,91:1)
+       výplň 3  #F1EFE8   tuš --mat-label-3 5,16:1  (bylo 5,08:1)
+
+     V noci ink-3 stoupá ze 7,43:1 na 7,85:1. Kontrast tedy neklesl
+     nikde a D55 v tokenové vrstvě už není. */
+  --mat-fill-1: rgba(34, 33, 26, 0.06);
+  --mat-fill-2: rgba(34, 33, 26, 0.04);
+  --mat-fill-3: rgba(34, 33, 26, 0.02);
 
   /* TYPY MATERIÁLU ZŮSTÁVAJÍ NEPRŮHLEDNÉ, 2. října 2026.
 
@@ -26721,33 +26700,27 @@ body:is(.skin-den,.skin-noc) .volic .seg {
      neslo výplň mimo materiálový slovník. Vpadlá plocha není sklo,
      hloubku má čtenou stínem, a patří do obsahu, takže se průhlednost
      u ní neptá. Sklo jsou jen plochy nad obsahem. */
-  --mat-separator: rgba(22, 44, 53, 0.52);
+  /* D60 ink keeps the existing 0.52 alpha. Browser measurement over
+     the four standard faces gives a minimum contrast of 3.30:1. */
+  --mat-separator: rgba(34, 33, 26, 0.52);
 
-  /* Text na skle. Proc: dva stupne staci na hierarchii, vice by svedlo
-     k separetnim barvam na kazde obrazovce. Treti stupen neni barva
-     textu: rgba(0,0,0,0.38) na bile meri 2,68:1 a na lozisku #e5e9ee
-     2,61:1 (docs/apple-plans/04-color.md, tabulka kontrastu), tedy
-     pod latkou 4,5:1 i pod latkou 3:1 pro nesmyslne pouziti. Misto
-     nej nese --mat-label-3, coz je popisek materialu, a cte ho jen
-     .lg-input::placeholder nize. */
-  --lg-text-primary: rgba(0, 0, 0, 0.87);
-  --lg-text-secondary: rgba(0, 0, 0, 0.6);
-  /* Hrana bez alfy. Proč: na plném kontrastu sklo neni průhledné, takže
-     průhledná hranice se na plné ploše nepozná a obrys zmizí.
-     --lg-text-secondary nese alfa 0,6 v Den i v Noc, a to je správné
-     pro text na skle, kde průhlednost nese hierarchii. Tady ale obrys
-     nese jedinou informaci, která vrstvu od vrstvy odlišuje, takže musí
-     být plný. Token existuje jen pro tuhle vetev prefers-contrast.
-     Zmereno v Chromiu na .q-fab pri prefers-contrast: more, pred
-     zmenou rgba(0, 0, 0, 0.6) ve vsech ctyrech stranach. */
-  --lg-text-plny: #0b0b0c;
+  /* Text skla prebera dva stupne obsahu podle D60. Nad neutralnim
+     povrchem meri ink-2 7,30:1 a hlavni ink 15,26:1. Treti stupen
+     zustava vlastnosti obsahove vrstvy, ne skla. */
+  --lg-text-primary: var(--neu-ink);
+  --lg-text-secondary: var(--neu-ink-2);
+  /* Zvyseny kontrast pouziva plny hlavni ink, ne pruhledny text. */
+  --lg-text-plny: var(--neu-ink);
 
-  /* Stav. Proc: focus musi byt vzdy videt z klavesnice, ostatni tri nesou
-     vyznam a proto berou tmavejsi stupen s rezervou na kontrast. */
-  --lg-focus: #1565c0;
-  --lg-success: #0e793c;
-  --lg-warning: #936316;
-  --lg-error: #a2003c;
+  /* Stavove dvojice oddeluji vyznam od obecnych vyplni. Schvalene barvy
+     v neu-nasucho.js meri nejmene 7,19:1 ve dne a 7,09:1 v noci. */
+  --lg-focus: var(--neu-focus);
+  --lg-success: #205a35;
+  --lg-success-fill: #e8f4eb;
+  --lg-warning: #674800;
+  --lg-warning-fill: #fff2d3;
+  --lg-error: #8a2d2d;
+  --lg-error-fill: #fbe9e8;
 
   /* Rozostreni a sytost. Proc: rozostreni z podkladu udela plochu misto
      kresby a sytost vrati barvu, kterou rozostreni sprumeruje do sedi. */
@@ -26843,90 +26816,53 @@ body:is(.skin-den,.skin-noc) .volic .seg {
    protoze mereni laťky jsou stejne a zadni nezavisi na tom, zda je pod
    nimi svetlo nebo tma. */
 body.skin-noc {
-  /* R: barva skla je nocni vyplne skla, ktera v repu byla, 0,6 a 0,72
-     jsou její namerena kryti. --lg-dim se tu neopakuje: Apple vydala
-     jedno cislo a vydala ho pro jasny podklad, coz Noc neni. */
-  /* Noc je 0,60 tmavá, tedy skoro neprůhledná, a obsah pod sklem
-     schovával. Stejná mez jako ve dni: 0,38 hluboké noční šedé, ne
-     čistá černá, aby pod sklem zůstal tmavý obrys místo plochy. */
-  --lg-regular: rgba(10, 22, 26, 0.38);
-  --lg-regular-label: rgba(255, 255, 255, 0.12);
+  /* Nocni panel D60 zachovava kryti skla 0,38. Nad strankou se
+     sklada na teply grafit; sekundarni ink meri 10,60:1. Hrana
+     prebere svetly ink pri puvodnim kryti 0,12. */
+  --lg-regular: rgba(37, 36, 29, 0.38);
+  --lg-regular-label: rgba(245, 242, 232, 0.12);
 
+  /* Nocni standardni materialy pouzivaji neutralni cernou pro
+     ultrathin a panel D60 pro tri svetlejsi urovne. Nad strankou
+     #171713 se skladaji na ctyri odlisne plochy: #151511, #181814,
+     #191914 a #1A1A15. */
+  --mat-ultrathin: rgba(0, 0, 0, 0.10);
+  --mat-thin: rgba(37, 36, 29, 0.09);
+  --mat-regular: rgba(37, 36, 29, 0.14);
+  --mat-thick: rgba(37, 36, 29, 0.22);
 
-  /* Obsahova vrstva v noci: tatyž material, tmavejsi. R: barva materialu
-     je nocni vyplne skla rgb(28,28,30), kryti jsou tatyž co ve dne, coz
-     odpovida "the same four, other colours, the same measurements"
-     (docs/apple-plans/01-materials.md, 3.4). M: proti zemi #202832 meri
-     0,14 -> 1,021:1, 0,28 -> 1,041:1, 0,42 -> 1,062:1, 0,62 -> 1,090:1.
+  /* Inkousty obsahu navazuji na D60. Ink-3 drzi nejmene 9,06:1
+     napric ctyrmi nocnimi standardnimi materialy. */
+  --mat-label-1: #f5f2e8;
+  --mat-label-2: #d0ccb8;
+  --mat-label-3: #bfbba8;
 
-     PRVNI DVA JSOU POD LATKOU 1,05:1 A JE TO VYSLEDEK, NE VYBER.
-     Latka 1,05:1 je pomer, ktery repozitar meri ve dne mezi plochami
-     nad svetlou zemi. V noci je podklad tmavy a material je taky tmavy,
-     takze rozdil ploch je z podstaty mensi. Rozhoduji tam jine veci a
-     obe drzi: karta proti obrazovce meri 1,052:1, coz je vedle
-     1,06:1, ktere etalon.css:6920-6921 v noci taky meri, a popisek
-     drzi 7,91:1 i v nejtencim materialu. Skutecny stoh: zeme #202832,
-     obrazovka #1f262f, karta #1e2228. */
-  /* NOČ JEDE STEJNÝM SMĚREM, 2. října 2026, jen míří do tmava místo
-     do světla: krytí tmavého odstínu nad tmavou zemí zplošťuje plochu
-     stejně jako bílé krytí ve dni. Hodnoty jsou záměrně jiné než
-     denní, protože nad plochou `#0e1a1f` dává tmavý odstín menší
-     rozlišení než bílý nad světlé.
+  /* Nocni doplnkove vyplne zustavaji pro ovladani, vklesle plochy a grafy.
+     Stavove stitky pouzivaji oddelene pary lg-success, lg-warning a lg-error.
+     Odstin tuše, ne D55 limetky; viz duvod a mereni u denniho bloku
+     vyše. Skladana plocha vychazi #272622, #21211D a #1D1C18, takze
+     ink-3 stoupa ze 7,43:1 na 7,85:1. */
+  --mat-fill-1: rgba(245, 242, 232, 0.07);
+  --mat-fill-2: rgba(245, 242, 232, 0.045);
+  --mat-fill-3: rgba(245, 242, 232, 0.025);
 
-     Laťka 1,05:1 je v noci už dnes překročená i při nejtenčím
-     materiálu, a to je vysledek, ne volba (viz komentář nad). */
+  /* D60 light ink preserves the existing 0.30 alpha; rendered line
+     contrast is at least 2.54:1 across the four faces. */
+  --mat-separator: rgba(245, 242, 232, 0.30);
 
-  /* PRVNI Z NECH JDE JINAK NEŽ OSTATNI TRI, 2. října 2026. Tento token
-     slouží dvěma věcem najednou: je materiálem Č. 1 a zároveň jím
-     `preview/surface.css:734` nahrazuje země celé aplikace v těle s
-     třídou `app`. Proto musí být tmavý. Ostatní tři bary jsou
-     limetkové odstíny a zemí se nestávají. Zploštění zůstává na všech
-     čtyřech, jen barva u nejtenčího je tmavá. Naměřeno: před zásahem
-     `--neu-bg` v Noci vracelo `rgba(198,235,214,0.05)`, tedy
-     průhlednou limetkovou plochu místo pozadí. */
-  --mat-ultrathin: rgba(4, 20, 24, 0.10);
-  --mat-thin: rgba(198, 235, 214, 0.09);
-  --mat-regular: rgba(198, 235, 214, 0.14);
-  --mat-thick: rgba(198, 235, 214, 0.22);
+  /* Nocni sklo prebera ink D60. Nad neutralnim povrchem meri
+     sekundarni text 10,60:1; zvyseny kontrast bere hlavni ink. */
+  --lg-text-primary: var(--neu-ink);
+  --lg-text-secondary: var(--neu-ink-2);
+  --lg-text-plny: var(--neu-ink);
 
-  --mat-label-1: #e6f0f2;
-  --mat-label-2: #c2d3da;
-  --mat-label-3: #a2b8c2;
-
-  /* R: barva je nocni --neu-selected (preview/neu.css:18). M: 0,12 je
-     nejsilnejsi, 0,07 lezi mezi (proti --mat-regular 1,202:1, kde
-     fill-1 dava 1,390:1) a 0,02 je nejmensi kryti, pri kterem se vypeln
-     od materialu jeste lisi, tedy prave ta latka 1,05:1 (meri 1,051:1).
-     --mat-label-1 nad vsemi drzi 4,5:1, mereno 10,48:1, 12,12:1 a
-     13,87:1. */
-
-  /* NEJSLABSI VYPLN ZATIM NEMA SPOTREBOVATELE. Je to schod, ne
-     zbytek: HIG jmenuje tri urovne vyplne a kazda ma v HIG jinou
-     hloubku kontrastu, takze schod bez nejake patnici neni schod.
-     Vyplni, kterou dnes kresli obsah, je --mat-fill-1 (pole, tlacitko,
-     dražka prepinace, hlavicka tabulky); --mat-fill-3 je urcena pro
-     stav, ktery nesmi slibovat, tedy pro vypnute ovladani, az bude
-     takovy stav v repu psany. */
-  --mat-fill-1: rgba(111, 208, 140, 0.12);
-  --mat-fill-2: rgba(111, 208, 140, 0.07);
-  --mat-fill-3: rgba(111, 208, 140, 0.02);
-
-  /* R: 0,3 je nocni --neu-table-border (preview/neu.css:19). M: proti
-     všem ctyrem materialum meri 2,39:1 az 2,42:1. */
-  --mat-separator: rgba(198, 235, 214, 0.3);
-
-  --lg-text-primary: #ffffff;
-  --lg-text-secondary: rgba(255, 255, 255, 0.7);
-  --lg-text-plny: #ffffff;   /* viz duvod v denni sade, radek 135 */
-  /* Noc ma stejne duvody jako Den, viz zapis v denni sade: rgba(255,
-     255, 255, 0.45) na cernu meri 4,41:1, tedy je docela pod laťkou
-     4,5:1, a premysleny text v tomhle stupni neni. Misto tretiho
-     stupne je tu --mat-label-3, ktery meri 7,63:1 na materialu. */
-
-  --lg-focus: #bbdefb;
-  --lg-success: #a2e9c1;
-  --lg-warning: #fbdba7;
-  --lg-error: #faa0bf;
+  --lg-focus: var(--neu-focus);
+  --lg-success: #a7e2b7;
+  --lg-success-fill: #203729;
+  --lg-warning: #f4ca79;
+  --lg-warning-fill: #423415;
+  --lg-error: #f2a1a1;
+  --lg-error-fill: #432020;
 
   /* Noc: stiny zustavaji stejne recepty zebriku jako ve dne, zebrik pro
      sklo nema nocni sadu a presny retezec je podminka shody v brane. */
@@ -34371,28 +34307,11 @@ body.app.skin-noc .view .screen {
    Taste (redesign): hierarchie, tabulární čísla, soustředné hrany.
    Hmota je v rámu a krátkém kontaktním stínu. Text má jediný obrys.
    Stupně elevace z tohoto souboru čte také elevace.js. */
-/* Sklo je dnes NEPRUHLEDNE. Vsechny --sk-* tvoří plné linear-gradienty z
-   neprůhledných tokenů, takže pod nimi není vidět nic a Apple popis
-   Liquid Glass neplatí: "Liquid Glass allows content to scroll and peek
-   through from beneath these elements" (HIG, materials,
-   docs/apple-plans/01-materials.md:128-130). Pod sklem, pod kterým nic
-   neplyne, není co rozmazávat.
-
-   ZMĚNA 2. ŘÍJNA 2026. Výplň skla je poloprůhledná vrstva nad tím, co
-   je pod ní, a rozostření podkladu obstará `backdrop-filter`.
-
-   PROČ AŽ ZA @supports. `backdrop-filter` je nepodporovaný v části
-   prohlížečů a `preview/etalon.css:656` už píše, že tam musí být
-   plocha neprůhledná, jinak by text neměl čitelný podklad. Kdyby se
-   průhlednost zavádla globálně, ti prohlížeče by dostali poloprůhlednou
-   plochu bez rozmazání a text by plaval na cizí ploše. Proto je výchozí
-   hodnota neprůhledná a průhledná varianta leží výhradně tam, kde se
-   rozmazání podkladu dá použít. Podmínka je stejná jako v
-   `preview/etalon.css:836`.
-
-   Barvy jsou jen odstíny týchž tří kůže. Žádná nová barva nevznikla:
-   den je bílá na ploše `#eef2f3`, noc je limetkove stinujici
-   `rgba(198,235,214,...)`, ktery zvedne `#0e1a1f` směrem k popisu. */
+/* D60 Liquid Glass a čtyři standardní materiály jsou v
+   `design-system.css`; tokeny `--sk-*` zachovávají povrchové recepty
+   z D60 rolí. Starý `@supports` blok dával sedmi tokenům pevné alfa
+   barvy pro obě kůže; tři noční hodnoty přebíjely recept v živé PWA.
+   Regresní test měří všech sedm tokenů v obou kůžích. */
 body:is(.skin-den,.skin-noc) {
   --sk-zem: var(--neu-bg);
   --page: var(--material-plna);
@@ -34435,9 +34354,8 @@ body:is(.skin-den,.skin-noc) {
   --akcent-tmava: var(--neu-akcent);
   --akcent-tich: var(--neu-selected);
   --akcent-tich-tuz: var(--neu-akcent-text);
-  /* Varovani nese ton, ne barvu: pismo na svetlem stitku bere plnou tus
-     kule, ktera na stitku drzi rezervu i pres materialovy prechod. */
-  --varovani-tich-tuz: var(--neu-ink);
+  /* Varovani pouziva vlastni ink; jeho dvojice meri nejmene 7,09:1. */
+  --varovani-tich-tuz: var(--lg-warning);
   --sk-ryt-barva: transparent;
   --sk-lis: none;
   /* ŽEBŘÍK BEZ RELIÉFU (D26). Každý stupeň dřív nesl i vnitřní vrstvu
@@ -34513,45 +34431,11 @@ body:is(.skin-den,.skin-noc).skin-noc {
   --sk-s: none;
 }
 
-/* PRŮHLEDNÉ SKLO. Leží tady a ne výše, protože sem sahá jen prohlížeč,
-   který umí `backdrop-filter`; bez něj zůstává výše uvedená neprůhledná
-   hodnota a text má čitelný podklad.
-
-   DEN. Podklad stránky je #eef2f3 a sklo na něm je bílá vrstva, takže
-   tmavší obsah pod sklem prosvítá a plocha zůstává světlá. Čím víc
-   textu na ploše, tím vyšší krytí: lišta a ovládání jsou nejméně
-   kryté, seznam a dlaždice víc, studna vůbec, protože vpadlá plocha
-   má hloubku čtenou stínem, ne průhledností.
-
-   NOC. Podklad je #0e1a1f a sklo je limetkový stín, který plochu jen
-   zvedne směrem k popisu; obsah pod ním prosvítá jako tmavý obrys
-   pod světlým povlakem. Hodnoty jsou stejné na všech plochách, aby
-   plocha nevypadala, jako by patřila jiné kůži.
-
-   ČÍSLA NEJSOU Z VOLBY. Z každého středu sahá obsah pod sklem přes
-   vrstvu a zpět, a to je jediné, co u skla rozhoduje: jak moc
-   vlastního odstínu zůstane vidět. Kontrola je `check`, který měří
-   kontrast na vykreslených pixelech, ne na deklaraci. */
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  body:is(.skin-den,.skin-noc) {
-    --sk-zem-lesk: rgba(255, 255, 255, 0.42);
-    --sk-plat: rgba(255, 255, 255, 0.62);
-    --sk-plocha: rgba(255, 255, 255, 0.72);
-    --sk-list: rgba(255, 255, 255, 0.66);
-    --sk-lic-plat: rgba(255, 255, 255, 0.58);
-    --sk-ovladac: rgba(255, 255, 255, 0.48);
-    --sk-ovladac-najeti: rgba(255, 255, 255, 0.74);
-  }
-  body:is(.skin-den,.skin-noc).skin-noc {
-    --sk-zem-lesk: rgba(198, 235, 214, 0.06);
-    --sk-plat: rgba(198, 235, 214, 0.10);
-    --sk-plocha: rgba(198, 235, 214, 0.12);
-    --sk-list: rgba(198, 235, 214, 0.11);
-    --sk-lic-plat: rgba(198, 235, 214, 0.10);
-    --sk-ovladac: rgba(198, 235, 214, 0.08);
-    --sk-ovladac-najeti: rgba(198, 235, 214, 0.16);
-  }
-}
+/* Sedm starých `--sk-*` tokenů mělo pevné D55 alfa hodnoty. Vyšší
+   specificita nočního selektoru z nich udržela tři v živé PWA. D60
+   povrchové recepty zůstávají v tomto souboru a `neu.css`; funkční
+   Liquid Glass zůstává v `design-system.css`. Test měří všech sedm
+   tokenů v obou kůžích. */
 
 /* Quiet instrument. The shared finish is loaded after screen geometry.
    Reading stays on paper; depth identifies controls and floating layers. */
@@ -34562,9 +34446,9 @@ body:is(.skin-den,.skin-noc) {
   --surface-hover: var(--neu-top);
   --surface-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --surface-display: "Space Grotesk", sans-serif;
-  --uspech: var(--neu-ink); --uspech-tich: var(--neu-selected); --uspech-tich-tuz: var(--neu-ink);
-  --varovani: var(--neu-ink); --varovani-tich: var(--neu-selected); --varovani-tich-tuz: var(--neu-ink);
-  --pozor: var(--neu-ink); --pozor-tich: var(--neu-selected); --pozor-tich-tuz: var(--neu-ink);
+  --uspech: var(--lg-success); --uspech-tich: var(--lg-success-fill); --uspech-tich-tuz: var(--lg-success);
+  --varovani: var(--lg-warning); --varovani-tich: var(--lg-warning-fill); --varovani-tich-tuz: var(--lg-warning);
+  --pozor: var(--lg-error); --pozor-tich: var(--lg-error-fill); --pozor-tich-tuz: var(--lg-error);
   font-family: var(--surface-sans);
   font-size: 14px;
   line-height: 1.5;
@@ -34574,9 +34458,9 @@ body:is(.skin-den,.skin-noc).skin-noc {
   --material-plna: var(--neu-bg);
   --surface-line: var(--mat-separator);
   --surface-hover: var(--neu-top);
-  --uspech: var(--neu-ink); --uspech-tich: var(--neu-selected); --uspech-tich-tuz: var(--neu-ink);
-  --varovani: var(--neu-ink); --varovani-tich: var(--neu-selected); --varovani-tich-tuz: var(--neu-ink);
-  --pozor: var(--neu-ink); --pozor-tich: var(--neu-selected); --pozor-tich-tuz: var(--neu-ink);
+  --uspech: var(--lg-success); --uspech-tich: var(--lg-success-fill); --uspech-tich-tuz: var(--lg-success);
+  --varovani: var(--lg-warning); --varovani-tich: var(--lg-warning-fill); --varovani-tich-tuz: var(--lg-warning);
+  --pozor: var(--lg-error); --pozor-tich: var(--lg-error-fill); --pozor-tich-tuz: var(--lg-error);
 }
 body:is(.skin-den,.skin-noc) .screen {
   background: var(--page) !important;
@@ -34785,39 +34669,38 @@ body:is(.skin-den,.skin-noc) .s-report .papir { background: var(--sk-plocha); bo
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-reflektor-odznak { background: transparent; border: 0; box-shadow: none !important; color: var(--ink-2); }
 body:is(.skin-den,.skin-noc) .q-reflektor-linka { display: none; }
 
-/* The rail is a separate piece of graphite, the document remains light. Proto bere palet Noc, ne --neu-*. */
+/* Boční lišta na stole nese materiál kůže, ne grafit. D60 todle potvrzuje
+   a tady je to zapsané tak, aby souhlasilo s tím, co je skutečně vykreslené.
+
+   CO TU BYLO A PROČ TO NIC NEPLATILO. Do 6. rijna 2026 tu stal blok
+   `@media (min-width: 900px)`, ktery barval lopatku do teplého grafitu D60
+   (zemi `#25241D`, vybranou `#37321E`, hranu `#171713`, inky `#F5F2E8` /
+   `#D0CCB8` / `#BFBBA8`) a nesel pro ni `--bok-sirka: 224px`. Vetsina
+   toho pravidla nikdy nesadla: `preview/console.css` se sklada az za timto
+   souborem (`preview/build.py:1613` a `:1619`), ma stejnou specificitu
+   (`body.app:is(.skin-den,.skin-noc) .view > .screen > .dock`, tedy
+   0,4,2) a prepisuje geometrii i barvu lopatky na material kůže
+   (`console.css:58-68` a `:411`). Tvrzeni D60 v `docs/rebuild/decisions.md`,
+   ze lopatka nese grafit, bylo tedy spravne pro kousek kodu, ktery nehraje.
+
+   DUKAZ, NE ODHAD. Blok byl vyrezan, postaven a porovnany po vlastnostech
+   nad sestavenym `index.html`, Chromium, 1440x900, obě kůže, klíč
+   `prehled`. Z deviti selektoru z bloku se v hodnotovem vypocte zmenila
+   jedina vec: `.dock::before` a `.dock::after`, ktere maji obsah od
+   `preview/etalon.css:1430-1432`, `:1477-1478` a `:1622-1623`. Zbytek, tedy
+   zemi, vybrana plocha, hrana, tri inky, `--bok-sirka`, zaobleni, vyska,
+   stin, sirka a vsechna pravidla pro `.bok-p`, `.bok-znak` a `.q-ucet-spoust`,
+   nedal ani jednu zmeritelnou změnu. Tyhle dva zbytky zustavaji, protoze
+   zmeritelnou změnu maji.
+
+   PODKLAD, KTERY ZMĚNU ZPŮSOBILA. `.bok-povel` nesla v tomhle bloku
+   `padding-left: 12px` o specificite (0,4,1), a ta premahla
+   `padding: 0 8px 0 23px` z `preview/app.css:1049`. Bez tohoto pravidla se
+   levy okraj vrátil na 23 bodu, coz je sirka ikony vlevo, ne zarovnani pod
+   popisky. */
 @media (min-width: 900px) {
-  body.app:is(.skin-den,.skin-noc) { --bok-sirka: 224px; --stul-l: 40px; --stul-r: 40px; }
-  body.app:is(.skin-den,.skin-noc) .view > .screen > .dock {
-    --ink: #e6f0f2; --ink-2: #c2d3da; --ink-3: #a2b8c2;
-    --akcent: var(--neu-akcent); --akcent-tuz: var(--neu-akcent-tuz); --akcent-tich: #1b2b32;
-    --sk-ovladac: linear-gradient(#24363e,#1b2b32);
-    --surface-line: #24363e; --surface-hover: #1b2b32;
-    border-radius: 0;
-    inset: 0 auto 0 0;
-    width: var(--bok-sirka);
-    height: 100%;
-    background: #101c21 !important;
-    box-shadow: none !important;
-    border: 0;
-    border-right: 1px solid #0a1418;
-    padding: 24px 14px 16px;
-    color: var(--ink);
-  }
   body.app:is(.skin-den,.skin-noc) .dock::before, body.app:is(.skin-den,.skin-noc) .dock::after { display: none; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-znak { padding-left: 12px; margin-bottom: 24px; font-size: 21px; letter-spacing: -.035em; text-transform: none; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p {
-    height: 34px; min-height: 34px; padding: 0 12px; gap: 10px; border-radius: 7px;
-    background: transparent; box-shadow: none !important;
-  }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p .nm { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); text-transform: none; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p svg { width: 17px; height: 17px; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p.on { background: #24363e; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p.on .nm { color: #e6f0f2; font-weight: 500; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p:hover { background: #1b2b32; }
   body.app:is(.skin-den,.skin-noc) .dock .bok-povel { padding-left: 12px; }
-  body.app:is(.skin-den,.skin-noc) .dock .q-ucet-spoust.q-karta { background: #1b2b32 !important; border-color: #24363e; }
-  body.app:is(.skin-den,.skin-noc) .view > .screen > .stage { padding-top: 32px; }
 }
 @media (max-width: 899px) {
   body.app:is(.skin-den,.skin-noc) .view > .screen > .dock {
@@ -35059,7 +34942,7 @@ body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) {
    `zaklad rgb(213, 219, 226)`, tedy denní tón, a světlý `--ink-3`
    na něm nemohl projít. Třída kůže leží na těle, proto je třeba
    `:has()`; jinak by noc šla jen na vnitřní vrstvu. */
-:root:has(> body.skin-noc) { background: #0e1a1f; }
+:root:has(> body.skin-noc) { background: #171713; }
 
 body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) {
   --neu-out: var(--sk-1);
@@ -35077,10 +34960,10 @@ body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) {
      30. září 2026: brána `vzhled` v tomhle režimu četla
      `rgba(0, 0, 0, 0)`. Jde o neprůhlednou plochu, takže tady patří
      neprůhledná hodnota, a je to barva země, kterou už kůže plochy
-     měla (`preview/neu.css:19` a `:30`). */
-  --material-plna: #eef2f3;
+     měla (`docs/rebuild/decisions.md:1687-1688`). */
+  --material-plna: #f5f3ec;
 }
-body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc).skin-noc { --material-plna: #0e1a1f; }
+body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc).skin-noc { --material-plna: #171713; }
 
 /* TŘETÍ ZÁMEK, ŠEST BAREV POD ZEMÍ: ZMĚŘENO A VRÁCENO. Zápis, který
    sem patřil, přesměroval `--neu-bg`, `--neu-povrch`, `--neu-top`,
@@ -35171,58 +35054,44 @@ body:is(.skin-den,.skin-noc) .s-report .stats .n { line-height: 1.4; }
    nimi stojí. Tokeny --neu-* zůstávají, protože je čtou soubory,
    které tento krok nesahal, a protože reliéf musí být na větvi
    přenesený, ne smazaný. */
-/* NOVÁ PALETA, 2. října 2026: hluboká tyrkysová a limetka. Rozhodnutí
-   vlastníka, které ruší D28 (plochá monochromatická kůže, inkoust jako
-   jediný akcent). Kůže už není monochromatická, ale hierarchie ploch,
-   reliéf a materiály zůstaly stejné, protože ty drží brány.
+/* SCHVÁLENÁ PALETA GRAPHITE & MARIGOLD, D60 (4. října 2026). D60
+   mění barevný základ, ne materiálovou hierarchii, reliéf ani zaoblení.
 
-   KAŽDÁ HODNOTA JE NAMĚŘENÁ, ne odhadnutá. Poměry počítány proti
-   všem plochám, na kterých se ink potkává: plocha stránky, plocha
-   panelu a studna. Minimum pro text je 4,5:1, pro obrys 3:1.
-
-   Den: ink 14,23:1 / 12,93:1 / 12,54:1, ink-2 9,05 / 8,22 / 7,97,
-        ink-3 5,90 / 5,36 / 5,19.
-   Noc: ink 15,27:1 / 13,41:1 / 16,08:1, ink-2 11,49 / 10,09 / 12,10,
-        ink-3 8,57 / 7,53 / 9,03.
-
-   AKCENT JE DVA TONY, PROTOŽE JEDEN BY NESTAČIL. Tyrkysová výplň
-   #0E7C86 proti ploše dává jen 4,39:1, takže jako text by pod
-   laťkou byla. Proto je výplň #0E7C86 s bílým písmem (4,95:1) a text
-   na ploše bere tmavší #0B6A74 (5,60 / 5,09 / 4,93). V Noci je
-   limetka #6FD08C proti ploše 9,34:1, takže plní obě role a písmo na
-   ní je tmavý ink 9,34:1.
-
-   Zaostření má stejný tmavší tyrkysový tón v Dni a limetku v Noci;
-   obě přesahují 3:1 na všech plochách (5,60 a 8,20 na nejslabší). */
+   Jádro palety má změřený kontrast: hlavní text na stránce a panelu
+   13,90 až 16,05:1. Sekundární text na panelu má 7,59:1 a 9,65:1.
+   Akcentový text na stránce, panelu a výběru
+   8,06 / 8,79 / 7,32:1 ve dne a 11,57 / 10,03 / 8,26:1 v noci.
+   Text na primární výplni má 7,70:1 ve dne a 10,71:1 v noci. Jde o
+   plné barvy jádra; složené materiály a stavy vyžadují samostatné měření. */
 :root, body.skin-den {
-  --neu-bg:#eef2f3; --neu-povrch:#f7fafb; --neu-top:#fcfdfd; --neu-bottom:#dfe7ea; --neu-well:#dce5e8;
-  --neu-ink:#16232b; --neu-ink-2:#2e4450;
-  /* Ink-3 je popisek a 2. října 2026 byl poprvé změřen na skle.
-     Hodnota #456070 dávala proti rovným plochám 5,90 / 5,36 / 5,19:1,
-     ale brána `check` ji naměřila na vykreslených pixelech pod sklem
-     v řádku seznamu na Documents a vyšla 4,45:1, tedy pod laťkou.
-     Rozdíl není chyba výpočtu: sklo skládá materiál s plochou pod
-     ním, takže výsledná plocha je tmavší než kterákoli plocha/token.
-     Proto se hodnota počítá z naměřeného, ne z ploch: #3c5462 má na
-     skle 4,77:1 a na rovných plochách 7,07 / 6,42 / 6,23:1. */
-  --neu-ink-3:#3c5462;
-  --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(22,50,60,.36); --neu-stin-svetly:rgba(255,255,255,.98);
-  --neu-stin-46:rgba(22,50,60,.166); --neu-stin-30:rgba(22,50,60,.108); --neu-stin-65:rgba(22,50,60,.234); --neu-stin-54:rgba(22,50,60,.194);
-  --neu-table-border:rgba(22,44,53,.34); --neu-selected:rgba(14,124,134,.11); --neu-selected-border:rgba(11,106,116,.42);
-  --neu-focus:#0b6a74; --neu-key-ink:#fff; --neu-key-top:#2e4450; --neu-key-bottom:#16232b;
-  --neu-akcent:#0e7c86; --neu-akcent-text:#0b6a74;
-  --neu-akcent-tuz:#fff;
+  /* D60 mění odstín, ne pořadí reliéfu: horní plocha, panel, stránka,
+     spodní plocha a studna zůstávají pěti odlišnými zónami. */
+  --neu-bg:#f5f3ec; --neu-povrch:#fffdf6;
+  --neu-top:#fffef9; --neu-bottom:#eae8e2; --neu-well:#e4e2db;
+  --neu-ink:#22211a; --neu-ink-2:#555349;
+  /* Ink-3 je nejtišší čitelný popisek. Odvození z D60 drží odstup
+     bez nové barvy. Na šesti plochách měřeno nejméně 4,58:1 ve dne
+     a 6,65:1 v noci. */
+  --neu-ink-3:#66645a;
+  --neu-edge:rgba(255,253,246,.96); --neu-stin-tmavy:rgba(34,33,26,.36); --neu-stin-svetly:rgba(255,253,246,.98);
+  --neu-stin-46:rgba(34,33,26,.166); --neu-stin-30:rgba(34,33,26,.108); --neu-stin-65:rgba(34,33,26,.234); --neu-stin-54:rgba(34,33,26,.194);
+  --neu-table-border:#d5d1c3; --neu-selected:#eee8d8; --neu-selected-border:rgba(108,78,0,.42);
+  --neu-focus:#6c4e00; --neu-key-ink:#ffffff; --neu-key-top:#555349; --neu-key-bottom:#22211a;
+  --neu-akcent:#6c4e00; --neu-akcent-text:#624400;
+  --neu-akcent-tuz:#ffffff;
 }
 body.skin-noc {
-  --neu-bg:#0e1a1f; --neu-povrch:#1b2b32; --neu-top:#24363e; --neu-bottom:#101c21; --neu-well:#0a1418;
-  --neu-ink:#e6f0f2; --neu-ink-2:#c2d3da; --neu-ink-3:#a2b8c2;
-  --neu-edge:rgba(198,235,214,.2); --neu-stin-tmavy:rgba(0,6,8,.7); --neu-stin-svetly:rgba(111,208,140,.2);
-  --neu-stin-46:rgba(0,6,8,.322); --neu-stin-30:rgba(0,6,8,.21); --neu-stin-65:rgba(0,6,8,.455); --neu-stin-54:rgba(0,6,8,.378);
-  --neu-table-border:rgba(198,235,214,.3); --neu-selected:rgba(111,208,140,.12); --neu-selected-border:rgba(111,208,140,.36);
-  --neu-focus:#6fd08c; --neu-key-ink:#0e1a1f; --neu-key-top:#e6f0f2; --neu-key-bottom:#8fbfa4;
-  --neu-akcent:#6fd08c; --neu-akcent-text:#6fd08c;
-  --neu-akcent-tuz:#0e1a1f;
+  --neu-bg:#171713; --neu-povrch:#25241d;
+  --neu-top:#313029; --neu-bottom:#191914; --neu-well:#11110e;
+  --neu-ink:#f5f2e8; --neu-ink-2:#d0ccb8; --neu-ink-3:#bfbba8;
+  --neu-edge:rgba(245,242,232,.2); --neu-stin-tmavy:rgba(0,0,0,.7); --neu-stin-svetly:rgba(245,242,232,.2);
+  --neu-stin-46:rgba(0,0,0,.322); --neu-stin-30:rgba(0,0,0,.21); --neu-stin-65:rgba(0,0,0,.455); --neu-stin-54:rgba(0,0,0,.378);
+  --neu-table-border:#514e42; --neu-selected:#37321e; --neu-selected-border:rgba(241,204,89,.36);
+  --neu-focus:#f1cc59; --neu-key-ink:#231e0c; --neu-key-top:#f5f2e8; --neu-key-bottom:#d0ccb8;
+  --neu-akcent:#f1cc59; --neu-akcent-text:#f1cc59;
+  --neu-akcent-tuz:#231e0c;
 }
+
 /* SEL EKTOR: DVOJENA TRIDA NEFUNGUJE A NIKDY NEFUNGOVALA.
 
    Tento blok dlouho psal `body.skin-den.skin-den`, coz vyzaduje dve
@@ -36481,8 +36350,25 @@ body:is(.skin-den,.skin-noc) .console-main > .rule.bleed { margin-inline:0; }
 body:is(.skin-den,.skin-noc) .console-main :is(.hero,.big) { font-variant-numeric:tabular-nums; }
 body:is(.skin-den,.skin-noc) .console-main .deska-hlava { margin-bottom:24px; }
 body:is(.skin-den,.skin-noc) .console-main .chart-frame { width:100%; }
-body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; min-width:0; }
-body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:0; padding-inline:5px; font-size:var(--t6); }
+/* ČTYŘI POPISKY, Z NICHŽ "DEADLINES" JEDE MIMO SLOUPCE. Dříve stálo
+   `repeat(4,minmax(0,1fr))`, tedy čtyři stejné díly, a `min-width:0`,
+   aby se do dílu vtěsnil každý. Slovo se ale nevejde: "Deadlines" chce
+   na 320 bodech 51 bodů textu a díl měl 48. Naměřeno 6. října 2026 na
+   sestavené appce, `scrollWidth` 61 proti `clientWidth` 58, uříznutí
+   o 3 body bez tří teček. Hůř to bylo se zvětšeným písmem, kde je
+   jedno slovo skoro o polovinu delší.
+
+   `minmax(min-content,1fr)` dělá stejnou práci bez kouzelné šířky:
+   díl smí dorůst na `1fr`, tedy na rovnoměrnou část, ale nesmí spadnout
+   pod `min-content`, což je u slova jeho celá šířka. Když se čtyři díly
+   nevejdou, skupina se posune, jako týdenní pás na Přehledu (`.pr-week`,
+   řádek 246), protože uříznutý popisek ovládání je vada a posun není.
+   Naměřeno po změně, obě kůže, 320/359/390/402/768/1440 bodů a písmo
+   16, 24 i 32 body: žádný uříznutý popisek, žádný díl pod 44 body,
+   šířky dál stejné na 390, 402, 768 i 1440, a posun se objeví jen tam,
+   kde se opravdu nevejde. */
+body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] { display:grid; grid-template-columns:repeat(4,minmax(min-content,1fr)); width:100%; min-width:0; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; }
+body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:44px; padding-inline:5px; font-size:var(--t6); }
 @media (max-width:599px) {
   /* At 375px the status sentence used to widen the non-shrinking dial
      column and push the findings label 7px outside the screen. */
@@ -36541,8 +36427,8 @@ body.app:is(.skin-den,.skin-noc) .view > .screen > .dock .q-ucet-spoust.q-karta 
    v obou kůžích nad laťkou s rezervou.
 
    CO SE NEMĚNÍ. Laťka 4,5:1, co se měří, kde se měří, krytí výplně řádku,
-   token --neu-focus sám o sobě a čtyři materiály --mat-*, které D55
-   (docs/rebuild/decisions.md) výslovně zmrazuje. */
+   token --neu-focus sám o sobě a čtyři materiály --mat-*, které D60
+   (docs/rebuild/decisions.md) nyní schvaluje. */
 body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on .nm { color:var(--neu-ink); }
 body:is(.skin-den,.skin-noc) .dock .slot { color:var(--neu-ink); }
 body:is(.skin-den,.skin-noc) .dock .slot .nm { color:inherit; }
@@ -36767,7 +36653,7 @@ body:is(.skin-den,.skin-noc) .s-nabidka .mod .q-odznak { min-height:24px; }
 body.app:is(.skin-den,.skin-noc) .s-nabidka .najezd .mods .mod { animation:none !important; will-change:auto; }
 body:is(.skin-den,.skin-noc) .s-auto .aut-rules > h2 { line-height:1.4; }
 body:is(.skin-den,.skin-noc) .s-leads .row .k { color:var(--neu-ink) !important; font-weight:600; }
-body:is(.skin-den,.skin-noc).skin-noc .s-leads .row .k { color:#fff !important; }
+body:is(.skin-den,.skin-noc).skin-noc .s-leads .row .k { color:var(--neu-ink) !important; }
 body:is(.skin-den,.skin-noc) :is(.s-leads,.s-sends,.s-accounts,.s-replies) .console-main > .prazdno.sk-plat { width:100%; max-width:none; box-sizing:border-box; }
 body:is(.skin-den,.skin-noc) :is(.s-leads,.s-sends,.s-accounts,.s-replies) .prazdno [data-p="prazdnoVeta"] { max-width:444px; margin-inline:auto; }
 body:is(.skin-den,.skin-noc) .s-knihovna .q-karta:has(> .q-karta-obraz) { min-height:420px; }
@@ -36865,6 +36751,18 @@ body:is(.skin-den,.skin-noc) .phone-slot .dock .hole { width:64px; }
   /* Tady se řídí i znak, který bere currentColor z řádku (řádek 425). */
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on,
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p[aria-current="page"] { color:var(--neu-ink); background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; box-shadow:none !important; }
+  /* DOSEDLA POLOZKA NENI JEN BARVA. Vyplna a barva popisku jsou oba barevne
+     nosice, takze stav, ktery nese jen barva, je pro nevidomeho zadny stav.
+     Apple, accessibility (accessibility.json, content 22) rika primo:
+     "Don't use color as the only visual means of conveying information".
+     Treti nosic je vaha, a ten je bezbarvy: 650 oproti 550, tedy stejna
+     rodina vah, kterou uz hlavni nabidka pouziva na dosedle dlazdici
+     (`preview/console.css:314-317`). Zmereno pred timto pravidlem na
+     sestavenem index.html, Chromium, 1440, obe kuzе, klic `prehled`:
+     obe polozky nesly 550, takze popisek byl jediny rozdil barevny.
+     Brana `d60` to tedyneni vyzaduje pres mereni vahy, viz jeji krok E. */
+  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on .nm,
+  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p[aria-current="page"] .nm { font-weight:650; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
   /* SLOUPEC OBSAHU JE OMEZENY A VYSTREDENY, OKRAJ SI Z NEJ OVDOCI.
      Pred timto padem plocha nesla 28/40/32 a od 900 do 1279 jinou sadu
@@ -36952,9 +36850,9 @@ body.app .view.menu-bez-posunu.on > .screen > .stage { animation:none !important
 /* Premium data surfaces: the outer screen owns depth. Plot geometry and
    numeric scales keep their literal meaning on every screen. */
 body {
-  --chart-paper: var(--neu-povrch,#f7fafb); --chart-face: transparent;
-  --chart-ink: var(--neu-ink,#16232b); --chart-label: var(--neu-ink-2,#2e4450);
-  --chart-primary: var(--neu-focus,#0b6a74);
+  --chart-paper: var(--neu-povrch); --chart-face: transparent;
+  --chart-ink: var(--neu-ink); --chart-label: var(--neu-ink-2);
+  --chart-primary: var(--neu-focus);
   /* RADA MA CTYRI POLE A NESMI BYT MONOCHROMATICKA. D28 nesla radu
      cistym odstinem inkoustu (68/48/30 procent), takze rada drzela
      rozliceni jen ve svetlosti a vsechny barvy byly jedna. Nova paleta
@@ -37015,18 +36913,11 @@ body.skin-noc {
   --chart-rule: color-mix(in srgb,var(--chart-ink) 24%,transparent);
   --chart-grid: color-mix(in srgb,var(--chart-ink) 14%,transparent);
   --chart-track: color-mix(in srgb,var(--chart-ink) 18%,transparent);
-  /* RADA V NOCI MA JINE POLE NEZ V DNI, ZAMERENA, NE ZPISANA. Duv je
-     v bloku vyse: na grafitu se barva nese jinak nez na svetle ploche.
-     s2 je cely inkoust, s3 je tyrkysova zvedena do bile, aby se od
-     limetky v deuteranopii co nejvic vzdalovala, a s4 zustava spodni
-     stupen svetelnostniho vzestupu.
-
-     TYRKYSOVA #0e7c86 TADY JE JEDINY ZBYTEK HEX, A JE TO PALETOVA HODNOTA,
-     NE NOVOTIN. V Noci neni v zadnem tokenu tyrkysova, jen limetka, takze
-     bez ni nemame modry sused pro limetku. Kdyby ji paleta nesla jako
-     token, spisal by se sem token a tato poznamka zmizela. */
+  /* Nocni rada zustava citelna na grafitu. D60 nema tyrkysovy token,
+     proto je treti odstin odvoden z marigold akcentu a sekundarniho ink.
+     Popisek rady zustava u dat; barva sama nenese jediny vyznam. */
   --chart-series-2: var(--chart-ink);
-  --chart-series-3: color-mix(in srgb,#0e7c86 45%,var(--neu-ink-2));
+  --chart-series-3: color-mix(in srgb,var(--neu-akcent) 45%,var(--neu-ink-2));
   --chart-series-4: color-mix(in srgb,var(--chart-ink) 30%,transparent);
   --chart-float: 0 18px 40px rgb(0 0 0 / 42%);
 }
@@ -37307,12 +37198,15 @@ body .graf-tabulka tbody tr:not([hidden]) ~ tr:not([hidden]) > :is(th,td) {
 body.app .s-klienti .q-btn, body.app .s-klienti .q-polozka { min-height: 48px; }
 /* Gallery frames can be 302px inside a 1240px viewport. Query the chassis
    content width, retaining deska for the app's existing shared queries. */
-body:is(.skin-den,.skin-noc) .screen .stage.crm-shell { display: flex !important; flex-direction: column; gap: 28px; width: 100%; max-width: none; --sirka-bloku: none; container-type: inline-size; container-name: deska crm; }
+body:is(.skin-den,.skin-noc) .screen .stage.crm-shell { display: flex !important; flex-direction: column; gap: var(--s3); width: 100%; max-width: none; --sirka-bloku: none; container-type: inline-size; container-name: deska crm; }
 body:is(.skin-den,.skin-noc) .crm-shell > * { width: 100%; max-width: none !important; min-width: 0; margin: 0; box-sizing: border-box; }
 body:is(.skin-den,.skin-noc) .crm-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding: 8px 0 16px; }
 body:is(.skin-den,.skin-noc) .crm-heading h1 { font-size: clamp(32px, 3.5vw, 54px); letter-spacing: -0.045em; line-height: 1.4; margin: 0 0 12px; font-weight: 650; }
 body:is(.skin-den,.skin-noc) .crm-heading p { margin: 0; max-width: 66ch; line-height: 1.6; }
 body:is(.skin-den,.skin-noc) .crm-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+/* Brána na 402 naměřila mezeru 8px proti okraji 14px (proximity 0,6),
+   hůř než rohatku 0,7. `--s2` dává 16px a drží mezeru v žebříku. */
+body:is(.skin-den,.skin-noc) .crm-panel .crm-contact-actions { gap: var(--s2); }
 /* Druhá instance mezery mimo žebřík, 2. října 2026. Stejná jako v
    `.console-layout`: 28 bodů nesedí na 8 / 16 / 24 / 40 / 48 / 72.
    Je to `--s3`. */
@@ -37342,10 +37236,10 @@ body:is(.skin-den,.skin-noc) .crm-panel h3 { font-size: 14px; margin: 24px 0 12p
 body:is(.skin-den,.skin-noc) .crm-panel p { line-height: 1.65; font-size: 13px; }
 body:is(.skin-den,.skin-noc) .crm-section-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
 body:is(.skin-den,.skin-noc) .crm-section-head h2 { margin-bottom: 0; }
-body:is(.skin-den,.skin-noc) .crm-section-head h2 span { font-size: 14px; padding-left: 12px; }
+body:is(.skin-den,.skin-noc) .crm-section-head h2 span { font-size: 14px; padding-left: 12px; line-height: 20px; }
 body:is(.skin-den,.skin-noc) .crm-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: var(--r-l,26px); background: var(--sk-plocha); box-shadow: var(--sk-1) !important; padding: 28px 12px; }
 body:is(.skin-den,.skin-noc) .crm-metrics > div { display: grid; align-content: start; gap: 12px; padding: 0 24px; min-width: 0; }
-body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 1px solid var(--sk-hrana,rgba(127,127,127,.25)); }
+body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 1px solid var(--mat-separator); }
 body:is(.skin-den,.skin-noc) .crm-metrics strong { font-size: clamp(26px,2.7vw,40px); font-weight: 600; line-height: 1.4; letter-spacing: -.04em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 body:is(.skin-den,.skin-noc) .crm-metrics .crm-readable { font-size: 23px; line-height: 32px; }
 body:is(.skin-den,.skin-noc) .crm-metrics span, body:is(.skin-den,.skin-noc) .crm-metrics small { font-size: 13px; line-height: 1.45; letter-spacing: normal; }
@@ -37373,7 +37267,9 @@ body:is(.skin-den,.skin-noc) .crm-shell [data-p="crmFronta"] .neu-chip { width: 
 body:is(.skin-den,.skin-noc) .crm-shell .prazdno pre { display: none; }
 body:is(.skin-den,.skin-noc) .crm-form, body:is(.skin-den,.skin-noc) .crm-shell .crm-obsah form { display: grid; gap: 16px; }
 body:is(.skin-den,.skin-noc) .crm-form label, body:is(.skin-den,.skin-noc) .crm-search, body:is(.skin-den,.skin-noc) .crm-pole { display: grid; gap: 8px; font-size: 13px; line-height: 1.5; min-width: 0; }
-body:is(.skin-den,.skin-noc) .crm-shell input, body:is(.skin-den,.skin-noc) .crm-shell select, body:is(.skin-den,.skin-noc) .crm-shell textarea { width: 100%; min-width: 0; min-height: 46px; padding: 12px 14px; border-radius: var(--r-s,12px); border: 1px solid var(--sk-hrana,rgba(127,127,127,.24)); box-sizing: border-box; color: inherit; background: var(--sk-studna); box-shadow: var(--sk-v) !important; font: inherit; }
+/* CRM pole: D60 materiálový oddělovač měl v prohlížeči v Noci jen 2,49:1
+   proti výplni. Ink-3 drží hranu nad hranicí 3:1 bez použití barvy focusu. */
+body:is(.skin-den,.skin-noc) .crm-shell input, body:is(.skin-den,.skin-noc) .crm-shell select, body:is(.skin-den,.skin-noc) .crm-shell textarea { width: 100%; min-width: 0; min-height: 46px; padding: 12px 14px; border-radius: var(--r-s,12px); border: 1px solid var(--neu-ink-3); box-sizing: border-box; color: inherit; background: var(--sk-studna); box-shadow: var(--sk-v) !important; font: inherit; }
 body:is(.skin-den,.skin-noc) .crm-shell .neu-btn { min-height: 44px; padding: 12px 18px; }
 body:is(.skin-den,.skin-noc) .crm-shell button[aria-pressed="true"] { background: var(--sk-studna); box-shadow: var(--sk-v) !important; }
 body:is(.skin-den,.skin-noc) .crm-shell :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
@@ -37396,7 +37292,7 @@ body:is(.skin-den,.skin-noc) .crm-pripad > summary span { display: block; }
 body:is(.skin-den,.skin-noc) .crm-inset { background: var(--sk-studna); box-shadow: var(--sk-v) !important; border-radius: var(--crm-inset-radius, var(--r-m,18px)); padding: 20px; min-width: 0; }
 body:is(.skin-den,.skin-noc) .crm-table-wrap { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--neu-table-border); border-radius: var(--neu-radius-m); background: var(--sk-list); box-shadow: var(--neu-out) !important; }
 body:is(.skin-den,.skin-noc) .crm-table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: left; font-size: 13px; }
-body:is(.skin-den,.skin-noc) .crm-table th, body:is(.skin-den,.skin-noc) .crm-table td { padding: 16px 14px; border-bottom: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); line-height: 1.5; }
+body:is(.skin-den,.skin-noc) .crm-table th, body:is(.skin-den,.skin-noc) .crm-table td { padding: 16px 14px; border-bottom: 1px solid var(--mat-separator); line-height: 1.5; }
 body:is(.skin-den,.skin-noc) .crm-table tbody tr:last-child td { border-bottom: 0; }
 body:is(.skin-den,.skin-noc) .crm-table th { font-weight: 600; background: var(--sk-studna); }
 /* Žárovkové řádky, stejný trik jako `.q-tabulka.zebra` v preview/knihovna.css:1288.
@@ -37540,9 +37436,12 @@ body:is(.skin-den,.skin-noc) .s-pipeline .pipeline-decisions { display: flex; fl
   body:is(.skin-den,.skin-noc) .crm-panel { --crm-panel-padding: 22px; }
   body:is(.skin-den,.skin-noc) .crm-metrics { grid-template-columns: minmax(0,1fr); gap: 22px; padding: 24px; }
   body:is(.skin-den,.skin-noc) .crm-metrics > div { padding: 0; }
-  body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 0; border-top: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); padding-top: 22px; }
+  body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 0; border-top: 1px solid var(--mat-separator); padding-top: 22px; }
   body:is(.skin-den,.skin-noc) .crm-workspace > aside { grid-template-columns: minmax(0,1fr); }
   body:is(.skin-den,.skin-noc) .crm-toolbar { gap: 10px; }
+  /* SEO na 402: proximita 0,7 (mezera 10px, odsazeni 14px).
+     `--s2` dava 16px; nalez zmizi bez zmeny ostatnich CRM list. */
+  body:is(.skin-den,.skin-noc) .s-seo .crm-toolbar { gap: var(--s2); }
   body:is(.skin-den,.skin-noc) .crm-shell .row { flex-wrap: wrap; }
   body:is(.skin-den,.skin-noc) .crm-search { width: 100%; }
 }
@@ -37714,28 +37613,28 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
               <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h16v16H4zM4 14h5l2 3h2l2-3h5"/></svg><span>Inbox</span></span>
               <span class="druhy">Notes with no home</span>
             </span>
-            <span class="akce"><span class="pocet" data-p="inbox">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></span>
+            <span class="akce"><span class="pocet" data-p="inbox">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span>
           </button>
           <button class="q-polozka pr-dlazdice" type="button" data-go="sliby">
             <span class="telo">
               <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Pending</span></span>
               <span class="druhy">Waiting for an answer</span>
             </span>
-            <span class="akce"><span class="pocet" data-p="sliby">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></span>
+            <span class="akce"><span class="pocet" data-p="sliby">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span>
           </button>
           <button class="q-polozka pr-dlazdice" type="button" data-go="sliby">
             <span class="telo">
               <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3H4v5c0 7 5 12 12 12h4v-4l-5-2-2 3-6-6 3-2z"/></svg><span>Calls</span></span>
               <span class="druhy" data-p="volatDruhy">Nothing to call today.</span>
             </span>
-            <span class="akce"><span class="pocet" data-p="volat">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></span>
+            <span class="akce"><span class="pocet" data-p="volat">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span>
           </button>
           <button class="q-polozka pr-dlazdice" type="button" data-go="radar">
             <span class="telo">
               <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="m12 12 8-8"/></svg><span>Radar</span></span>
               <span class="druhy">Findings and deadlines</span>
             </span>
-            <span class="akce"><span class="pocet" data-p="radar">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></span>
+            <span class="akce"><span class="pocet" data-p="radar">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span>
           </button>
         </div>
         <p class="pr-klid" data-p="nicNevisi" hidden>Nothing is waiting.</p>
@@ -38362,15 +38261,15 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
         <div class="list cesty mt3">
           <div class="row" data-go="kasa-rok">
             <span class="k">Year and forecast</span>
-            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
           </div>
           <div class="row" data-go="faktura">
             <span class="k">Invoice draft</span>
-            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
           </div>
           <div class="row" data-go="nabidky">
             <span class="k">Proposals</span>
-            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
           </div>
         </div>
       </div></aside></div>
@@ -38409,29 +38308,29 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
           <section class="menu-skupina" data-menu-group="focus" aria-labelledby="menu-skupina-focus">
             <h2 id="menu-skupina-focus" class="menu-skupina-nazev">Focus</h2>
             <div class="menu-radky">
-              <button class="mod" data-go="prehled"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 11 12 3.5 20.5 11"/><path d="M5.5 9.5V20.5h13V9.5"/><path d="M9.5 20.5v-6h5v6"/></svg></span><span class="telo"><span class="lbl">Overview</span></span></span></button>
-              <button class="mod" data-go="zakazky"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg></span><span class="telo"><span class="lbl">Jobs</span></span></span></button>
-              <button class="mod" data-go="vyhled"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg></span><span class="telo"><span class="lbl">Runway</span></span></span></button>
-              <button class="mod" data-go="kasa"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg></span><span class="telo"><span class="lbl">Cash</span></span></span></button>
-              <button class="mod" data-go="hromadka"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg></span><span class="telo"><span class="lbl">Inbox</span></span></span></button>
-              <button class="mod" data-menu-utility data-go="zapis"><span class="q-polozka klik"><span class="znak"><span class="q-odznak"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 10v4"/><path d="M8 6.5v11"/><path d="M12 3.5v17"/><path d="M16 6.5v11"/><path d="M20.5 10v4"/></svg></span></span><span class="telo"><span class="lbl">Voice capture</span></span></span></button>
+              <button class="mod" data-go="prehled"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 3.5 20.5 11"/><path d="M5.5 9.5V20.5h13V9.5"/><path d="M9.5 20.5v-6h5v6"/></svg></span><span class="telo"><span class="lbl">Overview</span></span></span></button>
+              <button class="mod" data-go="zakazky"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg></span><span class="telo"><span class="lbl">Jobs</span></span></span></button>
+              <button class="mod" data-go="vyhled"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg></span><span class="telo"><span class="lbl">Runway</span></span></span></button>
+              <button class="mod" data-go="kasa"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg></span><span class="telo"><span class="lbl">Cash</span></span></span></button>
+              <button class="mod" data-go="hromadka"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg></span><span class="telo"><span class="lbl">Inbox</span></span></span></button>
+              <button class="mod" data-menu-utility data-go="zapis"><span class="q-polozka klik"><span class="znak"><span class="q-odznak"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 10v4"/><path d="M8 6.5v11"/><path d="M12 3.5v17"/><path d="M16 6.5v11"/><path d="M20.5 10v4"/></svg></span></span><span class="telo"><span class="lbl">Voice capture</span></span></span></button>
             </div>
           </section>
           <section class="menu-skupina" data-menu-group="work" aria-labelledby="menu-skupina-work">
             <h2 id="menu-skupina-work" class="menu-skupina-nazev">Work</h2>
             <div class="menu-radky">
-              <button class="mod" data-go="klienti"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/></svg></span><span class="telo"><span class="lbl">Clients</span></span></span></button>
-              <button class="mod" data-go="pipeline"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7.5 20v-8"/><path d="M12 20V5"/><path d="M16.5 20v-11"/></svg></span><span class="telo"><span class="lbl">Pipeline</span></span></span></button>
-              <button class="mod" data-go="nabidky"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M14 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V9z"/><path d="M14 3.5V9h5.5"/><path d="M9 13h6M9 16.5h6"/></svg></span><span class="telo"><span class="lbl">Proposals</span></span></span></button>
-              <button class="mod" data-go="sliby"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6.5 4h11v16L12 16.5 6.5 20z"/></svg></span><span class="telo"><span class="lbl">Promises</span></span></span></button>
-              <button class="mod" data-go="kalendar"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span class="telo"><span class="lbl">Calendar</span></span></span></button>
+              <button class="mod" data-go="klienti"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/></svg></span><span class="telo"><span class="lbl">Clients</span></span></span></button>
+              <button class="mod" data-go="pipeline"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7.5 20v-8"/><path d="M12 20V5"/><path d="M16.5 20v-11"/></svg></span><span class="telo"><span class="lbl">Pipeline</span></span></span></button>
+              <button class="mod" data-go="nabidky"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V9z"/><path d="M14 3.5V9h5.5"/><path d="M9 13h6M9 16.5h6"/></svg></span><span class="telo"><span class="lbl">Proposals</span></span></span></button>
+              <button class="mod" data-go="sliby"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16L12 16.5 6.5 20z"/></svg></span><span class="telo"><span class="lbl">Promises</span></span></span></button>
+              <button class="mod" data-go="kalendar"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span class="telo"><span class="lbl">Calendar</span></span></span></button>
             </div>
           </section>
           <section class="menu-skupina" data-menu-group="system" aria-labelledby="menu-skupina-system">
             <h2 id="menu-skupina-system" class="menu-skupina-nazev">Tools</h2>
             <div class="menu-radky">
-              <button class="mod" data-go="seo"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m12 12 4.5-4.5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span class="telo"><span class="lbl">SEO</span></span></span></button>
-              <button class="mod" data-go="github"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/></svg></span><span class="telo"><span class="lbl">GitHub</span></span></span></button>
+              <button class="mod" data-go="seo"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m12 12 4.5-4.5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span class="telo"><span class="lbl">SEO</span></span></span></button>
+              <button class="mod" data-go="github"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 8v8M17 10v1.5c0 2.5-2 4-4.5 4H9.5"/></svg></span><span class="telo"><span class="lbl">GitHub</span></span></span></button>
               <!-- Board. Tento sloupec se do 26. září 2026 zaostával za
                    MODULY: build.py:2154 to při sestavení vypísel jako
                    "opis nabídky v 02-nabidka.html zaostává o: Board".
@@ -38442,14 +38341,14 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
                    drží registrace v build.py: board před report. Značka
                    je z Lucide 1.48.0, icons/layout-dashboard.svg, ISC,
                    stejně jako v MODULY. -->
-              <button class="mod" data-go="board"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><span class="telo"><span class="lbl">Board</span></span></span></button>
-              <button class="mod" data-go="report"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M14 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V9z"/><path d="M14 3.5V9h5.5"/><path d="M9 13h6M9 16.5h6"/></svg></span><span class="telo"><span class="lbl">Reports</span></span></span></button>
-              <button class="mod" data-go="automation-leads"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M4 20c0-3.2 2.2-5 5-5s5 1.8 5 5M17.5 17v4M15.5 19h4"/></svg></span><span class="telo"><span class="lbl">Leads</span></span></span></button>
-              <button class="mod" data-go="automation-sends"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="m20 4-16 7 5 2 2 5z"/><path d="M9 13 20 4"/></svg></span><span class="telo"><span class="lbl">Sends</span></span></span></button>
-              <button class="mod" data-go="automation-accounts"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span class="telo"><span class="lbl">Accounts</span></span></span></button>
-              <button class="mod" data-go="automation-replies"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M9 12 4.5 16 9 20"/><path d="M4.5 16H14a5.5 5.5 0 0 0 5.5-5.5V5"/></svg></span><span class="telo"><span class="lbl">Replies</span></span></span></button>
-              <button class="mod" data-go="automation"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.5M12 18v2.5M3.5 12H6M18 12h2.5M6.4 6.4l1.6 1.6M16 16l1.6 1.6M6.4 17.6 8 16M16 8l1.6-1.6"/></svg></span><span class="telo"><span class="lbl">Automations</span></span></span></button>
-              <button class="mod" data-go="nastaveni"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span><span class="telo"><span class="lbl">Settings</span></span></span></button>
+              <button class="mod" data-go="board"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><span class="telo"><span class="lbl">Board</span></span></span></button>
+              <button class="mod" data-go="report"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V9z"/><path d="M14 3.5V9h5.5"/><path d="M9 13h6M9 16.5h6"/></svg></span><span class="telo"><span class="lbl">Reports</span></span></span></button>
+              <button class="mod" data-go="automation-leads"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M4 20c0-3.2 2.2-5 5-5s5 1.8 5 5M17.5 17v4M15.5 19h4"/></svg></span><span class="telo"><span class="lbl">Leads</span></span></span></button>
+              <button class="mod" data-go="automation-sends"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m20 4-16 7 5 2 2 5z"/><path d="M9 13 20 4"/></svg></span><span class="telo"><span class="lbl">Sends</span></span></span></button>
+              <button class="mod" data-go="automation-accounts"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span class="telo"><span class="lbl">Accounts</span></span></span></button>
+              <button class="mod" data-go="automation-replies"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12 4.5 16 9 20"/><path d="M4.5 16H14a5.5 5.5 0 0 0 5.5-5.5V5"/></svg></span><span class="telo"><span class="lbl">Replies</span></span></span></button>
+              <button class="mod" data-go="automation"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.5M12 18v2.5M3.5 12H6M18 12h2.5M6.4 6.4l1.6 1.6M16 16l1.6 1.6M6.4 17.6 8 16M16 8l1.6-1.6"/></svg></span><span class="telo"><span class="lbl">Automations</span></span></span></button>
+              <button class="mod" data-go="nastaveni"><span class="q-polozka klik"><span class="znak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span><span class="telo"><span class="lbl">Settings</span></span></span></button>
             </div>
           </section>
         </div>
@@ -38596,6 +38495,8 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
     </div>
 
     <div class="stage">
+
+      <h1 class="sr-only">Jobs</h1>
 
       <!-- HLAVA OBRAZOVKY. Popisek a pod ním hlavní číslo, tedy táž
            anatomie jako na Cash. Drží nad ohybem vždycky: je to první
@@ -39080,7 +38981,7 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
     <div class="stage">
 
       <button class="back mt3" data-back>
-        <svg width="14" height="14" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
         <span class="lbl" data-p="hlavicka">Job</span>
       </button>
 
@@ -39847,7 +39748,7 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
     <div class="stage">
 
       <button class="back mt3" data-back>
-        <svg width="14" height="14" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
         <span class="lbl">New job</span>
       </button>
 
@@ -39930,7 +39831,7 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
             <div class="q-vyber">
               <button class="q-vyber-vstup" type="button" data-akce="typ" data-p="typ"
                       data-typ="Automatizace">Automation</button>
-              <i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+              <i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
             </div>
             <span class="q-pole-popisek">Kind</span>
           </div>
@@ -40928,7 +40829,7 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
         <div class="q-seznam cesty mt2">
           <button class="q-polozka klik" data-go="scenarios">
             <span class="telo"><span>Scenarios, what if</span></span>
-            <span class="akce"><svg width="12" height="12" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+            <span class="akce"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
           </button>
         </div>
       </div>
@@ -41830,10 +41731,16 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
         <!-- Month and week grid: weekday header and day cells are drawn
              by the module. The sample below is August 2026, starting on
              a Saturday, so five July days open the first row; the app
-             overwrites it from live data. -->
+             overwrites it from live data.
+
+             Same shape as mrizka() in moduly/65-kalendar.js, attribute
+             for attribute: data-sloupec, the aria-label of every cell
+             and the aria-label of every mark. Names here carry the kind
+             only, because the sample draws marks and no event titles;
+             live days carry the titles too. -->
         <div class="mt3" data-p="mrizka" hidden>
           <div class="q-kalendar-tyden kal-hlavicka">
-            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            <span aria-label="Monday">Mon</span><span aria-label="Tuesday">Tue</span><span aria-label="Wednesday">Wed</span><span aria-label="Thursday">Thu</span><span aria-label="Friday">Fri</span><span aria-label="Saturday">Sat</span><span aria-label="Sunday">Sun</span>
           </div>
           <div class="kal-dny">
             <span class="q-den mimo"><span class="kal-cislo">27</span></span>
@@ -41841,37 +41748,37 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
             <span class="q-den mimo"><span class="kal-cislo">29</span></span>
             <span class="q-den mimo"><span class="kal-cislo">30</span></span>
             <span class="q-den mimo"><span class="kal-cislo">31</span></span>
-            <button class="q-den kal-den" type="button" data-den="2026-08-01"><span class="kal-cislo">1</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-02"><span class="kal-cislo">2</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-03"><span class="kal-cislo">3</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-04"><span class="kal-cislo">4</span><span class="kal-tecky"><i class="kal-tecka t-zakazka"></i></span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-05"><span class="kal-cislo">5</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-06"><span class="kal-cislo">6</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-07"><span class="kal-cislo">7</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-08"><span class="kal-cislo">8</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-09"><span class="kal-cislo">9</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-10"><span class="kal-cislo">10</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-11"><span class="kal-cislo">11</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-12"><span class="kal-cislo">12</span><span class="kal-tecky"><i class="kal-tecka t-nalez"></i></span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-13"><span class="kal-cislo">13</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-14"><span class="kal-cislo">14</span><span class="kal-tecky"><i class="kal-tecka t-faktura"></i><i class="kal-tecka t-slib"></i></span></button>
-            <button class="q-den kal-den dnes" type="button" data-den="2026-08-15" aria-selected="true"><span class="kal-cislo">15</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-16"><span class="kal-cislo">16</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-17"><span class="kal-cislo">17</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-18"><span class="kal-cislo">18</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-19"><span class="kal-cislo">19</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-20"><span class="kal-cislo">20</span><span class="kal-tecky"><i class="kal-tecka t-zakazka"></i><i class="kal-tecka t-faktura"></i><i class="kal-tecka t-schuzka"></i><b class="kal-kolik">5</b></span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-21"><span class="kal-cislo">21</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-22"><span class="kal-cislo">22</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-23"><span class="kal-cislo">23</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-24"><span class="kal-cislo">24</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-25"><span class="kal-cislo">25</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-26"><span class="kal-cislo">26</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-27"><span class="kal-cislo">27</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-28"><span class="kal-cislo">28</span><span class="kal-tecky"><i class="kal-tecka t-slib"></i></span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-29"><span class="kal-cislo">29</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-30"><span class="kal-cislo">30</span></button>
-            <button class="q-den kal-den" type="button" data-den="2026-08-31"><span class="kal-cislo">31</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-01" data-sloupec="2026-08-01" aria-label="August 1, no events"><span class="kal-cislo">1</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-02" data-sloupec="2026-08-02" aria-label="August 2, no events"><span class="kal-cislo">2</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-03" data-sloupec="2026-08-03" aria-label="August 3, no events"><span class="kal-cislo">3</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-04" data-sloupec="2026-08-04" aria-label="August 4, 1 event: Job milestone"><span class="kal-cislo">4</span><span class="kal-tecky"><i class="kal-tecka t-zakazka" role="img" aria-label="deadline of a job"></i></span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-05" data-sloupec="2026-08-05" aria-label="August 5, no events"><span class="kal-cislo">5</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-06" data-sloupec="2026-08-06" aria-label="August 6, no events"><span class="kal-cislo">6</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-07" data-sloupec="2026-08-07" aria-label="August 7, no events"><span class="kal-cislo">7</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-08" data-sloupec="2026-08-08" aria-label="August 8, no events"><span class="kal-cislo">8</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-09" data-sloupec="2026-08-09" aria-label="August 9, no events"><span class="kal-cislo">9</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-10" data-sloupec="2026-08-10" aria-label="August 10, no events"><span class="kal-cislo">10</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-11" data-sloupec="2026-08-11" aria-label="August 11, no events"><span class="kal-cislo">11</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-12" data-sloupec="2026-08-12" aria-label="August 12, 1 event: Milestone"><span class="kal-cislo">12</span><span class="kal-tecky"><i class="kal-tecka t-nalez" role="img" aria-label="closes of a Radar finding"></i></span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-13" data-sloupec="2026-08-13" aria-label="August 13, no events"><span class="kal-cislo">13</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-14" data-sloupec="2026-08-14" aria-label="August 14, 2 events: Deadline, Follow-up"><span class="kal-cislo">14</span><span class="kal-tecky"><i class="kal-tecka t-faktura" role="img" aria-label="payment due on an invoice"></i><i class="kal-tecka t-slib" role="img" aria-label="day a promise is due"></i></span></button>
+            <button class="q-den kal-den dnes" type="button" data-den="2026-08-15" data-sloupec="2026-08-15" aria-selected="true" aria-label="August 15, no events"><span class="kal-cislo">15</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-16" data-sloupec="2026-08-16" aria-label="August 16, no events"><span class="kal-cislo">16</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-17" data-sloupec="2026-08-17" aria-label="August 17, no events"><span class="kal-cislo">17</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-18" data-sloupec="2026-08-18" aria-label="August 18, no events"><span class="kal-cislo">18</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-19" data-sloupec="2026-08-19" aria-label="August 19, no events"><span class="kal-cislo">19</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-20" data-sloupec="2026-08-20" aria-label="August 20, 5 events: Job milestone, Deadline, Meeting"><span class="kal-cislo">20</span><span class="kal-tecky"><i class="kal-tecka t-zakazka" role="img" aria-label="deadline of a job"></i><i class="kal-tecka t-faktura" role="img" aria-label="payment due on an invoice"></i><i class="kal-tecka t-schuzka" role="img" aria-label="agreed meeting"></i><b class="kal-kolik">5</b></span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-21" data-sloupec="2026-08-21" aria-label="August 21, no events"><span class="kal-cislo">21</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-22" data-sloupec="2026-08-22" aria-label="August 22, no events"><span class="kal-cislo">22</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-23" data-sloupec="2026-08-23" aria-label="August 23, no events"><span class="kal-cislo">23</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-24" data-sloupec="2026-08-24" aria-label="August 24, no events"><span class="kal-cislo">24</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-25" data-sloupec="2026-08-25" aria-label="August 25, no events"><span class="kal-cislo">25</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-26" data-sloupec="2026-08-26" aria-label="August 26, no events"><span class="kal-cislo">26</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-27" data-sloupec="2026-08-27" aria-label="August 27, no events"><span class="kal-cislo">27</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-28" data-sloupec="2026-08-28" aria-label="August 28, 1 event: Follow-up"><span class="kal-cislo">28</span><span class="kal-tecky"><i class="kal-tecka t-slib" role="img" aria-label="day a promise is due"></i></span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-29" data-sloupec="2026-08-29" aria-label="August 29, no events"><span class="kal-cislo">29</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-30" data-sloupec="2026-08-30" aria-label="August 30, no events"><span class="kal-cislo">30</span></button>
+            <button class="q-den kal-den" type="button" data-den="2026-08-31" data-sloupec="2026-08-31" aria-label="August 31, no events"><span class="kal-cislo">31</span></button>
             <span class="q-den mimo"><span class="kal-cislo">1</span></span>
             <span class="q-den mimo"><span class="kal-cislo">2</span></span>
             <span class="q-den mimo"><span class="kal-cislo">3</span></span>
@@ -46948,7 +46855,7 @@ dsak.tech</textarea>
                obsahu před tiskem. -->
           <div class="q-sbaleni mt1">
             <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-              <span class="lbl">Weeks of the file window</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+              <span class="lbl">Weeks of the file window</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
             </button>
             <div class="q-sbaleni-telo je-otevreno">
             <div class="vnitrek">
@@ -47319,7 +47226,7 @@ INVOICES ISSUED
              tedy psaní. Proto v doplňku stojí rukou, ať se nezdá, že jsou
              to dvě jména pro totéž. -->
         <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="zapis">
-          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 20l1.5-5L17 3.5l3.5 3.5L9 18.5z"/><path d="M14.5 6l3.5 3.5"/></svg></span>
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.5-5L17 3.5l3.5 3.5L9 18.5z"/><path d="M14.5 6l3.5 3.5"/></svg></span>
           <span class="telo">
             <span>New note</span>
             <span class="druhy">By hand into Inbox</span>
@@ -47329,7 +47236,7 @@ INVOICES ISSUED
         </button>
 
         <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="zaradit">
-          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 14.5v6h17v-6"/><path d="M12 3.5v10"/><path d="M8 9.5l4 4 4-4"/></svg></span>
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 14.5v6h17v-6"/><path d="M12 3.5v10"/><path d="M8 9.5l4 4 4-4"/></svg></span>
           <span class="telo">
             <span>File Inbox</span>
             <span class="druhy" data-p="hromadka">3 notes by the guess</span>
@@ -47342,7 +47249,7 @@ INVOICES ISSUED
              fakturuje se až od fáze předání a podklad, ze kterého by
              vypadla nula, není podklad. -->
         <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="faktura">
-          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg></span>
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg></span>
           <span class="telo">
             <span>Invoice draft</span>
             <span class="druhy" data-p="podklad">Nothing ready to invoice</span>
@@ -47352,7 +47259,7 @@ INVOICES ISSUED
         </button>
 
         <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="report">
-          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg></span>
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg></span>
           <span class="telo">
             <span>Weekly report</span>
             <span class="druhy" data-p="obdobi">Aug 3 to 9</span>
@@ -47362,7 +47269,7 @@ INVOICES ISSUED
         </button>
 
         <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="zakazka">
-          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg></span>
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg></span>
           <span class="telo">
             <span>New job</span>
             <span class="druhy">Cursor straight in the client</span>
@@ -48196,7 +48103,7 @@ INVOICES ISSUED
               aria-label="Repositories in the snapshot">
             <li class="item" role="treeitem" aria-expanded="false" aria-selected="false" tabindex="0">
               <span class="q-strom-radek">
-                <i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></i>
+                <i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></i>
                 <span class="txt">acme/web</span>
                 <span class="side txt tab">62</span>
               </span>
@@ -48209,7 +48116,7 @@ INVOICES ISSUED
             </li>
             <li class="item" role="treeitem" aria-expanded="false" aria-selected="false" tabindex="-1">
               <span class="q-strom-radek">
-                <i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></i>
+                <i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></i>
                 <span class="txt">acme/api</span>
                 <span class="side txt tab">43</span>
               </span>
@@ -48408,7 +48315,7 @@ INVOICES ISSUED
            hlášení, protože závažnost se nedá napsat velikostí písma. -->
       <div class="head-line mt3">
         <button class="back" data-back>
-          <svg width="14" height="14" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
           <span class="lbl">GitHub</span>
         </button>
       </div>
@@ -48838,7 +48745,7 @@ INVOICES ISSUED
            Stav vpravo sem píše 74-ucet.js. -->
       <div class="head-line mt3">
         <button class="back" data-back data-p="prihZpet" hidden>
-          <svg width="14" height="14" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
           <span class="lbl">Back</span>
         </button>
         <span class="lbl" data-p="prihStav">Not signed in</span>
@@ -49545,7 +49452,7 @@ INVOICES ISSUED
            název obrazovky a k němu doplňkový údaj vpravo. -->
       <div class="head-line mt3">
         <button class="back" data-back>
-          <svg width="14" height="14" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
           <span class="lbl">Data</span>
         </button>
         <span class="lbl" data-p="odkdy">Since September 12, 2024</span>
@@ -49747,7 +49654,7 @@ INVOICES ISSUED
       <span class="lbl">In the data</span>
       <ul class="q-strom mt1" data-strom role="tree" aria-label="What the app has loaded">
         <li role="treeitem" aria-expanded="false" aria-selected="false" tabindex="0">
-          <span class="q-strom-radek"><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></i><span>Work</span><span class="pocet tab">16</span></span>
+          <span class="q-strom-radek"><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></i><span>Work</span><span class="pocet tab">16</span></span>
           <ul role="group" hidden>
             <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Jobs</span><span class="pocet tab">6</span></span></li>
             <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Proposals</span><span class="pocet tab">4</span></span></li>
@@ -49758,7 +49665,7 @@ INVOICES ISSUED
           </ul>
         </li>
         <li role="treeitem" aria-expanded="false" aria-selected="false" tabindex="-1">
-          <span class="q-strom-radek"><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></i><span>Money</span><span class="pocet tab">15</span></span>
+          <span class="q-strom-radek"><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></i><span>Money</span><span class="pocet tab">15</span></span>
           <ul role="group" hidden>
             <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Payments</span><span class="pocet tab">15</span></span></li>
             <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Costs</span><span class="pocet tab">0</span></span></li>
@@ -49768,7 +49675,7 @@ INVOICES ISSUED
           </ul>
         </li>
         <li role="treeitem" aria-expanded="false" aria-selected="false" tabindex="-1">
-          <span class="q-strom-radek"><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></i><span>Records</span><span class="pocet tab">5</span></span>
+          <span class="q-strom-radek"><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></i><span>Records</span><span class="pocet tab">5</span></span>
           <ul role="group" hidden>
             <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Clients</span><span class="pocet tab">5</span></span></li>
             <li role="treeitem" aria-selected="false" tabindex="-1"><span class="q-strom-radek"><i class="tec"></i><span>Contacts</span><span class="pocet tab">0</span></span></li>
@@ -51132,7 +51039,7 @@ INVOICES ISSUED
       <div class="celo-tok">
       <div class="head-line mt3">
         <button class="back" data-back>
-          <svg width="14" height="14" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
           <span class="lbl">Privacy</span>
         </button>
       </div>
@@ -51214,7 +51121,7 @@ INVOICES ISSUED
            tady na to, aby si člověk odklidil, co už přečetl. -->
       <section class="q-sbaleni mt4 sk-plat" id="soukr-ven">
         <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-          <span class="lbl">What leaves this device</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+          <span class="lbl">What leaves this device</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
         </button>
         <div class="q-sbaleni-telo je-otevreno">
         <div class="vnitrek">
@@ -51261,7 +51168,7 @@ INVOICES ISSUED
            tady na to, aby si člověk odklidil, co už přečetl. -->
       <section class="q-sbaleni mt4 sk-plat" id="soukr-zustava">
         <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-          <span class="lbl">What stays on this device</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+          <span class="lbl">What stays on this device</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
         </button>
         <div class="q-sbaleni-telo je-otevreno">
         <div class="vnitrek">
@@ -51308,7 +51215,7 @@ INVOICES ISSUED
            tady na to, aby si člověk odklidil, co už přečetl. -->
       <section class="q-sbaleni mt4 sk-plat" id="soukr-servery">
         <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-          <span class="lbl">The three servers this app can reach</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+          <span class="lbl">The three servers this app can reach</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
         </button>
         <div class="q-sbaleni-telo je-otevreno">
         <div class="vnitrek">
@@ -51345,7 +51252,7 @@ INVOICES ISSUED
            tady na to, aby si člověk odklidil, co už přečetl. -->
       <section class="q-sbaleni mt4 sk-plat" id="soukr-mikrofon">
         <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-          <span class="lbl">Microphone and dictation</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+          <span class="lbl">Microphone and dictation</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
         </button>
         <div class="q-sbaleni-telo je-otevreno">
         <div class="vnitrek">
@@ -51375,7 +51282,7 @@ INVOICES ISSUED
            tady na to, aby si člověk odklidil, co už přečetl. -->
       <section class="q-sbaleni mt4 sk-plat" id="soukr-dlouho">
         <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-          <span class="lbl">How long it is kept</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+          <span class="lbl">How long it is kept</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
         </button>
         <div class="q-sbaleni-telo je-otevreno">
         <div class="vnitrek">
@@ -51407,7 +51314,7 @@ INVOICES ISSUED
            tady na to, aby si člověk odklidil, co už přečetl. -->
       <section class="q-sbaleni mt4 sk-plat" id="soukr-smazani">
         <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-          <span class="lbl">How to have it deleted</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+          <span class="lbl">How to have it deleted</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
         </button>
         <div class="q-sbaleni-telo je-otevreno">
         <div class="vnitrek">
@@ -52303,12 +52210,14 @@ window.Etalon = window.Etalon || {};
      jmen nebylo kam vykreslit ani jednou: ne rendering (`jmeno()`), ani
      popisek v markupu. Zmereno 2. rijna 2026 pres cely repo:
 
-       * `data-ikona="..."` se v repu objevuje jen v
-         `preview/screens/18-klient.html`, 14x, a jmenuje 14 ruznych
-         ikon. Z tech je jedno `x`, ktere uz kresli VYBER, takze
-         dalsich trinact jmen zustalo jen kvuli markupu.
-       * mimo tenhle fragment neni `data-ikona` nikde, ani v
-         `preview/moduly/*.js`.
+      * `data-ikona="..."` se v repu objevuje jen v
+        `preview/screens/18-klient.html`, 14x (radky 376, 467, 515,
+        518, 519, 535, 549, 586, 592, 595, 596, 598, 611 a 626),
+        a jmenuje 13 ruznych ikon: `mail` se opakuje dvakrat
+        (586 a 596). Z tech zadna neni `x`, takze vsech 13 jmen
+        zustalo jen kvuli markupu.
+      * mimo tenhle fragment neni `data-ikona` nikde, ani v
+        `preview/moduly/*.js` (prevereno grepem 6. rijna 2026).
 
      Tech trinact set jmen se nesmazalo, protoze kresba detailu
      klienta si cestu pise primo do markupu a je s CESTY shodna
@@ -52327,8 +52236,6 @@ window.Etalon = window.Etalon || {};
       '<path d="M3 6h18"/>' +
       '<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
     paperclip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
-    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>' +

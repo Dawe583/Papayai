@@ -8,6 +8,30 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { bezSite } = require('./sit');
 const root = path.resolve(__dirname, '..');
+/* Zkušební databáze se vyrábí za běhu ve stránce, stejně jako stul.js
+   a projdi.js: funkce vyrobData() se vyřízne ze zdroje projdi.js, aby
+   dvě kopie osiva nesešly. Bez dat by měl širokoúzký průzkum popisků
+   smysl jen pro nadpisy, ne pro řádky. */
+function vyrizniVyrobData() {
+  const src = fs.readFileSync(path.join(__dirname, 'projdi.js'), 'utf8');
+  const zac = src.indexOf('function vyrobData(vstup) {');
+  if (zac < 0) return null;
+  let hloubka = 0, konec = -1;
+  for (let i = src.indexOf('{', zac); i < src.length; i++) {
+    const c = src[i];
+    if (c === '{') hloubka++;
+    else if (c === '}') { hloubka--; if (!hloubka) { konec = i + 1; break; } }
+  }
+  if (konec < 0) return null;
+  try {
+    const f = new Function('return (' + src.slice(zac, konec) + ')')();
+    return typeof f === 'function' ? f : null;
+  } catch (e) {
+    return null;
+  }
+}
+const ZDROJ_DAT = fs.readFileSync(path.join(__dirname, 'data.js'), 'utf8');
+const VERZE = Number((ZDROJ_DAT.match(/var VERZE = (\d+)/) || [])[1]) || null;
 if (process.argv.includes('--static')) {
   const consoleCss = fs.readFileSync(path.join(__dirname, 'console.css'), 'utf8');
   const crm = fs.readFileSync(path.join(__dirname, 'crm-console.css'), 'utf8');
@@ -48,6 +72,9 @@ fs.mkdirSync(out, { recursive: true });
     await page.addInitScript(key => {
       localStorage.setItem(key + '-zarizeni', JSON.stringify({ skin: 'skin-den', uvidel: true }));
     }, key);
+    const vyrobData = vyrizniVyrobData();
+    if (!vyrobData) failures.push('vyrobData() se ze zdroje projdi.js nedala vyříznout');
+    else await page.addInitScript(vyrobData, { klic: key, verze: VERZE });
     await page.goto('file://' + path.join(root, 'index.html'));
     await page.waitForFunction(() => window.Etalon && Etalon.app);
     await page.evaluate(() => document.getElementById('zamek')?.click());
@@ -165,6 +192,205 @@ fs.mkdirSync(out, { recursive: true });
         await page.evaluate(() => ['t', 'r', 'b', 'l'].forEach(side => document.body.style.removeProperty('--sa-' + side)));
       }
     }
+
+    /* UŽKÉ VÝŠKY A TEXT, KTERÝ SE NESMÍ OŘÍZNOUT. Plán
+       docs/superpowers/plans/2026-10-04-papayai-apple-hig-visual-redesign.md:121
+       chce hierarchii, řádek textu, zvětšený text a uříznutí na 320,
+       390, 768, 1024, 1440 a 1920 CSS px. Původní smyčka z řádku 88
+       chodila po deseti šířkách, ale jen na jedné obrazovce (`zakazky`),
+       a z těch šířek 390 ani 768 v ní nebyly; 320 tam byla jediná
+       úzká. Proto tato smyčka: pět obrazovek s nejdelšími popisky,
+       tři úzké šířky, dvě kůže.
+
+       CO SE MĚŘÍ. Ne "stránka se vejde", to už hlídá
+       `documentElement.scrollWidth`, ale to jestli se nějaký text
+       uřízne bez tří teček. Řádek s `text-overflow: ellipsis` oříznutí
+       deklaruje a je to dovolené; řádek, který se nevejde a přitom tři
+       tečky nemá, je vada. Stejně tak řádek, který přetéká ven ze
+       stage, nebo jehož text je seříznutý výškou.
+
+       PROČ PRÁŠEK. `pretek` a `mezery` šířky 402, 1440 a 1920;
+       `stul` má od 1024. Nikdo neměl 320 a 768, a přitom právě tam se
+       nejčastěji láme místo na dlouhý popisek. */
+    const UZKE = [320, 390, 768];
+    const SIRNE_TEXTY = ['prehled', 'zakazky', 'hromadka', 'kasa', 'radar'];
+    /* CO SE MĚŘÍ. Uříznutý text se zjistí z geometrie skutečného
+       textového rozsahu, ne ze scrollWidth elementu: ten si drží
+       pseudoprvek cíle dotyku (.q-strana::after vykresluje 44×44 cíl
+       přes min-width 32 a scrollWidth sám o sobě přeběhl). */
+    function pruzkum() {
+      const stage = document.querySelector('.view.on .stage');
+      if (!stage) return { chybi: true };
+      const hranice = stage.getBoundingClientRect();
+      const orezane = [], pritezene = [];
+      function posuvujePredek(el) {
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+          const ps = getComputedStyle(p);
+          if (/auto|scroll/.test(ps.overflowX) && p.scrollWidth > p.clientWidth + 1) return true;
+        }
+        return false;
+      }
+      function cilDotyku(el) {
+        const p = getComputedStyle(el, '::after');
+        return p.position === 'absolute' && p.display !== 'none' &&
+          Number.isFinite(parseFloat(p.width)) && parseFloat(p.width) >= 44 &&
+          Number.isFinite(parseFloat(p.height)) && parseFloat(p.height) >= 44;
+      }
+      stage.querySelectorAll('*').forEach(el => {
+        const st = getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden') return;
+        if (el.classList && el.classList.contains('sr-only')) return; /* čtečkový-only obsah, záměrně 1×1 */
+        const box = el.getBoundingClientRect();
+        if (!box.width || !box.height) return;
+        const maText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        if (!maText) return;
+        if (st.display === 'inline') return; /* inline: clientWidth=0, clipping vlastní blokový předek */
+        if (st.textOverflow !== 'ellipsis' && st.overflow !== 'auto' && st.overflow !== 'scroll' && !cilDotyku(el)) {
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          const trect = r.getBoundingClientRect();
+          const vnitrni = el.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+          if (trect.width > vnitrni + 1) orezane.push(el.className || el.tagName);
+        }
+        if (st.overflowY === 'hidden' && el.scrollHeight > el.clientHeight + 1)
+          pritezene.push(el.className || el.tagName);
+        if ((box.right > hranice.right + 1 || box.left < hranice.left - 1) && !posuvujePredek(el) && !cilDotyku(el))
+          pritezene.push('mimo.stage ' + (el.className || el.tagName));
+      });
+      const nejmen = Math.min(...[...stage.querySelectorAll('*')]
+        .filter(el => el.getBoundingClientRect().width > 0)
+        .map(el => parseFloat(getComputedStyle(el).fontSize) || 99));
+      return { orezane: [...new Set(orezane)], pritezene: [...new Set(pritezene)], nejmen,
+        stranka: document.documentElement.scrollWidth };
+    }
+
+    for (const skin of ['den', 'noc']) {
+      for (const width of UZKE) {
+        for (const view of SIRNE_TEXTY) {
+          await open(width, 874, view, skin);
+          const m = await page.evaluate(pruzkum);
+          const jmeno = skin + ' ' + width + ' ' + view;
+          check(!m.chybi, jmeno + ': stage must exist');
+          if (m.chybi) continue;
+          check(m.orezane.length === 0, jmeno + ': text clipped without ellipsis: ' + m.orezane.join(', '));
+          check(m.pritezene.length === 0, jmeno + ': element outside stage or vertically clipped: ' + m.pritezene.join(', '));
+          check(m.stranka <= width, jmeno + ': no viewport-wide horizontal scroll');
+          check(m.nejmen >= 11, jmeno + ': smallest rendered type is ' + m.nejmen
+            + 'px; below 11px a label stops being readable');
+        }
+      }
+    }
+
+    /* ŠIROKÉ JMENOVKY NA SÍTOVÉM UKLÁDÁNÍ. Štiřetkový průzkum nahoře
+       kryje 320, 390 a 768; `stul` měří od 1024, ale jen na stolech.
+       Tohle doplní mezery 1024, 1440 a 1920 s daty, kde se dlouhé
+       popisky ukazují v řádcích, ne jen v nadpisech. */
+    const SIRE_POPULARNI = ['prehled', 'zakazky', 'klienti', 'kasa', 'report', 'ukony'];
+    for (const skin of ['den', 'noc']) {
+      for (const width of [1024, 1440, 1920]) {
+        for (const view of SIRE_POPULARNI) {
+          await open(width, 874, view, skin);
+          const m = await page.evaluate(pruzkum);
+          const jmeno = skin + ' ' + width + ' ' + view;
+          check(!m.chybi, jmeno + ': stage must exist');
+          if (m.chybi) continue;
+          check(m.orezane.length === 0, jmeno + ': text clipped without ellipsis: ' + m.orezane.join(', '));
+          check(m.pritezene.length === 0, jmeno + ': element vertically clipped: ' + m.pritezene.join(', '));
+          check(m.stranka <= width, jmeno + ': no viewport-wide horizontal scroll');
+        }
+      }
+    }
+
+    /* HIERARCHIE A ŘÁDKOVÁNÍ. Titulek stránky je větší než tělo a
+       tělo má čitelný řádek; na přehledu musí hlavní číslo přesahovat
+       sekční hodnoty. Měří se na skutečné tipografii, ne na tokenech. */
+    for (const view of ['prehled', 'zakazky', 'kasa', 'report']) {
+      await open(768, 874, view, 'den');
+      const h = await page.evaluate(() => {
+        const txt = [...document.querySelectorAll('.view.on h1, .view.on h2, .view.on h3')]
+          .filter(el => el.getBoundingClientRect().width > 0)
+          .map(el => parseFloat(getComputedStyle(el).fontSize));
+        const tel = [...document.querySelectorAll('.view.on p, .view.on .txt, .view.on .row, .view.on li, .view.on dd')]
+          .filter(el => el.getBoundingClientRect().width > 0)
+          .map(el => {
+            const s = getComputedStyle(el);
+            return { font: parseFloat(s.fontSize), lh: parseFloat(s.lineHeight) };
+          });
+        return { titulky: txt, telo: tel };
+      });
+      check(h.titulky.length > 0, view + ': a page heading must exist');
+      if (h.titulky.length === 0) continue;
+      const nadpis = Math.max(...h.titulky);
+      const tela = h.telo.filter(b => Number.isFinite(b.font) && b.font > 0);
+      if (tela.length) {
+        const prumerTela = tela.reduce((a, b) => a + b.font, 0) / tela.length;
+        check(nadpis >= prumerTela, view + ': heading ' + nadpis + 'px must not be smaller than body ' + prumerTela.toFixed(1) + 'px');
+      }
+      for (const b of tela) {
+        if (!Number.isFinite(b.lh) || b.font <= 0) continue;
+        const pomer = b.lh / b.font;
+        check(pomer >= 1.2 && pomer <= 1.7, view + ': body line-height ratio ' + pomer.toFixed(2) + ' must sit in 1.2-1.7 (' + b.font + '/' + b.lh + ')');
+      }
+    }
+
+    /* TABULOVANÉ ČÍSLICE. Každý viditelný finanční sloupec musí sázet
+       cifry s tabular-nums, jinak se řádky vrtěj sloupce. Hledá se přes
+       třídy, které peníze nesou podle knihovny (.num, .v čteček sloupců,
+       data-p s hotovostí na Přehledu). */
+    for (const view of ['prehled', 'kasa', 'report', 'ukony']) {
+      await open(1024, 874, view, 'den');
+      const m = await page.evaluate(() => {
+        const sel = [...document.querySelectorAll('.view.on .num, .view.on .v, .view.on [data-p="hotovost"], .view.on strong')]
+          .filter(el => el.getBoundingClientRect().width > 0 && /\d/.test(el.textContent));
+        const spatne = sel.filter(el => getComputedStyle(el).fontVariantNumeric.indexOf('tabular') < 0)
+          .map(el => el.className || el.tagName);
+        return { celkem: sel.length, spatne: [...new Set(spatne)] };
+      });
+      check(m.celkem > 0, view + ': at least one money-like cell must be visible');
+      check(m.spatne.length === 0, view + ': non-tabular numerals: ' + m.spatne.join(', '));
+    }
+
+    /* ZVĚTŠENÝ TEXT. Při 125 % základní velikosti písma nesmí zmizet
+       ani se uříznout bez tři teček hlavní číslo Přehledu a nesmí
+       vzniknout vodorovný posuv stránky. Je to záminka pro ověření, že
+       ciže na předků nejsou pevnými, neměřicími px. */
+    await open(402, 874, 'prehled', 'den');
+    await page.evaluate(() => document.documentElement.style.fontSize = '125%');
+    await settle();
+    const velky = await page.evaluate(() => {
+      const stage = document.querySelector('.view.on .stage');
+      if (!stage) return { chybi: true };
+      const r = stage.getBoundingClientRect();
+      let venku = 0;
+      function posuvujePredek(el) {
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+          const ps = getComputedStyle(p);
+          if (/auto|scroll/.test(ps.overflowX) && p.scrollWidth > p.clientWidth + 1) return true;
+        }
+        return false;
+      }
+      function cilDotyku(el) {
+        const p = getComputedStyle(el, '::after');
+        return p.position === 'absolute' && p.display !== 'none' &&
+          Number.isFinite(parseFloat(p.width)) && parseFloat(p.width) >= 44 &&
+          Number.isFinite(parseFloat(p.height)) && parseFloat(p.height) >= 44;
+      }
+      stage.querySelectorAll('*').forEach(el => {
+        const box = el.getBoundingClientRect();
+        if (!box.width || !box.height) return;
+        const st = getComputedStyle(el);
+        if ((box.right > r.right + 1 || box.left < r.left - 1) && !posuvujePredek(el) && !cilDotyku(el)) venku++;
+      });
+      return { venku, stranka: document.documentElement.scrollWidth };
+    });
+    await page.evaluate(() => document.documentElement.style.fontSize = '');
+    await settle();
+    check(!velky.chybi, 'prehled: stage exists at 125% text');
+    if (!velky.chybi) {
+      check(velky.venku === 0, 'prehled at 125%: ' + velky.venku + ' elements leave the stage');
+      check(velky.stranka <= 402, 'prehled at 125%: no viewport-wide horizontal scroll');
+    }
+
     await open(402, 874, 'zakazky', 'den');
     await page.locator('.view.on .medallion').click();
     check(await page.locator('.view.on').getAttribute('data-view') === 'nabidka', 'mobile launcher must open Menu');

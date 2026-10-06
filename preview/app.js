@@ -107,6 +107,13 @@ window.Etalon = window.Etalon || {};
      medailon dvakrát, tažení dolů z nabídky a brána po přihlášení. */
   var DOMOV = 'prehled';
 
+  // POLOHA KROKU ZPET. kazda polozka historie si nese s: scrollTop
+  // obrazovky, ze ktere se slo, a zpetView() ho preda jdi(), ktera ho
+  // dosadi drivej, az je nova karta vykreslena (jinak by ho kresba
+  // modulu zase vynulovala). Jen v pameti, jako rozbaleneStromy
+  // v soucastky.js:1816: obchodni data na disk nesmeji, stav pohledu
+  // je jina vec.
+  var vracenaPoloha = null;
   var pohledy = {};
   var historie = [];
   var aktualni = null;
@@ -1116,6 +1123,14 @@ window.Etalon = window.Etalon || {};
     return jeModul(jmeno) ? 0 : 1;
   }
 
+  /** Poloha, na ktere stoji plocha odchozi obrazovky. Jde to do
+      polozky historie, ktera se s obrazovkou opousti, takze krok zpet
+      vraci lidi tam, kde byl, misto aby ji vrátil na zacatek. */
+  function scrollStagu(el) {
+    var s = el && el.querySelector('.stage');
+    return s ? s.scrollTop : 0;
+  }
+
   // Obsah, který dorazí, když karta ještě jede ze slotu. Nejčastěji je
   // to dorovnání z úložiště pár desítek milisekund po startu. Lamely se
   // v tom okně přehrají znovu, už na nový obsah, ale jen jednou: seznam,
@@ -1142,6 +1157,15 @@ window.Etalon = window.Etalon || {};
   window.Etalon.plochy = window.Etalon.plochy || {};
 
   function jdi(jmeno, id, zpet) {
+    // ALIAS DETAILU, varianta A (`tasks/todo.md:1060`). Starých odkazů
+    // je 9 (šest data-go a tři kam, `tasks/todo.md:1065`), proto se jejich
+    // id překládá na hranici navigace: všechny zachovají id a kreslí tentýž workspace.
+    if (jmeno === 'klient') jmeno = 'klient-plus';
+    // Co nesl krok zpet, spada sem a hned mizi: plocha obrazovku nemeni,
+    // a kdyby se poloha udrzela dals, nesla by ji jina cesta. Dopredu,
+    // z adresy nebo odjinud se nic neprinese a plocha zustava na nule.
+    var obnovit = vracenaPoloha;
+    vracenaPoloha = null;
     var plocha = window.Etalon.plochy[jmeno];
     if (plocha && !pohledy[jmeno]) { plocha(id); return; }
     var cil = pohledy[jmeno];
@@ -1181,7 +1205,9 @@ window.Etalon = window.Etalon || {};
     var kotouc = 0;
     if (aktualni) {
       if (jeModul(aktualni) && aktualni !== jmeno) predchoziModul = aktualni;
-      if (!zpet) historie.push({ v: aktualni, a: arg });
+      // s je scrollTop obrazovky, ze ktere se prave odchazi, aby se na ni
+      // krok zpet vratil tam, kde clovek byl.
+      if (!zpet) historie.push({ v: aktualni, a: zArg, s: scrollStagu(stary) });
       if (jmeno === 'nabidka' && aktualni !== 'nabidka') kotouc = 1;
       else if (aktualni === 'nabidka' && jmeno !== 'nabidka') kotouc = -1;
     }
@@ -1219,8 +1245,16 @@ window.Etalon = window.Etalon || {};
     if (meniMenu) bokZastavka(cil.querySelector('.dock'));
     else slotyPrepni(cil, stary);
     hranyPohledu(cil);
-    // Až po vynulování scrollTop výš: čerstvá instance se probudí na už
-    // vynulované ploše a stará zemře i s případnou setrvačností.
+    // Plocha stoji na klidovem scrollTop, nez se tu pusti plynulost.
+    // Cerstva instance se probudi na vynulovane ploše a stara zeme i s
+    // pripadnou setrvacnosti. Pri navratu ji misto nuly nese poloha, pri
+    // ktere se odsud odchazelo. Sem, ne na radek s vykresli vyse: kresba
+    // modulu prepise obsah a prohlizeč by na ni scrollTop spadl na nulu.
+    // Apple, scroll-views (primaryContentSections/0/content/7): "In some
+    // cases, scroll automatically to help people find their place."
+    if (obnovit !== null) {
+      cil.querySelectorAll('.stage').forEach(function (s) { s.scrollTop = obnovit; });
+    }
     Plynule.zapni(cil);
     // Zaostření se stěhuje jen tomu, kdo přišel klávesnicí. Prst ani myš
     // ho nepotřebují a skok by jim odrolil plochu.
@@ -1333,9 +1367,14 @@ window.Etalon = window.Etalon || {};
     requestAnimationFrame(function () { prekresliPretekleKresby(); });
   }
 
-  function zpet() {
+  // Krok zpet bere z polozky historie i jeji s: polohu plochy, ze
+  // ktere se slo. Cesta dopredu si ulozene polohy nebere, a proto
+  // nove obrazovky vznikaji stale od zacatku. Jmeno zpetView rika,
+  // ze jde o pohled, ne o zpetny krok jednoho ukonu: tenhle
+  // doplňuje smazZakazku, ktery si pamatoval vratitZakazky.
+  function zpetView() {
     var kam = historie.pop();
-    if (kam) jdi(kam.v, kam.a, true);
+    if (kam) { vracenaPoloha = kam.s || 0; jdi(kam.v, kam.a, true); }
     else jdi(DOMOV, null, true);
   }
 
@@ -1530,7 +1569,18 @@ window.Etalon = window.Etalon || {};
     var telo = plachta(nadpis,
       '<textarea class="psaci" rows="3" aria-labelledby="plocha-nadpis" placeholder="' + vyzva + '"></textarea>' +
       '<div class="center mt3"><button class="pill solid" data-ok>Save</button></div>' +
-      '<div class="center mt2"><button class="pill ghost" data-zrus>Back</button></div>');
+      // CANCEL, NE BACK. Apple, sheets
+      // (primaryContentSections/0/content/13): "If you provide a Done
+      // button, always pair it with a Cancel button to give people a
+      // clear way to dismiss the sheet without confirming or saving
+      // their changes, or a Back button to move to a previous step in
+      // the sheet." Tato plachta ma jediný krok, tedy Back neni tam
+      // platný: vetsi Back znamená krok v hierarchii (viz sheets
+      // content/23, "On subsequent steps, the Back button replaces the
+      // Cancel button to let people navigate back"). Stejne to maji
+      // tri desky ve znamkach: 05-zakazka.html:523,
+      // 13-nastaveni.html:1300 a 22-data.html:596.
+      '<div class="center mt2"><button class="pill ghost" data-zrus>Cancel</button></div>');
     if (!telo) return;
     var pole = telo.querySelector('textarea');
     setTimeout(function () { pole.focus(); }, 280);
@@ -1548,7 +1598,18 @@ window.Etalon = window.Etalon || {};
   /** Výběr z několika možností. Používá se na zařazení zápisu, na výběr
       zakázky k fakturaci a na lhůtu slibu, tedy na nejčastější rozhodnutí. */
   function vyber(nadpis, polozky, hotovo) {
-    var telo = plachta(nadpis, '<div class="list"></div>');
+    var telo = plachta(nadpis,
+      '<div class="list"></div>' +
+      // CANCEL, NE BACK. Stejna veta Apple, sheets, ktera stoji nad
+      // data-zrus v dialog() vyse: "If you provide a Done button, always
+      // pair it with a Cancel button to give people a clear way to
+      // dismiss the sheet without confirming or saving their changes".
+      // Plachta vyberu nemela zavorac vubec: zavirala se jen klepnutim
+      // na radek (app.js:1633) a Escape (2328), takze nebylo kam se
+      // vratit, kdyz se clovek rozhodne, ze nechce vybrat vubec.
+      // Stejna znacka, stejny text, stejna vazba data-zrus jako v
+      // dialog(), aby to vypadalo jako jedna rodina placht.
+      '<div class="center mt2"><button class="pill ghost" data-zrus>Cancel</button></div>');
     if (!telo) return;
     var seznam = telo.querySelector('.list');
     // Řádek výběru je div, ne tlačítko, protože vystouplý materiál by
@@ -1559,7 +1620,25 @@ window.Etalon = window.Etalon || {};
     // místech, kde se to snadno zapomene. Kdo sem posle už escapovaný
     // text, ten uvidí entitu v entitě, tedy &amp;amp; místo &.
     seznam.innerHTML = polozky.map(function (p, i) {
-      return '<div class="row" role="button" tabindex="0" data-i="' + i + '"><span class="k">' + esc(p.nadpis) + '</span>' +
+      // NICIVA VOLBA. Vyber() puvodni priznaky zahazoval a cetl je az
+      // hotovo(), takze "Yes, delete" vypadal stejne jako "Keep".
+      // Cte klice, ktere v datech uz jsou a ktere vzdy stoji v dvojici
+      // s radkem, ktery nic nerobi: ano (moduly/40-obchod.js:1803,
+      // :4355) a clear (moduly/30-zapis.js:1196). file a zaloz ne,
+      // ty naopak zapisuji (30-zapis.js:1238, 40-obchod.js:2613).
+      // zravod je jmeno pro volajici, ktery prida nicivy radek mimo
+      // dvojici. Radek ma roli button, takze na nej patri tlacidkove
+      // provedeni, ne jen barva textu: .pill pozor ghost
+      // (etalon.css:3564) bere tokeny --pozor a --pozor-tich-tuz, tedy
+      // tatou stavovou tus, jakou nesou drzeni na mazani
+      // (knihovna.css:455, 13-nastaveni.html:1315). Nova barva zadna,
+      // paleta se nemeni. Apple, action-sheets
+      // (primaryContentSections/0/content/9): "Make destructive
+      // choices visually prominent. Use the destructive style for
+      // buttons that perform destructive actions".
+      var n = !!(p.zravod || p.ano || p.clear);
+      var nazev = n ? '<span class="pill pozor ghost">' + esc(p.nadpis) + '</span>' : esc(p.nadpis);
+      return '<div class="row" role="button" tabindex="0" data-i="' + i + '"><span class="k">' + nazev + '</span>' +
         (p.pod ? '<span class="v muted">' + esc(p.pod) + '</span>' : '') + '</div>';
     }).join('') || '<div class="txt muted mt2">Nothing to choose from.</div>';
     // Řádky se do seznamu sypou po sobě, ne najednou. Deska si příchod
@@ -1572,6 +1651,10 @@ window.Etalon = window.Etalon || {};
       Z.cvak('guma');
       zavriPlochu();
       hotovo(polozky[Number(r.dataset.i)]);
+    });
+    telo.querySelector('[data-zrus]').addEventListener('click', function () {
+      Z.cvak('guma');
+      zavriPlochu();
     });
   }
 
@@ -1873,7 +1956,7 @@ window.Etalon = window.Etalon || {};
   }
 
   function ukonciZapis() {
-    if (!nahravani) { if (aktualni === 'zapis') zpet(); return; }
+    if (!nahravani) { if (aktualni === 'zapis') zpetView(); return; }
     var vterin = Math.round((Date.now() - nahravani.od) / 1000);
     if (nahravani.vlna) nahravani.vlna.stop();
     var med = pohledy.zapis.querySelector('.medallion');
@@ -1882,7 +1965,7 @@ window.Etalon = window.Etalon || {};
 
     if (vterin < 1) {
       // Moc krátké na řeč. Místo prázdné nahrávky se otevře psaní.
-      zpet();
+      zpetView();
       dialog('Capture', 'What should I remember', function (text) {
         if (!text) return;
         D.novyZapis(text, 'psaní');
@@ -2019,7 +2102,7 @@ window.Etalon = window.Etalon || {};
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-back]');
-    if (b) { e.preventDefault(); Z.cvak('guma'); zpet(); return; }
+    if (b) { e.preventDefault(); Z.cvak('guma'); zpetView(); return; }
 
     // Kde se to stalo. Zásuvka stojí na obrazovce, ale někdy taky na
     // vysouvací ploše, a přepočítat se musí ta správná.
@@ -2261,7 +2344,7 @@ window.Etalon = window.Etalon || {};
       if (t && !jeVlastni(t)) { e.preventDefault(); t.click(); return; }
     }
 
-    if (e.key === 'Escape') { if (plocha && plocha.classList.contains('on')) zavriPlochu(); else zpet(); return; }
+    if (e.key === 'Escape') { if (plocha && plocha.classList.contains('on')) zavriPlochu(); else zpetView(); return; }
 
     // Přes vysunutou desku se nepřepíná obrazovka. Rozhodnutí, kvůli
     // kterému se deska vysunula, se má dodělat nebo zrušit, ne opustit
@@ -3612,7 +3695,12 @@ window.Etalon = window.Etalon || {};
 
   window.Etalon.app = {
     jdi: jdi,
-    zpet: zpet,
+    // IOS OBAL VOLA TENTO NAZEV. PapayaiApp.swift:214 si sahne na
+    // `Etalon.app.zpet` pres evaluateJavaScript; interni jmeno zpetView
+    // zustalo, protoze `zpet` je u skryteho místa jineho kroku vpeti
+    // (smazZakazku), ale export musi zustat, jinak tlacitko Zpet
+    // v obalu tiše nedela nic.
+    zpet: zpetView,
     rekni: rekni,
     dialog: dialog,
     vyber: vyber,

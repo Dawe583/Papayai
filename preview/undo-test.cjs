@@ -23,25 +23,35 @@
      výdaj            20-penize.js MÁ Undo od kroku 5 plánu. Hromádka,
                                     ne jedno pole, dvě smazané výdaje
                                     za sebou jdou vrátit obě. Krok 4.
-     smazání klienta  40-obchod.js NEMÁ a MÍT NEMUSÍ. Viz níže.
+     smazání klienta  40-obchod.js MÁ Undo od 4. října 2026. Hromádka,
+                                    ne jedno pole; karta se vrací na
+                                    SVŮJ index v db.klienti a znovu
+                                    připojí zakázky i nabídky. Krok 5.
      redo            nikde v repu MIMO. Viz níže.
 
-   PROČ SE KLIENT NEPROSAZUJE JAKO TVRZENÍ. Chybějící Undo je vada,
-   ne smlouva, a vadu nemá trefit podložka: tvrzení "u klienta Undo
-   není" by zavřelo dveře tomu, že jednou bude. U výdaje to takhle
-   nestálo. Dokud v 20-penize.js chybělo, brána nesměla tvrdit, že
-   tam Undo JE, protože by padala sama na sobě a plánový krok 5
-   (09-patterns.md:794-797) by neměl kam psát. Když modul Undo
-   dostal, tvrzení se obrátilo a Krok 4 tady je. Viz PROČ ANO A
-   PROČ NE dole.
+   PROČ SE KLIENT PROSAZUJE JAKO TVRZENÍ, A PROČ TO DŘÍV NEŽ MINULO.
+   Tahle věta platila do 4. října 2026, kdy Undo u karty klienta
+   nebylo a tvrzení "u klienta Undo není" zavřelo dveře tomu, že jednou
+   bude. Dveře se otevřely: 40-obchod.js dnes má vratitKlienty jako
+   zásobník, hlášku ze stohu s tlačítkem Undo a vratKlienta(), která
+   kartu vloží na její původní index v db.klienti a znovu připojí
+   všechny odvázané zakázky a nabídky. Argument, že smazání klienta
+   "neodvazuje nic, co by šlo dopočítat", neplatil ani tehdy: maže se
+   JEDNA karta, takže úplný výčet dotčených id je znám PŘED zapisem
+   (40-obchod.js:1833-1839). Brána nesmí tvrdit chybějící věc, ale
+   nesmí přestat tvrdit přítomnou: Krok 5 dole drží, že Undo existuje,
+   že vrací kartu na její místo a že dvě smazání za sebou jdou vrátit
+   obě. Viz PROČ ANO A PROČ NE dole.
 
    CO TU TVRDÍ, PO JEDNOTLIVÝCH KROCÍCH (Apple, undo-and-redo):
      "Let people undo multiple times."      -> Krok 2, dvě zakázky,
-                                               v Inboxu jednou,
-                                               Krok 4 dvě výdaje
+                                              v Inboxu jednou,
+                                              Krok 4 dvě výdaje,
+                                              Krok 5 dvě karty
      "Show the results of an undo or redo"  -> Undo je tam, kde řádek
-                                               zmizel: na Jobs, v
-                                               Inboxu, u výdaje
+                                              zmizel: na Jobs, v
+                                              Inboxu, u výdaje,
+                                              u karty klienta
 
    Věci, které se tu kontrolují zvlášť, protože to jsou ta místa,
    kde se Undo láme:
@@ -62,6 +72,12 @@
         kde stav držel v proměnné `vratit` a dvě smazání za sebou
         nešla vrátit obě. Zásobník je hromádka s push a pop, ne
         jedno pole.
+
+    7. karta klienta se vrací na SVŮJ index v db.klienti, ne na konec,
+       a znovu si připojí všechny odvázané zakázky i nabídky. Klienti
+       se řadí podle tepla, takže vrácení jinam by rozbilo pořadí bez
+       jediné hlášky, a Undo, které by vrátilo jen kartu, by nechalo
+       cizím záznamům prázdné pole klient potichu.
 
    PROČ ANO A PROČ NE, slovy plánu. Apple, Alerts (09-patterns.md
    :220-226): "you don't need to alert people about data loss every time
@@ -88,14 +104,19 @@
      vypadají stejně: dva křížky, dvě malá tlačítka. Rozdíl je v tom,
      co smazání bere. Výdaj je jeden řádek a jeho kopie se vejde do
      paměti, takže se vrátí celý. Klient maže vazby, a to ne na
-     jednom místě: provedSmazani (40-obchod.js:1780-1801) odvazuje
-     zakázky i nabídky, tedy ztrácí vědění, které se nedá dopočítat,
-     protože po smazání zůstane jen prázdné pole. Podle téže věty
-     Apple je to "uncommon destructive action that they can't undo",
-     a na ten se má alert, který v repu je, ne Undo. Křížek u jednoho
-     řádku a křížek u cizí osoby jsou dvě různé věci a nesmějí se
-     sjednotit. Plán píše chybějící Undo u klienta jako nízké riziko
-     (:701), a to není důvod pro bránu tvrdit chybějící věc.
+     jednom místě: provedSmazani (40-obchod.js:1819-1849) odvazuje
+     zakázky i nabídky. Podle téže věty Apple je to "uncommon
+     destructive action", tedy nevšedný zničitelný úkon, a na ten se
+     má alert. Ten v repu je a zůstává, protože karta drží cizí jméno,
+     na něm visí cizí zakázky a cizí nabídky a nikdo nečekal, že ji
+     někdo uklídí (40-obchod.js:1871-1878). Jenže ta věta říká
+     "that they can't undo": Undo u karty tu je, a je na místě alertu,
+     ne místo něj, protože PŘED zápisem je znám úplný výčet dotčených
+     id (40-obchod.js:1830-1839) a nedopočítat se nic nemusí. To byl
+     omyl, na který plán (:701) psal chybějící Undo jako nízké riziko;
+     dnes je to čtvrtý zásobník a Krok 5. Křížek u jednoho řádku a
+     křížek u cizí osoby zůstávají dvě různé věci, jen se už nesmějí
+     lišit tím, že na jednom je Undo a na druhém ne.
 
      REDO. Není v repu a brána na to nesmí sahat. Apple větu o počtu
      ("Avoid placing unnecessary limits on the number of times people
@@ -165,6 +186,7 @@ const D = {
   zmen(fn){ fn(db); },
   zive(){ return db.zakazky.filter(z => !z.smazano); },
   zakazka(id){ return db.zakazky.filter(z => z && z.id === id)[0] || null; },
+  klient(id){ return db.klienti.filter(k => k && k.id === id)[0] || null; },
   kusy(n, jedno){ return n + ' ' + (n === 1 ? jedno : jedno + 's'); },
   nezarazene(){ return db.zapisy.filter(z => !z.zarazeno); },
   podleFiltru(klic, pole){ return pole || []; },
@@ -243,6 +265,7 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, 'esc.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'moduly/10-cas.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'moduly/30-zapis.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'moduly/20-penize.js'), 'utf8'), ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname, 'moduly/40-obchod.js'), 'utf8'), ctx);
 
 const O = E.obrazovky;
 assert.ok(O.zakazky && O.zakazky.sestav, 'O.zakazky musí být v modulu');
@@ -428,7 +451,13 @@ assert.equal(w1.vazba, null, 'zápis bez vazby zůstává bez vazby');
 // w2 bez zA, protože zařazení bez odhadu jeho vazbu maže.
 assert.equal(w2.vazba, zA, 'Undo musí vrátit i VAZBU, ne jen příznak: ' + JSON.stringify(w2.vazba));
 assert.equal(oznInbox.hidden, true, 'oznámení po Undu zmizí, jinak by Undo nabízelo dvakrát');
-assert.ok(hlas.indexOf('Back in Inbox') >= 0, 'Undo v Inboxu musí říct nahlas, že je zpět');
+/* Věta se nesrovnává kusem textu: vetaVratit (30-zapis.js:1088-1093) píše
+   'Back in Inbox' jen když se vrací víc zápisů nebo když ten jediný
+   nemá název, a jmenovaný tvar 'Note X back in Inbox' jinak. Tady se
+   vrací tři zápisy, takže přesně ten první tvar, a částečný shoda
+   by prošla i na větě o jiné kartě. */
+assert.equal(hlas[hlas.length - 1], 'Back in Inbox',
+  'Undo v Inboxu musí říct nahlas, že je zpět: ' + JSON.stringify(hlas[hlas.length - 1]));
 
 /* ---------- Krok 4: výdaj, Undo místo dialogu ----------------------
    Třetí zásobník, třetí úkon, třetí plocha. Křížek u jednoho řádku
@@ -513,8 +542,89 @@ assert.deepEqual(db.naklady.map(n => n.id), poradiNakladyPred,
   'druhé Undo musí vrátit i ten první, protože je tam hromádka');
 assert.deepEqual(db.naklady, vsechnyPred, 'po dvou Undech musí být celý seznam stejný jako před smazáním');
 
+/* ---------- Krok 5: karta klienta, Undo na SVÉM místě ----------------
+   Čtvrtý zásobník, čtvrtý úkon. Karta klienta je ze tří zničitelných
+   věcí jediná, u níž smazání bere vazby CIZÍCH záznamů: zakázky a
+   nabídky dostanou prázdné pole klient. Undo, které by vrátilo jen
+   kartu, by ty vazby nechalo prázdné potichu, takže spadlo by až
+   později a nikdo by si toho nevšiml. Apple, undo-and-redo: "Let people
+   undo multiple times." Tady je ostrý bod i ten, že karta patří na
+   SVŮJ index v db.klienti, ne na konec: klienti se řadí podle tepla,
+   takže vrácení jinam by rozbilo pořadí bez jediné hlášky.
+
+   DATA. Tři karty kc1, kc2, kc3 a maže se PROSTŘEDNÍ, aby se Undo
+   nemohlo trefit na konec a vyjít správně omylem. Na kc2 visí dvě
+   zakázky a jedna nabídka; kc1 má zakázku taky, ta se smazáním kc2
+   dotknout nesmí, protože do výčtu odvazovaných nevstupuje. */
+db.klienti.push(
+  { id: 'kc1', jmeno: 'Prvni', stav: 'aktivni', teplo: 40 },
+  { id: 'kc2', jmeno: 'Prostredni', stav: 'aktivni', teplo: 50 },
+  { id: 'kc3', jmeno: 'Posledni', stav: 'aktivni', teplo: 60 }
+);
+db.zakazky.push({ id: 'zk-a', cislo: '00A', nazev: 'Job kc2 a', klient: 'kc2', faze: 1 });
+db.zakazky.push({ id: 'zk-b', cislo: '00B', nazev: 'Job kc2 b', klient: 'kc2', faze: 1 });
+db.zakazky.push({ id: 'zk-c', cislo: '00C', nazev: 'Job kc1', klient: 'kc1', faze: 1 });
+db.nabidky.push({ id: 'nk-a', zakazka: zA, nazev: 'Offer kc2', cena: 800, stav: 'navrh', klient: 'kc2' });
+const klientiPred = db.klienti.map(k => k.id);
+const kc2Pred = JSON.parse(JSON.stringify(db.klienti[1]));
+assert.deepEqual(klientiPred, ['kc1', 'kc2', 'kc3'], 'výchozí pořadí karet klienta');
+
+const elKlienti = uzel({});
+const hKlienti = poslouchej(elKlienti);
+O.klienti.sestav(elKlienti);
+assert.ok(hKlienti.length >= 1, 'O.klienti.sestav musí navěsit klik posluchače');
+function klientiKlik(id) {
+  const b = uzel({ dataset: { akce: 'smazKlienta', id: id } });
+  b.closest = (s) => (s === '[data-akce]' ? b : null);
+  posli(hKlienti, b);
+}
+
+klientiKlik('kc2');
+/* Ptání zůstalo i po příchodu Undo (40-obchod.js, blok ZPET NA KARTU
+   KLIENTA): karta drží cizí jméno, na něm visí cizí zakázky a cizí
+   nabídky. Undo je druhá záchrana vedle plochy, ne místo ní. Ticho
+   by tu prošlo i na modulu, který se vůbec nezeptal. */
+assert.ok(dotaz, 'smazání karty klienta se musí zeptat, než se dotkne dat');
+assert.ok(dotaz.polozky.filter(p => p.ano)[0], 'v dotazu musí být volba, která smaže');
+odpoviedz('ano');
+assert.equal(db.klienti.filter(k => k.id === 'kc2').length, 0, 'karta musí po smazání zmizet');
+assert.deepEqual(db.klienti.map(k => k.id), ['kc1', 'kc3'], 'zbylé karty musí zůstat v pořadí');
+assert.equal(je('zk-a', 'zakazky').klient, '', 'zakázka zůstala, ale je odvázaná');
+assert.equal(je('zk-b', 'zakazky').klient, '', 'druhá zakázka zůstala, ale je odvázaná');
+assert.equal(je('nk-a', 'nabidky').klient, '', 'nabídka zůstala, ale je odvázaná');
+assert.ok(posledniHlaska().text.indexOf('Prostredni') >= 0,
+  'hláška musí jmenovat kartu, která zmizela: ' + posledniHlaska().text);
+
+stiskniUndo();
+assert.deepEqual(db.klienti.map(k => k.id), klientiPred,
+  'karta musí být zpět na SVÉM indexu, ne na konci: ' + JSON.stringify(db.klienti.map(k => k.id)));
+assert.deepEqual(db.klienti[1], kc2Pred, 'Undo musí vrátit CELOU kartu, ne prázdný obal');
+assert.equal(je('zk-a', 'zakazky').klient, 'kc2', 'zakázka se znovu připojila ke kartě');
+assert.equal(je('zk-b', 'zakazky').klient, 'kc2', 'i druhá zakázka se připojila zpět');
+assert.equal(je('nk-a', 'nabidky').klient, 'kc2', 'nabídka se znovu připojila ke kartě');
+assert.equal(je('zk-c', 'zakazky').klient, 'kc1', 'cizí karta zůstala u svého klienta');
+assert.ok(hlas.some(t => t.indexOf('Prostredni') >= 0 && t.indexOf('back') >= 0),
+  'Undo musí říct nahlas, jaká karta je zpět: ' + JSON.stringify(hlas.slice(-2)));
+
+/* DVĚ MAZÁNÍ ZA SEBOU, HROMÁDKA, NE JEDNO POLE. Týž vzor jako u zakázky
+   a výdaje: stav v proměnné by držel jen poslední kartu a první by zůstal
+   smazaný navždy, tiše. */
+klientiKlik('kc1');
+odpoviedz('ano');
+klientiKlik('kc3');
+odpoviedz('ano');
+assert.deepEqual(db.klienti.map(k => k.id), ['kc2'], 'dvě karty jsou pryč');
+stiskniUndo();
+assert.deepEqual(db.klienti.map(k => k.id), ['kc2', 'kc3'], 'první Undo vrací POSLEDNÍ smazanou kartu');
+assert.equal(db.klienti.filter(k => k.id === 'kc1').length, 0,
+  'první karta zůstává smazaná, to je hromádka, ne jedno pole');
+stiskniUndo();
+assert.deepEqual(db.klienti.map(k => k.id), klientiPred,
+  'druhé Undo musí vrátit i tu první, protože je tam hromádka');
+
 console.log('OK: undo na mazání zakázky vrátí zakázku, platbu na původním místě, ' +
   'odváženou nabídku a slib, dvě smazané za sebou jdou vrátit obě, Undo v Inboxu ' +
-  'vrátí zápis do hromádky i s jeho původní vazbou na zakázku, a smazání výdaje je ' +
+  'vrátí zápis do hromádky i s jeho původní vazbou na zakázku, smazání výdaje je ' +
   'bez dialogu, Undo vrací celý záznam na jeho místo a dvě smazané výdaje za sebou ' +
-  'jdou vrátit obě');
+  'jdou vrátit obě, a smazání karty klienta Undo vrátí na její původní místo v ' +
+  'db.klienti i s odvázanými zakázkami a nabídkami');

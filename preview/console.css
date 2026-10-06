@@ -43,8 +43,25 @@ body:is(.skin-den,.skin-noc) .console-main > .rule.bleed { margin-inline:0; }
 body:is(.skin-den,.skin-noc) .console-main :is(.hero,.big) { font-variant-numeric:tabular-nums; }
 body:is(.skin-den,.skin-noc) .console-main .deska-hlava { margin-bottom:24px; }
 body:is(.skin-den,.skin-noc) .console-main .chart-frame { width:100%; }
-body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; min-width:0; }
-body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:0; padding-inline:5px; font-size:var(--t6); }
+/* ČTYŘI POPISKY, Z NICHŽ "DEADLINES" JEDE MIMO SLOUPCE. Dříve stálo
+   `repeat(4,minmax(0,1fr))`, tedy čtyři stejné díly, a `min-width:0`,
+   aby se do dílu vtěsnil každý. Slovo se ale nevejde: "Deadlines" chce
+   na 320 bodech 51 bodů textu a díl měl 48. Naměřeno 6. října 2026 na
+   sestavené appce, `scrollWidth` 61 proti `clientWidth` 58, uříznutí
+   o 3 body bez tří teček. Hůř to bylo se zvětšeným písmem, kde je
+   jedno slovo skoro o polovinu delší.
+
+   `minmax(min-content,1fr)` dělá stejnou práci bez kouzelné šířky:
+   díl smí dorůst na `1fr`, tedy na rovnoměrnou část, ale nesmí spadnout
+   pod `min-content`, což je u slova jeho celá šířka. Když se čtyři díly
+   nevejdou, skupina se posune, jako týdenní pás na Přehledu (`.pr-week`,
+   řádek 246), protože uříznutý popisek ovládání je vada a posun není.
+   Naměřeno po změně, obě kůže, 320/359/390/402/768/1440 bodů a písmo
+   16, 24 i 32 body: žádný uříznutý popisek, žádný díl pod 44 body,
+   šířky dál stejné na 390, 402, 768 i 1440, a posun se objeví jen tam,
+   kde se opravdu nevejde. */
+body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] { display:grid; grid-template-columns:repeat(4,minmax(min-content,1fr)); width:100%; min-width:0; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; }
+body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:44px; padding-inline:5px; font-size:var(--t6); }
 @media (max-width:599px) {
   /* At 375px the status sentence used to widen the non-shrinking dial
      column and push the findings label 7px outside the screen. */
@@ -427,6 +444,18 @@ body:is(.skin-den,.skin-noc) .phone-slot .dock .hole { width:64px; }
   /* Tady se řídí i znak, který bere currentColor z řádku (řádek 425). */
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on,
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p[aria-current="page"] { color:var(--neu-ink); background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; box-shadow:none !important; }
+  /* DOSEDLA POLOZKA NENI JEN BARVA. Vyplna a barva popisku jsou oba barevne
+     nosice, takze stav, ktery nese jen barva, je pro nevidomeho zadny stav.
+     Apple, accessibility (accessibility.json, content 22) rika primo:
+     "Don't use color as the only visual means of conveying information".
+     Treti nosic je vaha, a ten je bezbarvy: 650 oproti 550, tedy stejna
+     rodina vah, kterou uz hlavni nabidka pouziva na dosedle dlazdici
+     (`preview/console.css:314-317`). Zmereno pred timto pravidlem na
+     sestavenem index.html, Chromium, 1440, obe kuzе, klic `prehled`:
+     obe polozky nesly 550, takze popisek byl jediny rozdil barevny.
+     Brana `d60` to tedyneni vyzaduje pres mereni vahy, viz jeji krok E. */
+  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on .nm,
+  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p[aria-current="page"] .nm { font-weight:650; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
   /* SLOUPEC OBSAHU JE OMEZENY A VYSTREDENY, OKRAJ SI Z NEJ OVDOCI.
      Pred timto padem plocha nesla 28/40/32 a od 900 do 1279 jinou sadu

@@ -2559,3 +2559,48 @@ window.Etalon = window.Etalon || {};
     stoh: function () { return stoh.slice(); }
   };
 })();
+
+/* ============================================================
+   PŘÍSPĚVEK K PŮSNÍMÝM JSTĚM (ACCESSIBLE NAMES)
+   ------------------------------------------------
+   Zajistí, že každý formulářový prvek má viditelný popisek.
+   Pokud prvek má pouze aria-label (bez viditelného<label>),
+   přidá vedle něho prvek <span class="q-pole-popisek"> s textem z
+   aria-label, aby byl prvek čitelný také pro uživatele,
+   kteří vidí obrazovku, a aby splňoval Apple HIG požadavky na přístupnost.
+   
+   Používáno: window.Etalon.soucastky.pridejPrvniPopisek()
+   Voláno z build.py na konci sestavení.
+   ============================================================ */
+
+window.Etalon.soucastky.pridejPrvniPopisek = function () {
+  // Najdi všechna vstupní pole, textarea a selektivní prvky
+  var vybrane = document.querySelectorAll('input:not([type="hidden"]), textarea, select');
+  for (var i = 0; i < vybrane.length; i++) {
+    var prvek = vybrane[i];
+    // Pokud už má viditelný popisek (spojené přes <label>), přeskoč
+    if (prvek.getAttribute('role') !== 'none' && prvek.parentNode && prvek.parentNode.querySelector) {
+      var soused = prvek.parentNode.querySelector('.q-pole-popisek');
+      if (soused) continue;
+    }
+    // Pokud má aria-label ale žádný viditelný <label> element
+    var maAria = prvek.getAttribute('aria-label');
+    if (!maAria) continue;
+    // Zjisti, zda existuje <label> element propojený přes 'for'
+    var maLabel = false;
+    if (prvek.id) {
+      var label = document.querySelector('label[for="' + prvek.id + '"]');
+      if (label) maLabel = true;
+    }
+    // Pokud žádný propojený label, přidej <span class="q-pole-popisek">
+    if (!maLabel) {
+      var popisek = document.createElement('span');
+      popisek.className = 'q-pole-popisek';
+      popisek.textContent = maAria;
+      // Vlož po prvku, aby byl čit screen readerům
+      prvek.parentNode.insertBefore(popisek, prvek);
+    }
+  }
+};
+
+/* EOF prispelku k prusenym jmenam */

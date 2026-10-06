@@ -529,12 +529,12 @@ function jePolopruhledne(c, klic) {
       await zadniVelikostPisma(page, 'Úvod, ' + colorScheme);
       if (colorScheme === 'dark') {
         await page.evaluate(() => Etalon.app.jdi('nastaveni'));
-        // Harmonika se ted jmenuje Appearance, ne Device: Liquid Glass je
-        // vzhled plochy a 1. rijna se rozdelil blok na Appearance a Device
-        // (docs/apple-plans/09-patterns.md, radek 718). Brana hleda
-        // harmoniku podle popisku a po rozdeleni otevreta tu prazdnou, takze
-        // prepinac pod ni nebyl videt. Otevirame tu, kterou opravdu chce,
-        // a aserce i latky zustavaji stejne.
+        // Harmonika se teď jmenuje Appearance, ne Device: Liquid Glass je
+        // vzhled plochy a 4. října 2026 se blok Settings rozdělil na
+        // Appearance a Device (docs/apple-plans/09-patterns.md, řádek 718).
+        // Brána hledala harmoniku podle popisku a po rozdělení otevřela tu
+        // prázdnou, takže přepínač pod ní nebyl vidět. Otevíráme tu, kterou
+        // opravdu chce, a aserce i latičky zůstávají stejné.
         await page.locator('.q-harmonika-hlava').filter({ hasText: 'Appearance' }).click();
         const darkSwitch = page.locator('[data-akce="packa"][data-klic="liquid"]');
         const darkGlass = await page.evaluate(() => {
@@ -644,7 +644,7 @@ function jePolopruhledne(c, klic) {
         }));
         assert.equal(theme.meta, theme.page);
         await page.evaluate(() => Etalon.app.jdi('nastaveni'));
-        // Viz vyse: Liquid Glass zil v harmonice Appearance.
+        // Viz výše: Liquid Glass žil v harmonice Appearance.
         await page.locator('.q-harmonika-hlava').filter({ hasText: 'Appearance' }).click();
         await page.evaluate(() => {
           Etalon.data.nastav('liquid', false);

@@ -5,14 +5,77 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
+
+/* Čtyři obrazce, které mají vlastní kresbu, ale žádnou druhou cestu k
+   hodnotě: pořadí na radaru, dva prstence a denní mřížka. Jejich volby
+   se skládají v modulech, ne tady, takže se berou ze zdroje modulu a
+   kreslí skutečným rendererem. Stejný idiom jako
+   preview/apple-inputs-regression-test.cjs:10-23: funkce se vytne podle
+   svých vlastních závorek, zkompiluje a dostane jména, která potřebuje.
+   Datum a jeho tvary jsou ze skutečného data.js, ne z náhrady, takže
+   řetězce níže jsou řetězce, které appka vykreslí. */
+const vm = require('node:vm');
+const modul = name => fs.readFileSync(path.join(__dirname, name), 'utf8');
+function tvorba(kod, jmeno) {
+  const zacatek = kod.search(new RegExp('function ' + jmeno + '\\('));
+  assert.ok(zacatek >= 0, jmeno + ' je deklarovana v modulu');
+  for (let konec = kod.indexOf('}', zacatek); konec >= 0; konec = kod.indexOf('}', konec + 1)) {
+    const kus = kod.slice(zacatek, konec + 1);
+    try { new vm.Script('(' + kus + ')'); return kus; } catch (_) {}
+  }
+  throw new Error('Konec funkce ' + jmeno + ' nenalezen');
+}
+function volby(kod, jmena, kontext) {
+  return vm.runInNewContext(jmena.map(j => tvorba(kod, j)).join('\n')
+    + '\n({' + jmena.join(',') + '})', kontext);
+}
+function konstanta(kod, jmeno) {
+  const zacatek = kod.indexOf('var ' + jmeno + ' = ');
+  assert.ok(zacatek >= 0, jmeno + ' existuje');
+  return vm.runInNewContext(kod.slice(zacatek, kod.indexOf(';', zacatek) + 1) + '\n' + jmeno);
+}
+const DATA = (() => {
+  const c = { window: { Etalon: {} },
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    Date, TextEncoder, console, setTimeout: () => 0, clearTimeout() {} };
+  vm.createContext(c);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'esc.js'), 'utf8'), c);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'data.js'), 'utf8'), c);
+  return c.window.Etalon.data;
+})();
+const ESC = require('./esc.js');
+const RADAR = modul('moduly/90-radar.js');
+const OBCHOD = modul('moduly/40-obchod.js');
+const KALENDAR = modul('moduly/65-kalendar.js');
+const GRAF = modul('moduly/05-graf.js');
+const SEO_JISKRA = volby(RADAR, ['seoJiskraVolby'], { D: DATA }).seoJiskraVolby;
+const SEO_RADEK = volby(RADAR, ['seoRadekSlova'],
+  { esc: ESC, D: DATA, SEO_ZAMERY: konstanta(RADAR, 'SEO_ZAMERY') }).seoRadekSlova;
+const KAL_MRIZKA = volby(KALENDAR, ['tecky', 'jmenoDne', 'mrizka'], {
+  D: DATA, esc: ESC,
+  DRUH: konstanta(KALENDAR, 'DRUH'), VYZNAM: konstanta(KALENDAR, 'VYZNAM'),
+  pohled: 'mesic', mesic: new Date(2026, 7, 1), vybranyDen: '',
+  window: { Etalon: { graf: { stupenHustoty: volby(GRAF, ['stupenHustoty'],
+    { HUSTOTA_PEVNE: konstanta(GRAF, 'HUSTOTA_PEVNE') }).stupenHustoty } } }
+});
+/* Tenhle kus běží v okně, ne ve vm: prstencové funkce z modulu neznají
+   data.js, jen Etalon.kresba, a hostitele si hledají samy. Schování za
+   jednu funkci drží jejich volná jména uvnitř, ne v window. */
+const OBCHOD_V_OKNE = '(function(){\n'
+  + 'function p(el, klic) { return el.querySelector(\'[data-p="\' + klic + \'"]\'); }\n'
+  + ['prstenecBezDat', 'prstenecDilySlibu', 'kresliPrstenecSlibu', 'prstenecSegmentu', 'kresliSegmentDonut']
+    .map(j => tvorba(OBCHOD, j)).join('\n') + '\n'
+  + 'window.obchodOkno = { kresliPrstenecSlibu: kresliPrstenecSlibu, kresliSegmentDonut: kresliSegmentDonut };\n'
+  + '})();';
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.setContent('<body class="skin-den liquid"><div id="line"></div><div id="spark"></div><div id="gauge"></div><div id="hist"></div><div id="empty"></div><div id="legend"></div><div class="graf"><div id="bars" class="bars"></div></div></body>');
+    await page.setContent('<body class="skin-den liquid"><div id="line"></div><div id="line-accessibility"></div><div id="spark"></div><div id="gauge"></div><div id="hist"></div><div id="hist-accessibility"></div><div id="empty"></div><div id="legend"></div><div class="graf"><div id="bars" class="bars"></div></div></body>');
     await page.addStyleTag({ path: path.join(__dirname, 'etalon.css') });
+    await page.addStyleTag({ path: path.join(__dirname, 'knihovna.css') });
     await page.addStyleTag({ path: path.join(__dirname, 'grafy.css') });
     await page.addStyleTag({ path: path.join(__dirname, 'neu.css') });
     await page.addStyleTag({ content: 'body{padding:32px;margin:0}body>div{margin-bottom:24px;max-width:100%}#bars{height:74px;--graf-pas:74px;--graf-zaklad:20px}#bars>div{width:24px;height:40px}' });
@@ -53,9 +116,19 @@ const { chromium } = require('playwright');
       q('line').style.setProperty('--graf-pas', '256px');
       q('line').setAttribute('aria-label', 'Clicks chart');
       K.cara(q('line'), { kompaktni: true, rady: [{ jmeno: 'Clicks', hodnoty: [0, 20, 10], plocha: true }], popisky: ['Sep 1', 'Sep 2', 'Sep 3'], zaklad: 20, popis: 'Clicks over time' });
+      K.cara(q('line-accessibility'), {
+        rady: [{ jmeno: 'Current', hodnoty: [1, null, 3] }, { jmeno: 'Forecast', hodnoty: [4, 5, 6] }],
+        popisky: ['May 1', 'May 2', 'May 3'], popis: 'Revenue trend',
+        souhrn: 'Daily values', jednotka: 'USD', obdobi: 'May 1 to May 3'
+      });
       K.jiskra(q('spark'), { hodnoty: [2, 5, 8], cil: 9, cilPopis: 'Goal rank 1' });
       K.merak(q('gauge'), { hodnota: 75, max: 100, popis: 'Health' });
       K.histogram(q('hist'), { pasma: Array.from({ length: 25 }, (_, i) => ({ popis: 'Band ' + i, pocet: i === 24 ? 1000 : 1 })) });
+      K.histogram(q('hist-accessibility'), {
+        popis: 'Sample distribution',
+        souhrn: 'Labels are categories. Values are counts.',
+        pasma: [{ popis: 'Range A', pocet: 0 }, { popis: 'Range B', pocet: 1 }, { popis: 'Range C', pocet: null }]
+      });
       K.merak(q('empty'), { hodnota: null });
       q('legend').appendChild(K.legenda([{ jmeno: 'No clicks', hodnota: 0 }]));
       q('bars').innerHTML = '<div title="September, 10"></div>';
@@ -69,7 +142,41 @@ const { chromium } = require('playwright');
         nonFiniteAxis: G.osa(Infinity).length };
     });
     assert.match(data.arc, / 0 0 1 /, 'Gauge must use the short arc');
+    assert.equal(await page.locator('#gauge svg').getAttribute('aria-label'), 'Health. 75 of 100, 75%', 'Gauge must expose its current value and scale to assistive technology');
     assert.ok(data.minY >= 0, 'Histogram outlier must fit its axis');
+    assert.equal(await page.locator('#hist-accessibility svg').getAttribute('aria-label'), 'Sample distribution. Labels are categories. Values are counts.');
+    const alternativeCount = await page.locator('#hist-accessibility + .graf-tabulka table.q-tabulka').count();
+    assert.equal(alternativeCount, 1, 'Histogram must expose a data table alternative');
+    const alternative = await page.locator('#hist-accessibility + .graf-tabulka').evaluate(details => ({
+      summary: details.querySelector('summary')?.textContent.trim(),
+      caption: details.querySelector('caption')?.textContent.trim(),
+      rows: Array.from(details.querySelectorAll('tbody tr'), row => Array.from(row.cells, cell => cell.textContent.trim()))
+    }));
+    assert.deepEqual(alternative, {
+      summary: 'Sample distribution',
+      caption: 'Sample distribution',
+      rows: [['Range A', '0'], ['Range B', '1'], ['Range C', 'No data']]
+    }, 'Histogram alternative must include every range, including zero and missing data');
+    assert.equal(await page.locator('#line-accessibility svg').getAttribute('aria-label'),
+      'Revenue trend. Daily values. Units USD, Period May 1 to May 3', 'Line chart must name its title, summary, units, and period');
+    const lineAlternativeCount = await page.locator('#line-accessibility + .graf-tabulka').count();
+    assert.equal(lineAlternativeCount, 1, 'Line chart must expose a data table alternative');
+    const lineAlternative = await page.locator('#line-accessibility + .graf-tabulka').evaluate(details => ({
+      summary: details.querySelector('summary')?.textContent.trim(),
+      caption: details.querySelector('caption')?.textContent.trim(),
+      rows: Array.from(details.querySelectorAll('tbody tr'), row => Array.from(row.cells, cell => cell.textContent.trim()))
+    }));
+    assert.deepEqual(lineAlternative, {
+      summary: 'Revenue trend (USD)', caption: 'Revenue trend (USD)',
+      rows: [['Current, May 1', '1'], ['Current, May 2', 'No data'], ['Current, May 3', '3'],
+        ['Forecast, May 1', '4'], ['Forecast, May 2', '5'], ['Forecast, May 3', '6']]
+    }, 'Line chart must expose every series and point, including missing data');
+    await page.evaluate(() => Etalon.kresba.cara(document.getElementById('line-accessibility'), {
+      rady: [{ jmeno: 'Current', hodnoty: [null, null, null] }], popisky: ['May 1', 'May 2', 'May 3'],
+      popis: 'Revenue trend', prazdno: 'No measured values.'
+    }));
+    assert.equal(await page.locator('#line-accessibility + .graf-tabulka').count(), 0,
+      'Empty chart must remove its stale data alternative');
     assert.equal(data.noData, true);
     assert.equal(await page.locator('#line').getAttribute('role'), 'group');
     assert.equal(await page.locator('#line').getAttribute('aria-label'), 'Clicks chart');
@@ -346,6 +453,122 @@ const { chromium } = require('playwright');
     assert.equal(merged.escaped, 0, 'Chart arrows must not reach app screen navigation');
     assert.match(merged.spoken, /Two.*Balance 0/);
     assert.equal(merged.resize, true);
+
+    /* ČTYŘI PRŮKAZY, KDE DATOVÁ TABULKA A JMENO DNE CHYBĚLY.
+
+       Každý bere volby z modulu, ne zkopírované sem, a kreslí je
+       skutečný renderer, takže test zachycuje to, co appka ukáže. */
+    const SEO_SLOVO = { slovo: 'invoice', pozice: 7, cil: 3, id: 'w1', den: '2026-08-15',
+      historie: [{ den: '2026-08-01', pozice: 12 }, { den: '2026-08-08', pozice: 9 },
+        { den: '2026-08-15', pozice: null }] };
+    const seoVolby = SEO_JISKRA(SEO_SLOVO);
+    await page.evaluate(vstup => {
+      const K = Etalon.kresba;
+      const radek = document.createElement('div');
+      radek.id = 'seo-radar-radek';
+      // Tento flex řádek je ten z 26-radar.html:705-713, kam modul píše
+      // .seo-rank-cisla. Šířka 326 bodů je šířka karty radaru na 402.
+      radek.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;width:326px';
+      radek.innerHTML = vstup.radek;
+      document.body.appendChild(radek);
+      const o = JSON.parse(vstup.volby);
+      // Funkce nejdou přes hranici evaluate, a jiskra ji potřebuje na
+      // bublinu a koncové číslo; zdroj se postaví zpět v okně. Format
+      // zavírá nad stropem, a strop v těchto volbách je právě ten max,
+      // který si spočítalo seoJiskraVolby, takže se předá jako argument.
+      o.format = new Function('max', 'return ' + vstup.format)(o.strop);
+      K.jiskra(radek.querySelector('.seo-jiskra'), o);
+      window.obchodOknoHost = (() => {
+        const el = document.createElement('div');
+        el.innerHTML = '<div data-p="hlavaPrstenec"></div><div data-p="clSegmentDonut"></div>';
+        document.body.appendChild(el);
+        return el;
+      })();
+    }, { radek: SEO_RADEK(SEO_SLOVO), volby: JSON.stringify(seoVolby),
+      format: seoVolby.format.toString() });
+    await page.addScriptTag({ content: OBCHOD_V_OKNE });
+    await page.evaluate(() => {
+      window.obchodOkno.kresliPrstenecSlibu(window.obchodOknoHost,
+        [{ id: 'a', splneno: true }, { id: 'b', splneno: true }, { id: 'c', splneno: true },
+          { id: 'd', splneno: false }, { id: 'e', splneno: false }], true);
+      window.obchodOkno.kresliSegmentDonut(window.obchodOknoHost,
+        [{ k: { segment: 'Retail' } }, { k: { segment: 'Wholesale' } },
+          { k: { segment: 'Retail' } }, { k: {} }]);
+    });
+    const tabulkaRuku = host => page.locator(host + ' + .graf-tabulka').evaluate(details => ({
+      summary: details.querySelector('summary')?.textContent.trim(),
+      caption: details.querySelector('caption')?.textContent.trim(),
+      rows: Array.from(details.querySelectorAll('tbody tr'), row => Array.from(row.cells, cell => cell.textContent.trim()))
+    }));
+
+    assert.equal(await page.locator('#seo-radar-radek .seo-jiskra svg').getAttribute('aria-label'),
+      'Rank history, lower is better. 3 measurements from Aug 1 to Aug 15',
+      'Rank sparkline must name its span and its measurement range to assistive technology');
+    assert.deepEqual(await tabulkaRuku('#seo-radar-radek .seo-jiskra'), {
+      summary: 'Rank history', caption: 'Rank history',
+      rows: [['Aug 1', 'position 12'], ['Aug 8', 'position 9'], ['Aug 15', 'No data']]
+    }, 'Rank sparkline must expose every measured day, including the one that has no position');
+    const umisteni = await page.locator('#seo-radar-radek .seo-rank-cisla').evaluate(radek => ({
+      prime: Array.from(radek.children).map(el => el.tagName.toLowerCase()),
+      vRadku: !!radek.querySelector(':scope > .graf-tabulka'),
+      vObalu: !!radek.querySelector('div > .graf-tabulka')
+    }));
+    assert.deepEqual(umisteni.prime, ['strong', 'span', 'div'],
+      'The sparkline must keep a block of its own, or its data table becomes a flex item of the rank row');
+    assert.equal(umisteni.vRadku, false,
+      'The rank data table must not land directly in the wrapping flex row of 26-radar.html:705');
+    assert.equal(umisteni.vObalu, true,
+      'The rank data table must sit inside the block that owns the sparkline');
+
+    assert.equal(await page.locator('[data-p="hlavaPrstenec"] svg').getAttribute('aria-label'),
+      'Promises kept, 3 of 5. 3 of 5 promises kept, 60 %',
+      'Promises ring must name its count, its scale and its share to assistive technology');
+    assert.deepEqual(await tabulkaRuku('[data-p="hlavaPrstenec"]'), {
+      summary: 'Promises kept', caption: 'Promises kept',
+      rows: [['Done', '3'], ['Open', '2']]
+    }, 'Promises ring must expose both segments it draws, with the counts it draws them from');
+    assert.equal(await page.locator('[data-p="hlavaPrstenec"] .graf-legenda').count(), 0,
+      'Promises ring keeps its legend off, so the header never shows the same two numbers twice');
+
+    assert.equal(await page.locator('[data-p="clSegmentDonut"] svg').getAttribute('aria-label'),
+      'Clients by segment. 3 clients in 2 segments',
+      'Segment ring must name the client count and how many segments hold it');
+    assert.deepEqual(await tabulkaRuku('[data-p="clSegmentDonut"]'), {
+      summary: 'Clients by segment', caption: 'Clients by segment',
+      rows: [['Retail', '2'], ['Wholesale', '1']]
+    }, 'Segment ring must expose one row per segment, in the same order the ring draws');
+    await page.evaluate(() => window.obchodOkno.kresliSegmentDonut(window.obchodOknoHost,
+      [{ k: { segment: 'Retail' } }, { k: { segment: 'Retail' } }, { k: { segment: 'Retail' } }]));
+    assert.deepEqual(await tabulkaRuku('[data-p="clSegmentDonut"]'), {
+      summary: 'Clients by segment', caption: 'Clients by segment', rows: [['Retail', '3']]
+    }, 'A redraw with different segments must replace the stale table, not leave the old rows beside the new ring');
+    await page.evaluate(() => window.obchodOkno.kresliSegmentDonut(window.obchodOknoHost, []));
+    assert.equal(await page.locator('[data-p="clSegmentDonut"] + .graf-tabulka').count(), 0,
+      'An empty ring must remove the data alternative it can no longer fill');
+    await page.evaluate(() => window.obchodOkno.kresliPrstenecSlibu(window.obchodOknoHost, [], false));
+    assert.equal(await page.locator('[data-p="hlavaPrstenec"] + .graf-tabulka').count(), 0,
+      'A promises ring taken off screen must remove the data alternative it can no longer fill');
+    await page.evaluate(() => window.obchodOkno.kresliPrstenecSlibu(window.obchodOknoHost,
+      [{ id: 'a', splneno: true }, { id: 'b', splneno: true }, { id: 'c', splneno: true },
+        { id: 'd', splneno: false }, { id: 'e', splneno: false }], true));
+    await page.evaluate(() => window.obchodOkno.kresliPrstenecSlibu(window.obchodOknoHost, [], true));
+    assert.equal(await page.locator('[data-p="hlavaPrstenec"] + .graf-tabulka').count(), 0,
+      'An empty promises ring must remove the data alternative it can no longer fill');
+
+    const mrizka = KAL_MRIZKA.mrizka([
+      { den: '2026-08-04', druh: 'zakazka', nadpis: 'Phase handed over', pod: 'in 2 days', id: 'z1' },
+      { den: '2026-08-04', druh: 'faktura', nadpis: 'Invoice 2026-014', pod: 'today', id: 'f1' }
+    ]);
+    assert.match(mrizka, /<span aria-label="Monday">Mon<\/span><span aria-label="Tuesday">Tue<\/span>/,
+      'Weekday header must carry the full weekday name, not only the three letter form');
+    assert.equal((mrizka.match(/aria-label="Monday"/g) || []).length, 1,
+      'Each weekday header cell names one weekday');
+    assert.match(mrizka, /data-den="2026-08-04" data-sloupec="2026-08-04" aria-label="August 4, 2 events: Job milestone Phase handed over, Deadline Invoice 2026-014"><span class="kal-cislo">4<\/span><span class="kal-tecky"><i class="kal-tecka t-zakazka" role="img" aria-label="deadline of a job"><\/i><i class="kal-tecka t-faktura" role="img" aria-label="payment due on an invoice"><\/i><\/span><\/button>/,
+      'A day with events must name the full date and what the day holds, and keep its visible number and marks untouched');
+    assert.match(mrizka, /data-den="2026-08-05" data-sloupec="2026-08-05" aria-label="August 5, no events"><span class="kal-cislo">5<\/span><\/button>/,
+      'A day without events must say so, so silence is not read as an unread day');
+    assert.match(mrizka, /<i class="kal-tecka t-zakazka" role="img" aria-label="deadline of a job">/,
+      'Day marks keep their own kind name from the same legend the grid uses');
     assert.deepEqual(errors, []);
     if (process.env.PAPAYAI_GRAFY_SNIMEK) {
       await page.setViewportSize({ width: 402, height: 874 });

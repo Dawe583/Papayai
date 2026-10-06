@@ -4,16 +4,15 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const playwright = require('playwright');
-const { chromium } = require(playwright);
+const { chromium } = require('playwright');
 const { bezSite } = require('./sit');
 const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'));
 
 (async () => {
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-  });
+  // CHROME_PATH only when set: sibling brany (leady-nasucho.js:9-10) let Playwright
+  // resolve its own Chromium, a hardcoded /Applications path measured 0 s here.
+  const browser = await chromium.launch({ headless: true,
+    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
   const errors = [];
   try {
 
@@ -38,9 +37,13 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
       const target = await control.evaluate(el => el.getBoundingClientRect().toJSON());
       assert(target.width >= 44 && target.height >= 44,
         'The primary mobile control must keep the Apple 44px minimum target');
-      const headingTracking = await page.locator('.view.on h1').first().evaluate(el =>
-        parseFloat(getComputedStyle(el).letterSpacing));
-      assert(headingTracking < 0, 'The main heading must retain tight display tracking');
+      const headingTracking = await page.locator('.view.on h1').first().evaluate(el => {
+        const style = getComputedStyle(el);
+        const expected = parseFloat(getComputedStyle(document.body).getPropertyValue('--t2-ls')) * parseFloat(style.fontSize);
+        return { actual: parseFloat(style.letterSpacing), expected };
+      });
+      assert(Math.abs(headingTracking.actual - headingTracking.expected) < 0.01,
+        'The main heading must follow the current T2 tracking token');
       const before = await control.evaluate(el => ({
         transform: getComputedStyle(el).transform,
         box: el.getBoundingClientRect().toJSON()

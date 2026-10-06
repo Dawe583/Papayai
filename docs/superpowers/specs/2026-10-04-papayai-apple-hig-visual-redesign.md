@@ -2,7 +2,7 @@
 
 ## Stav
 
-Majitel schválil směr A, paletu Graphite & Marigold a ikonový styl A, Precision outline, dne 4. října 2026. Tento dokument čeká na věcnou revizi. Nové změny zdrojové aplikace pro tento redesign začnou až po schválení specifikace. Schválená barevná a ikonová rozhodnutí jsou zaznamenána v D60 (`docs/rebuild/decisions.md:1681-1700`).
+Majitel schválil směr A, paletu Graphite & Marigold a ikonový styl A, Precision outline, dne 4. října 2026. Specifikace je schválena a implementace je povolena. Rozsah realizace tvoří Apple HIG redesign podle aktuálních podkladů v `docs/apple-plans/` a této specifikace. Schválená barevná a ikonová rozhodnutí jsou zaznamenána v D60 (`docs/rebuild/decisions.md:1681-1700`).
 
 ## Cíl
 
@@ -14,7 +14,7 @@ Cílem je dát pracovním obrazovkám jasnou hierarchii, užitečné a moderní 
 
 - Papayai je osobní pracovní nástroj jako statická PWA. Provozní data jsou v Supabase; offline je pouze obal aplikace (`README.md:3-15`). iOS větev předává sestavené HTML do WKWebView (`ios/Papayai/README.md:1-5`).
 - Zdroj UI je v `preview/`; sestavení vytváří `index.html`, galerii a `sw.js`. Výstupy se ručně neupravují (`preview/build.py:2179-2215`).
-- Kód registruje 39 pohledů v `OBRAZOVKY` (`preview/build.py:144-231`) a 2 vytahovací plochy v `PLACHTY` (`preview/build.py:368-371`). Obě skupiny, jejich stavy a všechny podporované šířky patří do redesignu.
+- Kód registruje 39 pohledů v `OBRAZOVKY` (`preview/build.py:144-231`) a 2 vytahovací plochy v `PLACHTY` (`preview/build.py:368-371`). Detail zakázky navíc hostí šablonu plochy `faktura`, kterou otevírá existující cesta `plachta()` (`preview/screens/05-zakazka.html:577`, `preview/moduly/20-penize.js:1527-1546`). Rozsah redesignu je proto 39 pohledů a všechny 3 živé plochy, včetně jejich stavů a podporovaných šířek.
 - UI zůstává anglické (`docs/21-slovnik.md:3-5`) a builder vypisuje `lang="en"` (`preview/build.py:1633`). Kód a komentáře zůstávají v češtině podle konvencí repozitáře.
 - Navigaci a překreslení vlastní rám v `preview/app.js`; moduly zůstávají zdrojem obsahu obrazovek (`preview/app.js:1159-1164`, `:1303-1322`, `preview/build.py:842-855`).
 - Zachovat stávající materiálovou hierarchii a role `--mat-*`. D55 říká, že materiály, reliéf a zaoblení zůstávají; mění se barvy pod nimi (`docs/rebuild/decisions.md:1468-1476`).

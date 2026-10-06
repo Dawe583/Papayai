@@ -126,21 +126,11 @@
      nedá pracovat). */
   --vyp-kryti: 0.5;
 
-  /* Tuš na plné stavové ploše. HeroUI ji počítá funkcí readableColor
-     (dist/colors/semantic.js:264 a :269), tedy vybírá černou nebo bílou
-     podle jasu podkladu; u danger ji ale nepočítá a natvrdo bere bílou
-     (semantic.js:274). Ta bílá na red 500 #f31260 dává 4.14:1 a padá pod
-     laťku 4.5:1 z doktríny (03-design.md, Přístupnost bod 1), kdežto
-     černá na téže ploše dává 5.07:1. Bere se proto černá a je to vědomá
-     odchylka od balíčku, ne přehlédnutí. V Noci je pozor red 400
-     #f54180 a černá na něm dává 5.95:1, takže hodnota drží v obou
-     skinech a přepis pro .skin-noc není potřeba.
-
-     Akcent má vlastní token --akcent-tuz už v etalonu (blue 500 proti
-     bílé 4.61:1), tady jsou jen zbylé tři. */
-  --uspech-tuz: #000000;   /* green 500 proti černé 10.3:1 */
-  --varovani-tuz: #000000; /* yellow 500 proti černé 9.6:1 */
-  --pozor-tuz: #000000;    /* red 500 proti černé 5.07:1, viz výš */
+  /* Záloha mimo aktivní kůži. Černá na denním pozoru měří jen 2.49:1;
+     tělo s kůží přebírá adaptivní tuš v pravidle níže. */
+  --uspech-tuz: #000000;
+  --varovani-tuz: #000000;
+  --pozor-tuz: #000000;
 
   /* Nejmenší cíl dotyku. Není z balíčků, je z doktríny
      (03-design.md, Přístupnost bod 9) a etalon ho už drží číslem
@@ -148,6 +138,13 @@
      v knihovně vyžádá dvacet součástek a opsaná 44 na dvaceti místech
      se rozejde. */
   --dotyk: 44px;
+}
+
+/* D60 stavové plochy mění jas mezi skiny; adaptivní tuš drží nejméně 8.15:1. */
+body:is(.skin-den,.skin-noc) {
+  --uspech-tuz: var(--neu-akcent-tuz);
+  --varovani-tuz: var(--neu-akcent-tuz);
+  --pozor-tuz: var(--neu-akcent-tuz);
 }
 
 /* ============================================================
@@ -668,7 +665,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.q-chip.mala { height: 24px; padding: 0 8px; }
+.q-chip.mala { height: var(--dotyk); padding: 0 8px; }
 .q-chip.akcent { background: var(--akcent-tich); color: var(--akcent-tich-tuz); }
 .q-chip.uspech { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
 .q-chip.varovani { background: var(--varovani-tich); color: var(--varovani-tich-tuz); }
@@ -2057,7 +2054,19 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
   padding: 0 4px;
   color: var(--ink-3);
   font-size: var(--t4);
-  line-height: 24px;
+  line-height: 1.412;
+  /* Řádkování POMĚREM, ne 24 body. `font-size` je `var(--t4)`, tedy
+     1,0625rem, a roste s písmem uživatele, zatímco pevné 24 bodů
+     zůstalo stát: naměřeno 6. října 2026 na sestavené appce na Radaru,
+     při kořeni 16/24/32 body, písmo 17/25,5/34 body proti řádku 24,
+     tedy poměr 1,41 / 0,94 / 0,71. Pod jedním se řádky překrývaly a
+     dvouřádkový popisek měl 36 bodů místo 48 a druhý řádek se ořízl.
+     24 / 17 = 1,412, takže při výchozím písmu zůstává geometrie stejná
+     (24,004 bodu, výška 18, horní hrana na 1472,9 naměřeno před i po)
+     a při větším se řádek roste s písmem. Token `--t4-lh` (1,375rem,
+     22 bodů) tu nejde: popisek je laděný na 24 a o dva body by se
+     posunul. Poměr je zde stejná volba jako u `.q-pole-napoveda`
+     (1,45) a `.txt.lg` (1,6) o kus níže. */
   pointer-events: none;
   transform-origin: top left;
   transition: transform var(--t-pole) var(--ease-out), color var(--t-pole) var(--ease-out);
@@ -4517,12 +4526,13 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
   font-size: var(--t6); font-style: normal;
 }
 .q-banner .telo, .q-callout .telo { flex: 1; min-width: 0; }
-.q-banner.varovani .znak { background: var(--varovani); color: #fff; }
+/* Bílý znak padá v Noci na 1.48:1; tichý pár drží nejméně 7:1. */
+.q-banner.varovani .znak { background: var(--varovani-tich); color: var(--varovani-tich-tuz); }
 .q-callout { border-left: 3px solid var(--ink-3); }
 .q-callout.uspech { border-left-color: var(--uspech); }
-.q-callout.uspech .znak { background: var(--uspech); color: #fff; }
+.q-callout.uspech .znak { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
 .q-callout.pozor { border-left-color: var(--pozor); }
-.q-callout.pozor .znak { background: var(--pozor); color: #fff; }
+.q-callout.pozor .znak { background: var(--pozor-tich); color: var(--pozor-tich-tuz); }
 
 /* ===== SPODNI LISTA. .q-spodek =====
    Sestra zasuvky: stejna stavba (rukojet, hlava, telo, pata), sirsi
@@ -4579,7 +4589,10 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
   font-size: var(--t5); line-height: var(--t5-lh);
   animation: q-prichod 0.24s var(--ease-out) both;
 }
-.q-chat-radek.moje .q-chat-bublina { background: var(--akcent); color: #fff; }
+/* TUŠ NA AKCENTOVÉ VÝPLNI, NE VŽDY BÍLÁ. D60 má v noci akcent #f1cc59
+   a bílá na něm měří 1,55:1, tedy hluboko pod laťkou 4,5:1. `--akcent-tuz`
+   je přesně tato role: #ffffff ve dni, #231e0c v noci. */
+.q-chat-radek.moje .q-chat-bublina { background: var(--akcent); color: var(--akcent-tuz); }
 .q-chat-bublina .cas { display: block; margin-top: 2px; font-size: var(--t6); opacity: 0.7; }
 .q-chat-bublina .fajfky { font-style: normal; }
 .q-chat-bublina .fajfky.precteno { opacity: 1; }
@@ -5109,7 +5122,9 @@ body:is(.skin-den,.skin-noc) .q-svih-obsah {
   border-radius: var(--r-plny); background: var(--plocha-3);
   font-size: var(--t6); color: var(--ink-2);
 }
-.q-tabs.svisle .q-tab[aria-selected="true"] .pocet { background: var(--akcent); color: #fff; }
+/* Totéž jako vlastní bublina v chatu (4580): počet na akcentové výplni bere
+   `--akcent-tuz`. Bílá by v noci na #f1cc59 měřila 1,55:1. */
+.q-tabs.svisle .q-tab[aria-selected="true"] .pocet { background: var(--akcent); color: var(--akcent-tuz); }
 
 /* ===== STITKY. .q-stitky =====
    Stitky s krizkem a vstupem v jednom ramecku. Pocet je jen pro
@@ -5179,7 +5194,7 @@ body:is(.skin-den,.skin-noc) .q-svih-obsah {
   border-radius: var(--r-plny); background: var(--plocha-4);
   font-size: var(--t6); font-style: normal;
 }
-.q-hlas.uspech .znak { background: var(--uspech); color: #fff; }
+.q-hlas.uspech .znak { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
 .q-hlas-zavri { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--r-plny); }
 .q-hlas-zavri:is(:hover, .je-najeti) { background: rgba(255, 255, 255, 0.15); }
 

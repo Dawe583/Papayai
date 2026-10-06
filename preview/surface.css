@@ -49,9 +49,8 @@ body:is(.skin-den,.skin-noc) {
   --akcent-tmava: var(--neu-akcent);
   --akcent-tich: var(--neu-selected);
   --akcent-tich-tuz: var(--neu-akcent-text);
-  /* Varovani nese ton, ne barvu: pismo na svetlem stitku bere plnou tus
-     kule, ktera na stitku drzi rezervu i pres materialovy prechod. */
-  --varovani-tich-tuz: var(--neu-ink);
+  /* Varovani pouziva vlastni ink; jeho dvojice meri nejmene 7,09:1. */
+  --varovani-tich-tuz: var(--lg-warning);
   --sk-ryt-barva: transparent;
   --sk-lis: none;
   /* ŽEBŘÍK BEZ RELIÉFU (D26). Každý stupeň dřív nesl i vnitřní vrstvu
@@ -142,9 +141,9 @@ body:is(.skin-den,.skin-noc) {
   --surface-hover: var(--neu-top);
   --surface-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --surface-display: "Space Grotesk", sans-serif;
-  --uspech: var(--neu-ink); --uspech-tich: var(--neu-selected); --uspech-tich-tuz: var(--neu-ink);
-  --varovani: var(--neu-ink); --varovani-tich: var(--neu-selected); --varovani-tich-tuz: var(--neu-ink);
-  --pozor: var(--neu-ink); --pozor-tich: var(--neu-selected); --pozor-tich-tuz: var(--neu-ink);
+  --uspech: var(--lg-success); --uspech-tich: var(--lg-success-fill); --uspech-tich-tuz: var(--lg-success);
+  --varovani: var(--lg-warning); --varovani-tich: var(--lg-warning-fill); --varovani-tich-tuz: var(--lg-warning);
+  --pozor: var(--lg-error); --pozor-tich: var(--lg-error-fill); --pozor-tich-tuz: var(--lg-error);
   font-family: var(--surface-sans);
   font-size: 14px;
   line-height: 1.5;
@@ -154,9 +153,9 @@ body:is(.skin-den,.skin-noc).skin-noc {
   --material-plna: var(--neu-bg);
   --surface-line: var(--mat-separator);
   --surface-hover: var(--neu-top);
-  --uspech: var(--neu-ink); --uspech-tich: var(--neu-selected); --uspech-tich-tuz: var(--neu-ink);
-  --varovani: var(--neu-ink); --varovani-tich: var(--neu-selected); --varovani-tich-tuz: var(--neu-ink);
-  --pozor: var(--neu-ink); --pozor-tich: var(--neu-selected); --pozor-tich-tuz: var(--neu-ink);
+  --uspech: var(--lg-success); --uspech-tich: var(--lg-success-fill); --uspech-tich-tuz: var(--lg-success);
+  --varovani: var(--lg-warning); --varovani-tich: var(--lg-warning-fill); --varovani-tich-tuz: var(--lg-warning);
+  --pozor: var(--lg-error); --pozor-tich: var(--lg-error-fill); --pozor-tich-tuz: var(--lg-error);
 }
 body:is(.skin-den,.skin-noc) .screen {
   background: var(--page) !important;
@@ -365,39 +364,38 @@ body:is(.skin-den,.skin-noc) .s-report .papir { background: var(--sk-plocha); bo
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-reflektor-odznak { background: transparent; border: 0; box-shadow: none !important; color: var(--ink-2); }
 body:is(.skin-den,.skin-noc) .q-reflektor-linka { display: none; }
 
-/* The rail is a separate piece of graphite, the document remains light. Proto bere palet Noc, ne --neu-*. */
+/* Boční lišta na stole nese materiál kůže, ne grafit. D60 todle potvrzuje
+   a tady je to zapsané tak, aby souhlasilo s tím, co je skutečně vykreslené.
+
+   CO TU BYLO A PROČ TO NIC NEPLATILO. Do 6. rijna 2026 tu stal blok
+   `@media (min-width: 900px)`, ktery barval lopatku do teplého grafitu D60
+   (zemi `#25241D`, vybranou `#37321E`, hranu `#171713`, inky `#F5F2E8` /
+   `#D0CCB8` / `#BFBBA8`) a nesel pro ni `--bok-sirka: 224px`. Vetsina
+   toho pravidla nikdy nesadla: `preview/console.css` se sklada az za timto
+   souborem (`preview/build.py:1613` a `:1619`), ma stejnou specificitu
+   (`body.app:is(.skin-den,.skin-noc) .view > .screen > .dock`, tedy
+   0,4,2) a prepisuje geometrii i barvu lopatky na material kůže
+   (`console.css:58-68` a `:411`). Tvrzeni D60 v `docs/rebuild/decisions.md`,
+   ze lopatka nese grafit, bylo tedy spravne pro kousek kodu, ktery nehraje.
+
+   DUKAZ, NE ODHAD. Blok byl vyrezan, postaven a porovnany po vlastnostech
+   nad sestavenym `index.html`, Chromium, 1440x900, obě kůže, klíč
+   `prehled`. Z deviti selektoru z bloku se v hodnotovem vypocte zmenila
+   jedina vec: `.dock::before` a `.dock::after`, ktere maji obsah od
+   `preview/etalon.css:1430-1432`, `:1477-1478` a `:1622-1623`. Zbytek, tedy
+   zemi, vybrana plocha, hrana, tri inky, `--bok-sirka`, zaobleni, vyska,
+   stin, sirka a vsechna pravidla pro `.bok-p`, `.bok-znak` a `.q-ucet-spoust`,
+   nedal ani jednu zmeritelnou změnu. Tyhle dva zbytky zustavaji, protoze
+   zmeritelnou změnu maji.
+
+   PODKLAD, KTERY ZMĚNU ZPŮSOBILA. `.bok-povel` nesla v tomhle bloku
+   `padding-left: 12px` o specificite (0,4,1), a ta premahla
+   `padding: 0 8px 0 23px` z `preview/app.css:1049`. Bez tohoto pravidla se
+   levy okraj vrátil na 23 bodu, coz je sirka ikony vlevo, ne zarovnani pod
+   popisky. */
 @media (min-width: 900px) {
-  body.app:is(.skin-den,.skin-noc) { --bok-sirka: 224px; --stul-l: 40px; --stul-r: 40px; }
-  body.app:is(.skin-den,.skin-noc) .view > .screen > .dock {
-    --ink: #e6f0f2; --ink-2: #c2d3da; --ink-3: #a2b8c2;
-    --akcent: var(--neu-akcent); --akcent-tuz: var(--neu-akcent-tuz); --akcent-tich: #1b2b32;
-    --sk-ovladac: linear-gradient(#24363e,#1b2b32);
-    --surface-line: #24363e; --surface-hover: #1b2b32;
-    border-radius: 0;
-    inset: 0 auto 0 0;
-    width: var(--bok-sirka);
-    height: 100%;
-    background: #101c21 !important;
-    box-shadow: none !important;
-    border: 0;
-    border-right: 1px solid #0a1418;
-    padding: 24px 14px 16px;
-    color: var(--ink);
-  }
   body.app:is(.skin-den,.skin-noc) .dock::before, body.app:is(.skin-den,.skin-noc) .dock::after { display: none; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-znak { padding-left: 12px; margin-bottom: 24px; font-size: 21px; letter-spacing: -.035em; text-transform: none; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p {
-    height: 34px; min-height: 34px; padding: 0 12px; gap: 10px; border-radius: 7px;
-    background: transparent; box-shadow: none !important;
-  }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p .nm { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); text-transform: none; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p svg { width: 17px; height: 17px; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p.on { background: #24363e; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p.on .nm { color: #e6f0f2; font-weight: 500; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p:hover { background: #1b2b32; }
   body.app:is(.skin-den,.skin-noc) .dock .bok-povel { padding-left: 12px; }
-  body.app:is(.skin-den,.skin-noc) .dock .q-ucet-spoust.q-karta { background: #1b2b32 !important; border-color: #24363e; }
-  body.app:is(.skin-den,.skin-noc) .view > .screen > .stage { padding-top: 32px; }
 }
 @media (max-width: 899px) {
   body.app:is(.skin-den,.skin-noc) .view > .screen > .dock {

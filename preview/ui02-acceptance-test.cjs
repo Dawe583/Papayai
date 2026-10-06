@@ -21,7 +21,9 @@ const { chromium } = require('playwright');
 
 const SUPABASE = 'bsjsrzrdryrltjoobqdv.supabase.co';
 const UID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-const root = path.join(__dirname, '..');
+// Kořen stavby, stejně jako v preview/build.py a v preview/projdi.js: bez
+// PAPAYAI_OUT brána měřila vždy jen kořenové index.html.
+const root = process.env.PAPAYAI_OUT || path.join(__dirname, '..');
 
 function serve() {
   const TYPY = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',

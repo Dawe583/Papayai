@@ -155,13 +155,13 @@
   --akcent-tich: var(--neu-selected);  
   --akcent-tich-tuz: var(--neu-akcent-text); 
   --uspech: var(--lg-success);
-  --uspech-tich: var(--mat-fill-1);
+  --uspech-tich: var(--lg-success-fill);
   --uspech-tich-tuz: var(--lg-success);
   --varovani: var(--lg-warning);
-  --varovani-tich: var(--mat-fill-2);
+  --varovani-tich: var(--lg-warning-fill);
   --varovani-tich-tuz: var(--lg-warning);
   --pozor: var(--lg-error);
-  --pozor-tich: var(--mat-fill-3);
+  --pozor-tich: var(--lg-error-fill);
   --pozor-tich-tuz: var(--lg-error);
 }
 .skin-noc {
@@ -170,13 +170,13 @@
   --akcent-tich: var(--neu-selected);  
   --akcent-tich-tuz: var(--neu-akcent-text); 
   --uspech: var(--lg-success);
-  --uspech-tich: var(--mat-fill-1);
+  --uspech-tich: var(--lg-success-fill);
   --uspech-tich-tuz: var(--lg-success);
   --varovani: var(--lg-warning);
-  --varovani-tich: var(--mat-fill-2);
+  --varovani-tich: var(--lg-warning-fill);
   --varovani-tich-tuz: var(--lg-warning);
   --pozor: var(--lg-error);
-  --pozor-tich: var(--mat-fill-3);
+  --pozor-tich: var(--lg-error-fill);
   --pozor-tich-tuz: var(--lg-error);
 }
 :root, .skin-den { color-scheme: light; }
@@ -2864,10 +2864,15 @@ body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --ease-ostry: cubic-bezier(0.4, 0, 0.6, 1);
 --vyp-kryti: 0.5;
---uspech-tuz: #000000;   
-  --varovani-tuz: #000000; 
-  --pozor-tuz: #000000;    
+--uspech-tuz: #000000;
+  --varovani-tuz: #000000;
+  --pozor-tuz: #000000;
 --dotyk: 44px;
+}
+body:is(.skin-den,.skin-noc) {
+  --uspech-tuz: var(--neu-akcent-tuz);
+  --varovani-tuz: var(--neu-akcent-tuz);
+  --pozor-tuz: var(--neu-akcent-tuz);
 }
 :is(.q-btn, .q-fab, .q-chip.klik, .q-chip .smaz, .q-segment, .q-tab,
     .q-polozka.klik, .q-nabidka-polozka, .q-strana, .q-vypinac,
@@ -3058,7 +3063,7 @@ transition: background-color var(--t-ovladac) var(--ease-inout),
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.q-chip.mala { height: 24px; padding: 0 8px; }
+.q-chip.mala { height: var(--dotyk); padding: 0 8px; }
 .q-chip.akcent { background: var(--akcent-tich); color: var(--akcent-tich-tuz); }
 .q-chip.uspech { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
 .q-chip.varovani { background: var(--varovani-tich); color: var(--varovani-tich-tuz); }
@@ -3671,8 +3676,8 @@ border-radius: var(--r-s);
   padding: 0 4px;
   color: var(--ink-3);
   font-size: var(--t4);
-  line-height: 24px;
-  pointer-events: none;
+  line-height: 1.412;
+pointer-events: none;
   transform-origin: top left;
   transition: transform var(--t-pole) var(--ease-out), color var(--t-pole) var(--ease-out);
 }
@@ -4969,12 +4974,12 @@ ZDROJE CHOVANI A VERZE. MUI 9.3.1, HeroUI 2.4.26, Radix UI
   font-size: var(--t6); font-style: normal;
 }
 .q-banner .telo, .q-callout .telo { flex: 1; min-width: 0; }
-.q-banner.varovani .znak { background: var(--varovani); color: #fff; }
+.q-banner.varovani .znak { background: var(--varovani-tich); color: var(--varovani-tich-tuz); }
 .q-callout { border-left: 3px solid var(--ink-3); }
 .q-callout.uspech { border-left-color: var(--uspech); }
-.q-callout.uspech .znak { background: var(--uspech); color: #fff; }
+.q-callout.uspech .znak { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
 .q-callout.pozor { border-left-color: var(--pozor); }
-.q-callout.pozor .znak { background: var(--pozor); color: #fff; }
+.q-callout.pozor .znak { background: var(--pozor-tich); color: var(--pozor-tich-tuz); }
 .q-spodek {
   position: absolute; left: 0; right: 0; bottom: 0; max-height: 88%;
   display: flex; flex-direction: column;
@@ -5019,7 +5024,7 @@ ZDROJE CHOVANI A VERZE. MUI 9.3.1, HeroUI 2.4.26, Radix UI
   font-size: var(--t5); line-height: var(--t5-lh);
   animation: q-prichod 0.24s var(--ease-out) both;
 }
-.q-chat-radek.moje .q-chat-bublina { background: var(--akcent); color: #fff; }
+.q-chat-radek.moje .q-chat-bublina { background: var(--akcent); color: var(--akcent-tuz); }
 .q-chat-bublina .cas { display: block; margin-top: 2px; font-size: var(--t6); opacity: 0.7; }
 .q-chat-bublina .fajfky { font-style: normal; }
 .q-chat-bublina .fajfky.precteno { opacity: 1; }
@@ -5311,7 +5316,7 @@ body:is(.skin-den,.skin-noc) .q-svih-obsah {
   border-radius: var(--r-plny); background: var(--plocha-3);
   font-size: var(--t6); color: var(--ink-2);
 }
-.q-tabs.svisle .q-tab[aria-selected="true"] .pocet { background: var(--akcent); color: #fff; }
+.q-tabs.svisle .q-tab[aria-selected="true"] .pocet { background: var(--akcent); color: var(--akcent-tuz); }
 .q-stitky {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
   padding: 6px 8px; border: 1px solid var(--plocha-4); border-radius: var(--r-m);
@@ -5358,7 +5363,7 @@ body:is(.skin-den,.skin-noc) .q-svih-obsah {
   border-radius: var(--r-plny); background: var(--plocha-4);
   font-size: var(--t6); font-style: normal;
 }
-.q-hlas.uspech .znak { background: var(--uspech); color: #fff; }
+.q-hlas.uspech .znak { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
 .q-hlas-zavri { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--r-plny); }
 .q-hlas-zavri:is(:hover, .je-najeti) { background: rgba(255, 255, 255, 0.15); }
 .q-bublina.nahore, .q-bublina.dole, .q-bublina.vlevo, .q-bublina.vpravo { position: absolute; white-space: nowrap; }
@@ -7928,7 +7933,7 @@ body:is(.skin-den,.skin-noc) .kresba .sk-svit {
 }
 .kresba .sk-spad-a { stop-color: #ffffff; stop-opacity: 0.34; }
 .kresba .sk-spad-b { stop-color: #ffffff; stop-opacity: 0; }
-.kresba .sk-spad-c { stop-color: #16232b; stop-opacity: 0.18; }
+.kresba .sk-spad-c { stop-color: var(--ink); stop-opacity: 0.18; }
 .skin-noc .kresba .sk-spad-a { stop-opacity: 0.16; }
 .skin-noc .kresba .sk-spad-c { stop-opacity: 0.26; }
 .kresba.prstenec .drazka { display: none; }
@@ -11725,27 +11730,30 @@ body.app .view > .screen > .stage > .q-karta.deska-bok {
 
 
 :root, body.skin-den {
---lg-regular: rgba(198, 224, 232, 0.55);
-  --lg-regular-label: rgba(15, 23, 42, 0.16);
+--lg-regular: rgba(255, 253, 246, 0.55);
+  --lg-regular-label: rgba(34, 33, 26, 0.16);
   --lg-dim: rgba(0, 0, 0, 0.35);
---mat-ultrathin: rgba(255, 255, 255, 0.10);
-  --mat-thin: rgba(255, 255, 255, 0.28);
-  --mat-regular: rgba(255, 255, 255, 0.32);
-  --mat-thick: rgba(255, 255, 255, 0.46);
---mat-label-1: #16232b;
-  --mat-label-2: #2e4450;
-  --mat-label-3: #3c5462;
---mat-fill-1: rgba(14, 124, 134, 0.11);
-  --mat-fill-2: rgba(14, 124, 134, 0.07);
-  --mat-fill-3: rgba(14, 124, 134, 0.04);
---mat-separator: rgba(22, 44, 53, 0.52);
---lg-text-primary: rgba(0, 0, 0, 0.87);
-  --lg-text-secondary: rgba(0, 0, 0, 0.6);
---lg-text-plny: #0b0b0c;
---lg-focus: #1565c0;
-  --lg-success: #0e793c;
-  --lg-warning: #936316;
-  --lg-error: #a2003c;
+--mat-ultrathin: rgba(255, 253, 246, 0.10);
+  --mat-thin: rgba(255, 253, 246, 0.28);
+  --mat-regular: rgba(255, 253, 246, 0.36);
+  --mat-thick: rgba(255, 253, 246, 0.46);
+--mat-label-1: #22211a;
+  --mat-label-2: #555349;
+  --mat-label-3: #66645a;
+--mat-fill-1: rgba(34, 33, 26, 0.06);
+  --mat-fill-2: rgba(34, 33, 26, 0.04);
+  --mat-fill-3: rgba(34, 33, 26, 0.02);
+--mat-separator: rgba(34, 33, 26, 0.52);
+--lg-text-primary: var(--neu-ink);
+  --lg-text-secondary: var(--neu-ink-2);
+--lg-text-plny: var(--neu-ink);
+--lg-focus: var(--neu-focus);
+  --lg-success: #205a35;
+  --lg-success-fill: #e8f4eb;
+  --lg-warning: #674800;
+  --lg-warning-fill: #fff2d3;
+  --lg-error: #8a2d2d;
+  --lg-error-fill: #fbe9e8;
 --lg-blur-sm: 8px;
   --lg-blur-md: 16px;
 --lg-blur-lg: 34px;
@@ -11799,26 +11807,29 @@ body.app .view > .screen > .stage > .q-karta.deska-bok {
   --lg-z-lock: 100;
 }
 body.skin-noc {
---lg-regular: rgba(10, 22, 26, 0.38);
-  --lg-regular-label: rgba(255, 255, 255, 0.12);
---mat-ultrathin: rgba(4, 20, 24, 0.10);
-  --mat-thin: rgba(198, 235, 214, 0.09);
-  --mat-regular: rgba(198, 235, 214, 0.14);
-  --mat-thick: rgba(198, 235, 214, 0.22);
---mat-label-1: #e6f0f2;
-  --mat-label-2: #c2d3da;
-  --mat-label-3: #a2b8c2;
---mat-fill-1: rgba(111, 208, 140, 0.12);
-  --mat-fill-2: rgba(111, 208, 140, 0.07);
-  --mat-fill-3: rgba(111, 208, 140, 0.02);
---mat-separator: rgba(198, 235, 214, 0.3);
---lg-text-primary: #ffffff;
-  --lg-text-secondary: rgba(255, 255, 255, 0.7);
-  --lg-text-plny: #ffffff;   
---lg-focus: #bbdefb;
-  --lg-success: #a2e9c1;
-  --lg-warning: #fbdba7;
-  --lg-error: #faa0bf;
+--lg-regular: rgba(37, 36, 29, 0.38);
+  --lg-regular-label: rgba(245, 242, 232, 0.12);
+--mat-ultrathin: rgba(0, 0, 0, 0.10);
+  --mat-thin: rgba(37, 36, 29, 0.09);
+  --mat-regular: rgba(37, 36, 29, 0.14);
+  --mat-thick: rgba(37, 36, 29, 0.22);
+--mat-label-1: #f5f2e8;
+  --mat-label-2: #d0ccb8;
+  --mat-label-3: #bfbba8;
+--mat-fill-1: rgba(245, 242, 232, 0.07);
+  --mat-fill-2: rgba(245, 242, 232, 0.045);
+  --mat-fill-3: rgba(245, 242, 232, 0.025);
+--mat-separator: rgba(245, 242, 232, 0.30);
+--lg-text-primary: var(--neu-ink);
+  --lg-text-secondary: var(--neu-ink-2);
+  --lg-text-plny: var(--neu-ink);
+--lg-focus: var(--neu-focus);
+  --lg-success: #a7e2b7;
+  --lg-success-fill: #203729;
+  --lg-warning: #f4ca79;
+  --lg-warning-fill: #423415;
+  --lg-error: #f2a1a1;
+  --lg-error-fill: #432020;
 --lg-shadow-sm: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
   --lg-shadow-md: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
   --lg-shadow-lg: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
@@ -14506,7 +14517,7 @@ body:is(.skin-den,.skin-noc) {
   --akcent-tmava: var(--neu-akcent);
   --akcent-tich: var(--neu-selected);
   --akcent-tich-tuz: var(--neu-akcent-text);
---varovani-tich-tuz: var(--neu-ink);
+--varovani-tich-tuz: var(--lg-warning);
   --sk-ryt-barva: transparent;
   --sk-lis: none;
 --sk-1: 1px 2px 3px -1px rgba(28,28,28,0.12),2px 5px 12px -5px rgba(28,28,28,0.12);
@@ -14563,26 +14574,6 @@ body:is(.skin-den,.skin-noc).skin-noc {
   --sk-v: none;
   --sk-s: none;
 }
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  body:is(.skin-den,.skin-noc) {
-    --sk-zem-lesk: rgba(255, 255, 255, 0.42);
-    --sk-plat: rgba(255, 255, 255, 0.62);
-    --sk-plocha: rgba(255, 255, 255, 0.72);
-    --sk-list: rgba(255, 255, 255, 0.66);
-    --sk-lic-plat: rgba(255, 255, 255, 0.58);
-    --sk-ovladac: rgba(255, 255, 255, 0.48);
-    --sk-ovladac-najeti: rgba(255, 255, 255, 0.74);
-  }
-  body:is(.skin-den,.skin-noc).skin-noc {
-    --sk-zem-lesk: rgba(198, 235, 214, 0.06);
-    --sk-plat: rgba(198, 235, 214, 0.10);
-    --sk-plocha: rgba(198, 235, 214, 0.12);
-    --sk-list: rgba(198, 235, 214, 0.11);
-    --sk-lic-plat: rgba(198, 235, 214, 0.10);
-    --sk-ovladac: rgba(198, 235, 214, 0.08);
-    --sk-ovladac-najeti: rgba(198, 235, 214, 0.16);
-  }
-}
 body:is(.skin-den,.skin-noc) {
   --r-s: 6px; --r-m: 10px; --r-l: 14px; --r-xl: 18px;
   --material-plna: var(--neu-bg);
@@ -14590,9 +14581,9 @@ body:is(.skin-den,.skin-noc) {
   --surface-hover: var(--neu-top);
   --surface-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --surface-display: "Space Grotesk", sans-serif;
-  --uspech: var(--neu-ink); --uspech-tich: var(--neu-selected); --uspech-tich-tuz: var(--neu-ink);
-  --varovani: var(--neu-ink); --varovani-tich: var(--neu-selected); --varovani-tich-tuz: var(--neu-ink);
-  --pozor: var(--neu-ink); --pozor-tich: var(--neu-selected); --pozor-tich-tuz: var(--neu-ink);
+  --uspech: var(--lg-success); --uspech-tich: var(--lg-success-fill); --uspech-tich-tuz: var(--lg-success);
+  --varovani: var(--lg-warning); --varovani-tich: var(--lg-warning-fill); --varovani-tich-tuz: var(--lg-warning);
+  --pozor: var(--lg-error); --pozor-tich: var(--lg-error-fill); --pozor-tich-tuz: var(--lg-error);
   font-family: var(--surface-sans);
   font-size: 14px;
   line-height: 1.5;
@@ -14602,9 +14593,9 @@ body:is(.skin-den,.skin-noc).skin-noc {
   --material-plna: var(--neu-bg);
   --surface-line: var(--mat-separator);
   --surface-hover: var(--neu-top);
-  --uspech: var(--neu-ink); --uspech-tich: var(--neu-selected); --uspech-tich-tuz: var(--neu-ink);
-  --varovani: var(--neu-ink); --varovani-tich: var(--neu-selected); --varovani-tich-tuz: var(--neu-ink);
-  --pozor: var(--neu-ink); --pozor-tich: var(--neu-selected); --pozor-tich-tuz: var(--neu-ink);
+  --uspech: var(--lg-success); --uspech-tich: var(--lg-success-fill); --uspech-tich-tuz: var(--lg-success);
+  --varovani: var(--lg-warning); --varovani-tich: var(--lg-warning-fill); --varovani-tich-tuz: var(--lg-warning);
+  --pozor: var(--lg-error); --pozor-tich: var(--lg-error-fill); --pozor-tich-tuz: var(--lg-error);
 }
 body:is(.skin-den,.skin-noc) .screen {
   background: var(--page) !important;
@@ -14770,37 +14761,8 @@ body:is(.skin-den,.skin-noc) .s-report .papir { background: var(--sk-plocha); bo
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-reflektor-odznak { background: transparent; border: 0; box-shadow: none !important; color: var(--ink-2); }
 body:is(.skin-den,.skin-noc) .q-reflektor-linka { display: none; }
 @media (min-width: 900px) {
-  body.app:is(.skin-den,.skin-noc) { --bok-sirka: 224px; --stul-l: 40px; --stul-r: 40px; }
-  body.app:is(.skin-den,.skin-noc) .view > .screen > .dock {
-    --ink: #e6f0f2; --ink-2: #c2d3da; --ink-3: #a2b8c2;
-    --akcent: var(--neu-akcent); --akcent-tuz: var(--neu-akcent-tuz); --akcent-tich: #1b2b32;
-    --sk-ovladac: linear-gradient(#24363e,#1b2b32);
-    --surface-line: #24363e; --surface-hover: #1b2b32;
-    border-radius: 0;
-    inset: 0 auto 0 0;
-    width: var(--bok-sirka);
-    height: 100%;
-    background: #101c21 !important;
-    box-shadow: none !important;
-    border: 0;
-    border-right: 1px solid #0a1418;
-    padding: 24px 14px 16px;
-    color: var(--ink);
-  }
   body.app:is(.skin-den,.skin-noc) .dock::before, body.app:is(.skin-den,.skin-noc) .dock::after { display: none; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-znak { padding-left: 12px; margin-bottom: 24px; font-size: 21px; letter-spacing: -.035em; text-transform: none; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p {
-    height: 34px; min-height: 34px; padding: 0 12px; gap: 10px; border-radius: 7px;
-    background: transparent; box-shadow: none !important;
-  }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p .nm { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); text-transform: none; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p svg { width: 17px; height: 17px; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p.on { background: #24363e; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p.on .nm { color: #e6f0f2; font-weight: 500; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-p:hover { background: #1b2b32; }
   body.app:is(.skin-den,.skin-noc) .dock .bok-povel { padding-left: 12px; }
-  body.app:is(.skin-den,.skin-noc) .dock .q-ucet-spoust.q-karta { background: #1b2b32 !important; border-color: #24363e; }
-  body.app:is(.skin-den,.skin-noc) .view > .screen > .stage { padding-top: 32px; }
 }
 @media (max-width: 899px) {
   body.app:is(.skin-den,.skin-noc) .view > .screen > .dock {
@@ -14891,15 +14853,15 @@ body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) {
   --sk-list: none;
 }
 :root { background: var(--neu-bg); }
-:root:has(> body.skin-noc) { background: #0e1a1f; }
+:root:has(> body.skin-noc) { background: #171713; }
 body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) {
   --neu-out: var(--sk-1);
   --neu-key: var(--sk-2);
   --neu-float: var(--sk-3);
   --neu-in: none;
---material-plna: #eef2f3;
+--material-plna: #f5f3ec;
 }
-body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc).skin-noc { --material-plna: #0e1a1f; }
+body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc).skin-noc { --material-plna: #171713; }
 body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) {
   --neu-bg: var(--mat-ultrathin);
   --neu-povrch: var(--mat-regular);
@@ -14929,25 +14891,27 @@ body.app .view .screen.s-ukony > .stage > .lbl.pata { align-self: start !importa
 body:is(.skin-den,.skin-noc) .s-nabidka .row i.znak { color: var(--ink) !important; }
 body:is(.skin-den,.skin-noc) .s-report .stats .n { line-height: 1.4; }
 :root, body.skin-den {
-  --neu-bg:#eef2f3; --neu-povrch:#f7fafb; --neu-top:#fcfdfd; --neu-bottom:#dfe7ea; --neu-well:#dce5e8;
-  --neu-ink:#16232b; --neu-ink-2:#2e4450;
---neu-ink-3:#3c5462;
-  --neu-edge:rgba(255,255,255,.96); --neu-stin-tmavy:rgba(22,50,60,.36); --neu-stin-svetly:rgba(255,255,255,.98);
-  --neu-stin-46:rgba(22,50,60,.166); --neu-stin-30:rgba(22,50,60,.108); --neu-stin-65:rgba(22,50,60,.234); --neu-stin-54:rgba(22,50,60,.194);
-  --neu-table-border:rgba(22,44,53,.34); --neu-selected:rgba(14,124,134,.11); --neu-selected-border:rgba(11,106,116,.42);
-  --neu-focus:#0b6a74; --neu-key-ink:#fff; --neu-key-top:#2e4450; --neu-key-bottom:#16232b;
-  --neu-akcent:#0e7c86; --neu-akcent-text:#0b6a74;
-  --neu-akcent-tuz:#fff;
+--neu-bg:#f5f3ec; --neu-povrch:#fffdf6;
+  --neu-top:#fffef9; --neu-bottom:#eae8e2; --neu-well:#e4e2db;
+  --neu-ink:#22211a; --neu-ink-2:#555349;
+--neu-ink-3:#66645a;
+  --neu-edge:rgba(255,253,246,.96); --neu-stin-tmavy:rgba(34,33,26,.36); --neu-stin-svetly:rgba(255,253,246,.98);
+  --neu-stin-46:rgba(34,33,26,.166); --neu-stin-30:rgba(34,33,26,.108); --neu-stin-65:rgba(34,33,26,.234); --neu-stin-54:rgba(34,33,26,.194);
+  --neu-table-border:#d5d1c3; --neu-selected:#eee8d8; --neu-selected-border:rgba(108,78,0,.42);
+  --neu-focus:#6c4e00; --neu-key-ink:#ffffff; --neu-key-top:#555349; --neu-key-bottom:#22211a;
+  --neu-akcent:#6c4e00; --neu-akcent-text:#624400;
+  --neu-akcent-tuz:#ffffff;
 }
 body.skin-noc {
-  --neu-bg:#0e1a1f; --neu-povrch:#1b2b32; --neu-top:#24363e; --neu-bottom:#101c21; --neu-well:#0a1418;
-  --neu-ink:#e6f0f2; --neu-ink-2:#c2d3da; --neu-ink-3:#a2b8c2;
-  --neu-edge:rgba(198,235,214,.2); --neu-stin-tmavy:rgba(0,6,8,.7); --neu-stin-svetly:rgba(111,208,140,.2);
-  --neu-stin-46:rgba(0,6,8,.322); --neu-stin-30:rgba(0,6,8,.21); --neu-stin-65:rgba(0,6,8,.455); --neu-stin-54:rgba(0,6,8,.378);
-  --neu-table-border:rgba(198,235,214,.3); --neu-selected:rgba(111,208,140,.12); --neu-selected-border:rgba(111,208,140,.36);
-  --neu-focus:#6fd08c; --neu-key-ink:#0e1a1f; --neu-key-top:#e6f0f2; --neu-key-bottom:#8fbfa4;
-  --neu-akcent:#6fd08c; --neu-akcent-text:#6fd08c;
-  --neu-akcent-tuz:#0e1a1f;
+  --neu-bg:#171713; --neu-povrch:#25241d;
+  --neu-top:#313029; --neu-bottom:#191914; --neu-well:#11110e;
+  --neu-ink:#f5f2e8; --neu-ink-2:#d0ccb8; --neu-ink-3:#bfbba8;
+  --neu-edge:rgba(245,242,232,.2); --neu-stin-tmavy:rgba(0,0,0,.7); --neu-stin-svetly:rgba(245,242,232,.2);
+  --neu-stin-46:rgba(0,0,0,.322); --neu-stin-30:rgba(0,0,0,.21); --neu-stin-65:rgba(0,0,0,.455); --neu-stin-54:rgba(0,0,0,.378);
+  --neu-table-border:#514e42; --neu-selected:#37321e; --neu-selected-border:rgba(241,204,89,.36);
+  --neu-focus:#f1cc59; --neu-key-ink:#231e0c; --neu-key-top:#f5f2e8; --neu-key-bottom:#d0ccb8;
+  --neu-akcent:#f1cc59; --neu-akcent-text:#f1cc59;
+  --neu-akcent-tuz:#231e0c;
 }
 html body.skin-den, html body.skin-noc {
 --neu-radius-s:12px; --neu-radius-m:18px; --neu-radius-l:28px; --neu-radius-plny:999px; --neu-radius:var(--neu-radius-m);
@@ -15299,8 +15263,8 @@ body:is(.skin-den,.skin-noc) .console-main > .rule.bleed { margin-inline:0; }
 body:is(.skin-den,.skin-noc) .console-main :is(.hero,.big) { font-variant-numeric:tabular-nums; }
 body:is(.skin-den,.skin-noc) .console-main .deska-hlava { margin-bottom:24px; }
 body:is(.skin-den,.skin-noc) .console-main .chart-frame { width:100%; }
-body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; min-width:0; }
-body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:0; padding-inline:5px; font-size:var(--t6); }
+body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] { display:grid; grid-template-columns:repeat(4,minmax(min-content,1fr)); width:100%; min-width:0; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; }
+body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:44px; padding-inline:5px; font-size:var(--t6); }
 @media (max-width:599px) {
 body:is(.skin-den,.skin-noc) .s-radar .rada-top { display:grid; grid-template-columns:minmax(124px,1fr) minmax(72px,.55fr); gap:16px; }
   body:is(.skin-den,.skin-noc) .s-radar .dial-wrap { min-width:0; width:100%; }
@@ -15445,7 +15409,7 @@ body:is(.skin-den,.skin-noc) .s-nabidka .mod .q-odznak { min-height:24px; }
 body.app:is(.skin-den,.skin-noc) .s-nabidka .najezd .mods .mod { animation:none !important; will-change:auto; }
 body:is(.skin-den,.skin-noc) .s-auto .aut-rules > h2 { line-height:1.4; }
 body:is(.skin-den,.skin-noc) .s-leads .row .k { color:var(--neu-ink) !important; font-weight:600; }
-body:is(.skin-den,.skin-noc).skin-noc .s-leads .row .k { color:#fff !important; }
+body:is(.skin-den,.skin-noc).skin-noc .s-leads .row .k { color:var(--neu-ink) !important; }
 body:is(.skin-den,.skin-noc) :is(.s-leads,.s-sends,.s-accounts,.s-replies) .console-main > .prazdno.sk-plat { width:100%; max-width:none; box-sizing:border-box; }
 body:is(.skin-den,.skin-noc) :is(.s-leads,.s-sends,.s-accounts,.s-replies) .prazdno [data-p="prazdnoVeta"] { max-width:444px; margin-inline:auto; }
 body:is(.skin-den,.skin-noc) .s-knihovna .q-karta:has(> .q-karta-obraz) { min-height:420px; }
@@ -15485,6 +15449,8 @@ body.app:is(.skin-den,.skin-noc) .dock .bok { display:flex; flex-direction:colum
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p .nm { font-size:var(--t5); line-height:var(--t5-lh); letter-spacing:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; font-weight:550; }
 body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on,
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p[aria-current="page"] { color:var(--neu-ink); background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; box-shadow:none !important; }
+body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on .nm,
+  body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p[aria-current="page"] .nm { font-weight:650; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
 body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage { padding:28px max(var(--okraj),calc((100% - var(--sloupec)) / 2)) 32px !important; height:100dvh; scroll-padding-block:28px 32px; }
 body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:max(var(--okraj),calc((100% - var(--sloupec)) / 2)) !important; scrollbar-gutter:stable both-edges; }
@@ -15542,9 +15508,9 @@ body.app .view.menu-bez-posunu.on > .screen > .stage { animation:none !important
   .console-layout *, .console-toolbar *, .menu-znak { transition:none !important; animation:none !important; }
 }
 body {
-  --chart-paper: var(--neu-povrch,#f7fafb); --chart-face: transparent;
-  --chart-ink: var(--neu-ink,#16232b); --chart-label: var(--neu-ink-2,#2e4450);
-  --chart-primary: var(--neu-focus,#0b6a74);
+  --chart-paper: var(--neu-povrch); --chart-face: transparent;
+  --chart-ink: var(--neu-ink); --chart-label: var(--neu-ink-2);
+  --chart-primary: var(--neu-focus);
 --chart-series-2: color-mix(in srgb,var(--neu-akcent) 28%,var(--chart-ink));
   --chart-rule: color-mix(in srgb,var(--chart-ink) 20%,transparent);
   --chart-grid: color-mix(in srgb,var(--chart-ink) 11%,transparent);
@@ -15564,7 +15530,7 @@ body.skin-noc {
   --chart-grid: color-mix(in srgb,var(--chart-ink) 14%,transparent);
   --chart-track: color-mix(in srgb,var(--chart-ink) 18%,transparent);
 --chart-series-2: var(--chart-ink);
-  --chart-series-3: color-mix(in srgb,#0e7c86 45%,var(--neu-ink-2));
+  --chart-series-3: color-mix(in srgb,var(--neu-akcent) 45%,var(--neu-ink-2));
   --chart-series-4: color-mix(in srgb,var(--chart-ink) 30%,transparent);
   --chart-float: 0 18px 40px rgb(0 0 0 / 42%);
 }
@@ -15739,12 +15705,13 @@ body .graf-tabulka tbody tr:not([hidden]) ~ tr:not([hidden]) > :is(th,td) {
   border-top: var(--w-s) solid var(--rule-d);
 }
 body.app .s-klienti .q-btn, body.app .s-klienti .q-polozka { min-height: 48px; }
-body:is(.skin-den,.skin-noc) .screen .stage.crm-shell { display: flex !important; flex-direction: column; gap: 28px; width: 100%; max-width: none; --sirka-bloku: none; container-type: inline-size; container-name: deska crm; }
+body:is(.skin-den,.skin-noc) .screen .stage.crm-shell { display: flex !important; flex-direction: column; gap: var(--s3); width: 100%; max-width: none; --sirka-bloku: none; container-type: inline-size; container-name: deska crm; }
 body:is(.skin-den,.skin-noc) .crm-shell > * { width: 100%; max-width: none !important; min-width: 0; margin: 0; box-sizing: border-box; }
 body:is(.skin-den,.skin-noc) .crm-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding: 8px 0 16px; }
 body:is(.skin-den,.skin-noc) .crm-heading h1 { font-size: clamp(32px, 3.5vw, 54px); letter-spacing: -0.045em; line-height: 1.4; margin: 0 0 12px; font-weight: 650; }
 body:is(.skin-den,.skin-noc) .crm-heading p { margin: 0; max-width: 66ch; line-height: 1.6; }
 body:is(.skin-den,.skin-noc) .crm-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+body:is(.skin-den,.skin-noc) .crm-panel .crm-contact-actions { gap: var(--s2); }
 body:is(.skin-den,.skin-noc) .crm-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 0.36fr); align-items: start; gap: var(--s3); }
 body:is(.skin-den,.skin-noc) .crm-rail { display: grid; gap: 24px; min-width: 0; align-content: start; }
 body:is(.skin-den,.skin-noc) .crm-panel { --crm-panel-padding: 28px; padding: var(--crm-panel-padding); min-width: 0; border-radius: var(--r-l, 26px); background: var(--mat-regular); box-shadow: var(--neu-out) !important; border: 1px solid var(--mat-separator); overflow-wrap: anywhere; }
@@ -15754,10 +15721,10 @@ body:is(.skin-den,.skin-noc) .crm-panel h3 { font-size: 14px; margin: 24px 0 12p
 body:is(.skin-den,.skin-noc) .crm-panel p { line-height: 1.65; font-size: 13px; }
 body:is(.skin-den,.skin-noc) .crm-section-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
 body:is(.skin-den,.skin-noc) .crm-section-head h2 { margin-bottom: 0; }
-body:is(.skin-den,.skin-noc) .crm-section-head h2 span { font-size: 14px; padding-left: 12px; }
+body:is(.skin-den,.skin-noc) .crm-section-head h2 span { font-size: 14px; padding-left: 12px; line-height: 20px; }
 body:is(.skin-den,.skin-noc) .crm-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: var(--r-l,26px); background: var(--sk-plocha); box-shadow: var(--sk-1) !important; padding: 28px 12px; }
 body:is(.skin-den,.skin-noc) .crm-metrics > div { display: grid; align-content: start; gap: 12px; padding: 0 24px; min-width: 0; }
-body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 1px solid var(--sk-hrana,rgba(127,127,127,.25)); }
+body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 1px solid var(--mat-separator); }
 body:is(.skin-den,.skin-noc) .crm-metrics strong { font-size: clamp(26px,2.7vw,40px); font-weight: 600; line-height: 1.4; letter-spacing: -.04em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 body:is(.skin-den,.skin-noc) .crm-metrics .crm-readable { font-size: 23px; line-height: 32px; }
 body:is(.skin-den,.skin-noc) .crm-metrics span, body:is(.skin-den,.skin-noc) .crm-metrics small { font-size: 13px; line-height: 1.45; letter-spacing: normal; }
@@ -15785,7 +15752,7 @@ body:is(.skin-den,.skin-noc) .crm-shell [data-p="crmFronta"] .neu-chip { width: 
 body:is(.skin-den,.skin-noc) .crm-shell .prazdno pre { display: none; }
 body:is(.skin-den,.skin-noc) .crm-form, body:is(.skin-den,.skin-noc) .crm-shell .crm-obsah form { display: grid; gap: 16px; }
 body:is(.skin-den,.skin-noc) .crm-form label, body:is(.skin-den,.skin-noc) .crm-search, body:is(.skin-den,.skin-noc) .crm-pole { display: grid; gap: 8px; font-size: 13px; line-height: 1.5; min-width: 0; }
-body:is(.skin-den,.skin-noc) .crm-shell input, body:is(.skin-den,.skin-noc) .crm-shell select, body:is(.skin-den,.skin-noc) .crm-shell textarea { width: 100%; min-width: 0; min-height: 46px; padding: 12px 14px; border-radius: var(--r-s,12px); border: 1px solid var(--sk-hrana,rgba(127,127,127,.24)); box-sizing: border-box; color: inherit; background: var(--sk-studna); box-shadow: var(--sk-v) !important; font: inherit; }
+body:is(.skin-den,.skin-noc) .crm-shell input, body:is(.skin-den,.skin-noc) .crm-shell select, body:is(.skin-den,.skin-noc) .crm-shell textarea { width: 100%; min-width: 0; min-height: 46px; padding: 12px 14px; border-radius: var(--r-s,12px); border: 1px solid var(--neu-ink-3); box-sizing: border-box; color: inherit; background: var(--sk-studna); box-shadow: var(--sk-v) !important; font: inherit; }
 body:is(.skin-den,.skin-noc) .crm-shell .neu-btn { min-height: 44px; padding: 12px 18px; }
 body:is(.skin-den,.skin-noc) .crm-shell button[aria-pressed="true"] { background: var(--sk-studna); box-shadow: var(--sk-v) !important; }
 body:is(.skin-den,.skin-noc) .crm-shell :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
@@ -15808,7 +15775,7 @@ body:is(.skin-den,.skin-noc) .crm-pripad > summary span { display: block; }
 body:is(.skin-den,.skin-noc) .crm-inset { background: var(--sk-studna); box-shadow: var(--sk-v) !important; border-radius: var(--crm-inset-radius, var(--r-m,18px)); padding: 20px; min-width: 0; }
 body:is(.skin-den,.skin-noc) .crm-table-wrap { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--neu-table-border); border-radius: var(--neu-radius-m); background: var(--sk-list); box-shadow: var(--neu-out) !important; }
 body:is(.skin-den,.skin-noc) .crm-table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: left; font-size: 13px; }
-body:is(.skin-den,.skin-noc) .crm-table th, body:is(.skin-den,.skin-noc) .crm-table td { padding: 16px 14px; border-bottom: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); line-height: 1.5; }
+body:is(.skin-den,.skin-noc) .crm-table th, body:is(.skin-den,.skin-noc) .crm-table td { padding: 16px 14px; border-bottom: 1px solid var(--mat-separator); line-height: 1.5; }
 body:is(.skin-den,.skin-noc) .crm-table tbody tr:last-child td { border-bottom: 0; }
 body:is(.skin-den,.skin-noc) .crm-table th { font-weight: 600; background: var(--sk-studna); }
 body:is(.skin-den,.skin-noc) .crm-table tbody tr:nth-child(odd) td { background: color-mix(in srgb, var(--ink) 4%, transparent); }
@@ -15887,9 +15854,10 @@ body:is(.skin-den,.skin-noc) .s-pipeline .pipeline-decisions { display: flex; fl
   body:is(.skin-den,.skin-noc) .crm-panel { --crm-panel-padding: 22px; }
   body:is(.skin-den,.skin-noc) .crm-metrics { grid-template-columns: minmax(0,1fr); gap: 22px; padding: 24px; }
   body:is(.skin-den,.skin-noc) .crm-metrics > div { padding: 0; }
-  body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 0; border-top: 1px solid var(--sk-hrana,rgba(127,127,127,.2)); padding-top: 22px; }
+  body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 0; border-top: 1px solid var(--mat-separator); padding-top: 22px; }
   body:is(.skin-den,.skin-noc) .crm-workspace > aside { grid-template-columns: minmax(0,1fr); }
   body:is(.skin-den,.skin-noc) .crm-toolbar { gap: 10px; }
+body:is(.skin-den,.skin-noc) .s-seo .crm-toolbar { gap: var(--s2); }
   body:is(.skin-den,.skin-noc) .crm-shell .row { flex-wrap: wrap; }
   body:is(.skin-den,.skin-noc) .crm-search { width: 100%; }
 }
@@ -15964,10 +15932,7 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
   --fx-press-scale: .975;
   --fx-hover-y: -2px;
   --fx-focus: var(--neu-focus);
-  --fx-hairline: rgba(44, 58, 72, .17);
-}
-body.skin-noc {
-  --fx-hairline: rgba(225, 236, 247, .15);
+  --fx-hairline: var(--lg-regular-label);
 }
 html.ui-premium {
   color-scheme: light;
@@ -16637,28 +16602,28 @@ font-size: 8pt;
               <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h16v16H4zM4 14h5l2 3h2l2-3h5"/></svg><span>Inbox</span></span>
               <span class="druhy">Notes with no home</span>
             </span>
-            <span class="akce"><span class="pocet" data-p="inbox">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></span>
+            <span class="akce"><span class="pocet" data-p="inbox">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span>
           </button>
           <button class="q-polozka pr-dlazdice" type="button" data-go="sliby">
             <span class="telo">
               <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Pending</span></span>
               <span class="druhy">Waiting for an answer</span>
             </span>
-            <span class="akce"><span class="pocet" data-p="sliby">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></span>
+            <span class="akce"><span class="pocet" data-p="sliby">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span>
           </button>
           <button class="q-polozka pr-dlazdice" type="button" data-go="sliby">
             <span class="telo">
               <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3H4v5c0 7 5 12 12 12h4v-4l-5-2-2 3-6-6 3-2z"/></svg><span>Calls</span></span>
               <span class="druhy" data-p="volatDruhy"></span>
             </span>
-            <span class="akce"><span class="pocet" data-p="volat">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></span>
+            <span class="akce"><span class="pocet" data-p="volat">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span>
           </button>
           <button class="q-polozka pr-dlazdice" type="button" data-go="radar">
             <span class="telo">
               <span class="pr-caption"><svg class="pr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="m12 12 8-8"/></svg><span>Radar</span></span>
               <span class="druhy">Findings and deadlines</span>
             </span>
-            <span class="akce"><span class="pocet" data-p="radar">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></span>
+            <span class="akce"><span class="pocet" data-p="radar">0</span><span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span>
           </button>
         </div>
         <p class="pr-klid" data-p="nicNevisi" hidden>Nothing is waiting.</p>
@@ -16761,6 +16726,8 @@ font-size: 8pt;
 <div class="screen s-zakazky" data-slot="zakazky">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
 <div class="stage">
+
+      <h1 class="sr-only">Jobs</h1>
 
       <!-- HLAVA OBRAZOVKY. Popisek a pod ním hlavní číslo, tedy táž
            anatomie jako na Cash. Drží nad ohybem vždycky: je to první
@@ -17096,7 +17063,7 @@ font-size: 8pt;
 <div class="stage">
 
       <button class="back mt3" data-back>
-        <svg width="14" height="14" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
         <span class="lbl" data-p="hlavicka"></span>
       </button>
 
@@ -17373,7 +17340,7 @@ font-size: 8pt;
 <div class="stage">
 
       <button class="back mt3" data-back>
-        <svg width="14" height="14" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
         <span class="lbl">New job</span>
       </button>
 
@@ -17452,7 +17419,7 @@ font-size: 8pt;
             <div class="q-vyber">
               <button class="q-vyber-vstup" type="button" data-akce="typ" data-p="typ"
                       data-typ="Automatizace"></button>
-              <i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+              <i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
             </div>
             <span class="q-pole-popisek">Kind</span>
           </div>
@@ -17907,7 +17874,7 @@ font-size: 8pt;
         <div class="q-seznam cesty mt2">
           <button class="q-polozka klik" data-go="scenarios">
             <span class="telo"><span>Scenarios, what if</span></span>
-            <span class="akce"><svg width="12" height="12" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+            <span class="akce"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
           </button>
         </div>
       </div>
@@ -18483,15 +18450,15 @@ font-size: 8pt;
         <div class="list cesty mt3">
           <div class="row" data-go="kasa-rok">
             <span class="k">Year and forecast</span>
-            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
           </div>
           <div class="row" data-go="faktura">
             <span class="k">Invoice draft</span>
-            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
           </div>
           <div class="row" data-go="nabidky">
             <span class="k">Proposals</span>
-            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
           </div>
         </div>
       </div></aside></div>
@@ -19534,7 +19501,13 @@ font-size: 8pt;
         <!-- Month and week grid: weekday header and day cells are drawn
              by the module. The sample below is August 2026, starting on
              a Saturday, so five July days open the first row; the app
-             overwrites it from live data. -->
+             overwrites it from live data.
+
+             Same shape as mrizka() in moduly/65-kalendar.js, attribute
+             for attribute: data-sloupec, the aria-label of every cell
+             and the aria-label of every mark. Names here carry the kind
+             only, because the sample draws marks and no event titles;
+             live days carry the titles too. -->
         <div class="mt3" data-p="mrizka" hidden></div>
 
         <!-- Whole month row by row, the List view. Same events as the
@@ -22343,7 +22316,7 @@ __|</pre>
                obsahu před tiskem. -->
           <div class="q-sbaleni mt1">
             <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-              <span class="lbl">Weeks of the file window</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+              <span class="lbl">Weeks of the file window</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
             </button>
             <div class="q-sbaleni-telo je-otevreno">
             <div class="vnitrek">
@@ -22599,7 +22572,7 @@ __|</pre>
              tedy psaní. Proto v doplňku stojí rukou, ať se nezdá, že jsou
              to dvě jména pro totéž. -->
         <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="zapis">
-          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 20l1.5-5L17 3.5l3.5 3.5L9 18.5z"/><path d="M14.5 6l3.5 3.5"/></svg></span>
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.5-5L17 3.5l3.5 3.5L9 18.5z"/><path d="M14.5 6l3.5 3.5"/></svg></span>
           <span class="telo">
             <span>New note</span>
             <span class="druhy">By hand into Inbox</span>
@@ -22609,7 +22582,7 @@ __|</pre>
         </button>
 
         <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="zaradit">
-          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 14.5v6h17v-6"/><path d="M12 3.5v10"/><path d="M8 9.5l4 4 4-4"/></svg></span>
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 14.5v6h17v-6"/><path d="M12 3.5v10"/><path d="M8 9.5l4 4 4-4"/></svg></span>
           <span class="telo">
             <span>File Inbox</span>
             <span class="druhy" data-p="hromadka"></span>
@@ -22622,7 +22595,7 @@ __|</pre>
              fakturuje se až od fáze předání a podklad, ze kterého by
              vypadla nula, není podklad. -->
         <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="faktura">
-          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg></span>
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg></span>
           <span class="telo">
             <span>Invoice draft</span>
             <span class="druhy" data-p="podklad"></span>
@@ -22632,7 +22605,7 @@ __|</pre>
         </button>
 
         <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="report">
-          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg></span>
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg></span>
           <span class="telo">
             <span>Weekly report</span>
             <span class="druhy" data-p="obdobi"></span>
@@ -22642,7 +22615,7 @@ __|</pre>
         </button>
 
         <button class="q-polozka klik q-reflektor-dlazdice" type="button" data-akce="ukon" data-ukon="zakazka">
-          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg></span>
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg></span>
           <span class="telo">
             <span>New job</span>
             <span class="druhy">Cursor straight in the client</span>
@@ -23359,7 +23332,7 @@ __|</pre>
            hlášení, protože závažnost se nedá napsat velikostí písma. -->
       <div class="head-line mt3">
         <button class="back" data-back>
-          <svg width="14" height="14" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
           <span class="lbl">GitHub</span>
         </button>
       </div>
@@ -23702,7 +23675,7 @@ __|</pre>
            Stav vpravo sem píše 74-ucet.js. -->
       <div class="head-line mt3">
         <button class="back" data-back data-p="prihZpet" hidden>
-          <svg width="14" height="14" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
           <span class="lbl">Back</span>
         </button>
         <span class="lbl" data-p="prihStav"></span>
@@ -24085,7 +24058,7 @@ __|</pre>
            název obrazovky a k němu doplňkový údaj vpravo. -->
       <div class="head-line mt3">
         <button class="back" data-back>
-          <svg width="14" height="14" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
           <span class="lbl">Data</span>
         </button>
         <span class="lbl" data-p="odkdy"></span>
@@ -25335,7 +25308,7 @@ __|</pre>
       <div class="celo-tok">
       <div class="head-line mt3">
         <button class="back" data-back>
-          <svg width="14" height="14" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
           <span class="lbl">Privacy</span>
         </button>
       </div>
@@ -25417,7 +25390,7 @@ __|</pre>
            tady na to, aby si člověk odklidil, co už přečetl. -->
       <section class="q-sbaleni mt4 sk-plat" id="soukr-ven">
         <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-          <span class="lbl">What leaves this device</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+          <span class="lbl">What leaves this device</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
         </button>
         <div class="q-sbaleni-telo je-otevreno">
         <div class="vnitrek">
@@ -25464,7 +25437,7 @@ __|</pre>
            tady na to, aby si člověk odklidil, co už přečetl. -->
       <section class="q-sbaleni mt4 sk-plat" id="soukr-zustava">
         <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-          <span class="lbl">What stays on this device</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+          <span class="lbl">What stays on this device</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
         </button>
         <div class="q-sbaleni-telo je-otevreno">
         <div class="vnitrek">
@@ -25511,7 +25484,7 @@ __|</pre>
            tady na to, aby si člověk odklidil, co už přečetl. -->
       <section class="q-sbaleni mt4 sk-plat" id="soukr-servery">
         <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-          <span class="lbl">The three servers this app can reach</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+          <span class="lbl">The three servers this app can reach</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
         </button>
         <div class="q-sbaleni-telo je-otevreno">
         <div class="vnitrek">
@@ -25548,7 +25521,7 @@ __|</pre>
            tady na to, aby si člověk odklidil, co už přečetl. -->
       <section class="q-sbaleni mt4 sk-plat" id="soukr-mikrofon">
         <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-          <span class="lbl">Microphone and dictation</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+          <span class="lbl">Microphone and dictation</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
         </button>
         <div class="q-sbaleni-telo je-otevreno">
         <div class="vnitrek">
@@ -25578,7 +25551,7 @@ __|</pre>
            tady na to, aby si člověk odklidil, co už přečetl. -->
       <section class="q-sbaleni mt4 sk-plat" id="soukr-dlouho">
         <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-          <span class="lbl">How long it is kept</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+          <span class="lbl">How long it is kept</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
         </button>
         <div class="q-sbaleni-telo je-otevreno">
         <div class="vnitrek">
@@ -25610,7 +25583,7 @@ __|</pre>
            tady na to, aby si člověk odklidil, co už přečetl. -->
       <section class="q-sbaleni mt4 sk-plat" id="soukr-smazani">
         <button class="q-sbaleni-hlava" type="button" data-sbaleni aria-expanded="true">
-          <span class="lbl">How to have it deleted</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg></i>
+          <span class="lbl">How to have it deleted</span><i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i>
         </button>
         <div class="q-sbaleni-telo je-otevreno">
         <div class="vnitrek">
@@ -35432,8 +35405,6 @@ var CESTY = {
     paperclip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
-    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>' +
       '<circle cx="12" cy="7" r="4"/>',
 briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>' +
@@ -40141,6 +40112,8 @@ rodic.appendChild(veta);
   }
 function prazdno(host, text) {
 if (!host) return null;
+var g = G();
+    if (g && typeof g.tabulka === 'function') g.tabulka(host, []);
     host.textContent = '';
     var box = document.createElement('div');
     box.className = 'graf-prazdno-box';
@@ -40805,7 +40778,28 @@ if (o.tween && stareTela && stareTela.length === tela.length &&
       tweenCest(s, stareTela, tela, rady, jeBilance, yNuly);
     }
     host.__telaBodu = tela;
-    pouzijVrstvu(host, s, o);
+var vrstva = o;
+    if (!Array.isArray(o.tabulka) || !o.tabulka.length) {
+      var radkyAlternativy = [];
+      rady.forEach(function (rada, indexRady) {
+        rada.hodnoty.forEach(function (hodnota, indexBodu) {
+          var popisekBodu = popisky[indexBodu] || 'Point ' + (indexBodu + 1);
+          var popisekRady = rada.jmeno || 'Series ' + (indexRady + 1);
+          var chybi = hodnota === null || hodnota === undefined || hodnota === '' || !isFinite(Number(hodnota));
+          radkyAlternativy.push({
+            popis: String(popisekRady) + ', ' + String(popisekBodu),
+            hodnota: chybi ? 'No data' : format(hodnota)
+          });
+        });
+      });
+      if (radkyAlternativy.length) {
+        vrstva = zkopirujVolby(o, o.popisky);
+        vrstva.tabulka = radkyAlternativy;
+        vrstva.nadpisTabulky = o.nadpisTabulky ||
+          (o.popis ? o.popis + (o.jednotka ? ' (' + o.jednotka + ')' : '') : 'Chart data');
+      }
+    }
+    pouzijVrstvu(host, s, vrstva);
     return s;
   }
 function tweenCest(svg, stara, nova, rady, jeBilance, yNuly) {
@@ -41316,6 +41310,11 @@ function merak(host, o) {
     var max = (isFinite(Number(o.max)) && Number(o.max) > 0) ? Number(o.max) : 100;
     var format = (typeof o.format === 'function') ? o.format : cislo;
     var podil = Math.min(1, Math.max(0, hodnota / max));
+    var procenta = Math.round(podil * 100);
+    var vrstva = {};
+    Object.keys(o).forEach(function (klic) { vrstva[klic] = o[klic]; });
+    vrstva.souhrn = [o.souhrn, format(hodnota) + ' of ' + format(max) + ', ' + procenta + '%']
+      .filter(Boolean).join('. ');
 var st = getComputedStyle(host);
     function t(jmeno, zaloha) {
       var v = parseFloat(st.getPropertyValue(jmeno));
@@ -41350,7 +41349,6 @@ var velky = 0;
       atr(oblouk, { d: 'M ' + zac[0] + ' ' + zac[1] + ' A ' + r + ' ' + r + ' 0 ' + velky + ' 1 ' + k1[0] + ' ' + k1[1] });
       skupina.appendChild(oblouk);
     }
-    var procenta = Math.round(podil * 100);
     skupina.setAttribute('data-bublina', (o.jmeno || '') + '\n' +
       format(hodnota) + ' of ' + format(max) + ' · ' + procenta + '%');
     s.appendChild(skupina);
@@ -41382,7 +41380,7 @@ usadStred(s, cy - tah);
     stavCisel(s, 'vsechna');
     ozvi(s);
     pristupny(s);
-    pouzijVrstvu(host, s, o);
+    pouzijVrstvu(host, s, vrstva);
     return s;
   }
 function histogram(host, o) {
@@ -41408,6 +41406,18 @@ var st = getComputedStyle(host);
     var vyskaDat = Math.max(8, pas - zaklad);
     var strop = g.stupnice(pocty, Math.max.apply(null, pocty)).strop;
     var format = (typeof o.format === 'function') ? o.format : cislo;
+    var vrstva = o;
+    if (!Array.isArray(o.tabulka) || !o.tabulka.length) {
+      vrstva = {};
+      Object.keys(o).forEach(function (klic) { vrstva[klic] = o[klic]; });
+      vrstva.tabulka = pasma.map(function (p, i) {
+        return {
+          popis: p && p.popis ? p.popis : 'Range ' + (i + 1),
+          hodnota: pocty[i] === null ? 'No data' : format(pocty[i])
+        };
+      });
+      vrstva.nadpisTabulky = o.nadpisTabulky || o.popis || 'Data';
+    }
     var vlevo = 32;
     var sirkaVse = vlevo + pasma.length * sirka + (pasma.length - 1) * mezera;
     host.classList.add('kresba-roluje');
@@ -41472,7 +41482,7 @@ var poc = cislovka(tvor('text', 'hodnota'), 'nad');
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
     ozvi(s);
     pristupny(s);
-    pouzijVrstvu(host, s, o);
+    pouzijVrstvu(host, s, vrstva);
     return s;
   }
 function legenda(polozky, volby) {
@@ -45323,11 +45333,11 @@ function kresliAgenda(el) {
     seznam(q(el, 'prAgendaSeznam'), tyden.map(function (u) {
       return '<button class="pr-agenda-radek" type="button" data-go="' +
         kamKam(u.kam, 'kalendar') + '">' +
-        '<span class="pr-ikona mala" aria-hidden="true"><svg viewBox="0 0 24 24">' +
+        '<span class="pr-ikona mala" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">' +
         '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span>' +
         '<span class="k">' + esc(u.nadpis) + '</span>' +
         '<span class="v">' + esc(D.datumKratce(u.den)) + '</span>' +
-        '<span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24">' +
+        '<span class="pr-smer" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">' +
         '<path d="m9 6 6 6-6 6"/></svg></span></button>';
     }).join(''));
     ukaz(el, 'prAgendaPrazdno', tyden.length === 0);
@@ -52116,25 +52126,21 @@ function kresliPrstenecSlibu(el, vsechny, ukaz) {
     var host = p(el, 'hlavaPrstenec');
     var K = window.Etalon.kresba;
     if (!host) return;
-    if (!ukaz || !K || !K.prstenec) { host.textContent = ''; delete host.dataset.prstenec; return; }
+    if (!ukaz || !K || !K.prstenec) { host.textContent = ''; delete host.dataset.prstenec; prstenecBezDat(host); return; }
     var hotovo = vsechny.filter(function (s) { return s.splneno; }).length;
-    var otevreno = vsechny.length - hotovo;
-    if (!vsechny.length) { host.textContent = ''; delete host.dataset.prstenec; return; }
+    var dily = prstenecDilySlibu(hotovo, vsechny.length - hotovo);
+    if (!vsechny.length) { host.textContent = ''; delete host.dataset.prstenec; prstenecBezDat(host); return; }
     var klic = hotovo + '/' + vsechny.length;
     if (host.dataset.prstenec === klic) return;
     host.dataset.prstenec = klic;
     K.prstenec(host, {
-      sirka: 96, vyska: 96,
-      dily: [
-{ jmeno: 'Done', hodnota: hotovo, tuz: 'akcent', trida: 'akcent' },
-        { jmeno: 'Open', hodnota: otevreno, tuz: 'd2', trida: 'd2' }
-      ].filter(function (d) { return d.hodnota > 0; }),
-      stred: klic,
-      stredPopis: 'kept',
-      legenda: false,
-      linecap: 'round',
+      sirka: 96, vyska: 96, dily: dily,
+      stred: klic, stredPopis: 'kept', legenda: false, linecap: 'round',
       popis: 'Promises kept, ' + hotovo + ' of ' + vsechny.length,
-      prazdno: 'Nothing promised yet'
+      prazdno: 'Nothing promised yet',
+      souhrn: hotovo + ' of ' + vsechny.length + ' promises kept, ' + Math.round(hotovo / vsechny.length * 100) + ' %',
+      tabulka: dily.map(function (d) { return { popis: d.jmeno, hodnota: String(d.hodnota) }; }),
+      nadpisTabulky: 'Promises kept'
     });
   }
 function kresliDnes(el, kontext, kontext2) {
@@ -52982,21 +52988,44 @@ function kresliSegmentDonut(el, karty) {
     var host = p(el, 'clSegmentDonut');
     var K = window.Etalon.kresba;
     if (!host || !K || !K.prstenec) return;
+    var o = prstenecSegmentu(karty);
+if (!o.dily.length) prstenecBezDat(host);
+    host.textContent = '';
+    K.prstenec(host, o);
+  }
+function prstenecSegmentu(karty) {
     var mapa = {};
     (karty || []).forEach(function (x) {
       var s = String((x.k && x.k.segment) || '').trim();
       if (!s) return;
       mapa[s] = (mapa[s] || 0) + 1;
     });
-    host.textContent = '';
-    K.prstenec(host, {
-      dily: Object.keys(mapa).sort().map(function (s) {
-        return { jmeno: s, hodnota: mapa[s] };
-      }),
+    var dily = Object.keys(mapa).sort().map(function (s) {
+      return { jmeno: s, hodnota: mapa[s] };
+    });
+    var celkem = dily.reduce(function (a, d) { return a + d.hodnota; }, 0);
+    return {
+      dily: dily,
       popis: 'Clients by segment',
       stredPopis: 'segmented',
-      prazdno: 'No segment set yet'
-    });
+      prazdno: 'No segment set yet',
+      souhrn: celkem + ' clients in ' + dily.length +
+        (dily.length === 1 ? ' segment' : ' segments'),
+      tabulka: dily.map(function (d) {
+        return { popis: d.jmeno, hodnota: String(d.hodnota) };
+      }),
+      nadpisTabulky: 'Clients by segment'
+    };
+  }
+function prstenecDilySlibu(hotovo, otevreno) {
+    return [
+{ jmeno: 'Done', hodnota: hotovo, tuz: 'akcent', trida: 'akcent' },
+      { jmeno: 'Open', hodnota: otevreno, tuz: 'd2', trida: 'd2' }
+    ].filter(function (d) { return d.hodnota > 0; });
+  }
+function prstenecBezDat(host) {
+    var G = window.Etalon.graf;
+    if (G && typeof G.tabulka === 'function') G.tabulka(host, []);
   }
 O['pipeline'] = O.kanban;
 function stavKartyEn(stav) {
@@ -55244,7 +55273,7 @@ function vseKolekce() {
   }
 var SIPKA_STROMU = '<i class="sipka" aria-hidden="true">' +
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></i>';
+    'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></i>';
 function jeRozbalenaVStromu(klic) {
     var K = window.Etalon && window.Etalon.soucastky;
     if (!K || typeof K.stromJeRozbaleny !== 'function') return false;
@@ -56324,6 +56353,14 @@ function tecky(u) {
   if (u.length > 3) kod += '<b class="kal-kolik">' + u.length + '</b>';
   return kod + '</span>';
 }
+function jmenoDne(s, u) {
+  var den = D.datum(s);
+  if (!u.length) return den + ', no events';
+  return den + ', ' + u.length + ' ' + (u.length === 1 ? 'event' : 'events') +
+    ': ' + u.map(function (x) {
+      return (DRUH[x.druh] || 'Event') + ' ' + String(x.nadpis || '');
+    }).join(', ');
+}
 function mrizka(udalosti) {
   var podle = {};
   udalosti.forEach(function (u) {
@@ -56332,7 +56369,8 @@ function mrizka(udalosti) {
   });
 var hlavicka = '<div class="q-kalendar-tyden kal-hlavicka">';
 for (var i = 1; i <= 7; i++) {
-    hlavicka += '<span>' + D.DNY_2[i % 7] + '</span>';
+hlavicka += '<span aria-label="' + esc(D.DNY[i % 7]) + '">' +
+      D.DNY_2[i % 7] + '</span>';
   }
   hlavicka += '</div>';
 var dnesek = D.den(D.dnes());
@@ -56354,6 +56392,7 @@ var G = window.Etalon.graf;
       (stupen ? ' hustota-' + stupen : '') +
       (s === dnesek ? ' dnes' : '') + '" data-den="' + s + '"' +
       ' data-sloupec="' + s + '"' +
+      ' aria-label="' + esc(jmenoDne(s, u)) + '"' +
       (s === vybranyDen ? ' aria-selected="true"' : '') + '>' +
       '<span class="kal-cislo">' + d.getDate() + '</span>' +
       (u.length ? tecky(u) : '') +
@@ -58855,7 +58894,7 @@ function pocitane(t) {
   }
 var SIPKA_STROMU =
     '<i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"' +
-    ' fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></i>';
+    ' fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></i>';
 function jeRozbalenaVStromu(klic) {
     var K = window.Etalon && window.Etalon.soucastky;
     if (!K || typeof K.stromJeRozbaleny !== 'function') return false;
@@ -62550,7 +62589,12 @@ kresli: function (el) {
       pis(el, 'auditPocet', N.length
         ? D.kusy(N.length, 'finding')
         : 'no findings');
-      if (!N.length) return;
+      if (!N.length) {
+        // Prázdný seznam se musí zapsat i do DOM. Po odjezdu řádku za 320ms
+        // jinak dataset.slozeno drží staré HTML a stejný vrácený nález se nevloží.
+        seznam(q(el, 'auditSeznam'), []);
+        return;
+      }
 P.odometr(q(el, 'ztrata'), cislo(s.ztrata));
       // Když ztráta vyjde nula, věta to musí říct rovnou. Velká nula
       // nad seznamem tří nálezů vypadá jako porucha, a přitom je to
@@ -64693,39 +64737,56 @@ function seoVyberGsc(batchId, property) {
 function seoJiskryDo(host, slova) {
     var K = window.Etalon.kresba;
     if (!host || !K || typeof K.jiskra !== 'function') return;
-    [].slice.call(host.querySelectorAll('.seo-jiskra')).forEach(function (j, i) {
+    [].slice.call(host.querySelectorAll('.seo-jiskra')).forEach(function (j) {
       var w = slova.find(function (x) { return String(x.id) === j.getAttribute('data-seo-id'); });
-      if (!w || !Array.isArray(w.historie) || w.historie.length < 2) return;
-var max = 1;
-      w.historie.forEach(function (h) {
-        if (h && isFinite(h.pozice) && h.pozice > max) max = h.pozice;
-      });
-      if (isFinite(Number(w.cil)) && Number(w.cil) > max) max = Number(w.cil);
-      w.historie.forEach(function (h) {
-        if (h && isFinite(h.pozice) && h.pozice > max) max = h.pozice;
-      });
-var hodnoty = w.historie.map(function (h) {
-        return (h && isFinite(h.pozice)) ? (max + 1 - h.pozice) : null;
-      });
-      var popisky = w.historie.map(function (h) {
-        return (h && h.den) ? D.datumKratce(h.den) : '';
-      });
-      var maCilJ = isFinite(Number(w.cil)) && Number(w.cil) >= 1;
-      K.jiskra(j, {
-        hodnoty: hodnoty,
-        popisky: popisky,
-        sirka: 120,
-        pas: 32,
-        cil: maCilJ ? max + 1 - Number(w.cil) : null,
-        cilPopis: maCilJ ? 'Goal rank ' + Number(w.cil) : 'No goal set',
-        strop: max,
-        format: function (x) {
-return 'position ' + Math.round(max + 1 - x);
-        },
-        popis: 'Rank history, lower is better',
-        jednotka: ''
-      });
+      var o = w ? seoJiskraVolby(w) : null;
+      if (!o) return;
+      K.jiskra(j, o);
     });
+  }
+function seoJiskraVolby(w) {
+    if (!w || !Array.isArray(w.historie) || w.historie.length < 2) return null;
+var meritelny = function (h) {
+      return !!(h && h.pozice !== null && h.pozice !== '' && isFinite(h.pozice));
+    };
+var max = 1;
+    w.historie.forEach(function (h) {
+      if (meritelny(h) && h.pozice > max) max = h.pozice;
+    });
+    if (isFinite(Number(w.cil)) && Number(w.cil) > max) max = Number(w.cil);
+    w.historie.forEach(function (h) {
+      if (meritelny(h) && h.pozice > max) max = h.pozice;
+    });
+var hodnoty = w.historie.map(function (h) {
+      return meritelny(h) ? (max + 1 - h.pozice) : null;
+    });
+    var popisky = w.historie.map(function (h) {
+      return (h && h.den) ? D.datumKratce(h.den) : '';
+    });
+    var maCilJ = isFinite(Number(w.cil)) && Number(w.cil) >= 1;
+var naPozici = function (x) { return 'position ' + Math.round(max + 1 - x); };
+var radky = w.historie.map(function (h, i) {
+      return {
+        popis: (h && h.den) ? D.datumKratce(h.den) : 'Measurement ' + (i + 1),
+        hodnota: meritelny(h) ? naPozici(max + 1 - h.pozice) : 'No data'
+      };
+    });
+    return {
+      hodnoty: hodnoty,
+      popisky: popisky,
+      sirka: 120,
+      pas: 32,
+      cil: maCilJ ? max + 1 - Number(w.cil) : null,
+      cilPopis: maCilJ ? 'Goal rank ' + Number(w.cil) : 'No goal set',
+      strop: max,
+      format: naPozici,
+      popis: 'Rank history, lower is better',
+      jednotka: '',
+souhrn: D.kusy(w.historie.length, 'measurement') + ' from ' + radky[0].popis +
+        ' to ' + radky[radky.length - 1].popis,
+      tabulka: radky,
+      nadpisTabulky: 'Rank history'
+    };
   }
 function seoZmenaSlova(w) {
     var h = Array.isArray(w.historie) ? w.historie.filter(function (x) { return x && Number(x.pozice) > 0; }) : [];
@@ -64750,7 +64811,7 @@ var trend = zmena === null ? 'First manual measurement' : (zmena > 0 ? 'Up ' + z
         : '<span class="q-chip mala">No goal yet</span>') + '</div>' +
       '<div class="seo-rank-cisla"><strong class="title tab">' + esc(String(w.pozice)) + '</strong>' +
       '<span class="pod">' + esc(trend) + '</span>' +
-      (historie.length > 1 ? '<span class="seo-jiskra" data-seo-id="' + esc(w.id) + '"></span>' : '<span class="pod">Add another measurement for a trend.</span>') + '</div>' +
+(historie.length > 1 ? '<div style="flex:0 0 100%"><span class="seo-jiskra" data-seo-id="' + esc(w.id) + '"></span></div>' : '<span class="pod">Add another measurement for a trend.</span>') + '</div>' +
       '<div class="seo-rank-pata"><span class="pod">' + esc(w.den ? 'Manual entry ' + D.datumKratce(w.den) : 'No measurement date') +
       (zamer ? ' · intent ' + esc(zamer) : ' · intent not set') + '</span>' +
       '<button class="q-btn tichy" type="button" data-akce="seoZmerSlovo" data-id="' + esc(w.id) + '">Update rank</button>' +
@@ -67321,7 +67382,7 @@ return '<article class="q-zprava q-karta"><div class="q-karta-telo">' +
           ' target="_blank" rel="noopener noreferrer"' +
           ' data-napoveda="Open the thread in LAutomation"' +
           ' aria-label="Open ' + esc(jmeno) + '">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">' +
           '<path d="M7 17 17 7M9 7h8v8"/></svg></a>'
         : '') +
       '</header>' +
@@ -69867,7 +69928,8 @@ prechod: function (stary, novy) {
   var P = window.Etalon.pohyb || STUJ;
   var Z = window.Etalon.zvuk || TICHO;
 var DOMOV = 'prehled';
-var pohledy = {};
+var vracenaPoloha = null;
+  var pohledy = {};
   var historie = [];
   var aktualni = null;
   var predchoziModul = null;
@@ -70366,11 +70428,18 @@ function hloubka(jmeno) {
     if (jmeno === DOMOV || jmeno === 'nabidka') return 0;
     return jeModul(jmeno) ? 0 : 1;
   }
+function scrollStagu(el) {
+    var s = el && el.querySelector('.stage');
+    return s ? s.scrollTop : 0;
+  }
 var VSTUP_OKNO = 520;   
   var vstupKdy = 0;
   var vstupDorovnano = true;
 window.Etalon.plochy = window.Etalon.plochy || {};
 function jdi(jmeno, id, zpet) {
+if (jmeno === 'klient') jmeno = 'klient-plus';
+var obnovit = vracenaPoloha;
+    vracenaPoloha = null;
     var plocha = window.Etalon.plochy[jmeno];
     if (plocha && !pohledy[jmeno]) { plocha(id); return; }
     var cil = pohledy[jmeno];
@@ -70394,7 +70463,7 @@ var stary = aktualni ? pohledy[aktualni] : null;
 var kotouc = 0;
     if (aktualni) {
       if (jeModul(aktualni) && aktualni !== jmeno) predchoziModul = aktualni;
-      if (!zpet) historie.push({ v: aktualni, a: arg });
+if (!zpet) historie.push({ v: aktualni, a: zArg, s: scrollStagu(stary) });
       if (jmeno === 'nabidka' && aktualni !== 'nabidka') kotouc = 1;
       else if (aktualni === 'nabidka' && jmeno !== 'nabidka') kotouc = -1;
     }
@@ -70421,7 +70490,10 @@ stehujTitulek(stary, cil, dozadu, zPohledu, zArg);
     if (meniMenu) bokZastavka(cil.querySelector('.dock'));
     else slotyPrepni(cil, stary);
     hranyPohledu(cil);
-Plynule.zapni(cil);
+if (obnovit !== null) {
+      cil.querySelectorAll('.stage').forEach(function (s) { s.scrollTop = obnovit; });
+    }
+    Plynule.zapni(cil);
 if (klavesnice && zBoku >= 0) zaostriBok(zBoku);
     else if (klavesnice) usadZaostreni(cil, dozadu, zPohledu, zArg);
 try { location.hash = jmeno + (arg ? ':' + arg : ''); } catch (e) {}
@@ -70488,9 +70560,9 @@ function navesRodiny(el) {
     if (typeof P.hlidejSmycky === 'function') P.hlidejSmycky(el);
 requestAnimationFrame(function () { prekresliPretekleKresby(); });
   }
-function zpet() {
+function zpetView() {
     var kam = historie.pop();
-    if (kam) jdi(kam.v, kam.a, true);
+    if (kam) { vracenaPoloha = kam.s || 0; jdi(kam.v, kam.a, true); }
     else jdi(DOMOV, null, true);
   }
 function prekresli() {
@@ -70599,7 +70671,7 @@ function dialog(nadpis, vyzva, hotovo) {
     var telo = plachta(nadpis,
       '<textarea class="psaci" rows="3" aria-labelledby="plocha-nadpis" placeholder="' + vyzva + '"></textarea>' +
       '<div class="center mt3"><button class="pill solid" data-ok>Save</button></div>' +
-      '<div class="center mt2"><button class="pill ghost" data-zrus>Back</button></div>');
+'<div class="center mt2"><button class="pill ghost" data-zrus>Cancel</button></div>');
     if (!telo) return;
     var pole = telo.querySelector('textarea');
     setTimeout(function () { pole.focus(); }, 280);
@@ -70614,11 +70686,15 @@ function dialog(nadpis, vyzva, hotovo) {
     });
   }
 function vyber(nadpis, polozky, hotovo) {
-    var telo = plachta(nadpis, '<div class="list"></div>');
+    var telo = plachta(nadpis,
+      '<div class="list"></div>' +
+'<div class="center mt2"><button class="pill ghost" data-zrus>Cancel</button></div>');
     if (!telo) return;
     var seznam = telo.querySelector('.list');
 seznam.innerHTML = polozky.map(function (p, i) {
-      return '<div class="row" role="button" tabindex="0" data-i="' + i + '"><span class="k">' + esc(p.nadpis) + '</span>' +
+var n = !!(p.zravod || p.ano || p.clear);
+      var nazev = n ? '<span class="pill pozor ghost">' + esc(p.nadpis) + '</span>' : esc(p.nadpis);
+      return '<div class="row" role="button" tabindex="0" data-i="' + i + '"><span class="k">' + nazev + '</span>' +
         (p.pod ? '<span class="v muted">' + esc(p.pod) + '</span>' : '') + '</div>';
     }).join('') || '<div class="txt muted mt2">Nothing to choose from.</div>';
 P.lamely(seznam);
@@ -70629,6 +70705,10 @@ P.lamely(seznam);
       Z.cvak('guma');
       zavriPlochu();
       hotovo(polozky[Number(r.dataset.i)]);
+    });
+    telo.querySelector('[data-zrus]').addEventListener('click', function () {
+      Z.cvak('guma');
+      zavriPlochu();
     });
   }
 function paletaMaPovel() {
@@ -70822,14 +70902,14 @@ function spustZapis() {
     if (nahravani.vlna) nahravani.vlna.start(D.db.nastaveni.mikrofon === true);
   }
 function ukonciZapis() {
-    if (!nahravani) { if (aktualni === 'zapis') zpet(); return; }
+    if (!nahravani) { if (aktualni === 'zapis') zpetView(); return; }
     var vterin = Math.round((Date.now() - nahravani.od) / 1000);
     if (nahravani.vlna) nahravani.vlna.stop();
     var med = pohledy.zapis.querySelector('.medallion');
     if (med) med.classList.remove('nahrava');
     nahravani = null;
 if (vterin < 1) {
-zpet();
+zpetView();
       dialog('Capture', 'What should I remember', function (text) {
         if (!text) return;
         D.novyZapis(text, 'psaní');
@@ -70903,7 +70983,7 @@ if (dozadu && zPohledu === 'nabidka') {
   }
 document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-back]');
-    if (b) { e.preventDefault(); Z.cvak('guma'); zpet(); return; }
+    if (b) { e.preventDefault(); Z.cvak('guma'); zpetView(); return; }
 function kde(el) { return el.closest('.view, #plocha') || document; }
 var u = e.target.closest('.drawer > .uchop');
     if (u) {
@@ -71027,7 +71107,7 @@ if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
       var t = e.target.closest ? e.target.closest(TAHATKA) : null;
       if (t && !jeVlastni(t)) { e.preventDefault(); t.click(); return; }
     }
-if (e.key === 'Escape') { if (plocha && plocha.classList.contains('on')) zavriPlochu(); else zpet(); return; }
+if (e.key === 'Escape') { if (plocha && plocha.classList.contains('on')) zavriPlochu(); else zpetView(); return; }
 if (plocha && plocha.classList.contains('on')) return;
 if (e.key === 'ArrowRight') skoc(1);
     if (e.key === 'ArrowLeft') skoc(-1);
@@ -71759,7 +71839,7 @@ navigator.serviceWorker.register('/sw.js').catch(function (chyba) {
   }
 window.Etalon.app = {
     jdi: jdi,
-    zpet: zpet,
+zpet: zpetView,
     rekni: rekni,
     dialog: dialog,
     vyber: vyber,

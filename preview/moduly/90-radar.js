@@ -1664,44 +1664,77 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function seoJiskryDo(host, slova) {
     var K = window.Etalon.kresba;
     if (!host || !K || typeof K.jiskra !== 'function') return;
-    [].slice.call(host.querySelectorAll('.seo-jiskra')).forEach(function (j, i) {
+    [].slice.call(host.querySelectorAll('.seo-jiskra')).forEach(function (j) {
       var w = slova.find(function (x) { return String(x.id) === j.getAttribute('data-seo-id'); });
-      if (!w || !Array.isArray(w.historie) || w.historie.length < 2) return;
-      // Strop z namerenych pozic, ne z natvrdo dobreho cile.
-      var max = 1;
-      w.historie.forEach(function (h) {
-        if (h && isFinite(h.pozice) && h.pozice > max) max = h.pozice;
-      });
-      if (isFinite(Number(w.cil)) && Number(w.cil) > max) max = Number(w.cil);
-      w.historie.forEach(function (h) {
-        if (h && isFinite(h.pozice) && h.pozice > max) max = h.pozice;
-      });
-      // Invertovana rada: pozice 1 je nejvyssi bod jiskry. Strop je
-      // max + 1, aby pozice 1 nesla po same hrane tahu.
-      var hodnoty = w.historie.map(function (h) {
-        return (h && isFinite(h.pozice)) ? (max + 1 - h.pozice) : null;
-      });
-      var popisky = w.historie.map(function (h) {
-        return (h && h.den) ? D.datumKratce(h.den) : '';
-      });
-      var maCilJ = isFinite(Number(w.cil)) && Number(w.cil) >= 1;
-      K.jiskra(j, {
-        hodnoty: hodnoty,
-        popisky: popisky,
-        sirka: 120,
-        pas: 32,
-        cil: maCilJ ? max + 1 - Number(w.cil) : null,
-        cilPopis: maCilJ ? 'Goal rank ' + Number(w.cil) : 'No goal set',
-        strop: max,
-        format: function (x) {
-          // Zpet na puvodni pozici: jiskra drzi invertovanou osu, ale
-          // bublina mlci o aritmetice a rika pozici.
-          return 'position ' + Math.round(max + 1 - x);
-        },
-        popis: 'Rank history, lower is better',
-        jednotka: ''
-      });
+      var o = w ? seoJiskraVolby(w) : null;
+      if (!o) return;
+      K.jiskra(j, o);
     });
+  }
+
+  /** Možnosti té jiskry z jednoho měřeného slova. Vytaženo z
+      seoJiskryDo, protože je to čistá funkce nad w.historie: kresba chce
+      předmět, ne výpočet, a to má být jedno místo, ne kresba plus
+      bublina plus tabulka. Vrací null, když se kreslit nemá. */
+  function seoJiskraVolby(w) {
+    if (!w || !Array.isArray(w.historie) || w.historie.length < 2) return null;
+    // Chybi-li mereni, nesmi se promknout v nulu. isFinite(null) je true,
+    // takze stary zapis vracel pro prazdnou pozici nejvyshi bod jiskry,
+    // tedy nejlepsi poradi, jaké jde mít, a radek se dival, jako kdyby
+    // se to misto opravdu dostalo. Stejna veta jako u K.cara na bod bez
+    // hodnoty (kresba.js:3473).
+    var meritelny = function (h) {
+      return !!(h && h.pozice !== null && h.pozice !== '' && isFinite(h.pozice));
+    };
+    // Strop z namerenych pozic, ne z natvrdo dobreho cile.
+    var max = 1;
+    w.historie.forEach(function (h) {
+      if (meritelny(h) && h.pozice > max) max = h.pozice;
+    });
+    if (isFinite(Number(w.cil)) && Number(w.cil) > max) max = Number(w.cil);
+    w.historie.forEach(function (h) {
+      if (meritelny(h) && h.pozice > max) max = h.pozice;
+    });
+    // Invertovana rada: pozice 1 je nejvyshi bod jiskry. Strop je
+    // max + 1, aby pozice 1 nesla po same hrane tahu.
+    var hodnoty = w.historie.map(function (h) {
+      return meritelny(h) ? (max + 1 - h.pozice) : null;
+    });
+    var popisky = w.historie.map(function (h) {
+      return (h && h.den) ? D.datumKratce(h.den) : '';
+    });
+    var maCilJ = isFinite(Number(w.cil)) && Number(w.cil) >= 1;
+    // Zpet na puvodni pozici: jiskra drzi invertovanou osu, ale
+    // bublina mlci o aritmetice a rika pozici.
+    var naPozici = function (x) { return 'position ' + Math.round(max + 1 - x); };
+    // Radky datove tabulky. Format vraci celou vetu ("position 12") a to
+    // je HODNOTA, ne popis radku; popis musi radek cist jako vetu, takze
+    // ho nese den mereni. Chybi-li mereni, radek rika No data, stejne
+    // jako K.cara na bod bez hodnoty (kresba.js:3476).
+    var radky = w.historie.map(function (h, i) {
+      return {
+        popis: (h && h.den) ? D.datumKratce(h.den) : 'Measurement ' + (i + 1),
+        hodnota: meritelny(h) ? naPozici(max + 1 - h.pozice) : 'No data'
+      };
+    });
+    return {
+      hodnoty: hodnoty,
+      popisky: popisky,
+      sirka: 120,
+      pas: 32,
+      cil: maCilJ ? max + 1 - Number(w.cil) : null,
+      cilPopis: maCilJ ? 'Goal rank ' + Number(w.cil) : 'No goal set',
+      strop: max,
+      format: naPozici,
+      popis: 'Rank history, lower is better',
+      jednotka: '',
+      // Souhrn nese rozpeti mereni, ne dnesni cislo: to uz nese velke
+      // cislo v karte vedle jiskry a v popisu by se jen opakovalo.
+      souhrn: D.kusy(w.historie.length, 'measurement') + ' from ' + radky[0].popis +
+        ' to ' + radky[radky.length - 1].popis,
+      tabulka: radky,
+      nadpisTabulky: 'Rank history'
+    };
   }
 
   /** Poradi slov podle zhorseni. Propad prvni, pak bez trendu a stejne,
@@ -1730,7 +1763,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         : '<span class="q-chip mala">No goal yet</span>') + '</div>' +
       '<div class="seo-rank-cisla"><strong class="title tab">' + esc(String(w.pozice)) + '</strong>' +
       '<span class="pod">' + esc(trend) + '</span>' +
-      (historie.length > 1 ? '<span class="seo-jiskra" data-seo-id="' + esc(w.id) + '"></span>' : '<span class="pod">Add another measurement for a trend.</span>') + '</div>' +
+      /* Jiskra na vlastni radku. Datova tabulka, kterou kresba postavi
+         vedle hostitele (05-graf.js:744), by jinak padla do flexovoho
+         radku .seo-rank-cisla jako dalsi polozka a zvedla jeho vysku.
+         Tento obal ji nese, takze obe jsou v bloku na plnou sirku radku.
+         Bez triedy zamerne: pravidlo pro tenhle obal by patrilo
+         26-radar.html, kde .seo-rank-cisla stoji, a tady by byla
+         druha kopie. */
+      (historie.length > 1 ? '<div style="flex:0 0 100%"><span class="seo-jiskra" data-seo-id="' + esc(w.id) + '"></span></div>' : '<span class="pod">Add another measurement for a trend.</span>') + '</div>' +
       '<div class="seo-rank-pata"><span class="pod">' + esc(w.den ? 'Manual entry ' + D.datumKratce(w.den) : 'No measurement date') +
       (zamer ? ' · intent ' + esc(zamer) : ' · intent not set') + '</span>' +
       '<button class="q-btn tichy" type="button" data-akce="seoZmerSlovo" data-id="' + esc(w.id) + '">Update rank</button>' +

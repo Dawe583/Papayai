@@ -276,7 +276,10 @@ function measure(rodiny24) {
       if (variant === 'web') await page.locator('.view.on [data-akce="poloha"][data-id="web"]').click();
       if (view === 'radar' && !variant) await page.locator('.view.on [data-akce="poloha"][data-id="zvenku"]').click();
       await page.waitForTimeout(500);
-      assert.strictEqual(await page.locator('.view.on').getAttribute('data-view'), view, 'Navigace nedosla na pozadovanou obrazovku: ' + current);
+      // ALIAS DETAILU (app.js:1163): 'klient' se na hranici navigaci prelozi
+      // na 'klient-plus', takze cekany data-view je alias, ne jmeno pohledu.
+      const ocekavany = view === 'klient' ? 'klient-plus' : view;
+      assert.strictEqual(await page.locator('.view.on').getAttribute('data-view'), ocekavany, 'Navigace nedosla na pozadovanou obrazovku: ' + current);
       const measurements = await page.evaluate(measure, RODINY_BEZ_VYJIMKY_24);
       assert(!measurements.error, current + ': ' + measurements.error);
       assert(measurements.bodyClasses.includes('liquid'), 'Sklo se behem auditu vypnulo');

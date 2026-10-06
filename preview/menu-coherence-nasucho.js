@@ -6,7 +6,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { bezSite } = require('./sit.js');
-const root = path.join(__dirname, '..');
+// Kořen stavby, stejně jako v preview/build.py a v preview/projdi.js: bez
+// PAPAYAI_OUT brána měřila vždy jen kořenové index.html.
+const root = process.env.PAPAYAI_OUT || path.join(__dirname, '..');
 (async () => {
   const browser = await chromium.launch({ headless: true });
   const results = [];
@@ -64,7 +66,7 @@ const root = path.join(__dirname, '..');
           };
         });
         const tag = width + '/' + skin;
-        assert.equal(data.rows.length, 16, tag + ': all routes and Voice capture');
+        assert.equal(data.rows.length, 21, tag + ': all current routes, including Voice capture');
         assert.notEqual(data.gridShadow, 'none', tag + ': menu destinations share one neumorphic surface');
         assert.equal(data.headingShadow, 'none', tag + ': heading must not have an embossed duplicate');
         if (width < 900) {
@@ -86,7 +88,7 @@ const root = path.join(__dirname, '..');
         }
         assert(data.main.width <= 1080, tag + ': menu must not stretch across a wide monitor');
         assert(!data.overflow, tag + ': no document overflow');
-        if (width >= 1280) assert(data.dock.height <= 125, tag + ': desktop chrome must stay compact');
+        if (width >= 1280) assert(Math.abs(data.dock.width - 252) <= 1, tag + ': desktop side rail stays 252px wide, measured ' + data.dock.width + 'px');
         if (width === 1024) {
           assert(data.desktopDockItems.every(item => item.font >= 11), tag + ': intermediate navigation labels stay legible');
           assert(data.desktopDockItems.every(item => item.icon.width >= 20 && item.icon.height >= 20), tag + ': intermediate navigation icons stay legible');

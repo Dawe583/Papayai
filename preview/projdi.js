@@ -22,9 +22,10 @@
      prázdná     táž appka, ale v NEDOTČENÉM okně. Hlavní průchod si po
                  sobě nechává přepnutá nastavení, uložený token a jiné
                  stopy úkonů, takže "jak to vypadá první den" se dá
-                 změřit jedině tady. Projde všechny pohledy, které appka
-                 doopravdy má (hlavní průchod jich zná jen 27), zavolá
-                 každý výpočet bez argumentu a hledá dělení nulou
+                  změřit jedině tady. Projde všech 40 DOM pohledů:
+                  39 registrovaných a statický index náhledu. Datový
+                  průchod ověřuje všech 39 registrací, volá každý výpočet
+                  bez argumentu a hledá dělení nulou
                  a čtení z prázdného pole; nakonec zkouší prázdné stavy
                  CRM vlny 18 (Home, poloha Today, deník na kartě).
 
@@ -78,25 +79,34 @@ const { ELEVACE, STROP_MIMO, ZMER_ELEVACE } = require('./elevace');
 const root = process.env.PAPAYAI_OUT
   ? path.resolve(process.env.PAPAYAI_OUT)
   : path.resolve(__dirname, '..');
+/* Kořen repozitáře, oproti `root` vždy bez ohledu na PAPAYAI_OUT.
+   Slouží jen jako náhradní zdroj pro soubory, které se do postranního
+   sestavení nekopírují: seo-public.json je v repozitáři sledovaný soubor
+   a sw.js se píše jen pro kořenové sestavení (preview/build.py:2209). */
+const KOREN_REPO = path.resolve(__dirname, '..');
 const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
 const skin = process.argv[2] === 'noc' ? 'skin-noc' : 'skin-den';
 const jen = process.argv[3] || null;
 
 const ADRESA = 'file://' + path.join(root, 'index.html');
 
-/* Sloučení obrazovek na jedenáct, první dávka (docs/16-backlog.md,
-   položka 12): odešlo pět jmen. 'panel' zanikl a domovem je 'kasa',
-   'revize' je oddíl na desce Runwaye, a 'kasa-rok', 'faktura'
-   a 'scenarios' jsou vysunuté plochy, ne pohledy: nemají .view, tak by
-   je obchůzka marně hledala. Cesty na ně se zkoušejí zvlášť, viz úkon
-   "vysunuté plochy Cash a Runwaye se otevřou a zavřou" níž. */
+/* Přesná sada 39 registrovaných ID z OBRAZOVKY v build.py. Drží se
+   napevno, aby se registrace a hlavní datový průchod nerozjely potichu.
+   Tři živé vysunuté plochy nemají .view a zkoušejí se samostatně níže. */
 const POHLEDY = [
-  'uvod', 'prehled', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
-  'kasa', 'zapis', 'hromadka',
-  'hledani', 'klienti', 'klient', 'nabidky', 'sliby', 'terminy',
-  'radar', 'outreach', 'board', 'report', 'ukony', 'github', 'pripojeni',
-  'prihlaseni', 'data', 'nastaveni', 'rejstrik'
+  'uvod', 'prehled', 'nabidka', 'zakazky', 'zakazka',
+  'nova', 'vyhled', 'kasa', 'zapis', 'hromadka',
+  'hledani', 'klienti', 'nabidky', 'sliby', 'terminy',
+  'kalendar', 'seo', 'radar', 'outreach', 'automation-leads',
+  'automation-sends', 'automation-accounts', 'automation-replies', 'automation', 'board',
+  'report', 'ukony', 'github', 'pripojeni', 'prihlaseni',
+  'data', 'nastaveni', 'soukromi', 'cashflow', 'pipeline',
+  'klient-plus', 'provoz', 'dokumenty', 'ridic'
 ];
+
+/* build.py přidává 40. DOM pohled jako statický index náhledu. Není to
+   registrovaná obrazovka ani součást datového průchodu. */
+const POHLEDY_NAVIC = ['rejstrik'];
 
 // Klíč úložiště a číslo verze se čtou ze zdroje data.js, neopisují se.
 // Kdyby se klíč přejmenoval, nasazení by tiše minulo cíl a průchod by
@@ -960,10 +970,23 @@ function malyServer(tymJson, seo) {
     if (cesta === '/seo-public.json') seo.verejnych++;
     const soubor = path.normalize(path.join(root, cesta === '/' ? 'index.html' : '.' + cesta));
     if (!soubor.startsWith(root + path.sep)) { res.writeHead(403); res.end(); return; }
+    // Náhradní zdroj: postranní sestavení v PAPAYAI_OUT neobsahuje
+    // seo-public.json (sledovaný soubor v kořeni repozitáře) ani sw.js
+    // (preview/build.py píše obsluhu jen pro kořenové sestavení). Bez té
+    // náhrady skončilo refresh() v preview/seo-public-feed.js na stavu
+    // 'error' a dva kroky seo-cteni selhaly: na kořeni brána končí 0,
+    // s PAPAYAI_OUT mimo repozitář 1 přesně na těch dvou (měřeno
+    // 4. října 2026). Chybějící soubor ve skutečnosti zůstává 404,
+    // protože padáme jen o půl kroku níž.
     fs.readFile(soubor, (e, data) => {
-      if (e) { res.writeHead(404); res.end(); return; }
-      res.writeHead(200, { 'Content-Type': TYPY[path.extname(soubor)] || 'application/octet-stream' });
-      res.end(data);
+      if (!e) { res.writeHead(200, { 'Content-Type': TYPY[path.extname(soubor)] || 'application/octet-stream' }); res.end(data); return; }
+      const zaloha = path.normalize(path.join(KOREN_REPO, cesta === '/' ? 'index.html' : '.' + cesta));
+      if (!zaloha.startsWith(KOREN_REPO + path.sep)) { res.writeHead(404); res.end(); return; }
+      fs.readFile(zaloha, (e2, data2) => {
+        if (e2) { res.writeHead(404); res.end(); return; }
+        res.writeHead(200, { 'Content-Type': TYPY[path.extname(zaloha)] || 'application/octet-stream' });
+        res.end(data2);
+      });
     });
   });
 }
@@ -1293,12 +1316,17 @@ async function githubNadDaty(b, chyby, ukony) {
       const nula = [...bunky].filter(r => r.classList.contains('u0')).length;
       const prazdnych = s.pocty.filter(n => n === 0).length;
       if (nula !== prazdnych) return '!buněk u0 ' + nula + ', nul v poli ' + prazdnych;
-      // PLNOU TUŠ u4 TU DO 3. ZÁŘÍ ŽÁDALA VLASTNÍ ŘÁDKA a odešla se
-      // zkušebními daty. Stupnice sytosti má pět stupňů a rozezná se
-      // jedině nad různě velkými dny; strukturální data mají všechny
-      // pracovní dny stejné, takže by čekat na u4 znamenalo čekat na
-      // rozptyl, který v bráně být nesmí. Zůstávají dva stupně, nula
-      // a nenula, a ty se poznají o řádek výš.
+      // Pět místních hodnot ověří všech pět tříd bez změny strukturálního fixture.
+      const zkusebniHost = document.createElement('div');
+      zkusebniHost.innerHTML = window.Etalon.mrizka.svg({
+        pocty: [0, 1, 2, 3, 4], od: '2026-10-04', zdroj: 'repo', celkem: 10
+      }, [1, 2, 3, 4]);
+      const zkusebniBunky = [...zkusebniHost.querySelectorAll('rect')];
+      const zkusebniTridy = new Set(zkusebniBunky.map(r => r.getAttribute('class')));
+      const chybiStupne = [0, 1, 2, 3, 4].filter(u => !zkusebniTridy.has('u' + u));
+      if (zkusebniBunky.length !== 5 || chybiStupne.length) {
+        return '!syntetická mřížka neobsahuje všech 5 stupňů: ' + [...zkusebniTridy].join(', ');
+      }
       // Popisky měsíců se nesmí vysypat za pravý okraj mřížky.
       const sirka = svg.viewBox.baseVal.width;
       const ven = [...svg.querySelectorAll('text')]
@@ -1732,6 +1760,10 @@ async function prazdnaAppka(b, ukony) {
 
   const nezname = pohledy.filter(v => POHLEDY.indexOf(v) < 0);
   const zmizele = POHLEDY.filter(v => pohledy.indexOf(v) < 0);
+  const neznameNecekane = nezname.filter(v => POHLEDY_NAVIC.indexOf(v) < 0);
+  if (zmizele.length) potize.push('registrované pohledy chybí v DOM: ' + zmizele.join(', '));
+  if (neznameNecekane.length) potize.push('neočekávané pohledy v DOM: ' + neznameNecekane.join(', '));
+  if (new Set(pohledy).size !== pohledy.length) potize.push('v DOM jsou duplicitní pohledy');
 
   for (const v of pohledy) {
     await p.evaluate(v => window.Etalon.app.jdi(v), v);
@@ -1894,7 +1926,7 @@ async function prazdnaAppka(b, ukony) {
     const D = window.Etalon.data;
     return {
       zakazka: (D.zive()[0] || D.db.zakazky[0] || {}).id || null,
-      klient: (D.db.klienti[0] || {}).id || null
+      'klient-plus': (D.db.klienti[0] || {}).id || null
     };
   });
 
@@ -2025,7 +2057,9 @@ async function prazdnaAppka(b, ukony) {
     const kSobe = async () => (typeof argument === 'function' ? await argument() : argument);
     const sebrano = [];
     for (const v of pohledy) {
-      await p.evaluate(x => window.Etalon.app.jdi(x), v);
+      // Dva detailní pohledy potřebují živé ID, jinak obchůzka změří prázdno.
+      const id = ARG[v] || null;
+      await p.evaluate(([x, id]) => window.Etalon.app.jdi(x, id), [v, id]);
       await p.waitForTimeout(320);
       // Příchod pod ohybem dojet, ne se ho dohadovat. P.najezd nasazuje
       // třídu .ceka dětem pod 90 procenty výšky plochy a drží je na
@@ -3068,8 +3102,7 @@ async function prazdnaAppka(b, ukony) {
       for (const jaky of ['skin-den', 'skin-noc']) {
         await p.evaluate(x => { document.body.className = 'app ' + x + ' liquid'; }, jaky);
         await p.waitForTimeout(320);
-        const sebrano = await obejdi(POHLEDY.filter(v => v !== 'rejstrik'),
-          PLOCHE_MERENI, kSnimku);
+        const sebrano = await obejdi(POHLEDY, PLOCHE_MERENI, kSnimku);
         sebrano.forEach(o => {
           if (o.nalezy.zrno !== 'none') zrno = o.nalezy.zrno;
           o.nalezy.nalezy.forEach(n => {
@@ -3251,8 +3284,7 @@ async function prazdnaAppka(b, ukony) {
     const potize = [];
     const videno = {};
     let nejmensi = 999, kusu = 0;
-    const sebrano = await obejdi(POHLEDY.filter(v => v !== 'rejstrik'),
-      DOTYKOVE_MERENI, DOTYKOVE_CILE);
+    const sebrano = await obejdi(POHLEDY, DOTYKOVE_MERENI, DOTYKOVE_CILE);
     sebrano.forEach(o => o.nalezy.forEach(n => {
       kusu++;
       videno[n.jmeno] = (videno[n.jmeno] || 0) + 1;
@@ -3332,9 +3364,10 @@ async function prazdnaAppka(b, ukony) {
      znamenalo trvat na tom, aby appka o svém obzoru lhala. Zkouší se
      proto oba poctivé stavy: výzva odejde, deska se překreslí, a podle
      dohledu na ní stojí číslo s datem, nebo slovo. */
-  await zkus('vyplněný zůstatek přepočítá Runway hned', () => {
+  await zkus('vyplněný zůstatek přepočítá Runway hned', async () => {
     const D = window.Etalon.data;
     const A = window.Etalon.app;
+    const pockej = () => new Promise(r => setTimeout(r, 220));
     D.nastav('zustatek', 0);
     A.jdi('nastaveni');
     const nast = document.querySelector('.view[data-view="nastaveni"]');
@@ -3345,6 +3378,33 @@ async function prazdnaAppka(b, ukony) {
     A.jdi('vyhled');
     const el = document.querySelector('.view[data-view="vyhled"]');
     const q = k => el.querySelector('[data-p="' + k + '"]');
+    if (!q('vyzva').hidden || q('runway').hidden) return false;
+
+    // Změna zdroje při aktivním pohledu musí překreslit i stav bez zůstatku.
+    D.nastav('zustatek', 0);
+    await pockej();
+    if (q('vyzva').hidden || !q('runway').hidden) return false;
+    D.nastav('zustatek', 180000);
+    await pockej();
+    if (!q('vyzva').hidden || q('runway').hidden) return false;
+
+    // Odvozený zůstatek pokryje součet všech dvanácti odtoků, takže simulace
+    // musí poctivě ukázat přesah, ne vymyšlený počet týdnů.
+    const odtokNaObzor = D.vyhled().mesice.reduce((s, m) => s + m.odtok, 0);
+    D.nastav('zustatek', odtokNaObzor + 1);
+    await pockej();
+    const presObzor = D.vyhled();
+    if (!presObzor.maZustatek || presObzor.runwayTydnu !== null) {
+      throw new Error('zůstatek přes celý obzor nevytvořil stav přes rok');
+    }
+    if (!q('cislo').hidden || q('prekrok').hidden || q('runway').hidden) {
+      throw new Error('Runway při přesahu obzoru nezobrazuje čestný stav');
+    }
+    if (/\d+\s*weeks?/i.test(q('runway').innerText)) {
+      throw new Error('stav přes rok tvrdí počet týdnů');
+    }
+    D.nastav('zustatek', 180000);
+    await pockej();
     if (!q('vyzva').hidden || q('runway').hidden) return false;
 
     // Jeden ze dvou stavů, nikdy oba a nikdy žádný.
@@ -3473,27 +3533,64 @@ async function prazdnaAppka(b, ukony) {
      trvat na tom, aby si brána naladila příjem. Zkouší se proto, že se
      odtok liší a že runway je na obou stranách poctivá: číslo, nebo
      null, nikdy nula. */
-  await zkus('daňový režim změní odtok i runway', () => {
+  await zkus('daňový režim změní odtok i runway', async () => {
     const D = window.Etalon.data;
+    const A = window.Etalon.app;
     const byl = D.db.nastaveni.danovyRezim;
     const bylZustatek = D.db.nastaveni.zustatek;
+    const pockej = () => new Promise(r => setTimeout(r, 220));
     const snap = () => {
       const v = D.vyhled();
       return { odtok: v.odtok.celkem, dnu: v.runwayDnu, kdy: v.doKdy && v.doKdy.getTime() };
     };
 
-    D.nastav('danovyRezim', 'pausalni');
-    // Zustatek na sest mesicu odtocu, ne dane. Dana krat sest stacila,
-    // dokud provoz byl drobny; od vlny 18 nese provoz 84 998 Kc mesicne
-    // a dan krat sest (59 904 Kc) nevydrzi ani prvni mesic, takze runway
-    // vyjde 0 dni v obou rezimech a neni co porovnat. Namereno 22. 9. 2026:
-    // zustatek 569 892 Kc, odtok 94 982 na 84 998, runway 184 na 209 dni.
-    D.nastav('zustatek', D.odtok().celkem * 6);
-    const a = snap();
-    D.nastav('danovyRezim', 'zalohy');
-    const b = snap();
-    D.nastav('danovyRezim', byl);
-    D.nastav('zustatek', bylZustatek);
+    A.jdi('nastaveni');
+    const nast = document.querySelector('.view[data-view="nastaveni"]');
+    const pausal = nast.querySelector('[data-akce="rezim"][data-rezim="pausal"]');
+    const zalohy = nast.querySelector('[data-akce="rezim"][data-rezim="zalohy"]');
+    const radekPausal = nast.querySelector('[data-p="radekPausal"]');
+    const radekRezerva = nast.querySelector('[data-p="radekRezerva"]');
+    if (!pausal || !zalohy || !radekPausal || !radekRezerva) {
+      throw new Error('nastavení nemá obě volby daňového režimu');
+    }
+
+    let a, b;
+    try {
+      if (D.db.nastaveni.danovyRezim === 'pausalni') {
+        zalohy.click();
+        await pockej();
+      }
+      if (D.db.nastaveni.danovyRezim !== 'zalohy' ||
+          pausal.getAttribute('aria-checked') !== 'false' ||
+          zalohy.getAttribute('aria-checked') !== 'true' ||
+          radekRezerva.hidden || !radekPausal.hidden) {
+        throw new Error('volba záloh neaktualizuje radio ani pole');
+      }
+
+      pausal.click();
+      await pockej();
+      if (D.db.nastaveni.danovyRezim !== 'pausalni' ||
+          pausal.getAttribute('aria-checked') !== 'true' ||
+          zalohy.getAttribute('aria-checked') !== 'false' ||
+          radekPausal.hidden || !radekRezerva.hidden) {
+        throw new Error('volba paušálu neaktualizuje radio ani pole');
+      }
+
+      // Zůstatek na šest měsíců odtoku: oba režimy zůstanou v měřeném obzoru.
+      D.nastav('zustatek', D.odtok().celkem * 6);
+      a = snap();
+      zalohy.click();
+      await pockej();
+      if (D.db.nastaveni.danovyRezim !== 'zalohy' ||
+          zalohy.getAttribute('aria-checked') !== 'true' ||
+          radekRezerva.hidden || !radekPausal.hidden) {
+        throw new Error('volba záloh po výpočtu nepřepnula nastavení');
+      }
+      b = snap();
+    } finally {
+      D.nastav('danovyRezim', byl);
+      D.nastav('zustatek', bylZustatek);
+    }
 
     if (!(a.odtok > 0)) return false;
     if (a.odtok === b.odtok) return false;
@@ -3503,7 +3600,7 @@ async function prazdnaAppka(b, ukony) {
     // "do roka peníze nedojdou", nula dnů by byla lež.
     if (b.odtok === 0 && b.dnu !== null) return false;
     if (b.dnu !== null && (b.dnu === a.dnu || b.kdy === a.kdy)) return false;
-    return 'odtok ' + a.odtok + ' na ' + b.odtok + ', runway ' + a.dnu +
+    return 'tax radio, odtok ' + a.odtok + ' na ' + b.odtok + ', runway ' + a.dnu +
       ' dní na ' + (b.dnu === null ? 'přes rok' : b.dnu + ' dní');
   });
 
@@ -3543,7 +3640,7 @@ async function prazdnaAppka(b, ukony) {
     const radky = () => [...el.querySelectorAll('[data-akce="nalez"]')].filter(vidi);
 
     const hlavicka = q('auditPocet');
-    if (!hlavicka) return false;
+    if (!hlavicka) throw new Error('chybí hlavička auditu');
     const napis = hlavicka.textContent.replace(/\s+/g, ' ').trim();
     const pred = D.nalezy();
 
@@ -3551,47 +3648,75 @@ async function prazdnaAppka(b, ukony) {
       // Prázdno je stav, ne chyba: mizí celý obsazený stav i s hlavním
       // číslem, protože nula by tvrdila, že se nic neztrácí, a appka ví
       // jen to, že nenašla vzorec.
-      if (vidi(q('auditNalezeno'))) return false;
-      if (!vidi(q('auditPrazdno'))) return false;
+      if (vidi(q('auditNalezeno'))) throw new Error('prázdný stav stále ukazuje nálezy');
+      if (!vidi(q('auditPrazdno'))) throw new Error('prázdný stav není vidět');
       // Tři čísla pod čarou stojí v jiné dráze než seznam, takže je
       // schování obsazeného stavu samo nezakryje.
-      if (vidi(q('auditPodCarou'))) return false;
-      if (radky().length) return false;
-      if (/\d|NaN|undefined/.test(napis)) return false;
+      if (vidi(q('auditPodCarou'))) throw new Error('statistiky zůstaly viditelné bez nálezů');
+      if (radky().length) throw new Error('prázdný stav má viditelné řádky');
+      if (/\d|NaN|undefined/.test(napis)) throw new Error('hlavička prázdného stavu obsahuje číslo');
       return 'bez nálezů, hlavička "' + napis + '", pod čarou nic';
     }
 
     const rada = radky();
-    if (rada.length !== pred.length) return false;
+    if (rada.length !== pred.length) throw new Error('počet viditelných řádků nesedí s nálezy');
     const id = rada[0].dataset.id;
     rada[0].click();
     await pockej();
 
     const plachta = document.querySelector('.plocha.on');
-    if (!plachta) return false;
+    if (!plachta) throw new Error('detail nálezu se neotevřel');
     // Jediný vystouplý předmět v celém Auditu je tlačítko akce, a je až
     // tady, o vrstvu výš než seznam.
-    if (plachta.querySelectorAll('.pill').length !== 1) return false;
+    if (plachta.querySelectorAll('.pill').length !== 1) throw new Error('detail nemá právě jedno tlačítko');
     const odloz = plachta.querySelector('[data-akce="odloz"]');
-    if (!odloz) return false;
+    if (!odloz) throw new Error('detail nemá akci odložení');
     odloz.click();
     await pockej();
 
     const po = D.nalezy();
-    if (po.some(n => n.id === id)) return false;
-    if (po.length !== pred.length - 1) return false;
-    if (!D.db.odlozeneNalezy[id]) return false;
+    if (po.some(n => n.id === id)) throw new Error('odložený nález zůstal v seznamu');
+    if (po.length !== pred.length - 1) throw new Error('po odložení nesedí počet nálezů');
+    if (!D.db.odlozeneNalezy[id]) throw new Error('odložení se nezapsalo');
     // Odložený nález se dá pořád otevřít, jinak by odložení nešlo vzít
     // zpátky.
-    if (!D.nalez(id)) return false;
+    if (!D.nalez(id)) throw new Error('odložený nález nelze načíst');
     // Počítají se jen viditelné řádky. Když se odloží poslední nález,
     // schová se celý obsazený stav i s číslem, ale uzly v něm zůstanou
     // ležet, a querySelectorAll o schované nic neví.
-    if (radky().length !== po.length) return false;
+    if (radky().length !== po.length) throw new Error('viditelné řádky po odložení nesedí');
+    // Seznam zamyká 320ms odjezdové animace (80-revize.js:167). Počkat
+    // na její konec, jinak kresli() správně odmítne přepsat odjíždějící řádek.
+    await new Promise(r => setTimeout(r, 400));
 
-    // Uklidit po sobě, ať se s tím nepočítá jinde v průchodu.
-    D.zmen(d => { delete d.odlozeneNalezy[id]; });
-    return napis + ', odloženo ' + id + ', zbylo ' + po.length;
+    // Ověřit i návrat po uplynutí odkladu. Datum se posune jen v paměťové
+    // zkušební databázi, zápis jde přes D.zmen a po testu se záznam smaže.
+    const staryDen = new Date();
+    staryDen.setDate(staryDen.getDate() - 91);
+    const datumOdlozeni = D.den(staryDen);
+    try {
+      D.zmen(d => { d.odlozeneNalezy[id].kdy = datumOdlozeni; });
+      await pockej();
+      const navrat = D.nalezy().find(n => n.id === id);
+      if (!navrat || navrat.odlozeno !== datumOdlozeni) throw new Error('nález se po odkladu nevrátil s datem ' + datumOdlozeni);
+      const radekNavratu = radky().find(r => r.dataset.id === id);
+      if (!radekNavratu) throw new Error('vrácený nález nemá viditelný řádek');
+      radekNavratu.click();
+      await pockej();
+      const plachtaNavratu = document.querySelector('.plocha.on');
+      const textNavratu = plachtaNavratu
+        ? plachtaNavratu.textContent.replace(/\s+/g, ' ').trim()
+        : '';
+      if (!textNavratu.includes('Snoozed ' + D.datum(datumOdlozeni) + ', now back.')) throw new Error('detail nezobrazuje datum odložení: ' + textNavratu);
+      if (!textNavratu.includes('Snooze for 90 days')) throw new Error('vrácený nález ztratil akci odložení');
+      return napis + ', odloženo ' + id + ', znovu otevřeno ' + D.datum(datumOdlozeni);
+    } finally {
+      if (document.querySelector('.plocha.on')) {
+        A.zavriPlochu();
+        await pockej();
+      }
+      D.zmen(d => { delete d.odlozeneNalezy[id]; });
+    }
   });
 
   /* VYSUNUTÉ PLOCHY. Sloučení obrazovek na jedenáct z nich udělalo to,
@@ -3612,28 +3737,22 @@ async function prazdnaAppka(b, ukony) {
      vypíše jako výsledek, je horší než brána, která mlčí, protože se
      čte jako zelená. Pád se proto vyhazuje výjimkou.
 
-     Za druhé se vnitřek plochy PŘESTAL VYNUCOVAT a zůstává jako počet
-     ve zprávě. Co se uvnitř plochy složí, závisí na datech, a ta jsou
-     od 3. září strukturální: kolik dílků má kresba, se nedá tvrdit,
-     aniž by si brána naladila hodnoty. Vynucuje se proto jen to, co na
-     datech nestojí: že se plocha otevře, dostane svou třídu a zase se
-     zavře. */
+     Za druhé se nevynucují počty obsahu závislého na datech. Cash graf
+     může být prázdný a QR pro nulovou částku bez kódu. Vynucují se čtyři
+     stabilní hosty v šablonách a životní cyklus: otevřít, dostat třídu,
+     obsahovat hosty a zavřít. */
   await zkus('vysunuté plochy Cash a Runwaye se otevřou i s vlastním stylem', async () => {
     const A = window.Etalon.app;
     const pockej = () => new Promise(r => setTimeout(r, 260));
     const zprava = [];
 
     const cesty = [
-      // Roční graf Cash není řada dílků .bars .bar, ale kresba: skládá
-      // ho k2.slozena() do svg ve slotu sloupce (20-penize.js). Selektor
-      // na .bars .bar tady stál do 3. září a nemohl najít nic ani nad
-      // daty, jen se to nepoznalo, protože se pád vracel řetězcem, viz
-      // hlavičku.
-      ['kasa-rok', 's-kasa-rok', '[data-p="sloupce"] svg'],
-      ['faktura', 's-faktura', '.qr'],
-      ['scenarios', 's-scenarios', '.pult .paka']
+      // Cash a Faktura drží hosty i tehdy, když data nevyrobí graf či QR.
+      ['kasa-rok', 's-kasa-rok', ['[data-p="sloupce"]']],
+      ['faktura', 's-faktura', ['.qr']],
+      ['scenarios', 's-scenarios', ['.pult', '[data-paka]']]
     ];
-    for (const [jmeno, trida, uvnitr] of cesty) {
+    for (const [jmeno, trida, hosty] of cesty) {
       A.jdi(jmeno);
       await pockej();
       const plocha = document.querySelector('.plocha.on');
@@ -3642,13 +3761,38 @@ async function prazdnaAppka(b, ukony) {
       if (!stage || !stage.classList.contains(trida)) {
         throw new Error('ploše ' + jmeno + ' chybí třída ' + trida);
       }
-      const kus = plocha.querySelectorAll(uvnitr).length;
+      const chybi = hosty.filter(sel => !stage.querySelector(sel));
+      if (chybi.length) throw new Error('plocha ' + jmeno + ' nemá hosty ' + chybi.join(', '));
+      if (jmeno === 'kasa-rok') {
+        // Místní hodnoty 0, 10 a 20 ověří skutečný renderer bez změny dat.
+        const host = stage.querySelector('[data-p="sloupce"]');
+        const sonda = host.cloneNode(false);
+        host.parentElement.appendChild(sonda);
+        try {
+          const K = window.Etalon.kresby;
+          if (!K || typeof K.slozena !== 'function') throw new Error('chybí renderer složené kresby');
+          K.slozena(sonda, { mesice: [
+            { jmeno: 'A', prijem: 0, prumer: 0, odtok: 0 },
+            { jmeno: 'B', prijem: 10, prumer: 5, odtok: 2 },
+            { jmeno: 'C', prijem: 20, prumer: 10, odtok: 4 }
+          ] }, { vyska: 300, jmena: { prijem: 'Income', prumer: 'Average', odtok: 'Burn' },
+               popis: 'Synthetic chart height check', format: String });
+          const vysky = [...sonda.querySelectorAll('.sloupec')]
+            .map(r => Number.parseFloat(r.getAttribute('height')));
+          if (vysky.length !== 3 || !(vysky[0] < vysky[1] && vysky[1] < vysky[2])) {
+            throw new Error('složená kresba nemá tři rostoucí sloupce: ' + vysky.join(', '));
+          }
+          zprava.push('syntetické sloupce ' + vysky.join('/'));
+        } finally {
+          sonda.remove();
+        }
+      }
       // Plachta v plachtě by tu první zahodila, viz app.js. Na žádné
       // z ploch proto nesmí stát cesta, která by druhou otevřela.
       A.zavriPlochu();
       await pockej();
       if (document.querySelector('.plocha.on')) throw new Error('plocha ' + jmeno + ' se nezavřela');
-      zprava.push(jmeno + ' ' + uvnitr + ' ' + kus + 'x');
+      zprava.push(jmeno + ' hosty ' + hosty.join(', '));
     }
     return zprava.join(', ');
   });
@@ -4034,7 +4178,7 @@ async function prazdnaAppka(b, ukony) {
   };
 
   await zkusObchuzkou('zaostření klávesnicí neposune ani bod', async () => {
-    const sebrano = await obejdi(POHLEDY.filter(v => v !== 'rejstrik'), FOKUS_MERENI);
+    const sebrano = await obejdi(POHLEDY, FOKUS_MERENI);
     let kusu = 0, nejvetsi = 0, kde = '', bezObrysu = [];
     sebrano.forEach(o => o.nalezy.forEach(n => {
       kusu++;
@@ -4174,11 +4318,9 @@ async function prazdnaAppka(b, ukony) {
   await b.close();
 
 
-  // Přiznané výjimky. Obojí je výjimka z metafory, ne z pohodlnosti,
-  // a je popsaná v hlavičce příslušného fragmentu.
+  // Jediná přiznaná výjimka z metafory, popsaná v hlavičce fragmentu.
   const VYJIMKY = {
-    klienti: 'krabice s kartami, karty jsou otisky do panelu',
-    rejstrik: 'rozcestník náhledu, 22 řádků se nemá vejít na displej'
+    klienti: 'krabice s kartami, karty jsou otisky do panelu'
   };
 
   const sirka = Math.max(...radky.map(r => r.pohled.length), 14);

@@ -1,0 +1,25 @@
+advisors:
+  - name: Codey
+    model: opencode-zen/space-bunny-free:xhigh
+    tools:
+      - read
+      - security_scan
+      - bash
+      - edit
+      - ast_grep
+      - ast_edit
+      - ask
+      - debug
+      - eval
+      - github
+      - glob
+      - grep
+      - find
+      - lsp
+      - checkpoint
+      - rewind
+      - task
+      - todo
+      - web_search
+      - write
+      - manage_skill

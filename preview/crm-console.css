@@ -43,7 +43,7 @@ body:is(.skin-den,.skin-noc) .crm-panel h3 { font-size: 14px; margin: 24px 0 12p
 body:is(.skin-den,.skin-noc) .crm-panel p { line-height: 1.65; font-size: 13px; }
 body:is(.skin-den,.skin-noc) .crm-section-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
 body:is(.skin-den,.skin-noc) .crm-section-head h2 { margin-bottom: 0; }
-body:is(.skin-den,.skin-noc) .crm-section-head h2 span { font-size: 14px; padding-left: 12px; }
+body:is(.skin-den,.skin-noc) .crm-section-head h2 span { font-size: 14px; padding-left: 12px; line-height: 20px; }
 body:is(.skin-den,.skin-noc) .crm-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: var(--r-l,26px); background: var(--sk-plocha); box-shadow: var(--sk-1) !important; padding: 28px 12px; }
 body:is(.skin-den,.skin-noc) .crm-metrics > div { display: grid; align-content: start; gap: 12px; padding: 0 24px; min-width: 0; }
 body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 1px solid var(--mat-separator); }
@@ -246,6 +246,9 @@ body:is(.skin-den,.skin-noc) .s-pipeline .pipeline-decisions { display: flex; fl
   body:is(.skin-den,.skin-noc) .crm-metrics > div + div { border-left: 0; border-top: 1px solid var(--mat-separator); padding-top: 22px; }
   body:is(.skin-den,.skin-noc) .crm-workspace > aside { grid-template-columns: minmax(0,1fr); }
   body:is(.skin-den,.skin-noc) .crm-toolbar { gap: 10px; }
+  /* SEO na 402: proximita 0,7 (mezera 10px, odsazeni 14px).
+     `--s2` dava 16px; nalez zmizi bez zmeny ostatnich CRM list. */
+  body:is(.skin-den,.skin-noc) .s-seo .crm-toolbar { gap: var(--s2); }
   body:is(.skin-den,.skin-noc) .crm-shell .row { flex-wrap: wrap; }
   body:is(.skin-den,.skin-noc) .crm-search { width: 100%; }
 }

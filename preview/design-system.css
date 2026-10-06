@@ -110,14 +110,28 @@
   /* QUATERNARY SE NEZAVADI. "Avoid using quaternary on top of the thin
      and ultraThin materials, because the contrast is too low"; tyto
      materialy jsou v aktivnim slovniku a maji jen tri kontrastni urovne. */
-  /* Tyto výplně sdílejí obsahové i stavové role: ovládací prvky,
-     vkleslé plochy, grafy a úspěch, varování či chybu. D60 neurčuje
-     samostatné stavové odstíny. Zachovat alfy 0,11, 0,07 a 0,04, dokud
-     rozdělené role neprojdou měřením kontrastu v Chromiu. Konzumenti:
-     `surface.css`, `grafy.css`, `etalon.css` a `knihovna.css`. */
-  --mat-fill-1: rgba(14, 124, 134, 0.11);
-  --mat-fill-2: rgba(14, 124, 134, 0.07);
-  --mat-fill-3: rgba(14, 124, 134, 0.04);
+  /* Obecné výplně zůstávají pro ovládací prvky, vkleslé plochy a grafy.
+     Stavové štítky mají samostatné dvojice lg-success, lg-warning a
+     lg-error, aby jejich význam nesdílel barvu běžného zvýraznění.
+
+     NE ODSTÍN BARVY, ODSTÍN TUŠE, 6. října 2026. Tyto tři hodnoty
+     nesly ještě D55: tyrkys `rgba(14, 124, 134, …)` ve dni a limetku
+     `rgba(111, 208, 140, …)` v noci. D60 barvu nahrazuje a říká, že
+     obecná výplň je materiál, ne odstín, takže je teď odstínem tuše
+     `#22211A` ve dni a `#F5F2E8` v noci. Krytí se drží na třech
+     schodech a jsou tři různé, což brána `material` vyžaduje.
+     Přepočteno přes skládání alfa na skutečnou plochu (0,06 / 0,04 /
+     0,02 ve dni, 0,07 / 0,045 / 0,025 v noci):
+
+       výplň 1  #E8E6DF   tuš --mat-label-3 4,76:1  (bylo 4,65:1)
+       výplň 2  #EDEBE4   tuš --mat-label-3 4,98:1  (bylo 4,91:1)
+       výplň 3  #F1EFE8   tuš --mat-label-3 5,16:1  (bylo 5,08:1)
+
+     V noci ink-3 stoupá ze 7,43:1 na 7,85:1. Kontrast tedy neklesl
+     nikde a D55 v tokenové vrstvě už není. */
+  --mat-fill-1: rgba(34, 33, 26, 0.06);
+  --mat-fill-2: rgba(34, 33, 26, 0.04);
+  --mat-fill-3: rgba(34, 33, 26, 0.02);
 
   /* TYPY MATERIÁLU ZŮSTÁVAJÍ NEPRŮHLEDNÉ, 2. října 2026.
 
@@ -138,12 +152,15 @@
   /* Zvyseny kontrast pouziva plny hlavni ink, ne pruhledny text. */
   --lg-text-plny: var(--neu-ink);
 
-  /* Stav. Proc: focus musi byt vzdy videt z klavesnice, ostatni tri nesou
-     vyznam a proto berou tmavejsi stupen s rezervou na kontrast. */
+  /* Stavove dvojice oddeluji vyznam od obecnych vyplni. Schvalene barvy
+     v neu-nasucho.js meri nejmene 7,19:1 ve dne a 7,09:1 v noci. */
   --lg-focus: var(--neu-focus);
-  --lg-success: #0e793c;
-  --lg-warning: #936316;
-  --lg-error: #a2003c;
+  --lg-success: #205a35;
+  --lg-success-fill: #e8f4eb;
+  --lg-warning: #674800;
+  --lg-warning-fill: #fff2d3;
+  --lg-error: #8a2d2d;
+  --lg-error-fill: #fbe9e8;
 
   /* Rozostreni a sytost. Proc: rozostreni z podkladu udela plochu misto
      kresby a sytost vrati barvu, kterou rozostreni sprumeruje do sedi. */
@@ -260,16 +277,14 @@ body.skin-noc {
   --mat-label-2: #d0ccb8;
   --mat-label-3: #bfbba8;
 
-  /* Nocní výplně sdílejí obsahové i stavové role: ovládací prvky,
-     vkleslé plochy, grafy a úspěch, varování či chybu. --mat-fill-3
-     používají chybové stavy a zvýrazněné dlaždice, není tedy nevyužitá
-     výplň pro vypnuté ovládání. D60 neurčuje samostatné stavové odstíny.
-     Zachovat alfy 0,12, 0,07 a 0,02, dokud rozdělené role neprojdou
-     měřením kontrastu v Chromiu. Konzumenti: `surface.css`, `grafy.css`,
-     `etalon.css`, `knihovna.css` a `kokonut.css`. */
-  --mat-fill-1: rgba(111, 208, 140, 0.12);
-  --mat-fill-2: rgba(111, 208, 140, 0.07);
-  --mat-fill-3: rgba(111, 208, 140, 0.02);
+  /* Nocni doplnkove vyplne zustavaji pro ovladani, vklesle plochy a grafy.
+     Stavove stitky pouzivaji oddelene pary lg-success, lg-warning a lg-error.
+     Odstin tuše, ne D55 limetky; viz duvod a mereni u denniho bloku
+     vyše. Skladana plocha vychazi #272622, #21211D a #1D1C18, takze
+     ink-3 stoupa ze 7,43:1 na 7,85:1. */
+  --mat-fill-1: rgba(245, 242, 232, 0.07);
+  --mat-fill-2: rgba(245, 242, 232, 0.045);
+  --mat-fill-3: rgba(245, 242, 232, 0.025);
 
   /* D60 light ink preserves the existing 0.30 alpha; rendered line
      contrast is at least 2.54:1 across the four faces. */
@@ -282,9 +297,12 @@ body.skin-noc {
   --lg-text-plny: var(--neu-ink);
 
   --lg-focus: var(--neu-focus);
-  --lg-success: #a2e9c1;
-  --lg-warning: #fbdba7;
-  --lg-error: #faa0bf;
+  --lg-success: #a7e2b7;
+  --lg-success-fill: #203729;
+  --lg-warning: #f4ca79;
+  --lg-warning-fill: #423415;
+  --lg-error: #f2a1a1;
+  --lg-error-fill: #432020;
 
   /* Noc: stiny zustavaji stejne recepty zebriku jako ve dne, zebrik pro
      sklo nema nocni sadu a presny retezec je podminka shody v brane. */

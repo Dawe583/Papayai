@@ -530,7 +530,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'auditPocet', N.length
         ? D.kusy(N.length, 'finding')
         : 'no findings');
-      if (!N.length) return;
+      if (!N.length) {
+        // Prázdný seznam se musí zapsat i do DOM. Po odjezdu řádku za 320ms
+        // jinak dataset.slozeno drží staré HTML a stejný vrácený nález se nevloží.
+        seznam(q(el, 'auditSeznam'), []);
+        return;
+      }
 
       P.odometr(q(el, 'ztrata'), cislo(s.ztrata));
       // Když ztráta vyjde nula, věta to musí říct rovnou. Velká nula

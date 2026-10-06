@@ -36,12 +36,14 @@ window.Etalon = window.Etalon || {};
      jmen nebylo kam vykreslit ani jednou: ne rendering (`jmeno()`), ani
      popisek v markupu. Zmereno 2. rijna 2026 pres cely repo:
 
-       * `data-ikona="..."` se v repu objevuje jen v
-         `preview/screens/18-klient.html`, 14x, a jmenuje 14 ruznych
-         ikon. Z tech je jedno `x`, ktere uz kresli VYBER, takze
-         dalsich trinact jmen zustalo jen kvuli markupu.
-       * mimo tenhle fragment neni `data-ikona` nikde, ani v
-         `preview/moduly/*.js`.
+      * `data-ikona="..."` se v repu objevuje jen v
+        `preview/screens/18-klient.html`, 14x (radky 376, 467, 515,
+        518, 519, 535, 549, 586, 592, 595, 596, 598, 611 a 626),
+        a jmenuje 13 ruznych ikon: `mail` se opakuje dvakrat
+        (586 a 596). Z tech zadna neni `x`, takze vsech 13 jmen
+        zustalo jen kvuli markupu.
+      * mimo tenhle fragment neni `data-ikona` nikde, ani v
+        `preview/moduly/*.js` (prevereno grepem 6. rijna 2026).
 
      Tech trinact set jmen se nesmazalo, protoze kresba detailu
      klienta si cestu pise primo do markupu a je s CESTY shodna
@@ -60,8 +62,6 @@ window.Etalon = window.Etalon || {};
       '<path d="M3 6h18"/>' +
       '<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
     paperclip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
-    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>' +

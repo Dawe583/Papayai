@@ -2365,6 +2365,9 @@ window.Etalon = window.Etalon || {};
     // Dvojí vyprázdnění nic nestojí, chybějící posunulo všechno pod
     // grafem o 42,8 bodu na každou návštěvu.
     if (!host) return null;
+    // Prázdný stav odstraní i sousední tabulku, aby odčítač nečetl staré hodnoty.
+    var g = G();
+    if (g && typeof g.tabulka === 'function') g.tabulka(host, []);
     host.textContent = '';
     var box = document.createElement('div');
     box.className = 'graf-prazdno-box';
@@ -3458,7 +3461,30 @@ window.Etalon = window.Etalon || {};
       tweenCest(s, stareTela, tela, rady, jeBilance, yNuly);
     }
     host.__telaBodu = tela;
-    pouzijVrstvu(host, s, o);
+    // Dva ze tří živých volání K.cara nemají tabulku; odčítač proto nemůže přečíst konkrétní body.
+    // Řádky bereme ze stejných sérií po kresbě, bez dalšího výpočtu.
+    var vrstva = o;
+    if (!Array.isArray(o.tabulka) || !o.tabulka.length) {
+      var radkyAlternativy = [];
+      rady.forEach(function (rada, indexRady) {
+        rada.hodnoty.forEach(function (hodnota, indexBodu) {
+          var popisekBodu = popisky[indexBodu] || 'Point ' + (indexBodu + 1);
+          var popisekRady = rada.jmeno || 'Series ' + (indexRady + 1);
+          var chybi = hodnota === null || hodnota === undefined || hodnota === '' || !isFinite(Number(hodnota));
+          radkyAlternativy.push({
+            popis: String(popisekRady) + ', ' + String(popisekBodu),
+            hodnota: chybi ? 'No data' : format(hodnota)
+          });
+        });
+      });
+      if (radkyAlternativy.length) {
+        vrstva = zkopirujVolby(o, o.popisky);
+        vrstva.tabulka = radkyAlternativy;
+        vrstva.nadpisTabulky = o.nadpisTabulky ||
+          (o.popis ? o.popis + (o.jednotka ? ' (' + o.jednotka + ')' : '') : 'Chart data');
+      }
+    }
+    pouzijVrstvu(host, s, vrstva);
     return s;
   }
 
@@ -4249,8 +4275,8 @@ window.Etalon = window.Etalon || {};
    * zadne svicky). Bublina funguje na dotyk i mys (jeden .cil),
    * kriz se NEKRESLI: stupnice oblouku neni osa (viz aktualizujKriz).
    *
-   * @param o { hodnota, max: 100, jmeno, format, popis, prazdno,
-   *            stredPopis }
+   * @param o { hodnota, max: 100, jmeno, format, popis, souhrn, jednotka,
+   *            prazdno, stredPopis }
    */
   function merak(host, o) {
     if (!host) return null;
@@ -4263,6 +4289,11 @@ window.Etalon = window.Etalon || {};
     var max = (isFinite(Number(o.max)) && Number(o.max) > 0) ? Number(o.max) : 100;
     var format = (typeof o.format === 'function') ? o.format : cislo;
     var podil = Math.min(1, Math.max(0, hodnota / max));
+    var procenta = Math.round(podil * 100);
+    var vrstva = {};
+    Object.keys(o).forEach(function (klic) { vrstva[klic] = o[klic]; });
+    vrstva.souhrn = [o.souhrn, format(hodnota) + ' of ' + format(max) + ', ' + procenta + '%']
+      .filter(Boolean).join('. ');
 
     var st = getComputedStyle(host);
     function t(jmeno, zaloha) {
@@ -4301,7 +4332,6 @@ window.Etalon = window.Etalon || {};
       atr(oblouk, { d: 'M ' + zac[0] + ' ' + zac[1] + ' A ' + r + ' ' + r + ' 0 ' + velky + ' 1 ' + k1[0] + ' ' + k1[1] });
       skupina.appendChild(oblouk);
     }
-    var procenta = Math.round(podil * 100);
     skupina.setAttribute('data-bublina', (o.jmeno || '') + '\n' +
       format(hodnota) + ' of ' + format(max) + ' · ' + procenta + '%');
     s.appendChild(skupina);
@@ -4337,7 +4367,7 @@ window.Etalon = window.Etalon || {};
     stavCisel(s, 'vsechna');
     ozvi(s);
     pristupny(s);
-    pouzijVrstvu(host, s, o);
+    pouzijVrstvu(host, s, vrstva);
     return s;
   }
 
@@ -4350,7 +4380,7 @@ window.Etalon = window.Etalon || {};
    * Rozmer v bodech (sirka 24, mezera 6, pas 110, zaklad 18), takze
    * shoda.js zustava na nule. Bublina a kriz pres .cil s data-x.
    *
-   * @param o { pasma: [{ popis, pocet }], format, popis, prazdno }
+   * @param o { pasma: [{ popis, pocet }], format, popis, souhrn, prazdno, tabulka, nadpisTabulky }
    */
   function histogram(host, o) {
     if (!host) return null;
@@ -4376,6 +4406,18 @@ window.Etalon = window.Etalon || {};
     var vyskaDat = Math.max(8, pas - zaklad);
     var strop = g.stupnice(pocty, Math.max.apply(null, pocty)).strop;
     var format = (typeof o.format === 'function') ? o.format : cislo;
+    var vrstva = o;
+    if (!Array.isArray(o.tabulka) || !o.tabulka.length) {
+      vrstva = {};
+      Object.keys(o).forEach(function (klic) { vrstva[klic] = o[klic]; });
+      vrstva.tabulka = pasma.map(function (p, i) {
+        return {
+          popis: p && p.popis ? p.popis : 'Range ' + (i + 1),
+          hodnota: pocty[i] === null ? 'No data' : format(pocty[i])
+        };
+      });
+      vrstva.nadpisTabulky = o.nadpisTabulky || o.popis || 'Data';
+    }
     var vlevo = 32;
     var sirkaVse = vlevo + pasma.length * sirka + (pasma.length - 1) * mezera;
     host.classList.add('kresba-roluje');
@@ -4454,7 +4496,7 @@ window.Etalon = window.Etalon || {};
     stavCisel(s, prored(s.querySelectorAll('text.hodnota'), 4));
     ozvi(s);
     pristupny(s);
-    pouzijVrstvu(host, s, o);
+    pouzijVrstvu(host, s, vrstva);
     return s;
   }
 

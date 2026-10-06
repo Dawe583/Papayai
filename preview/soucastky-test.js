@@ -121,6 +121,48 @@ const { chromium } = require('playwright');
       await page.setViewportSize({width,height:900});
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     }
+
+    // TUŠ NA AKCENTOVÉ VÝPLNI NESMÍ BYT NATVRDO BÍLÁ. D60 má v noci
+    // akcent #f1cc59 a bílá na něm měří 1,55:1 (spočteno přes vzorec
+    // relativní luminance, který používá preview/check.js). role "text na
+    // akcentové výplni" má vlastní token, `--akcent-tuz`, a ten je ve dni
+    // #ffffff a v noci #231e0c. Toto je zdrojová kontrola, ne měření
+    // nad pultem: součástka nemusí být v katalogu vystavená právě v té
+    // kůži, a chyba, kterou by pak neviděla, je přesně tato.
+    const plneAkcentove = /background(?:-color)?\s*:\s*var\(\s*--(?:neu-)?akcent\s*\)\s*;/;
+    const bile = /color\s*:\s*(?:#fff\b|#ffffff\b|white\b)/i;
+    const vyplneBezTokenu = [];
+    let projdeBloky = 0;
+    const vrstvy = ['knihovna.css', 'etalon.css', 'kokonut.css', 'surface.css',
+      'console.css', 'crm-console.css', 'grafy.css', 'design-system.css'];
+    const zavrena = (r, o) => (r.match(/\{/g) || []).length - (r.match(/\}/g) || []).length;
+    for (const soubor of vrstvy) {
+      const radky = require('node:fs').readFileSync(path.join(__dirname, soubor), 'utf8').split('\n');
+      let blok = [], hloubka = 0, start = 0;
+      radky.forEach((r, i) => {
+        if (hloubka === 0) {
+          if (!r.includes('{')) return;
+          start = i + 1;
+        }
+        blok.push(r);
+        hloubka += zavrena(r, 0);
+        if (hloubka > 0) return;
+        const b = blok.join('\n');
+        if (plneAkcentove.test(b) && bile.test(b))
+          vyplneBezTokenu.push(soubor + ':' + start + '  ' + blok[0].trim().slice(0, 70));
+        projdeBloky++;
+        blok = []; hloubka = 0;
+      });
+    }
+    // Prazdna kontrola je chyba, ne uspech: bez tohoto by vychozi stav
+    // vypadal stejne jako vysledek. Registry vyplneBezTokenu musi byt
+    // prázdné, ale scanner musi projít skutecne bloky.
+    assert.ok(projdeBloky >= 1000,
+      'Kontrola plnych akcentovych vyplni nesmi projit prazdnou: scanner spocetl jen '
+      + projdeBloky + ' uzavrenych bloku, takze regex nejspis nesedi.');
+    assert.deepEqual(vyplneBezTokenu, [],
+      'Každá plná akcentová výplň bere tuš z --akcent-tuz, protože bílá na nočním '
+      + 'marigoldu měří 1,55:1: ' + vyplneBezTokenu.join(' | '));
     assert.deepEqual(errors, []);
     console.log('Součástky: desetinný číselník a události, FileList a omezení dropu, disabled barvy, zapuštěná dráha, malý dělený volič 44 bodů, přepínač materiálu pultu, 402/1440 prošly.');
   } finally { await browser.close(); }
