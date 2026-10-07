@@ -401,8 +401,8 @@ body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-prima
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
 
-body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):focus-visible,
-body:is(.skin-den,.skin-noc).app .view :is(input,select,textarea,[tabindex]):focus-visible {
+body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):not(.datum .klic):focus-visible,
+body:is(.skin-den,.skin-noc).app .view :is(input,select,textarea,[tabindex]):not(.datum *):focus-visible {
   outline: 3px solid color-mix(in srgb, var(--ui-accent) 78%, transparent);
   outline-offset: 3px;
   z-index: 1;
@@ -436,7 +436,10 @@ body:is(.skin-den,.skin-noc).app .view :is(.q-btn.pozor,[data-destructive]) {
   background: color-mix(in srgb, var(--ui-danger) 7%, var(--ui-panel)) !important;
 }
 
-body:is(.skin-den,.skin-noc).app .view :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea,.q-vstup,.psaci) {
+/* .datum kreslí vstup vnořený do vlastní drážky. Společné pole ho nesmí
+   roztáhnout přes obal: na Settings při 402 px změnilo .rucne z 96 na 119 px
+   a vykreslilo druhý panel přes kalendář. */
+body:is(.skin-den,.skin-noc).app .view :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea,.q-vstup,.psaci):not(.datum *) {
   min-height: var(--ui-control-height);
   width: 100%;
   padding: 10px 13px;
