@@ -30,13 +30,10 @@ were reviewed and applied according to their platform and licensing scope:
   set the content/material hierarchy, accessibility behaviors, navigation,
   search, form, list, and toolbar patterns used by the redesign.
 - [Design Resources](https://developer.apple.com/design/resources/) provide
-  platform kits and official Figma files. The Figma file includes actual
-  components from Apple's iOS and iPadOS 27 and macOS 27 libraries for the
-  Liquid Glass button, search field, and tab bar as a reference board. The
-  numeric Community file IDs from Apple's iOS 27, macOS 27, and App Icon
-  templates are not accepted by this workspace's Figma metadata endpoint;
-  the official library components were available through Figma's library
-  search instead.
+  platform kits and official Figma files. The connected Figma account exposed
+  Apple's iOS and iPadOS 27 and macOS 27 component libraries through library
+  search. Editing the Papayai Figma file is currently blocked by the connector's
+  Starter-plan call limit, so no new Figma frames are claimed by this revision.
 - [Icon Composer](https://developer.apple.com/icon-composer/) is Apple's Mac
   tool for layered app icons. It is not a web UI kit and is not available in
   this Linux workspace, so the PWA uses its own local SVG icon set.
@@ -50,9 +47,9 @@ were reviewed and applied according to their platform and licensing scope:
   reviewed as craft and interaction examples; their product screens and
   assets are not copied.
 
-The working Figma file is [Papayai Apple Liquid Glass Redesign](https://www.figma.com/design/KmBzXnNPuhftivORj1Cdez).
-It contains desktop Overview, Menu, and Search frames, Papayai semantic
-tokens, and a separate board with the three official Apple 27 components.
+The linked [Papayai Figma file](https://www.figma.com/design/KmBzXnNPuhftivORj1Cdez)
+is the intended editable design destination. It must be refreshed from these
+compositions once the Figma connector call limit resets.
 
 ## Visual hierarchy
 
@@ -99,6 +96,19 @@ replace blur with an opaque system-aware surface and a visible separator.
   method.
 - Respect reduced motion, reduced transparency, increased contrast, and forced
   color settings.
+
+### Screen compositions
+
+The app no longer forces each task into the same centered stack of equal cards.
+`preview/apple-pages.css` assigns a separate reading and action hierarchy to
+the 40 routes: Overview is a trajectory dashboard; Jobs uses a pinned queue
+beside its workbench; Cash starts with a ledger and inline totals; client views
+use directory and relationship layouts; Calendar prioritizes the date canvas
+and day inspector; Search and Capture use focused reading measures; Pipeline
+uses stage columns; automation screens emphasize their stage-specific signals;
+and Settings, privacy, sign-in, and onboarding use quiet narrow measures.
+These layouts collapse at small widths while retaining their task order. The
+navigation layer remains visually separate from the task content.
 
 ## Icons and empty states
 
