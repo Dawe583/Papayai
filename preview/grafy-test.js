@@ -62,10 +62,16 @@ const KAL_MRIZKA = volby(KALENDAR, ['tecky', 'jmenoDne', 'mrizka'], {
    data.js, jen Etalon.kresba, a hostitele si hledají samy. Schování za
    jednu funkci drží jejich volná jména uvnitř, ne v window. */
 const OBCHOD_V_OKNE = '(function(){\n'
+  + 'var D = window.Etalon.data;\n'
+  + 'var JISKRA_MESICU = 12;\n'
+  + 'var esc = window.testEsc;\n'
+  + 'var cislo = window.testCislo;\n'
+  + 'function jehoZakazky() { return { job1: true }; }\n'
   + 'function p(el, klic) { return el.querySelector(\'[data-p="\' + klic + \'"]\'); }\n'
-  + ['prstenecBezDat', 'prstenecDilySlibu', 'kresliPrstenecSlibu', 'prstenecSegmentu', 'kresliSegmentDonut']
+  + ['mesicniObrat', 'popiskyMesicu', 'jiskraKlienta', 'kresliJiskryKlientu',
+    'prstenecBezDat', 'prstenecDilySlibu', 'kresliPrstenecSlibu', 'prstenecSegmentu', 'kresliSegmentDonut']
     .map(j => tvorba(OBCHOD, j)).join('\n') + '\n'
-  + 'window.obchodOkno = { kresliPrstenecSlibu: kresliPrstenecSlibu, kresliSegmentDonut: kresliSegmentDonut };\n'
+  + 'window.obchodOkno = { jiskraKlienta: jiskraKlienta, kresliJiskryKlientu: kresliJiskryKlientu, kresliPrstenecSlibu: kresliPrstenecSlibu, kresliSegmentDonut: kresliSegmentDonut };\n'
   + '})();';
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -73,7 +79,7 @@ const OBCHOD_V_OKNE = '(function(){\n'
     const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.setContent('<body class="skin-den liquid"><div id="line"></div><div id="line-accessibility"></div><div id="spark"></div><div id="gauge"></div><div id="hist"></div><div id="hist-accessibility"></div><div id="empty"></div><div id="legend"></div><div class="graf"><div id="bars" class="bars"></div></div></body>');
+    await page.setContent('<body class="skin-den liquid"><div id="line"></div><div id="line-accessibility"></div><div id="spark"></div><div id="spark-auto"></div><div id="gauge"></div><div id="hist"></div><div id="hist-accessibility"></div><div id="empty"></div><div id="legend"></div><div class="graf"><div id="bars" class="bars"></div></div></body>');
     await page.addStyleTag({ path: path.join(__dirname, 'etalon.css') });
     await page.addStyleTag({ path: path.join(__dirname, 'knihovna.css') });
     await page.addStyleTag({ path: path.join(__dirname, 'grafy.css') });
@@ -122,6 +128,11 @@ const OBCHOD_V_OKNE = '(function(){\n'
         souhrn: 'Daily values', jednotka: 'USD', obdobi: 'May 1 to May 3'
       });
       K.jiskra(q('spark'), { hodnoty: [2, 5, 8], cil: 9, cilPopis: 'Goal rank 1' });
+      K.jiskra(q('spark-auto'), {
+        hodnoty: [10, null, 30], popisky: ['Jan 2026', 'Feb 2026', 'Mar 2026'],
+        popis: 'Cumulative paid total', souhrn: 'Paid amount gathered over time',
+        jednotka: 'Kč', obdobi: 'Jan 2026 to Mar 2026'
+      });
       K.merak(q('gauge'), { hodnota: 75, max: 100, popis: 'Health' });
       K.histogram(q('hist'), { pasma: Array.from({ length: 25 }, (_, i) => ({ popis: 'Band ' + i, pocet: i === 24 ? 1000 : 1 })) });
       K.histogram(q('hist-accessibility'), {
@@ -142,6 +153,16 @@ const OBCHOD_V_OKNE = '(function(){\n'
         nonFiniteAxis: G.osa(Infinity).length };
     });
     assert.match(data.arc, / 0 0 1 /, 'Gauge must use the short arc');
+    assert.equal(await page.locator('#spark-auto svg').getAttribute('aria-label'),
+      'Cumulative paid total. Paid amount gathered over time. Units Kč, Period Jan 2026 to Mar 2026');
+    assert.deepEqual(await page.locator('#spark-auto + .graf-tabulka').evaluate(details => ({
+      summary: details.querySelector('summary')?.textContent.trim(),
+      caption: details.querySelector('caption')?.textContent.trim(),
+      rows: Array.from(details.querySelectorAll('tbody tr'), row => Array.from(row.cells, cell => cell.textContent.trim()))
+    })), {
+      summary: 'Cumulative paid total (Kč)', caption: 'Cumulative paid total (Kč)',
+      rows: [['Jan 2026', '10'], ['Feb 2026', 'No data'], ['Mar 2026', '30']]
+    }, 'Sparkline must expose each dated value, including missing values, in a unit-labeled data table');
     assert.equal(await page.locator('#gauge svg').getAttribute('aria-label'), 'Health. 75 of 100, 75%', 'Gauge must expose its current value and scale to assistive technology');
     assert.ok(data.minY >= 0, 'Histogram outlier must fit its axis');
     assert.equal(await page.locator('#hist-accessibility svg').getAttribute('aria-label'), 'Sample distribution. Labels are categories. Values are counts.');
@@ -392,6 +413,8 @@ const OBCHOD_V_OKNE = '(function(){\n'
     // ResizeObserver obnovuje SVG; měření musí počkat na dokončenou kresbu.
     await page.waitForFunction(() => { const s = document.querySelector('#line svg'); return s && s.getBoundingClientRect().width > 0; });
     const desktop = await page.locator('#line svg').boundingBox();
+    assert.ok(mobile, 'Phone chart remains visible after all data alternatives render');
+    assert.ok(desktop, 'Desktop chart remains visible after its responsive redraw');
     assert.equal(mobile.width, desktop.width);
     assert.equal(mobile.height, desktop.height);
     await page.evaluate(() => Etalon.kresba.merak(document.querySelector('#gauge'), { hodnota: 0, max: 100 }));
@@ -486,8 +509,24 @@ const OBCHOD_V_OKNE = '(function(){\n'
       })();
     }, { radek: SEO_RADEK(SEO_SLOVO), volby: JSON.stringify(seoVolby),
       format: seoVolby.format.toString() });
+    await page.evaluate(() => {
+      window.Etalon.data = {
+        db: { platby: [{ zakazka: 'job1', castka: 25, zaplaceno: '2026-09-01' }] },
+        dnes: () => new Date(2026, 8, 15),
+        den: datum => datum.toISOString().slice(0, 10),
+        zDne: datum => new Date(datum + 'T12:00:00'),
+        MESICE_3: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+      };
+      window.testEsc = value => String(value);
+      window.testCislo = value => Number(value).toLocaleString('en-US');
+    });
     await page.addScriptTag({ content: OBCHOD_V_OKNE });
     await page.evaluate(() => {
+      const host = document.createElement('div');
+      host.id = 'client-sparkline';
+      host.innerHTML = window.obchodOkno.jiskraKlienta({ id: 'client-1' });
+      document.body.appendChild(host);
+      window.obchodOkno.kresliJiskryKlientu(host);
       window.obchodOkno.kresliPrstenecSlibu(window.obchodOknoHost,
         [{ id: 'a', splneno: true }, { id: 'b', splneno: true }, { id: 'c', splneno: true },
           { id: 'd', splneno: false }, { id: 'e', splneno: false }], true);
@@ -500,6 +539,20 @@ const OBCHOD_V_OKNE = '(function(){\n'
       caption: details.querySelector('caption')?.textContent.trim(),
       rows: Array.from(details.querySelectorAll('tbody tr'), row => Array.from(row.cells, cell => cell.textContent.trim()))
     }));
+
+    assert.equal(await page.locator('#client-sparkline svg').getAttribute('aria-label'),
+      'Cumulative paid income. 25 Kč received in the last 12 months. Units Kč, Period Oct 2025 to Sep 2026',
+      'Client revenue sparkline must name its measure, units, period, and recent total');
+    const clientSparkTable = await page.locator('#client-sparkline .crm-jiskra-host + .graf-tabulka').evaluate(details => ({
+      summary: details.querySelector('summary')?.textContent.trim(),
+      caption: details.querySelector('caption')?.textContent.trim(),
+      rows: Array.from(details.querySelectorAll('tbody tr'), row => Array.from(row.cells, cell => cell.textContent.trim()))
+    }));
+    assert.equal(clientSparkTable.summary, 'Paid total by month (Kč)');
+    assert.equal(clientSparkTable.caption, 'Paid total by month (Kč)');
+    assert.equal(clientSparkTable.rows.length, 12, 'Client sparkline alternative must expose all 12 months');
+    assert.deepEqual(clientSparkTable.rows[0], ['Oct 2025', '0']);
+    assert.deepEqual(clientSparkTable.rows[11], ['Sep 2026', '25']);
 
     assert.equal(await page.locator('#seo-radar-radek .seo-jiskra svg').getAttribute('aria-label'),
       'Rank history, lower is better. 3 measurements from Aug 1 to Aug 15',

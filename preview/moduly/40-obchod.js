@@ -847,7 +847,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       uvnitr += vMesici[k] || 0;
       return soucet;
     });
-    return { rada: rada, uvnitr: uvnitr };
+    return { rada: rada, uvnitr: uvnitr, klice: klice };
+  }
+
+  function popiskyMesicu(klice) {
+    return klice.map(function (k) {
+      return D.MESICE_3[Number(k.slice(5, 7)) - 1] + ' ' + k.slice(0, 4);
+    });
   }
 
   function jiskraKlienta(k) {
@@ -866,11 +872,30 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return (i ? 'L' : 'M') + b.x + ' ' + b.y;
     }).join(' ');
     var posledni = body[body.length - 1];
-    return '<svg class="q-jiskra-radek" viewBox="0 0 120 18" role="img" aria-label="' +
-      esc('Paid over the last ' + JISKRA_MESICU + ' months, ' +
-          cislo(m.uvnitr) + ' of it inside the window') + '">' +
+    var popisky = popiskyMesicu(m.klice);
+    var popis = 'Cumulative paid income. ' + cislo(m.uvnitr) +
+      ' Kč received in the last ' + JISKRA_MESICU + ' months. Units Kč, Period ' +
+      popisky[0] + ' to ' + popisky[popisky.length - 1];
+    return '<div class="crm-jiskra-host" data-crm-jiskra="' + esc(k.id) + '">' +
+      '<svg class="q-jiskra-radek" viewBox="0 0 120 18" role="img" aria-label="' +
+      esc(popis) + '">' +
       '<path d="' + d + '" />' +
-      '<circle cx="' + posledni.x + '" cy="' + posledni.y + '" r="2.5" /></svg>';
+      '<circle cx="' + posledni.x + '" cy="' + posledni.y + '" r="2.5" /></svg></div>';
+  }
+
+  /* Tabulka nese všech 12 kumulativních měsíčních hodnot, které malá jiskra
+     neukazuje osou. Zavřený detail zpřístupní konkrétní hodnoty po otevření. */
+  function kresliJiskryKlientu(el) {
+    var G = window.Etalon.graf;
+    if (!G || typeof G.tabulka !== 'function') return;
+    [].slice.call(el.querySelectorAll('[data-crm-jiskra]')).forEach(function (host) {
+      var m = mesicniObrat(host.getAttribute('data-crm-jiskra'));
+      var popisky = popiskyMesicu(m.klice);
+      var radky = m.rada.map(function (hodnota, i) {
+        return { popis: popisky[i], hodnota: cislo(hodnota) };
+      });
+      G.tabulka(host, radky, { nadpis: 'Paid total by month (Kč)' });
+    });
   }
 
   /* FILTR KARTOTÉKY JAKO ŠTÍTKY (q-filtry, knihovna.css:4105, vzorník 83).
@@ -1628,6 +1653,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             'klienti', 'briefcase',
             vPrazdne('<button class="q-btn tichy" type="button" ' +
               'data-akce="novy">New client</button>')));
+
+      kresliJiskryKlientu(el);
 
       var vice = p(el, 'clVice');
       var zbyva = Math.max(0, vybrane.length - zobrazene.length);

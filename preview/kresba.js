@@ -3670,7 +3670,23 @@ window.Etalon = window.Etalon || {};
       stavCisel(s, 'zadna');
     }
     pristupny(s);
-    pouzijVrstvu(host, s, o);
+    // Jiskra nemá viditelnou osu, proto k ní patří zavřená tabulka s přesnými hodnotami.
+    // Souhrn je dostupný z klávesnice i čtečky bez najetí na graf.
+    var vrstva = o;
+    if (!Array.isArray(o.tabulka) || !o.tabulka.length) {
+      var radkyAlternativy = hodnoty.map(function (hodnota, i) {
+        var popisek = o.popisky && o.popisky[i] ? o.popisky[i] : 'Point ' + (i + 1);
+        var chybi = hodnota === null || hodnota === undefined || hodnota === '' || !isFinite(Number(hodnota));
+        return { popis: String(popisek), hodnota: chybi ? 'No data' : format(hodnota) };
+      });
+      if (radkyAlternativy.length) {
+        vrstva = zkopirujVolby(o, o.popisky);
+        vrstva.tabulka = radkyAlternativy;
+        vrstva.nadpisTabulky = o.nadpisTabulky ||
+          (o.popis ? o.popis + (o.jednotka ? ' (' + o.jednotka + ')' : '') : 'Chart data');
+      }
+    }
+    pouzijVrstvu(host, s, vrstva);
     return s;
   }
 
