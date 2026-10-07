@@ -274,8 +274,6 @@
       Rada se lame, zadna sirka neni pevna, na 402 nic nepretece.
       Chipy jsou jen stitky, pocitadla dopisuje modul. */
   .s-zakazky .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-zakazky .neu-card { margin-top: var(--lg-space-xl); }
-  .s-zakazky .neu-card .neu-btn { margin-top: var(--lg-space-sm); }
   .s-zakazky .item .neu-rady { margin-top: var(--lg-space-sm); }
   .s-zakazky .item .neu-rady .neu-chip { min-height: 32px; }
 </style>
@@ -318,21 +316,6 @@
       </div>
 
       <div class="rule bleed mt3"></div>
-
-      <div class="neu-card " data-p="workKarta">
-        <span class="lbl">Work workspace</span>
-        <div class="neu-rady" data-p="workStavy" role="status">
-          <span class="neu-chip">Planned</span>
-          <span class="neu-chip">Active</span>
-          <span class="neu-chip">Blocked</span>
-          <span class="neu-chip">Delivered</span>
-          <span class="neu-chip">Archived</span>
-        </div>
-        <div class="neu-rady">
-          <button class="neu-btn neu-btn-primary" type="button" data-go="nova">New job</button>
-          <button class="neu-btn" type="button" data-go="sliby">Promises</button>
-        </div>
-      </div>
 
       <!-- ČEKÁNÍ NA DATA. Kostra místo prázdna, protože prázdno je stav
            a čekání ne. Neurčitý pruh nad ní říká, že se něco děje;

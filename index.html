@@ -12116,8 +12116,6 @@ padding: var(--s2) 0;
     body.app .view > .screen.s-zakazky > .stage > .pair:first-child { grid-column: 1 / -1; }
   }
 .s-zakazky .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-zakazky .neu-card { margin-top: var(--lg-space-xl); }
-  .s-zakazky .neu-card .neu-btn { margin-top: var(--lg-space-sm); }
   .s-zakazky .item .neu-rady { margin-top: var(--lg-space-sm); }
   .s-zakazky .item .neu-rady .neu-chip { min-height: 32px; }
 .s-zakazka .list .v { display: flex; justify-content: flex-end; }
@@ -13917,7 +13915,22 @@ flex: 0 1 auto;
 .s-report .q-tabulka th:first-child,
   .s-report .q-tabulka td:first-child { width: 100%; overflow-wrap: anywhere; }
   .s-report .q-tabulka th.razeni { white-space: nowrap; }
-.s-report [data-rada="obdobi"] .q-tab { padding-left: 0; padding-right: 0; }
+body:is(.skin-den,.skin-noc).app .view[data-view="report"] [data-rada="obdobi"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .s-report [data-rada="obdobi"] .q-tabs-ukazatel { display: none; }
+  .s-report [data-rada="obdobi"] .q-tab {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 10px;
+    white-space: normal;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .s-report [data-rada="obdobi"] .q-tab:last-child { grid-column: 1 / -1; }
+  .s-report [data-rada="obdobi"] .q-tab[aria-selected="true"] { background: var(--plocha-1); }
 .s-report .legenda { display: flex; flex-wrap: wrap; gap: var(--s2); line-height: 1; }
   .s-report .legenda .cast { display: inline-flex; align-items: center; gap: 5px; }
   .s-report .legenda i { width: 5px; height: 8px; flex: none; border-radius: 2px 2px 0 0; }
@@ -15825,9 +15838,12 @@ body:is(.skin-den,.skin-noc) .crm-shell .q-polozka .meta { display: flex; flex-w
 body:is(.skin-den,.skin-noc) .crm-shell .row { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 14px 0; }
 body:is(.skin-den,.skin-noc) .crm-shell .row > * { min-width: 0; overflow-wrap: anywhere; }
 body:is(.skin-den,.skin-noc) .crm-shell .prazdno { display: flex; flex-direction: column; align-items: start; gap: 12px; padding: 24px; min-height: 100px; line-height: 1.6; grid-column: 1 / -1; width: auto; max-width: none; box-sizing: border-box; }
-body:is(.skin-den,.skin-noc) .crm-shell [data-p="crmFronta"], body:is(.skin-den,.skin-noc) .crm-shell [data-p="workVazby"] { display: flex; flex-wrap: wrap; gap: 12px; }
+body:is(.skin-den,.skin-noc) .crm-shell [data-p="crmFronta"] { display: grid; gap: 0; }
+body:is(.skin-den,.skin-noc) .crm-shell [data-p="workVazby"] { display: flex; flex-wrap: wrap; gap: 12px; }
 body:is(.skin-den,.skin-noc) .crm-shell .neu-chip { display: inline-flex; align-items: center; padding: 8px 12px; line-height: 1.5; border-radius: var(--r-s,12px); background: var(--sk-list); }
-body:is(.skin-den,.skin-noc) .crm-shell [data-p="crmFronta"] .neu-chip { width: 100%; justify-content: space-between; box-sizing: border-box; }
+body:is(.skin-den,.skin-noc) .crm-shell .crm-followup-metric { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 16px; min-width: 0; padding: 14px 0; border-bottom: 1px solid var(--mat-separator); font-size: 13px; line-height: 1.5; }
+body:is(.skin-den,.skin-noc) .crm-shell .crm-followup-metric:last-child { border-bottom: 0; }
+body:is(.skin-den,.skin-noc) .crm-shell .crm-followup-metric strong { font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
 body:is(.skin-den,.skin-noc) .crm-shell .prazdno pre { display: none; }
 body:is(.skin-den,.skin-noc) .crm-form, body:is(.skin-den,.skin-noc) .crm-shell .crm-obsah form { display: grid; gap: 16px; }
 body:is(.skin-den,.skin-noc) .crm-form label, body:is(.skin-den,.skin-noc) .crm-search, body:is(.skin-den,.skin-noc) .crm-pole { display: grid; gap: 8px; font-size: 13px; line-height: 1.5; min-width: 0; }
@@ -17913,15 +17929,6 @@ font-size: 8pt;
       </div>
 
       <div class="rule bleed mt3"></div>
-
-      <div class="neu-card " data-p="workKarta">
-        <span class="lbl">Work workspace</span>
-        <div class="neu-rady" data-p="workStavy" role="status"></div>
-        <div class="neu-rady">
-          <button class="neu-btn neu-btn-primary" type="button" data-go="nova">New job</button>
-          <button class="neu-btn" type="button" data-go="sliby">Promises</button>
-        </div>
-      </div>
 
       <!-- ČEKÁNÍ NA DATA. Kostra místo prázdna, protože prázdno je stav
            a čekání ne. Neurčitý pruh nad ní říká, že se něco děje;
@@ -20410,7 +20417,7 @@ font-size: 8pt;
 <div class="view" data-view="nabidky" data-nazev="Proposals">
 <div class="screen s-nabidky">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-<div class="stage crm-shell"><header class="crm-heading"><div><h1>Proposal desk</h1><p>Draft, follow up, and record every decision.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="nova">Log a proposal</button></div></header><div class="crm-metrics"><div><span>Awaiting reply</span><strong data-p="ceka"></strong><small>Kč in sent proposals</small></div><div><span>Win rate</span><strong data-p="uspesnost"></strong></div><div><span>Longest silence</span><strong data-p="nbTicho"></strong><small data-p="ticho"></small></div></div><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Proposal register</h2><span data-p="nbBilance"></span></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-proposal-filter="" aria-pressed="true">All</button><button class="neu-btn" type="button" data-proposal-filter="rozepsaná" aria-pressed="false">Drafts</button><button class="neu-btn" type="button" data-proposal-filter="odeslaná" aria-pressed="false">Sent</button><button class="neu-btn" type="button" data-proposal-filter="přijatá" aria-pressed="false">Accepted</button><button class="neu-btn" type="button" data-proposal-filter="odmítnutá" aria-pressed="false">Declined</button></div><div class="q-seznam" data-p="seznam"></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Next contacts</h2><div data-p="crmFronta"></div></section><section class="crm-panel"><h2>Decision breakdown</h2><div data-p="ppStavy"></div></section><section class="crm-panel"><h2>Forecast confidence</h2><div data-p="pasek"></div><p data-p="vzorek"></p><p data-p="proc"></p><h3>Most common decline</h3><p data-p="duvod"></p></section></aside></div></div><div class="dock neu-card">
+<div class="stage crm-shell"><header class="crm-heading"><div><h1>Proposal desk</h1><p>Draft, follow up, and record every decision.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="nova">Log a proposal</button></div></header><div class="crm-metrics"><div><span>Awaiting reply</span><strong data-p="ceka"></strong><small>Kč in sent proposals</small></div><div><span>Win rate</span><strong data-p="uspesnost"></strong></div><div><span>Longest silence</span><strong data-p="nbTicho"></strong><small data-p="ticho"></small></div></div><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Proposal register</h2><span data-p="nbBilance"></span></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-proposal-filter="" aria-pressed="true">All</button><button class="neu-btn" type="button" data-proposal-filter="rozepsaná" aria-pressed="false">Drafts</button><button class="neu-btn" type="button" data-proposal-filter="odeslaná" aria-pressed="false">Sent</button><button class="neu-btn" type="button" data-proposal-filter="přijatá" aria-pressed="false">Accepted</button><button class="neu-btn" type="button" data-proposal-filter="odmítnutá" aria-pressed="false">Declined</button></div><div class="q-seznam" data-p="seznam"></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Next contacts</h2><div data-p="crmFronta" role="list"></div></section><section class="crm-panel"><h2>Decision breakdown</h2><div data-p="ppStavy"></div></section><section class="crm-panel"><h2>Forecast confidence</h2><div data-p="pasek"></div><p data-p="vzorek"></p><p data-p="proc"></p><h3>Most common decline</h3><p data-p="duvod"></p></section></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Modules">
@@ -46776,23 +46783,6 @@ function jePoTerminu(z) {
     blokeryPrace(z).forEach(function (b) { kod += neuChip(b); });
     return kod;
   }
-  function kodWorkStavu() {
-    var pocty = { Planned: 0, Active: 0, Blocked: 0, Delivered: 0, Archived: 0 };
-    D.db.zakazky.forEach(function (z) {
-      var st = stavPrace(z);
-      if (st.label === 'Planned') pocty.Planned++;
-      else if (st.label === 'Active') pocty.Active++;
-      else if (st.label === 'Blocked') pocty.Blocked++;
-      else if (st.label === 'Delivered') pocty.Delivered++;
-      else pocty.Archived++;
-    });
-    return Object.keys(pocty).map(function (k) {
-      return neuChip(k + ' ' + pocty[k]);
-    }).join('');
-  }
-  function kresliWorkStavy(el) {
-    slozeni(p(el, 'workStavy'), kodWorkStavu());
-  }
   function kodWorkSouhrnu(z) {
     var st = stavPrace(z);
     var vlastnik = D.jmenoCloveka(z.kdo) || 'Anyone';
@@ -47048,7 +47038,6 @@ var naPonku = zive.concat(pece);
 var soucet = zive.reduce(function (a, z) { return a + (z.cena || 0); }, 0);
 pisTise(el, 'soucet', cislo(soucet));
       kresliFiltr(el, D.jsouCizi(vseZive.concat(vsePece)));
-      kresliWorkStavy(el);
 seznam(p(el, 'seznam'), vybrane.map(function (z) {
         return { klic: z.id, kod: polozkaZakazky(z) };
       }), zuzeno
@@ -52177,7 +52166,7 @@ var vizualizace = function () {
         slozeni(p(el, 'clPoLhute'), bokPoLhute());
         slozeni(p(el, 'clPozor'), bokPozor(karty));
         slozeni(p(el, 'clObrat'), bokObrat(karty));
-        slozeni(p(el, 'crmFronta'), frontaChipsKod());
+        slozeni(p(el, 'crmFronta'), frontaSouhrnKod());
         kolotocPece(el);
         rozptylSouctu(el, karty);
         kresliSegmentDonut(el, karty);
@@ -52923,7 +52912,7 @@ pisTise(el, 'uspesnost', u.rozhodnuto ? u.podil + ' %' : 'none');
       kresliVzorek(el);
       kresliStavy(el, poradi);
       kresliBilanci(el);
-      slozeni(p(el, 'crmFronta'), frontaChipsKod());
+      slozeni(p(el, 'crmFronta'), frontaSouhrnKod());
 priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
   };
@@ -54254,16 +54243,17 @@ function zakazkyProfilKod(k) {
     }
     return '<div class="list">' + jeho.map(function (r) { return r.kod; }).join('') + '</div>';
   }
-function frontaChipsKod() {
+function frontaSouhrnKod() {
     var f = D.followup();
     var kolik = D.dnesObvolat().length;
-    function chip(text, n) {
-      return '<span class="neu-chip">' + esc(text + ' ' + n) + '</span>';
+    function radek(text, n) {
+      return '<div class="crm-followup-metric" role="listitem"><span>' +
+        esc(text) + '</span><strong>' + esc(n) + '</strong></div>';
     }
-    return chip('Remind 7 days', f.sedm.length) +
-      chip('Call 14 days', f.ctrnact.length) +
-      chip('Close 30 days', f.tricet.length) +
-      chip('To call', kolik);
+    return radek('Remind within 7 days', f.sedm.length) +
+      radek('Call within 14 days', f.ctrnact.length) +
+      radek('Close within 30 days', f.tricet.length) +
+      radek('To call today', kolik);
   }
 function fazeChipsKod() {
     return crmKanban().filter(function (s) { return s.faze < 6; }).map(function (s) {

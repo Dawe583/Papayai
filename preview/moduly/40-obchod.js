@@ -1636,7 +1636,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         slozeni(p(el, 'clPoLhute'), bokPoLhute());
         slozeni(p(el, 'clPozor'), bokPozor(karty));
         slozeni(p(el, 'clObrat'), bokObrat(karty));
-        slozeni(p(el, 'crmFronta'), frontaChipsKod());
+        slozeni(p(el, 'crmFronta'), frontaSouhrnKod());
         kolotocPece(el);
         rozptylSouctu(el, karty);
         kresliSegmentDonut(el, karty);
@@ -2862,7 +2862,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kresliVzorek(el);
       kresliStavy(el, poradi);
       kresliBilanci(el);
-      slozeni(p(el, 'crmFronta'), frontaChipsKod());
+      slozeni(p(el, 'crmFronta'), frontaSouhrnKod());
 
       priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
@@ -4701,19 +4701,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<div class="list">' + jeho.map(function (r) { return r.kod; }).join('') + '</div>';
   }
 
-  /** Chipy fronty pro cely prostor (klienti, nabidky). Tri kose
-      z D.followup() plus dnesek z D.dnesObvolat(); cisla pocita
-      data.js, tady se jen ctou, takze se s pipeline nerozejdou. */
-  function frontaChipsKod() {
+  /** Souhrn kontaktů pro klienty a nabídky. Počty čte z existující
+      fronty, aby se přehled nerozešel s daty, která používají akce. */
+  function frontaSouhrnKod() {
     var f = D.followup();
     var kolik = D.dnesObvolat().length;
-    function chip(text, n) {
-      return '<span class="neu-chip">' + esc(text + ' ' + n) + '</span>';
+    function radek(text, n) {
+      return '<div class="crm-followup-metric" role="listitem"><span>' +
+        esc(text) + '</span><strong>' + esc(n) + '</strong></div>';
     }
-    return chip('Remind 7 days', f.sedm.length) +
-      chip('Call 14 days', f.ctrnact.length) +
-      chip('Close 30 days', f.tricet.length) +
-      chip('To call', kolik);
+    return radek('Remind within 7 days', f.sedm.length) +
+      radek('Call within 14 days', f.ctrnact.length) +
+      radek('Close within 30 days', f.tricet.length) +
+      radek('To call today', kolik);
   }
 
   /** Chipy fazi pro pipeline. Sest fazi z crmKanban(), tedy totez

@@ -505,23 +505,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     blokeryPrace(z).forEach(function (b) { kod += neuChip(b); });
     return kod;
   }
-  function kodWorkStavu() {
-    var pocty = { Planned: 0, Active: 0, Blocked: 0, Delivered: 0, Archived: 0 };
-    D.db.zakazky.forEach(function (z) {
-      var st = stavPrace(z);
-      if (st.label === 'Planned') pocty.Planned++;
-      else if (st.label === 'Active') pocty.Active++;
-      else if (st.label === 'Blocked') pocty.Blocked++;
-      else if (st.label === 'Delivered') pocty.Delivered++;
-      else pocty.Archived++;
-    });
-    return Object.keys(pocty).map(function (k) {
-      return neuChip(k + ' ' + pocty[k]);
-    }).join('');
-  }
-  function kresliWorkStavy(el) {
-    slozeni(p(el, 'workStavy'), kodWorkStavu());
-  }
   function kodWorkSouhrnu(z) {
     var st = stavPrace(z);
     var vlastnik = D.jmenoCloveka(z.kdo) || 'Anyone';
@@ -977,8 +960,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // a válce odometru se točily i na písmenech.
       pisTise(el, 'soucet', cislo(soucet));
       kresliFiltr(el, D.jsouCizi(vseZive.concat(vsePece)));
-      kresliWorkStavy(el);
-
       // Prázdno mluví řečí téhle obrazovky. Nahoře stojí Na stole, tak se
       // i tady leží na stole. Ponk je zavržené jméno appky z 01-koncept.md,
       // ne slovo, kterému má rozumět někdo mimo dílnu.

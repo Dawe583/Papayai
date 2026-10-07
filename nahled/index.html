@@ -28074,8 +28074,6 @@ body.app.skin-noc .view .screen {
       Rada se lame, zadna sirka neni pevna, na 402 nic nepretece.
       Chipy jsou jen stitky, pocitadla dopisuje modul. */
   .s-zakazky .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-zakazky .neu-card { margin-top: var(--lg-space-xl); }
-  .s-zakazky .neu-card .neu-btn { margin-top: var(--lg-space-sm); }
   .s-zakazky .item .neu-rady { margin-top: var(--lg-space-sm); }
   .s-zakazky .item .neu-rady .neu-chip { min-height: 32px; }
 
@@ -32241,12 +32239,25 @@ body.app.skin-noc .view .screen {
   .s-report .q-tabulka th:first-child,
   .s-report .q-tabulka td:first-child { width: 100%; overflow-wrap: anywhere; }
   .s-report .q-tabulka th.razeni { white-space: nowrap; }
-  /* Dlouhý třetí popisek zabírá na stole přesně 82 bodů, stejně jako
-     jeho třetina pásu. Sdílená q-tab přidává 12 bodů z každé strany
-     a text proto vylézal z pásu o 7,2 bodu. Ovládací cíl už drží celá
-     záložka 82 na 36 a pseudoprvek 82 na 44, takže místní pás
-     nepotřebuje další vodorovné odsazení. */
-  .s-report [data-rada="obdobi"] .q-tab { padding-left: 0; padding-right: 0; }
+  /* Volba období zůstává srozumitelná i v úzkém boku: dvě kratší volby
+     sdílí řádek a delší popisek dostává vlastní celou šířku. Značky
+     aria-selected nadále řídí stejný modul i změnu období. */
+  body:is(.skin-den,.skin-noc).app .view[data-view="report"] [data-rada="obdobi"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .s-report [data-rada="obdobi"] .q-tabs-ukazatel { display: none; }
+  .s-report [data-rada="obdobi"] .q-tab {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 10px;
+    white-space: normal;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .s-report [data-rada="obdobi"] .q-tab:last-child { grid-column: 1 / -1; }
+  .s-report [data-rada="obdobi"] .q-tab[aria-selected="true"] { background: var(--plocha-1); }
 
   /* Legenda grafu. Vzorek má vypadat jako to, co pojmenovává, tedy
      tvarem sloupce, ne čtvercem. Materiál nese původ čísla: commity
@@ -37294,9 +37305,12 @@ body:is(.skin-den,.skin-noc) .crm-shell .q-polozka .meta { display: flex; flex-w
 body:is(.skin-den,.skin-noc) .crm-shell .row { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 14px 0; }
 body:is(.skin-den,.skin-noc) .crm-shell .row > * { min-width: 0; overflow-wrap: anywhere; }
 body:is(.skin-den,.skin-noc) .crm-shell .prazdno { display: flex; flex-direction: column; align-items: start; gap: 12px; padding: 24px; min-height: 100px; line-height: 1.6; grid-column: 1 / -1; width: auto; max-width: none; box-sizing: border-box; }
-body:is(.skin-den,.skin-noc) .crm-shell [data-p="crmFronta"], body:is(.skin-den,.skin-noc) .crm-shell [data-p="workVazby"] { display: flex; flex-wrap: wrap; gap: 12px; }
+body:is(.skin-den,.skin-noc) .crm-shell [data-p="crmFronta"] { display: grid; gap: 0; }
+body:is(.skin-den,.skin-noc) .crm-shell [data-p="workVazby"] { display: flex; flex-wrap: wrap; gap: 12px; }
 body:is(.skin-den,.skin-noc) .crm-shell .neu-chip { display: inline-flex; align-items: center; padding: 8px 12px; line-height: 1.5; border-radius: var(--r-s,12px); background: var(--sk-list); }
-body:is(.skin-den,.skin-noc) .crm-shell [data-p="crmFronta"] .neu-chip { width: 100%; justify-content: space-between; box-sizing: border-box; }
+body:is(.skin-den,.skin-noc) .crm-shell .crm-followup-metric { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 16px; min-width: 0; padding: 14px 0; border-bottom: 1px solid var(--mat-separator); font-size: 13px; line-height: 1.5; }
+body:is(.skin-den,.skin-noc) .crm-shell .crm-followup-metric:last-child { border-bottom: 0; }
+body:is(.skin-den,.skin-noc) .crm-shell .crm-followup-metric strong { font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
 body:is(.skin-den,.skin-noc) .crm-shell .prazdno pre { display: none; }
 body:is(.skin-den,.skin-noc) .crm-form, body:is(.skin-den,.skin-noc) .crm-shell .crm-obsah form { display: grid; gap: 16px; }
 body:is(.skin-den,.skin-noc) .crm-form label, body:is(.skin-den,.skin-noc) .crm-search, body:is(.skin-den,.skin-noc) .crm-pole { display: grid; gap: 8px; font-size: 13px; line-height: 1.5; min-width: 0; }
@@ -39700,21 +39714,6 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       </div>
 
       <div class="rule bleed mt3"></div>
-
-      <div class="neu-card " data-p="workKarta">
-        <span class="lbl">Work workspace</span>
-        <div class="neu-rady" data-p="workStavy" role="status">
-          <span class="neu-chip">Planned</span>
-          <span class="neu-chip">Active</span>
-          <span class="neu-chip">Blocked</span>
-          <span class="neu-chip">Delivered</span>
-          <span class="neu-chip">Archived</span>
-        </div>
-        <div class="neu-rady">
-          <button class="neu-btn neu-btn-primary" type="button" data-go="nova">New job</button>
-          <button class="neu-btn" type="button" data-go="sliby">Promises</button>
-        </div>
-      </div>
 
       <!-- ČEKÁNÍ NA DATA. Kostra místo prázdna, protože prázdno je stav
            a čekání ne. Neurčitý pruh nad ní říká, že se něco děje;
@@ -44343,7 +44342,7 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
 </div>
 <div class="phone-slot">
 <div class="ram"><!-- Console workspace, real records supplied by the existing renderer. -->
-<div class="phone"><div class="screen s-nabidky"><i class="notch"></i><div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div><div class="stage crm-shell"><header class="crm-heading"><div><h1>Proposal desk</h1><p>Draft, follow up, and record every decision.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="nova">Log a proposal</button></div></header><div class="crm-metrics"><div><span>Awaiting reply</span><strong data-p="ceka">0</strong><small>Kč in sent proposals</small></div><div><span>Win rate</span><strong data-p="uspesnost">No decisions</strong></div><div><span>Longest silence</span><strong data-p="nbTicho">None</strong><small data-p="ticho"></small></div></div><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Proposal register</h2><span data-p="nbBilance"></span></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-proposal-filter="" aria-pressed="true">All</button><button class="neu-btn" type="button" data-proposal-filter="rozepsaná" aria-pressed="false">Drafts</button><button class="neu-btn" type="button" data-proposal-filter="odeslaná" aria-pressed="false">Sent</button><button class="neu-btn" type="button" data-proposal-filter="přijatá" aria-pressed="false">Accepted</button><button class="neu-btn" type="button" data-proposal-filter="odmítnutá" aria-pressed="false">Declined</button></div><div class="q-seznam" data-p="seznam"><div class="prazdno"><b>No proposals</b>Log a sent proposal or create a draft in Pipeline.</div></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Next contacts</h2><div data-p="crmFronta"></div></section><section class="crm-panel"><h2>Decision breakdown</h2><div data-p="ppStavy"></div></section><section class="crm-panel"><h2>Forecast confidence</h2><div data-p="pasek"></div><p data-p="vzorek"></p><p data-p="proc"></p><h3>Most common decline</h3><p data-p="duvod">None</p></section></aside></div></div><div class="dock neu-card">
+<div class="phone"><div class="screen s-nabidky"><i class="notch"></i><div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div><div class="stage crm-shell"><header class="crm-heading"><div><h1>Proposal desk</h1><p>Draft, follow up, and record every decision.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="nova">Log a proposal</button></div></header><div class="crm-metrics"><div><span>Awaiting reply</span><strong data-p="ceka">0</strong><small>Kč in sent proposals</small></div><div><span>Win rate</span><strong data-p="uspesnost">No decisions</strong></div><div><span>Longest silence</span><strong data-p="nbTicho">None</strong><small data-p="ticho"></small></div></div><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Proposal register</h2><span data-p="nbBilance"></span></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-proposal-filter="" aria-pressed="true">All</button><button class="neu-btn" type="button" data-proposal-filter="rozepsaná" aria-pressed="false">Drafts</button><button class="neu-btn" type="button" data-proposal-filter="odeslaná" aria-pressed="false">Sent</button><button class="neu-btn" type="button" data-proposal-filter="přijatá" aria-pressed="false">Accepted</button><button class="neu-btn" type="button" data-proposal-filter="odmítnutá" aria-pressed="false">Declined</button></div><div class="q-seznam" data-p="seznam"><div class="prazdno"><b>No proposals</b>Log a sent proposal or create a draft in Pipeline.</div></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Next contacts</h2><div data-p="crmFronta" role="list"></div></section><section class="crm-panel"><h2>Decision breakdown</h2><div data-p="ppStavy"></div></section><section class="crm-panel"><h2>Forecast confidence</h2><div data-p="pasek"></div><p data-p="vzorek"></p><p data-p="proc"></p><h3>Most common decline</h3><p data-p="duvod">None</p></section></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Modules">
