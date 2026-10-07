@@ -2836,16 +2836,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var viditelne = poradi.filter(function (x) { return !el.dataset.proposalFilter || x.n.stav === el.dataset.proposalFilter; });
       var tlacitkoNova = p(el, 'nabidkaNova');
       if (tlacitkoNova) tlacitkoNova.hidden = viditelne.length === 0;
+      var bezKlientu = !D.db.klienti || D.db.klienti.length === 0;
+      var akcePrazdne = bezKlientu
+        ? '<button class="q-btn tichy" type="button" data-go="klienti">Add a client</button>'
+        : '<button class="q-btn tichy" type="button" data-akce="nova">Log a proposal</button>';
       seznam(p(el, 'seznam'), viditelne.map(function (x) {
         return { klic: x.n.id, kod: polozkaNabidky(x) };
       }), prazdno(
-        'No proposals',
-        'Log what you sent, watch how long it lies.',
-        // Když seznam nemá viditelné nabídky, hlavičkovou akci schováme
-        // a první záznam se zakládá z prázdného stavu.
-        'nabidky', 'file-text',
-        vPrazdne('<button class="q-btn tichy" type="button" ' +
-          'data-akce="nova">Log a proposal</button>')));
+        bezKlientu ? 'Add a client first' : 'No proposals',
+        bezKlientu
+          ? 'Every proposal needs a client. Add a client card to continue.'
+          : 'Log what you sent, watch how long it lies.',
+        bezKlientu ? 'klienti' : 'nabidky',
+        bezKlientu ? 'briefcase' : 'file-text',
+        vPrazdne(akcePrazdne)));
 
       kresliStoh(el, poradi);
 
