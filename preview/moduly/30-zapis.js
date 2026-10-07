@@ -205,28 +205,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 
-  /** Prázdný nález na Hledání, druhá vlna (Kokonut UI
-      background-paths.tsx 1.0.0, kreslí kokonut.js do .q-prazdno-kresba).
-
-      Ikona schránky označuje Capture, tedy stav "nic tu není, ale je
-      čím začít", a stojí u ní cesta. Prázdný VÝSLEDEK hledání je jiná
-      věc: dotaz je napsaný,
-      nic se nenašlo a začínat se nemá čím, tak tam stojí dvanáct
-      sinusových cest v jednom tónu, tedy plocha bez obsahu. Rozměr je
-      v bodech (240 na 96 z viewBoxu), takže se na telefonu a na stole
-      nakreslí stejně velká.
-
-      AKCE JE PARAMETR, JAKO U prazdno() VÝŠ. Prázdný stav, u kterého
-      není co nabídnout, ji vynechá a brána prázdno má na čisté stavy
-      výslovně zapsané; stav, který má kam jít, ji musí nést.
-
-      ODKUD JE TA VĚTA. Apple, writing, /primaryContentSections/0/content/18:
-      "Provide clear next steps on any blank screens." a tytéž
-      /content/18/inlineContent/1/text: "An empty screen can be daunting if
-      it isn't obvious what to do next, so guide people on actions they
-      can take, and give them a button or link to do so if possible."
-      Slovo "if possible" tu neplatí: co nabídnout tady existuje, drážka
-      je plná neznámého slova. */
+  /** Prázdný nález na Hledání používá stejnou kresbu ve všech stavech.
+      Vymazání dotazu zůstává v poli, takže se tu neopakuje druhé tlačítko. */
   function prazdnoKresba(nadpis, veta, akce) {
     return '<div class="prazdno">' +
       '<svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96" viewBox="-120 -48 240 96"></svg>' +
@@ -1933,14 +1913,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join('');
   }
 
-  /** Ikona našeptávače podle toho, jestli je v poli co odeslat. Volá
-      se z psaní i z kreslení, aby se stav nerozešel po překreslení
-      obrazovky (návrat od nálezu zpátky nechá dotaz v poli). */
+  /** Vymazání je vidět jen s rozepsaným dotazem. Volá se z psaní i
+      z kreslení, aby stav zůstal správný po návratu od nálezu. */
   function naseptavacStav(el) {
     var host = el.querySelector('.q-naseptavac');
     var pole = poleDotazu(el);
     if (!host || !pole) return;
-    host.classList.toggle('ma-text', !!pole.value.trim());
+    var smaz = host.querySelector('[data-akce="dotazVypni"]');
+    if (smaz) smaz.hidden = !pole.value.trim();
   }
 
   function kresliHledani(el) {
@@ -1993,16 +1973,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // člověka hledat fakturu nebo úkol jinde, i když by je našel tady.
       // Vymazat dotaz je jediný krok, který je tady pravdivý: hledání
       // pokrývá všech patnáct druzí, takže nehledá se špatně, jen se
-      // hledá cizí slovo. Vzor akce je stejný jako "Nobody matches" na
-      // Klientech (40-obchod.js:1632, filtrVypni), stejná sazba
-      // q-btn tichy a stejný obal center mt3 (40-obchod.js:419).
-      var akceVypni = '<div class="center mt3">' +
-        '<button class="q-btn tichy" type="button" data-akce="dotazVypni">' +
-        'Clear search</button></div>';
+      // Hledá se cizí slovo. Vymazání zůstává v poli, bez druhého tlačítka.
       kod += prazdnoKresba(prik.length ? 'Nothing in the data' : 'No hit for that',
         'Search covers all fifteen kinds of record, from jobs and clients ' +
-        'to invoices, tasks and contracts. Try a shorter word or a job number.',
-        akceVypni);
+        'to invoices, tasks and contracts. Try a shorter word or a job number.');
 
     } else {
       kod += prazdno('Nothing to search yet',
@@ -2049,9 +2023,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       el.addEventListener('input', function (e) {
         if (!e.target.closest('[data-pole="dotaz"]')) return;
-        // Výměna lupy za šipku odeslání (Kokonut UI
-        // action-search-bar.tsx 1.0.0). Třída, ne výměna uzlu: důvod
-        // stojí u značky v 12-hledani.html.
         naseptavacStav(el);
         // Překresluje rám, ne tenhle soubor rovnou. Rám za kreslením
         // dopisuje roli a tabulátor (dosah() v app.js) a bez toho by se

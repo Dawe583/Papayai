@@ -11,7 +11,7 @@
    výstup stejně jako index.html. Ruční krok, na který se zapomíná,
    není pojistka: změna appky musí změnit i obsluhu, aby install znovu
    předkešoval aktuální stránku a activate odstranil starou keš. */
-const KES = 'etalon-f4e17c0f8ba8';
+const KES = 'etalon-14366f8e8b15';
 
 /* Předkešuje se appka, manifest a VŠECH PĚT ikon, které manifest
    deklaruje. Do 27. srpna 2026 tu byly jenom tři a chyběly

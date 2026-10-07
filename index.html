@@ -12650,14 +12650,25 @@ body.app .view > .screen.s-kasa > .stage.cash-stage {
   .s-hledani .q-karta-pata { padding-left: 0; padding-right: 0; }
 .s-hledani [data-p="rozcestnik"]:empty { display: none; }
 .s-hledani [data-p="hledaniRozsah"]:empty { display: none; }
-.s-hledani .q-pole .ikona.dvojice { display: grid; }
-  .s-hledani .ikona.dvojice > svg {
-    grid-area: 1 / 1;
-    transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+.s-hledani .celo-tok > .q-naseptavac { margin-top: 12px; }
+  .s-hledani .q-pole.s-ikonou .q-pole-vstup { padding-left: 48px; padding-right: 58px; }
+  .s-hledani .q-pole.s-ikonou .q-pole-vstup:focus { padding-left: 47px; padding-right: 57px; }
+  .s-hledani .q-pole.s-ikonou .ikona { width: 20px; height: 20px; }
+  .s-hledani .q-pole > .hledani-smaz {
+    position: absolute; z-index: 1; top: 50%; right: 5px; transform: translateY(-50%);
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 0; border-radius: 50%; background: transparent; color: var(--ink-3); cursor: pointer;
   }
-  .s-hledani .ikona.dvojice > .sipka { opacity: 0; transform: scale(0.8); }
-  .s-hledani .q-naseptavac.ma-text .ikona.dvojice > .lupa { opacity: 0; transform: scale(0.8); }
-  .s-hledani .q-naseptavac.ma-text .ikona.dvojice > .sipka { opacity: 1; transform: none; color: var(--akcent); }
+  .s-hledani .q-pole > .hledani-smaz:hover { background: var(--dotek); color: var(--ink); }
+  .s-hledani .q-pole > .hledani-smaz[hidden] { display: none !important; }
+  .s-hledani .q-pole > .hledani-smaz svg { width: 20px; height: 20px; }
+  @media (max-width: 639px) {
+    .s-hledani .q-naseptavac-pata { display: none; }
+    .s-hledani .console-aside > .deska-bok { display: none; }
+    .s-hledani .q-filtry.mt3,
+    .s-hledani [data-p="nalezy"] > .q-karta.mt3 { margin-top: 16px; }
+  }
+.s-hledani .q-pole .ikona { display: flex; align-items: center; justify-content: center; }
 .s-klient [hidden] { display: none !important; }
 .s-klient svg.ui-ikona {
     width: 18px;
@@ -16436,7 +16447,32 @@ body:is(.skin-den,.skin-noc).app .view[data-view="vyhled"] .celo-tok { max-width
 body:is(.skin-den,.skin-noc).app .view[data-view="vyhled"] .celo-tok > .deska-bok:first-child { min-height: 236px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .celo-tok { max-width: 940px; margin-inline: auto; }
 body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .celo-tok > .deska-bok:first-child { padding: clamp(24px, 5vw, 56px); }
-body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] input[type="search"] { min-height: 56px; font-size: 18px; }
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .q-naseptavac { margin-top: 12px; }
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .q-pole.s-ikonou .q-pole-vstup {
+  min-height: 56px; padding-left: 48px; padding-right: 58px; font-size: 18px;
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .q-pole.s-ikonou .q-pole-vstup:focus {
+  padding-left: 47px; padding-right: 57px;
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .q-pole.s-ikonou .ikona {
+  width: 20px; height: 20px;
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .hledani-smaz {
+  position: absolute; z-index: 1; top: 50%; right: 5px; transform: translateY(-50%);
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--ink-3); cursor: pointer;
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .hledani-smaz:hover {
+  background: var(--dotek); color: var(--ink);
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .hledani-smaz[hidden] { display: none !important; }
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .hledani-smaz svg { width: 20px; height: 20px; }
+@media (max-width: 639px) {
+  body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .q-naseptavac-pata { display: none; }
+  body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .console-aside > .deska-bok { display: none; }
+  body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .q-filtry.mt3,
+  body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] [data-p="nalezy"] > .q-karta.mt3 { margin-top: 16px; }
+}
 body:is(.skin-den,.skin-noc).app .view[data-view="zapis"] .celo-tok { max-width: 880px; margin-inline: auto; }
 body:is(.skin-den,.skin-noc).app .view[data-view="zapis"] .celo-tok > .neu-card:first-child { min-height: 290px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="hromadka"] .q-tabs { position: sticky; top: 0; z-index: 4; }
@@ -19999,42 +20035,27 @@ font-size: 8pt;
            souvislý sloupec čtení; naměřené díry, které tím na stole
            mizí, stojí u pravidla .celo-tok ve stylu výš. -->
       <div class="celo-tok">
-        <!-- POVELOVÁ PALETA JE DRUHÁ CESTA A MUSÍ BÝT VIDĚT, druhá
-             vlna (Kokonut UI command-button, přeneseno do knihovna.css
-             jako q-btn.povel). Hledání a paleta se ptají na jinou věc:
-             hledání hledá v datech, paleta spouští úkony a vede na
-             obrazovky. Popisek zkratky odpovídá hlavičce: ⌘ K na Apple
-             zařízeních, Ctrl K jinde. Lesk přejede
-             tlačítko za 375 ms jen pod hover:hover a jen ve skle;
-             v Surface se tlačítko posune o bod a ztmavne (knihovna.css,
-             oddíl POVELOVÁ PALETA). -->
-        <div class="center mt3">
-          <button class="q-btn obrys povel" type="button" data-povel="">Open palette <kbd class="q-klavesa" data-klavesa-povelu>Ctrl K</kbd></button>
-        </div>
-
-        <div class="q-naseptavac mt3">
-          <!-- VÝMĚNA IKONY, druhá vlna (Kokonut UI action-search-bar.tsx
-               1.0.0). Lupa se s prvním znakem vymění za šipku odeslání:
-               obě ikony leží v JEDNÉ buňce mřížky nad sebou a mění se
-               jen krytí a měřítko za 200 ms, uzel se nevyměňuje. Kdyby
-               se vyměňoval, prohlížeč by při každém znaku smazal prvek
-               vedle pole, které drží kurzor, a odečítač by to hlásil
-               jako změnu obsahu. Třídu ma-text přehazuje 30-zapis.js
-               při psaní. -->
+        <!-- Akce zůstávají v globální paletě. Tady je hlavní hledání,
+             které průběžně obnovuje výsledky. -->
+        <div class="q-naseptavac" role="search">
           <div class="q-pole s-ikonou">
-            <i class="ikona dvojice">
-              <svg class="lupa" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <i class="ikona">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="6.2"/>
                 <path d="M15.7 15.7 20 20"/>
-              </svg>
-              <svg class="sipka" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M4 12h15"/><path d="M13 6l6 6-6 6"/>
               </svg>
             </i>
             <input class="q-pole-vstup" data-pole="dotaz" type="text"
                    placeholder="Search" aria-label="Search"
                    inputmode="search" enterkeyhint="search"
                    autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button class="hledani-smaz" type="button" data-akce="dotazVypni"
+                    aria-label="Clear search" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" aria-hidden="true">
+                <path d="m18 6-12 12M6 6l12 12"/>
+              </svg>
+            </button>
           </div>
           <!-- Příkazy, tedy co se dá udělat. Řádky sem opisuje modul z desky
                Actions, i s tím, jak vypadá ztlumený úkon. -->
@@ -51114,7 +51135,8 @@ function naseptavacStav(el) {
     var host = el.querySelector('.q-naseptavac');
     var pole = poleDotazu(el);
     if (!host || !pole) return;
-    host.classList.toggle('ma-text', !!pole.value.trim());
+    var smaz = host.querySelector('[data-akce="dotazVypni"]');
+    if (smaz) smaz.hidden = !pole.value.trim();
   }
 function kresliHledani(el) {
     var pole = poleDotazu(el);
@@ -51137,13 +51159,9 @@ slozeni(p(el, 'hledaniRozsah'), kodRozsahu(skupiny, rozsah));
 var kod = '';
     if (nalezy.length) kod += kodNalezu(ukazane);
     else if (dotaz) {
-var akceVypni = '<div class="center mt3">' +
-        '<button class="q-btn tichy" type="button" data-akce="dotazVypni">' +
-        'Clear search</button></div>';
-      kod += prazdnoKresba(prik.length ? 'Nothing in the data' : 'No hit for that',
+kod += prazdnoKresba(prik.length ? 'Nothing in the data' : 'No hit for that',
         'Search covers all fifteen kinds of record, from jobs and clients ' +
-        'to invoices, tasks and contracts. Try a shorter word or a job number.',
-        akceVypni);
+        'to invoices, tasks and contracts. Try a shorter word or a job number.');
 } else {
       kod += prazdno('Nothing to search yet',
         'Add a job or record a note. Then search covers all of it at once.',
@@ -51167,7 +51185,7 @@ var panel = p(el, 'prikazy');
       }
 el.addEventListener('input', function (e) {
         if (!e.target.closest('[data-pole="dotaz"]')) return;
-naseptavacStav(el);
+        naseptavacStav(el);
 projev();
       });
 el.addEventListener('click', function (e) {

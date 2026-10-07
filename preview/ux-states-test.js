@@ -448,3 +448,64 @@ test('Sheet controls keep 44px touch targets', async t => {
     await page.waitForFunction(() => !document.getElementById('plocha').classList.contains('on'));
   }
 });
+
+test('Search keeps live results primary and clears from the field', async t => {
+  const page = await open(t);
+  await page.setViewportSize({ width: 402, height: 874 });
+  await page.evaluate(() => Etalon.app.jdi('hledani'));
+  const view = page.locator('.view.on[data-view="hledani"]');
+  await view.waitFor();
+  const field = view.locator('[data-pole="dotaz"]');
+  const clear = view.locator('.q-pole > [data-akce="dotazVypni"]');
+
+  assert.equal(await view.locator('.celo-tok [data-povel]').count(), 0,
+    'Search does not repeat the global command palette as a second primary action');
+  assert.equal(await view.locator('.q-naseptavac-pata').isVisible(), false,
+    'Keyboard hints do not displace results on a phone');
+  assert.equal(await view.locator('.console-aside > .deska-bok:visible').count(), 0,
+    'Supporting search details do not push the primary results below phone navigation');
+  assert.equal(await clear.count(), 1, 'Search field has one named clear control');
+  assert.equal(await clear.getAttribute('aria-label'), 'Clear search');
+  assert.equal(await clear.isVisible(), false, 'Empty search does not show a clear control');
+
+  await field.fill('papayai-no-match-7f4e2');
+  await page.waitForFunction(() => !!document.querySelector(
+    '.view.on[data-view="hledani"] [data-p="nalezy"] .prazdno'
+  ));
+  assert.equal(await clear.isVisible(), true, 'Typing reveals the clear control');
+  const fit = await page.evaluate(() => {
+    const input = document.querySelector('.view.on[data-view="hledani"] [data-pole="dotaz"]');
+    const icon = input.parentElement.querySelector('.ikona').getBoundingClientRect();
+    const button = input.parentElement.querySelector('[data-akce="dotazVypni"]');
+    const inputRect = input.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+    const style = getComputedStyle(input);
+    return {
+      textStart: inputRect.left + parseFloat(style.paddingLeft),
+      iconRight: icon.right,
+      textEnd: inputRect.right - parseFloat(style.paddingRight),
+      clearLeft: buttonRect.left,
+      clearWidth: buttonRect.width,
+      clearHeight: buttonRect.height
+    };
+  });
+  assert.ok(fit.textStart >= fit.iconRight + 8,
+    'Search text clears the magnifier: ' + JSON.stringify(fit));
+  assert.ok(fit.textEnd <= fit.clearLeft - 8,
+    'Search text clears the trailing button: ' + JSON.stringify(fit));
+  assert.ok(fit.clearWidth >= 44 && fit.clearHeight >= 44,
+    'Clear control meets the 44px touch target: ' + JSON.stringify(fit));
+
+  await clear.click();
+  assert.equal(await field.inputValue(), '', 'Clear removes the query');
+  assert.equal(await clear.isVisible(), false, 'Clear control hides after use');
+  assert.equal(await field.evaluate(el => el === document.activeElement), true,
+    'Focus returns to the search field after clearing');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  assert.equal(await view.locator('.q-naseptavac-pata').isVisible(), true,
+    'Keyboard hints remain available on a desktop');
+  assert.ok(await view.locator('.console-aside > .deska-bok:visible').count() > 0,
+    'Supporting search details remain available on a desktop');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
+    'Search stays within the desktop viewport');
+});

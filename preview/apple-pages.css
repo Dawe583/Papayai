@@ -142,7 +142,32 @@ body:is(.skin-den,.skin-noc).app .view[data-view="vyhled"] .celo-tok { max-width
 body:is(.skin-den,.skin-noc).app .view[data-view="vyhled"] .celo-tok > .deska-bok:first-child { min-height: 236px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .celo-tok { max-width: 940px; margin-inline: auto; }
 body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .celo-tok > .deska-bok:first-child { padding: clamp(24px, 5vw, 56px); }
-body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] input[type="search"] { min-height: 56px; font-size: 18px; }
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .q-naseptavac { margin-top: 12px; }
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .q-pole.s-ikonou .q-pole-vstup {
+  min-height: 56px; padding-left: 48px; padding-right: 58px; font-size: 18px;
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .q-pole.s-ikonou .q-pole-vstup:focus {
+  padding-left: 47px; padding-right: 57px;
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .q-pole.s-ikonou .ikona {
+  width: 20px; height: 20px;
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .hledani-smaz {
+  position: absolute; z-index: 1; top: 50%; right: 5px; transform: translateY(-50%);
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--ink-3); cursor: pointer;
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .hledani-smaz:hover {
+  background: var(--dotek); color: var(--ink);
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .hledani-smaz[hidden] { display: none !important; }
+body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .hledani-smaz svg { width: 20px; height: 20px; }
+@media (max-width: 639px) {
+  body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .q-naseptavac-pata { display: none; }
+  body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .console-aside > .deska-bok { display: none; }
+  body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .q-filtry.mt3,
+  body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] [data-p="nalezy"] > .q-karta.mt3 { margin-top: 16px; }
+}
 body:is(.skin-den,.skin-noc).app .view[data-view="zapis"] .celo-tok { max-width: 880px; margin-inline: auto; }
 body:is(.skin-den,.skin-noc).app .view[data-view="zapis"] .celo-tok > .neu-card:first-child { min-height: 290px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="hromadka"] .q-tabs { position: sticky; top: 0; z-index: 4; }
