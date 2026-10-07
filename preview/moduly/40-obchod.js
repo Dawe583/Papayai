@@ -1578,6 +1578,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var karty = poradiKaret();
       var pece = pecePodleKlienta();
       pisCislo(el, 'pocet', String(karty.length));
+      // První kartu vytváří prázdný stav; v hlavičce se akce vrátí, až
+      // existuje seznam a člověk může přidat dalšího klienta.
+      var tlacitkoNovy = p(el, 'klientNovy');
+      if (tlacitkoNovy) tlacitkoNovy.hidden = karty.length === 0;
       // Průměrné teplo kartotéky. Podle něj se pozná ODCHYLKA, tedy ten
       // jediný pruh, který má mít barvu; bez průměru by se barvilo podle
       // pevného prahu a v zanedbané kartotéce by svítily všechny.
