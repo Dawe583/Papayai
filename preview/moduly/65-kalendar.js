@@ -176,7 +176,11 @@ function posunMesic(kolik) {
    ============================================================ */
 function povinnostUdalosti() {
   if (typeof D.terminovnik !== 'function') return [];
-  return D.terminovnik().map(function (x) {
+  // Datum zákona je začátek účinnosti. Po něm povinnost trvá, ale
+  // nepředstavuje opožděnou událost; v kalendáři proto necháme jen budoucí začátky.
+  return D.terminovnik().filter(function (x) {
+    return x.dnu >= 0;
+  }).map(function (x) {
     return {
       den: x.kdy, druh: 'povinnost',
       nadpis: String(x.co || '').slice(0, 80),
