@@ -562,6 +562,13 @@ window.Etalon = window.Etalon || {};
         novy =
           '<i class="zar"></i>' +
           '<i class="dock-rule"></i>' +
+          '<div class="console-toolbar console-mobile-toolbar">' +
+          '<a class="bok-znak lbl" href="#prehled" data-go="prehled"><span>' +
+          (window.Etalon.jmeno || 'Papayai') + '<small>Personal workspace</small></span></a>' +
+          '<div class="console-tools">' + radekPovelu() +
+          '<button type="button" class="q-btn console-capture" data-go="zapis" aria-label="Capture a note">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
+          '<span class="nm">Capture</span></button></div></div>' +
           // NAV, NE DIV. Na stole byly sloty v <nav aria-label="Modules">
           // odjakživa, na telefonu v holém <div>, takže odečítač na
           // telefonu o hlavní navigaci appky nevěděl a nešlo na ni
@@ -1277,12 +1284,13 @@ window.Etalon = window.Etalon || {};
     // značkách a klávesnice se k němu musí dostat stejně jako jinde.
     // Je to případ rejstříku, tedy rozcestníku, který nese šestadvacet
     // odkazů psaných rovnou v sestavení.
-    if (!o) { dosah(el); stulTexty(el, jmeno); return; }
+    if (!o) { strankaHlavicka(el, jmeno); dosah(el); stulTexty(el, jmeno); return; }
     try {
       if (o.sestav && !sestavene[jmeno]) { o.sestav(el); sestavene[jmeno] = true; }
       if (o.kresli) o.kresli(el);
       if (o.tik) o.tik(el);
       konzoleRozloz(el, jmeno);
+      strankaHlavicka(el, jmeno);
       // Modul právě přepsal obsah, takže se role a tabulátor dopisují
       // znovu. Bez toho by se čerstvě vykreslený seznam klávesnicí
       // přeskočil, viz oddíl Dosah klávesnice.
@@ -1297,6 +1305,43 @@ window.Etalon = window.Etalon || {};
       rekni('This screen failed to draw');
       if (window.console) console.error(jmeno, e);
     }
+  }
+
+  /** Every screen gets a visible page title unless its composition already
+      provides one. Older screens kept an accessible title hidden because the
+      previous shell did not reserve space for it. */
+  function strankaHlavicka(el, jmeno) {
+    if (!el || jmeno === 'uvod') return;
+    var stage = el.querySelector('.screen > .stage');
+    if (!stage) return;
+    if (stage.querySelector('h1:not(.sr-only)')) return;
+
+    var skryty = stage.querySelector('h1.sr-only');
+    if (skryty) {
+      skryty.classList.remove('sr-only');
+      skryty.classList.add('workspace-page-title');
+      return;
+    }
+
+    var polozka = document.querySelector('.dock .slots [data-go="' + jmeno + '"]');
+    var nazev = polozka && polozka.querySelector('.nm');
+    var text = (nazev ? nazev.textContent : '') || el.dataset.nazev || jmeno;
+    text = String(text).trim();
+    if (!text) return;
+
+    var host = stage.querySelector('.console-layout > .console-main') || stage;
+    var stitek = host.querySelector(':scope > .lbl') || stage.querySelector(':scope > .lbl');
+    if (stitek && stitek.textContent.trim().toLocaleLowerCase() === text.toLocaleLowerCase()) {
+      stitek.classList.add('workspace-page-title');
+      stitek.setAttribute('role', 'heading');
+      stitek.setAttribute('aria-level', '1');
+      return;
+    }
+
+    var h1 = document.createElement('h1');
+    h1.className = 'workspace-page-title';
+    h1.textContent = text;
+    host.insertBefore(h1, host.firstChild);
   }
 
   /* Independent main and context flows avoid the old shared grid rows:
