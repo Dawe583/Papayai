@@ -195,3 +195,22 @@ body.app:is(.skin-den,.skin-noc) .view .q-btn.ikona { display:inline-grid; width
 body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip) { min-height:28px; padding:4px 10px; border:1px solid var(--ui-line); border-radius:999px; color:var(--ui-ink-muted); background:color-mix(in srgb,var(--ui-ink) 4%,var(--ui-panel)); font-size:var(--t6); line-height:1.2; }
 body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip)[aria-pressed="true"],
 body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip).on { color:var(--ui-accent-ink); border-color:color-mix(in srgb,var(--ui-accent) 30%,var(--ui-line)); background:var(--ui-selected); }
+
+/* The workspace header exposes reversible actions directly. Appearance is
+   an explicit three-choice control; no long-press is needed to reach System. */
+body.app:is(.skin-den,.skin-noc) .dock .appearance-control { display:inline-flex; align-items:center; margin:0; }
+body.app:is(.skin-den,.skin-noc) .dock .appearance-select {
+  width:auto!important; min-width:92px; min-height:40px; padding:6px 28px 6px 11px;
+  border:1px solid var(--ui-line)!important; border-radius:12px!important;
+  color:var(--ui-ink)!important; background:var(--ui-panel-raised)!important;
+  font:inherit; font-size:13px;
+}
+body.app:is(.skin-den,.skin-noc) .dock .console-actions { display:inline-flex; align-items:center; gap:8px; }
+body.app:is(.skin-den,.skin-noc) .dock .console-actions svg,
+body.app:is(.skin-den,.skin-noc) .dock .console-capture svg { flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+@media(max-width:899px) {
+ body.app:is(.skin-den,.skin-noc) .dock .console-actions { display:none!important; }
+ body.app:is(.skin-den,.skin-noc) .dock .console-capture { width:44px; min-width:44px; padding:0; justify-content:center; }
+ body.app:is(.skin-den,.skin-noc) .dock .console-capture span { display:none; }
+ body.app:is(.skin-den,.skin-noc) .dock .appearance-select { min-width:84px; max-width:90px; min-height:40px; }
+}

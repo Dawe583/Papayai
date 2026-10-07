@@ -255,7 +255,7 @@ window.Etalon = window.Etalon || {};
   // předmět appky a na telefonu nese tři gesta, protože tam není kam
   // dát ovládání. Na monitoru je celý sloupec místa, takže jsou ta tři
   // gesta vypsaná jako tři řádky v patě seznamu a knoflík uprostřed už
-  // nemá co dělat. Kudy se odsud jde všude, viz bokPata níž.
+  // nemá co dělat. Menu a Actions mají vlastní viditelné vstupy.
   // ============================================================
 
   function modulPodle(kam) {
@@ -286,7 +286,7 @@ window.Etalon = window.Etalon || {};
       ta místa z paty, tedy Menu a Actions. Record ne, to není místo. */
   function jeVSeznamu(jm) {
     if (jeModul(jm)) return true;
-    return PATA.some(function (p) { return p.kam === jm; });
+    return jm === 'nabidka' || jm === 'ukony';
   }
 
   /** Jedna položka seznamu, v obou podobách stejná značka.
@@ -356,55 +356,8 @@ window.Etalon = window.Etalon || {};
     return html;
   }
 
-  // Pata seznamu, tedy tři gesta medailonu vypsaná slovy, a k nim Skin.
-  //
-  // Ťuknutí na medailon otevíralo nabídku, tažení nahoru úkony a
-  // podržení spouštělo nahrávání. Žádná z těch tří cest nevedla nikam
-  // jinam, takže by s medailonem zmizely tři obrazovky. Tady jsou
-  // všechny tři jako řádky: Menu, Actions, Record. Čtvrtý řádek je
-  // přepínač Den a Noc: na telefonu stojí na rozcestníku pod
-  // medailonem, na stole medailon není a pata je jeho náhrada,
-  // takže je skin odsud na jeden klik, trvale viditelný.
-  //
-  // Značky jsou ze stejné mřížky jako moduly, tedy živá plocha 3,5 až
-  // 20,5 z 24 a tah 1.5. Mřížka je rozcestník, tácek je šuplík úkonů,
-  // který se na telefonu vytahoval nahoru, a vlna je to, co na obrazovce
-  // nahrávání běží pod prstem.
-  var PATA = [
-    { kam: 'nabidka', jm: 'Menu', klic: 'm',
-      ico: '<path d="M3.5 3.5h7v7h-7z"/><path d="M13.5 3.5h7v7h-7z"/>' +
-        '<path d="M3.5 13.5h7v7h-7z"/><path d="M13.5 13.5h7v7h-7z"/>' },
-    { kam: 'ukony', jm: 'Actions', klic: 'a',
-      ico: '<path d="M3.5 15v5.5h17V15"/><path d="M12 3.5V14"/><path d="M8 7.5 12 3.5l4 4"/>' },
-    // Nahrávání není cesta na obrazovku, je to držení, takže nemá
-    // data-go. Obsluhuje ho navazNahravani, stejnou mechanikou, jakou
-    // mělo podržení medailonu.
-    { kam: null, jm: 'Record', klic: null,
-      ico: '<path d="M3.5 10v4"/><path d="M8 6.5v11"/><path d="M12 3.5v17"/>' +
-        '<path d="M16 6.5v11"/><path d="M20.5 10v4"/>' },
-    // Skin taky není cesta, přehodí se na místě (navazSkin) a popisek
-    // řádku nese stav, viz bokPata. Na telefonu tenhle řádek není,
-    // tam páčka Den a Noc stojí na rozcestníku pod medailonem.
-    //
-    // Značka je slunce, ze kterého v Noci maska ukousne srpek: kruh
-    // krytky masky (skinSrpek v DEFS, build.py) přejede rohem do
-    // ciferníku a paprsky naskočí zpátky s odstupňovaným zpožděním.
-    // Všechno currentColor rytina, pohyb řeší app.css.
-    // Adaptováno z Uiverse.io, autor Type-Delta, soubor
-    // Toggle-switches/Type-Delta_happy-mule-45.html, MIT; předloha je
-    // čistě CSS klon přepínače z joshwcomeau.com.
-    { kam: null, jm: 'Skin', klic: null, skin: true,
-      ico: '<circle class="skin-kolo" cx="12" cy="12" r="5" mask="url(#skinSrpek)"/>' +
-        '<g class="skin-paprsky">' +
-        '<path d="M12 2.5v2.2"/><path d="M12 19.3v2.2"/>' +
-        '<path d="M2.5 12h2.2"/><path d="M19.3 12h2.2"/>' +
-        '<path d="M5.2 5.2l1.6 1.6"/><path d="M17.2 17.2l1.6 1.6"/>' +
-        '<path d="M5.2 18.8l1.6-1.6"/><path d="M17.2 6.8l1.6-1.6"/>' +
-        '</g>' }
-  ];
-
   // ============================================================
-  // ŘÁDEK COMMAND A ŘÁDEK ÚČTU V PATĚ BOKU (vlna 15, 2. září)
+  // PŘÍKAZY A ÚČET V HLAVIČCE PRACOVNÍHO PROSTORU
   //
   // Command: do 2. září dosazoval povel.js do paty holý řádek
   // .slot.bok-p s lupou (nasadSpoust) a přeskočil ho, jakmile v liště
@@ -442,10 +395,21 @@ window.Etalon = window.Etalon || {};
     '<circle cx="11" cy="11" r="6.2"/><path d="M15.7 15.7 20 20"/></svg>';
 
   function radekPovelu() {
-    return '<button type="button" class="q-btn obrys bok-povel" data-povel' +
+    return '<button type="button" class="q-btn obrys bok-povel" data-povel aria-label="Search or run a command"' +
       ' aria-keyshortcuts="Meta+K Control+K">' + KLAVESA_POVELU +
       '<span class="nm">Command</span>' +
       '<kbd class="q-klavesa" aria-hidden="true">Ctrl K</kbd></button>';
+  }
+
+  function vzhledovyVolic() {
+    var rezim = D.db.nastaveni.skin;
+    if (rezim !== 'skin-den' && rezim !== 'skin-noc') rezim = 'auto';
+    return '<label class="appearance-control"><span class="sr-only">Appearance</span>' +
+      '<select class="appearance-select" data-skin aria-label="Appearance">' +
+      '<option value="auto"' + (rezim === 'auto' ? ' selected' : '') + '>System</option>' +
+      '<option value="skin-den"' + (rezim === 'skin-den' ? ' selected' : '') + '>Light</option>' +
+      '<option value="skin-noc"' + (rezim === 'skin-noc' ? ' selected' : '') + '>Dark</option>' +
+      '</select></label>';
   }
 
   function radekUctu(pohled) {
@@ -497,45 +461,6 @@ window.Etalon = window.Etalon || {};
       rekni('Signed out, the sign in is deleted');
       window.Etalon.app.poOdhlaseni();
     }, function () { odhlasujiZBoku = false; });
-  }
-
-  function bokPata(aktivni, pohled) {
-    return PATA.map(function (p) {
-      // Řádek Skin nese v popisku stav: co je nasazené a kdo o tom
-      // rozhodl. Popisek se kreslí z týchž dvou pravd jako páčka
-      // v Settings (třída na body a D.db.nastaveni.skin), takže se
-      // s ní nemůže rozjet; slotyKresli ho po každém přehození složí
-      // znovu, protože přehození jde přes D.nastav a ta překresluje.
-      // Slovo je "systém", ne "podle systému": změřeno, plné sousloví
-      // se do řádku boku nevejde ani se staženým prostrkáním (147 bodů
-      // na 120) a useknutý popisek by lhal hůř než krátký. Celou větu
-      // nese aria-label a popisek v Settings.
-      if (p.skin) {
-        var noc = document.body.classList.contains('skin-noc');
-        var auto = D.db.nastaveni.skin !== 'skin-den' && D.db.nastaveni.skin !== 'skin-noc';
-        return '<button class="slot bok-p skin-radek" data-skin tabindex="-1"' +
-          ' role="switch" aria-checked="' + (noc ? 'true' : 'false') + '"' +
-          ' aria-label="Dark skin, now ' + (auto ? 'on the system' : 'manual') +
-          ', hold to put it back on the system">' +
-          '<svg width="20" height="20" viewBox="0 0 24 24">' + p.ico + '</svg>' +
-          '<span class="nm">' + (noc ? 'Night' : 'Day') +
-          ', ' + (auto ? 'system' : 'manual') + '</span></button>' +
-          // Řádek účtu hned pod Day, system (vlna 15).
-          radekUctu(pohled);
-      }
-      var on = !!p.kam && p.kam === aktivni;
-      var cil = p.kam ? ' data-go="' + p.kam + '"' : ' data-nahraj';
-      var popis = p.kam
-        ? (p.klic ? ' aria-keyshortcuts="' + p.klic + '"' : '')
-        : ' aria-label="Record a note, hold"';
-      return '<button class="slot bok-p' + (on ? ' on' : '') + '"' + cil +
-        (on ? ' aria-current="page"' : '') +
-        ' tabindex="' + (on ? '0' : '-1') + '"' + popis + '>' +
-        '<svg width="20" height="20" viewBox="0 0 24 24">' + p.ico + '</svg>' +
-        '<span class="nm">' + p.jm + '</span></button>' +
-        // Command za Record a před Skin: cesta k cestám (vlna 15).
-        (p.kam === null && !p.skin ? radekPovelu() : '');
-    }).join('');
   }
 
   /** Aktivní cíl nese význam i jediný plochý povrch přímo na řádku. */
@@ -624,7 +549,10 @@ window.Etalon = window.Etalon || {};
           '<button type="button" class="q-btn console-capture" data-go="zapis" aria-label="Capture a note">' +
           '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
           '<span>Capture</span></button>' +
-          '<button type="button" class="q-btn" data-skin aria-label="Switch day and night">' + (document.body.classList.contains('skin-noc') ? 'Day mode' : 'Night mode') + '</button>' +
+          '<button type="button" class="q-btn console-actions" data-go="ukony" aria-label="Open actions">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12M6 12h12M6 19h8"/><circle cx="3.5" cy="5" r=".6"/><circle cx="3.5" cy="12" r=".6"/><circle cx="3.5" cy="19" r=".6"/></svg>' +
+          '<span>Actions</span></button>' +
+          vzhledovyVolic() +
           radekUctu(pohled ? pohled.dataset.view : '') + '</div></div>' +
           '<nav class="slots" aria-label="Modules">' +
           sidebarKresli(zapnute, aktivniSlot, maDosed, pohled ? pohled.dataset.view : 'view') +
@@ -702,7 +630,6 @@ window.Etalon = window.Etalon || {};
         dock.innerHTML = novy;
         dock.dataset.hotovo = novy;
         navazMedailon(dock.querySelector('[data-medailon]'));
-        navazNahravani(dock.querySelector('[data-nahraj]'));
         navazSkin(dock.querySelector('[data-skin]'));
         // Nová lišta má nový medailon, tedy i nový prstenec, a ten by
         // stál na nule, i když je kotouč zrovna otočený na nabídku.
@@ -1864,53 +1791,6 @@ window.Etalon = window.Etalon || {};
     });
   }
 
-  function navazNahravani(b) {
-    if (!b || b.dataset.navazano) return;
-    b.dataset.navazano = '1';
-    b.style.touchAction = 'none';
-
-    var drzi = false;
-
-    // Puštění se poslouchá na okně, ne na tlačítku. Stisk totiž přepne
-    // obrazovku na Capture a ta seznam modulů nemá, takže tlačítko,
-    // kterým se drží, je v tu chvíli schované a žádnou další událost
-    // by nedostalo. Zápis by se nikdy neuložil a běžel by pořád.
-    function konec(e) {
-      if (e && e.type === 'keyup' &&
-          e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
-      pust();
-    }
-
-    function chyt() {
-      if (drzi) return;
-      drzi = true;
-      b.classList.add('drzi');
-      window.addEventListener('pointerup', konec, true);
-      window.addEventListener('pointercancel', konec, true);
-      window.addEventListener('keyup', konec, true);
-      Z.cvak('medailon');
-      spustZapis();
-    }
-
-    function pust() {
-      if (!drzi) return;
-      drzi = false;
-      b.classList.remove('drzi');
-      window.removeEventListener('pointerup', konec, true);
-      window.removeEventListener('pointercancel', konec, true);
-      window.removeEventListener('keyup', konec, true);
-      ukonciZapis();
-    }
-
-    b.addEventListener('pointerdown', function (e) { e.preventDefault(); chyt(); });
-    b.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
-      e.preventDefault();
-      if (e.repeat) return;   // držená klávesa se opakuje, zápis je jeden
-      chyt();
-    });
-  }
-
   // ============================================================
   // SEZNAM MODULŮ Z KLÁVESNICE
   //
@@ -2176,18 +2056,13 @@ window.Etalon = window.Etalon || {};
   });
 
   // ============================================================
-  // GESTA
-  // Tažení od horní hrany otevře hledání, tažení dolů zavře plochu.
-  //
-  // OBĚ GESTA SE DO 30. SRPNA CHYTALA I TAM, KDE NEMĚLA, a byla to
-  // vada, ne přísnost. Hledání startovalo na každý dotek v horních
-  // devadesáti bodech, tedy i uprostřed odrolovaného seznamu: prst,
-  // který chtěl seznam vrátit nahoru, místo toho otevřel Search.
-  // Vysouvací plocha byla horší: dokud byla otevřená, brala si KAŽDÝ
-  // dotek jako tažení desky dolů, takže se v ní nedal odrolovat obsah
-  // ani o bod. Obojí má dnes stejnou podmínku: gesto rámu se chytá
-  // jedině tehdy, když rolovací schránka pod prstem stojí na začátku
-  // (scrollTop 0). Kdo roluje, roluje; kdo je na kraji, táhne.
+  // ZAVÍRÁNÍ VYSUNUTÉ PLOCHY
+  // Hledání má viditelný vstup v nabídce, tlačítko Command na stole
+  // a klávesovou zkratku. Tažení je volitelné zavření plochy, která
+  // přijela ze spodní hrany; nikdy to není jediná cesta ven.
+  // Desku lze také zavřít viditelným tlačítkem nebo klávesou Escape.
+  // Dotykové zavření se chytá jen na začátku rolovací schránky, aby
+  // gesto nikdy nepřebíralo samotné posouvání obsahu.
   //
   // TOUCHCANCEL CHYBĚL ÚPLNĚ. Když gesto přerušil příchozí hovor nebo
   // systémové gesto iOS, touchend nepřišel a deska plachty zůstala
@@ -2229,8 +2104,6 @@ window.Etalon = window.Etalon || {};
     tah = null;
     if (plocha && plocha.classList.contains('on')) {
       if (naKraji(cil)) tah = { y0: y, druh: 'plocha', dy: 0 };
-    } else if (y < 90 && aktualni !== 'hledani' && naKraji(cil)) {
-      tah = { y0: y, druh: 'hledani', dy: 0 };
     }
   }, { passive: true });
 
@@ -2262,7 +2135,6 @@ window.Etalon = window.Etalon || {};
     var rychlost = tah.v || 0;
     tah = null;
     if (tahSnimek) { cancelAnimationFrame(tahSnimek); tahSnimek = 0; }
-    if (druh === 'hledani' && dy > 70) { Z.cvak('mechanika'); jdi('hledani'); }
     if (druh === 'plocha') dojedPlochu(dy, rychlost, dy > 90 || (rychlost > 0.6 && dy > 24));
   }
 
@@ -2519,51 +2391,15 @@ window.Etalon = window.Etalon || {};
     else if (TMA.addListener) TMA.addListener(tmaZmena);
   }
 
-  /** Návrat pod systém z paty boku. Táž mechanika, jakou má ťuknutí na
-      popisek v Settings (50-system.js, skinPodleSystemu): žádný nový
-      stav, jen se smaže ruční zámek a režimy se vyhodnotí znovu. */
-  function skinPodSystem() {
-    var s = D.db.nastaveni.skin;
-    if (s !== 'skin-den' && s !== 'skin-noc') { rekni('Skin already follows the system'); return; }
-    D.nastav('skin', 'auto');
-    nastavRezimy();
-    // Stejný důvod jako ve skin(): posluchači zápisu kreslili nad
-    // starou třídou.
-    prekresli();
-    Z.cvak('kov');
-    rekni('Skin follows the system');
-  }
-
-  /** Řádek Skin v patě boku. Ťuknutí je ruční přebití proti tomu, co je
-      zrovna nasazené, podržení (420 ms, jedna délka držení v celé appce)
-      vrátí skin pod systém. Čte se třída na body a píše přes skin(),
-      tedy stejnou jedinou cestou jako páčka v Settings, takže popisky
-      nikde nelžou. Jako Record nevede na obrazovku, děje se na místě. */
+  /** Vzhled se volí výslovně: systém, světlý nebo tmavý. */
   function navazSkin(b) {
     if (!b || b.dataset.navazano) return;
     b.dataset.navazano = '1';
-    var casovac = null;
-    var drzeno = false;
-    function pust() { clearTimeout(casovac); }
-    b.addEventListener('pointerdown', function () {
-      drzeno = false;
-      pust();
-      casovac = setTimeout(function () {
-        drzeno = true;
-        skinPodSystem();
-      }, 420);
-    });
-    b.addEventListener('pointerup', pust);
-    b.addEventListener('pointercancel', pust);
-    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    b.addEventListener('click', function (e) {
-      // Podržení končí puštěním a to přijde ještě jako kliknutí. Kdyby
-      // prošlo, hned by zase zamklo skin, který se právě odemkl.
-      if (drzeno) { drzeno = false; e.preventDefault(); e.stopPropagation(); return; }
-      var slo = D.db.nastaveni.skin !== 'skin-den' && D.db.nastaveni.skin !== 'skin-noc';
-      skin(document.body.classList.contains('skin-noc') ? 'skin-den' : 'skin-noc');
+    b.addEventListener('change', function () {
+      var nazvy = { auto: 'System appearance', 'skin-den': 'Light appearance', 'skin-noc': 'Dark appearance' };
+      skin(b.value);
       Z.cvak('kov');
-      if (slo) rekni('Skin set by hand, hold to put it back');
+      rekni(nazvy[b.value] || 'Appearance updated');
     });
   }
 

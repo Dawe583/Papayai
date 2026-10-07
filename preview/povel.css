@@ -438,14 +438,9 @@ body:not(.liquid) .povel-deska::before { display: none; }
    jedno pravidlo, nese třídy .slot.bok-p, tedy tutéž sazbu jako Menu,
    Actions, Record a Skin (app.css).
 
-   NA TELEFONU SE NEKRESLÍ, a do 29. srpna to byla vada, ne úspora.
-   Kolečko sedělo v pásu nad linkou, v téže vrstvě jako medailon
-   a s ním trčelo nad zbytkem lišty na jiné výšce; David lištu nahlásil
-   jako "strašně vypadá" a tohle bylo po medailonu druhé, co ji
-   rozhazovalo. Paleta z telefonu nezmizela, jde na ni dlaždicí Search
-   v hlavní nabídce a tažením od horního okraje (app.js, povel.js
-   nasadSpoust). Třída .povel-spoust je teď mrtvá a v žádném souboru
-   ji nikdo nevytváří.
+   NA TELEFONU SE NEKRESLÍ. Search má pojmenovaný vstup z Menu.
+   Na stole je Command viditelný přímo v hlavičce a obslouží jej i
+   klávesová zkratka. Třída .povel-spoust je mrtvá a nikdo ji nevytváří.
    ============================================================ */
 
 /* ============================================================

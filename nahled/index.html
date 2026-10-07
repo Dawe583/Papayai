@@ -16552,14 +16552,9 @@ body:not(.liquid) .povel-deska::before { display: none; }
    jedno pravidlo, nese třídy .slot.bok-p, tedy tutéž sazbu jako Menu,
    Actions, Record a Skin (app.css).
 
-   NA TELEFONU SE NEKRESLÍ, a do 29. srpna to byla vada, ne úspora.
-   Kolečko sedělo v pásu nad linkou, v téže vrstvě jako medailon
-   a s ním trčelo nad zbytkem lišty na jiné výšce; David lištu nahlásil
-   jako "strašně vypadá" a tohle bylo po medailonu druhé, co ji
-   rozhazovalo. Paleta z telefonu nezmizela, jde na ni dlaždicí Search
-   v hlavní nabídce a tažením od horního okraje (app.js, povel.js
-   nasadSpoust). Třída .povel-spoust je teď mrtvá a v žádném souboru
-   ji nikdo nevytváří.
+   NA TELEFONU SE NEKRESLÍ. Search má pojmenovaný vstup z Menu.
+   Na stole je Command viditelný přímo v hlavičce a obslouží jej i
+   klávesová zkratka. Třída .povel-spoust je mrtvá a nikdo ji nevytváří.
    ============================================================ */
 
 /* ============================================================
@@ -38846,6 +38841,25 @@ body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip) { min-he
 body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip)[aria-pressed="true"],
 body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip).on { color:var(--ui-accent-ink); border-color:color-mix(in srgb,var(--ui-accent) 30%,var(--ui-line)); background:var(--ui-selected); }
 
+/* The workspace header exposes reversible actions directly. Appearance is
+   an explicit three-choice control; no long-press is needed to reach System. */
+body.app:is(.skin-den,.skin-noc) .dock .appearance-control { display:inline-flex; align-items:center; margin:0; }
+body.app:is(.skin-den,.skin-noc) .dock .appearance-select {
+  width:auto!important; min-width:92px; min-height:40px; padding:6px 28px 6px 11px;
+  border:1px solid var(--ui-line)!important; border-radius:12px!important;
+  color:var(--ui-ink)!important; background:var(--ui-panel-raised)!important;
+  font:inherit; font-size:13px;
+}
+body.app:is(.skin-den,.skin-noc) .dock .console-actions { display:inline-flex; align-items:center; gap:8px; }
+body.app:is(.skin-den,.skin-noc) .dock .console-actions svg,
+body.app:is(.skin-den,.skin-noc) .dock .console-capture svg { flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+@media(max-width:899px) {
+ body.app:is(.skin-den,.skin-noc) .dock .console-actions { display:none!important; }
+ body.app:is(.skin-den,.skin-noc) .dock .console-capture { width:44px; min-width:44px; padding:0; justify-content:center; }
+ body.app:is(.skin-den,.skin-noc) .dock .console-capture span { display:none; }
+ body.app:is(.skin-den,.skin-noc) .dock .appearance-select { min-width:84px; max-width:90px; min-height:40px; }
+}
+
 </style>
 </head>
 <body class="skin-den">
@@ -50563,8 +50577,8 @@ INVOICES ISSUED
         </div>
         <div class="q-polozka">
           <span class="telo">
-            <span>Swipe from the top edge</span>
-            <span class="druhy">Search</span>
+            <span>Open Search</span>
+            <span class="druhy">From Menu or with /</span>
           </span>
           <span class="akce"><kbd class="q-klavesa">/</kbd></span>
         </div>

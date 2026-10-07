@@ -17302,6 +17302,22 @@ body.app:is(.skin-den,.skin-noc) .view .q-btn.ikona { display:inline-grid; width
 body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip) { min-height:28px; padding:4px 10px; border:1px solid var(--ui-line); border-radius:999px; color:var(--ui-ink-muted); background:color-mix(in srgb,var(--ui-ink) 4%,var(--ui-panel)); font-size:var(--t6); line-height:1.2; }
 body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip)[aria-pressed="true"],
 body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip).on { color:var(--ui-accent-ink); border-color:color-mix(in srgb,var(--ui-accent) 30%,var(--ui-line)); background:var(--ui-selected); }
+body.app:is(.skin-den,.skin-noc) .dock .appearance-control { display:inline-flex; align-items:center; margin:0; }
+body.app:is(.skin-den,.skin-noc) .dock .appearance-select {
+  width:auto!important; min-width:92px; min-height:40px; padding:6px 28px 6px 11px;
+  border:1px solid var(--ui-line)!important; border-radius:12px!important;
+  color:var(--ui-ink)!important; background:var(--ui-panel-raised)!important;
+  font:inherit; font-size:13px;
+}
+body.app:is(.skin-den,.skin-noc) .dock .console-actions { display:inline-flex; align-items:center; gap:8px; }
+body.app:is(.skin-den,.skin-noc) .dock .console-actions svg,
+body.app:is(.skin-den,.skin-noc) .dock .console-capture svg { flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+@media(max-width:899px) {
+ body.app:is(.skin-den,.skin-noc) .dock .console-actions { display:none!important; }
+ body.app:is(.skin-den,.skin-noc) .dock .console-capture { width:44px; min-width:44px; padding:0; justify-content:center; }
+ body.app:is(.skin-den,.skin-noc) .dock .console-capture span { display:none; }
+ body.app:is(.skin-den,.skin-noc) .dock .appearance-select { min-width:84px; max-width:90px; min-height:40px; }
+}
 
 </style>
 <style media="print">
@@ -17630,8 +17646,8 @@ font-size: 8pt;
         </div>
         <div class="q-polozka">
           <span class="telo">
-            <span>Swipe from the top edge</span>
-            <span class="druhy">Search</span>
+            <span>Open Search</span>
+            <span class="druhy">From Menu or with /</span>
           </span>
           <span class="akce"><kbd class="q-klavesa">/</kbd></span>
         </div>
@@ -71226,7 +71242,7 @@ function slotPohledu(pohled) {
   }
 function jeVSeznamu(jm) {
     if (jeModul(jm)) return true;
-    return PATA.some(function (p) { return p.kam === jm; });
+    return jm === 'nabidka' || jm === 'ukony';
   }
 function slotZnacka(kam, m, on, stul, prvni) {
     var tab = stul ? ' tabindex="' + (on || prvni ? '0' : '-1') + '"' : '';
@@ -71279,32 +71295,24 @@ function sidebarKresli(zapnute, aktivniSlot, maDosed, pohledId) {
     if (zbytek) html += '<section class="sidebar-group" aria-label="More modules"><div class="sidebar-group-items">' + zbytek + '</div></section>';
     return html;
   }
-var PATA = [
-    { kam: 'nabidka', jm: 'Menu', klic: 'm',
-      ico: '<path d="M3.5 3.5h7v7h-7z"/><path d="M13.5 3.5h7v7h-7z"/>' +
-        '<path d="M3.5 13.5h7v7h-7z"/><path d="M13.5 13.5h7v7h-7z"/>' },
-    { kam: 'ukony', jm: 'Actions', klic: 'a',
-      ico: '<path d="M3.5 15v5.5h17V15"/><path d="M12 3.5V14"/><path d="M8 7.5 12 3.5l4 4"/>' },
-{ kam: null, jm: 'Record', klic: null,
-      ico: '<path d="M3.5 10v4"/><path d="M8 6.5v11"/><path d="M12 3.5v17"/>' +
-        '<path d="M16 6.5v11"/><path d="M20.5 10v4"/>' },
-{ kam: null, jm: 'Skin', klic: null, skin: true,
-      ico: '<circle class="skin-kolo" cx="12" cy="12" r="5" mask="url(#skinSrpek)"/>' +
-        '<g class="skin-paprsky">' +
-        '<path d="M12 2.5v2.2"/><path d="M12 19.3v2.2"/>' +
-        '<path d="M2.5 12h2.2"/><path d="M19.3 12h2.2"/>' +
-        '<path d="M5.2 5.2l1.6 1.6"/><path d="M17.2 17.2l1.6 1.6"/>' +
-        '<path d="M5.2 18.8l1.6-1.6"/><path d="M17.2 6.8l1.6-1.6"/>' +
-        '</g>' }
-  ];
 var KLAVESA_POVELU =
     '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
     '<circle cx="11" cy="11" r="6.2"/><path d="M15.7 15.7 20 20"/></svg>';
 function radekPovelu() {
-    return '<button type="button" class="q-btn obrys bok-povel" data-povel' +
+    return '<button type="button" class="q-btn obrys bok-povel" data-povel aria-label="Search or run a command"' +
       ' aria-keyshortcuts="Meta+K Control+K">' + KLAVESA_POVELU +
       '<span class="nm">Command</span>' +
       '<kbd class="q-klavesa" aria-hidden="true">Ctrl K</kbd></button>';
+  }
+function vzhledovyVolic() {
+    var rezim = D.db.nastaveni.skin;
+    if (rezim !== 'skin-den' && rezim !== 'skin-noc') rezim = 'auto';
+    return '<label class="appearance-control"><span class="sr-only">Appearance</span>' +
+      '<select class="appearance-select" data-skin aria-label="Appearance">' +
+      '<option value="auto"' + (rezim === 'auto' ? ' selected' : '') + '>System</option>' +
+      '<option value="skin-den"' + (rezim === 'skin-den' ? ' selected' : '') + '>Light</option>' +
+      '<option value="skin-noc"' + (rezim === 'skin-noc' ? ' selected' : '') + '>Dark</option>' +
+      '</select></label>';
   }
 function radekUctu(pohled) {
     var u = window.Etalon.ucet;
@@ -71344,33 +71352,6 @@ var odhlasujiZBoku = false;
       rekni('Signed out, the sign in is deleted');
       window.Etalon.app.poOdhlaseni();
     }, function () { odhlasujiZBoku = false; });
-  }
-function bokPata(aktivni, pohled) {
-    return PATA.map(function (p) {
-if (p.skin) {
-        var noc = document.body.classList.contains('skin-noc');
-        var auto = D.db.nastaveni.skin !== 'skin-den' && D.db.nastaveni.skin !== 'skin-noc';
-        return '<button class="slot bok-p skin-radek" data-skin tabindex="-1"' +
-          ' role="switch" aria-checked="' + (noc ? 'true' : 'false') + '"' +
-          ' aria-label="Dark skin, now ' + (auto ? 'on the system' : 'manual') +
-          ', hold to put it back on the system">' +
-          '<svg width="20" height="20" viewBox="0 0 24 24">' + p.ico + '</svg>' +
-          '<span class="nm">' + (noc ? 'Night' : 'Day') +
-          ', ' + (auto ? 'system' : 'manual') + '</span></button>' +
-radekUctu(pohled);
-      }
-      var on = !!p.kam && p.kam === aktivni;
-      var cil = p.kam ? ' data-go="' + p.kam + '"' : ' data-nahraj';
-      var popis = p.kam
-        ? (p.klic ? ' aria-keyshortcuts="' + p.klic + '"' : '')
-        : ' aria-label="Record a note, hold"';
-      return '<button class="slot bok-p' + (on ? ' on' : '') + '"' + cil +
-        (on ? ' aria-current="page"' : '') +
-        ' tabindex="' + (on ? '0' : '-1') + '"' + popis + '>' +
-        '<svg width="20" height="20" viewBox="0 0 24 24">' + p.ico + '</svg>' +
-        '<span class="nm">' + p.jm + '</span></button>' +
-(p.kam === null && !p.skin ? radekPovelu() : '');
-    }).join('');
   }
 function oznacMenuPredchozi() {
     var menu = pohledy.nabidka;
@@ -71432,7 +71413,10 @@ var maDosed = jeVSeznamu(aktivniSlot);
           '<button type="button" class="q-btn console-capture" data-go="zapis" aria-label="Capture a note">' +
           '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
           '<span>Capture</span></button>' +
-          '<button type="button" class="q-btn" data-skin aria-label="Switch day and night">' + (document.body.classList.contains('skin-noc') ? 'Day mode' : 'Night mode') + '</button>' +
+          '<button type="button" class="q-btn console-actions" data-go="ukony" aria-label="Open actions">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12M6 12h12M6 19h8"/><circle cx="3.5" cy="5" r=".6"/><circle cx="3.5" cy="12" r=".6"/><circle cx="3.5" cy="19" r=".6"/></svg>' +
+          '<span>Actions</span></button>' +
+          vzhledovyVolic() +
           radekUctu(pohled ? pohled.dataset.view : '') + '</div></div>' +
           '<nav class="slots" aria-label="Modules">' +
           sidebarKresli(zapnute, aktivniSlot, maDosed, pohled ? pohled.dataset.view : 'view') +
@@ -71465,7 +71449,6 @@ var skinMelZaostreni = document.activeElement &&
         dock.innerHTML = novy;
         dock.dataset.hotovo = novy;
         navazMedailon(dock.querySelector('[data-medailon]'));
-        navazNahravani(dock.querySelector('[data-nahraj]'));
         navazSkin(dock.querySelector('[data-skin]'));
 usadPrstenec(dock.querySelector('.medallion .ring'));
         if (skinMelZaostreni) {
@@ -72075,43 +72058,6 @@ function navazHlasovyModul(b) {
       spustZapis();
     });
   }
-function navazNahravani(b) {
-    if (!b || b.dataset.navazano) return;
-    b.dataset.navazano = '1';
-    b.style.touchAction = 'none';
-var drzi = false;
-function konec(e) {
-      if (e && e.type === 'keyup' &&
-          e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
-      pust();
-    }
-function chyt() {
-      if (drzi) return;
-      drzi = true;
-      b.classList.add('drzi');
-      window.addEventListener('pointerup', konec, true);
-      window.addEventListener('pointercancel', konec, true);
-      window.addEventListener('keyup', konec, true);
-      Z.cvak('medailon');
-      spustZapis();
-    }
-function pust() {
-      if (!drzi) return;
-      drzi = false;
-      b.classList.remove('drzi');
-      window.removeEventListener('pointerup', konec, true);
-      window.removeEventListener('pointercancel', konec, true);
-      window.removeEventListener('keyup', konec, true);
-      ukonciZapis();
-    }
-b.addEventListener('pointerdown', function (e) { e.preventDefault(); chyt(); });
-    b.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
-      e.preventDefault();
-      if (e.repeat) return;   
-      chyt();
-    });
-  }
 function bokPolozky(el) {
     var dock = el ? el.closest('.dock') : null;
     return dock ? [].slice.call(dock.querySelectorAll('.bok-p')) : [];
@@ -72279,8 +72225,6 @@ document.addEventListener('touchstart', function (e) {
     tah = null;
     if (plocha && plocha.classList.contains('on')) {
       if (naKraji(cil)) tah = { y0: y, druh: 'plocha', dy: 0 };
-    } else if (y < 90 && aktualni !== 'hledani' && naKraji(cil)) {
-      tah = { y0: y, druh: 'hledani', dy: 0 };
     }
   }, { passive: true });
 document.addEventListener('touchmove', function (e) {
@@ -72308,7 +72252,6 @@ function tahKonec(e) {
     var rychlost = tah.v || 0;
     tah = null;
     if (tahSnimek) { cancelAnimationFrame(tahSnimek); tahSnimek = 0; }
-    if (druh === 'hledani' && dy > 70) { Z.cvak('mechanika'); jdi('hledani'); }
     if (druh === 'plocha') dojedPlochu(dy, rychlost, dy > 90 || (rychlost > 0.6 && dy > 24));
   }
 function dobaPruziny(f) {
@@ -72426,38 +72369,14 @@ prekresli();
     if (TMA.addEventListener) TMA.addEventListener('change', tmaZmena);
     else if (TMA.addListener) TMA.addListener(tmaZmena);
   }
-function skinPodSystem() {
-    var s = D.db.nastaveni.skin;
-    if (s !== 'skin-den' && s !== 'skin-noc') { rekni('Skin already follows the system'); return; }
-    D.nastav('skin', 'auto');
-    nastavRezimy();
-prekresli();
-    Z.cvak('kov');
-    rekni('Skin follows the system');
-  }
 function navazSkin(b) {
     if (!b || b.dataset.navazano) return;
     b.dataset.navazano = '1';
-    var casovac = null;
-    var drzeno = false;
-    function pust() { clearTimeout(casovac); }
-    b.addEventListener('pointerdown', function () {
-      drzeno = false;
-      pust();
-      casovac = setTimeout(function () {
-        drzeno = true;
-        skinPodSystem();
-      }, 420);
-    });
-    b.addEventListener('pointerup', pust);
-    b.addEventListener('pointercancel', pust);
-    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    b.addEventListener('click', function (e) {
-if (drzeno) { drzeno = false; e.preventDefault(); e.stopPropagation(); return; }
-      var slo = D.db.nastaveni.skin !== 'skin-den' && D.db.nastaveni.skin !== 'skin-noc';
-      skin(document.body.classList.contains('skin-noc') ? 'skin-den' : 'skin-noc');
+    b.addEventListener('change', function () {
+      var nazvy = { auto: 'System appearance', 'skin-den': 'Light appearance', 'skin-noc': 'Dark appearance' };
+      skin(b.value);
       Z.cvak('kov');
-      if (slo) rekni('Skin set by hand, hold to put it back');
+      rekni(nazvy[b.value] || 'Appearance updated');
     });
   }
 function sitStav() {

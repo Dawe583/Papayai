@@ -121,6 +121,18 @@ phone tab bar, with the full module catalog available from Menu. Keyboard
 focus, reduced motion/transparency, increased contrast, and forced colors keep
 their platform-aware behavior.
 
+### Interaction model
+
+Search has named entry points from Menu on touch screens, Command in the desktop
+workspace header, and `/` for keyboards. Menu, Actions, Capture, and appearance
+selection are visible controls; System, Light, and Dark are explicit appearance
+choices. Search no longer depends on pulling from the top edge, and returning to
+System no longer depends on holding the appearance control. A sheet can be
+dismissed by its visible close control, Escape, or an optional swipe from its
+top edge. Form fields keep their own editing keys, while Escape closes the
+active sheet or dialog. These paths make gestures supplemental and preserve a
+direct, discoverable action for each primary task.
+
 ## Icons and empty states
 
 Apple's SF Symbols are designed for Apple's platforms and are not copied into

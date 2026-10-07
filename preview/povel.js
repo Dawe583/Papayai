@@ -939,14 +939,10 @@ window.Etalon = window.Etalon || {};
     b.type = 'button';
     b.setAttribute('data-povel', '');
     b.setAttribute('aria-keyshortcuts', 'Meta+K Control+K');
-    // NA TELEFONU SE SPOUŠŤ NEKRESLÍ. Do 29. srpna tu stálo kolečko
-    // s lupou, absolutně posazené do pravého horního rohu lišty,
-    // v téže vrstvě jako medailon a lůžko: tři prvky na třech různých
-    // výškách nad linkou, a přesně tak David tu lištu nahlásil
-    // ("to menu dole vypadá strašně"). Paleta na telefonu nezmizela,
-    // jde na ni dál dlaždicí Search v hlavní nabídce a tažením od
-    // horního okraje displeje (app.js, gesto 'hledani'); zmizelo jen
-    // druhé, zbytné tlačítko v liště.
+    // NA TELEFONU SE SPOUŠŤ NEKRESLÍ. Search má vlastní položku v Menu
+    // a klávesovou zkratku na zařízeních s klávesnicí; na stole je navíc
+    // toto viditelné tlačítko Command. Způsob hledání je pojmenovaný,
+    // takže člověk nemusí znát skryté gesto.
     if (!pata) return;
     b.className = 'slot bok-p povel-radek';
     b.tabIndex = -1;
