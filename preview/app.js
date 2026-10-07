@@ -1573,10 +1573,13 @@ window.Etalon = window.Etalon || {};
       s výplní forwards, takže se obojí vrací, aby další plachta měla
       z čeho vyjet. Bez P.odejdi se zavírá jako dřív. */
   function zavriDialog() {
-    if (!plocha || !plocha.classList.contains('on')) return;
-    if (typeof P.odejdi !== 'function' || !plocha.animate) { zavriPlochu(); return; }
+    if (!plocha || !plocha.classList.contains('on')) return Promise.resolve();
+    if (typeof P.odejdi !== 'function' || !plocha.animate) {
+      zavriPlochu();
+      return Promise.resolve();
+    }
     if (zaves) zaves.classList.remove('on');
-    Promise.resolve(P.odejdi(plocha, { kam: 'scale(0.96)', doba: 195 })).then(function () {
+    return Promise.resolve(P.odejdi(plocha, { kam: 'scale(0.96)', doba: 195 })).then(function () {
       plocha.style.transition = 'none';
       zavriPlochu();
       plocha.hidden = false;
@@ -1584,7 +1587,15 @@ window.Etalon = window.Etalon || {};
       plocha.style.transform = '';
       void plocha.offsetWidth;
       plocha.style.transition = '';
-    }, zavriPlochu);
+    }, function () {
+      plocha.style.transition = 'none';
+      zavriPlochu();
+      plocha.hidden = false;
+      plocha.style.opacity = '';
+      plocha.style.transform = '';
+      void plocha.offsetWidth;
+      plocha.style.transition = '';
+    });
   }
 
   /** Jeden řádek textu. Nejčastější případ, tak má vlastní zkratku. */
@@ -1609,8 +1620,8 @@ window.Etalon = window.Etalon || {};
     setTimeout(function () { pole.focus(); }, 280);
     telo.querySelector('[data-ok]').addEventListener('click', function () {
       Z.cvak('guma');
-      zavriDialog();
-      hotovo(pole.value.trim());
+      var hodnota = pole.value.trim();
+      zavriDialog().then(function () { hotovo(hodnota); });
     });
     telo.querySelector('[data-zrus]').addEventListener('click', function () {
       Z.cvak('guma');

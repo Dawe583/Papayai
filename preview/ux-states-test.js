@@ -92,7 +92,41 @@ test('Shared dialog keeps its field name after typing and saves the entered valu
   await field.fill('Next step');
   assert.equal(await field.count(), 1, 'Field name survives a nonempty value');
   await page.locator('.sheet [data-ok]').click();
+  await page.waitForFunction(() => window.savedNote === 'Next step');
   assert.equal(await page.evaluate(() => window.savedNote), 'Next step');
+});
+
+test('First proposal flow creates a client, then saves a linked draft', async t => {
+  const page = await openS(t);
+  await page.evaluate(() => {
+    Etalon.data.db.klienti.splice(0);
+    Etalon.data.db.nabidky.splice(0);
+    Etalon.app.jdi('nabidky');
+  });
+  const addClient = page.getByRole('button', { name: 'Add a client', exact: true });
+  assert.equal(await addClient.count(), 1, 'Empty proposal state guides the user to client setup');
+  await addClient.click();
+  await page.locator('.view.on[data-view="klienti"]').waitFor();
+  await page.getByRole('button', { name: 'New client', exact: true }).click();
+  await page.getByRole('textbox', { name: 'New client', exact: true }).fill('Test client');
+  await page.locator('.sheet [data-ok]').click();
+  await page.locator('#plocha.on .list [role="button"]').first().click();
+  await page.waitForFunction(() => !document.getElementById('plocha')?.classList.contains('on'));
+
+  await page.evaluate(() => Etalon.app.jdi('nabidky'));
+  await page.getByRole('button', { name: 'Log a proposal', exact: true }).click();
+  await page.locator('#plocha.on .list [role="button"]').filter({ hasText: 'Test client' }).click();
+  await page.getByRole('textbox', { name: 'Proposal', exact: true }).fill('5000');
+  await page.locator('.sheet [data-ok]').click();
+  await page.waitForFunction(() => Etalon.data.db.nabidky.length === 1);
+  const saved = await page.evaluate(() => ({
+    client: Etalon.data.db.klienti[0],
+    proposal: Etalon.data.db.nabidky[0]
+  }));
+  assert.equal(saved.client.jmeno, 'Test client');
+  assert.equal(saved.proposal.klient, saved.client.id, 'Draft is linked to the client chosen in the flow');
+  assert.equal(saved.proposal.cena, 5000);
+  assert.equal(saved.proposal.stav, 'rozepsaná');
 });
 
 /* Apple, alerts: "If there’s a destructive action, include a Cancel button
