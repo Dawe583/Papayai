@@ -431,10 +431,8 @@ window.Etalon = window.Etalon || {};
     if (b) b.click();
   }
 
-  /** Založit něco. Čtyři stálé povely, u kterých se nic nepočítá.
-      Nová zakázka jde přes vlastní obrazovku, zbylé tři přes tlačítko
-      na té své, protože se zakládají vysunutou plochou nebo dialogem
-      a ten patří modulu, ne paletě. */
+  /** Založit záznam přes stejná tlačítka jako na jeho pracovní obrazovce.
+      Paleta vlastní jen zkratku a nehýbe daty mimo moduly. */
   function zdrojZakladani() {
     return [
       { klic: 'do:nova-zakazka', skupina: 'Do', nazev: 'New job',
@@ -448,7 +446,16 @@ window.Etalon = window.Etalon || {};
         spust: function () { jdiATukni('nabidky', '[data-akce="nova"]'); } },
       { klic: 'do:novy-slib', skupina: 'Do', nazev: 'New promise',
         pod: 'what I owe and by when', alias: ['create', 'slib', 'promise'],
-        spust: function () { jdiATukni('sliby', '[data-akce="novy"]'); } }
+        spust: function () { jdiATukni('sliby', '[data-akce="novy"]'); } },
+      { klic: 'do:nova-faktura', skupina: 'Do', nazev: 'New invoice',
+        pod: 'start a blank invoice', alias: ['create', 'add', 'cash', 'bill'],
+        spust: function () { jdiATukni('kasa', '[data-akce="novafaktura"]'); } },
+      { klic: 'do:novy-vydaj', skupina: 'Do', nazev: 'Add expense',
+        pod: 'record a cost', alias: ['create', 'cash', 'spend'],
+        spust: function () { jdiATukni('kasa', '[data-akce="vydaj"]'); } },
+      { klic: 'do:novy-zapis', skupina: 'Do', nazev: 'Write a note',
+        pod: 'capture a thought in Inbox', alias: ['create', 'capture', 'inbox', 'note'],
+        spust: function () { jdiATukni('hromadka', '[data-akce="rucne"]'); } }
     ];
   }
 

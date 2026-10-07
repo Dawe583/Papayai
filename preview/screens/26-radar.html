@@ -990,24 +990,9 @@
         </div>
 
         <div class="prazdno" data-p="prazdno" hidden>
-          <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
-          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
-          <!-- Kresba z písma: paprsek stoupající k nálezu. Prázdno u radaru
-               znamená "nic se neblíží", takže kresba říká směr čtení dřív
-               než věta pod ní. Znaky jen / | - _ . o a mezera, <em> je
-               jediné místo s plnou tuší, akcent žádný (etalon.css, .ascii). -->
-          <pre class="ascii mt2" aria-hidden="true">       <em>o</em>
-      /
-   __/
-  |
-__|</pre>
-          <!-- Druhá kresba prázdna, q-prazdno-kresba (Kokonut UI,
-               dvanáct sinusových cest v --ink 0,08, preview/kokonut.js).
-               Paprsek z písma nad ní mluví o SMĚRU čtení, tedy že se
-               dívám k obzoru; tahle mluví o TICHU. Stojí pod ním, ne
-               místo něj: kresba z písma je značka radaru a odchází jen
-               s obrazovkou. Šířka 240 bodů v atributu, ne z obalu
-               (shoda.js měří na bod). -->
+          <!-- A radar symbol makes the quiet state easy to recognize. -->
+          <span class="empty-illustration" data-empty-icon="radar" aria-hidden="true"></span>
+          <!-- The generated quiet line is shown only for an empty result. -->
           <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
                viewBox="-120 -48 240 96"></svg>
           <b data-p="prazdnoNadpis">No active findings</b>
@@ -1336,10 +1321,7 @@ dsak.tech</div>
         <!-- Kresba z pisma: obalka s otevrenou klapkou a znamkou.
              Prazdno tady znamena "neni komu napsat", tedy obalka bez
              adresy; kresba to rekne driv nez veta pod ni. -->
-        <pre class="ascii mt2" aria-hidden="true"> _
-  /<em>o</em>
- |__|
- |__|</pre>
+        <span class="empty-illustration" data-empty-icon="radar" aria-hidden="true"></span>
         <b>Nobody to write to</b>
         Radar found nothing and there is no client card to start from.
       </div>

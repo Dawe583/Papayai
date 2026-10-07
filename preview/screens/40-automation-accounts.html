@@ -275,20 +275,9 @@
            ta dvě políčka berou. Odkaz vede na jejich README, ne do
            jejich appky: bez spojení by odkaz do /app vedl nikam. -->
       <div class="prazdno sk-plat" data-p="accPrazdno" hidden>
-        <!-- Kresba z písma: zásuvka s dvěma kolíky a odpojeným kabelem.
-             Znaky jen _ | o a mezera, žádná tuš navíc (etalon.css,
-             .ascii). -->
-        <pre class="ascii mt2" aria-hidden="true" data-p="accPrazdnoAscii"> _____
-|     |
-| o o |
-|_____|
-   ||
-   ||</pre>
-        <!-- Druhá kresba prázdna, q-prazdno-kresba (Kokonut UI, dvanáct
-             sinusových cest, preview/kokonut.js). Zásuvka mluví
-             o NEPŘIPOJENO; když spojení stojí a jejich tabulka accounts
-             je prázdná, zásuvka lže. Přepíná je 96-lautomation.js,
-             vždycky jen jedna (vkus H4, jeden stav jeden výklad). -->
+        <!-- The account symbol marks the disconnected state. -->
+        <span class="empty-illustration" data-empty-icon="user" aria-hidden="true" data-p="accPrazdnoIllustration"></span>
+        <!-- The generated quiet line appears when no account is connected. -->
         <span data-p="accPrazdnoKresba" hidden>
           <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
                viewBox="-120 -48 240 96"></svg>

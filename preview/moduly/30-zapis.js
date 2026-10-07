@@ -193,29 +193,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
-  /** Prázdný stav se kresbou z písma. Značka modulu odešla s ASCII
-      rodinou z etalonu (docs/23-vlna4-promakanost.md, rozhodnutí 3):
-      jedna kresba pro celou rodinu zápisu, tuš 3, bez akcentu. Parametr
-      kam ve voláních zůstává, protože říká, o kterou obrazovku jde,
-      a volající ho pořád posílají. */
-  var KRESBA_ZAPISU =
-    ' ___\n' +
-    '| o |\n' +
-    '|_-_|\n' +
-    ' /_/';
+  /** Prázdný stav zachovává význam hlasového záznamu místní ikonou. */
+  function ikonaPrazdna(jmeno) {
+    var ikony = window.Etalon.ikony;
+    return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+  }
 
   function prazdno(nadpis, veta, kam, akce) {
     return '<div class="prazdno">' +
-      '<pre class="ascii" aria-hidden="true">' + KRESBA_ZAPISU + '</pre>' +
+      ikonaPrazdna('inbox') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 
   /** Prázdný nález na Hledání, druhá vlna (Kokonut UI
       background-paths.tsx 1.0.0, kreslí kokonut.js do .q-prazdno-kresba).
 
-      Ascii kresba zůstává všude jinde a je to schválně: je to značka
-      Capture, tedy stav "nic tu není, ale je čím začít", a stojí u ní
-      cesta. Prázdný VÝSLEDEK hledání je jiná věc: dotaz je napsaný,
+      Ikona schránky označuje Capture, tedy stav "nic tu není, ale je
+      čím začít", a stojí u ní cesta. Prázdný VÝSLEDEK hledání je jiná
+      věc: dotaz je napsaný,
       nic se nenašlo a začínat se nemá čím, tak tam stojí dvanáct
       sinusových cest v jednom tónu, tedy plocha bez obsahu. Rozměr je
       v bodech (240 na 96 z viewBoxu), takže se na telefonu a na stole
@@ -886,6 +881,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function kresliFiltr(el, kresli) {
     var host = slozeni(p(el, 'filtr'), kresli ? KOD_FILTRU : '');
     if (!host) return;
+    host.hidden = !kresli;
     var ted = D.filtr('hromadka');
 
     /* SMĚROVÝ PŘÍCHOD SEZNAMU, druhá vlna (Kokonut UI smooth-tab.tsx

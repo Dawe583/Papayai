@@ -912,15 +912,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</span><span class="v tab">' + esc(v) + '</span></div>';
   }
 
-  /* Prázdno středního boku. Bez zůstatku nejsou žádná čísla k porovnání,
-     a prázdno je stav, ne díra: kresba z písma to řekne dřív než věta.
-     Znaky jen / | - _ . o a mezera, tuš 3 bez akcentu (etalon.css,
-     .ascii), nejvýš pět řádek. */
-  var KRESBA_BOKU =
-    ' ______\n' +
-    '| .  . |\n' +
-    '|______|\n' +
-    '  /__/';
+  /* Prázdno středního boku používá místní ikonu pracovního scénáře. */
+  function ikonaPrazdna(jmeno) {
+    var ikony = window.Etalon.ikony;
+    return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+  }
 
   function kresliBoky(el, v, maZustatek) {
     var telo;
@@ -932,7 +928,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // proto jen rika, co v tomhle boku chybi, at se neopakuje a nema
       // dve vyzvy k jedne veci.
       telo = '<div class="prazdno">' +
-        '<pre class="ascii" aria-hidden="true">' + KRESBA_BOKU + '</pre>' +
+        ikonaPrazdna('workflow') +
         '<b>Nothing to compare against</b>No account balance, so there is ' +
         'no runway to measure. Setting the balance above fills this panel.';
     } else {

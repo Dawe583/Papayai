@@ -89,23 +89,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nesmí dostat syrové. */
   var esc = window.Etalon.esc;
 
-  /** Prázdný stav se kresbou schránky z písma. Značka modulu odešla
-      s ASCII rodinou z etalonu (docs/23-vlna4-promakanost.md,
-      rozhodnutí 3): tuš 3, bez akcentu. Volá ji jen prázdno na Date,
-      nabídka si své prázdno drží staticky ve fragmentu, takže změna
-      sem nesahá. Parametr kam ve volání zůstává, protože říká, o kterou
-      obrazovku jde. */
-  var KRESBA_DAT =
-    ' ______\n' +
-    '| ____ |\n' +
-    '|_|__|_|\n' +
-    '|______|';
+  /** Prázdný stav dat používá místní obrysovou ikonu. Parametr kam ve
+      volání zůstává, protože říká, o kterou obrazovku jde. */
+  function ikonaPrazdna(jmeno) {
+    var ikony = window.Etalon.ikony;
+    return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+  }
 
   // Akce je ctvrty parametr a lezi uvnitr stavu: sousedni tlacitko ve
   // stejne plose prazdno nevyresi (preview/prazdno.cjs, SOUMLUVA AKCE).
   function prazdno(nadpis, veta, kam, akce) {
     return '<div class="prazdno">' +
-      '<pre class="ascii" aria-hidden="true">' + KRESBA_DAT + '</pre>' +
+      ikonaPrazdna('database') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 

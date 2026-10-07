@@ -929,12 +929,10 @@ body:is(.skin-den,.skin-noc) .graf-prazdno {
      důvodu jako výška výš. */
   text-wrap: pretty;
 }
-/* Obal prázdného stavu s ilustrativní stopou, vlna 17 fáze 2. Kresba
-   z písma stojí nad větou a říká tutéž věc u každého typu kresby:
-   osa, na které nic nestojí. Jednotné prázdné stavy nahrazují dvanáct
-   nul, které by tvrdily, že se nuly změřily. */
+/* Obal prázdného stavu s místní obrysovou ikonou. Jednotné prázdné
+   stavy nahrazují nuly, které by tvrdily, že se nuly změřily. */
 .graf-prazdno-box { text-align: left; }
-.graf-prazdno-box .ascii { margin: 0 0 var(--s1); }
+.graf-prazdno-box .empty-illustration { margin: 0 0 var(--s1); }
 .graf-prazdno-box .graf-prazdno { margin: 0; }
 body:is(.skin-den,.skin-noc) .graf-prazdno-box .graf-prazdno { min-height: 0; }
 body:is(.skin-den,.skin-noc) .graf-prazdno-box { min-height: var(--graf-pas, 74px); }

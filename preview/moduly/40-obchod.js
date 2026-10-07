@@ -378,38 +378,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   };
   function kc(n) { return cislo(n) + ' Kč'; }
 
-  // Kresby do prázdných stavů. ASCII rodina z etalon.css: monospace,
-  // tuš 3, znaky / | - _ . o a mezera, žádný akcent. Každá obrazovka
-  // má svoji, protože prázdno u ní znamená něco jiného: kartotéka
-  // roste po schodech, nabídka je obálka, slib je zaškrtnutá krabice.
-  // <em> je jediné místo, kde kresba smí mít plnou tuš.
-  var ASCII_SCHODY =
-    '     <em>__</em>\n' +
-    '  __|\n' +
-    '__|\n';
-  var ASCII_OBALK =
-    ' _____\n' +
-    '|     |\n' +
-    '|  <em>o</em>  |\n' +
-    '|_____|\n';
-  var ASCII_KRABICE =
-    ' ____\n' +
-    '|  <em>o</em> |\n' +
-    '|____|\n';
+  // Empty states use the matching outline symbol from the shared icon set.
+  function prazdnaIkona(jmeno) {
+    var ikony = window.Etalon.ikony;
+    return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+  }
 
-  /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
-      nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
-      takže je to týž aparát jako v nabídce a liště. Čtvrtý parametr je
-      kresba z písma: prázdno je stav, ne díra, a kresba ho řekne
-      dřív než věta. */
+  /** Prázdný stav používá značku modulu a případně vlastní ikonu. Třetí
+      parametr kam je nepovinný. */
   // Paty parametr je akce: musi lezet uvnitr stavu, protoze vyzva,
   // ktera ma tlacitko jen vedle sebe, nikam nevede (preview/prazdno.cjs).
-  function prazdno(nadpis, veta, kam, kresba, akce) {
+  function prazdno(nadpis, veta, kam, ikona, akce) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
     return '<div class="prazdno neu-card-well">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         m.ico + '</svg>' : '') +
-      (kresba ? '<pre class="ascii mt2" aria-hidden="true">' + kresba + '</pre>' : '') +
+      (ikona ? prazdnaIkona(ikona) : '') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 
@@ -1631,13 +1615,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // hledani a tlacitko vypne oboji, at se to nemeni.
         ? prazdno('Nobody matches',
                   'The search above hides every card. Clear it and they come back.',
-                  'klienti', ASCII_SCHODY,
+                  'klienti', 'briefcase',
                   vPrazdne('<button class="q-btn tichy" type="button" ' +
                     'data-akce="filtrVypni">Clear search</button>'))
         : prazdno(
             'No clients yet',
             'A card comes with the first job, or one is written here.',
-            'klienti', ASCII_SCHODY,
+            'klienti', 'briefcase',
             vPrazdne('<button class="q-btn tichy" type="button" ' +
               'data-akce="novy">New client</button>')));
 
@@ -2288,7 +2272,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       pis(el, 'krok', dalsiKrok(k));
       seznam(p(el, 'zakazky'), radkyZakazek(k),
-        prazdno('No jobs yet', 'Start one in Jobs.', 'zakazky', ASCII_SCHODY));
+        prazdno('No jobs yet', 'Start one in Jobs.', 'zakazky', 'briefcase'));
       // Osa se skládá jedním zápisem: řádky nemají klíč, protože stopa
       // se nepřesouvá ani nemizí, jen jich přibývá odshora.
       slozeni(p(el, 'osa'), osaRadky(stopy(k)));
@@ -2855,7 +2839,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // obsluhuje i tlacitko v hlavicce obrazovky (data-akce="nova"),
         // takze cesta existuje a patri dovnitr prazdna. Bez karty na
         // kartotce odmitne a rekne proc, coz je stary zavazek modulu.
-        'nabidky', ASCII_OBALK,
+        'nabidky', 'file-text',
         vPrazdne('<button class="q-btn tichy" type="button" ' +
           'data-akce="nova">Log a proposal</button>')));
 
@@ -3043,10 +3027,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return D.filtr('sliby') === 'ja' && D.db.sliby.length
         ? prazdno('You owe nobody',
             'Switch to Everyone to see what the others promised.', 'sliby',
-            ASCII_KRABICE)
+            'check-circle')
         : prazdno('You owe nobody',
             'An empty list is good news. Log a promise the moment you make it.',
-            'sliby', ASCII_KRABICE);
+            'sliby', 'check-circle');
     }
     var kod = otevrene.map(function (s) { return polozkaSlibu(s, tym); }).join('') +
       splnene.slice(0, SPLNENYCH_STROP).map(function (s) {
@@ -3058,7 +3042,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     if (!otevrene.length) {
       kod = prazdno('All done', 'Nothing pending. The done ones lie below.',
-        'sliby', ASCII_KRABICE) + kod;
+        'sliby', 'check-circle') + kod;
     }
     return kod;
   }
@@ -3165,7 +3149,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     seznam(p(el, 'dnesek'), radky,
       prazdno('Nothing due today', 'No promise, no loose note.', 'sliby',
-        ASCII_KRABICE));
+        'check-circle'));
   }
 
   /** Hlavní číslo obrazovky. Jedno na obě polohy, protože hlavní čtení je
@@ -3456,7 +3440,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     seznam(p(el, 'seznam'), d.radky, prazdno(
       'Nothing to call today',
       'Promises due, silent proposals and next steps line up here.',
-      'sliby', ASCII_KRABICE));
+      'sliby', 'check-circle'));
   }
 
   O.sliby = {
@@ -3579,7 +3563,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           // Tady bezi stejny stav v poloze Sliby, takze akce nese jmeno,
           // ktere tenhle view zna (O.sliby.sestav, akce novy) a text
           // hlavicky na teto obrazovce.
-          'nabidky', ASCII_OBALK,
+          'nabidky', 'file-text',
           vPrazdne('<button class="q-btn tichy" type="button" ' +
             'data-akce="novy">Log a proposal</button>')));
       } else if (poloha === 'dnes') {

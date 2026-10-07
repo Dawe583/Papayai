@@ -122,16 +122,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       o téže věci. */
   function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
-  /** Prázdný stav se kresbou sloupců z písma. Značka modulu odešla
-      s ASCII rodinou z etalonu (docs/23-vlna4-promakanost.md,
-      rozhodnutí 3): prázdný rozdělovník ukazuje tři prázdné sloupce,
-      tuš 3, bez akcentu. Parametr kam ve volání zůstává, protože říká,
-      o kterou obrazovku jde. */
-  var KRESBA_DESKY = '|  |  |\n|  |  |\n|__|__|';
+  /** Prázdný stav používá místní ikonu pracovní desky. */
+  function ikonaPrazdna(jmeno) {
+    var ikony = window.Etalon.ikony;
+    return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+  }
 
   function prazdno(nadpis, veta, kam) {
     return '<div class="prazdno">' +
-      '<pre class="ascii" aria-hidden="true">' + KRESBA_DESKY + '</pre>' +
+      ikonaPrazdna('layout-dashboard') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 

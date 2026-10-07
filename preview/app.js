@@ -394,11 +394,19 @@ window.Etalon = window.Etalon || {};
     '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
     '<circle cx="11" cy="11" r="6.2"/><path d="M15.7 15.7 20 20"/></svg>';
 
+  function popisekKlavesy() {
+    var platforma = '';
+    try {
+      platforma = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+    } catch (e) {}
+    return /mac|iphone|ipad|ipod/i.test(platforma) ? '⌘ K' : 'Ctrl K';
+  }
+
   function radekPovelu() {
-    return '<button type="button" class="q-btn obrys bok-povel" data-povel aria-label="Search or run a command"' +
+    return '<button type="button" class="q-btn obrys bok-povel" data-povel aria-label="Search and actions"' +
       ' aria-keyshortcuts="Meta+K Control+K">' + KLAVESA_POVELU +
-      '<span class="nm">Command</span>' +
-      '<kbd class="q-klavesa" aria-hidden="true">Ctrl K</kbd></button>';
+      '<span class="nm">Search</span>' +
+      '<kbd class="q-klavesa" aria-hidden="true">' + popisekKlavesy() + '</kbd></button>';
   }
 
   function vzhledovyVolic() {
@@ -1330,12 +1338,12 @@ window.Etalon = window.Etalon || {};
     if (!text) return;
 
     var host = stage.querySelector('.console-layout > .console-main') || stage;
-    var stitek = host.querySelector(':scope > .lbl') || stage.querySelector(':scope > .lbl');
+    var stitek = host.querySelector(':scope > .lbl, :scope > .mt3 > .lbl') || stage.querySelector(':scope > .lbl');
     if (stitek && stitek.textContent.trim().toLocaleLowerCase() === text.toLocaleLowerCase()) {
-      stitek.classList.add('workspace-page-title');
-      stitek.setAttribute('role', 'heading');
-      stitek.setAttribute('aria-level', '1');
-      return;
+      var obal = stitek.parentElement;
+      if (obal === host) stitek.remove();
+      else if (obal && obal.parentElement === host && obal.children.length === 1 &&
+          obal.textContent.trim().toLocaleLowerCase() === text.toLocaleLowerCase()) obal.remove();
     }
 
     var h1 = document.createElement('h1');

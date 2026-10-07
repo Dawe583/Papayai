@@ -2352,9 +2352,8 @@ window.Etalon = window.Etalon || {};
       tři vodorovné ryty jako nedokončenou osu. Jednotný tvar pro
       všechny kresby (ECharts empty state, jen v naší řeči rytin):
       stejná značka říká tutéž věc u čáry, prstence i pásu, takže
-      prázdno není hádanka, kterou kresba zrovna kreslí. Kresba je
-      z písma jako ASCII_SCHODY v 40-obchod.js, ale kratší, protože
-      věta pod ní nese smysl, kresba jen tvar. */
+      prázdno není hádanka, kterou kresba zrovna kreslí. Ikona je
+      stejná místní značka jako v ostatních prázdných stavech. */
   function prazdno(host, text) {
     // Hostitel se VYPRÁZDNÍ, teprve pak se hláška postaví. Naměřeno na
     // Runway na 402: čtyři návštěvy obrazovky bez znovunačtení daly

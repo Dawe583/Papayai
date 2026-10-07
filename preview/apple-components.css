@@ -547,18 +547,19 @@ body:is(.skin-den,.skin-noc).app .view a { color: var(--ui-accent-ink); text-und
 body:is(.skin-den,.skin-noc).app .view a:hover { text-decoration-thickness: 2px; }
 body:is(.skin-den,.skin-noc).app .view svg { flex: none; }
 
-/* Old text drawings are visually replaced by an actual outline symbol. */
-body:is(.skin-den,.skin-noc).app :is(pre.ascii,.ascii-art,[data-ascii]) {
-  display: block !important;
+/* Empty states use a real local SVG symbol instead of text artwork. */
+body:is(.skin-den,.skin-noc).app .empty-illustration {
+  display: grid;
+  place-items: center;
   width: 48px;
   height: 48px;
   min-height: 48px;
   margin: 0 auto 14px;
-  overflow: hidden;
-  color: transparent !important;
-  font-size: 0 !important;
-  line-height: 0 !important;
-  background: center / 38px 38px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5h16v13H4z'/%3E%3Cpath d='M8 9h8M8 12h8M8 15h5'/%3E%3C/svg%3E");
+  color: var(--ui-ink-muted);
+}
+body:is(.skin-den,.skin-noc).app .empty-illustration > svg {
+  width: 40px;
+  height: 40px;
 }
 
 body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {

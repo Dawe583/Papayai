@@ -766,14 +766,14 @@ function kresliFiltry(el) {
 // RAILS ON THE DESK
 // ============================================================
 
-// Small drawing for an empty rail. Same language as the grid, smaller.
-var ASCII_BOK =
-  ' __ __ __\n' +
-  '|__|__|__|\n' +
-  '|__|_o|__|';
+// The rail uses a local calendar symbol for its empty state.
+function ikonaPrazdna(jmeno) {
+  var ikony = window.Etalon.ikony;
+  return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+}
 
 function bokPrazdno(veta) {
-  return '<pre class="ascii" aria-hidden="true">' + ASCII_BOK + '</pre>' +
+  return ikonaPrazdna('calendar') +
     '<div class="kal-veta mt2">' + esc(veta) + '</div>';
 }
 

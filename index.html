@@ -802,15 +802,6 @@ body:is(.skin-den,.skin-noc) .skupina { background: var(--panel-a); }
 }
 .tabulka .hlava [aria-sort="ascending"]::after { transform: rotate(180deg); }
 .tabulka .hlava [aria-sort]:not([aria-sort="none"]) { color: var(--ink); }
-.ascii {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  font-size: var(--t6);
-  line-height: 1.45;
-  letter-spacing: 0.04em;
-  white-space: pre;
-  color: var(--ink-3);
-}
-.ascii em { font-style: normal; color: var(--ink); }
 .stats { display: flex; justify-content: space-between; gap: var(--s2); }
 .stats .stat { flex: 1; }
 .stats .stat .n { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500; font-size: var(--t3); line-height: 1; letter-spacing: var(--t3-ls); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); }
@@ -7001,7 +6992,7 @@ body:is(.skin-den,.skin-noc) .graf-prazdno {
 text-wrap: pretty;
 }
 .graf-prazdno-box { text-align: left; }
-.graf-prazdno-box .ascii { margin: 0 0 var(--s1); }
+.graf-prazdno-box .empty-illustration { margin: 0 0 var(--s1); }
 .graf-prazdno-box .graf-prazdno { margin: 0; }
 body:is(.skin-den,.skin-noc) .graf-prazdno-box .graf-prazdno { min-height: 0; }
 body:is(.skin-den,.skin-noc) .graf-prazdno-box { min-height: var(--graf-pas, 74px); }
@@ -16345,11 +16336,14 @@ body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] input[type="search"]
 body:is(.skin-den,.skin-noc).app .view[data-view="zapis"] .celo-tok { max-width: 880px; margin-inline: auto; }
 body:is(.skin-den,.skin-noc).app .view[data-view="zapis"] .celo-tok > .neu-card:first-child { min-height: 290px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="hromadka"] .q-tabs { position: sticky; top: 0; z-index: 4; }
+body:is(.skin-den,.skin-noc).app .view[data-view="hromadka"] .q-tabs.filtr:has(> .q-tabs-ukazatel:only-child) { display: none; }
+body:is(.skin-den,.skin-noc).app .view[data-view="hromadka"] .console-main > .mt3:has(> .lbl) { margin-top: 0; }
 body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-stage { display: grid; gap: 18px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-header { align-items: center; }
 body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(260px, .72fr) minmax(0, 1.28fr);
+  align-items: stretch;
   gap: 0;
   margin: 0;
   padding: 12px 0;
@@ -16365,6 +16359,8 @@ body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary > * {
   background: transparent !important;
 }
 body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary > :first-child { padding-inline-start: 0; border-inline-start: 0; }
+body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary > :nth-child(2) { grid-column: 2; }
+body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-breakdown { align-self: stretch; }
 body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .8fr); align-items: start; gap: 18px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns > * { min-width: 0; }
 body:is(.skin-den,.skin-noc).app .view[data-view="cashflow"] .stats.cisla,
@@ -16504,8 +16500,10 @@ body:is(.skin-den,.skin-noc).app .view[data-view="uvod"] .q-kroky { width: min(1
 }
 @media (max-width: 620px) {
   body:is(.skin-den,.skin-noc).app .view[data-view="nabidka"] .mods { grid-template-columns: minmax(0, 1fr); }
-  body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary > :nth-child(3) { padding-inline-start: 0; border-inline-start: 0; }
+  body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary { grid-template-columns: minmax(0, 1fr); }
+  body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary > * { padding: 14px 0; border-inline-start: 0; border-top: 1px solid var(--ui-line); }
+  body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary > :first-child { padding-top: 0; border-top: 0; }
+  body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary > :nth-child(2) { grid-column: 1; }
   body:is(.skin-den,.skin-noc).app .view :is(.crm-metrics,.stats.cisla) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body:is(.skin-den,.skin-noc).app .view:is([data-view="automation-sends"],[data-view="automation-accounts"],[data-view="automation-replies"]) .stats.divided { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body:is(.skin-den,.skin-noc).app .view[data-view="radar"] .seo-dashboard { grid-template-columns: minmax(0, 1fr); }
@@ -17008,17 +17006,18 @@ body:is(.skin-den,.skin-noc).app .view :is(.pocet,.cifry,.mena,.flap,.kpi) { fon
 body:is(.skin-den,.skin-noc).app .view a { color: var(--ui-accent-ink); text-underline-offset: 3px; }
 body:is(.skin-den,.skin-noc).app .view a:hover { text-decoration-thickness: 2px; }
 body:is(.skin-den,.skin-noc).app .view svg { flex: none; }
-body:is(.skin-den,.skin-noc).app :is(pre.ascii,.ascii-art,[data-ascii]) {
-  display: block !important;
+body:is(.skin-den,.skin-noc).app .empty-illustration {
+  display: grid;
+  place-items: center;
   width: 48px;
   height: 48px;
   min-height: 48px;
   margin: 0 auto 14px;
-  overflow: hidden;
-  color: transparent !important;
-  font-size: 0 !important;
-  line-height: 0 !important;
-  background: center / 38px 38px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5h16v13H4z'/%3E%3Cpath d='M8 9h8M8 12h8M8 15h5'/%3E%3C/svg%3E");
+  color: var(--ui-ink-muted);
+}
+body:is(.skin-den,.skin-noc).app .empty-illustration > svg {
+  width: 40px;
+  height: 40px;
 }
 body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
   border: 1px solid var(--ui-glass-edge);
@@ -19061,10 +19060,7 @@ font-size: 8pt;
                   v něm leží. Kresba je z písma, tuš 3, téma pokladny
                   (docs/23-vlna4-promakanost.md, rozhodnutí 3). -->
             <div class="prazdno" data-p="prazdno" hidden>
-              <pre class="ascii" aria-hidden="true"> _________
-| o . . o |
-|_________|
-   /___/</pre>
+              <span class="empty-illustration" data-empty-icon="wallet" aria-hidden="true"></span>
               <b>The till is empty</b>
               No paid or issued invoice yet. It adds up here on its own once
               the first invoice draft goes out.
@@ -19322,10 +19318,7 @@ font-size: 8pt;
               (docs/23-vlna4-promakanost.md, rozhodnutí 3): prázdná
               peněženka s poutkem. -->
         <div class="prazdno" data-p="nakladyPrazdno" hidden>
-          <pre class="ascii" aria-hidden="true"> _________
-|  _____  |
-| |     | |
-|_|__O___|</pre>
+          <span class="empty-illustration" data-empty-icon="wallet" aria-hidden="true"></span>
           <b>No expenses yet.</b>
           Write your own costs here; the sum feeds operating cost above.
         </div>
@@ -20710,24 +20703,9 @@ font-size: 8pt;
         <div data-p="nalezy"></div>
 
         <div class="prazdno" data-p="prazdno" hidden>
-          <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
-          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
-          <!-- Kresba z písma: paprsek stoupající k nálezu. Prázdno u radaru
-               znamená "nic se neblíží", takže kresba říká směr čtení dřív
-               než věta pod ní. Znaky jen / | - _ . o a mezera, <em> je
-               jediné místo s plnou tuší, akcent žádný (etalon.css, .ascii). -->
-          <pre class="ascii mt2" aria-hidden="true">       <em>o</em>
-      /
-   __/
-  |
-__|</pre>
-          <!-- Druhá kresba prázdna, q-prazdno-kresba (Kokonut UI,
-               dvanáct sinusových cest v --ink 0,08, preview/kokonut.js).
-               Paprsek z písma nad ní mluví o SMĚRU čtení, tedy že se
-               dívám k obzoru; tahle mluví o TICHU. Stojí pod ním, ne
-               místo něj: kresba z písma je značka radaru a odchází jen
-               s obrazovkou. Šířka 240 bodů v atributu, ne z obalu
-               (shoda.js měří na bod). -->
+          <!-- A radar symbol makes the quiet state easy to recognize. -->
+          <span class="empty-illustration" data-empty-icon="radar" aria-hidden="true"></span>
+          <!-- The generated quiet line is shown only for an empty result. -->
           <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
                viewBox="-120 -48 240 96"></svg>
           <b data-p="prazdnoNadpis"></b>
@@ -21007,10 +20985,7 @@ __|</pre>
         <!-- Kresba z pisma: obalka s otevrenou klapkou a znamkou.
              Prazdno tady znamena "neni komu napsat", tedy obalka bez
              adresy; kresba to rekne driv nez veta pod ni. -->
-        <pre class="ascii mt2" aria-hidden="true"> _
-  /<em>o</em>
- |__|
- |__|</pre>
+        <span class="empty-illustration" data-empty-icon="radar" aria-hidden="true"></span>
         <b>Nobody to write to</b>
         Radar found nothing and there is no client card to start from.
       </div>
@@ -21276,17 +21251,8 @@ __|</pre>
       </div>
 
       <div class="prazdno" data-p="prazdno" hidden>
-        <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17v11h-17z"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
-        <!-- Kresba z písma: obálka s otevřenou klapkou a známkou.
-             Prázdno tady znamená "není komu napsat", tedy obálka bez
-             adresy; kresba to řekne dřív než věta pod ní. Znaky jen
-             / | - _ . o a mezera, <em> je jediné místo s plnou tuší,
-             akcent žádný (etalon.css, .ascii). -->
-        <pre class="ascii mt2" aria-hidden="true"> _
- /<em>o</em>
-|__|
-|__|</pre>
+        <!-- The local envelope symbol keeps the empty state recognizable. -->
+        <span class="empty-illustration" data-empty-icon="mail" aria-hidden="true"></span>
         <b>Nobody to write to</b>
         Radar found nothing and there is no client card to start from.
       </div>
@@ -21372,24 +21338,9 @@ __|</pre>
           tlačítko vede do Settings a modul ho schová ve stavu, kdy už
           je připojeno a fronta je prostě prázdná. -->
       <div class="prazdno sk-plat" data-p="prazdno">
-        <!-- Kresba z písma: zásuvka s dvěma kolíky a odpojeným kabelem.
-             Prázdno tady znamená "není zapojeno"; znaky jen _ | ( ) o
-             a mezera, žádná tuš navíc (etalon.css, .ascii). -->
-        <pre class="ascii mt2" aria-hidden="true" data-p="prazdnoAscii"> _____
-|     |
-| o o |
-|_____|
-   ||
-   ||</pre>
-        <!-- DVĚ KRESBY, DVA RŮZNÉ PRÁZDNÉ STAVY, VŽDY JEN JEDNA VIDĚT.
-             Zásuvka nahoře mluví o NEPŘIPOJENO; jakmile spojení stojí
-             a fronta je prostě prázdná, zásuvka lže. Druhá kresba je
-             q-prazdno-kresba (Kokonut UI, dvanáct sinusových cest,
-             preview/kokonut.js prazdnoKresba), tichá čára v --ink 0,08,
-             která neříká nic než "tady nic není". Přepíná je
-             96-lautomation.js podle spojeni(); dvě kresby naráz by byly
-             dva výklady jednoho stavu (vkus H4). Šířka 240 bodů je
-             v atributu, ne z obalu: shoda.js měří na bod. -->
+        <!-- The workflow symbol marks the connection state. -->
+        <span class="empty-illustration" data-empty-icon="workflow" aria-hidden="true" data-p="prazdnoIllustration"></span>
+        <!-- A quiet generated line replaces the symbol when connected. -->
         <span data-p="prazdnoKresba" hidden>
           <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
                viewBox="-120 -48 240 96"></svg>
@@ -21588,12 +21539,7 @@ __|</pre>
       <!-- Bez spojení. Stejná kresba jako u Leads, jiná věta pod ní:
           tady prázdno znamená "dnes nic neodešlo", ne "není zapojeno". -->
       <div class="prazdno sk-plat" data-p="prazdno" hidden>
-        <pre class="ascii mt2" aria-hidden="true" data-p="prazdnoAscii"> _____
-|     |
-| o o |
-|_____|
-   ||
-   ||</pre>
+        <span class="empty-illustration" data-empty-icon="send" aria-hidden="true" data-p="prazdnoIllustration"></span>
         <!-- Druhá kresba prázdna, q-prazdno-kresba (Kokonut UI, dvanáct
              sinusových cest, preview/kokonut.js). Zásuvka mluví
              o NEPŘIPOJENO; jakmile spojení stojí a dnes prostě nic
@@ -21751,20 +21697,9 @@ __|</pre>
            ta dvě políčka berou. Odkaz vede na jejich README, ne do
            jejich appky: bez spojení by odkaz do /app vedl nikam. -->
       <div class="prazdno sk-plat" data-p="accPrazdno" hidden>
-        <!-- Kresba z písma: zásuvka s dvěma kolíky a odpojeným kabelem.
-             Znaky jen _ | o a mezera, žádná tuš navíc (etalon.css,
-             .ascii). -->
-        <pre class="ascii mt2" aria-hidden="true" data-p="accPrazdnoAscii"> _____
-|     |
-| o o |
-|_____|
-   ||
-   ||</pre>
-        <!-- Druhá kresba prázdna, q-prazdno-kresba (Kokonut UI, dvanáct
-             sinusových cest, preview/kokonut.js). Zásuvka mluví
-             o NEPŘIPOJENO; když spojení stojí a jejich tabulka accounts
-             je prázdná, zásuvka lže. Přepíná je 96-lautomation.js,
-             vždycky jen jedna (vkus H4, jeden stav jeden výklad). -->
+        <!-- The account symbol marks the disconnected state. -->
+        <span class="empty-illustration" data-empty-icon="user" aria-hidden="true" data-p="accPrazdnoIllustration"></span>
+        <!-- The generated quiet line appears when no account is connected. -->
         <span data-p="accPrazdnoKresba" hidden>
           <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
                viewBox="-120 -48 240 96"></svg>
@@ -21897,7 +21832,7 @@ __|</pre>
       <div hidden aria-hidden="true">
         <span data-p="repNCeka"></span><span data-p="repNOdpoved"></span><span data-p="repNKoncept"></span>
         <div data-p="repSeznam"></div><div data-p="repOtOpener"></div><div data-p="repOtCesta"></div>
-        <span data-p="prazdnoAscii"></span><span data-p="prazdnoKresba"></span>
+        <span class="empty-illustration" data-empty-icon="inbox" data-p="prazdnoIllustration" aria-hidden="true"></span><span data-p="prazdnoKresba"></span>
       </div>
     </div>
     <div class="dock neu-card">
@@ -22012,12 +21947,7 @@ __|</pre>
       <!-- Bez spojení. Táž kresba zásuvky jako u Leads a Sends, protože
            je to týž stav a dvě kresby pro jednu věc by lhaly. -->
       <div class="prazdno sk-plat" data-p="autPrazdno" hidden>
-        <pre class="ascii mt2" aria-hidden="true"> _____
-|     |
-| o o |
-|_____|
-   ||
-   ||</pre>
+        <span class="empty-illustration" data-empty-icon="workflow" aria-hidden="true"></span>
         <b>Sign in to Papayai</b>
         <span>Your Papayai account connects the automation database.
           Rules below work without it.</span>
@@ -23334,10 +23264,7 @@ __|</pre>
       <div class="prazdno mt2" data-p="prazdno" hidden>
         <!-- Kresba z písma místo ryté značky: řádky papíru, tuš 3
              (docs/23-vlna4-promakanost.md, rozhodnutí 3). -->
-        <pre class="ascii" aria-hidden="true"> ______
-| ____ |
-| __   |
-|______|</pre>
+        <span class="empty-illustration" data-empty-icon="chart-column" aria-hidden="true"></span>
         <b>No activity in this period</b>
         <span data-p="prazdnoVeta"></span>
         <div class="center mt3">
@@ -23830,9 +23757,7 @@ __|</pre>
       <div class="prazdno center vyzva" data-p="vyzvaPripoj" hidden>
         <!-- Kresba z písma místo ryté značky: mřížka roku z teček,
              tuš 3 (docs/23-vlna4-promakanost.md, rozhodnutí 3). -->
-        <pre class="ascii" aria-hidden="true">. . . .
-. o . .
-. . . .</pre>
+        <span class="empty-illustration" data-empty-icon="git-branch" aria-hidden="true"></span>
         <b>Your year is not loaded yet</b>
         <span>Your contribution grid, repositories and commits. The token
           stays on this device.</span>
@@ -24008,9 +23933,7 @@ __|</pre>
       <div class="prazdno mt3" data-p="prazdno" hidden>
         <!-- Kresba z písma místo ryté značky: mřížka roku z teček,
              táž kresba jako ve výzvě výš, tuš 3. -->
-        <pre class="ascii" aria-hidden="true">. . . .
-. o . .
-. . . .</pre>
+        <span class="empty-illustration" data-empty-icon="git-branch" aria-hidden="true"></span>
         <b>No GitHub snapshot</b>
         <span>Actions collects it once a day.</span>
         <!-- CEKAT, NEBO JEDNAT. Veta sama ridila, ze Actions sbira
@@ -27296,10 +27219,7 @@ __|</pre>
 
       <div class="prazdno" data-p="prazdno" hidden>
         
-        <pre class="ascii" aria-hidden="true"> ________
-| . . . .|
-| . . .  |
-|__. . ._|</pre>
+        <span class="empty-illustration" data-empty-icon="briefcase" aria-hidden="true"></span>
         <b>Nothing to invoice</b>
         No job has uninvoiced work. The draft shows up on its own once a job
         moves to handover.
@@ -27434,10 +27354,7 @@ __|</pre>
         <!-- Kresba z písma místo ryté značky: sloupcový graf, tuš 3
              (docs/23-vlna4-promakanost.md, rozhodnutí 3). Téma peníze,
              tedy rok jako tři rostoucí sloupce mincí. -->
-        <pre class="ascii" aria-hidden="true"> _
-|o| _
-|o||o| _
-|o||o||o|</pre>
+        <span class="empty-illustration" data-empty-icon="calendar" aria-hidden="true"></span>
         <b>The year is empty so far</b>
         No paid invoice yet. The bars show up as soon as the first month
         adds up.
@@ -27848,8 +27765,7 @@ __|</pre>
       <!-- ===== BOKY (docs/23-vlna4-promakanost.md, tabulka plné desky) =====
            Tři boky a každý odpovídá na vlastní otázku: jak se páky počítají,
            co právě teď říkají proti realitě a jak výsledek číst. Popisky
-           jsou strojácké SEKCE · PODROBNOST podle doktríny ASCII
-           (docs/23-vlna4-promakanost.md, Rozhodnutí 3). Střední bok plní
+           pojmenovávají každou část přímo. Střední bok plní
            modul přes slozeni, vzor jbHistorie na Detailu zakázky;
            statické boky leží tady, protože nemají co říkat čísly. -->
       <div class="deska-bok mt3">
@@ -36362,7 +36278,29 @@ briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>' +
     phone: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
     'trending-up': '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
     mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/>' +
-      '<rect x="2" y="4" width="20" height="16" rx="2"/>'
+      '<rect x="2" y="4" width="20" height="16" rx="2"/>',
+    inbox: '<path d="M4 4h16l2 10v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5z"/>' +
+      '<path d="M2 14h5l2 3h6l2-3h5"/>',
+    wallet: '<rect x="3" y="5" width="18" height="15" rx="2"/>' +
+      '<path d="M3 8h15a3 3 0 0 1 3 3v3h-5a2 2 0 0 1 0-4h5"/><path d="M17 12h.01"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/>' +
+      '<path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
+    'git-branch': '<circle cx="6" cy="3" r="2"/><circle cx="6" cy="21" r="2"/>' +
+      '<circle cx="18" cy="6" r="2"/><path d="M6 5v14M18 8a6 6 0 0 1-6 6H6"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    radar: '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4M12 12l7-7"/>',
+    'chart-column': '<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+    workflow: '<rect x="3" y="3" width="7" height="7" rx="1"/>' +
+      '<rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6h3a2 2 0 0 1 2 2v6M14 17h-3a2 2 0 0 1-2-2v-2"/>',
+    mic: '<rect x="9" y="2" width="6" height="12" rx="3"/>' +
+      '<path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>',
+    'layout-dashboard': '<rect x="3" y="3" width="8" height="8" rx="1"/>' +
+      '<rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/>' +
+      '<rect x="3" y="13" width="8" height="8" rx="1"/>',
+    'file-text': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>' +
+      '<path d="M14 2v6h6M8 13h8M8 17h8"/>',
+    database: '<ellipse cx="12" cy="5" rx="9" ry="3"/>' +
+      '<path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>'
   };
 var VYBER = [
     '[data-cislo-menis]', '[data-cislo-vic]',
@@ -36399,6 +36337,26 @@ function nahrad(el) {
     el.textContent = '';
     el.appendChild(svg(druh));
   }
+function prazdno(jmeno) {
+    var obrazek = svg(CESTY[jmeno] ? jmeno : 'inbox');
+    return '<span class="empty-illustration" aria-hidden="true">' +
+      obrazek.outerHTML + '</span>';
+  }
+function naplnPrazdneIkony(koren) {
+    if (!koren || !koren.querySelectorAll) return;
+    var polozky = [];
+    if (koren.matches && koren.matches('[data-empty-icon]')) polozky.push(koren);
+    polozky = polozky.concat([].slice.call(koren.querySelectorAll('[data-empty-icon]')));
+    polozky.forEach(function (el) {
+      if (el.dataset.emptyReady === '1') return;
+      var obrazek = svg(CESTY[el.dataset.emptyIcon] ? el.dataset.emptyIcon : 'inbox');
+      el.classList.add('empty-illustration');
+      el.setAttribute('aria-hidden', 'true');
+      el.textContent = '';
+      el.appendChild(obrazek);
+      el.dataset.emptyReady = '1';
+    });
+  }
 function sjednotZnacku(el) {
     if (!el || el.nodeName !== 'svg') return;
     if (el.getAttribute('viewBox') !== '0 0 24 24') return;
@@ -36424,6 +36382,7 @@ function sjednotZnacku(el) {
   }
 function projdi(koren) {
     if (!koren) return;
+    naplnPrazdneIkony(koren);
     if (koren.nodeType === 1 && koren.matches(VYBER)) nahrad(koren);
     if (!koren.querySelectorAll) return;
     var vse = koren.querySelectorAll(VYBER);
@@ -36467,7 +36426,7 @@ var seznam = [];
   for (var klic in CESTY) {
     if (Object.prototype.hasOwnProperty.call(CESTY, klic)) seznam.push(klic);
   }
-  window.Etalon.ikony = { nahrad: nahrad, projdi: projdi, svg: svg, seznam: seznam };
+  window.Etalon.ikony = { nahrad: nahrad, prazdno: prazdno, projdi: projdi, svg: svg, seznam: seznam };
 })();
 window.Etalon = window.Etalon || {};
 (function () {
@@ -44843,7 +44802,16 @@ function zdrojZakladani() {
         spust: function () { jdiATukni('nabidky', '[data-akce="nova"]'); } },
       { klic: 'do:novy-slib', skupina: 'Do', nazev: 'New promise',
         pod: 'what I owe and by when', alias: ['create', 'slib', 'promise'],
-        spust: function () { jdiATukni('sliby', '[data-akce="novy"]'); } }
+        spust: function () { jdiATukni('sliby', '[data-akce="novy"]'); } },
+      { klic: 'do:nova-faktura', skupina: 'Do', nazev: 'New invoice',
+        pod: 'start a blank invoice', alias: ['create', 'add', 'cash', 'bill'],
+        spust: function () { jdiATukni('kasa', '[data-akce="novafaktura"]'); } },
+      { klic: 'do:novy-vydaj', skupina: 'Do', nazev: 'Add expense',
+        pod: 'record a cost', alias: ['create', 'cash', 'spend'],
+        spust: function () { jdiATukni('kasa', '[data-akce="vydaj"]'); } },
+      { klic: 'do:novy-zapis', skupina: 'Do', nazev: 'Write a note',
+        pod: 'capture a thought in Inbox', alias: ['create', 'capture', 'inbox', 'note'],
+        spust: function () { jdiATukni('hromadka', '[data-akce="rucne"]'); } }
     ];
   }
 function zdrojFakturaci() {
@@ -50063,14 +50031,13 @@ if (!zustalo && stare.length) return;
   }
 var esc = window.Etalon.esc;
 function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
-var KRESBA_ZAPISU =
-    ' ___\n' +
-    '| o |\n' +
-    '|_-_|\n' +
-    ' /_/';
+function ikonaPrazdna(jmeno) {
+    var ikony = window.Etalon.ikony;
+    return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+  }
 function prazdno(nadpis, veta, kam, akce) {
     return '<div class="prazdno">' +
-      '<pre class="ascii" aria-hidden="true">' + KRESBA_ZAPISU + '</pre>' +
+      ikonaPrazdna('inbox') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 function prazdnoKresba(nadpis, veta, akce) {
@@ -50418,6 +50385,7 @@ var minulyFiltr = null;
 function kresliFiltr(el, kresli) {
     var host = slozeni(p(el, 'filtr'), kresli ? KOD_FILTRU : '');
     if (!host) return;
+    host.hidden = !kresli;
     var ted = D.filtr('hromadka');
 var seznam = p(el, 'seznam');
     if (seznam && minulyFiltr && minulyFiltr !== ted) {
@@ -51257,25 +51225,16 @@ window.Etalon.slovnik = {
     typ: function (k) { return slovem(TYP_EN, k); }
   };
   function kc(n) { return cislo(n) + ' Kč'; }
-var ASCII_SCHODY =
-    '     <em>__</em>\n' +
-    '  __|\n' +
-    '__|\n';
-  var ASCII_OBALK =
-    ' _____\n' +
-    '|     |\n' +
-    '|  <em>o</em>  |\n' +
-    '|_____|\n';
-  var ASCII_KRABICE =
-    ' ____\n' +
-    '|  <em>o</em> |\n' +
-    '|____|\n';
-function prazdno(nadpis, veta, kam, kresba, akce) {
+function prazdnaIkona(jmeno) {
+    var ikony = window.Etalon.ikony;
+    return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+  }
+function prazdno(nadpis, veta, kam, ikona, akce) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
     return '<div class="prazdno neu-card-well">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         m.ico + '</svg>' : '') +
-      (kresba ? '<pre class="ascii mt2" aria-hidden="true">' + kresba + '</pre>' : '') +
+      (ikona ? prazdnaIkona(ikona) : '') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 function vPrazdne(tlacitko) {
@@ -52005,13 +51964,13 @@ if (rozbalena && !zobrazene.some(function (x) { return x.k.id === rozbalena; }))
       }), zuzeno
 ? prazdno('Nobody matches',
                   'The search above hides every card. Clear it and they come back.',
-                  'klienti', ASCII_SCHODY,
+                  'klienti', 'briefcase',
                   vPrazdne('<button class="q-btn tichy" type="button" ' +
                     'data-akce="filtrVypni">Clear search</button>'))
         : prazdno(
             'No clients yet',
             'A card comes with the first job, or one is written here.',
-            'klienti', ASCII_SCHODY,
+            'klienti', 'briefcase',
             vPrazdne('<button class="q-btn tichy" type="button" ' +
               'data-akce="novy">New client</button>')));
 var vice = p(el, 'clVice');
@@ -52412,7 +52371,7 @@ var utracenoText = cislo(utraceno);
       pisTise(el, 'zakazek', String(zakazkyKlienta(k.id).length));
 pis(el, 'krok', dalsiKrok(k));
       seznam(p(el, 'zakazky'), radkyZakazek(k),
-        prazdno('No jobs yet', 'Start one in Jobs.', 'zakazky', ASCII_SCHODY));
+        prazdno('No jobs yet', 'Start one in Jobs.', 'zakazky', 'briefcase'));
 slozeni(p(el, 'osa'), osaRadky(stopy(k)));
       slozeni(p(el, 'clOtevrene'), otevreneKlienta(k));
       slozeni(p(el, 'crmProfil'), profilCrmKod(k));
@@ -52756,7 +52715,7 @@ el.querySelectorAll('[data-proposal-filter]').forEach(function (b) {
       }), prazdno(
         'No proposals',
         'Log what you sent, watch how long it lies.',
-'nabidky', ASCII_OBALK,
+'nabidky', 'file-text',
         vPrazdne('<button class="q-btn tichy" type="button" ' +
           'data-akce="nova">Log a proposal</button>')));
 kresliStoh(el, poradi);
@@ -52855,10 +52814,10 @@ function seznamSlibu(vse) {
 return D.filtr('sliby') === 'ja' && D.db.sliby.length
         ? prazdno('You owe nobody',
             'Switch to Everyone to see what the others promised.', 'sliby',
-            ASCII_KRABICE)
+            'check-circle')
         : prazdno('You owe nobody',
             'An empty list is good news. Log a promise the moment you make it.',
-            'sliby', ASCII_KRABICE);
+            'sliby', 'check-circle');
     }
     var kod = otevrene.map(function (s) { return polozkaSlibu(s, tym); }).join('') +
       splnene.slice(0, SPLNENYCH_STROP).map(function (s) {
@@ -52870,7 +52829,7 @@ return D.filtr('sliby') === 'ja' && D.db.sliby.length
     }
     if (!otevrene.length) {
       kod = prazdno('All done', 'Nothing pending. The done ones lie below.',
-        'sliby', ASCII_KRABICE) + kod;
+        'sliby', 'check-circle') + kod;
     }
     return kod;
   }
@@ -52940,7 +52899,7 @@ function kresliDnesek(el) {
     }
     seznam(p(el, 'dnesek'), radky,
       prazdno('Nothing due today', 'No promise, no loose note.', 'sliby',
-        ASCII_KRABICE));
+        'check-circle'));
   }
 function hlava(el, popisek, cislice, jednotka, odometrem) {
     pis(el, 'hlavaPopis', popisek);
@@ -53123,7 +53082,7 @@ function kresliDnes(el, kontext, kontext2) {
     seznam(p(el, 'seznam'), d.radky, prazdno(
       'Nothing to call today',
       'Promises due, silent proposals and next steps line up here.',
-      'sliby', ASCII_KRABICE));
+      'sliby', 'check-circle'));
   }
 O.sliby = {
     sestav: function (el) {
@@ -53197,7 +53156,7 @@ seznam(p(el, 'seznam'), poradi.map(function (x) {
         }), prazdno(
           'No proposals',
           'Log what you sent, watch how long it lies.',
-'nabidky', ASCII_OBALK,
+'nabidky', 'file-text',
           vPrazdne('<button class="q-btn tichy" type="button" ' +
             'data-akce="novy">Log a proposal</button>')));
       } else if (poloha === 'dnes') {
@@ -55229,14 +55188,13 @@ function slozeni(el, kod) {
     return el;
   }
 var esc = window.Etalon.esc;
-var KRESBA_DAT =
-    ' ______\n' +
-    '| ____ |\n' +
-    '|_|__|_|\n' +
-    '|______|';
+function ikonaPrazdna(jmeno) {
+    var ikony = window.Etalon.ikony;
+    return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+  }
 function prazdno(nadpis, veta, kam, akce) {
     return '<div class="prazdno">' +
-      '<pre class="ascii" aria-hidden="true">' + KRESBA_DAT + '</pre>' +
+      ikonaPrazdna('database') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 function cisloZPole(pole) {
@@ -57607,12 +57565,12 @@ function kresliFiltry(el) {
   } catch (e) { lide = []; }
   naplnSelect(el, 'filtrClovek', lide, filtry.clovek, 'Everyone');
 }
-var ASCII_BOK =
-  ' __ __ __\n' +
-  '|__|__|__|\n' +
-  '|__|_o|__|';
+function ikonaPrazdna(jmeno) {
+  var ikony = window.Etalon.ikony;
+  return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+}
 function bokPrazdno(veta) {
-  return '<pre class="ascii" aria-hidden="true">' + ASCII_BOK + '</pre>' +
+  return ikonaPrazdna('calendar') +
     '<div class="kal-veta mt2">' + esc(veta) + '</div>';
 }
 function bokPripravy() {
@@ -58062,10 +58020,13 @@ function priPrichodu(el, co) {
   }
 var esc = window.Etalon.esc;
 function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
-var KRESBA_DESKY = '|  |  |\n|  |  |\n|__|__|';
+function ikonaPrazdna(jmeno) {
+    var ikony = window.Etalon.ikony;
+    return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+  }
 function prazdno(nadpis, veta, kam) {
     return '<div class="prazdno">' +
-      '<pre class="ascii" aria-hidden="true">' + KRESBA_DESKY + '</pre>' +
+      ikonaPrazdna('layout-dashboard') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 function sloupce(r) {
@@ -64412,15 +64373,11 @@ function radekBoku(k, v) {
     return '<div class="row"><span class="k">' + k +
       '</span><span class="v tab">' + esc(v) + '</span></div>';
   }
-/* Prázdno středního boku. Bez zůstatku nejsou žádná čísla k porovnání,
-     a prázdno je stav, ne díra: kresba z písma to řekne dřív než věta.
-     Znaky jen / | - _ . o a mezera, tuš 3 bez akcentu (etalon.css,
-     .ascii), nejvýš pět řádek. */
-  var KRESBA_BOKU =
-    ' ______\n' +
-    '| .  . |\n' +
-    '|______|\n' +
-    '  /__/';
+/* Prázdno středního boku používá místní ikonu pracovního scénáře. */
+  function ikonaPrazdna(jmeno) {
+    var ikony = window.Etalon.ikony;
+    return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+  }
 function kresliBoky(el, v, maZustatek) {
     var telo;
 if (!maZustatek) {
@@ -64430,7 +64387,7 @@ if (!maZustatek) {
       // proto jen rika, co v tomhle boku chybi, at se neopakuje a nema
       // dve vyzvy k jedne veci.
       telo = '<div class="prazdno">' +
-        '<pre class="ascii" aria-hidden="true">' + KRESBA_BOKU + '</pre>' +
+        ikonaPrazdna('workflow') +
         '<b>Nothing to compare against</b>No account balance, so there is ' +
         'no runway to measure. Setting the balance above fills this panel.';
     } else {
@@ -67375,7 +67332,7 @@ function kresliPrazdno(el, pripojeno, druh) {
           'Your Papayai account connects the automation database.');
     }
     ukaz(el, 'prazdnoTlacitko', !pripojeno);
-ukaz(el, 'prazdnoAscii', !pripojeno);
+ukaz(el, 'prazdnoIllustration', !pripojeno);
     ukaz(el, 'prazdnoKresba', pripojeno);
     ukaz(el, 'prazdno', true);
   }
@@ -68154,7 +68111,7 @@ function accKresliPrazdno(el, pripojeno) {
         'The key only reads: this screen runs SELECT and nothing else.');
     }
     ukaz(el, 'accPrazdnoTlacitko', !pripojeno);
-ukaz(el, 'accPrazdnoAscii', !pripojeno);
+ukaz(el, 'accPrazdnoIllustration', !pripojeno);
     ukaz(el, 'accPrazdnoKresba', pripojeno);
     ukaz(el, 'accPrazdno', true);
   }
@@ -71024,11 +70981,18 @@ function sidebarKresli(zapnute, aktivniSlot, maDosed, pohledId) {
 var KLAVESA_POVELU =
     '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
     '<circle cx="11" cy="11" r="6.2"/><path d="M15.7 15.7 20 20"/></svg>';
+function popisekKlavesy() {
+    var platforma = '';
+    try {
+      platforma = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+    } catch (e) {}
+    return /mac|iphone|ipad|ipod/i.test(platforma) ? '⌘ K' : 'Ctrl K';
+  }
 function radekPovelu() {
-    return '<button type="button" class="q-btn obrys bok-povel" data-povel aria-label="Search or run a command"' +
+    return '<button type="button" class="q-btn obrys bok-povel" data-povel aria-label="Search and actions"' +
       ' aria-keyshortcuts="Meta+K Control+K">' + KLAVESA_POVELU +
-      '<span class="nm">Command</span>' +
-      '<kbd class="q-klavesa" aria-hidden="true">Ctrl K</kbd></button>';
+      '<span class="nm">Search</span>' +
+      '<kbd class="q-klavesa" aria-hidden="true">' + popisekKlavesy() + '</kbd></button>';
   }
 function vzhledovyVolic() {
     var rezim = D.db.nastaveni.skin;
@@ -71529,12 +71493,12 @@ var polozka = document.querySelector('.dock .slots [data-go="' + jmeno + '"]');
     text = String(text).trim();
     if (!text) return;
 var host = stage.querySelector('.console-layout > .console-main') || stage;
-    var stitek = host.querySelector(':scope > .lbl') || stage.querySelector(':scope > .lbl');
+    var stitek = host.querySelector(':scope > .lbl, :scope > .mt3 > .lbl') || stage.querySelector(':scope > .lbl');
     if (stitek && stitek.textContent.trim().toLocaleLowerCase() === text.toLocaleLowerCase()) {
-      stitek.classList.add('workspace-page-title');
-      stitek.setAttribute('role', 'heading');
-      stitek.setAttribute('aria-level', '1');
-      return;
+      var obal = stitek.parentElement;
+      if (obal === host) stitek.remove();
+      else if (obal && obal.parentElement === host && obal.children.length === 1 &&
+          obal.textContent.trim().toLocaleLowerCase() === text.toLocaleLowerCase()) obal.remove();
     }
 var h1 = document.createElement('h1');
     h1.className = 'workspace-page-title';
