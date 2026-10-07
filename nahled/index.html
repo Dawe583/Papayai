@@ -52962,10 +52962,9 @@ Alerts:
      UCTO balicek ve dvou souborech a archiv s fulltext hledanim.
      Obsah pise O.dokumenty v preview/moduly/99-provoz.js.
 
-     STAVY NA JEDNE DESCE. Idealni rada a archiv nahore, prazdno
-     u objednavek, preplneni ve vysledcich hledani a rozdelany stav
-     u checklistu predani.
-     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
+     Archiv, objednávky a účetní export staví modul z uložených dat.
+     Bez záznamů se zobrazí prázdné stavy, žádné ukázkové řádky.
+     Na telefonu je obsah v jednom toku; na stole se rozdělí do tří drah. -->
 
 <div class="phone">
   <div class="screen s-dokumenty">
@@ -52980,12 +52979,12 @@ Alerts:
       <span class="lbl mt3">Documents</span>
       <div class="stats cisla mt2">
         <div class="stat">
-          <span class="n">0</span>
-          <span class="lbl">Next invoice</span>
+          <span class="n" data-p="dkDokPocet">0</span>
+          <span class="lbl">Invoices and deposits</span>
         </div>
         <div class="stat">
-          <span class="n">0</span>
-          <span class="lbl">Next deposit</span>
+          <span class="n" data-p="dkSmlPocet">0</span>
+          <span class="lbl">Contracts</span>
         </div>
         <div class="stat">
           <span class="n" data-p="dkObjPocet">0</span>
@@ -52995,53 +52994,15 @@ Alerts:
 
       <div class="plat">
         <div class="celo">
-          <!-- IDEALNI STAV. Archiv s fulltext hledanim, jeden radek. -->
           <span class="lbl">Archive search</span>
-          <div class="hledani">
-            <input type="search" value="" aria-label="Search archive">
-            <button class="q-btn obrys" type="button">Search</button>
+          <form class="hledani" data-p="dkArchivForm" role="search" aria-label="Search documents">
+            <input type="search" data-p="dkArchivDotaz" aria-label="Search invoices, orders and contracts"
+                   placeholder="Number, client or supplier" autocomplete="off">
+            <button class="q-btn obrys" type="submit">Search</button>
+          </form>
+          <div class="list tight mt1" data-p="dkArchivSeznam" aria-live="polite">
+            <div class="prazdno"><b>Search the archive</b>Find invoices, orders and contracts by number, client or supplier.</div>
           </div>
-          <!-- Radky drzi tvar pole, ne zaznam: jmeno dokladu, castka
-               a datum. Obsah pise O.dokumenty pri hledani. -->
-          <div class="list tight mt1">
-            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
-            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
-            <div class="row"><span class="k">Order <span class="muted">supplier, item</span></span><span class="v tab">Date</span></div>
-          </div>
-
-          <!-- PREPLNENI. Dlouhe vysledky se sectou do jednoho radku. -->
-          <span class="lbl mt3">More results</span>
-          <div class="list tight mt1">
-            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
-            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
-            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
-            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
-            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
-            <div class="row"><span class="k">Invoice <span class="muted">amount Kc</span></span><span class="v tab">Date</span></div>
-            <div class="row"><span class="k"><span class="muted">More in archive</span></span><span class="v"></span></div>
-          </div>
-
-          <!-- TOTO JE PRAZDNO HLEDANI, NE PRAZDNO OBJEDNAVEK.
-               Stoji ve sloupci .celo hledaciho pole Archive search
-               (od :70), ne v boku Orders, ktery kresli
-               99-provoz.js. Hledani, ktere nic nenaslo, neni spatna
-               zprava a neni co zacinat: je to CISTY STAV, a brana
-               preview/prazdno.cjs:203 takovehle stavy hlida tak, ze
-               v sobe nesmi mit zadnou akci.
-
-               Puvodni text tu stal "No orders yet / Issue the first
-               order to start the number range" a to mluvilo o stavu
-               objednavek, ktery tento prvek neni. Kdesi vec byla,
-               proto se to neopravilo pridanim tlacitka, ale
-               popisem toho, co tenhle prvek opravdu je. Cesta k
-               prvni objednavce zustala tam, kde je vyzvana pravda:
-               uvnitr prazdna v boku Orders (99-provoz.js:500-503),
-               kde je to opravdu ZACATEK. -->
-          <span class="lbl mt3">Empty</span>
-          <!-- PRÁZDNO STOJÍ V SEZNAMU, tak jako na starých obrazovkách:
-               samo o sobě je to text bez povrchu, naměřeno 1,000 přes
-               hranu (sonda preview/_desky.js). -->
-          <div class="list"><div class="prazdno"><b>Nothing matches</b>This search found no document in the archive.</div></div>
         </div>
 
         <!-- PRVNI BOK. Objednavky s ciselni radou. -->
@@ -53054,16 +53015,14 @@ Alerts:
           </div>
         </div>
 
-        <!-- DRUHY BOK. Checklist predani a UCTO balicek. -->
+        <!-- Druhý bok odkazuje na checklisty konkrétních zakázek a exportuje účetní data. -->
         <div class="deska-bok">
-          <span class="lbl">Handover</span>
-          <div class="list tight mt1">
-            <div class="row hotovo"><span class="k"><span class="t">Redirect from old address</span></span><span class="v"></span></div>
-            <div class="row hotovo"><span class="k"><span class="t">Certificate and domain</span></span><span class="v"></span></div>
-            <div class="row"><span class="k">Deposit invoice issued <span class="q-chip mala">Draft</span></span><span class="v"></span></div>
-            <div class="row"><span class="k">Access handed over</span><span class="v"></span></div>
+          <span class="lbl">Job checklists</span>
+          <div class="neu-card-well mt1"><b>Checklist lives on each job</b> Open a job to review its work-specific handover steps.</div>
+          <div class="hstack mt2">
+            <button class="q-btn obrys" type="button" data-go="zakazky">Open jobs</button>
           </div>
-          <span class="lbl mt3">UCTO export</span>
+          <span class="lbl mt3">Accounting export</span>
           <div class="hstack mt1">
             <button class="q-btn obrys" type="button" data-akce="stahni" data-co="json">JSON</button>
             <button class="q-btn obrys" type="button" data-akce="stahni" data-co="csv">CSV</button>
