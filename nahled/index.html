@@ -37833,7 +37833,25 @@ body:is(.skin-den,.skin-noc).app .view .crm-metrics > :first-child { padding-inl
 body:is(.skin-den,.skin-noc).app .view .crm-metrics strong { display: block; margin-top: 4px; font-size: 23px; line-height: 1.15; font-variant-numeric: tabular-nums; }
 body:is(.skin-den,.skin-noc).app .view .crm-workspace { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(270px, .8fr); align-items: start; gap: 18px; }
 body:is(.skin-den,.skin-noc).app .view .crm-panel { min-width: 0; padding: 18px; border: 1px solid var(--ui-line); border-radius: 18px; background: var(--ui-panel); }
-body:is(.skin-den,.skin-noc).app .view .crm-rail { display: grid; align-content: start; gap: 12px; }
+body:is(.skin-den,.skin-noc).app .view .crm-rail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+}
+body:is(.skin-den,.skin-noc).app .view .crm-metrics strong.odo {
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1;
+}
+body:is(.skin-den,.skin-noc).app .view .crm-metrics strong.odo .d {
+  font-size: inherit;
+  line-height: 1;
+}
+body:is(.skin-den,.skin-noc).app .view .crm-metrics strong.odo .d .col {
+  font-size: inherit;
+  line-height: 1;
+}
 body:is(.skin-den,.skin-noc).app .view .crm-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--ui-line); }
 body:is(.skin-den,.skin-noc).app .view .crm-section-head h2 { margin: 0; }
 body:is(.skin-den,.skin-noc).app .view .crm-filters,
