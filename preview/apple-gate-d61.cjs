@@ -30,15 +30,26 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
         const dockStyle = getComputedStyle(dock);
         const contentStyle = content && getComputedStyle(content);
         const box = dock.getBoundingClientRect();
+        const skla = ['.console-toolbar', '.slots'].map(selector => {
+          const node = dock.querySelector(selector);
+          if (!node) return null;
+          const style = getComputedStyle(node);
+          const rect = node.getBoundingClientRect();
+          return {
+            selector,
+            filter: style.backdropFilter,
+            background: style.backgroundColor,
+            rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+          };
+        });
         return {
           width: innerWidth,
           height: innerHeight,
           skin: document.body.classList.contains('skin-den') ? 'skin-den' : 'skin-noc',
           liquid: document.body.classList.contains('liquid'),
           dockPosition: dockStyle.position,
-          dockFilter: dockStyle.backdropFilter,
-          dockY: box.y,
-          dockHeight: box.height,
+          dockRect: { x: box.x, y: box.y, width: box.width, height: box.height },
+          skla,
           contentFilter: contentStyle && contentStyle.backdropFilter,
           overflow: document.documentElement.scrollWidth - innerWidth,
           ascii: [...document.querySelectorAll('.view.on pre.ascii')].map(node => {
@@ -49,16 +60,18 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
       });
       assert.equal(base.skin, skin, 'uložený vzhled se musí propsat do těla appky');
       assert.equal(base.liquid, true, 'Liquid Glass je výchozí');
-      assert.equal(base.dockPosition, 'fixed', 'dock je plovoucí navigace');
-      assert.notEqual(base.dockFilter, 'none', 'dock používá rozostřené sklo');
+      assert.equal(base.dockPosition, 'fixed', 'obal navigace je připnutý k oknu');
+      assert.ok(base.skla.every(s => s && s.filter.includes('blur')),
+        'sklo patří horní liště a navigaci: ' + JSON.stringify(base.skla));
       if (base.width >= 900) {
-        const box = await page.locator('.view.on .dock').boundingBox();
-        assert.ok(box.x === 0 && box.width >= 200 && box.width <= 240 &&
+        const box = base.skla.find(s => s.selector === '.slots').rect;
+        assert.ok(box.x >= 0 && box.x <= 16 && box.width >= 200 && box.width <= 240 &&
           box.y > 0 && box.height >= base.height - 40,
         'desktop sklo je postranní navigace: ' + JSON.stringify({ ...base, box }));
       } else {
-        assert.ok(base.dockY > 0 && base.dockHeight >= 60 && base.dockHeight <= 80,
-          'mobilní sklo je kompaktní spodní navigace: ' + JSON.stringify(base));
+        const box = base.skla.find(s => s.selector === '.slots').rect;
+        assert.ok(box.y > 0 && box.height >= 60 && box.height <= 80,
+          'mobilní sklo je kompaktní spodní navigace: ' + JSON.stringify({ ...base, box }));
       }
       assert.ok(base.contentFilter === null || base.contentFilter === 'none',
         'obsahová plocha nesmí používat Liquid Glass: ' + JSON.stringify(base));
@@ -71,20 +84,26 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
       await media.send('Emulation.setEmulatedMedia', {
         features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }]
       });
-      const reduced = await page.locator('.view.on .dock').evaluate(node => ({
-        filter: getComputedStyle(node).backdropFilter,
-        color: getComputedStyle(node).backgroundColor,
-        opaque: (() => {
+      const reduced = await page.locator('.view.on .dock').evaluate(node =>
+        ['.console-toolbar', '.slots'].map(selector => {
+          const style = getComputedStyle(node.querySelector(selector));
           const canvas = document.createElement('canvas');
           canvas.width = canvas.height = 1;
           const context = canvas.getContext('2d');
-          context.fillStyle = getComputedStyle(node).backgroundColor;
+          context.fillStyle = style.backgroundColor;
           context.fillRect(0, 0, 1, 1);
-          return context.getImageData(0, 0, 1, 1).data[3] === 255;
-        })()
-      }));
-      assert.equal(reduced.filter, 'none', 'omezená průhlednost odstraní blur');
-      assert.equal(reduced.opaque, true, 'náhradní plocha je neprůhledná: ' + reduced.color);
+          return {
+            selector,
+            filter: style.backdropFilter,
+            color: style.backgroundColor,
+            opaque: context.getImageData(0, 0, 1, 1).data[3] === 255
+          };
+        })
+      );
+      assert.ok(reduced.every(s => s.filter === 'none'),
+        'omezená průhlednost odstraní blur: ' + JSON.stringify(reduced));
+      assert.ok(reduced.every(s => s.opaque),
+        'náhradní plochy jsou neprůhledné: ' + JSON.stringify(reduced));
       await media.detach();
       await page.close();
       }
