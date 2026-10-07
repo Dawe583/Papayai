@@ -294,6 +294,48 @@ test('Faktura surface opens from a job and dismisses', async t => {
   await page.waitForFunction(() => !document.getElementById('plocha').classList.contains('on'));
 });
 
+test('Invoice share actions open, dismiss with Escape, and meet 44px targets', async t => {
+  const page = await openS(t);
+  await page.setViewportSize({ width: 402, height: 874 });
+  const id = await page.evaluate(() => Etalon.data.db.zakazky[0].id);
+  await plochaOtevrena(page, 'faktura', id);
+  const share = page.locator('#plocha.on [data-sdileni]').first();
+  assert.equal(await share.getAttribute('aria-expanded'), 'false');
+  await share.locator('.q-sdileni-hlavni').evaluate(el => el.click());
+  await page.waitForFunction(() => document.querySelector('#plocha.on [data-sdileni]')
+    ?.getAttribute('aria-expanded') === 'true');
+  const state = await page.evaluate(() => {
+    const share = document.querySelector('#plocha.on [data-sdileni]');
+    const row = share.querySelector('.q-sdileni-rada');
+    const stage = document.querySelector('#plocha.on .stage');
+    const box = row.getBoundingClientRect(), boundary = stage.getBoundingClientRect();
+    return {
+      buttons: [...row.querySelectorAll('button')].map(button => {
+        const rect = button.getBoundingClientRect();
+        return { width: rect.width, height: rect.height, tabIndex: button.tabIndex };
+      }),
+      row: { left: box.left, right: box.right },
+      stage: { left: boundary.left, right: boundary.right },
+      overflow: document.documentElement.scrollWidth - innerWidth
+    };
+  });
+  assert.equal(state.buttons.length, 3, 'Invoice exposes Copy, PDF, and e-mail actions');
+  assert.ok(state.buttons.every(button => button.width >= 43.5 && button.height >= 43.5),
+    'Each share action has a 44x44px target within subpixel tolerance: ' + JSON.stringify(state.buttons));
+  assert.equal(state.buttons.filter(button => button.tabIndex === 0).length, 1,
+    'Open share row has one keyboard entry point');
+  assert.ok(state.row.left >= state.stage.left - 1 && state.row.right <= state.stage.right + 1,
+    'Share row stays inside the surface: ' + JSON.stringify(state));
+  assert.ok(state.overflow <= 0, 'Opening share actions does not add horizontal page overflow');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.querySelector('#plocha.on [data-sdileni]')
+    ?.getAttribute('aria-expanded') === 'false');
+  assert.equal(await page.locator('#plocha.on').count(), 1,
+    'Escape closes the share row without dismissing the invoice surface');
+  assert.equal(await share.locator('.q-sdileni-hlavni').evaluate(el => el === document.activeElement), true,
+    'Focus returns to Share after the row closes');
+});
+
 test('Reduced motion: sheet opens without running animations', async t => {
   const page = await openS(t, { reducedMotion: true });
   await page.setViewportSize({ width: 402, height: 874 });
@@ -330,10 +372,21 @@ test('Sheet controls keep 44px touch targets', async t => {
       const p = document.getElementById('plocha');
       return [...p.querySelectorAll('button')]
         .filter(b => b.getBoundingClientRect().height > 0)
-        .map(b => Math.round(b.getBoundingClientRect().height));
+        .map(b => {
+          const r = b.getBoundingClientRect();
+          const pseudoTargets = ['::before', '::after'].map(pseudo => getComputedStyle(b, pseudo))
+            .filter(hit => hit.position === 'absolute' && hit.display !== 'none' &&
+              hit.visibility !== 'hidden' && hit.pointerEvents !== 'none' && hit.content !== 'none');
+          return {
+            width: Math.round(Math.max(r.width, ...pseudoTargets.map(hit => parseFloat(hit.width) || 0))),
+            height: Math.round(Math.max(r.height, ...pseudoTargets.map(hit => parseFloat(hit.height) || 0))),
+            label: b.getAttribute('aria-label') || b.textContent.trim()
+          };
+        });
     });
     assert.ok(cile.length > 0, jmeno + ': sheet has visible buttons');
-    assert.ok(cile.every(h => h >= 44), jmeno + ': every sheet button is >=44px: ' + cile.join(','));
+    assert.ok(cile.every(h => h.width >= 44 && h.height >= 44),
+      jmeno + ': every sheet button has a 44x44px hit target: ' + JSON.stringify(cile));
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.getElementById('plocha').classList.contains('on'));
   }
