@@ -262,6 +262,13 @@
     flex-wrap: wrap;
     gap: var(--lg-space-sm);
   }
+  .s-kalendar [data-p="agendaRozsah"] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .s-kalendar [data-p="agendaRozsah"]::-webkit-scrollbar { display: none; }
+  .s-kalendar [data-p="agendaRozsah"] .plan-chip { flex: 0 0 auto; padding-inline: 12px; }
   .s-kalendar .plan-chip {
     display: inline-flex;
     align-items: center;
@@ -285,7 +292,7 @@
   .s-kalendar .plan-chip:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-kalendar .plan-filtry {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--lg-space-sm);
     min-width: 0;
   }
@@ -363,6 +370,36 @@
   }
   .s-kalendar .plan-ukon:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-kalendar .plan-tvorba { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  /* Rozsah zůstává po ruce, ostatní volby se sbalí do jedné ovladatelné
+     skupiny. Počet připomíná aktivní filtr i ve chvíli, kdy je skupina
+     zavřená; původní filtry a jejich datové značky zůstávají beze změny. */
+  .s-kalendar .plan-more {
+    border-block: 1px solid var(--neu-ink-3);
+  }
+  .s-kalendar .plan-more > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    gap: var(--lg-space-md);
+    color: var(--neu-ink);
+    font-size: var(--lg-font-size-md);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .s-kalendar .plan-more > summary:focus-visible {
+    outline: 2px solid var(--neu-focus);
+    outline-offset: 2px;
+  }
+  .s-kalendar .plan-filter-count {
+    min-width: 24px;
+    text-align: center;
+    color: var(--neu-ink);
+    font-size: var(--lg-font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .s-kalendar .plan-more[open] > :not(summary) { margin-top: var(--lg-space-md); }
+  .s-kalendar .plan-more[open] > :last-child { margin-bottom: var(--lg-space-md); }
   .s-kalendar .plan-skupina {
     margin: var(--lg-space-xl) 0 var(--lg-space-sm);
     font-size: var(--lg-font-size-sm);
@@ -426,38 +463,39 @@
           </button>
         </div>
 
-        <!-- AGENDA. The planning surface itself: range without opening
-             the grid (overdue, today, upcoming), type filter with its
-             own visual word per kind, relation filters for client,
-             project and person, and creation next to the list. The
-             module fills the list and the selects; static content below
-             is only the gallery shape. -->
+        <!-- AGENDA. The planning surface itself: quick time ranges stay
+             visible, while type and relation filters fold into one
+             disclosure. The module fills the list and selects; static
+             content below is only the gallery shape. -->
         <section class="mt3" data-p="agendaBlok" aria-label="Agenda">
           <span class="lbl">Agenda</span>
-          <div class="plan-chips mt1" data-p="agendaRozsah" role="group" aria-label="Range">
+          <div class="plan-chips mt1" data-p="agendaRozsah" role="group" aria-label="Time range">
             <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="poSplatnosti" aria-pressed="false">Overdue</button>
             <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="dnes" aria-pressed="false">Today</button>
             <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="dalsi" aria-pressed="false">Upcoming</button>
             <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="vse" aria-pressed="true">All</button>
           </div>
-          <div class="plan-chips mt1" data-p="filtrTyp" role="group" aria-label="Type">
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="vse" aria-pressed="true">All types</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="deadline" aria-pressed="false">Deadlines</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="meeting" aria-pressed="false">Meetings</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="followup" aria-pressed="false">Follow-ups</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="task" aria-pressed="false">Tasks</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="milestone" aria-pressed="false">Milestones</button>
-          </div>
-          <div class="plan-filtry mt1">
-            <label class="plan-pole"><span class="lbl">Client</span><select class="neu-input" data-p="filtrKlient" aria-label="Client"><option value="">All clients</option></select></label>
-            <label class="plan-pole"><span class="lbl">Project</span><select class="neu-input" data-p="filtrZakazka" aria-label="Project"><option value="">All projects</option></select></label>
-            <label class="plan-pole"><span class="lbl">Person</span><select class="neu-input" data-p="filtrClovek" aria-label="Person"><option value="">Everyone</option></select></label>
-          </div>
           <div class="plan-tvorba mt2">
             <button class="neu-btn" type="button" data-akce="pridejSchuzku">Plan a meeting</button>
             <button class="neu-btn" type="button" data-akce="pridejUkol">Add a task</button>
-            <button class="neu-btn" type="button" data-akce="filtrZrusit">Clear filters</button>
           </div>
+          <details class="plan-more mt2">
+            <summary><span>Filters</span><span class="plan-filter-count" data-p="agendaFilterCount" hidden></span></summary>
+            <div class="plan-chips" data-p="filtrTyp" role="group" aria-label="Type">
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="vse" aria-pressed="true">All types</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="deadline" aria-pressed="false">Deadlines</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="meeting" aria-pressed="false">Meetings</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="followup" aria-pressed="false">Follow-ups</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="task" aria-pressed="false">Tasks</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="milestone" aria-pressed="false">Milestones</button>
+            </div>
+            <div class="plan-filtry">
+              <label class="plan-pole"><span class="lbl">Client</span><select class="neu-input" data-p="filtrKlient" aria-label="Client"><option value="">All clients</option></select></label>
+              <label class="plan-pole"><span class="lbl">Project</span><select class="neu-input" data-p="filtrZakazka" aria-label="Project"><option value="">All projects</option></select></label>
+              <label class="plan-pole"><span class="lbl">Person</span><select class="neu-input" data-p="filtrClovek" aria-label="Person"><option value="">Everyone</option></select></label>
+            </div>
+            <button class="neu-btn" type="button" data-akce="filtrZrusit">Clear filters</button>
+          </details>
           <div class="mt2" data-p="agendaSeznam">
             <div class="neu-card-well">
               <b>Nothing planned</b>

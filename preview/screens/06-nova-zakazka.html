@@ -145,34 +145,21 @@
      Do knihovny to patří k .q-pole-vstup, viz zpráva. */
   .s-nova .q-pole-vstup[type="date"] { height: 59px; }
 
-  /* PLOVOUCÍ POPISEK V KLIDU NENÍ AKCENT, VLNA 13. Knihovna to říká
-     sama: "akcent znamená tady se právě píše, ne tady něco stojí"
-     (knihovna.css, u pravidla o zaplněném a nezaostřeném poli). Jenže
-     tu opravu barvy podmiňuje :not(:placeholder-shown), tedy skutečnou
-     výplní, kdežto tenhle formulář si popisek zvedá ručně třídou .plove,
-     protože všechna jeho pole mají zástupný text (Name, Short name, 0)
-     a nezvednutý popisek by na něm ležel. Prázdné pole s .plove tedy
-     spadlo do společného pravidla a popisek zůstal akcentní.
+  /* Popisek leží na horní hraně pole jako zřetelný štítek. Původní
+     zvednutí o 9 bodů nechávalo text štítku těsně u zástupného textu,
+     takže se obě věty slévaly při rychlém pohledu. Bílý podklad udělá
+     v horním rámečku čistou mezeru a hodnotu nechá uprostřed vstupu. */
+  .s-nova .q-pole { --pole-podklad: var(--neu-povrch); }
+  .s-nova .q-pole.plove .q-pole-popisek {
+    top: 0;
+    left: 12px;
+    z-index: 1;
+    transform: translateY(-50%) scale(0.75);
+  }
 
-     Naměřeno na sestavené appce, Chromium, 402 bodů, skin Den, prázdný
-     formulář, spočtená barva popisku:
-       Client, Kind, What it is, Price, Estimate   rgb(25, 118, 210)
-       Deadline                                    rgba(0, 0, 0, 0.6)
-     Pět popisků akcentem a šestý tuší, a to bez jakéhokoli rozdílu ve
-     významu: input[type=date] jenom nikdy nesplní :placeholder-shown,
-     takže ho knihovna považuje za zaplněný. Dvě sousední pole v jedné
-     řádce (Estimate a Deadline) tím měla popisek v jiné barvě.
-
-     Tady se proto vrací pravidlo knihovny na všechna pole naráz: akcent
-     jen při zaostření, jinak tuš 3. Po zásahu je všech šest popisků
-     rgba(0, 0, 0, 0.6) v klidu a akcentní ten, ve kterém stojí kurzor,
-     tedy právě jeden. Zvednutí popisku ani výřez v lince se nemění,
-     hýbe se jenom barva. Do knihovny to patří ke .q-pole.plove, viz
-     zpráva; obarvit jinak jde i tak, že se .plove přestane používat,
-     jenže bez ní by popisek ležel na zástupném textu.
-     Obrazovka tím ztrácí jedinou barvu, která na ní nic neznamenala;
-     akcent zůstává na tlačítku Create a na štítku vybraného člena
-     týmu, tedy tam, kde stav nese (03-design.md, oddíl Barva). */
+  /* Akcent označuje právě zaměřené pole. Klidové štítky zůstávají
+     potlačené bez ohledu na to, zda vstup nabízí zástupný text nebo
+     používá nativní editor data. */
   .s-nova .q-pole.plove:not(:focus-within):not(.je-zaostreno) .q-pole-popisek { color: var(--ink-3); }
 
   /* SOUČÁSTKY KNIHOVNY POD UKAZOVÁTKEM. Etalon má obecné pravidlo pro
@@ -246,6 +233,21 @@
      Rada se lame, na 402 nic nepretece. */
   .s-nova .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
   .s-nova .neu-card { margin-top: var(--lg-space-xl); }
+  .s-nova [data-p="novaWork"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--lg-space-md);
+    margin-top: var(--lg-space-md);
+  }
+  .s-nova .nova-work-metric { display: grid; gap: 4px; min-width: 0; }
+  .s-nova .nova-work-metric > span { color: var(--ink-3); font-size: var(--t6); }
+  .s-nova .nova-work-metric > strong {
+    min-width: 0;
+    color: var(--ink);
+    font-size: var(--t5);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
 </style>
 <style>
   /* NABÍDKA VOLIČE LIDÍ v patě psacího pole. Vrstva 1200 je táž, jakou
@@ -308,15 +310,8 @@
       <div class="rule bleed mt3"></div>
 
       <div class="neu-card" data-p="novaWorkKarta">
-        <span class="lbl">Work workspace, creation mode</span>
+        <span class="lbl">Defaults for this job</span>
         <div class="neu-rady" data-p="novaWork" role="status">
-          <span class="neu-chip">Owner</span>
-          <span class="neu-chip">Planned</span>
-          <span class="neu-chip">Priority from deadline</span>
-        </div>
-        <div class="neu-rady">
-          <button class="neu-btn" type="button" data-go="zakazky">All jobs</button>
-          <button class="neu-btn" type="button" data-go="sliby">Promises</button>
         </div>
       </div>
 

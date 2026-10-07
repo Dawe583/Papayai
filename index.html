@@ -12166,6 +12166,13 @@ min-height: 44px;
 .s-nova .q-vyber-vstup { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .s-nova .hstack.between { align-items: flex-start; }
 .s-nova .q-pole-vstup[type="date"] { height: 59px; }
+.s-nova .q-pole { --pole-podklad: var(--neu-povrch); }
+  .s-nova .q-pole.plove .q-pole-popisek {
+    top: 0;
+    left: 12px;
+    z-index: 1;
+    transform: translateY(-50%) scale(0.75);
+  }
 .s-nova .q-pole.plove:not(:focus-within):not(.je-zaostreno) .q-pole-popisek { color: var(--ink-3); }
 .s-nova .q-btn:hover,
   .s-nova .q-vyber-vstup:hover { border-radius: var(--r-m); }
@@ -12179,6 +12186,21 @@ min-height: 44px;
 .s-nova .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 .s-nova .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
   .s-nova .neu-card { margin-top: var(--lg-space-xl); }
+  .s-nova [data-p="novaWork"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--lg-space-md);
+    margin-top: var(--lg-space-md);
+  }
+  .s-nova .nova-work-metric { display: grid; gap: 4px; min-width: 0; }
+  .s-nova .nova-work-metric > span { color: var(--ink-3); font-size: var(--t6); }
+  .s-nova .nova-work-metric > strong {
+    min-width: 0;
+    color: var(--ink);
+    font-size: var(--t5);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
 .s-nova .nz-poznamka { position: relative; }
 .s-nova .q-psaci-pole-napis {
     margin-left: auto;
@@ -12553,8 +12575,40 @@ body.app .view > .screen.s-kasa > .stage.cash-stage {
 .s-hromadka .q-seznam > .q-svih + .q-svih > .q-svih-obsah {
     border-top: var(--w-s) solid var(--rule-d);
   }
-.s-hromadka .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-hromadka .neu-card { margin-top: var(--lg-space-xl); }
+.s-hromadka .neu-card.inbox-command {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lg-space-md) var(--lg-space-xl);
+    margin-top: var(--lg-space-xl);
+  }
+  .s-hromadka .inbox-command-copy { flex: 1 1 230px; min-width: 0; }
+  .s-hromadka .inbox-command-copy .lbl { display: block; }
+  .s-hromadka .inbox-command-hint {
+    display: block;
+    margin-top: 4px;
+    color: var(--ink-3);
+    font-size: var(--t6);
+    line-height: 1.45;
+  }
+  .s-hromadka .inbox-summary {
+    display: flex;
+    flex: 1 1 220px;
+    flex-wrap: wrap;
+    gap: var(--lg-space-md) var(--lg-space-xl);
+    min-width: 0;
+  }
+  .s-hromadka .inbox-stat { display: inline-flex; align-items: baseline; gap: 8px; }
+  .s-hromadka .inbox-stat strong {
+    color: var(--ink);
+    font-size: var(--t3);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .s-hromadka .inbox-stat span { color: var(--ink-3); font-size: var(--t6); }
+  .s-hromadka .inbox-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-hromadka .inbox-actions > * { min-height: 44px; }
 .s-hromadka .q-polozka .telo,
   .s-hromadka .q-karta-telo,
   .s-hromadka .q-karta-hlava .podnadpis { overflow-wrap: anywhere; }
@@ -13080,6 +13134,13 @@ max-width: var(--mera-text);
     flex-wrap: wrap;
     gap: var(--lg-space-sm);
   }
+  .s-kalendar [data-p="agendaRozsah"] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .s-kalendar [data-p="agendaRozsah"]::-webkit-scrollbar { display: none; }
+  .s-kalendar [data-p="agendaRozsah"] .plan-chip { flex: 0 0 auto; padding-inline: 12px; }
   .s-kalendar .plan-chip {
     display: inline-flex;
     align-items: center;
@@ -13103,7 +13164,7 @@ max-width: var(--mera-text);
   .s-kalendar .plan-chip:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-kalendar .plan-filtry {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--lg-space-sm);
     min-width: 0;
   }
@@ -13181,6 +13242,33 @@ max-width: var(--mera-text);
   }
   .s-kalendar .plan-ukon:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-kalendar .plan-tvorba { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+.s-kalendar .plan-more {
+    border-block: 1px solid var(--neu-ink-3);
+  }
+  .s-kalendar .plan-more > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    gap: var(--lg-space-md);
+    color: var(--neu-ink);
+    font-size: var(--lg-font-size-md);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .s-kalendar .plan-more > summary:focus-visible {
+    outline: 2px solid var(--neu-focus);
+    outline-offset: 2px;
+  }
+  .s-kalendar .plan-filter-count {
+    min-width: 24px;
+    text-align: center;
+    color: var(--neu-ink);
+    font-size: var(--lg-font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .s-kalendar .plan-more[open] > :not(summary) { margin-top: var(--lg-space-md); }
+  .s-kalendar .plan-more[open] > :last-child { margin-bottom: var(--lg-space-md); }
   .s-kalendar .plan-skupina {
     margin: var(--lg-space-xl) 0 var(--lg-space-sm);
     font-size: var(--lg-font-size-sm);
@@ -18446,11 +18534,8 @@ font-size: 8pt;
       <div class="rule bleed mt3"></div>
 
       <div class="neu-card" data-p="novaWorkKarta">
-        <span class="lbl">Work workspace, creation mode</span>
-        <div class="neu-rady" data-p="novaWork" role="status"></div>
-        <div class="neu-rady">
-          <button class="neu-btn" type="button" data-go="zakazky">All jobs</button>
-          <button class="neu-btn" type="button" data-go="sliby">Promises</button>
+        <span class="lbl">Defaults for this job</span>
+        <div class="neu-rady" data-p="novaWork" role="status">
         </div>
       </div>
 
@@ -19748,14 +19833,15 @@ font-size: 8pt;
            fungují dál. -->
       <span class="q-tabs podtrzene filtr mt3" data-p="filtr" data-jezdec></span>
 
-      <div class="neu-card">
-        <span class="lbl">Inbox workspace</span>
-        <div class="neu-rady" data-p="inboxMost" role="status"></div>
-        <div class="neu-rady">
+      <div class="neu-card inbox-command">
+        <div class="inbox-command-copy">
+          <span class="lbl">Capture first. Sort when ready.</span>
+          <span class="inbox-command-hint">Keep a thought here until you know where it belongs.</span>
+        </div>
+        <div class="inbox-summary" data-p="inboxMost" role="status" aria-label="Inbox status"></div>
+        <div class="inbox-actions">
           <button class="neu-btn neu-btn-primary" type="button" data-go="zapis">Capture</button>
-          <button class="neu-btn" type="button" data-go="zakazky">Jobs</button>
-          <button class="neu-btn" type="button" data-go="klienti">Clients</button>
-          <button class="neu-btn" type="button" data-go="kalendar">Calendar</button>
+          <button class="q-btn obrys neu-btn" type="button" data-akce="rucne" aria-expanded="false" aria-controls="hrom-psani">Write a note</button>
         </div>
       </div>
 
@@ -19805,19 +19891,6 @@ font-size: 8pt;
         <button class="akce" type="button" data-akce="zpet">Undo</button>
       </div>
 
-      <!-- DVOJICE TLAČÍTEK JE JEDEN KUS MŘÍŽKY, VLNA 13. Vedlejší a hlavní
-           úkon patří k sobě a na telefonu mezi nimi je krok --s2, tedy 16
-           bodů. Dokud stálo každé tlačítko na desce jako vlastní přímý
-           potomek plochy, dostalo vlastní řadu mřížky a výšku té řady
-           určil bok vedle ní: naměřeno na 1440, Den, Write by hand na
-           y = 364 a Confirm all na y = 477,7, tedy 69,7 bodu místo 16.
-           Dvojice se tím rozpadla na dva nesouvisející úkony.
-
-           Obal je proto jeden kus mřížky a mezeru uvnitř drží dál .mt2.
-           Naměřeno po zásahu na 1440: obal 128 bodů vysoký, tlačítka na
-           254 a 314, tedy 16,0 bodu od sebe, stejně jako na telefonu.
-           Obal je průhledný blok bez vlastního stylu, takže na telefonu
-           nestojí ani bod. -->
       <!-- PSANÍ RUKOU PŘÍMO NA DESCE, druhá vlna (Kokonut UI
            ai-input-search.tsx 1.0.0 a ai-prompt.tsx 1.0.0, přeneseno
            do kokonut.css a kokonut.js jako q-psaci-pole; varianta
@@ -19837,14 +19910,10 @@ font-size: 8pt;
            Captured by v otevřeném zápisu; jeden ovladač na jednu
            otázku, ne dva.
 
-           Pole je schované, dokud se na Write by hand neťukne: prázdné
-           pole nad seznamem by tvrdilo, že se sem chodí psát, kdežto se
-           sem chodí třídit. -->
+           Pole je schované, dokud se na Write a note neťukne. Tlačítko
+           stojí u Capture nahoře; po otevření se zaměří přímo textové
+           pole a prohlížeč k němu případně posune stránku. -->
       <div class="dvojice">
-        <div class="center mt3">
-          <button class="q-btn obrys neu-btn" type="button" data-akce="rucne" aria-expanded="false" aria-controls="hrom-psani">Write by hand</button>
-        </div>
-
         <div class="q-psaci-pole s-volicem mt2" id="hrom-psani" data-psaci-pole
              data-min="52" data-max="200" data-kdo="Nobody" hidden>
           <textarea class="q-psaci-pole-vstup" placeholder="What must not get lost" aria-label="New note"></textarea>
@@ -20538,38 +20607,39 @@ font-size: 8pt;
           </button>
         </div>
 
-        <!-- AGENDA. The planning surface itself: range without opening
-             the grid (overdue, today, upcoming), type filter with its
-             own visual word per kind, relation filters for client,
-             project and person, and creation next to the list. The
-             module fills the list and the selects; static content below
-             is only the gallery shape. -->
+        <!-- AGENDA. The planning surface itself: quick time ranges stay
+             visible, while type and relation filters fold into one
+             disclosure. The module fills the list and selects; static
+             content below is only the gallery shape. -->
         <section class="mt3" data-p="agendaBlok" aria-label="Agenda">
           <span class="lbl">Agenda</span>
-          <div class="plan-chips mt1" data-p="agendaRozsah" role="group" aria-label="Range">
+          <div class="plan-chips mt1" data-p="agendaRozsah" role="group" aria-label="Time range">
             <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="poSplatnosti" aria-pressed="false">Overdue</button>
             <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="dnes" aria-pressed="false">Today</button>
             <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="dalsi" aria-pressed="false">Upcoming</button>
             <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="vse" aria-pressed="true">All</button>
           </div>
-          <div class="plan-chips mt1" data-p="filtrTyp" role="group" aria-label="Type">
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="vse" aria-pressed="true">All types</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="deadline" aria-pressed="false">Deadlines</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="meeting" aria-pressed="false">Meetings</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="followup" aria-pressed="false">Follow-ups</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="task" aria-pressed="false">Tasks</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="milestone" aria-pressed="false">Milestones</button>
-          </div>
-          <div class="plan-filtry mt1">
-            <label class="plan-pole"><span class="lbl">Client</span><select class="neu-input" data-p="filtrKlient" aria-label="Client"><option value="">All clients</option></select></label>
-            <label class="plan-pole"><span class="lbl">Project</span><select class="neu-input" data-p="filtrZakazka" aria-label="Project"><option value="">All projects</option></select></label>
-            <label class="plan-pole"><span class="lbl">Person</span><select class="neu-input" data-p="filtrClovek" aria-label="Person"><option value="">Everyone</option></select></label>
-          </div>
           <div class="plan-tvorba mt2">
             <button class="neu-btn" type="button" data-akce="pridejSchuzku">Plan a meeting</button>
             <button class="neu-btn" type="button" data-akce="pridejUkol">Add a task</button>
-            <button class="neu-btn" type="button" data-akce="filtrZrusit">Clear filters</button>
           </div>
+          <details class="plan-more mt2">
+            <summary><span>Filters</span><span class="plan-filter-count" data-p="agendaFilterCount" hidden></span></summary>
+            <div class="plan-chips" data-p="filtrTyp" role="group" aria-label="Type">
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="vse" aria-pressed="true">All types</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="deadline" aria-pressed="false">Deadlines</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="meeting" aria-pressed="false">Meetings</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="followup" aria-pressed="false">Follow-ups</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="task" aria-pressed="false">Tasks</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="milestone" aria-pressed="false">Milestones</button>
+            </div>
+            <div class="plan-filtry">
+              <label class="plan-pole"><span class="lbl">Client</span><select class="neu-input" data-p="filtrKlient" aria-label="Client"><option value="">All clients</option></select></label>
+              <label class="plan-pole"><span class="lbl">Project</span><select class="neu-input" data-p="filtrZakazka" aria-label="Project"><option value="">All projects</option></select></label>
+              <label class="plan-pole"><span class="lbl">Person</span><select class="neu-input" data-p="filtrClovek" aria-label="Person"><option value="">Everyone</option></select></label>
+            </div>
+            <button class="neu-btn" type="button" data-akce="filtrZrusit">Clear filters</button>
+          </details>
           <div class="mt2" data-p="agendaSeznam"></div>
         </section>
 
@@ -47728,8 +47798,10 @@ function kodNovaWork(el) {
         if (dnu <= 7) priorita = 'Soon';
       }
     }
-    return neuChip('Owner ' + vlastnik) + neuChip('Planned') +
-      neuChip('Priority ' + priorita);
+    return '<span class="nova-work-metric"><span>Owner</span><strong>' + esc(vlastnik) +
+      '</strong></span><span class="nova-work-metric"><span>Status</span><strong>Planned' +
+      '</strong></span><span class="nova-work-metric"><span>Priority</span><strong>' +
+      esc(priorita) + '</strong></span>';
   }
 if (window.Etalon.povel && window.Etalon.povel.pridejZdroj) {
     window.Etalon.povel.pridejZdroj(function () {
@@ -50724,11 +50796,10 @@ var a = A();
   }
 function kodMostu(ceka) {
     var sGuessem = ceka.filter(function (w) { return !!w.navrh; }).length;
-    return '<span class="neu-chip">Capture first</span>' +
-      '<span class="neu-chip">Sort later</span>' +
-      '<span class="neu-chip">' + ceka.length +
-      (ceka.length === 1 ? ' waiting' : ' waiting') + '</span>' +
-      '<span class="neu-chip">' + sGuessem + ' with a guess</span>';
+    return '<span class="inbox-stat"><strong>' + ceka.length +
+      '</strong><span>waiting</span></span>' +
+      '<span class="inbox-stat"><strong>' + sGuessem +
+      '</strong><span>suggested destinations</span></span>';
   }
 function psatRukou(el) {
     var pole = el && el.querySelector('[data-psaci-pole]');
@@ -50893,7 +50964,7 @@ var vse = D.nezarazene();
 var vicLidi = D.jsouCizi(vse);
 kresliFiltr(el, vicLidi);
 var uklizeno = (!vse.length || D.filtr('hromadka') === 'vsichni')
-        ? prazdno('All clear', 'Hold the medallion and say what must not get lost.',
+        ? prazdno('All clear', 'Use Capture or Write a note above to add the first item.',
                   'hromadka')
         : prazdno('Nothing of yours here',
                   'Under Me the pile is empty. Switch to Everyone to see ' +
@@ -57660,6 +57731,16 @@ function naplnSelect(el, klic, volby, hodnota, vseText) {
 }
 function kresliFiltry(el) {
   var host;
+  var aktivnich = (rozsah !== 'vse' ? 1 : 0) +
+    (filtry.typ !== 'vse' ? 1 : 0) +
+    (filtry.klient ? 1 : 0) +
+    (filtry.zakazka ? 1 : 0) +
+    (filtry.clovek ? 1 : 0);
+  var pocitadlo = p(el, 'agendaFilterCount');
+  if (pocitadlo) {
+    pocitadlo.textContent = aktivnich ? String(aktivnich) : '';
+    pocitadlo.hidden = aktivnich === 0;
+  }
   host = p(el, 'agendaRozsah');
   if (host) {
     [].forEach.call(host.querySelectorAll('[data-akce="rozsah"]'), function (b) {

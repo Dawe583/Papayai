@@ -2319,8 +2319,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (dnu <= 7) priorita = 'Soon';
       }
     }
-    return neuChip('Owner ' + vlastnik) + neuChip('Planned') +
-      neuChip('Priority ' + priorita);
+    return '<span class="nova-work-metric"><span>Owner</span><strong>' + esc(vlastnik) +
+      '</strong></span><span class="nova-work-metric"><span>Status</span><strong>Planned' +
+      '</strong></span><span class="nova-work-metric"><span>Priority</span><strong>' +
+      esc(priorita) + '</strong></span>';
   }
 
   // ============================================================

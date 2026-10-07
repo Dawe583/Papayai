@@ -28328,34 +28328,21 @@ body.app.skin-noc .view .screen {
      Do knihovny to patří k .q-pole-vstup, viz zpráva. */
   .s-nova .q-pole-vstup[type="date"] { height: 59px; }
 
-  /* PLOVOUCÍ POPISEK V KLIDU NENÍ AKCENT, VLNA 13. Knihovna to říká
-     sama: "akcent znamená tady se právě píše, ne tady něco stojí"
-     (knihovna.css, u pravidla o zaplněném a nezaostřeném poli). Jenže
-     tu opravu barvy podmiňuje :not(:placeholder-shown), tedy skutečnou
-     výplní, kdežto tenhle formulář si popisek zvedá ručně třídou .plove,
-     protože všechna jeho pole mají zástupný text (Name, Short name, 0)
-     a nezvednutý popisek by na něm ležel. Prázdné pole s .plove tedy
-     spadlo do společného pravidla a popisek zůstal akcentní.
+  /* Popisek leží na horní hraně pole jako zřetelný štítek. Původní
+     zvednutí o 9 bodů nechávalo text štítku těsně u zástupného textu,
+     takže se obě věty slévaly při rychlém pohledu. Bílý podklad udělá
+     v horním rámečku čistou mezeru a hodnotu nechá uprostřed vstupu. */
+  .s-nova .q-pole { --pole-podklad: var(--neu-povrch); }
+  .s-nova .q-pole.plove .q-pole-popisek {
+    top: 0;
+    left: 12px;
+    z-index: 1;
+    transform: translateY(-50%) scale(0.75);
+  }
 
-     Naměřeno na sestavené appce, Chromium, 402 bodů, skin Den, prázdný
-     formulář, spočtená barva popisku:
-       Client, Kind, What it is, Price, Estimate   rgb(25, 118, 210)
-       Deadline                                    rgba(0, 0, 0, 0.6)
-     Pět popisků akcentem a šestý tuší, a to bez jakéhokoli rozdílu ve
-     významu: input[type=date] jenom nikdy nesplní :placeholder-shown,
-     takže ho knihovna považuje za zaplněný. Dvě sousední pole v jedné
-     řádce (Estimate a Deadline) tím měla popisek v jiné barvě.
-
-     Tady se proto vrací pravidlo knihovny na všechna pole naráz: akcent
-     jen při zaostření, jinak tuš 3. Po zásahu je všech šest popisků
-     rgba(0, 0, 0, 0.6) v klidu a akcentní ten, ve kterém stojí kurzor,
-     tedy právě jeden. Zvednutí popisku ani výřez v lince se nemění,
-     hýbe se jenom barva. Do knihovny to patří ke .q-pole.plove, viz
-     zpráva; obarvit jinak jde i tak, že se .plove přestane používat,
-     jenže bez ní by popisek ležel na zástupném textu.
-     Obrazovka tím ztrácí jedinou barvu, která na ní nic neznamenala;
-     akcent zůstává na tlačítku Create a na štítku vybraného člena
-     týmu, tedy tam, kde stav nese (03-design.md, oddíl Barva). */
+  /* Akcent označuje právě zaměřené pole. Klidové štítky zůstávají
+     potlačené bez ohledu na to, zda vstup nabízí zástupný text nebo
+     používá nativní editor data. */
   .s-nova .q-pole.plove:not(:focus-within):not(.je-zaostreno) .q-pole-popisek { color: var(--ink-3); }
 
   /* SOUČÁSTKY KNIHOVNY POD UKAZOVÁTKEM. Etalon má obecné pravidlo pro
@@ -28429,6 +28416,21 @@ body.app.skin-noc .view .screen {
      Rada se lame, na 402 nic nepretece. */
   .s-nova .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
   .s-nova .neu-card { margin-top: var(--lg-space-xl); }
+  .s-nova [data-p="novaWork"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--lg-space-md);
+    margin-top: var(--lg-space-md);
+  }
+  .s-nova .nova-work-metric { display: grid; gap: 4px; min-width: 0; }
+  .s-nova .nova-work-metric > span { color: var(--ink-3); font-size: var(--t6); }
+  .s-nova .nova-work-metric > strong {
+    min-width: 0;
+    color: var(--ink);
+    font-size: var(--t5);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
 
   /* NABÍDKA VOLIČE LIDÍ v patě psacího pole. Vrstva 1200 je táž, jakou
      nese vzorník knihovny a nabídka Exportu na Reportu; zavírání řeší
@@ -29566,6 +29568,13 @@ body.app.skin-noc .view .screen {
     flex-wrap: wrap;
     gap: var(--lg-space-sm);
   }
+  .s-kalendar [data-p="agendaRozsah"] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .s-kalendar [data-p="agendaRozsah"]::-webkit-scrollbar { display: none; }
+  .s-kalendar [data-p="agendaRozsah"] .plan-chip { flex: 0 0 auto; padding-inline: 12px; }
   .s-kalendar .plan-chip {
     display: inline-flex;
     align-items: center;
@@ -29589,7 +29598,7 @@ body.app.skin-noc .view .screen {
   .s-kalendar .plan-chip:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-kalendar .plan-filtry {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--lg-space-sm);
     min-width: 0;
   }
@@ -29667,6 +29676,36 @@ body.app.skin-noc .view .screen {
   }
   .s-kalendar .plan-ukon:focus-visible { outline: 2px solid var(--neu-focus); outline-offset: 2px; }
   .s-kalendar .plan-tvorba { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  /* Rozsah zůstává po ruce, ostatní volby se sbalí do jedné ovladatelné
+     skupiny. Počet připomíná aktivní filtr i ve chvíli, kdy je skupina
+     zavřená; původní filtry a jejich datové značky zůstávají beze změny. */
+  .s-kalendar .plan-more {
+    border-block: 1px solid var(--neu-ink-3);
+  }
+  .s-kalendar .plan-more > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    gap: var(--lg-space-md);
+    color: var(--neu-ink);
+    font-size: var(--lg-font-size-md);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .s-kalendar .plan-more > summary:focus-visible {
+    outline: 2px solid var(--neu-focus);
+    outline-offset: 2px;
+  }
+  .s-kalendar .plan-filter-count {
+    min-width: 24px;
+    text-align: center;
+    color: var(--neu-ink);
+    font-size: var(--lg-font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .s-kalendar .plan-more[open] > :not(summary) { margin-top: var(--lg-space-md); }
+  .s-kalendar .plan-more[open] > :last-child { margin-bottom: var(--lg-space-md); }
   .s-kalendar .plan-skupina {
     margin: var(--lg-space-xl) 0 var(--lg-space-sm);
     font-size: var(--lg-font-size-sm);
@@ -29865,8 +29904,40 @@ body.app.skin-noc .view .screen {
      karte. Rada se lame, na 402 nic nepretece. Prazdny stav nese neu-card-well,
      kterou plni modul pravdivym textem. Destruktivni akce se vzdy potvrzuje
      a vraci pres Undo. */
-  .s-hromadka .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-hromadka .neu-card { margin-top: var(--lg-space-xl); }
+  .s-hromadka .neu-card.inbox-command {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lg-space-md) var(--lg-space-xl);
+    margin-top: var(--lg-space-xl);
+  }
+  .s-hromadka .inbox-command-copy { flex: 1 1 230px; min-width: 0; }
+  .s-hromadka .inbox-command-copy .lbl { display: block; }
+  .s-hromadka .inbox-command-hint {
+    display: block;
+    margin-top: 4px;
+    color: var(--ink-3);
+    font-size: var(--t6);
+    line-height: 1.45;
+  }
+  .s-hromadka .inbox-summary {
+    display: flex;
+    flex: 1 1 220px;
+    flex-wrap: wrap;
+    gap: var(--lg-space-md) var(--lg-space-xl);
+    min-width: 0;
+  }
+  .s-hromadka .inbox-stat { display: inline-flex; align-items: baseline; gap: 8px; }
+  .s-hromadka .inbox-stat strong {
+    color: var(--ink);
+    font-size: var(--t3);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .s-hromadka .inbox-stat span { color: var(--ink-3); font-size: var(--t6); }
+  .s-hromadka .inbox-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-hromadka .inbox-actions > * { min-height: 44px; }
 
   /* Přeplnění. Dlouhý přepis i dlouhé jméno klienta se zalomí uvnitř svého
      sloupce. Nic nikdy nepřeteče z řádku ven. Součástka má na to
@@ -40886,15 +40957,8 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <div class="rule bleed mt3"></div>
 
       <div class="neu-card" data-p="novaWorkKarta">
-        <span class="lbl">Work workspace, creation mode</span>
+        <span class="lbl">Defaults for this job</span>
         <div class="neu-rady" data-p="novaWork" role="status">
-          <span class="neu-chip">Owner</span>
-          <span class="neu-chip">Planned</span>
-          <span class="neu-chip">Priority from deadline</span>
-        </div>
-        <div class="neu-rady">
-          <button class="neu-btn" type="button" data-go="zakazky">All jobs</button>
-          <button class="neu-btn" type="button" data-go="sliby">Promises</button>
         </div>
       </div>
 
@@ -42803,38 +42867,39 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
           </button>
         </div>
 
-        <!-- AGENDA. The planning surface itself: range without opening
-             the grid (overdue, today, upcoming), type filter with its
-             own visual word per kind, relation filters for client,
-             project and person, and creation next to the list. The
-             module fills the list and the selects; static content below
-             is only the gallery shape. -->
+        <!-- AGENDA. The planning surface itself: quick time ranges stay
+             visible, while type and relation filters fold into one
+             disclosure. The module fills the list and selects; static
+             content below is only the gallery shape. -->
         <section class="mt3" data-p="agendaBlok" aria-label="Agenda">
           <span class="lbl">Agenda</span>
-          <div class="plan-chips mt1" data-p="agendaRozsah" role="group" aria-label="Range">
+          <div class="plan-chips mt1" data-p="agendaRozsah" role="group" aria-label="Time range">
             <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="poSplatnosti" aria-pressed="false">Overdue</button>
             <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="dnes" aria-pressed="false">Today</button>
             <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="dalsi" aria-pressed="false">Upcoming</button>
             <button class="plan-chip" type="button" data-akce="rozsah" data-rozsah="vse" aria-pressed="true">All</button>
           </div>
-          <div class="plan-chips mt1" data-p="filtrTyp" role="group" aria-label="Type">
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="vse" aria-pressed="true">All types</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="deadline" aria-pressed="false">Deadlines</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="meeting" aria-pressed="false">Meetings</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="followup" aria-pressed="false">Follow-ups</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="task" aria-pressed="false">Tasks</button>
-            <button class="plan-chip" type="button" data-akce="typ" data-typ="milestone" aria-pressed="false">Milestones</button>
-          </div>
-          <div class="plan-filtry mt1">
-            <label class="plan-pole"><span class="lbl">Client</span><select class="neu-input" data-p="filtrKlient" aria-label="Client"><option value="">All clients</option></select></label>
-            <label class="plan-pole"><span class="lbl">Project</span><select class="neu-input" data-p="filtrZakazka" aria-label="Project"><option value="">All projects</option></select></label>
-            <label class="plan-pole"><span class="lbl">Person</span><select class="neu-input" data-p="filtrClovek" aria-label="Person"><option value="">Everyone</option></select></label>
-          </div>
           <div class="plan-tvorba mt2">
             <button class="neu-btn" type="button" data-akce="pridejSchuzku">Plan a meeting</button>
             <button class="neu-btn" type="button" data-akce="pridejUkol">Add a task</button>
-            <button class="neu-btn" type="button" data-akce="filtrZrusit">Clear filters</button>
           </div>
+          <details class="plan-more mt2">
+            <summary><span>Filters</span><span class="plan-filter-count" data-p="agendaFilterCount" hidden></span></summary>
+            <div class="plan-chips" data-p="filtrTyp" role="group" aria-label="Type">
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="vse" aria-pressed="true">All types</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="deadline" aria-pressed="false">Deadlines</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="meeting" aria-pressed="false">Meetings</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="followup" aria-pressed="false">Follow-ups</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="task" aria-pressed="false">Tasks</button>
+              <button class="plan-chip" type="button" data-akce="typ" data-typ="milestone" aria-pressed="false">Milestones</button>
+            </div>
+            <div class="plan-filtry">
+              <label class="plan-pole"><span class="lbl">Client</span><select class="neu-input" data-p="filtrKlient" aria-label="Client"><option value="">All clients</option></select></label>
+              <label class="plan-pole"><span class="lbl">Project</span><select class="neu-input" data-p="filtrZakazka" aria-label="Project"><option value="">All projects</option></select></label>
+              <label class="plan-pole"><span class="lbl">Person</span><select class="neu-input" data-p="filtrClovek" aria-label="Person"><option value="">Everyone</option></select></label>
+            </div>
+            <button class="neu-btn" type="button" data-akce="filtrZrusit">Clear filters</button>
+          </details>
           <div class="mt2" data-p="agendaSeznam">
             <div class="neu-card-well">
               <b>Nothing planned</b>
@@ -43377,17 +43442,18 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
                 aria-selected="false">Everyone</button>
       </span>
 
-      <div class="neu-card">
-        <span class="lbl">Inbox workspace</span>
-        <div class="neu-rady" data-p="inboxMost" role="status">
-          <span class="neu-chip">Capture first</span>
-          <span class="neu-chip">Sort later</span>
+      <div class="neu-card inbox-command">
+        <div class="inbox-command-copy">
+          <span class="lbl">Capture first. Sort when ready.</span>
+          <span class="inbox-command-hint">Keep a thought here until you know where it belongs.</span>
         </div>
-        <div class="neu-rady">
+        <div class="inbox-summary" data-p="inboxMost" role="status" aria-label="Inbox status">
+          <span class="inbox-stat"><strong>0</strong><span>waiting</span></span>
+          <span class="inbox-stat"><strong>0</strong><span>suggested destinations</span></span>
+        </div>
+        <div class="inbox-actions">
           <button class="neu-btn neu-btn-primary" type="button" data-go="zapis">Capture</button>
-          <button class="neu-btn" type="button" data-go="zakazky">Jobs</button>
-          <button class="neu-btn" type="button" data-go="klienti">Clients</button>
-          <button class="neu-btn" type="button" data-go="kalendar">Calendar</button>
+          <button class="q-btn obrys neu-btn" type="button" data-akce="rucne" aria-expanded="false" aria-controls="hrom-psani">Write a note</button>
         </div>
       </div>
 
@@ -43503,19 +43569,6 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
         <button class="akce" type="button" data-akce="zpet">Undo</button>
       </div>
 
-      <!-- DVOJICE TLAČÍTEK JE JEDEN KUS MŘÍŽKY, VLNA 13. Vedlejší a hlavní
-           úkon patří k sobě a na telefonu mezi nimi je krok --s2, tedy 16
-           bodů. Dokud stálo každé tlačítko na desce jako vlastní přímý
-           potomek plochy, dostalo vlastní řadu mřížky a výšku té řady
-           určil bok vedle ní: naměřeno na 1440, Den, Write by hand na
-           y = 364 a Confirm all na y = 477,7, tedy 69,7 bodu místo 16.
-           Dvojice se tím rozpadla na dva nesouvisející úkony.
-
-           Obal je proto jeden kus mřížky a mezeru uvnitř drží dál .mt2.
-           Naměřeno po zásahu na 1440: obal 128 bodů vysoký, tlačítka na
-           254 a 314, tedy 16,0 bodu od sebe, stejně jako na telefonu.
-           Obal je průhledný blok bez vlastního stylu, takže na telefonu
-           nestojí ani bod. -->
       <!-- PSANÍ RUKOU PŘÍMO NA DESCE, druhá vlna (Kokonut UI
            ai-input-search.tsx 1.0.0 a ai-prompt.tsx 1.0.0, přeneseno
            do kokonut.css a kokonut.js jako q-psaci-pole; varianta
@@ -43535,14 +43588,10 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
            Captured by v otevřeném zápisu; jeden ovladač na jednu
            otázku, ne dva.
 
-           Pole je schované, dokud se na Write by hand neťukne: prázdné
-           pole nad seznamem by tvrdilo, že se sem chodí psát, kdežto se
-           sem chodí třídit. -->
+           Pole je schované, dokud se na Write a note neťukne. Tlačítko
+           stojí u Capture nahoře; po otevření se zaměří přímo textové
+           pole a prohlížeč k němu případně posune stránku. -->
       <div class="dvojice">
-        <div class="center mt3">
-          <button class="q-btn obrys neu-btn" type="button" data-akce="rucne" aria-expanded="false" aria-controls="hrom-psani">Write by hand</button>
-        </div>
-
         <div class="q-psaci-pole s-volicem mt2" id="hrom-psani" data-psaci-pole
              data-min="52" data-max="200" data-kdo="Nobody" hidden>
           <textarea class="q-psaci-pole-vstup" placeholder="What must not get lost" aria-label="New note"></textarea>

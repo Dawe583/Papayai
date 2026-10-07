@@ -1240,14 +1240,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /* INBOX MOST. Zachytit prvni, tridit pozdeji: kolik ceka, kolik ma odhad
-     a kam to spadne. Jen cteni z dat, zadna nova vazba. Chipy nese lg. */
+     a kam to spadne. Jen cteni z dat, zadna nova vazba. */
   function kodMostu(ceka) {
     var sGuessem = ceka.filter(function (w) { return !!w.navrh; }).length;
-    return '<span class="neu-chip">Capture first</span>' +
-      '<span class="neu-chip">Sort later</span>' +
-      '<span class="neu-chip">' + ceka.length +
-      (ceka.length === 1 ? ' waiting' : ' waiting') + '</span>' +
-      '<span class="neu-chip">' + sGuessem + ' with a guess</span>';
+    return '<span class="inbox-stat"><strong>' + ceka.length +
+      '</strong><span>waiting</span></span>' +
+      '<span class="inbox-stat"><strong>' + sGuessem +
+      '</strong><span>suggested destinations</span></span>';
   }
 
   /** Psaní rukou. Od druhé vlny se píše rovnou na desce do
@@ -1505,7 +1504,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // je jen tehdy, když je prázdný celý Inbox: pod filtrem Já může
       // hromádka ležet dál, jen není moje.
       var uklizeno = (!vse.length || D.filtr('hromadka') === 'vsichni')
-        ? prazdno('All clear', 'Hold the medallion and say what must not get lost.',
+        ? prazdno('All clear', 'Use Capture or Write a note above to add the first item.',
                   'hromadka')
         : prazdno('Nothing of yours here',
                   'Under Me the pile is empty. Switch to Everyone to see ' +

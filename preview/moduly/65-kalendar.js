@@ -733,6 +733,16 @@ function naplnSelect(el, klic, volby, hodnota, vseText) {
 
 function kresliFiltry(el) {
   var host;
+  var aktivnich = (rozsah !== 'vse' ? 1 : 0) +
+    (filtry.typ !== 'vse' ? 1 : 0) +
+    (filtry.klient ? 1 : 0) +
+    (filtry.zakazka ? 1 : 0) +
+    (filtry.clovek ? 1 : 0);
+  var pocitadlo = p(el, 'agendaFilterCount');
+  if (pocitadlo) {
+    pocitadlo.textContent = aktivnich ? String(aktivnich) : '';
+    pocitadlo.hidden = aktivnich === 0;
+  }
   host = p(el, 'agendaRozsah');
   if (host) {
     [].forEach.call(host.querySelectorAll('[data-akce="rozsah"]'), function (b) {
