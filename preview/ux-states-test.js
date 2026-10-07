@@ -336,6 +336,29 @@ test('Invoice share actions open, dismiss with Escape, and meet 44px targets', a
     'Focus returns to Share after the row closes');
 });
 
+test('Collapsed invoice stack reads one card and reveals all cards when expanded', async t => {
+  const page = await openS(t);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.evaluate(() => Etalon.app.jdi('kasa'));
+  const stoh = page.locator('.view.on [data-stoh]');
+  await stoh.waitFor({ state: 'visible' });
+  assert.equal(await stoh.getAttribute('aria-expanded'), 'false');
+  const opacity = async () => stoh.locator('.q-stoh-karta > :is(.q-stoh-udaje, .q-stoh-titulek, .q-stoh-pod)')
+    .evaluateAll(nodes => nodes.map(node => getComputedStyle(node).opacity));
+  const collapsed = await opacity();
+  assert.equal(collapsed.length, 12, 'Four invoice cards each retain their three text groups');
+  assert.deepEqual(collapsed.slice(0, 3), ['1', '1', '1'], 'Front invoice stays fully readable');
+  assert.deepEqual(collapsed.slice(3), Array(9).fill('0'), 'Covered invoice text does not overlap');
+  await stoh.click();
+  await stoh.waitFor({ state: 'visible' });
+  await page.waitForFunction(() => document.querySelector('.view.on [data-stoh]')
+    ?.getAttribute('aria-expanded') === 'true');
+  await page.waitForFunction(() => [...document.querySelectorAll(
+    '.view.on [data-stoh] .q-stoh-karta > :is(.q-stoh-udaje, .q-stoh-titulek, .q-stoh-pod)'
+  )].every(node => getComputedStyle(node).opacity === '1'));
+  assert.deepEqual(await opacity(), Array(12).fill('1'), 'Expanded stack reveals all invoice details');
+});
+
 test('Reduced motion: sheet opens without running animations', async t => {
   const page = await openS(t, { reducedMotion: true });
   await page.setViewportSize({ width: 402, height: 874 });

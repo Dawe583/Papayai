@@ -802,6 +802,17 @@ body:is(.skin-den,.skin-noc) .q-preklop-pata {
   transition: transform var(--t-navrat, 0.25s) var(--pruzina-plachta, var(--ease-out));
   transition-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
 }
+.q-stoh-karta > :is(.q-stoh-udaje, .q-stoh-titulek, .q-stoh-pod) {
+  opacity: 1;
+  transition: opacity var(--t-ovladac) var(--ease-out);
+}
+/* Ve složeném stohu se čte jen vrchní faktura. Text překrytých karet
+   zmizí, jejich hrany zůstanou vidět a čtyři popisky se neslijí v jeden.
+   Rozložení vrátí obsah všech faktur. */
+.q-stoh[aria-expanded="false"] .q-stoh-karta:not([data-index="0"]) >
+  :is(.q-stoh-udaje, .q-stoh-titulek, .q-stoh-pod) {
+  opacity: 0;
+}
 .q-stoh-udaje {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
