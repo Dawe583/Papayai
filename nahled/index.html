@@ -38648,6 +38648,204 @@ body.app:is(.skin-den,.skin-noc) .view[data-view="automation-accounts"] .stage >
  body.app:is(.skin-den,.skin-noc) .view[data-view="automation-accounts"] .stage > .q-seznam { grid-template-columns:minmax(0,1fr); }
 }
 
+/* Shared Papayai component language. Content components stay quiet and
+   readable; Liquid Glass is reserved for controls that float above content. */
+body.app:is(.skin-den,.skin-noc) {
+  --control-radius: 13px;
+  --control-radius-small: 10px;
+  --control-min: 44px;
+  --control-line: color-mix(in srgb, var(--ui-ink) 18%, transparent);
+  --control-hover: color-mix(in srgb, var(--ui-ink) 6%, var(--ui-panel));
+  --control-pressed: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-panel));
+  --control-invalid: #c62828;
+  --control-success: #28743b;
+  --control-warn: #8a5a00;
+}
+
+/* One control family with explicit hierarchy and states. */
+body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]) {
+  min-height: var(--control-min);
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  color: var(--ui-ink);
+  background: var(--ui-panel-raised);
+  box-shadow: none !important;
+  text-shadow: none !important;
+  font: inherit;
+  font-weight: 560;
+  letter-spacing: -.01em;
+  transition: background-color 150ms ease, border-color 150ms ease,
+    color 150ms ease, transform 150ms cubic-bezier(.2,.8,.2,1);
+}
+body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):not(:disabled):not([aria-disabled="true"]):hover {
+  border-color: color-mix(in srgb,var(--ui-ink) 28%,transparent);
+  background: var(--control-hover);
+  filter: none;
+}
+body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):not(:disabled):not([aria-disabled="true"]):active {
+  background: var(--control-pressed);
+  transform: scale(.985);
+}
+body.app:is(.skin-den,.skin-noc) .view :is(.neu-btn-primary,.q-btn.prim,.q-btn-primary,.q-btn.akcent,[data-akce="zacni"],button.solid) {
+  color: var(--ui-accent-on) !important;
+  border-color: transparent !important;
+  background: var(--ui-accent) !important;
+  font-weight: 650;
+}
+body.app:is(.skin-den,.skin-noc) .view :is(.q-btn.obrys,.q-btn.ghost,.pill.ghost,.neu-btn.ghost) {
+  color: var(--ui-ink);
+  border-color: var(--control-line);
+  background: transparent !important;
+}
+body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):focus-visible,
+body.app:is(.skin-den,.skin-noc) .view :is(input,select,textarea,[tabindex]):focus-visible {
+  outline: 3px solid color-mix(in srgb,var(--ui-accent) 72%,transparent);
+  outline-offset: 3px;
+  z-index: 1;
+}
+body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):disabled,
+body.app:is(.skin-den,.skin-noc) .view :is([aria-disabled="true"],[aria-busy="true"]) { opacity:.54; cursor:not-allowed; }
+body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):focus:not(:focus-visible) { outline:0; }
+
+/* Form fields use a clear boundary, visible focus and readable validation. */
+body.app:is(.skin-den,.skin-noc) .view :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea,.q-vstup,.psaci) {
+  min-height: var(--control-min);
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid var(--control-line) !important;
+  border-radius: var(--control-radius-small) !important;
+  color: var(--ui-ink) !important;
+  background: var(--ui-panel-raised) !important;
+  box-shadow: inset 0 1px 1px color-mix(in srgb,var(--ui-ink) 4%,transparent) !important;
+  font: inherit;
+}
+body.app:is(.skin-den,.skin-noc) .view textarea { min-height: 112px; resize: vertical; line-height: 1.5; }
+body.app:is(.skin-den,.skin-noc) .view :is(input,textarea)::placeholder { color:var(--ui-ink-quiet); opacity:1; }
+body.app:is(.skin-den,.skin-noc) .view :is(input,select,textarea)[aria-invalid="true"],
+body.app:is(.skin-den,.skin-noc) .view .pole-chyba { border-color:var(--control-invalid)!important; }
+body.app:is(.skin-den,.skin-noc) .view :is(input,select,textarea):disabled { color:var(--ui-ink-muted)!important; background:color-mix(in srgb,var(--ui-ink) 5%,var(--ui-panel))!important; }
+body.app:is(.skin-den,.skin-noc) .view :is(input[type="checkbox"],input[type="radio"],input[type="range"]) { accent-color:var(--ui-accent); }
+body.app:is(.skin-den,.skin-noc) .view :is(form label,.crm-form label,.crm-form>label) { display:grid; gap:7px; color:var(--ui-ink); font-weight:560; }
+body.app:is(.skin-den,.skin-noc) .view :is(form small,.help,.napoveda,.pod) { color:var(--ui-ink-muted); line-height:1.45; }
+
+/* Switches and segmented controls have recognizable selected states. */
+body.app:is(.skin-den,.skin-noc) .view .q-vypinac {
+  width:52px; height:32px; min-height:32px; padding:2px;
+  border:1px solid var(--control-line)!important; border-radius:999px!important;
+  background:color-mix(in srgb,var(--ui-ink) 18%,var(--ui-panel))!important;
+  box-shadow:none!important; transition:background-color 180ms ease,border-color 180ms ease;
+}
+body.app:is(.skin-den,.skin-noc) .view .q-vypinac::before {
+  width:26px; height:26px; inset:2px auto auto 2px; border:0!important; border-radius:50%;
+  background:var(--ui-panel-raised)!important; box-shadow:0 1px 3px color-mix(in srgb,var(--ui-ink) 25%,transparent)!important;
+  transition:transform 180ms cubic-bezier(.2,.8,.2,1);
+}
+body.app:is(.skin-den,.skin-noc) .view .q-vypinac[aria-checked="true"] { background:var(--ui-accent)!important; border-color:var(--ui-accent)!important; }
+body.app:is(.skin-den,.skin-noc) .view .q-vypinac[aria-checked="true"]::before { transform:translateX(20px); }
+body.app:is(.skin-den,.skin-noc) .view .q-segmenty,
+body.app:is(.skin-den,.skin-noc) .view .pipeline-switch {
+  display:inline-flex; align-items:center; gap:3px; min-height:48px; padding:4px;
+  border:1px solid var(--ui-line); border-radius:15px; background:color-mix(in srgb,var(--ui-ink) 5%,var(--ui-panel));
+}
+body.app:is(.skin-den,.skin-noc) .view :is(.q-segmenty,.pipeline-switch) :is(button,[role="radio"]) {
+  min-height:40px; padding:0 14px; border-color:transparent!important; border-radius:11px!important; background:transparent!important;
+}
+body.app:is(.skin-den,.skin-noc) .view :is(.q-segmenty,.pipeline-switch) :is(button[aria-pressed="true"],[aria-checked="true"],[aria-selected="true"]) {
+  background:var(--ui-panel-raised)!important; box-shadow:0 1px 3px color-mix(in srgb,var(--ui-ink) 14%,transparent)!important;
+}
+body.app:is(.skin-den,.skin-noc) .view .q-tabs { border-bottom:1px solid var(--ui-line); }
+body.app:is(.skin-den,.skin-noc) .view .q-tabs :is(button,[role="tab"]) { border:0!important; border-radius:0!important; background:transparent!important; }
+body.app:is(.skin-den,.skin-noc) .view .q-tabs :is([aria-selected="true"],.on)::after { content:""; display:block; height:3px; margin:-3px 8px 0; border-radius:3px 3px 0 0; background:var(--ui-accent); }
+
+/* Lists are grouped rows with dividers. A separate floating card no longer
+   surrounds every individual record. */
+body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista,.q-tabulka) { color:var(--ui-ink); background:transparent!important; }
+body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista) > :is(.row,.q-polozka,[role="listitem"]) {
+  min-height:48px; border-bottom:1px solid var(--ui-line); border-radius:0; background:transparent!important; box-shadow:none!important;
+}
+body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista) > :last-child { border-bottom:0; }
+body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista) :is(.row,.q-polozka)[data-go],
+body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista) :is(.row,.q-polozka)[role="button"] { cursor:pointer; }
+body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista) :is(.row,.q-polozka)[data-go]:hover,
+body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista) :is(.row,.q-polozka)[role="button"]:hover { background:var(--control-hover)!important; }
+body.app:is(.skin-den,.skin-noc) .view :is(table,.tabulka,.q-tabulka) { border-collapse:separate; border-spacing:0; }
+body.app:is(.skin-den,.skin-noc) .view :is(table,.tabulka,.q-tabulka) :is(th,td) { padding:12px 14px; border-bottom:1px solid var(--ui-line); font-variant-numeric:tabular-nums; }
+body.app:is(.skin-den,.skin-noc) .view :is(table,.tabulka,.q-tabulka) th { color:var(--ui-ink-muted); font-size:var(--t6); font-weight:650; text-align:start; }
+body.app:is(.skin-den,.skin-noc) .view :is(.q-badge,.q-odznak,.badge,.stav,.pill:not(.solid)) { border:1px solid var(--ui-line); border-radius:999px; color:var(--ui-ink-muted); background:color-mix(in srgb,var(--ui-ink) 5%,var(--ui-panel)); box-shadow:none!important; }
+
+/* Feedback hierarchy: status stays readable without a colored card wall. */
+body.app:is(.skin-den,.skin-noc) .view :is(.q-alert,.q-banner,.q-zprava,.alert,.notice,[role="alert"]) { border-radius:14px; border-inline-start:4px solid var(--ui-accent); color:var(--ui-ink); background:color-mix(in srgb,var(--ui-accent) 7%,var(--ui-panel))!important; }
+body.app:is(.skin-den,.skin-noc) .view :is(.q-alert.pozor,.alert.warning,[data-stav="warning"]) { border-inline-start-color:var(--control-warn); background:color-mix(in srgb,#ff9f0a 9%,var(--ui-panel))!important; }
+body.app:is(.skin-den,.skin-noc) .view :is(.q-alert.chyba,.alert.error,[data-stav="error"]) { border-inline-start-color:var(--control-invalid); background:color-mix(in srgb,#ff3b30 8%,var(--ui-panel))!important; }
+body.app:is(.skin-den,.skin-noc) .view :is(.q-alert.uspech,.alert.success,[data-stav="success"]) { border-inline-start-color:var(--control-success); background:color-mix(in srgb,#34c759 8%,var(--ui-panel))!important; }
+body.app:is(.skin-den,.skin-noc) .view :is(progress,meter,.q-progress,.q-ukazatel) { accent-color:var(--ui-accent); }
+body.app:is(.skin-den,.skin-noc) .view :is(details,.q-harmonika,.drawer) { border-color:var(--ui-line); }
+body.app:is(.skin-den,.skin-noc) .view summary { min-height:48px; display:flex; align-items:center; cursor:pointer; color:var(--ui-ink); }
+
+/* Popovers and sheets are the only transient surfaces that use Liquid Glass. */
+body.app:is(.skin-den,.skin-noc).liquid :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
+  border:1px solid var(--ui-glass-edge); border-radius:24px; color:var(--ui-ink);
+  background:var(--ui-glass); box-shadow:var(--ui-shadow);
+  -webkit-backdrop-filter:blur(28px) saturate(1.55); backdrop-filter:blur(28px) saturate(1.55);
+}
+body.app:is(.skin-den,.skin-noc) :is(.sheet.on,.q-plachta.on) .stage { scroll-padding-block:24px 48px; }
+body.app:is(.skin-den,.skin-noc) :is(.q-plachta,.sheet) .telo { width:min(100%,720px); margin-inline:auto; }
+body.app:is(.skin-den,.skin-noc) .q-nabidka-polozka { width:100%; justify-content:flex-start; text-align:start; }
+body.app:is(.skin-den,.skin-noc) :is(.q-toast,[role="status"]).toast { border:1px solid var(--ui-glass-edge); border-radius:16px; background:var(--ui-glass); backdrop-filter:blur(20px) saturate(1.4); }
+
+/* Dense interactions collapse into the same usable rhythm on phone. */
+@media(max-width:899px) {
+ body.app:is(.skin-den,.skin-noc) .view :is(.crm-form,.form-grid) { grid-template-columns:minmax(0,1fr); }
+ body.app:is(.skin-den,.skin-noc) .view :is(.q-segmenty,.pipeline-switch) { max-width:100%; overflow-x:auto; }
+ body.app:is(.skin-den,.skin-noc) .view :is(table,.tabulka,.q-tabulka) { display:block; max-width:100%; overflow-x:auto; }
+ body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn) { min-height:44px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.q-vypinac)::before { transition:none!important; }
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+ body.app:is(.skin-den,.skin-noc).liquid :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) { background:var(--ui-panel-raised); border-color:var(--ui-line); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+}
+@media(forced-colors:active) {
+ body.app:is(.skin-den,.skin-noc) .view :is(button,input,select,textarea,.q-segmenty,.q-vypinac,.q-alert) { border:1px solid CanvasText!important; }
+}
+
+/* Grouped desktop navigation. Mobile keeps four persistent destinations and
+   opens the full catalog through the same Menu action. */
+@media(min-width:900px) {
+ body.app:is(.skin-den,.skin-noc) .dock .slots { align-items:stretch; gap:14px; }
+ body.app:is(.skin-den,.skin-noc) .dock .sidebar-group { display:block; flex:0 0 auto; width:100%; }
+ body.app:is(.skin-den,.skin-noc) .dock .sidebar-group-title { margin:4px 12px 5px; color:var(--ui-ink-quiet); font-size:11px; line-height:16px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+ body.app:is(.skin-den,.skin-noc) .dock .sidebar-group-items { display:grid; gap:2px; }
+ body.app:is(.skin-den,.skin-noc) .dock .sidebar-group .bok-p { display:flex; width:100%!important; min-height:42px; padding-inline:12px; border-radius:12px!important; }
+ body.app:is(.skin-den,.skin-noc) .dock .sidebar-group .bok-p svg { flex:none; width:19px; height:19px; }
+ body.app:is(.skin-den,.skin-noc) .dock .sidebar-group .bok-p .nm { font-size:13px; line-height:20px; }
+ body.app:is(.skin-den,.skin-noc) .dock .sidebar-group .bok-p[aria-current="page"] { color:var(--ui-accent-ink)!important; background:var(--ui-selected)!important; }
+}
+
+/* Semantic action variants: filled for the commit action, outlined for the
+   reversible choice, quiet for navigation, red ink for destructive work. */
+body.app:is(.skin-den,.skin-noc) .view button:is(.akcent,.plny),
+body.app:is(.skin-den,.skin-noc) .view .q-btn:is(.akcent,.plny) {
+  color:var(--ui-accent-on)!important; border-color:transparent!important; background:var(--ui-accent)!important; font-weight:650;
+}
+body.app:is(.skin-den,.skin-noc) .view button:is(.obrys),
+body.app:is(.skin-den,.skin-noc) .view .q-btn.obrys {
+  color:var(--ui-ink); border-color:var(--control-line); background:transparent!important;
+}
+body.app:is(.skin-den,.skin-noc) .view button:is(.tichy),
+body.app:is(.skin-den,.skin-noc) .view .q-btn.tichy { color:var(--ui-accent-ink); border-color:transparent; background:transparent!important; }
+body.app:is(.skin-den,.skin-noc) .view button:is(.pozor,[data-destructive]),
+body.app:is(.skin-den,.skin-noc) .view .q-btn:is(.pozor,[data-destructive]) {
+  color:var(--lg-error)!important; border-color:color-mix(in srgb,var(--lg-error) 35%,transparent)!important;
+  background:color-mix(in srgb,var(--lg-error) 7%,var(--ui-panel))!important;
+}
+body.app:is(.skin-den,.skin-noc) .view button.ikona,
+body.app:is(.skin-den,.skin-noc) .view .q-btn.ikona { display:inline-grid; width:44px; min-width:44px; padding:0; place-items:center; }
+body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip) { min-height:28px; padding:4px 10px; border:1px solid var(--ui-line); border-radius:999px; color:var(--ui-ink-muted); background:color-mix(in srgb,var(--ui-ink) 4%,var(--ui-panel)); font-size:var(--t6); line-height:1.2; }
+body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip)[aria-pressed="true"],
+body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip).on { color:var(--ui-accent-ink); border-color:color-mix(in srgb,var(--ui-accent) 30%,var(--ui-line)); background:var(--ui-selected); }
+
 </style>
 </head>
 <body class="skin-den">

@@ -34,7 +34,7 @@ The service worker is written only for a root build (`preview/build.py:2209-2210
 **CSS order is fixed by the build.** First block concatenates `VRSTVY` (`preview/build.py:2154`): `etalon.css,
 knihovna.css, tabulka.css, povel.css, grafy.css, kokonut.css`. The second (`preview/build.py:1608-1629`):
 `design-system.css`, per-screen styles scraped from fragments, `surface.css`, `neu.css`, `liquid-vrstva.css`,
-`console.css`, `chart-design.css`, `crm-console.css`, `seo-public.css`, `premium.css`, `apple-liquid.css` last. `print.css` ships in a
+`console.css`, `chart-design.css`, `crm-console.css`, `seo-public.css`, `premium.css`, `apple-liquid.css`, `apple-pages.css`, and `apple-components.css` last. The final layers set the Apple visual system, route compositions, and shared component states. `print.css` ships in a
 `media="print"` block. CSS and JS are comment-stripped (`preview/build.py:1280`, `:1602`) and the script is
 `node --check`ed (`preview/build.py:1249`). **JS order is binding** (`preview/build.py:1473-1477`): Lenis, Motion,
 `esc.js` first among app files, `seo-public*.js`, `data.js`, `gh.js`, `ucet.js`, `sklad.js`, `sync.js`, the tooling

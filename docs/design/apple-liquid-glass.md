@@ -110,6 +110,17 @@ and Settings, privacy, sign-in, and onboarding use quiet narrow measures.
 These layouts collapse at small widths while retaining their task order. The
 navigation layer remains visually separate from the task content.
 
+### Shared components and navigation
+
+`preview/apple-components.css` defines the shared interaction language:
+primary, secondary, quiet, and destructive actions; text fields and validation;
+switches and segmented controls; grouped rows and tables; status feedback; and
+glass overlays. Desktop navigation is grouped into Daily work, Clients,
+Growth, Tools, and Settings. The four user-pinned destinations remain on the
+phone tab bar, with the full module catalog available from Menu. Keyboard
+focus, reduced motion/transparency, increased contrast, and forced colors keep
+their platform-aware behavior.
+
 ## Icons and empty states
 
 Apple's SF Symbols are designed for Apple's platforms and are not copied into

@@ -1627,11 +1627,13 @@ def sestav_appku(css: str) -> str:
         # response without changing the measured layout of individual screens.
         + cti("premium.css")
         + "\n"
-        # Posledni vrstva stanovuje aktivni jazyk Apple Liquid Glass.
-        # Obrazovky meni vzhled, jejich akce a data zustavaji zachovana.
+        # Závěrečné vrstvy drží Apple materiály, rozdílné kompozice obrazovek
+        # a společné ovládací stavy. Akce a data obrazovek zůstávají zachované.
         + cti("apple-liquid.css")
         + "\n"
         + cti("apple-pages.css")
+        + "\n"
+        + cti("apple-components.css")
     )
     print_css = bez_komentaru_css(cti("print.css"))
 
@@ -2036,7 +2038,8 @@ def sestav_galerii(css: str) -> str:
         + "\n" + (PREVIEW / "crm-console.css").read_text(encoding="utf-8")
         + "\n" + (PREVIEW / "seo-public.css").read_text(encoding="utf-8")
         + "\n" + (PREVIEW / "apple-liquid.css").read_text(encoding="utf-8")
-        + "\n" + (PREVIEW / "apple-pages.css").read_text(encoding="utf-8"),
+        + "\n" + (PREVIEW / "apple-pages.css").read_text(encoding="utf-8")
+        + "\n" + (PREVIEW / "apple-components.css").read_text(encoding="utf-8"),
         DEFS,
         JMENO,
         "\n\n".join(kusy),

@@ -314,6 +314,48 @@ window.Etalon = window.Etalon || {};
       '<span class="nm">' + m.jm + '</span></button>';
   }
 
+  // Stálý sidebar seskupuje stejné cíle jako nabídka aplikace. Skupiny
+  // jsou pouze navigační hierarchie; dostupnost a pořadí uvnitř skupiny
+  // dál vychází z živého seznamu zapnutých modulů.
+  var SIDEBAR_GROUPS = [
+    { id: 'daily', label: 'Daily work', routes: ['prehled', 'zakazky', 'vyhled', 'kasa', 'hromadka'] },
+    { id: 'clients', label: 'Clients', routes: ['klienti', 'pipeline', 'nabidky', 'sliby', 'kalendar'] },
+    { id: 'growth', label: 'Growth', routes: ['seo', 'automation-leads', 'automation-sends', 'automation-accounts', 'automation-replies', 'automation'] },
+    { id: 'tools', label: 'Tools', routes: ['github', 'board', 'report'] },
+    { id: 'settings', label: 'Settings', routes: ['nastaveni'] }
+  ];
+
+  function sidebarKresli(zapnute, aktivniSlot, maDosed, pohledId) {
+    var podle = {};
+    var pouzite = {};
+    var prvniZastavka = !maDosed;
+    zapnute.forEach(function (m) { podle[m.kam] = m; });
+    function skupina(id, label, routes) {
+      var polozky = routes.filter(function (kam) { return !!podle[kam]; });
+      if (!polozky.length) return '';
+      var nadpisId = 'sidebar-' + pohledId + '-' + id;
+      return '<section class="sidebar-group" aria-labelledby="' + nadpisId + '">' +
+        '<h2 class="sidebar-group-title" id="' + nadpisId + '">' + label + '</h2>' +
+        '<div class="sidebar-group-items">' + polozky.map(function (kam, i) {
+          pouzite[kam] = true;
+          var m = podle[kam];
+          var prvni = prvniZastavka && i === 0;
+          if (prvni) prvniZastavka = false;
+          return slotZnacka(kam, m, kam === aktivniSlot, true, prvni);
+        }).join('') + '</div></section>';
+    }
+    var html = SIDEBAR_GROUPS.map(function (g) {
+      return skupina(g.id, g.label, g.routes);
+    }).join('');
+    var zbytek = zapnute.filter(function (m) { return !pouzite[m.kam]; }).map(function (m, i) {
+      var prvni = prvniZastavka && i === 0;
+      if (prvni) prvniZastavka = false;
+      return slotZnacka(m.kam, m, m.kam === aktivniSlot, true, prvni);
+    }).join('');
+    if (zbytek) html += '<section class="sidebar-group" aria-label="More modules"><div class="sidebar-group-items">' + zbytek + '</div></section>';
+    return html;
+  }
+
   // Pata seznamu, tedy tři gesta medailonu vypsaná slovy, a k nim Skin.
   //
   // Ťuknutí na medailon otevíralo nabídku, tažení nahoru úkony a
@@ -579,13 +621,13 @@ window.Etalon = window.Etalon || {};
           // podtitulek, stejne jako jinde v boku.
           '<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled"><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
           '<div class="console-tools">' + radekPovelu() +
-          '<button type="button" class="q-btn console-capture" data-go="zapis">+ Capture</button>' +
+          '<button type="button" class="q-btn console-capture" data-go="zapis" aria-label="Capture a note">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
+          '<span>Capture</span></button>' +
           '<button type="button" class="q-btn" data-skin aria-label="Switch day and night">' + (document.body.classList.contains('skin-noc') ? 'Day mode' : 'Night mode') + '</button>' +
           radekUctu(pohled ? pohled.dataset.view : '') + '</div></div>' +
           '<nav class="slots" aria-label="Modules">' +
-          zapnute.map(function (m, i) {
-            return slotZnacka(m.kam, m, m.kam === aktivniSlot, true, !maDosed && i === 0);
-          }).join('') +
+          sidebarKresli(zapnute, aktivniSlot, maDosed, pohled ? pohled.dataset.view : 'view') +
           '</nav>' +
           '</div>';
       } else {
