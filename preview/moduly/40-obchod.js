@@ -2834,15 +2834,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         b.setAttribute('aria-pressed', String(b.dataset.proposalFilter === (el.dataset.proposalFilter || '')));
       });
       var viditelne = poradi.filter(function (x) { return !el.dataset.proposalFilter || x.n.stav === el.dataset.proposalFilter; });
+      var tlacitkoNova = p(el, 'nabidkaNova');
+      if (tlacitkoNova) tlacitkoNova.hidden = viditelne.length === 0;
       seznam(p(el, 'seznam'), viditelne.map(function (x) {
         return { klic: x.n.id, kod: polozkaNabidky(x) };
       }), prazdno(
         'No proposals',
         'Log what you sent, watch how long it lies.',
-        // Deska nabidek je misto, kde nabidka vznika: zapisNabidku
-        // obsluhuje i tlacitko v hlavicce obrazovky (data-akce="nova"),
-        // takze cesta existuje a patri dovnitr prazdna. Bez karty na
-        // kartotce odmitne a rekne proc, coz je stary zavazek modulu.
+        // Když seznam nemá viditelné nabídky, hlavičkovou akci schováme
+        // a první záznam se zakládá z prázdného stavu.
         'nabidky', 'file-text',
         vPrazdne('<button class="q-btn tichy" type="button" ' +
           'data-akce="nova">Log a proposal</button>')));

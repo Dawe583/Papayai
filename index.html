@@ -19194,7 +19194,7 @@ font-size: 8pt;
             <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="mesic" aria-pressed="true">Month</button>
             <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="rok" aria-pressed="false">Year</button>
           </div>
-          <button class="q-btn plny akcent mala" type="button" data-akce="novafaktura">New invoice</button>
+          <button class="q-btn plny akcent mala" type="button" data-akce="novafaktura" data-p="kasaNovaFaktura" hidden>New invoice</button>
         </div>
       </div></header>
 <section class="cash-summary" aria-label="Cash overview"><div class="celo-tok cash-balance"><div class="pair mt3 deska-hlava">
@@ -19311,8 +19311,8 @@ font-size: 8pt;
                    Tlačítko je uvnitř prázdna, protože patří jen jemu:
                    jakmile rozpad nabude řádek, prázdno se schová a
                    tlačítko zmizí s ním. Tichý styl, ne vystoupený, protože
-                   vystoupené tlačítko New invoice už nese hlava (řádek 860)
-                   a na desce smí být vystoupený předmět jen jeden. -->
+                   v plné kase nese hlava vystoupenou akci a prázdná kasa
+                   ji schová, aby zůstal jediný vstup pro první fakturu. -->
               <div class="center mt3"><button class="q-btn tichy siroky" type="button"
                 data-akce="novafaktura">New invoice</button></div>
             </div>
@@ -20418,7 +20418,7 @@ font-size: 8pt;
 <div class="view" data-view="nabidky" data-nazev="Proposals">
 <div class="screen s-nabidky">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-<div class="stage crm-shell"><header class="crm-heading"><div><h1>Proposal desk</h1><p>Draft, follow up, and record every decision.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="nova">Log a proposal</button></div></header><div class="crm-metrics"><div><span>Awaiting reply</span><strong data-p="ceka"></strong><small>Kč in sent proposals</small></div><div><span>Win rate</span><strong data-p="uspesnost"></strong></div><div><span>Longest silence</span><strong data-p="nbTicho"></strong><small data-p="ticho"></small></div></div><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Proposal register</h2><span data-p="nbBilance"></span></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-proposal-filter="" aria-pressed="true">All</button><button class="neu-btn" type="button" data-proposal-filter="rozepsaná" aria-pressed="false">Drafts</button><button class="neu-btn" type="button" data-proposal-filter="odeslaná" aria-pressed="false">Sent</button><button class="neu-btn" type="button" data-proposal-filter="přijatá" aria-pressed="false">Accepted</button><button class="neu-btn" type="button" data-proposal-filter="odmítnutá" aria-pressed="false">Declined</button></div><div class="q-seznam" data-p="seznam"></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Next contacts</h2><div data-p="crmFronta" role="list"></div></section><section class="crm-panel"><h2>Decision breakdown</h2><div data-p="ppStavy"></div></section><section class="crm-panel"><h2>Forecast confidence</h2><div data-p="pasek"></div><p data-p="vzorek"></p><p data-p="proc"></p><h3>Most common decline</h3><p data-p="duvod"></p></section></div></div><div class="dock neu-card">
+<div class="stage crm-shell"><header class="crm-heading"><div><h1>Proposal desk</h1><p>Draft, follow up, and record every decision.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="nova" data-p="nabidkaNova" hidden>Log a proposal</button></div></header><div class="crm-metrics"><div><span>Awaiting reply</span><strong data-p="ceka"></strong><small>Kč in sent proposals</small></div><div><span>Win rate</span><strong data-p="uspesnost"></strong></div><div><span>Longest silence</span><strong data-p="nbTicho"></strong><small data-p="ticho"></small></div></div><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Proposal register</h2><span data-p="nbBilance"></span></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-proposal-filter="" aria-pressed="true">All</button><button class="neu-btn" type="button" data-proposal-filter="rozepsaná" aria-pressed="false">Drafts</button><button class="neu-btn" type="button" data-proposal-filter="odeslaná" aria-pressed="false">Sent</button><button class="neu-btn" type="button" data-proposal-filter="přijatá" aria-pressed="false">Accepted</button><button class="neu-btn" type="button" data-proposal-filter="odmítnutá" aria-pressed="false">Declined</button></div><div class="q-seznam" data-p="seznam"></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Next contacts</h2><div data-p="crmFronta" role="list"></div></section><section class="crm-panel"><h2>Decision breakdown</h2><div data-p="ppStavy"></div></section><section class="crm-panel"><h2>Forecast confidence</h2><div data-p="pasek"></div><p data-p="vzorek"></p><p data-p="proc"></p><h3>Most common decline</h3><p data-p="duvod"></p></section></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Modules">
@@ -48636,6 +48636,8 @@ if (obdobi === 'rok') {
       }
       kresliObdobi(el);
 var prazdno = D.db.platby.length === 0;
+      var novaFaktura = q(el, 'kasaNovaFaktura');
+      if (novaFaktura) novaFaktura.hidden = prazdno;
       ukaz(el, 'rozpad', !prazdno);
       ukaz(el, 'prazdno', prazdno);
 pisCislo(el, 'zaplaceno', D.cislo(p.zaplaceno));
@@ -52850,6 +52852,8 @@ el.querySelectorAll('[data-proposal-filter]').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.dataset.proposalFilter === (el.dataset.proposalFilter || '')));
       });
       var viditelne = poradi.filter(function (x) { return !el.dataset.proposalFilter || x.n.stav === el.dataset.proposalFilter; });
+      var tlacitkoNova = p(el, 'nabidkaNova');
+      if (tlacitkoNova) tlacitkoNova.hidden = viditelne.length === 0;
       seznam(p(el, 'seznam'), viditelne.map(function (x) {
         return { klic: x.n.id, kod: polozkaNabidky(x) };
       }), prazdno(

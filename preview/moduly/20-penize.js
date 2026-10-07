@@ -1651,6 +1651,8 @@ window.Etalon = window.Etalon || {};
       // Nefakturováno odešel z rozpadu s nimi. Limit DPH a rezerva
       // zůstávají, protože nula z dvou milionů je pořád platná odpověď.
       var prazdno = D.db.platby.length === 0;
+      var novaFaktura = q(el, 'kasaNovaFaktura');
+      if (novaFaktura) novaFaktura.hidden = prazdno;
       ukaz(el, 'rozpad', !prazdno);
       ukaz(el, 'prazdno', prazdno);
 

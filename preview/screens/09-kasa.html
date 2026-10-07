@@ -857,7 +857,7 @@
             <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="mesic" aria-pressed="true">Month</button>
             <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="rok" aria-pressed="false">Year</button>
           </div>
-          <button class="q-btn plny akcent mala" type="button" data-akce="novafaktura">New invoice</button>
+          <button class="q-btn plny akcent mala" type="button" data-akce="novafaktura" data-p="kasaNovaFaktura" hidden>New invoice</button>
         </div>
       </div></header>
 <section class="cash-summary" aria-label="Cash overview"><div class="celo-tok cash-balance"><div class="pair mt3 deska-hlava">
@@ -974,8 +974,8 @@
                    Tlačítko je uvnitř prázdna, protože patří jen jemu:
                    jakmile rozpad nabude řádek, prázdno se schová a
                    tlačítko zmizí s ním. Tichý styl, ne vystoupený, protože
-                   vystoupené tlačítko New invoice už nese hlava (řádek 860)
-                   a na desce smí být vystoupený předmět jen jeden. -->
+                   v plné kase nese hlava vystoupenou akci a prázdná kasa
+                   ji schová, aby zůstal jediný vstup pro první fakturu. -->
               <div class="center mt3"><button class="q-btn tichy siroky" type="button"
                 data-akce="novafaktura">New invoice</button></div>
             </div>
