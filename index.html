@@ -26785,25 +26785,8 @@ font-size: 8pt;
         </div>
       </div>
 
-      <!-- TENTO BLOK BYL DRIVEJ PRAZDNY STAV S TYMZ NADPISEM A SE SMYZEL.
-
-           Seznam Subscriptions se kresli do data-p="cfPredplatne"
-           (20-penize.js:3915) a ten pri prazdne tabulce kresli vlastni
-           .prazdno s nadpisem "No subscriptions" na :3923. Oba kusy se
-           tedy zobrazovaly najednou, a brana preview/prazdno.cjs by
-           videla dva stavy se stejnym nadpisem, z nichz kazdy musi mit
-           jinou odpoved.
-
-           Navic byl neupresny: rikal "Add the first cost that comes
-           every month", ale seznam Subscriptions neplni opakovanym
-           nakladem, nýbrž z D.db.predplatne, kteryž do 2. rijna 2026
-           nemel zadneho zapisovatele. Data-akce="vydaj" by tu navic
-           byla mrtva, protože cashflow má vlastni sestav (20-penize.js
-           :3897) a "vydaj" nezna.
-
-           Proto je stav jen jeden a je pravdivý: vznikne až bude
-           predplatne, a zacne ho tlacitko New subscription o pet radku
-           vyse, ktere maze data-akce="cfPredplNov". -->
+      <!-- Prazdny stav kresli seznam. Akce pro nove predplatne zustava
+           nad nim, aby se v seznamu neopakovala. -->
 
     </div>
 
@@ -50053,9 +50036,7 @@ kresli: function (el) {
         }).join('');
         if (host.dataset.slozeno !== radky) {
           host.innerHTML = radky ||
-            '<div class="prazdno"><b>No subscriptions</b>Nothing repeats here yet.' +
-            '<div class="center mt3"><button class="q-btn tichy" type="button" ' +
-            'data-akce="cfPredplNov">New subscription</button></div></div>';
+            '<div class="prazdno"><b>No subscriptions</b>Nothing repeats here yet.</div>';
           host.dataset.slozeno = radky;
         }
       }

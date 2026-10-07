@@ -3984,9 +3984,7 @@ window.Etalon = window.Etalon || {};
         }).join('');
         if (host.dataset.slozeno !== radky) {
           host.innerHTML = radky ||
-            '<div class="prazdno"><b>No subscriptions</b>Nothing repeats here yet.' +
-            '<div class="center mt3"><button class="q-btn tichy" type="button" ' +
-            'data-akce="cfPredplNov">New subscription</button></div></div>';
+            '<div class="prazdno"><b>No subscriptions</b>Nothing repeats here yet.</div>';
           host.dataset.slozeno = radky;
         }
       }
