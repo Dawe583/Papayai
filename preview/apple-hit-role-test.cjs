@@ -53,7 +53,7 @@ function mutant(file, before, after) {
         <button>Pokracovat</button>
         <details><summary>Otevrit</summary><input aria-label="Zavrene"></details>
       </div></div>`);
-      console.log('PLAYWRIGHT AX ' + JSON.stringify(await p.locator('.view.on').ariaSnapshotJSON()));
+      console.log('PLAYWRIGHT AX ' + await p.locator('.view.on').ariaSnapshot());
       const m = await role.zmer(p);
       console.log('ROLE regions ' + JSON.stringify(m));
       assert.equal(m.bezJmena, 0);

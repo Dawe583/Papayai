@@ -857,7 +857,7 @@
             <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="mesic" aria-pressed="true">Month</button>
             <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="rok" aria-pressed="false">Year</button>
           </div>
-          <button class="q-btn plny akcent mala" type="button" data-akce="novafaktura">New invoice</button>
+          <button class="q-btn plny akcent mala" type="button" data-akce="novafaktura" data-p="kasaNovaFaktura" hidden>New invoice</button>
         </div>
       </div></header>
 <section class="cash-summary" aria-label="Cash overview"><div class="celo-tok cash-balance"><div class="pair mt3 deska-hlava">
@@ -965,10 +965,7 @@
                   v něm leží. Kresba je z písma, tuš 3, téma pokladny
                   (docs/23-vlna4-promakanost.md, rozhodnutí 3). -->
             <div class="prazdno" data-p="prazdno" hidden>
-              <pre class="ascii" aria-hidden="true"> _________
-| o . . o |
-|_________|
-   /___/</pre>
+              <span class="empty-illustration" data-empty-icon="wallet" aria-hidden="true"></span>
               <b>The till is empty</b>
               No paid or issued invoice yet. It adds up here on its own once
               the first invoice draft goes out.
@@ -977,8 +974,8 @@
                    Tlačítko je uvnitř prázdna, protože patří jen jemu:
                    jakmile rozpad nabude řádek, prázdno se schová a
                    tlačítko zmizí s ním. Tichý styl, ne vystoupený, protože
-                   vystoupené tlačítko New invoice už nese hlava (řádek 860)
-                   a na desce smí být vystoupený předmět jen jeden. -->
+                   v plné kase nese hlava vystoupenou akci a prázdná kasa
+                   ji schová, aby zůstal jediný vstup pro první fakturu. -->
               <div class="center mt3"><button class="q-btn tichy siroky" type="button"
                 data-akce="novafaktura">New invoice</button></div>
             </div>
@@ -1124,28 +1121,10 @@
             <span>VAT, this year</span>
             <span class="hodnota" data-p="dphZbyva">1,500,000 Kč left</span>
           </div>
-          <!-- LIMIT DPH JAKO ZOUBKOVÝ BUDÍK, vlna 15
-               (bklit packages/ui/src/charts/notch-gauge-shared.ts,
-               @bklitui/ui 0.0.0, Visx 4.0.1, motion 12.27, MIT;
-               K2.budik tvar linearni, 72 zoubků).
-
-               PROČ ZOUBKY MÍSTO SOUVISLÉ HLADINY. Souvislý pruh o čtyřech
-               bodech výšky umí říct jen "asi čtvrtina": změřeno na 402,
-               dráha měří 370 bodů a jeden bod je 0,27 procenta limitu,
-               tedy 5 405 Kč, které oko nepřečte. Sedmdesát dva zoubků dělí
-               týž dva miliony po 27 778 Kč a dají se spočítat očima jako
-               dílky na stupnici. Výška roste ze 4 na 24 bodů, tedy o 20;
-               karta tím na 402 povyroste ze 132 na 152 bodů, což je pod
-               krokem s3 a deska se o ohyb nezlomí (měřeno níž ve zprávě).
-
-               HOSTITEL NESE ROLI, NE SVG. K2.budik kreslí svg s role="img";
-               poměr k limitu je průběh, takže roli progressbar a trojici
-               hodnot drží obal, který zůstává v DOM i po překreslení
-               kresby. Uvnitř leží dnešní .q-pruh jako ZÁLOHA: bez
-               kresby.js (jiný soubor, jiné kolo) se nakreslí a modul do
-               něj píše jako dosud. -->
+          <!-- Host nese roli progressbar a hodnoty pro odečítač. Kresba
+               je viditelná vrstva; bez ní zůstává záložní .q-pruh. -->
           <div class="q-budik-host" data-p="dphPasek" role="progressbar"
-               data-sirka="240" data-vyska="24"
+               data-vyska="24"
                aria-valuemin="0" aria-valuemax="2000000" aria-valuenow="500000"
                aria-valuetext="500,000 of 2,000,000 Kč, 25 percent of the threshold"
                aria-label="Turnover against the VAT registration threshold">
@@ -1229,10 +1208,7 @@
               (docs/23-vlna4-promakanost.md, rozhodnutí 3): prázdná
               peněženka s poutkem. -->
         <div class="prazdno" data-p="nakladyPrazdno" hidden>
-          <pre class="ascii" aria-hidden="true"> _________
-|  _____  |
-| |     | |
-|_|__O___|</pre>
+          <span class="empty-illustration" data-empty-icon="wallet" aria-hidden="true"></span>
           <b>No expenses yet.</b>
           Write your own costs here; the sum feeds operating cost above.
         </div>

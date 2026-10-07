@@ -2352,9 +2352,8 @@ window.Etalon = window.Etalon || {};
       tři vodorovné ryty jako nedokončenou osu. Jednotný tvar pro
       všechny kresby (ECharts empty state, jen v naší řeči rytin):
       stejná značka říká tutéž věc u čáry, prstence i pásu, takže
-      prázdno není hádanka, kterou kresba zrovna kreslí. Kresba je
-      z písma jako ASCII_SCHODY v 40-obchod.js, ale kratší, protože
-      věta pod ní nese smysl, kresba jen tvar. */
+      prázdno není hádanka, kterou kresba zrovna kreslí. Ikona je
+      stejná místní značka jako v ostatních prázdných stavech. */
   function prazdno(host, text) {
     // Hostitel se VYPRÁZDNÍ, teprve pak se hláška postaví. Naměřeno na
     // Runway na 402: čtyři návštěvy obrazovky bez znovunačtení daly
@@ -3671,7 +3670,23 @@ window.Etalon = window.Etalon || {};
       stavCisel(s, 'zadna');
     }
     pristupny(s);
-    pouzijVrstvu(host, s, o);
+    // Jiskra nemá viditelnou osu, proto k ní patří zavřená tabulka s přesnými hodnotami.
+    // Souhrn je dostupný z klávesnice i čtečky bez najetí na graf.
+    var vrstva = o;
+    if (!Array.isArray(o.tabulka) || !o.tabulka.length) {
+      var radkyAlternativy = hodnoty.map(function (hodnota, i) {
+        var popisek = o.popisky && o.popisky[i] ? o.popisky[i] : 'Point ' + (i + 1);
+        var chybi = hodnota === null || hodnota === undefined || hodnota === '' || !isFinite(Number(hodnota));
+        return { popis: String(popisek), hodnota: chybi ? 'No data' : format(hodnota) };
+      });
+      if (radkyAlternativy.length) {
+        vrstva = zkopirujVolby(o, o.popisky);
+        vrstva.tabulka = radkyAlternativy;
+        vrstva.nadpisTabulky = o.nadpisTabulky ||
+          (o.popis ? o.popis + (o.jednotka ? ' (' + o.jednotka + ')' : '') : 'Chart data');
+      }
+    }
+    pouzijVrstvu(host, s, vrstva);
     return s;
   }
 

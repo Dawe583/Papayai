@@ -335,9 +335,37 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return x && ARCHIV_SKUPINY[x.skupina];
     }).map(function (x) {
       return { druh: ARCHIV_SKUPINY[x.skupina], nazev: x.nadpis,
-               pod: [x.pod, x.strana].filter(Boolean).join(', '),
-               kam: x.kam, id: x.id };
+               pod: x.pod, strana: x.strana, kam: x.kam, id: x.id };
     }).slice(0, 30);
+  }
+
+  /** Výsledky archivu zůstávají omezené na dokumenty a skutečné záznamy.
+      Kratší dotaz dostane vysvětlení místo prázdného seznamu. */
+  function dkArchivKod(dotaz) {
+    var q = String(dotaz || '').trim();
+    if (!q) {
+      return '<div class="prazdno"><b>Search the archive</b>' +
+        'Find invoices, orders and contracts by number, client or supplier.</div>';
+    }
+    if (q.length < 2) {
+      return '<div class="prazdno"><b>Keep typing</b>' +
+        'Enter at least two characters to search the archive.</div>';
+    }
+    var nalezy = dkArchivHledej(q);
+    if (!nalezy.length) {
+      return '<div class="prazdno"><b>No documents found</b>' +
+        'Try a different number, client, supplier or contract name.</div>';
+    }
+    return nalezy.map(function (x) {
+      var pod = [x.druh, x.pod].filter(Boolean).join(', ');
+      var cil = x.kam && x.kam !== 'dokumenty'
+        ? ' data-go="' + esc(x.kam) + '" data-id="' + esc(x.id || '') + '"'
+        : '';
+      return '<div class="row"' + cil + '><span class="k">' +
+        '<b>' + esc(x.nazev || '') + '</b><span class="muted">' +
+        esc(pod) + '</span></span><span class="v tab">' +
+        esc(x.strana || '') + '</span></div>';
+    }).join('');
   }
 
   window.Etalon.dokumenty = {
@@ -453,12 +481,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   O.dokumenty = {
     sestav: function (el) {
+      var archivForm = p(el, 'dkArchivForm');
+      if (archivForm) archivForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var dotaz = p(el, 'dkArchivDotaz');
+        slozeni(p(el, 'dkArchivSeznam'), dkArchivKod(dotaz ? dotaz.value : ''));
+      });
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
-        // CESTA VYSTUPU ZE STAVU "ZADNE OBJEDNAVKY". Tlacitko v prazdnu
-        // musi volat prave tuto vetev: akce, ktera stoji vedle prazdna,
-        // neni jeho cesta (brana preview/prazdno.cjs, hlavicka).
+        // Tlačítko zůstává pod seznamem i v prázdném stavu, stejná větev
+        // proto zakládá první i další objednávku.
         if (b.dataset.akce === 'novaObj') { otevriNovouObjednavku(); return; }
         if (b.dataset.akce === 'smazObj') {
           dkSmazObjednavku(b.dataset.id);
@@ -485,22 +518,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     kresli: function (el) {
       var obj = dkObjednavky();
+      var platby = D.db.platby || [];
+      pis(el, 'dkDokPocet', String(platby.filter(function (x) {
+        return x && x.cislo;
+      }).length));
+      pis(el, 'dkSmlPocet', String((D.db.smlouvy || []).length));
       pis(el, 'dkObjPocet', String(obj.length));
+      var dotaz = p(el, 'dkArchivDotaz');
+      slozeni(p(el, 'dkArchivSeznam'), dkArchivKod(dotaz ? dotaz.value : ''));
       slozeni(p(el, 'dkObjednavky'), obj.length
         ? obj.slice(0, 10).map(function (o) {
           return '<div class="row"><span class="k">' + esc(o.cislo) + ' ' +
             esc(o.dodavatel) + '</span><span class="v tab">' +
             esc(cislo(o.castka)) + '</span></div>';
         }).join('')
-        // Prazdno v tomhle boku nese vlastni cestu, ne odkaz na tlacitko
-        // o pet radku pod sebou. Tichy styl je tu ten spravny: prazdno je
-        // hlavni stav obrazovky a vystoupene tlacitko by z nej udelalo
-        // hlavni akci cele obrazovky (totez na Zakazkach,
-        // 04-zakazky.html:462).
         : '<div class="prazdno"><b>No orders yet</b>' +
-          'Issue the first order to start the number range.' +
-          '<div class="center mt3"><button class="q-btn tichy" type="button" ' +
-          'data-akce="novaObj">New order</button></div></div>');
+          'Issue the first order to start the number range.</div>');
       if (P.lamely) P.lamely(p(el, 'dkObjednavky'));
     }
   };

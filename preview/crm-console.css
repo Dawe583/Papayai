@@ -68,9 +68,12 @@ body:is(.skin-den,.skin-noc) .crm-shell .q-polozka .meta { display: flex; flex-w
 body:is(.skin-den,.skin-noc) .crm-shell .row { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 14px 0; }
 body:is(.skin-den,.skin-noc) .crm-shell .row > * { min-width: 0; overflow-wrap: anywhere; }
 body:is(.skin-den,.skin-noc) .crm-shell .prazdno { display: flex; flex-direction: column; align-items: start; gap: 12px; padding: 24px; min-height: 100px; line-height: 1.6; grid-column: 1 / -1; width: auto; max-width: none; box-sizing: border-box; }
-body:is(.skin-den,.skin-noc) .crm-shell [data-p="crmFronta"], body:is(.skin-den,.skin-noc) .crm-shell [data-p="workVazby"] { display: flex; flex-wrap: wrap; gap: 12px; }
+body:is(.skin-den,.skin-noc) .crm-shell [data-p="crmFronta"] { display: grid; gap: 0; }
+body:is(.skin-den,.skin-noc) .crm-shell [data-p="workVazby"] { display: flex; flex-wrap: wrap; gap: 12px; }
 body:is(.skin-den,.skin-noc) .crm-shell .neu-chip { display: inline-flex; align-items: center; padding: 8px 12px; line-height: 1.5; border-radius: var(--r-s,12px); background: var(--sk-list); }
-body:is(.skin-den,.skin-noc) .crm-shell [data-p="crmFronta"] .neu-chip { width: 100%; justify-content: space-between; box-sizing: border-box; }
+body:is(.skin-den,.skin-noc) .crm-shell .crm-followup-metric { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 16px; min-width: 0; padding: 14px 0; border-bottom: 1px solid var(--mat-separator); font-size: 13px; line-height: 1.5; }
+body:is(.skin-den,.skin-noc) .crm-shell .crm-followup-metric:last-child { border-bottom: 0; }
+body:is(.skin-den,.skin-noc) .crm-shell .crm-followup-metric strong { font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
 body:is(.skin-den,.skin-noc) .crm-shell .prazdno pre { display: none; }
 body:is(.skin-den,.skin-noc) .crm-form, body:is(.skin-den,.skin-noc) .crm-shell .crm-obsah form { display: grid; gap: 16px; }
 body:is(.skin-den,.skin-noc) .crm-form label, body:is(.skin-den,.skin-noc) .crm-search, body:is(.skin-den,.skin-noc) .crm-pole { display: grid; gap: 8px; font-size: 13px; line-height: 1.5; min-width: 0; }

@@ -87,8 +87,40 @@
      karte. Rada se lame, na 402 nic nepretece. Prazdny stav nese neu-card-well,
      kterou plni modul pravdivym textem. Destruktivni akce se vzdy potvrzuje
      a vraci pres Undo. */
-  .s-hromadka .neu-rady { display: flex; flex-wrap: wrap; gap: var(--lg-space-sm); }
-  .s-hromadka .neu-card { margin-top: var(--lg-space-xl); }
+  .s-hromadka .neu-card.inbox-command {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lg-space-md) var(--lg-space-xl);
+    margin-top: var(--lg-space-xl);
+  }
+  .s-hromadka .inbox-command-copy { flex: 1 1 230px; min-width: 0; }
+  .s-hromadka .inbox-command-copy .lbl { display: block; }
+  .s-hromadka .inbox-command-hint {
+    display: block;
+    margin-top: 4px;
+    color: var(--ink-3);
+    font-size: var(--t6);
+    line-height: 1.45;
+  }
+  .s-hromadka .inbox-summary {
+    display: flex;
+    flex: 1 1 220px;
+    flex-wrap: wrap;
+    gap: var(--lg-space-md) var(--lg-space-xl);
+    min-width: 0;
+  }
+  .s-hromadka .inbox-stat { display: inline-flex; align-items: baseline; gap: 8px; }
+  .s-hromadka .inbox-stat strong {
+    color: var(--ink);
+    font-size: var(--t3);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .s-hromadka .inbox-stat span { color: var(--ink-3); font-size: var(--t6); }
+  .s-hromadka .inbox-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: var(--lg-space-sm); }
+  .s-hromadka .inbox-actions > * { min-height: 44px; }
 
   /* Přeplnění. Dlouhý přepis i dlouhé jméno klienta se zalomí uvnitř svého
      sloupce. Nic nikdy nepřeteče z řádku ven. Součástka má na to
@@ -232,17 +264,18 @@
                 aria-selected="false">Everyone</button>
       </span>
 
-      <div class="neu-card">
-        <span class="lbl">Inbox workspace</span>
-        <div class="neu-rady" data-p="inboxMost" role="status">
-          <span class="neu-chip">Capture first</span>
-          <span class="neu-chip">Sort later</span>
+      <div class="neu-card inbox-command">
+        <div class="inbox-command-copy">
+          <span class="lbl">Capture first. Sort when ready.</span>
+          <span class="inbox-command-hint">Keep a thought here until you know where it belongs.</span>
         </div>
-        <div class="neu-rady">
+        <div class="inbox-summary" data-p="inboxMost" role="status" aria-label="Inbox status">
+          <span class="inbox-stat"><strong>0</strong><span>waiting</span></span>
+          <span class="inbox-stat"><strong>0</strong><span>suggested destinations</span></span>
+        </div>
+        <div class="inbox-actions">
           <button class="neu-btn neu-btn-primary" type="button" data-go="zapis">Capture</button>
-          <button class="neu-btn" type="button" data-go="zakazky">Jobs</button>
-          <button class="neu-btn" type="button" data-go="klienti">Clients</button>
-          <button class="neu-btn" type="button" data-go="kalendar">Calendar</button>
+          <button class="q-btn obrys neu-btn" type="button" data-akce="rucne" aria-expanded="false" aria-controls="hrom-psani">Write a note</button>
         </div>
       </div>
 
@@ -358,19 +391,6 @@
         <button class="akce" type="button" data-akce="zpet">Undo</button>
       </div>
 
-      <!-- DVOJICE TLAČÍTEK JE JEDEN KUS MŘÍŽKY, VLNA 13. Vedlejší a hlavní
-           úkon patří k sobě a na telefonu mezi nimi je krok --s2, tedy 16
-           bodů. Dokud stálo každé tlačítko na desce jako vlastní přímý
-           potomek plochy, dostalo vlastní řadu mřížky a výšku té řady
-           určil bok vedle ní: naměřeno na 1440, Den, Write by hand na
-           y = 364 a Confirm all na y = 477,7, tedy 69,7 bodu místo 16.
-           Dvojice se tím rozpadla na dva nesouvisející úkony.
-
-           Obal je proto jeden kus mřížky a mezeru uvnitř drží dál .mt2.
-           Naměřeno po zásahu na 1440: obal 128 bodů vysoký, tlačítka na
-           254 a 314, tedy 16,0 bodu od sebe, stejně jako na telefonu.
-           Obal je průhledný blok bez vlastního stylu, takže na telefonu
-           nestojí ani bod. -->
       <!-- PSANÍ RUKOU PŘÍMO NA DESCE, druhá vlna (Kokonut UI
            ai-input-search.tsx 1.0.0 a ai-prompt.tsx 1.0.0, přeneseno
            do kokonut.css a kokonut.js jako q-psaci-pole; varianta
@@ -390,14 +410,10 @@
            Captured by v otevřeném zápisu; jeden ovladač na jednu
            otázku, ne dva.
 
-           Pole je schované, dokud se na Write by hand neťukne: prázdné
-           pole nad seznamem by tvrdilo, že se sem chodí psát, kdežto se
-           sem chodí třídit. -->
+           Pole je schované, dokud se na Write a note neťukne. Tlačítko
+           stojí u Capture nahoře; po otevření se zaměří přímo textové
+           pole a prohlížeč k němu případně posune stránku. -->
       <div class="dvojice">
-        <div class="center mt3">
-          <button class="q-btn obrys neu-btn" type="button" data-akce="rucne" aria-expanded="false" aria-controls="hrom-psani">Write by hand</button>
-        </div>
-
         <div class="q-psaci-pole s-volicem mt2" id="hrom-psani" data-psaci-pole
              data-min="52" data-max="200" data-kdo="Nobody" hidden>
           <textarea class="q-psaci-pole-vstup" placeholder="What must not get lost" aria-label="New note"></textarea>

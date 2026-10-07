@@ -176,7 +176,11 @@ function posunMesic(kolik) {
    ============================================================ */
 function povinnostUdalosti() {
   if (typeof D.terminovnik !== 'function') return [];
-  return D.terminovnik().map(function (x) {
+  // Datum zákona je začátek účinnosti. Po něm povinnost trvá, ale
+  // nepředstavuje opožděnou událost; v kalendáři proto necháme jen budoucí začátky.
+  return D.terminovnik().filter(function (x) {
+    return x.dnu >= 0;
+  }).map(function (x) {
     return {
       den: x.kdy, druh: 'povinnost',
       nadpis: String(x.co || '').slice(0, 80),
@@ -733,6 +737,16 @@ function naplnSelect(el, klic, volby, hodnota, vseText) {
 
 function kresliFiltry(el) {
   var host;
+  var aktivnich = (rozsah !== 'vse' ? 1 : 0) +
+    (filtry.typ !== 'vse' ? 1 : 0) +
+    (filtry.klient ? 1 : 0) +
+    (filtry.zakazka ? 1 : 0) +
+    (filtry.clovek ? 1 : 0);
+  var pocitadlo = p(el, 'agendaFilterCount');
+  if (pocitadlo) {
+    pocitadlo.textContent = aktivnich ? String(aktivnich) : '';
+    pocitadlo.hidden = aktivnich === 0;
+  }
   host = p(el, 'agendaRozsah');
   if (host) {
     [].forEach.call(host.querySelectorAll('[data-akce="rozsah"]'), function (b) {
@@ -766,14 +780,14 @@ function kresliFiltry(el) {
 // RAILS ON THE DESK
 // ============================================================
 
-// Small drawing for an empty rail. Same language as the grid, smaller.
-var ASCII_BOK =
-  ' __ __ __\n' +
-  '|__|__|__|\n' +
-  '|__|_o|__|';
+// The rail uses a local calendar symbol for its empty state.
+function ikonaPrazdna(jmeno) {
+  var ikony = window.Etalon.ikony;
+  return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+}
 
 function bokPrazdno(veta) {
-  return '<pre class="ascii" aria-hidden="true">' + ASCII_BOK + '</pre>' +
+  return ikonaPrazdna('calendar') +
     '<div class="kal-veta mt2">' + esc(veta) + '</div>';
 }
 

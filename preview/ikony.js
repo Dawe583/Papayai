@@ -87,7 +87,29 @@ window.Etalon = window.Etalon || {};
     phone: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
     'trending-up': '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
     mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/>' +
-      '<rect x="2" y="4" width="20" height="16" rx="2"/>'
+      '<rect x="2" y="4" width="20" height="16" rx="2"/>',
+    inbox: '<path d="M4 4h16l2 10v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5z"/>' +
+      '<path d="M2 14h5l2 3h6l2-3h5"/>',
+    wallet: '<rect x="3" y="5" width="18" height="15" rx="2"/>' +
+      '<path d="M3 8h15a3 3 0 0 1 3 3v3h-5a2 2 0 0 1 0-4h5"/><path d="M17 12h.01"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/>' +
+      '<path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
+    'git-branch': '<circle cx="6" cy="3" r="2"/><circle cx="6" cy="21" r="2"/>' +
+      '<circle cx="18" cy="6" r="2"/><path d="M6 5v14M18 8a6 6 0 0 1-6 6H6"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    radar: '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4M12 12l7-7"/>',
+    'chart-column': '<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+    workflow: '<rect x="3" y="3" width="7" height="7" rx="1"/>' +
+      '<rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6h3a2 2 0 0 1 2 2v6M14 17h-3a2 2 0 0 1-2-2v-2"/>',
+    mic: '<rect x="9" y="2" width="6" height="12" rx="3"/>' +
+      '<path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>',
+    'layout-dashboard': '<rect x="3" y="3" width="8" height="8" rx="1"/>' +
+      '<rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/>' +
+      '<rect x="3" y="13" width="8" height="8" rx="1"/>',
+    'file-text': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>' +
+      '<path d="M14 2v6h6M8 13h8M8 17h8"/>',
+    database: '<ellipse cx="12" cy="5" rx="9" ry="3"/>' +
+      '<path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>'
   };
 
   /* data-krok nese dve ruzne veci: u .q-cislo je to velikost kroku cisla
@@ -139,6 +161,29 @@ window.Etalon = window.Etalon || {};
     el.appendChild(svg(druh));
   }
 
+  /** One restrained outline symbol replaces text drawings in empty states. */
+  function prazdno(jmeno) {
+    var obrazek = svg(CESTY[jmeno] ? jmeno : 'inbox');
+    return '<span class="empty-illustration" aria-hidden="true">' +
+      obrazek.outerHTML + '</span>';
+  }
+
+  function naplnPrazdneIkony(koren) {
+    if (!koren || !koren.querySelectorAll) return;
+    var polozky = [];
+    if (koren.matches && koren.matches('[data-empty-icon]')) polozky.push(koren);
+    polozky = polozky.concat([].slice.call(koren.querySelectorAll('[data-empty-icon]')));
+    polozky.forEach(function (el) {
+      if (el.dataset.emptyReady === '1') return;
+      var obrazek = svg(CESTY[el.dataset.emptyIcon] ? el.dataset.emptyIcon : 'inbox');
+      el.classList.add('empty-illustration');
+      el.setAttribute('aria-hidden', 'true');
+      el.textContent = '';
+      el.appendChild(obrazek);
+      el.dataset.emptyReady = '1';
+    });
+  }
+
   /* Sjednoti tah obrysove znacky na 2 a konce na kulaté. Sahne jen na svg
      v mrizce 24 mimo grafy a mimo plne znacky (fill): 189 znacek v mrizce
      24 je obrysovych, jedna plna se nechava. Zamerny tah pres 2 (stisk)
@@ -170,6 +215,7 @@ window.Etalon = window.Etalon || {};
 
   function projdi(koren) {
     if (!koren) return;
+    naplnPrazdneIkony(koren);
     if (koren.nodeType === 1 && koren.matches(VYBER)) nahrad(koren);
     if (!koren.querySelectorAll) return;
     var vse = koren.querySelectorAll(VYBER);
@@ -215,5 +261,5 @@ window.Etalon = window.Etalon || {};
   for (var klic in CESTY) {
     if (Object.prototype.hasOwnProperty.call(CESTY, klic)) seznam.push(klic);
   }
-  window.Etalon.ikony = { nahrad: nahrad, projdi: projdi, svg: svg, seznam: seznam };
+  window.Etalon.ikony = { nahrad: nahrad, prazdno: prazdno, projdi: projdi, svg: svg, seznam: seznam };
 })();

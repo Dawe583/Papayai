@@ -11,10 +11,10 @@
    2). Přebírá se CHOVÁNÍ, tedy čísla a pravidla, a přepisuje se do
    vanilla. Kde je číslo převzaté, stojí u něj odkud.
 
-   CO TENHLE SOUBOR NEDĚLÁ. Nesahá na app.js ani na obrazovky. Volající
-   si vyměňují agenti obrazovek; do té doby paleta i stoh běží vedle
-   dnešní .hlaska a nikomu nepřekážejí. Rozhraní je dole v
-   window.Etalon.povel a je to jediné, co se z tohohle souboru dá volat.
+   CO TENHLE SOUBOR NEDĚLÁ. Nepřebírá kreslení ani obsluhu obrazovek.
+   U označené nápovědy klávesy sjednotí text zkratky podle platformy;
+   vlastní rozhraní je dole v window.Etalon.povel a je jediné, co se
+   z tohohle souboru dá volat.
 
    POŘADÍ NAČTENÍ. Soubor stojí v sestavení PŘED moduly i před app.js
    (viz preview/build.py), takže window.Etalon.app v okamžiku načtení
@@ -36,6 +36,23 @@ window.Etalon = window.Etalon || {};
   }
 
   var esc = window.Etalon.esc;
+
+  /** Popisek sdílí lišta i klávesová nápověda obrazovky hledání. */
+  function popisekKlavesyPovelu() {
+    var platforma = '';
+    try {
+      platforma = (navigator.userAgentData && navigator.userAgentData.platform) ||
+        navigator.platform || '';
+    } catch (e) {}
+    return /mac|iphone|ipad|ipod/i.test(platforma) ? '⌘ K' : 'Ctrl K';
+  }
+
+  function nastavPopiskyKlaves() {
+    var text = popisekKlavesyPovelu();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-klavesa-povelu]'), function (el) {
+      if (el.textContent !== text) el.textContent = text;
+    });
+  }
 
   // ============================================================
   // SKÓRE
@@ -431,10 +448,8 @@ window.Etalon = window.Etalon || {};
     if (b) b.click();
   }
 
-  /** Založit něco. Čtyři stálé povely, u kterých se nic nepočítá.
-      Nová zakázka jde přes vlastní obrazovku, zbylé tři přes tlačítko
-      na té své, protože se zakládají vysunutou plochou nebo dialogem
-      a ten patří modulu, ne paletě. */
+  /** Založit záznam přes stejná tlačítka jako na jeho pracovní obrazovce.
+      Paleta vlastní jen zkratku a nehýbe daty mimo moduly. */
   function zdrojZakladani() {
     return [
       { klic: 'do:nova-zakazka', skupina: 'Do', nazev: 'New job',
@@ -448,7 +463,16 @@ window.Etalon = window.Etalon || {};
         spust: function () { jdiATukni('nabidky', '[data-akce="nova"]'); } },
       { klic: 'do:novy-slib', skupina: 'Do', nazev: 'New promise',
         pod: 'what I owe and by when', alias: ['create', 'slib', 'promise'],
-        spust: function () { jdiATukni('sliby', '[data-akce="novy"]'); } }
+        spust: function () { jdiATukni('sliby', '[data-akce="novy"]'); } },
+      { klic: 'do:nova-faktura', skupina: 'Do', nazev: 'New invoice',
+        pod: 'start a blank invoice', alias: ['create', 'add', 'cash', 'bill'],
+        spust: function () { jdiATukni('kasa', '[data-akce="novafaktura"]'); } },
+      { klic: 'do:novy-vydaj', skupina: 'Do', nazev: 'Add expense',
+        pod: 'record a cost', alias: ['create', 'cash', 'spend'],
+        spust: function () { jdiATukni('kasa', '[data-akce="vydaj"]'); } },
+      { klic: 'do:novy-zapis', skupina: 'Do', nazev: 'Write a note',
+        pod: 'capture a thought in Inbox', alias: ['create', 'capture', 'inbox', 'note'],
+        spust: function () { jdiATukni('hromadka', '[data-akce="rucne"]'); } }
     ];
   }
 
@@ -1284,6 +1308,7 @@ window.Etalon = window.Etalon || {};
     najdi: najdi,
     skore: skore,
     pridejZdroj: pridejZdroj,
+    popisekKlavesy: popisekKlavesyPovelu,
 
     // stoh hlášek
     rekni: rekni,
@@ -1294,6 +1319,8 @@ window.Etalon = window.Etalon || {};
     odsun: odsun,
     ticho: ticho
   };
+
+  nastavPopiskyKlaves();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', hlidejListy);

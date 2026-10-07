@@ -31,7 +31,9 @@ async function stav(page) {
     // stejné a přepínač by se jím nedal poznat.
     const dock = document.querySelector('.view.on .dock') ||
                  document.querySelector('.q-dock') || document.querySelector('.dock');
-    const d = dock ? getComputedStyle(dock) : null;
+    // Celoplošný dock je jen host; sklo nesou horní lišta a navigace.
+    const skla = dock ? [...dock.querySelectorAll('.console-toolbar, .slots')] : [];
+    const d = skla[0] ? getComputedStyle(skla[0]) : null;
     // --lg-glass-fill byl prejmenovan na --lg-regular (design-system.css,
     // poznamka "DVOU VYPLNI BY BYLY DVE SKLA NAD SEBE"): jedna vyplne
     // misto dvou, cislo 0,42 se nezmenilo. Kdyby tu zostalo stare
@@ -59,11 +61,11 @@ async function stav(page) {
       plochy: b.classList.contains('plochy'),
       liquid: b.classList.contains('liquid'),
       povrch: cs.getPropertyValue('--neu-povrch').trim(),
-      dock: !!dock,
+      dock: !!dock && skla.length === 2,
       dockBlur: d ? d.backdropFilter : null,
       dockFill: fill,
       dockAlpha: alpha,
-      dockBg: d ? d.backgroundColor : null,
+      dockBg: skla.map(el => getComputedStyle(el).backgroundColor).join('|'),
       dockShadow: d ? d.boxShadow : null
     };
   });

@@ -111,6 +111,7 @@
      Prohlížeč bez clipu značku zahodí a vrátí se k výchozímu auto,
      tedy k dnešnímu stavu. Svislé rolování zůstává. */
   .s-report .stage { overflow-x: clip; }
+  body:is(.skin-den,.skin-noc).app .view[data-view="report"] .head-line { justify-content: flex-end; }
 
   /* Tělo je ČELO obrazovky a je to sloupec, ve kterém pruží jedině
      sekce s papírem. Bez flex none na dětech by si nedostatek místa vzal
@@ -217,12 +218,25 @@
   .s-report .q-tabulka th:first-child,
   .s-report .q-tabulka td:first-child { width: 100%; overflow-wrap: anywhere; }
   .s-report .q-tabulka th.razeni { white-space: nowrap; }
-  /* Dlouhý třetí popisek zabírá na stole přesně 82 bodů, stejně jako
-     jeho třetina pásu. Sdílená q-tab přidává 12 bodů z každé strany
-     a text proto vylézal z pásu o 7,2 bodu. Ovládací cíl už drží celá
-     záložka 82 na 36 a pseudoprvek 82 na 44, takže místní pás
-     nepotřebuje další vodorovné odsazení. */
-  .s-report [data-rada="obdobi"] .q-tab { padding-left: 0; padding-right: 0; }
+  /* Volba období zůstává srozumitelná i v úzkém boku: dvě kratší volby
+     sdílí řádek a delší popisek dostává vlastní celou šířku. Značky
+     aria-selected nadále řídí stejný modul i změnu období. */
+  body:is(.skin-den,.skin-noc).app .view[data-view="report"] [data-rada="obdobi"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .s-report [data-rada="obdobi"] .q-tabs-ukazatel { display: none; }
+  .s-report [data-rada="obdobi"] .q-tab {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 10px;
+    white-space: normal;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .s-report [data-rada="obdobi"] .q-tab:last-child { grid-column: 1 / -1; }
+  .s-report [data-rada="obdobi"] .q-tab[aria-selected="true"] { background: var(--plocha-1); }
 
   /* Legenda grafu. Vzorek má vypadat jako to, co pojmenovává, tedy
      tvarem sloupce, ne čtvercem. Materiál nese původ čísla: commity
@@ -540,7 +554,6 @@
            mezeru mezi kusy. pis() v 75-report.js chybějící slot snese
            (75-report.js:143, píše jen když prvek je). -->
       <div class="head-line mt2">
-        <span class="lbl">Reports</span>
         <!-- NABÍDKA EXPORTU (q-menu-lista a q-menu-plocha, vlna 16,
              položka 19 auditu; Radix Menubar 1.2.17 a DropdownMenu
              2.1.24 přes preview/soucastky.js, značka data-menu-lista).
@@ -949,10 +962,7 @@ INVOICES ISSUED
       <div class="prazdno mt2" data-p="prazdno" hidden>
         <!-- Kresba z písma místo ryté značky: řádky papíru, tuš 3
              (docs/23-vlna4-promakanost.md, rozhodnutí 3). -->
-        <pre class="ascii" aria-hidden="true"> ______
-| ____ |
-| __   |
-|______|</pre>
+        <span class="empty-illustration" data-empty-icon="chart-column" aria-hidden="true"></span>
         <b>No activity in this period</b>
         <span data-p="prazdnoVeta">Last week holds no phase move, no kept promise
         and no invoice issued. Try a longer period, or move a job one phase on.</span>

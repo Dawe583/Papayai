@@ -6,7 +6,7 @@
    title a obsah tlacitka predchazi title podle browseru.
 
    Referencni cesta i negativni kontrola volaji stejne zmer/referencni.
-   Playwright ariaSnapshotJSON overuje jednotlive uzly, nikoli jen shodu
+   Playwright ariaSnapshot overuje jednotlive uzly, nikoli jen shodu
    poctu nepojmenovanych prvku. CDP poskytuje identitu DOM uzlu, aby se
    ovladac uvnitr generickeho obalu nepripsal samotnemu obalu.
    Nativni summary ma v Chromium AX roli DisclosureTriangle, kterou
@@ -30,6 +30,17 @@ const ROLE_OVLADACE = new Set(['button', 'link', 'checkbox', 'radio', 'switch', 
   'menuitem', 'menuitemcheckbox', 'menuitemradio', 'textbox', 'searchbox', 'combobox',
   'slider', 'spinbutton', 'listbox', 'option', 'treeitem', 'DisclosureTriangle',
   'separator']);
+
+function hlavickaSnapshotu(snapshot) {
+  const line = String(snapshot || '').split(/\r?\n/).find(value => value.trim()) || '';
+  const match = line.match(/^\s*-\s*([^\s]+)(?:\s+("(?:\\.|[^"\\])*"))?/);
+  if (!match) return null;
+  let name = '';
+  if (match[2]) {
+    try { name = JSON.parse(match[2]); } catch { name = match[2].slice(1, -1); }
+  }
+  return { role: match[1].replace(/:$/, ''), name };
+}
 // zrus pouze zavira potvrzeni (50-system.js), smazZpet je Cancel (10-cas.js).
 // Nejsou to mazaci akce. Jinak oba knofliky v potvrzeni vypadaji destructive.
 const NICIVE = '.q-btn.pozor, [data-akce="smazOpravdu"], '
@@ -120,14 +131,14 @@ async function referencni(p, m, koren = '.view.on') {
       // Date/ColorWell. Jde o pojmenovani role v API, nikoli whitelist chyb.
       const role = ['Date', 'DateTime', 'ColorWell'].includes(rawRole) ? 'textbox' : rawRole;
       const jmeno = n && !n.ignored ? n.name?.value || '' : '';
-      const strom = await p.locator(koren).locator('[data-apple-role-target="' + k.index + '"]')
-        .ariaSnapshotJSON();
+      const snapshot = await p.locator(koren).locator('[data-apple-role-target="' + k.index + '"]')
+        .ariaSnapshot();
+      const pw = hlavickaSnapshotu(snapshot);
       const widget = ROLE_OVLADACE.has(role);
       // Pouze koren snapshotu: jmeno potomka nesmi zakryt vadu jeho rodice.
-      const pw = strom.find(u => u.role === role);
       const rozchod = widget && role !== 'DisclosureTriangle'
         && (!pw || (pw.name || '') !== jmeno);
-      uzly.push({ ...k, role, jmeno, widget, rozchod, playwright: strom });
+      uzly.push({ ...k, role, jmeno, widget, rozchod, playwright: pw, snapshot });
     }
     return uzly;
   } finally { await cdp.detach(); }
@@ -220,7 +231,7 @@ async function main() {
     data = cesta.data;
     chyby.push(...cesta.chyby);
   } finally { await b.close(); }
-  console.log('BRANA ROLE: role a jmeno skutecneho ovladani podle Chromium AX a Playwright ariaSnapshotJSON');
+  console.log('BRANA ROLE: role a jmeno skutecneho ovladani podle Chromium AX a Playwright ariaSnapshot');
   console.log('Nativni summary: Chromium DisclosureTriangle; Playwright tuto roli ve snapshotu nepublikuje.');
   console.log('Neformove regiony nemaji povinne jmeno. Negativni kontrola pouziva stejnou referencni cestu.');
   let nalez = chyby.length;

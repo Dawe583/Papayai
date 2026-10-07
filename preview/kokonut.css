@@ -802,6 +802,17 @@ body:is(.skin-den,.skin-noc) .q-preklop-pata {
   transition: transform var(--t-navrat, 0.25s) var(--pruzina-plachta, var(--ease-out));
   transition-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
 }
+.q-stoh-karta > :is(.q-stoh-udaje, .q-stoh-titulek, .q-stoh-pod) {
+  opacity: 1;
+  transition: opacity var(--t-ovladac) var(--ease-out);
+}
+/* Ve složeném stohu se čte jen vrchní faktura. Text překrytých karet
+   zmizí, jejich hrany zůstanou vidět a čtyři popisky se neslijí v jeden.
+   Rozložení vrátí obsah všech faktur. */
+.q-stoh[aria-expanded="false"] .q-stoh-karta:not([data-index="0"]) >
+  :is(.q-stoh-udaje, .q-stoh-titulek, .q-stoh-pod) {
+  opacity: 0;
+}
 .q-stoh-udaje {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1489,7 +1500,7 @@ body:is(.skin-den,.skin-noc) .q-ucet-nabidka {
    Kokonut UI social-button.tsx 1.0.0.
 
    Původ odkrývá řadu změnou width 0 na auto; šířka se nepřechází
-   (vkus P2), takže řada má pevnou šířku n krát 40 a odkrývá se clipem
+   (vkus P2), takže řada má pevnou šířku n krát 44 a odkrývá se clipem
    skokem, zatímco ikony přijíždějí translateX -8 a opacity po 32 ms.
    Na dotyku se rozkládá ŤUKNUTÍM (aria-expanded), najetím jen pod
    hover:hover.
@@ -1508,7 +1519,7 @@ body:is(.skin-den,.skin-noc) .q-ucet-nabidka {
 /* ZAVŘENÁ ŘADA MÁ NULOVOU ŠÍŘKU, NE JEN CLIP.
 
    2. září, opravář. Clip prvek ořízne, ale rozvržení mu nechá: řada
-   absolutně umístěná n krát 40 bodů široká se počítá do scrollWidth
+   absolutně umístěná n krát 44 bodů široká se počítá do scrollWidth
    i zavřená, a přesně tak ji našla brána preview/stul.js na Reportu
    (řada 1332 az 1492 při obsahové hraně 1440, tedy 52 bodů ven, na
    všech pěti stolních šířkách v obou skinech, zavřená). Šířku proto
@@ -1522,7 +1533,7 @@ body:is(.skin-den,.skin-noc) .q-ucet-nabidka {
   left: 0;
   display: flex;
   width: 0;
-  height: 40px;
+  height: 44px;
   border-radius: var(--r-m);
   overflow: hidden;
   clip-path: inset(0 100% 0 0);
@@ -1530,19 +1541,17 @@ body:is(.skin-den,.skin-noc) .q-ucet-nabidka {
   background: var(--ink);
 }
 .q-sdileni[aria-expanded="true"] .q-sdileni-rada {
-  width: var(--sirka, 160px);
+  width: var(--sirka, 176px);
   clip-path: inset(0 0 0 0);
   pointer-events: auto;
 }
 .q-sdileni-kus {
   position: relative;
-  /* flex-shrink 0 je povinné, ne kosmetika: zavřená řada má šířku
-     nula (viz oddíl ZAVŘENÁ ŘADA MÁ NULOVOU ŠÍŘKU) a pružné dítě
-     by se v ní smrsklo. Naměřeno bez téhle deklarace: kus 18 na 40
-     místo 40 na 40, tedy i cíl dotyku o 22 bodů užší. */
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
+  /* Řada má při zavření nulovou šířku. Pevná báze drží tlačítko
+     čtyřiačtyřicet bodů, když se řada otevře. */
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -1565,16 +1574,6 @@ body:is(.skin-den,.skin-noc) .q-ucet-nabidka {
 }
 .q-sdileni[aria-expanded="true"] .q-sdileni-kus { opacity: 1; transform: none; }
 .q-sdileni-kus svg { width: 18px; height: 18px; }
-/* Cíl dotyku 44 na kresbě 40. */
-.q-sdileni-kus::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: var(--dotyk);
-  transform: translateY(-50%);
-}
 body:is(.skin-den,.skin-noc) .q-sdileni-rada {
   background-image: var(--sk-klavesa);
   background-color: var(--sk-klavesa-barva);

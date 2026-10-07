@@ -582,7 +582,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // sinusových cest v --ink 0,08), která neříká nic než "tady nic
     // není". Dvě kresby naráz by byly dva výklady jednoho stavu
     // (vkus H4), proto se přepínají a nikdy nestojí obě.
-    ukaz(el, 'prazdnoAscii', !pripojeno);
+    ukaz(el, 'prazdnoIllustration', !pripojeno);
     ukaz(el, 'prazdnoKresba', pripojeno);
     ukaz(el, 'prazdno', true);
   }
@@ -1872,7 +1872,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'accPrazdnoTlacitko', !pripojeno);
     // Táž dvojice kreseb a týž důvod jako u kresliPrazdno() výš:
     // zásuvka jen bez spojení, q-prazdno-kresba jen se spojením.
-    ukaz(el, 'accPrazdnoAscii', !pripojeno);
+    ukaz(el, 'accPrazdnoIllustration', !pripojeno);
     ukaz(el, 'accPrazdnoKresba', pripojeno);
     ukaz(el, 'accPrazdno', true);
   }

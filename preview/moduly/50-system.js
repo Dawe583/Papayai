@@ -89,23 +89,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nesmí dostat syrové. */
   var esc = window.Etalon.esc;
 
-  /** Prázdný stav se kresbou schránky z písma. Značka modulu odešla
-      s ASCII rodinou z etalonu (docs/23-vlna4-promakanost.md,
-      rozhodnutí 3): tuš 3, bez akcentu. Volá ji jen prázdno na Date,
-      nabídka si své prázdno drží staticky ve fragmentu, takže změna
-      sem nesahá. Parametr kam ve volání zůstává, protože říká, o kterou
-      obrazovku jde. */
-  var KRESBA_DAT =
-    ' ______\n' +
-    '| ____ |\n' +
-    '|_|__|_|\n' +
-    '|______|';
+  /** Prázdný stav dat používá místní obrysovou ikonu. Parametr kam ve
+      volání zůstává, protože říká, o kterou obrazovku jde. */
+  function ikonaPrazdna(jmeno) {
+    var ikony = window.Etalon.ikony;
+    return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+  }
 
   // Akce je ctvrty parametr a lezi uvnitr stavu: sousedni tlacitko ve
   // stejne plose prazdno nevyresi (preview/prazdno.cjs, SOUMLUVA AKCE).
   function prazdno(nadpis, veta, kam, akce) {
     return '<div class="prazdno">' +
-      '<pre class="ascii" aria-hidden="true">' + KRESBA_DAT + '</pre>' +
+      ikonaPrazdna('database') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 
@@ -327,6 +322,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<path d="M16 6.5v11"/><path d="M20.5 10v4"/></g>'
   };
 
+  var ACTIONS_UTILITY = {
+    jm: 'Actions', kam: 'ukony', staly: true, utility: true,
+    ico: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
+      '<path d="M9 6h11M9 12h11M9 18h11"/>' +
+      '<path d="m3.5 6 1.2 1.2L6.8 5M3.5 12l1.2 1.2L6.8 11M3.5 18l1.2 1.2L6.8 17"/></g>'
+  };
+
   function znackaModulu(m, edit) {
     var vyp = m.staly ? false : !zapnuty(m);
     var pocet = edit ? 0 : ceka(m.kam);
@@ -393,7 +395,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Menu má tři čitelné skupiny na jedné ploše. Skupina mění jen
   // informační hierarchii, ne pořadí ani dostupnost cílů.
   var MENU_SKUPINY = [
-    { id: 'focus', nazev: 'Focus', cile: ['prehled', 'zakazky', 'vyhled', 'kasa', 'hromadka', 'zapis'] },
+    { id: 'focus', nazev: 'Focus', cile: ['prehled', 'zakazky', 'vyhled', 'kasa', 'hromadka', 'zapis', 'ukony'] },
     { id: 'work', nazev: 'Work', cile: ['klienti', 'pipeline', 'nabidky', 'sliby', 'kalendar'] },
     // Čtyři pracovní obrazovky LinkedInu (Leads, Sends, Accounts,
     // Replies) tu do 26. září 2026 chyběly, ačkoliv jsou v
@@ -436,7 +438,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var edit = false;
     // Voice capture je samostatny modul rozcestniku. Otevre Capture,
     // ale mikrofon nezapina; nahravani zacina az ovladacem uvnitr modulu.
-    var videt = edit ? D.MODULY : zap.concat([HLASOVY_MODUL]);
+    var videt = edit ? D.MODULY : zap.concat([HLASOVY_MODUL, ACTIONS_UTILITY]);
 
     var mods = p(el, 'mods');
     var kod = seskupMenu(videt, edit);

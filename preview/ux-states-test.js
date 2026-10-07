@@ -92,7 +92,41 @@ test('Shared dialog keeps its field name after typing and saves the entered valu
   await field.fill('Next step');
   assert.equal(await field.count(), 1, 'Field name survives a nonempty value');
   await page.locator('.sheet [data-ok]').click();
+  await page.waitForFunction(() => window.savedNote === 'Next step');
   assert.equal(await page.evaluate(() => window.savedNote), 'Next step');
+});
+
+test('First proposal flow creates a client, then saves a linked draft', async t => {
+  const page = await openS(t);
+  await page.evaluate(() => {
+    Etalon.data.db.klienti.splice(0);
+    Etalon.data.db.nabidky.splice(0);
+    Etalon.app.jdi('nabidky');
+  });
+  const addClient = page.getByRole('button', { name: 'Add a client', exact: true });
+  assert.equal(await addClient.count(), 1, 'Empty proposal state guides the user to client setup');
+  await addClient.click();
+  await page.locator('.view.on[data-view="klienti"]').waitFor();
+  await page.getByRole('button', { name: 'New client', exact: true }).click();
+  await page.getByRole('textbox', { name: 'New client', exact: true }).fill('Test client');
+  await page.locator('.sheet [data-ok]').click();
+  await page.locator('#plocha.on .list [role="button"]').first().click();
+  await page.waitForFunction(() => !document.getElementById('plocha')?.classList.contains('on'));
+
+  await page.evaluate(() => Etalon.app.jdi('nabidky'));
+  await page.getByRole('button', { name: 'Log a proposal', exact: true }).click();
+  await page.locator('#plocha.on .list [role="button"]').filter({ hasText: 'Test client' }).click();
+  await page.getByRole('textbox', { name: 'Proposal', exact: true }).fill('5000');
+  await page.locator('.sheet [data-ok]').click();
+  await page.waitForFunction(() => Etalon.data.db.nabidky.length === 1);
+  const saved = await page.evaluate(() => ({
+    client: Etalon.data.db.klienti[0],
+    proposal: Etalon.data.db.nabidky[0]
+  }));
+  assert.equal(saved.client.jmeno, 'Test client');
+  assert.equal(saved.proposal.klient, saved.client.id, 'Draft is linked to the client chosen in the flow');
+  assert.equal(saved.proposal.cena, 5000);
+  assert.equal(saved.proposal.stav, 'rozepsaná');
 });
 
 /* Apple, alerts: "If there’s a destructive action, include a Cancel button
@@ -294,6 +328,71 @@ test('Faktura surface opens from a job and dismisses', async t => {
   await page.waitForFunction(() => !document.getElementById('plocha').classList.contains('on'));
 });
 
+test('Invoice share actions open, dismiss with Escape, and meet 44px targets', async t => {
+  const page = await openS(t);
+  await page.setViewportSize({ width: 402, height: 874 });
+  const id = await page.evaluate(() => Etalon.data.db.zakazky[0].id);
+  await plochaOtevrena(page, 'faktura', id);
+  const share = page.locator('#plocha.on [data-sdileni]').first();
+  assert.equal(await share.getAttribute('aria-expanded'), 'false');
+  await share.locator('.q-sdileni-hlavni').evaluate(el => el.click());
+  await page.waitForFunction(() => document.querySelector('#plocha.on [data-sdileni]')
+    ?.getAttribute('aria-expanded') === 'true');
+  const state = await page.evaluate(() => {
+    const share = document.querySelector('#plocha.on [data-sdileni]');
+    const row = share.querySelector('.q-sdileni-rada');
+    const stage = document.querySelector('#plocha.on .stage');
+    const box = row.getBoundingClientRect(), boundary = stage.getBoundingClientRect();
+    return {
+      buttons: [...row.querySelectorAll('button')].map(button => {
+        const rect = button.getBoundingClientRect();
+        return { width: rect.width, height: rect.height, tabIndex: button.tabIndex };
+      }),
+      row: { left: box.left, right: box.right },
+      stage: { left: boundary.left, right: boundary.right },
+      overflow: document.documentElement.scrollWidth - innerWidth
+    };
+  });
+  assert.equal(state.buttons.length, 3, 'Invoice exposes Copy, PDF, and e-mail actions');
+  assert.ok(state.buttons.every(button => button.width >= 43.5 && button.height >= 43.5),
+    'Each share action has a 44x44px target within subpixel tolerance: ' + JSON.stringify(state.buttons));
+  assert.equal(state.buttons.filter(button => button.tabIndex === 0).length, 1,
+    'Open share row has one keyboard entry point');
+  assert.ok(state.row.left >= state.stage.left - 1 && state.row.right <= state.stage.right + 1,
+    'Share row stays inside the surface: ' + JSON.stringify(state));
+  assert.ok(state.overflow <= 0, 'Opening share actions does not add horizontal page overflow');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.querySelector('#plocha.on [data-sdileni]')
+    ?.getAttribute('aria-expanded') === 'false');
+  assert.equal(await page.locator('#plocha.on').count(), 1,
+    'Escape closes the share row without dismissing the invoice surface');
+  assert.equal(await share.locator('.q-sdileni-hlavni').evaluate(el => el === document.activeElement), true,
+    'Focus returns to Share after the row closes');
+});
+
+test('Collapsed invoice stack reads one card and reveals all cards when expanded', async t => {
+  const page = await openS(t);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.evaluate(() => Etalon.app.jdi('kasa'));
+  const stoh = page.locator('.view.on [data-stoh]');
+  await stoh.waitFor({ state: 'visible' });
+  assert.equal(await stoh.getAttribute('aria-expanded'), 'false');
+  const opacity = async () => stoh.locator('.q-stoh-karta > :is(.q-stoh-udaje, .q-stoh-titulek, .q-stoh-pod)')
+    .evaluateAll(nodes => nodes.map(node => getComputedStyle(node).opacity));
+  const collapsed = await opacity();
+  assert.equal(collapsed.length, 12, 'Four invoice cards each retain their three text groups');
+  assert.deepEqual(collapsed.slice(0, 3), ['1', '1', '1'], 'Front invoice stays fully readable');
+  assert.deepEqual(collapsed.slice(3), Array(9).fill('0'), 'Covered invoice text does not overlap');
+  await stoh.click();
+  await stoh.waitFor({ state: 'visible' });
+  await page.waitForFunction(() => document.querySelector('.view.on [data-stoh]')
+    ?.getAttribute('aria-expanded') === 'true');
+  await page.waitForFunction(() => [...document.querySelectorAll(
+    '.view.on [data-stoh] .q-stoh-karta > :is(.q-stoh-udaje, .q-stoh-titulek, .q-stoh-pod)'
+  )].every(node => getComputedStyle(node).opacity === '1'));
+  assert.deepEqual(await opacity(), Array(12).fill('1'), 'Expanded stack reveals all invoice details');
+});
+
 test('Reduced motion: sheet opens without running animations', async t => {
   const page = await openS(t, { reducedMotion: true });
   await page.setViewportSize({ width: 402, height: 874 });
@@ -330,11 +429,83 @@ test('Sheet controls keep 44px touch targets', async t => {
       const p = document.getElementById('plocha');
       return [...p.querySelectorAll('button')]
         .filter(b => b.getBoundingClientRect().height > 0)
-        .map(b => Math.round(b.getBoundingClientRect().height));
+        .map(b => {
+          const r = b.getBoundingClientRect();
+          const pseudoTargets = ['::before', '::after'].map(pseudo => getComputedStyle(b, pseudo))
+            .filter(hit => hit.position === 'absolute' && hit.display !== 'none' &&
+              hit.visibility !== 'hidden' && hit.pointerEvents !== 'none' && hit.content !== 'none');
+          return {
+            width: Math.round(Math.max(r.width, ...pseudoTargets.map(hit => parseFloat(hit.width) || 0))),
+            height: Math.round(Math.max(r.height, ...pseudoTargets.map(hit => parseFloat(hit.height) || 0))),
+            label: b.getAttribute('aria-label') || b.textContent.trim()
+          };
+        });
     });
     assert.ok(cile.length > 0, jmeno + ': sheet has visible buttons');
-    assert.ok(cile.every(h => h >= 44), jmeno + ': every sheet button is >=44px: ' + cile.join(','));
+    assert.ok(cile.every(h => h.width >= 44 && h.height >= 44),
+      jmeno + ': every sheet button has a 44x44px hit target: ' + JSON.stringify(cile));
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.getElementById('plocha').classList.contains('on'));
   }
+});
+
+test('Search keeps live results primary and clears from the field', async t => {
+  const page = await open(t);
+  await page.setViewportSize({ width: 402, height: 874 });
+  await page.evaluate(() => Etalon.app.jdi('hledani'));
+  const view = page.locator('.view.on[data-view="hledani"]');
+  await view.waitFor();
+  const field = view.locator('[data-pole="dotaz"]');
+  const clear = view.locator('.q-pole > [data-akce="dotazVypni"]');
+
+  assert.equal(await view.locator('.celo-tok [data-povel]').count(), 0,
+    'Search does not repeat the global command palette as a second primary action');
+  assert.equal(await view.locator('.q-naseptavac-pata').isVisible(), false,
+    'Keyboard hints do not displace results on a phone');
+  assert.equal(await view.locator('.console-aside > .deska-bok:visible').count(), 0,
+    'Supporting search details do not push the primary results below phone navigation');
+  assert.equal(await clear.count(), 1, 'Search field has one named clear control');
+  assert.equal(await clear.getAttribute('aria-label'), 'Clear search');
+  assert.equal(await clear.isVisible(), false, 'Empty search does not show a clear control');
+
+  await field.fill('papayai-no-match-7f4e2');
+  await page.waitForFunction(() => !!document.querySelector(
+    '.view.on[data-view="hledani"] [data-p="nalezy"] .prazdno'
+  ));
+  assert.equal(await clear.isVisible(), true, 'Typing reveals the clear control');
+  const fit = await page.evaluate(() => {
+    const input = document.querySelector('.view.on[data-view="hledani"] [data-pole="dotaz"]');
+    const icon = input.parentElement.querySelector('.ikona').getBoundingClientRect();
+    const button = input.parentElement.querySelector('[data-akce="dotazVypni"]');
+    const inputRect = input.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+    const style = getComputedStyle(input);
+    return {
+      textStart: inputRect.left + parseFloat(style.paddingLeft),
+      iconRight: icon.right,
+      textEnd: inputRect.right - parseFloat(style.paddingRight),
+      clearLeft: buttonRect.left,
+      clearWidth: buttonRect.width,
+      clearHeight: buttonRect.height
+    };
+  });
+  assert.ok(fit.textStart >= fit.iconRight + 8,
+    'Search text clears the magnifier: ' + JSON.stringify(fit));
+  assert.ok(fit.textEnd <= fit.clearLeft - 8,
+    'Search text clears the trailing button: ' + JSON.stringify(fit));
+  assert.ok(fit.clearWidth >= 44 && fit.clearHeight >= 44,
+    'Clear control meets the 44px touch target: ' + JSON.stringify(fit));
+
+  await clear.click();
+  assert.equal(await field.inputValue(), '', 'Clear removes the query');
+  assert.equal(await clear.isVisible(), false, 'Clear control hides after use');
+  assert.equal(await field.evaluate(el => el === document.activeElement), true,
+    'Focus returns to the search field after clearing');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  assert.equal(await view.locator('.q-naseptavac-pata').isVisible(), true,
+    'Keyboard hints remain available on a desktop');
+  assert.ok(await view.locator('.console-aside > .deska-bok:visible').count() > 0,
+    'Supporting search details remain available on a desktop');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
+    'Search stays within the desktop viewport');
 });

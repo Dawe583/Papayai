@@ -3046,37 +3046,6 @@ body:is(.skin-den,.skin-noc) .skupina { background: var(--panel-a); }
    10-cas.js, týž vzor jako Nastavení a Data (50-system.js). */
 
 /* ============================================================
-   ASCII. Minimalistický futurismus: monospace detail, strojácká
-   kresba z písma. Rodina má tři pravidla (docs/23-vlna4-promakanost.md,
-   Rozhodnutí 3):
-
-   1. JEDEN ZDROJ PÍSMA. ui-monospace systémové písmo, ne Space Grotesk:
-      ASCII kresba je strojácký kontrast k sazbě appky a funguje jen,
-      když je opravdu neproporcionální (každý znak stejně široký).
-      Tabulátorová číslice tu nemají co dělat.
-   2. JEN TUŠ 3 A MEZI ŘÁDKY 1.45. Kresba je dekorace, nesmí si
-      přisvojit ani akcent, ani plnou tuš; kontrast ink-3 je měřený
-      (preview/check.js) a projde v obou skinech.
-   3. NEJVÝŠ JEDNA KRESBA MIMO PRÁZDNÉ STAVY. ASCII je koření: v
-      prázdném stavu nese obrázek, mimo něj jen strojáckou popisku
-      sekce (verzálky s interpunkcí "SEKCE · PODROBNOST" přes .lbl).
-   ============================================================ */
-.ascii {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  font-size: var(--t6);
-  line-height: 1.45;
-  letter-spacing: 0.04em;
-  white-space: pre;
-  color: var(--ink-3);
-}
-/* Zvýrazněný znak kresby: jediná věc, co smí být výš než tuš 3,
-   a to pořád bez akcentu. */
-.ascii em { font-style: normal; color: var(--ink); }
-/* Strojácká popiska sekce: T6 verzálky už .lbl umí; tady jen
-   mezera tečka mezera mezi sekcí a podrobností, jak to kreslí
-   radarový HUD. Zapisuje se přímo do textu, ne CSS. */
-
-/* ============================================================
    STATISTIKY. Čísla vedle sebe, bez krabiček, dělené vzduchem.
    ============================================================ */
 /* MEZERA MEZI STATISTIKAMI JE KROK STUPNICE, NE DVANÁCTKA. Dvanáct

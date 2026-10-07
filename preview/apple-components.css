@@ -1,216 +1,651 @@
-/* Shared Papayai component language. Content components stay quiet and
-   readable; Liquid Glass is reserved for controls that float above content. */
-body.app:is(.skin-den,.skin-noc) {
-  --control-radius: 13px;
-  --control-radius-small: 10px;
-  --control-min: 44px;
-  --control-line: color-mix(in srgb, var(--ui-ink) 18%, transparent);
-  --control-hover: color-mix(in srgb, var(--ui-ink) 6%, var(--ui-panel));
-  --control-pressed: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-panel));
-  --control-invalid: #c62828;
-  --control-success: #28743b;
-  --control-warn: #8a5a00;
+/* Shared Papayai interaction system.
+   Content uses standard surfaces. Glass is reserved for navigation and overlays. */
+body:is(.skin-den,.skin-noc).app {
+  --ui-control-height: 44px;
+  --ui-control-radius: 12px;
+  --ui-surface-line: color-mix(in srgb, var(--ui-ink) 12%, transparent);
+  --ui-row-hover: color-mix(in srgb, var(--ui-ink) 5%, var(--ui-panel));
+  --ui-danger: #b42318;
+  --ui-success: #18733a;
+  --ui-warning: #865600;
+}
+body.skin-noc.app {
+  --ui-danger: #ff6961;
+  --ui-success: #30d158;
+  --ui-warning: #ffd60a;
 }
 
-/* One control family with explicit hierarchy and states. */
-body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]) {
-  min-height: var(--control-min);
-  border: 1px solid var(--control-line);
-  border-radius: var(--control-radius);
+body:is(.skin-den,.skin-noc).app .view,
+body:is(.skin-den,.skin-noc).app .view > .screen {
   color: var(--ui-ink);
-  background: var(--ui-panel-raised);
+  background: var(--ui-page) !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view > .screen {
+  position: relative;
+  display: block !important;
+  width: 100%;
+  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
+  padding: 0 !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view > .screen > .stage {
+  position: absolute;
+  inset: 0 0 0 var(--ui-sidebar);
+  display: block !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0;
+  height: auto;
+  min-height: 100%;
+  margin: 0 !important;
+  padding: calc(var(--ui-toolbar-height) + 34px) clamp(28px, 4vw, 64px) 76px !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: transparent !important;
+  scrollbar-color: var(--ui-ink-quiet) transparent;
+  scrollbar-width: thin;
+}
+
+/* Legacy console rules center a narrow 606px column with !important. The new
+   workspace uses a responsive content canvas beneath its fixed toolbar. */
+@media (min-width: 900px) {
+  body.app:is(.skin-den,.skin-noc).liquid .view > .screen > .stage,
+  body.app:is(.skin-den,.skin-noc).liquid .view > .screen:has(> .dock) > .stage,
+  body.app:is(.skin-den,.skin-noc).liquid .view > .screen > .stage.crm-shell {
+    padding: calc(var(--ui-toolbar-height) + 34px) clamp(28px, 4vw, 64px) 76px !important;
+    height: 100dvh;
+    scroll-padding-block: calc(var(--ui-toolbar-height) + 34px) 76px;
+  }
+}
+
+body:is(.skin-den,.skin-noc).app :is(input,select,textarea,button) {
+  font-family: inherit;
+}
+
+/* The app frame has one transparent host. Only the sidebar, toolbar and
+   touch tab bar carry the regular Liquid Glass material. */
+body:is(.skin-den,.skin-noc).app .view > .screen > .dock {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
   box-shadow: none !important;
-  text-shadow: none !important;
+  pointer-events: none;
+}
+
+/* The inherited dock material used to cover the entire screen. Keep this
+   full-screen wrapper visually empty; glass belongs to its toolbar and nav. */
+body.app:is(.skin-den,.skin-noc).liquid .view > .screen > .dock {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+}
+body.app:is(.skin-den,.skin-noc).liquid .view > .screen > .dock::before,
+body.app:is(.skin-den,.skin-noc).liquid .view > .screen > .dock::after {
+  display: none !important;
+}
+
+body:is(.skin-den,.skin-noc).app .dock:empty { display: none !important; }
+body:is(.skin-den,.skin-noc).app .dock > :is(.zar,.dock-rule,.well-round) { display: none !important; }
+body:is(.skin-den,.skin-noc).app .dock .bok { display: contents !important; }
+
+body:is(.skin-den,.skin-noc).app .dock .console-toolbar {
+  position: fixed;
+  z-index: 1002;
+  inset: 12px 24px auto calc(var(--ui-sidebar) + 24px);
+  display: flex;
+  flex-direction: row !important;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  min-height: var(--ui-toolbar-height);
+  height: var(--ui-toolbar-height);
+  max-height: var(--ui-toolbar-height);
+  padding: 8px 14px 8px 18px;
+  border: 1px solid var(--ui-glass-edge);
+  border-radius: 18px;
+  color: var(--ui-ink);
+  background: var(--ui-panel);
+  pointer-events: auto;
+}
+
+body:is(.skin-den,.skin-noc).app.liquid .dock .console-toolbar,
+body:is(.skin-den,.skin-noc).app.liquid .dock .slots {
+  background: var(--ui-glass);
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
+}
+
+body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-inline-end: auto;
+  color: var(--ui-ink);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak small {
+  display: block;
+  margin-top: 3px;
+  color: var(--ui-ink-quiet);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+body:is(.skin-den,.skin-noc).app .dock .console-tools {
+  display: flex;
+  flex-direction: row !important;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+body:is(.skin-den,.skin-noc).app .dock .console-tools > :is(button,select) {
+  min-height: 42px;
+}
+
+body:is(.skin-den,.skin-noc).app .dock .console-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--ui-ink);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+body:is(.skin-den,.skin-noc).app .dock .console-tools button:hover {
+  background: var(--ui-row-hover);
+}
+
+body:is(.skin-den,.skin-noc).app .dock .console-tools .console-capture {
+  border-color: var(--ui-accent) !important;
+  color: var(--ui-accent-on) !important;
+  background: var(--ui-accent) !important;
+}
+
+body:is(.skin-den,.skin-noc).app .dock .console-tools .console-capture:hover {
+  border-color: color-mix(in srgb, var(--ui-accent) 88%, var(--ui-ink)) !important;
+  color: var(--ui-accent-on) !important;
+  background: color-mix(in srgb, var(--ui-accent) 88%, var(--ui-ink)) !important;
+}
+
+body:is(.skin-den,.skin-noc).app .dock .console-tools svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body:is(.skin-den,.skin-noc).app .dock .appearance-control { margin: 0; }
+body:is(.skin-den,.skin-noc).app .dock .appearance-select {
+  width: auto !important;
+  min-width: 94px;
+  padding: 0 28px 0 12px;
+  border: 1px solid var(--ui-surface-line) !important;
+  border-radius: 12px !important;
+  color: var(--ui-ink) !important;
+  background: var(--ui-panel-raised) !important;
+  font-size: 13px;
+}
+
+body:is(.skin-den,.skin-noc).app .dock .q-ucet { min-width: 0; }
+body:is(.skin-den,.skin-noc).app .dock .q-ucet-spoust {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--ui-ink);
+  background: transparent;
+  text-align: start;
+}
+body:is(.skin-den,.skin-noc).app .dock .q-ucet-spoust:hover { background: var(--ui-row-hover); }
+body:is(.skin-den,.skin-noc).app .dock .q-ucet-mail { color: var(--ui-ink-quiet); }
+
+body:is(.skin-den,.skin-noc).app .dock .slots {
+  position: fixed;
+  z-index: 1001;
+  inset: 12px auto 12px 12px;
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 15px;
+  width: calc(var(--ui-sidebar) - 24px);
+  margin: 0;
+  padding: 18px 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid var(--ui-glass-edge);
+  border-radius: 22px;
+  color: var(--ui-ink);
+  background: var(--ui-panel);
+  pointer-events: auto;
+  scrollbar-width: thin;
+}
+
+body:is(.skin-den,.skin-noc).app .dock .sidebar-group { width: 100%; }
+body:is(.skin-den,.skin-noc).app .dock .sidebar-group-title {
+  display: block;
+  margin: 4px 10px 6px;
+  color: var(--ui-ink-muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+}
+body:is(.skin-den,.skin-noc).app .dock .sidebar-group-items { display: grid; gap: 3px; }
+body:is(.skin-den,.skin-noc).app .dock .slots .bok-p {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  width: 100% !important;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: var(--ui-ink-muted);
+  background: transparent;
+  text-align: start;
+  font-size: 13px;
+  font-weight: 550;
+}
+body:is(.skin-den,.skin-noc).app .dock .slots .bok-p svg { width: 17px; height: 17px; flex: none; }
+body:is(.skin-den,.skin-noc).app .dock .slots .bok-p:hover { color: var(--ui-ink); background: var(--ui-row-hover); }
+body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
+  color: var(--ui-accent-ink);
+  background: var(--ui-selected);
+  font-weight: 650;
+}
+
+/* Phone navigation keeps four destinations and makes Menu a labeled action. */
+@media (max-width: 899px) {
+  body:is(.skin-den,.skin-noc).app .view > .screen > .stage {
+    inset: 0;
+    padding: calc(var(--ui-toolbar-height) + 32px + var(--sa-t)) calc(var(--okraj) + var(--sa-r)) calc(120px + var(--sa-b)) calc(var(--okraj) + var(--sa-l)) !important;
+  }
+  body:is(.skin-den,.skin-noc).app .view > .screen > .dock {
+    inset: auto 10px calc(10px + env(safe-area-inset-bottom)) 10px !important;
+    width: auto !important;
+    height: 72px !important;
+    pointer-events: auto;
+  }
+  body:is(.skin-den,.skin-noc).app .dock .console-toolbar {
+    inset: calc(8px + env(safe-area-inset-top)) 10px auto 10px;
+    min-height: 56px;
+    padding: 6px 8px 6px 14px;
+    border-radius: 18px;
+  }
+  body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak { font-size: 14px; }
+  body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak small,
+  body:is(.skin-den,.skin-noc).app .dock .console-tools .nm,
+  body:is(.skin-den,.skin-noc).app .dock .console-tools .q-klavesa,
+  body:is(.skin-den,.skin-noc).app .dock .console-tools .console-actions,
+  body:is(.skin-den,.skin-noc).app .dock .console-tools .appearance-control,
+  body:is(.skin-den,.skin-noc).app .dock .console-tools .q-ucet { display: none !important; }
+  body:is(.skin-den,.skin-noc).app .dock .console-tools button {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    padding: 0;
+  }
+  body:is(.skin-den,.skin-noc).app .dock .console-tools .console-capture { border-radius: 13px; }
+  body:is(.skin-den,.skin-noc).app .dock .slots {
+    position: absolute;
+    inset: 0;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 0;
+    width: auto;
+    height: auto;
+    padding: 4px;
+    overflow: visible;
+    border: 1px solid var(--ui-glass-edge);
+    border-radius: 24px;
+    background: var(--ui-panel);
+    pointer-events: none;
+  }
+  body:is(.skin-den,.skin-noc).app .dock .slots .slot {
+    pointer-events: auto;
+    min-height: 44px;
+    border: 0 !important;
+    border-radius: 12px;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--ui-ink) !important;
+  }
+  body:is(.skin-den,.skin-noc).app .dock .slots .slot .nm { color: var(--ui-ink) !important; }
+  body:is(.skin-den,.skin-noc).app .dock .sidebar-group { display: contents; }
+  body:is(.skin-den,.skin-noc).app .dock .sidebar-group-title { display: none; }
+  body:is(.skin-den,.skin-noc).app .dock .slots .sidebar-group-items { display: contents; }
+  body:is(.skin-den,.skin-noc).app .dock .slots .bok-p {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 62px;
+    padding: 2px;
+    border: 0;
+    border-radius: 17px;
+    color: var(--ui-ink-quiet);
+    font-size: 9px;
+    line-height: 1.2;
+    pointer-events: auto;
+  }
+  body:is(.skin-den,.skin-noc).app .dock .slots .bok-p svg { width: 18px; height: 18px; }
+  body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
+    color: var(--ui-accent-ink);
+    background: var(--ui-selected);
+  }
+  body:is(.skin-den,.skin-noc).app .dock .slots .hole { display: none; }
+  body:is(.skin-den,.skin-noc).app .dock .slots .bok-p { min-width: 0; }
+}
+
+/* Common content controls. */
+body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]) {
+  min-height: var(--ui-control-height);
+  border-radius: var(--ui-control-radius);
   font: inherit;
   font-weight: 560;
   letter-spacing: -.01em;
-  transition: background-color 150ms ease, border-color 150ms ease,
-    color 150ms ease, transform 150ms cubic-bezier(.2,.8,.2,1);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
-body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):not(:disabled):not([aria-disabled="true"]):hover {
-  border-color: color-mix(in srgb,var(--ui-ink) 28%,transparent);
-  background: var(--control-hover);
-  filter: none;
-}
-body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):not(:disabled):not([aria-disabled="true"]):active {
-  background: var(--control-pressed);
-  transform: scale(.985);
-}
-body.app:is(.skin-den,.skin-noc) .view :is(.neu-btn-primary,.q-btn.prim,.q-btn-primary,.q-btn.akcent,[data-akce="zacni"],button.solid) {
-  color: var(--ui-accent-on) !important;
-  border-color: transparent !important;
-  background: var(--ui-accent) !important;
-  font-weight: 650;
-}
-body.app:is(.skin-den,.skin-noc) .view :is(.q-btn.obrys,.q-btn.ghost,.pill.ghost,.neu-btn.ghost) {
-  color: var(--ui-ink);
-  border-color: var(--control-line);
-  background: transparent !important;
-}
-body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):focus-visible,
-body.app:is(.skin-den,.skin-noc) .view :is(input,select,textarea,[tabindex]):focus-visible {
-  outline: 3px solid color-mix(in srgb,var(--ui-accent) 72%,transparent);
+
+body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):not(.datum .klic):focus-visible,
+body:is(.skin-den,.skin-noc).app .view :is(input,select,textarea,[tabindex]):not(.datum *):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ui-accent) 78%, transparent);
   outline-offset: 3px;
   z-index: 1;
 }
-body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):disabled,
-body.app:is(.skin-den,.skin-noc) .view :is([aria-disabled="true"],[aria-busy="true"]) { opacity:.54; cursor:not-allowed; }
-body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):focus:not(:focus-visible) { outline:0; }
 
-/* Form fields use a clear boundary, visible focus and readable validation. */
-body.app:is(.skin-den,.skin-noc) .view :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea,.q-vstup,.psaci) {
-  min-height: var(--control-min);
+body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):disabled,
+body:is(.skin-den,.skin-noc).app .view :is([aria-disabled="true"],[aria-busy="true"]) { opacity: .56; cursor: not-allowed; }
+
+body:is(.skin-den,.skin-noc).app .view :is(.neu-btn-primary,.q-btn-primary,.q-btn.prim,.q-btn.akcent,.q-btn.plny,[data-primary]) {
+  border-color: transparent !important;
+  color: var(--ui-accent-on) !important;
+  background: var(--ui-accent) !important;
+  font-weight: 650;
+}
+
+body:is(.skin-den,.skin-noc).app .view :is(.q-btn.obrys,.q-btn.ghost,.q-btn.holy,.neu-btn.ghost) {
+  border: 1px solid var(--ui-surface-line) !important;
+  color: var(--ui-ink) !important;
+  background: var(--ui-panel) !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view :is(.q-btn.tichy,.neu-btn.tichy) {
+  border-color: transparent !important;
+  color: var(--ui-accent-ink) !important;
+  background: transparent !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view :is(.q-btn.pozor,[data-destructive]) {
+  border-color: color-mix(in srgb, var(--ui-danger) 24%, transparent) !important;
+  color: var(--ui-danger) !important;
+  background: color-mix(in srgb, var(--ui-danger) 7%, var(--ui-panel)) !important;
+}
+
+/* .datum kreslí vstup vnořený do vlastní drážky. Společné pole ho nesmí
+   roztáhnout přes obal: na Settings při 402 px změnilo .rucne z 96 na 119 px
+   a vykreslilo druhý panel přes kalendář. */
+body:is(.skin-den,.skin-noc).app .view :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea,.q-vstup,.psaci):not(.datum *) {
+  min-height: var(--ui-control-height);
   width: 100%;
   padding: 10px 13px;
-  border: 1px solid var(--control-line) !important;
-  border-radius: var(--control-radius-small) !important;
+  border: 1px solid var(--ui-surface-line) !important;
+  border-radius: var(--ui-control-radius) !important;
   color: var(--ui-ink) !important;
   background: var(--ui-panel-raised) !important;
-  box-shadow: inset 0 1px 1px color-mix(in srgb,var(--ui-ink) 4%,transparent) !important;
   font: inherit;
 }
-body.app:is(.skin-den,.skin-noc) .view textarea { min-height: 112px; resize: vertical; line-height: 1.5; }
-body.app:is(.skin-den,.skin-noc) .view :is(input,textarea)::placeholder { color:var(--ui-ink-quiet); opacity:1; }
-body.app:is(.skin-den,.skin-noc) .view :is(input,select,textarea)[aria-invalid="true"],
-body.app:is(.skin-den,.skin-noc) .view .pole-chyba { border-color:var(--control-invalid)!important; }
-body.app:is(.skin-den,.skin-noc) .view :is(input,select,textarea):disabled { color:var(--ui-ink-muted)!important; background:color-mix(in srgb,var(--ui-ink) 5%,var(--ui-panel))!important; }
-body.app:is(.skin-den,.skin-noc) .view :is(input[type="checkbox"],input[type="radio"],input[type="range"]) { accent-color:var(--ui-accent); }
-body.app:is(.skin-den,.skin-noc) .view :is(form label,.crm-form label,.crm-form>label) { display:grid; gap:7px; color:var(--ui-ink); font-weight:560; }
-body.app:is(.skin-den,.skin-noc) .view :is(form small,.help,.napoveda,.pod) { color:var(--ui-ink-muted); line-height:1.45; }
 
-/* Switches and segmented controls have recognizable selected states. */
-body.app:is(.skin-den,.skin-noc) .view .q-vypinac {
-  width:52px; height:32px; min-height:32px; padding:2px;
-  border:1px solid var(--control-line)!important; border-radius:999px!important;
-  background:color-mix(in srgb,var(--ui-ink) 18%,var(--ui-panel))!important;
-  box-shadow:none!important; transition:background-color 180ms ease,border-color 180ms ease;
-}
-body.app:is(.skin-den,.skin-noc) .view .q-vypinac::before {
-  width:26px; height:26px; inset:2px auto auto 2px; border:0!important; border-radius:50%;
-  background:var(--ui-panel-raised)!important; box-shadow:0 1px 3px color-mix(in srgb,var(--ui-ink) 25%,transparent)!important;
-  transition:transform 180ms cubic-bezier(.2,.8,.2,1);
-}
-body.app:is(.skin-den,.skin-noc) .view .q-vypinac[aria-checked="true"] { background:var(--ui-accent)!important; border-color:var(--ui-accent)!important; }
-body.app:is(.skin-den,.skin-noc) .view .q-vypinac[aria-checked="true"]::before { transform:translateX(20px); }
-body.app:is(.skin-den,.skin-noc) .view .q-segmenty,
-body.app:is(.skin-den,.skin-noc) .view .pipeline-switch {
-  display:inline-flex; align-items:center; gap:3px; min-height:48px; padding:4px;
-  border:1px solid var(--ui-line); border-radius:15px; background:color-mix(in srgb,var(--ui-ink) 5%,var(--ui-panel));
-}
-body.app:is(.skin-den,.skin-noc) .view :is(.q-segmenty,.pipeline-switch) :is(button,[role="radio"]) {
-  min-height:40px; padding:0 14px; border-color:transparent!important; border-radius:11px!important; background:transparent!important;
-}
-body.app:is(.skin-den,.skin-noc) .view :is(.q-segmenty,.pipeline-switch) :is(button[aria-pressed="true"],[aria-checked="true"],[aria-selected="true"]) {
-  background:var(--ui-panel-raised)!important; box-shadow:0 1px 3px color-mix(in srgb,var(--ui-ink) 14%,transparent)!important;
-}
-body.app:is(.skin-den,.skin-noc) .view .q-tabs { border-bottom:1px solid var(--ui-line); }
-body.app:is(.skin-den,.skin-noc) .view .q-tabs :is(button,[role="tab"]) { border:0!important; border-radius:0!important; background:transparent!important; }
-body.app:is(.skin-den,.skin-noc) .view .q-tabs :is([aria-selected="true"],.on)::after { content:""; display:block; height:3px; margin:-3px 8px 0; border-radius:3px 3px 0 0; background:var(--ui-accent); }
+body:is(.skin-den,.skin-noc).app .view textarea { min-height: 112px; line-height: 1.5; resize: vertical; }
+body:is(.skin-den,.skin-noc).app .view :is(input,textarea)::placeholder { color: var(--ui-ink-quiet); opacity: 1; }
+body:is(.skin-den,.skin-noc).app .view :is(input,select,textarea)[aria-invalid="true"],
+body:is(.skin-den,.skin-noc).app .view .pole-chyba { border-color: var(--ui-danger) !important; }
+body:is(.skin-den,.skin-noc).app .view :is(input,select,textarea):disabled { color: var(--ui-ink-quiet) !important; opacity: .7; }
+body:is(.skin-den,.skin-noc).app .view :is(form label,.crm-form label,.crm-form > label) { display: grid; gap: 7px; color: var(--ui-ink); font-weight: 560; }
+body:is(.skin-den,.skin-noc).app .view :is(form small,.help,.napoveda,.pod) { color: var(--ui-ink-quiet); line-height: 1.45; }
 
-/* Lists are grouped rows with dividers. A separate floating card no longer
-   surrounds every individual record. */
-body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista,.q-tabulka) { color:var(--ui-ink); background:transparent!important; }
-body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista) > :is(.row,.q-polozka,[role="listitem"]) {
-  min-height:48px; border-bottom:1px solid var(--ui-line); border-radius:0; background:transparent!important; box-shadow:none!important;
+body:is(.skin-den,.skin-noc).app .view .q-vypinac {
+  width: 52px;
+  height: 32px;
+  min-height: 32px;
+  border: 1px solid var(--ui-surface-line) !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--ui-ink) 16%, var(--ui-panel)) !important;
 }
-body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista) > :last-child { border-bottom:0; }
-body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista) :is(.row,.q-polozka)[data-go],
-body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista) :is(.row,.q-polozka)[role="button"] { cursor:pointer; }
-body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista) :is(.row,.q-polozka)[data-go]:hover,
-body.app:is(.skin-den,.skin-noc) .view :is(.q-seznam,.list,.q-lista) :is(.row,.q-polozka)[role="button"]:hover { background:var(--control-hover)!important; }
-body.app:is(.skin-den,.skin-noc) .view :is(table,.tabulka,.q-tabulka) { border-collapse:separate; border-spacing:0; }
-body.app:is(.skin-den,.skin-noc) .view :is(table,.tabulka,.q-tabulka) :is(th,td) { padding:12px 14px; border-bottom:1px solid var(--ui-line); font-variant-numeric:tabular-nums; }
-body.app:is(.skin-den,.skin-noc) .view :is(table,.tabulka,.q-tabulka) th { color:var(--ui-ink-muted); font-size:var(--t6); font-weight:650; text-align:start; }
-body.app:is(.skin-den,.skin-noc) .view :is(.q-badge,.q-odznak,.badge,.stav,.pill:not(.solid)) { border:1px solid var(--ui-line); border-radius:999px; color:var(--ui-ink-muted); background:color-mix(in srgb,var(--ui-ink) 5%,var(--ui-panel)); box-shadow:none!important; }
+body:is(.skin-den,.skin-noc).app .view .q-vypinac[aria-checked="true"] { background: var(--ui-accent) !important; border-color: var(--ui-accent) !important; }
 
-/* Feedback hierarchy: status stays readable without a colored card wall. */
-body.app:is(.skin-den,.skin-noc) .view :is(.q-alert,.q-banner,.q-zprava,.alert,.notice,[role="alert"]) { border-radius:14px; border-inline-start:4px solid var(--ui-accent); color:var(--ui-ink); background:color-mix(in srgb,var(--ui-accent) 7%,var(--ui-panel))!important; }
-body.app:is(.skin-den,.skin-noc) .view :is(.q-alert.pozor,.alert.warning,[data-stav="warning"]) { border-inline-start-color:var(--control-warn); background:color-mix(in srgb,#ff9f0a 9%,var(--ui-panel))!important; }
-body.app:is(.skin-den,.skin-noc) .view :is(.q-alert.chyba,.alert.error,[data-stav="error"]) { border-inline-start-color:var(--control-invalid); background:color-mix(in srgb,#ff3b30 8%,var(--ui-panel))!important; }
-body.app:is(.skin-den,.skin-noc) .view :is(.q-alert.uspech,.alert.success,[data-stav="success"]) { border-inline-start-color:var(--control-success); background:color-mix(in srgb,#34c759 8%,var(--ui-panel))!important; }
-body.app:is(.skin-den,.skin-noc) .view :is(progress,meter,.q-progress,.q-ukazatel) { accent-color:var(--ui-accent); }
-body.app:is(.skin-den,.skin-noc) .view :is(details,.q-harmonika,.drawer) { border-color:var(--ui-line); }
-body.app:is(.skin-den,.skin-noc) .view summary { min-height:48px; display:flex; align-items:center; cursor:pointer; color:var(--ui-ink); }
-
-/* Popovers and sheets are the only transient surfaces that use Liquid Glass. */
-body.app:is(.skin-den,.skin-noc).liquid :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
-  border:1px solid var(--ui-glass-edge); border-radius:24px; color:var(--ui-ink);
-  background:var(--ui-glass); box-shadow:var(--ui-shadow);
-  -webkit-backdrop-filter:blur(28px) saturate(1.55); backdrop-filter:blur(28px) saturate(1.55);
+body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 4px;
+  border: 1px solid var(--ui-surface-line);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--ui-ink) 4%, var(--ui-panel));
 }
-body.app:is(.skin-den,.skin-noc) :is(.sheet.on,.q-plachta.on) .stage { scroll-padding-block:24px 48px; }
-body.app:is(.skin-den,.skin-noc) :is(.q-plachta,.sheet) .telo { width:min(100%,720px); margin-inline:auto; }
-body.app:is(.skin-den,.skin-noc) .q-nabidka-polozka { width:100%; justify-content:flex-start; text-align:start; }
-body.app:is(.skin-den,.skin-noc) :is(.q-toast,[role="status"]).toast { border:1px solid var(--ui-glass-edge); border-radius:16px; background:var(--ui-glass); backdrop-filter:blur(20px) saturate(1.4); }
-
-/* Dense interactions collapse into the same usable rhythm on phone. */
-@media(max-width:899px) {
- body.app:is(.skin-den,.skin-noc) .view :is(.crm-form,.form-grid) { grid-template-columns:minmax(0,1fr); }
- body.app:is(.skin-den,.skin-noc) .view :is(.q-segmenty,.pipeline-switch) { max-width:100%; overflow-x:auto; }
- body.app:is(.skin-den,.skin-noc) .view :is(table,.tabulka,.q-tabulka) { display:block; max-width:100%; overflow-x:auto; }
- body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn) { min-height:44px; }
+body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) :is(button,[role="tab"],[role="radio"]) {
+  min-height: 38px;
+  border: 0 !important;
+  border-radius: 11px !important;
+  color: var(--ui-ink-muted);
+  background: transparent !important;
 }
-@media(prefers-reduced-motion:reduce) {
- body.app:is(.skin-den,.skin-noc) .view :is(button,.q-btn,.neu-btn,.q-vypinac)::before { transition:none!important; }
-}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
- body.app:is(.skin-den,.skin-noc).liquid :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) { background:var(--ui-panel-raised); border-color:var(--ui-line); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
-}
-@media(forced-colors:active) {
- body.app:is(.skin-den,.skin-noc) .view :is(button,input,select,textarea,.q-segmenty,.q-vypinac,.q-alert) { border:1px solid CanvasText!important; }
+body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) :is([aria-selected="true"],[aria-checked="true"],[aria-pressed="true"],.on) {
+  color: var(--ui-ink) !important;
+  background: var(--ui-panel-raised) !important;
 }
 
-/* Grouped desktop navigation. Mobile keeps four persistent destinations and
-   opens the full catalog through the same Menu action. */
-@media(min-width:900px) {
- body.app:is(.skin-den,.skin-noc) .dock .slots { align-items:stretch; gap:14px; }
- body.app:is(.skin-den,.skin-noc) .dock .sidebar-group { display:block; flex:0 0 auto; width:100%; }
- body.app:is(.skin-den,.skin-noc) .dock .sidebar-group-title { margin:4px 12px 5px; color:var(--ui-ink-quiet); font-size:11px; line-height:16px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
- body.app:is(.skin-den,.skin-noc) .dock .sidebar-group-items { display:grid; gap:2px; }
- body.app:is(.skin-den,.skin-noc) .dock .sidebar-group .bok-p { display:flex; width:100%!important; min-height:42px; padding-inline:12px; border-radius:12px!important; }
- body.app:is(.skin-den,.skin-noc) .dock .sidebar-group .bok-p svg { flex:none; width:19px; height:19px; }
- body.app:is(.skin-den,.skin-noc) .dock .sidebar-group .bok-p .nm { font-size:13px; line-height:20px; }
- body.app:is(.skin-den,.skin-noc) .dock .sidebar-group .bok-p[aria-current="page"] { color:var(--ui-accent-ink)!important; background:var(--ui-selected)!important; }
+body:is(.skin-den,.skin-noc).app .view :is(.q-seznam,.q-lista,.list,.q-tabulka) {
+  color: var(--ui-ink);
+  background: transparent !important;
+}
+body:is(.skin-den,.skin-noc).app .view :is(.q-seznam,.q-lista,.list) > :is(.row,.q-polozka,[role="listitem"]) {
+  min-height: 48px;
+  border-bottom: 1px solid var(--ui-line);
+  border-radius: 0;
+  color: var(--ui-ink);
+  background: transparent !important;
+}
+body:is(.skin-den,.skin-noc).app .view :is(.q-seznam,.q-lista,.list) > :last-child { border-bottom: 0; }
+body:is(.skin-den,.skin-noc).app .view :is(table,.tabulka,.q-tabulka) { border-collapse: separate; border-spacing: 0; }
+body:is(.skin-den,.skin-noc).app .view :is(table,.tabulka,.q-tabulka) :is(th,td) {
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--ui-line);
+  font-variant-numeric: tabular-nums;
+}
+body:is(.skin-den,.skin-noc).app .view :is(table,.tabulka,.q-tabulka) th { color: var(--ui-ink-quiet); font-size: 12px; font-weight: 650; text-align: start; }
+
+body:is(.skin-den,.skin-noc).app .view :is(.q-badge,.q-odznak,.badge,.stav,.pill:not(.solid),.q-chip) {
+  border: 1px solid var(--ui-surface-line);
+  border-radius: 999px;
+  color: var(--ui-ink-muted);
+  background: color-mix(in srgb, var(--ui-ink) 4%, var(--ui-panel));
+  box-shadow: none !important;
+}
+body:is(.skin-den,.skin-noc).app .view :is(.q-alert,.q-banner,.q-zprava,.alert,.notice,[role="alert"]) {
+  border: 1px solid var(--ui-line);
+  border-radius: 16px;
+  color: var(--ui-ink);
+  background: color-mix(in srgb, var(--ui-ink) 4%, var(--ui-panel)) !important;
+}
+body:is(.skin-den,.skin-noc).app .view :is(.q-alert.pozor,.alert.warning,[data-stav="warning"]) { border-inline-start: 4px solid var(--ui-warning); }
+body:is(.skin-den,.skin-noc).app .view :is(.q-alert.chyba,.alert.error,[data-stav="error"]) { border-inline-start: 4px solid var(--ui-danger); }
+body:is(.skin-den,.skin-noc).app .view :is(.q-alert.uspech,.alert.success,[data-stav="success"]) { border-inline-start: 4px solid var(--ui-success); }
+
+body:is(.skin-den,.skin-noc).app .view :is(.neu-card,.neu-blok,.crm-panel,.crm-board,.deska-bok,.deska-boky,.q-karta,.q-panel,.q-card,.panel,.card,.surface,.slozka,.plat) {
+  color: var(--ui-ink);
+  background: var(--ui-panel) !important;
+  border: 1px solid var(--ui-surface-line);
+  border-radius: var(--ui-radius);
+  box-shadow: none !important;
+  text-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
-/* Semantic action variants: filled for the commit action, outlined for the
-   reversible choice, quiet for navigation, red ink for destructive work. */
-body.app:is(.skin-den,.skin-noc) .view button:is(.akcent,.plny),
-body.app:is(.skin-den,.skin-noc) .view .q-btn:is(.akcent,.plny) {
-  color:var(--ui-accent-on)!important; border-color:transparent!important; background:var(--ui-accent)!important; font-weight:650;
+body:is(.skin-den,.skin-noc).app .view :is(.neu-card,.neu-blok,.crm-panel,.deska-bok,.deska-boky,.q-karta,.q-panel,.q-card,.panel,.card,.surface,.slozka,.plat) {
+  padding: clamp(16px, 1.6vw, 26px);
 }
-body.app:is(.skin-den,.skin-noc) .view button:is(.obrys),
-body.app:is(.skin-den,.skin-noc) .view .q-btn.obrys {
-  color:var(--ui-ink); border-color:var(--control-line); background:transparent!important;
-}
-body.app:is(.skin-den,.skin-noc) .view button:is(.tichy),
-body.app:is(.skin-den,.skin-noc) .view .q-btn.tichy { color:var(--ui-accent-ink); border-color:transparent; background:transparent!important; }
-body.app:is(.skin-den,.skin-noc) .view button:is(.pozor,[data-destructive]),
-body.app:is(.skin-den,.skin-noc) .view .q-btn:is(.pozor,[data-destructive]) {
-  color:var(--lg-error)!important; border-color:color-mix(in srgb,var(--lg-error) 35%,transparent)!important;
-  background:color-mix(in srgb,var(--lg-error) 7%,var(--ui-panel))!important;
-}
-body.app:is(.skin-den,.skin-noc) .view button.ikona,
-body.app:is(.skin-den,.skin-noc) .view .q-btn.ikona { display:inline-grid; width:44px; min-width:44px; padding:0; place-items:center; }
-body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip) { min-height:28px; padding:4px 10px; border:1px solid var(--ui-line); border-radius:999px; color:var(--ui-ink-muted); background:color-mix(in srgb,var(--ui-ink) 4%,var(--ui-panel)); font-size:var(--t6); line-height:1.2; }
-body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip)[aria-pressed="true"],
-body.app:is(.skin-den,.skin-noc) .view :is(.q-chip,.plan-chip,.tm-chip).on { color:var(--ui-accent-ink); border-color:color-mix(in srgb,var(--ui-accent) 30%,var(--ui-line)); background:var(--ui-selected); }
 
-/* The workspace header exposes reversible actions directly. Appearance is
-   an explicit three-choice control; no long-press is needed to reach System. */
-body.app:is(.skin-den,.skin-noc) .dock .appearance-control { display:inline-flex; align-items:center; margin:0; }
-body.app:is(.skin-den,.skin-noc) .dock .appearance-select {
-  width:auto!important; min-width:92px; min-height:40px; padding:6px 28px 6px 11px;
-  border:1px solid var(--ui-line)!important; border-radius:12px!important;
-  color:var(--ui-ink)!important; background:var(--ui-panel-raised)!important;
-  font:inherit; font-size:13px;
+body:is(.skin-den,.skin-noc).app .view :is(h1,h2,h3,.title,.pr-titulek,.console-title) {
+  color: var(--ui-ink);
+  font-family: var(--ui-font);
+  font-weight: 650;
+  letter-spacing: -.035em;
 }
-body.app:is(.skin-den,.skin-noc) .dock .console-actions { display:inline-flex; align-items:center; gap:8px; }
-body.app:is(.skin-den,.skin-noc) .dock .console-actions svg,
-body.app:is(.skin-den,.skin-noc) .dock .console-capture svg { flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-@media(max-width:899px) {
- body.app:is(.skin-den,.skin-noc) .dock .console-actions { display:none!important; }
- body.app:is(.skin-den,.skin-noc) .dock .console-capture { width:44px; min-width:44px; padding:0; justify-content:center; }
- body.app:is(.skin-den,.skin-noc) .dock .console-capture span { display:none; }
- body.app:is(.skin-den,.skin-noc) .dock .appearance-select { min-width:84px; max-width:90px; min-height:40px; }
+body:is(.skin-den,.skin-noc).app .view :is(h1,.title,.pr-titulek) { font-size: clamp(28px, 2.7vw, 38px); line-height: 1.12; }
+body:is(.skin-den,.skin-noc).app .view h2 { font-size: 21px; line-height: 1.25; }
+body:is(.skin-den,.skin-noc).app .view h3 { font-size: 16px; line-height: 1.35; }
+body:is(.skin-den,.skin-noc).app .view :is(.lbl,.pod,.sub,.druhy) { color: var(--ui-ink-muted); }
+body:is(.skin-den,.skin-noc).app .view :is(.pocet,.cifry,.mena,.flap,.kpi) { font-variant-numeric: tabular-nums; }
+
+body:is(.skin-den,.skin-noc).app .view a { color: var(--ui-accent-ink); text-underline-offset: 3px; }
+body:is(.skin-den,.skin-noc).app .view a:hover { text-decoration-thickness: 2px; }
+body:is(.skin-den,.skin-noc).app .view svg { flex: none; }
+
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--ui-surface-line);
+  border-radius: 16px;
+  color: var(--ui-ink-muted);
+  background: color-mix(in srgb, var(--ui-ink) 3%, var(--ui-panel));
+  font-size: 14px;
+  line-height: 1.5;
+}
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > :is(svg,.empty-illustration) {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  margin: 0 0 4px;
+  color: var(--ui-ink-quiet);
+}
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > svg { stroke: currentColor; }
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > .empty-illustration svg { width: 28px; height: 28px; }
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > b {
+  margin: 0;
+  color: var(--ui-ink);
+  font-size: 15px;
+  font-weight: 620;
+}
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > .center { margin: 4px 0 0 !important; }
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > .center > button {
+  min-height: 40px;
+  padding-inline: 14px;
+  color: var(--ui-accent-ink);
+  background: transparent;
+}
+
+body:is(.skin-den,.skin-noc).app .view .kresba.budik.linearni .drazka {
+  fill: color-mix(in srgb, var(--ui-ink) 10%, var(--ui-panel));
+  stroke: var(--ui-line);
+  stroke-width: .75;
+}
+body:is(.skin-den,.skin-noc).app .view .kresba.budik.linearni .plneni {
+  fill: var(--ui-accent);
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: apple-progress-arrive 300ms cubic-bezier(.2,.8,.2,1) both;
+}
+body:is(.skin-den,.skin-noc).app .view :is(.q-budik-host.pozor,.pozor) .kresba.budik.linearni .plneni { fill: var(--ui-warning); }
+@keyframes apple-progress-arrive { from { transform: scaleX(.92); opacity: .6; } to { transform: scaleX(1); opacity: 1; } }
+body:is(.skin-den,.skin-noc).app .q-toast {
+  border: 1px solid color-mix(in srgb, var(--ui-panel) 22%, transparent);
+  border-radius: 999px;
+  color: var(--ui-page) !important;
+  background: var(--ui-ink) !important;
+  box-shadow: var(--ui-shadow) !important;
+}
+
+/* Empty states use a real local SVG symbol instead of text artwork. */
+body:is(.skin-den,.skin-noc).app .empty-illustration {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  margin: 0 auto 14px;
+  color: var(--ui-ink-muted);
+}
+body:is(.skin-den,.skin-noc).app .empty-illustration > svg {
+  width: 40px;
+  height: 40px;
+}
+
+body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
+  border: 1px solid var(--ui-glass-edge);
+  border-radius: 22px;
+  color: var(--ui-ink);
+  background: var(--ui-glass);
+  box-shadow: var(--ui-shadow);
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.q-vypinac) { transition: none !important; }
+  body:is(.skin-den,.skin-noc).app .view .kresba.budik.linearni .plneni { animation: none !important; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body:is(.skin-den,.skin-noc).app.liquid :is(.dock .console-toolbar,.dock .slots,.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
+    border-color: var(--ui-line);
+    background: var(--ui-panel);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  body:is(.skin-den,.skin-noc).app .view :is(button,input,select,textarea,.q-segmenty,.q-vypinac,.q-alert,.deska-bok) { border: 1px solid CanvasText !important; }
 }

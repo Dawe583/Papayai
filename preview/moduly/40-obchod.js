@@ -378,38 +378,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   };
   function kc(n) { return cislo(n) + ' Kč'; }
 
-  // Kresby do prázdných stavů. ASCII rodina z etalon.css: monospace,
-  // tuš 3, znaky / | - _ . o a mezera, žádný akcent. Každá obrazovka
-  // má svoji, protože prázdno u ní znamená něco jiného: kartotéka
-  // roste po schodech, nabídka je obálka, slib je zaškrtnutá krabice.
-  // <em> je jediné místo, kde kresba smí mít plnou tuš.
-  var ASCII_SCHODY =
-    '     <em>__</em>\n' +
-    '  __|\n' +
-    '__|\n';
-  var ASCII_OBALK =
-    ' _____\n' +
-    '|     |\n' +
-    '|  <em>o</em>  |\n' +
-    '|_____|\n';
-  var ASCII_KRABICE =
-    ' ____\n' +
-    '|  <em>o</em> |\n' +
-    '|____|\n';
+  // Empty states use the matching outline symbol from the shared icon set.
+  function prazdnaIkona(jmeno) {
+    var ikony = window.Etalon.ikony;
+    return ikony && ikony.prazdno ? ikony.prazdno(jmeno) : '';
+  }
 
-  /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
-      nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
-      takže je to týž aparát jako v nabídce a liště. Čtvrtý parametr je
-      kresba z písma: prázdno je stav, ne díra, a kresba ho řekne
-      dřív než věta. */
+  /** Prázdný stav používá značku modulu a případně vlastní ikonu. Třetí
+      parametr kam je nepovinný. */
   // Paty parametr je akce: musi lezet uvnitr stavu, protoze vyzva,
   // ktera ma tlacitko jen vedle sebe, nikam nevede (preview/prazdno.cjs).
-  function prazdno(nadpis, veta, kam, kresba, akce) {
+  function prazdno(nadpis, veta, kam, ikona, akce) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
+    var znacka = ikona ? prazdnaIkona(ikona) : '';
+    if (!znacka && m.ico) znacka = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + m.ico + '</svg>';
     return '<div class="prazdno neu-card-well">' +
-      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
-        m.ico + '</svg>' : '') +
-      (kresba ? '<pre class="ascii mt2" aria-hidden="true">' + kresba + '</pre>' : '') +
+      znacka +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 
@@ -863,7 +847,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       uvnitr += vMesici[k] || 0;
       return soucet;
     });
-    return { rada: rada, uvnitr: uvnitr };
+    return { rada: rada, uvnitr: uvnitr, klice: klice };
+  }
+
+  function popiskyMesicu(klice) {
+    return klice.map(function (k) {
+      return D.MESICE_3[Number(k.slice(5, 7)) - 1] + ' ' + k.slice(0, 4);
+    });
   }
 
   function jiskraKlienta(k) {
@@ -882,11 +872,30 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return (i ? 'L' : 'M') + b.x + ' ' + b.y;
     }).join(' ');
     var posledni = body[body.length - 1];
-    return '<svg class="q-jiskra-radek" viewBox="0 0 120 18" role="img" aria-label="' +
-      esc('Paid over the last ' + JISKRA_MESICU + ' months, ' +
-          cislo(m.uvnitr) + ' of it inside the window') + '">' +
+    var popisky = popiskyMesicu(m.klice);
+    var popis = 'Cumulative paid income. ' + cislo(m.uvnitr) +
+      ' Kč received in the last ' + JISKRA_MESICU + ' months. Units Kč, Period ' +
+      popisky[0] + ' to ' + popisky[popisky.length - 1];
+    return '<div class="crm-jiskra-host" data-crm-jiskra="' + esc(k.id) + '">' +
+      '<svg class="q-jiskra-radek" viewBox="0 0 120 18" role="img" aria-label="' +
+      esc(popis) + '">' +
       '<path d="' + d + '" />' +
-      '<circle cx="' + posledni.x + '" cy="' + posledni.y + '" r="2.5" /></svg>';
+      '<circle cx="' + posledni.x + '" cy="' + posledni.y + '" r="2.5" /></svg></div>';
+  }
+
+  /* Tabulka nese všech 12 kumulativních měsíčních hodnot, které malá jiskra
+     neukazuje osou. Zavřený detail zpřístupní konkrétní hodnoty po otevření. */
+  function kresliJiskryKlientu(el) {
+    var G = window.Etalon.graf;
+    if (!G || typeof G.tabulka !== 'function') return;
+    [].slice.call(el.querySelectorAll('[data-crm-jiskra]')).forEach(function (host) {
+      var m = mesicniObrat(host.getAttribute('data-crm-jiskra'));
+      var popisky = popiskyMesicu(m.klice);
+      var radky = m.rada.map(function (hodnota, i) {
+        return { popis: popisky[i], hodnota: cislo(hodnota) };
+      });
+      G.tabulka(host, radky, { nadpis: 'Paid total by month (Kč)' });
+    });
   }
 
   /* FILTR KARTOTÉKY JAKO ŠTÍTKY (q-filtry, knihovna.css:4105, vzorník 83).
@@ -1594,6 +1603,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var karty = poradiKaret();
       var pece = pecePodleKlienta();
       pisCislo(el, 'pocet', String(karty.length));
+      // První kartu vytváří prázdný stav; v hlavičce se akce vrátí, až
+      // existuje seznam a člověk může přidat dalšího klienta.
+      var tlacitkoNovy = p(el, 'klientNovy');
+      if (tlacitkoNovy) tlacitkoNovy.hidden = karty.length === 0;
       // Průměrné teplo kartotéky. Podle něj se pozná ODCHYLKA, tedy ten
       // jediný pruh, který má mít barvu; bez průměru by se barvilo podle
       // pevného prahu a v zanedbané kartotéce by svítily všechny.
@@ -1631,15 +1644,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // hledani a tlacitko vypne oboji, at se to nemeni.
         ? prazdno('Nobody matches',
                   'The search above hides every card. Clear it and they come back.',
-                  'klienti', ASCII_SCHODY,
+                  'klienti', 'briefcase',
                   vPrazdne('<button class="q-btn tichy" type="button" ' +
                     'data-akce="filtrVypni">Clear search</button>'))
         : prazdno(
             'No clients yet',
             'A card comes with the first job, or one is written here.',
-            'klienti', ASCII_SCHODY,
+            'klienti', 'briefcase',
             vPrazdne('<button class="q-btn tichy" type="button" ' +
               'data-akce="novy">New client</button>')));
+
+      kresliJiskryKlientu(el);
 
       var vice = p(el, 'clVice');
       var zbyva = Math.max(0, vybrane.length - zobrazene.length);
@@ -1652,7 +1667,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         slozeni(p(el, 'clPoLhute'), bokPoLhute());
         slozeni(p(el, 'clPozor'), bokPozor(karty));
         slozeni(p(el, 'clObrat'), bokObrat(karty));
-        slozeni(p(el, 'crmFronta'), frontaChipsKod());
+        slozeni(p(el, 'crmFronta'), frontaSouhrnKod());
         kolotocPece(el);
         rozptylSouctu(el, karty);
         kresliSegmentDonut(el, karty);
@@ -2288,7 +2303,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       pis(el, 'krok', dalsiKrok(k));
       seznam(p(el, 'zakazky'), radkyZakazek(k),
-        prazdno('No jobs yet', 'Start one in Jobs.', 'zakazky', ASCII_SCHODY));
+        prazdno('No jobs yet', 'Start one in Jobs.', 'zakazky', 'briefcase'));
       // Osa se skládá jedním zápisem: řádky nemají klíč, protože stopa
       // se nepřesouvá ani nemizí, jen jich přibývá odshora.
       slozeni(p(el, 'osa'), osaRadky(stopy(k)));
@@ -2846,18 +2861,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         b.setAttribute('aria-pressed', String(b.dataset.proposalFilter === (el.dataset.proposalFilter || '')));
       });
       var viditelne = poradi.filter(function (x) { return !el.dataset.proposalFilter || x.n.stav === el.dataset.proposalFilter; });
+      var tlacitkoNova = p(el, 'nabidkaNova');
+      if (tlacitkoNova) tlacitkoNova.hidden = viditelne.length === 0;
+      var bezKlientu = !D.db.klienti || D.db.klienti.length === 0;
+      var akcePrazdne = bezKlientu
+        ? '<button class="q-btn tichy" type="button" data-go="klienti">Add a client</button>'
+        : '<button class="q-btn tichy" type="button" data-akce="nova">Log a proposal</button>';
       seznam(p(el, 'seznam'), viditelne.map(function (x) {
         return { klic: x.n.id, kod: polozkaNabidky(x) };
       }), prazdno(
-        'No proposals',
-        'Log what you sent, watch how long it lies.',
-        // Deska nabidek je misto, kde nabidka vznika: zapisNabidku
-        // obsluhuje i tlacitko v hlavicce obrazovky (data-akce="nova"),
-        // takze cesta existuje a patri dovnitr prazdna. Bez karty na
-        // kartotce odmitne a rekne proc, coz je stary zavazek modulu.
-        'nabidky', ASCII_OBALK,
-        vPrazdne('<button class="q-btn tichy" type="button" ' +
-          'data-akce="nova">Log a proposal</button>')));
+        bezKlientu ? 'Add a client first' : 'No proposals',
+        bezKlientu
+          ? 'Every proposal needs a client. Add a client card to continue.'
+          : 'Log what you sent, watch how long it lies.',
+        bezKlientu ? 'klienti' : 'nabidky',
+        bezKlientu ? 'briefcase' : 'file-text',
+        vPrazdne(akcePrazdne)));
 
       kresliStoh(el, poradi);
 
@@ -2878,7 +2897,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kresliVzorek(el);
       kresliStavy(el, poradi);
       kresliBilanci(el);
-      slozeni(p(el, 'crmFronta'), frontaChipsKod());
+      slozeni(p(el, 'crmFronta'), frontaSouhrnKod());
 
       priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
@@ -3043,10 +3062,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return D.filtr('sliby') === 'ja' && D.db.sliby.length
         ? prazdno('You owe nobody',
             'Switch to Everyone to see what the others promised.', 'sliby',
-            ASCII_KRABICE)
+            'check-circle')
         : prazdno('You owe nobody',
             'An empty list is good news. Log a promise the moment you make it.',
-            'sliby', ASCII_KRABICE);
+            'sliby', 'check-circle');
     }
     var kod = otevrene.map(function (s) { return polozkaSlibu(s, tym); }).join('') +
       splnene.slice(0, SPLNENYCH_STROP).map(function (s) {
@@ -3058,7 +3077,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     if (!otevrene.length) {
       kod = prazdno('All done', 'Nothing pending. The done ones lie below.',
-        'sliby', ASCII_KRABICE) + kod;
+        'sliby', 'check-circle') + kod;
     }
     return kod;
   }
@@ -3165,7 +3184,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     seznam(p(el, 'dnesek'), radky,
       prazdno('Nothing due today', 'No promise, no loose note.', 'sliby',
-        ASCII_KRABICE));
+        'check-circle'));
   }
 
   /** Hlavní číslo obrazovky. Jedno na obě polohy, protože hlavní čtení je
@@ -3456,7 +3475,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     seznam(p(el, 'seznam'), d.radky, prazdno(
       'Nothing to call today',
       'Promises due, silent proposals and next steps line up here.',
-      'sliby', ASCII_KRABICE));
+      'sliby', 'check-circle'));
   }
 
   O.sliby = {
@@ -3579,7 +3598,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           // Tady bezi stejny stav v poloze Sliby, takze akce nese jmeno,
           // ktere tenhle view zna (O.sliby.sestav, akce novy) a text
           // hlavicky na teto obrazovce.
-          'nabidky', ASCII_OBALK,
+          'nabidky', 'file-text',
           vPrazdne('<button class="q-btn tichy" type="button" ' +
             'data-akce="novy">Log a proposal</button>')));
       } else if (poloha === 'dnes') {
@@ -4717,19 +4736,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<div class="list">' + jeho.map(function (r) { return r.kod; }).join('') + '</div>';
   }
 
-  /** Chipy fronty pro cely prostor (klienti, nabidky). Tri kose
-      z D.followup() plus dnesek z D.dnesObvolat(); cisla pocita
-      data.js, tady se jen ctou, takze se s pipeline nerozejdou. */
-  function frontaChipsKod() {
+  /** Souhrn kontaktů pro klienty a nabídky. Počty čte z existující
+      fronty, aby se přehled nerozešel s daty, která používají akce. */
+  function frontaSouhrnKod() {
     var f = D.followup();
     var kolik = D.dnesObvolat().length;
-    function chip(text, n) {
-      return '<span class="neu-chip">' + esc(text + ' ' + n) + '</span>';
+    function radek(text, n) {
+      return '<div class="crm-followup-metric" role="listitem"><span>' +
+        esc(text) + '</span><strong>' + esc(n) + '</strong></div>';
     }
-    return chip('Remind 7 days', f.sedm.length) +
-      chip('Call 14 days', f.ctrnact.length) +
-      chip('Close 30 days', f.tricet.length) +
-      chip('To call', kolik);
+    return radek('Remind within 7 days', f.sedm.length) +
+      radek('Call within 14 days', f.ctrnact.length) +
+      radek('Close within 30 days', f.tricet.length) +
+      radek('To call today', kolik);
   }
 
   /** Chipy fazi pro pipeline. Sest fazi z crmKanban(), tedy totez

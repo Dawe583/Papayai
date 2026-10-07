@@ -156,24 +156,9 @@
           tlačítko vede do Settings a modul ho schová ve stavu, kdy už
           je připojeno a fronta je prostě prázdná. -->
       <div class="prazdno sk-plat" data-p="prazdno">
-        <!-- Kresba z písma: zásuvka s dvěma kolíky a odpojeným kabelem.
-             Prázdno tady znamená "není zapojeno"; znaky jen _ | ( ) o
-             a mezera, žádná tuš navíc (etalon.css, .ascii). -->
-        <pre class="ascii mt2" aria-hidden="true" data-p="prazdnoAscii"> _____
-|     |
-| o o |
-|_____|
-   ||
-   ||</pre>
-        <!-- DVĚ KRESBY, DVA RŮZNÉ PRÁZDNÉ STAVY, VŽDY JEN JEDNA VIDĚT.
-             Zásuvka nahoře mluví o NEPŘIPOJENO; jakmile spojení stojí
-             a fronta je prostě prázdná, zásuvka lže. Druhá kresba je
-             q-prazdno-kresba (Kokonut UI, dvanáct sinusových cest,
-             preview/kokonut.js prazdnoKresba), tichá čára v --ink 0,08,
-             která neříká nic než "tady nic není". Přepíná je
-             96-lautomation.js podle spojeni(); dvě kresby naráz by byly
-             dva výklady jednoho stavu (vkus H4). Šířka 240 bodů je
-             v atributu, ne z obalu: shoda.js měří na bod. -->
+        <!-- The workflow symbol marks the connection state. -->
+        <span class="empty-illustration" data-empty-icon="workflow" aria-hidden="true" data-p="prazdnoIllustration"></span>
+        <!-- A quiet generated line replaces the symbol when connected. -->
         <span data-p="prazdnoKresba" hidden>
           <svg class="q-prazdno-kresba" aria-hidden="true" width="240" height="96"
                viewBox="-120 -48 240 96"></svg>

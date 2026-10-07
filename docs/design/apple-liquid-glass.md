@@ -115,11 +115,17 @@ navigation layer remains visually separate from the task content.
 `preview/apple-components.css` defines the shared interaction language:
 primary, secondary, quiet, and destructive actions; text fields and validation;
 switches and segmented controls; grouped rows and tables; status feedback; and
-glass overlays. Desktop navigation is grouped into Daily work, Clients,
+glass overlays. A full-screen dock wrapper stays transparent so its legacy
+material cannot blur the page beneath it. Desktop navigation is grouped into Daily work, Clients,
 Growth, Tools, and Settings. The four user-pinned destinations remain on the
 phone tab bar, with the full module catalog available from Menu. Keyboard
 focus, reduced motion/transparency, increased contrast, and forced colors keep
 their platform-aware behavior.
+
+Every route also presents a visible page title. Existing headings remain in
+place; screens that only had a screen-reader title now reveal that heading, and
+screens without one use their existing route label. This keeps navigation and
+the content hierarchy aligned without introducing sample business data.
 
 ### Interaction model
 

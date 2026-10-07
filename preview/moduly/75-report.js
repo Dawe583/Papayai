@@ -1842,7 +1842,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Obsah reportu do BOKU se skládá dřív, než se sáhne na papír:
       // nad prázdným reportem se z něj vrací prázdno a bok musí zhasnout
       // s papírem, ne zůstat ležet s čísly z minulého období.
-      slozeni(q(el, 'reportObsah'), coVReportu(r));
+      var obsahReportu = coVReportu(r);
+      slozeni(q(el, 'reportObsah'), obsahReportu);
+      ukaz(el, 'reportObsah', !!obsahReportu);
 
       if (nic) {
         pis(el, 'text', textReportu(d));

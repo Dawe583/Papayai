@@ -120,7 +120,7 @@ fs.mkdirSync(out, { recursive: true });
         await settle();
         const m = await page.evaluate(() => {
           const q = selector => document.querySelector('.view.on ' + selector);
-          const dock = q('.dock').getBoundingClientRect();
+          const dock = q('.dock .slots').getBoundingClientRect();
           const stage = q('.stage').getBoundingClientRect();
           const selected = q('.dock .slot[aria-current="page"]');
           const s = getComputedStyle(selected), label = getComputedStyle(selected.querySelector('.nm'));
@@ -142,7 +142,7 @@ fs.mkdirSync(out, { recursive: true });
         check(m.pageWidth <= width, name + ': no viewport-wide horizontal scroll');
         if (width >= 900) {
           check(m.focusTop >= 4 && m.focusBottom >= 4, name + ': rail must not clip active focus ring');
-          check(Math.abs(m.dockRight - m.stageLeft) <= 1, name + ': rail edge must match stage origin');
+          check(Math.abs(m.stageLeft - m.dockRight - 12) <= 1, name + ': floating rail must keep its 12px glass inset before the workspace');
           check(m.font === '13px' && m.lineHeight === '20px', name + ': desktop navigation type must stay 13/20px');
         }
         if ([402, 1024, 1440].includes(width)) {
@@ -250,7 +250,7 @@ fs.mkdirSync(out, { recursive: true });
           r.selectNodeContents(el);
           const trect = r.getBoundingClientRect();
           const vnitrni = el.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
-          if (trect.width > vnitrni + 1) orezane.push(el.className || el.tagName);
+          if (trect.width > vnitrni + 1) orezane.push((el.className || el.tagName) + ' "' + el.textContent.trim() + '" ' + Math.round(trect.width) + '/' + Math.round(vnitrni));
         }
         if (st.overflowY === 'hidden' && el.scrollHeight > el.clientHeight + 1)
           pritezene.push(el.className || el.tagName);
@@ -392,8 +392,15 @@ fs.mkdirSync(out, { recursive: true });
     }
 
     await open(402, 874, 'zakazky', 'den');
-    await page.locator('.view.on .medallion').click();
-    check(await page.locator('.view.on').getAttribute('data-view') === 'nabidka', 'mobile launcher must open Menu');
+    const more = page.locator('.view.on .dock .slots [data-go="nabidka"]');
+    check(await more.count() === 1, 'mobile navigation must expose one labeled More destination');
+    check(await page.locator('.view.on .dock .slots .slot').count() === 5, 'mobile navigation must show four quick destinations and More');
+    await more.click();
+    check(await page.locator('.view.on').getAttribute('data-view') === 'nabidka', 'More must open the module map');
+    check(await page.locator('.view.on .dock .slots [data-go="nabidka"]').getAttribute('aria-current') === 'page', 'More stays selected while the module map is open');
+    check(await page.locator('.view.on [data-menu-utility][data-go="ukony"]').count() === 1, 'Actions is available from the mobile module map');
+    await page.locator('.view.on [data-menu-utility][data-go="ukony"]').click();
+    check(await page.locator('.view.on').getAttribute('data-view') === 'ukony', 'Actions utility opens the Actions screen');
     await page.emulateMedia({ forcedColors: 'active' });
     await open(1024, 768, 'zakazky', 'den');
     await page.keyboard.press('Tab');

@@ -710,15 +710,15 @@
   function sdileni(el) {
     var kusy = [].slice.call(el.querySelectorAll('.q-sdileni-kus'));
     kusy.forEach(function (k, i) { k.style.setProperty('--i', String(i)); });
-    // Řada má pevnou šířku n krát 40: šířka se nepřechází (vkus P2).
+    // Řada má pevnou šířku n krát 44, takže má každý kus cíl podle Apple HIG.
     // Píše se do --sirka, ne do style.width: zavřená řada musí mít
     // šířku nula, aby se nepočítala do scrollWidth desky (viz oddíl
     // ZAVŘENÁ ŘADA MÁ NULOVOU ŠÍŘKU v kokonut.css), a inline width by
     // to pravidlo přebil.
     var rada = el.querySelector('.q-sdileni-rada');
-    if (rada) rada.style.setProperty('--sirka', (kusy.length * 40) + 'px');
+    if (rada) rada.style.setProperty('--sirka', (kusy.length * 44) + 'px');
 
-    /* Strana odkrytí se MĚŘÍ, ne hádá. Řada je široká n krát 40 a leží
+    /* Strana odkrytí se MĚŘÍ, ne hádá. Řada je široká n krát 44 a leží
        absolutně od levé hrany spouštěče; na Reportu spouštěč stojí
        u pravé hrany desky, takže řada tekla 52 bodů za obsahovou hranu
        plochy (naměřeno na 1440, řada 1332 az 1492 při hraně 1440) a
@@ -733,7 +733,7 @@
       var rs = schranka.getBoundingClientRect();
       var prava = rs.left + (schranka.clientWidth || rs.width);
       var re = el.getBoundingClientRect();
-      var sirka = kusy.length * 40;
+      var sirka = kusy.length * 44;
       // Vejde se doprava od levé hrany spouštěče? Osm bodů rezervy je
       // odsazení plochy, aby řada nesedla přesně na hranu.
       el.classList.toggle('vlevo', re.left + sirka > prava - 8);
@@ -786,18 +786,6 @@
         if (zap && !e.detail && kusy[aktivni]) kusy[aktivni].focus();
       });
     }
-    el.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' && e.key !== 'Esc') return;
-      if (el.getAttribute('aria-expanded') !== 'true') return;
-      e.preventDefault();
-      // Zastavit bublání je nutné, ne slušnost: Escape nad appkou
-      // znamená krok zpět, a bez tohohle řádku Report po zavření řady
-      // rovnou odešel (naměřeno: po Escape už na obrazovce nebyla ani
-      // jedna .q-sdileni). Escape zavírá NEJBLIŽŠÍ otevřenou věc.
-      e.stopPropagation();
-      otevri(false);
-      if (hlavni) hlavni.focus();
-    });
     kusy.forEach(function (k) {
       k.addEventListener('click', function () {
         vystrel(el, 'q-sdileni', { akce: k.getAttribute('data-akce') || '' });
@@ -1294,6 +1282,25 @@
     ['[data-zem-paprsky], canvas.q-zem-paprsky', 'paprsky', paprsky],
     ['[data-hlas]', 'hlas', function (el) { hlas(el); }]
   ];
+
+  /* Sdílecí řada je vnořená do vysunuté plochy. Escape ji zavře dřív,
+     než dokumentový správce vrstev obslouží stejné Escape a zavře celou
+     plochu pod ní. */
+  window.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' && e.key !== 'Esc') return;
+    var sdileni = e.target && e.target.closest
+      ? e.target.closest('.q-sdileni[aria-expanded="true"]') : null;
+    if (!sdileni) return;
+    e.preventDefault();
+    e.stopPropagation();
+    sdileni.setAttribute('aria-expanded', 'false');
+    sdileni.querySelectorAll('.q-sdileni-kus').forEach(function (tlacitko) {
+      tlacitko.tabIndex = -1;
+    });
+    var hlavni = sdileni.querySelector('.q-sdileni-hlavni');
+    if (hlavni) hlavni.focus();
+  }, true);
+
   /* Deník čekání se sám nespouští: kroky zná modul, ne značka. Značka
      data-denik-cekani je tu proto, aby ho obrazovka našla, a chování
      dá Etalon.kokonut.denik(el, kroky). Totéž psací stroj a převod
