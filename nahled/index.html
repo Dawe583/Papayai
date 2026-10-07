@@ -37800,6 +37800,15 @@ body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns:not(:has(
   padding-top: 0;
   border-top: 0;
 }
+body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-vat .q-budik-host {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none !important;
+}
 body:is(.skin-den,.skin-noc).app .view[data-view="cashflow"] .stats.cisla,
 body:is(.skin-den,.skin-noc).app .view[data-view="provoz"] .stats.cisla,
 body:is(.skin-den,.skin-noc).app .view[data-view="dokumenty"] .stats.cisla {
@@ -37825,8 +37834,10 @@ body:is(.skin-den,.skin-noc).app .view .crm-metrics {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
   padding: 14px 0;
+  border: 0;
   border-block: 1px solid var(--ui-line);
-  background: transparent;
+  border-radius: 0;
+  background: transparent !important;
 }
 body:is(.skin-den,.skin-noc).app .view .crm-metrics > * { min-width: 0; padding: 6px 18px; border-inline-start: 1px solid var(--ui-line); }
 body:is(.skin-den,.skin-noc).app .view .crm-metrics > :first-child { padding-inline-start: 0; border-inline-start: 0; }
@@ -37839,6 +37850,13 @@ body:is(.skin-den,.skin-noc).app .view .crm-rail {
   align-content: start;
   gap: 12px;
 }
+body:is(.skin-den,.skin-noc).app .view .crm-shell .crm-panel > .q-seznam {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin-top: 14px;
+}
+body:is(.skin-den,.skin-noc).app .view .crm-shell .prazdno { width: 100%; grid-column: 1 / -1; }
 body:is(.skin-den,.skin-noc).app .view .crm-metrics strong.odo {
   display: inline-flex;
   align-items: baseline;
@@ -37971,7 +37989,32 @@ body:is(.skin-den,.skin-noc).app .view[data-view="uvod"] .q-kroky { width: min(1
   body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary > * { padding: 14px 0; border-inline-start: 0; border-top: 1px solid var(--ui-line); }
   body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary > :first-child { padding-top: 0; border-top: 0; }
   body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary > :nth-child(2) { grid-column: 1; }
-  body:is(.skin-den,.skin-noc).app .view :is(.crm-metrics,.stats.cisla) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body:is(.skin-den,.skin-noc).app .view .crm-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body:is(.skin-den,.skin-noc).app .view .crm-metrics > :nth-child(2) {
+    padding: 6px 12px;
+    border-top: 0;
+    border-inline-start: 1px solid var(--ui-line);
+  }
+  body:is(.skin-den,.skin-noc).app .view .crm-metrics > :last-child {
+    grid-column: 1 / -1;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--ui-line);
+    border-inline-start: 0;
+  }
+  body:is(.skin-den,.skin-noc).app .view[data-view="nabidky"] .crm-panel > .crm-toolbar:has([data-proposal-filter]) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  body:is(.skin-den,.skin-noc).app .view[data-view="nabidky"] .crm-panel > .crm-toolbar:has([data-proposal-filter])::-webkit-scrollbar { display: none; }
+  body:is(.skin-den,.skin-noc).app .view[data-view="nabidky"] [data-proposal-filter] {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding-inline: 11px;
+    font-size: 12px;
+  }
   body:is(.skin-den,.skin-noc).app .view:is([data-view="automation-sends"],[data-view="automation-accounts"],[data-view="automation-replies"]) .stats.divided { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body:is(.skin-den,.skin-noc).app .view[data-view="radar"] .seo-dashboard { grid-template-columns: minmax(0, 1fr); }
   body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header) { align-items: flex-start; flex-direction: column; }
@@ -37987,6 +38030,11 @@ body:is(.skin-den,.skin-noc).app {
   --ui-danger: #b42318;
   --ui-success: #18733a;
   --ui-warning: #865600;
+}
+body.skin-noc.app {
+  --ui-danger: #ff6961;
+  --ui-success: #30d158;
+  --ui-warning: #ffd60a;
 }
 
 body:is(.skin-den,.skin-noc).app .view,
@@ -38529,6 +38577,70 @@ body:is(.skin-den,.skin-noc).app .view a { color: var(--ui-accent-ink); text-und
 body:is(.skin-den,.skin-noc).app .view a:hover { text-decoration-thickness: 2px; }
 body:is(.skin-den,.skin-noc).app .view svg { flex: none; }
 
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--ui-surface-line);
+  border-radius: 16px;
+  color: var(--ui-ink-muted);
+  background: color-mix(in srgb, var(--ui-ink) 3%, var(--ui-panel));
+  font-size: 14px;
+  line-height: 1.5;
+}
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > :is(svg,.empty-illustration) {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  margin: 0 0 4px;
+  color: var(--ui-ink-quiet);
+}
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > svg { stroke: currentColor; }
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > .empty-illustration svg { width: 28px; height: 28px; }
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > b {
+  margin: 0;
+  color: var(--ui-ink);
+  font-size: 15px;
+  font-weight: 620;
+}
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > .center { margin: 4px 0 0 !important; }
+body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > .center > button {
+  min-height: 40px;
+  padding-inline: 14px;
+  color: var(--ui-accent-ink);
+  background: transparent;
+}
+
+body:is(.skin-den,.skin-noc).app .view .kresba.budik.linearni .drazka {
+  fill: color-mix(in srgb, var(--ui-ink) 10%, var(--ui-panel));
+  stroke: var(--ui-line);
+  stroke-width: .75;
+}
+body:is(.skin-den,.skin-noc).app .view .kresba.budik.linearni .plneni {
+  fill: var(--ui-accent);
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: apple-progress-arrive 300ms cubic-bezier(.2,.8,.2,1) both;
+}
+body:is(.skin-den,.skin-noc).app .view :is(.q-budik-host.pozor,.pozor) .kresba.budik.linearni .plneni { fill: var(--ui-warning); }
+@keyframes apple-progress-arrive { from { transform: scaleX(.92); opacity: .6; } to { transform: scaleX(1); opacity: 1; } }
+body:is(.skin-den,.skin-noc).app .q-toast {
+  border: 1px solid color-mix(in srgb, var(--ui-panel) 22%, transparent);
+  border-radius: 999px;
+  color: var(--ui-page) !important;
+  background: var(--ui-ink) !important;
+  box-shadow: var(--ui-shadow) !important;
+}
+
 /* Empty states use a real local SVG symbol instead of text artwork. */
 body:is(.skin-den,.skin-noc).app .empty-illustration {
   display: grid;
@@ -38556,6 +38668,7 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
 
 @media (prefers-reduced-motion: reduce) {
   body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.q-vypinac) { transition: none !important; }
+  body:is(.skin-den,.skin-noc).app .view .kresba.budik.linearni .plneni { animation: none !important; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   body:is(.skin-den,.skin-noc).app.liquid :is(.dock .console-toolbar,.dock .slots,.dock .menu-spoustec,.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
@@ -39118,28 +39231,10 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
             <span>VAT, this year</span>
             <span class="hodnota" data-p="dphZbyva">1,500,000 Kč left</span>
           </div>
-          <!-- LIMIT DPH JAKO ZOUBKOVÝ BUDÍK, vlna 15
-               (bklit packages/ui/src/charts/notch-gauge-shared.ts,
-               @bklitui/ui 0.0.0, Visx 4.0.1, motion 12.27, MIT;
-               K2.budik tvar linearni, 72 zoubků).
-
-               PROČ ZOUBKY MÍSTO SOUVISLÉ HLADINY. Souvislý pruh o čtyřech
-               bodech výšky umí říct jen "asi čtvrtina": změřeno na 402,
-               dráha měří 370 bodů a jeden bod je 0,27 procenta limitu,
-               tedy 5 405 Kč, které oko nepřečte. Sedmdesát dva zoubků dělí
-               týž dva miliony po 27 778 Kč a dají se spočítat očima jako
-               dílky na stupnici. Výška roste ze 4 na 24 bodů, tedy o 20;
-               karta tím na 402 povyroste ze 132 na 152 bodů, což je pod
-               krokem s3 a deska se o ohyb nezlomí (měřeno níž ve zprávě).
-
-               HOSTITEL NESE ROLI, NE SVG. K2.budik kreslí svg s role="img";
-               poměr k limitu je průběh, takže roli progressbar a trojici
-               hodnot drží obal, který zůstává v DOM i po překreslení
-               kresby. Uvnitř leží dnešní .q-pruh jako ZÁLOHA: bez
-               kresby.js (jiný soubor, jiné kolo) se nakreslí a modul do
-               něj píše jako dosud. -->
+          <!-- Host nese roli progressbar a hodnoty pro odečítač. Kresba
+               je viditelná vrstva; bez ní zůstává záložní .q-pruh. -->
           <div class="q-budik-host" data-p="dphPasek" role="progressbar"
-               data-sirka="240" data-vyska="24"
+               data-vyska="24"
                aria-valuemin="0" aria-valuemax="2000000" aria-valuenow="500000"
                aria-valuetext="500,000 of 2,000,000 Kč, 25 percent of the threshold"
                aria-label="Turnover against the VAT registration threshold">

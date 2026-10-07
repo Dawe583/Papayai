@@ -934,75 +934,25 @@
     var s, r;
 
     if (tvar === 'linearni') {
-      // Teploměr je pás: naměřeno 240 v dráze 346 na Kase 402
-      // (106 bodů prázdna) a 240 v 323 na 1440.
+      // Jeden souvislý tvar místo 72 dílků. Na dráze 240 by dílky
+      // široké 2,67 bodu nechávaly 0,66 bodu prázdna mezi každými dvěma.
       r = rozmer(host, volby, sirkaDrahy(host) || 240, 24, true);
       s = svgZaklad('budik linearni', r.sirka, r.vyska, volby.popis);
       var drazka = tvor('rect', 'drazka');
-      atr(drazka, { x: 0, y: 0, width: des(r.sirka), height: des(r.vyska), rx: des(r.vyska / 2) });
+      atr(drazka, { x: 0, y: 4, width: des(r.sirka), height: 16, rx: 8 });
       s.appendChild(drazka);
-      var slot = r.sirka / zoubku;
-      var sirkaZ = Math.max(1.2, slot * 0.8);
-      var zoubky = tvor('g', 'zoubky');
-      for (var i = 0; i < zoubku; i++) {
-        var z = tvor('rect', 'zoubek' + (i < aktivnich ? ' je' : ''));
-        atr(z, {
-          x: des(i * slot + (slot - sirkaZ) / 2), y: 4,
-          width: des(sirkaZ), height: des(r.vyska - 8),
-          rx: des(Math.min(3, sirkaZ / 2))
-        });
-        // Dráha naskočí po 6 ms na zoubek se stropem 120 ms, aktivní
-        // zoubky po 6 ms od 120 ms: 72 zoubků dojede za 120 + 120 +
-        // 180 ms náběhu = 420 ms. bklit má 15 a 20 ms, tedy 1,7 s.
-        z.style.animationDelay = (kaskada(i, 6, 120) + (i < aktivnich ? 120 : 0)) + 'ms';
-        zoubky.appendChild(z);
-      }
-      s.appendChild(zoubky);
-      /* ČÍSLO NA TEPLOMĚRU, 3. září. Lineární budík do téhle chvíle
-         nenesl ani jedno číslo: naměřeno na Kase 402, nula textových
-         prvků v celém svg. Hodnotu měla vedle něj věta obrazovky, tedy
-         jinde a jiným písmem, a to je přesně to, na co si David stěžuje.
-
-         Číslo stojí NA KONCI PLNÉ ČÁSTI, tedy u hranice mezi plným
-         a prázdným, protože tam se stupnice čte. Když je plná část
-         kratší než šířka čísla, přeskočí číslo doprava od hranice, na
-         prázdné zoubky; kotva se tím obrátí a číslo nikdy nevisí za
-         hranou. Lem drží čitelnost na obou stranách, protože plné
-         zoubky jsou akcent a prázdné dráha.
-
-         Nula se kreslí taky, a to schválně: prázdný budík se pak pozná
-         od budíku, který se nenačetl. */
-      /* NA TEPLOMĚRU STOJÍ PROCENTO, NE ČÁSTKA, i když volající částku
-         pošle. Je to to, co zoubky měří: čtyřicet dílků na sto procent.
-         Naměřeno na Kase 402: volající posílá do středu "1,920,000"
-         a nad teploměrem už stojí "1,920,000 Kč left", takže by kresba
-         opsala číslo, které je o osm bodů výš, a to je přesně ta
-         chaotičnost, na kterou si David stěžuje. Procento vedle toho
-         nikde jinde na obrazovce číslem nestojí (je ve větě pod
-         teploměrem slovy) a měří 22 bodů proti 96, takže se vejde
-         i doleva od hranice. Částka zůstává v bublině a v aria. */
+      var naplneni = tvor('rect', 'plneni');
+      atr(naplneni, { x: 0, y: 4, width: des(r.sirka * hodnota / 100), height: 16, rx: 8 });
+      s.appendChild(naplneni);
       var textCisla = Math.round(hodnota) + '%';
-      var cifraB = cislovka(tvor('text', 'hodnota'), 'uvnitr');
-      var hranice = r.sirka * hodnota / 100;
-      atr(cifraB, {
-        x: des(Math.max(4, hranice - 4)), y: des(r.vyska / 2 + 4), 'text-anchor': 'end'
-      });
-      cifraB.textContent = textCisla;
-      s.appendChild(cifraB);
+      if (host.getAttribute('role') === 'progressbar') {
+        s.setAttribute('aria-hidden', 'true');
+        s.removeAttribute('tabindex');
+      }
       s.appendChild(cilOsy(0, r.sirka, r.vyska,
         (stred && stred.popisek ? stred.popisek + '\n' : '') + textCisla, { 'data-index': 0 }));
       host.appendChild(s);
-      /* PŘESKOK DOPRAVA SE ROZHODUJE ZE ZMĚŘENÉ ŠÍŘKY, ne z odhadu:
-         "4%" měří 22 bodů a "1,920,000 Kč" 96, takže hranice, za kterou
-         se číslo doleva nevejde, není jedno číslo, ale vlastnost textu.
-         Naměřeno na Kase 402: plná část teploměru je při 4 procentech
-         14,8 bodu široká, tedy pod šířkou i toho nejkratšího textu. */
-      var mer = K() && K().meritko ? K().meritko(s) : 1;
-      var sirkaCisla = mer > 0 ? cifraB.getBoundingClientRect().width / mer : 0;
-      if (sirkaCisla > 0 && hranice - 4 - sirkaCisla < 0) {
-        atr(cifraB, { x: des(Math.min(r.sirka - 4, hranice + 4)), 'text-anchor': 'start' });
-      }
-      neseCislo(zoubky);
+      neseCislo(naplneni);
       dokonci(s, null, 0, host, volby);
       return s;
     }

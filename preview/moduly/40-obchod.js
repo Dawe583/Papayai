@@ -390,10 +390,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ktera ma tlacitko jen vedle sebe, nikam nevede (preview/prazdno.cjs).
   function prazdno(nadpis, veta, kam, ikona, akce) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
+    var znacka = ikona ? prazdnaIkona(ikona) : '';
+    if (!znacka && m.ico) znacka = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + m.ico + '</svg>';
     return '<div class="prazdno neu-card-well">' +
-      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
-        m.ico + '</svg>' : '') +
-      (ikona ? prazdnaIkona(ikona) : '') +
+      znacka +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + (akce || '') + '</div>';
   }
 

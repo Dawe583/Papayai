@@ -1121,28 +1121,10 @@
             <span>VAT, this year</span>
             <span class="hodnota" data-p="dphZbyva">1,500,000 Kč left</span>
           </div>
-          <!-- LIMIT DPH JAKO ZOUBKOVÝ BUDÍK, vlna 15
-               (bklit packages/ui/src/charts/notch-gauge-shared.ts,
-               @bklitui/ui 0.0.0, Visx 4.0.1, motion 12.27, MIT;
-               K2.budik tvar linearni, 72 zoubků).
-
-               PROČ ZOUBKY MÍSTO SOUVISLÉ HLADINY. Souvislý pruh o čtyřech
-               bodech výšky umí říct jen "asi čtvrtina": změřeno na 402,
-               dráha měří 370 bodů a jeden bod je 0,27 procenta limitu,
-               tedy 5 405 Kč, které oko nepřečte. Sedmdesát dva zoubků dělí
-               týž dva miliony po 27 778 Kč a dají se spočítat očima jako
-               dílky na stupnici. Výška roste ze 4 na 24 bodů, tedy o 20;
-               karta tím na 402 povyroste ze 132 na 152 bodů, což je pod
-               krokem s3 a deska se o ohyb nezlomí (měřeno níž ve zprávě).
-
-               HOSTITEL NESE ROLI, NE SVG. K2.budik kreslí svg s role="img";
-               poměr k limitu je průběh, takže roli progressbar a trojici
-               hodnot drží obal, který zůstává v DOM i po překreslení
-               kresby. Uvnitř leží dnešní .q-pruh jako ZÁLOHA: bez
-               kresby.js (jiný soubor, jiné kolo) se nakreslí a modul do
-               něj píše jako dosud. -->
+          <!-- Host nese roli progressbar a hodnoty pro odečítač. Kresba
+               je viditelná vrstva; bez ní zůstává záložní .q-pruh. -->
           <div class="q-budik-host" data-p="dphPasek" role="progressbar"
-               data-sirka="240" data-vyska="24"
+               data-vyska="24"
                aria-valuemin="0" aria-valuemax="2000000" aria-valuenow="500000"
                aria-valuetext="500,000 of 2,000,000 Kč, 25 percent of the threshold"
                aria-label="Turnover against the VAT registration threshold">

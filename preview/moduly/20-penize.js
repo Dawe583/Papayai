@@ -1008,37 +1008,19 @@ window.Etalon = window.Etalon || {};
       priPrichodu(el, function () { rozjedZe(hladina, '--hodnota', '0%'); });
     }
 
-    // ZOUBKOVÝ BUDÍK MÍSTO PRUHU, vlna 15 (bklit notch-gauge-shared.ts,
-    // @bklitui/ui 0.0.0, K2.budik tvar linearni). Kreslí se AŽ ZA
+    // SOUVISLÝ UKAZATEL NA CELÉ DRÁZE. Kreslí se AŽ ZA
     // hladinou zálohy schválně: budik() hostitele vymete, takže se
     // .q-pruh z fragmentu ztratí a řádky nad ním se nepokusí psát do
     // něčeho, co už neexistuje (q() vrátí null a všechny zápisy níž
     // stojí za if). Bez kresby.js zůstane v hostiteli pruh a obrazovka
     // se chová jako do vlny 15.
     //
-    // 72 zoubků dělí dva miliony po 27 778 Kč; na 240 bodech kresby to
-    // dá slot 3,3 bodu a zoubek 2,7, tedy nad vlasovou linkou. Popisek
-    // ve středu nese ZBYTEK, ne obrat, stejně jako hlavička nad kresbou.
+    // Host má na 1440 šířku 511 bodů; pevná kresba 240 nechávala
+    // 271 bodů volných. Popisek nese zbytek, stejně jako hlavička pruhu.
     var host = q(el, 'dphPasek');
     var k2 = K2();
-    /* Klíč proti překreslení naprázdno: kresli() běží při každé změně
-       dat a nová kresba by pokaždé znovu rozjela kaskádu 72 zoubků
-       (420 ms). Překresluje se jedině tehdy, když se změnilo procento
-       nebo zbytek, tedy to, co je na kresbě vidět.
-
-       V KLÍČI JE I ŠÍŘKA DRÁHY, 2. září, opravář dráhy obchod.
-       Budík je od vlny 15 roztažitelný: kresby.js (rozmer, volba
-       roztazitelna) mu dává šířku dráhy, když je větší než 240.
-       Klíč ji ale nenesl, takže po zvětšení okna zůstalo v hostiteli
-       svg nakreslené na předchozí šířce. Naměřeno branou mezer na
-       sestavené appce: svg width 370 (dráha telefonu 402) leželo
-       v kartě široké 322,7 na 1440 a 243 na 1920, takže karta
-       přetékala o 7 bodů na 1440 a o 36 na 1920 a preview/mezery.js
-       hlásila "Cash 1440 div.q-karta o 7 b" proti nule ve snímku.
-       Se šířkou v klíči se budík na změnu dráhy překreslí: přetečení
-       0 na 1440 i na 1920. Zoubky se překreslí jen při změně šířky,
-       ne při každém běhu kresli(), takže kaskáda 420 ms zůstává
-       stejně vzácná jako dřív. */
+    /* Klíč nese i šířku. Pruh se tak přepočítá při změně okna, ale
+       zůstane stát při překreslení jiné části Pokladny. */
     var klicBudiku = procent + '/' + o.zbyva + '/' + (o.prekrocen ? 1 : 0) +
       '/' + (host ? Math.round(host.clientWidth) : 0);
     if (host && k2 && k2.budik && host.dataset.budik !== klicBudiku) {
@@ -1046,12 +1028,11 @@ window.Etalon = window.Etalon || {};
       k2.budik(host, {
         hodnota: podil * 100,
         tvar: 'linearni',
-        zoubky: 72,
         stred: {
           cislo: o.prekrocen ? 'over' : D.cislo(o.zbyva),
           popisek: o.prekrocen ? 'over the threshold' : 'Kč left'
         }
-      }, { sirka: 240, vyska: 24, popis: vetaDPH(o, procent),
+      }, { vyska: 24, popis: vetaDPH(o, procent),
         jednotka: 'Kc', obdobi: 'calendar year' });
       zamkniKresbu(host);
     }
