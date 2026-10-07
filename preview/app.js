@@ -362,7 +362,7 @@ window.Etalon = window.Etalon || {};
   // Command: do 2. září dosazoval povel.js do paty holý řádek
   // .slot.bok-p s lupou (nasadSpoust) a přeskočil ho, jakmile v liště
   // stálo cokoli s data-povel. Rám ho teď kreslí sám jako q-btn.obrys
-  // s klávesou q-klavesa Ctrl K vpravo (Kokonut UI command-button.tsx
+  // s klávesovou zkratkou podle platformy (Kokonut UI command-button.tsx
   // 1.0.0: tlačítko s ikonou, textem a zkratkou; lesk při najetí kreslí
   // knihovna.css jen ve skle a jen pod hover: hover). povel.js svou
   // spoušť díky data-povel nepřidá, klik obsluhuje dál on. Řádek stojí
@@ -395,11 +395,8 @@ window.Etalon = window.Etalon || {};
     '<circle cx="11" cy="11" r="6.2"/><path d="M15.7 15.7 20 20"/></svg>';
 
   function popisekKlavesy() {
-    var platforma = '';
-    try {
-      platforma = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-    } catch (e) {}
-    return /mac|iphone|ipad|ipod/i.test(platforma) ? '⌘ K' : 'Ctrl K';
+    var P = window.Etalon.povel;
+    return P && typeof P.popisekKlavesy === 'function' ? P.popisekKlavesy() : 'Ctrl K';
   }
 
   function radekPovelu() {

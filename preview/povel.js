@@ -11,10 +11,10 @@
    2). Přebírá se CHOVÁNÍ, tedy čísla a pravidla, a přepisuje se do
    vanilla. Kde je číslo převzaté, stojí u něj odkud.
 
-   CO TENHLE SOUBOR NEDĚLÁ. Nesahá na app.js ani na obrazovky. Volající
-   si vyměňují agenti obrazovek; do té doby paleta i stoh běží vedle
-   dnešní .hlaska a nikomu nepřekážejí. Rozhraní je dole v
-   window.Etalon.povel a je to jediné, co se z tohohle souboru dá volat.
+   CO TENHLE SOUBOR NEDĚLÁ. Nepřebírá kreslení ani obsluhu obrazovek.
+   U označené nápovědy klávesy sjednotí text zkratky podle platformy;
+   vlastní rozhraní je dole v window.Etalon.povel a je jediné, co se
+   z tohohle souboru dá volat.
 
    POŘADÍ NAČTENÍ. Soubor stojí v sestavení PŘED moduly i před app.js
    (viz preview/build.py), takže window.Etalon.app v okamžiku načtení
@@ -36,6 +36,23 @@ window.Etalon = window.Etalon || {};
   }
 
   var esc = window.Etalon.esc;
+
+  /** Popisek sdílí lišta i klávesová nápověda obrazovky hledání. */
+  function popisekKlavesyPovelu() {
+    var platforma = '';
+    try {
+      platforma = (navigator.userAgentData && navigator.userAgentData.platform) ||
+        navigator.platform || '';
+    } catch (e) {}
+    return /mac|iphone|ipad|ipod/i.test(platforma) ? '⌘ K' : 'Ctrl K';
+  }
+
+  function nastavPopiskyKlaves() {
+    var text = popisekKlavesyPovelu();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-klavesa-povelu]'), function (el) {
+      if (el.textContent !== text) el.textContent = text;
+    });
+  }
 
   // ============================================================
   // SKÓRE
@@ -1291,6 +1308,7 @@ window.Etalon = window.Etalon || {};
     najdi: najdi,
     skore: skore,
     pridejZdroj: pridejZdroj,
+    popisekKlavesy: popisekKlavesyPovelu,
 
     // stoh hlášek
     rekni: rekni,
@@ -1301,6 +1319,8 @@ window.Etalon = window.Etalon || {};
     odsun: odsun,
     ticho: ticho
   };
+
+  nastavPopiskyKlaves();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', hlidejListy);

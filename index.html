@@ -20003,13 +20003,13 @@ font-size: 8pt;
              vlna (Kokonut UI command-button, přeneseno do knihovna.css
              jako q-btn.povel). Hledání a paleta se ptají na jinou věc:
              hledání hledá v datech, paleta spouští úkony a vede na
-             obrazovky. Zkratka Ctrl K byla do téhle vlny napsaná jedině
-             v liště na stole, tedy na telefonu nikde. Lesk přejede
+             obrazovky. Popisek zkratky odpovídá hlavičce: ⌘ K na Apple
+             zařízeních, Ctrl K jinde. Lesk přejede
              tlačítko za 375 ms jen pod hover:hover a jen ve skle;
              v Surface se tlačítko posune o bod a ztmavne (knihovna.css,
              oddíl POVELOVÁ PALETA). -->
         <div class="center mt3">
-          <button class="q-btn obrys povel" type="button" data-povel="">Open palette <kbd class="q-klavesa">Ctrl K</kbd></button>
+          <button class="q-btn obrys povel" type="button" data-povel="">Open palette <kbd class="q-klavesa" data-klavesa-povelu>Ctrl K</kbd></button>
         </div>
 
         <div class="q-naseptavac mt3">
@@ -44735,6 +44735,20 @@ function cvak(jak) {
     if (z && z.cvak) { try { z.cvak(jak); } catch (e) {} }
   }
 var esc = window.Etalon.esc;
+function popisekKlavesyPovelu() {
+    var platforma = '';
+    try {
+      platforma = (navigator.userAgentData && navigator.userAgentData.platform) ||
+        navigator.platform || '';
+    } catch (e) {}
+    return /mac|iphone|ipad|ipod/i.test(platforma) ? '⌘ K' : 'Ctrl K';
+  }
+function nastavPopiskyKlaves() {
+    var text = popisekKlavesyPovelu();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-klavesa-povelu]'), function (el) {
+      if (el.textContent !== text) el.textContent = text;
+    });
+  }
 var S_SOUVISLE = 1;
   var S_SLOVO = 0.9;
   var S_ODDELOVAC = 0.8;
@@ -45525,6 +45539,7 @@ otevri: otevri,
     najdi: najdi,
     skore: skore,
     pridejZdroj: pridejZdroj,
+    popisekKlavesy: popisekKlavesyPovelu,
 rekni: rekni,
     hotovo: function (text, volby) { return rekni(text, sDruhem(volby, 'hotovo')); },
     chyba: function (text, volby) { return rekni(text, sDruhem(volby, 'chyba')); },
@@ -45533,6 +45548,7 @@ rekni: rekni,
     odsun: odsun,
     ticho: ticho
   };
+nastavPopiskyKlaves();
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', hlidejListy);
   } else {
@@ -71155,11 +71171,8 @@ var KLAVESA_POVELU =
     '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
     '<circle cx="11" cy="11" r="6.2"/><path d="M15.7 15.7 20 20"/></svg>';
 function popisekKlavesy() {
-    var platforma = '';
-    try {
-      platforma = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-    } catch (e) {}
-    return /mac|iphone|ipad|ipod/i.test(platforma) ? '⌘ K' : 'Ctrl K';
+    var P = window.Etalon.povel;
+    return P && typeof P.popisekKlavesy === 'function' ? P.popisekKlavesy() : 'Ctrl K';
   }
 function radekPovelu() {
     return '<button type="button" class="q-btn obrys bok-povel" data-povel aria-label="Search and actions"' +
