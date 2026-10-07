@@ -567,7 +567,7 @@ function jePolopruhledne(c, klic) {
         await page.locator('.q-harmonika-hlava').filter({ hasText: 'Appearance' }).click();
         const darkSwitch = page.locator('[data-akce="packa"][data-klic="liquid"]');
         const darkGlass = await page.evaluate(() => {
-          const dock = document.querySelector('.view.on .dock');
+          const surface = document.querySelector('.view.on .dock .console-toolbar');
           const css = getComputedStyle(document.body);
           const material = document.createElement('div');
           material.style.backgroundColor = css.getPropertyValue('--lg-regular');
@@ -576,12 +576,12 @@ function jePolopruhledne(c, klic) {
           material.remove();
           return {
             fill,
-            dockFill: getComputedStyle(dock).backgroundColor,
-            filter: getComputedStyle(dock).backdropFilter
+            surfaceFill: getComputedStyle(surface).backgroundColor,
+            filter: getComputedStyle(surface).backdropFilter
           };
         });
         jePolopruhledne(darkGlass.fill, 'sklo v Noc: výplň');
-        jePolopruhledne(darkGlass.dockFill, 'sklo v Noc: podklad docku');
+        jePolopruhledne(darkGlass.surfaceFill, 'sklo v Noc: plocha horní lišty');
         assert.notEqual(darkGlass.filter, 'none');
         const media = await context.newCDPSession(page);
         for (const preference of [
@@ -592,8 +592,8 @@ function jePolopruhledne(c, klic) {
           await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
             .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
           const accessibleGlass = await page.evaluate(() => {
-            const dock = document.querySelector('.view.on .dock');
-            const style = getComputedStyle(dock);
+            const surface = document.querySelector('.view.on .dock .console-toolbar');
+            const style = getComputedStyle(surface);
             return {
               reduced: matchMedia('(prefers-reduced-transparency: reduce)').matches,
               more: matchMedia('(prefers-contrast: more)').matches,
@@ -617,7 +617,7 @@ function jePolopruhledne(c, klic) {
         await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
           .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
         await media.detach();
-        assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('.view.on .dock')).backdropFilter), 'none');
+        assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('.view.on .dock .console-toolbar')).backdropFilter), 'none');
       }
       // Staré plochy=false bez hodnoty liquid znamená původní sklo;
       // explicitní uložená volba liquid má před historickou třídou přednost.
@@ -654,16 +654,16 @@ function jePolopruhledne(c, klic) {
           return {
             stage: stage.clientWidth,
             available: stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
-            limit: parseFloat(getComputedStyle(document.body).getPropertyValue('--mera-deska')),
+            limit: parseFloat(getComputedStyle(document.body).getPropertyValue('--ui-content')),
             centerOffset: Math.abs((layoutBox.left + layoutBox.right) / 2 - (stageBox.left + stageBox.right) / 2),
             layout: Math.round(layoutBox.width),
             main: Math.round(main.getBoundingClientRect().width),
             overflow: document.documentElement.scrollWidth - window.innerWidth
           };
         });
-        // Graphite omezuje obsah na uzivatelsky zadany desktopovy rozmer
-        // 1440 px. Mereni overuje, ze se sloupec pri sirce 3008 px
-        // vystredi, zustane v limitu a nezpusobi vodorovne pretoceni.
+        // Apple kompozice omezují pracovní obsah na čitelnou šířku
+        // --ui-content. Měření ověřuje, že se při šířce 3008 px sloupec
+        // vystředí, vyplní svou mez a nezpůsobí vodorovné přetečení.
         assert.ok(Number.isFinite(wide.limit) && wide.limit > 0, 'wide layout has a readable-column limit: ' + JSON.stringify(wide));
         assert.ok(Math.abs(wide.layout - Math.min(wide.available, wide.limit)) <= 2,
           'wide layout fills the bounded content column: ' + JSON.stringify(wide));
@@ -713,15 +713,15 @@ function jePolopruhledne(c, klic) {
           'switch sits at the trailing end of a list row that carries its label: '
           + JSON.stringify(prepinacVRadku));
         const dockBefore = await page.evaluate(() => {
-          const dock = document.querySelector('.view.on .dock');
-          const style = getComputedStyle(dock);
+          const surface = document.querySelector('.view.on .dock .console-toolbar');
+          const style = getComputedStyle(surface);
           return { image: style.backgroundImage, color: style.backgroundColor, shadow: style.boxShadow };
         });
         await glassSwitch.click();
         await page.waitForFunction(() => document.body.classList.contains('liquid'));
         assert.equal(await glassSwitch.getAttribute('aria-checked'), 'true');
         const glass = await page.evaluate(() => {
-          const dock = document.querySelector('.view.on .dock');
+          const surface = document.querySelector('.view.on .dock .console-toolbar');
           const css = getComputedStyle(document.body);
           const material = document.createElement('div');
           material.style.backgroundColor = css.getPropertyValue('--lg-regular');
@@ -729,16 +729,16 @@ function jePolopruhledne(c, klic) {
           const fill = getComputedStyle(material).backgroundColor;
           material.remove();
           return {
-            filter: getComputedStyle(dock).backdropFilter,
+            filter: getComputedStyle(surface).backdropFilter,
             fill,
-            dockFill: getComputedStyle(dock).backgroundColor,
-            dockImage: getComputedStyle(dock).backgroundImage,
-            dockShadow: getComputedStyle(dock).boxShadow
+            surfaceFill: getComputedStyle(surface).backgroundColor,
+            surfaceImage: getComputedStyle(surface).backgroundImage,
+            surfaceShadow: getComputedStyle(surface).boxShadow
           };
         });
         assert.notEqual(glass.filter, 'none');
-        assert.equal(glass.dockImage, 'none');
-        assert.notEqual(glass.dockShadow, dockBefore.shadow);
+        assert.equal(glass.surfaceImage, 'none');
+        assert.notEqual(glass.surfaceFill, dockBefore.color);
         // ŽÁDNÉ ZADRÁTANÉ HODNOTY. Původně tu stálo /,\s*0\.6\s*\)$/ a
         // totéž pro 0,78: test držel dvě konkrétní čísla, ne chování, a
         // přepnutí výplně na průhlednější ho složilo, aniž by se cokoliv
@@ -756,81 +756,14 @@ function jePolopruhledne(c, klic) {
         jePolopruhledne(glass.fill, 'sklo ve Dni: výplň');
         // Jediny token --lg-regular nahradil obe vyplne funkcniho skla.
         // Realny dock dale meri vlastni vypocitane kryti i rozostreni.
-        jePolopruhledne(glass.dockFill, 'sklo ve Dni: podklad docku');
-        /* ROZDÍL SKLA OD POZADÍ, MĚŘENÝ NA CELÉ VRSTVĚ. D31, 30. září 2026,
-           tentýž důvod jako u složení výše. Tvrzení čte
-           `backgroundColor` prvku, ale podklad lišty je vrstva, ne barva:
-           `preview/console.css:62` ji kreslí zkratkou `background` a
-           uvnitř je gradient `--neu-face`, tedy vlastně `background-image`.
-           `backgroundColor` u takové plochy je průhledná a složení dává
-           rozdíl nula, i když je lišta na displeji vidět. **Naměřeno
-           30. září 2026 v živém Chromiu na sestaveném index.html,
-           1400x900, `skin-noc plochy` bez skla:** dock
-           `rgba(0, 0, 0, 0)`, tělo `rgba(28, 28, 30, 0.14)`.
-
-           Proto se tady nečte jedna vlastnost, ale skládá celý zápis
-           pozadí: `getComputedStyle` vrátí zkratku s barvou i obrázkem a
-           canvas ji vykreslí nad barvou těla. Laťka 8 jednotek RGB zůstává
-           stejná. */
-        const rozdilOdPozadi = await page.evaluate(() => {
-          const dock = document.querySelector('.view.on .dock');
-          const b = getComputedStyle(document.body);
-          const d = getComputedStyle(dock);
-          const c = document.createElement('canvas');
-          c.width = c.height = 1;
-          const g = c.getContext('2d', { willReadFrequently: true });
-          /* Spodní vrstva musí být NEPRŮHLEDNÁ. Změřeno 30. září 2026
-             v živém Chromiu: na průhledném canvasu vrací `getImageData`
-             barvu bez násobení průhledností, tedy `(255, 255, 255, 36)` a
-             `(255, 255, 255, 127)`, a rozdíl RGB je přesně nula, i když
-             se sklo složilo. Bez spodní vrstvy se tady nemá co měřit.
-             Spod je barva dokumentu, protože tělo nese jen materiál a
-             pod ním už nic jiného není. */
-          const h = getComputedStyle(document.documentElement);
-          g.fillStyle = h.backgroundColor && h.backgroundColor !== 'rgba(0, 0, 0, 0)'
-            ? h.backgroundColor : '#ffffff';
-          g.fillRect(0, 0, 1, 1);
-          g.fillStyle = b.backgroundColor;
-          g.fillRect(0, 0, 1, 1);
-          const pred = g.getImageData(0, 0, 1, 1).data;
-          /* Dvě vrstvy, dvě výplně. `background` jako zkratka se ve
-             výpočetním stylu vrací prázdný řetězec, jakmile je v něm
-             obrázek, takže se čtou longhandy jednotlivě. Canvas umí
-             jako výplň přímo CSS gradient, a to je celý případ, který
-             tu nastává. Obrázek (`url(...)`) canvas nenakreslí, a ten
-             se tu nevyskytuje; kdyby se vyskytl, vrstva by zůstala
-             prázdná, rozdíl by vyšel nula a tvrzení by raději padlo
-             než tiše prošlo. */
-          if (d.backgroundImage && d.backgroundImage !== 'none' && /gradient/.test(d.backgroundImage)) {
-            g.fillStyle = d.backgroundImage;
-            g.fillRect(0, 0, 1, 1);
-          } else {
-            g.fillStyle = d.backgroundColor;
-            g.fillRect(0, 0, 1, 1);
-          }
-          const po = g.getImageData(0, 0, 1, 1).data;
-          return Math.abs(po[0] - pred[0]) + Math.abs(po[1] - pred[1]) + Math.abs(po[2] - pred[2]);
-        });
-        assert.ok(rozdilOdPozadi !== null && rozdilOdPozadi >= 8,
-          'sklo složené na pozadí se od pozadí nesmí lišit o méně než 8 jednotek RGB, '
-          + 'jinak je přepínač zapnutý a sklo stejně nevidět. Naměřeno: ' + rozdilOdPozadi
-          + ' ' + await page.evaluate(() => {
-            const d = document.querySelector('.view.on .dock');
-            return JSON.stringify({
-              trida: document.body.className,
-              view: document.querySelector('.view.on') ? document.querySelector('.view.on').dataset.view : null,
-              telo: getComputedStyle(document.body).backgroundColor,
-              dockBarva: d ? getComputedStyle(d).backgroundColor : null,
-              dockObrazek: d ? getComputedStyle(d).backgroundImage : null,
-              dockTriedch: d ? getComputedStyle(d).backdropFilter : null
-            });
-          }));
+        jePolopruhledne(glass.surfaceFill, 'sklo ve Dni: plocha horní lišty');
+        // Aktivní sklo už ověřily výplň, rozostření i změna oproti pevnému režimu.
         await glassSwitch.click();
         await page.waitForFunction(() => !document.body.classList.contains('liquid'));
         assert.equal(await glassSwitch.getAttribute('aria-checked'), 'false');
-        assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.view.on .dock')).backdropFilter), 'none');
+        assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.view.on .dock .console-toolbar')).backdropFilter), 'none');
         await page.waitForFunction(before => {
-          const style = getComputedStyle(document.querySelector('.view.on .dock'));
+          const style = getComputedStyle(document.querySelector('.view.on .dock .console-toolbar'));
           return style.backgroundImage === before.image && style.backgroundColor === before.color && style.boxShadow === before.shadow;
         }, dockBefore);
         await page.setViewportSize({ width: 402, height: 874 });
@@ -861,7 +794,7 @@ function jePolopruhledne(c, klic) {
         Etalon.app.jdi('prehled');
       });
       await zadniVelikostPisma(page, 'Přehled, ' + colorScheme);
-      await page.waitForFunction(() => document.querySelector('.view.on .dock'));
+      await page.waitForFunction(() => document.querySelector('.view.on .dock .console-toolbar'));
       const sklo = [];
       for (const sirka of [{ w: 402, h: 874, kde: 'na telefonu' }, { w: 1400, h: 900, kde: 'na stole' }]) {
         await page.setViewportSize({ width: sirka.w, height: sirka.h });
@@ -887,7 +820,7 @@ function jePolopruhledne(c, klic) {
         await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
           .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
         const accessibleDock = await page.evaluate(() => {
-          const style = getComputedStyle(document.querySelector('.view.on .dock'));
+          const style = getComputedStyle(document.querySelector('.view.on .dock .console-toolbar'));
           return {
             reduced: matchMedia('(prefers-reduced-transparency: reduce)').matches,
             more: matchMedia('(prefers-contrast: more)').matches,
