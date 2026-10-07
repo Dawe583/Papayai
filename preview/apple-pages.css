@@ -175,6 +175,24 @@ body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary > :nth-ch
 body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-breakdown { align-self: stretch; }
 body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .8fr); align-items: start; gap: 18px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns > * { min-width: 0; }
+/* With no invoice or payment rows, the ledger column is hidden. Reflow the
+   remaining tax and cost tools across the canvas instead of leaving a blank
+   column beside them. */
+body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns:not(:has(.cash-ledger > :not([hidden]))) {
+  grid-template-columns: minmax(0, 1fr);
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns:not(:has(.cash-ledger > :not([hidden]))) .cash-reserves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns:not(:has(.cash-ledger > :not([hidden]))) .cash-reserves > * {
+  min-width: 0;
+  margin: 0 !important;
+  padding-top: 0;
+  border-top: 0;
+}
 body:is(.skin-den,.skin-noc).app .view[data-view="cashflow"] .stats.cisla,
 body:is(.skin-den,.skin-noc).app .view[data-view="provoz"] .stats.cisla,
 body:is(.skin-den,.skin-noc).app .view[data-view="dokumenty"] .stats.cisla {
@@ -316,6 +334,8 @@ body:is(.skin-den,.skin-noc).app .view[data-view="uvod"] .q-kroky { width: min(1
   body:is(.skin-den,.skin-noc).app .view[data-view="klient-plus"] .crm-workspace,
   body:is(.skin-den,.skin-noc).app .view[data-view="nabidky"] .crm-workspace,
   body:is(.skin-den,.skin-noc).app .view[data-view="sliby"] .crm-workspace { grid-template-columns: minmax(0, 1fr); }
+  body:is(.skin-den,.skin-noc).app .view[data-view="klienti"] .crm-workspace { grid-template-columns: minmax(0, 1fr); }
+  body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns:not(:has(.cash-ledger > :not([hidden]))) .cash-reserves { grid-template-columns: minmax(0, 1fr); }
   body:is(.skin-den,.skin-noc).app .view[data-view="klient-plus"] .crm-workspace > .crm-rail:first-child { grid-template-columns: minmax(0, 1fr); }
   body:is(.skin-den,.skin-noc).app .view[data-view="klient-plus"] .crm-workspace > .crm-rail:first-child > * { grid-column: auto; }
   body:is(.skin-den,.skin-noc).app .view[data-view="nabidka"] .mods { grid-template-columns: repeat(2, minmax(0, 1fr)); }

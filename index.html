@@ -16363,6 +16363,21 @@ body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-summary > :nth-ch
 body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-breakdown { align-self: stretch; }
 body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .8fr); align-items: start; gap: 18px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns > * { min-width: 0; }
+body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns:not(:has(.cash-ledger > :not([hidden]))) {
+  grid-template-columns: minmax(0, 1fr);
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns:not(:has(.cash-ledger > :not([hidden]))) .cash-reserves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns:not(:has(.cash-ledger > :not([hidden]))) .cash-reserves > * {
+  min-width: 0;
+  margin: 0 !important;
+  padding-top: 0;
+  border-top: 0;
+}
 body:is(.skin-den,.skin-noc).app .view[data-view="cashflow"] .stats.cisla,
 body:is(.skin-den,.skin-noc).app .view[data-view="provoz"] .stats.cisla,
 body:is(.skin-den,.skin-noc).app .view[data-view="dokumenty"] .stats.cisla {
@@ -16494,6 +16509,8 @@ body:is(.skin-den,.skin-noc).app .view[data-view="uvod"] .q-kroky { width: min(1
   body:is(.skin-den,.skin-noc).app .view[data-view="klient-plus"] .crm-workspace,
   body:is(.skin-den,.skin-noc).app .view[data-view="nabidky"] .crm-workspace,
   body:is(.skin-den,.skin-noc).app .view[data-view="sliby"] .crm-workspace { grid-template-columns: minmax(0, 1fr); }
+  body:is(.skin-den,.skin-noc).app .view[data-view="klienti"] .crm-workspace { grid-template-columns: minmax(0, 1fr); }
+  body:is(.skin-den,.skin-noc).app .view[data-view="kasa"] .cash-columns:not(:has(.cash-ledger > :not([hidden]))) .cash-reserves { grid-template-columns: minmax(0, 1fr); }
   body:is(.skin-den,.skin-noc).app .view[data-view="klient-plus"] .crm-workspace > .crm-rail:first-child { grid-template-columns: minmax(0, 1fr); }
   body:is(.skin-den,.skin-noc).app .view[data-view="klient-plus"] .crm-workspace > .crm-rail:first-child > * { grid-column: auto; }
   body:is(.skin-den,.skin-noc).app .view[data-view="nabidka"] .mods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -16811,6 +16828,7 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
     border: 1px solid var(--ui-glass-edge);
     border-radius: 24px;
     background: var(--ui-panel);
+    pointer-events: none;
   }
   body:is(.skin-den,.skin-noc).app.liquid .dock .slots { background: transparent; }
   body:is(.skin-den,.skin-noc).app .dock .sidebar-group { display: contents; }
@@ -16829,6 +16847,7 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
     color: var(--ui-ink-quiet);
     font-size: 9px;
     line-height: 1.2;
+    pointer-events: auto;
   }
   body:is(.skin-den,.skin-noc).app .dock .slots .bok-p svg { width: 18px; height: 18px; }
   body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
@@ -16838,6 +16857,7 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
   body:is(.skin-den,.skin-noc).app .dock .slots .hole { display: block; }
   body:is(.skin-den,.skin-noc).app .dock .menu-spoustec {
     position: absolute !important;
+    z-index: 1003;
     top: -15px !important;
     left: 50% !important;
     right: auto !important;
@@ -19927,7 +19947,19 @@ font-size: 8pt;
 <div class="view" data-view="klienti" data-nazev="Clients">
 <div class="screen s-klienti">
     <canvas class="q-zem-paprsky" aria-hidden="true" hidden></canvas>
-<div class="stage crm-shell"><header class="crm-heading"><div><h1>Relationships</h1><p>People, conversations and the next step behind your work.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="novy">New client</button></div></header><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Client directory <span data-p="pocet"></span></h2><label class="crm-search">Find a client<input type="search" data-crm-search placeholder="Name, contact or company"></label></div><div class="crm-filters" data-p="filtry"></div><div class="crm-list" data-p="seznam"></div><button class="neu-btn crm-more" type="button" data-p="clVice" data-akce="viceKlientu" hidden><span data-p="clViceStav"></span></button></section><aside class="crm-panel crm-secondary"><div class="crm-side-block"><h3>Overdue</h3><div class="list tight" data-p="clPoLhute"></div></div><div class="crm-side-block"><h3>Attention</h3><div class="list tight" data-p="clPozor"></div></div><div class="crm-side-block"><h3>Revenue</h3><div class="list tight" data-p="clObrat"></div></div><div class="crm-side-block" data-p="clPeceBlok"><h3>In care</h3><div class="q-kolotoc" data-p="clPece"></div></div><div class="crm-side-block"><h3>Relationship map</h3><div class="list tight" data-p="clSoucty"></div></div></aside></div></div></div>
+<div class="stage crm-shell"><header class="crm-heading"><div><h1>Relationships</h1><p>People, conversations and the next step behind your work.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="novy">New client</button></div></header><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Client directory <span data-p="pocet"></span></h2><label class="crm-search">Find a client<input type="search" data-crm-search placeholder="Name, contact or company"></label></div><div class="crm-filters" data-p="filtry"></div><div class="crm-list" data-p="seznam"></div><button class="neu-btn crm-more" type="button" data-p="clVice" data-akce="viceKlientu" hidden><span data-p="clViceStav"></span></button></section><aside class="crm-panel crm-secondary"><div class="crm-side-block"><h3>Overdue</h3><div class="list tight" data-p="clPoLhute"></div></div><div class="crm-side-block"><h3>Attention</h3><div class="list tight" data-p="clPozor"></div></div><div class="crm-side-block"><h3>Revenue</h3><div class="list tight" data-p="clObrat"></div></div><div class="crm-side-block" data-p="clPeceBlok"><h3>In care</h3><div class="q-kolotoc" data-p="clPece"></div></div><div class="crm-side-block"><h3>Relationship map</h3><div class="list tight" data-p="clSoucty"></div></div></aside></div></div><div class="dock neu-card">
+      <i class="zar"></i>
+      <i class="dock-rule"></i>
+      <nav class="slots" aria-label="Modules">
+        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </nav>
+      <i class="well-round"></i>
+      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
+    </div></div>
 </div>
 
 <div class="view" data-view="klient" data-nazev="Client detail">
