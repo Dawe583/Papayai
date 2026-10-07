@@ -296,7 +296,7 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
 @media (max-width: 899px) {
   body:is(.skin-den,.skin-noc).app .view > .screen > .stage {
     inset: 0;
-    padding: 92px 18px calc(118px + env(safe-area-inset-bottom)) !important;
+    padding: calc(var(--ui-toolbar-height) + 32px + var(--sa-t)) calc(var(--okraj) + var(--sa-r)) calc(120px + var(--sa-b)) calc(var(--okraj) + var(--sa-l)) !important;
   }
   body:is(.skin-den,.skin-noc).app .view > .screen > .dock {
     inset: auto 10px calc(10px + env(safe-area-inset-bottom)) 10px !important;
@@ -340,7 +340,16 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
     background: var(--ui-panel);
     pointer-events: none;
   }
-  body:is(.skin-den,.skin-noc).app.liquid .dock .slots { background: transparent; }
+  body:is(.skin-den,.skin-noc).app .dock .slots .slot {
+    pointer-events: auto;
+    min-height: 44px;
+    border: 0 !important;
+    border-radius: 12px;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--ui-ink) !important;
+  }
+  body:is(.skin-den,.skin-noc).app .dock .slots .slot .nm { color: var(--ui-ink) !important; }
   body:is(.skin-den,.skin-noc).app .dock .sidebar-group { display: contents; }
   body:is(.skin-den,.skin-noc).app .dock .sidebar-group-title { display: none; }
   body:is(.skin-den,.skin-noc).app .dock .slots .sidebar-group-items { display: contents; }
@@ -364,31 +373,8 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
     color: var(--ui-accent-ink);
     background: var(--ui-selected);
   }
-  body:is(.skin-den,.skin-noc).app .dock .slots .hole { display: block; }
-  body:is(.skin-den,.skin-noc).app .dock .menu-spoustec {
-    position: absolute !important;
-    z-index: 1003;
-    top: -15px !important;
-    left: 50% !important;
-    right: auto !important;
-    display: grid;
-    width: 56px;
-    height: 56px;
-    min-height: 56px;
-    padding: 0;
-    place-items: center;
-    transform: translateX(-50%) !important;
-    border: 1px solid var(--ui-glass-edge);
-    border-radius: 50%;
-    color: var(--ui-ink);
-    background: var(--ui-panel);
-    pointer-events: auto;
-  }
-  body:is(.skin-den,.skin-noc).app.liquid .dock .menu-spoustec {
-    background: var(--ui-glass);
-    -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
-    backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
-  }
+  body:is(.skin-den,.skin-noc).app .dock .slots .hole { display: none; }
+  body:is(.skin-den,.skin-noc).app .dock .slots .bok-p { min-width: 0; }
 }
 
 /* Common content controls. */
@@ -652,7 +638,7 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
   body:is(.skin-den,.skin-noc).app .view .kresba.budik.linearni .plneni { animation: none !important; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  body:is(.skin-den,.skin-noc).app.liquid :is(.dock .console-toolbar,.dock .slots,.dock .menu-spoustec,.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
+  body:is(.skin-den,.skin-noc).app.liquid :is(.dock .console-toolbar,.dock .slots,.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
     border-color: var(--ui-line);
     background: var(--ui-panel);
     box-shadow: none;

@@ -15,7 +15,7 @@ body:is(.skin-den,.skin-noc).app .console-layout {
 }
 body:is(.skin-den,.skin-noc).app .console-main,
 body:is(.skin-den,.skin-noc).app .console-aside { min-width: 0; }
-body:is(.skin-den,.skin-noc).app .console-main { display: grid; align-content: start; gap: 16px; }
+body:is(.skin-den,.skin-noc).app .console-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; }
 body:is(.skin-den,.skin-noc).app .console-aside {
   position: sticky;
   top: 0;
@@ -42,6 +42,7 @@ body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header)
 body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header) p { max-width: 62ch; margin: 8px 0 0; color: var(--ui-ink-muted); line-height: 1.5; }
 body:is(.skin-den,.skin-noc).app .view :is(.crm-toolbar,.cash-toolbar) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 body:is(.skin-den,.skin-noc).app .view .workspace-page-title {
+  box-sizing: border-box;
   display: block;
   position: static;
   width: auto;
@@ -66,6 +67,7 @@ body:is(.skin-den,.skin-noc).app .view .workspace-page-title {
   letter-spacing: -.04em;
   line-height: 1.08;
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Overview: money and forecast lead, actions and agenda follow. */

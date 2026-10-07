@@ -425,8 +425,8 @@ SLOTY = [
     ),
     (
         "hromadka",
-        "Capture",
-        '<path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/>',
+        "Inbox",
+        '<path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/>',
     ),
 ]
 
@@ -436,7 +436,7 @@ def slot(kam, jmeno, ikona, aktivni, prochozi):
     # Trida slot zustava kvuli mechanice v app.js a etalon.css.
     # Pocet a cile se nemeni, aria-current a popisky zustavaji.
     # Prolis nese aria-pressed, stin kresli neu.css z var(--neu-*).
-    tridy = "slot neu-btn on" if kam == aktivni else "slot neu-btn"
+    tridy = "slot on" if kam == aktivni else "slot"
     atr = ' data-go="%s"' % kam if prochozi else ""
     if kam == aktivni:
         aria = ' aria-current="page" aria-pressed="true"'
@@ -467,37 +467,30 @@ def dock(aktivni: str, prochozi: bool) -> str:
     stole ji jako navigaci hlásila.
 
     NEU LISTA: deska je mekka vystoupla plocha neu-card, sloty jsou
-    neu-btn s ikonkou a popiskem, aktivni slot je prolis pres
-    aria-pressed a medailon je velke tactile tlacitko neu-btn.
-    Pocet slotu a cile se nemeni, aria-current a popisky zustavaji.
+    neu-btn s ikonou a popiskem, aktivni slot je prolis pres
+    aria-pressed a More je paty pojmenovany cil.
+    aria-current a popisky zustavaji.
     Stin kresli jen neu.css z var(--neu-*), nic jineho stin nenese.
     """
     kusy = [slot(k, j, i, aktivni, prochozi) for k, j, i in SLOTY]
-    # Popisek nese i druhou tvář medailonu, tedy tažení nahoru na úkony.
-    # Musí být stejný jako ten, který si lišta překresluje v app.js.
-    # NEU: medailon je velke tactile tlacitko, tridy medailon a zari
-    # zustavaji kvuli gestum a prstenci v app.js.
-    medailon = (
-        '<button%s class="medallion menu-spoustec neu-btn" '
-        'aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false">'
-        '<i class="lem"></i><i class="face">'
-        '<svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">'
-        '<path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/>'
-        '</svg></i></button>' % (" data-medailon" if prochozi else "")
+    vice = slot(
+        "nabidka",
+        "More",
+        '<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/>'
+        '<circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>'
+        '<circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+        aktivni == "nabidka",
+        prochozi,
     )
     return (
         '<div class="dock neu-card"%s>\n'
         '      <i class="zar"></i>\n'
         '      <i class="dock-rule"></i>\n'
-        '      <nav class="slots" aria-label="Modules">\n        %s\n'
-        '        <span class="hole"></span>\n'
-        "        %s\n      </nav>\n"
-        '      <i class="well-round"></i>\n      %s\n    </div>'
+        '      <nav class="slots" aria-label="Primary navigation">\n        %s\n      </nav>\n'
+        '      <i class="well-round"></i>\n    </div>'
         % (
             ' data-slot="%s"' % aktivni if aktivni else "",
-            "\n        ".join(kusy[:2]),
-            "\n        ".join(kusy[2:]),
-            medailon,
+            "\n        ".join(kusy + [vice]),
         )
     )
 

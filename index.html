@@ -15366,8 +15366,8 @@ body:is(.skin-den,.skin-noc) .console-main > .rule.bleed { margin-inline:0; }
 body:is(.skin-den,.skin-noc) .console-main :is(.hero,.big) { font-variant-numeric:tabular-nums; }
 body:is(.skin-den,.skin-noc) .console-main .deska-hlava { margin-bottom:24px; }
 body:is(.skin-den,.skin-noc) .console-main .chart-frame { width:100%; }
-body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] { display:grid; grid-template-columns:repeat(4,minmax(min-content,1fr)); width:100%; min-width:0; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; }
-body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] .q-segment { min-width:44px; padding-inline:5px; font-size:var(--t6); }
+body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] { display:grid !important; grid-template-columns:repeat(4,max-content) !important; width:100%; min-width:0; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; }
+body:is(.skin-den,.skin-noc) .s-radar .q-segmenty[data-rada="poloha"] .q-segment { width:max-content !important; min-width:44px; flex:none !important; padding-inline:6px; font-size:11px; white-space:nowrap; }
 @media (max-width:599px) {
 body:is(.skin-den,.skin-noc) .s-radar .rada-top { display:grid; grid-template-columns:minmax(124px,1fr) minmax(72px,.55fr); gap:16px; }
   body:is(.skin-den,.skin-noc) .s-radar .dial-wrap { min-width:0; width:100%; }
@@ -15517,22 +15517,20 @@ body:is(.skin-den,.skin-noc) :is(.s-leads,.s-sends,.s-accounts,.s-replies) .cons
 body:is(.skin-den,.skin-noc) :is(.s-leads,.s-sends,.s-accounts,.s-replies) .prazdno [data-p="prazdnoVeta"] { max-width:444px; margin-inline:auto; }
 body:is(.skin-den,.skin-noc) .s-knihovna .q-karta:has(> .q-karta-obraz) { min-height:420px; }
 body:is(.skin-den,.skin-noc) .s-prihlaseni [data-p="prihStavServeru"] { margin-top:24px; }
-body:is(.skin-den,.skin-noc) .phone-slot .dock .slots { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px minmax(0,1fr) minmax(0,1fr); gap:4px; }
-body:is(.skin-den,.skin-noc) .phone-slot .dock .slots .slot { min-width:0; width:100%; padding:5px 0; display:grid; }
-body:is(.skin-den,.skin-noc) .phone-slot .dock .hole { width:64px; }
+body:is(.skin-den,.skin-noc) .phone-slot .dock .slots { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
+body:is(.skin-den,.skin-noc) .phone-slot .dock .slots .slot { min-width:0; width:100%; padding:5px 0; display:grid; color:var(--ui-ink) !important; }
+body:is(.skin-den,.skin-noc) .phone-slot .dock .slots .slot .nm { color:var(--ui-ink) !important; }
 @media (max-width:899px) {
 body.app:is(.skin-den,.skin-noc) .view > .screen > .stage {
     padding:calc(24px + var(--sa-t)) calc(var(--okraj) + var(--sa-r)) calc(76px + 44px + var(--sa-b)) calc(var(--okraj) + var(--sa-l)) !important;
 scroll-padding-block:calc(24px + var(--sa-t)) calc(120px + var(--sa-b));
   }
   body.app:is(.skin-den,.skin-noc) .view > .screen > .dock { padding:8px 10px; min-height:76px; }
-  body.app:is(.skin-den,.skin-noc) .dock .slots { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px minmax(0,1fr) minmax(0,1fr); gap:4px; width:100%; align-items:center; padding:0; }
-  body.app:is(.skin-den,.skin-noc) .dock .slots .hole { display:block; width:64px; min-width:64px; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; width:100%; align-items:center; padding:0; }
+  body.app:is(.skin-den,.skin-noc) .dock .slots .hole { display:none; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .slot { display:grid; min-width:0; width:100%; padding:5px 0; min-height:48px; gap:6px; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .slot .nm { min-width:0; max-width:100%; }
 body.app:is(.skin-den,.skin-noc) .dock .slots .slot:is(.on,[aria-current="page"]) { background:color-mix(in srgb,var(--neu-ink) 14%,transparent) !important; background-image:none !important; color:var(--neu-focus) !important; box-shadow:none !important; }
-  body.app:is(.skin-den,.skin-noc) .dock .medallion { z-index:3; padding:0; left:calc(50% - 26px); top:calc(50% - 26px); border-radius:50% !important; transform:none !important; translate:0 0 !important; }
-  body.app:is(.skin-den,.skin-noc) .dock .medallion:is(:active,.stisk) { scale:.96; transition-duration:80ms; box-shadow:var(--neu-in) !important; }
 }
 @media (min-width:900px) {
 body.app:is(.skin-den,.skin-noc) .view > .screen { padding:0 var(--sa-r) 0 calc(var(--lis) + var(--sa-l)) !important; }
@@ -16325,7 +16323,7 @@ body:is(.skin-den,.skin-noc).app .console-layout {
 }
 body:is(.skin-den,.skin-noc).app .console-main,
 body:is(.skin-den,.skin-noc).app .console-aside { min-width: 0; }
-body:is(.skin-den,.skin-noc).app .console-main { display: grid; align-content: start; gap: 16px; }
+body:is(.skin-den,.skin-noc).app .console-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; }
 body:is(.skin-den,.skin-noc).app .console-aside {
   position: sticky;
   top: 0;
@@ -16351,6 +16349,7 @@ body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header)
 body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header) p { max-width: 62ch; margin: 8px 0 0; color: var(--ui-ink-muted); line-height: 1.5; }
 body:is(.skin-den,.skin-noc).app .view :is(.crm-toolbar,.cash-toolbar) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 body:is(.skin-den,.skin-noc).app .view .workspace-page-title {
+  box-sizing: border-box;
   display: block;
   position: static;
   width: auto;
@@ -16375,6 +16374,7 @@ body:is(.skin-den,.skin-noc).app .view .workspace-page-title {
   letter-spacing: -.04em;
   line-height: 1.08;
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 body:is(.skin-den,.skin-noc).app .view[data-view="prehled"] .pr-obal {
   display: grid;
@@ -16993,7 +16993,7 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
 @media (max-width: 899px) {
   body:is(.skin-den,.skin-noc).app .view > .screen > .stage {
     inset: 0;
-    padding: 92px 18px calc(118px + env(safe-area-inset-bottom)) !important;
+    padding: calc(var(--ui-toolbar-height) + 32px + var(--sa-t)) calc(var(--okraj) + var(--sa-r)) calc(120px + var(--sa-b)) calc(var(--okraj) + var(--sa-l)) !important;
   }
   body:is(.skin-den,.skin-noc).app .view > .screen > .dock {
     inset: auto 10px calc(10px + env(safe-area-inset-bottom)) 10px !important;
@@ -17037,7 +17037,16 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
     background: var(--ui-panel);
     pointer-events: none;
   }
-  body:is(.skin-den,.skin-noc).app.liquid .dock .slots { background: transparent; }
+  body:is(.skin-den,.skin-noc).app .dock .slots .slot {
+    pointer-events: auto;
+    min-height: 44px;
+    border: 0 !important;
+    border-radius: 12px;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--ui-ink) !important;
+  }
+  body:is(.skin-den,.skin-noc).app .dock .slots .slot .nm { color: var(--ui-ink) !important; }
   body:is(.skin-den,.skin-noc).app .dock .sidebar-group { display: contents; }
   body:is(.skin-den,.skin-noc).app .dock .sidebar-group-title { display: none; }
   body:is(.skin-den,.skin-noc).app .dock .slots .sidebar-group-items { display: contents; }
@@ -17061,31 +17070,8 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
     color: var(--ui-accent-ink);
     background: var(--ui-selected);
   }
-  body:is(.skin-den,.skin-noc).app .dock .slots .hole { display: block; }
-  body:is(.skin-den,.skin-noc).app .dock .menu-spoustec {
-    position: absolute !important;
-    z-index: 1003;
-    top: -15px !important;
-    left: 50% !important;
-    right: auto !important;
-    display: grid;
-    width: 56px;
-    height: 56px;
-    min-height: 56px;
-    padding: 0;
-    place-items: center;
-    transform: translateX(-50%) !important;
-    border: 1px solid var(--ui-glass-edge);
-    border-radius: 50%;
-    color: var(--ui-ink);
-    background: var(--ui-panel);
-    pointer-events: auto;
-  }
-  body:is(.skin-den,.skin-noc).app.liquid .dock .menu-spoustec {
-    background: var(--ui-glass);
-    -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
-    backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
-  }
+  body:is(.skin-den,.skin-noc).app .dock .slots .hole { display: none; }
+  body:is(.skin-den,.skin-noc).app .dock .slots .bok-p { min-width: 0; }
 }
 body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]) {
   min-height: var(--ui-control-height);
@@ -17322,7 +17308,7 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
   body:is(.skin-den,.skin-noc).app .view .kresba.budik.linearni .plneni { animation: none !important; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  body:is(.skin-den,.skin-noc).app.liquid :is(.dock .console-toolbar,.dock .slots,.dock .menu-spoustec,.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
+  body:is(.skin-den,.skin-noc).app.liquid :is(.dock .console-toolbar,.dock .slots,.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
     border-color: var(--ui-line);
     background: var(--ui-panel);
     box-shadow: none;
@@ -17624,7 +17610,7 @@ font-size: 8pt;
            nebo by nedosedl. -->
       <div class="q-kroky mt3" data-p="kroky">
         <div class="q-krok hotovo hotovy" data-p="krokGesta">
-          <span class="q-krok-znak">&check;</span><span class="nazev">Gestures</span>
+          <span class="q-krok-znak">&check;</span><span class="nazev">Navigation</span>
         </div>
         <i class="q-krok-spojka"></i>
         <div class="q-krok ted tady" data-p="krokCisla">
@@ -17636,35 +17622,53 @@ font-size: 8pt;
         </div>
       </div>
 
-      <span class="lbl mt3">The workspace control</span>
-      <div class="q-seznam">
+      <span class="lbl mt3">Move around Papayai</span>
+      <div class="q-seznam jen-telefon">
         <div class="q-polozka">
           <span class="telo">
-            <span>Tap the centered menu key</span>
-            <span class="druhy">Workspace menu</span>
+            <span>Open all modules</span>
+            <span class="druhy">Choose More in the tab bar</span>
           </span>
           <span class="akce"><kbd class="q-klavesa">M</kbd></span>
         </div>
         <div class="q-polozka">
           <span class="telo">
-            <span>Voice capture</span>
-            <span class="druhy">Its own row in Menu</span>
+            <span>Open a pinned space</span>
+            <span class="druhy">Use one of the four tabs</span>
           </span>
-          <span class="akce"><span class="q-chip mala">Menu</span></span>
+          <span class="akce"><span class="q-chip mala">Tabs</span></span>
         </div>
         <div class="q-polozka">
           <span class="telo">
-            <span>Open Actions</span>
-            <span class="druhy">From Menu or keyboard</span>
+            <span>Capture a thought</span>
+            <span class="druhy">Use Capture, then find it in Inbox</span>
           </span>
-          <span class="akce"><kbd class="q-klavesa">A</kbd></span>
+          <span class="akce"><span class="q-chip mala">Capture</span></span>
         </div>
         <div class="q-polozka">
           <span class="telo">
             <span>Open Search</span>
-            <span class="druhy">From Menu or with /</span>
+            <span class="druhy">Use the search button or /</span>
           </span>
           <span class="akce"><kbd class="q-klavesa">/</kbd></span>
+        </div>
+      </div>
+      <div class="q-seznam jen-stul">
+        <div class="q-polozka">
+          <span class="telo"><span>Open all modules</span><span class="druhy">All modules in the left sidebar</span></span>
+          <span class="akce"><kbd class="q-klavesa">M</kbd></span>
+        </div>
+        <div class="q-polozka">
+          <span class="telo"><span>Search</span><span class="druhy">Toolbar or /</span></span>
+          <span class="akce"><kbd class="q-klavesa">/</kbd></span>
+        </div>
+        <div class="q-polozka">
+          <span class="telo"><span>Capture a thought</span><span class="druhy">Capture in the toolbar</span></span>
+          <span class="akce"><span class="q-chip mala">Capture</span></span>
+        </div>
+        <div class="q-polozka">
+          <span class="telo"><span>Open Actions</span><span class="druhy">Toolbar or A</span></span>
+          <span class="akce"><kbd class="q-klavesa">A</kbd></span>
         </div>
       </div>
 
@@ -17891,15 +17895,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
   </div>
 </div>
@@ -17937,15 +17940,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
   </div>
 </div>
@@ -18262,15 +18264,14 @@ font-size: 8pt;
     <div class="dock neu-card" data-slot="zakazky">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -18539,15 +18540,14 @@ font-size: 8pt;
     <div class="dock neu-card" data-slot="zakazky">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -18798,15 +18798,14 @@ font-size: 8pt;
     <div class="dock neu-card" data-slot="zakazky">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -19196,15 +19195,14 @@ font-size: 8pt;
     <div class="dock neu-card" data-slot="vyhled">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -19659,15 +19657,14 @@ font-size: 8pt;
     <div class="dock neu-card" data-slot="kasa">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -20012,15 +20009,14 @@ font-size: 8pt;
     <div class="dock neu-card" data-slot="hromadka">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -20139,15 +20135,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -20159,15 +20154,14 @@ font-size: 8pt;
 <div class="stage crm-shell"><header class="crm-heading"><div><h1>Relationships</h1><p>People, conversations and the next step behind your work.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="novy" data-p="klientNovy" hidden>New client</button></div></header><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Client directory <span data-p="pocet"></span></h2><label class="crm-search">Find a client<input type="search" data-crm-search placeholder="Name, contact or company"></label></div><div class="crm-filters" data-p="filtry"></div><div class="crm-list" data-p="seznam"></div><button class="neu-btn crm-more" type="button" data-p="clVice" data-akce="viceKlientu" hidden><span data-p="clViceStav"></span></button></section><aside class="crm-panel crm-secondary"><div class="crm-side-block"><h3>Overdue</h3><div class="list tight" data-p="clPoLhute"></div></div><div class="crm-side-block"><h3>Attention</h3><div class="list tight" data-p="clPozor"></div></div><div class="crm-side-block"><h3>Revenue</h3><div class="list tight" data-p="clObrat"></div></div><div class="crm-side-block" data-p="clPeceBlok"><h3>In care</h3><div class="q-kolotoc" data-p="clPece"></div></div><div class="crm-side-block"><h3>Relationship map</h3><div class="list tight" data-p="clSoucty"></div></div></aside></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div></div>
 </div>
 
@@ -20422,15 +20416,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -20442,15 +20435,14 @@ font-size: 8pt;
 <div class="stage crm-shell"><header class="crm-heading"><div><h1>Proposal desk</h1><p>Draft, follow up, and record every decision.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="nova" data-p="nabidkaNova" hidden>Log a proposal</button></div></header><div class="crm-metrics" data-p="nabidkyMetriky" hidden><div><span>Awaiting reply</span><strong data-p="ceka"></strong><small>Kč in sent proposals</small></div><div><span>Win rate</span><strong data-p="uspesnost"></strong></div><div><span>Longest silence</span><strong data-p="nbTicho"></strong><small data-p="ticho"></small></div></div><div class="crm-workspace bez-nabidek" data-p="nabidkyWorkspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Proposal register</h2><span data-p="nbBilance"></span></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-proposal-filter="" aria-pressed="true">All</button><button class="neu-btn" type="button" data-proposal-filter="rozepsaná" aria-pressed="false">Drafts</button><button class="neu-btn" type="button" data-proposal-filter="odeslaná" aria-pressed="false">Sent</button><button class="neu-btn" type="button" data-proposal-filter="přijatá" aria-pressed="false">Accepted</button><button class="neu-btn" type="button" data-proposal-filter="odmítnutá" aria-pressed="false">Declined</button></div><div class="q-seznam" data-p="seznam"></div></section><aside class="crm-rail" data-p="nabidkyRail" hidden><section class="crm-panel"><h2>Next contacts</h2><div data-p="crmFronta" role="list"></div></section><section class="crm-panel"><h2>Decision breakdown</h2><div data-p="ppStavy"></div></section><section class="crm-panel"><h2>Forecast confidence</h2><div data-p="pasek"></div><p data-p="vzorek"></p><p data-p="proc"></p><h3>Most common decline</h3><p data-p="duvod"></p></section></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div></div>
 </div>
 
@@ -20460,15 +20452,14 @@ font-size: 8pt;
 <div class="stage crm-shell"><header class="crm-heading"><div><h1>Promises</h1><p>Make commitments visible and close the loop.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="kalendar">Calendar</button><button class="neu-btn" type="button" data-akce="novy">New promise</button></div></header><div class="crm-metrics"><div><span data-p="hlavaPopis"></span><strong data-p="hlava"><span data-p="hlavaCislo"></span> <small data-p="hlavaJednotka"></small></strong></div><div><span>Attention</span><strong class="crm-readable" data-p="znameni"></strong></div><div><span>Connected work</span><div data-p="workVazby"></div></div></div><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Commitment queue</h2><div data-p="filtr"></div></div><div class="crm-toolbar" data-rada="poloha"><button class="neu-btn" type="button" data-akce="poloha" data-id="sliby">All promises</button><button class="neu-btn" type="button" data-akce="poloha" data-id="dnes">Due today</button></div><div class="q-seznam" data-p="seznam"></div></section><aside class="crm-rail"><section class="crm-panel"><h2>Due dates</h2><div data-p="kontext"></div></section><section class="crm-panel"><h2>Completed</h2><div data-p="kontext2"></div></section><section class="crm-panel"><h2>Coming next</h2><div data-p="kontext3"></div></section></aside></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div></div>
 </div>
 
@@ -20574,15 +20565,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -20734,15 +20724,14 @@ font-size: 8pt;
     <div class="dock neu-card" data-slot="kalendar">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -20771,15 +20760,14 @@ font-size: 8pt;
 </div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div></div>
 </div>
 
@@ -21381,15 +21369,14 @@ font-size: 8pt;
     <div class="dock neu-card" data-slot="radar">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -21527,15 +21514,14 @@ font-size: 8pt;
     <div class="dock neu-card" data-slot="outreach">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -21676,15 +21662,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -21851,15 +21836,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -22024,15 +22008,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -22080,15 +22063,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
   </div>
 </div>
@@ -22308,15 +22290,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
     <script>
@@ -23156,15 +23137,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -23639,15 +23619,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -23854,15 +23833,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -24411,15 +24389,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -24750,15 +24727,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -25458,15 +25434,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -26343,15 +26318,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -26628,11 +26602,11 @@ font-size: 8pt;
         </button>
         <div class="q-sbaleni-telo je-otevreno">
         <div class="vnitrek">
-        <div class="txt odstavec mt2">Holding the medallion records a note.
-          The microphone is used for two things while you hold it: the level
-          meter that shows the app is listening, and, where the browser
-          offers it, turning speech into text. The stream is closed the
-          moment you let go.</div>
+        <div class="txt odstavec mt2">In Capture, tap Record to start a note
+          and tap it again to stop and save. The microphone is used for two
+          things while recording: the level meter that shows the app is
+          listening, and, where the browser offers it, turning speech into
+          text. The stream is closed as soon as recording stops.</div>
         <div class="txt odstavec mt2">Speech to text is the browser's own
           service, not ours. In Safari and in Chrome that means what you say
           is handled by Apple's or Google's recognition service under their
@@ -26710,15 +26684,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -26814,15 +26787,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -26834,15 +26806,14 @@ font-size: 8pt;
 <div class="stage crm-shell"><header class="crm-heading"><div><h1>Pipeline</h1></div><div class="crm-toolbar"><button class="neu-btn" data-go="nova" type="button">New opportunity</button></div></header><p data-p="crmStav" role="status"></p><p data-p="crmChyba" hidden="" role="alert"></p><section class="crm-panel crm-board"><div class="crm-section-head"><div class="pipeline-views"><div aria-label="Work scope" class="pipeline-switch" role="group"><button aria-pressed="true" data-crm-scope="all" type="button">All</button><button aria-pressed="false" data-crm-scope="sales" type="button">Sales</button><button aria-pressed="false" data-crm-scope="delivery" type="button">Delivery</button></div><div aria-label="Work layout" class="pipeline-switch" role="group"><button aria-pressed="true" data-crm-layout="board" type="button">Board</button><button aria-pressed="false" data-crm-layout="list" type="button">List</button></div></div><div aria-label="Stages" class="pipeline-stages" data-p="crmStageNav" role="group"></div></div><div class="kanban crm-kanban" data-p="crmKanban"></div><p>Stage probability applies to unbilled work. Invoices and recurring care are included in Runway.</p><p class="pipeline-help">Move a job with its phase selector, or drag it to another stage.</p><button class="neu-btn" data-go="klienti" type="button">Clients</button></section><h2 class="pipeline-scope-label" data-p="crmScopeLabel"></h2><div class="crm-metrics"><div><span>Unbilled open work</span><strong data-p="crmCelkem"></strong></div><div><span>Weighted expected revenue</span><strong data-p="crmVazene"></strong></div></div><div class="crm-three"><section class="crm-panel"><h2>Next contacts</h2><div data-p="crmKontakty"></div><div class="crm-toolbar"><span>7 days: <b data-p="crmSedm"></b></span><span>14 days: <b data-p="crmCtrnact"></b></span><span>30 days: <b data-p="crmTricet"></b></span></div></section><section class="crm-panel"><h2>Create a proposal draft</h2><form class="crm-form" data-crm-form="draft"><label>Client<select data-p="crmKlienti" name="klient" required=""></select></label><label>Scope template<select name="sablona"><option value="web">Website</option><option value="agent">Agent</option><option value="audit">Audit</option></select></label><label>Price, Kč<input min="1" name="cena" required="" step="1" type="number"/></label><button class="neu-btn" type="submit">Create draft</button></form></section><section class="crm-panel"><h2>Proposal decisions and sources</h2><div class="pipeline-decisions"><span>Decisions</span><strong><span data-p="crmVyhry"></span> won / <span data-p="crmProhry"></span> lost</strong></div><h3>Decline reasons</h3><div data-p="crmDuvody"></div><h3>Lead sources</h3><div class="row"><span>Referral</span><b data-p="crmZdrojReferral"></b></div><div class="row"><span>Web</span><b data-p="crmZdrojWeb"></b></div><div class="row"><span>Portal</span><b data-p="crmZdrojPortal"></b></div><h3>Commission</h3><div data-p="crmProvize"></div></section></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div></div>
 </div>
 
@@ -26852,15 +26823,14 @@ font-size: 8pt;
 <div class="stage crm-shell"><header class="crm-heading"><div><h1><span data-p="kpJmeno"></span></h1><p><span data-p="kpOdkud"></span></p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="klienti">All clients</button><button class="neu-btn" type="button" data-akce="crmStitky">Edit tags</button></div></header><div class="crm-metrics"><div><span>Paid invoices</span><strong data-p="kpUtratil"></strong><small>Kč collected</small></div><div><span>Jobs</span><strong data-p="kpZakazek"></strong></div><div><span>People</span><strong data-p="kpOsob"></strong></div></div><div class="crm-workspace"><div class="crm-rail"><section class="crm-panel"><h2>Relationship profile</h2><div data-p="kpProfil"></div><div class="crm-toolbar" data-p="kpPrevod" hidden><button class="neu-btn" type="button" data-akce="crmPreved">Convert to client</button><button class="neu-btn" type="button" data-akce="crmZtratit">Mark lost</button></div></section><section class="crm-panel"><h2>Contact persons</h2><div data-p="kpOsoby"></div><details class="crm-disclosure"><summary>Add a contact person</summary><form data-contact-form class="crm-form"><label>Name<input name="jmeno" maxlength="80" required></label><label>Role<input name="role" maxlength="80"></label><label>Email<input name="mail" type="email" maxlength="120"></label><label>Phone<input name="tel" type="tel" maxlength="40"></label><button class="neu-btn" type="submit">Save contact</button></form></details></section><section class="crm-panel"><h2>Conversation log</h2><div data-p="kpDenik"></div></section><section class="crm-panel"><h2>Active work</h2><div data-p="kpZakazky"></div></section><section class="crm-panel"><h2>Relationship timeline</h2><div data-p="kpHistorie"></div></section></div><aside class="crm-rail"><section class="crm-panel"><h2>Service agreement</h2><form data-agreement-form class="crm-form"><label>Service level<input name="sla" maxlength="120" data-p="kpSlaInput"></label><label>Relationship rating<select name="hodnoceni" data-p="kpRatingInput"><option value="0">Not rated</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option></select></label><button class="neu-btn" type="submit">Save agreement</button></form><p data-p="kpGdpr"></p><button class="neu-btn" type="button" data-akce="kpGdpr">Update consent</button></section><section class="crm-panel"><h2>Next steps</h2><div data-p="kpFronta"></div></section><section class="crm-panel"><h2>Site audit</h2><div data-p="kpSeo"></div></section><section class="crm-panel"><h2>Conversion audit</h2><div data-p="kpAudit"></div></section><p data-p="crmChyba" role="alert" hidden></p><p data-p="crmStav" role="status"></p></aside></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div></div>
 </div>
 
@@ -26959,15 +26929,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -27035,15 +27004,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -27148,15 +27116,14 @@ font-size: 8pt;
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 
   </div>
@@ -27218,15 +27185,14 @@ font-size: 8pt;
   <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
-      <nav class="slots" aria-label="Modules">
-        <button data-go="zakazky" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button data-go="vyhled" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button data-go="kasa" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button data-go="hromadka" class="slot neu-btn"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      <nav class="slots" aria-label="Primary navigation">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button data-go="nabidka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
-      <button data-medailon class="medallion menu-spoustec neu-btn" aria-label="Open workspace menu" aria-haspopup="true" aria-expanded="false"><i class="lem"></i><i class="face"><svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14"/><path d="M5 12h10"/><path d="M5 16.5h14"/></svg></i></button>
     </div>
 </div>
 </div>
@@ -55519,6 +55485,12 @@ var HLASOVY_MODUL = {
       '<path d="M3.5 10v4"/><path d="M8 6.5v11"/><path d="M12 3.5v17"/>' +
       '<path d="M16 6.5v11"/><path d="M20.5 10v4"/></g>'
   };
+var ACTIONS_UTILITY = {
+    jm: 'Actions', kam: 'ukony', staly: true, utility: true,
+    ico: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
+      '<path d="M9 6h11M9 12h11M9 18h11"/>' +
+      '<path d="m3.5 6 1.2 1.2L6.8 5M3.5 12l1.2 1.2L6.8 11M3.5 18l1.2 1.2L6.8 17"/></g>'
+  };
 function znackaModulu(m, edit) {
     var vyp = m.staly ? false : !zapnuty(m);
     var pocet = edit ? 0 : ceka(m.kam);
@@ -55560,7 +55532,7 @@ function kodFront() {
         : '<div class="pod mt1">Nothing is waiting.</div>');
   }
 var MENU_SKUPINY = [
-    { id: 'focus', nazev: 'Focus', cile: ['prehled', 'zakazky', 'vyhled', 'kasa', 'hromadka', 'zapis'] },
+    { id: 'focus', nazev: 'Focus', cile: ['prehled', 'zakazky', 'vyhled', 'kasa', 'hromadka', 'zapis', 'ukony'] },
     { id: 'work', nazev: 'Work', cile: ['klienti', 'pipeline', 'nabidky', 'sliby', 'kalendar'] },
 { id: 'system', nazev: 'Tools', cile: ['seo', 'github', 'board', 'report', 'automation-leads', 'automation-sends', 'automation-accounts', 'automation-replies', 'automation', 'nastaveni'] }
   ];
@@ -55581,7 +55553,7 @@ function seskupMenu(videt, edit) {
 function kresliNabidku(el) {
     var zap = zapnuteModuly();
 var edit = false;
-var videt = edit ? D.MODULY : zap.concat([HLASOVY_MODUL]);
+var videt = edit ? D.MODULY : zap.concat([HLASOVY_MODUL, ACTIONS_UTILITY]);
 var mods = p(el, 'mods');
     var kod = seskupMenu(videt, edit);
     slozeni(mods, kod);
@@ -71084,10 +71056,9 @@ var relaceRestartuje = false;
       location.reload();
     });
   }
-var SPINAC_MENU = '<svg class="menu-znak" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path d="M5 7.5h14"/>' +
-    '<path d="M5 12h10"/>' +
-    '<path d="M5 16.5h14"/></svg>';
+var SPINAC_MENU = '<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/>' +
+    '<circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>' +
+    '<circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>';
 var TICHO = { cvak: function () {}, nastavZvuk: function () {} };
   var STUJ = {
     odometr: function (el, t) { if (el) el.textContent = t; },
@@ -71191,7 +71162,7 @@ function jeVSeznamu(jm) {
 function slotZnacka(kam, m, on, stul, prvni) {
     var tab = stul ? ' tabindex="' + (on || prvni ? '0' : '-1') + '"' : '';
 if (!stul) {
-      return '<button data-go="' + kam + '" class="slot neu-btn' +
+      return '<button data-go="' + kam + '" class="slot' +
         (on ? ' on' : '') + '"' +
         (on ? ' aria-current="page" aria-pressed="true"' : '') + '>' +
         '<svg width="20" height="20" viewBox="0 0 24 24">' + m.ico + '</svg>' +
@@ -71201,6 +71172,12 @@ if (!stul) {
       (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + tab + '>' +
       '<svg width="20" height="20" viewBox="0 0 24 24">' + m.ico + '</svg>' +
       '<span class="nm">' + m.jm + '</span></button>';
+  }
+function moreZnacka(on, stul, prvni) {
+    return slotZnacka('nabidka', {
+      jm: stul ? 'All modules' : 'More',
+      ico: SPINAC_MENU
+    }, on, stul, prvni);
   }
 var SIDEBAR_GROUPS = [
     { id: 'daily', label: 'Daily work', routes: ['prehled', 'zakazky', 'vyhled', 'kasa', 'hromadka'] },
@@ -71228,7 +71205,11 @@ function sidebarKresli(zapnute, aktivniSlot, maDosed, pohledId) {
           return slotZnacka(kam, m, kam === aktivniSlot, true, prvni);
         }).join('') + '</div></section>';
     }
-    var html = SIDEBAR_GROUPS.map(function (g) {
+    var morePrvni = pohledId === 'nabidka' || !maDosed;
+    var html = '<section class="sidebar-group sidebar-workspace" aria-label="Workspace">' +
+      '<div class="sidebar-group-items">' +
+      moreZnacka(pohledId === 'nabidka', true, morePrvni) +
+      '</div></section>' + SIDEBAR_GROUPS.map(function (g) {
       return skupina(g.id, g.label, g.routes);
     }).join('');
     var zbytek = zapnute.filter(function (m) { return !pouzite[m.kam]; }).map(function (m, i) {
@@ -71346,13 +71327,18 @@ var doky = cil ? [cil.querySelector('.dock')] : document.querySelectorAll('.dock
     doky.forEach(function (dock) {
       if (!dock) return;
       var pohled = dock.closest ? dock.closest('.view') : null;
-      var aktivniSlot = (pohled && pohled.dataset.view === 'nabidka' ? predchoziModul :
-        pohled && jeModul(pohled.dataset.view) ? pohled.dataset.view : dock.dataset.slot) || '';
+      var pohledId = pohled ? pohled.dataset.view : '';
+      var aktivniSlot = pohledId === 'nabidka' ? 'nabidka' :
+        pohled && jeModul(pohledId) ? pohledId : dock.dataset.slot || '';
+      var aktivniMobilni = !stul && aktivniSlot && sloty.indexOf(aktivniSlot) < 0
+        ? 'nabidka' : aktivniSlot;
       var novy;
 if (!stul) dock.classList.add('neu-card');
       else dock.classList.remove('neu-card');
 if (stul) {
-var maDosed = jeVSeznamu(aktivniSlot);
+var maDosed = aktivniSlot === 'nabidka' || zapnute.some(function (m) {
+          return m.kam === aktivniSlot;
+        });
         novy =
           '<i class="dock-rule"></i>' +
           '<div class="bok">' +
@@ -71381,21 +71367,12 @@ var maDosed = jeVSeznamu(aktivniSlot);
           '<button type="button" class="q-btn console-capture" data-go="zapis" aria-label="Capture a note">' +
           '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
           '<span class="nm">Capture</span></button></div></div>' +
-'<nav class="slots" aria-label="Modules">' +
-          sloty.slice(0, 2).map(function (kam) {
-            return slotZnacka(kam, modulPodle(kam) || zapnute[0], kam === aktivniSlot, false, false);
+          '<nav class="slots" aria-label="Primary navigation">' +
+          sloty.map(function (kam) {
+            return slotZnacka(kam, modulPodle(kam) || zapnute[0], kam === aktivniMobilni, false, false);
           }).join('') +
-          '<span class="hole"></span>' +
-          sloty.slice(2, 4).map(function (kam) {
-            return slotZnacka(kam, modulPodle(kam) || zapnute[0], kam === aktivniSlot, false, false);
-          }).join('') +
-          '</nav>' +
-          '<i class="well-round"></i>' +
-'<button class="medallion menu-spoustec neu-btn" data-medailon' +
-          ' aria-label="' + (pohled && pohled.dataset.view === 'nabidka' ? 'Close' : 'Open') + ' workspace menu" aria-haspopup="true"' +
-          ' aria-keyshortcuts="M"' +
-          ' aria-expanded="' + (pohled && pohled.dataset.view === 'nabidka' ? 'true' : 'false') + '">' +
-          '<i class="lem"></i><i class="face">' + SPINAC_MENU + '</i></button>';
+          moreZnacka(aktivniMobilni === 'nabidka', false, false) +
+          '</nav>';
       }
 if (dock.dataset.hotovo !== novy) {
 var skinMelZaostreni = document.activeElement &&
@@ -71403,9 +71380,7 @@ var skinMelZaostreni = document.activeElement &&
           document.activeElement.hasAttribute('data-skin');
         dock.innerHTML = novy;
         dock.dataset.hotovo = novy;
-        navazMedailon(dock.querySelector('[data-medailon]'));
         navazSkin(dock.querySelector('[data-skin]'));
-usadPrstenec(dock.querySelector('.medallion .ring'));
         if (skinMelZaostreni) {
           var zpetSkin = dock.querySelector('[data-skin]');
           if (zpetSkin) { try { zpetSkin.focus(); } catch (e) {} }
@@ -71415,15 +71390,6 @@ usadPrstenec(dock.querySelector('.medallion .ring'));
     });
   }
 var STUL_TEXTY = {
-    uvod: {
-      popis: 'Desktop controls',
-      radky: [
-        ['List on the left', 'Module'],
-        ['Left and right arrows', 'Next module'],
-        ['Slash, M, A', 'Search, Menu, Actions'],
-        ['Record, hold', 'Capture by voice']
-      ]
-    },
     ukony: { popis: 'Escape goes back', radky: null }
   };
 var STUL_SLOVA = [
@@ -71520,33 +71486,6 @@ var dolu = null;
       nastavSlot(s, s === dolu);
     });
     bokZastavka(dock);
-  }
-var DIAL_ZUB = 26;   
-  var dialUhel = 0;
-function usadPrstenec(r) {
-    if (!r) return;
-    r.style.transition = 'none';
-    r.style.transform = 'rotate(' + dialUhel + 'deg)';
-  }
-function otocPrstenec(smer) {
-var prstence = document.querySelectorAll('.medallion:not(.static) .ring');
-    if (!prstence.length) return;
-    prstence.forEach(function (r) { usadPrstenec(r); });
-    void prstence[0].offsetWidth;   
-    dialUhel += smer * DIAL_ZUB;
-    prstence.forEach(function (r) {
-      r.style.transition = 'transform var(--t-navrat, 0.25s) var(--spring, ease-out)';
-      r.style.transform = 'rotate(' + dialUhel + 'deg)';
-    });
-  }
-function cukni() {
-    var m = pohledy[aktualni] && pohledy[aktualni].querySelector('.dock .medallion');
-    if (!m) return;
-    m.classList.remove('cuk');
-    void m.offsetWidth;
-    m.classList.add('cuk');
-    clearTimeout(m.__cuk);
-    m.__cuk = setTimeout(function () { m.classList.remove('cuk'); }, 320);
   }
 var HRANA = 20;       
   var HRANA_DILKU = 8;  
@@ -71655,19 +71594,15 @@ var zaostreny = document.activeElement;
 var stary = aktualni ? pohledy[aktualni] : null;
     var meniMenu = jmeno === 'nabidka' || (stary && stary.dataset.view === 'nabidka');
     var dozadu = !!zpet || hloubka(jmeno) < hloubka(aktualni);
-var kotouc = 0;
-    if (aktualni) {
+if (aktualni) {
       if (jeModul(aktualni) && aktualni !== jmeno) predchoziModul = aktualni;
 if (!zpet) historie.push({ v: aktualni, a: zArg, s: scrollStagu(stary) });
-      if (jmeno === 'nabidka' && aktualni !== 'nabidka') kotouc = 1;
-      else if (aktualni === 'nabidka' && jmeno !== 'nabidka') kotouc = -1;
     }
 cil.classList.remove('odchazi', 'odchazi-zpet');
     cil.classList.toggle('menu-bez-posunu', !!meniMenu);
     cil.classList.add('on');
     cil.classList.toggle('zpet', dozadu);
     var klid = snizenyPohyb();
-    if (kotouc && !klid) otocPrstenec(kotouc);
     cil.querySelectorAll('.stage').forEach(function (s) { s.scrollTop = 0; });
     aktualni = jmeno;
 vstupKdy = Date.now();
@@ -72022,24 +71957,6 @@ document.addEventListener('click', function (e) {
     otevriPaletu();
   });
 var nahravani = null;
-function navazMedailon(m) {
-    if (!m || m.dataset.navazano) return;
-    m.dataset.navazano = '1';
-function prepniNabidku() {
-      Z.cvak('medailon');
-      jdi(aktualni === 'nabidka' ? (predchoziModul || DOMOV) : 'nabidka');
-      var cil = pohledy[aktualni];
-      var novy = cil ? cil.querySelector('.dock .medallion') : null;
-      if (novy && klavesnice) { try { novy.focus({ preventScroll: true }); } catch (err) {} }
-    }
-m.addEventListener('click', prepniNabidku);
-    m.addEventListener('keydown', function (e) {
-      if (e.repeat) return;
-      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
-      e.preventDefault();
-      prepniNabidku();
-    });
-  }
 function navazHlasovyModul(b) {
     if (!b || b.dataset.hlasNavazano) return;
     b.dataset.hlasNavazano = '1';
@@ -72090,7 +72007,6 @@ function skoc(smer) {
     var kam = (i + smer + zapnute.length) % zapnute.length;
     Z.cvak('tik');
     jdi(zapnute[kam]);
-if ((smer > 0 && kam < i) || (smer < 0 && kam > i)) cukni();
   }
 function spustZapis() {
     if (!pohledy.zapis || nahravani) return;
@@ -72168,7 +72084,7 @@ function prvniOstre(pohled) {
 function usadZaostreni(cil, dozadu, zPohledu, zArg) {
     var kam = null;
 if (dozadu && zPohledu === 'nabidka') {
-      kam = cil.querySelector('.menu-spoustec') ||
+      kam = cil.querySelector('.dock .slots [data-go="nabidka"]') ||
         (predchoziModul && cil.querySelector('.dock [data-go="' + predchoziModul + '"]'));
       if (kam && kam.offsetParent === null) kam = null;
     }

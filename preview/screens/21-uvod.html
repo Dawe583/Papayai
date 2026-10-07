@@ -1,6 +1,5 @@
-<!-- První spuštění. Není to uvítání s tlačítkem Pokračovat, je to uvedení
-     přístroje do provozu, a proto dělá jen tři věci: ukáže gesto medailonu
-     i jeho obdobu na klávesnici, vezme dvě čísla a spustí přístroj.
+<!-- První spuštění. Uvede člověka do workspace, nabídne přehled ovládání,
+     vezme dvě volitelná čísla a spustí aplikaci.
 
      TŘI KROKY STOJÍ NAHOŘE JAKO SCHODY. Je to .q-kroky z knihovny, tedy
      MUI Stepper, a není to ozdoba: úvod je jediné místo v appce, kde po
@@ -144,7 +143,7 @@
            nebo by nedosedl. -->
       <div class="q-kroky mt3" data-p="kroky">
         <div class="q-krok hotovo hotovy" data-p="krokGesta">
-          <span class="q-krok-znak">&check;</span><span class="nazev">Gestures</span>
+          <span class="q-krok-znak">&check;</span><span class="nazev">Navigation</span>
         </div>
         <i class="q-krok-spojka"></i>
         <div class="q-krok ted tady" data-p="krokCisla">
@@ -156,35 +155,53 @@
         </div>
       </div>
 
-      <span class="lbl mt3">The workspace control</span>
-      <div class="q-seznam">
+      <span class="lbl mt3">Move around Papayai</span>
+      <div class="q-seznam jen-telefon">
         <div class="q-polozka">
           <span class="telo">
-            <span>Tap the centered menu key</span>
-            <span class="druhy">Workspace menu</span>
+            <span>Open all modules</span>
+            <span class="druhy">Choose More in the tab bar</span>
           </span>
           <span class="akce"><kbd class="q-klavesa">M</kbd></span>
         </div>
         <div class="q-polozka">
           <span class="telo">
-            <span>Voice capture</span>
-            <span class="druhy">Its own row in Menu</span>
+            <span>Open a pinned space</span>
+            <span class="druhy">Use one of the four tabs</span>
           </span>
-          <span class="akce"><span class="q-chip mala">Menu</span></span>
+          <span class="akce"><span class="q-chip mala">Tabs</span></span>
         </div>
         <div class="q-polozka">
           <span class="telo">
-            <span>Open Actions</span>
-            <span class="druhy">From Menu or keyboard</span>
+            <span>Capture a thought</span>
+            <span class="druhy">Use Capture, then find it in Inbox</span>
           </span>
-          <span class="akce"><kbd class="q-klavesa">A</kbd></span>
+          <span class="akce"><span class="q-chip mala">Capture</span></span>
         </div>
         <div class="q-polozka">
           <span class="telo">
             <span>Open Search</span>
-            <span class="druhy">From Menu or with /</span>
+            <span class="druhy">Use the search button or /</span>
           </span>
           <span class="akce"><kbd class="q-klavesa">/</kbd></span>
+        </div>
+      </div>
+      <div class="q-seznam jen-stul">
+        <div class="q-polozka">
+          <span class="telo"><span>Open all modules</span><span class="druhy">All modules in the left sidebar</span></span>
+          <span class="akce"><kbd class="q-klavesa">M</kbd></span>
+        </div>
+        <div class="q-polozka">
+          <span class="telo"><span>Search</span><span class="druhy">Toolbar or /</span></span>
+          <span class="akce"><kbd class="q-klavesa">/</kbd></span>
+        </div>
+        <div class="q-polozka">
+          <span class="telo"><span>Capture a thought</span><span class="druhy">Capture in the toolbar</span></span>
+          <span class="akce"><span class="q-chip mala">Capture</span></span>
+        </div>
+        <div class="q-polozka">
+          <span class="telo"><span>Open Actions</span><span class="druhy">Toolbar or A</span></span>
+          <span class="akce"><kbd class="q-klavesa">A</kbd></span>
         </div>
       </div>
 
