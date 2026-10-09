@@ -223,13 +223,12 @@ fs.mkdirSync(out, { recursive: true });
       check(mobil.dockWidth < 402 + 1, 'phone dock inside viewport');
       await open(1440, 900, 'zakazky', skin);
       const stol = await page.evaluate(() => {
-        /* MĚŘÍ SE LIŠTA, NE PLÁŠŤ. Od PR #6 je `.dock` průhledný plášť
-           přes celou obrazovku (`preview/apple-components.css:71-86`) a
+        /* MĚŘÍ SE LIŠTA, NE PLÁŠŤ. Od PR #6 je `.dock` průhledný plášť přes
+           celou obrazovku (`preview/apple-components.css:71-86` a :88-102) a
            navigaci nesou jeho děti: na stole `.slots`, na telefonu spodní
-           lišta. Měřit plášť znamená naměřit 1440 a hlásit za vadu
-           správnou věc. Změřeno na sestaveném index.html, 1440x900:
-           plášť 1440, `.slots` 228 od 12, tedy lišta zabírá 240, a
-           `.stage` začíná na 252. */
+           lišta. Měřit plášť znamená naměřit 1440 a hlásit za vadu správnou
+           věc. Změřeno na sestaveném index.html, 1440x900: plášť 1440,
+           `.slots` 228 od 12, tedy lišta zabírá 240, `.stage` od 252. */
         const dock = document.querySelector('.view.on .dock');
         const rail = dock.querySelector('.slots') || dock;
         const rr = rail.getBoundingClientRect();

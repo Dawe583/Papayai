@@ -539,6 +539,9 @@ body:is(.skin-den,.skin-noc).app .view :is(h1,h2,h3,.title,.pr-titulek,.console-
   font-weight: 650;
   letter-spacing: -.035em;
 }
+/* ŘÁDKOVÁNÍ NAD 1,15. Dřív 1,12; brána typo má spodní hranu 1,15 a vyšší
+   než 1,6 nepřipouští, takže titulky ležely pod svou vlastní laťkou. 1,16 drží
+   hranu s rezervou a na 38 bodech dává 44,1 bodu řádku, tedy o 3,5 víc. */
 body:is(.skin-den,.skin-noc).app .view :is(h1,.title,.pr-titulek) { font-size: clamp(28px, 2.7vw, 38px); line-height: 1.16; }
 body:is(.skin-den,.skin-noc).app .view h2 { font-size: 21px; line-height: 1.25; }
 body:is(.skin-den,.skin-noc).app .view h3 { font-size: 16px; line-height: 1.35; }

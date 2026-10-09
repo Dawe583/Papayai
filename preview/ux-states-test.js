@@ -473,6 +473,21 @@ test('Search keeps live results primary and clears from the field', async t => {
     '.view.on[data-view="hledani"] [data-p="nalezy"] .prazdno'
   ));
   assert.equal(await clear.isVisible(), true, 'Typing reveals the clear control');
+  /* GEOMETRIE SE MĚŘÍ NA USTÁLENÉMU SNÍMKU, NE UPROSTŘED PŘECHODU.
+     Přechod obrazovky dojede až po vykreslení výsledků a jeden snímek
+     běžícího přechodu dal tlačítku Smaz 43,9999847 px místo 44, tedy
+     1,5e-5 pod laťkou. Laťka 44 zůstává stejná; čeká se jen na to, až
+     dva po sobě jdoucí snímky souhlasí. Změřeno 9. října 2026 na
+     sestaveném index.html ve dvou šířkách: ve stabilním stavu je tlačítko
+     přesně 44 na 1440 i 1280. */
+  await page.waitForFunction(() => {
+    const b = document.querySelector('.view.on[data-view="hledani"] [data-akce="dotazVypni"]');
+    if (!b) return false;
+    const h = b.getBoundingClientRect().height;
+    if (window.__rozmerStabilni === h) return true;
+    window.__rozmerStabilni = h;
+    return false;
+  }, null, { timeout: 3000, polling: 'raf' });
   const fit = await page.evaluate(() => {
     const input = document.querySelector('.view.on[data-view="hledani"] [data-pole="dotaz"]');
     const icon = input.parentElement.querySelector('.ikona').getBoundingClientRect();
