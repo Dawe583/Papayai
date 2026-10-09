@@ -39,7 +39,24 @@ function environment(hash = '', legacy = {}) {
     console: { error() {}, info() {} }, Date, AbortController, Set,
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0,
     localStorage: { getItem: k => storage.get(k) || null, setItem: (k,v) => storage.set(k,v), removeItem: k => storage.delete(k) },
-    document: { body: { replaceChildren() { lifecycle.cleared++; } } },
+    /* STUB DOCUMENTU. Brana meri identitu, ne kresbu, takze staci, aby
+       kazdy dotaz vratil prazdno a nic nevyhazoval. Usek app.js se drive
+       zastavil pred značkou SPOUSTEC PRACOVNIHO MENU, tedy pred startem,
+       a stuk stačil s `body.replaceChildren`. PR #6 (#6 redesign) tuto
+       značku odstranilo a usek se prodlouzil az do konce souboru, kde
+       start sahá na `document.querySelectorAll('.view')`; bez této
+       doplněné stuk brana spadla na `document.querySelectorAll is not a
+       function` ve trech testech identity. */
+    document: {
+      body: { replaceChildren() { lifecycle.cleared++; }, classList: { add() {}, remove() {}, toggle() {}, contains: () => false } },
+      querySelectorAll: () => [],
+      querySelector: () => null,
+      getElementById: () => null,
+      getElementsByClassName: () => [],
+      createElement: () => ({ style: {}, setAttribute() {}, appendChild() {}, classList: { add() {} } }),
+      addEventListener() {},
+      documentElement: { classList: { add() {}, remove() {} }, style: {} }
+    },
     navigator: { onLine: true }, location: { protocol: 'https:', hash, reload() { lifecycle.reloads++; } },
     async fetch(raw, options) {
       const url = new URL(raw);
@@ -74,10 +91,17 @@ function environment(hash = '', legacy = {}) {
       const source = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
       // Usek je ukrojenej, ne cely soubor, takze si rám nestihne vzít svoji
       // vlastní vazbu. Dostane ji proto tady, právě jako
-      // automation-profile-ui-test.cjs. Kdyby ji app.js jednou posunula pred
-      // SPOUSTEC PRACOVNIHO MENU, je to opakovany var, ne chyba.
-      vm.runInContext(source.slice(0, source.indexOf('  // SPOUSTEC PRACOVNIHO MENU')) +
-        '\nvar esc = window.Etalon.esc;\n}());', ctx);
+      // automation-profile-ui-test.cjs.
+      //
+      // ŘEZ JE NA ZÁVĚRU IIFE, NE NA ZNAČCE V KÓDU. Dřív se usekal na
+      // `// SPOUSTEC PRACOVNIHO MENU`, ale PR #6 (redesign/papayai-app) tuto
+      // značku z app.js odstranilo. `indexOf` pak vrátil -1, `slice(0, -1)`
+      // usekl poslední znak a vm skončil na `SyntaxError: Unexpected token '}'`,
+      // takže tři testy hlídky identity spadly dřív, než něco změřily.
+      const KONEC = '\n})();';
+      const pos = source.lastIndexOf(KONEC);
+      assert.ok(pos > 0, 'app.js nemá uzávěr IIFE `})();`, usek by nemel kde skončit');
+      vm.runInContext(source.slice(0, pos) + '\nvar esc = window.Etalon.esc;\n}());', ctx);
     },
     holdRead() { holdRead = true; },
     holdPath(value) { heldPath = value; },
