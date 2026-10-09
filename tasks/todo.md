@@ -4930,6 +4930,16 @@ takže workflow by byl červený při každém pushi. Navíc jmenuje
 Zůstává necommitnutý spolu s `WATCHDOG.yml` a
 `docs/rebuild/data-reliability.md`.
 
+**OPRAVA LEDGERU 9. října 2026: PRVNÍ VĚTA TOHOTO ODSTAVCE NEP platí
+`web.yml` JE V REPU.** Soubor je commitnutý, `git ls-files
+.github/workflows` ho vypisuje a stojí v commitu `06305db` "GitHub
+Actions: brana vzhled v prime requestech a na mainu". Důvod, pro který
+byl tehdy necommitnutý, totiž odpadl: `npm test`, tedy
+`node preview/vzhled-test.js`, je od vlny D60 zelená. Druhá část tvrzení
+platí dál: soubor nejmenuje `preview/web-regression.js` ani
+`test-results/`, v repu žádné z nich není a `WATCHDOG.yml` ani
+`docs/rebuild/data-reliability.md` commitnuté pořád nejsou.
+
 **STAV BRÁN, JAK BYL NAMĚŘEN.** Na izolovaném sestavení do
 `/tmp/commit-druhy`: `check` zelená, `prazdno` červená s přesně dvěma
 známými skutečnými nálezy, `github` "Connect GitHub" **4,23:1** a
