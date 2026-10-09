@@ -223,13 +223,29 @@ fs.mkdirSync(out, { recursive: true });
       check(mobil.dockWidth < 402 + 1, 'phone dock inside viewport');
       await open(1440, 900, 'zakazky', skin);
       const stol = await page.evaluate(() => {
-        const dock = document.querySelector('.view.on .dock').getBoundingClientRect();
+        /* MĚŘÍ SE LIŠTA, NE PLÁŠŤ. Od PR #6 je `.dock` průhledný plášť přes
+           celou obrazovku (`preview/apple-components.css:71-86` a :88-102) a
+           navigaci nesou jeho děti: na stole `.slots`, na telefonu spodní
+           lišta. Měřit plášť znamená naměřit 1440 a hlásit za vadu správnou
+           věc. Změřeno na sestaveném index.html, 1440x900: plášť 1440,
+           `.slots` 228 od 12, tedy lišta zabírá 240, `.stage` od 252. */
+        const dock = document.querySelector('.view.on .dock');
+        const rail = dock.querySelector('.slots') || dock;
+        const rr = rail.getBoundingClientRect();
         const stage = document.querySelector('.view.on .stage').getBoundingClientRect();
-        return { dockLeft: dock.left, dockWidth: dock.width, stageLeft: stage.left, vh: innerHeight, dockTop: dock.top, dockBottom: dock.bottom };
+        return {
+          isPlast: rail === dock,
+          railWidth: rr.width, railRight: rr.left + rr.width,
+          stageLeft: stage.left, vh: innerHeight
+        };
       });
       measurements.push({ skupina: 'prostor', skin, width: 1440, ...stol });
-      check(stol.dockWidth >= 230 && stol.dockWidth <= 260, 'desktop rail ~240px, got ' + Math.round(stol.dockWidth));
-      check(stol.stageLeft >= stol.dockLeft + stol.dockWidth - 2, 'desktop stage starts right of rail, stage ' + Math.round(stol.stageLeft) + ' dockRight ' + Math.round(stol.dockLeft + stol.dockWidth));
+      check(!stol.isPlast, 'desktop rail must be a navigation element, not the full-screen dock wrapper');
+      check(stol.railRight >= 230 && stol.railRight <= 260,
+        'desktop rail ~240px, got ' + Math.round(stol.railRight));
+      check(stol.stageLeft >= stol.railRight - 2,
+        'desktop stage starts right of rail, stage ' + Math.round(stol.stageLeft)
+        + ' railRight ' + Math.round(stol.railRight));
     }
 
     await page.emulateMedia({ forcedColors: 'active' });
