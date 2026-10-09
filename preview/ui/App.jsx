@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { CssBaseline, ThemeProvider } from "@mui/material";
 import VuiBox from "./vendor/vision-ui/src/components/VuiBox";
 import VisionSidenav from "./components/VisionSidenav";
@@ -12,7 +12,7 @@ import {
   setTransparentSidenav,
 } from "./vendor/vision-ui/src/context";
 
-function AppShell() {
+function AppShell({ snapshot }) {
   const [controller, dispatch] = useVisionUIController();
   const { miniSidenav } = controller;
   const [active, setActive] = useState("Overview");
@@ -51,18 +51,25 @@ function AppShell() {
         sx={{ ml: { xs: 0, xl: miniSidenav ? "120px" : "274px" } }}
       >
         <VisionNavbar active={active} onMenu={openNavigation} />
-        <PreviewDashboard active={active} />
+        <PreviewDashboard active={active} snapshot={snapshot} />
       </VuiBox>
     </VuiBox>
   );
 }
 
-export default function App() {
+export default function App({ runtime }) {
+  const snapshot = useSyncExternalStore(runtime.odber, runtime.cti);
+  const identity = snapshot.ucet.uzivatel.uid || "signed-out";
+
+  useEffect(() => {
+    runtime.spust().catch(error => console.error("Papayai startup failed", error));
+  }, [runtime]);
+
   return (
     <ThemeProvider theme={visionTheme}>
       <CssBaseline />
       <VisionUIControllerProvider>
-        <AppShell />
+        <AppShell key={identity} snapshot={snapshot} />
       </VisionUIControllerProvider>
     </ThemeProvider>
   );

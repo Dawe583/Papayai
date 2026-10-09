@@ -72,6 +72,8 @@ const BRANY = [
     co: 'built: isolated Vision UI React bundle is inline and local' },
   { klic: 'vision-shell', prikaz: 'node', argumenty: ['--test', 'preview/ui-shell-test.cjs'],
     co: 'browser: Vision UI shell and mobile navigation render' },
+  { klic: 'vision-runtime', prikaz: 'node', argumenty: ['--test', 'preview/ui-runtime-test.cjs'],
+    co: 'browser: Vision UI uses real Papayai data, account, and sync APIs with safe listener teardown' },
   { klic: 'fikce', prikaz: 'python3', argumenty: ['preview/fikce.py'], rozsah: souboryFikce,
     co: 'kde leží vymyšlené záznamy v appce a v galerii' },
   { klic: "session", prikaz: "node", argumenty: ["preview/session-nasucho.js"], co: "source VM: auth identity a session" },

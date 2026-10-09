@@ -162,7 +162,16 @@ window.Etalon = window.Etalon || {};
     posluchaciRelace.slice().forEach(function (fn) { fn(); });
   }
   function epoch() { zmenaRelace(false); return generace; }
-  function priRelaci(fn) { posluchaciRelace.push(fn); }
+  function priRelaci(fn) {
+    posluchaciRelace.push(fn);
+    var aktivni = true;
+    return function () {
+      if (!aktivni) return;
+      aktivni = false;
+      var index = posluchaciRelace.indexOf(fn);
+      if (index !== -1) posluchaciRelace.splice(index, 1);
+    };
+  }
   function hlidejRelaci(zacatek) {
     if (epoch() !== zacatek) throw chyba('Session changed. Sign in again.', true, 'session_changed');
   }

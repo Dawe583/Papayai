@@ -39,7 +39,7 @@ ${build.stderr}`);
   assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-current")), "page");
   assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), "none");
   assert.equal(await page.getByRole("heading", { name: "Overview" }).count(), 1);
-  assert.equal(await page.getByText("No sample business data is shown in this preview.").isVisible(), true);
+  assert.equal(await page.getByText("This page does not display them yet.").isVisible(), true);
   await page.getByRole("button", { name: "Jobs" }).click();
   assert.equal(await page.getByRole("heading", { name: "Jobs" }).count(), 1);
 

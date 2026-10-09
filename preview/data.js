@@ -1517,11 +1517,20 @@ window.Etalon = window.Etalon || {};
     var vysledek = fn ? fn(db) : null;
     srovnejStin(tise);
     uloz();
-    posluchaci.forEach(function (f) { f(db); });
+    posluchaci.slice().forEach(function (f) { f(db); });
     return vysledek;
   }
 
-  function pri(zmena) { posluchaci.push(zmena); }
+  function pri(zmena) {
+    posluchaci.push(zmena);
+    var aktivni = true;
+    return function () {
+      if (!aktivni) return;
+      aktivni = false;
+      var index = posluchaci.indexOf(zmena);
+      if (index !== -1) posluchaci.splice(index, 1);
+    };
+  }
 
   // ============================================================
   // FRONTA ZMĚN PRO DATABÁZI
@@ -2092,7 +2101,7 @@ window.Etalon = window.Etalon || {};
     stin = null;
     tichoPocet = 0;
     // Session reset is not a business mutation and must never queue deletes.
-    posluchaci.forEach(function (fn) { fn(db); });
+    posluchaci.slice().forEach(function (fn) { fn(db); });
   }
 
   function skladPrenes(stary) {

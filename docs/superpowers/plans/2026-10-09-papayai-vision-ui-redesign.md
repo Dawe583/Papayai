@@ -84,6 +84,8 @@
 
 **Description:** Add a tested adapter for current in-memory data, listener notifications, session state, sync progress, and business actions. Do not duplicate or persist business state in React.
 
+**Progress:** The opt-in shell now loads `data.js`, `gh.js`, `ucet.js`, and `sklad.js` in the existing order. One React external-store adapter starts the data connection, refreshes an existing session, exposes only identity fields, observes data and account changes, polls sync status, and releases listeners. This is an initial slice only. Sign-in and recovery UI, account deletion, business actions, and offline/error behavior remain open.
+
 **Acceptance criteria:**
 - [ ] React receives data updates from the current data layer and releases subscriptions safely.
 - [ ] All mutations call existing Papayai actions or `D.zmen()`; no component writes business data to browser storage.
@@ -94,7 +96,7 @@
 
 **Dependencies:** Tasks 1-3.
 
-**Files likely touched:** `preview/ui/data-store.js`, `preview/ui/auth-store.js`, `preview/ui/sync-store.js`, focused adapter tests, only the minimal current API files needed for a safe subscription contract.
+**Files likely touched:** `preview/ui/runtime.mjs` as the shared lifecycle-safe adapter, focused adapter tests, and only the minimal current API files needed for a safe subscription contract.
 
 **Estimated scope:** Large.
 

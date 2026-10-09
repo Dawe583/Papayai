@@ -62,22 +62,17 @@ function environment(hash = '', legacy = {}) {
     }
   };
   vm.createContext(ctx);
-  // esc.js stojí v sestavení úplně první, tady z toho důvodu taky. app.js si
-  // jeho esc jen půjčuje na vrcholu svého obalu (app.js:129), tedy AŽ za
-  // značkou SPOUSTEC PRACOVNIHO MENU, kterou pod attachAppBoundary() usek bere.
-  // Bez esc.js by v useku nebylo odkud esc vzít, a první volání před řádkem 129
-  // by spadlo na "esc is not a function".
+  // Zdrojové soubory se načítají ve stejném pořadí jako v sestavení.
+  // Test app.js končí před prvním DOM registry a spustí jen počáteční rám.
   for (const file of ['esc.js', 'data.js', 'ucet.js', 'sklad.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, file), 'utf8'), ctx);
   const U = ctx.window.Etalon.ucet, D = ctx.window.Etalon.data, S = ctx.window.Etalon.sklad;
   return { U, D, S, storage, pending, calls, lifecycle, disk,
     attachAppBoundary() {
       const source = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
-      // Usek je ukrojenej, ne cely soubor, takze si rám nestihne vzít svoji
-      // vlastní vazbu. Dostane ji proto tady, právě jako
-      // automation-profile-ui-test.cjs. Kdyby ji app.js jednou posunula pred
-      // SPOUSTEC PRACOVNIHO MENU, je to opakovany var, ne chyba.
-      vm.runInContext(source.slice(0, source.indexOf('  // SPOUSTEC PRACOVNIHO MENU')) +
-        '\nvar esc = window.Etalon.esc;\n}());', ctx);
+      // Úsek končí po posluchači relace, před prvním dotazem na obrazovky.
+      const hranice = source.indexOf('  // ZNAK POLOŽKY MORE.');
+      assert.notEqual(hranice, -1, 'session test needs the current app startup boundary');
+      vm.runInContext(source.slice(0, hranice) + '\n}());', ctx);
     },
     holdRead() { holdRead = true; },
     holdPath(value) { heldPath = value; },
