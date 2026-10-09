@@ -105,7 +105,13 @@ const J = require('./apple-gate-journey.cjs');
    .q-seznam: to jsou podle 01-materials.md oddíl 1.3 obsahová vrstva
    a podle liquid-vrstva.css (oddíl "CO SKLO NENI") na nich sklo být
    nesmí. */
-const FUNKCNI = '.dock, .q-fab, .console-toolbar, .crm-toolbar, '
+/* `.dock` od PR #6 není nosič skla, ale průhledný plášť přes celou
+   obrazovku (`preview/apple-components.css:71-86` a `:88-102`): sklo
+   nesou jeho děti `.console-toolbar` a `.slots`. Měřit plášť znamenalo
+   hlásit `div.dock` jako funkční nosič bez skla na všech 40 obrazovkách
+   ve čtyřech kombinacích, tedy 148 měření, a `.slots` v seznamu nebylo
+   vůbec. Výměna je jedno jméno za dvě a obě se měří. */
+const FUNKCNI = '.console-toolbar, .slots, .q-fab, .crm-toolbar, '
   + '.q-nabidka, .povel-deska, .q-dialog, .sheet, .q-plachta, .q-zasuvka';
 
 /* Přechodná ovládání, kterým Apple výjimku dovoluje. (a) ovládání a
@@ -118,7 +124,13 @@ const PRECHODNE = '.q-vypinac, .q-jezdec, .q-segment, .q-segmenty, .volic';
    and navigation elements - like tab bars and sidebars - that floats
    above the content layer". Seznam je vyjmenovaný, aby výjimka nebyla
    odvozovaná a neselhala s kaskádou. */
-const PREKRYVNE = '.q-nabidka, .povel-deska, .q-dialog, .sheet, .q-plachta, .q-zasuvka';
+/* `.q-kroky` je pruh s kroky na Nové zakázce
+   (`preview/apple-pages.css:142`): je `position: sticky` na horní hraně
+   formuláře, tedy plave nad obsahem pod ním, a D61 dovoluje sklo na
+   plovoucích ovládáních a navigaci. Změřeno 9. října 2026 na sestaveném
+   index.html: brána `layer` hlídka A vypsala `div.q-kroky` ve 4 měřeních
+   ze 160, pokaždé ve dvou kůžích na 402 a 1440. */
+const PREKRYVNE = '.q-nabidka, .povel-deska, .q-dialog, .sheet, .q-plachta, .q-zasuvka, .q-kroky';
 
 /* Měření jedné obrazovky. Běží v prohlížeči, takže si nesmí sáhnout
    na nic z Node a všechno si nese ve vstupu. */
