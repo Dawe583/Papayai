@@ -1795,6 +1795,10 @@ window.Etalon = window.Etalon || {};
     var soucetRoka = vsechny.reduce(function (a, m) { return a + m.castka; }, 0);
     if (rokOkno) mesice = mesice.slice(rokOkno[0], rokOkno[1] + 1);
     if (!mesice.length) mesice = vsechny;
+    var rozsah = mesice.length
+      ? mesice[0].nazev + ' ' + mesice[0].mesic.getFullYear() + ' to ' +
+        mesice[mesice.length - 1].nazev + ' ' + mesice[mesice.length - 1].mesic.getFullYear()
+      : '';
 
     var popisky = mesice.map(function (m) { return D.MESICE_3[m.mesic.getMonth()]; });
     // Rozpracovaný měsíc, tedy ten, ve kterém se právě stojí: jeho
@@ -1867,11 +1871,12 @@ window.Etalon = window.Etalon || {};
         vyska: 300,
         jmena: { prijem: 'Income', prumer: 'Rolling average', odtok: 'Burn' },
         format: function (x) { return kc(x); },
-        popis: 'Paid income by month',
+        popis: 'Paid income, rolling average, and monthly burn by month',
         souhrn: 'Twelve-month paid income: ' + D.cislo(soucetRoka) +
-          ' CZK. Monthly burn: ' + D.cislo(od.celkem) + ' CZK',
+          ' CZK. Current chart window: ' + rozsah + '. Monthly burn: ' +
+          D.cislo(od.celkem) + ' CZK',
         jednotka: 'CZK',
-        obdobi: 'twelve months',
+        obdobi: mesice.length + ' months, ' + rozsah,
         tabulka: tabulka,
         nadpisTabulky: 'Exact values',
         prazdno: 'Nothing to show yet'

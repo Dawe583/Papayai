@@ -779,6 +779,10 @@ window.Etalon = window.Etalon || {};
     // SKUPINY). Schování se píše před návratem z klíče, aby platilo
     // i při překreslení se stejným klíčem.
     host.hidden = !faze.length;
+    if (!faze.length) {
+      var tabulka = host.nextElementSibling;
+      if (tabulka && tabulka.classList.contains('graf-tabulka')) tabulka.remove();
+    }
     if (host.dataset.trychtyr === klic) return;
     host.dataset.trychtyr = klic;
     if (!faze.length) { host.textContent = ''; return; }
