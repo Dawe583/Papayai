@@ -14201,7 +14201,13 @@ body:is(.skin-den,.skin-noc) .q-svih-obsah {
 /* ===== TABULKA, RAZENI A SOUHRN. .q-tabulka-razeni, .tb-spodek =====
    Radici tlacitko v hlavicce vypada jako text, sipka se otaci.
    Spodek drzi souhrn vlevo a strankovani vpravo. */
-.q-tabulka-razeni { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; }
+/* RAZENI NENI PLASTICKA HLAVA, JE TO HLAVA. Bez `background: none` si
+   prohlizec namaluje systemovou ButtonFace, tedy rgb(239, 239, 239) ve dni
+   a rgb(107, 107, 107) v noci: brana `material` hlidka B to vypsala jako
+   posledni mereni s `button.q-tabulka-razeni`. Stejny omyl jako u
+   `.q-odkaz` a hlavy nabidky, opraveny v tomhle souboru vyse: soucastka
+   ma vypeln ze slowniku, nebo zadnou, ale nikdy systemovou. */
+.q-tabulka-razeni { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; background: none; border: 0; }
 .q-tabulka-razeni .sip { color: var(--ink-3); transition: transform 0.2s var(--ease-out); }
 .q-tabulka-razeni[aria-sort="descending"] .sip { transform: rotate(180deg); }
 .tb-spodek { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); margin-top: var(--s2); flex-wrap: wrap; }
@@ -36912,20 +36918,54 @@ body {
   --chart-paper: var(--neu-povrch); --chart-face: transparent;
   --chart-ink: var(--neu-ink); --chart-label: var(--neu-ink-2);
   --chart-primary: var(--neu-focus);
-  /* D60: samotna barva nestaci. Plna, carkovana, teckovana a
-     carkovana s teckou propoji tah s odpovidajicim vzorkem legendy.
-     preview/grafy-test.js meri tah nad podkladem v obou skinech a po
-     simulaci protanopie, deuteranopie i tritanopie. Mez 3:1 vychazi
-     z WCAG 2.2, SC 1.4.11; minimum je 3.56:1 (Costs ve dne, paty
-     vzorek, bez simulace i pri deuteranopii a tritanopii). */
+  /* RADA MA CTYRI POLE A NESMI BYT MONOCHROMATICKA. D28 nesla radu
+     cistym odstinem inkoustu (68/48/30 procent), takze rada drzela
+     rozliceni jen ve svetlosti a vsechny barvy byly jedna. Nova paleta
+     ma dva odlisne odstiny, tyrkysovou a limetkovou, takze rada ma
+     jeden odstin navic a zbytek si drzi svetelnostni vzestup, ktery
+     brana r4 meri.
+
+     ROZDIL JE DANY DVEMA cisLY, ne odhadem. Pro kazdou dvojici je
+     vypsano, jak daleko od sebe jsou: pomerem svetlosti (ten hlida
+     brana r4, protoze neumi cist odstin) a rozdilem v CIELAB vcetne
+     nasimulovane deuteranopie a protanopie (barvu precitaji i lidi s
+     vadou videni). Kde je pomer svetlosti maly, musi odstin nest vlastni
+     prumer, a naopak.
+
+       Dni, papir #f7fafb
+         s1 tyrkysova #0b6a74   6,02:1   svetlost L*41
+         s2 limetkova #2f5346   8,18:1   L*32   (28 % limetky do inkoustu)
+         s3 ink 48 %            2,98:1   L*60
+         s4 ink 30 %            1,88:1   L*75
+
+         Nejblizsi dvojice je s1/s2 s pomerem svetlosti 1,36; drive to
+         nesla s1/s2 s pomerem 1,41, tedy o neco mensi. Tyto dva odstiny
+         ale drzi 25,2 v deuteranopii, coz je vic, nez mela stara rada
+         v kterekoli dvojici. Dalsi nejblizsi dvojice s3/s4 ma pomer
+         1,59, stejny jako drive.
+
+       Noc, papir #1b2b32
+         s1 limetkova #6fd08c    7,70:1   L*76   (zamerena na tokenu)
+         s2 ledova   #e6f0f2    12,59:1   L*94
+         s3 tyrkysova svetla  5,74:1   L*67
+         s4 ink 30 %             2,46:1   L*42
+
+     PROC NOC NENI KOPIE DNE. Na svetle ploche se daji barvy rozeznat
+     odstinem, na tmeve ploche ne: kazda rada, ktera ma na grafitu 3:1,
+     stoji v pasmu svetlosti L*67 az L*94 a z palety v nem lezi jen
+     ledova a tyrkysova. Limetka nese hlavni radek, takze jeji sousedi
+     musi byt modrave, protoze v deuteranopii limetka hazi na zluto a
+     modra je od zluta nejdal. Neutrilni stupen by se s ni sebral; to
+     mereno dalo 7,6, tedy horsi, nez u stare rady.
+
+     Spodni stupen ma 2,46:1 a drive 2,55:1, takze to neni sestup, ale
+     stejny duvod jako predtim: vedlejsi radu nese popisek primo u sebe. */
   --chart-series-2: color-mix(in srgb,var(--neu-akcent) 28%,var(--chart-ink));
   --chart-rule: color-mix(in srgb,var(--chart-ink) 20%,transparent);
   --chart-grid: color-mix(in srgb,var(--chart-ink) 11%,transparent);
   --chart-track: color-mix(in srgb,var(--chart-ink) 14%,transparent);
   --chart-series-3: color-mix(in srgb,var(--chart-ink) 48%,transparent);
   --chart-series-4: color-mix(in srgb,var(--chart-ink) 30%,transparent);
-  --chart-line-3: color-mix(in srgb,var(--chart-ink) 55%,transparent);
-  --chart-line-4: var(--chart-label);
   --chart-density-0: color-mix(in srgb,var(--chart-ink) 7%,transparent);
   --chart-density-1: color-mix(in srgb,var(--chart-ink) 24%,transparent);
   --chart-density-2: color-mix(in srgb,var(--chart-ink) 46%,transparent);
@@ -36944,8 +36984,6 @@ body.skin-noc {
   --chart-series-2: var(--chart-ink);
   --chart-series-3: color-mix(in srgb,var(--neu-akcent) 45%,var(--neu-ink-2));
   --chart-series-4: color-mix(in srgb,var(--chart-ink) 30%,transparent);
-  --chart-line-3: var(--chart-series-3);
-  --chart-line-4: var(--chart-label);
   --chart-float: 0 18px 40px rgb(0 0 0 / 42%);
 }
 body:is(.plochy,.skin-den,.skin-noc) :is(.graf-host,.graf,.kresba,.bars,.spark,.mrizka.pevna,.graf-legenda,.graf-bublina,.graf-pilulka) {
@@ -37017,11 +37055,9 @@ body:is(.plochy,.skin-den,.skin-noc) .graf-host > .kresba :is(.zaklad,.nula,.odd
 body:is(.plochy,.skin-den,.skin-noc) .kresba .cara { stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
 body .kresba .r0.cara { stroke:var(--chart-primary); }
 body .kresba .r1.cara { stroke: var(--chart-series-2); }
-body .kresba .r2.cara { stroke: var(--chart-line-3); }
-body .kresba .r3.cara { stroke: var(--chart-line-4); }
+body .kresba .r2.cara { stroke: var(--chart-series-3); }
+body .kresba .r3.cara { stroke: var(--chart-series-4); }
 body:is(.plochy,.skin-den,.skin-noc) .kresba path.cara[pathLength="1"]:is(.r1,.carkovana,.zaporny) { stroke-dasharray: .02 .014; stroke-dashoffset: 0; }
-body:is(.plochy,.skin-den,.skin-noc) .kresba path.cara[pathLength="1"].r2:not(.carkovana):not(.zaporny) { stroke-dasharray: .004 .014; stroke-dashoffset: 0; }
-body:is(.plochy,.skin-den,.skin-noc) .kresba path.cara[pathLength="1"].r3:not(.carkovana):not(.zaporny) { stroke-dasharray: .02 .01 .004 .01; stroke-dashoffset: 0; }
 body .graf-instrument .kresba .data { mask: none; }
 body .graf-instrument .kresba .vzorek,
 body .graf-instrument .kresba .vzorek-halo { opacity:0; pointer-events:none; }
@@ -37057,8 +37093,6 @@ body .graf-legenda .hodnota { font-weight: 600; }
 body .graf-legenda .pruh { height: 5px; border-radius: 4px; background: var(--chart-track); }
 body .graf-legenda[data-tvar="svisle"] .kus { padding-block: 8px; }
 body .graf-host:has(> svg.cara) > .graf-legenda .r1.vzorek,body .graf-legenda .carkovana.vzorek { background: repeating-linear-gradient(to right,var(--chart-series-2) 0 4px,transparent 4px 7px); }
-body .graf-host:has(> svg.cara) > .graf-legenda .r2.vzorek:not(.carkovana) { background: repeating-linear-gradient(to right,var(--chart-line-3) 0 1px,transparent 1px 5px); }
-body .graf-host:has(> svg.cara) > .graf-legenda .r3.vzorek:not(.carkovana) { background: repeating-linear-gradient(to right,var(--chart-line-4) 0 5px,transparent 5px 8px,var(--chart-line-4) 8px 10px,transparent 10px 13px); }
 body .kresba.faze-pruhy { overflow: visible; }
 body .kresba.faze-pruhy .segment { animation: none; transform: none; }
 body .kresba.faze-pruhy text { font-size: 12px; stroke: none; }
