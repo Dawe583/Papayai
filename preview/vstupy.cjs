@@ -286,11 +286,10 @@ const ROHATKA = {
   'Pipeline|duvod': 'duvod v rozovacim poli, popisek neni viditelny',
   'Pipeline|cena': 'cena v rozovacim poli, type=number bez inputmode (nález B2)',
   'Documents|input': 'hledani v dokumentech, jen aria-label (nález A6)',
-  'preview/screens/05-zakazka.html|input@157': 'skryte demo pole na okraji fragmentu, v appce se nekresli',
   'preview/screens/05-zakazka.html|cena': 'cena v boku, jen aria-label; skutecnou hodnotu popisku nese radek nad ni (nález A6)',
   'preview/screens/05-zakazka.html|termin': 'pole s kalendarem, jen aria-label (nález A6)',
   'preview/screens/05-zakazka.html|odhad': 'rozsah prace, jen aria-label (nález A6)',
-  'preview/screens/10-zapis.html|textarea@355': 'poznamka do zapisu, jen aria-label (nález A6)',
+  'preview/screens/10-zapis.html|textarea.q-psaci-pole-vstup[textarea]#1': 'poznamka do zapisu, jen aria-label (nález A6)',
   'preview/screens/12-hledani.html|dotaz': 'hledani, jen aria-label (nález A6)',
   'preview/screens/13-nastaveni.html|zustatekKdy': 'rucni datum, placeholder M/D/YYYY misto popisku (nález A5)',
   'preview/screens/13-nastaveni.html|zustatekKdyKalendar': 'pole s kalendarem, jen aria-label (nález A6)',
@@ -302,51 +301,20 @@ const ROHATKA = {
   'preview/screens/13-nastaveni.html|cenik:Reklamy': 'cenik, stitek je spolecny pro celou radu radku (nález A6)',
   'preview/screens/13-nastaveni.html|cenik:Školení': 'cenik, stitek je spolecny pro celou radu radku (nález A6)',
   'preview/screens/13-nastaveni.html|cenik:Audit': 'cenik, stitek je spolecny pro celou radu radku (nález A6)',
-  'preview/screens/13-nastaveni.html|input@612': 'jmena uctu GitHub, aria-label se sklada az za behu (nález A6)',
-  'preview/screens/13-nastaveni.html|input@617': 'jmena uctu GitHub, aria-label se sklada az za behu (nález A6)',
-  'preview/screens/13-nastaveni.html|input@622': 'jmena uctu GitHub, aria-label se sklada az za behu (nález A6)',
+  'preview/screens/13-nastaveni.html|input.psaci[text]#12': 'jmena uctu GitHub, aria-label se sklada az za behu (nález A6)',
+  'preview/screens/13-nastaveni.html|input.psaci[text]#13': 'jmena uctu GitHub, aria-label se sklada az za behu (nález A6)',
+  'preview/screens/13-nastaveni.html|input.psaci[text]#14': 'jmena uctu GitHub, aria-label se sklada az za behu (nález A6)',
   'preview/screens/45-pipeline.html|cena': 'cena v Pipeline, type=number bez inputmode (nález B2)',
   'preview/screens/50-seo.html|pozice': 'pozice klicoveho slova, type=number bez inputmode (nález B2)',
   'preview/screens/50-seo.html|cil': 'cilova pozice, type=number bez inputmode (nález B2)',
-  // Radky posunuty 3. rijna 2026 o +4, protoze se v 20-penize.js pridal
-  // komentar nad tlacitkem smazani faktury v dialogu. Bez posunu by radek
-  // rohatky zstal 3670 a brana by padla na jeden nepriznany nalez, coz je
-  // presne to, proč mrtvy radek rohatky pada (viz D36 v hlavicce).
-  // Radky posunuty 4. rijna 2026 o +8, protoze se v 20-penize.js
-  // opravila poznamka o Undo u klienta, ktera tvrdila, ze se karta
-  // smazani vrátit neda (viz blok ZPET NA KARTU KLIENTA v
-  // 40-obchod.js). Bez posunu by radek rohatky zstal 3674 a brana by
-  // padla na jeden nepriznany nalez, coz je presne to, proč mrtvy
-  // radek rohatky pada (viz D36 v hlavicce).
-  // Radky posunuty 4. rijna 2026 o +16, protoze se v 20-penize.js
-  // pridal reset stohu Undo pri odhlaseni (odhlaseni vyprrazdni stoh,
-  // casovac i hlasku se stohu, aby Undo z odhlaseneho uctu nezapsal
-  // naklad cizi). Blok lezi nad tlacitkem importu faktur. Bez posunu
-  // by radek rohatky zstal 3682 a brana by padla na jeden nepriznany
-  // nalez, coz je presne to, proč mrtvy radek rohatky pada (viz D36
-  // v hlavicce).
-  'preview/moduly/20-penize.js|input@3698': 'skryte pole importu faktur, videt neni',
-  // Radky posunuty 4. rijna 2026 o +123, protoze v 40-obchod.js
-  // pribyl blok ZPET NA KARTU KLIENTA (hromadka vratitKlienty,
-  // hlaska ze stohu s Undo, vratKlienta) a v provedSmazani se stav
-  // schovava pred zapisem. Ctyri vyjimky by jinak byly mrtve a brana
-  // by padla na ctyri nepriznane nalezy, coz je presne to, proč mrtvy
-  // radek rohatky pada (viz D36 v hlavicce).
-  // Radky posunuty 4. rijna 2026 o +17, protoze do 40-obchod.js pribyl
-  // reset stohu Undo pri odhlaseni (odhlaseni vyprrazdni stoh, casovac
-  // i hlasku se stohu, aby Undo z odhlaseneho uctu nezapsal kartu se
-  // jmenem a poznamkou cizi). Blok lezi nad dialogem CRM. Bez posunu
-  // by radky rohatky zustaly 3959, 3963, 3964 a 3985 a brana by padla
-  // na ctyri nepriznane nalezy, coz je presne to, proč mrtvy radek
-  // rohatky pada (viz D36 v hlavicce).
-  'preview/moduly/40-obchod.js|input@3976': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
-  'preview/moduly/40-obchod.js|select@3980': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
-  'preview/moduly/40-obchod.js|input@3981': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
-  'preview/moduly/40-obchod.js|select@4002': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
+  'preview/moduly/40-obchod.js|input.q-pole-vstup[date]#1': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
+  'preview/moduly/40-obchod.js|select.q-pole-vstup[select]#1': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
+  'preview/moduly/40-obchod.js|input.q-pole-vstup[text]#1': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
+  'preview/moduly/40-obchod.js|select.q-pole-vstup[select]#2': 'dialog, popisek se sklada az za behu a brana ho v kodu neprevede',
   'preview/moduly/41-seo.js|kpSeoWeb': 'web klienta, jen aria-label (nález A6)',
   'preview/moduly/50-system.js|jmeno': 'dialog zalohy, jen aria-label (nález A6)',
   'preview/moduly/70-terminy.js|datum': 'datum slibu psane rucne, inputmode chybi (nález B2)',
-  'preview/moduly/96-lautomation.js|textarea@2926': 'koncept zpravy, popisek se sklada az za behu',
+  'preview/moduly/96-lautomation.js|textarea.psaci[textarea]#1': 'koncept zpravy, popisek se sklada az za behu',
   'preview/moduly/96b-automation-management.js|serviceIds': 'skryte pole filtru sluzeb, videt neni',
 };
 
@@ -367,6 +335,22 @@ const ZDROJE = [
    se hledá znakově a závorka za značkou nemusí být ta, co má
    směrnice. */
 const ZNAckaPole = /<(input|select|textarea)\b([^>]*)>/gi;
+
+/* KOMENTÁŘE NEJSOU ZDROJ. Když se hledá značka pole v textu, nesmí
+   brána najít značku v komentáři: 9. října 2026 ji našla
+   v `preview/moduly/20-penize.js:3755`, kde dokumentace píše
+   `<input type="file">` o tom, jak se soubor načítá, a žádné pole tam
+   není. Stejně tak HTML komentář: `preview/screens/05-zakazka.html:157`
+   mluví o `<input>` v komentáři ve stylu a žádné pole tam není.
+   Komentáře se proto vymazají, ale řádky se zachovávají, jinak by adresa
+   v každém nálezu ukazovala na jiný řádek. */
+function bezKomentarov(zdroj) {
+  const mezery = t => t.replace(/[^\n]/g, ' ');
+  return zdroj
+    .replace(/\/\*[\s\S]*?\*\//g, mezery)
+    .replace(/<!--[\s\S]*?-->/g, mezery)
+    .replace(/(^|[^:"'`\\])\/\/[^\n]*/g, (m, z) => z + mezery(m.slice(z.length)));
+}
 
 /* Značka, která nese viditelný text popisku. `<label>` je první,
    protože v papayi obalový label sám popisek je; `.q-pole-popisek` je
@@ -406,8 +390,18 @@ function attr(atributy, jmeno) {
 function poleVKodu(soubor, radek, značka, atributy) {
   const id = attr(atributy, 'id') || attr(atributy, 'name') || attr(atributy, 'data-pole');
   const typ = (attr(atributy, 'type') || (značka === 'input' ? 'text' : značka)).toLowerCase();
+  const trida = (atributy.match(/\bclass\s*=\s*"([^"]*)"/) || [])[1] || '';
+  /* PODPIS POLA, NE ŘÁDEK. Klíč rohatky nesmí být řádek, to je pravidlo
+     zapsané v hlavičce ROHATKY, ale fallback `značka@radek` ho porušoval:
+     9. října 2026 posunul vlna D60 řádky v 40-obchod.js o sedm, pět
+     přiznaných nálezů zemřelo a stejných pět se vrátilo jako
+     nepřiznané, aniž by se v repě změnil jediný popisek. Podpis je
+     značka, první třída a typ, a pořadí v souboru; to přežije komentář
+     nad polem i posunutí celého bloku. */
+  const podpis = značka.toLowerCase() + (trida ? '.' + trida.trim().split(/\s+/)[0] : '')
+    + '[' + typ + ']';
   return {
-    soubor, radek, značka, id, typ,
+    soubor, radek, značka, id, typ, podpis, poradi: 0,
     inputmode: attr(atributy, 'inputmode'),
     aria: attr(atributy, 'aria-label') || attr(atributy, 'aria-labelledby'),
     skryte: /\bhidden\b/i.test(atributy),
@@ -440,6 +434,9 @@ function poleVKodu(soubor, radek, značka, atributy) {
     pole. Ten se počítá, jen když mezi štítkem a polem není jiné pole,
     protože jinak patří sousednímu. */
 function poleVSouboru(soubor, zdroj) {
+  /* Bez komentářů, jinak by adresa v nálezu ukazovala na řádek, který
+     v originále začíná něčím jiným. Počet řádků zůstává stejný. */
+  zdroj = bezKomentarov(zdroj);
   const nasekano = [];
   ZNAckaPole.lastIndex = 0;
   let shoda;
@@ -450,6 +447,14 @@ function poleVSouboru(soubor, zdroj) {
       od: shoda.index,
       konec: shoda.index + shoda[0].length
     });
+  }
+  /* Pořadí výskytu stejného podpisu v souboru, aby klíč bez id nebyl
+     řádek a přitom se dvě pole se stejným podpisem nespojily. */
+  const pocetPodpisu = new Map();
+  for (const pol of nasekano) {
+    const dalsi = (pocetPodpisu.get(pol.p.podpis) || 0) + 1;
+    pocetPodpisu.set(pol.p.podpis, dalsi);
+    pol.p.poradi = dalsi;
   }
 
   /* Všechny labely jednou, s polohou začátku i konce. Konec se hledá
@@ -778,11 +783,11 @@ async function main() {
   for (const p of zdrojovaPole) {
     if (p.skryte) continue;
     if (!p.maPopisek) {
-      nalezy.push({ pruchod: 'zdroj', klic: 'zdroj|' + p.soubor + '|' + (p.id || p.značka + '@' + p.radek),
+      nalezy.push({ pruchod: 'zdroj', klic: 'zdroj|' + p.soubor + '|' + (p.id || p.podpis + '#' + p.poradi),
         kde: p.adresa, co: 'bez viditelného popisku', maAria: p.maAria });
     }
     if (p.potrebujeInputmode && !p.inputmode) {
-      nalezy.push({ pruchod: 'zdroj', klic: 'zdroj|' + p.soubor + '|' + (p.id || p.značka + '@' + p.radek),
+      nalezy.push({ pruchod: 'zdroj', klic: 'zdroj|' + p.soubor + '|' + (p.id || p.podpis + '#' + p.poradi),
         kde: p.adresa, co: p.jePenize ? 'peníze bez inputmode' : 'datum bez inputmode' });
     }
   }
@@ -863,7 +868,10 @@ async function main() {
     console.log('  žádný nepřiznaný: každý nález je v ROHATKA s adresou a důvodem');
   } else {
     console.log('  nepřiznaných nálezů: ' + nepriznane.length + ' (každý z nich bránu shazuje)');
+    /* Klíč se vypíše vedle adresy, protože rohatka se píše ručně a dnes
+       by se musel hledat řádek, který se příště posune. */
     nepriznane.forEach(n => console.log('    ' + n.kde + '  ' + n.co +
+      '  [' + n.klic.replace(/^zdroj\|/, '') + ']' +
       (n.maAria ? '  má aria-label, ten nestačí' : '')));
   }
   console.log('  přiznaných dnešních nálezů: ' + priznane.length);

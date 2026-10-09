@@ -4937,6 +4937,24 @@ známými skutečnými nálezy, `github` "Connect GitHub" **4,23:1** a
 `bezTuse`; `shoda` zelená; `vzhled` červená, popisky na liště telefonu
 ve světlé kůži.
 
+**OPRAVA LEDGERU 9. října 2026, přeměřeno na sestavení z `8e5ca29`.**
+Odstavec o stavu bran výše už neplatí. Dnes zelené: `runner`, `fikce`,
+`odkaz-guard`, `undo`, `shoda-test`, `typo` (60 měření, 0 selhalo),
+`layer`, `sklo-na-skle`, `material` (0 nálezů ve dvou kůžích), `ikony`,
+`grafy`, `soucastky`, `ux-states`, `console-design`, `control-states`,
+`check`, `prazdno` (0 chyb, 36 nerozhodnutých nálezů, 72 stavů, 30
+kontrastů), `vzhled`, `d60` (0 nálezů ve dvou kůžích), `elevace`,
+`projdi` (69 úkonů, 0 selhalo), `migrace-pg` (53 z 53),
+`li-worker-contract` (99 kontrol), `li-backend-discovery` (52 kontrol) a
+`li-backend-secrets`. `prazdno` a `vzhled` zelené po vlně, která v repu
+ležela necommitnutá a byla vhozena 9. září jako `c5f3932`; `d60` zelené
+po `de5aed1` (krok G čte uklidněnou barvu) a `f72ac0f` (D61 přepsal
+laťku kroku E z 3:1 na 1,15:1, protože 3:1 nebylo dosažitelné, viz
+`docs/rebuild/decisions.md`). Tři SQL brány jsou zelené s modulem
+nainstalovaným do `$TMPDIR/papayai-li-db-test`, jak je v `README.md`
+popsané; **vlastníkovo rozhodnutí o `package.json` zůstává otevřené**,
+protože bez toho je `npm ci` v CI tyto tři brány nespustí.
+
 **BRÁNA `vzhled` JE NEDETERMINISTICKÁ A TO JE ZMĚŘENO, NE TUŠENO.**
 Na stejném sestavení, beze změny jakéhokoli zdrojového souboru, dalo
 pět po sobě běžících spuštění pět různých sad nálezů: čtyři popisky
