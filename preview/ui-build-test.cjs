@@ -1,0 +1,44 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+
+const root = path.resolve(__dirname, "..");
+
+test("isolated static build includes the Vision UI React mount", t => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "papayai-vision-build-"));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+
+  const result = spawnSync("python3", ["preview/build.py"], {
+    cwd: root,
+    encoding: "utf8",
+    env: { ...process.env, PAPAYAI_OUT: path.join(temp, "out"), PAPAYAI_UI: "vision" }
+  });
+  assert.equal(result.status, 0, `${result.stdout}
+${result.stderr}`);
+
+  const app = fs.readFileSync(path.join(temp, "out", "index.html"), "utf8");
+  assert.ok(app.includes('id="papayai-react-root"'), "Built HTML is missing the React mount root");
+  assert.ok(app.includes("PapayaiVisionUI"), "Built HTML is missing the inline React bundle");
+  assert.ok(app.includes("data:font/woff2;base64,"), "Built HTML is missing the embedded Vision UI font");
+  assert.ok(!/@import\s+url\(\s*https?:/i.test(app), "Vision UI build must not load fonts remotely");
+  assert.ok(!/<script\b[^>]*\bsrc=/i.test(app), "Vision UI build must not load scripts remotely");
+  assert.ok(!/<(?:script|link|img|iframe)\b[^>]*(?:src|href)=["\']https?:\/\//i.test(app), "Vision UI build must not reference remote runtime assets");
+  assert.ok(!/url\(\s*["\']?https?:\/\//i.test(app), "Vision UI CSS must not reference remote assets");
+});
+
+test("default build keeps the existing screen while the Vision UI is incomplete", t => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "papayai-legacy-build-"));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+  const env = { ...process.env, PAPAYAI_OUT: path.join(temp, "out") };
+  delete env.PAPAYAI_UI;
+  const result = spawnSync("python3", ["preview/build.py"], { cwd: root, encoding: "utf8", env });
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  const app = fs.readFileSync(path.join(temp, "out", "index.html"), "utf8");
+  assert.ok(app.includes('data-view="prehled"'), "Default build lost the current screen registry");
+  assert.ok(!app.includes("papayai-react-root"), "Vision UI must stay opt-in until feature parity");
+});

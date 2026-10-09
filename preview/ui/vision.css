@@ -1,0 +1,6 @@
+html, body, #papayai-react-root { min-height: 100%; margin: 0; }
+body { min-width: 320px; background: #030c1d; }
+* { box-sizing: border-box; }
+
+.papayai-sidenav-item { border: 0; appearance: none; font: inherit; text-align: left; }
+.papayai-sidenav-item:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }

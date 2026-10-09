@@ -10,6 +10,7 @@ Spouští se z kořene repozitáře:  python3 preview/build.py
 
 import hashlib
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -1736,6 +1737,48 @@ window.Etalon.seoPublicOsivo = %s;
     )
 
 
+def sestav_vision_appku() -> str:
+    """Build the isolated React interface as a self-contained HTML file."""
+    import tempfile
+
+    with tempfile.TemporaryDirectory(prefix="papayai-vision-ui-") as temp_dir:
+        bundle_path = pathlib.Path(temp_dir) / "vision-ui.js"
+        hotovo = subprocess.run(
+            ["node", str(PREVIEW / "ui" / "build.mjs"), str(bundle_path)],
+            cwd=ROOT,
+            capture_output=True,
+            encoding="utf-8",
+            check=False,
+        )
+        if hotovo.returncode:
+            raise RuntimeError(
+                "Vision UI bundle failed:\n%s\n%s" % (hotovo.stdout, hotovo.stderr)
+            )
+        skript = bundle_path.read_text(encoding="utf-8").replace("</script", "<\\/script")
+        bundle_styl = bundle_path.with_suffix(".css").read_text(encoding="utf-8")
+
+    styl = (PREVIEW / "ui" / "vision.css").read_text(encoding="utf-8") + "\n" + bundle_styl
+    return """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030c1d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Papayai">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Papayai</title>
+<style>%s</style>
+</head>
+<body>
+<div id="papayai-react-root"></div>
+<script>%s</script>
+</body>
+</html>
+""" % (styl, skript)
+
+
 # ============================================================
 # GALERIE
 # ============================================================
@@ -2208,7 +2251,11 @@ def main() -> int:
     ven = kam_sestavit()
     vlastni = ven != ROOT
 
-    app = sestav_appku(css)
+    app = (
+        sestav_vision_appku()
+        if os.environ.get("PAPAYAI_UI") == "vision"
+        else sestav_appku(css)
+    )
     (ven / "index.html").write_text(app, encoding="utf-8")
     # Obsluha se skládá ze zdroje preview/sw.js jen pro nasaditelný
     # výstup v kořeni. Vedlejší pracovní sestavení vlastní obsluhu nemá.
