@@ -111,8 +111,29 @@ const ZMER = (vstup) => {
   const chybi = ctyri.filter(v => !v).length;
   const ruznych = new Set(ctyri.filter(Boolean)).size;
 
-  const slovnik = new Set();
-  vstup.materialy.forEach(t => { if (naTele[t]) slovnik.add(naTele[t]); });
+  /* SLOVNÍK SE POROVNÁVÁ ČÍSELNĚ, NE ŘETĚZCEM. Tokeny se čtou doslovně
+     z těla, tedy jak je napsal design-system.css, zatímco pozadí prvku
+     vrací prohlížeč serializované a zaokrouhlené na 8 bit:
+     --mat-fill-2 v Noci je rgba(245, 242, 232, 0.045), tedy 0,045 násobené
+     255 a zaokrouhlené na 11, tedy 11/255, tedy 0,043. Řetězec považoval
+     barvu z materiálového slovníku za cizí: 2 měření na Nabídce, obě ve
+     Noci na 402 a 1440. Rozdíl do jednoho kroku 8bitové palety, tedy do
+     0,004, je zaokrouhlení, ne jiná barva; vzorek rgb(1, 2, 3) z negativní
+     kontroly je mimo paluku o celé hodnoty a padá dál. */
+  const naRgb = c => {
+    const m = String(c).match(/[\d.]+/g);
+    if (!m || m.length < 3) return null;
+    return [Number(m[0]), Number(m[1]), Number(m[2]), m.length > 3 ? Number(m[3]) : 1];
+  };
+  const KROK = 1 / 255;
+  const slovnik = [];
+  vstup.materialy.forEach(t => { const c = naRgb(naTele[t]); if (c) slovnik.push(c); });
+  const jeZeSlovniku = barva => {
+    const p = naRgb(barva);
+    if (!p) return false;
+    return slovnik.some(q => Math.abs(q[0] - p[0]) <= KROK && Math.abs(q[1] - p[1]) <= KROK
+      && Math.abs(q[2] - p[2]) <= KROK && Math.abs(q[3] - p[3]) <= KROK);
+  };
 
   const videt = el => {
     let n = el;
@@ -181,7 +202,7 @@ const ZMER = (vstup) => {
        brána by pak přestala počítat něco jiného, než si myslí. Laťka
        4,5:1 u stavových zůstává v `preview/check.js`, která je měří na
        vykreslených pixelech. */
-    if (kryci(pozadi) >= 0.03 && !slovnik.has(pozadi) && !vstup.stavova[znacka(el)]) {
+    if (kryci(pozadi) >= 0.03 && !jeZeSlovniku(pozadi) && !vstup.stavova[znacka(el)]) {
       mimo.push({ znacka: znacka(el), pozadi: pozadi });
     }
   }
