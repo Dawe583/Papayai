@@ -4607,23 +4607,18 @@ async function prazdnaAppka(b, ukony) {
                 so ? so.left - q.left : 0, so ? so.top - q.top : 0];
       };
       const pred = ram();
-      /* Rám v klidu. Zaostření nemusí být obrys: pole v kůži hlásí
-         zaostření rámem, který se v tu chvíli zhustí a zbarví, a to je
-         záměr popsaná v etalon.css u plovoucího popisku. Bez této
-         dvojice by tvrzení "kdo si obrys zruší, přijde o zaostření
-         úplně" odmítalo právě ty prvky, které zaostření mají. */
+      /* Rám v klidu. Textová pole mají při klávesovém :focus-visible
+         tříbodový box-shadow; skutečný Tab ověřuje ux-states-test.js,
+         protože programatické focus() tento stav nenastaví. */
       const rameKlid = getComputedStyle(el).borderTopWidth + ' ' +
         getComputedStyle(el).borderTopColor;
       if (pred[2] < 2 || pred[3] < 2) return;
       el.focus({ preventScroll: true });
       const po = ram();
       const s = getComputedStyle(el);
-      /* Dvojče stavu. Repozitář kreslí zaostření dvojicí: ke každému
-         selektoru s :focus-visible stojí .je-zaostreno (knihovna.css,
-         úvod oddílu o dvojicích stavů). Programové focus() tu ale
-         :focus-visible nesplní, takže obrys z toho pravidla není vidět
-         a prvek by vypadal, že zaostření nemá, přestože ho má. Proto
-         se tu dvojče připne na moment a změří se, jestli obrys vznikne. */
+      /* Dvojče pro komponenty s vlastním selektorem .je-zaostreno.
+         Programatické focus() nespustí :focus-visible. Textová pole mají
+         3px box-shadow až při skutečném Tabu, proto je zvlášť měří test. */
       el.classList.add('je-zaostreno');
       const s2 = getComputedStyle(el);
       const obrysDvojce = s2.outlineStyle + ' ' + s2.outlineWidth + ' ' + s2.outlineOffset;
@@ -4634,6 +4629,7 @@ async function prazdnaAppka(b, ukony) {
             ? '.' + el.className.split(' ')[0] : ''),
         posun: Math.max(...pred.map((v, i) => Math.abs(po[i] - v))),
         vidi: el.matches(':focus-visible'),
+        jePole: el.matches('.q-pole-vstup'),
         obrys: s.outlineStyle + ' ' + s.outlineWidth + ' ' + s.outlineOffset,
         rame: s.borderTopWidth + ' ' + s.borderTopColor,
         rameKlid: rameKlid,
@@ -4651,28 +4647,25 @@ async function prazdnaAppka(b, ukony) {
     return out;
   };
 
-  await zkusObchuzkou('zaostření klávesnicí neposune ani bod', async () => {
+  await zkusObchuzkou('zaostření nemění geometrii ovládacích prvků', async () => {
     const sebrano = await obejdi(POHLEDY, FOKUS_MERENI);
-    let kusu = 0, nejvetsi = 0, kde = '', bezObrysu = [];
+    let kusu = 0, nejvetsi = 0, kde = '', bezZnaku = [];
     sebrano.forEach(o => o.nalezy.forEach(n => {
       kusu++;
       if (n.posun > nejvetsi) { nejvetsi = n.posun; kde = o.pohled + ' ' + n.znacka; }
-      // Zaostření je obrys NEBO změna rámu. Kdo má oba nulové, o
-      // zaostření přijde úplně. Kdo má jen rám, ten se v tu chvíli
-      // zhustí nebo zbarví, což je záměr polí v kůži: rám pole je
-      // sám sobě ostrá linka, viz etalon.css u plovoucího popisku.
-      // Třetí možnost je obrys z dvojče .je-zaostreno, kterým se zaostření
-      // kreslí vedle :focus-visible a programové focus() ho nesplní.
-      if (/none/.test(n.obrys) && /none/.test(n.obrysDvojce) &&
+      // Pole q-pole-vstup ověřuje skutečný Tab test, protože jejich
+      // viditelný signál je 3px box-shadow pod :focus-visible. Ostatní
+      // prvky potřebují obrys, dvojče nebo změnu rámu i při focus().
+      if (!n.jePole && /none/.test(n.obrys) && /none/.test(n.obrysDvojce) &&
           n.rame === n.rameKlid) {
-        bezObrysu.push(o.pohled + ' ' + n.znacka);
+        bezZnaku.push(o.pohled + ' ' + n.znacka);
       }
     }));
     if (!kusu) throw new Error('obchůzka nenašla ani jeden ovládatelný prvek');
     if (nejvetsi > 0.001) throw new Error('zaostření posunulo ' + kde + ' o ' +
       nejvetsi.toFixed(3) + ' bodu');
-    if (bezObrysu.length) throw new Error('obrys v klidu chybí: ' +
-      [...new Set(bezObrysu)].slice(0, 4).join(', '));
+    if (bezZnaku.length) throw new Error('viditelný znak zaostření chybí: ' +
+      [...new Set(bezZnaku)].slice(0, 4).join(', '));
     await p.evaluate(() => {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     });

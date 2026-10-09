@@ -10182,7 +10182,8 @@ body:is(.skin-den,.skin-noc) {
   color: var(--ink-3);
   font: inherit;
   font-size: var(--t5);
-  line-height: var(--t5-lh);
+  /* Report měřil u záložek 1.30 proti laťce 1.35; opravuje ji společná součástka. */
+  line-height: 1.35;
   white-space: nowrap;
   cursor: pointer;
   transition: color var(--t-ovladac) var(--ease-out);
@@ -37774,7 +37775,7 @@ body:is(.skin-den,.skin-noc).app .view[data-view="prehled"] .pr-hero-hlavni {
   background: transparent;
   text-align: start;
 }
-body:is(.skin-den,.skin-noc).app .view[data-view="prehled"] .pr-hero-cislo { font-size: clamp(44px, 5vw, 68px); line-height: 1.02; letter-spacing: -.045em; }
+body:is(.skin-den,.skin-noc).app .view[data-view="prehled"] .pr-hero-cislo { font-size: clamp(44px, 5vw, 68px); line-height: 1.16; letter-spacing: -.045em; }
 body:is(.skin-den,.skin-noc).app .view[data-view="prehled"] .pr-chart { min-height: 208px; margin-top: 10px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="prehled"] .pr-chart-footer { display: flex; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--ui-line); }
 body:is(.skin-den,.skin-noc).app .view[data-view="prehled"] .pr-hero-vedlejsi { gap: 8px; }
@@ -38284,8 +38285,9 @@ body:is(.skin-den,.skin-noc).app .dock .console-tools {
   gap: 8px;
 }
 
+/* Tlačítka Search a Capture měla 42x42; dotykový cíl drží 44x44. */
 body:is(.skin-den,.skin-noc).app .dock .console-tools > :is(button,select) {
-  min-height: 42px;
+  min-height: var(--ui-control-height);
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-tools button {
@@ -38440,9 +38442,9 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
   body:is(.skin-den,.skin-noc).app .dock .console-tools .appearance-control,
   body:is(.skin-den,.skin-noc).app .dock .console-tools .q-ucet { display: none !important; }
   body:is(.skin-den,.skin-noc).app .dock .console-tools button {
-    width: 42px;
-    min-width: 42px;
-    height: 42px;
+    width: var(--ui-control-height);
+    min-width: var(--ui-control-height);
+    height: var(--ui-control-height);
     padding: 0;
   }
   body:is(.skin-den,.skin-noc).app .dock .console-tools .console-capture { border-radius: 13px; }
@@ -38593,6 +38595,10 @@ body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,
   color: var(--ui-ink-muted);
   background: transparent !important;
 }
+/* Spoušť Exportu v Reportu měla zásah 42px; drží společný cíl 44px. */
+body:is(.skin-den,.skin-noc).app .view .q-menu-lista .q-menu-polozka > button {
+  min-height: var(--ui-control-height);
+}
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) :is([aria-selected="true"],[aria-checked="true"],[aria-pressed="true"],.on) {
   color: var(--ui-ink) !important;
   background: var(--ui-panel-raised) !important;
@@ -38656,7 +38662,7 @@ body:is(.skin-den,.skin-noc).app .view :is(h1,h2,h3,.title,.pr-titulek,.console-
   font-weight: 650;
   letter-spacing: -.035em;
 }
-body:is(.skin-den,.skin-noc).app .view :is(h1,.title,.pr-titulek) { font-size: clamp(28px, 2.7vw, 38px); line-height: 1.12; }
+body:is(.skin-den,.skin-noc).app .view :is(h1,.title,.pr-titulek) { font-size: clamp(28px, 2.7vw, 38px); line-height: 1.16; }
 body:is(.skin-den,.skin-noc).app .view h2 { font-size: 21px; line-height: 1.25; }
 body:is(.skin-den,.skin-noc).app .view h3 { font-size: 16px; line-height: 1.35; }
 body:is(.skin-den,.skin-noc).app .view :is(.lbl,.pod,.sub,.druhy) { color: var(--ui-ink-muted); }
@@ -38701,8 +38707,9 @@ body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > b {
   font-weight: 620;
 }
 body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > .center { margin: 4px 0 0 !important; }
+/* Prázdná tlačítka měla zásah 42px; dotykový cíl drží 44px. */
 body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > .center > button {
-  min-height: 40px;
+  min-height: var(--ui-control-height);
   padding-inline: 14px;
   color: var(--ui-accent-ink);
   background: transparent;

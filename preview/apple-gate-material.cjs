@@ -208,6 +208,7 @@ const ZMER = (vstup) => {
   }
 
   return {
+    dbgSlovnik: slovnik.length, dbgInk: JSON.stringify(inkUI), dbgPanel: JSON.stringify(panelUI),
     ploch,
     chybi,
     ruznych,
@@ -325,6 +326,8 @@ const KONTROLA = (vstup) => {
     + ', skiny: ' + J.SKINY.map(s => s[1]).join(' a ')
     + ', obrazovek: ' + cile.length + ', režim: brána');
 
+  const prvni = Object.values(data)[0];
+  console.log('DBG', JSON.stringify(prvni && { dbgSlovnik: prvni.dbgSlovnik, dbgInk: prvni.dbgInk, dbgPanel: prvni.dbgPanel }));
   console.log('\n===== TŘI HLÍDKY =====');
   const sloupec = Math.max(...cile.map(x => x.nazev.length), 16);
   console.log('obrazovka'.padEnd(sloupec) + 'ploch'.padStart(8) + 'mimo slovník'.padStart(13)

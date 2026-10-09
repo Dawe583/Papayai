@@ -6,6 +6,36 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
 
+/* Matice Machado et al., IEEE TVCG 15(6), 2009, DOI 10.1109/TVCG.2009.113,
+   s parametrem severity 1.0 simulují protanopii, deuteranopii a tritanopii.
+   Tah se měří nad plochou i po simulaci; 3:1 je mez netextové grafiky
+   dle WCAG 2.2, SC 1.4.11. */
+const CVD_MATRICES = {
+  protanopia: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+  deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
+  tritanopia: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]]
+};
+function linearSrgb(value) {
+  const v = value / 255;
+  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+}
+function srgbChannel(value) {
+  const v = Math.max(0, Math.min(1, value));
+  return 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+}
+function contrastRatio(foreground, background) {
+  const luminance = rgb => {
+    const [r, g, b] = rgb.map(linearSrgb);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+}
+function simulateCvd(rgb, matrix) {
+  const linear = rgb.map(linearSrgb);
+  return matrix.map(row => srgbChannel(row.reduce((sum, value, i) => sum + value * linear[i], 0)));
+}
+
 /* Čtyři obrazce, které mají vlastní kresbu, ale žádnou druhou cestu k
    hodnotě: pořadí na radaru, dva prstence a denní mřížka. Jejich volby
    se skládají v modulech, ne tady, takže se berou ze zdroje modulu a
@@ -98,12 +128,16 @@ const OBCHOD_V_OKNE = '(function(){\n'
     const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.setContent('<body class="skin-den liquid"><div id="line"></div><div id="line-accessibility"></div><div id="spark"></div><div id="spark-auto"></div><div id="gauge"></div><div id="hist"></div><div id="hist-accessibility"></div><div id="empty"></div><div id="legend"></div><div class="graf"><div id="bars" class="bars"></div></div></body>');
+    await page.setContent('<body class="app skin-den liquid"><div class="view"><div class="screen s-kasa"><div class="stage"><div class="console-layout"><div id="palette-surface" class="console-main"><div id="palette-lines" class="graf-host graf-instrument"></div></div></div></div></div></div><div id="line"></div><div id="line-accessibility"></div><div id="spark"></div><div id="spark-auto"></div><div id="gauge"></div><div id="hist"></div><div id="hist-accessibility"></div><div id="empty"></div><div id="legend"></div><div class="graf"><div id="bars" class="bars"></div></div></body>');
     await page.addStyleTag({ path: path.join(__dirname, 'etalon.css') });
     await page.addStyleTag({ path: path.join(__dirname, 'knihovna.css') });
     await page.addStyleTag({ path: path.join(__dirname, 'grafy.css') });
+    await page.addStyleTag({ path: path.join(__dirname, 'design-system.css') });
+    await page.addStyleTag({ path: path.join(__dirname, 'surface.css') });
     await page.addStyleTag({ path: path.join(__dirname, 'neu.css') });
-    await page.addStyleTag({ content: 'body{padding:32px;margin:0}body>div{margin-bottom:24px;max-width:100%}#bars{height:74px;--graf-pas:74px;--graf-zaklad:20px}#bars>div{width:24px;height:40px}' });
+    await page.addStyleTag({ path: path.join(__dirname, 'liquid-vrstva.css') });
+    await page.addStyleTag({ path: path.join(__dirname, 'console.css') });
+    await page.addStyleTag({ content: 'body{padding:0;margin:0}body>div{margin-bottom:24px;max-width:100%}#palette-surface{width:100%;padding:12px 0 4px}#palette-lines{height:256px;--graf-pas:256px}#bars{height:74px;--graf-pas:74px;--graf-zaklad:20px}#bars>div{width:24px;height:40px}' });
     await page.evaluate(() => { window.Etalon = {}; });
     await page.addScriptTag({ path: path.join(__dirname, 'moduly/05-graf.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'vendor/floating-ui/core-1.8.0.umd.min.js') });
@@ -121,7 +155,7 @@ const OBCHOD_V_OKNE = '(function(){\n'
     const chartMeasurements = await page.evaluate(() => {
       const results = {};
       for (const skin of ['den', 'noc']) {
-        document.body.className = 'skin-' + skin;
+        document.body.className = 'app skin-' + skin + ' liquid';
         const style = getComputedStyle(document.body);
         results[skin] = Object.fromEntries(['paper', 'ink', 'label', 'primary', 'series-2', 'series-3', 'series-4']
           .map(name => [name, style.getPropertyValue('--chart-' + name).trim()]));
@@ -135,6 +169,208 @@ const OBCHOD_V_OKNE = '(function(){\n'
     });
     assert(!JSON.stringify(chartMeasurements).toLowerCase().includes('#0e7c86'),
       'Night chart series must not keep the retired D55 turquoise');
+    const paletteMeasurements = {};
+    for (const skin of ['den', 'noc']) {
+      const raw = await page.evaluate(async skin => {
+        const K = Etalon.kresba;
+        const host = document.getElementById('palette-lines');
+        const surface = document.getElementById('palette-surface');
+        const names = ['Revenue', 'Forecast', 'Costs', 'Target'];
+        const data = {
+          rady: [
+            { jmeno: names[0], hodnoty: [2, 18, 8] },
+            { jmeno: names[1], hodnoty: [15, 8, 24] },
+            { jmeno: names[2], hodnoty: [8, 22, 12] },
+            { jmeno: names[3], hodnoty: [22, 14, 27] }
+          ],
+          popisky: ['Sep 1', 'Sep 2', 'Sep 3'],
+          popis: 'Four series palette fixture', souhrn: 'Four series',
+          jednotka: 'USD', obdobi: 'three dates'
+        };
+        document.body.className = 'app skin-' + skin + ' liquid';
+        K.cara(host, data);
+        host.getAnimations({ subtree: true }).forEach(animation => animation.finish());
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const rect = surface.getBoundingClientRect();
+        const referencePoint = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        const fractions = [0.1, 0.3, 0.5, 0.7, 0.9];
+        const colorCanvas = document.createElement('canvas');
+        colorCanvas.width = colorCanvas.height = 1;
+        const colorContext = colorCanvas.getContext('2d', { willReadFrequently: true });
+        const colorBytes = css => {
+          colorContext.clearRect(0, 0, 1, 1);
+          colorContext.globalCompositeOperation = 'copy';
+          colorContext.fillStyle = css;
+          colorContext.fillRect(0, 0, 1, 1);
+          colorContext.globalCompositeOperation = 'source-over';
+          return Array.from(colorContext.getImageData(0, 0, 1, 1).data);
+        };
+        const series = names.map((name, index) => {
+          const line = host.querySelector('svg.kresba path.cara.r' + index);
+          const item = host.querySelector('.graf-legenda .kus[data-index="' + index + '"]');
+          const swatch = item && item.querySelector('.vzorek');
+          if (!line || !item || !swatch) return { name, missing: true };
+          const style = getComputedStyle(line);
+          let opacity = Number.parseFloat(style.strokeOpacity || '1');
+          for (let element = line; element; element = element.parentElement) {
+            opacity *= Number.parseFloat(getComputedStyle(element).opacity || '1');
+          }
+          const itemStyle = getComputedStyle(item);
+          const swatchStyle = getComputedStyle(swatch);
+          const rawPattern = swatchStyle.backgroundImage;
+          const pattern = rawPattern
+            .replace(/(?:rgba?|color)\([^)]*\)/g, 'color')
+            .replace(/#[\da-f]{3,8}/gi, 'color');
+          const swatchColor = rawPattern.match(/(?:rgba?|color)\([^)]*\)|#[\da-f]{3,8}/i)?.[0]
+            || swatchStyle.backgroundColor;
+          const legendColorMatchesLine = JSON.stringify(colorBytes(style.stroke)) ===
+            JSON.stringify(colorBytes(swatchColor));
+          const patternPositions = Array.from(pattern.matchAll(/(-?\d*\.?\d+)px/g), match => Number(match[1]));
+          const itemRect = item.getBoundingClientRect();
+          const swatchRect = swatch.getBoundingClientRect();
+          const legendVisible = itemRect.width > 0 && itemRect.height > 0 &&
+            swatchRect.width > 0 && swatchRect.height > 0 &&
+            itemStyle.visibility === 'visible' && Number.parseFloat(itemStyle.opacity || '1') > 0 &&
+            swatchStyle.visibility === 'visible' && Number.parseFloat(swatchStyle.opacity || '1') > 0;
+          const length = line.getTotalLength();
+          const matrix = line.getScreenCTM();
+          const points = fractions.map(fraction => {
+            const point = line.getPointAtLength(length * fraction);
+            return {
+              x: matrix.a * point.x + matrix.c * point.y + matrix.e,
+              y: matrix.b * point.x + matrix.d * point.y + matrix.f
+            };
+          });
+          return {
+            name: item.querySelector('.jmeno')?.textContent.trim() || '',
+            lineSeries: line.classList.contains('r' + index),
+            legendSeries: swatch.classList.contains('r' + index),
+            legendVisible,
+            legendColorMatchesLine,
+            stroke: style.stroke,
+            opacity,
+            dash: style.strokeDasharray,
+            pattern,
+            patternPositions,
+            points
+          };
+        });
+        return { referencePoint, series };
+      }, skin);
+      // Snímek podkladu bez SVG zachytí výsledné barvy těla, obrazovky i materiálu.
+      const hideChart = await page.addStyleTag({ content: '#palette-lines > svg { visibility:hidden !important; }' });
+      try {
+        const screenshot = await page.screenshot({ type: 'png', scale: 'css' });
+        paletteMeasurements[skin] = await page.evaluate(async ({ png, raw }) => {
+          const image = new Image();
+          image.src = 'data:image/png;base64,' + png;
+          await image.decode();
+          const captureCanvas = document.createElement('canvas');
+          captureCanvas.width = image.naturalWidth;
+          captureCanvas.height = image.naturalHeight;
+          const capture = captureCanvas.getContext('2d', { willReadFrequently: true });
+          capture.drawImage(image, 0, 0);
+          const sx = image.naturalWidth / window.innerWidth;
+          const sy = image.naturalHeight / window.innerHeight;
+          const backgroundAt = point => {
+            const x = Math.floor(point.x * sx);
+            const y = Math.floor(point.y * sy);
+            if (x < 0 || y < 0 || x >= captureCanvas.width || y >= captureCanvas.height) {
+              throw new Error('Chart sample falls outside the app screenshot');
+            }
+            return Array.from(capture.getImageData(x, y, 1, 1).data).slice(0, 3);
+          };
+          const lineCanvas = document.createElement('canvas');
+          lineCanvas.width = lineCanvas.height = 1;
+          const context = lineCanvas.getContext('2d', { willReadFrequently: true });
+          const composite = (foreground, opacity, background) => {
+            context.clearRect(0, 0, 1, 1);
+            context.globalAlpha = 1;
+            context.globalCompositeOperation = 'copy';
+            context.fillStyle = 'rgb(' + background.join(',') + ')';
+            context.fillRect(0, 0, 1, 1);
+            context.globalCompositeOperation = 'source-over';
+            context.globalAlpha = opacity;
+            context.fillStyle = foreground;
+            context.fillRect(0, 0, 1, 1);
+            context.globalAlpha = 1;
+            return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3);
+          };
+          const referenceBackground = backgroundAt(raw.referencePoint);
+          const series = raw.series.map(item => {
+            if (item.missing) return item;
+            return {
+              ...item,
+              color: composite(item.stroke, item.opacity, referenceBackground),
+              colorByPoint: item.points.map((point, index) => {
+                const background = backgroundAt(point);
+                return {
+                  name: 'point-' + (index + 1),
+                  background,
+                  color: composite(item.stroke, item.opacity, background)
+                };
+              })
+            };
+          });
+          return { referenceBackground, series };
+        }, { png: screenshot.toString('base64'), raw });
+      } finally {
+        await hideChart.evaluate(style => style.remove());
+      }
+    }
+    const paletteIssues = [];
+    const paletteReadout = {};
+    for (const skin of ['den', 'noc']) {
+      const measured = paletteMeasurements[skin];
+      const series = measured.series;
+      const expectedNames = ['Revenue', 'Forecast', 'Costs', 'Target'];
+      const expectedPatternPairs = [
+        { dash: '1px', positions: [] },
+        { dash: '0.02px, 0.014px', positions: [0, 4, 4, 7] },
+        { dash: '0.004px, 0.014px', positions: [0, 1, 1, 5] },
+        { dash: '0.02px, 0.01px, 0.004px, 0.01px', positions: [0, 5, 5, 8, 8, 10, 10, 13] }
+      ];
+      const colorKey = rgb => rgb ? rgb.map(Math.round).join(',') : 'missing';
+      if (series.some(item => item.missing) ||
+          JSON.stringify(series.map(item => item.name)) !== JSON.stringify(expectedNames) ||
+          series.some(item => !item.lineSeries || !item.legendSeries || !item.legendVisible || !item.legendColorMatchesLine)) {
+        paletteIssues.push(skin + ' line and legend colors or labels do not match');
+      }
+      const patternPairs = series.map(item => ({ dash: item.dash, positions: item.patternPositions }));
+      if (JSON.stringify(patternPairs) !== JSON.stringify(expectedPatternPairs)) {
+        paletteIssues.push(skin + ' line dash and legend pattern mapping changed: ' + JSON.stringify(patternPairs));
+      }
+      if (new Set(series.map(item => item.dash)).size !== 4) {
+        paletteIssues.push(skin + ' line patterns are not unique: ' + JSON.stringify(series.map(item => item.dash)));
+      }
+      if (new Set(series.map(item => item.pattern)).size !== 4) {
+        paletteIssues.push(skin + ' legend patterns are not unique: ' + JSON.stringify(series.map(item => item.pattern)));
+      }
+      if (new Set(series.map(item => colorKey(item.color))).size !== 4) {
+        paletteIssues.push(skin + ' series colors are not unique: ' + JSON.stringify(series.map(item => item.color)));
+      }
+      console.log('D60 line-to-legend pattern map (' + skin + '): ' + JSON.stringify(
+        series.map(({ name, dash, pattern }) => ({ name, dash, pattern }))));
+      paletteReadout[skin] = {};
+      for (const [vision, matrix] of [['normal', null], ...Object.entries(CVD_MATRICES)]) {
+        paletteReadout[skin][vision] = [];
+        series.forEach(item => {
+          if (!item.colorByPoint) return;
+          item.colorByPoint.forEach(point => {
+            const foreground = matrix ? simulateCvd(point.color, matrix) : point.color;
+            const background = matrix ? simulateCvd(point.background, matrix) : point.background;
+            const ratio = contrastRatio(foreground, background);
+            paletteReadout[skin][vision].push({
+              name: item.name, point: point.name, contrast: Number(ratio.toFixed(2))
+            });
+            if (ratio < 3) paletteIssues.push(skin + ' ' + vision + ' ' + item.name +
+              ' at ' + point.name + ' is ' + ratio.toFixed(2) + ':1, below 3:1');
+          });
+        });
+      }
+    }
+    assert.deepEqual(paletteIssues, [], 'D60 lines need matching legend colors and patterns plus 3:1 contrast on rendered app surfaces: ' + JSON.stringify({ paletteReadout, paletteMeasurements }));
+    console.log('D60 line contrast, both skins and CVD: ' + JSON.stringify(paletteReadout));
     const data = await page.evaluate(() => {
       const K = Etalon.kresba, G = Etalon.graf, q = id => document.getElementById(id);
       q('line').setAttribute('role', 'img');

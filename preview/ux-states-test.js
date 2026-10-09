@@ -525,6 +525,50 @@ test('Command shortcut focuses search and returns focus on Escape', async t => {
   assert.equal(await trigger.evaluate(el => document.activeElement === el), true,
     'Escape returns focus to the control that opened search');
 });
+test('Text fields show their focus ring after real Tab navigation in both skins', async t => {
+  const page = await openS(t);
+  await page.setViewportSize({ width: 402, height: 874 });
+  const fields = [
+    ['uvod', 'input.q-pole-vstup'],
+    ['zakazka', 'textarea.q-pole-vstup'],
+    ['nova', 'input.q-pole-vstup'],
+    ['hledani', 'input.q-pole-vstup']
+  ];
+  for (const [view, selector] of fields) {
+    const id = view === 'zakazka'
+      ? await page.evaluate(() => Etalon.data.db.zakazky[0]?.id) : null;
+    await page.evaluate(({ view, id }) => Etalon.app.jdi(view, id), { view, id });
+    await page.waitForFunction(view => document.querySelector('.view.on')?.dataset.view === view, view);
+    await page.evaluate(() => Etalon.app.dojedVse());
+    const field = page.locator('.view.on ' + selector).first();
+    assert.equal(await field.count(), 1, view + ': text field exists');
+    assert.equal(await field.isVisible(), true, view + ': text field is visible');
+    await field.scrollIntoViewIfNeeded();
+    for (const skin of ['skin-den', 'skin-noc']) {
+      await page.evaluate(skin => {
+        document.body.classList.remove('skin-den', 'skin-noc');
+        document.body.classList.add(skin);
+        document.activeElement?.blur();
+      }, skin);
+      let reached = false;
+      for (let step = 0; step < 100; step++) {
+        await page.keyboard.press('Tab');
+        reached = await field.evaluate(el => document.activeElement === el);
+        if (reached) break;
+      }
+      assert.equal(reached, true, skin + ' ' + view + ': Tab reaches the text field');
+      const ring = await field.evaluate(el => ({
+        focusVisible: el.matches(':focus-visible'),
+        shadow: getComputedStyle(el).boxShadow
+      }));
+      assert.equal(ring.focusVisible, true, skin + ' ' + view + ': keyboard focus is visible to CSS');
+      assert.ok(ring.shadow !== 'none' && /\b3px\b/.test(ring.shadow),
+        skin + ' ' + view + ': 3px focus ring is visible, got ' + ring.shadow);
+      await field.evaluate(el => el.blur());
+    }
+  }
+});
+
 test('Command search keeps visible keyboard focus in both skins', async t => {
   const page = await open(t);
   const trigger = page.locator('.view.on button:visible').first();

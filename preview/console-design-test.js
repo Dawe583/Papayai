@@ -123,13 +123,19 @@ fs.mkdirSync(out, { recursive: true });
           const dock = q('.dock .slots').getBoundingClientRect();
           const stage = q('.stage').getBoundingClientRect();
           const selected = q('.dock .slot[aria-current="page"]');
-          const command = q('.dock .bok-povel'), account = q('.dock .q-ucet-spoust');
+          const command = q('.dock .bok-povel'), capture = q('.dock .console-capture');
+          const account = q('.dock .q-ucet-spoust');
+          const commandBox = command && command.getBoundingClientRect();
+          const captureBox = capture && capture.getBoundingClientRect();
           const s = getComputedStyle(selected), label = getComputedStyle(selected.querySelector('.nm'));
           const rows = [...document.querySelectorAll('.view.on .dock .slot')]
             .filter(el => el.getBoundingClientRect().height > 0);
           return { width: innerWidth, dockRight: dock.right, stageLeft: stage.left,
             rowHeights: rows.map(el => el.getBoundingClientRect().height),
-            commandHeight: command ? command.getBoundingClientRect().height : 0,
+            commandWidth: commandBox ? commandBox.width : 0,
+            commandHeight: commandBox ? commandBox.height : 0,
+            captureWidth: captureBox ? captureBox.width : 0,
+            captureHeight: captureBox ? captureBox.height : 0,
             accountHeight: account ? account.getBoundingClientRect().height : 0,
             font: label.fontSize, lineHeight: label.lineHeight,
             focusTop: selected.getBoundingClientRect().top - dock.top,
@@ -143,6 +149,10 @@ fs.mkdirSync(out, { recursive: true });
         check(m.focusVisible && m.outlineWidth >= 2 && m.outlineStyle !== 'none', name + ': active navigation must show keyboard focus');
         check(m.rowHeights.every(height => height >= 44), name + ': navigation hit targets must be >=44px');
         check(m.pageWidth <= width, name + ': no viewport-wide horizontal scroll');
+        if (width < 900) {
+          check(m.commandWidth >= 44 && m.commandHeight >= 44, name + ': mobile Search target must be >=44x44, got ' + m.commandWidth + 'x' + m.commandHeight);
+          check(m.captureWidth >= 44 && m.captureHeight >= 44, name + ': mobile Capture target must be >=44x44, got ' + m.captureWidth + 'x' + m.captureHeight);
+        }
         if (width >= 900) {
           check(m.commandHeight >= 44, name + ': command hit target must be >=44px, got ' + m.commandHeight);
           check(m.accountHeight >= 44, name + ': account hit target must be >=44px, got ' + m.accountHeight);
