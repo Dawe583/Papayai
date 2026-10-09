@@ -20,11 +20,17 @@
  * `prime/brany.js:295` bere do tabulky prave posledni radek vystupu.
  * Chyba `module not found` by se v tabulce neukazala vubec.
  *
- * Pouziti: const { PGlite } = require('./pglite-bez-modulu.cjs').Pglite('li-worker-contract');
- */
+ * Pouziti: const { PGlite } = require('./pglite-bez-modulu.cjs').PGlite('li-worker-contract');
+ *
+ * VRACI CELY MODUL, NE TRIDU. Vsechny tri volajici si sahaji na
+ * `{ PGlite }`, tedy na jmenovany export; kdyby helper vracel samotnou
+ * tridu, rozpadlo by to na `undefined` a brana skoncila na
+ * `PGlite is not a constructor`, coz vypada jako rozbitý modul, ač je
+ * v pořádku nainstalovaný. */
 'use strict';
 
 const MODUL = '@electric-sql/pglite';
+/** Vrati modul @electric-sql/pglite, nebo ukonci branu s vysvetlenim, proc nebezi. */
 
 /** Vrati modul v ocakavanem tvaru, nebo ukonci branu s vysvetlenim. */
 function PGlite(jmenoBrany) {
