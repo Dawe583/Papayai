@@ -227,12 +227,17 @@
     gap: 6px;
   }
   .s-report [data-rada="obdobi"] .q-tabs-ukazatel { display: none; }
+  /* ZÁVĚREČNÁ ZÁLOŽKA NECHTÍ 1,30. Dvě záložky periody, "Last month"
+     a "From invoice", měřila brána `check` na 1,30, tedy pod svou
+     vlastní latkou 1,35 (preview/check.js, pravidlo "mačkání textu").
+     Zvýšení na 1,35 drží 44bodový cíl stejný: výška řádku je daná
+     paddingem a min-height, ne řádkováním. */
   .s-report [data-rada="obdobi"] .q-tab {
     min-width: 0;
     min-height: 44px;
     padding: 8px 10px;
     white-space: normal;
-    line-height: 1.3;
+    line-height: 1.35;
     text-align: center;
   }
   .s-report [data-rada="obdobi"] .q-tab:last-child { grid-column: 1 / -1; }
