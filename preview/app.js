@@ -299,12 +299,12 @@ window.Etalon = window.Etalon || {};
       return '<button data-go="' + kam + '" class="slot' +
         (on ? ' on' : '') + '"' +
         (on ? ' aria-current="page" aria-pressed="true"' : '') + '>' +
-        '<svg width="20" height="20" viewBox="0 0 24 24">' + m.ico + '</svg>' +
+        '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' + m.ico + '</svg>' +
         '<span class="nm">' + m.jm + '</span></button>';
     }
     return '<button data-go="' + kam + '" class="slot' + (stul ? ' bok-p' : '') +
       (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + tab + '>' +
-      '<svg width="20" height="20" viewBox="0 0 24 24">' + m.ico + '</svg>' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' + m.ico + '</svg>' +
       '<span class="nm">' + m.jm + '</span></button>';
   }
 

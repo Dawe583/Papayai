@@ -509,3 +509,139 @@ test('Search keeps live results primary and clears from the field', async t => {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
     'Search stays within the desktop viewport');
 });
+
+test('Command shortcut focuses search and returns focus on Escape', async t => {
+  const page = await open(t);
+  const trigger = page.locator('.view.on button:visible').first();
+  assert.equal(await trigger.count(), 1, 'Current view offers a keyboard focus target');
+  await trigger.focus();
+  await page.keyboard.press('Control+k');
+  const input = page.getByRole('combobox', { name: 'Command' });
+  await input.waitFor({ state: 'visible' });
+  assert.equal(await input.evaluate(el => document.activeElement === el), true,
+    'Keyboard entry sends focus into command search');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !Etalon.povel.jeVenku());
+  assert.equal(await trigger.evaluate(el => document.activeElement === el), true,
+    'Escape returns focus to the control that opened search');
+});
+test('Command search keeps visible keyboard focus in both skins', async t => {
+  const page = await open(t);
+  const trigger = page.locator('.view.on button:visible').first();
+  await trigger.focus();
+  await page.keyboard.press('Control+k');
+  const input = page.getByRole('combobox', { name: 'Command' });
+  await input.waitFor({ state: 'visible' });
+  for (const skin of ['skin-den', 'skin-noc']) {
+    await page.evaluate(skin => {
+      document.body.classList.remove('skin-den', 'skin-noc');
+      document.body.classList.add(skin);
+    }, skin);
+    const obrys = await input.evaluate(el => {
+      const style = getComputedStyle(el);
+      return {
+        active: document.activeElement === el,
+        focusVisible: el.matches(':focus-visible'),
+        outline: style.outlineStyle,
+        width: parseFloat(style.outlineWidth),
+        color: style.outlineColor,
+        offset: style.outlineOffset,
+        shadow: style.boxShadow,
+        token: getComputedStyle(document.body).getPropertyValue('--neu-focus'),
+        body: document.body.className
+      };
+    });
+    assert.equal(obrys.active, true, skin + ': command search owns keyboard focus');
+    assert.equal(obrys.focusVisible, true, skin + ': keyboard focus matches :focus-visible');
+    const outlineVisible = obrys.outline !== 'none' && obrys.width >= 1;
+    assert.ok(outlineVisible || obrys.shadow !== 'none',
+      skin + ': keyboard focus has a visible ring ' + JSON.stringify(obrys));
+  }
+});
+test('Account menu dismisses with Escape and outside pointer, returning focus', async t => {
+  const page = await openS(t);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => Etalon.app.jdi('prehled'));
+  const trigger = page.locator('.view.on .q-ucet-spoust:visible');
+  assert.equal(await trigger.count(), 1, 'Active view has one visible account-menu trigger');
+  const menuId = await trigger.getAttribute('aria-controls');
+  assert.ok(menuId, 'Active account trigger references its menu');
+  const menu = page.locator('#' + menuId);
+  await trigger.focus();
+
+  for (const reason of ['escape', 'outside']) {
+    await trigger.click();
+    await menu.waitFor({ state: 'visible' });
+    assert.equal(await trigger.getAttribute('aria-expanded'), 'true', reason + ': menu is open');
+    if (reason === 'escape') {
+      await page.keyboard.press('Escape');
+    } else {
+      const box = await page.locator('.view.on .stage').boundingBox();
+      assert.ok(box, 'Active stage provides an outside pointer target');
+      await page.mouse.click(box.x + box.width - 24, box.y + box.height - 24);
+    }
+    await page.waitForFunction(() => {
+      const view = document.querySelector('.view.on');
+      const button = view?.querySelector('.q-ucet-spoust');
+      const panel = view?.querySelector('.q-ucet-nabidka');
+      return panel?.hidden === true && button?.getAttribute('aria-expanded') === 'false';
+    }, null, { timeout: 5000 });
+    assert.equal(await trigger.evaluate(el => document.activeElement === el), true,
+      reason + ': focus returns to the account trigger');
+  }
+});
+test('Shared dialog Cancel discards the value and returns focus', async t => {
+  const page = await open(t);
+  const trigger = page.locator('.view.on button:visible').first();
+  assert.equal(await trigger.count(), 1, 'Current view offers a focus target');
+  await trigger.focus();
+  await page.evaluate(() => {
+    window.savedNote = null;
+    Etalon.app.dialog('Next step', 'Write a note', value => { window.savedNote = value; });
+  });
+  const field = page.getByRole('textbox', { name: 'Next step', exact: true });
+  await field.fill('Discard this note');
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.waitForFunction(() => !document.getElementById('plocha').classList.contains('on'));
+  assert.equal(await page.evaluate(() => window.savedNote), null,
+    'Cancel closes the sheet without committing the draft');
+  assert.equal(await trigger.evaluate(el => document.activeElement === el), true,
+    'Cancel returns keyboard focus to the control that opened the sheet');
+});
+test('Invalid amount feedback is associated with its field', async t => {
+  const page = await openS(t);
+  await page.evaluate(() => Etalon.app.jdi('kasa'));
+  await page.getByRole('button', { name: 'Add expense', exact: true }).click();
+  const field = page.locator('#plocha.on [data-pole="castka"]');
+  await field.waitFor();
+  await field.evaluate(el => {
+    const hint = document.createElement('span');
+    hint.id = 'test-amount-hint';
+    hint.textContent = 'Optional amount hint';
+    el.setAttribute('aria-describedby', hint.id);
+    el.after(hint);
+  });
+  await field.fill('12x');
+  assert.equal(await field.getAttribute('aria-invalid'), 'true');
+  const described = (await field.getAttribute('aria-describedby') || '').split(/\s+/);
+  assert.ok(described.length > 1, 'The input keeps its existing hint and adds an error description');
+  const linkedText = await page.evaluate(ids => ids.map(id => document.getElementById(id)?.textContent || ''), described);
+  assert.ok(linkedText.includes('Optional amount hint'));
+  assert.ok(linkedText.some(text => text.includes('An amount takes digits')),
+    'The error message is connected to the invalid amount field');
+  await field.fill('12.3');
+  assert.equal(await field.getAttribute('aria-invalid'), null);
+  assert.equal(await field.getAttribute('aria-describedby'), 'test-amount-hint',
+    'Correcting the value removes only the error description');
+});
+
+/* Apple, alerts: "If there’s a destructive action, include a Cancel button
+   to give people a clear, safe way to avoid the action." and "Always use the
+   title “Cancel” for a button that cancels an alert’s action."
+
+   Both sentences are measurable, so they are measured on the dialog that
+   actually destroys something, the Erase confirmation on Data. The footer
+   row is what the rule is about: a confirmation is a promise, and a promise
+   with four ways out is not read. The acknowledgement checkbox in the body
+   is not a button of the footer and is not counted as one; it is the
+   consent, not an exit. */

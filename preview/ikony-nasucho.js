@@ -44,13 +44,21 @@ function pouziti() {
   for (const jmeno of fs.readdirSync(moduly)) {
     if (jmeno.endsWith('.js')) soubory.push(path.join(moduly, jmeno));
   }
+  soubory.push(path.join(__dirname, 'knihovna.html'));
   const nalezeno = [];
   for (const soubor of soubory) {
-    const text = fs.readFileSync(soubor, 'utf8');
-    const vzor = /<svg class="ui-ikona" data-ikona="([a-z0-9-]+)"[^>]*>([\s\S]*?)<\/svg>/g;
+    const text = bezKodu(fs.readFileSync(soubor, 'utf8'));
+    const vzor = /<svg\b([^>]*)>([\s\S]*?)<\/svg>/g;
     let dvojice;
     while ((dvojice = vzor.exec(text)) !== null) {
-      nalezeno.push({ jmeno: dvojice[1], vnitro: dvojice[2], soubor: path.basename(soubor) });
+      const ikona = /\bdata-ikona="([a-z0-9-]+)"/.exec(dvojice[1]);
+      if (!ikona) continue;
+      const tridy = /\bclass="([^"]*)"/.exec(dvojice[1]);
+      nalezeno.push({
+        jmeno: ikona[1], vnitro: dvojice[2],
+        tridy: tridy ? tridy[1].split(/\s+/).filter(Boolean) : [],
+        soubor: path.basename(soubor)
+      });
     }
   }
   return nalezeno;
@@ -60,19 +68,26 @@ const CESTY = slovnik();
 const POUZITI = pouziti();
 /* POZOR NA PRAZDNY SEZNAM. Kdyby regex v pouziti() jednou prestal
    sednout, POUZITI by byl prazdny, obe chyby by byly prazdne a brana
-   by sverila, ze nic neni spatne, aniz by cokoli změřila. To je presne
-   ta vada, kterou ma v repu prominence ("padne i s prázdnou rohatkou")
-   a prazdno ("při nulovém počtu stavů brána tvrdě padá"). Proto se
-   pocet tady overuje a vypise. Naměřeno 2. října 2026: 14.
-   Stejně tak musi byt CESTY neprázdná. */
+   by sverila, ze nic neni spatne, aniz by cokoli zmerila. To je presne
+   ta vada, kterou ma v repu prominence ("padne i s prazdnou rohatkou")
+   a prazdno ("pri nulovem poctu stavu brana tvrde pada"). Pocet se
+   kontroluje a vypisuje: 14 ve screen/module sources (2. rijna 2026),
+   103 po migraci vsech 89 glyphu knihovny (9. rijna 2026).
+   CESTY musi byt neprázdná. */
 assert.ok(POUZITI.length > 0,
   'pouziti() nalezlo 0 data-ikona, brana by prosla bez mereni: regex nesedi');
+assert.equal(POUZITI.length, 103,
+  'pouziti() musi zachytit vsech 103 pojmenovanych SVG ve zdrojich');
 assert.ok(CESTY.size > 0,
   'CESTY je prazdna, brana by prosla bez mereni: hledani selektoru v ikony.js nesedi');
 const chybyJmeno = POUZITI.filter(p => !CESTY.has(p.jmeno))
   .map(p => p.jmeno + ' v ' + p.soubor);
 assert.deepEqual(chybyJmeno, [],
  'kazde data-ikona musi mit zapis v CESTY, jinak se ikona nedala vykreslit: ' + chybyJmeno.join(', '));
+const chybiTrida = POUZITI.filter(p => !p.tridy.includes('ui-ikona'))
+  .map(p => p.jmeno + ' v ' + p.soubor);
+assert.deepEqual(chybiTrida, [],
+  'kazda registrovana kresba musi mit tridu ui-ikona: ' + chybiTrida.join(', '));
 const chybyGeometrie = POUZITI.filter(p => CESTY.get(p.jmeno) !== p.vnitro)
   .map(p => p.jmeno + ' v ' + p.soubor);
 assert.deepEqual(chybyGeometrie, [],
@@ -82,15 +97,16 @@ const nevyuzite = [...CESTY.keys()].filter(j => !POUZITI.some(p => p.jmeno === j
 
 /* DRUHY INVENTAR: VSECHNY inline <svg>, ne jen data-ikona.
 
-   VYSE jde jen o 14 kreseb v jednom fragmentu. Zbytek aplikace si
-   kresli rucne: po mereni 6. rijna 2026 je v preview/screens a
-   preview/moduly 182 inline <svg>, z toho 168 bez data-ikona, a
-   zadna brana nad nimi nema slovo. Tyhle kresby nesly jmeno,
-   geometrii ani pristupnost jen slibem.
+   Puvodni pruch zdroju screen/modulu nasel 182 inline <svg>, z toho
+   168 bez data-ikona (6. rijna 2026). Ne vsech 168 jsou glyphy; mezi
+   nimi jsou grafy, ilustrace a stavove znacky. Zadna brana dosud
+   neoverovala jejich jednotnou rodinu, proto se typ a pristupnost
+   proveruji oddelene od CESTY.
 
-   Proto tady stoji DRUHY, nezavisly pruch: bere kazde <svg>, at
-   ma data-ikona, nebo ne, a ptá se veci, ktere umi zlobit i kresba
-   bez jmena. Porovnani s CESTY zustava beze zmeny.
+   Tento pruch pokryva screeny, moduly, runtime app.js a sestaveny
+   index.html: na 9. rijna 2026 je to 503 SVG vcetne opakovanych
+   sablon z indexu. Knihovna ma 89 pojmenovanych glyphu ve 23 rodinach;
+   dve animovane fajfky prevodu zustavaji vlastnimi stavovymi znackami.
 
    Neni tu DOM knihovna (v package.json je jen playwright), proto
    se to dela razenim tagu: prichazi jako retezce v .js modulech a
@@ -124,8 +140,9 @@ function attr(zdroj, jmeno) {
    Vymazani nechava jen mezery, ale HLAVNI znaky musi zustat,
    jinak se rozpadnou cisla radek. */
 function bezKodu(text) {
-  return text.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi,
-    blok => blok.replace(/[^\n]/g, ' '));
+  const mezery = blok => blok.replace(/[^\n]/g, ' ');
+  return text.replace(/<!--[\s\S]*?-->/g, mezery)
+    .replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, mezery);
 }
 
 function rozparsuj(text, soubor) {
@@ -234,7 +251,19 @@ function podpis(uzel) {
 
    Kresby bez jedineho path d (mrizka, prazdna kresba, kruznice)
    podepis nemaji a meri je az kontrola pristupnosti vyse. */
+function jeKresba(uzel) {
+  let pred = uzel.rodic;
+  while (pred && pred.jmeno !== '#root') {
+    const tridy = attr(pred.attr, 'class') || '';
+    if (/(^|\s)(kresba|graf|mrizka|bars|spark|q-graf|q-mrizka)(\s|$)/.test(tridy)) return true;
+    pred = pred.rodic;
+  }
+  return false;
+}
+
 function identita(uzel) {
+  // data-p kresby a grafy se zamerne meni za behu, proto nejsou rodinou glyphu.
+  if (attr(uzel.attr, 'data-p') || jeKresba(uzel)) return null;
   const jmeno = attr(uzel.attr, 'data-ikona');
   if (jmeno) return 'data-ikona=' + jmeno;
   const popis = attr(uzel.attr, 'aria-label');
@@ -245,22 +274,109 @@ function identita(uzel) {
 
 function vsechnySvg() {
   const nalezeno = [];
+  const soubory = [];
   for (const slozka of ['screens', 'moduly']) {
     const cesta = path.join(__dirname, slozka);
     for (const jmeno of fs.readdirSync(cesta)) {
-      if (!/\.(html|js)$/.test(jmeno)) continue;
-      const soubor = path.join(cesta, jmeno);
-      const koren = rozparsuj(bezKodu(fs.readFileSync(soubor, 'utf8')), path.basename(soubor));
-      (function chod(uzel) {
-        if (uzel.jmeno === 'svg') nalezeno.push(uzel);
-        uzel.deti.forEach(chod);
-      })(koren);
+      if (/\.(html|js)$/.test(jmeno)) {
+        const soubor = path.join(cesta, jmeno);
+        soubory.push({ cesta: soubor, jmeno: path.basename(soubor) });
+      }
     }
+  }
+  soubory.push({ cesta: path.join(__dirname, 'app.js'), jmeno: 'app.js' });
+  const vystup = process.env.PAPAYAI_OUT
+    ? path.resolve(process.env.PAPAYAI_OUT) : path.resolve(__dirname, '..');
+  const sestavenaApp = path.join(vystup, 'index.html');
+  assert.ok(fs.existsSync(sestavenaApp),
+    'vsechnySvg() potrebuje sestaveny index.html; nejdriv spustte preview/build.py');
+  soubory.push({ cesta: sestavenaApp, jmeno: 'index.html' });
+  const pocty = new Map();
+  for (const zdroj of soubory) {
+    const zacatek = nalezeno.length;
+    const text = bezKodu(fs.readFileSync(zdroj.cesta, 'utf8'));
+    const koren = rozparsuj(text, zdroj.jmeno);
+    (function chod(uzel) {
+      if (uzel.jmeno === 'svg') nalezeno.push(uzel);
+      uzel.deti.forEach(chod);
+    })(koren);
+    pocty.set(zdroj.jmeno, nalezeno.length - zacatek);
+  }
+  for (const jmeno of ['app.js', 'index.html']) {
+    assert.ok(pocty.get(jmeno) > 0,
+      'vsechnySvg() nenaslo inline SVG ve zdroji ' + jmeno + ', brana by minula shell');
   }
   return nalezeno;
 }
 
 const SVG = vsechnySvg();
+const knihovnaRoot = rozparsuj(bezKodu(fs.readFileSync(
+  path.join(__dirname, 'knihovna.html'), 'utf8')), 'knihovna.html');
+/* Knihovna ma 89 pojmenovanych glyphu ve 23 rodinach; tahle funkce
+   hlida jmeno, geometrii a dekorativni stav bez opakovani testu. */
+function overRodinuKnihovny(jmeno, pocet, stareCesty) {
+  const vnitrniCesty = new Set(stareCesty);
+  const glyphy = [];
+  (function sbirej(uzel) {
+    if (uzel.jmeno === 'svg') {
+      const vnitrni = vnitro(uzel).trim();
+      const stara = [...vnitrniCesty].some(znak => znak.startsWith('<')
+        ? vnitrni === znak
+        : vnitrni.includes('d="' + znak + '"') || vnitrni.includes(znak));
+      if (vnitrni === CESTY.get(jmeno) || stara) glyphy.push(uzel);
+    }
+    uzel.deti.forEach(sbirej);
+  })(knihovnaRoot);
+  assert.equal(glyphy.length, pocet,
+    'knihovna.html ma ' + pocet + ' glyphu ' + jmeno + ': ' + glyphy.length);
+  assert.ok(CESTY.has(jmeno), jmeno + ' glyphy musi pouzit CESTY');
+  const spatne = glyphy.filter(uzel =>
+    attr(uzel.attr, 'data-ikona') !== jmeno ||
+    attr(uzel.attr, 'aria-hidden') !== 'true' ||
+    attr(uzel.attr, 'viewBox') !== '0 0 24 24' ||
+    attr(uzel.attr, 'stroke-width') !== '2' ||
+    attr(uzel.attr, 'stroke-linecap') !== 'round' ||
+    attr(uzel.attr, 'stroke-linejoin') !== 'round' ||
+    vnitro(uzel).trim() !== CESTY.get(jmeno))
+    .map(uzel => 'knihovna.html:' + uzel.radek);
+  assert.deepEqual(spatne, [],
+    jmeno + ' v knihovne musi odpovidat CESTY a D60: ' + spatne.join(', '));
+}
+overRodinuKnihovny('chevron-down', 16, ['m6 9 6 6 6-6']);
+overRodinuKnihovny('plus', 25, ['M12 5v14M5 12h14', 'M4 12h16M12 4v16']);
+overRodinuKnihovny('check', 7, ['M5 12l5 5 9-9']);
+overRodinuKnihovny('chevron-right', 3, ['m9 6 6 6-6 6']);
+overRodinuKnihovny('search', 7, ['M15.7 15.7 20 20', 'M20 20l-4-4']);
+overRodinuKnihovny('home', 3, ['M4 11l8-6 8 6v8H4z']);
+overRodinuKnihovny('menu', 2, ['M4 7h16M4 12h16M4 17h16']);
+overRodinuKnihovny('mail', 3, ['m4 7 8 6 8-6']);
+overRodinuKnihovny('arrow-right', 1, ['M4 12h15M13 6l6 6-6 6']);
+overRodinuKnihovny('circle', 5, [
+  '<circle cx="12" cy="12" r="8"/>', '<circle cx="12" cy="12" r="7"/>']);
+overRodinuKnihovny('chevron-left', 2, ['m15 6-6 6 6 6', 'M15 6l-6 6 6 6']);
+overRodinuKnihovny('bold', 1, ['M7 5h6a3.5 3.5 0 010 7H7zM7 12h7a3.5 3.5 0 010 7H7z']);
+overRodinuKnihovny('italic', 1, ['M14 5h-4M14 19h-4M15 5l-6 14']);
+overRodinuKnihovny('underline', 1, ['M7 5v6a5 5 0 0010 0V5M6 19h12']);
+overRodinuKnihovny('strikethrough', 1, ['M5 12h14M8 8a4 4 0 018 0M8 16a4 4 0 008 0']);
+overRodinuKnihovny('list', 3, ['M4 7h16M4 12h10M4 17h16', 'M4 5h16v14H4z']);
+overRodinuKnihovny('layout-grid', 2, ['x="13" y="13" width="7" height="7"']);
+overRodinuKnihovny('sun', 1, ['M12 3v2M12 19v2M3 12h2M19 12h2']);
+overRodinuKnihovny('calendar', 1, ['M4 10h16M8 3v4M16 3v4']);
+overRodinuKnihovny('upload', 1, ['M12 16V4M7 9l5-5 5 5M4 20h16']);
+overRodinuKnihovny('user', 1, ['M5 20c0-4 3-6 7-6s7 2 7 6']);
+overRodinuKnihovny('users', 1, ['M3 19c0-3 3-5 6-5s6 2 6 5']);
+overRodinuKnihovny('info', 1, ['M12 11v5M12 8v.5']);
+const nepojmenovaneGlyphyKnihovny = [];
+(function sbirej(uzel) {
+  if (uzel.jmeno === 'svg' && attr(uzel.attr, 'viewBox') === '0 0 24 24' &&
+      !attr(uzel.attr, 'data-ikona')) nepojmenovaneGlyphyKnihovny.push(uzel);
+  uzel.deti.forEach(sbirej);
+})(knihovnaRoot);
+assert.equal(nepojmenovaneGlyphyKnihovny.length, 2,
+  'knihovna.html smi ponechat dve vlastni animovane stavove fajfky');
+assert.deepEqual(nepojmenovaneGlyphyKnihovny.map(uzel => attr(uzel.attr, 'class')),
+  ['q-prevod-fajfka', 'q-prevod-fajfka'],
+  'obe nepojmenovane kresby jsou jen animovane fajfky prevodu');
 /* Stejna pojistka jak nahoře: prazdny seznam by vsechny tri
    kontroly dole prosel naprazdno. Mereno 6. rijna 2026: 182. */
 assert.ok(SVG.length > 0,
@@ -270,6 +386,8 @@ assert.ok(SVG.length > 0,
    kresbu a zadny text, neni ctenari pojmenovany: rikal by "tlacitko".
    Vyzaduje aria-label, aria-labelledby nebo <title>. */
 const bezJmena = SVG.filter(uzel => {
+  // Sestaveny index ma pred startem prazdne data-p; projdi kontroluje nazvy po vykresleni.
+  if (uzel.soubor === 'index.html') return false;
   const rodic = uzel.rodic;
   if (!rodic || (rodic.jmeno !== 'button' && rodic.jmeno !== 'a')) return false;
   if (viditelny(rodic) !== '') return false;
@@ -300,6 +418,8 @@ function predekSTextem(uzel) {
   return null;
 }
 const dvojite = SVG.filter(uzel => {
+  // Index obsahuje staticke sablony a komentarove texty; zdroje kontroluji pravou podobu.
+  if (uzel.soubor === 'index.html') return false;
   if (attr(uzel.attr, 'role') !== 'img') return false;
   const popis = attr(uzel.attr, 'aria-label');
   if (!popis || !popis.trim()) return false;
@@ -362,6 +482,11 @@ console.log('ikony: ' + CESTY.size + ' jmen v CESTY, ' + POUZITI.length +
       <button class="q-btn holy" aria-label="Zavřít">&times;</button>
       <button class="q-btn holy" aria-label="Delete expense">&times;</button>
       <label class="q-psaci-pole-sponka" aria-label="Attach"><span aria-hidden="true">+</span></label>
+      <div class="q-hledani">
+        <input type="search" aria-label="Search">
+        <!-- Same rendered shape created by soucastky.js hledani(). -->
+        <button type="button" class="q-hledani-clear" aria-label="Clear search">x</button>
+      </div>
       <div class="q-alert uspech"><span class="znak" aria-hidden="true">+</span><span>Done</span></div>
     `);
     await page.addScriptTag({ path: path.join(__dirname, 'ikony.js') });
@@ -385,6 +510,19 @@ console.log('ikony: ' + CESTY.size + ' jmen v CESTY, ' + POUZITI.length +
       closeCzech: 'x', trash: 'trash-2', attach: 'paperclip', statusIsText: '+',
       statusHasSvg: false, rawControl: false
     });
+    const clearSearch = await page.evaluate(() => {
+      const button = document.querySelector('.q-hledani-clear');
+      return {
+        count: document.querySelectorAll('.q-hledani-clear').length,
+        icon: button?.querySelector(':scope > svg.ui-ikona')?.dataset.ikona || null,
+        rawGlyph: !!button && /^[x×]$/i.test(button.textContent.trim())
+      };
+    });
+    assert.equal(clearSearch.count, 1, 'Fixture must contain the shared clear search control');
+    assert.equal(clearSearch.icon, 'x', 'Clear search must use the local x SVG');
+    assert.equal(await page.getByRole('button', { name: 'Clear search', exact: true }).count(), 1,
+      'Clear search must keep its accessible name');
+    assert.equal(clearSearch.rawGlyph, false, 'Clear search must not retain a raw x glyph');
     await page.evaluate(() => {
       const close = document.createElement('button');
       close.className = 'q-hlas-zavri'; close.setAttribute('aria-label', 'Dismiss');

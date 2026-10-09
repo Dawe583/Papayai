@@ -299,7 +299,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // do 2. září jediné znamení: šedou větu "Promised, in 6 days"
       // třetím řádkem podřádku. Háček je stav vidět na první pohled
       // a kreslí se, ne prolne: 0,2 s na --snap. Třída done na .chk
-      // je stav "zvednuto", ne "hotovo", což říká i aria-label.
+      // je stav "zvednuto", ne "hotovo", což říká i viditelný text.
       //
       // STOJÍ UVNITŘ .akce, NE JAKO PŘÍMÝ POTOMEK ŘÁDKU, a je to
       // měřené rozhodnutí: knihovna.css:1333 má pravidlo
@@ -311,7 +311,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // nechytí a řádek stojí na téže hraně jako jeho sousedé.
       '<span class="akce">' +
       (slib
-        ? '<span class="chk done zvednuto" role="img" aria-label="Promised">' +
+        ? '<span class="chk done zvednuto" aria-hidden="true">' +
           '<i class="box"><svg class="hacek" viewBox="0 0 12 12" aria-hidden="true">' +
           '<path d="M2 6.5l2.8 2.8L10 3.5" pathLength="1"/></svg></i></span>'
         : '') +

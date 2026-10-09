@@ -146,9 +146,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function kresliGrafy(el, v) {
     var prijmy = D.rok().slice(-6);
+    var soucetPrijmu = prijmy.reduce(function (soucet, r) { return soucet + r.castka; }, 0);
     var max = Math.max.apply(null, [1].concat(prijmy.map(function (r) { return Math.abs(r.castka); })));
     var maPrijmy = prijmy.some(function (r) { return r.castka !== 0; });
-    seznam(q(el, 'prRevenueChart'), '<div class="pr-bars" role="img" aria-label="Paid income by month. Exact values below.">' +
+    seznam(q(el, 'prRevenueChart'), '<div class="pr-bars" role="img" aria-label="Paid income by month in CZK. Six-month total: ' +
+      esc(D.cislo(soucetPrijmu)) + ' CZK. Exact values below.">' +
       prijmy.map(function (r) {
         return '<div class="pr-bar-column"><div class="pr-bar-track"><i style="height:' +
           (Math.abs(r.castka) / max * 100).toFixed(2) + '%"' + (r.castka < 0 ? ' class="negative"' : '') +
@@ -159,13 +161,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       seznam(q(el, 'prForecastChart'), '<div class="pr-chart-empty"><svg class="pr-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 4 3 5-7M14 8h6v6"/></svg><p>Add your balance to see the forecast.</p><a class="pr-text-link" href="#nastaveni" data-go="nastaveni">Set balance</a></div>');
       return;
     }
+    var posledni = radky[radky.length - 1];
     var cisla = radky.map(function (r) { return r.zustatek; });
     var lo = Math.min.apply(null, [0].concat(cisla));
     var hi = Math.max.apply(null, [1].concat(cisla));
     function y(n) { return (100 - (n - lo) / (hi - lo) * 88).toFixed(2); }
     var body = cisla.map(function (n, i) { return (8 + i * 64) + ',' + y(n); });
     var zero = y(0);
-    seznam(q(el, 'prForecastChart'), '<svg class="pr-line-chart" viewBox="0 0 336 112" preserveAspectRatio="none" role="img" aria-label="Projected account balance for six months. Exact values below.">' +
+    seznam(q(el, 'prForecastChart'), '<svg class="pr-line-chart" viewBox="0 0 336 112" preserveAspectRatio="none" role="img" aria-label="Projected account balance for six months in CZK. Projected balance after six months: ' +
+      esc(D.cislo(posledni.zustatek)) + ' CZK. Exact values below.">' +
       '<path class="pr-chart-grid" d="M8 ' + zero + 'H328"/>' +
       '<path class="pr-chart-area" d="M8 ' + zero + ' L' + body.join(' L') + ' L328 ' + zero + 'Z"/>' +
       '<polyline class="pr-chart-line" pathLength="1" points="' + body.join(' ') + '"/>' +

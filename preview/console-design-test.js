@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { bezSite } = require('./sit');
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'));
 /* Zkušební databáze se vyrábí za běhu ve stránce, stejně jako stul.js
    a projdi.js: funkce vyrobData() se vyřízne ze zdroje projdi.js, aby
    dvě kopie osiva nesešly. Bez dat by měl širokoúzký průzkum popisků
@@ -123,11 +123,14 @@ fs.mkdirSync(out, { recursive: true });
           const dock = q('.dock .slots').getBoundingClientRect();
           const stage = q('.stage').getBoundingClientRect();
           const selected = q('.dock .slot[aria-current="page"]');
+          const command = q('.dock .bok-povel'), account = q('.dock .q-ucet-spoust');
           const s = getComputedStyle(selected), label = getComputedStyle(selected.querySelector('.nm'));
           const rows = [...document.querySelectorAll('.view.on .dock .slot')]
             .filter(el => el.getBoundingClientRect().height > 0);
           return { width: innerWidth, dockRight: dock.right, stageLeft: stage.left,
             rowHeights: rows.map(el => el.getBoundingClientRect().height),
+            commandHeight: command ? command.getBoundingClientRect().height : 0,
+            accountHeight: account ? account.getBoundingClientRect().height : 0,
             font: label.fontSize, lineHeight: label.lineHeight,
             focusTop: selected.getBoundingClientRect().top - dock.top,
             focusBottom: dock.bottom - selected.getBoundingClientRect().bottom,
@@ -141,6 +144,8 @@ fs.mkdirSync(out, { recursive: true });
         check(m.rowHeights.every(height => height >= 44), name + ': navigation hit targets must be >=44px');
         check(m.pageWidth <= width, name + ': no viewport-wide horizontal scroll');
         if (width >= 900) {
+          check(m.commandHeight >= 44, name + ': command hit target must be >=44px, got ' + m.commandHeight);
+          check(m.accountHeight >= 44, name + ': account hit target must be >=44px, got ' + m.accountHeight);
           check(m.focusTop >= 4 && m.focusBottom >= 4, name + ': rail must not clip active focus ring');
           check(Math.abs(m.stageLeft - m.dockRight - 12) <= 1, name + ': floating rail must keep its 12px glass inset before the workspace');
           check(m.font === '13px' && m.lineHeight === '20px', name + ': desktop navigation type must stay 13/20px');

@@ -98,7 +98,11 @@ const { chromium } = require('playwright');
       drop([new File(['pdf'], 'doc.pdf', {type:'application/pdf'})]);
       const first = { name:input.files[0].name,changes };
       drop([new File(['bad'], 'script.js', {type:'text/javascript'})]);
-      const reject = { changes, name:input.files[0].name, invalid:input.getAttribute('aria-invalid') };
+      const popis = h.querySelector('[data-nahrat-popis]');
+      const reject = {
+        changes, name:input.files[0].name, invalid:input.getAttribute('aria-invalid'),
+        role:popis.getAttribute('role'), live:popis.getAttribute('aria-live'), message:popis.textContent.trim()
+      };
       input.multiple = false;
       drop([new File(['a'],'one.pdf',{type:'application/pdf'}),new File(['b'],'two.pdf',{type:'application/pdf'})]);
       const multiple = { count:input.files.length,changes };
@@ -107,7 +111,10 @@ const { chromium } = require('playwright');
       return { first,reject,multiple,disabledName:input.files[0].name,changes };
     });
     assert.deepEqual(upload.first, {name:'doc.pdf',changes:1});
-    assert.deepEqual(upload.reject, {name:'doc.pdf',changes:1,invalid:'true'});
+    assert.deepEqual(upload.reject, {
+      name:'doc.pdf', changes:1, invalid:'true', role:'status', live:'polite',
+      message:'script.js: this file type is not accepted.'
+    }, 'Rejected files keep the accepted file and announce why the new file failed');
     assert.deepEqual(upload.multiple, {count:1,changes:1});
     assert.equal(upload.disabledName, 'doc.pdf');
     const swatches = page.locator('[data-barva]').first().locator('[role="radio"]');
@@ -120,6 +127,28 @@ const { chromium } = require('playwright');
     for (const width of [402,1440]) {
       await page.setViewportSize({width,height:900});
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      const tooltipOverlaps = await page.evaluate(() => [...document.querySelectorAll('.q-bublina.vpravo')].map(bubble => {
+        const button = bubble.closest('button[aria-label="More info"]');
+        const helper = button?.parentElement?.querySelector('.txt.dim');
+        const trigger = button?.getBoundingClientRect();
+        const a = bubble.getBoundingClientRect();
+        const b = helper?.getBoundingClientRect();
+        const style = helper ? getComputedStyle(helper) : null;
+        return {
+          skin: button?.closest('.panel')?.classList.contains('skin-noc') ? 'night' : 'day',
+          hasHelper: Boolean(helper),
+          helperVisible: Boolean(b && b.width > 0 && b.height > 0 && style.display !== 'none' && style.visibility === 'visible' && Number(style.opacity) > 0),
+          helperBelow: Boolean(trigger && b && b.top >= trigger.bottom),
+          intersects: Boolean(b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)
+        };
+      }));
+      assert.equal(tooltipOverlaps.length, 2, 'TooltipVariants displays one example in each skin');
+      assert.deepEqual(tooltipOverlaps.map(x => x.skin).sort(), ['day','night']);
+      assert.ok(tooltipOverlaps.every(x => x.hasHelper && x.helperVisible), 'Tooltip helper copy remains visible');
+      assert.ok(tooltipOverlaps.every(x => x.helperBelow),
+        'Tooltip helper copy remains below the trigger at width ' + width + ': ' + JSON.stringify(tooltipOverlaps));
+      assert.ok(tooltipOverlaps.every(x => !x.intersects),
+        'Focus tooltip covers helper copy at width ' + width + ': ' + JSON.stringify(tooltipOverlaps));
     }
 
     // TUŠ NA AKCENTOVÉ VÝPLNI NESMÍ BYT NATVRDO BÍLÁ. D60 má v noci

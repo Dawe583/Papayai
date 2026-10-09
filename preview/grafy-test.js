@@ -48,6 +48,25 @@ const RADAR = modul('moduly/90-radar.js');
 const OBCHOD = modul('moduly/40-obchod.js');
 const KALENDAR = modul('moduly/65-kalendar.js');
 const GRAF = modul('moduly/05-graf.js');
+const CLIENT_PROFILE_FIXTURE = { osy: ['Revenue', 'On time', 'Jobs', 'Age', 'Warmth'], hodnoty: [80, 70, 50, 20, 90] };
+let clientRadarCall = null;
+const CLIENT_RADAR_OWNER = volby(OBCHOD, ['p', 'pavucinaProfilu'], {
+  D: { profilKlienta: () => CLIENT_PROFILE_FIXTURE },
+  kresba: (host, name, data, options) => {
+    clientRadarCall = { name, data, options };
+    return true;
+  }
+});
+CLIENT_RADAR_OWNER.pavucinaProfilu({ querySelector: () => ({}) }, { id: 'fixture' });
+assert.equal(clientRadarCall.name, 'pavucina');
+assert.deepEqual(Array.from(clientRadarCall.data.osy), CLIENT_PROFILE_FIXTURE.osy);
+assert.deepEqual(Array.from(clientRadarCall.data.rady[0].hodnoty), CLIENT_PROFILE_FIXTURE.hodnoty);
+assert.equal(clientRadarCall.options.popis, 'Client profile');
+assert.equal(clientRadarCall.options.souhrn,
+  'Scores range from 0 to 100. Higher scores indicate more of each measure.');
+assert.deepEqual(JSON.parse(JSON.stringify(clientRadarCall.options.tabulka)),
+  CLIENT_PROFILE_FIXTURE.osy.map((popis, i) => ({ popis, hodnota: CLIENT_PROFILE_FIXTURE.hodnoty[i] })));
+assert.equal(clientRadarCall.options.nadpisTabulky, 'Client profile scores (0 to 100)');
 const SEO_JISKRA = volby(RADAR, ['seoJiskraVolby'], { D: DATA }).seoJiskraVolby;
 const SEO_RADEK = volby(RADAR, ['seoRadekSlova'],
   { esc: ESC, D: DATA, SEO_ZAMERY: konstanta(RADAR, 'SEO_ZAMERY') }).seoRadekSlova;
@@ -236,15 +255,18 @@ const OBCHOD_V_OKNE = '(function(){\n'
       const h = document.createElement('div'); h.id = 'stage-bars'; h.style.width = '320px'; document.body.appendChild(h);
       Etalon.kresby.trychtyr(h, { faze: [
         { jmeno: 'First', hodnota: 10 }, { jmeno: 'Larger', hodnota: 40 }, { jmeno: 'Zero', hodnota: 0 }
-      ] }, { sirka: 300, popis: 'Stage amounts' });
+      ] }, { sirka: 300, popis: 'Stage amounts', souhrn: 'Values compare amounts across stages.' });
       return { widths: [...h.querySelectorAll('.faze-hmota')].map(e => +e.getAttribute('width')),
         labels: [...h.querySelectorAll('.faze-hodnota')].map(e => e.textContent),
+        accessibleName: h.querySelector('svg')?.getAttribute('aria-label'),
         targets: h.querySelectorAll('.cil').length };
     });
     assert.equal(stages.widths[1] / stages.widths[0], 4, 'Later larger stage must not be clipped to first-stage size');
     assert.equal(stages.widths[2], 0, 'Zero stage has no filled value');
     assert.deepEqual(stages.labels, ['10', '40', '0']);
     assert.equal(stages.targets, 3);
+    assert.equal(stages.accessibleName, 'Stage amounts. Values compare amounts across stages.',
+      'K2 charts must preserve the supplied summary in their accessible description');
     await page.locator('#stage-bars').scrollIntoViewIfNeeded();
     await page.waitForTimeout(100);
     const stageTarget = await page.locator('#stage-bars .cil').nth(1).boundingBox();

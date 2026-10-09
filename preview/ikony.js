@@ -8,11 +8,11 @@
    tenhle soubor je behova vrstva, ktera geometrii sjednoti dodatecne
    a modulum nabizi hotove znacky pres window.Etalon.ikony.svg.
 
-   ODKUD JSOU CESTY. Balicek lucide-static 1.47.0 z npm (ISC licence),
-   stazeny pres npm pack do scratchpadu a tam rozbaleny; do repozitare
-   z nej nelezi ani jeden soubor. Cesty jsou opsane znak po znaku ze
-   s/lucide/package/icons/*.svg vcetne licence v hlavicce kazdeho
-   souboru. Kopirovat se smi jen Lucide (ISC), Apple SF Symbols nikdy.
+   ODKUD JSOU CESTY. Balicky lucide-static 1.47.0 a 1.48.0 z npm (ISC),
+   stazene pres npm pack do scratchpadu; do repozitare z nich nelezi
+   zadny soubor. Cesty jsou opsane znak po znaku ze s/lucide/package/
+   icons/*.svg vcetne licence v hlavicce kazdeho souboru. Kopirovat se
+   smi jen Lucide (ISC), Apple SF Symbols nikdy.
 
    GEOMETRIE. Mrizka 24, tah 2, kulaté konce i spoje, bez vyplne. Sjednot
    nastavuje tah primo na prvek (el.style), protoze ho jinak prebije
@@ -47,15 +47,22 @@ window.Etalon = window.Etalon || {};
 
      Tech trinact set jmen se nesmazalo, protoze kresba detailu
      klienta si cestu pise primo do markupu a je s CESTY shodna
-     bajt po bajtu. Zbytek, arrow-right, bell, calendar, check,
-     chevron-down, chevron-left, chevron-right, command, download,
-     info, search, settings a sliders-horizontal, se smazal: nikdo je
-     nekreslil, nikdo je nepojmenoval a vysly jen jako bytes v
-     sestaveni. Zda se nektery z nich vrati, rozhodne pouziti, ne
-     predem vypisany slovnik. */
+     bajt po bajtu. K 2. rijna 2026 byly nepouzivane arrow-right, bell,
+     calendar, command, download, info, settings a sliders-horizontal z CESTY
+     smazane. 9. rijna 2026 se arrow-right, calendar a info vratily v knihovne.
+     Knihovna byla 9. rijna 2026 sjednocena s D60: 89 pojmenovanych glyphu
+     ve 23 rodinach; dve animovane fajfky prevodu zustaly vlastnimi stavy.
+     Cesty jsou z lucide-static 1.48.0 (ISC), brana porovnava byte po bytu. */
   var CESTY = {
     minus: '<path d="M5 12h14"/>',
+    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+    'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>' +
+      '<path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    menu: '<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     'trash-2': '<path d="M10 11v6"/><path d="M14 11v6"/>' +
       '<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>' +
@@ -109,7 +116,40 @@ window.Etalon = window.Etalon || {};
     'file-text': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>' +
       '<path d="M14 2v6h6M8 13h8M8 17h8"/>',
     database: '<ellipse cx="12" cy="5" rx="9" ry="3"/>' +
-      '<path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>'
+      '<path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>',
+    /* Knihovna sjednocuje 23 glyphu ve 15 rodinach, zmerenych 9. rijna 2026.
+       Cesty jsou opsane z lucide-static 1.48.0 (ISC); dve animovane fajfky
+       prevodu zustavaji vlastnimi stavovymi znackami kvuli pathLength. */
+    'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    circle: '<circle cx="12" cy="12" r="10"/>',
+    'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+    bold: '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>',
+    italic: '<line x1="19" x2="10" y1="4" y2="4"/>' +
+      '<line x1="14" x2="5" y1="20" y2="20"/>' +
+      '<line x1="15" x2="9" y1="4" y2="20"/>',
+    underline: '<path d="M6 4v6a6 6 0 0 0 12 0V4"/>' +
+      '<line x1="4" x2="20" y1="20" y2="20"/>',
+    strikethrough: '<path d="M16 4H9a3 3 0 0 0-2.83 4"/>' +
+      '<path d="M14 12a4 4 0 0 1 0 8H6"/>' +
+      '<line x1="4" x2="20" y1="12" y2="12"/>',
+    list: '<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/>' +
+      '<path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
+    'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/>' +
+      '<rect width="7" height="7" x="14" y="3" rx="1"/>' +
+      '<rect width="7" height="7" x="14" y="14" rx="1"/>' +
+      '<rect width="7" height="7" x="3" y="14" rx="1"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/>' +
+      '<path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/>' +
+      '<path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/>' +
+      '<path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/>' +
+      '<path d="m19.07 4.93-1.41 1.41"/>',
+    upload: '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/>' +
+      '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>' +
+      '<path d="M16 3.128a4 4 0 0 1 0 7.744"/>' +
+      '<path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/>' +
+      '<path d="M12 8h.01"/>'
   };
 
   /* data-krok nese dve ruzne veci: u .q-cislo je to velikost kroku cisla
@@ -121,7 +161,7 @@ window.Etalon = window.Etalon || {};
   var VYBER = [
     '[data-cislo-menis]', '[data-cislo-vic]',
     '[data-krok="-1"]:not(.q-cislo)', '[data-krok="1"]:not(.q-cislo)',
-    '.q-hlas-zavri', '.q-chip .smaz',
+    '.q-hlas-zavri', '.q-chip .smaz', 'button.q-hledani-clear',
     'button[aria-label="Close"]', 'button[aria-label="Dismiss"]',
     'button[aria-label="Zavřít"]',
     '.q-psaci-pole-sponka > span[aria-hidden="true"]',
@@ -147,7 +187,7 @@ window.Etalon = window.Etalon || {};
     if (el.matches('[data-cislo-vic],[data-krok="1"]:not(.q-cislo)')) return 'plus';
     if (el.matches('button[aria-label="Delete expense"]')) return 'trash-2';
     if (el.matches('.q-psaci-pole-sponka > span')) return 'paperclip';
-    if (el.matches('.q-hlas-zavri,.q-chip .smaz')) return 'x';
+    if (el.matches('.q-hlas-zavri,.q-chip .smaz,button.q-hledani-clear')) return 'x';
     if (el.matches('button[aria-label="Close"],button[aria-label="Dismiss"],button[aria-label="Zavřít"]') &&
         /^[x×]$/i.test(el.textContent.trim())) return 'x';
     return null;

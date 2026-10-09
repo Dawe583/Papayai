@@ -2101,9 +2101,11 @@ body:is(.skin-den,.skin-noc).skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+/* 44x44 je celý dotykový cíl uvnitř pruhu; overflow:hidden by jinak
+   ořízl pseudo-prvek na obou koncích. Viditelný úchyt zůstává 4x24. */
 .q-okno-pruh {
   position: relative;
-  height: 40px;
+  height: 44px;
   border-radius: var(--r-s);
   background: var(--plocha-2);
   overflow: hidden;
@@ -2123,27 +2125,32 @@ body:is(.skin-den,.skin-noc).skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10);
 }
 .q-okno-uchyt {
   position: absolute;
-  top: 8px;
-  width: 4px;
-  height: 24px;
+  top: 0;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 2px;
-  background: var(--graf-ukazatel);
+  border-radius: var(--r-s);
+  background: transparent;
+  box-shadow: none;
   cursor: ew-resize;
   touch-action: none;
 }
-.q-okno-uchyt[data-kraj="od"] { left: -2px; }
-.q-okno-uchyt[data-kraj="do"] { right: -2px; }
+.q-okno-uchyt[data-kraj="od"] { left: 0; }
+.q-okno-uchyt[data-kraj="do"] { right: 0; }
 .q-okno-uchyt::before {
   content: "";
   position: absolute;
-  left: 50%;
+  left: 0;
   top: 50%;
-  width: 44px;
-  height: 44px;
-  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 24px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: var(--graf-ukazatel);
+  pointer-events: none;
 }
+.q-okno-uchyt[data-kraj="do"]::before { left: auto; right: 0; }
 
 /* ============================================================
    KOSTRA GRAFU (kresby.js kostraGrafu, hotovo)
@@ -2583,11 +2590,11 @@ body:is(.skin-den,.skin-noc) .q-slunce-stred:not(:disabled) {
   box-shadow: var(--sk-2) !important;
 }
 body:is(.skin-den,.skin-noc) .q-slunce-stred:not(:disabled):active { box-shadow: var(--sk-s) !important; }
-body:is(.skin-den,.skin-noc) .q-okno-uchyt {
+body:is(.skin-den,.skin-noc) .q-okno-uchyt::before {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
-body:is(.skin-den,.skin-noc) .q-okno-uchyt:active { box-shadow: var(--sk-s) !important; }
+body:is(.skin-den,.skin-noc) .q-okno-uchyt:active::before { box-shadow: var(--sk-s) !important; }
 body:is(.skin-den,.skin-noc) .graf-pilulka { box-shadow: var(--sk-1) !important; }
 /* BUBLINA NAD DATOVÝM BODEM. Pravidlo s `--sk-3` tady stálo kvůli
    nálezu N12 (bublina 122 na 46 bodů ležela na bílé kartě bez hrany,

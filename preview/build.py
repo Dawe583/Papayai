@@ -444,7 +444,7 @@ def slot(kam, jmeno, ikona, aktivni, prochozi):
         aria = ""
     return (
         '<button%s class="%s"%s>'
-        '<svg width="20" height="20" viewBox="0 0 24 24">%s</svg>'
+        '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">%s</svg>'
         '<span class="nm">%s</span></button>' % (atr, tridy, aria, ikona, jmeno)
     )
 

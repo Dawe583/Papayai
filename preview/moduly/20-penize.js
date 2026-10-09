@@ -1792,6 +1792,7 @@ window.Etalon = window.Etalon || {};
     // krok mezi měsíci zůstává týž, mění se počet, takže se kresba
     // nezvětší ani nezmenší (shoda.js měří šířku na bod).
     var vsechny = mesice;
+    var soucetRoka = vsechny.reduce(function (a, m) { return a + m.castka; }, 0);
     if (rokOkno) mesice = mesice.slice(rokOkno[0], rokOkno[1] + 1);
     if (!mesice.length) mesice = vsechny;
 
@@ -1846,23 +1847,33 @@ window.Etalon = window.Etalon || {};
       // a plocha odtoku pod nimi: tři veličiny, které spolu mluví.
       // Odtok je stejný každý měsíc, takže je z něj vodorovná plocha,
       // a měsíc, jehož sloupec je pod ní, byl ztrátový.
-      k2.slozena(host, {
-        mesice: mesice.map(function (m, i) {
-          return {
-            jmeno: D.MESICE_3[m.mesic.getMonth()],
-            prijem: m.castka,
-            prumer: klouzavy(mesice, i),
-            odtok: od.celkem
-          };
-        })
-      }, {
+      var rada = mesice.map(function (m, i) {
+        return {
+          jmeno: D.MESICE_3[m.mesic.getMonth()],
+          prijem: m.castka,
+          prumer: klouzavy(mesice, i),
+          odtok: od.celkem
+        };
+      });
+      var tabulka = [];
+      rada.forEach(function (m, i) {
+        var mesic = mesice[i];
+        var obdobi = mesic.nazev + ' ' + mesic.mesic.getFullYear();
+        tabulka.push([obdobi + ' income', D.cislo(m.prijem) + ' Kč']);
+        tabulka.push([obdobi + ' rolling average', D.cislo(m.prumer) + ' Kč']);
+        tabulka.push([obdobi + ' monthly burn', D.cislo(m.odtok) + ' Kč']);
+      });
+      k2.slozena(host, { mesice: rada }, {
         vyska: 300,
         jmena: { prijem: 'Income', prumer: 'Rolling average', odtok: 'Burn' },
         format: function (x) { return kc(x); },
-        popis: 'Twelve months back, income in bars, rolling three month ' +
-          'average as a line, burn of ' + kc(od.celkem) + ' a month as an area',
-        jednotka: 'Kc',
+        popis: 'Paid income by month',
+        souhrn: 'Twelve-month paid income: ' + D.cislo(soucetRoka) +
+          ' CZK. Monthly burn: ' + D.cislo(od.celkem) + ' CZK',
+        jednotka: 'CZK',
         obdobi: 'twelve months',
+        tabulka: tabulka,
+        nadpisTabulky: 'Exact values',
         prazdno: 'Nothing to show yet'
       });
       zamkniKresbu(host);
@@ -1923,7 +1934,8 @@ window.Etalon = window.Etalon || {};
     var k2 = K2();
     if (!k2 || !k2.tok) return;
     var rok = D.dnes().getFullYear();
-    var uzly = {}, stuhy = [];
+    var uzly = {}, stuhy = [], soucet = 0, pocetPlateb = 0;
+    var trasy = {}, radky = [];
     function uzel(id, jmeno, sloupec, stav) {
       if (!uzly[id]) uzly[id] = { id: id, jmeno: jmeno, sloupec: sloupec, stav: stav || '' };
     }
@@ -1938,6 +1950,15 @@ window.Etalon = window.Etalon || {};
         : (p.cislo ? 'Invoice ' + p.cislo : 'Payment');
       var stav = p.zaplaceno ? 'Paid'
         : (D.zDne(p.splatnost) < D.dnes() ? 'Overdue' : 'To invoice');
+      var trasa = [klient, prace, stav];
+      var klicTrasy = '$' + JSON.stringify(trasa);
+      pocetPlateb++;
+      soucet += p.castka;
+      if (!Object.prototype.hasOwnProperty.call(trasy, klicTrasy)) {
+        trasy[klicTrasy] = radky.length;
+        radky.push([trasa.join(' to '), 0]);
+      }
+      radky[trasy[klicTrasy]][1] += p.castka;
       uzel('k:' + klient, klient, 0);
       uzel('z:' + klient + ':' + prace, prace, 1);
       uzel('s:' + stav, stav, 2,
@@ -1951,7 +1972,12 @@ window.Etalon = window.Etalon || {};
     k2.tok(host, { uzly: seznam, stuhy: stuhy }, {
       sirka: 240, vyska: 160,
       format: function (x) { return kc(x); },
-      popis: 'Where the money went this year, by client, job and state',
+      popis: 'Cash flow from client to job to payment status',
+      souhrn: pocetPlateb + ' payments total ' + D.cislo(soucet) + ' CZK',
+      jednotka: 'CZK',
+      obdobi: 'current year',
+      tabulka: radky.map(function (r) { return [r[0], D.cislo(r[1]) + ' CZK']; }),
+      nadpisTabulky: 'Payment routes',
       prazdno: 'Nothing to trace yet'
     });
     zamkniKresbu(host);
@@ -2759,6 +2785,10 @@ window.Etalon = window.Etalon || {};
     });
 
     kresliFakturu(el);
+    // Plachta vzniká až po navesit() obrazovky; bez dalšího průchodu
+    // zůstaly 2 rodiny Kokonut UI bez posluchačů a Share se neotevřel.
+    var ko = KO();
+    if (ko && ko.navesit) ko.navesit(el);
   }
 
   /** Vývoz podkladu ven z appky. Kopie jde do schránky, PDF a tisk
@@ -3061,6 +3091,22 @@ window.Etalon = window.Etalon || {};
     var ozn = pole.closest ? pole.closest('.q-pole') : null;
     var napoveda = null;
 
+    function upravPopisy(id, pridat) {
+      var ids = (pole.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+      if (pridat && ids.indexOf(id) < 0) ids.push(id);
+      else if (!pridat) ids = ids.filter(function (x) { return x !== id; });
+      if (ids.length) pole.setAttribute('aria-describedby', ids.join(' '));
+      else pole.removeAttribute('aria-describedby');
+    }
+
+    function idNapovedy() {
+      var zaklad = (pole.id || 'q-pole-' + (pole.getAttribute('data-pole') || 'castka')) + '-chyba';
+      var id = zaklad;
+      var poradi = 2;
+      while (document.getElementById(id)) id = zaklad + '-' + poradi++;
+      return id;
+    }
+
     function zkontroluj() {
       var spatne = !castkaZnese(pole.value);
       // Za platné hodnoty je atribut mazán, ne psán na "false": pole pak
@@ -3074,14 +3120,20 @@ window.Etalon = window.Etalon || {};
       if (!ozn) return;
       ozn.classList.toggle('chyba', spatne);
       if (!spatne) {
-        if (napoveda) { ozn.removeChild(napoveda); napoveda = null; }
+        if (napoveda) {
+          upravPopisy(napoveda.id, false);
+          ozn.removeChild(napoveda);
+          napoveda = null;
+        }
         return;
       }
       if (napoveda) { napoveda.textContent = CASTKA_VETA; return; }
       napoveda = document.createElement('div');
+      napoveda.id = idNapovedy();
       napoveda.className = 'q-pole-napoveda';
       napoveda.textContent = CASTKA_VETA;
       ozn.appendChild(napoveda);
+      upravPopisy(napoveda.id, true);
     }
 
     zkontroluj();

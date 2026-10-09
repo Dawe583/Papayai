@@ -615,7 +615,7 @@ function radekSchuzky(u) {
     where it gets checked off. */
 function radekUkoluDne(u) {
   return '<div class="q-polozka"><button class="q-zatrzitko" type="button"' +
-    ' role="checkbox" aria-checked="false" aria-label="Done"' +
+    ' role="checkbox" aria-checked="false" aria-label="' + esc(u.nadpis) + '"' +
     ' data-akce="splnUkol" data-id="' + esc(u.id) + '"><i class="znak"></i></button>' +
     '<span class="telo">' +
     '<span class="nazev">' + esc(u.nadpis) + '</span>' +

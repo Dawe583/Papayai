@@ -2080,7 +2080,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // popisek končí 30 bodů uvnitř. Výška zůstává 120, takže se
       // pětiúhelník nedeformuje; číslo je stejné na telefonu i na
       // stole, protože jde z volby, ne z obalu.
-      sirka: 240, vyska: 120, legenda: false
+      sirka: 240, vyska: 120, legenda: false,
+      popis: 'Client profile',
+      souhrn: 'Scores range from 0 to 100. Higher scores indicate more of each measure.',
+      tabulka: pr.osy.map(function (osa, i) {
+        return { popis: osa, hodnota: pr.hodnoty[i] };
+      }),
+      nadpisTabulky: 'Client profile scores (0 to 100)'
     });
     host.hidden = !ok;
   }
@@ -3014,7 +3020,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<div class="q-polozka klik slib q-svih-obsah' + (s.splneno ? ' hotovo' : '') +
       '" data-akce="splnit" data-id="' + esc(s.id) + '">' +
       '<button class="q-zatrzitko" type="button" role="checkbox" aria-checked="' +
-      (s.splneno ? 'true' : 'false') + '" aria-label="Done" data-napoveda="' +
+      (s.splneno ? 'true' : 'false') + '" aria-label="' +
+      esc(veta(s.text) || 'Promise') + '" data-napoveda="' +
       (s.splneno ? 'Back to pending' : 'Mark it done') + '"' +
       ' data-akce="splnit" data-id="' + esc(s.id) + '"><i class="znak"></i></button>' +
       '<span class="telo">' +

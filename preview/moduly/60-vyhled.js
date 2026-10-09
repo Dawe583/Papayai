@@ -734,6 +734,7 @@ window.Etalon = window.Etalon || {};
     var soucty = TRYCHTYR_FAZE.map(function (f) {
       return { jmeno: f.jmeno, vaha: f.vaha, hodnota: 0, kusu: 0 };
     });
+    var celkem = 0;
     v.pipeline.forEach(function (x) {
       var vaha = (typeof x.vaha === 'number') ? x.vaha : 1;
       // Nejbližší tarif váhy. Vlastní váha nabídky (konverze() ji měří
@@ -744,7 +745,9 @@ window.Etalon = window.Etalon || {};
         var r = Math.abs(f.vaha - vaha);
         if (r < rozdil) { rozdil = r; nej = i; }
       });
-      soucty[nej].hodnota += x.castka || 0;
+      var castka = x.castka || 0;
+      celkem += castka;
+      soucty[nej].hodnota += castka;
       soucty[nej].kusu++;
     });
     var faze = soucty.filter(function (f) { return f.hodnota > 0; }).map(function (f) {
@@ -757,14 +760,14 @@ window.Etalon = window.Etalon || {};
     /* V KLÍČI JE I ŠÍŘKA DRÁHY, 2. září, opravář dráhy obchod.
        Trychtýř je roztažitelná kresba (kresby.js, rozmer s volbou
        roztazitelna, základ 240): v dráze 370 na telefonu nakreslí
-       svg široké 370, v dráze 733,3 na stole 733. Klíč nesl jenom
-       jména a částky fází, takže po změně šířky okna zůstalo svg
-       nakreslené na staré dráze; táž vada, jakou brána mezer změřila
-       u budíku DPH na Kase (svg 370 v kartě 322,7 na 1440, karta
-       přetékala o 7 bodů). Se šířkou v klíči se trychtýř po změně
-       dráhy překreslí a jinak se nepřekresluje: dojezd 12 pásů
+       svg široké 370, v dráze 733,3 na stole 733. Klíč nese jména,
+       částky i popisy fází: při 12 položkách a 4 aktivních fázích se
+       může počet položek fáze změnit bez změny částky a tabulka se
+       přesto musí obnovit. Se šířkou v klíči se trychtýř po změně
+       dráhy překreslí; jinak se nepřekresluje a dojezd 12 pásů
        zůstává stejně vzácný jako dřív. */
-    var klic = faze.map(function (f) { return f.jmeno + f.hodnota; }).join('|') +
+    var klic = v.pipeline.length + '|' + celkem + '|' + faze.length + '|' +
+      faze.map(function (f) { return f.jmeno + f.hodnota + f.popis; }).join('|') +
       '|' + Math.round(host.clientWidth);
     // PRÁZDNÝ STAV JE HLAVNÍ STAV (vlna 18, D3). Bez fází se plát schová
     // celý, ne jen vyprázdní: hostitel je .sk-plat a v kůži Surface
@@ -782,7 +785,15 @@ window.Etalon = window.Etalon || {};
     K2.trychtyr(host, { faze: faze }, {
       sirka: 240, vyska: 96,
       format: function (x) { return kc(x); },
-      popis: 'Pipeline by phase weight, raw amounts',
+      popis: 'Pipeline value by phase and estimated weight',
+      souhrn: 'Pipeline has ' + v.pipeline.length + ' items totaling ' + cislo(celkem) +
+        ' CZK across ' + faze.length + ' phases',
+      jednotka: 'CZK',
+      obdobi: 'current pipeline',
+      tabulka: faze.map(function (f) {
+        return { popis: f.jmeno + ', ' + f.popis, hodnota: cislo(f.hodnota) + ' CZK' };
+      }),
+      nadpisTabulky: 'Exact phase values',
       prazdno: 'Nothing in the pipeline yet'
     });
     host.setAttribute('data-kresba-hotovo', '1');

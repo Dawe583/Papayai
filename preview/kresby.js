@@ -126,9 +126,10 @@
     if (!g || !host) return svg;
     var v = volby || {};
     try {
-      if (typeof g.popis === 'function' && (v.popis || v.jednotka || v.obdobi || v.cerstvost)) {
+      if (typeof g.popis === 'function' && (v.popis || v.souhrn || v.jednotka || v.obdobi || v.cerstvost)) {
         g.popis(svg || host, {
           titulek: v.popis || (svg ? svg.getAttribute('aria-label') : null),
+          souhrn: v.souhrn,
           jednotka: v.jednotka,
           mena: v.mena,
           obdobi: v.obdobi,
@@ -2152,8 +2153,8 @@
 
     [uchytL, uchytP].forEach(function (u) {
       u.addEventListener('pointerdown', function (e) {
-        // Ukazatel se ZAJME: pruh je vysoký 40 bodů a prst po něm jede
-        // vodorovně, takže by jinak výběr skončil hned, jak vyjede ven
+        // Ukazatel se ZAJME: pruh je vysoký 44 bodů a celý 44x44 cíl
+        // úchytu se vejde dovnitř, takže prst dál jede i mimo jeho střed
         // (táž oprava jako u bubliny v kresba.js).
         try { u.setPointerCapture(e.pointerId); } catch (chyba) { /* bez zajetí */ }
         e.preventDefault();
