@@ -4877,6 +4877,14 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
 .q-cislo:is(:focus-within, .je-zaostreno) { border-color: var(--akcent); box-shadow: 0 0 0 1px var(--akcent); }
 .q-cislo button {
   width: 44px; min-height: 44px; display: grid; place-items: center;
+  /* TLAČÍTKO SE NESMRŠŤUJE. `width` je u flex položky zároveň základ
+     rozvržení a `flex-shrink` je defaultně 1, takže ve sloupci, kde
+     `.q-cislo` měří 147 bodů, se minus i plus smršťily z 44 na 25.
+     Brána `hit` to vypsala na Nové zakázce jako dvě ovládání 25x48 pod
+     minimem 28. `flex: none` drží cíčel 44 a pole mezi nimi si vezme
+     zbytek; změřeno 9. října 2026 na sestaveném index.html, 402,
+     obě kůže. */
+  flex: none;
   font-size: var(--t4); color: var(--ink-2);
   transition: background-color 0.15s var(--ease-out), transform 0.1s var(--ease-out);
   /* Tlačítko minus a plus u čísla je součástí rámečku, ne tlačítko
