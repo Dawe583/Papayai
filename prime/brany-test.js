@@ -116,7 +116,10 @@ test('missing unselected child does not prevent a scoped run', () => {
   assert.match(r.output, /[Dd]ílčí|[Ss]ubset/);
 });
 test('unknown gate fails with 64 without running children', () => {
-  const r = run(['not-a-gate']); assert.equal(r.code, 64); assert.equal(r.calls.length, 0);
+  // Klic musi opravdu chybet v manifestu; drive existujici brany by test necekal 64.
+  const r = run(['brana-co-neni-v-manifestu']);
+  assert.equal(r.code, 64); assert.equal(r.calls.length, 0);
+  assert.match(r.output, /brana-co-neni-v-manifestu/);
 });
 test('subset follows manifest order and deduplicates requests', () => {
   const r = run(['check', 'build', 'check']);
