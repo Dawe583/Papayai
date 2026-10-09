@@ -79,13 +79,15 @@ fs.mkdirSync(out, { recursive: true });
       stage.querySelectorAll('*').forEach(el => {
         const st = getComputedStyle(el);
         if (st.display === 'none' || st.visibility === 'hidden') return;
-        /* Vizuální měření nesmí počítat přístupný popisek, který je
-           záměrně vykreslený mimo obraz jako 1x1 px. Jméno ovládání
-           kontroluje samostatná role brána; jeho technické oříznutí
-           není oříznutí textu, který vidí člověk. Změřeno 6. října
-           2026: staré pravidlo hlásilo tento jediný popisek 20krát
-           přes běžné šířky, oba vzhledy i zvětšení na 200 %. */
-        if (el.classList.contains('sr-only')) return;
+        /* Vizuální měření nesmí počítat text schovaný jen pro čtečku.
+           Dnes je to 1 px s clip rect(0,0,0,0) u `.sr-only` a
+           clip-path inset(50 %) u živého pásu grafu `.graf-hlas`.
+           Změřeno 6. října 2026: staré pravidlo hlásilo tento jediný
+           popisek 20krát přes běžné šířky, oba vzhledy i zvětšení na
+           200 %. Jméno ovládání kontroluje samostatná role brána;
+           technické oříznutí není oříznutí textu, který vidí člověk. */
+        const schovany = (st.clip || '').replace(/\s+/g, '');
+        if (schovany === 'rect(0px,0px,0px,0px)' || (st.clipPath || '').startsWith('inset(50%')) return;
         const box = el.getBoundingClientRect();
         if (!box.width || !box.height) return;
         const maText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
