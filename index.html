@@ -15558,8 +15558,8 @@ body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on,
 body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on .nm,
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p[aria-current="page"] .nm { font-weight:650; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
-body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage { padding:28px max(var(--okraj),calc((100% - var(--sloupec)) / 2)) 32px !important; height:100dvh; scroll-padding-block:28px 32px; }
-body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:max(var(--okraj),calc((100% - var(--sloupec)) / 2)) !important; scrollbar-gutter:stable both-edges; }
+body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage { padding:28px max(var(--okraj),calc((100% - var(--ui-sidebar) - var(--sloupec)) / 2)) 32px !important; height:100dvh; scroll-padding-block:28px 32px; }
+body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:max(var(--okraj),calc((100% - var(--ui-sidebar) - var(--sloupec)) / 2)) !important; scrollbar-gutter:stable both-edges; }
   body.app:is(.skin-den,.skin-noc) .view > .screen:not(:has(> .dock)) > .stage { padding:60px max(28px,calc((100% - 640px)/2)) !important; }
   body.app:is(.skin-den,.skin-noc) .view > .screen.s-knihovna:not(:has(> .dock)) > .stage { padding-inline:max(40px,calc((100% - 1280px)/2)) !important; }
 .console-layout { grid-template-columns:minmax(0,1fr) minmax(340px, .36fr); gap:28px; max-width:1800px; margin:auto; }
@@ -15623,8 +15623,6 @@ body {
   --chart-track: color-mix(in srgb,var(--chart-ink) 14%,transparent);
   --chart-series-3: color-mix(in srgb,var(--chart-ink) 48%,transparent);
   --chart-series-4: color-mix(in srgb,var(--chart-ink) 30%,transparent);
-  --chart-line-3: color-mix(in srgb,var(--chart-ink) 55%,transparent);
-  --chart-line-4: var(--chart-label);
   --chart-density-0: color-mix(in srgb,var(--chart-ink) 7%,transparent);
   --chart-density-1: color-mix(in srgb,var(--chart-ink) 24%,transparent);
   --chart-density-2: color-mix(in srgb,var(--chart-ink) 46%,transparent);
@@ -15640,8 +15638,6 @@ body.skin-noc {
 --chart-series-2: var(--chart-ink);
   --chart-series-3: color-mix(in srgb,var(--neu-akcent) 45%,var(--neu-ink-2));
   --chart-series-4: color-mix(in srgb,var(--chart-ink) 30%,transparent);
-  --chart-line-3: var(--chart-series-3);
-  --chart-line-4: var(--chart-label);
   --chart-float: 0 18px 40px rgb(0 0 0 / 42%);
 }
 body:is(.plochy,.skin-den,.skin-noc) :is(.graf-host,.graf,.kresba,.bars,.spark,.mrizka.pevna,.graf-legenda,.graf-bublina,.graf-pilulka) {
@@ -15704,11 +15700,9 @@ body:is(.plochy,.skin-den,.skin-noc) .graf-host > .kresba :is(.zaklad,.nula,.odd
 body:is(.plochy,.skin-den,.skin-noc) .kresba .cara { stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
 body .kresba .r0.cara { stroke:var(--chart-primary); }
 body .kresba .r1.cara { stroke: var(--chart-series-2); }
-body .kresba .r2.cara { stroke: var(--chart-line-3); }
-body .kresba .r3.cara { stroke: var(--chart-line-4); }
+body .kresba .r2.cara { stroke: var(--chart-series-3); }
+body .kresba .r3.cara { stroke: var(--chart-series-4); }
 body:is(.plochy,.skin-den,.skin-noc) .kresba path.cara[pathLength="1"]:is(.r1,.carkovana,.zaporny) { stroke-dasharray: .02 .014; stroke-dashoffset: 0; }
-body:is(.plochy,.skin-den,.skin-noc) .kresba path.cara[pathLength="1"].r2:not(.carkovana):not(.zaporny) { stroke-dasharray: .004 .014; stroke-dashoffset: 0; }
-body:is(.plochy,.skin-den,.skin-noc) .kresba path.cara[pathLength="1"].r3:not(.carkovana):not(.zaporny) { stroke-dasharray: .02 .01 .004 .01; stroke-dashoffset: 0; }
 body .graf-instrument .kresba .data { mask: none; }
 body .graf-instrument .kresba .vzorek,
 body .graf-instrument .kresba .vzorek-halo { opacity:0; pointer-events:none; }
@@ -15743,8 +15737,6 @@ body .graf-legenda .hodnota { font-weight: 600; }
 body .graf-legenda .pruh { height: 5px; border-radius: 4px; background: var(--chart-track); }
 body .graf-legenda[data-tvar="svisle"] .kus { padding-block: 8px; }
 body .graf-host:has(> svg.cara) > .graf-legenda .r1.vzorek,body .graf-legenda .carkovana.vzorek { background: repeating-linear-gradient(to right,var(--chart-series-2) 0 4px,transparent 4px 7px); }
-body .graf-host:has(> svg.cara) > .graf-legenda .r2.vzorek:not(.carkovana) { background: repeating-linear-gradient(to right,var(--chart-line-3) 0 1px,transparent 1px 5px); }
-body .graf-host:has(> svg.cara) > .graf-legenda .r3.vzorek:not(.carkovana) { background: repeating-linear-gradient(to right,var(--chart-line-4) 0 5px,transparent 5px 8px,var(--chart-line-4) 8px 10px,transparent 10px 13px); }
 body .kresba.faze-pruhy { overflow: visible; }
 body .kresba.faze-pruhy .segment { animation: none; transform: none; }
 body .kresba.faze-pruhy text { font-size: 12px; stroke: none; }
