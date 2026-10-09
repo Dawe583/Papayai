@@ -18900,9 +18900,11 @@ body:is(.skin-den,.skin-noc).skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+/* 44x44 je celý dotykový cíl uvnitř pruhu; overflow:hidden by jinak
+   ořízl pseudo-prvek na obou koncích. Viditelný úchyt zůstává 4x24. */
 .q-okno-pruh {
   position: relative;
-  height: 40px;
+  height: 44px;
   border-radius: var(--r-s);
   background: var(--plocha-2);
   overflow: hidden;
@@ -18922,27 +18924,32 @@ body:is(.skin-den,.skin-noc).skin-noc { --graf-vodic: rgba(255, 255, 255, 0.10);
 }
 .q-okno-uchyt {
   position: absolute;
-  top: 8px;
-  width: 4px;
-  height: 24px;
+  top: 0;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 2px;
-  background: var(--graf-ukazatel);
+  border-radius: var(--r-s);
+  background: transparent;
+  box-shadow: none;
   cursor: ew-resize;
   touch-action: none;
 }
-.q-okno-uchyt[data-kraj="od"] { left: -2px; }
-.q-okno-uchyt[data-kraj="do"] { right: -2px; }
+.q-okno-uchyt[data-kraj="od"] { left: 0; }
+.q-okno-uchyt[data-kraj="do"] { right: 0; }
 .q-okno-uchyt::before {
   content: "";
   position: absolute;
-  left: 50%;
+  left: 0;
   top: 50%;
-  width: 44px;
-  height: 44px;
-  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 24px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: var(--graf-ukazatel);
+  pointer-events: none;
 }
+.q-okno-uchyt[data-kraj="do"]::before { left: auto; right: 0; }
 
 /* ============================================================
    KOSTRA GRAFU (kresby.js kostraGrafu, hotovo)
@@ -19382,11 +19389,11 @@ body:is(.skin-den,.skin-noc) .q-slunce-stred:not(:disabled) {
   box-shadow: var(--sk-2) !important;
 }
 body:is(.skin-den,.skin-noc) .q-slunce-stred:not(:disabled):active { box-shadow: var(--sk-s) !important; }
-body:is(.skin-den,.skin-noc) .q-okno-uchyt {
+body:is(.skin-den,.skin-noc) .q-okno-uchyt::before {
   background-image: var(--sk-ovladac);
   box-shadow: var(--sk-2) !important;
 }
-body:is(.skin-den,.skin-noc) .q-okno-uchyt:active { box-shadow: var(--sk-s) !important; }
+body:is(.skin-den,.skin-noc) .q-okno-uchyt:active::before { box-shadow: var(--sk-s) !important; }
 body:is(.skin-den,.skin-noc) .graf-pilulka { box-shadow: var(--sk-1) !important; }
 /* BUBLINA NAD DATOVÝM BODEM. Pravidlo s `--sk-3` tady stálo kvůli
    nálezu N12 (bublina 122 na 46 bodů ležela na bílé kartě bez hrany,
@@ -36792,9 +36799,9 @@ body:is(.skin-den,.skin-noc) .phone-slot .dock .slots .slot .nm { color:var(--ui
   body.app:is(.skin-den,.skin-noc) .dock .bok-znak { display:flex; align-items:center; gap:12px; margin:0 0 4px; padding:0; font-size:23px; line-height:24px; letter-spacing:-.04em; color:var(--neu-ink); text-decoration:none; }
   .console-toolbar small { display:block; font-size:var(--t6); line-height:var(--t6-lh); font-weight:400; letter-spacing:0; color:var(--neu-ink-2); }
   .console-tools { display:flex; flex-direction:column; gap:8px; align-items:stretch; }
-  body.app:is(.skin-den,.skin-noc) .dock .bok-povel { width:auto; margin:0; min-height:40px; }
+  body.app:is(.skin-den,.skin-noc) .dock .bok-povel { width:auto; margin:0; min-height:var(--dotyk); }
   body.app:is(.skin-den,.skin-noc) .dock .q-ucet { width:auto; flex:none; margin:0; }
-  body.app:is(.skin-den,.skin-noc) .dock .q-ucet-spoust { min-height:42px; padding:5px 12px; }
+  body.app:is(.skin-den,.skin-noc) .dock .q-ucet-spoust { min-height:var(--dotyk); padding:5px 12px; }
   body.app:is(.skin-den,.skin-noc) .dock .q-ucet-nabidka { top:auto; bottom:12px; }
   body.app:is(.skin-den,.skin-noc) .dock .slots { display:flex; flex-direction:column; gap:2px; width:100%; padding:0; overflow:visible; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p { display:flex; flex-direction:row; justify-content:flex-start; align-items:center; gap:10px; min-width:0; width:100%; height:46px; min-height:46px; margin:0; padding:0 8px; border:0; border-radius:10px; color:var(--neu-ink-2); background:transparent !important; box-shadow:none !important; }
@@ -36905,54 +36912,20 @@ body {
   --chart-paper: var(--neu-povrch); --chart-face: transparent;
   --chart-ink: var(--neu-ink); --chart-label: var(--neu-ink-2);
   --chart-primary: var(--neu-focus);
-  /* RADA MA CTYRI POLE A NESMI BYT MONOCHROMATICKA. D28 nesla radu
-     cistym odstinem inkoustu (68/48/30 procent), takze rada drzela
-     rozliceni jen ve svetlosti a vsechny barvy byly jedna. Nova paleta
-     ma dva odlisne odstiny, tyrkysovou a limetkovou, takze rada ma
-     jeden odstin navic a zbytek si drzi svetelnostni vzestup, ktery
-     brana r4 meri.
-
-     ROZDIL JE DANY DVEMA cisLY, ne odhadem. Pro kazdou dvojici je
-     vypsano, jak daleko od sebe jsou: pomerem svetlosti (ten hlida
-     brana r4, protoze neumi cist odstin) a rozdilem v CIELAB vcetne
-     nasimulovane deuteranopie a protanopie (barvu precitaji i lidi s
-     vadou videni). Kde je pomer svetlosti maly, musi odstin nest vlastni
-     prumer, a naopak.
-
-       Dni, papir #f7fafb
-         s1 tyrkysova #0b6a74   6,02:1   svetlost L*41
-         s2 limetkova #2f5346   8,18:1   L*32   (28 % limetky do inkoustu)
-         s3 ink 48 %            2,98:1   L*60
-         s4 ink 30 %            1,88:1   L*75
-
-         Nejblizsi dvojice je s1/s2 s pomerem svetlosti 1,36; drive to
-         nesla s1/s2 s pomerem 1,41, tedy o neco mensi. Tyto dva odstiny
-         ale drzi 25,2 v deuteranopii, coz je vic, nez mela stara rada
-         v kterekoli dvojici. Dalsi nejblizsi dvojice s3/s4 ma pomer
-         1,59, stejny jako drive.
-
-       Noc, papir #1b2b32
-         s1 limetkova #6fd08c    7,70:1   L*76   (zamerena na tokenu)
-         s2 ledova   #e6f0f2    12,59:1   L*94
-         s3 tyrkysova svetla  5,74:1   L*67
-         s4 ink 30 %             2,46:1   L*42
-
-     PROC NOC NENI KOPIE DNE. Na svetle ploche se daji barvy rozeznat
-     odstinem, na tmeve ploche ne: kazda rada, ktera ma na grafitu 3:1,
-     stoji v pasmu svetlosti L*67 az L*94 a z palety v nem lezi jen
-     ledova a tyrkysova. Limetka nese hlavni radek, takze jeji sousedi
-     musi byt modrave, protoze v deuteranopii limetka hazi na zluto a
-     modra je od zluta nejdal. Neutrilni stupen by se s ni sebral; to
-     mereno dalo 7,6, tedy horsi, nez u stare rady.
-
-     Spodni stupen ma 2,46:1 a drive 2,55:1, takze to neni sestup, ale
-     stejny duvod jako predtim: vedlejsi radu nese popisek primo u sebe. */
+  /* D60: samotna barva nestaci. Plna, carkovana, teckovana a
+     carkovana s teckou propoji tah s odpovidajicim vzorkem legendy.
+     preview/grafy-test.js meri tah nad podkladem v obou skinech a po
+     simulaci protanopie, deuteranopie i tritanopie. Mez 3:1 vychazi
+     z WCAG 2.2, SC 1.4.11; minimum je 3.56:1 (Costs ve dne, paty
+     vzorek, bez simulace i pri deuteranopii a tritanopii). */
   --chart-series-2: color-mix(in srgb,var(--neu-akcent) 28%,var(--chart-ink));
   --chart-rule: color-mix(in srgb,var(--chart-ink) 20%,transparent);
   --chart-grid: color-mix(in srgb,var(--chart-ink) 11%,transparent);
   --chart-track: color-mix(in srgb,var(--chart-ink) 14%,transparent);
   --chart-series-3: color-mix(in srgb,var(--chart-ink) 48%,transparent);
   --chart-series-4: color-mix(in srgb,var(--chart-ink) 30%,transparent);
+  --chart-line-3: color-mix(in srgb,var(--chart-ink) 55%,transparent);
+  --chart-line-4: var(--chart-label);
   --chart-density-0: color-mix(in srgb,var(--chart-ink) 7%,transparent);
   --chart-density-1: color-mix(in srgb,var(--chart-ink) 24%,transparent);
   --chart-density-2: color-mix(in srgb,var(--chart-ink) 46%,transparent);
@@ -36971,6 +36944,8 @@ body.skin-noc {
   --chart-series-2: var(--chart-ink);
   --chart-series-3: color-mix(in srgb,var(--neu-akcent) 45%,var(--neu-ink-2));
   --chart-series-4: color-mix(in srgb,var(--chart-ink) 30%,transparent);
+  --chart-line-3: var(--chart-series-3);
+  --chart-line-4: var(--chart-label);
   --chart-float: 0 18px 40px rgb(0 0 0 / 42%);
 }
 body:is(.plochy,.skin-den,.skin-noc) :is(.graf-host,.graf,.kresba,.bars,.spark,.mrizka.pevna,.graf-legenda,.graf-bublina,.graf-pilulka) {
@@ -37042,9 +37017,11 @@ body:is(.plochy,.skin-den,.skin-noc) .graf-host > .kresba :is(.zaklad,.nula,.odd
 body:is(.plochy,.skin-den,.skin-noc) .kresba .cara { stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
 body .kresba .r0.cara { stroke:var(--chart-primary); }
 body .kresba .r1.cara { stroke: var(--chart-series-2); }
-body .kresba .r2.cara { stroke: var(--chart-series-3); }
-body .kresba .r3.cara { stroke: var(--chart-series-4); }
+body .kresba .r2.cara { stroke: var(--chart-line-3); }
+body .kresba .r3.cara { stroke: var(--chart-line-4); }
 body:is(.plochy,.skin-den,.skin-noc) .kresba path.cara[pathLength="1"]:is(.r1,.carkovana,.zaporny) { stroke-dasharray: .02 .014; stroke-dashoffset: 0; }
+body:is(.plochy,.skin-den,.skin-noc) .kresba path.cara[pathLength="1"].r2:not(.carkovana):not(.zaporny) { stroke-dasharray: .004 .014; stroke-dashoffset: 0; }
+body:is(.plochy,.skin-den,.skin-noc) .kresba path.cara[pathLength="1"].r3:not(.carkovana):not(.zaporny) { stroke-dasharray: .02 .01 .004 .01; stroke-dashoffset: 0; }
 body .graf-instrument .kresba .data { mask: none; }
 body .graf-instrument .kresba .vzorek,
 body .graf-instrument .kresba .vzorek-halo { opacity:0; pointer-events:none; }
@@ -37080,6 +37057,8 @@ body .graf-legenda .hodnota { font-weight: 600; }
 body .graf-legenda .pruh { height: 5px; border-radius: 4px; background: var(--chart-track); }
 body .graf-legenda[data-tvar="svisle"] .kus { padding-block: 8px; }
 body .graf-host:has(> svg.cara) > .graf-legenda .r1.vzorek,body .graf-legenda .carkovana.vzorek { background: repeating-linear-gradient(to right,var(--chart-series-2) 0 4px,transparent 4px 7px); }
+body .graf-host:has(> svg.cara) > .graf-legenda .r2.vzorek:not(.carkovana) { background: repeating-linear-gradient(to right,var(--chart-line-3) 0 1px,transparent 1px 5px); }
+body .graf-host:has(> svg.cara) > .graf-legenda .r3.vzorek:not(.carkovana) { background: repeating-linear-gradient(to right,var(--chart-line-4) 0 5px,transparent 5px 8px,var(--chart-line-4) 8px 10px,transparent 10px 13px); }
 body .kresba.faze-pruhy { overflow: visible; }
 body .kresba.faze-pruhy .segment { animation: none; transform: none; }
 body .kresba.faze-pruhy text { font-size: 12px; stroke: none; }
@@ -38931,11 +38910,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -39510,11 +39489,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -39608,11 +39587,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -40091,11 +40070,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -40476,11 +40455,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -40645,8 +40624,8 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
                1.0.0). QR kód nad ní je to, co se posílá klientovi, takže
                patří k němu, ne do lišty nahoře: lišta vyváží PODKLAD
                (kopie, PDF, tisk), řada sdílí PLATBU. Složená zabere
-               šířku jednoho tlačítka Share; rozložená n krát 40 bodů,
-               tedy 120 pro tři kusy, a odkrývá se clipem skokem, ne
+               šířku jednoho tlačítka Share; rozložená n krát 44 bodů,
+               tedy 132 pro tři cíle 44x44, a odkrývá se clipem skokem, ne
                přechodem šířky (vkus P2). S myší najetím, prstem
                ťuknutím. -->
           <div class="q-karta-pata vpravo">
@@ -41207,11 +41186,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -41624,11 +41603,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -42149,11 +42128,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -42537,11 +42516,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -42783,11 +42762,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -43065,11 +43044,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -43676,11 +43655,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot on" aria-current="page" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -43942,11 +43921,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -43969,11 +43948,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div></div></div></div>
@@ -44323,11 +44302,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -44342,11 +44321,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div></div></div></div>
@@ -44358,11 +44337,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div></div></div></div>
@@ -45183,11 +45162,11 @@ dsak.tech</div>
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -45461,11 +45440,11 @@ dsak.tech</textarea>
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -45809,11 +45788,11 @@ dsak.tech</textarea>
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -46625,11 +46604,11 @@ dsak.tech</textarea>
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -46849,11 +46828,11 @@ dsak.tech</textarea>
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -47132,11 +47111,11 @@ dsak.tech</textarea>
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -47193,11 +47172,11 @@ dsak.tech</textarea>
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -47509,11 +47488,11 @@ dsak.tech</textarea>
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -48205,11 +48184,11 @@ INVOICES ISSUED
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -48545,11 +48524,11 @@ INVOICES ISSUED
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -49317,11 +49296,11 @@ INVOICES ISSUED
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -49718,11 +49697,11 @@ INVOICES ISSUED
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -50934,11 +50913,11 @@ INVOICES ISSUED
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -51984,11 +51963,11 @@ INVOICES ISSUED
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -52440,11 +52419,11 @@ INVOICES ISSUED
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -52596,11 +52575,11 @@ Alerts:
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -52735,11 +52714,11 @@ Alerts:
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -52754,11 +52733,11 @@ Alerts:
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div></div></div></div>
@@ -52770,11 +52749,11 @@ Alerts:
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div></div></div></div>
@@ -52915,11 +52894,11 @@ Alerts:
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -53009,11 +52988,11 @@ Alerts:
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16V20H4z"/><path d="M9.5 8.5V6h5v2.5"/><path d="M4 12.5h16"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 11.5l3.5 3 5.5-5.5"/><path d="M14 8.5h3.5V12"/></svg><span class="nm">Runway</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4z"/><path d="M4 11h16"/><path d="M8.5 15h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5 17.5 6h-11L4 13.5"/><path d="M4 13.5v6.5h16v-6.5"/></svg><span class="nm">Inbox</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="nm">More</span></button>
       </nav>
       <i class="well-round"></i>
     </div>
@@ -53218,11 +53197,11 @@ Alerts:
    tenhle soubor je behova vrstva, ktera geometrii sjednoti dodatecne
    a modulum nabizi hotove znacky pres window.Etalon.ikony.svg.
 
-   ODKUD JSOU CESTY. Balicek lucide-static 1.47.0 z npm (ISC licence),
-   stazeny pres npm pack do scratchpadu a tam rozbaleny; do repozitare
-   z nej nelezi ani jeden soubor. Cesty jsou opsane znak po znaku ze
-   s/lucide/package/icons/*.svg vcetne licence v hlavicce kazdeho
-   souboru. Kopirovat se smi jen Lucide (ISC), Apple SF Symbols nikdy.
+   ODKUD JSOU CESTY. Balicky lucide-static 1.47.0 a 1.48.0 z npm (ISC),
+   stazene pres npm pack do scratchpadu; do repozitare z nich nelezi
+   zadny soubor. Cesty jsou opsane znak po znaku ze s/lucide/package/
+   icons/*.svg vcetne licence v hlavicce kazdeho souboru. Kopirovat se
+   smi jen Lucide (ISC), Apple SF Symbols nikdy.
 
    GEOMETRIE. Mrizka 24, tah 2, kulaté konce i spoje, bez vyplne. Sjednot
    nastavuje tah primo na prvek (el.style), protoze ho jinak prebije
@@ -53257,15 +53236,22 @@ window.Etalon = window.Etalon || {};
 
      Tech trinact set jmen se nesmazalo, protoze kresba detailu
      klienta si cestu pise primo do markupu a je s CESTY shodna
-     bajt po bajtu. Zbytek, arrow-right, bell, calendar, check,
-     chevron-down, chevron-left, chevron-right, command, download,
-     info, search, settings a sliders-horizontal, se smazal: nikdo je
-     nekreslil, nikdo je nepojmenoval a vysly jen jako bytes v
-     sestaveni. Zda se nektery z nich vrati, rozhodne pouziti, ne
-     predem vypisany slovnik. */
+     bajt po bajtu. K 2. rijna 2026 byly nepouzivane arrow-right, bell,
+     calendar, command, download, info, settings a sliders-horizontal z CESTY
+     smazane. 9. rijna 2026 se arrow-right, calendar a info vratily v knihovne.
+     Knihovna byla 9. rijna 2026 sjednocena s D60: 89 pojmenovanych glyphu
+     ve 23 rodinach; dve animovane fajfky prevodu zustaly vlastnimi stavy.
+     Cesty jsou z lucide-static 1.48.0 (ISC), brana porovnava byte po bytu. */
   var CESTY = {
     minus: '<path d="M5 12h14"/>',
+    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+    'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>' +
+      '<path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    menu: '<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     'trash-2': '<path d="M10 11v6"/><path d="M14 11v6"/>' +
       '<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>' +
@@ -53302,8 +53288,11 @@ window.Etalon = window.Etalon || {};
       '<path d="M2 14h5l2 3h6l2-3h5"/>',
     wallet: '<rect x="3" y="5" width="18" height="15" rx="2"/>' +
       '<path d="M3 8h15a3 3 0 0 1 3 3v3h-5a2 2 0 0 1 0-4h5"/><path d="M17 12h.01"/>',
-    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/>' +
-      '<path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
+    /* Kalendář je lucide, ne mřížka dnů: `preview/knihovna.html:2841`
+       nese tuto geometrii doslova a brána ikony ji porovnává bajt po
+       bajtu. Mřížka dnů se kreslí jinde, kde je kýžená. */
+    calendar: '<path d="M8 2v3"/><path d="M16 2v3"/>' +
+      '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
     'git-branch': '<circle cx="6" cy="3" r="2"/><circle cx="6" cy="21" r="2"/>' +
       '<circle cx="18" cy="6" r="2"/><path d="M6 5v14M18 8a6 6 0 0 1-6 6H6"/>',
     send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
@@ -53319,7 +53308,40 @@ window.Etalon = window.Etalon || {};
     'file-text': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>' +
       '<path d="M14 2v6h6M8 13h8M8 17h8"/>',
     database: '<ellipse cx="12" cy="5" rx="9" ry="3"/>' +
-      '<path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>'
+      '<path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>',
+    /* Knihovna sjednocuje 23 glyphu ve 15 rodinach, zmerenych 9. rijna 2026.
+       Cesty jsou opsane z lucide-static 1.48.0 (ISC); dve animovane fajfky
+       prevodu zustavaji vlastnimi stavovymi znackami kvuli pathLength. */
+    'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    circle: '<circle cx="12" cy="12" r="10"/>',
+    'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+    bold: '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>',
+    italic: '<line x1="19" x2="10" y1="4" y2="4"/>' +
+      '<line x1="14" x2="5" y1="20" y2="20"/>' +
+      '<line x1="15" x2="9" y1="4" y2="20"/>',
+    underline: '<path d="M6 4v6a6 6 0 0 0 12 0V4"/>' +
+      '<line x1="4" x2="20" y1="20" y2="20"/>',
+    strikethrough: '<path d="M16 4H9a3 3 0 0 0-2.83 4"/>' +
+      '<path d="M14 12a4 4 0 0 1 0 8H6"/>' +
+      '<line x1="4" x2="20" y1="12" y2="12"/>',
+    list: '<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/>' +
+      '<path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
+    'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/>' +
+      '<rect width="7" height="7" x="14" y="3" rx="1"/>' +
+      '<rect width="7" height="7" x="14" y="14" rx="1"/>' +
+      '<rect width="7" height="7" x="3" y="14" rx="1"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/>' +
+      '<path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/>' +
+      '<path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/>' +
+      '<path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/>' +
+      '<path d="m19.07 4.93-1.41 1.41"/>',
+    upload: '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/>' +
+      '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>' +
+      '<path d="M16 3.128a4 4 0 0 1 0 7.744"/>' +
+      '<path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/>' +
+      '<path d="M12 8h.01"/>'
   };
 
   /* data-krok nese dve ruzne veci: u .q-cislo je to velikost kroku cisla
@@ -53331,7 +53353,7 @@ window.Etalon = window.Etalon || {};
   var VYBER = [
     '[data-cislo-menis]', '[data-cislo-vic]',
     '[data-krok="-1"]:not(.q-cislo)', '[data-krok="1"]:not(.q-cislo)',
-    '.q-hlas-zavri', '.q-chip .smaz',
+    '.q-hlas-zavri', '.q-chip .smaz', 'button.q-hledani-clear',
     'button[aria-label="Close"]', 'button[aria-label="Dismiss"]',
     'button[aria-label="Zavřít"]',
     '.q-psaci-pole-sponka > span[aria-hidden="true"]',
@@ -53357,7 +53379,7 @@ window.Etalon = window.Etalon || {};
     if (el.matches('[data-cislo-vic],[data-krok="1"]:not(.q-cislo)')) return 'plus';
     if (el.matches('button[aria-label="Delete expense"]')) return 'trash-2';
     if (el.matches('.q-psaci-pole-sponka > span')) return 'paperclip';
-    if (el.matches('.q-hlas-zavri,.q-chip .smaz')) return 'x';
+    if (el.matches('.q-hlas-zavri,.q-chip .smaz,button.q-hledani-clear')) return 'x';
     if (el.matches('button[aria-label="Close"],button[aria-label="Dismiss"],button[aria-label="Zavřít"]') &&
         /^[x×]$/i.test(el.textContent.trim())) return 'x';
     return null;

@@ -281,10 +281,26 @@ const KONTROLA = (vstup) => {
   const vstup = { materialy: MATERIALY, ctyri: CTYRI, stavova: STAVOVA_VYPLN, arg: ARG };
 
   const kontrola = await p.evaluate(KONTROLA, vstup);
-  const slovnik = new Set(await p.evaluate(v => v.map(t =>
-    (getComputedStyle(document.body).getPropertyValue(t) || '').trim()), MATERIALY));
-  const kontrolaOk = kontrola.mimo === 'rgb(1, 2, 3)' && kontrola.relief === true
-    && slovnik.has(kontrola.spravne);
+  /* VZOREK SE POROVNÁVÁ PO KANÁLECH, NE ŘETĚZCEM. `#vz-spravne` si bere
+     výplň z tokenu a pak se čte computed style, tedy serializovaný
+     prohlížečem: `--mat-fill-2` v Noci je rgba(245, 242, 232, 0.045) a
+     vrací se jako 0,043, protože alfa jde přes 8 bitů. Řetězec tedy
+     správnou výplň prohlásil za cizí a bráňa skončila dřív, než
+     změřila jedinou obrazovku; hlídka B uvnitř stránky se stejnou
+     potíží řeší už numericky, viz KROK níže. */
+  const naRgb = css => {
+    const c = String(css).match(/[\d.]+/g);
+    return c && c.length >= 3 ? c.slice(0, 3).map(Number).concat(Number(c[3] || 1)) : null;
+  };
+  const KROK = 1 / 255;
+  const slovnik = await p.evaluate(v => v.map(t =>
+    (getComputedStyle(document.body).getPropertyValue(t) || '').trim()), MATERIALY);
+  const vzorek = naRgb(kontrola.spravne);
+  const prosel = !!vzorek && slovnik.some(t => {
+    const q = naRgb(t);
+    return !!q && q.every((x, i) => Math.abs(x - vzorek[i]) <= KROK);
+  });
+  const kontrolaOk = kontrola.mimo === 'rgb(1, 2, 3)' && kontrola.relief === true && prosel;
   if (!kontrolaOk) {
     await b.close();
     J.ukonci(1, 'BRÁNA MATERIÁLU: negativní kontrola nepoznala vzor, '

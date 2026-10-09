@@ -99,8 +99,11 @@ window.Etalon = window.Etalon || {};
       '<path d="M2 14h5l2 3h6l2-3h5"/>',
     wallet: '<rect x="3" y="5" width="18" height="15" rx="2"/>' +
       '<path d="M3 8h15a3 3 0 0 1 3 3v3h-5a2 2 0 0 1 0-4h5"/><path d="M17 12h.01"/>',
-    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/>' +
-      '<path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
+    /* Kalendář je lucide, ne mřížka dnů: `preview/knihovna.html:2841`
+       nese tuto geometrii doslova a brána ikony ji porovnává bajt po
+       bajtu. Mřížka dnů se kreslí jinde, kde je kýžená. */
+    calendar: '<path d="M8 2v3"/><path d="M16 2v3"/>' +
+      '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
     'git-branch': '<circle cx="6" cy="3" r="2"/><circle cx="6" cy="21" r="2"/>' +
       '<circle cx="18" cy="6" r="2"/><path d="M6 5v14M18 8a6 6 0 0 1-6 6H6"/>',
     send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
