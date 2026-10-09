@@ -36844,12 +36844,22 @@ body:is(.skin-den,.skin-noc) .phone-slot .dock .slots .slot .nm { color:var(--ui
      plus 858 plus 24, tedy 1170 bodu okna, a je to vypocet ze tri
      zapsanych hodnot, ne novy zlom. layout#Grids: "Use consistent
      spacing." */
-  body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage { padding:28px max(var(--okraj),calc((100% - var(--sloupec)) / 2)) 32px !important; height:100dvh; scroll-padding-block:28px 32px; }
+  /* OKRAJ SE POČÍTÁ ZE STAGU, NE ZE SCREENU. Procenta v paddingu se v CSS
+     vždy berou z obsahové šířky RODIČE, ne z vlastní šířky prvku. Rodič
+     je `.screen`, který má na stole 1440 bodů včetně lišty, zatímco
+     `.stage` má 1188. Vzorec bez odečtení lišty tedy dal
+     `(1440 - 858) / 2 = 291` bodů okraje a plocha zůstala
+     `1188 - 291 - 291 = 606`; na Kalendáři spadla agenda na 26 bodů
+     šířky a 42 ovládání pod Apple minimem 28 (brána `hit`, issue #13).
+     `--ui-sidebar` je šířka té lišty, tedy 252 bodů, a je zapsaný
+     v `preview/apple-liquid.css:22`. Když sloupec do stágu nevejde,
+     výraz vyjde záporný a `max()` skončí na `--okraj`, tedy 24 bodech. */
+  body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage { padding:28px max(var(--okraj),calc((100% - var(--ui-sidebar) - var(--sloupec)) / 2)) 32px !important; height:100dvh; scroll-padding-block:28px 32px; }
   /* Stable gutters on both sides keep every CRM panel centered while a
      native scrollbar is present. The gutter is kept, the separate 24px
      padding is not: five screens used to have a different edge from
      the rest and the formula gives them the same one. */
-  body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:max(var(--okraj),calc((100% - var(--sloupec)) / 2)) !important; scrollbar-gutter:stable both-edges; }
+  body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:max(var(--okraj),calc((100% - var(--ui-sidebar) - var(--sloupec)) / 2)) !important; scrollbar-gutter:stable both-edges; }
   body.app:is(.skin-den,.skin-noc) .view > .screen:not(:has(> .dock)) > .stage { padding:60px max(28px,calc((100% - 640px)/2)) !important; }
   body.app:is(.skin-den,.skin-noc) .view > .screen.s-knihovna:not(:has(> .dock)) > .stage { padding-inline:max(40px,calc((100% - 1280px)/2)) !important; }
   /* Report tabs need 286px plus 48px of aside padding. The old 280px

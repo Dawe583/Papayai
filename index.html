@@ -15558,8 +15558,8 @@ body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on,
 body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p.on .nm,
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p[aria-current="page"] .nm { font-weight:650; }
   body.app:is(.skin-den,.skin-noc) .dock .slots .bok-p:not(.on):not([aria-current="page"]):hover { background:var(--sk-studna) !important; }
-body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage { padding:28px max(var(--okraj),calc((100% - var(--sloupec)) / 2)) 32px !important; height:100dvh; scroll-padding-block:28px 32px; }
-body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:max(var(--okraj),calc((100% - var(--sloupec)) / 2)) !important; scrollbar-gutter:stable both-edges; }
+body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage { padding:28px max(var(--okraj),calc((100% - var(--ui-sidebar) - var(--sloupec)) / 2)) 32px !important; height:100dvh; scroll-padding-block:28px 32px; }
+body.app:is(.skin-den,.skin-noc) .view > .screen:has(> .dock) > .stage.crm-shell { padding-inline:max(var(--okraj),calc((100% - var(--ui-sidebar) - var(--sloupec)) / 2)) !important; scrollbar-gutter:stable both-edges; }
   body.app:is(.skin-den,.skin-noc) .view > .screen:not(:has(> .dock)) > .stage { padding:60px max(28px,calc((100% - 640px)/2)) !important; }
   body.app:is(.skin-den,.skin-noc) .view > .screen.s-knihovna:not(:has(> .dock)) > .stage { padding-inline:max(40px,calc((100% - 1280px)/2)) !important; }
 .console-layout { grid-template-columns:minmax(0,1fr) minmax(340px, .36fr); gap:28px; max-width:1800px; margin:auto; }
