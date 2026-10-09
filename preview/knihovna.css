@@ -5242,7 +5242,13 @@ body:is(.skin-den,.skin-noc) .q-svih-obsah {
 /* ===== TABULKA, RAZENI A SOUHRN. .q-tabulka-razeni, .tb-spodek =====
    Radici tlacitko v hlavicce vypada jako text, sipka se otaci.
    Spodek drzi souhrn vlevo a strankovani vpravo. */
-.q-tabulka-razeni { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; }
+/* RAZENI NENI PLASTICKA HLAVA, JE TO HLAVA. Bez `background: none` si
+   prohlizec namaluje systemovou ButtonFace, tedy rgb(239, 239, 239) ve dni
+   a rgb(107, 107, 107) v noci: brana `material` hlidka B to vypsala jako
+   posledni mereni s `button.q-tabulka-razeni`. Stejny omyl jako u
+   `.q-odkaz` a hlavy nabidky, opraveny v tomhle souboru vyse: soucastka
+   ma vypeln ze slowniku, nebo zadnou, ale nikdy systemovou. */
+.q-tabulka-razeni { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; background: none; border: 0; }
 .q-tabulka-razeni .sip { color: var(--ink-3); transition: transform 0.2s var(--ease-out); }
 .q-tabulka-razeni[aria-sort="descending"] .sip { transform: rotate(180deg); }
 .tb-spodek { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); margin-top: var(--s2); flex-wrap: wrap; }

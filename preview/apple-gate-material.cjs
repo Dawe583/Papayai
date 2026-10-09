@@ -68,6 +68,19 @@ const MATERIALY = [
   '--mat-ultrathin', '--mat-thin', '--mat-regular', '--mat-thick',
   '--mat-fill-1', '--mat-fill-2', '--mat-fill-3', '--mat-separator'
 ];
+/* SLOVNÍK D61. Od 6. října 2026 má barvy systémová vrstva `preview/apple-liquid.css`
+   (`--ui-page`, `--ui-panel`, `--ui-panel-raised`, `--ui-accent`) a D61
+   výslovně říká, že karty, seznamy, tabulky a formuláře zůstávají na
+   standardních obsahových plochách a barvy vycházejí ze systémového
+   vzhledu. Bez těchto čtyř tokenů brána hlásila každou plochu nového
+   rozhraní: na pěti pohledech ve dvou kůžích 14 rodin značek (q-karta,
+   deska-bok, crm-panel, q-btn, q-tab, q-chip, prazdno, neu-btn-primary
+   a další). Každá z nich má výplň z toho tokenu, žádná si nekreslí
+   vlastní barvu; změřeno na sestaveném index.html na 1440. */
+/* `--ui-glass` je podle D61 materiál plovoucího ovládání a navigace, tedy
+   i kroku `.q-kroky` na Nové zakázce (`preview/apple-pages.css:142`).
+   Bez něj hlídka B hlásila šest měření právě tady. */
+const UI_MATERIALY = ['--ui-page', '--ui-panel', '--ui-panel-raised', '--ui-accent', '--ui-glass'];
 const CTYRI = ['--mat-ultrathin', '--mat-thin', '--mat-regular', '--mat-thick'];
 
 /* Stavová výplň, která do hlídky B nepočítá. Rozhodnutí vlastníka
@@ -120,14 +133,68 @@ const ZMER = (vstup) => {
      Noci na 402 a 1440. Rozdíl do jednoho kroku 8bitové palety, tedy do
      0,004, je zaokrouhlení, ne jiná barva; vzorek rgb(1, 2, 3) z negativní
      kontroly je mimo paluku o celé hodnoty a padá dál. */
+  /* HEX I RGBA. Materiály D60 jsou zapsané jako `rgba(...)`, systémová
+     paleta D61 jako `#ffffff` (`preview/apple-liquid.css`), takže oba
+     tvary musí čtení umět; jinak by slovník zůstal bez `--ui-*` a hlídka
+     B by hlásila právě ty plochy, které D61 schválila. */
   const naRgb = c => {
-    const m = String(c).match(/[\d.]+/g);
+    const s = String(c).trim();
+    const h = s.replace(/^#/, '');
+    if (/^[0-9a-f]{3}$/i.test(h)) {
+      return [0, 1, 2].map(i => parseInt(h[i] + h[i], 16)).concat(1);
+    }
+    if (/^[0-9a-f]{6}$/i.test(h)) {
+      return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).concat(1);
+    }
+    /* `color(srgb 0,9645 0,9645 0,9648)` je zápis prohlížeče pro
+       color-mix a jeho kanály jsou jednotkové, ne 0-255. Bez násobení
+       by 0,9645 sedělo proti 245 a směsi ze slovníku by nikdy neseděly. */
+    const jednotkove = /^color\(/.test(s);
+    const m = s.match(/[\d.]+/g);
     if (!m || m.length < 3) return null;
-    return [Number(m[0]), Number(m[1]), Number(m[2]), m.length > 3 ? Number(m[3]) : 1];
+    const k = i => Number(m[i]) * (jednotkove ? 255 : 1);
+    return [k(0), k(1), k(2), m.length > 3 ? Number(m[3]) : 1];
   };
-  const KROK = 1 / 255;
+  /* JEDEN KROK 8BITOVÉ PALETY, Tedy JEDEN BOD V MĚŘÍTKU 0-255. Dřív
+     stálo 1/255, což je krok v měřítku 0-1: v 0-255 je to prakticky
+     žádná tolerance a barva prohlížeče musela sednout na desetinné
+     místo. Prohlížeč totiž color-mix zaokrouhluje na 8 bit jinak než
+     arithmetic v Node: nocní `color-mix(in srgb, var(--ui-ink) 4 %,
+     var(--ui-panel))` vychází v listu jako 0,173961, tedy 44,36,
+     zatímco z tokenů vyjde 45,16. Rozdíl 0,8 bodu je zaokrouhlení
+     palety, ne jiná barva. */
+  const KROK = 1;
   const slovnik = [];
+  /* SMĚSI ZE SLOVNÍKU. Nové rozhraní kreslí plochy také jako
+     `color-mix(in srgb, var(--ui-ink) 3 %, var(--ui-panel))` a na 4 %:
+     prázdné stavy a drobné měřítkové kusy (3 %) a štítky, záložky a
+     přepínačové dráhy (4 %). Oba podíly jsou zapsané v
+     `preview/apple-components.css` a počítají se stejně jako v
+     prohlížeči, tedy lineárně po kanálech sRGB. Nic jiného se do
+     slovníku nepřidává: výplně, která je jen barva, dál padá. */
+  /* POŘADÍ JE DŮLEŽITÉ: `color-mix(in srgb, var(--ui-ink) 3 %,
+     var(--ui-panel)` je panel plus tři procenta tuše, ne tuš plus
+     tři procenta panelu. Při opačném směru vyšlo 35,8 místo 248,2 a
+     hládka B hlásila prázdné stavy a měřítkové kusy (`.prazdno`,
+     `.pr-hero-mensi`) ve všech obrazovkách. */
+  const smes = (ink, panel, p) => ink && panel
+    ? [0, 1, 2].map(i => panel[i] + (ink[i] - panel[i]) * p).concat(1)
+    : null;
   vstup.materialy.forEach(t => { const c = naRgb(naTele[t]); if (c) slovnik.push(c); });
+  /* Tuš se do výplní nepočítá, ale směsi potřebuje. Čte se přímo z těla,
+     protože mezi materiály není: je to barva písma, ne podklad. */
+  const inkUI = naRgb(telo.getPropertyValue('--ui-ink'));
+  const panelUI = naRgb(telo.getPropertyValue('--ui-panel'));
+  [0.03, 0.04].forEach(p => { const c = smes(inkUI, panelUI, p); if (c) slovnik.push(c); });
+  /* STAVOVÁ SMĚS DANGER. Tlačítko, které maďa chybu, se kreslí jako
+     `color-mix(in srgb, var(--ui-danger) 7 %, var(--ui-panel))`
+     (`preview/apple-components.css:423`). Stejná konstrukce jako u
+     prázdných stavů, takže patří do slovníku; plná barva `--ui-danger`
+     se do něj NEpřidává, ta je barva písma a znaménka, ne podklad.
+     Změřeno: 14 měření, den `color(srgb 0,979412 0,939608 0,936588)`
+     a noc `color(srgb 0,201294 0,160118 0,165216)`. */
+  const dangerUI = naRgb(telo.getPropertyValue('--ui-danger'));
+  { const c = smes(dangerUI, panelUI, 0.07); if (c) slovnik.push(c); }
   const jeZeSlovniku = barva => {
     const p = naRgb(barva);
     if (!p) return false;
@@ -278,7 +345,7 @@ const KONTROLA = (vstup) => {
 
   const { b, p, pohledy, ARG, chyby } = await J.otevri();
   const cile = J.vyber(pohledy, jenPohled);
-  const vstup = { materialy: MATERIALY, ctyri: CTYRI, stavova: STAVOVA_VYPLN, arg: ARG };
+  const vstup = { materialy: MATERIALY.concat(UI_MATERIALY), ctyri: CTYRI, stavova: STAVOVA_VYPLN, arg: ARG };
 
   const kontrola = await p.evaluate(KONTROLA, vstup);
   /* VZOREK SE POROVNÁVÁ PO KANÁLECH, NE ŘETĚZCEM. `#vz-spravne` si bere
@@ -292,7 +359,7 @@ const KONTROLA = (vstup) => {
     const c = String(css).match(/[\d.]+/g);
     return c && c.length >= 3 ? c.slice(0, 3).map(Number).concat(Number(c[3] || 1)) : null;
   };
-  const KROK = 1 / 255;
+  const KROK = 1;
   const slovnik = await p.evaluate(v => v.map(t =>
     (getComputedStyle(document.body).getPropertyValue(t) || '').trim()), MATERIALY);
   const vzorek = naRgb(kontrola.spravne);
