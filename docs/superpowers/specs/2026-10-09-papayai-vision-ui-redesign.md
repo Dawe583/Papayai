@@ -175,4 +175,4 @@ Existing tests to map to features include `preview/ux-states-test.js`, `preview/
 - No replacement of Supabase, authentication, GitHub integration, or existing external services.
 - No product sample data, sales site, team features, or accounting product.
 - No use of earlier Papayai frontend documents as design authority.
-- No deployment, commit, or push without the required review and explicit approval.
+- Push every verified commit to the feature branch immediately. Merge the completed work to main only after the required reviews and checks pass and all open repository issues are resolved. Deployment, gate changes, and baseline changes still need their separate approvals.

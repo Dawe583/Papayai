@@ -51,7 +51,7 @@ The Figma mapping is visual acceptance evidence, not a claim that a text search 
 - Every business write continues through the existing data API. No business data enters browser storage.
 - No template sample data, fake identity, guessed balance, remote font, image, script, or runtime CDN is introduced.
 - Do not remove legacy presentation source until the feature/action parity matrix and regression tests pass. Its visual runtime must still be absent from the release build.
-- No commit, push, merge, deployment, gate weakening, or ratchet baseline rewrite without the existing project approvals.
+- Push every verified feature-branch commit immediately. Merge to main only after the full task is complete, required reviews and checks pass, and all open repository issues are resolved. Deployment, gate weakening, and ratchet baseline changes retain their separate approvals.
 
 ## Release acceptance
 
