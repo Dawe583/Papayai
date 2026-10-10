@@ -34,6 +34,10 @@ Bounds are local to each named frame. Coordinates and sizes are rounded to 0.01 
 
 Use these source bounds when building the corresponding reference-size fixtures. The current app has not yet been compared against them.
 
+## Reusable composition coverage
+
+The primary product canvas lists exactly six top-level app frames. The `Internal Only Canvas` contains color swatches, icon symbols, avatar symbols, and one `Line Chart 2` component sized 713 x 182. No dedicated full-page product frame appears for calendar, kanban, CRM/client management, workflow automation, search, capture, inbox, or documents. The available patterns are Dashboard (KPI, chart, activity, and project cards), Tables (projects and authors tables), Billing (balance, payment, transactions, and invoices), Profile (identity, settings, and projects), and Sign In/Sign Up forms. Use these patterns for remaining routes and mark each as an adaptation; do not call an adaptation a direct frame match. The asset canvas includes a calendar icon, not a calendar layout.
+
 **Screenshot status:** No valid frame screenshot is recorded yet. A canvas data URL capture returned a solid black image and is not reference evidence. Keep route and screenshot rows open until real frame captures and component-level mappings are recorded.
 
 ## Method and limits
