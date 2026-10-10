@@ -113,7 +113,7 @@ test("runtime exposes Jobs rows and paid archive through existing data owners", 
   const { vytvorRuntime } = await import("./ui/runtime.mjs");
   const today = new Date(2026, 9, 10, 12);
   const allJobs = [
-    { id: "job-mine", cislo: "001", nazev: "My active work", klient: "client-1", faze: 2, cena: 12000, termin: "2026-10-12", kdo: "owner-1" },
+    { id: "job-mine", cislo: "001", nazev: "My active work", klient: "client-1", faze: 2, cena: 12000, termin: "2026-10-12", kdo: "owner-1", odhad: 8000, dalsiKrok: "Send draft" },
     { id: "job-other", cislo: "002", nazev: "Other active work", klient: "client-1", faze: 3, cena: 24000, termin: "2026-10-18", kdo: "owner-2" },
     { id: "job-care", cislo: "003", nazev: "Care work", klient: "client-1", faze: 7, cena: 0, termin: "", kdo: "owner-1" },
     { id: "job-paid", cislo: "004", nazev: "Paid work", klient: "client-1", faze: 6, cena: 5000, termin: "", kdo: "owner-2" },
@@ -129,6 +129,7 @@ test("runtime exposes Jobs rows and paid archive through existing data owners", 
     zive: () => allJobs.filter(job => job.faze < 6),
     vPeci: () => allJobs.filter(job => job.faze === 7),
     archiv: () => allJobs.filter(job => job.faze === 6).sort((a, b) => b.cislo.localeCompare(a.cislo)),
+    zakazka: id => allJobs.find(job => job.id === id) || null,
     filtr: () => ownerFilter,
     nastavFiltr: (_key, value) => { ownerFilter = value === "vsichni" ? "vsichni" : "ja"; return ownerFilter; },
     podleFiltru: (_key, jobs) => ownerFilter === "vsichni" ? jobs : jobs.filter(job => !job.kdo || job.kdo === "owner-1"),
@@ -146,7 +147,7 @@ test("runtime exposes Jobs rows and paid archive through existing data owners", 
     datumKratce: value => value,
     DNY: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
     MESICE_1: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-    FAZE: ["lead", "proposal", "agreed", "active", "delivered", "invoiced", "paid", "care"]
+    FAZE: ["inquiry", "call", "proposal", "deposit", "build", "handover", "paid", "care"]
   };
   const Etalon = {
     data,
@@ -155,6 +156,23 @@ test("runtime exposes Jobs rows and paid archive through existing data owners", 
   };
   const runtime = vytvorRuntime(Etalon);
   const own = runtime.cti().jobs;
+  const detail = runtime.ctiZakazku("job-mine");
+  assert.equal(detail.id, "job-mine");
+  assert.equal(detail.number, "001");
+  assert.equal(detail.title, "My active work");
+  assert.equal(detail.phaseLabel, "Proposal");
+  assert.equal(detail.client, "Example client");
+  assert.equal(detail.owner, "Me");
+  assert.equal(detail.deadline, "tomorrow");
+  assert.equal(detail.priceText, "12000");
+  assert.equal(detail.estimateText, "8000");
+  assert.equal(detail.nextStep, "Send draft");
+  assert.equal(Object.isFrozen(detail), true);
+  assert.equal(runtime.ctiZakazku("job-care").priceText, "", "care work must not imply a charge");
+  assert.equal(runtime.ctiZakazku("job-paid").phaseLabel, "Paid");
+  assert.equal(runtime.ctiZakazku("job-paid").priceText, "5000");
+  assert.equal(runtime.ctiZakazku("missing"), null);
+  assert.equal(allJobs[0].nazev, "My active work", "detail projection must not mutate business records");
   assert.equal(own.ownerFilter, "ja");
   assert.equal(own.ownerFilterAvailable, true);
   assert.deepEqual(own.rows.map(job => job.id), ["job-mine", "job-unassigned", "job-care"]);

@@ -163,6 +163,18 @@ ${build.stderr}`);
   assert.equal(await jobsWorkspace.getByText("Paid fixture job").isVisible(), true,
     "paid jobs remain in the separate archive");
   assert.equal(await jobsWorkspace.locator("[data-job-row]").count(), 2);
+  const openFixtureJob = jobsWorkspace.getByRole("button", { name: "Open job 1 Fixture job" });
+  assert.equal(await openFixtureJob.count(), 1, "job rows must open their detail summary");
+  await openFixtureJob.click();
+  const fixtureJobDetail = signedInPage.getByRole("region", { name: "1 Fixture job" });
+  assert.equal(await fixtureJobDetail.isVisible(), true);
+  assert.equal(await fixtureJobDetail.getByText("Fixture client", { exact: true }).isVisible(), true);
+  assert.equal(await fixtureJobDetail.getByText("Call", { exact: true }).isVisible(), true);
+  assert.equal(await fixtureJobDetail.getByText("Anyone", { exact: true }).isVisible(), true);
+  assert.equal(await fixtureJobDetail.getByText("No next step", { exact: true }).isVisible(), true);
+  await fixtureJobDetail.getByRole("button", { name: "Back to Jobs" }).click();
+  assert.equal(await jobsWorkspace.locator("[data-job-row]").count(), 2,
+    "back returns to the active list without changing records");
   await jobsWorkspace.getByRole("button", { name: "Call 1" }).click();
   assert.equal(await jobsWorkspace.locator("[data-job-row]").count(), 1,
     "phase chips filter the active list");

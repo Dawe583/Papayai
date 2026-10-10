@@ -33,7 +33,7 @@ function Surface({ title, children, labelledBy }) {
   );
 }
 
-function JobTable({ rows, archive = false }) {
+function JobTable({ rows, archive = false, onOpen }) {
   if (!rows.length) return null;
   const label = archive ? "Paid jobs" : "Jobs on the bench";
   return (
@@ -67,6 +67,7 @@ function JobTable({ rows, archive = false }) {
             {!archive && <TableCell scope="col">Owner</TableCell>}
             {!archive && <TableCell scope="col">Deadline</TableCell>}
             <TableCell scope="col" align="right">{archive ? "Paid" : "Amount"}</TableCell>
+            <TableCell scope="col" align="right">Action</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -91,6 +92,16 @@ function JobTable({ rows, archive = false }) {
               <TableCell align="right">
                 <VuiTypography variant="caption" color="white">{job.priceText}</VuiTypography>
               </TableCell>
+              <TableCell align="right">
+                <VuiButton
+                  type="button"
+                  variant="text"
+                  color="info"
+                  aria-label={`Open job ${job.number} ${job.title}`}
+                  onClick={() => onOpen(job.id)}
+                  sx={{ minHeight: 44 }}
+                >Open</VuiButton>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -99,7 +110,50 @@ function JobTable({ rows, archive = false }) {
   );
 }
 
-export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onSelectedPhases }) {
+function DetailField({ label, value }) {
+  return (
+    <VuiBox sx={{ minWidth: 0, borderBottom: "1px solid rgba(255, 255, 255, 0.12)", py: 1.5 }}>
+      <VuiTypography variant="caption" color="text" display="block" mb={0.5}>{label}</VuiTypography>
+      <VuiTypography variant="body2" color="white" sx={{ overflowWrap: "anywhere" }}>{value}</VuiTypography>
+    </VuiBox>
+  );
+}
+
+function JobDetail({ job, onBack }) {
+  return (
+    <Grid container spacing={3}>
+      <Grid item xs={12}>
+        <Surface title={job ? `${job.number} ${job.title}` : "Job unavailable"} labelledBy="jobs-detail-title">
+          {job ? (
+            <>
+              <VuiBox display="grid" gridTemplateColumns={{ xs: "1fr", md: "repeat(2, minmax(0, 1fr))" }} gap={1} mb={2}>
+                <DetailField label="Client" value={job.client} />
+                <DetailField label="Phase" value={job.phaseLabel} />
+                <DetailField label="Owner" value={job.owner} />
+                <DetailField label="Deadline" value={job.deadline} />
+                {job.priceText && <DetailField label="Price" value={job.priceText} />}
+                <DetailField label="Estimated scope" value={job.estimateText || "Not set"} />
+                <DetailField label="Next step" value={job.nextStep} />
+              </VuiBox>
+              <VuiTypography variant="caption" color="text" display="block" mb={2}>
+                Editing, creation, and other job actions remain in the existing app during migration.
+              </VuiTypography>
+            </>
+          ) : (
+            <VuiTypography variant="body2" color="text" mb={2}>
+              This job is no longer available in the current data.
+            </VuiTypography>
+          )}
+          <VuiButton type="button" variant="outlined" color="white" onClick={onBack} sx={{ minHeight: 44 }}>
+            Back to Jobs
+          </VuiButton>
+        </Surface>
+      </Grid>
+    </Grid>
+  );
+}
+
+export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onSelectedPhases, selectedJobId, onSelectJob, getJob }) {
   const phaseKeys = jobs.phases.map(phase => phase.phase).join(",");
 
   useEffect(() => {
@@ -122,13 +176,17 @@ export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onS
       : [...current, phase]);
   }
 
+  if (selectedJobId) {
+    return <JobDetail job={getJob(selectedJobId)} onBack={() => onSelectJob(null)} />;
+  }
+
   return (
     <Grid container spacing={3}>
       <Grid item xs={12}>
         <Surface title="Work in progress" labelledBy="jobs-active-title">
           <VuiBox display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={2} mb={2}>
             <VuiTypography variant="caption" color="text">
-              Job details and creation remain in the existing app during migration.
+              Editing, creation, and other job actions remain in the existing app during migration.
             </VuiTypography>
             {jobs.ownerFilterAvailable && (
               <VuiBox role="group" aria-label="Filter jobs by owner" display="flex" flexWrap="wrap" gap={1}>
@@ -175,7 +233,7 @@ export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onS
             </VuiBox>
           )}
           {visibleRows.length
-            ? <JobTable rows={visibleRows} />
+            ? <JobTable rows={visibleRows} onOpen={onSelectJob} />
             : <VuiBox role="status" aria-live="polite" py={2}>
                 <VuiTypography variant="button" color="white" fontWeight="bold" display="block" mb={0.5}>
                   {phaseFiltered ? "Nothing in that phase" : "Nothing on the bench"}
@@ -189,7 +247,7 @@ export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onS
       {jobs.archive.length > 0 && (
         <Grid item xs={12}>
           <Surface title="Paid jobs" labelledBy="jobs-archive-title">
-            <JobTable rows={jobs.archive} archive />
+            <JobTable rows={jobs.archive} archive onOpen={onSelectJob} />
           </Surface>
         </Grid>
       )}

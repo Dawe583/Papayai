@@ -325,8 +325,9 @@ function MessagePanel({ title, children }) {
   );
 }
 
-export default function PreviewDashboard({ active, snapshot, onNavigate, onOwnerFilter }) {
+export default function PreviewDashboard({ active, snapshot, onNavigate, onOwnerFilter, onJobLookup }) {
   const [selectedJobPhases, setSelectedJobPhases] = useState([]);
+  const [selectedJobId, setSelectedJobId] = useState(null);
   const accountLabel = snapshot.ucet.prihlasen
     ? `Signed in as ${snapshot.ucet.uzivatel.mail || "Papayai account"}`
     : "No account is signed in.";
@@ -377,7 +378,7 @@ export default function PreviewDashboard({ active, snapshot, onNavigate, onOwner
             : !snapshot.ucet.prihlasen
               ? <MessagePanel title="Your Papayai account">Sign in to see your Papayai data.</MessagePanel>
               : snapshot.jobs
-                ? <JobsWorkspace jobs={snapshot.jobs} onOwnerFilter={onOwnerFilter} selectedPhases={selectedJobPhases} onSelectedPhases={setSelectedJobPhases} />
+                ? <JobsWorkspace jobs={snapshot.jobs} onOwnerFilter={onOwnerFilter} selectedPhases={selectedJobPhases} onSelectedPhases={setSelectedJobPhases} selectedJobId={selectedJobId} onSelectJob={setSelectedJobId} getJob={onJobLookup} />
                 : <MessagePanel title="Jobs data unavailable">The existing job data APIs are not available.</MessagePanel>
           : <MessagePanel title="Not ported yet">Papayai data, account, and sync stay with the existing app while this view is mapped.</MessagePanel>}
     </VuiBox>
