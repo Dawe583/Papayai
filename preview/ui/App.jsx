@@ -12,7 +12,7 @@ import {
   setTransparentSidenav,
 } from "./vendor/vision-ui/src/context";
 
-function AppShell({ snapshot }) {
+function AppShell({ snapshot, runtime }) {
   const [controller, dispatch] = useVisionUIController();
   const { miniSidenav } = controller;
   const [active, setActive] = useState("Overview");
@@ -51,7 +51,7 @@ function AppShell({ snapshot }) {
         sx={{ ml: { xs: 0, xl: miniSidenav ? "120px" : "274px" } }}
       >
         <VisionNavbar active={active} onMenu={openNavigation} />
-        <PreviewDashboard active={active} snapshot={snapshot} onNavigate={navigate} />
+        <PreviewDashboard active={active} snapshot={snapshot} onNavigate={navigate} onOwnerFilter={runtime.nastavFiltrZakazek} />
       </VuiBox>
     </VuiBox>
   );
@@ -69,7 +69,7 @@ export default function App({ runtime }) {
     <ThemeProvider theme={visionTheme}>
       <CssBaseline />
       <VisionUIControllerProvider>
-        <AppShell key={identity} snapshot={snapshot} />
+        <AppShell key={identity} snapshot={snapshot} runtime={runtime} />
       </VisionUIControllerProvider>
     </ThemeProvider>
   );

@@ -163,6 +163,62 @@ export function vytvorRuntime(Etalon) {
     });
   }
 
+  function ctiZakazky() {
+    const D = Etalon.data;
+    if (typeof D.zive !== "function" || typeof D.vPeci !== "function" ||
+        typeof D.archiv !== "function" || typeof D.podleFiltru !== "function" ||
+        typeof D.filtr !== "function" || typeof D.jsouCizi !== "function" ||
+        typeof D.jmenoKlienta !== "function" || typeof D.jmenoCloveka !== "function" ||
+        typeof D.zbyva !== "function" || typeof D.cislo !== "function" ||
+        !Array.isArray(D.FAZE) || !D.FAZE.length) return null;
+
+    const allActive = (D.zive() || []).concat(D.vPeci() || []);
+    const rows = D.podleFiltru("zakazky", allActive) || [];
+    const phaseOf = job => Math.max(0, Math.min(D.FAZE.length - 1, job.faze | 0));
+    const labelOf = phase => {
+      const label = D.FAZE[phase] || "unknown";
+      return label.charAt(0).toUpperCase() + label.slice(1);
+    };
+    const counts = new Map();
+    for (const job of rows) {
+      const phase = phaseOf(job);
+      counts.set(phase, (counts.get(phase) || 0) + 1);
+    }
+    const mapJob = (job, archived = false) => {
+      const phase = phaseOf(job);
+      return Object.freeze({
+        id: job.id,
+        number: job.cislo || "",
+        title: job.nazev || "",
+        phase,
+        phaseLabel: labelOf(phase),
+        client: D.jmenoKlienta(job.klient) || "No client",
+        owner: D.jmenoCloveka(job.kdo) || "Anyone",
+        deadline: job.termin ? D.zbyva(job.termin) : "No deadline",
+        deadlineDate: job.termin || "",
+        priceText: job.cena && (archived || job.faze < 6) ? D.cislo(job.cena) : ""
+      });
+    };
+    return Object.freeze({
+      ownerFilter: D.filtr("zakazky"),
+      ownerFilterAvailable: Boolean(D.jsouCizi(allActive)),
+      rows: Object.freeze(rows.map(job => mapJob(job))),
+      phases: Object.freeze([...counts.entries()].sort((a, b) => a[0] - b[0]).map(([phase, count]) => Object.freeze({
+        phase,
+        label: labelOf(phase),
+        count
+      }))),
+      archive: Object.freeze((D.archiv() || []).map(job => mapJob(job, true)))
+    });
+  }
+
+  function nastavFiltrZakazek(value) {
+    if (typeof Etalon.data.nastavFiltr !== "function") return null;
+    Etalon.data.nastavFiltr("zakazky", value);
+    oznam();
+    return snimek.jobs;
+  }
+
   function ctiStav() {
     const uzivatel = Etalon.ucet.kdo();
     return Object.freeze({
@@ -178,6 +234,7 @@ export function vytvorRuntime(Etalon) {
       }),
       synchronizace: ctiSynchronizaci(),
       overview: ctiPrehled(),
+      jobs: ctiZakazky(),
     });
   }
 
@@ -261,5 +318,6 @@ export function vytvorRuntime(Etalon) {
     cti: () => snimek,
     odber,
     spust,
+    nastavFiltrZakazek,
   });
 }

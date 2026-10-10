@@ -109,6 +109,71 @@ test("runtime exposes Home data from Papayai owners without inventing external v
   assert.deepEqual(emptyForecast.forecast, [], "an empty forecast series remains distinct from a missing balance");
 });
 
+test("runtime exposes Jobs rows and paid archive through existing data owners", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const today = new Date(2026, 9, 10, 12);
+  const allJobs = [
+    { id: "job-mine", cislo: "001", nazev: "My active work", klient: "client-1", faze: 2, cena: 12000, termin: "2026-10-12", kdo: "owner-1" },
+    { id: "job-other", cislo: "002", nazev: "Other active work", klient: "client-1", faze: 3, cena: 24000, termin: "2026-10-18", kdo: "owner-2" },
+    { id: "job-care", cislo: "003", nazev: "Care work", klient: "client-1", faze: 7, cena: 0, termin: "", kdo: "owner-1" },
+    { id: "job-paid", cislo: "004", nazev: "Paid work", klient: "client-1", faze: 6, cena: 5000, termin: "", kdo: "owner-2" },
+    { id: "job-unassigned", cislo: "005", nazev: "Unassigned work", klient: "client-1", faze: 1, cena: 0, termin: "", kdo: "" }
+  ];
+  let ownerFilter = "ja";
+  const data = {
+    db: { zakazky: allJobs, sliby: [], nabidky: [] },
+    usazeno: () => true,
+    penize: () => ({ zaplaceno: 0 }),
+    vyhled: () => ({ maZustatek: false, mesice: [] }),
+    rok: () => [],
+    zive: () => allJobs.filter(job => job.faze < 6),
+    vPeci: () => allJobs.filter(job => job.faze === 7),
+    archiv: () => allJobs.filter(job => job.faze === 6).sort((a, b) => b.cislo.localeCompare(a.cislo)),
+    filtr: () => ownerFilter,
+    nastavFiltr: (_key, value) => { ownerFilter = value === "vsichni" ? "vsichni" : "ja"; return ownerFilter; },
+    podleFiltru: (_key, jobs) => ownerFilter === "vsichni" ? jobs : jobs.filter(job => !job.kdo || job.kdo === "owner-1"),
+    jsouCizi: jobs => jobs.some(job => job.kdo && job.kdo !== "owner-1"),
+    jmenoKlienta: id => id === "client-1" ? "Example client" : "",
+    jmenoCloveka: id => id === "owner-1" ? "Me" : id === "owner-2" ? "Other owner" : "",
+    zbyva: date => date ? "tomorrow" : "",
+    cislo: value => String(value),
+    dnes: () => today,
+    den: value => {
+      const date = value instanceof Date ? value : new Date(value + "T12:00:00");
+      return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+    },
+    datum: value => value,
+    datumKratce: value => value,
+    DNY: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    MESICE_1: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    FAZE: ["lead", "proposal", "agreed", "active", "delivered", "invoiced", "paid", "care"]
+  };
+  const Etalon = {
+    data,
+    ucet: { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  };
+  const runtime = vytvorRuntime(Etalon);
+  const own = runtime.cti().jobs;
+  assert.equal(own.ownerFilter, "ja");
+  assert.equal(own.ownerFilterAvailable, true);
+  assert.deepEqual(own.rows.map(job => job.id), ["job-mine", "job-unassigned", "job-care"]);
+  assert.deepEqual(own.phases.map(phase => [phase.phase, phase.count]), [[1, 1], [2, 1], [7, 1]]);
+  assert.equal(own.rows[0].client, "Example client");
+  assert.equal(own.rows[0].owner, "Me");
+  assert.equal(own.rows[0].deadline, "tomorrow");
+  assert.equal(own.rows[0].priceText, "12000");
+  assert.equal(own.rows.find(job => job.id === "job-care").priceText, "", "care work must not imply unpaid revenue");
+  assert.deepEqual(own.archive.map(job => job.id), ["job-paid"], "the paid archive stays available outside the Mine filter");
+  assert.equal(own.archive[0].priceText, "5000");
+  assert.equal(allJobs.length, 5, "read-only filtering must not mutate business records");
+  runtime.nastavFiltrZakazek("vsichni");
+  const everyone = runtime.cti().jobs;
+  assert.equal(everyone.ownerFilter, "vsichni");
+  assert.deepEqual(everyone.rows.map(job => job.id), ["job-mine", "job-other", "job-unassigned", "job-care"]);
+  assert.deepEqual(everyone.phases.map(phase => [phase.phase, phase.count]), [[1, 1], [2, 1], [3, 1], [7, 1]]);
+});
+
 test("runtime releases source listeners when its last subscriber leaves", async () => {
   const { vytvorRuntime } = await import("./ui/runtime.mjs");
   const dataListeners = new Set();

@@ -55,10 +55,11 @@ ${build.stderr}`);
   assert.equal(await home.getByText("Sign in to see your Papayai data.").isVisible(), true);
   assert.equal(await home.locator("[data-home-value]").count(), 0,
     "signed-out users must not see empty-looking business metrics");
-  await page.getByRole("button", { name: "Jobs" }).click();
-  assert.equal(await page.getByRole("heading", { name: "Jobs" }).count(), 1);
-  assert.equal(await page.getByText("This workspace view is not mapped to Vision UI yet.").isVisible(), true);
-  assert.equal(await page.getByText("Papayai data, account, and sync stay with the existing app while this view is mapped.").isVisible(), true);
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Jobs" }).click();
+  const signedOutJobs = page.getByRole("region", { name: "Jobs workspace" });
+  assert.equal(await signedOutJobs.getByText("Sign in to see your Papayai data.").isVisible(), true);
+  assert.equal(await signedOutJobs.locator("[data-job-row]").count(), 0,
+    "signed-out users must not see any job records");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Open navigation" }).click();
@@ -90,6 +91,13 @@ ${build.stderr}`);
   await signedInPage.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno && window.PapayaiRuntime.cti().ucet.prihlasen);
   const signedInHome = signedInPage.getByRole("region", { name: "Home overview" });
   assert.equal(await signedInHome.getByText("Signed in as fixture@example.test").isVisible(), true);
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Jobs" }).click();
+  const emptyJobs = signedInPage.getByRole("region", { name: "Jobs workspace" });
+  assert.equal(await emptyJobs.getByText("Nothing on the bench").isVisible(), true);
+  assert.equal(await emptyJobs.locator("[data-job-row]").count(), 0,
+    "an empty database must not produce placeholder job rows");
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview" }).click();
+  await signedInHome.waitFor();
   assert.equal(await signedInHome.getByText("No GitHub contribution snapshot is available in this build.").isVisible(), true);
   assert.equal(await signedInHome.getByText("Team summary unavailable.").isVisible(), true);
   await signedInHome.getByRole("button", { name: "Open GitHub connections" }).click();
@@ -134,8 +142,49 @@ ${build.stderr}`);
   assert.equal(await sanitizedRect.getAttribute("fill"), null);
   assert.equal(await sanitizedRect.getAttribute("onload"), null);
   assert.equal(await sanitizedRect.getAttribute("href"), null);
-  await signedInPage.getByRole("button", { name: /Fixture job/ }).click();
-  assert.equal(await signedInPage.getByRole("heading", { name: "Jobs" }).count(), 1,
+  await signedInPage.evaluate(() => {
+    window.Etalon.data.zmen(db => {
+      db.zakazky.push(
+        { id: "vision-fixture-job-other", cislo: "2", klient: "vision-fixture-client", nazev: "Other fixture job", faze: 3, cena: 5000, termin: "", kdo: "another-owner" },
+        { id: "vision-fixture-care-job", cislo: "3", klient: "vision-fixture-client", nazev: "Fixture care job", faze: 7, cena: 12000, termin: "", kdo: "vision-fixture" },
+        { id: "vision-fixture-paid-job", cislo: "4", klient: "vision-fixture-client", nazev: "Paid fixture job", faze: 6, cena: 2500, termin: "", kdo: "another-owner" }
+      );
+    });
+  });
+  await signedInPage.waitForFunction(() => window.PapayaiRuntime.cti().jobs?.rows.length === 2);
+  await signedInHome.getByRole("button", { name: /Fixture job/ }).click();
+  assert.equal(await signedInPage.getByRole("heading", { name: "Jobs", exact: true }).count(), 1,
     "Home agenda actions must keep their legacy destination");
+  const jobsWorkspace = signedInPage.getByRole("region", { name: "Jobs workspace" });
+  assert.equal(await jobsWorkspace.locator('[data-job-row="vision-fixture-job"]').isVisible(), true);
+  assert.equal(await jobsWorkspace.getByText("Fixture care job").isVisible(), true);
+  assert.equal(await jobsWorkspace.getByText("Other fixture job").count(), 0,
+    "Mine must retain the existing owner scope");
+  assert.equal(await jobsWorkspace.getByText("Paid fixture job").isVisible(), true,
+    "paid jobs remain in the separate archive");
+  assert.equal(await jobsWorkspace.locator("[data-job-row]").count(), 2);
+  await jobsWorkspace.getByRole("button", { name: "Call 1" }).click();
+  assert.equal(await jobsWorkspace.locator("[data-job-row]").count(), 1,
+    "phase chips filter the active list");
+  assert.equal(await jobsWorkspace.getByText("Fixture care job").count(), 0);
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview" }).click();
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Jobs" }).click();
+  assert.equal(await jobsWorkspace.getByRole("button", { name: "Call 1" }).getAttribute("aria-pressed"), "true",
+    "phase filters stay selected while switching views");
+  await jobsWorkspace.getByRole("button", { name: "Clear phase filters" }).click();
+  assert.equal(await jobsWorkspace.locator("[data-job-row]").count(), 2);
+  await jobsWorkspace.getByRole("button", { name: "Everyone" }).click();
+  assert.equal(await jobsWorkspace.getByText("Other fixture job").isVisible(), true,
+    "Everyone must reuse the shared owner filter");
+  assert.equal(await jobsWorkspace.locator("[data-job-row]").count(), 3);
+  await jobsWorkspace.getByRole("button", { name: "Deposit 1" }).click();
+  assert.equal(await jobsWorkspace.locator("[data-job-row]").count(), 1);
+  assert.equal(await jobsWorkspace.getByText("Other fixture job").isVisible(), true);
+  await signedInPage.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await signedInPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
+    "the Jobs table must stay inside the phone viewport");
+  const jobButtonHeights = await jobsWorkspace.getByRole("button").evaluateAll(buttons =>
+    buttons.map(button => button.getBoundingClientRect().height));
+  assert.ok(jobButtonHeights.every(height => height >= 44), "Jobs controls must keep 44px touch targets");
   assert.deepEqual(signedInErrors, []);
 });
