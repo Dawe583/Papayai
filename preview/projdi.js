@@ -2312,6 +2312,85 @@ async function prazdnaAppka(b, ukony) {
     return kam.length + ' cest ven, ' + nulove.length + ' ztlumených řádků';
   });
 
+  await zkusObchuzkou('Home zobrazuje počet nerozhodnutých nálezů Radaru', async () => {
+    await p.evaluate(() => window.Etalon.app.jdi('prehled'));
+    await p.waitForTimeout(300);
+    return p.evaluate(() => {
+      const D = window.Etalon.data;
+      const el = document.querySelector('.view[data-view="prehled"]');
+      const q = k => el.querySelector('[data-p="' + k + '"]');
+      const stav = D.radarStav() || { pocet: 0, prijatych: 0 };
+      const cekano = Math.max(0, (stav.pocet || 0) - (stav.prijatych || 0));
+      const slot = q('radar');
+      const radek = slot.closest('[data-go]');
+      if (slot.textContent.replace(/\s/g, '') !== D.cislo(cekano).replace(/\s/g, '')) {
+        throw new Error('Home Radar píše ' + slot.textContent + ', nerozhodnutých má být ' + cekano);
+      }
+      if (!radek || radek.dataset.go !== 'radar') throw new Error('Home Radar nevede do Radaru');
+      return cekano + ' unresolved findings; accepted findings excluded';
+    });
+  });
+
+  await zkusObchuzkou('Home agenda matches the next seven days and event destinations', async () => {
+    await p.evaluate(() => window.Etalon.app.jdi('prehled'));
+    await p.waitForTimeout(300);
+    return p.evaluate(() => {
+      const D = window.Etalon.data;
+      const el = document.querySelector('.view[data-view="prehled"]');
+      const q = k => el.querySelector('[data-p="' + k + '"]');
+      const udalosti = (D.udalostiVse && D.udalostiVse()) || [];
+      const dnes = D.den(D.dnes());
+      const doDne = D.den(new Date(D.dnes().getTime() + 7 * 24 * 3600 * 1000));
+      const tyden = udalosti.filter(u => u && u.den >= dnes && u.den <= doDne).slice(0, 5);
+      const preklad = { klient: 'klienti', 'klient-plus': 'klienti', zakazka: 'zakazky', faktura: 'kasa' };
+      const pohledy = new Set([...document.querySelectorAll('.view[data-view]')].map(x => x.dataset.view));
+      const skutecne = [...q('prAgendaSeznam').querySelectorAll('.pr-agenda-radek')].map(x => [
+        x.querySelector('.k')?.textContent.trim() || '',
+        x.querySelector('.v')?.textContent.trim() || '',
+        x.dataset.go || ''
+      ]);
+      const cekane = tyden.map(u => [
+        u.nadpis,
+        D.datumKratce(u.den),
+        pohledy.has(preklad[u.kam] || u.kam) ? (preklad[u.kam] || u.kam) : 'kalendar'
+      ]);
+      const d0 = D.dnes();
+      const popiskyDni = Array.from({ length: 7 }, (_, i) => {
+        const den = D.den(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i));
+        const n = udalosti.filter(u => u && u.den === den).length;
+        return [D.datum(den) + ', ' + n + ' events', n > 0];
+      });
+      const skutecneDny = [...q('prWeek').querySelectorAll('.pr-day')].map(x => [
+        x.getAttribute('aria-label'), !!x.querySelector('i.has-events')
+      ]);
+      if (JSON.stringify(skutecne) !== JSON.stringify(cekane)) {
+        throw new Error('Home agenda differs from D.udalostiVse(): ' + JSON.stringify({ skutecne, cekane }));
+      }
+      if (JSON.stringify(skutecneDny) !== JSON.stringify(popiskyDni)) {
+        throw new Error('Home week strip differs from D.udalostiVse(): ' + JSON.stringify({ skutecneDny, popiskyDni }));
+      }
+      if (q('prAgendaPrazdno').hidden !== (tyden.length > 0)) {
+        throw new Error('Home empty agenda state does not match the event list');
+      }
+      return skutecne.length + ' agenda rows, seven dated cells, routes resolve';
+    });
+  });
+
+  await zkusObchuzkou('Home team sentence reflects the available team file state', async () => {
+    await p.evaluate(() => window.Etalon.app.jdi('prehled'));
+    await p.waitForTimeout(300);
+    return p.evaluate(() => {
+      const D = window.Etalon.data;
+      const t = window.Etalon.zvenku && typeof window.Etalon.zvenku.tym === 'function'
+        ? window.Etalon.zvenku.tym() : { kdy: '', lide: [] };
+      const cekano = !t.kdy ? 'No team file yet.'
+        : D.kusy((t.lide || []).length, 'member') + ' in team file dated ' + D.datumKratce(t.kdy);
+      const aktualni = document.querySelector('.view[data-view="prehled"] [data-p="ccTymVeta"]')?.textContent.trim() || '';
+      if (aktualni !== cekano) throw new Error('Home team sentence is ' + JSON.stringify(aktualni) + ', expected ' + JSON.stringify(cekano));
+      return cekano;
+    });
+  });
+
   await zkus('Home charts name currency, match exact values, and explain an empty forecast', () => {
     const D = window.Etalon.data;
     const el = document.querySelector('.view[data-view="prehled"]');
@@ -4607,23 +4686,18 @@ async function prazdnaAppka(b, ukony) {
                 so ? so.left - q.left : 0, so ? so.top - q.top : 0];
       };
       const pred = ram();
-      /* Rám v klidu. Zaostření nemusí být obrys: pole v kůži hlásí
-         zaostření rámem, který se v tu chvíli zhustí a zbarví, a to je
-         záměr popsaná v etalon.css u plovoucího popisku. Bez této
-         dvojice by tvrzení "kdo si obrys zruší, přijde o zaostření
-         úplně" odmítalo právě ty prvky, které zaostření mají. */
+      /* Textová pole mají při klávesovém :focus-visible tříbodový
+         box-shadow. Skutečný Tab ověřuje ux-states-test.js, protože
+         programatické focus() tento stav nenastaví. */
       const rameKlid = getComputedStyle(el).borderTopWidth + ' ' +
         getComputedStyle(el).borderTopColor;
       if (pred[2] < 2 || pred[3] < 2) return;
       el.focus({ preventScroll: true });
       const po = ram();
       const s = getComputedStyle(el);
-      /* Dvojče stavu. Repozitář kreslí zaostření dvojicí: ke každému
-         selektoru s :focus-visible stojí .je-zaostreno (knihovna.css,
-         úvod oddílu o dvojicích stavů). Programové focus() tu ale
-         :focus-visible nesplní, takže obrys z toho pravidla není vidět
-         a prvek by vypadal, že zaostření nemá, přestože ho má. Proto
-         se tu dvojče připne na moment a změří se, jestli obrys vznikne. */
+      /* Dvojče pro komponenty s vlastním selektorem .je-zaostreno.
+         Programatické focus() nespustí :focus-visible. Textová pole mají
+         3px box-shadow až při skutečném Tabu, proto je zvlášť měří test. */
       el.classList.add('je-zaostreno');
       const s2 = getComputedStyle(el);
       const obrysDvojce = s2.outlineStyle + ' ' + s2.outlineWidth + ' ' + s2.outlineOffset;
@@ -4634,6 +4708,7 @@ async function prazdnaAppka(b, ukony) {
             ? '.' + el.className.split(' ')[0] : ''),
         posun: Math.max(...pred.map((v, i) => Math.abs(po[i] - v))),
         vidi: el.matches(':focus-visible'),
+        jePole: el.matches('.q-pole-vstup'),
         obrys: s.outlineStyle + ' ' + s.outlineWidth + ' ' + s.outlineOffset,
         rame: s.borderTopWidth + ' ' + s.borderTopColor,
         rameKlid: rameKlid,
@@ -4651,28 +4726,25 @@ async function prazdnaAppka(b, ukony) {
     return out;
   };
 
-  await zkusObchuzkou('zaostření klávesnicí neposune ani bod', async () => {
+  await zkusObchuzkou('zaostření nemění geometrii ovládacích prvků', async () => {
     const sebrano = await obejdi(POHLEDY, FOKUS_MERENI);
-    let kusu = 0, nejvetsi = 0, kde = '', bezObrysu = [];
+    let kusu = 0, nejvetsi = 0, kde = '', bezZnaku = [];
     sebrano.forEach(o => o.nalezy.forEach(n => {
       kusu++;
       if (n.posun > nejvetsi) { nejvetsi = n.posun; kde = o.pohled + ' ' + n.znacka; }
-      // Zaostření je obrys NEBO změna rámu. Kdo má oba nulové, o
-      // zaostření přijde úplně. Kdo má jen rám, ten se v tu chvíli
-      // zhustí nebo zbarví, což je záměr polí v kůži: rám pole je
-      // sám sobě ostrá linka, viz etalon.css u plovoucího popisku.
-      // Třetí možnost je obrys z dvojče .je-zaostreno, kterým se zaostření
-      // kreslí vedle :focus-visible a programové focus() ho nesplní.
-      if (/none/.test(n.obrys) && /none/.test(n.obrysDvojce) &&
+      // Pole q-pole-vstup ověřuje skutečný Tab test, protože jejich
+      // viditelný signál je 3px box-shadow pod :focus-visible. Ostatní
+      // prvky potřebují obrys, dvojče nebo změnu rámu i při focus().
+      if (!n.jePole && /none/.test(n.obrys) && /none/.test(n.obrysDvojce) &&
           n.rame === n.rameKlid) {
-        bezObrysu.push(o.pohled + ' ' + n.znacka);
+        bezZnaku.push(o.pohled + ' ' + n.znacka);
       }
     }));
     if (!kusu) throw new Error('obchůzka nenašla ani jeden ovládatelný prvek');
     if (nejvetsi > 0.001) throw new Error('zaostření posunulo ' + kde + ' o ' +
       nejvetsi.toFixed(3) + ' bodu');
-    if (bezObrysu.length) throw new Error('obrys v klidu chybí: ' +
-      [...new Set(bezObrysu)].slice(0, 4).join(', '));
+    if (bezZnaku.length) throw new Error('viditelný znak zaostření chybí: ' +
+      [...new Set(bezZnaku)].slice(0, 4).join(', '));
     await p.evaluate(() => {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     });

@@ -162,8 +162,9 @@ body:is(.skin-den,.skin-noc).app .dock .console-tools {
   gap: 8px;
 }
 
+/* Tlačítka Search a Capture měla 42x42; dotykový cíl drží 44x44. */
 body:is(.skin-den,.skin-noc).app .dock .console-tools > :is(button,select) {
-  min-height: 42px;
+  min-height: var(--ui-control-height);
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-tools button {
@@ -318,9 +319,9 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
   body:is(.skin-den,.skin-noc).app .dock .console-tools .appearance-control,
   body:is(.skin-den,.skin-noc).app .dock .console-tools .q-ucet { display: none !important; }
   body:is(.skin-den,.skin-noc).app .dock .console-tools button {
-    width: 42px;
-    min-width: 42px;
-    height: 42px;
+    width: var(--ui-control-height);
+    min-width: var(--ui-control-height);
+    height: var(--ui-control-height);
     padding: 0;
   }
   body:is(.skin-den,.skin-noc).app .dock .console-tools .console-capture { border-radius: 13px; }
@@ -471,6 +472,10 @@ body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,
   color: var(--ui-ink-muted);
   background: transparent !important;
 }
+/* Spoušť Exportu v Reportu měla zásah 42px; cíl drží 44px. */
+body:is(.skin-den,.skin-noc).app .view .q-menu-lista .q-menu-polozka > button {
+  min-height: var(--ui-control-height);
+}
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) :is([aria-selected="true"],[aria-checked="true"],[aria-pressed="true"],.on) {
   color: var(--ui-ink) !important;
   background: var(--ui-panel-raised) !important;
@@ -579,8 +584,9 @@ body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > b {
   font-weight: 620;
 }
 body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > .center { margin: 4px 0 0 !important; }
+/* Prázdné tlačítko v Radaru mělo zásah 42px; cíl drží 44px. */
 body:is(.skin-den,.skin-noc).app .view .prazdno:not(.graf-prazdno) > .center > button {
-  min-height: 40px;
+  min-height: var(--ui-control-height);
   padding-inline: 14px;
   color: var(--ui-accent-ink);
   background: transparent;

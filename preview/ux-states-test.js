@@ -473,6 +473,18 @@ test('Search keeps live results primary and clears from the field', async t => {
     '.view.on[data-view="hledani"] [data-p="nalezy"] .prazdno'
   ));
   assert.equal(await clear.isVisible(), true, 'Typing reveals the clear control');
+  /* GEOMETRIE SE MĚŘÍ NA USTÁLENÉM SNÍMKU, NE UPROSTŘED PŘECHODU.
+     Při přechodu naměřila brána 43,9999847 px, jen 0,0000153 px pod 44.
+     Laťka zůstává 44; čeká se jen na dva po sobě jdoucí snímky se stejnou
+     výškou, aby se měřil klidový stav, ne mezisnímek. */
+  await page.waitForFunction(() => {
+    const b = document.querySelector('.view.on[data-view="hledani"] [data-akce="dotazVypni"]');
+    if (!b) return false;
+    const h = b.getBoundingClientRect().height;
+    if (window.__rozmerStabilni === h) return true;
+    window.__rozmerStabilni = h;
+    return false;
+  }, null, { timeout: 3000, polling: 'raf' });
   const fit = await page.evaluate(() => {
     const input = document.querySelector('.view.on[data-view="hledani"] [data-pole="dotaz"]');
     const icon = input.parentElement.querySelector('.ikona').getBoundingClientRect();
@@ -508,6 +520,50 @@ test('Search keeps live results primary and clears from the field', async t => {
     'Supporting search details remain available on a desktop');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
     'Search stays within the desktop viewport');
+});
+
+test('Text fields show their focus ring after real Tab navigation in both skins', async t => {
+  const page = await openS(t);
+  await page.setViewportSize({ width: 402, height: 874 });
+  const fields = [
+    ['uvod', 'input.q-pole-vstup'],
+    ['zakazka', 'textarea.q-pole-vstup'],
+    ['nova', 'input.q-pole-vstup'],
+    ['hledani', 'input.q-pole-vstup']
+  ];
+  for (const [view, selector] of fields) {
+    const id = view === 'zakazka'
+      ? await page.evaluate(() => Etalon.data.db.zakazky[0]?.id) : null;
+    await page.evaluate(({ view, id }) => Etalon.app.jdi(view, id), { view, id });
+    await page.waitForFunction(view => document.querySelector('.view.on')?.dataset.view === view, view);
+    await page.evaluate(() => Etalon.app.dojedVse());
+    const field = page.locator('.view.on ' + selector).first();
+    assert.equal(await field.count(), 1, view + ': text field exists');
+    assert.equal(await field.isVisible(), true, view + ': text field is visible');
+    await field.scrollIntoViewIfNeeded();
+    for (const skin of ['skin-den', 'skin-noc']) {
+      await page.evaluate(skin => {
+        document.body.classList.remove('skin-den', 'skin-noc');
+        document.body.classList.add(skin);
+        document.activeElement?.blur();
+      }, skin);
+      let reached = false;
+      for (let step = 0; step < 100; step++) {
+        await page.keyboard.press('Tab');
+        reached = await field.evaluate(el => document.activeElement === el);
+        if (reached) break;
+      }
+      assert.equal(reached, true, skin + ' ' + view + ': Tab reaches the text field');
+      const ring = await field.evaluate(el => ({
+        focusVisible: el.matches(':focus-visible'),
+        shadow: getComputedStyle(el).boxShadow
+      }));
+      assert.equal(ring.focusVisible, true, skin + ' ' + view + ': keyboard focus is visible to CSS');
+      assert.ok(ring.shadow !== 'none' && /\b3px\b/.test(ring.shadow),
+        skin + ' ' + view + ': 3px focus ring is visible, got ' + ring.shadow);
+      await field.evaluate(el => el.blur());
+    }
+  }
 });
 
 test('Command shortcut focuses search and returns focus on Escape', async t => {
