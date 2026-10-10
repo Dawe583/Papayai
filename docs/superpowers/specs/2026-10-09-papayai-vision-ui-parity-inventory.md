@@ -55,7 +55,7 @@ The scan found **108 literal action keys**. **44** of those strings appear liter
 | Papayai route or surface | Current implementation source | Exact Figma frame and visual-element map | States and screenshot evidence |
 |---|---|---|---|
 | `uvod` (First run) | `preview/screens/21-uvod.html` | **Open:** exact Figma frame, composition, UI parts, tokens, and icons | **Open:** states, reference-sized screenshot, and responsive screenshots |
-| `prehled` (Overview) | `preview/screens/36-prehled.html` | **Open:** exact Figma frame, composition, UI parts, tokens, and icons | **Open:** states, reference-sized screenshot, and responsive screenshots |
+| `prehled` (Overview) | `preview/screens/36-prehled.html` | **Candidate, incomplete:** `Dashboard Screen` (`580:3777`, 1920 x 1654). See the candidate route map below; Papayai field, icon, token, and component assignments are not accepted yet. | **Open:** applicable states, 1920 frame capture, 390/768/1440 screenshots, and comparison |
 | `nabidka` (Main menu) | `preview/screens/02-nabidka.html` | **Open:** exact Figma frame, composition, UI parts, tokens, and icons | **Open:** states, reference-sized screenshot, and responsive screenshots |
 | `zakazky` (Jobs) | `preview/screens/04-zakazky.html` | **Open:** exact Figma frame, composition, UI parts, tokens, and icons | **Open:** states, reference-sized screenshot, and responsive screenshots |
 | `zakazka` (Job detail) | `preview/screens/05-zakazka.html` | **Open:** exact Figma frame, composition, UI parts, tokens, and icons | **Open:** states, reference-sized screenshot, and responsive screenshots |
@@ -98,7 +98,17 @@ The scan found **108 literal action keys**. **44** of those strings appear liter
 | Surface `scenarios` (Scenarios) | `preview/moduly/85-scenarios.js` | **Open:** exact Figma frame/composition and all visual elements | **Open:** open/closed, keyboard/focus, data states, and responsive screenshots |
 | Surface `faktura` (Invoice) | `preview/moduly/20-penize.js` | **Open:** exact Figma frame/composition and all visual elements | **Open:** open/closed, keyboard/focus, data states, and responsive screenshots |
 
-The `OPEN` cells are deliberate. Replace them with exact frame names and evidence after inspecting/exporting the referenced Figma file. If that file cannot be inspected, block visual implementation and request access or exports. No overall route or visual-map task is complete while any cell remains open.
+Rows marked **Open** lack a completed route-level mapping. A **Candidate** frame is not a completed mapping; it still needs exact component, token, icon, and state assignments plus screenshot evidence. If the Figma file cannot be inspected, block visual implementation and request access or exports. No route or visual-map task is complete while any route or surface lacks the full mapping and evidence.
+
+## Candidate route map: `prehled` (incomplete)
+
+**Figma target:** `Dashboard Screen`, node `580:3777`, 1920 x 1654. Candidate composition uses the shared Sidebar and Breadcrumb, the four 382 x 80 KPI tiles, the 652 x 344 welcome card, the 1600 x 813 analytics region, and the 1600 x 519 lower content region with Projects and Orders overview cards. The source frame and bounds are listed above. This is a frame-level candidate, not a screenshot-verified match.
+
+**Papayai data and action owner:** `preview/ui/runtime.mjs:24-164` builds the Overview projection from the existing money, runway, yearly-income, jobs, event, inbox, proposal, promise, and call APIs. `preview/ui/components/PreviewDashboard.jsx:197-318` renders it, and `preview/ui/components/PreviewDashboard.jsx:8-25` contains route labels. Existing actions include metric cards to Cash, Jobs, Runway, Radar, Inbox, and Promises; finance panels to Cash and Runway; date cells to Calendar; upcoming event rows to their resolved destination; the GitHub connection prompt to Connections; Capture to `zapis`; and quick links to Jobs, Clients, and Pipeline (`preview/ui/components/PreviewDashboard.jsx:197-318`, `preview/ui/components/PreviewDashboard.jsx:329-368`; `preview/ui/runtime.mjs:77-108`). Keep these actions on their current Papayai owners.
+
+**Known mismatch:** the current draft defines seven metric cards, not the frame's four-card row, and adds a Contribution calendar, Team summary, and Quick links without mapping them to the Dashboard frame (`preview/ui/components/PreviewDashboard.jsx:197-318`). The optional team data comes from `Etalon.zvenku.tym` (`preview/ui/runtime.mjs:110-131`), while Papayai is scoped as a personal freelancer tool, not a team product (`README.md:3-15`). Do not carry the Team summary fallback forward without a documented Papayai use case. Contribution data is an existing capability, but its Dashboard placement remains an adaptation, not a direct Figma component match.
+
+**Verification gap:** runtime tests cover the Overview projection and missing external data (`preview/ui-runtime-test.cjs:13-110`). The browser test exercises Overview/auth at 1440 px and shell navigation at 768 and 390 px (`preview/ui-shell-test.cjs:13-84`, `preview/ui-shell-test.cjs:102-249`). It does not record a Figma screenshot comparison. The 1920 x 1654 reference capture, complete empty/loading/populated/error/offline/focus mapping, exact icon/token map, and visual diffs remain open.
 
 ## Module action and data map
 
