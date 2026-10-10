@@ -220,6 +220,112 @@ test("runtime exposes Jobs rows and paid archive through existing data owners", 
   assert.equal(runtime.ctiZakazku("job-mine").nextStep, "Send it");
 });
 
+test("runtime projects Clients using the CRM owner summary", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const clients = [
+    { id: "client-cold", jmeno: "Cold Studio", kontakt: "hello@cold.test", mail: "billing@cold.test", tel: "+420 111", web: "cold.test", mesto: "Brno", stitky: ["design", "care"], odkud: "referral", stav: "klient" },
+    { id: "client-tie", jmeno: "Paid Studio", stitky: [], stav: "klient" },
+    { id: "client-warm", jmeno: "Warm Bakery", kontakt: "team@warm.test", web: "warm.test", mesto: "Prague", stitky: ["food"], odkud: "web", stav: "lead" },
+    { id: "client-lost", jmeno: "Lost Studio", stav: "ztraceny", stitky: [] }
+  ];
+  const souhrny = {
+    strop: 1000,
+    podleId: {
+      "client-cold": { obrat: 1000, kdy: "2026-10-01" },
+      "client-tie": { obrat: 500, kdy: "2026-10-05" },
+      "client-warm": { obrat: 250, kdy: "2026-10-09" },
+      "client-lost": { obrat: 0, kdy: "" }
+    }
+  };
+  const teploById = {
+    "client-cold": { teplo: 0.1, dnu: 81 },
+    "client-tie": { teplo: 0.1, dnu: 81 },
+    "client-warm": { teplo: 0.9, dnu: 9 },
+    "client-lost": { teplo: 0.2, dnu: 45 }
+  };
+  const data = {
+    usazeno: () => true,
+    db: {
+      klienti: clients,
+      zakazky: [
+        { id: "job-cold-1", klient: "client-cold" },
+        { id: "job-cold-2", klient: "client-cold" },
+        { id: "job-warm", klient: "client-warm" }
+      ],
+      sliby: [], nabidky: [], platby: []
+    },
+    souhrnyKlientu: () => souhrny,
+    teplo: (id, strop, receivedSummary) => {
+      assert.equal(strop, 1000);
+      assert.equal(receivedSummary, souhrny, "the CRM owner summary must be reused for every client");
+      return teploById[id];
+    },
+    predDny: days => `${days} days ago`,
+    datumKratce: date => `short ${date}`,
+    cislo: value => `${value} CZK`
+  };
+  const account = { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) };
+  const Etalon = {
+    data,
+    ucet: account,
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  };
+  const runtime = vytvorRuntime(Etalon);
+  const directory = runtime.cti().clients;
+  assert.ok(directory, "Clients must be included in the live React snapshot");
+  assert.deepEqual(directory.rows.map(client => client.id), ["client-cold", "client-tie", "client-lost", "client-warm"],
+    "client rows must retain legacy warmth then paid-value ordering");
+  const cold = directory.rows[0];
+  assert.equal(cold.name, "Cold Studio");
+  assert.equal(cold.contact, "hello@cold.test");
+  assert.equal(cold.email, "billing@cold.test");
+  assert.equal(cold.phone, "+420 111");
+  assert.equal(cold.web, "cold.test");
+  assert.equal(cold.city, "Brno");
+  assert.deepEqual(cold.tags, ["design", "care"]);
+  assert.equal(cold.source, "referral");
+  assert.equal(cold.state, "klient");
+  assert.equal(cold.spent, 1000);
+  assert.equal(cold.spentText, "1000 CZK");
+  assert.equal(cold.jobCount, 2);
+  assert.equal(cold.lastContact, "2026-10-01");
+  assert.equal(cold.lastContactText, "short 2026-10-01");
+  assert.equal(cold.warmth, 0.1);
+  assert.equal(cold.warmthText, "81 days ago");
+  assert.equal(Object.isFrozen(directory), true);
+  assert.equal(Object.isFrozen(directory.rows), true);
+  assert.equal(Object.isFrozen(cold), true);
+  assert.equal(Object.isFrozen(cold.tags), true);
+  assert.equal(clients[0].jmeno, "Cold Studio", "projection must not mutate business records");
+});
+
+test("runtime delegates client creation only for a signed-in account", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  let created = 0;
+  let received;
+  const data = {
+    usazeno: () => true,
+    db: { klienti: [], zakazky: [], sliby: [], nabidky: [], platby: [] },
+    novyKlient: fields => { created++; received = fields; return "client-created"; }
+  };
+  const account = { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) };
+  const Etalon = {
+    data,
+    ucet: account,
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  };
+  const runtime = vytvorRuntime(Etalon);
+  assert.equal(runtime.vytvorKlienta({ jmeno: " New Client ", odkud: "ručně" }), "client-created");
+  assert.equal(created, 1);
+  assert.deepEqual(received, { jmeno: " New Client ", odkud: "ručně" }, "creation must delegate to D.novyKlient");
+  const signedOut = vytvorRuntime({
+    ...Etalon,
+    ucet: { ...account, mam: () => false }
+  });
+  assert.equal(signedOut.vytvorKlienta({ jmeno: "Blocked" }), null);
+  assert.equal(created, 1, "signed-out callers must not reach the client write owner");
+});
+
 test("runtime releases source listeners when its last subscriber leaves", async () => {
   const { vytvorRuntime } = await import("./ui/runtime.mjs");
   const dataListeners = new Set();

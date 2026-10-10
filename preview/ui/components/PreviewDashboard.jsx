@@ -3,6 +3,7 @@ import { Button, Grid } from "@mui/material";
 import VuiBox from "../vendor/vision-ui/src/components/VuiBox";
 import VuiTypography from "../vendor/vision-ui/src/components/VuiTypography";
 import JobsWorkspace from "../features/work/JobsWorkspace";
+import ClientsWorkspace from "../features/clients/ClientsWorkspace";
 
 const routeLabels = {
   zakazky: "Jobs",
@@ -325,7 +326,7 @@ function MessagePanel({ title, children }) {
   );
 }
 
-export default function PreviewDashboard({ active, snapshot, onNavigate, onOwnerFilter, onJobLookup, onJobFieldSave }) {
+export default function PreviewDashboard({ active, snapshot, onNavigate, onOwnerFilter, onJobLookup, onJobFieldSave, onCreateClient }) {
   const [selectedJobPhases, setSelectedJobPhases] = useState([]);
   const [selectedJobId, setSelectedJobId] = useState(null);
   const accountLabel = snapshot.ucet.prihlasen
@@ -340,6 +341,7 @@ export default function PreviewDashboard({ active, snapshot, onNavigate, onOwner
         : "No changes are waiting to sync.";
   const home = active === "Overview";
   const jobsPage = active === "Jobs";
+  const clientPage = active === "Clients";
 
   return (
     <VuiBox component="section" aria-label={home ? "Home overview" : `${active} workspace`}>
@@ -349,7 +351,7 @@ export default function PreviewDashboard({ active, snapshot, onNavigate, onOwner
       <VuiTypography variant="body2" color="text" mb={1}>
         {home
           ? snapshot.overview?.todayLabel || "Your workspace at a glance"
-          : jobsPage ? "Work in progress and paid jobs" : "This workspace view is not mapped to Vision UI yet."}
+          : jobsPage ? "Work in progress and paid jobs" : clientPage ? "Client records and relationships" : "This workspace view is not mapped to Vision UI yet."}
       </VuiTypography>
       <VuiTypography variant="caption" color="text" display="block" mb={0.5}>
         {accountLabel}
@@ -380,7 +382,15 @@ export default function PreviewDashboard({ active, snapshot, onNavigate, onOwner
               : snapshot.jobs
                 ? <JobsWorkspace jobs={snapshot.jobs} onOwnerFilter={onOwnerFilter} selectedPhases={selectedJobPhases} onSelectedPhases={setSelectedJobPhases} selectedJobId={selectedJobId} onSelectJob={setSelectedJobId} getJob={onJobLookup} onSaveField={onJobFieldSave} />
                 : <MessagePanel title="Jobs data unavailable">The existing job data APIs are not available.</MessagePanel>
-          : <MessagePanel title="Not ported yet">Papayai data, account, and sync stay with the existing app while this view is mapped.</MessagePanel>}
+          : clientPage
+            ? !snapshot.pripraveno
+              ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
+              : !snapshot.ucet.prihlasen
+                ? <MessagePanel title="Your Papayai account">Sign in to see your Papayai data.</MessagePanel>
+                : snapshot.clients
+                  ? <ClientsWorkspace clients={snapshot.clients} onCreateClient={onCreateClient} />
+                  : <MessagePanel title="Clients data unavailable">The existing client data APIs are not available.</MessagePanel>
+            : <MessagePanel title="Not ported yet">Papayai data, account, and sync stay with the existing app while this view is mapped.</MessagePanel>}
     </VuiBox>
   );
 }

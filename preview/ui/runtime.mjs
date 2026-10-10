@@ -258,6 +258,59 @@ export function vytvorRuntime(Etalon) {
     return snimek.jobs;
   }
 
+  function ctiKlienti() {
+    const D = Etalon.data;
+    if (!D.db || typeof D.souhrnyKlientu !== "function" ||
+        typeof D.teplo !== "function" || typeof D.cislo !== "function" ||
+        typeof D.datumKratce !== "function" || typeof D.predDny !== "function") return null;
+
+    const souhrny = D.souhrnyKlientu();
+    const podleId = souhrny?.podleId || {};
+    const poctyZakazek = new Map();
+    for (const job of Array.isArray(D.db.zakazky) ? D.db.zakazky : []) {
+      if (!job || typeof job.klient !== "string") continue;
+      poctyZakazek.set(job.klient, (poctyZakazek.get(job.klient) || 0) + 1);
+    }
+
+    const rows = (Array.isArray(D.db.klienti) ? D.db.klienti : [])
+      .filter(client => client && typeof client.id === "string")
+      .map(client => {
+        const souhrn = podleId[client.id] || {};
+        const utraceno = Number(souhrn.obrat) || 0;
+        const kontakt = typeof souhrn.kdy === "string" ? souhrn.kdy : "";
+        const teplo = D.teplo(client.id, souhrny.strop, souhrny) || {};
+        const dnu = Number(teplo.dnu);
+        return Object.freeze({
+          id: client.id,
+          name: typeof client.jmeno === "string" ? client.jmeno : "",
+          contact: typeof client.kontakt === "string" ? client.kontakt : "",
+          email: typeof client.mail === "string" ? client.mail : "",
+          phone: typeof client.tel === "string" ? client.tel : "",
+          web: typeof client.web === "string" ? client.web : "",
+          city: typeof client.mesto === "string" ? client.mesto : "",
+          tags: Object.freeze(Array.isArray(client.stitky) ? client.stitky.slice() : []),
+          source: typeof client.odkud === "string" ? client.odkud : "",
+          state: typeof client.stav === "string" ? client.stav : "klient",
+          spent: utraceno,
+          spentText: D.cislo(utraceno),
+          jobCount: poctyZakazek.get(client.id) || 0,
+          lastContact: kontakt,
+          lastContactText: kontakt ? D.datumKratce(kontakt) : "",
+          warmth: Number.isFinite(Number(teplo.teplo)) ? Number(teplo.teplo) : 0,
+          warmthText: D.predDny(Number.isFinite(dnu) ? dnu : 0)
+        });
+      })
+      .sort((a, b) => a.warmth - b.warmth || b.spent - a.spent);
+
+    return Object.freeze({ rows: Object.freeze(rows) });
+  }
+
+  function vytvorKlienta(fields) {
+    const D = Etalon.data;
+    if (!Etalon.ucet.mam() || typeof D.novyKlient !== "function") return null;
+    return D.novyKlient(fields);
+  }
+
   function ctiStav() {
     const uzivatel = Etalon.ucet.kdo();
     return Object.freeze({
@@ -274,6 +327,7 @@ export function vytvorRuntime(Etalon) {
       synchronizace: ctiSynchronizaci(),
       overview: ctiPrehled(),
       jobs: ctiZakazky(),
+      clients: ctiKlienti(),
     });
   }
 
@@ -360,5 +414,6 @@ export function vytvorRuntime(Etalon) {
     odber,
     spust,
     nastavFiltrZakazek,
+    vytvorKlienta,
   });
 }

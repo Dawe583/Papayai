@@ -91,6 +91,80 @@ ${build.stderr}`);
   await signedInPage.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno && window.PapayaiRuntime.cti().ucet.prihlasen);
   const signedInHome = signedInPage.getByRole("region", { name: "Home overview" });
   assert.equal(await signedInHome.getByText("Signed in as fixture@example.test").isVisible(), true);
+  await signedInPage.evaluate(() => {
+    const D = window.Etalon.data;
+    D.zmen(db => {
+      db.klienti.push(
+        { id: "vision-directory-orchard", jmeno: "Orchard Studio", kontakt: "hello@orchard.test", mail: "billing@orchard.test", tel: "+420 111 222", web: "https://orchard.example", mesto: "Brno", stitky: ["Branding"], odkud: "doporučení", stav: "klient", prvni: D.den(D.dnes()) },
+        { id: "vision-directory-lead", jmeno: "New Lead", kontakt: "lead@example.test", mesto: "Olomouc", stitky: [], odkud: "ručně", stav: "lead", prvni: D.den(D.dnes()) },
+        { id: "vision-directory-lost", jmeno: "Closed Lead", stav: "ztraceny", stitky: [] }
+      );
+    });
+  });
+  await signedInPage.waitForFunction(() => window.PapayaiRuntime.cti().clients?.rows.length === 3);
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Clients" }).click();
+  const clientsWorkspace = signedInPage.getByRole("region", { name: "Clients workspace" });
+  const clientRows = clientsWorkspace.locator("[data-client-row]");
+  assert.equal(await clientRows.count(), 3, "the directory must show existing CRM records only");
+  const clientSearch = clientsWorkspace.getByRole("searchbox", { name: "Search clients" });
+  for (const query of ["Orchard Studio", "hello@orchard.test", "billing@orchard.test", "+420 111 222", "orchard.example", "Branding", "Brno"]) {
+    await clientSearch.fill(query);
+    assert.equal(await clientRows.count(), 1, `client search must match ${query}`);
+    assert.equal(await clientRows.getAttribute("data-client-row"), "vision-directory-orchard");
+  }
+  await clientSearch.fill("");
+  const clientStatusFilters = clientsWorkspace.getByRole("group", { name: "Filter clients by status" });
+  await clientStatusFilters.getByRole("button", { name: "Leads" }).click();
+  assert.equal(await clientRows.count(), 1);
+  assert.equal(await clientRows.getAttribute("data-client-row"), "vision-directory-lead");
+  await clientStatusFilters.getByRole("button", { name: "Lost" }).click();
+  assert.equal(await clientRows.count(), 1);
+  assert.equal(await clientRows.getAttribute("data-client-row"), "vision-directory-lost");
+  await clientStatusFilters.getByRole("button", { name: "All clients" }).click();
+
+  await clientsWorkspace.getByRole("button", { name: "New client" }).click();
+  let clientDialog = signedInPage.getByRole("dialog", { name: "New client" });
+  await clientDialog.getByRole("textbox", { name: "Client name" }).fill("Canceled Vision client");
+  await clientDialog.getByRole("button", { name: "Cancel" }).click();
+  assert.equal(await signedInPage.evaluate(() => window.Etalon.data.db.klienti.some(client => client.jmeno === "Canceled Vision client")), false,
+    "cancel must not write a client record");
+
+  await clientsWorkspace.getByRole("button", { name: "New client" }).click();
+  clientDialog = signedInPage.getByRole("dialog", { name: "New client" });
+  await clientDialog.getByRole("textbox", { name: "Client name" }).fill("New Vision client");
+  await clientDialog.getByRole("combobox", { name: "Client origin" }).click();
+  await signedInPage.getByRole("option", { name: "Referral" }).click();
+  await clientDialog.getByRole("button", { name: "Create client" }).click();
+  await signedInPage.waitForFunction(() => window.Etalon.data.db.klienti.some(client =>
+    client.jmeno === "New Vision client" && client.odkud === "doporučení"));
+  await clientsWorkspace.waitFor({ state: "visible" });
+  assert.equal(await clientRows.count(), 1, "a successful create focuses the new client in the directory");
+  assert.equal(await clientRows.getAttribute("data-client-row"),
+    await signedInPage.evaluate(() => window.Etalon.data.db.klienti.find(client => client.jmeno === "New Vision client").id));
+  await clientSearch.fill("");
+  await clientStatusFilters.getByRole("button", { name: "All clients" }).click();
+  await signedInPage.evaluate(() => {
+    const D = window.Etalon.data;
+    D.zmen(db => {
+      for (let index = 0; index < 32; index++) {
+        db.klienti.push({ id: `vision-directory-page-${index}`, jmeno: `Directory client ${index}`, stav: "klient", stitky: [] });
+      }
+    });
+  });
+  await signedInPage.waitForFunction(() => window.PapayaiRuntime.cti().clients?.rows.length === 36);
+  assert.equal(await clientRows.count(), 30, "the directory must render the first 30 clients per batch");
+  await clientsWorkspace.getByRole("button", { name: "Show more clients" }).click();
+  assert.equal(await clientRows.count(), 36, "Show more must append the next client batch");
+  await signedInPage.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await signedInPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
+    "the client directory must fit a phone viewport");
+  const clientButtonHeights = await clientsWorkspace.getByRole("button").evaluateAll(buttons =>
+    buttons.map(button => button.getBoundingClientRect().height));
+  assert.ok(clientButtonHeights.every(height => height >= 44), "Clients controls must keep 44px touch targets");
+  await signedInPage.setViewportSize({ width: 1440, height: 900 });
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview" }).click();
+  await signedInHome.waitFor();
+
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Jobs" }).click();
   const emptyJobs = signedInPage.getByRole("region", { name: "Jobs workspace" });
   assert.equal(await emptyJobs.getByText("Nothing on the bench").isVisible(), true);
