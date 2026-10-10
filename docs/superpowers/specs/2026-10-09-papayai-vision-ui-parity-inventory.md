@@ -12,10 +12,27 @@
 | `Tables Screen` | `580:3399` | 1920 x 1155 | Sidebar, breadcrumb, projects table, authors table |
 | `Billing Screen` | `580:3007` | 1920 x 1174 | Sidebar, breadcrumb, credit card, transactions, invoices, payment method, balance |
 | `Profile Screen` | `580:2635` | 1920 x 1234 | Sidebar, breadcrumb, profile information, platform settings, project cards |
-| `Sign In Screen` | `580:2516` | 1920 x 1032 | Auth form, 960 px image panel, top menu |
+| `Sign In Screen` | `580:2516` | 1920 x 1032 | Auth form, 960 px image panel, top menu, footer menu |
 | `Sign Up Screen` | `580:2364` | 1920 x 1300 | Auth form, 960 px image panel, top menu, footer menu |
 
 The four app frames for Dashboard, Tables, Billing, and Profile have a `#060B26` root fill. The Sign In and Sign Up frames have a `#FFFFFF` root fill. Text nodes in the six app frames use Plus Jakarta Display and a small number of Helvetica labels. These are source-file values, not proof that the current app matches them.
+
+The frames also contain template copy and example business data, including names, email addresses, dates, amounts, project rows, and financial transactions. Do not ship those values or demo identities. Auth and dashboard frames contain embedded Unsplash and vehicle imagery. Check licensing and provenance before any local reuse, and do not fetch those images at runtime. Papayai data and the no-external-runtime-asset constraint remain binding.
+
+## Layout anchors from the Figma source
+
+Bounds are local to each named frame. Coordinates and sizes are rounded to 0.01 px for readability. These are decoded Figma node bounds, not screenshot or browser measurements.
+
+| Frame | Component bounds in source pixels |
+| --- | --- |
+| `Dashboard Screen` | Sidebar (10, 10) 264 x 1135; breadcrumb (314.50, 22.50) 1558 x 52.50; KPI row (298, 103.50) 1600 x 80; analytics region (298, 207) 1600 x 813; big cards group (298, 207) 652 x 344; content cards (298, 1044) 1600 x 519; footer (298, 1593) 1600 x 21 |
+| `Tables Screen` | Sidebar (10, 10) 264 x 1135; breadcrumb (314, 22) 1558 x 52.50; content cards (298, 101) 1600 x 966; footer (298, 1097) 1600 x 21 |
+| `Billing Screen` | Sidebar (11, 10) 264 x 1135; breadcrumb (315, 20) 1558 x 52.50; analytics cards (298, 101) 1598 x 438; credit card (298, 101) 461.50 x 240; content cards (298, 561) 1598 x 538.50; footer (298, 1127) 1598 x 21 |
+| `Profile Screen` | Sidebar (10, 10) 264 x 1135; breadcrumb (315, 20) 1558 x 52.50; profile elements (298, 117) 1598 x 129; content cards (298, 271) 1598 x 377; platform settings (298, 673) 368 x 485; project card (690, 673) 1206 x 485; footer (294, 1185) 1598 x 21 |
+| `Sign In Screen` | Image panel (0, 6) 960 x 1032; inputs (1063, 285) 350 x 440.50; top menu (466, 30) 987.50 x 70; footer menu (1021, 887) 432 x 51 |
+| `Sign Up Screen` | Image panel (0, 0) 960 x 1300; inputs (1015.50, 195) 452.50 x 863.50; top menu (466, 24) 987.50 x 70; footer menu (1021, 1115) 432 x 51 |
+
+Use these source bounds when building the corresponding reference-size fixtures. The current app has not yet been compared against them.
 
 **Screenshot status:** No valid frame screenshot is recorded yet. A canvas data URL capture returned a solid black image and is not reference evidence. Keep route and screenshot rows open until real frame captures and component-level mappings are recorded.
 
