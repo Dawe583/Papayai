@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Grid,
   Table,
@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
+import VuiInput from "../../vendor/vision-ui/src/components/VuiInput";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
 import { visionColors } from "../../theme.js";
 
@@ -119,7 +120,76 @@ function DetailField({ label, value }) {
   );
 }
 
-function JobDetail({ job, onBack }) {
+function EditableJobField({ field, label, value, onSave, inputMode, maxLength, multiline = false, type = "text", placeholder, helperText }) {
+  const [draft, setDraft] = useState(value);
+  const focused = useRef(false);
+  const valueAtFocus = useRef(value);
+  const inputId = `job-field-${field}`;
+  const descriptionId = `${inputId}-description`;
+
+  useEffect(() => {
+    if (!focused.current) {
+      valueAtFocus.current = value;
+      setDraft(value);
+    }
+  }, [value]);
+
+  function commit() {
+    focused.current = false;
+    if (draft !== valueAtFocus.current && draft !== value) onSave(field, draft);
+    valueAtFocus.current = value;
+    setDraft(value);
+  }
+
+  return (
+    <VuiBox sx={{ minWidth: 0, borderBottom: "1px solid rgba(255, 255, 255, 0.12)", py: 1.5 }}>
+      <VuiTypography id={`${inputId}-label`} variant="caption" color="text" display="block" mb={0.5}>
+        {label}
+      </VuiTypography>
+      <VuiInput
+        id={inputId}
+        type={type}
+        value={draft}
+        placeholder={placeholder}
+        multiline={multiline}
+        minRows={multiline ? 1 : undefined}
+        maxRows={multiline ? 5 : undefined}
+        onFocus={() => {
+          focused.current = true;
+          valueAtFocus.current = value;
+        }}
+        onChange={event => {
+          const nextValue = event.target.value;
+          setDraft(nextValue);
+          if (type === "date" && onSave(field, nextValue)) valueAtFocus.current = nextValue;
+        }}
+        onBlur={commit}
+        inputProps={{
+          "aria-labelledby": `${inputId}-label`,
+          ...(helperText ? { "aria-describedby": descriptionId } : {}),
+          ...(inputMode ? { inputMode } : {}),
+          ...(maxLength ? { maxLength } : {})
+        }}
+        sx={{ width: "100%", minHeight: 44 }}
+      />
+      {helperText && (
+        <VuiTypography id={descriptionId} variant="caption" color="text" display="block" mt={0.5}>
+          {helperText}
+        </VuiTypography>
+      )}
+    </VuiBox>
+  );
+}
+
+function JobDetail({ job, onBack, onSaveField }) {
+  const [saveStatus, setSaveStatus] = useState("");
+
+  function saveField(field, value) {
+    const saved = onSaveField(job.id, field, value);
+    setSaveStatus(saved ? "Saved" : "Unable to save");
+    return saved;
+  }
+
   return (
     <Grid container spacing={3}>
       <Grid item xs={12}>
@@ -127,16 +197,18 @@ function JobDetail({ job, onBack }) {
           {job ? (
             <>
               <VuiBox display="grid" gridTemplateColumns={{ xs: "1fr", md: "repeat(2, minmax(0, 1fr))" }} gap={1} mb={2}>
+                <EditableJobField field="nazev" label="Job name" value={job.title} onSave={saveField} />
                 <DetailField label="Client" value={job.client} />
                 <DetailField label="Phase" value={job.phaseLabel} />
                 <DetailField label="Owner" value={job.owner} />
-                <DetailField label="Deadline" value={job.deadline} />
-                {job.priceText && <DetailField label="Price" value={job.priceText} />}
-                <DetailField label="Estimated scope" value={job.estimateText || "Not set"} />
-                <DetailField label="Next step" value={job.nextStep} />
+                <EditableJobField field="termin" label="Deadline" value={job.deadlineDate} onSave={saveField} type="date" helperText={job.deadline} />
+                <EditableJobField field="cena" label="Price" value={job.priceInputText} onSave={saveField} inputMode="numeric" />
+                <EditableJobField field="odhad" label="Estimated scope" value={job.estimateText} onSave={saveField} inputMode="numeric" placeholder="Not set" />
+                <EditableJobField field="krok" label="Next step" value={job.nextStep} onSave={saveField} multiline maxLength={140} placeholder="No next step" />
               </VuiBox>
+              {saveStatus && <VuiTypography variant="caption" color="text" role="status" aria-live="polite" display="block" mb={2}>{saveStatus}</VuiTypography>}
               <VuiTypography variant="caption" color="text" display="block" mb={2}>
-                Editing, creation, and other job actions remain in the existing app during migration.
+                Assignment, phase changes, checklist, repeat, invoice, and delete/Undo actions are not ported yet.
               </VuiTypography>
             </>
           ) : (
@@ -153,7 +225,7 @@ function JobDetail({ job, onBack }) {
   );
 }
 
-export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onSelectedPhases, selectedJobId, onSelectJob, getJob }) {
+export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onSelectedPhases, selectedJobId, onSelectJob, getJob, onSaveField }) {
   const phaseKeys = jobs.phases.map(phase => phase.phase).join(",");
 
   useEffect(() => {
@@ -177,7 +249,7 @@ export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onS
   }
 
   if (selectedJobId) {
-    return <JobDetail job={getJob(selectedJobId)} onBack={() => onSelectJob(null)} />;
+    return <JobDetail job={getJob(selectedJobId)} onBack={() => onSelectJob(null)} onSaveField={onSaveField} />;
   }
 
   return (
@@ -186,7 +258,7 @@ export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onS
         <Surface title="Work in progress" labelledBy="jobs-active-title">
           <VuiBox display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={2} mb={2}>
             <VuiTypography variant="caption" color="text">
-              Editing, creation, and other job actions remain in the existing app during migration.
+              Job creation, assignment, phase changes, checklist, repeat, invoice, and delete/Undo actions are not ported yet.
             </VuiTypography>
             {jobs.ownerFilterAvailable && (
               <VuiBox role="group" aria-label="Filter jobs by owner" display="flex" flexWrap="wrap" gap={1}>

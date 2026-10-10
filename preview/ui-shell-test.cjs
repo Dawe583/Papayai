@@ -171,10 +171,64 @@ ${build.stderr}`);
   assert.equal(await fixtureJobDetail.getByText("Fixture client", { exact: true }).isVisible(), true);
   assert.equal(await fixtureJobDetail.getByText("Call", { exact: true }).isVisible(), true);
   assert.equal(await fixtureJobDetail.getByText("Anyone", { exact: true }).isVisible(), true);
-  assert.equal(await fixtureJobDetail.getByText("No next step", { exact: true }).isVisible(), true);
-  await fixtureJobDetail.getByRole("button", { name: "Back to Jobs" }).click();
+  const nextStepField = jobsWorkspace.getByRole("textbox", { name: "Next step" });
+  assert.equal(await nextStepField.count(), 1, "next step must be editable in its detail");
+  assert.equal(await nextStepField.getAttribute("placeholder"), "No next step");
+  const jobNameField = jobsWorkspace.getByRole("textbox", { name: "Job name" });
+  assert.equal(await jobNameField.count(), 1, "job name must be editable in its detail");
+  await jobNameField.fill("Updated fixture job");
+  await jobNameField.press("Tab");
+  await signedInPage.waitForFunction(() => window.Etalon.data.zakazka("vision-fixture-job")?.nazev === "Updated fixture job");
+  await jobNameField.focus();
+  await signedInPage.evaluate(() => window.Etalon.data.zmen(db => {
+    const job = db.zakazky.find(item => item.id === "vision-fixture-job");
+    job.nazev = "Sync-updated fixture job";
+    return true;
+  }));
+  await signedInPage.waitForFunction(() => window.Etalon.data.zakazka("vision-fixture-job")?.nazev === "Sync-updated fixture job");
+  await signedInPage.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await jobNameField.evaluate(element => element.blur());
+  await signedInPage.waitForFunction(() =>
+    window.Etalon.data.zakazka("vision-fixture-job")?.nazev === "Sync-updated fixture job" &&
+    document.getElementById("job-field-nazev")?.value === "Sync-updated fixture job",
+  null, { timeout: 1000 });
+  const priceField = jobsWorkspace.getByRole("textbox", { name: "Price" });
+  await priceField.fill("16,250");
+  await priceField.press("Tab");
+  await signedInPage.waitForFunction(() => window.Etalon.data.zakazka("vision-fixture-job")?.cena === 16250);
+  const estimateField = jobsWorkspace.getByRole("textbox", { name: "Estimated scope" });
+  await estimateField.fill("40");
+  await estimateField.press("Tab");
+  await signedInPage.waitForFunction(() => window.Etalon.data.zakazka("vision-fixture-job")?.odhad === 40);
+  const deadlineField = jobsWorkspace.getByLabel("Deadline");
+  await deadlineField.fill("2026-10-12");
+  await signedInPage.waitForFunction(() => window.Etalon.data.zakazka("vision-fixture-job")?.termin === "2026-10-12");
+  await nextStepField.fill("Send the revised preview");
+  await nextStepField.press("Tab");
+  await signedInPage.waitForFunction(() => window.Etalon.data.zakazka("vision-fixture-job")?.dalsiKrok === "Send the revised preview");
+  await signedInPage.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await signedInPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
+    "job detail fields must fit a phone viewport");
+  const fieldTargets = await jobsWorkspace.locator('[aria-labelledby^="job-field-"]').evaluateAll(elements =>
+    elements.map(element => {
+      const root = element.closest(".MuiInputBase-root");
+      return root ? root.getBoundingClientRect().height : 0;
+    }));
+  assert.equal(fieldTargets.length, 5);
+  assert.equal(fieldTargets.every(height => height >= 44), true,
+    `job detail controls must meet the 44px touch target: ${fieldTargets.join(", ")}`);
+  const jobNameControl = jobNameField.locator("xpath=..");
+  const jobNameControlBox = await jobNameControl.boundingBox();
+  assert.ok(jobNameControlBox);
+  await signedInPage.mouse.click(jobNameControlBox.x + jobNameControlBox.width / 2, jobNameControlBox.y + 1);
+  assert.equal(await jobNameField.evaluate(element => element === document.activeElement), true,
+    "the full input control must focus its field when tapped");
+  await signedInPage.setViewportSize({ width: 1440, height: 900 });
+  assert.equal(await jobsWorkspace.getByRole("heading", { name: "1 Sync-updated fixture job", exact: true }).isVisible(), true);
+  await jobsWorkspace.getByRole("button", { name: "Back to Jobs" }).click();
   assert.equal(await jobsWorkspace.locator("[data-job-row]").count(), 2,
-    "back returns to the active list without changing records");
+    "back returns to the active list after edits");
+  assert.equal(await jobsWorkspace.getByRole("button", { name: "Open job 1 Sync-updated fixture job" }).count(), 1);
   await jobsWorkspace.getByRole("button", { name: "Call 1" }).click();
   assert.equal(await jobsWorkspace.locator("[data-job-row]").count(), 1,
     "phase chips filter the active list");

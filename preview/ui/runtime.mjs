@@ -177,8 +177,9 @@ export function vytvorRuntime(Etalon) {
       deadline: job.termin ? D.zbyva(job.termin) : "No deadline",
       deadlineDate: job.termin || "",
       priceText: job.cena && (archived || job.faze < 6) ? D.cislo(job.cena) : "",
+      priceInputText: job.cena ? D.cislo(job.cena) : "",
       estimateText: job.odhad ? String(job.odhad) : "",
-      nextStep: job.dalsiKrok || "No next step"
+      nextStep: job.dalsiKrok || ""
     });
   }
 
@@ -189,6 +190,31 @@ export function vytvorRuntime(Etalon) {
         typeof D.cislo !== "function" || !Array.isArray(D.FAZE) || !D.FAZE.length) return null;
     const job = D.zakazka(id);
     return job ? mapJob(D, job, job.faze === 6) : null;
+  }
+
+  const EDITOVATELNA_POLE_ZAKAZKY = Object.freeze(["nazev", "cena", "odhad", "termin", "krok"]);
+
+  function ulozPoleZakazky(id, pole, hodnota) {
+    const D = Etalon.data;
+    if (typeof id !== "string" || !id || !EDITOVATELNA_POLE_ZAKAZKY.includes(pole) ||
+        typeof hodnota !== "string" || typeof D.zakazka !== "function" ||
+        typeof D.zmen !== "function" || !D.zakazka(id)) return false;
+    return D.zmen(db => {
+      const job = (db.zakazky || []).find(item => item && item.id === id);
+      if (!job) return false;
+      if (pole === "nazev") {
+        const title = hodnota.trim();
+        if (title) job.nazev = title;
+      } else if (pole === "cena" || pole === "odhad") {
+        const digits = hodnota.replace(/[^0-9]/g, "");
+        job[pole] = digits ? Number.parseInt(digits, 10) : 0;
+      } else if (pole === "termin") {
+        job.termin = hodnota || "";
+      } else if (pole === "krok") {
+        job.dalsiKrok = hodnota.trim();
+      }
+      return true;
+    });
   }
 
   function ctiZakazky() {
@@ -330,6 +356,7 @@ export function vytvorRuntime(Etalon) {
   return Object.freeze({
     cti: () => snimek,
     ctiZakazku,
+    ulozPoleZakazky,
     odber,
     spust,
     nastavFiltrZakazek,

@@ -120,8 +120,10 @@ test("runtime exposes Jobs rows and paid archive through existing data owners", 
     { id: "job-unassigned", cislo: "005", nazev: "Unassigned work", klient: "client-1", faze: 1, cena: 0, termin: "", kdo: "" }
   ];
   let ownerFilter = "ja";
+  let zmenCalls = 0;
   const data = {
     db: { zakazky: allJobs, sliby: [], nabidky: [] },
+    zmen: fn => { zmenCalls++; return fn(data.db); },
     usazeno: () => true,
     penize: () => ({ zaplaceno: 0 }),
     vyhled: () => ({ maZustatek: false, mesice: [] }),
@@ -165,10 +167,13 @@ test("runtime exposes Jobs rows and paid archive through existing data owners", 
   assert.equal(detail.owner, "Me");
   assert.equal(detail.deadline, "tomorrow");
   assert.equal(detail.priceText, "12000");
+  assert.equal(detail.priceInputText, "12000");
   assert.equal(detail.estimateText, "8000");
   assert.equal(detail.nextStep, "Send draft");
   assert.equal(Object.isFrozen(detail), true);
   assert.equal(runtime.ctiZakazku("job-care").priceText, "", "care work must not imply a charge");
+  assert.equal(runtime.ctiZakazku("job-care").priceInputText, "", "an unpriced care job keeps a blank editor");
+  assert.equal(runtime.ctiZakazku("job-care").nextStep, "");
   assert.equal(runtime.ctiZakazku("job-paid").phaseLabel, "Paid");
   assert.equal(runtime.ctiZakazku("job-paid").priceText, "5000");
   assert.equal(runtime.ctiZakazku("missing"), null);
@@ -190,6 +195,29 @@ test("runtime exposes Jobs rows and paid archive through existing data owners", 
   assert.equal(everyone.ownerFilter, "vsichni");
   assert.deepEqual(everyone.rows.map(job => job.id), ["job-mine", "job-other", "job-unassigned", "job-care"]);
   assert.deepEqual(everyone.phases.map(phase => [phase.phase, phase.count]), [[1, 1], [2, 1], [3, 1], [7, 1]]);
+
+  const writesBeforeEdit = zmenCalls;
+  assert.equal(runtime.ulozPoleZakazky("job-mine", "nazev", " Updated work "), true);
+  assert.equal(allJobs[0].nazev, "Updated work");
+  assert.equal(runtime.ulozPoleZakazky("job-mine", "nazev", "   "), true);
+  assert.equal(allJobs[0].nazev, "Updated work", "a blank name must retain the saved name");
+  assert.equal(runtime.ulozPoleZakazky("job-mine", "cena", "16,250 CZK"), true);
+  assert.equal(allJobs[0].cena, 16250);
+  assert.equal(runtime.ulozPoleZakazky("job-mine", "odhad", "40"), true);
+  assert.equal(allJobs[0].odhad, 40);
+  assert.equal(runtime.ulozPoleZakazky("job-mine", "termin", "2026-10-12"), true);
+  assert.equal(allJobs[0].termin, "2026-10-12");
+  assert.equal(runtime.ulozPoleZakazky("job-mine", "termin", ""), true);
+  assert.equal(allJobs[0].termin, "", "a deadline can be cleared");
+  assert.equal(runtime.ulozPoleZakazky("job-mine", "krok", " Send it "), true);
+  assert.equal(allJobs[0].dalsiKrok, "Send it");
+  assert.equal(runtime.ulozPoleZakazky("missing", "cena", "1"), false);
+  assert.equal(runtime.ulozPoleZakazky("job-mine", "faze", "1"), false);
+  assert.equal(zmenCalls, writesBeforeEdit + 7, "valid field commits use D.zmen");
+  assert.equal(runtime.ctiZakazku("job-mine").priceText, "16250");
+  assert.equal(runtime.ctiZakazku("job-mine").estimateText, "40");
+  assert.equal(runtime.ctiZakazku("job-mine").deadlineDate, "");
+  assert.equal(runtime.ctiZakazku("job-mine").nextStep, "Send it");
 });
 
 test("runtime releases source listeners when its last subscriber leaves", async () => {
