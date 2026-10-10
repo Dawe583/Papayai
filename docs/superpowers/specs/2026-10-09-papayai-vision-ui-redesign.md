@@ -1,16 +1,17 @@
 # Papayai: Vision UI rebuild specification
 
-**Status:** Approved by the user on 2026-10-09. Implementation is in progress in the isolated `feature/vision-ui-rebuild` worktree.
+**Status:** Approved by the user on 2026-10-09 and amended by the user on 2026-10-10. The binding visual requirements are in [`2026-10-10-papayai-vision-ui-exact-fidelity.md`](2026-10-10-papayai-vision-ui-exact-fidelity.md). Implementation is in progress in the isolated `feature/vision-ui-rebuild` worktree.
 
 ## Goal
 
-Rebuild the complete Papayai interface around the official Vision UI React/MUI template. Match its dashboard shell, visual tokens, navigation, charts, tables, forms, and responsive behavior. Keep every Papayai business capability and every persisted record, while allowing screens and workflows to be reorganized.
+Rebuild the complete Papayai interface to reproduce the user-provided Vision UI Figma design across every route and surface. Replace the old visual system, including shell, page compositions, typography, color, icons, controls, charts, tables, forms, navigation, states, and responsive behavior. Keep every Papayai business capability and persisted record. Reorganization is allowed only when each resulting screen uses an explicitly mapped Figma frame or template composition and passes the visual checks in the binding fidelity amendment.
 
 ## Source of truth
 
-Use only this specification, the official Vision UI source and demo, and the current Papayai source code and tests. Do not use earlier Papayai frontend specifications, design documents, or plans as design requirements.
+Use the exact Figma file provided by the user as the primary visual source. Use this specification, its binding exact-fidelity amendment, the official implementation source/demo, and current Papayai source/tests as the other inputs. Do not substitute screenshots from the React demo for Figma frames, infer visual details from memory, or use earlier Papayai documents as visual design requirements.
 
-- Official source: https://github.com/creativetimofficial/vision-ui-dashboard-react
+- Primary visual source: https://www.figma.com/community/file/1060952013207459371/vision-ui-dashboard-react-mui-dashboard-free-version
+- Official implementation source: https://github.com/creativetimofficial/vision-ui-dashboard-react
 - Official demo: https://demos.creative-tim.com/vision-ui-dashboard-react/
 - The template source declares MIT licensing in `LICENSE.md` and the source headers. Preserve the required copyright and permission notice for any copied or adapted substantial code.
 - The self-hosted Plus Jakarta font uses the Fontsource variable package under the SIL Open Font License; preserve `third_party/plus-jakarta-sans/LICENSE.txt`.
@@ -20,23 +21,23 @@ Use only this specification, the official Vision UI source and demo, and the cur
 
 | Capability | Papayai coverage to retain | New interface direction |
 |---|---|---|
-| App shell | Navigation, overview, initial setup, global search, keyboard access, account menu | Vision UI sidenav, navbar, breadcrumbs, dashboard cards, configurator patterns |
-| Work and relationships | Jobs, job detail and creation, clients, client detail, proposals, pipeline, promises, tasks, board, capture, inbox, search | Re-group into clear work queues, records, and detail pages |
-| Money and records | Cash, runway, cashflow, annual forecast, expenses, subscriptions, invoice flow, documents, orders, reports | Vision UI KPI cards, charts, tables, status views, and focused create/edit forms |
-| Planning and operations | Calendar, deadlines, meetings, operations, assets, travel, driver overview, recurring commitments | Unified calendar and operational views with retained actions |
-| Growth and integrations | SEO, radar, outreach, leads, sends, accounts, replies, automations, GitHub connection and import | Dedicated sections using the template's tables, charts, filters, and detail panels |
-| Account and data control | Sign-in, account recovery and deletion, settings, data export/import and backup, privacy | Preserve real account and data controls in the new shell; no demo identity |
-| PWA and verification | Static app output, offline app shell, gallery, browser tests and build gates | Bundle the React interface into the existing self-contained PWA build |
+| App shell | Navigation, overview, initial setup, global search, keyboard access, account menu | Reproduce the exact Figma shell frame, navigation, breadcrumbs, account controls, icons, and responsive states |
+| Work and relationships | Jobs, job detail and creation, clients, client detail, proposals, pipeline, promises, tasks, board, capture, inbox, search | Map every route to an exact Figma frame or documented composition; use its page structure and components, replacing only Papayai data and actions |
+| Money and records | Cash, runway, cashflow, annual forecast, expenses, subscriptions, invoice flow, documents, orders, reports | Use mapped Figma KPI, chart, table, filter, status, form, and surface components with exact tokens and iconography |
+| Planning and operations | Calendar, deadlines, meetings, operations, assets, travel, driver overview, recurring commitments | Map each route to the closest approved Figma composition; preserve actions without inventing a different visual system |
+| Growth and integrations | SEO, radar, outreach, leads, sends, accounts, replies, automations, GitHub connection and import | Map each route to the Figma component patterns, filters, tables, charts, and detail panels named in the visual matrix |
+| Account and data control | Sign-in, account recovery and deletion, settings, data export/import and backup, privacy | Preserve real account and data actions inside the exact mapped Figma frames; no demo identity or legacy account screen |
+| PWA and verification | Static app output, offline app shell, gallery, browser tests and build gates | Bundle the complete Vision UI into the existing self-contained PWA; the gallery and every preview must use the same exact design |
 
 ## Functional inventory to complete before replacing a feature
 
-The registry currently contains 40 app views and two static pull-up templates. Code also registers the invoice pull-up at runtime. These are inventory inputs, not a requirement to keep 40 separate destinations. The route map below groups every registered view and surface. Task 1 in the implementation plan adds the complete action, data, integration, and test mapping before feature code is replaced.
+The registry currently contains 40 app views and two static pull-up templates. Code also registers the invoice pull-up at runtime. These are inventory inputs, not a requirement to keep 40 separate destinations. The route map below groups every registered view and surface. A separate visual mapping must name an exact Figma frame or approved template composition for each route and surface, plus its components, icons, tokens, states, and screenshot fixture. Task 1 remains open until both behavior and visual mappings are complete; no route may be implemented by guessing its Figma mapping.
 
 The action-level inventory must explicitly cover the current pending code changes in the original checkout: create actions in empty subscription and order states, and invoice draft loading, issued, paid, keyboard focus, and return-focus behavior. Keep those original checkout changes untouched; reproduce their functional outcomes in the new interface.
 
 ## Route and surface migration map
 
-This map preserves all registered destinations as capability coverage, not as a promise to keep the same page count. Every source fragment and all action handlers must be audited before its old presentation is removed.
+This map preserves all registered destinations as capability coverage, not as a promise to keep the same page count. It does not replace the required Figma frame map. Every source fragment, action handler, visual element, and state must be audited before its old presentation is removed.
 
 | Current route | Current label | New destination group | Current implementation source |
 |---|---|---|---|
@@ -87,23 +88,24 @@ This map preserves all registered destinations as capability coverage, not as a 
 | `faktura` | Money and records | `preview/moduly/20-penize.js` |
 | `scenarios` | Money and records | `preview/moduly/85-scenarios.js` |
 
-The first-pass static action, direct data, browser/service, and test-reference inventory is recorded in [`2026-10-09-papayai-vision-ui-parity-inventory.md`](2026-10-09-papayai-vision-ui-parity-inventory.md). It covers 28 modules and 108 literal action keys. Its test-string scan is only a locator, not behavior coverage; dynamic actions and every behavior assertion still require source review before that capability is ported. A route or surface is not considered preserved until its behavior-level mapping exists.
+The action, direct data, browser/service, and test-reference inventory is recorded in [`2026-10-09-papayai-vision-ui-parity-inventory.md`](2026-10-09-papayai-vision-ui-parity-inventory.md). It covers 28 modules and 108 literal action keys. Its test-string scan is only a locator, not behavior coverage; dynamic actions and every behavior assertion still require source review before that capability is ported. The same inventory contains the required per-route Figma frame map, currently open. A route or surface is not preserved until both its behavior-level mapping and exact visual mapping are complete.
 ## Product and data invariants
 
-1. Keep all existing Papayai operations available. Pages may be merged, split, renamed, or redesigned, but a capability may not disappear.
+1. Keep all existing Papayai operations available. Capabilities may be regrouped or renamed only inside the mapped Figma screen compositions; no capability may disappear and no independent Papayai visual system may be invented.
 2. Preserve Supabase Auth and the existing data contract. The current single write entry is `D.zmen()` and it notifies registered listeners (`preview/data.js:1503-1524`). Preserve the synchronization behavior in `preview/sklad.js` and session behavior in `preview/ucet.js`.
 3. Do not change the Supabase schema or migrations as part of the UI rewrite. Use the current code and tests to prove compatibility.
 4. Do not store business data in browser storage. The new UI may use the existing device-preference path only. Keep credentials and tokens out of business data and backups.
 5. Keep the production database empty unless the owner enters real data. Never ship template sample rows or fabricated business records.
 6. Keep the app self-contained at runtime. Bundle required code and styles locally; do not add CDN, remote font, or remote image dependencies.
 7. Preserve sign-in, session expiry, recovery, sign-out, and account deletion behavior. Do not add a fake user or silently enable sample accounts.
-8. Keep the approved Vision UI appearance as the product default. Map existing appearance controls to the template configurator where possible without storing business data.
+8. Make the exact Vision UI design the released product appearance. Replace legacy appearance controls with the equivalent control shown by the mapped Figma design, where one exists. Do not retain an old skin, icon set, token, or style variant.
 
 ## UI and interaction requirements
 
-- Treat the official source implementation as the visual reference for colors, typography, card surfaces, sidenav, navbar, charts, tables, inputs, buttons, and configurator. Do not approximate the template from memory.
-- Keep Papayai branding and real Papayai content. Exclude the template's promotional chrome, sample dashboard data, and demo account content.
-- Rebuild all product screens and workflows in the new interface. Reuse Papayai business logic where it is separable; port UI-bound behavior with parity tests.
+- Treat the user's Figma file as visual truth. Match the exact colors, typography, spacing, dimensions, page compositions, surfaces, icons, component states, and responsive rules. The official React source is an implementation reference, not a substitute visual authority.
+- Use the Figma component and icon system throughout all 40 registered views and all three interactive surfaces: `kasa-rok`, `scenarios`, and `faktura`. If a capability has no direct frame, map it to the closest documented Figma composition before implementation. Record any deliberate difference and get user approval.
+- Keep Papayai branding, labels, and real owner data. Exclude template marketing chrome, sample records, and demo identity.
+- Rebuild every product screen and workflow. Reuse business logic where separable; replace all old UI/UX presentation components and presentation code after behavior parity tests pass.
 - Support desktop, tablet, and phone widths. Navigation, dialogs, pull-up content, and data tables must remain usable at narrow widths.
 - Keep keyboard navigation, visible focus, screen-reader names and status announcements, safe cancellation of destructive actions, and focus return after closing a dialog or pull-up.
 - Empty, loading, error, offline, and populated states must have explicit behavior. Empty states should offer the relevant existing create action where one exists.
@@ -153,18 +155,18 @@ Existing tests to map to features include `preview/ux-states-test.js`, `preview/
 - Use React 18 and MUI 5 patterns from the official template, including its Emotion-based components and theme tokens. Keep the bundle focused; do not import unrelated demo pages or dependencies.
 - Add a React UI layer under `preview/ui/`. Keep the existing data, Supabase sync, auth, and service-worker responsibilities separate from presentation.
 - Provide a small adapter from React to `window.Etalon.data`, auth, sync, and existing business actions. Every write must continue through the current data API. Adapter subscriptions must not leak listeners or create competing copies of business state.
-- Extend `preview/build.py` so `PAPAYAI_UI=vision` builds the new React interface into a self-contained `index.html` while the default build continues to serve the current interface until feature parity is proven. At completion, make Vision UI the default and remove the temporary mode. Keep the preview gallery, root service worker, and `PAPAYAI_OUT` behavior.
-- Keep the current interface available in source until the feature parity matrix and regression suite show that every capability has a replacement. Remove obsolete presentation code only after that evidence exists.
+- During migration only, `PAPAYAI_UI=vision` may build the new interface while default output remains unchanged. At release, remove the temporary mode and make Vision UI the default at `/`; `/nahled` must preview the same new presentation. Keep the root service worker and `PAPAYAI_OUT` behavior.
+- Keep legacy source only while needed for behavior migration and verification. Before release, delete legacy presentation fragments, styles, skins, icons, fonts, and UI components that have no approved non-visual owner. Retain necessary business/data/auth/sync code, not the old interface.
 - Preserve the public `/` app and `/nahled` preview output. The preview may be redesigned, but it must continue to support visual and behavior checks.
 
 ## Acceptance criteria
 
-- Every capability and action in the new feature parity matrix has a reachable replacement and a test or explicit manual verification.
+- Every action in the behavior matrix has a reachable replacement and a test or explicit manual verification. Every route and surface has an exact Figma frame or approved template-composition map, with component, icon, token, state, and screenshot evidence.
 - Real Supabase sign-in, data loading, create/edit/delete, sync queue handling, export/import, and account flows work with the current schema.
-- The app build is self-contained and works through the same static PWA deployment path. Offline use remains limited to the app shell.
-- The app uses the official Vision UI source tokens and component patterns for the shared shell. Compare screenshots at phone, tablet, and desktop widths against the official demo.
-- Existing tests and gates are retained. Add regression coverage for React mount, route transitions, data subscriptions, forms, dialogs, keyboard focus, empty/loading/error states, and responsive layouts. Never weaken a gate to clear a failure.
-- No Papayai feature depends on template example data, demo auth, or remote runtime resources.
+- The self-contained PWA defaults to Vision UI at `/`; `/nahled` shows only the same complete Vision UI. Offline use remains limited to the app shell.
+- All page compositions and UI components match their Figma references, not just the shared shell. Token values and icon identity match exactly; layout geometry is within 1 CSS pixel except documented responsive reflow. All non-data, non-antialiasing screenshot differences are fixed or have explicit user-approved exceptions.
+- Release output contains no old presentation fragments, CSS, skins, icons, fonts, or components. Existing tests and gates remain intact. Add regression coverage for every route/action, mount, navigation, data subscriptions, forms, dialogs, keyboard focus, empty/loading/error states, and responsive layouts. Never weaken a gate.
+- No feature depends on template example data, demo auth, or remote runtime resources.
 - Final completion requires the project build and all applicable gates to pass twice on the same build, subject to known external-service availability.
 
 ## Explicit non-goals
