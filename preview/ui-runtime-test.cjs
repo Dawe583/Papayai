@@ -10,6 +10,105 @@ const { chromium } = require("playwright");
 
 const root = path.resolve(__dirname, "..");
 
+test("runtime exposes Home data from Papayai owners without inventing external values", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const today = new Date(2026, 9, 10, 12);
+  const toDay = value => {
+    const d = value instanceof Date ? value : new Date(value + "T12:00:00");
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  };
+  const income = [{ nazev: "October", popisek: "Oct", mesic: new Date(2026, 9, 1), castka: 1250 }];
+  const forecast = [{ popisek: "Oct", mesic: new Date(2026, 9, 1), zustatek: 4500 }];
+  const data = {
+    db: { sliby: [{ splneno: false }, { splneno: true }], nabidky: [{ stav: "odeslaná" }, { stav: "přijatá" }] },
+    usazeno: () => true,
+    penize: () => ({ zaplaceno: 1250 }),
+    vyhled: () => ({ maZustatek: true, runwayTydnu: 5, mesice: forecast }),
+    zive: () => [{ id: "job" }],
+    nezarazene: () => [{ id: "note" }],
+    dnesObvolat: () => [{ id: "call" }],
+    radarStav: () => ({ pocet: 2, prijatych: 1, kdy: "2026-10-09" }),
+    rok: () => income,
+    udalostiVse: () => [
+      { den: "2026-10-11", nadpis: "Near event", kam: "zakazka" },
+      { den: "2026-10-13", nadpis: "Unknown target", kam: "unknown" },
+      { den: "2026-10-18", nadpis: "Outside week", kam: "unknown" }
+    ],
+    dnes: () => today,
+    den: toDay,
+    datum: value => "date " + value,
+    datumKratce: value => "short " + value,
+    cislo: value => String(value),
+    kusy: (count, word) => count + " " + word,
+    dnu: value => value + " days",
+    DNY: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    MESICE_1: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+  };
+  const Etalon = {
+    data,
+    ucet: { mam: () => false, kdo: () => ({ mail: "", uid: "", kdy: "" }) },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  };
+
+  const snapshot = vytvorRuntime(Etalon).cti();
+  assert.ok(snapshot.overview, "Home view data must be part of the runtime snapshot");
+  assert.equal(snapshot.overview.paidCash, 1250);
+  assert.equal(snapshot.overview.jobsInProgress, 1);
+  assert.equal(snapshot.overview.runway.value, "5");
+  assert.equal(snapshot.overview.inbox, 1);
+  assert.equal(snapshot.overview.pending, 2);
+  assert.equal(snapshot.overview.callsToday, 1);
+  assert.equal(snapshot.overview.radarCount, null, "missing external findings must not be presented as zero");
+  assert.equal(snapshot.overview.team, null, "missing team feed must remain unavailable");
+  assert.equal(snapshot.overview.agenda.days.length, 7);
+  assert.deepEqual(snapshot.overview.agenda.events.map(event => event.title), ["Near event", "Unknown target"]);
+  assert.equal(snapshot.overview.agenda.events[0].route, "zakazky");
+  assert.equal(snapshot.overview.agenda.events[1].route, "kalendar", "unknown event targets must retain the legacy Calendar fallback");
+  assert.deepEqual(snapshot.overview.income.map(month => month.amount), [1250]);
+  assert.deepEqual(snapshot.overview.forecast.map(month => month.balance), [4500]);
+  assert.equal(snapshot.overview.contributions, null, "missing GitHub snapshots must stay unknown");
+
+  const grid = { pocty: [0, 1, 2], od: "2026-10-08", celkem: 3 };
+  const feeds = {
+    ...Etalon,
+    data: { ...data, db: { ...data.db, github: grid } },
+    zvenku: {
+      nalezy: () => [],
+      tym: () => ({ kdy: "2026-10-09", lide: [{}, {}] })
+    },
+    mrizka: {
+      snimek: () => grid,
+      prahy: () => [1, 2, 4, 8],
+      popisky: () => ["0", "1", "2-3", "4-7", "8+"],
+      svg: () => '<svg class="mrizka pevna" role="img" aria-label="Contribution calendar"></svg>',
+      serie: () => 2
+    }
+  };
+  const fed = vytvorRuntime(feeds).cti().overview;
+  assert.equal(fed.radarCount, 1);
+  const emptyRadarData = { ...data, radarStav: () => ({ pocet: 0, prijatych: 0, kdy: "" }) };
+  const emptyRadar = vytvorRuntime({
+    ...Etalon,
+    data: emptyRadarData,
+    zvenku: { nalezy: () => [], tym: () => ({}) }
+  }).cti().overview;
+  assert.equal(emptyRadar.radarCount, 0, "an available findings API with no last finding must show its known empty count");
+  assert.equal(fed.team.available, true);
+  assert.equal(fed.team.members, 2);
+  assert.equal(fed.contributions.total, 3);
+  assert.equal(fed.contributions.days, 3);
+  assert.deepEqual(fed.contributions.thresholds, [1, 2, 4, 8]);
+  assert.deepEqual(fed.contributions.labels, ["0", "1", "2-3", "4-7", "8+"],
+    "the shared grid module must own contribution-level labels");
+  assert.match(fed.contributions.svg, /^<svg class="mrizka pevna"/);
+  assert.equal(fed.contributions.streak, 2);
+  const emptyForecast = vytvorRuntime({
+    ...Etalon,
+    data: { ...data, vyhled: () => ({ maZustatek: true, runwayTydnu: 5, mesice: [] }) }
+  }).cti().overview;
+  assert.deepEqual(emptyForecast.forecast, [], "an empty forecast series remains distinct from a missing balance");
+});
+
 test("runtime releases source listeners when its last subscriber leaves", async () => {
   const { vytvorRuntime } = await import("./ui/runtime.mjs");
   const dataListeners = new Set();

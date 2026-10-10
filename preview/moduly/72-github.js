@@ -1582,6 +1582,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     snimek: snimek,
     /** Hranice stupňů z řady denních počtů. */
     prahy: prahy,
+    popisky: meze,
     /** Celá mřížka jedním řetězcem SVG. Bere snímek a prahy. */
     svg: mrizkaSvg,
     /** Legenda pod mřížku, pět vzorků s hranicemi číslem. */

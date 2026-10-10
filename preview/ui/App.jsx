@@ -51,7 +51,7 @@ function AppShell({ snapshot }) {
         sx={{ ml: { xs: 0, xl: miniSidenav ? "120px" : "274px" } }}
       >
         <VisionNavbar active={active} onMenu={openNavigation} />
-        <PreviewDashboard active={active} snapshot={snapshot} />
+        <PreviewDashboard active={active} snapshot={snapshot} onNavigate={navigate} />
       </VuiBox>
     </VuiBox>
   );

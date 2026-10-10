@@ -21,6 +21,148 @@ export function vytvorRuntime(Etalon) {
     });
   }
 
+  function ctiPrehled() {
+    const D = Etalon.data;
+    if (typeof D.penize !== "function" || typeof D.vyhled !== "function" ||
+        typeof D.rok !== "function" || typeof D.zive !== "function") return null;
+
+    const cash = D.penize();
+    const forecast = D.vyhled();
+    const today = D.dnes();
+    const db = D.db || {};
+    const runway = !forecast.maZustatek
+      ? { value: "Unknown", label: "Runway needs a balance" }
+      : forecast.runwayTydnu === null || forecast.runwayTydnu === undefined
+        ? { value: "Over a year", label: "Runway" }
+        : { value: D.cislo(forecast.runwayTydnu), label: (forecast.runwayTydnu === 1 ? "week" : "weeks") + " of runway" };
+    const income = D.rok().slice(-6).map(month => Object.freeze({
+      label: month.nazev + " " + month.mesic.getFullYear(),
+      shortLabel: month.popisek,
+      amount: month.castka,
+      amountText: D.cislo(month.castka)
+    }));
+    const incomeTotal = income.reduce((total, month) => total + month.amount, 0);
+    let contributions = null;
+    const grid = Etalon.mrizka;
+    if (grid && typeof grid.snimek === "function" && typeof grid.prahy === "function" &&
+        typeof grid.popisky === "function" && typeof grid.svg === "function") {
+      const sample = grid.snimek();
+      if (sample && Array.isArray(sample.pocty) && sample.pocty.length) {
+        const thresholds = grid.prahy(sample.pocty);
+        const labels = grid.popisky(thresholds);
+        const sourceLabel = sample.zdroj === "kalendar" ? "contribution" : "commit";
+        const total = sample.celkem || 0;
+        const streak = typeof grid.serie === "function" ? grid.serie(sample.pocty) : 0;
+        contributions = Object.freeze({
+          svg: grid.svg(sample, thresholds),
+          thresholds: Object.freeze(thresholds.slice()),
+          labels: Object.freeze(labels.slice()),
+          days: sample.pocty.length,
+          total,
+          totalText: D.cislo(total),
+          totalLabel: D.kusy(total, sourceLabel),
+          sourceLabel,
+          streak,
+          streakText: D.dnu(streak),
+          alt: "Contribution calendar, " + sample.pocty.length + " recorded days, " + D.kusy(total, sourceLabel) + ", longest streak " + D.dnu(streak) + "."
+        });
+      }
+    }
+    const future = forecast.maZustatek && Array.isArray(forecast.mesice) ? forecast.mesice.slice(0, 6).map(month => Object.freeze({
+      label: month.nazev + " " + month.mesic.getFullYear(),
+      shortLabel: month.popisek,
+      balance: month.zustatek,
+      balanceText: D.cislo(month.zustatek)
+    })) : null;
+    const allEvents = typeof D.udalostiVse === "function" ? D.udalostiVse() || [] : [];
+    const from = D.den(today);
+    const through = D.den(new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000));
+    const allowedRoutes = new Set([
+      "zakazky", "kasa", "vyhled", "klienti", "hromadka", "kalendar",
+      "sliby", "nabidky", "pipeline", "radar", "github", "zapis",
+      "provoz", "terminy", "nastaveni"
+    ]);
+    const translatedRoutes = { klient: "klienti", "klient-plus": "klienti", zakazka: "zakazky", faktura: "kasa" };
+    const resolveRoute = route => {
+      const candidate = translatedRoutes[route] || route;
+      return allowedRoutes.has(candidate) ? candidate : "kalendar";
+    };
+    const days = Object.freeze(Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + index);
+      const day = D.den(date);
+      const count = allEvents.filter(event => event && event.den === day).length;
+      return Object.freeze({
+        date: day,
+        label: D.datum(day) + ", " + count + " events",
+        weekday: D.DNY[date.getDay()].slice(0, 2),
+        dayOfMonth: date.getDate(),
+        count,
+        today: index === 0
+      });
+    }));
+    const agenda = Object.freeze(allEvents.filter(event => event && event.den >= from && event.den <= through)
+      .slice(0, 5).map(event => Object.freeze({
+        title: event.nadpis,
+        date: D.datumKratce(event.den),
+        route: resolveRoute(event.kam)
+      })));
+
+    let radarCount = null;
+    let team = null;
+    const external = Etalon.zvenku;
+    if (external && typeof external.nalezy === "function") {
+      try {
+        const radar = D.radarStav();
+        if (radar) radarCount = Math.max(0, (radar.pocet || 0) - (radar.prijatych || 0));
+      } catch (error) {}
+    }
+    if (external && typeof external.tym === "function") {
+      try {
+        const status = external.tym() || {};
+        team = Object.freeze({
+          label: status.kdy
+            ? D.kusy((status.lide || []).length, "member") + " in team file dated " + D.datumKratce(status.kdy)
+            : "No team file yet.",
+          available: Boolean(status.kdy),
+          date: status.kdy || "",
+          members: (status.lide || []).length
+        });
+      } catch (error) {}
+    }
+
+    const promises = (db.sliby || []).filter(item => item && !item.splneno).length;
+    const proposals = (db.nabidky || []).filter(item => item && item.stav !== "přijatá" && item.stav !== "odmítnutá").length;
+    const pending = promises + proposals;
+    const jobs = D.zive().length;
+    const inbox = typeof D.nezarazene === "function" ? D.nezarazene().length : 0;
+    const calls = typeof D.dnesObvolat === "function" ? D.dnesObvolat().length : 0;
+    return Object.freeze({
+      todayLabel: D.DNY[today.getDay()] + " " + D.datum(D.den(today)),
+      paidCash: cash.zaplaceno,
+      paidCashText: D.cislo(cash.zaplaceno),
+      paidMonth: D.MESICE_1[today.getMonth()],
+      jobsInProgress: jobs,
+      jobsText: D.cislo(jobs),
+      runway,
+      inbox,
+      inboxText: D.cislo(inbox),
+      pending,
+      pendingText: D.cislo(pending),
+      callsToday: calls,
+      callsTodayText: D.cislo(calls),
+      radarText: radarCount === null ? null : D.cislo(radarCount),
+      callsLabel: calls === 0 ? "Nothing to call today." : calls === 1 ? "Client to call today" : "Clients to call today",
+      radarCount,
+      income: Object.freeze(income),
+      incomeTotal,
+      incomeTotalText: D.cislo(incomeTotal),
+      forecast: future && Object.freeze(future),
+      contributions,
+      agenda: Object.freeze({ days, events: agenda, empty: agenda.length === 0 }),
+      team
+    });
+  }
+
   function ctiStav() {
     const uzivatel = Etalon.ucet.kdo();
     return Object.freeze({
@@ -35,6 +177,7 @@ export function vytvorRuntime(Etalon) {
         }),
       }),
       synchronizace: ctiSynchronizaci(),
+      overview: ctiPrehled(),
     });
   }
 

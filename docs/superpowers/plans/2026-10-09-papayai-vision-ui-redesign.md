@@ -31,7 +31,7 @@
 - [ ] The pending subscription, order, and invoice behavior in the original checkout is represented without modifying those files.
 - [ ] Any existing behavior without a clear test is marked for a new regression test, not assumed safe to remove.
 
-**Progress checkpoint:** `docs/superpowers/specs/2026-10-09-papayai-vision-ui-parity-inventory.md` records a static pass over 28 modules, 108 literal action keys, direct data references, detected APIs, and exact test-source references. Keep Task 1 open until dynamic handlers and behavior-level test assertions are manually mapped.
+**Progress checkpoint:** `docs/superpowers/specs/2026-10-09-papayai-vision-ui-parity-inventory.md` records a static pass over 28 modules, 108 literal action keys, direct data references, detected APIs, and exact test-source references. Manual behavior maps cover Home, the three pull-up surfaces, Jobs, and Clients/sales. The source audit corrected CRM view aliases, test-scope claims, proposal status wording, promise swipe behavior, and Pipeline readout semantics (`docs/superpowers/specs/2026-10-09-papayai-vision-ui-parity-inventory.md:83-127`). Home regressions in `preview/projdi.js:2315-2394` verify unresolved Radar count, seven-day agenda and routes, and current team-file copy; `projdi` passed after correcting the event-marker selector. Remaining maps and port work include the other views and reachable actions, dynamic handlers and tests, plus the original-checkout subscription, order, and invoice behavior. Keep Task 1 open until all matrix criteria are met.
 
 **Verification:** Compare the matrix against `preview/build.py`, `preview/data.js`, every `preview/moduly/*.js` file, `preview/ucet.js`, `preview/sklad.js`, and relevant `preview/*test*.js` tests.
 
@@ -84,7 +84,7 @@
 
 **Description:** Add a tested adapter for current in-memory data, listener notifications, session state, sync progress, and business actions. Do not duplicate or persist business state in React.
 
-**Progress:** The opt-in shell now loads `data.js`, `gh.js`, `ucet.js`, and `sklad.js` in the existing order. One React external-store adapter starts the data connection, refreshes an existing session, exposes only identity fields, observes data and account changes, polls sync status, and releases listeners. This is an initial slice only. Sign-in and recovery UI, account deletion, business actions, and offline/error behavior remain open.
+**Progress:** The opt-in shell loads `esc.js`, `data.js`, `gh.js`, `ucet.js`, `sklad.js`, and the existing GitHub grid module. One React external-store adapter starts the data connection, refreshes an existing session, exposes only identity fields, observes data and account changes, polls sync status, and releases listeners. The Home model reads owner-derived values and calls the shared contribution-grid API without a parallel store (`preview/build.py:1760-1764`, `preview/ui/runtime.mjs:24-163`). `vision-runtime` passes. `vision-shell` now covers a temporary signed-in UI fixture but does not verify real Auth flows. Sign-in and recovery UI, account deletion, business actions, and offline/error behavior remain open.
 
 **Acceptance criteria:**
 - [ ] React receives data updates from the current data layer and releases subscriptions safely.
@@ -103,6 +103,8 @@
 ## Task 5: Port work, client, and planning capabilities
 
 **Description:** Implement new Vision UI pages for overview, jobs, client records, proposals, pipeline, promises, tasks, board, calendar, deadlines, capture, inbox, and search.
+
+**Progress checkpoint:** The partial Home renders owner-derived metrics, income and forecast bars, a seven-day agenda, the shared GitHub contribution grid, team summary status, Capture, and routed quick actions (`preview/ui/runtime.mjs:24-163`, `preview/ui/components/PreviewDashboard.jsx:195-317`). `vision-shell` passes signed-out and temporary signed-in browser fixtures, including a populated grid with shared legend labels, unsafe SVG element/attribute filtering, an agenda route to Jobs, and an explicit Connections placeholder; `vision-runtime` passes adapter tests. The fixture does not use real Auth or production data. These are focused checks, not parity completion. Full Home assertions and every non-Home view remain open (`preview/ui-shell-test.cjs:13-141`, `docs/superpowers/specs/2026-10-09-papayai-vision-ui-parity-inventory.md:83-127`).
 
 **Acceptance criteria:**
 - [ ] Every corresponding matrix action is available, including create, edit, status changes, linking records, search, and deletion where currently supported.
