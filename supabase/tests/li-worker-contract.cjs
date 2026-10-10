@@ -207,9 +207,13 @@ async function finish(j,outcome) { return scalar('select public.li_finish_job($1
   check('requested run starts before daily interval',!!requested);
   await scalar("select public.li_finish_hunt('alpha',$1,true,'ok')",[requested]);
   check('request consumed once',await scalar("select public.li_claim_hunt('alpha')")===null);
-  await admin("update public.li_hunt_state set status='failed',last_finished_at=now(),last_started_at=now()-interval '2 minutes',requested_at=now()-interval '3 minutes'");
+  await admin("update public.li_hunt_state set status='failed',last_finished_at=now(),last_started_at=now(),requested_at=now(),last_success_at=now()-interval '25 hours',lease_expires_at=null");
+  check('equal timestamps are stale before the last start',await scalar('select requested_at=last_finished_at and requested_at<=last_started_at from public.li_hunt_state')===true);
+  check('equal stale request stays in failure backoff',await scalar("select public.li_claim_hunt('alpha')")===null);
+  await admin("update public.li_hunt_state set status='failed',last_finished_at=now()-interval '1 minute',last_started_at=now()-interval '2 minutes',requested_at=now()-interval '3 minutes',last_success_at=now(),lease_expires_at=null");
   check('automatic failure retry remains blocked',await scalar("select public.li_claim_hunt('alpha')")===null);
   check('explicit request after failure accepted',await scalar('select public.li_request_hunt()')===true);
+  check('request timestamp is newer than failure',await scalar('select requested_at>last_finished_at from public.li_hunt_state')===true);
   const retried=await scalar("select public.li_claim_hunt('alpha')");
   check('fresh explicit request bypasses failure backoff',!!retried);
   await scalar("select public.li_finish_hunt('alpha',$1,true,'ok')",[retried]);

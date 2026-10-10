@@ -23,5 +23,8 @@
   "homepage": "https://github.com/Dawe583/dsakapp#readme",
   "dependencies": {
     "playwright": "^1.63.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8"
   }
 }
