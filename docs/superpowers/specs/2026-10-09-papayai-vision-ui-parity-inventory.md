@@ -1,6 +1,23 @@
 # Vision UI rebuild: action and visual parity inventory
 
-**Status:** Static behavior inventory pass completed for current source modules. The exact visual map now lists all 40 registered views and three interactive surfaces, but every Figma frame/component/screenshot mapping remains open. This is not visual or feature parity. Feature porting remains blocked on complete behavior and visual mappings plus port-specific regression tests.
+**Status:** Static behavior inventory pass completed for current source modules. The supplied Figma file has been decoded and its six product frames are indexed below. The route-to-frame/component/token/state mappings and screenshot exports remain incomplete. This is not visual or feature parity. Feature porting remains blocked on complete behavior and visual mappings plus port-specific regression tests.
+
+## Decoded Figma frame index
+
+**Source:** [Vision UI Dashboard React MUI Figma file](https://www.figma.com/community/file/1060952013207459371/vision-ui-dashboard-react-mui-dashboard-free-version). The decoded file contains five canvases. Its primary product canvas, `🔥 Vision UI Dashboard - Pages` (`580:2363`), has six top-level app frames. All six are 1920 px wide. No mobile or tablet app frame appears on this canvas, so responsive layouts must be documented as adaptations, not direct frame matches.
+
+| Figma frame | Node | Dimensions | Frame composition recorded in the file |
+| --- | --- | --- | --- |
+| `Dashboard Screen` | `580:3777` | 1920 x 1654 | Sidebar, breadcrumb, KPI cards, sales overview, analytics, projects, activity |
+| `Tables Screen` | `580:3399` | 1920 x 1155 | Sidebar, breadcrumb, projects table, authors table |
+| `Billing Screen` | `580:3007` | 1920 x 1174 | Sidebar, breadcrumb, credit card, transactions, invoices, payment method, balance |
+| `Profile Screen` | `580:2635` | 1920 x 1234 | Sidebar, breadcrumb, profile information, platform settings, project cards |
+| `Sign In Screen` | `580:2516` | 1920 x 1032 | Auth form, 960 px image panel, top menu |
+| `Sign Up Screen` | `580:2364` | 1920 x 1300 | Auth form, 960 px image panel, top menu, footer menu |
+
+The four app frames for Dashboard, Tables, Billing, and Profile have a `#060B26` root fill. The Sign In and Sign Up frames have a `#FFFFFF` root fill. Text nodes in the six app frames use Plus Jakarta Display and a small number of Helvetica labels. These are source-file values, not proof that the current app matches them.
+
+**Screenshot status:** No valid frame screenshot is recorded yet. A canvas data URL capture returned a solid black image and is not reference evidence. Keep route and screenshot rows open until real frame captures and component-level mappings are recorded.
 
 ## Method and limits
 
