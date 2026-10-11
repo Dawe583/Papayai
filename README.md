@@ -231,7 +231,7 @@ ukazuje výhradně ovladač uvnitř Capture.
 | [docs/01-koncept.md](docs/01-koncept.md) | Proč appka existuje, pro koho, jaké má zásady, mapa modulů |
 | [docs/02-moduly.md](docs/02-moduly.md) | Detailní rozpis: co která obrazovka umí, funkce po funkci |
 | [docs/03-design.md](docs/03-design.md) | Design systém: vzduch, černobílá hloubka, materiály, pohyb, přístupnost |
-| [docs/apple-design.md](docs/apple-design.md) | Které Apple principy Papayai přebírá, co záměrně nepřebírá a které brány to měří |
+| [docs/superpowers/plans/2026-10-09-papayai-vision-ui-redesign.md](docs/superpowers/plans/2026-10-09-papayai-vision-ui-redesign.md) | Aktivní plán kompletního přepisu UI a PWA podle oficiální šablony Vision UI |
 | [docs/04-plan.md](docs/04-plan.md) | Technické řešení, fáze, rozsah MVP, co appka dělat nebude |
 | [docs/05-vyzkum.md](docs/05-vyzkum.md) | Průzkum trhu a bolestí sólo pracovníků, se značkami jistoty |
 | [docs/06-penize.md](docs/06-penize.md) | Kolik ta appka vydělá a za co, včetně podmínky, kdy ji zabít |

@@ -170,14 +170,15 @@ the gate then measures somebody else's run (`tasks/todo.md:4915-4923`).
 | `manifest.webmanifest` | hand-written, committed, not generated; five icons |
 | `prime/brany.js` (423 lines) | the gate manifest, `BRANY` at `prime/brany.js:67-215` |
 | `tasks/todo.md` | the ledger; 83 items with stable IDs (`tasks/todo.md:7`) |
-| `docs/rebuild/decisions.md` | current design decisions D60 and D61 |
-| `docs/16-backlog.md`, `tasks/cil-apple.md` | work order and the current finish line |
+| `docs/rebuild/decisions.md` | current design decisions D60-D64; D64 is active |
+| `docs/16-backlog.md`, `docs/superpowers/plans/2026-10-09-papayai-vision-ui-redesign.md` | product backlog and current Vision UI/PWA rebuild plan |
 
 **Precedence, weakest to strongest**: dated historical section < dated historical document < top section of
 `docs/16-backlog.md` (`docs/16-backlog.md:5`) < `README.md` < newest decision in `docs/rebuild/decisions.md` < measured
-code. Read the last `D` number in that file; D61 is the active visual direction and D60 is superseded history. Reopening a
-decided item means a new number. The current design specification is `docs/design/apple-liquid-glass.md`, whose rules
-link directly to Apple's current Human Interface Guidelines.
+code. Read the last `D` number in that file; D64 is active: the pinned official Vision UI React repository at commit
+`78762699ec3de2882dda9ee9ea3bec164fc94f88` is the only UI source, and the full PWA layer must be rebuilt. Figma is out
+of scope (`docs/rebuild/decisions.md:59-74`). The current implementation plan is
+`docs/superpowers/plans/2026-10-09-papayai-vision-ui-redesign.md`. Reopening a decided item means a new number.
 
 ## Runtime/Tooling Preferences
 
