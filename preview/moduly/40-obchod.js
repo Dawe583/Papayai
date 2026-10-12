@@ -340,42 +340,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // téhle skupiny NEPATŘÍ: FAZE v data.js je od 21. srpna anglicky a
   // zakázka nese pořadové číslo, ne slovo (docs/21-slovnik.md).
   //
-  // Slovník bydlí tady, protože tenhle modul je z těch, které ho
-  // potřebují, v sestavení první. Outreach si ho bere přes
-  // window.Etalon.slovnik, aby nevznikly dvě pravdy o jednom slově.
+  // Vision sestavení vynechává moduly 40 a 42. Slovník a historii
+  // proto poskytuje preview/crm-spolecne.js; detail vrací nejvýše 20 stop.
   // ============================================================
 
-  var STAV_EN = {
-    'rozepsaná': 'draft', 'odeslaná': 'sent',
-    'přijatá': 'accepted', 'odmítnutá': 'rejected'
-  };
-
-  var ODKUD_EN = {
-    'doporučení': 'referral', 'formulář na webu': 'web form',
-    'osobně': 'in person', 'LinkedIn': 'LinkedIn', 'jinak': 'other',
-    'ručně': 'manual'
-  };
-
-  var TYP_EN = {
-    'Web': 'Web', 'Automatizace': 'Automation', 'Agent': 'Agent',
-    'Audit': 'Audit', 'Školení': 'Training', 'Reklamy': 'Ads',
-    'App': 'App development',
-    // Klíč i popisek stejné: LeadGen je vlastní jméno služby, nepřekládá se.
-    'LeadGen': 'LeadGen'
-  };
-
-  /** Neznámý klíč propadne beze změny: do pole odkud smí člověk napsat
-      cokoliv a appka to nesmí spolknout. */
-  function slovem(mapa, klic) {
-    var x = String(klic === null || klic === undefined ? '' : klic);
-    return mapa[x] || x;
-  }
-
-  window.Etalon.slovnik = {
-    stav: function (k) { return slovem(STAV_EN, k); },
-    odkud: function (k) { return slovem(ODKUD_EN, k); },
-    typ: function (k) { return slovem(TYP_EN, k); }
-  };
   function kc(n) { return cislo(n) + ' Kč'; }
 
   // Empty states use the matching outline symbol from the shared icon set.
@@ -664,22 +632,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       .slice(0, STOP_STROP);
   }
 
-  /** Osa klienta anglicky a bez osob, jedno místo pro kartu na Clients
-      i Historii na Client plus. data.js píše do osy české klíče (druh
-      aktivity "Hovor: text", stav nabídky "Proposal přijatá"); do vlny
-      18 je tu překládala STAV_EN a s jednou osou by se do anglické karty
-      vrátila čeština. Překlad drží deník (42-denik.js, anglicky()),
-      bez něj řádky projdou tak, jak leží v datech. */
+  /** Sdílená osa překládá názvy a vyřazuje osoby; historie pro detail
+      vrací nejvýše 20 stop z preview/crm-spolecne.js. */
   function osaKlienta(id) {
-    var dn = DN();
-    return D.osaKlienta(id).filter(function (r) { return r.druh !== 'osoba'; })
-      .map(function (r) {
-        if (!dn || typeof dn.anglicky !== 'function') return r;
-        var kopie = {};
-        Object.keys(r).forEach(function (kl) { kopie[kl] = r[kl]; });
-        kopie.co = dn.anglicky(r.co);
-        return kopie;
-      });
+    return window.Etalon.klientiPlus.osa(id);
   }
 
   /** Řádky osy. Nejnovější stopa je nahoře a jen ona nese tečku v akcentu,
@@ -1114,7 +1070,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var kde = k.mesto ? ', ' + k.mesto : '';
     var pausal = radekPece(k, pece);
     var otevrena = k.id === rozbalena;
-    var puvod = esc(velke(slovem(ODKUD_EN, k.odkud) || 'unknown source') + kde);
+    var puvod = esc(velke(window.Etalon.slovnik.odkud(k.odkud) || 'unknown source') + kde);
     return '<div class="q-karta karta' + (pausal ? ' pece' : '') +
       (otevrena ? ' otevrena' : '') +
       '" data-akce="rozbal" data-id="' + esc(k.id) + '"' +
@@ -1229,7 +1185,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       rozbalena = id;
       projev();
       a.vyber('Where from', ODKUD.map(function (o) {
-        return { nadpis: velke(slovem(ODKUD_EN, o)), odkud: o };
+        return { nadpis: velke(window.Etalon.slovnik.odkud(o)), odkud: o };
       }), function (v) {
         upravKlienta(id, 'odkud', v.odkud);
         Z.cvak('kov');
@@ -2246,7 +2202,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'jmeno', k.jmeno);
       if (typeof P.slova === 'function') P.slova(p(el, 'jmeno'));
       pis(el, 'znak', iniciala(k.jmeno));
-      pis(el, 'odkud', velke(slovem(ODKUD_EN, k.odkud) || 'unknown source') +
+      pis(el, 'odkud', velke(window.Etalon.slovnik.odkud(k.odkud) || 'unknown source') +
         (k.mesto ? ', ' + k.mesto : ''));
 
       // Štítek platební morálky. Barva se přehazuje po třídách, ne
@@ -2691,7 +2647,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ceny[st] += x.n.cena || 0;
     });
     var kod = poradiStavu.map(function (st) {
-      var jm = velke(slovem(STAV_EN, st));
+      var jm = velke(window.Etalon.slovnik.stav(st));
       return radek(esc(jm + ' ' + pocty[st]),
         '<span class="' + (pocty[st] ? 'tab' : 'muted') + '">' +
         cislo(ceny[st]) + '</span>');
@@ -2745,7 +2701,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // nabídky nese celou větu "Silent 25 days" a v dvojici
       // State a Silent by ji zopakoval dvakrát (naměřeno na 402:
       // State "Silent 25 days", Silent "25 days").
-      '<dt>State</dt><dd>' + esc(velke(slovem(STAV_EN, n.stav))) + '</dd>' +
+      '<dt>State</dt><dd>' + esc(velke(window.Etalon.slovnik.stav(n.stav))) + '</dd>' +
       '<dt>Silent</dt><dd>' + esc(n.stav === 'odeslaná' ? D.dnu(x.ticho) : 'closed') + '</dd>' +
       '</dl>' +
       '<b class="q-stoh-titulek">' + cislo(n.cena) + '</b>' +
@@ -3951,24 +3907,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return !!(k && k.gdpr);
   }
 
-  /** Historie klienta na jednom miste: prvnich dvacet radku jedne osy
-      z data.js (D.osaKlienta, vlna 18, C4), tedy zakazky, faktury,
-      nabidky, sliby, zapisy, aktivity denika a ukoly; osoby stoji
-      o kus vys ve vlastnim seznamu, tak se na osu neberou. Do vlny 18
-      tu byla treti kopie skladani osy, ktera nevidela aktivity. */
-  function kpHistorie(klientId) {
-    return osaKlienta(klientId).slice(0, 20);
-  }
-
-  window.Etalon.klientiPlus = {
-    kontakty: kpKontakty,
-    pridejKontakt: kpPridejKontakt,
-    smazKontakt: kpSmazKontakt,
-    nastavSla: kpNastavSla,
-    nastavHodnoceni: kpNastavHodnoceni,
-    prepnoutGdpr: kpPrepnoutGdpr,
-    historie: kpHistorie
-  };
+  window.Etalon.klientiPlus.kontakty = kpKontakty;
+  window.Etalon.klientiPlus.pridejKontakt = kpPridejKontakt;
+  window.Etalon.klientiPlus.smazKontakt = kpSmazKontakt;
+  window.Etalon.klientiPlus.nastavSla = kpNastavSla;
+  window.Etalon.klientiPlus.nastavHodnoceni = kpNastavHodnoceni;
+  window.Etalon.klientiPlus.prepnoutGdpr = kpPrepnoutGdpr;
 
   // Renderery pro obrazovky 45-pipeline a 46-klient. Sloty nesou
   // predpony crm a kp, takze se s nicim v sestaveni nepotkaji.
@@ -4443,7 +4387,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       crmStav(el);
       if (k) {
         pis(el, 'kpJmeno', k.jmeno);
-        pis(el, 'kpOdkud', velke(slovem(ODKUD_EN, k.odkud) || 'unknown source') +
+        pis(el, 'kpOdkud', velke(window.Etalon.slovnik.odkud(k.odkud) || 'unknown source') +
           (k.mesto ? ', ' + k.mesto : ''));
         pis(el, 'kpZnak', iniciala(k.jmeno));
       } else {
@@ -4461,7 +4405,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'kpOsob', String(osoby.length));
       var h = p(el, 'kpHistorie');
       if (h) {
-        var hk = (id ? kpHistorie(id) : []).slice(0, 10).map(function (r) {
+        var hk = (id ? window.Etalon.klientiPlus.historie(id) : []).slice(0, 10).map(function (r) {
           return radek(esc(r.co) + ' <span class="muted">' + esc(r.kdy) + '</span>', '');
         }).join('');
         if (h.dataset.slozeno !== hk) {
@@ -4587,7 +4531,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   /** Stav karty anglicky. Klice drzi data.js (STAVY_KLIENTA),
-      preklada se az to, co jde na displej, stejne jako STAV_EN vys. */
+      preklada se az to, co jde na displej, stejne jako sdileny slovnik. */
   function stavKartyEn(stav) {
     var s = String(stav || 'klient');
     if (s === 'lead') return 'Lead';

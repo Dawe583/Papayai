@@ -13,21 +13,61 @@ import VuiTypography from "../vendor/vision-ui/src/components/VuiTypography";
 import SidenavRoot from "../vendor/vision-ui/src/examples/Sidenav/SidenavRoot";
 import SidenavCollapse from "../vendor/vision-ui/src/examples/Sidenav/SidenavCollapse";
 import { useVisionUIController } from "../vendor/vision-ui/src/context";
+import { routeById } from "../route-registry.mjs";
 
 const navigation = [
-  ["Overview", DashboardRounded],
-  ["Jobs", WorkOutlineRounded],
-  ["Clients", GroupOutlined],
-  ["Cash", AccountBalanceWalletOutlined],
-  ["Calendar", CalendarMonthOutlined],
-  ["Growth", QueryStatsRounded],
-  ["Settings", SettingsOutlined],
+  {
+    id: "focus",
+    name: "Focus",
+    items: [
+      { id: "prehled", Icon: DashboardRounded },
+      { id: "zakazky", Icon: WorkOutlineRounded },
+      { id: "vyhled", Icon: QueryStatsRounded },
+      { id: "kasa", Icon: AccountBalanceWalletOutlined },
+      { id: "hromadka", Icon: WorkOutlineRounded },
+      { id: "zapis", Icon: WorkOutlineRounded },
+      { id: "ukony", Icon: SettingsOutlined },
+    ],
+  },
+  {
+    id: "work",
+    name: "Work",
+    items: [
+      { id: "klienti", Icon: GroupOutlined },
+      { id: "pipeline", Icon: QueryStatsRounded },
+      { id: "nabidky", Icon: WorkOutlineRounded },
+      { id: "sliby", Icon: CalendarMonthOutlined },
+      { id: "kalendar", Icon: CalendarMonthOutlined },
+    ],
+  },
+  {
+    id: "tools",
+    name: "Tools",
+    items: [
+      { id: "soukromi", Icon: SettingsOutlined },
+      { id: "seo", Icon: QueryStatsRounded },
+      { id: "github", Icon: QueryStatsRounded },
+      { id: "board", Icon: WorkOutlineRounded },
+      { id: "report", Icon: QueryStatsRounded },
+      { id: "automation-leads", Icon: GroupOutlined },
+      { id: "automation-sends", Icon: WorkOutlineRounded },
+      { id: "automation-accounts", Icon: GroupOutlined },
+      { id: "automation-replies", Icon: GroupOutlined },
+      { id: "automation", Icon: SettingsOutlined },
+      { id: "nastaveni", Icon: SettingsOutlined },
+    ],
+  },
 ];
 
 function Navigation({ active, onNavigate, mobile = false }) {
   return (
-    <VuiBox component="nav" aria-label="Main navigation" className="papayai-sidenav">
-      <VuiBox display="flex" alignItems="center" px={3} pt={3.5} pb={2.5}>
+    <VuiBox
+      component="nav"
+      aria-label="Main navigation"
+      className="papayai-sidenav"
+      sx={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}
+    >
+      <VuiBox display="flex" alignItems="center" px={3} pt={3.5} pb={2.5} sx={{ flexShrink: 0 }}>
         <VuiBox
           aria-hidden="true"
           sx={{
@@ -47,36 +87,55 @@ function Navigation({ active, onNavigate, mobile = false }) {
           papayai
         </VuiTypography>
       </VuiBox>
-      <Divider light />
-      <VuiTypography
-        color="white"
-        display="block"
-        variant="caption"
-        fontWeight="bold"
-        textTransform="uppercase"
-        pl={3}
-        mt={2.5}
-        mb={1}
-        ml={1}
+      <Divider light sx={{ flexShrink: 0 }} />
+      <VuiBox
+        data-nav-scroll-region
+        sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehaviorY: "contain", pb: 1 }}
       >
-        Workspace
-      </VuiTypography>
-      <List component="ul" disablePadding>
-        {navigation.map(([label, Icon]) => (
-          <SidenavCollapse
-            key={label}
-            component="button"
-            type="button"
-            className="papayai-sidenav-item"
-            aria-current={active === label ? "page" : undefined}
-            color="info"
-            icon={<Icon fontSize="small" />}
-            name={label}
-            active={active === label}
-            onClick={() => onNavigate(label, mobile)}
-          />
-        ))}
-      </List>
+        {navigation.map(group => {
+          const headingId = `papayai-navigation-${mobile ? "mobile" : "desktop"}-${group.id}`;
+          return (
+            <VuiBox component="section" key={group.id} aria-labelledby={headingId}>
+              <VuiTypography
+                id={headingId}
+                component="h2"
+                color="white"
+                display="block"
+                variant="caption"
+                fontWeight="bold"
+                textTransform="uppercase"
+                pl={3}
+                mt={2.5}
+                mb={1}
+                ml={1}
+              >
+                {group.name}
+              </VuiTypography>
+              <List component="ul" disablePadding aria-labelledby={headingId}>
+                {group.items.map(({ id, Icon }) => {
+                  const { label, status } = routeById[id];
+                  return (
+                    <SidenavCollapse
+                      key={id}
+                      component="button"
+                      type="button"
+                      className="papayai-sidenav-item"
+                      data-route-id={id}
+                      data-route-status={status}
+                      aria-current={active === label ? "page" : undefined}
+                      color="info"
+                      icon={<Icon fontSize="small" />}
+                      name={status === "unavailable" ? `${label} (Unavailable)` : label}
+                      active={active === label}
+                      onClick={() => onNavigate(label, mobile)}
+                    />
+                  );
+                })}
+              </List>
+            </VuiBox>
+          );
+        })}
+      </VuiBox>
     </VuiBox>
   );
 }

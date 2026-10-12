@@ -4,25 +4,15 @@ import VuiBox from "../vendor/vision-ui/src/components/VuiBox";
 import VuiTypography from "../vendor/vision-ui/src/components/VuiTypography";
 import JobsWorkspace from "../features/work/JobsWorkspace";
 import ClientsWorkspace from "../features/clients/ClientsWorkspace";
-
-const routeLabels = {
-  zakazky: "Jobs",
-  kasa: "Cash",
-  vyhled: "Growth",
-  klienti: "Clients",
-  hromadka: "Inbox",
-  kalendar: "Calendar",
-  sliby: "Promises",
-  nabidky: "Proposals",
-  pipeline: "Pipeline",
-  radar: "Radar",
-  github: "GitHub",
-  pripojeni: "Connections",
-  zapis: "Capture",
-  provoz: "Operations",
-  terminy: "Tasks",
-  nastaveni: "Settings",
-};
+import PromisesWorkspace from "../features/work/PromisesWorkspace";
+import ProposalsWorkspace from "../features/work/ProposalsWorkspace";
+import CashWorkspace from "../features/finance/CashWorkspace";
+import RunwayWorkspace from "../features/finance/RunwayWorkspace";
+import CalendarWorkspace from "../features/planning/CalendarWorkspace";
+import CaptureWorkspace from "../features/capture/CaptureWorkspace";
+import PrivacyPolicyWorkspace from "../features/settings/PrivacyPolicyWorkspace";
+import SearchWorkspace from "../features/search/SearchWorkspace";
+import { resolveRoute, routeTarget } from "../route-registry.mjs";
 
 function Panel({ title, children, minHeight = 220 }) {
   return (
@@ -204,7 +194,10 @@ function Overview({ overview, onNavigate }) {
     { name: "pending", title: "Pending items", value: overview.pendingText, detail: "Promises and proposals", route: "sliby" },
     { name: "calls", title: "Clients to call", value: overview.callsTodayText, detail: overview.callsLabel, route: "sliby" },
   ];
-  const navigate = route => onNavigate?.(routeLabels[route] || "Calendar");
+  const navigate = route => onNavigate?.(routeTarget(route));
+  const connectionActionLabel = resolveRoute("pripojeni").status === "unavailable"
+    ? "GitHub connections (Unavailable)"
+    : "Open GitHub connections";
 
   return (
     <Grid container spacing={2.5}>
@@ -270,7 +263,7 @@ function Overview({ overview, onNavigate }) {
             : <>
                 <VuiTypography variant="body2" color="text">No GitHub contribution snapshot is available in this build.</VuiTypography>
                 <Button type="button" variant="text" onClick={() => navigate("pripojeni")} sx={{ minHeight: 44, mt: 1 }}>
-                  Open GitHub connections
+                  {connectionActionLabel}
                 </Button>
               </>}
         </Panel>
@@ -310,7 +303,7 @@ function Overview({ overview, onNavigate }) {
           <VuiBox display="flex" flexWrap="wrap" gap={1}>
             <Button type="button" variant="outlined" onClick={() => navigate("zakazky")} sx={{ minHeight: 44 }}>Jobs</Button>
             <Button type="button" variant="outlined" onClick={() => navigate("klienti")} sx={{ minHeight: 44 }}>Clients</Button>
-            <Button type="button" variant="outlined" onClick={() => navigate("pipeline")} sx={{ minHeight: 44 }}>Proposals</Button>
+            <Button type="button" variant="outlined" onClick={() => navigate("nabidky")} sx={{ minHeight: 44 }}>Proposals</Button>
           </VuiBox>
         </Panel>
       </Grid>
@@ -326,9 +319,13 @@ function MessagePanel({ title, children }) {
   );
 }
 
-export default function PreviewDashboard({ active, snapshot, onNavigate, onOwnerFilter, onJobLookup, onJobFieldSave, onCreateClient }) {
+export default function PreviewDashboard({ active, snapshot, clientId, clientDetail, onNavigate, onOwnerFilter, onJobLookup, onJobFieldSave, onAssignJobOwner, onMoveJobToPhase, onCreateJob, jobPrefill, onJobPrefillConsumed, onCreateClient, onProposalFilter, onCreateProposal, onSetProposalStatus, onRejectProposal, onAcceptedAction, onPromiseOwnerFilter, onTogglePromise, onAssignPromiseOwner, onCreatePromise, onCapture, onSearchQueryChange, onSearchScopeChange }) {
   const [selectedJobPhases, setSelectedJobPhases] = useState([]);
   const [selectedJobId, setSelectedJobId] = useState(null);
+  const consumeJobPrefill = () => {
+    setSelectedJobId(null);
+    onJobPrefillConsumed?.();
+  };
   const accountLabel = snapshot.ucet.prihlasen
     ? `Signed in as ${snapshot.ucet.uzivatel.mail || "Papayai account"}`
     : "No account is signed in.";
@@ -339,19 +336,50 @@ export default function PreviewDashboard({ active, snapshot, onNavigate, onOwner
       : snapshot.synchronizace.fronta
         ? `${snapshot.synchronizace.fronta} changes are waiting to sync.`
         : "No changes are waiting to sync.";
-  const home = active === "Overview";
-  const jobsPage = active === "Jobs";
-  const clientPage = active === "Clients";
+  const requestedRoute = resolveRoute(active);
+  const currentRoute = requestedRoute.target ? resolveRoute(requestedRoute.target) : requestedRoute;
+  const activeLabel = currentRoute.label;
+  const home = currentRoute.id === "prehled";
+  const jobsPage = currentRoute.id === "zakazky";
+  const clientPage = currentRoute.id === "klienti";
+  const proposalsPage = currentRoute.id === "nabidky";
+  const promisesPage = currentRoute.id === "sliby";
+  const cashPage = currentRoute.id === "kasa";
+  const runwayPage = currentRoute.id === "vyhled";
+  const calendarPage = currentRoute.id === "kalendar";
+  const capturePage = currentRoute.id === "zapis";
+  const searchPage = currentRoute.id === "hledani";
+  const privacyPage = currentRoute.id === "soukromi";
+
+  useEffect(() => {
+    if (!jobsPage) setSelectedJobId(null);
+  }, [jobsPage]);
+
+  const navigateSearchResult = (route, id) => {
+    const destination = resolveRoute(route);
+    if (destination.status === "unavailable") return;
+    if (destination.id === "zakazka") {
+      if (typeof id !== "string" || !id) return;
+      setSelectedJobId(id);
+    }
+    onNavigate?.(routeTarget(route), id);
+  };
 
   return (
-    <VuiBox component="section" aria-label={home ? "Home overview" : `${active} workspace`}>
+    <VuiBox
+      component="section"
+      aria-label={home ? "Home overview" : proposalsPage ? "Proposals route" : promisesPage ? "Promises route" : capturePage ? "Capture route" : searchPage ? "Search route" : privacyPage ? "Privacy policy workspace" : `${activeLabel} workspace`}
+      data-route-id={requestedRoute.id || activeLabel}
+      data-route-status={requestedRoute.status}
+      data-route-target={currentRoute.id || "unknown"}
+    >
       <VuiTypography variant="h4" color="white" fontWeight="bold" mb={0.5}>
-        {active}
+        {activeLabel}
       </VuiTypography>
       <VuiTypography variant="body2" color="text" mb={1}>
         {home
           ? snapshot.overview?.todayLabel || "Your workspace at a glance"
-          : jobsPage ? "Work in progress and paid jobs" : clientPage ? "Client records and relationships" : "This workspace view is not mapped to Vision UI yet."}
+          : jobsPage ? "Work in progress and paid jobs" : clientPage ? "Client records and relationships" : proposalsPage ? "Proposal states, decisions, and forecast confidence" : promisesPage ? "Promises and client follow-ups" : cashPage ? "Payments, invoices, and forecast" : runwayPage ? "Cash projection from your current balance" : calendarPage ? "Your upcoming dates and events" : capturePage ? "Capture notes for your Inbox" : searchPage ? "Search your Papayai records" : privacyPage ? "How Papayai handles your data" : "This Papayai destination is unavailable in this build."}
       </VuiTypography>
       <VuiTypography variant="caption" color="text" display="block" mb={0.5}>
         {accountLabel}
@@ -370,7 +398,7 @@ export default function PreviewDashboard({ active, snapshot, onNavigate, onOwner
         ? !snapshot.pripraveno
           ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
           : !snapshot.ucet.prihlasen
-            ? <MessagePanel title="Your Papayai account">Sign in to see your Papayai data.</MessagePanel>
+            ? <MessagePanel title="Your Papayai account">Sign-in and password recovery are not available in the Vision UI build.</MessagePanel>
             : snapshot.overview
               ? <Overview overview={snapshot.overview} onNavigate={onNavigate} />
               : <MessagePanel title="Home data unavailable">The current Papayai Home data APIs are not available.</MessagePanel>
@@ -378,19 +406,99 @@ export default function PreviewDashboard({ active, snapshot, onNavigate, onOwner
           ? !snapshot.pripraveno
             ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
             : !snapshot.ucet.prihlasen
-              ? <MessagePanel title="Your Papayai account">Sign in to see your Papayai data.</MessagePanel>
+              ? <MessagePanel title="Your Papayai account">Sign-in and password recovery are not available in the Vision UI build.</MessagePanel>
               : snapshot.jobs
-                ? <JobsWorkspace jobs={snapshot.jobs} onOwnerFilter={onOwnerFilter} selectedPhases={selectedJobPhases} onSelectedPhases={setSelectedJobPhases} selectedJobId={selectedJobId} onSelectJob={setSelectedJobId} getJob={onJobLookup} onSaveField={onJobFieldSave} />
+                ? <JobsWorkspace jobs={snapshot.jobs} clients={snapshot.clients?.rows || []} onCreateJob={onCreateJob} onOwnerFilter={onOwnerFilter} selectedPhases={selectedJobPhases} onSelectedPhases={setSelectedJobPhases} selectedJobId={jobPrefill ? null : selectedJobId} onSelectJob={setSelectedJobId} getJob={onJobLookup} onSaveField={onJobFieldSave} onAssignJobOwner={onAssignJobOwner} onMoveJobToPhase={onMoveJobToPhase} jobPrefill={jobPrefill} onJobPrefillConsumed={consumeJobPrefill} />
                 : <MessagePanel title="Jobs data unavailable">The existing job data APIs are not available.</MessagePanel>
           : clientPage
             ? !snapshot.pripraveno
               ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
               : !snapshot.ucet.prihlasen
-                ? <MessagePanel title="Your Papayai account">Sign in to see your Papayai data.</MessagePanel>
+                ? <MessagePanel title="Your Papayai account">Sign-in and password recovery are not available in the Vision UI build.</MessagePanel>
                 : snapshot.clients
-                  ? <ClientsWorkspace clients={snapshot.clients} onCreateClient={onCreateClient} />
+                  ? <ClientsWorkspace
+                      clients={snapshot.clients}
+                      selectedClientId={clientId}
+                      clientDetail={clientDetail}
+                      onOpenClient={id => onNavigate?.("Clients", id)}
+                      onBack={() => onNavigate?.("Clients")}
+                      onCreateClient={onCreateClient}
+                    />
                   : <MessagePanel title="Clients data unavailable">The existing client data APIs are not available.</MessagePanel>
-            : <MessagePanel title="Not ported yet">Papayai data, account, and sync stay with the existing app while this view is mapped.</MessagePanel>}
+            : proposalsPage
+              ? !snapshot.pripraveno
+                ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
+                : !snapshot.ucet.prihlasen
+                  ? <MessagePanel title="Your Papayai account">Sign-in and password recovery are not available in the Vision UI build.</MessagePanel>
+                  : snapshot.proposals
+                    ? <ProposalsWorkspace
+                        model={snapshot.proposals}
+                        onFilterChange={onProposalFilter}
+                        onCreateProposal={onCreateProposal}
+                        onSetProposalStatus={onSetProposalStatus}
+                        onRejectProposal={onRejectProposal}
+                        onAcceptedAction={onAcceptedAction}
+                        onNavigate={onNavigate}
+                      />
+                    : <MessagePanel title="Proposals data unavailable">The existing proposal and forecast APIs are not available.</MessagePanel>
+            : promisesPage
+              ? !snapshot.pripraveno
+                ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
+                : !snapshot.ucet.prihlasen
+                  ? <MessagePanel title="Your Papayai account">Sign-in and password recovery are not available in the Vision UI build.</MessagePanel>
+                  : snapshot.promises
+                    ? <PromisesWorkspace
+                        model={snapshot.promises}
+                        onOwnerFilterChange={onPromiseOwnerFilter}
+                        onCreatePromise={onCreatePromise}
+                        onTogglePromise={onTogglePromise}
+                        onAssignPromiseOwner={onAssignPromiseOwner}
+                        onNavigate={onNavigate}
+                      />
+                    : <MessagePanel title="Promises data unavailable">The existing Promise and client follow-up APIs are not available.</MessagePanel>
+            : cashPage
+              ? !snapshot.pripraveno
+                ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
+                : !snapshot.ucet.prihlasen
+                  ? <MessagePanel title="Your Papayai account">Sign-in and password recovery are not available in the Vision UI build.</MessagePanel>
+                  : snapshot.overview?.cash
+                    ? <CashWorkspace cash={snapshot.overview.cash} />
+                    : <MessagePanel title="Cash data unavailable">The existing payment and forecast APIs are not available.</MessagePanel>
+              : runwayPage
+                ? !snapshot.pripraveno
+                  ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
+                  : !snapshot.ucet.prihlasen
+                    ? <MessagePanel title="Your Papayai account">Sign-in and password recovery are not available in the Vision UI build.</MessagePanel>
+                    : snapshot.overview
+                      ? <RunwayWorkspace overview={snapshot.overview} />
+                      : <MessagePanel title="Runway data unavailable">The existing payment and forecast APIs are not available.</MessagePanel>
+                : capturePage
+                  ? !snapshot.pripraveno
+                    ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
+                    : !snapshot.ucet.prihlasen
+                      ? <MessagePanel title="Your Papayai account">Sign-in and password recovery are not available in the Vision UI build.</MessagePanel>
+                      : snapshot.capture
+                        ? <CaptureWorkspace recentNotes={snapshot.capture.recentNotes} onCapture={onCapture} />
+                        : <MessagePanel title="Capture data unavailable">The existing note data APIs are not available.</MessagePanel>
+                  : searchPage
+                    ? !snapshot.pripraveno
+                      ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
+                      : !snapshot.ucet.prihlasen
+                        ? <MessagePanel title="Your Papayai account">Sign-in and password recovery are not available in the Vision UI build.</MessagePanel>
+                        : snapshot.search
+                          ? <SearchWorkspace model={snapshot.search} onQueryChange={onSearchQueryChange} onScopeChange={onSearchScopeChange} onNavigate={navigateSearchResult} />
+                          : <MessagePanel title="Search data unavailable">The existing Papayai Search API is not available.</MessagePanel>
+                  : calendarPage
+                    ? !snapshot.pripraveno
+                      ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
+                      : !snapshot.ucet.prihlasen
+                        ? <MessagePanel title="Your Papayai account">Sign-in and password recovery are not available in the Vision UI build.</MessagePanel>
+                        : snapshot.overview?.agenda
+                          ? <CalendarWorkspace agenda={snapshot.overview.agenda} onNavigate={route => onNavigate?.(routeTarget(route))} />
+                          : <MessagePanel title="Calendar data unavailable">The existing calendar data APIs are not available.</MessagePanel>
+                    : privacyPage
+                      ? <PrivacyPolicyWorkspace />
+                      : <MessagePanel title="Unavailable in this build">This screen is unavailable in the Vision UI build.</MessagePanel>}
     </VuiBox>
   );
 }

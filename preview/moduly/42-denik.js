@@ -21,9 +21,9 @@
 
    TEXTY ROZHRANÍ ANGLICKY jako zbytek appky. Datová vrstva píše do osy
    české klíče (druh 'hovor', stav 'přijatá', 'Status lead to klient',
-   data.js osaKlienta a prevedLeada); anglicky() je překládá na jednom
-   místě, aby se v osě na Clients a v Historii na Client plus
-   neobjevilo české slovo vedle anglické věty.
+   data.js osaKlienta a prevedLeada); společný překlad drží
+   preview/crm-spolecne.js, aby jej sdílela osa na Clients i historie
+   na Client plus bez odlišných anglických názvů.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -76,44 +76,11 @@ window.Etalon = window.Etalon || {};
     { klic: 'mail', jm: 'Mail' },
     { klic: 'poznamka', jm: 'Note' }
   ];
-  var DRUH_EN = { hovor: 'Call', schuzka: 'Meeting', mail: 'Mail', poznamka: 'Note', stav: 'Status' };
-  var STAV_KARTY_EN = { lead: 'lead', klient: 'client', ztraceny: 'lost' };
-  var STAV_NABIDKY_EN = {
-    'rozepsaná': 'draft', 'odeslaná': 'sent', 'přijatá': 'accepted', 'odmítnutá': 'rejected'
-  };
-
-  /** Text aktivity druhu stav anglicky. D.prevedLeada() píše
-      "Status lead to klient: důvod" (data.js, prevedLeada), tedy klíče
-      stavu karty; tady se překládají slova mezi Status a dvojtečkou,
-      důvod zůstává tak, jak ho člověk napsal. */
-  function stavAnglicky(text) {
-    // Druhé slovo bez dvojtečky: "to klient: důvod" by jinak neslo
-    // "klient:" a překlad by ho minul (sonda-2.log, osa k5).
-    var m = String(text || '').match(/^Status (\S+) to ([^\s:]+)(.*)$/);
-    if (!m) return String(text || '');
-    return 'Status ' + (STAV_KARTY_EN[m[1]] || m[1]) + ' to ' +
-      (STAV_KARTY_EN[m[2]] || m[2]) + m[3];
-  }
-
-  /** Řádek osy anglicky. D.osaKlienta() skládá "Hovor: text" z klíče
-      druhu a "Proposal přijatá" z klíče stavu nabídky; do vlny 18 psaly
-      stopy() a kpHistorie() v 40-obchod.js anglicky přes STAV_EN, a s
-      přepojením na jednu osu by se do karty vrátila čeština. Neznámý
-      tvar propadne beze změny. */
-  function anglicky(co) {
-    var t = String(co || '');
-    var m = t.match(/^(Hovor|Schuzka|Mail|Poznamka|Stav)(: (.*))?$/);
-    if (m) {
-      var druh = DRUH_EN[m[1].toLowerCase()] || m[1];
-      // Řádek stavu nese celou větu za dvojtečkou; "Status: Status lead
-      // to client" by bylo slovo dvakrát (sonda-1.log, osa k5).
-      if (m[1] === 'Stav' && m[3]) return stavAnglicky(m[3]);
-      return m[3] === undefined ? druh : druh + ': ' + m[3];
-    }
-    var n = t.match(/^Proposal (\S+)$/);
-    if (n && STAV_NABIDKY_EN[n[1]]) return 'Proposal ' + STAV_NABIDKY_EN[n[1]];
-    return t;
-  }
+  /** Překlady sdílí deník i historie klienta; nejvýše 20 stop proto
+      používá stejné názvy jako zbytek CRM. */
+  var DRUH_EN = window.Etalon.slovnik.druhyAktivit;
+  var stavAnglicky = window.Etalon.slovnik.stavAktivity;
+  var anglicky = window.Etalon.slovnik.aktivita;
 
   // ============================================================
   // DIARY A PEOPLE V ROZBALENÉ KARTĚ (Clients)

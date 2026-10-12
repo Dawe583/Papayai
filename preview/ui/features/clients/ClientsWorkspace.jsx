@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   Dialog,
@@ -37,7 +37,7 @@ const CLIENT_FILTERS = [
   ["lost", "Lost"]
 ];
 
-function Surface({ title, children }) {
+function Surface({ title, children, headingRef }) {
   return (
     <VuiBox
       component="section"
@@ -49,7 +49,7 @@ function Surface({ title, children }) {
       minWidth={0}
       aria-labelledby="client-directory-title"
     >
-      <VuiTypography id="client-directory-title" component="h2" variant="button" color="white" fontWeight="bold" display="block" mb={2}>
+      <VuiTypography ref={headingRef} id="client-directory-title" component="h2" tabIndex={-1} variant="button" color="white" fontWeight="bold" display="block" mb={2}>
         {title}
       </VuiTypography>
       {children}
@@ -70,7 +70,7 @@ function matchesStatus(client, filter) {
   return true;
 }
 
-function ClientTable({ rows }) {
+function ClientTable({ rows, onOpenClient }) {
   return (
     <TableContainer
       role="region"
@@ -108,9 +108,19 @@ function ClientTable({ rows }) {
           {rows.map(client => (
             <TableRow key={client.id} hover data-client-row={client.id}>
               <TableCell>
-                <VuiTypography variant="button" color="white" fontWeight="medium" display="block" sx={{ overflowWrap: "anywhere" }}>
-                  {client.name || "Unnamed client"}
-                </VuiTypography>
+                <Button
+                  type="button"
+                  id={`client-profile-${client.id}`}
+                  variant="text"
+                  color="primary"
+                  aria-label={`Open ${client.name || "unnamed client"} client profile`}
+                  onClick={() => onOpenClient?.(client.id)}
+                  sx={{ minHeight: 44, maxWidth: "100%", justifyContent: "flex-start", px: 0, textAlign: "left", textTransform: "none" }}
+                >
+                  <VuiTypography variant="button" color="white" fontWeight="medium" display="block" sx={{ overflowWrap: "anywhere" }}>
+                    {client.name || "Unnamed client"}
+                  </VuiTypography>
+                </Button>
                 {client.city && <VuiTypography variant="caption" color="text" sx={{ overflowWrap: "anywhere" }}>{client.city}</VuiTypography>}
               </TableCell>
               <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>
@@ -138,14 +148,128 @@ function ClientTable({ rows }) {
   );
 }
 
-export default function ClientsWorkspace({ clients, onCreateClient }) {
+function DetailSection({ title, children }) {
+  const headingId = "client-detail-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  return (
+    <VuiBox
+      component="section"
+      aria-labelledby={headingId}
+      variant="gradient"
+      bgColor="dark"
+      borderRadius="lg"
+      boxShadow="md"
+      p={{ xs: 2, sm: 3 }}
+      minWidth={0}
+    >
+      <VuiTypography id={headingId} component="h3" variant="button" color="white" fontWeight="bold" display="block" mb={2}>
+        {title}
+      </VuiTypography>
+      {children}
+    </VuiBox>
+  );
+}
+
+function ClientDetailWorkspace({ client, requestedId, onBack, headingRef }) {
+  const fields = client ? [
+    ["Primary contact", client.contact],
+    ["Email", client.email],
+    ["Phone", client.phone],
+    ["Website", client.web],
+    ["City", client.city],
+    ["Source", client.sourceText]
+  ].filter(([, value]) => Boolean(value)) : [];
+  const profileRows = client?.profile?.axes?.map((axis, index) => {
+    const value = client.profile.values[index];
+    return typeof value === "number" && Number.isFinite(value) ? [axis, value] : null;
+  }).filter(Boolean) || [];
+
+  return (
+    <VuiBox
+      component="section"
+      aria-label="Client detail"
+      data-client-detail-id={client?.id || requestedId}
+      sx={{ minWidth: 0 }}
+    >
+      <VuiBox display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Button type="button" variant="outlined" onClick={onBack} sx={{ minHeight: 44 }}>
+          Back to clients
+        </Button>
+      </VuiBox>
+      <VuiTypography ref={headingRef} component="h2" tabIndex={-1} variant="h4" color="white" fontWeight="bold" mb={0.5}>
+        {client?.name || "Client not found"}
+      </VuiTypography>
+      {client ? (
+        <>
+          <VuiTypography variant="body2" color="text" mb={2}>{clientStatus(client)}</VuiTypography>
+          <VuiBox display="grid" gridTemplateColumns={{ xs: "minmax(0, 1fr)", lg: "minmax(0, 0.8fr) minmax(0, 1.2fr)" }} gap={2}>
+            <VuiBox display="grid" gap={2} alignContent="start">
+              <DetailSection title="Contact details">
+                {fields.length
+                  ? fields.map(([label, value]) => (
+                    <VuiBox key={label} display="flex" justifyContent="space-between" gap={2} mb={1}>
+                      <VuiTypography variant="caption" color="text">{label}</VuiTypography>
+                      <VuiTypography variant="body2" color="white" sx={{ overflowWrap: "anywhere", textAlign: "right" }}>{value}</VuiTypography>
+                    </VuiBox>
+                  ))
+                  : <VuiTypography variant="body2" color="text">No contact details saved.</VuiTypography>}
+                <VuiTypography variant="caption" color="text" display="block" mt={1}>
+                  {client.tags.length ? `Tags: ${client.tags.join(", ")}` : "No tags"}
+                </VuiTypography>
+              </DetailSection>
+              <DetailSection title="Client profile">
+                {profileRows.length
+                  ? profileRows.map(([axis, value]) => (
+                    <VuiBox key={axis} display="flex" justifyContent="space-between" gap={2} mb={1}>
+                      <VuiTypography variant="body2" color="text">{axis}</VuiTypography>
+                      <VuiTypography variant="body2" color="white" fontWeight="bold">{value}%</VuiTypography>
+                    </VuiBox>
+                  ))
+                  : <VuiTypography variant="body2" color="text">Profile metrics are unavailable.</VuiTypography>}
+              </DetailSection>
+            </VuiBox>
+            <DetailSection title="Activity">
+              {client.timeline.length
+                ? <VuiBox role="list" display="grid" gap={1.5}>
+                  {client.timeline.map((event, index) => (
+                    <VuiBox key={`${event.type}-${event.id}-${event.date}-${event.time}-${index}`} role="listitem" display="grid" gap={0.25}>
+                      <VuiTypography variant="body2" color="white">{event.title}</VuiTypography>
+                      <VuiTypography variant="caption" color="text">{event.dateText || event.date}{event.time ? ` at ${event.time}` : ""}</VuiTypography>
+                    </VuiBox>
+                  ))}
+                </VuiBox>
+                : <VuiTypography variant="body2" color="text">No recorded activity yet.</VuiTypography>}
+            </DetailSection>
+          </VuiBox>
+        </>
+      ) : (
+        <VuiTypography variant="body2" color="text">This client is no longer available.</VuiTypography>
+      )}
+    </VuiBox>
+  );
+}
+
+export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [name, setName] = useState("");
   const [origin, setOrigin] = useState("");
+  const returnFocusId = useRef(null);
+  const directoryHeadingRef = useRef(null);
+  const detailHeadingRef = useRef(null);
   const rows = clients?.rows || [];
+
+  useEffect(() => {
+    if (selectedClientId) {
+      detailHeadingRef.current?.focus();
+      return;
+    }
+    if (!returnFocusId.current) return;
+    const target = document.getElementById(returnFocusId.current) || directoryHeadingRef.current;
+    target?.focus();
+    returnFocusId.current = null;
+  }, [selectedClientId]);
   const filtered = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return rows.filter(client => {
@@ -174,6 +298,11 @@ export default function ClientsWorkspace({ clients, onCreateClient }) {
     setDialogOpen(true);
   }
 
+  function openClient(id) {
+    returnFocusId.current = `client-profile-${id}`;
+    onOpenClient?.(id);
+  }
+
   function createClient() {
     const cleanName = name.trim();
     if (!cleanName || !onCreateClient) return;
@@ -184,9 +313,13 @@ export default function ClientsWorkspace({ clients, onCreateClient }) {
     updateSearch(cleanName);
   }
 
+  if (selectedClientId) {
+    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} headingRef={detailHeadingRef} />;
+  }
+
   return (
     <VuiBox component="div" sx={{ minWidth: 0 }}>
-      <Surface title="Client directory">
+      <Surface title="Client directory" headingRef={directoryHeadingRef}>
         <VuiBox display="flex" justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} flexDirection={{ xs: "column", sm: "row" }} gap={1.5} mb={2}>
           <VuiTypography variant="body2" color="text">
             {filtered.length} {filtered.length === 1 ? "client" : "clients"}
@@ -220,7 +353,7 @@ export default function ClientsWorkspace({ clients, onCreateClient }) {
           ))}
         </VuiBox>
         {visible.length
-          ? <ClientTable rows={visible} />
+          ? <ClientTable rows={visible} onOpenClient={openClient} />
           : <VuiBox py={3}>
             <VuiTypography variant="h6" color="white" mb={0.5}>{rows.length ? "Nobody matches" : "No clients yet"}</VuiTypography>
             <VuiTypography variant="body2" color="text" mb={2}>

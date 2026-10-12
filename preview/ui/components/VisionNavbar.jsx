@@ -8,7 +8,7 @@ import SearchRounded from "@mui/icons-material/SearchRounded";
 import NotificationsNoneRounded from "@mui/icons-material/NotificationsNoneRounded";
 import SettingsOutlined from "@mui/icons-material/SettingsOutlined";
 
-export default function VisionNavbar({ active, onMenu }) {
+export default function VisionNavbar({ active, onMenu, searchQuery = "", onSearchQueryChange, onSearchSubmit }) {
   return (
     <VuiBox
       component="header"
@@ -37,10 +37,19 @@ export default function VisionNavbar({ active, onMenu }) {
         </VuiBox>
       </VuiBox>
       <VuiBox display="flex" alignItems="center" gap={1}>
-        <VuiBox sx={{ display: { xs: "none", sm: "block" }, width: { sm: 180, md: 220 } }}>
+        <VuiBox sx={{ display: { xs: "block", sm: "block" }, width: { xs: 120, sm: 180, md: 220 } }}>
           <VuiInput
+            type="search"
             placeholder="Search"
-            inputProps={{ "aria-label": "Search Papayai" }}
+            value={searchQuery}
+            onChange={event => onSearchQueryChange?.(event.target.value)}
+            onKeyDown={event => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                onSearchSubmit?.();
+              }
+            }}
+            inputProps={{ id: "papayai-search", name: "q", "aria-label": "Search Papayai", autoComplete: "off" }}
             icon={{ component: <SearchRounded fontSize="small" />, direction: "left" }}
             size="small"
           />

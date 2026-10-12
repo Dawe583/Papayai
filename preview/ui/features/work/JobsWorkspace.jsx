@@ -1,6 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControl,
   Grid,
+  InputLabel,
+  MenuItem,
+  Select,
   Table,
   TableBody,
   TableCell,
@@ -12,6 +20,7 @@ import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
 import VuiInput from "../../vendor/vision-ui/src/components/VuiInput";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
+import JobKindCatalog from "./JobKindCatalog.jsx";
 import { visionColors } from "../../theme.js";
 
 function Surface({ title, children, labelledBy }) {
@@ -120,6 +129,36 @@ function DetailField({ label, value }) {
   );
 }
 
+function DetailSelect({ id, label, value, options, onChange, displayEmpty = false }) {
+  return (
+    <VuiBox sx={{ minWidth: 0, borderBottom: "1px solid rgba(255, 255, 255, 0.12)", py: 1.5 }}>
+      <FormControl fullWidth>
+        <InputLabel id={`${id}-label`} shrink sx={{ color: visionColors.text }}>{label}</InputLabel>
+        <Select
+          id={id}
+          labelId={`${id}-label`}
+          label={label}
+          value={value}
+          displayEmpty={displayEmpty}
+          onChange={onChange}
+          sx={{
+            color: visionColors.white,
+            minHeight: 44,
+            "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(255, 255, 255, 0.28)" },
+            "& .MuiSvgIcon-root": { color: visionColors.text }
+          }}
+        >
+          {options.map(option => (
+            <MenuItem key={String(option.value)} value={option.value} disabled={option.disabled}>
+              {option.label}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+    </VuiBox>
+  );
+}
+
 function EditableJobField({ field, label, value, onSave, inputMode, maxLength, multiline = false, type = "text", placeholder, helperText }) {
   const [draft, setDraft] = useState(value);
   const focused = useRef(false);
@@ -181,13 +220,300 @@ function EditableJobField({ field, label, value, onSave, inputMode, maxLength, m
   );
 }
 
-function JobDetail({ job, onBack, onSaveField }) {
+const JOB_KIND_OPTIONS = [
+  { value: "Web", label: "Web", description: "A site or a landing page, from the first sketch to going live." },
+  { value: "App", label: "App development", description: "A phone or desktop app, priced only once its scope is known." },
+  { value: "Automatizace", label: "Automation", description: "Tools someone already uses, tied together so a routine job runs itself." },
+  { value: "Agent", label: "Agent", description: "An assistant that answers and sorts on its own, inside limits agreed upfront." },
+  { value: "LeadGen", label: "LeadGen", description: "Finding companies that fit the client and writing the first message to them." },
+  { value: "Reklamy", label: "Ads", description: "Campaigns run month to month, with a report on what they brought in." },
+  { value: "Audit", label: "Audit", description: "A read of what the client runs today, ending in a written recommendation." },
+  { value: "Školení", label: "Training", description: "A day with the people who will use it, so it keeps running without me." }
+];
+
+function emptyNewJobFields(ownerId = "") {
+  return { klient: "", nazev: "", typ: "Web", cena: "", odhad: "", termin: "", dalsiKrok: "", kdo: ownerId };
+}
+
+function NewJobDialog({ open, onClose, onCreateJob, onSelectJob, clients, ownerOptions, currentOwnerId, jobPrefill, initialKind = "Web" }) {
+  const clientOptions = Array.isArray(clients)
+    ? clients.filter(client => client && typeof client.id === "string" && client.id.trim())
+    : [];
+  const ownerChoices = Array.isArray(ownerOptions)
+    ? ownerOptions.filter(owner => owner && typeof owner.id === "string")
+    : [];
+  if (!ownerChoices.some(owner => owner.id === "")) ownerChoices.unshift({ id: "", label: "Anyone" });
+  const defaultOwnerId = typeof currentOwnerId === "string" ? currentOwnerId : "";
+  if (defaultOwnerId && !ownerChoices.some(owner => owner.id === defaultOwnerId)) {
+    ownerChoices.push({ id: defaultOwnerId, label: "Me" });
+  }
+  const [fields, setFields] = useState(emptyNewJobFields);
+  const [error, setError] = useState("");
+  const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const requestedOwnerId = typeof jobPrefill?.ownerId === "string" ? jobPrefill.ownerId : defaultOwnerId;
+    const ownerId = ownerChoices.some(owner => owner.id === requestedOwnerId) ? requestedOwnerId : defaultOwnerId;
+    const amount = Number.isSafeInteger(jobPrefill?.amount) && jobPrefill.amount >= 0 ? String(jobPrefill.amount) : "";
+    setFields({
+      ...emptyNewJobFields(ownerId),
+      typ: initialKind,
+      klient: typeof jobPrefill?.clientId === "string" ? jobPrefill.clientId : "",
+      cena: amount
+    });
+    setError("");
+    setCreating(false);
+  }, [open, initialKind, currentOwnerId, jobPrefill]);
+
+  function updateField(field, value) {
+    setFields(current => ({ ...current, [field]: value }));
+    if (error) setError("");
+  }
+
+  function renderInput(field, label, options = {}) {
+    const { type = "text", inputMode, maxLength, multiline = false } = options;
+    const id = `new-job-${field}`;
+    const labelId = `${id}-label`;
+    return (
+      <VuiBox sx={{ minWidth: 0 }}>
+        <VuiTypography id={labelId} component="label" htmlFor={id} variant="caption" color="text" display="block" mb={0.5}>
+          {label}
+        </VuiTypography>
+        <VuiInput
+          id={id}
+          type={type}
+          value={fields[field]}
+          multiline={multiline}
+          minRows={multiline ? 1 : undefined}
+          maxRows={multiline ? 5 : undefined}
+          onChange={event => updateField(field, event.target.value)}
+          inputProps={{
+            "aria-labelledby": labelId,
+            ...(inputMode ? { inputMode } : {}),
+            ...(maxLength ? { maxLength } : {})
+          }}
+          sx={{ width: "100%", minHeight: 44 }}
+        />
+      </VuiBox>
+    );
+  }
+
+  async function createJob(event) {
+    event.preventDefault();
+    if (creating) return;
+    const klient = fields.klient.trim();
+    const nazev = fields.nazev.trim();
+    if (clientOptions.length === 0) {
+      setError("No clients are available to select.");
+      return;
+    }
+    if (!klient || !nazev) {
+      setError("Client and job name are required.");
+      return;
+    }
+    if (!clientOptions.some(client => client.id === klient)) {
+      setError("Select a client from the list.");
+      return;
+    }
+    if (typeof onCreateJob !== "function") {
+      setError("Job creation is not available.");
+      return;
+    }
+
+    const amount = value => {
+      const normalized = value.trim();
+      if (!normalized) return 0;
+      if (!/^\d+$/.test(normalized)) return null;
+      const parsed = Number(normalized);
+      return Number.isSafeInteger(parsed) ? parsed : null;
+    };
+    const cena = amount(fields.cena);
+    if (cena === null) {
+      setError("Price must be a nonnegative whole number within the supported range.");
+      return;
+    }
+    const odhad = amount(fields.odhad);
+    if (odhad === null) {
+      setError("Estimate must be a nonnegative whole number within the supported range.");
+      return;
+    }
+    const values = {
+      klient,
+      nazev,
+      typ: fields.typ || "Web",
+      cena,
+      odhad,
+      termin: fields.termin,
+      dalsiKrok: fields.dalsiKrok.trim(),
+      kdo: fields.kdo
+    };
+
+    setCreating(true);
+    try {
+      const created = await onCreateJob(values);
+      const createdId = typeof created === "string" ? created.trim() : "";
+      if (!createdId) {
+        setError("Job could not be created. Try again.");
+        return;
+      }
+      onClose();
+      onSelectJob?.(createdId);
+    } catch {
+      setError("Job could not be created. Try again.");
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      aria-labelledby="jobs-new-title"
+      PaperProps={{
+        sx: {
+          backgroundColor: "rgb(17, 25, 54)",
+          backgroundImage: "none",
+          color: visionColors.white,
+          border: "1px solid rgba(255, 255, 255, 0.12)"
+        }
+      }}
+    >
+      <DialogTitle id="jobs-new-title" sx={{ color: visionColors.white }}>New job</DialogTitle>
+      <form noValidate onSubmit={createJob}>
+        <DialogContent dividers sx={{ px: 3, py: 2 }}>
+          {typeof jobPrefill?.sourceText === "string" && jobPrefill.sourceText && (
+            <VuiBox role="note" mb={2}>
+              <VuiTypography variant="caption" color="text" display="block">Prefilled from:</VuiTypography>
+              <VuiTypography variant="caption" color="white" display="block">{jobPrefill.sourceText}</VuiTypography>
+            </VuiBox>
+          )}
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              {clientOptions.length ? (
+                <FormControl fullWidth>
+                  <InputLabel id="new-job-client-label" shrink sx={{ color: visionColors.text }}>Client</InputLabel>
+                  <Select
+                    id="new-job-client"
+                    labelId="new-job-client-label"
+                    label="Client"
+                    displayEmpty
+                    value={fields.klient}
+                    onChange={event => updateField("klient", event.target.value)}
+                    sx={{
+                      color: visionColors.white,
+                      minHeight: 44,
+                      "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(255, 255, 255, 0.28)" },
+                      "& .MuiSvgIcon-root": { color: visionColors.text }
+                    }}
+                  >
+                    <MenuItem value="" disabled>Select a client</MenuItem>
+                    {clientOptions.map(client => (
+                      <MenuItem key={client.id} value={client.id}>{client.name || client.id}</MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              ) : (
+                <VuiBox>
+                  <VuiTypography id="new-job-client-label" variant="caption" color="text" display="block" mb={0.5}>Client</VuiTypography>
+                  <VuiTypography role="status" variant="caption" color="text">No clients are available to select.</VuiTypography>
+                </VuiBox>
+              )}
+            </Grid>
+            <Grid item xs={12}>{renderInput("nazev", "Job name")}</Grid>
+            <Grid item xs={12}>
+              <FormControl fullWidth>
+                <InputLabel id="new-job-kind-label" sx={{ color: visionColors.text }}>Kind</InputLabel>
+                <Select
+                  id="new-job-kind"
+                  labelId="new-job-kind-label"
+                  value={fields.typ}
+                  label="Kind"
+                  onChange={event => updateField("typ", event.target.value)}
+                  sx={{
+                    color: visionColors.white,
+                    minHeight: 44,
+                    "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(255, 255, 255, 0.28)" },
+                    "& .MuiSvgIcon-root": { color: visionColors.text }
+                  }}
+                >
+                  {JOB_KIND_OPTIONS.map(({ value, label }) => (
+                    <MenuItem key={value} value={value}>{label}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid item xs={12}>
+              <FormControl fullWidth>
+                <InputLabel id="new-job-owner-label" shrink sx={{ color: visionColors.text }}>Owner</InputLabel>
+                <Select
+                  id="new-job-owner"
+                  labelId="new-job-owner-label"
+                  value={fields.kdo}
+                  label="Owner"
+                  onChange={event => updateField("kdo", event.target.value)}
+                  sx={{
+                    color: visionColors.white,
+                    minHeight: 44,
+                    "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(255, 255, 255, 0.28)" },
+                    "& .MuiSvgIcon-root": { color: visionColors.text }
+                  }}
+                >
+                  {ownerChoices.map(owner => (
+                    <MenuItem key={owner.id || "anyone"} value={owner.id}>{owner.label || owner.id || "Anyone"}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid item xs={12} sm={6}>{renderInput("cena", "Price", { inputMode: "numeric" })}</Grid>
+            <Grid item xs={12} sm={6}>{renderInput("odhad", "Estimate", { inputMode: "numeric" })}</Grid>
+            <Grid item xs={12}>{renderInput("termin", "Deadline", { type: "date" })}</Grid>
+            <Grid item xs={12}>{renderInput("dalsiKrok", "Next step", { multiline: true, maxLength: 140 })}</Grid>
+          </Grid>
+          {error && <VuiTypography role="alert" variant="caption" color="error" display="block" mt={2}>{error}</VuiTypography>}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 3 }}>
+          <VuiButton type="button" variant="outlined" color="white" onClick={onClose} sx={{ minHeight: 44 }}>Cancel</VuiButton>
+          <VuiButton type="submit" variant="contained" color="info" disabled={creating || clientOptions.length === 0} sx={{ minHeight: 44 }}>
+            {creating ? "Creating..." : "Create job"}
+          </VuiButton>
+        </DialogActions>
+      </form>
+    </Dialog>
+  );
+}
+
+function JobDetail({ job, jobs, onBack, onSaveField, onAssignJobOwner, onMoveJobToPhase }) {
   const [saveStatus, setSaveStatus] = useState("");
+  const ownerOptions = Array.isArray(jobs?.ownerOptions) ? jobs.ownerOptions : [];
+  const phaseOptions = Array.isArray(jobs?.phaseOptions) ? jobs.phaseOptions : [];
+  const ownerId = typeof job?.ownerId === "string" ? job.ownerId : "";
+  const listedOwnerIds = new Set(ownerOptions.map(option => option.id));
+  const ownerSelectOptions = ownerOptions.map(option => ({ value: option.id, label: option.label }));
+  if (ownerId && !listedOwnerIds.has(ownerId)) {
+    ownerSelectOptions.push({ value: ownerId, label: job.owner || ownerId, disabled: true });
+  }
+  const phaseSelectOptions = phaseOptions.map(option => ({ value: option.phase, label: option.label }));
+  const canAssignOwner = typeof onAssignJobOwner === "function" && ownerOptions.length > 0;
+  const canMovePhase = typeof onMoveJobToPhase === "function" && phaseOptions.length > 0;
 
   function saveField(field, value) {
     const saved = onSaveField(job.id, field, value);
     setSaveStatus(saved ? "Saved" : "Unable to save");
     return saved;
+  }
+
+  function assignOwner(event) {
+    const saved = onAssignJobOwner(job.id, String(event.target.value));
+    setSaveStatus(saved ? "Owner updated" : "Unable to update owner");
+  }
+
+  function moveToPhase(event) {
+    const moved = onMoveJobToPhase(job.id, Number(event.target.value));
+    setSaveStatus(moved ? "Phase updated" : "Unable to update phase");
   }
 
   return (
@@ -199,8 +525,12 @@ function JobDetail({ job, onBack, onSaveField }) {
               <VuiBox display="grid" gridTemplateColumns={{ xs: "1fr", md: "repeat(2, minmax(0, 1fr))" }} gap={1} mb={2}>
                 <EditableJobField field="nazev" label="Job name" value={job.title} onSave={saveField} />
                 <DetailField label="Client" value={job.client} />
-                <DetailField label="Phase" value={job.phaseLabel} />
-                <DetailField label="Owner" value={job.owner} />
+                {canMovePhase ? (
+                  <DetailSelect id="job-phase" label="Phase" value={job.phase} options={phaseSelectOptions} onChange={moveToPhase} />
+                ) : <DetailField label="Phase" value={job.phaseLabel} />}
+                {canAssignOwner ? (
+                  <DetailSelect id="job-owner" label="Owner" value={ownerId} options={ownerSelectOptions} onChange={assignOwner} displayEmpty />
+                ) : <DetailField label="Owner" value={job.owner} />}
                 <EditableJobField field="termin" label="Deadline" value={job.deadlineDate} onSave={saveField} type="date" helperText={job.deadline} />
                 <EditableJobField field="cena" label="Price" value={job.priceInputText} onSave={saveField} inputMode="numeric" />
                 <EditableJobField field="odhad" label="Estimated scope" value={job.estimateText} onSave={saveField} inputMode="numeric" placeholder="Not set" />
@@ -208,7 +538,7 @@ function JobDetail({ job, onBack, onSaveField }) {
               </VuiBox>
               {saveStatus && <VuiTypography variant="caption" color="text" role="status" aria-live="polite" display="block" mb={2}>{saveStatus}</VuiTypography>}
               <VuiTypography variant="caption" color="text" display="block" mb={2}>
-                Assignment, phase changes, checklist, repeat, invoice, and delete/Undo actions are not ported yet.
+                Checklist, repeat, invoice, and delete/Undo actions are not ported yet.
               </VuiTypography>
             </>
           ) : (
@@ -225,7 +555,11 @@ function JobDetail({ job, onBack, onSaveField }) {
   );
 }
 
-export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onSelectedPhases, selectedJobId, onSelectJob, getJob, onSaveField }) {
+export default function JobsWorkspace({ jobs, clients, onOwnerFilter, selectedPhases, onSelectedPhases, selectedJobId, onSelectJob, getJob, onSaveField, onAssignJobOwner, onMoveJobToPhase, onCreateJob, jobPrefill, onJobPrefillConsumed }) {
+  const [newJobOpen, setNewJobOpen] = useState(false);
+  const [newJobPrefill, setNewJobPrefill] = useState(null);
+  const [serviceCatalogOpen, setServiceCatalogOpen] = useState(false);
+  const [initialJobKind, setInitialJobKind] = useState("Web");
   const phaseKeys = jobs.phases.map(phase => phase.phase).join(",");
 
   useEffect(() => {
@@ -236,6 +570,14 @@ export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onS
       return next.length === current.length ? current : next;
     });
   }, [phaseKeys, onSelectedPhases]);
+
+  useEffect(() => {
+    if (!jobPrefill) return;
+    setInitialJobKind("Web");
+    setNewJobPrefill(jobPrefill);
+    setNewJobOpen(true);
+    onJobPrefillConsumed?.();
+  }, [jobPrefill]);
 
   const visibleRows = selectedPhases.length
     ? jobs.rows.filter(job => selectedPhases.includes(job.phase))
@@ -248,8 +590,33 @@ export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onS
       : [...current, phase]);
   }
 
+  function openNewJob(kind = "Web") {
+    setInitialJobKind(kind);
+    setNewJobPrefill(null);
+    setNewJobOpen(true);
+  }
+
+  function closeNewJob() {
+    setNewJobOpen(false);
+    setNewJobPrefill(null);
+  }
+
+  function chooseCatalogKind(kind) {
+    setServiceCatalogOpen(false);
+    openNewJob(kind);
+  }
+
   if (selectedJobId) {
-    return <JobDetail job={getJob(selectedJobId)} onBack={() => onSelectJob(null)} onSaveField={onSaveField} />;
+    return (
+      <JobDetail
+        job={getJob(selectedJobId)}
+        jobs={jobs}
+        onBack={() => onSelectJob(null)}
+        onSaveField={onSaveField}
+        onAssignJobOwner={onAssignJobOwner}
+        onMoveJobToPhase={onMoveJobToPhase}
+      />
+    );
   }
 
   return (
@@ -258,8 +625,21 @@ export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onS
         <Surface title="Work in progress" labelledBy="jobs-active-title">
           <VuiBox display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={2} mb={2}>
             <VuiTypography variant="caption" color="text">
-              Job creation, assignment, phase changes, checklist, repeat, invoice, and delete/Undo actions are not ported yet.
+              Checklist, repeat, invoice, and delete/Undo actions are not ported yet.
             </VuiTypography>
+            <VuiButton type="button" variant="contained" color="info" onClick={() => openNewJob()} sx={{ minHeight: 44 }}>
+              New job
+            </VuiButton>
+            <VuiButton
+              type="button"
+              variant={serviceCatalogOpen ? "contained" : "outlined"}
+              color={serviceCatalogOpen ? "info" : "white"}
+              aria-expanded={serviceCatalogOpen}
+              onClick={() => setServiceCatalogOpen(open => !open)}
+              sx={{ minHeight: 44 }}
+            >
+              {serviceCatalogOpen ? "Close services" : "Browse services"}
+            </VuiButton>
             {jobs.ownerFilterAvailable && (
               <VuiBox role="group" aria-label="Filter jobs by owner" display="flex" flexWrap="wrap" gap={1}>
                 <VuiButton
@@ -316,6 +696,11 @@ export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onS
               </VuiBox>}
         </Surface>
       </Grid>
+      {serviceCatalogOpen && (
+        <Grid item xs={12}>
+          <JobKindCatalog items={JOB_KIND_OPTIONS} onChooseKind={chooseCatalogKind} />
+        </Grid>
+      )}
       {jobs.archive.length > 0 && (
         <Grid item xs={12}>
           <Surface title="Paid jobs" labelledBy="jobs-archive-title">
@@ -323,6 +708,17 @@ export default function JobsWorkspace({ jobs, onOwnerFilter, selectedPhases, onS
           </Surface>
         </Grid>
       )}
+      <NewJobDialog
+        open={newJobOpen}
+        onClose={closeNewJob}
+        onCreateJob={onCreateJob}
+        onSelectJob={onSelectJob}
+        clients={clients}
+        ownerOptions={jobs.ownerOptions}
+        currentOwnerId={jobs.currentOwnerId}
+        jobPrefill={newJobPrefill}
+        initialKind={initialJobKind}
+      />
     </Grid>
   );
 }

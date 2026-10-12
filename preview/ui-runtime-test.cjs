@@ -17,12 +17,12 @@ test("runtime exposes Home data from Papayai owners without inventing external v
     const d = value instanceof Date ? value : new Date(value + "T12:00:00");
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   };
-  const income = [{ nazev: "October", popisek: "Oct", mesic: new Date(2026, 9, 1), castka: 1250 }];
-  const forecast = [{ popisek: "Oct", mesic: new Date(2026, 9, 1), zustatek: 4500 }];
+  const income = [{ nazev: "October", popisek: "Oct", mesic: new Date(2026, 9, 1), castka: 10000 }];
+  const forecast = [{ nazev: "October", popisek: "Oct", mesic: new Date(2026, 9, 1), zustatek: 10000 }];
   const data = {
     db: { sliby: [{ splneno: false }, { splneno: true }], nabidky: [{ stav: "odeslaná" }, { stav: "přijatá" }] },
     usazeno: () => true,
-    penize: () => ({ zaplaceno: 1250 }),
+    penize: () => ({ zaplaceno: 10000, fakturovano: 0, ceka: 0, poSplatnosti: 0, nefakturovano: 0, rezerva: 0, naklady: 0 }),
     vyhled: () => ({ maZustatek: true, runwayTydnu: 5, mesice: forecast }),
     zive: () => [{ id: "job" }],
     nezarazene: () => [{ id: "note" }],
@@ -32,6 +32,8 @@ test("runtime exposes Home data from Papayai owners without inventing external v
     udalostiVse: () => [
       { den: "2026-10-11", nadpis: "Near event", kam: "zakazka" },
       { den: "2026-10-13", nadpis: "Unknown target", kam: "unknown" },
+      { den: "2026-10-16", nadpis: "Last day", kam: "zakazka" },
+      { den: "2026-10-17", nadpis: "Outside strip", kam: "unknown" },
       { den: "2026-10-18", nadpis: "Outside week", kam: "unknown" }
     ],
     dnes: () => today,
@@ -52,7 +54,21 @@ test("runtime exposes Home data from Papayai owners without inventing external v
 
   const snapshot = vytvorRuntime(Etalon).cti();
   assert.ok(snapshot.overview, "Home view data must be part of the runtime snapshot");
-  assert.equal(snapshot.overview.paidCash, 1250);
+  assert.equal(snapshot.overview.paidCash, 10000);
+  assert.equal(snapshot.overview.cash.periodLabel, "October 2026");
+  assert.deepEqual(snapshot.overview.cash.metrics.map(({ key, valueText }) => [key, valueText]), [
+    ["paid", "10000"],
+    ["invoiced", "0"],
+    ["awaiting", "0"],
+    ["overdue", "0"],
+    ["unbilled", "0"],
+    ["reserve", "0"],
+    ["expenses", "0"]
+  ]);
+  assert.deepEqual(snapshot.overview.cash.income.map(({ label, amountText }) => [label, amountText]), [["October 2026", "10000"]]);
+  assert.deepEqual(snapshot.overview.cash.forecast.map(({ label, balanceText }) => [label, balanceText]), [["October 2026", "10000"]]);
+  assert.deepEqual(snapshot.overview.cash.runway, { value: "5", label: "weeks of runway" });
+  assert.equal(snapshot.overview.cash.hasBalance, true);
   assert.equal(snapshot.overview.jobsInProgress, 1);
   assert.equal(snapshot.overview.runway.value, "5");
   assert.equal(snapshot.overview.inbox, 1);
@@ -61,11 +77,19 @@ test("runtime exposes Home data from Papayai owners without inventing external v
   assert.equal(snapshot.overview.radarCount, null, "missing external findings must not be presented as zero");
   assert.equal(snapshot.overview.team, null, "missing team feed must remain unavailable");
   assert.equal(snapshot.overview.agenda.days.length, 7);
-  assert.deepEqual(snapshot.overview.agenda.events.map(event => event.title), ["Near event", "Unknown target"]);
+  assert.deepEqual(snapshot.overview.agenda.days.slice(0, 7).map(day => day.date), [
+    "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16"
+  ]);
+  assert.equal(snapshot.overview.agenda.days[6].count, 1, "the final displayed day must retain its event count");
+  assert.equal(snapshot.overview.agenda.days[0].label, "date 2026-10-10, 0 events");
+  assert.equal(snapshot.overview.agenda.days[1].label, "date 2026-10-11, 1 event");
+  assert.deepEqual(snapshot.overview.agenda.events.map(event => event.title), ["Near event", "Unknown target", "Last day"]);
+  assert.equal(snapshot.overview.agenda.events.some(event => event.title === "Outside strip"), false,
+    "events outside the seven displayed days must not appear in the week view");
   assert.equal(snapshot.overview.agenda.events[0].route, "zakazky");
   assert.equal(snapshot.overview.agenda.events[1].route, "kalendar", "unknown event targets must retain the legacy Calendar fallback");
-  assert.deepEqual(snapshot.overview.income.map(month => month.amount), [1250]);
-  assert.deepEqual(snapshot.overview.forecast.map(month => month.balance), [4500]);
+  assert.deepEqual(snapshot.overview.income.map(month => month.amount), [10000]);
+  assert.deepEqual(snapshot.overview.forecast.map(month => month.balance), [10000]);
   assert.equal(snapshot.overview.contributions, null, "missing GitHub snapshots must stay unknown");
 
   const grid = { pocty: [0, 1, 2], od: "2026-10-08", celkem: 3 };
@@ -125,7 +149,7 @@ test("runtime exposes Jobs rows and paid archive through existing data owners", 
     db: { zakazky: allJobs, sliby: [], nabidky: [] },
     zmen: fn => { zmenCalls++; return fn(data.db); },
     usazeno: () => true,
-    penize: () => ({ zaplaceno: 0 }),
+    penize: () => ({ zaplaceno: 0, fakturovano: 0, ceka: 0, poSplatnosti: 0, nefakturovano: 0, rezerva: 0, naklady: 0 }),
     vyhled: () => ({ maZustatek: false, mesice: [] }),
     rok: () => [],
     zive: () => allJobs.filter(job => job.faze < 6),
@@ -138,6 +162,7 @@ test("runtime exposes Jobs rows and paid archive through existing data owners", 
     jsouCizi: jobs => jobs.some(job => job.kdo && job.kdo !== "owner-1"),
     jmenoKlienta: id => id === "client-1" ? "Example client" : "",
     jmenoCloveka: id => id === "owner-1" ? "Me" : id === "owner-2" ? "Other owner" : "",
+    lide: () => [{ id: "owner-1" }, { id: "owner-2" }],
     zbyva: date => date ? "tomorrow" : "",
     cislo: value => String(value),
     dnes: () => today,
@@ -205,6 +230,16 @@ test("runtime exposes Jobs rows and paid archive through existing data owners", 
   assert.equal(allJobs[0].cena, 16250);
   assert.equal(runtime.ulozPoleZakazky("job-mine", "odhad", "40"), true);
   assert.equal(allJobs[0].odhad, 40);
+  const invalidAmountWrites = zmenCalls;
+  const savedAmounts = { cena: allJobs[0].cena, odhad: allJobs[0].odhad };
+  for (const [field, value] of [["cena", "-1"], ["odhad", "-40"]]) {
+    assert.equal(runtime.ulozPoleZakazky("job-mine", field, value), false,
+      "negative amount edits must be rejected");
+    assert.equal(allJobs[0][field], savedAmounts[field],
+      "rejected amount edits must preserve the saved value");
+    assert.equal(zmenCalls, invalidAmountWrites,
+      "rejected amount edits must not enter the mutation queue");
+  }
   assert.equal(runtime.ulozPoleZakazky("job-mine", "termin", "2026-10-12"), true);
   assert.equal(allJobs[0].termin, "2026-10-12");
   assert.equal(runtime.ulozPoleZakazky("job-mine", "termin", ""), true);
@@ -218,6 +253,120 @@ test("runtime exposes Jobs rows and paid archive through existing data owners", 
   assert.equal(runtime.ctiZakazku("job-mine").estimateText, "40");
   assert.equal(runtime.ctiZakazku("job-mine").deadlineDate, "");
   assert.equal(runtime.ctiZakazku("job-mine").nextStep, "Send it");
+});
+
+function createJobsControlFixture(signedIn = true) {
+  const phaseNames = ["inquiry", "call", "proposal", "deposit", "build", "handover", "paid", "care"];
+  const owners = [{ id: "owner-1" }, { id: "owner-2" }];
+  const ownerNames = { "owner-1": "Me", "owner-2": "Other owner" };
+  const job = {
+    id: "job-1", cislo: "001", nazev: "Fixture job", klient: "client-1",
+    faze: 1, cena: 12000, odhad: 8000, termin: "2026-10-12", kdo: "owner-1", dalsiKrok: "Send draft"
+  };
+  const ownerCalls = [];
+  const phaseCalls = [];
+  const data = {
+    db: { zakazky: [job], klienti: [], sliby: [], nabidky: [] },
+    usazeno: () => true,
+    zive: () => [job],
+    vPeci: () => [],
+    archiv: () => [],
+    podleFiltru: (_kind, rows) => rows,
+    filtr: () => "vsichni",
+    jsouCizi: () => false,
+    jmenoKlienta: id => id === "client-1" ? "Example client" : "",
+    jmenoCloveka: id => ownerNames[id] || (id ? String(id) : ""),
+    ja: () => "owner-1",
+    lide: () => owners,
+    zbyva: () => "tomorrow",
+    cislo: String,
+    FAZE: phaseNames,
+    zakazka: id => data.db.zakazky.find(item => item.id === id) || null,
+    prirad: (kind, id, ownerId) => {
+      ownerCalls.push([kind, id, ownerId]);
+      const target = data.db.zakazky.find(item => item.id === id);
+      if (kind !== "zakazky" || !target || (ownerId && !owners.some(owner => owner.id === ownerId))) return null;
+      target.kdo = ownerId;
+      return target;
+    },
+    posunFazi: (id, delta) => {
+      phaseCalls.push([id, delta]);
+      const target = data.db.zakazky.find(item => item.id === id);
+      if (!target || !Number.isInteger(delta)) return null;
+      const next = Math.max(0, Math.min(phaseNames.length - 1, target.faze + delta));
+      if (next === target.faze) return null;
+      target.faze = next;
+      target.historie = [...(target.historie || []), { faze: next }];
+      return phaseNames[next];
+    }
+  };
+  const Etalon = {
+    data,
+    ucet: { mam: () => signedIn, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  };
+  return { Etalon, data, job, ownerCalls, phaseCalls, owners, phaseNames };
+}
+
+test("runtime projects canonical Job owners and all phases", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const fixture = createJobsControlFixture();
+  const runtime = vytvorRuntime(fixture.Etalon);
+  const jobs = runtime.cti().jobs;
+
+  assert.equal(jobs.rows[0].ownerId, "owner-1");
+  assert.equal(jobs.currentOwnerId, "owner-1");
+  assert.equal(runtime.ctiZakazku("job-1").ownerId, "owner-1");
+  assert.deepEqual(jobs.ownerOptions, [
+    { id: "", label: "Anyone" },
+    { id: "owner-1", label: "Me" },
+    { id: "owner-2", label: "Other owner" }
+  ]);
+  assert.deepEqual(jobs.phaseOptions, fixture.phaseNames.map((name, phase) => ({
+    phase,
+    label: name.charAt(0).toUpperCase() + name.slice(1)
+  })));
+});
+
+test("runtime assigns a Job owner through the canonical data API", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const fixture = createJobsControlFixture();
+  const runtime = vytvorRuntime(fixture.Etalon);
+
+  assert.equal(runtime.assignJobOwner("job-1", "owner-2"), true);
+  assert.deepEqual(fixture.ownerCalls, [["zakazky", "job-1", "owner-2"]]);
+  assert.equal(fixture.job.kdo, "owner-2");
+  assert.equal(runtime.assignJobOwner("job-1", ""), true);
+  assert.equal(fixture.job.kdo, "");
+  assert.equal(runtime.assignJobOwner("job-1", "missing-owner"), false);
+  assert.equal(runtime.assignJobOwner("missing-job", "owner-1"), false);
+  assert.equal(runtime.assignJobOwner("job-1", null), false);
+  assert.equal(fixture.ownerCalls.length, 3, "missing jobs and non-string owner IDs are blocked, while D.prirad rejects unknown owners");
+
+  const signedOut = createJobsControlFixture(false);
+  assert.equal(vytvorRuntime(signedOut.Etalon).assignJobOwner("job-1", "owner-2"), false);
+  assert.equal(signedOut.ownerCalls.length, 0, "signed-out callers must not reach the owner API");
+});
+
+test("runtime moves a Job to a validated phase through the canonical data API", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const fixture = createJobsControlFixture();
+  const runtime = vytvorRuntime(fixture.Etalon);
+
+  assert.equal(runtime.moveJobToPhase("job-1", 4), true);
+  assert.deepEqual(fixture.phaseCalls, [["job-1", 3]], "runtime passes the phase delta to D.posunFazi");
+  assert.equal(fixture.job.faze, 4);
+  assert.deepEqual(fixture.job.historie, [{ faze: 4 }], "phase history belongs to the canonical data API");
+  assert.equal(runtime.moveJobToPhase("job-1", 4), false, "the current phase is a no-op");
+  assert.equal(runtime.moveJobToPhase("job-1", -1), false);
+  assert.equal(runtime.moveJobToPhase("job-1", fixture.phaseNames.length), false);
+  assert.equal(runtime.moveJobToPhase("job-1", 2.5), false);
+  assert.equal(runtime.moveJobToPhase("missing-job", 2), false);
+  assert.equal(fixture.phaseCalls.length, 1, "invalid or no-op phase moves must not write");
+
+  const signedOut = createJobsControlFixture(false);
+  assert.equal(vytvorRuntime(signedOut.Etalon).moveJobToPhase("job-1", 2), false);
+  assert.equal(signedOut.phaseCalls.length, 0, "signed-out callers must not reach the phase API");
 });
 
 test("runtime projects Clients using the CRM owner summary", async () => {
@@ -299,6 +448,61 @@ test("runtime projects Clients using the CRM owner summary", async () => {
   assert.equal(clients[0].jmeno, "Cold Studio", "projection must not mutate business records");
 });
 
+test("runtime projects client detail through the profile and timeline owners", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const client = {
+    id: "client-detail",
+    jmeno: "Detail Studio",
+    kontakt: "Rae Client",
+    mail: "rae@detail.test",
+    tel: "+420 222",
+    web: "detail.test",
+    mesto: "Brno",
+    stitky: ["design"],
+    odkud: "doporučení",
+    stav: "klient",
+    prvni: "2026-10-01"
+  };
+  const profile = { osy: ["Revenue", "Jobs"], hodnoty: [75, 50] };
+  const timeline = [{ kdy: "2026-10-10", co: "Invoice paid", druh: "platba", kam: "kasa", id: "payment-1", kontakt: true, cas: "09:30" }];
+  const calls = { client: [], profile: [], timeline: [], rawTimeline: [] };
+  const data = {
+    usazeno: () => true,
+    db: { klienti: [client], zakazky: [], sliby: [], nabidky: [], platby: [] },
+    klient: id => { calls.client.push(id); return id === client.id ? client : null; },
+    profilKlienta: id => { calls.profile.push(id); return id === client.id ? profile : null; },
+    osaKlienta: id => { calls.rawTimeline.push(id); return id === client.id ? timeline : []; },
+    datumKratce: date => `short ${date}`
+  };
+  const Etalon = {
+    data,
+    ucet: { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) },
+    slovnik: { odkud: value => value === "doporučení" ? "referral" : value },
+    klientiPlus: { historie: id => { calls.timeline.push(id); return id === client.id ? timeline : []; } }
+  };
+  const runtime = vytvorRuntime(Etalon);
+  const detail = runtime.ctiKlienta("client-detail");
+  assert.ok(detail, "a known client must have a detail projection");
+  assert.equal(detail.id, "client-detail");
+  assert.equal(detail.name, "Detail Studio");
+  assert.equal(detail.email, "rae@detail.test");
+  assert.equal(detail.phone, "+420 222");
+  assert.equal(detail.sourceText, "referral", "the existing CRM vocabulary translates stored client origins for the UI");
+  assert.deepEqual(detail.profile, { axes: ["Revenue", "Jobs"], values: [75, 50] });
+  assert.deepEqual(detail.timeline, [{ date: "2026-10-10", dateText: "short 2026-10-10", title: "Invoice paid", type: "platba", route: "kasa", id: "payment-1", isContact: true, time: "09:30" }]);
+  assert.equal(Object.isFrozen(detail), true);
+  assert.equal(Object.isFrozen(detail.tags), true);
+  assert.equal(Object.isFrozen(detail.profile.axes), true);
+  assert.equal(Object.isFrozen(detail.timeline), true);
+  assert.equal(client.jmeno, "Detail Studio", "detail projection must not mutate the client record");
+  assert.equal(runtime.ctiKlienta("missing"), null, "an unknown client must not return invented detail");
+  assert.deepEqual(calls.client, ["client-detail", "missing"]);
+  assert.deepEqual(calls.profile, ["client-detail"]);
+  assert.deepEqual(calls.timeline, ["client-detail"], "detail must use the CRM history projection");
+  assert.deepEqual(calls.rawTimeline, [], "detail must not project the unfiltered data timeline directly");
+});
+
 test("runtime delegates client creation only for a signed-in account", async () => {
   const { vytvorRuntime } = await import("./ui/runtime.mjs");
   let created = 0;
@@ -324,6 +528,341 @@ test("runtime delegates client creation only for a signed-in account", async () 
   });
   assert.equal(signedOut.vytvorKlienta({ jmeno: "Blocked" }), null);
   assert.equal(created, 1, "signed-out callers must not reach the client write owner");
+});
+
+test("runtime creates a job only for signed-in users and an existing client", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const clients = [{ id: "client-1", jmeno: "Example client" }];
+  const ownerAssignments = [];
+  let createCalls = 0;
+  let received;
+  const data = {
+    usazeno: () => true,
+    db: { klienti: clients, zakazky: [], sliby: [], nabidky: [], platby: [] },
+    klient: id => clients.find(client => client.id === id) || null,
+    ja: () => "owner-1",
+    lide: () => [{ id: "owner-1" }, { id: "owner-2" }],
+    prirad: (kind, id, ownerId) => { ownerAssignments.push([kind, id, ownerId]); return { id, kdo: ownerId }; },
+    novaZakazka: fields => { createCalls++; received = fields; return "job-created"; }
+  };
+  const account = { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) };
+  const Etalon = {
+    data,
+    ucet: account,
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  };
+  const fields = {
+    klient: "client-1",
+    nazev: "New job",
+    typ: "Web",
+    cena: 10000,
+    odhad: 0,
+    termin: "",
+    dalsiKrok: "Next step"
+  };
+  const runtime = vytvorRuntime(Etalon);
+  assert.equal(runtime.vytvorZakazku(fields), "job-created");
+  assert.deepEqual(received, fields, "job creation must delegate to D.novaZakazka");
+  assert.equal(createCalls, 1);
+  assert.equal(runtime.vytvorZakazku({ ...fields, kdo: "owner-2" }), "job-created");
+  assert.deepEqual(ownerAssignments, [["zakazky", "job-created", "owner-2"]],
+    "a non-current prefilled owner must use D.prirad after canonical creation");
+  assert.equal(createCalls, 2);
+  assert.equal(runtime.vytvorZakazku({ ...fields, kdo: "missing-owner" }), null);
+  assert.equal(createCalls, 2, "unknown owners must not create a job");
+  assert.equal(runtime.vytvorZakazku({ ...fields, klient: "missing-client" }), null);
+  assert.equal(createCalls, 2, "unknown clients must not reach the write owner");
+
+  const signedOut = vytvorRuntime({ ...Etalon, ucet: { ...account, mam: () => false } });
+  assert.equal(signedOut.vytvorZakazku(fields), null);
+  assert.equal(createCalls, 2, "signed-out callers must not reach the job write owner");
+});
+
+test("runtime projects Promises and Capture separately and guards their canonical writes", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const today = new Date(2026, 9, 10, 12);
+  const date = offset => {
+    const value = new Date(today);
+    value.setDate(value.getDate() + offset);
+    return value.getFullYear() + "-" + String(value.getMonth() + 1).padStart(2, "0") + "-" + String(value.getDate()).padStart(2, "0");
+  };
+  const clients = [
+    { id: "client-1", jmeno: "Example client" },
+    { id: "client-2", jmeno: "Second client" }
+  ];
+  const promises = [
+    { id: "promise-today", text: "Due today", komu: "client-1", termin: date(0), splneno: false, kdo: "owner-1" },
+    { id: "promise-overdue", text: "Overdue promise", komu: "client-2", termin: date(-2), splneno: false, kdo: "owner-1" },
+    { id: "promise-week", text: "This week", komu: "client-1", termin: date(5), splneno: false, kdo: "owner-2" },
+    { id: "promise-later", text: "Later promise", komu: "client-2", termin: date(12), splneno: false, kdo: "owner-1" },
+    { id: "promise-no-date", text: "No deadline", komu: null, termin: "", splneno: false, kdo: "" },
+    { id: "promise-done", text: "Completed promise", komu: "client-1", termin: date(-3), splneno: true, kdo: "owner-1" }
+  ];
+  const jobs = [
+    { id: "job-live", klient: "client-1", faze: 3 },
+    { id: "job-paid", klient: "client-1", faze: 6 }
+  ];
+  let ownerFilter = "ja";
+  let writes = 0;
+  const captureCalls = [];
+  const data = {
+    db: {
+      sliby: promises, zakazky: jobs, klienti: clients, aktivity: [], nabidky: [], ukoly: [], platby: [],
+      zapisy: [
+        { id: "capture-old", text: "Old line", prepis: "Older full note", zdroj: "psaní", cas: new Date(2026, 9, 9, 12).getTime() },
+        { id: "capture-new", text: "New line", prepis: "New full note", zdroj: "hlas", cas: new Date(2026, 9, 10, 10).getTime() }
+      ]
+    },
+    usazeno: () => true,
+    filtr: () => ownerFilter,
+    nastavFiltr: (_key, value) => { ownerFilter = value === "vsichni" ? "vsichni" : "ja"; return ownerFilter; },
+    podleFiltru: (_key, rows) => ownerFilter === "vsichni" ? rows : rows.filter(row => !row.kdo || row.kdo === "owner-1"),
+    jsouCizi: rows => rows.some(row => row.kdo && row.kdo !== "owner-1"),
+    lide: () => [{ id: "owner-1", jm: "Me" }, { id: "owner-2", jm: "Other owner" }],
+    ja: () => "owner-1",
+    jmenoCloveka: id => id === "owner-1" ? "Me" : id === "owner-2" ? "Other owner" : "",
+    jmenoKlienta: id => clients.find(client => client.id === id)?.jmeno || "",
+    klient: id => clients.find(client => client.id === id) || null,
+    cislo: value => String(value),
+    dnes: () => today,
+    den: value => {
+      const current = value instanceof Date ? value : new Date(value + "T12:00:00");
+      return current.getFullYear() + "-" + String(current.getMonth() + 1).padStart(2, "0") + "-" + String(current.getDate()).padStart(2, "0");
+    },
+    datumKratce: value => "short " + value,
+    posun: (value, days) => new Date(value.getFullYear(), value.getMonth(), value.getDate() + days, 12),
+    zDne: value => new Date(value + "T12:00:00"),
+    DEN: 86400000,
+    zbyva: value => "due " + value,
+    dnu: value => value + " days",
+    DNY: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    MESICE_1: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    dnesObvolat: () => [
+      { klient: "client-1", jmeno: "Example client", duvody: [{ duvod: "promise", proc: "Promise due today", kam: "sliby" }] },
+      { klient: "client-2", jmeno: "Second client", duvody: [{ duvod: "activity", proc: "Next step due", kam: "klient" }] }
+    ],
+    splnSlib: id => { const row = promises.find(item => item.id === id); if (row) row.splneno = !row.splneno; return row || null; },
+    prirad: (kind, id, ownerId) => {
+      const row = promises.find(item => item.id === id);
+      if (kind !== "sliby" || !row || (ownerId && !["owner-1", "owner-2"].includes(ownerId))) return null;
+      row.kdo = ownerId;
+      return row;
+    },
+    zmen: change => { writes++; return change(data.db); },
+    novyZapis: (text, source) => {
+      captureCalls.push([text, source]);
+      data.db.zapisy.unshift({ id: "capture-created", text, prepis: text, zdroj: source, cas: today.getTime(), zarazeno: false });
+      return "capture-created";
+    }
+  };
+  const Etalon = {
+    data,
+    ucet: { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) },
+    denik: {
+      dnes: () => ({
+        radky: [{ klic: "client-2", kos: "proslo" }, { klic: "client-1", kos: "dnes" }],
+        kose: { proslo: 1, dnes: 1, tyden: 2, pozdeji: 1 },
+        pristi: [{ klient: "client-1", jmeno: "Example client", krok: "Send the update", kdy: date(1), dnu: 1 }]
+      })
+    }
+  };
+  const runtime = vytvorRuntime(Etalon);
+  const capture = runtime.cti().capture;
+  assert.ok(capture, "Capture data must be in the runtime snapshot");
+  assert.deepEqual(capture.recentNotes.map(note => [note.id, note.text, note.capturedLabel]), [
+    ["capture-new", "New full note", "short 2026-10-10"],
+    ["capture-old", "Older full note", "short 2026-10-09"]
+  ], "recent captures must use the full note text and newest-first timestamps");
+  const own = runtime.cti().promises;
+  assert.ok(own, "Promise data must be in the runtime snapshot");
+  assert.equal(own.ownerFilter, "mine");
+  assert.equal(own.canFilterEveryone, true);
+  assert.deepEqual(own.dateOptions.map(option => option.value), [date(0), date(1), date(3), date(7)]);
+  assert.deepEqual(own.rows.map(row => row.id), ["promise-no-date", "promise-overdue", "promise-today", "promise-later", "promise-done"]);
+  assert.equal(own.rows[0].dueLabel, "No deadline");
+  assert.equal(own.rows.find(row => row.id === "promise-overdue").dueTone, "danger");
+  assert.equal(own.rows.find(row => row.id === "promise-today").dueTone, "attention");
+  assert.equal(own.rows.find(row => row.id === "promise-no-date").ownerLabel, "Nobody");
+  assert.equal(own.rows.find(row => row.id === "promise-today").liveJobCount, 1);
+  assert.deepEqual(own.metrics.map(({ label, valueText }) => [label, valueText]), [
+    ["Overdue", "1"], ["Due today", "1"], ["This week", "0"], ["Completed", "1"]
+  ]);
+  assert.deepEqual(own.todayQueue.rows.map(row => [row.clientId, row.statusLabel]), [
+    ["client-2", "Overdue"], ["client-1", "Today"]
+  ], "Due today follows the client queue ordering, not Promise rows");
+  assert.deepEqual(own.todayQueue.nextSteps.map(row => [row.clientId, row.stepText]), [["client-1", "Send the update"]]);
+  runtime.nastavFiltrSlibu("everyone");
+  assert.equal(runtime.cti().promises.ownerFilter, "everyone");
+  assert.ok(runtime.cti().promises.rows.some(row => row.id === "promise-week"), "Everyone must show other owners' promises");
+
+  assert.equal(runtime.togglePromise("missing"), false);
+  assert.equal(runtime.togglePromise("promise-today"), true);
+  assert.equal(promises.find(row => row.id === "promise-today").splneno, true);
+  assert.equal(runtime.assignPromiseOwner("promise-today", "owner-2"), true);
+  assert.equal(promises.find(row => row.id === "promise-today").kdo, "owner-2");
+  assert.equal(runtime.assignPromiseOwner("promise-today", "missing-owner"), false);
+  assert.equal(runtime.vytvorSlib({ text: "  First line  \nsecond line", dueDate: date(1), clientId: "client-1" }).startsWith("s"), true);
+  const created = promises.find(row => row.id !== "promise-today" && row.text === "First line");
+  assert.equal(created.termin, date(1));
+  assert.equal(created.komu, "client-1");
+  assert.equal(created.kdo, "owner-1");
+  assert.equal(writes, 1);
+  assert.equal(runtime.vytvorSlib({ text: "   ", dueDate: date(1), clientId: null }), null);
+  assert.equal(runtime.vytvorSlib({ text: "Text", dueDate: date(2), clientId: null }), null, "only the four required deadline presets are valid");
+  assert.equal(runtime.vytvorSlib({ text: "Text", dueDate: date(1), clientId: "missing-client" }), null);
+  assert.equal(writes, 1, "invalid promise data must not reach D.zmen");
+  assert.equal(runtime.vytvorZapis("  New note  \n second line  "), "capture-created");
+  assert.deepEqual(captureCalls, [["New note  \n second line", "psaní"]], "typed capture must preserve full text and use the existing note owner");
+  assert.equal(runtime.vytvorZapis("  \n  "), null);
+  assert.equal(captureCalls.length, 1, "blank capture must not reach D.novyZapis");
+
+  const signedOut = vytvorRuntime({
+    ...Etalon,
+    ucet: { mam: () => false, kdo: () => ({ mail: "", uid: "" }) }
+  });
+  assert.equal(signedOut.togglePromise("promise-today"), false);
+  assert.equal(signedOut.assignPromiseOwner("promise-today", "owner-1"), false);
+  assert.equal(signedOut.vytvorSlib({ text: "Blocked", dueDate: date(1), clientId: null }), null);
+  assert.equal(signedOut.vytvorZapis("Blocked"), null);
+  assert.equal(writes, 1, "signed-out callers must not reach promise writes");
+  assert.equal(captureCalls.length, 1, "signed-out callers must not reach D.novyZapis");
+});
+
+test("runtime projects Proposals with legacy metrics and guarded canonical writes", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const today = new Date(2026, 9, 10);
+  const date = offset => {
+    const value = new Date(today);
+    value.setDate(value.getDate() + offset);
+    return value.getFullYear() + "-" + String(value.getMonth() + 1).padStart(2, "0") + "-" + String(value.getDate()).padStart(2, "0");
+  };
+  const clients = [{ id: "client-1", jmeno: "Example client" }];
+  const proposals = [
+    { id: "proposal-silent", klient: "client-1", cena: 20000, stav: "odeslaná", odeslano: date(-7), odpoved: null, duvod: "", polozky: [], kdo: "owner-1" },
+    { id: "proposal-draft", klient: "client-1", cena: 30000, stav: "rozepsaná", odeslano: "", odpoved: null, duvod: "", polozky: [], kdo: "owner-1" },
+    { id: "proposal-sent-today", klient: "client-1", zakazka: null, cena: 24000, stav: "odeslaná", odeslano: date(0), odpoved: null, duvod: "", polozky: [], kdo: "owner-1" },
+    { id: "proposal-sent-decline", klient: "client-1", cena: 25000, stav: "odeslaná", odeslano: date(-3), odpoved: null, duvod: "", polozky: [], kdo: "owner-1" },
+    { id: "proposal-accepted", klient: "client-1", cena: 10000, stav: "přijatá", odeslano: date(-10), odpoved: date(-2), duvod: "", polozky: [], kdo: "owner-1" },
+    { id: "proposal-declined", klient: "client-1", cena: 5000, stav: "odmítnutá", odeslano: date(-12), odpoved: date(-1), duvod: "too expensive", polozky: [], kdo: "owner-1" }
+  ];
+  let writes = 0;
+  let ownerFilter = "all";
+  const data = {
+    usazeno: () => true,
+    db: { klienti: clients, nabidky: proposals, zakazky: [], sliby: [] },
+    zmen: change => { writes++; return change(data.db); },
+    dnes: () => today,
+    den: value => {
+      const current = value instanceof Date ? value : new Date(value + "T12:00:00");
+      return current.getFullYear() + "-" + String(current.getMonth() + 1).padStart(2, "0") + "-" + String(current.getDate()).padStart(2, "0");
+    },
+    zDne: value => new Date(value + "T00:00:00"),
+    datumKratce: value => "short " + value,
+    dnu: value => value + " days",
+    cislo: value => String(value),
+    kusy: (count, word) => count === 1 ? "1 " + word : count + " " + (word === "reply" ? "replies" : word + "s"),
+    DEN: 86400000,
+    klient: id => clients.find(client => client.id === id) || null,
+    jmenoKlienta: id => clients.find(client => client.id === id)?.jmeno || "",
+    nastavFiltr: (_key, value) => { ownerFilter = value; return value; },
+    filtr: () => ownerFilter,
+    konverze: () => [{}, {}, { vlastni: false, vaha: 0.4, vzorek: 0 }],
+    ja: () => "owner-1"
+  };
+  const account = { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) };
+  const Etalon = {
+    data,
+    ucet: account,
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  };
+  const runtime = vytvorRuntime(Etalon);
+  const model = runtime.cti().proposals;
+  assert.ok(model, "Proposals must be part of the runtime snapshot");
+  assert.deepEqual(model.metrics.map(({ label, valueText }) => [label, valueText]), [
+    ["Awaiting reply", "69000 Kč"], ["Win rate", "50%"], ["Longest silence", "7 days"]
+  ]);
+  assert.equal(model.responseBalanceText, "1 / 5", "the sent balance includes accepted and declined proposals, but not drafts");
+  assert.deepEqual(model.forecastSample, {
+    answered: 2,
+    required: 5,
+    weightPercent: 40,
+    usesOwnWeight: false,
+    description: "Borrowed 40 % until five replies, 3 replies to go."
+  });
+  assert.deepEqual(model.rows.map(row => row.id), [
+    "proposal-silent", "proposal-draft", "proposal-sent-decline", "proposal-sent-today", "proposal-accepted", "proposal-declined"
+  ]);
+  assert.equal(model.rows[0].silenceLabel, "Silent 7 days");
+  assert.equal(model.rows[0].silenceTone, "warning");
+  assert.equal(model.rows.find(row => row.id === "proposal-draft").statusLabel, "Draft");
+  assert.equal(model.rows.find(row => row.id === "proposal-sent-today").sentLabel, "short " + date(0));
+  assert.equal(model.rows.find(row => row.id === "proposal-declined").reason, "too expensive");
+  assert.equal(model.rows.find(row => row.id === "proposal-accepted").canStartJob, true);
+  assert.equal(model.rows.find(row => row.id === "proposal-draft").canStartJob, false);
+  assert.equal(model.rows.every(Object.isFrozen), true);
+  assert.deepEqual(model.clients, [{ id: "client-1", label: "Example client" }]);
+  assert.equal(model.activeFilter, "all");
+
+  runtime.nastavFiltrNabidek("sent");
+  assert.equal(runtime.cti().proposals.activeFilter, "sent");
+  assert.deepEqual(runtime.cti().proposals.rows.map(row => row.id), [
+    "proposal-silent", "proposal-sent-decline", "proposal-sent-today"
+  ]);
+  assert.equal(runtime.nastavFiltrNabidek("unknown"), null, "unknown filters must not change the view");
+  runtime.nastavFiltrNabidek("all");
+
+  const createdId = runtime.vytvorNabidku({ clientId: "client-1", amount: 12345 });
+  assert.match(createdId, /^n/);
+  const created = proposals.find(proposal => proposal.id === createdId);
+  assert.deepEqual({ client: created.klient, job: created.zakazka, price: created.cena, status: created.stav, sent: created.odeslano, response: created.odpoved, reason: created.duvod, items: created.polozky, owner: created.kdo }, {
+    client: "client-1", job: null, price: 12345, status: "rozepsaná", sent: "", response: null, reason: "", items: [], owner: "owner-1"
+  });
+  assert.equal(runtime.nastavStavNabidky("proposal-draft", "sent"), true);
+  assert.equal(proposals.find(proposal => proposal.id === "proposal-draft").odeslano, date(0));
+  assert.equal(runtime.nastavStavNabidky("proposal-sent-today", "sent"), true,
+    "resending resets its sent date and does not send email");
+  assert.equal(proposals.find(proposal => proposal.id === "proposal-sent-today").odpoved, null);
+  assert.equal(runtime.nastavStavNabidky("proposal-sent-today", "accepted"), true);
+  assert.equal(proposals.find(proposal => proposal.id === "proposal-sent-today").odpoved, date(0));
+  assert.equal(proposals.find(proposal => proposal.id === "proposal-sent-today").zakazka, null,
+    "accepting a proposal must not create a job");
+  assert.equal(runtime.odmitniNabidku("proposal-sent-decline", "  TOO HIGH PRICE  \nsecond line"), true);
+  assert.equal(proposals.find(proposal => proposal.id === "proposal-sent-decline").duvod, "too high price");
+  assert.equal(proposals.find(proposal => proposal.id === "proposal-sent-decline").odpoved, date(0));
+  assert.equal(runtime.akcePrijateNabidky("proposal-accepted", "just-looking"), true);
+  const writesBeforeJobHandoff = writes;
+  assert.deepEqual(runtime.akcePrijateNabidky("proposal-accepted", "start-job"), {
+    clientId: "client-1",
+    clientName: "Example client",
+    sourceText: "the proposal for Example client",
+    amount: 10000,
+    ownerId: "owner-1"
+  });
+  assert.equal(writes, writesBeforeJobHandoff, "opening the job form must not write data");
+  assert.deepEqual(data.db.zakazky, [], "opening an accepted proposal must not create a job");
+
+  const writesBeforeInvalid = writes;
+  assert.equal(runtime.vytvorNabidku({ clientId: "missing", amount: 1000 }), null);
+  assert.equal(runtime.vytvorNabidku({ clientId: "client-1", amount: 0 }), null);
+  assert.equal(runtime.vytvorNabidku({ clientId: "client-1", amount: 1.5 }), null);
+  assert.equal(runtime.nastavStavNabidky("proposal-accepted", "sent"), false);
+  assert.equal(runtime.nastavStavNabidky("missing", "sent"), false);
+  assert.equal(runtime.odmitniNabidku("proposal-accepted", "reason"), false);
+  assert.equal(writes, writesBeforeInvalid, "invalid proposals must not enter D.zmen");
+
+  const signedOut = vytvorRuntime({ ...Etalon, ucet: { ...account, mam: () => false } });
+  const writesBeforeSignedOut = writes;
+  assert.equal(signedOut.vytvorNabidku({ clientId: "client-1", amount: 1000 }), null);
+  assert.equal(signedOut.nastavStavNabidky("proposal-silent", "accepted"), false);
+  assert.equal(signedOut.odmitniNabidku("proposal-silent", "reason"), false);
+  assert.equal(writes, writesBeforeSignedOut, "signed-out proposal actions must not reach D.zmen");
+
+  const noClientData = { ...data, db: { ...data.db, klienti: [] } };
+  const noClientsModel = vytvorRuntime({ ...Etalon, data: noClientData }).cti().proposals;
+  assert.equal(noClientsModel.noClientsText, "Add a client before you log a proposal.");
+  assert.deepEqual(noClientsModel.rows.map(row => row.id).sort(), proposals.map(row => row.id).sort(),
+    "existing proposal records must remain visible when client records are absent");
 });
 
 test("runtime releases source listeners when its last subscriber leaves", async () => {
@@ -454,4 +993,94 @@ test("Vision UI connects to Papayai data, account, and sync APIs safely", async 
   assert.equal(await page.getByText("Sync is not connected.").isVisible(), true,
     "signed-out users must not see an unconnected sync status as a clean queue");
   assert.deepEqual(supabaseRequests, [], "signed-out startup must not contact Supabase");
+
+});
+
+test("runtime projects legacy Search results and disables unregistered destinations", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const jobs = Array.from({ length: 7 }, (_, index) => ({
+    id: `job-${index + 1}`,
+    cislo: String(index + 1).padStart(3, "0"),
+    nazev: "zakazka",
+    klient: "klient-1",
+    cena: 0
+  }));
+  const hits = [
+    { skupina: "Jobs", nadpis: "zakazka", pod: "popisZakazky", strana: "", kam: "zakazka", id: "job-7" },
+    { skupina: "Clients", nadpis: "klient", pod: "1 job", strana: "", kam: "klient", id: "klient-1" },
+    { skupina: "Capture", nadpis: "zapis", pod: "typed", strana: "", kam: "hromadka", id: "zapis-1" },
+    { skupina: "Decisions", nadpis: "rozhodnuti", pod: "date", strana: "", kam: "rozhodnuti", id: "rozhodnuti-1" }
+  ];
+  const queryCalls = [];
+  const db = {
+    zakazky: jobs,
+    klienti: [{ id: "klient-1" }],
+    zapisy: [{ id: "zapis-1" }],
+    rozhodnuti: [{ id: "rozhodnuti-1" }],
+    nabidky: [{ id: "nabidka-1" }],
+    platby: [{ id: "platba-1" }],
+    ukoly: [{ id: "ukol-1" }],
+    sliby: [{ id: "slib-1" }],
+    kontakty: [{ id: "kontakt-1" }],
+    naklady: [{ id: "naklad-1" }],
+    predplatne: [{ id: "predplatne-1" }],
+    smlouvy: [{ id: "smlouva-1" }],
+    objednavky: [{ id: "objednavka-1" }],
+    majetek: [{ id: "majetek-1" }],
+    cesty: [{ id: "cesta-1" }]
+  };
+  const runtime = vytvorRuntime({
+    data: {
+      db,
+      usazeno: () => true,
+      hledej: query => { queryCalls.push(query); return query.trim() ? hits : []; },
+      jmenoKlienta: () => "klient",
+      popisZakazky: () => "popisZakazky",
+      cislo: value => String(value)
+    },
+    ucet: { mam: () => true, kdo: () => ({ mail: "", uid: "", kdy: "" }) },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  });
+
+  const recent = runtime.cti().search;
+  assert.ok(recent, "runtime snapshot must expose Search data");
+  assert.equal(recent.groups[0].name, "Recent jobs");
+  assert.equal(recent.groups[0].count, 6);
+  assert.deepEqual(recent.groups[0].results.map(result => result.id), ["job-7", "job-6", "job-5", "job-4", "job-3"],
+    "Search must expose at most five results per group");
+  assert.equal(recent.groups[0].results.length, 5);
+  assert.equal(recent.commands.length, 0, "legacy-only commands must not be advertised without React handlers");
+  assert.equal(recent.collections.length, 15);
+
+  runtime.nastavDotazHledani(" needle ");
+  const searched = runtime.cti().search;
+  assert.equal(searched.query, " needle ");
+  assert.deepEqual(queryCalls, [" needle "]);
+  assert.deepEqual(searched.groups.map(group => [group.name, group.count]), [
+    ["Jobs", 1], ["Clients", 1], ["Capture", 1], ["Decisions", 1]
+  ]);
+  assert.equal(searched.groups[0].results[0].disabled, false);
+  assert.equal(searched.groups[1].results[0].disabled, false);
+  assert.equal(searched.groups[2].results[0].disabled, true);
+  assert.equal(searched.groups[2].results[0].disabledText, "This destination is unavailable in this build.");
+  assert.equal(searched.groups[3].results[0].disabled, true);
+
+  runtime.nastavRozsahHledani("Jobs");
+  assert.deepEqual(runtime.cti().search.groups.map(group => group.name), ["Jobs"]);
+  runtime.nastavRozsahHledani("unknown");
+  assert.equal(runtime.cti().search.scope, "");
+
+  const signedOutCalls = [];
+  const signedOut = vytvorRuntime({
+    data: { db, usazeno: () => true, hledej: query => { signedOutCalls.push(query); return hits; } },
+    ucet: { mam: () => false, kdo: () => ({ mail: "", uid: "", kdy: "" }) },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  });
+  signedOut.nastavDotazHledani("private query");
+  const hidden = signedOut.cti().search;
+  assert.equal(hidden.query, "private query", "the local query may stay in the header while signed out");
+  assert.deepEqual(hidden.groups, [], "signed-out Search must not expose record groups");
+  assert.deepEqual(hidden.collections.map(collection => collection.count), Array(15).fill(0),
+    "signed-out Search must not expose private collection counts");
+  assert.deepEqual(signedOutCalls, [], "signed-out Search must not invoke the record search API");
 });
