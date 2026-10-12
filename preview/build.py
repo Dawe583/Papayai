@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Složí dva výstupy ze sdíleného etalon.css a fragmentů v preview/screens/.
+"""Složí appku, PWA obsluhu a galerii ze zdrojů v preview/.
 
   /index.html         Papayai jako web appka, průchozí, na celý displej
+  /sw.js              servisní obsluha s otiskem sestavené appky
   /nahled/index.html  galerie všech obrazovek v rámečcích telefonu
 
-Obojí je jeden soubor, který funguje i po otevření z disku, bez serveru.
+Appka a galerie fungují jako samostatné HTML i po otevření z disku.
 Spouští se z kořene repozitáře:  python3 preview/build.py
 """
 
@@ -13,6 +14,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 
@@ -1526,6 +1528,8 @@ def sestav_appku(css: str) -> str:
                 "seo-public.js",
                 "seo-public-feed.js",
                 "data.js",
+                # CRM slovník a historie s limitem 20 musí stát před moduly 10, 40 a 42.
+                "crm-spolecne.js",
                 "gh.js",
                 "ucet.js",
                 "sklad.js",
@@ -1757,7 +1761,7 @@ def sestav_vision_appku() -> str:
         skript = bundle_path.read_text(encoding="utf-8").replace("</script", "<\\/script")
         bundle_styl = bundle_path.with_suffix(".css").read_text(encoding="utf-8")
 
-    core_files = ("esc.js", "data.js", "gh.js", "ucet.js", "sklad.js")
+    core_files = ("esc.js", "data.js", "crm-spolecne.js", "gh.js", "ucet.js", "sklad.js")
     core = "\n".join((PREVIEW / name).read_text(encoding="utf-8") for name in core_files)
     core += "\n" + (PREVIEW / "moduly" / "72-github.js").read_text(encoding="utf-8")
     core = bez_komentaru_js(core).replace("</script", "<\\/script")
@@ -2097,7 +2101,7 @@ def sestav_galerii(css: str) -> str:
 
 
 # ============================================================
-def sestav_obsluhu(app: str) -> str:
+def sestav_obsluhu(app: str, cil: pathlib.Path = None) -> str:
     """Jméno keše servisní obsluhy odvodí z obsahu appky.
 
     PROČ TO VZNIKLO. Jméno bylo napsané v sw.js natvrdo jako 'etalon-v4'
@@ -2118,7 +2122,8 @@ def sestav_obsluhu(app: str) -> str:
     otisk, takže sestavení nedělá zbytečné změny v gitu.
     """
     zdroj = PREVIEW / "sw.js"
-    cil = ROOT / "sw.js"
+    if cil is None:
+        cil = ROOT / "sw.js"
     if not zdroj.exists():
         return ""
     otisk = hashlib.sha256(app.encode("utf-8")).hexdigest()[:12]
@@ -2130,7 +2135,7 @@ def sestav_obsluhu(app: str) -> str:
     return otisk
 
 
-def zkontroluj_zapsane(cesty) -> list:
+def zkontroluj_zapsane(cesty, sw_cesta=None) -> list:
     """Sestavení nesmí končit nulou nad souborem, který se nedá spustit.
 
     PROČ TO VZNIKLO. sw.js ležel od commitu f28d6ec s neuklizenými
@@ -2161,12 +2166,16 @@ def zkontroluj_zapsane(cesty) -> list:
             continue
         for i, radek in enumerate(cesta.read_text(encoding="utf-8").splitlines(), 1):
             if znacka.match(radek):
+                try:
+                    popis_cesty = cesta.relative_to(ROOT)
+                except ValueError:
+                    popis_cesty = cesta
                 potize.append(
                     "%s:%d nese znak sloučení: %s"
-                    % (cesta.relative_to(ROOT), i, radek[:40])
+                    % (popis_cesty, i, radek[:40])
                 )
 
-    sw = ROOT / "sw.js"
+    sw = sw_cesta if sw_cesta is not None else ROOT / "sw.js"
     if sw.exists():
         try:
             hotovo = subprocess.run(
@@ -2239,9 +2248,9 @@ def kam_sestavit() -> pathlib.Path:
     /index.html. Brána pak měřila cizí sestavení a hlásila vadu, která
     v cizí práci ani nebyla. Vlastní výstup ten souběh rozplete.
 
-    Do repozitáře se commituje jedině sestavení z kořene. Cizí cesta je
-    pracovní, ne nasaditelná: obsluha sw.js se sestavuje podle appky
-    v kořeni a razítko z vedlejší cesty by keši lhalo."""
+    Do repozitáře se commituje jedině sestavení z kořene. Vedlejší cesta
+    je pracovní: dostane vlastní obsluhu sw.js a kopii manifestu i pěti
+    ikon, aby se dal ověřit celý PWA výstup bez zápisu do kořene."""
     import os
 
     kam = os.environ.get("PAPAYAI_OUT", "").strip()
@@ -2252,29 +2261,38 @@ def kam_sestavit() -> pathlib.Path:
     return cil
 
 
+def zkopiruj_pwa_zdroje(vystup: pathlib.Path) -> None:
+    """Přenese statické zdroje, které jinak leží vedle kořenového indexu."""
+    manifest = ROOT / "manifest.webmanifest"
+    ikony = ROOT / "icons"
+    if not manifest.is_file() or not ikony.is_dir():
+        raise FileNotFoundError("Chybí zdroj manifestu nebo ikon pro PWA")
+    shutil.copy2(manifest, vystup / manifest.name)
+    shutil.copytree(ikony, vystup / "icons", dirs_exist_ok=True)
+
+
 def main() -> int:
     css = slozeny_styl()
     ven = kam_sestavit()
     vlastni = ven != ROOT
 
     app = (
-        sestav_vision_appku()
-        if os.environ.get("PAPAYAI_UI") == "vision"
-        else sestav_appku(css)
+        sestav_appku(css)
+        if os.environ.get("PAPAYAI_UI") == "legacy"
+        else sestav_vision_appku()
     )
     (ven / "index.html").write_text(app, encoding="utf-8")
-    # Obsluha se skládá ze zdroje preview/sw.js jen pro nasaditelný
-    # výstup v kořeni. Vedlejší pracovní sestavení vlastní obsluhu nemá.
-    razitko = sestav_obsluhu(app) if not vlastni else ""
+    if vlastni:
+        zkopiruj_pwa_zdroje(ven)
+    sw_vystup = ven / "sw.js"
+    razitko = sestav_obsluhu(app, sw_vystup)
 
     galerie = sestav_galerii(css)
     (ven / "nahled").mkdir(exist_ok=True)
     (ven / "nahled" / "index.html").write_text(galerie, encoding="utf-8")
 
-    zapsane = [ven / "index.html", ven / "nahled" / "index.html"]
-    if not vlastni:
-        zapsane.insert(1, ROOT / "sw.js")
-    potize = zkontroluj_zapsane(zapsane)
+    zapsane = [ven / "index.html", sw_vystup, ven / "nahled" / "index.html"]
+    potize = zkontroluj_zapsane(zapsane, sw_vystup)
     if potize:
         for veta in potize:
             print("POZOR, %s" % veta)
@@ -2282,8 +2300,7 @@ def main() -> int:
 
     kde = "" if not vlastni else " (%s)" % ven
     print("appka:   /index.html, %d znaků%s" % (len(app), kde))
-    if not vlastni:
-        print("keš obsluhy: etalon-%s" % razitko)
+    print("keš obsluhy: etalon-%s" % razitko)
     print("galerie: /nahled/index.html, %d znaků" % len(galerie))
     print("obrazovek: %d, vysunutých ploch: %d" % (len(OBRAZOVKY), len(PLACHTY)))
 

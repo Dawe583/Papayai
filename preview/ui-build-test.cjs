@@ -31,14 +31,25 @@ ${result.stderr}`);
   assert.ok(!/url\(\s*["\']?https?:\/\//i.test(app), "Vision UI CSS must not reference remote assets");
 });
 
-test("default build keeps the existing screen while the Vision UI is incomplete", t => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "papayai-legacy-build-"));
+test("default build selects Vision UI", t => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "papayai-default-build-"));
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
   const env = { ...process.env, PAPAYAI_OUT: path.join(temp, "out") };
   delete env.PAPAYAI_UI;
   const result = spawnSync("python3", ["preview/build.py"], { cwd: root, encoding: "utf8", env });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   const app = fs.readFileSync(path.join(temp, "out", "index.html"), "utf8");
-  assert.ok(app.includes('data-view="prehled"'), "Default build lost the current screen registry");
-  assert.ok(!app.includes("papayai-react-root"), "Vision UI must stay opt-in until feature parity");
+  assert.ok(app.includes('id="papayai-react-root"'), "Default build is missing the Vision React mount");
+  assert.ok(app.includes("PapayaiVisionUI"), "Default build is missing the Vision application bundle");
+});
+
+test("PAPAYAI_UI=legacy builds the original interface", t => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "papayai-legacy-build-"));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+  const env = { ...process.env, PAPAYAI_OUT: path.join(temp, "out"), PAPAYAI_UI: "legacy" };
+  const result = spawnSync("python3", ["preview/build.py"], { cwd: root, encoding: "utf8", env });
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  const app = fs.readFileSync(path.join(temp, "out", "index.html"), "utf8");
+  assert.ok(app.includes('data-view="prehled"'), "Legacy build lost the existing screen registry");
+  assert.ok(!app.includes("papayai-react-root"), "Legacy mode unexpectedly selected the Vision UI");
 });

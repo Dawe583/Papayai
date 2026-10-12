@@ -41,7 +41,12 @@ const ZAKLAD = [
 const ZVENKU = ['/tym.json', '/seo.json', '/seo-public.json'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(KES).then((k) => k.addAll(ZAKLAD)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(KES).then((k) => k.addAll(ZAKLAD)));
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data !== 'SKIP_WAITING') return;
+  e.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', (e) => {
