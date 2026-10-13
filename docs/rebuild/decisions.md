@@ -44,3 +44,11 @@ Rozhodnutí vychází přímo z Apple HIG: [Materials](https://developer.apple.c
 [Lists and Tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables),
 [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets) a
 [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility).
+
+## D65. Vision UI je jediným zdrojem úplného redesignu PWA (13. října 2026)
+
+Vlastník nařizuje kompletně nahradit rozhraní a prezentační vrstvu PWA podle oficiálního repozitáře Creative Tim Vision UI React, připnutého ke commitu `78762699ec3de2882dda9ee9ea3bec164fc94f88`. D65 nahrazuje D61. Vision UI je zdrojem kódu i vzhledu, nikoli pouhou inspirací. Figma je mimo rozsah.
+
+- Předělat všech 40 registrovaných obrazovek a tři interaktivní plochy podle upstream rozvržení, součástek, tokenů, ikon a obrázků. Kde šablona nemá přímou stránku, popsat použité upstream stavební prvky a jejich adaptaci.
+- Zachovat chování Papayai, skutečná data, Auth, synchronizaci, soukromí, instalaci i offline provoz. Přestavět shell, service worker, manifest, cache a aktualizace bez změny backendu nebo kontraktů Supabase.
+- Nevydávat ukázková data, identity ani autentizaci šablony. Ve výsledku nezachovat starou prezentační vrstvu. Ponechat licenční oznámení upstreamu MIT.
