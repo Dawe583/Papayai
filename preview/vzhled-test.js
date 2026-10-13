@@ -595,13 +595,17 @@ function jePolopruhledne(c, klic) {
           const accessibleGlass = await page.evaluate(() => {
             const surface = document.querySelector('.view.on .dock .console-toolbar');
             const style = getComputedStyle(surface);
+            const settings = getComputedStyle(document.querySelector('.view.on #nast-vzhled'));
             return {
               reduced: matchMedia('(prefers-reduced-transparency: reduce)').matches,
               more: matchMedia('(prefers-contrast: more)').matches,
               background: style.backgroundColor,
               image: style.backgroundImage,
               filter: style.backdropFilter,
-              border: [style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor]
+              border: [style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor],
+              settingsBackground: settings.backgroundColor,
+              settingsImage: settings.backgroundImage,
+              settingsBorder: [settings.borderTopColor, settings.borderRightColor, settings.borderBottomColor, settings.borderLeftColor]
             };
           });
           assert.equal(accessibleGlass.reduced, preference.name === 'prefers-reduced-transparency');
@@ -609,6 +613,11 @@ function jePolopruhledne(c, klic) {
           assert.match(accessibleGlass.background, /^(?:rgb|color)\(/);
           assert.equal(accessibleGlass.image, 'none');
           assert.equal(accessibleGlass.filter, 'none');
+          assert.equal(accessibleGlass.settingsBackground, 'rgb(3, 12, 29)');
+          assert.equal(accessibleGlass.settingsImage, 'none');
+          if (preference.name === 'prefers-contrast') {
+            assert.equal(new Set(accessibleGlass.settingsBorder).size, 1);
+          }
           if (preference.name === 'prefers-contrast') {
             assert.equal(new Set(accessibleGlass.border).size, 1);
             assert.match(accessibleGlass.border[0], /^(?:rgba?|color)\(/);
@@ -620,6 +629,30 @@ function jePolopruhledne(c, klic) {
         await media.detach();
         assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('.view.on .dock .console-toolbar')).backdropFilter), 'none');
       }
+      await page.evaluate(() => {
+        if (document.querySelector('.view.on')?.dataset.view !== 'nastaveni') {
+          Etalon.app.jdi('nastaveni');
+        }
+      });
+      await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'nastaveni');
+      const appearanceCard = page.locator('.view.on .s-nastaveni #nast-vzhled');
+      if (!await appearanceCard.evaluate(el => el.classList.contains('ven'))) {
+        await page.locator('#nast-vzhled > .q-harmonika-hlava').click();
+      }
+      const appearanceSurface = await appearanceCard.evaluate(el => {
+        const style = getComputedStyle(el);
+        return {
+          background: style.backgroundColor,
+          image: style.backgroundImage,
+          color: style.color,
+          radius: style.borderRadius
+        };
+      });
+      assert.equal(appearanceSurface.background, 'rgb(3, 12, 29)');
+      assert.match(appearanceSurface.image,
+        /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
+      assert.equal(appearanceSurface.color, 'rgb(255, 255, 255)');
+      assert.equal(appearanceSurface.radius, '20px');
       // Staré plochy=false bez hodnoty liquid znamená původní sklo;
       // explicitní uložená volba liquid má před historickou třídou přednost.
       for (const flat of [false, true]) {
