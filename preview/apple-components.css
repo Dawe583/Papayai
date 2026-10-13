@@ -646,6 +646,51 @@ body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-data .q-alert.varovani
   border-inline-start: 4px solid var(--ui-warning) !important;
 }
 
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni {
+  --vision-settings-ink: #ffffff;
+  --vision-settings-muted: #a0aec0;
+  --vision-settings-line: rgba(226, 232, 240, 0.3);
+  --vision-settings-input: #0f1535;
+  --vision-settings-primary: #0066cc;
+  --ui-ink: var(--vision-settings-ink);
+  --ui-ink-muted: #e2e8f0;
+  --ui-ink-quiet: var(--vision-settings-muted);
+  --ui-line: var(--vision-settings-line);
+  --ui-surface-line: var(--vision-settings-line);
+  --ui-panel: var(--vision-settings-input);
+  --ui-panel-raised: var(--vision-settings-input);
+  --ui-accent: var(--vision-settings-primary);
+  --ui-accent-ink: var(--vision-settings-muted);
+  --ui-accent-on: var(--vision-settings-ink);
+  --ui-danger: #fd5c70;
+  --ui-success: #35d28a;
+  --ui-warning: #ffb547;
+  background-color: #030c1d !important;
+  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
+  border: 0 !important;
+  border-radius: var(--ui-radius) !important;
+  color: #ffffff !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni > .q-harmonika-hlava {
+  border: 0 !important;
+  color: #ffffff !important;
+  background: transparent !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .q-harmonika-hlava .nm,
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .row .k { color: #ffffff !important; }
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .q-harmonika-hlava svg { stroke: #a0aec0; }
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .q-harmonika-telo,
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .q-harmonika-telo > .vnitrek {
+  color: #ffffff !important;
+  background: transparent !important;
+}
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .list {
+  background: transparent !important;
+  background-image: none !important;
+}
+
 
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) {
   display: flex;
@@ -848,7 +893,7 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) {
+  body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj,#nast-pripojeni) {
     background-image: none !important;
     border: 1px solid rgba(255, 255, 255, 0.75) !important;
   }

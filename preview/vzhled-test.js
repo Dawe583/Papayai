@@ -704,6 +704,28 @@ function jePolopruhledne(c, klic) {
       assert.equal(deviceSurface.radius, '20px');
       assert.equal(deviceSurface.accountMenu, true);
       assert.match(deviceSurface.identity, /the account has no address|@/i);
+      const connectionCard = page.locator('.view.on .s-nastaveni #nast-pripojeni');
+      if (!await connectionCard.evaluate(el => el.classList.contains('ven'))) {
+        await page.locator('#nast-pripojeni > .q-harmonika-hlava').click();
+      }
+      const connectionSurface = await connectionCard.evaluate(el => {
+        const style = getComputedStyle(el);
+        return {
+          background: style.backgroundColor,
+          image: style.backgroundImage,
+          color: style.color,
+          radius: style.borderRadius,
+          status: el.querySelector('[data-p="ghPod"]')?.textContent || '',
+          route: el.querySelector('[data-go="pripojeni"]') !== null
+        };
+      });
+      assert.equal(connectionSurface.background, 'rgb(3, 12, 29)');
+      assert.match(connectionSurface.image,
+        /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
+      assert.equal(connectionSurface.color, 'rgb(255, 255, 255)');
+      assert.equal(connectionSurface.radius, '20px');
+      assert.equal(connectionSurface.status, 'not connected');
+      assert.equal(connectionSurface.route, true);
       // Staré plochy=false bez hodnoty liquid znamená původní sklo;
       // explicitní uložená volba liquid má před historickou třídou přednost.
       for (const flat of [false, true]) {
