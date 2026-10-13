@@ -565,24 +565,25 @@ function jePolopruhledne(c, klic) {
         // prázdnou, takže přepínač pod ní nebyl vidět. Otevíráme tu, kterou
         // opravdu chce, a aserce i latičky zůstávají stejné.
         await page.locator('.q-harmonika-hlava').filter({ hasText: 'Appearance' }).click();
-        const darkSwitch = page.locator('[data-akce="packa"][data-klic="liquid"]');
-        const darkGlass = await page.evaluate(() => {
-          const surface = document.querySelector('.view.on .dock .console-toolbar');
-          const css = getComputedStyle(document.body);
-          const material = document.createElement('div');
-          material.style.backgroundColor = css.getPropertyValue('--lg-regular');
-          document.body.append(material);
-          const fill = getComputedStyle(material).backgroundColor;
-          material.remove();
+        const darkNavbar = await page.locator('.view.on .dock .console-toolbar').evaluate(el => {
+          const style = getComputedStyle(el);
           return {
-            fill,
-            surfaceFill: getComputedStyle(surface).backgroundColor,
-            filter: getComputedStyle(surface).backdropFilter
+            background: style.backgroundColor,
+            image: style.backgroundImage,
+            color: style.color,
+            height: style.height,
+            radius: style.borderRadius,
+            blur: style.backdropFilter
           };
         });
-        jePolopruhledne(darkGlass.fill, 'sklo v Noc: výplň');
-        jePolopruhledne(darkGlass.surfaceFill, 'sklo v Noc: plocha horní lišty');
-        assert.notEqual(darkGlass.filter, 'none');
+        assert.deepEqual(darkNavbar, {
+          background: 'rgb(3, 12, 29)',
+          image: 'linear-gradient(123.64deg, rgba(255, 255, 255, 0) -22.38%, rgba(255, 255, 255, 0.04) 70.38%)',
+          color: 'rgb(255, 255, 255)',
+          height: '75px',
+          radius: '20px',
+          blur: 'blur(42px)'
+        }, 'dark DashboardNavbar uses the pinned Vision surface');
         const media = await context.newCDPSession(page);
         for (const preference of [
           { name: 'prefers-reduced-transparency', value: 'reduce' },
@@ -610,7 +611,7 @@ function jePolopruhledne(c, klic) {
           assert.equal(accessibleGlass.filter, 'none');
           if (preference.name === 'prefers-contrast') {
             assert.equal(new Set(accessibleGlass.border).size, 1);
-            assert.match(accessibleGlass.border[0], /^(?:rgb|color)\(/);
+            assert.match(accessibleGlass.border[0], /^(?:rgba?|color)\(/);
           }
         }
         await media.send('Emulation.setEmulatedMedia', { features: [] });
@@ -736,28 +737,11 @@ function jePolopruhledne(c, klic) {
             surfaceShadow: getComputedStyle(surface).boxShadow
           };
         });
-        assert.notEqual(glass.filter, 'none');
-        assert.equal(glass.surfaceImage, 'none');
-        assert.notEqual(glass.surfaceFill, dockBefore.color);
-        // ŽÁDNÉ ZADRÁTANÉ HODNOTY. Původně tu stálo /,\s*0\.6\s*\)$/ a
-        // totéž pro 0,78: test držel dvě konkrétní čísla, ne chování, a
-        // přepnutí výplně na průhlednější ho složilo, aniž by se cokoliv
-        // pokazilo. Tvrzení je tu o tom, co sklo MEZ nimi dělá: výplň je
-        // polopruhledná, nesmí být plná a nesmí splynout s pozadím stránky.
-        const pruhlednost = c => {
-          const m = /^rgba?\(([^)]+)\)$/i.exec((c || '').trim());
-          if (!m) {
-            const modern = /^color\([^/]+\/\s*([\d.]+)\s*\)$/i.exec((c || '').trim());
-            return modern ? Number(modern[1]) : null;
-          }
-          const x = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
-          return x.length >= 4 ? x[3] : (x.length === 3 ? 1 : null);
-        };
+        assert.equal(glass.filter, 'blur(42px)');
+        assert.equal(glass.surfaceFill, 'rgb(3, 12, 29)');
+        assert.match(glass.surfaceImage, /^linear-gradient\(123\.64deg,/);
+        assert.notEqual(glass.surfaceShadow, dockBefore.shadow);
         jePolopruhledne(glass.fill, 'sklo ve Dni: výplň');
-        // Jediny token --lg-regular nahradil obe vyplne funkcniho skla.
-        // Realny dock dale meri vlastni vypocitane kryti i rozostreni.
-        jePolopruhledne(glass.surfaceFill, 'sklo ve Dni: plocha horní lišty');
-        // Aktivní sklo už ověřily výplň, rozostření i změna oproti pevnému režimu.
         await glassSwitch.click();
         await page.waitForFunction(() => !document.body.classList.contains('liquid'));
         assert.equal(await glassSwitch.getAttribute('aria-checked'), 'false');
@@ -768,25 +752,8 @@ function jePolopruhledne(c, klic) {
         }, dockBefore);
         await page.setViewportSize({ width: 402, height: 874 });
       }
-      /* KONTRAST TEXTU NA SKLE NAD SKUTECNÝM OBSAHEM, NA LIŠTĚ.
-         D27, 30. září 2026. Tohle měření stálo na katalogu součástek a
-         na plovoucím tlačítku `.q-fab`. **Oba odcházejí, a je to zapsané
-         dvěma větami:**
-
-         1. Katalog jako obrazovka je pryč. Přesun na jinou obrazovku není
-            kosmetika, ale vrátit to měření na houstý obsah je přesně to,
-            co nález 3.4a v `docs/apple-plans/05-accessibility.md` žádá,
-            tedy kontrast nad skutečným obsahem, ne nad prázdnou appkou.
-         2. **Plovoucí tlačítko v repu není.** Změřeno 30. září 2026:
-            `grep -c "q-fab" index.html` dává 41, ale všech 41 je CSS
-            (`preview/etalon.css:7908`, `preview/liquid-vrstva.css:158`),
-            značka `.q-fab` se ve sestavené appce nevyskytuje vůbec, jen
-            v CSS. Katalog byl jediné místo, kde existovalo. Tvrzení o
-            `prefers-reduced-transparency` a `prefers-contrast` na plováku
-            tedy nemají předmět a jsou přesunuta na lištu, která je
-            skutečná a je jediný kus skla, který v appce je. To není
-            zmírnění: laťka i tvrzení zůstávají, měří se jiná vrstva,
-            protože jiná vrstva je ta, která existuje. */
+      /* Měří se kontrast navigace nad skutečnými pixely vykresleného
+         pozadí. Laťka 4.5:1 platí i po přechodu na Vision gradient. */
       await page.setViewportSize({ width: 1400, height: 900 });
       await page.evaluate(() => {
         Etalon.data.nastav('liquid', true);
@@ -910,6 +877,30 @@ function jePolopruhledne(c, klic) {
       await page.evaluate(() => Etalon.app.jdi('zakazky'));
       await page.locator('.view.on .dock .slots .vision-sidenav-brand').click();
       await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'prehled');
+      const visionNavbar = await page.locator('.view.on .dock .console-toolbar').evaluate(el => {
+        const style = getComputedStyle(el);
+        return {
+          background: style.backgroundColor,
+          image: style.backgroundImage,
+          color: style.color,
+          height: style.height,
+          radius: style.borderRadius,
+          blur: style.backdropFilter
+        };
+      });
+      assert.deepEqual(visionNavbar, {
+        background: 'rgb(3, 12, 29)',
+        image: 'linear-gradient(123.64deg, rgba(255, 255, 255, 0) -22.38%, rgba(255, 255, 255, 0.04) 70.38%)',
+        color: 'rgb(255, 255, 255)',
+        height: '75px',
+        radius: '20px',
+        blur: 'blur(42px)'
+      }, 'toolbar follows the pinned Vision DashboardNavbar');
+      assert.equal(await page.locator('.view.on .dock .console-tools .bok-povel').count(), 1);
+      assert.equal(await page.locator('.view.on .dock .console-capture').count(), 1);
+      assert.equal(await page.locator('.view.on .dock .console-actions').count(), 1);
+      assert.equal(await page.locator('.view.on .dock .appearance-select').count(), 1);
+      assert.equal(await page.locator('.view.on .dock .q-ucet-spoust').count(), 1);
       await zadniVelikostPisma(page, 'Přehled, ' + colorScheme);
       await page.waitForFunction(() => document.querySelector('.view.on .dock .console-toolbar'));
       const sklo = [];
@@ -969,7 +960,7 @@ function jePolopruhledne(c, klic) {
         assert.equal(accessibleDock.filter, 'none');
         if (preference.name === 'prefers-contrast') {
           assert.equal(new Set(accessibleDock.border).size, 1);
-          assert.match(accessibleDock.border[0], /^(?:rgb|color)\(/);
+          assert.match(accessibleDock.border[0], /^(?:rgba?|color)\(/);
         }
       }
       await dockMedia.send('Emulation.setEmulatedMedia', { features: [] });

@@ -106,6 +106,13 @@ body:is(.skin-den,.skin-noc).app .dock > :is(.zar,.dock-rule,.well-round) { disp
 body:is(.skin-den,.skin-noc).app .dock .bok { display: contents !important; }
 
 body:is(.skin-den,.skin-noc).app .dock .console-toolbar {
+  --vision-navbar-background: #030c1d;
+  --vision-navbar-gradient: linear-gradient(123.64deg, rgba(255, 255, 255, 0) -22.38%, rgba(255, 255, 255, 0.039) 70.38%);
+  --vision-navbar-ink: #ffffff;
+  --vision-navbar-muted: #a0aec0;
+  /* Vision #0075ff měl s bílou 4,21:1; tahle tmavší modrá drží laťku 4,5:1. */
+  --vision-navbar-primary: #0066cc;
+  --vision-navbar-shadow: inset 0 0 1px 1px rgba(255, 255, 255, 0.9), 0 20px 27px 0 rgba(0, 0, 0, 0.05);
   position: fixed;
   z-index: 1002;
   inset: 12px 24px auto calc(var(--ui-sidebar) + 24px);
@@ -120,17 +127,22 @@ body:is(.skin-den,.skin-noc).app .dock .console-toolbar {
   height: var(--ui-toolbar-height);
   max-height: var(--ui-toolbar-height);
   padding: 8px 14px 8px 18px;
-  border: 1px solid var(--ui-glass-edge);
-  border-radius: 18px;
-  color: var(--ui-ink);
-  background: var(--ui-panel);
+  border: 1px solid rgba(226, 232, 240, 0.3);
+  border-radius: 20px;
+  color: var(--vision-navbar-ink);
+  background-color: var(--vision-navbar-background);
+  background-image: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   pointer-events: auto;
 }
 
 body:is(.skin-den,.skin-noc).app.liquid .dock .console-toolbar {
-  background: var(--ui-glass);
-  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
-  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
+  background-image: var(--vision-navbar-gradient);
+  box-shadow: var(--vision-navbar-shadow) !important;
+  -webkit-backdrop-filter: blur(42px);
+  backdrop-filter: blur(42px);
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak {
@@ -138,7 +150,7 @@ body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak {
   align-items: center;
   min-width: 0;
   margin-inline-end: auto;
-  color: var(--ui-ink);
+  color: var(--vision-navbar-ink);
   text-decoration: none;
   font-size: 15px;
   font-weight: 650;
@@ -148,7 +160,7 @@ body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak {
 body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak small {
   display: block;
   margin-top: 3px;
-  color: var(--ui-ink-quiet);
+  color: var(--vision-navbar-muted);
   font-size: 11px;
   font-weight: 500;
 }
@@ -174,28 +186,36 @@ body:is(.skin-den,.skin-noc).app .dock .console-tools button {
   padding: 0 12px;
   border: 1px solid transparent;
   border-radius: 12px;
-  color: var(--ui-ink);
+  color: var(--vision-navbar-ink);
   background: transparent;
   font-size: 13px;
   font-weight: 600;
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-tools button:hover {
-  background: var(--ui-row-hover);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-tools .console-capture {
-  border-color: var(--ui-accent) !important;
-  color: var(--ui-accent-on) !important;
-  background: var(--ui-accent) !important;
+  border-color: var(--vision-navbar-primary) !important;
+  color: #ffffff !important;
+  background: var(--vision-navbar-primary) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-tools .console-capture:hover {
-  border-color: color-mix(in srgb, var(--ui-accent) 88%, var(--ui-ink)) !important;
-  color: var(--ui-accent-on) !important;
-  background: color-mix(in srgb, var(--ui-accent) 88%, var(--ui-ink)) !important;
+  border-color: #0052a3 !important;
+  color: #ffffff !important;
+  background: #0052a3 !important;
 }
 
+body:is(.skin-den,.skin-noc).app .dock .console-toolbar .console-tools :is(.q-btn.obrys,.console-actions) {
+  border-color: rgba(226, 232, 240, 0.3) !important;
+  color: var(--vision-navbar-ink) !important;
+  background: #1a1f37 !important;
+}
+body:is(.skin-den,.skin-noc).app .dock .console-toolbar .console-tools .nm {
+  color: var(--vision-navbar-ink);
+}
 body:is(.skin-den,.skin-noc).app .dock .console-tools svg {
   width: 18px;
   height: 18px;
@@ -207,19 +227,28 @@ body:is(.skin-den,.skin-noc).app .dock .console-tools svg {
 }
 
 body:is(.skin-den,.skin-noc).app .dock .appearance-control { margin: 0; }
-body:is(.skin-den,.skin-noc).app .dock .appearance-select {
+body:is(.skin-den,.skin-noc).app .view.on > .screen > .dock .console-toolbar .console-tools .appearance-control > .appearance-select[data-skin] {
   width: auto !important;
-  min-width: 94px;
-  padding: 0 28px 0 12px;
-  border: 1px solid var(--ui-surface-line) !important;
+  min-width: 94px !important;
+  padding: 0 28px 0 12px !important;
+  border: 1px solid rgba(226, 232, 240, 0.3) !important;
   border-radius: 12px !important;
-  color: var(--ui-ink) !important;
-  background: var(--ui-panel-raised) !important;
+  color: var(--vision-navbar-ink) !important;
+  color-scheme: dark;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #1a1f37 !important;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--vision-navbar-muted) 50%),
+    linear-gradient(135deg, var(--vision-navbar-muted) 50%, transparent 50%) !important;
+  background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50% !important;
+  background-repeat: no-repeat !important;
+  background-size: 4px 4px !important;
   font-size: 13px;
 }
 
 body:is(.skin-den,.skin-noc).app .dock .q-ucet { min-width: 0; }
-body:is(.skin-den,.skin-noc).app .dock .q-ucet-spoust {
+body:is(.skin-den,.skin-noc).app .view > .screen > .dock .console-toolbar .q-ucet-spoust.q-karta {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -227,12 +256,19 @@ body:is(.skin-den,.skin-noc).app .dock .q-ucet-spoust {
   padding: 4px 10px;
   border: 0;
   border-radius: 12px;
-  color: var(--ui-ink);
-  background: transparent;
+  color: var(--vision-navbar-ink) !important;
+  background: transparent !important;
   text-align: start;
 }
-body:is(.skin-den,.skin-noc).app .dock .q-ucet-spoust:hover { background: var(--ui-row-hover); }
-body:is(.skin-den,.skin-noc).app .dock .q-ucet-mail { color: var(--ui-ink-quiet); }
+body:is(.skin-den,.skin-noc).app .view > .screen > .dock .console-toolbar .q-ucet-spoust.q-karta:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+body:is(.skin-den,.skin-noc).app .dock .console-toolbar .q-ucet-mail { color: var(--vision-navbar-muted) !important; }
+body:is(.skin-den,.skin-noc).app .dock .console-toolbar .q-ucet-podobizna {
+  color: var(--vision-navbar-ink) !important;
+  background: #1a1f37 !important;
+  outline-color: rgba(226, 232, 240, 0.3) !important;
+}
 
 body:is(.skin-den,.skin-noc).app .dock .slots {
   --vision-sidenav-active: #1a1f37;
@@ -286,7 +322,7 @@ body:is(.skin-den,.skin-noc).app .dock .vision-breadcrumb {
   align-items: center;
   min-width: 0;
   margin-inline-end: auto;
-  color: var(--ui-ink);
+  color: var(--vision-navbar-ink);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.25;
@@ -372,7 +408,7 @@ body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] .nm {
     inset: calc(8px + env(safe-area-inset-top)) 10px auto 10px;
     min-height: 56px;
     padding: 6px 8px 6px 14px;
-    border-radius: 18px;
+    border-radius: 20px;
   }
   body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak { font-size: 14px; }
   body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak small,
@@ -706,7 +742,16 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
   body:is(.skin-den,.skin-noc).app .view .kresba.budik.linearni .plneni { animation: none !important; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  body:is(.skin-den,.skin-noc).app.liquid :is(.dock .console-toolbar,.dock .slots,.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
+  body:is(.skin-den,.skin-noc).app.liquid .dock .console-toolbar,
+  body:is(.skin-den,.skin-noc).app.liquid .dock .slots {
+    border-color: rgba(255, 255, 255, 0.75) !important;
+    background: #030c1d !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body:is(.skin-den,.skin-noc).app.liquid :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
     border-color: var(--ui-line);
     background: var(--ui-panel);
     box-shadow: none;
