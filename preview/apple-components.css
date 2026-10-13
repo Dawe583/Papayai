@@ -696,6 +696,21 @@ body:is(.skin-den,.skin-noc).app .view .s-zakazky .hero {
   color: #ffffff !important;
   border-radius: var(--ui-radius) !important;
 }
+
+body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
+  color: #ffffff !important;
+  background-color: #030c1d !important;
+  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
+  border: 0 !important;
+  border-radius: var(--ui-radius) !important;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
+    background-image: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  }
+}
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) {
   display: flex;
   align-items: center;

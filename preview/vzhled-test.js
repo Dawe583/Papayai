@@ -954,6 +954,15 @@ function jePolopruhledne(c, klic) {
           color: 'rgb(255, 255, 255)'
         }
       }, 'desktop nav labels, hit area, and icon boxes follow Vision Sidenav');
+      await page.evaluate(() => Etalon.app.jdi('soukromi'));
+      const privacyBanner = await page.locator('.view.on .s-soukromi .q-banner').evaluate(el => {
+        const style = getComputedStyle(el);
+        return { background: style.backgroundColor, radius: style.borderRadius, text: el.innerText };
+      });
+      assert.equal(privacyBanner.background, 'rgb(3, 12, 29)');
+      assert.equal(privacyBanner.radius, '20px');
+      assert.match(privacyBanner.text, /no analytics/i);
+      await page.evaluate(() => Etalon.app.jdi('prehled'));
       await page.evaluate(() => Etalon.app.jdi('zakazky'));
       const jobsHero = await page.locator('.view.on .s-zakazky .hero').evaluate(el => {
         const style = getComputedStyle(el);
