@@ -823,6 +823,64 @@ function jePolopruhledne(c, klic) {
       assert.match(sidenav.background,
         /linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)/,
         'desktop navigation uses the pinned Vision gradient');
+      const sidenavItems = await page.locator('.view.on .dock .slots').evaluate(nav => {
+        const title = getComputedStyle(nav.querySelector('.sidebar-group-title'));
+        const item = getComputedStyle(nav.querySelector('.bok-p[data-go="zakazky"]'));
+        const icon = getComputedStyle(nav.querySelector('.bok-p[data-go="zakazky"] svg'));
+        const activeIcon = getComputedStyle(nav.querySelector('.bok-p[aria-current="page"] svg'));
+        return {
+          title: {
+            size: title.fontSize,
+            weight: title.fontWeight,
+            transform: title.textTransform,
+            paddingLeft: title.paddingLeft,
+            margins: [title.marginTop, title.marginRight, title.marginBottom, title.marginLeft]
+          },
+          item: {
+            size: item.fontSize,
+            weight: item.fontWeight,
+            radius: item.borderRadius,
+            padding: [item.paddingTop, item.paddingRight, item.paddingBottom, item.paddingLeft],
+            margin: [item.marginTop, item.marginRight, item.marginBottom, item.marginLeft]
+          },
+          icon: {
+            size: [icon.width, icon.height],
+            radius: icon.borderRadius,
+            background: icon.backgroundColor,
+            color: icon.color
+          },
+          activeIcon: {
+            background: activeIcon.backgroundColor,
+            color: activeIcon.color
+          }
+        };
+      });
+      assert.deepEqual(sidenavItems, {
+        title: {
+          size: '12px',
+          weight: '700',
+          transform: 'uppercase',
+          paddingLeft: '24px',
+          margins: ['16px', '0px', '8px', '8px']
+        },
+        item: {
+          size: '14px',
+          weight: '400',
+          radius: '15px',
+          padding: ['10.8px', '12.8px', '10.8px', '16px'],
+          margin: ['0px', '16px', '0px', '16px']
+        },
+        icon: {
+          size: ['32px', '32px'],
+          radius: '12px',
+          background: 'rgb(26, 31, 55)',
+          color: 'rgb(58, 65, 111)'
+        },
+        activeIcon: {
+          background: 'rgb(0, 117, 255)',
+          color: 'rgb(255, 255, 255)'
+        }
+      }, 'desktop nav labels, hit area, and icon boxes follow Vision Sidenav');
       const aktivniNavigace = await page.locator('.view.on .dock .slots .bok-p[aria-current="page"]').first().evaluate(el => {
         const style = getComputedStyle(el);
         return {
