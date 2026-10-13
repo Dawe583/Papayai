@@ -692,6 +692,10 @@ body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .list {
 }
 
 
+body:is(.skin-den,.skin-noc).app .view .s-zakazky .hero {
+  color: #ffffff !important;
+  border-radius: var(--ui-radius) !important;
+}
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) {
   display: flex;
   align-items: center;

@@ -954,6 +954,14 @@ function jePolopruhledne(c, klic) {
           color: 'rgb(255, 255, 255)'
         }
       }, 'desktop nav labels, hit area, and icon boxes follow Vision Sidenav');
+      await page.evaluate(() => Etalon.app.jdi('zakazky'));
+      const jobsHero = await page.locator('.view.on .s-zakazky .hero').evaluate(el => {
+        const style = getComputedStyle(el);
+        return { color: style.color, radius: style.borderRadius };
+      });
+      assert.deepEqual(jobsHero, { color: 'rgb(255, 255, 255)', radius: '20px' },
+        'Jobs hero uses readable Vision typography and card radius');
+      await page.evaluate(() => Etalon.app.jdi('prehled'));
       const aktivniNavigace = await page.locator('.view.on .dock .slots .bok-p[aria-current="page"]').first().evaluate(el => {
         const style = getComputedStyle(el);
         return {
