@@ -793,6 +793,36 @@ function jePolopruhledne(c, klic) {
         Etalon.app.nastavRezimy();
         Etalon.app.jdi('prehled');
       });
+      const sidenav = await page.locator('.view.on .dock .slots').evaluate(el => {
+        const style = getComputedStyle(el);
+        return {
+          width: style.width,
+          left: style.left,
+          top: style.top,
+          bottom: style.bottom,
+          border: style.borderTopStyle,
+          background: style.backgroundImage,
+          blur: style.backdropFilter
+        };
+      });
+      assert.deepEqual({
+        width: sidenav.width,
+        left: sidenav.left,
+        top: sidenav.top,
+        bottom: sidenav.bottom,
+        border: sidenav.border,
+        blur: sidenav.blur
+      }, {
+        width: '250px',
+        left: '0px',
+        top: '0px',
+        bottom: '0px',
+        border: 'none',
+        blur: 'blur(120px)'
+      }, 'desktop navigation uses Vision Sidenav geometry and material');
+      assert.match(sidenav.background,
+        /linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)/,
+        'desktop navigation uses the pinned Vision gradient');
       const aktivniNavigace = await page.locator('.view.on .dock .slots .bok-p[aria-current="page"]').first().evaluate(el => {
         const style = getComputedStyle(el);
         return {

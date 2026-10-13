@@ -127,8 +127,7 @@ body:is(.skin-den,.skin-noc).app .dock .console-toolbar {
   pointer-events: auto;
 }
 
-body:is(.skin-den,.skin-noc).app.liquid .dock .console-toolbar,
-body:is(.skin-den,.skin-noc).app.liquid .dock .slots {
+body:is(.skin-den,.skin-noc).app.liquid .dock .console-toolbar {
   background: var(--ui-glass);
   -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
   backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
@@ -238,31 +237,37 @@ body:is(.skin-den,.skin-noc).app .dock .q-ucet-mail { color: var(--ui-ink-quiet)
 body:is(.skin-den,.skin-noc).app .dock .slots {
   --vision-sidenav-active: #1a1f37;
   --vision-sidenav-active-ink: #ffffff;
+  --vision-sidenav-text: #ffffff;
+  --vision-sidenav-gradient: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%);
   position: fixed;
   z-index: 1001;
-  inset: 12px auto 12px 12px;
+  inset: 0 auto 0 0;
   display: flex !important;
   flex-direction: column;
   align-items: stretch;
   gap: 15px;
-  width: calc(var(--ui-sidebar) - 24px);
+  width: var(--ui-sidebar);
   margin: 0;
   padding: 18px 12px;
   overflow-x: hidden;
   overflow-y: auto;
-  border: 1px solid var(--ui-glass-edge);
-  border-radius: 22px;
-  color: var(--ui-ink);
-  background: var(--ui-panel);
+  border: 0;
+  border-radius: 0;
+  color: var(--vision-sidenav-text);
+  background: var(--vision-sidenav-gradient);
+  background-color: #030c1d;
+  -webkit-backdrop-filter: blur(120px);
+  backdrop-filter: blur(120px);
+  box-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.05);
   pointer-events: auto;
   scrollbar-width: thin;
 }
 
 body:is(.skin-den,.skin-noc).app .dock .sidebar-group { width: 100%; }
-body:is(.skin-den,.skin-noc).app .dock .sidebar-group-title {
+body:is(.skin-den,.skin-noc).app .view.on .dock .sidebar-group-title {
   display: block;
   margin: 4px 10px 6px;
-  color: var(--ui-ink-muted);
+  color: var(--vision-sidenav-text);
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0;
@@ -281,14 +286,17 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p {
   padding: 0 10px;
   border: 1px solid transparent;
   border-radius: 11px;
-  color: var(--ui-ink-muted);
+  color: var(--vision-sidenav-text);
   background: transparent;
   text-align: start;
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 400;
 }
 body:is(.skin-den,.skin-noc).app .dock .slots .bok-p svg { width: 17px; height: 17px; flex: none; }
-body:is(.skin-den,.skin-noc).app .dock .slots .bok-p:hover { color: var(--ui-ink); background: var(--ui-row-hover); }
+body:is(.skin-den,.skin-noc).app .dock .slots .bok-p:hover {
+  color: var(--vision-sidenav-text);
+  background: transparent;
+}
 body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] {
   color: var(--vision-sidenav-active-ink) !important;
   background: var(--vision-sidenav-active) !important;
