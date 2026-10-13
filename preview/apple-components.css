@@ -550,10 +550,25 @@ body:is(.skin-den,.skin-noc).app .view .q-vypinac {
 }
 body:is(.skin-den,.skin-noc).app .view .q-vypinac[aria-checked="true"] { background: var(--ui-accent) !important; border-color: var(--ui-accent) !important; }
 
-body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled {
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data) {
   --vision-settings-ink: #ffffff;
   --vision-settings-muted: #a0aec0;
   --vision-settings-line: rgba(226, 232, 240, 0.3);
+  --vision-settings-input: #0f1535;
+  --vision-settings-primary: #0066cc;
+  --ui-ink: var(--vision-settings-ink);
+  --ui-ink-muted: #e2e8f0;
+  --ui-ink-quiet: var(--vision-settings-muted);
+  --ui-line: var(--vision-settings-line);
+  --ui-surface-line: var(--vision-settings-line);
+  --ui-panel: var(--vision-settings-input);
+  --ui-panel-raised: var(--vision-settings-input);
+  --ui-accent: var(--vision-settings-primary);
+  --ui-accent-ink: var(--vision-settings-muted);
+  --ui-accent-on: var(--vision-settings-ink);
+  --ui-danger: #fd5c70;
+  --ui-success: #35d28a;
+  --ui-warning: #ffb547;
   background-color: #030c1d !important;
   background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
   border: 0 !important;
@@ -561,31 +576,32 @@ body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled {
   color: var(--vision-settings-ink) !important;
 }
 
-body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled > .q-harmonika-hlava {
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data) > .q-harmonika-hlava {
   border: 0 !important;
   color: var(--vision-settings-ink) !important;
   background: transparent !important;
 }
 
-body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled .q-harmonika-hlava .nm {
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data) .q-harmonika-hlava .nm {
   color: var(--vision-settings-ink) !important;
 }
 
-body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled .q-harmonika-hlava svg {
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data) .q-harmonika-hlava svg {
   stroke: var(--vision-settings-muted);
 }
 
-body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled .q-harmonika-telo > .vnitrek {
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data) .q-harmonika-telo,
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data) .q-harmonika-telo > .vnitrek {
   color: var(--vision-settings-ink) !important;
   background: transparent !important;
 }
 
-body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled .list {
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data) .list {
   background: transparent !important;
   background-image: none !important;
 }
 
-body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled .row .k {
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data) .row .k {
   color: var(--vision-settings-ink) !important;
 }
 
@@ -603,6 +619,31 @@ body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled .q-vypinac {
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled .q-vypinac[aria-checked="true"] {
   border-color: #0075ff !important;
   background: #0075ff !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-data .q-pruh {
+  border: 1px solid var(--vision-settings-line);
+  background: var(--vision-settings-input) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-data .q-pruh > .dil {
+  background: var(--vision-settings-primary) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-data .q-pruh-hlava {
+  color: var(--vision-settings-muted) !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-data .q-pruh-hlava .hodnota {
+  color: var(--vision-settings-ink) !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-data .q-alert.varovani {
+  border-inline-start: 4px solid var(--ui-warning) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) {
@@ -806,7 +847,7 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled {
+  body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data) {
     background-image: none !important;
     border: 1px solid rgba(255, 255, 255, 0.75) !important;
   }
