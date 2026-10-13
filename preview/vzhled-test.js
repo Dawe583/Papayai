@@ -894,6 +894,22 @@ function jePolopruhledne(c, klic) {
         color: 'rgb(255, 255, 255)',
         label: 'rgb(255, 255, 255)'
       }, 'aktivní navigace odpovídá barvám Vision UI');
+      const sidebarBrand = page.locator('.view.on .dock .slots .vision-sidenav-brand');
+      assert.equal(await sidebarBrand.count(), 1, 'desktop Sidenav exposes one brand link');
+      assert.equal(
+        (await sidebarBrand.innerText()).trim(),
+        await page.evaluate(() => window.Etalon.jmeno),
+        'Sidenav displays Papayai identity from the app'
+      );
+      assert.equal(await sidebarBrand.getAttribute('href'), '#prehled');
+      assert.equal(await page.locator('.view.on .dock .console-toolbar .bok-znak').count(), 0);
+      assert.equal(
+        (await page.locator('.view.on .dock .console-toolbar .vision-breadcrumb').innerText()).trim(),
+        'Overview'
+      );
+      await page.evaluate(() => Etalon.app.jdi('zakazky'));
+      await page.locator('.view.on .dock .slots .vision-sidenav-brand').click();
+      await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'prehled');
       await zadniVelikostPisma(page, 'Přehled, ' + colorScheme);
       await page.waitForFunction(() => document.querySelector('.view.on .dock .console-toolbar'));
       const sklo = [];

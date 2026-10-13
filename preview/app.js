@@ -346,12 +346,14 @@ window.Etalon = window.Etalon || {};
         }).join('') + '</div></section>';
     }
     var morePrvni = pohledId === 'nabidka' || !maDosed;
-    var html = '<section class="sidebar-group sidebar-workspace" aria-label="Workspace">' +
+    var html = '<a class="vision-sidenav-brand" href="#prehled" data-go="prehled">' +
+      esc(window.Etalon.jmeno || 'Papayai') + '</a>' +
+      '<section class="sidebar-group sidebar-workspace" aria-label="Workspace">' +
       '<div class="sidebar-group-items">' +
       moreZnacka(pohledId === 'nabidka', true, morePrvni) +
       '</div></section>' + SIDEBAR_GROUPS.map(function (g) {
-      return skupina(g.id, g.label, g.routes);
-    }).join('');
+        return skupina(g.id, g.label, g.routes);
+      }).join('');
     var zbytek = zapnute.filter(function (m) { return !pouzite[m.kam]; }).map(function (m, i) {
       var prvni = prvniZastavka && i === 0;
       if (prvni) prvniZastavka = false;
@@ -548,15 +550,9 @@ window.Etalon = window.Etalon || {};
         novy =
           '<i class="dock-rule"></i>' +
           '<div class="bok">' +
-          // BEZ JMENA APLIKACE V DOSTUPNEM JMENE. D56 zlikvidovalo značku
-          // z rozhraní a s ní i predmet, ktery ji sem vracel: aria-label
-          // "Papayai overview" (oldsi retezec je v
-          // docs/apple-plans/06-components.md:748 jako nevyhovujici
-          // polozka, Apple toolbars "Don't title windows with your app
-          // name"). Jmeno tedy nese viditelny text, jmeno prostoru a
-          // podtitulek, stejne jako jinde v boku.
-          '<div class="console-toolbar"><a class="bok-znak lbl" href="#prehled" data-go="prehled"><span>' + (window.Etalon.jmeno || 'Etalon') + '<small>Personal workspace</small></span></a>' +
-          '<div class="console-tools">' + radekPovelu() +
+          '<div class="console-toolbar"><nav class="vision-breadcrumb" aria-label="Current page">' +
+          '<span aria-current="page">' + esc(pohled && (pohled.dataset.nazev || pohledId) || 'Overview') + '</span>' +
+          '</nav><div class="console-tools">' + radekPovelu() +
           '<button type="button" class="q-btn console-capture" data-go="zapis" aria-label="Capture a note">' +
           '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
           '<span>Capture</span></button>' +
