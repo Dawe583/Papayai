@@ -236,6 +236,8 @@ body:is(.skin-den,.skin-noc).app .dock .q-ucet-spoust:hover { background: var(--
 body:is(.skin-den,.skin-noc).app .dock .q-ucet-mail { color: var(--ui-ink-quiet); }
 
 body:is(.skin-den,.skin-noc).app .dock .slots {
+  --vision-sidenav-active: #1a1f37;
+  --vision-sidenav-active-ink: #ffffff;
   position: fixed;
   z-index: 1001;
   inset: 12px auto 12px 12px;
@@ -287,10 +289,13 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p {
 }
 body:is(.skin-den,.skin-noc).app .dock .slots .bok-p svg { width: 17px; height: 17px; flex: none; }
 body:is(.skin-den,.skin-noc).app .dock .slots .bok-p:hover { color: var(--ui-ink); background: var(--ui-row-hover); }
-body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
-  color: var(--ui-accent-ink);
-  background: var(--ui-selected);
-  font-weight: 650;
+body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] {
+  color: var(--vision-sidenav-active-ink) !important;
+  background: var(--vision-sidenav-active) !important;
+  font-weight: 500;
+}
+body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] .nm {
+  color: var(--vision-sidenav-active-ink) !important;
 }
 
 /* Phone navigation keeps four destinations and makes Menu a labeled action. */
@@ -370,10 +375,6 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
     pointer-events: auto;
   }
   body:is(.skin-den,.skin-noc).app .dock .slots .bok-p svg { width: 18px; height: 18px; }
-  body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
-    color: var(--ui-accent-ink);
-    background: var(--ui-selected);
-  }
   body:is(.skin-den,.skin-noc).app .dock .slots .hole { display: none; }
   body:is(.skin-den,.skin-noc).app .dock .slots .bok-p { min-width: 0; }
 }

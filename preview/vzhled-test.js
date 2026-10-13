@@ -793,12 +793,40 @@ function jePolopruhledne(c, klic) {
         Etalon.app.nastavRezimy();
         Etalon.app.jdi('prehled');
       });
+      const aktivniNavigace = await page.locator('.view.on .dock .slots .bok-p[aria-current="page"]').first().evaluate(el => {
+        const style = getComputedStyle(el);
+        return {
+          background: style.backgroundColor,
+          color: style.color,
+          label: getComputedStyle(el.querySelector('.nm')).color
+        };
+      });
+      assert.deepEqual(aktivniNavigace, {
+        background: 'rgb(26, 31, 55)',
+        color: 'rgb(255, 255, 255)',
+        label: 'rgb(255, 255, 255)'
+      }, 'aktivní navigace odpovídá barvám Vision UI');
       await zadniVelikostPisma(page, 'Přehled, ' + colorScheme);
       await page.waitForFunction(() => document.querySelector('.view.on .dock .console-toolbar'));
       const sklo = [];
       for (const sirka of [{ w: 402, h: 874, kde: 'na telefonu' }, { w: 1400, h: 900, kde: 'na stole' }]) {
         await page.setViewportSize({ width: sirka.w, height: sirka.h });
         await page.waitForTimeout(400);
+        if (sirka.w < 900) {
+          const mobilniNavigace = await page.locator('.view.on .dock .slots .slot[aria-current="page"]').first().evaluate(el => {
+            const style = getComputedStyle(el);
+            return {
+              background: style.backgroundColor,
+              color: style.color,
+              label: getComputedStyle(el.querySelector('.nm')).color
+            };
+          });
+          assert.deepEqual(mobilniNavigace, {
+            background: 'rgb(26, 31, 55)',
+            color: 'rgb(255, 255, 255)',
+            label: 'rgb(255, 255, 255)'
+          }, 'aktivní navigace na telefonu odpovídá barvám Vision UI');
+        }
         const popisky = 'Lišta ' + sirka.kde + ', ' + colorScheme;
         /* Mobilní lišta je v samostatné bezpečné oblasti pod obsahem;
            všechny čtyři popisky proto mohou ležet nad stejným pozadím.
