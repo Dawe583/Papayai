@@ -682,6 +682,28 @@ function jePolopruhledne(c, klic) {
       assert.equal(dataSurface.radius, '20px');
       assert.match(dataSurface.empty, /Nothing to back up yet/);
       assert.match(dataSurface.backupStatus, /The database holds your work/);
+      const deviceCard = page.locator('.view.on .s-nastaveni #nast-pristroj');
+      if (!await deviceCard.evaluate(el => el.classList.contains('ven'))) {
+        await page.locator('#nast-pristroj > .q-harmonika-hlava').click();
+      }
+      const deviceSurface = await deviceCard.evaluate(el => {
+        const style = getComputedStyle(el);
+        return {
+          background: style.backgroundColor,
+          image: style.backgroundImage,
+          color: style.color,
+          radius: style.borderRadius,
+          accountMenu: el.querySelector('[data-otevre="#nast-ucet-nabidka"]') !== null,
+          identity: el.querySelector('[data-p="ucetMail"]')?.textContent || ''
+        };
+      });
+      assert.equal(deviceSurface.background, 'rgb(3, 12, 29)');
+      assert.match(deviceSurface.image,
+        /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
+      assert.equal(deviceSurface.color, 'rgb(255, 255, 255)');
+      assert.equal(deviceSurface.radius, '20px');
+      assert.equal(deviceSurface.accountMenu, true);
+      assert.match(deviceSurface.identity, /the account has no address|@/i);
       // Staré plochy=false bez hodnoty liquid znamená původní sklo;
       // explicitní uložená volba liquid má před historickou třídou přednost.
       for (const flat of [false, true]) {
