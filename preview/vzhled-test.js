@@ -955,11 +955,14 @@ function jePolopruhledne(c, klic) {
         }
       }, 'desktop nav labels, hit area, and icon boxes follow Vision Sidenav');
       await page.evaluate(() => Etalon.app.jdi('dokumenty'));
+      await page.evaluate(() => Etalon.app.jdi('dokumenty'));
       const documentCard = await page.locator('.view.on .s-dokumenty .neu-card-well').evaluate(el => {
         const style = getComputedStyle(el);
-        return { background: style.backgroundColor, radius: style.borderRadius, copy: el.innerText };
+        return { background: style.backgroundColor, image: style.backgroundImage, radius: style.borderRadius, copy: el.innerText };
       });
       assert.equal(documentCard.background, 'rgb(15, 21, 53)');
+      assert.match(documentCard.image,
+        /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(documentCard.radius, '20px');
       assert.match(documentCard.copy, /Checklist lives on each job/);
       await page.evaluate(() => Etalon.app.jdi('soukromi'));

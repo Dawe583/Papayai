@@ -714,9 +714,15 @@ body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
 body:is(.skin-den,.skin-noc).app .view .s-dokumenty .neu-card-well {
   color: #ffffff !important;
   background-color: #0f1535 !important;
-  background-image: none !important;
+  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
   border-color: rgba(226, 232, 240, 0.3) !important;
   border-radius: var(--ui-radius) !important;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body:is(.skin-den,.skin-noc).app .view .s-dokumenty .neu-card-well {
+    background-image: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  }
 }
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) {
   display: flex;
