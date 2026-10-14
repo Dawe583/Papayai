@@ -1,0 +1,65 @@
+html.papayai-vision-active {
+  height: auto !important;
+  min-height: 100%;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+body.app.papayai-vision-active {
+  position: relative !important;
+  inset: auto !important;
+  height: auto !important;
+  min-height: 100vh;
+  overflow: visible !important;
+  background: #030c1d !important;
+}
+
+body.app.papayai-vision-active .view {
+  display: none !important;
+}
+
+body.app.papayai-vision-active #papayai-vision-shell-root {
+  display: block;
+  min-height: 100vh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: #030c1d;
+}
+
+#papayai-vision-shell-root .papayai-vision-app {
+  min-height: 100vh;
+  color: #fff;
+  background: #030c1d;
+}
+
+#papayai-vision-shell-root .papayai-nav-link {
+  text-align: left;
+  text-decoration: none;
+}
+
+#papayai-vision-shell-root .papayai-nav-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Namereno 4,04:1 u popisku "Promises" pri sirce 402 px; zesili se jen vypln mobilniho Drawer. */
+@media (max-width: 1199.98px) {
+  body.app.papayai-vision-active .MuiDrawer-paper {
+    background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.98) 19.41%, rgba(10, 14, 35, 0.94) 76.65%) !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body.app.papayai-vision-active .MuiDrawer-paper {
+    transition: none !important;
+    background-color: #030c1d !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  body.app.papayai-vision-active .MuiDrawer-paper {
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  }
+}

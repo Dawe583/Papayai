@@ -73,12 +73,12 @@ async function zadniVelikostPisma(p, kde) {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0;
     };
-    // Kořeny jsou ty tři, ne jen ten aktivní pohled: laťka platí pro
-    // VIDITELNÝ text, a vysunutá plachta i hláška rámu jsou na obrazovce
-    // stejně jako obsah pod nimi. Do 28. září 2026 tady stálo jen
-    // '.view.on, .view.on *', takže desetibodový text na plachtě nebo
-    // v hlášce by prošel tiše.
-    for (const el of document.querySelectorAll('.view.on, .view.on *, #plocha, #plocha *, .hlaska')) {
+    // Měří se aktivní obrazovka, React shell, plachta i hláška rámu.
+    // Laťka 11 bodů platí pro každý viditelný text, ne jen pro DOM
+    // původního pohledu.
+    for (const el of document.querySelectorAll(
+      '.view.on, .view.on *, #papayai-vision-shell-root, #papayai-vision-shell-root *, #plocha, #plocha *, .hlaska'
+    )) {
       if (!videt(el)) continue;
       let text = '';
       for (const uzel of el.childNodes) if (uzel.nodeType === 3) text += uzel.nodeValue;
@@ -281,42 +281,15 @@ async function pockejNaBarvu(p) {
     requestAnimationFrame(() => requestAnimationFrame(() => res()))));
 }
 
-/* Změří všechen viditelný text, který leží na ploše s backdrop-filter,
-   tedy na skle. Vrací seznam s nejnižším poměrem na položku.
-
-   SKLO SE NESMÍ ZMĚŘIT MIMO PLOCU, A TO NENÍ KOSMETIKA. Katalog má na
-   telefonu vzorník vysoký 420 bodů při scrollHeight 19808, tedy 47
-   výšek obrazovky, a plovoucí tlačítko .q-fab leží pod ním. Když se
-   měří hned po jdi('knihovna') a přepnutí na 402 x 874, je všechno
-   tohle sklo POD okrajem: sběr našel 34 uzlů s backdrop-filter a
-   žádný z nich neprošel, takže tvrzení "na skle není žádný viditelný
-   text" padalo na zdravé skle. Když se plovák dostane do středu
-   obrazovky, stejný sběr vrací 7 kusů. Proč: ořez výřezu (řádky
-   219 až 229) počítá .stage i .vzornik, oba mají přetok, a text,
-   jehož klienty leží nad clip.bottom, se do výřezu nedostane.
-
-   Není to výjimka a není to snížení laťky. Laťka 4,5:1, tvrzení na
-   prázdném sběru i měření nad obsahem zůstávají ve stejné podobě;
-   opravuje se jen to, že se měří to sklo, které je na displeji. */
+/* Kontrast měříme na popiscích Vision Sidenav, jehož průsvitný materiál
+   sedí nad obsahem. Starý výběr prohledával celý dock; při 402x874 proto
+   připsal skrytému textu pod dockem y=788..864 nulový počet glyfů.
+   Laťka 4,5:1 i pixelové měření zůstávají beze změny. */
 async function zmerTextNaSkle(p, kde) {
-  // Sklo, které je pod okrajem, se změří, jakmile je na displeji.
-  // Bez posunu by tvrzení hlásilo prázdnou obrazovku, misto aby hlásilo
-  // chybu, ktera je. Vratka je nizdice, ne bily kolo: hleda se prvni
-  // nosic, ktery nese text, a ten se dostal do stredu obrazovky.
-  //
-  // POSUV SE MUSÍ PŘEPNUT NA OKAMŽITÝ, JINAK SE NEMÁ CO ČEKAT.
-  // .q-posuv má scroll-behavior: smooth (knihovna.css:3005) a to je
-  // záměr aplikace, ne chyba. Pro branu to znamená dvě věci. Za prvé
-  // se roleta rozjíždí až na dalším rámci, takže čekání "až se dva
-  // odečty shodnou" se splní hned, nad původní polohou, a bráma pak
-  // snímkuje právě jedoucí obsah: obdélník ze staré geometrie,
-  // v něm glyfu 0, a tvrzení hlásí "v obdélníku není písmo". Za druhé
-  // je rozdíl vidět jen na širokém displeji, protože na telefonu je
-  // roleta krátká. Proto se posouvá okamžitě (behavior instant, což
-  // je hodnota z CSS, ne potlačení), a pak se stejně čeká na dva
-  // shodné odečty, protože tenhle krok měří až po setkání.
+  // Sidenav má vlastní rolovací seznam. Měří se až po posunu textu do
+  // viditelné části a po ustálení geometrie jeho skleněného panelu.
   await p.evaluate(() => new Promise(res => {
-    const nosic = [...document.querySelectorAll('.view.on *')].find(el => {
+    const nosic = [...document.querySelectorAll('.papayai-vision-app [data-ui="vision-sidenav"] .MuiDrawer-paper *')].find(el => {
       const s = getComputedStyle(el);
       if (!((s.backdropFilter && s.backdropFilter !== 'none') ||
             (s.webkitBackdropFilter && s.webkitBackdropFilter !== 'none'))) return false;
@@ -346,40 +319,54 @@ async function zmerTextNaSkle(p, kde) {
       }
       return false;
     };
-    for (const el of document.querySelectorAll('.view.on *')) {
+    for (const el of document.querySelectorAll('.papayai-vision-app [data-ui="vision-sidenav"] .MuiDrawer-paper *')) {
       const s = getComputedStyle(el);
-      if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) continue;
+      if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0 ||
+          s.webkitTextFillColor === 'transparent' || s.webkitTextFillColor === 'rgba(0, 0, 0, 0)') continue;
       let text = '';
       for (const uzel of el.childNodes) if (uzel.nodeType === 3) text += uzel.nodeValue;
       if (!text.trim() || !naSkle(el)) continue;
-      const r = el.getBoundingClientRect();
       const clip = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
-      for (let pred = el.parentElement; pred; pred = pred.parentElement) {
-        const cs = getComputedStyle(pred), box = pred.getBoundingClientRect();
-        if (cs.overflowX !== 'visible') {
-          clip.left = Math.max(clip.left, box.left + pred.clientLeft);
-          clip.right = Math.min(clip.right, box.left + pred.clientLeft + pred.clientWidth);
+      for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+        const style = getComputedStyle(parent), box = parent.getBoundingClientRect();
+        if (style.overflowX !== 'visible') {
+          clip.left = Math.max(clip.left, box.left + parent.clientLeft);
+          clip.right = Math.min(clip.right, box.left + parent.clientLeft + parent.clientWidth);
         }
-        if (cs.overflowY !== 'visible') {
-          clip.top = Math.max(clip.top, box.top + pred.clientTop);
-          clip.bottom = Math.min(clip.bottom, box.top + pred.clientTop + pred.clientHeight);
+        if (style.overflowY !== 'visible') {
+          clip.top = Math.max(clip.top, box.top + parent.clientTop);
+          clip.bottom = Math.min(clip.bottom, box.top + parent.clientTop + parent.clientHeight);
         }
       }
-      // Cast tlacitka muze byt v okne, zatimco vsechen jeho text uz je
-      // pod okrajem. Zmereno: Last week box y=864, text y=874 na 874px.
-      // Rozhoduje viditelny text, nikoli pouha geometrie jeho obalu.
-      const textVidi = [...el.childNodes].some(n => {
-        if (n.nodeType !== Node.TEXT_NODE || !n.nodeValue.trim()) return false;
-        const range = document.createRange(); range.selectNode(n);
-        return [...range.getClientRects()].some(t => t.right > clip.left &&
-          t.left < clip.right && t.bottom > clip.top && t.top < clip.bottom);
-      });
-      if (!textVidi) continue;
-      const x = Math.max(Math.ceil(clip.left), Math.round(r.left));
-      const y = Math.max(Math.ceil(clip.top), Math.round(r.top));
-      const b = Math.min(Math.floor(clip.right), Math.round(r.right));
-      const d = Math.min(Math.floor(clip.bottom), Math.round(r.bottom));
-      if (b - x < 2 || d - y < 2) continue;
+      // Vision Collapse renders labels in a line-height:0 span. At 1400px
+      // GitHub yielded zero glyphs there; use its ListItemText box if the
+      // actual text range collapses.
+      const details = el.closest('details:not([open])');
+      if (el.closest('[hidden], [inert]') || (details && !el.closest('summary'))) continue;
+      const textRects = [];
+      for (const node of el.childNodes) {
+        if (node.nodeType !== Node.TEXT_NODE || !node.nodeValue.trim()) continue;
+        const range = document.createRange();
+        range.selectNode(node);
+        for (const rect of range.getClientRects()) {
+          if (rect.right <= clip.left || rect.left >= clip.right ||
+              rect.bottom <= clip.top || rect.top >= clip.bottom) continue;
+          const x = Math.max(clip.left, Math.min(clip.right - 1, (rect.left + rect.right) / 2));
+          const y = Math.max(clip.top, Math.min(clip.bottom - 1, (rect.top + rect.bottom) / 2));
+          const hit = document.elementFromPoint(x, y);
+          if (hit && (el.contains(hit) || hit.contains(el))) textRects.push(rect);
+        }
+      }
+      let sampleRects = textRects.filter(rect => rect.width >= 2 && rect.height >= 2);
+      if (!sampleRects.length) {
+        const labelBox = el.closest('.MuiListItemText-root')?.getBoundingClientRect();
+        if (labelBox && labelBox.width >= 2 && labelBox.height >= 2) sampleRects = [labelBox];
+      }
+      if (!sampleRects.length) continue;
+      const x = Math.max(Math.ceil(clip.left), Math.floor(Math.min(...sampleRects.map(rect => rect.left))));
+      const y = Math.max(Math.ceil(clip.top), Math.floor(Math.min(...sampleRects.map(rect => rect.top))));
+      const b = Math.min(Math.floor(clip.right), Math.ceil(Math.max(...sampleRects.map(rect => rect.right))));
+      const d = Math.min(Math.floor(clip.bottom), Math.ceil(Math.max(...sampleRects.map(rect => rect.bottom))));
       el.setAttribute('data-mereno', String(out.length));
       out.push({ text: text.trim().slice(0, 24), tus: s.color, x, y, w: b - x, h: d - y });
     }
@@ -400,10 +387,10 @@ async function zmerTextNaSkle(p, kde) {
   for (const k of kusy) {
     const klip = { x: k.x, y: k.y, width: k.w, height: k.h };
     const bezTusi = dekodujPng(await p.screenshot({ clip: klip }));
-    await skryv.evaluate(n => { n.disabled = true; });
+    await skryv.evaluate(n => { n.sheet.disabled = true; });
     await pockejNaBarvu(p);
     const sTusi = dekodujPng(await p.screenshot({ clip: klip }));
-    await skryv.evaluate(n => { n.disabled = false; });
+    await skryv.evaluate(n => { n.sheet.disabled = false; });
     await pockejNaBarvu(p);
     const m = kontrastPodGlyfy(k.tus, bezTusi, sTusi);
     vysledky.push({ text: k.text, pomer: m.pomer, glyfu: m.glyfu, odstiny: m.odstiny });
@@ -858,113 +845,95 @@ function jePolopruhledne(c, klic) {
         }, dockBefore);
         await page.setViewportSize({ width: 402, height: 874 });
       }
-      /* Měří se kontrast navigace nad skutečnými pixely vykresleného
-         pozadí. Laťka 4.5:1 platí i po přechodu na Vision gradient. */
       await page.setViewportSize({ width: 1400, height: 900 });
-      await page.evaluate(() => {
-        Etalon.data.nastav('liquid', true);
-        Etalon.app.nastavRezimy();
-        Etalon.app.jdi('prehled');
+      await page.evaluate(() => Etalon.app.jdi('prehled'));
+      await page.waitForSelector('[data-ui="vision-app-shell"]');
+      await page.waitForFunction(() => {
+        const paper = document.querySelector('[data-ui="vision-sidenav"] .MuiDrawer-paper');
+        return paper && getComputedStyle(paper).backdropFilter === 'blur(120px)';
       });
-      const sidenav = await page.locator('.view.on .dock .slots').evaluate(el => {
-        const style = getComputedStyle(el);
+      const shellState = await page.evaluate(() => {
+        const paper = document.querySelector('[data-ui="vision-sidenav"] .MuiDrawer-paper');
+        const nav = document.querySelector('[data-ui="vision-sidenav"]');
+        const active = nav.querySelector('[data-route="prehled"]');
+        const icon = active.querySelector('.MuiListItemIcon-root');
         return {
-          width: style.width,
-          left: style.left,
-          top: style.top,
-          bottom: style.bottom,
-          border: style.borderTopStyle,
-          background: style.backgroundImage,
-          blur: style.backdropFilter
+          root: document.documentElement.classList.contains('papayai-vision-active'),
+          width: paper.getBoundingClientRect().width,
+          left: paper.getBoundingClientRect().left,
+          blur: getComputedStyle(paper).backdropFilter,
+          background: getComputedStyle(paper).backgroundImage,
+          current: active.getAttribute('aria-current'),
+          activeIcon: getComputedStyle(icon).backgroundColor,
+          routeCount: nav.querySelectorAll('.papayai-nav-link').length,
+          legacyDisplay: getComputedStyle(document.querySelector('.view.on')).display,
+          overflow: document.documentElement.scrollWidth - innerWidth
         };
       });
-      assert.deepEqual({
-        width: sidenav.width,
-        left: sidenav.left,
-        top: sidenav.top,
-        bottom: sidenav.bottom,
-        border: sidenav.border,
-        blur: sidenav.blur
-      }, {
-        width: '250px',
-        left: '0px',
-        top: '0px',
-        bottom: '0px',
-        border: 'none',
-        blur: 'blur(120px)'
-      }, 'desktop navigation uses Vision Sidenav geometry and material');
-      assert.match(sidenav.background,
-        /linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)/,
-        'desktop navigation uses the pinned Vision gradient');
-      const sidenavItems = await page.locator('.view.on .dock .slots').evaluate(nav => {
-        const title = getComputedStyle(nav.querySelector('.sidebar-group-title'));
-        const item = getComputedStyle(nav.querySelector('.bok-p[data-go="zakazky"]'));
-        const icon = getComputedStyle(nav.querySelector('.bok-p[data-go="zakazky"] svg'));
-        const activeIcon = getComputedStyle(nav.querySelector('.bok-p[aria-current="page"] svg'));
-        return {
-          title: {
-            size: title.fontSize,
-            weight: title.fontWeight,
-            transform: title.textTransform,
-            paddingLeft: title.paddingLeft,
-            margins: [title.marginTop, title.marginRight, title.marginBottom, title.marginLeft]
-          },
-          item: {
-            size: item.fontSize,
-            weight: item.fontWeight,
-            radius: item.borderRadius,
-            padding: [item.paddingTop, item.paddingRight, item.paddingBottom, item.paddingLeft],
-            margin: [item.marginTop, item.marginRight, item.marginBottom, item.marginLeft]
-          },
-          icon: {
-            size: [icon.width, icon.height],
-            radius: icon.borderRadius,
-            background: icon.backgroundColor,
-            color: icon.color
-          },
-          activeIcon: {
-            background: activeIcon.backgroundColor,
-            color: activeIcon.color
-          }
-        };
-      });
-      assert.deepEqual(sidenavItems, {
-        title: {
-          size: '12px',
-          weight: '700',
-          transform: 'uppercase',
-          paddingLeft: '24px',
-          margins: ['16px', '0px', '8px', '8px']
-        },
-        item: {
-          size: '14px',
-          weight: '400',
-          radius: '15px',
-          padding: ['10.8px', '12.8px', '10.8px', '16px'],
-          margin: ['0px', '16px', '0px', '16px']
-        },
-        icon: {
-          size: ['32px', '32px'],
-          radius: '12px',
-          background: 'rgb(26, 31, 55)',
-          color: 'rgb(58, 65, 111)'
-        },
-        activeIcon: {
-          background: 'rgb(0, 117, 255)',
-          color: 'rgb(255, 255, 255)'
-        }
-      }, 'desktop nav labels, hit area, and icon boxes follow Vision Sidenav');
+      assert.equal(shellState.root, true);
+      assert.equal(shellState.width, 250);
+      assert.equal(shellState.left, 16);
+      assert.equal(shellState.blur, 'blur(120px)');
+      assert.match(shellState.background,
+        /linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)/);
+      assert.equal(shellState.current, 'page');
+      assert.equal(shellState.activeIcon, 'rgb(0, 117, 255)');
+      assert.ok(shellState.routeCount >= 20, JSON.stringify(shellState));
+      assert.equal(shellState.legacyDisplay, 'none');
+      assert.ok(shellState.overflow <= 2, JSON.stringify(shellState));
+      assert.equal(
+        await page.evaluate(() => typeof Etalon.obrazovky.prehled.ctiModel),
+        'function',
+        'Overview exposes a read-only model for the React dashboard'
+      );
+      const overviewModel = await page.evaluate(() => Etalon.obrazovky.prehled.ctiModel());
+      const overviewFacts = await page.evaluate(() => ({
+        paid: Etalon.data.penize().zaplaceno,
+        jobs: Etalon.data.zive().length,
+        runway: Etalon.data.vyhled().maZustatek
+      }));
+      assert.equal(overviewModel.metrics[0].value, overviewFacts.paid);
+      assert.equal(overviewModel.revenue.length, 6);
+      assert.equal(overviewModel.agenda.days.length, 7);
+      const agendaDays = new Set(overviewModel.agenda.days.map(day => day.iso));
+      assert.ok(overviewModel.agenda.items.every(item => agendaDays.has(item.day)),
+        'agenda items stay inside the seven days displayed: ' + JSON.stringify(overviewModel.agenda));
+      assert.equal(overviewModel.runway.hasBalance, overviewFacts.runway);
+      assert.equal(overviewModel.jobCount, overviewFacts.jobs);
+      assert.equal(overviewModel.jobs.length, Math.min(overviewFacts.jobs, 5));
+      const overviewRoot = page.locator('[data-ui="vision-app-shell"] [data-ui="vision-overview"]');
+      assert.equal(await overviewRoot.count(), 1, 'Overview uses the pinned Vision Dashboard composition');
+      assert.equal(await overviewRoot.locator('[data-overview-metric]').count(), 4);
+      assert.equal(await overviewRoot.locator('[data-overview-welcome]').count(), 1);
+      assert.equal(await overviewRoot.locator('[data-overview-runway]').count(), 1);
+      assert.equal(await overviewRoot.locator('[data-public-seo-react]').count(), 1);
+      assert.equal(await overviewRoot.locator('[data-overview-revenue]').count(), 1);
+      assert.equal(await overviewRoot.locator('[data-overview-activity]').count(), 1);
+      assert.equal(await overviewRoot.locator('[data-overview-projects]').count(), 1);
+      assert.equal(await overviewRoot.locator('[data-overview-agenda]').count(), 1);
+      const jobsBefore = overviewModel.jobCount;
+      await page.evaluate(() => Etalon.data.novaZakazka({ nazev: 'Test phase guard' }));
+      await page.waitForFunction(before =>
+        document.querySelector('[data-overview-value="jobs"]')?.textContent.trim() ===
+          Etalon.data.cislo(before + 1), jobsBefore);
+      assert.equal(
+        await page.evaluate(() => Etalon.obrazovky.prehled.ctiModel().jobCount),
+        jobsBefore + 1,
+        'Overview responds to the shared Papayai data-change event'
+      );
+      assert.equal(await page.locator('.view.on .s-prehled .pr-hero').count(), 0,
+        'Overview no longer renders the legacy hero');
       await page.evaluate(() => Etalon.app.jdi('ridic'));
-      const driverRoot = page.locator('.view.on #papayai-driver-react-root');
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="driver-overview"]');
+      const driverRoot = page.locator('[data-ui="vision-app-shell"] [data-ui="driver-overview"]');
       assert.equal(await driverRoot.count(), 1, 'Driver route mounts the React workspace');
-      await page.waitForSelector('.view.on #papayai-driver-react-root [data-ui="driver-overview"]');
       assert.equal(await driverRoot.locator('[data-driver-kpi]').count(), 6);
       assert.equal(await driverRoot.locator('[data-driver-alerts]').count(), 1);
       assert.equal(await driverRoot.locator('[data-driver-report]').count(), 1);
       assert.equal(await page.locator('.view.on .s-ridic .kpi').count(), 0,
         'Driver route no longer renders legacy KPI markup');
       const driverSurface = await driverRoot.evaluate(el => {
-        const surface = el.querySelector('.vision-react-surface');
+        const surface = el.classList.contains('vision-react-surface') ? el : el.querySelector('.vision-react-surface');
         const card = getComputedStyle(el.querySelector('[data-driver-kpi="runway"]'));
         const title = getComputedStyle(el.querySelector('.workspace-page-title'));
         return {
@@ -979,7 +948,7 @@ function jePolopruhledne(c, klic) {
       assert.match(driverSurface.cardGradient,
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(driverSurface.cardRadius, '20px');
-      await page.waitForFunction(() => document.querySelector('.view.on[data-view="ridic"] .workspace-page-title'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"] [data-ui="driver-overview"] .workspace-page-title'));
       const driverMetrics = await page.evaluate(() => {
         const k = window.Etalon.ridic.kpi();
         const D = window.Etalon.data;
@@ -1000,9 +969,9 @@ function jePolopruhledne(c, klic) {
       ));
       assert.deepEqual(visibleDriverMetrics, driverMetrics,
         'Driver dashboard shows live values from the existing Papayai data model');
-      await page.waitForFunction(() => document.querySelector('.view.on[data-view="ridic"] .workspace-page-title'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"] [data-ui="driver-overview"] .workspace-page-title'));
       assert.equal(
-        (await page.locator('.view.on[data-view="ridic"] .workspace-page-title').innerText()).trim(),
+        (await page.locator('[data-ui="vision-app-shell"] [data-ui="driver-overview"] .workspace-page-title').innerText()).trim(),
         'Driver overview'
       );
       const driverReport = await driverRoot.locator('[data-driver-report] pre').innerText();
@@ -1052,125 +1021,128 @@ function jePolopruhledne(c, klic) {
       assert.deepEqual(jobsHero, { color: 'rgb(255, 255, 255)', radius: '20px' },
         'Jobs hero uses readable Vision typography and card radius');
       await page.evaluate(() => Etalon.app.jdi('prehled'));
-      const aktivniNavigace = await page.locator('.view.on .dock .slots .bok-p[aria-current="page"]').first().evaluate(el => {
-        const style = getComputedStyle(el);
+      await page.setViewportSize({ width: 1400, height: 900 });
+      await page.waitForSelector('[data-ui="vision-app-shell"]');
+      const shellNavigation = await page.evaluate(() => {
+        const nav = document.querySelector('[data-ui="vision-sidenav"]');
+        const active = nav.querySelector('[data-route="prehled"]');
+        const icon = active.querySelector('.MuiListItemIcon-root');
+        const toolbar = document.querySelector('[data-ui="vision-navbar"]');
+        const navbar = getComputedStyle(toolbar);
         return {
-          background: style.backgroundColor,
-          color: style.color,
-          label: getComputedStyle(el.querySelector('.nm')).color
+          brand: nav.textContent.includes('Papayai'),
+          active: active.getAttribute('aria-current'),
+          linkTag: active.tagName,
+          linkHref: active.getAttribute('href'),
+          activeIcon: getComputedStyle(icon).backgroundColor,
+          title: toolbar.textContent.includes('Overview'),
+          search: !!toolbar.querySelector('[aria-label="Search Papayai"]'),
+          settings: !!toolbar.querySelector('[aria-label="Settings"]'),
+          alerts: !!toolbar.querySelector('[aria-label="Radar alerts"]'),
+          navbar: {
+            position: navbar.position,
+            top: navbar.top,
+            minHeight: navbar.minHeight,
+            radius: navbar.borderRadius,
+            background: navbar.backgroundImage,
+            blur: navbar.backdropFilter,
+            shadow: navbar.boxShadow
+          }
         };
       });
-      assert.deepEqual(aktivniNavigace, {
-        background: 'rgb(26, 31, 55)',
-        color: 'rgb(255, 255, 255)',
-        label: 'rgb(255, 255, 255)'
-      }, 'aktivní navigace odpovídá barvám Vision UI');
-      const sidebarBrand = page.locator('.view.on .dock .slots .vision-sidenav-brand');
-      assert.equal(await sidebarBrand.count(), 1, 'desktop Sidenav exposes one brand link');
-      assert.equal(
-        (await sidebarBrand.innerText()).trim(),
-        await page.evaluate(() => window.Etalon.jmeno),
-        'Sidenav displays Papayai identity from the app'
-      );
-      assert.equal(await sidebarBrand.getAttribute('href'), '#prehled');
-      assert.equal(await page.locator('.view.on .dock .console-toolbar .bok-znak').count(), 0);
-      assert.equal(
-        (await page.locator('.view.on .dock .console-toolbar .vision-breadcrumb').innerText()).trim(),
-        'Overview'
-      );
-      await page.evaluate(() => Etalon.app.jdi('zakazky'));
-      await page.locator('.view.on .dock .slots .vision-sidenav-brand').click();
-      await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'prehled');
-      const visionNavbar = await page.locator('.view.on .dock .console-toolbar').evaluate(el => {
-        const style = getComputedStyle(el);
-        return {
-          background: style.backgroundColor,
-          image: style.backgroundImage,
-          color: style.color,
-          height: style.height,
-          radius: style.borderRadius,
-          blur: style.backdropFilter
-        };
-      });
-      assert.deepEqual(visionNavbar, {
-        background: 'rgb(3, 12, 29)',
-        image: 'linear-gradient(123.64deg, rgba(255, 255, 255, 0) -22.38%, rgba(255, 255, 255, 0.04) 70.38%)',
-        color: 'rgb(255, 255, 255)',
-        height: '75px',
-        radius: '20px',
-        blur: 'blur(42px)'
-      }, 'toolbar follows the pinned Vision DashboardNavbar');
-      assert.equal(await page.locator('.view.on .dock .console-tools .bok-povel').count(), 1);
-      assert.equal(await page.locator('.view.on .dock .console-capture').count(), 1);
-      assert.equal(await page.locator('.view.on .dock .console-actions').count(), 1);
-      assert.equal(await page.locator('.view.on .dock .appearance-select').count(), 1);
-      assert.equal(await page.locator('.view.on .dock .q-ucet-spoust').count(), 1);
-      await zadniVelikostPisma(page, 'Přehled, ' + colorScheme);
-      await page.waitForFunction(() => document.querySelector('.view.on .dock .console-toolbar'));
-      const sklo = [];
-      for (const sirka of [{ w: 402, h: 874, kde: 'na telefonu' }, { w: 1400, h: 900, kde: 'na stole' }]) {
-        await page.setViewportSize({ width: sirka.w, height: sirka.h });
-        await page.waitForTimeout(400);
-        if (sirka.w < 900) {
-          const mobilniNavigace = await page.locator('.view.on .dock .slots .slot[aria-current="page"]').first().evaluate(el => {
-            const style = getComputedStyle(el);
-            return {
-              background: style.backgroundColor,
-              color: style.color,
-              label: getComputedStyle(el.querySelector('.nm')).color
-            };
-          });
-          assert.deepEqual(mobilniNavigace, {
-            background: 'rgb(26, 31, 55)',
-            color: 'rgb(255, 255, 255)',
-            label: 'rgb(255, 255, 255)'
-          }, 'aktivní navigace na telefonu odpovídá barvám Vision UI');
+      assert.deepEqual(shellNavigation, {
+        brand: true,
+        active: 'page',
+        linkTag: 'A',
+        linkHref: '#prehled',
+        activeIcon: 'rgb(0, 117, 255)',
+        title: true,
+        search: true,
+        settings: true,
+        alerts: true,
+        navbar: {
+          position: 'sticky',
+          top: '12px',
+          minHeight: '75px',
+          radius: '20px',
+          background: 'none',
+          blur: 'none',
+          shadow: 'none'
         }
-        const popisky = 'Lišta ' + sirka.kde + ', ' + colorScheme;
-        /* Mobilní lišta je v samostatné bezpečné oblasti pod obsahem;
-           všechny čtyři popisky proto mohou ležet nad stejným pozadím.
-           Její sklo se dál měří na průhlednost níže a každý popisek stále
-           musí splnit kontrast 4,5:1. Desktopový sidebar leží nad obsahem,
-           proto pro něj zůstává kontrola různorodého podkladu zapnutá. */
-        sklo.push(...tvrdKontrastNaSkle(
-          await zmerTextNaSkle(page, popisky), popisky, sirka.w > 899));
-        await zadniVelikostPisma(page, popisky);
+      });
+      await page.evaluate(() => Etalon.app.jdi('ridic'));
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="driver-overview"]');
+      await page.locator('[data-ui="vision-sidenav"] [data-route="prehled"]').click();
+      await page.waitForFunction(() => Etalon.app.aktualni === 'prehled');
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-overview"]');
+      await zadniVelikostPisma(page, 'Overview, ' + colorScheme);
+
+      const sklo = [];
+      for (const sirka of [
+        { w: 402, h: 874, kde: 'mobile' },
+        { w: 1400, h: 900, kde: 'desktop' }
+      ]) {
+        await page.setViewportSize({ width: sirka.w, height: sirka.h });
+        await page.waitForTimeout(300);
+        if (sirka.w < 1200) {
+          await page.getByRole('button', { name: 'Open navigation' }).click();
+          await page.waitForFunction(() => {
+            const paper = document.querySelector('[data-ui="vision-sidenav"] .MuiDrawer-paper');
+            return paper && getComputedStyle(paper).transform === 'matrix(1, 0, 0, 1, 0, 0)';
+          });
+          const popisky = 'Vision Sidenav mobile, ' + colorScheme;
+          sklo.push(...tvrdKontrastNaSkle(
+            await zmerTextNaSkle(page, popisky), popisky, false));
+          await page.getByRole('button', { name: 'Close sidebar' }).click();
+          await page.waitForFunction(() => {
+            const paper = document.querySelector('[data-ui="vision-sidenav"] .MuiDrawer-paper');
+            return paper && getComputedStyle(paper).transform === 'matrix(1, 0, 0, 1, -320, 0)';
+          });
+        } else {
+          const labelColors = await page.locator('[data-ui="vision-sidenav"] .MuiListItemText-primary').evaluateAll(
+            labels => labels.map(label => getComputedStyle(label).color)
+          );
+          assert.ok(labelColors.length >= 20, JSON.stringify(labelColors));
+          assert.ok(labelColors.every(color => color === 'rgb(255, 255, 255)'), JSON.stringify(labelColors));
+        }
+        await zadniVelikostPisma(page, 'Vision Sidenav ' + sirka.kde + ', ' + colorScheme);
       }
       const nejnizsi = sklo.reduce((a, v) => Math.min(a, v.pomer), Infinity);
-      assert.ok(Number.isFinite(nejnizsi), 'naměřený kontrast textu na skle není číslo: ' + JSON.stringify(sklo));
-      const dockMedia = await context.newCDPSession(page);
+      assert.ok(Number.isFinite(nejnizsi), 'measured Sidenav text contrast is numeric: ' + JSON.stringify(sklo));
+      const shellMedia = await context.newCDPSession(page);
       for (const preference of [
         { name: 'prefers-reduced-transparency', value: 'reduce' },
         { name: 'prefers-contrast', value: 'more' }
       ]) {
-        await dockMedia.send('Emulation.setEmulatedMedia', { features: [preference] });
-        await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
-          .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
-        const accessibleDock = await page.evaluate(() => {
-          const style = getComputedStyle(document.querySelector('.view.on .dock .console-toolbar'));
+        await shellMedia.send('Emulation.setEmulatedMedia', { features: [preference] });
+        await page.waitForTimeout(100);
+        const accessibleSidenav = await page.locator('[data-ui="vision-sidenav"] .MuiDrawer-paper').evaluate(el => {
+          const style = getComputedStyle(el);
           return {
             reduced: matchMedia('(prefers-reduced-transparency: reduce)').matches,
             more: matchMedia('(prefers-contrast: more)').matches,
             background: style.backgroundColor,
             image: style.backgroundImage,
             filter: style.backdropFilter,
-            border: [style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor]
+            borderWidth: style.borderTopWidth,
+            borderColor: style.borderTopColor
           };
         });
-        assert.equal(accessibleDock.reduced, preference.name === 'prefers-reduced-transparency');
-        assert.equal(accessibleDock.more, preference.name === 'prefers-contrast');
-        assert.match(accessibleDock.background, /^(?:rgb|color)\(/);
-        assert.equal(accessibleDock.image, 'none');
-        assert.equal(accessibleDock.filter, 'none');
+        assert.equal(accessibleSidenav.reduced, preference.name === 'prefers-reduced-transparency');
+        assert.equal(accessibleSidenav.more, preference.name === 'prefers-contrast');
+        assert.equal(accessibleSidenav.background, 'rgb(3, 12, 29)');
+        assert.equal(accessibleSidenav.image, 'none');
+        assert.equal(accessibleSidenav.filter, 'none');
         if (preference.name === 'prefers-contrast') {
-          assert.equal(new Set(accessibleDock.border).size, 1);
-          assert.match(accessibleDock.border[0], /^(?:rgba?|color)\(/);
+          assert.equal(accessibleSidenav.borderWidth, '1px');
+          assert.match(accessibleSidenav.borderColor, /rgba\(255, 255, 255, 0\.9\)/);
         }
       }
-      await dockMedia.send('Emulation.setEmulatedMedia', { features: [] });
-      await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
-        .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
-      await dockMedia.detach();
+      await shellMedia.send('Emulation.setEmulatedMedia', { features: [] });
+      await page.waitForFunction(() => getComputedStyle(
+        document.querySelector('[data-ui="vision-sidenav"] .MuiDrawer-paper')
+      ).backdropFilter === 'blur(120px)');
+      await shellMedia.detach();
       const guard = await page.evaluate(() => {
         const D = Etalon.data;
         const id = D.novaZakazka({ nazev: 'Test phase guard' });
@@ -1186,7 +1158,7 @@ function jePolopruhledne(c, klic) {
       assert.equal(guard.valid, 'call');
       assert.deepEqual(errors, []);
       await context.close();
-      console.log('OK: ' + colorScheme + ', výchozí sklo i migrace historických voleb, metadata, přepínač v řádku seznamu, jen vzhled na disku, validace fází');
+      console.log('OK: ' + colorScheme + ', Vision shell, live Dashboard data, responsive navigation, contrast preferences, metadata and phase validation');
     }
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

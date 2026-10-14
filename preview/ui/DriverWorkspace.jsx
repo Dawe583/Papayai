@@ -6,6 +6,7 @@ import VuiBox from "components/VuiBox";
 import VuiButton from "components/VuiButton";
 import VuiTypography from "components/VuiTypography";
 import { IoWallet, IoStatsChart, IoDocumentText, IoBuild, IoGlobe, IoRocketSharp } from "react-icons/io5";
+import { subscribeDataChanged } from "./data-events.js";
 
 const metrics = [
   ["runway", "Runway days", "Runway days", IoRocketSharp],
@@ -35,10 +36,7 @@ export default function DriverWorkspace() {
   const [model, setModel] = useState(readModel);
   const [copyStatus, setCopyStatus] = useState("");
 
-  useEffect(() => {
-    const D = window.Etalon?.data;
-    if (D && typeof D.pri === "function") D.pri(() => setModel(readModel()));
-  }, []);
+  useEffect(() => subscribeDataChanged(() => setModel(readModel())), []);
 
   async function copyReport() {
     try {

@@ -4,10 +4,12 @@ Papayai je statická PWA. Provozní data má výhradně v Supabase a bez sítě
 zůstává jen schránka aplikace. Přihlášení používá skutečný Supabase Auth;
 žádná demo identita ani obcházení autentizace neexistuje.
 
-Aktuální responzivní obal používá na stole postranní navigaci a na telefonu
-spodní dock. Grafy a mobilní přechody používají Motion a jejich chování bylo
-upraveno pro obě šířky. Historické návrhy konzole, Liquid Glass a starších
-rozvržení nejsou potvrzením dnešního stavu.
+Přepis do připnuté šablony Vision UI je rozpracovaný. React shell zatím
+přebírá jen Overview a Driver overview (`preview/ui/VisionApp.jsx:402-450`);
+Overview používá skladbu Dashboard šablony (`preview/ui/OverviewWorkspace.jsx:20-74`).
+Registr obsahuje 40 obrazovek (`preview/build.py:144-230`); zbylé trasy,
+vysunuté plochy i statická galerie `/nahled` ještě nejsou migrované
+(`preview/build.py:368-371,1943-2035`).
 
 Osobní přístroj pro sólo práci. Jedno místo, kde jsou zakázky, výhled peněz,
 klienti, poznámky, termíny a provoz věcí, které mám nasazené. Není to produkt

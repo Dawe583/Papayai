@@ -290,6 +290,99 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   O.prehled = {
+    ctiModel: function () {
+      var penize = D.penize();
+      var vyhled = D.vyhled();
+      var runwayHodnota = runway(vyhled);
+      var runwayWeeks = vyhled.maZustatek && typeof vyhled.runwayTydnu === 'number'
+        ? vyhled.runwayTydnu : null;
+      var runwayProgress = runwayWeeks === null
+        ? (vyhled.maZustatek ? 100 : 0)
+        : Math.round(Math.max(0, Math.min(52, runwayWeeks)) / 52 * 100);
+      var revenue = D.rok().slice(-6).map(function (x) {
+        return { mesic: x.popisek, rok: x.mesic.getFullYear(), castka: x.castka };
+      });
+      var sliby = D.db.sliby.filter(function (s) { return !s.splneno; }).length;
+      var nabidky = D.db.nabidky.filter(function (n) {
+        return n.stav !== 'přijatá' && n.stav !== 'odmítnutá';
+      }).length;
+      var calls = [];
+      try { calls = (D.dnesObvolat ? D.dnesObvolat() : []); } catch (e) {}
+      var radar = { pocet: 0, prijatych: 0 };
+      try { radar = D.radarStav() || radar; } catch (e) {}
+      var events = (D.udalostiVse && D.udalostiVse()) || [];
+      var todayDate = D.dnes();
+      var today = D.den(todayDate);
+      var limit = D.den(new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + 6));
+      var days = Array.from({ length: 7 }, function (_, index) {
+        var date = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + index);
+        var den = D.den(date);
+        return {
+          date: D.datum(den),
+          iso: den,
+          day: D.DNY[date.getDay()].slice(0, 2),
+          number: date.getDate(),
+          count: events.filter(function (event) { return event.den === den; }).length
+        };
+      });
+      var upcoming = events.filter(function (event) {
+        return event && event.den >= today && event.den <= limit;
+      }).slice(0, 6).map(function (event) {
+        return {
+          id: event.id || '',
+          day: event.den,
+          title: event.nadpis,
+          date: D.datumKratce(event.den),
+          route: kamKam(event.kam, 'kalendar')
+        };
+      });
+      var jobs = D.zive();
+      var jobRows = jobs.slice(0, 5).map(function (job) {
+        return {
+          id: job.id,
+          name: job.nazev,
+          client: D.jmenoKlienta(job.klient),
+          toInvoice: D.kFakturaci(job),
+          status: D.stavZakazky(job),
+          deadline: job.termin ? D.datumKratce(job.termin) : ''
+        };
+      });
+      var inbox = D.nezarazene().length;
+      var pending = sliby + nabidky;
+      var radarOpen = Math.max(0, (radar.pocet || 0) - (radar.prijatych || 0));
+      var quickLinks = [
+        { key: 'inbox', label: 'Inbox', detail: 'Notes with no home', count: inbox, route: 'hromadka' },
+        { key: 'calls', label: 'Calls', detail: calls.length === 0 ? 'Nothing to call today.' : (calls.length === 1 ? 'Client to call today' : 'Clients to call today'), count: calls.length, route: 'sliby' },
+        { key: 'pending', label: 'Pending', detail: 'Waiting for an answer', count: pending, route: 'sliby' },
+        { key: 'radar', label: 'Radar', detail: 'Findings and deadlines', count: radarOpen, route: 'radar' }
+      ];
+      var openCount = quickLinks.reduce(function (sum, item) { return sum + item.count; }, 0);
+      quickLinks.forEach(function (item) {
+        item.share = openCount ? Math.round(item.count / openCount * 100) : 0;
+      });
+      return {
+        date: D.DNY[D.dnes().getDay()] + ' ' + D.datum(today),
+        metrics: [
+          { key: 'paid', label: 'Paid, ' + D.MESICE_1[D.dnes().getMonth()], value: penize.zaplaceno, route: 'kasa' },
+          { key: 'runway', label: runwayHodnota.jm, value: runwayHodnota.n, route: 'vyhled' },
+          { key: 'jobs', label: (jobs.length === 1 ? 'Job' : 'Jobs') + ' in progress', value: jobs.length, route: 'zakazky' },
+          { key: 'pending', label: 'Waiting for an answer', value: pending, route: 'sliby' }
+        ],
+        revenue: revenue,
+        runway: {
+          hasBalance: !!vyhled.maZustatek,
+          progress: runwayProgress,
+          value: runwayHodnota.n,
+          label: runwayHodnota.jm,
+          horizon: 52
+        },
+        jobs: jobRows,
+        jobCount: jobs.length,
+        quickLinks: quickLinks,
+        agenda: { days: days, items: upcoming }
+      };
+    },
+
 
     sestav: function () {
       /* Zadny posluchac. Vsechno tukaci na teto plose je data-go,

@@ -1401,13 +1401,13 @@ def bez_komentaru_js(zdroj: str) -> str:
     return re.sub(r"\n[ \t]*(?:\n[ \t]*)+", "\n", hotovo)
 
 
-def sestav_vision_driver() -> tuple[str, str]:
+def sestav_vision_ui() -> tuple[str, str]:
     import tempfile
 
-    with tempfile.TemporaryDirectory(prefix="papayai-vision-driver-") as temporary:
-        bundle = pathlib.Path(temporary) / "driver.js"
+    with tempfile.TemporaryDirectory(prefix="papayai-vision-ui-") as temporary:
+        bundle = pathlib.Path(temporary) / "vision-ui.js"
         result = subprocess.run(
-            ["node", str(PREVIEW / "ui" / "build-driver.mjs"), str(bundle)],
+            ["node", str(PREVIEW / "ui" / "build.mjs"), str(bundle)],
             cwd=ROOT,
             capture_output=True,
             encoding="utf-8",
@@ -1415,7 +1415,7 @@ def sestav_vision_driver() -> tuple[str, str]:
         )
         if result.returncode:
             raise RuntimeError(
-                "Vision Driver bundle failed:\n%s\n%s" % (result.stdout, result.stderr)
+                "Vision UI bundle failed:\n%s\n%s" % (result.stdout, result.stderr)
             )
         script = bundle.read_text(encoding="utf-8").replace("</script", "<\\/script")
         style = bundle.with_suffix(".css").read_text(encoding="utf-8")
@@ -1423,7 +1423,7 @@ def sestav_vision_driver() -> tuple[str, str]:
 
 
 def sestav_appku(css: str) -> str:
-    driver_js, driver_css = sestav_vision_driver()
+    vision_js, vision_css = sestav_vision_ui()
     styly, pohledy, sablony = [], [], []
     psane = psane_sloty()
     for stem, jmeno, nazev in OBRAZOVKY:
@@ -1615,7 +1615,7 @@ def sestav_appku(css: str) -> str:
     # Skin je hotová značka i se <script>, ne holý skript, takže se do
     # kontroly neposílá a komentáře v něm žádné nejsou.
     skripty = bez_komentaru_js(skripty)
-    skripty += "\n;\n" + driver_js
+    skripty += "\n;\n" + vision_js
     skin = skript_skinu()
     zkontroluj_syntaxi(skripty)
     css = bez_komentaru_css(css)
@@ -1651,7 +1651,7 @@ def sestav_appku(css: str) -> str:
         + "\n"
         + cti("apple-components.css")
     )
-    styly_css += "\n" + driver_css
+    styly_css += "\n" + vision_css
     print_css = bez_komentaru_css(cti("print.css"))
 
     return """<!doctype html>
@@ -1715,6 +1715,7 @@ def sestav_appku(css: str) -> str:
 </style>
 </head>
 <body class="app skin-den">
+<div id="papayai-vision-shell-root" aria-live="off"></div>
 %s
 %s
 %s
