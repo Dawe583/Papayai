@@ -49,6 +49,7 @@ import {
   IoStatsChart,
 } from "react-icons/io5";
 import DriverWorkspace from "./DriverWorkspace.jsx";
+import JobsWorkspace from "./JobsWorkspace.jsx";
 import OverviewWorkspace from "./OverviewWorkspace.jsx";
 
 const MENU_GROUPS = [
@@ -64,8 +65,8 @@ const MENU_GROUPS = [
   { title: "Account pages", routes: ["data", "pripojeni", "soukromi", "prihlaseni"] },
 ];
 
-const MIGRATED_ROUTES = new Set(["prehled", "ridic"]);
-const TITLES = { prehled: "Overview", ridic: "Driver overview" };
+const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky"]);
+const TITLES = { prehled: "Overview", ridic: "Driver overview", zakazky: "Jobs" };
 const ICONS = {
   prehled: IoHome,
   ridic: IoStatsChart,
@@ -460,7 +461,7 @@ function VisionApplication() {
       <div className="papayai-vision-app" data-ui="vision-app-shell">
         <PapayaiSidebar route={route} onNavigate={onNavigate} />
         <DashboardLayout title={TITLES[route]} onNavigate={onNavigate}>
-          {route === "prehled" ? <OverviewWorkspace /> : <DriverWorkspace />}
+          {route === "prehled" ? <OverviewWorkspace /> : route === "ridic" ? <DriverWorkspace /> : <JobsWorkspace />}
         </DashboardLayout>
       </div>
     </>

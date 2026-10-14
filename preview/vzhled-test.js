@@ -1085,6 +1085,206 @@ function jePolopruhledne(c, klic) {
       await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-overview"]');
       await zadniVelikostPisma(page, 'Overview, ' + colorScheme);
 
+      await page.evaluate(() => Etalon.app.jdi('zakazky'));
+      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazky');
+      assert.equal(
+        await page.locator('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]').count(),
+        1,
+        'Jobs uses the pinned Vision Projects workspace instead of the legacy screen'
+      );
+      const jobsRoot = page.locator('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
+      const jobFixture = await page.evaluate(() => {
+        const D = Etalon.data;
+        const mine = D.novaZakazka({
+          nazev: 'Vision Jobs Mine', typ: 'Web', cena: 12000, termin: D.den(D.dnes())
+        });
+        const other = D.novaZakazka({
+          nazev: 'Vision Jobs Other', typ: 'Audit', cena: 8000, termin: D.den(D.dnes())
+        });
+        const archived = D.novaZakazka({ nazev: 'Vision Jobs Paid', cena: 7000 });
+        const owner = D.db.zakazky.find(job => job.id === mine).kdo;
+        const otherOwner = owner === 'vision-test-owner'
+          ? 'vision-test-owner-2'
+          : 'vision-test-owner';
+        D.zmen(data => {
+          const job = data.zakazky.find(item => item.id === other);
+          if (job) job.kdo = otherOwner;
+        });
+        for (let phase = 0; phase < 6; phase++) D.posunFazi(archived, 1);
+        D.posunFazi(other, 1);
+        return { mine, other, archived, otherOwner };
+      });
+      await page.waitForFunction(id => {
+        const root = document.querySelector('[data-ui="vision-jobs"]');
+        return root && root.querySelector(`[data-job-row="${id}"]`);
+      }, jobFixture.mine);
+      const mineState = await page.evaluate(() => {
+        const D = Etalon.data;
+        const model = Etalon.obrazovky.zakazky.ctiModel();
+        return {
+          ownerFilter: model.ownerFilter,
+          showOwnerFilter: model.showOwnerFilter,
+          ids: model.jobs.map(job => job.id),
+          totalValue: model.totalValue,
+          expectedValue: D.podleFiltru('zakazky', D.zive())
+            .reduce((sum, job) => sum + (job.cena || 0), 0),
+          archive: model.archive.map(job => job.id)
+        };
+      });
+      assert.equal(mineState.ownerFilter, 'ja');
+      assert.equal(mineState.showOwnerFilter, true);
+      assert.ok(mineState.ids.includes(jobFixture.mine), JSON.stringify(mineState));
+      assert.ok(!mineState.ids.includes(jobFixture.other), JSON.stringify(mineState));
+      assert.equal(mineState.totalValue, mineState.expectedValue);
+      assert.ok(mineState.archive.includes(jobFixture.archived), JSON.stringify(mineState));
+      const jobsVisual = await page.evaluate(() => {
+        const root = document.querySelector('[data-ui="vision-jobs"]');
+        const table = root.querySelector('[data-jobs-table] table');
+        const header = table.querySelector('thead tr')?.firstElementChild ||
+          table.querySelector('tr')?.firstElementChild;
+        const row = table.querySelector('[data-job-row]')?.firstElementChild;
+        const owner = root.querySelector('[data-owner-filter="mine"]');
+        return {
+          headerTag: header?.tagName || null,
+          header: header ? getComputedStyle(header).backgroundColor : null,
+          rowTag: row?.tagName || null,
+          row: row ? getComputedStyle(row).backgroundColor : null,
+          ownerText: owner ? getComputedStyle(owner).color : null
+        };
+      });
+      assert.ok(jobsVisual.headerTag && jobsVisual.rowTag, JSON.stringify(jobsVisual));
+      assert.notEqual(jobsVisual.header, 'rgb(255, 255, 255)', JSON.stringify(jobsVisual));
+      assert.notEqual(jobsVisual.row, 'rgb(255, 255, 255)', JSON.stringify(jobsVisual));
+      assert.equal(jobsVisual.ownerText, 'rgb(255, 255, 255)', JSON.stringify(jobsVisual));
+      await jobsRoot.locator('[data-owner-filter="everyone"]').click();
+      await page.waitForFunction(id => {
+        const model = Etalon.obrazovky.zakazky.ctiModel();
+        return model.ownerFilter === 'vsichni' && model.jobs.some(job => job.id === id);
+      }, jobFixture.other);
+      const phaseText = await jobsRoot.locator('[data-phase-filter]').first().evaluate(el => getComputedStyle(el).color);
+      assert.equal(phaseText, 'rgb(255, 255, 255)');
+      const phaseIndex = await page.evaluate(id => Etalon.data.zakazka(id).faze, jobFixture.other);
+      await jobsRoot.locator(`[data-phase-filter="${phaseIndex}"]`).click();
+      const phaseState = await page.evaluate(() => Etalon.obrazovky.zakazky.ctiModel().jobs
+        .map(job => ({ id: job.id, phase: job.phaseIndex })));
+      assert.ok(phaseState.some(job => job.id === jobFixture.other && job.phase === phaseIndex));
+      assert.ok(phaseState.every(job => job.phase === phaseIndex), JSON.stringify(phaseState));
+      assert.ok(!phaseState.some(job => job.id === jobFixture.mine), JSON.stringify(phaseState));
+      await jobsRoot.locator('[data-clear-phase-filters]').first().click();
+      await page.waitForFunction(() => Etalon.obrazovky.zakazky.ctiModel().phaseFilterCount === 0);
+      const phaseBeforeMove = await page.evaluate(id => Etalon.data.zakazka(id).faze, jobFixture.other);
+      await jobsRoot.locator(`[data-job-menu="${jobFixture.other}"]`).click();
+      await page.getByRole('menuitem', { name: /Move on to/ }).click();
+      await page.waitForFunction(({ id, phase }) => Etalon.data.zakazka(id).faze === phase + 1,
+        { id: jobFixture.other, phase: phaseBeforeMove });
+      await jobsRoot.locator(`[data-job-menu="${jobFixture.mine}"]`).click();
+      await page.locator('[data-job-action="mistniOtevri"]').click();
+      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazka');
+      await page.evaluate(() => Etalon.app.jdi('zakazky'));
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
+      const jobCountBeforeRepeat = await page.evaluate(() => Etalon.data.db.zakazky.length);
+      await jobsRoot.locator(`[data-job-menu="${jobFixture.mine}"]`).click();
+      await page.locator('[data-job-action="mistniZnovu"]').click();
+      await page.waitForFunction(() => Etalon.app.aktualni === 'nova');
+      assert.equal(await page.locator('.view.on .s-nova [data-pole="nazev"]').inputValue(), 'Vision Jobs Mine');
+      assert.equal(await page.evaluate(() => Etalon.data.db.zakazky.length), jobCountBeforeRepeat,
+        'Repeat opens a prefilled form without creating a job');
+      await page.evaluate(() => Etalon.app.jdi('zakazky'));
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
+      const undoId = await page.evaluate(() => Etalon.data.novaZakazka({
+        nazev: 'Vision Jobs Undo', cena: 5000
+      }));
+      await page.waitForFunction(id => document.querySelector(`[data-job-row="${id}"]`), undoId);
+      await jobsRoot.locator(`[data-job-menu="${undoId}"]`).click();
+      await page.locator('[data-job-action="mistniOtevri"]').click();
+      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazka');
+      await page.locator('.view.on .s-zakazka [data-akce="smaz"]').click();
+      await page.waitForFunction(() => {
+        const dialog = document.querySelector('.view.on .s-zakazka [data-p="potvrzeni"]');
+        return dialog && !dialog.hidden;
+      });
+      await page.evaluate(() => {
+        const button = document.querySelector('.view.on .s-zakazka [data-akce="smazOpravdu"]');
+        const rect = button.getBoundingClientRect();
+        button.dispatchEvent(new PointerEvent('pointerdown', {
+          bubbles: true,
+          button: 0,
+          isPrimary: true,
+          pointerType: 'mouse',
+          clientX: rect.left + 2,
+          clientY: rect.top + 2
+        }));
+      });
+      await page.waitForTimeout(500);
+      await page.waitForFunction(id => {
+        return Etalon.app.aktualni === 'zakazky' &&
+          !Etalon.data.zakazka(id) &&
+          document.querySelector('[data-ui="vision-jobs"] [data-jobs-undo]');
+      }, undoId);
+      assert.match(await jobsRoot.locator('[data-jobs-undo]').innerText(), /One job deleted/);
+      await jobsRoot.locator('[data-job-undo]').click();
+      await page.waitForFunction(id => {
+        return Etalon.data.zakazka(id) &&
+          document.querySelector(`[data-ui="vision-jobs"] [data-job-row="${id}"]`);
+      }, undoId);
+      assert.equal(await jobsRoot.locator('[data-jobs-undo]').count(), 0);
+      await jobsRoot.locator('[data-jobs-archive] .MuiAccordionSummary-root').click();
+      await page.waitForSelector(`[data-job-archive-row="${jobFixture.archived}"]`);
+      await jobsRoot.locator('[data-service-type="LeadGen"]').click();
+      await page.waitForFunction(() => Etalon.app.aktualni === 'nova');
+      assert.equal(await page.locator('.view.on .s-nova [data-p="typ"]').getAttribute('data-typ'), 'LeadGen');
+      await page.evaluate(() => Etalon.app.jdi('zakazky'));
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(100);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        const widerElements = overflow > 2 ? await page.evaluate(() => Array.from(document.querySelectorAll('body *'))
+          .map(el => {
+            const rect = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+            return {
+              tag: el.tagName,
+              id: el.id,
+              className: typeof el.className === 'string' ? el.className : '',
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+              position: style.position,
+              overflow: style.overflow
+            };
+          })
+          .filter(el => el.width > 0 && (el.left < -2 || el.right > innerWidth + 2))
+          .slice(0, 12)) : [];
+        const layoutTree = overflow > 2 ? await page.evaluate(() => {
+          const table = document.querySelector('[data-jobs-table] table');
+          const nodes = [];
+          for (let node = table; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            const rect = node.getBoundingClientRect();
+            nodes.push({
+              tag: node.tagName,
+              className: typeof node.className === 'string' ? node.className : '',
+              width: Math.round(rect.width),
+              clientWidth: node.clientWidth,
+              scrollWidth: node.scrollWidth,
+              minWidth: style.minWidth,
+              maxWidth: style.maxWidth,
+              display: style.display,
+              overflowX: style.overflowX
+            });
+          }
+          return { innerWidth, nodes, cells: Array.from(table.querySelectorAll('th,td')).map(cell => ({
+            text: cell.innerText.trim().slice(0, 24),
+            display: getComputedStyle(cell).display,
+            width: Math.round(cell.getBoundingClientRect().width),
+            minWidth: getComputedStyle(cell).minWidth
+          })) };
+        }) : null;
+        assert.ok(overflow <= 2,
+          `Jobs overflows at ${width}px: ${overflow}px ${JSON.stringify({ widerElements, layoutTree })}`);
+      }
+      await page.setViewportSize({ width: 402, height: 874 });
       const sklo = [];
       for (const sirka of [
         { w: 402, h: 874, kde: 'mobile' },

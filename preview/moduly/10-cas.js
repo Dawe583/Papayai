@@ -142,6 +142,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     vratitZakazky.length = 0;
     clearTimeout(casovacOznamu);
     clearTimeout(casovacUklidu);
+    window.dispatchEvent(new Event('papayai:jobs-state-changed'));
     var x = document.querySelector('[data-p="toastSmaz"]');
     if (!x) return;
     x.classList.remove('odchazi');
@@ -181,6 +182,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     clearTimeout(casovacUklidu);
     casovacOznamu = setTimeout(function () {
       vratitZakazky.length = 0;
+      window.dispatchEvent(new Event('papayai:jobs-state-changed'));
       var x = hostVratit();
       if (!x) return;
       x.classList.add('odchazi');
@@ -860,6 +862,87 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   O.zakazky = {
+    ctiModel: function () {
+      function zaznam(z) {
+        return {
+          id: z.id,
+          code: String(z.cislo || ''),
+          name: String(z.nazev || 'Job'),
+          client: D.jmenoKlienta(z.klient) || 'No client',
+          price: z.cena || 0,
+          phaseIndex: z.faze | 0,
+          phase: velke(D.FAZE[z.faze] || 'Unknown'),
+          nextPhase: z.faze + 1 < D.FAZE.length ? velke(D.FAZE[z.faze + 1]) : null,
+          owner: D.jmenoCloveka(z.kdo) || 'Anyone',
+          deadline: z.termin || '',
+          deadlineLabel: z.termin ? D.datum(z.termin) : 'No deadline',
+          relativeDeadline: z.termin ? D.zbyva(z.termin) : 'No deadline',
+          status: stavPrace(z).label,
+          priority: prioritaPrace(z),
+          blockers: blokeryPrace(z)
+        };
+      }
+      var vseZive = D.zive();
+      var vsePece = D.vPeci();
+      var zive = D.podleFiltru('zakazky', vseZive);
+      var pece = D.podleFiltru('zakazky', vsePece);
+      var ponk = zive.concat(pece);
+      var pocty = poctyFazi(ponk);
+      var faze = Object.keys(pocty).map(Number).sort(function (a, b) { return a - b; });
+      var vybrane = podleFazi(ponk);
+      var archiv = D.archiv();
+      var nejbliz = zive.filter(function (z) { return !!z.termin; }).sort(function (a, b) {
+        return a.termin < b.termin ? -1 : (a.termin > b.termin ? 1 : 0);
+      }).slice(0, BOK_STROP);
+      return {
+        ownerFilter: D.filtr('zakazky'),
+        showOwnerFilter: D.jsouCizi(vseZive.concat(vsePece)),
+        activeCount: zive.length,
+        careCount: pece.length,
+        archiveCount: archiv.length,
+        totalValue: zive.reduce(function (sum, z) { return sum + (z.cena || 0); }, 0),
+        availableCount: ponk.length,
+        phaseFilterCount: fazeZapnute().length,
+        phases: faze.map(function (i) {
+          return {
+            index: i,
+            label: velke(D.FAZE[i]),
+            count: pocty[i],
+            selected: !!fazeFiltr[i]
+          };
+        }),
+        jobs: vybrane.map(zaznam),
+        upcoming: nejbliz.map(zaznam),
+        archive: archiv.map(zaznam),
+        types: TYPY.map(function (typ) {
+          return { key: typ, label: typSlovem(typ), description: TYP_VETA[typ] || '' };
+        }),
+        undo: vratitZakazky.length ? { text: vetaVratit(), count: vratitZakazky.length } : null
+      };
+    },
+    nastavVlastnika: function (kdo) {
+      D.nastavFiltr('zakazky', kdo);
+      Z.cvak('kov');
+      projev();
+    },
+    prepnoutFazi: function (index) {
+      var i = Number(index);
+      if (!Number.isInteger(i) || i < 0 || i >= D.FAZE.length) return false;
+      if (fazeFiltr[i]) delete fazeFiltr[i]; else fazeFiltr[i] = true;
+      Z.cvak('kov');
+      return true;
+    },
+    vymazatFaze: function () {
+      fazeFiltr = {};
+      Z.cvak('guma');
+    },
+    provedAkci: function (akce, id) {
+      mistniUkon(akce, id);
+    },
+    vratZakazku: vratZakazku,
+    nastavNovyTyp: function (typ) {
+      if (TYPY.indexOf(typ) >= 0) novyTyp = typ;
+    },
     sestav: function (el) {
       el.addEventListener('click', function (e) {
         // Řádek katalogu odchází na Novou zakázku přes data-go, tedy

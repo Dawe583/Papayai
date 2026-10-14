@@ -63,3 +63,23 @@ body.app.papayai-vision-active #papayai-vision-shell-root {
     border: 1px solid rgba(255, 255, 255, 0.9) !important;
   }
 }
+
+body.app.papayai-vision-active .hlaska {
+  bottom: calc(24px + var(--sa-b));
+  color: #ffffff !important;
+  background: #0b1437 !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35) !important;
+  z-index: 1500;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body.app.papayai-vision-active .hlaska {
+    background: #030c1d !important;
+    background-image: none !important;
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow: none !important;
+  }
+}

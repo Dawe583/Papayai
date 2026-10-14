@@ -4,10 +4,12 @@ Papayai je statická PWA. Provozní data má výhradně v Supabase a bez sítě
 zůstává jen schránka aplikace. Přihlášení používá skutečný Supabase Auth;
 žádná demo identita ani obcházení autentizace neexistuje.
 
-Přepis do připnuté šablony Vision UI je rozpracovaný. React shell zatím
-přebírá jen Overview a Driver overview (`preview/ui/VisionApp.jsx:402-450`);
-Overview používá skladbu Dashboard šablony (`preview/ui/OverviewWorkspace.jsx:20-74`).
-Registr obsahuje 40 obrazovek (`preview/build.py:144-230`); zbylé trasy,
+Přepis do připnuté šablony Vision UI je rozpracovaný. React shell nyní
+přebírá Overview, Driver overview a Jobs (`preview/ui/VisionApp.jsx:411-465`).
+Overview používá skladbu Dashboard šablony; Jobs používá její karty, tabulku,
+graf fází a timeline (`preview/ui/OverviewWorkspace.jsx:20-74`,
+`preview/ui/JobsWorkspace.jsx:63-668`).
+Registr obsahuje 40 obrazovek (`preview/build.py:144-230`); zbývajících 37,
 vysunuté plochy i statická galerie `/nahled` ještě nejsou migrované
 (`preview/build.py:368-371,1943-2035`).
 
