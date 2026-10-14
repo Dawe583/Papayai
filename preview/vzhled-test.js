@@ -965,6 +965,19 @@ function jePolopruhledne(c, klic) {
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(documentCard.radius, '20px');
       assert.match(documentCard.copy, /Checklist lives on each job/);
+      const documentMedia = await context.newCDPSession(page);
+      await documentMedia.send('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }]
+      });
+      const accessibleDocumentCard = await page.locator('.view.on .s-dokumenty .neu-card-well').evaluate(el => {
+        const style = getComputedStyle(el);
+        return { image: style.backgroundImage, border: style.borderTopWidth, radius: style.borderRadius };
+      });
+      assert.equal(accessibleDocumentCard.image, 'none');
+      assert.equal(accessibleDocumentCard.border, '1px');
+      assert.equal(accessibleDocumentCard.radius, '20px');
+      await documentMedia.send('Emulation.setEmulatedMedia', { features: [] });
+      await documentMedia.detach();
       await page.evaluate(() => Etalon.app.jdi('soukromi'));
       await page.evaluate(() => Etalon.app.jdi('soukromi'));
       const privacyBanner = await page.locator('.view.on .s-soukromi .q-banner').evaluate(el => {
