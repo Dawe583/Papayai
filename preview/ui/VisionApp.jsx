@@ -52,6 +52,7 @@ import DriverWorkspace from "./DriverWorkspace.jsx";
 import JobsWorkspace from "./JobsWorkspace.jsx";
 import JobDetailWorkspace from "./JobDetailWorkspace.jsx";
 import OverviewWorkspace from "./OverviewWorkspace.jsx";
+import NewJobWorkspace from "./NewJobWorkspace.jsx";
 
 const MENU_GROUPS = [
   { title: "Focus", routes: ["prehled", "ridic", "zakazky", "vyhled", "kasa", "hromadka"] },
@@ -66,8 +67,8 @@ const MENU_GROUPS = [
   { title: "Account pages", routes: ["data", "pripojeni", "soukromi", "prihlaseni"] },
 ];
 
-const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka"]);
-const TITLES = { prehled: "Overview", ridic: "Driver overview", zakazky: "Jobs", zakazka: "Job detail" };
+const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova"]);
+const TITLES = { prehled: "Overview", ridic: "Driver overview", zakazky: "Jobs", zakazka: "Job detail", nova: "New job" };
 const ICONS = {
   prehled: IoHome,
   ridic: IoStatsChart,
@@ -140,7 +141,7 @@ function signedIn() {
 function PapayaiSidebar({ route, onNavigate }) {
   const [controller, dispatch] = useVisionUIController();
   const { miniSidenav, transparentSidenav, sidenavColor } = controller;
-  const activeRoute = route === "zakazka" ? "zakazky" : route;
+  const activeRoute = route === "zakazka" || route === "nova" ? "zakazky" : route;
   const hasAccount = signedIn();
   const groups = menuGroups(hasAccount);
   const accountLabel = hasAccount ? "Signed in" : "Not signed in";
@@ -463,7 +464,7 @@ function VisionApplication() {
       <div className="papayai-vision-app" data-ui="vision-app-shell">
         <PapayaiSidebar route={route} onNavigate={onNavigate} />
         <DashboardLayout title={TITLES[route]} onNavigate={onNavigate}>
-          {route === "prehled" ? <OverviewWorkspace /> : route === "ridic" ? <DriverWorkspace /> : route === "zakazky" ? <JobsWorkspace /> : <JobDetailWorkspace />}
+          {route === "prehled" ? <OverviewWorkspace /> : route === "ridic" ? <DriverWorkspace /> : route === "zakazky" ? <JobsWorkspace /> : route === "zakazka" ? <JobDetailWorkspace /> : <NewJobWorkspace />}
         </DashboardLayout>
       </div>
     </>

@@ -1199,9 +1199,183 @@ function jePolopruhledne(c, klic) {
       await jobsRoot.locator(`[data-job-menu="${jobFixture.mine}"]`).click();
       await page.locator('[data-job-action="mistniZnovu"]').click();
       await page.waitForFunction(() => Etalon.app.aktualni === 'nova');
-      assert.equal(await page.locator('.view.on .s-nova [data-pole="nazev"]').inputValue(), 'name');
-      assert.equal(await page.evaluate(() => Etalon.data.db.zakazky.length), jobCountBeforeRepeat,
-        'Repeat opens a prefilled form without creating a job');
+      const repeatState = await page.evaluate(() => {
+        const legacy = document.querySelector('.view.on');
+        const before = JSON.stringify(Etalon.data.db);
+        const route = Etalon.obrazovky.nova;
+        const model = route && typeof route.ctiModel === 'function' ? route.ctiModel() : null;
+        return {
+          count: Etalon.data.db.zakazky.length,
+          root: !!document.querySelector('[data-ui="vision-new-job"]'),
+          shell: !!document.querySelector('[data-ui="vision-app-shell"]'),
+          legacyDisplay: legacy ? getComputedStyle(legacy).display : null,
+          model,
+          unchanged: before === JSON.stringify(Etalon.data.db)
+        };
+      });
+      assert.equal(repeatState.shell, true);
+      assert.equal(repeatState.root, true, 'New job uses the pinned Vision form instead of the legacy screen');
+      assert.equal(repeatState.legacyDisplay, 'none');
+      assert.equal(repeatState.model.values.name, 'name');
+      assert.equal(repeatState.model.values.type, 'Web');
+      assert.ok(repeatState.model.copiedFrom);
+      assert.equal(repeatState.unchanged, true, 'reading the new job model does not write business data');
+      assert.equal(repeatState.count, jobCountBeforeRepeat, 'Repeat opens a prefilled form without creating a job');
+      await page.locator('[data-new-job-create]').click();
+      await page.waitForSelector('[data-new-job-error="client"]');
+      assert.equal(await page.locator('[data-new-job-error="client"]').innerText(), 'A client is required');
+      assert.equal(await page.evaluate(() => Etalon.data.db.zakazky.length), jobCountBeforeRepeat);
+      await page.evaluate(() => Etalon.app.jdi('zakazky'));
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
+      const newJobFixture = await page.evaluate(() => {
+        const D = Etalon.data;
+        D.zmen(data => {
+          data.nastaveni = data.nastaveni || {};
+          data.nastaveni.lide = [{ id: 'vision-test-owner', jm: 'owner' }];
+        });
+        const clientId = D.novyKlient({ jmeno: 'client' });
+        return {
+          clientId,
+          clientCount: D.db.klienti.length,
+          jobCount: D.db.zakazky.length,
+          currentOwner: D.ja(),
+          nextNumber: Math.max(0, ...D.db.zakazky.map(job => parseInt(job.cislo, 10) || 0)) + 1
+        };
+      });
+      await page.evaluate(() => Etalon.app.jdi('nova'));
+      await page.waitForSelector('[data-ui="vision-new-job"]');
+      assert.equal(await page.locator('[data-ui="vision-sidenav"] [data-route="zakazky"]').getAttribute('aria-current'), 'page');
+      const newJobModel = await page.evaluate(() => {
+        const before = JSON.stringify(Etalon.data.db);
+        const model = Etalon.obrazovky.nova.ctiModel();
+        return {
+          clients: model.clients,
+          unchanged: before === JSON.stringify(Etalon.data.db),
+          benchCount: model.bench.count,
+          expectedBenchCount: Etalon.data.zive().length
+        };
+      });
+      assert.equal(newJobModel.unchanged, true);
+      assert.ok(newJobModel.clients.some(client => client.id === newJobFixture.clientId && client.name === 'client'));
+      assert.equal(newJobModel.benchCount, newJobModel.expectedBenchCount);
+      await page.locator('[data-new-job-field="client"]').fill('CLIENT');
+      assert.equal(await page.locator('[data-new-job-client-hint]').innerText(), 'Known client');
+      await page.locator('[data-new-job-field="name"]').fill('job');
+      await page.locator('[data-new-job-type]').click();
+      await page.locator('[data-new-job-kind="Automatizace"]').click();
+      await page.locator('[data-new-job-owner="vision-test-owner"]').click();
+      await page.locator('[data-new-job-field="price"]').fill('1,250');
+      const estimate = page.locator('[data-new-job-field="estimate"]');
+      await estimate.fill('0');
+      await page.locator('[data-new-job-estimate-plus]').click();
+      assert.equal(await estimate.inputValue(), '5');
+      await page.locator('[data-new-job-estimate-minus]').click();
+      assert.equal(await estimate.inputValue(), '0');
+      await estimate.fill('999');
+      await page.locator('[data-new-job-estimate-plus]').click();
+      assert.equal(await estimate.inputValue(), '999');
+      await estimate.fill('60');
+      await page.locator('[data-new-job-field="deadline"]').fill('');
+      await page.locator('[data-new-job-field="nextStep"]').fill('');
+      await page.evaluate(() => Etalon.app.jdi('zakazky'));
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
+      await page.evaluate(() => Etalon.app.jdi('nova'));
+      await page.waitForSelector('[data-ui="vision-new-job"]');
+      const retainedDraft = await page.evaluate(() => Etalon.obrazovky.nova.ctiModel().values);
+      assert.deepEqual(retainedDraft, {
+        client: 'CLIENT',
+        name: 'job',
+        type: 'Automatizace',
+        price: '1,250',
+        estimate: '60',
+        deadline: '',
+        nextStep: '',
+        ownerId: 'vision-test-owner'
+      });
+      await page.locator('[data-new-job-create]').click();
+      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazka');
+      const createdJob = await page.evaluate(clientId => {
+        const D = Etalon.data;
+        const job = D.db.zakazky.find(item => item.klient === clientId && item.nazev === 'job');
+        return {
+          job,
+          clientCount: D.db.klienti.length,
+          jobCount: D.db.zakazky.length,
+          currentOwner: D.ja()
+        };
+      }, newJobFixture.clientId);
+      assert.ok(createdJob.job);
+      assert.equal(createdJob.job.klient, newJobFixture.clientId);
+      assert.equal(createdJob.job.typ, 'Automatizace');
+      assert.equal(createdJob.job.cena, 1250);
+      assert.equal(createdJob.job.odhad, 60);
+      assert.equal(createdJob.job.termin, '');
+      assert.equal(createdJob.job.dalsiKrok, 'Reach out and arrange a call.');
+      assert.equal(createdJob.job.kdo, 'vision-test-owner');
+      assert.equal(createdJob.clientCount, newJobFixture.clientCount);
+      assert.equal(createdJob.jobCount, newJobFixture.jobCount + 1);
+      assert.equal(parseInt(createdJob.job.cislo, 10), newJobFixture.nextNumber);
+      const duplicateCreateCount = await page.evaluate(() => {
+        const before = Etalon.data.db.zakazky.length;
+        Etalon.obrazovky.nova.vytvor({
+          client: 'CLIENT',
+          name: 'job',
+          type: 'Automatizace',
+          price: '1,250',
+          estimate: '60',
+          deadline: '',
+          nextStep: '',
+          ownerId: 'vision-test-owner'
+        });
+        return Etalon.data.db.zakazky.length - before;
+      });
+      assert.equal(duplicateCreateCount, 0, 'a second create cannot duplicate the job');
+      await page.evaluate(() => Etalon.app.jdi('nova'));
+      await page.waitForSelector('[data-ui="vision-new-job"]');
+      const clearedNewJob = await page.evaluate(() => {
+        const D = Etalon.data;
+        const model = Etalon.obrazovky.nova.ctiModel();
+        return { ...model.values, copiedFrom: model.copiedFrom, currentOwner: D.ja() };
+      });
+      assert.equal(clearedNewJob.client, '');
+      assert.equal(clearedNewJob.name, '');
+      assert.equal(clearedNewJob.type, 'Automatizace');
+      assert.equal(clearedNewJob.price, '');
+      assert.equal(clearedNewJob.estimate, '');
+      assert.equal(clearedNewJob.deadline, '');
+      assert.equal(clearedNewJob.nextStep, '');
+      assert.equal(clearedNewJob.ownerId, clearedNewJob.currentOwner);
+      assert.equal(clearedNewJob.copiedFrom, '');
+      await page.locator('[data-new-job-field="client"]').fill('name');
+      assert.equal(await page.locator('[data-new-job-client-hint]').innerText(), 'New client, will be created');
+      await page.locator('[data-new-job-field="name"]').fill('job');
+      await page.locator('[data-new-job-create]').click();
+      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazka');
+      const createdClient = await page.evaluate(() => {
+        const D = Etalon.data;
+        const client = D.db.klienti.find(item => item.jmeno.toLowerCase() === 'name');
+        const job = client && D.db.zakazky.find(item => item.klient === client.id && item.nazev === 'job');
+        return { client, job, clientCount: D.db.klienti.length, jobCount: D.db.zakazky.length };
+      });
+      assert.ok(createdClient.client);
+      assert.ok(createdClient.job);
+      assert.equal(createdClient.clientCount, newJobFixture.clientCount + 1);
+      assert.equal(createdClient.jobCount, newJobFixture.jobCount + 2);
+      assert.equal(createdClient.job.typ, 'Automatizace');
+      assert.equal(createdClient.job.kdo, newJobFixture.currentOwner);
+      assert.equal(createdClient.job.dalsiKrok, 'Reach out and arrange a call.');
+      await page.evaluate(() => Etalon.app.jdi('nova'));
+      await page.waitForSelector('[data-ui="vision-new-job"]');
+      await page.evaluate(() => {
+        document.scrollingElement.scrollTop = 0;
+        window.scrollTo(0, 0);
+      });
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(100);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        assert.ok(overflow <= 2, `New job overflows at ${width}px: ${overflow}px`);
+      }
       await page.evaluate(() => Etalon.app.jdi('zakazky'));
       await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
       const undoId = await page.evaluate(() => Etalon.data.novaZakazka({

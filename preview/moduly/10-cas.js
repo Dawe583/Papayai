@@ -2035,18 +2035,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return (x.dataset.typ || x.textContent || '').trim() || TYPY[0];
   }
 
-  function hintKlienta(el) {
-    var pole = el.querySelector('[data-pole="klient"]');
-    var v = (pole ? pole.value : '').trim().toLowerCase();
+  function textHintKlienta(jmeno) {
+    var v = String(jmeno || '').trim().toLowerCase();
     var pocet = D.db.klienti.length;
     var zna = D.db.klienti.some(function (k) { return k.jmeno.toLowerCase() === v; });
-    if (!v) {
-      pis(el, 'klientHint', pocet
-        ? 'Pick a known one, ' + D.kusy(pocet, 'client')
-        : 'No clients yet, a new one is created');
-      return;
-    }
-    pis(el, 'klientHint', zna ? 'Known client' : 'New client, will be created');
+    if (!v) return pocet
+      ? 'Pick a known one, ' + D.kusy(pocet, 'client')
+      : 'No clients yet, a new one is created';
+    return zna ? 'Known client' : 'New client, will be created';
+  }
+
+  function hintKlienta(el) {
+    var pole = el.querySelector('[data-pole="klient"]');
+    pis(el, 'klientHint', textHintKlienta(pole ? pole.value : ''));
   }
 
   function najdiKlienta(jmeno) {
@@ -2081,106 +2082,154 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       formuláře, ne do návratu na obrazovku: příchod na Novou zakázku
       bez sestavení by zámek ponechal zavřený. */
   var zaloziSe = false;
+  var novaEl = null;
 
-  function zalozZakazku(el) {
-    function pole(n) { return el.querySelector('[data-pole="' + n + '"]'); }
-    var klient = pole('klient');
-    var nazev = pole('nazev');
-    if (!klient.value.trim()) { odmitni(klient, 'A client is required'); return; }
-    if (!nazev.value.trim()) { odmitni(nazev, 'Say what it is'); return; }
+  function novaHodnoty(el) {
+    function hodnota(nazev) {
+      var pole = el ? el.querySelector('[data-pole="' + nazev + '"]') : null;
+      return pole ? String(pole.value || '') : '';
+    }
+    return {
+      client: hodnota('klient'),
+      name: hodnota('nazev'),
+      type: el ? typZPole(el) : 'Automatizace',
+      price: hodnota('cena'),
+      estimate: hodnota('odhad'),
+      deadline: hodnota('termin'),
+      nextStep: hodnota('krok'),
+      ownerId: novaKdo === null ? D.ja() : novaKdo
+    };
+  }
+
+  function validujNovouZakazku(values) {
+    if (!String(values.client || '').trim()) {
+      return { field: 'client', message: 'A client is required' };
+    }
+    if (!String(values.name || '').trim()) {
+      return { field: 'name', message: 'Say what it is' };
+    }
+    return null;
+  }
+
+  function zalozZakazku(el, values) {
+    var data = values || novaHodnoty(el);
+    var chyba = validujNovouZakazku(data);
+    if (chyba) {
+      if (values) {
+        Z.cvak('chyba');
+        if (A()) A().rekni(chyba.message);
+      } else {
+        var pole = el && el.querySelector('[data-pole="' +
+          (chyba.field === 'client' ? 'klient' : 'nazev') + '"]');
+        if (pole) odmitni(pole, chyba.message);
+        else if (A()) A().rekni(chyba.message);
+      }
+      return { error: chyba.field, message: chyba.message };
+    }
 
     // ZÁMEK PROTI DVOJKLIKU. data.js nemá vlastní zámek a dva ťuky
     // za sebou by založily dvě zakázky se stejným názvem, klientem i
-    // cenou; druhá by byla cizí práce, kterou nikdo nezadával. V praxi
-    // to po navigaci na detail nebude možné ťuknout do skryté obrazovky,
-    // ale to je příležitost, ne smlouva. Zámek stojí do té doby, než se
-    // formulář znovu sestaví (O.nova.sestav), a je prázdný už ve chvíli
-    // odmítnutí, aby zamítnutý pokus šel opakovat.
-    if (zaloziSe) return;
+    // cenou; druhá by byla cizí práce, kterou nikdo nezadával.
+    if (zaloziSe) return { duplicita: true };
     zaloziSe = true;
 
     var id = D.novaZakazka({
-      klient: najdiKlienta(klient.value),
-      nazev: nazev.value.trim(),
-      typ: typZPole(el),
-      cena: zPole(pole('cena').value),
-      odhad: zPole(pole('odhad').value),
-      termin: pole('termin').value || '',
-      // Poznámka z psacího pole je první krok zakázky. Prázdné pole
-      // se nepředává vůbec: data.js má za sebou vlastní výchozí větu
-      // (novaZakazka, dalsiKrok) a prázdný řetězec by ji přebil.
-      dalsiKrok: (pole('krok') && pole('krok').value.trim()) || ''
+      klient: najdiKlienta(String(data.client).trim()),
+      nazev: String(data.name).trim(),
+      typ: data.type || TYPY[0],
+      cena: zPole(data.price),
+      odhad: zPole(data.estimate),
+      termin: data.deadline || '',
+      dalsiKrok: String(data.nextStep || '').trim()
     });
 
-    // Přiřazení z voliče WHO. D.novaZakazka() zapisuje kdo: ja() napevno
-    // a data.js do téhle vlny nepatří, takže se volba dopisuje hned za
-    // založením, ne skrz to volání. Píše se jen tehdy, když se od výchozí
-    // hodnoty liší: shodný zápis by byl uložení navíc bez jediné změny.
-    if (novaKdo !== null && novaKdo !== D.ja()) {
+    var vlastnikVybran = values
+      ? Object.prototype.hasOwnProperty.call(values, 'ownerId') && values.ownerId != null
+      : novaKdo !== null;
+    var vlastnik = values
+      ? (vlastnikVybran ? data.ownerId : D.ja())
+      : (novaKdo === null ? D.ja() : novaKdo);
+    if (vlastnikVybran && vlastnik !== D.ja()) {
       D.zmen(function (d) {
         var x = d.zakazky.filter(function (y) { return y.id === id; })[0];
-        if (x) x.kdo = novaKdo;
+        if (x) x.kdo = vlastnik;
       });
     }
 
-    el.querySelectorAll('[data-pole]').forEach(function (x) { x.value = ''; });
-    // Hláška o předloze odchází s poli, ke kterým patřila. Uklidila by
-    // se sama při příštím kreslení (nasadPredlohu pozná prázdný
-    // formulář), ale to je až po odchodu na založenou zakázku, takže by
-    // jeden snímek visela nad prázdnem.
+    if (el) {
+      el.querySelectorAll('[data-pole]').forEach(function (x) { x.value = ''; });
+      var hlaskaPredlohy = p(el, 'predloha');
+      if (hlaskaPredlohy) hlaskaPredlohy.hidden = true;
+      nastavTyp(el, 'Automatizace');
+      kresliVolicKdo(el, D.ja());
+      novaKrok = 0;
+      kresliKroky(el);
+    }
+    predloha = null;
     predlohaZ = null;
-    var hlaskaPredlohy = p(el, 'predloha');
-    if (hlaskaPredlohy) hlaskaPredlohy.hidden = true;
-    // Volič se vrací na výchozí spolu s poli. Vyprázdněný formulář, ve
-    // kterém by zůstala vybraná osoba z minulé zakázky, je past: příště
-    // by se přiřadilo cizímu člověku bez toho, že by na to někdo sáhl.
     novaKdo = null;
-    kresliVolicKdo(el, D.ja());
+    novyTyp = null;
+    // Jeden nebo dva zápisy přes D.zmen() synchronně překreslí formulář;
+    // O.nova.kresli() tím zámek znovu otevře. Zavřeme ho po posledním.
+    zaloziSe = true;
     Z.cvak('cedule');
     A().rekni('Job ' + D.zakazka(id).cislo + ' created');
     A().jdi('zakazka', id);
+    return { id: id };
   }
 
   /** Ceník ze Settings. Není to nabídka appky, je to moje vlastní spodní
       hranice: nula znamená nevyplněno, ne zadarmo, a tak se to i píše.
       Vymyslet za člověka cenu by šlo rovnou do nabídky klientovi, a to je
       nejdražší chyba, kterou tahle appka umí (data.js, cenikOd). */
-  function bokCeniku() {
+  function modelCeniku() {
     var cenik = (D.db.nastaveni && D.db.nastaveni.cenik) || {};
-    var kod = '';
-    TYPY.forEach(function (t) {
-      var c = cenik[t] || 0;
-      // Nevyplněný řádek se nevypisuje. Pět řádek se slovem "not set" je
-      // výplň, ne ceník, a prázdno je stav (03-design.md, Stavba
-      // obrazovky). Jednu větu o tom, že se ceník vyplňuje v Settings,
-      // dostane až ten, kdo nemá vyplněné nic.
-      if (c) kod += radek(esc(typSlovem(t)), hodnota(cislo(c), true));
+    return TYPY.filter(function (t) { return !!cenik[t]; }).map(function (t) {
+      return { key: t, label: typSlovem(t), amount: cenik[t] };
     });
-    return kod || radek(hodnota('Set your prices in Settings', false), '');
   }
 
-  /** Poslední zakázky s cenou. Odhad z minulosti, o kterém mluví
-      docs/02-moduly.md: cena nové práce nemá vznikat z pocitu, když
-      podobná už jednou proběhla. */
+  function bokCeniku() {
+    var ceny = modelCeniku();
+    // Nevyplněný řádek se nevypisuje. Pět řádek se slovem "not set" je
+    // výplň, ne ceník, a prázdno je stav.
+    return ceny.length
+      ? ceny.map(function (c) { return radek(esc(c.label), hodnota(cislo(c.amount), true)); }).join('')
+      : radek(hodnota('Set your prices in Settings', false), '');
+  }
+
+  function modelPoslednich() {
+    return D.db.zakazky.filter(function (z) { return z.cena > 0; })
+      .slice().sort(function (a, b) { return b.cislo.localeCompare(a.cislo); })
+      .slice(0, BOK_STROP).map(function (z) {
+        return { id: z.id, number: z.cislo, name: zkrat(z.nazev), amount: z.cena };
+      });
+  }
+
   function bokPoslednich() {
-    var vse = D.db.zakazky.filter(function (z) { return z.cena > 0; })
-      .slice().sort(function (a, b) { return b.cislo.localeCompare(a.cislo); });
+    var vse = modelPoslednich();
     if (!vse.length) return radek(hodnota('No prices yet', false), '');
-    return vse.slice(0, BOK_STROP).map(function (z) {
-      return radek(esc(z.cislo + ' ' + zkrat(z.nazev)), hodnota(cislo(z.cena), true));
+    return vse.map(function (z) {
+      return radek(esc(z.number + ' ' + z.name), hodnota(cislo(z.amount), true));
     }).join('');
   }
 
-  /** Co už na ponku leží. Zakládá se další práce, tak má být vidět,
-      kolik jí je a kdy hoří ta nejbližší. */
-  function bokPonku() {
+  function modelPonku() {
     var zive = D.zive();
-    var soucet = zive.reduce(function (a, z) { return a + (z.cena || 0); }, 0);
     var termin = zive.filter(function (z) { return !!z.termin; })
       .sort(function (a, b) { return a.termin < b.termin ? -1 : 1; })[0];
-    return radek('Live jobs', hodnota(String(zive.length), true)) +
-      radek('Agreed', hodnota(cislo(soucet), true)) +
-      radek('Next deadline', hodnota(termin ? D.zbyva(termin.termin) : 'none', false));
+    return {
+      count: zive.length,
+      agreed: zive.reduce(function (a, z) { return a + (z.cena || 0); }, 0),
+      nextDeadline: termin ? D.zbyva(termin.termin) : 'none'
+    };
+  }
+
+  function bokPonku() {
+    var model = modelPonku();
+    return radek('Live jobs', hodnota(String(model.count), true)) +
+      radek('Agreed', hodnota(cislo(model.agreed), true)) +
+      radek('Next deadline', hodnota(model.nextDeadline, false));
   }
 
   /** Rozbalení předlohy do formuláře a hláška nad ním.
@@ -2286,13 +2335,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      přehodí, tedy beze změny významu. */
   var KROK_DOSKOK = 280;
 
-  function krokFormulare(el) {
-    function hodnota(jmeno) {
-      var pole = el.querySelector('[data-pole="' + jmeno + '"]');
-      return pole ? String(pole.value || '').trim() : '';
-    }
-    if (!hodnota('klient') || !hodnota('nazev')) return 1;
-    if (!hodnota('cena')) return 2;
+  function krokFormulare(el, values) {
+    var data = values || novaHodnoty(el);
+    if (!String(data.client || '').trim() || !String(data.name || '').trim()) return 1;
+    if (!String(data.price || '').trim()) return 2;
     return 3;
   }
 
@@ -2352,7 +2398,77 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   O.nova = {
+    ctiModel: function () {
+      var values = novaHodnoty(novaEl);
+      return {
+        values: values,
+        types: TYPY.map(function (key) {
+          return { key: key, label: typSlovem(key), description: TYP_VETA[key] };
+        }),
+        clients: D.db.klienti.map(function (client) {
+          return { id: client.id, name: client.jmeno, city: client.mesto || '' };
+        }),
+        owners: D.lide().map(function (person) {
+          return { id: person.id, name: D.jmenoCloveka(person.id) };
+        }),
+        clientHint: textHintKlienta(values.client),
+        copiedFrom: predlohaZ || '',
+        priceList: modelCeniku(),
+        recentJobs: modelPoslednich(),
+        bench: modelPonku(),
+        estimate: { min: 0, max: 999, step: 5 },
+        step: krokFormulare(novaEl, values),
+        work: modelNovaWork(values.deadline, values.ownerId)
+      };
+    },
+
+    ctiFormular: function (values) {
+      var data = values || novaHodnoty(novaEl);
+      return {
+        clientHint: textHintKlienta(data.client),
+        step: krokFormulare(novaEl, data),
+        estimateValue: zPole(data.estimate),
+        work: modelNovaWork(data.deadline, data.ownerId)
+      };
+    },
+
+    synchronizuj: function (values) {
+      if (!novaEl || !values) return;
+      var pole = {
+        client: 'klient',
+        name: 'nazev',
+        price: 'cena',
+        estimate: 'odhad',
+        deadline: 'termin',
+        nextStep: 'krok'
+      };
+      Object.keys(pole).forEach(function (key) {
+        var field = novaEl.querySelector('[data-pole="' + pole[key] + '"]');
+        var value = values[key] == null ? '' : String(values[key]);
+        if (field && field.value !== value) field.value = value;
+      });
+      var type = values.type || 'Automatizace';
+      var typeField = p(novaEl, 'typ');
+      if (typeField && typeField.dataset.typ !== type) nastavTyp(novaEl, type);
+      if (Object.prototype.hasOwnProperty.call(values, 'ownerId')) {
+        var owner = values.ownerId == null ? D.ja() : String(values.ownerId);
+        var selected = owner === D.ja() ? null : owner;
+        if (novaKdo !== selected) {
+          novaKdo = selected;
+          kresliVolicKdo(novaEl, owner);
+        }
+      }
+    },
+
+    posunOdhad: function (hodnota, smer) {
+      return Math.max(0, Math.min(999, zPole(hodnota) + (smer < 0 ? -5 : 5)));
+    },
+
+    vytvor: function (values) {
+      return zalozZakazku(novaEl, values);
+    },
     sestav: function (el) {
+      novaEl = el;
       // Vyplněný formulář ve fragmentu je návrhová pravda pro galerii.
       // V appce se otevírá prázdný, jinak by jedno ťuknutí založilo
       // zakázku pro cizího klienta.
@@ -2428,6 +2544,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     },
 
     kresli: function (el) {
+      novaEl = el;
       // Předloha se rozbaluje jako první, tedy dřív než hintKlienta:
       // nápověda pod polem klienta má odpovídat tomu, co v poli po
       // rozbalení opravdu stojí, ne tomu, co v něm bylo předtím.
@@ -2463,11 +2580,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /* Nova zakazka je rezim vytvoreni tehoz workspace: vlastnik z volice,
      stav vzdy Planned, priorita z prave psaneho terminu. Zadna nova data,
      jen jina rec o tom, co ve formulari stoji. */
-  function kodNovaWork(el) {
-    var kdo = novaKdo === null ? D.ja() : novaKdo;
-    var vlastnik = D.jmenoCloveka(kdo) || 'Anyone';
-    var pole = el ? el.querySelector('[data-pole="termin"]') : null;
-    var termin = pole ? String(pole.value || '') : '';
+  function modelNovaWork(termin, kdo) {
+    if (kdo === undefined) kdo = novaKdo === null ? D.ja() : novaKdo;
     var priorita = 'Normal';
     if (termin) {
       if (termin < D.den(D.dnes())) priorita = 'High';
@@ -2476,10 +2590,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (dnu <= 7) priorita = 'Soon';
       }
     }
-    return '<span class="nova-work-metric"><span>Owner</span><strong>' + esc(vlastnik) +
-      '</strong></span><span class="nova-work-metric"><span>Status</span><strong>Planned' +
+    return {
+      ownerId: kdo,
+      owner: D.jmenoCloveka(kdo) || 'Anyone',
+      status: 'Planned',
+      priority: priorita
+    };
+  }
+
+  function kodNovaWork(el) {
+    var pole = el ? el.querySelector('[data-pole="termin"]') : null;
+    var work = modelNovaWork(pole ? String(pole.value || '') : '');
+    return '<span class="nova-work-metric"><span>Owner</span><strong>' + esc(work.owner) +
+      '</strong></span><span class="nova-work-metric"><span>Status</span><strong>' + work.status +
       '</strong></span><span class="nova-work-metric"><span>Priority</span><strong>' +
-      esc(priorita) + '</strong></span>';
+      esc(work.priority) + '</strong></span>';
   }
 
   // ============================================================
