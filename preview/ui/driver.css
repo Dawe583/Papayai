@@ -1,0 +1,12 @@
+body:is(.skin-den,.skin-noc).app .view[data-view="ridic"] .screen.s-ridic > .stage {
+  background: #030c1d;
+  color: #ffffff;
+}
+
+body:is(.skin-den,.skin-noc).app .view[data-view="ridic"] .vision-react-surface .workspace-page-title {
+  color: #ffffff !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1.375 !important;
+  letter-spacing: normal !important;
+}

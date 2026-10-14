@@ -34126,134 +34126,6 @@ body.app.skin-noc .view .screen {
     body.app .view > .screen.s-soukromi > .stage > .q-prubeh-cteni { grid-column: 1 / span 2; }
   }
 
-  /* KPI strip. Sest cisel v jedne rade, na uzkem dvakrat tri.
-     Kazde vede jinam, strip je rozcestnik, ne soucet. */
-  .s-ridic .kpi { display: grid; gap: var(--s2); margin-top: var(--s2); grid-template-columns: repeat(2, 1fr); }
-  @media (min-width: 900px) {
-    /* Šest polí vedle sebe potřebuje šířku desky, ne strop sazby.
-       Se stropem 564 (viz .plat níž) vycházelo na pole 78 bodů obsahu
-       a číslo "61 200 Kc" se lámalo na dva řádky, popisek "Contracts
-       ending" se ořezával. Bez stropu má pole na 1440 přes 170 bodů
-       a číslo se vejde celé. Strop sazby platí pro prózu, ne pro
-       řadu čísel: řádka s popiskem vlevo a hodnotou vpravo není
-       souvislá věta (app.css, oddíl Šířka bloku je šířka dráhy). */
-    .s-ridic .kpi { --sirka-bloku: none; grid-template-columns: repeat(6, 1fr); }
-  }
-  .s-ridic .kpi .stat { min-width: 0; }
-  .s-ridic .kpi .stat .n { font-size: var(--t3); }
-  /* MATERIÁL STRIPU. Naměřeno sondou preview/_desky.js 3. září:
-     .s-ridic .kpi .stat mělo výplň rgba(0, 0, 0, 0) ve všech 24
-     naměřených výskytech (telefon 402 i stůl 1440, Den i Noc)
-     a přes hranu 1,000 az 1,001 při laťce 1,25. Šest čísel leželo
-     přímo na zemi a holá plocha obrazovky byla 60,2 procenta obsahu.
-
-     PLÁT NA SKUPINU, LIST NA DLAŽDICI. Strip je jedna skupina obsahu
-     s vlastní hranicí, tedy plát (etalon.css, oddíl RODINA POVRCHŮ:
-     plát je karta, papír, skupina, seznam, statistika). Šest polí
-     v ní jsou samostatné předměty, každé vede jinam, tedy uvnitř
-     plátu LIST; plát v plátu se ruší (smlouva materiálu, bod 3).
-
-     PROČ SE NEPOUŽIL .stats. Skupina .stats plát z etalonu dostává
-     sama, jenže app.css jí zároveň statistiku uvnitř VÝSLOVNĚ zakazuje
-     (oddíl STATISTIKA PLOCHU NEDOSTÁVÁ: trojice čísel dělená vzduchem
-     nemá být tři krabičky), a to je doktrína, ne opomenutí. Tenhle
-     strip je jiný předmět: není to trojice dělená vzduchem, je to
-     rozcestník o šesti polích ve mřížce dva krát tři. Pravidlo proto
-     nese třídu obrazovky a nikam dál nedosáhne.
-
-     VLASOVÝ PRSTENEC ZE STEJNÉHO DŮVODU JAKO U STATISTIKY V DESCE
-     (etalon.css, oddíl STATISTIKA DOSTÁVÁ PLÁT): samotný list je proti
-     plátu 1,02 az 1,08, což ve Dni oko nenajde. Prstenec je
-     --sk-ryha-tmava, tedy táž ryha jako dělicí linky, a je to obrys,
-     ne stín, takže bráně kázně elevace nepřibývá recept.
-
-     Sklo se nehne: obě pravidla nesou body:is(.skin-den,.skin-noc). */
-  body:is(.skin-den,.skin-noc) .s-ridic .kpi {
-    border-radius: var(--r-l);
-    background-color: var(--sk-plocha-barva);
-    background-image: var(--sk-plocha);
-    box-shadow: var(--sk-1) !important;
-    padding: 12px;
-  }
-  body:is(.skin-den,.skin-noc) .s-ridic .kpi .stat {
-    border-radius: var(--r-s);
-    background-color: var(--sk-list-barva);
-    background-image: var(--sk-list);
-    outline: var(--w-s) solid var(--sk-ryha-tmava, transparent);
-    outline-offset: -1px;
-    box-shadow: none !important;
-    padding: 12px;
-  }
-  /* Deska s obsahem. Jmenuje se plat, ne plocha, a je to oprava
-     z 3. zari: .plocha je globalni jmeno vysouvaci plachty (app.css:450,
-     position fixed, inset 0, z-index 45). Vaha 0,2,0 tady sice prebila
-     grid-template-columns, ale position ani inset obrazovka neprepisovala,
-     takze cely obsah techhle sesti obrazovek byl fixni prekryv pres
-     displej: .stage merila scrollHeight 836 proti clientHeight 836,
-     tedy nerolovala, a tlacitka koncila pod listou (Switch mode 798 az
-     842 pri liste od 784). Zmereno na skle, telefon 402 na 874. */
-  .s-ridic .plat { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s3); }
-  .s-ridic .celo { min-width: 0; }
-  /* Stejná hranice jako Pipeline: po navigaci zbývá při okně 1240
-     plocha 912 bodů; tři dráhy s mezerami potřebují nejméně 858. */
-  @media (min-width: 1240px) {
-    /* STROP 564 SE NA DESCE SUNDÁVÁ, jinak se sloupce překryjí.
-       app.css dává každému dítěti jeviště max-width: var(--sirka-bloku,
-       var(--celo)), tedy 564 bodů, a --sirka-bloku vypíná jen mřížka
-       jeviště, kterou tahle obrazovka nezapíná (bok tu leží uvnitř
-       .plat, ne přímo na jevišti). Do 564 bodů se ale dva boky po 270
-       a dvě mezery po 24 nevejdou: zbývá minus 24, takže minmax(0, 1fr)
-       spadne na nulu a ČELO leží pod bokem. Naměřeno na 1440 (snímek
-       vlny 16, pipeline-stul-den.png): nadpis Follow up queue zlomený
-       po jednom slově a sloupec Win and loss přes něj.
-       Strop se proto ruší na tomhle jednom bloku; ostatní bloky jeviště
-       (popisek, strip) si 564 nechávají, takže se míra sazby nemění. */
-    /* JEN V APPCE, NE V GALERII (vlna 18, předání DB). Bez předpony
-       body.app sedělo pravidlo i na rámeček galerie a popisek Tasks
-       v boku ležel celý pod čipem stavu z centra upozornění: brána
-       check.js hlásila ZAKRYTO, 1,00:1 ve Dni i v Noci
-       (scratchpad/DBfin/check-1.log, předání DB, oddíl 2). Táž
-       předpona jako v 20-sliby.html; appka se nemění ani o bod. */
-    body.app .view .screen.s-ridic > .stage > .plat { --sirka-bloku: none; grid-template-columns: minmax(0, 1fr) 270px 270px; align-items: start; }
-  }
-  /* Report. Predformatovany text, protoze Markdown se cte lip v kuse
-     nez po radcich.
-
-     MATERIÁL: STUDNA V PLÁTU. Naměřeno sondou preview/_desky.js
-     3. září: .txt.report měl výplň rgba(0, 0, 0, 0) a přes hranu
-     1,016 (medián z dvanácti sond), nejhorší sonda 1,000. Dvanáct
-     tisíc bodů čtverečních textu leželo přímo na zemi.
-
-     Token --sk-studna je podle své hlavičky pro graf, vstupní pole
-     a pás postupu, tedy pro OKNO S OBSAHEM K PŘEČTENÍ, a report je
-     přesně to: hotový text, který se čte, ne řádky, které se
-     prohlížejí. Táž hlavička ale říká, že se studna kreslí jen
-     v plátu, nikdy na zemi (na zemi drží 1,08:1), proto značka nese
-     obojí: .sk-plat kolem, .sk-studna uvnitř. Obě třídy jsou z etalonu
-     a platí jen pod body.plochy, takže se sklo nehne ani o bod.
-
-     Dvanáct bodů dovnitř studny je táž dávka, jakou si bere plát
-     kolem ní; bez ní by první řádek Markdownu seděl na oblouku. */
-  .s-ridic .report { white-space: pre-wrap; }
-  body:is(.skin-den,.skin-noc) .s-ridic .report { padding: 12px; }
-  /* PLÁT KOLEM STUDNY MĚŘÍ TOLIK, CO STUDNA. app.css dává próze
-     (.txt, .pod, .prazdno, .sub) strop --mera-text 444 bodů, kdežto
-     obal je dítě jeviště a bral si celých 564: naměřeno na 1440
-     plát 288 az 810 a studna v něm 302 az 742, tedy 68 bodů holého
-     plátu vpravo od textu. fit-content sráží obal na to, co v něm
-     opravdu je (strop prózy plus dvakrát dvanáct odsazení), a
-     max-width: 100% ho na telefonu drží uvnitř dráhy, kde próza strop
-     nemá a nejdelší řádka Markdownu je delší než displej. */
-  body:is(.skin-den,.skin-noc) .s-ridic .sk-plat { width: fit-content; max-width: 100%; }
-  /* STUDNA V PLÁTU BERE SOUSTŘEDNÝ RÁDIUS (vlna 18, K2). Plát má
-     --r-l 26 a po rámu plátu z D0 výplň 11 bodů, studna uvnitř nesla
-     --r-m 18: brána pretek.js hlásila F "ridic sk-plat txt r26 pad11
-     > r18", rezerva 3 body na 402, 768 i 1440 (scratchpad/h-pretek.log
-     řádek 34), a klíč s pad11 stál mimo rohatku. --r-vnitrni je 26
-     mínus 12, tedy 14; proti 26 mínus 11 je rozdíl 1 bod pod tolerancí
-     2. Sklo se nehne, pravidlo nese body:is(.skin-den,.skin-noc). */
-  body:is(.skin-den,.skin-noc) .s-ridic .sk-plat > .txt.sk-studna { border-radius: var(--r-vnitrni); }
-
   /* Trojice opakujicich se penez. Hlava obrazovky, takze pres celou
      sirku, boky stoji az pod ni. */
   .s-cashflow .cisla { flex-wrap: wrap; row-gap: var(--s3); column-gap: var(--s3); }
@@ -37622,8 +37494,8 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
   --ui-radius: 20px;
   --ui-radius-small: 12px;
   --ui-content: 1440px;
-  --ui-sidebar: 252px;
-  --ui-toolbar-height: 60px;
+  --ui-sidebar: 250px;
+  --ui-toolbar-height: 75px;
   --ui-space: 8px;
   --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
   --lg-regular: var(--ui-glass);
@@ -38265,6 +38137,13 @@ body:is(.skin-den,.skin-noc).app .dock > :is(.zar,.dock-rule,.well-round) { disp
 body:is(.skin-den,.skin-noc).app .dock .bok { display: contents !important; }
 
 body:is(.skin-den,.skin-noc).app .dock .console-toolbar {
+  --vision-navbar-background: #030c1d;
+  --vision-navbar-gradient: linear-gradient(123.64deg, rgba(255, 255, 255, 0) -22.38%, rgba(255, 255, 255, 0.039) 70.38%);
+  --vision-navbar-ink: #ffffff;
+  --vision-navbar-muted: #a0aec0;
+  /* Vision #0075ff měl s bílou 4,21:1; tahle tmavší modrá drží laťku 4,5:1. */
+  --vision-navbar-primary: #0066cc;
+  --vision-navbar-shadow: inset 0 0 1px 1px rgba(255, 255, 255, 0.9), 0 20px 27px 0 rgba(0, 0, 0, 0.05);
   position: fixed;
   z-index: 1002;
   inset: 12px 24px auto calc(var(--ui-sidebar) + 24px);
@@ -38279,18 +38158,22 @@ body:is(.skin-den,.skin-noc).app .dock .console-toolbar {
   height: var(--ui-toolbar-height);
   max-height: var(--ui-toolbar-height);
   padding: 8px 14px 8px 18px;
-  border: 1px solid var(--ui-glass-edge);
-  border-radius: 18px;
-  color: var(--ui-ink);
-  background: var(--ui-panel);
+  border: 1px solid rgba(226, 232, 240, 0.3);
+  border-radius: 20px;
+  color: var(--vision-navbar-ink);
+  background-color: var(--vision-navbar-background);
+  background-image: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   pointer-events: auto;
 }
 
-body:is(.skin-den,.skin-noc).app.liquid .dock .console-toolbar,
-body:is(.skin-den,.skin-noc).app.liquid .dock .slots {
-  background: var(--ui-glass);
-  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
-  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
+body:is(.skin-den,.skin-noc).app.liquid .dock .console-toolbar {
+  background-image: var(--vision-navbar-gradient);
+  box-shadow: var(--vision-navbar-shadow) !important;
+  -webkit-backdrop-filter: blur(42px);
+  backdrop-filter: blur(42px);
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak {
@@ -38298,7 +38181,7 @@ body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak {
   align-items: center;
   min-width: 0;
   margin-inline-end: auto;
-  color: var(--ui-ink);
+  color: var(--vision-navbar-ink);
   text-decoration: none;
   font-size: 15px;
   font-weight: 650;
@@ -38308,7 +38191,7 @@ body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak {
 body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak small {
   display: block;
   margin-top: 3px;
-  color: var(--ui-ink-quiet);
+  color: var(--vision-navbar-muted);
   font-size: 11px;
   font-weight: 500;
 }
@@ -38334,28 +38217,36 @@ body:is(.skin-den,.skin-noc).app .dock .console-tools button {
   padding: 0 12px;
   border: 1px solid transparent;
   border-radius: 12px;
-  color: var(--ui-ink);
+  color: var(--vision-navbar-ink);
   background: transparent;
   font-size: 13px;
   font-weight: 600;
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-tools button:hover {
-  background: var(--ui-row-hover);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-tools .console-capture {
-  border-color: var(--ui-accent) !important;
-  color: var(--ui-accent-on) !important;
-  background: var(--ui-accent) !important;
+  border-color: var(--vision-navbar-primary) !important;
+  color: #ffffff !important;
+  background: var(--vision-navbar-primary) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-tools .console-capture:hover {
-  border-color: color-mix(in srgb, var(--ui-accent) 88%, var(--ui-ink)) !important;
-  color: var(--ui-accent-on) !important;
-  background: color-mix(in srgb, var(--ui-accent) 88%, var(--ui-ink)) !important;
+  border-color: #0052a3 !important;
+  color: #ffffff !important;
+  background: #0052a3 !important;
 }
 
+body:is(.skin-den,.skin-noc).app .dock .console-toolbar .console-tools :is(.q-btn.obrys,.console-actions) {
+  border-color: rgba(226, 232, 240, 0.3) !important;
+  color: var(--vision-navbar-ink) !important;
+  background: #1a1f37 !important;
+}
+body:is(.skin-den,.skin-noc).app .dock .console-toolbar .console-tools .nm {
+  color: var(--vision-navbar-ink);
+}
 body:is(.skin-den,.skin-noc).app .dock .console-tools svg {
   width: 18px;
   height: 18px;
@@ -38367,19 +38258,28 @@ body:is(.skin-den,.skin-noc).app .dock .console-tools svg {
 }
 
 body:is(.skin-den,.skin-noc).app .dock .appearance-control { margin: 0; }
-body:is(.skin-den,.skin-noc).app .dock .appearance-select {
+body:is(.skin-den,.skin-noc).app .view.on > .screen > .dock .console-toolbar .console-tools .appearance-control > .appearance-select[data-skin] {
   width: auto !important;
-  min-width: 94px;
-  padding: 0 28px 0 12px;
-  border: 1px solid var(--ui-surface-line) !important;
+  min-width: 94px !important;
+  padding: 0 28px 0 12px !important;
+  border: 1px solid rgba(226, 232, 240, 0.3) !important;
   border-radius: 12px !important;
-  color: var(--ui-ink) !important;
-  background: var(--ui-panel-raised) !important;
+  color: var(--vision-navbar-ink) !important;
+  color-scheme: dark;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #1a1f37 !important;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--vision-navbar-muted) 50%),
+    linear-gradient(135deg, var(--vision-navbar-muted) 50%, transparent 50%) !important;
+  background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50% !important;
+  background-repeat: no-repeat !important;
+  background-size: 4px 4px !important;
   font-size: 13px;
 }
 
 body:is(.skin-den,.skin-noc).app .dock .q-ucet { min-width: 0; }
-body:is(.skin-den,.skin-noc).app .dock .q-ucet-spoust {
+body:is(.skin-den,.skin-noc).app .view > .screen > .dock .console-toolbar .q-ucet-spoust.q-karta {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -38387,69 +38287,140 @@ body:is(.skin-den,.skin-noc).app .dock .q-ucet-spoust {
   padding: 4px 10px;
   border: 0;
   border-radius: 12px;
-  color: var(--ui-ink);
-  background: transparent;
+  color: var(--vision-navbar-ink) !important;
+  background: transparent !important;
   text-align: start;
 }
-body:is(.skin-den,.skin-noc).app .dock .q-ucet-spoust:hover { background: var(--ui-row-hover); }
-body:is(.skin-den,.skin-noc).app .dock .q-ucet-mail { color: var(--ui-ink-quiet); }
+body:is(.skin-den,.skin-noc).app .view > .screen > .dock .console-toolbar .q-ucet-spoust.q-karta:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+body:is(.skin-den,.skin-noc).app .dock .console-toolbar .q-ucet-mail { color: var(--vision-navbar-muted) !important; }
+body:is(.skin-den,.skin-noc).app .dock .console-toolbar .q-ucet-podobizna {
+  color: var(--vision-navbar-ink) !important;
+  background: #1a1f37 !important;
+  outline-color: rgba(226, 232, 240, 0.3) !important;
+}
 
 body:is(.skin-den,.skin-noc).app .dock .slots {
+  --vision-sidenav-active: #1a1f37;
+  --vision-sidenav-active-ink: #ffffff;
+  --vision-sidenav-text: #ffffff;
+  --vision-sidenav-icon-color: #3a416f;
+  --vision-sidenav-icon-active: #0075ff;
+  --vision-sidenav-gradient: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%);
   position: fixed;
   z-index: 1001;
-  inset: 12px auto 12px 12px;
+  inset: 0 auto 0 0;
   display: flex !important;
   flex-direction: column;
   align-items: stretch;
   gap: 15px;
-  width: calc(var(--ui-sidebar) - 24px);
+  width: var(--ui-sidebar);
   margin: 0;
   padding: 18px 12px;
   overflow-x: hidden;
   overflow-y: auto;
-  border: 1px solid var(--ui-glass-edge);
-  border-radius: 22px;
-  color: var(--ui-ink);
-  background: var(--ui-panel);
+  border: 0;
+  border-radius: 0;
+  color: var(--vision-sidenav-text);
+  background: var(--vision-sidenav-gradient);
+  background-color: #030c1d;
+  -webkit-backdrop-filter: blur(120px);
+  backdrop-filter: blur(120px);
+  box-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.05);
   pointer-events: auto;
   scrollbar-width: thin;
 }
 
-body:is(.skin-den,.skin-noc).app .dock .sidebar-group { width: 100%; }
-body:is(.skin-den,.skin-noc).app .dock .sidebar-group-title {
-  display: block;
-  margin: 4px 10px 6px;
-  color: var(--ui-ink-muted);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0;
-  line-height: 1.4;
-  text-transform: none;
+body:is(.skin-den,.skin-noc).app .dock .slots .vision-sidenav-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  margin: 10px 8px 12px;
+  padding: 0 8px 10px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.3);
+  color: var(--vision-sidenav-text);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
 }
-body:is(.skin-den,.skin-noc).app .dock .sidebar-group-items { display: grid; gap: 3px; }
+body:is(.skin-den,.skin-noc).app .dock .vision-breadcrumb {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-inline-end: auto;
+  color: var(--vision-navbar-ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body:is(.skin-den,.skin-noc).app .dock .sidebar-group { width: 100%; }
+body:is(.skin-den,.skin-noc).app .view.on .dock .sidebar-group-title {
+  display: block;
+  margin: 16px 0 8px 8px;
+  padding-left: 24px;
+  color: var(--vision-sidenav-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+body:is(.skin-den,.skin-noc).app .dock .sidebar-group-items { display: grid; gap: 0; }
 body:is(.skin-den,.skin-noc).app .dock .slots .bok-p {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 11px;
-  width: 100% !important;
+  gap: 12.8px;
+  width: calc(100% - 32px) !important;
   min-width: 0;
-  min-height: 40px;
-  padding: 0 10px;
+  min-height: 44px;
+  margin: 0 16px;
+  padding: 10.8px 12.8px 10.8px 16px;
   border: 1px solid transparent;
-  border-radius: 11px;
-  color: var(--ui-ink-muted);
+  border-radius: 15px;
+  color: var(--vision-sidenav-text);
   background: transparent;
   text-align: start;
-  font-size: 13px;
-  font-weight: 550;
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+  user-select: none;
 }
-body:is(.skin-den,.skin-noc).app .dock .slots .bok-p svg { width: 17px; height: 17px; flex: none; }
-body:is(.skin-den,.skin-noc).app .dock .slots .bok-p:hover { color: var(--ui-ink); background: var(--ui-row-hover); }
-body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
-  color: var(--ui-accent-ink);
-  background: var(--ui-selected);
-  font-weight: 650;
+body:is(.skin-den,.skin-noc).app .dock .slots .bok-p svg {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 8px;
+  border-radius: 12px;
+  color: var(--vision-sidenav-icon-color);
+  background: var(--vision-sidenav-active);
+  box-shadow: 0 4px 6px -1px rgba(20, 20, 20, 0.12), 0 2px 4px -1px rgba(20, 20, 20, 0.07);
+}
+body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] svg {
+  color: var(--vision-sidenav-active-ink);
+  background: var(--vision-sidenav-icon-active);
+}
+body:is(.skin-den,.skin-noc).app .dock .slots .bok-p:hover {
+  color: var(--vision-sidenav-text);
+  background: transparent;
+}
+body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] {
+  color: var(--vision-sidenav-active-ink) !important;
+  background: var(--vision-sidenav-active) !important;
+  font-weight: 500;
+}
+body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] .nm {
+  color: var(--vision-sidenav-active-ink) !important;
 }
 
 /* Phone navigation keeps four destinations and makes Menu a labeled action. */
@@ -38468,7 +38439,7 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
     inset: calc(8px + env(safe-area-inset-top)) 10px auto 10px;
     min-height: 56px;
     padding: 6px 8px 6px 14px;
-    border-radius: 18px;
+    border-radius: 20px;
   }
   body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak { font-size: 14px; }
   body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak small,
@@ -38529,10 +38500,6 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
     pointer-events: auto;
   }
   body:is(.skin-den,.skin-noc).app .dock .slots .bok-p svg { width: 18px; height: 18px; }
-  body:is(.skin-den,.skin-noc).app .dock .slots .bok-p[aria-current="page"] {
-    color: var(--ui-accent-ink);
-    background: var(--ui-selected);
-  }
   body:is(.skin-den,.skin-noc).app .dock .slots .hole { display: none; }
   body:is(.skin-den,.skin-noc).app .dock .slots .bok-p { min-width: 0; }
 }
@@ -38614,6 +38581,180 @@ body:is(.skin-den,.skin-noc).app .view .q-vypinac {
 }
 body:is(.skin-den,.skin-noc).app .view .q-vypinac[aria-checked="true"] { background: var(--ui-accent) !important; border-color: var(--ui-accent) !important; }
 
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) {
+  --vision-settings-ink: #ffffff;
+  --vision-settings-muted: #a0aec0;
+  --vision-settings-line: rgba(226, 232, 240, 0.3);
+  --vision-settings-input: #0f1535;
+  --vision-settings-primary: #0066cc;
+  --ui-ink: var(--vision-settings-ink);
+  --ui-ink-muted: #e2e8f0;
+  --ui-ink-quiet: var(--vision-settings-muted);
+  --ui-line: var(--vision-settings-line);
+  --ui-surface-line: var(--vision-settings-line);
+  --ui-panel: var(--vision-settings-input);
+  --ui-panel-raised: var(--vision-settings-input);
+  --ui-accent: var(--vision-settings-primary);
+  --ui-accent-ink: var(--vision-settings-muted);
+  --ui-accent-on: var(--vision-settings-ink);
+  --ui-danger: #fd5c70;
+  --ui-success: #35d28a;
+  --ui-warning: #ffb547;
+  background-color: #030c1d !important;
+  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
+  border: 0 !important;
+  border-radius: var(--ui-radius) !important;
+  color: var(--vision-settings-ink) !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) > .q-harmonika-hlava {
+  border: 0 !important;
+  color: var(--vision-settings-ink) !important;
+  background: transparent !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) .q-harmonika-hlava .nm {
+  color: var(--vision-settings-ink) !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) .q-harmonika-hlava svg {
+  stroke: var(--vision-settings-muted);
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) .q-harmonika-telo,
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) .q-harmonika-telo > .vnitrek {
+  color: var(--vision-settings-ink) !important;
+  background: transparent !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) .list {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) .row .k {
+  color: var(--vision-settings-ink) !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled .q-btn.skin {
+  border-color: var(--vision-settings-line) !important;
+  color: var(--vision-settings-ink) !important;
+  background: #1a1f37 !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled .q-vypinac {
+  border-color: var(--vision-settings-line) !important;
+  background: #1e244b !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled .q-vypinac[aria-checked="true"] {
+  border-color: #0075ff !important;
+  background: #0075ff !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-data .q-pruh {
+  border: 1px solid var(--vision-settings-line);
+  background: var(--vision-settings-input) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-data .q-pruh > .dil {
+  background: var(--vision-settings-primary) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-data .q-pruh-hlava {
+  color: var(--vision-settings-muted) !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-data .q-pruh-hlava .hodnota {
+  color: var(--vision-settings-ink) !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-data .q-alert.varovani {
+  border-inline-start: 4px solid var(--ui-warning) !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni {
+  --vision-settings-ink: #ffffff;
+  --vision-settings-muted: #a0aec0;
+  --vision-settings-line: rgba(226, 232, 240, 0.3);
+  --vision-settings-input: #0f1535;
+  --vision-settings-primary: #0066cc;
+  --ui-ink: var(--vision-settings-ink);
+  --ui-ink-muted: #e2e8f0;
+  --ui-ink-quiet: var(--vision-settings-muted);
+  --ui-line: var(--vision-settings-line);
+  --ui-surface-line: var(--vision-settings-line);
+  --ui-panel: var(--vision-settings-input);
+  --ui-panel-raised: var(--vision-settings-input);
+  --ui-accent: var(--vision-settings-primary);
+  --ui-accent-ink: var(--vision-settings-muted);
+  --ui-accent-on: var(--vision-settings-ink);
+  --ui-danger: #fd5c70;
+  --ui-success: #35d28a;
+  --ui-warning: #ffb547;
+  background-color: #030c1d !important;
+  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
+  border: 0 !important;
+  border-radius: var(--ui-radius) !important;
+  color: #ffffff !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni > .q-harmonika-hlava {
+  border: 0 !important;
+  color: #ffffff !important;
+  background: transparent !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .q-harmonika-hlava .nm,
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .row .k { color: #ffffff !important; }
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .q-harmonika-hlava svg { stroke: #a0aec0; }
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .q-harmonika-telo,
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .q-harmonika-telo > .vnitrek {
+  color: #ffffff !important;
+  background: transparent !important;
+}
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .list {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+
+body:is(.skin-den,.skin-noc).app .view .s-zakazky .hero {
+  color: #ffffff !important;
+  border-radius: var(--ui-radius) !important;
+}
+
+body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
+  color: #ffffff !important;
+  background-color: #030c1d !important;
+  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
+  border: 0 !important;
+  border-radius: var(--ui-radius) !important;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
+    background-image: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  }
+}
+body:is(.skin-den,.skin-noc).app .view .s-dokumenty .neu-card-well {
+  color: #ffffff !important;
+  background-color: #0f1535 !important;
+  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
+  border-color: rgba(226, 232, 240, 0.3) !important;
+  border-radius: var(--ui-radius) !important;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body:is(.skin-den,.skin-noc).app .view .s-dokumenty .neu-card-well {
+    background-image: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  }
+}
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) {
   display: flex;
   align-items: center;
@@ -38806,7 +38947,20 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
   body:is(.skin-den,.skin-noc).app .view .kresba.budik.linearni .plneni { animation: none !important; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  body:is(.skin-den,.skin-noc).app.liquid :is(.dock .console-toolbar,.dock .slots,.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
+  body:is(.skin-den,.skin-noc).app.liquid .dock .console-toolbar,
+  body:is(.skin-den,.skin-noc).app.liquid .dock .slots {
+    border-color: rgba(255, 255, 255, 0.75) !important;
+    background: #030c1d !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj,#nast-pripojeni) {
+    background-image: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  }
+  body:is(.skin-den,.skin-noc).app.liquid :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
     border-color: var(--ui-line);
     background: var(--ui-panel);
     box-shadow: none;
@@ -52487,136 +52641,16 @@ INVOICES ISSUED
 <div class="line"></div>
 <div class="phones">
 <div class="phone-slot">
-<div class="ram"><!-- Driver overview. Rozsireni Home o KPI strip (runway, cash
-     tento mesic, overdue, vazena pipeline, ukoly na dnes a smlouvy
-     ke konci), centrum alertu (runway pod 60 dni, zalohy starsi 14
-     dni, smlouva konci do 30 dni, nabidka bez odpovedi 7 a vice dni)
-     a tydenni report do mailu jako Markdown. Obsah pise O.ridic
-     v preview/moduly/99-provoz.js.
-
-     STAVY NA JEDNE DESCE. Idealni strip nahore, prazdno u alertu,
-     preplneni v reportu a rozdelany stav u konceptu mailu.
-     NA TELEFONU JEDNA DRAHA, NA STOLE CELO A DVA BOKY po 270 bodech. -->
-
-<div class="phone">
+<div class="ram"><div class="phone">
   <div class="screen s-ridic">
     <i class="notch"></i>
     <div class="statusbar">
       <span>9:41</span>
       <span class="sig"><i></i><i></i><i></i><i></i></span>
     </div>
-
     <div class="stage">
-
-      <span class="lbl mt3">Driver overview</span>
-
-      <!-- IDEALNI STAV. Sest cisel, kazde odjinud. -->
-      <div class="kpi">
-        <div class="stat">
-          <span class="n" data-p="rdRunway">188</span>
-          <span class="lbl">Runway days</span>
-        </div>
-        <div class="stat">
-          <span class="n" data-p="rdCash">48 000</span>
-          <span class="lbl">Cash this month</span>
-        </div>
-        <div class="stat">
-          <span class="n" data-p="rdOverdue">12 000</span>
-          <span class="lbl">Overdue</span>
-        </div>
-        <div class="stat">
-          <span class="n" data-p="rdPipeline">76 800</span>
-          <span class="lbl">Weighted pipe</span>
-        </div>
-        <div class="stat">
-          <span class="n" data-p="rdUkoly">2</span>
-          <span class="lbl">Tasks today</span>
-        </div>
-        <div class="stat">
-          <span class="n" data-p="rdSmlouvy">1</span>
-          <span class="lbl">Contracts ending</span>
-        </div>
-      </div>
-
-      <div class="plat">
-        <div class="celo">
-          <!-- ALERTY. Co hori, serazene od nejhorsiho. -->
-          <span class="lbl">Alert center</span>
-          <div class="list tight mt1" data-p="rdAlerty">
-            <div class="row"><span class="k">Deposit older than 14 days</span><span class="v"><span class="q-chip mala varovani">Warning</span></span></div>
-            <div class="row"><span class="k">Contract ends, Lease, in 12 days</span><span class="v"><span class="q-chip mala varovani">Warning</span></span></div>
-            <div class="row"><span class="k">Proposal to Clinic silent 9 days</span><span class="v"><span class="q-chip mala varovani">Warning</span></span></div>
-            <div class="row"><span class="k">Proposal to Baker silent 34 days</span><span class="v"><span class="q-chip mala pozor">Alert</span></span></div>
-          </div>
-
-          <!-- PREPLNENI. Tydenni report jako Markdown. -->
-          <span class="lbl mt3">Weekly report</span>
-          <!-- STUDNA V PLÁTU, viz oddíl Report ve stylu výš. Obě třídy
-               kreslí jen kůže Surface, ve skle jsou to prázdná jména. -->
-          <div class="sk-plat mt1"><div class="txt report sk-studna" data-p="rdReport"># Weekly report, 3 September 2026
-
-Runway: 188 days
-Cash this month: 48000 Kc
-Overdue: 12000 Kc
-Weighted pipeline: 76800 Kc
-Tasks today: 2
-Contracts ending: 1
-
-Alerts:
-- [warning] Deposit older than 14 days
-- [warning] Contract ends, Lease, in 12 days
-- [warning] Proposal to Clinic silent 9 days
-- [alert] Proposal to Baker silent 34 days</div></div>
-
-          <!-- ROZDELAVANY STAV. Koncept mailu pred odeslanim. -->
-          <div class="hstack mt2">
-            <button class="q-btn obrys" type="button">Send by mail</button>
-            <button class="q-btn tichy" type="button">Copy text</button>
-          </div>
-        </div>
-
-        <!-- PRVNI BOK. Dnes v kostce. -->
-        <div class="deska-bok">
-          <span class="lbl">Today</span>
-          <!-- SLOT SE JMENUJE rdUkolyBok, NE rdUkoly, a je to oprava.
-               Táž značka stála dvakrát: jednou v KPI stripu, jednou tady.
-               pis() hledá slot přes querySelector, tedy plnil se jen
-               první v pořadí značky a tenhle zůstával na napsané dvojce
-               napořád. Renderer O.ridic v preview/moduly/99-provoz.js
-               slot od 3. září plní taky, takže pás i bok ukazují
-               totéž číslo; naměřeno po přidání tří úkolů oboje 5,
-               předtím bok navždy 2. -->
-          <div class="list tight mt1">
-            <div class="row"><span class="k">Tasks</span><span class="v tab" data-p="rdUkolyBok">0</span></div>
-            <!-- HÁČKY rdSlibyBok A rdSchuzkyBok ZŮSTÁVAJÍ NA NULE (vlna 18,
-                 C6, dráha D5). Renderer téhle obrazovky je O.ridic
-                 v preview/moduly/99-provoz.js, který vlastní dráha D3, a
-                 druhý renderer na jeden pohled rám nezná (app.js
-                 vykresli(): jeden O[jmeno]). Čísla jsou hotová
-                 v window.Etalon.denik.slibyDnes() a schuzkyDnes()
-                 (42-denik.js); předání D5 nese pro 99-provoz.js dva řádky
-                 pis(). Nad zkušebními daty projdi.js jsou obě nula: sliby
-                 mají termín zítra nebo jsou splněné a jediná schůzka
-                 deníku má datum včera (wf/D5/sonda-6.log). -->
-            <div class="row"><span class="k">Promises due</span><span class="v tab" data-p="rdSlibyBok">0</span></div>
-            <div class="row"><span class="k">Meetings</span><span class="v tab" data-p="rdSchuzkyBok">0</span></div>
-          </div>
-        </div>
-
-        <!-- DRUHY BOK. Prazdno jako dukaz, ze nic nehori. -->
-        <div class="deska-bok">
-          <span class="lbl">Quiet</span>
-          <!-- PRÁZDNO STOJÍ V SEZNAMU, tak jako na starých obrazovkách.
-               Samo o sobě je to text bez povrchu: naměřeno 1,004 přes
-               hranu (sonda preview/_desky.js). Seznam mu dá plát, na
-               jehož místě prázdno stojí, a etalon mu k tomu dopíše
-               dvanáct bodů dovnitř (oddíl PRÁZDNO JE OBSAH SEZNAMU). -->
-          <div class="list"><div class="prazdno"><b>No alerts</b>Nothing burns. A clear desk is a state, not a bug.</div></div>
-        </div>
-      </div>
-
+      <div id="papayai-driver-react-root"></div>
     </div>
-
     <div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
@@ -52629,7 +52663,6 @@ Alerts:
       </nav>
       <i class="well-round"></i>
     </div>
-
   </div>
 </div></div>
 <p class="slot-cap">Driver overview</p>

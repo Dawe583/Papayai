@@ -955,11 +955,61 @@ function jePolopruhledne(c, klic) {
         }
       }, 'desktop nav labels, hit area, and icon boxes follow Vision Sidenav');
       await page.evaluate(() => Etalon.app.jdi('ridic'));
+      const driverRoot = page.locator('.view.on #papayai-driver-react-root');
+      assert.equal(await driverRoot.count(), 1, 'Driver route mounts the React workspace');
+      await page.waitForSelector('.view.on #papayai-driver-react-root [data-ui="driver-overview"]');
+      assert.equal(await driverRoot.locator('[data-driver-kpi]').count(), 6);
+      assert.equal(await driverRoot.locator('[data-driver-alerts]').count(), 1);
+      assert.equal(await driverRoot.locator('[data-driver-report]').count(), 1);
+      assert.equal(await page.locator('.view.on .s-ridic .kpi').count(), 0,
+        'Driver route no longer renders legacy KPI markup');
+      const driverSurface = await driverRoot.evaluate(el => {
+        const surface = el.querySelector('.vision-react-surface');
+        const card = getComputedStyle(el.querySelector('[data-driver-kpi="runway"]'));
+        const title = getComputedStyle(el.querySelector('.workspace-page-title'));
+        return {
+          background: getComputedStyle(surface).backgroundColor,
+          titleColor: title.color,
+          cardGradient: card.backgroundImage,
+          cardRadius: card.borderRadius
+        };
+      });
+      assert.equal(driverSurface.background, 'rgb(3, 12, 29)');
+      assert.equal(driverSurface.titleColor, 'rgb(255, 255, 255)');
+      assert.match(driverSurface.cardGradient,
+        /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
+      assert.equal(driverSurface.cardRadius, '20px');
+      await page.waitForFunction(() => document.querySelector('.view.on[data-view="ridic"] .workspace-page-title'));
+      const driverMetrics = await page.evaluate(() => {
+        const k = window.Etalon.ridic.kpi();
+        const D = window.Etalon.data;
+        return {
+          runway: k.runway == null ? 'unknown' : String(k.runway),
+          cash: D.cislo(k.cashMesic || 0) + ' Kč',
+          overdue: D.cislo(k.overdue || 0) + ' Kč',
+          pipeline: D.cislo(k.pipelineVazena || 0) + ' Kč',
+          tasks: String(k.ukolyDnes),
+          contracts: String(k.smlouvyKonci)
+        };
+      });
+      const visibleDriverMetrics = await driverRoot.evaluate(el => Object.fromEntries(
+        [...el.querySelectorAll('[data-driver-kpi]')].map(card => [
+          card.dataset.driverKpi,
+          card.querySelector('[data-driver-value]')?.textContent.trim() || ''
+        ])
+      ));
+      assert.deepEqual(visibleDriverMetrics, driverMetrics,
+        'Driver dashboard shows live values from the existing Papayai data model');
       await page.waitForFunction(() => document.querySelector('.view.on[data-view="ridic"] .workspace-page-title'));
       assert.equal(
         (await page.locator('.view.on[data-view="ridic"] .workspace-page-title').innerText()).trim(),
         'Driver overview'
       );
+      const driverReport = await driverRoot.locator('[data-driver-report] pre').innerText();
+      const emailReport = driverRoot.locator('[data-driver-email]');
+      assert.equal(await emailReport.count(), 1);
+      assert.equal(await emailReport.getAttribute('href'), 'mailto:?subject=Papayai%20weekly%20report&body=' + encodeURIComponent(driverReport));
+      assert.equal(await driverRoot.getByRole('button', { name: 'Copy text' }).count(), 1);
       await page.evaluate(() => Etalon.app.jdi('dokumenty'));
       await page.evaluate(() => Etalon.app.jdi('dokumenty'));
       const documentCard = await page.locator('.view.on .s-dokumenty .neu-card-well').evaluate(el => {
