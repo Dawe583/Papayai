@@ -711,6 +711,13 @@ body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
     border: 1px solid rgba(255, 255, 255, 0.75) !important;
   }
 }
+body:is(.skin-den,.skin-noc).app .view .s-dokumenty .neu-card-well {
+  color: #ffffff !important;
+  background-color: #0f1535 !important;
+  background-image: none !important;
+  border-color: rgba(226, 232, 240, 0.3) !important;
+  border-radius: var(--ui-radius) !important;
+}
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) {
   display: flex;
   align-items: center;

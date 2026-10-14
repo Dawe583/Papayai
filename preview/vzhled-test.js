@@ -954,6 +954,15 @@ function jePolopruhledne(c, klic) {
           color: 'rgb(255, 255, 255)'
         }
       }, 'desktop nav labels, hit area, and icon boxes follow Vision Sidenav');
+      await page.evaluate(() => Etalon.app.jdi('dokumenty'));
+      const documentCard = await page.locator('.view.on .s-dokumenty .neu-card-well').evaluate(el => {
+        const style = getComputedStyle(el);
+        return { background: style.backgroundColor, radius: style.borderRadius, copy: el.innerText };
+      });
+      assert.equal(documentCard.background, 'rgb(15, 21, 53)');
+      assert.equal(documentCard.radius, '20px');
+      assert.match(documentCard.copy, /Checklist lives on each job/);
+      await page.evaluate(() => Etalon.app.jdi('soukromi'));
       await page.evaluate(() => Etalon.app.jdi('soukromi'));
       const privacyBanner = await page.locator('.view.on .s-soukromi .q-banner').evaluate(el => {
         const style = getComputedStyle(el);
