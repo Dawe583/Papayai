@@ -50,6 +50,7 @@ import {
 } from "react-icons/io5";
 import DriverWorkspace from "./DriverWorkspace.jsx";
 import JobsWorkspace from "./JobsWorkspace.jsx";
+import JobDetailWorkspace from "./JobDetailWorkspace.jsx";
 import OverviewWorkspace from "./OverviewWorkspace.jsx";
 
 const MENU_GROUPS = [
@@ -65,8 +66,8 @@ const MENU_GROUPS = [
   { title: "Account pages", routes: ["data", "pripojeni", "soukromi", "prihlaseni"] },
 ];
 
-const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky"]);
-const TITLES = { prehled: "Overview", ridic: "Driver overview", zakazky: "Jobs" };
+const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka"]);
+const TITLES = { prehled: "Overview", ridic: "Driver overview", zakazky: "Jobs", zakazka: "Job detail" };
 const ICONS = {
   prehled: IoHome,
   ridic: IoStatsChart,
@@ -139,6 +140,7 @@ function signedIn() {
 function PapayaiSidebar({ route, onNavigate }) {
   const [controller, dispatch] = useVisionUIController();
   const { miniSidenav, transparentSidenav, sidenavColor } = controller;
+  const activeRoute = route === "zakazka" ? "zakazky" : route;
   const hasAccount = signedIn();
   const groups = menuGroups(hasAccount);
   const accountLabel = hasAccount ? "Signed in" : "Not signed in";
@@ -226,11 +228,11 @@ function PapayaiSidebar({ route, onNavigate }) {
                 className="papayai-nav-link"
                 href={`#${item.kam}`}
                 data-route={item.kam}
-                aria-current={route === item.kam ? "page" : undefined}
+                aria-current={activeRoute === item.kam ? "page" : undefined}
                 name={item.jm}
                 icon={<IconGlyph size="15px" color="inherit" />}
                 color="info"
-                active={route === item.kam}
+                active={activeRoute === item.kam}
                 noCollapse
                 onClick={(event) => {
                   if (event.defaultPrevented || event.button !== 0 ||
@@ -461,7 +463,7 @@ function VisionApplication() {
       <div className="papayai-vision-app" data-ui="vision-app-shell">
         <PapayaiSidebar route={route} onNavigate={onNavigate} />
         <DashboardLayout title={TITLES[route]} onNavigate={onNavigate}>
-          {route === "prehled" ? <OverviewWorkspace /> : route === "ridic" ? <DriverWorkspace /> : <JobsWorkspace />}
+          {route === "prehled" ? <OverviewWorkspace /> : route === "ridic" ? <DriverWorkspace /> : route === "zakazky" ? <JobsWorkspace /> : <JobDetailWorkspace />}
         </DashboardLayout>
       </div>
     </>

@@ -66,15 +66,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return x;
   }
 
-  /** Číslo se směrem. Nepřepisuje se celé, přestaví se jen ta část zápisu,
-      která se opravdu změnila, a dosedne podle toho, jestli hodnota roste
-      nebo klesá. Číslo, které zůstalo, se nehne, a to je tady důležitější
-      než pohyb sám: kresli() běží při každé změně dat. */
-  function pisCislo(el, klic, text) {
-    var x = p(el, klic);
-    if (x) P.zmena(x, text);
-    return x;
-  }
   // ============================================================
   // OZNAM SMÁZÁNÍ A JEHO ZPĚT
   //
@@ -1158,6 +1149,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       c.setAttribute('aria-pressed', je ? 'true' : 'false');
     }
   }
+  function nastavVlastnikaZakazky(kdo) {
+    var z = zakazkaVDetailu();
+    if (!z) return false;
+    var id = z.id;
+    D.zmen(function (d) {
+      var x = d.zakazky.filter(function (y) { return y.id === id; })[0];
+      if (x) x.kdo = kdo;
+    });
+    Z.cvak('tik');
+    projev();
+    return true;
+  }
 
   /** Knihovna, pokud v sestavení je. Sestavení bez kokonut.js je
       legitimní stav (viz sklad.js, vazany()), proto je tu závora a ne
@@ -1212,6 +1215,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     if (kroky.length) P.sled(kroky);
   }
+  function zmenFazi(cil, el) {
+    var z = zakazkaVDetailu();
+    var target = Number(cil);
+    if (!z || !Number.isInteger(target) || target < 0 ||
+        target >= D.FAZE.length || target === z.faze) return null;
+    var odkud = z.faze;
+    var nova = D.posunFazi(z.id, target - z.faze);
+    Z.cvak('kov');
+    var a = A();
+    if (nova && a) {
+      a.rekni('Phase ' + nova);
+      if (el) setTimeout(function () { sledFaze(el, odkud, target); }, 0);
+    }
+    return nova;
+  }
 
   function plochaFazi(el) {
     var z = zakazkaVDetailu();
@@ -1247,21 +1265,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (!r) return;
       var cil = Number(r.dataset.i);
       A().zavriPlochu();
-      if (cil === z.faze) return;
-      var odkud = z.faze;
-      var nova = D.posunFazi(z.id, cil - z.faze);
-      Z.cvak('kov');
-      if (nova) {
-        A().rekni('Phase ' + nova);
-        // Až po překreslení, které si vyžádá zmen(): sled sahá na
-        // dílky pásku a ty v tuhle chvíli ještě nesou staré třídy.
-        setTimeout(function () { sledFaze(el, odkud, cil); }, 0);
-      }
+      zmenFazi(cil, el);
     });
   }
 
   /** Kontrolní seznam z Mozku. Odškrtává se, takže potřebuje místo,
       a to na kartě není. Na kartě zůstane počet, tedy stav. */
+  function prepniPolozkuChecklistu(index) {
+    var z = zakazkaVDetailu();
+    var c = z && seznamZakazky(z);
+    if (!c || !Array.isArray(c.polozky) || !c.polozky[index]) return false;
+    D.odskrtni(c.id, index);
+    Z.cvak('guma');
+    return true;
+  }
   function plochaSeznamu() {
     var z = zakazkaVDetailu();
     if (!z) return;
@@ -1300,8 +1317,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var r = e.target.closest('[data-i]');
       if (!r || !c) return;
       var i = Number(r.dataset.i);
-      D.odskrtni(c.id, i);
-      Z.cvak('guma');
+      if (!prepniPolozkuChecklistu(i)) return;
       nakresli();
       razitko(telo2.children[i]);
     });
@@ -1586,49 +1602,57 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     };
   }
 
+  function modelTempa(z) {
+    var t = tempoZakazky(z);
+    if (!t) return { stav: 'hotovo', typicky: 'nothing, it is ' + D.FAZE[z.faze] };
+    if (t.chybi !== undefined) {
+      return {
+        stav: 'vzorek',
+        typicky: 'no history yet',
+        vzorek: t.vzorek + ' of ' + TEMPO_VZOREK + ' phase stays'
+      };
+    }
+    var typicky = t.dnu === 0
+      ? 'any day now'
+      : D.dnu(t.dnu) + (t.hrube ? ', rough' : '');
+    var lhuta = 'no deadline set';
+    var pozde = false;
+    if (z.termin) {
+      var skluz = Math.round((D.zDne(t.kdy) - D.zDne(z.termin)) / D.DEN);
+      pozde = skluz > 0;
+      lhuta = pozde
+        ? D.dnu(skluz) + ' late'
+        : (skluz === 0 ? 'right on it' : D.dnu(-skluz) + ' spare');
+    }
+    return {
+      stav: 'odhad',
+      typicky: typicky,
+      pristani: D.datumKratce(t.kdy),
+      lhuta: lhuta,
+      pozde: pozde
+    };
+  }
+
   /** Tempo jako tři řádky boku. Odpovídá na tři otázky v tomhle pořadí:
       kolik práce ještě zbývá, kdy to podle historie dopadne a jestli se
       to vejde do slíbeného termínu. Poslední řádek je jediný důvod, proč
       první dva stojí za kreslení. */
   function bokTempa(z) {
-    var t = tempoZakazky(z);
-    if (!t) {
-      // Za předáním se odhad nekreslí, protože už není co odhadovat.
-      // Místo čísla se řekne, kde zakázka doopravdy je: dál čeká na
-      // peníze (Cash), ne na práci.
-      return radek('Typically left',
-        hodnota('nothing, it is ' + D.FAZE[z.faze], false));
+    var t = modelTempa(z);
+    if (t.stav === 'hotovo') {
+      return radek('Typically left', hodnota(t.typicky, false));
     }
-    if (t.chybi !== undefined) {
-      // Prázdno je stav. Říká se i to, čím se zaplní: každá posunutá
-      // fáze je jeden pobyt navíc, takže je vidět, jak daleko to je.
-      return radek('Typically left', hodnota('no history yet', false)) +
-        radek('Sample', hodnota(t.vzorek + ' of ' + TEMPO_VZOREK + ' phase stays', false));
+    if (t.stav === 'vzorek') {
+      return radek('Typically left', hodnota(t.typicky, false)) +
+        radek('Sample', hodnota(t.vzorek, false));
     }
-
-    // Nula dní není chyba výpočtu, je to nález: zakázka leží ve své
-    // fázi déle, než v ní minulé zakázky ležely, takže podle historie
-    // měla být hotová. Číslo 0 by se ale četlo jako "nic nezbývá", tedy
-    // jako hotovo, proto se v tom jednom případě píše slovem.
-    var kod = radek('Typically left', hodnota(t.dnu === 0
-        ? 'any day now'
-        : D.dnu(t.dnu) + (t.hrube ? ', rough' : ''), true)) +
-      radek('Lands about', hodnota(D.datumKratce(t.kdy), true));
-
-    if (!z.termin) {
-      return kod + radek('Against deadline', hodnota('no deadline set', false));
-    }
-    // Rozdíl proti slíbenému termínu. Kladné číslo znamená zpoždění,
-    // a to je jediné místo tohohle boku, kde se sahá po barvě: pozdě
-    // je stav, ne údaj.
-    var skluz = Math.round((D.zDne(t.kdy) - D.zDne(z.termin)) / D.DEN);
-    if (skluz > 0) {
-      return kod + radek('Against deadline',
-        '<span class="q-chip mala pozor">' + esc(D.dnu(skluz) + ' late') + '</span>');
-    }
-    return kod + radek('Against deadline',
-      hodnota(skluz === 0 ? 'right on it' : D.dnu(-skluz) + ' spare', true));
+    var kod = radek('Typically left', hodnota(t.typicky, true)) +
+      radek('Lands about', hodnota(t.pristani, true));
+    return kod + radek('Against deadline', t.pozde
+      ? '<span class="q-chip mala pozor">' + esc(t.lhuta) + '</span>'
+      : hodnota(t.lhuta, !!z.termin));
   }
+
 
   /** Jak dlouho zakázka ležela ve které fázi. Je to táž historie, kterou
       ukazuje plachta pásku, jen zkrácená na poslední tři kroky: v boku
@@ -1641,23 +1665,35 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join('');
   }
 
-  /** Kdo si to objednal. Odpověď na otázku, kvůli které se z detailu
-      chodí zpátky do kartotéky: co u mě ten člověk utratil, kolik toho
-      spolu máme a kam se mu píše. Utraceno je ze zaplacených faktur,
-      ne z cen zakázek: cena je dohoda, zaplaceno je fakt. */
-  function bokKlienta(z) {
+  function modelKlienta(z) {
     var k = D.klient(z.klient);
-    if (!k) return radek(hodnota('No client on this job', false), '');
+    if (!k) return null;
     var jeho = {};
     D.db.zakazky.forEach(function (x) { if (x.klient === k.id) jeho[x.id] = true; });
     var utratil = D.db.platby.reduce(function (a, x) {
       return (x.zaplaceno && jeho[x.zakazka]) ? a + x.castka : a;
     }, 0);
+    return {
+      id: k.id,
+      jmeno: k.jmeno,
+      kontakt: k.kontakt || 'not set',
+      utratil: utratil,
+      zakazek: Object.keys(jeho).length
+    };
+  }
+
+  /** Kdo si to objednal. Odpověď na otázku, kvůli které se z detailu
+      chodí zpátky do kartotéky: co u mě ten člověk utratil, kolik toho
+      spolu máme a kam se mu píše. Utraceno je ze zaplacených faktur,
+      ne z cen zakázek: cena je dohoda, zaplaceno je fakt. */
+  function bokKlienta(z) {
+    var k = modelKlienta(z);
+    if (!k) return radek(hodnota('No client on this job', false), '');
     return radek(esc(zkrat(k.jmeno)), hodnota('open', false),
                  ' data-go="klient" data-id="' + esc(k.id) + '"') +
-      radek('Spent', hodnota(cislo(utratil), true)) +
-      radek('Jobs', hodnota(String(Object.keys(jeho).length), true)) +
-      radek('Contact', hodnota(k.kontakt || 'not set', false));
+      radek('Spent', hodnota(cislo(k.utratil), true)) +
+      radek('Jobs', hodnota(String(k.zakazek), true)) +
+      radek('Contact', hodnota(k.kontakt, false));
   }
 
   // ============================================================
@@ -1744,6 +1780,74 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   O.zakazka = {
+    ctiModel: function () {
+      var z = zakazkaVDetailu();
+      if (!z) return null;
+      var klient = modelKlienta(z);
+      var seznam = seznamZakazky(z);
+      var lidi = D.lide().map(function (clovek) {
+        return { id: clovek.id, jmeno: D.jmenoCloveka(clovek.id) };
+      });
+      if (z.kdo && !lidi.some(function (clovek) { return clovek.id === z.kdo; })) {
+        lidi.push({ id: z.kdo, jmeno: D.jmenoCloveka(z.kdo) });
+      }
+      return {
+        id: z.id,
+        code: String(z.cislo || ''),
+        name: String(z.nazev || ''),
+        type: typSlovem(z.typ || ''),
+        client: klient,
+        clientName: klient ? klient.jmeno : 'No client',
+        phaseIndex: z.faze,
+        phase: velke(D.FAZE[z.faze] || 'Unknown'),
+        phases: D.FAZE.map(function (faze, index) {
+          return { index: index, name: velke(faze) };
+        }),
+        progress: D.FAZE.length > 1 ? z.faze / (D.FAZE.length - 1) * 100 : 0,
+        ownerId: z.kdo || '',
+        ownerName: D.jmenoCloveka(z.kdo) || 'Anyone',
+        owners: lidi,
+        price: z.cena || 0,
+        estimate: z.odhad || 0,
+        deadline: z.termin || '',
+        deadlineLabel: z.termin ? D.datum(z.termin) : 'No deadline',
+        relativeDeadline: z.termin ? D.zbyva(z.termin) : 'No deadline',
+        nextStep: z.dalsiKrok || '',
+        paid: zaplacenoZa(z.id),
+        toInvoice: D.kFakturaci(z),
+        checklist: seznam ? {
+          id: seznam.id,
+          name: seznam.nazev,
+          items: seznam.polozky.map(function (item, index) {
+            return { index: index, text: item.text, done: !!item.done };
+          }),
+          complete: seznam.polozky.filter(function (item) { return item.done; }).length
+        } : null,
+        history: D.historieFazi(z).map(function (item) {
+          return {
+            phase: velke(item.faze),
+            date: D.datum(item.kdy),
+            duration: D.dnu(item.dnu)
+          };
+        }),
+        pace: modelTempa(z),
+        status: stavPrace(z).label,
+        priority: prioritaPrace(z),
+        blockers: blokeryPrace(z)
+      };
+    },
+    ulozPole: ulozPole,
+    nastavVlastnika: nastavVlastnikaZakazky,
+    nastavFazi: function (faze) {
+      return zmenFazi(faze, null);
+    },
+    prepniPolozkuChecklistu: prepniPolozkuChecklistu,
+    opakuj: opakujZakazku,
+    smazPoPotvrzeni: smazZakazku,
+    fakturovat: function () {
+      var z = zakazkaVDetailu();
+      if (z) A().jdi('faktura', z.id);
+    },
     sestav: function (el) {
       nasadDrzeniSmazani(el);
       el.addEventListener('change', function (e) {
@@ -1762,15 +1866,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // Já/Všichni na Jobs a píše synchronizace do sloupce kdo.
         var kdo = e.target.closest('[data-kdo]');
         if (kdo && kdo.dataset.kdo !== undefined) {
-          var zk = zakazkaVDetailu();
-          if (zk) {
-            D.zmen(function (d) {
-              var x = d.zakazky.filter(function (y) { return y.id === zk.id; })[0];
-              if (x) x.kdo = kdo.dataset.kdo;
-            });
-            Z.cvak('tik');
-            projev();
-          }
+          nastavVlastnikaZakazky(kdo.dataset.kdo);
           return;
         }
         var b = e.target.closest('[data-akce]');
@@ -1784,10 +1880,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // Podklad k faktuře pro tuhle zakázku. Obrazovka faktura si ho
         // složí sama z toho, co na zakázce je, tedy z ceny, záloh a už
         // vystavených faktur. Hodiny do toho nevstupují.
-        if (akce === 'fakturovat') {
-          var zf = zakazkaVDetailu();
-          if (zf) A().jdi('faktura', zf.id);
-        }
+        if (akce === 'fakturovat') O.zakazka.fakturovat();
         if (akce === 'smaz') {
           // Dialog místo okamžitého smazání. Když ho obrazovka nemá,
           // maže se rovnou: tichý úkon, který se nedá potvrdit, je horší

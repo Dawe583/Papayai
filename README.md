@@ -5,11 +5,13 @@ zůstává jen schránka aplikace. Přihlášení používá skutečný Supabase
 žádná demo identita ani obcházení autentizace neexistuje.
 
 Přepis do připnuté šablony Vision UI je rozpracovaný. React shell nyní
-přebírá Overview, Driver overview a Jobs (`preview/ui/VisionApp.jsx:411-465`).
-Overview používá skladbu Dashboard šablony; Jobs používá její karty, tabulku,
-graf fází a timeline (`preview/ui/OverviewWorkspace.jsx:20-74`,
-`preview/ui/JobsWorkspace.jsx:63-668`).
-Registr obsahuje 40 obrazovek (`preview/build.py:144-230`); zbývajících 37,
+přebírá Overview, Driver overview, Jobs a Job detail
+(`preview/ui/VisionApp.jsx:69-70,414-466`).
+Overview používá skladbu Dashboard šablony; Jobs její karty, tabulku, graf
+fází a timeline (`preview/ui/OverviewWorkspace.jsx:20-74`,
+`preview/ui/JobsWorkspace.jsx:63-668`). Job detail používá Vision karty,
+formuláře, progress, timeline a dialogy (`preview/ui/JobDetailWorkspace.jsx:155-603`).
+Registr obsahuje 40 obrazovek (`preview/build.py:144-230`); zbývajících 36,
 vysunuté plochy i statická galerie `/nahled` ještě nejsou migrované
 (`preview/build.py:368-371,1943-2035`).
 

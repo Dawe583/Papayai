@@ -1096,12 +1096,12 @@ function jePolopruhledne(c, klic) {
       const jobFixture = await page.evaluate(() => {
         const D = Etalon.data;
         const mine = D.novaZakazka({
-          nazev: 'Vision Jobs Mine', typ: 'Web', cena: 12000, termin: D.den(D.dnes())
+          nazev: 'name', typ: 'Web', cena: 0, termin: D.den(D.dnes())
         });
         const other = D.novaZakazka({
-          nazev: 'Vision Jobs Other', typ: 'Audit', cena: 8000, termin: D.den(D.dnes())
+          nazev: 'name', typ: 'Audit', cena: 10000, termin: D.den(D.dnes())
         });
-        const archived = D.novaZakazka({ nazev: 'Vision Jobs Paid', cena: 7000 });
+        const archived = D.novaZakazka({ nazev: 'name', cena: 10000 });
         const owner = D.db.zakazky.find(job => job.id === mine).kdo;
         const otherOwner = owner === 'vision-test-owner'
           ? 'vision-test-owner-2'
@@ -1180,31 +1180,48 @@ function jePolopruhledne(c, klic) {
       await jobsRoot.locator(`[data-job-menu="${jobFixture.mine}"]`).click();
       await page.locator('[data-job-action="mistniOtevri"]').click();
       await page.waitForFunction(() => Etalon.app.aktualni === 'zakazka');
-      await page.evaluate(() => Etalon.app.jdi('zakazky'));
+      const detailRouteState = await page.evaluate(() => ({
+        route: Etalon.app.aktualni,
+        arg: Etalon.app.arg,
+        shell: !!document.querySelector('[data-ui="vision-app-shell"]'),
+        root: !!document.querySelector('[data-ui="vision-job-detail"]'),
+        jobs: !!document.querySelector('[data-ui="vision-jobs"]'),
+        locked: !!document.querySelector('.zamek.on'),
+        legacy: document.querySelector('.view.on')?.dataset.view || null
+      }));
+      const openedDetail = page.locator('[data-ui="vision-app-shell"] [data-ui="vision-job-detail"]');
+      assert.equal(detailRouteState.root, true,
+        'Open mounts the Vision Job detail: ' + JSON.stringify({ detailRouteState, errors }));
+      await openedDetail.locator('[data-job-back]').click();
+      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazky');
       await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
       const jobCountBeforeRepeat = await page.evaluate(() => Etalon.data.db.zakazky.length);
       await jobsRoot.locator(`[data-job-menu="${jobFixture.mine}"]`).click();
       await page.locator('[data-job-action="mistniZnovu"]').click();
       await page.waitForFunction(() => Etalon.app.aktualni === 'nova');
-      assert.equal(await page.locator('.view.on .s-nova [data-pole="nazev"]').inputValue(), 'Vision Jobs Mine');
+      assert.equal(await page.locator('.view.on .s-nova [data-pole="nazev"]').inputValue(), 'name');
       assert.equal(await page.evaluate(() => Etalon.data.db.zakazky.length), jobCountBeforeRepeat,
         'Repeat opens a prefilled form without creating a job');
       await page.evaluate(() => Etalon.app.jdi('zakazky'));
       await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
       const undoId = await page.evaluate(() => Etalon.data.novaZakazka({
-        nazev: 'Vision Jobs Undo', cena: 5000
+        nazev: 'name', cena: 10000
       }));
       await page.waitForFunction(id => document.querySelector(`[data-job-row="${id}"]`), undoId);
       await jobsRoot.locator(`[data-job-menu="${undoId}"]`).click();
       await page.locator('[data-job-action="mistniOtevri"]').click();
       await page.waitForFunction(() => Etalon.app.aktualni === 'zakazka');
-      await page.locator('.view.on .s-zakazka [data-akce="smaz"]').click();
-      await page.waitForFunction(() => {
-        const dialog = document.querySelector('.view.on .s-zakazka [data-p="potvrzeni"]');
-        return dialog && !dialog.hidden;
-      });
+      const undoDetail = page.locator('[data-ui="vision-app-shell"] [data-ui="vision-job-detail"]');
+      assert.equal(await undoDetail.count(), 1);
+      await undoDetail.locator('[data-job-delete]').click();
+      await page.waitForSelector('[data-job-delete-confirm]');
+      await page.getByRole('button', { name: 'Cancel' }).click();
+      assert.ok(await page.evaluate(id => Etalon.data.zakazka(id), undoId));
+      await undoDetail.locator('[data-job-delete]').click();
+      await page.waitForSelector('[data-job-delete-confirm]');
+      await page.waitForTimeout(100);
       await page.evaluate(() => {
-        const button = document.querySelector('.view.on .s-zakazka [data-akce="smazOpravdu"]');
+        const button = document.querySelector('[data-job-delete-confirm]');
         const rect = button.getBoundingClientRect();
         button.dispatchEvent(new PointerEvent('pointerdown', {
           bubbles: true,
@@ -1215,12 +1232,18 @@ function jePolopruhledne(c, klic) {
           clientY: rect.top + 2
         }));
       });
+      const holdState = await page.evaluate(() => ({
+        active: document.querySelector('[data-job-delete-confirm]')?.classList.contains('drzi'),
+        available: typeof Etalon.pohyb?.drzeni === 'function'
+      }));
+      assert.deepEqual(holdState, { active: true, available: true }, JSON.stringify(holdState));
       await page.waitForTimeout(500);
-      await page.waitForFunction(id => {
-        return Etalon.app.aktualni === 'zakazky' &&
-          !Etalon.data.zakazka(id) &&
-          document.querySelector('[data-ui="vision-jobs"] [data-jobs-undo]');
-      }, undoId);
+      const deleteState = await page.evaluate(id => ({
+        route: Etalon.app.aktualni,
+        exists: !!Etalon.data.zakazka(id),
+        undoVisible: !!document.querySelector('[data-ui="vision-jobs"] [data-jobs-undo]')
+      }), undoId);
+      assert.deepEqual(deleteState, { route: 'zakazky', exists: false, undoVisible: true }, JSON.stringify(deleteState));
       assert.match(await jobsRoot.locator('[data-jobs-undo]').innerText(), /One job deleted/);
       await jobsRoot.locator('[data-job-undo]').click();
       await page.waitForFunction(id => {
@@ -1231,8 +1254,90 @@ function jePolopruhledne(c, klic) {
       await jobsRoot.locator('[data-jobs-archive] .MuiAccordionSummary-root').click();
       await page.waitForSelector(`[data-job-archive-row="${jobFixture.archived}"]`);
       await jobsRoot.locator('[data-service-type="LeadGen"]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'nova');
-      assert.equal(await page.locator('.view.on .s-nova [data-p="typ"]').getAttribute('data-typ'), 'LeadGen');
+      await page.evaluate(id => Etalon.app.jdi('zakazka', id), jobFixture.mine);
+      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazka');
+      const jobDetailRoot = page.locator('[data-ui="vision-app-shell"] [data-ui="vision-job-detail"]');
+      assert.equal(await jobDetailRoot.count(), 1,
+        'Job detail uses the pinned Vision workspace instead of the legacy screen');
+      assert.equal(await page.locator('[data-ui="vision-sidenav"] [data-route="zakazky"]').getAttribute('aria-current'), 'page');
+      assert.equal(await page.locator('.view.on').evaluate(el => getComputedStyle(el).display), 'none');
+      const detailFacts = await page.evaluate(id => {
+        const D = Etalon.data;
+        const z = D.zakazka(id);
+        const before = JSON.stringify(z);
+        const model = Etalon.obrazovky.zakazka.ctiModel();
+        return {
+          id: model.id,
+          name: model.name,
+          price: model.price,
+          phase: model.phaseIndex,
+          paid: model.paid,
+          expectedPaid: D.db.platby.reduce((sum, payment) =>
+            payment.zakazka === id && payment.zaplaceno ? sum + payment.castka : sum, 0),
+          toInvoice: model.toInvoice,
+          expectedToInvoice: D.kFakturaci(z),
+          history: model.history.length,
+          expectedHistory: D.historieFazi(z).length,
+          checklist: model.checklist?.id,
+          expectedChecklist: z.checklist,
+          unchanged: JSON.stringify(D.zakazka(id)) === before
+        };
+      }, jobFixture.mine);
+      assert.equal(detailFacts.id, jobFixture.mine);
+      assert.equal(detailFacts.name, 'name');
+      assert.equal(detailFacts.price, 0);
+      assert.equal(detailFacts.phase, 0);
+      assert.equal(detailFacts.paid, detailFacts.expectedPaid);
+      assert.equal(detailFacts.toInvoice, detailFacts.expectedToInvoice);
+      assert.equal(detailFacts.history, detailFacts.expectedHistory);
+      assert.equal(detailFacts.checklist, detailFacts.expectedChecklist);
+      assert.equal(detailFacts.unchanged, true, 'reading the detail model does not write business data');
+      assert.equal(await jobDetailRoot.locator('[data-job-fields]').count(), 1);
+      assert.equal(await jobDetailRoot.locator('[data-job-owner="anyone"]').getAttribute('aria-pressed'), 'true');
+      await jobDetailRoot.locator('[data-job-field="name"]').fill('job');
+      await jobDetailRoot.locator('[data-job-field="name"]').press('Tab');
+      await page.waitForFunction(id => Etalon.data.zakazka(id).nazev === 'job', jobFixture.mine);
+      await jobDetailRoot.locator('[data-job-field="price"]').fill('10000');
+      await jobDetailRoot.locator('[data-job-field="price"]').press('Tab');
+      await page.waitForFunction(id => Etalon.data.zakazka(id).cena === 10000, jobFixture.mine);
+      await jobDetailRoot.locator('[data-job-field="nextStep"]').fill('next step');
+      await jobDetailRoot.locator('[data-job-field="nextStep"]').press('Tab');
+      await page.waitForFunction(id => Etalon.data.zakazka(id).dalsiKrok === 'next step', jobFixture.mine);
+      await jobDetailRoot.locator('[data-job-change-phase]').click();
+      await page.locator('[data-job-phase-choice="1"]').click();
+      await page.waitForFunction(id => Etalon.data.zakazka(id).faze === 1, jobFixture.mine);
+      const checklistBefore = await page.evaluate(id => {
+        const z = Etalon.data.zakazka(id);
+        return Etalon.data.db.checklisty.find(item => item.id === z.checklist).polozky[0].done;
+      }, jobFixture.mine);
+      await jobDetailRoot.locator('[data-job-checklist]').click();
+      await page.waitForSelector('[data-job-checklist-dialog]');
+      const checklistItem = page.locator('[data-job-checklist-row="0"]');
+      await checklistItem.click();
+      await page.waitForFunction(({ id, before }) => {
+        const z = Etalon.data.zakazka(id);
+        const checklist = Etalon.data.db.checklisty.find(item => item.id === z.checklist);
+        return checklist.polozky[0].done === !before;
+      }, { id: jobFixture.mine, before: checklistBefore });
+      await checklistItem.click();
+      await page.waitForFunction(({ id, before }) => {
+        const z = Etalon.data.zakazka(id);
+        const checklist = Etalon.data.db.checklisty.find(item => item.id === z.checklist);
+        return checklist.polozky[0].done === before;
+      }, { id: jobFixture.mine, before: checklistBefore });
+      await page.getByRole('button', { name: 'Done' }).click();
+      await page.evaluate(() => {
+        document.scrollingElement.scrollTop = 0;
+        window.scrollTo(0, 0);
+      });
+      await page.waitForFunction(() => window.scrollY === 0);
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(100);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        assert.ok(overflow <= 2, `Job detail overflows at ${width}px: ${overflow}px`);
+      }
+      await page.setViewportSize({ width: 1400, height: 900 });
       await page.evaluate(() => Etalon.app.jdi('zakazky'));
       await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
       for (const width of [320, 390, 768, 1024, 1440]) {
