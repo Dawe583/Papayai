@@ -954,6 +954,12 @@ function jePolopruhledne(c, klic) {
           color: 'rgb(255, 255, 255)'
         }
       }, 'desktop nav labels, hit area, and icon boxes follow Vision Sidenav');
+      await page.evaluate(() => Etalon.app.jdi('ridic'));
+      await page.waitForFunction(() => document.querySelector('.view.on[data-view="ridic"] .workspace-page-title'));
+      assert.equal(
+        (await page.locator('.view.on[data-view="ridic"] .workspace-page-title').innerText()).trim(),
+        'Driver overview'
+      );
       await page.evaluate(() => Etalon.app.jdi('dokumenty'));
       await page.evaluate(() => Etalon.app.jdi('dokumenty'));
       const documentCard = await page.locator('.view.on .s-dokumenty .neu-card-well').evaluate(el => {
