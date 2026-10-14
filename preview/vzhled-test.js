@@ -848,6 +848,7 @@ function jePolopruhledne(c, klic) {
       await page.setViewportSize({ width: 1400, height: 900 });
       await page.evaluate(() => Etalon.app.jdi('prehled'));
       await page.waitForSelector('[data-ui="vision-app-shell"]');
+      await page.waitForFunction(() => window.scrollY === 0);
       await page.waitForFunction(() => {
         const paper = document.querySelector('[data-ui="vision-sidenav"] .MuiDrawer-paper');
         return paper && getComputedStyle(paper).backdropFilter === 'blur(120px)';
@@ -857,10 +858,12 @@ function jePolopruhledne(c, klic) {
         const nav = document.querySelector('[data-ui="vision-sidenav"]');
         const active = nav.querySelector('[data-route="prehled"]');
         const icon = active.querySelector('.MuiListItemIcon-root');
+        const layout = document.querySelector('[data-ui="vision-dashboard-layout"]');
         return {
           root: document.documentElement.classList.contains('papayai-vision-active'),
           width: paper.getBoundingClientRect().width,
           left: paper.getBoundingClientRect().left,
+          layoutLeft: layout.getBoundingClientRect().left,
           blur: getComputedStyle(paper).backdropFilter,
           background: getComputedStyle(paper).backgroundImage,
           current: active.getAttribute('aria-current'),
@@ -873,6 +876,7 @@ function jePolopruhledne(c, klic) {
       assert.equal(shellState.root, true);
       assert.equal(shellState.width, 250);
       assert.equal(shellState.left, 16);
+      assert.equal(shellState.layoutLeft, 274);
       assert.equal(shellState.blur, 'blur(120px)');
       assert.match(shellState.background,
         /linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)/);
@@ -923,6 +927,10 @@ function jePolopruhledne(c, klic) {
       );
       assert.equal(await page.locator('.view.on .s-prehled .pr-hero').count(), 0,
         'Overview no longer renders the legacy hero');
+      await overviewRoot.locator('[data-go="zapis"]').click();
+      await page.waitForFunction(() => Etalon.app.aktualni === 'zapis');
+      await page.evaluate(() => Etalon.app.jdi('prehled'));
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-overview"]');
       await page.evaluate(() => Etalon.app.jdi('ridic'));
       await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="driver-overview"]');
       const driverRoot = page.locator('[data-ui="vision-app-shell"] [data-ui="driver-overview"]');

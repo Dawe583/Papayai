@@ -382,6 +382,13 @@ function DashboardLayout({ title, onNavigate, children }) {
       sx={({ breakpoints, transitions, functions: { pxToRem } }) => ({
         p: 3,
         position: "relative",
+        [breakpoints.between("lg", "xl")]: {
+          marginLeft: miniSidenav ? 0 : pxToRem(274),
+          transition: transitions.create(["margin-left", "margin-right"], {
+            easing: transitions.easing.easeInOut,
+            duration: transitions.duration.standard,
+          }),
+        },
         [breakpoints.up("xl")]: {
           marginLeft: miniSidenav ? pxToRem(120) : pxToRem(274),
           transition: transitions.create(["margin-left", "margin-right"], {
@@ -434,6 +441,11 @@ function VisionApplication() {
       document.body.classList.remove("papayai-vision-active");
     };
   }, [active]);
+  useEffect(() => {
+    if (!active) return;
+    document.documentElement.scrollTop = 0;
+    document.scrollingElement.scrollTop = 0;
+  }, [active, route]);
 
   if (!active) return null;
   const onNavigate = (destination) => {
