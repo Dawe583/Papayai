@@ -1352,6 +1352,11 @@ window.Etalon = window.Etalon || {};
   // by spadlo na tělo dokumentu a tabulátor by začínal znovu od kraje
   // obrazovky.
   var plochaOdkud = null;
+  // Čtyři atributy se obnoví po zavření, aby další plachta nepřebrala dialog.
+  var plochaAtributy = null;
+  var mimoDosahDuvody = Object.create(null);
+  var mimoDosahPuvodni = new Map();
+  // Dva vlastníci sdílejí inert; obnovit ho lze až po posledním zavření.
 
   /** Obrazovka pod vysunutou plochou nebo pod zámkem se vypne pro
       klávesnici i pro odečítač. Bez toho tabulátor z desky vypadl na
@@ -1360,9 +1365,21 @@ window.Etalon = window.Etalon || {};
       do celé appky, tedy do všech čísel, kvůli kterým zámek je.
       Prohlížeč bez inert dostane aspoň Escape a tažení dolů, tedy
       stav před touhle úpravou. */
-  function mimoDosah(vypnuto) {
+  function mimoDosah(vypnuto, duvod) {
     if (!('inert' in HTMLElement.prototype)) return;
-    document.querySelectorAll('.view').forEach(function (v) { v.inert = vypnuto; });
+    duvod = duvod || 'neznamy';
+    if (vypnuto) {
+      mimoDosahDuvody[duvod] = true;
+      document.querySelectorAll('.view, .papayai-vision-app').forEach(function (v) {
+        if (!mimoDosahPuvodni.has(v)) mimoDosahPuvodni.set(v, v.inert);
+        v.inert = true;
+      });
+      return;
+    }
+    delete mimoDosahDuvody[duvod];
+    if (Object.keys(mimoDosahDuvody).length) return;
+    mimoDosahPuvodni.forEach(function (puvodni, v) { v.inert = puvodni; });
+    mimoDosahPuvodni.clear();
   }
 
   function zavriPlochu() {
@@ -1374,7 +1391,15 @@ window.Etalon = window.Etalon || {};
     // nechá, protože se nikdy nemaže, jen přepisuje. Tabulátor by se
     // do něj dostal a psalo by se do desky, která není vidět.
     if ('inert' in HTMLElement.prototype) plocha.inert = true;
-    mimoDosah(false);
+    mimoDosah(false, 'plachta');
+    if (plochaAtributy) {
+      ['role', 'aria-modal', 'aria-labelledby', 'tabindex'].forEach(function (atribut) {
+        var pred = plochaAtributy[atribut];
+        if (pred === null) plocha.removeAttribute(atribut);
+        else plocha.setAttribute(atribut, pred);
+      });
+      plochaAtributy = null;
+    }
     var kam = plochaOdkud;
     plochaOdkud = null;
     if (kam && kam.isConnected && kam.offsetParent !== null) {
@@ -1386,7 +1411,15 @@ window.Etalon = window.Etalon || {};
       dá dopsat cokoli. Zavírá se tažením dolů nebo tlačítkem. */
   function plachta(nadpis, obsahHtml) {
     if (!plocha) return null;
-    if (!plocha.classList.contains('on')) plochaOdkud = document.activeElement;
+    if (!plocha.classList.contains('on')) {
+      plochaOdkud = document.activeElement;
+      plochaAtributy = {
+        role: plocha.getAttribute('role'),
+        'aria-modal': plocha.getAttribute('aria-modal'),
+        'aria-labelledby': plocha.getAttribute('aria-labelledby'),
+        tabindex: plocha.getAttribute('tabindex')
+      };
+    }
     if ('inert' in HTMLElement.prototype) plocha.inert = false;
     // Instance plynulosti se musí zničit dřív, než innerHTML její plochu
     // vyhodí z dokumentu. Plachta obsah přepisuje při každém otevření.
@@ -1401,6 +1434,9 @@ window.Etalon = window.Etalon || {};
       '<span class="lbl mt3" id="plocha-nadpis">' + esc(nadpis) + '</span>' +
       '<div class="telo mt3">' + (obsahHtml || '') + '</div>' +
       '</div>';
+    plocha.setAttribute('role', 'dialog');
+    plocha.setAttribute('aria-modal', 'true');
+    plocha.setAttribute('aria-labelledby', 'plocha-nadpis');
     plocha.classList.add('on');
     // Vysunutá plocha vzniká mimo běžné vykresli() obrazovky. Její
     // deklarativní součástky proto potřebují stejné napojení jako obsah
@@ -1416,7 +1452,7 @@ window.Etalon = window.Etalon || {};
     if (telo.children.length > 1) P.lamely(telo);
     hrany(plocha.querySelector('.stage'));
     Plynule.zapniDesku(plocha.querySelector('.stage'));
-    mimoDosah(true);
+    mimoDosah(true, 'plachta');
     // Volající desku teprve naplní, tedy až po návratu z téhle funkce.
     // Role, tabulátor a zaostření se proto nasazují o úkol později, kdy
     // už na desce něco je. Uvnitř běhu prohlížeče je to pořád tentýž
@@ -1881,6 +1917,37 @@ window.Etalon = window.Etalon || {};
     });
     kryty(koren);
   }
+  /** `inert` vyřadí dvě vrstvy pod plachtou, ale Tab neuzavře samo. */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab' || !plocha || !plocha.classList.contains('on')) return;
+    var vse = plocha.querySelectorAll(OSTRE);
+    var prvni = null;
+    var posledni = null;
+    var aktivni = -1;
+    var celkem = 0;
+    vse.forEach(function (el) {
+      if (el.tabIndex < 0 || el.disabled ||
+          el.closest('[hidden], [inert], [aria-hidden="true"]') ||
+          el.getClientRects().length === 0 ||
+          window.getComputedStyle(el).visibility !== 'visible') return;
+      if (!prvni) prvni = el;
+      posledni = el;
+      if (el === document.activeElement) aktivni = celkem;
+      celkem++;
+    });
+    if (!celkem) {
+      e.preventDefault();
+      if (!plocha.hasAttribute('tabindex')) plocha.setAttribute('tabindex', '-1');
+      plocha.focus();
+      return;
+    }
+    if (aktivni < 0 || (e.shiftKey && aktivni === 0) || (!e.shiftKey && aktivni === celkem - 1)) {
+      e.preventDefault();
+      (e.shiftKey ? posledni : prvni).focus();
+    }
+  }, true);
+
+
 
   // Ovládá se zrovna klávesnice, nebo myš? Zaostření se po přepnutí
   // obrazovky přesazuje jen tomu, kdo chodí klávesnicí. Myši by skok
@@ -3229,7 +3296,7 @@ window.Etalon = window.Etalon || {};
     if (!zamek) return;
     Z.cvak('mechanika');
     // Zámek padá, appka je zase na dosah klávesnice.
-    mimoDosah(false);
+    mimoDosah(false, 'zamek');
     P.povolNaklon();
     zamek.style.transition =
       'opacity var(--t-prichod, 0.225s) var(--ease), transform var(--t-prichod, 0.225s) var(--ease)';
@@ -3368,7 +3435,7 @@ window.Etalon = window.Etalon || {};
     // nesmí. Nasazuje se to až po jdi(), protože ta obrazovku kreslí
     // a vypnutá větev dokumentu se kreslí stejně, jen se do ní nedá
     // stoupnout.
-    if (zamek && zamek.classList.contains('on')) mimoDosah(true);
+    if (zamek && zamek.classList.contains('on')) mimoDosah(true, 'zamek');
 
     zavriZakryt();
   }

@@ -53,10 +53,11 @@ import JobDetailWorkspace from "./JobDetailWorkspace.jsx";
 import OverviewWorkspace from "./OverviewWorkspace.jsx";
 import NewJobWorkspace from "./NewJobWorkspace.jsx";
 import ActionsWorkspace from "./ActionsWorkspace.jsx";
+import DocumentsWorkspace from "./DocumentsWorkspace.jsx";
 
 const MENU_GROUPS = [
   { title: "Focus", routes: ["prehled", "ridic", "zakazky", "ukony", "vyhled", "kasa", "hromadka"] },
-  { title: "Work", routes: ["klienti", "pipeline", "nabidky", "sliby", "kalendar"] },
+  { title: "Work", routes: ["klienti", "pipeline", "nabidky", "sliby", "kalendar", "dokumenty"] },
   {
     title: "Tools",
     routes: [
@@ -67,8 +68,8 @@ const MENU_GROUPS = [
   { title: "Account pages", routes: ["data", "pripojeni", "soukromi", "prihlaseni"] },
 ];
 
-const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova", "ukony"]);
-const TITLES = { prehled: "Overview", ridic: "Driver overview", zakazky: "Jobs", zakazka: "Job detail", nova: "New job", ukony: "Actions" };
+const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova", "ukony", "dokumenty"]);
+const TITLES = { prehled: "Overview", ridic: "Driver overview", zakazky: "Jobs", zakazka: "Job detail", nova: "New job", ukony: "Actions", dokumenty: "Documents" };
 const ICONS = {
   prehled: IoHome,
   ridic: IoStatsChart,
@@ -81,7 +82,7 @@ const ICONS = {
   pipeline: IoStatsChart,
   nabidky: IoIosDocument,
   sliby: IoIosDocument,
-  kalendar: IoStatsChart,
+  dokumenty: IoIosDocument,
   seo: IoRocketSharp,
   github: IoBuild,
   board: IoHome,
@@ -108,6 +109,7 @@ function navigate(route) {
 }
 
 const SYSTEM_MODULES = {
+  dokumenty: { jm: "Documents", kam: "dokumenty" },
   data: { jm: "Data and backup", kam: "data" },
   pripojeni: { jm: "GitHub connection", kam: "pripojeni" },
   soukromi: { jm: "Privacy policy", kam: "soukromi" },
@@ -513,7 +515,7 @@ function VisionApplication() {
       <div className="papayai-vision-app" data-ui="vision-app-shell">
         <PapayaiSidebar route={route} onNavigate={onNavigate} />
         <DashboardLayout route={route} title={TITLES[route]} onNavigate={onNavigate}>
-          {route === "prehled" ? <OverviewWorkspace /> : route === "ridic" ? <DriverWorkspace embedded /> : route === "zakazky" ? <JobsWorkspace /> : route === "zakazka" ? <JobDetailWorkspace /> : route === "nova" ? <NewJobWorkspace /> : <ActionsWorkspace />}
+          {route === "prehled" ? <OverviewWorkspace /> : route === "ridic" ? <DriverWorkspace embedded /> : route === "zakazky" ? <JobsWorkspace /> : route === "zakazka" ? <JobDetailWorkspace /> : route === "nova" ? <NewJobWorkspace /> : route === "dokumenty" ? <DocumentsWorkspace /> : <ActionsWorkspace />}
         </DashboardLayout>
       </div>
     </>

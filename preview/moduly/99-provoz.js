@@ -228,7 +228,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function dkPridejObjednavku(pole) {
     var dodavatel = String((pole && pole.dodavatel) || '').trim().slice(0, 80);
-    var castka = Math.round(Number((pole && pole.castka)) || 0);
+    var castka = Number((pole && pole.castka));
+    if (!isFinite(castka)) return null;
+    castka = Math.round(castka) || 0;
+    if (!Number.isSafeInteger(castka)) return null;
     if (!dodavatel || !(castka > 0)) return null;
     var doklad = dkDalsiCislo('objednavka');
     var z = {
@@ -533,7 +536,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             esc(cislo(o.castka)) + '</span></div>';
         }).join('')
         : '<div class="prazdno"><b>No orders yet</b>' +
-          'Issue the first order to start the number range.</div>');
+          'Issue the first order to start the number range.' +
+          '<div class="center mt3"><button class="q-btn plny akcent" type="button" data-akce="novaObj">New order</button></div></div>');
       if (P.lamely) P.lamely(p(el, 'dkObjednavky'));
     }
   };

@@ -5,8 +5,8 @@ zůstává jen schránka aplikace. Přihlášení používá skutečný Supabase
 žádná demo identita ani obcházení autentizace neexistuje.
 
 Přepis do připnuté šablony Vision UI je rozpracovaný. React shell nyní
-přebírá Overview, Driver overview, Jobs, Job detail, New job a Actions
-(`preview/ui/VisionApp.jsx:68-100,290-425,510-518`).
+přebírá Overview, Driver overview, Jobs, Job detail, New job, Actions
+a Documents (`preview/ui/VisionApp.jsx:71-85,111-113,515-519`).
 Sdílená navigace používá rozvržení a ikony připnuté šablony
 (`third_party/vision-ui-dashboard-react/src/routes.js:41-124`).
 Overview kopíruje pořadí Dashboard šablony: statistiky, tři souhrnné karty,
@@ -24,7 +24,9 @@ a osm provozních přehledů. Filtry, návrat, oznámení i zápisy zůstávají
 napojené na původní modul (`preview/ui/ActionsPrimary.jsx:34-98`,
 `preview/ui/ActionsContexts.jsx:69-220`, `preview/ui/ActionsWorkspace.jsx:16-58`,
 `preview/moduly/78-ukony.js:614-645,824-865`).
-Registr obsahuje 40 obrazovek (`preview/build.py:144-230`); zbývajících 34,
+Documents používá kompozici Tables z připnuté šablony: dvě karty, každou s komponentou `Table`, pro archiv a objednávky. Vyhledávání, export JSON/CSV a checklisty zakázek zůstávají; založení objednávky používá sdílenou plachtu a původní zápisovou cestu (`preview/ui/DocumentsWorkspace.jsx:373-479`, `preview/moduly/99-provoz.js:229-245`).
+
+Registr obsahuje 40 obrazovek (`preview/build.py:144-230`); zbývajících 33,
 vysunuté plochy, galerie, PWA lifecycle a odstranění starých vrstev čekají
 na parity (`preview/build.py:368-371,1943-2035`).
 

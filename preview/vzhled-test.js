@@ -1800,6 +1800,180 @@ function jePolopruhledne(c, klic) {
       await page.locator('[data-ui="vision-actions"] [data-actions-back]').click();
       await page.waitForFunction(() => Etalon.app.aktualni === 'zakazky');
       await page.waitForSelector('[data-ui="vision-jobs"]');
+      const documentsLink = page.locator('[data-ui="vision-sidenav"] [data-route="dokumenty"]');
+      assert.equal(await documentsLink.count(), 1, "Documents is available in Vision navigation");
+      await documentsLink.click();
+      await page.waitForSelector('[data-ui="vision-documents"]');
+      const documentsRoot = page.locator('[data-ui="vision-documents"]');
+      const archiveSection = documentsRoot.locator("[data-documents-archive]");
+      const ordersSection = documentsRoot.locator("[data-documents-orders]");
+      assert.equal(await archiveSection.count(), 1);
+      assert.equal(await ordersSection.count(), 1);
+      assert.match(await archiveSection.innerText(), /Archive search/);
+      assert.match(await ordersSection.innerText(), /Orders/);
+      assert.equal(await archiveSection.locator("table").count(), 1);
+      assert.equal(await ordersSection.locator("table").count(), 1);
+      assert.match(await page.locator('[data-ui="vision-navbar-title"]').innerText(), /Documents/);
+      assert.equal(await documentsRoot.locator("h1").count(), 0, "Documents title is not duplicated in page content");
+      assert.equal(await documentsRoot.getByText("No orders yet").count(), 1);
+      assert.equal(await documentsRoot.getByText("Checklist lives on each job").count(), 1);
+      assert.equal(await documentsRoot.getByText("Search the archive").count(), 1);
+      const archiveSearch = archiveSection.locator('input[type="search"]');
+      await archiveSearch.fill("x");
+      await archiveSection.getByRole("button", { name: "Search" }).click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-documents-archive]')?.innerText.includes("Keep typing"));
+      await archiveSearch.fill("no-match");
+      await archiveSection.getByRole("button", { name: "Search" }).click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-documents-archive]')?.innerText.includes("No documents found"));
+
+      const documentsBefore = await page.evaluate(() => Etalon.data.db.objednavky.length);
+      const newOrderButton = ordersSection.getByRole("button", { name: "New order" });
+      await newOrderButton.click();
+      await page.waitForFunction(() => document.querySelector("#plocha")?.classList.contains("on"));
+      await page.waitForFunction(() =>
+        document.activeElement?.id === "documents-order-supplier" &&
+        document.activeElement.getClientRects().length > 0);
+      const modalState = await page.evaluate(() => {
+        const sheet = document.querySelector("#plocha");
+        const app = document.querySelector(".papayai-vision-app");
+        const view = document.querySelector(".view");
+        return {
+          role: sheet?.getAttribute("role"),
+          modal: sheet?.getAttribute("aria-modal"),
+          title: sheet?.getAttribute("aria-labelledby"),
+          appInert: app?.inert,
+          viewInert: view?.inert,
+        };
+      });
+      assert.deepEqual(modalState, {
+        role: "dialog",
+        modal: "true",
+        title: "plocha-nadpis",
+        appInert: true,
+        viewInert: true,
+      });
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-amount");
+      await page.evaluate(() => {
+        document.body.setAttribute("tabindex", "-1");
+        document.body.focus();
+      });
+      assert.equal(await page.evaluate(() => document.activeElement === document.body), true);
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
+      await page.evaluate(() => {
+        document.body.setAttribute("tabindex", "-1");
+        document.body.focus();
+      });
+      await page.keyboard.press("Shift+Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Back");
+      await page.evaluate(() => document.body.removeAttribute("tabindex"));
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
+      await page.keyboard.press("Shift+Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Back");
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
+      const supplierField = page.locator("#plocha #documents-order-supplier");
+      const amountField = page.locator("#plocha #documents-order-amount");
+      await amountField.fill("10000");
+      await page.locator('#plocha button[type="submit"]').click();
+      await page.waitForFunction(() =>
+        document.querySelector("#plocha [role=alert]")?.textContent.includes("Name the supplier first."));
+      assert.equal(await page.evaluate(() => Etalon.data.db.objednavky.length), documentsBefore);
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
+      await supplierField.fill("name");
+      for (const invalidAmount of ["1e309", "9007199254740993", "0"]) {
+        await amountField.fill(invalidAmount);
+        await page.locator('#plocha button[type="submit"]').click();
+        await page.waitForFunction(() =>
+          document.querySelector("#plocha [role=alert]")?.textContent.includes("Enter a valid amount."));
+        assert.equal(await page.evaluate(() => Etalon.data.db.objednavky.length), documentsBefore);
+        assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-amount");
+      }
+      await amountField.fill("10000");
+      await page.locator('#plocha button[type="submit"]').click();
+      await page.waitForFunction(before => Etalon.data.db.objednavky.length === before + 1, documentsBefore);
+      const createdOrder = await page.evaluate(() => {
+        const order = Etalon.data.db.objednavky[0];
+        return { id: order.id, number: order.cislo, supplier: order.dodavatel, amount: order.castka };
+      });
+      assert.equal(createdOrder.supplier, "name");
+      assert.equal(createdOrder.amount, 10000);
+      assert.ok(createdOrder.number);
+      await page.waitForFunction(() => !document.querySelector("#plocha")?.classList.contains("on"));
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "New order");
+      await page.waitForFunction(number =>
+        document.querySelector('[data-ui="vision-documents"]')?.innerText.includes(number), createdOrder.number);
+      await archiveSearch.fill(createdOrder.number);
+      await archiveSection.getByRole("button", { name: "Search" }).click();
+      await page.waitForFunction(number =>
+        document.querySelector('[data-documents-archive]')?.innerText.includes(number), createdOrder.number);
+      assert.equal(await archiveSection.locator("table").count(), 1);
+      assert.equal(await ordersSection.locator("table").count(), 1);
+
+      const originalSheetAttributes = await page.locator("#plocha").evaluate(sheet => ({
+        role: sheet.getAttribute("role"),
+        modal: sheet.getAttribute("aria-modal"),
+        title: sheet.getAttribute("aria-labelledby"),
+        tabindex: sheet.getAttribute("tabindex"),
+      }));
+      await newOrderButton.click();
+      await page.waitForFunction(() => document.querySelector("#plocha")?.classList.contains("on"));
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector("#plocha")?.classList.contains("on"));
+      const restoredSheetAttributes = await page.locator("#plocha").evaluate(sheet => ({
+        role: sheet.getAttribute("role"),
+        modal: sheet.getAttribute("aria-modal"),
+        title: sheet.getAttribute("aria-labelledby"),
+        tabindex: sheet.getAttribute("tabindex"),
+      }));
+      assert.deepEqual(restoredSheetAttributes, originalSheetAttributes);
+      assert.equal(await page.evaluate(() => document.querySelector(".papayai-vision-app")?.inert), false);
+      assert.equal(await page.evaluate(() => document.querySelector(".view")?.inert), false);
+      assert.equal(await page.evaluate(() => Etalon.app.aktualni), "dokumenty");
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "New order");
+      await page.evaluate(() => Etalon.app.plachta("Read-only", "<p>Nothing to change</p>"));
+      await page.waitForFunction(() =>
+        document.querySelector("#plocha")?.classList.contains("on") &&
+        document.activeElement === document.querySelector("#plocha"));
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "plocha");
+      await page.keyboard.press("Shift+Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "plocha");
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector("#plocha")?.classList.contains("on"));
+      const restoredReadOnlyAttributes = await page.locator("#plocha").evaluate(sheet => ({
+        role: sheet.getAttribute("role"),
+        modal: sheet.getAttribute("aria-modal"),
+        title: sheet.getAttribute("aria-labelledby"),
+        tabindex: sheet.getAttribute("tabindex"),
+      }));
+      assert.deepEqual(restoredReadOnlyAttributes, originalSheetAttributes);
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "New order");
+
+
+      await newOrderButton.click();
+      await page.waitForFunction(() => document.querySelector("#plocha")?.classList.contains("on"));
+      await page.evaluate(() => Etalon.app.jdi("zakazky"));
+      await page.waitForFunction(() => Etalon.app.aktualni === "zakazky");
+      await page.waitForFunction(() => !document.querySelector("#plocha")?.classList.contains("on"));
+      assert.equal(await page.evaluate(() => document.querySelector(".papayai-vision-app")?.inert), false);
+      assert.equal(await page.evaluate(() => document.querySelector(".view")?.inert), false);
+      await page.waitForSelector('[data-ui="vision-jobs"]');
+      await documentsLink.click();
+      await page.waitForSelector('[data-ui="vision-documents"]');
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(100);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        assert.ok(overflow <= 2, `Documents route overflows at ${width}px: ${overflow}px`);
+      }
+      await page.setViewportSize({ width: 1400, height: 900 });
+      await page.locator('[data-ui="vision-sidenav"] [data-route="zakazky"]').click();
+      await page.waitForSelector('[data-ui="vision-jobs"]');
       const guard = await page.evaluate(() => {
         const D = Etalon.data;
         const id = D.novaZakazka({ nazev: 'Test phase guard' });
