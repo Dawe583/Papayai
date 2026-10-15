@@ -21,8 +21,6 @@ import { useMemo } from "react";
 // prop-types is a library for typechecking of props
 import PropTypes from "prop-types";
 
-// uuid is a library for generating unique id
-import { v4 as uuidv4 } from "uuid";
 
 // @mui material components
 import { Table as MuiTable } from "@mui/material";
@@ -82,7 +80,7 @@ function Table({ columns, rows }) {
   });
 
   const renderRows = rows.map((row, key) => {
-    const rowKey = `row-${key}`;
+    const rowKey = `row-${row.id || row.key || key}`;
 
     const tableRow = columns.map(({ name, align }) => {
       let template;
@@ -90,7 +88,7 @@ function Table({ columns, rows }) {
       if (Array.isArray(row[name])) {
         template = (
           <VuiBox
-            key={uuidv4()}
+            key={`${rowKey}-${name}`}
             component="td"
             p={1}
             borderBottom={row.hasBorder ? `${borderWidth[1]} solid ${light.main}` : null}
@@ -113,7 +111,7 @@ function Table({ columns, rows }) {
       } else {
         template = (
           <VuiBox
-            key={uuidv4()}
+            key={`${rowKey}-${name}`}
             component="td"
             p={1}
             textAlign={align}

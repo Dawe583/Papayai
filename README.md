@@ -5,19 +5,28 @@ zůstává jen schránka aplikace. Přihlášení používá skutečný Supabase
 žádná demo identita ani obcházení autentizace neexistuje.
 
 Přepis do připnuté šablony Vision UI je rozpracovaný. React shell nyní
-přebírá Overview, Driver overview, Jobs, Job detail a New job
-(`preview/ui/VisionApp.jsx:69-70,414-466`).
-Overview používá skladbu Dashboard šablony; Jobs její karty, tabulku, graf
-fází a timeline (`preview/ui/OverviewWorkspace.jsx:20-74`,
-`preview/ui/JobsWorkspace.jsx:63-668`). Job detail používá Vision karty,
-formuláře, progress, timeline a dialogy (`preview/ui/JobDetailWorkspace.jsx:155-603`).
-New job používá Vision formulář a zachovává práci s klientem, opakováním,
-typem, vlastníkem, číslováním i výchozími hodnotami
-(`preview/ui/NewJobForm.jsx:29-324`, `preview/ui/NewJobWorkspace.jsx:109-192`,
-`preview/moduly/10-cas.js:2038-2575`).
-Registr obsahuje 40 obrazovek (`preview/build.py:144-230`); zbývajících 35,
-vysunuté plochy i statická galerie `/nahled` ještě nejsou migrované
-(`preview/build.py:368-371,1943-2035`).
+přebírá Overview, Driver overview, Jobs, Job detail, New job a Actions
+(`preview/ui/VisionApp.jsx:68-100,290-425,510-518`).
+Sdílená navigace používá rozvržení a ikony připnuté šablony
+(`third_party/vision-ui-dashboard-react/src/routes.js:41-124`).
+Overview kopíruje pořadí Dashboard šablony: statistiky, tři souhrnné karty,
+grafy, tabulku a timeline (`preview/ui/OverviewWorkspace.jsx:20-74`,
+`third_party/vision-ui-dashboard-react/src/layouts/dashboard/index.js:63-293`).
+Jobs a Job detail zachovávají stejné datové akce, ale jejich přesná kompozice
+je stále předmětem auditu (`preview/ui/JobsWorkspace.jsx:63-668`,
+`preview/ui/JobDetailWorkspace.jsx:155-603`).
+New job zachovává práci s klientem, opakováním, typem, vlastníkem, číslováním
+i výchozími hodnotami (`preview/ui/NewJobForm.jsx:29-324`,
+`preview/ui/NewJobWorkspace.jsx:106-180`, `preview/moduly/10-cas.js:2038-2575`).
+Actions nyní používá kompozici stránky Tables: dvě hlavní karty s
+připnutou komponentou Table. První spouští pět úkonů, druhá drží úkoly
+a osm provozních přehledů. Filtry, návrat, oznámení i zápisy zůstávají
+napojené na původní modul (`preview/ui/ActionsPrimary.jsx:34-98`,
+`preview/ui/ActionsContexts.jsx:69-220`, `preview/ui/ActionsWorkspace.jsx:16-58`,
+`preview/moduly/78-ukony.js:614-645,824-865`).
+Registr obsahuje 40 obrazovek (`preview/build.py:144-230`); zbývajících 34,
+vysunuté plochy, galerie, PWA lifecycle a odstranění starých vrstev čekají
+na parity (`preview/build.py:368-371,1943-2035`).
 
 Osobní přístroj pro sólo práci. Jedno místo, kde jsou zakázky, výhled peněz,
 klienti, poznámky, termíny a provoz věcí, které mám nasazené. Není to produkt

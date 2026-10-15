@@ -140,14 +140,6 @@ export default function NewJobWorkspace() {
 
   return (
     <VuiBox ref={formRef} className="vision-react-surface new-job-workspace" data-ui="vision-new-job" minWidth={0}>
-      <VuiBox mb={2}>
-        <VuiTypography component="h1" className="workspace-page-title" variant="h4" color="white" fontWeight="bold" mb={0.75}>
-          New job
-        </VuiTypography>
-        <VuiTypography variant="button" color="text">
-          Capture the client, the work, and its first next step.
-        </VuiTypography>
-      </VuiBox>
 
       <VuiBox display="flex" flexDirection="column" gap={3}>
         <ProgressCard step={form.step} />

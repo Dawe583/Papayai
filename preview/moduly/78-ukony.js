@@ -251,29 +251,66 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return Object.keys(prioFiltr).filter(function (k) { return prioFiltr[k]; });
   }
 
-  function podlePriority(ukoly) {
-    var on = prioZapnute();
-    if (!on.length) return ukoly;
-    return ukoly.filter(function (u) { return !!prioFiltr[String(u.priorita)]; });
+  function modelUkolu(normalizovat) {
+    var vsechny = ziveUkoly();
+    var pocty = {};
+    vsechny.forEach(function (u) {
+      var priorita = String(u.priorita || 2);
+      pocty[priorita] = (pocty[priorita] || 0) + 1;
+    });
+    if (normalizovat) {
+      Object.keys(prioFiltr).forEach(function (k) {
+        if (!pocty[k]) delete prioFiltr[k];
+      });
+    }
+    var dostupne = PRIORITY.filter(function (v) { return pocty[String(v.p)] > 0; });
+    if (normalizovat && dostupne.length < 2) prioFiltr = {};
+    var zapnute = dostupne.length < 2 ? [] : prioZapnute().filter(function (k) {
+      return !!pocty[k];
+    });
+    var vybrane = zapnute.length
+      ? vsechny.filter(function (u) { return zapnute.indexOf(String(u.priorita || 2)) >= 0; })
+      : vsechny;
+    return {
+      count: vsechny.length,
+      filterCount: zapnute.length,
+      filters: dostupne.length < 2 ? [] : dostupne.map(function (v) {
+        return { priority: v.p, label: v.jmeno, count: pocty[String(v.p)], selected: !!prioFiltr[String(v.p)] };
+      }),
+      items: vybrane.map(function (u) {
+        var vazba = zakazkaUkolu(u);
+        var priorita = Number(u.priorita || 2);
+        var datum = u.deadline ? D.zbyva(u.deadline) : slovemPriorita(priorita);
+        return {
+          id: u.id,
+          text: u.text || 'Task',
+          priority: priorita,
+          priorityLabel: slovemPriorita(priorita),
+          deadline: u.deadline || '',
+          dueLabel: datum,
+          jobId: vazba ? vazba.z.id : '',
+          jobLabel: vazba ? stitekZakazky(vazba.z) : '',
+          subtitle: vazba ? datum : 'no job, ' + datum
+        };
+      }),
+      emptyFiltered: vybrane.length === 0 && vsechny.length > 0
+    };
   }
+
 
   /** Řádek úkolu. Dvouúrovňový .item z etalonu, tedy týž tvar jako řádek
       zakázky na ponku: nahoře co se má udělat, dole čeho se to týká.
       Úkol se zakázkou vede na tu zakázku přes data-go, tedy obsluhou
       rámu; úkol bez ní nikam nevede a neslibuje to ani kurzorem. */
   function radekUkolu(uk) {
-    var v = zakazkaUkolu(uk);
-    var kdy = uk.deadline ? D.zbyva(uk.deadline) : slovemPriorita(uk.priorita);
-    var pod = v ? kdy : 'no job, ' + kdy;
-    var atr = v ? ' data-go="zakazka" data-id="' + esc(v.z.id) + '"' : '';
+    var atr = uk.jobId ? ' data-go="zakazka" data-id="' + esc(uk.jobId) + '"' : '';
     return '<div class="item"' + atr + '>' +
-      '<div><div class="txt">' + esc(uk.text || 'Task') + '</div>' +
+      '<div><div class="txt">' + esc(uk.text) + '</div>' +
       '<div class="stav">' +
-      (v ? '<span class="q-chip mala">' + esc(stitekZakazky(v.z)) + '</span>' : '') +
-      '<span class="sub">' + esc(pod) + '</span>' +
+      (uk.jobLabel ? '<span class="q-chip mala">' + esc(uk.jobLabel) + '</span>' : '') +
+      '<span class="sub">' + esc(uk.subtitle) + '</span>' +
       '</div></div></div>';
   }
-
   /** Prázdno je stav, ne prázdná obrazovka. Úkol se na téhle desce
       nezakládá (zakládá se v Operations), tak věta ukáže tam. */
   function prazdnoUkolu(zuzeno) {
@@ -288,42 +325,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function kresliUkoly(el) {
     var blok = q(el, 'ukolyBlok');
     if (!blok) return;
-    var vsechny = ziveUkoly();
-    pis(el, 'ukolyPocet', String(vsechny.length));
-
-    // Štítek priority, za kterou nestojí ani jeden úkol, se nesází,
-    // a zapnutí, které přišlo o štítek, se zahazuje: mlčky zapnutý
-    // filtr bez viditelného štítku je past.
-    var pocty = {};
-    vsechny.forEach(function (u) {
-      var p = String(u.priorita || 2);
-      pocty[p] = (pocty[p] || 0) + 1;
-    });
-    Object.keys(prioFiltr).forEach(function (k) {
-      if (!pocty[k]) delete prioFiltr[k];
-    });
-    var zive = PRIORITY.filter(function (v) { return pocty[String(v.p)] > 0; });
+    var model = modelUkolu(true);
+    pis(el, 'ukolyPocet', String(model.count));
     var filtry = q(el, 'ukolyFiltry');
-    if (filtry) filtry.hidden = zive.length < 2;
-    if (zive.length < 2) prioFiltr = {};
-    slozeni(q(el, 'ukolyRada'), zive.length < 2 ? '' : zive.map(function (v) {
-      var on = !!prioFiltr[String(v.p)];
-      return '<button class="q-chip klik' + (on ? ' akcent' : '') + '" type="button"' +
-        ' data-akce="prio" data-prio="' + v.p + '" aria-pressed="' +
-        (on ? 'true' : 'false') + '">' + (on ? '<i class="tecka"></i>' : '') +
-        esc(v.jmeno + ' ' + pocty[String(v.p)]) + '</button>';
+    if (filtry) filtry.hidden = model.filters.length < 2;
+    slozeni(q(el, 'ukolyRada'), model.filters.map(function (v) {
+      return '<button class="q-chip klik' + (v.selected ? ' akcent' : '') + '" type="button"' +
+        ' data-akce="prio" data-prio="' + v.priority + '" aria-pressed="' +
+        (v.selected ? 'true' : 'false') + '">' + (v.selected ? '<i class="tecka"></i>' : '') +
+        esc(v.label + ' ' + v.count) + '</button>';
     }).join(''));
-    var kolik = prioZapnute().length;
     var pata = q(el, 'ukolyPata');
-    if (pata) pata.hidden = kolik === 0;
-    pis(el, 'ukolyStav', kolik ? D.kusy(kolik, 'filter') + ' on.' : '');
-
-    var vybrane = podlePriority(vsechny);
-    slozeni(q(el, 'ukoly'), vybrane.length
-      ? vybrane.map(radekUkolu).join('')
-      : prazdnoUkolu(vsechny.length > 0));
+    if (pata) pata.hidden = model.filterCount === 0;
+    pis(el, 'ukolyStav', model.filterCount ? D.kusy(model.filterCount, 'filter') + ' on.' : '');
+    slozeni(q(el, 'ukoly'), model.items.length
+      ? model.items.map(radekUkolu).join('')
+      : prazdnoUkolu(model.emptyFiltered));
   }
-
   // ============================================================
   // OZNÁMENÍ
   //
@@ -510,6 +528,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       : 'Filed ' + D.kusy(n, 'note');
     rekni(veta);
     oznam(veta);
+    return veta;
   }
 
   /** Odchod ze šuplíku. Hlásí se jako návrat, ne jako cesta dál: deska
@@ -551,17 +570,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       něj desku: formulář má vlastní obrazovku. Kurzor se proto posadí do
       prvního pole, tedy do klienta. Bez toho by to nebyl úkon, ale odkaz.
 
-      Pole se hledá v tom jednom pohledu, ne v celém dokumentu: v appce
-      leží všechny obrazovky vedle sebe a stejně pojmenované pole může
-      jednou přibýt i jinde. Když se mezitím odešlo jinam, nezaostřuje se
-      nic, jinak by kurzor skočil do obrazovky, na kterou se nikdo nedívá. */
+      Pole se nejdřív hledá v ploše Vision, pak v dosavadním pohledu.
+      Pokud člověk mezitím odešel jinam, nezaostřuje se nic. */
   function novaZakazka() {
     odejdi('nova', null);
     setTimeout(function () {
-      var pohled = document.querySelector('.view[data-view="nova"]');
-      if (!pohled || !pohled.classList.contains('on')) return;
-      var pole = pohled.querySelector('[data-pole="klient"]');
-      if (pole) { try { pole.focus(); } catch (e) {} }
+      var pole = document.querySelector('[data-ui="vision-app-shell"] [data-new-job-field="client"]');
+      if (!pole) {
+        var pohled = document.querySelector('.view[data-view="nova"]');
+        if (pohled && pohled.classList.contains('on')) pole = pohled.querySelector('[data-pole="klient"]');
+      }
+      if (pole && pole.getClientRects().length) { try { pole.focus(); } catch (e) {} }
     }, DOJEZD);
   }
 
@@ -592,15 +611,37 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (radek.getAttribute('aria-disabled') !== stav) radek.setAttribute('aria-disabled', stav);
   }
 
-  function spust(radek) {
-    var u = UKONY[radek.dataset.ukon];
-    if (!u) return;
-    // Stav se čte znovu, ne z posledního kreslení: mezi vykreslením
-    // a prstem se data mohla změnit a šuplík nesmí udělat něco, co už
-    // neplatí. Nemožný úkon zavrtí hlavou a řekne důvod, nespadne.
+  function spustUkon(klic, radek) {
+    var u = UKONY[klic];
+    if (!u) return { ok: false, message: '' };
     var s = u.stav();
-    if (!s.lze) { odmitni(radek, s.pod); return; }
-    u.udelej(radek);
+    if (!s.lze) {
+      if (radek) odmitni(radek, s.pod);
+      return { ok: false, message: s.pod || '' };
+    }
+    var message = u.udelej(radek);
+    return { ok: true, message: typeof message === 'string' ? message : '' };
+  }
+
+  function spust(radek) {
+    return radek ? spustUkon(radek.dataset.ukon, radek) : { ok: false, message: '' };
+  }
+
+  function prepnoutPrioritu(priorita) {
+    var k = String(priorita);
+    if (!PRIORITY.some(function (v) { return String(v.p) === k; })) return false;
+    if (prioFiltr[k]) delete prioFiltr[k]; else prioFiltr[k] = true;
+    Z.cvak('kov');
+    if (deska) kresliUkoly(deska);
+    return true;
+  }
+
+  function vymazatPriority() {
+    if (!prioZapnute().length) return false;
+    prioFiltr = {};
+    Z.cvak('guma');
+    if (deska) kresliUkoly(deska);
+    return true;
   }
 
   // ============================================================
@@ -781,6 +822,47 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   O.ukony = {
+    ctiModel: function () {
+      var invoiceItems = [];
+      var invoiceTotal = 0;
+      D.db.zakazky.forEach(function (z) {
+        if (!z) return;
+        var amount = D.kFakturaci(z);
+        if (amount <= 0) return;
+        invoiceTotal += amount;
+        invoiceItems.push({
+          id: z.id,
+          code: z.cislo || '',
+          label: (z.cislo ? z.cislo + ' ' : '') +
+            (D.jmenoKlienta(z.klient) || z.nazev || 'No name'),
+          amount: amount
+        });
+      });
+      var blockers = [];
+      try {
+        blockers = (D.rozdelovnik().radky || []).filter(function (row) {
+          return row && row.stav === 'hori';
+        });
+      } catch (e) {}
+      return {
+        actions: Object.keys(UKONY).map(function (key) {
+          var status = UKONY[key].stav();
+          return {
+            key: key,
+            available: !!status.lze,
+            reason: status.lze ? '' : status.pod || '',
+            detail: status.pod || ''
+          };
+        }),
+        tasks: modelUkolu(false),
+        inbox: { count: cekaVInboxu().length },
+        invoices: { total: invoiceTotal, items: invoiceItems },
+        blockers: { count: blockers.length }
+      };
+    },
+    spustUkon: spustUkon,
+    prepnoutPrioritu: prepnoutPrioritu,
+    vymazatPriority: vymazatPriority,
 
     sestav: function (el) {
       // Deska se drží kvůli oznámení: toast leží mimo řádek, na který
@@ -794,19 +876,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (radek) { spust(radek); return; }
         var st = e.target.closest ? e.target.closest('[data-akce="prio"]') : null;
         if (st) {
-          // Přepíná se v modulu, ne značkou data-prepinac: aria-pressed
-          // sází kresliUkoly podle stavu a dvojí přepínání téhož
-          // atributu by se rozešlo při prvním překreslení.
-          var k = st.dataset.prio;
-          if (prioFiltr[k]) delete prioFiltr[k]; else prioFiltr[k] = true;
-          Z.cvak('kov');
-          kresliUkoly(el);
+          prepnoutPrioritu(st.dataset.prio);
           return;
         }
         if (e.target.closest && e.target.closest('[data-akce="prioVse"]')) {
-          prioFiltr = {};
-          Z.cvak('guma');
-          kresliUkoly(el);
+          vymazatPriority();
         }
       });
     },

@@ -1,4 +1,12 @@
 import { useEffect, useLayoutEffect, useState } from "react";
+import { Breadcrumbs as MuiBreadcrumbs } from "@mui/material";
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import MenuIcon from "@mui/icons-material/Menu";
+import MenuOpenIcon from "@mui/icons-material/MenuOpen";
+import NotificationsIcon from "@mui/icons-material/Notifications";
+import SearchIcon from "@mui/icons-material/Search";
+import SettingsIcon from "@mui/icons-material/Settings";
+import CloseIcon from "@mui/icons-material/Close";
 import AppBar from "@mui/material/AppBar";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
@@ -7,16 +15,11 @@ import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
 import List from "@mui/material/List";
 import Toolbar from "@mui/material/Toolbar";
-import AccountCircleIcon from "@mui/icons-material/AccountCircle";
-import CloseIcon from "@mui/icons-material/Close";
-import MenuIcon from "@mui/icons-material/Menu";
-import NotificationsIcon from "@mui/icons-material/Notifications";
-import SearchIcon from "@mui/icons-material/Search";
-import SettingsIcon from "@mui/icons-material/Settings";
 import VuiBox from "components/VuiBox";
 import VuiButton from "components/VuiButton";
 import VuiInput from "components/VuiInput";
 import VuiTypography from "components/VuiTypography";
+import SimmmpleLogo from "examples/Icons/SimmmpleLogo";
 import SidenavCollapse from "examples/Sidenav/SidenavCollapse";
 import SidenavRoot from "examples/Sidenav/SidenavRoot";
 import {
@@ -36,26 +39,23 @@ import {
   useVisionUIController,
   setMiniSidenav,
   setTransparentSidenav,
+  setTransparentNavbar,
 } from "context";
 import {
   BsCreditCardFill,
   BsFillPersonFill,
 } from "react-icons/bs";
-import {
-  IoBuild,
-  IoDocumentText,
-  IoHome,
-  IoRocketSharp,
-  IoStatsChart,
-} from "react-icons/io5";
+import { IoBuild, IoHome, IoRocketSharp, IoStatsChart } from "react-icons/io5";
+import { IoIosDocument } from "react-icons/io";
 import DriverWorkspace from "./DriverWorkspace.jsx";
 import JobsWorkspace from "./JobsWorkspace.jsx";
 import JobDetailWorkspace from "./JobDetailWorkspace.jsx";
 import OverviewWorkspace from "./OverviewWorkspace.jsx";
 import NewJobWorkspace from "./NewJobWorkspace.jsx";
+import ActionsWorkspace from "./ActionsWorkspace.jsx";
 
 const MENU_GROUPS = [
-  { title: "Focus", routes: ["prehled", "ridic", "zakazky", "vyhled", "kasa", "hromadka"] },
+  { title: "Focus", routes: ["prehled", "ridic", "zakazky", "ukony", "vyhled", "kasa", "hromadka"] },
   { title: "Work", routes: ["klienti", "pipeline", "nabidky", "sliby", "kalendar"] },
   {
     title: "Tools",
@@ -67,34 +67,35 @@ const MENU_GROUPS = [
   { title: "Account pages", routes: ["data", "pripojeni", "soukromi", "prihlaseni"] },
 ];
 
-const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova"]);
-const TITLES = { prehled: "Overview", ridic: "Driver overview", zakazky: "Jobs", zakazka: "Job detail", nova: "New job" };
+const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova", "ukony"]);
+const TITLES = { prehled: "Overview", ridic: "Driver overview", zakazky: "Jobs", zakazka: "Job detail", nova: "New job", ukony: "Actions" };
 const ICONS = {
   prehled: IoHome,
   ridic: IoStatsChart,
-  zakazky: IoDocumentText,
-  vyhled: IoStatsChart,
+  zakazky: IoStatsChart,
+  ukony: IoStatsChart,
+  vyhled: IoRocketSharp,
   kasa: BsCreditCardFill,
-  hromadka: IoDocumentText,
+  hromadka: IoIosDocument,
   klienti: BsFillPersonFill,
   pipeline: IoStatsChart,
-  nabidky: IoDocumentText,
-  sliby: IoDocumentText,
+  nabidky: IoIosDocument,
+  sliby: IoIosDocument,
   kalendar: IoStatsChart,
   seo: IoRocketSharp,
   github: IoBuild,
   board: IoHome,
-  report: IoDocumentText,
+  report: IoStatsChart,
   "automation-leads": BsFillPersonFill,
   "automation-sends": IoRocketSharp,
   "automation-accounts": BsFillPersonFill,
-  "automation-replies": IoDocumentText,
+  "automation-replies": IoIosDocument,
   automation: IoBuild,
   nastaveni: IoBuild,
-  data: IoDocumentText,
+  data: IoIosDocument,
   pripojeni: IoBuild,
-  soukromi: IoDocumentText,
-  prihlaseni: BsFillPersonFill,
+  soukromi: IoIosDocument,
+  prihlaseni: IoIosDocument,
 };
 
 function currentRoute() {
@@ -115,6 +116,7 @@ const SYSTEM_MODULES = {
 
 function moduleFor(route) {
   if (route === "ridic") return { jm: "Driver overview", kam: route };
+  if (route === "ukony") return { jm: "Actions", kam: route };
   if (SYSTEM_MODULES[route]) return SYSTEM_MODULES[route];
   const modules = window.Etalon?.data?.MODULY || [];
   return modules.find((item) => item.kam === route) || null;
@@ -186,17 +188,23 @@ function PapayaiSidebar({ route, onNavigate }) {
             <CloseIcon fontSize="small" aria-hidden="true" />
           </IconButton>
         </VuiBox>
-        <VuiTypography
-          variant="button"
-          textGradient
-          color="logo"
-          fontSize={14}
-          letterSpacing={2}
-          fontWeight="medium"
-          sx={{ margin: "0 auto" }}
+        <VuiBox
+          component="a"
+          href="#prehled"
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+          onClick={(event) => {
+            event.preventDefault();
+            onNavigate("prehled");
+          }}
+          sx={{ color: "inherit", textDecoration: "none" }}
         >
-          Papayai
-        </VuiTypography>
+          <VuiBox display="flex" mr={1}><SimmmpleLogo size="24px" /></VuiBox>
+          <VuiTypography variant="button" textGradient color="logo" fontSize={14} letterSpacing={2} fontWeight="medium">
+            Papayai
+          </VuiTypography>
+        </VuiBox>
       </VuiBox>
       <Divider light />
       <List aria-label="Papayai modules">
@@ -284,7 +292,7 @@ function PapayaiSidebar({ route, onNavigate }) {
   );
 }
 
-function PapayaiNavbar({ title, onNavigate }) {
+function PapayaiNavbar({ route, title, onNavigate }) {
   const searchKeyDown = (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -292,28 +300,69 @@ function PapayaiNavbar({ title, onNavigate }) {
     }
   };
   const [controller, dispatch] = useVisionUIController();
-  const { miniSidenav } = controller;
+  const { miniSidenav, fixedNavbar, transparentNavbar } = controller;
+  const [navbarType, setNavbarType] = useState();
   const accountRoute = signedIn() ? "nastaveni" : "prihlaseni";
+
+  useEffect(() => {
+    setNavbarType(fixedNavbar ? "sticky" : "static");
+    const updateTransparency = () => {
+      setTransparentNavbar(dispatch, (fixedNavbar && window.scrollY === 0) || !fixedNavbar);
+    };
+    window.addEventListener("scroll", updateTransparency);
+    updateTransparency();
+    return () => window.removeEventListener("scroll", updateTransparency);
+  }, [dispatch, fixedNavbar]);
+
+  const followHome = (event) => {
+    const link = event.target.closest?.("a");
+    if (!link) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onNavigate("prehled");
+  };
 
   return (
     <AppBar
       data-ui="vision-navbar"
-      position="sticky"
+      position={navbarType}
       color="inherit"
-      sx={(theme) => navbar(theme, { transparentNavbar: true, absolute: false, light: false })}
+      sx={(theme) => navbar(theme, { transparentNavbar, absolute: false, light: true })}
     >
       <Toolbar sx={(theme) => navbarContainer(theme)}>
-        <VuiBox color="inherit" mb={{ xs: 1, md: 0 }} sx={(theme) => navbarRow(theme, { isMini: false })}>
-          <VuiBox>
-            <VuiTypography variant="caption" color="text">Papayai</VuiTypography>
-            <VuiTypography variant="h6" color="white">{title}</VuiTypography>
+        <VuiBox
+          color="inherit"
+          mb={{ xs: 1, md: 0 }}
+          sx={(theme) => navbarRow(theme, { isMini: false })}
+          onClickCapture={followHome}
+        >
+          <VuiBox data-ui="vision-navbar-title" data-route={route} mr={{ xs: 0, xl: 8 }}>
+            <MuiBreadcrumbs
+              sx={{
+                "& .MuiBreadcrumbs-separator": {
+                  color: ({ palette: { white } }) => white.main,
+                },
+              }}
+            >
+              <VuiBox component="a" href="#prehled" data-route="prehled" sx={{ textDecoration: "none" }}>
+                <VuiTypography component="span" variant="body2" color="white" opacity={0.8} sx={{ lineHeight: 0 }}>
+                  <IoHome size="15px" color="inherit" />
+                </VuiTypography>
+              </VuiBox>
+              <VuiTypography variant="button" fontWeight="regular" textTransform="capitalize" color="white" sx={{ lineHeight: 0 }}>
+                {title.replace("-", " ")}
+              </VuiTypography>
+            </MuiBreadcrumbs>
+            <VuiTypography data-ui="vision-navbar-heading" fontWeight="bold" textTransform="capitalize" variant="h6" color="white" noWrap>
+              {title.replace("-", " ")}
+            </VuiTypography>
           </VuiBox>
         </VuiBox>
         <VuiBox sx={(theme) => navbarRow(theme, { isMini: false })}>
           <VuiBox pr={1}>
             <VuiInput
               aria-label="Search Papayai"
-              placeholder="Search"
+              placeholder="Type here..."
               icon={{ component: <SearchIcon fontSize="small" />, direction: "left" }}
               readOnly
               onClick={() => onNavigate("hledani")}
@@ -347,7 +396,7 @@ function PapayaiNavbar({ title, onNavigate }) {
               sx={navbarMobileMenu}
               onClick={() => setMiniSidenav(dispatch, !miniSidenav)}
             >
-              <MenuIcon fontSize="small" />
+              {miniSidenav ? <MenuOpenIcon fontSize="small" /> : <MenuIcon fontSize="small" />}
             </IconButton>
             <IconButton
               size="small"
@@ -376,7 +425,7 @@ function PapayaiNavbar({ title, onNavigate }) {
   );
 }
 
-function DashboardLayout({ title, onNavigate, children }) {
+function DashboardLayout({ route, title, onNavigate, children }) {
   const [controller] = useVisionUIController();
   const { miniSidenav } = controller;
 
@@ -402,7 +451,7 @@ function DashboardLayout({ title, onNavigate, children }) {
         },
       })}
     >
-      <PapayaiNavbar title={title} onNavigate={onNavigate} />
+      <PapayaiNavbar route={route} title={title} onNavigate={onNavigate} />
       <VuiBox py={3}>{children}</VuiBox>
       <VuiBox component="footer" display="flex" justifyContent="space-between" py={2}>
         <VuiTypography variant="caption" color="text">Papayai</VuiTypography>
@@ -463,8 +512,8 @@ function VisionApplication() {
       <CssBaseline />
       <div className="papayai-vision-app" data-ui="vision-app-shell">
         <PapayaiSidebar route={route} onNavigate={onNavigate} />
-        <DashboardLayout title={TITLES[route]} onNavigate={onNavigate}>
-          {route === "prehled" ? <OverviewWorkspace /> : route === "ridic" ? <DriverWorkspace /> : route === "zakazky" ? <JobsWorkspace /> : route === "zakazka" ? <JobDetailWorkspace /> : <NewJobWorkspace />}
+        <DashboardLayout route={route} title={TITLES[route]} onNavigate={onNavigate}>
+          {route === "prehled" ? <OverviewWorkspace /> : route === "ridic" ? <DriverWorkspace embedded /> : route === "zakazky" ? <JobsWorkspace /> : route === "zakazka" ? <JobDetailWorkspace /> : route === "nova" ? <NewJobWorkspace /> : <ActionsWorkspace />}
         </DashboardLayout>
       </div>
     </>

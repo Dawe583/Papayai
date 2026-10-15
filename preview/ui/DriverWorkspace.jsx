@@ -32,7 +32,7 @@ function valueFor(model, key, source) {
   return String(value || 0);
 }
 
-export default function DriverWorkspace() {
+export default function DriverWorkspace({ embedded = false }) {
   const [model, setModel] = useState(readModel);
   const [copyStatus, setCopyStatus] = useState("");
 
@@ -55,14 +55,16 @@ export default function DriverWorkspace() {
       className="vision-react-surface"
       data-ui="driver-overview"
       minWidth={0}
-      minHeight="calc(100vh - 120px)"
-      px={3}
-      py={3}
-      sx={{ backgroundColor: "#030c1d", borderRadius: "20px" }}
+      minHeight={embedded ? undefined : "calc(100vh - 120px)"}
+      px={embedded ? 0 : 3}
+      py={embedded ? 0 : 3}
+      sx={embedded ? undefined : { backgroundColor: "#030c1d", borderRadius: "20px" }}
     >
-      <VuiTypography component="h1" className="workspace-page-title" variant="h4" color="white" fontWeight="bold" mb={3}>
-        Driver overview
-      </VuiTypography>
+      {!embedded && (
+        <VuiTypography component="h1" className="workspace-page-title" variant="h4" color="white" fontWeight="bold" mb={3}>
+          Driver overview
+        </VuiTypography>
+      )}
 
       <VuiBox mb={3}>
         <Grid container spacing={3}>
