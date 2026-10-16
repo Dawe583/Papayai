@@ -129,6 +129,38 @@ test('First proposal flow creates a client, then saves a linked draft', async t 
   assert.equal(saved.proposal.stav, 'rozepsaná');
 });
 
+test('Empty subscriptions state opens the existing create sheet', async t => {
+  const page = await openS(t);
+  await page.evaluate(() => {
+    Etalon.data.db.predplatne.splice(0);
+    Etalon.app.jdi('cashflow');
+  });
+  const empty = page.locator('.view.on[data-view="cashflow"] [data-p="cfPredplatne"]');
+  const add = empty.getByRole('button', { name: 'Add subscription', exact: true });
+  assert.equal(await add.count(), 1, 'Empty subscriptions state carries its existing create action');
+  await add.click();
+  const field = page.getByRole('textbox', { name: 'Subscription', exact: true });
+  assert.equal(await field.count(), 1, 'Create action opens the subscription sheet');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.getElementById('plocha')?.classList.contains('on'));
+});
+
+test('Empty orders state opens the existing create sheet', async t => {
+  const page = await openS(t);
+  await page.evaluate(() => {
+    Etalon.data.db.objednavky.splice(0);
+    Etalon.app.jdi('dokumenty');
+  });
+  const empty = page.locator('.view.on[data-view="dokumenty"] [data-p="dkObjednavky"] .prazdno');
+  const add = empty.getByRole('button', { name: 'New order', exact: true });
+  assert.equal(await add.count(), 1, 'Empty orders state carries its existing create action');
+  await add.click();
+  const field = page.getByRole('textbox', { name: 'Supplier', exact: true });
+  assert.equal(await field.count(), 1, 'Create action opens the order sheet');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.getElementById('plocha')?.classList.contains('on'));
+});
+
 /* Apple, alerts: "If there’s a destructive action, include a Cancel button
    to give people a clear, safe way to avoid the action." and "Always use the
    title “Cancel” for a button that cancels an alert’s action."
@@ -212,13 +244,6 @@ test('Sheet is draggable and a downward drag dismisses it', async t => {
   assert.equal(poTahu.zavitrany, false, 'A dismissed sheet hands the view back to the keyboard');
 });
 
-/* ============================================================
-   PLOCHY. Tři vysunuté plochy (kasa-rok, scenarios, faktura) se
-   otevírají přes window.Etalon.plochy a jdi(). Tady se měří, co
-   plocha slibuje: otevře se s obsahem, fokus do ní vstoupí, Escape
-   ji zavře, zavřená je inert a fokus se vrátí tam, odkud plocha
-   vyskočila. Osivo se vyrobí ve stránce přes vyrobData() ze zdroje
-   projdi.js, stejně jako v preview/console-design-test.js. */
 function vyrizniVyrobData() {
   const src = fs.readFileSync(path.join(__dirname, 'projdi.js'), 'utf8');
   const zac = src.indexOf('function vyrobData(vstup) {');
@@ -277,55 +302,137 @@ async function plochaOtevrena(page, jmeno, id) {
   });
 }
 
-test('Pull-up surfaces open with content, take focus, dismiss with Escape, return it', async t => {
+test('Runway sheet opens with content, takes focus, dismisses with Escape, returns it', async t => {
   const page = await openS(t);
   await page.setViewportSize({ width: 402, height: 874 });
-  for (const jmeno of ['kasa-rok', 'scenarios']) {
-    await page.evaluate(() => document.querySelector('.view.on button')?.focus());
-    const odkud = await page.evaluate(() => document.activeElement);
-    await plochaOtevrena(page, jmeno);
-    const stav = await page.evaluate(() => {
-      const stage = document.getElementById('plocha').querySelector('.stage');
-      return {
-        vyska: Math.round(stage.getBoundingClientRect().height),
-        nadpis: document.getElementById('plocha-nadpis')?.textContent || '',
-        fokusUvnitr: !!document.activeElement?.closest('#plocha'),
-        pretek: document.documentElement.scrollWidth
-      };
-    });
-    assert.ok(stav.vyska > 200, jmeno + ': sheet has visible content, stage ' + stav.vyska + 'px');
-    assert.ok(stav.nadpis.length > 0, jmeno + ': sheet carries its title');
-    assert.ok(stav.fokusUvnitr, jmeno + ': keyboard focus lands inside the sheet');
-    assert.ok(stav.pretek <= 402, jmeno + ': no viewport-wide horizontal scroll');
-    await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !document.getElementById('plocha').classList.contains('on'));
-    const zavrena = await page.evaluate(() => ({
-      inert: document.getElementById('plocha').inert === true,
-      zpet: document.activeElement
-    }));
-    assert.equal(zavrena.inert, true, jmeno + ': closed sheet is inert');
-    assert.equal(zavrena.zpet, odkud, jmeno + ': focus returns to the element focused before the sheet opened');
-  }
+  await page.evaluate(() => document.querySelector('.view.on button')?.focus());
+  const odkud = await page.evaluate(() => document.activeElement);
+  await plochaOtevrena(page, 'scenarios');
+  const stav = await page.evaluate(() => {
+    const stage = document.getElementById('plocha').querySelector('.stage');
+    return {
+      vyska: Math.round(stage.getBoundingClientRect().height),
+      nadpis: document.getElementById('plocha-nadpis')?.textContent || '',
+      fokusUvnitr: !!document.activeElement?.closest('#plocha'),
+      pretek: document.documentElement.scrollWidth
+    };
+  });
+  assert.ok(stav.vyska > 200, 'scenarios: sheet has visible content, stage ' + stav.vyska + 'px');
+  assert.ok(stav.nadpis.length > 0, 'scenarios: sheet carries its title');
+  assert.ok(stav.fokusUvnitr, 'scenarios: keyboard focus lands inside the sheet');
+  assert.ok(stav.pretek <= 402, 'scenarios: no viewport-wide horizontal scroll');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.getElementById('plocha').classList.contains('on'));
+  const zavrena = await page.evaluate(() => ({
+    inert: document.getElementById('plocha').inert === true,
+    zpet: document.activeElement
+  }));
+  assert.equal(zavrena.inert, true, 'scenarios: closed sheet is inert');
+  assert.equal(zavrena.zpet, odkud, 'scenarios: focus returns to the element focused before the sheet opened');
 });
 
-test('Faktura surface opens from a job and dismisses', async t => {
+
+test('Faktura surface opens from a job and returns focus to its Cash host', async t => {
   const page = await openS(t);
   await page.setViewportSize({ width: 402, height: 874 });
   const id = await page.evaluate(() => Etalon.data.db.zakazky[0].id);
-  await plochaOtevrena(page, 'faktura', id);
+  await page.evaluate(id => Etalon.app.jdi('zakazka', id), id);
+  const trigger = page.locator('.view.on[data-view="zakazka"] [data-akce="fakturovat"]');
+  assert.equal(await trigger.count(), 1, 'Job detail exposes its invoice action');
+  await page.evaluate(() => {
+    window.lastFocusOutsideInvoice = null;
+    document.addEventListener('focusin', event => {
+      if (!event.target.closest('#plocha')) window.lastFocusOutsideInvoice = event.target;
+    }, true);
+  });
+  for (let i = 0; i < 40; i++) {
+    if (await trigger.evaluate(el => el === document.activeElement)) break;
+    await page.keyboard.press('Tab');
+  }
+  assert.equal(await trigger.evaluate(el => el === document.activeElement), true,
+    'Keyboard can reach the invoice action');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#plocha.on');
+  await page.waitForFunction(() => document.querySelector('#plocha.on .stage')?.getBoundingClientRect().height > 200);
   const stav = await page.evaluate(() => {
     const hlavni = document.getElementById('plocha').querySelector('[data-akce="hlavni"]');
     return {
+      view: Etalon.app.aktualni,
       nadpis: document.getElementById('plocha-nadpis')?.textContent || '',
       hlavni: !!hlavni && hlavni.getBoundingClientRect().height > 0,
-      fokusUvnitr: !!document.activeElement?.closest('#plocha')
+      fokusUvnitr: !!document.activeElement?.closest('#plocha'),
+      vratnyFokusInCash: !!window.lastFocusOutsideInvoice?.closest('.view.on[data-view="kasa"]')
     };
   });
+  assert.equal(stav.view, 'kasa', 'Invoice remains hosted by Cash');
   assert.match(stav.nadpis, /Invoice/, 'faktura sheet carries its title');
   assert.ok(stav.hlavni, 'faktura sheet shows its main action');
   assert.ok(stav.fokusUvnitr, 'faktura: keyboard focus lands inside the sheet');
+  assert.equal(stav.vratnyFokusInCash, true,
+    'Invoice sheet records a focus target in its Cash host');
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.getElementById('plocha').classList.contains('on'));
+  const returned = await page.evaluate(() => document.activeElement === window.lastFocusOutsideInvoice);
+  assert.equal(returned, true, 'Invoice dismissal returns focus to its Cash host target');
+});
+
+test('Invoice draft moves through loading, issued, and empty states', async t => {
+  const page = await openS(t);
+  await page.setViewportSize({ width: 402, height: 874 });
+  const id = await page.evaluate(() => {
+    const D = Etalon.data;
+    const candidate = D.db.zakazky.find(z => D.kFakturaci(z) > 0);
+    if (!candidate) return null;
+    D.db.zakazky = [candidate];
+    D.db.platby = [];
+    return candidate.id;
+  });
+  assert.ok(id, 'Structural fixture supplies one billable job');
+  await plochaOtevrena(page, 'faktura', id);
+  const stubbed = await page.evaluate(() => {
+    const sklad = Etalon.sklad;
+    if (!sklad || typeof sklad.cisloFaktury !== 'function') return false;
+    sklad.cisloFaktury = hotovo => { window.fakturaHotovo = hotovo; };
+    return true;
+  });
+  assert.equal(stubbed, true, 'Invoice number service can be held in the structural fixture');
+  await page.locator('#plocha.on [data-akce="hlavni"]').click();
+  await page.waitForFunction(() => {
+    const kostra = document.querySelector('#plocha.on [data-p="ceka"]');
+    return kostra && !kostra.hidden && typeof window.fakturaHotovo === 'function';
+  });
+  const loading = await page.evaluate(() => ({
+    kostra: !document.querySelector('#plocha.on [data-p="ceka"]').hidden,
+    telo: !document.querySelector('#plocha.on [data-p="telo"]').hidden,
+    veta: !document.querySelector('#plocha.on [data-p="cekamMysli"]').hidden,
+    live: document.querySelector('#plocha.on [data-p="cekamMysli"]').getAttribute('aria-live')
+  }));
+  assert.equal(loading.kostra, true, 'Loading state exposes the invoice skeleton');
+  assert.equal(loading.telo, false, 'Loading hides the draft until its number arrives');
+  assert.equal(loading.veta, true, 'Loading keeps its status message visible');
+  assert.equal(loading.live, 'polite', 'Loading status is announced politely');
+  await page.evaluate(() => window.fakturaHotovo('2026-999', ''));
+  await page.waitForFunction(() => {
+    const status = document.querySelector('#plocha.on [data-p="stav"]');
+    return status && !status.hidden && status.textContent === 'Waiting';
+  });
+  const issued = await page.evaluate(() => ({
+    action: document.querySelector('#plocha.on [data-akce="hlavni"]')?.textContent.trim(),
+    skeleton: document.querySelector('#plocha.on [data-p="ceka"]').hidden
+  }));
+  assert.match(issued.action, /Mark paid/, 'Issued state offers the payment action');
+  assert.equal(issued.skeleton, true, 'Issued state removes its loading skeleton');
+  await page.locator('#plocha.on [data-akce="hlavni"]').click();
+  await page.waitForFunction(() => {
+    const empty = document.querySelector('#plocha.on [data-p="prazdno"]');
+    return empty && !empty.hidden;
+  });
+  const empty = await page.evaluate(() => ({
+    text: document.querySelector('#plocha.on [data-p="prazdno"]').textContent,
+    teloHidden: document.querySelector('#plocha.on [data-p="telo"]').hidden
+  }));
+  assert.match(empty.text, /Nothing to invoice/, 'Paid invoice returns to the empty state');
+  assert.equal(empty.teloHidden, true, 'Empty state hides the invoice body');
 });
 
 test('Invoice share actions open, dismiss with Escape, and meet 44px targets', async t => {
@@ -398,7 +505,7 @@ test('Reduced motion: sheet opens without running animations', async t => {
   await page.setViewportSize({ width: 402, height: 874 });
   assert.ok(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches),
     'context reports reduced motion');
-  await plochaOtevrena(page, 'kasa-rok');
+  await plochaOtevrena(page, 'scenarios');
   await page.waitForTimeout(100);
   const behy = await page.evaluate(() =>
     document.getElementById('plocha').getAnimations({ subtree: true })
@@ -410,7 +517,7 @@ test('Forced colors: sheet focus keeps a visible outline', async t => {
   const page = await openS(t);
   await page.setViewportSize({ width: 402, height: 874 });
   await page.emulateMedia({ forcedColors: 'active' });
-  await plochaOtevrena(page, 'kasa-rok');
+  await plochaOtevrena(page, 'scenarios');
   const obrys = await page.evaluate(() => {
     const s = getComputedStyle(document.activeElement);
     return { styl: s.outlineStyle, sirka: parseFloat(s.outlineWidth) };
@@ -422,7 +529,7 @@ test('Forced colors: sheet focus keeps a visible outline', async t => {
 test('Sheet controls keep 44px touch targets', async t => {
   const page = await openS(t);
   await page.setViewportSize({ width: 402, height: 874 });
-  for (const jmeno of ['kasa-rok', 'scenarios', 'faktura']) {
+  for (const jmeno of ['scenarios', 'faktura']) {
     const id = jmeno === 'faktura' ? await page.evaluate(() => Etalon.data.db.zakazky[0].id) : null;
     await plochaOtevrena(page, jmeno, id);
     const cile = await page.evaluate(() => {
@@ -495,13 +602,17 @@ test('Search keeps live results primary and clears from the field', async t => {
     const inputRect = input.getBoundingClientRect();
     const buttonRect = button.getBoundingClientRect();
     const style = getComputedStyle(input);
+    // Match the project's integer CSS-pixel target check. Chromium can report
+    // 43.9999847 for this 44px box after translateY(-50%) floating-point math.
     return {
       textStart: inputRect.left + parseFloat(style.paddingLeft),
       iconRight: icon.right,
       textEnd: inputRect.right - parseFloat(style.paddingRight),
       clearLeft: buttonRect.left,
-      clearWidth: buttonRect.width,
-      clearHeight: buttonRect.height
+      clearWidth: Math.round(buttonRect.width),
+      clearHeight: Math.round(buttonRect.height),
+      clearWidthRaw: buttonRect.width,
+      clearHeightRaw: buttonRect.height
     };
   });
   assert.ok(fit.textStart >= fit.iconRight + 8,

@@ -107,7 +107,7 @@
 <style>
   /* Prázdno a skryté sekce. Systém tuhle ruční značku nemá, protože ji do
      Etapy dvě nikdo nepotřeboval. Musí přebít i prvky s vlastním display. */
-  .s-kasa [hidden], .s-kasa-rok [hidden], .s-faktura [hidden] { display: none !important; }
+  .s-kasa [hidden], .s-faktura [hidden] { display: none !important; }
 
   /* ===== KLAPKOVÉ POČÍTADLO =====
      Zúžení klapek je jediná věc, kterou si obrazovka drží sama, a je
@@ -160,7 +160,6 @@
      dokud tam není, drží si ho každá obrazovka, která kartu nasadila.
      Sráží se stejně tak Runway, Deadlines i Settings, viz zprávu. */
   .s-kasa .q-karta,
-  .s-kasa-rok .q-karta,
   .s-faktura .q-karta,
   .s-faktura .q-toast { flex: none; }
   /* Táž věta pro rodiny z vlny 15, které kartu nahradily nebo doplnily.
@@ -172,7 +171,6 @@
   .s-kasa .q-preklop,
   .s-kasa .q-stoh,
   .s-kasa .q-prevod,
-  .s-kasa-rok .q-preklop,
   .s-scenarios .q-preklop { flex: none; }
 
   /* ===== ČELO JAKO JEDEN KUS, vlna 15 =====
@@ -243,26 +241,6 @@
      hlášení agenta ho nese dál. */
   .s-kasa [data-p="dphPasek"] > svg { max-width: 100%; }
 
-  /* ===== PLOCHA ODTOKU VE SLOŽENÉ KRESBĚ, MÍSTNÍ PŘEBITÍ =====
-     Změřená vada v cizím souboru, obcházená tady, dokud ji nespraví
-     jeho stavitel. grafy.css dává ploše odtoku krytí 0,06
-     (.kresba.slozena .vypln.odtok), jenže o pár set řádek výš má
-     .kresba .vypln animaci graf-plocha-vystoupa s fill mode both,
-     která končí na opacity: 1. Animace přebíjí obyčejnou deklaraci
-     krytí (CSS Animations, kaskáda), takže plocha odtoku dojede na
-     plnou tuš: naměřeno na snímku kasa-rok-tel402-den, odtok 46 984 Kč
-     proti stropu 50 000 vyplnil 94 procent kresby PLNOU ČERNOU a
-     sloupce příjmu v ní zmizely.
-
-     Přebití je nejmenší možné: animace se na TÉHLE jedné třídě vypne
-     a krytí se napíše znovu. Plocha tím nemá příchod, což je správně
-     i tak: je to podklad, ne řada k odečítání (týž důvod, proč ji
-     kresba kreslí pod vším ostatním).
-
-     PATŘÍ TO DO preview/grafy.css, ne sem: buď animace s
-     to { opacity: 0.06 } pro tuhle plochu, nebo krytí přes
-     fill-opacity, které animace nesahá. Žádost je ve zprávě. */
-  .s-kasa-rok .kresba.slozena .vypln.odtok { animation: none; opacity: 0.06; }
 
   /* Sklenice daně je od vlny 15 uvnitř tlačítka překlopu, tedy span,
      ne div: bez display: block by z ní inline prvek udělal řádek
@@ -555,83 +533,8 @@
     background: var(--ink); color: var(--plocha-1);
   }
 
-  /* ============================================================
-     DVĚ VYSUNUTÉ PLOCHY TÉHOŽ MODULU
-     Rok s předpovědí (14-kasa-rok.html) a Podklad k faktuře
-     (15-faktura.html). Vlastní <style> nemají, protože je to jeden modul
-     o třech plochách: tři bloky pro jeden modul byly tři místa, kde se
-     totéž psalo trochu jinak. Třídu .s-kasa-rok a .s-faktura nasazuje
-     na plochu modul (20-penize.js), aby selektory platily i mimo galerii.
-     ============================================================ */
+  /* ===== PODKLAD K FAKTUŘE ===== */
 
-  /* ROZMĚRY GRAFU ROKU ODSUD ODEŠLY, 20. srpna, do preview/grafy.css.
-     Stály tu dvě věci a obě byly změřená vada:
-
-     1. @container graf (min-width: 400px) zvedal pás ze 74 bodů na 96
-        a mezeru z 5 na 8. Na telefonu má dráha 370 bodů a dotaz nechytne,
-        v ČELE na stole má 564 a chytne, takže byl graf na stole o 30
-        procent vyšší. To je povrch, ne rozvržení, a doktrína to zakazuje
-        (docs/03-design.md, oddíl Graf a mřížka příspěvků). Hlavička
-        grafy.css tenhle blok cituje jménem jako příčinu číslo tři.
-     2. Pás a mezera se psaly i v klidu, takže by fragment přebil grafy.css
-        i tam, kde se shodnou: pravidlo z fragmentu se skládá později
-        a při stejné váze vyhrává.
-
-     Kresbu dat drží od téhle chvíle .s-kasa-rok .graf v grafy.css: pás 74,
-     základna 20, rozteč nejvýš 20 bodů, šířka z počtu sloupců. Aby to
-     platilo i v galerii, kde modul nekreslí, nese značku .plochy rovnou
-     fragment (14-kasa-rok.html); v appce ji na týž uzel dopíše ještě
-     osad() z 05-graf.js a druhý zápis téže třídy nic nedělá.
-
-     Zůstává jen to, co grafy.css nezná: tvar dílu uvnitř pozice, useknutá
-     hlava a prázdný měsíc. */
-  /* Mezera mezi dvojicí a popiskem by z jednoho sloupce udělala dva, tak
-     je nula. Odsazený je jen popisek, a ten leží pod základnou, tedy ve
-     výplni: v toku by odečítal z plochy dvojice a procenta by přestala
-     platit. */
-  .s-kasa-rok .bars .bar { gap: 0; padding-bottom: var(--zaklad-graf); }
-  .s-kasa-rok .bars .bar .duo {
-    display: flex; align-items: flex-end; justify-content: center;
-    gap: 2px; width: 100%; height: 100%;
-  }
-  /* Obal .duo zůstal po dvojici řad a drží dnes jediný sloupec. Šířku si
-     bere podle pozice, ne celou: dvanáct plných dlaždic vedle sebe je
-     pruh, ne graf. */
-  .s-kasa-rok .bars .bar .duo i { width: 100%; max-width: 14px; border-radius: 2px 2px 0 0; }
-  /* Useknutá hlava. Zoubek je hrubší než v komponentě: sloupec je tu užší
-     než celá pozice, tedy kolem čtrnácti bodů, a osm procent by na něm
-     nebylo ani bod. */
-  .s-kasa-rok .bars .bar .duo i.usek {
-    border-radius: 0;
-    clip-path: polygon(0 0, 25% 3px, 50% 0, 75% 3px, 100% 0, 100% 100%, 0 100%);
-  }
-  /* Prázdný měsíc kreslí stopu na základně, tedy značku pozice, a nic
-     jiného. Stopu kreslí komponenta. */
-  .s-kasa-rok .bars .bar.pusto .duo i { display: none; }
-
-  /* Odometr nad deset milionů. Zmenší se počítadlo, ne plocha: T1s má
-     jedenáct číslic za 317 bodů a na telefon se nevejdou, další krok
-     stupnice pod ním je T2. */
-  .s-kasa-rok .hero.uzke { font-size: var(--t2); line-height: var(--t2-lh); }
-
-  /* Předpověď nese víc váhy než běžný seznam, tak má číslo v řezu
-     displeje a o krok větší, tedy T3 proti T5 zbytku řádku. Hustotu drží
-     .list.tight z etalonu, místní odsazení 8 bodů odešlo: je to přesně ta
-     hodnota, kterou hustý řádek už má. */
-  .s-kasa-rok .predpoved .v {
-    font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500;
-    font-size: var(--t3); line-height: var(--t3-lh); text-align: right;
-  }
-  /* Vážený díl. Stejná veličina, menší jistota, tak stojí pod jistým
-     číslem v potlačené tuši a v běžné váze textu, ne v řezu displeje.
-     Rozdíl nese materiál a velikost, ne barva. */
-  .s-kasa-rok .predpoved .vaz {
-    display: block; font-weight: 400; font-style: normal;
-    font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3);
-  }
-  /* Prázdná předpověď sedí ve stejné dráze jako její seznam, tedy krok
-     pod hlavičkou, ne krok a půl. */
-  .s-kasa-rok [data-p="predpovedPrazdno"] { margin-top: var(--s2); }
 
   /* Jméno klienta může být dlouhé, částka se ale nesmí odsunout z plochy.
      Ořízne se jméno, protože to se pozná i z prvních slov. */

@@ -466,31 +466,6 @@ window.Etalon = window.Etalon || {};
     return a;
   }
 
-  // ============================================================
-  // ČTENÍ PRO JINÉ OBRAZOVKY
-  // Dvě čísla boku Today na Driver overview (49-ridic.html, háčky
-  // rdSlibyBok a rdSchuzkyBok). Renderer O.ridic leží v 99-provoz.js,
-  // který tenhle modul nevlastní; čísla jsou tady, aby je měl odkud
-  // opsat jedním řádkem a nepočítal je potřetí.
-  // ============================================================
-
-  /** Sliby s termínem do dneška, nesplněné: totéž, co v dnesObvolat()
-      dává důvod promise. */
-  function slibyDnes() {
-    var d0 = D.den(D.dnes());
-    return (D.db.sliby || []).filter(function (s) {
-      return s && !s.splneno && s.termin && s.termin <= d0;
-    }).length;
-  }
-
-  /** Schůzky zapsané v deníku s dnešním datem. Jiná schůzka v appce
-      není: kalendář zná zakázku, fakturu a slib (data.js udalosti). */
-  function schuzkyDnes() {
-    var d0 = D.den(D.dnes());
-    return (D.db.aktivity || []).filter(function (a) {
-      return a && a.druh === 'schuzka' && a.kdy === d0;
-    }).length;
-  }
 
   window.Etalon.denik = {
     telo: telo,
@@ -499,8 +474,6 @@ window.Etalon = window.Etalon || {};
     ctiDen: ctiDen,
     dnes: dnes,
     radekLeada: radekLeada,
-    preved: preved,
-    slibyDnes: slibyDnes,
-    schuzkyDnes: schuzkyDnes
+    preved: preved
   };
 })();

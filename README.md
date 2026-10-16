@@ -4,29 +4,66 @@ Papayai je statická PWA. Provozní data má výhradně v Supabase a bez sítě
 zůstává jen schránka aplikace. Přihlášení používá skutečný Supabase Auth;
 žádná demo identita ani obcházení autentizace neexistuje.
 
-Přepis do připnuté šablony Vision UI je rozpracovaný. React shell nyní
-přebírá Overview, Driver overview, Jobs, Job detail, New job a Actions
-(`preview/ui/VisionApp.jsx:68-100,290-425,510-518`).
-Sdílená navigace používá rozvržení a ikony připnuté šablony
-(`third_party/vision-ui-dashboard-react/src/routes.js:41-124`).
-Overview kopíruje pořadí Dashboard šablony: statistiky, tři souhrnné karty,
-grafy, tabulku a timeline (`preview/ui/OverviewWorkspace.jsx:20-74`,
-`third_party/vision-ui-dashboard-react/src/layouts/dashboard/index.js:63-293`).
-Jobs a Job detail zachovávají stejné datové akce, ale jejich přesná kompozice
-je stále předmětem auditu (`preview/ui/JobsWorkspace.jsx:63-668`,
+Přepis do Vision UI podle rozhodnutí D65 a pracovních workflow D66 probíhá
+po obrazovkách; šablona určuje součástky, ne obsah stránky
+(`docs/rebuild/decisions.md:48-78`).
+React nyní vlastní patnáct rout: Today, Weekly review, Jobs, Job detail,
+New job, Actions, Documents, Cash, Runway, Cashflow, Clients, Capture, Inbox,
+Search a Library. Ostatní obrazovky zůstávají ve starém rendereru, dokud
+nedostanou vlastní workflow místo opakovaných souhrnných karet
+(`preview/ui/VisionApp.jsx:63-98,506-583`).
+Today skládá skutečné termíny, sliby, nezpracované záznamy, aktivní zakázky,
+provozní upozornění a nálezy z kanonického modelu; rozbalený nález ukáže
+rozpad výpočtu, zdroj a odložení (`preview/moduly/08-prehled.js:88-149`,
+`preview/ui/TodayWorkspace.jsx:41-115`).
+Money jsou tři rozdílné práce: Cash zapisuje skutečné faktury, platby a
+náklady (`preview/ui/CashWorkspace.jsx:35-95`), Runway promítá příjem a
+odtok na dvanáct měsíců a skrývá zůstatek bez zadané hotovosti
+(`preview/ui/RunwayWorkspace.jsx:15-23,115-184`), Cashflow spravuje
+opakované platby, péči, splatné upomínky a DPH
+(`preview/ui/CashflowWorkspace.jsx:15-53,145-173`).
+
+Clients je vlastní vztahový registr, ne kopie peněžního dashboardu: řadí
+potřebné kroky, odděluje leady a klienty, propojuje aktivní zakázky, kontakty
+a časovou osu a zapisuje aktivitu do kanonického modelu. Nová karta nejdřív
+upozorní na duplicitu; dlouhý registr přidává 30 záznamů za dávku
+(`preview/ui/PeopleWorkspace.jsx:38-92,142-393,391-570`).
+Capture odděluje rychlý text nebo hlas od Inboxu, kde se přiřazení výslovně
+potvrzuje a hromadně se zpracují jen vybrané záznamy. Search respektuje IME
+a po Escape vrací fokus; Library drží zařazené poznámky u jejich zakázek
+(`preview/ui/CaptureWorkspace.jsx:31-49,86-215,217-420,422-573`,
+`preview/data.js:5852-5925`, `preview/screens/51-knihovna.html:1-17`).
+Regresní scénáře ověřují Today, klientské zápisy, oddělená workflow Cash,
+Runway a Cashflow i end-to-end Capture, Inbox, Search a Library
+(`preview/vzhled-test.js:898-1076,1082-1150,1152-1335`,
+`preview/projdi.js:657-720,1873-1893,2646-2684`).
+Jobs zachovává stejné datové akce. Graf fází a Next up mají výšku podle
+obsahu; seznam služeb je neroztahuje (`preview/ui/JobsWorkspace.jsx:427-449,486-526,636-646`,
+`preview/vzhled-test.js:1188-1212`).
+Pod 600 px se seznam Projects řadí před kontextové karty; od 600 px zůstává původní pořadí (`preview/ui/JobsWorkspace.jsx:632-663`, `preview/vzhled-test.js:1597-1659`).
+Job detail skládá čtyři KPI do jednoho sloupce na 320 px, do dvou na
+390, 768 a 1024 px a do čtyř na 1440 px (`preview/ui/JobDetailWorkspace.jsx:68-84`,
+`preview/vzhled-test.js:1569-1583`). Zbytek kompozice Jobs a Job detail
+zůstává předmětem auditu (`preview/ui/JobsWorkspace.jsx:63-668`,
 `preview/ui/JobDetailWorkspace.jsx:155-603`).
+Hlavní a finanční sloupec se od 1024 px zobrazují vedle sebe; při 768 px zůstávají pod sebou (`preview/ui/JobDetailWorkspace.jsx:290-377`, `preview/vzhled-test.js:1578-1613`).
 New job zachovává práci s klientem, opakováním, typem, vlastníkem, číslováním
 i výchozími hodnotami (`preview/ui/NewJobForm.jsx:29-324`,
 `preview/ui/NewJobWorkspace.jsx:106-180`, `preview/moduly/10-cas.js:2038-2575`).
+Indikátor kroků se pod 420 px skládá do tří sloupců s číslem nad popiskem; test hlídá celý řádek "Create" při 320 a 390 px (`preview/ui/NewJobWorkspace.jsx:43-101`, `preview/vzhled-test.js:1434-1447`).
 Actions nyní používá kompozici stránky Tables: dvě hlavní karty s
 připnutou komponentou Table. První spouští pět úkonů, druhá drží úkoly
 a osm provozních přehledů. Filtry, návrat, oznámení i zápisy zůstávají
 napojené na původní modul (`preview/ui/ActionsPrimary.jsx:34-98`,
 `preview/ui/ActionsContexts.jsx:69-220`, `preview/ui/ActionsWorkspace.jsx:16-58`,
 `preview/moduly/78-ukony.js:614-645,824-865`).
-Registr obsahuje 40 obrazovek (`preview/build.py:144-230`); zbývajících 34,
-vysunuté plochy, galerie, PWA lifecycle a odstranění starých vrstev čekají
-na parity (`preview/build.py:368-371,1943-2035`).
+Documents používá kompozici Tables z připnuté šablony: dvě karty, každou s komponentou `Table`, pro archiv a objednávky. Vyhledávání, export JSON/CSV a checklisty zakázek zůstávají; založení objednávky používá sdílenou plachtu a původní zápisovou cestu (`preview/ui/DocumentsWorkspace.jsx:373-479`, `preview/moduly/99-provoz.js:229-245`).
+
+Navigace je rozdělená podle práce na Today, Work, Money, People, Capture,
+Growth, Operations a Settings (`preview/ui/VisionApp.jsx:62-77`). Registr
+stále obsahuje 41 obrazovek a React jich zatím vlastní patnáct; migrace
+zbytku, vysunutých ploch a galerie není hotová (`preview/build.py:144-231`,
+`preview/ui/VisionApp.jsx:80-98`).
 
 Osobní přístroj pro sólo práci. Jedno místo, kde jsou zakázky, výhled peněz,
 klienti, poznámky, termíny a provoz věcí, které mám nasazené. Není to produkt
@@ -72,7 +109,7 @@ zůstává 0. Provoz 24/7 proto zatím není aktivovaný. Podrobnosti drží
 | Adresa | Co to je |
 | --- | --- |
 | `/` | Papayai jako web appka. Živá: čte data ze sdílené databáze a počítá z nich. Na celý displej a dá se přidat na plochu telefonu. |
-| `/nahled` | Galerie 40 obrazovek a 2 vysunutých ploch v rámečcích telefonu, s katalogem komponent (82 rodin). |
+| `/nahled` | Galerie 41 obrazovek a 2 vysunutých ploch v rámečcích telefonu, s katalogem komponent (82 rodin). |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
 
@@ -332,7 +369,7 @@ Etapy 1 až 4 z `docs/07-dodelani.md` stojí a jsou průchozí: peníze, zápis
 a obchod. Čtvrtá z nich byla čas a **19. srpna odešla celá**, viz
 `docs/16-backlog.md`, bod 3. Nad zbytkem je postavené doporučené jádro
 z `docs/08-cim-nahradit-cas.md`: Runway, Deadlines, vážená předpověď
-a rychlý start. Nakreslených a živých je 40 obrazovek (k tomu 2 vysunuté plochy), knihovna má 82 rodin komponent, data jsou skutečná,
+a rychlý start. Nakreslených a živých je 41 obrazovek (k tomu 2 vysunuté plochy), knihovna má 82 rodin komponent, data jsou skutečná,
 pohyb běží, ikony sedí na jedné mřížce a značka má vektor.
 
 Kontrola je automatická a musí projít celá:

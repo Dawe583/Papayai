@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Breadcrumbs as MuiBreadcrumbs } from "@mui/material";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import MenuIcon from "@mui/icons-material/Menu";
@@ -50,25 +50,52 @@ import { IoIosDocument } from "react-icons/io";
 import DriverWorkspace from "./DriverWorkspace.jsx";
 import JobsWorkspace from "./JobsWorkspace.jsx";
 import JobDetailWorkspace from "./JobDetailWorkspace.jsx";
-import OverviewWorkspace from "./OverviewWorkspace.jsx";
+import TodayWorkspace from "./TodayWorkspace.jsx";
 import NewJobWorkspace from "./NewJobWorkspace.jsx";
 import ActionsWorkspace from "./ActionsWorkspace.jsx";
+import DocumentsWorkspace from "./DocumentsWorkspace.jsx";
+import CashWorkspace from "./CashWorkspace.jsx";
+import RunwayWorkspace from "./RunwayWorkspace.jsx";
+import CashflowWorkspace from "./CashflowWorkspace.jsx";
+import PeopleWorkspace from "./PeopleWorkspace.jsx";
+import CaptureWorkspace from "./CaptureWorkspace.jsx";
 
 const MENU_GROUPS = [
-  { title: "Focus", routes: ["prehled", "ridic", "zakazky", "ukony", "vyhled", "kasa", "hromadka"] },
-  { title: "Work", routes: ["klienti", "pipeline", "nabidky", "sliby", "kalendar"] },
+  { title: "Today", routes: ["prehled", "ridic"] },
+  { title: "Work", routes: ["zakazky", "pipeline", "nabidky", "sliby", "terminy", "kalendar", "dokumenty"] },
+  { title: "Money", routes: ["kasa", "vyhled", "cashflow"] },
+  { title: "People", routes: ["klienti"] },
+  { title: "Capture", routes: ["zapis", "hromadka", "hledani", "knihovna"] },
   {
-    title: "Tools",
+    title: "Growth",
     routes: [
-      "seo", "github", "board", "report", "automation-leads", "automation-sends",
-      "automation-accounts", "automation-replies", "automation", "nastaveni",
+      "seo", "radar", "outreach", "automation-leads", "automation-sends",
+      "automation-accounts", "automation-replies", "automation",
     ],
   },
-  { title: "Account pages", routes: ["data", "pripojeni", "soukromi", "prihlaseni"] },
+  { title: "Operations", routes: ["ukony", "provoz", "board", "report", "github"] },
+  { title: "Settings", routes: ["nastaveni", "data", "pripojeni", "soukromi", "prihlaseni"] },
 ];
 
-const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova", "ukony"]);
-const TITLES = { prehled: "Overview", ridic: "Driver overview", zakazky: "Jobs", zakazka: "Job detail", nova: "New job", ukony: "Actions" };
+const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova", "ukony", "dokumenty", "kasa", "vyhled", "cashflow", "klienti", "zapis", "hromadka", "hledani", "knihovna"]);
+const TITLES = { prehled: "Today", ridic: "Weekly review", zakazky: "Jobs", zakazka: "Job detail", nova: "New job", ukony: "Actions", dokumenty: "Documents", kasa: "Cash", vyhled: "Runway", cashflow: "Cashflow", klienti: "Clients", zapis: "Quick capture", hromadka: "Inbox", hledani: "Search", knihovna: "Library" };
+const WORKSPACES = {
+  prehled: TodayWorkspace,
+  ridic: DriverWorkspace,
+  zakazky: JobsWorkspace,
+  zakazka: JobDetailWorkspace,
+  nova: NewJobWorkspace,
+  ukony: ActionsWorkspace,
+  dokumenty: DocumentsWorkspace,
+  kasa: CashWorkspace,
+  vyhled: RunwayWorkspace,
+  cashflow: CashflowWorkspace,
+  klienti: PeopleWorkspace,
+  zapis: CaptureWorkspace,
+  hromadka: CaptureWorkspace,
+  hledani: CaptureWorkspace,
+  knihovna: CaptureWorkspace,
+};
 const ICONS = {
   prehled: IoHome,
   ridic: IoStatsChart,
@@ -81,7 +108,7 @@ const ICONS = {
   pipeline: IoStatsChart,
   nabidky: IoIosDocument,
   sliby: IoIosDocument,
-  kalendar: IoStatsChart,
+  dokumenty: IoIosDocument,
   seo: IoRocketSharp,
   github: IoBuild,
   board: IoHome,
@@ -89,7 +116,7 @@ const ICONS = {
   "automation-leads": BsFillPersonFill,
   "automation-sends": IoRocketSharp,
   "automation-accounts": BsFillPersonFill,
-  "automation-replies": IoIosDocument,
+  cashflow: IoStatsChart,
   automation: IoBuild,
   nastaveni: IoBuild,
   data: IoIosDocument,
@@ -108,14 +135,17 @@ function navigate(route) {
 }
 
 const SYSTEM_MODULES = {
+  dokumenty: { jm: "Documents", kam: "dokumenty" },
   data: { jm: "Data and backup", kam: "data" },
   pripojeni: { jm: "GitHub connection", kam: "pripojeni" },
   soukromi: { jm: "Privacy policy", kam: "soukromi" },
   prihlaseni: { jm: "Sign in", kam: "prihlaseni" },
+  knihovna: { jm: "Library", kam: "knihovna" },
 };
 
 function moduleFor(route) {
-  if (route === "ridic") return { jm: "Driver overview", kam: route };
+  if (route === "prehled") return { jm: "Today", kam: route };
+  if (route === "ridic") return { jm: "Weekly review", kam: route };
   if (route === "ukony") return { jm: "Actions", kam: route };
   if (SYSTEM_MODULES[route]) return SYSTEM_MODULES[route];
   const modules = window.Etalon?.data?.MODULY || [];
@@ -344,7 +374,19 @@ function PapayaiNavbar({ route, title, onNavigate }) {
                 },
               }}
             >
-              <VuiBox component="a" href="#prehled" data-route="prehled" sx={{ textDecoration: "none" }}>
+              <VuiBox
+                component="a"
+                href="#prehled"
+                data-route="prehled"
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minWidth: 44,
+                  minHeight: 44,
+                  textDecoration: "none",
+                }}
+              >
                 <VuiTypography component="span" variant="body2" color="white" opacity={0.8} sx={{ lineHeight: 0 }}>
                   <IoHome size="15px" color="inherit" />
                 </VuiTypography>
@@ -384,7 +426,7 @@ function PapayaiNavbar({ route, title, onNavigate }) {
               sx={navbarIconButton}
               onClick={() => onNavigate(accountRoute)}
             >
-              <AccountCircleIcon fontSize="small" />
+              <AccountCircleIcon data-ui="vision-account-icon" fontSize="small" />
               <VuiTypography variant="button" fontWeight="medium" color="white">
                 {signedIn() ? "Account" : "Sign in"}
               </VuiTypography>
@@ -464,20 +506,32 @@ function DashboardLayout({ route, title, onNavigate, children }) {
 function VisionApplication() {
   const [route, setRoute] = useState(currentRoute);
   const [locked, setLocked] = useState(() => !!document.querySelector(".zamek.on"));
+  const [invoiceDraftRequest, setInvoiceDraftRequest] = useState(null);
+  const invoiceDraftRequestSequence = useRef(0);
   const [, dispatch] = useVisionUIController();
   const active = MIGRATED_ROUTES.has(route) && !locked;
 
   useEffect(() => {
     const syncRoute = () => setRoute(currentRoute());
+    const openInvoiceDraft = (event) => {
+      const jobId = event.detail?.jobId || null;
+      setInvoiceDraftRequest({
+        id: ++invoiceDraftRequestSequence.current,
+        jobId,
+      });
+      navigate("kasa");
+      setRoute("kasa");
+    };
     window.addEventListener("hashchange", syncRoute);
     window.addEventListener("popstate", syncRoute);
+    window.addEventListener("papayai:open-invoice-draft", openInvoiceDraft);
     syncRoute();
     return () => {
       window.removeEventListener("hashchange", syncRoute);
       window.removeEventListener("popstate", syncRoute);
+      window.removeEventListener("papayai:open-invoice-draft", openInvoiceDraft);
     };
   }, []);
-
   useEffect(() => {
     const lock = document.querySelector(".zamek");
     if (!lock) return undefined;
@@ -507,13 +561,21 @@ function VisionApplication() {
     if (window.innerWidth < 1200) setMiniSidenav(dispatch, true);
   };
 
+  const Workspace = WORKSPACES[route] || ActionsWorkspace;
+  const workspaceProps = route === "ridic"
+    ? { embedded: true }
+    : route === "kasa"
+      ? { invoiceDraftRequest, onInvoiceDraftClose: () => setInvoiceDraftRequest(null) }
+      : ["zapis", "hromadka", "hledani", "knihovna"].includes(route)
+        ? { route }
+        : {};
   return (
     <>
       <CssBaseline />
-      <div className="papayai-vision-app" data-ui="vision-app-shell">
+      <div className="papayai-vision-app" data-ui="vision-app-shell" data-route={route}>
         <PapayaiSidebar route={route} onNavigate={onNavigate} />
         <DashboardLayout route={route} title={TITLES[route]} onNavigate={onNavigate}>
-          {route === "prehled" ? <OverviewWorkspace /> : route === "ridic" ? <DriverWorkspace embedded /> : route === "zakazky" ? <JobsWorkspace /> : route === "zakazka" ? <JobDetailWorkspace /> : route === "nova" ? <NewJobWorkspace /> : <ActionsWorkspace />}
+          <Workspace {...workspaceProps} />
         </DashboardLayout>
       </div>
     </>

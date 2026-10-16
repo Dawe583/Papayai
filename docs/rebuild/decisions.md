@@ -52,3 +52,27 @@ Vlastník nařizuje kompletně nahradit rozhraní a prezentační vrstvu PWA pod
 - Předělat všech 40 registrovaných obrazovek a tři interaktivní plochy podle upstream rozvržení, součástek, tokenů, ikon a obrázků. Kde šablona nemá přímou stránku, popsat použité upstream stavební prvky a jejich adaptaci.
 - Zachovat chování Papayai, skutečná data, Auth, synchronizaci, soukromí, instalaci i offline provoz. Přestavět shell, service worker, manifest, cache a aktualizace bez změny backendu nebo kontraktů Supabase.
 - Nevydávat ukázková data, identity ani autentizaci šablony. Ve výsledku nezachovat starou prezentační vrstvu. Ponechat licenční oznámení upstreamu MIT.
+
+## D66. Produktová struktura podle pracovních workflow
+
+Vlastník schválil nový obsahový a navigační model. Vision UI z D65 zůstává
+zdrojem komponent a vizuálního jazyka, ale neurčuje obsah ani skladbu
+jednotlivých stránek. Obrazovky se navrhují podle práce, kterou má člověk
+udělat, ne jako opakované dashboardové karty.
+
+- Today je živá fronta skutečných termínů a slibů, nezpracovaného Capture,
+  dalšího kroku u zakázky a provozních či finančních výjimek.
+- Work sdružuje zakázky, Pipeline jako pracovní fáze, nabídky, sliby,
+  termíny, kalendář a dokumenty.
+- Money rozlišuje skutečné Cash, předpověď Runway a opakované toky Cashflow;
+  roční souhrn a neukládané scénáře jsou jejich podstránky.
+- People obsahuje klienty, jednu kanonickou prezentaci jejich detailu a
+  následné kroky.
+- Capture obsahuje rychlý záznam, Inbox, hledání a knihovnu.
+- Growth obsahuje SEO, Radar, Outreach a LinkedIn workflow.
+- Operations obsahuje úkony, provoz, Board, Report a GitHub.
+- Settings obsahuje účet, data a zálohu, připojení a zásady soukromí.
+- Driver overview se mění na týdenní přehled a neslouží jako druhý Home.
+- Zachovat skutečná data, identifikátory, Supabase Auth, synchronizaci,
+  soukromí a stávající finanční výpočty. Slučovat lze pouze duplicitní
+  prezentační cíle; žádná data ani schopnosti se tím nemažou.

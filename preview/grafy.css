@@ -58,11 +58,9 @@
    a zbytek je vzduch.
 
    ZNAČKA .plochy. Fragmenty obrazovek se v sestavení skládají AŽ ZA
-   tuhle vrstvu (build.py, sestav_appku), takže .s-kasa-rok .bars
-   z 09-kasa.html přebije .bars odsud při stejné váze. Modul proto
-   kresbu označí třídou plochy (05-graf.js, funkce osad) a pravidla
-   níž tu třídu čtou. Není to ozdoba, je to váha selektoru. Až
-   fragmenty svoje grafové bloky ztratí, značka může odejít.
+   Grafové komponenty přidávají kresbě tuto třídu, aby jejich pravidla
+   mohla rozlišit plošnou kresbu od obecné. Váha selektoru je záměrná:
+   společná pravidla níže čtou právě tuto značku.
    ============================================================ */
 
 /* ============================================================
@@ -510,11 +508,10 @@
    napsané číslem a žádný dotaz na kontejner s tím nehne.
    ============================================================ */
 
-/* Cash a Runway: dvanáct měsíců, popisek jen u čtvrtletí. Krok 20
-   bodů dá sloupec 14 a mezeru 6, dohromady 234 bodů kresby. Pás 74
-   je telefonní hodnota z 09-kasa.html, základna sedí 20 bodů nade
-   dnem, protože popisek měsíce leží uvnitř pásu. */
-.s-kasa-rok .graf,
+/* Runway: dvanáct měsíců, popisek jen u čtvrtletí. Krok 20 bodů dá
+   sloupec 14 a mezeru 6, dohromady 234 bodů kresby. Pás 74 je
+   telefonní hodnota, základna sedí 20 bodů nade dnem, protože
+   popisek měsíce leží uvnitř pásu. */
 .s-vyhled .graf {
   --graf-pas: 74px;
   --graf-zaklad: 20px;

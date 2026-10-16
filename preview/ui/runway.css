@@ -1,0 +1,349 @@
+.runway-workspace {
+  color: #fff;
+}
+
+.runway-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.6fr);
+  gap: 40px;
+  align-items: end;
+  padding: 8px 0 32px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.16);
+}
+
+.runway-eyebrow {
+  margin: 0 0 8px;
+  color: #83cdbb;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.runway-intro {
+  max-width: 700px;
+  margin: 8px 0 0;
+  color: rgba(226, 232, 240, 0.7);
+  line-height: 1.6;
+}
+
+.runway-horizon {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+  text-align: right;
+}
+
+.runway-horizon span,
+.runway-horizon small {
+  color: rgba(226, 232, 240, 0.72);
+}
+
+.runway-horizon strong {
+  color: #b9f1d8;
+  font-size: clamp(30px, 4vw, 48px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.runway-balance-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.8fr);
+  gap: 24px;
+  align-items: center;
+  padding: 24px 0;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.16);
+}
+
+.runway-balance-form > label {
+  display: grid;
+  gap: 6px;
+}
+
+.runway-balance-form > label span,
+.runway-error {
+  color: rgba(226, 232, 240, 0.68);
+  font-size: 13px;
+}
+
+.runway-balance-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.runway-balance-form > label > strong {
+  color: #fff;
+}
+
+.runway-balance-control .MuiButton-root {
+  border: 1px solid #fff !important;
+  color: #030c1d !important;
+  background-color: #fff !important;
+}
+
+.runway-balance-control .MuiButton-root:hover {
+  background-color: #e2e8f0 !important;
+}
+
+
+.runway-balance-control input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid rgba(226, 232, 240, 0.3);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #fff;
+  background: rgba(5, 16, 34, 0.7);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.runway-balance-control input:focus-visible {
+  outline: 2px solid #83cdbb;
+  outline-offset: 2px;
+}
+
+.runway-error {
+  grid-column: 2;
+  margin: -16px 0 0;
+  color: #ffaaa5;
+}
+
+.runway-unavailable {
+  margin: 24px 0 0;
+  border-left: 3px solid #efbd6d;
+  padding: 8px 16px;
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.5;
+}
+
+.runway-trajectory {
+  padding: 32px 0 24px;
+}
+
+.runway-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.runway-section-heading .runway-eyebrow {
+  margin-bottom: 6px;
+}
+
+.runway-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: rgba(226, 232, 240, 0.72);
+  font-size: 12px;
+}
+
+.runway-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.runway-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.runway-legend-certain {
+  background: #71b8ff;
+}
+
+.runway-legend-weighted {
+  background: #efbd6d;
+}
+
+.runway-legend-outflow {
+  background: #ff8b83;
+}
+
+.runway-month-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(226, 232, 240, 0.16);
+}
+
+.runway-month {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.75fr) minmax(220px, 1.35fr) minmax(160px, 1fr) minmax(170px, 0.9fr);
+  gap: 24px;
+  align-items: center;
+  min-height: 96px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.12);
+}
+
+.runway-month-shortfall {
+  background: linear-gradient(90deg, rgba(255, 139, 131, 0.1), transparent 65%);
+}
+
+.runway-month-date,
+.runway-month-inflow,
+.runway-month-outflow,
+.runway-month-closing {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.runway-month-date strong,
+.runway-month-inflow > strong,
+.runway-month-outflow > strong,
+.runway-month-closing > strong {
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.runway-month-date span,
+.runway-data-label,
+.runway-month-inflow small {
+  color: rgba(226, 232, 240, 0.64);
+  font-size: 12px;
+}
+
+.runway-month-date span {
+  color: #ffaaa5;
+}
+
+.runway-data-label {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.runway-month-inflow > strong,
+.runway-month-outflow > strong,
+.runway-month-closing > strong {
+  font-size: 15px;
+}
+
+.runway-month-inflow small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.runway-track {
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(226, 232, 240, 0.12);
+}
+
+.runway-track i {
+  display: block;
+  height: 100%;
+}
+
+.runway-certain {
+  background: #71b8ff;
+}
+
+.runway-weighted {
+  background: #efbd6d;
+}
+
+.runway-month-outflow .runway-track i {
+  background: #ff8b83;
+}
+
+.runway-month-closing > strong {
+  color: #b9f1d8;
+}
+
+.runway-month-closing .is-negative,
+.runway-month-closing.is-negative > strong {
+  color: #ffaaa5;
+}
+
+.runway-method {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.4fr) minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px 0 8px;
+  border-top: 1px solid rgba(226, 232, 240, 0.16);
+}
+
+.runway-method p {
+  max-width: 800px;
+  margin: 0;
+  color: rgba(226, 232, 240, 0.68);
+  line-height: 1.6;
+}
+
+@media (max-width: 1050px) {
+  .runway-month {
+    grid-template-columns: minmax(120px, 0.8fr) minmax(180px, 1.2fr) minmax(140px, 0.9fr);
+  }
+
+  .runway-month-closing {
+    grid-column: 2 / -1;
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 16px;
+  }
+}
+
+@media (max-width: 720px) {
+  .runway-header {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .runway-horizon {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .runway-balance-form {
+    grid-template-columns: 1fr;
+  }
+
+  .runway-error {
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .runway-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .runway-month {
+    grid-template-columns: minmax(90px, 0.8fr) minmax(0, 1.2fr);
+    gap: 16px;
+    padding: 16px 0;
+  }
+
+  .runway-month-outflow,
+  .runway-month-closing {
+    grid-column: 2;
+  }
+
+  .runway-month-closing {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 0;
+  }
+
+  .runway-month-date {
+    grid-row: span 3;
+    align-self: start;
+  }
+
+  .runway-method {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}

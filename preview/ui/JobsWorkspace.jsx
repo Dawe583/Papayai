@@ -113,7 +113,7 @@ function JobsTableCard({ model, onRefresh }) {
             </VuiTypography>
           </VuiBox>
         </VuiBox>
-        <VuiButton component="a" href="#nova" data-go="nova" variant="gradient" color="info" sx={{ flex: "none" }}>
+        <VuiButton component="a" href="#nova" data-go="nova" variant="gradient" color="info" sx={{ flex: "none", minHeight: 44 }}>
           New job
         </VuiButton>
       </VuiBox>
@@ -136,8 +136,10 @@ function JobsTableCard({ model, onRefresh }) {
               data-owner-filter="mine"
               aria-label="Jobs assigned to me"
               sx={{
+                minHeight: 44,
+                minWidth: 44,
                 color: "#ffffff",
-                borderColor: colors.grey[700],
+                borderColor: "rgba(226, 232, 240, 0.68)",
                 "&:hover": { backgroundColor: "rgba(255,255,255,0.08)" },
                 "&.Mui-selected": { color: "#ffffff", backgroundColor: "#0066cc" },
                 "&.Mui-selected:hover": { backgroundColor: "#0066cc" },
@@ -150,8 +152,10 @@ function JobsTableCard({ model, onRefresh }) {
               data-owner-filter="everyone"
               aria-label="Jobs assigned to everyone"
               sx={{
+                minHeight: 44,
+                minWidth: 44,
                 color: "#ffffff",
-                borderColor: colors.grey[700],
+                borderColor: "rgba(226, 232, 240, 0.68)",
                 "&:hover": { backgroundColor: "rgba(255,255,255,0.08)" },
                 "&.Mui-selected": { color: "#ffffff", backgroundColor: "#0066cc" },
                 "&.Mui-selected:hover": { backgroundColor: "#0066cc" },
@@ -174,8 +178,9 @@ function JobsTableCard({ model, onRefresh }) {
                 label={`${phase.label} ${count(phase.count)}`}
                 variant={phase.selected ? "filled" : "outlined"}
                 sx={{
+                  minHeight: 44,
                   color: "#ffffff",
-                  borderColor: phase.selected ? "#0066cc" : colors.grey[700],
+                  borderColor: phase.selected ? "#0066cc" : "rgba(226, 232, 240, 0.68)",
                   backgroundColor: phase.selected ? "#0066cc" : "transparent",
                   "& .MuiChip-label": { color: "inherit" },
                 }}
@@ -190,6 +195,7 @@ function JobsTableCard({ model, onRefresh }) {
                 data-clear-phase-filters
                 variant="text"
                 color="white"
+                sx={{ minHeight: 44 }}
                 onClick={() => {
                   api().vymazatFaze();
                   onRefresh();
@@ -424,7 +430,7 @@ function PhaseCard({ model }) {
   const { cardContent } = colors.gradients;
 
   return (
-    <Card data-jobs-phases sx={{ height: "100% !important", minWidth: 0 }}>
+    <Card data-jobs-phases sx={{ minWidth: 0 }}>
       <VuiTypography variant="lg" color="white" fontWeight="bold" mb="5px">
         Jobs by phase
       </VuiTypography>
@@ -446,7 +452,7 @@ function PhaseCard({ model }) {
 
 function UpcomingCard({ model }) {
   return (
-    <Card data-jobs-upcoming sx={{ height: "100% !important", minWidth: 0 }}>
+    <Card data-jobs-upcoming sx={{ minWidth: 0 }}>
       <VuiBox mb="16px">
         <VuiTypography variant="lg" fontWeight="bold" mb="5px" color="white">
           Next up
@@ -570,7 +576,7 @@ function ArchiveCard({ model }) {
               {model.archive.map((job) => (
                 <TableRow key={job.id} data-job-archive-row={job.id}>
                   <VuiBox component="td" p={1} borderBottom={`1px solid ${colors.grey[700]}`} sx={{ overflowWrap: "anywhere" }}>
-                    <VuiBox component="a" href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id} sx={{ color: "white", textDecoration: "none" }}>
+                    <VuiBox component="a" href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id} sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-start", minHeight: 44, color: "white", textDecoration: "none" }}>
                       {job.code} {job.name}
                       <VuiTypography display={compact ? "block" : "none"} variant="caption" color="text">{job.client}</VuiTypography>
                     </VuiBox>
@@ -630,35 +636,33 @@ export default function JobsWorkspace() {
   }, []);
 
   return (
-    <VuiBox className="vision-react-surface jobs-workspace" data-ui="vision-jobs" minWidth={0}>
+    <VuiBox
+      className="vision-react-surface jobs-workspace"
+      data-ui="vision-jobs"
+      minWidth={0}
+      display="flex"
+      flexDirection="column"
+    >
       <UndoCard model={model} onRefresh={refresh} />
-      <VuiBox mb={3}>
-        <Grid container spacing={3}>
-          <Statistic title="Jobs on the bench" value={count(model.activeCount + model.careCount)} icon={<IoDocumentText size="22px" color="white" />} />
-          <Statistic title="Active value" value={money(model.totalValue)} icon={<IoWallet size="22px" color="white" />} />
-          <Statistic title="In care" value={count(model.careCount)} icon={<IoCalendar size="22px" color="white" />} />
-          <Statistic title="Paid jobs" value={count(model.archiveCount)} icon={<IoArchive size="22px" color="white" />} />
-        </Grid>
-      </VuiBox>
-      <VuiBox mb={3}>
+      <VuiBox mb={3} sx={{ "@media (max-width: 599.95px)": { order: 2 } }}>
         <Grid container spacing={3} alignItems="stretch">
-          <Grid item xs={12} xl={8} sx={{ minWidth: 0 }}>
-            <JobsTableCard model={model} onRefresh={refresh} />
-          </Grid>
-          <Grid item xs={12} xl={4} sx={{ minWidth: 0 }}>
+          <Grid item xs={12} md={6} xl={5} sx={{ minWidth: 0 }}>
             <PhaseCard model={model} />
           </Grid>
+          <Grid item xs={12} md={6} xl={3} sx={{ minWidth: 0 }}>
+            <UpcomingCard model={model} />
+          </Grid>
+          <Grid item xs={12} md={6} xl={4} sx={{ minWidth: 0 }}>
+            <ServiceTypesCard types={model.types} />
+          </Grid>
         </Grid>
       </VuiBox>
-      <Grid container spacing={3} alignItems="stretch">
-        <Grid item xs={12} md={6} sx={{ minWidth: 0 }}>
-          <UpcomingCard model={model} />
-        </Grid>
-        <Grid item xs={12} md={6} sx={{ minWidth: 0 }}>
-          <ServiceTypesCard types={model.types} />
+      <Grid container spacing={3} direction="row" justifyContent="center" alignItems="stretch" sx={{ minWidth: 0, "@media (max-width: 599.95px)": { order: 1 } }}>
+        <Grid item xs={12} md={model.archive.length ? 6 : 12} xl={model.archive.length ? 8 : 12} sx={{ minWidth: 0 }}>
+          <JobsTableCard model={model} onRefresh={refresh} />
         </Grid>
         {model.archive.length > 0 && (
-          <Grid item xs={12}>
+          <Grid item xs={12} md={6} xl={4} sx={{ minWidth: 0 }}>
             <ArchiveCard model={model} />
           </Grid>
         )}

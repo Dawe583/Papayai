@@ -846,7 +846,17 @@ function jePolopruhledne(c, klic) {
         await page.setViewportSize({ width: 402, height: 874 });
       }
       await page.setViewportSize({ width: 1400, height: 900 });
+      const todayConsoleErrors = [];
+      const captureTodayErrors = message => {
+        if (message.type() === 'error') todayConsoleErrors.push(message.text());
+      };
+      page.on('console', captureTodayErrors);
       await page.evaluate(() => Etalon.app.jdi('prehled'));
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
+      await page.waitForTimeout(50);
+      page.off('console', captureTodayErrors);
+      assert.deepEqual(todayConsoleErrors, [],
+        'Today opens without legacy-renderer console errors');
       await page.waitForSelector('[data-ui="vision-app-shell"]');
       await page.waitForFunction(() => window.scrollY === 0);
       await page.waitForFunction(() => {
@@ -885,52 +895,446 @@ function jePolopruhledne(c, klic) {
       assert.ok(shellState.routeCount >= 20, JSON.stringify(shellState));
       assert.equal(shellState.legacyDisplay, 'none');
       assert.ok(shellState.overflow <= 2, JSON.stringify(shellState));
-      assert.equal(
-        await page.evaluate(() => typeof Etalon.obrazovky.prehled.ctiModel),
-        'function',
-        'Overview exposes a read-only model for the React dashboard'
+      const todayRoot = page.locator('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
+      assert.equal(await todayRoot.count(), 1, 'Today mounts its purpose-built workspace');
+      await page.evaluate(() => {
+        const D = Etalon.data;
+        const day = offset => {
+          const date = D.dnes();
+          return D.den(new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset));
+        };
+        D.zmen(db => {
+          db.sliby.unshift(
+            { id: 'today-promise-overdue-contract', text: 'text', termin: day(-1), splneno: false },
+            { id: 'today-promise-upcoming-contract', text: 'text', termin: day(2), splneno: false }
+          );
+          db.zapisy.unshift({
+            id: 'today-capture-contract',
+            text: 'text',
+            prepis: 'prepis',
+            cas: new Date().toISOString(),
+            zarazeno: false,
+            zdroj: 'text'
+          });
+        });
+      });
+      await page.waitForSelector('[data-today-event-id="today-promise-overdue-contract"]');
+      await page.waitForSelector('[data-today-event-id="today-promise-upcoming-contract"]');
+      await page.waitForSelector('[data-today-capture-id="today-capture-contract"]');
+      const todayOrder = await todayRoot.locator('[data-today-event-id]').evaluateAll(rows =>
+        rows.map(row => row.dataset.todayEventId));
+      assert.ok(
+        todayOrder.indexOf('today-promise-overdue-contract') < todayOrder.indexOf('today-promise-upcoming-contract'),
+        'overdue promises precede future deadlines'
       );
-      const overviewModel = await page.evaluate(() => Etalon.obrazovky.prehled.ctiModel());
-      const overviewFacts = await page.evaluate(() => ({
-        paid: Etalon.data.penize().zaplaceno,
-        jobs: Etalon.data.zive().length,
-        runway: Etalon.data.vyhled().maZustatek
-      }));
-      assert.equal(overviewModel.metrics[0].value, overviewFacts.paid);
-      assert.equal(overviewModel.revenue.length, 6);
-      assert.equal(overviewModel.agenda.days.length, 7);
-      const agendaDays = new Set(overviewModel.agenda.days.map(day => day.iso));
-      assert.ok(overviewModel.agenda.items.every(item => agendaDays.has(item.day)),
-        'agenda items stay inside the seven days displayed: ' + JSON.stringify(overviewModel.agenda));
-      assert.equal(overviewModel.runway.hasBalance, overviewFacts.runway);
-      assert.equal(overviewModel.jobCount, overviewFacts.jobs);
-      assert.equal(overviewModel.jobs.length, Math.min(overviewFacts.jobs, 5));
-      const overviewRoot = page.locator('[data-ui="vision-app-shell"] [data-ui="vision-overview"]');
-      assert.equal(await overviewRoot.count(), 1, 'Overview uses the pinned Vision Dashboard composition');
-      assert.equal(await overviewRoot.locator('[data-overview-metric]').count(), 4);
-      assert.equal(await overviewRoot.locator('[data-overview-welcome]').count(), 1);
-      assert.equal(await overviewRoot.locator('[data-overview-runway]').count(), 1);
-      assert.equal(await overviewRoot.locator('[data-public-seo-react]').count(), 1);
-      assert.equal(await overviewRoot.locator('[data-overview-revenue]').count(), 1);
-      assert.equal(await overviewRoot.locator('[data-overview-activity]').count(), 1);
-      assert.equal(await overviewRoot.locator('[data-overview-projects]').count(), 1);
-      assert.equal(await overviewRoot.locator('[data-overview-agenda]').count(), 1);
-      const jobsBefore = overviewModel.jobCount;
-      await page.evaluate(() => Etalon.data.novaZakazka({ nazev: 'Test phase guard' }));
-      await page.waitForFunction(before =>
-        document.querySelector('[data-overview-value="jobs"]')?.textContent.trim() ===
-          Etalon.data.cislo(before + 1), jobsBefore);
-      assert.equal(
-        await page.evaluate(() => Etalon.obrazovky.prehled.ctiModel().jobCount),
-        jobsBefore + 1,
-        'Overview responds to the shared Papayai data-change event'
+      assert.ok(
+        await todayRoot.locator('[data-today-capture-id="today-capture-contract"]').getByText('prepis').count(),
+        'unprocessed captures remain visible until filed'
       );
-      assert.equal(await page.locator('.view.on .s-prehled .pr-hero').count(), 0,
-        'Overview no longer renders the legacy hero');
-      await overviewRoot.locator('[data-go="zapis"]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'zapis');
+      await todayRoot.locator('[data-today-complete-promise="today-promise-overdue-contract"]').click();
+      await page.waitForFunction(() =>
+        Etalon.data.db.sliby.find(item => item.id === 'today-promise-overdue-contract')?.splneno === true);
+      await page.waitForFunction(() =>
+        !document.querySelector('[data-today-event-id="today-promise-overdue-contract"]'));
+      assert.equal(
+        await page.evaluate(() =>
+          Etalon.data.db.sliby.find(item => item.id === 'today-promise-overdue-contract').splneno),
+        true,
+        'completing a promise writes through the existing data contract'
+      );
+      await todayRoot.locator('[data-today-open-inbox]').click();
+      await page.waitForFunction(() => Etalon.app.aktualni === 'hromadka');
       await page.evaluate(() => Etalon.app.jdi('prehled'));
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-overview"]');
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
+      await page.evaluate(() => Etalon.app.jdi("vyhled"));
+      await page.waitForSelector('[data-ui="vision-app-shell"][data-route="vyhled"] [data-ui="runway-workspace"]');
+      const initialRunway = page.locator('[data-ui="runway-workspace"]');
+      assert.equal(await initialRunway.locator("[data-runway-month]").count(), 12);
+      assert.equal(await initialRunway.getByText("Set opening balance", { exact: true }).count(), 1);
+      assert.equal(await initialRunway.getByText("No opening balance is recorded.", { exact: false }).count(), 1);
+      assert.equal(await initialRunway.locator('[data-runway-month="0"]').getAttribute("data-runway-closing"), "");
+      await page.evaluate(() => Etalon.app.jdi("prehled"));
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
+      const cashFixture = await page.evaluate(() => {
+        const D = window.Etalon.data;
+        const today = D.den(D.dnes());
+        const CASTKA = 10000;
+        D.nastav("zustatek", CASTKA);
+        const clientId = D.novyKlient({ jmeno: "jmeno" });
+        const invoice = D.rucnaFaktura({
+          klient: clientId,
+          castka: CASTKA,
+          nazev: "nazev",
+          splatnost: today
+        }, "");
+        const expenseId = D.novyNaklad({
+          castka: CASTKA,
+          popis: "popis",
+          druh: "Other",
+          datum: today
+        });
+        return { invoiceId: invoice.id, expenseId, clientId };
+      });
+      await page.evaluate(() => Etalon.app.jdi("kasa"));
+      await page.waitForSelector('[data-ui="vision-app-shell"][data-route="kasa"] [data-ui="cash-workspace"]');
+      const cashRoot = page.locator('[data-ui="cash-workspace"]');
+      assert.equal(await cashRoot.locator('[data-cash-payment="' + cashFixture.invoiceId + '"]').count(), 1);
+      assert.equal(await cashRoot.locator('[data-cash-expense="' + cashFixture.expenseId + '"]').count(), 1);
+      assert.equal(await cashRoot.getByText("Actual cash", { exact: true }).count(), 1);
+      assert.equal(await cashRoot.getByText("Runway forecast", { exact: true }).count(), 0,
+        "Cash does not repeat the forward forecast");
+      await cashRoot.locator('[data-cash-mark-paid="' + cashFixture.invoiceId + '"]').click();
+      await page.waitForFunction(id =>
+        !!Etalon.data.db.platby.find(payment => payment.id === id)?.zaplaceno,
+      cashFixture.invoiceId);
+      assert.equal(
+        await page.evaluate(id => Etalon.data.db.platby.find(payment => payment.id === id).zaplaceno,
+          cashFixture.invoiceId),
+        await page.evaluate(() => Etalon.data.den(Etalon.data.dnes())),
+        "marking paid uses the existing payment write contract"
+      );
+      const runwayFixture = await page.evaluate(() => {
+        const CASTKA = 10000;
+        const D = window.Etalon.data;
+        D.nastav("zustatek", CASTKA);
+        D.novyNaklad({
+          castka: CASTKA,
+          popis: "popis",
+          druh: "Tools",
+          datum: D.den(D.dnes()),
+          mesicne: true
+        });
+        const model = D.vyhled();
+        return {
+          opening: Number(D.db.nastaveni.zustatek),
+          monthCount: model.mesice.length,
+          first: {
+            inflow: model.mesice[0].prijem,
+            outflow: model.mesice[0].odtok,
+            closing: model.mesice[0].zustatek
+          }
+        };
+      });
+      await page.evaluate(() => Etalon.app.jdi("vyhled"));
+      await page.waitForSelector('[data-ui="vision-app-shell"][data-route="vyhled"] [data-ui="runway-workspace"]');
+      const runwayRoot = page.locator('[data-ui="runway-workspace"]');
+      assert.equal(runwayFixture.monthCount, 12, "Runway uses the complete forecast horizon");
+      assert.equal(await runwayRoot.locator("[data-runway-month]").count(), runwayFixture.monthCount);
+      assert.equal(Number(await runwayRoot.getAttribute("data-runway-opening-balance")), runwayFixture.opening);
+      const firstForecast = runwayRoot.locator('[data-runway-month="0"]');
+      assert.equal(Number(await firstForecast.getAttribute("data-runway-inflow")), runwayFixture.first.inflow);
+      assert.equal(Number(await firstForecast.getAttribute("data-runway-outflow")), runwayFixture.first.outflow);
+      assert.equal(Number(await firstForecast.getAttribute("data-runway-closing")), runwayFixture.first.closing);
+      assert.equal(await runwayRoot.getByText("Actual cash", { exact: true }).count(), 0,
+        "Runway shows forecast balances rather than Cash's actual ledger");
+      await runwayRoot.locator("[data-runway-balance-input]").fill("10000");
+      await runwayRoot.locator("[data-runway-update-balance]").click();
+      await page.waitForFunction(() => Number(Etalon.data.db.nastaveni.zustatek) === 10000);
+      await page.waitForFunction(() =>
+        Number(document.querySelector('[data-ui="runway-workspace"]')
+          ?.getAttribute("data-runway-opening-balance")) === 10000);
+
+      const cashflowFixture = await page.evaluate(clientId => {
+        const D = window.Etalon.data;
+        const CASTKA = 10000;
+        const today = D.dnes();
+        const due = D.den(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 10));
+        const payment = D.rucnaFaktura({
+          klient: clientId,
+          castka: CASTKA,
+          nazev: "nazev",
+          splatnost: due
+        }, "");
+        return payment.id;
+      }, cashFixture.clientId);
+      await page.evaluate(() => Etalon.app.jdi("cashflow"));
+      await page.waitForSelector('[data-ui="vision-app-shell"][data-route="cashflow"] [data-ui="cashflow-workspace"]');
+      const cashflowRoot = page.locator('[data-ui="cashflow-workspace"]');
+      assert.equal(Number(await cashflowRoot.getAttribute("data-cashflow-advance-total")), 0,
+        "unlinked manual invoices are not counted as project advances");
+      assert.equal(await cashflowRoot.locator('[data-cashflow-overdue-id="' + cashflowFixture + '"]').count(), 1);
+      await cashflowRoot.locator('[data-cashflow-advance-reminder="' + cashflowFixture + '"]').click();
+      await page.waitForFunction(id =>
+        window.Etalon.data.db.platby.find(payment => payment.id === id)?.upominka === 1,
+      cashflowFixture);
+      await cashflowRoot.locator("[data-cashflow-add-subscription]").click();
+      await page.locator("[data-cashflow-subscription-name]").fill("nazev");
+      await page.locator("[data-cashflow-subscription-amount]").fill("10000");
+      await page.locator("[data-cashflow-save-subscription]").click();
+      await page.waitForFunction(() =>
+        window.Etalon.data.db.predplatne.some(item =>
+          item.nazev === "nazev" && item.castka === 10000));
+      const subscriptionId = await page.evaluate(() =>
+        window.Etalon.data.db.predplatne.find(item =>
+          item.nazev === "nazev").id);
+      await cashflowRoot.locator('[data-cashflow-pay-subscription="' + subscriptionId + '"]').click();
+      await page.waitForFunction(id =>
+        window.Etalon.data.db.predplatne.find(item => item.id === id)?.dalsi !==
+          window.Etalon.data.den(window.Etalon.data.dnes()),
+      subscriptionId);
+      const vatBefore = await page.evaluate(() => !!window.Etalon.data.db.nastaveni.dphPlatce);
+      await cashflowRoot.locator("[data-cashflow-vat-toggle]").click();
+      await page.waitForFunction(value =>
+        !!window.Etalon.data.db.nastaveni.dphPlatce !== value,
+      vatBefore);
+      assert.equal(await cashflowRoot.getByText("Runway forecast", { exact: true }).count(), 0,
+        "Cashflow keeps recurring commitments separate from Runway forecast");
+      const peopleFixture = await page.evaluate(() => ({
+        leadId: Etalon.data.novyKlient({ jmeno: "jmeno", stav: "lead" })
+      }));
+      const peopleClientName = "jmeno";
+      await page.evaluate(() => Etalon.app.jdi("klienti"));
+      await page.waitForSelector('[data-ui="vision-app-shell"][data-route="klienti"] [data-ui="people-workspace"]');
+      const peopleRoot = page.locator('[data-ui="people-workspace"]');
+      assert.equal(await peopleRoot.locator("[data-people-client-id]").count(),
+        await page.evaluate(() => Etalon.data.db.klienti.length));
+      await peopleRoot.locator('[data-people-filter="lead"]').click();
+      assert.equal(await peopleRoot.locator("[data-people-client-id]").count(),
+        await page.evaluate(() => Etalon.data.db.klienti.filter(client => client.stav === "lead").length));
+      await peopleRoot.locator('[data-people-filter="all"]').click();
+      await peopleRoot.locator("[data-people-add-client]").first().click();
+      await page.locator("[data-people-create-name]").fill(peopleClientName);
+      const beforeDuplicate = await page.evaluate(() => Etalon.data.db.klienti.length);
+      await page.locator("[data-people-save-client]").click();
+      await page.getByText(/possible matching record/).waitFor();
+      assert.equal(await page.evaluate(() => Etalon.data.db.klienti.length), beforeDuplicate,
+        "possible duplicates require a second explicit confirmation");
+      await page.getByRole("button", { name: "Create separate client" }).click();
+      await page.waitForFunction(count => Etalon.data.db.klienti.length === count + 1, beforeDuplicate);
+      const peopleClientId = await page.evaluate(name =>
+        Etalon.data.db.klienti.findLast(client => client.jmeno === name).id,
+      peopleClientName);
+      await page.waitForSelector('[data-people-selected-id="' + peopleClientId + '"]');
+      await peopleRoot.locator("[data-people-add-contact]").click();
+      await page.locator('[role="dialog"]').getByLabel("Name").fill("jmeno");
+      await page.locator('[role="dialog"]').getByRole("button", { name: "Save contact" }).click();
+      await page.waitForFunction(id =>
+        Etalon.data.db.kontakty.some(contact => contact.klient === id && contact.jmeno === "jmeno"),
+      peopleClientId);
+      const todayForPeople = await page.evaluate(() => Etalon.data.den(Etalon.data.dnes()));
+      await peopleRoot.locator("[data-people-activity-text]").fill("text");
+      await peopleRoot.locator("[data-people-next-step]").fill("dalsiKrok");
+      await peopleRoot.locator("[data-people-followup-date]").fill(todayForPeople);
+      await peopleRoot.locator("[data-people-save-activity]").click();
+      await page.waitForFunction(id =>
+        Etalon.data.db.aktivity.some(activity =>
+          activity.klient === id && activity.text === "text" && activity.dalsiKrok === "dalsiKrok"),
+      peopleClientId);
+      await page.waitForSelector('[data-people-attention]');
+      assert.ok(await peopleRoot.locator('[data-people-history="aktivita"]').count() > 0,
+        "logged activities appear in the same canonical client history");
+      const leadRow = peopleRoot.locator('[data-people-client-id="' + peopleFixture.leadId + '"]');
+      await peopleRoot.locator('[data-people-filter="lead"]').click();
+      await leadRow.click();
+      await peopleRoot.locator('[data-people-convert="klient"]').click();
+      await page.locator('[role="dialog"]').getByLabel("Reason").fill("duvod");
+      await page.locator('[role="dialog"]').getByRole("button", { name: "Save status" }).click();
+      await page.waitForFunction(id =>
+        Etalon.data.db.klienti.find(client => client.id === id)?.stav === "klient",
+      peopleFixture.leadId);
+      assert.equal(await peopleRoot.locator("[data-people-status]").innerText(), "Client");
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const peopleOverflow = await peopleRoot.evaluate(root => ({
+          page: document.documentElement.scrollWidth - innerWidth,
+          workspace: root.scrollWidth - root.clientWidth
+        }));
+        assert.ok(peopleOverflow.page <= 2 && peopleOverflow.workspace <= 2,
+          `People overflows at ${width}px: ${JSON.stringify(peopleOverflow)}`);
+      }
+      const captureFixture = await page.evaluate(() => ({
+        jobs: structuredClone(Etalon.data.db.zakazky),
+        notes: structuredClone(Etalon.data.db.zapisy),
+        jobId: Etalon.data.novaZakazka({ nazev: "nazev", cena: 10000 })
+      }));
+      let speechWasInstalled = false;
+
+      try {
+        await page.evaluate(() => Etalon.app.jdi("zapis"));
+        await page.waitForSelector('[data-ui="capture-workspace"][data-capture-route="zapis"]');
+        const captureRoot = page.locator('[data-ui="capture-workspace"]');
+        const saveCapture = async text => {
+          const before = await page.evaluate(() => Etalon.data.db.zapisy.map(note => note.id));
+          await captureRoot.locator("[data-capture-draft]").fill(text);
+          assert.equal(await captureRoot.locator("[data-capture-saved]").count(), 0,
+            "editing the next note clears the previous save prompt");
+          await captureRoot.locator("[data-capture-save]").click();
+          await page.waitForFunction(({ ids, text }) =>
+            Etalon.data.db.zapisy.some(note => !ids.includes(note.id) && note.prepis === text),
+          { ids: before, text });
+          return page.evaluate(({ ids, text }) =>
+            Etalon.data.db.zapisy.find(note => !ids.includes(note.id) && note.prepis === text).id,
+          { ids: before, text });
+        };
+        const firstSuggestedId = await saveCapture("nazev");
+        assert.equal(await page.evaluate(id =>
+          Etalon.data.db.zapisy.find(note => note.id === id)?.navrh,
+        firstSuggestedId), captureFixture.jobId, "capture preserves the data layer's job suggestion");
+
+        speechWasInstalled = await page.evaluate(() => {
+          window.__papayaiSpeechBefore = window.SpeechRecognition;
+          window.__papayaiHadSpeechBefore = Object.prototype.hasOwnProperty.call(window, "SpeechRecognition");
+          window.SpeechRecognition = function () {
+            this.start = () => { throw new Error("microphone permission denied"); };
+          };
+          return true;
+        });
+        await captureRoot.locator("[data-capture-voice]").click();
+        await captureRoot.locator(".capture-compose-panel [role=status]")
+          .filter({ hasText: "Microphone access did not start" }).waitFor();
+        await page.evaluate(() => {
+          if (window.__papayaiHadSpeechBefore) {
+            window.SpeechRecognition = window.__papayaiSpeechBefore;
+          } else {
+            delete window.SpeechRecognition;
+          }
+          delete window.__papayaiSpeechBefore;
+          delete window.__papayaiHadSpeechBefore;
+        });
+        speechWasInstalled = false;
+        const leftInInboxId = await saveCapture("prepis");
+        const secondSuggestedId = await saveCapture("nazev");
+        const linkedIndividuallyId = await saveCapture("text");
+        await page.evaluate(() => Etalon.app.jdi("hromadka"));
+        await page.waitForSelector("[data-capture-inbox]");
+        const inboxRoot = page.locator("[data-capture-inbox]");
+        for (const id of [firstSuggestedId, secondSuggestedId]) {
+          await inboxRoot.locator(`[data-capture-note="${id}"] input[type="checkbox"]`).check();
+        }
+        await inboxRoot.locator("[data-capture-file-selected]").click();
+        await page.waitForFunction(({ ids, jobId }) =>
+          ids.every(id => {
+            const note = Etalon.data.db.zapisy.find(item => item.id === id);
+            return note?.zarazeno && note.vazba === jobId;
+          }),
+        { ids: [firstSuggestedId, secondSuggestedId], jobId: captureFixture.jobId });
+        assert.equal(await page.evaluate(id =>
+          Etalon.data.db.zapisy.find(note => note.id === id)?.zarazeno,
+        leftInInboxId), false, "bulk filing leaves every unselected note in Inbox");
+        assert.equal(await page.evaluate(id =>
+          Etalon.data.db.zapisy.find(note => note.id === id)?.zarazeno,
+        linkedIndividuallyId), false, "bulk filing does not consume the rest of Inbox");
+
+        await inboxRoot.locator(`[data-capture-review="${leftInInboxId}"]`).click();
+        await inboxRoot.locator(`[data-capture-keep-note="${leftInInboxId}"]`).click();
+        await inboxRoot.getByRole("status").filter({ hasText: "Note remains in Inbox." }).waitFor();
+        assert.equal(await page.evaluate(id =>
+          Etalon.data.db.zapisy.find(note => note.id === id)?.zarazeno,
+        leftInInboxId), false);
+
+        await inboxRoot.locator(`[data-capture-review="${linkedIndividuallyId}"]`).click();
+        const jobPicker = inboxRoot.getByRole("combobox", { name: "Link to a job" });
+        await jobPicker.fill("nazev");
+        await page.getByRole("option", { name: /nazev/ }).click();
+        await inboxRoot.locator(`[data-capture-file-note="${linkedIndividuallyId}"]`).click();
+        await page.waitForFunction(({ id, jobId }) => {
+          const note = Etalon.data.db.zapisy.find(item => item.id === id);
+          return note?.zarazeno && note.vazba === jobId;
+        }, { id: linkedIndividuallyId, jobId: captureFixture.jobId });
+
+        await inboxRoot.locator(`[data-capture-review="${leftInInboxId}"]`).click();
+        await inboxRoot.locator(`[data-capture-delete-note="${leftInInboxId}"]`).click();
+        const deleteDialog = page.getByRole("dialog");
+        await deleteDialog.getByRole("button", { name: "Delete permanently" }).click();
+        await page.waitForFunction(id =>
+          !Etalon.data.db.zapisy.some(note => note.id === id), leftInInboxId);
+
+        await page.evaluate(() => Etalon.app.jdi("knihovna"));
+        await page.waitForSelector('[data-capture-route="knihovna"]');
+        const libraryRoot = page.locator("[data-capture-library]");
+        for (const id of [firstSuggestedId, secondSuggestedId, linkedIndividuallyId]) {
+          assert.equal(await libraryRoot.locator(`[data-capture-filed-note="${id}"]`).count(), 1,
+            "Library lists the exact filed note " + id);
+        }
+        await libraryRoot.locator(`[data-capture-open-job="${captureFixture.jobId}"]`).first().click();
+        await page.waitForSelector('[data-ui="vision-app-shell"][data-route="zakazka"]');
+        assert.equal(await page.evaluate(() => Etalon.app.aktualni), "zakazka");
+
+        await page.evaluate(() => Etalon.app.jdi("hledani"));
+        await page.waitForSelector("[data-capture-search]");
+        const searchRoot = page.locator("[data-capture-search]");
+        const searchInput = searchRoot.locator("[data-capture-search-input]");
+        await searchInput.evaluate(input =>
+          input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
+        await searchInput.fill("nazev");
+        assert.equal(await searchRoot.locator("#capture-search-status").innerText(),
+          "Composing search terms.");
+        assert.equal(await searchRoot.locator("[data-capture-search-results]").count(), 0,
+          "IME composition does not commit an incomplete query");
+        await searchInput.evaluate(input =>
+          input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: input.value })));
+        await searchRoot.locator("[data-capture-search-results]").waitFor();
+        await searchInput.fill("notfound");
+        await searchRoot.getByText(/No matches for/).waitFor();
+        await searchInput.press("Escape");
+        await page.waitForFunction(() => {
+          const input = document.querySelector("[data-capture-search-input]");
+          return input?.value === "" && document.activeElement === input;
+        });
+        for (const route of ["zapis", "hromadka", "hledani", "knihovna"]) {
+          await page.evaluate(destination => Etalon.app.jdi(destination), route);
+          await page.waitForFunction(destination =>
+            document.querySelector(`[data-capture-route="${destination}"]`), route);
+          const root = page.locator("[data-ui='capture-workspace']");
+          for (const width of [320, 390, 768, 1024, 1440]) {
+            await page.setViewportSize({ width, height: 900 });
+            const overflow = await root.evaluate(element => {
+              const bounds = element.getBoundingClientRect();
+              const offenders = [...element.querySelectorAll("*")]
+                .filter(node => {
+                  const box = node.getBoundingClientRect();
+                  return box.right > bounds.right + 2 || box.left < bounds.left - 2 ||
+                    node.scrollWidth > node.clientWidth + 2;
+                })
+                .slice(0, 12)
+                .map(node => {
+                  const box = node.getBoundingClientRect();
+                  return {
+                    tag: node.tagName,
+                    className: typeof node.className === "string" ? node.className : "",
+                    left: Math.round(box.left),
+                    right: Math.round(box.right),
+                    width: Math.round(box.width),
+                    scrollWidth: node.scrollWidth,
+                    clientWidth: node.clientWidth
+                  };
+                });
+              return {
+                page: document.documentElement.scrollWidth - innerWidth,
+                workspace: element.scrollWidth - element.clientWidth,
+                offenders
+              };
+            });
+            assert.ok(overflow.page <= 2 && overflow.workspace <= 2,
+              `Capture route ${route} overflows at ${width}px: ${JSON.stringify(overflow)}`);
+          }
+        }
+        await page.setViewportSize({ width: 1400, height: 900 });
+      } finally {
+        if (speechWasInstalled) {
+          await page.evaluate(() => {
+            if (window.__papayaiHadSpeechBefore) {
+              window.SpeechRecognition = window.__papayaiSpeechBefore;
+            } else {
+              delete window.SpeechRecognition;
+            }
+            delete window.__papayaiSpeechBefore;
+            delete window.__papayaiHadSpeechBefore;
+          });
+        }
+        await page.evaluate(({ jobs, notes }) => {
+          Etalon.data.zmen(database => {
+            database.zakazky = jobs;
+            database.zapisy = notes;
+          });
+          Etalon.app.jdi("prehled");
+        }, { jobs: captureFixture.jobs, notes: captureFixture.notes });
+      }
+      await page.waitForSelector('[data-ui="vision-app-shell"][data-route="prehled"]');
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
+      await page.setViewportSize({ width: 1400, height: 900 });
+      await page.evaluate(() => Etalon.app.jdi("prehled"));
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
       await page.evaluate(() => Etalon.app.jdi('ridic'));
       await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="driver-overview"]');
       const driverRoot = page.locator('[data-ui="vision-app-shell"] [data-ui="driver-overview"]');
@@ -956,7 +1360,7 @@ function jePolopruhledne(c, klic) {
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(driverSurface.cardRadius, '20px');
       await page.waitForFunction(() =>
-        document.querySelector('[data-ui="vision-navbar-title"]')?.textContent.includes('Driver overview'));
+        document.querySelector('[data-ui="vision-navbar-title"]')?.textContent.includes('Weekly review'));
       const driverMetrics = await page.evaluate(() => {
         const k = window.Etalon.ridic.kpi();
         const D = window.Etalon.data;
@@ -978,8 +1382,8 @@ function jePolopruhledne(c, klic) {
       assert.deepEqual(visibleDriverMetrics, driverMetrics,
         'Driver dashboard shows live values from the existing Papayai data model');
       await page.waitForFunction(() =>
-        document.querySelector('[data-ui="vision-navbar-title"]')?.textContent.includes('Driver overview'));
-      assert.match(await page.locator('[data-ui="vision-navbar-title"]').innerText(), /Driver Overview/);
+        document.querySelector('[data-ui="vision-navbar-title"]')?.textContent.includes('Weekly review'));
+      assert.match(await page.locator('[data-ui="vision-navbar-title"]').innerText(), /Weekly Review/i);
       assert.equal(await driverRoot.locator('h1').count(), 0);
       const driverReport = await driverRoot.locator('[data-driver-report] pre').innerText();
       const emailReport = driverRoot.locator('[data-driver-email]');
@@ -1042,7 +1446,7 @@ function jePolopruhledne(c, klic) {
           linkTag: active.tagName,
           linkHref: active.getAttribute('href'),
           activeIcon: getComputedStyle(icon).backgroundColor,
-          title: toolbar.textContent.includes('Overview'),
+          title: toolbar.textContent.includes('Today'),
           search: !!toolbar.querySelector('[aria-label="Search Papayai"]'),
           settings: !!toolbar.querySelector('[aria-label="Settings"]'),
           alerts: !!toolbar.querySelector('[aria-label="Radar alerts"]'),
@@ -1081,8 +1485,8 @@ function jePolopruhledne(c, klic) {
       await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="driver-overview"]');
       await page.locator('[data-ui="vision-sidenav"] [data-route="prehled"]').click();
       await page.waitForFunction(() => Etalon.app.aktualni === 'prehled');
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-overview"]');
-      await zadniVelikostPisma(page, 'Overview, ' + colorScheme);
+      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
+      await zadniVelikostPisma(page, 'Today, ' + colorScheme);
 
       await page.evaluate(() => Etalon.app.jdi('zakazky'));
       await page.waitForFunction(() => Etalon.app.aktualni === 'zakazky');
@@ -1136,6 +1540,8 @@ function jePolopruhledne(c, klic) {
       assert.ok(!mineState.ids.includes(jobFixture.other), JSON.stringify(mineState));
       assert.equal(mineState.totalValue, mineState.expectedValue);
       assert.ok(mineState.archive.includes(jobFixture.archived), JSON.stringify(mineState));
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.waitForTimeout(100);
       const jobsVisual = await page.evaluate(() => {
         const root = document.querySelector('[data-ui="vision-jobs"]');
         const table = root.querySelector('[data-jobs-table] table');
@@ -1148,9 +1554,17 @@ function jePolopruhledne(c, klic) {
           header: header ? getComputedStyle(header).backgroundColor : null,
           rowTag: row?.tagName || null,
           row: row ? getComputedStyle(row).backgroundColor : null,
-          ownerText: owner ? getComputedStyle(owner).color : null
+          ownerText: owner ? getComputedStyle(owner).color : null,
+          phaseHeight: Math.round(root.querySelector('[data-jobs-phases]').getBoundingClientRect().height),
+          upcomingHeight: Math.round(root.querySelector('[data-jobs-upcoming]').getBoundingClientRect().height),
+          servicesHeight: Math.round(root.querySelector('[data-jobs-services]').getBoundingClientRect().height)
         };
       });
+      assert.ok(jobsVisual.phaseHeight < jobsVisual.servicesHeight,
+        `Phase chart card stretches to services: ${JSON.stringify(jobsVisual)}`);
+      assert.ok(jobsVisual.upcomingHeight < jobsVisual.servicesHeight,
+        `Upcoming card stretches to services: ${JSON.stringify(jobsVisual)}`);
+      await page.setViewportSize({ width: 1400, height: 900 });
       assert.ok(jobsVisual.headerTag && jobsVisual.rowTag, JSON.stringify(jobsVisual));
       assert.notEqual(jobsVisual.header, 'rgb(255, 255, 255)', JSON.stringify(jobsVisual));
       assert.notEqual(jobsVisual.row, 'rgb(255, 255, 255)', JSON.stringify(jobsVisual));
@@ -1377,6 +1791,15 @@ function jePolopruhledne(c, klic) {
         await page.waitForTimeout(100);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         assert.ok(overflow <= 2, `New job overflows at ${width}px: ${overflow}px`);
+        if (width <= 390) {
+          const createLabel = page.locator('[data-new-job-step="3"]').getByText('Create', { exact: true });
+          const lines = await createLabel.evaluate(element => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            return range.getClientRects().length;
+          });
+          assert.equal(lines, 1, `New job Create step label wraps at ${width}px`);
+        }
       }
       await page.evaluate(() => Etalon.app.jdi('zakazky'));
       await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
@@ -1507,16 +1930,46 @@ function jePolopruhledne(c, klic) {
         window.scrollTo(0, 0);
       });
       await page.waitForFunction(() => window.scrollY === 0);
-      for (const width of [320, 390, 768, 1024, 1440]) {
+      for (const width of [320, 390, 768, 1023, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         await page.waitForTimeout(100);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         assert.ok(overflow <= 2, `Job detail overflows at ${width}px: ${overflow}px`);
+        const metricRows = await page.evaluate(() => {
+          const grid = document.querySelector('[data-job-overview]').nextElementSibling
+            .querySelector(':scope > .MuiGrid-container');
+          return new Set(Array.from(grid.children, item =>
+            Math.round(item.getBoundingClientRect().top)
+          )).size;
+        });
+        const expectedMetricRows = { 320: 4, 390: 2, 768: 2, 1023: 2, 1024: 2, 1440: 1 }[width];
+        assert.equal(metricRows, expectedMetricRows,
+          `Job detail metrics use expected rows at ${width}px`);
+        const detailColumns = await page.evaluate(() => {
+          const fields = document.querySelector('[data-job-fields]').getBoundingClientRect();
+          const financials = document.querySelector('[data-job-financials]').getBoundingClientRect();
+          return {
+            fieldsLeft: Math.round(fields.left),
+            fieldsTop: Math.round(fields.top),
+            financialsLeft: Math.round(financials.left),
+            financialsTop: Math.round(financials.top)
+          };
+        });
+        if (width >= 1024) {
+          assert.ok(detailColumns.financialsLeft > detailColumns.fieldsLeft &&
+            Math.abs(detailColumns.financialsTop - detailColumns.fieldsTop) <= 2,
+          `Job detail should use two columns at ${width}px: ${JSON.stringify(detailColumns)}`);
+        } else {
+          assert.equal(detailColumns.financialsLeft, detailColumns.fieldsLeft,
+            `Job detail should stack at ${width}px: ${JSON.stringify(detailColumns)}`);
+          assert.ok(detailColumns.financialsTop > detailColumns.fieldsTop,
+            `Financials should follow Work details below 1024px: ${JSON.stringify(detailColumns)}`);
+        }
       }
       await page.setViewportSize({ width: 1400, height: 900 });
       await page.evaluate(() => Etalon.app.jdi('zakazky'));
       await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
-      for (const width of [320, 390, 768, 1024, 1440]) {
+      for (const width of [320, 390, 599, 600, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         await page.waitForTimeout(100);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -1564,6 +2017,20 @@ function jePolopruhledne(c, klic) {
         }) : null;
         assert.ok(overflow <= 2,
           `Jobs overflows at ${width}px: ${overflow}px ${JSON.stringify({ widerElements, layoutTree })}`);
+        const jobsOrder = await page.evaluate(() => {
+          const root = document.querySelector('[data-ui="vision-jobs"]');
+          return {
+            projects: root.querySelector('[data-jobs-table]').getBoundingClientRect().top,
+            phases: root.querySelector('[data-jobs-phases]').getBoundingClientRect().top
+          };
+        });
+        if (width < 600) {
+          assert.ok(jobsOrder.projects < jobsOrder.phases,
+            `Projects must precede context cards on phones at ${width}px: ${JSON.stringify(jobsOrder)}`);
+        } else {
+          assert.ok(jobsOrder.phases < jobsOrder.projects,
+            `Desktop card order changed at ${width}px: ${JSON.stringify(jobsOrder)}`);
+        }
       }
       await page.setViewportSize({ width: 402, height: 874 });
       const sklo = [];
@@ -1800,6 +2267,189 @@ function jePolopruhledne(c, klic) {
       await page.locator('[data-ui="vision-actions"] [data-actions-back]').click();
       await page.waitForFunction(() => Etalon.app.aktualni === 'zakazky');
       await page.waitForSelector('[data-ui="vision-jobs"]');
+      const documentsLink = page.locator('[data-ui="vision-sidenav"] [data-route="dokumenty"]');
+      assert.equal(await documentsLink.count(), 1, "Documents is available in Vision navigation");
+      await documentsLink.click();
+      await page.waitForSelector('[data-ui="vision-documents"]');
+      const documentsRoot = page.locator('[data-ui="vision-documents"]');
+      const archiveSection = documentsRoot.locator("[data-documents-archive]");
+      const ordersSection = documentsRoot.locator("[data-documents-orders]");
+      assert.equal(await archiveSection.count(), 1);
+      assert.equal(await ordersSection.count(), 1);
+      assert.match(await archiveSection.innerText(), /Archive search/);
+      assert.match(await ordersSection.innerText(), /Orders/);
+      assert.equal(await archiveSection.locator("table").count(), 1);
+      assert.equal(await ordersSection.locator("table").count(), 1);
+      assert.match(await page.locator('[data-ui="vision-navbar-title"]').innerText(), /Documents/);
+      assert.equal(await documentsRoot.locator("h1").count(), 0, "Documents title is not duplicated in page content");
+      assert.equal(await documentsRoot.getByText("No orders yet").count(), 1);
+      assert.equal(await documentsRoot.getByText("Checklist lives on each job").count(), 1);
+      assert.equal(await documentsRoot.getByText("Search the archive").count(), 1);
+      const archiveSearch = archiveSection.locator('input[type="search"]');
+      await archiveSearch.fill("x");
+      await archiveSection.getByRole("button", { name: "Search" }).click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-documents-archive]')?.innerText.includes("Keep typing"));
+      await archiveSearch.fill("no-match");
+      await archiveSection.getByRole("button", { name: "Search" }).click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-documents-archive]')?.innerText.includes("No documents found"));
+
+      const documentsBefore = await page.evaluate(() => Etalon.data.db.objednavky.length);
+      const newOrderButton = ordersSection.getByRole("button", { name: "New order" });
+      await newOrderButton.click();
+      await page.waitForFunction(() => document.querySelector("#plocha")?.classList.contains("on"));
+      await page.waitForFunction(() =>
+        document.activeElement?.id === "documents-order-supplier" &&
+        document.activeElement.getClientRects().length > 0);
+      await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
+      const modalState = await page.evaluate(() => {
+        const sheet = document.querySelector("#plocha");
+        const app = document.querySelector(".papayai-vision-app");
+        const view = document.querySelector(".view");
+        return {
+          role: sheet?.getAttribute("role"),
+          modal: sheet?.getAttribute("aria-modal"),
+          title: sheet?.getAttribute("aria-labelledby"),
+          appInert: app?.inert,
+          viewInert: view?.inert,
+        };
+      });
+      assert.deepEqual(modalState, {
+        role: "dialog",
+        modal: "true",
+        title: "plocha-nadpis",
+        appInert: true,
+        viewInert: true,
+      });
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-amount");
+      const bodyFocus = await page.evaluate(() => {
+        document.body.setAttribute("tabindex", "-1");
+        document.body.focus();
+        return {
+          isBody: document.activeElement === document.body,
+          activeTag: document.activeElement?.tagName,
+          activeId: document.activeElement?.id,
+          activeClass: typeof document.activeElement?.className === "string" ? document.activeElement.className : "",
+          appInert: document.querySelector(".papayai-vision-app")?.inert,
+        };
+      });
+      assert.equal(bodyFocus.isBody, true, `Body focus was lost: ${JSON.stringify(bodyFocus)}`);
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
+      await page.evaluate(() => {
+        document.body.setAttribute("tabindex", "-1");
+        document.body.focus();
+      });
+      await page.keyboard.press("Shift+Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Back");
+      await page.evaluate(() => document.body.removeAttribute("tabindex"));
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
+      await page.keyboard.press("Shift+Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Back");
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
+      const supplierField = page.locator("#plocha #documents-order-supplier");
+      const amountField = page.locator("#plocha #documents-order-amount");
+      await amountField.fill("10000");
+      await page.locator('#plocha button[type="submit"]').click();
+      await page.waitForFunction(() =>
+        document.querySelector("#plocha [role=alert]")?.textContent.includes("Name the supplier first."));
+      assert.equal(await page.evaluate(() => Etalon.data.db.objednavky.length), documentsBefore);
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
+      await supplierField.fill("name");
+      for (const invalidAmount of ["1e309", "9007199254740993", "0"]) {
+        await amountField.fill(invalidAmount);
+        await page.locator('#plocha button[type="submit"]').click();
+        await page.waitForFunction(() =>
+          document.querySelector("#plocha [role=alert]")?.textContent.includes("Enter a valid amount."));
+        assert.equal(await page.evaluate(() => Etalon.data.db.objednavky.length), documentsBefore);
+        assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-amount");
+      }
+      await amountField.fill("10000");
+      await page.locator('#plocha button[type="submit"]').click();
+      await page.waitForFunction(before => Etalon.data.db.objednavky.length === before + 1, documentsBefore);
+      const createdOrder = await page.evaluate(() => {
+        const order = Etalon.data.db.objednavky[0];
+        return { id: order.id, number: order.cislo, supplier: order.dodavatel, amount: order.castka };
+      });
+      assert.equal(createdOrder.supplier, "name");
+      assert.equal(createdOrder.amount, 10000);
+      assert.ok(createdOrder.number);
+      await page.waitForFunction(() => !document.querySelector("#plocha")?.classList.contains("on"));
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "New order");
+      await page.waitForFunction(number =>
+        document.querySelector('[data-ui="vision-documents"]')?.innerText.includes(number), createdOrder.number);
+      await archiveSearch.fill(createdOrder.number);
+      await archiveSection.getByRole("button", { name: "Search" }).click();
+      await page.waitForFunction(number =>
+        document.querySelector('[data-documents-archive]')?.innerText.includes(number), createdOrder.number);
+      assert.equal(await archiveSection.locator("table").count(), 1);
+      assert.equal(await ordersSection.locator("table").count(), 1);
+
+      const originalSheetAttributes = await page.locator("#plocha").evaluate(sheet => ({
+        role: sheet.getAttribute("role"),
+        modal: sheet.getAttribute("aria-modal"),
+        title: sheet.getAttribute("aria-labelledby"),
+        tabindex: sheet.getAttribute("tabindex"),
+      }));
+      await newOrderButton.click();
+      await page.waitForFunction(() => document.querySelector("#plocha")?.classList.contains("on"));
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector("#plocha")?.classList.contains("on"));
+      const restoredSheetAttributes = await page.locator("#plocha").evaluate(sheet => ({
+        role: sheet.getAttribute("role"),
+        modal: sheet.getAttribute("aria-modal"),
+        title: sheet.getAttribute("aria-labelledby"),
+        tabindex: sheet.getAttribute("tabindex"),
+      }));
+      assert.deepEqual(restoredSheetAttributes, originalSheetAttributes);
+      assert.equal(await page.evaluate(() => document.querySelector(".papayai-vision-app")?.inert), false);
+      assert.equal(await page.evaluate(() => document.querySelector(".view")?.inert), false);
+      assert.equal(await page.evaluate(() => Etalon.app.aktualni), "dokumenty");
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "New order");
+      await page.evaluate(() => Etalon.app.plachta("Read-only", "<p>Nothing to change</p>"));
+      await page.waitForFunction(() =>
+        document.querySelector("#plocha")?.classList.contains("on") &&
+        document.activeElement === document.querySelector("#plocha"));
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "plocha");
+      await page.keyboard.press("Shift+Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "plocha");
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector("#plocha")?.classList.contains("on"));
+      const restoredReadOnlyAttributes = await page.locator("#plocha").evaluate(sheet => ({
+        role: sheet.getAttribute("role"),
+        modal: sheet.getAttribute("aria-modal"),
+        title: sheet.getAttribute("aria-labelledby"),
+        tabindex: sheet.getAttribute("tabindex"),
+      }));
+      assert.deepEqual(restoredReadOnlyAttributes, originalSheetAttributes);
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "New order");
+
+
+      await newOrderButton.click();
+      await page.waitForFunction(() => document.querySelector("#plocha")?.classList.contains("on"));
+      await page.evaluate(() => Etalon.app.jdi("zakazky"));
+      await page.waitForFunction(() => Etalon.app.aktualni === "zakazky");
+      await page.waitForFunction(() => !document.querySelector("#plocha")?.classList.contains("on"));
+      assert.equal(await page.evaluate(() => document.querySelector(".papayai-vision-app")?.inert), false);
+      assert.equal(await page.evaluate(() => document.querySelector(".view")?.inert), false);
+      await page.waitForSelector('[data-ui="vision-jobs"]');
+      await documentsLink.click();
+      await page.waitForSelector('[data-ui="vision-documents"]');
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(100);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        assert.ok(overflow <= 2, `Documents route overflows at ${width}px: ${overflow}px`);
+      }
+      await page.setViewportSize({ width: 1400, height: 900 });
+      await page.locator('[data-ui="vision-sidenav"] [data-route="zakazky"]').click();
+      await page.waitForSelector('[data-ui="vision-jobs"]');
       const guard = await page.evaluate(() => {
         const D = Etalon.data;
         const id = D.novaZakazka({ nazev: 'Test phase guard' });
@@ -1815,7 +2465,7 @@ function jePolopruhledne(c, klic) {
       assert.equal(guard.valid, 'call');
       assert.deepEqual(errors, []);
       await context.close();
-      console.log('OK: ' + colorScheme + ', Vision shell, live Dashboard data, responsive navigation, contrast preferences, metadata and phase validation');
+      console.log('OK: ' + colorScheme + ', Vision shell, live Today workflow, responsive navigation, contrast preferences, metadata and phase validation');
     }
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

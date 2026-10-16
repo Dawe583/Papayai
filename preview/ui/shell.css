@@ -41,6 +41,25 @@ body.app.papayai-vision-active #papayai-vision-shell-root {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
+#papayai-vision-shell-root .papayai-vision-app button,
+#papayai-vision-shell-root .papayai-vision-app .MuiIconButton-root {
+  min-height: 44px;
+}
+
+#papayai-vision-shell-root .papayai-vision-app .MuiIconButton-root {
+  min-width: 44px;
+}
+
+#papayai-vision-shell-root .papayai-vision-app a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+#papayai-vision-shell-root .papayai-nav-link {
+  min-height: 44px;
+}
+
 
 /* Namereno 4,04:1 u popisku "Promises" pri sirce 402 px; zesili se jen vypln mobilniho Drawer. */
 @media (max-width: 1199.98px) {

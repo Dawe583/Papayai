@@ -5423,10 +5423,11 @@ window.Etalon = window.Etalon || {};
       pridej(u.klient, 'task', 'Task due ' + u.deadline + ': ' + String(u.text || '').slice(0, 60),
              'provoz', u.id, u.deadline);
     });
-    var strop = nejvyssiObrat();
+    var souhrny = souhrnyKlientu();
+    var strop = souhrny.strop;
     (db.klienti || []).forEach(function (k) {
       if (!k) return;
-      var t = teplo(k.id, strop);
+      var t = teplo(k.id, strop, souhrny);
       if (t.teplo < TEPLO_STUDENY) {
         pridej(k.id, 'cold', 'Silent ' + t.dnu + ' days, limit ' + t.lhuta, 'klient', k.id, t.kdy);
       }

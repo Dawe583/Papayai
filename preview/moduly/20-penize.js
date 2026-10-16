@@ -3756,6 +3756,7 @@ window.Etalon = window.Etalon || {};
     importFakturoid: importFakturoid,
     nactiSoubor: nactiSoubor,
     spd: spd,
+    kategorie: KATEGORIE,
     ucet: UCET
   };
 
@@ -3930,8 +3931,8 @@ window.Etalon = window.Etalon || {};
   function cfZalohy() {
     var podleZakazky = {};
     (D.db.platby || []).forEach(function (p) {
-      if (!p || !p.vystaveno) return;
-      var k = p.zakazka || '';
+      if (!p || !p.vystaveno || !p.zakazka) return;
+      var k = p.zakazka;
       (podleZakazky[k] = podleZakazky[k] || []).push(p);
     });
     var zalohy = 0, doplatky = 0, stare = [];
@@ -4043,7 +4044,8 @@ window.Etalon = window.Etalon || {};
         }).join('');
         if (host.dataset.slozeno !== radky) {
           host.innerHTML = radky ||
-            '<div class="prazdno"><b>No subscriptions</b>Nothing repeats here yet.</div>';
+            '<div class="prazdno"><b>No subscriptions</b> Nothing repeats here yet.' +
+            '<div class="center mt3"><button class="q-btn plny akcent" type="button" data-akce="cfPredplNov">Add subscription</button></div></div>';
           host.dataset.slozeno = radky;
         }
       }

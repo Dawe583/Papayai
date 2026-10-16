@@ -1108,16 +1108,16 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### UI-06 | Capture, Inbox a Search
 
-- **Stav:** planned. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 09/10/11.
+- **Stav:** in-progress. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 09/10/11.
 - **Závisí na:** VIS-10, DAT-04.
-- **Zdroje:** `preview/screens/10-zapis.html`, `preview/screens/11-hromadka.html`, `preview/screens/12-hledani.html`, `preview/moduly/30-zapis.js`, `preview/povel.js`.
-- **Změna:** Plochy 09/10/11: rychlý text nebo povolený mikrofon, jednotné zpracování inboxu a keyboard/IME search.
+- **Zdroje:** `preview/screens/10-zapis.html`, `preview/screens/11-hromadka.html`, `preview/screens/12-hledani.html`, `preview/screens/51-knihovna.html`, `preview/moduly/30-zapis.js`, `preview/povel.js`, `preview/ui/CaptureWorkspace.jsx`, `preview/ui/capture.css`, `preview/ui/VisionApp.jsx`, `preview/build.py`, `preview/vzhled-test.js`.
+- **Změna:** Capture rozlišuje rychlý text/hlas, Inbox výběr a zařazení, Search s IME a Library zařazených poznámek.
 - **Hotovo, když:** Odmítnutý mikrofon nezablokuje text; konverze je atomická; IME/Escape a no matches mají správný focus/status.
-- **Ověření:** Jednotlivé route v built browseru: empty/loaded/error/read-only/saving podle relevance, 320/390/768/1440/1920 Den/Noc; konzole, keyboard, inkoust/kolize a potvrzený serverový tok.
+- **Ověření:** `preview/vzhled-test.js` prošel v Den i Noc. `preview/projdi.js` prošel: 42 DOM pohledů, 67 úkonů, 0 selhání/chyb/problémů v prázdné appce, 492 dotykových cílů, minimum 44 bodů. Snímky jsou v `/tmp/etalon-capture`.
 - **Návrat/omezení dopadu:** Vrátit jen tento screen balík; zachovat datové opravy, ID a deep-link aliasy. Neskrýt chybu za prázdná data.
-- **Důkaz:** Plocha má baseline smoke, ale nový task-specific1.0.1 funkční redesign není doložen.
+- **Důkaz:** Browser scénáře potvrdily odmítnutí mikrofonu s textovým fallbackem, zařazení jen vybraných záznamů, zachování záznamu v Inboxu a vyhledání bez výsledků.
 - **Evidence:** [BASE](#evidence-base), [VISUAL](#evidence-visual).
-- **Zbývá / omezení:** Dodat individuální source/built a server-ack/reload akceptaci příslušných ploch; baseline screenshot nestačí. Odmítnutý mikrofon nezablokuje text; konverze je atomická; IME/Escape a no matches mají správný focus/status.
+- **Zbývá / omezení:** Neověřený server-ack/reload a error/read-only stavy. `supabase status --output json` nenašel místní kontejner `supabase_db_Papayai`; zápis proti ostrému Supabase vyžaduje přihlášený účet na Davidově zařízení a jeho brána zůstává zavřená (`preview/sklad.js:218-224`). Bezpečnou lokální serverovou náhradu tento běh nemá.
 
 
 ### UI-07 | Proposals, Promises, Deadlines a Calendar

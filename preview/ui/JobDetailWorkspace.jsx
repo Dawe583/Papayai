@@ -67,7 +67,12 @@ function money(value) {
 
 function Metric({ title, value, icon }) {
   return (
-    <Grid item xs={12} md={6} xl={3}>
+    <Grid
+      item
+      xs={6}
+      xl={3}
+      sx={{ "@media (max-width: 389.98px)": { flexBasis: "100%", maxWidth: "100%", width: "100%" } }}
+    >
       <MiniStatisticsCard
         title={{ text: title, fontWeight: "regular" }}
         count={value}
@@ -283,7 +288,7 @@ export default function JobDetailWorkspace() {
       </VuiBox>
 
       <Grid container spacing={3} alignItems="stretch">
-        <Grid item xs={12} xl={8} sx={{ minWidth: 0 }}>
+        <Grid item xs={12} lg={8} sx={{ minWidth: 0 }}>
           <VuiBox display="flex" flexDirection="column" gap={3}>
             <DetailCard title="Work details" data-job-fields>
               <Grid container spacing={2}>
@@ -369,7 +374,7 @@ export default function JobDetailWorkspace() {
           </VuiBox>
         </Grid>
 
-        <Grid item xs={12} xl={4} sx={{ minWidth: 0 }}>
+        <Grid item xs={12} lg={4} sx={{ minWidth: 0 }}>
           <VuiBox display="flex" flexDirection="column" gap={3}>
             <DetailCard title="Financials" data-job-financials>
               <Grid container spacing={2}>
@@ -447,7 +452,7 @@ export default function JobDetailWorkspace() {
             <DetailCard title="Client" data-job-client>
               {client ? (
                 <>
-                  <VuiBox component="a" href={`#klient:${client.id}`} data-go="klient" data-id={client.id} sx={{ color: "white", textDecoration: "none" }}>
+                  <VuiBox component="a" href={`#klient:${client.id}`} data-go="klient" data-id={client.id} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44, color: "white", textDecoration: "none" }}>
                     <VuiTypography variant="h6" color="white" fontWeight="bold">{client.jmeno}</VuiTypography>
                   </VuiBox>
                   <VuiBox display="flex" justifyContent="space-between" gap={2} py={1} borderTop={`1px solid ${colors.grey[700]}`} mt={1}>

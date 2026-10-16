@@ -153,6 +153,7 @@ OBRAZOVKY = [
     ("10-zapis", "zapis", "Capture, recording"),
     ("11-hromadka", "hromadka", "Inbox"),
     ("12-hledani", "hledani", "Search"),
+    ("51-knihovna", "knihovna", "Library"),
     ("17-klienti", "klienti", "Clients"),
     ("18-klient", "klient", "Client detail"),
     ("19-nabidky", "nabidky", "Proposals"),
@@ -281,9 +282,9 @@ SEKCE = [
     ),
     (
         "Capture",
-        "Stage three. The most used thing in the whole app, the Inbox "
-        "it fills, and search across everything.",
-        ["10-zapis", "11-hromadka", "12-hledani"],
+        "Stage three. Catch a note, process the Inbox, search everything, "
+        "and keep filed notes in the Library.",
+        ["10-zapis", "11-hromadka", "12-hledani", "51-knihovna"],
     ),
     (
         "Sales",
@@ -366,7 +367,7 @@ SEKCE = [
 # sesbírá plochy_ze_vstricenych() v sestav_appku. Podklad k faktuře tak
 # stojí v 05-zakazka.html, ne tady a ne ve vlastním souboru.
 PLACHTY = [
-    ("14-kasa-rok", "kasa-rok", "Cash, year and forecast"),
+    ("14-kasa-rok", "kasa-rok", "Year and forecast"),
     ("28-scenarios", "scenarios", "Scenarios"),
 ]
 

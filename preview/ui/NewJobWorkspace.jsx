@@ -50,7 +50,22 @@ function ProgressCard({ step }) {
           const active = step === number;
           const complete = step > number;
           return (
-            <VuiBox key={label} display="flex" alignItems="center" gap={1} minWidth={0} data-new-job-step={number}>
+            <VuiBox
+              key={label}
+              display="flex"
+              alignItems="center"
+              gap={1}
+              minWidth={0}
+              data-new-job-step={number}
+              sx={{
+                "@media (max-width: 419.98px)": {
+                  flex: "1 1 0",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 1,
+                },
+              }}
+            >
               <VuiBox
                 component="span"
                 display="grid"
@@ -65,7 +80,18 @@ function ProgressCard({ step }) {
               >
                 {number}
               </VuiBox>
-              <VuiTypography variant="caption" color={active || complete ? "white" : "text"} sx={{ overflowWrap: "anywhere" }}>
+              <VuiTypography
+                variant="caption"
+                color={active || complete ? "white" : "text"}
+                sx={{
+                  overflowWrap: "anywhere",
+                  "@media (max-width: 419.98px)": {
+                    width: "100%",
+                    textAlign: "center",
+                    overflowWrap: "normal",
+                  },
+                }}
+              >
                 {label}
               </VuiTypography>
             </VuiBox>

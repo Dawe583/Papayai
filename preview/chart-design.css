@@ -90,10 +90,6 @@ body.app:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .graf-host > svg.kresba
   background:transparent !important;
   box-shadow:none !important;
 }
-/* Annual Cash measures its plot before the instrument padding is attached.
-   Preserve the fixed desktop geometry, but let the SVG shrink inside the
-   post-wrap content box instead of losing its final five pixels on iPhone. */
-body .s-kasa-rok [data-p="sloupce"].graf-host > svg.kresba { max-width:100%; height:auto; }
 body .graf-instrument > svg.kresba { border-radius: 0 !important; }
 body :is(.kresba,.mrizka.pevna,.bars,.spark) { text-shadow: none !important; }
 body:is(.plochy,.skin-den,.skin-noc) :is(.kresba,.mrizka.pevna) text {

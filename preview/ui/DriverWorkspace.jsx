@@ -62,7 +62,7 @@ export default function DriverWorkspace({ embedded = false }) {
     >
       {!embedded && (
         <VuiTypography component="h1" className="workspace-page-title" variant="h4" color="white" fontWeight="bold" mb={3}>
-          Driver overview
+          Weekly review
         </VuiTypography>
       )}
 
@@ -110,6 +110,7 @@ export default function DriverWorkspace({ embedded = false }) {
             {model.alerts.length ? model.alerts.map((alert, index) => (
               <VuiBox
                 key={`${alert.kam || "alert"}-${alert.id || index}`}
+                data-driver-alert={index}
                 display="flex"
                 alignItems="center"
                 justifyContent="space-between"

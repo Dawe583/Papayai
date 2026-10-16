@@ -4,7 +4,7 @@ import "@fontsource-variable/plus-jakarta-sans/wght.css";
 import theme from "../../third_party/vision-ui-dashboard-react/src/assets/theme/index.js";
 import VisionApp from "./VisionApp.jsx";
 import "./driver.css";
-import "./overview.css";
+import "./today.css";
 import "./shell.css";
 
 const root = document.getElementById("papayai-vision-shell-root");

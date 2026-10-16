@@ -228,7 +228,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function dkPridejObjednavku(pole) {
     var dodavatel = String((pole && pole.dodavatel) || '').trim().slice(0, 80);
-    var castka = Math.round(Number((pole && pole.castka)) || 0);
+    var castka = Number((pole && pole.castka));
+    if (!isFinite(castka)) return null;
+    castka = Math.round(castka) || 0;
+    if (!Number.isSafeInteger(castka)) return null;
     if (!dodavatel || !(castka > 0)) return null;
     var doklad = dkDalsiCislo('objednavka');
     var z = {
@@ -384,42 +387,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // OBRAZOVKY
   // ============================================================
 
-  O.ridic = {
-    sestav: function () {},
-
-    kresli: function (el) {
-      var k = rdKpi();
-      var a = rdAlerty();
-      pis(el, 'rdRunway', (k.runway === null || k.runway === undefined)
-        ? 'unknown' : String(k.runway));
-      pis(el, 'rdCash', kc(k.cashMesic));
-      pis(el, 'rdOverdue', kc(k.overdue));
-      pis(el, 'rdPipeline', kc(k.pipelineVazena));
-      // DVA SLOTY, JEDNO CISLO. Ukoly na dnesek stoji na 49-ridic.html
-      // dvakrat: v pasu KPI (rdUkoly) a v boku Today (rdUkolyBok).
-      // Do vlny 16 se obe znacky jmenovaly stejne a pis() hleda slot
-      // pres querySelector, takze se plnil jen prvni a bok zustaval
-      // navzdy na dvojce napsane ve fragmentu. Jmena jsou od te vlny
-      // dve a hodnotu dostavaji tuz: dve cisla o temze na jedne
-      // obrazovce je horsi nez zadne.
-      pis(el, 'rdUkoly', String(k.ukolyDnes));
-      pis(el, 'rdUkolyBok', String(k.ukolyDnes));
-      pis(el, 'rdSmlouvy', String(k.smlouvyKonci));
-      slozeni(p(el, 'rdAlerty'), a.length
-        ? a.map(function (x) {
-          return '<div class="row"><span class="k">' + esc(x.text) +
-            '</span><span class="v"><span class="q-chip mala ' +
-            (x.uroven === 'pozor' ? 'pozor' : 'varovani') + '">' +
-            esc(x.uroven) + '</span></span></div>';
-        }).join('')
-        : radek('<span class="muted">No alerts. Nothing burns.</span>', ''));
-      var nahled = p(el, 'rdReport');
-      if (nahled && nahled.textContent !== rdTydenniReport()) {
-        nahled.textContent = rdTydenniReport();
-      }
-      if (P.lamely) P.lamely(p(el, 'rdAlerty'));
-    }
-  };
 
   // ============================================================
   // DIALOG NOVE OBJEDNAVKY
@@ -533,7 +500,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             esc(cislo(o.castka)) + '</span></div>';
         }).join('')
         : '<div class="prazdno"><b>No orders yet</b>' +
-          'Issue the first order to start the number range.</div>');
+          'Issue the first order to start the number range.' +
+          '<div class="center mt3"><button class="q-btn plny akcent" type="button" data-akce="novaObj">New order</button></div></div>');
       if (P.lamely) P.lamely(p(el, 'dkObjednavky'));
     }
   };
