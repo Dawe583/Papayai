@@ -136,7 +136,7 @@ test("Cash, Cashflow, annual sheet, Runway, and scenarios use distinct real fina
   const annualWidth = await annual.evaluate(element => ({ panel: element.getBoundingClientRect().width, viewport: window.innerWidth }));
   assert.ok(annualWidth.panel >= annualWidth.viewport - 1,
     `the annual bottom sheet must span the viewport, not inherit the 250px sidenav width: ${JSON.stringify(annualWidth)}`);
-  for (const width of [320, 390, 768, 1440, 1920]) {
+  for (const width of [320, 390, 402, 768, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     const sheetLayout = await annual.evaluate(element => ({
       panel: element.getBoundingClientRect().width,
@@ -166,7 +166,7 @@ test("Cash, Cashflow, annual sheet, Runway, and scenarios use distinct real fina
   assert.equal(await annualOpener.evaluate(element => element === document.activeElement), true,
     "closing the annual sheet must return focus to its opener");
 
-  for (const width of [320, 390, 768, 1440, 1920]) {
+  for (const width of [320, 390, 402, 768, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     const overflow = await page.evaluate(() => ({
       pageWidth: document.documentElement.scrollWidth,
@@ -224,7 +224,7 @@ test("Cash, Cashflow, annual sheet, Runway, and scenarios use distinct real fina
   await vatSwitch.click();
   await page.waitForFunction(() => window.Etalon.data.db.nastaveni.dphPlatce === false);
 
-  for (const width of [320, 390, 768, 1440, 1920]) {
+  for (const width of [320, 390, 402, 768, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
       `Cashflow must not create page-level horizontal scrolling at ${width}px`);
@@ -337,7 +337,7 @@ test("Cash, Cashflow, annual sheet, Runway, and scenarios use distinct real fina
   await page.waitForFunction(() => window.Etalon.data.db.nastaveni.zustatek === 0 && window.Etalon.data.db.nastaveni.zustatekKdy === "");
   await runway.getByText("Projected balances are unknown until an account balance is recorded.", { exact: true }).waitFor({ state: "visible" });
 
-  for (const width of [320, 390, 768, 1440, 1920]) {
+  for (const width of [320, 390, 402, 768, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     const overflow = await page.evaluate(() => ({
       pageWidth: document.documentElement.scrollWidth,
