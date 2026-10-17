@@ -7,41 +7,51 @@ const { build } = require("esbuild");
 const { chromium } = require("playwright");
 
 const root = path.resolve(__dirname, "..");
+const months = Array.from({ length: 12 }, (_, index) => ({
+  label: `Month ${index + 1}`,
+  amountText: index === 11 ? "10,000" : "0"
+}));
+const forecast = Array.from({ length: 12 }, (_, index) => ({
+  label: `Month ${index + 1}`,
+  balanceText: index === 0 ? "-10,000" : "0"
+}));
+const model = {
+  periodLabel: "October 2026",
+  metrics: [
+    { key: "paid", label: "Collected this month", valueText: "10,000" },
+    { key: "awaiting", label: "Open invoices", valueText: "10,000" },
+    { key: "overdue", label: "Past due", valueText: "10,000" },
+    { key: "unbilled", label: "Unbilled work", valueText: "0" }
+  ],
+  invoices: [
+    { id: "paid-invoice", number: "cislo", client: "klient", amountText: "10,000", baseText: "10,000", vatText: "0", issued: "date", due: "date", status: "Paid", paid: true },
+    { id: "overdue-invoice", number: "cislo", client: "klient", amountText: "10,000", baseText: "10,000", vatText: "0", issued: "date", due: "date", status: "Past due", paid: false }
+  ],
+  openAmountText: "10,000",
+  annualIncome: months,
+  annualIncomeTotalText: "10,000",
+  annualForecast: forecast,
+  calendarYear: { year: 2026, turnoverText: "10,000", baseText: "10,000", vatText: "0", limitText: "Not recorded", remainingText: "Not recorded", exceeds: false },
+  hasBalance: true
+};
 
 const harness = `
-import React from "react";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "@mui/material/styles";
 import { VisionUIControllerProvider } from "context";
 import CashWorkspace from "./preview/ui/features/finance/CashWorkspace.jsx";
 import { visionTheme } from "./preview/ui/theme.js";
 
-const cash = {
-  periodLabel: "October 2026",
-  metrics: [
-    { key: "paid", label: "Paid this month", valueText: "10,000" },
-    { key: "invoiced", label: "Invoiced this month", valueText: "0" },
-    { key: "awaiting", label: "Awaiting payment", valueText: "0" },
-    { key: "overdue", label: "Past due", valueText: "0" },
-    { key: "unbilled", label: "Unbilled work", valueText: "0" },
-    { key: "reserve", label: "Reserve", valueText: "0" },
-    { key: "expenses", label: "Recorded expenses", valueText: "0" }
-  ],
-  income: [{ label: "October 2026", amountText: "10,000" }],
-  forecast: [],
-  runway: { value: "Unknown", label: "Runway needs a balance" },
-  hasBalance: false
-};
 const rootNode = createRoot(document.getElementById("root"));
-window.__renderCash = value => rootNode.render(
+window.__renderCash = model => rootNode.render(
   <ThemeProvider theme={visionTheme}>
-    <VisionUIControllerProvider><CashWorkspace cash={value} /></VisionUIControllerProvider>
+    <VisionUIControllerProvider><CashWorkspace model={model} /></VisionUIControllerProvider>
   </ThemeProvider>
 );
-window.__renderCash(cash);
+window.__renderCash(${JSON.stringify(model)});
 `;
 
-test("CashWorkspace renders Papayai amounts, forecast, and unavailable states", async t => {
+test("Cash renders an invoice ledger and a separate annual sheet", async t => {
   const bundle = await build({
     absWorkingDir: root,
     stdin: { contents: harness, resolveDir: root, sourcefile: "cash-workspace-harness.jsx", loader: "jsx" },
@@ -70,17 +80,25 @@ test("CashWorkspace renders Papayai amounts, forecast, and unavailable states", 
   await page.setContent('<!doctype html><html><body><div id="root"></div></body></html>');
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
 
-  const cashData = page.getByRole("region", { name: "Cash data" });
-  await cashData.waitFor({ timeout: 5000 });
-  assert.equal(await cashData.getByText("Period: October 2026", { exact: true }).count(), 1);
-  assert.equal(await cashData.getByText("October 2026", { exact: true }).count(), 1);
-  assert.equal(await cashData.locator("[data-cash-value]").count(), 7);
-  assert.match(await cashData.locator('[data-cash-value="paid"]').innerText(), /10,000/);
-  assert.match(await cashData.locator('[data-cash-value="overdue"]').innerText(), /0/);
-  assert.equal(await cashData.getByText("Add a balance to see the forecast.").isVisible(), true);
-  assert.equal(await pageErrors.length, 0, pageErrors.join("\n"));
+  const cash = page.getByRole("region", { name: "Cash invoice ledger" });
+  await cash.waitFor({ timeout: 5000 });
+  assert.equal(await cash.locator("[data-cash-invoice]").count(), 2);
+  assert.equal(await cash.locator('[data-cash-invoice="paid-invoice"]').getByText("Paid", { exact: true }).count(), 1);
+  assert.equal(await cash.locator('[data-cash-invoice="overdue-invoice"]').getByText("Past due", { exact: true }).count(), 1);
+  assert.equal(await cash.locator("[data-cash-value]").count(), 4);
+  assert.equal(await cash.getByRole("button", { name: "Open annual sheet" }).count(), 1);
+
+  await cash.getByRole("button", { name: "Open annual sheet" }).click();
+  const sheet = page.getByRole("dialog", { name: "Annual sheet" });
+  await sheet.waitFor({ state: "visible" });
+  await sheet.getByRole("button", { name: "Forecast balance", exact: true }).click();
+  assert.equal(await sheet.locator("[data-forecast-month]").count(), 12);
+  assert.match(await sheet.locator("[data-forecast-month]").first().innerText(), /-10,000/);
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "hidden" });
 
   await page.evaluate(() => window.__renderCash(null));
   await page.getByText("Cash data is unavailable.", { exact: true }).waitFor({ timeout: 5000 });
-  assert.equal(await page.locator("[data-cash-value]").count(), 0);
+  assert.deepEqual(pageErrors, []);
+  await page.close();
 });

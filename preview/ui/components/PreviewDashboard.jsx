@@ -7,11 +7,13 @@ import ClientsWorkspace from "../features/clients/ClientsWorkspace";
 import PromisesWorkspace from "../features/work/PromisesWorkspace";
 import ProposalsWorkspace from "../features/work/ProposalsWorkspace";
 import CashWorkspace from "../features/finance/CashWorkspace";
+import CashflowWorkspace from "../features/finance/CashflowWorkspace";
 import RunwayWorkspace from "../features/finance/RunwayWorkspace";
 import CalendarWorkspace from "../features/planning/CalendarWorkspace";
 import CaptureWorkspace from "../features/capture/CaptureWorkspace";
 import PrivacyPolicyWorkspace from "../features/settings/PrivacyPolicyWorkspace";
 import SearchWorkspace from "../features/search/SearchWorkspace";
+import { visionColors } from "../theme.js";
 import { resolveRoute, routeTarget } from "../route-registry.mjs";
 
 function Panel({ title, children, minHeight = 220 }) {
@@ -25,6 +27,7 @@ function Panel({ title, children, minHeight = 220 }) {
       boxShadow="md"
       p={3}
       minHeight={minHeight}
+      sx={{ "& .MuiButton-textPrimary": { color: visionColors.brandOnDark } }}
       height="100%"
     >
       <VuiTypography component="h2" variant="button" color="white" fontWeight="bold" display="block" mb={2}>
@@ -319,7 +322,7 @@ function MessagePanel({ title, children }) {
   );
 }
 
-export default function PreviewDashboard({ active, snapshot, clientId, clientDetail, onNavigate, onOwnerFilter, onJobLookup, onJobFieldSave, onAssignJobOwner, onMoveJobToPhase, onCreateJob, jobPrefill, onJobPrefillConsumed, onCreateClient, onProposalFilter, onCreateProposal, onSetProposalStatus, onRejectProposal, onAcceptedAction, onPromiseOwnerFilter, onTogglePromise, onAssignPromiseOwner, onCreatePromise, onCapture, onSearchQueryChange, onSearchScopeChange }) {
+export default function PreviewDashboard({ active, snapshot, clientId, clientDetail, onNavigate, onOwnerFilter, onJobLookup, onJobFieldSave, onAssignJobOwner, onMoveJobToPhase, onCreateJob, jobPrefill, onJobPrefillConsumed, onCreateClient, onProposalFilter, onCreateProposal, onSetProposalStatus, onRejectProposal, onAcceptedAction, onPromiseOwnerFilter, onTogglePromise, onAssignPromiseOwner, onCreatePromise, onCapture, onSearchQueryChange, onSearchScopeChange, finance }) {
   const [selectedJobPhases, setSelectedJobPhases] = useState([]);
   const [selectedJobId, setSelectedJobId] = useState(null);
   const consumeJobPrefill = () => {
@@ -345,6 +348,7 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
   const proposalsPage = currentRoute.id === "nabidky";
   const promisesPage = currentRoute.id === "sliby";
   const cashPage = currentRoute.id === "kasa";
+  const cashflowPage = currentRoute.id === "cashflow";
   const runwayPage = currentRoute.id === "vyhled";
   const calendarPage = currentRoute.id === "kalendar";
   const capturePage = currentRoute.id === "zapis";
@@ -461,17 +465,38 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
                 ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
                 : !snapshot.ucet.prihlasen
                   ? <MessagePanel title="Your Papayai account">Sign-in and password recovery are not available in the Vision UI build.</MessagePanel>
-                  : snapshot.overview?.cash
-                    ? <CashWorkspace cash={snapshot.overview.cash} />
-                    : <MessagePanel title="Cash data unavailable">The existing payment and forecast APIs are not available.</MessagePanel>
+                  : snapshot.finance?.cash
+                    ? <CashWorkspace model={snapshot.finance.cash} onNavigate={navigateSearchResult} onMarkPaid={finance?.zaplatiFakturu} />
+                    : <MessagePanel title="Cash data unavailable">The existing invoice, paid-income, and tax figures are not available.</MessagePanel>
               : runwayPage
                 ? !snapshot.pripraveno
                   ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
                   : !snapshot.ucet.prihlasen
                     ? <MessagePanel title="Your Papayai account">Sign-in and password recovery are not available in the Vision UI build.</MessagePanel>
-                    : snapshot.overview
-                      ? <RunwayWorkspace overview={snapshot.overview} />
-                      : <MessagePanel title="Runway data unavailable">The existing payment and forecast APIs are not available.</MessagePanel>
+                    : snapshot.finance?.cashflow
+                      ? <CashflowWorkspace
+                          model={snapshot.finance.cashflow}
+                          actions={{
+                            addSubscription: finance?.pridejPredplatne,
+                            removeSubscription: finance?.smazPredplatne,
+                            advanceSubscription: finance?.posunPredplatne,
+                            recordReminder: finance?.zapisUpominku,
+                            toggleVat: finance?.prepnoutDph
+                          }}
+                        />
+                      : <MessagePanel title="Cashflow data unavailable">The shared recurring, subscription, reminder, and VAT owners are not available.</MessagePanel>
+                : runwayPage
+                  ? !snapshot.pripraveno
+                    ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
+                    : !snapshot.ucet.prihlasen
+                      ? <MessagePanel title="Your Papayai account">Sign-in and password recovery are not available in the Vision UI build.</MessagePanel>
+                      : snapshot.finance?.runway
+                        ? <RunwayWorkspace
+                            model={snapshot.finance.runway}
+                            scenarioModel={snapshot.finance.scenario}
+                            actions={{ setLever: finance?.nastavScenarioPole, resetScenario: finance?.resetScenario, saveBalance: finance?.nastavZustatek, clearBalance: finance?.smazZustatek }}
+                          />
+                        : <MessagePanel title="Runway data unavailable">The existing balance, cash-flow, and scenario APIs are not available.</MessagePanel>
                 : capturePage
                   ? !snapshot.pripraveno
                     ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>

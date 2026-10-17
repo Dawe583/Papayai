@@ -157,6 +157,7 @@ function AppShell({ snapshot, runtime }) {
         <PreviewDashboard
           active={active}
           snapshot={snapshot}
+          finance={runtime.finance}
           clientId={selectedClientId}
           clientDetail={selectedClientId ? runtime.ctiKlienta(selectedClientId) : null}
           onNavigate={navigate}

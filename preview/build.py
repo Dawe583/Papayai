@@ -1528,6 +1528,7 @@ def sestav_appku(css: str) -> str:
                 "seo-public.js",
                 "seo-public-feed.js",
                 "data.js",
+                "cashflow.js",
                 # CRM slovník a historie s limitem 20 musí stát před moduly 10, 40 a 42.
                 "crm-spolecne.js",
                 "gh.js",
@@ -1761,7 +1762,7 @@ def sestav_vision_appku() -> str:
         skript = bundle_path.read_text(encoding="utf-8").replace("</script", "<\\/script")
         bundle_styl = bundle_path.with_suffix(".css").read_text(encoding="utf-8")
 
-    core_files = ("esc.js", "data.js", "crm-spolecne.js", "gh.js", "ucet.js", "sklad.js")
+    core_files = ("esc.js", "data.js", "cashflow.js", "sablony.js", "crm-spolecne.js", "gh.js", "ucet.js", "sklad.js")
     core = "\n".join((PREVIEW / name).read_text(encoding="utf-8") for name in core_files)
     core += "\n" + (PREVIEW / "moduly" / "72-github.js").read_text(encoding="utf-8")
     core = bez_komentaru_js(core).replace("</script", "<\\/script")

@@ -1,4 +1,5 @@
 import { resolveRoute } from "./route-registry.mjs";
+import { vytvorFinanceRuntime } from "./finance-runtime.mjs";
 
 const SEARCH_COLLECTIONS = Object.freeze([
   Object.freeze({ label: "Jobs", key: "zakazky" }),
@@ -32,6 +33,7 @@ export function vytvorRuntime(Etalon) {
   let filtrNabidek = "all";
   let hledaciDotaz = "";
   let hledaciRozsah = "";
+  const finance = vytvorFinanceRuntime(Etalon, oznam);
 
   const FILTRY_NABIDEK = Object.freeze([
     Object.freeze({ id: "all", label: "All", stav: null }),
@@ -1033,6 +1035,7 @@ export function vytvorRuntime(Etalon) {
           kdy: typeof uzivatel.kdy === "string" ? uzivatel.kdy : "",
         }),
       }),
+      finance: finance.cti(),
       synchronizace: ctiSynchronizaci(),
       overview: ctiPrehled(),
       jobs: ctiZakazky(),
@@ -1121,6 +1124,7 @@ export function vytvorRuntime(Etalon) {
   snimek = ctiStav();
 
   return Object.freeze({
+    finance,
     cti: () => snimek,
     ctiZakazku,
     ulozPoleZakazky,
