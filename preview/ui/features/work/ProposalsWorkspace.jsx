@@ -16,6 +16,21 @@ import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
 import { visionColors } from "../../theme.js";
 
 const TOUCH_TARGET = { minWidth: 44, minHeight: 44 };
+const LIGHT_DIALOG_PAPER = {
+  backgroundColor: "#fff",
+  backgroundImage: "none",
+  color: visionColors.dark,
+  border: "1px solid #d0d5dd"
+};
+const LIGHT_DIALOG_INPUT = {
+  width: "100%",
+  minHeight: 44,
+  backgroundColor: "#fff !important",
+  color: `${visionColors.dark} !important`,
+  border: "1px solid #98a2b3",
+  "& input": { color: `${visionColors.dark} !important` }
+};
+
 
 function Surface({ children, title, titleId, label, role }) {
   return (
@@ -38,30 +53,30 @@ function Surface({ children, title, titleId, label, role }) {
   );
 }
 
-function MetricGrid({ metrics }) {
+function PortfolioSignals({ metrics }) {
   if (!metrics.length) return null;
   return (
-    <Grid container spacing={1.5}>
+    <VuiBox
+      component="dl"
+      aria-label="Proposal signals"
+      sx={{
+        display: "grid",
+        gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(3, minmax(0, 1fr))" },
+        gap: { xs: 1.5, sm: 2 },
+        m: 0
+      }}
+    >
       {metrics.map((metric, index) => (
-        <Grid item key={`${metric.label}-${index}`} xs={12} sm={4}>
-          <VuiBox
-            variant="gradient"
-            bgColor="dark"
-            borderRadius="md"
-            p={2}
-            minHeight={88}
-            sx={{ border: "1px solid rgba(255, 255, 255, 0.12)" }}
-          >
-            <VuiTypography variant="caption" color="text" display="block" mb={0.75}>
-              {metric.label}
-            </VuiTypography>
-            <VuiTypography variant="h5" color="white" fontWeight="bold">
-              {metric.valueText}
-            </VuiTypography>
-          </VuiBox>
-        </Grid>
+        <VuiBox key={`${metric.label}-${index}`} component="div" sx={{ minWidth: 0, borderTop: "1px solid rgba(255, 255, 255, 0.16)", pt: 1.5 }}>
+          <VuiTypography component="dt" variant="caption" color="text" display="block" mb={0.75}>
+            {metric.label}
+          </VuiTypography>
+          <VuiTypography component="dd" variant="h5" color="white" fontWeight="bold" sx={{ m: 0, fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere" }}>
+            {metric.valueText}
+          </VuiTypography>
+        </VuiBox>
       ))}
-    </Grid>
+    </VuiBox>
   );
 }
 
@@ -191,8 +206,22 @@ function ProposalActions({ proposal, onSetStatus, onReject, onAcceptedAction }) 
       </VuiButton>
     );
   } else if (proposal.status === "accepted") {
-    actions.push(
-      proposal.canStartJob && (
+    if (proposal.jobId) {
+      actions.push(
+        <VuiButton
+          key="open-job"
+          type="button"
+          variant="contained"
+          color="info"
+          aria-label={`Open linked job from proposal ${proposal.status}`}
+          onClick={() => onAcceptedAction(proposal.id, "open-job")}
+          sx={TOUCH_TARGET}
+        >
+          Open job
+        </VuiButton>
+      );
+    } else if (proposal.canStartJob) {
+      actions.push(
         <VuiButton
           key="start-job"
           type="button"
@@ -204,7 +233,9 @@ function ProposalActions({ proposal, onSetStatus, onReject, onAcceptedAction }) 
         >
           Start job
         </VuiButton>
-      ),
+      );
+    }
+    actions.push(
       <VuiButton
         key="just-looking"
         type="button"
@@ -348,21 +379,16 @@ function CreateProposalDialog({ open, onClose, clients, onCreateProposal }) {
       maxWidth="sm"
       aria-labelledby="create-proposal-title"
       PaperProps={{
-        sx: {
-          backgroundColor: "rgb(17, 25, 54)",
-          backgroundImage: "none",
-          color: visionColors.white,
-          border: "1px solid rgba(255, 255, 255, 0.12)"
-        }
+        sx: LIGHT_DIALOG_PAPER
       }}
     >
       <form aria-label="Create proposal form" noValidate onSubmit={submit}>
-        <DialogTitle id="create-proposal-title" sx={{ color: visionColors.white }}>Create proposal</DialogTitle>
-        <DialogContent dividers sx={{ px: 3, py: 2 }}>
+        <DialogTitle id="create-proposal-title" sx={{ color: visionColors.dark }}>Create proposal</DialogTitle>
+        <DialogContent dividers sx={{ px: 3, py: 2, borderColor: "#d0d5dd" }}>
           <Grid container spacing={2}>
             <Grid item xs={12}>
               <FormControl fullWidth>
-                <InputLabel id="proposal-client-label" shrink sx={{ color: visionColors.text }}>Client</InputLabel>
+                <InputLabel id="proposal-client-label" shrink sx={{ color: visionColors.dark }}>Client</InputLabel>
                 <Select
                   native
                   id="proposal-client"
@@ -373,10 +399,12 @@ function CreateProposalDialog({ open, onClose, clients, onCreateProposal }) {
                   value={clientId}
                   onChange={event => setClientId(event.target.value)}
                   sx={{
-                    color: visionColors.white,
+                    color: visionColors.dark,
+                    backgroundColor: "#fff",
                     minHeight: 44,
-                    "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(255, 255, 255, 0.28)" },
-                    "& .MuiSvgIcon-root": { color: visionColors.text }
+                    "& .MuiOutlinedInput-notchedOutline": { borderColor: "#98a2b3" },
+                    "& .MuiSvgIcon-root": { color: visionColors.dark },
+                    "& option": { color: visionColors.dark, backgroundColor: "#fff" }
                   }}
                 >
                   <option value="" disabled>Select a client</option>
@@ -388,7 +416,7 @@ function CreateProposalDialog({ open, onClose, clients, onCreateProposal }) {
             </Grid>
             <Grid item xs={12}>
               <VuiBox>
-                <VuiTypography id="proposal-amount-label" component="label" htmlFor="proposal-amount" variant="caption" color="text" display="block" mb={0.5}>
+                <VuiTypography id="proposal-amount-label" component="label" htmlFor="proposal-amount" variant="caption" color="dark" display="block" mb={0.5}>
                   Amount
                 </VuiTypography>
                 <VuiInput
@@ -397,7 +425,7 @@ function CreateProposalDialog({ open, onClose, clients, onCreateProposal }) {
                   value={amountText}
                   onChange={event => setAmountText(event.target.value)}
                   inputProps={{ min: 1, step: 1, inputMode: "numeric", "aria-labelledby": "proposal-amount-label" }}
-                  sx={{ width: "100%", minHeight: 44 }}
+                  sx={LIGHT_DIALOG_INPUT}
                 />
               </VuiBox>
             </Grid>
@@ -405,7 +433,7 @@ function CreateProposalDialog({ open, onClose, clients, onCreateProposal }) {
           {error && <VuiTypography role="alert" variant="caption" color="error" display="block" mt={2}>{error}</VuiTypography>}
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
-          <VuiButton type="button" variant="text" color="text" onClick={close} sx={TOUCH_TARGET}>Cancel</VuiButton>
+          <VuiButton type="button" variant="text" color="dark" onClick={close} sx={TOUCH_TARGET}>Cancel</VuiButton>
           <VuiButton type="submit" variant="contained" color="info" disabled={!canCreate} sx={TOUCH_TARGET}>
             {saving ? "Creating..." : "Create proposal"}
           </VuiButton>
@@ -456,19 +484,14 @@ function DeclineProposalDialog({ proposal, onClose, onRejectProposal }) {
       maxWidth="xs"
       aria-labelledby="decline-proposal-title"
       PaperProps={{
-        sx: {
-          backgroundColor: "rgb(17, 25, 54)",
-          backgroundImage: "none",
-          color: visionColors.white,
-          border: "1px solid rgba(255, 255, 255, 0.12)"
-        }
+        sx: LIGHT_DIALOG_PAPER
       }}
     >
       <form aria-label="Decline proposal form" noValidate onSubmit={submit}>
-        <DialogTitle id="decline-proposal-title" sx={{ color: visionColors.white }}>Decline proposal</DialogTitle>
-        <DialogContent dividers sx={{ px: 3, py: 2 }}>
+        <DialogTitle id="decline-proposal-title" sx={{ color: visionColors.dark }}>Decline proposal</DialogTitle>
+        <DialogContent dividers sx={{ px: 3, py: 2, borderColor: "#d0d5dd" }}>
           <VuiBox>
-            <VuiTypography id="proposal-reason-label" component="label" htmlFor="proposal-reason" variant="caption" color="text" display="block" mb={0.5}>
+            <VuiTypography id="proposal-reason-label" component="label" htmlFor="proposal-reason" variant="caption" color="dark" display="block" mb={0.5}>
               Reason
             </VuiTypography>
             <VuiInput
@@ -476,13 +499,13 @@ function DeclineProposalDialog({ proposal, onClose, onRejectProposal }) {
               value={reason}
               onChange={event => setReason(event.target.value.split(/\r\n|\n|\r/, 1)[0].slice(0, 24))}
               inputProps={{ maxLength: 24, "aria-labelledby": "proposal-reason-label" }}
-              sx={{ width: "100%", minHeight: 44 }}
+              sx={LIGHT_DIALOG_INPUT}
             />
           </VuiBox>
           {error && <VuiTypography role="alert" variant="caption" color="error" display="block" mt={2}>{error}</VuiTypography>}
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
-          <VuiButton type="button" variant="text" color="text" onClick={onClose} disabled={saving} sx={TOUCH_TARGET}>Cancel</VuiButton>
+          <VuiButton type="button" variant="text" color="dark" onClick={onClose} disabled={saving} sx={TOUCH_TARGET}>Cancel</VuiButton>
           <VuiButton type="submit" variant="contained" color="info" disabled={saving} sx={TOUCH_TARGET}>
             {saving ? "Saving..." : "Save reason"}
           </VuiButton>
@@ -533,19 +556,6 @@ export default function ProposalsWorkspace({
               )}
             </VuiBox>
           </VuiBox>
-        </Grid>
-        <Grid item xs={12}>
-          <MetricGrid metrics={metrics} />
-        </Grid>
-        {model?.forecastSample && (
-          <Grid item xs={12}>
-            <ForecastConfidence sample={model.forecastSample} />
-          </Grid>
-        )}
-        <Grid item xs={12}>
-          <VuiTypography component="p" variant="caption" color="text" role="note" sx={{ m: 0 }}>
-            This records the sent date only. It does not send email.
-          </VuiTypography>
         </Grid>
         <Grid item xs={12}>
           <Surface title="Proposal register" titleId="proposal-register-title" label="Proposal register">
@@ -599,6 +609,21 @@ export default function ProposalsWorkspace({
               </VuiBox>
             )}
           </Surface>
+        </Grid>
+        <Grid item xs={12}>
+          <Surface title="Portfolio signals" titleId="proposal-metrics-title" label="Proposal metrics">
+            <PortfolioSignals metrics={metrics} />
+          </Surface>
+        </Grid>
+        {model?.forecastSample && (
+          <Grid item xs={12}>
+            <ForecastConfidence sample={model.forecastSample} />
+          </Grid>
+        )}
+        <Grid item xs={12}>
+          <VuiTypography component="p" variant="caption" color="text" role="note" sx={{ m: 0 }}>
+            This records the sent date only. It does not send email.
+          </VuiTypography>
         </Grid>
       </Grid>
       <CreateProposalDialog

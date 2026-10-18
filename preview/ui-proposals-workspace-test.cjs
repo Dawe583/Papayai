@@ -116,6 +116,13 @@ test("ProposalsWorkspace preserves linked proposal states and actions", async t 
   assert.equal(await workspace.getByText("Awaiting reply", { exact: true }).count(), 1);
   assert.equal(await workspace.getByText("50%", { exact: true }).count(), 1);
   assert.equal(await workspace.getByText("Accepted / sent: 1 / 5", { exact: true }).count(), 1);
+  const signals = workspace.locator('dl[aria-label="Proposal signals"]');
+  assert.deepEqual(await signals.locator("dt").evaluateAll(nodes => nodes.map(node => node.textContent.trim())), [
+    "Awaiting reply", "Win rate", "Longest silence"
+  ], "proposal metrics must read as a compact definition list, not repeated metric cards");
+  assert.deepEqual(await signals.locator("dd").evaluateAll(nodes => nodes.map(node => node.textContent.trim())), [
+    "1", "50%", "7 days"
+  ]);
   const forecast = workspace.getByRole("region", { name: "Forecast confidence" });
   assert.equal(await forecast.getByText("Borrowed 40 % until five replies, 3 replies to go.", { exact: true }).count(), 1);
   const runwaySample = forecast.getByRole("meter", { name: "Runway sample, 2 of 5 answered proposals, borrowed weight" });
@@ -136,6 +143,13 @@ test("ProposalsWorkspace preserves linked proposal states and actions", async t 
   assert.deepEqual(await page.evaluate(() => window.__proposalCalls.at(-1)), ["status", "proposal-sent", "sent"]);
   await workspace.getByRole("button", { name: "Reject proposal sent", exact: true }).click();
   const rejection = page.getByRole("dialog", { name: "Decline proposal" });
+  assert.deepEqual(await rejection.evaluate(dialog => ({
+    background: getComputedStyle(dialog).backgroundColor,
+    color: getComputedStyle(dialog).color
+  })), {
+    background: "rgb(255, 255, 255)",
+    color: "rgb(15, 21, 53)"
+  }, "decline dialog must use the same light form surface");
   await rejection.getByRole("textbox", { name: "Reason", exact: true }).fill("  TOO HIGH PRICE  ");
   await rejection.getByRole("button", { name: "Save reason", exact: true }).click();
   assert.deepEqual(await page.evaluate(() => window.__proposalCalls.at(-1)), ["reject", "proposal-sent", "too high price"]);
@@ -156,6 +170,21 @@ test("ProposalsWorkspace preserves linked proposal states and actions", async t 
 
   await workspace.getByRole("button", { name: "New proposal", exact: true }).click();
   const creation = page.getByRole("dialog", { name: "Create proposal" });
+  assert.deepEqual(await creation.evaluate(dialog => ({
+    background: getComputedStyle(dialog).backgroundColor,
+    color: getComputedStyle(dialog).color
+  })), {
+    background: "rgb(255, 255, 255)",
+    color: "rgb(15, 21, 53)"
+  }, "proposal creation must use the light form surface");
+  const proposalAmount = creation.getByRole("spinbutton", { name: "Amount", exact: true });
+  assert.deepEqual(await proposalAmount.evaluate(input => ({
+    color: getComputedStyle(input).color,
+    background: getComputedStyle(input.closest(".MuiInputBase-root")).backgroundColor
+  })), {
+    color: "rgb(15, 21, 53)",
+    background: "rgb(255, 255, 255)"
+  }, "proposal amount entry must stay legible on the light form");
   const create = creation.getByRole("button", { name: "Create proposal", exact: true });
   await creation.getByRole("combobox", { name: "Client", exact: true }).selectOption("client-id");
   await creation.getByRole("spinbutton", { name: "Amount", exact: true }).fill("0");
