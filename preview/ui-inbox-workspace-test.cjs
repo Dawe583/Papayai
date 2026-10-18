@@ -33,7 +33,9 @@ const model = {
       detail: "runtime supplied detail",
       sourceLabel: "runtime source label",
       ownerInitial: "X",
-      canFileSuggestion: true
+      canFileSuggestion: true,
+      suggestionId: "job-id",
+      suggestionLabel: "001 Orchard"
     }
   ],
   emptyState: null,
@@ -47,14 +49,20 @@ const model = {
   },
   peopleSummary: {
     rows: [{ label: "runtime person row", valueText: "runtime person value" }],
-    emptyText: "runtime person empty text"
+    emptyText: "runtime people empty text"
   },
   openNote: {
     id: "open-entry-id",
     title: "runtime open note title",
     detail: "runtime open note detail",
     body: "runtime supplied full note",
-    ownerLabel: "runtime owner label"
+    ownerId: "owner-one",
+    ownerLabel: "Runtime owner one",
+    ownerOptions: [
+      { id: "", label: "Nobody" },
+      { id: "owner-one", label: "Runtime owner one" },
+      { id: "owner-two", label: "Runtime owner two" }
+    ]
   },
   manualNote: {
     open: false,
@@ -67,7 +75,9 @@ const model = {
     ]
   },
   canConfirmAll: true,
-  toast: { text: "runtime supplied status" }
+  destinationOptions: [{ id: "job-id", label: "001 Orchard" }],
+  hasUndo: true,
+  toast: { text: "runtime supplied status", undoable: true }
 };
 
 const rootNode = createRoot(document.getElementById("root"));
@@ -100,11 +110,13 @@ function renderInbox(nextModel) {
             renderInbox({ ...activeModel, manualNote: { ...activeModel.manualNote, ownerId } });
           }}
           onSubmitManualNote={input => window.__inboxCalls.push(["submit-note", input])}
+          onOpenNote={id => window.__inboxCalls.push(["open-note", id])}
           onChooseDestination={id => window.__inboxCalls.push(["choose-destination", id])}
+          onFileDestination={(id, jobId) => window.__inboxCalls.push(["file-destination", id, jobId])}
           onFileSuggestion={id => window.__inboxCalls.push(["file-suggestion", id])}
           onClearNote={id => window.__inboxCalls.push(["clear-note", id])}
-          onAssignOwner={id => window.__inboxCalls.push(["assign-owner", id])}
-          onConfirmAll={() => window.__inboxCalls.push(["confirm-all"])}
+          onAssignOwner={(id, ownerId) => window.__inboxCalls.push(["assign-owner", id, ownerId])}
+          onConfirmAll={visibleIds => window.__inboxCalls.push(["confirm-all", visibleIds])}
           onUndo={() => window.__inboxCalls.push(["undo"])}
         />
       </VisionUIControllerProvider>
@@ -112,6 +124,7 @@ function renderInbox(nextModel) {
   );
 }
 
+window.__model = model;
 window.__renderInbox = renderInbox;
 renderInbox(model);
 `;
@@ -141,6 +154,9 @@ async function renderHarness(t) {
   const page = await browser.newPage({ viewport: { width: 402, height: 874 } });
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => {
+    if (message.type() === "error") pageErrors.push(message.text());
+  });
   await page.setContent('<!doctype html><html><body><div id="root"></div></body></html>');
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   return { page, pageErrors };
@@ -150,15 +166,41 @@ test("InboxWorkspace renders supplied content and forwards keyboard and action c
   const { page, pageErrors } = await renderHarness(t);
   const workspace = page.getByRole("region", { name: "Inbox workspace" });
   await workspace.waitFor({ timeout: 5000 });
-  assert.equal(await workspace.getByRole("heading", { name: "Inbox", exact: true }).count(), 1);
+  assert.deepEqual(pageErrors, [], `render errors: ${pageErrors.join("; ")}`);
+  assert.equal(await workspace.getByRole("heading", { name: "Inbox", exact: true }).count(), 0,
+    "the route shell owns the Inbox page title");
+  const entriesList = workspace.getByRole("list", { name: "Inbox entries" });
   assert.equal(await workspace.getByText("runtime waiting value", { exact: true }).count(), 1);
   assert.equal(await workspace.getByText("runtime suggestion value", { exact: true }).count(), 1);
-  assert.equal(await workspace.getByText("runtime supplied detail", { exact: true }).count(), 1);
+  assert.equal(await entriesList.getByText("runtime supplied detail", { exact: true }).count(), 1);
   assert.equal(await workspace.getByText("runtime source row", { exact: true }).count(), 1);
   assert.equal(await workspace.getByText("runtime destination row", { exact: true }).count(), 1);
   assert.equal(await workspace.getByText("runtime person row", { exact: true }).count(), 1);
   assert.equal(await workspace.getByText("runtime supplied full note", { exact: true }).count(), 1);
   assert.equal(await workspace.getByText("runtime supplied status", { exact: true }).count(), 1);
+  assert.equal(await entriesList.count(), 1, "phone Inbox rows should remain readable without a sideways table");
+  assert.equal(await entriesList.getByRole("listitem").count(), 1);
+  assert.equal(await entriesList.getByRole("button", { name: "Open note runtime entry title", exact: true }).count(), 1);
+  await page.setViewportSize({ width: 320, height: 720 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
+    "the mobile Inbox list must not force page-level horizontal scrolling");
+  assert.equal(await entriesList.evaluate(element => element.scrollWidth <= element.clientWidth), true,
+    "mobile Inbox entries must stay inside the screen");
+  await page.setViewportSize({ width: 768, height: 874 });
+  assert.equal(await entriesList.isVisible(), true, "tablet widths should keep the compact Inbox list");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
+    "tablet Inbox rows should not force page-level horizontal scrolling");
+  await page.setViewportSize({ width: 1024, height: 874 });
+  assert.equal(await entriesList.isVisible(), true, "narrow desktop widths should keep the compact Inbox list beside details");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
+    "narrow desktop Inbox rows should not force page-level horizontal scrolling");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const entriesTable = workspace.getByRole("table", { name: "Inbox entries" });
+  assert.equal(await entriesTable.count(), 1, "wide desktop Inbox entries must use the pinned Vision table-card pattern");
+  assert.equal(await entriesTable.getByRole("row").count(), 2, "each visible note must occupy one table row");
+  assert.deepEqual(await entriesTable.getByRole("columnheader").allTextContents(), ["Note", "Source", "Captured by", "Next action"],
+    "wide layout should expose all Inbox fields");
+  assert.equal(await entriesTable.getByRole("button", { name: "Open note runtime entry title", exact: true }).count(), 1);
 
   const filters = workspace.getByRole("group", { name: "Inbox view filter" });
   const me = filters.getByRole("radio", { name: "Me", exact: true });
@@ -182,12 +224,30 @@ test("InboxWorkspace renders supplied content and forwards keyboard and action c
   const draft = workspace.getByRole("textbox", { name: "New note", exact: true });
   await draft.fill("  Draft text  ");
   await workspace.getByRole("combobox", { name: "Who captured this note", exact: true }).selectOption("owner-two");
-  await workspace.getByRole("button", { name: "Send note", exact: true }).click();
+  await draft.press("Enter");
   await workspace.getByRole("button", { name: "Assign owner for runtime open note title", exact: true }).click();
+  const ownerDialog = page.getByRole("dialog", { name: "Assign Inbox owner" });
+  await ownerDialog.getByRole("combobox", { name: "Owner" }).selectOption("owner-two");
+  await ownerDialog.getByRole("button", { name: "Save assignment", exact: true }).click();
   await workspace.getByRole("button", { name: "Choose destination for runtime entry title", exact: true }).click();
+  const destinationDialog = page.getByRole("dialog", { name: "Choose destination" });
+  const renderedDialogs = await page.locator('[role="dialog"]').evaluateAll(nodes => nodes.map(node => ({
+    label: node.getAttribute("aria-labelledby"),
+    text: node.innerText
+  })));
+  assert.ok(renderedDialogs.some(dialog => dialog.label === "inbox-destination-dialog-title"),
+    `destination callback: ${JSON.stringify(await page.evaluate(() => window.__inboxCalls.at(-1)))}; dialogs: ${JSON.stringify(renderedDialogs)}`);
+  const destinationDialogText = await destinationDialog.innerText();
+  assert.equal(await destinationDialog.locator("#inbox-destination-choice").count(), 1, destinationDialogText);
+  await destinationDialog.locator("#inbox-destination-choice").selectOption("job-id");
+  await destinationDialog.getByRole("button", { name: "File to job", exact: true }).click();
   await workspace.getByRole("button", { name: "File suggestion for runtime entry title", exact: true }).click();
   await workspace.getByRole("button", { name: "Clear runtime entry title from Inbox", exact: true }).click();
+  const clearDialog = page.getByRole("dialog", { name: "Clear note?" });
+  await clearDialog.getByRole("button", { name: "Clear note", exact: true }).click();
   await workspace.getByRole("button", { name: "Confirm all", exact: true }).click();
+  const confirmDialog = page.getByRole("dialog", { name: "File all visible notes?" });
+  await confirmDialog.getByRole("button", { name: "Confirm all", exact: true }).click();
   await workspace.getByRole("button", { name: "Undo", exact: true }).click();
 
   assert.deepEqual(await page.evaluate(() => window.__inboxCalls), [
@@ -203,13 +263,34 @@ test("InboxWorkspace renders supplied content and forwards keyboard and action c
     ["draft", "  Draft text  "],
     ["owner", "owner-two"],
     ["submit-note", { text: "Draft text", ownerId: "owner-two" }],
-    ["assign-owner", "open-entry-id"],
+    ["assign-owner", "open-entry-id", "owner-two"],
     ["choose-destination", "entry-id"],
+    ["file-destination", "entry-id", "job-id"],
     ["file-suggestion", "entry-id"],
     ["clear-note", "entry-id"],
-    ["confirm-all"],
+    ["confirm-all", ["entry-id"]],
     ["undo"]
   ]);
+  assert.deepEqual(pageErrors, []);
+});
+
+test("InboxWorkspace confirms only IDs in the currently visible model", async t => {
+  const { page, pageErrors } = await renderHarness(t);
+  const allItems = [
+    { id: "visible-note-id", title: "Visible note", canFileSuggestion: false },
+    { id: "other-owner-note-id", title: "Other owner note", canFileSuggestion: false }
+  ];
+  await page.evaluate(items => window.__renderInbox({ ...window.__model, activeFilter: "everyone", items }), allItems);
+  await page.evaluate(items => window.__renderInbox({ ...window.__model, activeFilter: "me", items }), [allItems[0]]);
+
+  const workspace = page.getByRole("region", { name: "Inbox workspace" });
+  const entriesList = workspace.getByRole("list", { name: "Inbox entries" });
+  assert.equal(await entriesList.getByText("Visible note", { exact: true }).count(), 1);
+  assert.equal(await entriesList.getByText("Other owner note", { exact: true }).count(), 0);
+  await workspace.getByRole("button", { name: "Confirm all", exact: true }).click();
+  const confirmDialog = page.getByRole("dialog", { name: "File all visible notes?" });
+  await confirmDialog.getByRole("button", { name: "Confirm all", exact: true }).click();
+  assert.deepEqual(await page.evaluate(() => window.__inboxCalls.at(-1)), ["confirm-all", ["visible-note-id"]]);
   assert.deepEqual(pageErrors, []);
 });
 

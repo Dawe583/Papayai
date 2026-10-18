@@ -1139,11 +1139,11 @@ ${build.stderr}`);
   await ownerDialog.getByRole("button", { name: "Save assignment", exact: true }).click();
   await signedInPage.waitForFunction(() => window.Etalon.data.db.zapisy
     .find(note => note.id === "vision-fixture-note")?.kdo === "vision-other-owner");
-  const inboxEntryList = inboxWorkspace.getByRole("list", { name: "Inbox entries" });
-  assert.equal(await inboxEntryList.getByRole("button", { name: "Open note Vision clearable note", exact: true }).count(), 0,
+  const inboxEntryTable = inboxWorkspace.getByRole("table", { name: "Inbox entries" });
+  assert.equal(await inboxEntryTable.getByRole("button", { name: "Open note Vision clearable note", exact: true }).count(), 0,
     "assigning the note to another owner must remove it from the Me view");
   await everyoneFilter.click();
-  assert.equal(await inboxEntryList.getByRole("button", { name: "Open note Vision clearable note", exact: true }).count(), 1,
+  assert.equal(await inboxEntryTable.getByRole("button", { name: "Open note Vision clearable note", exact: true }).count(), 1,
     "Everyone must reveal the note under its new owner");
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();
