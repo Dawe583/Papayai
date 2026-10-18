@@ -179,7 +179,7 @@ function DetailSection({ title, children }) {
   );
 }
 
-function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, onNewJobForClient, onPromiseForClient, headingRef }) {
+function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, onNewJobForClient, onPromiseForClient, onOpenJob, headingRef }) {
   const fields = client ? [
     ["Primary contact", client.contact],
     ["Email", client.email],
@@ -302,6 +302,40 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
                 ))
                 : <VuiTypography variant="body2" color="text">Profile metrics are unavailable.</VuiTypography>}
             </DetailSection>
+            <DetailSection title="Related jobs">
+              {client.jobs.length
+                ? <VuiBox display="grid" gap={1}>
+                  {client.jobs.map(job => (
+                    <VuiBox
+                      key={job.id}
+                      data-client-job={job.id}
+                      display="grid"
+                      gridTemplateColumns="minmax(0, 1fr) auto"
+                      alignItems="center"
+                      gap={1}
+                    >
+                      <VuiBox sx={{ minWidth: 0 }}>
+                        <VuiTypography variant="body2" color="white" sx={{ overflowWrap: "anywhere" }}>
+                          {[job.number, job.title].filter(Boolean).join(" ") || "Untitled job"}
+                        </VuiTypography>
+                        <VuiTypography variant="caption" color="text">
+                          {[job.phaseLabel, job.priceText].filter(Boolean).join(" · ")}
+                        </VuiTypography>
+                      </VuiBox>
+                      <Button
+                        type="button"
+                        variant="outlined"
+                        aria-label={`Open job ${job.number} ${job.title}`.trim()}
+                        onClick={() => onOpenJob?.(job.id)}
+                        sx={{ minHeight: 44 }}
+                      >
+                        Open
+                      </Button>
+                    </VuiBox>
+                  ))}
+                </VuiBox>
+                : <VuiTypography variant="body2" color="text">No jobs linked to this client.</VuiTypography>}
+            </DetailSection>
           </VuiBox>
           <DetailSection title="Activity">
             {client.timeline.length
@@ -361,7 +395,7 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
   );
 }
 
-export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onUpdateClient, onNewJobForClient, onPromiseForClient }) {
+export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onUpdateClient, onNewJobForClient, onPromiseForClient, onOpenJob }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -427,7 +461,7 @@ export default function ClientsWorkspace({ clients, selectedClientId, clientDeta
   }
 
   if (selectedClientId) {
-    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onUpdateClient={onUpdateClient} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} headingRef={detailHeadingRef} />;
+    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onUpdateClient={onUpdateClient} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} onOpenJob={onOpenJob} headingRef={detailHeadingRef} />;
   }
 
   return (

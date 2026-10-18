@@ -448,7 +448,7 @@ test("runtime projects Clients using the CRM owner summary", async () => {
   assert.equal(clients[0].jmeno, "Cold Studio", "projection must not mutate business records");
 });
 
-test("runtime projects client detail through the profile and timeline owners", async () => {
+test("runtime projects Client profile, timeline, and linked jobs through their data owners", async () => {
   const { vytvorRuntime } = await import("./ui/runtime.mjs");
   const client = {
     id: "client-detail",
@@ -465,14 +465,24 @@ test("runtime projects client detail through the profile and timeline owners", a
   };
   const profile = { osy: ["Revenue", "Jobs"], hodnoty: [75, 50] };
   const timeline = [{ kdy: "2026-10-10", co: "Invoice paid", druh: "platba", kam: "kasa", id: "payment-1", kontakt: true, cas: "09:30" }];
+  const job = { id: "job-detail", cislo: "J-14", klient: client.id, nazev: "Brand system", faze: 2, cena: 9000, termin: "", kdo: "owner-1" };
+  const otherClientJob = { id: "job-other-client", cislo: "J-15", klient: "other-client", nazev: "Unrelated", faze: 1, cena: 4000, termin: "", kdo: "owner-1" };
   const calls = { client: [], profile: [], timeline: [], rawTimeline: [] };
   const data = {
     usazeno: () => true,
-    db: { klienti: [client], zakazky: [], sliby: [], nabidky: [], platby: [] },
+    db: { klienti: [client], zakazky: [job, otherClientJob], sliby: [], nabidky: [], platby: [] },
+    FAZE: ["idea", "proposal", "work", "review", "done", "care"],
     klient: id => { calls.client.push(id); return id === client.id ? client : null; },
     profilKlienta: id => { calls.profile.push(id); return id === client.id ? profile : null; },
     osaKlienta: id => { calls.rawTimeline.push(id); return id === client.id ? timeline : []; },
-    datumKratce: date => `short ${date}`
+    datumKratce: date => `short ${date}`,
+    zive: () => [job, otherClientJob],
+    vPeci: () => [],
+    archiv: () => [],
+    jmenoKlienta: id => id === client.id ? client.jmeno : "",
+    jmenoCloveka: id => id === "owner-1" ? "Owner" : "",
+    zbyva: () => "No deadline",
+    cislo: value => String(value)
   };
   const Etalon = {
     data,
@@ -491,10 +501,28 @@ test("runtime projects client detail through the profile and timeline owners", a
   assert.equal(detail.sourceText, "referral", "the existing CRM vocabulary translates stored client origins for the UI");
   assert.deepEqual(detail.profile, { axes: ["Revenue", "Jobs"], values: [75, 50] });
   assert.deepEqual(detail.timeline, [{ date: "2026-10-10", dateText: "short 2026-10-10", title: "Invoice paid", type: "platba", route: "kasa", id: "payment-1", isContact: true, time: "09:30" }]);
+  assert.deepEqual(detail.jobs, [{
+    id: "job-detail",
+    number: "J-14",
+    title: "Brand system",
+    phase: 2,
+    phaseLabel: "Work",
+    client: "Detail Studio",
+    ownerId: "owner-1",
+    owner: "Owner",
+    deadline: "No deadline",
+    deadlineDate: "",
+    priceText: "9000",
+    priceInputText: "9000",
+    estimateText: "",
+    nextStep: ""
+  }], "detail jobs must use canonical client ownership and exclude other clients");
   assert.equal(Object.isFrozen(detail), true);
   assert.equal(Object.isFrozen(detail.tags), true);
   assert.equal(Object.isFrozen(detail.profile.axes), true);
   assert.equal(Object.isFrozen(detail.timeline), true);
+  assert.equal(Object.isFrozen(detail.jobs), true);
+  assert.equal(Object.isFrozen(detail.jobs[0]), true);
   assert.equal(client.jmeno, "Detail Studio", "detail projection must not mutate the client record");
   assert.equal(runtime.ctiKlienta("missing"), null, "an unknown client must not return invented detail");
   assert.deepEqual(calls.client, ["client-detail", "missing"]);

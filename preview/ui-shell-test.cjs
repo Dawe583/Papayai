@@ -761,6 +761,19 @@ ${build.stderr}`);
   await clientSearch.fill("");
   await clientStatusFilters.getByRole("button", { name: "All clients" }).click();
   const directoryRowCountBeforeDetail = await clientRows.count();
+  await signedInPage.evaluate(() => window.Etalon.data.zmen(db => {
+    db.zakazky.push({
+      id: "vision-orchard-related-job",
+      cislo: "OS-01",
+      klient: "vision-directory-orchard",
+      nazev: "Orchard brand refresh",
+      faze: 2,
+      cena: 9000,
+      termin: "",
+      kdo: window.Etalon.data.ja()
+    });
+    return true;
+  }));
   const openOrchard = clientsWorkspace.getByRole("button", { name: "Open Orchard Studio client profile" });
   assert.equal(await openOrchard.count(), 1, "a client row must open its detail without losing the owner id");
   await openOrchard.click();
@@ -769,6 +782,22 @@ ${build.stderr}`);
   assert.equal(await orchardHeading.evaluate(heading => heading === document.activeElement), true,
     "opening a client must move keyboard focus to its detail heading");
   assert.equal(await orchardDetail.getAttribute("data-client-detail-id"), "vision-directory-orchard");
+  const orchardJobs = orchardDetail.getByRole("region", { name: "Related jobs", exact: true });
+  const orchardJob = orchardJobs.locator('[data-client-job="vision-orchard-related-job"]');
+  assert.equal(await orchardJob.getByText("OS-01 Orchard brand refresh", { exact: true }).isVisible(), true,
+    "Client detail must show jobs linked by the canonical client id");
+  await orchardJob.getByRole("button", { name: "Open job OS-01 Orchard brand refresh" }).click();
+  const openedOrchardJob = signedInPage.getByRole("textbox", { name: "Job name" });
+  await openedOrchardJob.waitFor();
+  assert.equal(await openedOrchardJob.inputValue(), "Orchard brand refresh",
+    "opening a related Client job must show its existing Job detail");
+  await signedInNavigation.getByRole("button", { name: "Clients", exact: true }).click();
+  await clientsWorkspace.waitFor({ state: "visible" });
+  await signedInPage.evaluate(() => window.Etalon.data.zmen(db => {
+    db.zakazky = db.zakazky.filter(job => job.id !== "vision-orchard-related-job");
+    return true;
+  }));
+  await openOrchard.click();
   assert.equal(await orchardDetail.getByRole("heading", { name: "Orchard Studio" }).count(), 1);
   assert.equal(await orchardDetail.getByText("hello@orchard.test").isVisible(), true);
   assert.equal(await orchardDetail.getByRole("link", { name: "Email billing@orchard.test" }).getAttribute("href"), "mailto:billing@orchard.test",

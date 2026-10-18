@@ -590,6 +590,7 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
                       onUpdateClient={onUpdateClient}
                       onNewJobForClient={onNewJobForClient}
                       onPromiseForClient={onPromiseForClient}
+                      onOpenJob={id => navigateSearchResult("zakazka", id)}
                     />
                   : <MessagePanel title="Clients data unavailable">The existing client data APIs are not available.</MessagePanel>
             : proposalsPage
