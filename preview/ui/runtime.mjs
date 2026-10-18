@@ -518,6 +518,16 @@ export function vytvorRuntime(Etalon) {
     }) === true;
   }
 
+  function zapisAktivituKlienta(id, note) {
+    const D = Etalon.data;
+    const text = typeof note === "string" ? note.trim() : "";
+    if (!Etalon.ucet.mam() || typeof id !== "string" || !id || !text || text.length > 500 ||
+        typeof D.klient !== "function" || typeof D.novaAktivita !== "function" || !D.klient(id)) return null;
+    const activityId = D.novaAktivita({ klient: id, druh: "poznamka", text });
+    return typeof activityId === "string" && activityId ? activityId : null;
+  }
+
+
 
   function vytvorZakazku(fields) {
     const D = Etalon.data;
@@ -1220,6 +1230,8 @@ export function vytvorRuntime(Etalon) {
     ctiKlienta,
     vytvorKlienta,
     ulozKlienta,
+    zapisAktivituKlienta,
+
     vytvorZakazku,
     ctiNabidky,
     nastavFiltrNabidek,

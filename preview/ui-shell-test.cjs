@@ -931,6 +931,12 @@ ${build.stderr}`);
   }, "editing client contact and website must preserve unrelated profile data");
   assert.equal(await orchardDetail.getByText("updated@orchard.test", { exact: true }).isVisible(), true,
     "saved client contact must update the selected detail immediately");
+  await orchardDetail.getByLabel("Activity note").fill("Discussed website renewal");
+  await orchardDetail.getByRole("button", { name: "Log activity", exact: true }).click();
+  await signedInPage.waitForFunction(() => window.Etalon.data.db.aktivity.some(activity =>
+    activity.klient === "vision-directory-orchard" && activity.text === "Discussed website renewal"));
+  assert.equal(await orchardDetail.getByText("Note: Discussed website renewal", { exact: true }).isVisible(), true,
+    "a logged Client note must immediately appear in the activity timeline");
   await orchardDetail.getByRole("button", { name: "Back to clients" }).click();
   await clientsWorkspace.waitFor({ state: "visible" });
   await signedInPage.evaluate(() => {

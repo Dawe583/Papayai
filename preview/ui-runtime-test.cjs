@@ -620,6 +620,53 @@ test("runtime updates known client profile fields through one guarded data write
   assert.equal(signedOut.ulozKlienta("client-1", { jmeno: "Blocked" }), false);
   assert.equal(writes, 2, "signed-out callers must not mutate Client data");
 });
+test("runtime logs a non-empty Client activity note only through the signed-in activity owner", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const client = { id: "client-1", jmeno: "Example client" };
+  const activities = [];
+  const db = { klienti: [client], aktivity: activities };
+  const activityCalls = [];
+  let writes = 0;
+  const data = {
+    db,
+    usazeno: () => true,
+    klient: id => db.klienti.find(row => row.id === id) || null,
+    novaAktivita: fields => {
+      activityCalls.push(fields);
+      const row = { id: `activity-${activityCalls.length}`, ...fields };
+      db.aktivity.push(row);
+      return row.id;
+    },
+    zmen: update => { writes++; return update(db); }
+  };
+  const Etalon = {
+    data,
+    ucet: { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  };
+  const runtime = vytvorRuntime(Etalon);
+  assert.equal(runtime.zapisAktivituKlienta("client-1", "  Reviewed renewal terms  "), "activity-1");
+  assert.deepEqual(activityCalls, [{
+    klient: "client-1",
+    druh: "poznamka",
+    text: "Reviewed renewal terms"
+  }]);
+  assert.deepEqual(activities, [{
+    id: "activity-1",
+    klient: "client-1",
+    druh: "poznamka",
+    text: "Reviewed renewal terms"
+  }]);
+  assert.equal(writes, 0, "the canonical activity owner handles its own data write");
+  assert.equal(runtime.zapisAktivituKlienta("client-1", "  "), null);
+  assert.equal(runtime.zapisAktivituKlienta("missing-client", "Note"), null);
+  assert.equal(runtime.zapisAktivituKlienta("client-1", "x".repeat(501)), null);
+  assert.equal(activityCalls.length, 1, "invalid notes must not reach the activity owner");
+  const signedOut = vytvorRuntime({ ...Etalon, ucet: { mam: () => false, kdo: () => ({}) } });
+  assert.equal(signedOut.zapisAktivituKlienta("client-1", "Blocked"), null);
+  assert.equal(activityCalls.length, 1, "signed-out callers must not create Client activity");
+});
+
 
 test("runtime creates a job only for signed-in users and an existing client", async () => {
   const { vytvorRuntime } = await import("./ui/runtime.mjs");

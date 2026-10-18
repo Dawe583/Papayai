@@ -179,7 +179,7 @@ function DetailSection({ title, children }) {
   );
 }
 
-function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, onNewJobForClient, onPromiseForClient, onOpenJob, headingRef }) {
+function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, onLogActivity, onNewJobForClient, onPromiseForClient, onOpenJob, headingRef }) {
   const fields = client ? [
     ["Primary contact", client.contact],
     ["Email", client.email],
@@ -195,6 +195,19 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
   const [editOpen, setEditOpen] = useState(false);
   const [editDraft, setEditDraft] = useState(null);
   const [editError, setEditError] = useState("");
+  const [activityNote, setActivityNote] = useState("");
+  const [activityError, setActivityError] = useState("");
+
+  function logActivity(event) {
+    event.preventDefault();
+    if (!client || typeof onLogActivity !== "function" || !onLogActivity(client.id, activityNote)) {
+      setActivityError("The activity note was not saved. Check the note and try again.");
+      return;
+    }
+    setActivityNote("");
+    setActivityError("");
+  }
+
 
   function openEdit() {
     if (!client) return;
@@ -340,6 +353,22 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
             </DetailSection>
           </VuiBox>
           <DetailSection title="Activity">
+            <form onSubmit={logActivity}>
+              <VuiBox display="grid" gap={1} mb={2}>
+                <TextField
+                  fullWidth
+                  required
+                  label="Activity note"
+                  value={activityNote}
+                  onChange={event => setActivityNote(event.target.value)}
+                  inputProps={{ maxLength: 500 }}
+                />
+                {activityError && <VuiTypography variant="caption" color="error" role="alert">{activityError}</VuiTypography>}
+                <Button type="submit" variant="contained" disabled={!activityNote.trim()} sx={{ minHeight: 44, justifySelf: "start" }}>
+                  Log activity
+                </Button>
+              </VuiBox>
+            </form>
             {client.timeline.length
               ? <VuiBox role="list" display="grid" gap={1.5}>
                 {client.timeline.map((event, index) => (
@@ -404,7 +433,7 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
   );
 }
 
-export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onUpdateClient, onNewJobForClient, onPromiseForClient, onOpenJob }) {
+export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onUpdateClient, onLogActivity, onNewJobForClient, onPromiseForClient, onOpenJob }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -470,7 +499,7 @@ export default function ClientsWorkspace({ clients, selectedClientId, clientDeta
   }
 
   if (selectedClientId) {
-    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onUpdateClient={onUpdateClient} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} onOpenJob={onOpenJob} headingRef={detailHeadingRef} />;
+    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onUpdateClient={onUpdateClient} onLogActivity={onLogActivity} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} onOpenJob={onOpenJob} headingRef={detailHeadingRef} />;
   }
 
   return (
