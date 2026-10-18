@@ -1134,6 +1134,7 @@ export function vytvorRuntime(Etalon) {
     assignJobOwner,
     moveJobToPhase,
     schedulePipelineFollowup: pipeline.scheduleFollowup,
+    recordPipelineOutcome: pipeline.recordOutcome,
     odber,
     spust,
     nastavFiltrZakazek,

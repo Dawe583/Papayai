@@ -182,7 +182,68 @@ function StagesTable({ columns }) {
 }
 
 
-function FollowupRow({ row, onScheduleFollowup }) {
+function OutcomeActions({ row, onRecordOutcome }) {
+  const [reason, setReason] = useState("");
+  const [message, setMessage] = useState("");
+
+  function record(won) {
+    const text = won ? "" : reason.trim().slice(0, 200);
+    if (!won && !text) {
+      setMessage("Write a reason before recording a rejection.");
+      return;
+    }
+    const result = typeof onRecordOutcome === "function" ? onRecordOutcome(row.id, won, text) : false;
+    setMessage(result === true ? "Outcome recorded." : "The proposal outcome could not be recorded.");
+  }
+
+  return (
+    <VuiBox display="grid" gap={1} minWidth={220}>
+      <VuiBox
+        component="input"
+        type="text"
+        maxLength={200}
+        aria-label={`Reason for rejecting ${row.title}`}
+        placeholder="Reason for rejection"
+        value={reason}
+        onChange={event => { setReason(event.target.value); setMessage(""); }}
+        sx={theme => ({
+          minHeight: 44,
+          px: 1,
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: 1,
+          color: primaryText(theme),
+          backgroundColor: isLightTheme(theme) ? theme.palette.grey[100] : "rgba(255,255,255,0.08)",
+          WebkitTextFillColor: primaryText(theme),
+          font: "inherit"
+        })}
+      />
+      <VuiBox display="flex" flexWrap="wrap" gap={1}>
+        <Button
+          type="button"
+          variant="outlined"
+          aria-label={`Record rejection for ${row.title}`}
+          onClick={() => record(false)}
+          sx={theme => ({ minHeight: 44, color: actionColor(theme), borderColor: actionColor(theme) })}
+        >
+          Mark lost
+        </Button>
+        <Button
+          type="button"
+          variant="outlined"
+          aria-label={`Record win for ${row.title}`}
+          onClick={() => record(true)}
+          sx={theme => ({ minHeight: 44, color: actionColor(theme), borderColor: actionColor(theme) })}
+        >
+          Mark won
+        </Button>
+      </VuiBox>
+      {message && <Alert severity={message === "Outcome recorded." ? "success" : "error"} role={message === "Outcome recorded." ? "status" : "alert"}>{message}</Alert>}
+    </VuiBox>
+  );
+}
+
+function FollowupRow({ row, onScheduleFollowup, onRecordOutcome }) {
   const [date, setDate] = useState(row.dueDate);
   const [message, setMessage] = useState("");
 
@@ -241,26 +302,28 @@ function FollowupRow({ row, onScheduleFollowup }) {
           {message && <Alert severity={message === "Follow-up saved." ? "success" : "error"} role="status">{message}</Alert>}
         </VuiBox>
       </DataCell>
+      <DataCell><OutcomeActions row={row} onRecordOutcome={onRecordOutcome} /></DataCell>
     </TableRow>
   );
 }
 
-function FollowupTable({ rows, onScheduleFollowup }) {
+function FollowupTable({ rows, onScheduleFollowup, onRecordOutcome }) {
   return (
     <TableCard title="Proposal follow-ups">
       {rows.length ? (
         <TableContainer component={VuiBox} role="region" aria-label="Proposal follow-ups" tabIndex={0} sx={{ overflowX: "auto" }}>
-          <Table aria-label="Proposal follow-ups" size="small" sx={{ minWidth: { xs: 760, md: 0 } }}>
+          <Table aria-label="Proposal follow-ups" size="small" sx={{ minWidth: { xs: 1080, md: 0 } }}>
             <TableHead>
               <TableRow>
                 <HeaderCell>Proposal</HeaderCell>
                 <HeaderCell>Client</HeaderCell>
                 <HeaderCell>Status</HeaderCell>
                 <HeaderCell>Next contact</HeaderCell>
+                <HeaderCell>Outcome</HeaderCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {rows.map(row => <FollowupRow key={row.id} row={row} onScheduleFollowup={onScheduleFollowup} />)}
+              {rows.map(row => <FollowupRow key={row.id} row={row} onScheduleFollowup={onScheduleFollowup} onRecordOutcome={onRecordOutcome} />)}
             </TableBody>
           </Table>
         </TableContainer>
@@ -271,7 +334,7 @@ function FollowupTable({ rows, onScheduleFollowup }) {
   );
 }
 
-export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavigate, onScheduleFollowup }) {
+export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavigate, onScheduleFollowup, onRecordOutcome }) {
   const [scope, setScope] = useState("all");
   if (model?.state !== "ready") {
     return <Alert severity={model?.state === "error" ? "error" : "info"} role="status">{model?.message || "Pipeline data is unavailable."}</Alert>;
@@ -327,7 +390,7 @@ export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavig
           <StagesTable columns={columns} />
         </TableContainer>
       </TableCard>
-      <FollowupTable rows={followups} onScheduleFollowup={onScheduleFollowup} />
+      <FollowupTable rows={followups} onScheduleFollowup={onScheduleFollowup} onRecordOutcome={onRecordOutcome} />
     </VuiBox>
   );
 }

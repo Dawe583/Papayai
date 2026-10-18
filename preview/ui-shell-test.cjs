@@ -1387,6 +1387,15 @@ ${build.stderr}`);
   await proposalFollowup.getByRole("button", { name: "Save follow-up for Proposal for Orchard Studio", exact: true }).click();
   await signedInPage.waitForFunction(() => window.Etalon.data.db.nabidky
     .find(proposal => proposal.id === "vision-pipeline-followup")?.followup === "2026-11-01");
+  await proposalFollowup.getByLabel("Reason for rejecting Proposal for Orchard Studio").fill("Budget paused");
+  await proposalFollowup.getByRole("button", { name: "Record rejection for Proposal for Orchard Studio", exact: true }).click();
+  await signedInPage.waitForFunction(() => {
+    const proposal = window.Etalon.data.db.nabidky.find(item => item.id === "vision-pipeline-followup");
+    return proposal?.stav === "odmítnutá" && proposal.odpoved === window.Etalon.data.den(window.Etalon.data.dnes())
+      && proposal.duvod === "Budget paused" && proposal.followup === "";
+  });
+  assert.equal(await proposalFollowup.count(), 0,
+    "recording a proposal outcome removes it from the unanswered follow-up queue");
   assert.equal(await pipelineJobsTable.getByRole("row", { name: /Fixture job/ }).count(), 1);
   assert.equal(await pipelineStagesTable.getByRole("row", { name: /Call/ }).count(), 1);
   assert.equal(await pipelineRoute.getAttribute("data-route-status"), "partial");

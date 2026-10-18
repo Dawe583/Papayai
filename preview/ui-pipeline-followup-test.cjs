@@ -31,8 +31,8 @@ function createPipelineFixture(signedIn = true) {
   };
   data.zmen = change => {
     const changed = change(data.db);
-    if (changed === true) followupCalls.push([proposal.id, proposal.followup]);
-    return changed === true;
+    if (changed) followupCalls.push([proposal.id, proposal.followup]);
+    return changed;
   };
   const Etalon = { data, ucet: { mam: () => signedIn } };
   return { Etalon, proposal, followupCalls };
@@ -62,6 +62,7 @@ const model = {
 };
 const rootNode = createRoot(document.getElementById("root"));
 window.__followupCalls = [];
+window.__outcomeCalls = [];
 window.__renderPipeline = (nextModel = model) => rootNode.render(
   <ThemeProvider theme={visionTheme(window.__testThemeMode)}>
     <VisionUIControllerProvider>
@@ -71,11 +72,16 @@ window.__renderPipeline = (nextModel = model) => rootNode.render(
           window.__followupCalls.push([id, date]);
           return true;
         }}
+        onRecordOutcome={(id, won, reason) => {
+          window.__outcomeCalls.push([id, won, reason]);
+          return won || Boolean(reason.trim());
+        }}
       />
     </VisionUIControllerProvider>
   </ThemeProvider>
 );
 window.__renderPipeline();
+
 `;
 
 async function renderHarness(t, themeMode = "dark") {
@@ -146,6 +152,55 @@ test("Pipeline runtime projects sent proposals and writes follow-up dates throug
   assert.equal(vytvorPipelineRuntime(signedOut.Etalon).scheduleFollowup("proposal-1", "2026-10-24"), false);
   assert.equal(signedOut.followupCalls.length, 0, "signed-out callers must not mutate proposals");
 });
+test("Pipeline records proposal outcomes through the canonical data writer", async () => {
+  const { vytvorPipelineRuntime } = await import("./ui/pipeline-runtime.mjs");
+  const fixture = createPipelineFixture();
+  const runtime = vytvorPipelineRuntime(fixture.Etalon);
+
+  assert.equal(runtime.recordOutcome("proposal-1", false, "  "), false, "a rejection requires a reason");
+  assert.equal(runtime.recordOutcome("proposal-1", "won", ""), false, "the outcome must be explicit");
+  assert.equal(fixture.followupCalls.length, 0, "invalid outcomes must not reach the writer");
+  const longReason = `  ${"x".repeat(205)}  `;
+  assert.equal(runtime.recordOutcome("proposal-1", false, longReason), true);
+  assert.equal(fixture.proposal.stav, "odmítnutá");
+  assert.equal(fixture.proposal.odpoved, "2026-10-14");
+  assert.equal(fixture.proposal.duvod, "x".repeat(200));
+  assert.equal(fixture.proposal.followup, "");
+  assert.equal(fixture.followupCalls.length, 1);
+
+  const accepted = createPipelineFixture();
+  assert.equal(vytvorPipelineRuntime(accepted.Etalon).recordOutcome("proposal-1", true, ""), true);
+  assert.equal(accepted.proposal.stav, "přijatá");
+  assert.equal(accepted.proposal.odpoved, "2026-10-14");
+  assert.equal(accepted.proposal.duvod, "");
+  assert.equal(accepted.proposal.followup, "");
+
+  const signedOut = createPipelineFixture(false);
+  assert.equal(vytvorPipelineRuntime(signedOut.Etalon).recordOutcome("proposal-1", true, ""), false);
+  assert.equal(signedOut.proposal.stav, "odeslaná");
+  assert.equal(signedOut.followupCalls.length, 0);
+
+  const alreadyAnswered = createPipelineFixture();
+  alreadyAnswered.proposal.odpoved = "2026-10-13";
+  assert.equal(vytvorPipelineRuntime(alreadyAnswered.Etalon).recordOutcome("proposal-1", true, ""), false);
+  assert.equal(alreadyAnswered.proposal.stav, "odeslaná");
+});
+
+test("Pipeline outcome controls require a rejection reason and expose both decisions", async t => {
+  const { page } = await renderHarness(t);
+  const row = page.locator('[data-proposal-followup="proposal-1"]');
+  const reason = row.getByLabel("Reason for rejecting Proposal for Orchard Studio");
+  await reason.fill("  ");
+  await row.getByRole("button", { name: "Record rejection for Proposal for Orchard Studio", exact: true }).click();
+  await row.getByRole("alert").getByText("Write a reason before recording a rejection.", { exact: true }).waitFor();
+  await reason.fill("Budget deferred");
+  await row.getByRole("button", { name: "Record rejection for Proposal for Orchard Studio", exact: true }).click();
+  await row.getByRole("button", { name: "Record win for Proposal for Orchard Studio", exact: true }).click();
+  assert.deepEqual(await page.evaluate(() => window.__outcomeCalls), [
+    ["proposal-1", false, "Budget deferred"],
+    ["proposal-1", true, ""]
+  ]);
+});
 
 test("Pipeline follow-up table saves an explicit date and remains usable on a phone", async t => {
   const { page, pageErrors } = await renderHarness(t);
@@ -181,6 +236,8 @@ test("Pipeline tables use a legible Vision surface in light appearance", async t
     const title = card.querySelector("h2");
     const client = card.querySelector('[data-proposal-followup="proposal-1"] td:nth-child(2) p');
     const date = card.querySelector('input[type="date"]');
+    const rejectionReason = card.querySelector('input[aria-label^="Reason for rejecting"]');
+    const rejectionAction = card.querySelector('[aria-label^="Record rejection"]');
     const saveAction = card.querySelector('[aria-label^="Save follow-up"]');
     const proposalAction = document.querySelector('[aria-label="Open proposals"]');
     return {
@@ -190,6 +247,9 @@ test("Pipeline tables use a legible Vision surface in light appearance", async t
       client: getComputedStyle(client).color,
       date: getComputedStyle(date).color,
       dateFill: getComputedStyle(date).backgroundColor,
+      rejectionReason: getComputedStyle(rejectionReason).color,
+      rejectionFill: getComputedStyle(rejectionReason).backgroundColor,
+      rejectionAction: getComputedStyle(rejectionAction).color,
       saveAction: getComputedStyle(saveAction).color,
       proposalAction: getComputedStyle(proposalAction).color
     };
@@ -201,6 +261,9 @@ test("Pipeline tables use a legible Vision surface in light appearance", async t
     client: "rgb(31, 41, 55)",
     date: "rgb(31, 41, 55)",
     dateFill: "rgb(237, 242, 247)",
+    rejectionReason: "rgb(31, 41, 55)",
+    rejectionFill: "rgb(237, 242, 247)",
+    rejectionAction: "rgb(67, 24, 255)",
     saveAction: "rgb(67, 24, 255)",
     proposalAction: "rgb(67, 24, 255)"
   });

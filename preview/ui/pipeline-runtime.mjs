@@ -77,6 +77,29 @@ export function vytvorPipelineRuntime(Etalon) {
   }
 
 
+
+  function recordOutcome(id, won, reason) {
+    if (!signedIn() || !ready() || typeof id !== "string" || !id ||
+        typeof won !== "boolean" || typeof D?.den !== "function" ||
+        typeof D?.dnes !== "function" || typeof D?.zmen !== "function" ||
+        !Array.isArray(D?.db?.nabidky)) return false;
+    const text = String(reason || "").trim().slice(0, 200);
+    if (!won && !text) return false;
+    try {
+      return D.zmen(db => {
+        const proposal = db.nabidky.find(item => item?.id === id);
+        if (!proposal || proposal.stav !== "odeslaná" || proposal.odpoved) return false;
+        proposal.stav = won ? "přijatá" : "odmítnutá";
+        proposal.odpoved = D.den(D.dnes());
+        proposal.duvod = text;
+        proposal.followup = "";
+        return id;
+      }) === id;
+    } catch {
+      return false;
+    }
+  }
+
   function ctiPipeline() {
     if (!signedIn()) return Object.freeze({ state: "unavailable", message: "Sign in to see your sales pipeline." });
     if (!ready()) return Object.freeze({ state: "loading", message: "Papayai is loading the sales pipeline." });
@@ -146,5 +169,5 @@ export function vytvorPipelineRuntime(Etalon) {
     }
   }
 
-  return Object.freeze({ ctiPipeline, moveJob, scheduleFollowup });
+  return Object.freeze({ ctiPipeline, moveJob, scheduleFollowup, recordOutcome });
 }
