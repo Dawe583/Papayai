@@ -77,4 +77,53 @@ window.Etalon = window.Etalon || {};
   klientiPlus.osa = osaKlienta;
   klientiPlus.historie = function (id) { return osaKlienta(id).slice(0, 20); };
   E.klientiPlus = klientiPlus;
+  var CRM_ZDROJE = ["referral", "web", "portal"];
+
+  function crmZdroje() {
+    var D = E.data;
+    var out = {};
+    CRM_ZDROJE.forEach(function (source) { out[source] = 0; });
+    var jobs = D && D.db && Array.isArray(D.db.zakazky) ? D.db.zakazky : [];
+    jobs.forEach(function (job) {
+      if (job && Object.prototype.hasOwnProperty.call(out, job.zdroj)) out[job.zdroj]++;
+    });
+    return out;
+  }
+
+  function crmNastavZdroj(id, source, referrer, commissionPercent) {
+    if (source && CRM_ZDROJE.indexOf(source) < 0) return null;
+    var D = E.data;
+    var percent = Math.round(Number(commissionPercent));
+    if (!isFinite(percent) || percent < 0) percent = 0;
+    if (!D || typeof D.zmen !== "function") return null;
+    D.zmen(function (db) {
+      db.zakazky.forEach(function (job) {
+        if (!job || job.id !== id) return;
+        job.zdroj = source || "";
+        job.doporucitel = String(referrer || "").slice(0, 80);
+        job.provize = percent;
+      });
+    });
+    return id;
+  }
+
+  function crmProvize() {
+    var D = E.data;
+    var totals = {};
+    var jobs = D && D.db && Array.isArray(D.db.zakazky) ? D.db.zakazky : [];
+    jobs.forEach(function (job) {
+      if (!job || !job.doporucitel || !(Number(job.provize) > 0) || job.faze < 5) return;
+      var amount = Math.round((Number(job.cena) || 0) * Number(job.provize) / 100);
+      totals[job.doporucitel] = (totals[job.doporucitel] || 0) + amount;
+    });
+    return Object.keys(totals).map(function (referrer) {
+      return { doporucitel: referrer, castka: totals[referrer] };
+    }).sort(function (a, b) { return b.castka - a.castka; });
+  }
+
+  var crm = E.crm || {};
+  crm.zdroje = function () { return CRM_ZDROJE.slice(); };
+  crm.nastavZdroj = crmNastavZdroj;
+  crm.provize = crmProvize;
+  E.crm = crm;
 })();

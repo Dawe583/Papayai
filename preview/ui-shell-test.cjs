@@ -1371,6 +1371,27 @@ ${build.stderr}`);
   await leadSources.getByText("Referral · 1", { exact: true }).waitFor();
   await leadSources.getByText("Web · 1", { exact: true }).waitFor();
   await leadSources.getByText("Portal · 1", { exact: true }).waitFor();
+  await leadSources.getByRole("button", { name: "Edit lead attribution", exact: true }).click();
+  const attributionForm = pipelineWorkspace.getByRole("form", { name: "Edit lead attribution" });
+  await attributionForm.getByRole("combobox", { name: "Job", exact: true }).click();
+  const sourceJobOptions = await signedInPage.getByRole("option").allTextContents();
+  assert.ok(sourceJobOptions.some(label => label.includes("Fixture care job")),
+    `Lead-source jobs were not rendered: ${JSON.stringify(sourceJobOptions)}`);
+  await signedInPage.getByRole("option", { name: /Fixture care job/ }).click();
+  await attributionForm.getByRole("combobox", { name: "Lead source", exact: true }).click();
+  await signedInPage.getByRole("option", { name: "Referral", exact: true }).click();
+  await attributionForm.getByRole("textbox", { name: "Referrer", exact: true }).fill("Pipeline Partner");
+  await attributionForm.getByRole("spinbutton", { name: "Commission percent", exact: true }).fill("15");
+  await attributionForm.getByRole("button", { name: "Save lead attribution", exact: true }).click();
+  await attributionForm.getByRole("status").getByText("Lead attribution saved.", { exact: true }).waitFor();
+  await leadSources.getByText("Referral · 2", { exact: true }).waitFor();
+  await leadSources.getByText("Web · 0", { exact: true }).waitFor();
+  await pipelineCommission.getByText("Pipeline Partner", { exact: true }).waitFor();
+  await pipelineCommission.getByText("1,800 CZK", { exact: true }).waitFor();
+  await signedInPage.waitForFunction(() => {
+    const job = window.Etalon.data.db.zakazky.find(row => row.id === "vision-fixture-care-job");
+    return job?.zdroj === "referral" && job.doporucitel === "Pipeline Partner" && job.provize === 15;
+  });
   await signedInPage.setViewportSize({ width: 390, height: 844 });
   const pipelinePhoneLayout = await pipelineWorkspace.evaluate(workspace => ({
     pageWidth: document.documentElement.scrollWidth,

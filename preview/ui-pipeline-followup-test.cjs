@@ -34,8 +34,18 @@ function createPipelineFixture(signedIn = true) {
     if (changed) followupCalls.push([proposal.id, proposal.followup]);
     return changed;
   };
-  const Etalon = { data, ucet: { mam: () => signedIn } };
-  return { Etalon, proposal, followupCalls };
+  const sourceCalls = [];
+  const Etalon = {
+    data, ucet: { mam: () => signedIn },
+    crm: {
+      zdroje: () => ["referral", "web", "portal"],
+      nastavZdroj: (...fields) => {
+        sourceCalls.push(fields);
+        return fields[0];
+      }
+    }
+  };
+  return { Etalon, proposal, followupCalls, sourceCalls };
 }
 
 const harness = `
@@ -75,6 +85,15 @@ const model = {
   commissions: [{ referrer: "Bee", amount: 2500 }, { referrer: "Ada", amount: 2000 }],
   commissionTotal: 4500,
   sourceCounts: { referral: 1, web: 2, portal: 0 },
+  sourceJobs: [{
+    id: "job-1", title: "Kitchen update", clientName: "Orchard Studio",
+    phase: 3, source: "referral", referrer: "Partner", commissionPercent: 5
+  }],
+  sourceOptions: [
+    { value: "referral", label: "Referral" },
+    { value: "web", label: "Web" },
+    { value: "portal", label: "Portal" }
+  ],
 };
 const rootNode = createRoot(document.getElementById("root"));
 window.__followupCalls = [];
@@ -98,11 +117,16 @@ window.__renderPipeline = (nextModel = model) => rootNode.render(
           window.__proposalCalls.push(fields);
           return "proposal-created";
         }}
+        onSetLeadSource={(...fields) => {
+          window.__leadSourceCalls.push(fields);
+          return true;
+        }}
         onNavigate={route => window.__navigationCalls.push(route)}
       />
     </VisionUIControllerProvider>
   </ThemeProvider>
 );
+window.__leadSourceCalls = [];
 window.__renderPipeline();
 
 `;
@@ -299,6 +323,35 @@ test("Pipeline counts only canonical lead sources across all job phases", async 
   const empty = vytvorPipelineRuntime(createPipelineFixture().Etalon).ctiPipeline();
   assert.deepEqual(empty.sourceCounts, { referral: 0, web: 0, portal: 0 });
 });
+test("Pipeline projects existing job attribution for editing", async () => {
+  const { vytvorPipelineRuntime } = await import("./ui/pipeline-runtime.mjs");
+  const fixture = createPipelineFixture();
+  fixture.Etalon.data.db.zakazky.push({
+    id: "archived-job", faze: 7, nazev: "Archived project", klient: "client-1",
+    zdroj: "referral", doporucitel: "Partner", provize: "7"
+  });
+  const model = vytvorPipelineRuntime(fixture.Etalon).ctiPipeline();
+  assert.deepEqual(model.sourceJobs, [{
+    id: "archived-job", title: "Archived project", clientName: "Orchard Studio",
+    phase: 7, source: "referral", referrer: "Partner", commissionPercent: 7
+  }]);
+  assert.equal(Object.isFrozen(model.sourceJobs), true);
+  assert.equal(Object.isFrozen(model.sourceJobs[0]), true);
+});
+test("Pipeline refuses lead-source edits for unknown jobs and source values", async () => {
+  const { vytvorPipelineRuntime } = await import("./ui/pipeline-runtime.mjs");
+  const fixture = createPipelineFixture();
+  fixture.Etalon.data.db.zakazky.push({ id: "job-1", faze: 2, zdroj: "web" });
+  const runtime = vytvorPipelineRuntime(fixture.Etalon);
+  assert.equal(runtime.setLeadSource("missing-job", "web", "", 0), false);
+  assert.equal(runtime.setLeadSource("job-1", "inbound", "", 0), false);
+  assert.deepEqual(fixture.sourceCalls, [], "refused edits must not reach the CRM owner");
+
+  const signedOut = createPipelineFixture(false);
+  signedOut.Etalon.data.db.zakazky.push({ id: "job-1", faze: 2, zdroj: "web" });
+  assert.equal(vytvorPipelineRuntime(signedOut.Etalon).setLeadSource("job-1", "referral", "Partner", 5), false);
+  assert.deepEqual(signedOut.sourceCalls, []);
+});
 
 
 
@@ -352,6 +405,20 @@ test("Pipeline shows canonical lead-source counts including zeroes", async t => 
     followups: []
   }));
   await sources.getByText("Referral · 0", { exact: true }).waitFor();
+});
+test("Pipeline updates selected job lead-source attribution", async t => {
+  const { page } = await renderHarness(t);
+  await page.getByRole("button", { name: "Edit lead attribution", exact: true }).click({ timeout: 1500 });
+  const form = page.getByRole("form", { name: "Edit lead attribution" });
+  await form.getByRole("combobox", { name: "Job", exact: true }).click();
+  await page.getByRole("option", { name: "Kitchen update · Orchard Studio · Phase 3", exact: true }).click();
+  await form.getByRole("combobox", { name: "Lead source", exact: true }).click();
+  await page.getByRole("option", { name: "Portal", exact: true }).click();
+  await form.getByRole("textbox", { name: "Referrer", exact: true }).fill("North");
+  await form.getByRole("spinbutton", { name: "Commission percent", exact: true }).fill("8");
+  await form.getByRole("button", { name: "Save lead attribution", exact: true }).click();
+  await form.getByRole("status").getByText("Lead attribution saved.", { exact: true }).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.__leadSourceCalls), [["job-1", "portal", "North", 8]]);
 });
 
 test("Pipeline outcome controls require a rejection reason and expose both decisions", async t => {

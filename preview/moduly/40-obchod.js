@@ -3778,53 +3778,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
              duvody: serazene.slice(0, 5) };
   }
 
-  // Zdroj zakazky. Referral, web a portal, zbytek je rucni zapis.
-  // Provize patri doporuciteli a pocita se z ceny pri vyhre.
-  var CRM_ZDROJE = ['referral', 'web', 'portal'];
 
-  /** Pocet zakazek po zdrojich, jeden pruchod zakazkami; zdroj mimo
-      vycet se nepocita nikam, protoze bok Source ma tri radky a
-      ctvrty "jinak" by byl cislo bez otazky. */
-  function crmZdroje() {
-    var out = {};
-    CRM_ZDROJE.forEach(function (z) { out[z] = 0; });
-    D.db.zakazky.forEach(function (z) {
-      if (z && out[z.zdroj] !== undefined) out[z.zdroj]++;
-    });
-    return out;
-  }
-
-  function crmNastavZdroj(id, zdroj, doporucitel, provize) {
-    if (zdroj && CRM_ZDROJE.indexOf(zdroj) < 0) return null;
-    var pc = Math.round(Number(provize));
-    if (!isFinite(pc) || pc < 0) pc = 0;
-    D.zmen(function (d) {
-      d.zakazky.forEach(function (z) {
-        if (!z || z.id !== id) return;
-        z.zdroj = zdroj || '';
-        z.doporucitel = String(doporucitel || '').slice(0, 80);
-        z.provize = pc;
-      });
-    });
-    return id;
-  }
-
-  /** Provize k vyplaceni: soucet procent z cen vyhernych zakazek
-      s doporucitelem, po doporucitelich. */
-  function crmProvize() {
-    var mapa = {};
-    D.db.zakazky.forEach(function (z) {
-      if (!z || !z.doporucitel || !(Number(z.provize) > 0)) return;
-      if (z.faze < 5) return;
-      var castka = Math.round((Number(z.cena) || 0) * Number(z.provize) / 100);
-      mapa[z.doporucitel] = (mapa[z.doporucitel] || 0) + castka;
-    });
-    return Object.keys(mapa).map(function (k) {
-      return { doporucitel: k, castka: mapa[k] };
-    }).sort(function (a, b) { return b.castka - a.castka; });
-  }
-
-  window.Etalon.crm = {
+  window.Etalon.crm = Object.assign(window.Etalon.crm || {}, {
     kanban: crmKanban,
     presun: crmPresun,
     aktivity: crmAktivity,
@@ -3837,10 +3792,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     nastavFollowup: crmNastavFollowup,
     ukonciNabidku: crmUkonciNabidku,
     winLoss: crmWinLoss,
-    zdroje: function () { return CRM_ZDROJE.slice(); },
-    nastavZdroj: crmNastavZdroj,
-    provize: crmProvize
-  };
+  });
 
   // ============================================================
   // KLIENTI PLUS, BUSINESS vlna 13
@@ -4220,7 +4172,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // web a portal ze z.zdroj (crmNastavZdroj vys). Hacky vznikly ve
       // fazi 0 misto cisel, ktera nikdo nespocital; nad zkusebnimi daty
       // projdi.js je to 0, 16, 0, protoze vsech 16 zakazek nese web.
-      var zdroje = crmZdroje();
+      var zdroje = window.Etalon.crm.zdroje();
       pis(el, 'crmZdrojReferral', String(zdroje.referral));
       pis(el, 'crmZdrojWeb', String(zdroje.web));
       pis(el, 'crmZdrojPortal', String(zdroje.portal));
@@ -4239,7 +4191,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }
       var pv = p(el, 'crmProvize');
       if (pv) {
-        var pk = crmProvize().map(function (x) {
+        var pk = window.Etalon.crm.provize().map(function (x) {
           return radek(esc(x.doporucitel), '<span class="tab">' + cislo(x.castka) + '</span>');
         }).join('');
         if (pv.dataset.slozeno !== pk) {

@@ -156,6 +156,34 @@ export function vytvorPipelineRuntime(Etalon) {
     }
     return Object.freeze(counts);
   }
+  function sourceOptions() {
+    try {
+      const sources = Etalon?.crm?.zdroje?.();
+      return frozenRows(Array.isArray(sources)
+        ? sources.filter(source => typeof source === "string" && source).map(source => ({
+          value: source,
+          label: `${source[0].toUpperCase()}${source.slice(1)}`
+        }))
+        : []);
+    } catch {
+      return Object.freeze([]);
+    }
+  }
+
+  function sourceJobs() {
+    const jobs = D.db.zakazky
+      .filter(job => typeof job?.id === "string" && job.id)
+      .map(job => ({
+        id: job.id,
+        title: String(job.nazev || "Untitled job"),
+        clientName: String(D.jmenoKlienta(job.klient) || "No client"),
+        phase: Number.isInteger(job.faze) ? job.faze : null,
+        source: typeof job.zdroj === "string" ? job.zdroj : "",
+        referrer: String(job.doporucitel || ""),
+        commissionPercent: Number.isFinite(Number(job.provize)) ? Number(job.provize) : 0
+      }));
+    return frozenRows(jobs);
+  }
 
 
 
@@ -205,6 +233,8 @@ export function vytvorPipelineRuntime(Etalon) {
         }));
       const commissions = commissionSummary();
       const leadSources = sourceCounts();
+      const leadSourceOptions = sourceOptions();
+      const attributionJobs = sourceJobs();
       return Object.freeze({
         state: "ready",
         clients: frozenRows(clients),
@@ -213,6 +243,8 @@ export function vytvorPipelineRuntime(Etalon) {
         followups: followupRows(),
         commissions: commissions.rows,
         sourceCounts: leadSources,
+        sourceOptions: leadSourceOptions,
+        sourceJobs: attributionJobs,
         commissionTotal: commissions.total,
         rows: frozenRows(rows),
         columns: frozenRows(columns),
@@ -242,5 +274,26 @@ export function vytvorPipelineRuntime(Etalon) {
     }
   }
 
-  return Object.freeze({ ctiPipeline, moveJob, scheduleFollowup, recordOutcome });
+  function setLeadSource(id, source, referrer, commissionPercent) {
+    const crm = Etalon?.crm;
+    if (!signedIn() || !ready() || typeof id !== "string" || !id ||
+        typeof source !== "string" || typeof referrer !== "string" ||
+        !Number.isFinite(commissionPercent) || !Array.isArray(D?.db?.zakazky) ||
+        !D.db.zakazky.some(job => job?.id === id) ||
+        typeof crm?.zdroje !== "function" || typeof crm?.nastavZdroj !== "function") return false;
+    let sources;
+    try {
+      sources = crm.zdroje();
+    } catch {
+      return false;
+    }
+    if (!Array.isArray(sources) || (source !== "" && !sources.includes(source))) return false;
+    try {
+      return crm.nastavZdroj(id, source, referrer, commissionPercent) === id;
+    } catch {
+      return false;
+    }
+  }
+
+  return Object.freeze({ ctiPipeline, moveJob, scheduleFollowup, recordOutcome, setLeadSource });
 }

@@ -168,6 +168,7 @@ function AppShell({ snapshot, runtime }) {
           onMoveJobToPhase={runtime.moveJobToPhase}
           onSchedulePipelineFollowup={runtime.schedulePipelineFollowup}
           onRecordPipelineOutcome={runtime.recordPipelineOutcome}
+          onSetPipelineLeadSource={runtime.setPipelineLeadSource}
           onCreateJob={runtime.vytvorZakazku}
           onCreateClient={runtime.vytvorKlienta}
           onProposalFilter={runtime.nastavFiltrNabidek}

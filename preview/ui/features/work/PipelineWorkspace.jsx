@@ -384,21 +384,141 @@ function CommissionSummary({ rows, total }) {
     </VuiBox>
   );
 }
-function LeadSourceSummary({ counts }) {
+function LeadSourceSummary({ counts, jobs, options, onSetLeadSource }) {
+  const [editing, setEditing] = useState(false);
+  const [jobId, setJobId] = useState("");
+  const [source, setSource] = useState("");
+  const [referrer, setReferrer] = useState("");
+  const [commissionText, setCommissionText] = useState("");
+  const [message, setMessage] = useState("");
+  const selectedJob = jobs.find(job => job.id === jobId);
+  const commissionPercent = Number(commissionText);
+  const canSave = Boolean(selectedJob && (source === "" || options.some(option => option.value === source)) &&
+    Number.isFinite(commissionPercent) && commissionPercent >= 0 && typeof onSetLeadSource === "function");
+
+  function selectJob(id) {
+    const job = jobs.find(item => item.id === id);
+    setJobId(id);
+    setSource(job?.source || "");
+    setReferrer(job?.referrer || "");
+    setCommissionText(job ? String(job.commissionPercent) : "");
+    setMessage("");
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    if (!canSave) return;
+    try {
+      setMessage(onSetLeadSource(jobId, source, referrer, commissionPercent)
+        ? "Lead attribution saved."
+        : "Lead attribution could not be saved.");
+    } catch {
+      setMessage("Lead attribution could not be saved.");
+    }
+  }
+
   return (
     <VuiBox component="section" aria-label="Lead sources" mb={2} pb={2} sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
-      <VuiTypography component="h3" variant="button" mb={1} sx={theme => ({ color: primaryText(theme) })}>
-        Lead sources
-      </VuiTypography>
+      <VuiBox display="flex" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1} mb={1}>
+        <VuiTypography component="h3" variant="button" sx={theme => ({ color: primaryText(theme) })}>
+          Lead sources
+        </VuiTypography>
+        <Button
+          type="button"
+          variant="outlined"
+          aria-label={editing ? "Close lead attribution editor" : "Edit lead attribution"}
+          disabled={!jobs.length || !options.length}
+          onClick={() => { setEditing(value => !value); setMessage(""); }}
+          sx={theme => ({ minHeight: 44, color: actionColor(theme), borderColor: actionColor(theme) })}
+        >
+          {editing ? "Close editor" : "Edit attribution"}
+        </Button>
+      </VuiBox>
       <VuiBox component="ul" display="grid" gridTemplateColumns={{ xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" }} gap={1} p={0} m={0} sx={{ listStyle: "none" }}>
-        {LEAD_SOURCES.map(source => (
-          <VuiBox key={source.key} component="li">
+        {LEAD_SOURCES.map(item => (
+          <VuiBox key={item.key} component="li">
             <VuiTypography variant="body2" sx={theme => ({ color: secondaryText(theme), fontVariantNumeric: "tabular-nums" })}>
-              {source.label} · {counts?.[source.key] || 0}
+              {item.label} · {counts?.[item.key] || 0}
             </VuiTypography>
           </VuiBox>
         ))}
       </VuiBox>
+      {editing && (
+        <VuiBox component="form" role="form" aria-label="Edit lead attribution" display="grid" gap={2} mt={2} onSubmit={submit}>
+          {!jobs.length ? (
+            <Alert severity="info" role="status">No jobs are available for lead attribution.</Alert>
+          ) : (
+            <VuiBox display="grid" gridTemplateColumns={{ xs: "1fr", md: "repeat(2, minmax(0, 1fr))" }} gap={2}>
+              <FormControl fullWidth size="small">
+                <VuiTypography component="label" htmlFor="pipeline-source-job" variant="caption" sx={theme => ({ color: secondaryText(theme) })}>Job</VuiTypography>
+                <Select
+                  id="pipeline-source-job"
+                  value={jobId}
+                  inputProps={{ "aria-label": "Job" }}
+                  onChange={event => selectJob(event.target.value)}
+                  sx={theme => ({ minHeight: 44, color: primaryText(theme), "& .MuiOutlinedInput-notchedOutline": { borderColor: theme.palette.divider } })}
+                >
+                  <MenuItem value="" disabled>Select a job</MenuItem>
+                  {jobs.map(job => (
+                    <MenuItem key={job.id} value={job.id}>
+                      {job.title} · {job.clientName}{job.phase === null ? "" : ` · Phase ${job.phase}`}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <FormControl fullWidth size="small">
+                <VuiTypography component="label" htmlFor="pipeline-source-kind" variant="caption" sx={theme => ({ color: secondaryText(theme) })}>Lead source</VuiTypography>
+                <Select
+                  id="pipeline-source-kind"
+                  value={source}
+                  inputProps={{ "aria-label": "Lead source" }}
+                  onChange={event => { setSource(event.target.value); setMessage(""); }}
+                  sx={theme => ({ minHeight: 44, color: primaryText(theme), "& .MuiOutlinedInput-notchedOutline": { borderColor: theme.palette.divider } })}
+                >
+                  <MenuItem value="">Unattributed</MenuItem>
+                  {selectedJob?.source && !options.some(option => option.value === selectedJob.source) &&
+                    <MenuItem value={selectedJob.source} disabled>Unsupported · {selectedJob.source}</MenuItem>}
+                  {options.map(option => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>)}
+                </Select>
+              </FormControl>
+              <VuiBox display="grid" gap={0.5}>
+                <VuiTypography component="label" htmlFor="pipeline-source-referrer" variant="caption" sx={theme => ({ color: secondaryText(theme) })}>Referrer</VuiTypography>
+                <VuiBox
+                  component="input"
+                  id="pipeline-source-referrer"
+                  type="text"
+                  maxLength={80}
+                  aria-label="Referrer"
+                  value={referrer}
+                  onChange={event => { setReferrer(event.target.value); setMessage(""); }}
+                  sx={theme => ({ minHeight: 44, px: 1, border: "1px solid", borderColor: "divider", borderRadius: 1, color: primaryText(theme), backgroundColor: isLightTheme(theme) ? theme.palette.grey[100] : "rgba(255,255,255,0.08)", font: "inherit" })}
+                />
+              </VuiBox>
+              <VuiBox display="grid" gap={0.5}>
+                <VuiTypography component="label" htmlFor="pipeline-source-commission" variant="caption" sx={theme => ({ color: secondaryText(theme) })}>Commission percent</VuiTypography>
+                <VuiBox
+                  component="input"
+                  id="pipeline-source-commission"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputMode="numeric"
+                  aria-label="Commission percent"
+                  value={commissionText}
+                  onChange={event => { setCommissionText(event.target.value); setMessage(""); }}
+                  sx={theme => ({ minHeight: 44, px: 1, border: "1px solid", borderColor: "divider", borderRadius: 1, color: primaryText(theme), backgroundColor: isLightTheme(theme) ? theme.palette.grey[100] : "rgba(255,255,255,0.08)", font: "inherit" })}
+                />
+              </VuiBox>
+            </VuiBox>
+          )}
+          <VuiBox display="flex" alignItems="center" gap={1} flexWrap="wrap">
+            <Button type="submit" variant="contained" disabled={!canSave} sx={{ minHeight: 44 }}>
+              Save lead attribution
+            </Button>
+            {message && <Alert severity={message === "Lead attribution saved." ? "success" : "error"} role={message === "Lead attribution saved." ? "status" : "alert"}>{message}</Alert>}
+          </VuiBox>
+        </VuiBox>
+      )}
     </VuiBox>
   );
 }
@@ -507,7 +627,7 @@ function TemplateProposalForm({ clients, templates, onCreateProposal, onNavigate
   );
 }
 
-function FollowupTable({ rows, summary, clients, templates, commissions, commissionTotal, sourceCounts, onScheduleFollowup, onRecordOutcome, onCreateProposal, onNavigate }) {
+function FollowupTable({ rows, summary, clients, templates, commissions, commissionTotal, sourceCounts, sourceJobs, sourceOptions, onSetLeadSource, onScheduleFollowup, onRecordOutcome, onCreateProposal, onNavigate }) {
   const [templateFormOpen, setTemplateFormOpen] = useState(false);
   return (
     <TableCard
@@ -524,7 +644,7 @@ function FollowupTable({ rows, summary, clients, templates, commissions, commiss
         </Button>
       )}
     >
-      <LeadSourceSummary counts={sourceCounts} />
+      <LeadSourceSummary counts={sourceCounts} jobs={Array.isArray(sourceJobs) ? sourceJobs : []} options={Array.isArray(sourceOptions) ? sourceOptions : []} onSetLeadSource={onSetLeadSource} />
       <OutcomeSummary summary={summary} />
       <CommissionSummary rows={Array.isArray(commissions) ? commissions : []} total={commissionTotal || 0} />
       {templateFormOpen && <TemplateProposalForm clients={clients} templates={templates} onCreateProposal={onCreateProposal} onNavigate={onNavigate} />}
@@ -552,7 +672,7 @@ function FollowupTable({ rows, summary, clients, templates, commissions, commiss
   );
 }
 
-export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavigate, onScheduleFollowup, onRecordOutcome, onCreateProposal }) {
+export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavigate, onScheduleFollowup, onRecordOutcome, onSetLeadSource, onCreateProposal }) {
   const [scope, setScope] = useState("all");
   if (model?.state !== "ready") {
     return <Alert severity={model?.state === "error" ? "error" : "info"} role="status">{model?.message || "Pipeline data is unavailable."}</Alert>;
@@ -615,6 +735,9 @@ export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavig
         templates={Array.isArray(model.proposalTemplates) ? model.proposalTemplates : []}
         commissions={Array.isArray(model.commissions) ? model.commissions : []}
         commissionTotal={model.commissionTotal || 0}
+        sourceJobs={Array.isArray(model.sourceJobs) ? model.sourceJobs : []}
+        sourceOptions={Array.isArray(model.sourceOptions) ? model.sourceOptions : []}
+        onSetLeadSource={onSetLeadSource}
         sourceCounts={model.sourceCounts}
         onScheduleFollowup={onScheduleFollowup}
         onRecordOutcome={onRecordOutcome}
