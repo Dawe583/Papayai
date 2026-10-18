@@ -97,6 +97,51 @@ test("Cash renders an invoice ledger and a separate annual sheet", async t => {
   await page.keyboard.press("Escape");
   await sheet.waitFor({ state: "hidden" });
 
+  const unrecordedYearModel = {
+    ...model,
+    calendarYear: {
+      ...model.calendarYear,
+      turnoverText: "Not recorded",
+      baseText: "Not recorded",
+      vatText: "Not recorded",
+      limitText: "Not recorded",
+      remainingText: "Not recorded"
+    }
+  };
+  await page.evaluate(async nextModel => {
+    window.__renderCash(nextModel);
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }, unrecordedYearModel);
+  assert.equal(await cash.getByText("Not recorded CZK", { exact: true }).count(), 0,
+    "Cash must not attach a currency to calendar-year fields that are not recorded");
+  await cash.getByRole("button", { name: "Open annual sheet" }).click();
+  await sheet.waitFor({ state: "visible" });
+  assert.equal(await sheet.getByText("Not recorded CZK", { exact: true }).count(), 0,
+    "the annual sheet must not attach a currency to calendar-year fields that are not recorded");
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "hidden" });
+  const unknownForecastModel = {
+    ...model,
+    hasBalance: false,
+    annualForecast: forecast.map(month => ({ ...month, balanceText: "Unknown" }))
+  };
+  await page.evaluate(async nextModel => {
+    window.__renderCash(nextModel);
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }, unknownForecastModel);
+  await cash.getByRole("button", { name: "Open annual sheet" }).click();
+  await sheet.waitFor({ state: "visible" });
+  await sheet.getByRole("button", { name: "Forecast balance", exact: true }).click();
+  assert.equal(await sheet.locator("[data-forecast-month]").count(), 12);
+  assert.equal(await sheet.getByText("Unknown CZK", { exact: true }).count(), 0,
+    "an unknown forecast balance must not receive a currency suffix");
+  assert.equal(await sheet.getByText("Unknown", { exact: true }).count(), 12,
+    "an unrecorded forecast must retain the plain Unknown label in each month");
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "hidden" });
+
+
+
   await page.evaluate(() => window.__renderCash(null));
   await page.getByText("Cash data is unavailable.", { exact: true }).waitFor({ timeout: 5000 });
   assert.deepEqual(pageErrors, []);
