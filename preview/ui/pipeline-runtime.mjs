@@ -28,6 +28,55 @@ export function vytvorPipelineRuntime(Etalon) {
     return typeof D?.usazeno !== "function" || Boolean(D.usazeno());
   }
 
+  function validFollowupDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+        typeof D?.zDne !== "function" || typeof D.den !== "function") return false;
+    try {
+      const parsed = D.zDne(value);
+      return parsed instanceof Date && Number.isFinite(parsed.getTime()) && D.den(parsed) === value;
+    } catch {
+      return false;
+    }
+  }
+
+  function followupRows() {
+    const proposals = Array.isArray(D?.db?.nabidky) ? D.db.nabidky : [];
+    if (typeof D?.dnes !== "function" || typeof D?.den !== "function" || typeof D?.zDne !== "function") {
+      return Object.freeze([]);
+    }
+    const today = D.den(D.dnes());
+    const priority = { Overdue: 0, Today: 1, Unscheduled: 2, Upcoming: 3 };
+    const rows = proposals.filter(proposal => proposal?.id && proposal.stav === "odeslaná" && !proposal.odpoved)
+      .map(proposal => {
+        const clientName = String(D.jmenoKlienta(proposal.klient) || "No client");
+        const manualDate = validFollowupDate(proposal.followup);
+        const sentDate = validFollowupDate(proposal.odeslano) ? D.zDne(proposal.odeslano) : null;
+        if (sentDate) sentDate.setDate(sentDate.getDate() + 7);
+        const dueDate = manualDate ? proposal.followup : sentDate ? D.den(sentDate) : "";
+        const status = !dueDate ? "Unscheduled" : dueDate < today ? "Overdue" : dueDate === today ? "Today" : "Upcoming";
+        return { id: String(proposal.id), title: `Proposal for ${clientName}`, clientName, dueDate, status, manualDate };
+      })
+      .sort((a, b) => priority[a.status] - priority[b.status] || a.dueDate.localeCompare(b.dueDate) || a.id.localeCompare(b.id));
+    return frozenRows(rows);
+  }
+
+  function scheduleFollowup(id, date) {
+    if (!signedIn() || !ready() || typeof id !== "string" || !id ||
+        typeof date !== "string" || (date !== "" && !validFollowupDate(date)) ||
+        typeof D?.zmen !== "function" || !Array.isArray(D?.db?.nabidky)) return false;
+    try {
+      return D.zmen(db => {
+        const proposal = db.nabidky.find(item => item?.id === id);
+        if (!proposal || proposal.stav !== "odeslaná" || proposal.odpoved) return false;
+        proposal.followup = date;
+        return true;
+      }) === true;
+    } catch {
+      return false;
+    }
+  }
+
+
   function ctiPipeline() {
     if (!signedIn()) return Object.freeze({ state: "unavailable", message: "Sign in to see your sales pipeline." });
     if (!ready()) return Object.freeze({ state: "loading", message: "Papayai is loading the sales pipeline." });
@@ -68,6 +117,7 @@ export function vytvorPipelineRuntime(Etalon) {
       });
       return Object.freeze({
         state: "ready",
+        followups: followupRows(),
         rows: frozenRows(rows),
         columns: frozenRows(columns),
         metrics: Object.freeze({
@@ -96,5 +146,5 @@ export function vytvorPipelineRuntime(Etalon) {
     }
   }
 
-  return Object.freeze({ ctiPipeline, moveJob });
+  return Object.freeze({ ctiPipeline, moveJob, scheduleFollowup });
 }

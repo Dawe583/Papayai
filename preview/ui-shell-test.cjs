@@ -1343,10 +1343,27 @@ ${build.stderr}`);
   const changedPeriodLabel = await signedInPage.waitForFunction(() => window.PapayaiRuntime.cti().report.period.key === "mesic"
     ? window.PapayaiRuntime.cti().report.period.label : null);
   await reportWorkspace.getByRole("heading", { name: await changedPeriodLabel.jsonValue(), exact: true }).waitFor();
+  await signedInPage.evaluate(() => {
+    const D = window.Etalon.data;
+    D.zmen(db => db.nabidky.push({
+      id: "vision-pipeline-followup",
+      klient: "vision-directory-orchard",
+      zakazka: null,
+      cena: 8000,
+      stav: "odeslaná",
+      odeslano: D.den(D.dnes()),
+      odpoved: null,
+      duvod: "",
+      polozky: [],
+      kdo: D.ja(),
+      followup: ""
+    }));
+  });
   await signedInNavigation.getByRole("button", { name: "Pipeline", exact: true }).click();
   const pipelineRoute = signedInPage.locator('section[data-route-id="pipeline"]');
   const pipelineWorkspace = signedInPage.getByRole("region", { name: "Pipeline workspace" });
   await pipelineWorkspace.waitFor();
+  await pipelineWorkspace.getByText("Proposal for Orchard Studio", { exact: true }).waitFor();
   await signedInPage.setViewportSize({ width: 390, height: 844 });
   const pipelinePhoneLayout = await pipelineWorkspace.evaluate(workspace => ({
     pageWidth: document.documentElement.scrollWidth,
@@ -1356,13 +1373,20 @@ ${build.stderr}`);
   }));
   assert.equal(pipelinePhoneLayout.pageWidth, pipelinePhoneLayout.viewportWidth,
     "Pipeline tables must not widen the phone page");
-  assert.deepEqual(pipelinePhoneLayout.tableOverflow, [true, true],
-    "each narrow Pipeline table must scroll inside its own table region");
+  assert.deepEqual(pipelinePhoneLayout.tableOverflow, [true, true, true],
+    "each narrow Pipeline table must scroll inside its own region");
   await signedInPage.setViewportSize({ width: 1440, height: 900 });
-  assert.equal(await pipelineWorkspace.getByRole("table").count(), 2,
-    "Pipeline must follow the pinned Tables page's two-table composition");
+  assert.equal(await pipelineWorkspace.getByRole("table").count(), 3,
+    "Pipeline must retain two Vision summary tables and add the proposal follow-up table");
   const pipelineJobsTable = pipelineWorkspace.getByRole("table", { name: "Open pipeline jobs" });
   const pipelineStagesTable = pipelineWorkspace.getByRole("table", { name: "Pipeline by stage" });
+  const proposalFollowupsTable = pipelineWorkspace.getByRole("table", { name: "Proposal follow-ups" });
+  const proposalFollowup = proposalFollowupsTable.locator('[data-proposal-followup="vision-pipeline-followup"]');
+  assert.equal(await proposalFollowup.getByText("Proposal for Orchard Studio", { exact: true }).count(), 1);
+  await proposalFollowup.getByLabel("Next contact date for Proposal for Orchard Studio").fill("2026-11-01");
+  await proposalFollowup.getByRole("button", { name: "Save follow-up for Proposal for Orchard Studio", exact: true }).click();
+  await signedInPage.waitForFunction(() => window.Etalon.data.db.nabidky
+    .find(proposal => proposal.id === "vision-pipeline-followup")?.followup === "2026-11-01");
   assert.equal(await pipelineJobsTable.getByRole("row", { name: /Fixture job/ }).count(), 1);
   assert.equal(await pipelineStagesTable.getByRole("row", { name: /Call/ }).count(), 1);
   assert.equal(await pipelineRoute.getAttribute("data-route-status"), "partial");

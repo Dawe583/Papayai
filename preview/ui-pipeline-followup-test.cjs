@@ -1,0 +1,208 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const test = require("node:test");
+const { build } = require("esbuild");
+const { chromium } = require("playwright");
+
+const root = path.resolve(__dirname, "..");
+
+function createPipelineFixture(signedIn = true) {
+  const proposal = {
+    id: "proposal-1",
+    klient: "client-1",
+    stav: "odeslaná",
+    odeslano: "2026-10-13",
+    odpoved: null,
+    followup: "",
+    cena: 12500
+  };
+  const followupCalls = [];
+  const data = {
+    db: { zakazky: [], nabidky: [proposal] },
+    DEN: 86400000,
+    dnes: () => new Date("2026-10-14T00:00:00.000Z"),
+    den: value => value instanceof Date ? value.toISOString().slice(0, 10) : String(value),
+    zDne: value => new Date(`${value}T00:00:00.000Z`),
+    konverze: () => Array.from({ length: 6 }, () => ({ vaha: 0 })),
+    vystaveno: () => 0,
+    jmenoKlienta: id => id === "client-1" ? "Orchard Studio" : ""
+  };
+  data.zmen = change => {
+    const changed = change(data.db);
+    if (changed === true) followupCalls.push([proposal.id, proposal.followup]);
+    return changed === true;
+  };
+  const Etalon = { data, ucet: { mam: () => signedIn } };
+  return { Etalon, proposal, followupCalls };
+}
+
+const harness = `
+import React from "react";
+import { createRoot } from "react-dom/client";
+import { ThemeProvider } from "@mui/material/styles";
+import { VisionUIControllerProvider } from "context";
+import { visionTheme } from "./preview/ui/theme.js";
+import PipelineWorkspace from "./preview/ui/features/work/PipelineWorkspace.jsx";
+
+const model = {
+  state: "ready",
+  rows: [],
+  columns: [],
+  metrics: { openCount: 0, remainingAmount: 0, weightedAmount: 0 },
+  followups: [{
+    id: "proposal-1",
+    title: "Proposal for Orchard Studio",
+    clientName: "Orchard Studio",
+    dueDate: "2026-10-20",
+    status: "Upcoming",
+    manualDate: false
+  }]
+};
+const rootNode = createRoot(document.getElementById("root"));
+window.__followupCalls = [];
+window.__renderPipeline = (nextModel = model) => rootNode.render(
+  <ThemeProvider theme={visionTheme(window.__testThemeMode)}>
+    <VisionUIControllerProvider>
+      <PipelineWorkspace
+        model={nextModel}
+        onScheduleFollowup={(id, date) => {
+          window.__followupCalls.push([id, date]);
+          return true;
+        }}
+      />
+    </VisionUIControllerProvider>
+  </ThemeProvider>
+);
+window.__renderPipeline();
+`;
+
+async function renderHarness(t, themeMode = "dark") {
+  const bundle = await build({
+    absWorkingDir: root,
+    stdin: { contents: harness, resolveDir: root, sourcefile: "pipeline-followup-harness.jsx", loader: "jsx" },
+    bundle: true,
+    write: false,
+    format: "iife",
+    platform: "browser",
+    target: ["es2020"],
+    define: { "process.env.NODE_ENV": JSON.stringify("production") },
+    alias: {
+      assets: path.join(root, "preview/ui/vendor/vision-ui/src/assets"),
+      components: path.join(root, "preview/ui/vendor/vision-ui/src/components"),
+      context: path.join(root, "preview/ui/vendor/vision-ui/src/context"),
+      examples: path.join(root, "preview/ui/vendor/vision-ui/src/examples")
+    },
+    jsx: "automatic",
+    loader: { ".js": "jsx", ".png": "dataurl", ".woff2": "dataurl", ".css": "empty" },
+    legalComments: "none"
+  });
+  const browser = await chromium.launch({ headless: true });
+  t.after(async () => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => {
+    if (message.type() === "error") pageErrors.push(message.text());
+  });
+  await page.setContent(`<!doctype html><html><body style="margin:0;background:${themeMode === "light" ? "#f4f6fb" : "#060b26"}"><div id="root"></div></body></html>`);
+  await page.evaluate(mode => { window.__testThemeMode = mode; }, themeMode);
+  await page.addScriptTag({ content: bundle.outputFiles[0].text });
+  return { page, pageErrors };
+}
+
+test("Pipeline runtime projects sent proposals and writes follow-up dates through data", async () => {
+  const { vytvorPipelineRuntime } = await import("./ui/pipeline-runtime.mjs");
+  const fixture = createPipelineFixture();
+  fixture.Etalon.data.db.nabidky.push(
+    { ...fixture.proposal, id: "overdue-proposal", followup: "2026-10-13" },
+    { ...fixture.proposal, id: "today-proposal", followup: "2026-10-14" },
+    { ...fixture.proposal, id: "unscheduled-proposal", odeslano: "invalid", followup: "2026-02-30" },
+    { ...fixture.proposal, id: "answered-proposal", odpoved: "2026-10-14" },
+    { ...fixture.proposal, id: "draft-proposal", stav: "draft" },
+    { ...fixture.proposal, id: null }
+  );
+  const runtime = vytvorPipelineRuntime(fixture.Etalon);
+  const model = runtime.ctiPipeline();
+  assert.deepEqual(model.followups.map(({ id, dueDate, status, manualDate }) => ({ id, dueDate, status, manualDate })), [
+    { id: "overdue-proposal", dueDate: "2026-10-13", status: "Overdue", manualDate: true },
+    { id: "today-proposal", dueDate: "2026-10-14", status: "Today", manualDate: true },
+    { id: "unscheduled-proposal", dueDate: "", status: "Unscheduled", manualDate: false },
+    { id: "proposal-1", dueDate: "2026-10-20", status: "Upcoming", manualDate: false }
+  ]);
+  assert.equal(runtime.scheduleFollowup("proposal-1", "2026-10-24"), true);
+  assert.deepEqual(fixture.followupCalls, [["proposal-1", "2026-10-24"]]);
+  assert.equal(fixture.proposal.followup, "2026-10-24");
+  assert.equal(runtime.scheduleFollowup("", "2026-10-24"), false);
+  assert.equal(runtime.scheduleFollowup("proposal-1", null), false);
+  assert.equal(fixture.followupCalls.length, 1, "invalid input must not reach the data writer");
+  assert.equal(runtime.scheduleFollowup("proposal-1", ""), true, "clearing manual date must restore the automatic reminder");
+  assert.equal(fixture.proposal.followup, "");
+  assert.equal(runtime.ctiPipeline().followups.find(row => row.id === "proposal-1")?.dueDate, "2026-10-20");
+  assert.deepEqual(fixture.followupCalls, [["proposal-1", "2026-10-24"], ["proposal-1", ""]]);
+
+  const signedOut = createPipelineFixture(false);
+  assert.equal(vytvorPipelineRuntime(signedOut.Etalon).scheduleFollowup("proposal-1", "2026-10-24"), false);
+  assert.equal(signedOut.followupCalls.length, 0, "signed-out callers must not mutate proposals");
+});
+
+test("Pipeline follow-up table saves an explicit date and remains usable on a phone", async t => {
+  const { page, pageErrors } = await renderHarness(t);
+  const table = page.getByRole("region", { name: "Proposal follow-ups" });
+  await table.waitFor({ timeout: 5000 });
+  const row = table.locator('[data-proposal-followup="proposal-1"]');
+  assert.equal(await row.getByText("Proposal for Orchard Studio", { exact: true }).count(), 1);
+  assert.equal(await row.getByText("Orchard Studio", { exact: true }).count(), 1);
+  const date = row.getByLabel("Next contact date for Proposal for Orchard Studio");
+  await date.fill("2026-10-24");
+  await row.getByRole("button", { name: "Save follow-up for Proposal for Orchard Studio", exact: true }).click();
+  assert.deepEqual(await page.evaluate(() => window.__followupCalls), [["proposal-1", "2026-10-24"]]);
+  await row.getByRole("status").getByText("Follow-up saved.", { exact: true }).waitFor();
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
+    "Pipeline follow-ups must scroll within their table rather than widen the phone page");
+  assert.equal(await row.isVisible(), true);
+  assert.deepEqual(pageErrors, []);
+
+  await page.evaluate(() => window.__renderPipeline({
+    state: "ready", rows: [], columns: [], metrics: { openCount: 0, remainingAmount: 0, weightedAmount: 0 }, followups: []
+  }));
+  await page.getByText("No sent proposals need a follow-up.", { exact: true }).waitFor({ timeout: 5000 });
+});
+test("Pipeline tables use a legible Vision surface in light appearance", async t => {
+  const { page, pageErrors } = await renderHarness(t, "light");
+  const card = page.locator('[data-pipeline-layout="vision-tables"] .MuiPaper-root').last();
+  await card.waitFor();
+  const appearance = await page.evaluate(() => {
+    const cards = document.querySelectorAll('[data-pipeline-layout="vision-tables"] .MuiPaper-root');
+    const card = cards[cards.length - 1];
+    const title = card.querySelector("h2");
+    const client = card.querySelector('[data-proposal-followup="proposal-1"] td:nth-child(2) p');
+    const date = card.querySelector('input[type="date"]');
+    const saveAction = card.querySelector('[aria-label^="Save follow-up"]');
+    const proposalAction = document.querySelector('[aria-label="Open proposals"]');
+    return {
+      surface: getComputedStyle(card).backgroundColor,
+      image: getComputedStyle(card).backgroundImage,
+      title: getComputedStyle(title).color,
+      client: getComputedStyle(client).color,
+      date: getComputedStyle(date).color,
+      dateFill: getComputedStyle(date).backgroundColor,
+      saveAction: getComputedStyle(saveAction).color,
+      proposalAction: getComputedStyle(proposalAction).color
+    };
+  });
+  assert.deepEqual(appearance, {
+    surface: "rgb(255, 255, 255)",
+    image: "none",
+    title: "rgb(31, 41, 55)",
+    client: "rgb(31, 41, 55)",
+    date: "rgb(31, 41, 55)",
+    dateFill: "rgb(237, 242, 247)",
+    saveAction: "rgb(67, 24, 255)",
+    proposalAction: "rgb(67, 24, 255)"
+  });
+  assert.deepEqual(pageErrors, []);
+});

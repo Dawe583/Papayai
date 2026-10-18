@@ -166,6 +166,7 @@ function AppShell({ snapshot, runtime }) {
           onJobFieldSave={runtime.ulozPoleZakazky}
           onAssignJobOwner={runtime.assignJobOwner}
           onMoveJobToPhase={runtime.moveJobToPhase}
+          onSchedulePipelineFollowup={runtime.schedulePipelineFollowup}
           onCreateJob={runtime.vytvorZakazku}
           onCreateClient={runtime.vytvorKlienta}
           onProposalFilter={runtime.nastavFiltrNabidek}

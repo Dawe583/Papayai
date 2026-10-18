@@ -9,11 +9,18 @@ import {
   Table,
   TableBody,
   TableContainer,
+  TableHead,
   TableRow
 } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
 
+import { visionColors } from "../../theme.js";
+
+const isLightTheme = theme => theme.palette.dark.body !== visionColors.body;
+const primaryText = theme => isLightTheme(theme) ? theme.palette.text.primary : visionColors.white;
+const secondaryText = theme => isLightTheme(theme) ? theme.palette.text.secondary : visionColors.text;
+const actionColor = theme => isLightTheme(theme) ? theme.palette.primary.main : visionColors.brandOnDark;
 const SCOPE_OPTIONS = Object.freeze([
   Object.freeze({ value: "all", label: "All open work" }),
   Object.freeze({ value: "sales", label: "Sales" }),
@@ -35,7 +42,7 @@ function HeaderCell({ children, align = "left" }) {
       px={1.25}
       sx={{ whiteSpace: "nowrap" }}
     >
-      <VuiTypography component="span" variant="caption" color="white" fontWeight="bold" sx={{ opacity: 0.8, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+      <VuiTypography component="span" variant="caption" fontWeight="bold" sx={theme => ({ color: secondaryText(theme), textTransform: "uppercase", letterSpacing: "0.05em" })}>
         {children}
       </VuiTypography>
     </VuiBox>
@@ -52,19 +59,29 @@ function DataCell({ children, align = "left", colSpan, scope }) {
 
 function TableCard({ title, action, children }) {
   return (
-    <Card>
-      <VuiBox display="flex" justifyContent="space-between" alignItems="center" mb="22px" gap={2}>
-        <VuiTypography variant="lg" color="white">{title}</VuiTypography>
-        {action}
-      </VuiBox>
-      <VuiBox
-        sx={{
-          overflowX: "auto",
-          "& th": { borderBottom: "1px solid", borderColor: "divider" },
-          "& .MuiTableRow-root:not(:last-child) td": { borderBottom: "1px solid", borderColor: "divider" }
-        }}
-      >
-        {children}
+    <Card component="section" sx={theme => ({
+      minWidth: 0,
+      ...(isLightTheme(theme) ? {
+        backgroundColor: theme.palette.background.paper,
+        backgroundImage: "none",
+        border: `1px solid ${theme.palette.divider}`,
+        boxShadow: "none"
+      } : {})
+    })}>
+      <VuiBox p={{ xs: 2, sm: 3 }}>
+        <VuiBox display="flex" justifyContent="space-between" alignItems="center" mb="22px" gap={2} flexWrap="wrap">
+          <VuiTypography component="h2" variant="lg" sx={theme => ({ color: primaryText(theme) })}>{title}</VuiTypography>
+          {action}
+        </VuiBox>
+        <VuiBox
+          sx={{
+            overflowX: "auto",
+            "& th": { borderBottom: "1px solid", borderColor: "divider" },
+            "& .MuiTableRow-root:not(:last-child) td": { borderBottom: "1px solid", borderColor: "divider" }
+          }}
+        >
+          {children}
+        </VuiBox>
       </VuiBox>
     </Card>
   );
@@ -79,7 +96,12 @@ function StageSelect({ row, onMove }) {
           value={String(row.phase)}
           inputProps={{ "aria-label": `Move ${row.title} to stage` }}
           onChange={event => setError(!onMove?.(row.id, Number(event.target.value)))}
-          sx={{ minHeight: 44, color: "text.primary" }}
+          sx={theme => ({
+            minHeight: 44,
+            color: primaryText(theme),
+            "& .MuiOutlinedInput-notchedOutline": { borderColor: theme.palette.divider },
+            "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: actionColor(theme) }
+          })}
         >
           {row.stages.map(stage => <MenuItem key={stage.phase} value={String(stage.phase)}>{stage.label}</MenuItem>)}
         </Select>
@@ -110,22 +132,22 @@ function JobsTable({ rows, stages, onMoveJob, onOpenJob }) {
                 variant="text"
                 onClick={() => onOpenJob?.(row.id)}
                 aria-label={`Open ${row.title}`}
-                sx={{ minHeight: 44, px: 0, color: "white", textAlign: "left" }}
+                sx={{ minHeight: 44, px: 0, color: "text.primary", textAlign: "left" }}
               >
                 <VuiBox minWidth={0} textAlign="left">
-                  <VuiTypography component="span" variant="button" color="white" display="block">{row.title}</VuiTypography>
-                  {row.number && <VuiTypography component="span" variant="caption" color="white" display="block" sx={{ opacity: 0.78 }}>{row.number}</VuiTypography>}
-                  {row.nextStep && <VuiTypography component="span" variant="caption" color="white" display="block" sx={{ opacity: 0.78 }}>{row.nextStep}</VuiTypography>}
+                  <VuiTypography component="span" variant="button" sx={theme => ({ color: primaryText(theme) })} display="block">{row.title}</VuiTypography>
+                  {row.number && <VuiTypography component="span" variant="caption" sx={theme => ({ color: secondaryText(theme) })} display="block">{row.number}</VuiTypography>}
+                  {row.nextStep && <VuiTypography component="span" variant="caption" sx={theme => ({ color: secondaryText(theme) })} display="block">{row.nextStep}</VuiTypography>}
                 </VuiBox>
               </Button>
             </DataCell>
-            <DataCell><VuiTypography variant="button" color="white">{row.clientName}</VuiTypography></DataCell>
+            <DataCell><VuiTypography variant="button" sx={theme => ({ color: primaryText(theme) })}>{row.clientName}</VuiTypography></DataCell>
             <DataCell><StageSelect row={{ ...row, stages }} onMove={onMoveJob} /></DataCell>
-            <DataCell align="right"><VuiTypography variant="button" color="white" sx={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{amount(row.remainingAmount)}</VuiTypography></DataCell>
-            <DataCell align="right"><VuiTypography variant="button" color="white" sx={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{amount(row.weightedAmount)}</VuiTypography></DataCell>
+            <DataCell align="right"><VuiTypography variant="button" sx={theme => ({ color: primaryText(theme), fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" })}>{amount(row.remainingAmount)}</VuiTypography></DataCell>
+            <DataCell align="right"><VuiTypography variant="button" sx={theme => ({ color: primaryText(theme), fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" })}>{amount(row.weightedAmount)}</VuiTypography></DataCell>
           </TableRow>
         )) : (
-          <TableRow><DataCell colSpan={5}><VuiTypography variant="body2" color="white">No open jobs in this view.</VuiTypography></DataCell></TableRow>
+          <TableRow><DataCell colSpan={5}><VuiTypography variant="body2" sx={theme => ({ color: primaryText(theme) })}>No open jobs in this view.</VuiTypography></DataCell></TableRow>
         )}
       </TableBody>
     </Table>
@@ -147,11 +169,11 @@ function StagesTable({ columns }) {
       <TableBody>
         {columns.map(column => (
           <TableRow key={column.phase}>
-            <DataCell scope="row"><VuiTypography variant="button" color="white">{column.label}</VuiTypography></DataCell>
-            <DataCell align="right"><VuiTypography variant="button" color="white" sx={{ fontVariantNumeric: "tabular-nums" }}>{Math.round(column.probability * 100)}%</VuiTypography></DataCell>
-            <DataCell align="right"><VuiTypography variant="button" color="white" sx={{ fontVariantNumeric: "tabular-nums" }}>{column.count}</VuiTypography></DataCell>
-            <DataCell align="right"><VuiTypography variant="button" color="white" sx={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{amount(column.amount)}</VuiTypography></DataCell>
-            <DataCell align="right"><VuiTypography variant="button" color="white" sx={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{amount(column.weightedAmount)}</VuiTypography></DataCell>
+            <DataCell scope="row"><VuiTypography variant="button" sx={theme => ({ color: primaryText(theme) })}>{column.label}</VuiTypography></DataCell>
+            <DataCell align="right"><VuiTypography variant="button" sx={theme => ({ color: primaryText(theme), fontVariantNumeric: "tabular-nums" })}>{Math.round(column.probability * 100)}%</VuiTypography></DataCell>
+            <DataCell align="right"><VuiTypography variant="button" sx={theme => ({ color: primaryText(theme), fontVariantNumeric: "tabular-nums" })}>{column.count}</VuiTypography></DataCell>
+            <DataCell align="right"><VuiTypography variant="button" sx={theme => ({ color: primaryText(theme), fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" })}>{amount(column.amount)}</VuiTypography></DataCell>
+            <DataCell align="right"><VuiTypography variant="button" sx={theme => ({ color: primaryText(theme), fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" })}>{amount(column.weightedAmount)}</VuiTypography></DataCell>
           </TableRow>
         ))}
       </TableBody>
@@ -160,7 +182,96 @@ function StagesTable({ columns }) {
 }
 
 
-export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavigate }) {
+function FollowupRow({ row, onScheduleFollowup }) {
+  const [date, setDate] = useState(row.dueDate);
+  const [message, setMessage] = useState("");
+
+  function submit(event) {
+    event.preventDefault();
+    const result = typeof onScheduleFollowup === "function" ? onScheduleFollowup(row.id, date) : false;
+    setMessage(result === true ? "Follow-up saved." : "Follow-up could not be saved.");
+  }
+
+  return (
+    <TableRow data-proposal-followup={row.id}>
+      <DataCell>
+        <VuiTypography variant="button" sx={theme => ({ color: primaryText(theme) })} display="block">{row.title}</VuiTypography>
+        {row.amountText && <VuiTypography variant="caption" sx={theme => ({ color: secondaryText(theme) })}>{row.amountText}</VuiTypography>}
+      </DataCell>
+      <DataCell><VuiTypography variant="body2" sx={theme => ({ color: primaryText(theme) })}>{row.clientName}</VuiTypography></DataCell>
+      <DataCell><VuiTypography variant="caption" sx={theme => ({ color: secondaryText(theme) })}>{row.status}</VuiTypography></DataCell>
+      <DataCell>
+        <VuiBox component="form" display="grid" gap={1} minWidth={190} onSubmit={submit}>
+          <VuiTypography component="label" htmlFor={`pipeline-followup-date-${row.id}`} variant="caption" sx={theme => ({ color: secondaryText(theme) })}>
+            Next contact date
+          </VuiTypography>
+          <VuiBox
+            component="input"
+            id={`pipeline-followup-date-${row.id}`}
+            type="date"
+            aria-label={`Next contact date for ${row.title}`}
+            value={date}
+            onChange={event => { setDate(event.target.value); setMessage(""); }}
+            sx={theme => ({
+              minHeight: 44,
+              px: 1,
+              border: "1px solid",
+              borderColor: "divider",
+              borderRadius: 1,
+              color: primaryText(theme),
+              backgroundColor: isLightTheme(theme) ? theme.palette.grey[100] : "rgba(255,255,255,0.08)",
+              colorScheme: isLightTheme(theme) ? "light" : "dark",
+              WebkitTextFillColor: primaryText(theme),
+              font: "inherit"
+            })}
+          />
+          <Button
+            type="submit"
+            variant="outlined"
+            aria-label={`Save follow-up for ${row.title}`}
+            sx={theme => ({
+              minHeight: 44,
+              color: actionColor(theme),
+              borderColor: actionColor(theme),
+              "&:hover": { borderColor: actionColor(theme), backgroundColor: "action.hover" }
+            })}
+          >
+            Save follow-up
+          </Button>
+          {message && <Alert severity={message === "Follow-up saved." ? "success" : "error"} role="status">{message}</Alert>}
+        </VuiBox>
+      </DataCell>
+    </TableRow>
+  );
+}
+
+function FollowupTable({ rows, onScheduleFollowup }) {
+  return (
+    <TableCard title="Proposal follow-ups">
+      {rows.length ? (
+        <TableContainer component={VuiBox} role="region" aria-label="Proposal follow-ups" tabIndex={0} sx={{ overflowX: "auto" }}>
+          <Table aria-label="Proposal follow-ups" size="small" sx={{ minWidth: { xs: 760, md: 0 } }}>
+            <TableHead>
+              <TableRow>
+                <HeaderCell>Proposal</HeaderCell>
+                <HeaderCell>Client</HeaderCell>
+                <HeaderCell>Status</HeaderCell>
+                <HeaderCell>Next contact</HeaderCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {rows.map(row => <FollowupRow key={row.id} row={row} onScheduleFollowup={onScheduleFollowup} />)}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      ) : (
+        <Alert severity="info" role="status">No sent proposals need a follow-up.</Alert>
+      )}
+    </TableCard>
+  );
+}
+
+export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavigate, onScheduleFollowup }) {
   const [scope, setScope] = useState("all");
   if (model?.state !== "ready") {
     return <Alert severity={model?.state === "error" ? "error" : "info"} role="status">{model?.message || "Pipeline data is unavailable."}</Alert>;
@@ -171,9 +282,21 @@ export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavig
   );
   const phases = new Set(columns.map(column => column.phase));
   const rows = model.rows.filter(row => phases.has(row.phase));
+  const followups = Array.isArray(model.followups) ? model.followups : [];
   const scopeControl = (
     <VuiBox display="flex" alignItems="center" justifyContent="flex-end" flexWrap="wrap" gap={1}>
-      <Button type="button" variant="outlined" aria-label="Open proposals" onClick={() => onNavigate?.("Proposals")} sx={{ minHeight: 44 }}>
+      <Button
+        type="button"
+        variant="outlined"
+        aria-label="Open proposals"
+        onClick={() => onNavigate?.("Proposals")}
+        sx={theme => ({
+          minHeight: 44,
+          color: actionColor(theme),
+          borderColor: actionColor(theme),
+          "&:hover": { borderColor: actionColor(theme), backgroundColor: "action.hover" }
+        })}
+      >
         Proposals
       </Button>
       <FormControl size="small" sx={{ minWidth: 160 }}>
@@ -204,6 +327,7 @@ export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavig
           <StagesTable columns={columns} />
         </TableContainer>
       </TableCard>
+      <FollowupTable rows={followups} onScheduleFollowup={onScheduleFollowup} />
     </VuiBox>
   );
 }
