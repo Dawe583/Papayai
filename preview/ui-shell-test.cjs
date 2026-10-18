@@ -26,22 +26,31 @@ test("Vision UI shell renders and navigation works on desktop, tablet, and phone
   assert.equal(routeRegistry.every(route => ["partial", "flow", "unavailable"].includes(route.status)), true,
     "every registered screen must resolve to a partial view, a reachable flow, or an explicit unavailable state");
   assert.deepEqual(routeRegistry.filter(route => route.status === "partial").map(route => route.id).sort(),
-    ["hledani", "kalendar", "kasa", "klienti", "nabidky", "prehled", "sliby", "soukromi", "vyhled", "zakazky", "zapis"],
-    "Privacy policy joins the existing partial pages; no unavailable route implies full parity");
+    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "cashflow", "dokumenty", "github", "hledani", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "outreach", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
+    "work and GitHub routes use their scoped owner APIs; other unavailable routes stay explicit");
   assert.deepEqual(routeRegistry.filter(route => route.status === "flow").map(route => route.id).sort(),
     ["klient", "nabidka", "zakazka"], "detail and main-menu destinations must map through existing flows");
-  assert.equal(routeRegistry.filter(route => route.status === "unavailable").length, registeredViews.length - 14,
+  assert.equal(routeRegistry.filter(route => route.status === "unavailable").length, registeredViews.length - 34,
     "every remaining route must be explicitly unavailable");
   assert.equal(routeTarget("hledani"), "Search");
   assert.equal(routeTarget("kasa"), "Cash");
   assert.equal(routeTarget("vyhled"), "Runway");
-  assert.equal(routeTarget("kalendar"), "Calendar");
+  assert.equal(routeTarget("cashflow"), "Cashflow");
+  assert.equal(routeTarget("terminy"), "Deadlines");
+  assert.equal(routeTarget("radar"), "Radar");
+  assert.equal(routeTarget("automation-sends"), "Sends");
+  assert.equal(routeTarget("automation-accounts"), "Accounts");
   assert.equal(routeTarget("zapis"), "Capture");
   assert.equal(routeTarget("soukromi"), "Privacy policy");
   assert.equal(routeTarget("zakazka"), "Jobs");
+  assert.equal(routeTarget("board"), "Board");
+  assert.equal(routeTarget("report"), "Reports");
+  assert.equal(routeTarget("ukony"), "Actions");
+  assert.equal(routeTarget("github"), "GitHub");
   assert.equal(routeTarget("klient"), "Clients");
   assert.equal(routeTarget("nabidka"), "Overview");
   assert.equal(routeTarget("pripojeni"), "Connections");
+  assert.equal(routeTarget("prihlaseni"), "Sign in");
   assert.equal(routeTarget("Automation"), "Automations");
   assert.equal(routeTarget("unregistered-route"), "unregistered-route",
     "unknown route IDs must not be redirected to an unrelated screen");
@@ -68,7 +77,23 @@ ${build.stderr}`);
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  await page.setContent(html);
+  const authCoreEnd = html.indexOf("</script>");
+  assert.notEqual(authCoreEnd, -1, "built HTML must expose its inline core before the auth fixture");
+  const signedOutAuthFixture = `window.__authCalls = []; window.Etalon.ucet = {
+    ...window.Etalon.ucet,
+    mam: () => false,
+    kdo: () => ({ mail: "", uid: "", kdy: "" }),
+    prihlas: async (email, password) => {
+      window.__authCalls.push({ method: "sign-in", email, passwordReceived: password === "fixture-password" });
+      throw Object.assign(new Error("invalid credentials"), { kod: "invalid_credentials" });
+    },
+    posliObnovu: async email => {
+      window.__authCalls.push({ method: "recover", email });
+      return "sent";
+    }
+  };`;
+  const signedOutHtml = html.slice(0, authCoreEnd + 9) + `<script>${signedOutAuthFixture}</script>` + html.slice(authCoreEnd + 9);
+  await page.setContent(signedOutHtml);
   await page.locator('[data-ui="vision-ready"]').waitFor();
   await page.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno);
   assert.equal(await page.evaluate(() => typeof window.Etalon.slovnik?.odkud === "function"), true,
@@ -81,6 +106,12 @@ ${build.stderr}`);
   assert.equal(await page.evaluate(() => window.Etalon.slovnik.aktivita("Stav: Status lead to klient: reason")), "Status lead to client: reason");
   assert.equal(await page.evaluate(() => typeof window.Etalon.klientiPlus?.historie === "function"), true,
     "Vision build must expose the CRM history projection");
+  assert.equal(await page.evaluate(() => typeof window.Etalon.sablony?.kanaly === "function"), true,
+    "Vision build must include the shared first-contact template contract without legacy screen modules");
+  assert.equal(await page.evaluate(() => typeof window.PapayaiRuntime.growth?.read === "function"), true,
+    "Vision runtime must expose the Growth read adapter");
+  assert.equal(await page.evaluate(() => typeof window.Etalon.seo?.data === "function"), true,
+    "Vision build must include the existing SEO data API");
   assert.equal(await page.evaluate(() => typeof window.Etalon.mrizka?.snimek === "function"), true,
     "Vision build must preserve the existing shared GitHub contribution-grid API");
   assert.equal(await page.evaluate(() => typeof window.Etalon.mrizka?.popisky === "function"), true,
@@ -113,9 +144,13 @@ ${build.stderr}`);
   assert.equal(await headerSearchAccessibilityProbe.getAttribute("id"), "papayai-search");
   assert.equal(await headerSearchAccessibilityProbe.getAttribute("name"), "q");
 
-  const bodyImage = await page.locator("body").evaluate(element => getComputedStyle(element).backgroundImage);
-  assert.match(bodyImage, /data:image\/png;base64,/, "Vision UI background image must be embedded locally");
-  const selectedNav = page.getByRole("button", { name: "Overview" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.waitForFunction(() => getComputedStyle(document.body).backgroundImage.includes("data:image/png;base64,"));
+  const darkBodyImage = await page.locator("body").evaluate(element => getComputedStyle(element).backgroundImage);
+  assert.match(darkBodyImage, /data:image\/png;base64,/, "Vision UI dark background image must be embedded locally");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.waitForFunction(() => getComputedStyle(document.body).backgroundImage === "none");
+  const selectedNav = page.getByRole("button", { name: "Overview", exact: true });
   const routeNavigation = page.getByRole("navigation", { name: "Main navigation" });
   const routeButtons = routeNavigation.locator("button[data-route-id]");
   const routeRows = await routeButtons.evaluateAll(buttons => buttons.map(button => ({
@@ -125,14 +160,14 @@ ${build.stderr}`);
     name: button.innerText.trim()
   })));
   const moduleRouteIds = await page.evaluate(() => window.Etalon.data.MODULY.map(item => item.kam));
-  assert.deepEqual(routeRows.map(row => row.id).sort(), [...moduleRouteIds, "zapis", "ukony", "soukromi"].sort(),
-    "The sidebar must expose every main-menu destination and the public privacy-policy route; this does not assert all 40 registered views");
+  assert.deepEqual(routeRows.map(row => row.id).sort(), [...moduleRouteIds, "dokumenty", "outreach", "provoz", "radar", "ridic", "zapis", "ukony", "soukromi", "terminy", "pripojeni", "prihlaseni"].sort(),
+    "The sidebar must expose every main-menu destination plus Documents, Operations, Driver overview, Outreach, Deadlines, Capture, Actions, Connections, Sign in, and Privacy; this does not assert all registered views");
   assert.deepEqual(routeRows.filter(row => row.status === "partial").map(row => row.id).sort(),
-    ["kalendar", "kasa", "klienti", "nabidky", "prehled", "sliby", "soukromi", "vyhled", "zakazky", "zapis"],
+    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "dokumenty", "github", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "outreach", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
     "sidebar destinations with implemented content must disclose partial parity");
   assert.equal(routeRows.find(row => row.id === "soukromi").status, "partial");
   const unavailableRows = routeRows.filter(row => row.status === "unavailable");
-  assert.equal(unavailableRows.length, 13, "unimplemented main-menu routes must stay explicitly unavailable");
+  assert.equal(unavailableRows.length, 2, "unimplemented main-menu routes must stay explicitly unavailable");
   assert.equal(unavailableRows.every(row => !row.disabled && /Unavailable/.test(row.name)), true,
     "unmapped routes must remain navigable and visibly marked unavailable");
   const groupHeadingIds = await page.locator('nav[aria-label="Main navigation"] h2[id^="papayai-navigation-"]')
@@ -149,37 +184,159 @@ ${build.stderr}`);
   assert.equal(await home.isVisible(), true);
   assert.equal(await home.getByText("Not displayed yet").count(), 0, "Overview must not show placeholder business data");
   assert.equal(await home.getByText("No account is signed in.").isVisible(), true);
-  assert.equal(await home.getByText("Sign-in and password recovery are not available in the Vision UI build.").isVisible(), true);
+  assert.equal(await home.getByText("Use Account > Sign in to open your private Papayai data.").isVisible(), true);
   assert.equal(await home.locator("[data-home-value]").count(), 0,
     "signed-out users must not see empty-looking business metrics");
   await routeNavigation.getByRole("button", { name: "Capture", exact: true }).click();
   const signedOutCapture = page.locator('section[data-route-id="zapis"]');
   assert.equal(await signedOutCapture.getAttribute("data-route-status"), "partial");
-  assert.equal(await signedOutCapture.getByText("Sign-in and password recovery are not available in the Vision UI build.", { exact: true }).isVisible(), true,
+  assert.equal(await signedOutCapture.getByText("Use Account > Sign in to open your private Papayai data.", { exact: true }).isVisible(), true,
     "signed-out users must not see capture content");
+
+  await routeNavigation.getByRole("button", { name: "Inbox", exact: true }).click();
+  const signedOutInbox = page.locator('section[data-route-id="hromadka"]');
+  assert.equal(await signedOutInbox.getAttribute("data-route-status"), "partial");
+  assert.equal(await signedOutInbox.getByText("Use Account > Sign in to open your private Papayai data.", { exact: true }).isVisible(), true,
+    "signed-out users must not see Inbox records");
+  for (const [id, label] of [["board", "Board"], ["report", "Reports"], ["ukony", "Actions"], ["github", "GitHub"], ["pripojeni", "Connections"]]) {
+    await routeNavigation.getByRole("button", { name: label, exact: true }).click();
+    const route = page.locator(`section[data-route-id="${id}"]`);
+    await route.waitFor();
+    assert.equal(await route.getAttribute("data-route-status"), "partial");
+    assert.equal(await route.getByText("Use Account > Sign in to open your private Papayai data.", { exact: true }).isVisible(), true,
+      `signed-out users must not see ${label} content`);
+  }
   await routeNavigation.getByRole("button", { name: "Overview", exact: true }).click();
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Jobs" }).click();
   const signedOutJobs = page.getByRole("region", { name: "Jobs workspace" });
-  assert.equal(await signedOutJobs.getByText("Sign-in and password recovery are not available in the Vision UI build.").isVisible(), true);
+  assert.equal(await signedOutJobs.getByText("Use Account > Sign in to open your private Papayai data.").isVisible(), true);
   assert.equal(await signedOutJobs.locator("[data-job-row]").count(), 0,
     "signed-out users must not see any job records");
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Clients" }).click();
   const signedOutClients = page.getByRole("region", { name: "Clients workspace" });
-  assert.equal(await signedOutClients.getByText("Sign-in and password recovery are not available in the Vision UI build.").isVisible(), true);
+  assert.equal(await signedOutClients.getByText("Use Account > Sign in to open your private Papayai data.").isVisible(), true);
   const signedOutSearchInput = page.getByRole("searchbox", { name: "Search Papayai" });
   await signedOutSearchInput.fill("signed-out query");
   await signedOutSearchInput.press("Enter");
   const signedOutSearchRoute = page.locator('section[data-route-id="hledani"]');
   assert.equal(await signedOutSearchRoute.getAttribute("data-route-status"), "partial");
-  assert.equal(await signedOutSearchRoute.getByText("Sign-in and password recovery are not available in the Vision UI build.").isVisible(), true,
+  assert.equal(await signedOutSearchRoute.getByText("Use Account > Sign in to open your private Papayai data.").isVisible(), true,
     "the header search must never expose records before sign-in");
   assert.equal(await page.getByRole("searchbox", { name: "Search Papayai" }).inputValue(), "signed-out query");
+  await routeNavigation.getByRole("button", { name: "Outreach", exact: true }).click();
+  const signedOutOutreach = page.locator('section[data-route-id="outreach"]').last();
+  assert.equal(await signedOutOutreach.getAttribute("data-route-status"), "partial");
+  await signedOutOutreach.getByText("Sign in to Papayai before opening this workspace.").waitFor({ state: "visible" });
+  assert.equal(await signedOutOutreach.getByText("Sign in to Papayai before opening this workspace.").isVisible(), true,
+    "Outreach must stay locked until a Papayai session exists");
   await routeNavigation.getByRole("button", { name: "Privacy policy" }).click();
   const privacyWorkspace = page.getByRole("region", { name: "Privacy policy workspace" });
   assert.equal(await privacyWorkspace.getByRole("heading", { name: "Privacy Policy", level: 1 }).count(), 1);
   assert.equal(await privacyWorkspace.getByRole("navigation", { name: "On this page" }).getByRole("link").count(), 6);
-  assert.equal(await privacyWorkspace.getByText("Sign-in and password recovery are not available in the Vision UI build.").count(), 0,
+  assert.equal(await privacyWorkspace.getByText("Use Account > Sign in to open your private Papayai data.").count(), 0,
     "the public privacy policy is available while signed out");
+  await routeNavigation.getByRole("button", { name: "Sign in", exact: true }).click();
+  const signInRoute = page.getByRole("region", { name: "Account and synchronization" });
+  assert.equal(await signInRoute.getByRole("heading", { name: "Welcome back" }).isVisible(), true);
+  assert.equal(await signInRoute.getByRole("textbox", { name: "Email address" }).isVisible(), true);
+  const authEmail = signInRoute.getByRole("textbox", { name: "Email address" });
+  const authPassword = signInRoute.getByLabel("Password");
+  await authEmail.fill("owner@example.test");
+  await authPassword.fill("fixture-password");
+  await signInRoute.getByRole("button", { name: "Sign in", exact: true }).click();
+  await signInRoute.getByText("Email or password is incorrect.", { exact: true }).waitFor();
+  assert.equal(await authPassword.inputValue(), "", "the password field must clear after submission");
+  await signInRoute.getByRole("button", { name: "Forgot password?" }).click();
+  assert.equal(await signInRoute.getByRole("heading", { name: "Reset your password" }).isVisible(), true);
+  assert.equal(await signInRoute.getByRole("button", { name: "Send reset instructions" }).isVisible(), true);
+  assert.equal(await signInRoute.locator('input[type="password"]').count(), 0,
+    "password input must be absent during recovery");
+  await signInRoute.getByRole("textbox", { name: "Email address" }).fill("owner@example.test");
+  await signInRoute.getByRole("button", { name: "Send reset instructions" }).click();
+  await signInRoute.getByText("If this address is linked to a Papayai account, reset instructions will arrive by email.", { exact: true }).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.__authCalls), [
+    { method: "sign-in", email: "owner@example.test", passwordReceived: true },
+    { method: "recover", email: "owner@example.test" }
+  ], "sign-in and recovery must call the existing Papayai auth API with the submitted email");
+  await signInRoute.getByRole("button", { name: "Back to sign in" }).click();
+  assert.equal(await signInRoute.getByRole("heading", { name: "Welcome back" }).isVisible(), true);
+  const recoveryPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const recoveryFixture = `let recoveryRequired = true;
+  let recoverySignedIn = false;
+  let recoveryNotify = null;
+  const subscribeToAccount = window.Etalon.ucet.priRelaci;
+  window.__passwordChangeCalls = [];
+  window.Etalon.ucet = {
+    ...window.Etalon.ucet,
+    mam: () => recoverySignedIn,
+    kdo: () => recoverySignedIn
+      ? ({ mail: "recovery@example.test", uid: "vision-recovery", kdy: "" })
+      : ({ mail: "", uid: "", kdy: "" }),
+    zOdkazu: () => ({ heslo: recoveryRequired, veta: "" }),
+    priRelaci: callback => {
+      const unsubscribe = subscribeToAccount(callback);
+      recoveryNotify = callback;
+      return () => {
+        if (recoveryNotify === callback) recoveryNotify = null;
+        unsubscribe();
+      };
+    },
+    zmenHeslo: password => {
+      window.__passwordChangeCalls.push({ receivedExpectedPassword: password === "fixture-new-password" });
+      return new Promise(resolve => {
+        window.__completePasswordUpdate = () => {
+          recoveryRequired = false;
+          recoverySignedIn = true;
+          recoveryNotify?.();
+          resolve("updated");
+        };
+      });
+    }
+  };`;
+  const recoveryHtml = html.slice(0, authCoreEnd + 9) + `<script>${recoveryFixture}</script>` + html.slice(authCoreEnd + 9);
+  await recoveryPage.setContent(recoveryHtml);
+  await recoveryPage.locator('[data-ui="vision-ready"]').waitFor();
+  const recoveryNavigation = recoveryPage.getByRole("navigation", { name: "Main navigation" });
+  await recoveryNavigation.getByRole("button", { name: "Sign in", exact: true }).click();
+  const recoveryWorkspace = recoveryPage.getByRole("region", { name: "Account and synchronization" });
+  await recoveryWorkspace.getByRole("heading", { name: "Choose a new password" }).waitFor();
+  const newPassword = recoveryWorkspace.getByRole("textbox", { name: "New password" });
+  assert.equal(await newPassword.getAttribute("autocomplete"), "new-password");
+  assert.equal(await newPassword.getAttribute("minlength"), "8");
+  await newPassword.fill("fixture-new-password");
+  await recoveryWorkspace.getByRole("button", { name: "Update password", exact: true }).click();
+  await recoveryPage.waitForFunction(() => window.__passwordChangeCalls.length === 1);
+  assert.deepEqual(await recoveryPage.evaluate(() => window.__passwordChangeCalls), [
+    { receivedExpectedPassword: true }
+  ], "password reset must call the existing password owner without exposing the submitted secret");
+  assert.equal(await newPassword.inputValue(), "", "the reset password field must clear before the asynchronous update finishes");
+  await recoveryPage.evaluate(() => window.__completePasswordUpdate());
+  await recoveryPage.waitForFunction(() => window.PapayaiRuntime.cti().ucet.prihlasen, null, { timeout: 5000 });
+  assert.equal(await recoveryPage.evaluate(() => window.PapayaiRuntime.cti().ucet.uzivatel.uid), "vision-recovery",
+    "a successful password update must use the reset session as the signed-in account");
+
+  const expiredRecoveryFixture = `window.Etalon.ucet = {
+    ...window.Etalon.ucet,
+    mam: () => false,
+    kdo: () => ({ mail: "", uid: "", kdy: "" }),
+    zOdkazu: () => ({ heslo: false, veta: "The reset link has expired or is incomplete. Request a new one." })
+  };`;
+  const expiredRecoveryHtml = html.slice(0, authCoreEnd + 9) +
+    `<script>${expiredRecoveryFixture}</script>` + html.slice(authCoreEnd + 9);
+  await recoveryPage.setContent(expiredRecoveryHtml);
+  await recoveryPage.locator('[data-ui="vision-ready"]').waitFor();
+  const expiredRecoveryNavigation = recoveryPage.getByRole("navigation", { name: "Main navigation" });
+  await expiredRecoveryNavigation.getByRole("button", { name: "Sign in", exact: true }).click();
+  const expiredRecoveryWorkspace = recoveryPage.getByRole("region", { name: "Account and synchronization" });
+  await expiredRecoveryWorkspace.getByRole("heading", { name: "Reset your password" }).waitFor();
+  await expiredRecoveryWorkspace.getByRole("status").getByText(
+    "This reset link has expired or is incomplete. Request a new one.", { exact: true }
+  ).waitFor();
+  assert.equal(await expiredRecoveryWorkspace.locator('input[type="password"]').count(), 0,
+    "an expired reset token must never expose the new-password form");
+  assert.equal(await expiredRecoveryWorkspace.getByRole("textbox", { name: "Email address" }).isVisible(), true,
+    "an expired reset link must offer the non-enumerating recovery request");
+  await recoveryPage.close();
   await page.getByRole("button", { name: "Overview", exact: true }).click();
 
   await page.setViewportSize({ width: 390, height: 480 });
@@ -208,25 +365,38 @@ ${build.stderr}`);
   const cashNavigation = mobileNavigation.getByRole("button", { name: "Cash" });
   assert.equal(await cashNavigation.isEnabled(), true);
   await cashNavigation.click();
+  await mobileNavigation.waitFor({ state: "hidden", timeout: 1000 });
   assert.equal(await page.getByRole("heading", { name: "Cash" }).count(), 1);
   const cashWorkspace = page.getByRole("region", { name: "Cash workspace" });
   assert.equal(await cashWorkspace.getAttribute("data-route-id"), "kasa");
   assert.equal(await cashWorkspace.getAttribute("data-route-status"), "partial");
-  assert.equal(await cashWorkspace.getByText("Sign-in and password recovery are not available in the Vision UI build.").isVisible(), true);
+  assert.equal(await cashWorkspace.getByText("Use Account > Sign in to open your private Papayai data.").isVisible(), true);
   assert.equal(await cashWorkspace.locator("[data-cash-value]").count(), 0,
     "signed-out users must not see any cash values");
   await page.getByRole("button", { name: "Open navigation" }).click();
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Runway" }).click();
   const signedOutRunway = page.getByRole("region", { name: "Runway workspace" });
-  assert.equal(await signedOutRunway.getByText("Sign-in and password recovery are not available in the Vision UI build.").isVisible(), true);
+  assert.equal(await signedOutRunway.getByText("Use Account > Sign in to open your private Papayai data.").isVisible(), true);
   assert.equal(await signedOutRunway.locator("[data-runway-value]").count(), 0,
     "signed-out users must not see any runway values");
   await page.getByRole("button", { name: "Open navigation" }).click();
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Calendar" }).click();
   const signedOutCalendar = page.getByRole("region", { name: "Calendar workspace" });
-  assert.equal(await signedOutCalendar.getByText("Sign-in and password recovery are not available in the Vision UI build.").isVisible(), true);
+  assert.equal(await signedOutCalendar.getByText("Use Account > Sign in to open your private Papayai data.").isVisible(), true);
   assert.equal(await signedOutCalendar.getByRole("region", { name: "Calendar schedule" }).count(), 0,
     "signed-out users must not see private calendar entries");
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "SEO", exact: true }).click();
+  const signedOutSeo = page.locator('section[data-route-id="seo"]').first();
+  assert.equal(await signedOutSeo.getAttribute("data-route-status"), "partial");
+  const signedOutSeoNotice = signedOutSeo.getByText("Sign in to Papayai before opening this workspace.", { exact: true });
+  await signedOutSeoNotice.waitFor({ state: "visible" });
+  assert.equal(await signedOutSeoNotice.isVisible(), true,
+    "signed-out SEO must use the GrowthWorkspace access message");
+  assert.equal(await signedOutSeo.getByRole("tablist", { name: "SEO workspace" }).count(), 0,
+    "signed-out users must not see private SEO controls");
+  assert.equal(await signedOutSeo.getByText("Keyword register").count(), 0,
+    "signed-out users must not see private SEO records");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
 
   await page.setViewportSize({ width: 768, height: 1024 });
@@ -234,18 +404,93 @@ ${build.stderr}`);
   await page.getByRole("button", { name: "Clients" }).click();
   assert.equal(await page.getByRole("heading", { name: "Clients" }).count(), 1);
   assert.deepEqual(pageErrors, []);
+  pageErrors.length = 0;
 
   const fixtureScript = `window.Etalon.ucet = {
     ...window.Etalon.ucet,
     mam: () => true,
     kdo: () => ({ mail: "fixture@example.test", uid: "vision-fixture" }),
+    adresa: () => "https://papayai-fixture.invalid",
+    token: () => "fixture-token",
+    klic: () => "fixture-key",
     priRelaci: () => () => {},
     obnov: () => Promise.resolve("ticho")
+  };
+  window.__growthFetchCalls = [];
+  window.__growthAccessStatus = 200;
+  window.__growthAccessPending = false;
+  window.__releaseGrowthAccess = null;
+  window.__growthTableStatus = {};
+  window.__growthAccountReadPending = false;
+  window.__releaseGrowthAccountRead = null;
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = {
+    li_actions: [{ id: "action_id", job_id: "job_id", kind: "invite", day: today, dry_run: false, account: "account_id", created_at: new Date().toISOString() }],
+    li_settings: [
+      { key: "daily_invite_limit", value: 0 },
+      { key: "daily_message_limit", value: 0 },
+      { key: "autopilot_hunt", value: true },
+      { key: "autopilot_invite", value: true },
+      { key: "autopilot_message", value: false },
+      { key: "autopilot_stop", value: false },
+      { key: "hunt_account", value: "account_id" },
+      { key: "hunt_config", value: { mode: "services", intervalHours: 0, serviceIds: ["weby"], regions: ["region"], inzeraty: false } }
+    ],
+    li_jobs: [
+      { id: "job_pending", account: "account_id", kind: "invite", status: "pending", created_at: new Date().toISOString() },
+      { id: "job_uncertain", account: "account_id", kind: "message", status: "failed", created_at: new Date().toISOString(), dispatch_started_at: new Date().toISOString(), dispatch_outcome: "uncertain" },
+      { id: "job_without_audit", account: "account_id", kind: "invite", status: "done", created_at: new Date().toISOString(), dispatch_outcome: "done" }
+    ],
+    li_accounts: [{
+      id: "account_id", label: "label", active: true, autopilot: true,
+      worker_seen_at: new Date(Date.now() - 11 * 60 * 1000).toISOString(), worker_status: "checkpoint"
+    }],
+    li_hunt_state: [{
+      account: "account_id", hunt_enabled: true, hunt_decided: true, status: "running",
+      lease_expires_at: new Date(Date.now() - 60 * 1000).toISOString(),
+      last_started_at: new Date().toISOString(), last_finished_at: "", last_success_at: new Date().toISOString(), requested_at: ""
+    }]
+  };
+  window.fetch = async (input, init = {}) => {
+    const url = new URL(typeof input === "string" ? input : input.url, window.location.href);
+    window.__growthFetchCalls.push({ url: url.href, method: init.method || "GET" });
+    if (url.pathname === "/rest/v1/rpc/je_nas" && init.method === "POST") {
+      if (window.__growthAccessPending) {
+        return new Promise(resolve => {
+          window.__releaseGrowthAccess = status => resolve(
+            new Response("true", { status, headers: { "Content-Type": "application/json" } })
+          );
+        });
+      }
+      return new Response("true", {
+        status: window.__growthAccessStatus,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    const table = url.pathname.split("/").at(-1);
+    if ((init.method || "GET") === "GET" && table === "li_accounts" && window.__growthAccountReadPending) {
+      return new Promise(resolve => {
+        window.__releaseGrowthAccountRead = status => resolve(
+          new Response(JSON.stringify(rows[table]), {
+            status,
+            headers: { "Content-Type": "application/json" },
+          })
+        );
+      });
+    }
+    if ((init.method || "GET") === "GET" && Object.prototype.hasOwnProperty.call(rows, table)) {
+      const status = window.__growthTableStatus[table] || 200;
+      return new Response(JSON.stringify(rows[table]), {
+        status,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    throw new Error("Unexpected fixture request: " + url.href);
   };`;
   const coreEnd = html.indexOf("</script>");
   assert.notEqual(coreEnd, -1, "built HTML must have an inline core script before the Vision UI bundle");
   const fixtureHtml = html.slice(0, coreEnd + 9) + `<script>${fixtureScript}</script>` + html.slice(coreEnd + 9);
-  const signedInPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const signedInPage = page;
   const signedInErrors = [];
   signedInPage.on("pageerror", error => signedInErrors.push(error.message));
   await signedInPage.setContent(fixtureHtml);
@@ -273,12 +518,188 @@ ${build.stderr}`);
       }
     });
   });
+  await signedInPage.evaluate(() => {
+    const D = window.Etalon.data;
+    D.zmen(db => {
+      db.li_companies.push(
+        { id: "vision-growth-included-company", name: "name", segment: "segment", job_title: "job_title", excluded: false, excluded_why: "" },
+        { id: "vision-growth-excluded-company", name: "name", segment: "segment", job_title: "job_title", excluded: true, excluded_why: "excluded_why" }
+      );
+      db.li_leads.push(
+        { id: "vision-growth-replied", company_id: "vision-growth-included-company", full_name: "full_name", title: "title", stage: "REPLIED", linkedin_url: "https://www.linkedin.com/in/linkedin_url", created_at: D.den(D.dnes()), reply_needs_review: true, opener_status: "sent" },
+        { id: "vision-growth-excluded", company_id: "vision-growth-excluded-company", full_name: "full_name", title: "title", stage: "NEW", linkedin_url: "https://www.linkedin.com/in/linkedin_url", created_at: D.den(D.dnes()), reply_needs_review: false, opener_status: "draft" }
+      );
+    });
+  });
+  const signedInNavigation = signedInPage.getByRole("navigation", { name: "Main navigation" });
+
+  await signedInPage.getByRole("button", { name: "Open navigation" }).click();
+  await signedInNavigation.getByRole("button", { name: "SEO", exact: true }).click();
+  const seoRoute = signedInPage.locator('section[data-route-id="seo"]').last();
+  assert.equal(await seoRoute.getAttribute("data-route-status"), "partial");
+  const seoWorkspace = signedInPage.locator('[data-growth-workspace="seo"]');
+  const performanceTab = seoWorkspace.getByRole("tab", { name: "Performance", exact: true });
+  await performanceTab.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
+  assert.equal(await performanceTab.count(), 1,
+    `SEO must load after verified access; ${await seoRoute.innerText()}; page errors: ${signedInErrors.join(" | ")}`);
+  for (const [tab, heading] of [
+    ["Performance", "Search Console evidence"],
+    ["Client audits", "Client audit feed"],
+    ["Keywords", "Keyword register"],
+    ["Content", "Content queue"],
+    ["Backlinks", "Backlink register"],
+    ["AI visibility", "AI visibility observations"]
+  ]) {
+    await seoWorkspace.getByRole("tab", { name: tab, exact: true }).click();
+    const paneHeading = seoWorkspace.getByRole("heading", { name: heading, level: 2 });
+    await paneHeading.waitFor({ state: "visible" });
+    assert.equal(await paneHeading.isVisible(), true,
+      `${tab} must render its visible workspace pane`);
+  }
+  await seoWorkspace.getByRole("tab", { name: "Keywords", exact: true }).click();
+  await seoWorkspace.getByRole("heading", { name: "Keyword register" }).waitFor({ state: "visible", timeout: 5000 });
+  const keywordField = seoWorkspace.getByRole("textbox", { name: "Keyword" });
+  await keywordField.waitFor({ state: "visible", timeout: 5000 });
+  await keywordField.fill("vision fixture keyword");
+  await seoWorkspace.getByRole("spinbutton", { name: "Observed position" }).fill("12");
+  await seoWorkspace.getByRole("spinbutton", { name: "Target position" }).fill("5");
+  await seoWorkspace.getByRole("button", { name: "Save keyword", exact: true }).click();
+  await seoWorkspace.getByText("vision fixture keyword", { exact: true }).waitFor({ state: "visible", timeout: 5000 });
+  assert.equal(await signedInPage.evaluate(() => window.Etalon.data.db.seoData?.slova?.some(row =>
+    row.slovo === "vision fixture keyword" && row.pozice === 12 && row.cil === 5)), true,
+    "SEO keyword entry must update the canonical owner and its rendered register");
+  
+
+  const outreachNavigationButton = signedInNavigation.getByRole("button", { name: "Outreach", exact: true });
+  if (!(await outreachNavigationButton.isVisible())) {
+    await signedInPage.getByRole("button", { name: "Open navigation" }).click();
+  }
+  await outreachNavigationButton.click();
+  const outreachWorkspace = signedInPage.locator('[data-growth-workspace="outreach"]');
+  const outreachDraft = outreachWorkspace.getByRole("textbox", { name: "Outreach draft" });
+  await outreachDraft.waitFor({ state: "visible" });
+  assert.equal(await outreachWorkspace.getByRole("button", { name: /send/i }).count(), 0,
+    "Outreach must not expose a send control");
+  await outreachDraft.fill("draft edit");
+  await signedInPage.evaluate(() => {
+    window.__clipboardWrites = [];
+    window.__clipboardShouldFail = false;
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async value => {
+          window.__clipboardWrites.push(value);
+          if (window.__clipboardShouldFail) throw new Error("clipboard denied");
+        }
+      }
+    });
+  });
+  await outreachWorkspace.getByRole("button", { name: "Copy draft", exact: true }).click();
+  await outreachWorkspace.getByRole("status").getByText("Draft copied. You send it.", { exact: true }).waitFor({ timeout: 5000 });
+  assert.deepEqual(await signedInPage.evaluate(() => window.__clipboardWrites), ["draft edit"]);
+  await signedInPage.evaluate(() => { window.__clipboardShouldFail = true; });
+  await outreachWorkspace.getByRole("button", { name: "Copy draft", exact: true }).click();
+  await outreachWorkspace.getByRole("status").getByText("Copy is unavailable here. Select the draft and copy it manually. Nothing was sent.", { exact: true }).waitFor({ timeout: 5000 });
+  assert.deepEqual(await signedInPage.evaluate(() => window.__clipboardWrites), ["draft edit", "draft edit"],
+    "clipboard failure keeps the exact draft available for manual copying");
+  await signedInPage.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await signedInPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
+    "Outreach must not force page-level horizontal scrolling on a phone");
+  await signedInPage.setViewportSize({ width: 402, height: 844 });
+  assert.equal(await signedInPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
+    "Outreach must not force page-level horizontal scrolling at 402px");
+  await signedInPage.setViewportSize({ width: 1440, height: 900 });
+  const approachContrast = await outreachWorkspace.getByRole("button", { name: "Short", exact: true }).evaluate(button => {
+    const channel = value => value.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => value / 255)
+      .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+      .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+    const text = channel(getComputedStyle(button).color);
+    const background = channel(getComputedStyle(button).backgroundColor);
+    return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
+  });
+  assert.ok(approachContrast >= 4.5, "selected Outreach approaches must retain readable text contrast");
+  await signedInPage.evaluate(() => { window.__growthAccessPending = true; });
+  await signedInNavigation.getByRole("button", { name: "Leads", exact: true }).click();
+  const leadsRoute = signedInPage.locator('[data-route-id="automation-leads"]');
+  await leadsRoute.getByText("Checking access and loading records...", { exact: true }).waitFor({ state: "visible" });
+  assert.equal(await leadsRoute.getByText("No leads in this source", { exact: true }).count(), 0,
+    "a pending source read must not be presented as an empty lead set");
+  await signedInPage.evaluate(() => {
+    window.__growthAccessPending = false;
+    window.__releaseGrowthAccess(500);
+    window.__releaseGrowthAccess = null;
+  });
+  await leadsRoute.getByRole("alert")
+    .getByText("Could not verify workspace access (HTTP 500).", { exact: true })
+    .waitFor({ state: "visible" });
+  assert.equal(await leadsRoute.getByText("Unavailable", { exact: true }).isVisible(), true,
+    "a failed access check must be visibly unavailable");
+  assert.equal(await leadsRoute.getByText("No leads in this source", { exact: true }).count(), 0,
+    "a failed source read must not be presented as an empty lead set");
+  await leadsRoute.getByRole("button", { name: "Retry read", exact: true }).click();
+  const leadsWorkspace = signedInPage.locator('[data-growth-workspace="leads"]');
+  await leadsWorkspace.locator("tbody tr").first().waitFor({ state: "visible" });
+  assert.equal(await leadsWorkspace.locator("tbody tr").count(), 2, "Retry must recover and show sourced records");
+  assert.equal(await leadsRoute.getByText("Connected, read only", { exact: true }).isVisible(), true,
+    "successful source reads must disclose their read-only connection");
+  await leadsWorkspace.getByRole("button", { name: "Show excluded only", exact: true }).click();
+  assert.equal(await leadsWorkspace.locator("tbody tr").count(), 1, "the exclusion filter must show only excluded companies");
+  assert.equal(await leadsWorkspace.getByText("excluded_why", { exact: true }).isVisible(), true,
+    "the exclusion reason must remain visible in the filtered record");
+  await signedInPage.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await signedInPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
+    "Leads must not force page-level horizontal scrolling on a phone");
+  await signedInPage.setViewportSize({ width: 402, height: 844 });
+  assert.equal(await signedInPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
+    "Leads must not force page-level horizontal scrolling at 402px");
+  await signedInPage.setViewportSize({ width: 1440, height: 900 });
+  await signedInNavigation.getByRole("button", { name: "Replies", exact: true }).click();
+  const repliesWorkspace = signedInPage.locator('[data-growth-workspace="replies"]');
+  await repliesWorkspace.getByText("Reply text is not provided by this integration.").waitFor({ state: "visible" });
+  await repliesWorkspace.locator('button[aria-pressed="true"]').waitFor({ state: "visible" });
+  assert.equal(await repliesWorkspace.locator('button[aria-pressed="true"]').count(), 1,
+    "the reply queue must show the sourced review row");
+  assert.equal(await repliesWorkspace.getByText("reply_body", { exact: true }).count(), 0,
+    "reply bodies absent from the integration must never be fabricated");
+  assert.equal(await repliesWorkspace.getByRole("link", { name: "Open LinkedIn thread" }).getAttribute("rel"),
+    "noopener noreferrer", "external reply links must be isolated from the Papayai window");
+  await signedInPage.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await signedInPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
+    "Replies must not force page-level horizontal scrolling on a phone");
+  await signedInPage.setViewportSize({ width: 402, height: 844 });
+  assert.equal(await signedInPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
+    "Replies must not force page-level horizontal scrolling at 402px");
+  await signedInPage.setViewportSize({ width: 1440, height: 900 });
   await signedInPage.waitForFunction(() => window.PapayaiRuntime.cti().clients?.rows.length === 3);
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Clients" }).click();
   const clientsWorkspace = signedInPage.getByRole("region", { name: "Clients workspace" });
+  const clientDirectory = clientsWorkspace.getByRole("region", { name: "Client directory", exact: true });
+  const clientSurface = await clientDirectory.evaluate(section => {
+    const style = getComputedStyle(section);
+    return {
+      radius: style.borderRadius,
+      shadow: style.boxShadow,
+      background: style.backgroundColor,
+      image: style.backgroundImage
+    };
+  });
+  assert.deepEqual(clientSurface, {
+    radius: "0px",
+    shadow: "none",
+    background: "rgba(0, 0, 0, 0)",
+    image: "none"
+  }, `Clients must use a flat CRM directory rather than a generic gradient card: ${JSON.stringify(clientSurface)}`);
   const clientRows = clientsWorkspace.locator("[data-client-row]");
   assert.equal(await clientRows.count(), 3, "the directory must show existing CRM records only");
   const clientSearch = clientsWorkspace.getByRole("searchbox", { name: "Search clients" });
+  const clientSearchStyle = await clientSearch.evaluate(input => ({
+    color: getComputedStyle(input).color,
+    background: getComputedStyle(input.closest(".MuiInputBase-root")).backgroundColor
+  }));
+  assert.deepEqual(clientSearchStyle, {
+    color: "rgb(15, 21, 53)",
+    background: "rgb(255, 255, 255)"
+  }, `Client search must remain legible on the flat CRM directory: ${JSON.stringify(clientSearchStyle)}`);
   for (const query of ["Orchard Studio", "hello@orchard.test", "billing@orchard.test", "+420 111 222", "orchard.example", "Branding", "Brno"]) {
     await clientSearch.fill(query);
     assert.equal(await clientRows.count(), 1, `client search must match ${query}`);
@@ -326,6 +747,22 @@ ${build.stderr}`);
   assert.equal(await orchardDetail.getAttribute("data-client-detail-id"), "vision-directory-orchard");
   assert.equal(await orchardDetail.getByRole("heading", { name: "Orchard Studio" }).count(), 1);
   assert.equal(await orchardDetail.getByText("hello@orchard.test").isVisible(), true);
+  const contactSection = orchardDetail.getByRole("region", { name: "Contact details", exact: true });
+  const detailSurface = await contactSection.evaluate(section => {
+    const style = getComputedStyle(section);
+    return {
+      radius: style.borderRadius,
+      shadow: style.boxShadow,
+      background: style.backgroundColor,
+      image: style.backgroundImage
+    };
+  });
+  assert.deepEqual(detailSurface, {
+    radius: "0px",
+    shadow: "none",
+    background: "rgba(0, 0, 0, 0)",
+    image: "none"
+  }, `Client profiles must use flat records, not gradient cards: ${JSON.stringify(detailSurface)}`);
   const activitySection = orchardDetail.getByRole("region", { name: "Activity" });
   const activityList = activitySection.getByRole("list");
   assert.equal(await activityList.getByRole("listitem").count(), 20, "client history must cap the newest events at 20");
@@ -382,7 +819,7 @@ ${build.stderr}`);
     buttons.map(button => button.getBoundingClientRect().height));
   assert.ok(clientButtonHeights.every(height => height >= 44), "Clients controls must keep 44px touch targets");
   await signedInPage.setViewportSize({ width: 1440, height: 900 });
-  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview" }).click();
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();
 
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Jobs" }).click();
@@ -390,19 +827,23 @@ ${build.stderr}`);
   assert.equal(await emptyJobs.getByText("Nothing on the bench").isVisible(), true);
   assert.equal(await emptyJobs.locator("[data-job-row]").count(), 0,
     "an empty database must not produce placeholder job rows");
-  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview" }).click();
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();
-  assert.equal(await signedInHome.getByText("No GitHub contribution snapshot is available in this build.").isVisible(), true);
-  assert.equal(await signedInHome.getByText("Team summary unavailable.").isVisible(), true);
-  const unavailableConnections = signedInHome.getByRole("button", { name: "GitHub connections (Unavailable)" });
-  assert.equal(await unavailableConnections.count(), 1, "the unavailable connection destination must be labeled honestly");
-  await unavailableConnections.click();
+  assert.equal(await signedInHome.getByText("No personal GitHub snapshot is available yet.").isVisible(), true);
+  assert.equal(await signedInHome.getByRole("region", { name: "My open commitments" }).isVisible(), true);
+  assert.equal(await signedInHome.getByText("Team summary unavailable.").count(), 0);
+  const openConnections = signedInHome.getByRole("button", { name: "Open GitHub connections", exact: true });
+  assert.equal(await openConnections.count(), 1, "Home must expose the real Connections destination");
+  await openConnections.click();
   assert.equal(await signedInPage.getByRole("heading", { name: "Connections" }).count(), 1);
-  const connectionsWorkspace = signedInPage.getByRole("region", { name: "Connections workspace" });
-  assert.equal(await connectionsWorkspace.getAttribute("data-route-id"), "pripojeni");
-  assert.equal(await connectionsWorkspace.getAttribute("data-route-status"), "unavailable");
-  assert.equal(await signedInPage.getByText("This screen is unavailable in the Vision UI build.").isVisible(), true);
-  await signedInPage.getByRole("button", { name: "Overview" }).click();
+  const connectionsRoute = signedInPage.locator('section[data-route-id="pripojeni"]');
+  assert.equal(await connectionsRoute.getAttribute("data-route-status"), "partial");
+  const connectionsWorkspace = signedInPage.getByRole("region", { name: "GitHub connection workspace" });
+  assert.equal(await connectionsWorkspace.isVisible(), true);
+  const connectionModel = await signedInPage.evaluate(() => window.PapayaiRuntime.cti().github.connection);
+  assert.ok(["not-connected", "unavailable"].includes(connectionModel.state));
+  assert.equal(await signedInPage.getByText("This screen is unavailable in the Vision UI build.").count(), 0);
+  await signedInPage.getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();
   const unavailableRouteBefore = await signedInPage.evaluate(() => window.location.hash);
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Settings (Unavailable)" }).click();
@@ -444,6 +885,19 @@ ${build.stderr}`);
   await proposalsWorkspace.getByRole("button", { name: "Start job from proposal accepted", exact: true }).click();
   const proposalJobDialog = signedInPage.getByRole("dialog", { name: "New job" });
   await proposalJobDialog.waitFor({ timeout: 5000 });
+  const newJobSurface = await proposalJobDialog.evaluate(dialog => {
+    const style = getComputedStyle(dialog);
+    return {
+      background: style.backgroundColor,
+      image: style.backgroundImage,
+      foreground: style.color
+    };
+  });
+  assert.deepEqual(newJobSurface, {
+    background: "rgb(255, 255, 255)",
+    image: "none",
+    foreground: "rgb(15, 21, 53)"
+  }, `New job must open as a clear form instead of a dark template surface: ${JSON.stringify(newJobSurface)}`);
   assert.equal(await proposalJobDialog.getByRole("combobox", { name: "Client" }).innerText(), "Orchard Studio");
   assert.equal(await proposalJobDialog.getByLabel("Job name").inputValue(), "");
   assert.equal(await proposalJobDialog.getByLabel("Price").inputValue(), "12500");
@@ -456,14 +910,45 @@ ${build.stderr}`);
   await signedInPage.waitForFunction(() => window.Etalon.data.db.zakazky.some(job => job.nazev === "Accepted Orchard project"));
   const acceptedJob = await signedInPage.evaluate(() => {
     const job = window.Etalon.data.db.zakazky.find(item => item.nazev === "Accepted Orchard project");
-    return { client: job?.klient, amount: job?.cena, owner: job?.kdo };
+    const proposal = window.Etalon.data.db.nabidky.find(item => item.id === "vision-accepted-proposal");
+    return { id: job?.id, client: job?.klient, amount: job?.cena, owner: job?.kdo, linkedJobId: proposal?.zakazka };
   });
-  assert.deepEqual(acceptedJob, {
-    client: "vision-directory-orchard",
-    amount: 12500,
-    owner: "vision-fixture"
-  }, "saving must use Papayai's canonical job owner and preserve the proposal's client, amount, and owner");
-  await signedInPage.getByRole("button", { name: "Overview" }).click();
+  assert.equal(typeof acceptedJob.id, "string", "accepted-proposal job must receive an id");
+  assert.ok(acceptedJob.id);
+  assert.equal(acceptedJob.linkedJobId, acceptedJob.id, "the proposal must retain the created job link");
+  assert.deepEqual(
+    { client: acceptedJob.client, amount: acceptedJob.amount, owner: acceptedJob.owner },
+    { client: "vision-directory-orchard", amount: 12500, owner: "vision-fixture" },
+    "job creation must preserve the accepted proposal's client, amount, and owner"
+  );
+  const duplicateAttempt = await signedInPage.evaluate(() => {
+    const count = window.Etalon.data.db.zakazky.length;
+    const result = window.PapayaiRuntime.vytvorZakazku({
+      klient: "vision-directory-orchard",
+      nazev: "Duplicate accepted project",
+      typ: "Web",
+      cena: 12500,
+      odhad: 0,
+      termin: "",
+      dalsiKrok: "",
+      kdo: "vision-fixture",
+      nabidkaId: "vision-accepted-proposal"
+    });
+    return { result, count, after: window.Etalon.data.db.zakazky.length };
+  });
+  assert.deepEqual(duplicateAttempt, { result: null, count: jobsBeforeProposalHandoff + 1, after: jobsBeforeProposalHandoff + 1 },
+    "a stale accepted-proposal form must not create a second job");
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Proposals", exact: true }).click();
+  const linkedProposalRow = signedInPage.locator('[data-proposal-row="vision-accepted-proposal"]');
+  await linkedProposalRow.getByRole("button", { name: "Open linked job from proposal accepted", exact: true }).waitFor();
+  assert.equal(await linkedProposalRow.getByRole("button", { name: "Start job from proposal accepted", exact: true }).count(), 0,
+    "a linked accepted proposal must not offer duplicate job conversion");
+  await linkedProposalRow.getByRole("button", { name: "Open linked job from proposal accepted", exact: true }).click();
+  const linkedJobDetail = signedInPage.getByRole("region", { name: "Jobs workspace" }).getByLabel("Job name");
+  await linkedJobDetail.waitFor();
+  assert.equal(await linkedJobDetail.inputValue(), "Accepted Orchard project",
+    "the linked proposal action must open the created job detail, not a new job form");
+  await signedInPage.getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();
   await signedInPage.evaluate(() => {
     const D = window.Etalon.data;
@@ -476,30 +961,259 @@ ${build.stderr}`);
       db.zakazky.push({ id: "vision-fixture-job", cislo: "1", klient: "vision-fixture-client", nazev: "Fixture job", faze: 1, cena: 0, termin: D.den(tomorrow) });
       db.platby.push({ id: "vision-fixture-payment", zaplaceno: today, castka: 10000 });
       db.sliby.push({ id: "vision-fixture-promise", text: "Fixture promise", komu: "vision-fixture-client", termin: D.den(tomorrow), splneno: false, kdo: D.ja() });
-      db.zapisy.push({ id: "vision-fixture-note", zarazeno: false });
-      db.github = { pocty: [0, 1, 2], od: today, celkem: 3, zdroj: "github" };
+      db.nastaveni = db.nastaveni || {};
+      db.nastaveni.lide = [
+        ...(Array.isArray(db.nastaveni.lide) ? db.nastaveni.lide : []),
+        { id: "vision-other-owner", jm: "Vision teammate" }
+      ];
+      db.zapisy.push({
+        id: "vision-fixture-note",
+        text: "Vision clearable note",
+        prepis: "Vision clearable note body",
+        zdroj: "hlas",
+        navrh: null,
+        vazba: null,
+        zarazeno: false,
+        cas: Date.now() - 1000,
+        kdo: D.ja()
+      });
+      db.zapisy.push({
+        id: "vision-other-owner-note",
+        text: "Vision other owner note",
+        prepis: "Private note from another owner",
+        zdroj: "sdílení",
+        navrh: null,
+        vazba: null,
+        zarazeno: false,
+        cas: Date.now(),
+        kdo: "vision-other-owner"
+      });
+      db.github = { pocty: [0, 1, 2], od: today, celkem: 3, zdroj: "kalendar", kdy: today };
     });
   });
-  await signedInPage.waitForFunction(() => document.querySelectorAll('[data-home-value]').length === 7);
+  await signedInPage.waitForFunction(() => document.querySelectorAll('[data-home-value]').length === 3);
+  await signedInPage.evaluate(() => {
+    window.__voiceRecognitionInstances = [];
+    window.SpeechRecognition = class {
+      constructor() {
+        this.started = false;
+        this.stopped = false;
+        this.aborted = false;
+        window.__voiceRecognitionInstances.push(this);
+      }
+      start() { this.started = true; }
+      stop() { this.stopped = true; this.onend?.(); }
+      abort() { this.aborted = true; this.onend?.(); }
+    };
+  });
   await signedInPage.evaluate(() => { window.location.hash = "#zapis"; });
   const captureWorkspace = signedInPage.getByRole("region", { name: "Capture workspace" });
   await captureWorkspace.waitFor({ timeout: 5000 });
   const captureRoute = signedInPage.locator('section[data-route-id="zapis"]');
   assert.equal(await captureRoute.getAttribute("data-route-status"), "partial");
-  await captureWorkspace.getByRole("textbox", { name: "Write a note" }).fill("Vision typed capture integration");
+  assert.equal(await captureWorkspace.getByRole("list", { name: "Recent notes" })
+    .getByText("Private note from another owner", { exact: true }).count(), 0,
+  "Capture must not expose a note assigned to another owner");
+  const captureNote = captureWorkspace.getByRole("textbox", { name: "Write a note" });
+  assert.equal(await signedInPage.evaluate(() => window.Etalon.data.db.nastaveni.mikrofon), false,
+    "microphone access must start disabled");
+  assert.equal(await captureWorkspace.getByText(/Your browser may process spoken audio online/).count(), 1,
+    "Capture must disclose possible browser-side online speech processing");
+  await captureWorkspace.getByRole("button", { name: "Enable microphone", exact: true }).click();
+  await signedInPage.waitForFunction(() => window.Etalon.data.db.nastaveni.mikrofon === true);
+  await captureWorkspace.getByRole("button", { name: "Start voice capture", exact: true }).click();
+  const voiceOptions = await signedInPage.evaluate(() => {
+    const recognition = window.__voiceRecognitionInstances[0];
+    return { started: recognition.started, lang: recognition.lang, continuous: recognition.continuous, interimResults: recognition.interimResults };
+  });
+  assert.deepEqual(voiceOptions, { started: true, lang: "cs-CZ", continuous: true, interimResults: true });
+  await signedInPage.evaluate(() => {
+    const result = Object.assign([{ transcript: "Vision browser dictation draft" }], { isFinal: true });
+    window.__voiceRecognitionInstances[0].onresult({ results: [result] });
+  });
+  await signedInPage.waitForFunction(() => document.querySelector("#capture-note")?.value === "Vision browser dictation draft", null, { timeout: 5000 });
+  assert.equal(await captureNote.inputValue(), "Vision browser dictation draft");
+  assert.equal(await captureWorkspace.getByRole("button", { name: "Save to Inbox", exact: true }).isDisabled(), true,
+    "a live transcript cannot be saved before recognition stops");
+  await captureWorkspace.getByRole("button", { name: "Stop voice capture", exact: true }).click();
+  assert.equal(await captureNote.isEditable(), true);
+  assert.equal(await signedInPage.evaluate(() => window.Etalon.data.db.zapisy
+    .some(note => note.prepis === "Vision browser dictation draft")), false,
+  "dictation must remain a draft until Save to Inbox");
+  await captureNote.fill("");
+  await captureWorkspace.getByRole("button", { name: "Disable microphone", exact: true }).click();
+  await signedInPage.waitForFunction(() => window.Etalon.data.db.nastaveni.mikrofon === false);
+
+  await captureNote.fill("Vision typed capture integration");
   await captureWorkspace.getByRole("button", { name: "Save to Inbox", exact: true }).click();
   await captureWorkspace.getByRole("status").filter({ hasText: "Saved to Inbox." }).waitFor({ timeout: 5000 });
   await captureWorkspace.getByRole("list", { name: "Recent notes" }).getByText("Vision typed capture integration", { exact: true }).waitFor({ timeout: 5000 });
   assert.equal(await signedInPage.evaluate(() => window.Etalon.data.db.zapisy.filter(note => note.prepis === "Vision typed capture integration").length), 1,
     "Vision Capture must use the canonical Papayai note owner");
+  const inboxIds = await signedInPage.evaluate(() => {
+    const D = window.Etalon.data;
+    D.nastavFiltr("hromadka", "ja");
+    return {
+      capture: D.db.zapisy.find(note => note.prepis === "Vision typed capture integration")?.id,
+      suggestion: D.novyZapis("Vision note for Fixture job", "psaní"),
+      bulk: D.novyZapis("Vision bulk Inbox note", "psaní")
+    };
+  });
+  assert.ok(inboxIds.capture && inboxIds.suggestion && inboxIds.bulk);
+  await captureWorkspace.getByRole("button", { name: "Open Inbox", exact: true }).click();
+  const inboxRoute = signedInPage.locator('section[data-route-id="hromadka"]');
+  const inboxWorkspace = signedInPage.getByRole("region", { name: "Inbox workspace" });
+  await inboxWorkspace.waitFor({ timeout: 5000 });
+  assert.equal(await signedInPage.getByRole("heading", { name: "Inbox", exact: true }).count(), 1,
+    "the route shell must provide one Inbox page title without an internal duplicate");
+  assert.equal(await inboxRoute.getAttribute("data-route-status"), "partial");
+  const inboxFilter = inboxWorkspace.getByRole("group", { name: "Inbox view filter" });
+  const meFilter = inboxFilter.getByRole("radio", { name: "Me", exact: true });
+  const everyoneFilter = inboxFilter.getByRole("radio", { name: "Everyone", exact: true });
+  assert.equal(await meFilter.getAttribute("aria-checked"), "true");
+  assert.equal(await inboxWorkspace.getByRole("button", { name: "Open note Vision typed capture integration", exact: true }).count(), 1);
+  assert.equal(await inboxWorkspace.getByRole("button", { name: "Open note Vision other owner note", exact: true }).count(), 0,
+    "Me must not expose another owner's captured note");
+  await everyoneFilter.click();
+  assert.equal(await inboxWorkspace.getByRole("button", { name: "Open note Vision other owner note", exact: true }).count(), 1);
+  await meFilter.click();
+
+  await inboxWorkspace.getByRole("button", { name: "File suggestion for Vision note for Fixture job", exact: true }).click();
+  await signedInPage.waitForFunction(id => window.Etalon.data.db.zapisy.find(note => note.id === id)?.zarazeno, inboxIds.suggestion);
+  await inboxWorkspace.getByRole("button", { name: "Choose destination for Vision typed capture integration", exact: true }).click();
+  const destinationDialog = signedInPage.getByRole("dialog", { name: "Choose destination" });
+  await destinationDialog.getByRole("combobox", { name: "Destination" }).selectOption("vision-fixture-job");
+  await destinationDialog.getByRole("button", { name: "File to job", exact: true }).click();
+  await signedInPage.waitForFunction(id => {
+    const note = window.Etalon.data.db.zapisy.find(item => item.id === id);
+    return note?.zarazeno && note.vazba === "vision-fixture-job";
+  }, inboxIds.capture);
+
+  await inboxWorkspace.getByRole("button", { name: "Clear Vision clearable note from Inbox", exact: true }).click();
+  const clearDialog = signedInPage.getByRole("dialog", { name: "Clear note?" });
+  await clearDialog.getByRole("button", { name: "Clear note", exact: true }).click();
+  await signedInPage.waitForFunction(() => {
+    const note = window.Etalon.data.db.zapisy.find(item => item.id === "vision-fixture-note");
+    return note?.zarazeno && note.vazba === null;
+  });
+  await inboxWorkspace.getByRole("button", { name: "Undo", exact: true }).click();
+  await signedInPage.waitForFunction(() => !window.Etalon.data.db.zapisy.find(item => item.id === "vision-fixture-note")?.zarazeno);
+
+  await inboxWorkspace.getByRole("button", { name: "Write a note", exact: true }).click();
+  const inboxComposer = inboxWorkspace.getByRole("textbox", { name: "New note", exact: true });
+  await inboxComposer.fill("Vision manual Inbox note");
+  await inboxComposer.press("Enter");
+  await signedInPage.waitForFunction(() => window.Etalon.data.db.zapisy.some(note =>
+    note.prepis === "Vision manual Inbox note" && note.kdo === window.Etalon.data.ja()));
+  const manualInboxNoteId = await signedInPage.evaluate(() => window.Etalon.data.db.zapisy
+    .find(note => note.prepis === "Vision manual Inbox note")?.id);
+  assert.ok(manualInboxNoteId);
+  await inboxWorkspace.getByRole("button", { name: "Confirm all", exact: true }).click();
+  const confirmInboxDialog = signedInPage.getByRole("dialog", { name: "File all visible notes?" });
+  await confirmInboxDialog.getByRole("button", { name: "Confirm all", exact: true }).click();
+  const currentInboxIds = ["vision-fixture-note", inboxIds.bulk, manualInboxNoteId];
+  await signedInPage.waitForFunction(ids => ids.every(id =>
+    window.Etalon.data.db.zapisy.find(note => note.id === id)?.zarazeno), currentInboxIds);
+  assert.equal(await signedInPage.evaluate(() => window.Etalon.data.db.zapisy
+    .find(note => note.id === "vision-other-owner-note")?.zarazeno), false,
+  "Confirm all under Me must never file the hidden other-owner note");
+  await inboxWorkspace.getByRole("button", { name: "Undo", exact: true }).click();
+  await signedInPage.waitForFunction(ids => ids.every(id =>
+    !window.Etalon.data.db.zapisy.find(note => note.id === id)?.zarazeno), currentInboxIds);
+  await inboxWorkspace.getByRole("button", { name: "Open note Vision clearable note", exact: true }).click();
+  await inboxWorkspace.getByRole("button", { name: "Assign owner for Vision clearable note", exact: true }).click();
+  const ownerDialog = signedInPage.getByRole("dialog", { name: "Assign Inbox owner" });
+  await ownerDialog.getByRole("combobox", { name: "Owner" }).selectOption("vision-other-owner");
+  await ownerDialog.getByRole("button", { name: "Save assignment", exact: true }).click();
+  await signedInPage.waitForFunction(() => window.Etalon.data.db.zapisy
+    .find(note => note.id === "vision-fixture-note")?.kdo === "vision-other-owner");
+  const inboxEntryList = inboxWorkspace.getByRole("list", { name: "Inbox entries" });
+  assert.equal(await inboxEntryList.getByRole("button", { name: "Open note Vision clearable note", exact: true }).count(), 0,
+    "assigning the note to another owner must remove it from the Me view");
+  await everyoneFilter.click();
+  assert.equal(await inboxEntryList.getByRole("button", { name: "Open note Vision clearable note", exact: true }).count(), 1,
+    "Everyone must reveal the note under its new owner");
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();
+  const imeHeaderSearch = signedInPage.getByRole("searchbox", { name: "Search Papayai" });
+  await imeHeaderSearch.fill("vision-search-no-match-4f39");
+  const composingEnter = await imeHeaderSearch.evaluate(input => {
+    const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    Object.defineProperty(event, "isComposing", { value: true });
+    input.dispatchEvent(event);
+    return {
+      prevented: event.defaultPrevented,
+      route: document.querySelector("section[data-route-id]")?.getAttribute("data-route-id")
+    };
+  });
+  assert.deepEqual(composingEnter, { prevented: false, route: "prehled" },
+    "Enter used to commit an IME composition must not navigate away from the current route");
+  await imeHeaderSearch.press("Enter");
+  const imeSearchWorkspace = signedInPage.getByRole("region", { name: "Search workspace" });
+  await imeSearchWorkspace.getByRole("status").filter({ hasText: "No Papayai records match this query." }).waitFor({ timeout: 5000 });
+  assert.equal(await signedInPage.locator('section[data-route-id="hledani"]').getAttribute("data-route-status"), "partial");
+  const imeSearchInput = imeSearchWorkspace.getByRole("searchbox", { name: "Search" });
+  await imeSearchInput.focus();
+  assert.equal(await imeSearchInput.evaluate(input => input === document.activeElement), true);
+  await imeSearchInput.press("Escape");
+  assert.equal(await imeSearchInput.inputValue(), "");
+  assert.equal(await imeSearchInput.evaluate(input => input === document.activeElement), true,
+    "Escape must clear Search and return focus to the query field");
+  assert.equal(await imeHeaderSearch.inputValue(), "");
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Promises", exact: true }).click();
   const promisesRoute = signedInPage.locator('section[data-route-id="sliby"]');
   assert.equal(await promisesRoute.getAttribute("data-route-status"), "partial");
   const promisesWorkspace = signedInPage.getByRole("region", { name: "Promises workspace" });
   await promisesWorkspace.getByText("Fixture promise", { exact: true }).waitFor({ timeout: 5000 });
-  await signedInPage.getByRole("button", { name: "Overview" }).click();
+  const reschedulePromise = promisesWorkspace.getByRole("button", { name: "Reschedule Fixture promise", exact: true });
+  await reschedulePromise.click();
+  const rescheduleDialog = signedInPage.getByRole("dialog", { name: "Reschedule promise" });
+  await rescheduleDialog.getByLabel("Due date").fill(await signedInPage.evaluate(() => {
+    const D = window.Etalon.data;
+    return D.den(D.posun(D.dnes(), 3));
+  }));
+  await rescheduleDialog.getByRole("button", { name: "Save date", exact: true }).click();
+  await signedInPage.waitForFunction(() => {
+    const D = window.Etalon.data;
+    const promise = D.db.sliby.find(item => item.id === "vision-fixture-promise");
+    return promise?.termin === D.den(D.posun(D.dnes(), 3));
+  });
+  const promiseWork = signedInPage.getByRole("region", { name: "Promises list" });
+  const promiseMetrics = signedInPage.getByRole("region", { name: "Promise metrics" });
+  assert.equal(await promiseWork.evaluate((work, metrics) => Boolean(work.compareDocumentPosition(metrics) & Node.DOCUMENT_POSITION_FOLLOWING), await promiseMetrics.elementHandle()),
+    true, "the promise register must precede its summary metrics");
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Deadlines", exact: true }).click();
+  const deadlinesRoute = signedInPage.locator('section[data-route-id="terminy"]');
+  assert.equal(await deadlinesRoute.getAttribute("data-route-status"), "partial");
+  const deadlinesWorkspace = signedInPage.getByRole("region", { name: "Deadlines workspace" });
+  await deadlinesWorkspace.getByRole("heading", { name: "Statutory obligations" }).waitFor();
+  const deadlinesWork = deadlinesWorkspace.getByRole("region", { name: "Dated deadlines" });
+  const deadlineSummary = deadlinesWorkspace.getByRole("region", { name: "Deadline summary" });
+  assert.equal(await deadlinesWork.evaluate((work, summary) => Boolean(work.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING), await deadlineSummary.elementHandle()),
+    true, "dated work and obligations must precede summary numbers");
+  const obligation = await signedInPage.evaluate(() => {
+    const row = window.Etalon.data.terminovnik()[0];
+    return { id: row.kdy, title: row.co };
+  });
+  const obligationPromiseBefore = await signedInPage.evaluate(() => window.Etalon.data.db.sliby.length);
+  await deadlinesWorkspace.getByRole("button", { name: `Create promise ${obligation.title}`, exact: true }).click();
+  await signedInPage.waitForFunction(id => window.PapayaiRuntime.cti().deadlines?.obligations.some(item => item.id === id && item.promise), obligation.id);
+  const obligationPromise = await signedInPage.evaluate(id => {
+    const count = window.Etalon.data.db.sliby.length;
+    const result = window.PapayaiRuntime.vytvorSlibZPovinnosti(id);
+    return { result, count, after: window.Etalon.data.db.sliby.length };
+  }, obligation.id);
+  assert.equal(typeof obligationPromise.result, "string");
+  assert.equal(obligationPromise.count, obligationPromiseBefore + 1);
+  assert.equal(obligationPromise.after, obligationPromiseBefore + 1,
+    "repeating a statutory promise action must reuse the existing obligation promise");
+  const savedObligationPromise = await signedInPage.evaluate(id => {
+    const promise = window.Etalon.data.db.sliby.find(item => item.id === id);
+    return { text: promise?.text, dueDate: promise?.termin, owner: promise?.kdo };
+  }, obligationPromise.result);
+  assert.equal(savedObligationPromise.dueDate, obligation.id);
+  assert.equal(typeof savedObligationPromise.text, "string");
+  await signedInPage.getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Cash" }).click();
   const signedInCash = signedInPage.getByRole("region", { name: "Cash workspace" });
@@ -511,9 +1225,8 @@ ${build.stderr}`);
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Runway" }).click();
   const signedInRunway = signedInPage.getByRole("region", { name: "Runway workspace" });
   assert.equal(await signedInRunway.getAttribute("data-route-status"), "partial");
-  const runwayDetails = signedInRunway.getByRole("region", { name: "Runway details" });
-  assert.equal(await runwayDetails.locator("[data-runway-value]").innerText(), "Unknown");
-  assert.equal(await runwayDetails.getByText("Add a balance to see the forecast.", { exact: true }).isVisible(), true,
+  assert.equal(await signedInRunway.locator("[data-runway-value]").innerText(), "Unknown");
+  assert.equal(await signedInRunway.getByText("The account balance is not recorded. Income and outflow are known; account balances and runway are not.", { exact: true }).isVisible(), true,
     "Runway must not invent a starting balance or forecast");
 
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Calendar" }).click();
@@ -528,11 +1241,25 @@ ${build.stderr}`);
   assert.equal(await calendarTargetJobs.getAttribute("data-route-target"), "zakazky",
     "Calendar event routes must resolve through the existing destination registry");
 
-  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview" }).click();
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();
-  assert.equal(await signedInHome.locator('[data-home-value="jobs"]').innerText(), "2",
-    "the accepted proposal job and the later fixture job both count as active work");
-  assert.match(await signedInHome.locator('[data-home-value="paid-cash"]').innerText(), /10,000/);
+  assert.equal(await signedInHome.getByRole("region", { name: "Overview command center" }).getAttribute("data-overview-layout"), "vision-dashboard",
+    "Home must use the pinned Vision UI dashboard composition");
+  const incomeSection = signedInHome.getByRole("region", { name: "Paid income by month", exact: true });
+  const incomeSurface = await incomeSection.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { shadow: style.boxShadow, image: style.backgroundImage };
+  });
+  assert.deepEqual(incomeSurface, { shadow: "none", image: "none" },
+    "Home's supporting sections must use an editorial canvas, not repeat the raised-card surface");
+  const dashboardMetrics = signedInHome.locator("[data-home-stat]");
+  assert.deepEqual(await dashboardMetrics.evaluateAll(elements => elements.map(element => element.dataset.homeStat)),
+    ["cash", "runway", "jobs", "inbox"],
+    "overview must use the template's four-statistics row with real Papayai values");
+  assert.match(await signedInHome.locator('[data-home-stat="cash"]').innerText(), /10,000/,
+    "the dashboard cash statistic must come from recorded paid invoices");
+  assert.equal(await signedInHome.getByRole("region", { name: "Work queue" }).getByRole("listitem").count(), 3,
+    "the statistics row owns cash, runway, jobs, and inbox; the remaining queue holds other work signals");
   assert.equal(await signedInHome.locator('[data-home-value="radar"]').innerText(), "Unavailable");
   assert.equal(await signedInHome.getByText("Radar data is unavailable in this Home build.").isVisible(), true);
   assert.equal(await signedInHome.getByText("Fixture job").isVisible(), true);
@@ -563,6 +1290,102 @@ ${build.stderr}`);
     });
   });
   await signedInPage.waitForFunction(() => window.PapayaiRuntime.cti().jobs?.rows.length === 3);
+  await signedInNavigation.getByRole("button", { name: "Reports", exact: true }).click();
+  const reportRoute = signedInPage.locator('section[data-route-id="report"]');
+  const reportWorkspace = signedInPage.getByRole("article", { name: "Report workspace" });
+  await reportWorkspace.waitFor();
+  assert.equal(await reportRoute.getAttribute("data-route-status"), "partial");
+  const defaultReport = await signedInPage.evaluate(() => window.PapayaiRuntime.cti().report);
+  assert.equal(defaultReport.state, "ready");
+  assert.equal(defaultReport.period.key, "tyden");
+  await reportWorkspace.getByRole("combobox", { name: "Report period" }).selectOption("odFaktury");
+  await signedInPage.waitForFunction(() => window.PapayaiRuntime.cti().report.period.key === "odFaktury");
+  const reportModel = await signedInPage.evaluate(() => window.PapayaiRuntime.cti().report);
+  assert.equal(reportModel.metrics.cashReceivedAmount, 10000);
+  assert.notEqual(reportModel.metrics.issuedAmount, reportModel.metrics.cashReceivedAmount,
+    "issued invoices and cash received must remain separate measures");
+  await reportWorkspace.getByText(`${reportModel.metrics.cashReceivedAmountText} · ${reportModel.metrics.cashReceivedCount}`, { exact: true }).waitFor();
+  await reportWorkspace.getByText("Account-wide; grouped by payment date, not invoice date.", { exact: false }).waitFor();
+  const jsonDownloadPromise = signedInPage.waitForEvent("download");
+  await reportWorkspace.getByRole("button", { name: "Download JSON", exact: true }).click();
+  const jsonDownload = await jsonDownloadPromise;
+  const jsonPath = await jsonDownload.path();
+  const exportedReport = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+  assert.equal(exportedReport.metrics.cashReceivedAmount, reportModel.metrics.cashReceivedAmount);
+  assert.equal(Object.hasOwn(exportedReport.scope, "ownerId"), false,
+    "the report export must omit the internal profile identifier");
+  await reportWorkspace.getByText("JSON report downloaded.", { exact: true }).waitFor();
+  await reportWorkspace.getByRole("combobox", { name: "Report period" }).selectOption("mesic");
+  const changedPeriodLabel = await signedInPage.waitForFunction(() => window.PapayaiRuntime.cti().report.period.key === "mesic"
+    ? window.PapayaiRuntime.cti().report.period.label : null);
+  await reportWorkspace.getByRole("heading", { name: await changedPeriodLabel.jsonValue(), exact: true }).waitFor();
+
+  await signedInNavigation.getByRole("button", { name: "Board", exact: true }).click();
+  const boardRoute = signedInPage.locator('section[data-route-id="board"]');
+  const boardWorkspace = signedInPage.getByRole("region", { name: "Board workspace" });
+  await boardWorkspace.waitFor();
+  assert.equal(await boardRoute.getAttribute("data-route-status"), "partial");
+  const boardModel = await signedInPage.evaluate(() => window.PapayaiRuntime.cti().board);
+  assert.equal(boardModel.state, "ready");
+  assert.equal(boardModel.rows.some(row => row.title === "Fixture job"), true);
+  assert.equal(boardModel.rows.some(row => row.title === "Accepted Orchard project"), true);
+  assert.equal(boardModel.rows.some(row => row.title === "Fixture promise"), true);
+  assert.equal(boardModel.rows.some(row => row.title === "Other fixture job"), false,
+    "the personal Board must exclude work owned by another profile");
+  assert.equal(await boardWorkspace.getByText("Fixture job", { exact: true }).isVisible(), true);
+  assert.equal(await boardWorkspace.getByText("Accepted Orchard project", { exact: true }).isVisible(), true);
+  assert.equal(await boardWorkspace.getByText("Fixture promise", { exact: true }).isVisible(), true);
+  assert.equal(await boardWorkspace.getByText("Other fixture job", { exact: true }).count(), 0);
+  const boardJob = boardWorkspace.getByRole("button", { name: /Fixture job/ });
+  await boardJob.click();
+  const boardJobName = signedInPage.getByRole("region", { name: "Jobs workspace" }).getByLabel("Job name");
+  await boardJobName.waitFor();
+  assert.equal(await boardJobName.inputValue(), "Fixture job",
+    "Board commitments must open their real Papayai job");
+
+  await signedInNavigation.getByRole("button", { name: "Actions", exact: true }).click();
+  const actionsRoute = signedInPage.locator('section[data-route-id="ukony"]');
+  const actionsWorkspace = signedInPage.getByRole("region", { name: "Actions workspace" });
+  await actionsWorkspace.waitFor();
+  assert.equal(await actionsRoute.getAttribute("data-route-status"), "partial");
+  const actionBefore = await signedInPage.evaluate(() => {
+    const inbox = window.PapayaiRuntime.cti().actions.inbox;
+    return { ids: [...inbox.ids], count: inbox.visibleCount };
+  });
+  assert.equal(actionBefore.ids.includes("vision-fixture-note"), true);
+  await actionsWorkspace.getByRole("button", { name: "Review filing", exact: true }).click();
+  await actionsWorkspace.getByRole("button", { name: `Confirm filing of ${actionBefore.count}`, exact: true }).click();
+  await signedInPage.waitForFunction(() => {
+    const actions = window.PapayaiRuntime.cti().actions;
+    return actions.inbox.visibleCount === 0 && actions.history[0]?.outcome === "success";
+  });
+  assert.equal(await signedInPage.evaluate(() => window.PapayaiRuntime.cti().actions.history[0].actionId), "file-inbox");
+  await actionsWorkspace.getByRole("button", { name: "Undo last filing", exact: true }).click();
+  await signedInPage.waitForFunction(count => {
+    const actions = window.PapayaiRuntime.cti().actions;
+    return actions.inbox.visibleCount === count && actions.history[0]?.outcome === "undone";
+  }, actionBefore.count);
+  assert.deepEqual(await signedInPage.evaluate(() => window.PapayaiRuntime.cti().actions.inbox.ids), actionBefore.ids);
+
+  await signedInNavigation.getByRole("button", { name: "GitHub", exact: true }).click();
+  const githubRoute = signedInPage.locator('section[data-route-id="github"]');
+  const githubWorkspace = signedInPage.getByRole("region", { name: "GitHub workspace" });
+  await githubWorkspace.waitFor();
+  assert.equal(await githubRoute.getAttribute("data-route-status"), "partial");
+  const personalGitHub = await signedInPage.evaluate(() => window.PapayaiRuntime.cti().github.personal);
+  assert.equal(personalGitHub.state, "ready");
+  assert.equal(personalGitHub.total, 3);
+  assert.match(personalGitHub.sourceLabel, /^GitHub contribution calendar/);
+  assert.equal(await githubWorkspace.getByText("Papayai only reads GitHub data. It does not create, update, or delete GitHub items.", { exact: true }).isVisible(), true);
+  assert.equal(await githubWorkspace.getByText("Team", { exact: false }).count(), 0);
+  await githubWorkspace.getByRole("button", { name: "Manage connection", exact: true }).click();
+  await connectionsWorkspace.waitFor();
+  assert.equal(await connectionsRoute.getAttribute("data-route-status"), "partial");
+  assert.equal(await connectionsWorkspace.getByText("Papayai sends read requests only. GitHub controls the token's permissions.", { exact: true }).isVisible(), true);
+  assert.equal(await connectionsWorkspace.getByText("Team", { exact: false }).count(), 0);
+  await signedInNavigation.getByRole("button", { name: "Overview", exact: true }).click();
+  await signedInHome.waitFor();
+
   const headerSearch = signedInPage.getByRole("searchbox", { name: "Search Papayai" });
   await headerSearch.fill("Fixture job");
   await headerSearch.press("Enter");
@@ -585,6 +1408,22 @@ ${build.stderr}`);
   assert.equal(await signedInPage.getByRole("heading", { name: "Jobs", exact: true }).count(), 1,
     "Home agenda actions must keep their legacy destination");
   const jobsWorkspace = signedInPage.getByRole("region", { name: "Jobs workspace" });
+  const activeJobs = jobsWorkspace.getByRole("region", { name: "Work in progress", exact: true });
+  const jobsSurface = await activeJobs.evaluate(section => {
+    const style = getComputedStyle(section);
+    return {
+      radius: style.borderRadius,
+      shadow: style.boxShadow,
+      background: style.backgroundColor,
+      image: style.backgroundImage
+    };
+  });
+  assert.deepEqual(jobsSurface, {
+    radius: "0px",
+    shadow: "none",
+    background: "rgba(0, 0, 0, 0)",
+    image: "none"
+  }, `Jobs must use a flat work register instead of a generic gradient card: ${JSON.stringify(jobsSurface)}`);
   assert.equal(await jobsWorkspace.locator('[data-job-row="vision-fixture-job"]').isVisible(), true);
   assert.equal(await jobsWorkspace.getByText("Fixture care job").isVisible(), true);
   assert.equal(await jobsWorkspace.getByText("Other fixture job").count(), 0,
@@ -598,6 +1437,23 @@ ${build.stderr}`);
   await openFixtureJob.click();
   const fixtureJobDetail = signedInPage.getByRole("region", { name: "1 Fixture job" });
   assert.equal(await fixtureJobDetail.isVisible(), true);
+  const jobDetailSurface = await fixtureJobDetail.evaluate(section => {
+    const style = getComputedStyle(section);
+    return {
+      radius: style.borderRadius,
+      shadow: style.boxShadow,
+      background: style.backgroundColor,
+      image: style.backgroundImage
+    };
+  });
+  assert.deepEqual(jobDetailSurface, {
+    radius: "0px",
+    shadow: "none",
+    background: "rgba(0, 0, 0, 0)",
+    image: "none"
+  }, `Job detail must use the same editable work register as Jobs: ${JSON.stringify(jobDetailSurface)}`);
+  const jobClientColor = await fixtureJobDetail.getByText("Fixture client", { exact: true }).evaluate(element => getComputedStyle(element).color);
+  assert.notEqual(jobClientColor, "rgb(255, 255, 255)", "job detail fields must stay visible on the light register");
   assert.equal(await fixtureJobDetail.getByText("Fixture client", { exact: true }).isVisible(), true);
   assert.equal(await fixtureJobDetail.getByText("Call", { exact: true }).isVisible(), true);
   assert.equal(await fixtureJobDetail.getByText("Anyone", { exact: true }).isVisible(), true);
@@ -700,7 +1556,7 @@ ${build.stderr}`);
   assert.equal(await jobsWorkspace.locator("[data-job-row]").count(), 1,
     "phase chips filter the active list");
   assert.equal(await jobsWorkspace.getByText("Fixture care job").count(), 0);
-  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview" }).click();
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview", exact: true }).click();
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Jobs" }).click();
   assert.equal(await jobsWorkspace.getByRole("button", { name: "Call 1" }).getAttribute("aria-pressed"), "true",
     "phase filters stay selected while switching views");
@@ -719,5 +1575,326 @@ ${build.stderr}`);
   const jobButtonHeights = await jobsWorkspace.getByRole("button").evaluateAll(buttons =>
     buttons.map(button => button.getBoundingClientRect().height));
   assert.ok(jobButtonHeights.every(height => height >= 44), "Jobs controls must keep 44px touch targets");
+  await signedInPage.evaluate(() => {
+    const D = window.Etalon.data;
+    const today = D.den(D.dnes());
+    const yesterday = D.den(D.posun(D.dnes(), -1));
+    const from = D.den(D.posun(D.dnes(), -7));
+    const to = today;
+    D.zmen(db => {
+      db.li_leads.push(
+        { id: "vision-radar-open", stage: "NEW", data: { hunter: { source_id: "source_id", observed_at: yesterday, nadpis: "nadpis", veta: "veta", source: "source", source_url: "https://source.example", castka: 10000, do: D.den(D.posun(D.dnes(), 7)) } } },
+        { id: "vision-radar-second", stage: "NEW", data: { hunter: { source_id: "source_id_2", observed_at: today, nadpis: "nadpis", veta: "veta", source: "source", source_url: "https://source.example", castka: 0 } } }
+      );
+      db.seoData = {
+        slova: [{ id: "word_id", slovo: "slovo", pozice: 0, cil: 0, zamer: "", den: today, historie: [] }],
+        audit: { titulky: true },
+        stranky: [],
+        onpage: {},
+        linky: [],
+        ai: [],
+        gscImporty: [{ id: "batch_id", kind: "queries", importedAt: today, keys: ["gsc_key"] }],
+        gsc: [
+          { gscKey: "gsc_key", dotaz: "dotaz", prokliky: 0, zobrazeni: 0, pozice: 0, gscScope: { property: "sc-domain:property", from, to, type: "web" }, gscDimensions: { query: "dotaz" } },
+          { dotaz: "legacy", prokliky: 0, zobrazeni: 0, pozice: 0, gscScope: {}, gscDimensions: { query: "legacy" } }
+        ],
+        gscCas: []
+      };
+    });
+  });
+  await signedInPage.setViewportSize({ width: 1440, height: 900 });
+  await signedInNavigation.getByRole("button", { name: "Radar", exact: true }).click();
+  const radarRoute = signedInPage.locator('[data-route-id="radar"]');
+  const radarWorkspace = signedInPage.locator('[data-growth-workspace="radar"]');
+  await radarWorkspace.getByRole("heading", { name: "Radar", exact: true }).waitFor();
+  await radarRoute.getByText("Review findings, manual SEO checks, and imported Search Console evidence.", { exact: true }).waitFor();
+  await radarWorkspace.getByText("Finding date only. It is not a Hunter heartbeat or successful run.", { exact: true }).waitFor();
+  await radarWorkspace.getByRole("region", { name: "Keyword tracker" }).waitFor();
+  await radarWorkspace.getByRole("region", { name: "Manual site audit" }).waitFor();
+  await radarWorkspace.getByRole("region", { name: "Manual backlink ledger" }).waitFor();
+  await radarWorkspace.getByRole("region", { name: "Manual AI citation notes" }).waitFor();
+  assert.equal(await radarWorkspace.getByText("Imported query rows (1)", { exact: true }).count(), 0,
+    "Search Console data must not be selected implicitly");
+  assert.equal(await radarWorkspace.getByText(/legacy rows have no import scope/).count(), 1,
+    "legacy Search Console rows stay visibly unscoped");
+  const radarWidths = [320, 390, 402, 768, 1440, 1920];
+  const assertResponsiveModes = async (routeId, routeName) => {
+    for (const colorScheme of ["light", "dark"]) {
+      await signedInPage.emulateMedia({ colorScheme });
+      await signedInPage.waitForFunction(scheme => {
+        const expected = scheme === "light" ? "rgb(244, 246, 251)" : "rgb(3, 12, 29)";
+        return getComputedStyle(document.documentElement).backgroundColor === expected;
+      }, colorScheme, { timeout: 1000 });
+      const headingColor = await signedInPage.locator(`[data-route-id="${routeId}"] h4`).first().evaluate(element => getComputedStyle(element).color);
+      assert.equal(headingColor, colorScheme === "light" ? "rgb(52, 71, 103)" : "rgb(255, 255, 255)",
+        `${routeName} heading must remain legible in ${colorScheme} mode`);
+      const paperMaterial = await signedInPage.locator(`[data-route-id="${routeId}"] .MuiPaper-root`).first().evaluate(element => {
+        const style = getComputedStyle(element);
+        return {
+          backgroundColor: style.backgroundColor,
+          pageBackgroundColor: getComputedStyle(document.documentElement).backgroundColor,
+          backdropFilter: style.backdropFilter,
+          boxShadow: style.boxShadow,
+          borderWidth: style.borderTopWidth,
+          borderStyle: style.borderTopStyle
+        };
+      });
+      assert.notEqual(paperMaterial.backgroundColor, "rgba(0, 0, 0, 0)",
+        `${routeName} content surfaces must have a visible ${colorScheme} fill`);
+      assert.notEqual(paperMaterial.backgroundColor, paperMaterial.pageBackgroundColor,
+        `${routeName} content surfaces must be distinguishable from the page in ${colorScheme} mode`);
+      assert.equal(paperMaterial.backdropFilter, "none",
+        `${routeName} content must not use Liquid Glass blur in ${colorScheme} mode`);
+      assert.equal(paperMaterial.boxShadow, "none",
+        `${routeName} outlined content surfaces must not add shadow in ${colorScheme} mode`);
+      assert.notEqual(paperMaterial.borderWidth, "0px",
+        `${routeName} content surfaces need a visible material separator in ${colorScheme} mode`);
+      assert.equal(paperMaterial.borderStyle, "solid");
+      for (const width of radarWidths) {
+        await signedInPage.setViewportSize({ width, height: 900 });
+        const layout = await signedInPage.evaluate(() => ({
+          pageWidth: document.documentElement.scrollWidth,
+          windowWidth: window.innerWidth,
+          overflowingElements: [...document.querySelectorAll("body *")]
+            .map(element => {
+              const rect = element.getBoundingClientRect();
+              return { tag: element.tagName, id: element.id, className: String(element.className).slice(0, 60), left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), scrollWidth: element.scrollWidth, clientWidth: element.clientWidth };
+            })
+            .filter(element => element.right > window.innerWidth + 1)
+            .sort((left, right) => right.right - left.right)
+            .slice(0, 8)
+        }));
+        assert.equal(layout.pageWidth <= layout.windowWidth, true,
+          `${routeName} must fit ${width}px in ${colorScheme} mode without page-level horizontal scrolling: ${JSON.stringify(layout)}`);
+      }
+    }
+  };
+  await assertResponsiveModes("radar", "Radar");
+  await signedInPage.setViewportSize({ width: 1440, height: 900 });
+  await radarWorkspace.getByRole("combobox", { name: "Import batch" }).click();
+  await signedInPage.getByRole("option", { name: /batch_id/ }).click();
+  await radarWorkspace.getByRole("combobox", { name: "Search Console property" }).click();
+  await signedInPage.getByRole("option", { name: "sc-domain:property", exact: true }).click();
+  await radarWorkspace.getByRole("combobox", { name: "Report period and type" }).click();
+  await signedInPage.getByRole("option", { name: /web/ }).click();
+  await radarWorkspace.getByText("Imported query rows (1)", { exact: true }).waitFor();
+  await radarWorkspace.getByText("query: dotaz", { exact: true }).waitFor();
+  const acceptRadar = radarWorkspace.locator('[data-radar-row="source_id"]').getByRole("button", { name: "Accept nadpis" });
+  await acceptRadar.focus();
+  assert.equal(await acceptRadar.evaluate(button => button === document.activeElement), true,
+    "Radar decisions must be keyboard reachable");
+  assert.ok((await acceptRadar.boundingBox()).height >= 44, "Radar decisions must meet the 44px touch target");
+  await acceptRadar.click();
+  await signedInPage.waitForFunction(() => Boolean(window.Etalon.data.db.radar.prijate.source_id));
+  await radarWorkspace.locator('[data-radar-row="source_id"]').getByText("Accepted in Papayai", { exact: true }).waitFor();
+  await radarWorkspace.locator('[data-radar-row="source_id_2"]').getByRole("button", { name: "Dismiss nadpis" }).click();
+  await signedInPage.waitForFunction(() => Boolean(window.Etalon.data.db.radar.schovane.source_id_2));
+  await radarWorkspace.locator('[data-radar-row="source_id_2"]').waitFor({ state: "detached" });
+
+  await signedInPage.evaluate(() => { window.__growthTableStatus = { li_actions: 401 }; });
+  await signedInNavigation.getByRole("button", { name: "Sends", exact: true }).click();
+  const sendsRoute = signedInPage.locator('[data-route-id="automation-sends"]');
+  await sendsRoute.getByRole("alert").getByText(/HTTP 401/).waitFor();
+  assert.equal(await sendsRoute.locator('[data-growth-workspace="automation-sends"]').count(), 0,
+    "a denied action read must not become an empty or zero-valued Sends view");
+  await signedInPage.evaluate(() => { window.__growthTableStatus = {}; });
+  await sendsRoute.getByRole("button", { name: "Retry read", exact: true }).click();
+  const sendsWorkspace = signedInPage.locator('[data-growth-workspace="automation-sends"]');
+  await sendsWorkspace.getByRole("heading", { name: "Sends", exact: true }).waitFor();
+  await sendsRoute.getByText("Inspect confirmed action evidence separately from pending and uncertain work.", { exact: true }).waitFor();
+  await sendsWorkspace.getByText("Confirmed action audit", { exact: true }).waitFor();
+  await sendsWorkspace.getByText("Uncertain delivery; verify before any retry", { exact: true }).waitFor();
+  assert.equal(await sendsWorkspace.getByRole("button").count(), 0, "Sends is read only");
+  await assertResponsiveModes("automation-sends", "Sends");
+
+  await signedInPage.setViewportSize({ width: 1440, height: 900 });
+  await signedInNavigation.getByRole("button", { name: "Accounts", exact: true }).click();
+  const accountsRoute = signedInPage.locator('[data-route-id="automation-accounts"]');
+  const accountsWorkspace = signedInPage.locator('[data-growth-workspace="automation-accounts"]');
+  await accountsWorkspace.getByRole("heading", { name: "Accounts", exact: true }).waitFor();
+  const accountsRoster = accountsWorkspace.getByRole("region", { name: "Sender account roster", exact: true });
+  const accountCards = accountsRoster.getByRole("list", { name: "Sender account status" });
+  await accountCards.waitFor();
+  assert.equal(await accountsRoster.getByRole("table").count(), 0,
+    "Accounts must use a responsive account-status view, not repeat Automation's evidence table");
+  const accountRows = accountCards.getByRole("listitem");
+  assert.equal(await accountRows.count(), 1, "the account status view must contain the fixture account exactly once");
+  const accountRow = accountRows.filter({ hasText: "label" });
+  assert.equal(await accountRow.count(), 1, "the account card must keep its source label visible");
+  assert.equal(await accountRow.getByRole("heading", { name: "label", exact: true }).count(), 1,
+    "each account must have a navigable semantic heading");
+  const accountText = (await accountRow.innerText()).replace(/\s+/g, " ").trim();
+  assert.match(accountText, /Active: Enabled/,
+    "the configured active state must remain distinct");
+  assert.match(accountText, /Autopilot: Enabled/,
+    "the configured autopilot state must remain distinct");
+  assert.match(accountText, /LinkedIn authorization: Not reported/,
+    "configuration flags must not imply LinkedIn authorization");
+  assert.match(accountText, /Stale heartbeat/,
+    "the stale helper heartbeat must remain visible");
+  assert.match(accountText, /Paused for LinkedIn verification/,
+    "the sanitized helper state must remain visible");
+  assert.doesNotMatch(accountText, /\bcheckpoint\b/,
+    "raw helper status must never be exposed");
+  assert.match(accountText, /Enabled: Enabled/,
+    "the configured discovery flag must remain visible");
+  assert.match(accountText, /Stale running record/,
+    "an expired discovery lease must be identified as stale");
+  assert.match(accountText, /Last success:/,
+    "the reported discovery success timestamp must remain visible");
+
+  await assertResponsiveModes("automation-accounts", "Accounts");
+  await signedInPage.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await signedInPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
+    "Accounts must not force page-level horizontal scrolling on a phone");
+  const accountCardLayout = await accountRow.evaluate(card => {
+    const bounds = card.getBoundingClientRect();
+    return {
+      width: bounds.width,
+      scrollWidth: card.scrollWidth,
+      clientWidth: card.clientWidth,
+      right: bounds.right,
+      viewportWidth: window.innerWidth
+    };
+  });
+  assert.ok(accountCardLayout.width <= 390 && accountCardLayout.right <= 391,
+    `the account card must fit the phone viewport: ${JSON.stringify(accountCardLayout)}`);
+  assert.ok(accountCardLayout.scrollWidth <= accountCardLayout.clientWidth + 1,
+    `account evidence must wrap instead of creating an inner horizontal scroll: ${JSON.stringify(accountCardLayout)}`);
+  assert.match((await accountRow.innerText()).replace(/\s+/g, " "), /Stale running record/,
+    "the discovery evidence must remain visible in the phone card");
+
+  await signedInPage.setViewportSize({ width: 1440, height: 900 });
+  await signedInPage.evaluate(() => { window.__growthAccountReadPending = true; });
+  await signedInNavigation.getByRole("button", { name: "Overview", exact: true }).click();
+  await signedInNavigation.getByRole("button", { name: "Accounts", exact: true }).click();
+  await accountsRoute.getByText("Checking access and loading records...", { exact: true }).waitFor({ state: "visible" });
+  await signedInPage.waitForFunction(() => typeof window.__releaseGrowthAccountRead === "function");
+  assert.equal(await accountsRoute.getByRole("table").count(), 0,
+    "Accounts must not show an inventory while its account read is loading");
+  assert.equal(await accountsRoute.getByText("No account rows were returned. Account authorization and helper health are not reported.", { exact: true }).count(), 0,
+    "loading must not be presented as an empty account source");
+  await signedInPage.evaluate(() => {
+    window.__growthAccountReadPending = false;
+    window.__releaseGrowthAccountRead(500);
+    window.__releaseGrowthAccountRead = null;
+  });
+  await accountsRoute.getByRole("alert").getByText(/HTTP 500/).waitFor({ state: "visible" });
+  assert.equal(await accountsRoute.getByRole("table").count(), 0,
+    "a failed account read must not render stale account rows");
+  assert.equal(await accountsRoute.getByText("No account rows were returned. Account authorization and helper health are not reported.", { exact: true }).count(), 0,
+    "a failed account read must stay distinct from an empty source");
+  await signedInPage.evaluate(() => { window.__growthTableStatus = { li_accounts: 200 }; });
+  await accountsRoute.getByRole("button", { name: "Retry read", exact: true }).click();
+  await accountRows.first().waitFor({ state: "visible" });
+  await signedInPage.evaluate(() => { window.__growthTableStatus = {}; });
+
+  await signedInPage.setViewportSize({ width: 1440, height: 900 });
+  const automationCallsBeforeMissingCredentials = await signedInPage.evaluate(() =>
+    window.__growthFetchCalls.filter(call => call.url.includes("/li_")).length);
+  await signedInPage.evaluate(() => { window.Etalon.ucet.token = () => ""; });
+  await signedInNavigation.getByRole("button", { name: "Automations", exact: true }).click();
+  const automationRoute = signedInPage.locator('[data-route-id="automation"]');
+  await automationRoute.getByRole("alert").getByText("Sign in to Papayai first.", { exact: true }).waitFor();
+  assert.equal(await automationRoute.locator('[data-growth-workspace="automation"]').count(), 0,
+    "missing credentials must not become an empty automation workspace");
+  assert.equal(await signedInPage.evaluate(() =>
+    window.__growthFetchCalls.filter(call => call.url.includes("/li_")).length), automationCallsBeforeMissingCredentials,
+    "missing credentials must stop before reading automation records");
+  assert.equal(await signedInPage.getByText(/fixture-token|fixture-key/).count(), 0,
+    "credential values must never appear in the UI");
+  await signedInPage.evaluate(() => { window.Etalon.ucet.token = () => "fixture-token"; });
+  await automationRoute.getByRole("button", { name: "Retry read", exact: true }).click();
+  const automationWorkspace = signedInPage.locator('[data-growth-workspace="automation"]');
+  await automationWorkspace.getByRole("heading", { name: "Automation", exact: true }).waitFor();
+  await automationRoute.getByText("Review configured policy and runtime evidence without changing worker state.", { exact: true }).waitFor();
+  await automationWorkspace.getByText("Discovery findings are not messages. A completed discovery run does not confirm any LinkedIn delivery.", { exact: true }).waitFor();
+  const automationAccountEvidence = automationWorkspace.getByRole("region", { name: "Automation authorization and health", exact: true });
+  const automationAccountsTable = automationAccountEvidence.getByRole("table");
+  assert.equal(await automationAccountsTable.count(), 1,
+    "Automation must retain the account table in its authorization and health section");
+  const automationAccountHeaders = (await automationAccountsTable.getByRole("columnheader").allInnerTexts())
+    .map(text => text.replace(/\s+/g, " ").trim());
+  assert.deepEqual(automationAccountHeaders, [
+    "Account", "Active", "Autopilot", "LinkedIn authorization",
+    "Helper heartbeat", "Sanitized helper state", "Discovery"
+  ], "Automation keeps the evidence matrix instead of copying the Accounts status cards");
+  const automationAccountRow = automationAccountsTable.locator("tbody tr").filter({ hasText: "label" });
+  assert.equal(await automationAccountRow.count(), 1,
+    "Automation account evidence must preserve the fixture account row");
+  const automationAccountRowHeader = automationAccountRow.getByRole("rowheader");
+  assert.equal(await automationAccountRowHeader.count(), 1,
+    "Automation must preserve the account name as a semantic row header");
+  assert.equal((await automationAccountRowHeader.innerText()).trim(), "label");
+  const automationAccountCells = automationAccountRow.locator("th, td");
+  const authorizationColumn = automationAccountHeaders.indexOf("LinkedIn authorization");
+  assert.equal((await automationAccountCells.nth(authorizationColumn).innerText()).trim(), "Not reported",
+    "Automation must not imply LinkedIn authorization from configured account flags");
+  const automationCallsBefore = await signedInPage.evaluate(() =>
+    window.__growthFetchCalls.filter(call => call.url.includes("/li_")).length);
+  await assertResponsiveModes("automation", "Automation");
+  const unsafeAutomationCalls = await signedInPage.evaluate(() => {
+    const tables = /^\/rest\/v1\/(?:li_actions|li_settings|li_jobs|li_accounts|li_hunt_state)$/;
+    return window.__growthFetchCalls.filter(call => tables.test(new URL(call.url).pathname) && call.method !== "GET");
+  });
+  assert.deepEqual(unsafeAutomationCalls, [], "automation data is read with safe GET requests only");
+  assert.ok(automationCallsBefore > 0, "the operational routes must load their source records");
+
+  await signedInPage.evaluate(() => {
+    const D = window.Etalon.data;
+    D.zmen(db => {
+      db.li_leads = [];
+      db.radar = { prijate: {}, schovane: {} };
+      db.seoData = {
+        slova: [], audit: {}, stranky: [], onpage: {}, linky: [], ai: [],
+        gscImporty: [], gsc: [], gscCas: []
+      };
+    });
+    const previousFetch = window.fetch.bind(window);
+    const automationTables = /^\/rest\/v1\/(?:li_actions|li_settings|li_jobs|li_accounts|li_hunt_state)$/;
+    window.fetch = async (input, init = {}) => {
+      const url = new URL(typeof input === "string" ? input : input.url, window.location.href);
+      const method = init.method || "GET";
+      if (method === "GET" && automationTables.test(url.pathname)) {
+        window.__growthFetchCalls.push({ url: url.href, method });
+        return new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      return previousFetch(input, init);
+    };
+  });
+  await signedInNavigation.getByRole("button", { name: "Radar", exact: true }).click();
+  const emptyRadar = signedInPage.locator('[data-growth-workspace="radar"]');
+  await emptyRadar.getByText("No current findings or observation date are available. Source freshness is unknown.", { exact: true }).waitFor();
+  await emptyRadar.getByText("No manually saved keyword rows.", { exact: true }).waitFor();
+  await emptyRadar.getByText("No manually saved pages.", { exact: true }).waitFor();
+  await emptyRadar.getByText("No manually saved backlinks.", { exact: true }).waitFor();
+  await emptyRadar.getByText("No manually saved AI citation notes.", { exact: true }).waitFor();
+  await emptyRadar.getByText("No saved Search Console imports. Import management remains in SEO.", { exact: true }).waitFor();
+
+  await signedInNavigation.getByRole("button", { name: "Sends", exact: true }).click();
+  const emptySends = signedInPage.locator('[data-growth-workspace="automation-sends"]');
+  await emptySends.getByText("No confirmed action rows were returned for this period.", { exact: true }).waitFor();
+  await emptySends.getByText("No recent job rows were returned.", { exact: true }).waitFor();
+  await emptySends.getByText("Pending: 0", { exact: true }).waitFor();
+  await emptySends.getByText("Running with current evidence: 0", { exact: true }).waitFor();
+  assert.equal(await emptySends.getByRole("button").count(), 0, "empty Sends stays read only");
+
+  await signedInNavigation.getByRole("button", { name: "Accounts", exact: true }).click();
+  const emptyAccounts = signedInPage.locator('[data-growth-workspace="automation-accounts"]');
+  await emptyAccounts.getByText("No account rows were returned. Account authorization and helper health are not reported.", { exact: true }).waitFor();
+  assert.equal(await emptyAccounts.getByRole("table").count(), 0,
+    "an empty account source must preserve its explicit state instead of rendering an empty table");
+  assert.equal(await emptyAccounts.getByText("Authorized", { exact: true }).count(), 0,
+    "an empty account source cannot imply authorization");
+  assert.equal(await emptyAccounts.getByText("Heartbeat within 10 minutes", { exact: true }).count(), 0,
+    "an empty account source cannot imply a healthy worker");
+
+  await signedInNavigation.getByRole("button", { name: "Automations", exact: true }).click();
+  const emptyAutomation = signedInPage.locator('[data-growth-workspace="automation"]');
+  await emptyAutomation.getByText("No account rows were returned. Account authorization and helper health are not reported.", { exact: true }).waitFor();
+  assert.equal(await emptyAutomation.getByText("Enabled", { exact: true }).count(), 0,
+    "missing policy rows cannot imply enabled automation");
+
+
   assert.deepEqual(signedInErrors, []);
 });
