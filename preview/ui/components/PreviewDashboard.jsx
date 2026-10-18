@@ -424,7 +424,8 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
   const currentRoute = requestedRoute.target ? resolveRoute(requestedRoute.target) : requestedRoute;
   const activeLabel = currentRoute.label;
   const home = currentRoute.id === "prehled";
-  const jobsPage = currentRoute.id === "zakazky";
+  const newJobPage = currentRoute.id === "nova";
+  const jobsPage = currentRoute.id === "zakazky" || newJobPage;
   const clientPage = currentRoute.id === "klienti";
   const proposalsPage = currentRoute.id === "nabidky";
   const promisesPage = currentRoute.id === "sliby";
@@ -457,8 +458,8 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
   const growthPage = seoPage || outreachPage || leadsPage || repliesPage || radarPage || sendsPage || accountsPage || automationPage;
 
   useEffect(() => {
-    if (!jobsPage) setSelectedJobId(null);
-  }, [jobsPage]);
+    if (!jobsPage || newJobPage) setSelectedJobId(null);
+  }, [jobsPage, newJobPage]);
 
   const navigateSearchResult = (route, id) => {
     const destination = resolveRoute(route);
@@ -491,6 +492,7 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
       <VuiTypography variant="body2" color="text" mb={1}>
         {home
           ? snapshot.overview?.todayLabel || "Your workspace at a glance"
+        : newJobPage ? "Create a new job for an existing client"
         : jobsPage ? "Work in progress and paid jobs"
         : boardPage ? "Personal commitments, grouped by status and urgency"
         : reportPage ? "A dated report with profile activity and account-wide cash sources"
@@ -548,7 +550,7 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
             : !snapshot.ucet.prihlasen
               ? <MessagePanel title="Your Papayai account">Use Account &gt; Sign in to open your private Papayai data.</MessagePanel>
               : snapshot.jobs
-                ? <JobsWorkspace jobs={snapshot.jobs} clients={snapshot.clients?.rows || []} onCreateJob={onCreateJob} onOwnerFilter={onOwnerFilter} selectedPhases={selectedJobPhases} onSelectedPhases={setSelectedJobPhases} selectedJobId={jobPrefill ? null : selectedJobId} onSelectJob={setSelectedJobId} getJob={onJobLookup} onSaveField={onJobFieldSave} onAssignJobOwner={onAssignJobOwner} onMoveJobToPhase={onMoveJobToPhase} jobPrefill={jobPrefill} onJobPrefillConsumed={consumeJobPrefill} />
+                ? <JobsWorkspace jobs={snapshot.jobs} clients={snapshot.clients?.rows || []} onCreateJob={onCreateJob} onOwnerFilter={onOwnerFilter} selectedPhases={selectedJobPhases} onSelectedPhases={setSelectedJobPhases} selectedJobId={jobPrefill ? null : selectedJobId} onSelectJob={setSelectedJobId} getJob={onJobLookup} onSaveField={onJobFieldSave} onAssignJobOwner={onAssignJobOwner} onMoveJobToPhase={onMoveJobToPhase} jobPrefill={jobPrefill} onJobPrefillConsumed={consumeJobPrefill} openNewJobOnLoad={newJobPage} />
                 : <MessagePanel title="Jobs data unavailable">The existing job data APIs are not available.</MessagePanel>
           : clientPage
             ? !snapshot.pripraveno

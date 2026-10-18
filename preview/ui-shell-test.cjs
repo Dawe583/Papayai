@@ -26,11 +26,11 @@ test("Vision UI shell renders and navigation works on desktop, tablet, and phone
   assert.equal(routeRegistry.every(route => ["partial", "flow", "unavailable"].includes(route.status)), true,
     "every registered screen must resolve to a partial view, a reachable flow, or an explicit unavailable state");
   assert.deepEqual(routeRegistry.filter(route => route.status === "partial").map(route => route.id).sort(),
-    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "cashflow", "dokumenty", "github", "hledani", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "outreach", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
+    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "cashflow", "dokumenty", "github", "hledani", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "nova", "outreach", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
     "work and GitHub routes use their scoped owner APIs; other unavailable routes stay explicit");
   assert.deepEqual(routeRegistry.filter(route => route.status === "flow").map(route => route.id).sort(),
     ["klient", "nabidka", "zakazka"], "detail and main-menu destinations must map through existing flows");
-  assert.equal(routeRegistry.filter(route => route.status === "unavailable").length, registeredViews.length - 34,
+  assert.equal(routeRegistry.filter(route => route.status === "unavailable").length, registeredViews.length - 35,
     "every remaining route must be explicitly unavailable");
   assert.equal(routeTarget("hledani"), "Search");
   assert.equal(routeTarget("kasa"), "Cash");
@@ -43,6 +43,7 @@ test("Vision UI shell renders and navigation works on desktop, tablet, and phone
   assert.equal(routeTarget("zapis"), "Capture");
   assert.equal(routeTarget("soukromi"), "Privacy policy");
   assert.equal(routeTarget("zakazka"), "Jobs");
+  assert.equal(routeTarget("nova"), "New job");
   assert.equal(routeTarget("board"), "Board");
   assert.equal(routeTarget("report"), "Reports");
   assert.equal(routeTarget("ukony"), "Actions");
@@ -160,10 +161,10 @@ ${build.stderr}`);
     name: button.innerText.trim()
   })));
   const moduleRouteIds = await page.evaluate(() => window.Etalon.data.MODULY.map(item => item.kam));
-  assert.deepEqual(routeRows.map(row => row.id).sort(), [...moduleRouteIds, "dokumenty", "outreach", "provoz", "radar", "ridic", "zapis", "ukony", "soukromi", "terminy", "pripojeni", "prihlaseni"].sort(),
-    "The sidebar must expose every main-menu destination plus Documents, Operations, Driver overview, Outreach, Deadlines, Capture, Actions, Connections, Sign in, and Privacy; this does not assert all registered views");
+  assert.deepEqual(routeRows.map(row => row.id).sort(), [...moduleRouteIds, "dokumenty", "nova", "outreach", "provoz", "radar", "ridic", "zapis", "ukony", "soukromi", "terminy", "pripojeni", "prihlaseni"].sort(),
+    "The sidebar must expose every main-menu destination plus New job, Documents, Operations, Driver overview, Outreach, Deadlines, Capture, Actions, Connections, Sign in, and Privacy; this does not assert all registered views");
   assert.deepEqual(routeRows.filter(row => row.status === "partial").map(row => row.id).sort(),
-    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "dokumenty", "github", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "outreach", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
+    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "dokumenty", "github", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "nova", "outreach", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
     "sidebar destinations with implemented content must disclose partial parity");
   assert.equal(routeRows.find(row => row.id === "soukromi").status, "partial");
   const unavailableRows = routeRows.filter(row => row.status === "unavailable");
@@ -827,6 +828,15 @@ ${build.stderr}`);
   assert.equal(await emptyJobs.getByText("Nothing on the bench").isVisible(), true);
   assert.equal(await emptyJobs.locator("[data-job-row]").count(), 0,
     "an empty database must not produce placeholder job rows");
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "New job", exact: true }).click();
+  const newJobRoute = signedInPage.locator('section[data-route-id="nova"]');
+  await newJobRoute.waitFor();
+  assert.equal(await newJobRoute.getAttribute("data-route-status"), "partial");
+  const routedNewJobDialog = signedInPage.getByRole("dialog", { name: "New job" });
+  await routedNewJobDialog.waitFor();
+  assert.equal(await routedNewJobDialog.getByLabel("Job name").inputValue(), "");
+  await routedNewJobDialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await routedNewJobDialog.waitFor({ state: "hidden" });
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();
   assert.equal(await signedInHome.getByText("No personal GitHub snapshot is available yet.").isVisible(), true);

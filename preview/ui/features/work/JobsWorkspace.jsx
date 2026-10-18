@@ -23,19 +23,31 @@ import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
 import JobKindCatalog from "./JobKindCatalog.jsx";
 import { visionColors } from "../../theme.js";
 
-function Surface({ title, children, labelledBy }) {
+function Surface({ title, children, labelledBy, tone = "dark" }) {
+  const light = tone === "light";
   return (
     <VuiBox
       component="section"
       aria-labelledby={labelledBy}
-      variant="gradient"
-      bgColor="dark"
-      borderRadius="lg"
-      boxShadow="md"
+      variant={light ? undefined : "gradient"}
+      bgColor={light ? undefined : "dark"}
+      borderRadius={light ? 0 : "lg"}
+      boxShadow={light ? "none" : "md"}
       p={{ xs: 2, sm: 3 }}
       minWidth={0}
+      sx={light ? {
+        borderTop: "1px solid #d0d5dd",
+        backgroundColor: "transparent",
+        "& .MuiInputBase-root": {
+          backgroundColor: "#fff !important",
+          color: `${visionColors.dark} !important`,
+          borderColor: "#98a2b3",
+          "& input": { color: `${visionColors.dark} !important` },
+          "& input::placeholder": { color: visionColors.dark, opacity: 0.65 }
+        }
+      } : undefined}
     >
-      <VuiTypography id={labelledBy} component="h2" variant="button" color="white" fontWeight="bold" display="block" mb={2}>
+      <VuiTypography id={labelledBy} component="h2" variant="button" color={light ? "dark" : "white"} fontWeight="bold" display="block" mb={2}>
         {title}
       </VuiTypography>
       {children}
@@ -58,15 +70,15 @@ function JobTable({ rows, archive = false, onOpen }) {
         size="small"
         sx={{
           minWidth: 720,
-          "& .MuiTableCell-root": { borderColor: "rgba(255, 255, 255, 0.12)" },
+          "& .MuiTableCell-root": { borderColor: "rgba(16, 24, 40, 0.12)" },
           "& .MuiTableHead-root .MuiTableCell-root": {
-            color: visionColors.text,
+            color: visionColors.dark,
             fontSize: "0.75rem",
             fontWeight: 700,
             letterSpacing: "0.04em",
             textTransform: "uppercase"
           },
-          "& .MuiTableBody-root .MuiTableCell-root": { color: visionColors.white }
+          "& .MuiTableBody-root .MuiTableCell-root": { color: visionColors.dark }
         }}
       >
         <TableHead>
@@ -89,18 +101,18 @@ function JobTable({ rows, archive = false, onOpen }) {
               data-archive-row={archive ? job.id : undefined}
             >
               <TableCell>
-                <VuiTypography variant="button" color="white" fontWeight="medium" display="block">
+                <VuiTypography variant="button" color="dark" fontWeight="medium" display="block">
                   {job.number} {job.title}
                 </VuiTypography>
               </TableCell>
               <TableCell>
-                <VuiTypography variant="caption" color="text">{job.client}</VuiTypography>
+                <VuiTypography variant="caption" color="dark">{job.client}</VuiTypography>
               </TableCell>
-              {!archive && <TableCell><VuiTypography variant="caption" color="text">{job.phaseLabel}</VuiTypography></TableCell>}
-              {!archive && <TableCell><VuiTypography variant="caption" color="text">{job.owner}</VuiTypography></TableCell>}
-              {!archive && <TableCell><VuiTypography variant="caption" color="text">{job.deadline}</VuiTypography></TableCell>}
+              {!archive && <TableCell><VuiTypography variant="caption" color="dark">{job.phaseLabel}</VuiTypography></TableCell>}
+              {!archive && <TableCell><VuiTypography variant="caption" color="dark">{job.owner}</VuiTypography></TableCell>}
+              {!archive && <TableCell><VuiTypography variant="caption" color="dark">{job.deadline}</VuiTypography></TableCell>}
               <TableCell align="right">
-                <VuiTypography variant="caption" color="white">{job.priceText}</VuiTypography>
+                <VuiTypography variant="caption" color="dark">{job.priceText}</VuiTypography>
               </TableCell>
               <TableCell align="right">
                 <VuiButton
@@ -122,18 +134,18 @@ function JobTable({ rows, archive = false, onOpen }) {
 
 function DetailField({ label, value }) {
   return (
-    <VuiBox sx={{ minWidth: 0, borderBottom: "1px solid rgba(255, 255, 255, 0.12)", py: 1.5 }}>
-      <VuiTypography variant="caption" color="text" display="block" mb={0.5}>{label}</VuiTypography>
-      <VuiTypography variant="body2" color="white" sx={{ overflowWrap: "anywhere" }}>{value}</VuiTypography>
+    <VuiBox sx={{ minWidth: 0, borderBottom: "1px solid #d0d5dd", py: 1.5 }}>
+      <VuiTypography variant="caption" color="dark" display="block" mb={0.5}>{label}</VuiTypography>
+      <VuiTypography variant="body2" color="dark" sx={{ overflowWrap: "anywhere" }}>{value}</VuiTypography>
     </VuiBox>
   );
 }
 
 function DetailSelect({ id, label, value, options, onChange, displayEmpty = false }) {
   return (
-    <VuiBox sx={{ minWidth: 0, borderBottom: "1px solid rgba(255, 255, 255, 0.12)", py: 1.5 }}>
+    <VuiBox sx={{ minWidth: 0, borderBottom: "1px solid #d0d5dd", py: 1.5 }}>
       <FormControl fullWidth>
-        <InputLabel id={`${id}-label`} shrink sx={{ color: visionColors.text }}>{label}</InputLabel>
+        <InputLabel id={`${id}-label`} shrink sx={{ color: visionColors.dark }}>{label}</InputLabel>
         <Select
           id={id}
           labelId={`${id}-label`}
@@ -142,10 +154,10 @@ function DetailSelect({ id, label, value, options, onChange, displayEmpty = fals
           displayEmpty={displayEmpty}
           onChange={onChange}
           sx={{
-            color: visionColors.white,
+            color: visionColors.dark,
             minHeight: 44,
-            "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(255, 255, 255, 0.28)" },
-            "& .MuiSvgIcon-root": { color: visionColors.text }
+            "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(16,24,40,0.28)" },
+            "& .MuiSvgIcon-root": { color: visionColors.dark }
           }}
         >
           {options.map(option => (
@@ -181,8 +193,8 @@ function EditableJobField({ field, label, value, onSave, inputMode, maxLength, m
   }
 
   return (
-    <VuiBox sx={{ minWidth: 0, borderBottom: "1px solid rgba(255, 255, 255, 0.12)", py: 1.5 }}>
-      <VuiTypography id={`${inputId}-label`} variant="caption" color="text" display="block" mb={0.5}>
+    <VuiBox sx={{ minWidth: 0, borderBottom: "1px solid #d0d5dd", py: 1.5 }}>
+      <VuiTypography id={`${inputId}-label`} variant="caption" color="dark" display="block" mb={0.5}>
         {label}
       </VuiTypography>
       <VuiInput
@@ -209,10 +221,10 @@ function EditableJobField({ field, label, value, onSave, inputMode, maxLength, m
           ...(inputMode ? { inputMode } : {}),
           ...(maxLength ? { maxLength } : {})
         }}
-        sx={{ width: "100%", minHeight: 44 }}
+        sx={{ width: "100%", minHeight: 44, backgroundColor: "#fff !important", color: `${visionColors.dark} !important`, border: "1px solid #98a2b3", "& input": { color: `${visionColors.dark} !important` }, "& input::placeholder": { color: visionColors.dark, opacity: 0.65 } }}
       />
       {helperText && (
-        <VuiTypography id={descriptionId} variant="caption" color="text" display="block" mt={0.5}>
+        <VuiTypography id={descriptionId} variant="caption" color="dark" display="block" mt={0.5}>
           {helperText}
         </VuiTypography>
       )}
@@ -277,7 +289,7 @@ function NewJobDialog({ open, onClose, onCreateJob, onSelectJob, clients, ownerO
     const labelId = `${id}-label`;
     return (
       <VuiBox sx={{ minWidth: 0 }}>
-        <VuiTypography id={labelId} component="label" htmlFor={id} variant="caption" color="text" display="block" mb={0.5}>
+        <VuiTypography id={labelId} component="label" htmlFor={id} variant="caption" color="dark" display="block" mb={0.5}>
           {label}
         </VuiTypography>
         <VuiInput
@@ -293,7 +305,7 @@ function NewJobDialog({ open, onClose, onCreateJob, onSelectJob, clients, ownerO
             ...(inputMode ? { inputMode } : {}),
             ...(maxLength ? { maxLength } : {})
           }}
-          sx={{ width: "100%", minHeight: 44 }}
+          sx={{ width: "100%", minHeight: 44, backgroundColor: "#fff !important", color: `${visionColors.dark} !important`, border: "1px solid #98a2b3", "& input": { color: `${visionColors.dark} !important` }, "& input::placeholder": { color: visionColors.dark, opacity: 0.65 } }}
         />
       </VuiBox>
     );
@@ -348,6 +360,9 @@ function NewJobDialog({ open, onClose, onCreateJob, onSelectJob, clients, ownerO
       dalsiKrok: fields.dalsiKrok.trim(),
       kdo: fields.kdo
     };
+    if (typeof jobPrefill?.proposalId === "string" && jobPrefill.proposalId) {
+      values.nabidkaId = jobPrefill.proposalId;
+    }
 
     setCreating(true);
     try {
@@ -375,27 +390,27 @@ function NewJobDialog({ open, onClose, onCreateJob, onSelectJob, clients, ownerO
       aria-labelledby="jobs-new-title"
       PaperProps={{
         sx: {
-          backgroundColor: "rgb(17, 25, 54)",
+          backgroundColor: "#fff",
           backgroundImage: "none",
-          color: visionColors.white,
-          border: "1px solid rgba(255, 255, 255, 0.12)"
+          color: visionColors.dark,
+          border: "1px solid #d0d5dd"
         }
       }}
     >
-      <DialogTitle id="jobs-new-title" sx={{ color: visionColors.white }}>New job</DialogTitle>
+      <DialogTitle id="jobs-new-title" sx={{ color: visionColors.dark }}>New job</DialogTitle>
       <form noValidate onSubmit={createJob}>
         <DialogContent dividers sx={{ px: 3, py: 2 }}>
           {typeof jobPrefill?.sourceText === "string" && jobPrefill.sourceText && (
             <VuiBox role="note" mb={2}>
-              <VuiTypography variant="caption" color="text" display="block">Prefilled from:</VuiTypography>
-              <VuiTypography variant="caption" color="white" display="block">{jobPrefill.sourceText}</VuiTypography>
+              <VuiTypography variant="caption" color="dark" display="block">Prefilled from:</VuiTypography>
+              <VuiTypography variant="caption" color="dark" display="block">{jobPrefill.sourceText}</VuiTypography>
             </VuiBox>
           )}
           <Grid container spacing={2}>
             <Grid item xs={12}>
               {clientOptions.length ? (
                 <FormControl fullWidth>
-                  <InputLabel id="new-job-client-label" shrink sx={{ color: visionColors.text }}>Client</InputLabel>
+                  <InputLabel id="new-job-client-label" shrink sx={{ color: visionColors.dark }}>Client</InputLabel>
                   <Select
                     id="new-job-client"
                     labelId="new-job-client-label"
@@ -404,10 +419,10 @@ function NewJobDialog({ open, onClose, onCreateJob, onSelectJob, clients, ownerO
                     value={fields.klient}
                     onChange={event => updateField("klient", event.target.value)}
                     sx={{
-                      color: visionColors.white,
+                      color: visionColors.dark,
                       minHeight: 44,
-                      "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(255, 255, 255, 0.28)" },
-                      "& .MuiSvgIcon-root": { color: visionColors.text }
+                      "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(16,24,40,0.28)" },
+                      "& .MuiSvgIcon-root": { color: visionColors.dark }
                     }}
                   >
                     <MenuItem value="" disabled>Select a client</MenuItem>
@@ -418,15 +433,15 @@ function NewJobDialog({ open, onClose, onCreateJob, onSelectJob, clients, ownerO
                 </FormControl>
               ) : (
                 <VuiBox>
-                  <VuiTypography id="new-job-client-label" variant="caption" color="text" display="block" mb={0.5}>Client</VuiTypography>
-                  <VuiTypography role="status" variant="caption" color="text">No clients are available to select.</VuiTypography>
+                  <VuiTypography id="new-job-client-label" variant="caption" color="dark" display="block" mb={0.5}>Client</VuiTypography>
+                  <VuiTypography role="status" variant="caption" color="dark">No clients are available to select.</VuiTypography>
                 </VuiBox>
               )}
             </Grid>
             <Grid item xs={12}>{renderInput("nazev", "Job name")}</Grid>
             <Grid item xs={12}>
               <FormControl fullWidth>
-                <InputLabel id="new-job-kind-label" sx={{ color: visionColors.text }}>Kind</InputLabel>
+                <InputLabel id="new-job-kind-label" sx={{ color: visionColors.dark }}>Kind</InputLabel>
                 <Select
                   id="new-job-kind"
                   labelId="new-job-kind-label"
@@ -434,10 +449,10 @@ function NewJobDialog({ open, onClose, onCreateJob, onSelectJob, clients, ownerO
                   label="Kind"
                   onChange={event => updateField("typ", event.target.value)}
                   sx={{
-                    color: visionColors.white,
+                    color: visionColors.dark,
                     minHeight: 44,
-                    "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(255, 255, 255, 0.28)" },
-                    "& .MuiSvgIcon-root": { color: visionColors.text }
+                    "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(16,24,40,0.28)" },
+                    "& .MuiSvgIcon-root": { color: visionColors.dark }
                   }}
                 >
                   {JOB_KIND_OPTIONS.map(({ value, label }) => (
@@ -448,7 +463,7 @@ function NewJobDialog({ open, onClose, onCreateJob, onSelectJob, clients, ownerO
             </Grid>
             <Grid item xs={12}>
               <FormControl fullWidth>
-                <InputLabel id="new-job-owner-label" shrink sx={{ color: visionColors.text }}>Owner</InputLabel>
+                <InputLabel id="new-job-owner-label" shrink sx={{ color: visionColors.dark }}>Owner</InputLabel>
                 <Select
                   id="new-job-owner"
                   labelId="new-job-owner-label"
@@ -456,10 +471,10 @@ function NewJobDialog({ open, onClose, onCreateJob, onSelectJob, clients, ownerO
                   label="Owner"
                   onChange={event => updateField("kdo", event.target.value)}
                   sx={{
-                    color: visionColors.white,
+                    color: visionColors.dark,
                     minHeight: 44,
-                    "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(255, 255, 255, 0.28)" },
-                    "& .MuiSvgIcon-root": { color: visionColors.text }
+                    "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(16,24,40,0.28)" },
+                    "& .MuiSvgIcon-root": { color: visionColors.dark }
                   }}
                 >
                   {ownerChoices.map(owner => (
@@ -476,7 +491,7 @@ function NewJobDialog({ open, onClose, onCreateJob, onSelectJob, clients, ownerO
           {error && <VuiTypography role="alert" variant="caption" color="error" display="block" mt={2}>{error}</VuiTypography>}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <VuiButton type="button" variant="outlined" color="white" onClick={onClose} sx={{ minHeight: 44 }}>Cancel</VuiButton>
+          <VuiButton type="button" variant="outlined" color="dark" onClick={onClose} sx={{ minHeight: 44 }}>Cancel</VuiButton>
           <VuiButton type="submit" variant="contained" color="info" disabled={creating || clientOptions.length === 0} sx={{ minHeight: 44 }}>
             {creating ? "Creating..." : "Create job"}
           </VuiButton>
@@ -519,7 +534,7 @@ function JobDetail({ job, jobs, onBack, onSaveField, onAssignJobOwner, onMoveJob
   return (
     <Grid container spacing={3}>
       <Grid item xs={12}>
-        <Surface title={job ? `${job.number} ${job.title}` : "Job unavailable"} labelledBy="jobs-detail-title">
+        <Surface title={job ? `${job.number} ${job.title}` : "Job unavailable"} labelledBy="jobs-detail-title" tone="light">
           {job ? (
             <>
               <VuiBox display="grid" gridTemplateColumns={{ xs: "1fr", md: "repeat(2, minmax(0, 1fr))" }} gap={1} mb={2}>
@@ -536,17 +551,17 @@ function JobDetail({ job, jobs, onBack, onSaveField, onAssignJobOwner, onMoveJob
                 <EditableJobField field="odhad" label="Estimated scope" value={job.estimateText} onSave={saveField} inputMode="numeric" placeholder="Not set" />
                 <EditableJobField field="krok" label="Next step" value={job.nextStep} onSave={saveField} multiline maxLength={140} placeholder="No next step" />
               </VuiBox>
-              {saveStatus && <VuiTypography variant="caption" color="text" role="status" aria-live="polite" display="block" mb={2}>{saveStatus}</VuiTypography>}
-              <VuiTypography variant="caption" color="text" display="block" mb={2}>
+              {saveStatus && <VuiTypography variant="caption" color="dark" role="status" aria-live="polite" display="block" mb={2}>{saveStatus}</VuiTypography>}
+              <VuiTypography variant="caption" color="dark" display="block" mb={2}>
                 Checklist, repeat, invoice, and delete/Undo actions are not ported yet.
               </VuiTypography>
             </>
           ) : (
-            <VuiTypography variant="body2" color="text" mb={2}>
+            <VuiTypography variant="body2" color="dark" mb={2}>
               This job is no longer available in the current data.
             </VuiTypography>
           )}
-          <VuiButton type="button" variant="outlined" color="white" onClick={onBack} sx={{ minHeight: 44 }}>
+          <VuiButton type="button" variant="outlined" color="dark" onClick={onBack} sx={{ minHeight: 44 }}>
             Back to Jobs
           </VuiButton>
         </Surface>
@@ -555,7 +570,7 @@ function JobDetail({ job, jobs, onBack, onSaveField, onAssignJobOwner, onMoveJob
   );
 }
 
-export default function JobsWorkspace({ jobs, clients, onOwnerFilter, selectedPhases, onSelectedPhases, selectedJobId, onSelectJob, getJob, onSaveField, onAssignJobOwner, onMoveJobToPhase, onCreateJob, jobPrefill, onJobPrefillConsumed }) {
+export default function JobsWorkspace({ jobs, clients, onOwnerFilter, selectedPhases, onSelectedPhases, selectedJobId, onSelectJob, getJob, onSaveField, onAssignJobOwner, onMoveJobToPhase, onCreateJob, jobPrefill, onJobPrefillConsumed, openNewJobOnLoad = false }) {
   const [newJobOpen, setNewJobOpen] = useState(false);
   const [newJobPrefill, setNewJobPrefill] = useState(null);
   const [serviceCatalogOpen, setServiceCatalogOpen] = useState(false);
@@ -570,6 +585,16 @@ export default function JobsWorkspace({ jobs, clients, onOwnerFilter, selectedPh
       return next.length === current.length ? current : next;
     });
   }, [phaseKeys, onSelectedPhases]);
+
+  useEffect(() => {
+    if (openNewJobOnLoad) {
+      setInitialJobKind("Web");
+      setNewJobPrefill(null);
+      setNewJobOpen(true);
+      return;
+    }
+    setNewJobOpen(false);
+  }, [openNewJobOnLoad]);
 
   useEffect(() => {
     if (!jobPrefill) return;
@@ -622,9 +647,9 @@ export default function JobsWorkspace({ jobs, clients, onOwnerFilter, selectedPh
   return (
     <Grid container spacing={3}>
       <Grid item xs={12}>
-        <Surface title="Work in progress" labelledBy="jobs-active-title">
+        <Surface title="Work in progress" labelledBy="jobs-active-title" tone="light">
           <VuiBox display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={2} mb={2}>
-            <VuiTypography variant="caption" color="text">
+            <VuiTypography variant="caption" color="dark">
               Checklist, repeat, invoice, and delete/Undo actions are not ported yet.
             </VuiTypography>
             <VuiButton type="button" variant="contained" color="info" onClick={() => openNewJob()} sx={{ minHeight: 44 }}>
@@ -633,7 +658,7 @@ export default function JobsWorkspace({ jobs, clients, onOwnerFilter, selectedPh
             <VuiButton
               type="button"
               variant={serviceCatalogOpen ? "contained" : "outlined"}
-              color={serviceCatalogOpen ? "info" : "white"}
+              color={serviceCatalogOpen ? "info" : "dark"}
               aria-expanded={serviceCatalogOpen}
               onClick={() => setServiceCatalogOpen(open => !open)}
               sx={{ minHeight: 44 }}
@@ -645,7 +670,7 @@ export default function JobsWorkspace({ jobs, clients, onOwnerFilter, selectedPh
                 <VuiButton
                   type="button"
                   variant={jobs.ownerFilter === "ja" ? "contained" : "outlined"}
-                  color={jobs.ownerFilter === "ja" ? "info" : "white"}
+                  color={jobs.ownerFilter === "ja" ? "info" : "dark"}
                   aria-pressed={jobs.ownerFilter === "ja"}
                   onClick={() => onOwnerFilter("ja")}
                   sx={{ minHeight: 44 }}
@@ -653,7 +678,7 @@ export default function JobsWorkspace({ jobs, clients, onOwnerFilter, selectedPh
                 <VuiButton
                   type="button"
                   variant={jobs.ownerFilter === "vsichni" ? "contained" : "outlined"}
-                  color={jobs.ownerFilter === "vsichni" ? "info" : "white"}
+                  color={jobs.ownerFilter === "vsichni" ? "info" : "dark"}
                   aria-pressed={jobs.ownerFilter === "vsichni"}
                   onClick={() => onOwnerFilter("vsichni")}
                   sx={{ minHeight: 44 }}
@@ -670,7 +695,7 @@ export default function JobsWorkspace({ jobs, clients, onOwnerFilter, selectedPh
                     key={phase.phase}
                     type="button"
                     variant={selected ? "contained" : "outlined"}
-                    color={selected ? "info" : "white"}
+                    color={selected ? "info" : "dark"}
                     aria-pressed={selected}
                     onClick={() => togglePhase(phase.phase)}
                     sx={{ minHeight: 44 }}
@@ -678,7 +703,7 @@ export default function JobsWorkspace({ jobs, clients, onOwnerFilter, selectedPh
                 );
               })}
               {phaseFiltered && (
-                <VuiButton type="button" variant="text" color="white" onClick={() => onSelectedPhases([])} sx={{ minHeight: 44 }}>
+                <VuiButton type="button" variant="text" color="dark" onClick={() => onSelectedPhases([])} sx={{ minHeight: 44 }}>
                   Clear phase filters
                 </VuiButton>
               )}
@@ -687,10 +712,10 @@ export default function JobsWorkspace({ jobs, clients, onOwnerFilter, selectedPh
           {visibleRows.length
             ? <JobTable rows={visibleRows} onOpen={onSelectJob} />
             : <VuiBox role="status" aria-live="polite" py={2}>
-                <VuiTypography variant="button" color="white" fontWeight="bold" display="block" mb={0.5}>
+                <VuiTypography variant="button" color="dark" fontWeight="bold" display="block" mb={0.5}>
                   {phaseFiltered ? "Nothing in that phase" : "Nothing on the bench"}
                 </VuiTypography>
-                <VuiTypography variant="caption" color="text">
+                <VuiTypography variant="caption" color="dark">
                   {phaseFiltered ? "Turn off a phase filter to see the full list." : "No active jobs are available."}
                 </VuiTypography>
               </VuiBox>}
@@ -703,7 +728,7 @@ export default function JobsWorkspace({ jobs, clients, onOwnerFilter, selectedPh
       )}
       {jobs.archive.length > 0 && (
         <Grid item xs={12}>
-          <Surface title="Paid jobs" labelledBy="jobs-archive-title">
+          <Surface title="Paid jobs" labelledBy="jobs-archive-title" tone="light">
             <JobTable rows={jobs.archive} archive onOpen={onSelectJob} />
           </Surface>
         </Grid>

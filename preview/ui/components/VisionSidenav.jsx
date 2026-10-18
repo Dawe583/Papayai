@@ -7,6 +7,7 @@ import GroupOutlined from "@mui/icons-material/GroupOutlined";
 import AccountBalanceWalletOutlined from "@mui/icons-material/AccountBalanceWalletOutlined";
 import CalendarMonthOutlined from "@mui/icons-material/CalendarMonthOutlined";
 import QueryStatsRounded from "@mui/icons-material/QueryStatsRounded";
+import BusinessCenterOutlined from "@mui/icons-material/BusinessCenterOutlined";
 import SettingsOutlined from "@mui/icons-material/SettingsOutlined";
 import VuiBox from "../vendor/vision-ui/src/components/VuiBox";
 import VuiTypography from "../vendor/vision-ui/src/components/VuiTypography";
@@ -35,9 +36,14 @@ const navigation = [
     items: [
       { id: "klienti", Icon: GroupOutlined },
       { id: "pipeline", Icon: QueryStatsRounded },
+      { id: "nova", Icon: WorkOutlineRounded },
       { id: "nabidky", Icon: WorkOutlineRounded },
       { id: "sliby", Icon: CalendarMonthOutlined },
+      { id: "terminy", Icon: CalendarMonthOutlined },
       { id: "kalendar", Icon: CalendarMonthOutlined },
+      { id: "dokumenty", Icon: WorkOutlineRounded },
+      { id: "provoz", Icon: BusinessCenterOutlined },
+      { id: "ridic", Icon: QueryStatsRounded },
     ],
   },
   {
@@ -46,9 +52,12 @@ const navigation = [
     items: [
       { id: "soukromi", Icon: SettingsOutlined },
       { id: "seo", Icon: QueryStatsRounded },
+      { id: "radar", Icon: QueryStatsRounded },
+      { id: "pripojeni", Icon: SettingsOutlined },
       { id: "github", Icon: QueryStatsRounded },
       { id: "board", Icon: WorkOutlineRounded },
       { id: "report", Icon: QueryStatsRounded },
+      { id: "outreach", Icon: GroupOutlined },
       { id: "automation-leads", Icon: GroupOutlined },
       { id: "automation-sends", Icon: WorkOutlineRounded },
       { id: "automation-accounts", Icon: GroupOutlined },
@@ -56,6 +65,11 @@ const navigation = [
       { id: "automation", Icon: SettingsOutlined },
       { id: "nastaveni", Icon: SettingsOutlined },
     ],
+  },
+  {
+    id: "account",
+    name: "Account",
+    items: [{ id: "prihlaseni", Icon: SettingsOutlined }],
   },
 ];
 
