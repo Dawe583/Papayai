@@ -26,11 +26,11 @@ test("Vision UI shell renders and navigation works on desktop, tablet, and phone
   assert.equal(routeRegistry.every(route => ["partial", "flow", "unavailable"].includes(route.status)), true,
     "every registered screen must resolve to a partial view, a reachable flow, or an explicit unavailable state");
   assert.deepEqual(routeRegistry.filter(route => route.status === "partial").map(route => route.id).sort(),
-    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "cashflow", "dokumenty", "github", "hledani", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "nova", "outreach", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
+    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "cashflow", "dokumenty", "github", "hledani", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "nova", "outreach", "pipeline", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
     "work and GitHub routes use their scoped owner APIs; other unavailable routes stay explicit");
   assert.deepEqual(routeRegistry.filter(route => route.status === "flow").map(route => route.id).sort(),
     ["klient", "nabidka", "zakazka"], "detail and main-menu destinations must map through existing flows");
-  assert.equal(routeRegistry.filter(route => route.status === "unavailable").length, registeredViews.length - 35,
+  assert.equal(routeRegistry.filter(route => route.status === "unavailable").length, registeredViews.length - 36,
     "every remaining route must be explicitly unavailable");
   assert.equal(routeTarget("hledani"), "Search");
   assert.equal(routeTarget("kasa"), "Cash");
@@ -95,7 +95,9 @@ ${build.stderr}`);
   };`;
   const signedOutHtml = html.slice(0, authCoreEnd + 9) + `<script>${signedOutAuthFixture}</script>` + html.slice(authCoreEnd + 9);
   await page.setContent(signedOutHtml);
-  await page.locator('[data-ui="vision-ready"]').waitFor();
+  await page.locator('[data-ui="vision-ready"]').waitFor({ timeout: 5000 }).catch(error => {
+    throw new Error(`${error.message}; browser errors: ${pageErrors.join(" | ")}`);
+  });
   await page.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno);
   assert.equal(await page.evaluate(() => typeof window.Etalon.slovnik?.odkud === "function"), true,
     "Vision build must include the shared CRM vocabulary without loading legacy screen modules");
@@ -164,11 +166,11 @@ ${build.stderr}`);
   assert.deepEqual(routeRows.map(row => row.id).sort(), [...moduleRouteIds, "dokumenty", "nova", "outreach", "provoz", "radar", "ridic", "zapis", "ukony", "soukromi", "terminy", "pripojeni", "prihlaseni"].sort(),
     "The sidebar must expose every main-menu destination plus New job, Documents, Operations, Driver overview, Outreach, Deadlines, Capture, Actions, Connections, Sign in, and Privacy; this does not assert all registered views");
   assert.deepEqual(routeRows.filter(row => row.status === "partial").map(row => row.id).sort(),
-    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "dokumenty", "github", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "nova", "outreach", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
+    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "dokumenty", "github", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "nova", "outreach", "pipeline", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
     "sidebar destinations with implemented content must disclose partial parity");
   assert.equal(routeRows.find(row => row.id === "soukromi").status, "partial");
   const unavailableRows = routeRows.filter(row => row.status === "unavailable");
-  assert.equal(unavailableRows.length, 2, "unimplemented main-menu routes must stay explicitly unavailable");
+  assert.equal(unavailableRows.length, 1, "unimplemented main-menu routes must stay explicitly unavailable");
   assert.equal(unavailableRows.every(row => !row.disabled && /Unavailable/.test(row.name)), true,
     "unmapped routes must remain navigable and visibly marked unavailable");
   const groupHeadingIds = await page.locator('nav[aria-label="Main navigation"] h2[id^="papayai-navigation-"]')
@@ -1333,6 +1335,56 @@ ${build.stderr}`);
   const changedPeriodLabel = await signedInPage.waitForFunction(() => window.PapayaiRuntime.cti().report.period.key === "mesic"
     ? window.PapayaiRuntime.cti().report.period.label : null);
   await reportWorkspace.getByRole("heading", { name: await changedPeriodLabel.jsonValue(), exact: true }).waitFor();
+  await signedInNavigation.getByRole("button", { name: "Pipeline", exact: true }).click();
+  const pipelineRoute = signedInPage.locator('section[data-route-id="pipeline"]');
+  const pipelineWorkspace = signedInPage.getByRole("region", { name: "Pipeline workspace" });
+  await pipelineWorkspace.waitFor();
+  await signedInPage.setViewportSize({ width: 390, height: 844 });
+  const pipelinePhoneLayout = await pipelineWorkspace.evaluate(workspace => ({
+    pageWidth: document.documentElement.scrollWidth,
+    viewportWidth: window.innerWidth,
+    tableOverflow: [...workspace.querySelectorAll('[role="region"]')]
+      .map(region => region.scrollWidth > region.clientWidth)
+  }));
+  assert.equal(pipelinePhoneLayout.pageWidth, pipelinePhoneLayout.viewportWidth,
+    "Pipeline tables must not widen the phone page");
+  assert.deepEqual(pipelinePhoneLayout.tableOverflow, [true, true],
+    "each narrow Pipeline table must scroll inside its own table region");
+  await signedInPage.setViewportSize({ width: 1440, height: 900 });
+  assert.equal(await pipelineWorkspace.getByRole("table").count(), 2,
+    "Pipeline must follow the pinned Tables page's two-table composition");
+  const pipelineJobsTable = pipelineWorkspace.getByRole("table", { name: "Open pipeline jobs" });
+  const pipelineStagesTable = pipelineWorkspace.getByRole("table", { name: "Pipeline by stage" });
+  assert.equal(await pipelineJobsTable.getByRole("row", { name: /Fixture job/ }).count(), 1);
+  assert.equal(await pipelineStagesTable.getByRole("row", { name: /Call/ }).count(), 1);
+  assert.equal(await pipelineRoute.getAttribute("data-route-status"), "partial");
+  const pipelineModel = await signedInPage.evaluate(() => window.PapayaiRuntime.cti().pipeline);
+  assert.equal(pipelineModel.state, "ready");
+  assert.equal(pipelineModel.rows.some(row => row.title === "Fixture job"), true);
+  assert.equal(pipelineModel.rows.some(row => row.title === "Other fixture job"), true,
+    "the full sales pipeline includes jobs assigned to other profiles");
+  assert.equal(pipelineModel.rows.some(row => row.title === "Paid fixture job" || row.title === "Fixture care job"), false,
+    "paid and care jobs are not open pipeline work");
+  const pipelineScope = pipelineWorkspace.getByRole("combobox", { name: "Pipeline scope" });
+  await pipelineScope.click();
+  await signedInPage.getByRole("option", { name: "Delivery", exact: true }).click();
+  assert.equal(await pipelineJobsTable.getByText("No open jobs in this view.", { exact: true }).count(), 1);
+  assert.equal(await pipelineStagesTable.getByRole("row", { name: /Call/ }).count(), 0,
+    "the scope filter must apply to both template tables");
+  await pipelineScope.click();
+  await signedInPage.getByRole("option", { name: "All open work", exact: true }).click();
+  const moveFixtureJob = pipelineWorkspace.getByRole("combobox", { name: "Move Fixture job to stage" });
+  await moveFixtureJob.click();
+  await signedInPage.getByRole("option", { name: "Proposal", exact: true }).click();
+  await signedInPage.waitForFunction(() => window.Etalon.data.zakazka("vision-fixture-job")?.faze === 2);
+  assert.equal(await signedInPage.evaluate(() => window.Etalon.data.zakazka("vision-fixture-job").historie.at(-1).faze), 2,
+    "moving a pipeline item records the canonical phase history through Papayai");
+  await moveFixtureJob.click();
+  await signedInPage.getByRole("option", { name: "Call", exact: true }).click();
+  await signedInPage.waitForFunction(() => window.Etalon.data.zakazka("vision-fixture-job")?.faze === 1);
+  await signedInNavigation.getByRole("button", { name: "Overview", exact: true }).click();
+  await signedInHome.waitFor();
+
 
   await signedInNavigation.getByRole("button", { name: "Board", exact: true }).click();
   const boardRoute = signedInPage.locator('section[data-route-id="board"]');

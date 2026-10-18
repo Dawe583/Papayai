@@ -1,0 +1,100 @@
+const PIPELINE_PHASES = Object.freeze([
+  Object.freeze({ phase: 0, label: "Inquiry" }),
+  Object.freeze({ phase: 1, label: "Call" }),
+  Object.freeze({ phase: 2, label: "Proposal" }),
+  Object.freeze({ phase: 3, label: "Deposit" }),
+  Object.freeze({ phase: 4, label: "Build" }),
+  Object.freeze({ phase: 5, label: "Handover" })
+]);
+
+function numberValue(value) {
+  if (value === null || value === undefined || value === "") return 0;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : 0;
+}
+
+function frozenRows(rows) {
+  return Object.freeze(rows.map(row => Object.freeze(row)));
+}
+
+export function vytvorPipelineRuntime(Etalon) {
+  const D = Etalon?.data;
+
+  function signedIn() {
+    return Boolean(Etalon?.ucet?.mam?.());
+  }
+
+  function ready() {
+    return typeof D?.usazeno !== "function" || Boolean(D.usazeno());
+  }
+
+  function ctiPipeline() {
+    if (!signedIn()) return Object.freeze({ state: "unavailable", message: "Sign in to see your sales pipeline." });
+    if (!ready()) return Object.freeze({ state: "loading", message: "Papayai is loading the sales pipeline." });
+    if (!Array.isArray(D?.db?.zakazky) || typeof D.konverze !== "function" ||
+        typeof D.vystaveno !== "function" || typeof D.jmenoKlienta !== "function") {
+      return Object.freeze({ state: "unavailable", message: "Papayai pipeline data is unavailable." });
+    }
+
+    try {
+      const conversion = D.konverze();
+      const rows = D.db.zakazky
+        .filter(job => job && Number.isInteger(job.faze) && job.faze >= 0 && job.faze < PIPELINE_PHASES.length)
+        .map(job => {
+          const remainingAmount = Math.max(0, numberValue(job.cena) - numberValue(D.vystaveno(job.id)));
+          const probability = numberValue(conversion?.[job.faze]?.vaha);
+          return Object.freeze({
+            id: String(job.id || ""),
+            number: String(job.cislo || ""),
+            title: String(job.nazev || "Untitled job"),
+            clientName: String(D.jmenoKlienta(job.klient) || "No client"),
+            phase: job.faze,
+            remainingAmount,
+            weightedAmount: Math.round(remainingAmount * probability),
+            nextStep: String(job.dalsiKrok || "")
+          });
+        });
+      const columns = PIPELINE_PHASES.map(stage => {
+        const probability = numberValue(conversion?.[stage.phase]?.vaha);
+        const items = rows.filter(row => row.phase === stage.phase);
+        return Object.freeze({
+          ...stage,
+          count: items.length,
+          probability,
+          amount: items.reduce((sum, row) => sum + row.remainingAmount, 0),
+          weightedAmount: items.reduce((sum, row) => sum + row.weightedAmount, 0),
+          rows: frozenRows(items)
+        });
+      });
+      return Object.freeze({
+        state: "ready",
+        rows: frozenRows(rows),
+        columns: frozenRows(columns),
+        metrics: Object.freeze({
+          openCount: rows.length,
+          remainingAmount: rows.reduce((sum, row) => sum + row.remainingAmount, 0),
+          weightedAmount: rows.reduce((sum, row) => sum + row.weightedAmount, 0)
+        }),
+        emptyText: rows.length ? "" : "No open jobs are recorded in the pipeline."
+      });
+    } catch {
+      return Object.freeze({ state: "error", message: "Papayai could not read the sales pipeline." });
+    }
+  }
+
+  function moveJob(id, targetPhase) {
+    if (!signedIn() || !ready() || typeof id !== "string" || !id ||
+        !Number.isInteger(targetPhase) || targetPhase < 0 || targetPhase >= PIPELINE_PHASES.length ||
+        typeof D.zakazka !== "function" || typeof D.posunFazi !== "function") return false;
+    const job = D.zakazka(id);
+    if (!job || !Number.isInteger(job.faze) || job.faze < 0 ||
+        job.faze >= PIPELINE_PHASES.length || job.faze === targetPhase) return false;
+    try {
+      return Boolean(D.posunFazi(id, targetPhase - job.faze));
+    } catch {
+      return false;
+    }
+  }
+
+  return Object.freeze({ ctiPipeline, moveJob });
+}

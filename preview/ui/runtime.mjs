@@ -1,4 +1,5 @@
 import { resolveRoute } from "./route-registry.mjs";
+import { vytvorPipelineRuntime } from "./pipeline-runtime.mjs";
 import { vytvorFinanceRuntime } from "./finance-runtime.mjs";
 
 const SEARCH_COLLECTIONS = Object.freeze([
@@ -33,6 +34,7 @@ export function vytvorRuntime(Etalon) {
   let filtrNabidek = "all";
   let hledaciDotaz = "";
   let hledaciRozsah = "";
+  const pipeline = vytvorPipelineRuntime(Etalon);
   const finance = vytvorFinanceRuntime(Etalon, oznam);
 
   const FILTRY_NABIDEK = Object.freeze([
@@ -1048,6 +1050,7 @@ export function vytvorRuntime(Etalon) {
   }
 
   function oznam() {
+      pipeline: pipeline.ctiPipeline(),
     snimek = ctiStav();
     for (const posluchac of [...posluchaci]) posluchac();
   }
@@ -1133,6 +1136,7 @@ export function vytvorRuntime(Etalon) {
     odber,
     spust,
     nastavFiltrZakazek,
+    movePipelineJob: pipeline.moveJob,
     ctiKlienta,
     vytvorKlienta,
     vytvorZakazku,

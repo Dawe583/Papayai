@@ -17,6 +17,7 @@ import SearchWorkspace from "../features/search/SearchWorkspace";
 import InboxWorkspace from "../features/inbox/InboxWorkspace";
 import GrowthWorkspace from "../features/growth/GrowthWorkspaces";
 import BoardWorkspace from "../features/work/BoardWorkspace";
+import PipelineWorkspace from "../features/work/PipelineWorkspace";
 import ReportWorkspace from "../features/work/ReportWorkspace";
 import OperationsWorkspace from "../features/operations/OperationsWorkspace";
 import ActionsWorkspace from "../features/actions/ActionsWorkspace";
@@ -454,6 +455,7 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
   const reportPage = currentRoute.id === "report";
   const actionsPage = currentRoute.id === "ukony";
   const githubPage = currentRoute.id === "github";
+  const pipelinePage = currentRoute.id === "pipeline";
   const connectionsPage = currentRoute.id === "pripojeni";
   const seoPage = currentRoute.id === "seo";
 
@@ -483,7 +485,7 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
   return (
     <VuiBox
       component="section"
-      aria-label={home ? "Home overview" : boardPage ? "Board route" : reportPage ? "Reports route" : actionsPage ? "Actions route" : githubPage ? "GitHub route" : connectionsPage ? "Connections route" : proposalsPage ? "Proposals route" : promisesPage ? "Promises route" : deadlinesPage ? "Deadlines route" : operationsPage ? "Operations route" : driverPage ? "Driver overview route" : documentsPage ? "Documents route" : capturePage ? "Capture route" : inboxPage ? "Inbox route" : searchPage ? "Search route" : privacyPage ? "Privacy policy workspace" : `${activeLabel} workspace`}
+      aria-label={home ? "Home overview" : boardPage ? "Board route" : reportPage ? "Reports route" : actionsPage ? "Actions route" : githubPage ? "GitHub route" : connectionsPage ? "Connections route" : proposalsPage ? "Proposals route" : promisesPage ? "Promises route" : deadlinesPage ? "Deadlines route" : operationsPage ? "Operations route" : driverPage ? "Driver overview route" : documentsPage ? "Documents route" : capturePage ? "Capture route" : inboxPage ? "Inbox route" : searchPage ? "Search route" : privacyPage ? "Privacy policy workspace" : pipelinePage ? "Pipeline route" : `${activeLabel} workspace`}
       data-route-id={requestedRoute.id || activeLabel}
       data-route-status={requestedRoute.status}
       data-route-target={currentRoute.id || "unknown"}
@@ -518,6 +520,7 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
         : seoPage ? "A scoped SEO workbench for Search Console evidence, owner-entered keywords, content, backlinks, and AI visibility."
         : outreachPage ? "A human writing bench. Drafts never send themselves."
         : leadsPage ? "A read-only table of sourced leads, with contact exclusions visible."
+        : pipelinePage ? "Sales and delivery stages, weighted open value, and live job transitions"
         : repliesPage ? "A review queue for reply status; message text stays in LinkedIn."
         : radarPage ? "Review findings, manual SEO checks, and imported Search Console evidence."
         : sendsPage ? "Inspect confirmed action evidence separately from pending and uncertain work."
@@ -554,6 +557,18 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
               : snapshot.jobs
                 ? <JobsWorkspace jobs={snapshot.jobs} clients={snapshot.clients?.rows || []} onCreateJob={onCreateJob} onOwnerFilter={onOwnerFilter} selectedPhases={selectedJobPhases} onSelectedPhases={setSelectedJobPhases} selectedJobId={jobPrefill ? null : selectedJobId} onSelectJob={setSelectedJobId} getJob={onJobLookup} onSaveField={onJobFieldSave} onAssignJobOwner={onAssignJobOwner} onMoveJobToPhase={onMoveJobToPhase} jobPrefill={jobPrefill} onJobPrefillConsumed={consumeJobPrefill} openNewJobOnLoad={newJobPage} />
                 : <MessagePanel title="Jobs data unavailable">The existing job data APIs are not available.</MessagePanel>
+          : pipelinePage
+            ? !snapshot.pripraveno
+              ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
+              : !snapshot.ucet.prihlasen
+                ? <MessagePanel title="Your Papayai account">Use Account &gt; Sign in to open your private Papayai data.</MessagePanel>
+                : snapshot.pipeline
+                  ? <PipelineWorkspace
+                      model={snapshot.pipeline}
+                      onMoveJob={onMoveJobToPhase}
+                      onOpenJob={id => navigateSearchResult("zakazka", id)}
+                    />
+                  : <MessagePanel title="Pipeline data unavailable">The existing sales phase, invoice, and conversion APIs are not available.</MessagePanel>
           : clientPage
             ? !snapshot.pripraveno
               ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
