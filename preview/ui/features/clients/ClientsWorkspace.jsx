@@ -150,7 +150,7 @@ function DetailSection({ title, children }) {
   );
 }
 
-function ClientDetailWorkspace({ client, requestedId, onBack, onNewJobForClient, onPromiseForClient, headingRef }) {
+function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, onNewJobForClient, onPromiseForClient, headingRef }) {
   const fields = client ? [
     ["Primary contact", client.contact],
     ["Email", client.email],
@@ -163,6 +163,42 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onNewJobForClient,
     const value = client.profile.values[index];
     return typeof value === "number" && Number.isFinite(value) ? [axis, value] : null;
   }).filter(Boolean) || [];
+  const [editOpen, setEditOpen] = useState(false);
+  const [editDraft, setEditDraft] = useState(null);
+  const [editError, setEditError] = useState("");
+
+  function openEdit() {
+    if (!client) return;
+    setEditDraft({
+      name: client.name,
+      contact: client.contact,
+      email: client.email,
+      phone: client.phone,
+      website: client.web,
+      city: client.city
+    });
+    setEditError("");
+    setEditOpen(true);
+  }
+
+  function saveEdit(event) {
+    event.preventDefault();
+    if (!client || !editDraft || !onUpdateClient) return;
+    const saved = onUpdateClient(client.id, {
+      jmeno: editDraft.name,
+      kontakt: editDraft.contact,
+      mail: editDraft.email,
+      tel: editDraft.phone,
+      web: editDraft.website,
+      mesto: editDraft.city
+    });
+    if (!saved) {
+      setEditError("The client profile was not saved. Check the values and try again.");
+      return;
+    }
+    setEditOpen(false);
+    setEditError("");
+  }
 
   return (
     <VuiBox
@@ -176,28 +212,35 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onNewJobForClient,
           <Button type="button" variant="outlined" color="white" onClick={onBack} sx={{ minHeight: 44 }}>
             Back to clients
           </Button>
-          {client && onNewJobForClient && (
-            <Button
-              type="button"
-              variant="contained"
-              aria-label={`New job for ${client.name}`}
-              onClick={() => onNewJobForClient(client.id)}
-              sx={{ minHeight: 44 }}
-            >
-              New job
-            </Button>
-          )}
-          {client && onPromiseForClient && (
-            <Button
-              type="button"
-              variant="outlined"
-              aria-label={`Promise for ${client.name}`}
-              onClick={() => onPromiseForClient(client.id)}
-              sx={{ minHeight: 44 }}
-            >
-              Promise something
-            </Button>
-          )}
+          <VuiBox display="flex" alignItems="center" justifyContent="flex-end" gap={1} flexWrap="wrap">
+            {client && onUpdateClient && (
+              <Button type="button" variant="outlined" color="white" onClick={openEdit} sx={{ minHeight: 44 }}>
+                Edit client
+              </Button>
+            )}
+            {client && onNewJobForClient && (
+              <Button
+                type="button"
+                variant="contained"
+                aria-label={`New job for ${client.name}`}
+                onClick={() => onNewJobForClient(client.id)}
+                sx={{ minHeight: 44 }}
+              >
+                New job
+              </Button>
+            )}
+            {client && onPromiseForClient && (
+              <Button
+                type="button"
+                variant="outlined"
+                aria-label={`Promise for ${client.name}`}
+                onClick={() => onPromiseForClient(client.id)}
+                sx={{ minHeight: 44 }}
+              >
+                Promise something
+              </Button>
+            )}
+          </VuiBox>
         </VuiBox>
         <VuiTypography ref={headingRef} component="h2" tabIndex={-1} variant="h4" color="white" fontWeight="bold" mb={0.5}>
           {client?.name || "Client not found"}
@@ -247,11 +290,49 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onNewJobForClient,
       ) : (
         <VuiTypography variant="body2" color="text">This client is no longer available.</VuiTypography>
       )}
+      <Dialog open={editOpen} onClose={() => setEditOpen(false)} fullWidth maxWidth="sm" aria-labelledby="edit-client-title">
+        <form onSubmit={saveEdit}>
+          <DialogTitle id="edit-client-title">Edit {client?.name || "client"}</DialogTitle>
+          <DialogContent sx={{ display: "grid", gap: 2, pt: 1 }}>
+            <TextField
+              autoFocus
+              fullWidth
+              required
+              label="Client name"
+              value={editDraft?.name || ""}
+              onChange={event => setEditDraft(draft => ({ ...draft, name: event.target.value }))}
+              inputProps={{ maxLength: 60 }}
+            />
+            <TextField fullWidth label="Primary contact" value={editDraft?.contact || ""}
+              onChange={event => setEditDraft(draft => ({ ...draft, contact: event.target.value }))}
+              inputProps={{ maxLength: 120 }} />
+            <TextField fullWidth type="email" label="Email" value={editDraft?.email || ""}
+              onChange={event => setEditDraft(draft => ({ ...draft, email: event.target.value }))}
+              inputProps={{ maxLength: 254 }} />
+            <TextField fullWidth label="Phone" value={editDraft?.phone || ""}
+              onChange={event => setEditDraft(draft => ({ ...draft, phone: event.target.value }))}
+              inputProps={{ maxLength: 80 }} />
+            <TextField fullWidth label="Website" placeholder="example.com" value={editDraft?.website || ""}
+              onChange={event => setEditDraft(draft => ({ ...draft, website: event.target.value }))}
+              inputProps={{ maxLength: 500 }} />
+            <TextField fullWidth label="City" value={editDraft?.city || ""}
+              onChange={event => setEditDraft(draft => ({ ...draft, city: event.target.value }))}
+              inputProps={{ maxLength: 80 }} />
+            {editError && <VuiTypography variant="caption" color="error" role="alert">{editError}</VuiTypography>}
+          </DialogContent>
+          <DialogActions sx={{ p: 2 }}>
+            <Button type="button" onClick={() => setEditOpen(false)} sx={{ minHeight: 44 }}>Cancel</Button>
+            <Button type="submit" variant="contained" disabled={!editDraft?.name.trim()} sx={{ minHeight: 44 }}>
+              Save changes
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
     </VuiBox>
   );
 }
 
-export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onNewJobForClient, onPromiseForClient }) {
+export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onUpdateClient, onNewJobForClient, onPromiseForClient }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -317,7 +398,7 @@ export default function ClientsWorkspace({ clients, selectedClientId, clientDeta
   }
 
   if (selectedClientId) {
-    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} headingRef={detailHeadingRef} />;
+    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onUpdateClient={onUpdateClient} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} headingRef={detailHeadingRef} />;
   }
 
   return (

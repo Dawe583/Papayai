@@ -286,6 +286,7 @@ function AppShell({ snapshot, runtime, colorMode }) {
           onSetPipelineLeadSource={runtime.setPipelineLeadSource}
           onCreateJob={runtime.vytvorZakazku}
           onCreateClient={runtime.vytvorKlienta}
+          onUpdateClient={runtime.ulozKlienta}
           onNewJobForClient={handleNewJobForClient}
           onPromiseForClient={handlePromiseForClient}
           onProposalFilter={runtime.nastavFiltrNabidek}

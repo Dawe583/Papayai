@@ -818,6 +818,8 @@ ${build.stderr}`);
   assert.ok(clientNewJobHeight >= 44, "client-to-job action must keep a 44px touch target");
   const clientPromiseHeight = await orchardDetail.getByRole("button", { name: "Promise for Orchard Studio" }).evaluate(button => button.getBoundingClientRect().height);
   assert.ok(clientPromiseHeight >= 44, "client-to-promise action must keep a 44px touch target");
+  const clientEditHeight = await orchardDetail.getByRole("button", { name: "Edit client", exact: true }).evaluate(button => button.getBoundingClientRect().height);
+  assert.ok(clientEditHeight >= 44, "client profile edit must keep a 44px touch target");
   await signedInPage.setViewportSize({ width: 1440, height: 900 });
   await orchardDetail.getByRole("button", { name: "Back to clients" }).click();
   await clientsWorkspace.waitFor({ state: "visible" });
@@ -859,6 +861,36 @@ ${build.stderr}`);
   assert.equal(await signedInPage.evaluate(() => window.Etalon.data.db.sliby.length), promisesBeforeClientAction,
     "canceling a Client promise handoff must not create a promise");
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Clients", exact: true }).click();
+  await clientsWorkspace.waitFor({ state: "visible" });
+  await openOrchard.click();
+  await orchardDetail.getByRole("button", { name: "Edit client" }).click();
+  const clientEditDialog = signedInPage.getByRole("dialog", { name: "Edit Orchard Studio" });
+  await clientEditDialog.waitFor();
+  assert.equal(await clientEditDialog.getByLabel("Primary contact").inputValue(), "hello@orchard.test");
+  await clientEditDialog.getByLabel("Primary contact").fill("updated@orchard.test");
+  await clientEditDialog.getByLabel("Website").fill("example.net");
+  await clientEditDialog.getByRole("button", { name: "Save changes" }).click();
+  await clientEditDialog.waitFor({ state: "hidden" });
+  const editedClient = await signedInPage.evaluate(() => {
+    const client = window.Etalon.data.db.klienti.find(item => item.id === "vision-directory-orchard");
+    return {
+      contact: client.kontakt,
+      status: client.stav,
+      tags: client.stitky,
+      website: client.web,
+      city: client.mesto
+    };
+  });
+  assert.deepEqual(editedClient, {
+    contact: "updated@orchard.test",
+    status: "klient",
+    tags: ["Branding"],
+    website: "https://example.net",
+    city: "Brno"
+  }, "editing client contact and website must preserve unrelated profile data");
+  assert.equal(await orchardDetail.getByText("updated@orchard.test", { exact: true }).isVisible(), true,
+    "saved client contact must update the selected detail immediately");
+  await orchardDetail.getByRole("button", { name: "Back to clients" }).click();
   await clientsWorkspace.waitFor({ state: "visible" });
   await signedInPage.evaluate(() => {
     const D = window.Etalon.data;

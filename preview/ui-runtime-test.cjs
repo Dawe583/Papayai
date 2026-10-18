@@ -529,6 +529,63 @@ test("runtime delegates client creation only for a signed-in account", async () 
   assert.equal(signedOut.vytvorKlienta({ jmeno: "Blocked" }), null);
   assert.equal(created, 1, "signed-out callers must not reach the client write owner");
 });
+test("runtime updates known client profile fields through one guarded data write", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const client = {
+    id: "client-1",
+    jmeno: "Before",
+    kontakt: "old contact",
+    mail: "old@example.test",
+    tel: "+420 111",
+    web: "https://old.example",
+    mesto: "Brno",
+    stav: "klient",
+    stitky: ["keep"]
+  };
+  const db = { klienti: [client] };
+  let writes = 0;
+  const data = {
+    usazeno: () => true,
+    db,
+    klient: id => db.klienti.find(item => item.id === id) || null,
+    webKlienta: value => value === "invalid" ? "" : value,
+    zmen: update => { writes++; return update(db); }
+  };
+  const Etalon = {
+    data,
+    ucet: { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  };
+  const runtime = vytvorRuntime(Etalon);
+  assert.equal(runtime.ulozKlienta("client-1", {
+    jmeno: "  Updated  ",
+    kontakt: "new contact",
+    mail: "new@example.test",
+    tel: "+420 222",
+    web: "https://new.example",
+    mesto: "Praha"
+  }), true);
+  assert.deepEqual(client, {
+    id: "client-1",
+    jmeno: "Updated",
+    kontakt: "new contact",
+    mail: "new@example.test",
+    tel: "+420 222",
+    web: "https://new.example",
+    mesto: "Praha",
+    stav: "klient",
+    stitky: ["keep"]
+  }, "profile edits must preserve client identity, status, and tags");
+  assert.equal(writes, 1, "one complete profile save must use one D.zmen write");
+  assert.equal(runtime.ulozKlienta("client-1", { jmeno: " " }), false);
+  assert.equal(runtime.ulozKlienta("missing-client", { jmeno: "Updated" }), false);
+  assert.equal(runtime.ulozKlienta("client-1", { jmeno: "Updated", web: "invalid" }), false);
+  assert.equal(runtime.ulozKlienta("client-1", { jmeno: "A".repeat(61) }), false);
+  assert.equal(writes, 1, "invalid values and unknown clients must not reach D.zmen");
+  const signedOut = vytvorRuntime({ ...Etalon, ucet: { mam: () => false, kdo: () => ({}) } });
+  assert.equal(signedOut.ulozKlienta("client-1", { jmeno: "Blocked" }), false);
+  assert.equal(writes, 1, "signed-out callers must not mutate Client data");
+});
 
 test("runtime creates a job only for signed-in users and an existing client", async () => {
   const { vytvorRuntime } = await import("./ui/runtime.mjs");

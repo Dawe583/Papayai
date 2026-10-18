@@ -446,6 +446,45 @@ export function vytvorRuntime(Etalon) {
     if (!Etalon.ucet.mam() || typeof D.novyKlient !== "function") return null;
     return D.novyKlient(fields);
   }
+  function ulozKlienta(id, fields) {
+    const D = Etalon.data;
+    if (!Etalon.ucet.mam() || typeof id !== "string" || !id || !fields ||
+        typeof fields !== "object" || Array.isArray(fields) ||
+        typeof D.klient !== "function" || typeof D.zmen !== "function" ||
+        !Array.isArray(D.db?.klienti) || !D.klient(id)) return false;
+    const updates = {};
+    const limits = { jmeno: 60, kontakt: 120, mail: 254, tel: 80, mesto: 80 };
+    const keys = Object.keys(fields);
+    if (!keys.length || keys.some(key => !["jmeno", "kontakt", "mail", "tel", "web", "mesto"].includes(key))) return false;
+    for (const key of keys) {
+      const value = fields[key];
+      if (typeof value !== "string") return false;
+      if (key === "web") {
+        if (typeof D.webKlienta !== "function") return false;
+        const trimmed = value.trim();
+        const normalized = trimmed ? D.webKlienta(trimmed) : "";
+        if (trimmed && !normalized) return false;
+        updates.web = normalized;
+        continue;
+      }
+      const trimmed = value.trim();
+      if (trimmed.length > limits[key] || (key === "jmeno" && !trimmed)) return false;
+      updates[key] = trimmed;
+    }
+    const current = D.klient(id);
+    if (!current) return false;
+    for (const key of Object.keys(updates)) {
+      if ((current[key] || "") === updates[key]) delete updates[key];
+    }
+    if (!Object.keys(updates).length) return true;
+    return D.zmen(db => {
+      const client = db.klienti.find(item => item && item.id === id);
+      if (!client) return false;
+      Object.keys(updates).forEach(key => { client[key] = updates[key]; });
+      return true;
+    }) === true;
+  }
+
 
   function vytvorZakazku(fields) {
     const D = Etalon.data;
@@ -1147,6 +1186,7 @@ export function vytvorRuntime(Etalon) {
     movePipelineJob: pipeline.moveJob,
     ctiKlienta,
     vytvorKlienta,
+    ulozKlienta,
     vytvorZakazku,
     ctiNabidky,
     nastavFiltrNabidek,
