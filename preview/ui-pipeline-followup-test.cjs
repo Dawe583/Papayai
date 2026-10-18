@@ -74,6 +74,7 @@ const model = {
   },
   commissions: [{ referrer: "Bee", amount: 2500 }, { referrer: "Ada", amount: 2000 }],
   commissionTotal: 4500,
+  sourceCounts: { referral: 1, web: 2, portal: 0 },
 };
 const rootNode = createRoot(document.getElementById("root"));
 window.__followupCalls = [];
@@ -281,6 +282,24 @@ test("Pipeline projects earned referral commissions only from won jobs", async (
   assert.deepEqual(empty.commissions, []);
   assert.equal(empty.commissionTotal, 0);
 });
+test("Pipeline counts only canonical lead sources across all job phases", async () => {
+  const { vytvorPipelineRuntime } = await import("./ui/pipeline-runtime.mjs");
+  const fixture = createPipelineFixture();
+  fixture.Etalon.data.db.zakazky.push(
+    { id: "referral-open", faze: 1, zdroj: "referral" },
+    { id: "web-paid", faze: 6, zdroj: "web" },
+    { id: "web-care", faze: 7, zdroj: "web" },
+    { id: "portal-archived", faze: 8, zdroj: "portal" },
+    { id: "other-source", faze: 6, zdroj: "inbound" }
+  );
+  const model = vytvorPipelineRuntime(fixture.Etalon).ctiPipeline();
+  assert.deepEqual(model.sourceCounts, { referral: 1, web: 2, portal: 1 });
+  assert.equal(Object.isFrozen(model.sourceCounts), true);
+
+  const empty = vytvorPipelineRuntime(createPipelineFixture().Etalon).ctiPipeline();
+  assert.deepEqual(empty.sourceCounts, { referral: 0, web: 0, portal: 0 });
+});
+
 
 
 
@@ -317,6 +336,22 @@ test("Pipeline displays grouped commissions to pay and an honest empty state", a
     commissions: [], commissionTotal: 0, followups: []
   }));
   await commission.getByText("No commission pending.", { exact: true }).waitFor();
+});
+test("Pipeline shows canonical lead-source counts including zeroes", async t => {
+  const { page } = await renderHarness(t);
+  const sources = page.getByRole("region", { name: "Lead sources" });
+  await sources.getByText("Referral · 1", { exact: true }).waitFor();
+  await sources.getByText("Web · 2", { exact: true }).waitFor();
+  await sources.getByText("Portal · 0", { exact: true }).waitFor();
+  await page.evaluate(() => window.__renderPipeline({
+    state: "ready", rows: [], columns: [], clients: [], proposalTemplates: [],
+    metrics: { openCount: 0, remainingAmount: 0, weightedAmount: 0 },
+    outcomes: { wonCount: 0, wonAmount: 0, lostCount: 0, lostAmount: 0, topReasons: [] },
+    commissions: [], commissionTotal: 0,
+    sourceCounts: { referral: 0, web: 0, portal: 0 },
+    followups: []
+  }));
+  await sources.getByText("Referral · 0", { exact: true }).waitFor();
 });
 
 test("Pipeline outcome controls require a rejection reason and expose both decisions", async t => {

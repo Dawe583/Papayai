@@ -149,6 +149,14 @@ export function vytvorPipelineRuntime(Etalon) {
       total: rows.reduce((sum, row) => sum + row.amount, 0)
     });
   }
+  function sourceCounts() {
+    const counts = { referral: 0, web: 0, portal: 0 };
+    for (const job of Array.isArray(D.db?.zakazky) ? D.db.zakazky : []) {
+      if (job && Object.prototype.hasOwnProperty.call(counts, job.zdroj)) counts[job.zdroj]++;
+    }
+    return Object.freeze(counts);
+  }
+
 
 
   function ctiPipeline() {
@@ -196,6 +204,7 @@ export function vytvorPipelineRuntime(Etalon) {
           name: String(D.jmenoKlienta(client.id) || "Unnamed client")
         }));
       const commissions = commissionSummary();
+      const leadSources = sourceCounts();
       return Object.freeze({
         state: "ready",
         clients: frozenRows(clients),
@@ -203,6 +212,7 @@ export function vytvorPipelineRuntime(Etalon) {
         outcomes: outcomeSummary(),
         followups: followupRows(),
         commissions: commissions.rows,
+        sourceCounts: leadSources,
         commissionTotal: commissions.total,
         rows: frozenRows(rows),
         columns: frozenRows(columns),

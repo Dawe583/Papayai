@@ -26,6 +26,11 @@ const SCOPE_OPTIONS = Object.freeze([
   Object.freeze({ value: "sales", label: "Sales" }),
   Object.freeze({ value: "delivery", label: "Delivery" })
 ]);
+const LEAD_SOURCES = Object.freeze([
+  Object.freeze({ key: "referral", label: "Referral" }),
+  Object.freeze({ key: "web", label: "Web" }),
+  Object.freeze({ key: "portal", label: "Portal" })
+]);
 const FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
 function amount(value) {
@@ -379,6 +384,24 @@ function CommissionSummary({ rows, total }) {
     </VuiBox>
   );
 }
+function LeadSourceSummary({ counts }) {
+  return (
+    <VuiBox component="section" aria-label="Lead sources" mb={2} pb={2} sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
+      <VuiTypography component="h3" variant="button" mb={1} sx={theme => ({ color: primaryText(theme) })}>
+        Lead sources
+      </VuiTypography>
+      <VuiBox component="ul" display="grid" gridTemplateColumns={{ xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" }} gap={1} p={0} m={0} sx={{ listStyle: "none" }}>
+        {LEAD_SOURCES.map(source => (
+          <VuiBox key={source.key} component="li">
+            <VuiTypography variant="body2" sx={theme => ({ color: secondaryText(theme), fontVariantNumeric: "tabular-nums" })}>
+              {source.label} · {counts?.[source.key] || 0}
+            </VuiTypography>
+          </VuiBox>
+        ))}
+      </VuiBox>
+    </VuiBox>
+  );
+}
 
 function TemplateProposalForm({ clients, templates, onCreateProposal, onNavigate }) {
   const [clientId, setClientId] = useState("");
@@ -484,7 +507,7 @@ function TemplateProposalForm({ clients, templates, onCreateProposal, onNavigate
   );
 }
 
-function FollowupTable({ rows, summary, clients, templates, commissions, commissionTotal, onScheduleFollowup, onRecordOutcome, onCreateProposal, onNavigate }) {
+function FollowupTable({ rows, summary, clients, templates, commissions, commissionTotal, sourceCounts, onScheduleFollowup, onRecordOutcome, onCreateProposal, onNavigate }) {
   const [templateFormOpen, setTemplateFormOpen] = useState(false);
   return (
     <TableCard
@@ -501,8 +524,9 @@ function FollowupTable({ rows, summary, clients, templates, commissions, commiss
         </Button>
       )}
     >
-      <CommissionSummary rows={Array.isArray(commissions) ? commissions : []} total={commissionTotal || 0} />
+      <LeadSourceSummary counts={sourceCounts} />
       <OutcomeSummary summary={summary} />
+      <CommissionSummary rows={Array.isArray(commissions) ? commissions : []} total={commissionTotal || 0} />
       {templateFormOpen && <TemplateProposalForm clients={clients} templates={templates} onCreateProposal={onCreateProposal} onNavigate={onNavigate} />}
       {rows.length ? (
         <TableContainer component={VuiBox} role="region" aria-label="Proposal follow-ups" tabIndex={0} sx={{ overflowX: "auto" }}>
@@ -591,6 +615,7 @@ export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavig
         templates={Array.isArray(model.proposalTemplates) ? model.proposalTemplates : []}
         commissions={Array.isArray(model.commissions) ? model.commissions : []}
         commissionTotal={model.commissionTotal || 0}
+        sourceCounts={model.sourceCounts}
         onScheduleFollowup={onScheduleFollowup}
         onRecordOutcome={onRecordOutcome}
         onCreateProposal={onCreateProposal}
