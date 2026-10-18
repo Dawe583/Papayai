@@ -117,7 +117,7 @@ window.__renderDeadlines = nextModel => rootNode.render(
         model={nextModel}
         onRangeChange={range => window.__deadlineCalls.push(["range", range])}
         onNavigate={(route, id) => window.__deadlineCalls.push(["navigate", route, id || null])}
-        onAddTask={() => window.__deadlineCalls.push(["add-task"])}
+        onAddTask={input => { window.__deadlineCalls.push(["add-task", input]); return "task-id"; }}
         onCompleteTask={id => window.__deadlineCalls.push(["complete-task", id])}
         onPromiseObligation={id => window.__deadlineCalls.push(["promise-obligation", id])}
       />
@@ -152,7 +152,7 @@ async function renderHarness(t) {
   const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  await page.setContent('<!doctype html><html><body><div id="root"></div></body></html>');
+  await page.setContent('<!doctype html><html><body style="margin:0;background:#060b26"><div id="root"></div></body></html>');
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   return { page, pageErrors };
 }
@@ -165,6 +165,8 @@ test("DeadlinesWorkspace presents supplied obligations, due items, tasks, and pr
   const summary = workspace.getByRole("region", { name: "Deadline summary" });
   assert.equal(await summary.getByText("Obligations in force", { exact: true }).count(), 1);
   assert.equal(await summary.getByText("0", { exact: true }).count(), 5);
+  assert.equal(await summary.locator("dt").count(), 5, "summary counts must remain a semantic metric ledger");
+  assert.equal(await summary.locator("dd").count(), 5, "each deadline metric must retain its supplied value");
 
   const obligations = workspace.getByRole("region", { name: "Statutory obligations" });
   assert.equal(await obligations.getByText("appliesTo", { exact: true }).count(), 2);
@@ -176,6 +178,43 @@ test("DeadlinesWorkspace presents supplied obligations, due items, tasks, and pr
   assert.deepEqual(await page.evaluate(() => window.__deadlineCalls.at(-1)), ["navigate", "sliby", null]);
 
   const deadlines = workspace.getByRole("region", { name: "Dated deadlines" });
+  const desktopLayout = await page.evaluate(() => {
+    const bounds = label => {
+      const rect = document.querySelector(`[aria-label="${label}"]`).getBoundingClientRect();
+      return { left: rect.left, right: rect.right, width: rect.width, top: rect.top };
+    };
+    return {
+      deadlines: bounds("Dated deadlines"),
+      obligations: bounds("Statutory obligations"),
+      summary: bounds("Deadline summary")
+    };
+  });
+  assert.ok(
+    desktopLayout.deadlines.width > desktopLayout.obligations.width * 1.5
+      && desktopLayout.deadlines.right < desktopLayout.obligations.left
+      && desktopLayout.obligations.width === desktopLayout.summary.width,
+    `Desktop must place the timeline beside a compact support column: ${JSON.stringify(desktopLayout)}`
+  );
+  const todayTimeline = deadlines.getByRole("list", { name: "Today deadlines" });
+  assert.equal(await todayTimeline.getByRole("heading", { name: "title", exact: true }).count(), 2,
+    "each dated item must be a navigable heading inside its due-period timeline");
+  const timelineRail = await todayTimeline.locator("li").first().evaluate(item => {
+    const style = getComputedStyle(item, "::after");
+    return {
+      content: style.content,
+      width: style.borderRightWidth,
+      style: style.borderRightStyle,
+      height: style.height
+    };
+  });
+  assert.ok(
+    timelineRail.content !== "none" && timelineRail.width !== "0px" && timelineRail.style !== "none" && timelineRail.height !== "0px",
+    `Timeline items need a visible connecting rail: ${JSON.stringify(timelineRail)}`
+  );
+  assert.equal(await obligations.evaluate((work, metrics) => Boolean(work.compareDocumentPosition(metrics) & Node.DOCUMENT_POSITION_FOLLOWING), await summary.elementHandle()),
+    true, "obligation work must precede summary metrics");
+  assert.equal(await deadlines.evaluate((work, metrics) => Boolean(work.compareDocumentPosition(metrics) & Node.DOCUMENT_POSITION_FOLLOWING), await summary.elementHandle()),
+    true, "dated work must precede summary metrics");
   assert.equal(await deadlines.getByText("Invoice", { exact: true }).count(), 1);
   assert.equal(await deadlines.getByText("Task", { exact: true }).count(), 1);
   assert.equal(await deadlines.getByText("Contract", { exact: true }).count(), 1);
@@ -188,7 +227,15 @@ test("DeadlinesWorkspace presents supplied obligations, due items, tasks, and pr
   await deadlines.getByRole("button", { name: "Mark task complete", exact: true }).click();
   assert.deepEqual(await page.evaluate(() => window.__deadlineCalls.at(-1)), ["complete-task", "task-id"]);
   await deadlines.getByRole("button", { name: "Add a task", exact: true }).click();
-  assert.deepEqual(await page.evaluate(() => window.__deadlineCalls.at(-1)), ["add-task"]);
+  const taskDialog = page.getByRole("dialog", { name: "Add a task" });
+  await taskDialog.getByLabel("Task title").fill("Prepare filing");
+  await taskDialog.getByLabel("Due date (optional)").fill("2026-10-31");
+  await taskDialog.getByRole("button", { name: "Save task", exact: true }).click();
+  assert.deepEqual(await page.evaluate(() => window.__deadlineCalls.at(-1)), [
+    "add-task",
+    { text: "Prepare filing", deadline: "2026-10-31", priority: 2 }
+  ]);
+  await taskDialog.waitFor({ state: "hidden" });
   await deadlines.getByRole("button", { name: "Calendar", exact: true }).click();
   assert.deepEqual(await page.evaluate(() => window.__deadlineCalls.at(-1)), ["navigate", "kalendar", null]);
   assert.deepEqual(pageErrors, []);
