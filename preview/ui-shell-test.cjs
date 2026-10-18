@@ -1382,6 +1382,11 @@ ${build.stderr}`);
   await moveFixtureJob.click();
   await signedInPage.getByRole("option", { name: "Call", exact: true }).click();
   await signedInPage.waitForFunction(() => window.Etalon.data.zakazka("vision-fixture-job")?.faze === 1);
+  await pipelineWorkspace.getByRole("button", { name: "Open proposals" }).click();
+  const pipelineProposals = signedInPage.getByRole("region", { name: "Proposals workspace" });
+  await pipelineProposals.waitFor();
+  assert.equal(await pipelineProposals.getByRole("heading", { name: "Proposal desk" }).count(), 1,
+    "Pipeline proposal work must open its canonical Proposals workspace");
   await signedInNavigation.getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();
 

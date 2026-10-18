@@ -567,6 +567,7 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
                       model={snapshot.pipeline}
                       onMoveJob={onMoveJobToPhase}
                       onOpenJob={id => navigateSearchResult("zakazka", id)}
+                      onNavigate={onNavigate}
                     />
                   : <MessagePanel title="Pipeline data unavailable">The existing sales phase, invoice, and conversion APIs are not available.</MessagePanel>
           : clientPage

@@ -160,7 +160,7 @@ function StagesTable({ columns }) {
 }
 
 
-export default function PipelineWorkspace({ model, onMoveJob, onOpenJob }) {
+export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavigate }) {
   const [scope, setScope] = useState("all");
   if (model?.state !== "ready") {
     return <Alert severity={model?.state === "error" ? "error" : "info"} role="status">{model?.message || "Pipeline data is unavailable."}</Alert>;
@@ -172,16 +172,21 @@ export default function PipelineWorkspace({ model, onMoveJob, onOpenJob }) {
   const phases = new Set(columns.map(column => column.phase));
   const rows = model.rows.filter(row => phases.has(row.phase));
   const scopeControl = (
-    <FormControl size="small" sx={{ minWidth: 160 }}>
-      <Select
-        value={scope}
-        inputProps={{ "aria-label": "Pipeline scope" }}
-        onChange={event => setScope(event.target.value)}
-        sx={{ minHeight: 44, color: "text.primary" }}
-      >
-        {SCOPE_OPTIONS.map(option => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>)}
-      </Select>
-    </FormControl>
+    <VuiBox display="flex" alignItems="center" justifyContent="flex-end" flexWrap="wrap" gap={1}>
+      <Button type="button" variant="outlined" aria-label="Open proposals" onClick={() => onNavigate?.("Proposals")} sx={{ minHeight: 44 }}>
+        Proposals
+      </Button>
+      <FormControl size="small" sx={{ minWidth: 160 }}>
+        <Select
+          value={scope}
+          inputProps={{ "aria-label": "Pipeline scope" }}
+          onChange={event => setScope(event.target.value)}
+          sx={{ minHeight: 44, color: "text.primary" }}
+        >
+          {SCOPE_OPTIONS.map(option => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>)}
+        </Select>
+      </FormControl>
+    </VuiBox>
   );
 
   return (
