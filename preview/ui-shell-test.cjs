@@ -814,6 +814,8 @@ ${build.stderr}`);
     "the client detail must fit a phone viewport");
   const clientDetailBackHeight = await orchardDetail.getByRole("button", { name: "Back to clients" }).evaluate(button => button.getBoundingClientRect().height);
   assert.ok(clientDetailBackHeight >= 44, "client detail navigation must keep a 44px touch target");
+  const clientNewJobHeight = await orchardDetail.getByRole("button", { name: "New job for Orchard Studio" }).evaluate(button => button.getBoundingClientRect().height);
+  assert.ok(clientNewJobHeight >= 44, "client-to-job action must keep a 44px touch target");
   await signedInPage.setViewportSize({ width: 1440, height: 900 });
   await orchardDetail.getByRole("button", { name: "Back to clients" }).click();
   await clientsWorkspace.waitFor({ state: "visible" });
@@ -824,6 +826,25 @@ ${build.stderr}`);
   assert.equal(clientSourceLabelRendered, true,
     `the detail must render the existing CRM source label: ${JSON.stringify(clientSourceLabels)}`);
   assert.equal(await clientRows.count(), directoryRowCountBeforeDetail, "Back must return to the directory with existing rows");
+  await openOrchard.click();
+  const jobsBeforeClientAction = await signedInPage.evaluate(() => window.Etalon.data.db.zakazky.length);
+  await orchardDetail.getByRole("button", { name: "New job for Orchard Studio" }).click();
+  const clientJobDialog = signedInPage.getByRole("dialog", { name: "New job" });
+  await clientJobDialog.waitFor();
+  assert.equal(await clientJobDialog.getByRole("combobox", { name: "Client" }).innerText(), "Orchard Studio",
+    "New job from a Client profile must preselect the existing client");
+  assert.equal(await clientJobDialog.getByLabel("Job name").inputValue(), "",
+    "starting a Client job must not invent a job title");
+  assert.equal(await clientJobDialog.getByLabel("Price").inputValue(), "",
+    "starting a Client job must not invent a price");
+  await clientJobDialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await clientJobDialog.waitFor({ state: "hidden" });
+  assert.equal(await signedInPage.evaluate(() => window.Etalon.data.db.zakazky.length), jobsBeforeClientAction,
+    "canceling a Client job handoff must not create a job");
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Clients", exact: true }).click();
+  await clientsWorkspace.waitFor({ state: "visible" });
+  assert.equal(await clientRows.count(), directoryRowCountBeforeDetail,
+    "canceling a Client job handoff must return to the unchanged directory");
   await signedInPage.evaluate(() => {
     const D = window.Etalon.data;
     D.zmen(db => {
@@ -842,6 +863,8 @@ ${build.stderr}`);
   const clientButtonHeights = await clientsWorkspace.getByRole("button").evaluateAll(buttons =>
     buttons.map(button => button.getBoundingClientRect().height));
   assert.ok(clientButtonHeights.every(height => height >= 44), "Clients controls must keep 44px touch targets");
+  assert.equal(await clientRows.count(), 36,
+    "the Client job handoff must leave the route usable for directory pagination");
   await signedInPage.setViewportSize({ width: 1440, height: 900 });
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();

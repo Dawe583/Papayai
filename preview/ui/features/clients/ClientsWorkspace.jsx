@@ -150,7 +150,7 @@ function DetailSection({ title, children }) {
   );
 }
 
-function ClientDetailWorkspace({ client, requestedId, onBack, headingRef }) {
+function ClientDetailWorkspace({ client, requestedId, onBack, onNewJobForClient, headingRef }) {
   const fields = client ? [
     ["Primary contact", client.contact],
     ["Email", client.email],
@@ -172,10 +172,21 @@ function ClientDetailWorkspace({ client, requestedId, onBack, headingRef }) {
       sx={{ minWidth: 0 }}
     >
       <Card component="header" aria-label="Client overview" sx={{ minWidth: 0, mb: 2, backgroundColor: visionColors.body, "--vision-text-on-dark": visionColors.textOnDark }}>
-        <VuiBox display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <VuiBox display="flex" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap" mb={2}>
           <Button type="button" variant="outlined" color="white" onClick={onBack} sx={{ minHeight: 44 }}>
             Back to clients
           </Button>
+          {client && onNewJobForClient && (
+            <Button
+              type="button"
+              variant="contained"
+              aria-label={`New job for ${client.name}`}
+              onClick={() => onNewJobForClient(client.id)}
+              sx={{ minHeight: 44 }}
+            >
+              New job
+            </Button>
+          )}
         </VuiBox>
         <VuiTypography ref={headingRef} component="h2" tabIndex={-1} variant="h4" color="white" fontWeight="bold" mb={0.5}>
           {client?.name || "Client not found"}
@@ -229,7 +240,7 @@ function ClientDetailWorkspace({ client, requestedId, onBack, headingRef }) {
   );
 }
 
-export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient }) {
+export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onNewJobForClient }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -295,7 +306,7 @@ export default function ClientsWorkspace({ clients, selectedClientId, clientDeta
   }
 
   if (selectedClientId) {
-    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} headingRef={detailHeadingRef} />;
+    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onNewJobForClient={onNewJobForClient} headingRef={detailHeadingRef} />;
   }
 
   return (

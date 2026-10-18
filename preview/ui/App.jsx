@@ -1,9 +1,10 @@
-import React, { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Alert, Button, CssBaseline, ThemeProvider } from "@mui/material";
 import VuiBox from "./vendor/vision-ui/src/components/VuiBox";
 import VisionSidenav from "./components/VisionSidenav";
 import VisionNavbar from "./components/VisionNavbar";
 import PreviewDashboard from "./components/PreviewDashboard";
+import AuthWorkspace from "./features/auth/AuthWorkspace";
 import { resolveRoute, routeTarget } from "./route-registry.mjs";
 import { visionTheme } from "./theme.js";
 import {
@@ -13,7 +14,7 @@ import {
   setTransparentSidenav,
 } from "./vendor/vision-ui/src/context";
 
-function AppShell({ snapshot, runtime }) {
+function AppShell({ snapshot, runtime, colorMode }) {
   const [controller, dispatch] = useVisionUIController();
   const { miniSidenav } = controller;
   const [active, setActive] = useState(() => {
@@ -30,6 +31,10 @@ function AppShell({ snapshot, runtime }) {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updatePending, setUpdatePending] = useState(false);
   const [reloadRequired, setReloadRequired] = useState(false);
+  const [isOnline, setIsOnline] = useState(() => window.navigator.onLine !== false);
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [installPending, setInstallPending] = useState(false);
+  const installPromptRef = useRef(null);
 
   useEffect(() => {
     const syncLayout = () => setMiniSidenav(dispatch, window.innerWidth < 1200);
@@ -38,6 +43,33 @@ function AppShell({ snapshot, runtime }) {
     window.addEventListener("resize", syncLayout);
     return () => window.removeEventListener("resize", syncLayout);
   }, [dispatch]);
+  useEffect(() => {
+    const syncConnection = () => setIsOnline(window.navigator.onLine !== false);
+    window.addEventListener("online", syncConnection);
+    window.addEventListener("offline", syncConnection);
+    return () => {
+      window.removeEventListener("online", syncConnection);
+      window.removeEventListener("offline", syncConnection);
+    };
+  }, []);
+  useEffect(() => {
+    const captureInstallPrompt = event => {
+      event.preventDefault();
+      installPromptRef.current = event;
+      setInstallPrompt(event);
+    };
+    const clearInstallPrompt = () => {
+      installPromptRef.current = null;
+      setInstallPrompt(null);
+      setInstallPending(false);
+    };
+    window.addEventListener("beforeinstallprompt", captureInstallPrompt);
+    window.addEventListener("appinstalled", clearInstallPrompt);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", captureInstallPrompt);
+      window.removeEventListener("appinstalled", clearInstallPrompt);
+    };
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -86,6 +118,21 @@ function AppShell({ snapshot, runtime }) {
     const requested = window.PapayaiPWA?.applyUpdate?.() === true;
     setUpdatePending(requested);
   };
+  const requestInstall = async () => {
+    const prompt = installPromptRef.current;
+    if (!prompt || installPending) return;
+    installPromptRef.current = null;
+    setInstallPending(true);
+    try {
+      await prompt.prompt();
+      await prompt.userChoice;
+    } catch (error) {
+      console.error("the browser install prompt did not complete:", error);
+    } finally {
+      setInstallPrompt(null);
+      setInstallPending(false);
+    }
+  };
 
   const navigate = (label, id) => {
     const route = resolveRoute(label);
@@ -109,6 +156,30 @@ function AppShell({ snapshot, runtime }) {
       return true;
     }
     return result;
+  };
+  const handleNewJobForClient = id => {
+    const client = runtime.ctiKlienta(id);
+    if (!client) return false;
+    setJobPrefill({ clientId: client.id });
+    navigate("Jobs");
+    return true;
+  };
+  const handleWorkAction = id => {
+    const result = runtime.openWorkAction(id);
+    if (result?.status === "opened") navigate(result.route);
+    return result;
+  };
+  const workActions = {
+    onOpenAction: handleWorkAction,
+    onFileInbox: runtime.confirmWorkInbox,
+    onUndoInbox: runtime.undoWorkInbox,
+    onNavigate: navigate,
+    onPeriodChange: runtime.nastavReportPeriod
+  };
+  const githubActions = {
+    onConnect: token => runtime.github.connect(token),
+    onImport: () => runtime.github.import(),
+    onDisconnect: confirmed => runtime.github.disconnect(confirmed)
   };
   const openNavigation = () => {
     if (window.innerWidth < 1440) setMobileOpen(true);
@@ -136,7 +207,28 @@ function AppShell({ snapshot, runtime }) {
           searchQuery={snapshot.search?.query || ""}
           onSearchQueryChange={runtime.nastavDotazHledani}
           onSearchSubmit={() => navigate("hledani")}
+          titleColor={colorMode === "light" ? "dark" : "white"}
         />
+        {!isOnline && (
+          <Alert severity="warning" role="status" aria-live="polite" sx={{ mb: 2, alignItems: "center" }}>
+            Offline. Reconnect to restore live account sync.
+          </Alert>
+        )}
+        {installPrompt && (
+          <Alert
+            severity="info"
+            role="status"
+            aria-live="polite"
+            action={(
+              <Button color="inherit" size="small" disabled={installPending} onClick={requestInstall}>
+                {installPending ? "Opening..." : "Install Papayai"}
+              </Button>
+            )}
+            sx={{ mb: 2, alignItems: "center" }}
+          >
+            {installPending ? "Choose whether to install Papayai." : "Add Papayai to this device for a dedicated app window."}
+          </Alert>
+        )}
         {(updateAvailable || reloadRequired) && (
           <Alert
             severity="info"
@@ -154,10 +246,24 @@ function AppShell({ snapshot, runtime }) {
               : "A new Papayai version is ready."}
           </Alert>
         )}
+        {resolveRoute(active).id === "prihlaseni" ? (
+          <AuthWorkspace
+            snapshot={snapshot}
+            auth={runtime.auth}
+            sync={runtime.sync}
+            onAuthenticated={() => navigate("Overview")}
+          />
+        ) : (
         <PreviewDashboard
           active={active}
           snapshot={snapshot}
+          titleColor={colorMode === "light" ? "dark" : "white"}
+          growth={runtime.growth}
           finance={runtime.finance}
+          documentActions={runtime.documents}
+          operationsActions={runtime.operations}
+          workActions={workActions}
+          githubActions={githubActions}
           clientId={selectedClientId}
           clientDetail={selectedClientId ? runtime.ctiKlienta(selectedClientId) : null}
           onNavigate={navigate}
@@ -171,6 +277,7 @@ function AppShell({ snapshot, runtime }) {
           onSetPipelineLeadSource={runtime.setPipelineLeadSource}
           onCreateJob={runtime.vytvorZakazku}
           onCreateClient={runtime.vytvorKlienta}
+          onNewJobForClient={handleNewJobForClient}
           onProposalFilter={runtime.nastavFiltrNabidek}
           onCreateProposal={runtime.vytvorNabidku}
           onSetProposalStatus={runtime.nastavStavNabidky}
@@ -182,10 +289,31 @@ function AppShell({ snapshot, runtime }) {
           onTogglePromise={runtime.togglePromise}
           onAssignPromiseOwner={runtime.assignPromiseOwner}
           onCreatePromise={runtime.vytvorSlib}
+          onReschedulePromise={runtime.nastavTerminSlibu}
+          onDeadlineRangeChange={runtime.nastavRozsahTerminu}
+          onPromiseObligation={runtime.vytvorSlibZPovinnosti}
+          onCompleteTask={runtime.dokonciUkol}
+          onCreateTask={runtime.vytvorUkol}
           onCapture={runtime.vytvorZapis}
+          onMicrophoneEnabledChange={runtime.nastavMikrofon}
           onSearchQueryChange={runtime.nastavDotazHledani}
           onSearchScopeChange={runtime.nastavRozsahHledani}
+          inboxActions={{
+            onFilterChange: runtime.nastavFiltrInbox,
+            onToggleManualNote: runtime.toggleInboxManualNote,
+            onDraftChange: runtime.nastavInboxDraft,
+            onManualOwnerChange: runtime.nastavInboxOwner,
+            onSubmitManualNote: runtime.vytvorInboxZapis,
+            onOpenNote: runtime.openInboxNote,
+            onFileDestination: runtime.fileInboxNoteToJob,
+            onFileSuggestion: runtime.fileInboxSuggestion,
+            onClearNote: runtime.clearInboxNote,
+            onAssignOwner: runtime.assignInboxOwner,
+            onConfirmAll: runtime.confirmInboxNotes,
+            onUndo: runtime.undoInbox
+          }}
         />
+        )}
       </VuiBox>
     </VuiBox>
   );
@@ -194,16 +322,26 @@ function AppShell({ snapshot, runtime }) {
 export default function App({ runtime }) {
   const snapshot = useSyncExternalStore(runtime.odber, runtime.cti);
   const identity = snapshot.ucet.uzivatel.uid || "signed-out";
+  const [colorMode, setColorMode] = useState(() =>
+    window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const appTheme = useMemo(() => visionTheme(colorMode), [colorMode]);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = event => setColorMode(event.matches ? "dark" : "light");
+    preference.addEventListener("change", onChange);
+    return () => preference.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     runtime.spust().catch(error => console.error("Papayai startup failed", error));
   }, [runtime]);
 
   return (
-    <ThemeProvider theme={visionTheme}>
+    <ThemeProvider theme={appTheme}>
       <CssBaseline />
       <VisionUIControllerProvider>
-        <AppShell key={identity} snapshot={snapshot} runtime={runtime} />
+        <AppShell key={identity} snapshot={snapshot} runtime={runtime} colorMode={colorMode} />
       </VisionUIControllerProvider>
     </ThemeProvider>
   );
