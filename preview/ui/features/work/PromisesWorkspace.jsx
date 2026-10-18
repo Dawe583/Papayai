@@ -73,7 +73,7 @@ function MetricGrid({ items }) {
   );
 }
 
-function PromiseRow({ promise, onToggle, onAssign }) {
+function PromiseRow({ promise, onToggle, onAssign, onReschedule }) {
   const completed = Boolean(promise.completed);
   const toggleLabel = completed ? `Mark ${promise.text} incomplete` : `Mark ${promise.text} complete`;
   const tone = promise.dueTone === "attention" || promise.dueTone === "warning"
@@ -87,6 +87,7 @@ function PromiseRow({ promise, onToggle, onAssign }) {
   return (
     <VuiBox
       component="li"
+      data-promise-row={promise.id}
       sx={{
         listStyle: "none",
         borderBottom: "1px solid rgba(255, 255, 255, 0.12)",
@@ -152,6 +153,18 @@ function PromiseRow({ promise, onToggle, onAssign }) {
             >
               {completed ? "Undo" : "Done"}
             </VuiButton>
+            {!completed && (
+              <VuiButton
+                type="button"
+                variant="outlined"
+                color="info"
+                aria-label={`Reschedule ${promise.text}`}
+                onClick={() => onReschedule(promise)}
+                sx={TOUCH_TARGET}
+              >
+                Reschedule
+              </VuiButton>
+            )}
             <VuiButton
               type="button"
               variant="outlined"
@@ -169,7 +182,7 @@ function PromiseRow({ promise, onToggle, onAssign }) {
   );
 }
 
-function PromiseList({ rows, onToggle, onAssign }) {
+function PromiseList({ rows, onToggle, onAssign, onReschedule }) {
   return (
     <Surface label="Promises list" title="All promises" titleId="promises-list-title">
       {rows.length ? (
@@ -180,6 +193,7 @@ function PromiseList({ rows, onToggle, onAssign }) {
               promise={promise}
               onToggle={onToggle}
               onAssign={onAssign}
+              onReschedule={onReschedule}
             />
           ))}
         </VuiBox>
@@ -277,7 +291,7 @@ function TodayQueue({ queue, onNavigate }) {
   );
 }
 
-function CreatePromiseDialog({ open, onClose, model, onCreatePromise }) {
+function CreatePromiseDialog({ open, onClose, model, onCreatePromise, initialClientId = "" }) {
   const [draft, setDraft] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [clientId, setClientId] = useState("");
@@ -288,10 +302,10 @@ function CreatePromiseDialog({ open, onClose, model, onCreatePromise }) {
     if (!open) return;
     setDraft("");
     setDueDate("");
-    setClientId("");
+    setClientId(initialClientId);
     setSaving(false);
     setError("");
-  }, [open]);
+  }, [open, initialClientId]);
 
   const firstLine = draft.split(/\r\n|\n|\r/, 1)[0] || "";
   const promiseText = firstLine.trim().slice(0, 90);
@@ -480,18 +494,96 @@ function AssignPromiseOwnerDialog({ promise, owners, onClose, onAssignPromiseOwn
   );
 }
 
+function ReschedulePromiseDialog({ promise, onClose, onReschedulePromise }) {
+  const [dueDate, setDueDate] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!promise) return;
+    setDueDate(promise.dueDate || "");
+    setSaving(false);
+    setError("");
+  }, [promise?.id, promise?.dueDate]);
+
+  if (!promise) return null;
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!dueDate || saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      const result = await onReschedulePromise(promise.id, dueDate);
+      if (result === false || result === null || result === undefined) {
+        setError("Unable to reschedule promise. Try again.");
+        return;
+      }
+      onClose();
+    } catch {
+      setError("Unable to reschedule promise. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Dialog open onClose={() => { if (!saving) onClose(); }} fullWidth maxWidth="xs" aria-labelledby="reschedule-promise-title">
+      <form onSubmit={submit}>
+        <DialogTitle id="reschedule-promise-title">Reschedule promise</DialogTitle>
+        <DialogContent dividers>
+          <VuiBox display="flex" flexDirection="column" gap={1.5}>
+            <VuiTypography variant="body2" color="white" sx={{ overflowWrap: "anywhere" }}>
+              {promise.text}
+            </VuiTypography>
+            <VuiInput
+              type="date"
+              value={dueDate}
+              onChange={event => setDueDate(event.target.value)}
+              inputProps={{ "aria-label": "Due date" }}
+              sx={{ width: "100%" }}
+            />
+            {error && <VuiTypography variant="caption" color="error" role="alert">{error}</VuiTypography>}
+          </VuiBox>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <VuiButton type="button" variant="text" color="text" onClick={onClose} disabled={saving} sx={TOUCH_TARGET}>
+            Cancel
+          </VuiButton>
+          <VuiButton type="submit" variant="gradient" color="info" disabled={!dueDate || saving} sx={TOUCH_TARGET}>
+            Save date
+          </VuiButton>
+        </DialogActions>
+      </form>
+    </Dialog>
+  );
+}
+
 export default function PromisesWorkspace({
   model,
   onOwnerFilterChange,
   onCreatePromise,
   onTogglePromise,
   onAssignPromiseOwner,
-  onNavigate
+  onReschedulePromise,
+  onNavigate,
+  createPromiseClientId = null,
+  onPromisePrefillConsumed
 }) {
   const [view, setView] = useState("all");
   const [createOpen, setCreateOpen] = useState(false);
   const [assignment, setAssignment] = useState(null);
+  const [rescheduling, setRescheduling] = useState(null);
   const ownerFilter = model.ownerFilter;
+
+  useEffect(() => {
+    if (createPromiseClientId) setCreateOpen(true);
+  }, [createPromiseClientId]);
+
+  function closeCreateDialog() {
+    setCreateOpen(false);
+    if (createPromiseClientId) onPromisePrefillConsumed?.();
+  }
 
   return (
     <VuiBox
@@ -563,27 +655,36 @@ export default function PromisesWorkspace({
       </VuiBox>
       {view === "all" ? (
         <>
-          <MetricGrid items={model.metrics} />
           <PromiseList
             rows={model.rows}
             onToggle={onTogglePromise}
             onAssign={setAssignment}
+            onReschedule={setRescheduling}
           />
+          <Surface label="Promise metrics" title="Commitment summary" titleId="promise-metrics-title">
+            <MetricGrid items={model.metrics} />
+          </Surface>
         </>
       ) : (
         <TodayQueue queue={model.todayQueue} onNavigate={onNavigate} />
       )}
       <CreatePromiseDialog
         open={createOpen}
-        onClose={() => setCreateOpen(false)}
+        onClose={closeCreateDialog}
         model={model}
         onCreatePromise={onCreatePromise}
+        initialClientId={createPromiseClientId || ""}
       />
       <AssignPromiseOwnerDialog
         promise={assignment}
         owners={model.owners}
         onClose={() => setAssignment(null)}
         onAssignPromiseOwner={onAssignPromiseOwner}
+      />
+      <ReschedulePromiseDialog
+        promise={rescheduling}
+        onClose={() => setRescheduling(null)}
+        onReschedulePromise={onReschedulePromise}
       />
     </VuiBox>
   );

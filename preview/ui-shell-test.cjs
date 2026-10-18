@@ -816,6 +816,8 @@ ${build.stderr}`);
   assert.ok(clientDetailBackHeight >= 44, "client detail navigation must keep a 44px touch target");
   const clientNewJobHeight = await orchardDetail.getByRole("button", { name: "New job for Orchard Studio" }).evaluate(button => button.getBoundingClientRect().height);
   assert.ok(clientNewJobHeight >= 44, "client-to-job action must keep a 44px touch target");
+  const clientPromiseHeight = await orchardDetail.getByRole("button", { name: "Promise for Orchard Studio" }).evaluate(button => button.getBoundingClientRect().height);
+  assert.ok(clientPromiseHeight >= 44, "client-to-promise action must keep a 44px touch target");
   await signedInPage.setViewportSize({ width: 1440, height: 900 });
   await orchardDetail.getByRole("button", { name: "Back to clients" }).click();
   await clientsWorkspace.waitFor({ state: "visible" });
@@ -845,6 +847,19 @@ ${build.stderr}`);
   await clientsWorkspace.waitFor({ state: "visible" });
   assert.equal(await clientRows.count(), directoryRowCountBeforeDetail,
     "canceling a Client job handoff must return to the unchanged directory");
+  await openOrchard.click();
+  const promisesBeforeClientAction = await signedInPage.evaluate(() => window.Etalon.data.db.sliby.length);
+  await orchardDetail.getByRole("button", { name: "Promise for Orchard Studio" }).click();
+  const clientPromiseDialog = signedInPage.getByRole("dialog", { name: "Create promise" });
+  await clientPromiseDialog.waitFor();
+  assert.equal(await clientPromiseDialog.getByRole("combobox", { name: "Client (optional)" }).innerText(), "Orchard Studio",
+    "a promise started from a Client profile must preselect that client");
+  await clientPromiseDialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await clientPromiseDialog.waitFor({ state: "hidden" });
+  assert.equal(await signedInPage.evaluate(() => window.Etalon.data.db.sliby.length), promisesBeforeClientAction,
+    "canceling a Client promise handoff must not create a promise");
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Clients", exact: true }).click();
+  await clientsWorkspace.waitFor({ state: "visible" });
   await signedInPage.evaluate(() => {
     const D = window.Etalon.data;
     D.zmen(db => {

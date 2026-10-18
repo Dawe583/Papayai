@@ -150,7 +150,7 @@ function DetailSection({ title, children }) {
   );
 }
 
-function ClientDetailWorkspace({ client, requestedId, onBack, onNewJobForClient, headingRef }) {
+function ClientDetailWorkspace({ client, requestedId, onBack, onNewJobForClient, onPromiseForClient, headingRef }) {
   const fields = client ? [
     ["Primary contact", client.contact],
     ["Email", client.email],
@@ -185,6 +185,17 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onNewJobForClient,
               sx={{ minHeight: 44 }}
             >
               New job
+            </Button>
+          )}
+          {client && onPromiseForClient && (
+            <Button
+              type="button"
+              variant="outlined"
+              aria-label={`Promise for ${client.name}`}
+              onClick={() => onPromiseForClient(client.id)}
+              sx={{ minHeight: 44 }}
+            >
+              Promise something
             </Button>
           )}
         </VuiBox>
@@ -240,7 +251,7 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onNewJobForClient,
   );
 }
 
-export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onNewJobForClient }) {
+export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onNewJobForClient, onPromiseForClient }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -306,7 +317,7 @@ export default function ClientsWorkspace({ clients, selectedClientId, clientDeta
   }
 
   if (selectedClientId) {
-    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onNewJobForClient={onNewJobForClient} headingRef={detailHeadingRef} />;
+    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} headingRef={detailHeadingRef} />;
   }
 
   return (

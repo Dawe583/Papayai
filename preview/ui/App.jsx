@@ -27,6 +27,7 @@ function AppShell({ snapshot, runtime, colorMode }) {
     return (route.id === "klient" || route.id === "klient-plus" || route.id === "klienti") && id ? id : null;
   });
   const [jobPrefill, setJobPrefill] = useState(null);
+  const [promiseCreateClientId, setPromiseCreateClientId] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updatePending, setUpdatePending] = useState(false);
@@ -137,6 +138,7 @@ function AppShell({ snapshot, runtime, colorMode }) {
   const navigate = (label, id) => {
     const route = resolveRoute(label);
     const destination = routeTarget(label);
+    if (route.id !== "sliby") setPromiseCreateClientId(null);
     if (route.status === "unavailable") {
       setActive(destination);
       setSelectedClientId(null);
@@ -162,6 +164,13 @@ function AppShell({ snapshot, runtime, colorMode }) {
     if (!client) return false;
     setJobPrefill({ clientId: client.id });
     navigate("Jobs");
+    return true;
+  };
+  const handlePromiseForClient = id => {
+    const client = runtime.ctiKlienta(id);
+    if (!client) return false;
+    setPromiseCreateClientId(client.id);
+    navigate("Promises");
     return true;
   };
   const handleWorkAction = id => {
@@ -278,6 +287,7 @@ function AppShell({ snapshot, runtime, colorMode }) {
           onCreateJob={runtime.vytvorZakazku}
           onCreateClient={runtime.vytvorKlienta}
           onNewJobForClient={handleNewJobForClient}
+          onPromiseForClient={handlePromiseForClient}
           onProposalFilter={runtime.nastavFiltrNabidek}
           onCreateProposal={runtime.vytvorNabidku}
           onSetProposalStatus={runtime.nastavStavNabidky}
@@ -289,6 +299,8 @@ function AppShell({ snapshot, runtime, colorMode }) {
           onTogglePromise={runtime.togglePromise}
           onAssignPromiseOwner={runtime.assignPromiseOwner}
           onCreatePromise={runtime.vytvorSlib}
+          promiseCreateClientId={promiseCreateClientId}
+          onPromisePrefillConsumed={() => setPromiseCreateClientId(null)}
           onReschedulePromise={runtime.nastavTerminSlibu}
           onDeadlineRangeChange={runtime.nastavRozsahTerminu}
           onPromiseObligation={runtime.vytvorSlibZPovinnosti}
