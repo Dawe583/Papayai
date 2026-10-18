@@ -185,25 +185,40 @@ test("JobsWorkspace renders Papayai fields, filters, selection, and New job call
   }
 
   const jobsCard = page.getByRole("region", { name: "Work in progress", exact: true });
-  const cardStyle = await jobsCard.evaluate(section => {
-    const style = getComputedStyle(section);
+  const cardStyle = await jobsCard.evaluate(element => {
+    const style = getComputedStyle(element);
     return {
       radius: style.borderRadius,
       shadow: style.boxShadow,
       image: style.backgroundImage,
-      padding: style.padding
+      padding: style.padding,
+      background: style.backgroundColor
     };
   });
   assert.equal(cardStyle.radius, "20px", "Jobs must use the pinned Vision Card radius");
   assert.notEqual(cardStyle.shadow, "none", "Jobs must use the pinned Vision Card shadow");
   assert.match(cardStyle.image, /^linear-gradient\(/, "Jobs must use the pinned Vision Card gradient");
   assert.equal(cardStyle.padding, "22px", "Jobs must use the pinned Vision Card padding");
+  assert.equal(cardStyle.background, "rgb(3, 12, 29)", "Jobs keeps the source Card gradient on a dark underlay");
+  const jobDataCell = page.locator("[data-job-row] td").first();
+  assert.equal(await jobDataCell.evaluate(cell => getComputedStyle(cell).backgroundColor), "rgba(0, 0, 0, 0)",
+    "Jobs cells must use the pinned transparent VuiBox table cells");
   assert.equal(await jobsCard.locator("h2").evaluate(element => getComputedStyle(element).color), "rgb(255, 255, 255)",
     "Jobs Card headings must use the pinned white type");
+  assert.equal(await jobsCard.locator("thead th").first().evaluate(cell => getComputedStyle(cell).textTransform), "uppercase",
+    "Jobs table headers must follow the pinned uppercase style");
+  const jobClientCell = page.locator("[data-job-row] td").nth(1).locator(".MuiTypography-root");
+  assert.equal(await jobClientCell.evaluate(element => getComputedStyle(element).color), "rgb(203, 213, 225)",
+    "Jobs uses the Vision on-dark text token inside its Card");
 
   assert.equal(await page.locator("[data-job-row]").count(), 2);
   assert.equal(await page.locator('[data-job-row="fixture-job-inquiry"]').getByText("klient", { exact: true }).count(), 1);
   assert.equal(await page.locator('[data-job-row="fixture-job-inquiry"]').getByText("10000", { exact: true }).count(), 1);
+  const tableColumns = await page.locator("table").evaluate(table => ({
+    head: Array.from(table.tHead.rows[0].cells, cell => Math.round(cell.getBoundingClientRect().left)),
+    row: Array.from(table.tBodies[0].rows[0].cells, cell => Math.round(cell.getBoundingClientRect().left))
+  }));
+  assert.deepEqual(tableColumns.head, tableColumns.row, "Jobs header columns must align with job data cells");
 
   await page.getByRole("button", { name: "Mine", exact: true }).click();
   assert.equal(await page.evaluate(() => window.__ownerFilter), "ja");

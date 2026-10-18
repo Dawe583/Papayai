@@ -675,34 +675,55 @@ ${build.stderr}`);
   await signedInPage.setViewportSize({ width: 1440, height: 900 });
   await signedInPage.waitForFunction(() => window.PapayaiRuntime.cti().clients?.rows.length === 3);
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Clients" }).click();
+  const clientsWorkspaceLocator = signedInPage.locator('section[aria-label="Clients workspace"]');
+  assert.equal(await clientsWorkspaceLocator.count(), 1,
+    `Clients workspace missing; page errors: ${pageErrors.join("; ")}; text: ${(await signedInPage.locator("body").innerText()).slice(-1200)}`);
   const clientsWorkspace = signedInPage.getByRole("region", { name: "Clients workspace" });
-  const clientDirectory = clientsWorkspace.getByRole("region", { name: "Client directory", exact: true });
+  const clientDirectory = clientsWorkspace.locator('section[aria-labelledby="client-directory-title"]');
+  assert.equal(await clientDirectory.count(), 1, `Client directory missing; page errors: ${pageErrors.join("; ")}`);
   const clientSurface = await clientDirectory.evaluate(section => {
     const style = getComputedStyle(section);
     return {
       radius: style.borderRadius,
       shadow: style.boxShadow,
-      background: style.backgroundColor,
-      image: style.backgroundImage
+      image: style.backgroundImage,
+      padding: style.padding,
+      background: style.backgroundColor
     };
   });
-  assert.deepEqual(clientSurface, {
-    radius: "0px",
-    shadow: "none",
-    background: "rgba(0, 0, 0, 0)",
-    image: "none"
-  }, `Clients must use a flat CRM directory rather than a generic gradient card: ${JSON.stringify(clientSurface)}`);
+  assert.equal(clientSurface.radius, "20px", "Clients uses the pinned Vision Card radius");
+  assert.notEqual(clientSurface.shadow, "none", "Clients uses the pinned Vision Card shadow");
+  assert.match(clientSurface.image, /^linear-gradient\(/, "Clients uses the pinned Vision Card gradient");
+  assert.equal(clientSurface.padding, "22px", "Clients uses the pinned Vision Card padding");
+  assert.equal(clientSurface.background, "rgb(3, 12, 29)", "Clients Card preserves the pinned dark underlay");
+  assert.equal(await clientDirectory.locator("h2").evaluate(element => getComputedStyle(element).color), "rgb(255, 255, 255)",
+    "Client directory heading uses the pinned white type");
   const clientRows = clientsWorkspace.locator("[data-client-row]");
   assert.equal(await clientRows.count(), 3, "the directory must show existing CRM records only");
+  const clientColumnEdges = await clientDirectory.locator("table").evaluate(table => ({
+    head: Array.from(table.tHead.rows[0].cells, cell => Math.round(cell.getBoundingClientRect().left)),
+    row: Array.from(table.tBodies[0].rows[0].cells, cell => Math.round(cell.getBoundingClientRect().left))
+  }));
+  assert.deepEqual(clientColumnEdges.head, clientColumnEdges.row, "Client headers must align with records");
+  const firstClientCell = clientRows.first().locator("td").first();
+  assert.equal(await firstClientCell.evaluate(cell => getComputedStyle(cell).backgroundColor), "rgba(0, 0, 0, 0)",
+    "Client rows use the pinned transparent VuiBox table cells");
+  assert.equal(await firstClientCell.locator(".MuiTypography-root").first().evaluate(element => getComputedStyle(element).color),
+    "rgb(255, 255, 255)", "Client row labels remain legible on the Vision Card");
+  const clientContactText = clientRows.first().locator("td").nth(1).locator(".MuiTypography-root");
+  assert.equal(await clientContactText.evaluate(element => getComputedStyle(element).color), "rgb(203, 213, 225)",
+    "Client records use the Vision on-dark text token inside the Card");
   const clientSearch = clientsWorkspace.getByRole("searchbox", { name: "Search clients" });
   const clientSearchStyle = await clientSearch.evaluate(input => ({
     color: getComputedStyle(input).color,
-    background: getComputedStyle(input.closest(".MuiInputBase-root")).backgroundColor
+    background: getComputedStyle(input.closest(".MuiInputBase-root")).backgroundColor,
+    placeholder: getComputedStyle(input, "::placeholder").color
   }));
   assert.deepEqual(clientSearchStyle, {
     color: "rgb(15, 21, 53)",
-    background: "rgb(255, 255, 255)"
-  }, `Client search must remain legible on the flat CRM directory: ${JSON.stringify(clientSearchStyle)}`);
+    background: "rgb(255, 255, 255)",
+    placeholder: "rgb(15, 21, 53)"
+  }, `Client search must remain legible on the Vision Card: ${JSON.stringify(clientSearchStyle)}`);
   for (const query of ["Orchard Studio", "hello@orchard.test", "billing@orchard.test", "+420 111 222", "orchard.example", "Branding", "Brno"]) {
     await clientSearch.fill(query);
     assert.equal(await clientRows.count(), 1, `client search must match ${query}`);
@@ -756,16 +777,16 @@ ${build.stderr}`);
     return {
       radius: style.borderRadius,
       shadow: style.boxShadow,
-      background: style.backgroundColor,
-      image: style.backgroundImage
+      image: style.backgroundImage,
+      padding: style.padding,
+      background: style.backgroundColor
     };
   });
-  assert.deepEqual(detailSurface, {
-    radius: "0px",
-    shadow: "none",
-    background: "rgba(0, 0, 0, 0)",
-    image: "none"
-  }, `Client profiles must use flat records, not gradient cards: ${JSON.stringify(detailSurface)}`);
+  assert.equal(detailSurface.radius, "20px", "Client profile sections use the pinned Card radius");
+  assert.notEqual(detailSurface.shadow, "none", "Client profile sections use the pinned Card shadow");
+  assert.match(detailSurface.image, /^linear-gradient\(/, "Client profile sections use the pinned Card gradient");
+  assert.equal(detailSurface.padding, "22px", "Client profile sections use the pinned Card padding");
+  assert.equal(detailSurface.background, "rgb(3, 12, 29)", "Client profile sections preserve the pinned dark underlay");
   const activitySection = orchardDetail.getByRole("region", { name: "Activity" });
   const activityList = activitySection.getByRole("list");
   assert.equal(await activityList.getByRole("listitem").count(), 20, "client history must cap the newest events at 20");
@@ -1577,6 +1598,7 @@ ${build.stderr}`);
   assert.equal(jobsSurface.radius, "20px", "Jobs uses the pinned Vision Card radius");
   assert.equal(jobsSurface.shadow === "none", false, "Jobs uses the pinned Vision Card shadow");
   assert.match(jobsSurface.image, /^linear-gradient\(/, "Jobs uses the pinned Vision Card gradient");
+  assert.equal(jobsSurface.background, "rgb(3, 12, 29)", "Jobs Card preserves the pinned dark underlay");
   assert.equal(await activeJobs.evaluate(section => getComputedStyle(section).padding), "22px",
     "Jobs uses the pinned Vision Card padding");
   assert.equal(await activeJobs.locator("h2").evaluate(element => getComputedStyle(element).color), "rgb(255, 255, 255)",
@@ -1589,6 +1611,17 @@ ${build.stderr}`);
     "paid jobs remain in the separate archive");
   assert.equal(await jobsWorkspace.locator("[data-job-row]").count(), 3,
     "the accepted proposal job remains in the active owner-scoped list");
+  const firstJobCell = jobsWorkspace.locator("[data-job-row] td").first();
+  assert.equal(await firstJobCell.evaluate(cell => getComputedStyle(cell).backgroundColor), "rgba(0, 0, 0, 0)",
+    "Job rows use the pinned transparent VuiBox table cells");
+  const firstJobClient = jobsWorkspace.locator("[data-job-row] td").nth(1).locator(".MuiTypography-root");
+  assert.equal(await firstJobClient.evaluate(element => getComputedStyle(element).color), "rgb(203, 213, 225)",
+    "Jobs records use the Vision on-dark text token inside the Card");
+  const jobColumnEdges = await jobsWorkspace.getByRole("table", { name: "Jobs on the bench" }).evaluate(table => ({
+    head: Array.from(table.tHead.rows[0].cells, cell => Math.round(cell.getBoundingClientRect().left)),
+    row: Array.from(table.tBodies[0].rows[0].cells, cell => Math.round(cell.getBoundingClientRect().left))
+  }));
+  assert.deepEqual(jobColumnEdges.head, jobColumnEdges.row, "Job headers must align with records");
   const openFixtureJob = jobsWorkspace.getByRole("button", { name: "Open job 1 Fixture job" });
   assert.equal(await openFixtureJob.count(), 1, "job rows must open their detail summary");
   await openFixtureJob.click();
@@ -1600,13 +1633,15 @@ ${build.stderr}`);
       radius: style.borderRadius,
       shadow: style.boxShadow,
       image: style.backgroundImage,
-      padding: style.padding
+      padding: style.padding,
+      background: style.backgroundColor
     };
   });
   assert.equal(jobDetailSurface.radius, "20px", "job detail uses the pinned Vision Card radius");
   assert.equal(jobDetailSurface.shadow === "none", false, "job detail uses the pinned Vision Card shadow");
   assert.match(jobDetailSurface.image, /^linear-gradient\(/, "job detail uses the pinned Vision Card gradient");
   assert.equal(jobDetailSurface.padding, "22px", "job detail uses the pinned Vision Card padding");
+  assert.equal(jobDetailSurface.background, "rgb(3, 12, 29)", "job detail preserves the pinned dark underlay");
   const jobClientColor = await fixtureJobDetail.getByText("Fixture client", { exact: true }).evaluate(element => getComputedStyle(element).color);
   assert.equal(jobClientColor, "rgb(255, 255, 255)", "job detail values use Vision white type on the Card");
   assert.equal(await fixtureJobDetail.getByText("Fixture client", { exact: true }).isVisible(), true);

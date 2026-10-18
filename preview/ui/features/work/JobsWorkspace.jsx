@@ -12,9 +12,7 @@ import {
   Select,
   Table,
   TableBody,
-  TableCell,
   TableContainer,
-  TableHead,
   TableRow
 } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
@@ -26,7 +24,7 @@ import { visionColors } from "../../theme.js";
 
 function Surface({ title, children, labelledBy }) {
   return (
-    <Card component="section" aria-labelledby={labelledBy} sx={{ minWidth: 0 }}>
+    <Card component="section" aria-labelledby={labelledBy} sx={{ minWidth: 0, backgroundColor: visionColors.body, "--vision-text-on-dark": visionColors.textOnDark }}>
       <VuiTypography id={labelledBy} component="h2" variant="lg" color="white" fontWeight="bold" display="block" mb={2}>
         {title}
       </VuiTypography>
@@ -38,6 +36,7 @@ function Surface({ title, children, labelledBy }) {
 function JobTable({ rows, archive = false, onOpen }) {
   if (!rows.length) return null;
   const label = archive ? "Paid jobs" : "Jobs on the bench";
+  const rowBorder = "1px solid #2d3748";
   return (
     <TableContainer
       role="region"
@@ -45,33 +44,18 @@ function JobTable({ rows, archive = false, onOpen }) {
       tabIndex={0}
       sx={{ width: "100%", maxWidth: "100%", minWidth: 0, overflowX: "auto" }}
     >
-      <Table
-        aria-label={label}
-        size="small"
-        sx={{
-          minWidth: 720,
-          "& .MuiTableCell-root": { borderColor: "#2d3748" },
-          "& .MuiTableHead-root .MuiTableCell-root": {
-            color: "#a0aec0",
-            fontSize: "0.75rem",
-            fontWeight: 700,
-            letterSpacing: "0.04em",
-            textTransform: "uppercase"
-          },
-          "& .MuiTableBody-root .MuiTableCell-root": { color: "#a0aec0" }
-        }}
-      >
-        <TableHead>
+      <Table aria-label={label} size="small" sx={{ minWidth: 720 }}>
+        <VuiBox component="thead" sx={{ "& th": { textTransform: "uppercase" } }}>
           <TableRow>
-            <TableCell scope="col">Job</TableCell>
-            <TableCell scope="col">Client</TableCell>
-            {!archive && <TableCell scope="col">Phase</TableCell>}
-            {!archive && <TableCell scope="col">Owner</TableCell>}
-            {!archive && <TableCell scope="col">Deadline</TableCell>}
-            <TableCell scope="col" align="right">{archive ? "Paid" : "Amount"}</TableCell>
-            <TableCell scope="col" align="right">Action</TableCell>
+            <VuiBox component="th" scope="col" pt={1.5} pb={1.25} pl={3} pr={3} color={visionColors.textOnDark} opacity={0.7} fontSize="0.75rem" fontWeight="bold" borderBottom={rowBorder}>Job</VuiBox>
+            <VuiBox component="th" scope="col" pt={1.5} pb={1.25} pl={1} pr={1} color={visionColors.textOnDark} opacity={0.7} fontSize="0.75rem" fontWeight="bold" borderBottom={rowBorder}>Client</VuiBox>
+            {!archive && <VuiBox component="th" scope="col" pt={1.5} pb={1.25} pl={1} pr={1} color={visionColors.textOnDark} opacity={0.7} fontSize="0.75rem" fontWeight="bold" borderBottom={rowBorder}>Phase</VuiBox>}
+            {!archive && <VuiBox component="th" scope="col" pt={1.5} pb={1.25} pl={1} pr={1} color={visionColors.textOnDark} opacity={0.7} fontSize="0.75rem" fontWeight="bold" borderBottom={rowBorder}>Owner</VuiBox>}
+            {!archive && <VuiBox component="th" scope="col" pt={1.5} pb={1.25} pl={1} pr={1} color={visionColors.textOnDark} opacity={0.7} fontSize="0.75rem" fontWeight="bold" borderBottom={rowBorder}>Deadline</VuiBox>}
+            <VuiBox component="th" scope="col" pt={1.5} pb={1.25} pl={3} pr={3} textAlign="right" color={visionColors.textOnDark} opacity={0.7} fontSize="0.75rem" fontWeight="bold" borderBottom={rowBorder}>{archive ? "Paid" : "Amount"}</VuiBox>
+            <VuiBox component="th" scope="col" pt={1.5} pb={1.25} pl={3} pr={3} textAlign="right" color={visionColors.textOnDark} opacity={0.7} fontSize="0.75rem" fontWeight="bold" borderBottom={rowBorder}>Action</VuiBox>
           </TableRow>
-        </TableHead>
+        </VuiBox>
         <TableBody>
           {rows.map(job => (
             <TableRow
@@ -80,21 +64,21 @@ function JobTable({ rows, archive = false, onOpen }) {
               data-job-row={archive ? undefined : job.id}
               data-archive-row={archive ? job.id : undefined}
             >
-              <TableCell>
+              <VuiBox component="td" p={1} borderBottom={rowBorder}>
                 <VuiTypography variant="button" color="white" fontWeight="medium" display="block">
                   {job.number} {job.title}
                 </VuiTypography>
-              </TableCell>
-              <TableCell>
+              </VuiBox>
+              <VuiBox component="td" p={1} borderBottom={rowBorder}>
                 <VuiTypography variant="caption" color="text">{job.client}</VuiTypography>
-              </TableCell>
-              {!archive && <TableCell><VuiTypography variant="caption" color="text">{job.phaseLabel}</VuiTypography></TableCell>}
-              {!archive && <TableCell><VuiTypography variant="caption" color="text">{job.owner}</VuiTypography></TableCell>}
-              {!archive && <TableCell><VuiTypography variant="caption" color="text">{job.deadline}</VuiTypography></TableCell>}
-              <TableCell align="right">
+              </VuiBox>
+              {!archive && <VuiBox component="td" p={1} borderBottom={rowBorder}><VuiTypography variant="caption" color="text">{job.phaseLabel}</VuiTypography></VuiBox>}
+              {!archive && <VuiBox component="td" p={1} borderBottom={rowBorder}><VuiTypography variant="caption" color="text">{job.owner}</VuiTypography></VuiBox>}
+              {!archive && <VuiBox component="td" p={1} borderBottom={rowBorder}><VuiTypography variant="caption" color="text">{job.deadline}</VuiTypography></VuiBox>}
+              <VuiBox component="td" p={1} textAlign="right" borderBottom={rowBorder}>
                 <VuiTypography variant="caption" color="text">{job.priceText}</VuiTypography>
-              </TableCell>
-              <TableCell align="right">
+              </VuiBox>
+              <VuiBox component="td" p={1} textAlign="right" borderBottom={rowBorder}>
                 <VuiButton
                   type="button"
                   variant="text"
@@ -103,7 +87,7 @@ function JobTable({ rows, archive = false, onOpen }) {
                   onClick={() => onOpen(job.id)}
                   sx={{ minHeight: 44 }}
                 >Open</VuiButton>
-              </TableCell>
+              </VuiBox>
             </TableRow>
           ))}
         </TableBody>
