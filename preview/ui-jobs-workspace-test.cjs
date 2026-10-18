@@ -184,6 +184,23 @@ test("JobsWorkspace renders Papayai fields, filters, selection, and New job call
     throw new Error(`${error.message}\npageErrors: ${pageErrors.join("\n") || "(none)"}`);
   }
 
+  const jobsCard = page.getByRole("region", { name: "Work in progress", exact: true });
+  const cardStyle = await jobsCard.evaluate(section => {
+    const style = getComputedStyle(section);
+    return {
+      radius: style.borderRadius,
+      shadow: style.boxShadow,
+      image: style.backgroundImage,
+      padding: style.padding
+    };
+  });
+  assert.equal(cardStyle.radius, "20px", "Jobs must use the pinned Vision Card radius");
+  assert.notEqual(cardStyle.shadow, "none", "Jobs must use the pinned Vision Card shadow");
+  assert.match(cardStyle.image, /^linear-gradient\(/, "Jobs must use the pinned Vision Card gradient");
+  assert.equal(cardStyle.padding, "22px", "Jobs must use the pinned Vision Card padding");
+  assert.equal(await jobsCard.locator("h2").evaluate(element => getComputedStyle(element).color), "rgb(255, 255, 255)",
+    "Jobs Card headings must use the pinned white type");
+
   assert.equal(await page.locator("[data-job-row]").count(), 2);
   assert.equal(await page.locator('[data-job-row="fixture-job-inquiry"]').getByText("klient", { exact: true }).count(), 1);
   assert.equal(await page.locator('[data-job-row="fixture-job-inquiry"]').getByText("10000", { exact: true }).count(), 1);

@@ -1574,12 +1574,13 @@ ${build.stderr}`);
       image: style.backgroundImage
     };
   });
-  assert.deepEqual(jobsSurface, {
-    radius: "0px",
-    shadow: "none",
-    background: "rgba(0, 0, 0, 0)",
-    image: "none"
-  }, `Jobs must use a flat work register instead of a generic gradient card: ${JSON.stringify(jobsSurface)}`);
+  assert.equal(jobsSurface.radius, "20px", "Jobs uses the pinned Vision Card radius");
+  assert.equal(jobsSurface.shadow === "none", false, "Jobs uses the pinned Vision Card shadow");
+  assert.match(jobsSurface.image, /^linear-gradient\(/, "Jobs uses the pinned Vision Card gradient");
+  assert.equal(await activeJobs.evaluate(section => getComputedStyle(section).padding), "22px",
+    "Jobs uses the pinned Vision Card padding");
+  assert.equal(await activeJobs.locator("h2").evaluate(element => getComputedStyle(element).color), "rgb(255, 255, 255)",
+    "Jobs Card headings use the pinned white type");
   assert.equal(await jobsWorkspace.locator('[data-job-row="vision-fixture-job"]').isVisible(), true);
   assert.equal(await jobsWorkspace.getByText("Fixture care job").isVisible(), true);
   assert.equal(await jobsWorkspace.getByText("Other fixture job").count(), 0,
@@ -1598,18 +1599,16 @@ ${build.stderr}`);
     return {
       radius: style.borderRadius,
       shadow: style.boxShadow,
-      background: style.backgroundColor,
-      image: style.backgroundImage
+      image: style.backgroundImage,
+      padding: style.padding
     };
   });
-  assert.deepEqual(jobDetailSurface, {
-    radius: "0px",
-    shadow: "none",
-    background: "rgba(0, 0, 0, 0)",
-    image: "none"
-  }, `Job detail must use the same editable work register as Jobs: ${JSON.stringify(jobDetailSurface)}`);
+  assert.equal(jobDetailSurface.radius, "20px", "job detail uses the pinned Vision Card radius");
+  assert.equal(jobDetailSurface.shadow === "none", false, "job detail uses the pinned Vision Card shadow");
+  assert.match(jobDetailSurface.image, /^linear-gradient\(/, "job detail uses the pinned Vision Card gradient");
+  assert.equal(jobDetailSurface.padding, "22px", "job detail uses the pinned Vision Card padding");
   const jobClientColor = await fixtureJobDetail.getByText("Fixture client", { exact: true }).evaluate(element => getComputedStyle(element).color);
-  assert.notEqual(jobClientColor, "rgb(255, 255, 255)", "job detail fields must stay visible on the light register");
+  assert.equal(jobClientColor, "rgb(255, 255, 255)", "job detail values use Vision white type on the Card");
   assert.equal(await fixtureJobDetail.getByText("Fixture client", { exact: true }).isVisible(), true);
   assert.equal(await fixtureJobDetail.getByText("Call", { exact: true }).isVisible(), true);
   assert.equal(await fixtureJobDetail.getByText("Anyone", { exact: true }).isVisible(), true);
