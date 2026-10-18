@@ -7,9 +7,50 @@ import { visionColors } from "../../theme.js";
 
 function Panel({ title, children }) {
   return (
-    <VuiBox component="section" aria-label={title} variant="gradient" bgColor="dark" borderRadius="lg" boxShadow="md" p={{ xs: 2, sm: 3 }} minWidth={0} height="100%">
+    <VuiBox component="section" aria-label={title} variant="gradient" bgColor="dark" borderRadius="lg" boxShadow="md" p={{ xs: 2, sm: 3 }} minWidth={0}>
       <VuiTypography component="h2" variant="button" color="white" fontWeight="bold" display="block" mb={2}>{title}</VuiTypography>
       {children}
+    </VuiBox>
+  );
+}
+
+function RunwayFigures({ model }) {
+  const rows = [
+    { label: "Account balance", value: model.hasBalance && model.balanceInputText ? `${model.balanceInputText} CZK` : "Not recorded" },
+    { label: "Committed income", value: `${model.committedTotalText} CZK` },
+    { label: "Weighted pipeline", value: `${model.weightedTotalText} CZK` },
+    { label: "Monthly outflow", value: `${model.outflow.totalText} CZK` }
+  ];
+
+  return (
+    <VuiBox
+      component="section"
+      aria-label="Runway figures"
+      sx={{ py: 1, borderTop: `1px solid ${visionColors.brand}`, borderBottom: "1px solid rgba(255,255,255,0.12)" }}
+    >
+      <VuiTypography component="h2" variant="button" fontWeight="bold" display="block" mb={1.5} sx={{ color: theme => theme.palette.mode === "light" ? visionColors.dark : visionColors.white }}>
+        Financial position
+      </VuiTypography>
+      <VuiBox
+        component="dl"
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" },
+          gap: { xs: 1.5, md: 2 },
+          m: 0
+        }}
+      >
+        {rows.map(row => (
+          <VuiBox key={row.label} component="div" sx={{ minWidth: 0, pl: 1.5, borderLeft: "1px solid rgba(255,255,255,0.14)" }}>
+            <VuiTypography component="dt" variant="caption" display="block" sx={{ color: theme => theme.palette.mode === "light" ? visionColors.dark : visionColors.text }}>
+              {row.label}
+            </VuiTypography>
+            <VuiTypography component="dd" variant="h6" fontWeight="bold" sx={{ color: theme => theme.palette.mode === "light" ? visionColors.dark : visionColors.white, m: 0, overflowWrap: "anywhere" }}>
+              {row.value}
+            </VuiTypography>
+          </VuiBox>
+        ))}
+      </VuiBox>
     </VuiBox>
   );
 }
@@ -119,7 +160,17 @@ function BalanceForm({ model, actions }) {
             inputProps={{ inputMode: "decimal" }}
             helperText="Enter a positive koruna amount. Decimals are rounded to whole korunas; zero is treated as unrecorded."
             fullWidth
-            sx={{ "& .MuiFormHelperText-root": { color: visionColors.textOnDark } }}
+            sx={theme => ({
+              // Vision vynucuje bílý podklad MuiInputBase; text na něm měl kontrast jen 1,48:1.
+              "& .MuiOutlinedInput-root": { backgroundColor: `${visionColors.dark} !important` },
+              "& .MuiInputLabel-root": { color: theme.palette.text.onDark },
+              "& .MuiInputLabel-root.Mui-focused": { color: theme.palette.primary.onDark },
+              "& .MuiInputBase-input": { color: theme.palette.text.onDark },
+              "& .MuiOutlinedInput-notchedOutline": { borderColor: theme.palette.primary.onDark },
+              "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": { borderColor: theme.palette.primary.onDark },
+              "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: theme.palette.primary.onDark },
+              "& .MuiFormHelperText-root": { color: theme.palette.text.onDark }
+            })}
           />
           <Stack direction="row" spacing={1}>
             <Button type="submit" variant="contained" disabled={!value.trim()}>Save balance</Button>
@@ -184,12 +235,20 @@ export default function RunwayWorkspace({ model, scenarioModel, actions }) {
           </VuiBox>
         </Grid>
         <Grid item xs={12}>
+          <RunwayFigures model={model} />
+        </Grid>
+        <Grid item xs={12}>
           <Panel title="Starting balance">
             <BalanceForm model={model} actions={actions} />
           </Panel>
         </Grid>
 
-        <Grid item xs={12}>
+        <Grid item xs={12} lg={7} sx={{ minWidth: 0 }}>
+          <Panel title="Monthly cash path">
+            <VuiBox sx={{ width: "100%", minWidth: 0, overflow: "hidden", mb: 2 }}><BalanceChart months={months} /></VuiBox>
+          </Panel>
+        </Grid>
+        <Grid item xs={12} lg={5} sx={{ minWidth: 0 }}>
           <Panel title="Income confidence">
             <Stack direction="row" spacing={2} mb={1} flexWrap="wrap" useFlexGap>
               <VuiTypography variant="caption" color="text"><span style={{ color: visionColors.brand }}>●</span> Committed: {model.committedTotalText} CZK</VuiTypography>
@@ -203,15 +262,14 @@ export default function RunwayWorkspace({ model, scenarioModel, actions }) {
           </Panel>
         </Grid>
         <Grid item xs={12} lg={12} sx={{ minWidth: 0 }}>
-          <Panel title="Monthly cash path">
-            <VuiBox sx={{ width: "100%", minWidth: 0, overflow: "hidden", mb: 2 }}><BalanceChart months={months} /></VuiBox>
+          <Panel title="Twelve-month runway">
             <VuiBox sx={{ overflowX: "auto", maxWidth: "100%" }}>
               <VuiBox component="table" aria-label="Twelve-month runway" sx={{ width: "100%", minWidth: 620, borderCollapse: "collapse" }}>
                 <thead><tr>{["Month", "Committed", "Weighted", "Outflow", "Balance"].map(label => <th key={label} scope="col" style={{ textAlign: label === "Month" ? "left" : "right", padding: "8px 6px" }}><VuiTypography variant="caption" color="text">{label}</VuiTypography></th>)}</tr></thead>
                 <tbody>
                   {months.map(month => (
                     <tr key={month.label} data-runway-month={month.label}>
-                      <td style={{ padding: "10px 6px", borderTop: "1px solid rgba(255,255,255,0.08)" }}><VuiTypography variant="body2" color="text">{month.label}</VuiTypography></td>
+                      <th scope="row" style={{ textAlign: "left", padding: "10px 6px", borderTop: "1px solid rgba(255,255,255,0.08)" }}><VuiTypography variant="body2" color="text">{month.label}</VuiTypography></th>
                       <td style={{ padding: "10px 6px", textAlign: "right", borderTop: "1px solid rgba(255,255,255,0.08)" }}><VuiTypography variant="body2" color="white">{month.committedText}</VuiTypography></td>
                       <td style={{ padding: "10px 6px", textAlign: "right", borderTop: "1px solid rgba(255,255,255,0.08)" }}><VuiTypography variant="body2" color="text">{month.weightedText}</VuiTypography></td>
                       <td style={{ padding: "10px 6px", textAlign: "right", borderTop: "1px solid rgba(255,255,255,0.08)" }}><VuiTypography variant="body2" color="text">{month.outflowText}</VuiTypography></td>

@@ -34,12 +34,18 @@ const fixtureScript = `window.Etalon.ucet = {
   priRelaci: () => () => {},
   obnov: () => Promise.resolve("ticho")
 };
+window.__invoiceSequence = 0;
+window.__invoiceNumberFailure = false;
 window.__financeRequests = [];
 window.fetch = async (input, init = {}) => {
   const url = new URL(typeof input === "string" ? input : input.url, window.location.href);
   window.__financeRequests.push({ url: url.href, method: init.method || "GET" });
   if (url.href === "https://papayai-finance.invalid/rest/v1/rpc/je_nas" && init.method === "POST") {
     return new Response("true", { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+  if (url.href === "https://papayai-finance.invalid/rest/v1/rpc/dalsi_cislo_faktury" && init.method === "POST") {
+    if (window.__invoiceNumberFailure) return new Response("", { status: 503 });
+    return new Response(JSON.stringify("INV-TEST-" + String(++window.__invoiceSequence).padStart(3, "0")), { status: 200, headers: { "Content-Type": "application/json" } });
   }
   throw new Error("Unexpected finance fixture request: " + url.href);
 };`;
@@ -186,15 +192,41 @@ test("Cash, Cashflow, annual sheet, Runway, and scenarios use distinct real fina
   await cash.getByRole("button", { name: "Open Cashflow", exact: true }).click();
   const cashflow = page.getByRole("region", { name: "Cashflow workspace" });
   await cashflow.waitFor({ timeout: 5000 });
+  assert.equal(await cashflow.getByRole("heading", { name: "Recurring obligations", exact: true }).count(), 1,
+    "Cashflow must lead with its own workflow title");
+  const commitmentsPanel = cashflow.getByRole("region", { name: "Monthly commitments", exact: true });
+  const commitmentsSurface = await commitmentsPanel.evaluate(section => {
+    const style = getComputedStyle(section);
+    return {
+      radius: style.borderRadius,
+      shadow: style.boxShadow,
+      background: style.backgroundColor,
+      image: style.backgroundImage
+    };
+  });
+  assert.deepEqual(commitmentsSurface, {
+    radius: "0px",
+    shadow: "none",
+    background: "rgba(0, 0, 0, 0)",
+    image: "none"
+  }, `Cashflow must use a flat ledger surface, not the legacy dark gradient cards: ${JSON.stringify(commitmentsSurface)}`);
   assert.equal(await cashflow.locator('[data-subscription-id="finance-existing-sub"]').count(), 1);
   assert.equal(await cashflow.locator('[data-overdue-invoice="finance-overdue"]').count(), 1);
   assert.equal(await page.evaluate(() => typeof window.Etalon.cashflow?.pridejPredplatne), "function",
     "Vision must load the shared Cashflow data owner without loading its legacy renderer");
   const advanceAction = cashflow.locator('[data-subscription-id="finance-existing-sub"]').getByRole("button", { name: "Advance next date for predplatne" });
-  assert.equal(await advanceAction.evaluate(element => getComputedStyle(element).color), "rgb(203, 213, 225)",
-    "secondary actions must use the Vision text token on dark cards");
-  assert.equal(await cashflow.getByText("Not recorded as a VAT payer").evaluate(element => getComputedStyle(element).color), "rgb(255, 255, 255)",
-    "the VAT payer label must remain readable on the Vision dark surface");
+  const advanceActionStyle = await advanceAction.evaluate(element => ({
+    foreground: getComputedStyle(element).color,
+    background: getComputedStyle(document.body).backgroundColor
+  }));
+  assert.ok(contrastRatio(advanceActionStyle.foreground, advanceActionStyle.background) >= 4.5,
+    `secondary subscription actions must remain readable on the Cashflow canvas: ${JSON.stringify(advanceActionStyle)}`);
+  const vatLabelStyle = await cashflow.getByText("Not recorded as a VAT payer").evaluate(element => ({
+    foreground: getComputedStyle(element).color,
+    background: getComputedStyle(document.body).backgroundColor
+  }));
+  assert.ok(contrastRatio(vatLabelStyle.foreground, vatLabelStyle.background) >= 4.5,
+    `the VAT payer label must remain readable on the Cashflow canvas: ${JSON.stringify(vatLabelStyle)}`);
 
   await cashflow.getByRole("button", { name: "Add subscription", exact: true }).click();
   const subscriptionDialog = page.getByRole("dialog", { name: "New subscription" });
@@ -215,8 +247,17 @@ test("Cash, Cashflow, annual sheet, Runway, and scenarios use distinct real fina
     "advancing a subscription date must not record a payment");
   await addedSubscription.getByRole("button", { name: "Remove nazev" }).click();
   const removeSubscription = page.getByRole("dialog", { name: "Remove subscription?" });
+  await removeSubscription.getByRole("button", { name: "Cancel", exact: true }).click();
+  assert.equal(await page.evaluate(() => window.Etalon.data.db.predplatne.some(item => item.nazev === "nazev")), true,
+    "canceling subscription removal must preserve the canonical record");
+  await removeSubscription.waitFor({ state: "hidden" });
+  await addedSubscription.getByRole("button", { name: "Remove nazev" }).click();
   await removeSubscription.getByRole("button", { name: "Remove subscription", exact: true }).click();
   await addedSubscription.waitFor({ state: "detached" });
+  await page.evaluate(() => window.Etalon.data.zmen(db => { db.predplatne = []; }));
+  await cashflow.getByText("No subscriptions recorded. Add one to track its next date and monthly amount.", { exact: true }).waitFor();
+  assert.equal(await cashflow.getByRole("button", { name: "Add subscription", exact: true }).isVisible(), true,
+    "the empty subscriptions state must keep its create action available");
 
   const vatSwitch = cashflow.getByRole("checkbox", { name: "VAT payer" });
   await vatSwitch.click();
@@ -232,8 +273,12 @@ test("Cash, Cashflow, annual sheet, Runway, and scenarios use distinct real fina
 
 
   const reminder = cashflow.locator('[data-overdue-invoice="finance-overdue"]');
-  assert.equal(await reminder.getByRole("button", { name: "Mark reminder sent", exact: true }).evaluate(element => getComputedStyle(element).color), "rgb(1, 181, 116)",
-    "reminder acknowledgement must use the Vision success token");
+  const reminderButtonStyle = await reminder.getByRole("button", { name: "Mark reminder sent", exact: true }).evaluate(element => ({
+    foreground: getComputedStyle(element).color,
+    background: getComputedStyle(document.body).backgroundColor
+  }));
+  assert.ok(contrastRatio(reminderButtonStyle.foreground, reminderButtonStyle.background) >= 4.5,
+    `reminder acknowledgement must remain readable on the Cashflow canvas: ${JSON.stringify(reminderButtonStyle)}`);
   await reminder.getByRole("button", { name: "Mark reminder sent", exact: true }).click();
   const reminderDialog = page.getByRole("dialog", { name: "Record reminder" });
   await reminderDialog.waitFor({ state: "visible" });
@@ -365,3 +410,1364 @@ test("Cash, Cashflow, annual sheet, Runway, and scenarios use distinct real fina
   assert.deepEqual(pageErrors, []);
   await page.close();
 });
+
+async function measureElementBounds(locator) {
+  return locator.evaluate(element => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return { x, y, width, height, right: x + width, bottom: y + height };
+  });
+}
+
+async function assertSideBySide(first, second, label) {
+  const [a, b] = await Promise.all([measureElementBounds(first), measureElementBounds(second)]);
+  const separated = a.right <= b.x + 1 || b.right <= a.x + 1;
+  const overlapY = a.y < b.bottom && b.y < a.bottom;
+  assert.ok(separated && overlapY, `${label} must be side-by-side: ${JSON.stringify({ first: a, second: b })}`);
+}
+
+async function assertStacked(first, second, label) {
+  const [a, b] = await Promise.all([measureElementBounds(first), measureElementBounds(second)]);
+  const sameColumn = Math.abs(a.x - b.x) <= 1 && Math.abs(a.width - b.width) <= 2;
+  const separated = a.bottom <= b.y + 1 || b.bottom <= a.y + 1;
+  assert.ok(sameColumn && separated, `${label} must stack: ${JSON.stringify({ first: a, second: b })}`);
+}
+
+async function assertNoPageOverflow(page, label) {
+  const size = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth
+  }));
+  assert.ok(size.document <= size.viewport, `${label} must not overflow horizontally: ${JSON.stringify(size)}`);
+}
+
+test("Cash and Runway route copy describes distinct financial workflows", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.stack || error.message));
+
+  try {
+    await page.setContent(html);
+    await page.locator('[data-ui="vision-ready"]').waitFor();
+    await page.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno && window.PapayaiRuntime.cti().ucet.prihlasen);
+
+    const navigation = page.getByRole("navigation", { name: "Main navigation" });
+    await navigation.getByRole("button", { name: "Cash", exact: true }).click();
+    const cashDescription = page.locator('[data-route-id="kasa"] .MuiTypography-body2').first();
+    await cashDescription.waitFor({ state: "visible", timeout: 5000 });
+    const cashCopy = (await cashDescription.innerText()).trim();
+
+    await navigation.getByRole("button", { name: "Runway", exact: true }).click();
+    const runwayDescription = page.locator('[data-route-id="vyhled"] .MuiTypography-body2').first();
+    await runwayDescription.waitFor({ state: "visible", timeout: 5000 });
+    const runwayCopy = (await runwayDescription.innerText()).trim();
+
+    assert.notEqual(cashCopy, runwayCopy, "Cash and Runway must describe distinct workflows");
+    assert.match(cashCopy, /invoices/i, "Cash copy must mention invoices");
+    assert.match(cashCopy, /receivables|work ready to bill/i,
+      "Cash copy must mention receivables or work ready to bill");
+    assert.match(runwayCopy, /recorded (?:account )?balance/i,
+      "Runway copy must explain the need for a recorded balance");
+    assert.match(runwayCopy, /committed/i, "Runway copy must mention committed income");
+    assert.match(runwayCopy, /weighted/i, "Runway copy must mention weighted income");
+    assert.match(runwayCopy, /income/i, "Runway copy must identify income");
+    assert.match(runwayCopy, /monthly outflow/i, "Runway copy must mention monthly outflow");
+    assert.doesNotMatch(runwayCopy, /This Papayai destination is unavailable in this build\\./,
+      "Runway must not use unavailable-destination fallback copy");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("Cash leads with a semantic receivables position and keeps invoice records distinct", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.stack || error.message));
+
+  try {
+    await page.setContent(html);
+    await page.locator('[data-ui="vision-ready"]').waitFor();
+    await page.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno && window.PapayaiRuntime.cti().ucet.prihlasen);
+    await page.evaluate(() => {
+      const D = window.Etalon.data;
+      const today = D.den(D.dnes());
+      D.zmen(db => {
+        db.nastaveni.dphPlatce = false;
+        db.platby.push({
+          id: "cash-layout-invoice",
+          zakazka: null,
+          klient: null,
+          cislo: "cislo",
+          castka: 10000,
+          zaklad: 10000,
+          dph: 0,
+          sazba: 0,
+          druh: "doplatek",
+          vystaveno: today,
+          splatnost: today,
+          zaplaceno: null
+        });
+      });
+    });
+
+    const navigation = page.getByRole("navigation", { name: "Main navigation" });
+    await navigation.getByRole("button", { name: "Cash", exact: true }).click();
+    const cash = page.getByRole("region", { name: "Cash workspace" });
+    await cash.waitFor({ timeout: 5000 });
+    const receivables = cash.getByRole("region", { name: "Receivables position", exact: true });
+    const issuedInvoices = cash.getByRole("region", { name: "Issued invoices", exact: true });
+    const readyToInvoice = cash.getByRole("region", { name: "Ready to invoice", exact: true });
+    assert.equal(await receivables.count(), 1, "Cash must expose one receivables position");
+    assert.equal(await issuedInvoices.count(), 1, "Cash must expose issued invoice records separately");
+    assert.equal(await readyToInvoice.count(), 1, "Cash must expose a separate billing queue");
+    const invoiceSurface = await issuedInvoices.evaluate(section => {
+      const style = getComputedStyle(section);
+      return {
+        radius: style.borderRadius,
+        shadow: style.boxShadow,
+        background: style.backgroundColor
+      };
+    });
+    assert.deepEqual(invoiceSurface, { radius: "0px", shadow: "none", background: "rgba(0, 0, 0, 0)" },
+      `Cash invoice sections must read as a flat ledger, not raised cards: ${JSON.stringify(invoiceSurface)}`);
+    assert.deepEqual(await receivables.locator("dt").allTextContents(),
+      ["Collected this month", "Open invoices", "Past due", "Unbilled work"]);
+    const receivableValues = await receivables.locator("dd").allTextContents();
+    assert.equal(receivableValues.length, 4, "each receivables label must have its own value");
+    assert.match(receivableValues[1], /10,000 CZK/,
+      `the seeded unpaid invoice must remain visible as an open receivable: ${receivableValues[1]}`);
+    assert.equal(await cash.getByRole("region", { name: "Receivables overview", exact: true }).count(), 0,
+      "Cash must no longer use the generic receivables card grid");
+    const [receivablesBounds, invoiceBounds] = await Promise.all([
+      measureElementBounds(receivables),
+      measureElementBounds(issuedInvoices)
+    ]);
+    assert.ok(receivablesBounds.bottom <= invoiceBounds.y + 1,
+      `Cash must lead with its receivables position before the invoice ledger: ${JSON.stringify({ receivablesBounds, invoiceBounds })}`);
+    await assertSideBySide(issuedInvoices, readyToInvoice, "Cash invoice ledger and billing queue");
+
+    const invoiceList = issuedInvoices.getByRole("list");
+    assert.equal(await invoiceList.count(), 1, "issued invoices must use the pinned vertical-list composition");
+    const invoiceListItem = invoiceList.getByRole("listitem").filter({ hasText: "cislo" });
+    assert.equal(await invoiceListItem.count(), 1, "the seeded 10,000 CZK invoice must appear as one issued-invoice list item");
+    assert.equal(await invoiceListItem.getByRole("button", { name: "Open invoice cislo", exact: true }).count(), 1,
+      "the issued invoice item must retain its real detail action");
+    assert.equal(await cash.getByRole("region", { name: /Calendar-year turnover/ }).count(), 1,
+      "Cash must retain its calendar-year information panel");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await assertStacked(receivables, issuedInvoices, "Cash receivables and invoices at 390px");
+    await assertStacked(issuedInvoices, readyToInvoice, "Cash invoice ledger and billing queue at 390px");
+    await assertNoPageOverflow(page, "Cash at 390px");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("Runway adapts the pinned Vision Dashboard composition", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.stack || error.message));
+
+  try {
+    await page.setContent(html);
+    await page.locator('[data-ui="vision-ready"]').waitFor();
+    await page.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno && window.PapayaiRuntime.cti().ucet.prihlasen);
+    await page.evaluate(() => {
+      const D = window.Etalon.data;
+      const today = D.den(D.dnes());
+      D.zmen(db => {
+        db.nastaveni.zustatek = 10000;
+        db.nastaveni.zustatekKdy = today;
+      });
+    });
+
+    await page.getByRole("navigation", { name: "Main navigation" })
+      .getByRole("button", { name: "Runway", exact: true }).click();
+    const runway = page.getByRole("region", { name: "Runway workspace" });
+    await runway.waitFor({ timeout: 5000 });
+    const figures = runway.getByRole("region", { name: "Runway figures", exact: true });
+    const figureNames = await figures.locator("dt").allTextContents();
+    const figureValues = await figures.locator("dd").allTextContents();
+    assert.deepEqual(figureNames, ["Account balance", "Committed income", "Weighted pipeline", "Monthly outflow"],
+      "the Runway financial facts must read as one ledger instead of four repeated dashboard cards");
+    assert.ok(figureValues[0].includes("10,000"), `recorded balance must remain visible: ${figureValues[0]}`);
+    const valueDigits = text => text.replace(/[^\d]/g, "");
+    assert.equal(valueDigits(figureValues[1]), "0", `committed income must preserve its real zero: ${figureValues[1]}`);
+    assert.equal(valueDigits(figureValues[2]), "0", `weighted pipeline must preserve its real zero: ${figureValues[2]}`);
+    assert.equal(valueDigits(figureValues[3]), "9984", `monthly outflow must remain canonical: ${figureValues[3]}`);
+    const outlook = runway.getByRole("region", { name: "Runway outlook", exact: true });
+    assert.equal(await outlook.locator("[data-runway-value]").innerText(), "2",
+      "the Runway outlook must show the canonical owner's two-week projection");
+    assert.equal(await runway.getByRole("button", { name: "Save balance", exact: true }).count(), 1,
+      "Runway must retain its current balance action");
+    assert.equal(await runway.getByRole("button", { name: "Explore scenarios", exact: true }).count(), 1,
+      "Runway must retain its current scenario action");
+
+    const monthlyPath = runway.getByRole("region", { name: "Monthly cash path", exact: true });
+    const incomeConfidence = runway.getByRole("region", { name: "Income confidence", exact: true });
+    const balanceChart = monthlyPath.getByRole("img", { name: /projected account balance/i });
+    const incomeChart = incomeConfidence.getByRole("img", { name: /committed and weighted/i });
+    assert.equal(await balanceChart.count(), 1, "Monthly cash path must expose its accessible balance line chart");
+    assert.equal(await balanceChart.locator("polyline").count(), 1, "Monthly cash path must render a line connecting the forecast");
+    assert.equal(await incomeChart.count(), 1, "Income confidence must expose the committed/weighted chart");
+    const runwayTablePanel = runway.getByRole("region", { name: "Twelve-month runway", exact: true });
+    const monthlyTable = runwayTablePanel.getByRole("table", { name: "Twelve-month runway" });
+    assert.equal(await monthlyTable.getByRole("rowheader").count(), 12,
+      "Twelve-month runway must expose one semantic row header for each month");
+    const tableLayout = await monthlyTable.evaluate(table => {
+      const viewport = table.parentElement;
+      const viewportRect = viewport.getBoundingClientRect();
+      const balanceHeader = [...table.querySelectorAll("thead th")].find(header => header.innerText.trim() === "Balance");
+      const balanceValue = table.querySelector('tbody tr[data-runway-month] td:last-child');
+      const bounds = element => {
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, width: rect.width };
+      };
+      const fullyVisible = element => {
+        if (!element) return false;
+        const rect = element.getBoundingClientRect();
+        return rect.left >= viewportRect.left - 1 && rect.right <= viewportRect.right + 1;
+      };
+      return {
+        monthCount: table.querySelectorAll("tbody tr[data-runway-month]").length,
+        scrollWidth: viewport.scrollWidth,
+        clientWidth: viewport.clientWidth,
+        maxScrollLeft: Math.max(0, viewport.scrollWidth - viewport.clientWidth),
+        scrollLeft: viewport.scrollLeft,
+        tableWidth: table.getBoundingClientRect().width,
+        balanceHeader: balanceHeader?.innerText.trim() ?? null,
+        balanceValue: balanceValue?.innerText.trim() ?? null,
+        balanceHeaderBounds: bounds(balanceHeader),
+        balanceValueBounds: bounds(balanceValue),
+        balanceHeaderVisible: fullyVisible(balanceHeader),
+        balanceValueVisible: fullyVisible(balanceValue)
+      };
+    });
+    const [monthlyPathBounds, incomeConfidenceBounds, incomeChartBounds, runwayBounds, runwayTablePanelBounds] = await Promise.all([
+      measureElementBounds(monthlyPath),
+      measureElementBounds(incomeConfidence),
+      measureElementBounds(incomeChart),
+      measureElementBounds(runway),
+      measureElementBounds(runwayTablePanel)
+    ]);
+    const chartPanelWidthRatio = monthlyPathBounds.width / (monthlyPathBounds.width + incomeConfidenceBounds.width);
+    assert.ok(
+      chartPanelWidthRatio >= 0.56 && chartPanelWidthRatio <= 0.61,
+      `Monthly cash path must occupy about 7/12 of the chart row: ${JSON.stringify({ chartPanelWidthRatio, monthlyPathBounds, incomeConfidenceBounds })}`
+    );
+    const runwayTablePanelWidthRatio = runwayTablePanelBounds.width / runwayBounds.width;
+    assert.ok(
+      runwayTablePanelWidthRatio >= 0.9,
+      `Twelve-month runway panel must span at least 90% of Runway workspace: ${JSON.stringify({ runwayTablePanelWidthRatio, runwayBounds, runwayTablePanelBounds })}`
+    );
+    const incomeSpaceBelowChart = Math.round(Math.max(0, incomeConfidenceBounds.bottom - incomeChartBounds.bottom));
+    assert.ok(
+      incomeSpaceBelowChart <= 64,
+      `Income confidence must not stretch more than 64px below its chart: ${JSON.stringify({ incomeConfidenceBounds, incomeChartBounds, incomeSpaceBelowChart })}`
+    );
+    assert.equal(tableLayout.monthCount, 12, "Twelve-month runway must retain all twelve rows");
+    assert.ok(
+      tableLayout.scrollWidth <= tableLayout.clientWidth
+      && tableLayout.balanceHeader === "Balance"
+      && tableLayout.balanceValue
+      && tableLayout.balanceHeaderVisible
+      && tableLayout.balanceValueVisible,
+      `At 1440px, the Twelve-month runway panel must show the full Balance column without horizontal scrolling; chart/table composition: ${JSON.stringify({ tableLayout, monthlyPathBounds, incomeConfidenceBounds, incomeChartBounds, incomeSpaceBelowChart })}`
+    );
+    const incomeText = await incomeConfidence.innerText();
+    assert.match(incomeText, /Committed:/);
+    assert.match(incomeText, /Weighted:/);
+    assert.match(incomeText, /Monthly outflow:\s*9,984(?:\D|$)/,
+      "Runway must show the canonical 9,984 CZK monthly outflow for the isolated fixture");
+    await assertSideBySide(monthlyPath, incomeConfidence, "Runway cash path and income confidence");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await assertStacked(monthlyPath, incomeConfidence, "Runway charts at 390px");
+    await assertNoPageOverflow(page, "Runway at 390px");
+    const mobileTableLayout = await monthlyTable.evaluate(async table => {
+      const viewport = table.parentElement;
+      const viewportBounds = viewport.getBoundingClientRect();
+      const panelBounds = table.closest('section[aria-label="Twelve-month runway"]')?.getBoundingClientRect();
+      const maxScrollLeft = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+      viewport.scrollLeft = maxScrollLeft;
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      const balanceCell = table.querySelector('tbody tr[data-runway-month] td:last-child');
+      const cellBounds = balanceCell?.getBoundingClientRect();
+      const afterScrollViewportBounds = viewport.getBoundingClientRect();
+      return {
+        viewportWidth: viewportBounds.width,
+        viewportLeft: viewportBounds.left,
+        viewportRight: viewportBounds.right,
+        panelWidth: panelBounds?.width ?? null,
+        viewportBounded: Boolean(panelBounds)
+          && viewportBounds.left >= panelBounds.left - 1
+          && viewportBounds.right <= panelBounds.right + 1
+          && viewportBounds.left >= -1
+          && viewportBounds.right <= window.innerWidth + 1,
+        overflowX: getComputedStyle(viewport).overflowX,
+        scrollWidth: viewport.scrollWidth,
+        clientWidth: viewport.clientWidth,
+        maxScrollLeft,
+        scrollLeft: viewport.scrollLeft,
+        balanceCellVisible: Boolean(cellBounds)
+          && cellBounds.left >= afterScrollViewportBounds.left - 1
+          && cellBounds.right <= afterScrollViewportBounds.right + 1
+      };
+    });
+    assert.ok(
+      mobileTableLayout.viewportBounded
+      && ["auto", "scroll"].includes(mobileTableLayout.overflowX)
+      && mobileTableLayout.scrollWidth > mobileTableLayout.clientWidth
+      && mobileTableLayout.maxScrollLeft > 0,
+      `Twelve-month runway table must be bounded and horizontally scrollable at 390px: ${JSON.stringify(mobileTableLayout)}`
+    );
+    assert.ok(mobileTableLayout.balanceCellVisible,
+      `Balance cells must be visible at the right end of the 390px table viewport: ${JSON.stringify(mobileTableLayout)}`);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("Cash and Runway text stay legible in both system schemes", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const pageErrors = [];
+  const measurements = [];
+  page.on("pageerror", error => pageErrors.push(error.stack || error.message));
+  const measure = (colorScheme, label, foreground, background) => {
+    measurements.push({
+      colorScheme,
+      label,
+      foreground,
+      background,
+      ratio: contrastRatio(foreground, background)
+    });
+  };
+  const sampleBodyCanvasAt = element => element.evaluate(async label => {
+    const body = document.body;
+    const bodyStyle = getComputedStyle(body);
+    const imageUrl = bodyStyle.backgroundImage.match(/^url\(["']?(data:image\/[^)"']+)["']?\)$/)?.[1];
+    if (!imageUrl) throw new Error(`Expected a data-URL body background image: ${bodyStyle.backgroundImage}`);
+    if (bodyStyle.backgroundSize !== "cover") throw new Error(`Expected body background-size: cover, received ${bodyStyle.backgroundSize}`);
+
+    const image = new Image();
+    image.src = imageUrl;
+    await image.decode();
+
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const labelRect = range.getBoundingClientRect();
+    if (!labelRect.width || !labelRect.height) throw new Error("Could not locate the label text to sample its canvas background");
+    const bodyRect = body.getBoundingClientRect();
+    const bodyDocumentX = bodyRect.left + window.scrollX;
+    const bodyDocumentY = bodyRect.top + window.scrollY;
+    const areaWidth = body.clientWidth;
+    const areaHeight = body.clientHeight;
+    if (!areaWidth || !areaHeight) throw new Error(`Body background area is empty: ${areaWidth}x${areaHeight}`);
+
+    const scale = Math.max(areaWidth / image.naturalWidth, areaHeight / image.naturalHeight);
+    const imageWidth = image.naturalWidth * scale;
+    const imageHeight = image.naturalHeight * scale;
+    const position = bodyStyle.backgroundPosition.trim().split(/\s+/);
+    const positionOffset = (value, freeSpace) => {
+      if (value.endsWith("%")) return freeSpace * Number.parseFloat(value) / 100;
+      if (value === "center") return freeSpace / 2;
+      if (value === "right" || value === "bottom") return freeSpace;
+      if (value === "left" || value === "top") return 0;
+      return Number.parseFloat(value) || 0;
+    };
+    const offsetX = positionOffset(position[0] || "0%", areaWidth - imageWidth);
+    const offsetY = positionOffset(position[1] || "0%", areaHeight - imageHeight);
+    const sampleX = labelRect.left + window.scrollX - bodyDocumentX + labelRect.width / 2;
+    const sampleY = labelRect.top + window.scrollY - bodyDocumentY + labelRect.height / 2;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(areaWidth);
+    canvas.height = Math.ceil(areaHeight);
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) throw new Error("Could not create the background sampling canvas");
+    context.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = bodyStyle.backgroundColor;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, offsetX, offsetY, imageWidth, imageHeight);
+
+    const pixelX = Math.max(0, Math.min(canvas.width - 1, Math.floor(sampleX)));
+    const pixelY = Math.max(0, Math.min(canvas.height - 1, Math.floor(sampleY)));
+    const [red, green, blue] = context.getImageData(pixelX, pixelY, 1, 1).data;
+    return `rgb(${red}, ${green}, ${blue})`;
+  });
+  const assertRgb = (color, label) =>
+    assert.match(color, /^rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\)$/, `${label} must be an RGB sample, received ${color}`);
+
+  try {
+    await page.setContent(html);
+    await page.locator('[data-ui="vision-ready"]').waitFor();
+    await page.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno && window.PapayaiRuntime.cti().ucet.prihlasen);
+    const navigation = page.getByRole("navigation", { name: "Main navigation" });
+
+    for (const colorScheme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+      await navigation.getByRole("button", { name: "Cash", exact: true }).click();
+      const cash = page.getByRole("region", { name: "Cash workspace" });
+      await cash.waitFor({ timeout: 5000 });
+      const solidCanvas = colorScheme === "light"
+        ? await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+        : null;
+      const heading = cash.getByRole("heading").first();
+      const headingForeground = await heading.evaluate(element => getComputedStyle(element).color);
+      const headingCanvas = colorScheme === "dark" ? await sampleBodyCanvasAt(heading) : solidCanvas;
+      assertRgb(headingCanvas, "Cash heading canvas");
+      measure(colorScheme, "Cash first heading on body canvas", headingForeground, headingCanvas);
+      const collectedLabel = await cash.getByText("Collected this month", { exact: true }).evaluate(element => ({
+        foreground: getComputedStyle(element).color,
+        background: getComputedStyle(element.closest("[data-cash-value]")).backgroundColor
+      }));
+      measure(colorScheme, "Collected this month on its card", collectedLabel.foreground, collectedLabel.background);
+      const cashflowAction = cash.getByRole("button", { name: "Open Cashflow" });
+      const cashflowForeground = await cashflowAction.evaluate(element => getComputedStyle(element).color);
+      const cashflowCanvas = colorScheme === "dark" ? await sampleBodyCanvasAt(cashflowAction) : solidCanvas;
+      assertRgb(cashflowCanvas, "Cashflow action canvas");
+      measure(colorScheme, "Cashflow action on body canvas", cashflowForeground, cashflowCanvas);
+      await navigation.getByRole("button", { name: "Runway", exact: true }).click();
+      const runway = page.getByRole("region", { name: "Runway workspace" });
+      await runway.waitFor({ timeout: 5000 });
+      const runwayFigures = runway.getByRole("region", { name: "Runway figures" });
+      if (colorScheme === "light") {
+        const [figureHeading, figureLabel, figureValue] = await Promise.all([
+          runwayFigures.getByRole("heading").evaluate(element => getComputedStyle(element).color),
+          runwayFigures.locator("dt").first().evaluate(element => getComputedStyle(element).color),
+          runwayFigures.locator("dd").first().evaluate(element => getComputedStyle(element).color)
+        ]);
+        measure(colorScheme, "Runway financial position heading on body canvas", figureHeading, solidCanvas);
+        measure(colorScheme, "Runway figure label on body canvas", figureLabel, solidCanvas);
+        measure(colorScheme, "Runway figure value on body canvas", figureValue, solidCanvas);
+      }
+      const startingBalance = runway.getByRole("region", { name: "Starting balance", exact: true });
+      const balanceField = startingBalance.getByRole("textbox", { name: "Current account balance (CZK)" });
+      const balanceLabel = startingBalance.locator("label").filter({ hasText: "Current account balance (CZK)" });
+      const gradientStops = await startingBalance.evaluate(element =>
+        [...getComputedStyle(element).backgroundImage.matchAll(/rgba?\([^)]*\)/g)].map(match => match[0])
+      );
+      assert.ok(gradientStops.length >= 2, `Starting balance must expose its dark gradient stops: ${JSON.stringify(gradientStops)}`);
+      const [labelForeground, inputForeground] = await Promise.all([
+        balanceLabel.evaluate(element => getComputedStyle(element).color),
+        balanceField.evaluate(element => getComputedStyle(element).color)
+      ]);
+      const balanceFieldSurface = await balanceField.evaluate(element => getComputedStyle(element.closest(".MuiOutlinedInput-root")).backgroundColor);
+      assertRgb(balanceFieldSurface, "Runway balance input surface");
+      measure(colorScheme, "Current-balance input on its own field surface", inputForeground, balanceFieldSurface);
+      for (const background of gradientStops) {
+        measure(colorScheme, "Current-balance field label on Starting balance", labelForeground, background);
+        measure(colorScheme, "Current-balance input on Starting balance", inputForeground, background);
+      }
+    }
+
+    assert.deepEqual(pageErrors, []);
+    const details = measurements.map(({ colorScheme, label, foreground, background, ratio }) =>
+      `${colorScheme} ${label}: ${foreground} on ${background} = ${ratio.toFixed(2)}:1`
+    ).join("\n");
+    assert.ok(measurements.every(({ ratio }) => ratio >= 4.5),
+      `Cash and Runway text must meet WCAG 4.5:1 in both system schemes.\n${details}`);
+  } finally {
+    await page.close();
+  }
+});
+test("Invoice workflow loads, creates, issues, shares, prints, pays, cancels, and restores keyboard focus", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.stack || error.message));
+  try {
+    await page.setContent(html);
+    await page.locator('[data-ui="vision-ready"]').waitFor();
+    await page.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno && window.PapayaiRuntime.cti().ucet.prihlasen);
+    await page.evaluate(() => {
+      const D = window.Etalon.data;
+      const today = D.den(D.dnes());
+      const due = D.den(new Date(D.dnes().getTime() + 14 * D.DEN));
+      D.zmen(db => {
+        db.nastaveni.dphPlatce = false;
+        db.klienti.push({ id: "invoice-client", jmeno: "Client", mail: "client@example.test" });
+        db.zakazky.push({
+          id: "invoice-job",
+          cislo: "JOB-TEST-001",
+          nazev: "Completed work",
+          klient: "invoice-client",
+          faze: 5,
+          cena: 30000,
+          zaloha: 0,
+          termin: today,
+          kdo: "owner",
+          odhad: 30000,
+          dalsiKrok: ""
+        });
+        db.platby.push({
+          id: "invoice-existing",
+          zakazka: null,
+          klient: "invoice-client",
+          cislo: "INV-EXISTING",
+          castka: 10000,
+          zaklad: 10000,
+          dph: 0,
+          sazba: 0,
+          druh: "doplatek",
+          vystaveno: today,
+          splatnost: due,
+          zaplaceno: null
+        });
+      });
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: async value => { window.__invoiceClipboard = value; } }
+      });
+    });
+
+    await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Cash", exact: true }).click();
+    const cash = page.getByRole("region", { name: "Cash workspace" });
+    await cash.waitFor({ timeout: 5000 });
+    const existingOpener = cash.getByRole("button", { name: "Open invoice INV-EXISTING", exact: true });
+    assert.equal(await existingOpener.count(), 1, "the ledger must expose a real invoice detail action");
+    await existingOpener.click();
+    const invoiceDialog = page.getByRole("dialog", { name: "Invoice workspace" });
+    await invoiceDialog.waitFor({ state: "visible" });
+    await page.emulateMedia({ media: "print" });
+    const printState = await page.evaluate(() => {
+      const dialog = document.querySelector("[data-invoice-print-dialog]");
+      const app = document.getElementById("papayai-react-root");
+      const paper = dialog?.querySelector(".MuiDialog-paper");
+      return {
+        dialogVisible: Boolean(dialog && getComputedStyle(dialog).visibility === "visible"),
+        appHidden: Boolean(app && getComputedStyle(app).visibility === "hidden"),
+        paperBackground: paper ? getComputedStyle(paper).backgroundColor : "",
+        visibleControls: [...(dialog?.querySelectorAll("button") || [])].filter(button => {
+          const style = getComputedStyle(button);
+          return style.display !== "none" && style.visibility !== "hidden";
+        }).length
+      };
+    });
+    assert.deepEqual(printState, {
+      dialogVisible: true,
+      appHidden: true,
+      paperBackground: "rgb(255, 255, 255)",
+      visibleControls: 0
+    }, "Save as PDF must print only the white invoice document, without app chrome or controls");
+    await page.emulateMedia({ media: "screen" });
+    assert.equal(await invoiceDialog.getByText("INV-EXISTING", { exact: true }).count(), 1);
+    assert.equal(await invoiceDialog.getByRole("button", { name: "Mark paid", exact: true }).count(), 1);
+    const qrCode = invoiceDialog.getByRole("img", { name: "QR payment", exact: true });
+    assert.ok(await qrCode.locator("i.on").count() > 0, "the existing QR renderer must draw the payment code");
+    for (const width of [320, 390, 402, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const layout = await invoiceDialog.evaluate(element => {
+        const content = element.querySelector("[data-invoice-state]");
+        return {
+          viewport: window.innerWidth,
+          dialog: element.getBoundingClientRect().width,
+          document: document.documentElement.scrollWidth,
+          content: content ? [content.clientWidth, content.scrollWidth] : null
+        };
+      });
+      assert.ok(layout.dialog <= width && layout.document <= width,
+        `the invoice dialog must fit the ${width}px viewport: ${JSON.stringify(layout)}`);
+      assert.ok(!layout.content || layout.content[1] <= layout.content[0] + 1,
+        `invoice content must not overflow its panel at ${width}px: ${JSON.stringify(layout)}`);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.keyboard.press("Escape");
+    await invoiceDialog.waitFor({ state: "hidden" });
+    assert.equal(await existingOpener.evaluate(element => element === document.activeElement), true,
+      "closing a loaded invoice must return focus to its ledger row");
+
+    const createOpener = cash.getByRole("button", { name: "New invoice", exact: true });
+    assert.equal(await createOpener.count(), 1, "Cash must offer manual invoice creation");
+    await createOpener.click();
+    await invoiceDialog.waitFor({ state: "visible" });
+    for (const width of [320, 402]) {
+      await page.setViewportSize({ width, height: 900 });
+      const layout = await invoiceDialog.evaluate(element => {
+        const form = element.querySelector('[data-invoice-state="create"]');
+        return {
+          viewport: window.innerWidth,
+          dialog: element.getBoundingClientRect().width,
+          document: document.documentElement.scrollWidth,
+          form: form ? [form.clientWidth, form.scrollWidth] : null
+        };
+      });
+      assert.ok(layout.dialog <= width && layout.document <= width,
+        `the invoice form must fit the ${width}px viewport: ${JSON.stringify(layout)}`);
+      assert.ok(!layout.form || layout.form[1] <= layout.form[0] + 1,
+        `invoice fields must not overflow at ${width}px: ${JSON.stringify(layout)}`);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await invoiceDialog.getByRole("button", { name: "Cancel", exact: true }).click();
+    await invoiceDialog.waitFor({ state: "hidden" });
+    assert.equal(await createOpener.evaluate(element => element === document.activeElement), true,
+      "cancelling a new invoice must return focus to its opener");
+
+    await createOpener.click();
+    await invoiceDialog.waitFor({ state: "visible" });
+    await invoiceDialog.getByRole("combobox", { name: "Client" }).click();
+    await page.getByRole("option", { name: "Client", exact: true }).click();
+    await invoiceDialog.getByRole("spinbutton", { name: "Amount (CZK)" }).fill("25000");
+    await invoiceDialog.getByRole("textbox", { name: "What for" }).fill("Structural invoice fixture");
+    const dueDate = await page.evaluate(() => {
+      const D = window.Etalon.data;
+      return D.den(new Date(D.dnes().getTime() + 14 * D.DEN));
+    });
+    await invoiceDialog.getByRole("textbox", { name: "Due date" }).fill(dueDate);
+    await page.evaluate(() => { window.__invoiceNumberFailure = true; });
+    await invoiceDialog.getByRole("button", { name: "Issue invoice", exact: true }).click();
+    await invoiceDialog.getByRole("alert").waitFor({ state: "visible" });
+    assert.equal(await page.evaluate(() => window.Etalon.data.db.platby.some(item => item && item.cislo === "INV-TEST-001")), false,
+      "signed-in invoice creation must not fall back to a locally invented number");
+    await page.evaluate(() => { window.__invoiceNumberFailure = false; });
+    await invoiceDialog.getByRole("button", { name: "Issue invoice", exact: true }).click();
+    await page.waitForFunction(() => window.Etalon.data.db.platby.some(item => item && item.cislo === "INV-TEST-001"));
+    const issued = await page.evaluate(() => {
+      const item = window.Etalon.data.db.platby.find(invoice => invoice && invoice.cislo === "INV-TEST-001");
+      return { id: item.id, client: item.klient, amount: item.castka, title: item.nazev, paid: item.zaplaceno };
+    });
+    assert.equal(issued.client, "invoice-client");
+    assert.equal(issued.amount, 25000);
+    assert.equal(issued.title, "Structural invoice fixture");
+    assert.equal(issued.paid, null);
+    assert.equal(typeof issued.id, "string", "the issued invoice must use its canonical data-layer record ID");
+    assert.ok(await page.evaluate(() => window.__financeRequests.some(request =>
+      request.url === "https://papayai-finance.invalid/rest/v1/rpc/dalsi_cislo_faktury" && request.method === "POST"
+    )), "a signed-in invoice must use the server-issued invoice number");
+    assert.equal(await invoiceDialog.getByRole("heading", { name: "Issued invoice", exact: true }).count(), 1);
+
+    await invoiceDialog.getByRole("button", { name: "Copy invoice details", exact: true }).click();
+    await page.waitForFunction(() => typeof window.__invoiceClipboard === "string");
+    const copied = await page.evaluate(() => window.__invoiceClipboard);
+    assert.match(copied, /INV-TEST-001/);
+    assert.match(copied, /Client/);
+    assert.match(copied, /25[,\s\u00a0]?000/);
+
+    await invoiceDialog.getByRole("button", { name: "Mark paid", exact: true }).click();
+    await page.waitForFunction(id => Boolean(window.Etalon.data.db.platby.find(item => item && item.id === id)?.zaplaceno), issued.id);
+    assert.equal(await invoiceDialog.getByText("Paid", { exact: true }).count(), 1,
+      "payment must update the canonical invoice record and its detail state");
+
+    const deleteButton = invoiceDialog.getByRole("button", { name: "Delete invoice", exact: true });
+    await deleteButton.click();
+    let confirmation = page.getByRole("dialog", { name: "Delete invoice?" });
+    await confirmation.waitFor({ state: "visible" });
+    assert.match(await confirmation.innerText(), /everyone who shares this database/i);
+    assert.match(await confirmation.innerText(), /cannot be undone/i);
+    await confirmation.getByRole("button", { name: "Cancel", exact: true }).click();
+    await confirmation.waitFor({ state: "hidden" });
+    await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Delete invoice");
+    assert.equal(await deleteButton.evaluate(element => element === document.activeElement), true,
+      "cancelling deletion must return focus to its trigger");
+    assert.equal(await invoiceDialog.getByText("INV-TEST-001", { exact: true }).count(), 1,
+      "cancelling deletion must preserve the invoice");
+
+    await deleteButton.click();
+    confirmation = page.getByRole("dialog", { name: "Delete invoice?" });
+    await confirmation.waitFor({ state: "visible" });
+    await confirmation.getByRole("button", { name: "Delete invoice for everyone", exact: true }).click();
+    await invoiceDialog.waitFor({ state: "hidden" });
+    await page.waitForFunction(id => !window.Etalon.data.db.platby.some(item => item && item.id === id), issued.id);
+    assert.equal(await createOpener.evaluate(element => element === document.activeElement), true,
+      "closing after deletion must restore focus to the action that opened the invoice workspace");
+    const jobOpener = cash.getByRole("button", { name: "Prepare invoice for JOB-TEST-001", exact: true });
+    assert.equal(await jobOpener.count(), 1, "handed-over work with an uninvoiced balance must be offered for billing");
+    await jobOpener.click();
+    await invoiceDialog.waitFor({ state: "visible" });
+    assert.equal(await invoiceDialog.getByRole("heading", { name: "Invoice draft", exact: true }).count(), 1);
+    await invoiceDialog.getByRole("button", { name: "Issue invoice", exact: true }).click();
+    await page.waitForFunction(() => window.Etalon.data.db.platby.some(item => item && item.cislo === "INV-TEST-002"));
+    const jobInvoice = await page.evaluate(() => {
+      const item = window.Etalon.data.db.platby.find(invoice => invoice && invoice.cislo === "INV-TEST-002");
+      return { id: item.id, job: item.zakazka, number: item.cislo, base: item.zaklad, total: item.castka };
+    });
+    assert.equal(jobInvoice.job, "invoice-job");
+    assert.equal(jobInvoice.number, "INV-TEST-002");
+    assert.equal(jobInvoice.base, 30000);
+    assert.equal(jobInvoice.total, 30000);
+    assert.equal(await invoiceDialog.getByText("INV-TEST-002", { exact: true }).count(), 1);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await page.close();
+  }
+});
+test("Documents issues the first supplier order through the canonical owner", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.stack || error.message));
+
+  try {
+    await page.setContent(html);
+    await page.locator('[data-ui="vision-ready"]').waitFor();
+    await page.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno && window.PapayaiRuntime.cti().ucet.prihlasen);
+    await page.getByRole("button", { name: "Documents", exact: true }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    const route = page.getByRole("region", { name: "Documents route" });
+    await route.waitFor();
+    assert.equal(await route.getAttribute("data-route-status"), "partial");
+    const title = route.getByRole("heading", { level: 1, name: "Documents" });
+    assert.equal(await title.count(), 1);
+    const titleContrast = await title.evaluate(element => ({
+      foreground: getComputedStyle(element).color,
+      background: getComputedStyle(document.body).backgroundColor
+    }));
+    assert.ok(contrastRatio(titleContrast.foreground, titleContrast.background) >= 4.5,
+      `Documents title must contrast against the light page canvas: ${JSON.stringify(titleContrast)}`);
+    await page.getByText("No orders yet. Issue the first order to start the number range.", { exact: true }).waitFor();
+
+    const invalidWrites = await page.evaluate(() => {
+      const nextNumber = value => Number.isFinite(Number(value)) ? Number(value) : null;
+      const beforeNumber = nextNumber(window.Etalon.data.db.nastaveni.objednavkaDalsi);
+      const missingSupplier = window.PapayaiRuntime.documents.vytvorObjednavku({ dodavatel: " ", castka: 10000 });
+      const nonPositiveAmount = window.PapayaiRuntime.documents.vytvorObjednavku({ dodavatel: "Supplier", castka: 0 });
+      const infiniteAmount = window.PapayaiRuntime.documents.vytvorObjednavku({ dodavatel: "Supplier", castka: Infinity });
+      return {
+        missingSupplier,
+        nonPositiveAmount,
+        infiniteAmount,
+        orderCount: window.Etalon.data.db.objednavky.length,
+        nextNumber: nextNumber(window.Etalon.data.db.nastaveni.objednavkaDalsi),
+        previousNextNumber: beforeNumber
+      };
+    });
+    assert.equal(invalidWrites.missingSupplier, null);
+    assert.equal(invalidWrites.nonPositiveAmount, null);
+    assert.equal(invalidWrites.infiniteAmount, null);
+    assert.equal(invalidWrites.orderCount, 0);
+    assert.equal(invalidWrites.nextNumber, invalidWrites.previousNextNumber);
+
+    await page.getByRole("button", { name: "New order", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "New order" });
+    await dialog.getByLabel("Supplier").fill("Supplier");
+    await dialog.getByLabel("Amount (CZK)").fill("10000");
+    await dialog.getByRole("button", { name: "Issue order", exact: true }).click();
+    await page.getByText(/^OBJ \d{4}\/001 Supplier$/).waitFor();
+
+    const order = await page.evaluate(() => window.Etalon.data.db.objednavky[0]);
+    const year = await page.evaluate(() => new Date().getFullYear());
+    const orderTitle = `OBJ ${year}/001 Supplier`;
+    assert.equal(order.cislo, `OBJ ${year}/001`);
+    assert.equal(order.dodavatel, "Supplier");
+    assert.equal(order.castka, 10000);
+    assert.equal(order.stav, "open");
+
+    const orders = page.getByRole("region", { name: "Orders" });
+    await orders.getByText(orderTitle, { exact: true }).waitFor();
+    const archive = page.getByRole("region", { name: "Archive search" });
+    await archive.getByRole("searchbox").fill("Supplier");
+    await archive.getByRole("button", { name: "Search", exact: true }).click();
+    await archive.getByText(orderTitle, { exact: true }).waitFor();
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "JSON", exact: true }).click();
+    assert.equal((await downloadPromise).suggestedFilename(), "ucto.json");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await page.close();
+  }
+});
+test("Driver overview renders canonical metrics, alerts, weekly report, and today's tasks", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.stack || error.message));
+
+  try {
+    await page.setContent(html);
+    await page.locator('[data-ui="vision-ready"]').waitFor();
+    await page.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno && window.PapayaiRuntime.cti().ucet.prihlasen);
+    const owners = await page.evaluate(() => ({
+      driver: typeof window.Etalon.ridic?.kpi === "function",
+      tasks: typeof window.Etalon.ukoly?.dnes === "function",
+      contracts: typeof window.Etalon.zazemi?.smlouvyKonci === "function"
+    }));
+    assert.deepEqual(owners, { driver: true, tasks: true, contracts: true });
+
+    await page.evaluate(() => {
+      const D = window.Etalon.data;
+      const today = D.den(D.dnes());
+      const dueSoon = D.den(D.posun(D.dnes(), 10));
+      window.Etalon.ukoly.pridej("task", 0, today);
+      window.Etalon.zazemi.pridejSmlouvu({ dodavatel: "supplier", nazev: "contract", cena: 10000, konec: dueSoon });
+    });
+    await page.getByRole("button", { name: "Driver overview", exact: true }).click();
+
+    const route = page.getByRole("region", { name: "Driver overview route" });
+    await route.waitFor();
+    assert.equal(await route.getAttribute("data-route-status"), "partial");
+    const title = route.getByRole("heading", { level: 1, name: "Driver overview" });
+    assert.equal(await title.count(), 1);
+    const titleContrast = await title.evaluate(element => ({
+      foreground: getComputedStyle(element).color,
+      background: getComputedStyle(document.body).backgroundColor
+    }));
+    assert.ok(contrastRatio(titleContrast.foreground, titleContrast.background) >= 4.5,
+      `Driver overview title must contrast against the light page canvas: ${JSON.stringify(titleContrast)}`);
+
+    const summary = page.getByRole("list", { name: "Driver overview metrics" });
+    const tasks = await summary.getByText("Tasks today", { exact: true }).evaluate(element => element.closest("li").innerText);
+    const contracts = await summary.getByText("Contracts ending", { exact: true }).evaluate(element => element.closest("li").innerText);
+    assert.match(tasks, /Tasks today\s+1/);
+    assert.match(contracts, /Contracts ending\s+1/);
+    await page.getByRole("region", { name: "Alert center" }).getByText(/Contract ends, supplier,/).waitFor();
+    await page.getByRole("region", { name: "Weekly report" }).getByText(/Tasks today: 1/).waitFor();
+    const today = page.getByRole("region", { name: "Today" });
+    await today.getByText("task", { exact: true }).waitFor();
+    await today.getByText(/Priority 2/).waitFor();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    const navbarText = await page.locator("header").innerText();
+    assert.equal(navbarText.trim(), "");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await page.close();
+  }
+});
+async function prepareOperationsPage(page) {
+  await page.setContent(html);
+  await page.locator('[data-ui="vision-ready"]').waitFor();
+  await page.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno && window.PapayaiRuntime.cti().ucet.prihlasen);
+}
+
+async function navigateToOperations(page) {
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  const work = navigation.getByRole("heading", { name: "Work", exact: true }).locator("..");
+  const operations = work.getByRole("button", { name: "Operations", exact: true });
+  assert.equal(await operations.count(), 1, "Work navigation should expose Operations as available");
+  assert.equal(await operations.getAttribute("data-route-status"), "partial");
+  await operations.click();
+
+  const route = page.getByRole("region", { name: "Operations route" });
+  await route.waitFor();
+  assert.equal(await route.getAttribute("data-route-status"), "partial");
+  return route;
+}
+
+async function openOperations(page) {
+  await prepareOperationsPage(page);
+  return navigateToOperations(page);
+}
+
+function operationsCreateButton(section, record) {
+  return section.getByRole("button", { name: new RegExp(`^(New|Add|Create|Log) ${record}$`, "i") });
+}
+
+function operationsSubmitButton(dialog) {
+  return dialog.getByRole("button", { name: /^(Save|Create|Add|Log|Update) /i });
+}
+
+async function operationIds(page, collection) {
+  return page.evaluate(collection => {
+    const owners = window.Etalon.zazemi;
+    const records = collection === "contracts"
+      ? owners.smlouvy()
+      : collection === "assets"
+        ? owners.majetek()
+        : collection === "tasks"
+          ? window.Etalon.ukoly.seznam()
+          : owners.cesty();
+    return records.map(record => record.id);
+  }, collection);
+}
+
+async function decideOperationsDelete(page, row, accept) {
+  const prompt = page.waitForEvent("dialog");
+  const click = row.getByRole("button", { name: /^Delete /i }).click();
+  const dialog = await prompt;
+  assert.equal(dialog.type(), "confirm");
+  if (accept) await dialog.accept();
+  else await dialog.dismiss();
+  await click;
+}
+
+
+test("Operations route exposes an accessible empty workspace and mobile layout", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.stack || error.message));
+
+  try {
+    const route = await openOperations(page);
+    const title = route.getByRole("heading", { level: 1, name: "Operations", exact: true });
+    assert.equal(await title.count(), 1);
+    const titleContrast = await title.evaluate(element => ({
+      foreground: getComputedStyle(element).color,
+      background: getComputedStyle(document.body).backgroundColor
+    }));
+    assert.ok(contrastRatio(titleContrast.foreground, titleContrast.background) >= 4.5,
+      `Operations title must contrast against the page canvas: ${JSON.stringify(titleContrast)}`);
+
+    for (const name of ["Contracts", "Assets", "Mileage", "Tasks"]) {
+      const section = page.getByRole("region", { name, exact: true });
+      await section.getByRole("status").waitFor();
+      assert.equal(await section.getByRole("list").count(), 0, `${name} should start empty`);
+      assert.ok(await section.getByRole("button", { name: /^(New|Add|Create|Log)/i }).count() > 0,
+        `${name} empty state should expose a create action`);
+    }
+    await page.getByRole("region", { name: "Monthly outflow", exact: true }).waitFor();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await page.close();
+  }
+});
+test("Operations create and delete labels meet WCAG contrast on the page canvas", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+
+  try {
+    for (const colorScheme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme });
+      await prepareOperationsPage(page);
+      const today = await page.evaluate(() => {
+        const data = window.Etalon.data;
+        return data.den(data.dnes());
+      });
+      const contractId = await page.evaluate(date => window.Etalon.zazemi.pridejSmlouvu({
+        druh: "contract",
+        dodavatel: "Supplier",
+        nazev: "Name",
+        cena: 10000,
+        zacatek: date,
+        konec: date,
+        vypoved: 0,
+        poznamka: ""
+      }), today);
+      assert.ok(contractId, "canonical contract owner should create the structural row");
+
+      await navigateToOperations(page);
+      const contracts = page.getByRole("region", { name: "Contracts", exact: true });
+      const row = contracts.getByRole("listitem").filter({ hasText: "Name" });
+      await row.waitFor();
+      const tasks = page.getByRole("region", { name: "Tasks", exact: true });
+      const controls = [
+        { label: "New contract", locator: contracts.getByRole("button", { name: "New contract", exact: true }) },
+        { label: "Delete Name", locator: row.getByRole("button", { name: "Delete Name", exact: true }) },
+        { label: "Contracts heading", locator: contracts.getByRole("heading", { name: "Contracts", exact: true }) },
+        { label: "No operations tasks", locator: tasks.getByRole("status") },
+        { label: "Supplier metadata", locator: row.getByText("Supplier: Supplier", { exact: true }) }
+      ];
+      const measurements = await Promise.all(controls.map(async ({ label, locator }) => {
+        const colors = await locator.evaluate(element => {
+          const parseColor = value => {
+            const channels = value.match(/[\d.]+/g)?.map(Number) || [];
+            return channels.length >= 3
+              ? { rgb: channels.slice(0, 3), alpha: channels[3] === undefined ? 1 : channels[3] }
+              : { rgb: [0, 0, 0], alpha: 0 };
+          };
+          const chain = [];
+          for (let current = element; current; current = current.parentElement) chain.push(current);
+          let background = [255, 255, 255];
+          let opacity = 1;
+          for (const current of chain.reverse()) {
+            const style = getComputedStyle(current);
+            const ownOpacity = Number.parseFloat(style.opacity);
+            opacity *= Number.isFinite(ownOpacity) ? ownOpacity : 1;
+            const layer = parseColor(style.backgroundColor);
+            const alpha = layer.alpha * opacity;
+            background = background.map((channel, index) => layer.rgb[index] * alpha + channel * (1 - alpha));
+          }
+          const computedForeground = getComputedStyle(element).color;
+          const foreground = parseColor(computedForeground);
+          const effectiveForeground = foreground.rgb.map((channel, index) =>
+            channel * foreground.alpha * opacity + background[index] * (1 - foreground.alpha * opacity)
+          );
+          const rgb = channels => `rgb(${channels.map(channel => Math.round(channel)).join(", ")})`;
+          return {
+            computedForeground,
+            effectiveForeground: rgb(effectiveForeground),
+            background: rgb(background)
+          };
+        });
+        return { label, ...colors, ratio: contrastRatio(colors.effectiveForeground, colors.background) };
+      }));
+      const details = measurements.map(({ label, computedForeground, effectiveForeground, background, ratio }) =>
+        `${label}: computed ${computedForeground}, effective ${effectiveForeground}, canvas ${background}, ${ratio.toFixed(2)}:1`
+      ).join("; ");
+      assert.ok(
+        measurements.every(({ ratio }) => ratio >= 4.5),
+        `${colorScheme} Operations text and action labels must meet WCAG 4.5:1 contrast on the page canvas. ${details}`
+      );
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test("Operations labels task priority using the canonical deadline buckets", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+
+  try {
+    await prepareOperationsPage(page);
+    const today = await page.evaluate(() => {
+      const data = window.Etalon.data;
+      return data.den(data.dnes());
+    });
+    const ids = await page.evaluate(deadline => {
+      const tasks = window.Etalon.ukoly;
+      return [
+        tasks.pridej("Task", 1, deadline),
+        tasks.pridej("Name", 2, deadline),
+        tasks.pridej("Purpose", 3, deadline)
+      ];
+    }, today);
+    assert.ok(ids.every(Boolean), "canonical task owner should create all three records");
+
+    await navigateToOperations(page);
+    const taskList = page.getByRole("region", { name: "Tasks", exact: true });
+    const cases = [
+      { title: "Task", priority: 1, label: "Today" },
+      { title: "Name", priority: 2, label: "This week" },
+      { title: "Purpose", priority: 3, label: "Someday" }
+    ];
+    for (const item of cases) {
+      const row = taskList.getByRole("listitem").filter({ hasText: item.title });
+      assert.equal(await row.count(), 1, `${item.title} should appear once`);
+      assert.equal(await row.getByText(`Priority ${item.priority}`, { exact: true }).count(), 0,
+        `${item.title} should not expose its raw priority`);
+      assert.equal(await row.getByText(item.label, { exact: true }).count(), 1,
+        `${item.title} should use the ${item.label} bucket`);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+
+test("Operations creates and edits canonical records and completes tasks", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+
+  try {
+    await openOperations(page);
+    const today = await page.evaluate(() => {
+      const data = window.Etalon.data;
+      return data.den(data.dnes());
+    });
+    const expectedDateLabel = await page.evaluate(date => window.Etalon.data.datum(date), today);
+    const tomorrow = await page.evaluate(() => {
+      const data = window.Etalon.data;
+      return data.den(data.posun(data.dnes(), 1));
+    });
+
+    const contracts = page.getByRole("region", { name: "Contracts", exact: true });
+    await operationsCreateButton(contracts, "contract").click();
+    let dialog = page.getByRole("dialog").last();
+    await dialog.getByLabel("Supplier").fill("Supplier");
+    await dialog.getByLabel("Name").fill("Name");
+    await dialog.getByLabel(/Price/i).fill("10000");
+    await dialog.getByLabel(/Start date/i).fill(today);
+    await dialog.getByLabel(/End date/i).fill(today);
+    await operationsSubmitButton(dialog).click();
+
+    let contract = await page.evaluate(() => window.Etalon.zazemi.smlouvy()[0]);
+    assert.equal(contract.dodavatel, "Supplier");
+    assert.equal(contract.nazev, "Name");
+    assert.equal(contract.cena, 10000);
+    const contractRow = contracts.getByRole("listitem").filter({ hasText: "Name" });
+    const contractRowText = await contractRow.innerText();
+    assert.ok(
+      contractRowText.includes(`Start: ${expectedDateLabel} · End: ${expectedDateLabel}`),
+      `Expected contract dates ${expectedDateLabel}; rendered row: ${contractRowText}`
+    );
+    await contractRow.getByRole("button", { name: /^Edit /i }).click();
+    dialog = page.getByRole("dialog").last();
+    await dialog.getByLabel("Name").fill("Contract");
+    await operationsSubmitButton(dialog).click();
+    contract = await page.evaluate(() => window.Etalon.zazemi.smlouvy()[0]);
+    assert.equal(contract.nazev, "Contract");
+    assert.equal(await page.evaluate(() => window.Etalon.zazemi.smlouvy().length), 1);
+
+    const assets = page.getByRole("region", { name: "Assets", exact: true });
+    await operationsCreateButton(assets, "asset").click();
+    dialog = page.getByRole("dialog").last();
+    await dialog.getByLabel("Name").fill("Asset");
+    await dialog.getByLabel(/Purchase price/i).fill("10000");
+    await dialog.getByLabel(/Purchase date/i).fill(today);
+    await operationsSubmitButton(dialog).click();
+    let asset = await page.evaluate(() => window.Etalon.zazemi.majetek()[0]);
+    assert.equal(asset.nazev, "Asset");
+    assert.equal(asset.cena, 10000);
+    const assetRow = assets.getByRole("listitem").filter({ hasText: "Asset" });
+    const assetRowText = await assetRow.innerText();
+    assert.ok(
+      assetRowText.includes(`Purchase date: ${expectedDateLabel}`),
+      `Expected purchase date ${expectedDateLabel}; rendered row: ${assetRowText}`
+    );
+    await assetRow.getByRole("button", { name: /^Edit /i }).click();
+    dialog = page.getByRole("dialog").last();
+    await dialog.getByLabel("Name").fill("Name");
+    await operationsSubmitButton(dialog).click();
+    asset = await page.evaluate(() => window.Etalon.zazemi.majetek()[0]);
+    assert.equal(asset.nazev, "Name");
+    assert.equal(await page.evaluate(() => window.Etalon.zazemi.majetek().length), 1);
+
+    const mileage = page.getByRole("region", { name: "Mileage", exact: true });
+    await operationsCreateButton(mileage, "trip").click();
+    dialog = page.getByRole("dialog").last();
+    await dialog.getByLabel(/Date/i).fill(today);
+    await dialog.getByLabel("From").fill("From");
+    await dialog.getByLabel("To").fill("To");
+    await dialog.getByLabel(/Distance/i).fill("10000");
+    await dialog.getByLabel("Purpose").fill("Purpose");
+    await operationsSubmitButton(dialog).click();
+    let trip = await page.evaluate(() => window.Etalon.zazemi.cesty()[0]);
+    assert.equal(trip.odkud, "From");
+    assert.equal(trip.kam, "To");
+    assert.equal(trip.km, 10000);
+    const tripRow = mileage.getByRole("listitem").filter({ hasText: "From" });
+    await tripRow.getByRole("button", { name: /^Edit /i }).click();
+    dialog = page.getByRole("dialog").last();
+    await dialog.getByLabel("To").fill("Purpose");
+    await operationsSubmitButton(dialog).click();
+    trip = await page.evaluate(() => window.Etalon.zazemi.cesty()[0]);
+    assert.equal(trip.kam, "Purpose");
+    assert.equal(await page.evaluate(() => window.Etalon.zazemi.cesty().length), 1);
+
+    const tasks = page.getByRole("region", { name: "Tasks", exact: true });
+    await operationsCreateButton(tasks, "task").click();
+    dialog = page.getByRole("dialog").last();
+    await dialog.getByLabel(/Task|Title/i).fill("Task");
+    await dialog.getByLabel(/Due date/i).fill(today);
+    await operationsSubmitButton(dialog).click();
+    const originalTask = await page.evaluate(() => window.Etalon.ukoly.seznam()[0]);
+    assert.equal(originalTask.text, "Task");
+    const taskRow = tasks.getByRole("listitem").filter({ hasText: "Task" });
+    await taskRow.getByRole("button", { name: /^Edit /i }).click();
+    dialog = page.getByRole("dialog").last();
+    await dialog.getByLabel(/Task|Title/i).fill("Name");
+    await dialog.getByLabel(/Due date/i).fill(tomorrow);
+    await operationsSubmitButton(dialog).click();
+    const editedTask = await page.evaluate(() => window.Etalon.ukoly.seznam().find(task => task.text === "Name"));
+    assert.equal(editedTask.id, originalTask.id);
+    assert.equal(editedTask.text, "Name");
+    assert.equal(editedTask.deadline, tomorrow);
+    await tasks.getByRole("button", { name: /Mark task complete|Complete task|Done/i }).click();
+    const completedTask = await page.evaluate(id => window.Etalon.data.db.ukoly.find(task => task && task.id === id), originalTask.id);
+    assert.equal(completedTask.hotovo, true);
+    assert.equal(completedTask.text, "Name");
+    assert.equal(completedTask.deadline, tomorrow);
+    assert.equal(await page.evaluate(id => window.Etalon.ukoly.seznam().some(task => task.id === id), originalTask.id), false);
+  } finally {
+    await page.close();
+  }
+});
+
+test("Operations deletion asks before removal and affects only the selected row", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+
+  try {
+    await prepareOperationsPage(page);
+    const ids = await page.evaluate(() => {
+      const data = window.Etalon.data;
+      const today = data.den(data.dnes());
+      const owners = window.Etalon.zazemi;
+      const contractSelectedId = owners.pridejSmlouvu({ dodavatel: "Supplier", nazev: "Contract", cena: 10000, konec: today });
+      const contractOtherId = owners.pridejSmlouvu({ dodavatel: "Supplier", nazev: "Name", druh: "insurance", cena: 10000, konec: today });
+      const assetSelectedId = owners.pridejMajetek({ nazev: "Asset", cena: 10000, porizeno: today });
+      const assetOtherId = owners.pridejMajetek({ nazev: "Name", cena: 10000, porizeno: today });
+      const tripSelectedId = owners.pridejCestu({ datum: today, odkud: "From", kam: "To", km: 10000, ucel: "Purpose", sazba: 0 });
+      const tripOtherId = owners.pridejCestu({ datum: today, odkud: "From", kam: "Date", km: 10000, ucel: "Purpose", sazba: 0 });
+      const taskSelectedId = window.Etalon.ukoly.pridej("Task", 2, today);
+      const taskOtherId = window.Etalon.ukoly.pridej("Name", 2, today);
+      return {
+        contracts: { selectedId: contractSelectedId, ids: [contractSelectedId, contractOtherId] },
+        assets: { selectedId: assetSelectedId, ids: [assetSelectedId, assetOtherId] },
+        trips: { selectedId: tripSelectedId, ids: [tripSelectedId, tripOtherId] },
+        tasks: { selectedId: taskSelectedId, ids: [taskSelectedId, taskOtherId] }
+      };
+    });
+    await navigateToOperations(page);
+
+    const cases = [
+      { section: "Contracts", record: "Contract", collection: "contracts", ids: ids.contracts.ids, selectedId: ids.contracts.selectedId },
+      { section: "Assets", record: "Asset", collection: "assets", ids: ids.assets.ids, selectedId: ids.assets.selectedId },
+      { section: "Mileage", record: "From / To", collection: "trips", ids: ids.trips.ids, selectedId: ids.trips.selectedId },
+      { section: "Tasks", record: "Task", collection: "tasks", ids: ids.tasks.ids, selectedId: ids.tasks.selectedId }
+    ];
+    for (const item of cases) {
+      const section = page.getByRole("region", { name: item.section, exact: true });
+      const row = section.getByRole("listitem").filter({ hasText: item.record });
+      assert.equal(await row.count(), 1,
+        `${item.section} expected one selected row; rendered rows: ${JSON.stringify(await section.getByRole("listitem").allInnerTexts())}`);
+
+      await decideOperationsDelete(page, row, false);
+      assert.deepEqual((await operationIds(page, item.collection)).sort(), item.ids.slice().sort(),
+        `${item.section} cancellation should preserve both records`);
+      assert.equal(await row.count(), 1);
+
+      await decideOperationsDelete(page, row, true);
+      assert.deepEqual((await operationIds(page, item.collection)).sort(), item.ids.filter(id => id !== item.selectedId).sort(),
+        `${item.section} confirmation should remove only the selected record`);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test("Operations rejects zero values entered through its create forms", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+
+  try {
+    await openOperations(page);
+    const today = await page.evaluate(() => {
+      const data = window.Etalon.data;
+      return data.den(data.dnes());
+    });
+    const cases = [
+      {
+        section: "Contracts",
+        record: "contract",
+        collection: "contracts",
+        fields: [["Supplier", "Supplier"], ["Name", "Name"], [/Start date/i, today], [/End date/i, today]],
+        numeric: /Price/i
+      },
+      {
+        section: "Assets",
+        record: "asset",
+        collection: "assets",
+        fields: [["Name", "Asset"], [/Purchase date/i, today]],
+        numeric: /Purchase price/i
+      },
+      {
+        section: "Mileage",
+        record: "trip",
+        collection: "trips",
+        fields: [[/Date/i, today], ["From", "From"], ["To", "To"], ["Purpose", "Purpose"]],
+        numeric: /Distance/i
+      }
+    ];
+
+    for (const item of cases) {
+      const section = page.getByRole("region", { name: item.section, exact: true });
+      await operationsCreateButton(section, item.record).click();
+      const dialog = page.getByRole("dialog").last();
+      for (const [label, value] of item.fields) await dialog.getByLabel(label).fill(value);
+      await dialog.getByLabel(item.numeric).fill("0");
+      const before = await operationIds(page, item.collection);
+      const submit = operationsSubmitButton(dialog);
+      if (await submit.isEnabled()) await submit.click();
+      assert.deepEqual((await operationIds(page, item.collection)).sort(), before.sort(),
+        `${item.section} must reject zero without writing an owner record`);
+      const cancel = dialog.getByRole("button", { name: /Cancel/i });
+      if (await cancel.count()) await cancel.click();
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test("Operations owners reject non-finite values in every numeric field", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+
+  try {
+    await prepareOperationsPage(page);
+    const outcomes = await page.evaluate(() => {
+      const owners = window.Etalon.zazemi;
+      const collections = {
+        contracts: () => owners.smlouvy().map(record => record.id),
+        assets: () => owners.majetek().map(record => record.id),
+        trips: () => owners.cesty().map(record => record.id)
+      };
+      const snapshot = () => ({
+        contracts: collections.contracts(),
+        assets: collections.assets(),
+        trips: collections.trips()
+      });
+      const attempts = [
+        () => owners.pridejSmlouvu({ dodavatel: "Supplier", cena: Infinity }),
+        () => owners.pridejSmlouvu({ dodavatel: "Supplier", vypoved: Infinity }),
+        () => owners.pridejMajetek({ nazev: "Asset", cena: Infinity }),
+        () => owners.pridejMajetek({ nazev: "Asset", cena: 10000, let: Infinity }),
+        () => owners.pridejCestu({ odkud: "From", kam: "To", ucel: "Purpose", km: Infinity }),
+        () => owners.pridejCestu({ odkud: "From", kam: "To", ucel: "Purpose", km: 10000, sazba: Infinity })
+      ];
+      return attempts.map(attempt => {
+        const before = snapshot();
+        const result = attempt();
+        return { result, unchanged: JSON.stringify(snapshot()) === JSON.stringify(before) };
+      });
+    });
+    assert.deepEqual(outcomes, [
+      { result: null, unchanged: true },
+      { result: null, unchanged: true },
+      { result: null, unchanged: true },
+      { result: null, unchanged: true },
+      { result: null, unchanged: true },
+      { result: null, unchanged: true }
+    ]);
+  } finally {
+    await page.close();
+  }
+});
+
+test("Operations task owner update preserves completion, owner and link state", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+
+  try {
+    await prepareOperationsPage(page);
+    const dates = await page.evaluate(() => {
+      const data = window.Etalon.data;
+      return {
+        today: data.den(data.dnes()),
+        tomorrow: data.den(data.posun(data.dnes(), 1))
+      };
+    });
+    const taskId = await page.evaluate(today => window.Etalon.ukoly.pridej("Task", 2, today), dates.today);
+    assert.ok(taskId);
+    await page.evaluate(id => window.Etalon.ukoly.spln(id), taskId);
+    const readTask = id => page.evaluate(taskId => {
+      const task = window.Etalon.data.db.ukoly.find(record => record && record.id === taskId);
+      return task && {
+        id: task.id,
+        text: task.text,
+        priority: task.priorita,
+        deadline: task.deadline,
+        complete: task.hotovo,
+        owner: task.kdo,
+        job: task.zakazka,
+        client: task.klient
+      };
+    }, id);
+    const before = await readTask(taskId);
+    assert.equal(before.complete, true);
+
+    assert.equal(await page.evaluate(() => typeof window.Etalon.ukoly.uprav), "function",
+      "Etalon.ukoly.uprav should be available");
+    const updatedId = await page.evaluate(({ id, priority, deadline }) => (
+      window.Etalon.ukoly.uprav(id, "Name", priority, deadline)
+    ), { id: taskId, priority: before.priority, deadline: dates.tomorrow });
+    assert.equal(updatedId, taskId);
+    const updated = await readTask(taskId);
+    assert.equal(updated.id, before.id);
+    assert.equal(updated.text, "Name");
+    assert.equal(updated.deadline, dates.tomorrow);
+    assert.equal(updated.complete, before.complete);
+    assert.equal(updated.owner, before.owner);
+    assert.equal(updated.job, before.job);
+    assert.equal(updated.client, before.client);
+
+    const blankTextResult = await page.evaluate(({ id, priority, deadline }) => (
+      window.Etalon.ukoly.uprav(id, " ", priority, deadline)
+    ), { id: taskId, priority: updated.priority, deadline: dates.tomorrow });
+    assert.equal(blankTextResult, null);
+    assert.deepEqual(await readTask(taskId), updated);
+
+    const missingIdResult = await page.evaluate(({ priority, deadline }) => (
+      window.Etalon.ukoly.uprav("missing", "Name", priority, deadline)
+    ), { priority: updated.priority, deadline: dates.tomorrow });
+    assert.equal(missingIdResult, null);
+    assert.deepEqual(await readTask(taskId), updated);
+  } finally {
+    await page.close();
+  }
+});
+
