@@ -1308,7 +1308,7 @@ ${build.stderr}`);
     window.Etalon.data.zmen(db => {
       db.zakazky.push(
         { id: "vision-fixture-job-other", cislo: "2", klient: "vision-fixture-client", nazev: "Other fixture job", faze: 3, cena: 5000, termin: "", kdo: "another-owner" },
-        { id: "vision-fixture-care-job", cislo: "3", klient: "vision-fixture-client", nazev: "Fixture care job", faze: 7, cena: 12000, termin: "", kdo: "vision-fixture" },
+        { id: "vision-fixture-care-job", cislo: "3", klient: "vision-fixture-client", nazev: "Fixture care job", faze: 7, cena: 12000, termin: "", kdo: "vision-fixture", doporucitel: "Referral Partner", provize: 10 },
         { id: "vision-fixture-paid-job", cislo: "4", klient: "vision-fixture-client", nazev: "Paid fixture job", faze: 6, cena: 2500, termin: "", kdo: "another-owner" }
       );
     });
@@ -1364,6 +1364,9 @@ ${build.stderr}`);
   const pipelineWorkspace = signedInPage.getByRole("region", { name: "Pipeline workspace" });
   await pipelineWorkspace.waitFor();
   await pipelineWorkspace.getByText("Proposal for Orchard Studio", { exact: true }).waitFor();
+  const pipelineCommission = pipelineWorkspace.getByRole("region", { name: "Commission to pay" });
+  await pipelineCommission.getByText("Referral Partner", { exact: true }).waitFor();
+  await pipelineCommission.getByText("1,200 CZK", { exact: true }).waitFor();
   await signedInPage.setViewportSize({ width: 390, height: 844 });
   const pipelinePhoneLayout = await pipelineWorkspace.evaluate(workspace => ({
     pageWidth: document.documentElement.scrollWidth,

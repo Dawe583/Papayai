@@ -134,6 +134,22 @@ export function vytvorPipelineRuntime(Etalon) {
       topReasons: frozenRows(topReasons)
     });
   }
+  function commissionSummary() {
+    const totals = new Map();
+    for (const job of Array.isArray(D.db?.zakazky) ? D.db.zakazky : []) {
+      if (!job || !job.doporucitel || !(Number(job.provize) > 0) || job.faze < 5) continue;
+      const referrer = String(job.doporucitel);
+      const amount = Math.round((Number(job.cena) || 0) * Number(job.provize) / 100);
+      totals.set(referrer, (totals.get(referrer) || 0) + amount);
+    }
+    const rows = [...totals].map(([referrer, amount]) => ({ referrer, amount }))
+      .sort((a, b) => b.amount - a.amount);
+    return Object.freeze({
+      rows: frozenRows(rows),
+      total: rows.reduce((sum, row) => sum + row.amount, 0)
+    });
+  }
+
 
   function ctiPipeline() {
     if (!signedIn()) return Object.freeze({ state: "unavailable", message: "Sign in to see your sales pipeline." });
@@ -179,12 +195,15 @@ export function vytvorPipelineRuntime(Etalon) {
           id: client.id,
           name: String(D.jmenoKlienta(client.id) || "Unnamed client")
         }));
+      const commissions = commissionSummary();
       return Object.freeze({
         state: "ready",
         clients: frozenRows(clients),
         proposalTemplates: PIPELINE_PROPOSAL_TEMPLATES,
         outcomes: outcomeSummary(),
         followups: followupRows(),
+        commissions: commissions.rows,
+        commissionTotal: commissions.total,
         rows: frozenRows(rows),
         columns: frozenRows(columns),
         metrics: Object.freeze({

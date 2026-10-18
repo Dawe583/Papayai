@@ -72,6 +72,8 @@ const model = {
     lostAmount: 29500,
     topReasons: [{ reason: "Budget", count: 2 }, { reason: "Pricing", count: 1 }, { reason: "no reason", count: 1 }]
   },
+  commissions: [{ referrer: "Bee", amount: 2500 }, { referrer: "Ada", amount: 2000 }],
+  commissionTotal: 4500,
 };
 const rootNode = createRoot(document.getElementById("root"));
 window.__followupCalls = [];
@@ -254,6 +256,32 @@ test("Pipeline projects real clients and canonical proposal templates", async ()
     { id: "audit", name: "Audit", text: "Technical audit with written report" }
   ]);
 });
+test("Pipeline projects earned referral commissions only from won jobs", async () => {
+  const { vytvorPipelineRuntime } = await import("./ui/pipeline-runtime.mjs");
+  const fixture = createPipelineFixture();
+  fixture.Etalon.data.db.zakazky.push(
+    { id: "pre-handover", faze: 4, cena: 30000, doporucitel: "Early", provize: 50 },
+    { id: "handover-bee", faze: 5, cena: 10001, doporucitel: "Bee", provize: 10 },
+    { id: "paid-ada", faze: 6, cena: 5000, doporucitel: "Ada", provize: 20 },
+    { id: "care-bee", faze: 7, cena: 7500, doporucitel: "Bee", provize: 20 },
+    { id: "care-ada", faze: 7, cena: 5000, doporucitel: "Ada", provize: 10 },
+    { id: "care-zoe", faze: 7, cena: 15000, doporucitel: "Zoe", provize: 10 },
+    { id: "no-referrer", faze: 7, cena: 20000, provize: 50 }
+  );
+  const model = vytvorPipelineRuntime(fixture.Etalon).ctiPipeline();
+  assert.deepEqual(model.commissions, [
+    { referrer: "Bee", amount: 2500 },
+    { referrer: "Ada", amount: 1500 },
+    { referrer: "Zoe", amount: 1500 }
+  ]);
+  assert.equal(model.commissionTotal, 5500);
+  assert.equal(model.commissions.every(Object.isFrozen), true);
+
+  const empty = vytvorPipelineRuntime(createPipelineFixture().Etalon).ctiPipeline();
+  assert.deepEqual(empty.commissions, []);
+  assert.equal(empty.commissionTotal, 0);
+});
+
 
 
 test("Pipeline displays outcome totals and the common loss reasons", async t => {
@@ -270,6 +298,25 @@ test("Pipeline displays outcome totals and the common loss reasons", async t => 
     outcomes: { wonCount: 0, wonAmount: 0, lostCount: 0, lostAmount: 0, topReasons: [] }, followups: []
   }));
   assert.equal(await page.getByText("No outcomes recorded yet.", { exact: true }).count(), 1);
+});
+test("Pipeline displays grouped commissions to pay and an honest empty state", async t => {
+  const { page } = await renderHarness(t);
+  const commission = page.getByRole("region", { name: "Commission to pay" });
+  await page.setViewportSize({ width: 320, height: 800 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
+    "the commission summary must fit a 320px phone viewport");
+  assert.equal(await commission.getByText("Bee", { exact: true }).count(), 1);
+  assert.equal(await commission.getByText("2,500 CZK", { exact: true }).count(), 1);
+  assert.equal(await commission.getByText("Total due · 4,500 CZK", { exact: true }).count(), 1);
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  await page.evaluate(() => window.__renderPipeline({
+    state: "ready", rows: [], columns: [], clients: [], proposalTemplates: [],
+    metrics: { openCount: 0, remainingAmount: 0, weightedAmount: 0 },
+    outcomes: { wonCount: 0, wonAmount: 0, lostCount: 0, lostAmount: 0, topReasons: [] },
+    commissions: [], commissionTotal: 0, followups: []
+  }));
+  await commission.getByText("No commission pending.", { exact: true }).waitFor();
 });
 
 test("Pipeline outcome controls require a rejection reason and expose both decisions", async t => {

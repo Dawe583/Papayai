@@ -353,6 +353,33 @@ function OutcomeSummary({ summary }) {
   );
 }
 
+function CommissionSummary({ rows, total }) {
+  return (
+    <VuiBox component="section" aria-label="Commission to pay" mb={2} pb={2} sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
+      <VuiTypography component="h3" variant="button" mb={1} sx={theme => ({ color: primaryText(theme) })}>
+        Commission to pay
+      </VuiTypography>
+      {rows.length ? (
+        <>
+          <VuiBox component="ul" display="grid" gap={0.5} p={0} m={0} sx={{ listStyle: "none" }}>
+            {rows.map(row => (
+              <VuiBox key={row.referrer} component="li" display="flex" justifyContent="space-between" alignItems="center" gap={2}>
+                <VuiTypography variant="body2" sx={theme => ({ color: primaryText(theme) })}>{row.referrer}</VuiTypography>
+                <VuiTypography variant="button" sx={theme => ({ color: primaryText(theme), fontVariantNumeric: "tabular-nums" })}>{amount(row.amount)}</VuiTypography>
+              </VuiBox>
+            ))}
+          </VuiBox>
+          <VuiTypography variant="caption" display="block" mt={1} sx={theme => ({ color: secondaryText(theme), fontVariantNumeric: "tabular-nums" })}>
+            Total due · {amount(total)}
+          </VuiTypography>
+        </>
+      ) : (
+        <VuiTypography variant="body2" sx={theme => ({ color: secondaryText(theme) })}>No commission pending.</VuiTypography>
+      )}
+    </VuiBox>
+  );
+}
+
 function TemplateProposalForm({ clients, templates, onCreateProposal, onNavigate }) {
   const [clientId, setClientId] = useState("");
   const [templateId, setTemplateId] = useState("");
@@ -457,7 +484,7 @@ function TemplateProposalForm({ clients, templates, onCreateProposal, onNavigate
   );
 }
 
-function FollowupTable({ rows, summary, clients, templates, onScheduleFollowup, onRecordOutcome, onCreateProposal, onNavigate }) {
+function FollowupTable({ rows, summary, clients, templates, commissions, commissionTotal, onScheduleFollowup, onRecordOutcome, onCreateProposal, onNavigate }) {
   const [templateFormOpen, setTemplateFormOpen] = useState(false);
   return (
     <TableCard
@@ -474,6 +501,7 @@ function FollowupTable({ rows, summary, clients, templates, onScheduleFollowup, 
         </Button>
       )}
     >
+      <CommissionSummary rows={Array.isArray(commissions) ? commissions : []} total={commissionTotal || 0} />
       <OutcomeSummary summary={summary} />
       {templateFormOpen && <TemplateProposalForm clients={clients} templates={templates} onCreateProposal={onCreateProposal} onNavigate={onNavigate} />}
       {rows.length ? (
@@ -561,6 +589,8 @@ export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavig
         summary={model.outcomes}
         clients={Array.isArray(model.clients) ? model.clients : []}
         templates={Array.isArray(model.proposalTemplates) ? model.proposalTemplates : []}
+        commissions={Array.isArray(model.commissions) ? model.commissions : []}
+        commissionTotal={model.commissionTotal || 0}
         onScheduleFollowup={onScheduleFollowup}
         onRecordOutcome={onRecordOutcome}
         onCreateProposal={onCreateProposal}
