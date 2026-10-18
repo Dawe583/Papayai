@@ -344,13 +344,33 @@ export default function InboxWorkspace({
       gap={2}
       gridTemplateColumns={{ xs: "minmax(0, 1fr)", lg: "minmax(0, 1.6fr) minmax(16rem, 0.8fr)" }}
     >
-
-      <Surface id="inbox-capture-title" title="Capture first. Sort when ready." gridColumn="1 / -1">
-        <VuiBox display="grid" gap={2} alignItems="center" gridTemplateColumns={{ xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) auto" }}>
-          <VuiBox display="grid" gap={1} minWidth={0}>
-            <VuiTypography variant="body2" color="text" sx={{ overflowWrap: "anywhere" }}>Keep a thought here until you know where it belongs.</VuiTypography>
+      <VuiBox display="grid" gap={2} minWidth={0}>
+        <Card component="section" aria-labelledby="inbox-items-title" sx={{ minWidth: 0 }}>
+          <VuiBox p={{ xs: 2, sm: 3 }}>
+            <VuiBox display="flex" justifyContent="space-between" alignItems={{ xs: "stretch", sm: "flex-start" }} flexWrap="wrap" gap={2} mb={2}>
+              <VuiBox display="grid" gap={1} minWidth={0}>
+                <VuiTypography id="inbox-items-title" component="h2" variant="lg" color="white">Inbox entries</VuiTypography>
+                <VuiTypography variant="body2" color="text">Sort captured notes into jobs, or leave them here until ready.</VuiTypography>
+              </VuiBox>
+              <VuiBox display="flex" flexWrap="wrap" gap={1}>
+                {typeof onCapture === "function" && <VuiButton type="button" variant="contained" color="primary" onClick={onCapture} sx={TOUCH_TARGET}>Capture</VuiButton>}
+                {typeof onToggleManualNote === "function" && (
+                  <VuiButton
+                    type="button"
+                    variant="outlined"
+                    color="white"
+                    aria-expanded={!!manualNote.open}
+                    aria-controls="inbox-note-form"
+                    onClick={onToggleManualNote}
+                    sx={TOUCH_TARGET}
+                  >
+                    Write a note
+                  </VuiButton>
+                )}
+              </VuiBox>
+            </VuiBox>
             {metrics.length > 0 && (
-              <VuiBox role="status" aria-label="Inbox status" display="flex" flexWrap="wrap" gap={{ xs: 2, sm: 3 }} mt={1}>
+              <VuiBox role="status" aria-label="Inbox status" display="flex" flexWrap="wrap" gap={{ xs: 2, sm: 3 }} mb={2}>
                 {metrics.map(metric => (
                   <VuiBox key={metric.label} display="flex" alignItems="baseline" gap={1}>
                     <VuiTypography component="span" variant="h5" color="white" fontWeight="medium" sx={{ fontVariantNumeric: "tabular-nums" }}>{metric.valueText}</VuiTypography>
@@ -359,56 +379,8 @@ export default function InboxWorkspace({
                 ))}
               </VuiBox>
             )}
-          </VuiBox>
-          <VuiBox display="flex" flexWrap="wrap" gap={1}>
-            {typeof onCapture === "function" && <VuiButton type="button" variant="contained" color="primary" onClick={onCapture} sx={TOUCH_TARGET}>Capture</VuiButton>}
-            {typeof onToggleManualNote === "function" && (
-              <VuiButton
-                type="button"
-                variant="outlined"
-                color="white"
-                aria-expanded={!!manualNote.open}
-                aria-controls="inbox-note-form"
-                onClick={onToggleManualNote}
-                sx={TOUCH_TARGET}
-              >
-                Write a note
-              </VuiButton>
-            )}
-          </VuiBox>
-        </VuiBox>
-        <InboxComposer manualNote={manualNote} onDraftChange={onDraftChange} onManualOwnerChange={onManualOwnerChange} onSubmitManualNote={onSubmitManualNote} />
-      </Surface>
-
-      {openNote && (
-        <Surface id="inbox-open-note-title" title={openNote.title} gridColumn={{ xs: "1", lg: "2" }}>
-          <VuiBox display="grid" gap={2}>
-            {openNote.detail && <VuiTypography variant="caption" color="text" sx={{ overflowWrap: "anywhere" }}>{openNote.detail}</VuiTypography>}
-            <VuiTypography variant="body2" color="white" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{openNote.body}</VuiTypography>
-            {openNote.ownerLabel && <VuiTypography variant="caption" color="text">{openNote.ownerLabel}</VuiTypography>}
-            {typeof onAssignOwner === "function" && (
-              <VuiButton
-                type="button"
-                variant="outlined"
-                color="white"
-                aria-label={`Assign owner for ${openNote.title}`}
-                onClick={openOwnerPicker}
-                sx={{ ...TOUCH_TARGET, justifySelf: "start" }}
-              >
-                Change owner
-              </VuiButton>
-            )}
-          </VuiBox>
-        </Surface>
-      )}
-
-      <VuiBox display="grid" gap={2} minWidth={0}>
-        <Card component="section" aria-labelledby="inbox-items-title" sx={{ minWidth: 0 }}>
-          <VuiBox p={{ xs: 2, sm: 3 }}>
-            <VuiBox display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2} mb="22px">
-              <VuiTypography id="inbox-items-title" component="h2" variant="lg" color="white">Inbox entries</VuiTypography>
-              <InboxFilter options={options} activeFilter={model?.activeFilter} onFilterChange={onFilterChange} />
-            </VuiBox>
+            <InboxComposer manualNote={manualNote} onDraftChange={onDraftChange} onManualOwnerChange={onManualOwnerChange} onSubmitManualNote={onSubmitManualNote} />
+            <InboxFilter options={options} activeFilter={model?.activeFilter} onFilterChange={onFilterChange} />
             {items.length ? (
               <>
                 <VuiBox component="ul" aria-label="Inbox entries" display={{ xs: "grid", xl: "none" }} gap={2} sx={LIST_STYLE}>
@@ -507,6 +479,27 @@ export default function InboxWorkspace({
       </VuiBox>
 
       <VuiBox component="aside" aria-label="Inbox details" display="grid" alignContent="start" gap={2} minWidth={0} gridColumn={{ xs: "1", lg: "2" }}>
+        {openNote && (
+          <Surface id="inbox-open-note-title" title={openNote.title}>
+            <VuiBox display="grid" gap={2}>
+              {openNote.detail && <VuiTypography variant="caption" color="text" sx={{ overflowWrap: "anywhere" }}>{openNote.detail}</VuiTypography>}
+              <VuiTypography variant="body2" color="white" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{openNote.body}</VuiTypography>
+              {openNote.ownerLabel && <VuiTypography variant="caption" color="text">{openNote.ownerLabel}</VuiTypography>}
+              {typeof onAssignOwner === "function" && (
+                <VuiButton
+                  type="button"
+                  variant="outlined"
+                  color="white"
+                  aria-label={`Assign owner for ${openNote.title}`}
+                  onClick={openOwnerPicker}
+                  sx={{ ...TOUCH_TARGET, justifySelf: "start" }}
+                >
+                  Change owner
+                </VuiButton>
+              )}
+            </VuiBox>
+          </Surface>
+        )}
         <SummarySection id="inbox-source-title" title="By source" summary={model?.sourceSummary} />
         <SummarySection id="inbox-destination-title" title="Where it lands" summary={model?.destinationSummary} />
         <SummarySection id="inbox-people-title" title="By person" summary={model?.peopleSummary} />

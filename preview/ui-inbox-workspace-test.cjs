@@ -195,6 +195,14 @@ test("InboxWorkspace renders supplied content and forwards keyboard and action c
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
     "narrow desktop Inbox rows should not force page-level horizontal scrolling");
   await page.setViewportSize({ width: 1440, height: 900 });
+  const inboxBounds = await workspace.getByRole("region", { name: "Inbox entries", exact: true }).boundingBox();
+  const detailBounds = await workspace.getByRole("region", { name: "runtime open note title" }).boundingBox();
+  assert.ok(inboxBounds && detailBounds, "the primary Inbox surface and selected note should both be visible");
+  assert.equal(Math.round(inboxBounds.y), Math.round(detailBounds.y),
+    "desktop Inbox should keep the entries and selected note in one working row");
+  assert.ok(inboxBounds.x < detailBounds.x, "the entries table must lead the detail column");
+  assert.ok(detailBounds.height <= inboxBounds.height,
+    "the selected-note panel must not stretch past the Inbox table's working height");
   const entriesTable = workspace.getByRole("table", { name: "Inbox entries" });
   assert.equal(await entriesTable.count(), 1, "wide desktop Inbox entries must use the pinned Vision table-card pattern");
   assert.equal(await entriesTable.getByRole("row").count(), 2, "each visible note must occupy one table row");
@@ -272,6 +280,15 @@ test("InboxWorkspace renders supplied content and forwards keyboard and action c
     ["undo"]
   ]);
   assert.deepEqual(pageErrors, []);
+});
+test("Inbox capture controls stay inside its primary triage surface", async t => {
+  const { page } = await renderHarness(t);
+  const workspace = page.getByRole("region", { name: "Inbox workspace" });
+  const inbox = workspace.getByRole("region", { name: "Inbox entries", exact: true });
+
+  assert.equal(await inbox.getByRole("status", { name: "Inbox status" }).count(), 1);
+  assert.equal(await inbox.getByRole("button", { name: "Capture", exact: true }).count(), 1);
+  assert.equal(await inbox.getByRole("button", { name: "Write a note", exact: true }).count(), 1);
 });
 
 test("InboxWorkspace confirms only IDs in the currently visible model", async t => {
