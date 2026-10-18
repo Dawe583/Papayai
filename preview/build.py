@@ -2130,7 +2130,7 @@ def sestav_obsluhu(app: str, cil: pathlib.Path = None) -> str:
     otisk = hashlib.sha256(app.encode("utf-8")).hexdigest()[:12]
     sablona = zdroj.read_text(encoding="utf-8")
     hotovo = re.sub(
-        r"const KES = '[^']*';", "const KES = 'etalon-%s';" % otisk, sablona, count=1
+        r"const KES = '[^']*';", "const KES = 'papayai-%s';" % otisk, sablona, count=1
     )
     cil.write_text(hotovo, encoding="utf-8")
     return otisk
@@ -2301,7 +2301,7 @@ def main() -> int:
 
     kde = "" if not vlastni else " (%s)" % ven
     print("appka:   /index.html, %d znaků%s" % (len(app), kde))
-    print("keš obsluhy: etalon-%s" % razitko)
+    print("keš obsluhy: papayai-%s" % razitko)
     print("galerie: /nahled/index.html, %d znaků" % len(galerie))
     print("obrazovek: %d, vysunutých ploch: %d" % (len(OBRAZOVKY), len(PLACHTY)))
 

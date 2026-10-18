@@ -139,7 +139,7 @@ test("built worker cache version matches the built app hash", () => {
   const cacheName = worker.match(/const KES = '([^']+)';/);
   assert.ok(cacheName, "built worker must declare its cache name");
   const appHash = createHash("sha256").update(app).digest("hex").slice(0, 12);
-  assert.equal(cacheName[1], `etalon-${appHash}`);
+  assert.equal(cacheName[1], `papayai-${appHash}`);
 });
 
 async function serveOutput() {
@@ -317,12 +317,12 @@ test("activation deletes only stale Papayai caches and claims clients", async ()
   const currentCache = source.match(/const KES = '([^']+)';/);
   assert.ok(currentCache, "the source worker must declare its current cache name");
   const worker = createWorkerHarness({
-    cacheNames: ["etalon-old", currentCache[1], "unrelated-cache"]
+    cacheNames: ["papayai-old", "etalon-old", currentCache[1], "unrelated-cache"]
   });
   let activation;
   worker.handlers.activate({ waitUntil: promise => { activation = promise; } });
   await activation;
-  assert.deepEqual(worker.calls.deleted, ["etalon-old"]);
+  assert.deepEqual(worker.calls.deleted, ["papayai-old", "etalon-old"]);
   assert.equal(worker.calls.claims, 1);
 });
 

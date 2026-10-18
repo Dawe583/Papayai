@@ -1,4 +1,4 @@
-/* Etalon, obsluha offline provozu.
+/* Papayai, obsluha offline provozu.
 
    Stránka je na síti první, aby se nová verze objevila hned po nasazení.
    Když síť není, sáhne se do keše, takže appka funguje i v metru.
@@ -11,7 +11,7 @@
    výstup stejně jako index.html. Ruční krok, na který se zapomíná,
    není pojistka: změna appky musí změnit i obsluhu, aby install znovu
    předkešoval aktuální stránku a activate odstranil starou keš. */
-const KES = 'etalon-SESTAVIT';
+const KES = 'papayai-SESTAVIT';
 
 /* Předkešuje se appka, manifest a VŠECH PĚT ikon, které manifest
    deklaruje. Do 27. srpna 2026 tu byly jenom tři a chyběly
@@ -52,7 +52,7 @@ self.addEventListener('message', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((jmena) => Promise.all(jmena.filter((j) => j.startsWith('etalon-') && j !== KES).map((j) => caches.delete(j))))
+      .then((jmena) => Promise.all(jmena.filter((j) => (j.startsWith('papayai-') || j.startsWith('etalon-')) && j !== KES).map((j) => caches.delete(j))))
       .then(() => self.clients.claim())
   );
 });
