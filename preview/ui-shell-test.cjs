@@ -1245,6 +1245,14 @@ ${build.stderr}`);
   const signedInCalendar = signedInPage.getByRole("region", { name: "Calendar workspace" });
   assert.equal(await signedInCalendar.getAttribute("data-route-status"), "partial");
   const calendarSchedule = signedInCalendar.getByRole("region", { name: "Calendar schedule" });
+  const fixtureDayLabel = await signedInPage.evaluate(() => {
+    const agenda = window.PapayaiRuntime.cti().calendar;
+    const event = agenda.events.find(item => item.title === "Fixture job");
+    return agenda.days.find(day => day.date === event?.dateKey)?.label || null;
+  });
+  assert.ok(fixtureDayLabel, "fixture job must stay inside the projected week");
+  await calendarSchedule.getByRole("group", { name: "Days this week" })
+    .getByRole("button", { name: new RegExp(fixtureDayLabel) }).click();
   assert.equal(await calendarSchedule.getByText("Fixture job", { exact: true }).isVisible(), true,
     "Calendar must show events projected by the existing Papayai runtime");
   await calendarSchedule.getByRole("button", { name: "Fixture job", exact: true }).click();

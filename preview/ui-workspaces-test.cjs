@@ -14,34 +14,48 @@ import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "@mui/material/styles";
 import { VisionUIControllerProvider } from "context";
 import { visionTheme } from "./preview/ui/theme.js";
-import RunwayWorkspace from "./preview/ui/features/finance/RunwayWorkspace.jsx";
 import CalendarWorkspace from "./preview/ui/features/planning/CalendarWorkspace.jsx";
 
-const overview = {
-  cash: { hasBalance: true },
-  runway: { value: "5", label: "weeks of runway" },
-  income: [{ label: "October 2026", amountText: "10,000" }],
-  forecast: [{ label: "October 2026", balanceText: "10,000" }]
-};
 const agenda = {
   days: [
-    { date: "2026-10-11", label: "Sunday, 1 event", weekday: "Su", dayOfMonth: 11, count: 1, today: true },
-    { date: "2026-10-12", label: "Monday, 0 events", weekday: "Mo", dayOfMonth: 12, count: 0, today: false }
+    ...Array.from({ length: 7 }, (_, index) => {
+      const weekday = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][index];
+      const day = index + 11;
+      return {
+        date: "2026-10-" + String(day).padStart(2, "0"),
+        label: weekday + ", October " + day + ", 2026",
+        weekday,
+        dayOfMonth: day,
+        count: index === 0 ? 8 : 0,
+        today: index === 0
+      };
+    }),
   ],
-  events: [{ title: "Review", date: "11 Oct", route: "zakazky" }],
+  events: [
+    { id: "job-1", title: "Review", date: "11 Oct", dateKey: "2026-10-11", route: "zakazka", routeId: "job-1" },
+    ...Array.from({ length: 6 }, (_, index) => ({
+      id: "event-" + index,
+      title: "Decision " + (index + 1),
+      date: "11 Oct",
+      dateKey: "2026-10-11",
+      route: "terminy",
+      routeId: "event-" + index
+    })),
+    { id: "long-event", title: "LongCalendarTitle".repeat(16), date: "11 Oct", dateKey: "2026-10-11", route: "zakazka", routeId: "job-long" }
+  ],
   empty: false
 };
 const rootNode = createRoot(document.getElementById("root"));
 window.__navigated = [];
+window.__agenda = agenda;
 window.__renderWorkspaces = data => rootNode.render(
   <ThemeProvider theme={visionTheme}>
     <VisionUIControllerProvider>
-      <RunwayWorkspace overview={data.overview} />
-      <CalendarWorkspace agenda={data.agenda} onNavigate={route => window.__navigated.push(route)} />
+      <CalendarWorkspace agenda={data.agenda} onNavigate={(route, id) => window.__navigated.push([route, id])} />
     </VisionUIControllerProvider>
   </ThemeProvider>
 );
-window.__renderWorkspaces({ overview, agenda });
+window.__renderWorkspaces({ agenda });
 `;
 
 async function renderHarness(t) {
@@ -69,49 +83,54 @@ async function renderHarness(t) {
   const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  await page.setContent('<!doctype html><html><body><div id="root"></div></body></html>');
+  await page.setContent('<!doctype html><html><body style="margin:0;background:#060b26"><div id="root"></div></body></html>');
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   return { page, pageErrors };
 }
 
-test("RunwayWorkspace renders only supplied runway, income, and forecast values", async t => {
-  const { page, pageErrors } = await renderHarness(t);
-  const runway = page.getByRole("region", { name: "Runway details" });
-  await runway.waitFor({ timeout: 5000 });
-  assert.match(await runway.innerText(), /5/);
-  assert.match(await runway.innerText(), /weeks of runway/);
-  assert.match(await runway.innerText(), /10,000/);
-  assert.equal((await runway.innerText()).match(/10,000 CZK/g)?.length, 2,
-    "income and forecast values must keep the currency unit");
-  assert.equal(await runway.getByText("October 2026", { exact: true }).count(), 2);
-  assert.deepEqual(pageErrors, []);
 
-  await page.evaluate(() => window.__renderWorkspaces({ overview: null, agenda: null }));
-  await page.getByText("Runway data is unavailable.", { exact: true }).waitFor({ timeout: 5000 });
-  assert.equal(await page.locator("[data-runway-value]").count(), 0);
-});
-
-test("CalendarWorkspace renders the supplied week and routes events", async t => {
+test("CalendarWorkspace renders a mobile agenda without hiding events or losing navigation targets", async t => {
   const { page, pageErrors } = await renderHarness(t);
   const calendar = page.getByRole("region", { name: "Calendar schedule" });
   await calendar.waitFor({ timeout: 5000 });
-  assert.equal(await calendar.getByRole("list", { name: "Days this week" }).getAttribute("tabindex"), "0",
-    "the horizontally scrollable week strip must be keyboard reachable");
-  assert.equal(await calendar.getByText("Sunday, 1 event", { exact: true }).count(), 1);
-  assert.equal(await calendar.getByText("Review", { exact: true }).count(), 1);
+  const dayPicker = calendar.getByRole("group", { name: "Days this week" });
+  assert.equal(await dayPicker.count(), 1, "Calendar must expose the current week as date controls");
+  const dayButtons = dayPicker.getByRole("button");
+  assert.equal(await dayButtons.count(), 7, "all seven days must be selectable");
+  assert.equal(await dayPicker.getByRole("button", { name: /Sunday/ }).getAttribute("aria-pressed"), "true",
+    "today must be selected when the week opens");
+  const selectedSchedule = calendar.getByRole("region", { name: "Selected day schedule" });
+  assert.equal(await selectedSchedule.count(), 1, "the selected day's agenda must be a distinct workspace surface");
+  const agendaList = selectedSchedule.getByRole("list", { name: "Week agenda" });
+  assert.equal(await agendaList.locator("[data-calendar-event]").count(), 8,
+    "the selected day must show every event");
+  assert.equal(await selectedSchedule.getByText("8 events", { exact: true }).count(), 1);
+  await dayPicker.getByRole("button", { name: /Monday/ }).click();
+  await page.evaluate(() => window.__renderWorkspaces({
+    agenda: { ...window.__agenda, events: window.__agenda.events.slice() }
+  }));
+  assert.equal(await dayPicker.getByRole("button", { name: /Monday/ }).getAttribute("aria-pressed"), "true",
+    "refreshing event data for the same week must preserve the selected date");
+  assert.equal(await agendaList.locator("[data-calendar-event]").count(), 0,
+    "changing dates must filter the agenda to the selected date");
+  assert.equal(await selectedSchedule.getByText("0 events", { exact: true }).count(), 1);
+  await calendar.getByText("No events scheduled for this day.", { exact: true }).waitFor();
+  await dayPicker.getByRole("button", { name: /Sunday/ }).click();
+  assert.equal(await agendaList.locator("[data-calendar-event]").count(), 8);
+  assert.equal(await calendar.getByText("Sunday, October 11, 2026 (Today)", { exact: true }).count(), 1);
+  assert.equal(await calendar.getByText("LongCalendarTitle".repeat(16), { exact: true }).count(), 1,
+    "long event names must remain readable instead of being clipped or truncated");
   await calendar.getByRole("button", { name: "Review", exact: true }).click();
-  assert.deepEqual(await page.evaluate(() => window.__navigated), ["zakazky"]);
+  assert.deepEqual(await page.evaluate(() => window.__navigated), [["zakazka", "job-1"]]);
+  await page.setViewportSize({ width: 320, height: 800 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
+    "the agenda must not force horizontal page scrolling on a narrow phone");
   assert.deepEqual(pageErrors, []);
 
-  await page.evaluate(() => window.__renderWorkspaces({
-    overview: { cash: { hasBalance: false }, runway: { value: "Unknown", label: "Runway needs a balance" }, income: [], forecast: [] },
-    agenda: null
-  }));
+  await page.evaluate(() => window.__renderWorkspaces({ agenda: null }));
   await page.getByText("Calendar data is unavailable.", { exact: true }).waitFor({ timeout: 5000 });
   await page.evaluate(() => window.__renderWorkspaces({
-    overview: { runway: { value: "Unknown", label: "Runway needs a balance" }, income: [], forecast: null },
     agenda: { days: [], events: [], empty: true }
   }));
-  await page.getByText("Nothing scheduled this week.", { exact: true }).waitFor({ timeout: 5000 });
-  await page.getByText("Add a balance to see the forecast.", { exact: true }).waitFor({ timeout: 5000 });
+  await page.getByText("Nothing scheduled in this range.", { exact: true }).waitFor({ timeout: 5000 });
 });
