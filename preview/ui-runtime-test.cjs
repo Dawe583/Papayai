@@ -591,7 +591,8 @@ test("runtime updates known client profile fields through one guarded data write
     mail: "new@example.test",
     tel: "+420 222",
     web: "https://new.example",
-    mesto: "Praha"
+    mesto: "Praha",
+    stitky: ["  Branding  ", "Retainer", "Branding", "", "A".repeat(40)]
   }), true);
   assert.deepEqual(client, {
     id: "client-1",
@@ -602,17 +603,22 @@ test("runtime updates known client profile fields through one guarded data write
     web: "https://new.example",
     mesto: "Praha",
     stav: "klient",
-    stitky: ["keep"]
-  }, "profile edits must preserve client identity, status, and tags");
+    stitky: ["Branding", "Retainer", "A".repeat(30)]
+  }, "profile edits normalize tags while preserving client identity and status");
   assert.equal(writes, 1, "one complete profile save must use one D.zmen write");
   assert.equal(runtime.ulozKlienta("client-1", { jmeno: " " }), false);
   assert.equal(runtime.ulozKlienta("missing-client", { jmeno: "Updated" }), false);
   assert.equal(runtime.ulozKlienta("client-1", { jmeno: "Updated", web: "invalid" }), false);
   assert.equal(runtime.ulozKlienta("client-1", { jmeno: "A".repeat(61) }), false);
-  assert.equal(writes, 1, "invalid values and unknown clients must not reach D.zmen");
+  assert.equal(runtime.ulozKlienta("client-1", { stitky: "Branding" }), false);
+  assert.equal(runtime.ulozKlienta("client-1", { stitky: ["Branding", 7] }), false);
+  assert.equal(writes, 1, "invalid tag values must not reach D.zmen");
+  assert.equal(runtime.ulozKlienta("client-1", { stitky: [] }), true);
+  assert.deepEqual(client.stitky, [], "an empty tag list clears tags");
+  assert.equal(writes, 2, "invalid values and unknown clients must not reach D.zmen");
   const signedOut = vytvorRuntime({ ...Etalon, ucet: { mam: () => false, kdo: () => ({}) } });
   assert.equal(signedOut.ulozKlienta("client-1", { jmeno: "Blocked" }), false);
-  assert.equal(writes, 1, "signed-out callers must not mutate Client data");
+  assert.equal(writes, 2, "signed-out callers must not mutate Client data");
 });
 
 test("runtime creates a job only for signed-in users and an existing client", async () => {

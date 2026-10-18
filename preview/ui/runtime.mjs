@@ -468,9 +468,23 @@ export function vytvorRuntime(Etalon) {
     const updates = {};
     const limits = { jmeno: 60, kontakt: 120, mail: 254, tel: 80, mesto: 80 };
     const keys = Object.keys(fields);
-    if (!keys.length || keys.some(key => !["jmeno", "kontakt", "mail", "tel", "web", "mesto"].includes(key))) return false;
+    if (!keys.length || keys.some(key => !["jmeno", "kontakt", "mail", "tel", "web", "mesto", "stitky"].includes(key))) return false;
     for (const key of keys) {
       const value = fields[key];
+      if (key === "stitky") {
+        if (!Array.isArray(value) || value.some(tag => typeof tag !== "string")) return false;
+        const tags = [];
+        const seen = new Set();
+        for (const tag of value) {
+          const normalized = tag.trim().slice(0, 30);
+          if (normalized && !seen.has(normalized)) {
+            seen.add(normalized);
+            tags.push(normalized);
+          }
+        }
+        updates.stitky = tags;
+        continue;
+      }
       if (typeof value !== "string") return false;
       if (key === "web") {
         if (typeof D.webKlienta !== "function") return false;
@@ -487,7 +501,13 @@ export function vytvorRuntime(Etalon) {
     const current = D.klient(id);
     if (!current) return false;
     for (const key of Object.keys(updates)) {
-      if ((current[key] || "") === updates[key]) delete updates[key];
+      if (key === "stitky") {
+        const currentTags = Array.isArray(current.stitky) ? current.stitky : null;
+        if (currentTags && currentTags.length === updates.stitky.length &&
+            currentTags.every((tag, index) => tag === updates.stitky[index])) delete updates[key];
+      } else if ((current[key] || "") === updates[key]) {
+        delete updates[key];
+      }
     }
     if (!Object.keys(updates).length) return true;
     return D.zmen(db => {

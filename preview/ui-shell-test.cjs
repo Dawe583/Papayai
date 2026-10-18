@@ -908,6 +908,7 @@ ${build.stderr}`);
   await clientEditDialog.waitFor();
   assert.equal(await clientEditDialog.getByLabel("Primary contact").inputValue(), "hello@orchard.test");
   await clientEditDialog.getByLabel("Primary contact").fill("updated@orchard.test");
+  await clientEditDialog.getByLabel("Tags (comma separated)").fill("Branding, Retainer, Branding");
   await clientEditDialog.getByLabel("Website").fill("example.net");
   await clientEditDialog.getByRole("button", { name: "Save changes" }).click();
   await clientEditDialog.waitFor({ state: "hidden" });
@@ -924,7 +925,7 @@ ${build.stderr}`);
   assert.deepEqual(editedClient, {
     contact: "updated@orchard.test",
     status: "klient",
-    tags: ["Branding"],
+    tags: ["Branding", "Retainer"],
     website: "https://example.net",
     city: "Brno"
   }, "editing client contact and website must preserve unrelated profile data");

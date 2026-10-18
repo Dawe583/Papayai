@@ -204,7 +204,8 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
       email: client.email,
       phone: client.phone,
       website: client.web,
-      city: client.city
+      city: client.city,
+      tags: client.tags.join(", ")
     });
     setEditError("");
     setEditOpen(true);
@@ -219,7 +220,8 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
       mail: editDraft.email,
       tel: editDraft.phone,
       web: editDraft.website,
-      mesto: editDraft.city
+      mesto: editDraft.city,
+      stitky: editDraft.tags.split(",")
     });
     if (!saved) {
       setEditError("The client profile was not saved. Check the values and try again.");
@@ -381,6 +383,13 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
             <TextField fullWidth label="City" value={editDraft?.city || ""}
               onChange={event => setEditDraft(draft => ({ ...draft, city: event.target.value }))}
               inputProps={{ maxLength: 80 }} />
+            <TextField
+              fullWidth
+              label="Tags (comma separated)"
+              value={editDraft?.tags || ""}
+              onChange={event => setEditDraft(draft => ({ ...draft, tags: event.target.value }))}
+              helperText="Separate tags with commas. Leave empty to clear all tags."
+            />
             {editError && <VuiTypography variant="caption" color="error" role="alert">{editError}</VuiTypography>}
           </DialogContent>
           <DialogActions sx={{ p: 2 }}>
