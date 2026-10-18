@@ -57,6 +57,35 @@ function clientStatus(client) {
   return "Client";
 }
 
+function contactAction(label, value) {
+  const text = typeof value === "string" ? value.trim() : "";
+  if (!text) return null;
+  if ((label === "Email" || label === "Primary contact") && /^[^\s@/?#]+@[^\s@/?#]+\.[^\s@/?#]+$/.test(text)) {
+    return { href: `mailto:${encodeURIComponent(text).replace(/%40/gi, "@")}`, label: `Email ${text}` };
+  }
+  if (label === "Phone") {
+    const number = text.replace(/[^\d+]/g, "");
+    if (/^\+?\d{3,15}$/.test(number)) return { href: `tel:${number}`, label: `Call ${text}` };
+  }
+  if (label === "Website") {
+    try {
+      const url = new URL(text);
+      if (url.protocol === "http:" || url.protocol === "https:") {
+        return { href: url.href, label: `Visit ${text}` };
+      }
+    } catch {}
+  }
+  return null;
+}
+
+function ContactValue({ label, value }) {
+  const action = contactAction(label, value);
+  return action
+    ? <VuiTypography component="a" href={action.href} variant="body2" color="white" aria-label={action.label}
+      sx={{ minHeight: 44, display: "inline-flex", alignItems: "center", overflowWrap: "anywhere", textAlign: "right", textDecoration: "underline", textUnderlineOffset: "0.18em" }}>{value}</VuiTypography>
+    : <VuiTypography variant="body2" color="white" sx={{ overflowWrap: "anywhere", textAlign: "right" }}>{value}</VuiTypography>;
+}
+
 function matchesStatus(client, filter) {
   if (filter === "lead") return client.state === "lead";
   if (filter === "lost") return client.state === "ztraceny" || client.state === "lost";
@@ -253,9 +282,9 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
             <DetailSection title="Contact details">
               {fields.length
                 ? fields.map(([label, value]) => (
-                  <VuiBox key={label} display="flex" justifyContent="space-between" gap={2} mb={1}>
+                  <VuiBox key={label} display="flex" justifyContent="space-between" alignItems="center" gap={2} mb={1}>
                     <VuiTypography variant="caption" color="text">{label}</VuiTypography>
-                    <VuiTypography variant="body2" color="white" sx={{ overflowWrap: "anywhere", textAlign: "right" }}>{value}</VuiTypography>
+                    <ContactValue label={label} value={value} />
                   </VuiBox>
                 ))
                 : <VuiTypography variant="body2" color="text">No contact details saved.</VuiTypography>}

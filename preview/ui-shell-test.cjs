@@ -771,6 +771,17 @@ ${build.stderr}`);
   assert.equal(await orchardDetail.getAttribute("data-client-detail-id"), "vision-directory-orchard");
   assert.equal(await orchardDetail.getByRole("heading", { name: "Orchard Studio" }).count(), 1);
   assert.equal(await orchardDetail.getByText("hello@orchard.test").isVisible(), true);
+  assert.equal(await orchardDetail.getByRole("link", { name: "Email billing@orchard.test" }).getAttribute("href"), "mailto:billing@orchard.test",
+    "a valid client email must open the user's mail app");
+  assert.equal(await orchardDetail.getByRole("link", { name: "Call +420 111 222" }).getAttribute("href"), "tel:+420111222",
+    "a client phone number must be directly callable");
+  assert.equal(await orchardDetail.getByRole("link", { name: "Visit https://orchard.example" }).getAttribute("href"), "https://orchard.example/",
+    "a saved client website must remain directly reachable");
+  for (const name of ["Email billing@orchard.test", "Call +420 111 222", "Visit https://orchard.example"]) {
+    const contactLink = orchardDetail.getByRole("link", { name });
+    assert.ok(await contactLink.evaluate(link => link.getBoundingClientRect().height >= 44),
+      `${name} must keep a 44px touch target`);
+  }
   const contactSection = orchardDetail.getByRole("region", { name: "Contact details", exact: true });
   const detailSurface = await contactSection.evaluate(section => {
     const style = getComputedStyle(section);
