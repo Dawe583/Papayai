@@ -838,16 +838,23 @@ test("Cash and Runway text stay legible in both system schemes", async () => {
       const runway = page.getByRole("region", { name: "Runway workspace" });
       await runway.waitFor({ timeout: 5000 });
       const runwayFigures = runway.getByRole("region", { name: "Runway figures" });
-      if (colorScheme === "light") {
-        const [figureHeading, figureLabel, figureValue] = await Promise.all([
-          runwayFigures.getByRole("heading").evaluate(element => getComputedStyle(element).color),
-          runwayFigures.locator("dt").first().evaluate(element => getComputedStyle(element).color),
-          runwayFigures.locator("dd").first().evaluate(element => getComputedStyle(element).color)
-        ]);
-        measure(colorScheme, "Runway financial position heading on body canvas", figureHeading, solidCanvas);
-        measure(colorScheme, "Runway figure label on body canvas", figureLabel, solidCanvas);
-        measure(colorScheme, "Runway figure value on body canvas", figureValue, solidCanvas);
-      }
+      const [figureHeadingElement, figureLabelElement, figureValueElement] = await Promise.all([
+        runwayFigures.getByRole("heading").first(),
+        runwayFigures.locator("dt").first(),
+        runwayFigures.locator("dd").first()
+      ]);
+      const figureCanvas = colorScheme === "dark"
+        ? await sampleBodyCanvasAt(figureHeadingElement)
+        : solidCanvas;
+      const [figureHeading, figureLabel, figureValue] = await Promise.all([
+        figureHeadingElement.evaluate(element => getComputedStyle(element).color),
+        figureLabelElement.evaluate(element => getComputedStyle(element).color),
+        figureValueElement.evaluate(element => getComputedStyle(element).color)
+      ]);
+      assertRgb(figureCanvas, "Runway financial position canvas");
+      measure(colorScheme, "Runway financial position heading on body canvas", figureHeading, figureCanvas);
+      measure(colorScheme, "Runway figure label on body canvas", figureLabel, figureCanvas);
+      measure(colorScheme, "Runway figure value on body canvas", figureValue, figureCanvas);
       const startingBalance = runway.getByRole("region", { name: "Starting balance", exact: true });
       const balanceField = startingBalance.getByRole("textbox", { name: "Current account balance (CZK)" });
       const balanceLabel = startingBalance.locator("label").filter({ hasText: "Current account balance (CZK)" });

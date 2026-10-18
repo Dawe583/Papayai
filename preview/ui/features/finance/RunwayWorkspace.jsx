@@ -4,7 +4,7 @@ import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
 import ScenariosWorkspace from "./ScenariosWorkspace";
 import { visionColors } from "../../theme.js";
-
+const isLightTheme = theme => theme.palette.dark.body !== visionColors.body;
 function Panel({ title, children }) {
   return (
     <VuiBox component="section" aria-label={title} variant="gradient" bgColor="dark" borderRadius="lg" boxShadow="md" p={{ xs: 2, sm: 3 }} minWidth={0}>
@@ -28,7 +28,7 @@ function RunwayFigures({ model }) {
       aria-label="Runway figures"
       sx={{ py: 1, borderTop: `1px solid ${visionColors.brand}`, borderBottom: "1px solid rgba(255,255,255,0.12)" }}
     >
-      <VuiTypography component="h2" variant="button" fontWeight="bold" display="block" mb={1.5} sx={{ color: theme => theme.palette.mode === "light" ? visionColors.dark : visionColors.white }}>
+      <VuiTypography component="h2" variant="button" fontWeight="bold" display="block" mb={1.5} sx={{ color: theme => isLightTheme(theme) ? visionColors.dark : visionColors.white }}>
         Financial position
       </VuiTypography>
       <VuiBox
@@ -42,10 +42,10 @@ function RunwayFigures({ model }) {
       >
         {rows.map(row => (
           <VuiBox key={row.label} component="div" sx={{ minWidth: 0, pl: 1.5, borderLeft: "1px solid rgba(255,255,255,0.14)" }}>
-            <VuiTypography component="dt" variant="caption" display="block" sx={{ color: theme => theme.palette.mode === "light" ? visionColors.dark : visionColors.text }}>
+            <VuiTypography component="dt" variant="caption" display="block" sx={{ color: theme => isLightTheme(theme) ? visionColors.dark : visionColors.text }}>
               {row.label}
             </VuiTypography>
-            <VuiTypography component="dd" variant="h6" fontWeight="bold" sx={{ color: theme => theme.palette.mode === "light" ? visionColors.dark : visionColors.white, m: 0, overflowWrap: "anywhere" }}>
+            <VuiTypography component="dd" variant="h6" fontWeight="bold" sx={{ color: theme => isLightTheme(theme) ? visionColors.dark : visionColors.white, m: 0, overflowWrap: "anywhere" }}>
               {row.value}
             </VuiTypography>
           </VuiBox>
