@@ -353,10 +353,129 @@ function OutcomeSummary({ summary }) {
   );
 }
 
-function FollowupTable({ rows, summary, onScheduleFollowup, onRecordOutcome }) {
+function TemplateProposalForm({ clients, templates, onCreateProposal, onNavigate }) {
+  const [clientId, setClientId] = useState("");
+  const [templateId, setTemplateId] = useState("");
+  const [amountText, setAmountText] = useState("");
+  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+  const amountValue = Number(amountText);
+  const canSubmit = Boolean(clients.length && templates.length && clientId && templateId &&
+    Number.isSafeInteger(amountValue) && amountValue > 0 && !saving);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!canSubmit || typeof onCreateProposal !== "function") return;
+    setSaving(true);
+    setMessage("");
+    try {
+      const created = await onCreateProposal({ clientId, amount: amountValue, templateId });
+      setMessage(typeof created === "string" && created ? "Proposal draft created." : "The proposal draft could not be created.");
+    } catch {
+      setMessage("The proposal draft could not be created.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
-    <TableCard title="Proposal follow-ups">
+    <VuiBox component="form" role="form" aria-label="Create proposal from template" display="grid" gap={2} mb={3} onSubmit={submit}>
+      {!clients.length ? (
+        <Alert severity="info" role="status">Add a client before creating a proposal.</Alert>
+      ) : (
+        <VuiBox display="grid" gridTemplateColumns={{ xs: "1fr", md: "repeat(3, minmax(0, 1fr))" }} gap={2}>
+          <FormControl fullWidth size="small">
+            <VuiTypography component="label" htmlFor="pipeline-template-client" variant="caption" sx={theme => ({ color: secondaryText(theme) })}>Client</VuiTypography>
+            <Select
+              id="pipeline-template-client"
+              value={clientId}
+              inputProps={{ "aria-label": "Proposal client" }}
+              onChange={event => { setClientId(event.target.value); setMessage(""); }}
+              sx={theme => ({ minHeight: 44, color: primaryText(theme), "& .MuiOutlinedInput-notchedOutline": { borderColor: theme.palette.divider } })}
+            >
+              <MenuItem value="" disabled>Select a client</MenuItem>
+              {clients.map(client => <MenuItem key={client.id} value={client.id}>{client.name}</MenuItem>)}
+            </Select>
+          </FormControl>
+          <FormControl fullWidth size="small">
+            <VuiTypography component="label" htmlFor="pipeline-template-kind" variant="caption" sx={theme => ({ color: secondaryText(theme) })}>Template</VuiTypography>
+            <Select
+              id="pipeline-template-kind"
+              value={templateId}
+              inputProps={{ "aria-label": "Proposal template" }}
+              onChange={event => { setTemplateId(event.target.value); setMessage(""); }}
+              sx={theme => ({ minHeight: 44, color: primaryText(theme), "& .MuiOutlinedInput-notchedOutline": { borderColor: theme.palette.divider } })}
+            >
+              <MenuItem value="" disabled>Select a template</MenuItem>
+              {templates.map(template => <MenuItem key={template.id} value={template.id}>{template.name}</MenuItem>)}
+            </Select>
+          </FormControl>
+          <VuiBox display="grid" gap={0.5}>
+            <VuiTypography component="label" htmlFor="pipeline-template-amount" variant="caption" sx={theme => ({ color: secondaryText(theme) })}>Amount (CZK)</VuiTypography>
+            <VuiBox
+              component="input"
+              id="pipeline-template-amount"
+              type="number"
+              min="1"
+              step="1"
+              inputMode="numeric"
+              aria-label="Proposal amount"
+              value={amountText}
+              onChange={event => { setAmountText(event.target.value); setMessage(""); }}
+              sx={theme => ({
+                minHeight: 44,
+                px: 1,
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: 1,
+                color: primaryText(theme),
+                backgroundColor: isLightTheme(theme) ? theme.palette.grey[100] : "rgba(255,255,255,0.08)",
+                WebkitTextFillColor: primaryText(theme),
+                font: "inherit"
+              })}
+            />
+          </VuiBox>
+          <VuiBox gridColumn={{ md: "1 / -1" }} display="flex" alignItems="center" gap={1} flexWrap="wrap">
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={!canSubmit}
+              sx={theme => ({ minHeight: 44, backgroundColor: actionColor(theme), "&:hover": { backgroundColor: actionColor(theme) } })}
+            >
+              {saving ? "Creating..." : "Create draft from template"}
+            </Button>
+            {message === "Proposal draft created." && (
+              <Button type="button" variant="text" onClick={() => onNavigate?.("Proposals")} sx={theme => ({ minHeight: 44, color: actionColor(theme) })}>
+                Open proposals
+              </Button>
+            )}
+            {message && <Alert severity={message === "Proposal draft created." ? "success" : "error"} role={message === "Proposal draft created." ? "status" : "alert"}>{message}</Alert>}
+          </VuiBox>
+        </VuiBox>
+      )}
+    </VuiBox>
+  );
+}
+
+function FollowupTable({ rows, summary, clients, templates, onScheduleFollowup, onRecordOutcome, onCreateProposal, onNavigate }) {
+  const [templateFormOpen, setTemplateFormOpen] = useState(false);
+  return (
+    <TableCard
+      title="Proposal follow-ups"
+      action={(
+        <Button
+          type="button"
+          variant="outlined"
+          aria-label="Create from template"
+          onClick={() => setTemplateFormOpen(value => !value)}
+          sx={theme => ({ minHeight: 44, color: actionColor(theme), borderColor: actionColor(theme) })}
+        >
+          {templateFormOpen ? "Close template form" : "Create from template"}
+        </Button>
+      )}
+    >
       <OutcomeSummary summary={summary} />
+      {templateFormOpen && <TemplateProposalForm clients={clients} templates={templates} onCreateProposal={onCreateProposal} onNavigate={onNavigate} />}
       {rows.length ? (
         <TableContainer component={VuiBox} role="region" aria-label="Proposal follow-ups" tabIndex={0} sx={{ overflowX: "auto" }}>
           <Table aria-label="Proposal follow-ups" size="small" sx={{ minWidth: { xs: 1080, md: 0 } }}>
@@ -381,7 +500,7 @@ function FollowupTable({ rows, summary, onScheduleFollowup, onRecordOutcome }) {
   );
 }
 
-export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavigate, onScheduleFollowup, onRecordOutcome }) {
+export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavigate, onScheduleFollowup, onRecordOutcome, onCreateProposal }) {
   const [scope, setScope] = useState("all");
   if (model?.state !== "ready") {
     return <Alert severity={model?.state === "error" ? "error" : "info"} role="status">{model?.message || "Pipeline data is unavailable."}</Alert>;
@@ -437,7 +556,16 @@ export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavig
           <StagesTable columns={columns} />
         </TableContainer>
       </TableCard>
-      <FollowupTable rows={followups} summary={model.outcomes} onScheduleFollowup={onScheduleFollowup} onRecordOutcome={onRecordOutcome} />
+      <FollowupTable
+        rows={followups}
+        summary={model.outcomes}
+        clients={Array.isArray(model.clients) ? model.clients : []}
+        templates={Array.isArray(model.proposalTemplates) ? model.proposalTemplates : []}
+        onScheduleFollowup={onScheduleFollowup}
+        onRecordOutcome={onRecordOutcome}
+        onCreateProposal={onCreateProposal}
+        onNavigate={onNavigate}
+      />
     </VuiBox>
   );
 }

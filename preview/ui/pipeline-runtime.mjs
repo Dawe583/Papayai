@@ -1,3 +1,9 @@
+export const PIPELINE_PROPOSAL_TEMPLATES = Object.freeze([
+  Object.freeze({ id: "web", name: "Website", text: "Website including launch and handover" }),
+  Object.freeze({ id: "agent", name: "Agent", text: "Agent deployment including training" }),
+  Object.freeze({ id: "audit", name: "Audit", text: "Technical audit with written report" })
+]);
+
 const PIPELINE_PHASES = Object.freeze([
   Object.freeze({ phase: 0, label: "Inquiry" }),
   Object.freeze({ phase: 1, label: "Call" }),
@@ -167,8 +173,16 @@ export function vytvorPipelineRuntime(Etalon) {
           rows: frozenRows(items)
         });
       });
+      const clients = (Array.isArray(D.db.klienti) ? D.db.klienti : [])
+        .filter(client => typeof client?.id === "string" && client.id)
+        .map(client => Object.freeze({
+          id: client.id,
+          name: String(D.jmenoKlienta(client.id) || "Unnamed client")
+        }));
       return Object.freeze({
         state: "ready",
+        clients: frozenRows(clients),
+        proposalTemplates: PIPELINE_PROPOSAL_TEMPLATES,
         outcomes: outcomeSummary(),
         followups: followupRows(),
         rows: frozenRows(rows),

@@ -1,5 +1,5 @@
 import { resolveRoute } from "./route-registry.mjs";
-import { vytvorPipelineRuntime } from "./pipeline-runtime.mjs";
+import { PIPELINE_PROPOSAL_TEMPLATES, vytvorPipelineRuntime } from "./pipeline-runtime.mjs";
 import { vytvorFinanceRuntime } from "./finance-runtime.mjs";
 
 const SEARCH_COLLECTIONS = Object.freeze([
@@ -690,6 +690,10 @@ export function vytvorRuntime(Etalon) {
 
   function vytvorNabidku(fields) {
     const D = Etalon.data;
+    const template = fields?.templateId === undefined
+      ? null
+      : PIPELINE_PROPOSAL_TEMPLATES.find(item => item.id === fields.templateId);
+    if (fields?.templateId !== undefined && !template) return null;
     if (!Etalon.ucet.mam() || !fields || typeof fields !== "object" || Array.isArray(fields) ||
         typeof fields.clientId !== "string" || !fields.clientId ||
         !Number.isSafeInteger(fields.amount) || fields.amount <= 0 ||
@@ -707,7 +711,8 @@ export function vytvorRuntime(Etalon) {
         odeslano: "",
         odpoved: null,
         duvod: "",
-        polozky: [],
+        polozky: template ? [{ text: template.text, castka: fields.amount }] : [],
+        ...(template ? { sablona: template.id, followup: "" } : {}),
         kdo: D.ja()
       });
       return id;

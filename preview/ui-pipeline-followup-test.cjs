@@ -20,7 +20,7 @@ function createPipelineFixture(signedIn = true) {
   };
   const followupCalls = [];
   const data = {
-    db: { zakazky: [], nabidky: [proposal] },
+    db: { zakazky: [], nabidky: [proposal], klienti: [{ id: "client-1", jmeno: "Orchard Studio" }] },
     DEN: 86400000,
     dnes: () => new Date("2026-10-14T00:00:00.000Z"),
     den: value => value instanceof Date ? value.toISOString().slice(0, 10) : String(value),
@@ -50,6 +50,12 @@ const model = {
   state: "ready",
   rows: [],
   columns: [],
+  clients: [{ id: "client-1", name: "Orchard Studio" }],
+  proposalTemplates: [
+    { id: "web", name: "Website", text: "Website including launch and handover" },
+    { id: "agent", name: "Agent", text: "Agent deployment including training" },
+    { id: "audit", name: "Audit", text: "Technical audit with written report" }
+  ],
   metrics: { openCount: 0, remainingAmount: 0, weightedAmount: 0 },
   followups: [{
     id: "proposal-1",
@@ -70,6 +76,8 @@ const model = {
 const rootNode = createRoot(document.getElementById("root"));
 window.__followupCalls = [];
 window.__outcomeCalls = [];
+window.__proposalCalls = [];
+window.__navigationCalls = [];
 window.__renderPipeline = (nextModel = model) => rootNode.render(
   <ThemeProvider theme={visionTheme(window.__testThemeMode)}>
     <VisionUIControllerProvider>
@@ -83,6 +91,11 @@ window.__renderPipeline = (nextModel = model) => rootNode.render(
           window.__outcomeCalls.push([id, won, reason]);
           return won || Boolean(reason.trim());
         }}
+        onCreateProposal={fields => {
+          window.__proposalCalls.push(fields);
+          return "proposal-created";
+        }}
+        onNavigate={route => window.__navigationCalls.push(route)}
       />
     </VisionUIControllerProvider>
   </ThemeProvider>
@@ -231,6 +244,17 @@ test("Pipeline runtime aggregates recorded proposal outcomes and ranks loss reas
     topReasons: empty.topReasons
   }, { wonCount: 0, wonAmount: 0, lostCount: 0, lostAmount: 0, topReasons: [] });
 });
+test("Pipeline projects real clients and canonical proposal templates", async () => {
+  const { vytvorPipelineRuntime } = await import("./ui/pipeline-runtime.mjs");
+  const model = vytvorPipelineRuntime(createPipelineFixture().Etalon).ctiPipeline();
+  assert.deepEqual(model.clients, [{ id: "client-1", name: "Orchard Studio" }]);
+  assert.deepEqual(model.proposalTemplates, [
+    { id: "web", name: "Website", text: "Website including launch and handover" },
+    { id: "agent", name: "Agent", text: "Agent deployment including training" },
+    { id: "audit", name: "Audit", text: "Technical audit with written report" }
+  ]);
+});
+
 
 test("Pipeline displays outcome totals and the common loss reasons", async t => {
   const { page } = await renderHarness(t);
@@ -263,6 +287,50 @@ test("Pipeline outcome controls require a rejection reason and expose both decis
     ["proposal-1", true, ""]
   ]);
 });
+test("Pipeline creates a client-linked proposal draft from a template", async t => {
+  const { page } = await renderHarness(t);
+  const createButton = page.getByRole("button", { name: "Create from template", exact: true });
+  assert.equal(await createButton.count(), 1);
+  await createButton.click();
+  const form = page.getByRole("form", { name: "Create proposal from template" });
+  await page.setViewportSize({ width: 320, height: 800 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
+    "the template form must not widen the phone page");
+  await form.getByRole("combobox", { name: "Proposal client" }).click();
+  await page.getByRole("option", { name: "Orchard Studio", exact: true }).click();
+  await form.getByRole("combobox", { name: "Proposal template" }).click();
+  await page.getByRole("option", { name: "Website", exact: true }).click();
+  await form.getByLabel("Proposal amount").fill("1.5");
+  assert.equal(await form.getByRole("button", { name: "Create draft from template", exact: true }).isDisabled(), true,
+    "fractional amounts must not reach the proposal writer");
+  await form.getByLabel("Proposal amount").fill("5000");
+  await form.getByRole("button", { name: "Create draft from template", exact: true }).click();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  assert.deepEqual(await page.evaluate(() => window.__proposalCalls), [
+    { clientId: "client-1", amount: 5000, templateId: "web" }
+  ]);
+  await form.getByRole("status").getByText("Proposal draft created.", { exact: true }).waitFor();
+  await form.getByRole("button", { name: "Open proposals", exact: true }).click();
+  assert.deepEqual(await page.evaluate(() => window.__navigationCalls), ["Proposals"]);
+});
+test("Pipeline template form refuses to create a draft without a client", async t => {
+  const { page } = await renderHarness(t);
+  await page.evaluate(() => window.__renderPipeline({
+    state: "ready",
+    rows: [],
+    columns: [],
+    clients: [],
+    proposalTemplates: [],
+    metrics: { openCount: 0, remainingAmount: 0, weightedAmount: 0 },
+    followups: []
+  }));
+  await page.getByRole("button", { name: "Create from template", exact: true }).click();
+  const form = page.getByRole("form", { name: "Create proposal from template" });
+  await form.getByRole("status").getByText("Add a client before creating a proposal.", { exact: true }).waitFor();
+  assert.equal(await form.getByRole("button", { name: "Create draft from template" }).count(), 0);
+  assert.deepEqual(await page.evaluate(() => window.__proposalCalls), []);
+});
+
 
 test("Pipeline follow-up table saves an explicit date and remains usable on a phone", async t => {
   const { page, pageErrors } = await renderHarness(t);

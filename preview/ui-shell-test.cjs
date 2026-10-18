@@ -1426,7 +1426,20 @@ ${build.stderr}`);
   await moveFixtureJob.click();
   await signedInPage.getByRole("option", { name: "Call", exact: true }).click();
   await signedInPage.waitForFunction(() => window.Etalon.data.zakazka("vision-fixture-job")?.faze === 1);
-  await pipelineWorkspace.getByRole("button", { name: "Open proposals" }).click();
+  await pipelineWorkspace.getByRole("button", { name: "Create from template", exact: true }).click();
+  const proposalTemplateForm = signedInPage.getByRole("form", { name: "Create proposal from template" });
+  await proposalTemplateForm.getByRole("combobox", { name: "Proposal client" }).click();
+  await signedInPage.getByRole("option", { name: "Orchard Studio", exact: true }).click();
+  await proposalTemplateForm.getByRole("combobox", { name: "Proposal template" }).click();
+  await signedInPage.getByRole("option", { name: "Website", exact: true }).click();
+  await proposalTemplateForm.getByLabel("Proposal amount").fill("9000");
+  await proposalTemplateForm.getByRole("button", { name: "Create draft from template", exact: true }).click();
+  await signedInPage.waitForFunction(() => window.Etalon.data.db.nabidky.some(proposal =>
+    proposal.klient === "vision-directory-orchard" && proposal.sablona === "web" && proposal.cena === 9000 &&
+    proposal.polozky?.some(item => item.text === "Website including launch and handover" && item.castka === 9000) &&
+    proposal.kdo === window.Etalon.data.ja()
+  ));
+  await proposalTemplateForm.getByRole("button", { name: "Open proposals", exact: true }).click();
   const pipelineProposals = signedInPage.getByRole("region", { name: "Proposals workspace" });
   await pipelineProposals.waitFor();
   assert.equal(await pipelineProposals.getByRole("heading", { name: "Proposal desk" }).count(), 1,

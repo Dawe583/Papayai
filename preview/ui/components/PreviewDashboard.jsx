@@ -570,6 +570,7 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
                       onNavigate={onNavigate}
                       onScheduleFollowup={onSchedulePipelineFollowup}
                       onRecordOutcome={onRecordPipelineOutcome}
+                      onCreateProposal={onCreateProposal}
                     />
                   : <MessagePanel title="Pipeline data unavailable">The existing sales phase, invoice, and conversion APIs are not available.</MessagePanel>
           : clientPage

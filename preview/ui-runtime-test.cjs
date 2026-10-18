@@ -818,6 +818,23 @@ test("runtime projects Proposals with legacy metrics and guarded canonical write
   assert.deepEqual({ client: created.klient, job: created.zakazka, price: created.cena, status: created.stav, sent: created.odeslano, response: created.odpoved, reason: created.duvod, items: created.polozky, owner: created.kdo }, {
     client: "client-1", job: null, price: 12345, status: "rozepsaná", sent: "", response: null, reason: "", items: [], owner: "owner-1"
   });
+  const templatedId = runtime.vytvorNabidku({ clientId: "client-1", amount: 5000, templateId: "web" });
+  const templated = proposals.find(proposal => proposal.id === templatedId);
+  assert.deepEqual({
+    client: templated.klient,
+    price: templated.cena,
+    status: templated.stav,
+    items: templated.polozky,
+    template: templated.sablona,
+    followup: templated.followup
+  }, {
+    client: "client-1",
+    price: 5000,
+    status: "rozepsaná",
+    items: [{ text: "Website including launch and handover", castka: 5000 }],
+    template: "web",
+    followup: ""
+  });
   assert.equal(runtime.nastavStavNabidky("proposal-draft", "sent"), true);
   assert.equal(proposals.find(proposal => proposal.id === "proposal-draft").odeslano, date(0));
   assert.equal(runtime.nastavStavNabidky("proposal-sent-today", "sent"), true,
@@ -846,6 +863,7 @@ test("runtime projects Proposals with legacy metrics and guarded canonical write
   assert.equal(runtime.vytvorNabidku({ clientId: "missing", amount: 1000 }), null);
   assert.equal(runtime.vytvorNabidku({ clientId: "client-1", amount: 0 }), null);
   assert.equal(runtime.vytvorNabidku({ clientId: "client-1", amount: 1.5 }), null);
+  assert.equal(runtime.vytvorNabidku({ clientId: "client-1", amount: 1000, templateId: "unknown" }), null);
   assert.equal(runtime.nastavStavNabidky("proposal-accepted", "sent"), false);
   assert.equal(runtime.nastavStavNabidky("missing", "sent"), false);
   assert.equal(runtime.odmitniNabidku("proposal-accepted", "reason"), false);
@@ -854,6 +872,7 @@ test("runtime projects Proposals with legacy metrics and guarded canonical write
   const signedOut = vytvorRuntime({ ...Etalon, ucet: { ...account, mam: () => false } });
   const writesBeforeSignedOut = writes;
   assert.equal(signedOut.vytvorNabidku({ clientId: "client-1", amount: 1000 }), null);
+  assert.equal(signedOut.vytvorNabidku({ clientId: "client-1", amount: 1000, templateId: "web" }), null);
   assert.equal(signedOut.nastavStavNabidky("proposal-silent", "accepted"), false);
   assert.equal(signedOut.odmitniNabidku("proposal-silent", "reason"), false);
   assert.equal(writes, writesBeforeSignedOut, "signed-out proposal actions must not reach D.zmen");
