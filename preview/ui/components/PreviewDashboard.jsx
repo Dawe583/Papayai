@@ -26,6 +26,7 @@ import { visionColors } from "../theme.js";
 import MiniStatisticsCard from "./MiniStatisticsCard";
 import { IoIosRocket } from "react-icons/io";
 import { IoBuild, IoDocumentText, IoWallet } from "react-icons/io5";
+import VisionIncomeChart from "./VisionIncomeChart";
 
 function Panel({ title, children, minHeight = 220 }) {
   return (
@@ -301,6 +302,7 @@ function Overview({ overview, board, onNavigate }) {
             <VuiTypography variant="caption" color="text" display="block" mb={1}>
               Six-month total: {overview.incomeTotalText} CZK
             </VuiTypography>
+            <VisionIncomeChart rows={overview.income} />
             <AmountRows rows={overview.income} valueKey="amount" valueTextKey="amountText" emptyText="No paid invoices in these months." hideZero />
             <Button type="button" variant="text" onClick={() => navigate("kasa")} sx={{ minHeight: 44, mt: 1 }}>
               Open cash

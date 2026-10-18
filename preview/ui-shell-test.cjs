@@ -1256,6 +1256,10 @@ ${build.stderr}`);
   assert.equal(await signedInHome.getByRole("region", { name: "Overview command center" }).getAttribute("data-overview-layout"), "vision-dashboard",
     "Home must use the pinned Vision UI dashboard composition");
   const incomeSection = signedInHome.getByRole("region", { name: "Paid income by month", exact: true });
+  const incomeChart = incomeSection.getByRole("img", { name: "Paid income by month chart" });
+  await incomeChart.waitFor();
+  assert.equal(await incomeChart.locator(".apexcharts-svg").count(), 1,
+    "the pinned Dashboard income composition must render its live series as a chart");
   const incomeSurface = await incomeSection.evaluate(element => {
     const style = getComputedStyle(element);
     return { shadow: style.boxShadow, image: style.backgroundImage };
