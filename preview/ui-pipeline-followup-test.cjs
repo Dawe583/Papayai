@@ -58,7 +58,14 @@ const model = {
     dueDate: "2026-10-20",
     status: "Upcoming",
     manualDate: false
-  }]
+  }],
+  outcomes: {
+    wonCount: 2,
+    wonAmount: 12000,
+    lostCount: 4,
+    lostAmount: 29500,
+    topReasons: [{ reason: "Budget", count: 2 }, { reason: "Pricing", count: 1 }, { reason: "no reason", count: 1 }]
+  },
 };
 const rootNode = createRoot(document.getElementById("root"));
 window.__followupCalls = [];
@@ -184,6 +191,61 @@ test("Pipeline records proposal outcomes through the canonical data writer", asy
   alreadyAnswered.proposal.odpoved = "2026-10-13";
   assert.equal(vytvorPipelineRuntime(alreadyAnswered.Etalon).recordOutcome("proposal-1", true, ""), false);
   assert.equal(alreadyAnswered.proposal.stav, "odeslaná");
+});
+test("Pipeline runtime aggregates recorded proposal outcomes and ranks loss reasons", async () => {
+  const { vytvorPipelineRuntime } = await import("./ui/pipeline-runtime.mjs");
+  const fixture = createPipelineFixture();
+  fixture.Etalon.data.db.nabidky.push(
+    { ...fixture.proposal, id: "won-one", stav: "přijatá", cena: 8000 },
+    { ...fixture.proposal, id: "won-two", stav: "přijatá", cena: "4000" },
+    { ...fixture.proposal, id: "lost-one", stav: "odmítnutá", cena: 16000, duvod: "Budget" },
+    { ...fixture.proposal, id: "lost-two", stav: "odmítnutá", cena: 6000, duvod: "Pricing" },
+    { ...fixture.proposal, id: "lost-three", stav: "odmítnutá", cena: 7000, duvod: "Budget" },
+    { ...fixture.proposal, id: "lost-four", stav: "odmítnutá", cena: 500, duvod: "" },
+    { ...fixture.proposal, id: "lost-five", stav: "odmítnutá", cena: 100, duvod: "Timeline" },
+    { ...fixture.proposal, id: "lost-six", stav: "odmítnutá", cena: 100, duvod: "Scope" },
+    { ...fixture.proposal, id: "lost-seven", stav: "odmítnutá", cena: 100, duvod: "Communication" }
+  );
+  const summary = vytvorPipelineRuntime(fixture.Etalon).ctiPipeline().outcomes;
+  assert.deepEqual({
+    wonCount: summary.wonCount,
+    wonAmount: summary.wonAmount,
+    lostCount: summary.lostCount,
+    lostAmount: summary.lostAmount
+  }, { wonCount: 2, wonAmount: 12000, lostCount: 7, lostAmount: 29800 });
+  assert.deepEqual(summary.topReasons, [
+    { reason: "Budget", count: 2 },
+    { reason: "Pricing", count: 1 },
+    { reason: "no reason", count: 1 },
+    { reason: "Timeline", count: 1 },
+    { reason: "Scope", count: 1 }
+  ]);
+  assert.equal(Object.isFrozen(summary.topReasons), true);
+
+  const empty = vytvorPipelineRuntime(createPipelineFixture().Etalon).ctiPipeline().outcomes;
+  assert.deepEqual({
+    wonCount: empty.wonCount,
+    wonAmount: empty.wonAmount,
+    lostCount: empty.lostCount,
+    lostAmount: empty.lostAmount,
+    topReasons: empty.topReasons
+  }, { wonCount: 0, wonAmount: 0, lostCount: 0, lostAmount: 0, topReasons: [] });
+});
+
+test("Pipeline displays outcome totals and the common loss reasons", async t => {
+  const { page } = await renderHarness(t);
+  const summary = page.getByRole("region", { name: "Proposal outcomes summary" });
+  assert.equal(await summary.count(), 1);
+  assert.equal(await summary.getByRole("heading", { name: "Proposal outcomes", exact: true }).count(), 1);
+  assert.equal(await summary.getByText("2 proposals · 12,000 CZK", { exact: true }).count(), 1);
+  assert.equal(await summary.getByText("4 proposals · 29,500 CZK", { exact: true }).count(), 1);
+  assert.equal(await summary.getByText("Budget · 2", { exact: true }).count(), 1);
+
+  await page.evaluate(() => window.__renderPipeline({
+    state: "ready", rows: [], columns: [], metrics: { openCount: 0, remainingAmount: 0, weightedAmount: 0 },
+    outcomes: { wonCount: 0, wonAmount: 0, lostCount: 0, lostAmount: 0, topReasons: [] }, followups: []
+  }));
+  assert.equal(await page.getByText("No outcomes recorded yet.", { exact: true }).count(), 1);
 });
 
 test("Pipeline outcome controls require a rejection reason and expose both decisions", async t => {

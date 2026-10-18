@@ -307,9 +307,56 @@ function FollowupRow({ row, onScheduleFollowup, onRecordOutcome }) {
   );
 }
 
-function FollowupTable({ rows, onScheduleFollowup, onRecordOutcome }) {
+function OutcomeSummary({ summary }) {
+  const wonCount = summary?.wonCount || 0;
+  const lostCount = summary?.lostCount || 0;
+  const reasons = Array.isArray(summary?.topReasons) ? summary.topReasons : [];
+  const measures = [
+    { label: "Won", count: wonCount, value: amount(summary?.wonAmount) },
+    { label: "Lost", count: lostCount, value: amount(summary?.lostAmount) }
+  ];
+
+  return (
+    <VuiBox component="section" aria-label="Proposal outcomes summary" mb={2} pb={2} sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
+      <VuiTypography component="h3" variant="button" mb={1} sx={theme => ({ color: primaryText(theme) })}>
+        Proposal outcomes
+      </VuiTypography>
+      {wonCount || lostCount ? (
+        <VuiBox display="grid" gridTemplateColumns={{ xs: "repeat(2, minmax(0, 1fr))", md: "repeat(3, minmax(0, 1fr))" }} gap={2}>
+          {measures.map(measure => (
+            <VuiBox key={measure.label}>
+              <VuiTypography component="span" variant="caption" display="block" sx={theme => ({ color: secondaryText(theme) })}>
+                {measure.label}
+              </VuiTypography>
+              <VuiTypography variant="button" sx={theme => ({ color: primaryText(theme), fontVariantNumeric: "tabular-nums" })}>
+                {measure.count} {measure.count === 1 ? "proposal" : "proposals"} · {measure.value}
+              </VuiTypography>
+            </VuiBox>
+          ))}
+          <VuiBox>
+            <VuiTypography component="span" variant="caption" display="block" sx={theme => ({ color: secondaryText(theme) })}>
+              Common loss reasons
+            </VuiTypography>
+            {reasons.length ? reasons.map(item => (
+              <VuiTypography key={item.reason} variant="caption" display="block" sx={theme => ({ color: primaryText(theme) })}>
+                {item.reason} · {item.count}
+              </VuiTypography>
+            )) : (
+              <VuiTypography variant="caption" sx={theme => ({ color: secondaryText(theme) })}>No rejection reasons recorded.</VuiTypography>
+            )}
+          </VuiBox>
+        </VuiBox>
+      ) : (
+        <VuiTypography variant="body2" sx={theme => ({ color: secondaryText(theme) })}>No outcomes recorded yet.</VuiTypography>
+      )}
+    </VuiBox>
+  );
+}
+
+function FollowupTable({ rows, summary, onScheduleFollowup, onRecordOutcome }) {
   return (
     <TableCard title="Proposal follow-ups">
+      <OutcomeSummary summary={summary} />
       {rows.length ? (
         <TableContainer component={VuiBox} role="region" aria-label="Proposal follow-ups" tabIndex={0} sx={{ overflowX: "auto" }}>
           <Table aria-label="Proposal follow-ups" size="small" sx={{ minWidth: { xs: 1080, md: 0 } }}>
@@ -390,7 +437,7 @@ export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavig
           <StagesTable columns={columns} />
         </TableContainer>
       </TableCard>
-      <FollowupTable rows={followups} onScheduleFollowup={onScheduleFollowup} onRecordOutcome={onRecordOutcome} />
+      <FollowupTable rows={followups} summary={model.outcomes} onScheduleFollowup={onScheduleFollowup} onRecordOutcome={onRecordOutcome} />
     </VuiBox>
   );
 }

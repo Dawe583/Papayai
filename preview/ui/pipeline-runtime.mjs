@@ -100,6 +100,35 @@ export function vytvorPipelineRuntime(Etalon) {
     }
   }
 
+  function outcomeSummary() {
+    const proposals = Array.isArray(D?.db?.nabidky) ? D.db.nabidky : [];
+    const wins = [];
+    const losses = [];
+    const reasons = Object.create(null);
+    for (const proposal of proposals) {
+      if (!proposal) continue;
+      if (proposal.stav === "přijatá") {
+        wins.push(proposal);
+      } else if (proposal.stav === "odmítnutá") {
+        losses.push(proposal);
+        const reason = String(proposal.duvod || "no reason").trim() || "no reason";
+        reasons[reason] = (reasons[reason] || 0) + 1;
+      }
+    }
+    const total = rows => rows.reduce((sum, proposal) => sum + (Number(proposal.cena) || 0), 0);
+    const topReasons = Object.keys(reasons)
+      .map(reason => ({ reason, count: reasons[reason] }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+    return Object.freeze({
+      wonCount: wins.length,
+      wonAmount: total(wins),
+      lostCount: losses.length,
+      lostAmount: total(losses),
+      topReasons: frozenRows(topReasons)
+    });
+  }
+
   function ctiPipeline() {
     if (!signedIn()) return Object.freeze({ state: "unavailable", message: "Sign in to see your sales pipeline." });
     if (!ready()) return Object.freeze({ state: "loading", message: "Papayai is loading the sales pipeline." });
@@ -140,6 +169,7 @@ export function vytvorPipelineRuntime(Etalon) {
       });
       return Object.freeze({
         state: "ready",
+        outcomes: outcomeSummary(),
         followups: followupRows(),
         rows: frozenRows(rows),
         columns: frozenRows(columns),

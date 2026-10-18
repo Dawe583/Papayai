@@ -1396,6 +1396,9 @@ ${build.stderr}`);
   });
   assert.equal(await proposalFollowup.count(), 0,
     "recording a proposal outcome removes it from the unanswered follow-up queue");
+  const pipelineOutcomeSummary = pipelineWorkspace.getByRole("region", { name: "Proposal outcomes summary" });
+  await pipelineOutcomeSummary.getByText("1 proposal · 8,000 CZK", { exact: true }).waitFor();
+  await pipelineOutcomeSummary.getByText("Budget paused · 1", { exact: true }).waitFor();
   assert.equal(await pipelineJobsTable.getByRole("row", { name: /Fixture job/ }).count(), 1);
   assert.equal(await pipelineStagesTable.getByRole("row", { name: /Call/ }).count(), 1);
   assert.equal(await pipelineRoute.getAttribute("data-route-status"), "partial");
