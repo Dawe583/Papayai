@@ -24,6 +24,13 @@ function contrastRatio(foreground, background) {
   const dark = Math.min(relativeLuminance(foreground), relativeLuminance(background));
   return (light + 0.05) / (dark + 0.05);
 }
+function compositeRgba(foreground, background) {
+  const overlay = foreground.match(/[\d.]+/g)?.map(Number);
+  const canvas = background.match(/[\d.]+/g)?.slice(0, 3).map(Number);
+  assert.equal(overlay?.length, 4, `Expected an RGBA overlay, received ${foreground}`);
+  assert.equal(canvas?.length, 3, `Expected an RGB canvas, received ${background}`);
+  return `rgb(${overlay.slice(0, 3).map((channel, index) => Math.round(channel * overlay[3] + canvas[index] * (1 - overlay[3]))).join(", ")})`;
+}
 const fixtureScript = `window.Etalon.ucet = {
   ...window.Etalon.ucet,
   mam: () => true,
@@ -605,15 +612,33 @@ test("Runway adapts the pinned Vision Dashboard composition", async () => {
     const runway = page.getByRole("region", { name: "Runway workspace" });
     await runway.waitFor({ timeout: 5000 });
     const figures = runway.getByRole("region", { name: "Runway figures", exact: true });
-    const figureNames = await figures.locator("dt").allTextContents();
-    const figureValues = await figures.locator("dd").allTextContents();
+    const figureCards = figures.locator("[data-runway-figure]");
+    const figureNames = await figures.locator("[data-runway-figure-title]").allTextContents();
+    const figureValues = await figures.locator("[data-runway-figure-value]").allTextContents();
+    assert.equal(await figureCards.count(), 4, "Runway must use the pinned Dashboard's four KPI cards");
     assert.deepEqual(figureNames, ["Account balance", "Committed income", "Weighted pipeline", "Monthly outflow"],
-      "the Runway financial facts must read as one ledger instead of four repeated dashboard cards");
+      "Runway KPI cards must retain the four canonical finance facts");
     assert.ok(figureValues[0].includes("10,000"), `recorded balance must remain visible: ${figureValues[0]}`);
     const valueDigits = text => text.replace(/[^\d]/g, "");
+    assert.equal(await figureCards.locator("svg[aria-hidden='true'] path[d]").count(), 4,
+      "each Runway KPI card must render its vector icon instead of a missing icon font");
     assert.equal(valueDigits(figureValues[1]), "0", `committed income must preserve its real zero: ${figureValues[1]}`);
     assert.equal(valueDigits(figureValues[2]), "0", `weighted pipeline must preserve its real zero: ${figureValues[2]}`);
     assert.equal(valueDigits(figureValues[3]), "9984", `monthly outflow must remain canonical: ${figureValues[3]}`);
+    await assertSideBySide(figureCards.nth(0), figureCards.nth(1), "Runway KPI cards at 1440px");
+    await assertSideBySide(figureCards.nth(1), figureCards.nth(2), "Runway KPI cards at 1440px");
+    await assertSideBySide(figureCards.nth(2), figureCards.nth(3), "Runway KPI cards at 1440px");
+    const [firstFigureBounds, secondFigureBounds, thirdFigureBounds, fourthFigureBounds] = await Promise.all([
+      measureElementBounds(figureCards.nth(0)),
+      measureElementBounds(figureCards.nth(1)),
+      measureElementBounds(figureCards.nth(2)),
+      measureElementBounds(figureCards.nth(3))
+    ]);
+    assert.ok(
+      Math.max(firstFigureBounds.width, secondFigureBounds.width, thirdFigureBounds.width, fourthFigureBounds.width)
+        - Math.min(firstFigureBounds.width, secondFigureBounds.width, thirdFigureBounds.width, fourthFigureBounds.width) < 2,
+      `At 1440px, four Runway KPI cards must have equal width: ${JSON.stringify([firstFigureBounds, secondFigureBounds, thirdFigureBounds, fourthFigureBounds])}`
+    );
     const outlook = runway.getByRole("region", { name: "Runway outlook", exact: true });
     assert.equal(await outlook.locator("[data-runway-value]").innerText(), "2",
       "the Runway outlook must show the canonical owner's two-week projection");
@@ -712,7 +737,8 @@ test("Runway adapts the pinned Vision Dashboard composition", async () => {
     const tabletRowRatio = tabletTableBounds.width / (tabletTableBounds.width + tabletOutflowBounds.width);
     assert.ok(tabletRowRatio >= 0.63 && tabletRowRatio <= 0.71,
       `At 1024px, Runway lower row must follow the pinned Dashboard's lg 8/4 split: ${JSON.stringify({ tabletRowRatio, tabletTableBounds, tabletOutflowBounds })}`);
-    await assertSideBySide(runwayTablePanel, monthlyOutflow, "Runway lower row at 1024px");
+    await assertSideBySide(figureCards.nth(0), figureCards.nth(1), "Runway KPI cards at 1024px");
+    await assertStacked(figureCards.nth(0), figureCards.nth(2), "Runway KPI cards at 1024px");
     const [lgCashPathBounds, lgIncomeBounds] = await Promise.all([
       measureElementBounds(monthlyPath),
       measureElementBounds(incomeConfidence)
@@ -724,6 +750,8 @@ test("Runway adapts the pinned Vision Dashboard composition", async () => {
     await assertNoPageOverflow(page, "Runway at 1024px");
 
     await page.setViewportSize({ width: 768, height: 900 });
+    await assertSideBySide(figureCards.nth(0), figureCards.nth(1), "Runway KPI cards at 768px");
+    await assertStacked(figureCards.nth(0), figureCards.nth(2), "Runway KPI cards at 768px");
     const [mdTableBounds, mdOutflowBounds] = await Promise.all([
       measureElementBounds(runwayTablePanel),
       measureElementBounds(monthlyOutflow)
@@ -737,6 +765,7 @@ test("Runway adapts the pinned Vision Dashboard composition", async () => {
 
 
     await page.setViewportSize({ width: 390, height: 844 });
+    await assertStacked(figureCards.nth(0), figureCards.nth(1), "Runway KPI cards at 390px");
     await assertStacked(runwayTablePanel, monthlyOutflow, "Runway lower row at 390px");
 
     await assertStacked(monthlyPath, incomeConfidence, "Runway charts at 390px");
@@ -892,23 +921,27 @@ test("Cash and Runway text stay legible in both system schemes", async () => {
       const runway = page.getByRole("region", { name: "Runway workspace" });
       await runway.waitFor({ timeout: 5000 });
       const runwayFigures = runway.getByRole("region", { name: "Runway figures" });
-      const [figureHeadingElement, figureLabelElement, figureValueElement] = await Promise.all([
-        runwayFigures.getByRole("heading").first(),
-        runwayFigures.locator("dt").first(),
-        runwayFigures.locator("dd").first()
-      ]);
+      const figureCard = runwayFigures.locator("[data-runway-figure]").first();
+      const figureLabelElement = figureCard.locator("[data-runway-figure-title]");
+      const { figureLabel, figureValue, figureBackgroundImage } = await figureCard.evaluate(card => {
+        const style = getComputedStyle(card);
+        return {
+          figureLabel: getComputedStyle(card.querySelector("[data-runway-figure-title]")).color,
+          figureValue: getComputedStyle(card.querySelector("[data-runway-figure-value]")).color,
+          figureBackgroundImage: style.backgroundImage
+        };
+      });
       const figureCanvas = colorScheme === "dark"
-        ? await sampleBodyCanvasAt(figureHeadingElement)
+        ? await sampleBodyCanvasAt(figureLabelElement)
         : solidCanvas;
-      const [figureHeading, figureLabel, figureValue] = await Promise.all([
-        figureHeadingElement.evaluate(element => getComputedStyle(element).color),
-        figureLabelElement.evaluate(element => getComputedStyle(element).color),
-        figureValueElement.evaluate(element => getComputedStyle(element).color)
-      ]);
-      assertRgb(figureCanvas, "Runway financial position canvas");
-      measure(colorScheme, "Runway financial position heading on body canvas", figureHeading, figureCanvas);
-      measure(colorScheme, "Runway figure label on body canvas", figureLabel, figureCanvas);
-      measure(colorScheme, "Runway figure value on body canvas", figureValue, figureCanvas);
+      const figureBackgrounds = [...figureBackgroundImage.matchAll(/rgba?\(([^)]+)\)/g)]
+        .map(match => compositeRgba(`rgba(${match[1]})`, figureCanvas));
+      assert.ok(figureBackgrounds.length >= 2, `Runway KPI cards must preserve their gradient surfaces: ${figureBackgroundImage}`);
+      for (const background of figureBackgrounds) {
+        assertRgb(background, "Runway KPI card gradient stop");
+        measure(colorScheme, "Runway KPI label on card surface", figureLabel, background);
+        measure(colorScheme, "Runway KPI value on card surface", figureValue, background);
+      }
       const startingBalance = runway.getByRole("region", { name: "Starting balance", exact: true });
       const balanceField = startingBalance.getByRole("textbox", { name: "Current account balance (CZK)" });
       const balanceLabel = startingBalance.locator("label").filter({ hasText: "Current account balance (CZK)" });

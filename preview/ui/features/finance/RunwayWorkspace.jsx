@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Stack, TextField } from "@mui/material";
+import { Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Stack, TextField } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
 import ReactApexChart from "react-apexcharts";
 import ScenariosWorkspace from "./ScenariosWorkspace";
 import { visionColors } from "../../theme.js";
-const isLightTheme = theme => theme.palette.dark.body !== visionColors.body;
 function Panel({ title, children }) {
   return (
     <VuiBox component="section" aria-label={title} variant="gradient" bgColor="dark" borderRadius="lg" boxShadow="md" p={{ xs: 2, sm: 3 }} minWidth={0}>
@@ -17,41 +16,54 @@ function Panel({ title, children }) {
 
 function RunwayFigures({ model }) {
   const rows = [
-    { label: "Account balance", value: model.hasBalance && model.balanceInputText ? `${model.balanceInputText} CZK` : "Not recorded" },
-    { label: "Committed income", value: `${model.committedTotalText} CZK` },
-    { label: "Weighted pipeline", value: `${model.weightedTotalText} CZK` },
-    { label: "Monthly outflow", value: `${model.outflow.totalText} CZK` }
+    { label: "Account balance", value: model.hasBalance && model.balanceInputText ? `${model.balanceInputText} CZK` : "Not recorded", iconPath: "M21 18V6c0-1.1-.9-2-2-2H5C3.9 4 3 4.9 3 6v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-2 0H5V8h14v10zm-2-5h-3v3h3v-3z" },
+    { label: "Committed income", value: `${model.committedTotalText} CZK`, iconPath: "M19 2l-2 1.5L15 2l-2 1.5L11 2 9 3.5 7 2 5 3.5 3 2v20l2-1.5L7 22l2-1.5 2 1.5 2-1.5 2 1.5 2-1.5 2 1.5V2zm-3 14H8v-2h8v2zm0-4H8v-2h8v2zm0-4H8V6h8v2z" },
+    { label: "Weighted pipeline", value: `${model.weightedTotalText} CZK`, iconPath: "M3 17l6-6 4 4 8-8v4h2V4h-7v2h3.59L13 12.59l-4-4L1 16l2 1z" },
+    { label: "Monthly outflow", value: `${model.outflow.totalText} CZK`, iconPath: "M16 18l2 2 6-6-6-6-2 2 2.59 2.59H10a8 8 0 00-8 8v2h2v-2a6 6 0 016-6h8.59L16 18z" }
   ];
 
   return (
-    <VuiBox
-      component="section"
-      aria-label="Runway figures"
-      sx={{ py: 1, borderTop: `1px solid ${visionColors.brand}`, borderBottom: "1px solid rgba(255,255,255,0.12)" }}
-    >
-      <VuiTypography component="h2" variant="button" fontWeight="bold" display="block" mb={1.5} sx={{ color: theme => isLightTheme(theme) ? visionColors.dark : visionColors.white }}>
-        Financial position
-      </VuiTypography>
-      <VuiBox
-        component="dl"
-        sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" },
-          gap: { xs: 1.5, md: 2 },
-          m: 0
-        }}
-      >
+    <VuiBox component="section" aria-label="Runway figures" mb={3}>
+      <Grid container spacing={3}>
         {rows.map(row => (
-          <VuiBox key={row.label} component="div" sx={{ minWidth: 0, pl: 1.5, borderLeft: "1px solid rgba(255,255,255,0.14)" }}>
-            <VuiTypography component="dt" variant="caption" display="block" sx={{ color: theme => isLightTheme(theme) ? visionColors.dark : visionColors.text }}>
-              {row.label}
-            </VuiTypography>
-            <VuiTypography component="dd" variant="h6" fontWeight="bold" sx={{ color: theme => isLightTheme(theme) ? visionColors.dark : visionColors.white, m: 0, overflowWrap: "anywhere" }}>
-              {row.value}
-            </VuiTypography>
-          </VuiBox>
+          <Grid item xs={12} md={6} xl={3} key={row.label}>
+            <Card component="article" aria-label={`${row.label}: ${row.value}`} data-runway-figure={row.label} sx={{ padding: "17px", height: "100%", background: visionColors.card }}>
+              <VuiBox>
+                <Grid container alignItems="center">
+                  <Grid item xs={8}>
+                    <VuiBox lineHeight={1}>
+                      <VuiTypography component="span" data-runway-figure-title variant="caption" color="white" opacity={0.7} textTransform="capitalize" fontWeight="medium">
+                        {row.label}
+                      </VuiTypography>
+                      <VuiTypography component="span" data-runway-figure-value variant="subtitle1" fontWeight="bold" color="white" display="block">
+                        {row.value}
+                      </VuiTypography>
+                    </VuiBox>
+                  </Grid>
+                  <Grid item xs={4}>
+                    <VuiBox
+                      bgColor="#0075FF"
+                      color="white"
+                      width="3rem"
+                      height="3rem"
+                      marginLeft="auto"
+                      borderRadius="lg"
+                      display="flex"
+                      justifyContent="center"
+                      alignItems="center"
+                      shadow="md"
+                    >
+                      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+                        <path fill="currentColor" d={row.iconPath} />
+                      </svg>
+                    </VuiBox>
+                  </Grid>
+                </Grid>
+              </VuiBox>
+            </Card>
+          </Grid>
         ))}
-      </VuiBox>
+      </Grid>
     </VuiBox>
   );
 }
