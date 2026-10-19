@@ -289,6 +289,7 @@ function AppShell({ snapshot, runtime, colorMode }) {
           onLogClientActivity={runtime.zapisAktivituKlienta}
           onCreateClientContact={runtime.vytvorKontaktKlienta}
           onUpdateClientContact={runtime.ulozKontaktKlienta}
+          onRemoveClientContact={runtime.smazKontaktKlienta}
           onUpdateClient={runtime.ulozKlienta}
           onNewJobForClient={handleNewJobForClient}
           onPromiseForClient={handlePromiseForClient}

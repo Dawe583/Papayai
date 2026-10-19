@@ -844,8 +844,29 @@ ${build.stderr}`);
   assert.equal(await orchardPeople.getByRole("link", { name: "lee.partner@orchard.test" }).getAttribute("href"), "mailto:lee.partner@orchard.test");
   assert.equal(await orchardPeople.getByText("Hidden Person", { exact: true }).count(), 0,
     "the People section must never reveal another Client's contacts");
+  const addPersonForm = orchardPeople.locator('form[aria-label="Add contact person"]');
+  await addPersonForm.getByRole("textbox", { name: "Name", exact: true }).fill("Morgan Remove");
+  await addPersonForm.getByRole("button", { name: "Add contact", exact: true }).click();
+  await orchardPeople.getByText("Morgan Remove", { exact: true }).waitFor();
+  const removablePerson = orchardPeople.locator('[data-client-person]').filter({ hasText: "Morgan Remove" });
+  const removePersonButton = removablePerson.getByRole("button", { name: "Remove Morgan Remove", exact: true });
+  await removePersonButton.click();
+  const removalDialog = signedInPage.getByRole("dialog", { name: "Remove contact Morgan Remove", exact: true });
+  await removalDialog.getByRole("button", { name: "Keep contact", exact: true }).click();
+  assert.equal(await signedInPage.evaluate(() => window.Etalon.data.db.kontakty.some(person =>
+    person.klient === "vision-directory-orchard" && person.jmeno === "Morgan Remove")), true,
+  "cancel must preserve the contact record");
+  await removePersonButton.click();
+  await removalDialog.getByRole("button", { name: "Remove contact", exact: true }).click();
+  await signedInPage.waitForFunction(() => !window.Etalon.data.db.kontakty.some(person =>
+    person.klient === "vision-directory-orchard" && person.jmeno === "Morgan Remove"));
+  assert.equal(await removablePerson.count(), 0, "confirmed removal must remove only the selected contact");
+  assert.equal(await signedInPage.evaluate(() => window.Etalon.data.db.kontakty.some(person =>
+    person.id === "vision-other-person" && person.klient === "vision-directory-lost")), true,
+  "removing an Orchard contact must preserve the other Client's contact");
   const orchardJobs = orchardDetail.getByRole("region", { name: "Related jobs", exact: true });
   const orchardJob = orchardJobs.locator('[data-client-job="vision-orchard-related-job"]');
+  await orchardJob.getByText("OS-01 Orchard brand refresh", { exact: true }).waitFor();
   assert.equal(await orchardJob.getByText("OS-01 Orchard brand refresh", { exact: true }).isVisible(), true,
     "Client detail must show jobs linked by the canonical client id");
   await orchardJob.getByRole("button", { name: "Open job OS-01 Orchard brand refresh" }).click();

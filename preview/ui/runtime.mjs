@@ -586,6 +586,16 @@ export function vytvorRuntime(Etalon) {
     return D.ulozKontakt(contactId, clientId, contact) === true;
   }
 
+  function smazKontaktKlienta(clientId, contactId) {
+    const D = Etalon.data;
+    if (!Etalon.ucet.mam() || typeof clientId !== "string" || !clientId ||
+        typeof contactId !== "string" || !contactId ||
+        typeof D.klient !== "function" || typeof D.smazKontakt !== "function" ||
+        !Array.isArray(D.db?.kontakty) || !D.klient(clientId) ||
+        !D.db.kontakty.some(person => person && person.id === contactId && person.klient === clientId)) return false;
+    return D.smazKontakt(contactId, clientId) === true;
+  }
+
 
 
 
@@ -1292,6 +1302,7 @@ export function vytvorRuntime(Etalon) {
     ulozKlienta,
     vytvorKontaktKlienta,
     ulozKontaktKlienta,
+    smazKontaktKlienta,
     zapisAktivituKlienta,
 
     vytvorZakazku,

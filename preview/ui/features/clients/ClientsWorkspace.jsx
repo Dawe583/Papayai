@@ -179,7 +179,7 @@ function DetailSection({ title, children }) {
   );
 }
 
-function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, onLogActivity, onCreateContact, onUpdateContact, onNewJobForClient, onPromiseForClient, onOpenJob, headingRef }) {
+function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, onLogActivity, onCreateContact, onUpdateContact, onRemoveContact, onNewJobForClient, onPromiseForClient, onOpenJob, headingRef }) {
   const fields = client ? [
     ["Primary contact", client.contact],
     ["Email", client.email],
@@ -202,6 +202,32 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
   const [editingContactId, setEditingContactId] = useState("");
   const [contactEditDraft, setContactEditDraft] = useState(null);
   const [contactEditError, setContactEditError] = useState("");
+  const [contactToRemove, setContactToRemove] = useState(null);
+  const [contactRemovalError, setContactRemovalError] = useState("");
+
+  function openContactRemoval(person) {
+    setContactToRemove(person);
+    setContactRemovalError("");
+  }
+  function closeContactRemoval() {
+    setContactToRemove(null);
+    setContactRemovalError("");
+  }
+  function confirmContactRemoval() {
+    if (!client || !contactToRemove?.id || typeof onRemoveContact !== "function") {
+      setContactRemovalError("This contact is no longer available. Refresh the client details.");
+      return;
+    }
+    try {
+      if (!onRemoveContact(client.id, contactToRemove.id)) {
+        setContactRemovalError("This contact was already removed. Refresh the client details.");
+        return;
+      }
+      closeContactRemoval();
+    } catch {
+      setContactRemovalError("Could not remove the contact. Check the connection and retry.");
+    }
+  }
 
   function openContactEdit(person) {
     setEditingContactId(person.id);
@@ -399,9 +425,14 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
                             {person.email && <ContactValue label="Email" value={person.email} />}
                             {person.phone && <ContactValue label="Phone" value={person.phone} />}
                           </VuiBox>
-                          <Button type="button" variant="outlined" aria-label={`Edit ${person.name || "contact"}`} onClick={() => openContactEdit(person)} sx={{ minHeight: 44 }}>
-                            Edit
-                          </Button>
+                          <VuiBox display="flex" flexDirection="column" gap={0.5}>
+                            <Button type="button" variant="outlined" aria-label={`Edit ${person.name || "contact"}`} onClick={() => openContactEdit(person)} sx={{ minHeight: 44 }}>
+                              Edit
+                            </Button>
+                            <Button type="button" color="error" variant="outlined" aria-label={`Remove ${person.name || "contact"}`} onClick={() => openContactRemoval(person)} sx={{ minHeight: 44 }}>
+                              Remove
+                            </Button>
+                          </VuiBox>
                         </VuiBox>
                         {editingContactId === person.id && contactEditDraft && (
                           <form aria-label={`Edit contact person ${person.name || "contact"}`} onSubmit={event => saveContactEdit(event, person)}>
@@ -568,11 +599,33 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
           </DialogActions>
         </form>
       </Dialog>
+      <Dialog
+        open={Boolean(contactToRemove)}
+        onClose={closeContactRemoval}
+        fullWidth
+        maxWidth="xs"
+        aria-labelledby="remove-client-contact-title"
+        aria-describedby="remove-client-contact-description"
+      >
+        <DialogTitle id="remove-client-contact-title">Remove contact {contactToRemove?.name || "contact"}</DialogTitle>
+        <DialogContent sx={{ pt: 1 }}>
+          <VuiTypography id="remove-client-contact-description" variant="body2" color="text">
+            This removes only the contact person. The client and its work stay.
+          </VuiTypography>
+          {contactRemovalError && <VuiTypography variant="caption" color="error" role="alert">{contactRemovalError}</VuiTypography>}
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button type="button" onClick={closeContactRemoval} sx={{ minHeight: 44 }}>Keep contact</Button>
+          <Button type="button" color="error" variant="contained" onClick={confirmContactRemoval} sx={{ minHeight: 44 }}>
+            Remove contact
+          </Button>
+        </DialogActions>
+      </Dialog>
     </VuiBox>
   );
 }
 
-export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onUpdateClient, onLogActivity, onCreateContact, onUpdateContact, onNewJobForClient, onPromiseForClient, onOpenJob }) {
+export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onUpdateClient, onLogActivity, onCreateContact, onUpdateContact, onRemoveContact, onNewJobForClient, onPromiseForClient, onOpenJob }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -638,7 +691,7 @@ export default function ClientsWorkspace({ clients, selectedClientId, clientDeta
   }
 
   if (selectedClientId) {
-    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onUpdateClient={onUpdateClient} onLogActivity={onLogActivity} onCreateContact={onCreateContact} onUpdateContact={onUpdateContact} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} onOpenJob={onOpenJob} headingRef={detailHeadingRef} />;
+    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onUpdateClient={onUpdateClient} onLogActivity={onLogActivity} onCreateContact={onCreateContact} onUpdateContact={onUpdateContact} onRemoveContact={onRemoveContact} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} onOpenJob={onOpenJob} headingRef={detailHeadingRef} />;
   }
 
   return (

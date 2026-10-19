@@ -768,6 +768,46 @@ test("runtime updates only the selected Client contact through the signed-in dat
   assert.equal(writes, 1, "signed-out callers must not change Client contacts");
 });
 
+test("runtime removes only the selected Client contact through the signed-in data owner", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const clients = [{ id: "client-1" }, { id: "client-2" }];
+  const contacts = [
+    { id: "person-1", klient: "client-1", jmeno: "Lee" },
+    { id: "person-2", klient: "client-2", jmeno: "Jo" }
+  ];
+  const removals = [];
+  const data = {
+    usazeno: () => true,
+    db: { klienti: clients, kontakty: contacts },
+    klient: id => clients.find(client => client.id === id) || null,
+    smazKontakt: (id, klientId) => {
+      const index = contacts.findIndex(person => person.id === id && person.klient === klientId);
+      if (index < 0) return false;
+      contacts.splice(index, 1);
+      removals.push({ id, klientId });
+      return true;
+    }
+  };
+  const Etalon = {
+    data,
+    ucet: { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  };
+  const runtime = vytvorRuntime(Etalon);
+  assert.equal(runtime.smazKontaktKlienta("client-1", "person-1"), true);
+  assert.deepEqual(contacts, [{ id: "person-2", klient: "client-2", jmeno: "Jo" }],
+    "removing a contact must leave other clients' contact records unchanged");
+  assert.deepEqual(removals, [{ id: "person-1", klientId: "client-1" }]);
+  assert.equal(runtime.smazKontaktKlienta("client-2", "person-1"), false);
+  assert.equal(runtime.smazKontaktKlienta("missing", "person-2"), false);
+  assert.equal(runtime.smazKontaktKlienta("client-2", "missing"), false);
+  const signedOut = vytvorRuntime({ ...Etalon, ucet: { mam: () => false, kdo: () => ({}) } });
+  assert.equal(signedOut.smazKontaktKlienta("client-2", "person-2"), false);
+  assert.deepEqual(contacts, [{ id: "person-2", klient: "client-2", jmeno: "Jo" }],
+    "mismatched and signed-out removal attempts must not reach the data owner");
+});
+
+
 test("runtime creates a job only for signed-in users and an existing client", async () => {
   const { vytvorRuntime } = await import("./ui/runtime.mjs");
   const clients = [{ id: "client-1", jmeno: "Example client" }];

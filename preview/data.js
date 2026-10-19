@@ -5179,6 +5179,17 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  function smazKontakt(id, klientId) {
+    if (typeof id !== 'string' || !id || typeof klientId !== 'string' || !klient(klientId) ||
+        !(db.kontakty || []).some(function (x) { return x && x.id === id && x.klient === klientId; })) return false;
+    return zmen(function (d) {
+      var contacts = Array.isArray(d.kontakty) ? d.kontakty : [];
+      if (!contacts.some(function (x) { return x && x.id === id && x.klient === klientId; })) return false;
+      d.kontakty = contacts.filter(function (x) { return !x || x.id !== id || x.klient !== klientId; });
+      return true;
+    });
+  }
+
   /** Aktivity jednoho klienta, nejnovější první. */
   function aktivityKlienta(id) {
     return (db.aktivity || []).filter(function (a) { return a && a.klient === id; })
@@ -6466,6 +6477,7 @@ window.Etalon = window.Etalon || {};
     novaAktivita: novaAktivita, aktivityKlienta: aktivityKlienta,
     novyKontakt: novyKontakt,
     ulozKontakt: ulozKontakt,
+    smazKontakt: smazKontakt,
     osaKlienta: osaKlienta, posledniKontakt: posledniKontakt,
     utratil: utratil, souhrnyKlientu: souhrnyKlientu, teplo: teplo,
     followup: followup, dnesObvolat: dnesObvolat,
