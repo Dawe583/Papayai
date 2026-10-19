@@ -195,6 +195,9 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
   const [editOpen, setEditOpen] = useState(false);
   const [editDraft, setEditDraft] = useState(null);
   const [editError, setEditError] = useState("");
+  const [activityType, setActivityType] = useState("note");
+  const [activityNextStep, setActivityNextStep] = useState("");
+  const [activityDueDate, setActivityDueDate] = useState("");
   const [activityNote, setActivityNote] = useState("");
   const [activityError, setActivityError] = useState("");
   const [contactDraft, setContactDraft] = useState({ jmeno: "", role: "", mail: "", tel: "" });
@@ -279,11 +282,18 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
   }
   function logActivity(event) {
     event.preventDefault();
-    if (!client || typeof onLogActivity !== "function" || !onLogActivity(client.id, activityNote)) {
+    if (!client || typeof onLogActivity !== "function" ||
+        !onLogActivity(client.id, activityNote, {
+          type: activityType,
+          nextStep: activityNextStep,
+          dueDate: activityDueDate
+        })) {
       setActivityError("The activity note was not saved. Check the note and try again.");
       return;
     }
     setActivityNote("");
+    setActivityNextStep("");
+    setActivityDueDate("");
     setActivityError("");
   }
 
@@ -573,12 +583,39 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
             <form onSubmit={logActivity}>
               <VuiBox display="grid" gap={1} mb={2}>
                 <TextField
+                  select
+                  fullWidth
+                  label="Activity type"
+                  value={activityType}
+                  onChange={event => setActivityType(event.target.value)}
+                >
+                  <MenuItem value="note">Note</MenuItem>
+                  <MenuItem value="call">Call</MenuItem>
+                  <MenuItem value="meeting">Meeting</MenuItem>
+                  <MenuItem value="email">Email</MenuItem>
+                </TextField>
+                <TextField
                   fullWidth
                   required
                   label="Activity note"
                   value={activityNote}
                   onChange={event => setActivityNote(event.target.value)}
                   inputProps={{ maxLength: 500 }}
+                />
+                <TextField
+                  fullWidth
+                  label="Next step"
+                  value={activityNextStep}
+                  onChange={event => setActivityNextStep(event.target.value)}
+                  inputProps={{ maxLength: 120 }}
+                />
+                <TextField
+                  fullWidth
+                  type="date"
+                  label="Follow-up date"
+                  value={activityDueDate}
+                  onChange={event => setActivityDueDate(event.target.value)}
+                  InputLabelProps={{ shrink: true }}
                 />
                 {activityError && <VuiTypography variant="caption" color="error" role="alert">{activityError}</VuiTypography>}
                 <Button type="submit" variant="contained" disabled={!activityNote.trim()} sx={{ minHeight: 44, justifySelf: "start" }}>
@@ -592,6 +629,7 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
                   <VuiBox key={`${event.type}-${event.id}-${event.date}-${event.time}-${index}`} role="listitem" display="grid" gap={0.25}>
                     <VuiTypography variant="body2" color="white">{event.title}</VuiTypography>
                     <VuiTypography variant="caption" color="text">{event.dateText || event.date}{event.time ? ` at ${event.time}` : ""}</VuiTypography>
+                    {event.nextStep && <VuiTypography variant="caption" color="text">Next step: {event.nextStep}{event.nextDate ? ` by ${event.nextDate}` : ""}</VuiTypography>}
                   </VuiBox>
                 ))}
               </VuiBox>

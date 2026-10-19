@@ -1037,12 +1037,20 @@ ${build.stderr}`);
   }, "editing client contact and website must preserve unrelated profile data");
   assert.equal(await orchardDetail.getByText("updated@orchard.test", { exact: true }).isVisible(), true,
     "saved client contact must update the selected detail immediately");
+  await orchardDetail.getByRole("combobox", { name: "Activity type" }).click();
+  await signedInPage.getByRole("option", { name: "Call", exact: true }).click();
   await orchardDetail.getByLabel("Activity note").fill("Discussed website renewal");
+  await orchardDetail.getByLabel("Next step").fill("Send updated agreement");
+  await orchardDetail.getByLabel("Follow-up date").fill("2027-01-15");
   await orchardDetail.getByRole("button", { name: "Log activity", exact: true }).click();
   await signedInPage.waitForFunction(() => window.Etalon.data.db.aktivity.some(activity =>
-    activity.klient === "vision-directory-orchard" && activity.text === "Discussed website renewal"));
-  assert.equal(await orchardDetail.getByText("Note: Discussed website renewal", { exact: true }).isVisible(), true,
-    "a logged Client note must immediately appear in the activity timeline");
+    activity.klient === "vision-directory-orchard" && activity.text === "Discussed website renewal" &&
+    activity.druh === "hovor" && activity.dalsiKrok === "Send updated agreement" &&
+    activity.dalsiKdy === "2027-01-15"));
+  assert.equal(await orchardDetail.getByText("Call: Discussed website renewal", { exact: true }).isVisible(), true,
+    "a typed Client activity must immediately appear in the activity timeline");
+  assert.equal(await orchardDetail.getByText("Next step: Send updated agreement by 2027-01-15", { exact: true }).isVisible(), true,
+    "a follow-up must be visible beside its activity");
   await orchardDetail.getByRole("button", { name: "Back to clients" }).click();
   await clientsWorkspace.waitFor({ state: "visible" });
   await signedInPage.evaluate(() => {

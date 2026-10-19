@@ -675,7 +675,7 @@ test("runtime updates Client agreement fields atomically with bounded values", a
   assert.equal(signedOut.ulozDohoduKlienta(client.id, { sla: "Blocked", hodnoceni: 1 }), false);
   assert.equal(writes, 2, "signed-out agreement edits must not write");
 });
-test("runtime logs a non-empty Client activity note only through the signed-in activity owner", async () => {
+test("runtime logs typed Client activity notes with bounded follow-up data", async () => {
   const { vytvorRuntime } = await import("./ui/runtime.mjs");
   const client = { id: "client-1", jmeno: "Example client" };
   const activities = [];
@@ -700,26 +700,43 @@ test("runtime logs a non-empty Client activity note only through the signed-in a
     sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
   };
   const runtime = vytvorRuntime(Etalon);
-  assert.equal(runtime.zapisAktivituKlienta("client-1", "  Reviewed renewal terms  "), "activity-1");
+  assert.equal(runtime.zapisAktivituKlienta("client-1", "  Reviewed renewal terms  ", {
+    type: "call",
+    nextStep: "Send updated proposal",
+    dueDate: "2026-11-02"
+  }), "activity-1");
   assert.deepEqual(activityCalls, [{
     klient: "client-1",
-    druh: "poznamka",
-    text: "Reviewed renewal terms"
+    druh: "hovor",
+    text: "Reviewed renewal terms",
+    dalsiKrok: "Send updated proposal",
+    dalsiKdy: "2026-11-02"
   }]);
   assert.deepEqual(activities, [{
     id: "activity-1",
     klient: "client-1",
-    druh: "poznamka",
-    text: "Reviewed renewal terms"
+    druh: "hovor",
+    text: "Reviewed renewal terms",
+    dalsiKrok: "Send updated proposal",
+    dalsiKdy: "2026-11-02"
   }]);
   assert.equal(writes, 0, "the canonical activity owner handles its own data write");
+  for (const [type, expectedKind] of [["note", "poznamka"], ["meeting", "schuzka"], ["email", "mail"]]) {
+    const expectedId = `activity-${activityCalls.length + 1}`;
+    assert.equal(runtime.zapisAktivituKlienta("client-1", "Other activity", { type }), expectedId);
+    assert.equal(activityCalls.at(-1).druh, expectedKind);
+  }
   assert.equal(runtime.zapisAktivituKlienta("client-1", "  "), null);
   assert.equal(runtime.zapisAktivituKlienta("missing-client", "Note"), null);
   assert.equal(runtime.zapisAktivituKlienta("client-1", "x".repeat(501)), null);
-  assert.equal(activityCalls.length, 1, "invalid notes must not reach the activity owner");
+  assert.equal(runtime.zapisAktivituKlienta("client-1", "Note", { type: "unknown" }), null);
+  assert.equal(runtime.zapisAktivituKlienta("client-1", "Note", { nextStep: "x".repeat(121) }), null);
+  assert.equal(runtime.zapisAktivituKlienta("client-1", "Note", { dueDate: "2026-99-01" }), null);
+  assert.equal(runtime.zapisAktivituKlienta("client-1", "Note", { unexpected: true }), null);
+  assert.equal(activityCalls.length, 4, "invalid activity fields must not reach the activity owner");
   const signedOut = vytvorRuntime({ ...Etalon, ucet: { mam: () => false, kdo: () => ({}) } });
   assert.equal(signedOut.zapisAktivituKlienta("client-1", "Blocked"), null);
-  assert.equal(activityCalls.length, 1, "signed-out callers must not create Client activity");
+  assert.equal(activityCalls.length, 4, "signed-out callers must not create Client activity");
 });
 
 

@@ -408,18 +408,28 @@ export function vytvorRuntime(Etalon) {
 
     const profile = D.profilKlienta(id);
     const timeline = history(id);
+    const activityById = new Map(
+      (typeof D.aktivityKlienta === "function" ? D.aktivityKlienta(id) : [])
+        .filter(activity => activity && typeof activity.id === "string")
+        .map(activity => [activity.id, activity])
+    );
     const axes = Array.isArray(profile?.osy) ? profile.osy.slice() : [];
     const values = Array.isArray(profile?.hodnoty) ? profile.hodnoty.slice() : [];
-    const events = (Array.isArray(timeline) ? timeline : []).map(event => Object.freeze({
-      date: typeof event.kdy === "string" ? event.kdy : "",
-      dateText: typeof event.kdy === "string" && typeof D.datumKratce === "function" ? D.datumKratce(event.kdy) : "",
-      title: typeof event.co === "string" ? event.co : "",
-      type: typeof event.druh === "string" ? event.druh : "",
-      route: typeof event.kam === "string" ? event.kam : "",
-      id: typeof event.id === "string" ? event.id : "",
-      isContact: Boolean(event.kontakt),
-      time: typeof event.cas === "string" ? event.cas : ""
-    }));
+    const events = (Array.isArray(timeline) ? timeline : []).map(event => {
+      const activity = event.druh === "aktivita" ? activityById.get(event.id) : null;
+      return Object.freeze({
+        date: typeof event.kdy === "string" ? event.kdy : "",
+        dateText: typeof event.kdy === "string" && typeof D.datumKratce === "function" ? D.datumKratce(event.kdy) : "",
+        title: typeof event.co === "string" ? event.co : "",
+        type: typeof event.druh === "string" ? event.druh : "",
+        route: typeof event.kam === "string" ? event.kam : "",
+        id: typeof event.id === "string" ? event.id : "",
+        isContact: Boolean(event.kontakt),
+        time: typeof event.cas === "string" ? event.cas : "",
+        nextStep: typeof activity?.dalsiKrok === "string" ? activity.dalsiKrok : "",
+        nextDate: typeof activity?.dalsiKdy === "string" ? activity.dalsiKdy : ""
+      });
+    });
     const rawPeople = Array.isArray(D.db?.kontakty) ? D.db.kontakty : null;
     const people = Array.isArray(rawPeople)
       ? rawPeople
@@ -559,13 +569,29 @@ export function vytvorRuntime(Etalon) {
   }
 
 
-  function zapisAktivituKlienta(id, note) {
+  function zapisAktivituKlienta(id, note, fields = {}) {
     const D = Etalon.data;
     const text = typeof note === "string" ? note.trim() : "";
+    const types = { note: "poznamka", call: "hovor", meeting: "schuzka", email: "mail" };
+    const type = fields?.type === undefined ? "note" : fields.type;
+    const nextStep = fields?.nextStep === undefined ? "" : fields.nextStep;
+    const dueDate = fields?.dueDate === undefined ? "" : fields.dueDate;
+    const date = typeof dueDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dueDate)
+      ? new Date(`${dueDate}T00:00:00Z`)
+      : null;
     if (!Etalon.ucet.mam() || typeof id !== "string" || !id || !text || text.length > 500 ||
+        !fields || typeof fields !== "object" || Array.isArray(fields) ||
+        Object.keys(fields).some(key => !["type", "nextStep", "dueDate"].includes(key)) ||
+        !Object.hasOwn(types, type) || typeof nextStep !== "string" || nextStep.trim().length > 120 ||
+        typeof dueDate !== "string" || (dueDate && (!date || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== dueDate)) ||
         typeof D.klient !== "function" || typeof D.novaAktivita !== "function" || !D.klient(id)) return null;
-    const activityId = D.novaAktivita({ klient: id, druh: "poznamka", text });
-    return typeof activityId === "string" && activityId ? activityId : null;
+    return D.novaAktivita({
+      klient: id,
+      druh: types[type],
+      text,
+      dalsiKrok: nextStep.trim(),
+      dalsiKdy: dueDate
+    });
   }
 
   function vytvorKontaktKlienta(id, fields) {
