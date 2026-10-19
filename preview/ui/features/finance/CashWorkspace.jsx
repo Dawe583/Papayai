@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Drawer, Grid, Stack } from "@mui/material";
+import { Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Drawer, Grid, Stack } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
 import { visionColors } from "../../theme.js";
@@ -30,24 +30,15 @@ const cashflowActionSx = {
 
 function Panel({ title, children, action }) {
   return (
-    <VuiBox
-      component="section"
-      aria-label={title}
-      borderRadius={0}
-      boxShadow="none"
-      p={{ xs: 2, sm: 3 }}
-      minWidth={0}
-      height="100%"
-      sx={{ borderTop: "1px solid #d0d5dd", borderRadius: 0, backgroundColor: "transparent" }}
-    >
-      <Stack direction="row" justifyContent="space-between" alignItems="center" gap={2} mb={2}>
-        <VuiTypography component="h2" variant="button" color="dark" fontWeight="bold">
+    <Card component="section" aria-label={title} sx={{ minWidth: 0, height: "100%" }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="center" gap={2} mb="28px">
+        <VuiTypography component="h2" variant="h6" color="white" fontWeight="medium">
           {title}
         </VuiTypography>
         {action}
       </Stack>
       {children}
-    </VuiBox>
+    </Card>
   );
 }
 
@@ -106,8 +97,8 @@ function formatMoney(value) {
 function MoneyValue({ label, value }) {
   return (
     <VuiBox display="flex" justifyContent="space-between" alignItems="baseline" gap={2} py={0.75}>
-      <VuiTypography variant="body2" color="dark">{label}</VuiTypography>
-      <VuiTypography variant="body2" color="dark" fontWeight="medium" sx={{ textAlign: "right" }}>{formatMoney(value)}</VuiTypography>
+      <VuiTypography variant="body2" color="white">{label}</VuiTypography>
+      <VuiTypography variant="body2" color="white" fontWeight="medium" sx={{ textAlign: "right" }}>{formatMoney(value)}</VuiTypography>
     </VuiBox>
   );
 }
@@ -159,13 +150,13 @@ function AnnualSheet({ open, onClose, model }) {
         <Grid container spacing={2}>
           <Grid item xs={12} md={4}>
             <Panel title={`Calendar year ${year?.year || ""}`}>
-              <VuiTypography variant="h5" color="dark" fontWeight="bold" mb={1}>{formatMoney(year?.turnoverText)}</VuiTypography>
-              <VuiTypography variant="caption" color="dark" display="block" mb={2}>Paid invoice turnover for the calendar year.</VuiTypography>
+              <VuiTypography variant="h5" color="white" fontWeight="bold" mb={1}>{formatMoney(year?.turnoverText)}</VuiTypography>
+              <VuiTypography variant="caption" color="white" display="block" mb={2}>Paid invoice turnover for the calendar year.</VuiTypography>
               <MoneyValue label="Tax base" value={year?.baseText} />
               <MoneyValue label="VAT recorded" value={year?.vatText} />
               <MoneyValue label="VAT threshold" value={year?.limitText} />
               <MoneyValue label="Remaining to threshold" value={year?.remainingText} />
-              {year?.exceeds && <VuiTypography role="status" variant="body2" color="dark">Recorded turnover is above the configured threshold.</VuiTypography>}
+              {year?.exceeds && <VuiTypography role="status" variant="body2" color="white">Recorded turnover is above the configured threshold.</VuiTypography>}
             </Panel>
           </Grid>
           <Grid item xs={12} md={8}>
@@ -190,24 +181,24 @@ function AnnualSheet({ open, onClose, model }) {
               </Stack>
               {section === "income" ? (
                 <>
-                  <VuiTypography variant="h5" color="dark" fontWeight="bold" mb={1}>{formatMoney(model?.annualIncomeTotalText)}</VuiTypography>
+                  <VuiTypography variant="h5" color="white" fontWeight="bold" mb={1}>{formatMoney(model?.annualIncomeTotalText)}</VuiTypography>
                   <VuiBox component="ul" sx={{ listStyle: "none", p: 0, m: 0 }}>
                     {actual.map(month => (
                       <VuiBox component="li" key={month.label} data-annual-month={month.label} display="flex" justifyContent="space-between" gap={2} py={0.75}>
-                        <VuiTypography variant="body2" color="dark">{month.label}</VuiTypography>
-                        <VuiTypography variant="body2" color="dark" fontWeight="medium">{formatMoney(month.amountText)}</VuiTypography>
+                        <VuiTypography variant="body2" color="white">{month.label}</VuiTypography>
+                        <VuiTypography variant="body2" color="white" fontWeight="medium">{formatMoney(month.amountText)}</VuiTypography>
                       </VuiBox>
                     ))}
                   </VuiBox>
                 </>
               ) : (
                 <>
-                  {!model?.hasBalance && <VuiTypography role="status" variant="body2" color="dark" mb={1}>The account balance is not recorded; projected balances remain unknown.</VuiTypography>}
+                  {!model?.hasBalance && <VuiTypography role="status" variant="body2" color="white" mb={1}>The account balance is not recorded; projected balances remain unknown.</VuiTypography>}
                   <VuiBox component="ul" sx={{ listStyle: "none", p: 0, m: 0 }}>
                     {forecast.map(month => (
                       <VuiBox component="li" key={month.label} data-forecast-month={month.label} display="flex" justifyContent="space-between" gap={2} py={0.75}>
-                        <VuiTypography variant="body2" color="dark">{month.label}</VuiTypography>
-                        <VuiTypography variant="body2" color="dark" fontWeight="medium">{formatMoney(month.balanceText)}</VuiTypography>
+                        <VuiTypography variant="body2" color="white">{month.label}</VuiTypography>
+                        <VuiTypography variant="body2" color="white" fontWeight="medium">{formatMoney(month.balanceText)}</VuiTypography>
                       </VuiBox>
                     ))}
                   </VuiBox>
@@ -354,11 +345,11 @@ export default function CashWorkspace({ model, finance, onNavigate, onMarkPaid }
       <ReceivablesPosition items={metrics} periodLabel={model.periodLabel} />
       <Grid container spacing={2}>
         <Grid item xs={12} lg={7} xl={8} sx={{ minWidth: 0 }}>
-          <Panel title="Issued invoices" action={<VuiTypography variant="caption" color="dark">Outstanding: {model.openAmountText} CZK</VuiTypography>}>
+          <Panel title="Issued invoices" action={<VuiTypography variant="caption" color="white">Outstanding: {model.openAmountText} CZK</VuiTypography>}>
             {!invoices.length ? (
               <VuiBox role="status" py={2}>
-                <VuiTypography variant="h6" color="dark" fontWeight="medium">No invoices recorded</VuiTypography>
-                <VuiTypography variant="body2" color="dark">Create an invoice here, or finish work to make it ready for billing.</VuiTypography>
+                <VuiTypography variant="h6" color="white" fontWeight="medium">No invoices recorded</VuiTypography>
+                <VuiTypography variant="body2" color="white">Create an invoice here, or finish work to make it ready for billing.</VuiTypography>
               </VuiBox>
             ) : (
               <VuiBox component="ul" role="list" aria-label="Invoice records" display="grid" gap={1.5} sx={{ listStyle: "none", p: 0, m: 0, minWidth: 0 }}>
@@ -378,21 +369,21 @@ export default function CashWorkspace({ model, finance, onNavigate, onMarkPaid }
                               variant="text"
                               onClick={() => openInvoice(invoice.id)}
                               aria-label={`Open invoice ${invoice.number}`}
-                              sx={{ minHeight: 44, minWidth: 44, p: 0, fontWeight: 700, textTransform: "none", color: visionColors.dark }}
+                              sx={{ minHeight: 44, minWidth: 44, p: 0, fontWeight: 700, textTransform: "none", color: visionColors.white }}
                             >
                               {invoice.number}
                             </Button>
-                            <VuiTypography variant="caption" color="dark" display="block" sx={{ overflowWrap: "anywhere" }}>
+                            <VuiTypography variant="caption" color="white" display="block" sx={{ overflowWrap: "anywhere" }}>
                               {invoice.client} · Issued {invoice.issued}
                             </VuiTypography>
                           </VuiBox>
-                          <Chip size="small" label={invoice.status} color={invoice.status === "Past due" ? "error" : invoice.paid ? "success" : "default"} sx={{ color: invoice.status === "Past due" ? visionColors.white : visionColors.dark }} />
+                          <Chip size="small" label={invoice.status} color={invoice.status === "Past due" ? "error" : invoice.paid ? "success" : "default"} sx={{ color: visionColors.white }} />
                         </Stack>
                         <Stack direction="row" flexWrap="wrap" useFlexGap spacing={1.5}>
-                          <VuiTypography variant="caption" color="dark">Due {invoice.due}</VuiTypography>
-                          <VuiTypography variant="caption" color="dark">Tax base {invoice.baseText} CZK</VuiTypography>
-                          <VuiTypography variant="caption" color="dark">VAT {invoice.vatText} CZK</VuiTypography>
-                          <VuiTypography variant="body2" color="dark" fontWeight="medium">Total {invoice.amountText} CZK</VuiTypography>
+                          <VuiTypography variant="caption" color="white">Due {invoice.due}</VuiTypography>
+                          <VuiTypography variant="caption" color="white">Tax base {invoice.baseText} CZK</VuiTypography>
+                          <VuiTypography variant="caption" color="white">VAT {invoice.vatText} CZK</VuiTypography>
+                          <VuiTypography variant="body2" color="white" fontWeight="medium">Total {invoice.amountText} CZK</VuiTypography>
                         </Stack>
                       </VuiBox>
                       {!invoice.paid && (
@@ -417,8 +408,8 @@ export default function CashWorkspace({ model, finance, onNavigate, onMarkPaid }
           <Panel title="Ready to invoice">
             {!invoiceDrafts.length ? (
               <VuiBox role="status" py={2}>
-                <VuiTypography variant="h6" color="dark" fontWeight="medium">No work is ready to invoice</VuiTypography>
-                <VuiTypography variant="body2" color="dark">Completed work with an uninvoiced balance will appear here.</VuiTypography>
+                <VuiTypography variant="h6" color="white" fontWeight="medium">No work is ready to invoice</VuiTypography>
+                <VuiTypography variant="body2" color="white">Completed work with an uninvoiced balance will appear here.</VuiTypography>
               </VuiBox>
             ) : (
               <VuiBox component="ul" role="list" display="grid" gap={1.5} sx={{ listStyle: "none", p: 0, m: 0 }}>
@@ -435,11 +426,11 @@ export default function CashWorkspace({ model, finance, onNavigate, onMarkPaid }
                     sx={{ borderTop: "1px solid rgba(16,24,40,0.08)", pt: 1.5, minWidth: 0 }}
                   >
                     <VuiBox minWidth={0}>
-                      <VuiTypography variant="body2" color="dark" fontWeight="medium">{draft.title || `Job ${draft.jobNumber}`}</VuiTypography>
-                      <VuiTypography variant="caption" color="dark" display="block">{draft.client} · {draft.baseText} CZK before VAT</VuiTypography>
+                      <VuiTypography variant="body2" color="white" fontWeight="medium">{draft.title || `Job ${draft.jobNumber}`}</VuiTypography>
+                      <VuiTypography variant="caption" color="white" display="block">{draft.client} · {draft.baseText} CZK before VAT</VuiTypography>
                     </VuiBox>
                     <Stack direction="row" alignItems="center" gap={1}>
-                      <VuiTypography variant="body2" color="dark" fontWeight="medium">{draft.amountText} CZK total</VuiTypography>
+                      <VuiTypography variant="body2" color="white" fontWeight="medium">{draft.amountText} CZK total</VuiTypography>
                       <Button
                         type="button"
                         variant="outlined"
@@ -458,13 +449,13 @@ export default function CashWorkspace({ model, finance, onNavigate, onMarkPaid }
         </Grid>
         <Grid item xs={12} lg={12} sx={{ minWidth: 0 }}>
           <Panel title={`Calendar-year turnover ${year?.year || ""}`}>
-            <VuiTypography variant="h4" color="dark" fontWeight="bold" mb={0.5}>{formatMoney(year?.turnoverText)}</VuiTypography>
-            <VuiTypography variant="caption" color="dark" display="block" mb={2}>Only paid invoices count toward the calendar-year figure.</VuiTypography>
+            <VuiTypography variant="h4" color="white" fontWeight="bold" mb={0.5}>{formatMoney(year?.turnoverText)}</VuiTypography>
+            <VuiTypography variant="caption" color="white" display="block" mb={2}>Only paid invoices count toward the calendar-year figure.</VuiTypography>
             <MoneyValue label="Tax base" value={year?.baseText} />
             <MoneyValue label="VAT on paid invoices" value={year?.vatText} />
             <MoneyValue label="Configured threshold" value={year?.limitText} />
             <MoneyValue label="Remaining to threshold" value={year?.remainingText} />
-            {year?.exceeds && <VuiTypography role="status" variant="body2" color="dark" mt={1}>Recorded turnover is above the configured threshold.</VuiTypography>}
+            {year?.exceeds && <VuiTypography role="status" variant="body2" color="white" mt={1}>Recorded turnover is above the configured threshold.</VuiTypography>}
           </Panel>
         </Grid>
       </Grid>

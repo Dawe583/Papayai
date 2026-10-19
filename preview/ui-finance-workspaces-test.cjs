@@ -544,16 +544,23 @@ test("Cash leads with a semantic receivables position and keeps invoice records 
     assert.equal(await receivables.count(), 1, "Cash must expose one receivables position");
     assert.equal(await issuedInvoices.count(), 1, "Cash must expose issued invoice records separately");
     assert.equal(await readyToInvoice.count(), 1, "Cash must expose a separate billing queue");
-    const invoiceSurface = await issuedInvoices.evaluate(section => {
-      const style = getComputedStyle(section);
+    const invoiceSurfaces = await Promise.all([issuedInvoices, readyToInvoice].map(section => section.evaluate(element => {
+      const style = getComputedStyle(element);
       return {
         radius: style.borderRadius,
         shadow: style.boxShadow,
-        background: style.backgroundColor
+        backgroundImage: style.backgroundImage,
+        backdropFilter: style.backdropFilter,
+        padding: style.padding
       };
-    });
-    assert.deepEqual(invoiceSurface, { radius: "0px", shadow: "none", background: "rgba(0, 0, 0, 0)" },
-      `Cash invoice sections must read as a flat ledger, not raised cards: ${JSON.stringify(invoiceSurface)}`);
+    })));
+    for (const [index, surface] of invoiceSurfaces.entries()) {
+      assert.equal(surface.radius, "20px", `Billing Card ${index} must use the pinned xl radius: ${JSON.stringify(surface)}`);
+      assert.notEqual(surface.shadow, "none", `Billing Card ${index} must keep the pinned elevation: ${JSON.stringify(surface)}`);
+      assert.match(surface.backgroundImage, /^linear-gradient\(/, `Billing Card ${index} must use the pinned card gradient: ${JSON.stringify(surface)}`);
+      assert.equal(surface.backdropFilter, "blur(120px)", `Billing Card ${index} must match pinned Card material: ${JSON.stringify(surface)}`);
+      assert.equal(surface.padding, "22px", `Billing Card ${index} must use pinned card padding: ${JSON.stringify(surface)}`);
+    }
     assert.deepEqual(await receivables.locator("dt").allTextContents(),
       ["Collected this month", "Open invoices", "Past due", "Unbilled work"]);
     const receivableValues = await receivables.locator("dd").allTextContents();
@@ -592,6 +599,10 @@ test("Cash leads with a semantic receivables position and keeps invoice records 
     assert.equal(await invoiceListItem.count(), 1, "the seeded 10,000 CZK invoice must appear as one issued-invoice list item");
     assert.equal(await invoiceListItem.getByRole("button", { name: "Open invoice cislo", exact: true }).count(), 1,
       "the issued invoice item must retain its real detail action");
+    const invoiceStatus = invoiceListItem.locator(".MuiChip-root");
+    assert.equal(await invoiceStatus.innerText(), "Open", "the invoice status must remain explicit");
+    assert.equal(await invoiceStatus.evaluate(element => getComputedStyle(element).color), "rgb(255, 255, 255)",
+      "invoice status must use the pinned Card's white foreground");
     assert.equal(await cash.getByRole("region", { name: /Calendar-year turnover/ }).count(), 1,
       "Cash must retain its calendar-year information panel");
 
