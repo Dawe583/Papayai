@@ -66,7 +66,7 @@ const model = {
     { id: "agent", name: "Agent", text: "Agent deployment including training" },
     { id: "audit", name: "Audit", text: "Technical audit with written report" }
   ],
-  metrics: { openCount: 0, remainingAmount: 0, weightedAmount: 0 },
+  metrics: { openCount: 4, remainingAmount: 56800, weightedAmount: 28400 },
   followups: [{
     id: "proposal-1",
     title: "Proposal for Orchard Studio",
@@ -358,6 +358,15 @@ test("Pipeline refuses lead-source edits for unknown jobs and source values", as
 
 test("Pipeline displays outcome totals and the common loss reasons", async t => {
   const { page } = await renderHarness(t);
+  assert.equal(await page.locator('[data-pipeline-layout="vision-tables"] .MuiCard-root').count(), 2,
+    "Pipeline must follow the pinned two-card Tables composition instead of adding a generic third card");
+  const overview = page.getByRole("region", { name: "Pipeline overview" });
+  assert.equal(await overview.getByText("4", { exact: true }).count(), 1);
+  assert.equal(await overview.getByText("56,800 CZK", { exact: true }).count(), 1);
+  assert.equal(await overview.getByText("28,400 CZK", { exact: true }).count(), 1);
+  await page.setViewportSize({ width: 320, height: 800 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
+    "the pipeline overview must fit a 320px phone viewport");
   const summary = page.getByRole("region", { name: "Proposal outcomes summary" });
   assert.equal(await summary.count(), 1);
   assert.equal(await summary.getByRole("heading", { name: "Proposal outcomes", exact: true }).count(), 1);

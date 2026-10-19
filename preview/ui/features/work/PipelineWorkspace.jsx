@@ -37,6 +37,37 @@ function amount(value) {
   return `${FORMAT.format(value || 0)} CZK`;
 }
 
+function PipelineMetrics({ metrics }) {
+  const measures = [
+    { label: "Open jobs", value: String(metrics?.openCount || 0) },
+    { label: "Unbilled", value: amount(metrics?.remainingAmount) },
+    { label: "Weighted forecast", value: amount(metrics?.weightedAmount) }
+  ];
+  return (
+    <VuiBox
+      component="section"
+      aria-label="Pipeline overview"
+      display="grid"
+      gridTemplateColumns={{ xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" }}
+      gap={{ xs: 1, sm: 2 }}
+      mb={2}
+      pb={2}
+      sx={{ borderBottom: "1px solid", borderColor: "divider" }}
+    >
+      {measures.map(measure => (
+        <VuiBox component="dl" key={measure.label} m={0}>
+          <VuiTypography component="dt" variant="caption" display="block" sx={theme => ({ color: secondaryText(theme) })}>
+            {measure.label}
+          </VuiTypography>
+          <VuiTypography component="dd" variant="button" sx={theme => ({ color: primaryText(theme), fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" })}>
+            {measure.value}
+          </VuiTypography>
+        </VuiBox>
+      ))}
+    </VuiBox>
+  );
+}
+
 function HeaderCell({ children, align = "left" }) {
   return (
     <VuiBox
@@ -62,7 +93,7 @@ function DataCell({ children, align = "left", colSpan, scope }) {
   );
 }
 
-function TableCard({ title, action, children }) {
+function TableCard({ title, action, metrics, children }) {
   return (
     <Card component="section" sx={theme => ({
       minWidth: 0,
@@ -78,6 +109,7 @@ function TableCard({ title, action, children }) {
           <VuiTypography component="h2" variant="lg" sx={theme => ({ color: primaryText(theme) })}>{title}</VuiTypography>
           {action}
         </VuiBox>
+        {metrics}
         <VuiBox
           sx={{
             overflowX: "auto",
@@ -716,18 +748,21 @@ export default function PipelineWorkspace({ model, onMoveJob, onOpenJob, onNavig
   return (
     <VuiBox component="section" aria-label="Pipeline workspace" data-pipeline-layout="vision-tables" py={3}>
       <VuiBox mb={3}>
-        <TableCard title="Open pipeline jobs" action={scopeControl}>
+        <TableCard title="Open pipeline jobs" action={scopeControl} metrics={<PipelineMetrics metrics={model.metrics} />}>
           <TableContainer component={VuiBox} role="region" aria-label="Open pipeline jobs table" tabIndex={0} sx={{ overflowX: "auto" }}>
             <JobsTable rows={rows} stages={model.columns} onMoveJob={onMoveJob} onOpenJob={onOpenJob} />
           </TableContainer>
+          <VuiBox component="section" aria-label="Pipeline by stage" mt={3} pt={2} sx={{ borderTop: "1px solid", borderColor: "divider" }}>
+            <VuiTypography component="h3" variant="lg" mb={2} sx={theme => ({ color: primaryText(theme) })}>
+              Pipeline by stage
+            </VuiTypography>
+            {rows.length === 0 && <Alert severity="info" role="status" sx={{ mb: 1 }}>No open jobs in this view.</Alert>}
+            <TableContainer component={VuiBox} role="region" aria-label="Pipeline stage summary" tabIndex={0} sx={{ overflowX: "auto" }}>
+              <StagesTable columns={columns} />
+            </TableContainer>
+          </VuiBox>
         </TableCard>
       </VuiBox>
-      <TableCard title="Pipeline by stage">
-        {rows.length === 0 && <Alert severity="info" role="status" sx={{ mb: 1 }}>No open jobs in this view.</Alert>}
-        <TableContainer component={VuiBox} role="region" aria-label="Pipeline stage summary" tabIndex={0} sx={{ overflowX: "auto" }}>
-          <StagesTable columns={columns} />
-        </TableContainer>
-      </TableCard>
       <FollowupTable
         rows={followups}
         summary={model.outcomes}
