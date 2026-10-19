@@ -789,10 +789,31 @@ ${build.stderr}`);
   assert.deepEqual(await signedInPage.evaluate(() => window.PapayaiRuntime.ctiKlienta("vision-directory-orchard").people), [],
     "the Client detail projection must reflect the canonical empty People list");
   await orchardPeople.getByText("No contact persons saved.", { exact: true }).waitFor();
+  const contactForm = orchardPeople.locator('form[aria-label="Add contact person"]');
+  await contactForm.getByRole("textbox", { name: "Name", exact: true }).fill("Lee Partner");
+  await contactForm.getByRole("textbox", { name: "Role", exact: true }).fill("Finance");
+  await contactForm.getByRole("textbox", { name: "Email", exact: true }).fill("lee@orchard.test");
+  await contactForm.getByRole("textbox", { name: "Phone", exact: true }).fill("+420 444");
+  await contactForm.getByRole("button", { name: "Add contact", exact: true }).click();
+  await signedInPage.waitForFunction(() => window.Etalon.data.db.kontakty.some(person =>
+    person.klient === "vision-directory-orchard" && person.jmeno === "Lee Partner"));
+  const createdContact = await signedInPage.evaluate(() => {
+    const person = window.Etalon.data.db.kontakty.find(item =>
+      item.klient === "vision-directory-orchard" && item.jmeno === "Lee Partner");
+    return { id: person.id, klient: person.klient, jmeno: person.jmeno, role: person.role, mail: person.mail, tel: person.tel };
+  });
+  assert.equal(createdContact.id.startsWith("o"), true, "contact IDs must use the canonical People prefix");
+  assert.deepEqual(createdContact, {
+    id: createdContact.id,
+    klient: "vision-directory-orchard",
+    jmeno: "Lee Partner",
+    role: "Finance",
+    mail: "lee@orchard.test",
+    tel: "+420 444"
+  });
+  await orchardPeople.getByText("Lee Partner", { exact: true }).waitFor();
   await signedInPage.evaluate(() => window.Etalon.data.zmen(db => {
-    db.kontakty = db.kontakty || [];
     db.kontakty.push(
-      { id: "vision-orchard-person", klient: "vision-directory-orchard", jmeno: "Lee Partner", role: "Finance", mail: "lee@orchard.test", tel: "+420 444" },
       { id: "vision-other-person", klient: "vision-directory-lost", jmeno: "Hidden Person", role: "Director", mail: "hidden@example.test", tel: "" }
     );
   }));

@@ -5136,6 +5136,26 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  function novyKontakt(pole) {
+    if (!pole || typeof pole !== 'object' || Array.isArray(pole)) return null;
+    var jmeno = typeof pole.jmeno === 'string' ? pole.jmeno.trim().slice(0, 80) : '';
+    var klientId = pole.klient;
+    if (!jmeno || typeof klientId !== 'string' || !klient(klientId)) return null;
+    var kontakt = {
+      id: novaId('o'),
+      klient: klientId,
+      jmeno: jmeno,
+      role: typeof pole.role === 'string' ? pole.role.trim().slice(0, 80) : '',
+      mail: typeof pole.mail === 'string' ? pole.mail.trim().slice(0, 120) : '',
+      tel: typeof pole.tel === 'string' ? pole.tel.trim().slice(0, 40) : ''
+    };
+    return zmen(function (d) {
+      if (!Array.isArray(d.kontakty)) d.kontakty = [];
+      d.kontakty.push(kontakt);
+      return kontakt.id;
+    });
+  }
+
   /** Aktivity jednoho klienta, nejnovější první. */
   function aktivityKlienta(id) {
     return (db.aktivity || []).filter(function (a) { return a && a.klient === id; })
@@ -6421,6 +6441,7 @@ window.Etalon = window.Etalon || {};
     novyKlient: novyKlient, duplicity: duplicity, prevedLeada: prevedLeada,
     webKlienta: webKlienta, normJmeno: normJmeno,
     novaAktivita: novaAktivita, aktivityKlienta: aktivityKlienta,
+    novyKontakt: novyKontakt,
     osaKlienta: osaKlienta, posledniKontakt: posledniKontakt,
     utratil: utratil, souhrnyKlientu: souhrnyKlientu, teplo: teplo,
     followup: followup, dnesObvolat: dnesObvolat,

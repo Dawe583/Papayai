@@ -287,6 +287,7 @@ function AppShell({ snapshot, runtime, colorMode }) {
           onCreateJob={runtime.vytvorZakazku}
           onCreateClient={runtime.vytvorKlienta}
           onLogClientActivity={runtime.zapisAktivituKlienta}
+          onCreateClientContact={runtime.vytvorKontaktKlienta}
           onUpdateClient={runtime.ulozKlienta}
           onNewJobForClient={handleNewJobForClient}
           onPromiseForClient={handlePromiseForClient}

@@ -683,6 +683,47 @@ test("runtime logs a non-empty Client activity note only through the signed-in a
 });
 
 
+test("runtime creates a Client contact only for signed-in users and an existing client", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const clients = [{ id: "client-1", jmeno: "Example client" }];
+  const created = [];
+  const data = {
+    usazeno: () => true,
+    db: { klienti: clients, kontakty: [] },
+    klient: id => clients.find(client => client.id === id) || null,
+    novyKontakt: fields => {
+      const row = { id: `person-${created.length + 1}`, ...fields };
+      created.push(row);
+      return row.id;
+    }
+  };
+  const Etalon = {
+    data,
+    ucet: { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  };
+  const runtime = vytvorRuntime(Etalon);
+
+  assert.equal(runtime.vytvorKontaktKlienta("client-1", {
+    jmeno: "  Lee Partner  ", role: " Finance ", mail: " lee@example.test ", tel: " +420 333 "
+  }), "person-1");
+  assert.deepEqual(created, [{
+    id: "person-1",
+    klient: "client-1",
+    jmeno: "Lee Partner",
+    role: "Finance",
+    mail: "lee@example.test",
+    tel: "+420 333"
+  }]);
+  assert.equal(runtime.vytvorKontaktKlienta("missing", { jmeno: "Not linked" }), null);
+  assert.equal(runtime.vytvorKontaktKlienta("client-1", { jmeno: " ".repeat(2) }), null);
+  assert.equal(runtime.vytvorKontaktKlienta("client-1", { jmeno: "x".repeat(81) }), null);
+  assert.equal(created.length, 1, "invalid contacts must not reach the canonical data owner");
+  const signedOut = vytvorRuntime({ ...Etalon, ucet: { mam: () => false, kdo: () => ({}) } });
+  assert.equal(signedOut.vytvorKontaktKlienta("client-1", { jmeno: "Blocked" }), null);
+  assert.equal(created.length, 1, "signed-out callers must not create Client contacts");
+});
+
 test("runtime creates a job only for signed-in users and an existing client", async () => {
   const { vytvorRuntime } = await import("./ui/runtime.mjs");
   const clients = [{ id: "client-1", jmeno: "Example client" }];

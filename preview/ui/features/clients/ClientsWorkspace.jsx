@@ -179,7 +179,7 @@ function DetailSection({ title, children }) {
   );
 }
 
-function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, onLogActivity, onNewJobForClient, onPromiseForClient, onOpenJob, headingRef }) {
+function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, onLogActivity, onCreateContact, onNewJobForClient, onPromiseForClient, onOpenJob, headingRef }) {
   const fields = client ? [
     ["Primary contact", client.contact],
     ["Email", client.email],
@@ -197,7 +197,18 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
   const [editError, setEditError] = useState("");
   const [activityNote, setActivityNote] = useState("");
   const [activityError, setActivityError] = useState("");
+  const [contactDraft, setContactDraft] = useState({ jmeno: "", role: "", mail: "", tel: "" });
+  const [contactError, setContactError] = useState("");
 
+  function addContact(event) {
+    event.preventDefault();
+    if (!client || typeof onCreateContact !== "function" || !onCreateContact(client.id, contactDraft)) {
+      setContactError("The contact was not saved. Check the details and try again.");
+      return;
+    }
+    setContactDraft({ jmeno: "", role: "", mail: "", tel: "" });
+    setContactError("");
+  }
   function logActivity(event) {
     event.preventDefault();
     if (!client || typeof onLogActivity !== "function" || !onLogActivity(client.id, activityNote)) {
@@ -366,6 +377,45 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
                     ))}
                   </VuiBox>
                   : <VuiTypography variant="body2" color="text">No contact persons saved.</VuiTypography>}
+              <form aria-label="Add contact person" onSubmit={addContact}>
+                <VuiBox display="grid" gap={1.5} mt={2}>
+                  <TextField
+                    fullWidth
+                    required
+                    label="Name"
+                    value={contactDraft.jmeno}
+                    onChange={event => setContactDraft(current => ({ ...current, jmeno: event.target.value }))}
+                    inputProps={{ maxLength: 80 }}
+                  />
+                  <TextField
+                    fullWidth
+                    label="Role"
+                    value={contactDraft.role}
+                    onChange={event => setContactDraft(current => ({ ...current, role: event.target.value }))}
+                    inputProps={{ maxLength: 80 }}
+                  />
+                  <TextField
+                    fullWidth
+                    type="email"
+                    label="Email"
+                    value={contactDraft.mail}
+                    onChange={event => setContactDraft(current => ({ ...current, mail: event.target.value }))}
+                    inputProps={{ maxLength: 120 }}
+                  />
+                  <TextField
+                    fullWidth
+                    type="tel"
+                    label="Phone"
+                    value={contactDraft.tel}
+                    onChange={event => setContactDraft(current => ({ ...current, tel: event.target.value }))}
+                    inputProps={{ maxLength: 40 }}
+                  />
+                  {contactError && <VuiTypography variant="caption" color="error" role="alert">{contactError}</VuiTypography>}
+                  <Button type="submit" variant="contained" sx={{ minHeight: 44, justifySelf: "start" }}>
+                    Add contact
+                  </Button>
+                </VuiBox>
+              </form>
             </DetailSection>
 
           </VuiBox>
@@ -450,7 +500,7 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
   );
 }
 
-export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onUpdateClient, onLogActivity, onNewJobForClient, onPromiseForClient, onOpenJob }) {
+export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onUpdateClient, onLogActivity, onCreateContact, onNewJobForClient, onPromiseForClient, onOpenJob }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -516,7 +566,7 @@ export default function ClientsWorkspace({ clients, selectedClientId, clientDeta
   }
 
   if (selectedClientId) {
-    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onUpdateClient={onUpdateClient} onLogActivity={onLogActivity} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} onOpenJob={onOpenJob} headingRef={detailHeadingRef} />;
+    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onUpdateClient={onUpdateClient} onLogActivity={onLogActivity} onCreateContact={onCreateContact} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} onOpenJob={onOpenJob} headingRef={detailHeadingRef} />;
   }
 
   return (

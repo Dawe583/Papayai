@@ -541,6 +541,29 @@ export function vytvorRuntime(Etalon) {
     return typeof activityId === "string" && activityId ? activityId : null;
   }
 
+  function vytvorKontaktKlienta(id, fields) {
+    const D = Etalon.data;
+    if (!Etalon.ucet.mam() || typeof id !== "string" || !id ||
+        !fields || typeof fields !== "object" || Array.isArray(fields) ||
+        typeof D.klient !== "function" || typeof D.novyKontakt !== "function" ||
+        !Array.isArray(D.db?.kontakty) || !D.klient(id)) return null;
+    const limits = { jmeno: 80, role: 80, mail: 120, tel: 40 };
+    const keys = Object.keys(fields);
+    if (!keys.length || keys.some(key => !Object.hasOwn(limits, key))) return null;
+    const contact = {};
+    for (const key of keys) {
+      const value = fields[key];
+      if (typeof value !== "string") return null;
+      const trimmed = value.trim();
+      if (trimmed.length > limits[key] || (key === "jmeno" && !trimmed)) return null;
+      contact[key] = trimmed;
+    }
+    if (!contact.jmeno) return null;
+    const contactId = D.novyKontakt({ klient: id, ...contact });
+    return typeof contactId === "string" && contactId ? contactId : null;
+  }
+
+
 
 
   function vytvorZakazku(fields) {
@@ -1244,6 +1267,7 @@ export function vytvorRuntime(Etalon) {
     ctiKlienta,
     vytvorKlienta,
     ulozKlienta,
+    vytvorKontaktKlienta,
     zapisAktivituKlienta,
 
     vytvorZakazku,
