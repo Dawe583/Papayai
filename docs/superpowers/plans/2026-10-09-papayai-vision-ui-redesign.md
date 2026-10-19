@@ -144,6 +144,8 @@
 
 **Client activity note checkpoint:** Signed-in Client detail now logs a required, trimmed note through the guarded runtime action and the existing `D.novaAktivita()` owner; notes are limited to 500 characters and appear in the canonical activity timeline without a second business-data write path (`preview/ui/features/clients/ClientsWorkspace.jsx`, `preview/ui/runtime.mjs`). Runtime tests cover blank, overlong, unknown-client, and signed-out rejection. The browser regression logs a note and verifies its timeline entry; the integrated shell flow passes, and the isolated Vision build passes with 40 screens, 2 surfaces, 20 menu modules, and no invented data. Full Diary, People, retainer, deletion/Undo, and pinned-source visual parity remain open.
 
+**Client People checkpoint:** Client detail now reads contact people directly from the canonical `D.db.kontakty` records, filters strictly by the selected client ID, freezes the projected values, and renders a truthful empty state plus safe email/phone actions (`preview/ui/runtime.mjs`, `preview/ui/features/clients/ClientsWorkspace.jsx`). The signed-in browser regression proves empty-to-populated updates, role and email display, and exclusion of another client's contact; the focused runtime and integrated shell tests pass. The isolated Vision build passes with 40 screens, 2 surfaces, 20 menu modules, and no invented data. Contact create/edit/delete, agreement controls, and pinned-source visual parity remain open.
+
 
 
 

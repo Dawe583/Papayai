@@ -351,6 +351,23 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
                 </VuiBox>
                 : <VuiTypography variant="body2" color="text">No jobs linked to this client.</VuiTypography>}
             </DetailSection>
+            <DetailSection title="People">
+              {client.people === null
+                ? <VuiTypography variant="body2" color="text">People data is unavailable.</VuiTypography>
+                : client.people.length
+                  ? <VuiBox role="list" display="grid" gap={1.5}>
+                    {client.people.map((person, index) => (
+                      <VuiBox key={`${person.id}-${index}`} data-client-person={person.id} role="listitem" display="grid" gap={0.25} sx={{ minWidth: 0 }}>
+                        <VuiTypography variant="body2" color="white" sx={{ overflowWrap: "anywhere" }}>{person.name || "Unnamed contact"}</VuiTypography>
+                        {person.role && <VuiTypography variant="caption" color="text">{person.role}</VuiTypography>}
+                        {person.email && <ContactValue label="Email" value={person.email} />}
+                        {person.phone && <ContactValue label="Phone" value={person.phone} />}
+                      </VuiBox>
+                    ))}
+                  </VuiBox>
+                  : <VuiTypography variant="body2" color="text">No contact persons saved.</VuiTypography>}
+            </DetailSection>
+
           </VuiBox>
           <DetailSection title="Activity">
             <form onSubmit={logActivity}>

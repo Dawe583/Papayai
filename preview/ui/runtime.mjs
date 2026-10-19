@@ -420,6 +420,19 @@ export function vytvorRuntime(Etalon) {
       isContact: Boolean(event.kontakt),
       time: typeof event.cas === "string" ? event.cas : ""
     }));
+    const rawPeople = Array.isArray(D.db?.kontakty) ? D.db.kontakty : null;
+    const people = Array.isArray(rawPeople)
+      ? rawPeople
+        .filter(person => person && person.klient === id)
+        .map(person => Object.freeze({
+          id: typeof person.id === "string" ? person.id : "",
+          name: typeof person.jmeno === "string" ? person.jmeno : "",
+          role: typeof person.role === "string" ? person.role : "",
+          email: typeof person.mail === "string" ? person.mail : "",
+          phone: typeof person.tel === "string" ? person.tel : ""
+        }))
+      : null;
+
     const jobApiReady = typeof D.zive === "function" && typeof D.vPeci === "function" &&
       typeof D.archiv === "function" && typeof D.jmenoKlienta === "function" &&
       typeof D.jmenoCloveka === "function" && typeof D.zbyva === "function" &&
@@ -450,6 +463,7 @@ export function vytvorRuntime(Etalon) {
       firstDate: typeof client.prvni === "string" ? client.prvni : "",
       profile: profile ? Object.freeze({ axes: Object.freeze(axes), values: Object.freeze(values) }) : null,
       timeline: Object.freeze(events),
+      people: people ? Object.freeze(people) : null,
       jobs: Object.freeze(relatedJobs)
     });
   }

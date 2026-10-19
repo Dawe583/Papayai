@@ -782,6 +782,25 @@ ${build.stderr}`);
   assert.equal(await orchardHeading.evaluate(heading => heading === document.activeElement), true,
     "opening a client must move keyboard focus to its detail heading");
   assert.equal(await orchardDetail.getAttribute("data-client-detail-id"), "vision-directory-orchard");
+  const orchardPeople = orchardDetail.getByRole("region", { name: "People", exact: true });
+  await signedInPage.evaluate(() => window.Etalon.data.zmen(db => {
+    db.kontakty = (db.kontakty || []).filter(person => person.klient !== "vision-directory-orchard");
+  }));
+  assert.deepEqual(await signedInPage.evaluate(() => window.PapayaiRuntime.ctiKlienta("vision-directory-orchard").people), [],
+    "the Client detail projection must reflect the canonical empty People list");
+  await orchardPeople.getByText("No contact persons saved.", { exact: true }).waitFor();
+  await signedInPage.evaluate(() => window.Etalon.data.zmen(db => {
+    db.kontakty = db.kontakty || [];
+    db.kontakty.push(
+      { id: "vision-orchard-person", klient: "vision-directory-orchard", jmeno: "Lee Partner", role: "Finance", mail: "lee@orchard.test", tel: "+420 444" },
+      { id: "vision-other-person", klient: "vision-directory-lost", jmeno: "Hidden Person", role: "Director", mail: "hidden@example.test", tel: "" }
+    );
+  }));
+  await orchardPeople.getByText("Lee Partner", { exact: true }).waitFor();
+  assert.equal(await orchardPeople.getByText("Finance", { exact: true }).isVisible(), true);
+  assert.equal(await orchardPeople.getByRole("link", { name: "lee@orchard.test" }).getAttribute("href"), "mailto:lee@orchard.test");
+  assert.equal(await orchardPeople.getByText("Hidden Person", { exact: true }).count(), 0,
+    "the People section must never reveal another Client's contacts");
   const orchardJobs = orchardDetail.getByRole("region", { name: "Related jobs", exact: true });
   const orchardJob = orchardJobs.locator('[data-client-job="vision-orchard-related-job"]');
   assert.equal(await orchardJob.getByText("OS-01 Orchard brand refresh", { exact: true }).isVisible(), true,
