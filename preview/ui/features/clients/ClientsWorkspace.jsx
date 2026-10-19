@@ -179,7 +179,7 @@ function DetailSection({ title, children }) {
   );
 }
 
-function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, onLogActivity, onCreateContact, onUpdateContact, onRemoveContact, onNewJobForClient, onPromiseForClient, onOpenJob, headingRef }) {
+function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, onUpdateAgreement, onLogActivity, onCreateContact, onUpdateContact, onRemoveContact, onNewJobForClient, onPromiseForClient, onOpenJob, headingRef }) {
   const fields = client ? [
     ["Primary contact", client.contact],
     ["Email", client.email],
@@ -204,6 +204,13 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
   const [contactEditError, setContactEditError] = useState("");
   const [contactToRemove, setContactToRemove] = useState(null);
   const [contactRemovalError, setContactRemovalError] = useState("");
+  const [agreementDraft, setAgreementDraft] = useState({ sla: client?.sla || "", rating: String(client?.rating ?? 0) });
+  const [agreementError, setAgreementError] = useState("");
+
+  useEffect(() => {
+    setAgreementDraft({ sla: client?.sla || "", rating: String(client?.rating ?? 0) });
+    setAgreementError("");
+  }, [client?.id, client?.sla, client?.rating]);
 
   function openContactRemoval(person) {
     setContactToRemove(person);
@@ -247,6 +254,18 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
       return;
     }
     cancelContactEdit();
+  }
+
+  function saveAgreement(event) {
+    event.preventDefault();
+    const rating = Number(agreementDraft.rating);
+    if (!client || !Number.isInteger(rating) || rating < 0 || rating > 5 ||
+        typeof onUpdateAgreement !== "function" ||
+        !onUpdateAgreement(client.id, { sla: agreementDraft.sla, hodnoceni: rating })) {
+      setAgreementError("The agreement was not saved. Check the service level and rating.");
+      return;
+    }
+    setAgreementError("");
   }
 
   function addContact(event) {
@@ -376,6 +395,34 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
                   </VuiBox>
                 ))
                 : <VuiTypography variant="body2" color="text">Profile metrics are unavailable.</VuiTypography>}
+            </DetailSection>
+            <DetailSection title="Agreement">
+              <form aria-label="Edit client agreement" onSubmit={saveAgreement}>
+                <VuiBox display="grid" gap={1.5}>
+                  <TextField
+                    fullWidth
+                    label="Service level"
+                    value={agreementDraft.sla}
+                    onChange={event => setAgreementDraft(current => ({ ...current, sla: event.target.value }))}
+                    inputProps={{ maxLength: 120 }}
+                  />
+                  <TextField
+                    fullWidth
+                    select
+                    label="Client rating"
+                    value={agreementDraft.rating}
+                    onChange={event => setAgreementDraft(current => ({ ...current, rating: event.target.value }))}
+                    SelectProps={{ native: true }}
+                  >
+                    <option value="0">Not rated</option>
+                    {[1, 2, 3, 4, 5].map(rating => <option key={rating} value={String(rating)}>{rating} of 5</option>)}
+                  </TextField>
+                  {agreementError && <VuiTypography variant="caption" color="error" role="alert">{agreementError}</VuiTypography>}
+                  <Button type="submit" variant="contained" sx={{ minHeight: 44, justifySelf: "start" }}>
+                    Save agreement
+                  </Button>
+                </VuiBox>
+              </form>
             </DetailSection>
             <DetailSection title="Related jobs">
               {client.jobs.length
@@ -625,7 +672,7 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
   );
 }
 
-export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onUpdateClient, onLogActivity, onCreateContact, onUpdateContact, onRemoveContact, onNewJobForClient, onPromiseForClient, onOpenJob }) {
+export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onUpdateClient, onUpdateAgreement, onLogActivity, onCreateContact, onUpdateContact, onRemoveContact, onNewJobForClient, onPromiseForClient, onOpenJob }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -691,7 +738,7 @@ export default function ClientsWorkspace({ clients, selectedClientId, clientDeta
   }
 
   if (selectedClientId) {
-    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onUpdateClient={onUpdateClient} onLogActivity={onLogActivity} onCreateContact={onCreateContact} onUpdateContact={onUpdateContact} onRemoveContact={onRemoveContact} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} onOpenJob={onOpenJob} headingRef={detailHeadingRef} />;
+    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onUpdateClient={onUpdateClient} onUpdateAgreement={onUpdateAgreement} onLogActivity={onLogActivity} onCreateContact={onCreateContact} onUpdateContact={onUpdateContact} onRemoveContact={onRemoveContact} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} onOpenJob={onOpenJob} headingRef={detailHeadingRef} />;
   }
 
   return (

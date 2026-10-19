@@ -291,6 +291,7 @@ function AppShell({ snapshot, runtime, colorMode }) {
           onUpdateClientContact={runtime.ulozKontaktKlienta}
           onRemoveClientContact={runtime.smazKontaktKlienta}
           onUpdateClient={runtime.ulozKlienta}
+          onUpdateClientAgreement={runtime.ulozDohoduKlienta}
           onNewJobForClient={handleNewJobForClient}
           onPromiseForClient={handlePromiseForClient}
           onProposalFilter={runtime.nastavFiltrNabidek}

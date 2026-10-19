@@ -460,6 +460,10 @@ export function vytvorRuntime(Etalon) {
         ? Etalon.slovnik.odkud(client.odkud)
         : typeof client.odkud === "string" ? client.odkud : "",
       state: typeof client.stav === "string" ? client.stav : "klient",
+      sla: typeof client.sla === "string" ? client.sla : "",
+      rating: Number.isInteger(client.hodnoceni) && client.hodnoceni >= 0 && client.hodnoceni <= 5
+        ? client.hodnoceni
+        : 0,
       firstDate: typeof client.prvni === "string" ? client.prvni : "",
       profile: profile ? Object.freeze({ axes: Object.freeze(axes), values: Object.freeze(values) }) : null,
       timeline: Object.freeze(events),
@@ -531,6 +535,29 @@ export function vytvorRuntime(Etalon) {
       return true;
     }) === true;
   }
+
+  function ulozDohoduKlienta(id, fields) {
+    const D = Etalon.data;
+    if (!Etalon.ucet.mam() || typeof id !== "string" || !id || !fields ||
+        typeof fields !== "object" || Array.isArray(fields) ||
+        Object.keys(fields).length !== 2 || !Object.hasOwn(fields, "sla") || !Object.hasOwn(fields, "hodnoceni") ||
+        typeof fields.sla !== "string" || fields.sla.trim().length > 120 ||
+        !Number.isInteger(fields.hodnoceni) || fields.hodnoceni < 0 || fields.hodnoceni > 5 ||
+        typeof D.klient !== "function" || typeof D.zmen !== "function" ||
+        !Array.isArray(D.db?.klienti) || !D.klient(id)) return false;
+    const sla = fields.sla.trim();
+    const rating = fields.hodnoceni;
+    const current = D.klient(id);
+    if (current.sla === sla && current.hodnoceni === rating) return true;
+    return D.zmen(db => {
+      const client = db.klienti.find(item => item && item.id === id);
+      if (!client) return false;
+      client.sla = sla;
+      client.hodnoceni = rating;
+      return true;
+    }) === true;
+  }
+
 
   function zapisAktivituKlienta(id, note) {
     const D = Etalon.data;
@@ -1300,6 +1327,7 @@ export function vytvorRuntime(Etalon) {
     ctiKlienta,
     vytvorKlienta,
     ulozKlienta,
+    ulozDohoduKlienta,
     vytvorKontaktKlienta,
     ulozKontaktKlienta,
     smazKontaktKlienta,

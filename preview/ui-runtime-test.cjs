@@ -635,6 +635,46 @@ test("runtime updates known client profile fields through one guarded data write
   assert.equal(signedOut.ulozKlienta("client-1", { jmeno: "Blocked" }), false);
   assert.equal(writes, 2, "signed-out callers must not mutate Client data");
 });
+
+test("runtime updates Client agreement fields atomically with bounded values", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const client = { id: "client-agreement", jmeno: "Agreement Studio", sla: "Weekly", hodnoceni: 2 };
+  const db = { klienti: [client] };
+  let writes = 0;
+  const data = {
+    usazeno: () => true,
+    db,
+    klient: id => db.klienti.find(item => item.id === id) || null,
+    profilKlienta: () => null,
+    zmen: update => { writes++; return update(db); }
+  };
+  const Etalon = {
+    data,
+    ucet: { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) },
+    klientiPlus: { historie: () => [] }
+  };
+  const runtime = vytvorRuntime(Etalon);
+  assert.equal(runtime.ctiKlienta(client.id).sla, "Weekly");
+  assert.equal(runtime.ctiKlienta(client.id).rating, 2);
+  assert.equal(runtime.ulozDohoduKlienta(client.id, { sla: "  Within two days  ", hodnoceni: 5 }), true);
+  assert.deepEqual({ sla: client.sla, hodnoceni: client.hodnoceni }, { sla: "Within two days", hodnoceni: 5 });
+  assert.equal(writes, 1, "one agreement save must update both fields through one canonical write");
+  assert.equal(runtime.ulozDohoduKlienta(client.id, { sla: "x".repeat(121), hodnoceni: 3 }), false);
+  assert.equal(runtime.ulozDohoduKlienta(client.id, { sla: "valid", hodnoceni: 5.5 }), false);
+  assert.equal(runtime.ulozDohoduKlienta(client.id, { sla: "valid", hodnoceni: 6 }), false);
+  assert.equal(runtime.ulozDohoduKlienta(client.id, { sla: "valid", hodnoceni: "4" }), false);
+  assert.equal(runtime.ulozDohoduKlienta("missing", { sla: "valid", hodnoceni: 3 }), false);
+  assert.equal(runtime.ulozDohoduKlienta(client.id, { sla: "valid", hodnoceni: 3, gdpr: true }), false);
+  assert.equal(writes, 1, "invalid fields must not reach the canonical writer");
+  assert.equal(runtime.ulozDohoduKlienta(client.id, { sla: "", hodnoceni: 0 }), true);
+  assert.deepEqual({ sla: client.sla, hodnoceni: client.hodnoceni }, { sla: "", hodnoceni: 0 },
+    "an empty SLA and zero rating must represent cleared and unrated values");
+  assert.equal(writes, 2);
+  const signedOut = vytvorRuntime({ ...Etalon, ucet: { mam: () => false, kdo: () => ({}) } });
+  assert.equal(signedOut.ulozDohoduKlienta(client.id, { sla: "Blocked", hodnoceni: 1 }), false);
+  assert.equal(writes, 2, "signed-out agreement edits must not write");
+});
 test("runtime logs a non-empty Client activity note only through the signed-in activity owner", async () => {
   const { vytvorRuntime } = await import("./ui/runtime.mjs");
   const client = { id: "client-1", jmeno: "Example client" };

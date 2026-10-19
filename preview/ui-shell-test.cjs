@@ -782,6 +782,29 @@ ${build.stderr}`);
   assert.equal(await orchardHeading.evaluate(heading => heading === document.activeElement), true,
     "opening a client must move keyboard focus to its detail heading");
   assert.equal(await orchardDetail.getAttribute("data-client-detail-id"), "vision-directory-orchard");
+  await signedInPage.evaluate(() => window.Etalon.data.zmen(db => {
+    const client = db.klienti.find(item => item.id === "vision-directory-orchard");
+    client.sla = "Weekly";
+    client.hodnoceni = 2;
+    return true;
+  }));
+  const agreementForm = orchardDetail.locator('form[aria-label="Edit client agreement"]');
+  await agreementForm.getByLabel("Service level").fill("Response within two business days");
+  await agreementForm.getByRole("combobox", { name: "Client rating" }).selectOption("4");
+  await agreementForm.getByRole("button", { name: "Save agreement", exact: true }).click();
+  await signedInPage.waitForFunction(() => {
+    const client = window.Etalon.data.db.klienti.find(item => item.id === "vision-directory-orchard");
+    return client?.sla === "Response within two business days" && client.hodnoceni === 4;
+  });
+  assert.deepEqual(await signedInPage.evaluate(() => {
+    const client = window.Etalon.data.db.klienti.find(item => item.id === "vision-directory-orchard");
+    return { sla: client.sla, rating: client.hodnoceni, tags: client.stitky, status: client.stav };
+  }), {
+    sla: "Response within two business days",
+    rating: 4,
+    tags: ["Branding"],
+    status: "klient"
+  }, "saving Client agreement terms must preserve unrelated client data");
   const orchardPeople = orchardDetail.getByRole("region", { name: "People", exact: true });
   await signedInPage.evaluate(() => window.Etalon.data.zmen(db => {
     db.kontakty = (db.kontakty || []).filter(person => person.klient !== "vision-directory-orchard");
