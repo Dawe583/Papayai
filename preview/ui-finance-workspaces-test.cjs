@@ -310,16 +310,19 @@ test("Cash, Cashflow, annual sheet, Runway, and scenarios use distinct real fina
   assert.ok(Math.min(...balanceHelp.backgrounds.map(background => contrastRatio(balanceHelp.foreground, background))) >= 4.5,
     `Runway balance help must meet WCAG AA against its dark surface: ${JSON.stringify(balanceHelp)}`);
   const incomeChart = runway.getByRole("img", { name: /committed and weighted/i });
-  assert.equal(await incomeChart.locator("rect").first().evaluate(element => getComputedStyle(element).fill), "rgb(0, 117, 255)",
-    "committed income must use the pinned Vision brand token instead of the browser's default black");
-  const weightedBar = await incomeChart.locator("rect").nth(1).evaluate(element => ({
-    computed: getComputedStyle(element).fill,
-    attribute: element.getAttribute("fill")
-  }));
-  assert.equal(weightedBar.computed, "rgb(255, 181, 71)",
-    `weighted income must use the pinned Vision warning token: ${JSON.stringify(weightedBar)}`);
-  assert.equal(await incomeChart.locator("text").first().evaluate(element => getComputedStyle(element).fill), "rgb(203, 213, 225)",
-    "chart labels must use the Vision text token");
+  const incomeSvg = incomeChart.locator("svg.apexcharts-svg");
+  await incomeSvg.waitFor();
+  assert.equal(await incomeChart.locator(".apexcharts-series").count(), 2,
+    "Runway income confidence must render committed and weighted series through the pinned Apex chart");
+  const incomeStrokes = await incomeChart.locator(".apexcharts-series path[stroke]").evaluateAll(paths =>
+    paths.map(path => path.getAttribute("stroke")?.toLowerCase())
+  );
+  assert.deepEqual(incomeStrokes, ["#0075ff", "#ffb547"],
+    `Committed and weighted series must retain Vision brand and warning colors: ${JSON.stringify(incomeStrokes)}`);
+  const balanceChart = runway.getByRole("img", { name: /projected account balance/i });
+  await balanceChart.locator("svg.apexcharts-svg").waitFor();
+  assert.equal(await balanceChart.locator(".apexcharts-series").count(), 1,
+    "Monthly cash path must render the owner balance series through the pinned Apex chart");
   const tableVisibility = await runway.getByRole("table", { name: "Twelve-month runway" }).evaluate(table => ({
     tableWidth: table.getBoundingClientRect().width,
     viewportWidth: table.parentElement.clientWidth
@@ -610,7 +613,8 @@ test("Runway adapts the pinned Vision Dashboard composition", async () => {
     const balanceChart = monthlyPath.getByRole("img", { name: /projected account balance/i });
     const incomeChart = incomeConfidence.getByRole("img", { name: /committed and weighted/i });
     assert.equal(await balanceChart.count(), 1, "Monthly cash path must expose its accessible balance line chart");
-    assert.equal(await balanceChart.locator("polyline").count(), 1, "Monthly cash path must render a line connecting the forecast");
+    assert.equal(await balanceChart.locator("svg.apexcharts-svg").count(), 1, "Monthly cash path must render the pinned Apex chart");
+    assert.equal(await balanceChart.locator(".apexcharts-series").count(), 1, "Monthly cash path must preserve one owner balance series");
     assert.equal(await incomeChart.count(), 1, "Income confidence must expose the committed/weighted chart");
     const runwayTablePanel = runway.getByRole("region", { name: "Twelve-month runway", exact: true });
     const monthlyTable = runwayTablePanel.getByRole("table", { name: "Twelve-month runway" });

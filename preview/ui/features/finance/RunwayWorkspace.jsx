@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Stack, TextField } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
+import ReactApexChart from "react-apexcharts";
 import ScenariosWorkspace from "./ScenariosWorkspace";
 import { visionColors } from "../../theme.js";
 const isLightTheme = theme => theme.palette.dark.body !== visionColors.body;
@@ -55,69 +56,88 @@ function RunwayFigures({ model }) {
   );
 }
 
+const currency = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+function chartOptions(months, colors, annotations) {
+  return {
+    chart: { toolbar: { show: false }, animations: { enabled: false } },
+    tooltip: {
+      theme: "dark",
+      y: { formatter: value => Number.isFinite(value) ? `${currency.format(value)} CZK` : "Unknown" }
+    },
+    dataLabels: { enabled: false },
+    stroke: { curve: "smooth", width: 3 },
+    xaxis: {
+      type: "category",
+      categories: months.map(month => month.shortLabel || month.label),
+      labels: { style: { colors: visionColors.text, fontSize: "10px" } },
+      axisBorder: { show: false },
+      axisTicks: { show: false }
+    },
+    yaxis: {
+      labels: {
+        style: { colors: visionColors.text, fontSize: "10px" },
+        formatter: value => currency.format(value)
+      }
+    },
+    legend: { show: false },
+    grid: { strokeDashArray: 5, borderColor: "#56577A" },
+    annotations: {
+      ...annotations,
+      xaxis: annotations?.xaxis || [],
+      yaxis: annotations?.yaxis || [],
+      points: annotations?.points || [],
+      texts: annotations?.texts || [],
+      images: annotations?.images || [],
+      shapes: annotations?.shapes || []
+    },
+    fill: {
+      type: "gradient",
+      gradient: {
+        shade: "dark",
+        type: "vertical",
+        shadeIntensity: 0,
+        inverseColors: false,
+        opacityFrom: 0.55,
+        opacityTo: 0,
+        stops: [0, 90, 100]
+      },
+      colors
+    },
+    colors
+  };
+}
+
 function IncomeChart({ months }) {
-  const width = 1000;
-  const height = 250;
-  const left = 48;
-  const right = 20;
-  const top = 18;
-  const baseline = 192;
-  const maxValue = Math.max(1, ...months.flatMap(month => [month.committed, month.weighted]));
-  const usableWidth = width - left - right;
-  const groupWidth = months.length ? usableWidth / months.length : usableWidth;
-  const barWidth = Math.max(4, Math.min(22, (groupWidth - 12) / 2));
-  const plotHeight = baseline - top;
+  const series = useMemo(() => [
+    { name: "Committed", data: months.map(month => Number.isFinite(month.committed) ? month.committed : null) },
+    { name: "Weighted", data: months.map(month => Number.isFinite(month.weighted) ? month.weighted : null) }
+  ], [months]);
+  const options = useMemo(() => chartOptions(months, [visionColors.brand, visionColors.warning]), [months]);
 
   return (
-    <svg role="img" aria-label="Committed and weighted income across 12 months" viewBox={`0 0 ${width} ${height}`} style={{ display: "block", width: "100%", height: "auto" }}>
-      <line x1={left} y1={baseline} x2={width - right} y2={baseline} stroke={visionColors.text} strokeOpacity="0.25" />
-      <line x1={left} y1={top} x2={left} y2={baseline} stroke={visionColors.text} strokeOpacity="0.15" />
-      {months.map((month, index) => {
-        const center = left + groupWidth * (index + 0.5);
-        const committedHeight = month.committed / maxValue * plotHeight;
-        const weightedHeight = month.weighted / maxValue * plotHeight;
-        return (
-          <g key={month.label} aria-hidden="true">
-            <rect x={center - barWidth - 2} y={baseline - committedHeight} width={barWidth} height={committedHeight} rx="3" fill={visionColors.brand} />
-            <rect x={center + 2} y={baseline - weightedHeight} width={barWidth} height={weightedHeight} rx="3" fill={visionColors.warning} />
-            <text x={center} y={baseline + 24} textAnchor="middle" fill={visionColors.text} opacity="0.75" fontSize="13">{month.shortLabel}</text>
-          </g>
-        );
-      })}
-    </svg>
+    <div role="img" aria-label="Committed and weighted income across 12 months">
+      <ReactApexChart type="area" series={series} options={options} width="100%" height={240} />
+    </div>
   );
 }
 
 function BalanceChart({ months }) {
-  const values = months.map(month => month.balance);
-  const known = values.filter(Number.isFinite);
-  if (!known.length) return <VuiTypography role="status" variant="body2" color="text">Projected balances are unknown until an account balance is recorded.</VuiTypography>;
+  const hasKnownBalance = months.some(month => Number.isFinite(month.balance));
 
-  const width = 1000;
-  const height = 210;
-  const left = 48;
-  const right = 20;
-  const top = 16;
-  const bottom = 166;
-  const min = Math.min(0, ...known);
-  const max = Math.max(0, ...known);
-  const span = max - min || 1;
-  const x = index => left + index * (width - left - right) / Math.max(1, months.length - 1);
-  const y = value => top + (max - value) / span * (bottom - top);
-  const points = months.map((month, index) => Number.isFinite(month.balance) ? `${x(index)},${y(month.balance)}` : null).filter(Boolean);
-  const zeroY = y(0);
+  const series = useMemo(() => [{
+    name: "Projected balance",
+    data: months.map(month => Number.isFinite(month.balance) ? month.balance : null)
+  }], [months]);
+  const options = useMemo(() => chartOptions(months, [visionColors.brand], {
+    yaxis: [{ y: 0, borderColor: visionColors.error, strokeDashArray: 5 }]
+  }), [months]);
+  if (!hasKnownBalance) return <VuiTypography role="status" variant="body2" color="text">Projected balances are unknown until an account balance is recorded.</VuiTypography>;
 
   return (
-    <svg role="img" aria-label="Projected account balance, including negative balances" viewBox={`0 0 ${width} ${height}`} style={{ display: "block", width: "100%", height: "auto" }}>
-      <line x1={left} y1={zeroY} x2={width - right} y2={zeroY} stroke={visionColors.error} strokeDasharray="5 5" strokeOpacity="0.8" />
-      {points.length > 1 && <polyline points={points.join(" ")} fill="none" stroke={visionColors.brand} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />}
-      {months.map((month, index) => Number.isFinite(month.balance) && (
-        <g key={month.label} aria-hidden="true">
-          <circle cx={x(index)} cy={y(month.balance)} r="5" fill={month.balance < 0 ? visionColors.error : visionColors.brand} />
-          <text x={x(index)} y={bottom + 24} textAnchor="middle" fill={visionColors.text} opacity="0.75" fontSize="13">{month.shortLabel}</text>
-        </g>
-      ))}
-    </svg>
+    <div role="img" aria-label="Projected account balance, including negative balances">
+      <ReactApexChart type="area" series={series} options={options} width="100%" height={240} />
+    </div>
   );
 }
 
