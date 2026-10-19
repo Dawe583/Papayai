@@ -569,6 +569,22 @@ test("Cash leads with a semantic receivables position and keeps invoice records 
     assert.ok(receivablesBounds.bottom <= invoiceBounds.y + 1,
       `Cash must lead with its receivables position before the invoice ledger: ${JSON.stringify({ receivablesBounds, invoiceBounds })}`);
     await assertSideBySide(issuedInvoices, readyToInvoice, "Cash invoice ledger and billing queue");
+    await page.setViewportSize({ width: 1024, height: 900 });
+    const lgBillingColumns = await Promise.all([
+      measureElementBounds(issuedInvoices),
+      measureElementBounds(readyToInvoice)
+    ]);
+    assert.ok(Math.abs(lgBillingColumns[0].width / (lgBillingColumns[0].width + lgBillingColumns[1].width) - 7 / 12) < 0.02,
+      `Cash must match pinned Billing's lg=7/5 grid: ${JSON.stringify(lgBillingColumns)}`);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const xlBillingColumns = await Promise.all([
+      measureElementBounds(issuedInvoices),
+      measureElementBounds(readyToInvoice)
+    ]);
+    assert.ok(Math.abs(xlBillingColumns[0].width / (xlBillingColumns[0].width + xlBillingColumns[1].width) - 8 / 12) < 0.02,
+      `Cash must match pinned Billing's xl=8/4 grid: ${JSON.stringify(xlBillingColumns)}`);
+
 
     const invoiceList = issuedInvoices.getByRole("list");
     assert.equal(await invoiceList.count(), 1, "issued invoices must use the pinned vertical-list composition");

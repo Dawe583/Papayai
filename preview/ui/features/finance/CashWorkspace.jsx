@@ -353,7 +353,7 @@ export default function CashWorkspace({ model, finance, onNavigate, onMarkPaid }
 
       <ReceivablesPosition items={metrics} periodLabel={model.periodLabel} />
       <Grid container spacing={2}>
-        <Grid item xs={12} lg={8} sx={{ minWidth: 0 }}>
+        <Grid item xs={12} lg={7} xl={8} sx={{ minWidth: 0 }}>
           <Panel title="Issued invoices" action={<VuiTypography variant="caption" color="dark">Outstanding: {model.openAmountText} CZK</VuiTypography>}>
             {!invoices.length ? (
               <VuiBox role="status" py={2}>
@@ -413,7 +413,7 @@ export default function CashWorkspace({ model, finance, onNavigate, onMarkPaid }
             )}
           </Panel>
         </Grid>
-        <Grid item xs={12} lg={4} sx={{ minWidth: 0 }}>
+        <Grid item xs={12} lg={5} xl={4} sx={{ minWidth: 0 }}>
           <Panel title="Ready to invoice">
             {!invoiceDrafts.length ? (
               <VuiBox role="status" py={2}>
