@@ -179,7 +179,7 @@ function DetailSection({ title, children }) {
   );
 }
 
-function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, onLogActivity, onCreateContact, onNewJobForClient, onPromiseForClient, onOpenJob, headingRef }) {
+function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, onLogActivity, onCreateContact, onUpdateContact, onNewJobForClient, onPromiseForClient, onOpenJob, headingRef }) {
   const fields = client ? [
     ["Primary contact", client.contact],
     ["Email", client.email],
@@ -199,6 +199,29 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
   const [activityError, setActivityError] = useState("");
   const [contactDraft, setContactDraft] = useState({ jmeno: "", role: "", mail: "", tel: "" });
   const [contactError, setContactError] = useState("");
+  const [editingContactId, setEditingContactId] = useState("");
+  const [contactEditDraft, setContactEditDraft] = useState(null);
+  const [contactEditError, setContactEditError] = useState("");
+
+  function openContactEdit(person) {
+    setEditingContactId(person.id);
+    setContactEditDraft({ jmeno: person.name || "", role: person.role || "", mail: person.email || "", tel: person.phone || "" });
+    setContactEditError("");
+  }
+  function cancelContactEdit() {
+    setEditingContactId("");
+    setContactEditDraft(null);
+    setContactEditError("");
+  }
+  function saveContactEdit(event, person) {
+    event.preventDefault();
+    if (!client || !person.id || typeof onUpdateContact !== "function" ||
+        !onUpdateContact(client.id, person.id, contactEditDraft)) {
+      setContactEditError("The contact was not saved. Check the details and try again.");
+      return;
+    }
+    cancelContactEdit();
+  }
 
   function addContact(event) {
     event.preventDefault();
@@ -368,11 +391,60 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
                 : client.people.length
                   ? <VuiBox role="list" display="grid" gap={1.5}>
                     {client.people.map((person, index) => (
-                      <VuiBox key={`${person.id}-${index}`} data-client-person={person.id} role="listitem" display="grid" gap={0.25} sx={{ minWidth: 0 }}>
-                        <VuiTypography variant="body2" color="white" sx={{ overflowWrap: "anywhere" }}>{person.name || "Unnamed contact"}</VuiTypography>
-                        {person.role && <VuiTypography variant="caption" color="text">{person.role}</VuiTypography>}
-                        {person.email && <ContactValue label="Email" value={person.email} />}
-                        {person.phone && <ContactValue label="Phone" value={person.phone} />}
+                      <VuiBox key={`${person.id}-${index}`} data-client-person={person.id} role="listitem" display="grid" gap={1} sx={{ minWidth: 0 }}>
+                        <VuiBox display="grid" gridTemplateColumns="minmax(0, 1fr) auto" alignItems="start" gap={1}>
+                          <VuiBox display="grid" gap={0.25} sx={{ minWidth: 0 }}>
+                            <VuiTypography variant="body2" color="white" sx={{ overflowWrap: "anywhere" }}>{person.name || "Unnamed contact"}</VuiTypography>
+                            {person.role && <VuiTypography variant="caption" color="text">{person.role}</VuiTypography>}
+                            {person.email && <ContactValue label="Email" value={person.email} />}
+                            {person.phone && <ContactValue label="Phone" value={person.phone} />}
+                          </VuiBox>
+                          <Button type="button" variant="outlined" aria-label={`Edit ${person.name || "contact"}`} onClick={() => openContactEdit(person)} sx={{ minHeight: 44 }}>
+                            Edit
+                          </Button>
+                        </VuiBox>
+                        {editingContactId === person.id && contactEditDraft && (
+                          <form aria-label={`Edit contact person ${person.name || "contact"}`} onSubmit={event => saveContactEdit(event, person)}>
+                            <VuiBox display="grid" gap={1.5}>
+                              <TextField
+                                fullWidth
+                                required
+                                label="Name"
+                                value={contactEditDraft.jmeno}
+                                onChange={event => setContactEditDraft(current => ({ ...current, jmeno: event.target.value }))}
+                                inputProps={{ maxLength: 80 }}
+                              />
+                              <TextField
+                                fullWidth
+                                label="Role"
+                                value={contactEditDraft.role}
+                                onChange={event => setContactEditDraft(current => ({ ...current, role: event.target.value }))}
+                                inputProps={{ maxLength: 80 }}
+                              />
+                              <TextField
+                                fullWidth
+                                type="email"
+                                label="Email"
+                                value={contactEditDraft.mail}
+                                onChange={event => setContactEditDraft(current => ({ ...current, mail: event.target.value }))}
+                                inputProps={{ maxLength: 120 }}
+                              />
+                              <TextField
+                                fullWidth
+                                type="tel"
+                                label="Phone"
+                                value={contactEditDraft.tel}
+                                onChange={event => setContactEditDraft(current => ({ ...current, tel: event.target.value }))}
+                                inputProps={{ maxLength: 40 }}
+                              />
+                              {contactEditError && <VuiTypography variant="caption" color="error" role="alert">{contactEditError}</VuiTypography>}
+                              <VuiBox display="flex" gap={1} flexWrap="wrap">
+                                <Button type="submit" variant="contained" sx={{ minHeight: 44 }}>Save contact</Button>
+                                <Button type="button" onClick={cancelContactEdit} sx={{ minHeight: 44 }}>Cancel edit</Button>
+                              </VuiBox>
+                            </VuiBox>
+                          </form>
+                        )}
                       </VuiBox>
                     ))}
                   </VuiBox>
@@ -500,7 +572,7 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
   );
 }
 
-export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onUpdateClient, onLogActivity, onCreateContact, onNewJobForClient, onPromiseForClient, onOpenJob }) {
+export default function ClientsWorkspace({ clients, selectedClientId, clientDetail, onOpenClient, onBack, onCreateClient, onUpdateClient, onLogActivity, onCreateContact, onUpdateContact, onNewJobForClient, onPromiseForClient, onOpenJob }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -566,7 +638,7 @@ export default function ClientsWorkspace({ clients, selectedClientId, clientDeta
   }
 
   if (selectedClientId) {
-    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onUpdateClient={onUpdateClient} onLogActivity={onLogActivity} onCreateContact={onCreateContact} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} onOpenJob={onOpenJob} headingRef={detailHeadingRef} />;
+    return <ClientDetailWorkspace client={clientDetail} requestedId={selectedClientId} onBack={onBack} onUpdateClient={onUpdateClient} onLogActivity={onLogActivity} onCreateContact={onCreateContact} onUpdateContact={onUpdateContact} onNewJobForClient={onNewJobForClient} onPromiseForClient={onPromiseForClient} onOpenJob={onOpenJob} headingRef={detailHeadingRef} />;
   }
 
   return (

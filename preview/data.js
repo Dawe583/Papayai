@@ -5156,6 +5156,29 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  function ulozKontakt(id, klientId, pole) {
+    if (typeof id !== 'string' || !id || typeof klientId !== 'string' || !klient(klientId) ||
+        !pole || typeof pole !== 'object' || Array.isArray(pole)) return false;
+    var klice = ['jmeno', 'role', 'mail', 'tel'];
+    if (Object.keys(pole).length !== klice.length ||
+        klice.some(function (k) { return !Object.prototype.hasOwnProperty.call(pole, k) || typeof pole[k] !== 'string'; })) return false;
+    var jmeno = pole.jmeno.trim().slice(0, 80);
+    var kontakt = (db.kontakty || []).find(function (x) { return x && x.id === id && x.klient === klientId; });
+    if (!kontakt) return false;
+    var fields = {
+      jmeno: jmeno,
+      role: typeof pole.role === 'string' ? pole.role.trim().slice(0, 80) : '',
+      mail: typeof pole.mail === 'string' ? pole.mail.trim().slice(0, 120) : '',
+      tel: typeof pole.tel === 'string' ? pole.tel.trim().slice(0, 40) : ''
+    };
+    return zmen(function (d) {
+      var row = (d.kontakty || []).find(function (x) { return x && x.id === id && x.klient === klientId; });
+      if (!row) return false;
+      Object.assign(row, fields);
+      return true;
+    });
+  }
+
   /** Aktivity jednoho klienta, nejnovější první. */
   function aktivityKlienta(id) {
     return (db.aktivity || []).filter(function (a) { return a && a.klient === id; })
@@ -6442,6 +6465,7 @@ window.Etalon = window.Etalon || {};
     webKlienta: webKlienta, normJmeno: normJmeno,
     novaAktivita: novaAktivita, aktivityKlienta: aktivityKlienta,
     novyKontakt: novyKontakt,
+    ulozKontakt: ulozKontakt,
     osaKlienta: osaKlienta, posledniKontakt: posledniKontakt,
     utratil: utratil, souhrnyKlientu: souhrnyKlientu, teplo: teplo,
     followup: followup, dnesObvolat: dnesObvolat,

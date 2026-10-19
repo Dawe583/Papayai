@@ -406,7 +406,7 @@ function MessagePanel({ title, children }) {
   );
 }
 
-export default function PreviewDashboard({ active, snapshot, clientId, clientDetail, onNavigate, onOwnerFilter, onJobLookup, onJobFieldSave, onAssignJobOwner, onMoveJobToPhase, onSchedulePipelineFollowup, onRecordPipelineOutcome, onSetPipelineLeadSource, onCreateJob, jobPrefill, onJobPrefillConsumed, onCreateClient, onUpdateClient, onLogClientActivity, onCreateClientContact, onNewJobForClient, onPromiseForClient, onProposalFilter, onCreateProposal, onSetProposalStatus, onRejectProposal, onAcceptedAction, onPromiseOwnerFilter, onTogglePromise, onAssignPromiseOwner, onCreatePromise, promiseCreateClientId, onPromisePrefillConsumed, onReschedulePromise, onDeadlineRangeChange, onPromiseObligation, onCompleteTask, onCreateTask, onCapture, onMicrophoneEnabledChange, onSearchQueryChange, onSearchScopeChange, inboxActions, growth, finance, documentActions, operationsActions, workActions, githubActions, titleColor }) {
+export default function PreviewDashboard({ active, snapshot, clientId, clientDetail, onNavigate, onOwnerFilter, onJobLookup, onJobFieldSave, onAssignJobOwner, onMoveJobToPhase, onSchedulePipelineFollowup, onRecordPipelineOutcome, onSetPipelineLeadSource, onCreateJob, jobPrefill, onJobPrefillConsumed, onCreateClient, onUpdateClient, onLogClientActivity, onCreateClientContact, onUpdateClientContact, onNewJobForClient, onPromiseForClient, onProposalFilter, onCreateProposal, onSetProposalStatus, onRejectProposal, onAcceptedAction, onPromiseOwnerFilter, onTogglePromise, onAssignPromiseOwner, onCreatePromise, promiseCreateClientId, onPromisePrefillConsumed, onReschedulePromise, onDeadlineRangeChange, onPromiseObligation, onCompleteTask, onCreateTask, onCapture, onMicrophoneEnabledChange, onSearchQueryChange, onSearchScopeChange, inboxActions, growth, finance, documentActions, operationsActions, workActions, githubActions, titleColor }) {
   const [selectedJobPhases, setSelectedJobPhases] = useState([]);
   const [selectedJobId, setSelectedJobId] = useState(null);
   const consumeJobPrefill = () => {
@@ -590,6 +590,7 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
                       onUpdateClient={onUpdateClient}
                       onLogActivity={onLogClientActivity}
                       onCreateContact={onCreateClientContact}
+                      onUpdateContact={onUpdateClientContact}
                       onNewJobForClient={onNewJobForClient}
                       onPromiseForClient={onPromiseForClient}
                       onOpenJob={id => navigateSearchResult("zakazka", id)}

@@ -812,14 +812,36 @@ ${build.stderr}`);
     tel: "+420 444"
   });
   await orchardPeople.getByText("Lee Partner", { exact: true }).waitFor();
+  const createdPersonRow = orchardPeople.locator('[data-client-person]').filter({ hasText: "Lee Partner" });
+  await createdPersonRow.getByRole("button", { name: "Edit Lee Partner", exact: true }).click();
+  const editContactForm = createdPersonRow.locator('form[aria-label="Edit contact person Lee Partner"]');
+  await editContactForm.getByRole("textbox", { name: "Role", exact: true }).fill("Controller");
+  await editContactForm.getByRole("textbox", { name: "Email", exact: true }).fill("lee.partner@orchard.test");
+  await editContactForm.getByRole("textbox", { name: "Phone", exact: true }).fill("+420 555");
+  await editContactForm.getByRole("button", { name: "Save contact", exact: true }).click();
+  await signedInPage.waitForFunction(id => {
+    const person = window.Etalon.data.db.kontakty.find(item => item.id === id);
+    return person?.role === "Controller" && person.mail === "lee.partner@orchard.test" && person.tel === "+420 555";
+  }, createdContact.id);
+  assert.deepEqual(await signedInPage.evaluate(id => {
+    const person = window.Etalon.data.db.kontakty.find(item => item.id === id);
+    return { id: person.id, klient: person.klient, jmeno: person.jmeno, role: person.role, mail: person.mail, tel: person.tel };
+  }, createdContact.id), {
+    id: createdContact.id,
+    klient: "vision-directory-orchard",
+    jmeno: "Lee Partner",
+    role: "Controller",
+    mail: "lee.partner@orchard.test",
+    tel: "+420 555"
+  }, "contact edits must preserve the canonical person id and selected Client");
   await signedInPage.evaluate(() => window.Etalon.data.zmen(db => {
     db.kontakty.push(
       { id: "vision-other-person", klient: "vision-directory-lost", jmeno: "Hidden Person", role: "Director", mail: "hidden@example.test", tel: "" }
     );
   }));
   await orchardPeople.getByText("Lee Partner", { exact: true }).waitFor();
-  assert.equal(await orchardPeople.getByText("Finance", { exact: true }).isVisible(), true);
-  assert.equal(await orchardPeople.getByRole("link", { name: "lee@orchard.test" }).getAttribute("href"), "mailto:lee@orchard.test");
+  assert.equal(await orchardPeople.getByText("Controller", { exact: true }).isVisible(), true);
+  assert.equal(await orchardPeople.getByRole("link", { name: "lee.partner@orchard.test" }).getAttribute("href"), "mailto:lee.partner@orchard.test");
   assert.equal(await orchardPeople.getByText("Hidden Person", { exact: true }).count(), 0,
     "the People section must never reveal another Client's contacts");
   const orchardJobs = orchardDetail.getByRole("region", { name: "Related jobs", exact: true });

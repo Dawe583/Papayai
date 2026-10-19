@@ -724,6 +724,50 @@ test("runtime creates a Client contact only for signed-in users and an existing 
   assert.equal(created.length, 1, "signed-out callers must not create Client contacts");
 });
 
+test("runtime updates only the selected Client contact through the signed-in data owner", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const clients = [{ id: "client-1" }, { id: "client-2" }];
+  const contacts = [
+    { id: "person-1", klient: "client-1", jmeno: "Lee", role: "Finance", mail: "old@example.test", tel: "111" },
+    { id: "person-2", klient: "client-2", jmeno: "Jo", role: "Owner", mail: "jo@example.test", tel: "222" }
+  ];
+  let writes = 0;
+  const data = {
+    usazeno: () => true,
+    db: { klienti: clients, kontakty: contacts },
+    klient: id => clients.find(client => client.id === id) || null,
+    ulozKontakt: (id, klientId, fields) => {
+      const contact = contacts.find(person => person.id === id && person.klient === klientId);
+      if (!contact) return false;
+      Object.assign(contact, fields);
+      writes++;
+      return true;
+    }
+  };
+  const Etalon = {
+    data,
+    ucet: { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  };
+  const runtime = vytvorRuntime(Etalon);
+  assert.equal(runtime.ulozKontaktKlienta("client-1", "person-1", {
+    jmeno: "  Lee Partner  ", role: " Controller ", mail: " lee.partner@example.test ", tel: " +420 333 "
+  }), true);
+  assert.deepEqual(contacts, [
+    { id: "person-1", klient: "client-1", jmeno: "Lee Partner", role: "Controller", mail: "lee.partner@example.test", tel: "+420 333" },
+    { id: "person-2", klient: "client-2", jmeno: "Jo", role: "Owner", mail: "jo@example.test", tel: "222" }
+  ], "editing a Client contact must preserve its id and owner and leave other contacts untouched");
+  assert.equal(runtime.ulozKontaktKlienta("client-2", "person-1", { jmeno: "Wrong Client" }), false);
+  assert.equal(runtime.ulozKontaktKlienta("client-1", "missing", { jmeno: "Missing" }), false);
+  assert.equal(runtime.ulozKontaktKlienta("client-1", "person-1", { jmeno: " " }), false);
+  assert.equal(runtime.ulozKontaktKlienta("client-1", "person-1", { unexpected: "field" }), false);
+  assert.equal(runtime.ulozKontaktKlienta("client-1", "person-1", { jmeno: "Partial update" }), false);
+  assert.equal(writes, 1, "invalid or mismatched contact updates must not reach the data owner");
+  const signedOut = vytvorRuntime({ ...Etalon, ucet: { mam: () => false, kdo: () => ({}) } });
+  assert.equal(signedOut.ulozKontaktKlienta("client-1", "person-1", { jmeno: "Blocked" }), false);
+  assert.equal(writes, 1, "signed-out callers must not change Client contacts");
+});
+
 test("runtime creates a job only for signed-in users and an existing client", async () => {
   const { vytvorRuntime } = await import("./ui/runtime.mjs");
   const clients = [{ id: "client-1", jmeno: "Example client" }];
