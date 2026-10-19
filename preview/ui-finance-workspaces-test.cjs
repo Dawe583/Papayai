@@ -631,6 +631,7 @@ test("Runway adapts the pinned Vision Dashboard composition", async () => {
     assert.equal(await balanceChart.locator(".apexcharts-series").count(), 1, "Monthly cash path must preserve one owner balance series");
     assert.equal(await incomeChart.count(), 1, "Income confidence must expose the committed/weighted chart");
     const runwayTablePanel = runway.getByRole("region", { name: "Twelve-month runway", exact: true });
+    const monthlyOutflow = runway.getByRole("region", { name: "Monthly outflow", exact: true });
     const monthlyTable = runwayTablePanel.getByRole("table", { name: "Twelve-month runway" });
     assert.equal(await monthlyTable.getByRole("rowheader").count(), 12,
       "Twelve-month runway must expose one semantic row header for each month");
@@ -664,23 +665,25 @@ test("Runway adapts the pinned Vision Dashboard composition", async () => {
         balanceValueVisible: fullyVisible(balanceValue)
       };
     });
-    const [monthlyPathBounds, incomeConfidenceBounds, incomeChartBounds, runwayBounds, runwayTablePanelBounds] = await Promise.all([
+    const [monthlyPathBounds, incomeConfidenceBounds, incomeChartBounds, runwayBounds, runwayTablePanelBounds, monthlyOutflowBounds] = await Promise.all([
       measureElementBounds(monthlyPath),
       measureElementBounds(incomeConfidence),
       measureElementBounds(incomeChart),
       measureElementBounds(runway),
-      measureElementBounds(runwayTablePanel)
+      measureElementBounds(runwayTablePanel),
+      measureElementBounds(monthlyOutflow)
     ]);
     const chartPanelWidthRatio = monthlyPathBounds.width / (monthlyPathBounds.width + incomeConfidenceBounds.width);
     assert.ok(
       chartPanelWidthRatio >= 0.56 && chartPanelWidthRatio <= 0.61,
-      `Monthly cash path must occupy about 7/12 of the chart row: ${JSON.stringify({ chartPanelWidthRatio, monthlyPathBounds, incomeConfidenceBounds })}`
+      `At 1440px, Runway charts must follow the pinned Dashboard's xl 7/5 split: ${JSON.stringify({ chartPanelWidthRatio, monthlyPathBounds, incomeConfidenceBounds })}`
     );
-    const runwayTablePanelWidthRatio = runwayTablePanelBounds.width / runwayBounds.width;
+    const runwayTablePanelWidthRatio = runwayTablePanelBounds.width / (runwayTablePanelBounds.width + monthlyOutflowBounds.width);
     assert.ok(
-      runwayTablePanelWidthRatio >= 0.9,
-      `Twelve-month runway panel must span at least 90% of Runway workspace: ${JSON.stringify({ runwayTablePanelWidthRatio, runwayBounds, runwayTablePanelBounds })}`
+      runwayTablePanelWidthRatio >= 0.63 && runwayTablePanelWidthRatio <= 0.71,
+      `Twelve-month runway and monthly outflow must follow the pinned 8/4 Dashboard split: ${JSON.stringify({ runwayTablePanelWidthRatio, runwayBounds, runwayTablePanelBounds })}`
     );
+    await assertSideBySide(runwayTablePanel, monthlyOutflow, "Runway table and monthly outflow");
     const incomeSpaceBelowChart = Math.round(Math.max(0, incomeConfidenceBounds.bottom - incomeChartBounds.bottom));
     assert.ok(
       incomeSpaceBelowChart <= 64,
@@ -701,8 +704,41 @@ test("Runway adapts the pinned Vision Dashboard composition", async () => {
     assert.match(incomeText, /Monthly outflow:\s*9,984(?:\D|$)/,
       "Runway must show the canonical 9,984 CZK monthly outflow for the isolated fixture");
     await assertSideBySide(monthlyPath, incomeConfidence, "Runway cash path and income confidence");
+    await page.setViewportSize({ width: 1024, height: 900 });
+    const [tabletTableBounds, tabletOutflowBounds] = await Promise.all([
+      measureElementBounds(runwayTablePanel),
+      measureElementBounds(monthlyOutflow)
+    ]);
+    const tabletRowRatio = tabletTableBounds.width / (tabletTableBounds.width + tabletOutflowBounds.width);
+    assert.ok(tabletRowRatio >= 0.63 && tabletRowRatio <= 0.71,
+      `At 1024px, Runway lower row must follow the pinned Dashboard's lg 8/4 split: ${JSON.stringify({ tabletRowRatio, tabletTableBounds, tabletOutflowBounds })}`);
+    await assertSideBySide(runwayTablePanel, monthlyOutflow, "Runway lower row at 1024px");
+    const [lgCashPathBounds, lgIncomeBounds] = await Promise.all([
+      measureElementBounds(monthlyPath),
+      measureElementBounds(incomeConfidence)
+    ]);
+    const lgChartRatio = lgCashPathBounds.width / (lgCashPathBounds.width + lgIncomeBounds.width);
+    assert.ok(lgChartRatio >= 0.47 && lgChartRatio <= 0.53,
+      `At 1024px, Runway charts must follow the pinned Dashboard's lg 6/6 split: ${JSON.stringify({ lgChartRatio, lgCashPathBounds, lgIncomeBounds })}`);
+    await assertSideBySide(monthlyPath, incomeConfidence, "Runway charts at 1024px");
+    await assertNoPageOverflow(page, "Runway at 1024px");
+
+    await page.setViewportSize({ width: 768, height: 900 });
+    const [mdTableBounds, mdOutflowBounds] = await Promise.all([
+      measureElementBounds(runwayTablePanel),
+      measureElementBounds(monthlyOutflow)
+    ]);
+    const mdRowRatio = mdTableBounds.width / (mdTableBounds.width + mdOutflowBounds.width);
+    assert.ok(mdRowRatio >= 0.47 && mdRowRatio <= 0.53,
+      `At 768px, Runway lower row must follow the pinned Dashboard's md 6/6 split: ${JSON.stringify({ mdRowRatio, mdTableBounds, mdOutflowBounds })}`);
+    await assertSideBySide(runwayTablePanel, monthlyOutflow, "Runway lower row at 768px");
+    await assertStacked(monthlyPath, incomeConfidence, "Runway charts at 768px");
+    await assertNoPageOverflow(page, "Runway at 768px");
+
 
     await page.setViewportSize({ width: 390, height: 844 });
+    await assertStacked(runwayTablePanel, monthlyOutflow, "Runway lower row at 390px");
+
     await assertStacked(monthlyPath, incomeConfidence, "Runway charts at 390px");
     await assertNoPageOverflow(page, "Runway at 390px");
     const mobileTableLayout = await monthlyTable.evaluate(async table => {

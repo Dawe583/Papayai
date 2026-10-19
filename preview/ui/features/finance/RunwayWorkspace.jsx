@@ -263,12 +263,12 @@ export default function RunwayWorkspace({ model, scenarioModel, actions }) {
           </Panel>
         </Grid>
 
-        <Grid item xs={12} lg={7} sx={{ minWidth: 0 }}>
+        <Grid item xs={12} lg={6} xl={7} sx={{ minWidth: 0 }}>
           <Panel title="Monthly cash path">
             <VuiBox sx={{ width: "100%", minWidth: 0, overflow: "hidden", mb: 2 }}><BalanceChart months={months} /></VuiBox>
           </Panel>
         </Grid>
-        <Grid item xs={12} lg={5} sx={{ minWidth: 0 }}>
+        <Grid item xs={12} lg={6} xl={5} sx={{ minWidth: 0 }}>
           <Panel title="Income confidence">
             <Stack direction="row" spacing={2} mb={1} flexWrap="wrap" useFlexGap>
               <VuiTypography variant="caption" color="text"><span style={{ color: visionColors.brand }}>●</span> Committed: {model.committedTotalText} CZK</VuiTypography>
@@ -281,7 +281,7 @@ export default function RunwayWorkspace({ model, scenarioModel, actions }) {
             </VuiBox>
           </Panel>
         </Grid>
-        <Grid item xs={12} lg={12} sx={{ minWidth: 0 }}>
+        <Grid item xs={12} md={6} lg={8} sx={{ minWidth: 0 }}>
           <Panel title="Twelve-month runway">
             <VuiBox sx={{ overflowX: "auto", maxWidth: "100%" }}>
               <VuiBox component="table" aria-label="Twelve-month runway" sx={{ width: "100%", minWidth: 620, borderCollapse: "collapse" }}>
@@ -301,7 +301,7 @@ export default function RunwayWorkspace({ model, scenarioModel, actions }) {
             </VuiBox>
           </Panel>
         </Grid>
-        <Grid item xs={12} lg={12} sx={{ minWidth: 0 }}>
+        <Grid item xs={12} md={6} lg={4} sx={{ minWidth: 0 }}>
           <Panel title="Monthly outflow">
             <VuiTypography variant="h5" color="white" fontWeight="bold" mb={1}>{model.outflow.totalText} CZK</VuiTypography>
             <VuiTypography variant="caption" color="text" display="block" mb={1}>The model subtracts these recurring and reserved outflows each month.</VuiTypography>
