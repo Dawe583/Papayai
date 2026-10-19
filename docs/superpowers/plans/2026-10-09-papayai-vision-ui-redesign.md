@@ -292,6 +292,9 @@
 
 **Runway forecast progress:** The monthly cash path and committed/weighted income now use the pinned ReactApexChart area composition with Papayai's existing forecast data; the balance zero line, uncertainty warning color, table, starting-balance actions, and scenarios remain. Browser regression covers the two chart series and colors, saved/cleared balance behavior, scenario no-write behavior, and the 1440px and 390px chart layouts with no page overflow (`preview/ui/features/finance/RunwayWorkspace.jsx:61-141,235-315`; `preview/ui-finance-workspaces-test.cjs:291-325,331-398,571-692`). Full upstream screenshot/state comparison remains open.
 
+**Cashflow due-ledger progress:** Monthly commitments now sit beside one date-ordered Due ledger combining existing subscription next dates and overdue invoice due dates, with VAT and recorded deposits below. The route keeps current owner-backed create/advance/remove, explicit reminder confirmation, and VAT actions; date advance does not create a payment (`preview/ui/features/finance/CashflowWorkspace.jsx:79-203`; `preview/ui/finance-runtime.mjs:77-88`). Browser coverage checks ordering, those existing actions, and no horizontal page overflow at 320, 390, 402, 768, 1440, and 1920px (`preview/ui-finance-workspaces-test.cjs:192-300,282-285`). This is an application-specific adaptation, not upstream Cashflow parity; screenshot/state comparison and server acknowledgement/reload remain open.
+
+
 ## Task 10: Full regression, accessibility, and release review
 
 **Description:** Run the complete available verification set on one final build and review feature parity, visual fidelity, license notices, PWA behavior, accessibility, and the diff.

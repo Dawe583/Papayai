@@ -212,6 +212,18 @@ test("Cash, Cashflow, annual sheet, Runway, and scenarios use distinct real fina
   }, `Cashflow must use a flat ledger surface, not the legacy dark gradient cards: ${JSON.stringify(commitmentsSurface)}`);
   assert.equal(await cashflow.locator('[data-subscription-id="finance-existing-sub"]').count(), 1);
   assert.equal(await cashflow.locator('[data-overdue-invoice="finance-overdue"]').count(), 1);
+  const dueLedger = cashflow.getByRole("region", { name: "Due ledger", exact: true });
+  assert.equal(await dueLedger.count(), 1, "Cashflow must group upcoming subscriptions and overdue invoices in one dated ledger");
+  assert.equal(await cashflow.getByRole("region", { name: "Subscriptions", exact: true }).count(), 0,
+    "Cashflow must not split the dated commitments back into a separate subscription panel");
+  assert.equal(await cashflow.getByRole("region", { name: "Overdue invoices", exact: true }).count(), 0,
+    "Cashflow must not split overdue items from the dated ledger");
+  const dueRows = dueLedger.getByRole("listitem");
+  assert.equal(await dueRows.count(), 2, "the dated ledger must contain one row per existing due item");
+  assert.match(await dueRows.nth(0).innerText(), /cislo/,
+    "an overdue invoice dated before the subscription must appear first");
+  assert.match(await dueRows.nth(1).innerText(), /predplatne/,
+    "the later subscription date must follow the overdue invoice");
   assert.equal(await page.evaluate(() => typeof window.Etalon.cashflow?.pridejPredplatne), "function",
     "Vision must load the shared Cashflow data owner without loading its legacy renderer");
   const advanceAction = cashflow.locator('[data-subscription-id="finance-existing-sub"]').getByRole("button", { name: "Advance next date for predplatne" });
@@ -255,7 +267,9 @@ test("Cash, Cashflow, annual sheet, Runway, and scenarios use distinct real fina
   await removeSubscription.getByRole("button", { name: "Remove subscription", exact: true }).click();
   await addedSubscription.waitFor({ state: "detached" });
   await page.evaluate(() => window.Etalon.data.zmen(db => { db.predplatne = []; }));
-  await cashflow.getByText("No subscriptions recorded. Add one to track its next date and monthly amount.", { exact: true }).waitFor();
+  await cashflow.getByText("No recurring subscriptions recorded. Add one to track its next date.", { exact: true }).waitFor();
+  assert.equal(await dueLedger.getByRole("listitem").count(), 1,
+    "clearing subscriptions must leave the overdue invoice in the shared due ledger");
   assert.equal(await cashflow.getByRole("button", { name: "Add subscription", exact: true }).isVisible(), true,
     "the empty subscriptions state must keep its create action available");
 

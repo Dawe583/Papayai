@@ -1088,6 +1088,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Ověření:** Jednotlivé route v built browseru: empty/loaded/error/read-only/saving podle relevance, 320/390/768/1440/1920 Den/Noc; konzole, keyboard, inkoust/kolize a potvrzený serverový tok.
 - **Návrat/omezení dopadu:** Vrátit jen tento screen balík; zachovat datové opravy, ID a deep-link aliasy. Neskrýt chybu za prázdná data.
 - **Důkaz:** Plocha má baseline smoke, ale nový task-specific1.0.1 funkční redesign není doložen.
+- **Cashflow:** Oddělené panely předplatných a prošlých faktur nahradil jeden chronologický Due ledger z existujících termínů předplatných a splatností faktur. Prohlížeč ověřuje pořadí, přidání/posun/odebrání předplatného, že posun data nepřidá platbu, výslovné potvrzení upomínky, DPH a žádný vodorovný přesah při šesti šířkách (`preview/ui/features/finance/CashflowWorkspace.jsx:79-203`; `preview/ui/finance-runtime.mjs:77-88`; `preview/ui-finance-workspaces-test.cjs:192-300,282-285`). Porovnání se zdrojem a potvrzení zápisu/reload ze serveru zůstávají otevřené.
 - **Evidence:** [BASE](#evidence-base), [VISUAL](#evidence-visual).
 - **Zbývá / omezení:** Dodat individuální source/built a server-ack/reload akceptaci příslušných ploch; baseline screenshot nestačí. Částky a období grafu/tabulky souhlasí; unknown/negative a DPH nejsou schované; sheet má funkční focus/safe area.
 

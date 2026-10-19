@@ -80,7 +80,18 @@ export default function CashflowWorkspace({ model, actions }) {
   const overdue = Array.isArray(model.overdue) ? model.overdue : [];
   const reminder = overdue.find(item => item.id === reminderId);
   const removeTarget = subscriptions.find(item => item.id === removeId);
-
+  const dueItems = [
+    ...subscriptions.map(item => ({
+      kind: "subscription",
+      item,
+      sortDate: item.nextDate === "Not recorded" ? "" : item.rawNextDate
+    })),
+    ...overdue.map(item => ({
+      kind: "invoice",
+      item,
+      sortDate: item.dueDate === "Not recorded" ? "" : item.rawDueDate
+    }))
+  ].sort((left, right) => (left.sortDate || "9999-12-31").localeCompare(right.sortDate || "9999-12-31"));
   return (
     <VuiBox component="section" aria-label="Cashflow obligations">
       <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} gap={2} mb={2.5}>
@@ -103,55 +114,73 @@ export default function CashflowWorkspace({ model, actions }) {
           </Panel>
         </Grid>
         <Grid item xs={12} lg={8}>
-          <Panel title="Subscriptions" action={<VuiTypography variant="caption" color="dark">{subscriptions.length} recorded</VuiTypography>}>
-            {!subscriptions.length ? (
-              <VuiTypography variant="body2" color="dark">No subscriptions recorded. Add one to track its next date and monthly amount.</VuiTypography>
+          <Panel
+            title="Due ledger"
+            action={<VuiTypography variant="caption" color="dark">{subscriptions.length} recurring · {overdue.length} overdue</VuiTypography>}
+          >
+            {!subscriptions.length && (
+              <VuiTypography variant="caption" color="dark" display="block" mb={1}>
+                No recurring subscriptions recorded. Add one to track its next date.
+              </VuiTypography>
+            )}
+            {!dueItems.length ? (
+              <VuiTypography variant="body2" color="dark">No upcoming subscriptions or overdue invoices.</VuiTypography>
             ) : (
               <VuiBox component="ul" sx={{ listStyle: "none", p: 0, m: 0 }}>
-                {subscriptions.map(item => (
-                  <VuiBox component="li" key={item.id} data-subscription-id={item.id} display="flex" justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "center" }} gap={2} py={1.25} sx={{ borderTop: "1px solid rgba(16,24,40,0.12)" }}>
-                    <VuiBox minWidth={0}>
-                      <VuiTypography variant="body2" color="dark" fontWeight="medium">{item.name}</VuiTypography>
-                      <VuiTypography variant="caption" color="dark">Next date: {item.nextDate}</VuiTypography>
+                {dueItems.map(({ kind, item }) => {
+                  const subscription = kind === "subscription" ? item : null;
+                  const invoice = kind === "invoice" ? item : null;
+                  const entryName = subscription?.name || `${invoice.number} · ${invoice.client}`;
+                  const entryDate = subscription?.nextDate || invoice.dueDate;
+                  const entryDateTime = subscription ? subscription.rawNextDate : invoice.rawDueDate;
+
+                  return (
+                    <VuiBox
+                      component="li"
+                      key={`${kind}-${item.id}`}
+                      data-due-entry={kind}
+                      data-subscription-id={subscription?.id}
+                      data-overdue-invoice={invoice?.id}
+                      display="grid"
+                      gridTemplateColumns={{ xs: "minmax(0, 1fr)", sm: "minmax(0, 1fr) auto" }}
+                      alignItems="center"
+                      gap={1.5}
+                      py={1.5}
+                      sx={{ borderTop: "1px solid rgba(16,24,40,0.12)" }}
+                    >
+                      <VuiBox minWidth={0}>
+                        <Stack direction="row" justifyContent="space-between" alignItems="baseline" gap={1} flexWrap="wrap">
+                          <VuiTypography variant="caption" color={invoice ? "error" : "dark"} fontWeight="medium">
+                            {invoice ? `${invoice.daysLate} days past due` : "Recurring commitment"}
+                          </VuiTypography>
+                          <VuiTypography component="time" dateTime={entryDateTime || undefined} variant="caption" color="dark">
+                            {entryDate}
+                          </VuiTypography>
+                        </Stack>
+                        <VuiTypography variant="body2" color="dark" fontWeight="medium">{entryName}</VuiTypography>
+                        <VuiTypography variant="caption" color="dark" display="block">
+                          {subscription ? `${subscription.amountText} CZK / month` : `${invoice.amountText} CZK · reminder ${invoice.reminderStage}/2`}
+                        </VuiTypography>
+                        {invoice && <VuiTypography component="p" variant="body2" color="dark" sx={{ mt: 1, whiteSpace: "pre-wrap" }}>{invoice.reminderDraft}</VuiTypography>}
+                      </VuiBox>
+                      <Stack direction={{ xs: "row", sm: "column" }} justifyContent="flex-end" flexWrap="wrap" spacing={1}>
+                        {subscription ? (
+                          <>
+                            <Button size="small" sx={{ color: visionColors.dark, "&:hover": { color: visionColors.dark } }} onClick={() => actions?.advanceSubscription?.(subscription.id)} aria-label={`Advance next date for ${subscription.name}`}>Advance next date</Button>
+                            <Button size="small" sx={{ color: visionColors.dark, "&:hover": { color: visionColors.dark } }} onClick={() => setRemoveId(subscription.id)} aria-label={`Remove ${subscription.name}`}>Remove</Button>
+                          </>
+                        ) : invoice.reminderStage < 2
+                          ? <Button size="small" sx={{ color: visionColors.dark, "&:hover": { color: visionColors.dark } }} onClick={() => setReminderId(invoice.id)} aria-label="Mark reminder sent">Mark reminder sent</Button>
+                          : <VuiTypography variant="caption" color="dark">Two reminders recorded</VuiTypography>}
+                      </Stack>
                     </VuiBox>
-                    <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "flex-end", sm: "center" }} spacing={1}>
-                      <VuiTypography variant="body2" color="dark" fontWeight="medium">{item.amountText} CZK / month</VuiTypography>
-                      <Button size="small" sx={{ color: visionColors.dark, "&:hover": { color: visionColors.dark } }} onClick={() => actions?.advanceSubscription?.(item.id)} aria-label={`Advance next date for ${item.name}`}>Advance next date</Button>
-                      <Button size="small" sx={{ color: visionColors.dark, "&:hover": { color: visionColors.dark } }} onClick={() => setRemoveId(item.id)} aria-label={`Remove ${item.name}`}>Remove</Button>
-                    </Stack>
-                  </VuiBox>
-                ))}
+                  );
+                })}
               </VuiBox>
             )}
-            <VuiTypography variant="caption" color="dark" display="block" mt={1}>Advancing a date does not create or record a payment.</VuiTypography>
           </Panel>
         </Grid>
-        <Grid item xs={12} lg={7}>
-          <Panel title="Overdue invoices" action={<VuiTypography variant="caption" color="dark">{overdue.length} overdue</VuiTypography>}>
-            {!overdue.length ? (
-              <VuiTypography variant="body2" color="dark">No overdue issued invoices.</VuiTypography>
-            ) : (
-              <VuiBox component="ul" sx={{ listStyle: "none", p: 0, m: 0 }}>
-                {overdue.map(invoice => (
-                  <VuiBox component="li" key={invoice.id} data-overdue-invoice={invoice.id} display="flex" justifyContent="space-between" alignItems="flex-start" gap={2} py={1.5} sx={{ borderTop: "1px solid rgba(16,24,40,0.12)" }}>
-                    <VuiBox minWidth={0}>
-                      <VuiTypography variant="body2" color="dark" fontWeight="medium">{invoice.number} · {invoice.client}</VuiTypography>
-                      <VuiTypography variant="caption" color="dark" display="block">{invoice.daysLate} days late · due {invoice.dueDate} · reminder {invoice.reminderStage}/2</VuiTypography>
-                      <VuiTypography component="p" variant="body2" color="dark" sx={{ mt: 1, whiteSpace: "pre-wrap" }}>{invoice.reminderDraft}</VuiTypography>
-                    </VuiBox>
-                    <VuiBox flexShrink={0} textAlign="right">
-                      <VuiTypography variant="body2" color="dark" fontWeight="medium" mb={1}>{invoice.amountText} CZK</VuiTypography>
-                      {invoice.reminderStage < 2
-                        ? <Button size="small" sx={{ color: visionColors.dark, "&:hover": { color: visionColors.dark } }} onClick={() => setReminderId(invoice.id)} aria-label="Mark reminder sent">Mark reminder sent</Button>
-                        : <VuiTypography variant="caption" color="dark">Two reminders recorded</VuiTypography>}
-                    </VuiBox>
-                  </VuiBox>
-                ))}
-              </VuiBox>
-            )}
-          </Panel>
-        </Grid>
-        <Grid item xs={12} lg={5}>
+        <Grid item xs={12}>
           <Panel title="VAT and payment structure">
             <FormControlLabel
               control={<Switch checked={model.vat.payer} onChange={() => actions?.toggleVat?.()} inputProps={{ "aria-label": "VAT payer" }} />}

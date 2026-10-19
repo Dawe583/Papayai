@@ -68,6 +68,7 @@ export function vytvorFinanceRuntime(Etalon, oznam) {
       amount: Number(row.platba.castka),
       amountText: numberText(D, row.platba.castka),
       dueDate: dateLabel(row.platba.splatnost),
+      rawDueDate: row.platba.splatnost || "",
       daysLate: row.dnu,
       reminderStage: row.stupen,
       reminderDraft: CF.textUpominky(row)
