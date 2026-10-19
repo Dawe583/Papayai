@@ -474,7 +474,30 @@ test("runtime projects Client profile, timeline, and linked jobs through their d
   const calls = { client: [], profile: [], timeline: [], rawTimeline: [] };
   const data = {
     usazeno: () => true,
-    db: { klienti: [client], zakazky: [job, otherClientJob], sliby: [], nabidky: [], platby: [], kontakty: contacts },
+    db: {
+      klienti: [client],
+      zakazky: [job, otherClientJob],
+      sliby: [
+        { id: "promise-open", komu: client.id, splneno: false },
+        { id: "promise-done", komu: client.id, splneno: true },
+        { id: "promise-other", komu: "other-client", splneno: false }
+      ],
+      nabidky: [
+        { id: "proposal-one", klient: client.id, stav: "odeslaná", cena: 3000 },
+        { id: "proposal-two", klient: client.id, stav: "odeslaná", cena: 2000 },
+        { id: "proposal-accepted", klient: client.id, stav: "přijatá", cena: 9000 }
+      ],
+      platby: [
+        { id: "invoice-overdue", zakazka: job.id, vystaveno: "2026-10-01", splatnost: "2026-10-09", castka: 1200 },
+        { id: "invoice-open", zakazka: job.id, vystaveno: "2026-10-10", splatnost: "2026-10-20", castka: 800 },
+        { id: "invoice-paid", zakazka: job.id, vystaveno: "2026-10-01", splatnost: "2026-10-09", zaplaceno: "2026-10-10", castka: 5000 },
+        { id: "invoice-draft", zakazka: job.id, splatnost: "2026-10-09", castka: 700 },
+        { id: "invoice-other", zakazka: otherClientJob.id, vystaveno: "2026-10-01", splatnost: "2026-10-09", castka: 4000 }
+      ],
+      kontakty: contacts
+    },
+    dnes: () => new Date(2026, 9, 12),
+    zDne: date => new Date(`${date}T00:00:00`),
     FAZE: ["idea", "proposal", "work", "review", "done", "care"],
     klient: id => { calls.client.push(id); return id === client.id ? client : null; },
     profilKlienta: id => { calls.profile.push(id); return id === client.id ? profile : null; },
@@ -528,6 +551,16 @@ test("runtime projects Client profile, timeline, and linked jobs through their d
     estimateText: "",
     nextStep: ""
   }], "detail jobs must use canonical client ownership and exclude other clients");
+  assert.deepEqual(detail.openItems, {
+    unpaidInvoices: 2,
+    overdueInvoices: 1,
+    owed: 2000,
+    owedText: "2000",
+    openPromises: 1,
+    outgoingProposals: 2,
+    outgoingProposalValue: 5000,
+    outgoingProposalValueText: "5000"
+  });
   assert.equal(Object.isFrozen(detail), true);
   assert.equal(Object.isFrozen(detail.tags), true);
   assert.equal(Object.isFrozen(detail.profile.axes), true);

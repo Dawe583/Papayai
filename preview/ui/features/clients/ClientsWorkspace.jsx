@@ -380,6 +380,26 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
         </VuiTypography>
         {client && <VuiTypography variant="body2" color="text">{clientStatus(client)}</VuiTypography>}
       </Card>
+      {client && (
+        <DetailSection title="Open commitments">
+          <VuiBox display="grid" gridTemplateColumns={{ xs: "repeat(2, minmax(0, 1fr))", md: "repeat(3, minmax(0, 1fr))", xl: "repeat(6, minmax(0, 1fr))" }} gap={1}>
+            {[
+              ["Unpaid invoices", String(client.openItems.unpaidInvoices)],
+              ["Overdue invoices", String(client.openItems.overdueInvoices)],
+              ["Owed (CZK)", client.openItems.owedText],
+              ["Open promises", String(client.openItems.openPromises)],
+              ["Proposals out", String(client.openItems.outgoingProposals)],
+              ["Proposal value (CZK)", client.openItems.outgoingProposalValueText]
+            ].map(([label, value]) => (
+              <VuiBox key={label} role="group" aria-label={label} display="grid" alignContent="space-between" gap={1}
+                sx={{ minWidth: 0, minHeight: 76, p: 1.25, borderRadius: 1, backgroundColor: visionColors.body }}>
+                <VuiTypography variant="caption" color="text" sx={{ overflowWrap: "anywhere" }}>{label}</VuiTypography>
+                <VuiTypography variant="h6" color="white" fontWeight="bold" sx={{ overflowWrap: "anywhere" }}>{value}</VuiTypography>
+              </VuiBox>
+            ))}
+          </VuiBox>
+        </DetailSection>
+      )}
       {client ? (
         <VuiBox display="grid" gridTemplateColumns={{ xs: "minmax(0, 1fr)", lg: "minmax(0, 0.8fr) minmax(0, 1.2fr)" }} gap={2}>
           <VuiBox display="grid" gap={2} alignContent="start">

@@ -425,10 +425,13 @@ export function vytvorRuntime(Etalon) {
         route: typeof event.kam === "string" ? event.kam : "",
         id: typeof event.id === "string" ? event.id : "",
         isContact: Boolean(event.kontakt),
-        time: typeof event.cas === "string" ? event.cas : "",
-        nextStep: typeof activity?.dalsiKrok === "string" ? activity.dalsiKrok : "",
-        nextDate: typeof activity?.dalsiKdy === "string" ? activity.dalsiKdy : ""
-      });
+        time: typeof event.cas === "string" ? event.cas : ""
+      };
+      if (activity && (activity.dalsiKrok || activity.dalsiKdy)) {
+        projection.nextStep = typeof activity.dalsiKrok === "string" ? activity.dalsiKrok : "";
+        projection.nextDate = typeof activity.dalsiKdy === "string" ? activity.dalsiKdy : "";
+      }
+      return Object.freeze(projection);
     });
     const rawPeople = Array.isArray(D.db?.kontakty) ? D.db.kontakty : null;
     const people = Array.isArray(rawPeople)
@@ -454,6 +457,34 @@ export function vytvorRuntime(Etalon) {
         ...(D.archiv() || []).filter(job => job?.klient === id).map(job => mapJob(D, job, true))
       ]
       : [];
+    const ownedJobIds = new Set(
+      (Array.isArray(D.db?.zakazky) ? D.db.zakazky : [])
+        .filter(job => job && job.klient === id && typeof job.id === "string")
+        .map(job => job.id)
+    );
+    const unpaidPayments = (Array.isArray(D.db?.platby) ? D.db.platby : [])
+      .filter(payment => payment && ownedJobIds.has(payment.zakazka) && payment.vystaveno && !payment.zaplaceno);
+    const today = typeof D.dnes === "function" ? D.dnes() : null;
+    const overdueInvoices = typeof D.zDne === "function" && today
+      ? unpaidPayments.filter(payment => payment.splatnost && D.zDne(payment.splatnost) < today).length
+      : 0;
+    const owed = unpaidPayments.reduce((sum, payment) => sum + (Number.isFinite(payment.castka) ? payment.castka : 0), 0);
+    const openPromises = (Array.isArray(D.db?.sliby) ? D.db.sliby : [])
+      .filter(promise => promise && !promise.splneno && promise.komu === id).length;
+    const outgoingProposals = (Array.isArray(D.db?.nabidky) ? D.db.nabidky : [])
+      .filter(proposal => proposal && proposal.klient === id && proposal.stav === "odeslaná");
+    const proposalValue = outgoingProposals.reduce((sum, proposal) =>
+      sum + (Number.isFinite(proposal.cena) ? proposal.cena : 0), 0);
+    const openItems = Object.freeze({
+      unpaidInvoices: unpaidPayments.length,
+      overdueInvoices,
+      owed,
+      owedText: typeof D.cislo === "function" ? D.cislo(owed) : String(owed),
+      openPromises,
+      outgoingProposals: outgoingProposals.length,
+      outgoingProposalValue: proposalValue,
+      outgoingProposalValueText: typeof D.cislo === "function" ? D.cislo(proposalValue) : String(proposalValue)
+    });
 
 
     return Object.freeze({
@@ -478,7 +509,8 @@ export function vytvorRuntime(Etalon) {
       profile: profile ? Object.freeze({ axes: Object.freeze(axes), values: Object.freeze(values) }) : null,
       timeline: Object.freeze(events),
       people: people ? Object.freeze(people) : null,
-      jobs: Object.freeze(relatedJobs)
+      jobs: Object.freeze(relatedJobs),
+      openItems,
     });
   }
 

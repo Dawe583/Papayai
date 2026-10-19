@@ -758,20 +758,50 @@ ${build.stderr}`);
   assert.equal(await clientRows.count(), 1, "a successful create focuses the new client in the directory");
   assert.equal(await clientRows.getAttribute("data-client-row"),
     await signedInPage.evaluate(() => window.Etalon.data.db.klienti.find(client => client.jmeno === "New Vision client").id));
+  await clientsWorkspace.getByRole("button", { name: "Open New Vision client client profile" }).click();
+  const emptyClientDetail = signedInPage.getByRole("region", { name: "Client detail" });
+  const emptyCommitments = emptyClientDetail.getByRole("region", { name: "Open commitments" });
+  for (const label of ["Unpaid invoices", "Overdue invoices", "Owed (CZK)", "Open promises", "Proposals out", "Proposal value (CZK)"]) {
+    assert.equal(await emptyCommitments.getByRole("group", { name: label }).getByText("0", { exact: true }).isVisible(), true,
+      `${label} must show zero when no linked records exist`);
+  }
+  await emptyClientDetail.getByRole("button", { name: "Back to clients" }).click();
+  await clientsWorkspace.waitFor({ state: "visible" });
   await clientSearch.fill("");
   await clientStatusFilters.getByRole("button", { name: "All clients" }).click();
   const directoryRowCountBeforeDetail = await clientRows.count();
   await signedInPage.evaluate(() => window.Etalon.data.zmen(db => {
-    db.zakazky.push({
-      id: "vision-orchard-related-job",
-      cislo: "OS-01",
-      klient: "vision-directory-orchard",
-      nazev: "Orchard brand refresh",
-      faze: 2,
-      cena: 9000,
-      termin: "",
-      kdo: window.Etalon.data.ja()
-    });
+    const D = window.Etalon.data;
+    const today = D.dnes();
+    const yesterday = D.den(new Date(today.getTime() - D.DEN));
+    const tomorrow = D.den(new Date(today.getTime() + D.DEN));
+    db.zakazky.push(
+      {
+        id: "vision-orchard-related-job",
+        cislo: "OS-01",
+        klient: "vision-directory-orchard",
+        nazev: "Orchard brand refresh",
+        faze: 2,
+        cena: 9000,
+        termin: "",
+        kdo: D.ja()
+      },
+    );
+    db.platby.push(
+      { id: "vision-orchard-overdue", zakazka: "vision-orchard-related-job", vystaveno: yesterday, splatnost: yesterday, castka: 1200 },
+      { id: "vision-orchard-open", zakazka: "vision-orchard-related-job", vystaveno: today, splatnost: tomorrow, castka: 800 },
+      { id: "vision-orchard-paid", zakazka: "vision-orchard-related-job", vystaveno: yesterday, splatnost: yesterday, zaplaceno: today, castka: 5000 },
+      { id: "vision-orchard-draft", zakazka: "vision-orchard-related-job", splatnost: yesterday, castka: 700 },
+    );
+    db.sliby.push(
+      { id: "vision-orchard-open-promise", komu: "vision-directory-orchard", splneno: false },
+      { id: "vision-orchard-done-promise", komu: "vision-directory-orchard", splneno: true },
+      { id: "vision-other-promise", komu: "vision-directory-lead", splneno: false }
+    );
+    db.nabidky.push(
+      { id: "vision-orchard-sent", klient: "vision-directory-orchard", stav: "odeslaná", cena: 3000 },
+      { id: "vision-orchard-accepted", klient: "vision-directory-orchard", stav: "přijatá", cena: 9000 }
+    );
     return true;
   }));
   const openOrchard = clientsWorkspace.getByRole("button", { name: "Open Orchard Studio client profile" });
@@ -782,6 +812,24 @@ ${build.stderr}`);
   assert.equal(await orchardHeading.evaluate(heading => heading === document.activeElement), true,
     "opening a client must move keyboard focus to its detail heading");
   assert.equal(await orchardDetail.getAttribute("data-client-detail-id"), "vision-directory-orchard");
+  const openCommitments = orchardDetail.getByRole("region", { name: "Open commitments" });
+  for (const [label, value] of [
+    ["Unpaid invoices", "2"],
+    ["Overdue invoices", "1"],
+    ["Owed (CZK)", "2,000"],
+    ["Open promises", "1"],
+    ["Proposals out", "1"],
+    ["Proposal value (CZK)", "3,000"]
+  ]) {
+    assert.equal(await openCommitments.getByRole("group", { name: label }).getByText(value, { exact: true }).isVisible(), true,
+      `${label} must use only the selected client's canonical records`);
+  }
+  await signedInPage.evaluate(() => window.Etalon.data.zmen(db => {
+    db.platby = db.platby.filter(payment => !payment?.id?.startsWith("vision-orchard-"));
+    db.sliby = db.sliby.filter(promise => !promise?.id?.startsWith("vision-orchard-"));
+    db.nabidky = db.nabidky.filter(proposal => !proposal?.id?.startsWith("vision-orchard-"));
+    return true;
+  }));
   await signedInPage.evaluate(() => window.Etalon.data.zmen(db => {
     const client = db.klienti.find(item => item.id === "vision-directory-orchard");
     client.sla = "Weekly";
