@@ -345,6 +345,49 @@ export default function CashWorkspace({ model, finance, onNavigate, onMarkPaid }
       <ReceivablesPosition items={metrics} periodLabel={model.periodLabel} />
       <Grid container spacing={2}>
         <Grid item xs={12} lg={7} xl={8} sx={{ minWidth: 0 }}>
+          <Panel title="Ready to invoice">
+            {!invoiceDrafts.length ? (
+              <VuiBox role="status" py={2}>
+                <VuiTypography variant="h6" color="white" fontWeight="medium">No work is ready to invoice</VuiTypography>
+                <VuiTypography variant="body2" color="white">Completed work with an uninvoiced balance will appear here.</VuiTypography>
+              </VuiBox>
+            ) : (
+              <VuiBox component="ul" role="list" display="grid" gap={1.5} sx={{ listStyle: "none", p: 0, m: 0 }}>
+                {invoiceDrafts.map(draft => (
+                  <VuiBox
+                    component="li"
+                    key={draft.id}
+                    data-invoice-job={draft.id}
+                    display="flex"
+                    justifyContent="space-between"
+                    alignItems="center"
+                    flexWrap="wrap"
+                    gap={2}
+                    sx={{ borderTop: "1px solid rgba(16,24,40,0.08)", pt: 1.5, minWidth: 0 }}
+                  >
+                    <VuiBox minWidth={0}>
+                      <VuiTypography variant="body2" color="white" fontWeight="medium">{draft.title || `Job ${draft.jobNumber}`}</VuiTypography>
+                      <VuiTypography variant="caption" color="white" display="block">{draft.client} · {draft.baseText} CZK before VAT</VuiTypography>
+                    </VuiBox>
+                    <Stack direction="row" alignItems="center" gap={1}>
+                      <VuiTypography variant="body2" color="white" fontWeight="medium">{draft.amountText} CZK total</VuiTypography>
+                      <Button
+                        type="button"
+                        variant="outlined"
+                        onClick={() => openInvoice(draft.id)}
+                        aria-label={`Prepare invoice for ${draft.jobNumber || draft.title}`}
+                        sx={{ minHeight: 44, color: visionColors.dark, borderColor: visionColors.brand }}
+                      >
+                        Prepare invoice
+                      </Button>
+                    </Stack>
+                  </VuiBox>
+                ))}
+              </VuiBox>
+            )}
+          </Panel>
+        </Grid>
+        <Grid item xs={12} lg={5} xl={4} sx={{ minWidth: 0 }}>
           <Panel title="Issued invoices" action={<VuiTypography variant="caption" color="white">Outstanding: {model.openAmountText} CZK</VuiTypography>}>
             {!invoices.length ? (
               <VuiBox role="status" py={2}>
@@ -397,49 +440,6 @@ export default function CashWorkspace({ model, finance, onNavigate, onMarkPaid }
                           Mark paid
                         </Button>
                       )}
-                    </Stack>
-                  </VuiBox>
-                ))}
-              </VuiBox>
-            )}
-          </Panel>
-        </Grid>
-        <Grid item xs={12} lg={5} xl={4} sx={{ minWidth: 0 }}>
-          <Panel title="Ready to invoice">
-            {!invoiceDrafts.length ? (
-              <VuiBox role="status" py={2}>
-                <VuiTypography variant="h6" color="white" fontWeight="medium">No work is ready to invoice</VuiTypography>
-                <VuiTypography variant="body2" color="white">Completed work with an uninvoiced balance will appear here.</VuiTypography>
-              </VuiBox>
-            ) : (
-              <VuiBox component="ul" role="list" display="grid" gap={1.5} sx={{ listStyle: "none", p: 0, m: 0 }}>
-                {invoiceDrafts.map(draft => (
-                  <VuiBox
-                    component="li"
-                    key={draft.id}
-                    data-invoice-job={draft.id}
-                    display="flex"
-                    justifyContent="space-between"
-                    alignItems="center"
-                    flexWrap="wrap"
-                    gap={2}
-                    sx={{ borderTop: "1px solid rgba(16,24,40,0.08)", pt: 1.5, minWidth: 0 }}
-                  >
-                    <VuiBox minWidth={0}>
-                      <VuiTypography variant="body2" color="white" fontWeight="medium">{draft.title || `Job ${draft.jobNumber}`}</VuiTypography>
-                      <VuiTypography variant="caption" color="white" display="block">{draft.client} · {draft.baseText} CZK before VAT</VuiTypography>
-                    </VuiBox>
-                    <Stack direction="row" alignItems="center" gap={1}>
-                      <VuiTypography variant="body2" color="white" fontWeight="medium">{draft.amountText} CZK total</VuiTypography>
-                      <Button
-                        type="button"
-                        variant="outlined"
-                        onClick={() => openInvoice(draft.id)}
-                        aria-label={`Prepare invoice for ${draft.jobNumber || draft.title}`}
-                        sx={{ minHeight: 44, color: visionColors.dark, borderColor: visionColors.brand }}
-                      >
-                        Prepare invoice
-                      </Button>
                     </Stack>
                   </VuiBox>
                 ))}

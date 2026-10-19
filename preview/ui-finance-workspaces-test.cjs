@@ -575,22 +575,32 @@ test("Cash leads with a semantic receivables position and keeps invoice records 
     ]);
     assert.ok(receivablesBounds.bottom <= invoiceBounds.y + 1,
       `Cash must lead with its receivables position before the invoice ledger: ${JSON.stringify({ receivablesBounds, invoiceBounds })}`);
+    const desktopBillingColumns = await Promise.all([
+      measureElementBounds(readyToInvoice),
+      measureElementBounds(issuedInvoices)
+    ]);
+    assert.ok(desktopBillingColumns[0].x < desktopBillingColumns[1].x,
+      `Cash billing work must lead the main column, with issued invoices in the right sidebar: ${JSON.stringify(desktopBillingColumns)}`);
     await assertSideBySide(issuedInvoices, readyToInvoice, "Cash invoice ledger and billing queue");
     await page.setViewportSize({ width: 1024, height: 900 });
     const lgBillingColumns = await Promise.all([
       measureElementBounds(issuedInvoices),
       measureElementBounds(readyToInvoice)
     ]);
-    assert.ok(Math.abs(lgBillingColumns[0].width / (lgBillingColumns[0].width + lgBillingColumns[1].width) - 7 / 12) < 0.02,
-      `Cash must match pinned Billing's lg=7/5 grid: ${JSON.stringify(lgBillingColumns)}`);
+    assert.ok(Math.abs(lgBillingColumns[0].width / (lgBillingColumns[0].width + lgBillingColumns[1].width) - 5 / 12) < 0.02,
+      `Cash issued invoices must occupy the pinned Billing lg sidebar: ${JSON.stringify(lgBillingColumns)}`);
+    assert.ok(lgBillingColumns[1].x < lgBillingColumns[0].x,
+      `Cash ready-to-invoice work must stay in the left lg primary column: ${JSON.stringify(lgBillingColumns)}`);
 
     await page.setViewportSize({ width: 1440, height: 900 });
     const xlBillingColumns = await Promise.all([
       measureElementBounds(issuedInvoices),
       measureElementBounds(readyToInvoice)
     ]);
-    assert.ok(Math.abs(xlBillingColumns[0].width / (xlBillingColumns[0].width + xlBillingColumns[1].width) - 8 / 12) < 0.02,
-      `Cash must match pinned Billing's xl=8/4 grid: ${JSON.stringify(xlBillingColumns)}`);
+    assert.ok(Math.abs(xlBillingColumns[0].width / (xlBillingColumns[0].width + xlBillingColumns[1].width) - 4 / 12) < 0.02,
+      `Cash issued invoices must occupy the pinned Billing xl sidebar: ${JSON.stringify(xlBillingColumns)}`);
+    assert.ok(xlBillingColumns[1].x < xlBillingColumns[0].x,
+      `Cash ready-to-invoice work must stay in the left xl primary column: ${JSON.stringify(xlBillingColumns)}`);
 
 
     const invoiceList = issuedInvoices.getByRole("list");
@@ -608,7 +618,7 @@ test("Cash leads with a semantic receivables position and keeps invoice records 
 
     await page.setViewportSize({ width: 390, height: 844 });
     await assertStacked(receivables, issuedInvoices, "Cash receivables and invoices at 390px");
-    await assertStacked(issuedInvoices, readyToInvoice, "Cash invoice ledger and billing queue at 390px");
+    await assertStacked(readyToInvoice, issuedInvoices, "Cash billing work and invoice sidebar at 390px");
     await assertNoPageOverflow(page, "Cash at 390px");
     assert.deepEqual(pageErrors, []);
   } finally {
