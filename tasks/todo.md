@@ -574,7 +574,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### SEC-01 | Navrhnout úplnou hranici workspace
 
-- **Stav:** in-progress. **Priorita:** P0. **Oblast:** security. **Plán/nález:** §4.4, F01.
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** security. **Plán/nález:** §4.4, F01.
 - **Závisí na:** PLN-01, PLN-03.
 - **Zdroje:** `supabase/migrations/`, `preview/sklad.js`, `hunter/databaze.js`.
 - **Změna:** Inventář tabulek/RPC/views/realtime/storage/producerů a aktuálního allowlistu. Navrhnout legacy shared prostor, nové solo prostory, FK a ownership mazání.
@@ -588,7 +588,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### SEC-02 | Expand-only workspace migrace a backfill
 
-- **Stav:** in-progress. **Priorita:** P0. **Oblast:** security. **Plán/nález:** §4.4.
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** security. **Plán/nález:** §4.4.
 - **Závisí na:** SEC-01, DAT-03, DAT-04.
 - **Zdroje:** `supabase/migrations/`, `preview/sklad.js`, `preview/data.js`.
 - **Změna:** Přidat workspace, membership a potřebné vazby. Backfill legacy dat bez změny IDs, zachovat kompatibilní období a inventory writerů.
@@ -598,6 +598,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Důkaz:** Transaction-local expand prototyp35tabulek má integrity/rollback důkaz.
 - **Evidence:** [PG](#evidence-pg).
 - **Zbývá / omezení:** Úplná migrační implementace a backfill chybí; prototyp není aplikovaná produkční migrace ani izolace.
+- **Hotovo dosud:** Migrace `supabase/migrations/20261025000000_workspace_membership.sql` vytvari tabulky `workspace` a `workspace_clen`, prida `workspace_id` na 19 osobnich tabulek, spoustec `dopln_workspace()` a RLS politiky. Backfill prirazi vychozi workspace vsem existujicim uzivatelum a vsech existujicich radku.
 
 
 ### SEC-03 | RLS a izolace všech datových cest
