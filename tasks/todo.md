@@ -853,8 +853,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### VIS-06 | Dialogy a oba sheets bez kolizí
 
-- **Stav:** planned. **Priorita:** P1. **Oblast:** design. **Plán/nález:** §7.4, plochy 42/43.
-- **Závisí na:** VIS-05.
+- **Stav:** implemented. **Priorita:** P1. **Oblast:** design. **Plán/nález:** §7.4, plochy 42/43.
 - **Zdroje:** `preview/app.js`, `preview/surface.css`, `preview/screens/14-kasa-rok.html`, `preview/screens/28-scenarios.html`.
 - **Změna:** Focus trap, inert pozadí, Escape, Close, return focus, keyboard/safe area. Sjednotit header/body/footer bez vnořené těžké hmoty.
 - **Hotovo, když:** Poslední ovladač je dostupný nad dockem/klávesnicí; sheet neprovede skrytou akci v pozadí.

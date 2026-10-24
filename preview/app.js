@@ -1433,15 +1433,10 @@ window.Etalon = window.Etalon || {};
       '<i class="uchyt"></i>' +
       '<div class="stage">' +
       '<span class="lbl mt3" id="plocha-nadpis">' + esc(nadpis) + '</span>' +
+      '<button class="pill ghost" data-zavri type="button">Close</button>' +
       '<div class="telo mt3">' + (obsahHtml || '') + '</div>' +
       '</div>';
     plocha.setAttribute('role', 'dialog');
-    plocha.setAttribute('aria-modal', 'true');
-    plocha.setAttribute('aria-labelledby', 'plocha-nadpis');
-    plocha.classList.add('on');
-    // Vysunutá plocha vzniká mimo běžné vykresli() obrazovky. Její
-    // deklarativní součástky proto potřebují stejné napojení jako obsah
-    // hlavního pohledu, jinak tlačítka v plachtě zůstanou jen kresbou.
     navesRodiny(plocha);
     if (zaves) zaves.classList.add('on');
     Z.cvak('mechanika');
@@ -1605,7 +1600,7 @@ window.Etalon = window.Etalon || {};
     });
     telo.querySelector('[data-zrus]').addEventListener('click', function () {
       Z.cvak('guma');
-      zavriPlochu();
+      zavriDialog();
     });
   }
 
@@ -2004,7 +1999,8 @@ window.Etalon = window.Etalon || {};
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-back]');
     if (b) { e.preventDefault(); Z.cvak('guma'); zpetView(); return; }
-
+    var c = e.target.closest('[data-zavri]');
+    if (c) { e.preventDefault(); Z.cvak('guma'); zavriDialog(); return; }
     // Kde se to stalo. Zásuvka stojí na obrazovce, ale někdy taky na
     // vysouvací ploše, a přepočítat se musí ta správná.
     function kde(el) { return el.closest('.view, #plocha') || document; }
@@ -2223,7 +2219,7 @@ window.Etalon = window.Etalon || {};
     if (e.target.matches('input, textarea, select')) {
       if (e.key !== 'Escape') return;
       e.preventDefault();
-      if (plocha && plocha.classList.contains('on')) zavriPlochu();
+      if (plocha && plocha.classList.contains('on')) zavriDialog();
       else e.target.blur();
       return;
     }
@@ -2237,12 +2233,10 @@ window.Etalon = window.Etalon || {};
       if (t && !jeVlastni(t)) { e.preventDefault(); t.click(); return; }
     }
 
-    if (e.key === 'Escape') { if (plocha && plocha.classList.contains('on')) zavriPlochu(); else zpetView(); return; }
-
     // Přes vysunutou desku se nepřepíná obrazovka. Rozhodnutí, kvůli
     // kterému se deska vysunula, se má dodělat nebo zrušit, ne opustit
     // šipkou: opuštěná deska by zůstala ležet přes jinou obrazovku.
-    if (plocha && plocha.classList.contains('on')) return;
+    if (e.key === 'Escape') { if (plocha && plocha.classList.contains('on')) zavriDialog(); else zpetView(); return; }
 
     if (e.key === 'ArrowRight') skoc(1);
     if (e.key === 'ArrowLeft') skoc(-1);
