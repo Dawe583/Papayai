@@ -1437,6 +1437,12 @@ window.Etalon = window.Etalon || {};
       '<div class="telo mt3">' + (obsahHtml || '') + '</div>' +
       '</div>';
     plocha.setAttribute('role', 'dialog');
+    plocha.setAttribute('aria-modal', 'true');
+    plocha.setAttribute('aria-labelledby', 'plocha-nadpis');
+    plocha.classList.add('on');
+    // Vysunutá plocha vzniká mimo běžné vykresli() obrazovky. Její
+    // deklarativní součástky proto potřebují stejné napojení jako obsah
+    // hlavního pohledu, jinak tlačítka v plachtě zůstanou jen kresbou.
     navesRodiny(plocha);
     if (zaves) zaves.classList.add('on');
     Z.cvak('mechanika');

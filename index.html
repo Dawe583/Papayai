@@ -72264,7 +72264,10 @@ plocha.innerHTML =
       '<div class="telo mt3">' + (obsahHtml || '') + '</div>' +
       '</div>';
     plocha.setAttribute('role', 'dialog');
-    navesRodiny(plocha);
+    plocha.setAttribute('aria-modal', 'true');
+    plocha.setAttribute('aria-labelledby', 'plocha-nadpis');
+    plocha.classList.add('on');
+navesRodiny(plocha);
     if (zaves) zaves.classList.add('on');
     Z.cvak('mechanika');
 var telo = plocha.querySelector('.telo');
