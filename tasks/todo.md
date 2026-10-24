@@ -615,7 +615,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### SEC-04 | Omezit producenty a legacy Edge Function
 
-- **Stav:** in-progress. **Priorita:** P0. **Oblast:** security. **Plán/nález:** §4.4, F09.
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** security. **Plán/nález:** §4.4, F09.
 - **Závisí na:** SEC-03.
 - **Zdroje:** `hunter/databaze.js`, `supabase/migrations/0022_hunter_outreach.sql`, `supabase/functions/lovec-hunt/index.ts`, `lihunt/`.
 - **Změna:** Scope writerů na schválený workspace, RPC grants a minimální pravomoci. Read-only ověřit, zda stará paid Edge Function vůbec běží; vyřazení schválit.
