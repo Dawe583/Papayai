@@ -1110,7 +1110,7 @@ window.Etalon = window.Etalon || {};
   var posledniPotiz = '';
   var doruceni = 'idle';
   var odesilani = null;
-
+  var posledniOdeslana = null;
   function potiz() { return posledniPotiz; }
 
   /** Řádky pro položky fronty jedné kolekce. Vrací { radky, hotove },
@@ -1296,8 +1296,9 @@ window.Etalon = window.Etalon || {};
     // pošle až v dalším kole, ne uprostřed tohohle.
     var fronta = d.fronta().slice();
     if (!fronta.length) return Promise.resolve(vysledekOdeslani(0, ''));
+    var otisk = JSON.stringify(fronta.map(function (p) { return p.kolekce + ':' + p.id + ':' + (p.smazano ? 1 : 0) + ':' + (p.nove ? 1 : 0); }).sort());
+    if (posledniOdeslana && posledniOdeslana === otisk) return Promise.resolve(vysledekOdeslani(0, ''));
     doruceni = 'saving';
-
     var poradi = ['profily', 'firma', 'seoData'].concat(d.KOLEKCE_NAHORU);
     var poslano = 0;
     var veta = '';
@@ -1370,9 +1371,11 @@ window.Etalon = window.Etalon || {};
         throw e;
       });
     }).then(function () {
+      posledniOdeslana = otisk;
       hlidejRelaci(zacatek);
       return vysledekOdeslani(poslano, '');
     }, function (e) {
+      posledniOdeslana = null;
       if (epoch() !== zacatek) return { poslano: 0, zbylo: 0, veta: '', delivery: 'cancelled' };
       posledniPotiz = veta;
       // Odmítnutí serveru se vypisuje do konzole. Na displej nejde,

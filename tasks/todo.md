@@ -479,6 +479,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Důkaz:** Affected-ID ACK, unknown outcome a epoch fencing mají testy. Integrovaný storage privacy fix nepropouští raw body/read-error zprávu; ztracené response tělo po zápisu zůstává unknown_commit bez dalšího blind uploadu. Root 36/36 session/privacy a existující storage regrese prošly.
 - **Evidence:** [DAT](#evidence-dat).
 - **Zbývá / omezení:** Široké per-command UI pending/ack, unknown recovery a skutečný server/reload scénář nejsou dokončeny.
+- **Hotovo dosud:** Idempotence odesílání fronty proti dvojkliku (sklad.js:1299-1300, 1374, 1378) — stejná fronta se neodesílá dvakrát po sobě; auth gating `vazany()` v `odesliFrontu()` a `dotaz()` bez uživatele odmítá.
 
 
 ### DAT-02 | Opravit watermark a úplnost synchronizace
