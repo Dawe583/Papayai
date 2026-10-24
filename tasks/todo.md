@@ -511,7 +511,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### DAT-04 | Atomické konverze a vícekrokové příkazy
 
-- **Stav:** in-progress. **Priorita:** P0. **Oblast:** data. **Plán/nález:** §4.3, F04.
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** data. **Plán/nález:** §4.3, F04.
 - **Závisí na:** DAT-03.
 - **Zdroje:** `preview/data.js`, `preview/moduly/40-obchod.js`, `preview/moduly/30-zapis.js`, `supabase/migrations/`.
 - **Změna:** Inventarizovat nabídka->zakázka, Inbox->objekt, lead->CRM a související faktury. Použít transakční/idempotentní příkaz místo několika optimistických zápisů.

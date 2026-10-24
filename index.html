@@ -28833,12 +28833,28 @@ clearTimeout(zapisCeka);
       doZarizeni(db);
     }, 120);
   }
+var zmenHotove = new Map();
+function zmenIdempotentniKlic(sign) {
+    return 'idem:' + sign;
+  }
 function zmen(fn, tise) {
-pripravStin();
-    var vysledek = fn ? fn(db) : null;
+    pripravStin();
+    var stinDb = db;
+    var vysledek;
+    try {
+var kluc = (fn && fn._idem) ? zmenIdempotentniKlic(fn._idem) : null;
+      if (kluc && zmenHotove.has(kluc)) {
+        return zmenHotove.get(kluc);
+      }
+      vysledek = fn ? fn(db) : null;
+    } catch (e) {
+db = stinDb;
+      throw e;
+    }
     srovnejStin(tise);
     uloz();
     posluchaci.forEach(function (f) { f(db); });
+    if (kluc) zmenHotove.set(kluc, vysledek);
     return vysledek;
   }
 function pri(zmena) { posluchaci.push(zmena); }

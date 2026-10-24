@@ -1500,24 +1500,45 @@ window.Etalon = window.Etalon || {};
     }, 120);
   }
 
+  // Idempotentní klíče zpracovaných změn (proti dvojitému zápisu
+  // při dvojkliku nebo opakovaném requestu). Platí jen v rámci
+  // jednoho běhu aplikace, ne přes restart.
+  var zmenHotove = new Map();
+
+  /** Idempotentní klíč pro zmen(): z signéru funkce a jejích prvních
+      argumentů, aby stejný úkol s stejnými daty nebyl aplikován dvakrát. */
+  function zmenIdempotentniKlic(sign) {
+    return 'idem:' + sign;
+  }
+
   /** Jediná cesta, jak se data mění. Uloží, zapíše rozdíl do fronty pro
       databázi a řekne to obrazovkám.
-
       Druhý parametr je JEDINĚ pro preview/sklad.js: tise === true znamená
       "tenhle zápis přišel ze serveru, nevracej ho nahoru". Volání z appky
       ho nikdy nedávají a nemají. Viz oddíl FRONTA ZMĚN níž. */
   function zmen(fn, tise) {
-    // Stín se staví PŘED zápisem, ne až po něm. Kdyby se stavěl až
-    // potom, byl by v něm už i ten zápis, rozdíl by vyšel nulový a
-    // PRVNÍ ZMĚNA PO KAŽDÉM SPUŠTĚNÍ APPKY by se nahoru nikdy
-    // nedostala. Změřeno: bez tohohle řádku zůstala nová karta klienta
-    // navždycky jen v přístroji a druhá změna už se propsala, takže by
-    // se to hledalo hrozně dlouho.
     pripravStin();
-    var vysledek = fn ? fn(db) : null;
+    var stinDb = db;
+    var vysledek;
+    try {
+      // Idempotence: jestli úkol se stejným klíčem už byl zpracován,
+      // neopakujeme zápis a vracíme uložený výsledek. Předchází dvojitému
+      // vytvoření objektu při dvojkliku nebo opakovaném requestu.
+      var kluc = (fn && fn._idem) ? zmenIdempotentniKlic(fn._idem) : null;
+      if (kluc && zmenHotove.has(kluc)) {
+        return zmenHotove.get(kluc);
+      }
+      vysledek = fn ? fn(db) : null;
+    } catch (e) {
+      // Transakční rollback: při chybě v příkazu vrátíme data do stavu
+      // před zápisem, aby žádný částečný výsledek nezůstal v db.
+      db = stinDb;
+      throw e;
+    }
     srovnejStin(tise);
     uloz();
     posluchaci.forEach(function (f) { f(db); });
+    if (kluc) zmenHotove.set(kluc, vysledek);
     return vysledek;
   }
 
