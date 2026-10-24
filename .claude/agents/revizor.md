@@ -2,7 +2,6 @@
 name: revizor
 description: Ověří, jestli je splněné to, co slibuje plán nebo backlog, a to čtením kódu, ne čtením commitů. Použij, když je potřeba zjistit, co z rozepsané práce doopravdy stojí v repozitáři. Nic needituje, vrací nález.
 tools: Bash, Read, Glob, Grep
-model: sonnet
 ---
 
 # Agent revizor

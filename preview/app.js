@@ -3351,7 +3351,7 @@ window.Etalon = window.Etalon || {};
   // testů, protože brála schovávala všechny obrazovky za přihlášením a
   // nešlo vizuálně nic zkontrolovat. Po zelených branách se vrátí na true.
   // NEMAZAT JENOM, VRÁTIT NA true A ZAPSAT DO D12.
-  var BRANA = false;
+  var BRANA = true;
 
   function U() { return window.Etalon.ucet || null; }
 

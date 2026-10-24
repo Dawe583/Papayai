@@ -1142,6 +1142,82 @@ function jePolopruhledne(c, klic) {
         assert.ok(peopleOverflow.page <= 2 && peopleOverflow.workspace <= 2,
           `People overflows at ${width}px: ${JSON.stringify(peopleOverflow)}`);
       }
+      const proposalBackup = await page.evaluate(() => ({
+        clients: structuredClone(Etalon.data.db.klienti),
+        jobs: structuredClone(Etalon.data.db.zakazky),
+        proposals: structuredClone(Etalon.data.db.nabidky)
+      }));
+      try {
+        const conversion = await page.evaluate(() => {
+          const D = Etalon.data;
+          const CRM = Etalon.crm;
+          const jobsBefore = D.db.zakazky.length;
+          const clientId = D.novyKlient({ jmeno: "jmeno" });
+          const acceptedId = CRM.nabidkaZeSablony(clientId, "web", 10000);
+          D.zmen(database => {
+            const proposal = database.nabidky.find(item => item.id === acceptedId);
+            proposal.stav = "odeslaná";
+            proposal.odeslano = D.den(D.dnes());
+          });
+          CRM.ukonciNabidku(acceptedId, true, "");
+          const draftId = CRM.nabidkaZeSablony(clientId, "web", 10000);
+          const draftResult = D.novaZakazka({
+            klient: clientId, nazev: "nazev", cena: 10000, nabidkaId: draftId
+          });
+          const mismatchedClient = D.novaZakazka({
+            klient: "missing-client", nazev: "nazev", cena: 10000, nabidkaId: acceptedId
+          });
+          const input = {
+            klient: clientId, nazev: "nazev", cena: 10000, nabidkaId: acceptedId
+          };
+          const jobId = D.novaZakazka(input);
+          const proposal = D.db.nabidky.find(item => item.id === acceptedId);
+          const jobsAfterFirstConversion = D.db.zakazky.length;
+          const linkedJobId = proposal.zakazka;
+          const repeatedJobId = D.novaZakazka(input);
+          const jobsAfterRetry = D.db.zakazky.length;
+          D.zmen(database => {
+            database.nabidky.find(item => item.id === acceptedId).zakazka = null;
+          });
+          const retryAfterLostLink = D.novaZakazka(input);
+          return {
+            jobsBefore,
+            jobsAfterFirstConversion,
+            jobsAfterRetry,
+            jobsAfterLostLinkRetry: D.db.zakazky.length,
+            draftResult,
+            mismatchedClient,
+            jobId,
+            linkedJobId,
+            proposalClientId: proposal.klient,
+            linkedClientId: D.db.zakazky.find(item => item.id === linkedJobId)?.klient,
+            repeatedJobId,
+            retryAfterLostLink
+          };
+        });
+        assert.equal(conversion.draftResult, null, "a draft proposal cannot create a job");
+        assert.equal(conversion.mismatchedClient, null, "conversion cannot change the proposal client");
+        assert.ok(conversion.jobId, "an accepted proposal creates a job");
+        assert.equal(conversion.linkedJobId, conversion.jobId, "the proposal records its one created job");
+        assert.equal(conversion.linkedClientId, conversion.proposalClientId,
+          "the created job preserves the proposal client");
+        assert.equal(conversion.jobsAfterFirstConversion, conversion.jobsBefore + 1);
+        assert.equal(conversion.repeatedJobId, conversion.jobId, "retry returns the existing linked job");
+        assert.equal(conversion.jobsAfterRetry, conversion.jobsAfterFirstConversion,
+          "repeating conversion does not create a duplicate");
+        assert.equal(conversion.retryAfterLostLink, conversion.jobId,
+          "retry recovers the same job if its proposal link was not acknowledged");
+        assert.equal(conversion.jobsAfterLostLinkRetry, conversion.jobsAfterFirstConversion,
+          "recovering the proposal link does not add a second job");
+      } finally {
+        await page.evaluate(backup => {
+          Etalon.data.zmen(database => {
+            database.klienti = backup.clients;
+            database.zakazky = backup.jobs;
+            database.nabidky = backup.proposals;
+          });
+        }, proposalBackup);
+      }
       const captureFixture = await page.evaluate(() => ({
         jobs: structuredClone(Etalon.data.db.zakazky),
         notes: structuredClone(Etalon.data.db.zapisy),

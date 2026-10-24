@@ -192,6 +192,11 @@ body:is(.skin-den,.skin-noc) .dock .medallion[aria-expanded=true] .menu-znak pat
 body:is(.skin-den,.skin-noc) .dock .medallion[aria-expanded=true] .menu-znak path:nth-child(2) { opacity:0; }
 body:is(.skin-den,.skin-noc) .dock .medallion[aria-expanded=true] .menu-znak path:last-child { transform:translateY(-4.5px) rotate(-45deg); }
 body:is(.skin-den,.skin-noc) .dock .medallion[aria-expanded=true] { box-shadow:var(--neu-in) !important; }
+@media (hover: hover) and (pointer: fine) {
+  body:is(.skin-den,.skin-noc) .dock .medallion:hover:not(:active):not([aria-expanded=true]) {
+    box-shadow: var(--neu-raised, var(--e-8)) !important;
+  }
+}
 body:is(.skin-den,.skin-noc) .s-zapis .hlas-spoustec .hlas-znak { overflow:visible; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
 body:is(.skin-den,.skin-noc) .s-zapis .hlas-spoustec[aria-pressed=true] { box-shadow:var(--neu-in) !important; }
 body:is(.skin-den,.skin-noc) .s-zapis .hlas-spoustec[aria-pressed=true] .hlas-znak { stroke-width:2.1; }

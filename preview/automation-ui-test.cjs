@@ -29,7 +29,7 @@ for(const match of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))vm.runInC
  assert.equal(navigated,'automation','Automations opens as a workplace of its own');
  E.app.jdi('automation-replies');
  assert.equal(navigated,'automation-replies','Replies is a separate screen, opened by its own link');
- vm.runInContext(fs.readFileSync(path.join(__dirname,'moduly/96-lautomation.js'),'utf8').replace('  D.pri(function () {', '  window.Etalon.testSaveOpener = function(id,text) { otevrenyEditor={id:id,pole:"opener",koncept:text}; return ulozEditor(null); }; window.Etalon.testDetail = detailLeadu; window.Etalon.testHeartbeat = vetaTepe; window.Etalon.testQueue = zaradDoFronty; window.Etalon.testAction = obsluzMistni; window.Etalon.testApproveQueue = approveAndQueue; D.pri(function () {'),ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'moduly/96-lautomation.js'),'utf8').replace('  D.pri(function () {', '  window.Etalon.testSaveOpener = function(id,text) { otevrenyEditor={id:id,pole:"opener",koncept:text}; return ulozEditor(null); }; window.Etalon.testDetail = detailLeadu; window.Etalon.testHeartbeat = vetaTepe; window.Etalon.testQueue = zaradDoFronty; window.Etalon.testAction = obsluzMistni; window.Etalon.testApproveQueue = approveAndQueue; D.pri(function () {'),ctx);
  db.li_leads.push({id:'lead1',full_name:'Test lead',stage:'NEW',linkedin_url:'https://www.linkedin.com/in/test'});
  E.obrazovky['automation-leads'].kresli(el);
  await new Promise(setImmediate);

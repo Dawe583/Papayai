@@ -5806,9 +5806,38 @@ window.Etalon = window.Etalon || {};
 
   function novaZakazka(pole) {
     return zmen(function (d) {
+      var nabidka = null;
+      if (pole.nabidkaId) {
+        nabidka = (d.nabidky || []).filter(function (n) {
+          return n && n.id === pole.nabidkaId;
+        })[0];
+        if (!nabidka || nabidka.klient !== pole.klient) return null;
+        if (nabidka.zakazka) {
+          var linkedJob = d.zakazky.filter(function (z) {
+            return z && z.id === nabidka.zakazka;
+          })[0];
+          return linkedJob && linkedJob.klient === nabidka.klient ? nabidka.zakazka : null;
+        }
+        if (nabidka.stav !== 'přijatá' || !d.klienti.some(function (k) {
+          return k && k.id === nabidka.klient;
+        })) return null;
+      }
       var cisla = d.zakazky.map(function (z) { return parseInt(z.cislo, 10) || 0; });
       var next = String(Math.max.apply(null, cisla.concat([0])) + 1).padStart(3, '0');
-      var id = novaId('z');
+      // Nabídka a zakázka jdou na server jako dva řádky; stabilní ID
+      // sjednotí opakovaný pokus i po jednom nedokončeném zápisu.
+      var id;
+      if (nabidka) {
+        id = 'z-nabidka-' + nabidka.id;
+        var predchozi = d.zakazky.filter(function (z) { return z && z.id === id; })[0];
+        if (predchozi) {
+          if (predchozi.klient !== nabidka.klient) return null;
+          nabidka.zakazka = id;
+          return id;
+        }
+      } else {
+        id = novaId('z');
+      }
       d.zakazky.unshift({
         id: id,
         cislo: next,
@@ -5816,7 +5845,7 @@ window.Etalon = window.Etalon || {};
         nazev: pole.nazev || 'Untitled',
         typ: pole.typ || 'Web',
         faze: 0,
-        cena: pole.cena || 0,
+        cena: nabidka ? nabidka.cena : (pole.cena || 0),
         zaloha: 0,
         termin: pole.termin || '',
         odhad: pole.odhad || 0,
@@ -5824,13 +5853,12 @@ window.Etalon = window.Etalon || {};
         odkazy: [],
         checklist: (pole.typ || 'web').toLowerCase().indexOf('agent') >= 0 ? 'agent' : 'web',
         historie: [{ faze: 0, kdy: den(dnes()) }],
-        // Zakázku vede ten, kdo ji zakládá, dokud ji někdo nepřepíše.
         kdo: ja()
       });
+      if (nabidka) nabidka.zakazka = id;
       return id;
     });
   }
-
   function posunFazi(id, smer) {
     // Tah karty i výběr v detailu mají tutéž cestu. Neplatný směr
     // nesmí zapsat NaN ani zlomkovou fázi do sdílených dat.
