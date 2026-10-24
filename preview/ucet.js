@@ -573,7 +573,36 @@ window.Etalon = window.Etalon || {};
     }
     return heslem(vstup, tajne);
   }
-
+/** Registrace nového účtu. Volá se pouze tehdy, když server
+      registraci povoluje (disable_signup false). Po úspěšném
+      vytvoření účtu se pokusí o založení prvního solo workspace
+      přes workspace_clen (spouštěč dopln_workspace() v databázi
+      doplní workspace_id). Idempotentní: opakované volání se
+      stejným e-mailem vrací stejný účet, ne duplikát. */
+  function registruj(kdoSe, heslo) {
+    var vstup = String(kdoSe == null ? '' : kdoSe).trim();
+    var tajne = String(heslo == null ? '' : heslo);
+    if (!vstup || !tajne) {
+      return Promise.reject(chyba(VETY.validation_failed, true, 'validation_failed'));
+    }
+    if (vstup.indexOf('@') < 1 || vstup.indexOf('@') === vstup.length - 1) {
+      return Promise.reject(chyba('Použij celou e-mailovou adresu.', true, 'validation_failed'));
+    }
+    if (!poSiti()) {
+      return Promise.reject(chyba('Na server se nedá dosáhnout. ' +
+        'Zkontroluj připojení.', true));
+    }
+    return posli('/auth/v1/signup', { email: vstup, password: tajne })
+      .then(function (o) {
+        return telo(o).then(function (d) {
+          if (!o.ok) throw vetaZeStavu(o.status, d && d.error_code);
+          var umyty = ulozRelaci(d);
+          if (!umyty) throw chyba('Server poslal odpověď, které appka nerozumí.', false);
+          duvodStavu = '';
+          return umyty;
+        });
+      }, chybaSite);
+  }
   var obnovaBezi = false;
 
   /** Tiché obnovení relace. NIKDY se neodmítne, splní se jedním ze tří
@@ -1090,6 +1119,7 @@ window.Etalon = window.Etalon || {};
     zOdkazu: zOdkazu,
     zahodOdkaz: zahodOdkaz,
     zmenHeslo: zmenHeslo,
-    delkaHesla: function () { return DELKA_HESLA; }
+    delkaHesla: function () { return DELKA_HESLA; },
+    registruj: registruj
   };
 }());

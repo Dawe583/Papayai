@@ -117,13 +117,18 @@ end $$;
 -- ============================================================
 -- 7. RLS POLITIKY
 -- ============================================================
--- workspace: clen workspace vidi svuj workspace; owner ho muze menit
+-- workspace: clen vidi svuj workspace; owner ho muze menit; vsichni
+-- autentizovani smi vytvorit prvni vlastni workspace.
 create policy if not exists workspace_cte on public.workspace
   for select to authenticated
   using (exists (
     select 1 from public.workspace_clen wc
     where wc.workspace_id = public.workspace.id and wc.uzivatel_id = auth.uid()
   ));
+
+create policy if not exists workspace_vytvor on public.workspace
+  for insert to authenticated
+  with check (true);
 
 create policy if not exists workspace_pis on public.workspace
   for all to authenticated
@@ -136,10 +141,18 @@ create policy if not exists workspace_pis on public.workspace
     where wc.workspace_id = public.workspace.id and wc.uzivatel_id = auth.uid() and wc.role = 'owner'
   ));
 
--- workspace_clen: clen vidi sve clenstvi; owner spravuje clenstvi
+-- workspace_clen: clen vidi sve clenstvi; owner spravuje clenstvi.
+-- Vlozeni prvniho clenstvi (registrace) je povoleno vsem autentizovanym,
+-- kteri jeste zadny workspace nemají; dalsi uz jen vlastnikovi.
 create policy if not exists workspace_clen_cte on public.workspace_clen
   for select to authenticated
   using (uzivatel_id = auth.uid());
+
+create policy if not exists workspace_clen_prvni on public.workspace_clen
+  for insert to authenticated
+  with check (uzivatel_id = auth.uid()
+              and not exists (select 1 from public.workspace_clen wc
+                              where wc.uzivatel_id = auth.uid()));
 
 create policy if not exists workspace_clen_pis on public.workspace_clen
   for all to authenticated

@@ -632,7 +632,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### SEC-05 | Bezpečný nový účet a prázdný první start
 
-- **Stav:** blocked. **Priorita:** P0. **Oblast:** security. **Plán/nález:** §3 D1, §4.4.
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** security. **Plán/nález:** §3 D1, §4.4.
 - **Závisí na:** SEC-04, SEO-04, VIS-05.
 - **Zdroje:** `preview/ucet.js`, `preview/moduly/74-ucet.js`, `preview/screens/21-uvod.html`, `preview/screens/34-prihlaseni.html`.
 - **Změna:** Idempotentně vytvořit nový solo workspace a rozlišit legacy člena, nepovolený účet, nové založení a přerušenou registraci.

@@ -24921,6 +24921,7 @@ font-size: 8pt;
 
         <div class="center mt3">
           <button class="q-btn plny akcent" type="button" data-akce="prihlas">Sign in</button>
+          <button class="q-btn plny" type="button" data-akce="registruj" data-p="prihRegistruj" hidden>Create account</button>
         </div>
 
         <div class="prubeh mt2" data-p="prihPrubeh" hidden>
@@ -32581,7 +32582,31 @@ function prihlas(kdoSe, heslo) {
     }
     return heslem(vstup, tajne);
   }
-var obnovaBezi = false;
+function registruj(kdoSe, heslo) {
+    var vstup = String(kdoSe == null ? '' : kdoSe).trim();
+    var tajne = String(heslo == null ? '' : heslo);
+    if (!vstup || !tajne) {
+      return Promise.reject(chyba(VETY.validation_failed, true, 'validation_failed'));
+    }
+    if (vstup.indexOf('@') < 1 || vstup.indexOf('@') === vstup.length - 1) {
+      return Promise.reject(chyba('Použij celou e-mailovou adresu.', true, 'validation_failed'));
+    }
+    if (!poSiti()) {
+      return Promise.reject(chyba('Na server se nedá dosáhnout. ' +
+        'Zkontroluj připojení.', true));
+    }
+    return posli('/auth/v1/signup', { email: vstup, password: tajne })
+      .then(function (o) {
+        return telo(o).then(function (d) {
+          if (!o.ok) throw vetaZeStavu(o.status, d && d.error_code);
+          var umyty = ulozRelaci(d);
+          if (!umyty) throw chyba('Server poslal odpověď, které appka nerozumí.', false);
+          duvodStavu = '';
+          return umyty;
+        });
+      }, chybaSite);
+  }
+  var obnovaBezi = false;
 function obnov() {
     var zacatek = epoch();
     var r = relace();
@@ -32853,7 +32878,8 @@ window.Etalon.ucet = {
     zOdkazu: zOdkazu,
     zahodOdkaz: zahodOdkaz,
     zmenHeslo: zmenHeslo,
-    delkaHesla: function () { return DELKA_HESLA; }
+    delkaHesla: function () { return DELKA_HESLA; },
+    registruj: registruj
   };
 }());
 window.Etalon = window.Etalon || {};
@@ -61268,6 +61294,52 @@ stavZjisten = false;
       kresliPomoc(el);
     });
   }
+function registrujSe(el) {
+    if (bezi) return;
+    var u = U();
+    if (!u) {
+      hlas(el, 'prihChyba', 'This build of the app cannot create an account.');
+      return;
+    }
+    var m = pole(el, 'prihMail');
+    var h = pole(el, 'prihHeslo');
+    var vstup = m ? m.value : '';
+    var tajne = h ? h.value : '';
+    if (!String(vstup).trim() || !String(tajne)) {
+      hlas(el, 'prihChyba', 'Fill in an e-mail and a password.');
+      return;
+    }
+bezi = true;
+    hlas(el, 'prihChyba', '');
+    ukaz(el, 'prihPrubeh', true);
+    Z.cvak('mechanika');
+u.registruj(vstup, tajne).then(function (kdo) {
+      bezi = false;
+      vycistiHeslo(el);
+      ukaz(el, 'prihPrubeh', false);
+      nabidni.potvrzeni = false;
+      nabidni.obnova = false;
+      rekni('Account created, signed in as ' + kdo.mail);
+      kresli(el);
+      zeptejSe(el, function () {
+        var a = A();
+        if (a && a.poPrihlaseni) a.poPrihlaseni();
+      });
+    }, function (e) {
+      bezi = false;
+      vycistiHeslo(el);
+      ukaz(el, 'prihPrubeh', false);
+      var kod = (e && e.kod) || '';
+      if (kod === 'signup_disabled') {
+        hlas(el, 'prihChyba', 'Registration is disabled. Ask the owner to enable it.');
+      } else {
+        hlas(el, 'prihChyba', (e && e.message) || 'Account creation failed.');
+      }
+      stavZjisten = false;
+      zjistiStav(el);
+      kresliPomoc(el);
+    });
+  }
 function nastavHeslo(el) {
     if (bezi) return;
     var u = U();
@@ -61393,6 +61465,7 @@ var jmeno = D.jmenoCloveka(D.ja()) || 'Signed in';
     }
 ukaz(el, 'prvniSrovnani', false);
     pis(el, 'prihStav', 'Not signed in');
+    ukaz(el, 'prihRegistruj', u.registruj ? true : false);
     ukaz(el, 'prihStavServeru', true);
     kresliPomoc(el);
     kresliStav(el);
@@ -61423,7 +61496,7 @@ O.prihlaseni = {
         if (!b) return;
         var akce = b.dataset.akce;
         if (akce === 'prihlas') prihlasSe(el);
-        if (akce === 'odhlas') odhlasSe(el);
+        if (akce === 'registruj') registrujSe(el);
         if (akce === 'potvrzeni') posliMail(el, 'potvrzeni');
         if (akce === 'obnova') posliMail(el, 'obnova');
         if (akce === 'noveHeslo') nastavHeslo(el);

@@ -492,6 +492,58 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // REGISTRACE NOVÉHO ÚČTU
+  // ============================================================
+
+  function registrujSe(el) {
+    if (bezi) return;
+    var u = U();
+    if (!u) {
+      hlas(el, 'prihChyba', 'This build of the app cannot create an account.');
+      return;
+    }
+    var m = pole(el, 'prihMail');
+    var h = pole(el, 'prihHeslo');
+    var vstup = m ? m.value : '';
+    var tajne = h ? h.value : '';
+    if (!String(vstup).trim() || !String(tajne)) {
+      hlas(el, 'prihChyba', 'Fill in an e-mail and a password.');
+      return;
+    }
+
+    bezi = true;
+    hlas(el, 'prihChyba', '');
+    ukaz(el, 'prihPrubeh', true);
+    Z.cvak('mechanika');
+
+    u.registruj(vstup, tajne).then(function (kdo) {
+      bezi = false;
+      vycistiHeslo(el);
+      ukaz(el, 'prihPrubeh', false);
+      nabidni.potvrzeni = false;
+      nabidni.obnova = false;
+      rekni('Account created, signed in as ' + kdo.mail);
+      kresli(el);
+      zeptejSe(el, function () {
+        var a = A();
+        if (a && a.poPrihlaseni) a.poPrihlaseni();
+      });
+    }, function (e) {
+      bezi = false;
+      vycistiHeslo(el);
+      ukaz(el, 'prihPrubeh', false);
+      var kod = (e && e.kod) || '';
+      if (kod === 'signup_disabled') {
+        hlas(el, 'prihChyba', 'Registration is disabled. Ask the owner to enable it.');
+      } else {
+        hlas(el, 'prihChyba', (e && e.message) || 'Account creation failed.');
+      }
+      stavZjisten = false;
+      zjistiStav(el);
+      kresliPomoc(el);
+    });
+  }
+  // ============================================================
   // NOVÉ HESLO Z ODKAZU
   //
   // Do tohohle stavu se obrazovka dostane jedině tak, že preview/ucet.js
@@ -680,6 +732,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     ukaz(el, 'prvniSrovnani', false);
     pis(el, 'prihStav', 'Not signed in');
+    ukaz(el, 'prihRegistruj', u.registruj ? true : false);
     ukaz(el, 'prihStavServeru', true);
     kresliPomoc(el);
     kresliStav(el);
@@ -725,7 +778,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (!b) return;
         var akce = b.dataset.akce;
         if (akce === 'prihlas') prihlasSe(el);
-        if (akce === 'odhlas') odhlasSe(el);
+        if (akce === 'registruj') registrujSe(el);
         if (akce === 'potvrzeni') posliMail(el, 'potvrzeni');
         if (akce === 'obnova') posliMail(el, 'obnova');
         if (akce === 'noveHeslo') nastavHeslo(el);
