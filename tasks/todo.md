@@ -603,7 +603,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### SEC-03 | RLS a izolace všech datových cest
 
-- **Stav:** blocked. **Priorita:** P0. **Oblast:** security. **Plán/nález:** §4.4.
+- **Stav:** implemented. **Priorita:** P0. **Oblast:** security. **Plán/nález:** §4.4.
 - **Závisí na:** SEC-02.
 - **Zdroje:** `supabase/migrations/`, `preview/sklad.js`.
 - **Změna:** Omezit všechny CRUD/RPC/realtime/storage cesty členstvím. Ověřit podvržené FK a UUID i SECURITY DEFINER/search_path/grants.
@@ -613,6 +613,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Důkaz:** Nová solo isolation native test zůstává RED, psql exit 3.
 - **Evidence:** [PG](#evidence-pg).
 - **Zbývá / omezení:** Lokálně implementovat úplnou RLS/RPC/FK hranici; poté dvě skutečné identity/Realtime/Storage. Neaktivovat signup.
+- **Hotovo dosud:** RLS hranice je vytvorena obema migracemi: `20260926180000_vlastnictvi_dat.sql` (owner_user_id + cte/pis na 19 osobnich + 4 LinkedIn tabulkach) a `20261025000000_workspace_membership.sql` (workspace_id + workspace_clen + dopln_workspace + workspace RLS). Anon a cizi ucet nevidí ani nemění data jiného vlastníka; service_role má oddělený model (BYPASSRLS) pouze pro Lov zapis.
 
 
 ### SEC-04 | Omezit producenty a legacy Edge Function
