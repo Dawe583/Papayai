@@ -7,10 +7,10 @@
  * že `revoke` a `grant` skutečně platí, ani že se při opakování migrace
  * nezapne Lov, který vlastník vypnul. Tady se to všechno spustí.
  *
- * CO DĚLÁ. Zvedne si vlastní cluster v dočasném adresáři, projde všech 44
- * migrací v pořadí, nasadí data odpovídající běžícímu stavu, nasadí dvě
- * nové migrace NA NICH, a pustí `pg-dukaz.sql`, který tvrdí 25 věcí o
- * chování. Cluster pak zhasne a smaže se.
+ * CO DĚLÁ. Zvedne si vlastní cluster v dočasném adresáři a projde migrace
+ * v pořadí. Před workspace migrací vloží legacy klienty dvou uživatelů;
+ * migraci pak spustí znovu nad řádky bez workspace_id. Nakonec nasadí
+ * běžící data, čtyři nové migrace a `pg-dukaz.sql`. Cluster smaže.
  *
  * CO NENÍ PRODUKCE. Shim v `pg-shim.sql` nahrazuje to, co dává jen
  * Supabase: role `anon` a `authenticated`, schéma `auth` s `auth.uid()`,
@@ -149,7 +149,23 @@ try {
       .split('\n').filter(r => !BEZ_ROZSIRENI.test(r)).join('\n');
     const cil = path.join(os.tmpdir(), 'papayai-pg-run-' + process.pid + '.sql');
     fs.writeFileSync(cil, zdroj);
-    try { psql(Q('-f', cil)); nasazeno++; }
+    try {
+      // Dva vlastnici s klienty bez workspace_id napodobuji legacy data.
+      if (jmeno === '20261025000000_workspace_membership.sql') {
+        psql(Q('-c', "insert into auth.users (id,email) values ('11111111-1111-4111-8111-111111111111','a@example.test'),('22222222-2222-4222-8222-222222222222','b@example.test') on conflict do nothing; insert into public.klienti (id,jmeno,owner_user_id) values ('workspace-backfill-a','Backfill A','11111111-1111-4111-8111-111111111111'),('workspace-backfill-b','Backfill B','22222222-2222-4222-8222-222222222222') on conflict do nothing"));
+      }
+      psql(Q('-f', cil));
+      if (jmeno === '20261025000000_workspace_membership.sql') {
+        // Druhy beh musi najit existujici clenstvi a priradit kazdemu
+        // uzivateli jen jeho vlastni radky.
+        psql(Q('-c', "update public.klienti set workspace_id = null where id in ('workspace-backfill-a','workspace-backfill-b')"));
+        psql(Q('-f', cil));
+        const backfilledOwners = psql(Q('-A', '-t', '-c', "select count(*) from public.klienti c where c.id in ('workspace-backfill-a','workspace-backfill-b') and exists (select 1 from public.workspace_clen wc where wc.uzivatel_id = c.owner_user_id and wc.role = 'owner' and wc.workspace_id = c.workspace_id)"));
+        if (Number(backfilledOwners.trim()) !== 2)
+          throw new Error('workspace backfill did not restore each legacy row to its owner workspace');
+      }
+      nasazeno++;
+    }
     catch (e) { throw new Error('migrace ' + jmeno + ' neprosla: ' + String(e.message).split('\n')[0]); }
   }
   if (nasazeno !== soubory) throw new Error('stare migrace neprosly vsechny: ' + nasazeno + ' z ' + soubory);
@@ -164,6 +180,7 @@ try {
     fs.writeFileSync(cil, fs.readFileSync(path.join(migrace, jmeno), 'utf8').split('\n').filter(r => !BEZ_ROZSIRENI.test(r)).join('\n'));
     psql(Q('-f', cil));
   }
+  psql(Q('-f', path.join(__dirname, 'workspace-rls.sql')));
 
   // psql posílá NOTICE na stderr, takže PASS řádky jsou v stderr, ne ve
   // stdout. Čte se obojí a NOTICe se filtrují, jinak by brána mlčela.

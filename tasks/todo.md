@@ -478,7 +478,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Návrat/omezení dopadu:** Vrátit UI část, ale nepřepsat potvrzené serverové změny; čekající operace bezpečně zneplatnit.
 - **Důkaz:** Affected-ID ACK, unknown outcome a epoch fencing mají testy. Integrovaný storage privacy fix nepropouští raw body/read-error zprávu; ztracené response tělo po zápisu zůstává unknown_commit bez dalšího blind uploadu. Root 36/36 session/privacy a existující storage regrese prošly.
 - **Evidence:** [DAT](#evidence-dat).
-- **Zbývá / omezení:** Široké per-command UI pending/ack, unknown recovery a skutečný server/reload scénář nejsou dokončeny.
+- **Zbývá / omezení:** Široké per-command UI pending/ack, unknown recovery a skutečný server/reload scénář nejsou dokončeny. SEO studio (41-seo.js:905-916) po úspěšném lokálním zmen() zobrazí "SEO record updated" dřív, než server potvrdí; ack/DAT-01 smlouva pro UI pending zůstává otevřená.
 - **Hotovo dosud:** Idempotence odesílání fronty proti dvojkliku (sklad.js:1299-1300, 1374, 1378) — stejná fronta se neodesílá dvakrát po sobě; auth gating `vazany()` v `odesliFrontu()` a `dotaz()` bez uživatele odmítá.
 
 
@@ -507,7 +507,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Návrat/omezení dopadu:** Expand-only schéma ponechat, při incidentu zastavit konfliktující zápisy a nabídnout reload.
 - **Důkaz:** `preview/sklad-nasucho.js` prokazuje CAS mezi dvěma klienty, různé atributy, edit/delete race, zachování fronty a pozastavení automatiky; `dat-cas` opakuje SQL migraci, legacy UPDATE i stale/success CAS.
 - **Evidence:** [DAT](#evidence-dat), [PG](#evidence-pg).
-- **Zbývá / omezení:** DAT-01 je stále in-progress. `migrace-pg` zastaví před DAT-03 na `20261025000000_workspace_membership.sql` (PostgreSQL syntax error near `not`); CAS API regresní test a izolovaný PGlite SQL gate `dat-cas` procházejí. Aktivace až po opravě předchozí migrace a dokončení DAT-01.
+- **Zbývá / omezení:** DAT-01 zůstává in-progress, proto se CAS zatím neaktivuje. `migrace-pg.cjs` projde všech 55 migrací na skutečném PostgreSQL, znovu nasadí workspace migraci, obnoví orphan legacy klienta do existujícího workspace a ověří owner/member RLS; cílová produkční izolace tím není prokázaná.
 
 
 ### DAT-04 | Atomické konverze a vícekrokové příkazy
@@ -597,8 +597,8 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Návrat/omezení dopadu:** Rollback aplikace bez DROP workspace sloupců; zachovat nové uživatelské zápisy.
 - **Důkaz:** Transaction-local expand prototyp35tabulek má integrity/rollback důkaz.
 - **Evidence:** [PG](#evidence-pg).
-- **Zbývá / omezení:** Úplná migrační implementace a backfill chybí; prototyp není aplikovaná produkční migrace ani izolace.
-- **Hotovo dosud:** Migrace `supabase/migrations/20261025000000_workspace_membership.sql` vytvari tabulky `workspace` a `workspace_clen`, prida `workspace_id` na 19 osobnich tabulek, spoustec `dopln_workspace()` a RLS politiky. Backfill prirazi vychozi workspace vsem existujicim uzivatelum a vsech existujicich radku.
+- **Zbývá / omezení:** Produkční záloha/restore, inventory všech skutečných řádků a nezávislé počty/checksumy zůstávají neověřené; lokální PostgreSQL fixture neprokazuje produkční izolaci.
+- **Hotovo dosud:** Migrace `supabase/migrations/20261025000000_workspace_membership.sql` vytvari tabulky `workspace` a `workspace_clen`, prida `workspace_id` na 19 osobnich tabulek, spoustec `dopln_workspace()` a RLS politiky. Backfill priradi vsem uzivatelum workspace a vsem radkum se znamym vlastnikem jejich workspace; radky bez vlastnika zustavaji zamerne bez workspace_id a RLS je zahazuje.
 
 
 ### SEC-03 | RLS a izolace všech datových cest
