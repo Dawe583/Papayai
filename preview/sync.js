@@ -36,9 +36,8 @@
    SROVNÁNÍ níž.
 
    PĚT PRAVIDEL ZADÁNÍ, A KDE JSOU SPLNĚNÁ
-   1. Poslední zápis vyhrává po jednotlivých záznamech podle zmeneno.
-      Drží sklad.js, oddíl KONFLIKTY; sloupec zmeneno plní spouštěč
-      dotkni_se() na serveru. Odsud se do toho nesahá.
+  1. Osobní záznamy používají verzi/CAS v data.js a sklad.js:
+     zastaralá editace ani smazání nepřepíše novější práci.
    2. Mazání se přenáší náhrobkem smazano. Taky sklad.js: dolů se maže
       jedině řádek, který přišel s smazano true (sklad.js:1018).
    3. Bez přihlášení se nesynchronizuje a appka funguje dál. Tady je to

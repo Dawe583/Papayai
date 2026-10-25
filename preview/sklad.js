@@ -162,28 +162,12 @@
    Přihlášení). Je to totéž rozdělení jako u tabulek tym a nalezy, jen
    mírnější: profily se čtou i zapisují, ale zakládají se jinde.
 
-   KONFLIKTY: POSLEDNÍ ZÁPIS VYHRÁVÁ. Pořadí je nejdřív odeslat, pak
-   stáhnout. Rozhoduje sloupec zmeneno, který doplňuje spouštěč dotkni_se
-   ze SERVERU, ne hodiny v telefonu: telefonu jdou hodiny špatně a jde
-   o to, kdo zapsal později, ne kdo má napřed čas.
-
-   CO TO ZNAMENÁ, ŘEČENO NAROVINU. Vyhrává celý ŘÁDEK, ne pole. Když Max
-   opraví u zakázky cenu a David ve stejnou chvíli další krok, přežije jen
-   ta změna, která dojde na server později, a druhá zmizí beze slova.
-
-   KDY TO PROHRAJE, A PROHRAJE:
-   1. Přístroj, který byl týden bez signálu, odešle svou frontu v okamžiku,
-      kdy se připojí, a jeho zmeneno je proto TEĎ. Přepíše tím novější
-      práci z jiného přístroje, i když je jeho vlastní stará týden.
-   2. Dvě pole jednoho záznamu upravená ze dvou přístrojů. Jedno z nich
-      zmizí, viz výš.
-   3. firma je jediný řádek, takže se to samé děje nad celým firemním
-      nastavením naráz: kdo uloží později, přepíše i klíče, kterých se
-      nedotkl. U odložených nálezů a Radaru to výslovně přiznává i
-      hlavička oddílu 3 migrace 0003.
-   Řešení, které to nemá, je slučování po polích s historií, a to je
-   jiná appka. Pro tři lidi, kteří si nesahají do stejného záznamu ve
-   stejnou minutu, je poslední zápis vyhrává správná cena.
+  KONFLIKTY OSOBNÍCH ZÁZNAMŮ: compare-and-swap přes sloupec verze.
+  Každý PATCH a měkké smazání vyžaduje verzi načtenou při posledním
+  stažení. Server změní řádek jen při shodě a současně zapíše další verzi.
+  Neshoda vrátí prázdný výsledek nebo HTTP 409; fronta zůstane uložená
+  a přístroj konflikt nesmí slepě opakovat. Devatenáct osobních tabulek
+  používá tuhle cestu; firemní nastavení, profil a SEO jsou oddělené.
 
    ČÍSLA DOKLADŮ. Číslo faktury vydává RPC dalsi_cislo_faktury ze
    sekvence v databázi, ne maximum plus jedna v prohlížeči. DŮSLEDEK:
@@ -687,10 +671,11 @@ window.Etalon = window.Etalon || {};
       var popis = popisy[kolekce];
       // Klice, ktere maji svuj sloupec. Zbytek pole zaznamu jde do
       // data, at appka nesmaze, cemu server nerozumi.
-      var klice = ['id'].concat(popis.map(function (x) { return x.p || x.s; }));
+      var klice = ['id', 'verze'].concat(popis.map(function (x) { return x.p || x.s; }));
       PREVOD[kolekce] = {
         nahoru: function (z) {
-          var r = { id: z.id, data: zbytek(z, klice), smazano: false };
+          var r = { id: z.id, verze: Number.isInteger(z.verze) ? z.verze : 0,
+            data: zbytek(z, klice), smazano: false };
           popis.forEach(function (x) {
             r[x.s.toLowerCase()] = nahoruHodnota(z[x.p || x.s], x.t);
           });
@@ -701,7 +686,9 @@ window.Etalon = window.Etalon || {};
           popis.forEach(function (x) {
             z[x.p || x.s] = doluHodnota(r[x.s.toLowerCase()], x.t);
           });
-          return sData(z, r.data);
+          z = sData(z, r.data);
+          z.verze = Number.isInteger(r.verze) ? r.verze : 0;
+          return z;
         }
       };
     });
@@ -761,6 +748,27 @@ window.Etalon = window.Etalon || {};
     };
   });
 
+
+  // Verze patří do SQL sloupce, ne do jsonb `data`. Jeden wrapper pokrývá
+  // všech 19 osobních převodníků včetně ručně psaných a generovaných.
+  D().KOLEKCE_NAHORU.forEach(function (kolekce) {
+    var prevod = PREVOD[kolekce];
+    var nahoru = prevod.nahoru;
+    var dolu = prevod.dolu;
+    prevod.nahoru = function (z) {
+      var radek = nahoru(z);
+      radek.verze = Number.isInteger(z.verze) ? z.verze : 0;
+      if (radek.data && Object.prototype.hasOwnProperty.call(radek.data, 'verze')) {
+        delete radek.data.verze;
+      }
+      return radek;
+    };
+    prevod.dolu = function (r) {
+      var zaznam = dolu(r);
+      zaznam.verze = Number.isInteger(r.verze) ? r.verze : 0;
+      return zaznam;
+    };
+  });
 
   /** Firemní řádek. Jeden jediný, id = 1, viz migrace 0001. */
   function firmaNahoru(d) {
@@ -1046,6 +1054,7 @@ window.Etalon = window.Etalon || {};
     return dotaz(zpusob, cesta, telo, navic).then(function (o) {
       hlidejRelaci(zacatek);
       if (o.stav !== 401) return o;
+      hlidejRelaci(zacatek);
       var u = U();
       if (!u || typeof u.obnov !== 'function') return o;
       return u.obnov().then(function (v) {
@@ -1055,6 +1064,13 @@ window.Etalon = window.Etalon || {};
       });
     }).then(function (o) {
       hlidejRelaci(zacatek);
+      if (o.stav === 409 || (ids && o.ok && /[?&]verze=eq\./.test(cesta) && (!Array.isArray(o.telo) || !o.telo.length))) {
+        var e = new Error('This record changed on another device. Copy local changes before reloading.');
+        e.kod = 'konflikt';
+        e.stav = 409;
+        doruceni = 'conflict';
+        throw e;
+      }
       if (ids && o.ok) {
         var prijate = Array.isArray(o.telo) ? o.telo.map(function (r) { return r && String(r[klic]); }) : [];
         if (prijate.length !== ids.length || new Set(prijate).size !== ids.length ||
@@ -1141,6 +1157,18 @@ window.Etalon = window.Etalon || {};
     var mrtve = polozky.filter(function (p) { return !!p.smazano; });
     var pripravene = radkyPro(kolekce, zive);
     var poslane = [];
+    var polozkaPodleId = Object.create(null);
+    pripravene.hotove.forEach(function (p) { polozkaPodleId[p.id] = p; });
+    function potvrzVerzi(p, radek) {
+      if (!radek || !Number.isInteger(radek.verze)) {
+        var e = new Error('Server did not return the record version. Keep this tab open and verify the record before retrying.');
+        e.kod = 'unknown_commit';
+        doruceni = 'unknown';
+        posledniPotiz = e.message;
+        throw e;
+      }
+      p.serverVerze = radek.verze;
+    }
 
     function zapis() {
       if (LI_NAVIC[kolekce]) {
@@ -1151,11 +1179,15 @@ window.Etalon = window.Etalon || {};
           Object.keys(radek).forEach(function (k) {
             if (k !== 'id' && (!puvodni || JSON.stringify(radek[k]) !== JSON.stringify(puvodni[k]))) zmeny[k] = radek[k];
           });
-          if (puvodni && !Object.keys(zmeny).length) return Promise.resolve(true);
+          if (puvodni && !Object.keys(zmeny).length) {
+            poslane.push(polozkaPodleId[radek.id]);
+            return Promise.resolve(true);
+          }
           var cesta = '/rest/v1/' + kolekce;
           if (puvodni) {
             cesta += '?id=eq.' + encodeURIComponent(radek.id);
             if (puvodni.zmeneno) cesta += '&zmeneno=eq.' + encodeURIComponent(puvodni.zmeneno);
+            if (puvodni.verze !== undefined) cesta += '&verze=eq.' + encodeURIComponent(puvodni.verze);
           }
           return sPodpisem(puvodni ? 'PATCH' : 'POST', cesta,
             puvodni ? zmeny : radek, { Prefer: 'return=representation' }).then(function (o) {
@@ -1183,64 +1215,84 @@ window.Etalon = window.Etalon || {};
               throw new Error('Automation changed on another device. Reload the current record before saving.');
             }
             liServer[key] = JSON.parse(JSON.stringify(o.telo[0]));
+            poslane.push(polozkaPodleId[radek.id]);
             return true;
           });
         });
       }
-      var davky = naDavky(pripravene.radky);
-      if (!davky.length) return Promise.resolve(true);
-      return poRade(davky, function (davka) {
-        return sPodpisem('POST', '/rest/v1/' + kolekce, davka, {
-          // Upsert na primární klíč: řádek se stejným id se přepíše.
-          // Přesně to má odeslání nahoru dělat, viz krok 16.
-          Prefer: 'resolution=merge-duplicates,return=representation'
-        }).then(function (o) {
+      var podleId = Object.create(null);
+      pripravene.radky.forEach(function (radek) { podleId[radek.id] = radek; });
+      var upravy = zive.filter(function (p) { return !p.nove; });
+      var nove = zive.filter(function (p) { return !!p.nove; });
+
+      function konfliktVerze() {
+        var e = new Error('This record changed on another device. Copy local changes before reloading.');
+        e.kod = 'konflikt';
+        e.stav = 409;
+        return e;
+      }
+
+      return poRade(upravy, function (p) {
+        var radek = Object.assign({}, podleId[p.id]);
+        if (!podleId[p.id]) throw konfliktVerze();
+        var ocekavana = p.ocekavanaVerze === undefined ? 0 : p.ocekavanaVerze;
+        radek.verze = p.verze === undefined ? ocekavana + 1 : p.verze;
+        var cesta = '/rest/v1/' + kolekce + '?id=eq.' + encodeURIComponent(p.id) +
+          '&verze=eq.' + encodeURIComponent(ocekavana);
+        return sPodpisem('PATCH', cesta, radek, { Prefer: 'return=representation' }, [{ id: p.id }]).then(function (o) {
           if (!o.ok) throw pojmenuj(o, kolekce);
+          potvrzVerzi(p, o.telo[0]);
+          poslane.push(p);
           return true;
+        });
+      }).then(function () {
+        return poRade(naDavky(nove.map(function (p) { return podleId[p.id]; })), function (davka) {
+          return sPodpisem('POST', '/rest/v1/' + kolekce, davka, {
+            Prefer: 'return=representation'
+          }, davka).then(function (o) {
+            if (!o.ok) throw pojmenuj(o, kolekce);
+            var ids = davka.map(function (r) { return String(r.id); });
+            nove.filter(function (p) { return ids.indexOf(String(p.id)) >= 0; }).forEach(function (p) {
+              var radek = o.telo.find(function (x) { return String(x.id) === String(p.id); });
+              potvrzVerzi(p, radek);
+              poslane.push(p);
+            });
+            return true;
+          });
         });
       }).then(function () { return true; });
     }
 
     function nahrobky() {
       if (!mrtve.length) return Promise.resolve(true);
-      var davky = naDavky(mrtve.map(function (p) { return p.id; }));
-      return poRade(davky, function (ids) {
-        // Uvozovky kolem id patří do syntaxe PostgRESTu, takže se kóduje
-        // každé id zvlášť i s nimi, ne celý seznam: zakódovaná čárka nebo
-        // závorka by z výčtu udělala jeden dlouhý řetězec a PATCH by
-        // neoznačil nic. Změřeno: bez kódování projde dnešní id jako z1,
-        // ale id s mezerou nebo diakritikou z importu ne.
-        var seznam = ids.map(function (x) {
-          return encodeURIComponent('"' + String(x).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"');
-        });
-        // Měkké mazání. Řádek zůstává a jen se označí, protože kdyby
-        // zmizel, druhé zařízení by ho poslalo zpátky nahoru.
-        return sPodpisem('PATCH',
-          '/rest/v1/' + kolekce + '?id=in.(' + seznam.join(',') + ')',
-          { smazano: true },
-          { Prefer: 'return=representation' }, ids.map(function (id) { return { id: id }; })
-        ).then(function (o) {
+      return poRade(mrtve, function (polozka) {
+        // Měkké mazání zůstává CAS zápisem. Smazaný řádek nemůže
+        // přepsat novější verzi z druhého zařízení.
+        var ocekavana = polozka.ocekavanaVerze === undefined ? 0 : polozka.ocekavanaVerze;
+        var cesta = '/rest/v1/' + kolekce + '?id=eq.' + encodeURIComponent(polozka.id) +
+          '&verze=eq.' + encodeURIComponent(ocekavana);
+        return sPodpisem('PATCH', cesta, {
+          smazano: true,
+          verze: polozka.verze === undefined ? ocekavana + 1 : polozka.verze
+        }, { Prefer: 'return=representation' }, [{ id: polozka.id }]).then(function (o) {
           if (!o.ok) throw pojmenuj(o, kolekce);
+          potvrzVerzi(polozka, o.telo[0]);
+          poslane.push(polozka);
           return true;
         });
-      }).then(function () { return true; });
+      });
     }
 
-    return zapis().then(function () {
-      poslane = poslane.concat(pripravene.hotove);
-      return nahrobky();
-    }).then(function () {
-      poslane = poslane.concat(mrtve);
-      return poslane;
-    }, function (e) {
-      // Z fronty se ubere jen to, co celé prošlo. Poctivě o hranici:
-      // sleduje se to po částech (zápisy, náhrobky), ne po dávkách, takže
-      // když z pěti dávek zápisu selže pátá, pošlou se příště všechny.
-      // Nevadí to: zápis je upsert na primární klíč, takže totéž poslané
-      // podruhé nic nezmění a nic nezdvojí.
-      e.poslane = poslane;
-      throw e;
-    });
+      return zapis().then(function () {
+        return nahrobky();
+      }).then(function () {
+        return poslane;
+      }, function (e) {
+        // Úspěšné řádky se potvrzují jednotlivě; konflikt ponechá jen
+        // neodeslaný zbytek fronty k ručnímu vyřešení.
+        e.poslane = poslane;
+        throw e;
+      });
   }
 
   function bezpecnyStav(e) {
@@ -1296,7 +1348,10 @@ window.Etalon = window.Etalon || {};
     // pošle až v dalším kole, ne uprostřed tohohle.
     var fronta = d.fronta().slice();
     if (!fronta.length) return Promise.resolve(vysledekOdeslani(0, ''));
-    var otisk = JSON.stringify(fronta.map(function (p) { return p.kolekce + ':' + p.id + ':' + (p.smazano ? 1 : 0) + ':' + (p.nove ? 1 : 0); }).sort());
+    var otisk = JSON.stringify(fronta.map(function (p) {
+      return p.kolekce + ':' + p.id + ':' + (p.smazano ? 1 : 0) + ':' + (p.nove ? 1 : 0) +
+        ':' + p.verze + ':' + p.ocekavanaVerze;
+    }).sort());
     if (posledniOdeslana && posledniOdeslana === otisk) return Promise.resolve(vysledekOdeslani(0, ''));
     doruceni = 'saving';
     var poradi = ['profily', 'firma', 'seoData'].concat(d.KOLEKCE_NAHORU);
@@ -1388,7 +1443,12 @@ window.Etalon = window.Etalon || {};
         console.error('sklad: fronta se nedoposlala, zbývá ' + d.fronta().length +
           ' položek. ' + veta, bezpecnyStav(e));
       }
-      return vysledekOdeslani(poslano, veta);
+      var vysledek = vysledekOdeslani(poslano, veta);
+      if (e && e.kod === 'konflikt') {
+        doruceni = 'conflict';
+        vysledek.delivery = doruceni;
+      }
+      return vysledek;
     });
   }
 
@@ -1971,6 +2031,9 @@ window.Etalon = window.Etalon || {};
   function tik() {
     var d = D();
     if (!d || bezi || !vazany()) return;
+    // CAS konflikt se neopakuje potichu každých pár sekund. Člověk může
+    // ručně zkusit sync znovu po zkopírování nebo opravě místních dat.
+    if (doruceni === 'conflict') return;
     // Dokud nedoběhl pripoj(), se skladem se nezačíná: rozehraná
     // záchrana staré místní kopie by se stažením potkala a jedna
     // z nich by tu druhou přepsala.

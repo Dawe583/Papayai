@@ -28,8 +28,8 @@ function quotedIn(value) {
   return values;
 }
 
-function prostredi() {
-  const tables = new Map();
+function prostredi(sharedTables) {
+  const tables = sharedTables || new Map();
   const calls = [];
   let fetchReply = null;
   let identity = 'A', accessToken = 'token-old', lastIdentity = identity;
@@ -44,15 +44,16 @@ function prostredi() {
     }
     return accountEpoch;
   }
-  let beforePost = null;
+  let beforeWrite = null;
   let failPage = false;
   let afterGet = null;
   let writeReply = null;
   let repeatPage = false;
+  let timer = null;
   const ctx = {
     window: { Etalon: {}, addEventListener() {} },
     console: { error() {}, info() {} }, Date, AbortController,
-    setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0,
+    setTimeout: () => 0, clearTimeout() {}, setInterval(fn) { timer = fn; return 0; },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     navigator: { onLine: true }, location: { protocol: 'https:' },
     async fetch(raw, options) {
@@ -74,7 +75,7 @@ function prostredi() {
         // tedy ticho a fronta by nikdy nevyprázdnila.
         const parsed = JSON.parse(options.body);
         const body = Array.isArray(parsed) ? parsed : [parsed];
-        if (beforePost) { const hook = beforePost; beforePost = null; await hook(); }
+        if (beforeWrite) { const hook = beforeWrite; beforeWrite = null; await hook(); }
         body.forEach(row => {
           rows = rows.filter(old => old.id !== row.id);
           rows.push({ ...row, zmeneno: new Date(0).toISOString() });
@@ -90,23 +91,35 @@ function prostredi() {
         // zakazky a zustava.
         const filtr = url.searchParams.get('id') || '';
         const cas = url.searchParams.get('zmeneno') || '';
+        const verze = url.searchParams.get('verze') || '';
         const dotcene = filtr.startsWith('eq.')
-          ? rows.filter(row => String(row.id) === filtr.slice(3) && (!cas || row.zmeneno === cas.slice(3)))
+          ? rows.filter(row => String(row.id) === filtr.slice(3) &&
+            (!cas || row.zmeneno === cas.slice(3)) &&
+            (!verze || Number(row.verze) === Number(verze.slice(3))))
           : rows.filter(row => quotedIn(filtr).includes(String(row.id)));
+        if (beforeWrite) { const hook = beforeWrite; beforeWrite = null; await hook(); }
         const affected = dotcene;
-        affected.forEach(row => Object.assign(row, JSON.parse(options.body)));
+        affected.forEach(row => {
+          const verze = Number.isInteger(row.verze) ? row.verze + 1 : null;
+          Object.assign(row, JSON.parse(options.body));
+          if (verze !== null) row.verze = verze;
+        });
         if (writeReply) return writeReply(affected, options);
         return new Response(JSON.stringify(affected));
       }
       // A filter that this narrow REST double cannot model must fail closed.
       for (const [key, value] of url.searchParams) {
-        assert(['select', 'order', 'offset', 'limit', 'zmeneno', 'id', 'uid'].includes(key), 'Unsupported REST parameter: ' + key);
+        assert(['select', 'order', 'offset', 'limit', 'zmeneno', 'verze', 'id', 'uid'].includes(key), 'Unsupported REST parameter: ' + key);
         if (key === 'select') assert.equal(value, '*');
         if (key === 'zmeneno') {
           assert(value.startsWith('gte.') || value.startsWith('eq.'));
           rows = value.startsWith('eq.')
             ? rows.filter(row => row.zmeneno === value.slice(3))
             : rows.filter(row => row.zmeneno >= value.slice(4));
+        }
+        if (key === 'verze') {
+          assert(value.startsWith('eq.'));
+          rows = rows.filter(row => Number(row.verze) === Number(value.slice(3)));
         }
         if (key === 'id' || key === 'uid') {
           // PostgREST pSingleVal keeps raw URL-decoded scalar text. Unlike
@@ -152,8 +165,8 @@ function prostredi() {
   D = ctx.window.Etalon.data;
   S = ctx.window.Etalon.sklad;
   D.skladZapis(new Date(0).toISOString(), '');
-  return { ctx, D, S, tables, calls, respond: fn => { fetchReply = fn; },
-    intercept: fn => { beforePost = fn; }, afterGet: fn => { afterGet = fn; }, reply: fn => { writeReply = fn; },
+  return { ctx, D, S, tables, calls, tick: () => timer && timer(), respond: fn => { fetchReply = fn; },
+    intercept: fn => { beforeWrite = fn; }, afterGet: fn => { afterGet = fn; }, reply: fn => { writeReply = fn; },
     repeat: value => { repeatPage = value; }, fail: value => { failPage = value; },
     session: {
       epoch: sessionEpoch, setToken: value => { accessToken = String(value); },
@@ -165,8 +178,8 @@ function prostredi() {
 
 (async () => {
   const { D, S, tables, intercept } = prostredi();
-  assert.equal(D.MODULY.length, 19);
-  assert.equal(new Set(D.MODULY.map(x => x.kam)).size, 19);
+  assert.equal(D.MODULY.length, 20);
+  assert.equal(new Set(D.MODULY.map(x => x.kam)).size, 20);
   assert(D.KOLEKCE_NAHORU.includes('aktivity'));
   assert(D.KOLEKCE_NAHORU.indexOf('aktivity') > D.KOLEKCE_NAHORU.indexOf('kontakty'));
   D.zmen(db => {
@@ -176,10 +189,29 @@ function prostredi() {
     db.seoData = { slova: [], audit: [], gsc: { radky: [] } };
   });
   assert.equal((await S.odesli()).zbylo, 0);
+  assert.equal(tables.get('klienti')[0].verze, 0, 'version is persisted as a SQL column');
+  assert.equal(tables.get('klienti')[0].data.verze, undefined, 'version is not hidden in JSON data');
   assert.equal(tables.get('klienti')[0].web, 'Web');
   assert.equal(tables.get('aktivity')[0].dalsikrok, 'Next step');
   assert.equal(tables.get('seodata')[0].id, 'hlavni');
   D.zmen(db => { db.klienti = []; db.kontakty = []; db.aktivity = []; db.seoData = {}; }, true);
+  const localCas = prostredi();
+  localCas.D.zmen(db => { db.klienti.push({ id: 'cas-local', verze: 2, jmeno: 'Current' }); });
+  let localRan = false;
+  const staleLocal = db => { localRan = true; db.klienti[0].jmeno = 'Overwritten'; };
+  staleLocal._verze = { 'klienti/cas-local': 1 };
+  assert.throws(() => localCas.D.zmen(staleLocal), error => error.kod === 'konflikt');
+  assert.equal(localRan, false, 'stale local CAS must reject before applying its mutation');
+  assert.equal(localCas.D.db.klienti[0].jmeno, 'Current', 'CAS conflict must preserve local data');
+  localCas.D.zmen(db => { db.klienti[0].jmeno = 'Accepted local edit'; });
+  assert.equal(localCas.D.db.klienti[0].verze, 3, 'successful local edit advances its record version');
+
+  const remoteCas = prostredi();
+  remoteCas.D.zmen(db => { db.klienti.push({ id: 'cas-remote', verze: 3, jmeno: 'Old' }); });
+  remoteCas.D.zmen(db => { db.klienti[0] = { id: 'cas-remote', verze: 7, jmeno: 'Server' }; }, true);
+  assert.equal(remoteCas.D.db.klienti[0].verze, 7, 'silent server update preserves authoritative version');
+
+
   assert.equal((await S.stahni(true)).veta, '');
   assert.equal(D.db.aktivity[0].dalsiKrok, 'Next step');
   assert.equal(D.db.klienti[0].web, 'Web');
@@ -187,19 +219,95 @@ function prostredi() {
   assert.equal(D.db.kontakty[0].role, 'Role');
   assert(Array.isArray(D.db.seoData.gsc.radky));
 
+  const cas = prostredi();
+  cas.tables.set('klienti', [{
+    id: 'cas', jmeno: 'Server value', verze: 0, data: { verze: 99 }, zmeneno: new Date(0).toISOString()
+  }]);
+  await cas.S.stahni(true);
+  assert.equal(cas.D.db.klienti[0].verze, 0, 'SQL version wins over a stale JSON field');
+  cas.D.zmen(db => { db.klienti[0].jmeno = 'Local stale value'; });
+  cas.tables.get('klienti')[0].jmeno = 'Concurrent server value';
+  cas.tables.get('klienti')[0].verze = 1;
+  const casResult = await cas.S.odesli();
+  assert.equal(casResult.zbylo, 1, 'stale write remains queued for conflict resolution');
+  assert.equal(cas.tables.get('klienti')[0].jmeno, 'Concurrent server value', 'stale client must not overwrite server update');
+  const staleDelete = prostredi();
+  staleDelete.tables.set('klienti', [{
+    id: 'cas-delete', jmeno: 'Server value', verze: 0, zmeneno: new Date(0).toISOString()
+  }]);
+  await staleDelete.S.stahni(true);
+  staleDelete.D.zmen(db => { db.klienti = []; });
+  staleDelete.tables.get('klienti')[0].verze = 1;
+  staleDelete.tables.get('klienti')[0].jmeno = 'Concurrent server value';
+  const deleteResult = await staleDelete.S.odesli();
+  assert.equal(deleteResult.zbylo, 1, 'stale delete remains queued for conflict resolution');
+  assert.equal(staleDelete.tables.get('klienti')[0].smazano, undefined, 'stale delete must not tombstone newer server data');
+  const burst = prostredi();
+  burst.tables.set('klienti', [{
+    id: 'burst', jmeno: 'Initial', web: 'Before', verze: 0, zmeneno: new Date(0).toISOString()
+  }]);
+  await burst.S.stahni(true);
+  burst.D.zmen(db => { db.klienti[0].jmeno = 'First edit'; });
+  burst.D.zmen(db => { db.klienti[0].web = 'Second edit'; });
+  assert.equal(burst.D.db.klienti[0].verze, 2, 'coalesced offline edits advance locally');
+  assert.equal((await burst.S.odesli()).zbylo, 0);
+  assert.equal(burst.tables.get('klienti')[0].verze, 1, 'one coalesced request advances server once');
+  assert.equal(burst.D.db.klienti[0].verze, 1, 'ack reconciles local version to server authority');
+  burst.D.zmen(db => { db.klienti[0].jmeno = 'Third edit'; });
+  assert.equal(burst.D.fronta()[0].ocekavanaVerze, 1, 'next edit uses acknowledged server version');
+  assert.equal((await burst.S.odesli()).zbylo, 0);
+  assert.equal(burst.tables.get('klienti')[0].verze, 2);
+
+
+  const shared = new Map([['klienti', [{
+    id: 'two-devices', jmeno: 'Before', verze: 0, zmeneno: new Date(0).toISOString()
+  }]]]);
+  const deviceA = prostredi(shared);
+  const deviceB = prostredi(shared);
+  await deviceA.S.stahni(true);
+  await deviceB.S.stahni(true);
+  deviceA.D.zmen(db => { db.klienti[0].jmeno = 'Device A'; });
+  deviceB.D.zmen(db => { db.klienti[0].jmeno = 'Device B'; });
+  assert.equal((await deviceA.S.odesli()).zbylo, 0);
+  assert.equal((await deviceB.S.odesli()).zbylo, 1, 'second stale device must keep conflicting edit queued');
+  assert.equal(shared.get('klienti')[0].jmeno, 'Device A', 'second device cannot overwrite first device');
+  const distinct = new Map([['klienti', [{
+    id: 'two-fields', jmeno: 'Name', web: 'Old website', verze: 0, zmeneno: new Date(0).toISOString()
+  }]]]);
+  const nameDevice = prostredi(distinct);
+  const webDevice = prostredi(distinct);
+  await nameDevice.S.stahni(true);
+  await webDevice.S.stahni(true);
+  nameDevice.D.zmen(db => { db.klienti[0].jmeno = 'New name'; });
+  webDevice.D.zmen(db => { db.klienti[0].web = 'New website'; });
+  assert.equal((await nameDevice.S.odesli()).zbylo, 0);
+  assert.equal((await webDevice.S.odesli()).zbylo, 1, 'different-field stale edit must also conflict');
+  assert.equal(distinct.get('klienti')[0].jmeno, 'New name');
+  assert.equal(distinct.get('klienti')[0].web, 'Old website');
+  assert.equal(webDevice.S.doruceni(), 'conflict', 'conflict state is explicit');
+  const beforeTick = webDevice.calls.length;
+  webDevice.tick();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(webDevice.calls.length, beforeTick, 'automatic sync stays paused after conflict');
+
+  await S.stahni(true);
+  D.frontaUber(D.fronta());
   // Odpověď na první editaci nesmí vyhodit druhou editaci z fronty.
   D.zmen(db => { db.aktivity[0].text = 'Text 1'; });
   intercept(() => { D.zmen(db => { db.aktivity[0].text = 'Text 2'; }); });
-  assert.equal((await S.odesli()).zbylo, 1);
+  const inFlight = await S.odesli();
+  assert.equal(inFlight.zbylo, 1, JSON.stringify(D.fronta()));
   assert.equal(tables.get('aktivity')[0].text, 'Text 1');
-  assert.equal((await S.odesli()).zbylo, 0);
+  const followUp = await S.odesli();
+  assert.equal(followUp.zbylo, 0, JSON.stringify({ result: followUp, queue: D.fronta() }));
   assert.equal(tables.get('aktivity')[0].text, 'Text 2');
 
   // Smazání nového záznamu během POST musí po jeho doběhnutí poslat PATCH.
   D.zmen(db => { db.aktivity.push({ id: '2', text: 'Text' }); });
   intercept(() => { D.zmen(db => { db.aktivity = db.aktivity.filter(x => x.id !== '2'); }); });
   assert.equal((await S.odesli()).zbylo, 1);
-  assert.equal((await S.odesli()).zbylo, 0);
+  const deletedAfterPost = await S.odesli();
+  assert.equal(deletedAfterPost.zbylo, 0, JSON.stringify({ result: deletedAfterPost, queue: D.fronta(), row: tables.get('aktivity').find(x => x.id === '2') }));
   assert.equal(tables.get('aktivity').find(x => x.id === '2').smazano, true);
 
   const rules = prostredi();
@@ -252,7 +360,7 @@ function prostredi() {
   assert.equal((await missingDelete.S.odesli()).delivery, 'acknowledged');
   missingDelete.D.zmen(db => { db.aktivity = []; });
   missingDelete.reply(() => new Response('[]'));
-  assert.equal((await missingDelete.S.odesli()).delivery, 'unknown');
+  assert.equal((await missingDelete.S.odesli()).delivery, 'conflict');
   assert.equal(missingDelete.D.fronta().length, 1);
 
   const quoted = prostredi();
@@ -376,6 +484,7 @@ function prostredi() {
   race.tables.get('klienti')[0].jmeno = 'Late commit';
   race.tables.get('klienti')[0].zmeneno = '2026-01-01T00:00:00Z';
   await race.S.stahni(false);
+
   assert.equal(race.D.db.klienti[0].jmeno, 'Late commit');
 
   const bulk = prostredi();

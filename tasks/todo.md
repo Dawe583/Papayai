@@ -498,16 +498,16 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### DAT-03 | Verzování a konflikty více zařízení
 
-- **Stav:** planned. **Priorita:** P0. **Oblast:** data. **Plán/nález:** §4.3, F04.
+- **Stav:** in-progress. CAS implementace a izolované regresní testy hotové; aktivaci blokuje DAT-01. **Priorita:** P0. **Oblast:** data. **Plán/nález:** §4.3, F04.
 - **Závisí na:** DAT-01, SEC-01.
 - **Zdroje:** `preview/data.js`, `preview/sklad.js`, `supabase/migrations/`.
-- **Změna:** Definovat serverovou verzi/CAS, konflikt a retry pro editaci/smazání. Databázovou změnu koordinovat s návrhem workspace.
+- **Změna:** CAS verze v SQL, verzi přiděluje trigger i starším klientům; klient kontroluje verzi před editací a náhrobkem, konflikt zůstane ve frontě a zastaví samočinné retry. Databázovou změnu koordinovat s workspace.
 - **Hotovo, když:** Druhá zastaralá editace dostane konflikt; neexistuje tichý last-write-wins přes novější práci.
 - **Ověření:** Dvě session mění stejný a různý atribut; edit/delete race; rollback kompatibility starého klienta.
 - **Návrat/omezení dopadu:** Expand-only schéma ponechat, při incidentu zastavit konfliktující zápisy a nabídnout reload.
-- **Důkaz:** Source handoff výslovně uvádí CAS/versioned writes jako chybějící.
+- **Důkaz:** `preview/sklad-nasucho.js` prokazuje CAS mezi dvěma klienty, různé atributy, edit/delete race, zachování fronty a pozastavení automatiky; `dat-cas` opakuje SQL migraci, legacy UPDATE i stale/success CAS.
 - **Evidence:** [DAT](#evidence-dat), [PG](#evidence-pg).
-- **Zbývá / omezení:** Implementovat CAS/verze/conflict UX a isolated API/SQL testy; aktivace až po workspace kontraktu.
+- **Zbývá / omezení:** DAT-01 je stále in-progress. `migrace-pg` zastaví před DAT-03 na `20261025000000_workspace_membership.sql` (PostgreSQL syntax error near `not`); CAS API regresní test a izolovaný PGlite SQL gate `dat-cas` procházejí. Aktivace až po opravě předchozí migrace a dokončení DAT-01.
 
 
 ### DAT-04 | Atomické konverze a vícekrokové příkazy

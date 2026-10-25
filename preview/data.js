@@ -1511,15 +1511,34 @@ window.Etalon = window.Etalon || {};
     return 'idem:' + sign;
   }
 
+  /** Chyba souběžného zápisu: klient posílá verzi, která už na serveru
+      není platná. kod='konflikt' signals the UI to stop retrying and
+      offer reload instead of silent last-write-wins. */
+  function chybaKonflikt(msg) {
+    var e = new Error(msg || 'Záznam se mezitím změnil na jiném zařízení.');
+    e.kod = 'konflikt';
+    return e;
+  }
+
   /** Jediná cesta, jak se data mění. Uloží, zapíše rozdíl do fronty pro
       databázi a řekne to obrazovkám.
       Druhý parametr je JEDINĚ pro preview/sklad.js: tise === true znamená
       "tenhle zápis přišel ze serveru, nevracej ho nahoru". Volání z appky
-      ho nikdy nedávají a nemají. Viz oddíl FRONTA ZMĚN níž. */
+      ho nikdy nedávají a nemají. Viz oddíl FRONTA ZMĚN níž.
+
+      CAS / verze: každý záznam v osobních kolekcích má celočíselné
+      pole verze. zmen() ho při úspěšném zápisu o jedna zvětší. Jestli
+      fn deklaruje očekávané verze (fn._verze[kolekce/id]), zmen() před zápisem
+      ověří, že aktuální verze v datech sedí. Neshoda vyvolá
+      chybaKonflikt() a data se vrátí do stavu před zápisem (rollback).
+      Tím se zabrání tichému last-write-wins nad novější cizí prací. */
   function zmen(fn, tise) {
     pripravStin();
     var stinDb = db;
     var vysledek;
+    // Snímek verzí všech záznamů před zápisem: po fn poznáme, které
+    // řádky se změnily (stejné id, jiný obsah), a ty dostanou verzi+1.
+    var verzePred = otiskVsechVerzi();
     try {
       // Idempotence: jestli úkol se stejným klíčem už byl zpracován,
       // neopakujeme zápis a vracíme uložený výsledek. Předchází dvojitému
@@ -1528,6 +1547,21 @@ window.Etalon = window.Etalon || {};
       if (kluc && zmenHotove.has(kluc)) {
         return zmenHotove.get(kluc);
       }
+      // Ověření CAS před změnou: cílový záznam musí existovat a jeho
+      // verze musí odpovídat snímku, jinak se fn vůbec nespustí.
+      if (fn && fn._verze) {
+        Object.keys(fn._verze).forEach(function (klic) {
+          var oddelovac = klic.indexOf('/');
+          var kolekce = klic.slice(0, oddelovac);
+          var id = klic.slice(oddelovac + 1);
+          var z = oddelovac > 0 && KOLEKCE_NAHORU.indexOf(kolekce) >= 0
+            ? najdiZaznam(db, kolekce, id) : null;
+          if (!z || z.verze !== fn._verze[klic]) {
+            throw chybaKonflikt('Záznam ' + kolekce + '/' + id + ' se mezitím změnil. Aktuální verze ' +
+              (z ? z.verze : 'missing') + ', očekávaná ' + fn._verze[klic] + '.');
+          }
+        });
+      }
       vysledek = fn ? fn(db) : null;
     } catch (e) {
       // Transakční rollback: při chybě v příkazu vrátíme data do stavu
@@ -1535,6 +1569,9 @@ window.Etalon = window.Etalon || {};
       db = stinDb;
       throw e;
     }
+    // Zvětšit verzi jen po místním zápisu. Tichý zápis právě přinesl
+    // autoritativní serverovou verzi a nesmí ji posunout podruhé.
+    if (!tise) zvysVerzeZmenenych(verzePred);
     srovnejStin(tise);
     uloz();
     posluchaci.forEach(function (f) { f(db); });
@@ -1776,6 +1813,54 @@ window.Etalon = window.Etalon || {};
     try { return JSON.stringify(z); } catch (e) { return ''; }
   }
 
+  /** Snímek verzí: mapa id -> hluboká kopie záznamu pro všechny záznamy
+      v osobních kolekcích. Používá se před zápisem, abychom po fn
+      poznali, které řádky se změnily (stejné id, jiný obsah), a ty
+      dostaly verzi+1. Hluboká kopie je nutná, jinak by úprava záznamu
+      v fn změnila i snímek (stejná reference). */
+  function otiskVsechVerzi() {
+    var out = {};
+    KOLEKCE_NAHORU.forEach(function (kolekce) {
+      (Array.isArray(db[kolekce]) ? db[kolekce] : []).forEach(function (z) {
+        if (z && z.id) out[kolekce + '/' + z.id] = JSON.parse(JSON.stringify(z));
+      });
+    });
+    return out;
+  }
+
+  /** Najde záznam podle id v jedné osobní kolekci. Vrací null, když
+      záznam neexistuje (např. teprve ho zakládáme). */
+  function najdiZaznam(d, kolekce, id) {
+    if (!Array.isArray(d[kolekce])) return null;
+    for (var j = 0; j < d[kolekce].length; j++) {
+      if (d[kolekce][j] && d[kolekce][j].id === id) return d[kolekce][j];
+    }
+    return null;
+  }
+
+  /** Zvětší verzi u záznamů, které zápis změnil: stejné id, jiný obsah
+      než před zápisem (porovnání otiskem). Nové záznamy (id, které
+      předtím neexistovalo) dostanou verzi 0. Pouze osobní kolekce
+      z KOLEKCE_NAHORU. */
+  function zvysVerzeZmenenych(verzePred) {
+    KOLEKCE_NAHORU.forEach(function (kolekce) {
+      (Array.isArray(db[kolekce]) ? db[kolekce] : []).forEach(function (z) {
+        if (!z || !z.id) return;
+        var klic = kolekce + '/' + z.id;
+        if (verzePred[klic] !== undefined) {
+          // Existoval před zápisem: verzi zvětšíme jen pokud se obsah
+          // změnil (otisk se liší).
+          if (otisk(z) !== JSON.stringify(verzePred[klic])) {
+            z.verze = Number.isInteger(z.verze) ? z.verze + 1 : 1;
+          }
+        } else {
+          // Nový záznam: verze začíná na 0.
+          if (!Number.isInteger(z.verze)) z.verze = 0;
+        }
+      });
+    });
+  }
+
   /** Je přístroj svázaný s databází? Ptá se trezoru, ne sítě: přihlášení
       platí i v tunelu. Sestavení bez preview/ucet.js je legitimní a pak je
       odpověď ne. */
@@ -1849,7 +1934,7 @@ window.Etalon = window.Etalon || {};
       Náhrobek se drží i u nového záznamu: jeho POST už může být na
       cestě. PATCH neexistujícího id nic nezaloží, ale po dokončeném
       POST zajistí, že se smazaný záznam příště nevrátí ze serveru. */
-  function doFronty(kolekce, id, smazano, nove) {
+  function doFronty(kolekce, id, smazano, nove, verze, ocekavanaVerze) {
     if (!db) return;
     if (!Array.isArray(db._fronta)) db._fronta = [];
     var f = db._fronta;
@@ -1859,18 +1944,32 @@ window.Etalon = window.Etalon || {};
       if (f[i] && f[i].kolekce === kolekce && f[i].id === id) { stara = f[i]; kde = i; break; }
     }
     if (stara) {
-      // Každá změna dostane vlastní položku. Odpověď na starší HTTP
-      // zápis pak nemůže uklidit novější změnu téhož záznamu.
+      // Zachováme první serverovou verzi: další místní změny se slučují
+      // do stejného PATCH a nesmí posunout podmínku CAS.
       var dalsi = { kolekce: kolekce, id: id };
       if (stara.nove) dalsi.nove = true;
       if (smazano) dalsi.smazano = true;
+      if (verze !== undefined) dalsi.verze = verze;
+      if (stara.ocekavanaVerze !== undefined) dalsi.ocekavanaVerze = stara.ocekavanaVerze;
+      else if (!dalsi.nove && ocekavanaVerze !== undefined) dalsi.ocekavanaVerze = ocekavanaVerze;
       f[kde] = dalsi;
       return;
     }
     var novy = { kolekce: kolekce, id: id };
     if (smazano) novy.smazano = true;
     if (nove) novy.nove = true;
+    if (verze !== undefined) novy.verze = verze;
+    if (!nove && ocekavanaVerze !== undefined) novy.ocekavanaVerze = ocekavanaVerze;
     f.push(novy);
+  }
+
+  function verzeZeStinu(otiskZaznamu) {
+    try {
+      var zaznam = JSON.parse(otiskZaznamu);
+      return zaznam && typeof zaznam.verze === 'number' ? zaznam.verze : 0;
+    } catch (e) {
+      return 0;
+    }
   }
 
   /** Ubrání odeslaných položek. Volá sklad po úspěšném odeslání a předává
@@ -1883,7 +1982,28 @@ window.Etalon = window.Etalon || {};
     polozky.forEach(function (x) { if (x) pryc[x.kolekce + '/' + x.id] = x; });
     var pred = db._fronta.length;
     db._fronta = db._fronta.filter(function (x) {
-      return !(x && pryc[x.kolekce + '/' + x.id] === x);
+      if (!x) return false;
+      var klic = x.kolekce + '/' + x.id;
+      var odeslana = pryc[klic];
+      if (!odeslana) return true;
+      if (odeslana !== x) {
+        // Fronta byla změněna během HTTP zápisu. Po ACK už čeká místní
+        // změna na verzi, kterou právě potvrdil server; její další zápis
+        // nesmí být posouzen jako zastaralý vlastní konflikt.
+        var verzeServeru = Number.isInteger(odeslana.serverVerze) ? odeslana.serverVerze : odeslana.verze;
+        if (verzeServeru !== undefined) x.ocekavanaVerze = verzeServeru;
+        if (odeslana.nove) x.nove = false;
+        return true;
+      }
+      if (Number.isInteger(odeslana.serverVerze)) {
+        var zaznam = Array.isArray(db[x.kolekce])
+          ? db[x.kolekce].find(function (z) { return z && z.id === x.id; }) : null;
+        if (zaznam) {
+          zaznam.verze = odeslana.serverVerze;
+          if (stin && stin[x.kolekce]) stin[x.kolekce][x.id] = otisk(zaznam);
+        }
+      }
+      return false;
     });
     // Kolik záznamů odsud odešlo nahoru. Počítá se tady, protože fronta
     // je jediné hrdlo, kterým projde každé kolo, ruční i samočinné, a
@@ -1959,12 +2079,14 @@ window.Etalon = window.Etalon || {};
         var o = otisk(z);
         novy[z.id] = o;
         if (stary[z.id] === o) return;
-        doFronty(k, z.id, false, stary[z.id] === undefined);
+        doFronty(k, z.id, false, stary[z.id] === undefined, z.verze,
+          stary[z.id] === undefined ? undefined : verzeZeStinu(stary[z.id]));
         pribylo++;
       });
       Object.keys(stary).forEach(function (id) {
         if (novy[id] !== undefined) return;
-        doFronty(k, id, true, false);
+        doFronty(k, id, true, false, verzeZeStinu(stary[id]) + 1,
+          verzeZeStinu(stary[id]));
         pribylo++;
       });
       stin[k] = novy;
@@ -4750,6 +4872,7 @@ window.Etalon = window.Etalon || {};
       d.klienti.push(karta);
       d.sliby.push({
         id: idS,
+        verze: 0,
         text: 'Reply: ' + nadpis,
         komu: idK,
         termin: termin,
@@ -5049,6 +5172,7 @@ window.Etalon = window.Etalon || {};
     var p = objekt(pole);
     return {
       id: novaId('k'),
+      verze: 0,
       jmeno: String(p.jmeno || '').trim().slice(0, 60),
       ico: String(p.ico || '').trim(),
       kontakt: String(p.kontakt || ''),
@@ -5127,6 +5251,7 @@ window.Etalon = window.Etalon || {};
     var ted = new Date();
     var a = {
       id: novaId('a'),
+      verze: 0,
       klient: p.klient,
       zakazka: p.zakazka || null,
       kontakt: p.kontakt || null,
@@ -5861,6 +5986,7 @@ window.Etalon = window.Etalon || {};
       }
       d.zakazky.unshift({
         id: id,
+        verze: 0,
         cislo: next,
         klient: pole.klient,
         nazev: pole.nazev || 'Untitled',
@@ -5911,6 +6037,7 @@ window.Etalon = window.Etalon || {};
       });
       d.zapisy.unshift({
         id: id,
+        verze: 0,
         text: (text || 'Note').split('\n')[0].slice(0, 46),
         prepis: text || '',
         zdroj: zdroj || 'hlas',
@@ -6049,6 +6176,7 @@ window.Etalon = window.Etalon || {};
       var r = dphRozpis(castka, d.nastaveni.dphPlatce ? dphSazba() : 0);
       d.platby.push({
         id: novaId('p'),
+        verze: 0,
         zakazka: z.id,
         cislo: doklad,
         castka: r.celkem,
@@ -6095,6 +6223,7 @@ window.Etalon = window.Etalon || {};
       var r = dphRozpis(castka, d.nastaveni.dphPlatce ? dphSazba() : 0);
       var z = {
         id: novaId('p'),
+        verze: 0,
         zakazka: null,
         klient: (pole.klient || null),
         cislo: doklad,
@@ -6132,6 +6261,7 @@ window.Etalon = window.Etalon || {};
     if (!isFinite(castka) || castka <= 0) return null;
     var kZakazce = (pole.zakazka && zakazka(pole.zakazka)) ? pole.zakazka : null;
     var z = {
+      verze: 0,
       // Id přes novaId(), ne přes holý Date.now(). Holý čas v milisekundách
       // vyrobí dvěma výdajům zapsaným v téže milisekundě TOTÉŽ id, a to je
       // primární klíč: sklad by druhý řádek poslal jako opravu prvního
