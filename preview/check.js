@@ -186,6 +186,32 @@ const VYJIMKY = {
   'Documents': 'ciselne rady faktur, zaloh a objednavek, archiv ' +
     's hledanim a checklist predani; potreba 4598 bodu. Rady se ' +
     'schovat nedaji, jsou to cisla, ktera se ctou pred vystavenim',
+
+  // ZAPSÁNO 27. ŘÍJNA 2026, VLNA UI. Rok a předpověď je jediná obrazovka
+  // galerie, která registrací stojí mezi PLACHTAMI (build.py:370), ne mezi
+  // OBRAZOVKY, a výjimku proto neměla, jakmile se ukázala v galerii v sekci
+  // Peníze. Proto byla tahle brána červená na obrazovce, která je v pořádku.
+  //
+  // CO SE NEVEJDE A PROČ SE TO NEDÁ ZMENŠIT. Plocha nese tři věci pod sebou:
+  // odometr ročního součtu, dvanáctměsíční graf s kartáčem měsíců a tři
+  // boky (rozpad DPH, daň s paušálem, nejlepší a nejhorší měsíc). Potřeba
+  // 1365 bodů proti 480 bodům plochy v rámečku, tedy 885 pod ohybem.
+  // Zkrátit se to nedá tím, co by se schovalo: graf roku bez měsíců není
+  // rok, a boky říkají, co čísla sama neříkají (kolik zbývá ke plátcovství,
+  // v jakém režimu daň stojí, který měsíc z roku byl ten nejlepší).
+  //
+  // NAMĚŘENO V APCE (Playwright, sestavená appka, jeden a tentýž obsah):
+  // vodorovné přetečení plochy je NULA na 375, 390, 402, 1440 i 1920 bodech,
+  // overflow-x je hidden, overflow-y je auto, plocha se tedy roluje, a po
+  // sjetí na konec je poslední prvek uvnitř plochy. Nic se nekreslí přes
+  // lištu a nic není useknuté natrvalo. Svislé přetečení: 597 bodů na
+  // 375 na 667, 420 na 390 na 844, 390 na 402 na 874 a 502 na 1440 na 900.
+  'Year and forecast': 'odometr rocniho souctu, dvanactmesicni graf ' +
+    's kartacem mesicu a tri boky (rozpad DPH, dan s pausalem, ' +
+    'nejlepsi a nejhorsi mesic) pod sebou; potreba 1365 bodu proti ' +
+    '480 bodum plochy v ramecku. V appce na vsech sirkach (375, 390, ' +
+    '402, 1440, 1920) vodorovne preteceni NULA, plocha se roluje a po ' +
+    'sjeti na konec je posledni prvek uvnitr, zmereno 27. rijna 2026',
   // HOME PO OPRAVĚ MAČKÁNÍ 21. SRPNA (D1 Brány, docs/20-upgrade.md).
   // .lbl pod trojicí čísel řádkuje teď na 1,45 místo na var(--t6-lh)
   // (1,33), viz etalon.css, protože nová brána mačkání v check.js
