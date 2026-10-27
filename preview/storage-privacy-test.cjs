@@ -17,7 +17,14 @@ for(const status of [401,403,409,503]) test('read HTTP '+status+' omits raw body
 for(const mode of ['post','patch']) test('queued '+mode+' HTTP conflict retains queue and sanitized diagnostics',async()=>{
  const e=env();add(e);if(mode==='patch'){await e.S.odesli();e.D.zmen(db=>{db.klienti=[];});}
  e.ctx.fetch=async()=>new Response(JSON.stringify({message:PRIVATE,details:PRIVATE}),{status:409});
- const n=e.D.fronta().length;const r=await e.S.odesli();assert.equal(r.delivery,'failed');assert.equal(e.D.fronta().length,n);assert.ok(e.logs.length);clean(e,r);
+ const n=e.D.fronta().length;const r=await e.S.odesli();
+ // HTTP 409 je konflikt, ne selhání. Doručení 'conflict' přibylo s CAS
+ // verzováním (677616a) a sklad-nasucho.js:363 drží tutéž větu; 'failed'
+ // zůstalo pro odmítnutí přístupu (sklad-nasucho.js:385). Tento test
+ // tvrdil 'failed' a od té doby padal, ačkoli appka dělá, co má.
+ // Co se tady měří: fronta zůstane nevyprázdněná a diagnostika bude
+ // řízená, tedy ani tělo odpovědi, ani proud se do logu nedostanou.
+ assert.equal(r.delivery,'conflict');assert.equal(e.D.fronta().length,n);assert.ok(e.logs.length);clean(e,r);
 });
 test('read response.text rejection is normalized and does not apply or advance',async()=>{
  const e=env(),before=JSON.stringify(e.D.db),cursor=JSON.stringify(e.D.skladStav());e.ctx.fetch=async()=>textFailure();
