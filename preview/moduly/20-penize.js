@@ -4074,6 +4074,7 @@ window.Etalon = window.Etalon || {};
       pis(el, 'pausal', D.cislo(D.pausalniPrijem ? D.pausalniPrijem() : 0));
       pis(el, 'pausalSoucet', D.cislo(z.reduce(function (a, x) { return a + x.castka; }, 0)));
       kresliPausalFaktury(el);
+      kresliPausalFaktury(el);
       pis(el, 'pausalPocet', String(z.length));
       ukaz(el, 'pausalFaktury', z.length > 0);
       var seznam = q(el, 'pausalFakturySeznam');
