@@ -2835,6 +2835,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           }
         }
 
+        // ČÍTAČ ÚKONŮ OBRAZOVKY. Blok řazení a stránkování výše odchází
+        // dřív, takže tady se dosáhne jen na skutečný úkon: tlačítko s
+        // data-akce na kořeni obrazovky.
+        //
+        // TOTO membuat řádek znovu. Zmizel v bdf4a4e (DAT-06), když se nad
+        // tohle místo posunul blok řazení tabulky kolekcí, a caller od té
+        // doby hlásil ReferenceError: akce is not defined. Tichá ztráta:
+        // úkon se nespustil a nahlásilo se to jen jako pageerror, takže
+        // export, náhled importu a volba souboru byly na obrazovce Data
+        // mrtvé tlačítka. Naměřeno bránou projdi 27. října 2026: 92 chyb
+        // v jediném průchodu. Vrátil ho git show bdf4a4e, ne hádání.
+        var b = e.target.closest ? e.target.closest('[data-akce]') : null;
+        var akce = b ? b.dataset.akce : '';
+
         if (akce === 'export') { ulozZalohu(); return; }
         if (akce === 'importNahled') { dryRunZalohy(); return; }
         if (akce === 'import') { vyberSoubor(el, 'zaloha'); return; }
