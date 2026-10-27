@@ -1834,8 +1834,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Prázdno je stav, ne chyba. Commity ho ale ruší: když v přístroji
       // za období nic není a na GitHubu přitom něco je, tak se něco
       // stalo. Zamlčet to větou "nic se nestalo" by bylo to nejhorší.
+      var praceGithub = d.lide.some(function (x) {
+        return x.commity || x.prOtevrenych || x.revizi || x.issuesZavrenych ||
+          x.pridano || x.ubrano || x.dnuPrace;
+      });
       var nic = r.prazdny && !d.souhrn.commitu && !d.pr.length &&
-        !d.penize.obrat && !d.penize.naklady;
+        !praceGithub && !d.penize.obrat && !d.penize.naklady;
       ukaz(el, 'telo', !nic);
       ukaz(el, 'prazdno', nic);
 

@@ -78,11 +78,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function rdKpi() {
     var vyhled = D.vyhled();
     var pen = D.penize();
-    var pipe = D.pipeline().reduce(function (a, x) { return a + (x.vazene || 0); }, 0);
+    var pipe = vyhled.vazeneCelkem;
     var ukoly = (window.Etalon.ukoly ? window.Etalon.ukoly.dnes() : []).length;
     var smlouvy = (window.Etalon.zazemi ? window.Etalon.zazemi.smlouvyKonci() : []).length;
     return {
-      runway: vyhled.runway,
+      // Runway ve dnech, ne v týdnech: týž druh čísla, jaký ukazuje
+      // Runway. Strip říká "159 days", ne "23 weeks", protože dny jdou
+      // porovnat s datem doKdy a s tím, že je to víc než 14 dní staré.
+      // Bez zůstatku zůstává null a řidič ho přečte jako unknown; jak
+      // by to bylo tady jednotkou, musel by to každý čtenář převádět.
+      runway: vyhled.runwayDnu,
       cashMesic: pen.zaplaceno,
       overdue: pen.poSplatnosti,
       pipelineVazena: pipe,
@@ -96,7 +101,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function rdAlerty() {
     var out = [];
     var vyhled = D.vyhled();
-    if (vyhled.runway !== null && vyhled.runway !== undefined && vyhled.runway < 60) {
+    // Týž druh čísla jako v KPI (rdKpi), tedy dny. Bez zůstatku je null
+    // a varování mlčí schválně: neznámá odpověď není červený stav.
+    var dnu = vyhled.runwayDnu;
+    if (dnu !== null && dnu !== undefined && dnu < 60) {
       out.push({ uroven: 'pozor', text: 'Runway below 60 days',
                  kam: 'vyhled', id: '' });
     }
