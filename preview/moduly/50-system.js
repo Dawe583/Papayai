@@ -1863,7 +1863,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nastaveni.cenik (dvě úrovně); hlubší data nejsou v okně importu. */
   var HLOUBKA_MAX = 6;
 
-  function typSedi(reference, cizi, cesta, hloubka) {
+  function typSedi(reference, cizi, cesta, hloubka, kam) {
     // Reference, která je prázdná, o typu nic neví a učit se z ní
     // nesmíme: github je v osivu() null, takže bez tohoto pravidla by
     // byl každý připojený přístroj zavřený a nepřipojený otevřený.
@@ -1874,7 +1874,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (hloubka > HLOUBKA_MAX) return true;
     var a = typHodnoty(reference), b = typHodnoty(cizi);
     if (a !== b) {
-      duvodZamitnuti = 'The file has ' + cesta + ' as ' + b + ', but this app writes ' + a + ' there.';
+      var msg = 'The file has ' + cesta + ' as ' + b + ', but this app writes ' + a + ' there.';
+      if (kam && Array.isArray(kam)) kam.push(msg);
+      else duvodZamitnuti = msg;
       return false;
     }
     if (a === 'a list') {
@@ -1882,7 +1884,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // vzor: pole slotů je stejnorodé a v nastavení je jen jedno.
       if (!reference.length) return true;
       for (var i = 0; i < cizi.length; i++) {
-        if (!typSedi(reference[0], cizi[i], cesta + ' item ' + (i + 1), hloubka + 1)) return false;
+        if (!typSedi(reference[0], cizi[i], cesta + ' item ' + (i + 1), hloubka + 1, kam)) return false;
       }
       return true;
     }
@@ -1892,7 +1894,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // Klíč, kterého tato verze nezná, se nechá migraci: novější
         // záloha v starší appce je jiná otázka než zkažená záloha.
         if (!Object.prototype.hasOwnProperty.call(reference, k)) continue;
-        if (!typSedi(reference[k], cizi[k], cesta + '.' + k, hloubka + 1)) return false;
+        if (!typSedi(reference[k], cizi[k], cesta + '.' + k, hloubka + 1, kam)) return false;
       }
       return true;
     }
@@ -1951,7 +1953,132 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (!typSedi(vzor[0], x[jmeno][w], jmeno + ' item ' + (w + 1), 0)) return false;
       }
     }
-    return true;
+  /** Dry-run validace importu zálohy. Nic nezapisuje, nic nemění v db.
+      Vrací:
+        { valid: false, duvod: string }            – záloha není použitelná
+        { valid: true, duvod: null, zmeny: {...} } – použitelná, zmeny co by se změnilo
+      `typSedi` dostává 5. parametr kam (pole), takže globální
+      `duvodZamitnuti` se při dry-runu nedotýká.
+  */
+  function dryRunImport(text) {
+    var vysledek = { valid: false, duvod: null, zmeny: null };
+    var x, db, chyba;
+
+    // 1. Tvar souboru (stejné kontroly jako jeEtalon, ale výsledek do objektu)
+    try { x = JSON.parse(text); } catch (e) {
+      vysledek.duvod = 'The file does not read as JSON.';
+      return vysledek;
+    }
+    if (!x || typeof x !== 'object' || Array.isArray(x)) {
+      vysledek.duvod = 'The file is not a record.';
+      return vysledek;
+    }
+    if (!x.nastaveni || typeof x.nastaveni !== 'object' || Array.isArray(x.nastaveni)) {
+      vysledek.duvod = 'The file has no settings.';
+      return vysledek;
+    }
+    if (!Array.isArray(x.nastaveni.sloty) || !Array.isArray(x.nastaveni.vypnute)) {
+      vysledek.duvod = 'The tab list in the file does not read as a list.';
+      return vysledek;
+    }
+    if (!TABULKY.every(function (k) { return Array.isArray(x[k]); })) {
+      vysledek.duvod = 'The file is missing one of the ' + TABULKY.length + ' collections.';
+      return vysledek;
+    }
+
+    // 2. Každý řádek každé tabulky musí být záznam
+    for (var t = 0; t < TABULKY.length; t++) {
+      var radky = x[TABULKY[t]];
+      for (var r = 0; r < radky.length; r++) {
+        if (jeZaznam(radky[r])) continue;
+        vysledek.duvod = 'Item ' + (r + 1) + ' of ' + TABULKY[t] + ' is not a record.';
+        return vysledek;
+      }
+    }
+
+    db = (D && D.db) ? D.db : null;
+    if (!db) {
+      vysledek.valid = true;
+      vysledek.zmeny = prazdneZmeny(x);
+      return vysledek;
+    }
+
+    // 3. Typové srovnání nastavení – chyba se sbírá lokálně, ne do globálu
+    chyba = [];
+    if (!typSedi(db.nastaveni, x.nastaveni, 'nastaveni', 0, chyba)) {
+      vysledek.duvod = chyba[0] || 'Settings do not match this device.';
+      return vysledek;
+    }
+
+    // 4. Nejvyšší čísla databáze: verze a zalozeno a další mimo nastavení a tabulky
+    for (var v in x) {
+      if (!Object.prototype.hasOwnProperty.call(x, v)) continue;
+      if (v === 'nastaveni' || TABULKY.indexOf(v) >= 0) continue;
+      if (!Object.prototype.hasOwnProperty.call(db, v)) continue;
+      chyba = [];
+      if (!typSedi(db[v], x[v], v, 0, chyba)) {
+        vysledek.duvod = chyba[0] || 'Field "' + v + '" does not match.';
+        return vysledek;
+      }
+    }
+
+    // 5. Dvě tabulky, které osivo() plní vždycky, takže se z nich typ
+    //    řádku vzít dá a je stejný na každém přístroji.
+    var referenceTabulky = ['cenik', 'checklisty'];
+    for (var g = 0; g < referenceTabulky.length; g++) {
+      var jmeno = referenceTabulky[g];
+      var vzor = db[jmeno];
+      if (!Array.isArray(vzor) || !vzor.length) continue;
+      for (var w = 0; w < x[jmeno].length; w++) {
+        chyba = [];
+        if (!typSedi(vzor[0], x[jmeno][w], jmeno + ' item ' + (w + 1), 0, chyba)) {
+          vysledek.duvod = chyba[0] || jmeno + ' item type mismatch.';
+          return vysledek;
+        }
+      }
+    }
+
+    // 6. Všechno sedí – spočítej, co by importem změnil (bez zápisu)
+    vysledek.valid = true;
+    vysledek.zmeny = spoctiZmenyImportu(db, x);
+    return vysledek;
+  }
+
+  /** typSedi s volitelným cílem pro chybové hlášení místo globálního duvodZamitnuti.
+      Když kam chybí, chová se přesně jako dnes (globál), takže stávající
+      volající (jeEtalon na :1930, :1940, :1953) nejsou dotčeni.
+  */
+
+  /** Počítá očekávané změny mezi aktuální db a importovanou zálohou x.
+      Bez zápisu, pouze čtení.
+  */
+  function spoctiZmenyImportu(db, x) {
+    var zmeny = {};
+    TABULKY.forEach(function (k) {
+      var a = Array.isArray(db[k]) ? db[k].length : 0;
+      var b = Array.isArray(x[k]) ? x[k].length : 0;
+      zmeny[k] = { aktualne: a, vZaloh: b, rozdil: b - a };
+    });
+    // Nadstavbové pole mimo tabulky (verze, zalozeno atd.)
+    Object.keys(x).forEach(function (k) {
+      if (k === 'nastaveni' || TABULKY.indexOf(k) >= 0) return;
+      if (k in db && String(db[k]) !== String(x[k])) {
+        zmeny[k] = { aktualne: db[k], vZaloh: x[k] };
+      }
+    });
+    return zmeny;
+  }
+
+  /** Počítá změny, když databáze ještě neexistuje (prázdný import).
+  */
+  function prazdneZmeny(x) {
+    var zmeny = {};
+    TABULKY.forEach(function (k) {
+      var b = Array.isArray(x[k]) ? x[k].length : 0;
+      zmeny[k] = { aktualne: 0, vZaloh: b, rozdil: b };
+    });
+    return zmeny;
+  }
   }
 
   /** Věta, proč se nepřijalo. `kde` je ten, kdo se ptá: soubor z disku
@@ -2386,6 +2513,42 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pole.value = '';
     pole.click();
   }
+  /** Dry-run náhledu importu zálohy: čte soubor, spustí dryRunImport
+      a zobrazí tabulku změn v obrazovce Data. Neukládá nic do db.
+  */
+  function dryRunZalohy() {
+    var pole = document.querySelector('[data-pole="zalohaNahled"]');
+    if (!pole) { rekni('Backup preview is not in this build'); return; }
+    pole.value = '';
+    pole.addEventListener('change', function () {
+      var file = pole.files && pole.files[0];
+      if (!file) return;
+      var ctecka = new FileReader();
+      ctecka.onerror = function () { Z.cvak('chyba'); rekni('The file would not read'); };
+      ctecka.onload = function () {
+        var text = String(ctecka.result);
+        var vysledek = dryRunImport(text);
+        if (!vysledek.valid) {
+          Z.cvak('chyba');
+          rekni(vysledek.duvod);
+          return;
+        }
+        Z.cvak('tik');
+        var radky = TABULKY.map(function (k) {
+          var z = vysledek.zmeny[k] || { aktualne: 0, vZaloh: 0, rozdil: 0 };
+          var znak = z.rozdil > 0 ? '+' : (z.rozdil < 0 ? '-' : '=');
+          return '<tr><td>' + esc(k) + '</td><td>' + z.aktualne + '</td><td>' + z.vZaloh + '</td><td>' + znak + Math.abs(z.rozdil) + '</td></tr>';
+        }).join('');
+        var host = document.querySelector('[data-p="zbytekDb"]');
+        if (host) {
+          host.innerHTML = '<table class="q-tabulka najeti mt1"><thead><tr><th>Kolekce</th><th>Teď</th><th>V záloze</th><th>Rozdíl</th></tr></thead><tbody>' + radky + '</tbody></table>';
+        }
+        rekni('Náhled připraven, ' + vysledek.zmeny.zakazky.vZaloh + ' pracovních míst v záloze.');
+      };
+      ctecka.readAsText(file);
+    });
+    pole.click();
+  }
 
   function kresliData(el) {
     var d = D.db;
@@ -2672,10 +2835,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           }
         }
 
-        var b = e.target.closest('[data-akce]');
-        if (!b) return;
-        var akce = b.dataset.akce;
         if (akce === 'export') { ulozZalohu(); return; }
+        if (akce === 'importNahled') { dryRunZalohy(); return; }
         if (akce === 'import') { vyberSoubor(el, 'zaloha'); return; }
         if (akce === 'fakturoid') { vyberSoubor(el, 'faktury'); return; }
         if (akce === 'skladZaloha') { nactiSkladZalohu(); return; }
