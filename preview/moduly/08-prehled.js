@@ -145,9 +145,77 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         captures: captures,
         jobs: jobs,
         exceptions: alerts,
-        findings: findings
+        findings: findings,
+        sestav: function (el) {
+          var html = '' +
+            '<section class="q-karta">' +
+            '  <h2 class="lbl">Today</h2>' +
+            '  <div class="stats mt1">' +
+            '    <div class="stat"><div class="n" data-p="deadlinesOverdue">0</div><span class="lbl">Overdue</span></div>' +
+            '    <div class="stat"><div class="n" data-p="deadlinesToday">0</div><span class="lbl">Due today</span></div>' +
+            '    <div class="stat"><div class="n" data-p="deadlinesUpcoming">0</div><span class="lbl">Upcoming</span></div>' +
+            '  </div>' +
+            '</section>' +
+            '<section class="q-karta mt2">' +
+            '  <h2 class="lbl">Captures</h2>' +
+            '  <div class="q-seznam" data-p="captures"></div>' +
+            '</section>' +
+            '<section class="q-karta mt2">' +
+            '  <h2 class="lbl">Jobs</h2>' +
+            '  <div class="q-seznam" data-p="jobs"></div>' +
+            '</section>' +
+            '<section class="q-karta mt2">' +
+            '  <h2 class="lbl">Exceptions</h2>' +
+            '  <div class="q-seznam" data-p="exceptions"></div>' +
+            '</section>' +
+            '<section class="q-karta mt2">' +
+            '  <h2 class="lbl">Findings</h2>' +
+            '  <div class="q-seznam" data-p="findings"></div>' +
+            '</section>';
+          el.innerHTML = html;
+          return el;
+        },
+        kresli: function (el) {
+          var m = D.vyhled ? D.vyhled() : {};
+          var deadlines = m.deadlines || { overdue: [], today: [], upcoming: [] };
+          var captures = m.captures || [];
+          var jobs = m.jobs || [];
+          var exceptions = m.exceptions || [];
+          var findings = m.findings || [];
+
+          pis(el, 'deadlinesOverdue', deadlines.overdue.length);
+          pis(el, 'deadlinesToday', deadlines.today.length);
+          pis(el, 'deadlinesUpcoming', deadlines.upcoming.length);
+
+          kresliSeznam(el, 'captures', captures.map(function (c) {
+            return { klic: 'capture:' + c.id, kod: '<div class="q-radek"><div class="telo"><span class="lbl">' + esc(c.title) + '</span><span class="pod">' + esc(c.text || '') + '</span></div></div>' };
+          }));
+          kresliSeznam(el, 'jobs', jobs.map(function (j) {
+            return { klic: 'job:' + j.id, kod: '<div class="q-radek"><div class="telo"><span class="lbl">' + esc(j.title) + '</span><span class="pod">' + (j.client ? esc(j.client) + ' · ' : '') + esc(j.nextStep || '') + '</span></div></div>' };
+          }));
+          kresliSeznam(el, 'exceptions', exceptions.map(function (e) {
+            return { klic: 'exception:' + e.id, kod: '<div class="q-radek"><div class="telo"><span class="lbl">' + esc(e.text) + '</span><span class="pod ' + (e.level === 'alert' ? 'varovani' : 'pozor') + '">' + esc(e.level) + '</span></div></div>' };
+          }));
+          kresliSeznam(el, 'findings', findings.map(function (f) {
+            return { klic: 'finding:' + f.id, kod: '<div class="q-radek"><div class="telo"><span class="lbl">' + esc(f.title) + '</span><span class="pod">' + esc(f.text || '') + '</span></div></div>' };
+          }));
+        },
+        kresliSeznam: function (el, dataP, polozky) {
+          var host = el.querySelector('[data-p="' + dataP + '"]');
+          if (!host) return;
+          host.innerHTML = polozky.map(function (r) { return r.kod; }).join('');
+        },
+        esc: function (s) {
+          return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        },
+        kc: function (n) {
+          return D.cislo ? D.cislo(n || 0) : String(n || 0);
+        }
       };
     }
-  };
-
-}());
+};
+})();
