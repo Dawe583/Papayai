@@ -1830,8 +1830,20 @@ async function prazdnaAppka(b, ukony) {
       const deadlines = [...model.deadlines.overdue, ...model.deadlines.today, ...model.deadlines.upcoming];
       const shown = [...root.querySelectorAll('[data-today-event-id]')];
       if (shown.length !== deadlines.length) throw new Error('Today neodpovídá živému počtu termínů');
-      if (!shown.some(el => el.textContent.includes('Flat tax advance'))) {
-        throw new Error('Today schovalo skutečný termín Flat tax advance');
+      // KAŽDÝ TERMÍN Z MODELU MUSÍ BÝT NA DISPLEJI, NIC VÍCE. Tvrzení o
+      // konkrétním názvu sem patří jen tehdy, když tenhle termín v okně
+      // šesti dnů doopravdy je: paušální záloha na daň padá na 20. den
+      // měsíce, takže stojí v okně jen mezi 14. a 20. dnem. Větu psanou
+      // nahlas proto dělá tohle: žádný termín z modelu se na displej
+      // nesmí ztratit a displej nesmí ukázat termín, který v modelu není.
+      // Tak se měří pořád totéž, všechny dny v roce, a ne jen šest.
+      const vModelu = deadlines.map(d => d.id);
+      const naDispleji = shown.map(el => el.getAttribute('data-today-event-id'));
+      if (naDispleji.some(id => !vModelu.includes(id))) {
+        throw new Error('Today ukázalo termín, který v modelu není');
+      }
+      if (vModelu.some(id => !naDispleji.includes(id))) {
+        throw new Error('Today schovalo skutečný termín z modelu');
       }
       if (root.querySelectorAll('.today-job').length !== model.jobs.length) {
         throw new Error('Today neodpovídá živému počtu zakázek');
