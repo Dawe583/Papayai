@@ -4801,7 +4801,85 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       upravKlienta(id, 'stitky', out);
       Z.cvak('kov');
       rekni(out.length ? 'Tags saved' : 'Tags cleared');
+      /** Escapuje HTML speciální znaky. */
+  function esc(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /** Skutečná doba do zaplacení, medián. Splatnost je slib, tohle je
+      skutečnost, a rozdíl mezi nimi posouvá celý výhled. */
+  function dobaDoZaplaceni() {
+    var dny = D.db.platby.filter(function (p) { return p.zaplaceno && p.vystaveno; })
+      .map(function (p) {
+        return Math.round((D.zDne(p.zaplaceno) - D.zDne(p.vystaveno)) / D.DEN);
+      }).sort(function (a, b) { return a - b; });
+    if (!dny.length) return { dnu: 14, vzorek: 0 };
+    return { dnu: dny[Math.floor(dny.length / 2)], vzorek: dny.length };
+  }
+
+  /** Kdy peníze opravdu přistanou. U vystavené faktury splatnost plus
+      naměřené zpoždění, u nasmlouvané práce termín plus splatnost. */
+  function ocekavanaPlatba(polozka) {
+    var zpozdeni = Math.max(0, dobaDoZaplaceni().dnu - 14);
+    if (polozka.splatnost) return posun(D.zDne(polozka.splatnost), zpozdeni);
+    if (polozka.termin) return posun(D.zDne(polozka.termin), 14 + zpozdeni);
+    return posun(D.dnes(), 60);
+  }
+
+  /** Paušály k vystavení: co je sjednané, ale ještě v tomto měsíci
+      nevystavené. Vypisuje jméno klienta, částku a měsíc, za který
+      fakturuje, aby šlo snadno vyfakturovat vše najednou. */
+  function kresliPausalFaktury(el) {
+    var zakazky = D.db.zakazky.filter(function (z) {
+      return z && z.faze === 7 && z.pausal > 0;
     });
+    var vystaveno = {};
+    D.db.platby.forEach(function (p) {
+      if (p && p.vystaveno) {
+        var m = D.zDne(p.vystaveno).getFullYear() + '-' + String(D.zDne(p.vystaveno).getMonth() + 1).padStart(2, '0');
+        vystaveno[m] = (vystaveno[m] || 0) + 1;
+      }
+    });
+
+    var seznam = [];
+    zakazky.forEach(function (z) {
+      var mesic = D.dnes();
+      var mesicStr = D.den(mesic);
+      if (vystaveno[mesicStr]) return;
+      var zbyva = z.pausal;
+      seznam.push({
+        id: z.id,
+        jmeno: z.nazev || 'Job ' + z.cislo,
+        klient: D.jmenoKlienta(z.klient) || 'Klient',
+        castka: z.pausal,
+        mesic: D.MESICE[mesic.getMonth()] + ' ' + mesic.getFullYear(),
+        kdy: D.den(mesic)
+      });
+    });
+
+    var host = p(el, 'pausalFakturySeznam');
+    if (!host) return;
+    var kod = seznam.map(function (x) {
+      return '<div class="row"><span class="k"><span class="q-chip mala akcent">' +
+        esc(D.jmenoKlienta(x.z.klient) || x.z.nazev) + '</span></span>' +
+        '<span class="v tab">' + D.cislo(x.castka) + '</span>' +
+        '<span class="muted">' + esc(x.mesic) + '</span></div>';
+    }).join('');
+
+    if (seznam.length === 0) {
+      host.innerHTML = '<div class="prazdno"><b>Žádné paušály k vystavení</b> Všichni klienti v péči mají tento měsíc vystaveno.</div>';
+    } else {
+      host.innerHTML = kod;
+    }
+    pis(el, 'pausalPocet', String(seznam.length));
+    pis(el, 'pausalSoucet', D.cislo(seznam.reduce(function (a, x) { return a + x.castka; }, 0)));
+  }
+
+});
   }
 
   /** Prevodovy box: jen lead ma co prevadet. Ostatni stavy
