@@ -5920,3 +5920,44 @@ dvanáct bloků, které přibyly v pozdějších vlnách, a posun `UI-12`
 z `in-progress` na `implemented`. `implemented` znamená, že obrazovka existuje
 a je změřená branami; `verified` by vyžadovalo živé potvrzení proti Supabase a
 srovnání s připnutou šablonou, což u žádné z dnešních tras doložené není.
+
+
+## 28. října 2026: První měřená vlna srovnání s připnutou šablonou
+
+**CO VZNIKLO.** Dva workeři a jedno měření. `preview/ui/upstream-reference/`
+(stahuje 107 cest z commitu `78762699...`, z toho 94 souborů; 13 už je
+vendored a jediný se rozchází, `colors.js`; cache je gitignorovaná) skládá
+pět referenčních stránek bez jediného externího požadavku a nese
+`MAPPING.md` se 40 řádky, z nichž 29 má upstream kompozici a 11 je adaptace
+bez předlohy (`uvod`, `nabidka`, `kalendar`, `seo`, `radar`, `outreach`,
+`board`, `pripojeni`, `data`, `soukromi`, `pipeline`).
+`preview/ui-shots.mjs` vyfotil **258 snímků** (40 tras x 3 šířky x 2 režimy
+plus tři plochy) s manifestem, a `scratchpad/upstream-shots.mjs` k nim přidal
+30 snímků reference. Naměřeno: u Papayai 258 z 258 bez přetečení, bez
+placeholdru a bez chyby stránky; u reference 30 z 30 s markerem a nula
+externích požadavků. Srovnání je v `docs/rebuild/vision-vs-pinned-measurement.md`
+a oba manifesty v `docs/rebuild/vision-shots/`.
+
+**DVA NÁLEZY V KÓDU, KTERÉ MĚŘENÍ ODHALILO.** První: `boxShadow` není prop
+`VuiBox`, čte se `shadow`. Trináct panelů proto nemělo žádný stín, i když to
+v kódu vypadalo, že ho žádají; opraveno na `shadow="xxl"`, což je přesně
+stín karty v šabloně, a naměřeno `rgba(0,0,0,0.05) 0px 20px 27px 0px` na
+obou stranách. Druhý: devatenáct panelů žádalo `borderRadius="lg"` (15 px),
+šablona má `borderRadius.xl` (20 px). Po opravě se karta na Přehledu, na
+Cash i v Nastavení shoduje s referencí v radiusu, stínu i gradientu, kromě
+Nastavení, kde gradient zůstává jiný.
+
+**CO SE NESPRAVILO, A PROČ.** Gradient panelů psaných jako
+`VuiBox variant="gradient" bgColor="dark"` je 310° `rgb(20,23,39)` až
+`rgb(58,65,111)`, kdežto karta v šabloně má 127,09°. Oprava podle vzoru,
+který v repu je a je otestovaný, znamená přepsat ty panely na MUI `Card`
+jako v `JobsWorkspace` a `ClientsWorkspace`. To je samostatná vlna, ne tichá
+změna uprostřed měření, takže je to zapsané jako otevřené s číslem.
+
+**OVĚŘENÍ.** `node prime/brany.js build vision-routes vision-shell` = 3/3
+exit 0 po obou opravách.
+
+**MEZE.** Snímky jsou dvojice k ručnímu pohledu, ne pixel diff; chybí 1920
+px, geometrie po oblastech a živé Supabase. Referenční stránky kreslí
+upstream ikony jako slova, protože chybí font Material Icons. Snímky leží v
+`/tmp` a v repu jsou jen manifesty; PNG se reprodukují oběma skripty.

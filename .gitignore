@@ -95,3 +95,7 @@ scratchpad/brany-batch/*.txt
 scratchpad/brany-batch/*.log
 scratchpad/brany-batch/*.marker
 scratchpad/brany-batch/vysledky.md
+
+# Stažené upstream soubory pro referenční render Vision UI. Cache je
+# návratná, fetch.mjs ji znovu stáhne z připnutého commitu.
+preview/ui/upstream-reference/.cache/

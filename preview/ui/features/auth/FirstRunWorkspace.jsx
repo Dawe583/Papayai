@@ -74,8 +74,8 @@ function Panel({ title, children }) {
       aria-label={title}
       variant="gradient"
       bgColor="dark"
-      borderRadius="lg"
-      boxShadow="md"
+      borderRadius="xl"
+      shadow="xxl"
       p={{ xs: 2, sm: 3 }}
       minWidth={0}
       height="100%"

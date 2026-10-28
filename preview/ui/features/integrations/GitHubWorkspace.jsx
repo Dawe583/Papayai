@@ -1,200 +1,93 @@
-import React, { useRef } from "react";
-import Alert from "@mui/material/Alert";
+import { useRef, useState } from "react";
+import { Alert, Button, Chip, TextField } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
-import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
-import VuiInput from "../../vendor/vision-ui/src/components/VuiInput";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
 
-const LIST_STYLE = { listStyle: "none", p: 0, m: 0 };
-const SEVERITIES = ["error", "info", "success", "warning"];
-
-function rows(value) {
-  return Array.isArray(value) ? value : [];
-}
-
-function severityFor(connection) {
-  if (SEVERITIES.includes(connection?.severity)) return connection.severity;
-  return connection?.state === "connected" ? "success" : connection?.state === "not-connected" ? "warning" : "info";
-}
-
-function Panel({ id, title, children, ...props }) {
-  return (
-    <VuiBox
-      component="section"
-      aria-labelledby={`${id}-title`}
-      variant="gradient"
-      bgColor="dark"
-      borderRadius="lg"
-      boxShadow="md"
-      p={{ xs: 2, sm: 3 }}
-      minWidth={0}
-      display="grid"
-      gap={1.5}
-      {...props}
-    >
-      <VuiTypography id={`${id}-title`} component="h2" variant="button" color="white" fontWeight="bold">
-        {title}
-      </VuiTypography>
-      {children}
-    </VuiBox>
-  );
-}
-
-function MetricList({ items }) {
-  const values = rows(items);
-  if (!values.length) return null;
+function PersonalActivity({ personal }) {
+  if (personal?.state !== "ready") {
+    return <Alert severity="info" role="status">{personal?.emptyText || "No personal GitHub snapshot is available."}</Alert>;
+  }
 
   return (
-    <VuiBox component="dl" display="grid" gap={1.5} sx={{ m: 0, gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(3, minmax(0, 1fr))" } }}>
-      {values.map(item => (
-        <VuiBox component="div" key={item.key || item.label} minWidth={0}>
-          <VuiTypography component="dt" variant="caption" color="text" sx={{ overflowWrap: "anywhere" }}>{item.label}</VuiTypography>
-          <VuiTypography component="dd" variant="h6" color="white" fontWeight="bold" sx={{ m: 0, overflowWrap: "anywhere" }}>{item.valueText}</VuiTypography>
+    <VuiBox component="section" aria-label="Personal GitHub activity" display="grid" gap={2} minWidth={0}>
+      <VuiBox display="flex" flexWrap="wrap" alignItems="baseline" justifyContent="space-between" gap={1} sx={{ borderBottom: "1px solid", borderColor: "divider", pb: 1.5 }}>
+        <VuiBox>
+          <VuiTypography variant="overline" color="text">Personal activity</VuiTypography>
+          <VuiTypography component="h2" variant="h4" color="white" fontWeight="bold">{personal.totalLabel}</VuiTypography>
+          <VuiTypography variant="body2" color="text">{personal.periodLabel}</VuiTypography>
         </VuiBox>
-      ))}
-    </VuiBox>
-  );
-}
-
-function RowList({ items, emptyText }) {
-  const values = rows(items);
-  if (!values.length) return <VuiTypography role="status" variant="body2" color="text">{emptyText || "No items in this snapshot."}</VuiTypography>;
-
-  return (
-    <VuiBox component="ul" display="grid" gap={1} sx={LIST_STYLE}>
-      {values.map(item => (
-        <VuiBox component="li" key={item.id || item.key || item.label || item.name} display="grid" gap={0.5} minWidth={0} sx={{ borderBottom: "1px solid rgba(255,255,255,0.12)", pb: 1 }}>
-          <VuiBox display="flex" justifyContent="space-between" alignItems="baseline" gap={2} minWidth={0}>
-            <VuiTypography variant="body2" color="white" fontWeight="medium" sx={{ minWidth: 0, overflowWrap: "anywhere" }}>{item.name || item.title || item.label}</VuiTypography>
-            {item.valueText && <VuiTypography variant="body2" color="white" sx={{ flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{item.valueText}</VuiTypography>}
-          </VuiBox>
-          {(item.detail || item.statusLabel || item.dateLabel) && (
-            <VuiTypography variant="caption" color="text" sx={{ overflowWrap: "anywhere" }}>
-              {[item.detail, item.statusLabel, item.dateLabel].filter(Boolean).join(" · ")}
-            </VuiTypography>
-          )}
-        </VuiBox>
-      ))}
-    </VuiBox>
-  );
-}
-
-function ContributionGrid({ personal }) {
-  const cells = rows(personal.cells);
-  if (!cells.length) return null;
-
-  return (
-    <VuiBox
-      role="img"
-      aria-label={personal.gridLabel || "GitHub contribution grid"}
-      tabIndex={0}
-      sx={{ overflowX: "auto", maxWidth: "100%", outlineOffset: 3 }}
-    >
-      <VuiBox display="grid" sx={{ gridAutoFlow: "column", gridTemplateRows: "repeat(7, 0.625rem)", gridAutoColumns: "0.625rem", gap: "0.25rem", width: "max-content", minWidth: "100%" }}>
-        {cells.map(cell => {
-          const level = Number.isInteger(cell.level) ? Math.max(0, Math.min(4, cell.level)) : 0;
-          const opacity = [0.16, 0.32, 0.5, 0.72, 1][level];
-          return (
-            <VuiBox
-              component="span"
-              key={cell.id || cell.dateLabel}
-              title={cell.dateLabel || undefined}
-              aria-hidden="true"
-              sx={theme => ({ width: "0.625rem", height: "0.625rem", borderRadius: "2px", backgroundColor: level ? theme.palette.primary.main : "rgba(255,255,255,0.08)", opacity, border: "1px solid rgba(255,255,255,0.2)" })}
-            />
-          );
-        })}
+        <Chip label={`${personal.days} days`} variant="outlined" />
       </VuiBox>
+
+      <VuiBox role="img" aria-label={personal.gridLabel} tabIndex={0} sx={{ maxWidth: "100%", overflowX: "auto", p: 0.5, outlineOffset: 3 }}>
+        <VuiBox display="grid" sx={{ gridAutoFlow: "column", gridTemplateRows: "repeat(7, 0.75rem)", gridAutoColumns: "0.75rem", gap: "0.25rem", width: "max-content", minWidth: "100%" }}>
+          {personal.cells.map(cell => {
+            const level = Number.isInteger(cell.level) ? Math.max(0, Math.min(4, cell.level)) : 0;
+            const opacity = [1, 0.35, 0.55, 0.75, 1][level];
+            return <VuiBox component="span" key={cell.id} title={cell.dateLabel} aria-hidden="true" sx={theme => ({ width: "0.75rem", height: "0.75rem", borderRadius: "2px", backgroundColor: cell.unknown || level === 0 ? "transparent" : theme.palette.success.main, opacity, border: cell.unknown ? `1px dashed ${theme.palette.divider}` : `1px solid ${theme.palette.divider}` })} />;
+          })}
+        </VuiBox>
+      </VuiBox>
+      <VuiTypography variant="caption" color="text">{personal.sourceLabel} {personal.snapshotLabel}</VuiTypography>
+
+      <VuiBox component="dl" aria-label="Personal activity summary" display="grid" gap={2} sx={{ m: 0, gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" } }}>
+        {personal.metrics.map(metric => (
+          <VuiBox component="div" key={metric.key}>
+            <VuiTypography component="dt" variant="caption" color="text">{metric.label}</VuiTypography>
+            <VuiTypography component="dd" variant="h6" color="white" fontWeight="bold" sx={{ m: 0 }}>{metric.valueText}</VuiTypography>
+          </VuiBox>
+        ))}
+      </VuiBox>
+
+      <VuiBox component="section" aria-label="Repositories in personal snapshot" sx={theme => ({ overflowX: "auto", "& table": { width: "100%", minWidth: 620, borderCollapse: "collapse", textAlign: "left" }, "& th, & td": { padding: "10px 8px", borderBottom: `1px solid ${theme.palette.divider}`, verticalAlign: "top", overflowWrap: "anywhere" }, "& th": { whiteSpace: "nowrap" } })}>
+        <VuiTypography component="h3" variant="h6" color="white" fontWeight="bold" mb={1}>Repositories in this snapshot</VuiTypography>
+        {personal.repositories.length ? (
+          <table>
+            <thead><tr><th scope="col">Repository</th><th scope="col">Language</th><th scope="col">Commits</th><th scope="col">Availability</th></tr></thead>
+            <tbody>{personal.repositories.map(repo => (
+              <tr key={repo.id}>
+                <td>{repo.name}</td><td>{repo.language || "Not recorded"}</td>
+                <td>{repo.commits === null ? "Unavailable" : repo.commits}</td><td>{repo.statusLabel}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        ) : <VuiTypography variant="body2" color="text">No repository details were returned in this snapshot.</VuiTypography>}
+      </VuiBox>
+      {personal.languages.length > 0 && (
+        <VuiBox component="section" aria-label="Languages in personal snapshot">
+          <VuiTypography component="h3" variant="h6" color="white" fontWeight="bold" mb={1}>Languages</VuiTypography>
+          <VuiBox display="flex" flexWrap="wrap" gap={1}>
+            {personal.languages.map(language => <Chip key={language.id} label={`${language.name} · ${language.repositoryCount}`} variant="outlined" />)}
+          </VuiBox>
+        </VuiBox>
+      )}
     </VuiBox>
   );
-}
-
-function Notice({ error, notice, busy, busyLabel }) {
-  if (error) return <Alert severity="error" role="alert">{error}</Alert>;
-  if (notice) return <Alert severity="info" role="status">{notice}</Alert>;
-  if (busy) return <VuiTypography role="status" aria-live="polite" variant="body2" color="text">{busyLabel || "Please wait..."}</VuiTypography>;
-  return null;
 }
 
 function ConnectionStatus({ connection, onNavigate }) {
-  if (!connection?.statusText) return null;
-  const severity = severityFor(connection);
-
+  if (!connection) return null;
+  const severity = connection.severity === "success" || connection.severity === "warning" || connection.severity === "error" ? connection.severity : "info";
   return (
-    <Panel id="github-connection-status" title="Connection">
-      <Alert severity={severity} role="status">{connection.statusText}</Alert>
-      {connection.accountLabel && <VuiTypography variant="body2" color="text">Account: {connection.accountLabel}</VuiTypography>}
-      {connection.snapshotLabel && <VuiTypography variant="caption" color="text">{connection.snapshotLabel}</VuiTypography>}
-      <VuiButton type="button" variant="outlined" color="white" onClick={() => onNavigate?.("pripojeni")} disabled={!onNavigate} sx={{ minHeight: 44, justifySelf: "start" }}>
-        Manage connection
-      </VuiButton>
-    </Panel>
-  );
-}
-
-function PersonalSnapshot({ personal }) {
-  if (!personal || personal.state !== "ready") {
-    return (
-      <Panel id="github-personal" title="My year">
-        <VuiTypography role="status" variant="body2" color="text">
-          {personal?.emptyText || "Personal GitHub data is unavailable."}
-        </VuiTypography>
-      </Panel>
-    );
-  }
-
-  return (
-    <Panel id="github-personal" title="My year">
-      {personal.periodLabel && <VuiTypography variant="caption" color="text">{personal.periodLabel}</VuiTypography>}
-      {personal.valueText && <VuiTypography variant="h4" color="white" fontWeight="bold">{personal.valueText}</VuiTypography>}
-      <ContributionGrid personal={personal} />
-      <MetricList items={personal.metrics} />
-      {personal.sourceLabel && <VuiTypography variant="caption" color="text">{personal.sourceLabel}</VuiTypography>}
-      {personal.snapshotLabel && <VuiTypography variant="caption" color="text">{personal.snapshotLabel}</VuiTypography>}
-    </Panel>
-  );
-}
-
-function TeamSnapshot({ team }) {
-  if (!team || team.state !== "ready") {
-    return (
-      <Panel id="github-team" title="Team, from GitHub Actions">
-        <VuiTypography role="status" variant="body2" color="text">
-          {team?.emptyText || "No GitHub Actions snapshot is available."}
-        </VuiTypography>
-      </Panel>
-    );
-  }
-
-  const people = rows(team.people);
-  const repositories = rows(team.repositories);
-  const queues = rows(team.queues);
-
-  return (
-    <VuiBox display="grid" gap={2} minWidth={0}>
-      <Panel id="github-team-summary" title="Team, from GitHub Actions">
-        {team.windowLabel && <VuiTypography variant="caption" color="text">{team.windowLabel}</VuiTypography>}
-        {team.statusLabel && <Alert severity={team.severity && SEVERITIES.includes(team.severity) ? team.severity : "info"} role="status">{team.statusLabel}</Alert>}
-        <MetricList items={team.metrics} />
-        {team.snapshotLabel && <VuiTypography variant="caption" color="text">{team.snapshotLabel}</VuiTypography>}
-      </Panel>
-      {people.length > 0 && <Panel id="github-people" title="By person"><RowList items={people} emptyText={team.peopleEmptyText} /></Panel>}
-      {repositories.length > 0 && <Panel id="github-repositories" title="By repository"><RowList items={repositories} emptyText={team.repositoriesEmptyText} /></Panel>}
-      {queues.map(queue => (
-        <Panel id={`github-queue-${queue.id}`} key={queue.id} title={queue.label}>
-          <RowList items={queue.items} emptyText={queue.emptyText} />
-        </Panel>
-      ))}
+    <VuiBox component="section" aria-label="GitHub connection status" display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={1.5} sx={{ borderLeft: "3px solid", borderColor: `${severity}.main`, pl: 1.5, py: 0.5 }}>
+      <VuiBox>
+        <VuiTypography variant="caption" color="text">Connection</VuiTypography>
+        <VuiTypography variant="body2" color="white" fontWeight="medium">{connection.statusText}</VuiTypography>
+        {connection.accountLabel && <VuiTypography variant="caption" color="text">{connection.accountLabel}</VuiTypography>}
+      </VuiBox>
+      <Button type="button" variant="outlined" onClick={() => onNavigate?.("Connections")} disabled={!onNavigate} sx={{ minHeight: 44 }}>Manage connection</Button>
     </VuiBox>
   );
 }
 
-function ConnectionWorkspace({ connection, busy, busyLabel, error, notice, onNavigate, onConnect, onImport, onDisconnect }) {
+function ConnectionWorkspace({ model, onNavigate, onConnect, onImport, onDisconnect }) {
   const tokenInput = useRef(null);
+  const [confirming, setConfirming] = useState(false);
+  const [result, setResult] = useState("");
+  const connection = model?.connection;
   const state = connection?.state || "unavailable";
-  const people = rows(connection?.people);
-
-  function submitToken(event) {
+  const busy = Boolean(model?.busy);
+  const handleSubmit = event => {
     event.preventDefault();
     const input = tokenInput.current;
     const token = String(input?.value || "").trim();
@@ -204,88 +97,85 @@ function ConnectionWorkspace({ connection, busy, busyLabel, error, notice, onNav
     }
     if (input) input.value = "";
     onConnect?.(token);
-  }
+  };
+  const disconnect = () => {
+    const outcome = onDisconnect?.(true);
+    setResult(outcome?.status === "disconnected"
+      ? "The device token was removed. The Papayai snapshot remains."
+      : outcome?.error || "The device token could not be removed.");
+    setConfirming(false);
+  };
 
   return (
-    <VuiBox component="section" aria-label="GitHub connection workspace" display="grid" gap={2} minWidth={0}>
-      <Panel id="github-connection" title="GitHub connection">
-        {connection?.statusText && <Alert severity={severityFor(connection)} role="status">{connection.statusText}</Alert>}
-        <Notice error={error} notice={notice} busy={busy} busyLabel={busyLabel} />
-        {state === "not-connected" && (
-          <>
-            <VuiTypography variant="body2" color="text">Use a fine-grained personal access token with read-only access. The token stays out of backups and never appears in this screen after you submit it.</VuiTypography>
-            <VuiBox component="form" onSubmit={submitToken} display="grid" gap={1.5}>
-              <VuiTypography component="label" htmlFor="github-token" variant="caption" color="text" fontWeight="medium">GitHub token</VuiTypography>
-              <VuiInput
-                id="github-token"
-                name="token"
-                type="password"
-                inputRef={tokenInput}
-                required
-                disabled={busy || !onConnect}
-                inputProps={{ autoComplete: "off", autoCapitalize: "off", spellCheck: false, "aria-describedby": "github-token-help" }}
-                sx={{ width: "100%", minHeight: 48 }}
-              />
-              <VuiTypography id="github-token-help" variant="caption" color="text">Paste it from your clipboard. The field clears when you connect.</VuiTypography>
-              <VuiButton type="submit" variant="contained" color="info" disabled={busy || !onConnect} sx={{ minHeight: 44, justifySelf: "start" }}>
-                Connect GitHub
-              </VuiButton>
-            </VuiBox>
-          </>
-        )}
-        {state === "connected" && (
-          <>
-            {connection.accountLabel && <VuiTypography variant="h6" color="white" fontWeight="bold">{connection.accountLabel}</VuiTypography>}
-            {connection.snapshotLabel && <VuiTypography variant="body2" color="text">{connection.snapshotLabel}</VuiTypography>}
-            <VuiTypography variant="caption" color="text">Import runs only when you ask for it. No token value is shown here.</VuiTypography>
-            <VuiBox display="flex" flexWrap="wrap" gap={1}>
-              <VuiButton type="button" variant="contained" color="info" onClick={() => onImport?.()} disabled={busy || !onImport} sx={{ minHeight: 44 }}>Import data</VuiButton>
-              <VuiButton type="button" variant="outlined" color="white" onClick={() => onDisconnect?.()} disabled={busy || !onDisconnect} sx={{ minHeight: 44 }}>Disconnect GitHub</VuiButton>
-            </VuiBox>
-          </>
-        )}
-        {state === "unavailable" && <VuiTypography role="status" variant="body2" color="text">GitHub connection data is unavailable.</VuiTypography>}
-      </Panel>
-      {people.length > 0 && (
-        <Panel id="github-connection-people" title="People">
-          <RowList items={people.map(person => ({ ...person, name: person.isCurrent ? `${person.name}, you` : person.name, valueText: person.statusLabel }))} />
-        </Panel>
+    <VuiBox component="section" aria-label="GitHub connection workspace" display="grid" gap={2.5} minWidth={0}>
+      <VuiBox component="header" sx={{ borderBottom: "1px solid", borderColor: "divider", pb: 2 }}>
+        <VuiTypography variant="overline" color="text">Device settings</VuiTypography>
+        <VuiTypography component="h2" variant="h4" color="white" fontWeight="bold">GitHub connection</VuiTypography>
+        <VuiTypography variant="body2" color="text">Papayai sends read requests only. GitHub controls the token's permissions.</VuiTypography>
+      </VuiBox>
+      {connection?.statusText && <Alert severity={connection.severity || "info"} role="status">{connection.statusText}</Alert>}
+      {model?.error && <Alert severity="error" role="alert">{model.error}</Alert>}
+      {model?.notice && <Alert severity="info" role="status">{model.notice}</Alert>}
+      {result && <Alert severity="info" role="status">{result}</Alert>}
+
+      {state === "not-connected" && (
+        <VuiBox component="form" aria-label="Connect a GitHub account" onSubmit={handleSubmit} display="grid" gap={1.5} sx={{ maxWidth: 640, borderLeft: "3px solid", borderColor: "warning.main", pl: 2 }}>
+          <VuiTypography variant="body2" color="text">Create a GitHub token with the minimum permissions you choose. Papayai only reads GitHub data. The token stays in this device's local storage; it is not added to Papayai backups, sync, or exports.</VuiTypography>
+          <TextField id="github-token" name="token" label="GitHub token" type="password" inputRef={tokenInput} required disabled={busy || !onConnect} autoComplete="off" inputProps={{ autoCapitalize: "off", spellCheck: false }} />
+          <Button type="submit" variant="contained" disabled={busy || !onConnect} sx={{ minHeight: 44, justifySelf: "start" }}>Verify and connect</Button>
+        </VuiBox>
       )}
-      <VuiButton type="button" variant="text" color="white" onClick={() => onNavigate?.("github")} disabled={!onNavigate} sx={{ minHeight: 44, justifySelf: "start" }}>
-        GitHub overview
-      </VuiButton>
+
+      {state === "connected" && (
+        <VuiBox display="grid" gap={1.5} sx={{ maxWidth: 720 }}>
+          <VuiTypography variant="h6" color="white" fontWeight="bold">{connection.accountLabel}</VuiTypography>
+          <VuiTypography variant="body2" color="text">{connection.storageLabel}</VuiTypography>
+          <VuiTypography variant="caption" color="text">{connection.snapshotLabel}</VuiTypography>
+          <VuiBox display="flex" flexWrap="wrap" gap={1}>
+            <Button type="button" variant="contained" onClick={() => onImport?.()} disabled={busy || !onImport} sx={{ minHeight: 44 }}>Import personal snapshot</Button>
+            {!confirming && <Button type="button" variant="outlined" onClick={() => setConfirming(true)} disabled={busy || !onDisconnect} sx={{ minHeight: 44 }}>Disconnect this device</Button>}
+          </VuiBox>
+          {confirming && (
+            <Alert severity="warning" role="alert" action={(
+              <VuiBox display="flex" flexWrap="wrap" gap={1}>
+                <Button color="inherit" onClick={() => setConfirming(false)}>Cancel</Button>
+                <Button color="inherit" onClick={disconnect}>Confirm disconnect</Button>
+              </VuiBox>
+            )}>
+              This removes only the local token on this device. The imported Papayai snapshot remains.
+            </Alert>
+          )}
+        </VuiBox>
+      )}
+
+      {state === "unavailable" && <Alert severity="error" role="status">{connection?.storageLabel || "Local connection management is unavailable."}</Alert>}
+      {state === "signed-out" && <Alert severity="info" role="status">Sign in to Papayai before managing a GitHub connection.</Alert>}
+      <Alert severity="info" role="note">{model?.snapshotStorageLabel || "The GitHub token and imported Papayai snapshot are stored separately."}</Alert>
+      <Button type="button" variant="text" onClick={() => onNavigate?.("GitHub")} disabled={!onNavigate} sx={{ minHeight: 44, justifySelf: "start" }}>Back to personal GitHub activity</Button>
     </VuiBox>
   );
 }
 
-export default function GitHubWorkspace({
-  routeId,
-  model,
-  busy = false,
-  busyLabel = "",
-  error = "",
-  notice = "",
-  onNavigate,
-  onConnect,
-  onImport,
-  onDisconnect
-}) {
+export default function GitHubWorkspace({ routeId, model, onNavigate, onConnect, onImport, onDisconnect }) {
   if (routeId === "pripojeni") {
-    return <ConnectionWorkspace connection={model?.connection} busy={busy} busyLabel={busyLabel} error={error} notice={notice} onNavigate={onNavigate} onConnect={onConnect} onImport={onImport} onDisconnect={onDisconnect} />;
+    return <ConnectionWorkspace model={model} onNavigate={onNavigate} onConnect={onConnect} onImport={onImport} onDisconnect={onDisconnect} />;
   }
-
-  if (routeId !== "github") {
-    return <VuiBox role="status" py={2}>This GitHub view is unavailable.</VuiBox>;
-  }
+  if (routeId !== "github") return <Alert severity="info" role="status">This GitHub view is unavailable.</Alert>;
+  if (model?.state !== "ready") return <Alert severity="info" role="status">GitHub data is unavailable.</Alert>;
 
   return (
-    <VuiBox component="section" aria-label="GitHub workspace" display="grid" gap={2} minWidth={0}>
-      <Notice error={error} notice={notice} busy={busy} busyLabel={busyLabel} />
-      <ConnectionStatus connection={model?.connection} onNavigate={onNavigate} />
-      <VuiBox display="grid" gap={2} minWidth={0} sx={{ gridTemplateColumns: { xs: "minmax(0, 1fr)", xl: "minmax(0, 1.2fr) minmax(18rem, 0.8fr)" } }}>
-        <PersonalSnapshot personal={model?.personal} />
-        <TeamSnapshot team={model?.team} />
+    <VuiBox component="section" aria-label="GitHub workspace" display="grid" gap={2.5} minWidth={0}>
+      <VuiBox component="header" sx={{ borderBottom: "1px solid", borderColor: "divider", pb: 2 }}>
+        <VuiTypography variant="overline" color="text">Personal account</VuiTypography>
+        <VuiTypography component="h2" variant="h4" color="white" fontWeight="bold">GitHub activity</VuiTypography>
+        <VuiTypography variant="body2" color="text">{model.readOnlyLabel}</VuiTypography>
       </VuiBox>
+      {model.error && <Alert severity="error" role="alert">{model.error}</Alert>}
+      {model.notice && <Alert severity="info" role="status">{model.notice}</Alert>}
+      {model.busy && <VuiTypography role="status" aria-live="polite" variant="body2" color="text">{model.busyLabel || "Importing personal GitHub data."}</VuiTypography>}
+      <ConnectionStatus connection={model.connection} onNavigate={onNavigate} />
+      <PersonalActivity personal={model.personal} />
+      <Alert severity="info" role="note">{model.snapshotStorageLabel}</Alert>
     </VuiBox>
   );
 }

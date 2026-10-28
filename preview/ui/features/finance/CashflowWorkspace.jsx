@@ -9,7 +9,6 @@ function Panel({ title, children, action }) {
       component="section"
       aria-label={title}
       borderRadius={0}
-      boxShadow="none"
       p={{ xs: 2, sm: 3 }}
       minWidth={0}
       height="100%"

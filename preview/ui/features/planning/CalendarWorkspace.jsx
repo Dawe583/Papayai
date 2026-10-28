@@ -44,7 +44,7 @@ export default function CalendarWorkspace({ agenda, onNavigate }) {
         </VuiTypography>
       ) : (
         <>
-          <VuiBox variant="gradient" bgColor="dark" borderRadius="lg" p={{ xs: 2, sm: 3 }} minWidth={0} display="grid" gap={2}>
+          <VuiBox variant="gradient" bgColor="dark" borderRadius="xl" p={{ xs: 2, sm: 3 }} minWidth={0} display="grid" gap={2}>
             <VuiBox minWidth={0}>
               <VuiTypography component="h2" variant="button" color="white" fontWeight="bold">
                 This week
@@ -106,7 +106,7 @@ export default function CalendarWorkspace({ agenda, onNavigate }) {
               data-calendar-day={selectedGroup.day.date}
               variant="gradient"
               bgColor="dark"
-              borderRadius="lg"
+              borderRadius="xl"
               p={{ xs: 2, sm: 3 }}
               minWidth={0}
               display="grid"

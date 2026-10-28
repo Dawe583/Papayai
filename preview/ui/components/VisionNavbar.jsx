@@ -8,7 +8,7 @@ import SearchRounded from "@mui/icons-material/SearchRounded";
 import NotificationsNoneRounded from "@mui/icons-material/NotificationsNoneRounded";
 import SettingsOutlined from "@mui/icons-material/SettingsOutlined";
 
-export default function VisionNavbar({ active, onMenu, searchQuery = "", onSearchQueryChange, onSearchSubmit }) {
+export default function VisionNavbar({ active, onMenu, searchQuery = "", onSearchQueryChange, onSearchSubmit, titleColor = "white" }) {
   return (
     <VuiBox
       component="header"
@@ -19,19 +19,19 @@ export default function VisionNavbar({ active, onMenu, searchQuery = "", onSearc
       gap={2}
       mb={1}
     >
-      <VuiBox display="flex" alignItems="center" gap={1.5}>
+      <VuiBox display="flex" alignItems="center" gap={1.5} minWidth={0}>
         <IconButton
           aria-label="Open navigation"
           onClick={onMenu}
-          sx={{ display: { xs: "inline-flex", xl: "none" }, color: "white.main" }}
+          sx={{ display: { xs: "inline-flex", xl: "none" }, color: titleColor === "dark" ? "dark.main" : "white.main" }}
         >
           <MenuRounded />
         </IconButton>
-        <VuiBox>
-          <VuiTypography variant="caption" color="text" display="block">
+        <VuiBox minWidth={0}>
+          <VuiTypography variant="caption" color="text" display="block" sx={{ display: { xs: "none", sm: "block" } }}>
             Papayai / {active}
           </VuiTypography>
-          <VuiTypography variant="button" color="white" fontWeight="bold">
+          <VuiTypography variant="button" color={titleColor} fontWeight="bold" noWrap sx={{ display: { xs: "none", sm: "block" } }}>
             {active}
           </VuiTypography>
         </VuiBox>
@@ -44,10 +44,9 @@ export default function VisionNavbar({ active, onMenu, searchQuery = "", onSearc
             value={searchQuery}
             onChange={event => onSearchQueryChange?.(event.target.value)}
             onKeyDown={event => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                onSearchSubmit?.();
-              }
+              if (event.key !== "Enter" || event.isComposing || event.nativeEvent?.isComposing || event.nativeEvent?.keyCode === 229) return;
+              event.preventDefault();
+              onSearchSubmit?.();
             }}
             inputProps={{ id: "papayai-search", name: "q", "aria-label": "Search Papayai", autoComplete: "off" }}
             icon={{ component: <SearchRounded fontSize="small" />, direction: "left" }}

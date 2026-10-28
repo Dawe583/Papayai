@@ -25,8 +25,8 @@ export default function JobKindCatalog({ items, onChooseKind }) {
             gap={1.5}
             variant="gradient"
             bgColor="dark"
-            borderRadius="lg"
-            boxShadow="md"
+            borderRadius="xl"
+            shadow="xxl"
             p={{ xs: 2, sm: 3 }}
             minWidth={0}
           >

@@ -4,3 +4,55 @@ body { min-width: 320px; background: #030c1d; }
 
 .papayai-sidenav-item { border: 0; appearance: none; font: inherit; text-align: left; }
 .papayai-sidenav-item:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+@media print {
+  body:has([data-invoice-print-dialog]) { min-width: 0 !important; background: #ffffff !important; }
+  body:has([data-invoice-print-dialog]) * { visibility: hidden !important; }
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog],
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] * { visibility: visible !important; }
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] .MuiBackdrop-root,
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] .MuiDialogTitle-root,
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] .MuiDialogActions-root,
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] .MuiButton-root { display: none !important; }
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] .MuiDialog-container { display: block !important; height: auto !important; }
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] .MuiDialog-paper {
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #101828 !important;
+  }
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] .MuiDialogContent-root {
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] [aria-label="Issued invoice"],
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] [aria-label="Invoice draft"],
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] [aria-label="New invoice"],
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] [aria-label="Payment details"] {
+    border: 1px solid #d0d5dd !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #101828 !important;
+  }
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] .MuiTypography-root,
+  body:has([data-invoice-print-dialog]) [data-invoice-print-dialog] a { color: #101828 !important; }
+}

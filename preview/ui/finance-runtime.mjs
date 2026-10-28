@@ -34,11 +34,24 @@ function numberText(D, value) {
   const number = numberValue(value);
   return number === null ? "Not recorded" : D.cislo(number);
 }
+const QR_ACCOUNT = "CZ6508000000192000145399";
+
+function paymentQr(amount, message) {
+  if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) return "";
+  const text = String(message || "").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\x20-\x7E]/g, "")
+    .replace(/\*/g, " ")
+    .trim()
+    .slice(0, 60);
+  return `SPD*1.0*ACC:${QR_ACCOUNT}*AM:${Math.round(Number(amount))}*CC:CZK*MSG:${text}`;
+}
 
 export function vytvorFinanceRuntime(Etalon, oznam) {
   const D = Etalon.data;
   const CF = Etalon.cashflow;
   let scenarioValues = Object.freeze({ job: 0, client: "", retainer: 0, timeOff: 0 });
+  const issuingInvoices = new Set();
 
   function scenarioClients() {
     const ids = new Set((D.db?.zakazky || []).filter(job => job?.klient).map(job => job.klient));
@@ -183,12 +196,17 @@ export function vytvorFinanceRuntime(Etalon, oznam) {
       .slice().sort((a, b) => String(b.vystaveno).localeCompare(String(a.vystaveno)) || String(a.cislo || "").localeCompare(String(b.cislo || "")))
       .map(invoice => {
         const paid = Boolean(invoice.zaplaceno);
-        const overdue = !paid && typeof invoice.splatnost === "string" && ISO_DATE.test(invoice.splatnost) && invoice.splatnost < todayKey;
-        const client = (D.db?.klienti || []).find(item => item && item.id === invoice.klient);
+        const overdue = !paid && ISO_DATE.test(invoice.splatnost || "") && invoice.splatnost < D.den(D.dnes());
+        const job = (D.db?.zakazky || []).find(item => item && item.id === invoice.zakazka);
+        const clientId = invoice.klient || job?.klient;
+        const client = (D.db?.klienti || []).find(item => item && item.id === clientId);
         return Object.freeze({
           id: invoice.id,
           number: String(invoice.cislo || "Invoice"),
-          client: client?.jmeno || "Client not recorded",
+          client: client?.jmeno || job?.nazev || "Client not recorded",
+          jobId: job?.id || "",
+          jobNumber: String(job?.cislo || ""),
+          title: String(invoice.nazev || job?.nazev || ""),
           amount: numberValue(invoice.castka),
           amountText: numberText(D, invoice.castka),
           baseText: numberText(D, invoice.zaklad),
@@ -201,6 +219,25 @@ export function vytvorFinanceRuntime(Etalon, oznam) {
           paid
         });
       });
+    const invoiceDrafts = typeof D.kFakturaci === "function" && typeof D.dphRozpis === "function"
+      ? freezeRows((D.db?.zakazky || []).map(job => {
+        if (!job || typeof job.id !== "string") return null;
+        const base = Number(D.kFakturaci(job)) || 0;
+        if (base <= 0) return null;
+        const breakdown = D.dphRozpis(base, D.db?.nastaveni?.dphPlatce ? D.dphSazba() : 0);
+        const client = (D.db?.klienti || []).find(item => item && item.id === job.klient);
+        return {
+          id: job.id,
+          jobNumber: String(job.cislo || ""),
+          title: String(job.nazev || ""),
+          client: client?.jmeno || job.nazev || "Client not recorded",
+          amount: breakdown.celkem,
+          amountText: numberText(D, breakdown.celkem),
+          baseText: numberText(D, breakdown.zaklad),
+          vatText: numberText(D, breakdown.dph)
+        };
+      }).filter(Boolean).sort((a, b) => b.amount - a.amount || a.jobNumber.localeCompare(b.jobNumber)))
+      : Object.freeze([]);
 
     const runwayLabel = !projection.maZustatek
       ? { value: "Unknown", label: "Add an account balance to calculate runway." }
@@ -277,6 +314,7 @@ export function vytvorFinanceRuntime(Etalon, oznam) {
         periodLabel: cashOverview.periodLabel,
         metrics: cashMetrics,
         invoices: cashRows,
+        invoiceDrafts,
         openAmountText: numberText(D, current.ceka),
         annualIncome: cashOverview.yearlyIncome,
         annualIncomeTotalText: cashOverview.yearlyIncomeTotalText,
@@ -309,6 +347,193 @@ export function vytvorFinanceRuntime(Etalon, oznam) {
     });
   }
 
+  function ctiInvoice(targetId) {
+    if (!Etalon.ucet?.mam?.()) return Object.freeze({ state: "unavailable" });
+    const clients = freezeRows((D.db?.klienti || []).filter(Boolean)
+      .slice().sort((a, b) => String(a.jmeno || "").localeCompare(String(b.jmeno || "")))
+      .map(client => ({ id: client.id, name: String(client.jmeno || client.id || "Client") })));
+    const defaultDueDate = D.den(D.posun(D.dnes(), 14));
+    if (targetId === null || targetId === "") {
+      return Object.freeze({ state: "create", clients, defaultDueDate });
+    }
+
+    const payment = (D.db?.platby || []).find(item => item && item.id === targetId);
+    if (payment) {
+      const job = (D.db?.zakazky || []).find(item => item && item.id === payment.zakazka);
+      const clientId = payment.klient || job?.klient;
+      const client = (D.db?.klienti || []).find(item => item && item.id === clientId);
+      const clientName = String(client?.jmeno || job?.nazev || "Client unavailable");
+      const paid = Boolean(payment.zaplaceno);
+      const overdue = !paid && ISO_DATE.test(payment.splatnost || "") && payment.splatnost < D.den(D.dnes());
+      const stateLabel = paid ? "Paid" : overdue ? "Past due" : "Waiting";
+      const amount = Number(payment.castka) || 0;
+      const base = payment.zaklad === undefined ? amount : Number(payment.zaklad) || 0;
+      const vat = Number(payment.dph) || 0;
+      const due = dateLabel(payment.splatnost);
+      const contextText = job
+        ? `Job ${job.cislo || ""}${job.nazev ? ` · ${job.nazev}` : ""}`
+        : "Manual invoice";
+      const lines = [
+        { label: payment.nazev || job?.nazev || "Invoice", detail: contextText, valueText: `${numberText(D, base)} CZK` },
+        { label: `VAT (${Number(payment.sazba) || 0}%)`, valueText: `${numberText(D, vat)} CZK` },
+        { label: "Total", valueText: `${numberText(D, amount)} CZK` }
+      ];
+      const shareText = [
+        `Invoice ${String(payment.cislo || "")}`.trim(),
+        `Client: ${clientName}`,
+        payment.nazev || job?.nazev ? `What for: ${payment.nazev || job.nazev}` : "",
+        `Amount: ${numberText(D, amount)} CZK`,
+        due !== "Not recorded" ? `Due: ${due}` : ""
+      ].filter(Boolean).join("\n");
+      return Object.freeze({
+        state: paid ? "paid" : "issued",
+        recordId: payment.id,
+        number: String(payment.cislo || ""),
+        clientName,
+        amountText: `${numberText(D, amount)} CZK`,
+        contextText,
+        stateLabel,
+        dueText: due === "Not recorded" ? "Due date not recorded" : `Due ${due}`,
+        lines: freezeRows(lines),
+        paymentText: paid
+          ? `Paid ${dateLabel(payment.zaplaceno)}.`
+          : "Scan the QR code with your banking app.",
+        paymentQr: paid ? "" : paymentQr(amount, `Faktura ${payment.cislo || ""}`),
+        shareText
+      });
+    }
+
+    const job = (D.db?.zakazky || []).find(item => item && item.id === targetId);
+    if (!job) return Object.freeze({ state: "unavailable" });
+    const base = typeof D.kFakturaci === "function" ? Number(D.kFakturaci(job)) || 0 : 0;
+    if (base > 0 && typeof D.dphRozpis === "function") {
+      const breakdown = D.dphRozpis(base, D.db?.nastaveni?.dphPlatce ? D.dphSazba() : 0);
+      const client = (D.db?.klienti || []).find(item => item && item.id === job.klient);
+      const clientName = String(client?.jmeno || job.nazev || "Client unavailable");
+      const phase = D.FAZE?.[job.faze] || "";
+      const jobNumber = String(job.cislo || "");
+      const due = dateLabel(defaultDueDate);
+      const lines = [
+        { label: job.nazev || `Job ${jobNumber}`, detail: phase ? `Job ${jobNumber}, ${phase}` : `Job ${jobNumber}`, valueText: `${numberText(D, breakdown.zaklad)} CZK` },
+        { label: `VAT (${breakdown.sazba}%)`, valueText: `${numberText(D, breakdown.dph)} CZK` },
+        { label: "Total", valueText: `${numberText(D, breakdown.celkem)} CZK` }
+      ];
+      const shareText = [
+        `Client: ${clientName}`,
+        job.nazev || jobNumber ? `What for: ${job.nazev || `Job ${jobNumber}`}` : "",
+        `Amount: ${numberText(D, breakdown.celkem)} CZK`,
+        due !== "Not recorded" ? `Due: ${due}` : ""
+      ].filter(Boolean).join("\n");
+      return Object.freeze({
+        state: "draft",
+        recordId: job.id,
+        jobId: job.id,
+        clientName,
+        amountText: `${numberText(D, breakdown.celkem)} CZK`,
+        contextText: phase ? `Job ${jobNumber} · ${phase}` : `Job ${jobNumber}`,
+        dueText: due === "Not recorded" ? "Due date not recorded" : `Due ${due}`,
+        lines: freezeRows(lines),
+        paymentText: "Scan the QR code with your banking app.",
+        paymentQr: paymentQr(breakdown.celkem, `Zakazka ${jobNumber}`),
+        shareText
+      });
+    }
+    return Object.freeze({ state: "empty", clientName: String(job.nazev || "Job") });
+  }
+
+  function issueWithServerNumber(key, create) {
+    if (!Etalon.ucet?.mam?.()) return Promise.resolve({ error: "Sign in before issuing an invoice." });
+    const store = Etalon.sklad;
+    if (!store || typeof store.cisloFaktury !== "function") {
+      return Promise.resolve({ error: "The invoice number service is unavailable in this build." });
+    }
+    if (issuingInvoices.has(key)) return Promise.resolve({ error: "This invoice is already being issued." });
+    issuingInvoices.add(key);
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const finish = result => {
+        if (settled) return;
+        settled = true;
+        issuingInvoices.delete(key);
+        if (result.id) oznam();
+        resolve(result);
+      };
+      const fail = error => {
+        if (settled) return;
+        settled = true;
+        issuingInvoices.delete(key);
+        reject(error);
+      };
+      try {
+        store.cisloFaktury((number, error) => {
+          if (settled) return;
+          if (error || typeof number !== "string" || !number) {
+            finish({ error: error || "The database did not issue an invoice number." });
+            return;
+          }
+          try {
+            const id = create(number);
+            finish(typeof id === "string" && id
+              ? { id, error: "" }
+              : { error: "The invoice was not issued." });
+          } catch (cause) {
+            fail(cause);
+          }
+        });
+      } catch (cause) {
+        fail(cause);
+      }
+    });
+  }
+
+  function issueJobInvoice(id) {
+    const job = (D.db?.zakazky || []).find(item => item && item.id === id);
+    if (!Etalon.ucet?.mam?.() || !job || typeof D.kFakturaci !== "function" || !(D.kFakturaci(job) > 0) ||
+        typeof D.fakturuj !== "function") return Promise.resolve({ error: "Nothing to invoice for this job." });
+    return issueWithServerNumber(`job:${id}`, number => {
+      const before = new Set((D.db?.platby || []).map(item => item?.id));
+      if (!(D.fakturuj(id, number) > 0)) return "";
+      return (D.db?.platby || []).find(item =>
+        item && item.zakazka === id && item.cislo === number && !before.has(item.id)
+      )?.id || "";
+    });
+  }
+
+  function issueManualInvoice(fields) {
+    const clientId = fields && typeof fields.klient === "string" ? fields.klient : "";
+    const clientExists = (D.db?.klienti || []).some(item => item && item.id === clientId);
+    const amount = Number(fields?.castka);
+    if (!Etalon.ucet?.mam?.() || !clientExists || !Number.isFinite(amount) || amount <= 0 ||
+        typeof D.rucnaFaktura !== "function") {
+      return Promise.resolve({ error: "Choose a client and enter a positive amount." });
+    }
+    const dueDate = typeof fields.splatnost === "string" && ISO_DATE.test(fields.splatnost)
+      ? fields.splatnost
+      : D.den(D.posun(D.dnes(), 14));
+    if (dateLabel(dueDate) === "Not recorded") return Promise.resolve({ error: "Choose a valid due date." });
+    return issueWithServerNumber("manual", number => {
+      const invoice = D.rucnaFaktura({
+        klient: clientId,
+        castka: amount,
+        nazev: String(fields.nazev || "").trim().slice(0, 60),
+        splatnost: dueDate
+      }, number);
+      return invoice?.id || "";
+    });
+  }
+
+  function textFaktury(id) {
+    const invoice = ctiInvoice(id);
+    return invoice && (invoice.state === "draft" || invoice.state === "issued" || invoice.state === "paid")
+      ? invoice.shareText || ""
+      : "";
+  }
+
+  function smazFakturu(id) {
+    const invoice = (D.db?.platby || []).find(item => item && item.id === id);
+    if (!Etalon.ucet?.mam?.() || !invoice || typeof D.smazPlatby !== "function") return false;
+    return D.smazPlatby([id]) === 1;
+  }
   function zaplatiFakturu(id) {
     const invoice = D.db?.platby?.find(item => item && item.id === id);
     if (!Etalon.ucet.mam() || !invoice || invoice.zaplaceno || typeof D.zaplat !== "function") return false;
@@ -401,6 +626,11 @@ export function vytvorFinanceRuntime(Etalon, oznam) {
 
   return Object.freeze({
     cti,
+    ctiInvoice,
+    issueJobInvoice,
+    issueManualInvoice,
+    textFaktury,
+    smazFakturu,
     zaplatiFakturu,
     pridejPredplatne,
     smazPredplatne,

@@ -1,14 +1,16 @@
 import React, { useState } from "react";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
 import VuiInput from "../../vendor/vision-ui/src/components/VuiInput";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
+import OperationsRegister from "./OperationsRegister.jsx";
 
 const TOUCH_TARGET = { minWidth: 44, minHeight: 44 };
 const PAGE_INFO = {
-  provoz: { label: "Operations workspace", title: "Operations" },
-  dokumenty: { label: "Documents workspace", title: "Documents" },
-  ridic: { label: "Driver overview workspace", title: "Driver overview" }
+  provoz: { label: "Operations workspace" },
+  dokumenty: { label: "Documents workspace" },
+  ridic: { label: "Driver overview workspace" }
 };
 
 function items(value) {
@@ -23,7 +25,7 @@ function Surface({ label, title, children }) {
       aria-label={label}
       variant="gradient"
       bgColor="dark"
-      borderRadius="lg"
+      borderRadius="xl"
       p={{ xs: 2, sm: 3 }}
       minWidth={0}
       display="grid"
@@ -62,13 +64,6 @@ function Empty({ children }) {
   return <VuiTypography role="status" variant="body2" color="text">{children}</VuiTypography>;
 }
 
-function DeleteButton({ label, onClick }) {
-  return (
-    <VuiButton type="button" variant="outlined" color="error" aria-label={label} onClick={onClick} sx={TOUCH_TARGET}>
-      Delete
-    </VuiButton>
-  );
-}
 
 function DataRow({ title, detail, value, action }) {
   return (
@@ -85,162 +80,6 @@ function DataRow({ title, detail, value, action }) {
   );
 }
 
-function EndingContracts({ rows }) {
-  return (
-    <Surface label="Contracts ending soon" title="Ending soon">
-      {rows.length ? (
-        <VuiBox component="ul" role="list" sx={{ m: 0, p: 0 }}>
-          {rows.map(row => <DataRow key={row.id} title={row.title} value={row.dueLabel} />)}
-        </VuiBox>
-      ) : <Empty>Nothing ends soon.</Empty>}
-    </Surface>
-  );
-}
-
-function Contracts({ rows, monthlyTotalText, onDelete }) {
-  return (
-    <Surface label="Contracts" title="Contracts">
-      {monthlyTotalText && (
-        <VuiBox display="flex" justifyContent="space-between" gap={1}>
-          <VuiTypography variant="caption" color="text">Monthly total</VuiTypography>
-          <VuiTypography variant="caption" color="white">{monthlyTotalText}</VuiTypography>
-        </VuiBox>
-      )}
-      {rows.length ? (
-        <VuiBox component="ul" role="list" sx={{ m: 0, p: 0 }}>
-          {rows.map(row => (
-            <DataRow
-              key={row.id}
-              title={row.title}
-              detail={row.kindLabel}
-              value={row.amountText}
-              action={onDelete && <DeleteButton label={`Delete ${row.title}`} onClick={() => onDelete(row.id)} />}
-            />
-          ))}
-        </VuiBox>
-      ) : <Empty>No contracts yet. No supplier, insurance or inspection is on file, so there is nothing to watch here.</Empty>}
-    </Surface>
-  );
-}
-
-function Mileage({ mileage, rows, onDelete }) {
-  return (
-    <Surface label="Mileage" title="Mileage">
-      {mileage.costThisMonthText && (
-        <VuiBox display="flex" justifyContent="space-between" gap={1}>
-          <VuiTypography variant="caption" color="text">This month</VuiTypography>
-          <VuiTypography variant="caption" color="white">{mileage.costThisMonthText}</VuiTypography>
-        </VuiBox>
-      )}
-      {rows.length ? (
-        <VuiBox component="ul" role="list" sx={{ m: 0, p: 0 }}>
-          {rows.map(row => (
-            <DataRow
-              key={row.id}
-              title={row.title}
-              detail={row.dateLabel}
-              value={row.distanceText}
-              action={onDelete && <DeleteButton label={`Delete ${row.title}`} onClick={() => onDelete(row.id)} />}
-            />
-          ))}
-        </VuiBox>
-      ) : <Empty>No trips yet. Log the first ride to start the mileage book.</Empty>}
-    </Surface>
-  );
-}
-
-function Assets({ assets, rows, onDelete }) {
-  return (
-    <Surface label="Assets" title="Assets">
-      <VuiBox display="grid" gap={0.5}>
-        <VuiBox display="flex" justifyContent="space-between" gap={1}>
-          <VuiTypography variant="caption" color="text">Purchase price</VuiTypography>
-          <VuiTypography variant="caption" color="white">{assets.purchasePriceText}</VuiTypography>
-        </VuiBox>
-        <VuiBox display="flex" justifyContent="space-between" gap={1}>
-          <VuiTypography variant="caption" color="text">Left to depreciate</VuiTypography>
-          <VuiTypography variant="caption" color="white">{assets.remainingText}</VuiTypography>
-        </VuiBox>
-      </VuiBox>
-      {rows.length ? (
-        <VuiBox component="ul" role="list" sx={{ m: 0, p: 0 }}>
-          {rows.map(row => (
-            <DataRow
-              key={row.id}
-              title={row.title}
-              detail={row.detail}
-              value={row.annualText}
-              action={onDelete && <DeleteButton label={`Delete ${row.title}`} onClick={() => onDelete(row.id)} />}
-            />
-          ))}
-        </VuiBox>
-      ) : <Empty>No assets yet. What the company owns and how it depreciates.</Empty>}
-    </Surface>
-  );
-}
-
-function Tasks({ rows, onComplete }) {
-  return (
-    <Surface label="Operations tasks" title="Tasks">
-      {rows.length ? (
-        <VuiBox component="ul" role="list" sx={{ m: 0, p: 0 }}>
-          {rows.map(row => (
-            <DataRow
-              key={row.id}
-              title={row.title}
-              detail={[row.priorityLabel, row.dueLabel].filter(Boolean).join(" · ")}
-              action={onComplete && (
-                <VuiButton type="button" variant="outlined" color="info" aria-label="Mark task complete" onClick={() => onComplete(row.id)} sx={TOUCH_TARGET}>
-                  Done
-                </VuiButton>
-              )}
-            />
-          ))}
-        </VuiBox>
-      ) : <Empty>No tasks. A clear desk. Add the next job when it lands.</Empty>}
-    </Surface>
-  );
-}
-
-function Outflow({ outflow }) {
-  const rows = items(outflow.items);
-  return (
-    <Surface label="Monthly outflow" title="Monthly outflow">
-      {outflow.totalText && <VuiTypography variant="h5" color="white" fontWeight="bold">{outflow.totalText}</VuiTypography>}
-      {rows.length ? (
-        <VuiBox component="ul" role="list" sx={{ m: 0, p: 0 }}>
-          {rows.map(row => <DataRow key={row.id || row.label} title={row.label} value={row.valueText} detail={row.detail} />)}
-        </VuiBox>
-      ) : <Empty>Nothing flows out yet.</Empty>}
-    </Surface>
-  );
-}
-
-function OperationsPage({ model, onCompleteTask, onDeleteContract, onDeleteAsset, onDeleteTrip }) {
-  const data = model.operations || {};
-  const contracts = items(data.contracts);
-  const contractsEnding = items(data.contractsEnding);
-  const assets = data.assets || {};
-  const mileage = data.mileage || {};
-  const tasks = items(data.tasks);
-  return (
-    <>
-      <Summary label="Operations summary" items={items(model.summary)} />
-      <VuiBox display="grid" gap={2} minWidth={0} sx={{ gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1.4fr) minmax(18rem, 1fr)" }, alignItems: "start" }}>
-        <VuiBox display="grid" gap={2} minWidth={0}>
-          <EndingContracts rows={contractsEnding} />
-          <Contracts rows={contracts} monthlyTotalText={data.monthlyContractsText} onDelete={onDeleteContract} />
-          <Mileage mileage={mileage} rows={items(mileage.rows)} onDelete={onDeleteTrip} />
-        </VuiBox>
-        <VuiBox display="grid" gap={2} minWidth={0}>
-          <Tasks rows={tasks} onComplete={onCompleteTask} />
-          <Assets assets={assets} rows={items(assets.rows)} onDelete={onDeleteAsset} />
-          {data.outflow && <Outflow outflow={data.outflow} />}
-        </VuiBox>
-      </VuiBox>
-    </>
-  );
-}
 
 function Archive({ rows, onSearch, onNavigate }) {
   const [query, setQuery] = useState("");
@@ -280,15 +119,72 @@ function Orders({ rows, onCreate }) {
     <Surface label="Orders" title="Orders">
       {rows.length ? (
         <VuiBox component="ul" role="list" sx={{ m: 0, p: 0 }}>
-          {rows.map(row => <DataRow key={row.id} title={`${row.number} ${row.supplier}`} value={row.amountText} />)}
+          {rows.map(row => <DataRow key={row.id} title={`${row.number} ${row.supplier}`} detail={row.detail} value={row.amountText} />)}
         </VuiBox>
       ) : <Empty>No orders yet. Issue the first order to start the number range.</Empty>}
       {onCreate && <VuiButton type="button" variant="outlined" color="info" onClick={onCreate} sx={{ ...TOUCH_TARGET, justifySelf: "start" }}>New order</VuiButton>}
     </Surface>
   );
 }
+function OrderDialog({ open, onClose, onCreate }) {
+  const [supplier, setSupplier] = useState("");
+  const [amount, setAmount] = useState("");
+  const [error, setError] = useState("");
+
+  const close = () => {
+    setSupplier("");
+    setAmount("");
+    setError("");
+    onClose();
+  };
+  const submit = event => {
+    event.preventDefault();
+    const id = onCreate?.({ dodavatel: supplier, castka: amount });
+    if (!id) {
+      setError("Enter a supplier and a positive amount.");
+      return;
+    }
+    close();
+  };
+
+  return (
+    <Dialog open={open} onClose={close} fullWidth maxWidth="sm" aria-labelledby="new-order-title">
+      <form onSubmit={submit}>
+        <DialogTitle id="new-order-title">New order</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} pt={1}>
+            <TextField
+              label="Supplier"
+              value={supplier}
+              onChange={event => setSupplier(event.target.value)}
+              inputProps={{ maxLength: 80 }}
+              required
+              autoFocus
+              fullWidth
+            />
+            <TextField
+              label="Amount (CZK)"
+              type="number"
+              value={amount}
+              onChange={event => setAmount(event.target.value)}
+              inputProps={{ min: 1, step: 1 }}
+              required
+              fullWidth
+            />
+            {error && <VuiTypography role="alert" variant="caption" color="error">{error}</VuiTypography>}
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button type="button" onClick={close}>Cancel</Button>
+          <Button type="submit" variant="contained" disabled={!supplier.trim() || !(Number(amount) > 0)}>Issue order</Button>
+        </DialogActions>
+      </form>
+    </Dialog>
+  );
+}
 
 function DocumentsPage({ model, onSearchArchive, onNavigate, onCreateOrder, onExportAccounting }) {
+  const [orderOpen, setOrderOpen] = useState(false);
   const data = model.documents || {};
   return (
     <>
@@ -296,7 +192,7 @@ function DocumentsPage({ model, onSearchArchive, onNavigate, onCreateOrder, onEx
       <VuiBox display="grid" gap={2} minWidth={0} sx={{ gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1.5fr) minmax(17rem, 1fr)" }, alignItems: "start" }}>
         <VuiBox display="grid" gap={2} minWidth={0}>
           <Archive rows={items(data.archiveResults)} onSearch={onSearchArchive} onNavigate={onNavigate} />
-          <Orders rows={items(data.orders)} onCreate={onCreateOrder} />
+          <Orders rows={items(data.orders)} onCreate={onCreateOrder ? () => setOrderOpen(true) : null} />
         </VuiBox>
         <VuiBox display="grid" gap={2} minWidth={0}>
           <Surface label="Job checklists" title="Job checklists">
@@ -315,6 +211,7 @@ function DocumentsPage({ model, onSearchArchive, onNavigate, onCreateOrder, onEx
           </Surface>
         </VuiBox>
       </VuiBox>
+      <OrderDialog open={orderOpen} onClose={() => setOrderOpen(false)} onCreate={onCreateOrder} />
     </>
   );
 }
@@ -373,11 +270,8 @@ function DriverPage({ model }) {
 
 export default function OperationsWorkspace({
   model,
+  actions,
   onNavigate,
-  onCompleteTask,
-  onDeleteContract,
-  onDeleteAsset,
-  onDeleteTrip,
   onSearchArchive,
   onCreateOrder,
   onExportAccounting
@@ -393,10 +287,7 @@ export default function OperationsWorkspace({
 
   return (
     <VuiBox component="section" role="region" aria-label={page.label} display="grid" gap={2} minWidth={0}>
-      <VuiTypography component="h1" variant="h4" color="white" fontWeight="bold">
-        {page.title}
-      </VuiTypography>
-      {model.route === "provoz" && <OperationsPage model={model} onCompleteTask={onCompleteTask} onDeleteContract={onDeleteContract} onDeleteAsset={onDeleteAsset} onDeleteTrip={onDeleteTrip} />}
+      {model.route === "provoz" && <OperationsRegister model={model} actions={actions} />}
       {model.route === "dokumenty" && <DocumentsPage model={model} onSearchArchive={onSearchArchive} onNavigate={onNavigate} onCreateOrder={onCreateOrder} onExportAccounting={onExportAccounting} />}
       {model.route === "ridic" && <DriverPage model={model} />}
     </VuiBox>

@@ -15,7 +15,7 @@ function Surface({ label, title, children }) {
       aria-label={label}
       variant="gradient"
       bgColor="dark"
-      borderRadius="lg"
+      borderRadius="xl"
       p={{ xs: 2, sm: 3 }}
       minWidth={0}
       display="grid"

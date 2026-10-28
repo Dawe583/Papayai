@@ -16,8 +16,8 @@ function Surface({ id, title, children, ...props }) {
       aria-labelledby={id}
       variant="gradient"
       bgColor="dark"
-      borderRadius="lg"
-      boxShadow="md"
+      borderRadius="xl"
+      shadow="xxl"
       p={{ xs: 2, sm: 3 }}
       minWidth={0}
       {...props}

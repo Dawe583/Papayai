@@ -7,7 +7,7 @@ import ScenariosWorkspace from "./ScenariosWorkspace";
 import { visionColors } from "../../theme.js";
 function Panel({ title, children }) {
   return (
-    <VuiBox component="section" aria-label={title} variant="gradient" bgColor="dark" borderRadius="lg" boxShadow="md" p={{ xs: 2, sm: 3 }} minWidth={0}>
+    <VuiBox component="section" aria-label={title} variant="gradient" bgColor="dark" borderRadius="xl" shadow="xxl" p={{ xs: 2, sm: 3 }} minWidth={0}>
       <VuiTypography component="h2" variant="button" color="white" fontWeight="bold" display="block" mb={2}>{title}</VuiTypography>
       {children}
     </VuiBox>
@@ -248,7 +248,7 @@ export default function RunwayWorkspace({ model, scenarioModel, actions }) {
     <VuiBox component="section" aria-label="Runway projection">
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          <VuiBox component="section" aria-label="Runway outlook" variant="gradient" bgColor="dark" borderRadius="lg" boxShadow="md" p={{ xs: 2, sm: 3 }}>
+          <VuiBox component="section" aria-label="Runway outlook" variant="gradient" bgColor="dark" borderRadius="xl" shadow="xxl" p={{ xs: 2, sm: 3 }}>
             <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} gap={2}>
               <VuiBox>
                 <VuiTypography variant="caption" color="text" display="block" mb={0.5}>Projected account runway</VuiTypography>
