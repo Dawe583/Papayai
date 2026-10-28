@@ -3960,6 +3960,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return osaKlienta(klientId).slice(0, 20);
   }
 
+  /* SDÍLENÁ DVÍŘKA ÚKONŮ NAD KLIENTEM.
+
+     React plášť klientů (preview/ui/PeopleWorkspace.jsx) nahradil
+     klasický detail, a proto potřebuje ty samé úkony, ne vlastní
+     zkrácenou sadu: slib, smazání karty s Undo a odkaz na Pipeline. Výčty
+     akcí už jsou v tomhle modulu napsané a odzkoušené (zeptejSeNaSlib se
+     ptá vysunutou plochou, smazKlienta odvazuje zakázky a nabídky a
+     nechává Undo), takže se tady jen zveřejňují. Druhá cesta ke témuž
+     by se rozběhla jinak a jeden úkon by na dvou místech dělal dvě
+     různá věci.
+
+     ČÍSLA A POLE se nepřidávají: dlaň potřebuje data, ne druh úkonu, a
+     všechna čísla už jsou v readModel() nad D.souhrnyKlientu(). */
+  window.Etalon.klientiUkony = {
+    slib: zeptejSeNaSlib,
+    smazKlienta: smazKlienta,
+    pipeline: function () { var a = A(); if (a) a.jdi('pipeline'); },
+    // Poštovní šablony bere stejná volba, kterou nosí klasický detail.
+    email: crmVyberEmail,
+    upravStitky: upravStitky
+  };
+
   window.Etalon.klientiPlus = {
     kontakty: kpKontakty,
     pridejKontakt: kpPridejKontakt,

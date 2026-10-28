@@ -18,6 +18,15 @@ const ACTIVITY_TYPES = [
   ["schuzka", "Meeting"],
   ["poznamka", "Note"],
 ];
+/* Lhůty slibu. Tazá čtyřka, kterou nosi LHUTY v 40-obchod.js:2922 a
+   kterou nabizi klasický detail klienta. Tady je kvuli tomu, aby slib
+   mohl vzniknout ze stejných váh, ne z vlastní pětky. */
+const PROMISE_DUE = [
+  ["Today", 0],
+  ["Tomorrow", 1],
+  ["In three days", 3],
+  ["In a week", 7],
+];
 
 function data() {
   const D = window.Etalon?.data;
@@ -27,6 +36,30 @@ function data() {
 
 function money(value) {
   return `${data().cislo(Number(value) || 0)} Kč`;
+}
+
+/* Slib se píše přes zmen(), tedy přes tu jedinou cestu, kterou se
+   zapisuje cokoli do dat (data.js, zmen()). Komu nese tenhle klient:
+   slib je zavazek vůči člověku, ne poznámka pro mě. Termín se bere
+   z PROMISE_DUE výš, tedy týmiž váhami jako klasický detail. */
+function writePromise(clientId, text, days) {
+  const D = data();
+  const when = D.posun(D.dnes(), days);
+  let id = null;
+  D.zmen(d => {
+    const row = { id: 's' + Math.random().toString(36).slice(2, 10),
+      text: text, komu: clientId, termin: D.den(when), splneno: false, kdo: D.ja() };
+    (d.sliby = d.sliby || []).push(row);
+    id = row.id;
+  });
+  return id;
+}
+/* Otevření správného místa appky. Obrázku kPipeline vede kanban, tedy
+   registry zakázek po fázích, ne jiná věc. Tazá cesta jako klasické
+   tlačítko crmPipeline (40-obchod.js:1571). */
+function openPipeline() {
+  const app = window.Etalon?.app;
+  if (app && typeof app.jdi === 'function') app.jdi('pipeline');
 }
 
 function dateLabel(value) {
@@ -151,6 +184,17 @@ function ClientProfile({ client, profile, onRefresh }) {
   const [contactDialog, setContactDialog] = useState(false);
   const [contactDraft, setContactDraft] = useState({ name: "", role: "", email: "", phone: "" });
   const [contactError, setContactError] = useState("");
+  /* Slib a jeho smazání. Oba úkony patří kartě klienta odjakživa a React
+     plášť je nenabízel: slib je zavazek vůči člověku, ne poznámka, a bez
+     něj by ze vztahu zmizela jediná věc, kterou člověk skutečně slíbil.
+     Úkony samotné nejsou napsané tady, volají se přes sdílená dvířka
+     Etalon.klientiUkony (40-obchod.js), aby jedna věc měla jednu cestu. */
+  const [promiseDialog, setPromiseDialog] = useState(false);
+  const [promiseDraft, setPromiseDraft] = useState("");
+  const [promiseDue, setPromiseDue] = useState(PROMISE_DUE[0][0]);
+  const [promiseError, setPromiseError] = useState("");
+  const [deleteArmed, setDeleteArmed] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
     setActivityText("");
@@ -215,6 +259,66 @@ function ClientProfile({ client, profile, onRefresh }) {
     onRefresh();
   };
 
+  /* Slib. Prázdná věta není slib, a říkat to po odeslání by bylo pozdě. */
+  const savePromise = (event) => {
+    event.preventDefault();
+    if (!promiseDraft.trim()) {
+      setPromiseError("Write what you promised before saving it.");
+      return;
+    }
+    const days = Number(PROMISE_DUE.find(([label]) => label === promiseDue)?.[1] ?? 0);
+    const id = writePromise(client.id, promiseDraft.trim(), days);
+    if (!id) {
+      setPromiseError("The promise was not saved. Check the client.");
+      return;
+    }
+    setPromiseDialog(false);
+    setPromiseDraft("");
+    setPromiseDue(PROMISE_DUE[0][0]);
+    setPromiseError("");
+    onRefresh();
+  };
+
+  /* Poštovní šablona. Volba šablony je stejná plocha, kterou nosí
+     klasický detail; tady se jen pošle klient, o kterém je. */
+  const openEmail = () => {
+    const handler = window.Etalon?.klientiUkony?.email;
+    if (typeof handler !== "function") {
+      setActionError("Email templates are unavailable.");
+      return;
+    }
+    setActionError("");
+    handler(client.id);
+  };
+
+  /* Pipeline. Cesta, ne úkon: zakázky po fázích jsou registr, na který
+     se z karty klienta chodí dívat. */
+  const openPipeline = () => {
+    const handler = window.Etalon?.klientiUkony?.pipeline;
+    if (typeof handler !== "function") {
+      setActionError("Pipeline is unavailable.");
+      return;
+    }
+    setActionError("");
+    handler();
+  };
+
+  /* Smazání karty se DRŽÍ. Tlačítko je nejničivější úkon v appce a
+     ťuknutí by ho nesmí spustit: jeden náhodný dotek by vzal cizí jméno,
+     cizí zakázky a historii. Držení se neobsluhuje tady, nese ho
+     pohyb.js (P.drzeni), a tlačítko proto nese .drzeni a data-drzeni. */
+  const openDelete = () => {
+    if (deleteArmed) return;
+    setDeleteArmed(true);
+    const handler = window.Etalon?.klientiUkony?.smazKlienta;
+    if (typeof handler !== "function") {
+      setActionError("Deleting a card is unavailable.");
+      return;
+    }
+    setActionError("");
+    handler(client.id);
+  };
+
   return (
     <article className="people-profile" data-people-selected-id={client.id}>
       <header className="people-profile-header">
@@ -249,7 +353,31 @@ function ClientProfile({ client, profile, onRefresh }) {
               </Button>
             </>
           )}
+          {/* ÚKONY NAD VZTAHEM. Slib, poštovní šablona a Pipeline patří
+              kartě klienta; smazání je jediné tlačítko s držením, protože
+              bere cizí jméno a cizí zakázky. */}
+          <Button type="button" variant="outlined" data-people-promise
+            onClick={() => { setPromiseError(""); setPromiseDialog(true); }}
+            sx={{ minHeight: 44, color: "#ffffff", borderColor: "rgba(255,255,255,.5)" }}>
+            Promise
+          </Button>
+          <Button type="button" variant="outlined" data-people-email
+            onClick={openEmail}
+            sx={{ minHeight: 44, color: "#ffffff", borderColor: "rgba(255,255,255,.5)" }}>
+            E-mail template
+          </Button>
+          <Button type="button" variant="outlined" data-people-pipeline
+            onClick={openPipeline}
+            sx={{ minHeight: 44, color: "#ffffff", borderColor: "rgba(255,255,255,.5)" }}>
+            Pipeline
+          </Button>
+          <Button type="button" variant="outlined" className="drzeni" data-people-delete-client
+            onClick={openDelete} disabled={deleteArmed}
+            sx={{ minHeight: 44, color: "#fca5a5", borderColor: "rgba(252,165,165,.6)" }}>
+            Delete client
+          </Button>
         </div>
+        {actionError && <p className="people-form-error" role="alert">{actionError}</p>}
       </header>
 
       {client.activity && (
@@ -364,6 +492,30 @@ function ClientProfile({ client, profile, onRefresh }) {
           <DialogActions>
             <Button onClick={() => setStatusDialog("")}>Cancel</Button>
             <Button type="submit" variant="contained">Save status</Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      {/* SLIB. Dvě pole a dvě volby, protože slib má věc a lhůtu; bez
+          lhůty by to byla poznámka. Termíny nesou PROMISE_DUE výš. */}
+      <Dialog open={promiseDialog} onClose={() => setPromiseDialog(false)} fullWidth maxWidth="sm"
+        role="dialog" aria-modal="true" aria-labelledby="people-promise-title">
+        <form onSubmit={savePromise}>
+          <DialogTitle id="people-promise-title">Promise, {client.name}</DialogTitle>
+          <DialogContent>
+            <TextField autoFocus fullWidth required multiline minRows={2} label="What did you promise"
+              value={promiseDraft} onChange={(event) => setPromiseDraft(event.target.value)}
+              inputProps={{ maxLength: 90, "data-people-promise-text": true }} />
+            <TextField select fullWidth label="By when" value={promiseDue}
+              onChange={(event) => setPromiseDue(event.target.value)}
+              inputProps={{ "data-people-promise-due": true }} sx={{ mt: 2 }}>
+              {PROMISE_DUE.map(([label]) => <MenuItem key={label} value={label}>{label}</MenuItem>)}
+            </TextField>
+            {promiseError && <p className="people-form-error" role="alert">{promiseError}</p>}
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setPromiseDialog(false)}>Cancel</Button>
+            <Button type="submit" variant="contained" data-people-promise-save>Save promise</Button>
           </DialogActions>
         </form>
       </Dialog>
