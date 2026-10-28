@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Card } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
@@ -44,7 +45,7 @@ export default function CalendarWorkspace({ agenda, onNavigate }) {
         </VuiTypography>
       ) : (
         <>
-          <VuiBox variant="gradient" bgColor="dark" borderRadius="xl" p={{ xs: 2, sm: 3 }} minWidth={0} display="grid" gap={2}>
+          <Card component="section" aria-label="This week" sx={{ p: { xs: 2, sm: 3 }, minWidth: 0, display: "grid", gap: 2 }}>
             <VuiBox minWidth={0}>
               <VuiTypography component="h2" variant="button" color="white" fontWeight="bold">
                 This week
@@ -92,25 +93,19 @@ export default function CalendarWorkspace({ agenda, onNavigate }) {
                 );
               })}
             </VuiBox>
-          </VuiBox>
+          </Card>
           {events.length === 0 && (
             <VuiTypography role="status" variant="body2" color="text">
               Nothing scheduled in this range.
             </VuiTypography>
           )}
           {selectedGroup && (
-            <VuiBox
+            <Card
               component="section"
               role="region"
               aria-label="Selected day schedule"
               data-calendar-day={selectedGroup.day.date}
-              variant="gradient"
-              bgColor="dark"
-              borderRadius="xl"
-              p={{ xs: 2, sm: 3 }}
-              minWidth={0}
-              display="grid"
-              gap={1}
+              sx={{ p: { xs: 2, sm: 3 }, minWidth: 0, display: "grid", gap: 1 }}
             >
               <VuiBox display="flex" justifyContent="space-between" alignItems="baseline" gap={2} minWidth={0}>
                 <VuiTypography component="h3" variant="button" color="white" fontWeight="bold" sx={{ overflowWrap: "anywhere" }}>
@@ -176,7 +171,7 @@ export default function CalendarWorkspace({ agenda, onNavigate }) {
                   No events scheduled for this day.
                 </VuiTypography>
               )}
-            </VuiBox>
+            </Card>
           )}
         </>
       )}

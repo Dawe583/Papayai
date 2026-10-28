@@ -93,6 +93,19 @@ test("CalendarWorkspace renders a mobile agenda without hiding events or losing 
   const { page, pageErrors } = await renderHarness(t);
   const calendar = page.getByRole("region", { name: "Calendar schedule" });
   await calendar.waitFor({ timeout: 5000 });
+  const weekCard = calendar.locator("section.MuiCard-root[aria-label=\"This week\"]");
+  assert.equal(await weekCard.count(), 1, "the week picker uses the pinned Card surface");
+  const cardStyle = await weekCard.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { radius: style.borderRadius, shadow: style.boxShadow, padding: style.padding,
+      gap: style.gap, gradient: style.backgroundImage, backdrop: style.backdropFilter };
+  });
+  assert.equal(cardStyle.radius, "20px");
+  assert.notEqual(cardStyle.shadow, "none");
+  assert.equal(cardStyle.padding, "24px");
+  assert.equal(cardStyle.gap, "16px");
+  assert.match(cardStyle.gradient, /^linear-gradient\(/);
+  assert.equal(cardStyle.backdrop, "blur(120px)");
   const dayPicker = calendar.getByRole("group", { name: "Days this week" });
   assert.equal(await dayPicker.count(), 1, "Calendar must expose the current week as date controls");
   const dayButtons = dayPicker.getByRole("button");
@@ -101,6 +114,8 @@ test("CalendarWorkspace renders a mobile agenda without hiding events or losing 
     "today must be selected when the week opens");
   const selectedSchedule = calendar.getByRole("region", { name: "Selected day schedule" });
   assert.equal(await selectedSchedule.count(), 1, "the selected day's agenda must be a distinct workspace surface");
+  assert.equal(await selectedSchedule.evaluate(element => element.classList.contains("MuiCard-root")), true,
+    "the selected day surface uses the pinned Card component");
   const agendaList = selectedSchedule.getByRole("list", { name: "Week agenda" });
   assert.equal(await agendaList.locator("[data-calendar-event]").count(), 8,
     "the selected day must show every event");
