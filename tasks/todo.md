@@ -5842,3 +5842,42 @@ zastaralé závěry přepsány tak, aby nelhaly opačným směrem.
 **CO ZŮSTÁVÁ OTEVŘENÉ.** Pokrytí tras není vizuální shoda s připnutou
 šablonou: u žádné trasy není srovnávací snímek proti upstream kompozici, chybí
 768 px snímky, živé potvrzení Supabase a stavy klávesnicového fokusu.
+
+
+## 28. října 2026: Brána `accessibility` je od přechodu na Vision plášť slepá
+
+**NÁLEZ, NE MOJE REGRESE.** Při kontrole okolních bran (`build fikce session
+storage-privacy accessibility`) spadla `accessibility`: 8 z 9 testů čeká 30 s
+na `window.Etalon?.app` (`preview/accessibility-nasucho.cjs:36`) a pak vyprší.
+`preview/app.js` ten objekt zakládá, ale do Vision sestavení se nesestavuje
+(`preview/build.py:1765-1772`, seznam `core_files`). V sestaveném
+`/tmp/settings-slice/index.html` se `window.Etalon.app` jen **čte** (sedm
+výskytů, všechny s `|| null`), nikde se nepřiřazuje. Gate proto měří kořenový
+`index.html` (Vision) a hledá v něm legacy rám, který tam není; totéž platí
+pro `Lenis` a `pohyb.js`, které v sestavení nejsou vůbec (nula výskytů).
+Není to následek dnešních změn: chybí tam celý legacy rám, ne nějaká moje
+funkce.
+
+**CO SE TÍM ZTRATILO.** Osm kontraktů, které ta brána dřív hlídala: zvětšování
+textu (viewport bez `user-scalable=no` a bez `maximum-scale`), root
+`touch-action`, dvouprstové a WebKit gesture události, legacy pohyb podle
+preferencí, Lenis a nativní scroll při `reduce`, dopočítání hodnot při živé
+změně preference a fokus v otevřené plachtě. První tři jsou vlastnosti
+pláště a Vision je má; zbylých pět je o `pohyb.js`, `lenis.min.js` a
+`soucastky.js`, které ve Vision sestavení nejsou.
+
+**TŘI MOŽNOSTI, ŽÁDNÁ NENÍ AUTOMATICKÁ.**
+1. Spouštět bránu na legacy sestavení (`PAPAYAI_UI=legacy`,
+   `PAPAYAI_OUT=/tmp/...`), takže pokrytí zůstane a manifest zezelená; cena
+   je, že chrání artefakt, který se už nevydává.
+2. Převést kontrakty na Vision plášť: statické tři (viewport, root
+   `touch-action`, gesta) mají přímý protějšek, pět pohybových nemá a musely
+   by se buď implementovat ve Vision, nebo výslovně zrušit rozhodnutím.
+3. Zrušit bránu s písemnou výjimkou (`docs/rebuild/decisions.md`), protože
+   legacy plášť z repa odejde.
+
+**PROČ TO NEZAVÍRÁM SÁM.** Podle `docs/22-agenti.md:89-93` se brána
+neoslabuje a nález, který nejde srovnat, se zapisuje jako deklarovaná výjimka
+s důvodem, ne jako tichá oprava. Zrušit pět pohybových kontraktů bez náhrady
+je rozhodnutí vlastníka, ne úklid agenta. Do rozhodnutí zůstává brána
+červená a je to vidět v manifestu.
