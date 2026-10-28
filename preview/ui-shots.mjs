@@ -46,7 +46,11 @@ const OVERFLOW_RECHECK_MS = 300;
 const WIDTHS = [
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
-  { width: 1440, height: 900 }
+  { width: 1440, height: 900 },
+  /* 1920 je čtvrtá šířka, kterou jmenuje vizuální kontrakt; bez ní
+     chybí důkaz pro nejširší stůl, kde se rozvržení láme jinak než na
+     1440. Výška 1080 drží stejný poměr jako 1440 x 900. */
+  { width: 1920, height: 1080 }
 ];
 const SCHEMES = ["light", "dark"];
 

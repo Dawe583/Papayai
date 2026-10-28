@@ -15,7 +15,7 @@ const pages = [
   { name: "profile", marker: "platform settings" },
   { name: "sign-in", marker: "Nice to see you!" }
 ];
-const widths = [390, 768, 1440];
+const widths = [390, 768, 1440, 1920];
 const schemes = ["dark", "light"];
 const source = "/tmp/papayai-upstream-reference";
 const out = process.env.SHOTS_OUT || "/tmp/papayai-upstream-shots";
@@ -34,7 +34,7 @@ try {
     for (const scheme of schemes) {
       for (const width of widths) {
         const context = await browser.newContext({
-          viewport: { width, height: width === 390 ? 844 : 900 },
+          viewport: { width, height: width === 390 ? 844 : width === 768 ? 1024 : width === 1440 ? 900 : 1080 },
           colorScheme: scheme,
           serviceWorkers: "block"
         });

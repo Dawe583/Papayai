@@ -7,17 +7,17 @@
 | Co | Odkud | Poznámka |
 | --- | --- | --- |
 | Referenční stránky | `preview/ui/upstream-reference/render.mjs` z commitu `78762699ec3de2882dda9ee9ea3bec164fc94f88` | 5 stránek: dashboard, tables, billing, profile, sign-in. Všechny assety vložené, 0 externích požadavků. Do sestavení appky nic z toho nevstupuje. |
-| Snímky Papayai | `preview/ui-shots.mjs` | 240 snímků tras (40 tras x 3 šířky x 2 režimy) a 18 snímků tří interaktivních ploch. |
-| Snímky reference | `scratchpad/upstream-shots.mjs` | 30 snímků (5 stránek x 3 šířky x 2 režimy). |
+| Snímky Papayai | `preview/ui-shots.mjs` | 320 snímků tras (40 tras x 4 šířky x 2 režimy) a 24 snímků tří interaktivních ploch, celkem 344. |
+| Snímky reference | `scratchpad/upstream-shots.mjs` | 40 snímků (5 stránek x 4 šířky x 2 režimy). |
 | Mapa tras na kompozice | `preview/ui/upstream-reference/MAPPING.md` | 40 řádků, 29 tras má upstream stránku nebo komponentu, 11 je adaptace bez předlohy. |
 
 ## Snímky
 
-Všechny v `/tmp`, ne v repu: `/tmp/papayai-route-shots` (258 PNG, 128 MB) a `/tmp/papayai-upstream-shots` (30 PNG). Oba adresáře mají `manifest.json`.
+Všechny v `/tmp`, ne v repu: `/tmp/papayai-route-shots-1920` (344 PNG) a `/tmp/papayai-upstream-shots` (40 PNG). Pozor: `/tmp` se průběžně čistí, takže se PNG mohou ztratit; čísla drží commitnuté manifesty a snímky se reprodukují oběma skripty. Oba adresáře mají `manifest.json`.
 
-Naměřeno na snímcích Papayai: **258 z 258 bez vodorovného přetečení, bez věty o nedostupné obrazovce a bez chyby stránky**, na 390, 768 i 1440 px, ve světlém i tmavém režimu. Tři plochy (roční list, Scénáře, Faktura) se otevřely a mají vlastní nadpis.
+Naměřeno na snímcích Papayai: **344 z 344 bez vodorovného přetečení, bez věty o nedostupné obrazovce a bez chyby stránky**, na 390, 768, 1440 i 1920 px, ve světlém i tmavém režimu. Žádný požadavek neopustil stránku. Tři plochy (roční list, Scénáře, Faktura) se otevřely a mají vlastní nadpis.
 
-Naměřeno na referenci: 30 z 30 s nalezeným markerem, bez přetečení, bez chyby stránky, **0 externích požadavků** (každý http požadavek se blokuje a počítá).
+Naměřeno na referenci: 40 z 40 s nalezeným markerem, bez přetečení, bez chyby stránky, **0 externích požadavků** (každý http požadavek se blokuje a počítá).
 
 ## Srovnání tokenů a povrchů
 
@@ -44,6 +44,6 @@ Ověřeno po opravě: `node prime/brany.js build vision-routes vision-shell` vš
 - **Gradient panelů.** Panely psané jako `VuiBox variant="gradient" bgColor="dark"` berou gradient z `gradients.dark`, tedy 310° a `rgb(20,23,39)` až `rgb(58,65,111)`; karta v šabloně bere `gradients.card`, 127,09°. Naměřený rozdíl na Nastavení, stejný zdroj mají další panely se stejnou dvojicí propů. Řešení podle vzoru, který v repu už je a je otestovaný: přepsat ty panely na MUI `Card` jako `JobsWorkspace` a `ClientsWorkspace` (testy jim už 20 px a stín karty připínají). Je to samostatná vlna, ne tichá změna uprostřed měření.
 - **Světlý režim nemá protějšek.** Upstream Vision UI Dashboard je tmavý; papayaiský Day skin je přírůstek. Srovnávat světlé snímky proti referenci nelze, jen proti tokenům tématu.
 - **Žádný pixel diff.** Snímky jsou dvojice k ručnímu pohledu, ne automatická metrika. Geometrii po oblastech (výška hlavičky, šířky sloupců, rozestupy) nikdo neměřil.
-- **Bez 1920 px.** Kontrakt zmiňuje i 1920; vyfoceno je 390, 768 a 1440.
+- **Geometrie po oblastech není změřená.** Snímky jsou na 1920 na obou stranách, ale výšky hlaviček, šířky sloupců a rozestupy nikdo neporovnal.
 - **Bez živého Supabase.** Fixture je v paměti, `fetch` je stub.
 - **Ikony v referenci.** Chybí font Material Icons, takže glyfy upstream ikon se kreslí jako slova (`home`, `search`, `settings`); rozvržení to nemění, ale ikony se proti Papayai srovnat nedají.

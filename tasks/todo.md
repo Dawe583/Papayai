@@ -5961,3 +5961,43 @@ exit 0 po obou opravách.
 px, geometrie po oblastech a živé Supabase. Referenční stránky kreslí
 upstream ikony jako slova, protože chybí font Material Icons. Snímky leží v
 `/tmp` a v repu jsou jen manifesty; PNG se reprodukují oběma skripty.
+
+
+## 28. října 2026: 1920 px na obou stranách a úklid disku
+
+**1920 px doplněno.** `preview/ui-shots.mjs` má čtvrtou šířku (1920 x 1080)
+a vyfotil tak **344 snímků** (40 tras x 4 šířky x 2 režimy plus 24 snímků tří
+ploch); reference má 40 snímků (5 stránek x 4 šířky x 2 režimy). Naměřeno:
+344 z 344 a 40 z 40 bez přetečení, bez placeholdru, bez chyby stránky a bez
+jediného požadavku, který by opustil stránku. Oba manifesty jsou v
+`docs/rebuild/vision-shots/`, čísla v
+`docs/rebuild/vision-vs-pinned-measurement.md`.
+
+**Snímky v `/tmp` nejsou trvalé.** Systém je během práce vyčistil
+(`/tmp/papayai-upstream-reference` zmizel, 0 snímků reference v prvním běhu),
+takže se referenční stránky znovu složily přes `render.mjs` a teprve pak se
+fotily. Do repa proto patří manifesty a skripty, ne PNG.
+
+**Úklid disku, provedený na výslovný pokyn.** Uvolněno **19 GB** (volno
+49 -> 68 GB) smazáním jen regenerovatelných věcí: npm cache a `_npx`
+(5,4 GB), bun install cache, uv a pip cache, JetBrains cache (3,8 GB, indexy
+se přestaví), instalační balíčky updaterů qoder/opencode/tradingview
+(1,0 GB), cache Codex, Google, Spotify, node-gyp, Homebrew a vercel
+(1,9 GB), `~/.cache/codex-runtimes`, opencode, puppeteer, hyperframes,
+chrome-devtools-mcp a conda (3,4 GB), `~/.omp` cache, run a logs, a starší
+artefakty sessions prime-agentu (1,0 GB).
+
+**Co jsem záměrně nesmazal a proč.** `~/Library/Caches/ms-playwright` (1,1 GB)
+protože brány Papayai stojí na Playwrightu; přepisovače sessions a přepisy
+rozhovorů (`~/.omp/agent/sessions`, `~/.codex/sessions`) protože to nejsou
+cache, ale historie; `~/.local/share/gstack` a `~/.codex/gstack` (2 GB)
+protože je to pracovní stav nástroje gstack, ne cache; `~/.lmstudio` a
+`~/.kiro` (modely) a `~/Library/Application Support/JetBrains` (nastavení a
+pluginy IDE).
+
+**iOS simulator runtime (7,5 GB) smazat nelze bez sudo.** Cesta
+`/System/Volumes/Data/System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime`
+patří uživateli root (`drwxr-xr-x root wheel`), `sudo -n` v této relaci
+heslo nemá a plné Xcode v `/Applications` není, takže ani `xcrun simctl
+runtime delete` není k dispozici (je jen CommandLineTools). Příkaz pro
+vlastníka je v hlášení; dokud ho nespustí, 7,5 GB zůstává.

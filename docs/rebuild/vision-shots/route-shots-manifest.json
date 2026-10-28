@@ -1,12 +1,13 @@
 {
  "harness": "preview/ui-shots.mjs",
- "generatedAt": "2026-10-28T17:49:10.819Z",
+ "generatedAt": "2026-10-28T18:50:22.713Z",
  "bundle": "/tmp/shots-app/index.html",
- "outDir": "/tmp/papayai-route-shots",
+ "outDir": "/tmp/papayai-route-shots-1920",
  "widths": [
   390,
   768,
-  1440
+  1440,
+  1920
  ],
  "schemes": [
   "light",
@@ -229,56 +230,66 @@
   }
  ],
  "load": {
-  "before": 2.82177734375,
+  "before": 5.0703125,
   "waited": false,
-  "after": 2.82177734375
+  "after": 5.0703125
  },
  "network": {
   "requests": 0,
   "sample": []
  },
  "timings": {
-  "setup": 545,
-  "routes": 74434,
+  "setup": 526,
+  "routes": 108312,
   "combos": [
    {
     "scheme": "light",
     "width": 390,
-    "ms": 9933
+    "ms": 9966
    },
    {
     "scheme": "light",
     "width": 768,
-    "ms": 10610
+    "ms": 10795
    },
    {
     "scheme": "light",
     "width": 1440,
-    "ms": 12669
+    "ms": 12668
+   },
+   {
+    "scheme": "light",
+    "width": 1920,
+    "ms": 14090
    },
    {
     "scheme": "dark",
     "width": 390,
-    "ms": 10635
+    "ms": 10811
    },
    {
     "scheme": "dark",
     "width": 768,
-    "ms": 13209
+    "ms": 13265
    },
    {
     "scheme": "dark",
     "width": 1440,
-    "ms": 17376
+    "ms": 17303
+   },
+   {
+    "scheme": "dark",
+    "width": 1920,
+    "ms": 19412
    }
   ],
-  "surfaces": 18865,
-  "total": 94464
+  "surfaces": 26469,
+  "total": 135975
  },
  "counts": {
   "routes": 40,
   "surfaces": 3,
-  "shots": 258,
+  "shots": 344,
   "notCaptured": 0
  },
  "shots": [
@@ -296,7 +307,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "3865d7fcd2a1a3a82b883686a74c2c421aee3f88548d5ceb24a7ba7255bbbad7"
+   "sha256": "800420c0144cc405a1e3337d9bbf83425f9308ea4cdcd35d25741a3d7398d825"
   },
   {
    "kind": "route",
@@ -312,7 +323,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "2b8491a4a0cba657826da1c10005118733f90e9d7d9613a72988fd79a39ec6f3"
+   "sha256": "58237420f64d32e6e08b6c15927ef923ee0a8be6b5054c177fdcfb81c5e93e14"
   },
   {
    "kind": "route",
@@ -392,7 +403,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "db4e07389aeffc5d6fc2a4f4bf10394ec5d7e490ee5623bbf521c795cb1515dc"
+   "sha256": "30b6da9b629a7cad4bce2b0cdd22eba4bcbf0ee0d765d18bbb594b06bf62e767"
   },
   {
    "kind": "route",
@@ -424,7 +435,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "fb3db6f1f4582c04e33a38baf308684a80a8a44b31815036618f6e0514346f84"
+   "sha256": "4b33bdcbd5d4489b387efac7812f95680a0835bb57b3ff77cd8703a0c9d30c41"
   },
   {
    "kind": "route",
@@ -440,7 +451,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "350b57f34645cbebad8d933747c676823dae29257094b926bbaf873e31b17c79"
+   "sha256": "cef1b7af8c5dbc4991f126e5dcdcea582aee939e04a47c11f0a1366fdfcff0a5"
   },
   {
    "kind": "route",
@@ -456,7 +467,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "987139a48ef467a5a314fb96364669226775878054c8a3a5b9f5876ccbe195ff"
+   "sha256": "268beee8a193df89fcb59f90f11e7c671464e92b71f12bd599942aec75f7c5da"
   },
   {
    "kind": "route",
@@ -504,7 +515,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "04851ad671252dea412365ec7ec82ebc76d94c2b1a3a872be9f9bd4300a5a3d9"
+   "sha256": "d0b5e4348057bead54dd52ba4082eecb007fc0363af26434fd51a1ee9cedff23"
   },
   {
    "kind": "route",
@@ -520,7 +531,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "42d1d1679c7d9b021a07a546c4eebcd59055d79676b317d7fa9b7ee5c4819c8a"
+   "sha256": "a365148a31dbe772471a76a45bb8d3c38c5583e2cb5dcba3ec5899e3983c2022"
   },
   {
    "kind": "route",
@@ -536,7 +547,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "3db702d85ee58cc3499ee1ab46c5a2d02e3500a36db4508ed7311fa3a4376044"
+   "sha256": "4c5b67ef175487bd7a33e32f7f7d7525e9c8752ffc7a6d94e49383b6a0aded7c"
   },
   {
    "kind": "route",
@@ -552,7 +563,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "474ca4f62499de36a4812d95ee38178a34fc749f03ad13bbf84260804e582a24"
+   "sha256": "4b2a2061d1614ec01ecc43f6a438e9cc74113b7bcfb3c2e72ce604dce2798941"
   },
   {
    "kind": "route",
@@ -568,7 +579,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "17353a9cfc331f361cdfe1867eec4b718690cd83ef367d11cbd50743afa050d4"
+   "sha256": "60049c8ac6efd52adadb9027da09e3391aa56da313fe4cdde82ecd1c230588a2"
   },
   {
    "kind": "route",
@@ -792,7 +803,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "4f991df201f4573c28b3f3b5613e91d7f0bbe46b3ed79ec44ace7549f45ac2ab"
+   "sha256": "cf910a573ab520154ef1581060889be0ae367d0a1ecd81ed3ad2293cbf5c8fa6"
   },
   {
    "kind": "route",
@@ -808,7 +819,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "db126d573ac54df9c0af88c335ff8bc8478a6aa7423480ba22358e1cb5ecd2f2"
+   "sha256": "48a2108593891961ab0459528d85a4cdbf5a7b55559aaf1dc94726380d6f12f4"
   },
   {
    "kind": "route",
@@ -824,7 +835,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "d52bcc06b382001f8b44d4b51914d6b7a64efe2a2786bf7df7cbec90f0503598"
+   "sha256": "13b21b785abd7434376137048b5f8bc717819224cfa747f2ebc89040cbad8af2"
   },
   {
    "kind": "route",
@@ -904,7 +915,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "8d98f74e291b13fdc8251fc35fa73b09eceee07422971f9f34d9565747b83846"
+   "sha256": "d7a902c7e93251f4520f30f8965c2e42a4eb3e3cda6c1d64fa8e164c17b31c69"
   },
   {
    "kind": "route",
@@ -920,7 +931,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "b3088537ecc0efc3f0f9ccd3661c5b96aad91f1656478e2ef96f79d7f44ab058"
+   "sha256": "74f39ad01e1c2f53351cc3003ecdcbdd0d61ff596c2d09669b0fdb2595e92c8a"
   },
   {
    "kind": "route",
@@ -936,7 +947,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "6330fafddf4f30c439dda69d352018ef0a9831bd516e950d38cfadd884723673"
+   "sha256": "0f1477b50503d679c04613c26b393e0f00656f366a8dad7020963bb453127cd9"
   },
   {
    "kind": "route",
@@ -1032,7 +1043,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "cc1c9baf6c08027801acbd5f5d80658eddfa8557957ff4bfd82d51e487798d2d"
+   "sha256": "a231bd1fc90496c3c044758992ab98ede935b606e5033136fd07bffbd750807a"
   },
   {
    "kind": "route",
@@ -1064,7 +1075,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "e9058acdafff410fd0371af6cd2f2d06363288605a5aa309ab20b9098ecb9dcb"
+   "sha256": "05f0d6c0dd8e3a4ba6f8c2c8793c9483685afebf8b174fdab9f7e87f2b2b9ac1"
   },
   {
    "kind": "route",
@@ -1080,7 +1091,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "cc888696fc0df1e304a680bd118bfc5afe6f3483c3eb2e6884262b4282f0b62b"
+   "sha256": "5a65097764d4dffc37d31c7014ac376d0ec628d03967e76734c530c6b6d1c155"
   },
   {
    "kind": "route",
@@ -1096,7 +1107,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "7382ea863b8aea8556b89d7afb43d71e106650177459cfb6b3dbf5875e2a1a73"
+   "sha256": "c7f7a778bab4d6690acb94a0de6502116332cefb7a508bdb8c670ffc89f422f9"
   },
   {
    "kind": "route",
@@ -1144,7 +1155,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "d7e0cdd68c3bef87dec872fbedc2a0d16b20c95e01f886b5b3851eb5963be3a6"
+   "sha256": "6f4a2b810580cdb78a5d7c87322fde93fca8d302ce4a1c496282c752302650ab"
   },
   {
    "kind": "route",
@@ -1160,7 +1171,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "bb17d86017da577d8a782b3cdb2efd003de4e9edb6d5213543c752603c0784a0"
+   "sha256": "2aa9caa3cf914412b085e2da4c693fae3d94e2b5301e61e61e3eedaa6440e49e"
   },
   {
    "kind": "route",
@@ -1176,7 +1187,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "5dd22485afbf78bfb09ec9666e17fb501f2194b129817c16062a655e76f9d503"
+   "sha256": "8a0e02324b0572d6ab56185a27fc69cb7b2361a86f458ca89ec2716d57927e3a"
   },
   {
    "kind": "route",
@@ -1192,7 +1203,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "0adc3955e6d049d1abfb393b995f0ad0e2b5ed04b027601c570cffa89ab8e06c"
+   "sha256": "fb74b71e6914de1d9e299b376abb336d396933d15514794191d4f3567ce0dd53"
   },
   {
    "kind": "route",
@@ -1432,7 +1443,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "d7e4767e04b3035f7bb4dca38c2aa483a5cd517823bee17efe46ab1218fbf6d1"
+   "sha256": "c818152ba1efa22e53a4ca0624bdf2cd08c53e42cbb5d4f095da485a26c4c93f"
   },
   {
    "kind": "route",
@@ -1448,7 +1459,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "dad040991e0f60ab7275cf3d5685f7f661d0c865b16e3fa2c1f8016220863349"
+   "sha256": "b381920727fbfc96d9ad3b1ea2a30ba1989a1098c3e75d60c42ede3c31875948"
   },
   {
    "kind": "route",
@@ -1464,7 +1475,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "9765a6c64a6f70b82a15301f18b24f3c18f99ae8347de1f804c584e1040a388f"
+   "sha256": "d5701562c49ec7197d12f4b48212b31761ce7a6b5c673fb97efc578286c2c26e"
   },
   {
    "kind": "route",
@@ -1544,7 +1555,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "65defe0e8f7a94ea472c955fdd0eeccb411cd1d09d041cd99c39a32419e6e2e0"
+   "sha256": "6d136ed729eeb4e72fb1fbe1b28dba728417cf5952dcc99da2512d139a76dd56"
   },
   {
    "kind": "route",
@@ -1560,7 +1571,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "df2c8124acaba125e5e17ad79442cf1607376a8070c1e7edd9939360c970e284"
+   "sha256": "ad63f0fd86005e194ac35b1b06b5d3f354979a0ecde5255306e9c78a3d95e9e8"
   },
   {
    "kind": "route",
@@ -1576,7 +1587,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "1d9b8ae3c6b6dc09eba476612222bde878c90d67dba991b98aa3e4f20ef86d45"
+   "sha256": "7b44568119f2a1f899c8d482fb9ace87646e599d73b13f160751a3523bd8f816"
   },
   {
    "kind": "route",
@@ -1592,7 +1603,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "14a7cc0b61c86fa8c6a3535562ad0af4a83766715a1e1ba4bb2db49934e0870e"
+   "sha256": "cf3b06d59a74353fef73535c9e7d4adc3afd5d80956949bd3a7730e1119e5171"
   },
   {
    "kind": "route",
@@ -1608,7 +1619,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "c890bc4ff060ffea1f89eaa31b291b365c778a34b492252cd3c12c441fd0381c"
+   "sha256": "cda715a63b1c809fc655af0f890195abc71ad224b4c219b039ce454e25bf1d18"
   },
   {
    "kind": "route",
@@ -1656,7 +1667,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "6f262330aa49a76a06c8e29fd2d032e1773f97beb86bb3cb9b200f769c7bc974"
+   "sha256": "38516457046d4daca205027fcc9be70e8cd23b414ea5948e388944f653ca953e"
   },
   {
    "kind": "route",
@@ -1672,7 +1683,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "f5732df98db663e414822531d7ae246911fcc853e52fa5b33689dd5ed8bc53ca"
+   "sha256": "3249eb3f10e05fd9dcaf88775a555368e03e57157bb91207ce255ecabf671870"
   },
   {
    "kind": "route",
@@ -1704,7 +1715,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "bc607b475ebbb9ce4d0a19e5f8c5d300f6e845c929af30458b22553bfcf10bc8"
+   "sha256": "587c853cacd559271af8e0eaed458ac3798a59255309e8da536450e5ca5f7359"
   },
   {
    "kind": "route",
@@ -1720,7 +1731,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "87ce1164be61b63b3a7d228cd7bbf3ad437b9840c1212a695e6e70f684f0536f"
+   "sha256": "94135cb8c5ead098fcd79a8c1aafd5a7acaedbafe9c31dfabd49da385b021bf4"
   },
   {
    "kind": "route",
@@ -1736,7 +1747,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "ef5ef8d96135a5da0a7b2e20d8f525bea823e2de4c80e7016c4f7260391c4bf6"
+   "sha256": "d8683f4b9d368b3975310d3a7e8b591eb34ccecd8fbd9b3268b7005a8fbdf29a"
   },
   {
    "kind": "route",
@@ -1784,7 +1795,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "9438fa7f7f21d1976e203a81f12deebce4740388c3191d740f1eb016e6aade26"
+   "sha256": "0bf2d59d06bcf920c3fa4746482d87569bcc2251ef19063ad218041ad885530d"
   },
   {
    "kind": "route",
@@ -1800,7 +1811,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "fda0dbae1c58ce0e45918ac73eb60ed8b0c1d2c30342e95e19193658fa709234"
+   "sha256": "06836670416f007b5ba92574fcffef46453cc28fe5be4221f1b5ccf63740d85e"
   },
   {
    "kind": "route",
@@ -1816,7 +1827,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "67556dfbfeceff2950a35ca08bd7aea23cda134f08819ec163039a73ebedf6ad"
+   "sha256": "36aacd4816100e0321e762ce01cacd702550f6d5f8e69b658f5b088d6379358d"
   },
   {
    "kind": "route",
@@ -1832,7 +1843,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "98af9e56df222c6431c0930568a16e0d71db52174edc1c1795cb2cc9d183e43f"
+   "sha256": "763ce8453147125b5cce9796d29a4650b73117b3cabe7636edcea46beca82349"
   },
   {
    "kind": "route",
@@ -2072,7 +2083,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "3e1629d052bc532fe0048951fff1601717fd3104ec927996f96762f828ed585f"
+   "sha256": "6a49d6ec2d38d273e21425a718c1d414545050427d374085ef9d810309c9b282"
   },
   {
    "kind": "route",
@@ -2088,7 +2099,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "13c0a18b555630bc30e99e5ff861f50bdb6814ed6f16aa382c10a6bb023d9aec"
+   "sha256": "80fe7896c4fa086a6121302445fb4e9c9d8092fad74121bf3c0cdea92da61eb0"
   },
   {
    "kind": "route",
@@ -2104,7 +2115,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "5f672d852f9bf2fb14d79c336c132d3dae746a127a35bbed4d6f86a9725f4b71"
+   "sha256": "a4f64254fc2f79bbec2fd921e6086fdeda7f2d3c293bdc94f5efd5a19ac82f81"
   },
   {
    "kind": "route",
@@ -2184,7 +2195,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "080dc5730244e10fafbde490ebe11cc6f4433678165880e7d71d14d4a5c0cb4e"
+   "sha256": "7a7865f7cd858cef0b6cd0c40de7252bffd0020e0e33823546c5cfe0dc173ecc"
   },
   {
    "kind": "route",
@@ -2200,7 +2211,647 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "4b88c0a5c5b9421bbab864c74bf1795df9ff304994c59056ccc04f3c1a03f7f7"
+   "sha256": "99c517093a9692f876e8dfa2069a542d76bde8b87f1ac1bf7af3454ae0e09d7c"
+  },
+  {
+   "kind": "route",
+   "route": "uvod",
+   "width": 1920,
+   "scheme": "light",
+   "file": "uvod@1920-light.png",
+   "routeTarget": "uvod",
+   "registryStatus": "partial",
+   "heading": "First run",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "c1a8b7db11a5805ca689567ab7daaccaf7db7bc2e84b1f0f74306b84b026758a"
+  },
+  {
+   "kind": "route",
+   "route": "prehled",
+   "width": 1920,
+   "scheme": "light",
+   "file": "prehled@1920-light.png",
+   "routeTarget": "prehled",
+   "registryStatus": "partial",
+   "heading": "Overview",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "3de70569ab84735c22f54a39ccaa8428588746ccbb70b37d9d2a42562e6e93cb"
+  },
+  {
+   "kind": "route",
+   "route": "nabidka",
+   "width": 1920,
+   "scheme": "light",
+   "file": "nabidka@1920-light.png",
+   "routeTarget": "prehled",
+   "registryStatus": "flow",
+   "heading": "Overview",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "2da8d0ac88adc9d87ee34e92c7c83938b9d994f5cafd3f7b460b9c6c4330439c"
+  },
+  {
+   "kind": "route",
+   "route": "zakazky",
+   "width": 1920,
+   "scheme": "light",
+   "file": "zakazky@1920-light.png",
+   "routeTarget": "zakazky",
+   "registryStatus": "partial",
+   "heading": "Jobs",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "7e338c713cd30b0d5fc756f1e247da865d7bcef3e7f28060c5e698d42df95062"
+  },
+  {
+   "kind": "route",
+   "route": "zakazka",
+   "width": 1920,
+   "scheme": "light",
+   "file": "zakazka@1920-light.png",
+   "routeTarget": "zakazky",
+   "registryStatus": "flow",
+   "heading": "Jobs",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "7e338c713cd30b0d5fc756f1e247da865d7bcef3e7f28060c5e698d42df95062"
+  },
+  {
+   "kind": "route",
+   "route": "nova",
+   "width": 1920,
+   "scheme": "light",
+   "file": "nova@1920-light.png",
+   "routeTarget": "nova",
+   "registryStatus": "partial",
+   "heading": "New job",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "bd8deee86ebeed98aa8c839b9a556aa68277100672c8af871696bd4a82412a94"
+  },
+  {
+   "kind": "route",
+   "route": "vyhled",
+   "width": 1920,
+   "scheme": "light",
+   "file": "vyhled@1920-light.png",
+   "routeTarget": "vyhled",
+   "registryStatus": "partial",
+   "heading": "Runway",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "6089b39fba21765fdc1a2b2d3a244902c72350c8a7d2fc97b62b2e47034b26ea"
+  },
+  {
+   "kind": "route",
+   "route": "kasa",
+   "width": 1920,
+   "scheme": "light",
+   "file": "kasa@1920-light.png",
+   "routeTarget": "kasa",
+   "registryStatus": "partial",
+   "heading": "Cash",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "b7860a0172c3f5a0b02cfcad8b0c9a7f6d678da13edc6b18178c9b7cc60dab64"
+  },
+  {
+   "kind": "route",
+   "route": "zapis",
+   "width": 1920,
+   "scheme": "light",
+   "file": "zapis@1920-light.png",
+   "routeTarget": "zapis",
+   "registryStatus": "partial",
+   "heading": "Capture",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "0d98f754ddcfd1cf9f1ba5940303de10a3bb12e2e7a3e8838e31645cb2e38181"
+  },
+  {
+   "kind": "route",
+   "route": "hromadka",
+   "width": 1920,
+   "scheme": "light",
+   "file": "hromadka@1920-light.png",
+   "routeTarget": "hromadka",
+   "registryStatus": "partial",
+   "heading": "Inbox",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "a0e5c53340f4573d1c84079864370f5183a76313d16f6e866c010ebb9e7077fd"
+  },
+  {
+   "kind": "route",
+   "route": "hledani",
+   "width": 1920,
+   "scheme": "light",
+   "file": "hledani@1920-light.png",
+   "routeTarget": "hledani",
+   "registryStatus": "partial",
+   "heading": "Search",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "301a31cca8502988788bb99d043aa89500b334aac09990a71166046cdc382fff"
+  },
+  {
+   "kind": "route",
+   "route": "klienti",
+   "width": 1920,
+   "scheme": "light",
+   "file": "klienti@1920-light.png",
+   "routeTarget": "klienti",
+   "registryStatus": "partial",
+   "heading": "Clients",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "a0c5878c51569636c33d877d50657c596622c62606419b62e10c46299c0244ec"
+  },
+  {
+   "kind": "route",
+   "route": "klient",
+   "width": 1920,
+   "scheme": "light",
+   "file": "klient@1920-light.png",
+   "routeTarget": "klienti",
+   "registryStatus": "flow",
+   "heading": "Clients",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "d8438a8f0d3415a0e0049d4e707462c0c9f9b32f6c2d1b5591a9d82da86457d2"
+  },
+  {
+   "kind": "route",
+   "route": "nabidky",
+   "width": 1920,
+   "scheme": "light",
+   "file": "nabidky@1920-light.png",
+   "routeTarget": "nabidky",
+   "registryStatus": "partial",
+   "heading": "Proposals",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "007c8c9098a6f2dd2b9ac62f24befa87a6253bb93b53421fb5622876c1cf36f8"
+  },
+  {
+   "kind": "route",
+   "route": "sliby",
+   "width": 1920,
+   "scheme": "light",
+   "file": "sliby@1920-light.png",
+   "routeTarget": "sliby",
+   "registryStatus": "partial",
+   "heading": "Promises",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "2088450a18abf7623ac2f35e50f5705ae8ce8794d2a0926cedbe52e01868d494"
+  },
+  {
+   "kind": "route",
+   "route": "terminy",
+   "width": 1920,
+   "scheme": "light",
+   "file": "terminy@1920-light.png",
+   "routeTarget": "terminy",
+   "registryStatus": "partial",
+   "heading": "Deadlines",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "7bf5477262458d739a57f450a606ceb7003cdacaa8cb269596cc41ce4d5b7e93"
+  },
+  {
+   "kind": "route",
+   "route": "kalendar",
+   "width": 1920,
+   "scheme": "light",
+   "file": "kalendar@1920-light.png",
+   "routeTarget": "kalendar",
+   "registryStatus": "partial",
+   "heading": "Calendar",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "5e3c154ce345590dcb266cd3d7470d1edede3250c2db25bae85d2e50f35cf847"
+  },
+  {
+   "kind": "route",
+   "route": "seo",
+   "width": 1920,
+   "scheme": "light",
+   "file": "seo@1920-light.png",
+   "routeTarget": "seo",
+   "registryStatus": "partial",
+   "heading": "SEO",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "136bef28d3c68e0040bd486bbe7e6d22086d2d3f03aaf5d6b81e37843a7a482d"
+  },
+  {
+   "kind": "route",
+   "route": "radar",
+   "width": 1920,
+   "scheme": "light",
+   "file": "radar@1920-light.png",
+   "routeTarget": "radar",
+   "registryStatus": "partial",
+   "heading": "Radar",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "3f54691e23afb1a0c9ed7194ae56aa1e52d5da37c54136311af8412c6fed0706"
+  },
+  {
+   "kind": "route",
+   "route": "outreach",
+   "width": 1920,
+   "scheme": "light",
+   "file": "outreach@1920-light.png",
+   "routeTarget": "outreach",
+   "registryStatus": "partial",
+   "heading": "Outreach",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "38cc74c82ee78dbae9bbfc01b7b17df1718efbc6c59faf394cf2a6c0429e8e8a"
+  },
+  {
+   "kind": "route",
+   "route": "automation-leads",
+   "width": 1920,
+   "scheme": "light",
+   "file": "automation-leads@1920-light.png",
+   "routeTarget": "automation-leads",
+   "registryStatus": "partial",
+   "heading": "Leads",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "0a84438eae5efe145615374732990665afb501840b91ed073862428e378708a7"
+  },
+  {
+   "kind": "route",
+   "route": "automation-sends",
+   "width": 1920,
+   "scheme": "light",
+   "file": "automation-sends@1920-light.png",
+   "routeTarget": "automation-sends",
+   "registryStatus": "partial",
+   "heading": "Sends",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "49690f2df7a5bbc43b4f5999ab46e9c7edce41b2def77e93a06f552f7c68f999"
+  },
+  {
+   "kind": "route",
+   "route": "automation-accounts",
+   "width": 1920,
+   "scheme": "light",
+   "file": "automation-accounts@1920-light.png",
+   "routeTarget": "automation-accounts",
+   "registryStatus": "partial",
+   "heading": "Accounts",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "24f7e0cb3c4c6c10c0c45c7f0d355b4aa6d69771b64f2daab3ca7bd5f4057299"
+  },
+  {
+   "kind": "route",
+   "route": "automation-replies",
+   "width": 1920,
+   "scheme": "light",
+   "file": "automation-replies@1920-light.png",
+   "routeTarget": "automation-replies",
+   "registryStatus": "partial",
+   "heading": "Replies",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "8b9d57a4a4e550d9749be370f81f097b325d30b61881c507a94dc575fd6c770c"
+  },
+  {
+   "kind": "route",
+   "route": "automation",
+   "width": 1920,
+   "scheme": "light",
+   "file": "automation@1920-light.png",
+   "routeTarget": "automation",
+   "registryStatus": "partial",
+   "heading": "Automations",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "385154878ff7020b387bcc4838501cf198b0d11b2a874e31fc6f6240995d124d"
+  },
+  {
+   "kind": "route",
+   "route": "board",
+   "width": 1920,
+   "scheme": "light",
+   "file": "board@1920-light.png",
+   "routeTarget": "board",
+   "registryStatus": "partial",
+   "heading": "Board",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "e28adf1fd5735f7ef842ff1caf7505d9aec32a4b625d83c3e2ca726479ebaf52"
+  },
+  {
+   "kind": "route",
+   "route": "report",
+   "width": 1920,
+   "scheme": "light",
+   "file": "report@1920-light.png",
+   "routeTarget": "report",
+   "registryStatus": "partial",
+   "heading": "Reports",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "a37e60760c7f54aa3150eb75f4063b978b382db32bd7e835817187b4c6482e1c"
+  },
+  {
+   "kind": "route",
+   "route": "ukony",
+   "width": 1920,
+   "scheme": "light",
+   "file": "ukony@1920-light.png",
+   "routeTarget": "ukony",
+   "registryStatus": "partial",
+   "heading": "Actions",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "a8a4f294196e26f8a8e3c25bcf6e3f0c0157f02dbeedc379d7511382d9449445"
+  },
+  {
+   "kind": "route",
+   "route": "github",
+   "width": 1920,
+   "scheme": "light",
+   "file": "github@1920-light.png",
+   "routeTarget": "github",
+   "registryStatus": "partial",
+   "heading": "GitHub",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "0a18f8389adf268dfcec9d7cf47f833abfb2d0a9a32c07d1a288409d9c60d480"
+  },
+  {
+   "kind": "route",
+   "route": "pripojeni",
+   "width": 1920,
+   "scheme": "light",
+   "file": "pripojeni@1920-light.png",
+   "routeTarget": "pripojeni",
+   "registryStatus": "partial",
+   "heading": "Connections",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "d3c202fb16968d7a3b58ec2bf46a1a8d4e9dd6eccc39586bbe7511ccce234111"
+  },
+  {
+   "kind": "route",
+   "route": "prihlaseni",
+   "width": 1920,
+   "scheme": "light",
+   "file": "prihlaseni@1920-light.png",
+   "routeTarget": "prihlaseni",
+   "registryStatus": "partial",
+   "heading": "Papayai account",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "44fa19afc7370b6551d1be403a80d9e354086fdb513bd938423ff36f8621ebca"
+  },
+  {
+   "kind": "route",
+   "route": "data",
+   "width": 1920,
+   "scheme": "light",
+   "file": "data@1920-light.png",
+   "routeTarget": "data",
+   "registryStatus": "partial",
+   "heading": "Data and backup",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "d111609aa7bb07b421176e34b47db7764886e90cb5212c0fbefe8ed7805eba16"
+  },
+  {
+   "kind": "route",
+   "route": "nastaveni",
+   "width": 1920,
+   "scheme": "light",
+   "file": "nastaveni@1920-light.png",
+   "routeTarget": "nastaveni",
+   "registryStatus": "partial",
+   "heading": "Settings",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "05a59b678b1e8946e843b140efa37e4fd8a091fc8d5f8cedcec066d0c090bc65"
+  },
+  {
+   "kind": "route",
+   "route": "soukromi",
+   "width": 1920,
+   "scheme": "light",
+   "file": "soukromi@1920-light.png",
+   "routeTarget": "soukromi",
+   "registryStatus": "partial",
+   "heading": "Privacy policy",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "a65be26cd906886b02b0fb5a11ecc89ead38e642c41137fc5b0d4c3ea11119e5"
+  },
+  {
+   "kind": "route",
+   "route": "cashflow",
+   "width": 1920,
+   "scheme": "light",
+   "file": "cashflow@1920-light.png",
+   "routeTarget": "cashflow",
+   "registryStatus": "partial",
+   "heading": "Cashflow",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "03baf7ee9bd23bdfab2764bc621a4cae2a4279660d139709d5c68ea61afb9556"
+  },
+  {
+   "kind": "route",
+   "route": "pipeline",
+   "width": 1920,
+   "scheme": "light",
+   "file": "pipeline@1920-light.png",
+   "routeTarget": "pipeline",
+   "registryStatus": "partial",
+   "heading": "Pipeline",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "a45b81e8276996e44ea4714d895f40373f9128d85a9c80abe1910d35b27789c5"
+  },
+  {
+   "kind": "route",
+   "route": "klient-plus",
+   "width": 1920,
+   "scheme": "light",
+   "file": "klient-plus@1920-light.png",
+   "routeTarget": "klienti",
+   "registryStatus": "flow",
+   "heading": "Clients",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "a0c5878c51569636c33d877d50657c596622c62606419b62e10c46299c0244ec"
+  },
+  {
+   "kind": "route",
+   "route": "provoz",
+   "width": 1920,
+   "scheme": "light",
+   "file": "provoz@1920-light.png",
+   "routeTarget": "provoz",
+   "registryStatus": "partial",
+   "heading": "Operations",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "c801332862f533b95113d553be50bb02d332752aa20307f6f626623a7cc5e295"
+  },
+  {
+   "kind": "route",
+   "route": "dokumenty",
+   "width": 1920,
+   "scheme": "light",
+   "file": "dokumenty@1920-light.png",
+   "routeTarget": "dokumenty",
+   "registryStatus": "partial",
+   "heading": "Documents",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "e9fe24ade4dd681a98a3b9b743f2b108a319eeee96a4e9279e81df0f1ff55e02"
+  },
+  {
+   "kind": "route",
+   "route": "ridic",
+   "width": 1920,
+   "scheme": "light",
+   "file": "ridic@1920-light.png",
+   "routeTarget": "ridic",
+   "registryStatus": "partial",
+   "heading": "Driver overview",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "48b5139e1cb96b1bd75606fc18361c7c804bd854fc1e21f9eb79ac10017b04bd"
   },
   {
    "kind": "route",
@@ -2216,7 +2867,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "01b61be51b515e06f17d9a4c6d4ad0b14ee996110887297912b9964f667cb885"
+   "sha256": "edae4af520b8e98dc61289138427fc6b5eb0f99639f7bdf8e547ead849d0b68b"
   },
   {
    "kind": "route",
@@ -2232,7 +2883,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "6ff078ac35935959b7ef30ab3ce9526838a91366e0727eff4e8006568ebc3d88"
+   "sha256": "88ba9304b3da7bce426938e3a8113c0ca32d7844c3be839a1a97351c635dd54a"
   },
   {
    "kind": "route",
@@ -2312,7 +2963,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "9a932995fb32320f984e1caba9b57cd254acf3ac3f1ff2b4de9cb2db80eec3b7"
+   "sha256": "5cf4a7fb3706fb58846bbe7b83ec6d7f587d7e7cc0832eede107064746c4a63f"
   },
   {
    "kind": "route",
@@ -2344,7 +2995,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "6792008613d994eafdc121578af91ce848b910244373e4601ace7cc44f8e9b1f"
+   "sha256": "23ed31fc90c48ed1ee69f06ff82e5a68c43d184c85399f434014781715a6ce1f"
   },
   {
    "kind": "route",
@@ -2360,7 +3011,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "923b94af8b294fa4235fd2e32b465aa08adee5082fb4f1aeb6ef70843e7d1dbe"
+   "sha256": "6b59bf55f6f17800a0a830ae5547f9861963c252572d249eeb7fcb1b53a13f08"
   },
   {
    "kind": "route",
@@ -2376,7 +3027,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "d75548021dee24e7e318ca60614543a5cee21d60d2ce73b77e5dcf54c755f2d4"
+   "sha256": "24bea9777440b90b774e88ef6386eedbb2ba2cc87abea832dcf1ddf19305dbbc"
   },
   {
    "kind": "route",
@@ -2424,7 +3075,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "f98d17af65fd2f85ea5b66cce27ddc074db855bcd13afa98f69466df2be82b24"
+   "sha256": "0b9a3f0b9191fd1ab5082e2d4c12109ee09b5d2a7189a069db2c4be6b27cc3a4"
   },
   {
    "kind": "route",
@@ -2440,7 +3091,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "86cb3aca39069b5e96d9963c25cc7b655f03e69053feba1ae34011e492bb9e08"
+   "sha256": "1cd309df199f746115fd95a081dafb9b6949befd4356a4deec3c3d011ff63ca0"
   },
   {
    "kind": "route",
@@ -2456,7 +3107,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "e466305938accb51c128351803f45e638fb0a8e4779e2c3a2610719b62c5edd1"
+   "sha256": "32b4058604d2d9cd55ebe217fa05f7045be9947eec24b51f7d19c3cf5a211c9d"
   },
   {
    "kind": "route",
@@ -2472,7 +3123,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "8168ec38e505c01394d7340568e3e4dc506c87d6482429dcb51250593c2e4d50"
+   "sha256": "89c0617e8c3bc759fcf53ea393d82e24ed9af79d71f25140227e236375703186"
   },
   {
    "kind": "route",
@@ -2712,7 +3363,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "18f147a124389b8155c06f58e809e7486cf49286c00afd89577a6c9ba67c7f57"
+   "sha256": "a416078f7eaab64be74705b31bc7982740bee37b3cd102ce11c07e42a4d63356"
   },
   {
    "kind": "route",
@@ -2728,7 +3379,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "4f29d2225eb6820f33b74e05fabc4c80a50eb0e201be588e215944ec8ab605e5"
+   "sha256": "b6412c17434685326da41a7a1325c48b5a8c31d6b8c4a9755350eff8100a44a1"
   },
   {
    "kind": "route",
@@ -2744,7 +3395,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "5d5355a3f48d4d939416348853d274a63e95dbad8148ce02679d8b12253ca9cc"
+   "sha256": "5e7d3c529ddb001d79aecde118c19eb387193bfa87d0c876f66c8b663ae3530a"
   },
   {
    "kind": "route",
@@ -2824,7 +3475,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "8eb7859a5062e77f5beb2bd1f2aaf7084b901cbb704b19d64600498797d26c56"
+   "sha256": "a4941d17195dd05ca6372fbfc296710595d84a9cacedd2896d10e9f40f12c7a2"
   },
   {
    "kind": "route",
@@ -2840,7 +3491,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "ea40a85f89fc5ad6277d46ad303fe3139980dfc110ab95bef56296d06ddf086e"
+   "sha256": "6dbe69cfb9958637e91d1ae9056a1014f17331879a33960d67fb13bab0586588"
   },
   {
    "kind": "route",
@@ -2856,7 +3507,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "ccc68e8c7663bf1c6eb3c36d5c40d59823d8f508be8a138c4721f19edca15e61"
+   "sha256": "5f5f6b4ccb8d6da9ef99840680b5797329f13add4202487e498b8abe7998985b"
   },
   {
    "kind": "route",
@@ -2952,7 +3603,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "c7da528517c163d650377c96a4834735953b7f82222889c99b258fa500fe8cff"
+   "sha256": "0a5a113eca4a002bc2e50c64e399b0ff03018f08d1728d3be7a8ca99b71d88db"
   },
   {
    "kind": "route",
@@ -2984,7 +3635,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "2734994ed4dc2f0be1975e7aa7807ee795139de73170fde2ce476d8f1ed56ada"
+   "sha256": "0b2b9823b79ef37e54d3fd7fa543d61e1aff4baad60d752245ca1284f4546a7b"
   },
   {
    "kind": "route",
@@ -3000,7 +3651,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "481cd58fd35cd944d1f09e3e816f0ac45ad3a3cca95dd15d9b077d376193e788"
+   "sha256": "c9212b071fdd6689b7ef5e5e696f5dcf9e3715a4a5b309a5dde59531547afccf"
   },
   {
    "kind": "route",
@@ -3016,7 +3667,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "990113262bef7bb74ede066389b91149a5865e8c44f9c7a69051067320dc9dc2"
+   "sha256": "3d22b2b7d887393b1b241e0f8a5ff613b2cd7f26e0ee9b4428504825fe8298f0"
   },
   {
    "kind": "route",
@@ -3064,7 +3715,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "aa15ba652409d6f604e851103bb0a82cbd704d02432bce552c25e75a93d44400"
+   "sha256": "4c5b4197c5bf3d7d9ac26500049b47bfefc71b8fbf4086ce47ca16b5e45f3618"
   },
   {
    "kind": "route",
@@ -3080,7 +3731,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "a240d1667b9b45625dd87d67bb3ae4f9872f5fe671b51c7f1d8797aabcab4377"
+   "sha256": "50f4412fa84622e1f7d12d7f9c7cb253a539dc65686ae3af0841cd9c9dd0d7c4"
   },
   {
    "kind": "route",
@@ -3096,7 +3747,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "0bab9373e7400acd7f1d9056294a35fa8752aa44c1bbaada20929ccbc8671c62"
+   "sha256": "d1a36f8a4ce2c2d453b89eca44b8bd22034aa995b65b146d4f04fc697e17e860"
   },
   {
    "kind": "route",
@@ -3112,7 +3763,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "6ef5e51f206318e866db48272b36f08e47352f12280ce8c6d6708cb43e168269"
+   "sha256": "a91efb70327aa9dcd280686b42fc73b811cdc21aa3abb8e7d2901e913e1a00cd"
   },
   {
    "kind": "route",
@@ -3352,7 +4003,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "f282117d09110c5ed5c311af6aff04d404f10f93ca052f3d96930fe73da93887"
+   "sha256": "ca625770e337d6a9ad88dff98f300c0762490a1a56ad29d9676a4fbe31a7afb5"
   },
   {
    "kind": "route",
@@ -3368,7 +4019,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "b46e4ea5a30f87580e7a048c9f8f72339e7fc50428b0c94e68dac1be0046972e"
+   "sha256": "ea47fb20b913e6d47a8aafb621a82b110f4ff4c272e01c6331e6129d478adc75"
   },
   {
    "kind": "route",
@@ -3384,7 +4035,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "55727233816bac1e067b48f060c268b8e51ad3b9e15bae9647078574998d07c7"
+   "sha256": "21158468d7ad9407f4c5c88ed41421493441aedcee4d345d61ea5e200bc9e7c4"
   },
   {
    "kind": "route",
@@ -3464,7 +4115,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "cd5fb8378483361545a40fbbbbf20bf2d3bc6f87d217921ca2f3f0547d998a10"
+   "sha256": "0e287de4f37278a051ee91876cdb65f141da134c5c6d39d0a0c05b769f5c7ae0"
   },
   {
    "kind": "route",
@@ -3480,7 +4131,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "fd9dd017e96071a420ef0d8bbad5e8c5a382f68e9c25ec4b1e1698617ba88d5a"
+   "sha256": "29cbed0a1410429a32b0debef0954e35f34755ccaf2b5352be28309302194196"
   },
   {
    "kind": "route",
@@ -3496,7 +4147,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "9c74675c272112ac29e49c342e6c47e850926c2da725a2a913e0aa29977de094"
+   "sha256": "49630e0af1f2f18c76fe3366a7a794be4cee6bc16b95fd2b5eeba5c365f4937e"
   },
   {
    "kind": "route",
@@ -3592,7 +4243,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "11aaeb18cb8d15177c4badbeaf7603b1ef633da5bea6800f82a9560869bbcc70"
+   "sha256": "3b437b6f5b441caf06b2c972f434d63d355bd6dfadb887b8cd38508f816e0913"
   },
   {
    "kind": "route",
@@ -3624,7 +4275,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "657d06b3f3cabc4951051d48060f54d51b2c543c65dda8de1946eb0c38a68e1f"
+   "sha256": "62eeaaaf5740b53ce890871c6eacec5a90cb324d24dac7a0379c24b716a5bb1a"
   },
   {
    "kind": "route",
@@ -3640,7 +4291,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "9690bb4176a4d730ee002a4894224acda37d85e75354020271a714f894559ca1"
+   "sha256": "72b7adf9331b590b5e5502233f599985f889ef411a07c22dde3b028cbefe48ab"
   },
   {
    "kind": "route",
@@ -3656,7 +4307,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "e60f4fc5aee8ba76956175c6bbbb774c4e8200a522f017a2a958d6fc80f5435a"
+   "sha256": "519a1f77dde09fcc8138391a08074d7fa496fb291eb4c48930e7b0ab70e34e54"
   },
   {
    "kind": "route",
@@ -3704,7 +4355,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "f3c514fae1109a9a46f8592ea47a5011985db9de1dde7e148d12b9443281d5e5"
+   "sha256": "15244ad320b33c96cda290b2f54a16f256c0217c6b39932202960e5415fb9b63"
   },
   {
    "kind": "route",
@@ -3720,7 +4371,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "8f3efbda20b806ea19218ff505571b26e1acc09d9750a5f43c2fbbf7af0c2e92"
+   "sha256": "73c948cb095060b55343eb7ed2aa5717fab211bcdf11e73a4b0f5209295fefae"
   },
   {
    "kind": "route",
@@ -3736,7 +4387,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "ec0539bde69858892d82656533d8f175a89e4e45c04b1938ad2d1939264fc6ef"
+   "sha256": "bf75e6b981ae7260967c5be916f2bef75859f5a3a6935bbb2e9d6a790cf55a5c"
   },
   {
    "kind": "route",
@@ -3752,7 +4403,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "ca3a48a5d5c0b9779579ffb68c5b323c93eb454148c19b1351141bd79ec354cc"
+   "sha256": "f836d72b1a3f44941be742cfb073e85b1947b7f9bfe4c47ead6b52d3b7c64793"
   },
   {
    "kind": "route",
@@ -3992,7 +4643,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "f9a7f32ef7126735f569fd6d36a49f7e247de85aad79e046d95a38bfdd7cc81a"
+   "sha256": "0140defa740e31bddc4a73a8db10a54afc7dc745e9a321382eb1bda59a3793d3"
   },
   {
    "kind": "route",
@@ -4008,7 +4659,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "05ed96cf7b8fcb7359ae51b9af47dca35743ec9e02f84232b806d2ed4a62421e"
+   "sha256": "4ed6445288820cd7065e4e0ac3b70c29f277c0fbca20ca2c7aa6469a5916a708"
   },
   {
    "kind": "route",
@@ -4024,7 +4675,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "427e6b681bd8a564daf547b607f6e192195a6d04ac68acd73a3ed648850e9a49"
+   "sha256": "401240bb966f64ba53465ff6b53bd364fa2087a302a463daea835d42373aa500"
   },
   {
    "kind": "route",
@@ -4104,7 +4755,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "91f2647f9ec2ede0910f51132c0a80e1f216bdf91a36ef589d2d7e8d03d92711"
+   "sha256": "bbf187e8e9cc9d90e1e71c557b9156a784e9eca4ba06a3f15e7875436bd77a3a"
   },
   {
    "kind": "route",
@@ -4120,7 +4771,647 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "b5c17db00e9338920fa630b626d0e773f2e784719384e5cc57b414246277209b"
+   "sha256": "03f0d28aa3740b50e012f2f9e610bc843cc797f159c52dd69e4489b9fe39b8a7"
+  },
+  {
+   "kind": "route",
+   "route": "uvod",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "uvod@1920-dark.png",
+   "routeTarget": "uvod",
+   "registryStatus": "partial",
+   "heading": "First run",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "be292561235c29a6fd2624f67113c558f221a3fdb20df6a52488009fe2666573"
+  },
+  {
+   "kind": "route",
+   "route": "prehled",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "prehled@1920-dark.png",
+   "routeTarget": "prehled",
+   "registryStatus": "partial",
+   "heading": "Overview",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "fee82164a51f3b5c06cb6204a3f775296ba52cd0ea0d2a2a5182842aae9fdbd6"
+  },
+  {
+   "kind": "route",
+   "route": "nabidka",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "nabidka@1920-dark.png",
+   "routeTarget": "prehled",
+   "registryStatus": "flow",
+   "heading": "Overview",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "e8d43f71913813f3909a53127abba47f031eb7a2b16f8e5d0fbc5859b3e1499d"
+  },
+  {
+   "kind": "route",
+   "route": "zakazky",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "zakazky@1920-dark.png",
+   "routeTarget": "zakazky",
+   "registryStatus": "partial",
+   "heading": "Jobs",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "ac39a61dcc3d184951a4e4e7decd9573cde26ca9eed78aea14f138ac030fddfb"
+  },
+  {
+   "kind": "route",
+   "route": "zakazka",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "zakazka@1920-dark.png",
+   "routeTarget": "zakazky",
+   "registryStatus": "flow",
+   "heading": "Jobs",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "ac39a61dcc3d184951a4e4e7decd9573cde26ca9eed78aea14f138ac030fddfb"
+  },
+  {
+   "kind": "route",
+   "route": "nova",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "nova@1920-dark.png",
+   "routeTarget": "nova",
+   "registryStatus": "partial",
+   "heading": "New job",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "c87b4bb0d8099dadf037fcd3dd9ab9ca92d9c7367a1593b44b9507b80125ceab"
+  },
+  {
+   "kind": "route",
+   "route": "vyhled",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "vyhled@1920-dark.png",
+   "routeTarget": "vyhled",
+   "registryStatus": "partial",
+   "heading": "Runway",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "836eeb1fa75c2c26260089265d9c0bb5255360383aaec389eec9c87643575a13"
+  },
+  {
+   "kind": "route",
+   "route": "kasa",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "kasa@1920-dark.png",
+   "routeTarget": "kasa",
+   "registryStatus": "partial",
+   "heading": "Cash",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "7fbaae06ccdb8e0c041454198644563dbc4c2eb2b66910352cc92bb090c24381"
+  },
+  {
+   "kind": "route",
+   "route": "zapis",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "zapis@1920-dark.png",
+   "routeTarget": "zapis",
+   "registryStatus": "partial",
+   "heading": "Capture",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "83ce78ec1f7ef0388749834f6b7f44b1c4bab59fce4d017580fd6aaae3330a7b"
+  },
+  {
+   "kind": "route",
+   "route": "hromadka",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "hromadka@1920-dark.png",
+   "routeTarget": "hromadka",
+   "registryStatus": "partial",
+   "heading": "Inbox",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "1e59454f711b5351386179d27f2c44906530af8e2bb00cc49b4d432c4ea179c8"
+  },
+  {
+   "kind": "route",
+   "route": "hledani",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "hledani@1920-dark.png",
+   "routeTarget": "hledani",
+   "registryStatus": "partial",
+   "heading": "Search",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "190d56f62ec4eac8fd6daafadb9ed89d11f8ca3e2c2748e88c10365277c4b064"
+  },
+  {
+   "kind": "route",
+   "route": "klienti",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "klienti@1920-dark.png",
+   "routeTarget": "klienti",
+   "registryStatus": "partial",
+   "heading": "Clients",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "9ade6737739d4324b55442d16df1cbd5b9b85db7157ffa6f064469afecf2ae19"
+  },
+  {
+   "kind": "route",
+   "route": "klient",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "klient@1920-dark.png",
+   "routeTarget": "klienti",
+   "registryStatus": "flow",
+   "heading": "Clients",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "acc7793b820de01543838f29bd7ea503f19688ba34ba39b3e3bc96b9680b0ea4"
+  },
+  {
+   "kind": "route",
+   "route": "nabidky",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "nabidky@1920-dark.png",
+   "routeTarget": "nabidky",
+   "registryStatus": "partial",
+   "heading": "Proposals",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "613bd56653627359a1c9870cf552378319b963cbe56451f37376bce6f3514593"
+  },
+  {
+   "kind": "route",
+   "route": "sliby",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "sliby@1920-dark.png",
+   "routeTarget": "sliby",
+   "registryStatus": "partial",
+   "heading": "Promises",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "7003c714a45ffb75e6e5e4d83ff4c641ff4b6d6549a3036a9ee95488ec128d72"
+  },
+  {
+   "kind": "route",
+   "route": "terminy",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "terminy@1920-dark.png",
+   "routeTarget": "terminy",
+   "registryStatus": "partial",
+   "heading": "Deadlines",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "2c95ce18879f523f8810da2a4b9c3010fbfc1d47a549974f08053fcfee406f1a"
+  },
+  {
+   "kind": "route",
+   "route": "kalendar",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "kalendar@1920-dark.png",
+   "routeTarget": "kalendar",
+   "registryStatus": "partial",
+   "heading": "Calendar",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "ba357333c751d28b9e9d73d8e4e136b3f7cb695adaccee0fb58420f0c31a0e0f"
+  },
+  {
+   "kind": "route",
+   "route": "seo",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "seo@1920-dark.png",
+   "routeTarget": "seo",
+   "registryStatus": "partial",
+   "heading": "SEO",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "3dc3f3d956d9a433957bc300033fb6f7777acbfa42fc51846da00f5095de1d8c"
+  },
+  {
+   "kind": "route",
+   "route": "radar",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "radar@1920-dark.png",
+   "routeTarget": "radar",
+   "registryStatus": "partial",
+   "heading": "Radar",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "411db514266d38e32d811a664c7e46a31c0dc7ffaac7b41d978f575ad6ea4523"
+  },
+  {
+   "kind": "route",
+   "route": "outreach",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "outreach@1920-dark.png",
+   "routeTarget": "outreach",
+   "registryStatus": "partial",
+   "heading": "Outreach",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "d6907d5c78658e5880bb2880085c3d1e3b7a58a2a5e5a50c0650efb0e49f972f"
+  },
+  {
+   "kind": "route",
+   "route": "automation-leads",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "automation-leads@1920-dark.png",
+   "routeTarget": "automation-leads",
+   "registryStatus": "partial",
+   "heading": "Leads",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "b8752819cd1be630493e7e3c1ad4c172aa067d18176cce8cc3c8d43ba9d2bc45"
+  },
+  {
+   "kind": "route",
+   "route": "automation-sends",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "automation-sends@1920-dark.png",
+   "routeTarget": "automation-sends",
+   "registryStatus": "partial",
+   "heading": "Sends",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "728e2ed70b92c66738eb38011466e7023b2c0e209ecd2d76ff08ac6e9ceb15d0"
+  },
+  {
+   "kind": "route",
+   "route": "automation-accounts",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "automation-accounts@1920-dark.png",
+   "routeTarget": "automation-accounts",
+   "registryStatus": "partial",
+   "heading": "Accounts",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "83282eb234e59ad0859ea07e2e1e61492d2b4d302e42e2d472de0e6fed164837"
+  },
+  {
+   "kind": "route",
+   "route": "automation-replies",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "automation-replies@1920-dark.png",
+   "routeTarget": "automation-replies",
+   "registryStatus": "partial",
+   "heading": "Replies",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "984fc819ae83c58eadfc39ab854c891f7a90d3956fdbd0e97bdb80841b811361"
+  },
+  {
+   "kind": "route",
+   "route": "automation",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "automation@1920-dark.png",
+   "routeTarget": "automation",
+   "registryStatus": "partial",
+   "heading": "Automations",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "d0765fd4ae94d3ac17c96695713a3611cfd641b4531451eff178a7de7f7b0424"
+  },
+  {
+   "kind": "route",
+   "route": "board",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "board@1920-dark.png",
+   "routeTarget": "board",
+   "registryStatus": "partial",
+   "heading": "Board",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "9c805789bb68299ef4e39c8bda93ef09e37c6ac45b36c42802780c4178d233eb"
+  },
+  {
+   "kind": "route",
+   "route": "report",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "report@1920-dark.png",
+   "routeTarget": "report",
+   "registryStatus": "partial",
+   "heading": "Reports",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "a824d5aeab6a01c442a300718a23b9247fc10964f63130867511f31dc8c1fa95"
+  },
+  {
+   "kind": "route",
+   "route": "ukony",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "ukony@1920-dark.png",
+   "routeTarget": "ukony",
+   "registryStatus": "partial",
+   "heading": "Actions",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "1133cc7f322eebb84f7073d18eaed2720aa9c47ba509b24f2ee6b319d443681c"
+  },
+  {
+   "kind": "route",
+   "route": "github",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "github@1920-dark.png",
+   "routeTarget": "github",
+   "registryStatus": "partial",
+   "heading": "GitHub",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "b73ccba34480d940964a3816bd4464ed1ecef74cd2c3d9f745ef1371f647ef68"
+  },
+  {
+   "kind": "route",
+   "route": "pripojeni",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "pripojeni@1920-dark.png",
+   "routeTarget": "pripojeni",
+   "registryStatus": "partial",
+   "heading": "Connections",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "008bc575c7b2c22ba1a9b8ee46e16cf018f9f3eadda88dab462fbf3bd09997d4"
+  },
+  {
+   "kind": "route",
+   "route": "prihlaseni",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "prihlaseni@1920-dark.png",
+   "routeTarget": "prihlaseni",
+   "registryStatus": "partial",
+   "heading": "Papayai account",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "689169f78b45fefcbe89afc0a8ead0c14560b378c3e88482cc13ec65ee7662ff"
+  },
+  {
+   "kind": "route",
+   "route": "data",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "data@1920-dark.png",
+   "routeTarget": "data",
+   "registryStatus": "partial",
+   "heading": "Data and backup",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "ae7c6e74161f184560482a1d3c0589e77c7392773a632b539dad4f6c4200fc64"
+  },
+  {
+   "kind": "route",
+   "route": "nastaveni",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "nastaveni@1920-dark.png",
+   "routeTarget": "nastaveni",
+   "registryStatus": "partial",
+   "heading": "Settings",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "aaba87689ef9feccae457565467fa482c5b8d3ed566c9aa9e931b4778303c04f"
+  },
+  {
+   "kind": "route",
+   "route": "soukromi",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "soukromi@1920-dark.png",
+   "routeTarget": "soukromi",
+   "registryStatus": "partial",
+   "heading": "Privacy policy",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "1423026461fde2228d7de8e40e14e7269ba853fb62579709453ece15821acefe"
+  },
+  {
+   "kind": "route",
+   "route": "cashflow",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "cashflow@1920-dark.png",
+   "routeTarget": "cashflow",
+   "registryStatus": "partial",
+   "heading": "Cashflow",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "219da30a071dfd256566208b2d1f1791ee139bafa7e3248cdb8a062cce5efa19"
+  },
+  {
+   "kind": "route",
+   "route": "pipeline",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "pipeline@1920-dark.png",
+   "routeTarget": "pipeline",
+   "registryStatus": "partial",
+   "heading": "Pipeline",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "fa4a115d24bdc46f010deb1c4f5a6d3d66a6b74e2e23b7a99a896e109bfc7b17"
+  },
+  {
+   "kind": "route",
+   "route": "klient-plus",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "klient-plus@1920-dark.png",
+   "routeTarget": "klienti",
+   "registryStatus": "flow",
+   "heading": "Clients",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "9ade6737739d4324b55442d16df1cbd5b9b85db7157ffa6f064469afecf2ae19"
+  },
+  {
+   "kind": "route",
+   "route": "provoz",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "provoz@1920-dark.png",
+   "routeTarget": "provoz",
+   "registryStatus": "partial",
+   "heading": "Operations",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "87f0f7533a291de9da6bc9bf5b8279a2b982191bd9f0a0f413ac1b99405fd7ba"
+  },
+  {
+   "kind": "route",
+   "route": "dokumenty",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "dokumenty@1920-dark.png",
+   "routeTarget": "dokumenty",
+   "registryStatus": "partial",
+   "heading": "Documents",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "9e706be21d955a7ce593309929a4eec3ea209e3a51e8596d2c799e73070edcc9"
+  },
+  {
+   "kind": "route",
+   "route": "ridic",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "ridic@1920-dark.png",
+   "routeTarget": "ridic",
+   "registryStatus": "partial",
+   "heading": "Driver overview",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "fdb06b25432b8f5c444963433fbd3d36407b9438037e4addcf47b24bc352a1ce"
   },
   {
    "kind": "surface",
@@ -4154,7 +5445,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "95a7a24a960b01d7ac031d4d663dd7ef4b7bab176d237e365af315acb6da0a21"
+   "sha256": "34201c6ab46108ff002315c32c9dea0290dac2634eb1efc87258dbc854fa5e10"
   },
   {
    "kind": "surface",
@@ -4171,7 +5462,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "6d65aa22243125a666fe0531e0364c8ebe4c60ce82d6f8e8a4f070cda7b19458"
+   "sha256": "b8b737c36214bd6c8242a4f62e6e62c0c228a0750668bc6e3fb4fb48eb7b58da"
   },
   {
    "kind": "surface",
@@ -4205,7 +5496,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "8f89042c55b5e381e2965a01d6259ecdf28454c243d8c177286d929e98d6d5e4"
+   "sha256": "d3b0623406267dc964d1a3be8bc863ed42fd73e32a28c9c36eb4ef6a57fac0fe"
   },
   {
    "kind": "surface",
@@ -4222,7 +5513,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "6e7a73e999d3ec027d4ebcbfc33d695d3cf3cf7f7656c7f377318ca78ea99e19"
+   "sha256": "dd7ac829aed2062f578d8a3627405d3805b41f47fe8ed8ea89dfbc14ed72e038"
   },
   {
    "kind": "surface",
@@ -4239,7 +5530,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "7cc719d9a2c67efcda59f9723b1af329286bf5d8276e68561bc96b4bc099893e"
+   "sha256": "66a8ff93375fcf1d94d5949dad85d4459dc9fb3bfe45aaa4f97fb6f5af68a1b9"
   },
   {
    "kind": "surface",
@@ -4256,7 +5547,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "6988f0e985e819f8b3040f7a0205e446f8dba43c8df103114e385ab437c320b1"
+   "sha256": "8c17031936faa176f8adef2c564de2772af46a21a0ecff22b9927a8d39879adc"
   },
   {
    "kind": "surface",
@@ -4273,7 +5564,58 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "9f17f7e4fc73f69378bf6e122ae85d5bb0d3f6588c725e33ba9313ef26554295"
+   "sha256": "e0c1f09e6c6602f5b77668ed9006dc5fcc7bfe801215bbb38276b8498b45b23a"
+  },
+  {
+   "kind": "surface",
+   "surface": "annual-sheet",
+   "route": "kasa",
+   "width": 1920,
+   "scheme": "light",
+   "file": "surface-annual-sheet@1920-light.png",
+   "routeTarget": "kasa",
+   "registryStatus": "partial",
+   "heading": "Annual sheet",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "6e75ea295f97a284c10d2c993ac0b1678bcf00247aef1ab3ac4aff47b2e6b800"
+  },
+  {
+   "kind": "surface",
+   "surface": "scenarios",
+   "route": "vyhled",
+   "width": 1920,
+   "scheme": "light",
+   "file": "surface-scenarios@1920-light.png",
+   "routeTarget": "vyhled",
+   "registryStatus": "partial",
+   "heading": "Runway scenarios",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "7e14b634258d6d123b071f1e9e423c6c6ede7f74a42bfb32c5f3ce7c8c993ad2"
+  },
+  {
+   "kind": "surface",
+   "surface": "invoice",
+   "route": "kasa",
+   "width": 1920,
+   "scheme": "light",
+   "file": "surface-invoice@1920-light.png",
+   "routeTarget": "kasa",
+   "registryStatus": "partial",
+   "heading": "Invoice workspace",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "b8104d9f280d2fc83cde9f02652e117a2b556bc9a88337ac295135b4639ae5c1"
   },
   {
    "kind": "surface",
@@ -4307,7 +5649,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "5fafb74c95e4eb862c0d4952f6a223f3fc10af5a44b374b2c8999cdbc8b7cc84"
+   "sha256": "6b48c4eb2a9f37d1da562beba7fa9d4129a5aa6405ddec40f6859a0edd731ec7"
   },
   {
    "kind": "surface",
@@ -4324,7 +5666,7 @@
    "innerWidth": 390,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "747a6b8e5be6123a14630d2218067724180a396078b7fb2f28ecfe9181ab6a23"
+   "sha256": "355ce6c37bf0979d3310f52f22276617ad59a217ce0b64436486684c9469284c"
   },
   {
    "kind": "surface",
@@ -4358,7 +5700,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "7e6e6eb0a1c2bfb00927ac62b0fbba82a6931f85f9c84345e4d0aeaeaaddc368"
+   "sha256": "479714b3ac9a7ea93816cca7cc77e86ad129e4c91de17ca661c6d9ce4bacf40e"
   },
   {
    "kind": "surface",
@@ -4375,7 +5717,7 @@
    "innerWidth": 768,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "869c261ab11b6c5c8e43b3bd470ef05882d6d421a5fd59ae91f7ab6ef755de3b"
+   "sha256": "418881550f571e1dbc37b17f39afe6969d2594133246ee2f881ac4475b3b3b8f"
   },
   {
    "kind": "surface",
@@ -4409,7 +5751,7 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "d3b3a266daf859ab091130c66b21fea3fa0640aed1ce3b7db6b229ade8a88696"
+   "sha256": "8aa4b923566fec010b8ddaeb4daa357b43897f66efe55fb25e04867f9d7d468f"
   },
   {
    "kind": "surface",
@@ -4426,7 +5768,58 @@
    "innerWidth": 1440,
    "overflow": false,
    "pageErrors": [],
-   "sha256": "fa96e83d4321702fcef1dbde3f91956466bdeb6d94da758ff6caf19e44b9185f"
+   "sha256": "5756f73d2e41cbe5d5e621fc8de4d185939fbd302c81de7ab5d88eb1cd469014"
+  },
+  {
+   "kind": "surface",
+   "surface": "annual-sheet",
+   "route": "kasa",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "surface-annual-sheet@1920-dark.png",
+   "routeTarget": "kasa",
+   "registryStatus": "partial",
+   "heading": "Annual sheet",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "cde72a0217ab2389fd9b4b86a59d1b36c811e8f98b76a3e0c8d4c0ce7cacf90b"
+  },
+  {
+   "kind": "surface",
+   "surface": "scenarios",
+   "route": "vyhled",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "surface-scenarios@1920-dark.png",
+   "routeTarget": "vyhled",
+   "registryStatus": "partial",
+   "heading": "Runway scenarios",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "6ae821bebe7769b219f7a2e0f2b9b1b36c111aeb9f2f4828c3d853ec6f56ee1c"
+  },
+  {
+   "kind": "surface",
+   "surface": "invoice",
+   "route": "kasa",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "surface-invoice@1920-dark.png",
+   "routeTarget": "kasa",
+   "registryStatus": "partial",
+   "heading": "Invoice workspace",
+   "placeholder": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "overflow": false,
+   "pageErrors": [],
+   "sha256": "e4e4cbbfc319b8facafda7b0897bde763760bea6681415c22331dbb484e9d447"
   }
  ],
  "notCaptured": []

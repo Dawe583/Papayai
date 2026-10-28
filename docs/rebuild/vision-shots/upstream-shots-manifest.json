@@ -1,6 +1,6 @@
 {
  "source": "/tmp/papayai-upstream-reference",
- "capturedAt": "2026-10-28T17:55:06.314Z",
+ "capturedAt": "2026-10-28T18:52:06.760Z",
  "shots": [
   {
    "page": "dashboard",
@@ -46,6 +46,20 @@
   },
   {
    "page": "dashboard",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "dashboard@1920-dark.png",
+   "marker": "Sales Overview",
+   "markerFound": true,
+   "overflow": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "bodyBackground": "rgba(0, 0, 0, 0)",
+   "pageErrors": [],
+   "externalRequests": []
+  },
+  {
+   "page": "dashboard",
    "width": 390,
    "scheme": "light",
    "file": "dashboard@390-light.png",
@@ -82,6 +96,20 @@
    "overflow": false,
    "scrollWidth": 1440,
    "innerWidth": 1440,
+   "bodyBackground": "rgba(0, 0, 0, 0)",
+   "pageErrors": [],
+   "externalRequests": []
+  },
+  {
+   "page": "dashboard",
+   "width": 1920,
+   "scheme": "light",
+   "file": "dashboard@1920-light.png",
+   "marker": "Sales Overview",
+   "markerFound": true,
+   "overflow": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
    "bodyBackground": "rgba(0, 0, 0, 0)",
    "pageErrors": [],
    "externalRequests": []
@@ -130,6 +158,20 @@
   },
   {
    "page": "tables",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "tables@1920-dark.png",
+   "marker": "Authors table",
+   "markerFound": true,
+   "overflow": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "bodyBackground": "rgba(0, 0, 0, 0)",
+   "pageErrors": [],
+   "externalRequests": []
+  },
+  {
+   "page": "tables",
    "width": 390,
    "scheme": "light",
    "file": "tables@390-light.png",
@@ -166,6 +208,20 @@
    "overflow": false,
    "scrollWidth": 1440,
    "innerWidth": 1440,
+   "bodyBackground": "rgba(0, 0, 0, 0)",
+   "pageErrors": [],
+   "externalRequests": []
+  },
+  {
+   "page": "tables",
+   "width": 1920,
+   "scheme": "light",
+   "file": "tables@1920-light.png",
+   "marker": "Authors table",
+   "markerFound": true,
+   "overflow": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
    "bodyBackground": "rgba(0, 0, 0, 0)",
    "pageErrors": [],
    "externalRequests": []
@@ -214,6 +270,20 @@
   },
   {
    "page": "billing",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "billing@1920-dark.png",
+   "marker": "Payment Method",
+   "markerFound": true,
+   "overflow": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "bodyBackground": "rgba(0, 0, 0, 0)",
+   "pageErrors": [],
+   "externalRequests": []
+  },
+  {
+   "page": "billing",
    "width": 390,
    "scheme": "light",
    "file": "billing@390-light.png",
@@ -250,6 +320,20 @@
    "overflow": false,
    "scrollWidth": 1440,
    "innerWidth": 1440,
+   "bodyBackground": "rgba(0, 0, 0, 0)",
+   "pageErrors": [],
+   "externalRequests": []
+  },
+  {
+   "page": "billing",
+   "width": 1920,
+   "scheme": "light",
+   "file": "billing@1920-light.png",
+   "marker": "Payment Method",
+   "markerFound": true,
+   "overflow": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
    "bodyBackground": "rgba(0, 0, 0, 0)",
    "pageErrors": [],
    "externalRequests": []
@@ -298,6 +382,20 @@
   },
   {
    "page": "profile",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "profile@1920-dark.png",
+   "marker": "platform settings",
+   "markerFound": true,
+   "overflow": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "bodyBackground": "rgba(0, 0, 0, 0)",
+   "pageErrors": [],
+   "externalRequests": []
+  },
+  {
+   "page": "profile",
    "width": 390,
    "scheme": "light",
    "file": "profile@390-light.png",
@@ -334,6 +432,20 @@
    "overflow": false,
    "scrollWidth": 1440,
    "innerWidth": 1440,
+   "bodyBackground": "rgba(0, 0, 0, 0)",
+   "pageErrors": [],
+   "externalRequests": []
+  },
+  {
+   "page": "profile",
+   "width": 1920,
+   "scheme": "light",
+   "file": "profile@1920-light.png",
+   "marker": "platform settings",
+   "markerFound": true,
+   "overflow": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
    "bodyBackground": "rgba(0, 0, 0, 0)",
    "pageErrors": [],
    "externalRequests": []
@@ -382,6 +494,20 @@
   },
   {
    "page": "sign-in",
+   "width": 1920,
+   "scheme": "dark",
+   "file": "sign-in@1920-dark.png",
+   "marker": "Nice to see you!",
+   "markerFound": true,
+   "overflow": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "bodyBackground": "rgba(0, 0, 0, 0)",
+   "pageErrors": [],
+   "externalRequests": []
+  },
+  {
+   "page": "sign-in",
    "width": 390,
    "scheme": "light",
    "file": "sign-in@390-light.png",
@@ -421,11 +547,25 @@
    "bodyBackground": "rgba(0, 0, 0, 0)",
    "pageErrors": [],
    "externalRequests": []
+  },
+  {
+   "page": "sign-in",
+   "width": 1920,
+   "scheme": "light",
+   "file": "sign-in@1920-light.png",
+   "marker": "Nice to see you!",
+   "markerFound": true,
+   "overflow": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "bodyBackground": "rgba(0, 0, 0, 0)",
+   "pageErrors": [],
+   "externalRequests": []
   }
  ],
  "problems": [],
  "summary": {
-  "shots": 30,
+  "shots": 40,
   "pages": 5,
   "markerMissing": [],
   "overflow": [],
