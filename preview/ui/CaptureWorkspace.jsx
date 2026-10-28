@@ -511,6 +511,13 @@ function SearchWorkspace({ version }) {
         <div className="capture-search-empty" data-capture-no-results>
           <span className="capture-index">No record found</span>
           <p>Nothing in the current data matches this phrase. Shorten it or try a job number.</p>
+          {/* Prázdný stav nese akci, ne výmluvu. Apple, writing: "Provide
+              clear next steps on any blank screens." Bez tlačítka by to
+              bylo volné pole, které se samo neuklidí. */}
+          <Button type="button" variant="text" color="inherit" data-capture-no-results-clear
+            onClick={() => { setQuery(""); setCommittedQuery(""); setLimit(PAGE_SIZE); input.current?.focus(); }}>
+            Clear the search
+          </Button>
         </div>
       ) : (
         <div className="capture-search-empty" data-capture-search-prompt>

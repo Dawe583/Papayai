@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, TextField } from "@mui/material";
 import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
@@ -87,9 +87,19 @@ function readModel() {
       contact: client.kontakt || "",
       website: client.web || "",
       source: client.odkud || "",
+      note: client.poznamka || "",
       tags: Array.isArray(client.stitky) ? client.stitky : [],
       status: client.stav || "klient",
       spent: summary?.obrat || 0,
+      // Dlužná částka: vystavené a nezaplacené faktury jeho zakázek. Stejné
+      // čtení jako D.utratil(), jen na druhé straně faktury: to je papír,
+      // který se ještě nedostal na účet.
+      owed: (D.db.platby || []).reduce((sum, payment) => {
+        if (!payment || payment.zaplaceno || !payment.vystaveno) return sum;
+        const job = (D.db.zakazky || []).find((row) => row && row.id === payment.zakazka);
+        if (!job || job.klient !== client.id) return sum;
+        return sum + (Number(payment.castka) || 0);
+      }, 0),
       relationship: D.teplo(client.id, undefined, summaries),
       jobs: jobsByClient.get(client.id) || [],
       activity: calls.get(client.id) || null,
@@ -195,6 +205,29 @@ function ClientProfile({ client, profile, onRefresh }) {
   const [promiseError, setPromiseError] = useState("");
   const [deleteArmed, setDeleteArmed] = useState(false);
   const [actionError, setActionError] = useState("");
+  /* DRŽENÍ. Tlačítko smazání karty nese .drzeni a data-drzeni, a chování
+     mu dává pohyb.js (P.drzeni): ten začne počítat až po skutečném stisku
+     a pustí ho při tažení nebo po puštění prstu. Bez toho by jediný dotek
+     bral cizí jméno a cizí zakázky, a to je jediná věc v appce, která se
+     nesmí stát omylem. Tazé napojení jako u klasického detailu
+     (40-obchod.js:2052, nasadDrzeniKarty). */
+  const deleteRef = useRef(null);
+  useEffect(() => {
+    const el = deleteRef.current;
+    const drzeni = window.Etalon?.pohyb?.drzeni;
+    if (!el || typeof drzeni !== "function") return undefined;
+    const prah = Number(el.getAttribute("data-drzeni")) || 420;
+    return drzeni(el, prah, () => {
+      setDeleteArmed(true);
+      const handler = window.Etalon?.klientiUkony?.smazKlienta;
+      if (typeof handler === "function") {
+        setActionError("");
+        handler(client.id);
+      } else {
+        setActionError("Deleting a card is unavailable.");
+      }
+    });
+  }, [client.id]);
 
   useEffect(() => {
     setActivityText("");
@@ -303,21 +336,8 @@ function ClientProfile({ client, profile, onRefresh }) {
     handler();
   };
 
-  /* Smazání karty se DRŽÍ. Tlačítko je nejničivější úkon v appce a
-     ťuknutí by ho nesmí spustit: jeden náhodný dotek by vzal cizí jméno,
-     cizí zakázky a historii. Držení se neobsluhuje tady, nese ho
-     pohyb.js (P.drzeni), a tlačítko proto nese .drzeni a data-drzeni. */
-  const openDelete = () => {
-    if (deleteArmed) return;
-    setDeleteArmed(true);
-    const handler = window.Etalon?.klientiUkony?.smazKlienta;
-    if (typeof handler !== "function") {
-      setActionError("Deleting a card is unavailable.");
-      return;
-    }
-    setActionError("");
-    handler(client.id);
-  };
+  /* Smazání karty se DRŽÍ, a obsluha držení stojí výš u deleteRef.
+     Tady už nic nezbývá než říct, co se stane, když držení dopadne. */
 
   return (
     <article className="people-profile" data-people-selected-id={client.id}>
@@ -371,8 +391,8 @@ function ClientProfile({ client, profile, onRefresh }) {
             sx={{ minHeight: 44, color: "#ffffff", borderColor: "rgba(255,255,255,.5)" }}>
             Pipeline
           </Button>
-          <Button type="button" variant="outlined" className="drzeni" data-people-delete-client
-            onClick={openDelete} disabled={deleteArmed}
+          <Button ref={deleteRef} type="button" variant="outlined" className="drzeni" data-people-delete-client
+            data-drzeni="420" disabled={deleteArmed}
             sx={{ minHeight: 44, color: "#fca5a5", borderColor: "rgba(252,165,165,.6)" }}>
             Delete client
           </Button>
@@ -393,7 +413,11 @@ function ClientProfile({ client, profile, onRefresh }) {
       )}
 
       <section className="people-facts" aria-label="Relationship facts">
-        <div><span>Paid to date</span><strong>{money(client.spent)}</strong></div>
+        <div><span>Paid to date</span><strong data-people-spent>{money(client.spent)}</strong></div>
+        {/* Otevřená částka má vlastní značku, protože se o ní říká věta
+            sama za sebe: ta částka je jediné číslo na kartě, kvůli kterému
+            se člověk ozve, a bez značky by se k ní šáhlo přes celý pruh. */}
+        <div><span>Still owed</span><strong data-people-owed>{money(client.owed)}</strong></div>
         <div><span>Active jobs</span><strong>{client.jobs.length}</strong></div>
         <div><span>Last contact</span><strong>{dateLabel(client.relationship.kdy)}</strong></div>
         <div><span>Cooling limit</span><strong>{client.relationship.lhuta} days</strong></div>
@@ -426,6 +450,11 @@ function ClientProfile({ client, profile, onRefresh }) {
           )}
           {client.source && <p className="people-source">Source · {client.source}</p>}
           {client.tags.length > 0 && <p className="people-tags">{client.tags.join(" · ")}</p>}
+          {/* POZNÁMKA. Klient ji nosí odjakživa, a React plášť ji nebral:
+             do 28. října 2026 se sice uložila, ale nikdy se neukázala.
+             Tady je vidět jako věta, protože je to poznámka pro člověka,
+             ne číslo. Klasický detail ji řekl řádkem Note. */}
+          {client.note && <p className="people-note">{client.note}</p>}
         </section>
 
 
@@ -499,7 +528,7 @@ function ClientProfile({ client, profile, onRefresh }) {
       {/* SLIB. Dvě pole a dvě volby, protože slib má věc a lhůtu; bez
           lhůty by to byla poznámka. Termíny nesou PROMISE_DUE výš. */}
       <Dialog open={promiseDialog} onClose={() => setPromiseDialog(false)} fullWidth maxWidth="sm"
-        role="dialog" aria-modal="true" aria-labelledby="people-promise-title">
+        data-people-promise-dialog role="dialog" aria-modal="true" aria-labelledby="people-promise-title">
         <form onSubmit={savePromise}>
           <DialogTitle id="people-promise-title">Promise, {client.name}</DialogTitle>
           <DialogContent>
@@ -552,6 +581,21 @@ export default function PeopleWorkspace() {
   const [createError, setCreateError] = useState("");
   const [duplicates, setDuplicates] = useState([]);
   const [duplicatesConfirmed, setDuplicatesConfirmed] = useState(false);
+
+  /* ARGUMENT Z ODKAZU. Řádek klienta na jiných obrazovkách se naviguje
+     přes jdi('klient', id), a rám si to id drží v app.arg. Bez tohohle
+     čtení by odkaz otevřel seznam a zůstal na prvním řádku: člověk by
+     ťuknul na Martina a dostal někoho úplně jiného. Tenhle plášť tedy
+     poslouchá o kus větší (klienti), než na jaký se odkaz míří
+     (klient-plus), a proto se id musí přečíst tady, ne z trasy.
+
+     Stejné čtení dělá klasický modul přes argument() (40-obchod.js:429). */
+  useEffect(() => {
+    const id = window.Etalon?.app?.arg || null;
+    if (!id) return;
+    setSelectedId(id);
+    setSelectedProfile(readProfile(id));
+  }, []);
 
   const updateCreateDraft = (field, value) => {
     setCreateDraft((current) => ({ ...current, [field]: value }));

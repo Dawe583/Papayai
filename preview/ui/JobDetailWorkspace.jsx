@@ -414,7 +414,7 @@ export default function JobDetailWorkspace() {
               </Grid>
               <VuiBox display="flex" justifyContent="space-between" gap={2} py={1} borderTop={`1px solid ${colors.grey[700]}`}>
                 <VuiTypography variant="button" color="text">Paid</VuiTypography>
-                <VuiTypography variant="button" color="white">{money(model.paid)}</VuiTypography>
+                <VuiTypography variant="button" color="white" data-job-paid>{money(model.paid)}</VuiTypography>
               </VuiBox>
               <VuiBox display="flex" justifyContent="space-between" gap={2} py={1}>
                 <VuiTypography variant="button" color="text">Remaining to invoice</VuiTypography>

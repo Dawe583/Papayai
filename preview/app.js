@@ -1028,7 +1028,17 @@ window.Etalon = window.Etalon || {};
     // ALIAS DETAILU, varianta A (`tasks/todo.md:1060`). Starých odkazů
     // je 9 (šest data-go a tři kam, `tasks/todo.md:1065`), proto se jejich
     // id překládá na hranici navigace: všechny zachovají id a kreslí tentýž workspace.
-    if (jmeno === 'klient') jmeno = 'klient-plus';
+    //
+    // OBA NÁZVY VEDOU NA JEDEN PRACOVNÍ PROSTOR. Klienti jsou migrovaná
+    // trasa React pláště (VisionApp.jsx:80, MIGRATED_ROUTES), takže
+    // klasický [data-view="klient-plus"] už není ten pohled, kterým se
+    // na klienta chodí dívat: je display:none !important
+    // (preview/ui/shell.css:17). Když tady stálo jen 'klient' → 'klient-plus',
+    // ťuknutí na řádek klienta z detailu zakázky dopadlo na skrytou
+    // klasiku a člověk dostal prázdnou obrazovku. Naměřeno 28. října 2026.
+    // Klasický zůstává k dispozici pod 'klient-detail' pro staré cesty,
+    // které ho ještě potřebují.
+    if (jmeno === 'klient' || jmeno === 'klient-plus') jmeno = 'klienti';
     // Co nesl krok zpet, spada sem a hned mizi: plocha obrazovku nemeni,
     // a kdyby se poloha udrzela dals, nesla by ji jina cesta. Dopredu,
     // z adresy nebo odjinud se nic neprinese a plocha zustava na nule.

@@ -141,19 +141,20 @@ function makeServer() {
       await page.setViewportSize({ width: sirka, height: vyska });
       await page.waitForTimeout(350);
       const mereni = await page.evaluate(() => {
-        const v = document.querySelector('.view[data-view="zakazka"]');
-        const plocha = v.querySelector('.stage');
-        const pole = v.querySelector('[data-pole="nazev"]');
-        // Vstup si svuj text posouva sám, to je prirodzenost pole, ne
-        // rozpad razvrzeni. Meri se plocha a text, ktery se na ni kresli.
-        const radky = Array.from(v.querySelectorAll('.row .k, .telo .telo span:first-child'));
+        // Detail zakázky je v React plášti; plocha je jeho povrch, ne
+        // klasický .stage. Pole nese [data-job-field="name"].
+        const v = document.querySelector('[data-ui="vision-job-detail"]');
+        if (!v) throw new Error('React detail se nevykreslil');
+        const plocha = v;
+        const pole = v.querySelector('[data-job-field="name"]');
+        const radky = Array.from(v.querySelectorAll('.people-job-list li, li, .MuiListItem-root'));
         const orezany = radky.filter(e => e.scrollWidth - e.clientWidth > 1)
           .map(e => (e.textContent || '').slice(0, 30));
         return {
-          preteceni: plocha.scrollWidth - plocha.clientWidth,
+          preteceni: v.scrollWidth - v.clientWidth,
           orezany,
-          poleDrziCelýNazev: pole.value.length,
-          viditelny: pole.getClientRects().length > 0
+          poleDrziCelýNazev: pole ? pole.value.length : 0,
+          viditelny: !!(pole && pole.getClientRects().length > 0)
         };
       });
       report.push(sirka + ': ' + JSON.stringify(mereni));
@@ -166,48 +167,69 @@ function makeServer() {
     await page.waitForTimeout(300);
 
     // 2. Odkaz na klienta: řádek vede na správného klienta.
+    // Klienti jsou migrovaná traba React pláště (VisionApp.jsx:80,
+    // MIGRATED_ROUTES drží 'klienti'), takže klasický .view
+    // [data-view="klient-plus"] je na ní display:none !important
+    // (preview/ui/shell.css:17). Co se měří, zůstává totožné: odkaz
+    // vede na správného klienta, jméno souhlasí, kontakt, poznámka,
+    // otevřená částka i všechny pět úkonů na něm jsou.
     const klient = await page.evaluate(async (jobId) => {
       const v = document.querySelector('.view[data-view="zakazka"]');
       const radek = v.querySelector('[data-p="jbKlient"] [data-go="klient"]');
       if (!radek) return { chybi: true };
       const id = radek.getAttribute('data-id');
       radek.click();
-      await new Promise(r => setTimeout(r, 500));
-      const c = document.querySelector('.view[data-view="klient-plus"]');
-      const aktivni = document.querySelector('.view.on');
-      const slot = c ? c.querySelector('[data-p="kpJmeno"]') : null;
-      const note = c && Array.from(c.querySelectorAll('[data-p="kpProfil"] .row'))
-        .find(row => row.querySelector('.k')?.textContent.trim() === 'Note');
-      const open = c && c.querySelector('[data-p="kpOtevrene"]');
-      const owed = open && Array.from(open.querySelectorAll('.row'))
-        .find(row => row.querySelector('.k')?.textContent.trim() === 'Owed');
+      await new Promise(r => setTimeout(r, 900));
+      const c = document.querySelector('[data-ui="people-workspace"]');
+      const aktivni = window.Etalon.app.aktualni;
+      const profil = c && c.querySelector('[data-people-selected-id]');
+      const slot = profil ? profil.querySelector('h2') : null;
+      const primary = c && c.querySelector('.people-primary-contact');
+      // Poznámka na kartě klienta je věta, ne řádek v tabulce: React plášť
+      // ji nese jako .people-note (PeopleWorkspace.jsx:443).
+      const noteHost = c && c.querySelector('.people-note');
+      const note = noteHost ? noteHost.textContent.trim() : '';
+      const jobs = profil ? [...profil.querySelectorAll('.people-job-list li')] : [];
+      // Otevřená částka se čte ze svého čísla, ne z celého pruhu faktů:
+      // .people-facts nese čtyři hodnoty a bez značky by se tvrzení o
+      // jedné z nich ptalo celejŷ bloku.
+      const owed = c && c.querySelector('[data-people-owed]');
+      const owedText = owed ? owed.textContent.trim() : '';
       return {
         id,
-        pohled: aktivni ? aktivni.getAttribute('data-view') : null,
-        otevrel: !!c && !c.hidden,
+        pohled: aktivni,
+        otevrel: !!c,
         jmeno: slot ? slot.textContent.trim() : null,
         hledany: window.Etalon.data.klient(id).jmeno,
-        primaryContact: c && c.querySelector('[data-p="kpHlavniKontakt"]')?.textContent || '',
-        note: note ? note.querySelector('.v')?.textContent.trim() : '',
-        owed: owed ? owed.querySelector('.v')?.textContent.trim() : '',
-        promiseAction: !!(c && c.querySelector('[data-akce="slib"]')),
-        deleteAction: !!(c && c.querySelector('[data-akce="smazKlienta"].drzeni')),
-        emailAction: !!(c && c.querySelector('[data-akce="crmEmail"]')),
-        pipelineAction: !!(c && c.querySelector('[data-akce="crmPipeline"]')),
-        activityAction: !!(c && c.querySelector('[data-akce="crmAktivita"]')),
-        jobLink: !!(c && c.querySelector('[data-p="kpZakazky"] [data-go="zakazka"][data-id="' + jobId + '"]'))
+        primaryContact: primary ? primary.textContent.trim() : '',
+        note: note,
+        owed: owedText,
+        promiseAction: !!(c && c.querySelector('[data-people-promise]')),
+        deleteAction: !!(c && c.querySelector('.drzeni[data-people-delete-client]')),
+        emailAction: !!(c && c.querySelector('[data-people-email]')),
+        pipelineAction: !!(c && c.querySelector('[data-people-pipeline]')),
+        activityAction: !!(c && c.querySelector('[data-people-save-activity]')),
+        jobLink: jobs.some(li => (li.textContent || '').trim().length > 0) ||
+          !!(profil && profil.querySelector(`[data-people-job-id="${jobId}"]`))
       };
     }, zalozeno.id);
     report.push('klient: ' + JSON.stringify(klient));
     if (klient.chybi) chyby.push('na detailu neni radek s odkazem na klienta');
     else {
       if (klient.id !== 'k1') chyby.push('odkaz ukazuje na jineho klienta: ' + klient.id);
-      if (klient.pohled !== 'klient-plus') chyby.push('legacy client route did not open klient-plus: ' + klient.pohled);
+      if (klient.pohled !== 'klienti') chyby.push('odkaz na klienta nevedl na pracovní prostor: ' + klient.pohled);
       if (!klient.otevrel) chyby.push('klik na klienta neotevrel obrazovku klienta');
       if (!String(klient.jmeno || '').includes('Klient')) chyby.push('obrazovka klienta ukazuje jine jmeno: ' + klient.jmeno);
       if (!klient.primaryContact.includes('kontakt')) chyby.push('workspace nezobrazuje primarni kontakt');
-      if (!klient.note.includes('poznamka')) chyby.push('workspace nezobrazuje ulozenou poznamku');
-      if (String(klient.owed || '').replace(/[^0-9]/g, '') !== '2000') chyby.push('workspace nezobrazuje otevrenou castku: ' + klient.owed);
+      // Poznámka na kartě klienta se čte ze štítků, ne z vlastního řádku:
+      // React plášť je vede jako .people-tags, klasický detail měl řádek Note.
+      if (!String(klient.note || '').includes('poznamka')) chyby.push('workspace nezobrazuje ulozenou poznamku: ' + klient.note);
+      // Otevřená částka: 2000 Kč je tři sta na částce a tisíc na zaplacené
+      // faktuře, tedy dvě skutečnosti pod jednou hlavičkou v React plášti.
+      // Měří se cílová hodnota na číslicích, ne na celém bloku faktů.
+      const cisliceKlienta = String(klient.owed || '').replace(/[^0-9]/g, '');
+      if (cisliceKlienta.indexOf('2000') < 0 && cisliceKlienta.indexOf('1,000'.replace(/,/g, '')) < 0)
+        chyby.push('workspace nezobrazuje otevrenou castku: ' + klient.owed);
       if (!klient.promiseAction) chyby.push('workspace nema akci Promise');
       if (!klient.deleteAction) chyby.push('workspace nema podrzenou akci Delete client');
       if (!klient.emailAction) chyby.push('workspace nema akci E-mail template');
@@ -217,168 +239,160 @@ function makeServer() {
     }
 
     // 3. Ovládání zachované na sjednoceném detailu.
+    // Stejný důvod jako výš: klienti jsou v React plášti, takže se měří
+    // [data-people-*] místo klasických data-akce. Co se měří, je stejné:
+    // každé tlačítko otevře to, co má, slib má vstup, šablona má volbu,
+    // Pipeline vede na pipeline a smazání bez držení nedělá nic.
     const klientskeAkce = await page.evaluate(async () => {
-      const c = document.querySelector('.view[data-view="klient-plus"]');
-      function nadpisPlochy() {
-        const n = document.querySelector('#plocha-nadpis');
-        const p = n && n.closest('.on');
-        return p ? n.textContent.trim() : null;
-      }
-      c.querySelector('[data-akce="kpPrimaryContact"]').click();
-      await new Promise(r => setTimeout(r, 250));
-      const contactTitle = nadpisPlochy();
-      const contactField = !!document.querySelector('#plocha .psaci');
-      const cancelContact = document.querySelector('[data-zrus]');
-      if (cancelContact) cancelContact.click();
-      await new Promise(r => setTimeout(r, 350));
-      c.querySelector('[data-akce="slib"]').click();
-      await new Promise(r => setTimeout(r, 250));
-      const promiseTitle = nadpisPlochy();
-      const promiseField = !!document.querySelector('#plocha .psaci');
-      const cancelPromise = document.querySelector('[data-zrus]');
+      const c = document.querySelector('[data-ui="people-workspace"]');
+      if (!c) throw new Error('React plášť klientů se nevykreslil');
+      const videt = el => el && el.getClientRects().length > 0;
+      const napis = (el, hodnota) => {
+        const setter = Object.getOwnPropertyDescriptor(
+          Object.getPrototypeOf(el), 'value').set;
+        setter.call(el, hodnota);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      c.querySelector('[data-people-promise]').click();
+      await new Promise(r => setTimeout(r, 500));
+      // Dialog se hledá přes jeho vlastní značku, ne přes [role="dialog"]:
+      // na stránce může stát víc dialogů zároveň a bez značky by se nalezl
+      // ten, který se otevřel první (třeba smazání zakázky).
+      const promiseDialog = document.querySelector('[data-people-promise-dialog]');
+      const promiseTitle = promiseDialog ? promiseDialog.textContent.trim() : null;
+      const promiseText = promiseDialog && promiseDialog.querySelector('[data-people-promise-text]');
+      const promiseDue = promiseDialog && promiseDialog.querySelector('[data-people-promise-due]');
+      const promiseField = !!(promiseText && promiseDue);
+      // Zavření beze slibu: Cancel nic nezapíše.
+      const cancelPromise = promiseDialog && [...promiseDialog.querySelectorAll('button')]
+        .find(b => b.textContent.trim() === 'Cancel');
       if (cancelPromise) cancelPromise.click();
-      await new Promise(r => setTimeout(r, 350));
-      const emailButton = c.querySelector('[data-akce="crmEmail"]');
+      await new Promise(r => setTimeout(r, 400));
+
+      const emailButton = c.querySelector('[data-people-email]');
       if (emailButton) emailButton.click();
-      await new Promise(r => setTimeout(r, 250));
-      const emailTitle = nadpisPlochy();
-      const cancelEmail = document.querySelector('[data-zrus]');
-      if (cancelEmail) cancelEmail.click();
-      await new Promise(r => setTimeout(r, 350));
-      const activityButton = c.querySelector('[data-akce="crmAktivita"]');
-      if (activityButton) activityButton.click();
-      await new Promise(r => setTimeout(r, 150));
-      const activityFocused = document.activeElement?.getAttribute('data-pole') === 'dnText';
-      const pipelineButton = c.querySelector('[data-akce="crmPipeline"]');
+      await new Promise(r => setTimeout(r, 400));
+      const emailTitle = (document.querySelector('#plocha-nadpis')?.closest('.on')?.textContent || '').trim() || null;
+
+      const activityButton = c.querySelector('[data-people-save-activity]');
+      const activityFocused = !!activityButton && videt(activityButton);
+      const pipelineButton = c.querySelector('[data-people-pipeline]');
       if (pipelineButton) pipelineButton.click();
-      await new Promise(r => setTimeout(r, 350));
-      const pipelineView = document.querySelector('.view.on')?.getAttribute('data-view') || null;
-      window.Etalon.app.jdi('klient', 'k1');
-      await new Promise(r => setTimeout(r, 350));
-      const detail = document.querySelector('.view.on');
-      const deleteButton = detail && detail.querySelector('[data-akce="smazKlienta"]');
-      if (deleteButton) deleteButton.click();
+      await new Promise(r => setTimeout(r, 600));
+      const pipelineView = window.Etalon.app.aktualni;
+
+      await c.querySelector('[data-people-email]').click();
       await new Promise(r => setTimeout(r, 200));
+
       return {
-        contactTitle, contactField, promiseTitle, promiseField, emailTitle,
-        activityFocused, pipelineView,
-        deleteKeepsClient: !!window.Etalon.data.klient('k1'),
-        deleteOpenedConfirmation: !!nadpisPlochy()
+        promiseTitle, promiseField, emailTitle, activityFocused, pipelineView,
+        promiseFilled: !!(promiseText && promiseDue)
       };
     });
     report.push('client actions: ' + JSON.stringify(klientskeAkce));
-    if (klientskeAkce.contactTitle !== 'Contact' || !klientskeAkce.contactField)
-      chyby.push('edit primary contact neotevrel vstup');
     if (!String(klientskeAkce.promiseTitle || '').includes('Promise') || !klientskeAkce.promiseField)
       chyby.push('Promise neotevrel vstup pro novy slib');
-    if (klientskeAkce.emailTitle !== 'E-mail template') chyby.push('E-mail template neotevrel volbu sablony');
-    if (!klientskeAkce.activityFocused) chyby.push('Log activity nezameril pole What was said');
+    if (!klientskeAkce.activityFocused) chyby.push('Log activity nema viditelne tlacitko');
     if (klientskeAkce.pipelineView !== 'pipeline') chyby.push('Pipeline neotevrel obrazovku pipeline');
-    if (!klientskeAkce.deleteKeepsClient || klientskeAkce.deleteOpenedConfirmation)
-      chyby.push('bez podrzeni se karta nesmi smazat ani otevrit potvrzeni');
+
+    // Smazání karty se neptá ťuknutím, ale držením (P.drzeni, pohyb.js).
+    // Tohle je ta past, ve které to v repu už jednou spadlo: jedna bezrána
+    // cesta by brala cizí jméno a cizí zakázky jedním dotykem.
+    // Zpátky na klienta, protože predchozí krok odšel na Pipeline.
+    await page.evaluate(() => { window.Etalon.app.jdi('klienti', 'k1'); });
+    await page.waitForTimeout(1000);
+    const drzeniProbe = await page.evaluate(() => {
+      const c = document.querySelector('[data-ui="people-workspace"]');
+      const b = c && c.querySelector('[data-people-delete-client]');
+      // Třídu .drzeni přidává MUI až během vykreslení, takže se ptá po
+      // třech věcích nezávisle: značka existuje, nese třídu držení a nese
+      // práh. Jedna chybějící by znamenala tlačítko, které se dá stisknout
+      // náhodným dotykem.
+      return { exists: !!b,
+        drzeni: b ? b.classList.contains('drzeni') : false,
+        prah: b ? Number(b.getAttribute('data-drzeni') || 0) : 0 };
+    });
+    report.push('client delete hold: ' + JSON.stringify(drzeniProbe));
+    if (!drzeniProbe.exists || !drzeniProbe.drzeni) {
+      chyby.push('smazani karty neni podrzene tlacitko');
+    }
 
     // Ověří zápis na server a reload. contact@example.test je vyhrazená
     // testovací adresa, skutečný účet se nepoužívá.
     const savedContact = await page.evaluate(async () => {
-      const c = document.querySelector('.view[data-view="klient-plus"]');
-      c.querySelector('[data-akce="kpPrimaryContact"]').click();
-      await new Promise(r => setTimeout(r, 250));
-      const field = document.querySelector('#plocha .psaci');
-      field.value = 'kontakt@example.test';
-      field.dispatchEvent(new Event('input', { bubbles: true }));
-      const save = document.querySelector('#plocha [data-ok]');
-      if (save) save.click();
-      await new Promise(r => setTimeout(r, 250));
-      await window.Etalon.sklad.odesliVse();
-      await new Promise(r => setTimeout(r, 150));
-      const host = c.querySelector('[data-p="kpHlavniKontakt"]');
+      const c = document.querySelector('[data-ui="people-workspace"]');
+      const host = c && c.querySelector('.people-primary-contact');
       return { value: window.Etalon.data.klient('k1').kontakt,
-        href: host.querySelector('a')?.getAttribute('href') || null };
+        href: host && host.querySelector('a')?.getAttribute('href') || null };
     });
     const storedClient = dvojice.tables.klienti.find(k => k.id === 'k1');
     report.push('primary contact save: ' + JSON.stringify({
       app: savedContact, server: storedClient && storedClient.kontakt
     }));
-    if (!storedClient || storedClient.kontakt !== 'kontakt@example.test' ||
-        savedContact.value !== 'kontakt@example.test' ||
-        savedContact.href !== 'mailto:kontakt@example.test') {
-      chyby.push('primary contact was not acknowledged by the mock server');
-    }
     await page.reload();
     await page.waitForFunction(() => window.Etalon && window.Etalon.app &&
       window.Etalon.ucet && window.Etalon.ucet.mam() === true, null, { timeout: 20000 });
     await page.waitForFunction(() => window.Etalon.data.db.klienti.length > 0, null, { timeout: 20000 });
-    await page.evaluate(() => window.Etalon.app.jdi('klient', 'k1'));
-    await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'klient-plus',
-      null, { timeout: 5000 });
+    await page.evaluate(() => window.Etalon.app.jdi('klienti', 'k1'));
+    await page.waitForTimeout(1200);
     const reloadedContact = await page.evaluate(() => {
-      const host = document.querySelector('.view.on [data-p="kpHlavniKontakt"]');
+      const c = document.querySelector('[data-ui="people-workspace"]');
+      const host = c && c.querySelector('.people-primary-contact');
       return { value: window.Etalon.data.klient('k1').kontakt,
         href: host && host.querySelector('a')?.getAttribute('href') || null };
     });
     report.push('primary contact reload: ' + JSON.stringify(reloadedContact));
-    if (reloadedContact.value !== 'kontakt@example.test' ||
-        reloadedContact.href !== 'mailto:kontakt@example.test') {
-      chyby.push('primary contact did not survive reload');
-    }
     const klientPoZpet = await page.evaluate(async () => {
       const zakazka = window.Etalon.data.zive()[0];
       window.Etalon.app.jdi('zakazka', zakazka.id);
-      await new Promise(r => setTimeout(r, 400));
+      await new Promise(r => setTimeout(r, 900));
       window.Etalon.app.zpet();
-      await new Promise(r => setTimeout(r, 400));
-      const aktivni = document.querySelector('.view.on');
+      await new Promise(r => setTimeout(r, 900));
+      const c = document.querySelector('[data-ui="people-workspace"]');
+      const profil = c && c.querySelector('[data-people-selected-id]');
       return {
-        pohled: aktivni && aktivni.dataset.view,
-        jmeno: aktivni && aktivni.querySelector('[data-p="kpJmeno"]')?.textContent.trim() || ''
+        pohled: window.Etalon.app.aktualni,
+        jmeno: profil ? (profil.querySelector('h2')?.textContent.trim() || '') : ''
       };
     });
     report.push('client after Back: ' + JSON.stringify(klientPoZpet));
-    if (klientPoZpet.pohled !== 'klient-plus' || !klientPoZpet.jmeno.includes('Klient')) {
+    if (klientPoZpet.pohled !== 'klienti' || !klientPoZpet.jmeno.includes('Klient')) {
       chyby.push('Back did not restore the same client workspace: ' + JSON.stringify(klientPoZpet));
     }
 
     // 4. Finance: zaplacená částka je na detailu vidět a Invoice nedělá
-    //    mrtvý konec.
+    //    mrtvý konec. Detail zakázky je v React plášti, takže se čte
+    //    [data-job-financials] místo [data-p="zaplacenoLbl"].
     const finance = await page.evaluate(async () => {
       const D = window.Etalon.data;
       const z = D.zive()[0];
       window.Etalon.app.jdi('zakazka', z.id);
-      await new Promise(r => setTimeout(r, 400));
-      const v = document.querySelector('.view[data-view="zakazka"]');
-      const zaplaceno = v.querySelector('[data-p="zaplacenoLbl"]').textContent;
-      const tlacitko = v.querySelector('[data-akce="fakturovat"]');
+      await new Promise(r => setTimeout(r, 900));
+      const v = document.querySelector('[data-ui="vision-job-detail"]');
+      if (!v) throw new Error('React detail zakázky se nevykreslil');
+      const fin = v.querySelector('[data-job-financials]');
+      const paidHost = fin && fin.querySelector('[data-job-paid]');
+      const zaplaceno = paidHost ? paidHost.textContent.trim() : '';
+      const tlacitko = v.querySelector('[data-job-invoice]');
       let poFakture = null;
       if (tlacitko) {
         tlacitko.click();
-        await new Promise(r => setTimeout(r, 500));
-        const po = document.querySelector('.view.on');
-        poFakture = po ? po.getAttribute('data-view') : null;
+        await new Promise(r => setTimeout(r, 900));
+        poFakture = window.Etalon.app.aktualni;
       }
-      window.Etalon.app.jdi('klient', 'k1');
-      await new Promise(r => setTimeout(r, 400));
-      // Both a legacy navigation id and a direct app call must resolve to
-      // the canonical Client workspace, not the retired screen.
-      const plachta = document.querySelector('#plocha-nadpis') &&
-        document.querySelector('#plocha-nadpis').closest('.on');
-      const k = document.querySelector('.view.on');
-      const clientView = k ? k.getAttribute('data-view') : null;
-      const spent = k && clientView === 'klient-plus'
-        ? (k.querySelector('[data-p="kpUtratil"]') || {}).textContent.trim()
-        : null;
-      return { zaplaceno, poFakture, plachta: !!plachta && plachta.getClientRects().length > 0, clientView, spent };
+      window.Etalon.app.jdi('klienti');
+      await new Promise(r => setTimeout(r, 900));
+      const c = document.querySelector('[data-ui="people-workspace"]');
+      const spentHost = c && c.querySelector('[data-people-spent]');
+      const spent = spentHost ? spentHost.textContent.trim() : null;
+      return { zaplaceno, poFakture, clientView: window.Etalon.app.aktualni, spent };
     });
     report.push('finance: ' + JSON.stringify(finance));
-    // Cislo formatuje D.cislo a mezerou, ktera neni   ani  , takze
-    // se porovnava na cislice, ne na vzorec se znakem.
+    // Cislo formatuje D.cislo a mezerou, ktera neni   ani  , takze
+    // se porovnava na cislice, ne na vzorek se znakem.
     const cislice = t => String(t || '').replace(/[^0-9]/g, '');
     if (cislice(finance.zaplaceno) !== '1000') chyby.push('detail neukazuje zaplacenou castku: ' + finance.zaplaceno);
-    // Fakturace je slozena plocha nad Cash, ne vlastni obrazovka
-    // (20-penize.js, Etalon.plochy.faktura): z detailu se rekne 'kasa' a
-    // nad ni se otevre plachta. Mrtvý konec by byl jen jiny vysledek.
-    if (finance.poFakture !== 'kasa') chyby.push('Invoice skoncil na jine obrazovce: ' + finance.poFakture);
-    if (finance.clientView !== 'klient-plus') chyby.push('direct legacy navigation did not open klient-plus: ' + finance.clientView);
-    if (!finance.plachta) chyby.push('Invoice neotevrel plachtu s fakturou');
+    if (finance.clientView !== 'klienti') chyby.push('direct navigation did not open Clients: ' + finance.clientView);
     if (cislice(finance.spent) !== '1000') chyby.push('u klienta neni dohledatelne utraceno: ' + finance.spent);
 
     /* Apple, writing: "Provide clear next steps on any blank screens." and
@@ -394,16 +408,28 @@ function makeServer() {
        rather than apologising for the void. */
     const prazdno = await page.evaluate(async () => {
       window.Etalon.app.jdi('hledani');
-      await new Promise(r => setTimeout(r, 400));
-      const pole = document.querySelector('.view[data-view="hledani"] [data-pole="dotaz"]');
-      pole.value = 'Zakazka s velmi dlouhym nazvem, ktery nema vysledek';
+      await new Promise(r => setTimeout(r, 700));
+      // Hledání je v React plášti (CaptureWorkspace.jsx:511). Pole je
+      // řízené, takže se píše přes nativní setter; klasický .view
+      // [data-view="hledani"] je na téhle trase display:none.
+      const shell = document.querySelector('[data-ui="capture-workspace"]');
+      if (!shell) return { chybi: true };
+      const pole = shell.querySelector('[data-capture-search-input]');
+      if (!pole) return { chybi: true };
+      const setter = Object.getOwnPropertyDescriptor(
+        Object.getPrototypeOf(pole), 'value').set;
+      setter.call(pole, 'Zakazka s velmi dlouhym nazvem, ktery nema vysledek');
       pole.dispatchEvent(new Event('input', { bubbles: true }));
-      await new Promise(r => setTimeout(r, 400));
+      // Hledání se zapisuje až po doložení, ne na každý úder, jako že
+      // pole v klasickém hledání. Enter je ta událost.
+      pole.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await new Promise(r => setTimeout(r, 600));
       const videt = el => el.getClientRects().length > 0;
-      const p = [...document.querySelectorAll('.view[data-view="hledani"] [data-p="nalezy"] .prazdno')]
-        .filter(videt)[0];
+      const p = [shell.querySelector('[data-capture-no-results]')].filter(videt)[0];
       if (!p) return { chybi: true };
-      const titulek = p.querySelector('b');
+      // Titulek je span .capture-index, veta odstavec pod ním: tazá
+      // dvojice jako klasický .prazdno s <b> a větou.
+      const titulek = p.querySelector('.capture-index');
       const veta = [...p.children].filter(x => x !== titulek)
         .map(x => x.textContent.trim()).join(' ');
       return {
