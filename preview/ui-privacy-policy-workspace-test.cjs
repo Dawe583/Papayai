@@ -77,6 +77,18 @@ test("PrivacyPolicyWorkspace renders the canonical English policy and working se
   const { page, pageErrors } = await renderHarness(t);
   const workspace = page.getByRole("region", { name: "Privacy policy workspace" });
   await workspace.getByRole("heading", { name: "Privacy Policy", level: 1 }).waitFor({ timeout: 5000 });
+  const cards = workspace.locator("section.MuiCard-root");
+  assert.equal(await cards.count(), 8, "each privacy panel uses the pinned Card surface");
+  const cardStyle = await cards.first().evaluate(element => {
+    const style = getComputedStyle(element);
+    return { radius: style.borderRadius, shadow: style.boxShadow, padding: style.padding,
+      gradient: style.backgroundImage, backdrop: style.backdropFilter };
+  });
+  assert.equal(cardStyle.radius, "20px");
+  assert.notEqual(cardStyle.shadow, "none");
+  assert.equal(cardStyle.padding, "16px");
+  assert.match(cardStyle.gradient, /^linear-gradient\(/);
+  assert.equal(cardStyle.backdrop, "blur(120px)");
 
   assert.deepEqual(await workspace.locator("p").allTextContents(), currentPolicyParagraphs());
   assert.equal(await workspace.getByText("Last updated October 12, 2026.", { exact: true }).count(), 1);

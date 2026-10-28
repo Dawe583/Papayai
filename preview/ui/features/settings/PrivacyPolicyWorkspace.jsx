@@ -1,5 +1,5 @@
 import React from "react";
-import { Grid } from "@mui/material";
+import { Card, Grid } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
@@ -75,12 +75,12 @@ const TOC_LINK_SX = {
 
 function Surface({ id, title, titleId, children }) {
   return (
-    <VuiBox component="section" id={id} aria-labelledby={titleId} variant="gradient" bgColor="dark" borderRadius="xl" shadow="md" p={{ xs: 2, sm: 3 }} minWidth={0}>
+    <Card component="section" id={id} aria-labelledby={titleId} sx={{ p: { xs: 2, sm: 3 }, minWidth: 0 }}>
       <VuiTypography id={titleId} component="h2" variant="button" color="white" fontWeight="bold" display="block" mb={1.5}>
         {title}
       </VuiTypography>
       {children}
-    </VuiBox>
+    </Card>
   );
 }
 
