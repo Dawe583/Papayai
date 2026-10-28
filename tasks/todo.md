@@ -5736,3 +5736,52 @@ takže odkaz na kartu klienta skončil v adresáři. Teď jde id až do detailu.
 nastavení `location.hash` na `#klient-plus:vision-directory-orchard` otevře
 region "Client detail" s klientem Orchard Studio a hash zůstane zachován.
 Nedostupná trasa tak zůstává jediná, `uvod`, a manifest to tak expectuje.
+
+
+## 28. října 2026: První spuštění, poslední nedostupná trasa
+
+**CO SE UDĚLALO.** `uvod` byla po Settings, Data a Client plus poslední trasa
+se stavem `unavailable`, takže registr neměl ani jednu nedostupnou obrazovku
+jen do téhle chvíle. Nový `preview/ui/features/auth/FirstRunWorkspace.jsx`
+přebírá obsah `preview/screens/21-uvod.html`: uvítání, tři kroky (Navigace,
+Čísla, Start), čtyři klávesové zkratky, dvě čísla, ze kterých se počítá
+runway, jméno a dvě cesty ven.
+
+**KDY SE UKÁŽE.** Legacy `preview/app.js:3350` (`prvniPohled`) pustí úvod na
+přístroji, který ho ještě neviděl, ale brána má přednost: kdo nemá relaci,
+jde na Přihlášení. Vision plášť to drží stejně: `App.jsx` otevře "First run"
+jen když je `snapshot.uvod.started` nepravda **a** účet je přihlášený. Příznak
+je `nastaveni.uvidel`, tedy klíč přístroje (`preview/data.js:630`), ne obsah.
+
+**START ZAPISUJE TŘI VĚCI.** `settings-runtime.zacniUvod` uloží zůstatek
+(`zustatek`, a k němu dnešní den do `zustatekKdy`, protože poznámka pod polem
+jinak nemá datum), osobní odběr a jméno člověka u přístroje, pak zavře
+`uvidel`. Prázdné pole zůstává prázdné: "nevím, kolik mám" je odpověď.
+Přejmenování muselo projít i na čerstvém přístroji, kde ještě žádný seznam
+lidí není; `premenujCloveka` proto zakládá záznam pro přihlášeného, kdežto
+cizí id odmítne, stejně jako to dělá `lideProZapis` v datech.
+
+**MEZE.** Jedenáctý pohled přebírá jen to, co legacy úvod opravdu dělá.
+Pole teček (`.q-tecky`) a animovaný střídač slov z legacy zůstaly venku,
+protože je kreslí `pohyb.js`, který se do Vision sestavení nesestavuje.
+Varování "Starting the device overwrites..." se ukáže jen na přístroji,
+který už spuštěný byl, tedy jen při ruční návštěvě `#uvod`.
+
+**OVĚŘENÍ.** `node --test preview/ui-shell-test.cjs` 1/1. Fixture
+přihlášeného přístroje je nově spuštěný (`nastav("uvidel", true)`), takže
+všechny dřívější obrazovky měří to, co měřily; nová stránka s týmž fixture a
+`uvidel: false` navíc dokazuje, že čerstvý přístroj otevře První spuštění,
+že tlačítko "Start the device" zapíše 180000, 35000, jméno "Vision owner" a
+den, a že po startu appka skončí na Přehledu. `node --test
+preview/ui-runtime-test.cjs` 43/43, `ui-build-test` + `ui-pwa-test` +
+`ui-settings-workspace-test` 22/22. Naměřeno v prohlížeči
+(`scratchpad/shot-settings.mjs`, `/tmp/papayai-settings-slice/`): úvod bez
+vodorovného přetečení na 1440x900, snímky `first-run-light-desktop.png` a
+`first-run-dark-desktop.png`, po startu `zustatek` 180000, `osobniOdber`
+35000, `zustatekKdy` 2026-10-28 a Přehled v DOM. Snímky jsem v tomhle
+prostředí neviděl, závěry jsou z DOM a vypočtených stylů.
+
+**STAV REGISTRU.** Žádná registrovaná trasa není `unavailable`: změřeno
+počítáním v `preview/ui/route-registry.mjs` je 36 `partial` a 4 `flow`
+(`klient`, `klient-plus`, `nabidka`, `zakazka`), součet 40. To je pokrytí tras, ne důkaz vizuální shody s
+připnutou šablonou; ta zůstává otevřená.

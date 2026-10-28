@@ -26,12 +26,12 @@ test("Vision UI shell renders and navigation works on desktop, tablet, and phone
   assert.equal(routeRegistry.every(route => ["partial", "flow", "unavailable"].includes(route.status)), true,
     "every registered screen must resolve to a partial view, a reachable flow, or an explicit unavailable state");
   assert.deepEqual(routeRegistry.filter(route => route.status === "partial").map(route => route.id).sort(),
-    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "cashflow", "data", "dokumenty", "github", "hledani", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "nastaveni", "nova", "outreach", "pipeline", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
+    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "cashflow", "data", "dokumenty", "github", "hledani", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "nastaveni", "nova", "outreach", "pipeline", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "uvod", "vyhled", "zakazky", "zapis"],
     "work and GitHub routes use their scoped owner APIs; other unavailable routes stay explicit");
   assert.deepEqual(routeRegistry.filter(route => route.status === "flow").map(route => route.id).sort(),
     ["klient", "klient-plus", "nabidka", "zakazka"], "detail and main-menu destinations must map through existing flows");
-  assert.equal(routeRegistry.filter(route => route.status === "unavailable").length, registeredViews.length - 39,
-    "only the first-run route may stay explicitly unavailable");
+  assert.equal(routeRegistry.filter(route => route.status === "unavailable").length, 0,
+    "every registered view must now have a real Vision surface");
   assert.equal(routeTarget("hledani"), "Search");
   assert.equal(routeTarget("kasa"), "Cash");
   assert.equal(routeTarget("vyhled"), "Runway");
@@ -421,6 +421,11 @@ ${build.stderr}`);
     priRelaci: () => () => {},
     obnov: () => Promise.resolve("ticho")
   };
+  /* Přístroj je spuštěný: bez toho plášť otevře První spuštění
+     (preview/app.js:3350) a všechny obrazovky měřené níž by začínaly
+     jinde. Čerstvý přístroj měří zvláštní stránka na konci testu, která
+     tenhle řádek obrací na false. */
+  window.Etalon.data.nastav("uvidel", true);
   window.__growthFetchCalls = [];
   window.__growthAccessStatus = 200;
   window.__growthAccessPending = false;
@@ -2419,6 +2424,49 @@ ${build.stderr}`);
   assert.equal(await emptyAutomation.getByText("Enabled", { exact: true }).count(), 0,
     "missing policy rows cannot imply enabled automation");
 
+
+  /* ČERSTVÝ PŘÍSTROJ. Legacy app.js otevírá Úvod na přístroji, který ho
+     ještě neviděl (preview/app.js:3350), a teprve "Start the device"
+     zavře příznak uvidel. Tady se to měří na nové stránce s týmž
+     fixture, jen bez spuštěného přístroje. */
+  const freshScript = fixtureScript.replace('window.Etalon.data.nastav("uvidel", true);', 'window.Etalon.data.nastav("uvidel", false);');
+  const freshPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const freshErrors = [];
+  freshPage.on("pageerror", error => freshErrors.push(error.message));
+  await freshPage.setContent(html.slice(0, coreEnd + 9) + `<script>${freshScript}</script>` + html.slice(coreEnd + 9));
+  await freshPage.locator('[data-ui="vision-ready"]').waitFor({ timeout: 5000 });
+  await freshPage.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno);
+  const firstRunRoute = freshPage.locator('section[data-route-id="uvod"]');
+  await firstRunRoute.waitFor({ timeout: 5000 });
+  assert.equal(await firstRunRoute.getAttribute("data-route-status"), "partial");
+  const firstRun = freshPage.getByRole("region", { name: "First run", exact: true });
+  assert.equal(await firstRun.isVisible(), true);
+  assert.equal(await freshPage.getByText("This screen is unavailable in the Vision UI build.").count(), 0);
+  assert.equal(await firstRun.getByText("Both numbers can stay empty. Without the balance Runway has nothing to count from, and Settings takes them later.", { exact: true }).count(), 1,
+    "first run must say that an empty balance is an answer, not an error");
+  await firstRun.getByLabel("Balance, CZK", { exact: true }).fill("180000");
+  await firstRun.getByLabel("Personal draw, CZK", { exact: true }).fill("35000");
+  await firstRun.getByLabel("Your name", { exact: true }).fill("Vision owner");
+  await firstRun.getByRole("button", { name: "Start the device", exact: true }).click();
+  await freshPage.waitForFunction(() => window.Etalon.data.db.nastaveni.uvidel === true);
+  const startedDevice = await freshPage.evaluate(() => {
+    const db = window.Etalon.data.db;
+    return {
+      zustatek: db.nastaveni.zustatek,
+      odber: db.nastaveni.osobniOdber,
+      kdy: db.nastaveni.zustatekKdy,
+      jmeno: window.Etalon.data.jmenoCloveka(window.Etalon.data.ja())
+    };
+  });
+  assert.equal(startedDevice.zustatek, 180000, "first run must store the balance");
+  assert.equal(startedDevice.odber, 35000, "first run must store the personal draw");
+  assert.equal(startedDevice.jmeno, "Vision owner", "first run must store the name beside the records");
+  assert.match(startedDevice.kdy, /^\d{4}-\d{2}-\d{2}$/,
+    "a stored balance must carry the day it was entered, otherwise the note under the field has no date");
+  assert.equal(await freshPage.getByRole("region", { name: "Home overview" }).isVisible(), true,
+    "starting the device must land on Overview, not on First run again");
+  assert.deepEqual(freshErrors, []);
+  await freshPage.close();
 
   assert.deepEqual(signedInErrors, []);
 });

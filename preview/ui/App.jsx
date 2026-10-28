@@ -5,6 +5,7 @@ import VisionSidenav from "./components/VisionSidenav";
 import VisionNavbar from "./components/VisionNavbar";
 import PreviewDashboard from "./components/PreviewDashboard";
 import AuthWorkspace from "./features/auth/AuthWorkspace";
+import FirstRunWorkspace from "./features/auth/FirstRunWorkspace";
 import { resolveRoute, routeTarget } from "./route-registry.mjs";
 import { visionTheme } from "./theme.js";
 import {
@@ -19,7 +20,19 @@ function AppShell({ snapshot, runtime, colorMode }) {
   const { miniSidenav } = controller;
   const [active, setActive] = useState(() => {
     const routeId = window.location.hash.slice(1).split(":")[0];
-    return routeId ? routeTarget(routeId) : "Overview";
+    if (routeId) return routeTarget(routeId);
+    /* Legacy app.js pouští Úvod na přístroji, který ho ještě neviděl
+       (`preview/app.js:3350`, prvniPohled), a teprve po "Start the
+       device" se příznak uvidel zavře. Bez toho by první otevření
+       Vision pláště začínalo prázdným Přehledem, tedy obrazovkou,
+       která nemá co ukázat. */
+    /* Brána má přednost před prvním spuštěním: kdo nemá relaci, nemá
+       dovnitř ani poprvé (`prvniPohled` v preview/app.js:3350 vrací
+       nejdřív prihlaseni). Úvod proto vidí jen přihlášený přístroj,
+       který ho ještě neviděl, a plášť mu místo Přehledu ukáže, co po
+       něm appka chce. */
+    const firstRun = snapshot.uvod?.started === false && snapshot.ucet?.prihlasen === true;
+    return firstRun ? "First run" : "Overview";
   });
   const [selectedClientId, setSelectedClientId] = useState(() => {
     const [routeId, id] = window.location.hash.slice(1).split(":");
@@ -218,6 +231,16 @@ function AppShell({ snapshot, runtime, colorMode }) {
     onSortCollections: (key, direction) => runtime.settings.seradKolekce(key, direction),
     onCollectionPage: page => runtime.settings.strankaKolekci(page)
   };
+  /* První spuštění zapisuje dvě čísla a jméno a zavírá příznak uvidel;
+     po úspěchu vede na Přehled, ne na Úvod znovu. */
+  const firstRunActions = {
+    onStart: values => {
+      const ok = runtime.settings.zacniUvod(values);
+      if (ok) navigate("Overview");
+      return ok;
+    },
+    onSignIn: () => navigate("Sign in")
+  };
   const openNavigation = () => {
     if (window.innerWidth < 1440) setMobileOpen(true);
     else setMiniSidenav(dispatch, !miniSidenav);
@@ -303,6 +326,8 @@ function AppShell({ snapshot, runtime, colorMode }) {
           githubActions={githubActions}
           settings={snapshot.nastaveni}
           settingsActions={settingsActions}
+          firstRun={snapshot.uvod}
+          firstRunActions={firstRunActions}
           clientId={selectedClientId}
           clientDetail={selectedClientId ? runtime.ctiKlienta(selectedClientId) : null}
           onNavigate={navigate}

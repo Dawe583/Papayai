@@ -370,6 +370,43 @@ export function vytvorSettingsRuntime(Etalon, kontext = {}) {
       typeof D.dnes === "function" && typeof D.den === "function";
   }
 
+  /** První spuštění, tedy trasa `uvod`. Legacy app.js pouští tuhle
+      obrazovku na přístroji, který ji ještě neviděl
+      (`preview/app.js:3350`, `prvniPohled`), a do té doby se berou dvě
+      čísla: zůstatek a osobní odběr. Příznak `uvidel` je klíč přístroje
+      (`preview/data.js:630`), ne obsahu, takže se do zálohy neposílá. */
+  function ctiUvod() {
+    if (!maFormatovani()) return Object.freeze({ available: false });
+    const n = nastaveni();
+    const kdo = typeof D.jmenoCloveka === "function" && typeof D.ja === "function" ? D.jmenoCloveka(D.ja()) : "";
+    return Object.freeze({
+      available: true,
+      started: n.uvidel === true,
+      balance: Number(n.zustatek) || 0,
+      personalDraw: Number(n.osobniOdber) || 0,
+      name: kdo || ""
+    });
+  }
+
+  /** Spuštění přístroje. Dvě čísla a jméno, pak se přístroj označí za
+      viděný; teprve pak platí, že se úvod neukáže znovu. Prázdné pole
+      zůstává prázdné: "nevím, kolik mám" je odpověď, ne chyba. */
+  function zacniUvod(vstupy = {}) {
+    if (!Etalon.ucet.mam()) return false;
+    const zustatek = vstupy.balance === "" || vstupy.balance == null ? 0 : cisloZTextu(vstupy.balance);
+    const odber = vstupy.personalDraw === "" || vstupy.personalDraw == null ? 0 : cisloZTextu(vstupy.personalDraw);
+    if (zustatek === null || odber === null) return false;
+    if (zustatek < MEZE.zustatek.min || zustatek > MEZE.zustatek.max) return false;
+    if (odber < MEZE.osobniOdber.min || odber > MEZE.osobniOdber.max) return false;
+    D.nastav("zustatek", Math.round(zustatek));
+    D.nastav("zustatekKdy", zustatek > 0 ? D.den(D.dnes()) : "");
+    D.nastav("osobniOdber", Math.round(odber));
+    const jmeno = String(vstupy.name == null ? "" : vstupy.name).trim().slice(0, 20);
+    if (jmeno && typeof D.ja === "function") premenujCloveka(D.ja(), jmeno);
+    D.nastav("uvidel", true);
+    return true;
+  }
+
   function cti() {
     if (!maFormatovani()) {
       return Object.freeze({
@@ -509,13 +546,19 @@ export function vytvorSettingsRuntime(Etalon, kontext = {}) {
   function premenujCloveka(id, jmeno) {
     if (!Etalon.ucet.mam() || typeof id !== "string" || !id) return false;
     const ciste = String(jmeno == null ? "" : jmeno).trim().slice(0, 20);
-    if (!ciste || typeof D.clovek !== "function" || !D.clovek(id)) return false;
+    if (!ciste) return false;
+    const jsemToJa = typeof D.ja === "function" && D.ja() === id;
+    /* Čerstvý přístroj ještě žádný seznam lidí nemá: data.js ho doplňuje
+       až při zápisu (lideProZapis, preview/data.js). Kdo sedí u
+       přístroje, se zapsat smí i tak, cizí id ne. */
+    if (!jsemToJa && (typeof D.clovek !== "function" || !D.clovek(id))) return false;
     D.zmen(data => {
-      const lide = data.nastaveni && data.nastaveni.lide;
-      if (!Array.isArray(lide)) return;
-      for (const clovek of lide) {
-        if (clovek && clovek.id === id) clovek.jm = ciste;
-      }
+      data.nastaveni = data.nastaveni || {};
+      if (!Array.isArray(data.nastaveni.lide)) data.nastaveni.lide = [];
+      const lide = data.nastaveni.lide;
+      const on = lide.find(clovek => clovek && clovek.id === id);
+      if (on) on.jm = ciste;
+      else lide.push({ id, jm: ciste, gh: "" });
     });
     return true;
   }
@@ -637,6 +680,8 @@ export function vytvorSettingsRuntime(Etalon, kontext = {}) {
     vymazVse,
     seradKolekce,
     strankaKolekci,
-    otestujAutomatizaci
+    otestujAutomatizaci,
+    ctiUvod,
+    zacniUvod
   });
 }

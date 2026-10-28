@@ -1,5 +1,5 @@
 export const routeRegistry = Object.freeze([
-  Object.freeze({ id: "uvod", screenLabel: "First run", label: "First run", status: "unavailable" }),
+  Object.freeze({ id: "uvod", screenLabel: "First run", label: "First run", status: "partial" }),
   Object.freeze({ id: "prehled", screenLabel: "Overview", label: "Overview", status: "partial" }),
   Object.freeze({ id: "nabidka", screenLabel: "Main menu", label: "Main menu", status: "flow", target: "Overview" }),
   Object.freeze({ id: "zakazky", screenLabel: "Jobs", label: "Jobs", status: "partial" }),

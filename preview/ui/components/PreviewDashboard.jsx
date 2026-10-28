@@ -23,6 +23,7 @@ import OperationsWorkspace from "../features/operations/OperationsWorkspace";
 import ActionsWorkspace from "../features/actions/ActionsWorkspace";
 import GitHubWorkspace from "../features/integrations/GitHubWorkspace";
 import SettingsWorkspace from "../features/settings/SettingsWorkspace";
+import FirstRunWorkspace from "../features/auth/FirstRunWorkspace";
 import { resolveRoute, routeTarget } from "../route-registry.mjs";
 import { visionColors } from "../theme.js";
 import MiniStatisticsCard from "./MiniStatisticsCard";
@@ -407,7 +408,7 @@ function MessagePanel({ title, children }) {
   );
 }
 
-export default function PreviewDashboard({ active, snapshot, clientId, clientDetail, onNavigate, onOwnerFilter, onJobLookup, onJobFieldSave, onAssignJobOwner, onMoveJobToPhase, onSchedulePipelineFollowup, onRecordPipelineOutcome, onSetPipelineLeadSource, onCreateJob, jobPrefill, onJobPrefillConsumed, onCreateClient, onUpdateClient, onUpdateClientAgreement, onLogClientActivity, onCreateClientContact, onUpdateClientContact, onRemoveClientContact, onNewJobForClient, onPromiseForClient, onProposalFilter, onCreateProposal, onSetProposalStatus, onRejectProposal, onAcceptedAction, onPromiseOwnerFilter, onTogglePromise, onAssignPromiseOwner, onCreatePromise, promiseCreateClientId, onPromisePrefillConsumed, onReschedulePromise, onDeadlineRangeChange, onPromiseObligation, onCompleteTask, onCreateTask, onCapture, onMicrophoneEnabledChange, onSearchQueryChange, onSearchScopeChange, inboxActions, growth, finance, documentActions, operationsActions, workActions, githubActions, settings, settingsActions, titleColor }) {
+export default function PreviewDashboard({ active, snapshot, clientId, clientDetail, onNavigate, onOwnerFilter, onJobLookup, onJobFieldSave, onAssignJobOwner, onMoveJobToPhase, onSchedulePipelineFollowup, onRecordPipelineOutcome, onSetPipelineLeadSource, onCreateJob, jobPrefill, onJobPrefillConsumed, onCreateClient, onUpdateClient, onUpdateClientAgreement, onLogClientActivity, onCreateClientContact, onUpdateClientContact, onRemoveClientContact, onNewJobForClient, onPromiseForClient, onProposalFilter, onCreateProposal, onSetProposalStatus, onRejectProposal, onAcceptedAction, onPromiseOwnerFilter, onTogglePromise, onAssignPromiseOwner, onCreatePromise, promiseCreateClientId, onPromisePrefillConsumed, onReschedulePromise, onDeadlineRangeChange, onPromiseObligation, onCompleteTask, onCreateTask, onCapture, onMicrophoneEnabledChange, onSearchQueryChange, onSearchScopeChange, inboxActions, growth, finance, documentActions, operationsActions, workActions, githubActions, settings, settingsActions, firstRun, firstRunActions, titleColor }) {
   const [selectedJobPhases, setSelectedJobPhases] = useState([]);
   const [selectedJobId, setSelectedJobId] = useState(null);
   /* Jméno člověka v Nastavení otevírá dialog, stejně jako legacy
@@ -463,6 +464,7 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
   const pipelinePage = currentRoute.id === "pipeline";
   const connectionsPage = currentRoute.id === "pripojeni";
   const seoPage = currentRoute.id === "seo";
+  const firstRunPage = currentRoute.id === "uvod";
   const settingsPage = currentRoute.id === "nastaveni";
   const dataPage = currentRoute.id === "data";
 
@@ -492,12 +494,12 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
   return (
     <VuiBox
       component="section"
-      aria-label={home ? "Home overview" : settingsPage ? "Settings route" : dataPage ? "Data and backup route" : boardPage ? "Board route" : reportPage ? "Reports route" : actionsPage ? "Actions route" : githubPage ? "GitHub route" : connectionsPage ? "Connections route" : proposalsPage ? "Proposals route" : promisesPage ? "Promises route" : deadlinesPage ? "Deadlines route" : operationsPage ? "Operations route" : driverPage ? "Driver overview route" : documentsPage ? "Documents route" : capturePage ? "Capture route" : inboxPage ? "Inbox route" : searchPage ? "Search route" : privacyPage ? "Privacy policy workspace" : pipelinePage ? "Pipeline route" : `${activeLabel} workspace`}
+      aria-label={home ? "Home overview" : firstRunPage ? "First run route" : settingsPage ? "Settings route" : dataPage ? "Data and backup route" : boardPage ? "Board route" : reportPage ? "Reports route" : actionsPage ? "Actions route" : githubPage ? "GitHub route" : connectionsPage ? "Connections route" : proposalsPage ? "Proposals route" : promisesPage ? "Promises route" : deadlinesPage ? "Deadlines route" : operationsPage ? "Operations route" : driverPage ? "Driver overview route" : documentsPage ? "Documents route" : capturePage ? "Capture route" : inboxPage ? "Inbox route" : searchPage ? "Search route" : privacyPage ? "Privacy policy workspace" : pipelinePage ? "Pipeline route" : `${activeLabel} workspace`}
       data-route-id={requestedRoute.id || activeLabel}
       data-route-status={requestedRoute.status}
       data-route-target={currentRoute.id || "unknown"}
     >
-      <VuiTypography component={seoPage || documentsPage || driverPage || operationsPage || settingsPage || dataPage ? "h1" : undefined} variant="h4" color={titleColor} fontWeight="bold" mb={0.5}>
+      <VuiTypography component={seoPage || documentsPage || driverPage || operationsPage || settingsPage || dataPage || firstRunPage ? "h1" : undefined} variant="h4" color={titleColor} fontWeight="bold" mb={0.5}>
         {operationsPage ? "Operations" : activeLabel}
       </VuiTypography>
       <VuiTypography variant="body2" color="text" mb={1}>
@@ -533,6 +535,7 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
         : sendsPage ? "Inspect confirmed action evidence separately from pending and uncertain work."
         : accountsPage ? "Compare account flags with authorization, helper freshness, and discovery state."
         : automationPage ? "Review configured policy and runtime evidence without changing worker state."
+        : firstRunPage ? "The first open: how the app is navigated, the two numbers runway is counted from, and the name beside your records."
         : settingsPage ? "Money, prices, appearance, device, people, dock, rules, and the account behind this device."
         : dataPage ? "What the app has loaded, the backup file, and the guarded erase."
         : "This Papayai destination is unavailable in this build."}
@@ -783,6 +786,14 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
                       ? <GrowthWorkspace routeId={currentRoute.id} growth={growth} ready={snapshot.pripraveno} signedIn={snapshot.ucet.prihlasen} identity={snapshot.ucet.uzivatel?.uid || ""} />
                       : privacyPage
                         ? <PrivacyPolicyWorkspace />
+                      : firstRunPage
+                        ? <FirstRunWorkspace
+                            model={firstRun || {}}
+                            signedIn={snapshot.ucet.prihlasen}
+                            onStart={firstRunActions?.onStart}
+                            onSignIn={firstRunActions?.onSignIn}
+                            onNavigate={onNavigate}
+                          />
                       : settingsPage || dataPage
                         ? !snapshot.pripraveno
                           ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>

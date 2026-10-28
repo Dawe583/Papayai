@@ -1665,6 +1665,7 @@ export function vytvorRuntime(Etalon) {
       actions: work.ctiActions(),
       github: github.cti(),
       nastaveni: settings.cti(),
+      uvod: settings.ctiUvod(),
     });
   }
 

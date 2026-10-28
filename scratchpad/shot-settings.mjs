@@ -19,6 +19,7 @@ window.Etalon.ucet = Object.assign({}, window.Etalon.ucet, {
   obnov: () => Promise.resolve("ticho")
 });
 window.Etalon.sklad.stav = () => ({ vazany: true, fronta: 0, kdy: "2026-10-27", bezi: false });
+window.Etalon.data.nastav("uvidel", false);
 window.Etalon.sklad.zaloha = () => null;
 window.fetch = async () => new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } });
 `;
@@ -61,6 +62,27 @@ const shoot = async (name, colorScheme) => {
 };
 
 const measurements = {};
+/* První spuštění: plášť na čerstvém přístroji musí otevřít úvod, ne
+   prázdný Přehled. Změří se, že dvě čísla i jméno dojdou do dat a že
+   po startu appka skončí na Přehledu. */
+const firstRun = page.getByRole("region", { name: "First run", exact: true });
+await firstRun.waitFor({ timeout: 10000 });
+measurements.firstRunDesktop = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }));
+await shoot("first-run-light-desktop", "light");
+await shoot("first-run-dark-desktop", "dark");
+await firstRun.getByLabel("Balance, CZK", { exact: true }).fill("180000");
+await firstRun.getByLabel("Personal draw, CZK", { exact: true }).fill("35000");
+await firstRun.getByLabel("Your name", { exact: true }).fill("Vision owner");
+await page.getByRole("button", { name: "Start the device", exact: true }).click();
+await page.waitForFunction(() => window.Etalon.data.db.nastaveni.uvidel === true);
+measurements.startedDevice = await page.evaluate(() => ({
+  zustatek: window.Etalon.data.db.nastaveni.zustatek,
+  odber: window.Etalon.data.db.nastaveni.osobniOdber,
+  kdy: window.Etalon.data.db.nastaveni.zustatekKdy,
+  jmeno: window.Etalon.data.jmenoCloveka(window.Etalon.data.ja()),
+  home: Boolean(document.querySelector('section[data-route-id="prehled"]'))
+}));
+
 await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Settings", exact: true }).click();
 const settingsRegion = page.getByRole("region", { name: "Settings workspace" });
 await settingsRegion.waitFor({ timeout: 10000 });
