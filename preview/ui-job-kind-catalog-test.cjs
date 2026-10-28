@@ -72,6 +72,31 @@ test("Job kind catalog preserves the legacy copy and routes the selected key", a
   const { page, pageErrors } = await renderHarness(t);
   const catalog = page.getByRole("region", { name: "What we do" });
   await catalog.waitFor({ timeout: 5000 });
+  const cards = catalog.locator("li.MuiCard-root");
+  assert.equal(await cards.count(), 8, "each job kind uses the pinned Card surface");
+  const cardStyle = await cards.first().evaluate(element => {
+    const style = getComputedStyle(element);
+    return {
+      display: style.display,
+      alignContent: style.alignContent,
+      gap: style.gap,
+      padding: style.padding,
+      minWidth: style.minWidth,
+      radius: style.borderRadius,
+      shadow: style.boxShadow,
+      background: style.backgroundImage,
+      backdrop: style.backdropFilter
+    };
+  });
+  assert.equal(cardStyle.display, "grid");
+  assert.equal(cardStyle.alignContent, "start");
+  assert.equal(cardStyle.gap, "12px");
+  assert.equal(cardStyle.padding, "24px");
+  assert.equal(cardStyle.minWidth, "0px");
+  assert.equal(cardStyle.radius, "20px");
+  assert.notEqual(cardStyle.shadow, "none");
+  assert.match(cardStyle.background, /^linear-gradient\(/);
+  assert.equal(cardStyle.backdrop, "blur(120px)");
   const entries = [
     ["Web", "A site or a landing page, from the first sketch to going live."],
     ["App development", "A phone or desktop app, priced only once its scope is known."],

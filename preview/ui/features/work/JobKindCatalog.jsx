@@ -1,4 +1,5 @@
 import React from "react";
+import { Card } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
@@ -17,18 +18,16 @@ export default function JobKindCatalog({ items, onChooseKind }) {
         sx={{ listStyle: "none", m: 0, p: 0 }}
       >
         {items.map(item => (
-          <VuiBox
+          <Card
             component="li"
             key={item.value}
-            display="grid"
-            alignContent="start"
-            gap={1.5}
-            variant="gradient"
-            bgColor="dark"
-            borderRadius="xl"
-            shadow="xxl"
-            p={{ xs: 2, sm: 3 }}
-            minWidth={0}
+            sx={{
+              display: "grid",
+              alignContent: "start",
+              gap: 1.5,
+              p: { xs: 2, sm: 3 },
+              minWidth: 0
+            }}
           >
             <VuiTypography component="h3" variant="h6" color="white" fontWeight="bold" sx={{ overflowWrap: "anywhere" }}>
               {item.label}
@@ -46,7 +45,7 @@ export default function JobKindCatalog({ items, onChooseKind }) {
             >
               Create job
             </VuiButton>
-          </VuiBox>
+          </Card>
         ))}
       </VuiBox>
     </VuiBox>
