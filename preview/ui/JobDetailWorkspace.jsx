@@ -558,6 +558,15 @@ export default function JobDetailWorkspace() {
         fullWidth
         maxWidth="sm"
         aria-labelledby="job-delete-title"
+        // MUI 5.18 vnucuje role="presentation" a aria-modal nepřidává,
+        // dokud dialog není skutečně modální (keepMounted přepínač výš).
+        // Otevřený dialog ale modální je: má závěs na celou obrazovku a
+        // zavírá se jen Cancel nebo Escape. Bez týhle dvojice říká odečítač
+        // "prezentace", Apple, modality: "Always give people an obvious
+        // way to dismiss a modal view", a první podmínkou je vědět, že
+        // modální okno vůbec je.
+        role="dialog"
+        aria-modal="true"
         PaperProps={{ sx: dialogPaperSx }}
       >
         <DialogTitle id="job-delete-title">

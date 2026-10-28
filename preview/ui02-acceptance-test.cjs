@@ -171,14 +171,35 @@ async function seed(page) {
     const zaloz = await page.evaluate(async () => {
       const D = window.Etalon.data;
       window.Etalon.app.jdi('nova');
-      await new Promise(r => setTimeout(r, 400));
-      const v = document.querySelector('.view[data-view="nova"]');
-      v.querySelector('[data-pole="klient"]').value = 'Klient';
-      v.querySelector('[data-pole="nazev"]').value = 'Zakázka pro akceptaci';
-      v.querySelector('[data-pole="cena"]').value = '1000';
+      await new Promise(r => setTimeout(r, 600));
+      // Táhle úkony míří na React plášť (preview/ui/VisionApp.jsx,
+      // MIGRATED_ROUTES drží i 'nova'). Klasický .view[data-view="nova"]
+      // je na téhle trase display:none !important (preview/ui/shell.css:17),
+      // takže formulář se musí plnit přes data-new-job-*.
+      const shell = document.querySelector('[data-ui="vision-new-job"]');
+      if (!shell) throw new Error('React plášť Nové zakázky se nevykreslil');
+      const client = shell.querySelector('[data-new-job-field="client"]');
+      const name = shell.querySelector('[data-new-job-field="name"]');
+      const price = shell.querySelector('[data-new-job-field="price"]');
+      // Pole jsou ŘÍZENÁ vstupní pole Reactu (value={draft.client} v
+      // NewJobForm.jsx). Případné přiřazení .value a dispatch úderu do
+      // inputu by nic nezměnilo: při příštím vykreslení si React hodnotu
+      // přečte z vlastního stavu a přepíše ji zpátky. Hodnota se proto
+      // musí napsat přes nativní setter, kterým prohlížeč sám zapisuje
+      // text, teprve pak se nahlasí úder.
+      const napis = (el, hodnota) => {
+        const setter = Object.getOwnPropertyDescriptor(
+          Object.getPrototypeOf(el), 'value').set;
+        setter.call(el, hodnota);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      napis(client, 'Klient');
+      napis(name, 'Zakázka pro akceptaci');
+      napis(price, '1000');
+      await new Promise(r => setTimeout(r, 300));
       const pred = D.zive().length;
-      v.querySelector('[data-akce="zaloz"]').click();
-      await new Promise(r => setTimeout(r, 200));
+      shell.querySelector('[data-new-job-create]').click();
+      await new Promise(r => setTimeout(r, 600));
       const r = await window.Etalon.sklad.odesliVse();
       return { pred, po: D.zive().length, cislo: (D.zive()[0] || {}).cislo || null,
         odeslano: r && r.poslano, veta: r && r.veta };
@@ -193,12 +214,25 @@ async function seed(page) {
       const D = window.Etalon.data;
       const z = D.zive()[0];
       window.Etalon.app.jdi('zakazka', z.id);
-      await new Promise(r => setTimeout(r, 400));
-      const v = document.querySelector('.view[data-view="zakazka"]');
-      const pole = v.querySelector('[data-pole="nazev"]');
-      pole.value = 'Přejmenovaná zakázka';
-      pole.dispatchEvent(new Event('change', { bubbles: true }));
+      await new Promise(r => setTimeout(r, 600));
+      const shell = document.querySelector('[data-ui="vision-job-detail"]');
+      if (!shell) throw new Error('React plášť detailu zakázky se nevykreslil');
+      const pole = shell.querySelector('[data-job-field="name"]');
+      // Řízené pole Reactu, tazý důvod jako u Nové zakázky výš. Setter se
+      // bere z prototypu TOHO prvku, ne z HTMLInputElement: další krok je
+      // textarea a jeho setter by illegal invocation hodil.
+      const setter = Object.getOwnPropertyDescriptor(
+        Object.getPrototypeOf(pole), 'value').set;
+      setter.call(pole, 'Přejmenovaná zakázka');
+      pole.dispatchEvent(new Event('input', { bubbles: true }));
       await new Promise(r => setTimeout(r, 200));
+      // Změna se zapisuje při OPUŠTĚNÍ pole (Field, JobDetailWorkspace.jsx:103,
+      // onBlur). Syntetický 'blur' úder nestačí, protože zuba je skutečný
+      // přesun ohniska: pole se zaměří a pak se zaměří jiné.
+      pole.focus();
+      const dalsi = shell.querySelector('[data-job-field="nextStep"]');
+      if (dalsi) dalsi.focus(); else pole.blur();
+      await new Promise(r => setTimeout(r, 400));
       await window.Etalon.sklad.odesliVse();
       return { nazev: D.zakazka(z.id).nazev };
     });
@@ -226,8 +260,8 @@ async function seed(page) {
       const D = window.Etalon.data;
       const z = D.zive()[0];
       window.Etalon.app.jdi('zakazka', z.id);
-      await new Promise(r => setTimeout(r, 400));
-      document.querySelector('.view[data-view="zakazka"] [data-akce="smaz"]').click();
+      await new Promise(r => setTimeout(r, 600));
+      document.querySelector('[data-ui="vision-job-detail"] [data-job-delete]').click();
       await new Promise(r => setTimeout(r, 200));
       return z.id;
     });
@@ -237,18 +271,21 @@ async function seed(page) {
        in the app, so all three parts of that sentence are measured here:
        it announces itself as a dialog, it is modal, and it can be left
        without deleting anything. Escape is the way; a button is not
-       enough, because the confirmation asks for a two second hold. */
+       enough, because the confirmation asks for a two second hold.
+
+       Dialog drží React plášť (JobDetailWorkspace.jsx:554,
+       data-job-delete-dialog), ne klasický závěs [data-p="potvrzeni"]. */
     const modal = await page.evaluate(() => {
-      const zaves = document.querySelector('.view[data-view="zakazka"] [data-p="potvrzeni"]');
-      const okno = zaves.querySelector('.q-dialog');
+      const okno = document.querySelector('[data-job-delete-dialog]');
+      if (!okno) throw new Error('React dialog smazání se neotevřel');
       const videt = el => el.getClientRects().length > 0;
       return {
-        hidden: zaves.hidden,
+        hidden: okno.getAttribute('aria-hidden') === 'true' || !videt(okno),
         role: okno.getAttribute('role'),
         modal: okno.getAttribute('aria-modal'),
         zive: window.Etalon.data.zive().length,
         tlacitka: [...okno.querySelectorAll('button')].map(b => b.textContent.trim().slice(0, 20)),
-        fokusVDialogu: zaves.contains(document.activeElement),
+        fokusVDialogu: okno.contains(document.activeElement),
         tabuv: [...okno.querySelectorAll('button')].every(b => videt(b) && b.getAttribute('tabindex') !== '-1')
       };
     });
@@ -259,8 +296,16 @@ async function seed(page) {
     if (!modal.fokusVDialogu) chyby.push('dialog: fokus po otevreni nezustal v dialogu');
     await page.keyboard.press('Tab');
     const poTabu = await page.evaluate(() => {
-      const zaves = document.querySelector('.view[data-view="zakazka"] [data-p="potvrzeni"]');
-      return { vDialogu: zaves.contains(document.activeElement), akce: (document.activeElement.dataset || {}).akce || null };
+      // Ohnisko se ptá toho kontejneru, který dialog doopravdy drží:
+      // React plášť (data-job-delete-dialog), ne klasický závěs
+      // [data-p="potvrzeni"], který je na téhle trase display:none.
+      const okno = document.querySelector('[data-job-delete-dialog]');
+      const aktiv = document.activeElement;
+      return {
+        vDialogu: !!(okno && aktiv && okno.contains(aktiv)),
+        akce: (aktiv && aktiv.dataset ? aktiv.dataset.akce : null) || null,
+        co: aktiv ? (aktiv.textContent || aktiv.tagName).trim().slice(0, 24) : null
+      };
     });
     report.push('dialog po Tabu: ' + JSON.stringify(poTabu));
     if (!poTabu.vDialogu) chyby.push('dialog: Tab z dialogu unikal ven, ' + JSON.stringify(poTabu));
@@ -269,7 +314,7 @@ async function seed(page) {
     // obrazovku, na kterou zbyvajici mereni civaji. Neni to vyjimka pro
     // tuto branu, je to popis toho, co Escape v appce dela.
     await page.evaluate(() => {
-      const t = document.querySelector('.view[data-view="zakazka"] [data-akce="smazOpravdu"]');
+      const t = document.querySelector('[data-job-delete-dialog] [data-job-delete-confirm]');
       if (!t) return 'neni';
       const r = t.getBoundingClientRect();
       t.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, isPrimary: true, pointerType: 'mouse', clientX: r.left + 2, clientY: r.top + 2 }));
@@ -278,12 +323,12 @@ async function seed(page) {
     await page.waitForTimeout(900);
     const smaz = await page.evaluate(async () => {
       const D = window.Etalon.data;
-      const t = document.querySelector('.view[data-view="zakazka"] [data-akce="smazOpravdu"]');
+      const t = document.querySelector('[data-job-delete-dialog] [data-job-delete-confirm]');
       if (t) t.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }));
       await new Promise(r => setTimeout(r, 300));
       await window.Etalon.sklad.odesliVse();
-      const dial = document.querySelector('.view[data-view="zakazka"] [data-p="potvrzeni"]');
-      return { vAppce: D.zive().length, dialog: dial ? dial.hidden : 'chybi',
+      const dial = document.querySelector('[data-job-delete-dialog]');
+      return { vAppce: D.zive().length, dialog: dial ? (dial.getAttribute('aria-hidden') === 'true') : 'chybi',
         vsech: D.db.zakazky.map(z => (z.smazano ? 'smazano:' : 'ziva:') + z.nazev) };
     });
     report.push('delete v appce: ' + JSON.stringify(smaz));
@@ -304,11 +349,14 @@ async function seed(page) {
        to, and its text is reported rather than assumed. */
     const predUndo = smaz.vAppce;
     await page.evaluate(() => window.Etalon.app.jdi('zakazky'));
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(900);
     const undo = await page.evaluate(() => {
       const videt = el => el.getClientRects().length > 0;
-      const t = [...document.querySelectorAll('.view.on button, .view.on [role="button"]')]
-        .filter(b => videt(b) && /\bundo\b/i.test(b.textContent))[0];
+      // Undo nese React plášť na seznamu zakázek (JobsWorkspace.jsx:602,
+      // [data-jobs-undo] s tlačítkem [data-job-undo]). Klasický
+      // .q-toast[data-p="toastSmaz"] je na téhle trase display:none.
+      const t = [...document.querySelectorAll('[data-job-undo]')]
+        .filter(b => videt(b))[0];
       if (!t) return { chybi: true, zive: window.Etalon.data.zive().length };
       t.click();
       return { chybi: false, akce: t.dataset.akce || null, zivePred: window.Etalon.data.zive().length };
@@ -332,26 +380,22 @@ async function seed(page) {
        zmizel a nic nesmazal. */
     await page.evaluate(async ([id]) => {
       window.Etalon.app.jdi('zakazka', id);
-      await new Promise(r => setTimeout(r, 400));
-      document.querySelector('.view[data-view="zakazka"] [data-akce="smaz"]').click();
-      await new Promise(r => setTimeout(r, 250));
+      await new Promise(r => setTimeout(r, 600));
+      document.querySelector('[data-ui="vision-job-detail"] [data-job-delete]').click();
+      await new Promise(r => setTimeout(r, 300));
     }, [idZakazky]);
     const predEscape = await page.evaluate(() => window.Etalon.data.zive().length);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(500);
     const poEscape = await page.evaluate(() => {
-      const zaves = document.querySelector('.view[data-view="zakazka"] [data-p="potvrzeni"]');
-      const on = document.querySelector('.view.on');
-      return { hidden: zaves.hidden, zive: window.Etalon.data.zive().length,
-        obrazovka: on ? on.dataset.view : null };
+      const okno = document.querySelector('[data-job-delete-dialog]');
+      const videt = okno && okno.getClientRects().length > 0;
+      return { hidden: !videt, zive: window.Etalon.data.zive().length,
+        obrazovka: window.Etalon.app.aktualni };
     });
     report.push('Escape z dialogu: ' + JSON.stringify({ predEscape, ...poEscape }));
     if (poEscape.hidden !== true) chyby.push('Escape dialog nezavrel: ' + JSON.stringify(poEscape));
     if (poEscape.zive !== predEscape) chyby.push('Escape zakazku smazal: ' + JSON.stringify(poEscape));
-    await page.evaluate(() => {
-      const zrusit = document.querySelector('.view[data-view="zakazka"] [data-akce="smazZpet"]');
-      if (zrusit) zrusit.click();
-    });
 
     report.push('dotazu na server: ' + dvojice.log.length +
       ' (stažení všech kolekcí, zápis firmy, seodata, klienta, zakázky a checklistu, pak náhrobek)');

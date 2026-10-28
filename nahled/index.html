@@ -50699,13 +50699,13 @@ INVOICES ISSUED
           <tr><th>From</th><th>What it is</th></tr>
         </thead>
         <tbody>
+          <tr data-akce="importNahled">
+            <td>Papayai backup (náhled)</td>
+            <td class="muted">JSON file - co se zmeni</td>
+          </tr>
           <tr data-akce="import">
             <td>Papayai backup</td>
             <td class="muted">JSON file</td>
-          </tr>
-          <tr data-akce="fakturoid" data-p="fakturoid">
-            <td>From Fakturoid</td>
-            <td class="muted">invoice export</td>
           </tr>
           <!-- Záloha, kterou si udělalo stažení databáze dolů při prvním
                srovnání (preview/sklad.js, zalohaVPameti). Řádek je ve
@@ -50761,8 +50761,8 @@ INVOICES ISSUED
 
       </div>
 
-      <input type="file" data-pole="zaloha" accept="application/json,.json"
-             aria-label="Backup file" hidden>
+      <input type="file" data-pole="zalohaNahled" accept="application/json,.json"
+             aria-label="Backup preview file" hidden>
       <input type="file" data-pole="faktury" accept="application/json,.json"
              aria-label="Invoice export from Fakturoid" hidden>
 
