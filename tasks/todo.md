@@ -5881,3 +5881,32 @@ neoslabuje a nález, který nejde srovnat, se zapisuje jako deklarovaná výjimk
 s důvodem, ne jako tichá oprava. Zrušit pět pohybových kontraktů bez náhrady
 je rozhodnutí vlastníka, ne úklid agenta. Do rozhodnutí zůstává brána
 červená a je to vidět v manifestu.
+
+
+## 28. října 2026: Kontrakty zvětšení textu a fokusu měří zase Vision artefakt
+
+**CO SE UDĚLALO.** Do brány `vision-routes` přibyl druhý test
+(`preview/ui-routes-test.cjs:154-248`), který měří na **vydávaném** Vision
+sestavení ty a11y kontrakty, o které přišla slepá legacy brána: viewport
+nesmí zakázat zvětšení (`user-scalable=no` ani `minimum-scale`, a když je
+`maximum-scale`, musí nechat aspoň dvojnásobek), root i body musí nechat
+`pinch-zoom` nebo `auto`, dvouprstý `touchmove` a trojice WebKit gesture
+událostí musí dojít do prohlížeče nezrušené, snížený pohyb nesmí schovat
+obsah trasy a Escape v dialogu mazání musí vrátit fokus na tlačítko, které
+ho otevřelo.
+
+**PROČ ZVLÁŠŤ, A NE OPRAVA LEGACY BRÁNY.** Legacy brána
+(`preview/accessibility-nasucho.cjs`) čeká na `window.Etalon.app`, tedy na
+rám, který se do Vision sestavení nesestavuje; její oslabení nebo zrušení je
+rozhodnutí vlastníka (zapsané v předchozím oddíle). Tenhle test nic
+neoslabuje: přidává měření na artefaktu, který se opravdu vydává, a pokrývá
+první tři kontrakty z osmi, které legacy brána ztratila.
+
+**OVĚŘENÍ.** `node prime/brany.js vision-routes` = exit 0, dva testy
+(6,5 s a 4,7 s). Naměřeno na 390x844 s `isMobile` a `hasTouch`: dokument se
+nescrolluje do strany, fokus po Escape skončil na textu "Erase everything".
+
+**CO ZŮSTÁVÁ OTEVŘENÉ.** Pohybové kontrakty legacy brány (Lenis, dopočítání
+hodnot, fokus v plachtě, připíchnutá deska) na Vision plášti nemají
+protějšek a čekají na rozhodnutí vlastníka. Pořadí fokusu uvnitř karet
+Nastavení není změřené.
