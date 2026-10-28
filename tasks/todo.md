@@ -5785,3 +5785,60 @@ prostředí neviděl, závěry jsou z DOM a vypočtených stylů.
 počítáním v `preview/ui/route-registry.mjs` je 36 `partial` a 4 `flow`
 (`klient`, `klient-plus`, `nabidka`, `zakazka`), součet 40. To je pokrytí tras, ne důkaz vizuální shody s
 připnutou šablonou; ta zůstává otevřená.
+
+
+## 28. října 2026: Pokrytí všech 40 tras jako brána a tři nálezy z recenze
+
+**CO SE UDĚLALO.** Nová brána `vision-routes` (`prime/brany.js:79-81`,
+`preview/ui-routes-test.cjs`) staví appku dočasným `PAPAYAI_OUT`, přihlásí
+fixture vlastníka s pěti záznamy a projde **všech 40 registrovaných tras na
+1440 i na 390 px**. U každé trasy padá, když se nevykreslí povrch s cílovým
+`data-route-id`, když na ní zůstane věta "This screen is unavailable in the
+Vision UI build.", když je stav jiný než `partial` nebo `flow`, nebo když se
+dokument posune do strany. Pojistka proti prázdnému běhu počítá návštěvy
+(`preview/ui-routes-test.cjs:97`). Manifest má teď **100 bran**.
+
+**DVA NEGATIVNÍ TESTY, NE TVRZENÍ.** Brána byla ověřena tak, že se dočasně
+rozbil stav: (1) trasa `uvod` označená jako `unavailable` shodila běh hned na
+kontrolním tvrzení registru; (2) trasa `klient` s cílem na neexistující trasu
+shodila běh hláškou "no surface for null" i "the unavailable placeholder is
+still rendered". Oba zásahy byly vráceny, `git diff` na registru je prázdný.
+
+**PŘIHLÁŠENÍ MÁ VLASTNÍ POVRCH.** `prihlaseni` se kreslilo mimo společný panel,
+takže nemělo `data-route-id` ani `data-route-status` a žádná kontrola pokrytí
+jej neviděla (`preview/ui/App.jsx:259-276`). Obal je teď týž jako u ostatních
+tras; vnitřní region "Account and synchronization" zůstal.
+
+**NÁLEZ RECENZE, KTERÝ BYL V KÓDU ŠPATNĚ.** Komentář v modelu tvrdil, že legacy
+obrazovka žádný strop velikosti zálohy nemá, a proto se prý procenta
+nevymýšlejí. Legacy strop **má**: `STROP_PRENOSU = 5 * 1024 * 1024`
+(`preview/moduly/50-system.js:2470`), pruh podle něj a popisek "of 5 MB"
+(`:2489-2505`). Model proto teď nese tutéž konstantu
+(`preview/ui/settings-runtime.mjs:83`), posílá `sizeText` s "of 5 MB" a
+`sizePercent` z téhož stropu, s minimem jednoho procenta u neprázdné zálohy
+(`:362-363`), takže se pruh kreslí ze skutečného podílu. Devadesátiprocentní
+výstražná barva legacy pruhu portovaná není a je to zapsané jako mezera.
+
+**NEÚSPĚCH ZÁLOHY BYL NEVIDITELNÝ.** Obnova souboru, který není z Papayai,
+dřív jen vrátila `false` a obrazovka nic neřekla. Teď se výsledek píše do
+stavového řádku panelu (legacy to hlásil nahlas): odmítnutý soubor, chybějící
+kopie v kartě, nepřečtený soubor faktur i dokončené smazání mají vlastní větu
+(`preview/ui/settings-runtime.mjs:142,364,598-619,646-649`).
+
+**MODEL MÁ VLASTNÍ TEST.** `preview/ui-settings-runtime-test.cjs` (3 testy,
+bez prohlížeče, falešná datová vrstva s tvarem `preview/data.js`) připíná
+mapování polí, ceník, pravidla, dock, šestnáct kolekcí se stropem 5 MB,
+zápisy přes datového vlastníka, odmítnuté hodnoty i viditelné výsledky zálohy.
+Běží uvnitř brány `vision-runtime`, která tím má dva soubory a vyžaduje
+`--test-concurrency=1` i `skript:` (`prime/brany.js:76-78`); bez pole `skript`
+runner hledal soubor `--test-concurrency=1` a preflight správně zastavil běh.
+
+**OVĚŘENÍ.** `node prime/brany.js build vision-build vision-runtime
+vision-routes` = 4/4 exit 0; `node prime/brany.js vision-shell` = exit 0.
+Parity inventory dostala řádky pro `nastaveni` a `data` (řádky 90 a 91) a
+novou sekci s mapou chování; po opravě stropu a stavových vět byly její
+zastaralé závěry přepsány tak, aby nelhaly opačným směrem.
+
+**CO ZŮSTÁVÁ OTEVŘENÉ.** Pokrytí tras není vizuální shoda s připnutou
+šablonou: u žádné trasy není srovnávací snímek proti upstream kompozici, chybí
+768 px snímky, živé potvrzení Supabase a stavy klávesnicového fokusu.

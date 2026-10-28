@@ -75,6 +75,13 @@ const KOLEKCE = Object.freeze([
 
 const KOL_NA_STRANU = 6;
 
+/* Strop jednoho přenosu, opsaný z legacy obrazovky
+   (preview/moduly/50-system.js:2470). Není to mez prohlížeče: od vlny 13
+   databáze na disku neleží a pruh měří něco jiného a pravdivého, jak
+   velké je jedno celé stažení dolů. Pět megabajtů je volená mez, aby
+   srovnání zůstalo okamžité. */
+const STROP_PRENOSU = 5 * 1024 * 1024;
+
 function zamraz(radky) {
   return Object.freeze(radky.map(radek => Object.freeze(radek)));
 }
@@ -127,6 +134,12 @@ export function vytvorSettingsRuntime(Etalon, kontext = {}) {
   const githubStav = typeof kontext.github === "function" ? kontext.github : () => null;
 
   let razeni = { key: "name", direction: "ascending" };
+  /* Poslední věta o záloze. Legacy obrazovka hlásila výsledek uložení,
+     obnovy i smazání nahlas (rekni v 50-system.js); ve Vision plášti
+     není hlas, takže se výsledek píše do stavového řádku panelu. Bez
+     toho by neúspěšná obnova souboru nebyla vidět vůbec a člověk by
+     čekal, že se data načetla. */
+  let zalohaVeta = "";
   let strana = 1;
   let automatizace = { status: "", result: "" };
 
@@ -341,13 +354,16 @@ export function vytvorSettingsRuntime(Etalon, kontext = {}) {
         { label: "Payments", valueText: D.cislo(pocetKolekce(db, "platby")) },
         { label: "Clients", valueText: D.cislo(pocetKolekce(db, "klienti")) }
       ]),
-      sizeText: kilobajty(bajtu),
-      /* Procenta se neposílají: legacy obrazovka žádný strop nemá a
-         vymyslet ho by znamenalo vyrobit číslo, které nikde není.
-         Bez procent se pruh nekreslí. */
-      statusText: mam
+      /* Strop se neopisuje do obrazovky: legacy píše "of 5 MB" vedle
+         velikosti a pruh plní podle téhož stropu
+         (velikostDo, 50-system.js:2489). Prázdná záloha má nula
+         procent, jinak aspoň jedno procento, protože nulový pruh
+         vypadá jako rozbitý ukazatel, ne jako malá data. */
+      sizeText: kilobajty(bajtu) + " of 5 MB",
+      sizePercent: bajtu ? Math.max(1, Math.min(100, Math.round(bajtu / STROP_PRENOSU * 100))) : 0,
+      statusText: zalohaVeta || (mam
         ? "This tab holds a copy from " + (z.kdy ? D.datum(String(z.kdy).slice(0, 10)) : "earlier") + ", until you close it. Only a file keeps it."
-        : "The database holds your work. A file is the copy you can take away.",
+        : "The database holds your work. A file is the copy you can take away."),
       invoiceImportAvailable: Boolean(Etalon.penize && typeof Etalon.penize.importFakturoid === "function"),
       sessionBackupAvailable: mam,
       groups: Object.freeze(groups),
@@ -583,25 +599,45 @@ export function vytvorSettingsRuntime(Etalon, kontext = {}) {
     if (!Etalon.ucet.mam() || typeof D.import !== "function") return false;
     try {
       D.import(String(text));
-      return true;
     } catch {
+      /* Věta je opsaná z legacy obrazovky (nactiZalohu, 50-system.js):
+         soubor, který není z Papayai, se pozná a řekne se to. */
+      zalohaVeta = "That file is not from Papayai, so nothing was loaded.";
+      oznam();
       return false;
     }
+    zalohaVeta = "Loaded " + D.kusy((D.db && D.db.zakazky ? D.db.zakazky.length : 0), "job") + ".";
+    return true;
   }
 
   function obnovZalohuSession() {
     const z = typeof S.zaloha === "function" ? S.zaloha() : null;
-    if (!z || !z.text) return false;
+    if (!z || !z.text) {
+      zalohaVeta = "This tab holds no copy from before the download.";
+      oznam();
+      return false;
+    }
     return obnovZalohu(z.text);
   }
 
   async function nactiFaktury(soubor) {
     const penize = Etalon.penize;
     if (!soubor || !penize || typeof penize.importFakturoid !== "function") return false;
-    const text = await soubor.text();
+    let text = "";
     try {
-      return Boolean(penize.importFakturoid(text));
+      text = await soubor.text();
     } catch {
+      zalohaVeta = "The file would not read.";
+      oznam();
+      return false;
+    }
+    try {
+      const vysledek = penize.importFakturoid(text);
+      zalohaVeta = vysledek && vysledek.zprava ? String(vysledek.zprava) : "The invoice file was read.";
+      return Boolean(vysledek);
+    } catch {
+      zalohaVeta = "The file would not read.";
+      oznam();
       return false;
     }
   }
@@ -609,6 +645,7 @@ export function vytvorSettingsRuntime(Etalon, kontext = {}) {
   function vymazVse() {
     if (!Etalon.ucet.mam() || typeof D.vycisti !== "function") return false;
     D.vycisti();
+    zalohaVeta = "The device is empty.";
     return true;
   }
 

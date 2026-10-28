@@ -307,12 +307,24 @@ function AppShell({ snapshot, runtime, colorMode }) {
           </Alert>
         )}
         {resolveRoute(active).id === "prihlaseni" ? (
-          <AuthWorkspace
-            snapshot={snapshot}
-            auth={runtime.auth}
-            sync={runtime.sync}
-            onAuthenticated={() => navigate("Overview")}
-          />
+          /* Přihlášení je jediná trasa, která se kreslí mimo společný
+             panel, takže neměla data-route-id ani data-route-status.
+             Bez nich ji žádná kontrola pokrytí nevidí a vypadá jako
+             chybějící obrazovka. Obal je týž jako u ostatních tras. */
+          <VuiBox
+            component="section"
+            aria-label="Sign in route"
+            data-route-id="prihlaseni"
+            data-route-status={resolveRoute("prihlaseni").status}
+            data-route-target="prihlaseni"
+          >
+            <AuthWorkspace
+              snapshot={snapshot}
+              auth={runtime.auth}
+              sync={runtime.sync}
+              onAuthenticated={() => navigate("Overview")}
+            />
+          </VuiBox>
         ) : (
         <PreviewDashboard
           active={active}
