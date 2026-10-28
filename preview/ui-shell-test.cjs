@@ -26,12 +26,12 @@ test("Vision UI shell renders and navigation works on desktop, tablet, and phone
   assert.equal(routeRegistry.every(route => ["partial", "flow", "unavailable"].includes(route.status)), true,
     "every registered screen must resolve to a partial view, a reachable flow, or an explicit unavailable state");
   assert.deepEqual(routeRegistry.filter(route => route.status === "partial").map(route => route.id).sort(),
-    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "cashflow", "dokumenty", "github", "hledani", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "nova", "outreach", "pipeline", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
+    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "cashflow", "data", "dokumenty", "github", "hledani", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "nastaveni", "nova", "outreach", "pipeline", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
     "work and GitHub routes use their scoped owner APIs; other unavailable routes stay explicit");
   assert.deepEqual(routeRegistry.filter(route => route.status === "flow").map(route => route.id).sort(),
     ["klient", "nabidka", "zakazka"], "detail and main-menu destinations must map through existing flows");
-  assert.equal(routeRegistry.filter(route => route.status === "unavailable").length, registeredViews.length - 36,
-    "every remaining route must be explicitly unavailable");
+  assert.equal(routeRegistry.filter(route => route.status === "unavailable").length, registeredViews.length - 38,
+    "only the two routes with no owner surface yet (first run, client plus) may stay explicitly unavailable");
   assert.equal(routeTarget("hledani"), "Search");
   assert.equal(routeTarget("kasa"), "Cash");
   assert.equal(routeTarget("vyhled"), "Runway");
@@ -166,13 +166,14 @@ ${build.stderr}`);
   assert.deepEqual(routeRows.map(row => row.id).sort(), [...moduleRouteIds, "dokumenty", "nova", "outreach", "provoz", "radar", "ridic", "zapis", "ukony", "soukromi", "terminy", "pripojeni", "prihlaseni"].sort(),
     "The sidebar must expose every main-menu destination plus New job, Documents, Operations, Driver overview, Outreach, Deadlines, Capture, Actions, Connections, Sign in, and Privacy; this does not assert all registered views");
   assert.deepEqual(routeRows.filter(row => row.status === "partial").map(row => row.id).sort(),
-    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "dokumenty", "github", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "nova", "outreach", "pipeline", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
+    ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "dokumenty", "github", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "nastaveni", "nova", "outreach", "pipeline", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
     "sidebar destinations with implemented content must disclose partial parity");
   assert.equal(routeRows.find(row => row.id === "soukromi").status, "partial");
   const unavailableRows = routeRows.filter(row => row.status === "unavailable");
-  assert.equal(unavailableRows.length, 1, "unimplemented main-menu routes must stay explicitly unavailable");
-  assert.equal(unavailableRows.every(row => !row.disabled && /Unavailable/.test(row.name)), true,
-    "unmapped routes must remain navigable and visibly marked unavailable");
+  assert.deepEqual(unavailableRows.map(row => row.id), [],
+    "every main-menu destination must now resolve to a real Vision workspace");
+  assert.equal(routeRows.some(row => /Unavailable/.test(row.name)), false,
+    "no sidebar destination may still be labelled as unavailable");
   const groupHeadingIds = await page.locator('nav[aria-label="Main navigation"] h2[id^="papayai-navigation-"]')
     .evaluateAll(headings => headings.map(heading => heading.id));
   assert.equal(new Set(groupHeadingIds).size, groupHeadingIds.length,
@@ -1157,13 +1158,53 @@ ${build.stderr}`);
   assert.equal(await signedInPage.getByText("This screen is unavailable in the Vision UI build.").count(), 0);
   await signedInPage.getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();
-  const unavailableRouteBefore = await signedInPage.evaluate(() => window.location.hash);
-  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Settings (Unavailable)" }).click();
-  assert.equal(await signedInPage.getByRole("heading", { name: "Settings", exact: true }).count(), 1,
-    "a deliberately unavailable route must render its explicit unavailable page");
-  assert.equal(await signedInPage.getByText("This screen is unavailable in the Vision UI build.").isVisible(), true);
-  assert.equal(await signedInPage.evaluate(() => window.location.hash), unavailableRouteBefore,
-    "unavailable Vision routes must not rewrite the legacy hash/history");
+  await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Settings", exact: true }).click();
+  const settingsRoute = signedInPage.locator('section[data-route-id="nastaveni"]');
+  await settingsRoute.waitFor();
+  assert.equal(await settingsRoute.getAttribute("data-route-status"), "partial",
+    "Settings must render its workspace, not the unavailable placeholder");
+  const settingsWorkspace = signedInPage.getByRole("region", { name: "Settings workspace" });
+  assert.equal(await settingsWorkspace.isVisible(), true);
+  assert.equal(await signedInPage.getByText("This screen is unavailable in the Vision UI build.").count(), 0);
+  /* Peníze a odtok čte model z dat: zůstatek je v testovací databázi
+     nula, takže obrazovka musí říct "No balance, no runway", ne nulu
+     vydávanou za měření. */
+  assert.equal(await settingsWorkspace.getByText("No balance, no runway.", { exact: true }).count(), 1,
+    "Settings must derive the balance note from the stored balance");
+  assert.equal(await settingsWorkspace.getByLabel("Account balance (CZK)", { exact: true }).count(), 1);
+  assert.equal(await settingsWorkspace.getByLabel("Web, from (CZK)", { exact: true }).count(), 1,
+    "the price list must keep the six owner-entered starting prices");
+  assert.equal(await settingsWorkspace.getByText("Burn per month", { exact: true }).count(), 1);
+  assert.equal(await settingsWorkspace.getByText("What it adds up to", { exact: true }).count(), 1);
+
+  /* Přepínač zvuku zapisuje do dat, ne do stavu komponenty; důkaz je
+     proto v data.js, ne v DOM. */
+  const soundsBefore = await signedInPage.evaluate(() => window.Etalon.data.db.nastaveni.zvuk === true);
+  await settingsWorkspace.getByLabel("Interface sounds", { exact: true }).click();
+  await signedInPage.waitForFunction(expected => window.Etalon.data.db.nastaveni.zvuk === expected, !soundsBefore);
+
+  /* Noční skin je volba v datech a plášť ji musí opravdu použít, jinak
+     by ovladač jen zapisoval hodnotu, kterou nikdo nečte. */
+  await settingsWorkspace.getByRole("radio", { name: "Night", exact: true }).click();
+  await signedInPage.waitForFunction(() => window.Etalon.data.db.nastaveni.skin === "skin-noc");
+  assert.equal(await signedInPage.evaluate(() => window.PapayaiRuntime.cti().nastaveni.settings.appearance.skin), "skin-noc");
+  await settingsWorkspace.getByRole("button", { name: "Follow system", exact: true }).click();
+  await signedInPage.waitForFunction(() => window.Etalon.data.db.nastaveni.skin === "auto");
+
+  const settingsDataLink = settingsWorkspace.getByRole("button", { name: "Open data and backup", exact: true });
+  await settingsDataLink.first().click();
+  const dataRoute = signedInPage.locator('section[data-route-id="data"]');
+  await dataRoute.waitFor();
+  assert.equal(await dataRoute.getAttribute("data-route-status"), "partial");
+  const dataWorkspace = signedInPage.getByRole("region", { name: "Data and backup workspace" });
+  assert.equal(await dataWorkspace.isVisible(), true);
+  assert.equal(await dataWorkspace.getByRole("region", { name: "Data collections" }).isVisible(), true,
+    "the detailed data route must list the loaded collections");
+  assert.equal(await dataWorkspace.getByRole("table", { name: "Collections", exact: true }).count(), 1);
+  assert.equal(await dataWorkspace.getByRole("button", { name: "Erase everything", exact: true }).count(), 1,
+    "the destructive erase stays behind its confirmation dialog on the data route too");
+  assert.equal(await dataWorkspace.getByRole("button", { name: "Save backup", exact: true }).count(), 1);
+  assert.equal(await signedInPage.getByText("This screen is unavailable in the Vision UI build.").count(), 0);
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();
   const proposalsQuickLink = signedInHome.getByRole("button", { name: "Proposals", exact: true });

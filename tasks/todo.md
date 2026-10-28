@@ -1080,64 +1080,65 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### UI-04 | Cash, Cashflow a roční sheet
 
-- **Stav:** planned. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 08/35/42.
+- **Stav:** in-progress. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 08/35/42.
 - **Závisí na:** VIS-10, DAT-05.
 - **Zdroje:** `preview/screens/09-kasa.html`, `preview/screens/44-cashflow.html`, `preview/screens/14-kasa-rok.html`, `preview/moduly/20-penize.js`.
 - **Změna:** Plochy 08/35/42: skutečnost vs očekávání, jedna hlavní finanční otázka, dohledatelné položky a roční souvislosti.
 - **Hotovo, když:** Částky a období grafu/tabulky souhlasí; unknown/negative a DPH nejsou schované; sheet má funkční focus/safe area.
 - **Ověření:** Jednotlivé route v built browseru: empty/loaded/error/read-only/saving podle relevance, 320/390/768/1440/1920 Den/Noc; konzole, keyboard, inkoust/kolize a potvrzený serverový tok.
 - **Návrat/omezení dopadu:** Vrátit jen tento screen balík; zachovat datové opravy, ID a deep-link aliasy. Neskrýt chybu za prázdná data.
-- **Důkaz:** Plocha má baseline smoke, ale nový task-specific1.0.1 funkční redesign není doložen.
+- **Důkaz:** Postavený prohlížeč ověřuje uhrazené/otevřené/prošlé faktury, oddělený Cashflow s předplatnými, DPH a upomínkami, skutečné a očekávané měsíce, záporný/neznámý zůstatek, bezpečnou oblast a návrat fokusu ročního sheetu, přetečení při šířkách 320/390/768/1440/1920 a kontrast Home/Cash/Runway (`preview/ui-finance-workspaces-test.cjs:72-107,139-167,186-241,243-283,335-348`). Samostatné testy Cash a scénářů prošly (`preview/ui-cash-workspace-test.cjs:54-103`, `preview/ui-scenarios-workspace-test.cjs:36-75`); prošlo i izolované sestavení Vision (`preview/build.py:2202-2215`). Finance fixture běží v paměti a nedokazuje uložení na server.
+- **Doplnění:** Kasa má detail existující faktury, ruční i zakázkové vystavení po předání přes `Etalon.sklad.cisloFaktury`, úhradu, kopii, QR, potvrzení nevratného smazání, návrat fokusu a PDF tisk jen faktury bez ovládacích prvků aplikace. Prohlížečová regrese pokrývá nedostupné číslování bez lokálního fallbacku i dialog/formulář na 320/390/402/768/1440 px (`preview/ui-finance-workspaces-test.cjs:374-592`). Server i data jsou izolovaná fixture; nejde o důkaz ostrého zápisu ani reloadu ze Supabase. Invoice plocha ještě není porovnána s připnutou šablonou.
 - **Cashflow:** Oddělené panely předplatných a prošlých faktur nahradil jeden chronologický Due ledger z existujících termínů předplatných a splatností faktur. Prohlížeč ověřuje pořadí, přidání/posun/odebrání předplatného, že posun data nepřidá platbu, výslovné potvrzení upomínky, DPH a žádný vodorovný přesah při šesti šířkách (`preview/ui/features/finance/CashflowWorkspace.jsx:79-203`; `preview/ui/finance-runtime.mjs:77-88`; `preview/ui-finance-workspaces-test.cjs:192-300,282-285`). Porovnání se zdrojem a potvrzení zápisu/reload ze serveru zůstávají otevřené.
 - **Cash Billing grid:** Vystavené faktury a připravená práce přebírají horní poměr připnuté Billing stránky `lg=7/5`, `xl=8/4` při `lg=1024`, `xl=1440`; při telefonu zůstávají pod sebou. Měření v prohlížeči nejprve selhalo proti původním `lg=8/4`, poté celý `node --test preview/ui-finance-workspaces-test.cjs` prošel 16/16 (`preview/ui/features/finance/CashWorkspace.jsx:354-417`; upstream `src/layouts/billing/index.js:42-55,66-73`; `preview/ui/vendor/vision-ui/src/assets/theme/base/breakpoints.js:25-33`; test `preview/ui-finance-workspaces-test.cjs:506-602`). Jde jen o rozložení; shoda povrchu karet, celé vizuální porovnání, ostatní stavy a živé potvrzení/reload serveru zůstávají otevřené.
 - **Cash Billing cards:** Vystavené faktury, připravená práce i roční souhrn používají připnutou MUI `Card`: gradient, rádius 20 px, padding 22 px, rozostření 120 px a elevaci zdroje; texty i stav faktury mají bílý popřední text. Test kontroluje skutečné computed styly, stav, detail a mark-paid akci; prošlo `node --test preview/ui-finance-workspaces-test.cjs` 16/16 (`preview/ui/features/finance/CashWorkspace.jsx:31-43,159-217,340-470`; upstream `src/layouts/billing/components/Invoices/index.js` a `src/assets/theme/components/card/index.js`; `preview/ui-finance-workspaces-test.cjs:506-607`). Snímky fixture při 1440 a 390 px byly prohlédnuty. Celek stále není porovnán s připnutou stránkou; zůstávají pruh pohledávek, další stavy, serverové potvrzení/reload a Invoice plocha.
 - **Cash Billing sidebar:** Ready to invoice leads the main column; Issued invoices uses the right-hand sidebar at `lg=7/5`, `xl=8/4`. JSX order matches both layouts, so phones stack primary content before the invoice list. The new browser assertion failed on the previous reversed placement, then measured correct x-order, width fractions, and phone stacking; 1440px/390px screenshots reviewed; finance suite passed 16/16 (`preview/ui/features/finance/CashWorkspace.jsx:347-449`; `preview/ui-finance-workspaces-test.cjs:578-621`; pinned `src/layouts/billing/index.js:42-55,66-73`). Full page parity remains open.
 - **Evidence:** [BASE](#evidence-base), [VISUAL](#evidence-visual).
-- **Zbývá / omezení:** Dodat individuální source/built a server-ack/reload akceptaci příslušných ploch; baseline screenshot nestačí. Částky a období grafu/tabulky souhlasí; unknown/negative a DPH nejsou schované; sheet má funkční focus/safe area.
+- **Zbývá / omezení:** Srovnat každou trasu s připnutým zdrojem, doložit celou matici prázdného/načítacího/chybového/jen pro čtení/ukládacího stavu v Den/Noc, skutečné potvrzení zápisu a nové načtení ze Supabase a mapu plochy Invoice. Současná finanční fixture běží v paměti a nedokazuje potvrzení zápisu serverem.
 
 
 ### UI-05 | Runway a scénáře
 
-- **Stav:** planned. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 07/43.
+- **Stav:** in-progress. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 07/43.
 - **Závisí na:** UI-04.
 - **Zdroje:** `preview/screens/23-vyhled.html`, `preview/screens/28-scenarios.html`, `preview/moduly/60-vyhled.js`, `preview/moduly/85-scenarios.js`.
 - **Změna:** Plochy 07/43: předpoklady, scénářové srovnání a reset bez změny skutečných dat; graf má poctivou nejistotu.
 - **Hotovo, když:** Úprava scénáře neúčtuje příjem ani nepřepisuje zakázku; reset je předvídatelný a runway navazuje na stejné zdroje.
 - **Ověření:** Jednotlivé route v built browseru: empty/loaded/error/read-only/saving podle relevance, 320/390/768/1440/1920 Den/Noc; konzole, keyboard, inkoust/kolize a potvrzený serverový tok.
 - **Návrat/omezení dopadu:** Vrátit jen tento screen balík; zachovat datové opravy, ID a deep-link aliasy. Neskrýt chybu za prázdná data.
-- **Důkaz:** Plocha má baseline smoke, ale nový task-specific1.0.1 funkční redesign není doložen.
+- **Důkaz:** Postavený prohlížeč ověřuje dvanáctiměsíční výhled, jistý versus vážený příjem, kontrast grafu a vysvětlujícího textu, záporný a neznámý zůstatek, uložení/smazání zůstatku, čtyři dočasné páky scénáře, reset, žádný zápis obchodních dat, návrat fokusu a pět responzivních šířek (`preview/ui-finance-workspaces-test.cjs:243-283,286-348`). Samostatný test ověřuje čtyři přístupné páky (`preview/ui-scenarios-workspace-test.cjs:36-75`). Izolované sestavení Vision a vykreslení nad fixture na stolní a 390px šířce prošly; nejde o srovnání snímků s připnutým zdrojem ani důkaz potvrzení zápisu serverem.
 - **Runway layout:** Řádky nyní odpovídají připnutému Dashboardu: grafy `lg=6/6`, `xl=7/5`; tabulka Runway a měsíční odtok `md=6/6`, `lg=8/4`. Breakpointy Vision jsou `md=768`, `lg=1024`, `xl=1440` (`preview/ui/vendor/vision-ui/src/assets/theme/base/breakpoints.js:25-33`; upstream `src/layouts/dashboard/index.js:116-162,285-291`). Browser test měří šířky a skládání při 390/768/1024/1440 px a zachovává všech 12 měsíců i viditelný zůstatek (`preview/ui/features/finance/RunwayWorkspace.jsx:266-315`; `preview/ui-finance-workspaces-test.cjs:676-747`). Fokusovaný browser test prošel 1/1; dřívější fixture snímek při 1440 px ukázal širší tabulku a postranní panel. Přímé srovnání se zdrojem, zbývající stavy a potvrzení/nové načtení ze serveru zůstávají otevřené.
 - **Runway KPI:** Dashboard má čtyři `MiniStatisticsCard` ukazatele `xs=12`, `md=6`, `xl=3`; Runway je mapuje na skutečný zůstatek, jistý příjem, vážený příjem a odtok, bez převzatých procent či demo hodnot. Ikony jsou lokální SVG a karta zachovává čitelnost v obou schématech (`preview/ui/features/finance/RunwayWorkspace.jsx:18-68`; upstream `src/layouts/dashboard/index.js:59-83` a `src/examples/Cards/StatisticsCards/MiniStatisticsCard/index.js`). Browser test ověřuje hodnoty, ikony, kontrast, čtyři sloupce při 1440, dva při 768/1024 a skládání bez přetečení při 390 px (`preview/ui/features/finance/RunwayWorkspace.jsx:18-68`; `preview/ui-finance-workspaces-test.cjs:585-804,809-960`). Dva fixture snímky při 1440 a 390 px byly prohlédnuty; fokusované browser scénáře prošly. Přímé srovnání zdrojových snímků, zbývající stavy a potvrzení/nové načtení serveru zůstávají otevřené.
 - **Evidence:** [BASE](#evidence-base), [VISUAL](#evidence-visual).
-- **Zbývá / omezení:** Dodat individuální source/built a server-ack/reload akceptaci příslušných ploch; baseline screenshot nestačí. Úprava scénáře neúčtuje příjem ani nepřepisuje zakázku; reset je předvídatelný a runway navazuje na stejné zdroje.
+- **Zbývá / omezení:** Srovnat graf a skladbu s připnutým Dashboardem, doložit celou matici prázdného/načítacího/chybového/jen pro čtení/ukládacího stavu v Den/Noc, potvrzení zápisu a nové načtení z reálného serveru a snímky všech šířek pro každou trasu. Scénáře se záměrně neukládají.
 
 
 ### UI-06 | Capture, Inbox a Search
 
-- **Stav:** planned. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 09/10/11.
+- **Stav:** in-progress. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 09/10/11.
 - **Závisí na:** VIS-10, DAT-04.
 - **Zdroje:** `preview/screens/10-zapis.html`, `preview/screens/11-hromadka.html`, `preview/screens/12-hledani.html`, `preview/moduly/30-zapis.js`, `preview/povel.js`.
 - **Změna:** Plochy 09/10/11: rychlý text nebo povolený mikrofon, jednotné zpracování inboxu a keyboard/IME search.
 - **Hotovo, když:** Odmítnutý mikrofon nezablokuje text; konverze je atomická; IME/Escape a no matches mají správný focus/status.
 - **Ověření:** Jednotlivé route v built browseru: empty/loaded/error/read-only/saving podle relevance, 320/390/768/1440/1920 Den/Noc; konzole, keyboard, inkoust/kolize a potvrzený serverový tok.
 - **Návrat/omezení dopadu:** Vrátit jen tento screen balík; zachovat datové opravy, ID a deep-link aliasy. Neskrýt chybu za prázdná data.
-- **Důkaz:** Plocha má baseline smoke, ale nový task-specific1.0.1 funkční redesign není doložen.
+- **Důkaz:** `preview/ui-capture-workspace-test.cjs:103-278` verifies typed capture, default-off session opt-in, Czech interim/final dictation, editable transcript and explicit save, permission/service failure fallback, stale `onend` suppression, stop-error abort and draft recovery, unmount abort, and draft retention after save failure. `preview/ui-runtime-test.cjs:620-747` checks the canonical in-memory setting and filters other-owner notes; `preview/ui-shell-test.cjs:638-681` exercises the signed-in route with fake speech recognition, online-processing disclosure, and canonical Inbox write. Source policy excludes this setting from both synced state and the four-key device-storage allowlist (`preview/data.js:619-637,1733-1738,1777-1795`). Speech service and microphone hardware were not exercised.
 - **Evidence:** [BASE](#evidence-base), [VISUAL](#evidence-visual).
-- **Zbývá / omezení:** Dodat individuální source/built a server-ack/reload akceptaci příslušných ploch; baseline screenshot nestačí. Odmítnutý mikrofon nezablokuje text; konverze je atomická; IME/Escape a no matches mají správný focus/status.
+- **Zbývá / omezení:** Vision uses browser `SpeechRecognition` to create an editable transcript draft; it does not port the legacy short/long recording and duration-note flow or capture-time behavior. The app-level opt-in is in-memory, defaults off, is excluded from device storage and sync, and resets on reload (`preview/data.js:619-637,6319-6334,1733-1738`). Browser speech may process audio online. Real device/permission behavior, pinned-source composition and responsive state matrix, and server acknowledgement plus reload still need evidence. The fixture-backed browser flow does not prove a server acknowledgement.
 
 
 ### UI-07 | Proposals, Promises, Deadlines a Calendar
 
-- **Stav:** planned. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 14/15/16/17.
+- **Stav:** in-progress. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 14/15/16/17.
 - **Závisí na:** UI-03, VIS-10, DAT-04.
 - **Zdroje:** `preview/screens/19-nabidky.html`, `preview/screens/20-sliby.html`, `preview/screens/24-terminy.html`, `preview/screens/37-kalendar.html`, `preview/moduly/40-obchod.js`, `preview/moduly/65-kalendar.js`, `preview/moduly/70-terminy.js`.
 - **Změna:** Plochy 14/15/16/17: práce před KPI, jeden pravdivý stav závazku/termínu, agenda pro malé displeje a skutečné proposal rozhodnutí.
 - **Hotovo, když:** Převod nabídky neduplikuje job; splnění slibu/změna data sedí po reloadu; kalendář zvládne DST a dlouhou událost.
 - **Ověření:** Jednotlivé route v built browseru: empty/loaded/error/read-only/saving podle relevance, 320/390/768/1440/1920 Den/Noc; konzole, keyboard, inkoust/kolize a potvrzený serverový tok. Navíc end-of-month, overdue a posun termínu.
 - **Návrat/omezení dopadu:** Vrátit jen tento screen balík; zachovat datové opravy, ID a deep-link aliasy. Neskrýt chybu za prázdná data.
-- **Důkaz:** Plocha má baseline smoke, ale nový task-specific1.0.1 funkční redesign není doložen.
+- **Důkaz:** Built-browser tok ověřuje, že přijatá nabídka vytvoří jedinou propojenou zakázku a otevře její detail; přesun slibu a opakované založení slibu k povinnosti používají kanonická datová API. Vytvoření úkolu a akce na plochách Promises/Deadlines procházejí komponentovými testy. Kalendář zobrazuje všechny testovací události, zachovává cílová ID, zvládá DST v `America/New_York` a dlouhé názvy na šířce 320 px bez horizontálního přetékání. Procházejí `preview/ui-shell-test.cjs`, `preview/ui-runtime-test.cjs`, `preview/ui-promises-workspace-test.cjs`, `preview/ui-deadlines-workspace-test.cjs` a `preview/ui-workspaces-test.cjs`. Built-browser screenshoty Proposals/Promises/Deadlines/Calendar byly vizuálně zkontrolovány při 1440 px a Calendar také při 390 px; stránka nehlásila JavaScriptové chyby, fixture ale vyvolala warning `gh.js` o neuloženém serverovém GitHub tokenu.
 - **Evidence:** [BASE](#evidence-base), [VISUAL](#evidence-visual).
-- **Zbývá / omezení:** Dodat individuální source/built a server-ack/reload akceptaci příslušných ploch; baseline screenshot nestačí. Převod nabídky neduplikuje job; splnění slibu/změna data sedí po reloadu; kalendář zvládne DST a dlouhou událost.
+- **Zbývá / omezení:** Browserová akceptace používá účet a data v paměťové fixture; nedokazuje potvrzení Supabase ani zachování změny slibu/úkolu po skutečném reloadu. Neověřena zůstává úplná vizuální a klávesnicová matice 320/390/768/1440/1920, Den/Noc, včetně stavů error/read-only/saving.
 
 
 ### UI-08 | Outreach, Leads a Replies
@@ -1147,11 +1148,11 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Zdroje:** `preview/screens/27-outreach.html`, `preview/screens/38-automation-leads.html`, `preview/screens/41-automation-replies.html`, `preview/moduly/95-outreach.js`, `preview/moduly/96-lautomation.js`.
 - **Změna:** Plochy 20/21/24: zdroj, opt-out, stav draftu a lidská návazná práce. Reálné odpovědi nebo poctivý unavailable.
 - **Hotovo, když:** Draft není sent; excluded lead se nezpracuje; chyba 401/500 není zero queue. Uživatel ví, zda má připojený zdroj.
-- **Ověření:** Jednotlivé route v built browseru: empty/loaded/error/read-only/saving podle relevance, 320/390/768/1440/1920 Den/Noc; konzole, keyboard, inkoust/kolize a potvrzený serverový tok. Backend error vs empty a duplicate/opt-out.
+- **Ověření:** Jednotlivé route v built browseru: empty/loaded/error/read-only/saving podle relevance, 320/390/402/768/1440/1920 Den/Noc; konzole, keyboard, inkoust/kolize a potvrzený serverový tok. Backend error vs empty a duplicate/opt-out.
 - **Návrat/omezení dopadu:** Vrátit jen tento screen balík; zachovat datové opravy, ID a deep-link aliasy. Neskrýt chybu za prázdná data.
-- **Důkaz:** F08 read-only error/empty/retry/session isolation je ověřené; write/autopilot queue bylo úmyslně nedotčené.
+- **Důkaz:** `preview/ui-shell-test.cjs:323-425` ověřuje lokální draft upravený před dokončením výběru, absenci send akce, clipboard success/fallback, dostupný status, vyloučený lead, odpověď bez vymyšleného textu, izolovaný odkaz, overflow na 390/402 px a Leads loading/HTTP 500 bez falešného empty, retry, read-only status a zdrojové řádky. `preview/automation-ui-test.cjs:117-165` ověřuje lokální draft, opt-out a runtime HTTP 401/500.
 - **Evidence:** [BASE](#evidence-base), [VISUAL](#evidence-visual), [F08](#evidence-f08).
-- **Zbývá / omezení:** Dodat individuální source/built a server-ack/reload akceptaci příslušných ploch; baseline screenshot nestačí. Draft není sent; excluded lead se nezpracuje; chyba 401/500 není zero queue. Uživatel ví, zda má připojený zdroj.
+- **Zbývá / omezení:** Ověřit skutečný empty state a UI-level 401, převzetí duplicit, lidské review, keyboard/focus, šířky 320/768/1440/1920, Den/Noc a připnuté snímky. Falešná session fixture nedokládá živý zdroj, autorizační oprávnění produkčního účtu ani serverový write/reload (`preview/ui-shell-test.cjs:255-318,323-425`).
 
 
 ### UI-09 | Radar, Sends, Accounts a Automation
@@ -1159,13 +1160,13 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Stav:** in-progress. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, §10.3.
 - **Závisí na:** UI-08, DAT-07, SEO-05.
 - **Zdroje:** `preview/screens/26-radar.html`, `preview/screens/39-automation-sends.html`, `preview/screens/40-automation-accounts.html`, `preview/screens/42-automation.html`, `preview/moduly/90-radar.js`, `preview/moduly/96-lautomation.js`.
-- **Změna:** Plochy 19/22/23/25: zdroje/čas/limity, propojení účtů, autorizace vs health a skutečný transport stav. Zachovat široké čitelné Radar sekce.
+- **Změna:** Plochy 19/22/23/25 mají odlišné workspaces: Radar odděluje nálezy, ruční SEO a scoped GSC; Sends odděluje potvrzený audit od pending/uncertain fronty; Accounts odděluje active, authorization, heartbeat a discovery; Automation ukazuje policy/evidence read-only. Vzhled následuje systémový Den/Noc. Bez placených/outbound akcí (`preview/ui/features/growth/RadarWorkspace.jsx:80-132`; `preview/ui/features/growth/AutomationWorkspaces.jsx:92-155`).
 - **Hotovo, když:** Mrtvá integrace není označená running; connected/enabled/healthy mají odlišný důkaz. Žádné placené nebo outbound aktivace přes UI redesign.
-- **Ověření:** Jednotlivé route v built browseru: empty/loaded/error/read-only/saving podle relevance, 320/390/768/1440/1920 Den/Noc; konzole, keyboard, inkoust/kolize a potvrzený serverový tok. 401/500/timeout source, stale a missing credentials bez jejich výpisu.
+- **Ověření:** Built-browser pro empty/loaded/error/read-only/saving podle relevance, šířky 320/390/402/768/1440/1920 a Den/Noc. Vzhled se řídí upstream Vision UI podle D63/D64; test navíc měří, že vykreslený `Paper` má viditelnou plochu odlišnou od pozadí, plnou linku, bez backdrop blur a stínu (`preview/ui-shell-test.cjs:1220-1252`). Konzole, keyboard a živý serverový tok se posuzují zvlášť.
 - **Návrat/omezení dopadu:** Vrátit jen tento screen balík; zachovat datové opravy, ID a deep-link aliasy. Neskrýt chybu za prázdná data.
-- **Důkaz:** F08 read-only error/empty/retry/session isolation je ověřené; write/autopilot queue bylo úmyslně nedotčené.
-- **Evidence:** [BASE](#evidence-base), [VISUAL](#evidence-visual), [F08](#evidence-f08).
-- **Zbývá / omezení:** Dodat individuální source/built a server-ack/reload akceptaci příslušných ploch; baseline screenshot nestačí. Mrtvá integrace není označená running; connected/enabled/healthy mají odlišný důkaz. Žádné placené nebo outbound aktivace přes UI redesign.
+- **Důkaz:** `node --test preview/ui-shell-test.cjs` prošel 1/1; čtyři workspaces mají light/dark a overflow kontrolu při 320/390/402/768/1440/1920 px, materiál se měří z computed style a browser-only prázdné zdroje nehlásí falešné zdraví (`preview/ui-shell-test.cjs:1220-1252,1355-1408`). `node --test preview/ui-runtime-test.cjs` prošel 19/19 včetně scope, stale lease, redakce citlivých dat, 401/500 a timeoutu (`preview/ui-runtime-test.cjs:1424-1676`).
+- **Evidence:** Adaptivní téma reaguje na systémovou preferenci (`preview/ui/App.jsx:214-225`, `preview/ui/theme.js:19-93`). `vision-build` prošel kódem 0; izolovaný `PAPAYAI_UI=vision PAPAYAI_OUT=/tmp/papayai-ui09-closeout python3 preview/build.py` prošel, vytvořil 40 obrazovek a 2 plochy bez vymyšlených dat. Příkaz `node prime/brany.js check vision-build` spustil i samostatnou `check`, která skončila kódem 1 kvůli dvěma záložkám Reportu (`Last month`, `From invoice`) s řádkováním 1,30 pod 1,35 (`preview/check.js:2718-2730,2767-2768`); čtyři `VADA MĚŘENÍ` řádky byly pouze diagnostické, souhrn vad měření hlásil nulu. Příčinu nefixuji v UI-09.
+- **Zbývá / omezení:** Browser i runtime používají přechodné fixture, nikoli živou Supabase session. Není ověřené produkční čtení ani serverový ack a reload po přijetí/odmítnutí Radar nálezu; UI-09 zůstává in-progress do ověření tohoto toku (`preview/ui-shell-test.cjs:1260-1270,1303-1330`; `preview/ui/growth-runtime.mjs:95-121`). Žádná placená ani outbound akce nebyla spuštěna.
 
 
 ### UI-10 | Board, Report, Actions a GitHub
@@ -1173,27 +1174,29 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 - **Stav:** in-progress. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 26 až 30.
 - **Závisí na:** VIS-10, DAT-01, SEC-07.
 - **Zdroje:** `preview/screens/29-board.html`, `preview/screens/30-report.html`, `preview/screens/31-ukony.html`, `preview/screens/32-github.html`, `preview/screens/33-pripojeni.html`, `preview/moduly/70-board.js`, `preview/moduly/75-report.js`, `preview/moduly/78-ukony.js`, `preview/moduly/72-github.js`, `preview/moduly/73-pripojeni.js`.
-- **Změna:** Plochy 26 až 30: osobní pracovní přehled, report s definovanou populací a bezpečné skutečné GitHub operace. Token pouze lokálně.
-- **Hotovo, když:** Report nevydává počet úkolů za kapacitu. GitHub write ukáže skutečný výsledek a token není v exportu/logu.
-- **Ověření:** Jednotlivé route v built browseru: empty/loaded/error/read-only/saving podle relevance, 320/390/768/1440/1920 Den/Noc; konzole, keyboard, inkoust/kolize a potvrzený serverový tok. Expired/revoked token a write denied; skutečný write jen explicitně schválený.
+- **Změna:** Plochy 26 až 30: osobní Board, report s oddělenou profilovou aktivitou a účetními toky, potvrzovaná Inbox fronta a místní GitHub připojení s importem osobního snímku.
+- **Hotovo, když:** Board skryje cizí práci, ale zahrne nepřiřazené závazky. Report oddělí vystavené faktury, přijaté platby a účetní náklady; všechny exporty zachovají stejné období a rozsah bez interního ID profilu. Actions ukáže přesně viditelné poznámky, vyžádá potvrzení, zaznamená skutečný výsledek a dovolí vrácení. GitHub čte osobní data; token zůstává místní a nevystaví se exportu ani syncu.
+- **Ověření:** Projít nové route v built browseru, klávesnici, empty/loaded/error a šířky 320/390/768/1440/1920 ve dne a noci. Testy ověřují profilový scope Boardu, oddělené metriky/export, potvrzení/undo Inboxu, vlastnictví tokenu a bezpečné chyby 401/403. Živé GitHub přihlášení a skutečný server ack/reload se nespouštěly.
 - **Návrat/omezení dopadu:** Vrátit jen tento screen balík; zachovat datové opravy, ID a deep-link aliasy. Neskrýt chybu za prázdná data.
-- **Důkaz:** GitHub owner/session/import UI je opravené; Board/Report/Actions nejsou tím automaticky hotové.
+- **Důkaz:** Board, Report, Actions, GitHub a Connections jsou připojené ke skutečným Papayai ownerům; `preview/ui-shell-test.cjs` prochází jejich signed-in route v built browseru.
 - **Evidence:** [BASE](#evidence-base), [VISUAL](#evidence-visual), [GH](#evidence-gh).
-- **Zbývá / omezení:** Dodat individuální source/built a server-ack/reload akceptaci příslušných ploch; baseline screenshot nestačí. Report nevydává počet úkolů za kapacitu. GitHub write ukáže skutečný výsledek a token není v exportu/logu.
+- **Zbývá / omezení:** Živé GitHub přihlášení a import, server ack/reload snímku, přechody chyb na připojeném účtu a cílené responzivní screenshoty pro každou route. Přesná vizuální shoda s připnutými komponentami není ověřena; žádné GitHub položky se nevytvářejí ani neupravují.
 
 
-### UI-11 | Operations a Documents
+### UI-11 | Operations, Documents a Driver
 
-- **Stav:** planned. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 38/39.
+- **Stav:** in-progress. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 38/39.
 - **Závisí na:** VIS-10.
-- **Zdroje:** `preview/screens/47-provoz.html`, `preview/screens/48-dokumenty.html`, `preview/moduly/99-provoz.js`, `preview/moduly/98-bydleni.js`.
-- **Změna:** Plochy38/39: zachovat a dokončit skutečné Operations registry smluv/majetku/cest/úkolů a dokumentové akce s původem/oprávněním. Runtime health patří do Automation/Settings, ne místo těchto registrů.
+- **Zdroje:** `preview/screens/47-provoz.html`, `preview/screens/48-dokumenty.html`, `preview/screens/49-ridic.html`, `preview/moduly/99-provoz.js`, `preview/moduly/98-bydleni.js`.
+- **Změna:** Plochy 38/39/49: dokončit skutečné Operations registry smluv/majetku/cest/úkolů a dokumentové akce s původem/oprávněním. Runtime health patří do Automation/Settings, ne místo těchto registrů.
 - **Hotovo, když:** Uživatel najde a bezpečně upraví vlastní provozní registry; dokument je dohledatelný a chráněný. Neexistující data nedostanou falešný obsah.
 - **Ověření:** Jednotlivé route v built browseru: empty/loaded/error/read-only/saving podle relevance, 320/390/768/1440/1920 Den/Noc; konzole, keyboard, inkoust/kolize a potvrzený serverový tok. Vazby smluv/majetku/cest a nepřístupný soubor.
 - **Návrat/omezení dopadu:** Vrátit jen tento screen balík; zachovat datové opravy, ID a deep-link aliasy. Neskrýt chybu za prázdná data.
-- **Důkaz:** Plocha má baseline smoke, ale nový task-specific1.0.1 funkční redesign není doložen.
+- **Důkaz Documents:** Documents route je ve Vision navigaci; `Etalon.dokumenty` vytvoří první objednávku s `OBJ YYYY/NNN` a odmítne prázdného dodavatele i částku nula/nekonečno bez změny objednávky nebo čítače. H1 má kontrast nad 4,5:1. Browser fixture ověřuje prázdný stav, archivní hledání, JSON export a 390 px bez přetečení (`preview/ui-finance-workspaces-test.cjs:593-669`).
+- **Důkaz Driver:** Route používá kanonické `Etalon.ridic`, `Etalon.ukoly` a `Etalon.zazemi`; fixture ověřuje metriky, alert, týdenní report, dnešní úkol, kontrast H1 nad 4,5:1 a mobilní navigaci. Vizuální kontroly 1440x900 a 390x844, bez chyb stránky. Finance/Documents/Driver regressions 4/4, runtime 23/23 a izolovaný Vision build prošly.
+- **Důkaz Operations:** Regrese trasy měří New contract, Delete Name, nadpis Contracts, prázdný stav Tasks a metadata Supplier v obou systémových režimech. Světlé plátno `rgb(244, 246, 251)`: New contract a nadpis `rgb(52, 71, 103)` mají kontrast 8,66:1, Delete `rgb(158, 18, 18)` 7,62:1, prázdný stav a metadata `rgb(71, 84, 103)` 7,11:1. Tmavé plátno `rgb(3, 12, 29)`: New contract a nadpis `rgb(233, 236, 239)` mají kontrast 16,49:1, Delete `rgb(238, 93, 80)` 5,88:1, prázdný stav a metadata `rgb(160, 174, 192)` 8,67:1. Prohlédnuté snímky při 1440x900 a 390x844: `/tmp/papayai-operations-final-light-desktop.png`, `/tmp/papayai-operations-final-light-mobile.png`, `/tmp/papayai-operations-final-dark-desktop.png`, `/tmp/papayai-operations-final-dark-mobile.png`. Bez vodorovného přetečení, chyb stránky nebo konzole. `node --test preview/ui-finance-workspaces-test.cjs` prošel 12/12; `node --test preview/ui-runtime-test.cjs` prošel 23/23. Izolovaný Vision build prošel. Ověření použilo offline strukturální fixture; potvrzení zápisu do živého Supabase ani nové načtení nebylo ověřeno.
 - **Evidence:** [BASE](#evidence-base), [VISUAL](#evidence-visual).
-- **Zbývá / omezení:** Dodat individuální source/built a server-ack/reload akceptaci příslušných ploch; baseline screenshot nestačí. Uživatel najde a bezpečně upraví vlastní provozní registry; dokument je dohledatelný a chráněný. Neexistující data nedostanou falešný obsah.
+- **Zbývá / omezení:** UI-11 zůstává rozpracovaná. Trasa Operations má ověřené barvy a část toku vytvoření, úprav a mazání, ale zbývá úplná matice empty/loaded/error/read-only/saving, klávesnice, šířky a shoda zdrojového a sestaveného vzhledu s připnutou šablonou; živé potvrzení Supabase ani opětovné načtení není doložené. Zbývá také vizuální shoda Documents/Driver. Tyto výsledky neuzavírají širší Task 6, kde zůstávají Cash/Runway a další finanční parita.
 
 
 ### UI-12 | First run, Auth, Data, Settings a Privacy
@@ -5611,3 +5614,104 @@ závěs ukrytý v 266 ms. Na Zakázce (Delete job, 1440 x 900) naměřeno toté�
 `vzhled` 0, `check` 0, `shoda` 0, `ux-states` 0, `role` 0, `ui02-ack` 0.
 Poslední z nich čte kořenové `index.html`, ne `PAPAYAI_OUT`, takže jeho výsledek
 mluví o předchozím kořenovém sestavení.
+
+## 16. října 2026: Cash a Runway jako oddělené finanční pracovní plochy
+
+**Cash.** Samostatná pracovní plocha typu Billing staví na fakturační knize: pohledávky, akce u vydaných faktur, připravené k fakturaci, obrat za kalendářní rok a roční list (`preview/ui/features/finance/CashWorkspace.jsx:314-455`, `preview/ui-finance-workspaces-test.cjs:404-500`).
+
+**Runway.** Samostatná plocha Dashboardu zobrazuje výhled, čtyři statistiky, akce zůstatku a scénáře, grafy `Monthly cash path` v poměru 7/12 a `Income confidence` v poměru 5/12, plnošířkovou tabulku 12 měsíců se sémantickými hlavičkami řádků pro měsíce a měsíční odtok (`preview/ui/features/finance/RunwayWorkspace.jsx:183-265`, `preview/ui-finance-workspaces-test.cjs:502-675`). Text trasy a jeho test odlišují Cash od Runway (`preview/ui/components/PreviewDashboard.jsx:421-437`, `preview/ui-finance-workspaces-test.cjs:404-441`); kontrast pokrývá `preview/ui-finance-workspaces-test.cjs:677-808`.
+
+**Vizuální kontrola.** Desktopové snímky Runway ve světlém a tmavém režimu: `/tmp/papayai-vision-finance-final-verified/runway-light-desktop-full.png`, `/tmp/papayai-vision-finance-final-verified/runway-dark-desktop-full.png`. Při 1440x900 byla šířka stránky 1440/1440, tabulka 1054/1054, všech 12 hodnot Balance viditelných, mezera pod grafem Income confidence 24 px a bez chyb stránky. Telefonní snímek `/tmp/papayai-vision-finance-final-verified/runway-light-phone-390x844-rightmost-balance.png`: dokument 390/390, ohraničený 326px viewport tabulky nad obsahem 620px; po vodorovném posunu byly vidět hlavička Balance i všech 12 hodnot. Dřívější snímky Cash ve světlém a tmavém režimu a roční list zůstávají v `/tmp/papayai-vision-finance-layout-final/`.
+
+**Ověření.** `node --test preview/ui-finance-workspaces-test.cjs` 16/16; `node --test preview/ui-runtime-test.cjs` 23/23; `node --test preview/ui-shell-test.cjs` 1/1. `PAPAYAI_UI=vision PAPAYAI_OUT=/tmp/papayai-vision-finance-final-verified python3 preview/build.py` prošel: kontroly syntaxe sestavení a service workeru prošly; 40 obrazovek, 2 plochy, 20 modulů nabídky, žádná vymyšlená data v aplikaci ani galerii.
+
+**Mez a stav.** Testovací data byla vložena do paměti přes `D.zmen`, bez živé služby. Testovací fixture ukazuje 9 984 CZK měsíčního odtoku a dvoutýdenní projekci vlastníka; nejde o produkční data ani důkaz živého zápisu či znovunačtení ze Supabase. Tato práce pokrývá jen Cash/Runway; redesign není dokončen. Další finance, shoda předplatného a objednávek, shoda s připnutými šablonami a živé potvrzení/znovunačtení Supabase zůstávají otevřené.
+
+## 18. října 2026: Accounts jako jeden dílčí řez redesignu
+
+**Accounts a Automation.** Obě plochy používají stejnou sémantickou tabulku o sedmi sloupcích: `Account`, `Active`, `Autopilot`, autorizace LinkedIn, heartbeat pomocníka, očištěný stav pomocníka a `Discovery`. Konfigurace, autorizace a provozní stav zůstávají oddělené; samotné nastavení `Active` a `Autopilot` nedokazuje autorizaci. Prázdný stav dál nehlásí neověřenou autorizaci ani zdraví pomocníka (`preview/ui/features/growth/AutomationWorkspaces.jsx:92-153`). Testy Accounts ověřují tabulku a její chování v prohlížeči (`preview/ui-shell-test.cjs:1434-1640`); testy Automation ověřují opětovné použití tabulky a pouze bezpečné požadavky GET (`preview/ui-shell-test.cjs:1666-1713`). Připnutá šablona Vision nastavuje `TableHead` na `display: "block"` (`preview/ui/vendor/vision-ui/src/assets/theme/components/table/tableHead.js:27-33`).
+
+**P3 kontrola a ověření.** Závěrečná P3 kontrola uzavřela připomínku jako změnu pouze testů. Test-first RED zachytil regresi zarovnání hlavičky a buněk; asynchronní připravenost tabulky je ošetřena explicitním `waitFor`. GREEN: `node --test preview/ui-shell-test.cjs` prošel 1/1; izolované sestavení Vision také prošlo (`preview/ui-shell-test.cjs:1434-1640`).
+
+**Klávesnice a vizuální kontrola.** Snímky desktopu ve světlém a tmavém režimu a telefonu o šířce 390px jsou v `/tmp/papayai-vision-accounts-papayai-accounts-implementation/`. Při šířce 390px zůstal dokument široký 390px, vodorovný posuv zůstal uvnitř tabulky a pojmenovaná oblast posuvu byla fokusovatelná. Pouze obyčejné klávesy `ArrowLeft` a `ArrowRight` posouvají tabulku, a jen když je pohyb možný; kombinace `Shift`, `Ctrl+Alt` a `Meta`, události od potomků a šipky na obou krajích se předávají dál bez potlačení (`preview/ui-shell-test.cjs:1495-1640`).
+
+**Mez a stav.** Testovací fixture byla pouze v paměti; nebyla použita živá služba ani produkční data. Jde o jeden dílčí řez Task 7, celý redesign zůstává otevřený.
+
+
+## 28. října 2026: Settings a Data/ záloha v React plášti, dvě obrazovky z placeholdru ven
+
+**CO SE UDĚLALO.** Dvě registrované trasy, `nastaveni` a `data`, končily ve
+Vision plášti na jediné větě "This screen is unavailable in the Vision UI
+build." Legacy obrazovku kreslil `preview/moduly/50-system.js`, který se do
+Vision sestavení nesestavuje (`preview/build.py`, `sestav_vision_appku`,
+`core_files` bere jen jádro a sedm modulů). Nová vrstva
+`preview/ui/settings-runtime.mjs` (643 řádků) drží stejné chování jako legacy
+obrazovka, ale vrací data, ne HTML; rozvržení kreslí existující
+`preview/ui/features/settings/SettingsWorkspace.jsx`, který do téhle chvíle
+nebyl v plášti zapojený nikde.
+
+**CO JE V MODELU.** Peníze a daň (`zustatek`, `zustatekKdy`, `osobniOdber`,
+`danovyRezim`, `pausalniDan`, `rezerva`, `limitDPH`) s mezemí opsanými z
+`POLE` v `50-system.js`; ceník šesti typů práce; odtok a výhled přes `D.odtok()`
+a `D.vyhled()`, včetně vět "no balance" a "over a year", které nevymýšlejí
+číslo za horizontem simulace; vzhled (`skin`), přístroj (`zvuk`, `haptika`,
+`zamek`, `mikrofon`), účet z `Etalon.ucet.kdo()`, lidé z `D.lide()`, čtyři
+sloty doku, synchronizace, GitHub stav, automatizace a čtveřice pravidel
+(`R5`, `TICHO`, `RUNWAY`, `ZALOHA`, vypnuté klíče v `nastaveni.vypnutaPravidla`).
+Data nesou tři velká čísla, velikost zálohy, šestnáct kolekcí ve třech
+skupinách (Work, Money, Records), tabulku po šesti řádcích s řazením a
+stránkováním a větu o tom, kde kopie leží.
+
+**SKIN NENÍ MRTVÝ OVLADAČ.** Legacy `app.js` sázel třídu na body; Vision plášť
+drží téma v MUI, takže zapsaná volba by bez čtení byla lež. `App.jsx:380`
+proto bere `colorMode` z `snapshot.nastaveni.settings.appearance.skin` a na
+`prefers-color-scheme` padá jen při `auto`. Naměřeno na sestavení v
+`/tmp/settings-slice`, 1440x900: `body` má před volbou Noc
+`backgroundImage: none`, po volbě `url("data:image/png;base64,...")`; volba
+`Day`/`Night` zapisuje `nastaveni.skin` a `Follow system` vrací `auto`.
+
+**ZÁPISY JDOU JEDINOU CESTOU.** `App.jsx:197` skládá `settingsActions` z
+`runtime.settings`: `D.nastav`, `D.nastavGh`, `D.zmen`, `D.export`, `D.import`,
+`D.vycisti`, tedy tytéž funkce jako legacy obrazovka, takže každý zápis
+projde frontou změn a do Supabase. "Erase everything" zůstává za dialogem s
+zaškrtnutím a držením 1200 ms (`SettingsWorkspace.jsx`, `ERASE_HOLD_MS`).
+
+**MEZE, KTERÉ SE NEZATAJILY.** Dva legacy přepínače nemají ve Vision plášti
+implementaci: pohyb světla (náklon) a Liquid Glass. Build do něj nesestavuje
+`pohyb.js` ani vrstvu liquid a `preview/ui/vision.css` žádnou takovou třídu
+nemá, proto se v modelu posílají jako `undefined` a obrazovka je kreslí
+vypnuté s větou Unavailable; poslat `true` by byla lež o funkci, která tu
+není. Import faktur z Fakturoidu se nabízí jen tehdy, když je v sestavení
+`Etalon.penize.importFakturoid`; Vision sestavení ho nemá, takže se tlačítko
+nekreslí. Procenta velikosti zálohy se neposílají, protože legacy obrazovka
+žádný strop nemá a vymyšlený strop by bylo vyrobené číslo; bez procent se
+pruh nekreslí. Přejmenování člověka otevírá dialog v plášti
+(`PreviewDashboard.jsx:820`) a zapisuje `nastaveni.lide`.
+
+**OVĚŘENÍ.** `node --test preview/ui-shell-test.cjs` 1/1, včetně nových
+tvrzení: trasa `nastaveni` má `data-route-status="partial"`, vykreslí
+region "Settings workspace", hlásí "No balance, no runway." z uloženého
+zůstatku, má pole zůstatku i ceníku, sekce "Burn per month" a "What it adds
+up to"; přepínač zvuku se ověří v `data.db.nastaveni.zvuk`, ne v DOM;
+tlačítko "Open data and backup" vede na trasu `data`, kde je region
+"Data collections", tabulka "Collections" a tlačítka "Save backup" i
+"Erase everything" (`preview/ui-shell-test.cjs:1162`, `:1196`).
+`node --test preview/ui-runtime-test.cjs` 43/43.
+`node --test preview/ui-build-test.cjs preview/ui-pwa-test.cjs
+preview/ui-settings-workspace-test.cjs` 22/22.
+
+**NAMĚŘENO V PROHLÍŽEČI** (`scratchpad/shot-settings.mjs`, sestavení
+`/tmp/settings-slice`, snímky v `/tmp/papayai-settings-slice/`): Settings i
+Data bez vodorovného přetečení na 1440x900 i 390x844 (`scrollWidth` se rovná
+`innerWidth`), Data ukazují 1 zakázku, 0 plateb, 2 klienty, zálohu 4 kB a
+tabulku kolekcí o sedmi řádcích (hlavička a šest řádků na stránku). Jediná
+chyba v konzoli je očekávaná: zkušební `fetch` vrací prázdno, takže si
+`sklad` stěžuje, že fronta nedošla na server.
+
+**CO ZŮSTÁVÁ OTEVŘENÉ.** Trasy `uvod` (First run) a `klient-plus` (Client
+plus) jsou pořád `unavailable`; manifest proto expectuje dvě nedostupné
+trasy, ne čtyři. `UI-12` zůstává `in-progress` do první z nich. Živé
+potvrzení proti Supabase, import Fakturoidu, náklon a Liquid Glass ve Vision
+plášti nemají důkaz ani implementaci. Snímky z prohlížeče jsem v tomto
+prostředí neviděl, všechny závěry výš jsou z DOM a vypočtených stylů, ne z
+obrazu.

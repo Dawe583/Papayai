@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Button, Grid } from "@mui/material";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, TextField } from "@mui/material";
 import VuiBox from "../vendor/vision-ui/src/components/VuiBox";
 import VuiTypography from "../vendor/vision-ui/src/components/VuiTypography";
 import JobsWorkspace from "../features/work/JobsWorkspace";
@@ -22,6 +22,7 @@ import ReportWorkspace from "../features/work/ReportWorkspace";
 import OperationsWorkspace from "../features/operations/OperationsWorkspace";
 import ActionsWorkspace from "../features/actions/ActionsWorkspace";
 import GitHubWorkspace from "../features/integrations/GitHubWorkspace";
+import SettingsWorkspace from "../features/settings/SettingsWorkspace";
 import { resolveRoute, routeTarget } from "../route-registry.mjs";
 import { visionColors } from "../theme.js";
 import MiniStatisticsCard from "./MiniStatisticsCard";
@@ -406,9 +407,13 @@ function MessagePanel({ title, children }) {
   );
 }
 
-export default function PreviewDashboard({ active, snapshot, clientId, clientDetail, onNavigate, onOwnerFilter, onJobLookup, onJobFieldSave, onAssignJobOwner, onMoveJobToPhase, onSchedulePipelineFollowup, onRecordPipelineOutcome, onSetPipelineLeadSource, onCreateJob, jobPrefill, onJobPrefillConsumed, onCreateClient, onUpdateClient, onUpdateClientAgreement, onLogClientActivity, onCreateClientContact, onUpdateClientContact, onRemoveClientContact, onNewJobForClient, onPromiseForClient, onProposalFilter, onCreateProposal, onSetProposalStatus, onRejectProposal, onAcceptedAction, onPromiseOwnerFilter, onTogglePromise, onAssignPromiseOwner, onCreatePromise, promiseCreateClientId, onPromisePrefillConsumed, onReschedulePromise, onDeadlineRangeChange, onPromiseObligation, onCompleteTask, onCreateTask, onCapture, onMicrophoneEnabledChange, onSearchQueryChange, onSearchScopeChange, inboxActions, growth, finance, documentActions, operationsActions, workActions, githubActions, titleColor }) {
+export default function PreviewDashboard({ active, snapshot, clientId, clientDetail, onNavigate, onOwnerFilter, onJobLookup, onJobFieldSave, onAssignJobOwner, onMoveJobToPhase, onSchedulePipelineFollowup, onRecordPipelineOutcome, onSetPipelineLeadSource, onCreateJob, jobPrefill, onJobPrefillConsumed, onCreateClient, onUpdateClient, onUpdateClientAgreement, onLogClientActivity, onCreateClientContact, onUpdateClientContact, onRemoveClientContact, onNewJobForClient, onPromiseForClient, onProposalFilter, onCreateProposal, onSetProposalStatus, onRejectProposal, onAcceptedAction, onPromiseOwnerFilter, onTogglePromise, onAssignPromiseOwner, onCreatePromise, promiseCreateClientId, onPromisePrefillConsumed, onReschedulePromise, onDeadlineRangeChange, onPromiseObligation, onCompleteTask, onCreateTask, onCapture, onMicrophoneEnabledChange, onSearchQueryChange, onSearchScopeChange, inboxActions, growth, finance, documentActions, operationsActions, workActions, githubActions, settings, settingsActions, titleColor }) {
   const [selectedJobPhases, setSelectedJobPhases] = useState([]);
   const [selectedJobId, setSelectedJobId] = useState(null);
+  /* Jméno člověka v Nastavení otevírá dialog, stejně jako legacy
+     plachta q-podobizna-volba: přejmenovat člena pracovního prostoru je
+     zápis do nastaveni.lide, ne do přihlášené identity. */
+  const [personEdit, setPersonEdit] = useState(null);
   const consumeJobPrefill = () => {
     setSelectedJobId(null);
     onJobPrefillConsumed?.();
@@ -458,6 +463,8 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
   const pipelinePage = currentRoute.id === "pipeline";
   const connectionsPage = currentRoute.id === "pripojeni";
   const seoPage = currentRoute.id === "seo";
+  const settingsPage = currentRoute.id === "nastaveni";
+  const dataPage = currentRoute.id === "data";
 
   const growthPage = seoPage || outreachPage || leadsPage || repliesPage || radarPage || sendsPage || accountsPage || automationPage;
 
@@ -485,12 +492,12 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
   return (
     <VuiBox
       component="section"
-      aria-label={home ? "Home overview" : boardPage ? "Board route" : reportPage ? "Reports route" : actionsPage ? "Actions route" : githubPage ? "GitHub route" : connectionsPage ? "Connections route" : proposalsPage ? "Proposals route" : promisesPage ? "Promises route" : deadlinesPage ? "Deadlines route" : operationsPage ? "Operations route" : driverPage ? "Driver overview route" : documentsPage ? "Documents route" : capturePage ? "Capture route" : inboxPage ? "Inbox route" : searchPage ? "Search route" : privacyPage ? "Privacy policy workspace" : pipelinePage ? "Pipeline route" : `${activeLabel} workspace`}
+      aria-label={home ? "Home overview" : settingsPage ? "Settings route" : dataPage ? "Data and backup route" : boardPage ? "Board route" : reportPage ? "Reports route" : actionsPage ? "Actions route" : githubPage ? "GitHub route" : connectionsPage ? "Connections route" : proposalsPage ? "Proposals route" : promisesPage ? "Promises route" : deadlinesPage ? "Deadlines route" : operationsPage ? "Operations route" : driverPage ? "Driver overview route" : documentsPage ? "Documents route" : capturePage ? "Capture route" : inboxPage ? "Inbox route" : searchPage ? "Search route" : privacyPage ? "Privacy policy workspace" : pipelinePage ? "Pipeline route" : `${activeLabel} workspace`}
       data-route-id={requestedRoute.id || activeLabel}
       data-route-status={requestedRoute.status}
       data-route-target={currentRoute.id || "unknown"}
     >
-      <VuiTypography component={seoPage || documentsPage || driverPage || operationsPage ? "h1" : undefined} variant="h4" color={titleColor} fontWeight="bold" mb={0.5}>
+      <VuiTypography component={seoPage || documentsPage || driverPage || operationsPage || settingsPage || dataPage ? "h1" : undefined} variant="h4" color={titleColor} fontWeight="bold" mb={0.5}>
         {operationsPage ? "Operations" : activeLabel}
       </VuiTypography>
       <VuiTypography variant="body2" color="text" mb={1}>
@@ -526,6 +533,8 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
         : sendsPage ? "Inspect confirmed action evidence separately from pending and uncertain work."
         : accountsPage ? "Compare account flags with authorization, helper freshness, and discovery state."
         : automationPage ? "Review configured policy and runtime evidence without changing worker state."
+        : settingsPage ? "Money, prices, appearance, device, people, dock, rules, and the account behind this device."
+        : dataPage ? "What the app has loaded, the backup file, and the guarded erase."
         : "This Papayai destination is unavailable in this build."}
       </VuiTypography>
       <VuiTypography variant="caption" color="text" display="block" mb={0.5}>
@@ -774,7 +783,70 @@ export default function PreviewDashboard({ active, snapshot, clientId, clientDet
                       ? <GrowthWorkspace routeId={currentRoute.id} growth={growth} ready={snapshot.pripraveno} signedIn={snapshot.ucet.prihlasen} identity={snapshot.ucet.uzivatel?.uid || ""} />
                       : privacyPage
                         ? <PrivacyPolicyWorkspace />
+                      : settingsPage || dataPage
+                        ? !snapshot.pripraveno
+                          ? <MessagePanel title="Preparing your workspace">Papayai is connecting to the existing data layer.</MessagePanel>
+                          : !snapshot.ucet.prihlasen
+                            ? <MessagePanel title="Your Papayai account">Use Account &gt; Sign in to open your private Papayai data.</MessagePanel>
+                            : <SettingsWorkspace
+                                section={dataPage ? "data" : "settings"}
+                                model={settings || {}}
+                                onSettingCommit={settingsActions?.onSettingCommit}
+                                onSettingChange={settingsActions?.onSettingChange}
+                                onRuleChange={settingsActions?.onRuleChange}
+                                onEditPerson={id => setPersonEdit({
+                                  id,
+                                  draft: (settings?.settings?.people || []).find(person => person.id === id)?.name || ""
+                                })}
+                                onSignOut={settingsActions?.onSignOut}
+                                onDockSlotSelect={settingsActions?.onDockSlotSelect}
+                                onNavigate={settingsActions?.onNavigate}
+                                onSyncNow={settingsActions?.onSyncNow}
+                                onAutomationTest={settingsActions?.onAutomationTest}
+                                onExportBackup={settingsActions?.onExportBackup}
+                                onRestoreBackup={settingsActions?.onRestoreBackup}
+                                onImportInvoices={settingsActions?.onImportInvoices}
+                                onRestoreSessionBackup={settingsActions?.onRestoreSessionBackup}
+                                onEraseEverything={settingsActions?.onEraseEverything}
+                                onSortCollections={settingsActions?.onSortCollections}
+                                onCollectionPage={settingsActions?.onCollectionPage}
+                              />
                         : <MessagePanel title="Unavailable in this build">This screen is unavailable in the Vision UI build.</MessagePanel>}
+      <Dialog
+        open={Boolean(personEdit)}
+        onClose={() => setPersonEdit(null)}
+        fullWidth
+        maxWidth="xs"
+        aria-labelledby="person-edit-title"
+      >
+        <DialogTitle id="person-edit-title">Who is this</DialogTitle>
+        <DialogContent>
+          <TextField
+            autoFocus
+            fullWidth
+            margin="dense"
+            label="Name"
+            inputProps={{ maxLength: 20, "aria-label": "Name" }}
+            value={personEdit?.draft || ""}
+            onChange={event => setPersonEdit(ted => (ted ? { ...ted, draft: event.target.value } : ted))}
+          />
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button type="button" onClick={() => setPersonEdit(null)} sx={{ minHeight: 44 }}>Cancel</Button>
+          <Button
+            type="button"
+            variant="contained"
+            disabled={!personEdit?.draft?.trim()}
+            onClick={() => {
+              if (personEdit) settingsActions?.onRenamePerson?.(personEdit.id, personEdit.draft.trim());
+              setPersonEdit(null);
+            }}
+            sx={{ minHeight: 44 }}
+          >
+            Save
+          </Button>
+        </DialogActions>
+      </Dialog>
     </VuiBox>
   );
 }

@@ -1,6 +1,14 @@
 import { resolveRoute } from "./route-registry.mjs";
 import { PIPELINE_PROPOSAL_TEMPLATES, vytvorPipelineRuntime } from "./pipeline-runtime.mjs";
+import { vytvorInboxRuntime } from "./inbox-runtime.mjs";
+import { vytvorGrowthRuntime } from "./growth-runtime.mjs";
 import { vytvorFinanceRuntime } from "./finance-runtime.mjs";
+import { vytvorDocumentsRuntime } from "./documents-runtime.mjs";
+import { vytvorDriverRuntime } from "./driver-runtime.mjs";
+import { vytvorOperationsRuntime } from "./operations-runtime.mjs";
+import { vytvorWorkRuntime } from "./work-runtime.mjs";
+import { vytvorGitHubRuntime } from "./github-runtime.mjs";
+import { vytvorSettingsRuntime } from "./settings-runtime.mjs";
 
 const SEARCH_COLLECTIONS = Object.freeze([
   Object.freeze({ label: "Jobs", key: "zakazky" }),
@@ -20,6 +28,17 @@ const SEARCH_COLLECTIONS = Object.freeze([
   Object.freeze({ label: "Trips", key: "cesty" })
 ]);
 
+const DEADLINE_RANGES = Object.freeze([
+  Object.freeze({ value: "all", label: "All dates" }),
+  Object.freeze({ value: "overdue", label: "Overdue" }),
+  Object.freeze({ value: "today", label: "Today" }),
+  Object.freeze({ value: "upcoming", label: "Upcoming" })
+]);
+
+const EN_DAYS = Object.freeze(["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]);
+const EN_MONTHS = Object.freeze(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
+
+
 export function vytvorRuntime(Etalon) {
   if (!Etalon?.data || !Etalon?.ucet || !Etalon?.sklad) {
     throw new Error("Papayai data, account, and sync APIs must load before React");
@@ -27,15 +46,33 @@ export function vytvorRuntime(Etalon) {
 
   const posluchaci = new Set();
   let snimek;
+  let backupAvailable = false;
   let pripojeni;
   let odhlasData;
   let odhlasUcet;
   let casovac;
   let filtrNabidek = "all";
+  let rozsahTerminu = "all";
   let hledaciDotaz = "";
   let hledaciRozsah = "";
-  const pipeline = vytvorPipelineRuntime(Etalon);
+
+  const inboxRuntime = vytvorInboxRuntime(Etalon, oznam);
+  const growth = vytvorGrowthRuntime(Etalon);
   const finance = vytvorFinanceRuntime(Etalon, oznam);
+  const documents = vytvorDocumentsRuntime(Etalon, oznam);
+  const driver = vytvorDriverRuntime(Etalon);
+  const operations = vytvorOperationsRuntime(Etalon);
+  const work = vytvorWorkRuntime(Etalon, inboxRuntime, oznam);
+  const pipeline = vytvorPipelineRuntime(Etalon);
+  const github = vytvorGitHubRuntime(Etalon, { oznam });
+  /* Nastavení a Data čtou synchronizaci i GitHub stav, ale ty dva
+     runtime moduly vznikají výš; proto se předávají jako funkce, ne
+     hodnoty, aby se snapshot nezmrazil nad stavem z doby startu. */
+  const settings = vytvorSettingsRuntime(Etalon, {
+    oznam,
+    synchronizace: ctiSynchronizaci,
+    github: github.cti
+  });
 
   const FILTRY_NABIDEK = Object.freeze([
     Object.freeze({ id: "all", label: "All", stav: null }),
@@ -56,27 +93,19 @@ export function vytvorRuntime(Etalon) {
     });
   }
 
-  function ctiPrehled() {
+  function ctiPrehled(financeSnapshot) {
     const D = Etalon.data;
-    if (typeof D.penize !== "function" || typeof D.vyhled !== "function" ||
-        typeof D.rok !== "function" || typeof D.zive !== "function") return null;
+    const financial = financeSnapshot?.overview;
+    if (!financial) return null;
 
-    const cash = D.penize();
-    const forecast = D.vyhled();
+    const cash = financial.current;
     const today = D.dnes();
     const db = D.db || {};
-    const runway = !forecast.maZustatek
-      ? { value: "Unknown", label: "Runway needs a balance" }
-      : forecast.runwayTydnu === null || forecast.runwayTydnu === undefined
-        ? { value: "Over a year", label: "Runway" }
-        : { value: D.cislo(forecast.runwayTydnu), label: (forecast.runwayTydnu === 1 ? "week" : "weeks") + " of runway" };
-    const income = D.rok().slice(-6).map(month => Object.freeze({
-      label: month.nazev + " " + month.mesic.getFullYear(),
-      shortLabel: month.popisek,
-      amount: month.castka,
-      amountText: D.cislo(month.castka)
-    }));
-    const incomeTotal = income.reduce((total, month) => total + month.amount, 0);
+    const runway = financial.runway;
+    const cashView = financial.cash;
+    const income = financial.income;
+    const incomeTotal = financial.incomeTotal;
+    const future = financial.forecast;
     let contributions = null;
     const grid = Etalon.mrizka;
     if (grid && typeof grid.snimek === "function" && typeof grid.prahy === "function" &&
@@ -103,33 +132,11 @@ export function vytvorRuntime(Etalon) {
         });
       }
     }
-    const future = forecast.maZustatek && Array.isArray(forecast.mesice) ? forecast.mesice.slice(0, 6).map(month => Object.freeze({
-      label: month.nazev + " " + month.mesic.getFullYear(),
-      shortLabel: month.popisek,
-      balance: month.zustatek,
-      balanceText: D.cislo(month.zustatek)
-    })) : null;
-    const cashView = Object.freeze({
-      periodLabel: D.MESICE_1[today.getMonth()] + " " + today.getFullYear(),
-      metrics: Object.freeze([
-        Object.freeze({ key: "paid", label: "Paid this month", valueText: D.cislo(cash.zaplaceno) }),
-        Object.freeze({ key: "invoiced", label: "Invoiced this month", valueText: D.cislo(cash.fakturovano) }),
-        Object.freeze({ key: "awaiting", label: "Awaiting payment", valueText: D.cislo(cash.ceka) }),
-        Object.freeze({ key: "overdue", label: "Past due", valueText: D.cislo(cash.poSplatnosti) }),
-        Object.freeze({ key: "unbilled", label: "Unbilled work", valueText: D.cislo(cash.nefakturovano) }),
-        Object.freeze({ key: "reserve", label: "Reserve", valueText: D.cislo(cash.rezerva) }),
-        Object.freeze({ key: "expenses", label: "Recorded expenses", valueText: D.cislo(cash.naklady) })
-      ]),
-      income: Object.freeze(income.map(month => Object.freeze({ label: month.label, amountText: month.amountText }))),
-      forecast: Object.freeze((future || []).map(month => Object.freeze({ label: month.label, balanceText: month.balanceText }))),
-      runway: Object.freeze({ ...runway }),
-      hasBalance: Boolean(forecast.maZustatek)
-    });
     const allEvents = typeof D.udalostiVse === "function" ? D.udalostiVse() || [] : [];
     const from = D.den(today);
     const through = D.den(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 6));
     const allowedRoutes = new Set([
-      "zakazky", "kasa", "vyhled", "klienti", "hromadka", "kalendar",
+      "zakazky", "kasa", "cashflow", "vyhled", "klienti", "hromadka", "kalendar",
       "sliby", "nabidky", "pipeline", "radar", "github", "zapis",
       "provoz", "terminy", "nastaveni"
     ]);
@@ -159,25 +166,11 @@ export function vytvorRuntime(Etalon) {
       })));
 
     let radarCount = null;
-    let team = null;
     const external = Etalon.zvenku;
     if (external && typeof external.nalezy === "function") {
       try {
         const radar = D.radarStav();
         if (radar) radarCount = Math.max(0, (radar.pocet || 0) - (radar.prijatych || 0));
-      } catch (error) {}
-    }
-    if (external && typeof external.tym === "function") {
-      try {
-        const status = external.tym() || {};
-        team = Object.freeze({
-          label: status.kdy
-            ? D.kusy((status.lide || []).length, "member") + " in team file dated " + D.datumKratce(status.kdy)
-            : "No team file yet.",
-          available: Boolean(status.kdy),
-          date: status.kdy || "",
-          members: (status.lide || []).length
-        });
       } catch (error) {}
     }
 
@@ -205,13 +198,12 @@ export function vytvorRuntime(Etalon) {
       radarText: radarCount === null ? null : D.cislo(radarCount),
       callsLabel: calls === 0 ? "Nothing to call today." : calls === 1 ? "Client to call today" : "Clients to call today",
       radarCount,
-      income: Object.freeze(income),
+      income,
       incomeTotal,
       incomeTotalText: D.cislo(incomeTotal),
-      forecast: future && Object.freeze(future),
+      forecast: future,
       contributions,
       agenda: Object.freeze({ days, events: agenda, empty: agenda.length === 0 }),
-      team
     });
   }
 
@@ -417,7 +409,7 @@ export function vytvorRuntime(Etalon) {
     const values = Array.isArray(profile?.hodnoty) ? profile.hodnoty.slice() : [];
     const events = (Array.isArray(timeline) ? timeline : []).map(event => {
       const activity = event.druh === "aktivita" ? activityById.get(event.id) : null;
-      return Object.freeze({
+      const projection = {
         date: typeof event.kdy === "string" ? event.kdy : "",
         dateText: typeof event.kdy === "string" && typeof D.datumKratce === "function" ? D.datumKratce(event.kdy) : "",
         title: typeof event.co === "string" ? event.co : "",
@@ -689,6 +681,12 @@ export function vytvorRuntime(Etalon) {
     if (!Etalon.ucet.mam() || !fields || typeof fields !== "object" || Array.isArray(fields) ||
         typeof fields.klient !== "string" || !fields.klient || typeof D.klient !== "function" ||
         typeof D.novaZakazka !== "function" || !D.klient(fields.klient)) return null;
+    if (fields.nabidkaId !== undefined && fields.nabidkaId !== null) {
+      if (typeof fields.nabidkaId !== "string" || !fields.nabidkaId ||
+          !Array.isArray(D.db?.nabidky) || !Array.isArray(D.db?.zakazky)) return null;
+      const proposal = D.db.nabidky.find(item => item && item.id === fields.nabidkaId);
+      if (!proposal || proposal.stav !== "přijatá" || proposal.zakazka || proposal.klient !== fields.klient) return null;
+    }
     const rawCurrentOwnerId = typeof D.ja === "function" ? D.ja() : "";
     const currentOwnerId = typeof rawCurrentOwnerId === "string" ? rawCurrentOwnerId : "";
     const ownerId = typeof fields.kdo === "string" ? fields.kdo : currentOwnerId;
@@ -777,6 +775,7 @@ export function vytvorRuntime(Etalon) {
       clientId,
       clientName,
       liveJobCount,
+      dueDate: deadline,
       dueLabel,
       dueTone,
       ownerId,
@@ -784,6 +783,17 @@ export function vytvorRuntime(Etalon) {
       completed
     });
   }
+  function platneDatum(D, value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+        typeof D.zDne !== "function" || typeof D.den !== "function") return false;
+    try {
+      const parsed = D.zDne(value);
+      return parsed instanceof Date && Number.isFinite(parsed.getTime()) && D.den(parsed) === value;
+    } catch {
+      return false;
+    }
+  }
+
 
   function ctiNabidky() {
     const D = Etalon.data;
@@ -877,7 +887,8 @@ export function vytvorRuntime(Etalon) {
           silenceLabel,
           silenceTone,
           reason: state === "odmítnutá" && typeof record.duvod === "string" ? record.duvod : "",
-          canStartJob: state === "přijatá" && Boolean(clientId && client)
+          jobId: typeof record.zakazka === "string" ? record.zakazka : "",
+          canStartJob: state === "přijatá" && Boolean(clientId && client) && !record.zakazka
         });
       });
 
@@ -1004,12 +1015,18 @@ export function vytvorRuntime(Etalon) {
   function akcePrijateNabidky(id, action) {
     const D = Etalon.data;
     if (!Etalon.ucet.mam() || typeof id !== "string" || !id ||
-        !["just-looking", "start-job"].includes(action) ||
+        !["just-looking", "start-job", "open-job"].includes(action) ||
         !Array.isArray(D.db?.nabidky)) return false;
     const proposal = D.db.nabidky.find(item => item && item.id === id);
     if (!proposal || proposal.stav !== "přijatá") return false;
     if (action === "just-looking") return true;
-    if (!Array.isArray(D.db.klienti)) return false;
+    const linkedJobId = typeof proposal.zakazka === "string" ? proposal.zakazka : "";
+    if (action === "open-job") {
+      return linkedJobId && Array.isArray(D.db.zakazky) && D.db.zakazky.some(job => job && job.id === linkedJobId)
+        ? Object.freeze({ jobId: linkedJobId })
+        : false;
+    }
+    if (linkedJobId || !Array.isArray(D.db.klienti)) return false;
     const client = D.db.klienti.find(item => item && item.id === proposal.klient);
     if (!client) return false;
     const clientName = (typeof D.jmenoKlienta === "function" ? D.jmenoKlienta(proposal.klient) : "") || client.jmeno || "proposal";
@@ -1019,7 +1036,8 @@ export function vytvorRuntime(Etalon) {
       clientName,
       sourceText: "the proposal for " + clientName,
       amount: Number.isSafeInteger(amount) && amount >= 0 ? amount : 0,
-      ownerId: typeof proposal.kdo === "string" ? proposal.kdo : null
+      ownerId: typeof proposal.kdo === "string" ? proposal.kdo : null,
+      proposalId: id
     });
   }
 
@@ -1101,6 +1119,20 @@ export function vytvorRuntime(Etalon) {
     if (ownerId && !owners.some(owner => owner && owner.id === ownerId)) return false;
     return Boolean(D.prirad("sliby", id, ownerId));
   }
+  function nastavTerminSlibu(id, dueDate) {
+    const D = Etalon.data;
+    if (!Etalon.ucet.mam() || typeof id !== "string" || !id || !platneDatum(D, dueDate) ||
+        typeof D.zmen !== "function" || !Array.isArray(D.db?.sliby)) return false;
+    const promise = D.db.sliby.find(item => item && item.id === id);
+    if (!promise || promise.splneno) return false;
+    return D.zmen(db => {
+      const target = db.sliby.find(item => item && item.id === id);
+      if (!target || target.splneno) return false;
+      target.termin = dueDate;
+      return true;
+    }) === true;
+  }
+
 
   function vytvorSlib(fields) {
     const D = Etalon.data;
@@ -1123,10 +1155,11 @@ export function vytvorRuntime(Etalon) {
 
   function ctiZachyty() {
     const D = Etalon.data;
+    const ownerId = typeof D.ja === "function" ? D.ja() : "";
     const rows = (Array.isArray(D.db?.zapisy) ? D.db.zapisy : [])
       .filter(note => note && typeof note.id === "string" &&
-        ((typeof note.prepis === "string" && note.prepis) || (typeof note.text === "string" && note.text)))
-      .slice()
+        ((!note.kdo || (ownerId && note.kdo === ownerId)) &&
+          ((typeof note.prepis === "string" && note.prepis) || (typeof note.text === "string" && note.text))))
       .sort((a, b) => (Number(b.cas) || 0) - (Number(a.cas) || 0))
       .slice(0, 4)
       .map(note => {
@@ -1137,7 +1170,10 @@ export function vytvorRuntime(Etalon) {
         const text = typeof note.prepis === "string" && note.prepis ? note.prepis : note.text || "";
         return Object.freeze({ id: note.id, text, capturedLabel: typeof capturedLabel === "string" ? capturedLabel : "" });
       });
-    return Object.freeze({ recentNotes: Object.freeze(rows) });
+    return Object.freeze({
+      recentNotes: Object.freeze(rows),
+      microphoneEnabled: D.db?.nastaveni?.mikrofon === true
+    });
   }
 
   function vytvorZapis(text) {
@@ -1145,6 +1181,12 @@ export function vytvorRuntime(Etalon) {
     const value = typeof text === "string" ? text.trim() : "";
     if (!Etalon.ucet.mam() || !value || typeof D.novyZapis !== "function") return null;
     return D.novyZapis(value, "psaní") || null;
+  }
+  function nastavMikrofon(enabled) {
+    const D = Etalon.data;
+    if (typeof enabled !== "boolean" || typeof D.nastav !== "function" || !D.db?.nastaveni) return false;
+    D.nastav("mikrofon", enabled);
+    return D.db.nastaveni.mikrofon === enabled;
   }
 
   function ctiHledani() {
@@ -1266,8 +1308,327 @@ export function vytvorRuntime(Etalon) {
     oznam();
   }
 
+  function textSlibuPovinnosti(item) {
+    const source = item.stav === "daleko"
+      ? "Look at " + String(item.co || "")
+      : "Offer: " + String(item.prodam || "").trim().replace(/\.$/, "");
+    return source.slice(0, 90).trim();
+  }
+
+  function ctiPlanovaciUdalosti(D) {
+    const rawEvents = [];
+    const append = events => {
+      if (Array.isArray(events)) rawEvents.push(...events.filter(Boolean));
+    };
+    if (typeof D.udalostiVse === "function") append(D.udalostiVse());
+    if (typeof Etalon.kalendarPlus?.vse === "function") {
+      append(Etalon.kalendarPlus.vse());
+    } else {
+      for (const task of Array.isArray(D.db?.ukoly) ? D.db.ukoly : []) {
+        if (task && !task.hotovo && task.deadline) {
+          append([{
+            id: task.id,
+            den: task.deadline,
+            druh: "ukol",
+            nadpis: String(task.text || "").slice(0, 80),
+            pod: "Priority " + task.priorita,
+            kam: "terminy"
+          }]);
+        }
+      }
+      const today = typeof D.den === "function" && typeof D.dnes === "function" ? D.den(D.dnes()) : "";
+      const through = today && typeof D.zDne === "function"
+        ? D.den(new Date(D.zDne(today).getFullYear(), D.zDne(today).getMonth(), D.zDne(today).getDate() + 30))
+        : "";
+      for (const contract of Array.isArray(D.db?.smlouvy) ? D.db.smlouvy : []) {
+        if (contract && contract.konec >= today && contract.konec <= through && platneDatum(D, contract.konec)) {
+          append([{
+            id: contract.id,
+            den: contract.konec,
+            druh: "smlouva",
+            nadpis: "Contract ends, " + String(contract.dodavatel || "").slice(0, 60),
+            pod: typeof D.zbyva === "function" ? D.zbyva(contract.konec) : "",
+            kam: "terminy"
+          }]);
+        }
+      }
+    }
+    if (typeof D.mojeTerminy === "function") append(D.mojeTerminy(365));
+    const obligations = typeof D.terminovnik === "function" ? D.terminovnik() || [] : [];
+    append(obligations.filter(item => item && item.dnu >= 0).map(item => ({
+      id: item.kdy,
+      den: item.kdy,
+      druh: "povinnost",
+      nadpis: String(item.co || "").slice(0, 80),
+      pod: "Statutory, " + String(item.koho || ""),
+      kam: "terminy"
+    })));
+    if (typeof D.followup === "function" && typeof D.zDne === "function" && typeof D.den === "function") {
+      let followups;
+      try { followups = D.followup() || {}; } catch { followups = {}; }
+      for (const [bucket, offset] of [["sedm", 7], ["ctrnact", 14], ["tricet", 30]]) {
+        for (const row of Array.isArray(followups[bucket]) ? followups[bucket] : []) {
+          const proposal = row?.nabidka;
+          if (!proposal?.odeslano) continue;
+          const sent = D.zDne(proposal.odeslano);
+          const due = D.den(new Date(sent.getFullYear(), sent.getMonth(), sent.getDate() + offset));
+          append([{
+            id: proposal.id,
+            den: due,
+            druh: "followup",
+            nadpis: "Follow up, " + String(D.jmenoKlienta?.(proposal.klient) || "proposal").slice(0, 60),
+            pod: "Sent " + row.dnu + " days ago, no reply",
+            kam: "nabidky"
+          }]);
+        }
+      }
+    }
+
+    const labels = {
+      zakazka: "Job milestone",
+      faktura: "Invoice",
+      slib: "Promise",
+      nalez: "Lead",
+      schuzka: "Meeting",
+      ukol: "Task",
+      smlouva: "Contract",
+      moje: "Personal deadline",
+      povinnost: "Statutory obligation",
+      followup: "Proposal follow-up"
+    };
+    const routeByKind = {
+      zakazka: "zakazka",
+      faktura: "kasa",
+      slib: "sliby",
+      nalez: "radar",
+      schuzka: "kalendar",
+      ukol: "terminy",
+      smlouva: "terminy",
+      moje: "terminy",
+      povinnost: "terminy",
+      followup: "nabidky"
+    };
+    const seen = new Set();
+    const events = [];
+    for (let index = 0; index < rawEvents.length; index++) {
+      const item = rawEvents[index];
+      if (!item || !platneDatum(D, item.den)) continue;
+      const kind = typeof item.druh === "string" && item.druh ? item.druh : "deadline";
+      const id = typeof item.id === "string" && item.id ? item.id : kind + "-" + item.den + "-" + index;
+      const key = kind + ":" + id + ":" + item.den;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      let route = routeByKind[kind] || (typeof item.kam === "string" ? item.kam : "");
+      if (route === "faktura") route = "kasa";
+      if (route === "klient" || route === "klient-plus") route = "klienti";
+      if (!route || resolveRoute(route).status === "unavailable") route = "terminy";
+      const task = kind === "ukol" && Array.isArray(D.db?.ukoly)
+        ? D.db.ukoly.find(row => row && row.id === id && !row.hotovo)
+        : null;
+      events.push(Object.freeze({
+        id,
+        key,
+        dateKey: item.den,
+        date: formatPlannerDate(D, item.den),
+        title: typeof item.nadpis === "string" ? item.nadpis : "",
+        detail: typeof item.pod === "string" ? item.pod : "",
+        kind,
+        kindLabel: labels[kind] || "Deadline",
+        route,
+        routeId: typeof item.id === "string" ? item.id : "",
+        taskId: task ? task.id : ""
+      }));
+    }
+    events.sort((a, b) => a.dateKey < b.dateKey ? -1 : a.dateKey > b.dateKey ? 1 : a.title < b.title ? -1 : a.title > b.title ? 1 : 0);
+    return events;
+  }
+
+  function formatPlannerDate(D, value) {
+    if (!platneDatum(D, value)) return "";
+    const date = D.zDne(value);
+    return EN_MONTHS[date.getMonth()] + " " + date.getDate() + ", " + date.getFullYear();
+  }
+
+  function ctiKalendar() {
+    const D = Etalon.data;
+    if (typeof D.dnes !== "function" || typeof D.den !== "function" || typeof D.zDne !== "function") return null;
+    const today = D.dnes();
+    const events = ctiPlanovaciUdalosti(D);
+    const days = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + index, 12);
+      const dateKey = D.den(date);
+      const count = events.filter(event => event.dateKey === dateKey).length;
+      return Object.freeze({
+        date: dateKey,
+        label: EN_DAYS[date.getDay()] + ", " + formatPlannerDate(D, dateKey),
+        weekday: EN_DAYS[date.getDay()],
+        dayOfMonth: date.getDate(),
+        count,
+        today: index === 0
+      });
+    });
+    const from = days[0].date;
+    const through = days[days.length - 1].date;
+    const agendaEvents = Object.freeze(events.filter(event => event.dateKey >= from && event.dateKey <= through));
+    return Object.freeze({
+      rangeLabel: days[0].label + " - " + days[days.length - 1].label,
+      days: Object.freeze(days),
+      events: agendaEvents,
+      empty: agendaEvents.length === 0
+    });
+  }
+
+  function ctiDeadlines() {
+    const D = Etalon.data;
+    if (!D.db || typeof D.dnes !== "function" || typeof D.den !== "function" || typeof D.zDne !== "function") return null;
+    const today = D.den(D.dnes());
+    const weekThrough = D.den(new Date(D.dnes().getFullYear(), D.dnes().getMonth(), D.dnes().getDate() + 7));
+    const duties = typeof D.terminovnik === "function" ? D.terminovnik() || [] : [];
+    const promises = Array.isArray(D.db.sliby) ? D.db.sliby : [];
+    const obligations = duties.map(item => {
+      const text = textSlibuPovinnosti(item);
+      const promise = promises.find(row => row && !row.splneno && row.text === text);
+      return Object.freeze({
+        id: String(item.kdy || ""),
+        title: String(item.co || ""),
+        dateLabel: formatPlannerDate(D, item.kdy),
+        appliesTo: String(item.koho || ""),
+        supervisor: String(item.dozor || ""),
+        offer: String(item.prodam || ""),
+        statusLabel: item.plati ? "In force" : item.blizi ? "Due soon" : "Later",
+        promise: promise ? Object.freeze({
+          id: promise.id,
+          text: String(promise.text || ""),
+          dueDate: typeof promise.termin === "string" ? promise.termin : "",
+          dueLabel: promise.termin && typeof D.zbyva === "function" ? D.zbyva(promise.termin) : "No deadline"
+        }) : null,
+        promiseActionLabel: "Create promise"
+      });
+    });
+    const linkedPromises = new Set(obligations.map(item => item.promise?.id).filter(Boolean));
+    const datedEvents = ctiPlanovaciUdalosti(D).filter(event => {
+      if (event.kind === "povinnost") return false;
+      if (event.kind === "slib") {
+        const promise = promises.find(row => row && row.id === event.id);
+        if (linkedPromises.has(event.id) || promise?.splneno) return false;
+      }
+      if (event.taskId) {
+        const task = (D.db.ukoly || []).find(row => row && row.id === event.taskId);
+        if (!task || task.hotovo) return false;
+      }
+      return true;
+    }).map(event => {
+      const due = event.dateKey < today
+        ? (() => {
+            const days = Math.round((new Date(D.zDne(today)).getTime() - new Date(D.zDne(event.dateKey)).getTime()) / (D.DEN || 86400000));
+            return typeof D.dnu === "function" ? D.dnu(days) + " late" : days + " days late";
+          })()
+        : typeof D.zbyva === "function" ? D.zbyva(event.dateKey) : "";
+      return Object.freeze({
+        ...event,
+        dateLabel: event.date,
+        dueLabel: due
+      });
+    });
+    const groupRules = [
+      { label: "Overdue", includes: event => event.dateKey < today },
+      { label: "Today", includes: event => event.dateKey === today },
+      { label: "Next 7 days", includes: event => event.dateKey > today && event.dateKey <= weekThrough },
+      { label: "Later", includes: event => event.dateKey > weekThrough }
+    ];
+    const include = event => {
+      if (rozsahTerminu === "overdue") return event.dateKey < today;
+      if (rozsahTerminu === "today") return event.dateKey === today;
+      if (rozsahTerminu === "upcoming") return event.dateKey > today;
+      return true;
+    };
+    const dueGroups = groupRules.map(rule => Object.freeze({
+      label: rule.label,
+      items: Object.freeze(datedEvents.filter(event => include(event) && rule.includes(event)))
+    })).filter(group => group.items.length);
+    const inForce = obligations.filter(item => item.statusLabel === "In force").length;
+    const withPromise = obligations.filter(item => item.promise).length;
+    const thisWeek = datedEvents.filter(event => event.dateKey >= today && event.dateKey <= weekThrough).length;
+    const later = datedEvents.filter(event => event.dateKey > weekThrough).length;
+    const countText = count => typeof D.cislo === "function" ? D.cislo(count) : String(count);
+    return Object.freeze({
+      range: rozsahTerminu,
+      ranges: DEADLINE_RANGES,
+      obligations: Object.freeze(obligations),
+      dueGroups: Object.freeze(dueGroups),
+      summary: Object.freeze([
+        Object.freeze({ label: "Obligations in force", valueText: countText(inForce) }),
+        Object.freeze({ label: "Without promise", valueText: countText(obligations.length - withPromise) }),
+        Object.freeze({ label: "This week", valueText: countText(thisWeek) }),
+        Object.freeze({ label: "Promised", valueText: countText(withPromise) }),
+        Object.freeze({ label: "Later", valueText: countText(later) })
+      ]),
+      emptyDueText: "No dated work in this range."
+    });
+  }
+
+  function nastavRozsahTerminu(value) {
+    if (!DEADLINE_RANGES.some(range => range.value === value)) return null;
+    rozsahTerminu = value;
+    oznam();
+    return snimek.deadlines;
+  }
+
+  function vytvorSlibZPovinnosti(id) {
+    const D = Etalon.data;
+    if (!Etalon.ucet.mam() || typeof id !== "string" || !id ||
+        typeof D.zmen !== "function" || !Array.isArray(D.db?.sliby) ||
+        typeof D.terminovnik !== "function") return null;
+    const obligation = (D.terminovnik() || []).find(item => item && item.kdy === id);
+    if (!obligation || !platneDatum(D, obligation.kdy)) return null;
+    const text = textSlibuPovinnosti(obligation);
+    const existing = D.db.sliby.find(item => item && !item.splneno && item.text === text);
+    if (existing) return existing.id;
+    const promise = {
+      id: "s" + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100),
+      text,
+      komu: null,
+      termin: obligation.kdy,
+      splneno: false,
+      kdo: typeof D.ja === "function" ? D.ja() || "" : ""
+    };
+    return D.zmen(db => {
+      db.sliby = Array.isArray(db.sliby) ? db.sliby : [];
+      const current = db.sliby.find(item => item && !item.splneno && item.text === text);
+      if (current) return current.id;
+      db.sliby.unshift(promise);
+      return promise.id;
+    });
+  }
+
+  function dokonciUkol(id) {
+    const D = Etalon.data;
+    const U = Etalon.ukoly;
+    if (!Etalon.ucet.mam() || typeof id !== "string" || !id ||
+        !Array.isArray(D.db?.ukoly) || typeof U?.spln !== "function") return false;
+    const task = D.db.ukoly.find(item => item && item.id === id && !item.hotovo);
+    if (!task) return false;
+    U.spln(id);
+    return true;
+  }
+
+  function vytvorUkol(fields) {
+    const D = Etalon.data;
+    const U = Etalon.ukoly;
+    if (!Etalon.ucet.mam() || !fields || typeof fields !== "object" || Array.isArray(fields) ||
+        typeof U?.pridej !== "function" || typeof fields.text !== "string") return null;
+    const text = fields.text.trim().slice(0, 200);
+    const deadline = typeof fields.deadline === "string" ? fields.deadline : "";
+    const priority = Number(fields.priority);
+    if (!text || (deadline && !platneDatum(D, deadline)) ||
+        (fields.priority !== undefined && (!Number.isInteger(priority) || priority < 1 || priority > 3))) return null;
+    return U.pridej(text, fields.priority === undefined ? 2 : priority, deadline, {});
+  }
+
   function ctiStav() {
     const uzivatel = Etalon.ucet.kdo();
+    const recovery = typeof Etalon.ucet.zOdkazu === "function" ? Etalon.ucet.zOdkazu() : null;
+    const financeSnapshot = finance.cti();
     return Object.freeze({
       data: Etalon.data.db,
       pripraveno: Boolean(Etalon.data.usazeno()),
@@ -1278,22 +1639,40 @@ export function vytvorRuntime(Etalon) {
           uid: typeof uzivatel.uid === "string" ? uzivatel.uid : "",
           kdy: typeof uzivatel.kdy === "string" ? uzivatel.kdy : "",
         }),
+        recovery: Object.freeze({
+          required: recovery?.heslo === true,
+          message: typeof recovery?.veta === "string" ? recovery.veta : "",
+        }),
       }),
-      finance: finance.cti(),
       synchronizace: ctiSynchronizaci(),
-      overview: ctiPrehled(),
+      finance: financeSnapshot,
+      documents: documents.cti(),
+      driver: driver.cti(),
+      operations: operations.cti(),
+      overview: ctiPrehled(financeSnapshot),
       jobs: ctiZakazky(),
       clients: ctiKlienti(),
       proposals: ctiNabidky(),
       promises: ctiPromises(),
+      calendar: ctiKalendar(),
+      deadlines: ctiDeadlines(),
       capture: ctiZachyty(),
       search: ctiHledani(),
+      inbox: inboxRuntime.cti(),
+      board: work.ctiBoard(),
+      pipeline: pipeline.ctiPipeline(),
+      report: work.ctiReport(),
+      actions: work.ctiActions(),
+      github: github.cti(),
+      nastaveni: settings.cti(),
     });
   }
 
   function oznam() {
-      pipeline: pipeline.ctiPipeline(),
+    const previousUid = snimek.ucet.uzivatel.uid;
+    github.reconcileAccount();
     snimek = ctiStav();
+    if (previousUid !== snimek.ucet.uzivatel.uid) backupAvailable = false;
     for (const posluchac of [...posluchaci]) posluchac();
   }
 
@@ -1365,23 +1744,74 @@ export function vytvorRuntime(Etalon) {
     return pripojeni;
   }
 
-  if (typeof Etalon.gh?.pripojRelaci === "function") Etalon.gh.pripojRelaci();
   snimek = ctiStav();
 
+  const auth = Object.freeze({
+    signIn: (email, password) => Etalon.ucet.prihlas(email, password),
+    recover: email => Etalon.ucet.posliObnovu(email),
+    changePassword: password => Etalon.ucet.zmenHeslo(password).catch(error => {
+      oznam();
+      throw error;
+    }),
+    cancelRecovery: () => {
+      const result = Etalon.ucet.zahodOdkaz();
+      oznam();
+      return result;
+    },
+    signOut: () => Etalon.ucet.odhlas(),
+    resendConfirmation: email => Etalon.ucet.posliPotvrzeni(email),
+    passwordMinimum: () => Etalon.ucet.delkaHesla(),
+  });
+  const sync = Object.freeze({
+    firstOffer: () => Etalon.sklad.prvniNabidka(),
+    sendAll: () => Etalon.sklad.odesliVse(),
+    downloadAll: async () => {
+      const result = await Etalon.sklad.stahniVse();
+      backupAvailable = !result?.veta;
+      return result;
+    },
+    leaveUnsynced: () => Etalon.sklad.nechejByt(),
+    hasBackup: () => backupAvailable,
+    restoreBackup: () => {
+      if (!backupAvailable) return false;
+      const backup = Etalon.sklad.zaloha();
+      if (!backup?.text) {
+        backupAvailable = false;
+        return false;
+      }
+      Etalon.data.import(backup.text);
+      return true;
+    },
+  });
+
+
   return Object.freeze({
+    work,
+    github,
+    sync,
+    auth,
+    nastavReportPeriod: work.nastavObdobi,
+    openWorkAction: work.openAction,
+    confirmWorkInbox: work.confirmFileInbox,
+    undoWorkInbox: work.undoFileInbox,
+    growth,
     finance,
+    documents,
+    driver,
+    operations,
+    settings,
     cti: () => snimek,
     ctiZakazku,
     ulozPoleZakazky,
     assignJobOwner,
     moveJobToPhase,
+    movePipelineJob: pipeline.moveJob,
     schedulePipelineFollowup: pipeline.scheduleFollowup,
     recordPipelineOutcome: pipeline.recordOutcome,
     setPipelineLeadSource: pipeline.setLeadSource,
     odber,
     spust,
     nastavFiltrZakazek,
-    movePipelineJob: pipeline.moveJob,
     ctiKlienta,
     vytvorKlienta,
     ulozKlienta,
@@ -1402,9 +1832,27 @@ export function vytvorRuntime(Etalon) {
     nastavFiltrSlibu,
     togglePromise,
     assignPromiseOwner,
+    nastavTerminSlibu,
     vytvorSlib,
-    ctiZachyty,
+    nastavRozsahTerminu,
+    vytvorSlibZPovinnosti,
+    dokonciUkol,
+    vytvorUkol,
     vytvorZapis,
+    nastavMikrofon,
+    ctiInbox: inboxRuntime.cti,
+    nastavFiltrInbox: inboxRuntime.nastavFiltr,
+    toggleInboxManualNote: inboxRuntime.toggleComposer,
+    nastavInboxDraft: inboxRuntime.nastavDraft,
+    nastavInboxOwner: inboxRuntime.nastavMajitele,
+    vytvorInboxZapis: inboxRuntime.vytvorZapis,
+    openInboxNote: inboxRuntime.otevriZapis,
+    fileInboxNoteToJob: inboxRuntime.ulozZarazeni,
+    fileInboxSuggestion: inboxRuntime.ulozNavrh,
+    clearInboxNote: inboxRuntime.uklidZapis,
+    confirmInboxNotes: inboxRuntime.potvrditViditelne,
+    assignInboxOwner: inboxRuntime.priradMajitele,
+    undoInbox: inboxRuntime.vratZmenu,
     nastavDotazHledani,
     nastavRozsahHledani,
   });

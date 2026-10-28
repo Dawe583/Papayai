@@ -190,6 +190,34 @@ function AppShell({ snapshot, runtime, colorMode }) {
     onImport: () => runtime.github.import(),
     onDisconnect: confirmed => runtime.github.disconnect(confirmed)
   };
+  /* Nastavení a Data. Zápisy jdou přes runtime.settings, který používá
+     stejné datové cesty jako legacy obrazovka (D.nastav, D.nastavGh,
+     D.export, D.import, D.vycisti), takže se nic neobchází ani
+     needituje mimo frontu změn. */
+  const settingsActions = {
+    onSettingCommit: (key, value) => runtime.settings.ulozNastaveni(key, value),
+    onSettingChange: (key, value) => runtime.settings.nastavPrepinac(key, value),
+    onRuleChange: (key, enabled) => runtime.settings.nastavPravidlo(key, enabled),
+    onRenamePerson: (id, name) => runtime.settings.premenujCloveka(id, name),
+    onSignOut: () => runtime.auth.signOut(),
+    onDockSlotSelect: index => runtime.settings.vyberSlot(index),
+    onNavigate: label => {
+      const route = resolveRoute(label);
+      if (route.id) navigate(route.id);
+    },
+    onSyncNow: () => runtime.sync.sendAll(),
+    onAutomationTest: () => runtime.settings.otestujAutomatizaci(),
+    onExportBackup: () => runtime.settings.ulozZalohu(),
+    onRestoreBackup: async file => {
+      if (!file) return false;
+      return runtime.settings.obnovZalohu(await file.text());
+    },
+    onImportInvoices: file => runtime.settings.nactiFaktury(file),
+    onRestoreSessionBackup: () => runtime.settings.obnovZalohuSession(),
+    onEraseEverything: () => runtime.settings.vymazVse(),
+    onSortCollections: (key, direction) => runtime.settings.seradKolekce(key, direction),
+    onCollectionPage: page => runtime.settings.strankaKolekci(page)
+  };
   const openNavigation = () => {
     if (window.innerWidth < 1440) setMobileOpen(true);
     else setMiniSidenav(dispatch, !miniSidenav);
@@ -273,6 +301,8 @@ function AppShell({ snapshot, runtime, colorMode }) {
           operationsActions={runtime.operations}
           workActions={workActions}
           githubActions={githubActions}
+          settings={snapshot.nastaveni}
+          settingsActions={settingsActions}
           clientId={selectedClientId}
           clientDetail={selectedClientId ? runtime.ctiKlienta(selectedClientId) : null}
           onNavigate={navigate}
@@ -340,13 +370,20 @@ function AppShell({ snapshot, runtime, colorMode }) {
 export default function App({ runtime }) {
   const snapshot = useSyncExternalStore(runtime.odber, runtime.cti);
   const identity = snapshot.ucet.uzivatel.uid || "signed-out";
-  const [colorMode, setColorMode] = useState(() =>
+  const [systemMode, setSystemMode] = useState(() =>
     window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  /* Skin z Nastavení má poslední slovo, dokud stojí na "auto". Volba
+     Day/Night je zápis do nastaveni.skin, tedy do dat, ne do tohoto
+     souboru: po reloadu a na druhém zařízení platí stejně. Kdyby tady
+     zůstalo jen prefers-color-scheme, přepínač v Nastavení by zapisoval
+     hodnotu, kterou nikdo nečte, což je lež o ovládání. */
+  const skin = snapshot.nastaveni?.settings?.appearance?.skin;
+  const colorMode = skin === "skin-den" ? "light" : skin === "skin-noc" ? "dark" : systemMode;
   const appTheme = useMemo(() => visionTheme(colorMode), [colorMode]);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = event => setColorMode(event.matches ? "dark" : "light");
+    const onChange = event => setSystemMode(event.matches ? "dark" : "light");
     preference.addEventListener("change", onChange);
     return () => preference.removeEventListener("change", onChange);
   }, []);
