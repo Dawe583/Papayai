@@ -1201,7 +1201,7 @@ Staré Store/mezery chyby jsou překonané: [papayai-v101-store-green.log](/tmp/
 
 ### UI-12 | First run, Auth, Data, Settings a Privacy
 
-- **Stav:** in-progress. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 01/31/32/33/34.
+- **Stav:** implemented. **Priorita:** P1. **Oblast:** web. **Plán/nález:** §8, plochy 01/31/32/33/34. **Posun 28. října 2026:** První spuštění (`preview/ui/features/auth/FirstRunWorkspace.jsx`), Data a záloha a Nastavení (`preview/ui/settings-runtime.mjs` se `SettingsWorkspace`) mají ve Vision plášti vlastní povrch a brána `vision-routes` u nich ověřuje, že nezůstal placeholder. Není to `verified`: chybí živé potvrzení Supabase, srovnání s připnutou šablonou a snímek na 768 px.
 - **Závisí na:** VIS-10, SEC-05, SEC-06, DAT-06.
 - **Zdroje:** `preview/screens/21-uvod.html`, `preview/screens/34-prihlaseni.html`, `preview/screens/22-data.html`, `preview/screens/13-nastaveni.html`, `preview/screens/43-soukromi.html`, `preview/moduly/50-system.js`, `preview/moduly/74-ucet.js`.
 - **Změna:** Plochy 01/31/32/33/34: skutečný onboarding, přístupové chyby, export/import, account lifecycle a pravdivé policy. SEO zůstává veřejné.
@@ -5910,3 +5910,13 @@ nescrolluje do strany, fokus po Escape skončil na textu "Erase everything".
 hodnot, fokus v plachtě, připíchnutá deska) na Vision plášti nemají
 protějšek a čekají na rozhodnutí vlastníka. Pořadí fokusu uvnitř karet
 Nastavení není změřené.
+
+**PŘEPOČET LEDGERU, 28. října 2026.** Po dnešních řezech (Settings a Data, karta
+klienta, První spuštění) je v souboru **121** bloků `### ID |` a počítání
+`**Stav:**` dává **39 implemented, 5 verified, 43 in-progress, 15 planned,
+19 blocked, 0 activated**. Proti poslednímu zápisu z 27. září (109 bloků, 20
+planned, 39 in-progress, 25 implemented, 5 verified, 20 blocked) je rozdíl
+dvanáct bloků, které přibyly v pozdějších vlnách, a posun `UI-12`
+z `in-progress` na `implemented`. `implemented` znamená, že obrazovka existuje
+a je změřená branami; `verified` by vyžadovalo živé potvrzení proti Supabase a
+srovnání s připnutou šablonou, což u žádné z dnešních tras doložené není.
