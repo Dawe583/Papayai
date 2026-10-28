@@ -29,9 +29,9 @@ test("Vision UI shell renders and navigation works on desktop, tablet, and phone
     ["automation", "automation-accounts", "automation-leads", "automation-replies", "automation-sends", "board", "cashflow", "data", "dokumenty", "github", "hledani", "hromadka", "kalendar", "kasa", "klienti", "nabidky", "nastaveni", "nova", "outreach", "pipeline", "prehled", "prihlaseni", "pripojeni", "provoz", "radar", "report", "ridic", "seo", "sliby", "soukromi", "terminy", "ukony", "vyhled", "zakazky", "zapis"],
     "work and GitHub routes use their scoped owner APIs; other unavailable routes stay explicit");
   assert.deepEqual(routeRegistry.filter(route => route.status === "flow").map(route => route.id).sort(),
-    ["klient", "nabidka", "zakazka"], "detail and main-menu destinations must map through existing flows");
-  assert.equal(routeRegistry.filter(route => route.status === "unavailable").length, registeredViews.length - 38,
-    "only the two routes with no owner surface yet (first run, client plus) may stay explicitly unavailable");
+    ["klient", "klient-plus", "nabidka", "zakazka"], "detail and main-menu destinations must map through existing flows");
+  assert.equal(routeRegistry.filter(route => route.status === "unavailable").length, registeredViews.length - 39,
+    "only the first-run route may stay explicitly unavailable");
   assert.equal(routeTarget("hledani"), "Search");
   assert.equal(routeTarget("kasa"), "Cash");
   assert.equal(routeTarget("vyhled"), "Runway");
@@ -55,8 +55,9 @@ test("Vision UI shell renders and navigation works on desktop, tablet, and phone
   assert.equal(routeTarget("Automation"), "Automations");
   assert.equal(routeTarget("unregistered-route"), "unregistered-route",
     "unknown route IDs must not be redirected to an unrelated screen");
-  assert.equal(resolveRoute("klient-plus").status, "unavailable",
-    "the unfinished client contacts route must remain explicit");
+  assert.equal(resolveRoute("klient-plus").status, "flow",
+    "the canonical client card must reach the implemented client detail");
+  assert.equal(routeTarget("klient-plus"), "Clients");
   const unregisteredRoute = resolveRoute("unregistered-route");
   assert.equal(unregisteredRoute.status, "unavailable");
   assert.equal(unregisteredRoute.target, null);
@@ -1205,6 +1206,19 @@ ${build.stderr}`);
     "the destructive erase stays behind its confirmation dialog on the data route too");
   assert.equal(await dataWorkspace.getByRole("button", { name: "Save backup", exact: true }).count(), 1);
   assert.equal(await signedInPage.getByText("This screen is unavailable in the Vision UI build.").count(), 0);
+
+  /* Kanonická karta klienta. Legacy app.js překlápělo jdi('klient') na
+     'klient-plus' (preview/app.js:1035) a hledání i deník odkazovaly
+     rovnou na klient-plus s id (preview/data.js:2930). Trasa proto musí
+     dovést na detail konkrétního klienta, ne na adresář. */
+  await signedInPage.evaluate(() => { window.location.hash = "#klient-plus:vision-directory-orchard"; });
+  const plusDetail = signedInPage.getByRole("region", { name: "Client detail" });
+  await plusDetail.waitFor({ timeout: 5000 });
+  assert.equal(await plusDetail.getByText("Orchard Studio", { exact: true }).count() >= 1, true,
+    "the canonical client card must open the named client, not the directory");
+  assert.equal(await signedInPage.evaluate(() => window.location.hash), "#klient-plus:vision-directory-orchard");
+  await signedInPage.evaluate(() => { window.location.hash = ""; });
+
   await signedInPage.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Overview", exact: true }).click();
   await signedInHome.waitFor();
   const proposalsQuickLink = signedInHome.getByRole("button", { name: "Proposals", exact: true });

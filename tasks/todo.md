@@ -5715,3 +5715,24 @@ potvrzení proti Supabase, import Fakturoidu, náklon a Liquid Glass ve Vision
 plášti nemají důkaz ani implementaci. Snímky z prohlížeče jsem v tomto
 prostředí neviděl, všechny závěry výš jsou z DOM a vypočtených stylů, ne z
 obrazu.
+
+
+## 28. října 2026: Kanonická karta klienta, tedy trasa klient-plus
+
+**CO SE UDĚLALO.** `klient-plus` byla v registru `unavailable`, i když je to v
+legacy appce **kanonická** karta klienta: `jdi('klient')` se na ni překlápí
+(`preview/app.js:1035`) a hledání i deník na ni odkazují rovnou s id
+(`preview/data.js:2930`). Vision plášť přitom má hotový `ClientDetailWorkspace`
+v `preview/ui/features/clients/ClientsWorkspace.jsx` (přehled, otevřené
+závazky, kontaktní údaje, dohoda, deník aktivity). Trasa je proto nově
+`status: "flow"`, `target: "Clients"` (`preview/ui/route-registry.mjs`), takže
+odkaz s id otevře detail konkrétního klienta místo adresáře.
+
+**PROČ TO NEBYLA JEN ZMĚNA ŘÁDKU.** Dokud byla trasa `unavailable`, funkce
+`navigate` v `preview/ui/App.jsx` zahazovala id (`setSelectedClientId(null)`),
+takže odkaz na kartu klienta skončil v adresáři. Teď jde id až do detailu.
+
+**OVĚŘENÍ.** `node --test preview/ui-shell-test.cjs` 1/1 s novým tvrzením:
+nastavení `location.hash` na `#klient-plus:vision-directory-orchard` otevře
+region "Client detail" s klientem Orchard Studio a hash zůstane zachován.
+Nedostupná trasa tak zůstává jediná, `uvod`, a manifest to tak expectuje.

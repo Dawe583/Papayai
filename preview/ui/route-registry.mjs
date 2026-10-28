@@ -35,7 +35,7 @@ export const routeRegistry = Object.freeze([
   Object.freeze({ id: "soukromi", screenLabel: "Privacy policy", label: "Privacy policy", status: "partial" }),
   Object.freeze({ id: "cashflow", screenLabel: "Cashflow", label: "Cashflow", status: "partial" }),
   Object.freeze({ id: "pipeline", screenLabel: "Pipeline", label: "Pipeline", status: "partial" }),
-  Object.freeze({ id: "klient-plus", screenLabel: "Client plus", label: "Client plus", status: "unavailable" }),
+  Object.freeze({ id: "klient-plus", screenLabel: "Client plus", label: "Client plus", status: "flow", target: "Clients" }),
   Object.freeze({ id: "provoz", screenLabel: "Operations", label: "Operations", status: "partial" }),
   Object.freeze({ id: "dokumenty", screenLabel: "Documents", label: "Documents", status: "partial" }),
   Object.freeze({ id: "ridic", screenLabel: "Driver overview", label: "Driver overview", status: "partial" }),
