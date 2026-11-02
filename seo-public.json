@@ -3,24 +3,24 @@
   "site_id": "dsak-tech",
   "canonical_url": "https://www.dsak.tech/",
   "state": "recorded",
-  "snapshot_date": "2026-09-21",
-  "measured_at": null,
-  "last_success_at": null,
-  "run_id": null,
-  "source_commit": null,
-  "last_changed_at": null,
+  "snapshot_date": "2026-11-02",
+  "measured_at": "2026-11-02T12:30:03.911Z",
+  "last_success_at": "2026-11-02T12:30:03.911Z",
+  "run_id": "41444985644.1",
+  "source_commit": "40036bd6c80d78370fd096d142e5090969db6aea",
+  "last_changed_at": "2026-11-02T12:30:03.911Z",
   "method": "static-html-audit",
-  "method_version": null,
-  "score": 70,
+  "method_version": "1.0.0",
+  "score": 62,
   "coverage": {
     "measured_pages": 29,
     "discovered_pages": null,
-    "failed_pages": null
+    "failed_pages": 0
   },
   "categories": [
     {
       "id": "technika",
-      "score": 76,
+      "score": 56,
       "proxy": false
     },
     {
@@ -30,7 +30,7 @@
     },
     {
       "id": "stranka",
-      "score": 16,
+      "score": 0,
       "proxy": false
     },
     {
@@ -56,9 +56,19 @@
   ],
   "findings": [
     {
+      "code": "L01",
+      "severity": "vysoka",
+      "count": 1
+    },
+    {
       "code": "O03",
       "severity": "stredni",
-      "count": 11
+      "count": 7
+    },
+    {
+      "code": "S08",
+      "severity": "stredni",
+      "count": 7
     },
     {
       "code": "S10",
@@ -73,12 +83,7 @@
     {
       "code": "O02",
       "severity": "stredni",
-      "count": 3
-    },
-    {
-      "code": "S08",
-      "severity": "stredni",
-      "count": 3
+      "count": 2
     },
     {
       "code": "G03",
@@ -96,5 +101,11 @@
       "count": 1
     }
   ],
-  "history": []
+  "history": [
+    {
+      "measured_at": "2026-11-02T12:30:03.911Z",
+      "score": 62,
+      "method_version": "1.0.0"
+    }
+  ]
 }

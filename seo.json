@@ -1,15 +1,15 @@
 {
   "verze": 1,
-  "vzniklo": "2026-09-21",
+  "vzniklo": "2026-11-02",
   "weby": [
     {
       "otisk": "8ef1bfe92f1bd101da6fcc9b7b6b9e7f82569a49b8db227243426ba2696d908e",
       "stav": "ok",
       "stranek": 29,
-      "skore": 70,
+      "skore": 62,
       "kategorie": {
         "technika": {
-          "skore": 76,
+          "skore": 56,
           "vaha": 22,
           "nahrada": false
         },
@@ -19,7 +19,7 @@
           "nahrada": true
         },
         "stranka": {
-          "skore": 16,
+          "skore": 0,
           "vaha": 20,
           "nahrada": false
         },
@@ -46,12 +46,28 @@
       },
       "nalezy": [
         {
+          "kod": "L01",
+          "zavaznost": "vysoka",
+          "kategorie": "technika",
+          "cesta": "/",
+          "text": "hreflang bez odkazu na sebe",
+          "oprava": "doplň hreflang na vlastní adresu"
+        },
+        {
           "kod": "O03",
           "zavaznost": "stredni",
           "kategorie": "obrazky",
           "cesta": "/",
           "text": "obrázek bez loading=lazy (4x)",
           "oprava": "doplň loading=lazy mimo první obrázek"
+        },
+        {
+          "kod": "S08",
+          "zavaznost": "stredni",
+          "kategorie": "stranka",
+          "cesta": "/blog/ai-act-povinnosti-firmy",
+          "text": "meta description je delší než 160 znaků (182 znaků)",
+          "oprava": "zkrať popis na 120 až 160 znaků"
         },
         {
           "kod": "S10",
@@ -78,26 +94,18 @@
           "oprava": "doplň width a height proti skoku rozvržení"
         },
         {
-          "kod": "S08",
-          "zavaznost": "stredni",
-          "kategorie": "stranka",
-          "cesta": "/ai-act-skoleni",
-          "text": "meta description je delší než 160 znaků (166 znaků)",
-          "oprava": "zkrať popis na 120 až 160 znaků"
-        },
-        {
           "kod": "G03",
           "zavaznost": "stredni",
           "kategorie": "technika",
           "cesta": "/sitemap.xml",
-          "text": "sitemapa nese přesměrovanou adresu (21 adres)",
+          "text": "sitemapa nese přesměrovanou adresu (22 adres)",
           "oprava": "uveď v sitemapě cílovou adresu"
         },
         {
           "kod": "T07",
           "zavaznost": "stredni",
           "kategorie": "technika",
-          "cesta": "/en/",
+          "cesta": "/",
           "text": "přesměrování o 2 skocích",
           "oprava": "zkrať řetěz na jeden skok"
         },
@@ -105,153 +113,9 @@
           "kod": "U01",
           "zavaznost": "stredni",
           "kategorie": "technika",
-          "cesta": "/provozovatel",
+          "cesta": "/en/legal-notice",
           "text": "adresa je delší než 100 znaků nebo nese velká písmena (1x)",
           "oprava": "zkrať adresu a piš ji malými písmeny"
-        },
-        {
-          "kod": "O03",
-          "zavaznost": "stredni",
-          "kategorie": "obrazky",
-          "cesta": "/ai-act-skoleni",
-          "text": "obrázek bez loading=lazy (1x)",
-          "oprava": "doplň loading=lazy mimo první obrázek"
-        },
-        {
-          "kod": "S10",
-          "zavaznost": "stredni",
-          "kategorie": "stranka",
-          "cesta": "/obchodni-podminky",
-          "text": "og značky chybí",
-          "oprava": "doplň og:title, og:description a og:image"
-        },
-        {
-          "kod": "X04",
-          "zavaznost": "stredni",
-          "kategorie": "schema",
-          "cesta": "/obchodni-podminky",
-          "text": "stránka nemá JSON-LD",
-          "oprava": "doplň JSON-LD Organization nebo WebPage"
-        },
-        {
-          "kod": "O02",
-          "zavaznost": "stredni",
-          "kategorie": "obrazky",
-          "cesta": "/projekty",
-          "text": "obrázek bez rozměrů (16x)",
-          "oprava": "doplň width a height proti skoku rozvržení"
-        },
-        {
-          "kod": "S08",
-          "zavaznost": "stredni",
-          "kategorie": "stranka",
-          "cesta": "/audit",
-          "text": "meta description je delší než 160 znaků (194 znaků)",
-          "oprava": "zkrať popis na 120 až 160 znaků"
-        },
-        {
-          "kod": "O03",
-          "zavaznost": "stredni",
-          "kategorie": "obrazky",
-          "cesta": "/ai-agenti",
-          "text": "obrázek bez loading=lazy (1x)",
-          "oprava": "doplň loading=lazy mimo první obrázek"
-        },
-        {
-          "kod": "S10",
-          "zavaznost": "stredni",
-          "kategorie": "stranka",
-          "cesta": "/ochrana-osobnich-udaju",
-          "text": "og značky chybí",
-          "oprava": "doplň og:title, og:description a og:image"
-        },
-        {
-          "kod": "X04",
-          "zavaznost": "stredni",
-          "kategorie": "schema",
-          "cesta": "/ochrana-osobnich-udaju",
-          "text": "stránka nemá JSON-LD",
-          "oprava": "doplň JSON-LD Organization nebo WebPage"
-        },
-        {
-          "kod": "O02",
-          "zavaznost": "stredni",
-          "kategorie": "obrazky",
-          "cesta": "/tvorba-webovych-stranek",
-          "text": "obrázek bez rozměrů (3x)",
-          "oprava": "doplň width a height proti skoku rozvržení"
-        },
-        {
-          "kod": "S08",
-          "zavaznost": "stredni",
-          "kategorie": "stranka",
-          "cesta": "/blog/ai-act-povinnosti-firmy",
-          "text": "meta description je delší než 160 znaků (182 znaků)",
-          "oprava": "zkrať popis na 120 až 160 znaků"
-        },
-        {
-          "kod": "O03",
-          "zavaznost": "stredni",
-          "kategorie": "obrazky",
-          "cesta": "/ai-automatizace",
-          "text": "obrázek bez loading=lazy (1x)",
-          "oprava": "doplň loading=lazy mimo první obrázek"
-        },
-        {
-          "kod": "S10",
-          "zavaznost": "stredni",
-          "kategorie": "stranka",
-          "cesta": "/pristupnost",
-          "text": "og značky chybí",
-          "oprava": "doplň og:title, og:description a og:image"
-        },
-        {
-          "kod": "X04",
-          "zavaznost": "stredni",
-          "kategorie": "schema",
-          "cesta": "/topinka",
-          "text": "stránka nemá JSON-LD",
-          "oprava": "doplň JSON-LD Organization nebo WebPage"
-        },
-        {
-          "kod": "O03",
-          "zavaznost": "stredni",
-          "kategorie": "obrazky",
-          "cesta": "/ai-skoleni",
-          "text": "obrázek bez loading=lazy (1x)",
-          "oprava": "doplň loading=lazy mimo první obrázek"
-        },
-        {
-          "kod": "S10",
-          "zavaznost": "stredni",
-          "kategorie": "stranka",
-          "cesta": "/provozovatel",
-          "text": "og značky chybí",
-          "oprava": "doplň og:title, og:description a og:image"
-        },
-        {
-          "kod": "O03",
-          "zavaznost": "stredni",
-          "kategorie": "obrazky",
-          "cesta": "/audit",
-          "text": "obrázek bez loading=lazy (1x)",
-          "oprava": "doplň loading=lazy mimo první obrázek"
-        },
-        {
-          "kod": "S10",
-          "zavaznost": "stredni",
-          "kategorie": "stranka",
-          "cesta": "/topinka",
-          "text": "og značky chybí",
-          "oprava": "doplň og:title, og:description a og:image"
-        },
-        {
-          "kod": "O03",
-          "zavaznost": "stredni",
-          "kategorie": "obrazky",
-          "cesta": "/automatizace",
-          "text": "obrázek bez loading=lazy (1x)",
-          "oprava": "doplň loading=lazy mimo první obrázek"
         },
         {
           "kod": "O03",
@@ -262,12 +126,36 @@
           "oprava": "doplň loading=lazy mimo první obrázek"
         },
         {
-          "kod": "O03",
+          "kod": "S08",
+          "zavaznost": "stredni",
+          "kategorie": "stranka",
+          "cesta": "/en/about",
+          "text": "meta description je delší než 160 znaků (161 znaků)",
+          "oprava": "zkrať popis na 120 až 160 znaků"
+        },
+        {
+          "kod": "S10",
+          "zavaznost": "stredni",
+          "kategorie": "stranka",
+          "cesta": "/en/accessibility",
+          "text": "og značky chybí",
+          "oprava": "doplň og:title, og:description a og:image"
+        },
+        {
+          "kod": "X04",
+          "zavaznost": "stredni",
+          "kategorie": "schema",
+          "cesta": "/en/privacy",
+          "text": "stránka nemá JSON-LD",
+          "oprava": "doplň JSON-LD Organization nebo WebPage"
+        },
+        {
+          "kod": "O02",
           "zavaznost": "stredni",
           "kategorie": "obrazky",
-          "cesta": "/blog",
-          "text": "obrázek bez loading=lazy (1x)",
-          "oprava": "doplň loading=lazy mimo první obrázek"
+          "cesta": "/en/projects",
+          "text": "obrázek bez rozměrů (15x)",
+          "oprava": "doplň width a height proti skoku rozvržení"
         },
         {
           "kod": "O03",
@@ -278,12 +166,124 @@
           "oprava": "doplň loading=lazy mimo první obrázek"
         },
         {
+          "kod": "S08",
+          "zavaznost": "stredni",
+          "kategorie": "stranka",
+          "cesta": "/en/ai-act-training",
+          "text": "meta description je delší než 160 znaků (183 znaků)",
+          "oprava": "zkrať popis na 120 až 160 znaků"
+        },
+        {
+          "kod": "S10",
+          "zavaznost": "stredni",
+          "kategorie": "stranka",
+          "cesta": "/en/legal-notice",
+          "text": "og značky chybí",
+          "oprava": "doplň og:title, og:description a og:image"
+        },
+        {
+          "kod": "X04",
+          "zavaznost": "stredni",
+          "kategorie": "schema",
+          "cesta": "/en/terms",
+          "text": "stránka nemá JSON-LD",
+          "oprava": "doplň JSON-LD Organization nebo WebPage"
+        },
+        {
           "kod": "O03",
           "zavaznost": "stredni",
           "kategorie": "obrazky",
           "cesta": "/blog/ai-act-povinnosti-firmy",
           "text": "obrázek bez loading=lazy (1x)",
           "oprava": "doplň loading=lazy mimo první obrázek"
+        },
+        {
+          "kod": "S08",
+          "zavaznost": "stredni",
+          "kategorie": "stranka",
+          "cesta": "/en/audit",
+          "text": "meta description je delší než 160 znaků (230 znaků)",
+          "oprava": "zkrať popis na 120 až 160 znaků"
+        },
+        {
+          "kod": "S10",
+          "zavaznost": "stredni",
+          "kategorie": "stranka",
+          "cesta": "/en/privacy",
+          "text": "og značky chybí",
+          "oprava": "doplň og:title, og:description a og:image"
+        },
+        {
+          "kod": "X04",
+          "zavaznost": "stredni",
+          "kategorie": "schema",
+          "cesta": "/topinka",
+          "text": "stránka nemá JSON-LD",
+          "oprava": "doplň JSON-LD Organization nebo WebPage"
+        },
+        {
+          "kod": "O03",
+          "zavaznost": "stredni",
+          "kategorie": "obrazky",
+          "cesta": "/blog/ai-pro-chytry-hardware",
+          "text": "obrázek bez loading=lazy (1x)",
+          "oprava": "doplň loading=lazy mimo první obrázek"
+        },
+        {
+          "kod": "S08",
+          "zavaznost": "stredni",
+          "kategorie": "stranka",
+          "cesta": "/en/legal-notice",
+          "text": "meta description je delší než 160 znaků (169 znaků)",
+          "oprava": "zkrať popis na 120 až 160 znaků"
+        },
+        {
+          "kod": "S10",
+          "zavaznost": "stredni",
+          "kategorie": "stranka",
+          "cesta": "/en/terms",
+          "text": "og značky chybí",
+          "oprava": "doplň og:title, og:description a og:image"
+        },
+        {
+          "kod": "O03",
+          "zavaznost": "stredni",
+          "kategorie": "obrazky",
+          "cesta": "/en/about",
+          "text": "obrázek bez loading=lazy (1x)",
+          "oprava": "doplň loading=lazy mimo první obrázek"
+        },
+        {
+          "kod": "S08",
+          "zavaznost": "stredni",
+          "kategorie": "stranka",
+          "cesta": "/en/pricing",
+          "text": "meta description je delší než 160 znaků (177 znaků)",
+          "oprava": "zkrať popis na 120 až 160 znaků"
+        },
+        {
+          "kod": "S10",
+          "zavaznost": "stredni",
+          "kategorie": "stranka",
+          "cesta": "/topinka",
+          "text": "og značky chybí",
+          "oprava": "doplň og:title, og:description a og:image"
+        },
+        {
+          "kod": "O03",
+          "zavaznost": "stredni",
+          "kategorie": "obrazky",
+          "cesta": "/en/accessibility",
+          "text": "obrázek bez loading=lazy (1x)",
+          "oprava": "doplň loading=lazy mimo první obrázek"
+        },
+        {
+          "kod": "S08",
+          "zavaznost": "stredni",
+          "kategorie": "stranka",
+          "cesta": "/en/terms",
+          "text": "meta description je delší než 160 znaků (162 znaků)",
+          "oprava": "zkrať popis na 120 až 160 znaků"
         }
       ],
       "drift": [
@@ -331,176 +331,20 @@
         }
       ],
       "minule": {
-        "vzniklo": "2026-09-16",
-        "skore": 62
+        "vzniklo": "2026-09-21",
+        "skore": 70
       },
       "stopy": [
         {
           "cesta": "/",
           "stav": 200,
-          "title": "7e3a97b3e098",
-          "meta": "4b3c53ae582a",
-          "canonical": "8a5edab28263",
-          "h1": "30a7b4f4b62b",
-          "h2": "d9cc8c965896",
-          "schema": "af58542bd4ee",
-          "telo": "11b2cc57923d",
-          "og": 10,
-          "noindex": false
-        },
-        {
-          "cesta": "/ai-act-skoleni",
-          "stav": 200,
-          "title": "807821282180",
-          "meta": "58ff7395eb53",
-          "canonical": "4789a26d2b67",
-          "h1": "bfe62ab2272a",
-          "h2": "7508cacb6a15",
-          "schema": "5351af07b510",
-          "telo": "6173dfbdd605",
-          "og": 10,
-          "noindex": false
-        },
-        {
-          "cesta": "/ai-agenti",
-          "stav": 200,
-          "title": "ef00caed3d48",
-          "meta": "8e16021d0c52",
-          "canonical": "f48c08c08ce8",
-          "h1": "ea90e409ffb8",
-          "h2": "e5440b76c98c",
-          "schema": "be9cd88a1e0e",
-          "telo": "de36ab04ab1d",
-          "og": 10,
-          "noindex": false
-        },
-        {
-          "cesta": "/ai-automatizace",
-          "stav": 200,
-          "title": "4bd01bbffead",
-          "meta": "f4e9efa67e98",
-          "canonical": "88516ff4dea0",
-          "h1": "4e0749a9b92e",
-          "h2": "0814ea0a78f4",
-          "schema": "2e2be32cff4c",
-          "telo": "e973bec48e69",
-          "og": 10,
-          "noindex": false
-        },
-        {
-          "cesta": "/ai-skoleni",
-          "stav": 200,
-          "title": "415bba1d60f7",
-          "meta": "e43315f2bef7",
-          "canonical": "64354089e298",
-          "h1": "42b2640f9c88",
-          "h2": "5ac2e71e589f",
-          "schema": "2ab2c9104924",
-          "telo": "b69432964ff0",
-          "og": 10,
-          "noindex": false
-        },
-        {
-          "cesta": "/audit",
-          "stav": 200,
-          "title": "e3e2858bc016",
-          "meta": "ff8ce5d6bc02",
-          "canonical": "f7ac195a98f8",
-          "h1": "0b72f9c6a7e6",
-          "h2": null,
-          "schema": "76b348f23c5c",
-          "telo": "f37faddfc7fd",
-          "og": 9,
-          "noindex": false
-        },
-        {
-          "cesta": "/automatizace",
-          "stav": 200,
-          "title": "3f676a9b4340",
-          "meta": "0dd77872dacb",
-          "canonical": "7a6cd08a0a45",
-          "h1": "d1e72868babe",
-          "h2": "fca2bf4ad97f",
-          "schema": "765a7aaf1dfe",
-          "telo": "8b0b2533b81f",
-          "og": 10,
-          "noindex": false
-        },
-        {
-          "cesta": "/cenik",
-          "stav": 200,
-          "title": "1d53936509b2",
-          "meta": "9ec53c1781c5",
-          "canonical": "952b77e85f6a",
-          "h1": "39b27dadb3ba",
-          "h2": "7ff6fec05fdf",
-          "schema": "67cd6f79dc2c",
-          "telo": "3e5d4d61c286",
-          "og": 10,
-          "noindex": false
-        },
-        {
-          "cesta": "/data-rag",
-          "stav": 200,
-          "title": "52ffe413e1f0",
-          "meta": "58b0ca7e269d",
-          "canonical": "da07901cf680",
-          "h1": "3e8402a25af5",
-          "h2": "bb521ba06ba6",
-          "schema": "ad4696b530ad",
-          "telo": "d79c44a559d0",
-          "og": 10,
-          "noindex": false
-        },
-        {
-          "cesta": "/pristupnost",
-          "stav": 200,
-          "title": "424670aedb61",
-          "meta": "74369ac8b848",
-          "canonical": "4b83b7a96902",
-          "h1": "7844c5415a3c",
-          "h2": "52a5ede3e8ea",
-          "schema": "5d78d40a1d3e",
-          "telo": "c52697c1fa1f",
-          "og": 0,
-          "noindex": false
-        },
-        {
-          "cesta": "/provozovatel",
-          "stav": 200,
-          "title": "0fd1603032a9",
-          "meta": "87f87c8f57dd",
-          "canonical": "c53a7be0c663",
-          "h1": "59ffe7b976bc",
-          "h2": "5deda2d0a5a6",
-          "schema": "4c2239b60b3e",
-          "telo": "eb490fb10bd5",
-          "og": 0,
-          "noindex": false
-        },
-        {
-          "cesta": "/reklamy",
-          "stav": 200,
-          "title": "d60c853f36c9",
-          "meta": "d55b9a2d2d00",
-          "canonical": "dcc9b6578ccc",
-          "h1": "366e9260b324",
-          "h2": "049d5813b4b6",
-          "schema": "8af8f26ef383",
-          "telo": "cd4730fc53fd",
-          "og": 10,
-          "noindex": false
-        },
-        {
-          "cesta": "/tvorba-webovych-stranek",
-          "stav": 200,
-          "title": "524214048e6d",
-          "meta": "d44d7fefbd94",
-          "canonical": "89b8e8a414d8",
-          "h1": "f9fe9e94e128",
-          "h2": "08fc1c920dd9",
-          "schema": "0e1ad98821c1",
-          "telo": "34a9eeb16644",
+          "title": "f7e3fc082f25",
+          "meta": "7c82ae001504",
+          "canonical": "1043d63cca17",
+          "h1": "7e64d0796b9e",
+          "h2": "997872d29a3e",
+          "schema": "5af2cc540d45",
+          "telo": "5917353a0047",
           "og": 10,
           "noindex": false
         },
@@ -518,54 +362,184 @@
           "noindex": false
         },
         {
-          "cesta": "/web-a-konzultace",
+          "cesta": "/en/accessibility",
           "stav": 200,
-          "title": "572b723ed909",
-          "meta": "58d7b6fdc478",
-          "canonical": "ec2fd8fea0d5",
-          "h1": "8b0724213db0",
-          "h2": "171c48dddcab",
-          "schema": "efa6135f1d3c",
-          "telo": "7b6a955ea1d2",
+          "title": "816aba5d33b3",
+          "meta": "204370a82eaa",
+          "canonical": "61f5baccbdf7",
+          "h1": "340eb8c07fae",
+          "h2": "e953bc1efc23",
+          "schema": "d2d0dd89624f",
+          "telo": "1f4a3ebec685",
+          "og": 0,
+          "noindex": false
+        },
+        {
+          "cesta": "/en/ads",
+          "stav": 200,
+          "title": "1452ebe21935",
+          "meta": "f47d2f3fbd61",
+          "canonical": "d682088193e0",
+          "h1": "f2297211b548",
+          "h2": "0d2a7c7a25ee",
+          "schema": "a5bbaa0b7fba",
+          "telo": "4f46fbd69bba",
           "og": 10,
           "noindex": false
         },
         {
-          "cesta": "/projekty",
+          "cesta": "/en/ai-act-training",
           "stav": 200,
-          "title": "da592fe3839d",
-          "meta": "f44075badb72",
-          "canonical": "45bcc40c5aea",
-          "h1": "8250876b4aa8",
-          "h2": "afe082fc33e7",
-          "schema": "aed42aba5f1d",
-          "telo": "13df8bdb68ba",
+          "title": "02786e4ea7a1",
+          "meta": "b56ddd4dbc34",
+          "canonical": "b181d1fdde45",
+          "h1": "45e553145079",
+          "h2": "605b0d5e7667",
+          "schema": "d410bb1e5a97",
+          "telo": "b57ce19bfc3f",
           "og": 10,
           "noindex": false
         },
         {
-          "cesta": "/blog",
+          "cesta": "/en/ai-agents",
           "stav": 200,
-          "title": "c48651fc17ce",
-          "meta": "8017db84984b",
-          "canonical": "8caafe4386f9",
-          "h1": "8c6bc099534a",
-          "h2": "8f3cd9e64886",
-          "schema": "00b5c5067bd3",
-          "telo": "6af87039d47c",
+          "title": "2ab6e3072499",
+          "meta": "5d6e57ba19b7",
+          "canonical": "1fd2d0b07c52",
+          "h1": "25adce893d74",
+          "h2": "e69d176e4f0d",
+          "schema": "3826d108cea8",
+          "telo": "536f1ecaf716",
           "og": 10,
           "noindex": false
         },
         {
-          "cesta": "/o-mne",
+          "cesta": "/en/ai-automation",
           "stav": 200,
-          "title": "d5aed40d61d5",
-          "meta": "db0e8dcc37a8",
-          "canonical": "3c36ad1af6d3",
-          "h1": "dcc30e9e5409",
-          "h2": "0a2fecd1c62f",
-          "schema": "83b416b1a212",
-          "telo": "da351fac2776",
+          "title": "c0a9bea714c0",
+          "meta": "2d7dd9f81c55",
+          "canonical": "cd91dc95d281",
+          "h1": "ba45bb098a5b",
+          "h2": "65ef8b0b1c8b",
+          "schema": "238f7b16be36",
+          "telo": "8186ce9f043e",
+          "og": 10,
+          "noindex": false
+        },
+        {
+          "cesta": "/en/ai-training",
+          "stav": 200,
+          "title": "fed5b8148d17",
+          "meta": "9480bd9b4c40",
+          "canonical": "be6fe22adafd",
+          "h1": "e9b9fb55f3b3",
+          "h2": "8d73054b2676",
+          "schema": "123b15178a1e",
+          "telo": "a5c234988bc9",
+          "og": 10,
+          "noindex": false
+        },
+        {
+          "cesta": "/en/audit",
+          "stav": 200,
+          "title": "c2f057dff16f",
+          "meta": "f43c4081293e",
+          "canonical": "5df0e28cf986",
+          "h1": "b93f9355d942",
+          "h2": null,
+          "schema": "1e03ede88714",
+          "telo": "f8211216ec7a",
+          "og": 10,
+          "noindex": false
+        },
+        {
+          "cesta": "/en/automation",
+          "stav": 200,
+          "title": "a1639de694af",
+          "meta": "582f84a1b71f",
+          "canonical": "df81a7654126",
+          "h1": "66c2ab1a2e72",
+          "h2": "adc27e1768b0",
+          "schema": "094d59813fea",
+          "telo": "10bcb8a803dd",
+          "og": 10,
+          "noindex": false
+        },
+        {
+          "cesta": "/en/data-rag",
+          "stav": 200,
+          "title": "3b8523986234",
+          "meta": "365c86421e15",
+          "canonical": "337e7318c787",
+          "h1": "3e8402a25af5",
+          "h2": "dfe60615458b",
+          "schema": "1524fa9de110",
+          "telo": "aa8375a8532e",
+          "og": 10,
+          "noindex": false
+        },
+        {
+          "cesta": "/en/legal-notice",
+          "stav": 200,
+          "title": "341de140ba19",
+          "meta": "e2659da9e8de",
+          "canonical": "2089fc3b2f4d",
+          "h1": "f80a903bf8c6",
+          "h2": "2139cb1cb84e",
+          "schema": "52227b3e7051",
+          "telo": "b95637afb172",
+          "og": 0,
+          "noindex": false
+        },
+        {
+          "cesta": "/en/pricing",
+          "stav": 200,
+          "title": "8115c9d90222",
+          "meta": "c3bd73f7f2c9",
+          "canonical": "0faa16d8779d",
+          "h1": "dfe95783edfe",
+          "h2": "137787d43be1",
+          "schema": "2ec79e068bf5",
+          "telo": "48e4c5494c1e",
+          "og": 10,
+          "noindex": false
+        },
+        {
+          "cesta": "/en/web-and-consulting",
+          "stav": 200,
+          "title": "ada571c68dcb",
+          "meta": "68f0fd81d9f5",
+          "canonical": "bbf6051f27ca",
+          "h1": "aa20be952616",
+          "h2": "2342142acc2c",
+          "schema": "cd2096cf705e",
+          "telo": "597e31c4d268",
+          "og": 10,
+          "noindex": false
+        },
+        {
+          "cesta": "/en/web-development",
+          "stav": 200,
+          "title": "e72e7bc7d610",
+          "meta": "0851d374eb82",
+          "canonical": "6f66cf7f3297",
+          "h1": "5eb588d119e4",
+          "h2": "a39afc56209e",
+          "schema": "e81384e78f8a",
+          "telo": "86dfec88f3a7",
+          "og": 10,
+          "noindex": false
+        },
+        {
+          "cesta": "/en/projects",
+          "stav": 200,
+          "title": "79dfee0824ef",
+          "meta": "7d15b353d77d",
+          "canonical": "ba2e3d3c9e79",
+          "h1": "04e2a9728af7",
+          "h2": "49eb2cb9be9c",
+          "schema": "55d4d8fb03b2",
+          "telo": "16063f13af66",
           "og": 10,
           "noindex": false
         },
@@ -609,54 +583,80 @@
           "noindex": false
         },
         {
-          "cesta": "/blog/automatizace-middleware",
+          "cesta": "/en/about",
           "stav": 200,
-          "title": "73f13eb68635",
-          "meta": "060cc050389b",
-          "canonical": "b67abad0ab2d",
-          "h1": "b349e0cd5072",
-          "h2": "3ac16622cff8",
-          "schema": "28ad4893bdc8",
-          "telo": "c5d2a1511b2a",
+          "title": "592fdfbfaae9",
+          "meta": "6bfa04b06531",
+          "canonical": "5fd2a631fc51",
+          "h1": "1359ec883b21",
+          "h2": "54c4fff13a23",
+          "schema": "eda20b059d35",
+          "telo": "ed5cffbc43a3",
           "og": 10,
           "noindex": false
         },
         {
-          "cesta": "/blog/kdy-se-vyplati-ai-agent",
+          "cesta": "/en/blog",
           "stav": 200,
-          "title": "496bba5d7ec3",
-          "meta": "61ac247400be",
-          "canonical": "a45ac9055964",
-          "h1": "6b4d4c08a804",
-          "h2": "5c4b8584c0be",
-          "schema": "41d9bc24f742",
-          "telo": "456ef3ef78e1",
+          "title": "40f4c4c62998",
+          "meta": "74c5b156130d",
+          "canonical": "c28d2f649aa5",
+          "h1": "8c6bc099534a",
+          "h2": "13070fbed620",
+          "schema": "6ca65296716c",
+          "telo": "8fd7921a24e1",
           "og": 10,
           "noindex": false
         },
         {
-          "cesta": "/blog/kolik-stoji-ai-agent",
+          "cesta": "/en/blog/automation-middleware",
           "stav": 200,
-          "title": "a3020a3098e9",
-          "meta": "237d0a47d276",
-          "canonical": "e77c5d39d626",
-          "h1": "57f26169fe4a",
-          "h2": "0869ef53105b",
-          "schema": "66345db4a61d",
-          "telo": "25ced1772505",
+          "title": "c8dfc596039d",
+          "meta": "80829e6c0ab0",
+          "canonical": "644d8a121261",
+          "h1": "16671b140e2c",
+          "h2": "270b4f20079d",
+          "schema": "5954ccdaf68a",
+          "telo": "45ece9dce556",
           "og": 10,
           "noindex": false
         },
         {
-          "cesta": "/blog/rag-v-praxi",
+          "cesta": "/en/blog/how-much-does-an-ai-agent-cost",
           "stav": 200,
-          "title": "7deb61821194",
-          "meta": "25a6b5531d46",
-          "canonical": "2c21638545b2",
-          "h1": "1318d7ea0ec2",
-          "h2": "58d8299fa12b",
-          "schema": "d913e3e09271",
-          "telo": "1d89626bc850",
+          "title": "acfa86e5a8bd",
+          "meta": "d1cb42a5f09c",
+          "canonical": "c6f869c5c185",
+          "h1": "dec01dd13d23",
+          "h2": "d1011c7bf94d",
+          "schema": "8491982d785a",
+          "telo": "003947b0a23a",
+          "og": 10,
+          "noindex": false
+        },
+        {
+          "cesta": "/en/blog/rag-in-practice",
+          "stav": 200,
+          "title": "9f453e9d5638",
+          "meta": "a9a86687739f",
+          "canonical": "3c362aaf0278",
+          "h1": "fa1a76935e24",
+          "h2": "b7c9e7cbf364",
+          "schema": "50635ea064a5",
+          "telo": "1a8529a3eb90",
+          "og": 10,
+          "noindex": false
+        },
+        {
+          "cesta": "/en/blog/when-an-ai-agent-pays-off",
+          "stav": 200,
+          "title": "5dca0070fe4c",
+          "meta": "25c3c47508fd",
+          "canonical": "ab9eee79d450",
+          "h1": "2ccc3c47164d",
+          "h2": "5dd249772b87",
+          "schema": "aac12dff7138",
+          "telo": "a4da4e0b546c",
           "og": 10,
           "noindex": false
         },
@@ -687,28 +687,28 @@
           "noindex": true
         },
         {
-          "cesta": "/ochrana-osobnich-udaju",
+          "cesta": "/en/privacy",
           "stav": 200,
-          "title": "8983829195b5",
-          "meta": "3d3221ea9f80",
-          "canonical": "7a40b41d7ef4",
-          "h1": "d27f5c8470d3",
-          "h2": "b3a523767982",
+          "title": "4be8290a8cb4",
+          "meta": "2d25234e1c59",
+          "canonical": "3dd6ec8be890",
+          "h1": "ba445cff3898",
+          "h2": "a9b2a7e97150",
           "schema": null,
-          "telo": "47fc3b579704",
+          "telo": "001a07a5f211",
           "og": 0,
           "noindex": true
         },
         {
-          "cesta": "/obchodni-podminky",
+          "cesta": "/en/terms",
           "stav": 200,
-          "title": "bea5fa1fc3fc",
-          "meta": "42f8b43b066a",
-          "canonical": "3ce6682e0e41",
-          "h1": "74b2cfacfdc7",
-          "h2": "9870acf49b58",
+          "title": "8b5b26270981",
+          "meta": "a34e465e7d48",
+          "canonical": "cdae343ceab7",
+          "h1": "c3e3a6edeaa5",
+          "h2": "4d09b4a23553",
           "schema": null,
-          "telo": "8898f9a09c2c",
+          "telo": "7317fca51526",
           "og": 0,
           "noindex": true
         }
