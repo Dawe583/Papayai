@@ -9,6 +9,26 @@ const test = require("node:test");
 
 const root = path.resolve(__dirname, "..");
 
+function jsxFiles(directory) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const file = path.join(directory, entry.name);
+    return entry.isDirectory() ? jsxFiles(file) : entry.name.endsWith(".jsx") ? [file] : [];
+  });
+}
+
+test("all dark Vision panels share the theme-aware VisionCard surface", () => {
+  const files = jsxFiles(path.join(root, "preview/ui")).filter(file => !file.includes(`${path.sep}vendor${path.sep}`));
+  const oldDarkGradient = /<VuiBox\b(?=[^>]*\bvariant="gradient")(?=[^>]*\bbgColor="dark")[^>]*>/;
+  const directCards = files.flatMap(file => {
+    const source = fs.readFileSync(file, "utf8");
+    return oldDarkGradient.test(source) ? [path.relative(root, file)] : [];
+  });
+  assert.deepEqual(directCards, [], `Dark panels must use VisionCard rather than the legacy 310-degree gradient: ${directCards.join(", ")}`);
+
+  const count = files.reduce((total, file) => total + (fs.readFileSync(file, "utf8").match(/<VisionCard\b/g) || []).length, 0);
+  assert.equal(count, 20, "the sixteen migrated panels and four added theme-aware surfaces must use the single VisionCard component");
+});
+
 test("isolated static build includes the Vision UI React mount", t => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "papayai-vision-build-"));
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }));

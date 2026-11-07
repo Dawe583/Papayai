@@ -229,7 +229,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function dkPridejObjednavku(pole) {
     var dodavatel = String((pole && pole.dodavatel) || '').trim().slice(0, 80);
     var castka = Math.round(Number((pole && pole.castka)) || 0);
-    if (!dodavatel || !(castka > 0)) return null;
+    if (!isFinite(castka) || !dodavatel || !(castka > 0)) return null;
     var doklad = dkDalsiCislo('objednavka');
     var z = {
       id: noveId('b'), cislo: doklad, dodavatel: dodavatel, castka: castka,

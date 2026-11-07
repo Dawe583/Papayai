@@ -6,9 +6,11 @@ v App Store Connect povinné a Guideline 5.1.1(i) chce k tomu ještě odkaz
 UVNITŘ appky. V repozitáři do téhle chvíle nebylo ani jedno.
 
 Dokument má dvě půlky. První je česky a je pro nás: co se změřilo, kde
-to v kódu stojí a co zbývá na Davida. Druhá je anglický text zásad slovo
-od slova tak, jak stojí na obrazovce v appce. Obojí musí říkat totéž;
-dva různé texty téhož slibu se rozejdou a rozejdou se tiše.
+to v kódu stojí a co zbývá na Davida. Druhá je anglický text zásad
+navržený pro veřejný text i obrazovku v appce. Obojí se musí před vydáním
+shodovat. Tato oprava se týká jen této stránky; obrazovka
+`preview/screens/43-soukromi.html` stále obsahuje zastaralá tvrzení o GitHub
+tokenu i Automation a potřebuje samostatnou aktualizaci.
 
 ## 1. Nic z toho není opsané ze vzoru
 
@@ -28,6 +30,7 @@ soubor a řádek.
 | provozní data do jedenácti tabulek | Supabase REST | `preview/sklad.js`, hlavička, MAPOVÁNÍ KOLEKCÍ NA TABULKY |
 | firemní nastavení, sedm klíčů plus `data` | tabulka `firma` | `firmaNahoru()`, `preview/sklad.js:547` |
 | přezdívka, jméno a účet na GitHubu | tabulka `profily` | `profilNahoru()`, `preview/sklad.js:606` |
+| osobní token GitHubu | Supabase Vault vlastníka a GitHub API pro autorizované požadavky | `preview/gh.js:109-114,217-235,296-316,497-516,606-633,678-815`; `supabase/migrations/20260927030000_gh_token_sync.sql:208-270` |
 
 Jedenáct tabulek, do kterých sklad píše, je vyjmenovaných v hlavičce
 `preview/sklad.js`: `klienti`, `zakazky`, `platby`, `sliby`, `zapisy`,
@@ -39,6 +42,15 @@ Heslo mezi tím není a nikde se neukládá. Drží se v argumentu po dobu
 jednoho volání, odejde do těla dotazu a víc se ho nikdo nedotkne; říká
 to hlavička `preview/ucet.js` a potvrzuje to trezor, do kterého se
 zapisuje jen tvar `{ token, obnova, platnost, mail, uid, kdy }`.
+
+Token GitHubu se ukládá zvlášť od pracovních dat. Po ověření přihlášené
+relace jej `gh_token_uloz(token)` kopíruje do `vault.secrets` pod vlastníka
+z `auth.uid()`; řádek `public.gh_tokeny` obsahuje jen UID a čas, ne token
+(`supabase/migrations/20260927030000_gh_token_sync.sql:136-139`).
+Token není součástí pracovních dat ani exportu, jak ověřuje
+`preview/gh-session-nasucho.js:69-74`. GitHub požadavky s tokenem jdou jen
+na API (`preview/gh.js:606-633,678-815`); připojení ověřuje token a import spouští
+uživatel (`preview/moduly/73-pripojeni.js:99-110,149-188`).
 
 **Data jsou týmová, ne osobní.** RLS z migrace 0001 dává přihlášenému
 členovi týmu na provozní tabulky `for all using (public.je_nas())`, tedy
@@ -76,13 +88,14 @@ na pc", ne přehlédnutí, a obrazovka Privacy to říká vlastní větou.
 
 Nahoru NEJDE přístrojová část nastavení a je to napsané v hlavičce
 skladu jmenovitě: skin, zvuk, plochy, zámek, světlo, mikrofon, sloty,
-vypnuté moduly, probuzeno, uvidel, naselUpravy a ja. Připojení
-k LAutomation (adresa projektu a jeho klíč) taky ne: mrtvá funkce
-`ulozLau` s `lauUrl`/`lauKey`/`lauPodpis` je z `preview/moduly/50-system.js`
-vyhozena a tyhle hodnoty se už nikam neukládají. Ověřit se to dá na
-jednom místě: `firmaNahoru()` v `preview/sklad.js:766` posílá sedm
-pojmenovaných klíčů plus `data` se čtyřmi dalšími a `lautomation` mezi
-nimi není.
+vypnuté moduly, probuzeno, uvidel, naselUpravy a ja. Samostatná URL ani
+klíč pro Automation se do nastavení neukládají. Obrazovky používají URL a
+relaci z přihlášeného účtu Papayai; `D.nastaveni.lautomation` je mrtvé
+pole. Čtou a zapisují vlastní `li_*` záznamy v databázi Papayai.
+Schválení zprávy volá `li_approve_message`; odesílání řídí pomocník
+LAutomation, kterého tyto obrazovky nespouštějí. Zdroje:
+`preview/moduly/50-system.js:1127-1142`;
+`preview/moduly/96-lautomation.js:11-21,83-100,263-299,3044-3045`.
 
 ### Kam appka vůbec může sáhnout
 
@@ -100,12 +113,13 @@ podle kterého `preview/moduly/96b-automation-management.js:25` a `:188`
 normalizují a validují profilovou adresu, než ji uloží.
 
 **Žádný třetí hostitel neexistuje.** V `preview/moduly/96-lautomation.js`
-není jediný výskyt `supabase.co`, takže nad tímto modulem neodchází žádný
-požadavek na cizí projekt. `spojeni()` (`:255`) si hostitele i token bere
-z přihlášené relace, kterou vrací `window.Etalon.ucet`; bez přihlášené
-relace vrátí `null` a každý ze čtyř kreslicích rendererů se vrátí dřív,
-než by cokoli odeslal. Posílá se jedině GET (`dotaz()`, `:270`), což je
-zapsané v hlavičce modulu a platí i pro tuhle vlnu.
+není pevná adresa `supabase.co`, takže modul nevolá samostatný externí
+projekt. `spojeni()` (`:263-271`) bere adresu Papayai projektu a token
+přihlášené relace z `window.Etalon.ucet`; bez relace vrátí `null` a
+obrazovky se před síťovým požadavkem zastaví. `dotaz()` (`:278-299`)
+čte přes GET, ale ne všechny požadavky jsou GET: ověření přístupu jde
+přes přihlášené POST volání `rpc/je_nas` (`:83-100`) a schválení zprávy
+přes `rpc/li_approve_message` (`:3044-3045`).
 
 
 **Věta "adresu si člověk vyplní sám v Settings" tady stála do 27. srpna
@@ -280,18 +294,16 @@ v konzoli hlásí žádné). Patří tam řádek s tímhle důvodem a napsat ho
 má ten, kdo `check.js` vlastní; sahat do cizího souboru kvůli vlastní
 obrazovce se v téhle vlně nesmí.
 
-**JEDNA VĚTA V ANGLICKÉM TEXTU JE OD 27. SRPNA NEPRAVDIVÁ A PATŘÍ
-CIZÍMU SOUBORU.** V oddílu 5 stojí "The Automation project is one you
-point the app at yourself." Po změně v `preview/moduly/96-lautomation.js`
-(vestavěná adresa a publikovatelný klíč, `:89` a `:90`, prázdné
-nastavení na ně padá v `spojeni()`, `:168`) to už neplatí: appka si
-projekt vybere sama. Anglický text je slovo od slova obsah obrazovky
-`preview/screens/43-soukromi.html`, což NENÍ můj soubor, a přepsat ho
-jen tady by rozešlo dokument s appkou. Opravit se to má na obou místech
-naráz, jednou větou v duchu "The app ships with one Automation project
-built in and you can point it at your own in Settings; either way it is
-read only." Dokud se to nestane, slibují zásady méně, než co appka
-dělá, a to je přesně ten druh nepřesnosti, který recenzent hledá.
+**AUTOMATION POUŽÍVÁ PŘIHLÁŠENOU RELACI PAPAYAI.** Aktuální obrazovky
+berou adresu projektu a token z přihlášeného účtu, ne ze samostatně
+nastavené URL nebo klíče. Čtou a zapisují vlastní `li_*` záznamy v
+Papayai databázi; schválení zprávy volá `li_approve_message` a pomocníka
+pro odesílání tato appka nespouští (`preview/moduly/50-system.js:1127-1142`;
+`preview/moduly/96-lautomation.js:11-21,83-100,263-299,3044-3045`).
+Zastaralé veřejné věty o cizím projektu, ukládání URL/klíče v Settings
+a režimu jen pro čtení jsou opravené níže. Obrazovka
+`preview/screens/43-soukromi.html` stále obsahuje starý text a potřebuje
+samostatnou aktualizaci před vydáním.
 
 **Kdy text zestárne.** Zásady mluví o tom, co appka DĚLÁ. Každá změna,
 po které z přístroje odchází něco nového, je změna téhle stránky, a to
@@ -300,30 +312,36 @@ nová tabulka, nový hostitel v `fetch`, nová systémová služba. Nejlevnějš
 kontrola je ta z oddílu 1: vypsat všechny `https://` adresy ze zdrojů
 sestavení a projít `firmaNahoru()`.
 
-## 5. Anglický text, slovo od slova
+## 5. Aktualizovaný anglický text zásad
 
-Tohle je obsah obrazovky `43-soukromi.html`. Anglicky proto, že appka
-je anglicky (`docs/21-slovnik.md`).
+Anglicky proto, že appka je anglicky (`docs/21-slovnik.md`). Text níž
+je opravený návrh zásad. Obrazovka `preview/screens/43-soukromi.html`
+stále obsahuje předchozí tvrzení o GitHub tokenu i Automation; obrazovku
+je nutné aktualizovat samostatně před vydáním.
 
 ---
 
 ### Privacy Policy
 
-Last updated August 26, 2026.
+Last updated October 12, 2026.
 
 Papayai is a workbench for one small team. The team's records live in
 one Supabase project and nowhere else: the app draws them, it does not
 keep them. This page says what leaves the device, what stays behind,
 how long it is kept and how to have it deleted.
 
-**In short.** To Supabase: the account and the team's records. In the
-device: the skin and tokens. Tracking: none. Deletion: david@dsak.tech.
+**In short.** To Supabase: the account, the team's records, and the
+owner-bound GitHub token in Supabase Vault. On this device: the skin and
+local tokens. Tracking: none. Deletion: david@dsak.tech.
 
 #### What leaves this device
 
-Only after you sign in, and only to Supabase. Signing in takes an
-e-mail address (or a nickname) and a password. There is no sign-up
-inside the app.
+Signing in sends account data and session tokens to Supabase. The GitHub
+token follows a separate authenticated path: the app copies an
+owner-bound version to the signed-in person's Supabase Vault. The app
+sends the token to GitHub only for API requests that person authorizes.
+Signing in takes an e-mail address (or a nickname) and a password. There
+is no sign-up inside the app.
 
 Your e-mail address and your account id, both handed back by Supabase
 when you sign in, and the two tokens of that session. The password
@@ -337,8 +355,13 @@ your display name and your GitHub handle. Whatever you type into a
 client, a note or a proposal goes up with it, including names,
 addresses and free text about people outside the team.
 
-Nothing else. The GitHub token, the Automation connection and the skin
-stay behind on purpose and the app has no code that would send them.
+The GitHub token follows a separate path from working records. An
+authenticated RPC copies it to the signed-in person's Vault. It is never
+included in business data or exports. The Automation views use the signed-in
+Papayai Supabase session to read and write Papayai's own `li_*` records.
+The Papayai session token accompanies those authenticated requests. No
+separate Automation URL or key is stored in Settings. The skin stays on
+this device.
 
 Everything you type goes up. There is no draft that waits on the device
 for a better moment: the app holds a change in memory for a few seconds,
@@ -357,28 +380,31 @@ Four things stay behind, and none of them is your work: the sign in
 session, the GitHub token, how often each command is used, and the skin
 together with the flag that says you have seen the tour.
 
-The GitHub token is stored per person, it goes only to GitHub, and it is
-never written back out to the screen, not even shortened. The Automation
-connection, that is the project address and its key, is typed in Settings
-and stays with the company settings in the database.
+The GitHub token is stored per person in a local vault and copied through
+an authenticated request to that person's Supabase Vault, bound to the
+signed-in account. The token is not part of business data or exports. It
+is sent to GitHub only for authorized API requests, and is never written
+back out to the screen, not even shortened. The Automation views use the signed-in
+Papayai Supabase session. Its session token accompanies requests to the
+Papayai project; it is not the GitHub token described above. There is no
+separate Automation URL or key stored in Settings. The skin stays on this
+device.
 
 Signing out deletes the session from this device before it even asks
 the server, so the promise holds with a dead network. It does not touch
 the records in Supabase.
 
-#### The three servers this app can reach
+#### The two servers this app can reach
 
 Supabase holds the account and the team's records. It is the only place
 the app writes to, and it only lets in an address that is on the team's
-list.
+list. The Automation views use this same Papayai project and signed-in
+session to read and write the app's own `li_*` records. They do not use a
+separate project URL or key in Settings.
 
-The GitHub API is asked for the team's activity, and only after someone
-pastes a personal token. The app reads there and writes nothing.
-
-The Automation project is one you point the app at yourself. It is read
-only: the app never writes there and never starts anything there. It
-reads a queue of prospects, with the name, the title and the LinkedIn
-address that the project already holds, and shows it to you.
+The GitHub API receives the personal token only for API requests the
+signed-in person authorizes. The app reads GitHub data and writes nothing
+there.
 
 That is the whole list. There is no analytics, no advertising, no crash
 reporter and no content delivery network. The app is one file that

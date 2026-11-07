@@ -1015,12 +1015,23 @@ export function vytvorGrowthRuntime(Etalon, fetchImpl = (...args) => globalThis.
     return { rows, counts };
   }
 
+  function outreachRadarRows() {
+    const data = Etalon.data;
+    if (typeof data.radarStav === "function") {
+      const state = data.radarStav();
+      return Array.isArray(state?.nalezy) ? state.nalezy : [];
+    }
+    return radarFindings().rows;
+  }
+
   function outreachCandidates() {
+    const owner = Etalon.outreachWorkspace;
+    if (owner && typeof owner.read === "function") return owner.read().candidates || [];
     const data = Etalon.data;
     const db = database();
     const templates = Etalon.sablony;
     if (!templates || typeof data.kontextOsloveni !== "function") return [];
-    const findings = radarFindings().rows;
+    const findings = outreachRadarRows();
     const candidates = findings
       .filter(finding => finding.id && !finding.prijato)
       .map(finding => ({ key: "n:" + id(finding.id), label: text(finding.nadpis), detail: "Radar finding", input: { nalez: finding }, source: "Radar" }));
@@ -1071,7 +1082,7 @@ export function vytvorGrowthRuntime(Etalon, fetchImpl = (...args) => globalThis.
     const data = Etalon.data;
     if (typeof data.kontextOsloveni !== "function") return null;
     if (key.startsWith("n:")) {
-      const finding = radarFindings().rows.find(item => id(item?.id) === key.slice(2));
+      const finding = outreachRadarRows().find(item => id(item?.id) === key.slice(2));
       return finding && !finding.prijato ? data.kontextOsloveni({ nalez: finding }) : null;
     }
     if (key.startsWith("k:")) {
@@ -1082,6 +1093,8 @@ export function vytvorGrowthRuntime(Etalon, fetchImpl = (...args) => globalThis.
   }
 
   function prepareOutreach(candidateId, channel, variant) {
+    const owner = Etalon.outreachWorkspace;
+    if (owner && typeof owner.prepare === "function") return owner.prepare(candidateId, channel, variant);
     const context = outreachContext(candidateId);
     const templates = Etalon.sablony;
     if (!context || !templates?.kanaly(context).some(item => item.id === channel)) return null;

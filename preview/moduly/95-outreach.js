@@ -218,7 +218,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function protejsek(id) {
     var s = String(id === null || id === undefined ? '' : id).trim();
     if (!s) return null;
-    var holy = s.replace(/^[kn]:/, '');
+    var prefix = s.slice(0, 2), holy = s.replace(/^[kn]:/, '');
+    if (prefix === 'k:') {
+      var typedClient = D.klient ? D.klient(holy) : null;
+      return typedClient ? { klic: 'k:' + typedClient.id, klient: typedClient } : null;
+    }
+    if (prefix === 'n:') {
+      var typedFinding = nalezPodle(holy);
+      return typedFinding ? { klic: 'n:' + typedFinding.id, nalez: typedFinding } : null;
+    }
     var k = D.klient ? D.klient(holy) : null;
     if (k) return { klic: 'k:' + k.id, klient: k };
     var n = nalezPodle(holy);
@@ -322,7 +330,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Teplota stojí na řádku schválně: je to jediná věc, která rozhoduje
     // o tom, co se dá nabídnout, tak ať je vidět dřív, než se ťukne.
     var ven = nalezy().filter(function (n) { return !n.prijato; }).map(function (n) {
-      return { id: n.id, nadpis: n.nadpis, pod: 'Radar, cold contact' };
+      return { id: n.id, key: 'n:' + n.id, nadpis: n.nadpis, pod: 'Radar, cold contact' };
     });
     var klienti = (D.db.klienti || []).slice().sort(function (a, b) {
       return String(b.prvni || '').localeCompare(String(a.prvni || ''));
@@ -332,6 +340,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var teplota = (c && c.teply) ? 'warm contact' : 'cold contact';
       ven.push({
         id: k.id,
+        key: 'k:' + k.id,
         nadpis: k.jmeno,
         pod: slovem(ODKUD_EN, k.odkud || 'Clients') + ', ' + teplota
       });
@@ -812,4 +821,52 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(q(el, 'otDalsi'), dalsiBok(varianta));
     }
   };
+  function outreachCandidate(candidate) {
+    var prospect = protejsek(candidate.key || candidate.id);
+    var context = kontext(prospect);
+    if (!prospect || !context) return null;
+    var channels = S.kanaly(context);
+    var variantsByChannel = {};
+    channels.forEach(function (item) {
+      variantsByChannel[item.id] = S.varianty(item.id).map(function (variant) {
+        return { id: variant.id, label: VARIANTA_EN[variant.id] || variant.id };
+      });
+    });
+    var channel = channels.length ? channels[0].id : '';
+    var variants = channel ? S.varianty(channel) : [];
+    var variant = variants.length ? variants[0].id : '';
+    var draft = channel && variant ? S.navrh(channel, context, variant) : null;
+    return {
+      id: candidate.key || candidate.id,
+      name: context.jmenoFirmy || candidate.nadpis || 'Unnamed contact',
+      source: prospect.nalez ? 'Radar' : zdrojCile(prospect),
+      sourceDetail: candidate.pod,
+      temperature: context.teply ? 'Warm contact' : 'Cold contact',
+      problem: context.problem || '',
+      service: context.mojeSluzba || '',
+      sourceUrl: context.zdrojUrl || '',
+      channels: channels,
+      variantsByChannel: variantsByChannel,
+      initialChannel: channel,
+      initialVariant: variant,
+      draft: draft ? { subject: draft.predmet || '', text: draft.text || '' } : null
+    };
+  }
+
+  window.Etalon.outreachWorkspace = Object.freeze({
+    read: function () {
+      return {
+        source: { label: 'Papayai records', readOnly: true },
+        candidates: kandidati().map(outreachCandidate).filter(Boolean)
+      };
+    },
+    prepare: function (id, channel, variant) {
+      var prospect = protejsek(id);
+      var context = kontext(prospect);
+      if (!prospect || !context || !S.kanaly(context).some(function (item) { return item.id === channel; })) return null;
+      if (!S.varianty(channel).some(function (item) { return item.id === variant; })) return null;
+      var draft = S.navrh(channel, context, variant);
+      return draft ? { subject: draft.predmet || '', text: draft.text || '' } : null;
+    }
+  });
 })();

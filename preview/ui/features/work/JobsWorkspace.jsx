@@ -24,7 +24,7 @@ import { visionColors } from "../../theme.js";
 
 function Surface({ title, children, labelledBy }) {
   return (
-    <Card component="section" aria-labelledby={labelledBy} sx={{ minWidth: 0, backgroundColor: visionColors.body, "--vision-text-on-dark": visionColors.textOnDark }}>
+    <Card component="section" aria-labelledby={labelledBy} sx={{ minWidth: 0, backgroundColor: visionColors.body, "--vision-text-on-dark": visionColors.textOnDark, "--vision-text-strong": visionColors.white }}>
       <VuiTypography id={labelledBy} component="h2" variant="lg" color="white" fontWeight="bold" display="block" mb={2}>
         {title}
       </VuiTypography>

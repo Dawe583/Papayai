@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Card, Dialog, DialogActions, DialogContent, DialogTitle, Table, TableBody, TableContainer, TableHead, TableRow } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
+import VisionCard from "../../components/VisionCard";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
 import VuiInput from "../../vendor/vision-ui/src/components/VuiInput";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
@@ -11,11 +12,9 @@ const LIST_STYLE = { listStyle: "none", p: 0, m: 0 };
 
 function Surface({ id, title, children, ...props }) {
   return (
-    <VuiBox
+    <VisionCard
       component="section"
       aria-labelledby={id}
-      variant="gradient"
-      bgColor="dark"
       borderRadius="xl"
       shadow="xxl"
       p={{ xs: 2, sm: 3 }}
@@ -26,7 +25,7 @@ function Surface({ id, title, children, ...props }) {
         {title}
       </VuiTypography>
       {children}
-    </VuiBox>
+    </VisionCard>
   );
 }
 

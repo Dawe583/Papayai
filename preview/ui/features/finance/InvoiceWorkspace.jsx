@@ -1,17 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Grid, MenuItem, Stack, TextField } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
+import VisionCard from "../../components/VisionCard";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
 
 const TOUCH_TARGET = { minHeight: 44, minWidth: 44, textTransform: "none" };
 
 function InvoicePanel({ title, children }) {
   return (
-    <VuiBox
+    <VisionCard
       component="section"
       aria-label={title}
-      variant="gradient"
-      bgColor="dark"
       borderRadius="xl"
       shadow="xxl"
       p={{ xs: 2, sm: 3 }}
@@ -22,7 +21,7 @@ function InvoicePanel({ title, children }) {
         {title}
       </VuiTypography>
       {children}
-    </VuiBox>
+    </VisionCard>
   );
 }
 

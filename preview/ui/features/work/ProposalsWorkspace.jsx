@@ -10,6 +10,7 @@ import {
   Select
 } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
+import VisionCard from "../../components/VisionCard";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
 import VuiInput from "../../vendor/vision-ui/src/components/VuiInput";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
@@ -34,12 +35,10 @@ const LIGHT_DIALOG_INPUT = {
 
 function Surface({ children, title, titleId, label, role }) {
   return (
-    <VuiBox
+    <VisionCard
       component="section"
       role={role}
       aria-label={label}
-      variant="gradient"
-      bgColor="dark"
       borderRadius="xl"
       shadow="xxl"
       p={{ xs: 2, sm: 3 }}
@@ -49,7 +48,7 @@ function Surface({ children, title, titleId, label, role }) {
         {title}
       </VuiTypography>
       {children}
-    </VuiBox>
+    </VisionCard>
   );
 }
 

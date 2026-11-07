@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Alert from "@mui/material/Alert";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
+import VisionCard from "../../components/VisionCard";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
 import VuiInput from "../../vendor/vision-ui/src/components/VuiInput";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
@@ -90,11 +91,9 @@ export default function SignInWorkspace({
       display="grid"
       sx={{ placeItems: embedded ? "stretch" : "center", px: embedded ? 0 : { xs: 2, sm: 3 }, py: embedded ? 0 : { xs: 3, sm: 5 } }}
     >
-      <VuiBox
+      <VisionCard
         component="section"
         aria-labelledby="auth-title"
-        variant="gradient"
-        bgColor="dark"
         borderRadius="xl"
         shadow="xxl"
         p={{ xs: 3, sm: 4 }}
@@ -238,7 +237,7 @@ export default function SignInWorkspace({
             Please wait...
           </VuiTypography>
         )}
-      </VuiBox>
+      </VisionCard>
     </VuiBox>
   );
 }

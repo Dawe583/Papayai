@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
+import VisionCard from "../../components/VisionCard";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
 import VuiInput from "../../vendor/vision-ui/src/components/VuiInput";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
@@ -19,12 +20,10 @@ function items(value) {
 
 function Surface({ label, title, children }) {
   return (
-    <VuiBox
+    <VisionCard
       component="section"
       role="region"
       aria-label={label}
-      variant="gradient"
-      bgColor="dark"
       borderRadius="xl"
       p={{ xs: 2, sm: 3 }}
       minWidth={0}
@@ -35,7 +34,7 @@ function Surface({ label, title, children }) {
         {title}
       </VuiTypography>
       {children}
-    </VuiBox>
+    </VisionCard>
   );
 }
 
@@ -46,14 +45,14 @@ function Summary({ label, items: values }) {
     <VuiBox component="ul" aria-label={label} display="grid" gap={1.5} sx={{ m: 0, p: 0, listStyle: "none", gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(3, minmax(0, 1fr))", xl: `repeat(${Math.min(values.length, 6)}, minmax(0, 1fr))` } }}>
       {values.map(metric => (
         <VuiBox component="li" key={metric.label} minWidth={0}>
-          <VuiBox variant="gradient" bgColor="dark" borderRadius="md" p={2} minHeight={84} sx={{ border: "1px solid rgba(255, 255, 255, 0.12)" }}>
+          <VisionCard borderRadius="md" p={2} minHeight={84} sx={{ border: "1px solid rgba(255, 255, 255, 0.12)" }}>
             <VuiTypography variant="caption" color="text" display="block" mb={0.75} sx={{ overflowWrap: "anywhere" }}>
               {metric.label}
             </VuiTypography>
             <VuiTypography variant="h5" color="white" fontWeight="bold" sx={{ overflowWrap: "anywhere" }}>
               {metric.valueText}
             </VuiTypography>
-          </VuiBox>
+          </VisionCard>
         </VuiBox>
       ))}
     </VuiBox>

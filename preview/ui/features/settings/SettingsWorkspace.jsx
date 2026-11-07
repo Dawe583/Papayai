@@ -21,17 +21,17 @@ import {
   TextField
 } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
+import VisionCard from "../../components/VisionCard";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
+import { visionColors } from "../../theme.js";
 
 const ERASE_HOLD_MS = 1200;
 
 function Surface({ title, children, labelledBy }) {
   return (
-    <VuiBox
+    <VisionCard
       component="section"
       aria-labelledby={labelledBy}
-      variant="gradient"
-      bgColor="dark"
       borderRadius="xl"
       shadow="xxl"
       p={{ xs: 2, sm: 3 }}
@@ -42,7 +42,7 @@ function Surface({ title, children, labelledBy }) {
         {title}
       </VuiTypography>
       {children}
-    </VuiBox>
+    </VisionCard>
   );
 }
 

@@ -162,6 +162,24 @@ test("DeadlinesWorkspace presents supplied obligations, due items, tasks, and pr
   const workspace = page.getByRole("region", { name: "Deadlines workspace" });
   await workspace.waitFor({ timeout: 5000 });
 
+  const surfaces = ["Deadline summary", "Statutory obligations", "Dated deadlines"];
+  for (const label of surfaces) {
+    const card = workspace.getByRole("region", { name: label });
+    assert.equal(await card.evaluate(element => element.classList.contains("MuiCard-root")), true,
+      `${label} uses the pinned Card surface`);
+    const style = await card.evaluate(element => {
+      const computed = getComputedStyle(element);
+      return { radius: computed.borderRadius, shadow: computed.boxShadow, padding: computed.padding,
+        gap: computed.gap, background: computed.backgroundImage, backdrop: computed.backdropFilter };
+    });
+    assert.equal(style.radius, "20px");
+    assert.notEqual(style.shadow, "none");
+    assert.equal(style.padding, "24px");
+    assert.equal(style.gap, "16px");
+    assert.match(style.background, /^linear-gradient\(/);
+    assert.equal(style.backdrop, "blur(120px)");
+  }
+
   const summary = workspace.getByRole("region", { name: "Deadline summary" });
   assert.equal(await summary.getByText("Obligations in force", { exact: true }).count(), 1);
   assert.equal(await summary.getByText("0", { exact: true }).count(), 5);

@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
-import { Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Drawer, Grid, Stack } from "@mui/material";
+import { Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Drawer, Grid, Stack } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
+import VisionCard from "../../components/VisionCard.jsx";
 import { visionColors } from "../../theme.js";
 import InvoiceWorkspace from "./InvoiceWorkspace.jsx";
 
@@ -30,7 +31,7 @@ const cashflowActionSx = {
 
 function Panel({ title, children, action }) {
   return (
-    <Card component="section" aria-label={title} sx={{ minWidth: 0, height: "100%" }}>
+    <VisionCard component="section" aria-label={title} borderRadius="xl" shadow="xxl" sx={{ minWidth: 0, height: "100%", padding: "22px", backdropFilter: "blur(120px)" }}>
       <Stack direction="row" justifyContent="space-between" alignItems="center" gap={2} mb="28px">
         <VuiTypography component="h2" variant="h6" color="white" fontWeight="medium">
           {title}
@@ -38,22 +39,22 @@ function Panel({ title, children, action }) {
         {action}
       </Stack>
       {children}
-    </Card>
+    </VisionCard>
   );
 }
 
 function ReceivablesPosition({ items, periodLabel }) {
   return (
-    <VuiBox
+    <VisionCard
       component="section"
       aria-label="Receivables position"
-      sx={{ borderTop: "2px solid #344054", borderBottom: "1px solid #d0d5dd", py: { xs: 2, sm: 2.5 }, mb: 2 }}
+      sx={{ border: "1px solid rgba(255,255,255,0.12)", borderRadius: 2.5, px: { xs: 2, sm: 3 }, py: { xs: 2, sm: 2.5 }, mb: 2 }}
     >
       <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "baseline" }} gap={0.5}>
-        <VuiTypography component="h2" variant="button" color="dark" fontWeight="bold">
+        <VuiTypography component="h2" variant="button" color="white" fontWeight="bold">
           Receivables position
         </VuiTypography>
-        <VuiTypography variant="caption" color="dark">Cash collected and still to bill in {periodLabel}.</VuiTypography>
+        <VuiTypography variant="caption" color="white">Cash collected and still to bill in {periodLabel}.</VuiTypography>
       </Stack>
       <VuiBox
         component="dl"
@@ -62,20 +63,20 @@ function ReceivablesPosition({ items, periodLabel }) {
           gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" },
           m: 0,
           mt: 1,
-          "& > div": { minWidth: 0, px: { xs: 1, sm: 2 }, py: 1.5, borderTop: { xs: "1px solid #d0d5dd", md: "none" } },
-          "& > div:nth-of-type(even)": { borderLeft: { xs: "1px solid #d0d5dd", md: "none" } },
-          "& > div + div": { borderLeft: { md: "1px solid #d0d5dd" } }
+          "& > div": { minWidth: 0, px: { xs: 1, sm: 2 }, py: 1.5, borderTop: { xs: "1px solid rgba(255,255,255,0.14)", md: "none" } },
+          "& > div:nth-of-type(even)": { borderLeft: { xs: "1px solid rgba(255,255,255,0.14)", md: "none" } },
+          "& > div + div": { borderLeft: { md: "1px solid rgba(255,255,255,0.14)" } }
         }}
       >
         {items.map(item => (
-          <VuiBox component="div" data-cash-value={item.key} key={item.key} bgColor="white">
-            <VuiTypography component="dt" variant="caption" color="dark" display="block">
+          <VuiBox component="div" data-cash-value={item.key} key={item.key}>
+            <VuiTypography component="dt" variant="caption" color="white" display="block">
               {item.label}
             </VuiTypography>
             <VuiTypography
               component="dd"
               variant="body1"
-              color="dark"
+              color="white"
               fontWeight="bold"
               sx={{ m: 0, mt: 1, fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere" }}
             >
@@ -84,7 +85,7 @@ function ReceivablesPosition({ items, periodLabel }) {
           </VuiBox>
         ))}
       </VuiBox>
-    </VuiBox>
+    </VisionCard>
   );
 }
 

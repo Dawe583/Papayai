@@ -3,15 +3,15 @@
  * Copyright 2021 Creative Tim. Licensed under the MIT License.
  */
 import PropTypes from "prop-types";
-import Card from "@mui/material/Card";
 import Grid from "@mui/material/Grid";
 import Icon from "@mui/material/Icon";
 import VuiBox from "../vendor/vision-ui/src/components/VuiBox";
 import VuiTypography from "../vendor/vision-ui/src/components/VuiTypography";
+import VisionCard from "./VisionCard.jsx";
 
 export default function MiniStatisticsCard({ bgColor, title, count, percentage, icon, direction, stat }) {
   return (
-    <Card data-home-stat={stat} sx={{ padding: "17px" }}>
+    <VisionCard data-home-stat={stat} borderRadius="xl" shadow="xxl" sx={{ padding: "17px" }}>
       <VuiBox>
         <Grid container alignItems="center">
           {direction === "left" && (
@@ -70,7 +70,7 @@ export default function MiniStatisticsCard({ bgColor, title, count, percentage, 
           )}
         </Grid>
       </VuiBox>
-    </Card>
+    </VisionCard>
   );
 }
 

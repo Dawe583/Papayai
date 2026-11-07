@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
+import VisionCard from "../../components/VisionCard";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
 import VuiInput from "../../vendor/vision-ui/src/components/VuiInput";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
@@ -10,12 +11,12 @@ const CLEAR_ICON = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" s
 
 function Surface({ id, title, children, heading = "h2" }) {
   return (
-    <VuiBox component="section" aria-labelledby={`${id}-title`} variant="gradient" bgColor="dark" borderRadius="xl" shadow="md" p={{ xs: 2, sm: 3 }} minWidth={0} id={id}>
+    <VisionCard component="section" aria-labelledby={`${id}-title`} borderRadius="xl" shadow="md" p={{ xs: 2, sm: 3 }} minWidth={0} id={id}>
       <VuiTypography id={`${id}-title`} component={heading} variant="button" color="white" fontWeight="bold" display="block" mb={2}>
         {title}
       </VuiTypography>
       {children}
-    </VuiBox>
+    </VisionCard>
   );
 }
 

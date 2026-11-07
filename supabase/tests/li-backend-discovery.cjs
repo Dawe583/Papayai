@@ -25,6 +25,7 @@ async function role(name){await db.exec('reset role');await db.query("select set
   for(const f of files)await db.exec(fs.readFileSync(path.resolve(__dirname,'../migrations',f),'utf8'));
   for(let i=0;i<2;i++)await db.exec(fs.readFileSync(path.resolve(__dirname,'../migrations/20260919230000_li_approve_message.sql'),'utf8'));
   for(let i=0;i<2;i++)await db.exec(fs.readFileSync(path.resolve(__dirname,'../migrations/20260921143000_li_automatic_outreach.sql'),'utf8'));
+  for(let i=0;i<2;i++)await db.exec(fs.readFileSync(path.resolve(__dirname,'../migrations/20261009120000_li_company_exclusion_guard.sql'),'utf8'));
   await db.exec(`grant select,insert,update,delete on all tables in schema public to authenticated,service_role;
     grant usage,select on all sequences in schema public to authenticated,service_role;
     create or replace function public.li_within_working_hours() returns boolean language sql stable as $$select true$$;
@@ -98,6 +99,13 @@ async function role(name){await db.exec('reset role');await db.query("select set
   check('verified automatic draft may approve',await scalar("select opener_status from public.li_leads where id='auto'")==='approved');
   await db.exec("insert into public.li_jobs(id,account,lead_id,kind,requested_by) values('ready','sender','auto','invite','owner')");
   check('verified automatic draft may queue',await scalar("select count(*)::int from public.li_jobs where id='ready'")===1);
+  await role('service_role');
+  await db.exec("update public.li_companies set excluded=true where id='company'");
+  await role('authenticated');
+  await denied('excluded company cannot enter invitation delivery',"update public.li_jobs set status='pending' where id='ready'");
+  await role('service_role');
+  await db.exec("update public.li_companies set excluded=false where id='company'");
+  await role('authenticated');
   await denied('recipient cannot change under approved research',"update public.li_leads set linkedin_url='https://www.linkedin.com/in/different' where id='auto'");
   await role('service_role');
   await db.exec("update public.li_leads set opener_status='draft',data=data||'{\"draft_error\":\"invalidated\"}' where id='auto'");
@@ -109,6 +117,14 @@ async function role(name){await db.exec('reset role');await db.query("select set
   await db.query("insert into public.li_leads(id,company_id,account,linkedin_url,stage,opener,data) values('approval','company','sender','https://www.linkedin.com/in/approval','ACCEPTED',$1,$2)",[message,JSON.stringify({...ready,profileResearch:{status:'verified',url:'https://www.linkedin.com/in/approval'}})]);
   await role('authenticated');
   const approve=()=>scalar('select public.li_approve_message($1,$2)',['approval',message]);
+  await role('service_role');
+  await db.exec("update public.li_companies set excluded=true where id='company'");
+  await role('authenticated');
+  await assert.rejects(approve);checks++;
+  check('excluded company remains unapproved',await scalar("select opener_status from public.li_leads where id='approval'")==='draft');
+  await role('service_role');
+  await db.exec("update public.li_companies set excluded=false where id='company'");
+  await role('authenticated');
   await assert.rejects(()=>scalar('select public.li_approve_message($1,$2)',['approval','stale message']));checks++;
   check('stale text never approves lead',await scalar("select opener_status from public.li_leads where id='approval'")==='draft');
   await db.exec("update public.li_leads set profile_needs_review=true where id='approval'");

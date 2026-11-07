@@ -1,58 +1,52 @@
-# Papayai Vision UI exact visual fidelity amendment
+# Papayai Vision UI source fidelity amendment
 
-**Status:** User-approved scope correction, 2026-10-10. This amendment is binding for the Vision UI rebuild. It clarifies and overrides any earlier wording that could be read as requiring only a similar shared shell or allowing legacy Papayai visual components to remain.
+**Status: PARTIALLY SUPERSEDED by D63 and D64 on 2026-10-11.** Figma frames and Figma-based visual mappings, tokens, and geometry criteria are superseded. D63 makes the pinned official repository the sole UI source and excludes Figma (`docs/rebuild/decisions.md:58-65`). Papayai behavior, interaction, coverage, accessibility, privacy, release, and observable PWA behavior remain binding; visual comparison evidence now uses the pinned upstream source (`docs/superpowers/plans/2026-10-09-papayai-vision-ui-redesign.md:13,19-24,80-88,224-238`).
 
-**Primary visual source:** [Vision UI Dashboard React MUI Figma file](https://www.figma.com/community/file/1060952013207459371/vision-ui-dashboard-react-mui-dashboard-free-version)
-
-**Implementation references:** [Official Vision UI React source](https://github.com/creativetimofficial/vision-ui-dashboard-react) and [official demo](https://demos.creative-tim.com/vision-ui-dashboard-react/). When the Figma file and implementation differ, the Figma file controls visual appearance and the official source explains implementation details. Do not substitute a different Vision UI version or redesign from memory.
+**Current source:** [Official Vision UI React repository at pinned commit `78762699ec3de2882dda9ee9ea3bec164fc94f88`](https://github.com/creativetimofficial/vision-ui-dashboard-react/tree/78762699ec3de2882dda9ee9ea3bec164fc94f88) (`docs/superpowers/plans/2026-10-09-papayai-vision-ui-redesign.md:7-15`).
 
 ## Objective
 
-Replace the complete Papayai front-end presentation with the visual design of the referenced Vision UI template. Apply it to every route, surface, dialog, form, menu, chart, table, empty state, loading state, error state, and account flow. Preserve Papayai business behavior, data, authentication, sync, privacy, and PWA operation. The shipped app must no longer render the old Papayai visual system.
+Replace the complete Papayai front-end presentation with the pinned official Vision UI React repository as the only template source. Apply its layouts, page compositions, components, tokens, icons, and assets to every registered route and interactive surface. Rebuild the PWA shell and lifecycle as required by D64. Preserve Papayai business behavior, data, Auth, sync, privacy, and observable PWA behavior. Figma is outside the scope under D63 (`docs/rebuild/decisions.md:58-65`).
 
-This is not a color-only reskin. Replace the existing layout, navigation, typography, icons, visual controls, component shapes, spacing, colors, shadows, responsive compositions, interaction states, and related presentation code. Retain a legacy business rule or data owner only when it is not itself presentation code and parity tests prove it remains necessary.
+## Binding implementation requirements
 
-## Binding visual requirements
-
-1. Use the exact Figma token values for color, typography, spacing, radii, elevation, gradients, borders, and iconography. Use the template's original fonts and icon assets where licensed. Preserve notices and font licenses.
-2. Reproduce the template's page structure and component composition. Map Papayai data and actions into the matching Figma page patterns. If a Papayai capability has no direct Figma page, use the closest documented template composition without introducing a second visual language.
-3. Preserve Papayai name, labels, real owner data, business meaning, and all current capabilities. Do not ship template marketing content, example records, sample balances, demo identities, or external runtime assets.
-4. Every one of the 40 registered app views and all three interactive surfaces listed by the parity inventory: Year and forecast, Scenarios, and Invoice must have a completed Figma-frame/component mapping and a replacement in the Vision UI. No generic placeholder, old screen, old icon, or `Not ported yet` state may remain at release.
-5. Replace legacy presentation elements throughout the app: old shell, screen fragments, old CSS skin rules, old cards, buttons, forms, sheets, navigation, iconography, typography, chart styling, hover/focus/motion states, and gallery previews. Keep only the existing data, domain, auth, sync, and PWA layers that are required to preserve behavior.
-6. The Vision UI is the default `/` experience at release. `/nahled` must preview the shipped Vision UI. The generated app and gallery must not include old presentation markup, styles, icons, fonts, or components. Remove the temporary legacy UI path after the replacement passes the parity gate.
+1. Use the official Vision UI Dashboard React repository at commit `78762699ec3de2882dda9ee9ea3bec164fc94f88` as the sole frontend template and visual source (`docs/rebuild/decisions.md:58-65`; `docs/superpowers/plans/2026-10-09-papayai-vision-ui-redesign.md:5-9,15-24`). Do not use Figma or treat Figma access, frames, tokens, or comparisons as acceptance criteria.
+2. Use upstream page compositions, layouts, components, design tokens, icons, and assets. Where the upstream repository has no direct page for a Papayai capability, document which upstream composition and primitives form the adaptation. Do not retain legacy Papayai visual patterns or invent a second visual system.
+3. Keep Papayai identity, labels, business meaning, real owner data, and capabilities. Do not ship template marketing content, example records, sample balances, demo identities, remote runtime assets, or template authentication (`docs/rebuild/decisions.md:62-65`; plan `:19,22,26`).
+4. Cover every one of the 40 registered views and all three interactive surfaces in the parity inventory: Year and forecast (`kasa-rok`), Scenarios, and Invoice (`faktura`). Each must have a mapped and implemented Vision UI composition with its applicable actions and states. No generic placeholder, old screen, old icon, or `Not ported yet` state may remain at release.
+5. Replace legacy presentation throughout the app, including shell, screen markup, CSS, navigation, cards, controls, forms, sheets, charts, tables, icons, typography, interaction states, and gallery. Remove legacy presentation sources only after feature and action parity and regression checks are proven. The released app and gallery must contain no legacy presentation markup, styles, or assets (`docs/rebuild/decisions.md:62`).
+6. Rebuild the PWA shell, service worker, manifest and install path, update lifecycle, caches, and offline app shell as part of the frontend replacement. Preserve the current Papayai PWA behavior and identity, including manifest shortcuts, app-shell precache, update safety, versioning from the built app, navigation fallback while offline, and exclusion of external data endpoints from Cache Storage. D64 makes the PWA replacement mandatory; preserve data, Auth, and sync contracts (`docs/rebuild/decisions.md:67-73`; plan `:22-24`).
 
 ## Required mapping before implementation
 
-Extend the parity inventory with one row for every registered route and surface. Each row records:
+Extend the parity inventory with one row for every registered route and interactive surface. Each row records:
 
-- Papayai route or surface and every reachable user action
-- Exact Figma page, frame, or reusable template composition used
-- Template components, tokens, and icons used by the replacement
-- Existing Papayai action/data/auth/sync owner
-- Empty, loading, populated, error, offline, keyboard, and destructive states that apply
-- Existing behavior test and new regression test or explicit manual verification
-- Screenshot fixture, viewport, and comparison result
+- Papayai route or surface and every reachable action, including actions launched from another route.
+- Exact upstream source paths and the page, layout, or reusable component composition used. When no direct page exists, name the upstream primitives and explain the adaptation.
+- Vision UI components, tokens, and icons used, plus the Papayai data, action, Auth, sync, or PWA owner for each behavior.
+- Applicable empty, loading, populated, error, offline, keyboard-focus, and destructive states.
+- Existing behavior coverage and the regression test or explicit manual check for any uncovered behavior.
+- Deterministic screenshot fixture, viewport, and comparison evidence against the same pinned upstream composition.
 
-The Figma mapping is visual acceptance evidence, not a claim that a text search found the whole behavior surface. Dynamically built action names, surfaces opened from other routes, account flows, global navigation, and cross-view actions must be traced from source.
+This map must follow registered views and surface definitions in `preview/build.py` and source behavior in the legacy modules, data, Auth, sync, and PWA layers. Do not infer complete parity from route labels, static keyword scans, or leaf-component tests. Keep unmapped behavior marked open rather than guessing.
 
 ## Visual verification contract
 
-1. Capture or export reference frames from the exact Figma file and record their frame names and dimensions. Do not infer a frame from the demo alone.
-2. Build deterministic visual fixtures for test use only. They must not write sample business records to production or persist them. Match the Figma frame's visible structure while preserving Papayai's real data contract in production.
-3. Compare every route and surface at its matching Figma frame size and at 390, 768, and 1440 CSS pixel widths. Include relevant open, selected, empty, populated, loading, error, keyboard-focus, and reduced-motion states.
-4. Require exact equality for design-token values and icon identity. Require layout geometry to remain within 1 CSS pixel of the mapped reference, excluding intentional responsive reflow. Screenshot comparison may mask only dynamic business text/value regions and renderer anti-aliasing. It must not mask shell, layout, component, icon, color, typography, or surface differences.
-5. Record screenshot diffs and review each changed region. A mismatch is not accepted because it looks close. Any deliberate exception needs a named Figma frame, a reason, and explicit user approval.
-6. Add an automated route-coverage check proving all 40 views and all three interactive surfaces listed by the parity inventory: Year and forecast, Scenarios, and Invoice have a visual mapping and no route falls through to a placeholder. Add build-output checks proving legacy presentation assets and selectors are absent from the Vision app and gallery.
+1. Render the pinned upstream composition and Papayai adaptation under equivalent browser conditions. Record the upstream source paths, viewport dimensions, and relevant states for each comparison. Do not use Figma exports or inferred Figma frame sizes.
+2. Use deterministic test-only fixtures. They must not write or persist sample business records. Preserve real production data boundaries and the existing Papayai data APIs.
+3. Capture each mapped route and surface at its applicable upstream reference viewport and at 390, 768, and 1440 CSS-pixel widths. Include applicable open, selected, empty, populated, loading, error, keyboard-focus, and reduced-motion states.
+4. Verify token values and icon identities against the pinned upstream source. Review layout, responsive composition, typography, color, spacing, elevation, controls, and interaction states against its rendered composition. Record comparison results and unresolved differences. Do not claim visual parity without measured evidence.
+5. Add route and surface coverage proving that all 40 views and all three interactive surfaces are implemented and do not fall through to placeholders. Add build-output checks proving that released app and gallery outputs exclude legacy presentation markup and assets.
 
 ## Product invariants that remain binding
 
 - All current Papayai capabilities and persisted records remain available.
-- Supabase Auth, schema, data ownership, sync queue, service worker, and business rules remain unchanged unless a separate approved migration says otherwise.
+- Supabase Auth, schema, data ownership, sync queue, and business rules remain unchanged unless a separate approved migration says otherwise. The PWA implementation is rebuilt under D64 while its required observable behavior is preserved.
 - Every business write continues through the existing data API. No business data enters browser storage.
-- No template sample data, fake identity, guessed balance, remote font, image, script, or runtime CDN is introduced.
-- Do not remove legacy presentation source until the feature/action parity matrix and regression tests pass. Its visual runtime must still be absent from the release build.
+- Do not import template sample data, fake identity, guessed balance, remote fonts, images, scripts, or runtime CDNs.
+- Do not remove legacy presentation source until the feature/action parity matrix and regression tests pass. The released Vision app and gallery must not render or include its presentation code.
 - Push every verified feature-branch commit immediately. Merge to main only after the full task is complete, required reviews and checks pass, and all open repository issues are resolved. Deployment, gate weakening, and ratchet baseline changes retain their separate approvals.
 
 ## Release acceptance
 
-The redesign is complete only when every mapped route and surface passes the functional parity checks and visual verification contract; the generated `/` and `/nahled` use the Vision design by default; no old visual component or visual asset remains in those outputs; all applicable project gates pass twice on the same build; and a final diff review confirms that only presentation code was removed while domain and data behavior remain intact.
+The redesign is complete only when every registered route and interactive surface has documented pinned-source composition and Papayai behavior ownership, implemented interactions and applicable states pass functional parity checks, and deterministic responsive comparison evidence is reviewed against the pinned upstream source. Accessibility checks must cover keyboard focus, accessible names, reduced motion, and dialog focus return where applicable (`docs/superpowers/plans/2026-10-09-papayai-vision-ui-redesign.md:80-88,224-238`). The generated `/` and `/nahled` must use Vision UI by default, with the rebuilt PWA and no legacy presentation markup, styles, or assets in either output. All applicable project gates must pass twice on the same build. A final diff review must confirm that privacy and data-storage invariants, data/domain/Auth/sync behavior, and required PWA contracts remain intact, and that no backend or Supabase contract changed (`docs/rebuild/decisions.md:62-73`; plan `:19-28,228-235`).

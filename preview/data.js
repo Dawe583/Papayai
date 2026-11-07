@@ -5868,6 +5868,12 @@ window.Etalon = window.Etalon || {};
 
   function novaZakazka(pole) {
     return zmen(function (d) {
+      var nabidka = null;
+      if (pole.nabidkaId !== undefined && pole.nabidkaId !== null) {
+        if (typeof pole.nabidkaId !== 'string' || !pole.nabidkaId) return null;
+        nabidka = (d.nabidky || []).find(function (x) { return x && x.id === pole.nabidkaId; }) || null;
+        if (!nabidka || nabidka.stav !== 'přijatá' || nabidka.zakazka || nabidka.klient !== pole.klient) return null;
+      }
       var cisla = d.zakazky.map(function (z) { return parseInt(z.cislo, 10) || 0; });
       var next = String(Math.max.apply(null, cisla.concat([0])) + 1).padStart(3, '0');
       var id = novaId('z');
@@ -5889,6 +5895,7 @@ window.Etalon = window.Etalon || {};
         // Zakázku vede ten, kdo ji zakládá, dokud ji někdo nepřepíše.
         kdo: ja()
       });
+      if (nabidka) nabidka.zakazka = id;
       return id;
     });
   }

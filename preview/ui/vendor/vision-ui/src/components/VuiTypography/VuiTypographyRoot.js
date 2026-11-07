@@ -58,7 +58,9 @@ export default styled(Typography)(({ theme, ownerState }) => {
       ? `var(--vision-text-on-dark, ${palette.text.main})`
       : color === "primary"
         ? `var(--vision-primary-on-dark, ${palette.primary.main})`
-        : color === "inherit" || !palette[color] ? "inherit" : palette[color].main,
+        : color === "white"
+          ? `var(--vision-text-strong, ${palette.white.main})`
+          : color === "inherit" || !palette[color] ? "inherit" : palette[color].main,
     fontWeight: fontWeights[fontWeight] && fontWeights[fontWeight],
     ...(textGradient && gradientStyles()),
   };

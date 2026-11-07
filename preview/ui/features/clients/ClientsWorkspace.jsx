@@ -41,7 +41,7 @@ function Surface({ title, children, headingRef }) {
     <Card
       component="section"
       aria-labelledby="client-directory-title"
-      sx={{ minWidth: 0, backgroundColor: visionColors.body, "--vision-text-on-dark": visionColors.textOnDark }}
+      sx={{ minWidth: 0, backgroundColor: visionColors.body, "--vision-text-on-dark": visionColors.textOnDark, "--vision-text-strong": visionColors.white }}
     >
       <VuiTypography ref={headingRef} id="client-directory-title" component="h2" tabIndex={-1} variant="lg" color="white" fontWeight="bold" display="block" mb={2}>
         {title}
@@ -170,7 +170,7 @@ function ClientTable({ rows, onOpenClient }) {
 function DetailSection({ title, children }) {
   const headingId = "client-detail-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   return (
-    <Card component="section" aria-labelledby={headingId} sx={{ minWidth: 0, backgroundColor: visionColors.body, "--vision-text-on-dark": visionColors.textOnDark }}>
+    <Card component="section" aria-labelledby={headingId} sx={{ minWidth: 0, backgroundColor: visionColors.body, "--vision-text-on-dark": visionColors.textOnDark, "--vision-text-strong": visionColors.white }}>
       <VuiTypography id={headingId} component="h3" variant="lg" color="white" fontWeight="bold" display="block" mb={2}>
         {title}
       </VuiTypography>
@@ -340,7 +340,7 @@ function ClientDetailWorkspace({ client, requestedId, onBack, onUpdateClient, on
       data-client-detail-id={client?.id || requestedId}
       sx={{ minWidth: 0 }}
     >
-      <Card component="header" aria-label="Client overview" sx={{ minWidth: 0, mb: 2, backgroundColor: visionColors.body, "--vision-text-on-dark": visionColors.textOnDark }}>
+      <Card component="header" aria-label="Client overview" sx={{ minWidth: 0, mb: 2, backgroundColor: visionColors.body, "--vision-text-on-dark": visionColors.textOnDark, "--vision-text-strong": visionColors.white }}>
         <VuiBox display="flex" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap" mb={2}>
           <Button type="button" variant="outlined" color="white" onClick={onBack} sx={{ minHeight: 44 }}>
             Back to clients

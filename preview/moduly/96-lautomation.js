@@ -677,7 +677,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
               name: firma.name || '',
               segment: firma.segment || '',
               job_url: firma.job_url || '',
-              job_title: firma.job_title || ''
+              job_title: firma.job_title || '',
+              excluded: typeof firma.excluded === 'boolean' ? firma.excluded : null,
+              excluded_why: typeof firma.excluded_why === 'string' ? firma.excluded_why : ''
             } : null
           };
         })
@@ -2376,6 +2378,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         for (var i = 0; i < firmy.length; i++) {
           if (firmy[i] && liNorm(firmy[i].name) === norma) { radek = firmy[i]; break; }
         }
+        if (radek && radek.excluded === true) { hotovo.preskoceno++; return; }
         if (!radek) {
           radek = {
             id: liId('lc'), name: nazev, name_norm: norma, country: 'CZ',
@@ -2434,6 +2437,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     return null;
   }
+  function firmaVyloucena(db, lead) {
+    var firma = mistniFirma(db, lead);
+    return !!firma && firma.excluded === true;
+  }
 
   /* Vyřazení s důvodem: lead se zavře a firma se označí, aby ji příští
      hledání nehledalo a nevyřazovalo znovu. */
@@ -2466,8 +2473,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var hotovo = { pridano: 0, preskoceno: 0 };
       leadIds.forEach(function (lid) {
         var lead = liNajdi('li_leads', lid);
+        var firma = lead ? mistniFirma(db, lead) : null;
         if (kind === 'message' && !manualReply && duvodBlokaceKonceptu(lead)) { hotovo.preskoceno++; return; }
-        if (!lead || lead.stage === 'CLOSED' || lead.profile_needs_review || !/^https:\/\/(www\.)?linkedin\.com\/in\/[^/?#]+/i.test(lead.linkedin_url || '') || (kind === 'invite' && lead.stage !== 'NEW')) { hotovo.preskoceno++; return; }
+        if (!lead || lead.stage === 'CLOSED' || (firma && firma.excluded === true) || lead.profile_needs_review || !/^https:\/\/(www\.)?linkedin\.com\/in\/[^/?#]+/i.test(lead.linkedin_url || '') || (kind === 'invite' && lead.stage !== 'NEW')) { hotovo.preskoceno++; return; }
         var dupl = db.li_jobs.some(function (j) {
           return j && j.account === account && j.kind === kind && j.lead_id === lid &&
             (j.status === 'navrh' || j.status === 'pending' || j.status === 'running');
@@ -2488,7 +2496,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!vysledek) { rekni('Could not queue the job.'); return; }
     Z.cvak('tik');
     rekni('Queued ' + D.cislo(vysledek.pridano) + (manualReply ? ' approved message(s), ' : ' draft(s), ') +
-      D.cislo(vysledek.preskoceno) + ' already waiting.');
+      D.cislo(vysledek.preskoceno) + ' skipped.');
   }
 
   /* Dávka z nových: místní leady ve stavu NEW s profilem, po účtech
@@ -2506,6 +2514,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       lide.forEach(function (x) {
         if (!x || x.stage !== 'NEW' || !x.linkedin_url || x.profile_needs_review) return;
         var firma = mistniFirma(db, x);
+        if (firma && firma.excluded === true) { hotovo.preskoceno++; return; }
         var ucet = x.account ? ucty.find(function (u) { return u.id === x.account; }) : null;
         if (x.account && !ucet) { hotovo.preskoceno++; return; }
         if (!ucet && firma) {
@@ -3030,6 +3039,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   var approvingMessages = {};
   function approveAndQueue(lead) {
+    if (!lead) return Promise.reject(new Error('That lead is not here anymore.'));
+    if (firmaVyloucena(D.db, lead)) return Promise.reject(new Error('This firm is excluded from outreach.'));
     if (approvingMessages[lead.id]) return approvingMessages[lead.id];
     var auth = window.Etalon.ucet, sklad = window.Etalon.sklad;
     var expectedText = String(lead.opener || ''), identity = accessIdentity();
@@ -3041,6 +3052,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var request = Promise.resolve(sklad.srovnej()).then(function (sync) {
       if (sync && sync.veta || D.fronta && D.fronta().length) throw new Error('Save synchronization has not completed. Resolve it before approving the message.');
       if (identity !== accessIdentity()) throw new Error('Your session changed. Open the message again.');
+      if (firmaVyloucena(D.db, lead)) throw new Error('This firm is excluded from outreach.');
       return window.fetch(auth.adresa() + '/rest/v1/rpc/li_approve_message', {
         method:'POST',headers:{apikey:auth.klic(),Authorization:'Bearer '+auth.token(),'Content-Type':'application/json'},
         body:JSON.stringify({lead_key:lead.id,expected_text:expectedText})
@@ -3245,6 +3257,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
          cestne prohlaseni pristroje, ne dukaz. */
       var draft = liNajdi('li_leads', id);
       if (!draft || !String(draft.opener || '').trim()) { rekni('Write the opener first.'); return true; }
+      if (firmaVyloucena(D.db, draft)) { rekni('This firm is excluded from outreach.'); return true; }
       if (duvodBlokaceKonceptu(draft)) { rekni(duvodBlokaceKonceptu(draft)); return true; }
       if (draft.stage === 'ACCEPTED') { queueReviewedMessage(draft); return true; }
       mistniUprav(id, function (x) {
@@ -3269,6 +3282,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     if (akce === 'mujOdeslat') {
       var kOdeslani = liNajdi('li_leads', id);
+      if (firmaVyloucena(D.db, kOdeslani)) { rekni('This firm is excluded from outreach.'); return true; }
       if (!kOdeslani || kOdeslani.opener_status !== 'approved' || !kOdeslani.opener) {
         rekni('Only an approved opener goes out.');
         return true;
@@ -3330,8 +3344,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
        zprave, ne prepinac. */
     if (akce === 'mujPoslat') {
       var sendingJob = liNajdi('li_jobs', id);
+      var sendingLead = sendingJob ? liNajdi('li_leads', sendingJob.lead_id) : null;
+      if (firmaVyloucena(D.db, sendingLead)) { rekni('This firm is excluded from outreach.'); return true; }
       if (sendingJob && sendingJob.kind === 'message' && !(sendingJob.payload || {}).manual_reply) {
-        var sendingBlock = duvodBlokaceKonceptu(liNajdi('li_leads', sendingJob.lead_id));
+        var sendingBlock = duvodBlokaceKonceptu(sendingLead);
         if (sendingBlock) { rekni(sendingBlock); return true; }
       }
       var okPoslat = D.zmen(function (db) {
@@ -3409,4 +3425,45 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       posledniOdpovedi = null;
     }
   });
+  function readGrowth(route, force) {
+    if (route !== 'automation-leads' && route !== 'automation-replies') {
+      return Promise.reject(new Error('This growth workspace has no connected data reader.'));
+    }
+    var source = spojeni();
+    if (!source) return Promise.reject(new Error('Sign in to Papayai first.'));
+    var scope = kontext();
+    if (force === true) zapomen(source.url);
+    return access.check(force === true).then(function () {
+      if (scope !== kontext()) throw { stale: true };
+      return route === 'automation-leads'
+        ? cti(source, 'leady', nactiLeady)
+        : nactiOdpovedi(source);
+    }).then(function (result) {
+      if (scope !== kontext()) throw { stale: true };
+      var replies = route === 'automation-replies';
+      return Object.freeze({
+        route: route,
+        source: Object.freeze({
+          label: source.lokalni ? 'Papayai workspace' : 'Connected LAutomation project',
+          connected: true,
+          readOnly: true
+        }),
+        rows: Object.freeze((replies ? result.seznam : result).slice()),
+        counts: replies ? Object.freeze({
+          needsReview: result.pocty.ceka,
+          replied: result.pocty.odpoved,
+          drafts: result.pocty.koncept,
+          closed: result.pocty.zavreno
+        }) : null,
+        openerCounts: replies ? Object.freeze(Object.assign({}, result.openery)) : null,
+        replyBodyAvailable: replies ? false : null
+      });
+    }).catch(function (error) {
+      if (error && error.stale) throw new Error('Your session changed. Reload this workspace.');
+      if (error instanceof Error) throw error;
+      throw new Error(vetaChyby(error));
+    });
+  }
+
+  window.Etalon.liGrowth = Object.freeze({ read: readGrowth });
 })();

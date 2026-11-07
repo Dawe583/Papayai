@@ -89,6 +89,8 @@ test("Cash, Cashflow, annual sheet, Runway, and scenarios use distinct real fina
   await page.setContent(html);
   await page.locator('[data-ui="vision-ready"]').waitFor();
   await page.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno && window.PapayaiRuntime.cti().ucet.prihlasen);
+  await page.getByRole("button", { name: "Open Overview", exact: true }).click();
+  await page.locator('section[data-route-id="prehled"]').waitFor();
   const homeCashLink = await page.getByRole("button", { name: "Open cash", exact: true }).evaluate(element => ({
     foreground: getComputedStyle(element).color,
     backgrounds: [...getComputedStyle(element.closest("section")).backgroundImage.matchAll(/rgba?\([^)]*\)/g)]
@@ -677,8 +679,10 @@ test("Runway adapts the pinned Vision Dashboard composition", async () => {
       `At 1440px, four Runway KPI cards must have equal width: ${JSON.stringify([firstFigureBounds, secondFigureBounds, thirdFigureBounds, fourthFigureBounds])}`
     );
     const outlook = runway.getByRole("region", { name: "Runway outlook", exact: true });
-    assert.equal(await outlook.locator("[data-runway-value]").innerText(), "2",
-      "the Runway outlook must show the canonical owner's two-week projection");
+    const outlookValue = await outlook.locator("[data-runway-value]").innerText();
+    const expectedRunwayWeeks = await page.evaluate(() => window.Etalon.data.vyhled().runwayTydnu);
+    assert.equal(outlookValue, String(expectedRunwayWeeks),
+      "the Runway outlook must display the canonical owner's date-derived projection");
     assert.equal(await runway.getByRole("button", { name: "Save balance", exact: true }).count(), 1,
       "Runway must retain its current balance action");
     assert.equal(await runway.getByRole("button", { name: "Explore scenarios", exact: true }).count(), 1,
@@ -940,10 +944,34 @@ test("Cash and Runway text stay legible in both system schemes", async () => {
         ? await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
         : null;
       const heading = cash.getByRole("heading").first();
+      const receivables = cash.getByRole("region", { name: "Receivables position", exact: true });
+      const receivablesHeading = receivables.getByRole("heading");
+      const receivablesSurface = await receivables.evaluate(element => getComputedStyle(element).backgroundImage);
+      assert.match(receivablesSurface, /^linear-gradient\(/,
+        `Receivables position must use the shared theme-aware card material: ${receivablesSurface}`);
+      const receivablesStops = [...receivablesSurface.matchAll(/rgba?\(([^)]+)\)/g)]
+        .map(match => `rgba(${match[1]})`);
+      assert.ok(receivablesStops.length >= 2, `Receivables position must retain both Vision card gradient stops: ${receivablesSurface}`);
+      const receivablesForeground = await receivablesHeading.evaluate(element => getComputedStyle(element).color);
+      const receivablesCanvas = colorScheme === "dark" ? await sampleBodyCanvasAt(receivablesHeading) : solidCanvas;
+      for (const stop of receivablesStops) {
+        const background = compositeRgba(stop, receivablesCanvas);
+        measure(colorScheme, "Receivables heading on shared card", receivablesForeground, background);
+      }
       const headingForeground = await heading.evaluate(element => getComputedStyle(element).color);
       const headingCanvas = colorScheme === "dark" ? await sampleBodyCanvasAt(heading) : solidCanvas;
       assertRgb(headingCanvas, "Cash heading canvas");
       measure(colorScheme, "Cash first heading on body canvas", headingForeground, headingCanvas);
+      const readyPanel = cash.getByRole("region", { name: "Ready to invoice", exact: true });
+      const readyHeading = readyPanel.getByRole("heading", { name: "Ready to invoice", exact: true });
+      const readySurface = await readyPanel.evaluate(element => getComputedStyle(element).backgroundImage);
+      const readyStops = [...readySurface.matchAll(/rgba?\(([^)]+)\)/g)].map(match => `rgba(${match[1]})`);
+      assert.ok(readyStops.length >= 2, `Cash panels must keep the shared gradient surface: ${readySurface}`);
+      const readyCanvas = colorScheme === "dark" ? await sampleBodyCanvasAt(readyHeading) : solidCanvas;
+      const readyForeground = await readyHeading.evaluate(element => getComputedStyle(element).color);
+      for (const stop of readyStops) {
+        measure(colorScheme, "Ready-to-invoice panel title", readyForeground, compositeRgba(stop, readyCanvas));
+      }
       const collectedLabel = await cash.getByText("Collected this month", { exact: true }).evaluate(element => ({
         foreground: getComputedStyle(element).color,
         background: getComputedStyle(element.closest("[data-cash-value]")).backgroundColor

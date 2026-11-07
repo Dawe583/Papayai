@@ -262,6 +262,8 @@ const ctx = vm.createContext({
 });
 vm.runInContext('window.location = window.location || { hash: "" };', ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'esc.js'), 'utf8'), ctx);
+/* Stejné pořadí jako build: helper založí klientiPlus a slovník pro šest API modulu 40. */
+vm.runInContext(fs.readFileSync(path.join(__dirname, 'crm-spolecne.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'moduly/10-cas.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'moduly/30-zapis.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'moduly/20-penize.js'), 'utf8'), ctx);

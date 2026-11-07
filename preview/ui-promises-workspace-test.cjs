@@ -46,6 +46,7 @@ const model = {
     clientId: "client-id",
     clientName: "client",
     liveJobCount: 0,
+    dueDate: dateAtOffset(0),
     dueLabel: "today",
     dueTone: "attention",
     ownerId: "",
@@ -79,7 +80,8 @@ window.__renderPromises = nextModel => {
         onCreatePromise={input => { window.__promiseCalls.push(["create", input]); return "created-id"; }}
         onTogglePromise={id => { window.__promiseCalls.push(["toggle", id]); return true; }}
         onAssignPromiseOwner={(id, ownerId) => { window.__promiseCalls.push(["assign", id, ownerId]); return true; }}
-        onNavigate={(route, id) => window.__promiseCalls.push(["navigate", route, id || null])}
+        onReschedulePromise={(id, dueDate) => { window.__promiseCalls.push(["reschedule", id, dueDate]); return true; }}
+        onNavigate={(route, id) => window.__promiseCalls.push(["navigate", route, id])}
       />
     </VisionUIControllerProvider>
     </ThemeProvider>
@@ -125,6 +127,10 @@ test("PromisesWorkspace keeps promise actions separate from the client follow-up
   await workspace.waitFor({ timeout: 5000 });
 
   const mine = workspace.getByRole("button", { name: "Mine", exact: true });
+  const promiseList = workspace.getByRole("region", { name: "Promises list" });
+  const promiseMetrics = workspace.getByRole("region", { name: "Promise metrics" });
+  assert.equal(await promiseList.evaluate((list, metrics) => Boolean(list.compareDocumentPosition(metrics) & Node.DOCUMENT_POSITION_FOLLOWING), await promiseMetrics.elementHandle()),
+    true, "the commitment list must come before summary metrics");
   const everyone = workspace.getByRole("button", { name: "Everyone", exact: true });
   assert.equal(await mine.getAttribute("aria-pressed"), "true");
   assert.equal(await everyone.getAttribute("aria-pressed"), "false");
@@ -146,6 +152,15 @@ test("PromisesWorkspace keeps promise actions separate from the client follow-up
   await nobodyAssignment.getByRole("radio", { name: "Nobody", exact: true }).check();
   await nobodyAssignment.getByRole("button", { name: "Save assignment", exact: true }).click();
   assert.deepEqual(await page.evaluate(() => window.__promiseCalls.at(-1)), ["assign", "promise-id", ""]);
+  await workspace.getByRole("button", { name: "Reschedule text", exact: true }).click();
+  const reschedule = page.getByRole("dialog", { name: "Reschedule promise" });
+  await reschedule.getByLabel("Due date").fill(await page.evaluate(() => window.__promiseDateAtOffset(7)));
+  await reschedule.getByRole("button", { name: "Save date", exact: true }).click();
+  assert.deepEqual(await page.evaluate(() => window.__promiseCalls.at(-1)), [
+    "reschedule",
+    "promise-id",
+    await page.evaluate(() => window.__promiseDateAtOffset(7))
+  ]);
 
   await workspace.getByRole("button", { name: "Due today", exact: true }).click();
   assert.equal(await workspace.getByRole("region", { name: "Promises list" }).isVisible(), false);

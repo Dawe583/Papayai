@@ -46,10 +46,10 @@ const rootNode = createRoot(document.getElementById("root"));
 window.__searchEvents = [];
 let activeModel = initialModel;
 
-function renderSearch(model) {
+function renderSearch(model, mode = "dark") {
   activeModel = model;
   rootNode.render(
-    <ThemeProvider theme={visionTheme}>
+    <ThemeProvider theme={visionTheme(mode)}>
       <VisionUIControllerProvider>
         <SearchWorkspace
           model={activeModel}
@@ -70,6 +70,7 @@ function renderSearch(model) {
 }
 
 window.__renderSearch = renderSearch;
+window.__searchInitialModel = initialModel;
 renderSearch(initialModel);
 `;
 
@@ -110,6 +111,13 @@ test("SearchWorkspace shows the supplied model and forwards search actions", asy
   const query = search.getByRole("searchbox", { name: "Search" });
   assert.equal(await query.inputValue(), "needle");
   assert.equal(await search.getByRole("button", { name: "Clear search" }).isVisible(), true);
+  const jobsSurface = search.getByRole("region", { name: "Jobs" });
+  const jobsSurfaceStyle = await jobsSurface.evaluate(element => ({
+    image: getComputedStyle(element).backgroundImage,
+    radius: getComputedStyle(element).borderRadius
+  }));
+  assert.match(jobsSurfaceStyle.image, /127\.09deg/, `Search uses the pinned Vision Card gradient: ${JSON.stringify(jobsSurfaceStyle)}`);
+  assert.equal(jobsSurfaceStyle.radius, "20px", "Search result groups use the pinned Vision Card radius");
   assert.equal(await search.getByRole("button", { name: "Open Fixture result" }).count(), 1);
   const unavailableResult = search.getByRole("button", { name: "Unavailable in this build: Second fixture" });
   assert.equal(await unavailableResult.isDisabled(), true);
@@ -130,6 +138,45 @@ test("SearchWorkspace shows the supplied model and forwards search actions", asy
     ["scope", "Jobs"],
     ["navigate", "zakazka", "record-fixture"],
     ["command", "command-fixture"],
+    ["query", ""],
+    ["scope", ""]
+  ]);
+  assert.deepEqual(pageErrors, []);
+});
+
+test("VisionCard keeps the pinned night surface and accessible day contrast", async t => {
+  const { page } = await renderHarness(t);
+  await page.evaluate(() => window.__renderSearch(window.__searchInitialModel, "light"));
+  const jobsSurface = page.getByRole("region", { name: "Jobs" });
+  const details = jobsSurface.getByText("Fixture detail", { exact: true });
+  const dayStyle = await page.evaluate(() => {
+    const surface = document.querySelector("#search-group-0");
+    const detail = [...surface.querySelectorAll("*")].find(element => element.textContent === "Fixture detail");
+    return { image: getComputedStyle(surface).backgroundImage, text: getComputedStyle(detail).color };
+  });
+  assert.match(dayStyle.image, /rgba\(6, 11, 40, 0\.74\)/, `day surfaces use the contrast-safe card token: ${JSON.stringify(dayStyle)}`);
+  assert.equal(dayStyle.text, "rgb(203, 213, 225)", "muted text retains the shared on-dark contrast token");
+  await page.evaluate(() => window.__renderSearch(window.__searchInitialModel, "dark"));
+  await jobsSurface.waitFor();
+  assert.match(await jobsSurface.evaluate(element => getComputedStyle(element).backgroundImage), /127\.09deg/);
+  assert.equal(await details.count(), 1);
+});
+
+test("SearchWorkspace Escape clears the scoped query and restores search focus", async t => {
+  const { page, pageErrors } = await renderHarness(t);
+  const search = page.getByRole("region", { name: "Search workspace" });
+  const query = search.getByRole("searchbox", { name: "Search" });
+  await query.fill("no result query");
+  await search.getByRole("radio", { name: "Jobs 1" }).click();
+  await query.focus();
+  await query.press("Escape");
+
+  assert.equal(await query.inputValue(), "");
+  assert.equal(await query.evaluate(input => input === document.activeElement), true,
+    "Escape must keep keyboard focus in the cleared search field");
+  assert.deepEqual(await page.evaluate(() => window.__searchEvents), [
+    ["query", "no result query"],
+    ["scope", "Jobs"],
     ["query", ""],
     ["scope", ""]
   ]);

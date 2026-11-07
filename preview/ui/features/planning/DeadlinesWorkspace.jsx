@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
+import { Card, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
 import VuiInput from "../../vendor/vision-ui/src/components/VuiInput";
@@ -9,23 +9,17 @@ const TOUCH_TARGET = { minWidth: 44, minHeight: 44 };
 
 function Surface({ label, title, children }) {
   return (
-    <VuiBox
+    <Card
       component="section"
       role="region"
       aria-label={label}
-      variant="gradient"
-      bgColor="dark"
-      borderRadius="xl"
-      p={{ xs: 2, sm: 3 }}
-      minWidth={0}
-      display="grid"
-      gap={2}
+      sx={{ p: { xs: 2, sm: 3 }, minWidth: 0, display: "grid", gap: 2 }}
     >
       <VuiTypography component="h2" variant="button" color="white" fontWeight="bold">
         {title}
       </VuiTypography>
       {children}
-    </VuiBox>
+    </Card>
   );
 }
 

@@ -52,7 +52,8 @@ export default function ScenariosWorkspace({ open, onClose, model, actions }) {
           backgroundImage: "none",
           border: "1px solid rgba(255,255,255,0.12)",
           color: visionColors.white,
-          "--vision-text-on-dark": visionColors.textOnDark
+          "--vision-text-on-dark": visionColors.textOnDark,
+          "--vision-text-strong": visionColors.white
         }
       }}
     >

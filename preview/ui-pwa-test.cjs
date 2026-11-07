@@ -563,3 +563,44 @@ test("an update activated by another tab asks before this page reloads", async (
     await app.close();
   }
 });
+test("Vision shell exposes real offline and reconnect states", async () => {
+  const app = await openVisionApp({ waiting: false });
+  try {
+    await app.context.setOffline(true);
+    const offlineStatus = app.page.getByRole("status").filter({ hasText: "Offline" });
+    await offlineStatus.waitFor();
+    assert.match(await offlineStatus.innerText(), /Reconnect to restore live account sync\./,
+      "the installed shell must distinguish offline access from live account sync");
+
+    await app.context.setOffline(false);
+    await offlineStatus.waitFor({ state: "detached" });
+    assert.equal(await app.page.getByRole("status").filter({ hasText: "Back online" }).count(), 0,
+      "reconnection must remove the interruption instead of leaving a stale warning");
+  } finally {
+    await app.close();
+  }
+});
+test("Vision exposes the browser's install action only after installability is granted", async () => {
+  const app = await openVisionApp({ waiting: false });
+  try {
+    const installButton = app.page.getByRole("button", { name: "Install Papayai", exact: true });
+    assert.equal(await installButton.count(), 0, "no install action may be shown before the browser grants installability");
+    const defaultPrevented = await app.page.evaluate(() => {
+      window.__papayaiInstallPromptCalls = 0;
+      const event = new Event("beforeinstallprompt", { cancelable: true });
+      event.prompt = async () => { window.__papayaiInstallPromptCalls += 1; };
+      event.userChoice = Promise.resolve({ outcome: "accepted" });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+    const install = app.page.getByRole("button", { name: "Install Papayai", exact: true });
+    await install.waitFor();
+    assert.equal(defaultPrevented, true, "Papayai must defer the browser prompt until the user asks to install");
+    await install.dblclick();
+    await install.waitFor({ state: "detached" });
+    assert.equal(await app.page.evaluate(() => window.__papayaiInstallPromptCalls), 1,
+      "the install control must invoke the browser's real install prompt exactly once");
+  } finally {
+    await app.close();
+  }
+});

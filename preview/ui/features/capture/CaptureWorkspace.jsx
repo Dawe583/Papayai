@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
+import VisionCard from "../../components/VisionCard";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
 import VuiInput from "../../vendor/vision-ui/src/components/VuiInput";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
@@ -225,11 +226,9 @@ export default function CaptureWorkspace({
       gap={2}
       gridTemplateColumns={{ xs: "minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }}
     >
-      <VuiBox
+      <VisionCard
         component="section"
         aria-labelledby="capture-note-title"
-        variant="gradient"
-        bgColor="dark"
         borderRadius="xl"
         shadow="xxl"
         p={{ xs: 2, sm: 3 }}
@@ -328,13 +327,11 @@ export default function CaptureWorkspace({
             </VuiBox>
           </VuiBox>
         </form>
-      </VuiBox>
+      </VisionCard>
 
-      <VuiBox
+      <VisionCard
         component="section"
         aria-labelledby="recent-captures-title"
-        variant="gradient"
-        bgColor="dark"
         borderRadius="xl"
         shadow="xxl"
         p={{ xs: 2, sm: 3 }}
@@ -374,7 +371,7 @@ export default function CaptureWorkspace({
             ))}
           </VuiBox>
         )}
-      </VuiBox>
+      </VisionCard>
     </VuiBox>
   );
 }

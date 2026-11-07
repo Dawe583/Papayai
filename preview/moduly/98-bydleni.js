@@ -55,6 +55,59 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function jeDatum(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || ''); }
+  function cislaKonecna(pole, klice) {
+    if (!pole) return true;
+    for (var i = 0; i < klice.length; i++) {
+      try {
+        var hodnota = pole[klice[i]];
+        if (hodnota !== undefined && !Number.isFinite(Number(hodnota))) return false;
+      } catch (e) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function jeObjektPole(pole) {
+    return !!pole && typeof pole === 'object' && !Array.isArray(pole);
+  }
+
+  function maVlastniPole(pole, klic) {
+    return Object.prototype.hasOwnProperty.call(pole, klic) && pole[klic] !== undefined;
+  }
+
+  function hodnotaAktualizace(pole, puvodni, klic) {
+    return maVlastniPole(pole, klic) ? pole[klic] : puvodni[klic];
+  }
+
+  function zmenenaPole(pole, normalizovane) {
+    var zmena = {};
+    Object.keys(normalizovane).forEach(function (klic) {
+      if (maVlastniPole(pole, klic)) zmena[klic] = normalizovane[klic];
+    });
+    return zmena;
+  }
+
+  function zaznamPodleId(kolekce, id) {
+    return ((D.db[kolekce]) || []).filter(function (zaznam) {
+      return zaznam && zaznam.id === id;
+    })[0] || null;
+  }
+
+  function ulozZmenu(kolekce, id, zmena) {
+    D.zmen(function (d) {
+      var zaznam = (d[kolekce] || []).filter(function (x) {
+        return x && x.id === id;
+      })[0];
+      if (!zaznam) return;
+      Object.keys(zmena).forEach(function (klic) {
+        zaznam[klic] = zmena[klic];
+      });
+    });
+  }
+
+
+
 
   // ============================================================
   // SMLOUVY
@@ -73,14 +126,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return x < y ? -1 : (x > y ? 1 : 0);
     });
   }
-
-  function smPridej(pole) {
+  function smNormalizuj(pole) {
     var dodavatel = String((pole && pole.dodavatel) || '').trim().slice(0, 80);
-    if (!dodavatel) return null;
     var druh = String((pole && pole.druh) || 'contract');
     if (SMLOUVA_DRUHY.indexOf(druh) < 0) druh = 'contract';
-    var z = {
-      id: noveId('m'),
+    return {
       druh: druh,
       dodavatel: dodavatel,
       nazev: String((pole && pole.nazev) || '').trim().slice(0, 120),
@@ -90,9 +140,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       vypoved: Math.max(0, Math.round(Number((pole && pole.vypoved)) || 0)),
       poznamka: String((pole && pole.poznamka) || '').trim().slice(0, 200)
     };
+  }
+
+  function smPridej(pole) {
+    if (!cislaKonecna(pole, ['cena', 'vypoved'])) return null;
+    var z = smNormalizuj(pole);
+    if (!z.dodavatel) return null;
+    z.id = noveId('m');
     D.zmen(function (d) { (d.smlouvy = d.smlouvy || []).unshift(z); });
     return z.id;
   }
+
+  function smUprav(id, fields) {
+    if (typeof id !== 'string' || !id || !jeObjektPole(fields)) return null;
+    var puvodni = zaznamPodleId('smlouvy', id);
+    if (!puvodni || !cislaKonecna(fields, ['cena', 'vypoved'])) return null;
+    var normalizovane = smNormalizuj({
+      druh: hodnotaAktualizace(fields, puvodni, 'druh'),
+      dodavatel: hodnotaAktualizace(fields, puvodni, 'dodavatel'),
+      nazev: hodnotaAktualizace(fields, puvodni, 'nazev'),
+      cena: hodnotaAktualizace(fields, puvodni, 'cena'),
+      zacatek: hodnotaAktualizace(fields, puvodni, 'zacatek'),
+      konec: hodnotaAktualizace(fields, puvodni, 'konec'),
+      vypoved: hodnotaAktualizace(fields, puvodni, 'vypoved'),
+      poznamka: hodnotaAktualizace(fields, puvodni, 'poznamka')
+    });
+    if (!normalizovane.dodavatel) return null;
+    var zmena = zmenenaPole(fields, normalizovane);
+    if (!Object.keys(zmena).length) return id;
+    ulozZmenu('smlouvy', id, zmena);
+    return id;
+  }
+
 
   function smSmaz(id) {
     if (!id) return false;
@@ -138,20 +217,39 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  function mjPridej(pole) {
-    var nazev = String((pole && pole.nazev) || '').trim().slice(0, 80);
-    var cena = Math.round(Number((pole && pole.cena)) || 0);
-    if (!nazev || !(cena > 0)) return null;
-    var doba = Math.max(1, Math.round(Number((pole && pole.let)) || 3));
-    var z = {
-      id: noveId('j'),
-      nazev: nazev,
-      cena: cena,
+  function mjNormalizuj(pole) {
+    return {
+      nazev: String((pole && pole.nazev) || '').trim().slice(0, 80),
+      cena: Math.round(Number((pole && pole.cena)) || 0),
       porizeno: jeDatum(pole && pole.porizeno) ? pole.porizeno : D.den(D.dnes()),
-      let: doba
+      let: Math.max(1, Math.round(Number((pole && pole.let)) || 3))
     };
+  }
+
+  function mjPridej(pole) {
+    if (!cislaKonecna(pole, ['cena', 'let'])) return null;
+    var z = mjNormalizuj(pole);
+    if (!z.nazev || !(z.cena > 0)) return null;
+    z.id = noveId('j');
     D.zmen(function (d) { (d.majetek = d.majetek || []).unshift(z); });
     return z.id;
+  }
+
+  function mjUprav(id, fields) {
+    if (typeof id !== 'string' || !id || !jeObjektPole(fields)) return null;
+    var puvodni = zaznamPodleId('majetek', id);
+    if (!puvodni || !cislaKonecna(fields, ['cena', 'let'])) return null;
+    var normalizovane = mjNormalizuj({
+      nazev: hodnotaAktualizace(fields, puvodni, 'nazev'),
+      cena: hodnotaAktualizace(fields, puvodni, 'cena'),
+      porizeno: hodnotaAktualizace(fields, puvodni, 'porizeno'),
+      let: hodnotaAktualizace(fields, puvodni, 'let')
+    });
+    if (!normalizovane.nazev || !(normalizovane.cena > 0)) return null;
+    var zmena = zmenenaPole(fields, normalizovane);
+    if (!Object.keys(zmena).length) return id;
+    ulozZmenu('majetek', id, zmena);
+    return id;
   }
 
   function mjSmaz(id) {
@@ -201,20 +299,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // mesicich, protoze do uctovani jdou mesicne.
   // ============================================================
 
-  function csPridej(pole) {
-    var km = Math.round(Number((pole && pole.km)) || 0);
-    if (!(km > 0)) return null;
-    var z = {
-      id: noveId('e'),
+  function csNormalizuj(pole) {
+    return {
       datum: jeDatum(pole && pole.datum) ? pole.datum : D.den(D.dnes()),
       odkud: String((pole && pole.odkud) || '').trim().slice(0, 80),
       kam: String((pole && pole.kam) || '').trim().slice(0, 80),
-      km: km,
+      km: Math.round(Number((pole && pole.km)) || 0),
       ucel: String((pole && pole.ucel) || '').trim().slice(0, 120),
       sazba: Math.max(0, Number((pole && pole.sazba)) || 0)
     };
+  }
+
+  function csPridej(pole) {
+    if (!cislaKonecna(pole, ['km', 'sazba'])) return null;
+    var z = csNormalizuj(pole);
+    if (!(z.km > 0)) return null;
+    z.id = noveId('e');
     D.zmen(function (d) { (d.cesty = d.cesty || []).unshift(z); });
     return z.id;
+  }
+
+  function csUprav(id, fields) {
+    if (typeof id !== 'string' || !id || !jeObjektPole(fields)) return null;
+    var puvodni = zaznamPodleId('cesty', id);
+    if (!puvodni || !cislaKonecna(fields, ['km', 'sazba'])) return null;
+    var normalizovane = csNormalizuj({
+      datum: hodnotaAktualizace(fields, puvodni, 'datum'),
+      odkud: hodnotaAktualizace(fields, puvodni, 'odkud'),
+      kam: hodnotaAktualizace(fields, puvodni, 'kam'),
+      km: hodnotaAktualizace(fields, puvodni, 'km'),
+      ucel: hodnotaAktualizace(fields, puvodni, 'ucel'),
+      sazba: hodnotaAktualizace(fields, puvodni, 'sazba')
+    });
+    if (!(normalizovane.km > 0)) return null;
+    var zmena = zmenenaPole(fields, normalizovane);
+    if (!Object.keys(zmena).length) return id;
+    ulozZmenu('cesty', id, zmena);
+    return id;
   }
 
   function csSmaz(id) {
@@ -251,16 +372,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     druhy: function () { return SMLOUVA_DRUHY.slice(); },
     smlouvy: smSeznam,
     pridejSmlouvu: smPridej,
+    upravSmlouvu: smUprav,
     smazSmlouvu: smSmaz,
     smlouvyKonci: smKonci,
     smlouvyMesicne: smMesicne,
     majetek: mjSeznam,
     pridejMajetek: mjPridej,
+    upravMajetek: mjUprav,
     smazMajetek: mjSmaz,
     odpis: mjOdpis,
     majetekSouhrn: mjSouhrn,
     cesty: csSeznam,
     pridejCestu: csPridej,
+    upravCestu: csUprav,
     smazCestu: csSmaz,
     cestyMesic: csMesic
   };

@@ -15,6 +15,7 @@ export const visionColors = {
   warning: colors.warning.main,
   error: colors.error.main,
   card: `linear-gradient(${colors.gradients.cardDark.deg}deg, ${colors.gradients.cardDark.main}, ${colors.gradients.cardDark.state})`,
+  templateCard: `linear-gradient(${colors.gradients.card.deg}deg, ${colors.gradients.card.main}, ${colors.gradients.card.state})`,
   sidenav: `linear-gradient(${colors.gradients.sidenav.deg}deg, ${colors.gradients.sidenav.main}, ${colors.gradients.sidenav.state})`
 };
 
@@ -58,7 +59,7 @@ export function visionTheme(mode = "dark") {
         },
         dark: { ...colors.dark, body: lightBackground }
       }
-    : theme.palette);
+    : { ...theme.palette, mode: "dark" });
   const baseStyles = theme.components.MuiCssBaseline?.styleOverrides || {};
 
   return light
@@ -77,7 +78,20 @@ export function visionTheme(mode = "dark") {
                 background: lightBackground,
                 backgroundColor: lightBackground,
                 backgroundImage: "none",
-                minHeight: "100vh"
+                minHeight: "100vh",
+                "--vision-text-on-dark": "#1f2937",
+                "--vision-text-strong": "#1f2937",
+                "--vision-primary-on-dark": "#005ac5"
+              }
+            }
+          },
+          MuiFormControlLabel: {
+            ...theme.components.MuiFormControlLabel,
+            styleOverrides: {
+              ...theme.components.MuiFormControlLabel?.styleOverrides,
+              label: {
+                ...theme.components.MuiFormControlLabel?.styleOverrides?.label,
+                color: "var(--vision-text-strong, #1f2937)"
               }
             }
           },
@@ -109,6 +123,28 @@ export function visionTheme(mode = "dark") {
         palette,
         components: {
           ...theme.components,
+          MuiCssBaseline: {
+            ...theme.components.MuiCssBaseline,
+            styleOverrides: {
+              ...baseStyles,
+              body: {
+                ...baseStyles.body,
+                "--vision-text-on-dark": visionColors.textOnDark,
+                "--vision-text-strong": visionColors.white,
+                "--vision-primary-on-dark": visionColors.brandOnDark
+              }
+            }
+          },
+          MuiFormControlLabel: {
+            ...theme.components.MuiFormControlLabel,
+            styleOverrides: {
+              ...theme.components.MuiFormControlLabel?.styleOverrides,
+              label: {
+                ...theme.components.MuiFormControlLabel?.styleOverrides?.label,
+                color: "var(--vision-text-strong, #ffffff)"
+              }
+            }
+          },
           MuiDialog: {
             ...theme.components.MuiDialog,
             styleOverrides: {

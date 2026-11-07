@@ -1060,6 +1060,35 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     D.zmen(function (d) { (d.ukoly = d.ukoly || []).unshift(z); });
     return z.id;
   }
+  function ukUprav(id, text, priorita, deadline, vazba) {
+    var t = String(text || '').trim().slice(0, 200);
+    if (!id || !t) return null;
+    var existujici = (D.db.ukoly || []).filter(function (u) {
+      return u && u.id === id;
+    })[0];
+    if (!existujici) return null;
+
+    var pr = Math.round(Number(priorita));
+    if (!isFinite(pr) || pr < 1 || pr > 3) pr = 2;
+    var termin = (/^\d{4}-\d{2}-\d{2}$/.test(deadline || '')) ? deadline : '';
+    var upravVazbu = arguments.length >= 5;
+    var v = upravVazbu ? D.vazbaUkolu(vazba) : null;
+    var zmeneno = false;
+    D.zmen(function (d) {
+      var u = (d.ukoly || []).filter(function (z) { return z && z.id === id; })[0];
+      if (!u) return;
+      u.text = t;
+      u.priorita = pr;
+      u.deadline = termin;
+      if (upravVazbu) {
+        u.zakazka = v.zakazka;
+        u.klient = v.klient;
+      }
+      zmeneno = true;
+    });
+    return zmeneno ? id : null;
+  }
+
 
   function ukSpln(id) {
     D.zmen(function (d) {
@@ -1105,6 +1134,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     seznam: ukSeznam,
     dnes: ukDnes,
     pridej: ukPridej,
+    uprav: ukUprav,
     spln: ukSpln,
     smaz: ukSmaz
   };

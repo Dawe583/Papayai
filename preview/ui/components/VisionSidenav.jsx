@@ -79,7 +79,14 @@ function Navigation({ active, onNavigate, mobile = false }) {
       component="nav"
       aria-label="Main navigation"
       className="papayai-sidenav"
-      sx={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}
+      sx={theme => ({
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+        "--vision-text-on-dark": theme.palette.text.onDark,
+        "--vision-text-strong": theme.palette.white.main
+      })}
     >
       <VuiBox display="flex" alignItems="center" px={3} pt={3.5} pb={2.5} sx={{ flexShrink: 0 }}>
         <VuiBox

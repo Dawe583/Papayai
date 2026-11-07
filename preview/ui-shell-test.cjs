@@ -504,7 +504,9 @@ ${build.stderr}`);
   const signedInErrors = [];
   signedInPage.on("pageerror", error => signedInErrors.push(error.message));
   await signedInPage.setContent(fixtureHtml);
-  await signedInPage.locator('[data-ui="vision-ready"]').waitFor();
+  await signedInPage.locator('[data-ui="vision-ready"]').waitFor().catch(error => {
+    throw new Error(`${error.message}; browser errors: ${signedInErrors.join(" | ")}`);
+  });
   await signedInPage.waitForFunction(() => window.PapayaiRuntime?.cti().pripraveno && window.PapayaiRuntime.cti().ucet.prihlasen);
   const signedInHome = signedInPage.getByRole("region", { name: "Home overview" });
   assert.equal(await signedInHome.getByText("Signed in as fixture@example.test").isVisible(), true);
@@ -1171,6 +1173,14 @@ ${build.stderr}`);
     "Settings must render its workspace, not the unavailable placeholder");
   const settingsWorkspace = signedInPage.getByRole("region", { name: "Settings workspace" });
   assert.equal(await settingsWorkspace.isVisible(), true);
+  const settingsSurface = settingsWorkspace.getByRole("region", { name: "Money and burn" });
+  const settingsSurfaceStyle = await settingsSurface.evaluate(element => ({
+    radius: getComputedStyle(element).borderRadius,
+    shadow: getComputedStyle(element).boxShadow,
+    image: getComputedStyle(element).backgroundImage,
+  }));
+  assert.equal(settingsSurfaceStyle.radius, "20px", "Settings uses the pinned Vision Card radius");
+  assert.notEqual(settingsSurfaceStyle.shadow, "none", "Settings uses the Vision Card shadow in day mode");
   assert.equal(await signedInPage.getByText("This screen is unavailable in the Vision UI build.").count(), 0);
   /* Peníze a odtok čte model z dat: zůstatek je v testovací databázi
      nula, takže obrazovka musí říct "No balance, no runway", ne nulu
@@ -1194,6 +1204,9 @@ ${build.stderr}`);
   await settingsWorkspace.getByRole("radio", { name: "Night", exact: true }).click();
   await signedInPage.waitForFunction(() => window.Etalon.data.db.nastaveni.skin === "skin-noc");
   assert.equal(await signedInPage.evaluate(() => window.PapayaiRuntime.cti().nastaveni.settings.appearance.skin), "skin-noc");
+  await signedInPage.waitForFunction(() => getComputedStyle(document.querySelector('[aria-labelledby="settings-money-title"]')).backgroundImage.includes("127.09deg"));
+  const nightSettingsSurface = await settingsSurface.evaluate(element => getComputedStyle(element).backgroundImage);
+  assert.match(nightSettingsSurface, /127\.09deg/, `Settings uses the pinned Vision Card gradient at night: ${nightSettingsSurface}`);
   await settingsWorkspace.getByRole("button", { name: "Follow system", exact: true }).click();
   await signedInPage.waitForFunction(() => window.Etalon.data.db.nastaveni.skin === "auto");
 
@@ -1627,6 +1640,63 @@ ${build.stderr}`);
     "Home must use the pinned Vision UI dashboard composition");
   const incomeSection = signedInHome.getByRole("region", { name: "Paid income by month", exact: true });
   const incomeChart = incomeSection.getByRole("img", { name: "Paid income by month chart" });
+  await incomeChart.waitFor();
+  for (const colorScheme of ["light", "dark"]) {
+    await signedInPage.emulateMedia({ colorScheme });
+    await signedInPage.waitForFunction(scheme => {
+      const expected = scheme === "light" ? "rgb(244, 246, 251)" : "rgb(3, 12, 29)";
+      return getComputedStyle(document.documentElement).backgroundColor === expected;
+    }, colorScheme, { timeout: 1000 });
+    const sectionTitle = await incomeSection.getByRole("heading", { name: "Paid income by month", exact: true })
+      .evaluate(element => getComputedStyle(element).color);
+    const queueTitle = await signedInHome.getByRole("region", { name: "Work queue", exact: true }).getByRole("heading", { name: "Work queue", exact: true })
+      .evaluate(element => getComputedStyle(element).color);
+    const expectedText = colorScheme === "light" ? "rgb(31, 41, 55)" : "rgb(255, 255, 255)";
+    await signedInPage.waitForFunction(expected => {
+      const button = document.querySelector('[aria-label="Quick links"] button');
+      return button && getComputedStyle(button).color === expected;
+    }, expectedText, { timeout: 2000 });
+    assert.equal(sectionTitle, expectedText, `Overview section titles must contrast with the ${colorScheme} editorial canvas`);
+    assert.equal(queueTitle, expectedText, `Work queue title must contrast with the ${colorScheme} editorial canvas`);
+    const quickLinkInfo = await signedInHome.getByRole("region", { name: "Quick links", exact: true })
+      .getByRole("button", { name: "Jobs", exact: true }).evaluate(element => ({
+        color: getComputedStyle(element).color,
+        strong: getComputedStyle(element).getPropertyValue("--vision-text-strong").trim(),
+        bodyStrong: getComputedStyle(document.body).getPropertyValue("--vision-text-strong").trim(),
+        className: element.className
+      }));
+    assert.equal(quickLinkInfo.color, expectedText,
+      `Overview outlined actions must contrast with the ${colorScheme} editorial canvas: ${JSON.stringify(quickLinkInfo)}`);
+    const overviewActions = [
+      signedInHome.getByRole("button", { name: "Open cash", exact: true }),
+      signedInHome.getByRole("button", { name: "Open Board", exact: true })
+    ];
+    const expectedActionColor = colorScheme === "light" ? "rgb(67, 24, 255)" : "rgb(143, 197, 255)";
+    for (const action of overviewActions) {
+      assert.equal(await action.evaluate(element => getComputedStyle(element).color), expectedActionColor,
+        `Overview text actions must use a contrasting semantic color in ${colorScheme} mode`);
+    }
+    const calendarButtons = signedInHome.getByRole("group", { name: "Next seven days", exact: true });
+    const todayContrast = await calendarButtons.locator('button[aria-current="date"]').evaluate(element => {
+      const foreground = getComputedStyle(element).color.match(/[0-9.]+/g).slice(0, 3).map(Number);
+      const background = getComputedStyle(element).backgroundColor.match(/[0-9.]+/g).slice(0, 3).map(Number);
+      const luminance = channels => channels
+        .map(channel => channel / 255)
+        .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+      const lighter = Math.max(luminance(foreground), luminance(background));
+      const darker = Math.min(luminance(foreground), luminance(background));
+      return { foreground: getComputedStyle(element).color, background: getComputedStyle(element).backgroundColor, ratio: (lighter + 0.05) / (darker + 0.05) };
+    });
+    assert.ok(todayContrast.ratio >= 4.5,
+      `Today's filled calendar control must meet 4.5:1 in ${colorScheme} mode: ${JSON.stringify(todayContrast)}`);
+    assert.equal(await calendarButtons.locator('button:not([aria-current="date"])').first().evaluate(element => getComputedStyle(element).color),
+      expectedText, `Outlined calendar controls must use the canvas contrast token in ${colorScheme} mode`);
+    const navigationGroupColor = await signedInPage.getByRole("navigation", { name: "Main navigation" }).locator("h2").first()
+      .evaluate(element => getComputedStyle(element).color);
+    assert.equal(navigationGroupColor, "rgb(255, 255, 255)", `Navigation group titles remain white on the ${colorScheme} sidenav`);
+  }
+  await signedInPage.emulateMedia({ colorScheme: "dark" });
   await incomeChart.waitFor();
   assert.equal(await incomeChart.locator(".apexcharts-svg").count(), 1,
     "the pinned Dashboard income composition must render its live series as a chart");
@@ -2441,6 +2511,15 @@ ${build.stderr}`);
   assert.equal(await firstRunRoute.getAttribute("data-route-status"), "partial");
   const firstRun = freshPage.getByRole("region", { name: "First run", exact: true });
   assert.equal(await firstRun.isVisible(), true);
+  const welcomePanel = firstRun.getByRole("region", { name: "Welcome to Papayai" });
+  await freshPage.evaluate(() => window.Etalon.data.nastav("skin", "skin-noc"));
+  await freshPage.waitForFunction(() => getComputedStyle(document.querySelector('[aria-label="Welcome to Papayai"]')).backgroundImage.includes("127.09deg"));
+  const welcomePanelStyle = await welcomePanel.evaluate(element => ({
+    image: getComputedStyle(element).backgroundImage,
+    radius: getComputedStyle(element).borderRadius
+  }));
+  assert.match(welcomePanelStyle.image, /127\.09deg/, `First run uses the pinned Vision Card gradient at night: ${JSON.stringify(welcomePanelStyle)}`);
+  assert.equal(welcomePanelStyle.radius, "20px", "First run uses the pinned Vision Card radius");
   assert.equal(await freshPage.getByText("This screen is unavailable in the Vision UI build.").count(), 0);
   assert.equal(await firstRun.getByText("Both numbers can stay empty. Without the balance Runway has nothing to count from, and Settings takes them later.", { exact: true }).count(), 1,
     "first run must say that an empty balance is an answer, not an error");

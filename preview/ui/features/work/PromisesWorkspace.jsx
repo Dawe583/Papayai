@@ -17,6 +17,7 @@ import {
   Select
 } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
+import VisionCard from "../../components/VisionCard";
 import VuiButton from "../../vendor/vision-ui/src/components/VuiButton";
 import VuiInput from "../../vendor/vision-ui/src/components/VuiInput";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
@@ -26,12 +27,10 @@ const TOUCH_TARGET = { minWidth: 44, minHeight: 44 };
 
 function Surface({ children, label, title, titleId }) {
   return (
-    <VuiBox
+    <VisionCard
       component="section"
       role="region"
       aria-label={label}
-      variant="gradient"
-      bgColor="dark"
       borderRadius="xl"
       shadow="xxl"
       p={{ xs: 2, sm: 3 }}
@@ -41,7 +40,7 @@ function Surface({ children, label, title, titleId }) {
         {title}
       </VuiTypography>
       {children}
-    </VuiBox>
+    </VisionCard>
   );
 }
 
@@ -52,9 +51,7 @@ function MetricGrid({ items }) {
     <Grid container spacing={1.5}>
       {items.map(item => (
         <Grid item key={item.label} xs={6} sm={3}>
-          <VuiBox
-            variant="gradient"
-            bgColor="dark"
+          <VisionCard
             borderRadius="md"
             p={2}
             minHeight={88}
@@ -66,7 +63,7 @@ function MetricGrid({ items }) {
             <VuiTypography variant="h5" color="white" fontWeight="bold">
               {item.valueText}
             </VuiTypography>
-          </VuiBox>
+          </VisionCard>
         </Grid>
       ))}
     </Grid>

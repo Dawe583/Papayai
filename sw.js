@@ -1,4 +1,4 @@
-/* Etalon, obsluha offline provozu.
+/* Papayai, obsluha offline provozu.
 
    Stránka je na síti první, aby se nová verze objevila hned po nasazení.
    Když síť není, sáhne se do keše, takže appka funguje i v metru.
@@ -11,7 +11,7 @@
    výstup stejně jako index.html. Ruční krok, na který se zapomíná,
    není pojistka: změna appky musí změnit i obsluhu, aby install znovu
    předkešoval aktuální stránku a activate odstranil starou keš. */
-const KES = 'etalon-5d278ee2853c';
+const KES = 'papayai-2245dac723a0';
 
 /* Předkešuje se appka, manifest a VŠECH PĚT ikon, které manifest
    deklaruje. Do 27. srpna 2026 tu byly jenom tři a chyběly
@@ -41,13 +41,18 @@ const ZAKLAD = [
 const ZVENKU = ['/tym.json', '/seo.json', '/seo-public.json'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(KES).then((k) => k.addAll(ZAKLAD)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(KES).then((k) => k.addAll(ZAKLAD)));
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data !== 'SKIP_WAITING') return;
+  e.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((jmena) => Promise.all(jmena.filter((j) => j.startsWith('etalon-') && j !== KES).map((j) => caches.delete(j))))
+      .then((jmena) => Promise.all(jmena.filter((j) => (j.startsWith('papayai-') || j.startsWith('etalon-')) && j !== KES).map((j) => caches.delete(j))))
       .then(() => self.clients.claim())
   );
 });

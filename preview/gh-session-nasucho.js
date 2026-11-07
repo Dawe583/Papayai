@@ -6,11 +6,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const FAKE_VALUE = 'synthetic-gh-token-not-live';
-function response(data) { return new Response(JSON.stringify(data), { status: 200 }); }
+function response(data, status = 200) { return new Response(JSON.stringify(data), { status }); }
 function session(id) { return { access_token: 'access-' + id, refresh_token: 'refresh-' + id,
   expires_in: 3600, user: { id, email: id + '@example.invalid' } }; }
-function environment(vault) {
+function environment(vault, options = {}) {
   const storage = new Map(), listeners = new Map(), calls = [], pending = [], logs = [];
+  const githubStatuses = { ...(options.githubStatuses || {}) };
   if (vault) storage.set('etalon-gh', JSON.stringify(vault));
   let hold = '';
   const ctx = { window: { Etalon: {}, addEventListener(name, fn) {
@@ -24,9 +25,9 @@ function environment(vault) {
       const url = new URL(raw); calls.push({ url, options });
       if (url.hostname === 'api.github.com') {
         if (hold === url.pathname) { hold = ''; return new Promise(resolve => pending.push(resolve)); }
-        if (url.pathname === '/user') return response({ login: 'synthetic-gh-user' });
-        if (url.pathname === '/graphql') return response({ errors: [{ message: 'synthetic unavailable' }] });
-        if (url.pathname === '/user/repos') return response([]);
+        if (url.pathname === '/user') return response({ login: 'synthetic-gh-user' }, githubStatuses[url.pathname] || 200);
+        if (url.pathname === '/graphql') return response({ errors: [{ message: 'synthetic unavailable' }] }, githubStatuses[url.pathname] || 200);
+        if (url.pathname === '/user/repos') return response([], githubStatuses[url.pathname] || 200);
         throw new Error('Unexpected synthetic GitHub route');
       }
       if (url.pathname.endsWith('/token')) {
@@ -42,9 +43,11 @@ function environment(vault) {
   for (const file of ['esc.js','data.js','gh.js','ucet.js']) vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),ctx);
   const E = ctx.window.Etalon;
   // Mirrors the root app hookup, after ucet exists and before reload listener.
-  if (E.gh.pripojRelaci) E.gh.pripojRelaci();
-  return { ctx, G:E.gh, U:E.ucet, D:E.data, storage, calls, pending, logs,
+  if (options.localOnly) E.gh.pripojPouzeMisto();
+  else if (E.gh.pripojRelaci) E.gh.pripojRelaci();
+  return { ctx, G:E.gh, U:E.ucet, D:E.data, storage, localStorage:ctx.localStorage, calls, pending, logs,
     hold(p) { hold = p; },
+    setGithubStatus(pathname, status) { githubStatuses[pathname] = status; },
     emit() { (listeners.get('storage') || []).forEach(fn => fn({ key:'etalon-ucet' })); },
     async sign(id) { await E.ucet.prihlas(id+'@example.invalid','synthetic-password'); }
   };
@@ -199,4 +202,97 @@ test('actual app binds GitHub identity cleanup before its reload observer', () =
     { window, document: { body: { replaceChildren() {} } }, location: { reload() {} } });
   assert.deepEqual(order, ['github', 'reload']);
   assert.equal(observers.length, 1);
+});
+
+const tokenRpcCalls = e => e.calls.filter(call => /gh_token_(precti|uloz|smaz)/.test(call.url.pathname));
+
+test('local-only GitHub startup, verify, import, and disconnect never sync credentials', async () => {
+  const e = environment(undefined, { localOnly: true });
+  await e.sign('a');
+  const { vytvorGitHubRuntime } = await import('./ui/github-runtime.mjs');
+  const github = vytvorGitHubRuntime(e.ctx.window.Etalon, { storage: e.localStorage });
+  assert.equal(tokenRpcCalls(e).length, 0);
+
+  const connected = await github.connect(FAKE_VALUE);
+  assert.equal(connected.status, 'connected');
+  assert.equal(github.cti().connection.accountLabel, 'synthetic-gh-user');
+  assert.equal(e.storage.has('etalon-gh'), false);
+  assert.equal(e.storage.get('papayai-vision-gh-token').includes(FAKE_VALUE), true);
+  assert.equal(tokenRpcCalls(e).length, 0);
+
+  const imported = await github.import();
+  assert.equal(imported.status, 'success');
+  assert.equal(Boolean(e.D.db.github), true);
+  assert.equal(e.D.export().includes(FAKE_VALUE), false);
+  assert.equal(JSON.stringify(e.logs).includes(FAKE_VALUE), false);
+  const gitRequests = ghCalls(e);
+  assert.equal(gitRequests.some(call => call.url.pathname === '/user' && call.options.method === 'GET'), true);
+  assert.equal(gitRequests.some(call => call.url.pathname === '/graphql' && call.options.method === 'POST' &&
+    JSON.parse(call.options.body).query.startsWith('query')), true);
+  assert.equal(gitRequests.every(call => call.options.method !== 'POST' ||
+    (call.url.pathname === '/graphql' && JSON.parse(call.options.body).query.startsWith('query'))), true);
+
+  assert.equal(github.disconnect().status, 'confirmation-required');
+  assert.equal(e.storage.has('papayai-vision-gh-token'), true);
+  const disconnected = github.disconnect(true);
+  assert.equal(disconnected.status, 'disconnected');
+  assert.equal(disconnected.snapshotRetained, true);
+  assert.equal(e.storage.has('papayai-vision-gh-token'), false);
+  assert.equal(Boolean(e.D.db.github), true);
+  assert.equal(tokenRpcCalls(e).length, 0);
+});
+
+test('GitHub verification and import surface safe 401/403 errors without saving a failed credential', async () => {
+  const verify = environment(undefined, { localOnly: true, githubStatuses: { '/user': 401 } });
+  await verify.sign('a');
+  const { vytvorGitHubRuntime } = await import('./ui/github-runtime.mjs');
+  const first = vytvorGitHubRuntime(verify.ctx.window.Etalon, { storage: verify.localStorage });
+  const rejected = await first.connect(FAKE_VALUE);
+  assert.equal(rejected.status, 'error');
+  assert.match(rejected.error, /Token neplatí/i);
+  assert.equal(rejected.error.includes(FAKE_VALUE), false);
+  assert.equal(verify.storage.has('papayai-vision-gh-token'), false);
+  assert.equal(tokenRpcCalls(verify).length, 0);
+
+  const importing = environment(undefined, { localOnly: true });
+  await importing.sign('a');
+  const second = vytvorGitHubRuntime(importing.ctx.window.Etalon, { storage: importing.localStorage });
+  assert.equal((await second.connect(FAKE_VALUE)).status, 'connected');
+  importing.setGithubStatus('/user/repos', 403);
+  const denied = await second.import();
+  assert.equal(denied.status, 'error');
+  assert.match(denied.error, /GitHub dotaz odmítl/i);
+  assert.equal(denied.error.includes(FAKE_VALUE), false);
+  assert.equal(Boolean(importing.D.db.github), false);
+  assert.equal(tokenRpcCalls(importing).length, 0);
+});
+
+test('local GitHub credentials stay owner-bound when the Papayai identity changes', async () => {
+  const e = environment(undefined, { localOnly: true });
+  await e.sign('a');
+  const { vytvorGitHubRuntime } = await import('./ui/github-runtime.mjs');
+  const github = vytvorGitHubRuntime(e.ctx.window.Etalon, { storage: e.localStorage });
+  assert.equal((await github.connect(FAKE_VALUE)).status, 'connected');
+  await e.sign('b');
+  assert.equal(github.reconcileAccount(), true);
+  assert.equal(e.storage.has('papayai-vision-gh-token'), false);
+  assert.equal(github.cti().connection.state, 'not-connected');
+  assert.equal(tokenRpcCalls(e).length, 0);
+});
+
+test('GitHub runtime stays safe when the browser blocks localStorage access', async () => {
+  const e = environment(undefined, { localOnly: true });
+  await e.sign('a');
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('blocked'); } });
+  try {
+    const { vytvorGitHubRuntime } = await import('./ui/github-runtime.mjs');
+    const github = vytvorGitHubRuntime(e.ctx.window.Etalon);
+    assert.equal(github.cti().connection.state, 'unavailable');
+    assert.equal((await github.connect(FAKE_VALUE)).status, 'unavailable');
+    assert.equal(ghCalls(e).length, 0);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  }
 });

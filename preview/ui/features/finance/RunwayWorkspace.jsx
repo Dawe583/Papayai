@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
-import { Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Stack, TextField } from "@mui/material";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Stack, TextField } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
+import VisionCard from "../../components/VisionCard";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
 import ReactApexChart from "react-apexcharts";
 import ScenariosWorkspace from "./ScenariosWorkspace";
 import { visionColors } from "../../theme.js";
 function Panel({ title, children }) {
   return (
-    <VuiBox component="section" aria-label={title} variant="gradient" bgColor="dark" borderRadius="xl" shadow="xxl" p={{ xs: 2, sm: 3 }} minWidth={0}>
+    <VisionCard component="section" aria-label={title} borderRadius="xl" shadow="xxl" p={{ xs: 2, sm: 3 }} minWidth={0}>
       <VuiTypography component="h2" variant="button" color="white" fontWeight="bold" display="block" mb={2}>{title}</VuiTypography>
       {children}
-    </VuiBox>
+    </VisionCard>
   );
 }
 
@@ -27,7 +28,7 @@ function RunwayFigures({ model }) {
       <Grid container spacing={3}>
         {rows.map(row => (
           <Grid item xs={12} md={6} xl={3} key={row.label}>
-            <Card component="article" aria-label={`${row.label}: ${row.value}`} data-runway-figure={row.label} sx={{ padding: "17px", height: "100%", background: visionColors.card }}>
+            <VisionCard component="article" aria-label={`${row.label}: ${row.value}`} data-runway-figure={row.label} borderRadius="xl" shadow="xxl" sx={{ padding: "17px", height: "100%" }}>
               <VuiBox>
                 <Grid container alignItems="center">
                   <Grid item xs={8}>
@@ -60,7 +61,7 @@ function RunwayFigures({ model }) {
                   </Grid>
                 </Grid>
               </VuiBox>
-            </Card>
+            </VisionCard>
           </Grid>
         ))}
       </Grid>
@@ -221,7 +222,8 @@ function BalanceForm({ model, actions }) {
             backgroundImage: "none",
             border: "1px solid rgba(255,255,255,0.12)",
             color: visionColors.white,
-            "--vision-text-on-dark": visionColors.textOnDark
+            "--vision-text-on-dark": visionColors.textOnDark,
+            "--vision-text-strong": visionColors.white
           }
         }}
       >
@@ -248,7 +250,7 @@ export default function RunwayWorkspace({ model, scenarioModel, actions }) {
     <VuiBox component="section" aria-label="Runway projection">
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          <VuiBox component="section" aria-label="Runway outlook" variant="gradient" bgColor="dark" borderRadius="xl" shadow="xxl" p={{ xs: 2, sm: 3 }}>
+          <VisionCard component="section" aria-label="Runway outlook" borderRadius="xl" shadow="xxl" p={{ xs: 2, sm: 3 }}>
             <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} gap={2}>
               <VuiBox>
                 <VuiTypography variant="caption" color="text" display="block" mb={0.5}>Projected account runway</VuiTypography>
@@ -264,7 +266,7 @@ export default function RunwayWorkspace({ model, scenarioModel, actions }) {
               </VuiTypography>
             )}
             {!model.hasBalance && <VuiTypography role="status" variant="body2" color="warning" mt={2}>The account balance is not recorded. Income and outflow are known; account balances and runway are not.</VuiTypography>}
-          </VuiBox>
+          </VisionCard>
         </Grid>
         <Grid item xs={12}>
           <RunwayFigures model={model} />

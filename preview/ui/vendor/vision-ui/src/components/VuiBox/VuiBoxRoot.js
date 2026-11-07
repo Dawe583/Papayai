@@ -119,6 +119,7 @@ export default styled(Box)(({ theme, ownerState }) => {
     borderRadius: borderRadiusValue,
     boxShadow: boxShadowValue,
     "--vision-text-on-dark": bgColor === "dark" ? palette.text.onDark || palette.text.main : undefined,
+    "--vision-text-strong": bgColor === "dark" ? palette.white.main : undefined,
     "--vision-primary-on-dark": bgColor === "dark" ? palette.primary.onDark || palette.primary.main : undefined,
   };
 });

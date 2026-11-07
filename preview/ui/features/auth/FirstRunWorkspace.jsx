@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Button, Grid, TextField } from "@mui/material";
 import VuiBox from "../../vendor/vision-ui/src/components/VuiBox";
+import VisionCard from "../../components/VisionCard";
 import VuiTypography from "../../vendor/vision-ui/src/components/VuiTypography";
 import { visionColors } from "../../theme.js";
 
@@ -69,11 +70,9 @@ function Hint({ keys, title, detail }) {
 
 function Panel({ title, children }) {
   return (
-    <VuiBox
+    <VisionCard
       component="section"
       aria-label={title}
-      variant="gradient"
-      bgColor="dark"
       borderRadius="xl"
       shadow="xxl"
       p={{ xs: 2, sm: 3 }}
@@ -84,7 +83,7 @@ function Panel({ title, children }) {
         {title}
       </VuiTypography>
       {children}
-    </VuiBox>
+    </VisionCard>
   );
 }
 

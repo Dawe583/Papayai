@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, TextField } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import VuiBox from "../vendor/vision-ui/src/components/VuiBox";
 import VuiTypography from "../vendor/vision-ui/src/components/VuiTypography";
 import JobsWorkspace from "../features/work/JobsWorkspace";
@@ -27,17 +28,18 @@ import FirstRunWorkspace from "../features/auth/FirstRunWorkspace";
 import { resolveRoute, routeTarget } from "../route-registry.mjs";
 import { visionColors } from "../theme.js";
 import MiniStatisticsCard from "./MiniStatisticsCard";
+import VisionCard from "./VisionCard";
 import { IoIosRocket } from "react-icons/io";
 import { IoBuild, IoDocumentText, IoWallet } from "react-icons/io5";
 import VisionIncomeChart from "./VisionIncomeChart";
 
+const quickLinkActionSx = { minHeight: 44 };
+
 function Panel({ title, children, minHeight = 220 }) {
   return (
-    <VuiBox
+    <VisionCard
       component="section"
       aria-label={title}
-      variant="gradient"
-      bgColor="dark"
       borderRadius="xl"
       shadow="xxl"
       p={3}
@@ -49,7 +51,7 @@ function Panel({ title, children, minHeight = 220 }) {
         {title}
       </VuiTypography>
       {children}
-    </VuiBox>
+    </VisionCard>
   );
 }
 function OverviewSection({ title, children }) {
@@ -254,6 +256,12 @@ function WorkQueue({ overview, onNavigate }) {
 }
 
 function Overview({ overview, board, onNavigate }) {
+  const theme = useTheme();
+  const quickLinkActionStyle = { color: theme.palette.text.focus, borderColor: theme.palette.text.focus };
+  const overviewTextActionStyle = {
+    color: theme.palette.mode === "light" ? theme.palette.primary.main : visionColors.brandOnDark
+  };
+  const todayStyle = { color: theme.palette.white.main, backgroundColor: theme.palette.info.dark };
   const navigate = route => onNavigate?.(routeTarget(route));
   const connectionActionLabel = resolveRoute("pripojeni").status === "unavailable"
     ? "GitHub connections (Unavailable)"
@@ -307,7 +315,7 @@ function Overview({ overview, board, onNavigate }) {
             </VuiTypography>
             <VisionIncomeChart rows={overview.income} />
             <AmountRows rows={overview.income} valueKey="amount" valueTextKey="amountText" emptyText="No paid invoices in these months." hideZero />
-            <Button type="button" variant="text" onClick={() => navigate("kasa")} sx={{ minHeight: 44, mt: 1 }}>
+            <Button type="button" variant="text" onClick={() => navigate("kasa")} sx={{ minHeight: 44, mt: 1 }} style={overviewTextActionStyle}>
               Open cash
             </Button>
           </OverviewSection>
@@ -328,6 +336,7 @@ function Overview({ overview, board, onNavigate }) {
                   aria-current={day.today ? "date" : undefined}
                   onClick={() => onNavigate?.("Calendar")}
                   sx={{ minWidth: 0, minHeight: 64, px: 0.5, display: "flex", flexDirection: "column", lineHeight: 1.25 }}
+                  style={day.today ? todayStyle : quickLinkActionStyle}
                 >
                   <span>{day.weekday}</span>
                   <strong>{day.dayOfMonth}</strong>
@@ -344,7 +353,7 @@ function Overview({ overview, board, onNavigate }) {
               ? <ContributionGrid contribution={overview.contributions} />
               : <>
                   <VuiTypography variant="body2" color="text">No personal GitHub snapshot is available yet.</VuiTypography>
-                  <Button type="button" variant="text" onClick={() => navigate("pripojeni")} sx={{ minHeight: 44, mt: 1 }}>
+                  <Button type="button" variant="text" onClick={() => navigate("pripojeni")} sx={{ minHeight: 44, mt: 1 }} style={overviewTextActionStyle}>
                     {connectionActionLabel}
                   </Button>
                 </>}
@@ -382,16 +391,16 @@ function Overview({ overview, board, onNavigate }) {
                   <VuiTypography variant="caption" color="text" display="block">{board.metrics.urgentCount} urgent · {board.metrics.unassignedCount} unassigned</VuiTypography>
                 </>
               : <VuiTypography role="status" variant="body2" color="text">{board?.message || "Your personal work summary is unavailable."}</VuiTypography>}
-            <Button type="button" variant="text" onClick={() => navigate("board")} sx={{ minHeight: 44, mt: 1 }}>Open Board</Button>
+            <Button type="button" variant="text" onClick={() => navigate("board")} sx={{ minHeight: 44, mt: 1 }} style={overviewTextActionStyle}>Open Board</Button>
           </OverviewSection>
         </Grid>
         <Grid item xs={12}>
           <OverviewSection title="Quick links">
             <VuiBox display="flex" flexWrap="wrap" gap={1}>
-              <Button type="button" variant="outlined" onClick={() => navigate("zakazky")} sx={{ minHeight: 44 }}>Jobs</Button>
-              <Button type="button" variant="outlined" onClick={() => navigate("klienti")} sx={{ minHeight: 44 }}>Clients</Button>
-              <Button type="button" variant="outlined" onClick={() => navigate("nabidky")} sx={{ minHeight: 44 }}>Proposals</Button>
-              <Button type="button" variant="outlined" onClick={() => navigate("vyhled")} sx={{ minHeight: 44 }}>Runway</Button>
+              <Button type="button" variant="outlined" onClick={() => navigate("zakazky")} sx={quickLinkActionSx} style={quickLinkActionStyle}>Jobs</Button>
+              <Button type="button" variant="outlined" onClick={() => navigate("klienti")} sx={quickLinkActionSx} style={quickLinkActionStyle}>Clients</Button>
+              <Button type="button" variant="outlined" onClick={() => navigate("nabidky")} sx={quickLinkActionSx} style={quickLinkActionStyle}>Proposals</Button>
+              <Button type="button" variant="outlined" onClick={() => navigate("vyhled")} sx={quickLinkActionSx} style={quickLinkActionStyle}>Runway</Button>
             </VuiBox>
           </OverviewSection>
         </Grid>

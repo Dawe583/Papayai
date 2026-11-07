@@ -105,6 +105,7 @@ window.Etalon = window.Etalon || {};
   var KLIC_GH = 'etalon-gh';
   var VERZE_GH = 2;
   var navazanaRelace = null;
+  var serverovyTrezor = true;
 
   function vlastnik() {
     var u = window.Etalon.ucet;
@@ -215,6 +216,7 @@ window.Etalon = window.Etalon || {};
   // i tady: lhůta, aby mrtvá síť nechala viset spojení navěcky, a
   // žádný redirect.
   function rpc(jmeno, telo) {
+    if (!serverovyTrezor) return Promise.resolve({ stav: 0, nepodepsano: true, telo: null });
     var p = podpis();
     if (!p) return Promise.resolve({ stav: 0, nepodepsano: true, telo: null });
     var rizeni = (typeof AbortController === 'function') ? new AbortController() : null;
@@ -294,6 +296,7 @@ window.Etalon = window.Etalon || {};
   }
 
   function serverPrecti() {
+    if (!serverovyTrezor) return Promise.resolve(null);
     return rpc('gh_token_precti', {}).then(function (o) {
       if (!o || !o.ok) { oznamChybu(o); return null; }
       lastSyncStav = 'precteno';
@@ -302,6 +305,7 @@ window.Etalon = window.Etalon || {};
   }
 
   function serverUloz(tok) {
+    if (!serverovyTrezor) return Promise.resolve(false);
     return rpc('gh_token_uloz', { token: String(tok) }).then(function (o) {
       if (!o || !o.ok) { oznamChybu(o); return false; }
       lastSyncStav = 'ulozeno';
@@ -310,6 +314,7 @@ window.Etalon = window.Etalon || {};
   }
 
   function serverSmaz() {
+    if (!serverovyTrezor) return Promise.resolve(false);
     return rpc('gh_token_smaz', {}).then(function (o) {
       if (!o || !o.ok) { oznamChybu(o); return false; }
       return true;
@@ -359,6 +364,7 @@ window.Etalon = window.Etalon || {};
       ruční uložení, tedy přes vlastníka z relace, a při změně
       účtu v mezeře se na ničem nepodílá (platiRelace). */
   function doplnZServeru() {
+    if (!serverovyTrezor) return Promise.resolve(false);
     var relace = zachytRelaci();
     if (!relace) return Promise.resolve(false);
     return serverPrecti().then(function (z) {
@@ -385,7 +391,7 @@ window.Etalon = window.Etalon || {};
 
   // gh.js loads before ucet.js. App calls this after auth initialization,
   // before its identity-change reload listener. Public methods also bind lazily.
-  function pripojRelaci() {
+  function navazRelaci() {
     var u = window.Etalon.ucet;
     if (!u || !u.priRelaci || !u.epoch || navazanaRelace === u) return;
     navazanaRelace = u;
@@ -394,19 +400,22 @@ window.Etalon = window.Etalon || {};
       var stary = predchozi;
       predchozi = vlastnik();
       var x = ctiTrezor();
-      // Another tab may already have written B's vault. Never remove it
-      // while processing an old A event. Failed removal still fails closed.
       if (stary && stary !== predchozi && x && x.owner === stary) {
         try { localStorage.removeItem(KLIC_GH); } catch (e) { /* owner check remains */ }
       }
-      // Teprve po tomhle. Maže-li předchozí vlastník svůj trezor, nesmí
-      // se mezitím ptát serveru jménem B, a B nesmí dostat A. Kdyby
-      // synchronizace stála před tím, padla by ochrana vlastníka kvůli
-      // dotazu, který nemá s trezorem nic společného.
-      napovedaZeServeru();
+      if (serverovyTrezor) napovedaZeServeru();
     });
-    // Start stránky s už přihlášenou relací: netreba čekat na změnu.
+  }
+
+  function pripojRelaci() {
+    serverovyTrezor = true;
+    navazRelaci();
     napovedaZeServeru();
+  }
+
+  function pripojPouzeMisto() {
+    serverovyTrezor = false;
+    navazRelaci();
   }
 
   /** Nápověda z databáze. Přítomnost serverové funkce se zjišťuje
@@ -419,6 +428,7 @@ window.Etalon = window.Etalon || {};
       v u.priRelaci výš musí platit i na mrtvé síti, a trezor se mění
       jen uvnitř doplnZServeru(), která na ni nesahá. */
   function napovedaZeServeru() {
+    if (!serverovyTrezor) return;
     var relace = zachytRelaci();
     if (!relace || relace.uid === zkousenoPro) return;
     zkousenoPro = relace.uid;
@@ -435,9 +445,12 @@ window.Etalon = window.Etalon || {};
   }
 
   function zachytRelaci() {
-    pripojRelaci();
     var u = window.Etalon.ucet;
     if (!u || !u.epoch) return null;
+    if (navazanaRelace !== u) {
+      if (serverovyTrezor) pripojRelaci();
+      else navazRelaci();
+    }
     var epocha = u.epoch(), uid = vlastnik();
     return uid ? { uid: uid, epoch: epocha } : null;
   }
@@ -495,7 +508,8 @@ window.Etalon = window.Etalon || {};
   // mrtvou síť, nesmí dostat chybu. Proto se nečeká ani neodmítná
   // a serverUloz se spustí až po tom, co je token opravdu v trezoru.
   function uloz(id, tok, gh, relace) {
-    if (!id || !tok || !platiRelace(arguments.length > 3 ? relace : zachytRelaci())) return false;
+    if (!serverovyTrezor || !id || !tok ||
+        !platiRelace(arguments.length > 3 ? relace : zachytRelaci())) return false;
     var platna = arguments.length > 3 ? relace : zachytRelaci();
     var x = precti();
     Object.defineProperty(x.kdo, id, { value: {
@@ -517,8 +531,8 @@ window.Etalon = window.Etalon || {};
   }
 
   function smaz(id) {
+    if (!serverovyTrezor) return false;
     var relace = zachytRelaci(), x = ctiTrezor();
-    if (!relace) return false;
     // Výslovné odhlasení od GitHubu na obrazovce Připojení maže i
     // serverovou kopii, protože slibuje, že token mizí. Směna účtu
     // tady NEMAŽE NIC: to je jiný člověk v tomhle prohlížeči a jeho
@@ -1005,7 +1019,8 @@ window.Etalon = window.Etalon || {};
 
   window.Etalon.gh = {
     // session scope contains identity/epoch only, never a credential
-    pripojRelaci: pripojRelaci, zachytRelaci: zachytRelaci, platiRelace: platiRelace,
+    pripojRelaci: pripojRelaci, pripojPouzeMisto: pripojPouzeMisto,
+    zachytRelaci: zachytRelaci, platiRelace: platiRelace,
     // trezor
     token: token, ucet: ucet, pripojen: pripojen, uloz: uloz, smaz: smaz,
     // síť

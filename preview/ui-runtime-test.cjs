@@ -2,6 +2,7 @@
 
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
+const vm = require("node:vm");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -18,12 +19,13 @@ test("runtime exposes Home data from Papayai owners without inventing external v
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   };
   const income = [{ nazev: "October", popisek: "Oct", mesic: new Date(2026, 9, 1), castka: 10000 }];
-  const forecast = [{ nazev: "October", popisek: "Oct", mesic: new Date(2026, 9, 1), zustatek: 10000 }];
+  const forecast = [{ nazev: "October", popisek: "Oct", mesic: new Date(2026, 9, 1), zustatek: 10000, prijem: 10000, jiste: 10000, vazene: 0 }];
   const data = {
     db: { sliby: [{ splneno: false }, { splneno: true }], nabidky: [{ stav: "odeslaná" }, { stav: "přijatá" }] },
     usazeno: () => true,
     penize: () => ({ zaplaceno: 10000, fakturovano: 0, ceka: 0, poSplatnosti: 0, nefakturovano: 0, rezerva: 0, naklady: 0 }),
     vyhled: () => ({ maZustatek: true, runwayTydnu: 5, mesice: forecast }),
+    predpoved: () => forecast.map(month => ({ ...month, prijem: month.jiste, jiste: month.jiste, vazene: month.vazene })),
     zive: () => [{ id: "job" }],
     nezarazene: () => [{ id: "note" }],
     dnesObvolat: () => [{ id: "call" }],
@@ -44,7 +46,8 @@ test("runtime exposes Home data from Papayai owners without inventing external v
     kusy: (count, word) => count + " " + word,
     dnu: value => value + " days",
     DNY: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-    MESICE_1: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    MESICE_1: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    MESICE_3: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
   };
   const Etalon = {
     data,
@@ -69,13 +72,15 @@ test("runtime exposes Home data from Papayai owners without inventing external v
   assert.deepEqual(snapshot.overview.cash.forecast.map(({ label, balanceText }) => [label, balanceText]), [["October 2026", "10000"]]);
   assert.deepEqual(snapshot.overview.cash.runway, { value: "5", label: "weeks of runway" });
   assert.equal(snapshot.overview.cash.hasBalance, true);
+  assert.equal(snapshot.overview.cash.yearlyIncomeTotalText, "10000");
+  assert.deepEqual(snapshot.overview.cash.yearlyIncome.map(({ label, amountText }) => [label, amountText]), [["October 2026", "10000"]]);
+  assert.deepEqual(snapshot.overview.cash.forecastIncome.map(({ label, committedText, weightedText }) => [label, committedText, weightedText]), [["October 2026", "10000", "0"]]);
   assert.equal(snapshot.overview.jobsInProgress, 1);
   assert.equal(snapshot.overview.runway.value, "5");
   assert.equal(snapshot.overview.inbox, 1);
   assert.equal(snapshot.overview.pending, 2);
   assert.equal(snapshot.overview.callsToday, 1);
   assert.equal(snapshot.overview.radarCount, null, "missing external findings must not be presented as zero");
-  assert.equal(snapshot.overview.team, null, "missing team feed must remain unavailable");
   assert.equal(snapshot.overview.agenda.days.length, 7);
   assert.deepEqual(snapshot.overview.agenda.days.slice(0, 7).map(day => day.date), [
     "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16"
@@ -117,8 +122,7 @@ test("runtime exposes Home data from Papayai owners without inventing external v
     zvenku: { nalezy: () => [], tym: () => ({}) }
   }).cti().overview;
   assert.equal(emptyRadar.radarCount, 0, "an available findings API with no last finding must show its known empty count");
-  assert.equal(fed.team.available, true);
-  assert.equal(fed.team.members, 2);
+  assert.equal(Object.hasOwn(fed, "team"), false, "personal Home must not expose a team summary");
   assert.equal(fed.contributions.total, 3);
   assert.equal(fed.contributions.days, 3);
   assert.deepEqual(fed.contributions.thresholds, [1, 2, 4, 8]);
@@ -128,9 +132,29 @@ test("runtime exposes Home data from Papayai owners without inventing external v
   assert.equal(fed.contributions.streak, 2);
   const emptyForecast = vytvorRuntime({
     ...Etalon,
-    data: { ...data, vyhled: () => ({ maZustatek: true, runwayTydnu: 5, mesice: [] }) }
+    data: { ...data, vyhled: () => ({ maZustatek: true, runwayTydnu: 5, mesice: [] }), predpoved: () => [] }
   }).cti().overview;
-  assert.deepEqual(emptyForecast.forecast, [], "an empty forecast series remains distinct from a missing balance");
+  assert.deepEqual(emptyForecast.forecast, [], "an empty balance series remains distinct from a missing balance");
+  assert.deepEqual(emptyForecast.cash.forecastIncome, [], "an available but empty income forecast must remain empty");
+  const allZeroForecast = vytvorRuntime({
+    ...Etalon,
+    data: { ...data, predpoved: () => forecast.map(month => ({ ...month, prijem: 0, jiste: 0, vazene: 0 })) }
+  }).cti().overview;
+  assert.deepEqual(allZeroForecast.cash.forecastIncome, [], "an all-zero forecast retains the legacy empty state");
+  const forecastUnavailable = vytvorRuntime({
+    ...Etalon,
+    data: Object.fromEntries(Object.entries(data).filter(([key]) => key !== "predpoved"))
+  }).cti().overview;
+  assert.equal(forecastUnavailable.cash.forecastIncome, null, "a missing projection owner stays unavailable");
+
+  const unknownBalance = vytvorRuntime({
+    ...Etalon,
+    data: { ...data, vyhled: () => ({ maZustatek: false, runwayTydnu: null, mesice: [] }), predpoved: () => forecast.map(month => ({ nazev: month.nazev, mesic: month.mesic, jiste: month.jiste, vazene: month.vazene, castka: month.prijem })) }
+  }).cti().overview;
+  assert.equal(unknownBalance.cash.hasBalance, false);
+  assert.equal(unknownBalance.cash.forecast.length, 0, "unknown balance must not create a synthetic balance series");
+  assert.deepEqual(unknownBalance.cash.forecastIncome.map(({ committed, weighted }) => [committed, weighted]), [[10000, 0]],
+    "known income projections remain visible when account balance is unknown");
 });
 
 test("runtime exposes Jobs rows and paid archive through existing data owners", async () => {
@@ -268,6 +292,20 @@ function createJobsControlFixture(signedIn = true) {
   const data = {
     db: { zakazky: [job], klienti: [], sliby: [], nabidky: [] },
     usazeno: () => true,
+    penize: () => ({ zaplaceno: 0, fakturovano: 0, ceka: 0, poSplatnosti: 0, nefakturovano: 0, rezerva: 0, naklady: 0 }),
+    vyhled: () => ({ maZustatek: false, runwayTydnu: null, mesice: [] }),
+    rok: () => [],
+    predpoved: () => [],
+    dnes: () => new Date(2026, 9, 12),
+    MESICE_1: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    MESICE_3: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    den: d => String(d.getDate()),
+    datum: d => String(d),
+    datumKratce: d => String(d),
+    kusy: (n, unit) => `${n} ${unit}`,
+    dnu: n => `${n} days`,
+    DNY: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    udalostiVse: () => [],
     zive: () => [job],
     vPeci: () => [],
     archiv: () => [],
@@ -972,14 +1010,23 @@ test("runtime projects Promises and Capture separately and guards their canonica
   ];
   let ownerFilter = "ja";
   let writes = 0;
+  const microphoneCalls = [];
   const captureCalls = [];
+  const dataListeners = new Set();
   const data = {
     db: {
+      nastaveni: { mikrofon: false },
       sliby: promises, zakazky: jobs, klienti: clients, aktivity: [], nabidky: [], ukoly: [], platby: [],
       zapisy: [
-        { id: "capture-old", text: "Old line", prepis: "Older full note", zdroj: "psaní", cas: new Date(2026, 9, 9, 12).getTime() },
-        { id: "capture-new", text: "New line", prepis: "New full note", zdroj: "hlas", cas: new Date(2026, 9, 10, 10).getTime() }
+        { id: "capture-old", text: "Old line", prepis: "Older full note", zdroj: "psaní", cas: new Date(2026, 9, 9, 12).getTime(), kdo: "owner-1" },
+        { id: "capture-unassigned", text: "No owner", prepis: "Unassigned full note", zdroj: "psaní", cas: new Date(2026, 9, 8, 12).getTime() },
+        { id: "capture-new", text: "New line", prepis: "New full note", zdroj: "hlas", cas: new Date(2026, 9, 10, 10).getTime(), kdo: "owner-1" },
+        { id: "capture-private", text: "Private line", prepis: "Private capture from another owner", zdroj: "hlas", cas: new Date(2026, 9, 10, 11).getTime(), kdo: "owner-2" }
       ]
+    },
+    pri: callback => {
+      dataListeners.add(callback);
+      return () => dataListeners.delete(callback);
     },
     usazeno: () => true,
     filtr: () => ownerFilter,
@@ -1016,6 +1063,12 @@ test("runtime projects Promises and Capture separately and guards their canonica
       row.kdo = ownerId;
       return row;
     },
+    nastav: (key, value) => {
+      if (key !== "mikrofon" || typeof value !== "boolean") return;
+      microphoneCalls.push([key, value]);
+      data.db.nastaveni[key] = value;
+      for (const listener of dataListeners) listener();
+    },
     zmen: change => { writes++; return change(data.db); },
     novyZapis: (text, source) => {
       captureCalls.push([text, source]);
@@ -1025,7 +1078,11 @@ test("runtime projects Promises and Capture separately and guards their canonica
   };
   const Etalon = {
     data,
-    ucet: { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) },
+    ucet: {
+      mam: () => true,
+      kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }),
+      priRelaci: () => () => {}
+    },
     sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) },
     denik: {
       dnes: () => ({
@@ -1037,11 +1094,24 @@ test("runtime projects Promises and Capture separately and guards their canonica
   };
   const runtime = vytvorRuntime(Etalon);
   const capture = runtime.cti().capture;
+  const unsubscribe = runtime.odber(() => {});
   assert.ok(capture, "Capture data must be in the runtime snapshot");
+  assert.equal(capture.microphoneEnabled, false, "voice capture must be opt-in by default");
+  assert.equal(runtime.nastavMikrofon("enabled"), false, "preference updates must reject non-boolean values");
+  assert.deepEqual(microphoneCalls, [], "invalid preference updates must not reach the data owner");
+  assert.equal(runtime.nastavMikrofon(true), true, "the runtime must use the canonical device setting owner");
+  assert.equal(runtime.cti().capture.microphoneEnabled, true, "the new snapshot must expose the setting immediately");
+  assert.deepEqual(microphoneCalls, [["mikrofon", true]]);
+  assert.equal(runtime.nastavMikrofon(false), true);
+  assert.equal(runtime.cti().capture.microphoneEnabled, false);
+  unsubscribe();
+
   assert.deepEqual(capture.recentNotes.map(note => [note.id, note.text, note.capturedLabel]), [
     ["capture-new", "New full note", "short 2026-10-10"],
-    ["capture-old", "Older full note", "short 2026-10-09"]
-  ], "recent captures must use the full note text and newest-first timestamps");
+    ["capture-old", "Older full note", "short 2026-10-09"],
+    ["capture-unassigned", "Unassigned full note", "short 2026-10-08"]
+  ], "recent Capture notes must include this owner and unassigned notes but exclude other owners");
+  assert.equal(capture.recentNotes.some(note => note.id === "capture-private"), false);
   const own = runtime.cti().promises;
   assert.ok(own, "Promise data must be in the runtime snapshot");
   assert.equal(own.ownerFilter, "mine");
@@ -1049,6 +1119,7 @@ test("runtime projects Promises and Capture separately and guards their canonica
   assert.deepEqual(own.dateOptions.map(option => option.value), [date(0), date(1), date(3), date(7)]);
   assert.deepEqual(own.rows.map(row => row.id), ["promise-no-date", "promise-overdue", "promise-today", "promise-later", "promise-done"]);
   assert.equal(own.rows[0].dueLabel, "No deadline");
+  assert.equal(own.rows.find(row => row.id === "promise-overdue").dueDate, date(-2));
   assert.equal(own.rows.find(row => row.id === "promise-overdue").dueTone, "danger");
   assert.equal(own.rows.find(row => row.id === "promise-today").dueTone, "attention");
   assert.equal(own.rows.find(row => row.id === "promise-no-date").ownerLabel, "Nobody");
@@ -1069,21 +1140,28 @@ test("runtime projects Promises and Capture separately and guards their canonica
   assert.equal(promises.find(row => row.id === "promise-today").splneno, true);
   assert.equal(runtime.assignPromiseOwner("promise-today", "owner-2"), true);
   assert.equal(promises.find(row => row.id === "promise-today").kdo, "owner-2");
+  assert.equal(runtime.nastavTerminSlibu("promise-overdue", "2026-10-31"), true);
+  assert.equal(promises.find(row => row.id === "promise-overdue").termin, "2026-10-31");
+  assert.equal(runtime.ctiPromises().rows.find(row => row.id === "promise-overdue").dueDate, "2026-10-31");
+  assert.equal(runtime.nastavTerminSlibu("promise-done", date(3)), false, "completed promises cannot be rescheduled");
+  assert.equal(runtime.nastavTerminSlibu("promise-overdue", "2026-02-31"), false, "calendar-invalid dates must be rejected");
+  assert.equal(writes, 1);
   assert.equal(runtime.assignPromiseOwner("promise-today", "missing-owner"), false);
   assert.equal(runtime.vytvorSlib({ text: "  First line  \nsecond line", dueDate: date(1), clientId: "client-1" }).startsWith("s"), true);
   const created = promises.find(row => row.id !== "promise-today" && row.text === "First line");
   assert.equal(created.termin, date(1));
   assert.equal(created.komu, "client-1");
   assert.equal(created.kdo, "owner-1");
-  assert.equal(writes, 1);
+  assert.equal(writes, 2);
   assert.equal(runtime.vytvorSlib({ text: "   ", dueDate: date(1), clientId: null }), null);
   assert.equal(runtime.vytvorSlib({ text: "Text", dueDate: date(2), clientId: null }), null, "only the four required deadline presets are valid");
   assert.equal(runtime.vytvorSlib({ text: "Text", dueDate: date(1), clientId: "missing-client" }), null);
-  assert.equal(writes, 1, "invalid promise data must not reach D.zmen");
+  assert.equal(writes, 2, "invalid promise data must not reach D.zmen");
   assert.equal(runtime.vytvorZapis("  New note  \n second line  "), "capture-created");
   assert.deepEqual(captureCalls, [["New note  \n second line", "psaní"]], "typed capture must preserve full text and use the existing note owner");
   assert.equal(runtime.vytvorZapis("  \n  "), null);
   assert.equal(captureCalls.length, 1, "blank capture must not reach D.novyZapis");
+  const writesBeforeSignedOut = writes;
 
   const signedOut = vytvorRuntime({
     ...Etalon,
@@ -1093,7 +1171,7 @@ test("runtime projects Promises and Capture separately and guards their canonica
   assert.equal(signedOut.assignPromiseOwner("promise-today", "owner-1"), false);
   assert.equal(signedOut.vytvorSlib({ text: "Blocked", dueDate: date(1), clientId: null }), null);
   assert.equal(signedOut.vytvorZapis("Blocked"), null);
-  assert.equal(writes, 1, "signed-out callers must not reach promise writes");
+  assert.equal(writes, writesBeforeSignedOut, "signed-out callers must not reach promise writes");
   assert.equal(captureCalls.length, 1, "signed-out callers must not reach D.novyZapis");
 });
 
@@ -1222,10 +1300,32 @@ test("runtime projects Proposals with legacy metrics and guarded canonical write
     clientName: "Example client",
     sourceText: "the proposal for Example client",
     amount: 10000,
-    ownerId: "owner-1"
+    ownerId: "owner-1",
+    proposalId: "proposal-accepted"
   });
   assert.equal(writes, writesBeforeJobHandoff, "opening the job form must not write data");
   assert.deepEqual(data.db.zakazky, [], "opening an accepted proposal must not create a job");
+  const linkedProposal = {
+    id: "proposal-linked",
+    klient: "client-1",
+    zakazka: "job-linked",
+    cena: 2000,
+    stav: "přijatá",
+    odeslano: date(-2),
+    odpoved: date(-1),
+    duvod: "",
+    polozky: [],
+    kdo: "owner-1"
+  };
+  proposals.push(linkedProposal);
+  data.db.zakazky.push({ id: "job-linked", klient: "client-1", nazev: "Linked job" });
+  const linkedRow = runtime.ctiNabidky().rows.find(row => row.id === linkedProposal.id);
+  assert.equal(linkedRow.jobId, "job-linked");
+  assert.equal(linkedRow.canStartJob, false, "a converted proposal must no longer offer another job creation");
+  assert.equal(runtime.akcePrijateNabidky(linkedProposal.id, "start-job"), false);
+  assert.deepEqual(runtime.akcePrijateNabidky(linkedProposal.id, "open-job"), {
+    jobId: "job-linked"
+  });
 
   const writesBeforeInvalid = writes;
   assert.equal(runtime.vytvorNabidku({ clientId: "missing", amount: 1000 }), null);
@@ -1252,6 +1352,115 @@ test("runtime projects Proposals with legacy metrics and guarded canonical write
     "existing proposal records must remain visible when client records are absent");
 });
 
+test("runtime builds a complete DST-safe agenda and links statutory promises once", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const priorTimezone = process.env.TZ;
+  process.env.TZ = "America/New_York";
+  try {
+    const today = new Date(2026, 2, 7, 12);
+    const iso = value => value.getFullYear() + "-" + String(value.getMonth() + 1).padStart(2, "0") + "-" + String(value.getDate()).padStart(2, "0");
+    const date = offset => iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset, 12));
+    const firstDuty = {
+      kdy: date(1), co: "Quarterly filing", koho: "For registered freelancers", dozor: "Tax office",
+      prodam: "Prepare the quarterly return", dnu: 1, plati: true, blizi: true, stav: "blíží se"
+    };
+    const secondDuty = {
+      kdy: date(4), co: "Annual filing", koho: "For registered freelancers", dozor: "Tax office",
+      prodam: "Submit the annual return", dnu: 4, plati: true, blizi: false, stav: "platí"
+    };
+    const events = Array.from({ length: 8 }, (_, index) => ({
+      id: `event-${index}`,
+      den: date(1),
+      nadpis: index === 7 ? "Long meeting " + "X".repeat(180) : `Meeting ${index + 1}`,
+      pod: "Project review",
+      kam: "zakazka",
+      druh: "schuzka"
+    }));
+    const task = { id: "task-due", text: "Send a proposal", deadline: date(-1), priorita: 1, hotovo: false };
+    const linkedPromise = {
+      id: "promise-duty",
+      text: "Offer: Prepare the quarterly return",
+      komu: null,
+      termin: date(2),
+      splneno: false,
+      kdo: "owner-1"
+    };
+    let writes = 0;
+    const data = {
+      db: { zakazky: [], klienti: [], sliby: [linkedPromise], nabidky: [], ukoly: [task], zapisy: [] },
+      usazeno: () => true,
+      dnes: () => new Date(today),
+      den: value => iso(value instanceof Date ? value : new Date(value + "T12:00:00")),
+      zDne: value => new Date(value + "T00:00:00"),
+      datumKratce: value => String(value),
+      datum: value => String(value),
+      dnu: count => `${count} days`,
+      zbyva: value => `due ${value}`,
+      cislo: value => String(value),
+      DNY: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      MESICE_3: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      DEN: 86400000,
+      udalostiVse: () => events,
+      mojeTerminy: () => [],
+      terminovnik: () => [firstDuty, secondDuty],
+      zmen: change => { writes++; return change(data.db); },
+      ja: () => "owner-1"
+    };
+    const Etalon = {
+      data,
+      ucet: { mam: () => true, kdo: () => ({ mail: "owner@example.test", uid: "owner-1" }) },
+      sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) },
+      kalendarPlus: { vse: () => task.hotovo ? [] : [{
+        id: task.id, den: task.deadline, nadpis: task.text, pod: "High priority",
+        kam: "terminy", druh: "ukol", taskId: task.id
+      }] },
+      ukoly: {
+        seznam: () => task.hotovo ? [] : [task],
+        spln: id => {
+          if (id !== task.id) return false;
+          data.zmen(db => { db.ukoly.find(row => row.id === id).hotovo = !task.hotovo; });
+          return true;
+        }
+      }
+    };
+    const runtime = vytvorRuntime(Etalon);
+    const snapshot = runtime.cti();
+    assert.ok(snapshot.calendar && snapshot.deadlines, "planning pages must be present in the runtime snapshot");
+    assert.deepEqual(snapshot.calendar.days.map(day => day.date), Array.from({ length: 7 }, (_, index) => date(index)),
+      "local date keys must stay consecutive across the spring DST transition");
+    assert.equal(snapshot.calendar.events.filter(event => event.id.startsWith("event-")).length, 8,
+      "Calendar must not truncate a busy date after five events");
+    assert.match(snapshot.calendar.events.find(event => event.id === "event-7").title, /X{180}$/,
+      "the full stored event title must reach the responsive agenda");
+
+    const obligation = snapshot.deadlines.obligations.find(item => item.id === firstDuty.kdy);
+    assert.equal(obligation.promise.id, linkedPromise.id);
+    assert.equal(obligation.promise.dueDate, date(2),
+      "a rescheduled promise must stay visible against its statutory obligation");
+    assert.equal(snapshot.deadlines.dueGroups.flatMap(group => group.items).some(item => item.id === linkedPromise.id), false,
+      "a linked promise must not appear twice in the deadlines register");
+    assert.equal(snapshot.deadlines.dueGroups.some(group => group.label === "Overdue" && group.items.some(item => item.taskId === task.id)), true);
+    assert.equal(runtime.nastavRozsahTerminu("overdue").range, "overdue");
+    assert.deepEqual(runtime.cti().deadlines.dueGroups.map(group => group.label), ["Overdue"]);
+    assert.equal(runtime.nastavRozsahTerminu("unsupported"), null);
+
+    assert.equal(runtime.dokonciUkol(task.id), true);
+    assert.equal(task.hotovo, true);
+    runtime.nastavRozsahTerminu("overdue");
+    assert.equal(runtime.cti().deadlines.dueGroups.flatMap(group => group.items).some(item => item.taskId === task.id), false);
+    const writesBeforeCreate = writes;
+    const createdId = runtime.vytvorSlibZPovinnosti(secondDuty.kdy);
+    assert.match(createdId, /^s/);
+    assert.equal(data.db.sliby.find(item => item.id === createdId).termin, secondDuty.kdy);
+    assert.equal(runtime.vytvorSlibZPovinnosti(secondDuty.kdy), createdId,
+      "repeating the obligation action must return the existing promise rather than duplicate it");
+    assert.equal(writes, writesBeforeCreate + 1);
+  } finally {
+    if (priorTimezone === undefined) delete process.env.TZ;
+    else process.env.TZ = priorTimezone;
+  }
+});
+
 test("runtime releases source listeners when its last subscriber leaves", async () => {
   const { vytvorRuntime } = await import("./ui/runtime.mjs");
   const dataListeners = new Set();
@@ -1262,6 +1471,22 @@ test("runtime releases source listeners when its last subscriber leaves", async 
     data: {
       db: {},
       usazeno: () => true,
+      penize: () => ({ zaplaceno: 0, fakturovano: 0, ceka: 0, poSplatnosti: 0, nefakturovano: 0, rezerva: 0, naklady: 0 }),
+      vyhled: () => ({ maZustatek: false, runwayTydnu: null, mesice: [] }),
+      rok: () => [],
+      predpoved: () => [],
+      dnes: () => new Date(2026, 9, 12),
+      MESICE_1: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+      MESICE_3: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      den: d => String(d.getDate()),
+      datum: d => String(d),
+      datumKratce: d => String(d),
+      kusy: (n, unit) => `${n} ${unit}`,
+      dnu: n => `${n} days`,
+      DNY: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      udalostiVse: () => [],
+      cislo: String,
+      zive: () => [],
       pripoj: callback => { dataConnects++; callback(); },
       pri: callback => { dataListeners.add(callback); return () => dataListeners.delete(callback); }
     },
@@ -1289,6 +1514,96 @@ test("runtime releases source listeners when its last subscriber leaves", async 
   await runtime.spust();
   assert.equal(dataConnects, 1, "startup must connect the data layer once");
   assert.equal(events, 1);
+});
+test("runtime projects auth recovery safely and refreshes it on account changes", async t => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const dataListeners = new Set();
+  const accountListeners = new Set();
+  let recovery = { heslo: true, veta: "" };
+  let signedIn = false;
+  const privateToken = "private-auth-token";
+  const notifyAccountChange = () => {
+    for (const listener of accountListeners) listener();
+  };
+  const Etalon = {
+    data: {
+      db: {},
+      usazeno: () => true,
+      penize: () => ({ zaplaceno: 0, fakturovano: 0, ceka: 0, poSplatnosti: 0, nefakturovano: 0, rezerva: 0, naklady: 0 }),
+      vyhled: () => ({ maZustatek: false, runwayTydnu: null, mesice: [] }),
+      rok: () => [],
+      predpoved: () => [],
+      dnes: () => new Date(2026, 9, 12),
+      MESICE_1: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+      MESICE_3: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      den: d => String(d.getDate()),
+      datum: d => String(d),
+      datumKratce: d => String(d),
+      kusy: (n, unit) => `${n} ${unit}`,
+      dnu: n => `${n} days`,
+      DNY: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      udalostiVse: () => [],
+      cislo: String,
+      zive: () => [],
+      pripoj: callback => callback(),
+      pri: callback => { dataListeners.add(callback); return () => dataListeners.delete(callback); }
+    },
+    ucet: {
+      mam: () => signedIn,
+      kdo: () => ({ mail: signedIn ? "email" : "", uid: signedIn ? "uid" : "", kdy: "" }),
+      prihlas: async () => { signedIn = true; notifyAccountChange(); return true; },
+      posliObnovu: async () => true,
+      zmenHeslo: async () => { recovery = { heslo: false, veta: "" }; signedIn = true; notifyAccountChange(); return true; },
+      zahodOdkaz: () => { recovery = { heslo: false, veta: "" }; notifyAccountChange(); return true; },
+      odhlas: async () => { signedIn = false; notifyAccountChange(); return true; },
+      zOdkazu: () => recovery,
+      token: () => privateToken,
+      delkaHesla: () => 8,
+      priRelaci: callback => { accountListeners.add(callback); return () => accountListeners.delete(callback); }
+    },
+    sklad: { stav: () => ({ vazany: false, fronta: 0, kdy: "", bezi: false }) }
+  };
+  const runtime = vytvorRuntime(Etalon);
+  const stop = runtime.odber(() => {});
+  t.after(() => stop());
+
+  const needsPassword = runtime.cti();
+  assert.deepEqual(needsPassword.ucet.recovery, { required: true, message: "" });
+  assert.equal(needsPassword.ucet.prihlasen, false,
+    "a reset link must not sign in the account before password change succeeds");
+
+  recovery = { heslo: false, veta: "The reset link expired." };
+  for (const listener of accountListeners) listener();
+  const expiredLink = runtime.cti();
+  assert.deepEqual(expiredLink.ucet.recovery, {
+    required: false,
+    message: "The reset link expired."
+  });
+  assert.notEqual(expiredLink, needsPassword, "account changes must publish a refreshed snapshot");
+
+  const containsTokenField = value => {
+    if (!value || typeof value !== "object") return false;
+    return Object.entries(value).some(([key, nested]) =>
+      /^(?:token|accessToken|refreshToken|authToken)$/i.test(key) || containsTokenField(nested));
+  };
+  for (const snapshot of [needsPassword, expiredLink]) {
+    assert.equal(containsTokenField(snapshot), false, "snapshots must never expose auth token fields");
+    assert.equal(JSON.stringify(snapshot).includes(privateToken), false,
+      "snapshots must never expose the private auth token value");
+  }
+  recovery = { heslo: true, veta: "" };
+  await runtime.auth.changePassword("password");
+  assert.equal(runtime.cti().ucet.prihlasen, true,
+    "a successful recovery action publishes the authenticated account");
+  assert.deepEqual(runtime.cti().ucet.recovery, { required: false, message: "" });
+  await runtime.auth.signOut();
+  assert.equal(runtime.cti().ucet.prihlasen, false,
+    "sign-out clears the runtime account snapshot");
+  await runtime.auth.signIn("email", "password");
+  assert.equal(runtime.cti().ucet.prihlasen, true,
+    "sign-in publishes the canonical account state");
+  await runtime.auth.signOut();
+  stop();
 });
 
 test("Vision UI connects to Papayai data, account, and sync APIs safely", async t => {
@@ -1448,8 +1763,9 @@ test("runtime projects legacy Search results and disables unregistered destinati
   ]);
   assert.equal(searched.groups[0].results[0].disabled, false);
   assert.equal(searched.groups[1].results[0].disabled, false);
-  assert.equal(searched.groups[2].results[0].disabled, true);
-  assert.equal(searched.groups[2].results[0].disabledText, "This destination is unavailable in this build.");
+  assert.equal(searched.groups[2].results[0].disabled, false,
+    "Search results pointing to the newly implemented Inbox route must be actionable");
+  assert.equal(searched.groups[2].results[0].disabledText, "");
   assert.equal(searched.groups[3].results[0].disabled, true);
 
   runtime.nastavRozsahHledani("Jobs");
@@ -1470,4 +1786,1353 @@ test("runtime projects legacy Search results and disables unregistered destinati
   assert.deepEqual(hidden.collections.map(collection => collection.count), Array(15).fill(0),
     "signed-out Search must not expose private collection counts");
   assert.deepEqual(signedOutCalls, [], "signed-out Search must not invoke the record search API");
+});
+
+test("runtime projects Inbox work and guards filing, clearing, filters, and undo", async () => {
+  const { vytvorRuntime } = await import("./ui/runtime.mjs");
+  const fixture = createJobsControlFixture();
+  const { Etalon, data, job } = fixture;
+  const notes = [
+    { id: "note-mine", text: "Suggested note", prepis: "Full suggested note", zdroj: "psaní", navrh: job.id, vazba: null, zarazeno: false, cas: 3, kdo: "owner-1" },
+    { id: "note-other", text: "Other note", prepis: "Other full note", zdroj: "hlas", navrh: null, vazba: null, zarazeno: false, cas: 2, kdo: "owner-2" },
+    { id: "note-unassigned", text: "Unassigned note", prepis: "Unassigned full note", zdroj: "sdílení", navrh: null, vazba: null, zarazeno: false, cas: 1, kdo: "" }
+  ];
+  data.db.zapisy = notes;
+  let filter = "ja";
+  let changeCalls = 0;
+  const canonicalCalls = [];
+  data.nezarazene = () => data.db.zapisy.filter(note => !note.zarazeno);
+  data.filtr = () => filter;
+  data.nastavFiltr = (_key, value) => { filter = value === "vsichni" ? "vsichni" : "ja"; return filter; };
+  data.podleFiltru = (_key, rows) => filter === "vsichni"
+    ? rows
+    : rows.filter(note => !note.kdo || note.kdo === "owner-1");
+  data.jsouCizi = rows => rows.some(note => note.kdo && note.kdo !== "owner-1");
+  data.zmen = change => { changeCalls++; return change(data.db); };
+  data.novyZapis = (text, source) => {
+    canonicalCalls.push(["novyZapis", text, source]);
+    data.db.zapisy.unshift({ id: "note-created", text, prepis: text, zdroj: source, navrh: null, vazba: null, zarazeno: false, cas: 4, kdo: "owner-1" });
+    return "note-created";
+  };
+  data.zarad = (id, jobId) => {
+    canonicalCalls.push(["zarad", id, jobId]);
+    const note = data.db.zapisy.find(item => item.id === id);
+    if (!note || !data.db.zakazky.some(item => item.id === jobId)) return null;
+    note.vazba = jobId;
+    note.zarazeno = true;
+    return note;
+  };
+  data.zaradVse = ids => {
+    canonicalCalls.push(["zaradVse", ids]);
+    let count = 0;
+    for (const note of data.db.zapisy) {
+      if (note.zarazeno || !ids.includes(note.id)) continue;
+      note.vazba = note.navrh || null;
+      note.zarazeno = true;
+      count++;
+    }
+    return count;
+  };
+  const originalAssign = data.prirad;
+  data.prirad = (kind, id, ownerId) => {
+    if (kind !== "zapisy") return originalAssign(kind, id, ownerId);
+    const note = data.db.zapisy.find(item => item.id === id);
+    if (!note || (ownerId && !fixture.owners.some(owner => owner.id === ownerId))) return null;
+    note.kdo = ownerId || "";
+    canonicalCalls.push(["prirad", kind, id, ownerId]);
+    return note;
+  };
+
+  const runtime = vytvorRuntime(Etalon);
+  let inbox = runtime.cti().inbox;
+  assert.ok(inbox, "Inbox is part of the authenticated runtime snapshot");
+  assert.equal(inbox.activeFilter, "me");
+  assert.deepEqual(inbox.items.map(note => note.id), ["note-mine", "note-unassigned"]);
+  assert.equal(inbox.items[0].body, "Full suggested note");
+  assert.equal(inbox.items[0].canFileSuggestion, true);
+  assert.deepEqual(inbox.destinationOptions.map(option => option.id), [job.id]);
+  assert.equal(inbox.filterOptions.length, 2, "the owner filter appears when another person's notes exist");
+
+  assert.equal(runtime.nastavFiltrInbox("everyone"), true);
+  inbox = runtime.cti().inbox;
+  assert.deepEqual(inbox.items.map(note => note.id), ["note-mine", "note-other", "note-unassigned"]);
+  assert.equal(runtime.fileInboxSuggestion("note-mine"), true);
+  assert.deepEqual(canonicalCalls.at(-1), ["zarad", "note-mine", job.id]);
+  assert.equal(notes[0].zarazeno, true);
+  assert.equal(runtime.undoInbox(), true);
+  assert.equal(notes[0].zarazeno, false);
+  assert.equal(notes[0].vazba, null);
+
+  assert.equal(runtime.clearInboxNote("note-unassigned"), true);
+  assert.equal(notes[2].zarazeno, true);
+  assert.equal(notes[2].vazba, null, "Clear retains the note without assigning a job");
+  assert.equal(runtime.undoInbox(), true);
+  assert.equal(notes[2].zarazeno, false);
+
+  assert.equal(runtime.nastavFiltrInbox("me"), true);
+  assert.equal(runtime.confirmInboxNotes(["note-mine", "note-other"]), 1,
+    "bulk filing must intersect requested IDs with the visible owner filter");
+  assert.deepEqual(canonicalCalls.at(-1), ["zaradVse", ["note-mine"]]);
+  assert.equal(notes[0].zarazeno, true);
+  assert.equal(notes[1].zarazeno, false, "a hidden other-owner note must remain in Inbox");
+  assert.equal(runtime.undoInbox(), true);
+  assert.equal(notes[0].zarazeno, false);
+
+  runtime.toggleInboxManualNote();
+  runtime.nastavInboxDraft("  A manual thought  ");
+  runtime.nastavInboxOwner("owner-2");
+  assert.equal(runtime.vytvorInboxZapis({ text: "A manual thought", ownerId: "owner-2" }), "note-created");
+  assert.deepEqual(canonicalCalls.slice(-2), [
+    ["novyZapis", "A manual thought", "psaní"],
+    ["prirad", "zapisy", "note-created", "owner-2"]
+  ]);
+  assert.equal(data.db.zapisy[0].kdo, "owner-2");
+  assert.equal(runtime.cti().inbox.manualNote.draft, "");
+  assert.ok(changeCalls >= 3, "clear and undo use the canonical D.zmen mutation");
+
+  const signedOut = vytvorRuntime({ ...Etalon, ucet: { ...Etalon.ucet, mam: () => false } });
+  const writesBeforeSignOut = canonicalCalls.length + changeCalls;
+  assert.equal(signedOut.clearInboxNote("note-other"), false);
+  assert.equal(signedOut.confirmInboxNotes(["note-other"]), 0);
+  assert.equal(canonicalCalls.length + changeCalls, writesBeforeSignOut,
+    "signed-out actions must not reach canonical Inbox writes");
+});
+test("growth runtime exposes evidence-backed Radar and read-only automation models", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const day = value => value.toISOString().slice(0, 10);
+  const todayDate = new Date();
+  todayDate.setHours(12, 0, 0, 0);
+  const today = day(todayDate);
+  const offsetDay = offset => day(new Date(todayDate.getTime() + offset * 86400000));
+  const CASTKA = 10000;
+  const db = {
+    li_leads: [
+      { id: "lead-open", stage: "NEW", data: { hunter: {
+        source_id: "radar-open", observed_at: offsetDay(-1), nadpis: "<nadpis>",
+        veta: "<veta>", source: "source", source_url: "javascript:source_url", do: offsetDay(5), castka: CASTKA
+      } } },
+      { id: "lead-accepted", stage: "NEW", data: { hunter: {
+        source_id: "radar-accepted", observed_at: offsetDay(-2), nadpis: "nadpis", veta: "veta"
+      } } },
+      { id: "lead-hidden", stage: "NEW", data: { hunter: {
+        source_id: "radar-hidden", observed_at: offsetDay(-3), nadpis: "nadpis"
+      } } },
+      { id: "lead-closed", stage: "CLOSED", data: { hunter: {
+        source_id: "radar-closed", observed_at: today, nadpis: "nadpis"
+      } } },
+      { id: "lead-expired", stage: "NEW", data: { hunter: {
+        source_id: "radar-expired", observed_at: offsetDay(-4), nadpis: "nadpis", do: offsetDay(-1)
+      } } },
+      { id: "lead-archived", stage: "NEW", data: { hunter: {
+        source_id: "radar-archived", observed_at: offsetDay(-120), nadpis: "nadpis"
+      } } }
+    ],
+    radar: {
+      prijate: { "radar-accepted": { klient: "client-id", slib: "promise-id" } },
+      schovane: { "radar-hidden": offsetDay(-3) }
+    },
+    klienti: [{ id: "client-id", jmeno: "jmeno" }],
+    sliby: [{ id: "promise-id", text: "text" }],
+    seoData: {
+      slova: [{ id: "word-id", slovo: "slovo", pozice: 0, cil: 0, zamer: "", den: today, historie: [{ den: today, pozice: 0 }] }],
+      audit: { titulky: true },
+      stranky: [{ id: "page-id", url: "https://url", poznamka: "poznamka", den: today }],
+      onpage: { "op-title": true },
+      linky: [{ id: "link-id", url: "https://url", anchor: "anchor", typ: "editorial", stav: "live", den: today }],
+      ai: [{ id: "ai-id", dotaz: "dotaz", my: true, rival: "rival", rivalCitovan: false, den: today }],
+      gscImporty: [
+        { id: "gsc-1", kind: "dotazy", importedAt: offsetDay(-2), keys: ["query-a", "query-b", "query-period", "date-a"] },
+        { id: "gsc-2", kind: "dotazy", importedAt: offsetDay(-1), keys: ["query-other-batch"] }
+      ],
+      gsc: [
+        { gscKey: "query-a", dotaz: "dotaz", prokliky: 0, zobrazeni: 0, pozice: 0, gscScope: { property: "sc-domain:property-one", from: offsetDay(-9), to: offsetDay(-7), type: "web" }, gscDimensions: { query: "dotaz" } },
+        { gscKey: "query-b", dotaz: "dotaz", prokliky: 0, zobrazeni: 0, pozice: 0, gscScope: { property: "sc-domain:property-two", from: offsetDay(-9), to: offsetDay(-7), type: "web" }, gscDimensions: { query: "dotaz" } },
+        { gscKey: "query-period", dotaz: "dotaz", prokliky: 0, zobrazeni: 0, pozice: 0, gscScope: { property: "sc-domain:property-one", from: offsetDay(-6), to: offsetDay(-4), type: "web" }, gscDimensions: { query: "dotaz" } },
+        { gscKey: "query-other-batch", dotaz: "dotaz", prokliky: 0, zobrazeni: 0, pozice: 0, gscScope: { property: "sc-domain:property-one", from: offsetDay(-9), to: offsetDay(-7), type: "web" }, gscDimensions: { query: "dotaz" } },
+        { dotaz: "legacy", prokliky: 0, zobrazeni: 0, pozice: 0, gscScope: {}, gscDimensions: { query: "legacy" } }
+      ],
+      gscCas: [
+        { gscKey: "date-a", den: offsetDay(-8), prokliky: 0, zobrazeni: 0, pozice: 0, gscScope: { property: "sc-domain:property-one", from: offsetDay(-9), to: offsetDay(-7), type: "web" }, gscDimensions: { date: offsetDay(-8) } },
+        { den: offsetDay(-8), prokliky: 0, zobrazeni: 0, pozice: 0, gscScope: {}, gscDimensions: { date: offsetDay(-8) } }
+      ]
+    }
+  };
+  const endpointRows = {
+    li_actions: [
+      { id: "action_invite", job_id: "job-confirmed", kind: "invite", day: today, dry_run: false, account: "account-id", created_at: today + "T10:00:00Z" },
+      { id: "action-preview", job_id: "job-preview", kind: "message", day: today, dry_run: true, account: "account-id", created_at: today + "T11:00:00Z" },
+      { id: "action-reply", job_id: "job-reply", kind: "reply", day: today, dry_run: false, account: "account-id", created_at: today + "T12:00:00Z" }
+    ],
+    li_settings: [
+      { key: "daily_invite_limit", value: 0 },
+      { key: "daily_message_limit", value: 0 },
+      { key: "autopilot_hunt", value: true },
+      { key: "autopilot_invite", value: true },
+      { key: "autopilot_message", value: false },
+      { key: "autopilot_stop", value: false },
+      { key: "hunt_account", value: "account-id" },
+      { key: "hunt_config", value: { mode: "services", intervalHours: 0, serviceIds: ["weby"], regions: ["region"], inzeraty: false } },
+      { key: "SERPER_KEY", value: "value" }
+    ],
+    li_jobs: [
+      { id: "job-pending", account: "account-id", kind: "invite", status: "pending", created_at: today + "T09:00:00Z" },
+      { id: "job-claimed", account: "account-id", kind: "invite", status: "running", created_at: today + "T09:30:00Z", lease_expires_at: new Date(Date.now() + 60000).toISOString() },
+      { id: "job-uncertain", account: "account-id", kind: "message", status: "failed", created_at: today + "T08:00:00Z", dispatch_started_at: today + "T08:01:00Z", dispatch_outcome: "uncertain" },
+      { id: "job-failed", account: "account-id", kind: "message", status: "failed", created_at: today + "T07:00:00Z", dispatch_outcome: "failed" },
+      { id: "job-done-without-audit", account: "account-id", kind: "invite", status: "done", created_at: today + "T06:00:00Z", dispatch_outcome: "done" }
+    ],
+    li_accounts: [{
+      id: "account-id",
+      label: "label",
+      active: true,
+      autopilot: true,
+      worker_seen_at: new Date(Date.now() - 11 * 60 * 1000).toISOString(),
+      worker_status: "checkpoint"
+    }],
+    li_hunt_state: [{
+      account: "account-id",
+      hunt_enabled: true,
+      hunt_decided: true,
+      status: "running",
+      lease_expires_at: new Date(Date.now() - 60 * 1000).toISOString(),
+      last_started_at: today + "T05:00:00Z",
+      last_finished_at: "",
+      last_success_at: today + "T04:00:00Z",
+      requested_at: ""
+    }]
+  };
+  const requests = [];
+  const fetchImpl = async (input, init = {}) => {
+    const url = new URL(typeof input === "string" ? input : input.url);
+    requests.push({ path: url.pathname, method: init.method || "GET", select: url.searchParams.get("select") || "" });
+    if (url.pathname === "/rest/v1/rpc/je_nas") return new Response("true", { status: 200 });
+    const table = url.pathname.split("/").at(-1);
+    if (!Object.prototype.hasOwnProperty.call(endpointRows, table)) throw new Error("Unexpected fixture request: " + url.href);
+    return new Response(JSON.stringify(endpointRows[table]), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  const data = {
+    db,
+    dnes: () => new Date(todayDate.getTime()),
+    den: day,
+    posun: (date, count) => new Date(date.getTime() + count * 86400000),
+    radarStav: () => ({ nalezy: [], kdy: "" }),
+    kontextOsloveni: () => null,
+    prijmiNalez: (finding, source) => ({ finding, source, nove: true }),
+    odmitniNalez: id => id === "radar-open",
+    zmen: change => change(db)
+  };
+  const Etalon = {
+    data,
+    ucet: {
+      mam: () => true,
+      adresa: () => "https://papayai-fixture.invalid",
+      token: () => "fixture-token",
+      klic: () => "fixture-key"
+    },
+    sklad: { stav: () => ({ vazany: true, fronta: 2, kdy: new Date(todayDate.getTime() - 60000).toISOString(), bezi: false }) }
+  };
+  const runtime = vytvorGrowthRuntime(Etalon, fetchImpl);
+
+  const radar = await runtime.read("radar");
+  assert.equal(radar.findings.latestObservedAt, today,
+    "the latest observed finding date is not a Hunter heartbeat");
+  assert.deepEqual(radar.findings.rows.map(row => row.id), ["radar-open", "radar-accepted"]);
+  assert.equal(radar.findings.rows[0].title, "nadpis");
+  assert.equal(radar.findings.rows[0].amount, CASTKA);
+  assert.equal(radar.findings.rows[0].sourceUrl, "", "untrusted non-HTTPS source URLs are omitted");
+  assert.equal(radar.findings.rows[0].summary.includes("<"), false, "untrusted source text is sanitized");
+  assert.equal(radar.findings.rows[1].accepted, true);
+  assert.equal(radar.findings.rows[1].clientId, "client-id");
+  assert.equal(radar.source.lastSyncAt, new Date(todayDate.getTime() - 60000).toISOString());
+  assert.equal(radar.source.syncRunning, false);
+
+  const firstBatch = radar.seo.gsc.batches[0];
+  assert.equal(firstBatch.properties.length, 2, "a batch preserves separate Search Console properties");
+  const firstProperty = firstBatch.properties.find(property => property.property === "sc-domain:property-one");
+  assert.equal(firstProperty.reports.length, 2, "one property keeps separate report periods");
+  assert.equal(firstProperty.reports.find(report => report.from === offsetDay(-9)).queryRows.length, 1);
+  assert.equal(firstBatch.properties.find(property => property.property === "sc-domain:property-two").reports[0].queryRows.length, 1);
+  assert.equal(radar.seo.gsc.batches[1].properties[0].reports[0].queryRows.length, 1,
+    "a reimported query in another batch is not merged into the first batch");
+  assert.equal(radar.seo.gsc.legacy.queryRows.length, 1);
+  assert.equal(firstBatch.csv, undefined, "CSV provenance is not exposed to the view");
+  assert.equal(radar.seo.words[0].term, "slovo");
+  assert.equal(radar.seo.audit[0].done, true);
+
+  const accepted = await runtime.acceptRadarFinding("radar-open");
+  assert.deepEqual(accepted, { saved: true, created: true });
+  assert.equal(await runtime.dismissRadarFinding("radar-open"), true);
+
+  const sends = await runtime.read("automation-sends");
+  assert.deepEqual(sends.limits, { invite: 0, message: 0 });
+  assert.equal(sends.metrics.confirmedInvites, 1);
+  assert.equal(sends.metrics.confirmedMessages, 0, "dry runs and non-send audit kinds are not deliveries");
+  assert.equal(sends.metrics.pending, 1);
+  assert.equal(sends.metrics.running, 0, "a stale worker heartbeat cannot make an old lease look active");
+  assert.equal(sends.metrics.stale, 1);
+  assert.equal(sends.metrics.uncertain, 1);
+  assert.equal(sends.metrics.failed, 1);
+  assert.equal(sends.metrics.confirmedReplies, 1);
+  assert.equal(sends.actions.length, 2);
+  assert.equal(sends.jobs.find(job => job.id === "job-done-without-audit").activity, "completed-without-evidence");
+  assert.equal(Object.hasOwn(sends.jobs[0], "payload"), false);
+  assert.equal(Object.hasOwn(sends.jobs[0], "last_error"), false);
+
+  const accounts = await runtime.read("automation-accounts");
+  assert.equal(accounts.accounts[0].active, true);
+  assert.equal(accounts.accounts[0].authorization, "not-reported");
+  assert.equal(accounts.accounts[0].worker.freshness, "stale");
+  assert.equal(accounts.accounts[0].worker.state, "Paused for LinkedIn verification");
+  assert.equal(Object.hasOwn(accounts.accounts[0].worker, "rawStatus"), false);
+  assert.equal(accounts.accounts[0].discovery.activity, "stale",
+    "an expired lease must not leave a discovery job marked running");
+  assert.equal(accounts.accounts[0].discovery.enabled, true);
+
+  const automation = await runtime.read("automation");
+  assert.equal(automation.settings.autopilotHunt, true);
+  assert.equal(automation.settings.autopilotInvite, true);
+  assert.equal(automation.settings.autopilotMessage, false);
+  assert.equal(automation.settings.autopilotStop, false);
+  assert.deepEqual(automation.settings.huntConfig.serviceIds, ["weby"]);
+  assert.equal(JSON.stringify({ radar, sends, accounts, automation }).includes("checkpoint"), false);
+  assert.equal(Object.hasOwn(automation.settings, "SERPER_KEY"), false);
+  assert.equal(requests.some(request => request.method === "POST" && !request.path.endsWith("/rpc/je_nas")), false,
+    "the redesigned routes may verify access but never activate or send");
+  for (const request of requests.filter(item => item.path.includes("/li_"))) {
+    assert.equal(request.method, "GET");
+    assert.equal(/payload|last_error|detail|run_token/.test(request.select), false,
+      "REST projections must not download message bodies, errors, or credentials");
+  }
+});
+
+test("growth automation read reports source authorization failures instead of empty data", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const Etalon = {
+    data: { db: {}, dnes: () => new Date(), den: value => value.toISOString().slice(0, 10) },
+    ucet: { mam: () => true, adresa: () => "https://papayai-fixture.invalid", token: () => "token", klic: () => "key" }
+  };
+  const fetchImpl = async input => {
+    const url = new URL(input);
+    if (url.pathname.endsWith("/rpc/je_nas")) return new Response("true", { status: 200 });
+    if (url.pathname.endsWith("/li_accounts")) return new Response("denied", { status: 401 });
+    return new Response("[]", { status: 200 });
+  };
+  await assert.rejects(vytvorGrowthRuntime(Etalon, fetchImpl).read("automation-accounts"), /HTTP 401/);
+
+  const failedActions = async input => {
+    const url = new URL(input);
+    if (url.pathname.endsWith("/rpc/je_nas")) return new Response("true", { status: 200 });
+    return new Response(url.pathname.endsWith("/li_actions") ? "unavailable" : "[]", { status: url.pathname.endsWith("/li_actions") ? 500 : 200 });
+  };
+  await assert.rejects(vytvorGrowthRuntime(Etalon, failedActions).read("automation-sends"), /HTTP 500/);
+});
+
+test("growth automation read times out instead of treating a stalled source as empty", async t => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const Etalon = {
+    data: { db: {}, dnes: () => new Date(), den: value => value.toISOString().slice(0, 10) },
+    ucet: { mam: () => true, adresa: () => "https://papayai-fixture.invalid", token: () => "token", klic: () => "key" }
+  };
+  const fetchImpl = async input => {
+    const url = new URL(input);
+    if (url.pathname.endsWith("/rpc/je_nas")) return new Response("true", { status: 200 });
+    return new Promise(() => {});
+  };
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    const pending = vytvorGrowthRuntime(Etalon, fetchImpl).read("automation-sends");
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    t.mock.timers.tick(15000);
+    await assert.rejects(pending, /timed out/i);
+  } finally {
+    t.mock.timers.reset();
+  }
+});
+
+function createLiveDataFixture() {
+  const window = { Etalon: {} };
+  const values = new Map();
+  const localStorage = {
+    getItem: key => values.get(key) || null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: key => values.delete(key)
+  };
+  const context = { window, localStorage, console, setTimeout, clearTimeout };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "data.js"), "utf8"), context, {
+    filename: path.join(__dirname, "data.js")
+  });
+  const data = window.Etalon.data;
+  data.pripoj(() => {});
+  const db = data.db;
+  db.nastaveni = db.nastaveni || {};
+  db.nastaveni.ja = "owner";
+  db.nastaveni.lide = [{ id: "owner", jm: "Me" }];
+  db.klienti = [];
+  db.zakazky = [];
+  db.platby = [];
+  db.naklady = [];
+  db.sliby = [];
+  db.zapisy = [];
+  db.predplatne = [];
+  db.smlouvy = [];
+  const Etalon = {
+    data,
+    ucet: { mam: () => true, kdo: () => ({ uid: "owner" }) },
+    sklad: { stav: () => ({ vazany: true, fronta: 0, kdy: "2026-10-09", bezi: false }) },
+    gh: { token: () => "never-export-this" }
+  };
+  window.Etalon.ucet = Etalon.ucet;
+  window.Etalon.sklad = Etalon.sklad;
+  return { Etalon, data, db };
+}
+
+test("Board lists only the current profile's open work and unassigned commitments", async () => {
+  const { vytvorWorkRuntime } = await import("./ui/work-runtime.mjs");
+  const { Etalon, data, db } = createLiveDataFixture();
+  const today = data.den(data.dnes());
+  db.zakazky = [
+    { id: "own-job", nazev: "nazev", faze: 1, cena: 10000, kdo: "owner", termin: today },
+    { id: "other-job", nazev: "nazev", faze: 1, cena: 10000, kdo: "other", termin: today },
+    { id: "unassigned-job", nazev: "nazev", faze: 1, cena: 10000, kdo: "", termin: today }
+  ];
+  db.sliby = [
+    { id: "own-promise", text: "text", kdo: "owner", termin: today, splneno: false },
+    { id: "other-promise", text: "text", kdo: "other", termin: today, splneno: false },
+    { id: "unassigned-promise", text: "text", kdo: "", termin: today, splneno: false }
+  ];
+  const board = vytvorWorkRuntime(Etalon).ctiBoard();
+
+  assert.equal(board.state, "ready");
+  assert.deepEqual([...board.rows.map(row => row.id)].sort(), [
+    "own-job", "own-promise", "unassigned-job", "unassigned-promise"
+  ]);
+  assert.equal(board.scope.ownerId, "owner");
+  assert.equal(board.metrics.openCount, 4);
+  assert.equal(board.metrics.unassignedCount, 2);
+  assert.equal(JSON.stringify(board).includes("other-job"), false);
+  assert.equal(JSON.stringify(board).includes("other-promise"), false);
+  assert.equal(JSON.stringify(board).toLowerCase().includes("capacity"), false);
+});
+
+test("Report separates issued invoices from paid receipts and labels account-wide sources", async () => {
+  const { vytvorWorkRuntime, serializujReport } = await import("./ui/work-runtime.mjs");
+  const { Etalon, data, db } = createLiveDataFixture();
+  const period = data.obdobi("tyden");
+  const outside = data.den(data.posun(data.zDne(period.od), -1));
+  db.zakazky = [
+    { id: "own-job", nazev: "nazev", faze: 1, cena: 10000, kdo: "owner", termin: period.do },
+    { id: "other-job", nazev: "nazev", faze: 1, cena: 10000, kdo: "other", termin: period.do }
+  ];
+  db.platby = [
+    { id: "issued-unpaid", zakazka: "own-job", cislo: "cislo", castka: 10000, vystaveno: period.od, zaplaceno: outside },
+    { id: "paid-old", zakazka: "own-job", cislo: "cislo", castka: 10000, vystaveno: outside, zaplaceno: period.do },
+    { id: "other-paid", zakazka: "other-job", cislo: "cislo", castka: 10000, vystaveno: period.od, zaplaceno: period.do }
+  ];
+  db.naklady = [{ id: "expense", popis: "popis", datum: period.od, castka: 10000 }];
+  const runtime = vytvorWorkRuntime(Etalon);
+  const report = runtime.ctiReport();
+
+  assert.equal(report.period.key, "tyden");
+  assert.equal(report.scope.ownerId, "owner");
+  assert.equal(report.metrics.invoiceCount, 1);
+  assert.equal(report.metrics.issuedAmount, 10000);
+  assert.equal(report.metrics.cashReceivedAmount, 20000);
+  assert.equal(report.metrics.accountCostsAmount, 10000);
+  assert.equal(report.invoices[0].id, "issued-unpaid");
+  assert.match(report.scope.cash, /account-wide/i);
+  assert.match(report.scope.costs, /account-wide/i);
+  assert.equal("hours" in report.metrics, false);
+
+  const json = serializujReport(report, "json");
+  const csv = serializujReport(report, "csv");
+  const markdown = serializujReport(report, "markdown");
+  assert.equal(JSON.parse(json).metrics.issuedAmount, 10000);
+  assert.equal(Object.hasOwn(JSON.parse(json).scope, "ownerId"), false,
+    "a report export must not expose the internal profile ID");
+  assert.equal(JSON.parse(json).metrics.cashReceivedAmount, 20000);
+  assert.match(csv, /20000/);
+  const hostileCsv = serializujReport({
+    ...report,
+    invoices: [{ ...report.invoices[0], number: "=1+1" }]
+  }, "csv");
+  assert.match(hostileCsv, /"'=1\+1"/, "CSV text that resembles a formula must be escaped for spreadsheet consumers");
+  assert.match(markdown, /Account-wide/i);
+  assert.equal(`${json}\n${csv}\n${markdown}`.includes(Etalon.gh.token()), false);
+});
+
+test("Actions reports actual Inbox filing results and safely handles stale retries", async () => {
+  const { vytvorWorkRuntime } = await import("./ui/work-runtime.mjs");
+  const { vytvorInboxRuntime } = await import("./ui/inbox-runtime.mjs");
+  const { Etalon, data, db } = createLiveDataFixture();
+  db.zakazky = [{ id: "job", nazev: "nazev", faze: 1, cena: 10000, kdo: "owner", termin: data.den(data.dnes()) }];
+  db.zapisy = [
+    { id: "note-suggested", text: "text", navrh: "job", kdo: "owner", zarazeno: false },
+    { id: "note-unassigned", text: "text", navrh: "", kdo: "", zarazeno: false }
+  ];
+  const inbox = vytvorInboxRuntime(Etalon);
+  const runtime = vytvorWorkRuntime(Etalon, inbox);
+  const initial = runtime.ctiActions();
+
+  assert.equal(initial.inbox.visibleCount, 2);
+  assert.equal(initial.inbox.withoutSuggestionCount, 1);
+  const first = runtime.confirmFileInbox(initial.inbox.ids);
+  assert.equal(first.status, "success");
+  assert.equal(first.count, 2);
+  assert.equal(first.undoAvailable, true);
+  assert.equal(inbox.cti().items.length, 0);
+  const stale = runtime.confirmFileInbox(initial.inbox.ids);
+  assert.equal(stale.status, "no-change");
+  assert.equal(stale.count, 0);
+  assert.equal(inbox.cti().items.length, 0);
+  const undo = runtime.undoFileInbox();
+  assert.equal(undo.status, "undone");
+  assert.equal(undo.changedData, true);
+  assert.equal(inbox.cti().items.length, 2);
+  assert.equal(runtime.ctiActions().history[0].outcome, "undone");
+  assert.equal(runtime.ctiActions().history[1].outcome, "no-change");
+});
+
+test("Actions opens route owners without claiming completion or changing business data", async () => {
+  const { vytvorWorkRuntime } = await import("./ui/work-runtime.mjs");
+  const { Etalon, data } = createLiveDataFixture();
+  const runtime = vytvorWorkRuntime(Etalon);
+  const before = JSON.stringify(data.db);
+  const result = runtime.openAction("report");
+
+  assert.equal(result.status, "opened");
+  assert.equal(result.changedData, false);
+  assert.equal(result.route, "report");
+  assert.equal(JSON.stringify(data.db), before);
+  assert.equal(runtime.ctiActions().history[0].outcome, "opened");
+});
+
+function createSeoRuntimeFixture({ signedIn = true } = {}) {
+  const day = offset => new Date(Date.UTC(2026, 0, offset + 1)).toISOString().slice(0, 10);
+  const scope = (property, from, to) => ({ property, from, to, type: "web" });
+  const queryRow = (gscKey, property, from, to, clicks) => ({
+    gscKey,
+    dotaz: "shared query",
+    prokliky: clicks,
+    zobrazeni: clicks * 10,
+    pozice: 4,
+    gscScope: scope(property, from, to),
+    gscDimensions: { query: "shared query" },
+  });
+  const dateRow = (gscKey, property, from, to, date, clicks) => ({
+    gscKey,
+    den: date,
+    prokliky: clicks,
+    zobrazeni: clicks * 10,
+    pozice: 4,
+    gscScope: scope(property, from, to),
+    gscDimensions: { date },
+  });
+  const firstPeriodFrom = day(10);
+  const firstPeriodTo = day(20);
+  const secondPeriodFrom = day(21);
+  const secondPeriodTo = day(30);
+  const canonicalSeo = {
+    slova: Array.from({ length: 22 }, (_, index) => ({
+      id: "word-" + index,
+      slovo: "keyword-" + index,
+      pozice: index + 1,
+      cil: 5,
+      zamer: "informational",
+      den: day(60),
+      historie: Array.from({ length: 35 }, (_, historyIndex) => ({
+        den: day(historyIndex),
+        pozice: historyIndex + 1,
+      })),
+    })),
+    audit: { titulky: false, meta: true },
+    stranky: Array.from({ length: 51 }, (_, index) => ({
+      id: "page-" + index,
+      url: index === 0 ? "/products" : index === 1 ? "http://site.invalid/old-page" : "https://site.invalid/page-" + index,
+      poznamka: "page note " + index,
+      den: day(60),
+    })),
+    onpage: { "op-title": true },
+    linky: Array.from({ length: 51 }, (_, index) => ({
+      id: "link-" + index,
+      url: index === 0 ? "http://site.invalid/source" : "https://site.invalid/source-" + index,
+      anchor: "anchor-" + index,
+      typ: "editorial",
+      stav: "live",
+      den: day(60),
+    })),
+    ai: Array.from({ length: 31 }, (_, index) => ({
+      id: "ai-" + index,
+      dotaz: "prompt-" + index,
+      my: index % 2 === 0,
+      rival: "competitor-" + index,
+      rivalCitovan: index % 2 !== 0,
+      den: day(60),
+    })),
+    gscImporty: [
+      {
+        id: "gsc-1",
+        csv: "PRIVATE GSC CSV BATCH ONE",
+        metadata: scope("sc-domain:one.invalid", firstPeriodFrom, firstPeriodTo),
+        kind: "dotazy",
+        importedAt: day(61),
+        keys: ["query-one-a", "query-one-b", "query-one-period-two", "date-one-a", "date-one-b"],
+      },
+      {
+        id: "gsc-2",
+        csv: "PRIVATE GSC CSV BATCH TWO",
+        metadata: scope("sc-domain:one.invalid", firstPeriodFrom, firstPeriodTo),
+        kind: "dotazy",
+        importedAt: day(62),
+        keys: ["query-two-a", "date-two-a"],
+      },
+    ],
+    gsc: [
+      queryRow("query-one-a", "sc-domain:one.invalid", firstPeriodFrom, firstPeriodTo, 2),
+      queryRow("query-one-b", "sc-domain:two.invalid", firstPeriodFrom, firstPeriodTo, 7),
+      queryRow("query-one-period-two", "sc-domain:one.invalid", secondPeriodFrom, secondPeriodTo, 11),
+      queryRow("query-two-a", "sc-domain:one.invalid", firstPeriodFrom, firstPeriodTo, 13),
+    ],
+    gscCas: [
+      dateRow("date-one-a", "sc-domain:one.invalid", firstPeriodFrom, firstPeriodTo, day(12), 3),
+      dateRow("date-one-b", "sc-domain:two.invalid", firstPeriodFrom, firstPeriodTo, day(12), 8),
+      dateRow("date-two-a", "sc-domain:one.invalid", firstPeriodFrom, firstPeriodTo, day(12), 17),
+    ],
+  };
+  const clientNormalizerInputs = [];
+  const db = {
+    seoData: {
+      slova: [{ id: "database-only", slovo: "database-only" }],
+      audit: { titulky: true },
+    },
+    klienti: [
+      { id: "client-website", jmeno: "Client Website", web: "HTTP://EXAMPLE.INVALID/contact", email: "private@example.invalid" },
+      { id: "client-no-website", jmeno: "No Website", web: "", email: "hidden@example.invalid" },
+    ],
+  };
+  const data = {
+    db,
+    dnes: () => new Date(Date.UTC(2026, 2, 2, 12)),
+    den: value => value.toISOString().slice(0, 10),
+    zmen: change => change(db),
+    webKlienta: value => {
+      clientNormalizerInputs.push(value);
+      return value === "HTTP://EXAMPLE.INVALID/contact" ? "https://example.invalid" : "";
+    },
+  };
+  let currentToken = signedIn ? "fixture-token" : "";
+  let ownerVerified = false;
+  let auditVerifiedAtMutation = false;
+  const seo = {
+    data: () => canonicalSeo,
+    limityGsc: () => ({ bytes: 1024 }),
+    onpageSeznam: [{ id: "fixture-canonical-item", nazev: "Canonical-only checklist item" }],
+    preklopAudit: key => {
+      auditVerifiedAtMutation = ownerVerified;
+      canonicalSeo.audit[key] = !canonicalSeo.audit[key];
+    },
+    parseGsc: (csv, metadata) => {
+      const [header, valuesLine] = String(csv).trim().split(/\r?\n/);
+      const headers = header.split(",");
+      const values = valuesLine.split(",");
+      const valueFor = name => values[headers.indexOf(name)];
+      const property = metadata.property;
+      const from = metadata.from;
+      const to = metadata.to;
+      const query = valueFor("Query");
+      return {
+        druh: "dotazy",
+        radky: [{
+          dotaz: query,
+          prokliky: Number(valueFor("Clicks")),
+          zobrazeni: Number(valueFor("Impressions")),
+          pozice: Number(valueFor("Position")),
+          gscScope: scope(property, from, to),
+          gscDimensions: { query },
+        }],
+        preskoceno: 2,
+        orezano: 3,
+        provenance: { csv: String(csv), metadata: { ...metadata }, headers },
+      };
+    },
+    ulozGsc: parsed => {
+      const id = "gsc-" + (canonicalSeo.gscImporty.length + 1);
+      const keys = parsed.radky.map((row, index) => id + "-row-" + index);
+      parsed.radky.forEach((row, index) => canonicalSeo.gsc.push({ ...row, gscKey: keys[index] }));
+      canonicalSeo.gscImporty.push({
+        id,
+        csv: parsed.provenance.csv,
+        metadata: parsed.provenance.metadata,
+        headers: parsed.provenance.headers,
+        kind: parsed.druh,
+        importedAt: day(63),
+        keys,
+      });
+      return { batchId: id, reimport: false, rows: keys.length };
+    },
+  };
+  const Etalon = {
+    data,
+    seo,
+    sklad: {
+      stav: () => ({
+        vazany: true,
+        fronta: 4,
+        kdy: "2026-03-01T10:15:00.000Z",
+        bezi: true,
+      }),
+      potiz: () => "Sync failed",
+    },
+    ucet: {
+      mam: () => signedIn,
+      adresa: () => "https://papayai-fixture.invalid",
+      token: () => currentToken,
+      klic: () => "fixture-key",
+    },
+  };
+  const requests = [];
+  const fetchImpl = async (input, init = {}) => {
+    const url = new URL(typeof input === "string" ? input : input.url);
+    requests.push({ path: url.pathname, method: init.method || "GET", headers: init.headers || {} });
+    if (url.pathname !== "/rest/v1/rpc/je_nas") throw new Error("Unexpected fixture request: " + url.href);
+    const response = new Response("true", { status: 200 });
+    response.json = async () => {
+      ownerVerified = true;
+      return true;
+    };
+    return response;
+  };
+  return {
+    Etalon,
+    fetchImpl,
+    seo: canonicalSeo,
+    clientNormalizerInputs,
+    requests,
+    setToken: value => { currentToken = value; },
+    get ownerVerified() { return ownerVerified; },
+    get auditVerifiedAtMutation() { return auditVerifiedAtMutation; },
+  };
+}
+
+test("growth runtime exposes complete SEO records through the canonical owner", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const fixture = createSeoRuntimeFixture();
+  const runtime = vytvorGrowthRuntime(fixture.Etalon, fixture.fetchImpl);
+  const result = await runtime.read("seo");
+
+  assert.equal(result.route, "seo");
+  assert.ok(result.source && typeof result.source === "object");
+  assert.equal(result.seo.words.length, 22);
+  assert.equal(result.seo.words[0].term, "keyword-0", "SEO reads the canonical Etalon.seo.data owner");
+  assert.equal(result.seo.words[0].history.length, 35, "full manual keyword history is retained");
+  assert.equal(result.seo.pages.length, 51);
+  assert.equal(result.seo.pages[0].url, "/products");
+  assert.equal(result.seo.pages[1].url, "http://site.invalid/old-page");
+  assert.equal(result.seo.links.length, 51);
+  assert.equal(result.seo.links[0].url, "http://site.invalid/source");
+  assert.equal(result.seo.ai.length, 31);
+
+  const batches = result.seo.gsc.batches;
+  assert.equal(batches.length, 2);
+  const firstBatch = batches[0];
+  assert.equal(firstBatch.rowCount, 5);
+  assert.equal(firstBatch.properties.length, 2);
+  const propertyOne = firstBatch.properties.find(item => item.property === "sc-domain:one.invalid");
+  const propertyTwo = firstBatch.properties.find(item => item.property === "sc-domain:two.invalid");
+  assert.equal(propertyOne.reports.length, 2);
+  const firstPeriod = propertyOne.reports.find(report => report.from === "2026-01-11");
+  const secondPeriod = propertyOne.reports.find(report => report.from === "2026-01-22");
+  assert.equal(firstPeriod.queryRows.length, 1);
+  assert.equal(firstPeriod.queryRows[0].clicks, 2);
+  assert.equal(firstPeriod.dateRows.length, 1);
+  assert.equal(firstPeriod.dateRows[0].clicks, 3);
+  assert.equal(secondPeriod.queryRows.length, 1);
+  assert.equal(secondPeriod.queryRows[0].clicks, 11);
+  assert.equal(propertyTwo.reports[0].queryRows.length, 1);
+  assert.equal(propertyTwo.reports[0].queryRows[0].clicks, 7);
+  assert.equal(propertyTwo.reports[0].dateRows.length, 1);
+  assert.equal(batches[1].properties[0].reports[0].queryRows.length, 1);
+  assert.equal(batches[1].properties[0].reports[0].queryRows[0].clicks, 13,
+    "a repeated query in another import batch remains a separate row");
+  assert.equal(batches[1].properties[0].reports[0].dateRows[0].clicks, 17);
+  assert.equal(Object.hasOwn(firstBatch, "csv"), false);
+  assert.equal(JSON.stringify(result.seo.gsc).includes("PRIVATE GSC CSV"), false);
+});
+
+test("growth runtime retains metrics for incomplete GSC scopes without combining reports", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const fixture = createSeoRuntimeFixture();
+  const batch = fixture.seo.gscImporty[0];
+  const incompleteRows = [
+    {
+      key: "unknown-scope-query-one",
+      dotaz: "unknown query one",
+      prokliky: 2,
+      zobrazeni: 20,
+      pozice: 3,
+      gscScope: {},
+    },
+    {
+      key: "unknown-scope-query-two",
+      dotaz: "unknown query two",
+      prokliky: 5,
+      zobrazeni: 50,
+      pozice: 8,
+      gscScope: {},
+    },
+    {
+      key: "unknown-property-query",
+      dotaz: "unknown property query",
+      prokliky: 7,
+      zobrazeni: 70,
+      pozice: 6,
+      gscScope: { from: "2026-01-22", to: "2026-01-30", type: "web" },
+    },
+  ];
+  batch.keys.push(...incompleteRows.map(row => row.key));
+  fixture.seo.gsc.push(...incompleteRows.map(row => ({
+    ...row,
+    gscKey: row.key,
+    gscDimensions: { query: row.dotaz },
+  })));
+
+  const runtime = vytvorGrowthRuntime(fixture.Etalon, fixture.fetchImpl);
+  const result = await runtime.read("seo");
+  const unknown = result.seo.gsc.batches[0].properties.find(property => property.key === "unknown");
+
+  assert.deepEqual(
+    unknown.reports.map(report => ({
+      scopeComplete: report.scopeComplete,
+      rows: report.queryRows.map(row => ({
+        clicks: row.clicks,
+        impressions: row.impressions,
+        position: row.position,
+      })),
+    })),
+    [
+      {
+        scopeComplete: false,
+        rows: [
+          { clicks: 2, impressions: 20, position: 3 },
+          { clicks: 5, impressions: 50, position: 8 },
+        ],
+      },
+      {
+        scopeComplete: false,
+        rows: [{ clicks: 7, impressions: 70, position: 6 }],
+      },
+    ],
+    "unknown rows keep their exact metrics in separate incomplete report scopes",
+  );
+});
+
+test("growth runtime checks canonical GSC byte limits before reading and returns safe parser counts", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const csv = "Query,Clicks,Impressions,Position\nnew query,5,50,3";
+  const metadata = {
+    property: "sc-domain:one.invalid",
+    from: "2026-02-01",
+    to: "2026-02-28",
+    type: "web",
+  };
+
+  async function importObservation({ size, limit }) {
+    const fixture = createSeoRuntimeFixture();
+    if (limit === "missing-api") delete fixture.Etalon.seo.limityGsc;
+    if (limit === "missing-bytes") fixture.Etalon.seo.limityGsc = () => ({});
+    let reads = 0;
+    const runtime = vytvorGrowthRuntime(fixture.Etalon, fixture.fetchImpl);
+    const outcome = await runtime.importSeoGsc({
+      size,
+      async text() {
+        reads++;
+        return csv;
+      },
+    }, metadata).then(
+      value => ({ rejected: false, value }),
+      error => ({ rejected: true, error }),
+    );
+    return { reads, ...outcome };
+  }
+
+  const overLimit = await importObservation({ size: 1025 });
+  const missingApi = await importObservation({ size: 1, limit: "missing-api" });
+  const missingBytes = await importObservation({ size: 1, limit: "missing-bytes" });
+  const valid = await importObservation({ size: Buffer.byteLength(csv) });
+
+  assert.deepEqual(
+    {
+      overLimit: { reads: overLimit.reads, rejected: overLimit.rejected },
+      missingApi: { reads: missingApi.reads, rejected: missingApi.rejected },
+      missingBytes: { reads: missingBytes.reads, rejected: missingBytes.rejected },
+      counts: { preskoceno: valid.value?.preskoceno, orezano: valid.value?.orezano },
+    },
+    {
+      overLimit: { reads: 0, rejected: true },
+      missingApi: { reads: 0, rejected: true },
+      missingBytes: { reads: 0, rejected: true },
+      counts: { preskoceno: 2, orezano: 3 },
+    },
+    "oversize or unbounded input is rejected before file.text(), and parsed counts are returned",
+  );
+});
+
+test("growth runtime preserves full GSC property, type, and query text", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const fixture = createSeoRuntimeFixture();
+  const batch = fixture.seo.gscImporty[0];
+  const gscKey = "full-text-query";
+  const property = 'sc-domain:<example> "quoted".invalid';
+  const type = 'web<custom> "quoted"';
+  const query = 'query <main> "quoted" ' + "x".repeat(250);
+  batch.keys.push(gscKey);
+  fixture.seo.gsc.push({
+    gscKey,
+    dotaz: query,
+    prokliky: 29,
+    zobrazeni: 290,
+    pozice: 9,
+    gscScope: {
+      property,
+      from: "2026-02-01",
+      to: "2026-02-28",
+      type,
+    },
+    gscDimensions: { query },
+  });
+
+  const runtime = vytvorGrowthRuntime(fixture.Etalon, fixture.fetchImpl);
+  const result = await runtime.read("seo");
+  const projected = result.seo.gsc.batches.flatMap(batch =>
+    batch.properties.flatMap(owner => owner.reports.map(report => ({ owner, report }))),
+  ).find(({ report }) => report.queryRows.some(row => row.clicks === 29));
+  const projectedQuery = projected?.report.queryRows.find(row => row.clicks === 29);
+
+  assert.deepEqual(
+    {
+      property: projected?.owner.property,
+      type: projected?.report.type,
+      query: projectedQuery?.dimensions.find(dimension => dimension.key === "query")?.value,
+    },
+    { property, type, query },
+    "owner/imported GSC text remains exact instead of being sanitized or truncated",
+  );
+});
+
+test("SEO GSC date rows preserve exact date-only versus extra-dimension evidence", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const fixture = createSeoRuntimeFixture();
+  const batch = fixture.seo.gscImporty[0];
+  const date = "2026-01-12";
+  const dateOnlyKey = "date-only-row";
+  const extraDimensionsKey = "date-country-device-row";
+  batch.keys.push(dateOnlyKey, extraDimensionsKey);
+  fixture.seo.gscCas.push(
+    {
+      gscKey: dateOnlyKey,
+      den: date,
+      prokliky: 31,
+      zobrazeni: 310,
+      pozice: 5,
+      gscScope: {
+        property: "sc-domain:one.invalid",
+        from: "2026-01-11",
+        to: "2026-01-21",
+        type: "web",
+      },
+      gscDimensions: { date },
+    },
+    {
+      gscKey: extraDimensionsKey,
+      den: date,
+      prokliky: 37,
+      zobrazeni: 370,
+      pozice: 7,
+      gscScope: {
+        property: "sc-domain:one.invalid",
+        from: "2026-01-11",
+        to: "2026-01-21",
+        type: "web",
+      },
+      gscDimensions: { date, country: "Canada", device: "mobile" },
+    },
+  );
+
+  const runtime = vytvorGrowthRuntime(fixture.Etalon, fixture.fetchImpl);
+  const result = await runtime.read("seo");
+  const report = result.seo.gsc.batches[0].properties
+    .find(property => property.property === "sc-domain:one.invalid")
+    .reports.find(item => item.queryRows.some(row => row.clicks === 2));
+  const rows = report.dateRows.filter(row => row.clicks === 31 || row.clicks === 37);
+  const exactDateOnly = row => {
+    if (Array.isArray(row.dimensions)) {
+      const keys = row.dimensions.map(dimension =>
+        typeof dimension === "string" ? dimension : dimension?.key,
+      ).filter(Boolean);
+      return keys.length === 1 && keys[0] === "date";
+    }
+    return typeof row.dateOnly === "boolean" ? row.dateOnly : null;
+  };
+
+  assert.deepEqual(
+    rows.map(row => ({ clicks: row.clicks, exactDateOnly: exactDateOnly(row) })),
+    [
+      { clicks: 31, exactDateOnly: true },
+      { clicks: 37, exactDateOnly: false },
+    ],
+    "a date field alone must not make Date+country/device rows eligible for date-only trends",
+  );
+});
+
+test("SEO source projects canonical sync state and preserves unavailable state", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const fixture = createSeoRuntimeFixture();
+  const runtime = vytvorGrowthRuntime(fixture.Etalon, fixture.fetchImpl);
+  const connected = (await runtime.read("seo")).source;
+  const unavailableFixture = createSeoRuntimeFixture();
+  delete unavailableFixture.Etalon.sklad;
+  const unavailableRuntime = vytvorGrowthRuntime(unavailableFixture.Etalon, unavailableFixture.fetchImpl);
+  const unavailable = (await unavailableRuntime.read("seo")).source;
+  const syncFields = source => ({
+    syncAvailable: source.syncAvailable,
+    syncConnected: source.syncConnected,
+    pendingChanges: source.pendingChanges,
+    syncRunning: source.syncRunning,
+    syncError: source.syncError,
+    lastSyncAt: source.lastSyncAt,
+  });
+
+  assert.deepEqual(syncFields(connected), {
+    syncAvailable: true,
+    syncConnected: true,
+    pendingChanges: 4,
+    syncRunning: true,
+    syncError: "Sync failed",
+    lastSyncAt: "2026-03-01T10:15:00.000Z",
+  });
+  assert.deepEqual(syncFields(unavailable), {
+    syncAvailable: false,
+    syncConnected: null,
+    pendingChanges: null,
+    syncRunning: null,
+    syncError: null,
+    lastSyncAt: null,
+  }, "a missing store API is unavailable, not a connected-but-idle sync");
+});
+
+test("SEO on-page checklist projects the canonical API instead of a duplicate list", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const fixture = createSeoRuntimeFixture();
+  fixture.seo.onpage["fixture-canonical-item"] = true;
+  const runtime = vytvorGrowthRuntime(fixture.Etalon, fixture.fetchImpl);
+  const result = await runtime.read("seo");
+
+  assert.deepEqual(result.seo.onpage, [
+    { id: "fixture-canonical-item", label: "Canonical-only checklist item", done: true },
+  ]);
+});
+
+test("SEO route projects normalized client websites without contact data", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const fixture = createSeoRuntimeFixture();
+  const runtime = vytvorGrowthRuntime(fixture.Etalon, fixture.fetchImpl);
+  const result = await runtime.read("seo");
+
+  assert.deepEqual({
+    clients: result.clients,
+    normalizedInputs: fixture.clientNormalizerInputs,
+    leaksContact: JSON.stringify(result.clients ?? []).includes("private@example.invalid"),
+  }, {
+    clients: [{ id: "client-website", name: "Client Website", website: "https://example.invalid" }],
+    normalizedInputs: ["HTTP://EXAMPLE.INVALID/contact", ""],
+    leaksContact: false,
+  });
+});
+
+
+test("growth runtime guards SEO audit writes with signed-in owner access", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const fixture = createSeoRuntimeFixture();
+  const runtime = vytvorGrowthRuntime(fixture.Etalon, fixture.fetchImpl);
+
+  await runtime.writeSeo("preklopAudit", "titulky");
+  assert.equal(fixture.seo.audit.titulky, true, "the canonical SEO data changes after an authorized toggle");
+  assert.equal(fixture.ownerVerified, true);
+  assert.equal(fixture.auditVerifiedAtMutation, true, "the canonical mutator runs after the owner check");
+  assert.deepEqual(fixture.requests.map(request => request.path), ["/rest/v1/rpc/je_nas"]);
+  assert.equal(fixture.requests[0].headers.apikey, "fixture-key");
+  assert.equal(fixture.requests[0].headers.Authorization, "Bearer fixture-token");
+
+  const signedOut = createSeoRuntimeFixture({ signedIn: false });
+  const signedOutRuntime = vytvorGrowthRuntime(signedOut.Etalon, signedOut.fetchImpl);
+  await Promise.resolve().then(() => signedOutRuntime.writeSeo("preklopAudit", "titulky")).catch(() => {});
+  assert.equal(signedOut.seo.audit.titulky, false, "a signed-out account cannot change canonical SEO data");
+});
+
+test("growth runtime rejects a GSC import when reading the file changes sessions", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const fixture = createSeoRuntimeFixture();
+  const runtime = vytvorGrowthRuntime(fixture.Etalon, fixture.fetchImpl);
+  const importsBefore = fixture.seo.gscImporty.length;
+  const queryRowsBefore = fixture.seo.gsc.length;
+  let fileReads = 0;
+  const file = {
+    size: 100,
+    async text() {
+      fileReads++;
+      fixture.setToken("changed-token");
+      return "Query,Clicks,Impressions,Position\nnew query,5,50,3";
+    },
+  };
+
+  await assert.rejects(
+    runtime.importSeoGsc(file, {
+      property: "sc-domain:one.invalid",
+      from: "2026-02-01",
+      to: "2026-02-28",
+      type: "web",
+    }),
+    /session changed/i,
+  );
+  assert.equal(fileReads, 1, "the runtime reads the file text");
+  assert.equal(fixture.ownerVerified, true, "the import uses the verified owner session");
+  assert.deepEqual(fixture.requests.map(request => request.path), ["/rest/v1/rpc/je_nas"]);
+  assert.equal(fixture.seo.gscImporty.length, importsBefore);
+  assert.equal(fixture.seo.gsc.length, queryRowsBefore, "a stale session does not persist parsed query rows");
+});
+function createPublicSeoRuntimeFixture() {
+  const fixture = createSeoRuntimeFixture();
+  const publicModel = require("./seo-public.js");
+  const rawSnapshot = {
+    schema_version: 1,
+    site_id: "dsak-tech",
+    canonical_url: "https://www.dsak.tech/",
+    state: "recorded",
+    snapshot_date: "2026-10-17",
+    measured_at: "2026-10-17T12:00:00Z",
+    last_success_at: "2026-10-17T12:00:00Z",
+    run_id: "9.1",
+    source_commit: "0000000000000000000000000000000000000000",
+    last_changed_at: "2026-10-17T12:00:00Z",
+    method: "static-html-audit",
+    method_version: "1.0.0",
+    score: 87,
+    coverage: { measured_pages: 3, discovered_pages: 3, failed_pages: 0 },
+    categories: [
+      { id: "technika", score: 87, proxy: false },
+      { id: "obsah", score: 87, proxy: false },
+      { id: "stranka", score: 87, proxy: false },
+      { id: "schema", score: 87, proxy: false },
+      { id: "rychlost", score: 87, proxy: false },
+      { id: "ai", score: 87, proxy: false },
+      { id: "obrazky", score: 87, proxy: false },
+    ],
+    findings: [{ code: "T01", severity: "vysoka", count: 1 }],
+    history: [],
+    privateHash: "PRIVATE PUBLIC HASH",
+    rawCsv: "PRIVATE PUBLIC CSV",
+  };
+  let state = { snapshot: rawSnapshot, status: "ready" };
+  let refreshCalls = 0;
+  const listeners = new Set();
+  const browserListeners = { online: new Set(), offline: new Set() };
+  const browserEnvironment = {
+    navigator: { onLine: false },
+    addEventListener(type, listener) {
+      browserListeners[type]?.add(listener);
+    },
+    removeEventListener(type, listener) {
+      browserListeners[type]?.delete(listener);
+    },
+    setOnline(online) {
+      this.navigator.onLine = online;
+      for (const listener of browserListeners[online ? "online" : "offline"]) listener();
+    },
+  };
+  const emitFeed = () => {
+    for (const listener of listeners) listener(state);
+  };
+  const feed = {
+    get() {
+      return state;
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    async refresh() {
+      if (!browserEnvironment.navigator.onLine) return state;
+      refreshCalls++;
+      state = { snapshot: rawSnapshot, status: "loading" };
+      emitFeed();
+      await Promise.resolve();
+      state = { snapshot: rawSnapshot, status: "ready" };
+      emitFeed();
+      return state;
+    },
+  };
+  fixture.Etalon.seoPublic = publicModel;
+  fixture.Etalon.seoPublicFeed = feed;
+  fixture.browserEnvironment = browserEnvironment;
+  fixture.setFeedState = (next) => {
+    state = next;
+    emitFeed();
+  };
+  fixture.getRefreshCalls = () => refreshCalls;
+  return { ...fixture, publicModel, rawSnapshot, feed };
+}
+
+test("growth SEO runtime exposes and subscribes to sanitized public feed state", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const fixture = createPublicSeoRuntimeFixture();
+  const runtime = vytvorGrowthRuntime(fixture.Etalon, fixture.fetchImpl, undefined, fixture.browserEnvironment);
+
+  const result = await runtime.read("seo");
+  assert.equal(result.publicAudit.status, "ready");
+  assert.equal(result.publicAudit.online, false);
+  assert.deepEqual(result.publicAudit.snapshot, fixture.publicModel.sanitize(fixture.rawSnapshot));
+  assert.equal(Object.hasOwn(result.publicAudit.snapshot, "privateHash"), false);
+  assert.equal(Object.hasOwn(result.publicAudit.snapshot, "rawCsv"), false);
+
+  const updates = [];
+  const unsubscribe = runtime.subscribeSeoPublic((state) => updates.push(state));
+  fixture.browserEnvironment.setOnline(true);
+  assert.equal(updates.at(-1).online, true);
+  assert.equal(updates.at(-1).status, "ready");
+  assert.equal(fixture.getRefreshCalls(), 0, "online events update state without refreshing the feed");
+
+  const refresh = runtime.refreshSeoPublic();
+  assert.equal(updates.at(-1).status, "loading", "refreshing is distinct from an available prior snapshot");
+  const refreshed = await refresh;
+  assert.equal(fixture.getRefreshCalls(), 1);
+  assert.equal(refreshed.status, "ready");
+  assert.equal(updates.at(-1).status, "ready");
+
+  fixture.setFeedState({ snapshot: fixture.rawSnapshot, status: "error" });
+  assert.equal(updates.at(-1).snapshot.score, 87, "an error can preserve the last report");
+  fixture.setFeedState({ snapshot: null, status: "error" });
+  assert.equal(updates.at(-1).snapshot, null, "an error without a prior report stays distinct");
+  fixture.setFeedState({ snapshot: null, status: "unavailable" });
+  assert.equal(updates.at(-1).status, "unavailable");
+  assert.equal(updates.at(-1).snapshot, null, "unavailable with no report is explicit");
+
+  fixture.browserEnvironment.setOnline(false);
+  assert.equal(updates.at(-1).online, false);
+  assert.equal(fixture.getRefreshCalls(), 1, "offline events do not create feed requests");
+  const updateCount = updates.length;
+  unsubscribe();
+  fixture.browserEnvironment.setOnline(true);
+  fixture.setFeedState({ snapshot: fixture.rawSnapshot, status: "loading" });
+  assert.equal(updates.length, updateCount, "unsubscribed listeners receive no further changes");
+});
+
+test("growth SEO runtime resolves a public client audit without exposing its hash", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const fixture = createPublicSeoRuntimeFixture();
+  const privateHash = "ab".repeat(32);
+  let finishDigest;
+  let digestInput = "";
+  const digestResult = new Promise((resolve) => {
+    finishDigest = resolve;
+  });
+  const cryptoImpl = {
+    subtle: {
+      digest(algorithm, data) {
+        assert.equal(algorithm, "SHA-256");
+        digestInput = new TextDecoder().decode(data);
+        return digestResult;
+      },
+    },
+  };
+  const web = {
+    otisk: privateHash,
+    stav: "ok",
+    stranek: 3,
+    skore: 87,
+    kategorie: { technika: { skore: 90, nahrada: false, vaha: 2 } },
+    nalezy: [{
+      kod: "T01",
+      zavaznost: "vysoka",
+      text: "Unsafe <script> title",
+      cesta: "/articles/1",
+      oprava: "Add a useful title",
+      kategorie: "technika",
+      secret: "private",
+    }],
+    minule: { vzniklo: "2026-10-16", skore: 80 },
+    drift: [{
+      pravidlo: "T01",
+      zavaznost: "vysoka",
+      cesta: "/articles/1",
+      text: "Unsafe <script> drift",
+    }],
+    posudek: "Review the title",
+  };
+  const hashes = [];
+  fixture.Etalon.zvenku = {
+    seoProWeb(hash) {
+      hashes.push(hash);
+      return hash === privateHash ? web : null;
+    },
+    seoMeze() {
+      return { strop: 14, archiv: 60 };
+    },
+  };
+  const runtime = vytvorGrowthRuntime(fixture.Etalon, fixture.fetchImpl, cryptoImpl);
+
+  const resolution = runtime.resolveSeoClient("HTTPS://Client.Example..");
+  assert.equal(resolution.status, "pending");
+  await Promise.resolve();
+  assert.equal(digestInput, "client.example");
+  finishDigest(Uint8Array.from({ length: 32 }, () => 0xab).buffer);
+  const resolved = await resolution;
+
+  assert.equal(resolution.status, "client-match");
+  assert.equal(resolved.status, "client-match");
+  assert.equal(resolved.feedStatus, "ready");
+  assert.equal(resolved.snapshotDate, fixture.rawSnapshot.snapshot_date);
+  assert.deepEqual(resolved.limits, { staleAfterDays: 14, archiveAfterDays: 60 });
+  assert.equal(resolved.audit.state, "ok");
+  assert.equal(resolved.audit.score, 87);
+  assert.equal(resolved.audit.pages, 3);
+  assert.equal(resolved.audit.categories[0].id, "technika");
+  assert.equal(resolved.audit.findings[0].path, "/articles/1");
+  assert.equal(resolved.audit.findings[0].text.includes("<"), false);
+  assert.equal(resolved.audit.drift[0].text.includes("<"), false);
+  assert.equal(Object.hasOwn(resolved.audit, "otisk"), false);
+  assert.equal(JSON.stringify(resolved).includes(privateHash), false);
+  assert.equal(JSON.stringify(resolved).includes("PRIVATE PUBLIC HASH"), false);
+  assert.equal(JSON.stringify(resolved).includes("<script>"), false);
+  assert.deepEqual(hashes, [privateHash]);
+});
+
+test("growth SEO runtime reports unavailable crypto without resolving a client match", async () => {
+  const { vytvorGrowthRuntime } = await import("./ui/growth-runtime.mjs");
+  const fixture = createPublicSeoRuntimeFixture();
+  let lookups = 0;
+  fixture.Etalon.zvenku = {
+    seoProWeb() {
+      lookups++;
+      return null;
+    },
+    seoMeze() {
+      return { strop: 14, archiv: 60 };
+    },
+  };
+  const runtime = vytvorGrowthRuntime(fixture.Etalon, fixture.fetchImpl, {
+    subtle: {
+      async digest() {
+        throw new Error("crypto unavailable");
+      },
+    },
+  });
+
+  const resolution = runtime.resolveSeoClient("client.example");
+  assert.equal(resolution.status, "pending");
+  const result = await resolution;
+  assert.equal(resolution.status, "crypto-error");
+  assert.equal(result.status, "crypto-error");
+  assert.equal(Object.hasOwn(result, "audit"), false);
+  assert.equal(lookups, 0);
 });

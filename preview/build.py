@@ -1762,9 +1762,14 @@ def sestav_vision_appku() -> str:
         skript = bundle_path.read_text(encoding="utf-8").replace("</script", "<\\/script")
         bundle_styl = bundle_path.with_suffix(".css").read_text(encoding="utf-8")
 
-    core_files = ("esc.js", "data.js", "cashflow.js", "sablony.js", "crm-spolecne.js", "gh.js", "ucet.js", "sklad.js")
+    core_files = ("esc.js", "data.js", "cashflow.js", "sablony.js", "crm-spolecne.js", "gh.js", "ucet.js", "sklad.js", "qr.js")
     core = "\n".join((PREVIEW / name).read_text(encoding="utf-8") for name in core_files)
+    core += "\n" + (PREVIEW / "moduly" / "41-seo.js").read_text(encoding="utf-8")
+    core += "\n" + (PREVIEW / "moduly" / "70-terminy.js").read_text(encoding="utf-8")
     core += "\n" + (PREVIEW / "moduly" / "72-github.js").read_text(encoding="utf-8")
+    core += "\n" + (PREVIEW / "moduly" / "90-radar.js").read_text(encoding="utf-8")
+    core += "\n" + (PREVIEW / "moduly" / "98-bydleni.js").read_text(encoding="utf-8")
+    core += "\n" + (PREVIEW / "moduly" / "99-provoz.js").read_text(encoding="utf-8")
     core = bez_komentaru_js(core).replace("</script", "<\\/script")
     zkontroluj_syntaxi(core)
     styl = (PREVIEW / "ui" / "vision.css").read_text(encoding="utf-8") + "\n" + bundle_styl

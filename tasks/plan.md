@@ -369,17 +369,17 @@ Každý řádek odkazuje na úplný popis ve vizuálním auditu: skutečný stav
 | 16 | `terminy` | Priorita a blízkost termínu, ne jen kalendářní dekorace | UI-07 |
 | 17 | `kalendar` | Agenda i kalendář, DST a dlouhé události, dotyk i klávesnice | UI-07 |
 | 18 | `seo` | Public audit jako první poloha, soukromé Studio oddělené | SEO-05, SEO-06 |
-| 19 | `radar` | Skutečné zdroje, freshness, scoped GSC, žádné false-ready | UI-09, DAT-07 |
+| 19 | `radar` | Nálezy, ruční SEO a Search Console jsou oddělené; viditelný scope batch/property/period/type a freshness, bez falešného ready stavu | UI-09, DAT-07 |
 | 20 | `outreach` | Draft, provenience a lidské schválení; žádné samovolné odeslání | UI-08 |
 | 21 | `automation-leads` | Deduplikace, exclusion/opt-out, práce s dalším krokem | UI-08 |
-| 22 | `automation-sends` | Jen doložené odeslání/stav; nedostupný transport nepředstírat | UI-09 |
-| 23 | `automation-accounts` | Reálné připojení, oprávnění a bezpečná diagnostika | UI-09 |
+| 22 | `automation-sends` | Potvrzený audit odděleně od pending/uncertain/failed fronty; read-only, nedostupný transport se netváří jako odeslaný | UI-09 |
+| 23 | `automation-accounts` | Active příznak účtu, authorization, heartbeat helperu a discovery mají oddělené důkazy; surový helper status se nezobrazuje | UI-09 |
 | 24 | `automation-replies` | Skutečné odpovědi, thread a ruční návazná akce | UI-08 |
-| 25 | `automation` | Enabled/authorized/healthy jako tři různé věci | UI-09 |
+| 25 | `automation` | Enabled, authorized a healthy zůstávají oddělené; policy/evidence pouze read-only, bez ovládání aktivace | UI-09 |
 | 26 | `board` | Osobní pracovní závazky, čitelný stav, ne nový týmový produkt | UI-10 |
 | 27 | `report` | Populace, období a zdroj metrik; export bez tajemství | UI-10 |
-| 28 | `ukony` | Konkrétní akční fronta, bezpečné opakování a historie výsledku | UI-10 |
-| 29 | `github` | Read/write scope, průběh a viditelná chyba skutečné operace | UI-10 |
+| 28 | `ukony` | Skutečná Inbox fronta, výslovné potvrzení, doložený výsledek a vrácení poslední změny | UI-10 |
+| 29 | `github` | Osobní příspěvky a repozitáře, GitHub API pouze pro čtení | UI-10 |
 | 30 | `pripojeni` | Lokální GitHub token, žádná synchronizace ani export tokenu | UI-10 |
 | 31 | `prihlaseni` | Auth bez překrytí veřejného SEO, předvídatelné chyby/callback | UI-12, SEO-04 |
 | 32 | `data` | Verze exportu, validace importu, prokazatelná obnova | UI-12, DAT-06 |
