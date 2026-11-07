@@ -182,12 +182,20 @@ test("Settings labels float clear of populated field values", async t => {
     return {
       label: label.textContent.trim(),
       shrink: label.dataset.shrink,
+      color: getComputedStyle(label).color,
       labelBottom: labelRect.bottom,
       inputTop: inputRect.top
     };
     }).filter(Boolean));
 
     assert.ok(fields.length >= 7, `Expected finance fields, got ${fields.length}`);
+    const unreadable = fields.filter(field => field.color !== "rgb(203, 213, 225)");
+    assert.deepEqual(unreadable, [], `${mode} field labels do not use the dark-surface text token: ${JSON.stringify(fields)}`);
+    const accountBalance = workspace.getByLabel("Account balance (CZK)", { exact: true });
+    await accountBalance.focus();
+    const focusedColor = await accountBalance.evaluate(input => getComputedStyle(input.closest(".MuiFormControl-root").querySelector(".MuiInputLabel-root")).color);
+    assert.equal(focusedColor, "rgb(203, 213, 225)", `${mode} focused label must keep its contrast token`);
+    await accountBalance.evaluate(input => input.blur());
     const overlaps = fields.filter(field => field.shrink !== "true" || field.inputTop < field.labelBottom + 2);
     assert.deepEqual(overlaps, [], `${mode} field labels overlap their values: ${JSON.stringify(fields)}`);
   }
