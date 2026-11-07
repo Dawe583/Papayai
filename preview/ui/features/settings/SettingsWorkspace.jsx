@@ -60,6 +60,7 @@ function SettingField({ settingKey, label, value, type = "text", onCommit }) {
       onChange={event => setDraft(event.target.value)}
       onBlur={() => onCommit?.(settingKey, draft)}
       inputProps={{ inputMode: type === "number" ? "decimal" : undefined }}
+      InputLabelProps={{ shrink: true, sx: { transform: "translate(14px, -15px) scale(0.75)" } }}
     />
   );
 }

@@ -85,6 +85,7 @@ const aliasPlugin = {
     }));
     pluginBuild.onResolve({ filter: /^react-router-dom$/ }, () => ({ path: join(SHIMS, "react-router-dom.jsx") }));
     pluginBuild.onResolve({ filter: /^uuid$/ }, () => ({ path: join(SHIMS, "uuid.js") }));
+    pluginBuild.onResolve({ filter: /^@mui\/material\/Icon$/ }, () => ({ path: join(SHIMS, "material-icon.jsx") }));
   },
 };
 
@@ -200,6 +201,7 @@ async function verify(pages) {
 
       let markerFound = false;
       let markerError = null;
+      let iconReport = { count: 0, unresolved: [] };
       try {
         await page.goto(`file://${item.htmlPath}`, { waitUntil: "load", timeout: 30000 });
         await page.waitForFunction(
@@ -208,6 +210,14 @@ async function verify(pages) {
           { timeout: 20000 }
         );
         markerFound = true;
+        iconReport = await page.evaluate(() => {
+          const icons = [...document.querySelectorAll(".material-icons-round")];
+          return {
+            count: icons.length,
+            unresolved: icons.filter(icon => icon.tagName.toLowerCase() !== "svg" || icon.textContent.trim())
+              .map(icon => icon.textContent.trim() || icon.tagName.toLowerCase())
+          };
+        });
       } catch (error) {
         markerError = error.message.split("\n")[0];
       }
@@ -219,6 +229,7 @@ async function verify(pages) {
         marker: item.marker,
         markerFound,
         markerError,
+        iconReport,
         pageErrors,
         consoleErrors,
         externalRequests,
@@ -257,7 +268,7 @@ async function main() {
 
   const results = await verify(built);
   console.log(JSON.stringify({ commit: manifest.commit, verification: "playwright", pages: results }, null, 2));
-  const failed = results.filter(result => !result.markerFound || result.pageErrors.length > 0 || result.externalRequests.length > 0);
+  const failed = results.filter(result => !result.markerFound || result.iconReport.count === 0 || result.iconReport.unresolved.length > 0 || result.pageErrors.length > 0 || result.externalRequests.length > 0);
   if (failed.length > 0) process.exit(1);
 }
 

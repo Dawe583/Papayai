@@ -36,8 +36,8 @@ const callbacks = {
   onSortCollections: (key, direction) => window.__settingsCalls.push(["sort", key, direction]),
   onCollectionPage: page => window.__settingsCalls.push(["page", page])
 };
-window.__renderSettings = (section, model) => ReactDOM.flushSync(() => rootNode.render(
-  <ThemeProvider theme={visionTheme}>
+window.__renderSettings = (section, model, mode = "dark") => ReactDOM.flushSync(() => rootNode.render(
+  <ThemeProvider theme={visionTheme(mode)}>
     <VisionUIControllerProvider>
       <SettingsWorkspace section={section} model={model} {...callbacks} />
     </VisionUIControllerProvider>
@@ -164,6 +164,33 @@ test("SettingsWorkspace renders supplied settings and forwards setting callbacks
     ["sign-out"]
   ]);
   assert.deepEqual(pageErrors, []);
+});
+
+test("Settings labels float clear of populated field values", async t => {
+  const { page } = await renderHarness(t);
+  const workspace = page.getByRole("region", { name: "Settings workspace" });
+  for (const mode of ["dark", "light"]) {
+    await page.evaluate(({ model, mode }) => window.__renderSettings("settings", model, mode), { model: settingsModel, mode });
+    await workspace.waitFor({ timeout: 5000 });
+
+    const fields = await workspace.locator(".MuiTextField-root").evaluateAll(nodes => nodes.map(field => {
+    const input = field.querySelector("input");
+    const label = field.querySelector(".MuiInputLabel-root");
+    if (!input || !label) return null;
+    const inputRect = input.getBoundingClientRect();
+    const labelRect = label.getBoundingClientRect();
+    return {
+      label: label.textContent.trim(),
+      shrink: label.dataset.shrink,
+      labelBottom: labelRect.bottom,
+      inputTop: inputRect.top
+    };
+    }).filter(Boolean));
+
+    assert.ok(fields.length >= 7, `Expected finance fields, got ${fields.length}`);
+    const overlaps = fields.filter(field => field.shrink !== "true" || field.inputTop < field.labelBottom + 2);
+    assert.deepEqual(overlaps, [], `${mode} field labels overlap their values: ${JSON.stringify(fields)}`);
+  }
 });
 
 test("Data and backup forwards files, collection controls, and guarded erase", async t => {

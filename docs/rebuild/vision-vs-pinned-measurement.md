@@ -29,7 +29,7 @@ Měřené vypočtené styly, 1440 x 900, tmavý režim.
 | Pozadí těla v tmavém režimu | vložený PNG gradient | totéž | **shoda** |
 | Karta KPI na Přehledu | radius 20 px, stín `rgba(0,0,0,0.05) 0 20px 27px`, gradient 127,09°, výplň 17 px | radius 20 px, tentýž stín a gradient, výplň 17 px | **shoda** |
 | Karta na Cash | radius 20 px, tentýž stín a gradient, výplň 22 px | totéž | **shoda** |
-| Karta v Nastavení | radius 20 px, stín `xxl` po opravě, **gradient 310° `rgb(20,23,39)` až `rgb(58,65,111)`** | radius 20 px, stín `xxl`, gradient 127,09° `rgba(6,11,40,.94)` až `rgba(10,14,35,.49)` | **rozdíl v gradientu** |
+| Karta v Nastavení | radius 20 px, stín `xxl`, gradient 127,09° `rgba(6,11,40,.94)` až `rgba(10,14,35,.49)` | totéž | **shoda materiálu** |
 | Světlý režim | `rgb(244,246,251)`, žádný obrázek | reference světlý režim nemá, zůstává tmavá | **rozdíl ze záměru**: Day skin je papayai přírůstek, ne upstream |
 
 ## Dva nálezy, které měření odhalilo a které byly v kódu
@@ -45,11 +45,11 @@ Ověřeno po opravě: `node prime/brany.js build vision-routes vision-shell` vš
 
 Cílené testy: build 4/4, Search 4/4, Settings 2/2, Capture 6/6, finance 16/16, Promises 1/1, runtime 43/43, Settings runtime 3/3, Deadlines 1/1, GitHub 4/4, Automation 1/1, PWA 17/17, Undo 1/1 a Routes 2/2. SQL discovery ověřil 55 kontrol s PGlite z vedlejšího worktree; tato závislost v hlavním worktree stále chybí. Oficiální dílčí běh `node prime/brany.js build vision-build vision-shell vision-runtime vision-routes` skončil kódem 0 u všech pěti bran včetně `build`; úplná sada spuštěna nebyla.
 
-Poslední izolovaný build a `ui-shots` zachytily 344 PNG: 40 tras, 3 interaktivní plochy, 390/768/1440/1920 px, den/noc, bez chyby stránky, přetečení, vynechané plochy či vnějšího HTTP požadavku. Běh trval 136,1 s; snímky a manifest jsou dočasně v `/tmp/papayai-vision-final-gXemC2/shots/`. Toto měření není pixelové porovnání ani lidská akceptace všech tras.
+Poslední izolovaný build a `ui-shots` zachytily 344 PNG: 40 tras, 3 interaktivní plochy, 390/768/1440/1920 px, den/noc, bez chyby stránky, přetečení, vynechané plochy či vnějšího HTTP požadavku. Běh trval 136,0 s; aktuální snímky a manifest jsou dočasně v `/tmp/papayai-vision-label-fix-shots/`. Oprava zároveň posouvá štítky polí Settings nad hodnoty; samostatný browser test kontroluje 7 polí a `ui-settings-workspace-test.cjs` prošel 3/3. Toto měření není pixelové porovnání ani lidská akceptace všech tras.
 
 - **Gradient panelů sjednocen.** Všech 16 původních míst bez sdílené karty nyní používá `VisionCard`, spolu se čtyřmi nově sjednocenými skupinami; test hlídá přesně 20 zdrojových deklarací a zakazuje původní tmavé `VuiBox` gradienty. Tmavý režim má připnutý 127,09° gradient, světlý kontrastní token `cardDark`. Tím se sjednocuje materiál a část typografie, ne geometrie ani pixelová shoda všech tras.
 - **Světlý režim nemá protějšek.** Upstream Vision UI Dashboard je tmavý; papayaiský Day skin je přírůstek. Srovnávat světlé snímky proti referenci nelze, jen proti tokenům tématu.
 - **Žádný pixel diff.** Snímky jsou dvojice k ručnímu pohledu, ne automatická metrika. Geometrii po oblastech (výška hlavičky, šířky sloupců, rozestupy) nikdo neměřil.
 - **Geometrie po oblastech není změřená.** Snímky jsou na 1920 na obou stranách, ale výšky hlaviček, šířky sloupců a rozestupy nikdo neporovnal.
 - **Bez živého Supabase.** Fixture je v paměti, `fetch` je stub.
-- **Ikony v referenci.** Chybí font Material Icons, takže glyfy upstream ikon se kreslí jako slova (`home`, `search`, `settings`); rozvržení to nemění, ale ikony se proti Papayai srovnat nedají.
+- **Ikony v referenci.** Referenční renderer nahrazuje Material Icons komponentami odpovídajících MUI rounded ikon. Každá z pěti stránek nyní vyžaduje aspoň jednu vykreslenou SVG ikonu, žádnou nevyřešenou ikonu, nulu chyb stránky a konzole a nulu vnějších požadavků; `node preview/ui/upstream-reference/render.mjs` prošel.
