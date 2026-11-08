@@ -9,7 +9,7 @@ import { IoWallet, IoStatsChart, IoDocumentText, IoBuild, IoGlobe, IoRocketSharp
 import { subscribeDataChanged } from "./data-events.js";
 
 const metrics = [
-  ["runway", "Runway days", "Runway days", IoRocketSharp],
+  ["runway", "Runway days", "runway", IoRocketSharp],
   ["cash", "Cash this month", "cashMesic", IoWallet],
   ["overdue", "Overdue", "overdue", IoStatsChart],
   ["pipeline", "Weighted pipeline", "pipelineVazena", IoGlobe],

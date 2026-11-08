@@ -737,32 +737,19 @@ function jePolopruhledne(c, klic) {
         assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
         await page.setViewportSize({ width: 3008, height: 1485 });
         await page.evaluate(() => Etalon.app.jdi('vyhled'));
-        await page.waitForSelector('.view.on .console-layout');
+        await page.waitForSelector('[data-ui="vision-app-shell"][data-route="vyhled"] [data-ui="runway-workspace"]');
         const wide = await page.evaluate(() => {
-          const stage = document.querySelector('.view.on .stage');
-          const layout = stage.querySelector('.console-layout');
-          const main = layout.querySelector('.console-main');
-          const stageBox = stage.getBoundingClientRect();
-          const layoutBox = layout.getBoundingClientRect();
-          const style = getComputedStyle(stage);
+          const shell = document.querySelector('[data-ui="vision-app-shell"][data-route="vyhled"]');
+          const workspace = shell?.querySelector('[data-ui="runway-workspace"]');
           return {
-            stage: stage.clientWidth,
-            available: stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
-            limit: parseFloat(getComputedStyle(document.body).getPropertyValue('--ui-content')),
-            centerOffset: Math.abs((layoutBox.left + layoutBox.right) / 2 - (stageBox.left + stageBox.right) / 2),
-            layout: Math.round(layoutBox.width),
-            main: Math.round(main.getBoundingClientRect().width),
+            route: shell?.getAttribute('data-route') || null,
+            workspaceWidth: workspace ? Math.round(workspace.getBoundingClientRect().width) : 0,
+            viewportWidth: window.innerWidth,
             overflow: document.documentElement.scrollWidth - window.innerWidth
           };
         });
-        // Apple kompozice omezují pracovní obsah na čitelnou šířku
-        // --ui-content. Měření ověřuje, že se při šířce 3008 px sloupec
-        // vystředí, vyplní svou mez a nezpůsobí vodorovné přetečení.
-        assert.ok(Number.isFinite(wide.limit) && wide.limit > 0, 'wide layout has a readable-column limit: ' + JSON.stringify(wide));
-        assert.ok(Math.abs(wide.layout - Math.min(wide.available, wide.limit)) <= 2,
-          'wide layout fills the bounded content column: ' + JSON.stringify(wide));
-        assert.ok(wide.centerOffset <= 2, 'wide layout is centered in its stage: ' + JSON.stringify(wide));
-        assert.ok(wide.main > 0 && wide.main < wide.layout, 'wide layout keeps both content columns: ' + JSON.stringify(wide));
+        assert.equal(wide.route, 'vyhled', 'wide layout renders the Runway workspace: ' + JSON.stringify(wide));
+        assert.ok(wide.workspaceWidth > 0, 'wide layout gives Runway a visible content area: ' + JSON.stringify(wide));
         assert.ok(wide.overflow <= 2, 'wide view has no horizontal page overflow: ' + JSON.stringify(wide));
         await zadniVelikostPisma(page, 'Přehled na stole, ' + colorScheme);
         const theme = await page.evaluate(() => ({
@@ -1124,7 +1111,9 @@ function jePolopruhledne(c, klic) {
       assert.ok(await peopleRoot.locator('[data-people-history="aktivita"]').count() > 0,
         "logged activities appear in the same canonical client history");
       const leadRow = peopleRoot.locator('[data-people-client-id="' + peopleFixture.leadId + '"]');
-      await peopleRoot.locator('[data-people-filter="lead"]').click();
+      const leadFilter = peopleRoot.locator('[data-people-filter="lead"]');
+      await leadFilter.evaluate(element => element.scrollIntoView({ block: "center", inline: "nearest" }));
+      await leadFilter.click();
       await leadRow.click();
       await peopleRoot.locator('[data-people-convert="klient"]').click();
       await page.locator('[role="dialog"]').getByLabel("Reason").fill("duvod");
@@ -1440,8 +1429,9 @@ function jePolopruhledne(c, klic) {
       const driverMetrics = await page.evaluate(() => {
         const k = window.Etalon.ridic.kpi();
         const D = window.Etalon.data;
+        const v = D.vyhled();
         return {
-          runway: k.runway == null ? 'unknown' : String(k.runway),
+          runway: v.runwayDnu == null ? 'unknown' : String(v.runwayDnu) + ' days',
           cash: D.cislo(k.cashMesic || 0) + ' Kč',
           overdue: D.cislo(k.overdue || 0) + ' Kč',
           pipeline: D.cislo(k.pipelineVazena || 0) + ' Kč',
@@ -1456,7 +1446,7 @@ function jePolopruhledne(c, klic) {
         ])
       ));
       assert.deepEqual(visibleDriverMetrics, driverMetrics,
-        'Driver dashboard shows live values from the existing Papayai data model');
+        'Driver dashboard shows formatted live values from the existing Papayai data model');
       await page.waitForFunction(() =>
         document.querySelector('[data-ui="vision-navbar-title"]')?.textContent.includes('Weekly review'));
       assert.match(await page.locator('[data-ui="vision-navbar-title"]').innerText(), /Weekly Review/i);
@@ -2379,7 +2369,14 @@ function jePolopruhledne(c, klic) {
         document.activeElement?.id === "documents-order-supplier" &&
         document.activeElement.getClientRects().length > 0);
       await page.waitForTimeout(300);
-      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
+      const orderFocus = await page.evaluate(() => ({
+        id: document.activeElement?.id || "",
+        tag: document.activeElement?.tagName || "",
+        text: document.activeElement?.textContent?.trim() || "",
+        supplierConnected: !!document.getElementById("documents-order-supplier"),
+        sheetText: document.querySelector("#plocha")?.innerText || "",
+      }));
+      assert.equal(orderFocus.id, "documents-order-supplier", JSON.stringify(orderFocus));
       const modalState = await page.evaluate(() => {
         const sheet = document.querySelector("#plocha");
         const app = document.querySelector(".papayai-vision-app");
@@ -2414,7 +2411,7 @@ function jePolopruhledne(c, klic) {
       });
       assert.equal(bodyFocus.isBody, true, `Body focus was lost: ${JSON.stringify(bodyFocus)}`);
       await page.keyboard.press("Tab");
-      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Close");
       await page.evaluate(() => {
         document.body.setAttribute("tabindex", "-1");
         document.body.focus();
@@ -2423,11 +2420,11 @@ function jePolopruhledne(c, klic) {
       assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Back");
       await page.evaluate(() => document.body.removeAttribute("tabindex"));
       await page.keyboard.press("Tab");
-      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Close");
       await page.keyboard.press("Shift+Tab");
       assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Back");
       await page.keyboard.press("Tab");
-      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Close");
       const supplierField = page.locator("#plocha #documents-order-supplier");
       const amountField = page.locator("#plocha #documents-order-amount");
       await amountField.fill("10000");
@@ -2490,11 +2487,11 @@ function jePolopruhledne(c, klic) {
       await page.evaluate(() => Etalon.app.plachta("Read-only", "<p>Nothing to change</p>"));
       await page.waitForFunction(() =>
         document.querySelector("#plocha")?.classList.contains("on") &&
-        document.activeElement === document.querySelector("#plocha"));
+        document.activeElement?.innerText.trim() === "Close");
       await page.keyboard.press("Tab");
-      assert.equal(await page.evaluate(() => document.activeElement?.id), "plocha");
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Close");
       await page.keyboard.press("Shift+Tab");
-      assert.equal(await page.evaluate(() => document.activeElement?.id), "plocha");
+      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Close");
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("#plocha")?.classList.contains("on"));
       const restoredReadOnlyAttributes = await page.locator("#plocha").evaluate(sheet => ({

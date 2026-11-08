@@ -167,7 +167,7 @@ const KOMBINACE = process.env.PRETEK_KUZE === 'plochy'
    se přeskočí a napíše se to. */
 const VSECHNY_POHLEDY = ['prehled', 'zakazky', 'kasa', 'vyhled', 'klienti', 'report',
   'radar', 'terminy', 'hromadka', 'nastaveni', 'provoz', 'cashflow', 'pipeline',
-  'klient', 'dokumenty', 'ridic', 'kalendar', 'automation', 'soukromi', 'sliby',
+  'klient', 'klient-plus', 'dokumenty', 'ridic', 'kalendar', 'automation', 'soukromi', 'sliby',
   'ukony', 'github', 'board', 'hledani', 'nabidky', 'pripojeni',
   'automation-leads', 'automation-sends', 'automation-accounts', 'automation-replies', 'seo'];
 

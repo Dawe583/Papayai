@@ -1025,19 +1025,10 @@ window.Etalon = window.Etalon || {};
   window.Etalon.plochy = window.Etalon.plochy || {};
 
   function jdi(jmeno, id, zpet) {
-    // ALIAS DETAILU, varianta A (`tasks/todo.md:1060`). Starých odkazů
-    // je 9 (šest data-go a tři kam, `tasks/todo.md:1065`), proto se jejich
-    // id překládá na hranici navigace: všechny zachovají id a kreslí tentýž workspace.
-    //
-    // OBA NÁZVY VEDOU NA JEDEN PRACOVNÍ PROSTOR. Klienti jsou migrovaná
-    // trasa React pláště (VisionApp.jsx:80, MIGRATED_ROUTES), takže
-    // klasický [data-view="klient-plus"] už není ten pohled, kterým se
-    // na klienta chodí dívat: je display:none !important
-    // (preview/ui/shell.css:17). Když tady stálo jen 'klient' → 'klient-plus',
-    // ťuknutí na řádek klienta z detailu zakázky dopadlo na skrytou
-    // klasiku a člověk dostal prázdnou obrazovku. Naměřeno 28. října 2026.
-    // Klasický zůstává k dispozici pod 'klient-detail' pro staré cesty,
-    // které ho ještě potřebují.
+    // OBA STARÉ NÁZVY DETAILU VEDOU NA JEDEN KLIENTSKÝ PRACOVNÍ PROSTOR.
+    // Odkazy přes klient i klient-plus zachovají id v app.arg; React plášť
+    // jej přečte při otevření klientů. Brána ui02-vazby našla 1 z 1
+    // neotevřených profilů, když klient-plus mířil na skrytý klasický detail.
     if (jmeno === 'klient' || jmeno === 'klient-plus') jmeno = 'klienti';
     // Co nesl krok zpet, spada sem a hned mizi: plocha obrazovku nemeni,
     // a kdyby se poloha udrzela dals, nesla by ji jina cesta. Dopredu,
@@ -1484,7 +1475,12 @@ window.Etalon = window.Etalon || {};
       // mimo obraz. preventScroll nechá výřez, kde je, a scrollTop 0
       // dorovná i to, co by prohlížeč bez podpory volby posunul sám.
       // Po opravě scrollTop 0 na 402, 1440 i 1920 (opravář, kolo 2).
-      try { prvni.focus({ preventScroll: true }); } catch (e) { try { prvni.focus(); } catch (e2) {} }
+      // Změřeno na New order: React nejprve zaostří dodavatele, ale tento
+      // fokus z nulového časovače ho ještě v prvních 300 ms přesune na Close.
+      // Zachovej fokus uvnitř plochy; jinak nastav první dostupný prvek.
+      if (!plocha.contains(document.activeElement)) {
+        try { prvni.focus({ preventScroll: true }); } catch (e) { try { prvni.focus(); } catch (e2) {} }
+      }
       var deska = plocha.querySelector('.stage');
       if (deska) deska.scrollTop = 0;
     }, 0);
