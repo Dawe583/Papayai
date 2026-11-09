@@ -586,6 +586,22 @@ function VisionApplication() {
     };
   }, []);
   useEffect(() => {
+    const handleKeyDown = (event) => {
+      // Cmd/Ctrl + K → Search (Papayai hledání)
+      if ((event.metaKey || event.ctrlKey) && event.key === "k") {
+        event.preventDefault();
+        navigate("hledani");
+      }
+      // Escape → Zavřít všechny otevřené dialogy (plátky)
+      if (event.key === "Escape") {
+        const dialogs = document.querySelectorAll(".app-sheet-overlay");
+        dialogs.forEach((d) => d.remove());
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+  useEffect(() => {
     const lock = document.querySelector(".zamek");
     if (!lock) return undefined;
     const observer = new MutationObserver(() => setLocked(lock.classList.contains("on")));
