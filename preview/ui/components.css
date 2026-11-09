@@ -188,6 +188,11 @@
   background: var(--mat-regular);
   margin-bottom: 8px;
   border-bottom: none;
+  transition: box-shadow var(--lg-duration-fast) var(--lg-easing-standard);
+}
+
+.app-list-item--card:hover {
+  box-shadow: var(--lg-shadow-sm);
 }
 
 .app-card {
@@ -197,6 +202,11 @@
   padding: 16px 20px;
   min-width: 0;
   overflow-x: hidden;
+  transition: box-shadow var(--lg-duration-fast) var(--lg-easing-standard);
+}
+
+.app-card:hover {
+  box-shadow: var(--lg-shadow-md);
 }
 
 .app-card--raised {
