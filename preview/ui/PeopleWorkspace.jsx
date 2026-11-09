@@ -483,7 +483,10 @@ function ClientProfile({ client, profile, onRefresh }) {
                 </li>
               ))}
             </ul>
-          ) : <p className="people-empty-note">No active jobs on the bench.</p>}
+          ) : <div className="people-empty-note" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 2 }}>
+            <AppIcon name="briefcase" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+            <p className="people-empty-note">No active jobs on the bench.</p>
+          </div>}
         </section>
       </div>
 
