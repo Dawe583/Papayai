@@ -273,7 +273,13 @@ export default function DeadlinesWorkspace() {
               </Fragment>
             );
           })}
-          {!skupinyA.length && <div className="deadlines-dated-empty"><b>Nothing here</b><span>Widen the range to see more.</span></div>}
+          {!skupinyA.length && (
+            <div className="deadlines-dated-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 2 }}>
+              <AppIcon name="calendar" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+              <VuiTypography variant="button" color="text" fontWeight="medium">Nothing here</VuiTypography>
+              <VuiTypography variant="caption" color="textSecondary">Widen the range to see more.</VuiTypography>
+            </div>
+          )}
         </div>
         <Button variant="outlined" color="info" size="medium" startIcon={<>+</>} onClick={pridejUkol} sx={{ minHeight: 44, mt: 2, ml: "auto", display: "block" }}>
           New task
