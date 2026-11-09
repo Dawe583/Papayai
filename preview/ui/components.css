@@ -712,6 +712,53 @@
   color: var(--neu-ink);
 }
 
+/* ============================================================
+   BADGE - stavový indikátor (barva nikdy nenese význam sama,
+   vždy textový popisek vedle ní)
+   ============================================================ */
+
+.app-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: var(--neu-radius-plny);
+  background: var(--mat-fill-2);
+  color: var(--neu-ink-2);
+  border: 1px solid var(--mat-separator);
+  font-size: var(--lg-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.app-badge--success {
+  background: var(--lg-success-fill);
+  color: var(--lg-success);
+  border-color: var(--lg-success);
+}
+
+.app-badge--warning {
+  background: var(--lg-warning-fill);
+  color: var(--lg-warning);
+  border-color: var(--lg-warning);
+}
+
+.app-badge--error {
+  background: var(--lg-error-fill);
+  color: var(--lg-error);
+  border-color: var(--lg-error);
+}
+
+.app-badge--neutral {
+  background: var(--mat-fill-1);
+  color: var(--neu-ink);
+  border-color: var(--mat-separator);
+}
+
 @media ((prefers-reduced-transparency: reduce), (prefers-contrast: more)) {
   .app-card, .app-list-item, .app-sheet {
     background: var(--mat-thick) !important;
@@ -720,4 +767,5 @@
   }
   .app-btn { background: var(--mat-fill-3) !important; }
   .app-chip { border: 1px solid var(--mat-separator) !important; }
+  .app-badge { border: 1px solid var(--mat-separator) !important; }
 }
