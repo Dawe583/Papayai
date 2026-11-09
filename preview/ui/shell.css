@@ -1,3 +1,10 @@
+/* Obal Vision UI — Apple HIG design system.
+   Funkční vrstva (postranní lišta, horní lišta, dock) nese Liquid Glass
+   quando je .liquid aktivní; obsahová vrstva nese standardní materiály
+   (--mat-*). Barva sama nikdy nenese význam. Komentáře v češtině
+   s diakritikou; zakázané glyphy (U+2010-U+2015, U+2212) nejsou
+   použity, pouze ASCII pomlčka. */
+
 html.papayai-vision-active {
   height: auto !important;
   min-height: 100%;
@@ -11,7 +18,7 @@ body.app.papayai-vision-active {
   height: auto !important;
   min-height: 100vh;
   overflow: visible !important;
-  background: #030c1d !important;
+  background: var(--mat-ultrathin) !important;
 }
 
 body.app.papayai-vision-active .view {
@@ -23,13 +30,13 @@ body.app.papayai-vision-active #papayai-vision-shell-root {
   min-height: 100vh;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: #030c1d;
+  background: var(--mat-ultrathin);
 }
 
 #papayai-vision-shell-root .papayai-vision-app {
   min-height: 100vh;
-  color: #fff;
-  background: #030c1d;
+  color: var(--neu-ink);
+  background: var(--mat-ultrathin);
 }
 
 #papayai-vision-shell-root .papayai-nav-link {
@@ -38,9 +45,10 @@ body.app.papayai-vision-active #papayai-vision-shell-root {
 }
 
 #papayai-vision-shell-root .papayai-nav-link:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--neu-focus);
   outline-offset: 2px;
 }
+
 #papayai-vision-shell-root .papayai-vision-app button,
 #papayai-vision-shell-root .papayai-vision-app .MuiIconButton-root {
   min-height: 44px;
@@ -60,20 +68,58 @@ body.app.papayai-vision-active #papayai-vision-shell-root {
   min-height: 44px;
 }
 
+/* Liquid Glass na funkční vrstvu obalu (HIG: sklo patří na navigační
+   prvky, které plavou nad obsahem). Bez .liquid třídy drží obal
+   standardní materiál. */
+body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active {
+  background: transparent !important;
+}
 
-/* Namereno 4,04:1 u popisku "Promises" pri sirce 402 px; zesili se jen vypln mobilniho Drawer. */
+body:is(.skin-den,.skin-noc).liquid #papayai-vision-shell-root {
+  background: transparent;
+}
+
+body:is(.skin-den,.skin-noc).liquid .papayai-vision-app {
+  background: transparent;
+}
+
+/* Postranní lišta — standardní materiál, nebo sklo když je .liquid. */
+body.app.papayai-vision-active .MuiDrawer-paper {
+  background: var(--mat-regular);
+  border: 1px solid var(--mat-separator);
+  color: var(--neu-ink);
+}
+
+body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper {
+  background: var(--lg-regular) !important;
+  border: 1px solid var(--lg-regular-label) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
+}
+
 @media (max-width: 1199.98px) {
   body.app.papayai-vision-active .MuiDrawer-paper {
-    background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.98) 19.41%, rgba(10, 14, 35, 0.94) 76.65%) !important;
+    background-image: none !important;
+    background-color: var(--mat-regular) !important;
   }
 }
+
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   body.app.papayai-vision-active .MuiDrawer-paper {
     transition: none !important;
-    background-color: #030c1d !important;
+    background-color: var(--mat-thick) !important;
     background-image: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--mat-separator) !important;
+  }
+  body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper {
+    background: var(--mat-thick) !important;
+    border: 1px solid var(--mat-separator) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 }
 
@@ -85,20 +131,20 @@ body.app.papayai-vision-active #papayai-vision-shell-root {
 
 body.app.papayai-vision-active .hlaska {
   bottom: calc(24px + var(--sa-b));
-  color: #ffffff !important;
-  background: #0b1437 !important;
+  color: var(--neu-ink) !important;
+  background: var(--mat-thick) !important;
   background-image: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 20px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35) !important;
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-l);
+  box-shadow: var(--lg-shadow-lg) !important;
   z-index: 1500;
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   body.app.papayai-vision-active .hlaska {
-    background: #030c1d !important;
+    background: var(--mat-thick) !important;
     background-image: none !important;
-    border-color: rgba(255, 255, 255, 0.8);
+    border-color: var(--mat-separator);
     box-shadow: none !important;
   }
 }
