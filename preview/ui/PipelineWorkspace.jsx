@@ -183,16 +183,36 @@ export default function PipelineWorkspace() {
 
       {layout === "board" ? (
         <div className="pipeline-kanban" data-crm-kanban>
-          {sloupce.map(sloupec)}
+          {aktivni.length === 0 ? (
+            <div className="promises-empty">
+              <VuiTypography variant="h5" color="white" fontWeight="bold">No jobs yet</VuiTypography>
+              <VuiTypography variant="body2" color="textSecondary">Start by creating a new job.</VuiTypography>
+              <Button variant="outlined" color="info" size="medium" onClick={novaPrijemka} sx={{ minHeight: 44, mt: 2 }}>
+                New opportunity
+              </Button>
+            </div>
+          ) : (
+            sloupce.map(sloupec)
+          )}
         </div>
       ) : (
         <div className="pipeline-list">
-          {aktivni.map((s) => (
-            <section key={s.faze} className="pipeline-list-sekce">
-              <VuiTypography variant="h6" color="white" fontWeight="bold">{s.jmeno}</VuiTypography>
-              {s.radky.map(karticka)}
-            </section>
-          ))}
+          {aktivni.length === 0 ? (
+            <div className="promises-empty">
+              <VuiTypography variant="h5" color="white" fontWeight="bold">No jobs yet</VuiTypography>
+              <VuiTypography variant="body2" color="textSecondary">Start by creating a new job.</VuiTypography>
+              <Button variant="outlined" color="info" size="medium" onClick={novaPrijemka} sx={{ minHeight: 44, mt: 2 }}>
+                New opportunity
+              </Button>
+            </div>
+          ) : (
+            aktivni.map((s) => (
+              <section key={s.faze} className="pipeline-list-sekce">
+                <VuiTypography variant="h6" color="white" fontWeight="bold">{s.jmeno}</VuiTypography>
+                {s.radky.map(karticka)}
+              </section>
+            ))
+          )}
         </div>
       )}
 
