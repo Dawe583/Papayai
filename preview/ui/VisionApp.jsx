@@ -63,6 +63,12 @@ import ProposalsWorkspace from "./ProposalsWorkspace.jsx";
 import PromisesWorkspace from "./PromisesWorkspace.jsx";
 import DeadlinesWorkspace from "./DeadlinesWorkspace.jsx";
 import CalendarWorkspace from "./CalendarWorkspace.jsx";
+import {
+  SeoWorkspace, RadarWorkspace, OutreachWorkspace,
+  AutomationLeadsWorkspace, AutomationSendsWorkspace,
+  AutomationAccountsWorkspace, AutomationRepliesWorkspace,
+  AutomationWorkspace,
+} from "./GrowthWorkspaces.jsx";
 import CaptureWorkspace from "./CaptureWorkspace.jsx";
 
 const MENU_GROUPS = [
@@ -82,8 +88,8 @@ const MENU_GROUPS = [
   { title: "Settings", routes: ["nastaveni", "data", "pripojeni", "soukromi", "prihlaseni"] },
 ];
 
-const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova", "ukony", "dokumenty", "kasa", "vyhled", "cashflow", "klienti", "sliby", "pipeline", "nabidky", "terminy", "kalendar", "zapis", "hromadka", "hledani", "knihovna"]);
-const TITLES = { prehled: "Today", ridic: "Weekly review", zakazky: "Jobs", zakazka: "Job detail", nova: "New job", ukony: "Actions", dokumenty: "Documents", kasa: "Cash", vyhled: "Runway", cashflow: "Cashflow", klienti: "Clients", sliby: "Promises", pipeline: "Pipeline", nabidky: "Proposals", terminy: "Deadlines", kalendar: "Calendar", zapis: "Quick capture", hromadka: "Inbox", hledani: "Search", knihovna: "Library" };
+const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova", "ukony", "dokumenty", "kasa", "vyhled", "cashflow", "klienti", "sliby", "pipeline", "nabidky", "terminy", "kalendar", "seo", "radar", "outreach", "automation-leads", "automation-sends", "automation-accounts", "automation-replies", "automation", "zapis", "hromadka", "hledani", "knihovna"]);
+const TITLES = { prehled: "Today", ridic: "Weekly review", zakazky: "Jobs", zakazka: "Job detail", nova: "New job", ukony: "Actions", dokumenty: "Documents", kasa: "Cash", vyhled: "Runway", cashflow: "Cashflow", klienti: "Clients", sliby: "Promises", pipeline: "Pipeline", nabidky: "Proposals", terminy: "Deadlines", kalendar: "Calendar", seo: "SEO", radar: "Radar", outreach: "Outreach", "automation-leads": "Leads", "automation-sends": "Sends", "automation-accounts": "Accounts", "automation-replies": "Replies", automation: "Automation", zapis: "Quick capture", hromadka: "Inbox", hledani: "Search", knihovna: "Library" };
 const WORKSPACES = {
   prehled: TodayWorkspace,
   ridic: DriverWorkspace,
@@ -101,6 +107,14 @@ const WORKSPACES = {
   sliby: PromisesWorkspace,
   terminy: DeadlinesWorkspace,
   kalendar: CalendarWorkspace,
+  seo: SeoWorkspace,
+  radar: RadarWorkspace,
+  outreach: OutreachWorkspace,
+  "automation-leads": AutomationLeadsWorkspace,
+  "automation-sends": AutomationSendsWorkspace,
+  "automation-accounts": AutomationAccountsWorkspace,
+  "automation-replies": AutomationRepliesWorkspace,
+  automation: AutomationWorkspace,
   zapis: CaptureWorkspace,
   hromadka: CaptureWorkspace,
   hledani: CaptureWorkspace,
