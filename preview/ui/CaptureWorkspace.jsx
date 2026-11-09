@@ -209,7 +209,10 @@ function CaptureForm({ model, onSaved, onDraftChange }) {
             ))}
           </ol>
         ) : (
-          <p className="capture-empty">No notes yet. The next thought starts here.</p>
+          <div className="capture-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 2 }}>
+            <AppIcon name="inbox" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+            <VuiTypography variant="button" color="text" fontWeight="medium">No notes yet. The next thought starts here.</VuiTypography>
+          </div>
         )}
         <button className="capture-text-link" type="button" onClick={() => navigate("hromadka")}>
           Review the Inbox <span aria-hidden="true">→</span>
