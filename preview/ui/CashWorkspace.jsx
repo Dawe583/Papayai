@@ -337,7 +337,10 @@ export default function CashWorkspace({ invoiceDraftRequest, onInvoiceDraftClose
             })}
           </ol>
         ) : (
-          <p className="cash-empty">No paid invoices in the last 12 months.</p>
+          <div className="cash-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 2 }}>
+            <AppIcon name="wallet" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+            <VuiTypography variant="button" color="text" fontWeight="medium">No paid invoices in the last 12 months.</VuiTypography>
+          </div>
         )}
       </section>
 
@@ -355,7 +358,10 @@ export default function CashWorkspace({ invoiceDraftRequest, onInvoiceDraftClose
               {model.payments.map((item) => <InvoiceRow key={item.id} item={item} onMarkPaid={markPaid} />)}
             </ol>
           ) : (
-            <p className="cash-empty">No invoices recorded.</p>
+            <div className="cash-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 2 }}>
+              <AppIcon name="file-text" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+              <VuiTypography variant="button" color="text" fontWeight="medium">No invoices recorded.</VuiTypography>
+            </div>
           )}
         </section>
 
@@ -386,7 +392,10 @@ export default function CashWorkspace({ invoiceDraftRequest, onInvoiceDraftClose
               ))}
             </ol>
           ) : (
-            <p className="cash-empty">No costs recorded.</p>
+            <div className="cash-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 2 }}>
+              <AppIcon name="wallet" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+              <VuiTypography variant="button" color="text" fontWeight="medium">No costs recorded.</VuiTypography>
+            </div>
           )}
         </section>
       </div>
@@ -410,8 +419,11 @@ export default function CashWorkspace({ invoiceDraftRequest, onInvoiceDraftClose
             ))}
           </ol>
         ) : (
-          <p className="cash-empty">Nothing is ready to invoice.</p>
-        )}
+            <div className="cash-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 2 }}>
+              <AppIcon name="file-text" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+              <VuiTypography variant="button" color="text" fontWeight="medium">Nothing is ready to invoice.</VuiTypography>
+            </div>
+          )}
       </section>
 
       {invoiceOpen && (
