@@ -170,7 +170,12 @@ function historyText(value) {
 
 function ClientHistory({ entries }) {
   if (!entries.length) {
-    return <p className="people-empty-note">This relationship has no recorded history yet.</p>;
+    return (
+      <div className="people-empty-note" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 2 }}>
+        <AppIcon name="history" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+        <p>This relationship has no recorded history yet.</p>
+      </div>
+    );
   }
   return (
     <ol className="people-history">
