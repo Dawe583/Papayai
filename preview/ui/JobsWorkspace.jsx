@@ -352,13 +352,22 @@ function JobsTableCard({ model, onRefresh }) {
                   textAlign="center"
                   sx={{ borderBottom: 0 }}
                 >
-                  <VuiTypography color="white" variant="button" fontWeight="medium" display="block" mb={1}>
-                    {emptyTitle}
-                  </VuiTypography>
-                  <VuiTypography color="text" variant="caption" display="block">
-                    {emptyCopy}
-                  </VuiTypography>
-                  {model.availableCount > 0 ? (
+                  <VuiBox
+                    component="div"
+                    display="flex"
+                    flexDirection="column"
+                    alignItems="center"
+                    gap={1.5}
+                    py={2}
+                  >
+                    <AppIcon name="briefcase" size={48} barva="var(--neu-ink-2)" aria-hidden="true" />
+                    <VuiTypography color="white" variant="h6" fontWeight="medium" display="block" mb={1}>
+                      {emptyTitle}
+                    </VuiTypography>
+                    <VuiTypography color="text" variant="caption" display="block">
+                      {emptyCopy}
+                    </VuiTypography>
+                    {model.availableCount > 0 ? (
                     <VuiButton
                       data-clear-phase-filters
                       variant="text"
