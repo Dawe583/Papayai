@@ -3,14 +3,14 @@ import VuiBox from "components/VuiBox";
 import VuiButton from "components/VuiButton";
 import VuiTypography from "components/VuiTypography";
 import Table from "examples/Tables/Table";
-import { IoArchive, IoArrowBack, IoCalendar, IoDocumentText, IoStatsChart, IoWallet } from "react-icons/io5";
+import AppIcon from "./AppIcon.jsx";
 
 const ACTIONS = [
-  { key: "zapis", title: "Capture a note", button: "Capture note", detail: "Write down something to remember.", icon: IoDocumentText },
-  { key: "zaradit", title: "File Inbox", button: "File Inbox", detail: "Move visible notes into the work list.", icon: IoArchive },
-  { key: "faktura", title: "Invoice draft", button: "Open invoice draft", detail: "Open the largest invoiceable job.", icon: IoWallet },
-  { key: "report", title: "Weekly report", button: "Open report", detail: "Review last week's activity.", icon: IoStatsChart },
-  { key: "zakazka", title: "New job", button: "Create job", detail: "Start a job with the client field focused.", icon: IoCalendar },
+  { key: "zapis", title: "Capture a note", button: "Capture note", detail: "Write down something to remember.", icon: "file-text" },
+  { key: "zaradit", title: "File Inbox", button: "File Inbox", detail: "Move visible notes into the work list.", icon: "inbox" },
+  { key: "faktura", title: "Invoice draft", button: "Open invoice draft", detail: "Open the largest invoiceable job.", icon: "wallet" },
+  { key: "report", title: "Weekly report", button: "Open report", detail: "Review last week's activity.", icon: "chart-column" },
+  { key: "zakazka", title: "New job", button: "Create job", detail: "Start a job with the client field focused.", icon: "calendar" },
 ];
 const ACTION_COLUMNS = [
   { name: "Action", align: "left", width: "28%" },
@@ -41,7 +41,7 @@ function ActionsTable({ model, onRun, onBack }) {
       Action: (
         <VuiBox component="span" display="inline-flex" alignItems="center" gap={1} sx={{ maxWidth: "100%" }}>
           <VuiBox component="span" display="grid" placeItems="center" flex="none" width="2rem" height="2rem" borderRadius="md" bgColor="info">
-            <Glyph size="16px" color="white" aria-hidden="true" />
+            <AppIcon name={definition.icon} size={16} barva="white" aria-hidden="true" />
           </VuiBox>
           <VuiTypography component="span" variant="button" color="white" fontWeight="medium" sx={{ overflowWrap: "anywhere" }}>
             {definition.title}
@@ -74,7 +74,7 @@ function ActionsTable({ model, onRun, onBack }) {
           variant="outlined"
           color="white"
           size="small"
-          startIcon={<IoArrowBack size="16px" color="inherit" aria-hidden="true" />}
+          startIcon={<AppIcon name="arrow-left" size={16} barva="inherit" aria-hidden="true" />}
           onClick={onBack}
           sx={{ flex: "none" }}
         >

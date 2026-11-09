@@ -1,0 +1,5445 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 15,
+  "filesSkipped": [
+    "hunter/systemd/nvidia.env.example",
+    "hunter/systemd/outreach.env.example",
+    "hunter/systemd/papayai-hunter.service",
+    "hunter/systemd/papayai-hunter.timer",
+    "hunter/systemd/papayai-outreach.service",
+    "hunter/systemd/papayai-outreach.timer",
+    "ios/Papayai/Papayai.xcodeproj/project.pbxproj",
+    "ios/Papayai/Papayai.xcodeproj/xcshareddata/xcschemes/Papayai.xcscheme",
+    "ios/Papayai/Papayai/Info.plist",
+    "ios/Papayai/Papayai/PrivacyInfo.xcprivacy"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 15,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 10,
+      "failed": 0,
+      "skipped": 5
+    }
+  },
+  "results": [
+    {
+      "path": "hunter/systemd/install-node-nasucho.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 136,
+      "nonEmptyLines": 133,
+      "functions": [
+        {
+          "name": "isolation",
+          "startLine": 11,
+          "endLine": 28,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isolation",
+          "callee": "require",
+          "lineNumber": 12
+        },
+        {
+          "caller": "isolation",
+          "callee": "fs.mkdtempSync",
+          "lineNumber": 13
+        },
+        {
+          "caller": "isolation",
+          "callee": "path.join",
+          "lineNumber": 13
+        },
+        {
+          "caller": "isolation",
+          "callee": "os.tmpdir",
+          "lineNumber": 13
+        },
+        {
+          "caller": "isolation",
+          "callee": "path.join",
+          "lineNumber": 15
+        },
+        {
+          "caller": "isolation",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 16
+        },
+        {
+          "caller": "isolation",
+          "callee": "path.join",
+          "lineNumber": 16
+        },
+        {
+          "caller": "isolation",
+          "callee": "JSON.stringify",
+          "lineNumber": 16
+        },
+        {
+          "caller": "isolation",
+          "callee": "fs.rmSync",
+          "lineNumber": 18
+        },
+        {
+          "caller": "isolation",
+          "callee": "fs.readFileSync",
+          "lineNumber": 19
+        },
+        {
+          "caller": "isolation",
+          "callee": "path.join",
+          "lineNumber": 19
+        },
+        {
+          "caller": "isolation",
+          "callee": "source.match(/^exec python3(.*?) - \"/m)[1].trim().split(/\\s+/).filter",
+          "lineNumber": 20
+        },
+        {
+          "caller": "isolation",
+          "callee": "source.match(/^exec python3(.*?) - \"/m)[1].trim().split",
+          "lineNumber": 20
+        },
+        {
+          "caller": "isolation",
+          "callee": "source.match(/^exec python3(.*?) - \"/m)[1].trim",
+          "lineNumber": 20
+        },
+        {
+          "caller": "isolation",
+          "callee": "source.match",
+          "lineNumber": 20
+        },
+        {
+          "caller": "isolation",
+          "callee": "spawnSync",
+          "lineNumber": 21
+        },
+        {
+          "caller": "isolation",
+          "callee": "assert.ifError",
+          "lineNumber": 24
+        },
+        {
+          "caller": "isolation",
+          "callee": "assert.equal",
+          "lineNumber": 24
+        },
+        {
+          "caller": "isolation",
+          "callee": "assert.ok",
+          "lineNumber": 25
+        },
+        {
+          "caller": "isolation",
+          "callee": "fs.existsSync",
+          "lineNumber": 25
+        },
+        {
+          "caller": "isolation",
+          "callee": "fs.rmSync",
+          "lineNumber": 27
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "hunter/systemd/install-node.sh",
+      "language": "shell",
+      "fileCategory": "script",
+      "totalLines": 131,
+      "nonEmptyLines": 125,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "hunter/systemd/install.sh",
+      "language": "shell",
+      "fileCategory": "script",
+      "totalLines": 224,
+      "nonEmptyLines": 215,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "ios/EtalonUI/Package.swift",
+      "language": "swift",
+      "fileCategory": "code",
+      "totalLines": 30,
+      "nonEmptyLines": 28,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
+      "language": "swift",
+      "fileCategory": "code",
+      "totalLines": 187,
+      "nonEmptyLines": 159,
+      "functions": [
+        {
+          "name": "EtalonShadow.init",
+          "startLine": 32,
+          "endLine": 36,
+          "params": [
+            "x",
+            "y",
+            "blur"
+          ]
+        },
+        {
+          "name": "EtalonInnerShadow.init",
+          "startLine": 94,
+          "endLine": 98,
+          "params": [
+            "shape",
+            "color",
+            "shadow"
+          ]
+        },
+        {
+          "name": "EtalonRaised.init",
+          "startLine": 120,
+          "endLine": 122,
+          "params": [
+            "level"
+          ]
+        },
+        {
+          "name": "body",
+          "startLine": 124,
+          "endLine": 128,
+          "params": [
+            "content"
+          ]
+        },
+        {
+          "name": "EtalonRecessed.init",
+          "startLine": 139,
+          "endLine": 143,
+          "params": [
+            "shape",
+            "dark",
+            "light"
+          ]
+        },
+        {
+          "name": "body",
+          "startLine": 145,
+          "endLine": 152,
+          "params": [
+            "content"
+          ]
+        },
+        {
+          "name": "etalonRaised",
+          "startLine": 158,
+          "endLine": 160,
+          "params": [
+            "level"
+          ]
+        },
+        {
+          "name": "raised",
+          "startLine": 163,
+          "endLine": 165,
+          "params": [
+            "level"
+          ]
+        },
+        {
+          "name": "etalonRecessed",
+          "startLine": 168,
+          "endLine": 170,
+          "params": [
+            "shape"
+          ]
+        },
+        {
+          "name": "recessed",
+          "startLine": 173,
+          "endLine": 175,
+          "params": []
+        },
+        {
+          "name": "recessed",
+          "startLine": 178,
+          "endLine": 180,
+          "params": [
+            "shape"
+          ]
+        },
+        {
+          "name": "etalonRecessed",
+          "startLine": 184,
+          "endLine": 186,
+          "params": [
+            "shape",
+            "dark",
+            "light"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "EtalonShadow",
+          "startLine": 26,
+          "endLine": 40,
+          "methods": [
+            "init"
+          ],
+          "properties": [
+            "x",
+            "y",
+            "blur",
+            "radius"
+          ]
+        },
+        {
+          "name": "EtalonDepth",
+          "startLine": 47,
+          "endLine": 76,
+          "methods": [],
+          "properties": [
+            "e1",
+            "e2",
+            "e3",
+            "e4",
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "name": "EtalonInset",
+          "startLine": 79,
+          "endLine": 82,
+          "methods": [],
+          "properties": [
+            "dark",
+            "light"
+          ]
+        },
+        {
+          "name": "EtalonInnerShadow",
+          "startLine": 89,
+          "endLine": 108,
+          "methods": [
+            "init"
+          ],
+          "properties": [
+            "shape",
+            "color",
+            "shadow",
+            "body"
+          ]
+        },
+        {
+          "name": "EtalonRaised",
+          "startLine": 116,
+          "endLine": 129,
+          "methods": [
+            "init",
+            "body"
+          ],
+          "properties": [
+            "skin",
+            "level"
+          ]
+        },
+        {
+          "name": "EtalonRecessed",
+          "startLine": 133,
+          "endLine": 153,
+          "methods": [
+            "init",
+            "body"
+          ],
+          "properties": [
+            "skin",
+            "shape",
+            "dark",
+            "light"
+          ]
+        },
+        {
+          "name": "extension View",
+          "startLine": 155,
+          "endLine": 187,
+          "methods": [
+            "etalonRaised",
+            "raised",
+            "etalonRecessed",
+            "recessed",
+            "recessed",
+            "etalonRecessed"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "x",
+          "line": 27,
+          "isDefault": false
+        },
+        {
+          "name": "y",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "blur",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonShadow.init",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "radius",
+          "line": 39,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonShadow",
+          "line": 26,
+          "isDefault": false
+        },
+        {
+          "name": "light",
+          "line": 58,
+          "isDefault": false
+        },
+        {
+          "name": "dark",
+          "line": 68,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonDepth",
+          "line": 47,
+          "isDefault": false
+        },
+        {
+          "name": "dark",
+          "line": 80,
+          "isDefault": false
+        },
+        {
+          "name": "light",
+          "line": 81,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonInset",
+          "line": 79,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonInnerShadow.init",
+          "line": 94,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 100,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonInnerShadow",
+          "line": 89,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonRaised.init",
+          "line": 120,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 124,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonRaised",
+          "line": 116,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonRecessed.init",
+          "line": 139,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 145,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonRecessed",
+          "line": 133,
+          "isDefault": false
+        },
+        {
+          "name": "etalonRaised",
+          "line": 158,
+          "isDefault": false
+        },
+        {
+          "name": "raised",
+          "line": 163,
+          "isDefault": false
+        },
+        {
+          "name": "etalonRecessed",
+          "line": 168,
+          "isDefault": false
+        },
+        {
+          "name": "recessed",
+          "line": 173,
+          "isDefault": false
+        },
+        {
+          "name": "recessed",
+          "line": 178,
+          "isDefault": false
+        },
+        {
+          "name": "etalonRecessed",
+          "line": 184,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "light",
+          "callee": "EtalonShadow",
+          "lineNumber": 60
+        },
+        {
+          "caller": "light",
+          "callee": "EtalonShadow",
+          "lineNumber": 61
+        },
+        {
+          "caller": "light",
+          "callee": "EtalonShadow",
+          "lineNumber": 62
+        },
+        {
+          "caller": "light",
+          "callee": "EtalonShadow",
+          "lineNumber": 63
+        },
+        {
+          "caller": "dark",
+          "callee": "EtalonShadow",
+          "lineNumber": 70
+        },
+        {
+          "caller": "dark",
+          "callee": "EtalonShadow",
+          "lineNumber": 71
+        },
+        {
+          "caller": "dark",
+          "callee": "EtalonShadow",
+          "lineNumber": 72
+        },
+        {
+          "caller": "dark",
+          "callee": "EtalonShadow",
+          "lineNumber": 73
+        },
+        {
+          "caller": "body",
+          "callee": "allowsHitTesting",
+          "lineNumber": 101
+        },
+        {
+          "caller": "body",
+          "callee": "mask",
+          "lineNumber": 101
+        },
+        {
+          "caller": "body",
+          "callee": "blur",
+          "lineNumber": 101
+        },
+        {
+          "caller": "body",
+          "callee": "offset",
+          "lineNumber": 101
+        },
+        {
+          "caller": "body",
+          "callee": "stroke",
+          "lineNumber": 101
+        },
+        {
+          "caller": "body",
+          "callee": "fill",
+          "lineNumber": 105
+        },
+        {
+          "caller": "body",
+          "callee": "shadow",
+          "lineNumber": 125
+        },
+        {
+          "caller": "body",
+          "callee": "shadow",
+          "lineNumber": 125
+        },
+        {
+          "caller": "body",
+          "callee": "overlay",
+          "lineNumber": 146
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack",
+          "lineNumber": 147
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonInnerShadow",
+          "lineNumber": 148
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonInnerShadow",
+          "lineNumber": 149
+        },
+        {
+          "caller": "etalonRaised",
+          "callee": "modifier",
+          "lineNumber": 159
+        },
+        {
+          "caller": "etalonRaised",
+          "callee": "EtalonRaised",
+          "lineNumber": 159
+        },
+        {
+          "caller": "raised",
+          "callee": "etalonRaised",
+          "lineNumber": 164
+        },
+        {
+          "caller": "etalonRecessed",
+          "callee": "modifier",
+          "lineNumber": 169
+        },
+        {
+          "caller": "etalonRecessed",
+          "callee": "EtalonRecessed",
+          "lineNumber": 169
+        },
+        {
+          "caller": "recessed",
+          "callee": "etalonRecessed",
+          "lineNumber": 174
+        },
+        {
+          "caller": "recessed",
+          "callee": "RoundedRectangle",
+          "lineNumber": 174
+        },
+        {
+          "caller": "recessed",
+          "callee": "etalonRecessed",
+          "lineNumber": 179
+        },
+        {
+          "caller": "etalonRecessed",
+          "callee": "modifier",
+          "lineNumber": 185
+        },
+        {
+          "caller": "etalonRecessed",
+          "callee": "EtalonRecessed",
+          "lineNumber": 185
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 27,
+        "functionCount": 12,
+        "classCount": 7
+      }
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Dock.swift",
+      "language": "swift",
+      "fileCategory": "code",
+      "totalLines": 205,
+      "nonEmptyLines": 183,
+      "functions": [
+        {
+          "name": "EtalonDockItem.init",
+          "startLine": 54,
+          "endLine": 58,
+          "params": [
+            "id",
+            "title",
+            "systemImage"
+          ]
+        },
+        {
+          "name": "EtalonDockSlot.init",
+          "startLine": 71,
+          "endLine": 75,
+          "params": [
+            "item",
+            "isOn",
+            "action"
+          ]
+        },
+        {
+          "name": "EtalonDockSlotButtonStyle.init",
+          "startLine": 109,
+          "endLine": 109,
+          "params": []
+        },
+        {
+          "name": "makeBody",
+          "startLine": 111,
+          "endLine": 115,
+          "params": [
+            "configuration"
+          ]
+        },
+        {
+          "name": "EtalonDock.init",
+          "startLine": 132,
+          "endLine": 146,
+          "params": [
+            "items",
+            "selection",
+            "logo",
+            "isRunning",
+            "medallionLabel",
+            "medallionAction"
+          ]
+        },
+        {
+          "name": "slot",
+          "startLine": 193,
+          "endLine": 204,
+          "params": [
+            "index"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "EtalonDockMetrics",
+          "startLine": 23,
+          "endLine": 43,
+          "methods": [],
+          "properties": [
+            "topSpace",
+            "slotsTopSpace",
+            "slotWidth",
+            "holeWidth",
+            "wellOffsetY",
+            "slotGap",
+            "iconSize",
+            "dotSize",
+            "dotOffsetY",
+            "hitHeight"
+          ]
+        },
+        {
+          "name": "EtalonDockItem",
+          "startLine": 48,
+          "endLine": 59,
+          "methods": [
+            "init"
+          ],
+          "properties": [
+            "id",
+            "title",
+            "systemImage"
+          ]
+        },
+        {
+          "name": "EtalonDockSlot",
+          "startLine": 64,
+          "endLine": 105,
+          "methods": [
+            "init"
+          ],
+          "properties": [
+            "skin",
+            "item",
+            "isOn",
+            "action",
+            "body"
+          ]
+        },
+        {
+          "name": "EtalonDockSlotButtonStyle",
+          "startLine": 108,
+          "endLine": 116,
+          "methods": [
+            "init",
+            "makeBody"
+          ],
+          "properties": []
+        },
+        {
+          "name": "EtalonDock",
+          "startLine": 123,
+          "endLine": 205,
+          "methods": [
+            "init",
+            "slot"
+          ],
+          "properties": [
+            "items",
+            "selection",
+            "logo",
+            "isRunning",
+            "medallionLabel",
+            "medallionAction",
+            "body",
+            "slots"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "topSpace",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "slotsTopSpace",
+          "line": 27,
+          "isDefault": false
+        },
+        {
+          "name": "slotWidth",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "holeWidth",
+          "line": 31,
+          "isDefault": false
+        },
+        {
+          "name": "wellOffsetY",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "slotGap",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "iconSize",
+          "line": 37,
+          "isDefault": false
+        },
+        {
+          "name": "dotSize",
+          "line": 39,
+          "isDefault": false
+        },
+        {
+          "name": "dotOffsetY",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "hitHeight",
+          "line": 42,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonDockMetrics",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "id",
+          "line": 49,
+          "isDefault": false
+        },
+        {
+          "name": "title",
+          "line": 50,
+          "isDefault": false
+        },
+        {
+          "name": "systemImage",
+          "line": 52,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonDockItem.init",
+          "line": 54,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonDockItem",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonDockSlot.init",
+          "line": 71,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 77,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonDockSlot",
+          "line": 64,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonDockSlotButtonStyle.init",
+          "line": 109,
+          "isDefault": false
+        },
+        {
+          "name": "makeBody",
+          "line": 111,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonDockSlotButtonStyle",
+          "line": 108,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonDock.init",
+          "line": 132,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 148,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonDock",
+          "line": 123,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "body",
+          "callee": "Button(action: action) { VStack(spacing: EtalonDockMetrics.slotGap) { Image(systemName: item.systemImage).font(.system(size: EtalonDockMetrics.iconSize, weight:.light)).foregroundStyle(skin.ink).frame(height: EtalonDockMetrics.iconSize) Text(item.title).etalonSlotName(isOn: isOn).lineLimit(1) }.frame(width: EtalonDockMetrics.slotWidth).overlay(alignment:.bottom) { Circle().fill(skin.ink).frame(width: EtalonDockMetrics.dotSize, height: EtalonDockMetrics.dotSize).offset(y: EtalonDockMetrics.dotOffsetY).opacity(isOn  1 : 0) } // Cíl dotyku je vyšší než kresba, viz přístupnost v docs/03-design.md.frame(height: EtalonDockMetrics.hitHeight, alignment:.top).contentShape(Rectangle()) }.buttonStyle(EtalonDockSlotButtonStyle()).accessibilityLabel(Text(item.title)).accessibilityAddTraits",
+          "lineNumber": 78
+        },
+        {
+          "caller": "body",
+          "callee": "Button(action: action) { VStack(spacing: EtalonDockMetrics.slotGap) { Image(systemName: item.systemImage).font(.system(size: EtalonDockMetrics.iconSize, weight:.light)).foregroundStyle(skin.ink).frame(height: EtalonDockMetrics.iconSize) Text(item.title).etalonSlotName(isOn: isOn).lineLimit(1) }.frame(width: EtalonDockMetrics.slotWidth).overlay(alignment:.bottom) { Circle().fill(skin.ink).frame(width: EtalonDockMetrics.dotSize, height: EtalonDockMetrics.dotSize).offset(y: EtalonDockMetrics.dotOffsetY).opacity(isOn  1 : 0) } // Cíl dotyku je vyšší než kresba, viz přístupnost v docs/03-design.md.frame(height: EtalonDockMetrics.hitHeight, alignment:.top).contentShape(Rectangle()) }.buttonStyle(EtalonDockSlotButtonStyle()).accessibilityLabel",
+          "lineNumber": 78
+        },
+        {
+          "caller": "body",
+          "callee": "Button(action: action) { VStack(spacing: EtalonDockMetrics.slotGap) { Image(systemName: item.systemImage).font(.system(size: EtalonDockMetrics.iconSize, weight:.light)).foregroundStyle(skin.ink).frame(height: EtalonDockMetrics.iconSize) Text(item.title).etalonSlotName(isOn: isOn).lineLimit(1) }.frame(width: EtalonDockMetrics.slotWidth).overlay(alignment:.bottom) { Circle().fill(skin.ink).frame(width: EtalonDockMetrics.dotSize, height: EtalonDockMetrics.dotSize).offset(y: EtalonDockMetrics.dotOffsetY).opacity(isOn  1 : 0) } // Cíl dotyku je vyšší než kresba, viz přístupnost v docs/03-design.md.frame(height: EtalonDockMetrics.hitHeight, alignment:.top).contentShape(Rectangle()) }.buttonStyle",
+          "lineNumber": 78
+        },
+        {
+          "caller": "body",
+          "callee": "Button",
+          "lineNumber": 78
+        },
+        {
+          "caller": "body",
+          "callee": "VStack(spacing: EtalonDockMetrics.slotGap) { Image(systemName: item.systemImage).font(.system(size: EtalonDockMetrics.iconSize, weight:.light)).foregroundStyle(skin.ink).frame(height: EtalonDockMetrics.iconSize) Text(item.title).etalonSlotName(isOn: isOn).lineLimit(1) }.frame(width: EtalonDockMetrics.slotWidth).overlay(alignment:.bottom) { Circle().fill(skin.ink).frame(width: EtalonDockMetrics.dotSize, height: EtalonDockMetrics.dotSize).offset(y: EtalonDockMetrics.dotOffsetY).opacity(isOn  1 : 0) } // Cíl dotyku je vyšší než kresba, viz přístupnost v docs/03-design.md.frame(height: EtalonDockMetrics.hitHeight, alignment:.top).contentShape",
+          "lineNumber": 79
+        },
+        {
+          "caller": "body",
+          "callee": "VStack(spacing: EtalonDockMetrics.slotGap) { Image(systemName: item.systemImage).font(.system(size: EtalonDockMetrics.iconSize, weight:.light)).foregroundStyle(skin.ink).frame(height: EtalonDockMetrics.iconSize) Text(item.title).etalonSlotName(isOn: isOn).lineLimit(1) }.frame(width: EtalonDockMetrics.slotWidth).overlay(alignment:.bottom) { Circle().fill(skin.ink).frame(width: EtalonDockMetrics.dotSize, height: EtalonDockMetrics.dotSize).offset(y: EtalonDockMetrics.dotOffsetY).opacity(isOn  1 : 0) } // Cíl dotyku je vyšší než kresba, viz přístupnost v docs/03-design.md.frame",
+          "lineNumber": 79
+        },
+        {
+          "caller": "body",
+          "callee": "VStack(spacing: EtalonDockMetrics.slotGap) { Image(systemName: item.systemImage).font(.system(size: EtalonDockMetrics.iconSize, weight:.light)).foregroundStyle(skin.ink).frame(height: EtalonDockMetrics.iconSize) Text(item.title).etalonSlotName(isOn: isOn).lineLimit(1) }.frame(width: EtalonDockMetrics.slotWidth).overlay",
+          "lineNumber": 79
+        },
+        {
+          "caller": "body",
+          "callee": "VStack(spacing: EtalonDockMetrics.slotGap) { Image(systemName: item.systemImage).font(.system(size: EtalonDockMetrics.iconSize, weight:.light)).foregroundStyle(skin.ink).frame(height: EtalonDockMetrics.iconSize) Text(item.title).etalonSlotName(isOn: isOn).lineLimit(1) }.frame",
+          "lineNumber": 79
+        },
+        {
+          "caller": "body",
+          "callee": "VStack",
+          "lineNumber": 79
+        },
+        {
+          "caller": "body",
+          "callee": "Image(systemName: item.systemImage).font(.system(size: EtalonDockMetrics.iconSize, weight:.light)).foregroundStyle(skin.ink).frame",
+          "lineNumber": 80
+        },
+        {
+          "caller": "body",
+          "callee": "Image(systemName: item.systemImage).font(.system(size: EtalonDockMetrics.iconSize, weight:.light)).foregroundStyle",
+          "lineNumber": 80
+        },
+        {
+          "caller": "body",
+          "callee": "Image(systemName: item.systemImage).font",
+          "lineNumber": 80
+        },
+        {
+          "caller": "body",
+          "callee": "Image",
+          "lineNumber": 80
+        },
+        {
+          "caller": "body",
+          "callee": "Text(item.title).etalonSlotName(isOn: isOn).lineLimit",
+          "lineNumber": 85
+        },
+        {
+          "caller": "body",
+          "callee": "Text(item.title).etalonSlotName",
+          "lineNumber": 85
+        },
+        {
+          "caller": "body",
+          "callee": "Text",
+          "lineNumber": 85
+        },
+        {
+          "caller": "body",
+          "callee": "Circle().fill(skin.ink).frame(width: EtalonDockMetrics.dotSize, height: EtalonDockMetrics.dotSize).offset(y: EtalonDockMetrics.dotOffsetY).opacity",
+          "lineNumber": 91
+        },
+        {
+          "caller": "body",
+          "callee": "Circle().fill(skin.ink).frame(width: EtalonDockMetrics.dotSize, height: EtalonDockMetrics.dotSize).offset",
+          "lineNumber": 91
+        },
+        {
+          "caller": "body",
+          "callee": "Circle().fill(skin.ink).frame",
+          "lineNumber": 91
+        },
+        {
+          "caller": "body",
+          "callee": "Circle().fill",
+          "lineNumber": 91
+        },
+        {
+          "caller": "body",
+          "callee": "Circle",
+          "lineNumber": 91
+        },
+        {
+          "caller": "body",
+          "callee": "Rectangle",
+          "lineNumber": 99
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonDockSlotButtonStyle",
+          "lineNumber": 101
+        },
+        {
+          "caller": "body",
+          "callee": "Text",
+          "lineNumber": 102
+        },
+        {
+          "caller": "makeBody",
+          "callee": "animation",
+          "lineNumber": 112
+        },
+        {
+          "caller": "makeBody",
+          "callee": "opacity",
+          "lineNumber": 112
+        },
+        {
+          "caller": "makeBody",
+          "callee": "EtalonMotion.ease",
+          "lineNumber": 114
+        },
+        {
+          "caller": "body",
+          "callee": "VStack(spacing: 0) { // Linka jde přes celou šířku displeje, ne jen přes sloupec obsahu.EtalonRule().etalonBleed() slots.padding(.top, EtalonDockMetrics.slotsTopSpace) }.padding(.top, EtalonDockMetrics.topSpace).overlay",
+          "lineNumber": 149
+        },
+        {
+          "caller": "body",
+          "callee": "VStack(spacing: 0) { // Linka jde přes celou šířku displeje, ne jen přes sloupec obsahu.EtalonRule().etalonBleed() slots.padding(.top, EtalonDockMetrics.slotsTopSpace) }.padding",
+          "lineNumber": 149
+        },
+        {
+          "caller": "body",
+          "callee": "VStack",
+          "lineNumber": 149
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonRule().etalonBleed",
+          "lineNumber": 151
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonRule",
+          "lineNumber": 151
+        },
+        {
+          "caller": "body",
+          "callee": "padding",
+          "lineNumber": 154
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack { EtalonMedallionWell() EtalonMedallion( logo: logo, isRunning: isRunning, label: medallionLabel, action: medallionAction ) }.frame( width: EtalonMedallionMetrics.wellDiameter, height: EtalonMedallionMetrics.wellDiameter ).offset",
+          "lineNumber": 160
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack { EtalonMedallionWell() EtalonMedallion( logo: logo, isRunning: isRunning, label: medallionLabel, action: medallionAction ) }.frame",
+          "lineNumber": 160
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack",
+          "lineNumber": 160
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonMedallionWell",
+          "lineNumber": 161
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonMedallion",
+          "lineNumber": 162
+        },
+        {
+          "caller": "slots",
+          "callee": "HStack",
+          "lineNumber": 179
+        },
+        {
+          "caller": "slots",
+          "callee": "slot",
+          "lineNumber": 180
+        },
+        {
+          "caller": "slots",
+          "callee": "Spacer",
+          "lineNumber": 181
+        },
+        {
+          "caller": "slots",
+          "callee": "slot",
+          "lineNumber": 182
+        },
+        {
+          "caller": "slots",
+          "callee": "Spacer",
+          "lineNumber": 183
+        },
+        {
+          "caller": "slots",
+          "callee": "Color.clear.frame",
+          "lineNumber": 184
+        },
+        {
+          "caller": "slots",
+          "callee": "Spacer",
+          "lineNumber": 186
+        },
+        {
+          "caller": "slots",
+          "callee": "slot",
+          "lineNumber": 187
+        },
+        {
+          "caller": "slots",
+          "callee": "Spacer",
+          "lineNumber": 188
+        },
+        {
+          "caller": "slots",
+          "callee": "slot",
+          "lineNumber": 189
+        },
+        {
+          "caller": "slot",
+          "callee": "items",
+          "lineNumber": 196
+        },
+        {
+          "caller": "slot",
+          "callee": "EtalonDockSlot",
+          "lineNumber": 197
+        },
+        {
+          "caller": "slot",
+          "callee": "Color.clear.frame",
+          "lineNumber": 201
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 25,
+        "functionCount": 6,
+        "classCount": 5
+      }
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Medallion.swift",
+      "language": "swift",
+      "fileCategory": "code",
+      "totalLines": 319,
+      "nonEmptyLines": 275,
+      "functions": [
+        {
+          "name": "EtalonKnurledRing.init",
+          "startLine": 54,
+          "endLine": 57,
+          "params": [
+            "color",
+            "ringWidth"
+          ]
+        },
+        {
+          "name": "EtalonLogo.init",
+          "startLine": 94,
+          "endLine": 97,
+          "params": [
+            "image",
+            "size"
+          ]
+        },
+        {
+          "name": "EtalonLogoPlaceholder.init",
+          "startLine": 121,
+          "endLine": 121,
+          "params": []
+        },
+        {
+          "name": "EtalonMedallionWell.init",
+          "startLine": 149,
+          "endLine": 151,
+          "params": [
+            "diameter"
+          ]
+        },
+        {
+          "name": "EtalonMedallion.init",
+          "startLine": 183,
+          "endLine": 195,
+          "params": [
+            "diameter",
+            "logo",
+            "isRunning",
+            "label",
+            "action"
+          ]
+        },
+        {
+          "name": "EtalonMedallionButtonStyle.init",
+          "startLine": 217,
+          "endLine": 220,
+          "params": [
+            "diameter",
+            "isRunning"
+          ]
+        },
+        {
+          "name": "makeBody",
+          "startLine": 222,
+          "endLine": 230,
+          "params": [
+            "configuration"
+          ]
+        },
+        {
+          "name": "EtalonMedallionBody.init",
+          "startLine": 245,
+          "endLine": 255,
+          "params": [
+            "diameter",
+            "isRunning",
+            "isPressed",
+            "label"
+          ]
+        },
+        {
+          "name": "updateSpin",
+          "startLine": 308,
+          "endLine": 318,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "EtalonMedallionMetrics",
+          "startLine": 22,
+          "endLine": 38,
+          "methods": [],
+          "properties": [
+            "diameter",
+            "wellDiameter",
+            "faceRatio",
+            "logoRatio",
+            "ringRatio",
+            "knurlMinimumDiameter",
+            "minimumHitTarget"
+          ]
+        },
+        {
+          "name": "EtalonKnurledRing",
+          "startLine": 44,
+          "endLine": 80,
+          "methods": [
+            "init"
+          ],
+          "properties": [
+            "teeth",
+            "toothDegrees",
+            "color",
+            "ringWidth",
+            "body"
+          ]
+        },
+        {
+          "name": "EtalonLogo",
+          "startLine": 88,
+          "endLine": 114,
+          "methods": [
+            "init"
+          ],
+          "properties": [
+            "skin",
+            "image",
+            "size",
+            "body"
+          ]
+        },
+        {
+          "name": "EtalonLogoPlaceholder",
+          "startLine": 118,
+          "endLine": 137,
+          "methods": [
+            "init"
+          ],
+          "properties": [
+            "skin",
+            "body"
+          ]
+        },
+        {
+          "name": "EtalonMedallionWell",
+          "startLine": 144,
+          "endLine": 164,
+          "methods": [
+            "init"
+          ],
+          "properties": [
+            "skin",
+            "diameter",
+            "body"
+          ]
+        },
+        {
+          "name": "EtalonMedallion",
+          "startLine": 171,
+          "endLine": 208,
+          "methods": [
+            "init"
+          ],
+          "properties": [
+            "diameter",
+            "logo",
+            "isRunning",
+            "label",
+            "action",
+            "body"
+          ]
+        },
+        {
+          "name": "EtalonMedallionButtonStyle",
+          "startLine": 212,
+          "endLine": 231,
+          "methods": [
+            "init",
+            "makeBody"
+          ],
+          "properties": [
+            "diameter",
+            "isRunning"
+          ]
+        },
+        {
+          "name": "EtalonMedallionBody",
+          "startLine": 234,
+          "endLine": 319,
+          "methods": [
+            "init",
+            "updateSpin"
+          ],
+          "properties": [
+            "skin",
+            "reduceMotion",
+            "diameter",
+            "isRunning",
+            "isPressed",
+            "label",
+            "ringAngle",
+            "faceDiameter",
+            "ringWidth",
+            "showsKnurl",
+            "body"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "diameter",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "wellDiameter",
+          "line": 26,
+          "isDefault": false
+        },
+        {
+          "name": "faceRatio",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "logoRatio",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "ringRatio",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "knurlMinimumDiameter",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "minimumHitTarget",
+          "line": 37,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonMedallionMetrics",
+          "line": 22,
+          "isDefault": false
+        },
+        {
+          "name": "teeth",
+          "line": 47,
+          "isDefault": false
+        },
+        {
+          "name": "toothDegrees",
+          "line": 49,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonKnurledRing.init",
+          "line": 54,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 59,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonKnurledRing",
+          "line": 44,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonLogo.init",
+          "line": 94,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 99,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonLogo",
+          "line": 88,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonLogoPlaceholder.init",
+          "line": 121,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 123,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonLogoPlaceholder",
+          "line": 118,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonMedallionWell.init",
+          "line": 149,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 153,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonMedallionWell",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonMedallion.init",
+          "line": 183,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 197,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonMedallion",
+          "line": 171,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonMedallionButtonStyle.init",
+          "line": 217,
+          "isDefault": false
+        },
+        {
+          "name": "makeBody",
+          "line": 222,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonMedallionButtonStyle",
+          "line": 212,
+          "isDefault": false
+        },
+        {
+          "name": "diameter",
+          "line": 238,
+          "isDefault": false
+        },
+        {
+          "name": "isRunning",
+          "line": 239,
+          "isDefault": false
+        },
+        {
+          "name": "isPressed",
+          "line": 240,
+          "isDefault": false
+        },
+        {
+          "name": "label",
+          "line": 241,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonMedallionBody.init",
+          "line": 245,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 261,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonMedallionBody",
+          "line": 234,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "body",
+          "callee": "Canvas { context, size in let center = CGPoint(x: size.width / 2, y: size.height / 2) let outer = min(size.width, size.height) / 2 let inner = max(0, outer - ringWidth) let period = 360.0 / Double(Self.teeth) for index in 0.<Self.teeth { let start = Angle.degrees(Double(index) * period) let end = Angle.degrees(Double(index) * period + Self.toothDegrees) var path = Path() path.addArc(center: center, radius: outer, startAngle: start, endAngle: end, clockwise: false) path.addArc(center: center, radius: inner, startAngle: end, endAngle: start, clockwise: true) path.closeSubpath() context.fill(path, with:.color(color)) } }.accessibilityHidden",
+          "lineNumber": 60
+        },
+        {
+          "caller": "body",
+          "callee": "Canvas",
+          "lineNumber": 60
+        },
+        {
+          "caller": "body",
+          "callee": "CGPoint",
+          "lineNumber": 61
+        },
+        {
+          "caller": "body",
+          "callee": "min",
+          "lineNumber": 62
+        },
+        {
+          "caller": "body",
+          "callee": "max",
+          "lineNumber": 63
+        },
+        {
+          "caller": "body",
+          "callee": "Angle.degrees",
+          "lineNumber": 67
+        },
+        {
+          "caller": "body",
+          "callee": "Double",
+          "lineNumber": 67
+        },
+        {
+          "caller": "body",
+          "callee": "Angle.degrees",
+          "lineNumber": 68
+        },
+        {
+          "caller": "body",
+          "callee": "Double",
+          "lineNumber": 68
+        },
+        {
+          "caller": "body",
+          "callee": "Path",
+          "lineNumber": 70
+        },
+        {
+          "caller": "body",
+          "callee": "addArc",
+          "lineNumber": 71
+        },
+        {
+          "caller": "body",
+          "callee": "addArc",
+          "lineNumber": 72
+        },
+        {
+          "caller": "body",
+          "callee": "closeSubpath",
+          "lineNumber": 73
+        },
+        {
+          "caller": "body",
+          "callee": "fill",
+          "lineNumber": 75
+        },
+        {
+          "caller": "body",
+          "callee": "Group { if let image { image.resizable().renderingMode(.template).aspectRatio(contentMode:.fit) } else { EtalonLogoPlaceholder() } }.frame(width: size, height: size).foregroundStyle(skin.ink).accessibilityHidden",
+          "lineNumber": 100
+        },
+        {
+          "caller": "body",
+          "callee": "Group { if let image { image.resizable().renderingMode(.template).aspectRatio(contentMode:.fit) } else { EtalonLogoPlaceholder() } }.frame(width: size, height: size).foregroundStyle",
+          "lineNumber": 100
+        },
+        {
+          "caller": "body",
+          "callee": "Group { if let image { image.resizable().renderingMode(.template).aspectRatio(contentMode:.fit) } else { EtalonLogoPlaceholder() } }.frame",
+          "lineNumber": 100
+        },
+        {
+          "caller": "body",
+          "callee": "Group",
+          "lineNumber": 100
+        },
+        {
+          "caller": "body",
+          "callee": "aspectRatio",
+          "lineNumber": 102
+        },
+        {
+          "caller": "body",
+          "callee": "renderingMode",
+          "lineNumber": 102
+        },
+        {
+          "caller": "body",
+          "callee": "resizable",
+          "lineNumber": 102
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonLogoPlaceholder",
+          "lineNumber": 107
+        },
+        {
+          "caller": "body",
+          "callee": "GeometryReader",
+          "lineNumber": 124
+        },
+        {
+          "caller": "body",
+          "callee": "Path { path in path.move(to: CGPoint(x: w / 2, y: 0)) path.addLine(to: CGPoint(x: w, y: h / 2)) path.addLine(to: CGPoint(x: w / 2, y: h)) path.addLine(to: CGPoint(x: 0, y: h / 2)) path.closeSubpath() }.fill",
+          "lineNumber": 127
+        },
+        {
+          "caller": "body",
+          "callee": "Path",
+          "lineNumber": 127
+        },
+        {
+          "caller": "body",
+          "callee": "move",
+          "lineNumber": 128
+        },
+        {
+          "caller": "body",
+          "callee": "CGPoint",
+          "lineNumber": 128
+        },
+        {
+          "caller": "body",
+          "callee": "addLine",
+          "lineNumber": 129
+        },
+        {
+          "caller": "body",
+          "callee": "CGPoint",
+          "lineNumber": 129
+        },
+        {
+          "caller": "body",
+          "callee": "addLine",
+          "lineNumber": 130
+        },
+        {
+          "caller": "body",
+          "callee": "CGPoint",
+          "lineNumber": 130
+        },
+        {
+          "caller": "body",
+          "callee": "addLine",
+          "lineNumber": 131
+        },
+        {
+          "caller": "body",
+          "callee": "CGPoint",
+          "lineNumber": 131
+        },
+        {
+          "caller": "body",
+          "callee": "closeSubpath",
+          "lineNumber": 132
+        },
+        {
+          "caller": "body",
+          "callee": "Circle().fill(skin.panelGradient).frame(width: diameter, height: diameter).etalonRecessed( in: Circle(), dark: EtalonShadow(x: 3, y: 3, blur: 8), light: EtalonShadow(x: -3, y: -3, blur: 8) ).accessibilityHidden",
+          "lineNumber": 154
+        },
+        {
+          "caller": "body",
+          "callee": "Circle().fill(skin.panelGradient).frame(width: diameter, height: diameter).etalonRecessed",
+          "lineNumber": 154
+        },
+        {
+          "caller": "body",
+          "callee": "Circle().fill(skin.panelGradient).frame",
+          "lineNumber": 154
+        },
+        {
+          "caller": "body",
+          "callee": "Circle().fill",
+          "lineNumber": 154
+        },
+        {
+          "caller": "body",
+          "callee": "Circle",
+          "lineNumber": 154
+        },
+        {
+          "caller": "body",
+          "callee": "Circle",
+          "lineNumber": 158
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonShadow",
+          "lineNumber": 159
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonShadow",
+          "lineNumber": 160
+        },
+        {
+          "caller": "body",
+          "callee": "Button(action: action) { EtalonLogo(image: logo, size: diameter * EtalonMedallionMetrics.logoRatio) }.buttonStyle(EtalonMedallionButtonStyle(diameter: diameter, isRunning: isRunning)).accessibilityLabel(Text(label)).frame",
+          "lineNumber": 198
+        },
+        {
+          "caller": "body",
+          "callee": "Button(action: action) { EtalonLogo(image: logo, size: diameter * EtalonMedallionMetrics.logoRatio) }.buttonStyle(EtalonMedallionButtonStyle(diameter: diameter, isRunning: isRunning)).accessibilityLabel",
+          "lineNumber": 198
+        },
+        {
+          "caller": "body",
+          "callee": "Button(action: action) { EtalonLogo(image: logo, size: diameter * EtalonMedallionMetrics.logoRatio) }.buttonStyle",
+          "lineNumber": 198
+        },
+        {
+          "caller": "body",
+          "callee": "Button",
+          "lineNumber": 198
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonLogo",
+          "lineNumber": 199
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonMedallionButtonStyle",
+          "lineNumber": 201
+        },
+        {
+          "caller": "body",
+          "callee": "Text",
+          "lineNumber": 202
+        },
+        {
+          "caller": "makeBody",
+          "callee": "EtalonMedallionBody",
+          "lineNumber": 223
+        },
+        {
+          "caller": "EtalonMedallionBody.init",
+          "callee": "label",
+          "lineNumber": 254
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack { // Plocha terče.Vystouplý předmět, tedy plocha předmětu.Circle().fill(skin.surfaceGradient) // Vroubkovaný prstenec.Pod 48 body se vypouští.if showsKnurl { EtalonKnurledRing(color: skin.hi, ringWidth: ringWidth).frame(width: diameter, height: diameter).rotationEffect(.degrees(ringAngle)) } // Zapuštěné lůžko kolem loga.Rytina se dělá lůžkem, ne stínem.Circle().fill(skin.surfaceGradient).frame(width: faceDiameter, height: faceDiameter).etalonRecessed( in: Circle(), dark: EtalonShadow(x: 3, y: 3, blur: 7), light: EtalonShadow(x: -3, y: -3, blur: 7) ) label }.frame(width: diameter, height: diameter).clipShape(Circle()) // Vystoupení medailonu.Hodnoty přímo z.medallion v etalon.css, // nejsou na stupnici E, leží mezi E1 a E2.shadow(color: isPressed.clear : skin.hi, radius: 7.5, x: -6, y: -6).shadow(color: isPressed.clear : skin.sh, radius: 10, x: 7, y: 9) // Stisk zapustí terč do lůžka, hodnoty z.medallion:active.overlay { ZStack { EtalonInnerShadow(shape: Circle(), color: skin.sh, shadow: EtalonShadow(x: 5, y: 5, blur: 12)) EtalonInnerShadow(shape: Circle(), color: skin.hi, shadow: EtalonShadow(x: -5, y: -5, blur: 12)) }.opacity(isPressed  1 : 0) }.offset(y: isPressed  2 : 0).animation(EtalonMotion.ease(EtalonMotion.press), value: isPressed).onAppear { updateSpin() }.onChange(of: isRunning) { _, _ in updateSpin() }.onChange",
+          "lineNumber": 262
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack { // Plocha terče.Vystouplý předmět, tedy plocha předmětu.Circle().fill(skin.surfaceGradient) // Vroubkovaný prstenec.Pod 48 body se vypouští.if showsKnurl { EtalonKnurledRing(color: skin.hi, ringWidth: ringWidth).frame(width: diameter, height: diameter).rotationEffect(.degrees(ringAngle)) } // Zapuštěné lůžko kolem loga.Rytina se dělá lůžkem, ne stínem.Circle().fill(skin.surfaceGradient).frame(width: faceDiameter, height: faceDiameter).etalonRecessed( in: Circle(), dark: EtalonShadow(x: 3, y: 3, blur: 7), light: EtalonShadow(x: -3, y: -3, blur: 7) ) label }.frame(width: diameter, height: diameter).clipShape(Circle()) // Vystoupení medailonu.Hodnoty přímo z.medallion v etalon.css, // nejsou na stupnici E, leží mezi E1 a E2.shadow(color: isPressed.clear : skin.hi, radius: 7.5, x: -6, y: -6).shadow(color: isPressed.clear : skin.sh, radius: 10, x: 7, y: 9) // Stisk zapustí terč do lůžka, hodnoty z.medallion:active.overlay { ZStack { EtalonInnerShadow(shape: Circle(), color: skin.sh, shadow: EtalonShadow(x: 5, y: 5, blur: 12)) EtalonInnerShadow(shape: Circle(), color: skin.hi, shadow: EtalonShadow(x: -5, y: -5, blur: 12)) }.opacity(isPressed  1 : 0) }.offset(y: isPressed  2 : 0).animation(EtalonMotion.ease(EtalonMotion.press), value: isPressed).onAppear { updateSpin() }.onChange",
+          "lineNumber": 262
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack { // Plocha terče.Vystouplý předmět, tedy plocha předmětu.Circle().fill(skin.surfaceGradient) // Vroubkovaný prstenec.Pod 48 body se vypouští.if showsKnurl { EtalonKnurledRing(color: skin.hi, ringWidth: ringWidth).frame(width: diameter, height: diameter).rotationEffect(.degrees(ringAngle)) } // Zapuštěné lůžko kolem loga.Rytina se dělá lůžkem, ne stínem.Circle().fill(skin.surfaceGradient).frame(width: faceDiameter, height: faceDiameter).etalonRecessed( in: Circle(), dark: EtalonShadow(x: 3, y: 3, blur: 7), light: EtalonShadow(x: -3, y: -3, blur: 7) ) label }.frame(width: diameter, height: diameter).clipShape(Circle()) // Vystoupení medailonu.Hodnoty přímo z.medallion v etalon.css, // nejsou na stupnici E, leží mezi E1 a E2.shadow(color: isPressed.clear : skin.hi, radius: 7.5, x: -6, y: -6).shadow(color: isPressed.clear : skin.sh, radius: 10, x: 7, y: 9) // Stisk zapustí terč do lůžka, hodnoty z.medallion:active.overlay { ZStack { EtalonInnerShadow(shape: Circle(), color: skin.sh, shadow: EtalonShadow(x: 5, y: 5, blur: 12)) EtalonInnerShadow(shape: Circle(), color: skin.hi, shadow: EtalonShadow(x: -5, y: -5, blur: 12)) }.opacity(isPressed  1 : 0) }.offset(y: isPressed  2 : 0).animation(EtalonMotion.ease(EtalonMotion.press), value: isPressed).onAppear",
+          "lineNumber": 262
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack { // Plocha terče.Vystouplý předmět, tedy plocha předmětu.Circle().fill(skin.surfaceGradient) // Vroubkovaný prstenec.Pod 48 body se vypouští.if showsKnurl { EtalonKnurledRing(color: skin.hi, ringWidth: ringWidth).frame(width: diameter, height: diameter).rotationEffect(.degrees(ringAngle)) } // Zapuštěné lůžko kolem loga.Rytina se dělá lůžkem, ne stínem.Circle().fill(skin.surfaceGradient).frame(width: faceDiameter, height: faceDiameter).etalonRecessed( in: Circle(), dark: EtalonShadow(x: 3, y: 3, blur: 7), light: EtalonShadow(x: -3, y: -3, blur: 7) ) label }.frame(width: diameter, height: diameter).clipShape(Circle()) // Vystoupení medailonu.Hodnoty přímo z.medallion v etalon.css, // nejsou na stupnici E, leží mezi E1 a E2.shadow(color: isPressed.clear : skin.hi, radius: 7.5, x: -6, y: -6).shadow(color: isPressed.clear : skin.sh, radius: 10, x: 7, y: 9) // Stisk zapustí terč do lůžka, hodnoty z.medallion:active.overlay { ZStack { EtalonInnerShadow(shape: Circle(), color: skin.sh, shadow: EtalonShadow(x: 5, y: 5, blur: 12)) EtalonInnerShadow(shape: Circle(), color: skin.hi, shadow: EtalonShadow(x: -5, y: -5, blur: 12)) }.opacity(isPressed  1 : 0) }.offset(y: isPressed  2 : 0).animation",
+          "lineNumber": 262
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack { // Plocha terče.Vystouplý předmět, tedy plocha předmětu.Circle().fill(skin.surfaceGradient) // Vroubkovaný prstenec.Pod 48 body se vypouští.if showsKnurl { EtalonKnurledRing(color: skin.hi, ringWidth: ringWidth).frame(width: diameter, height: diameter).rotationEffect(.degrees(ringAngle)) } // Zapuštěné lůžko kolem loga.Rytina se dělá lůžkem, ne stínem.Circle().fill(skin.surfaceGradient).frame(width: faceDiameter, height: faceDiameter).etalonRecessed( in: Circle(), dark: EtalonShadow(x: 3, y: 3, blur: 7), light: EtalonShadow(x: -3, y: -3, blur: 7) ) label }.frame(width: diameter, height: diameter).clipShape(Circle()) // Vystoupení medailonu.Hodnoty přímo z.medallion v etalon.css, // nejsou na stupnici E, leží mezi E1 a E2.shadow(color: isPressed.clear : skin.hi, radius: 7.5, x: -6, y: -6).shadow(color: isPressed.clear : skin.sh, radius: 10, x: 7, y: 9) // Stisk zapustí terč do lůžka, hodnoty z.medallion:active.overlay { ZStack { EtalonInnerShadow(shape: Circle(), color: skin.sh, shadow: EtalonShadow(x: 5, y: 5, blur: 12)) EtalonInnerShadow(shape: Circle(), color: skin.hi, shadow: EtalonShadow(x: -5, y: -5, blur: 12)) }.opacity(isPressed  1 : 0) }.offset",
+          "lineNumber": 262
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack { // Plocha terče.Vystouplý předmět, tedy plocha předmětu.Circle().fill(skin.surfaceGradient) // Vroubkovaný prstenec.Pod 48 body se vypouští.if showsKnurl { EtalonKnurledRing(color: skin.hi, ringWidth: ringWidth).frame(width: diameter, height: diameter).rotationEffect(.degrees(ringAngle)) } // Zapuštěné lůžko kolem loga.Rytina se dělá lůžkem, ne stínem.Circle().fill(skin.surfaceGradient).frame(width: faceDiameter, height: faceDiameter).etalonRecessed( in: Circle(), dark: EtalonShadow(x: 3, y: 3, blur: 7), light: EtalonShadow(x: -3, y: -3, blur: 7) ) label }.frame(width: diameter, height: diameter).clipShape(Circle()) // Vystoupení medailonu.Hodnoty přímo z.medallion v etalon.css, // nejsou na stupnici E, leží mezi E1 a E2.shadow(color: isPressed.clear : skin.hi, radius: 7.5, x: -6, y: -6).shadow(color: isPressed.clear : skin.sh, radius: 10, x: 7, y: 9) // Stisk zapustí terč do lůžka, hodnoty z.medallion:active.overlay",
+          "lineNumber": 262
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack { // Plocha terče.Vystouplý předmět, tedy plocha předmětu.Circle().fill(skin.surfaceGradient) // Vroubkovaný prstenec.Pod 48 body se vypouští.if showsKnurl { EtalonKnurledRing(color: skin.hi, ringWidth: ringWidth).frame(width: diameter, height: diameter).rotationEffect(.degrees(ringAngle)) } // Zapuštěné lůžko kolem loga.Rytina se dělá lůžkem, ne stínem.Circle().fill(skin.surfaceGradient).frame(width: faceDiameter, height: faceDiameter).etalonRecessed( in: Circle(), dark: EtalonShadow(x: 3, y: 3, blur: 7), light: EtalonShadow(x: -3, y: -3, blur: 7) ) label }.frame(width: diameter, height: diameter).clipShape(Circle()) // Vystoupení medailonu.Hodnoty přímo z.medallion v etalon.css, // nejsou na stupnici E, leží mezi E1 a E2.shadow(color: isPressed.clear : skin.hi, radius: 7.5, x: -6, y: -6).shadow",
+          "lineNumber": 262
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack { // Plocha terče.Vystouplý předmět, tedy plocha předmětu.Circle().fill(skin.surfaceGradient) // Vroubkovaný prstenec.Pod 48 body se vypouští.if showsKnurl { EtalonKnurledRing(color: skin.hi, ringWidth: ringWidth).frame(width: diameter, height: diameter).rotationEffect(.degrees(ringAngle)) } // Zapuštěné lůžko kolem loga.Rytina se dělá lůžkem, ne stínem.Circle().fill(skin.surfaceGradient).frame(width: faceDiameter, height: faceDiameter).etalonRecessed( in: Circle(), dark: EtalonShadow(x: 3, y: 3, blur: 7), light: EtalonShadow(x: -3, y: -3, blur: 7) ) label }.frame(width: diameter, height: diameter).clipShape(Circle()) // Vystoupení medailonu.Hodnoty přímo z.medallion v etalon.css, // nejsou na stupnici E, leží mezi E1 a E2.shadow",
+          "lineNumber": 262
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack { // Plocha terče.Vystouplý předmět, tedy plocha předmětu.Circle().fill(skin.surfaceGradient) // Vroubkovaný prstenec.Pod 48 body se vypouští.if showsKnurl { EtalonKnurledRing(color: skin.hi, ringWidth: ringWidth).frame(width: diameter, height: diameter).rotationEffect(.degrees(ringAngle)) } // Zapuštěné lůžko kolem loga.Rytina se dělá lůžkem, ne stínem.Circle().fill(skin.surfaceGradient).frame(width: faceDiameter, height: faceDiameter).etalonRecessed( in: Circle(), dark: EtalonShadow(x: 3, y: 3, blur: 7), light: EtalonShadow(x: -3, y: -3, blur: 7) ) label }.frame(width: diameter, height: diameter).clipShape",
+          "lineNumber": 262
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack { // Plocha terče.Vystouplý předmět, tedy plocha předmětu.Circle().fill(skin.surfaceGradient) // Vroubkovaný prstenec.Pod 48 body se vypouští.if showsKnurl { EtalonKnurledRing(color: skin.hi, ringWidth: ringWidth).frame(width: diameter, height: diameter).rotationEffect(.degrees(ringAngle)) } // Zapuštěné lůžko kolem loga.Rytina se dělá lůžkem, ne stínem.Circle().fill(skin.surfaceGradient).frame(width: faceDiameter, height: faceDiameter).etalonRecessed( in: Circle(), dark: EtalonShadow(x: 3, y: 3, blur: 7), light: EtalonShadow(x: -3, y: -3, blur: 7) ) label }.frame",
+          "lineNumber": 262
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack",
+          "lineNumber": 262
+        },
+        {
+          "caller": "body",
+          "callee": "Circle().fill",
+          "lineNumber": 264
+        },
+        {
+          "caller": "body",
+          "callee": "Circle",
+          "lineNumber": 264
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonKnurledRing(color: skin.hi, ringWidth: ringWidth).frame(width: diameter, height: diameter).rotationEffect",
+          "lineNumber": 269
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonKnurledRing(color: skin.hi, ringWidth: ringWidth).frame",
+          "lineNumber": 269
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonKnurledRing",
+          "lineNumber": 269
+        },
+        {
+          "caller": "body",
+          "callee": "Circle().fill(skin.surfaceGradient).frame(width: faceDiameter, height: faceDiameter).etalonRecessed",
+          "lineNumber": 275
+        },
+        {
+          "caller": "body",
+          "callee": "Circle().fill(skin.surfaceGradient).frame",
+          "lineNumber": 275
+        },
+        {
+          "caller": "body",
+          "callee": "Circle().fill",
+          "lineNumber": 275
+        },
+        {
+          "caller": "body",
+          "callee": "Circle",
+          "lineNumber": 275
+        },
+        {
+          "caller": "body",
+          "callee": "Circle",
+          "lineNumber": 279
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonShadow",
+          "lineNumber": 280
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonShadow",
+          "lineNumber": 281
+        },
+        {
+          "caller": "body",
+          "callee": "Circle",
+          "lineNumber": 287
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack { EtalonInnerShadow(shape: Circle(), color: skin.sh, shadow: EtalonShadow(x: 5, y: 5, blur: 12)) EtalonInnerShadow(shape: Circle(), color: skin.hi, shadow: EtalonShadow(x: -5, y: -5, blur: 12)) }.opacity",
+          "lineNumber": 294
+        },
+        {
+          "caller": "body",
+          "callee": "ZStack",
+          "lineNumber": 294
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonInnerShadow",
+          "lineNumber": 295
+        },
+        {
+          "caller": "body",
+          "callee": "Circle",
+          "lineNumber": 295
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonShadow",
+          "lineNumber": 295
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonInnerShadow",
+          "lineNumber": 296
+        },
+        {
+          "caller": "body",
+          "callee": "Circle",
+          "lineNumber": 296
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonShadow",
+          "lineNumber": 296
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonMotion.ease",
+          "lineNumber": 301
+        },
+        {
+          "caller": "body",
+          "callee": "updateSpin",
+          "lineNumber": 302
+        },
+        {
+          "caller": "body",
+          "callee": "updateSpin",
+          "lineNumber": 303
+        },
+        {
+          "caller": "body",
+          "callee": "updateSpin",
+          "lineNumber": 304
+        },
+        {
+          "caller": "updateSpin",
+          "callee": "withAnimation",
+          "lineNumber": 310
+        },
+        {
+          "caller": "updateSpin",
+          "callee": "withAnimation",
+          "lineNumber": 314
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 35,
+        "functionCount": 9,
+        "classCount": 8
+      }
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Rule.swift",
+      "language": "swift",
+      "fileCategory": "code",
+      "totalLines": 84,
+      "nonEmptyLines": 72,
+      "functions": [
+        {
+          "name": "EtalonRule.init",
+          "startLine": 26,
+          "endLine": 28,
+          "params": [
+            "thickness"
+          ]
+        },
+        {
+          "name": "EtalonVerticalRule.init",
+          "startLine": 50,
+          "endLine": 52,
+          "params": [
+            "thickness"
+          ]
+        },
+        {
+          "name": "etalonBleed",
+          "startLine": 72,
+          "endLine": 74,
+          "params": [
+            "inset"
+          ]
+        },
+        {
+          "name": "etalonRuleAbove",
+          "startLine": 78,
+          "endLine": 83,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "EtalonRule",
+          "startLine": 19,
+          "endLine": 42,
+          "methods": [
+            "init"
+          ],
+          "properties": [
+            "skin",
+            "thickness",
+            "body"
+          ]
+        },
+        {
+          "name": "EtalonVerticalRule",
+          "startLine": 45,
+          "endLine": 66,
+          "methods": [
+            "init"
+          ],
+          "properties": [
+            "skin",
+            "thickness",
+            "body"
+          ]
+        },
+        {
+          "name": "extension View",
+          "startLine": 68,
+          "endLine": 84,
+          "methods": [
+            "etalonBleed",
+            "etalonRuleAbove"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "EtalonRule.init",
+          "line": 26,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonRule",
+          "line": 19,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonVerticalRule.init",
+          "line": 50,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 54,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonVerticalRule",
+          "line": 45,
+          "isDefault": false
+        },
+        {
+          "name": "etalonBleed",
+          "line": 72,
+          "isDefault": false
+        },
+        {
+          "name": "etalonRuleAbove",
+          "line": 78,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "body",
+          "callee": "VStack(spacing: 0) { Rectangle().fill(skin.ruleDark).frame(height: thickness) Rectangle().fill(skin.ruleLight).frame(height: thickness) }.frame(maxWidth:.infinity).accessibilityHidden",
+          "lineNumber": 31
+        },
+        {
+          "caller": "body",
+          "callee": "VStack(spacing: 0) { Rectangle().fill(skin.ruleDark).frame(height: thickness) Rectangle().fill(skin.ruleLight).frame(height: thickness) }.frame",
+          "lineNumber": 31
+        },
+        {
+          "caller": "body",
+          "callee": "VStack",
+          "lineNumber": 31
+        },
+        {
+          "caller": "body",
+          "callee": "Rectangle().fill(skin.ruleDark).frame",
+          "lineNumber": 32
+        },
+        {
+          "caller": "body",
+          "callee": "Rectangle().fill",
+          "lineNumber": 32
+        },
+        {
+          "caller": "body",
+          "callee": "Rectangle",
+          "lineNumber": 32
+        },
+        {
+          "caller": "body",
+          "callee": "Rectangle().fill(skin.ruleLight).frame",
+          "lineNumber": 35
+        },
+        {
+          "caller": "body",
+          "callee": "Rectangle().fill",
+          "lineNumber": 35
+        },
+        {
+          "caller": "body",
+          "callee": "Rectangle",
+          "lineNumber": 35
+        },
+        {
+          "caller": "body",
+          "callee": "HStack(spacing: 0) { Rectangle().fill(skin.ruleDark).frame(width: thickness) Rectangle().fill(skin.ruleLight).frame(width: thickness) }.frame(maxHeight:.infinity).accessibilityHidden",
+          "lineNumber": 55
+        },
+        {
+          "caller": "body",
+          "callee": "HStack(spacing: 0) { Rectangle().fill(skin.ruleDark).frame(width: thickness) Rectangle().fill(skin.ruleLight).frame(width: thickness) }.frame",
+          "lineNumber": 55
+        },
+        {
+          "caller": "body",
+          "callee": "HStack",
+          "lineNumber": 55
+        },
+        {
+          "caller": "body",
+          "callee": "Rectangle().fill(skin.ruleDark).frame",
+          "lineNumber": 56
+        },
+        {
+          "caller": "body",
+          "callee": "Rectangle().fill",
+          "lineNumber": 56
+        },
+        {
+          "caller": "body",
+          "callee": "Rectangle",
+          "lineNumber": 56
+        },
+        {
+          "caller": "body",
+          "callee": "Rectangle().fill(skin.ruleLight).frame",
+          "lineNumber": 59
+        },
+        {
+          "caller": "body",
+          "callee": "Rectangle().fill",
+          "lineNumber": 59
+        },
+        {
+          "caller": "body",
+          "callee": "Rectangle",
+          "lineNumber": 59
+        },
+        {
+          "caller": "etalonBleed",
+          "callee": "padding",
+          "lineNumber": 73
+        },
+        {
+          "caller": "etalonRuleAbove",
+          "callee": "overlay",
+          "lineNumber": 79
+        },
+        {
+          "caller": "etalonRuleAbove",
+          "callee": "EtalonRule().offset",
+          "lineNumber": 80
+        },
+        {
+          "caller": "etalonRuleAbove",
+          "callee": "EtalonRule",
+          "lineNumber": 80
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 8,
+        "functionCount": 4,
+        "classCount": 3
+      }
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Skin.swift",
+      "language": "swift",
+      "fileCategory": "code",
+      "totalLines": 206,
+      "nonEmptyLines": 178,
+      "functions": [
+        {
+          "name": "EtalonSkin.init",
+          "startLine": 61,
+          "endLine": 101,
+          "params": [
+            "name",
+            "isNight",
+            "panelA",
+            "panelB",
+            "surfaceA",
+            "surfaceB",
+            "wellA",
+            "wellB",
+            "hi",
+            "sh",
+            "ink",
+            "ink2",
+            "ink3",
+            "ruleDark",
+            "ruleLight",
+            "glass",
+            "engrave",
+            "engraveOffsetY",
+            "page"
+          ]
+        },
+        {
+          "name": "system",
+          "startLine": 176,
+          "endLine": 178,
+          "params": [
+            "scheme"
+          ]
+        },
+        {
+          "name": "etalonSkin",
+          "startLine": 198,
+          "endLine": 200,
+          "params": [
+            "skin"
+          ]
+        },
+        {
+          "name": "etalonSkin",
+          "startLine": 203,
+          "endLine": 205,
+          "params": [
+            "scheme"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "EtalonSkin",
+          "startLine": 20,
+          "endLine": 102,
+          "methods": [
+            "init"
+          ],
+          "properties": [
+            "name",
+            "isNight",
+            "panelA",
+            "panelB",
+            "surfaceA",
+            "surfaceB",
+            "wellA",
+            "wellB",
+            "hi",
+            "sh",
+            "ink",
+            "ink2",
+            "ink3",
+            "ruleDark",
+            "ruleLight",
+            "glass",
+            "engrave",
+            "engraveOffsetY",
+            "page"
+          ]
+        },
+        {
+          "name": "extension EtalonSkin",
+          "startLine": 106,
+          "endLine": 122,
+          "methods": [],
+          "properties": [
+            "panelGradient",
+            "surfaceGradient",
+            "wellGradient"
+          ]
+        },
+        {
+          "name": "extension EtalonSkin",
+          "startLine": 126,
+          "endLine": 179,
+          "methods": [
+            "system"
+          ],
+          "properties": [
+            "den",
+            "noc"
+          ]
+        },
+        {
+          "name": "EtalonSkinKey",
+          "startLine": 184,
+          "endLine": 186,
+          "methods": [],
+          "properties": [
+            "defaultValue"
+          ]
+        },
+        {
+          "name": "extension EnvironmentValues",
+          "startLine": 188,
+          "endLine": 193,
+          "methods": [],
+          "properties": [
+            "etalonSkin"
+          ]
+        },
+        {
+          "name": "extension View",
+          "startLine": 195,
+          "endLine": 206,
+          "methods": [
+            "etalonSkin",
+            "etalonSkin"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "name",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "isNight",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "panelA",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "panelB",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "surfaceA",
+          "line": 31,
+          "isDefault": false
+        },
+        {
+          "name": "surfaceB",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "wellA",
+          "line": 34,
+          "isDefault": false
+        },
+        {
+          "name": "wellB",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "hi",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "sh",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "ink",
+          "line": 43,
+          "isDefault": false
+        },
+        {
+          "name": "ink2",
+          "line": 44,
+          "isDefault": false
+        },
+        {
+          "name": "ink3",
+          "line": 45,
+          "isDefault": false
+        },
+        {
+          "name": "ruleDark",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "ruleLight",
+          "line": 49,
+          "isDefault": false
+        },
+        {
+          "name": "glass",
+          "line": 52,
+          "isDefault": false
+        },
+        {
+          "name": "engrave",
+          "line": 55,
+          "isDefault": false
+        },
+        {
+          "name": "engraveOffsetY",
+          "line": 56,
+          "isDefault": false
+        },
+        {
+          "name": "page",
+          "line": 59,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonSkin.init",
+          "line": 61,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonSkin",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "panelGradient",
+          "line": 109,
+          "isDefault": false
+        },
+        {
+          "name": "surfaceGradient",
+          "line": 114,
+          "isDefault": false
+        },
+        {
+          "name": "wellGradient",
+          "line": 119,
+          "isDefault": false
+        },
+        {
+          "name": "den",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "noc",
+          "line": 153,
+          "isDefault": false
+        },
+        {
+          "name": "system",
+          "line": 176,
+          "isDefault": false
+        },
+        {
+          "name": "defaultValue",
+          "line": 185,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonSkinKey",
+          "line": 184,
+          "isDefault": false
+        },
+        {
+          "name": "etalonSkin",
+          "line": 189,
+          "isDefault": false
+        },
+        {
+          "name": "etalonSkin",
+          "line": 198,
+          "isDefault": false
+        },
+        {
+          "name": "etalonSkin",
+          "line": 203,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "panelGradient",
+          "callee": "EtalonLight.gradient",
+          "lineNumber": 110
+        },
+        {
+          "caller": "surfaceGradient",
+          "callee": "EtalonLight.gradient",
+          "lineNumber": 115
+        },
+        {
+          "caller": "wellGradient",
+          "callee": "EtalonLight.gradient",
+          "lineNumber": 120
+        },
+        {
+          "caller": "etalonSkin",
+          "callee": "environment",
+          "lineNumber": 199
+        },
+        {
+          "caller": "etalonSkin",
+          "callee": "environment",
+          "lineNumber": 204
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 32,
+        "functionCount": 4,
+        "classCount": 6
+      }
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Tokens.swift",
+      "language": "swift",
+      "fileCategory": "code",
+      "totalLines": 162,
+      "nonEmptyLines": 140,
+      "functions": [
+        {
+          "name": "etalonHex",
+          "startLine": 39,
+          "endLine": 47,
+          "params": [
+            "hex"
+          ]
+        },
+        {
+          "name": "gradient",
+          "startLine": 115,
+          "endLine": 121,
+          "params": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "name": "ease",
+          "startLine": 140,
+          "endLine": 142,
+          "params": [
+            "duration"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "EtalonTone",
+          "startLine": 23,
+          "endLine": 35,
+          "methods": [],
+          "properties": [
+            "k00",
+            "k10",
+            "k20",
+            "k30",
+            "k40",
+            "k50",
+            "k60",
+            "k70",
+            "k80",
+            "k90",
+            "k100"
+          ]
+        },
+        {
+          "name": "extension Color",
+          "startLine": 37,
+          "endLine": 48,
+          "methods": [
+            "etalonHex"
+          ],
+          "properties": []
+        },
+        {
+          "name": "EtalonSpace",
+          "startLine": 54,
+          "endLine": 78,
+          "methods": [],
+          "properties": [
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "padX",
+            "padT",
+            "padB",
+            "pairGap",
+            "rowTight",
+            "row",
+            "rowLoose",
+            "item"
+          ]
+        },
+        {
+          "name": "EtalonRadius",
+          "startLine": 83,
+          "endLine": 98,
+          "methods": [],
+          "properties": [
+            "object",
+            "flap",
+            "checkbox",
+            "bar",
+            "screen",
+            "phone",
+            "pill"
+          ]
+        },
+        {
+          "name": "EtalonLight",
+          "startLine": 104,
+          "endLine": 122,
+          "methods": [
+            "gradient"
+          ],
+          "properties": [
+            "angleDegrees",
+            "gradientStart",
+            "gradientEnd"
+          ]
+        },
+        {
+          "name": "EtalonMotion",
+          "startLine": 127,
+          "endLine": 153,
+          "methods": [
+            "ease"
+          ],
+          "properties": [
+            "press",
+            "lever",
+            "skin",
+            "pulse",
+            "ring",
+            "springFast",
+            "spring",
+            "springSoft",
+            "ringSpin",
+            "pulsing"
+          ]
+        },
+        {
+          "name": "EtalonGrain",
+          "startLine": 160,
+          "endLine": 162,
+          "methods": [],
+          "properties": [
+            "opacity"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "k00",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "k10",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "k20",
+          "line": 26,
+          "isDefault": false
+        },
+        {
+          "name": "k30",
+          "line": 27,
+          "isDefault": false
+        },
+        {
+          "name": "k40",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "k50",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "k60",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "k70",
+          "line": 31,
+          "isDefault": false
+        },
+        {
+          "name": "k80",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "k90",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "k100",
+          "line": 34,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonTone",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "etalonHex",
+          "line": 39,
+          "isDefault": false
+        },
+        {
+          "name": "s1",
+          "line": 55,
+          "isDefault": false
+        },
+        {
+          "name": "s2",
+          "line": 56,
+          "isDefault": false
+        },
+        {
+          "name": "s3",
+          "line": 57,
+          "isDefault": false
+        },
+        {
+          "name": "s4",
+          "line": 58,
+          "isDefault": false
+        },
+        {
+          "name": "s5",
+          "line": 59,
+          "isDefault": false
+        },
+        {
+          "name": "s6",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "padX",
+          "line": 63,
+          "isDefault": false
+        },
+        {
+          "name": "padT",
+          "line": 65,
+          "isDefault": false
+        },
+        {
+          "name": "padB",
+          "line": 67,
+          "isDefault": false
+        },
+        {
+          "name": "pairGap",
+          "line": 70,
+          "isDefault": false
+        },
+        {
+          "name": "rowTight",
+          "line": 73,
+          "isDefault": false
+        },
+        {
+          "name": "row",
+          "line": 74,
+          "isDefault": false
+        },
+        {
+          "name": "rowLoose",
+          "line": 75,
+          "isDefault": false
+        },
+        {
+          "name": "item",
+          "line": 77,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonSpace",
+          "line": 54,
+          "isDefault": false
+        },
+        {
+          "name": "object",
+          "line": 85,
+          "isDefault": false
+        },
+        {
+          "name": "flap",
+          "line": 87,
+          "isDefault": false
+        },
+        {
+          "name": "checkbox",
+          "line": 89,
+          "isDefault": false
+        },
+        {
+          "name": "bar",
+          "line": 91,
+          "isDefault": false
+        },
+        {
+          "name": "screen",
+          "line": 93,
+          "isDefault": false
+        },
+        {
+          "name": "phone",
+          "line": 95,
+          "isDefault": false
+        },
+        {
+          "name": "pill",
+          "line": 97,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonRadius",
+          "line": 83,
+          "isDefault": false
+        },
+        {
+          "name": "angleDegrees",
+          "line": 106,
+          "isDefault": false
+        },
+        {
+          "name": "gradientStart",
+          "line": 111,
+          "isDefault": false
+        },
+        {
+          "name": "gradientEnd",
+          "line": 112,
+          "isDefault": false
+        },
+        {
+          "name": "gradient",
+          "line": 115,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonLight",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "press",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "lever",
+          "line": 131,
+          "isDefault": false
+        },
+        {
+          "name": "skin",
+          "line": 133,
+          "isDefault": false
+        },
+        {
+          "name": "pulse",
+          "line": 135,
+          "isDefault": false
+        },
+        {
+          "name": "ring",
+          "line": 137,
+          "isDefault": false
+        },
+        {
+          "name": "ease",
+          "line": 140,
+          "isDefault": false
+        },
+        {
+          "name": "springFast",
+          "line": 145,
+          "isDefault": false
+        },
+        {
+          "name": "spring",
+          "line": 146,
+          "isDefault": false
+        },
+        {
+          "name": "springSoft",
+          "line": 147,
+          "isDefault": false
+        },
+        {
+          "name": "ringSpin",
+          "line": 150,
+          "isDefault": false
+        },
+        {
+          "name": "pulsing",
+          "line": 152,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonMotion",
+          "line": 127,
+          "isDefault": false
+        },
+        {
+          "name": "opacity",
+          "line": 161,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonGrain",
+          "line": 160,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "etalonHex",
+          "callee": "Color",
+          "lineNumber": 40
+        },
+        {
+          "caller": "etalonHex",
+          "callee": "Double",
+          "lineNumber": 42
+        },
+        {
+          "caller": "etalonHex",
+          "callee": "Double",
+          "lineNumber": 43
+        },
+        {
+          "caller": "etalonHex",
+          "callee": "Double",
+          "lineNumber": 44
+        },
+        {
+          "caller": "gradient",
+          "callee": "LinearGradient",
+          "lineNumber": 116
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 55,
+        "functionCount": 3,
+        "classCount": 7
+      }
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
+      "language": "swift",
+      "fileCategory": "code",
+      "totalLines": 259,
+      "nonEmptyLines": 207,
+      "functions": [
+        {
+          "name": "serif",
+          "startLine": 34,
+          "endLine": 36,
+          "params": [
+            "size",
+            "style"
+          ]
+        },
+        {
+          "name": "sans",
+          "startLine": 39,
+          "endLine": 45,
+          "params": [
+            "size",
+            "weight",
+            "style"
+          ]
+        },
+        {
+          "name": "systemSerif",
+          "startLine": 48,
+          "endLine": 50,
+          "params": [
+            "size"
+          ]
+        },
+        {
+          "name": "tracking",
+          "startLine": 53,
+          "endLine": 55,
+          "params": [
+            "em",
+            "size"
+          ]
+        },
+        {
+          "name": "lineSpacing",
+          "startLine": 60,
+          "endLine": 62,
+          "params": [
+            "size",
+            "lineHeight"
+          ]
+        },
+        {
+          "name": "EtalonEngraved.init",
+          "startLine": 72,
+          "endLine": 72,
+          "params": []
+        },
+        {
+          "name": "body",
+          "startLine": 74,
+          "endLine": 76,
+          "params": [
+            "content"
+          ]
+        },
+        {
+          "name": "EtalonLabelStyle.init",
+          "startLine": 85,
+          "endLine": 85,
+          "params": []
+        },
+        {
+          "name": "body",
+          "startLine": 87,
+          "endLine": 94,
+          "params": [
+            "content"
+          ]
+        },
+        {
+          "name": "EtalonHeroStyle.init",
+          "startLine": 103,
+          "endLine": 105,
+          "params": [
+            "small"
+          ]
+        },
+        {
+          "name": "body",
+          "startLine": 107,
+          "endLine": 113,
+          "params": [
+            "content"
+          ]
+        },
+        {
+          "name": "EtalonUnitStyle.init",
+          "startLine": 120,
+          "endLine": 120,
+          "params": []
+        },
+        {
+          "name": "body",
+          "startLine": 122,
+          "endLine": 127,
+          "params": [
+            "content"
+          ]
+        },
+        {
+          "name": "EtalonTitleStyle.init",
+          "startLine": 136,
+          "endLine": 138,
+          "params": [
+            "small"
+          ]
+        },
+        {
+          "name": "body",
+          "startLine": 140,
+          "endLine": 146,
+          "params": [
+            "content"
+          ]
+        },
+        {
+          "name": "EtalonNumStyle.init",
+          "startLine": 153,
+          "endLine": 153,
+          "params": []
+        },
+        {
+          "name": "body",
+          "startLine": 155,
+          "endLine": 159,
+          "params": [
+            "content"
+          ]
+        },
+        {
+          "name": "EtalonTextStyle.init",
+          "startLine": 167,
+          "endLine": 169,
+          "params": [
+            "large"
+          ]
+        },
+        {
+          "name": "body",
+          "startLine": 171,
+          "endLine": 176,
+          "params": [
+            "content"
+          ]
+        },
+        {
+          "name": "EtalonSlotNameStyle.init",
+          "startLine": 184,
+          "endLine": 186,
+          "params": [
+            "isOn"
+          ]
+        },
+        {
+          "name": "body",
+          "startLine": 188,
+          "endLine": 195,
+          "params": [
+            "content"
+          ]
+        },
+        {
+          "name": "etalonLabel",
+          "startLine": 203,
+          "endLine": 203,
+          "params": []
+        },
+        {
+          "name": "etalonHero",
+          "startLine": 206,
+          "endLine": 206,
+          "params": [
+            "small"
+          ]
+        },
+        {
+          "name": "etalonUnit",
+          "startLine": 209,
+          "endLine": 209,
+          "params": []
+        },
+        {
+          "name": "etalonTitle",
+          "startLine": 212,
+          "endLine": 212,
+          "params": [
+            "small"
+          ]
+        },
+        {
+          "name": "etalonNum",
+          "startLine": 215,
+          "endLine": 215,
+          "params": []
+        },
+        {
+          "name": "etalonText",
+          "startLine": 218,
+          "endLine": 218,
+          "params": [
+            "large"
+          ]
+        },
+        {
+          "name": "etalonSlotName",
+          "startLine": 221,
+          "endLine": 221,
+          "params": [
+            "isOn"
+          ]
+        },
+        {
+          "name": "etalonEngraved",
+          "startLine": 224,
+          "endLine": 224,
+          "params": []
+        },
+        {
+          "name": "EtalonInkTone.init",
+          "startLine": 241,
+          "endLine": 243,
+          "params": [
+            "level"
+          ]
+        },
+        {
+          "name": "body",
+          "startLine": 245,
+          "endLine": 251,
+          "params": [
+            "content"
+          ]
+        },
+        {
+          "name": "etalonDim",
+          "startLine": 256,
+          "endLine": 256,
+          "params": []
+        },
+        {
+          "name": "etalonMuted",
+          "startLine": 258,
+          "endLine": 258,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "EtalonFonts",
+          "startLine": 25,
+          "endLine": 63,
+          "methods": [
+            "serif",
+            "sans",
+            "systemSerif",
+            "tracking",
+            "lineSpacing"
+          ],
+          "properties": [
+            "serifName",
+            "sansName"
+          ]
+        },
+        {
+          "name": "EtalonEngraved",
+          "startLine": 69,
+          "endLine": 77,
+          "methods": [
+            "init",
+            "body"
+          ],
+          "properties": [
+            "skin"
+          ]
+        },
+        {
+          "name": "EtalonLabelStyle",
+          "startLine": 82,
+          "endLine": 95,
+          "methods": [
+            "init",
+            "body"
+          ],
+          "properties": [
+            "skin"
+          ]
+        },
+        {
+          "name": "EtalonHeroStyle",
+          "startLine": 98,
+          "endLine": 114,
+          "methods": [
+            "init",
+            "body"
+          ],
+          "properties": [
+            "skin",
+            "size"
+          ]
+        },
+        {
+          "name": "EtalonUnitStyle",
+          "startLine": 117,
+          "endLine": 128,
+          "methods": [
+            "init",
+            "body"
+          ],
+          "properties": [
+            "skin"
+          ]
+        },
+        {
+          "name": "EtalonTitleStyle",
+          "startLine": 131,
+          "endLine": 147,
+          "methods": [
+            "init",
+            "body"
+          ],
+          "properties": [
+            "skin",
+            "size"
+          ]
+        },
+        {
+          "name": "EtalonNumStyle",
+          "startLine": 150,
+          "endLine": 160,
+          "methods": [
+            "init",
+            "body"
+          ],
+          "properties": [
+            "skin"
+          ]
+        },
+        {
+          "name": "EtalonTextStyle",
+          "startLine": 163,
+          "endLine": 177,
+          "methods": [
+            "init",
+            "body"
+          ],
+          "properties": [
+            "skin",
+            "size"
+          ]
+        },
+        {
+          "name": "EtalonSlotNameStyle",
+          "startLine": 180,
+          "endLine": 196,
+          "methods": [
+            "init",
+            "body"
+          ],
+          "properties": [
+            "skin",
+            "isOn"
+          ]
+        },
+        {
+          "name": "extension View",
+          "startLine": 200,
+          "endLine": 225,
+          "methods": [
+            "etalonLabel",
+            "etalonHero",
+            "etalonUnit",
+            "etalonTitle",
+            "etalonNum",
+            "etalonText",
+            "etalonSlotName",
+            "etalonEngraved"
+          ],
+          "properties": []
+        },
+        {
+          "name": "EtalonInkTone",
+          "startLine": 230,
+          "endLine": 252,
+          "methods": [
+            "init",
+            "body"
+          ],
+          "properties": [
+            "skin",
+            "level"
+          ]
+        },
+        {
+          "name": "Level",
+          "startLine": 233,
+          "endLine": 237,
+          "methods": [],
+          "properties": [
+            "full",
+            "dim",
+            "muted"
+          ]
+        },
+        {
+          "name": "extension View",
+          "startLine": 254,
+          "endLine": 259,
+          "methods": [
+            "etalonDim",
+            "etalonMuted"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "serifName",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "sansName",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "serif",
+          "line": 34,
+          "isDefault": false
+        },
+        {
+          "name": "sans",
+          "line": 39,
+          "isDefault": false
+        },
+        {
+          "name": "systemSerif",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "tracking",
+          "line": 53,
+          "isDefault": false
+        },
+        {
+          "name": "lineSpacing",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonFonts",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonEngraved.init",
+          "line": 72,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 74,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonEngraved",
+          "line": 69,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonLabelStyle.init",
+          "line": 85,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 87,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonLabelStyle",
+          "line": 82,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonHeroStyle.init",
+          "line": 103,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 107,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonHeroStyle",
+          "line": 98,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonUnitStyle.init",
+          "line": 120,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 122,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonUnitStyle",
+          "line": 117,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonTitleStyle.init",
+          "line": 136,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 140,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonTitleStyle",
+          "line": 131,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonNumStyle.init",
+          "line": 153,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 155,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonNumStyle",
+          "line": 150,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonTextStyle.init",
+          "line": 167,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 171,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonTextStyle",
+          "line": 163,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonSlotNameStyle.init",
+          "line": 184,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 188,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonSlotNameStyle",
+          "line": 180,
+          "isDefault": false
+        },
+        {
+          "name": "etalonLabel",
+          "line": 203,
+          "isDefault": false
+        },
+        {
+          "name": "etalonHero",
+          "line": 206,
+          "isDefault": false
+        },
+        {
+          "name": "etalonUnit",
+          "line": 209,
+          "isDefault": false
+        },
+        {
+          "name": "etalonTitle",
+          "line": 212,
+          "isDefault": false
+        },
+        {
+          "name": "etalonNum",
+          "line": 215,
+          "isDefault": false
+        },
+        {
+          "name": "etalonText",
+          "line": 218,
+          "isDefault": false
+        },
+        {
+          "name": "etalonSlotName",
+          "line": 221,
+          "isDefault": false
+        },
+        {
+          "name": "etalonEngraved",
+          "line": 224,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonInkTone.init",
+          "line": 241,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 245,
+          "isDefault": false
+        },
+        {
+          "name": "EtalonInkTone",
+          "line": 230,
+          "isDefault": false
+        },
+        {
+          "name": "Level",
+          "line": 233,
+          "isDefault": false
+        },
+        {
+          "name": "etalonDim",
+          "line": 256,
+          "isDefault": false
+        },
+        {
+          "name": "etalonMuted",
+          "line": 258,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "serif",
+          "callee": "Font.custom(serifName, size: size, relativeTo: style).monospacedDigit",
+          "lineNumber": 35
+        },
+        {
+          "caller": "serif",
+          "callee": "Font.custom",
+          "lineNumber": 35
+        },
+        {
+          "caller": "sans",
+          "callee": "Font.custom(sansName, size: size, relativeTo: style).weight",
+          "lineNumber": 44
+        },
+        {
+          "caller": "sans",
+          "callee": "Font.custom",
+          "lineNumber": 44
+        },
+        {
+          "caller": "systemSerif",
+          "callee": "monospacedDigit",
+          "lineNumber": 49
+        },
+        {
+          "caller": "lineSpacing",
+          "callee": "max",
+          "lineNumber": 61
+        },
+        {
+          "caller": "body",
+          "callee": "shadow",
+          "lineNumber": 75
+        },
+        {
+          "caller": "body",
+          "callee": "modifier",
+          "lineNumber": 88
+        },
+        {
+          "caller": "body",
+          "callee": "foregroundStyle",
+          "lineNumber": 88
+        },
+        {
+          "caller": "body",
+          "callee": "textCase",
+          "lineNumber": 88
+        },
+        {
+          "caller": "body",
+          "callee": "tracking",
+          "lineNumber": 88
+        },
+        {
+          "caller": "body",
+          "callee": "font",
+          "lineNumber": 88
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonFonts.sans",
+          "lineNumber": 89
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonFonts.tracking",
+          "lineNumber": 90
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonEngraved",
+          "lineNumber": 93
+        },
+        {
+          "caller": "body",
+          "callee": "modifier",
+          "lineNumber": 108
+        },
+        {
+          "caller": "body",
+          "callee": "foregroundStyle",
+          "lineNumber": 108
+        },
+        {
+          "caller": "body",
+          "callee": "tracking",
+          "lineNumber": 108
+        },
+        {
+          "caller": "body",
+          "callee": "font",
+          "lineNumber": 108
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonFonts.serif",
+          "lineNumber": 109
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonFonts.tracking",
+          "lineNumber": 110
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonEngraved",
+          "lineNumber": 112
+        },
+        {
+          "caller": "body",
+          "callee": "padding",
+          "lineNumber": 123
+        },
+        {
+          "caller": "body",
+          "callee": "foregroundStyle",
+          "lineNumber": 123
+        },
+        {
+          "caller": "body",
+          "callee": "font",
+          "lineNumber": 123
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonFonts.sans",
+          "lineNumber": 124
+        },
+        {
+          "caller": "body",
+          "callee": "foregroundStyle",
+          "lineNumber": 141
+        },
+        {
+          "caller": "body",
+          "callee": "lineSpacing",
+          "lineNumber": 141
+        },
+        {
+          "caller": "body",
+          "callee": "tracking",
+          "lineNumber": 141
+        },
+        {
+          "caller": "body",
+          "callee": "font",
+          "lineNumber": 141
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonFonts.serif",
+          "lineNumber": 142
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonFonts.tracking",
+          "lineNumber": 143
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonFonts.lineSpacing",
+          "lineNumber": 144
+        },
+        {
+          "caller": "body",
+          "callee": "foregroundStyle",
+          "lineNumber": 156
+        },
+        {
+          "caller": "body",
+          "callee": "font",
+          "lineNumber": 156
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonFonts.serif",
+          "lineNumber": 157
+        },
+        {
+          "caller": "body",
+          "callee": "foregroundStyle",
+          "lineNumber": 172
+        },
+        {
+          "caller": "body",
+          "callee": "lineSpacing",
+          "lineNumber": 172
+        },
+        {
+          "caller": "body",
+          "callee": "font",
+          "lineNumber": 172
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonFonts.sans",
+          "lineNumber": 173
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonFonts.lineSpacing",
+          "lineNumber": 174
+        },
+        {
+          "caller": "body",
+          "callee": "modifier",
+          "lineNumber": 189
+        },
+        {
+          "caller": "body",
+          "callee": "foregroundStyle",
+          "lineNumber": 189
+        },
+        {
+          "caller": "body",
+          "callee": "textCase",
+          "lineNumber": 189
+        },
+        {
+          "caller": "body",
+          "callee": "tracking",
+          "lineNumber": 189
+        },
+        {
+          "caller": "body",
+          "callee": "font",
+          "lineNumber": 189
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonFonts.sans",
+          "lineNumber": 190
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonFonts.tracking",
+          "lineNumber": 191
+        },
+        {
+          "caller": "body",
+          "callee": "EtalonEngraved",
+          "lineNumber": 194
+        },
+        {
+          "caller": "etalonLabel",
+          "callee": "modifier",
+          "lineNumber": 203
+        },
+        {
+          "caller": "etalonLabel",
+          "callee": "EtalonLabelStyle",
+          "lineNumber": 203
+        },
+        {
+          "caller": "etalonHero",
+          "callee": "modifier",
+          "lineNumber": 206
+        },
+        {
+          "caller": "etalonHero",
+          "callee": "EtalonHeroStyle",
+          "lineNumber": 206
+        },
+        {
+          "caller": "etalonUnit",
+          "callee": "modifier",
+          "lineNumber": 209
+        },
+        {
+          "caller": "etalonUnit",
+          "callee": "EtalonUnitStyle",
+          "lineNumber": 209
+        },
+        {
+          "caller": "etalonTitle",
+          "callee": "modifier",
+          "lineNumber": 212
+        },
+        {
+          "caller": "etalonTitle",
+          "callee": "EtalonTitleStyle",
+          "lineNumber": 212
+        },
+        {
+          "caller": "etalonNum",
+          "callee": "modifier",
+          "lineNumber": 215
+        },
+        {
+          "caller": "etalonNum",
+          "callee": "EtalonNumStyle",
+          "lineNumber": 215
+        },
+        {
+          "caller": "etalonText",
+          "callee": "modifier",
+          "lineNumber": 218
+        },
+        {
+          "caller": "etalonText",
+          "callee": "EtalonTextStyle",
+          "lineNumber": 218
+        },
+        {
+          "caller": "etalonSlotName",
+          "callee": "modifier",
+          "lineNumber": 221
+        },
+        {
+          "caller": "etalonSlotName",
+          "callee": "EtalonSlotNameStyle",
+          "lineNumber": 221
+        },
+        {
+          "caller": "etalonEngraved",
+          "callee": "modifier",
+          "lineNumber": 224
+        },
+        {
+          "caller": "etalonEngraved",
+          "callee": "EtalonEngraved",
+          "lineNumber": 224
+        },
+        {
+          "caller": "body",
+          "callee": "AnyView",
+          "lineNumber": 247
+        },
+        {
+          "caller": "body",
+          "callee": "foregroundStyle",
+          "lineNumber": 247
+        },
+        {
+          "caller": "body",
+          "callee": "AnyView",
+          "lineNumber": 248
+        },
+        {
+          "caller": "body",
+          "callee": "foregroundStyle",
+          "lineNumber": 248
+        },
+        {
+          "caller": "body",
+          "callee": "AnyView",
+          "lineNumber": 249
+        },
+        {
+          "caller": "body",
+          "callee": "foregroundStyle",
+          "lineNumber": 249
+        },
+        {
+          "caller": "etalonDim",
+          "callee": "modifier",
+          "lineNumber": 256
+        },
+        {
+          "caller": "etalonDim",
+          "callee": "EtalonInkTone",
+          "lineNumber": 256
+        },
+        {
+          "caller": "etalonMuted",
+          "callee": "modifier",
+          "lineNumber": 258
+        },
+        {
+          "caller": "etalonMuted",
+          "callee": "EtalonInkTone",
+          "lineNumber": 258
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 46,
+        "functionCount": 33,
+        "classCount": 13
+      }
+    },
+    {
+      "path": "ios/Papayai/Papayai/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 14,
+      "nonEmptyLines": 14,
+      "sections": [
+        {
+          "heading": "images",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "info",
+          "level": 1,
+          "line": 10
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 2
+      }
+    },
+    {
+      "path": "ios/Papayai/Papayai/Assets.xcassets/Contents.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 6,
+      "nonEmptyLines": 6,
+      "sections": [
+        {
+          "heading": "info",
+          "level": 1,
+          "line": 2
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": "ios/Papayai/Papayai/PapayaiApp.swift",
+      "language": "swift",
+      "fileCategory": "code",
+      "totalLines": 647,
+      "nonEmptyLines": 586,
+      "functions": [
+        {
+          "name": "Zkratka.init",
+          "startLine": 151,
+          "endLine": 154,
+          "params": [
+            "typ"
+          ]
+        },
+        {
+          "name": "Smerovac.init",
+          "startLine": 180,
+          "endLine": 180,
+          "params": []
+        },
+        {
+          "name": "prihlas",
+          "startLine": 188,
+          "endLine": 193,
+          "params": [
+            "web"
+          ]
+        },
+        {
+          "name": "strankaNacetla",
+          "startLine": 195,
+          "endLine": 198,
+          "params": []
+        },
+        {
+          "name": "pozadej",
+          "startLine": 200,
+          "endLine": 203,
+          "params": [
+            "zkratka"
+          ]
+        },
+        {
+          "name": "pozadej",
+          "startLine": 205,
+          "endLine": 208,
+          "params": [
+            "typ"
+          ]
+        },
+        {
+          "name": "zpet",
+          "startLine": 212,
+          "endLine": 215,
+          "params": []
+        },
+        {
+          "name": "doruc",
+          "startLine": 217,
+          "endLine": 221,
+          "params": []
+        },
+        {
+          "name": "spust",
+          "startLine": 223,
+          "endLine": 226,
+          "params": [
+            "skript"
+          ]
+        },
+        {
+          "name": "application",
+          "startLine": 266,
+          "endLine": 278,
+          "params": [
+            "appka",
+            "volby"
+          ]
+        },
+        {
+          "name": "application",
+          "startLine": 284,
+          "endLine": 290,
+          "params": [
+            "appka",
+            "relace",
+            "volby"
+          ]
+        },
+        {
+          "name": "scene",
+          "startLine": 296,
+          "endLine": 302,
+          "params": [
+            "scena",
+            "relace",
+            "volby"
+          ]
+        },
+        {
+          "name": "windowScene",
+          "startLine": 305,
+          "endLine": 310,
+          "params": [
+            "scena",
+            "polozka",
+            "hotovo"
+          ]
+        },
+        {
+          "name": "webView",
+          "startLine": 329,
+          "endLine": 359,
+          "params": [
+            "webView",
+            "ukol"
+          ]
+        },
+        {
+          "name": "webView",
+          "startLine": 361,
+          "endLine": 361,
+          "params": [
+            "webView",
+            "ukol"
+          ]
+        },
+        {
+          "name": "webView",
+          "startLine": 384,
+          "endLine": 392,
+          "params": [
+            "webView",
+            "origin",
+            "frame",
+            "type",
+            "decisionHandler"
+          ]
+        },
+        {
+          "name": "webView",
+          "startLine": 401,
+          "endLine": 407,
+          "params": [
+            "webView",
+            "configuration",
+            "navigationAction",
+            "windowFeatures"
+          ]
+        },
+        {
+          "name": "webView",
+          "startLine": 415,
+          "endLine": 433,
+          "params": [
+            "webView",
+            "navigationAction",
+            "decisionHandler"
+          ]
+        },
+        {
+          "name": "webView",
+          "startLine": 439,
+          "endLine": 441,
+          "params": [
+            "webView",
+            "navigation"
+          ]
+        },
+        {
+          "name": "webView",
+          "startLine": 443,
+          "endLine": 447,
+          "params": [
+            "webView",
+            "navigationAction",
+            "download"
+          ]
+        },
+        {
+          "name": "webView",
+          "startLine": 449,
+          "endLine": 453,
+          "params": [
+            "webView",
+            "navigationResponse",
+            "download"
+          ]
+        },
+        {
+          "name": "download",
+          "startLine": 455,
+          "endLine": 477,
+          "params": [
+            "download",
+            "response",
+            "suggestedFilename",
+            "completionHandler"
+          ]
+        },
+        {
+          "name": "downloadDidFinish",
+          "startLine": 479,
+          "endLine": 490,
+          "params": [
+            "download"
+          ]
+        },
+        {
+          "name": "sdilej",
+          "startLine": 508,
+          "endLine": 537,
+          "params": [
+            "soubor"
+          ]
+        },
+        {
+          "name": "download",
+          "startLine": 540,
+          "endLine": 547,
+          "params": [
+            "download",
+            "error",
+            "resumeData"
+          ]
+        },
+        {
+          "name": "slozkaNaVyvoz",
+          "startLine": 559,
+          "endLine": 569,
+          "params": []
+        },
+        {
+          "name": "otevriVen",
+          "startLine": 573,
+          "endLine": 581,
+          "params": [
+            "url"
+          ]
+        },
+        {
+          "name": "postavWeb",
+          "startLine": 586,
+          "endLine": 633,
+          "params": [
+            "drzitel"
+          ]
+        },
+        {
+          "name": "makeCoordinator",
+          "startLine": 637,
+          "endLine": 637,
+          "params": []
+        },
+        {
+          "name": "makeUIView",
+          "startLine": 638,
+          "endLine": 638,
+          "params": [
+            "context"
+          ]
+        },
+        {
+          "name": "updateUIView",
+          "startLine": 639,
+          "endLine": 639,
+          "params": [
+            "web",
+            "context"
+          ]
+        },
+        {
+          "name": "makeCoordinator",
+          "startLine": 643,
+          "endLine": 643,
+          "params": []
+        },
+        {
+          "name": "makeNSView",
+          "startLine": 644,
+          "endLine": 644,
+          "params": [
+            "context"
+          ]
+        },
+        {
+          "name": "updateNSView",
+          "startLine": 645,
+          "endLine": 645,
+          "params": [
+            "web",
+            "context"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "PapayaiApp",
+          "startLine": 72,
+          "endLine": 99,
+          "methods": [],
+          "properties": [
+            "zastupce",
+            "body"
+          ]
+        },
+        {
+          "name": "Zkratka",
+          "startLine": 111,
+          "endLine": 170,
+          "methods": [
+            "init"
+          ],
+          "properties": [
+            "zapis",
+            "zakazky",
+            "kasa",
+            "vyhled",
+            "jmeno",
+            "ikona",
+            "klavesa",
+            "typ",
+            "predpona",
+            "skript"
+          ]
+        },
+        {
+          "name": "Smerovac",
+          "startLine": 178,
+          "endLine": 227,
+          "methods": [
+            "init",
+            "prihlas",
+            "strankaNacetla",
+            "pozadej",
+            "pozadej",
+            "zpet",
+            "doruc",
+            "spust"
+          ],
+          "properties": [
+            "sdilena",
+            "web",
+            "ceka",
+            "nacteno"
+          ]
+        },
+        {
+          "name": "PrikazyMenu",
+          "startLine": 237,
+          "endLine": 257,
+          "methods": [],
+          "properties": [
+            "body"
+          ]
+        },
+        {
+          "name": "Zastupce",
+          "startLine": 265,
+          "endLine": 291,
+          "methods": [
+            "application",
+            "application"
+          ],
+          "properties": []
+        },
+        {
+          "name": "ScenaZastupce",
+          "startLine": 293,
+          "endLine": 311,
+          "methods": [
+            "scene",
+            "windowScene"
+          ],
+          "properties": []
+        },
+        {
+          "name": "Zdroj",
+          "startLine": 316,
+          "endLine": 362,
+          "methods": [
+            "webView",
+            "webView"
+          ],
+          "properties": [
+            "typy"
+          ]
+        },
+        {
+          "name": "Drzitel",
+          "startLine": 375,
+          "endLine": 582,
+          "methods": [
+            "webView",
+            "webView",
+            "webView",
+            "webView",
+            "webView",
+            "webView",
+            "download",
+            "downloadDidFinish",
+            "sdilej",
+            "download",
+            "slozkaNaVyvoz",
+            "otevriVen"
+          ],
+          "properties": [
+            "zdroj",
+            "kamSeUklada"
+          ]
+        },
+        {
+          "name": "Obal",
+          "startLine": 636,
+          "endLine": 640,
+          "methods": [
+            "makeCoordinator",
+            "makeUIView",
+            "updateUIView"
+          ],
+          "properties": []
+        },
+        {
+          "name": "Obal",
+          "startLine": 642,
+          "endLine": 646,
+          "methods": [
+            "makeCoordinator",
+            "makeNSView",
+            "updateNSView"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "zastupce",
+          "line": 78,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 81,
+          "isDefault": false
+        },
+        {
+          "name": "PapayaiApp",
+          "line": 72,
+          "isDefault": false
+        },
+        {
+          "name": "jmeno",
+          "line": 116,
+          "isDefault": false
+        },
+        {
+          "name": "ikona",
+          "line": 127,
+          "isDefault": false
+        },
+        {
+          "name": "klavesa",
+          "line": 139,
+          "isDefault": false
+        },
+        {
+          "name": "typ",
+          "line": 148,
+          "isDefault": false
+        },
+        {
+          "name": "Zkratka.init",
+          "line": 151,
+          "isDefault": false
+        },
+        {
+          "name": "skript",
+          "line": 165,
+          "isDefault": false
+        },
+        {
+          "name": "Zkratka",
+          "line": 111,
+          "isDefault": false
+        },
+        {
+          "name": "sdilena",
+          "line": 179,
+          "isDefault": false
+        },
+        {
+          "name": "prihlas",
+          "line": 188,
+          "isDefault": false
+        },
+        {
+          "name": "strankaNacetla",
+          "line": 195,
+          "isDefault": false
+        },
+        {
+          "name": "pozadej",
+          "line": 200,
+          "isDefault": false
+        },
+        {
+          "name": "pozadej",
+          "line": 205,
+          "isDefault": false
+        },
+        {
+          "name": "zpet",
+          "line": 212,
+          "isDefault": false
+        },
+        {
+          "name": "Smerovac",
+          "line": 178,
+          "isDefault": false
+        },
+        {
+          "name": "body",
+          "line": 238,
+          "isDefault": false
+        },
+        {
+          "name": "PrikazyMenu",
+          "line": 237,
+          "isDefault": false
+        },
+        {
+          "name": "application",
+          "line": 266,
+          "isDefault": false
+        },
+        {
+          "name": "application",
+          "line": 284,
+          "isDefault": false
+        },
+        {
+          "name": "Zastupce",
+          "line": 265,
+          "isDefault": false
+        },
+        {
+          "name": "scene",
+          "line": 296,
+          "isDefault": false
+        },
+        {
+          "name": "windowScene",
+          "line": 305,
+          "isDefault": false
+        },
+        {
+          "name": "ScenaZastupce",
+          "line": 293,
+          "isDefault": false
+        },
+        {
+          "name": "webView",
+          "line": 329,
+          "isDefault": false
+        },
+        {
+          "name": "webView",
+          "line": 361,
+          "isDefault": false
+        },
+        {
+          "name": "Zdroj",
+          "line": 316,
+          "isDefault": false
+        },
+        {
+          "name": "zdroj",
+          "line": 376,
+          "isDefault": false
+        },
+        {
+          "name": "webView",
+          "line": 384,
+          "isDefault": false
+        },
+        {
+          "name": "webView",
+          "line": 401,
+          "isDefault": false
+        },
+        {
+          "name": "webView",
+          "line": 415,
+          "isDefault": false
+        },
+        {
+          "name": "webView",
+          "line": 439,
+          "isDefault": false
+        },
+        {
+          "name": "webView",
+          "line": 443,
+          "isDefault": false
+        },
+        {
+          "name": "webView",
+          "line": 449,
+          "isDefault": false
+        },
+        {
+          "name": "download",
+          "line": 455,
+          "isDefault": false
+        },
+        {
+          "name": "downloadDidFinish",
+          "line": 479,
+          "isDefault": false
+        },
+        {
+          "name": "download",
+          "line": 540,
+          "isDefault": false
+        },
+        {
+          "name": "Drzitel",
+          "line": 375,
+          "isDefault": false
+        },
+        {
+          "name": "postavWeb",
+          "line": 586,
+          "isDefault": false
+        },
+        {
+          "name": "makeCoordinator",
+          "line": 637,
+          "isDefault": false
+        },
+        {
+          "name": "makeUIView",
+          "line": 638,
+          "isDefault": false
+        },
+        {
+          "name": "updateUIView",
+          "line": 639,
+          "isDefault": false
+        },
+        {
+          "name": "Obal",
+          "line": 636,
+          "isDefault": false
+        },
+        {
+          "name": "makeCoordinator",
+          "line": 643,
+          "isDefault": false
+        },
+        {
+          "name": "makeNSView",
+          "line": 644,
+          "isDefault": false
+        },
+        {
+          "name": "updateNSView",
+          "line": 645,
+          "isDefault": false
+        },
+        {
+          "name": "Obal",
+          "line": 642,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "body",
+          "callee": "WindowGroup",
+          "lineNumber": 82
+        },
+        {
+          "caller": "body",
+          "callee": "Obal().ignoresSafeArea().preferredColorScheme",
+          "lineNumber": 83
+        },
+        {
+          "caller": "body",
+          "callee": "Obal().ignoresSafeArea",
+          "lineNumber": 83
+        },
+        {
+          "caller": "body",
+          "callee": "Obal",
+          "lineNumber": 83
+        },
+        {
+          "caller": "body",
+          "callee": "frame",
+          "lineNumber": 86
+        },
+        {
+          "caller": "body",
+          "callee": "commands",
+          "lineNumber": 93
+        },
+        {
+          "caller": "body",
+          "callee": "windowResizability",
+          "lineNumber": 93
+        },
+        {
+          "caller": "body",
+          "callee": "defaultSize",
+          "lineNumber": 93
+        },
+        {
+          "caller": "body",
+          "callee": "PrikazyMenu",
+          "lineNumber": 96
+        },
+        {
+          "caller": "Zkratka.init",
+          "callee": "hasPrefix",
+          "lineNumber": 152
+        },
+        {
+          "caller": "Zkratka.init",
+          "callee": "init",
+          "lineNumber": 153
+        },
+        {
+          "caller": "Zkratka.init",
+          "callee": "String",
+          "lineNumber": 153
+        },
+        {
+          "caller": "Zkratka.init",
+          "callee": "dropFirst",
+          "lineNumber": 153
+        },
+        {
+          "caller": "strankaNacetla",
+          "callee": "doruc",
+          "lineNumber": 197
+        },
+        {
+          "caller": "pozadej",
+          "callee": "doruc",
+          "lineNumber": 202
+        },
+        {
+          "caller": "pozadej",
+          "callee": "Zkratka",
+          "lineNumber": 206
+        },
+        {
+          "caller": "pozadej",
+          "callee": "pozadej",
+          "lineNumber": 207
+        },
+        {
+          "caller": "zpet",
+          "callee": "spust",
+          "lineNumber": 213
+        },
+        {
+          "caller": "doruc",
+          "callee": "spust",
+          "lineNumber": 220
+        },
+        {
+          "caller": "spust",
+          "callee": "evaluateJavaScript",
+          "lineNumber": 225
+        },
+        {
+          "caller": "body",
+          "callee": "CommandGroup",
+          "lineNumber": 243
+        },
+        {
+          "caller": "body",
+          "callee": "Button(\"New Note\") { Smerovac.sdilena.pozadej(.zapis) }.keyboardShortcut",
+          "lineNumber": 244
+        },
+        {
+          "caller": "body",
+          "callee": "Button",
+          "lineNumber": 244
+        },
+        {
+          "caller": "body",
+          "callee": "Smerovac.sdilena.pozadej",
+          "lineNumber": 244
+        },
+        {
+          "caller": "body",
+          "callee": "CommandMenu",
+          "lineNumber": 247
+        },
+        {
+          "caller": "body",
+          "callee": "ForEach",
+          "lineNumber": 248
+        },
+        {
+          "caller": "body",
+          "callee": "Button(zkratka.jmeno) { Smerovac.sdilena.pozadej(zkratka) }.keyboardShortcut",
+          "lineNumber": 249
+        },
+        {
+          "caller": "body",
+          "callee": "Button",
+          "lineNumber": 249
+        },
+        {
+          "caller": "body",
+          "callee": "Smerovac.sdilena.pozadej",
+          "lineNumber": 249
+        },
+        {
+          "caller": "body",
+          "callee": "Divider",
+          "lineNumber": 252
+        },
+        {
+          "caller": "body",
+          "callee": "Button(\"Back\") { Smerovac.sdilena.zpet() }.keyboardShortcut",
+          "lineNumber": 253
+        },
+        {
+          "caller": "body",
+          "callee": "Button",
+          "lineNumber": 253
+        },
+        {
+          "caller": "body",
+          "callee": "Smerovac.sdilena.zpet",
+          "lineNumber": 253
+        },
+        {
+          "caller": "application",
+          "callee": "Zkratka.allCases.map",
+          "lineNumber": 268
+        },
+        {
+          "caller": "application",
+          "callee": "UIApplicationShortcutItem",
+          "lineNumber": 269
+        },
+        {
+          "caller": "application",
+          "callee": "UIApplicationShortcutIcon",
+          "lineNumber": 273
+        },
+        {
+          "caller": "application",
+          "callee": "UISceneConfiguration",
+          "lineNumber": 287
+        },
+        {
+          "caller": "scene",
+          "callee": "Smerovac.sdilena.pozadej",
+          "lineNumber": 300
+        },
+        {
+          "caller": "windowScene",
+          "callee": "Smerovac.sdilena.pozadej",
+          "lineNumber": 308
+        },
+        {
+          "caller": "windowScene",
+          "callee": "hotovo",
+          "lineNumber": 309
+        },
+        {
+          "caller": "webView",
+          "callee": "didFailWithError",
+          "lineNumber": 331
+        },
+        {
+          "caller": "webView",
+          "callee": "URLError",
+          "lineNumber": 331
+        },
+        {
+          "caller": "webView",
+          "callee": "Bundle.main.url",
+          "lineNumber": 341
+        },
+        {
+          "caller": "webView",
+          "callee": "Data",
+          "lineNumber": 342
+        },
+        {
+          "caller": "webView",
+          "callee": "didFailWithError",
+          "lineNumber": 345
+        },
+        {
+          "caller": "webView",
+          "callee": "URLError",
+          "lineNumber": 345
+        },
+        {
+          "caller": "webView",
+          "callee": "Zdroj.typy",
+          "lineNumber": 349
+        },
+        {
+          "caller": "webView",
+          "callee": "lowercased",
+          "lineNumber": 349
+        },
+        {
+          "caller": "webView",
+          "callee": "HTTPURLResponse",
+          "lineNumber": 350
+        },
+        {
+          "caller": "webView",
+          "callee": "didReceive",
+          "lineNumber": 356
+        },
+        {
+          "caller": "webView",
+          "callee": "didReceive",
+          "lineNumber": 357
+        },
+        {
+          "caller": "webView",
+          "callee": "didFinish",
+          "lineNumber": 358
+        },
+        {
+          "caller": "webView",
+          "callee": "decisionHandler",
+          "lineNumber": 391
+        },
+        {
+          "caller": "webView",
+          "callee": "otevriVen",
+          "lineNumber": 405
+        },
+        {
+          "caller": "webView",
+          "callee": "decisionHandler",
+          "lineNumber": 419
+        },
+        {
+          "caller": "webView",
+          "callee": "lowercased",
+          "lineNumber": 427
+        },
+        {
+          "caller": "webView",
+          "callee": "otevriVen",
+          "lineNumber": 428
+        },
+        {
+          "caller": "webView",
+          "callee": "decisionHandler",
+          "lineNumber": 429
+        },
+        {
+          "caller": "webView",
+          "callee": "decisionHandler",
+          "lineNumber": 432
+        },
+        {
+          "caller": "webView",
+          "callee": "Smerovac.sdilena.strankaNacetla",
+          "lineNumber": 440
+        },
+        {
+          "caller": "download",
+          "callee": "slozkaNaVyvoz",
+          "lineNumber": 460
+        },
+        {
+          "caller": "download",
+          "callee": "appendingPathComponent",
+          "lineNumber": 461
+        },
+        {
+          "caller": "download",
+          "callee": "deletingPathExtension",
+          "lineNumber": 466
+        },
+        {
+          "caller": "download",
+          "callee": "FileManager.default.fileExists",
+          "lineNumber": 469
+        },
+        {
+          "caller": "download",
+          "callee": "appendingPathComponent",
+          "lineNumber": 471
+        },
+        {
+          "caller": "download",
+          "callee": "kamSeUklada",
+          "lineNumber": 475
+        },
+        {
+          "caller": "download",
+          "callee": "ObjectIdentifier",
+          "lineNumber": 475
+        },
+        {
+          "caller": "download",
+          "callee": "completionHandler",
+          "lineNumber": 476
+        },
+        {
+          "caller": "downloadDidFinish",
+          "callee": "removeValue",
+          "lineNumber": 480
+        },
+        {
+          "caller": "downloadDidFinish",
+          "callee": "ObjectIdentifier",
+          "lineNumber": 480
+        },
+        {
+          "caller": "downloadDidFinish",
+          "callee": "sdilej",
+          "lineNumber": 484
+        },
+        {
+          "caller": "downloadDidFinish",
+          "callee": "NSWorkspace.shared.activateFileViewerSelecting",
+          "lineNumber": 488
+        },
+        {
+          "caller": "sdilej",
+          "callee": "UIApplication.shared.connectedScenes.compactMap({ $0 as UIWindowScene }).first",
+          "lineNumber": 509
+        },
+        {
+          "caller": "sdilej",
+          "callee": "UIApplication.shared.connectedScenes.compactMap",
+          "lineNumber": 509
+        },
+        {
+          "caller": "sdilej",
+          "callee": "NSLog",
+          "lineNumber": 515
+        },
+        {
+          "caller": "sdilej",
+          "callee": "UIActivityViewController",
+          "lineNumber": 524
+        },
+        {
+          "caller": "sdilej",
+          "callee": "CGRect",
+          "lineNumber": 532
+        },
+        {
+          "caller": "sdilej",
+          "callee": "present",
+          "lineNumber": 536
+        },
+        {
+          "caller": "download",
+          "callee": "removeValue",
+          "lineNumber": 543
+        },
+        {
+          "caller": "download",
+          "callee": "ObjectIdentifier",
+          "lineNumber": 543
+        },
+        {
+          "caller": "download",
+          "callee": "NSLog",
+          "lineNumber": 546
+        },
+        {
+          "caller": "slozkaNaVyvoz",
+          "callee": "FileManager.default.urls",
+          "lineNumber": 563
+        },
+        {
+          "caller": "otevriVen",
+          "callee": "lowercased",
+          "lineNumber": 574
+        },
+        {
+          "caller": "otevriVen",
+          "callee": "UIApplication.shared.open",
+          "lineNumber": 577
+        },
+        {
+          "caller": "otevriVen",
+          "callee": "NSWorkspace.shared.open",
+          "lineNumber": 579
+        },
+        {
+          "caller": "postavWeb",
+          "callee": "WKWebViewConfiguration",
+          "lineNumber": 587
+        },
+        {
+          "caller": "postavWeb",
+          "callee": "setURLSchemeHandler",
+          "lineNumber": 588
+        },
+        {
+          "caller": "postavWeb",
+          "callee": "WKWebView",
+          "lineNumber": 599
+        },
+        {
+          "caller": "postavWeb",
+          "callee": "setValue",
+          "lineNumber": 621
+        },
+        {
+          "caller": "postavWeb",
+          "callee": "Smerovac.sdilena.prihlas",
+          "lineNumber": 627
+        },
+        {
+          "caller": "postavWeb",
+          "callee": "URL",
+          "lineNumber": 629
+        },
+        {
+          "caller": "postavWeb",
+          "callee": "load",
+          "lineNumber": 630
+        },
+        {
+          "caller": "postavWeb",
+          "callee": "URLRequest",
+          "lineNumber": 630
+        },
+        {
+          "caller": "makeCoordinator",
+          "callee": "Drzitel",
+          "lineNumber": 637
+        },
+        {
+          "caller": "makeUIView",
+          "callee": "postavWeb",
+          "lineNumber": 638
+        },
+        {
+          "caller": "makeCoordinator",
+          "callee": "Drzitel",
+          "lineNumber": 643
+        },
+        {
+          "caller": "makeNSView",
+          "callee": "postavWeb",
+          "lineNumber": 644
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 48,
+        "functionCount": 34,
+        "classCount": 10
+      }
+    },
+    {
+      "path": "ios/Papayai/README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 352,
+      "nonEmptyLines": 281,
+      "sections": [
+        {
+          "heading": "Papayai pro iOS a macOS, obal kolem sestavené appky",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Bez Xcode vůbec",
+          "level": 2,
+          "line": 11
+        },
+        {
+          "heading": "Spuštění na Macu, tři kroky",
+          "level": 2,
+          "line": 23
+        },
+        {
+          "heading": "Co je potřeba",
+          "level": 2,
+          "line": 42
+        },
+        {
+          "heading": "Čtyři věci, které dělají to \"jen otevřít a spustit\"",
+          "level": 2,
+          "line": 52
+        },
+        {
+          "heading": "Mikrofon",
+          "level": 2,
+          "line": 102
+        },
+        {
+          "heading": "Vývoz souboru a odkaz ven",
+          "level": 2,
+          "line": 122
+        },
+        {
+          "heading": "Jak se index.html dostane do aplikace",
+          "level": 2,
+          "line": 157
+        },
+        {
+          "heading": "Okno",
+          "level": 2,
+          "line": 196
+        },
+        {
+          "heading": "Telefon a co zbývá na Davida",
+          "level": 2,
+          "line": 203
+        },
+        {
+          "heading": "Tři věci, které musí udělat David",
+          "level": 3,
+          "line": 235
+        },
+        {
+          "heading": "Odkaz z mailu sem nedosáhne",
+          "level": 2,
+          "line": 276
+        },
+        {
+          "heading": "Proč vlastní schéma papayai:// a ne file://",
+          "level": 2,
+          "line": 288
+        },
+        {
+          "heading": "Cesta bez Xcode, když ti stačí ikona na ploše",
+          "level": 2,
+          "line": 301
+        },
+        {
+          "heading": "Co se v tomhle projektu neověřilo",
+          "level": 2,
+          "line": 313
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 15
+      }
+    }
+  ]
+}

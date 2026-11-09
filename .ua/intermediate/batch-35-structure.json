@@ -1,0 +1,39 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 0,
+  "filesSkipped": [
+    "preview/screens/28-scenarios.html",
+    "preview/screens/29-board.html",
+    "preview/screens/30-report.html",
+    "preview/screens/31-ukony.html",
+    "preview/screens/32-github.html",
+    "preview/screens/33-pripojeni.html",
+    "preview/screens/34-prihlaseni.html",
+    "preview/screens/36-prehled.html",
+    "preview/screens/37-kalendar.html",
+    "preview/screens/38-automation-leads.html",
+    "preview/screens/39-automation-sends.html",
+    "preview/screens/40-automation-accounts.html",
+    "preview/screens/41-automation-replies.html",
+    "preview/screens/42-automation.html",
+    "preview/screens/43-soukromi.html",
+    "preview/screens/44-cashflow.html",
+    "preview/screens/45-pipeline.html",
+    "preview/screens/46-klient.html",
+    "preview/screens/47-provoz.html",
+    "preview/screens/48-dokumenty.html"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 0,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": []
+}

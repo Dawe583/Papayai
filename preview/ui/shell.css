@@ -83,19 +83,62 @@ body:is(.skin-den,.skin-noc).liquid .papayai-vision-app {
   background: transparent;
 }
 
-/* Postranní lišta — standardní materiál, nebo sklo když je .liquid. */
+/* Postranní lišta — standardní materiál, nebo sklo když je .liquid.
+   HIG: sklo je funkční vrstva pro navigaci, která plave nad obsahem.
+   Velikost zaoblení bere z obsahové vrstvy (--neu-radius-m = 18px),
+   aby vnější obrys ladil s kartami pod ní. */
 body.app.papayai-vision-active .MuiDrawer-paper {
   background: var(--mat-regular);
   border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
   color: var(--neu-ink);
 }
 
 body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper {
   background: var(--lg-regular) !important;
   border: 1px solid var(--lg-regular-label) !important;
+  border-radius: var(--neu-radius-m) !important;
   box-shadow: var(--lg-shadow-md) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
   backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
+}
+
+/* Aktivní položka v boční nabídce: barva spolu s tvarem (levé zábradlí
+   a zaoblení), nikdy jen barva samotná. HIG — barva sama nikdy nenese
+   význam. Stejný tvar i v noci, jen barva inkoustu se přepíná přes kůži. */
+body.app.papayai-vision-active .papayai-nav-link[aria-current="page"] {
+  position: relative;
+  color: var(--neu-focus) !important;
+  background: var(--mat-fill-1);
+  border-left: 3px solid var(--neu-focus);
+  border-radius: 0 var(--neu-radius-s) var(--neu-radius-s) 0;
+  padding-inline-start: calc(16px - 3px);
+}
+
+body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .papayai-nav-link[aria-current="page"] {
+  color: var(--lg-focus) !important;
+  background: color-mix(in srgb, var(--neu-focus) 18%, transparent);
+}
+
+/* Každá nabídková položka je dotykový cíl alespoň 44x44 bodu. */
+body.app.papayai-vision-active .papayai-nav-link {
+  min-height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: var(--neu-radius-s);
+  text-decoration: none;
+  color: var(--neu-ink);
+}
+
+body.app.papayai-vision-active .papayai-nav-link:hover {
+  background: var(--mat-fill-1);
+}
+
+body.app.papayai-vision-active .papayai-nav-link:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
 }
 
 @media (max-width: 1199.98px) {
@@ -147,4 +190,72 @@ body.app.papayai-vision-active .hlaska {
     border-color: var(--mat-separator);
     box-shadow: none !important;
   }
+}
+
+/* Horní lišta (navbar): Liquid Glass jen když je .liquid aktivní, jinak
+   standardní materiál. Sklo nikdy dvakrát nad sebou — lišta je jedna
+   vrstva nad obsahem, pod systémovými překryvy. */
+#papayai-vision-shell-root .MuiAppBar-root {
+  position: fixed;
+  inset-inline-start: calc(var(--ui-sidebar, 0px) + 24px);
+  inset-inline-end: 24px;
+  top: 12px;
+  z-index: 20;
+  min-height: var(--ui-toolbar-height, 56px);
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-l);
+  color: var(--neu-ink);
+  background: var(--mat-regular);
+  background-image: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+body:is(.skin-den,.skin-noc).liquid #papayai-vision-shell-root .MuiAppBar-root {
+  background: var(--lg-regular) !important;
+  border: 1px solid var(--lg-regular-label) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #papayai-vision-shell-root .MuiAppBar-root {
+    background: var(--mat-thick) !important;
+    border: 1px solid var(--mat-separator) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Breadcrumb navigace — čitelná, konzistentní, barva nikdy není jediný
+   význam: oddělovač je tvar (lomeno šipka), aktuální místo je tučné. */
+#papayai-vision-shell-root .MuiBreadcrumbs {
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-sm);
+  font-weight: 500;
+}
+
+#papayai-vision-shell-root .MuiBreadcrumbs a {
+  color: var(--neu-focus);
+  text-decoration: none;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--neu-radius-s);
+}
+
+#papayai-vision-shell-root .MuiBreadcrumbs a:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+}
+
+#papayai-vision-shell-root .MuiBreadcrumbs-separator {
+  color: var(--neu-ink-quiet);
+  padding: 0 6px;
+  user-select: none;
 }

@@ -1,0 +1,1015 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 25,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 25,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 25,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiTypography/VuiTypographyRoot.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 61,
+      "nonEmptyLines": 49,
+      "callGraph": [
+        {
+          "caller": "gradientStyles",
+          "callee": "linearGradient",
+          "lineNumber": 43
+        },
+        {
+          "caller": "gradientStyles",
+          "callee": "linearGradient",
+          "lineNumber": 44
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiTypography/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 105,
+      "nonEmptyLines": 92,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/context/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 123,
+      "nonEmptyLines": 102,
+      "functions": [
+        {
+          "name": "reducer",
+          "startLine": 36,
+          "endLine": 66,
+          "params": [
+            "state",
+            "action"
+          ]
+        },
+        {
+          "name": "VisionUIControllerProvider",
+          "startLine": 69,
+          "endLine": 84,
+          "params": []
+        },
+        {
+          "name": "useVisionUIController",
+          "startLine": 87,
+          "endLine": 95,
+          "params": []
+        },
+        {
+          "name": "setMiniSidenav",
+          "startLine": 103,
+          "endLine": 103,
+          "params": [
+            "dispatch",
+            "value"
+          ]
+        },
+        {
+          "name": "setTransparentSidenav",
+          "startLine": 104,
+          "endLine": 104,
+          "params": [
+            "dispatch",
+            "value"
+          ]
+        },
+        {
+          "name": "setSidenavColor",
+          "startLine": 105,
+          "endLine": 105,
+          "params": [
+            "dispatch",
+            "value"
+          ]
+        },
+        {
+          "name": "setTransparentNavbar",
+          "startLine": 106,
+          "endLine": 106,
+          "params": [
+            "dispatch",
+            "value"
+          ]
+        },
+        {
+          "name": "setFixedNavbar",
+          "startLine": 107,
+          "endLine": 107,
+          "params": [
+            "dispatch",
+            "value"
+          ]
+        },
+        {
+          "name": "setOpenConfigurator",
+          "startLine": 108,
+          "endLine": 108,
+          "params": [
+            "dispatch",
+            "value"
+          ]
+        },
+        {
+          "name": "setDirection",
+          "startLine": 109,
+          "endLine": 109,
+          "params": [
+            "dispatch",
+            "value"
+          ]
+        },
+        {
+          "name": "setLayout",
+          "startLine": 110,
+          "endLine": 110,
+          "params": [
+            "dispatch",
+            "value"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "VisionUIControllerProvider",
+          "line": 112,
+          "isDefault": false
+        },
+        {
+          "name": "useVisionUIController",
+          "line": 112,
+          "isDefault": false
+        },
+        {
+          "name": "setMiniSidenav",
+          "line": 112,
+          "isDefault": false
+        },
+        {
+          "name": "setTransparentSidenav",
+          "line": 112,
+          "isDefault": false
+        },
+        {
+          "name": "setSidenavColor",
+          "line": 112,
+          "isDefault": false
+        },
+        {
+          "name": "setTransparentNavbar",
+          "line": 112,
+          "isDefault": false
+        },
+        {
+          "name": "setFixedNavbar",
+          "line": 112,
+          "isDefault": false
+        },
+        {
+          "name": "setOpenConfigurator",
+          "line": 112,
+          "isDefault": false
+        },
+        {
+          "name": "setDirection",
+          "line": 112,
+          "isDefault": false
+        },
+        {
+          "name": "setLayout",
+          "line": 112,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "VisionUIControllerProvider",
+          "callee": "useReducer",
+          "lineNumber": 81
+        },
+        {
+          "caller": "useVisionUIController",
+          "callee": "useContext",
+          "lineNumber": 88
+        },
+        {
+          "caller": "setMiniSidenav",
+          "callee": "dispatch",
+          "lineNumber": 103
+        },
+        {
+          "caller": "setTransparentSidenav",
+          "callee": "dispatch",
+          "lineNumber": 104
+        },
+        {
+          "caller": "setSidenavColor",
+          "callee": "dispatch",
+          "lineNumber": 105
+        },
+        {
+          "caller": "setTransparentNavbar",
+          "callee": "dispatch",
+          "lineNumber": 106
+        },
+        {
+          "caller": "setFixedNavbar",
+          "callee": "dispatch",
+          "lineNumber": 107
+        },
+        {
+          "caller": "setOpenConfigurator",
+          "callee": "dispatch",
+          "lineNumber": 108
+        },
+        {
+          "caller": "setDirection",
+          "callee": "dispatch",
+          "lineNumber": 109
+        },
+        {
+          "caller": "setLayout",
+          "callee": "dispatch",
+          "lineNumber": 110
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 10,
+        "functionCount": 11,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Breadcrumbs/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 107,
+      "nonEmptyLines": 92,
+      "functions": [
+        {
+          "name": "Breadcrumbs",
+          "startLine": 33,
+          "endLine": 92,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Breadcrumbs",
+          "callee": "route.slice",
+          "lineNumber": 34
+        },
+        {
+          "caller": "Breadcrumbs",
+          "callee": "routes.map",
+          "lineNumber": 56
+        },
+        {
+          "caller": "Breadcrumbs",
+          "callee": "title.replace",
+          "lineNumber": 78
+        },
+        {
+          "caller": "Breadcrumbs",
+          "callee": "title.replace",
+          "lineNumber": 88
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Cards/InfoCards/ProfileInfoCard/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 131,
+      "nonEmptyLines": 112,
+      "functions": [
+        {
+          "name": "ProfileInfoCard",
+          "startLine": 34,
+          "endLine": 121,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "Object.keys(info).forEach",
+          "lineNumber": 40
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "Object.keys",
+          "lineNumber": 40
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "el.match",
+          "lineNumber": 41
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "Array.from(el).find",
+          "lineNumber": 42
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "Array.from",
+          "lineNumber": 42
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "i.match",
+          "lineNumber": 42
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "el.replace",
+          "lineNumber": 43
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "uppercaseLetter.toLowerCase",
+          "lineNumber": 43
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "labels.push",
+          "lineNumber": 45
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "labels.push",
+          "lineNumber": 47
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "Object.values(info).forEach",
+          "lineNumber": 52
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "Object.values",
+          "lineNumber": 52
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "values.push",
+          "lineNumber": 52
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "labels.map",
+          "lineNumber": 55
+        },
+        {
+          "caller": "ProfileInfoCard",
+          "callee": "social.map",
+          "lineNumber": 67
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Cards/MasterCard/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 124,
+      "nonEmptyLines": 110,
+      "functions": [
+        {
+          "name": "MasterCard",
+          "startLine": 29,
+          "endLine": 103,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "MasterCard",
+          "callee": "numbers.slice(0, 4).join",
+          "lineNumber": 38
+        },
+        {
+          "caller": "MasterCard",
+          "callee": "numbers.slice",
+          "lineNumber": 38
+        },
+        {
+          "caller": "MasterCard",
+          "callee": "numbers.slice(4, 8).join",
+          "lineNumber": 39
+        },
+        {
+          "caller": "MasterCard",
+          "callee": "numbers.slice",
+          "lineNumber": 39
+        },
+        {
+          "caller": "MasterCard",
+          "callee": "numbers.slice(8, 12).join",
+          "lineNumber": 40
+        },
+        {
+          "caller": "MasterCard",
+          "callee": "numbers.slice",
+          "lineNumber": 40
+        },
+        {
+          "caller": "MasterCard",
+          "callee": "numbers.slice(12, 16).join",
+          "lineNumber": 41
+        },
+        {
+          "caller": "MasterCard",
+          "callee": "numbers.slice",
+          "lineNumber": 41
+        },
+        {
+          "caller": "MasterCard",
+          "callee": "breakpoints.only",
+          "lineNumber": 68
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Cards/ProjectCards/DefaultProjectCard/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 179,
+      "nonEmptyLines": 162,
+      "functions": [
+        {
+          "name": "DefaultProjectCard",
+          "startLine": 34,
+          "endLine": 147,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "DefaultProjectCard",
+          "callee": "authors.map",
+          "lineNumber": 35
+        },
+        {
+          "caller": "DefaultProjectCard",
+          "callee": "rgba",
+          "lineNumber": 42
+        },
+        {
+          "caller": "DefaultProjectCard",
+          "callee": "breakpoints.up",
+          "lineNumber": 70
+        },
+        {
+          "caller": "DefaultProjectCard",
+          "callee": "breakpoints.only",
+          "lineNumber": 78
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Cards/StatisticsCards/MiniStatisticsCard/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 154,
+      "nonEmptyLines": 140,
+      "functions": [
+        {
+          "name": "MiniStatisticsCard",
+          "startLine": 32,
+          "endLine": 101,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Charts/BarCharts/BarChart.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 53,
+      "nonEmptyLines": 41,
+      "classes": [
+        {
+          "name": "BarChart",
+          "startLine": 22,
+          "endLine": 51,
+          "methods": [
+            "constructor",
+            "componentDidMount",
+            "render"
+          ],
+          "properties": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "constructor",
+          "callee": "super",
+          "lineNumber": 24
+        },
+        {
+          "caller": "componentDidMount",
+          "callee": "this.setState",
+          "lineNumber": 34
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Charts/LineCharts/LineChart.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 54,
+      "nonEmptyLines": 41,
+      "classes": [
+        {
+          "name": "LineChart",
+          "startLine": 22,
+          "endLine": 52,
+          "methods": [
+            "constructor",
+            "componentDidMount",
+            "render"
+          ],
+          "properties": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "constructor",
+          "callee": "super",
+          "lineNumber": 24
+        },
+        {
+          "caller": "componentDidMount",
+          "callee": "this.setState",
+          "lineNumber": 35
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Configurator/ConfiguratorRoot.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 71,
+      "nonEmptyLines": 58,
+      "callGraph": [
+        {
+          "caller": "drawerOpenStyles",
+          "callee": "transitions.create",
+          "lineNumber": 37
+        },
+        {
+          "caller": "drawerCloseStyles",
+          "callee": "pxToRem",
+          "lineNumber": 46
+        },
+        {
+          "caller": "drawerCloseStyles",
+          "callee": "transitions.create",
+          "lineNumber": 47
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Configurator/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 293,
+      "nonEmptyLines": 258,
+      "functions": [
+        {
+          "name": "Configurator",
+          "startLine": 52,
+          "endLine": 291,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Configurator",
+          "callee": "useVisionUIController",
+          "lineNumber": 53
+        },
+        {
+          "caller": "Configurator",
+          "callee": "useState",
+          "lineNumber": 55
+        },
+        {
+          "caller": "Configurator",
+          "callee": "useEffect",
+          "lineNumber": 59
+        },
+        {
+          "caller": "handleDisabled",
+          "callee": "setDisabled",
+          "lineNumber": 62
+        },
+        {
+          "caller": "handleDisabled",
+          "callee": "setDisabled",
+          "lineNumber": 62
+        },
+        {
+          "caller": "Configurator",
+          "callee": "window.addEventListener",
+          "lineNumber": 66
+        },
+        {
+          "caller": "Configurator",
+          "callee": "handleDisabled",
+          "lineNumber": 69
+        },
+        {
+          "caller": "Configurator",
+          "callee": "window.removeEventListener",
+          "lineNumber": 72
+        },
+        {
+          "caller": "handleCloseConfigurator",
+          "callee": "setOpenConfigurator",
+          "lineNumber": 75
+        },
+        {
+          "caller": "handleTransparentSidenav",
+          "callee": "setTransparentSidenav",
+          "lineNumber": 76
+        },
+        {
+          "caller": "handleWhiteSidenav",
+          "callee": "setTransparentSidenav",
+          "lineNumber": 77
+        },
+        {
+          "caller": "handleFixedNavbar",
+          "callee": "setFixedNavbar",
+          "lineNumber": 78
+        },
+        {
+          "caller": "sidenavTypeButtonsStyles",
+          "callee": "pxToRem",
+          "lineNumber": 85
+        },
+        {
+          "caller": "Configurator",
+          "callee": "sidenavColors.map",
+          "lineNumber": 137
+        },
+        {
+          "caller": "Configurator",
+          "callee": "transitions.create",
+          "lineNumber": 146
+        },
+        {
+          "caller": "Configurator",
+          "callee": "linearGradient",
+          "lineNumber": 151
+        },
+        {
+          "caller": "Configurator",
+          "callee": "setSidenavColor",
+          "lineNumber": 161
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Footer/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 104,
+      "nonEmptyLines": 95,
+      "functions": [
+        {
+          "name": "Footer",
+          "startLine": 23,
+          "endLine": 102,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/GradientBorder/GradientBorderRoot.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 30,
+      "nonEmptyLines": 22,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/GradientBorder/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 46,
+      "nonEmptyLines": 36,
+      "functions": [
+        {
+          "name": "GradientBorder",
+          "startLine": 24,
+          "endLine": 44,
+          "params": [
+            "props"
+          ]
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/AdobeXD.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 65,
+      "nonEmptyLines": 54,
+      "functions": [
+        {
+          "name": "AdobeXD",
+          "startLine": 22,
+          "endLine": 52,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Atlassian.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 67,
+      "nonEmptyLines": 56,
+      "functions": [
+        {
+          "name": "Atlassian",
+          "startLine": 22,
+          "endLine": 54,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Basket.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 84,
+      "nonEmptyLines": 72,
+      "functions": [
+        {
+          "name": "Basket",
+          "startLine": 25,
+          "endLine": 60,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Cart.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 58,
+      "nonEmptyLines": 46,
+      "functions": [
+        {
+          "name": "Cart",
+          "startLine": 25,
+          "endLine": 34,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Credit.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 58,
+      "nonEmptyLines": 46,
+      "functions": [
+        {
+          "name": "Credit",
+          "startLine": 25,
+          "endLine": 34,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/CreditCard.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 81,
+      "nonEmptyLines": 69,
+      "functions": [
+        {
+          "name": "CreditCard",
+          "startLine": 25,
+          "endLine": 57,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Cube.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 88,
+      "nonEmptyLines": 76,
+      "functions": [
+        {
+          "name": "Cube",
+          "startLine": 25,
+          "endLine": 64,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/CustomerSupport.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 89,
+      "nonEmptyLines": 77,
+      "functions": [
+        {
+          "name": "CustomerSupport",
+          "startLine": 25,
+          "endLine": 65,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Document.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 67,
+      "nonEmptyLines": 56,
+      "functions": [
+        {
+          "name": "Document",
+          "startLine": 24,
+          "endLine": 43,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/DocumentV.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 4,
+      "nonEmptyLines": 4,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

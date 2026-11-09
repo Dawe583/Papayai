@@ -396,6 +396,8 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p:hover {
 body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] {
   color: var(--vision-sidenav-active-ink) !important;
   background: var(--vision-sidenav-active) !important;
+  border-left: 3px solid var(--vision-sidenav-active-ink) !important;
+  border-radius: 0 var(--ui-control-radius) var(--ui-control-radius) 0 !important;
   font-weight: 500;
 }
 body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] .nm {
@@ -508,6 +510,13 @@ body:is(.skin-den,.skin-noc).app .view :is(.neu-btn-primary,.q-btn-primary,.q-bt
   color: var(--ui-accent-on) !important;
   background: var(--ui-accent) !important;
   font-weight: 650;
+}
+
+/* V noci je --neu-focus (plne akcentni tlacitko) svetla zluta a
+   --neu-akcent-tuz tmava hneda, coz na nej nedrzi 4,5:1. Text na akcentu
+   musi byt dostatecne tmavy; tvar tlacitka zustava, barva jen doladuje. */
+body.skin-noc.app .view :is(.q-btn.akcent,.q-btn.plny,[data-primary]) {
+  color: #11100f !important;
 }
 
 body:is(.skin-den,.skin-noc).app .view :is(.q-btn.obrys,.q-btn.ghost,.q-btn.holy,.neu-btn.ghost) {

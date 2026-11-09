@@ -1,0 +1,2109 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 55,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 55,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 55
+    }
+  },
+  "results": [
+    {
+      "path": "supabase/migrations/0001_zaklad.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 335,
+      "nonEmptyLines": 303,
+      "definitions": [
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "uid",
+            "clovek",
+            "jmeno",
+            "gh",
+            "zmeneno"
+          ],
+          "startLine": 86,
+          "endLine": 92
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "sazba",
+            "zustatek",
+            "zustatekKdy",
+            "osobniOdber",
+            "danovyRezim",
+            "pausalniDan",
+            "rezerva",
+            "limitDPH",
+            "limitDPHihned",
+            "cenik",
+            "data",
+            "zmeneno"
+          ],
+          "startLine": 104,
+          "endLine": 118
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "jmeno",
+            "ico",
+            "kontakt",
+            "odkud",
+            "mesto",
+            "poznamka",
+            "prvni",
+            "zdroj",
+            "stav",
+            "zdrojUrl",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 124,
+          "endLine": 139
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "cislo",
+            "klient",
+            "nazev",
+            "typ",
+            "faze",
+            "cenaTyp",
+            "cena",
+            "zaloha",
+            "termin",
+            "odhad",
+            "dalsiKrok",
+            "odkazy",
+            "historie",
+            "kdo",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 141,
+          "endLine": 161
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "zakazka",
+            "cislo",
+            "castka",
+            "druh",
+            "vystaveno",
+            "splatnost",
+            "zaplaceno",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 167,
+          "endLine": 179
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "text",
+            "komu",
+            "termin",
+            "splneno",
+            "kdo",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 184,
+          "endLine": 194
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "text",
+            "prepis",
+            "zdroj",
+            "vazba",
+            "navrh",
+            "zarazeno",
+            "cas",
+            "kdo",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 196,
+          "endLine": 209
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "kdo",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 212,
+          "endLine": 218
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 220,
+          "endLine": 225
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 227,
+          "endLine": 232
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "snimek",
+            "zmeneno"
+          ],
+          "startLine": 242,
+          "endLine": 246
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "snimek",
+            "zmeneno"
+          ],
+          "startLine": 248,
+          "endLine": 252
+        },
+        {
+          "name": "klienti_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 276,
+          "endLine": 276
+        },
+        {
+          "name": "zakazky_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 277,
+          "endLine": 277
+        },
+        {
+          "name": "platby_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 278,
+          "endLine": 278
+        },
+        {
+          "name": "sliby_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 279,
+          "endLine": 279
+        },
+        {
+          "name": "zapisy_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 280,
+          "endLine": 280
+        },
+        {
+          "name": "nabidky_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 281,
+          "endLine": 281
+        },
+        {
+          "name": "naklady_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 282,
+          "endLine": 282
+        },
+        {
+          "name": "rozhodnuti_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 283,
+          "endLine": 283
+        },
+        {
+          "name": "zakazky_klient",
+          "kind": "index",
+          "fields": [],
+          "startLine": 284,
+          "endLine": 284
+        },
+        {
+          "name": "platby_zakazka",
+          "kind": "index",
+          "fields": [],
+          "startLine": 285,
+          "endLine": 285
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 22
+      }
+    },
+    {
+      "path": "supabase/migrations/0002_prihlaseni.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 179,
+      "nonEmptyLines": 159,
+      "definitions": [
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "mail",
+            "clovek",
+            "pridano"
+          ],
+          "startLine": 37,
+          "endLine": 41
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 1
+      }
+    },
+    {
+      "path": "supabase/migrations/0003_doplnky.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 377,
+      "nonEmptyLines": 347,
+      "definitions": [
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "nazev",
+            "polozky",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 61,
+          "endLine": 68
+        },
+        {
+          "name": "checklisty_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 85,
+          "endLine": 85
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 2
+      }
+    },
+    {
+      "path": "supabase/migrations/0004_bez_sazby.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 113,
+      "nonEmptyLines": 102,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/0005_tym_snimek.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 150,
+      "nonEmptyLines": 135,
+      "definitions": [
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "vzniklo",
+            "snimek"
+          ],
+          "startLine": 70,
+          "endLine": 74
+        },
+        {
+          "name": "tym_snimek_vzniklo",
+          "kind": "index",
+          "fields": [],
+          "startLine": 99,
+          "endLine": 99
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 2
+      }
+    },
+    {
+      "path": "supabase/migrations/0006_smazani_uctu.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 184,
+      "nonEmptyLines": 174,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/0007_business_lide.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 120,
+      "nonEmptyLines": 108,
+      "definitions": [
+        {
+          "name": "if",
+          "kind": "table",
+          "fields": [
+            "viz",
+            "verze",
+            "nez",
+            "hotovo",
+            "klient",
+            "jmeno",
+            "role",
+            "mail",
+            "tel",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 7,
+          "endLine": 35
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "klient",
+            "jmeno",
+            "role",
+            "mail",
+            "tel",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 25,
+          "endLine": 35
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "text",
+            "priorita",
+            "deadline",
+            "hotovo",
+            "kdo",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 40,
+          "endLine": 50
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "datum",
+            "odkud",
+            "kam",
+            "km",
+            "ucel",
+            "sazba",
+            "kdo",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 55,
+          "endLine": 67
+        },
+        {
+          "name": "if",
+          "kind": "index",
+          "fields": [],
+          "startLine": 7,
+          "endLine": 7
+        },
+        {
+          "name": "kontakty_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 93,
+          "endLine": 93
+        },
+        {
+          "name": "ukoly_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 94,
+          "endLine": 94
+        },
+        {
+          "name": "cesty_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 95,
+          "endLine": 95
+        },
+        {
+          "name": "kontakty_klient",
+          "kind": "index",
+          "fields": [],
+          "startLine": 96,
+          "endLine": 96
+        },
+        {
+          "name": "ukoly_deadline",
+          "kind": "index",
+          "fields": [],
+          "startLine": 97,
+          "endLine": 97
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 10
+      }
+    },
+    {
+      "path": "supabase/migrations/0008_business_provoz.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 140,
+      "nonEmptyLines": 125,
+      "definitions": [
+        {
+          "name": "if",
+          "kind": "table",
+          "fields": [
+            "viz",
+            "verze",
+            "nez",
+            "jen",
+            "konec",
+            "sloupec",
+            "nazev",
+            "cena",
+            "porizeno",
+            "let",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 7,
+          "endLine": 37
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "nazev",
+            "cena",
+            "porizeno",
+            "let",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 28,
+          "endLine": 37
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "druh",
+            "dodavatel",
+            "nazev",
+            "cena",
+            "zacatek",
+            "konec",
+            "vypoved",
+            "poznamka",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 42,
+          "endLine": 55
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "nazev",
+            "castka",
+            "dalsi",
+            "poznamka",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 63,
+          "endLine": 72
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "cislo",
+            "dodavatel",
+            "castka",
+            "datum",
+            "stav",
+            "poznamka",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 77,
+          "endLine": 88
+        },
+        {
+          "name": "if",
+          "kind": "index",
+          "fields": [],
+          "startLine": 7,
+          "endLine": 7
+        },
+        {
+          "name": "majetek_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 113,
+          "endLine": 113
+        },
+        {
+          "name": "smlouvy_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 114,
+          "endLine": 114
+        },
+        {
+          "name": "predplatne_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 115,
+          "endLine": 115
+        },
+        {
+          "name": "objednavky_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 116,
+          "endLine": 116
+        },
+        {
+          "name": "smlouvy_konec",
+          "kind": "index",
+          "fields": [],
+          "startLine": 117,
+          "endLine": 117
+        },
+        {
+          "name": "predplatne_dalsi",
+          "kind": "index",
+          "fields": [],
+          "startLine": 118,
+          "endLine": 118
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 12
+      }
+    },
+    {
+      "path": "supabase/migrations/0009_business_cisla.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 126,
+      "nonEmptyLines": 109,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/0010_dph_a_vazby.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 132,
+      "nonEmptyLines": 114,
+      "definitions": [
+        {
+          "name": "if",
+          "kind": "index",
+          "fields": [],
+          "startLine": 7,
+          "endLine": 7
+        },
+        {
+          "name": "ukoly_splneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 44,
+          "endLine": 44
+        },
+        {
+          "name": "naklady_zakazka",
+          "kind": "index",
+          "fields": [],
+          "startLine": 101,
+          "endLine": 101
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 3
+      }
+    },
+    {
+      "path": "supabase/migrations/0011_ukol_zakazka_klient.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 94,
+      "nonEmptyLines": 86,
+      "definitions": [
+        {
+          "name": "if",
+          "kind": "index",
+          "fields": [],
+          "startLine": 8,
+          "endLine": 8
+        },
+        {
+          "name": "ukoly_zakazka",
+          "kind": "index",
+          "fields": [],
+          "startLine": 85,
+          "endLine": 85
+        },
+        {
+          "name": "ukoly_klient",
+          "kind": "index",
+          "fields": [],
+          "startLine": 86,
+          "endLine": 86
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 3
+      }
+    },
+    {
+      "path": "supabase/migrations/0012_crm_denik.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 168,
+      "nonEmptyLines": 151,
+      "definitions": [
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "klient",
+            "zakazka",
+            "kontakt",
+            "druh",
+            "smer",
+            "kdy",
+            "cas",
+            "text",
+            "dalsikrok",
+            "dalsikdy",
+            "zapis",
+            "kdo",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 65,
+          "endLine": 82
+        },
+        {
+          "name": "aktivity_klient",
+          "kind": "index",
+          "fields": [],
+          "startLine": 144,
+          "endLine": 144
+        },
+        {
+          "name": "aktivity_kdy",
+          "kind": "index",
+          "fields": [],
+          "startLine": 145,
+          "endLine": 145
+        },
+        {
+          "name": "aktivity_dalsikdy",
+          "kind": "index",
+          "fields": [],
+          "startLine": 146,
+          "endLine": 146
+        },
+        {
+          "name": "aktivity_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 147,
+          "endLine": 147
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 5
+      }
+    },
+    {
+      "path": "supabase/migrations/0013_crm_seo.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 112,
+      "nonEmptyLines": 100,
+      "definitions": [
+        {
+          "name": "if",
+          "kind": "table",
+          "fields": [
+            "seoData",
+            "viz",
+            "nez",
+            "jen",
+            "protoze",
+            "ne",
+            "vsechno",
+            "ne",
+            "ne",
+            "klient",
+            "sablona",
+            "nazev",
+            "start",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 7,
+          "endLine": 38
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "klient",
+            "sablona",
+            "nazev",
+            "start",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 29,
+          "endLine": 38
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 43,
+          "endLine": 48
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "den",
+            "nazev",
+            "kde",
+            "data",
+            "smazano",
+            "zmeneno"
+          ],
+          "startLine": 53,
+          "endLine": 61
+        },
+        {
+          "name": "if",
+          "kind": "index",
+          "fields": [],
+          "startLine": 7,
+          "endLine": 7
+        },
+        {
+          "name": "sekvence_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 86,
+          "endLine": 86
+        },
+        {
+          "name": "seodata_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 87,
+          "endLine": 87
+        },
+        {
+          "name": "schuzky_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 88,
+          "endLine": 88
+        },
+        {
+          "name": "sekvence_klient",
+          "kind": "index",
+          "fields": [],
+          "startLine": 89,
+          "endLine": 89
+        },
+        {
+          "name": "schuzky_den",
+          "kind": "index",
+          "fields": [],
+          "startLine": 90,
+          "endLine": 90
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 10
+      }
+    },
+    {
+      "path": "supabase/migrations/0014_automation_local.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 54,
+      "nonEmptyLines": 52,
+      "definitions": [
+        {
+          "name": "if",
+          "kind": "table",
+          "fields": [
+            "aby",
+            "zadny",
+            "cizi",
+            "firma",
+            "stav",
+            "vytvoreno"
+          ],
+          "startLine": 7,
+          "endLine": 22
+        },
+        {
+          "name": "automation_leads",
+          "kind": "table",
+          "fields": [
+            "id",
+            "firma",
+            "stav",
+            "vytvoreno"
+          ],
+          "startLine": 17,
+          "endLine": 22
+        },
+        {
+          "name": "automation_actions",
+          "kind": "table",
+          "fields": [
+            "id",
+            "druh",
+            "den",
+            "ucet"
+          ],
+          "startLine": 23,
+          "endLine": 28
+        },
+        {
+          "name": "automation_accounts",
+          "kind": "table",
+          "fields": [
+            "id",
+            "jmeno",
+            "stav"
+          ],
+          "startLine": 29,
+          "endLine": 33
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 4
+      }
+    },
+    {
+      "path": "supabase/migrations/0015_li_schema.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 341,
+      "nonEmptyLines": 300,
+      "definitions": [
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "label",
+            "segments",
+            "active",
+            "autopilot",
+            "worker_seen_at",
+            "worker_status",
+            "data",
+            "smazano",
+            "zmeneno",
+            "created_at"
+          ],
+          "startLine": 67,
+          "endLine": 79
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "label",
+            "segment",
+            "regions",
+            "nace_prefixes",
+            "countries",
+            "pain",
+            "active",
+            "data",
+            "smazano",
+            "zmeneno",
+            "created_at"
+          ],
+          "startLine": 94,
+          "endLine": 108
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "name",
+            "name_norm",
+            "country",
+            "segment",
+            "target",
+            "ico",
+            "nace",
+            "region",
+            "city",
+            "job_title",
+            "job_url",
+            "job_salary_min",
+            "job_posted",
+            "score",
+            "excluded",
+            "excluded_why",
+            "data",
+            "smazano",
+            "zmeneno",
+            "created_at"
+          ],
+          "startLine": 122,
+          "endLine": 145
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "company_id",
+            "full_name",
+            "title",
+            "linkedin_url",
+            "xray_url",
+            "stage",
+            "variant",
+            "account",
+            "opener",
+            "opener_status",
+            "reply_needs_review",
+            "profile_needs_review",
+            "invited_at",
+            "accepted_at",
+            "last_msg_at",
+            "replied_at",
+            "meeting_at",
+            "won_at",
+            "note",
+            "data",
+            "smazano",
+            "zmeneno",
+            "created_at"
+          ],
+          "startLine": 150,
+          "endLine": 177
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "lead_id",
+            "kind",
+            "account",
+            "day",
+            "detail",
+            "dry_run",
+            "created_at"
+          ],
+          "startLine": 198,
+          "endLine": 208
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "account",
+            "kind",
+            "lead_id",
+            "payload",
+            "status",
+            "attempts",
+            "last_error",
+            "requested_by",
+            "data",
+            "smazano",
+            "zmeneno",
+            "created_at",
+            "started_at",
+            "finished_at"
+          ],
+          "startLine": 229,
+          "endLine": 246
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "account",
+            "source",
+            "month",
+            "created_at"
+          ],
+          "startLine": 262,
+          "endLine": 268
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "value",
+            "note"
+          ],
+          "startLine": 281,
+          "endLine": 285
+        },
+        {
+          "name": "li_leads_linkedin_unique",
+          "kind": "index",
+          "fields": [],
+          "startLine": 184,
+          "endLine": 184
+        },
+        {
+          "name": "li_leads_stage_idx",
+          "kind": "index",
+          "fields": [],
+          "startLine": 187,
+          "endLine": 187
+        },
+        {
+          "name": "li_leads_account_idx",
+          "kind": "index",
+          "fields": [],
+          "startLine": 188,
+          "endLine": 188
+        },
+        {
+          "name": "li_actions_budget_idx",
+          "kind": "index",
+          "fields": [],
+          "startLine": 213,
+          "endLine": 213
+        },
+        {
+          "name": "li_search_usage_idx",
+          "kind": "index",
+          "fields": [],
+          "startLine": 270,
+          "endLine": 270
+        },
+        {
+          "name": "li_accounts_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 320,
+          "endLine": 320
+        },
+        {
+          "name": "li_targets_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 321,
+          "endLine": 321
+        },
+        {
+          "name": "li_companies_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 322,
+          "endLine": 322
+        },
+        {
+          "name": "li_leads_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 323,
+          "endLine": 323
+        },
+        {
+          "name": "li_jobs_zmeneno",
+          "kind": "index",
+          "fields": [],
+          "startLine": 324,
+          "endLine": 324
+        },
+        {
+          "name": "li_leads_company_idx",
+          "kind": "index",
+          "fields": [],
+          "startLine": 325,
+          "endLine": 325
+        },
+        {
+          "name": "li_jobs_lead_idx",
+          "kind": "index",
+          "fields": [],
+          "startLine": 326,
+          "endLine": 326
+        },
+        {
+          "name": "li_actions_lead_idx",
+          "kind": "index",
+          "fields": [],
+          "startLine": 327,
+          "endLine": 327
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 21
+      }
+    },
+    {
+      "path": "supabase/migrations/0016_li_limity.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 226,
+      "nonEmptyLines": 189,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/0017_li_rls.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 93,
+      "nonEmptyLines": 82,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/0018_li_prepinace.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 33,
+      "nonEmptyLines": 30,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/0019_li_pomocnik.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 97,
+      "nonEmptyLines": 87,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/0020_li_fronta_unikat.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 25,
+      "nonEmptyLines": 21,
+      "definitions": [
+        {
+          "name": "li_jobs_pending_unique",
+          "kind": "index",
+          "fields": [],
+          "startLine": 15,
+          "endLine": 15
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 1
+      }
+    },
+    {
+      "path": "supabase/migrations/0021_li_navrh.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 36,
+      "nonEmptyLines": 30,
+      "definitions": [
+        {
+          "name": "li_jobs_pending_unique",
+          "kind": "index",
+          "fields": [],
+          "startLine": 26,
+          "endLine": 26
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 1
+      }
+    },
+    {
+      "path": "supabase/migrations/0022_hunter_outreach.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 112,
+      "nonEmptyLines": 102,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 370,
+      "nonEmptyLines": 325,
+      "definitions": [
+        {
+          "name": "klienti_stav_active",
+          "kind": "index",
+          "fields": [],
+          "startLine": 364,
+          "endLine": 364
+        },
+        {
+          "name": "klienti_zdroj_active",
+          "kind": "index",
+          "fields": [],
+          "startLine": 365,
+          "endLine": 365
+        },
+        {
+          "name": "klienti_kontakt_active_lower",
+          "kind": "index",
+          "fields": [],
+          "startLine": 366,
+          "endLine": 366
+        },
+        {
+          "name": "kontakty_mail_active_lower",
+          "kind": "index",
+          "fields": [],
+          "startLine": 367,
+          "endLine": 367
+        },
+        {
+          "name": "kontakty_tel_active",
+          "kind": "index",
+          "fields": [],
+          "startLine": 368,
+          "endLine": 368
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 5
+      }
+    },
+    {
+      "path": "supabase/migrations/20260919120000_li_worker_contract.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 393,
+      "nonEmptyLines": 377,
+      "definitions": [
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "account",
+            "run_token",
+            "lease_expires_at",
+            "last_started_at",
+            "last_finished_at",
+            "last_success_at",
+            "status",
+            "detail"
+          ],
+          "startLine": 336,
+          "endLine": 346
+        },
+        {
+          "name": "li_actions_job_once",
+          "kind": "index",
+          "fields": [],
+          "startLine": 14,
+          "endLine": 14
+        },
+        {
+          "name": "li_jobs_account_dispatch",
+          "kind": "index",
+          "fields": [],
+          "startLine": 15,
+          "endLine": 15
+        },
+        {
+          "name": "li_leads_linkedin_unique",
+          "kind": "index",
+          "fields": [],
+          "startLine": 42,
+          "endLine": 42
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 4
+      }
+    },
+    {
+      "path": "supabase/migrations/20260919180000_li_recurring_discovery.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 30,
+      "nonEmptyLines": 30,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260919190000_li_request_discovery.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 46,
+      "nonEmptyLines": 46,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260919200000_li_explicit_retry.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 29,
+      "nonEmptyLines": 29,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260919210000_li_backend_discovery.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 97,
+      "nonEmptyLines": 93,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260919220000_li_backend_secrets.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 92,
+      "nonEmptyLines": 86,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260919230000_li_approve_message.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 68,
+      "nonEmptyLines": 68,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260919240000_li_nvidia_model.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 71,
+      "nonEmptyLines": 66,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260919250000_li_async_nvidia.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 85,
+      "nonEmptyLines": 81,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260919260000_li_nvidia_long_queue.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 51,
+      "nonEmptyLines": 48,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260921143000_li_automatic_outreach.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 40,
+      "nonEmptyLines": 35,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260921150000_li_single_outreach_limit.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 43,
+      "nonEmptyLines": 38,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260922000000_povoleni_rls.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 18,
+      "nonEmptyLines": 13,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260922010000_li_search_usage_places.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 14,
+      "nonEmptyLines": 10,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260923165603_allow_approved_messages_anytime.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 101,
+      "nonEmptyLines": 96,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 78,
+      "nonEmptyLines": 73,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260926090000_li_job_requeue.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 54,
+      "nonEmptyLines": 53,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 254,
+      "nonEmptyLines": 242,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260926180000_vlastnictvi_dat.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 654,
+      "nonEmptyLines": 628,
+      "definitions": [
+        {
+          "name": "if",
+          "kind": "index",
+          "fields": [],
+          "startLine": 290,
+          "endLine": 290
+        },
+        {
+          "name": "li_targets_vlastnik",
+          "kind": "index",
+          "fields": [],
+          "startLine": 567,
+          "endLine": 567
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 2
+      }
+    },
+    {
+      "path": "supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 359,
+      "nonEmptyLines": 340,
+      "definitions": [
+        {
+          "name": "li_hunt_state_ucet_key",
+          "kind": "index",
+          "fields": [],
+          "startLine": 132,
+          "endLine": 132
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 1
+      }
+    },
+    {
+      "path": "supabase/migrations/20260926200000_lead_na_zakazku.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 264,
+      "nonEmptyLines": 252,
+      "definitions": [
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "lead_id",
+            "zakazka_id",
+            "kluc",
+            "owner_user_id",
+            "created_at"
+          ],
+          "startLine": 76,
+          "endLine": 83
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 1
+      }
+    },
+    {
+      "path": "supabase/migrations/20260927010000_li_targets_vlastnik.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 73,
+      "nonEmptyLines": 67,
+      "definitions": [
+        {
+          "name": "li_targets_vlastnik",
+          "kind": "index",
+          "fields": [],
+          "startLine": 43,
+          "endLine": 43
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 1
+      }
+    },
+    {
+      "path": "supabase/migrations/20260927020000_li_rozpocet.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 293,
+      "nonEmptyLines": 275,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260927030000_gh_token_sync.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 372,
+      "nonEmptyLines": 343,
+      "definitions": [
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "owner_user_id",
+            "napsan"
+          ],
+          "startLine": 136,
+          "endLine": 139
+        },
+        {
+          "name": "gh_tokeny_vlastnik",
+          "kind": "index",
+          "fields": [],
+          "startLine": 152,
+          "endLine": 152
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 2
+      }
+    },
+    {
+      "path": "supabase/migrations/20260927090000_li_24_7.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 69,
+      "nonEmptyLines": 62,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260927092000_li_vykon.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 172,
+      "nonEmptyLines": 162,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260927093000_li_indexy.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 45,
+      "nonEmptyLines": 40,
+      "definitions": [
+        {
+          "name": "li_leads_udrzba_idx",
+          "kind": "index",
+          "fields": [],
+          "startLine": 29,
+          "endLine": 29
+        },
+        {
+          "name": "li_leads_plan_idx",
+          "kind": "index",
+          "fields": [],
+          "startLine": 35,
+          "endLine": 35
+        },
+        {
+          "name": "li_leads_schvaleni_idx",
+          "kind": "index",
+          "fields": [],
+          "startLine": 40,
+          "endLine": 40
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 3
+      }
+    },
+    {
+      "path": "supabase/migrations/20260927120000_li_denni_strop.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 159,
+      "nonEmptyLines": 149,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260927140000_li_osoby_z_kontaktu.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 113,
+      "nonEmptyLines": 108,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20260927150000_li_rozpocet_serazene.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 153,
+      "nonEmptyLines": 142,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/migrations/20261025000000_workspace_membership.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 257,
+      "nonEmptyLines": 234,
+      "definitions": [
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "nazev",
+            "created_at"
+          ],
+          "startLine": 11,
+          "endLine": 15
+        },
+        {
+          "name": "public",
+          "kind": "table",
+          "fields": [
+            "id",
+            "workspace_id",
+            "uzivatel_id",
+            "role",
+            "created_at"
+          ],
+          "startLine": 20,
+          "endLine": 27
+        },
+        {
+          "name": "if",
+          "kind": "index",
+          "fields": [],
+          "startLine": 43,
+          "endLine": 43
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 3
+      }
+    },
+    {
+      "path": "supabase/migrations/20261025000001_verze_cas.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 37,
+      "nonEmptyLines": 33,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    }
+  ]
+}

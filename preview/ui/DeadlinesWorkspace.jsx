@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle,
-  MenuItem, Select, TextField } from "@mui/material";
+import { Fragment, useEffect, useState } from "react";
+import { Button, MenuItem, Select, TextField } from "@mui/material";
 import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
+import AppIcon from "./AppIcon.jsx";
+import Sheet from "./Sheet.jsx";
 import { subscribeDataChanged } from "./data-events.js";
 import "./deadlines.css";
 import "./components.css";
@@ -242,10 +243,10 @@ export default function DeadlinesWorkspace() {
           const nadpis = predel(x);
           const prvniSkupina = vse.findIndex((y) => predel(y) === nadpis);
           return (
-            <React.Fragment key={x.kdy}>
+            <Fragment key={x.kdy}>
               {prvniSkupina === vse.indexOf(x) && <div className="deadlines-skupina">{nadpis}</div>}
               {radekPovinnosti(x)}
-            </React.Fragment>
+            </Fragment>
           );
         })}
       </div>
@@ -266,10 +267,10 @@ export default function DeadlinesWorkspace() {
           {skupinyA.map((par) => {
             const radky = par[0] === "bezData" ? dlBezData() : (kos[par[0]] || []);
             return (
-              <React.Fragment key={par[0]}>
+              <Fragment key={par[0]}>
                 <div className="deadlines-dated-skupina">{par[1]}</div>
                 {radky.map(radekDated)}
-              </React.Fragment>
+              </Fragment>
             );
           })}
           {!skupinyA.length && <div className="deadlines-dated-empty"><b>Nothing here</b><span>Widen the range to see more.</span></div>}
@@ -279,38 +280,38 @@ export default function DeadlinesWorkspace() {
         </Button>
       </section>
 
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} aria-labelledby={dialogTyp === "slib" ? "deadlines-slib-title" : "deadlines-ukol-title"}>
-        {dialogTyp === "slib" ? (
-          <>
-            <DialogTitle id="deadlines-slib-title">Promise</DialogTitle>
-            <DialogContent>
+      {dialogOpen && (
+        <Sheet
+          otevreny={dialogOpen}
+          nadpis={dialogTyp === "slib" ? "Promise" : "Task"}
+          naZavrit={() => setDialogOpen(false)}
+        >
+          {dialogTyp === "slib" ? (
+            <>
               <VuiTypography variant="body2" color="white">{dialogX ? dialogX.co : ""}</VuiTypography>
               <VuiTypography variant="caption" color="textSecondary">When do you want to be reminded?</VuiTypography>
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setDialogOpen(false)}>Not now</Button>
-              <Button variant="contained" color="info" onClick={() => slibPovinnost(data().posun(data().dnes(), 7))}>Within a week</Button>
-              <Button variant="contained" color="info" onClick={() => slibPovinnost(data().posun(data().dnes(), 30))}>Within a month</Button>
-            </DialogActions>
-          </>
-        ) : (
-          <>
-            <DialogTitle id="deadlines-ukol-title">Task</DialogTitle>
-            <DialogContent>
+              <div className="app-sheet-akce">
+                <Button onClick={() => setDialogOpen(false)}>Not now</Button>
+                <Button variant="contained" color="info" onClick={() => slibPovinnost(data().posun(data().dnes(), 7))}>Within a week</Button>
+                <Button variant="contained" color="info" onClick={() => slibPovinnost(data().posun(data().dnes(), 30))}>Within a month</Button>
+              </div>
+            </>
+          ) : (
+            <>
               <TextField autoFocus label="What needs doing" fullWidth margin="dense" value={ukolText} onChange={(e) => setUkolText(e.target.value)} />
               <Select label="Priority" fullWidth margin="dense" value={String(ukolPr)} onChange={(e) => setUkolPr(Number(e.target.value))}>
                 <MenuItem value="1">Today · do it first</MenuItem>
                 <MenuItem value="2">This week · do it soon</MenuItem>
                 <MenuItem value="3">Someday · no rush</MenuItem>
               </Select>
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-              <Button variant="contained" color="info" disabled={!ukolText.trim()} onClick={ulozUkol}>Add</Button>
-            </DialogActions>
-          </>
-        )}
-      </Dialog>
+              <div className="app-sheet-akce">
+                <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
+                <Button variant="contained" color="info" disabled={!ukolText.trim()} onClick={ulozUkol}>Add</Button>
+              </div>
+            </>
+          )}
+        </Sheet>
+      )}
     </VuiBox>
   );
 }

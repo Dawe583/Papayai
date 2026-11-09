@@ -9,9 +9,7 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import RemoveIcon from "@mui/icons-material/Remove";
+import AppIcon from "./AppIcon.jsx";
 import VuiBox from "components/VuiBox";
 import VuiButton from "components/VuiButton";
 import VuiInput from "components/VuiInput";
@@ -19,11 +17,11 @@ import VuiTypography from "components/VuiTypography";
 import colors from "assets/theme/base/colors";
 
 const ownerToggleStyle = {
-  color: "#ffffff",
-  borderColor: colors.grey[700],
-  "&:hover": { backgroundColor: "rgba(255,255,255,0.08)" },
-  "&.Mui-selected": { color: "#ffffff", backgroundColor: "#0066cc" },
-  "&.Mui-selected:hover": { backgroundColor: "#0066cc" },
+  color: "var(--neu-ink)",
+  borderColor: "var(--mat-separator)",
+  "&:hover": { backgroundColor: "var(--mat-fill-1)" },
+  "&.Mui-selected": { color: "var(--neu-akcent-tuz)", backgroundColor: "var(--akcent)" },
+  "&.Mui-selected:hover": { backgroundColor: "var(--akcent)" },
 };
 
 function Field({ id, label, required, error, errorId, errorField, helper, helperId, children }) {
@@ -102,7 +100,7 @@ function TypeField({ types, value, onChange }) {
             {selected?.description || ""}
           </VuiTypography>
         </VuiBox>
-        <ExpandMoreIcon fontSize="small" aria-hidden="true" />
+        <AppIcon name="chevron-down" size={16} barva="currentColor" aria-hidden="true" />
       </VuiButton>
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
         {types.map((type) => (
@@ -114,7 +112,7 @@ function TypeField({ types, value, onChange }) {
               setAnchor(null);
               onChange(type.key);
             }}
-            sx={{ color: "#ffffff", whiteSpace: "normal", maxWidth: 420 }}
+            sx={{ whiteSpace: "normal", maxWidth: 420 }}
           >
             <VuiBox minWidth={0}>
               <VuiTypography variant="button" color="white" display="block">{type.label}</VuiTypography>
@@ -138,7 +136,7 @@ function EstimateField({ limits, value, normalizedValue, onChange, onStep }) {
           onClick={() => onChange(onStep(value, -1))}
           sx={{ color: "white", minWidth: 44, minHeight: 44 }}
         >
-          <RemoveIcon fontSize="small" aria-hidden="true" />
+          <AppIcon name="minus" size={16} barva="currentColor" aria-hidden="true" />
         </IconButton>
         <VuiInput
           id="new-job-estimate"
@@ -161,7 +159,7 @@ function EstimateField({ limits, value, normalizedValue, onChange, onStep }) {
           onClick={() => onChange(onStep(value, 1))}
           sx={{ color: "white", minWidth: 44, minHeight: 44 }}
         >
-          <AddIcon fontSize="small" aria-hidden="true" />
+          <AppIcon name="plus" size={16} barva="currentColor" aria-hidden="true" />
         </IconButton>
       </VuiBox>
     </Field>

@@ -23,9 +23,9 @@ import TimelineItem from "examples/Timeline/TimelineItem";
 import VuiBox from "components/VuiBox";
 import VuiButton from "components/VuiButton";
 import VuiTypography from "components/VuiTypography";
+import AppIcon from "./AppIcon.jsx";
 import colors from "assets/theme/base/colors";
 import linearGradient from "assets/theme/functions/linearGradient";
-import { IoArchive, IoArrowForward, IoCalendar, IoDocumentText, IoEllipsisVertical, IoWallet } from "react-icons/io5";
 import { barChartOptionsDashboard } from "../../third_party/vision-ui-dashboard-react/src/layouts/dashboard/data/barChartOptions.js";
 import { subscribeDataChanged } from "./data-events.js";
 
@@ -138,11 +138,11 @@ function JobsTableCard({ model, onRefresh }) {
               sx={{
                 minHeight: 44,
                 minWidth: 44,
-                color: "#ffffff",
-                borderColor: "rgba(226, 232, 240, 0.68)",
-                "&:hover": { backgroundColor: "rgba(255,255,255,0.08)" },
-                "&.Mui-selected": { color: "#ffffff", backgroundColor: "#0066cc" },
-                "&.Mui-selected:hover": { backgroundColor: "#0066cc" },
+                color: "var(--neu-ink)",
+                borderColor: "var(--mat-separator)",
+                "&:hover": { backgroundColor: "var(--mat-fill-1)" },
+                "&.Mui-selected": { color: "var(--neu-akcent-tuz)", backgroundColor: "var(--akcent)" },
+                "&.Mui-selected:hover": { backgroundColor: "var(--akcent)" },
               }}
             >
               Mine
@@ -154,11 +154,11 @@ function JobsTableCard({ model, onRefresh }) {
               sx={{
                 minHeight: 44,
                 minWidth: 44,
-                color: "#ffffff",
-                borderColor: "rgba(226, 232, 240, 0.68)",
-                "&:hover": { backgroundColor: "rgba(255,255,255,0.08)" },
-                "&.Mui-selected": { color: "#ffffff", backgroundColor: "#0066cc" },
-                "&.Mui-selected:hover": { backgroundColor: "#0066cc" },
+                color: "var(--neu-ink)",
+                borderColor: "var(--mat-separator)",
+                "&:hover": { backgroundColor: "var(--mat-fill-1)" },
+                "&.Mui-selected": { color: "var(--neu-akcent-tuz)", backgroundColor: "var(--akcent)" },
+                "&.Mui-selected:hover": { backgroundColor: "var(--akcent)" },
               }}
             >
               Everyone
@@ -179,9 +179,9 @@ function JobsTableCard({ model, onRefresh }) {
                 variant={phase.selected ? "filled" : "outlined"}
                 sx={{
                   minHeight: 44,
-                  color: "#ffffff",
-                  borderColor: phase.selected ? "#0066cc" : "rgba(226, 232, 240, 0.68)",
-                  backgroundColor: phase.selected ? "#0066cc" : "transparent",
+                  color: "var(--neu-ink)",
+                  borderColor: phase.selected ? "var(--akcent)" : "var(--mat-separator)",
+                  backgroundColor: phase.selected ? "var(--akcent)" : "transparent",
                   "& .MuiChip-label": { color: "inherit" },
                 }}
                 onClick={() => {
@@ -225,7 +225,7 @@ function JobsTableCard({ model, onRefresh }) {
                   fontWeight="bold"
                   color="text"
                   opacity={0.7}
-                  borderBottom={`1px solid ${colors.grey[700]}`}
+                  borderBottom={`1px solid var(--mat-separator)`}
                   sx={{ ...sx, whiteSpace: "nowrap" }}
                 >
                   {label.toUpperCase()}
@@ -240,7 +240,7 @@ function JobsTableCard({ model, onRefresh }) {
                   component="th"
                   scope="row"
                   p={1}
-                  borderBottom={`1px solid ${colors.grey[700]}`}
+                  borderBottom={`1px solid var(--mat-separator)`}
                   sx={{ minWidth: 0, overflowWrap: "anywhere" }}
                 >
                   <VuiBox minWidth={0}>
@@ -254,7 +254,7 @@ function JobsTableCard({ model, onRefresh }) {
                       gap={1}
                       sx={{ color: "white", textDecoration: "none" }}
                     >
-                      <IoDocumentText size="18px" color={colors.info.main} aria-hidden="true" />
+                      <AppIcon name="file-text" size={18} barva="var(--neu-focus)" aria-hidden="true" />
                       <VuiTypography color="white" variant="button" fontWeight="medium" minWidth={0} sx={{ overflowWrap: "anywhere" }}>
                         {job.code} {job.name}
                       </VuiTypography>
@@ -266,7 +266,7 @@ function JobsTableCard({ model, onRefresh }) {
                             key={`${job.id}-${index}`}
                             size="small"
                             label={label}
-                            sx={{ color: "#ffffff", backgroundColor: colors.grey[700] }}
+                            sx={{ color: "var(--neu-ink)", backgroundColor: "var(--mat-fill-1)" }}
                           />
                         ))}
                       </VuiBox>
@@ -274,28 +274,28 @@ function JobsTableCard({ model, onRefresh }) {
                   </VuiBox>
                 </VuiBox>
                 {!compact && (
-                  <VuiBox component="td" p={1} borderBottom={`1px solid ${colors.grey[700]}`}>
+                  <VuiBox component="td" p={1} borderBottom={`1px solid var(--mat-separator)`}>
                     <VuiTypography variant="button" color="text">{job.client}</VuiTypography>
                   </VuiBox>
                 )}
                 {!compact && (
-                  <VuiBox component="td" p={1} borderBottom={`1px solid ${colors.grey[700]}`} whiteSpace="nowrap">
+                  <VuiBox component="td" p={1} borderBottom={`1px solid var(--mat-separator)`} whiteSpace="nowrap">
                     <VuiTypography variant="button" color="text">
                       {job.phaseIndex < 6 && job.price ? money(job.price) : "-"}
                     </VuiTypography>
                   </VuiBox>
                 )}
                 {!compact && (
-                  <VuiBox component="td" p={1} borderBottom={`1px solid ${colors.grey[700]}`}>
+                  <VuiBox component="td" p={1} borderBottom={`1px solid var(--mat-separator)`}>
                     <VuiBox display="flex" flexDirection="column" alignItems="flex-start" gap={0.5}>
-                      <Chip size="small" label={job.phase} sx={{ color: "#ffffff", backgroundColor: colors.grey[700] }} />
+                      <Chip size="small" label={job.phase} sx={{ color: "var(--neu-ink)", backgroundColor: "var(--mat-fill-1)" }} />
                       {job.phaseIndex !== 7 && (
                         <Chip
                           size="small"
                           label={job.status}
                           sx={{
-                            color: "#ffffff",
-                            backgroundColor: job.status === "Blocked" ? "#7f1d1d" : job.status === "Active" ? "#276749" : colors.grey[700],
+                            color: job.status === "Blocked" || job.status === "Active" ? "var(--neu-akcent-tuz)" : "var(--neu-ink)",
+                            backgroundColor: job.status === "Blocked" ? "var(--lg-error)" : job.status === "Active" ? "var(--lg-warning)" : "var(--mat-fill-1)",
                           }}
                         />
                       )}
@@ -303,29 +303,29 @@ function JobsTableCard({ model, onRefresh }) {
                   </VuiBox>
                 )}
                 {!compact && (
-                  <VuiBox component="td" p={1} borderBottom={`1px solid ${colors.grey[700]}`}>
+                  <VuiBox component="td" p={1} borderBottom={`1px solid var(--mat-separator)`}>
                     <VuiTypography variant="button" color="text">{job.owner}</VuiTypography>
                   </VuiBox>
                 )}
                 {!compact && (
-                  <VuiBox component="td" p={1} borderBottom={`1px solid ${colors.grey[700]}`} minWidth={110}>
+                  <VuiBox component="td" p={1} borderBottom={`1px solid var(--mat-separator)`} minWidth={110}>
                     <VuiTypography variant="button" color="text" display="block">{job.relativeDeadline}</VuiTypography>
                     {job.deadline && <VuiTypography variant="caption" color="text">{job.deadlineLabel}</VuiTypography>}
                   </VuiBox>
                 )}
                 {!compact && (
-                  <VuiBox component="td" p={1} borderBottom={`1px solid ${colors.grey[700]}`}>
+                  <VuiBox component="td" p={1} borderBottom={`1px solid var(--mat-separator)`}>
                     <Chip
                       size="small"
                       label={job.priority}
                       sx={{
-                        color: "#ffffff",
-                        backgroundColor: job.priority === "High" ? "#7f1d1d" : job.priority === "Soon" ? "#744210" : colors.grey[700],
+                        color: job.priority === "High" || job.priority === "Soon" ? "var(--neu-akcent-tuz)" : "var(--neu-ink)",
+                        backgroundColor: job.priority === "High" ? "var(--lg-error)" : job.priority === "Soon" ? "var(--lg-warning)" : "var(--mat-fill-1)",
                       }}
                     />
                   </VuiBox>
                 )}
-                <VuiBox component="td" width={52} p={0.5} textAlign="right" borderBottom={`1px solid ${colors.grey[700]}`}>
+                <VuiBox component="td" width={52} p={0.5} textAlign="right" borderBottom={`1px solid var(--mat-separator)`}>
                   <IconButton
                     aria-label={`Actions for ${job.code} ${job.name}`}
                     data-job-menu={job.id}
@@ -336,7 +336,7 @@ function JobsTableCard({ model, onRefresh }) {
                       setAnchor(event.currentTarget);
                     }}
                   >
-                    <IoEllipsisVertical size="18px" aria-hidden="true" />
+                    <AppIcon name="menu" size={18} barva="currentColor" aria-hidden="true" />
                   </IconButton>
                 </VuiBox>
               </TableRow>
@@ -474,7 +474,7 @@ function UpcomingCard({ model }) {
           sx={{ display: "block", color: "inherit", textDecoration: "none" }}
         >
           <TimelineItem
-            icon={<IoCalendar size="16px" color={colors.info.main} />}
+            icon={<AppIcon name="calendar" size={16} barva="var(--neu-focus)" />}
             title={`${job.code} ${job.name}`}
             dateTime={`${job.deadlineLabel}, ${job.relativeDeadline}`}
             lastItem={index === model.upcoming.length - 1}
@@ -515,7 +515,7 @@ function ServiceTypesCard({ types }) {
             alignItems="center"
             gap={2}
             py={1.5}
-            sx={{ color: "inherit", textDecoration: "none", borderBottom: `1px solid ${colors.grey[700]}`, "&:last-child": { borderBottom: 0 } }}
+            sx={{ color: "inherit", textDecoration: "none", borderBottom: `1px solid var(--mat-separator)`, "&:last-child": { borderBottom: 0 } }}
           >
             <VuiBox minWidth={0}>
               <VuiTypography variant="button" fontWeight="medium" color="white" display="block">
@@ -525,7 +525,7 @@ function ServiceTypesCard({ types }) {
                 {type.description}
               </VuiTypography>
             </VuiBox>
-            <IoArrowForward color={colors.info.main} size="18px" aria-hidden="true" />
+            <AppIcon name="arrow-right" size={18} barva="var(--neu-focus)" aria-hidden="true" />
           </VuiBox>
         ))}
       </VuiBox>
@@ -548,10 +548,10 @@ function ArchiveCard({ model }) {
         "&:before": { display: "none" },
       }}
     >
-      <AccordionSummary expandIcon={<IoArchive color={colors.info.main} />} aria-label="Show paid jobs">
+      <AccordionSummary expandIcon={<AppIcon name="inbox" size={16} barva="var(--neu-focus)" aria-hidden="true" />} aria-label="Show paid jobs">
         <VuiBox display="flex" alignItems="center" gap={1}>
           <VuiTypography variant="lg" color="white" fontWeight="bold">Paid jobs</VuiTypography>
-          <Chip size="small" label={count(model.archiveCount)} sx={{ color: "#ffffff", backgroundColor: colors.grey[700] }} />
+          <Chip size="small" label={count(model.archiveCount)} sx={{ color: "var(--neu-ink)", backgroundColor: "var(--mat-fill-1)" }} />
         </VuiBox>
       </AccordionSummary>
       <AccordionDetails>
@@ -559,15 +559,15 @@ function ArchiveCard({ model }) {
           <Table aria-label="Paid jobs" size="small" sx={{ minWidth: compact ? 0 : 480 }}>
             <VuiBox component="thead">
               <TableRow>
-                <VuiBox component="th" pt={1.5} pb={1.25} pl={3} pr={3} textAlign="left" fontSize="xxs" fontWeight="bold" color="text" opacity={0.7} borderBottom={`1px solid ${colors.grey[700]}`}>
+                <VuiBox component="th" pt={1.5} pb={1.25} pl={3} pr={3} textAlign="left" fontSize="xxs" fontWeight="bold" color="text" opacity={0.7} borderBottom={`1px solid var(--mat-separator)`}>
                   JOB
                 </VuiBox>
                 {!compact && (
-                  <VuiBox component="th" pt={1.5} pb={1.25} pl={1} pr={3} textAlign="left" fontSize="xxs" fontWeight="bold" color="text" opacity={0.7} borderBottom={`1px solid ${colors.grey[700]}`}>
+                  <VuiBox component="th" pt={1.5} pb={1.25} pl={1} pr={3} textAlign="left" fontSize="xxs" fontWeight="bold" color="text" opacity={0.7} borderBottom={`1px solid var(--mat-separator)`}>
                     CLIENT
                   </VuiBox>
                 )}
-                <VuiBox component="th" pt={1.5} pb={1.25} pl={1} pr={3} textAlign="right" fontSize="xxs" fontWeight="bold" color="text" opacity={0.7} borderBottom={`1px solid ${colors.grey[700]}`}>
+                <VuiBox component="th" pt={1.5} pb={1.25} pl={1} pr={3} textAlign="right" fontSize="xxs" fontWeight="bold" color="text" opacity={0.7} borderBottom={`1px solid var(--mat-separator)`}>
                   VALUE
                 </VuiBox>
               </TableRow>
@@ -575,18 +575,18 @@ function ArchiveCard({ model }) {
             <TableBody>
               {model.archive.map((job) => (
                 <TableRow key={job.id} data-job-archive-row={job.id}>
-                  <VuiBox component="td" p={1} borderBottom={`1px solid ${colors.grey[700]}`} sx={{ overflowWrap: "anywhere" }}>
+                  <VuiBox component="td" p={1} borderBottom={`1px solid var(--mat-separator)`} sx={{ overflowWrap: "anywhere" }}>
                     <VuiBox component="a" href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id} sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-start", minHeight: 44, color: "white", textDecoration: "none" }}>
                       {job.code} {job.name}
                       <VuiTypography display={compact ? "block" : "none"} variant="caption" color="text">{job.client}</VuiTypography>
                     </VuiBox>
                   </VuiBox>
                   {!compact && (
-                    <VuiBox component="td" p={1} borderBottom={`1px solid ${colors.grey[700]}`}>
+                    <VuiBox component="td" p={1} borderBottom={`1px solid var(--mat-separator)`}>
                       <VuiTypography variant="button" color="text">{job.client}</VuiTypography>
                     </VuiBox>
                   )}
-                  <VuiBox component="td" p={1} textAlign="right" borderBottom={`1px solid ${colors.grey[700]}`} whiteSpace="nowrap">
+                  <VuiBox component="td" p={1} textAlign="right" borderBottom={`1px solid var(--mat-separator)`} whiteSpace="nowrap">
                     <VuiTypography variant="button" color="text">{money(job.price)}</VuiTypography>
                   </VuiBox>
                 </TableRow>

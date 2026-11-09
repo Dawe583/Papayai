@@ -1,0 +1,366 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 8,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 8,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 8
+    }
+  },
+  "results": [
+    {
+      "path": "scratchpad/plan-1.0.1/root/integrace-b2-b1.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 120,
+      "nonEmptyLines": 109,
+      "sections": [
+        {
+          "heading": "Integrace B2 (lov po uctatech) a B1 (lead na zakazku)",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Soubory a proc jednou veta",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "Prikazy a exit kody",
+          "level": 2,
+          "line": 22
+        },
+        {
+          "heading": "Co se Overilo",
+          "level": 2,
+          "line": 47
+        },
+        {
+          "heading": "Co Overit NeSelo",
+          "level": 2,
+          "line": 78
+        },
+        {
+          "heading": "Zadani na soubory, ktere nevlastnim",
+          "level": 2,
+          "line": 102
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 6
+      }
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/oprava-migraci.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 78,
+      "nonEmptyLines": 66,
+      "sections": [
+        {
+          "heading": "Oprava recenze migraci 20260926190000 a 20260926200000",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Nalezy, ktere se potvrdily",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "Co se nepovdrilo",
+          "level": 2,
+          "line": 18
+        },
+        {
+          "heading": "Soubory",
+          "level": 2,
+          "line": 26
+        },
+        {
+          "heading": "Brany",
+          "level": 2,
+          "line": 37
+        },
+        {
+          "heading": "Mutace (kazda na kopii v /tmp, kratka rozhodujici radka)",
+          "level": 2,
+          "line": 51
+        },
+        {
+          "heading": "Co zustalo neoverene a proc",
+          "level": 2,
+          "line": 63
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 7
+      }
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/recenzia-migraci.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 188,
+      "nonEmptyLines": 159,
+      "sections": [
+        {
+          "heading": "Recenze migrací 20260926190000 a 20260926200000",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Nález 1 — chyba: `li_lead_to_job` dává číslo, kterému appka nerozumí",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "Nález 2 — chyba: manuální „spusť Lov\" tiše neudělá nic",
+          "level": 2,
+          "line": 26
+        },
+        {
+          "heading": "Nález 3 — chyba: opakování migrace Lovu znovu zapne, co člověk vypnul",
+          "level": 2,
+          "line": 44
+        },
+        {
+          "heading": "Nález 4 — drobnost: test nehlídá `request_key` a hlavička cituje špatně",
+          "level": 2,
+          "line": 61
+        },
+        {
+          "heading": "Co je v pořádku a jak jsem to ověřil",
+          "level": 2,
+          "line": 78
+        },
+        {
+          "heading": "Co jsem neověřil a proč",
+          "level": 2,
+          "line": 115
+        },
+        {
+          "heading": "7. Změřeno nad sestaveným `index.html` v Chromiu",
+          "level": 2,
+          "line": 124
+        },
+        {
+          "heading": "7.1 Medailon doku — selektor",
+          "level": 3,
+          "line": 135
+        },
+        {
+          "heading": "7.2 Šipka `.pr-values summary::before`",
+          "level": 3,
+          "line": 166
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 10
+      }
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/seznam-obrazovek.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 218,
+      "nonEmptyLines": 146,
+      "sections": [
+        {
+          "heading": "Které obrazovky chybí a je nová obrazovka vůbec odůvodněná",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Tři seznamy a jejich rozdíly",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "2. Geometrie a dosažitelnost",
+          "level": 2,
+          "line": 42
+        },
+        {
+          "heading": "3. Backlog: co vyžaduje obrazovku, která neexistuje",
+          "level": 2,
+          "line": 70
+        },
+        {
+          "heading": "4. Cena nové obrazovky v pojmech §10.6",
+          "level": 2,
+          "line": 101
+        },
+        {
+          "heading": "5. Doporučení",
+          "level": 2,
+          "line": 111
+        },
+        {
+          "heading": "6. Dočerpání 26. září: sliby v komentářích proti kódu",
+          "level": 2,
+          "line": 117
+        },
+        {
+          "heading": "6.1 Zásady soukromí: komentář slibuje řádek, který v kódu není",
+          "level": 3,
+          "line": 119
+        },
+        {
+          "heading": "6.2 Ostatní sliby v `build.py`",
+          "level": 3,
+          "line": 133
+        },
+        {
+          "heading": "6.3 Index jako jediná cesta: záměr, kde je zapsaný",
+          "level": 3,
+          "line": 149
+        },
+        {
+          "heading": "6.4 Lead → zakázka: akce už existuje, §3 tohoto dokumentu bylo chybné",
+          "level": 3,
+          "line": 160
+        },
+        {
+          "heading": "7. Doplněný řádek na Zásady soukromí + dvě neshody, které nechávám jiným",
+          "level": 2,
+          "line": 180
+        },
+        {
+          "heading": "7.1 Co bylo slíbeno a co bylo doplněno",
+          "level": 3,
+          "line": 182
+        },
+        {
+          "heading": "7.2 Board v `build.py:210` — slib, který kód nesplňuje",
+          "level": 3,
+          "line": 194
+        },
+        {
+          "heading": "7.3 `ridic` — chybí záměr",
+          "level": 3,
+          "line": 207
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 15
+      }
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/soukromi-v-skinu.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 110,
+      "nonEmptyLines": 86,
+      "sections": [
+        {
+          "heading": "Soukromí v kůži Surface: zaměřeno, ne opraveno",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Záměr pravidla: schování aside je ZAMÝŠLENÉ",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "2. Dostupnost změřena PŘED zásahem (Chromium, sestavený index.html)",
+          "level": 2,
+          "line": 31
+        },
+        {
+          "heading": "3. Co jsem změnil",
+          "level": 2,
+          "line": 59
+        },
+        {
+          "heading": "4. Brány",
+          "level": 2,
+          "line": 77
+        },
+        {
+          "heading": "5. Snímky",
+          "level": 2,
+          "line": 91
+        },
+        {
+          "heading": "6. Co zůstalo neověřené",
+          "level": 2,
+          "line": 99
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 7
+      }
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/source-inventory.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 1664,
+      "nonEmptyLines": 1664,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 0
+      }
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/task-manifest.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 1812,
+      "nonEmptyLines": 1812,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 0
+      }
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/task-order.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 85,
+      "nonEmptyLines": 85,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 0
+      }
+    }
+  ]
+}

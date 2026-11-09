@@ -41,12 +41,7 @@ import {
   setTransparentSidenav,
   setTransparentNavbar,
 } from "context";
-import {
-  BsCreditCardFill,
-  BsFillPersonFill,
-} from "react-icons/bs";
-import { IoBuild, IoHome, IoRocketSharp, IoStatsChart } from "react-icons/io5";
-import { IoIosDocument } from "react-icons/io";
+import AppIcon from "./AppIcon.jsx";
 import DriverWorkspace from "./DriverWorkspace.jsx";
 import JobsWorkspace from "./JobsWorkspace.jsx";
 import JobDetailWorkspace from "./JobDetailWorkspace.jsx";
@@ -138,32 +133,32 @@ const WORKSPACES = {
   knihovna: CaptureWorkspace,
 };
 const ICONS = {
-  prehled: IoHome,
-  ridic: IoStatsChart,
-  zakazky: IoStatsChart,
-  ukony: IoStatsChart,
-  vyhled: IoRocketSharp,
-  kasa: BsCreditCardFill,
-  hromadka: IoIosDocument,
-  klienti: BsFillPersonFill,
-  pipeline: IoStatsChart,
-  nabidky: IoIosDocument,
-  sliby: IoIosDocument,
-  dokumenty: IoIosDocument,
-  seo: IoRocketSharp,
-  github: IoBuild,
-  board: IoHome,
-  report: IoStatsChart,
-  "automation-leads": BsFillPersonFill,
-  "automation-sends": IoRocketSharp,
-  "automation-accounts": BsFillPersonFill,
-  cashflow: IoStatsChart,
-  automation: IoBuild,
-  nastaveni: IoBuild,
-  data: IoIosDocument,
-  pripojeni: IoBuild,
-  soukromi: IoIosDocument,
-  prihlaseni: IoIosDocument,
+  prehled: "home",
+  ridic: "chart-column",
+  zakazky: "chart-column",
+  ukony: "chart-column",
+  vyhled: "radar",
+  kasa: "wallet",
+  hromadka: "file-text",
+  klienti: "users",
+  pipeline: "chart-column",
+  nabidky: "file-text",
+  sliby: "file-text",
+  dokumenty: "file-text",
+  seo: "radar",
+  github: "info",
+  board: "home",
+  report: "chart-column",
+  "automation-leads": "users",
+  "automation-sends": "radar",
+  "automation-accounts": "users",
+  cashflow: "chart-column",
+  automation: "info",
+  nastaveni: "info",
+  data: "file-text",
+  pripojeni: "info",
+  soukromi: "file-text",
+  prihlaseni: "file-text",
 };
 
 function currentRoute() {
@@ -222,9 +217,18 @@ function PapayaiSidebar({ route, onNavigate }) {
   useEffect(() => {
     const resize = () => setMiniSidenav(dispatch, window.innerWidth < 1200);
     window.addEventListener("resize", resize);
+    const onKey = (event) => {
+      if (event.key === "Escape" && !miniSidenav && window.innerWidth < 1200) {
+        setMiniSidenav(dispatch, true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
     resize();
-    return () => window.removeEventListener("resize", resize);
-  }, [dispatch]);
+    return () => {
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [dispatch, miniSidenav]);
 
   useEffect(() => {
     if (window.innerWidth < 1440) setTransparentSidenav(dispatch, false);
@@ -300,7 +304,7 @@ function PapayaiSidebar({ route, onNavigate }) {
             </VuiTypography>
           </VuiBox>,
           ...group.items.map((item) => {
-            const IconGlyph = ICONS[item.kam] || IoBuild;
+            const iconName = ICONS[item.kam] || "info";
             return (
               <SidenavCollapse
                 key={item.kam}
@@ -310,7 +314,7 @@ function PapayaiSidebar({ route, onNavigate }) {
                 data-route={item.kam}
                 aria-current={activeRoute === item.kam ? "page" : undefined}
                 name={item.jm}
-                icon={<IconGlyph size="15px" color="inherit" />}
+                icon={<AppIcon name={iconName} size={15} barva="currentColor" />}
                 color="info"
                 active={activeRoute === item.kam}
                 noCollapse
@@ -337,7 +341,7 @@ function PapayaiSidebar({ route, onNavigate }) {
               mb={2}
               sx={cardIconBox}
             >
-              <BsFillPersonFill size="18px" color="#0075ff" aria-hidden="true" />
+              <AppIcon name="users" size={18} barva="var(--neu-focus)" aria-hidden="true" />
             </VuiBox>
             <VuiBox lineHeight={1}>
               <VuiTypography variant="h6" color="white">Account</VuiTypography>
@@ -419,6 +423,7 @@ function PapayaiNavbar({ route, title, onNavigate }) {
                 component="a"
                 href="#prehled"
                 data-route="prehled"
+                aria-label="Home"
                 sx={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -429,10 +434,17 @@ function PapayaiNavbar({ route, title, onNavigate }) {
                 }}
               >
                 <VuiTypography component="span" variant="body2" color="white" opacity={0.8} sx={{ lineHeight: 0 }}>
-                  <IoHome size="15px" color="inherit" />
+                  <AppIcon name="home" size={15} barva="currentColor" />
                 </VuiTypography>
               </VuiBox>
-              <VuiTypography variant="button" fontWeight="regular" textTransform="capitalize" color="white" sx={{ lineHeight: 0 }}>
+              <VuiTypography
+                variant="button"
+                fontWeight="regular"
+                textTransform="capitalize"
+                color="white"
+                aria-current={route === "prehled" ? "page" : undefined}
+                sx={{ lineHeight: 0 }}
+              >
                 {title.replace("-", " ")}
               </VuiTypography>
             </MuiBreadcrumbs>

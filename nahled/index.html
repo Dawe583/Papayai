@@ -37929,13 +37929,13 @@ body:is(.skin-den,.skin-noc).app .dock > :is(.zar,.dock-rule,.well-round) { disp
 body:is(.skin-den,.skin-noc).app .dock .bok { display: contents !important; }
 
 body:is(.skin-den,.skin-noc).app .dock .console-toolbar {
-  --vision-navbar-background: #030c1d;
-  --vision-navbar-gradient: linear-gradient(123.64deg, rgba(255, 255, 255, 0) -22.38%, rgba(255, 255, 255, 0.039) 70.38%);
-  --vision-navbar-ink: #ffffff;
-  --vision-navbar-muted: #a0aec0;
-  /* Vision #0075ff měl s bílou 4,21:1; tahle tmavší modrá drží laťku 4,5:1. */
-  --vision-navbar-primary: #0066cc;
-  --vision-navbar-shadow: inset 0 0 1px 1px rgba(255, 255, 255, 0.9), 0 20px 27px 0 rgba(0, 0, 0, 0.05);
+  --vision-navbar-background: var(--mat-regular);
+  --vision-navbar-gradient: none;
+  --vision-navbar-ink: var(--neu-ink);
+  --vision-navbar-muted: var(--neu-ink-2);
+  /* Papayai akcent drží laťku 4,5:1 na standardních materiálech. */
+  --vision-navbar-primary: var(--neu-focus);
+  --vision-navbar-shadow: none;
   position: fixed;
   z-index: 1002;
   inset: 12px 24px auto calc(var(--ui-sidebar) + 24px);
@@ -37950,10 +37950,10 @@ body:is(.skin-den,.skin-noc).app .dock .console-toolbar {
   height: var(--ui-toolbar-height);
   max-height: var(--ui-toolbar-height);
   padding: 8px 14px 8px 18px;
-  border: 1px solid rgba(226, 232, 240, 0.3);
+  border: 1px solid var(--mat-separator);
   border-radius: 20px;
-  color: var(--vision-navbar-ink);
-  background-color: var(--vision-navbar-background);
+  color: var(--neu-ink);
+  background-color: var(--mat-regular);
   background-image: none;
   box-shadow: none;
   -webkit-backdrop-filter: none;
@@ -37962,10 +37962,11 @@ body:is(.skin-den,.skin-noc).app .dock .console-toolbar {
 }
 
 body:is(.skin-den,.skin-noc).app.liquid .dock .console-toolbar {
-  background-image: var(--vision-navbar-gradient);
-  box-shadow: var(--vision-navbar-shadow) !important;
-  -webkit-backdrop-filter: blur(42px);
-  backdrop-filter: blur(42px);
+  background: var(--lg-regular) !important;
+  border: 1px solid var(--lg-regular-label) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak {
@@ -37973,7 +37974,7 @@ body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak {
   align-items: center;
   min-width: 0;
   margin-inline-end: auto;
-  color: var(--vision-navbar-ink);
+  color: var(--neu-ink);
   text-decoration: none;
   font-size: 15px;
   font-weight: 650;
@@ -37983,7 +37984,7 @@ body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak {
 body:is(.skin-den,.skin-noc).app .dock .console-toolbar .bok-znak small {
   display: block;
   margin-top: 3px;
-  color: var(--vision-navbar-muted);
+  color: var(--neu-ink-2);
   font-size: 11px;
   font-weight: 500;
 }
@@ -38009,7 +38010,7 @@ body:is(.skin-den,.skin-noc).app .dock .console-tools button {
   padding: 0 12px;
   border: 1px solid transparent;
   border-radius: 12px;
-  color: var(--vision-navbar-ink);
+  color: var(--neu-ink);
   background: transparent;
   font-size: 13px;
   font-weight: 600;
@@ -38020,24 +38021,24 @@ body:is(.skin-den,.skin-noc).app .dock .console-tools button:hover {
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-tools .console-capture {
-  border-color: var(--vision-navbar-primary) !important;
-  color: #ffffff !important;
-  background: var(--vision-navbar-primary) !important;
+  border-color: var(--neu-focus) !important;
+  color: var(--neu-akcent-tuz) !important;
+  background: var(--neu-focus) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-tools .console-capture:hover {
-  border-color: #0052a3 !important;
-  color: #ffffff !important;
-  background: #0052a3 !important;
+  border-color: var(--neu-focus) !important;
+  color: var(--neu-akcent-tuz) !important;
+  background: var(--neu-focus) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .dock .console-toolbar .console-tools :is(.q-btn.obrys,.console-actions) {
-  border-color: rgba(226, 232, 240, 0.3) !important;
-  color: var(--vision-navbar-ink) !important;
-  background: #1a1f37 !important;
+  border-color: var(--mat-separator) !important;
+  color: var(--neu-ink) !important;
+  background: var(--mat-fill-1) !important;
 }
 body:is(.skin-den,.skin-noc).app .dock .console-toolbar .console-tools .nm {
-  color: var(--vision-navbar-ink);
+  color: var(--neu-ink);
 }
 body:is(.skin-den,.skin-noc).app .dock .console-tools svg {
   width: 18px;
@@ -38056,14 +38057,14 @@ body:is(.skin-den,.skin-noc).app .view.on > .screen > .dock .console-toolbar .co
   padding: 0 28px 0 12px !important;
   border: 1px solid rgba(226, 232, 240, 0.3) !important;
   border-radius: 12px !important;
-  color: var(--vision-navbar-ink) !important;
+  color: var(--neu-ink) !important;
   color-scheme: dark;
   appearance: none;
   -webkit-appearance: none;
-  background-color: #1a1f37 !important;
+  background-color: var(--mat-fill-1) !important;
   background-image:
-    linear-gradient(45deg, transparent 50%, var(--vision-navbar-muted) 50%),
-    linear-gradient(135deg, var(--vision-navbar-muted) 50%, transparent 50%) !important;
+    linear-gradient(45deg, transparent 50%, var(--neu-ink-2) 50%),
+    linear-gradient(135deg, var(--neu-ink-2) 50%, transparent 50%) !important;
   background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50% !important;
   background-repeat: no-repeat !important;
   background-size: 4px 4px !important;
@@ -38079,27 +38080,27 @@ body:is(.skin-den,.skin-noc).app .view > .screen > .dock .console-toolbar .q-uce
   padding: 4px 10px;
   border: 0;
   border-radius: 12px;
-  color: var(--vision-navbar-ink) !important;
-  background: transparent !important;
+  color: var(--neu-ink) !important;
+  background: var(--mat-fill-2) !important;
   text-align: start;
 }
 body:is(.skin-den,.skin-noc).app .view > .screen > .dock .console-toolbar .q-ucet-spoust.q-karta:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
+  background: var(--mat-fill-3) !important;
 }
-body:is(.skin-den,.skin-noc).app .dock .console-toolbar .q-ucet-mail { color: var(--vision-navbar-muted) !important; }
+body:is(.skin-den,.skin-noc).app .dock .console-toolbar .q-ucet-mail { color: var(--neu-ink-2) !important; }
 body:is(.skin-den,.skin-noc).app .dock .console-toolbar .q-ucet-podobizna {
-  color: var(--vision-navbar-ink) !important;
-  background: #1a1f37 !important;
-  outline-color: rgba(226, 232, 240, 0.3) !important;
+  color: var(--neu-ink) !important;
+  background: var(--mat-fill-1) !important;
+  outline-color: var(--mat-separator) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .dock .slots {
-  --vision-sidenav-active: #1a1f37;
-  --vision-sidenav-active-ink: #ffffff;
-  --vision-sidenav-text: #ffffff;
-  --vision-sidenav-icon-color: #3a416f;
-  --vision-sidenav-icon-active: #0075ff;
-  --vision-sidenav-gradient: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%);
+  --vision-sidenav-active: var(--mat-fill-1);
+  --vision-sidenav-active-ink: var(--neu-akcent-tuz);
+  --vision-sidenav-text: var(--neu-ink);
+  --vision-sidenav-icon-color: var(--neu-ink-2);
+  --vision-sidenav-icon-active: var(--neu-focus);
+  --vision-sidenav-gradient: none;
   position: fixed;
   z-index: 1001;
   inset: 0 auto 0 0;
@@ -38114,14 +38115,23 @@ body:is(.skin-den,.skin-noc).app .dock .slots {
   overflow-y: auto;
   border: 0;
   border-radius: 0;
-  color: var(--vision-sidenav-text);
-  background: var(--vision-sidenav-gradient);
-  background-color: #030c1d;
+  color: var(--neu-ink);
+  background: var(--mat-regular);
+  background-color: var(--mat-regular);
   -webkit-backdrop-filter: blur(120px);
   backdrop-filter: blur(120px);
-  box-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.05);
+  box-shadow: var(--lg-shadow-md);
   pointer-events: auto;
   scrollbar-width: thin;
+}
+
+body:is(.skin-den,.skin-noc).app.liquid .dock .slots {
+  background: var(--lg-regular) !important;
+  background-color: var(--lg-regular) !important;
+  border: 1px solid var(--lg-regular-label) !important;
+  box-shadow: var(--lg-shadow-md) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
+  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .dock .slots .vision-sidenav-brand {
@@ -38132,7 +38142,7 @@ body:is(.skin-den,.skin-noc).app .dock .slots .vision-sidenav-brand {
   margin: 10px 8px 12px;
   padding: 0 8px 10px;
   border-bottom: 1px solid rgba(226, 232, 240, 0.3);
-  color: var(--vision-sidenav-text);
+  color: var(--neu-ink);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 2px;
@@ -38145,7 +38155,7 @@ body:is(.skin-den,.skin-noc).app .dock .vision-breadcrumb {
   align-items: center;
   min-width: 0;
   margin-inline-end: auto;
-  color: var(--vision-navbar-ink);
+  color: var(--neu-ink);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.25;
@@ -38194,7 +38204,7 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p svg {
   flex: none;
   padding: 8px;
   border-radius: 12px;
-  color: var(--vision-sidenav-icon-color);
+  color: var(--neu-ink-2);
   background: var(--vision-sidenav-active);
   box-shadow: 0 4px 6px -1px rgba(20, 20, 20, 0.12), 0 2px 4px -1px rgba(20, 20, 20, 0.07);
 }
@@ -38209,6 +38219,8 @@ body:is(.skin-den,.skin-noc).app .dock .slots .bok-p:hover {
 body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] {
   color: var(--vision-sidenav-active-ink) !important;
   background: var(--vision-sidenav-active) !important;
+  border-left: 3px solid var(--vision-sidenav-active-ink) !important;
+  border-radius: 0 var(--ui-control-radius) var(--ui-control-radius) 0 !important;
   font-weight: 500;
 }
 body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] .nm {
@@ -38323,6 +38335,13 @@ body:is(.skin-den,.skin-noc).app .view :is(.neu-btn-primary,.q-btn-primary,.q-bt
   font-weight: 650;
 }
 
+/* V noci je --neu-focus (plne akcentni tlacitko) svetla zluta a
+   --neu-akcent-tuz tmava hneda, coz na nej nedrzi 4,5:1. Text na akcentu
+   musi byt dostatecne tmavy; tvar tlacitka zustava, barva jen doladuje. */
+body.skin-noc.app .view :is(.q-btn.akcent,.q-btn.plny,[data-primary]) {
+  color: #11100f !important;
+}
+
 body:is(.skin-den,.skin-noc).app .view :is(.q-btn.obrys,.q-btn.ghost,.q-btn.holy,.neu-btn.ghost) {
   border: 1px solid var(--ui-surface-line) !important;
   color: var(--ui-ink) !important;
@@ -38374,13 +38393,13 @@ body:is(.skin-den,.skin-noc).app .view .q-vypinac {
 body:is(.skin-den,.skin-noc).app .view .q-vypinac[aria-checked="true"] { background: var(--ui-accent) !important; border-color: var(--ui-accent) !important; }
 
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) {
-  --vision-settings-ink: #ffffff;
-  --vision-settings-muted: #a0aec0;
-  --vision-settings-line: rgba(226, 232, 240, 0.3);
-  --vision-settings-input: #0f1535;
-  --vision-settings-primary: #0066cc;
+  --vision-settings-ink: var(--neu-ink);
+  --vision-settings-muted: var(--neu-ink-2);
+  --vision-settings-line: var(--mat-separator);
+  --vision-settings-input: var(--mat-fill-1);
+  --vision-settings-primary: var(--neu-focus);
   --ui-ink: var(--vision-settings-ink);
-  --ui-ink-muted: #e2e8f0;
+  --ui-ink-muted: var(--neu-ink-2);
   --ui-ink-quiet: var(--vision-settings-muted);
   --ui-line: var(--vision-settings-line);
   --ui-surface-line: var(--vision-settings-line);
@@ -38389,11 +38408,11 @@ body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,
   --ui-accent: var(--vision-settings-primary);
   --ui-accent-ink: var(--vision-settings-muted);
   --ui-accent-on: var(--vision-settings-ink);
-  --ui-danger: #fd5c70;
-  --ui-success: #35d28a;
-  --ui-warning: #ffb547;
-  background-color: #030c1d !important;
-  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
+  --ui-danger: var(--lg-error);
+  --ui-success: var(--lg-success);
+  --ui-warning: var(--lg-warning);
+  background-color: var(--mat-regular) !important;
+  background-image: none !important;
   border: 0 !important;
   border-radius: var(--ui-radius) !important;
   color: var(--vision-settings-ink) !important;
@@ -38429,19 +38448,19 @@ body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,
 }
 
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled .q-btn.skin {
-  border-color: var(--vision-settings-line) !important;
-  color: var(--vision-settings-ink) !important;
-  background: #1a1f37 !important;
+  border-color: var(--mat-separator) !important;
+  color: var(--neu-ink) !important;
+  background: var(--mat-fill-1) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled .q-vypinac {
-  border-color: var(--vision-settings-line) !important;
-  background: #1e244b !important;
+  border-color: var(--mat-separator) !important;
+  background: var(--mat-fill-2) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-vzhled .q-vypinac[aria-checked="true"] {
-  border-color: #0075ff !important;
-  background: #0075ff !important;
+  border-color: var(--neu-focus) !important;
+  background: var(--neu-focus) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-data .q-pruh {
@@ -38470,13 +38489,13 @@ body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-data .q-alert.varovani
 }
 
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni {
-  --vision-settings-ink: #ffffff;
-  --vision-settings-muted: #a0aec0;
-  --vision-settings-line: rgba(226, 232, 240, 0.3);
-  --vision-settings-input: #0f1535;
-  --vision-settings-primary: #0066cc;
+  --vision-settings-ink: var(--neu-ink);
+  --vision-settings-muted: var(--neu-ink-2);
+  --vision-settings-line: var(--mat-separator);
+  --vision-settings-input: var(--mat-fill-1);
+  --vision-settings-primary: var(--neu-focus);
   --ui-ink: var(--vision-settings-ink);
-  --ui-ink-muted: #e2e8f0;
+  --ui-ink-muted: var(--neu-ink-2);
   --ui-ink-quiet: var(--vision-settings-muted);
   --ui-line: var(--vision-settings-line);
   --ui-surface-line: var(--vision-settings-line);
@@ -38485,28 +38504,28 @@ body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni {
   --ui-accent: var(--vision-settings-primary);
   --ui-accent-ink: var(--vision-settings-muted);
   --ui-accent-on: var(--vision-settings-ink);
-  --ui-danger: #fd5c70;
-  --ui-success: #35d28a;
-  --ui-warning: #ffb547;
-  background-color: #030c1d !important;
-  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
+  --ui-danger: var(--lg-error);
+  --ui-success: var(--lg-success);
+  --ui-warning: var(--lg-warning);
+  background-color: var(--mat-regular) !important;
+  background-image: none !important;
   border: 0 !important;
   border-radius: var(--ui-radius) !important;
-  color: #ffffff !important;
+  color: var(--neu-ink) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni > .q-harmonika-hlava {
   border: 0 !important;
-  color: #ffffff !important;
+  color: var(--neu-ink) !important;
   background: transparent !important;
 }
 
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .q-harmonika-hlava .nm,
-body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .row .k { color: #ffffff !important; }
-body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .q-harmonika-hlava svg { stroke: #a0aec0; }
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .row .k { color: var(--neu-ink) !important; }
+body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .q-harmonika-hlava svg { stroke: var(--neu-ink-2); }
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .q-harmonika-telo,
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .q-harmonika-telo > .vnitrek {
-  color: #ffffff !important;
+  color: var(--neu-ink) !important;
   background: transparent !important;
 }
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .list {
@@ -38516,14 +38535,14 @@ body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .list {
 
 
 body:is(.skin-den,.skin-noc).app .view .s-zakazky .hero {
-  color: #ffffff !important;
+  color: var(--neu-ink) !important;
   border-radius: var(--ui-radius) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
-  color: #ffffff !important;
-  background-color: #030c1d !important;
-  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
+  color: var(--neu-ink) !important;
+  background-color: var(--mat-regular) !important;
+  background-image: none !important;
   border: 0 !important;
   border-radius: var(--ui-radius) !important;
 }
@@ -38531,20 +38550,20 @@ body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
     background-image: none !important;
-    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+    border: 1px solid var(--mat-separator) !important;
   }
 }
 body:is(.skin-den,.skin-noc).app .view .s-dokumenty .neu-card-well {
-  color: #ffffff !important;
-  background-color: #0f1535 !important;
-  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
-  border-color: rgba(226, 232, 240, 0.3) !important;
+  color: var(--neu-ink) !important;
+  background-color: var(--mat-fill-1) !important;
+  background-image: none !important;
+  border-color: var(--mat-separator) !important;
   border-radius: var(--ui-radius) !important;
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   body:is(.skin-den,.skin-noc).app .view .s-dokumenty .neu-card-well {
     background-image: none !important;
-    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+    border: 1px solid var(--mat-separator) !important;
   }
 }
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) {
@@ -38742,7 +38761,7 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
   body:is(.skin-den,.skin-noc).app.liquid .dock .console-toolbar,
   body:is(.skin-den,.skin-noc).app.liquid .dock .slots {
     border-color: rgba(255, 255, 255, 0.75) !important;
-    background: #030c1d !important;
+    background: var(--mat-thick) !important;
     background-image: none !important;
     box-shadow: none !important;
     -webkit-backdrop-filter: none !important;
@@ -42606,6 +42625,12 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
       </div>
 
       <div data-p="seznam" class="q-seznam">
+        <div class="prazdno" data-p="terminyPrazdno" hidden>
+          <span class="empty-illustration" data-empty-icon="calendar" aria-hidden="true"></span>
+          <b>No deadlines</b>
+          <span>Tasks and promises with due dates appear here.</span>
+          <div class="center mt3"><button type="button" class="q-btn plny akcent" data-go="kalendar" data-p="terminyPrazdnoTlacitko">Open calendar</button></div>
+        </div>
 
         <div class="skupina">In force</div>
 
@@ -42792,9 +42817,10 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
             <button class="neu-btn" type="button" data-akce="filtrZrusit">Clear filters</button>
           </details>
           <div class="mt2" data-p="agendaSeznam">
-            <div class="neu-card-well">
+            <div class="prazdno neu-card-well" data-p="kalendarPrazdno" hidden>
               <b>Nothing planned</b>
               <span>Deadlines, meetings, follow-ups and tasks land here with their day.</span>
+              <div class="center mt3"><button type="button" class="q-btn plny akcent" data-go="kalendar" data-p="kalendarPrazdnoTlacitko">View calendar</button></div>
             </div>
           </div>
         </section>
@@ -43373,6 +43399,12 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
            seznamem, ne nad dvěma. Směr proto přehazuje 30-zapis.js
            v kresliFiltr podle toho, kterým směrem se přepnulo. -->
       <div class="q-seznam q-tabs-panel mt3" data-p="seznam">
+        <div class="prazdno" data-p="hromadkaPrazdno" hidden>
+          <span class="empty-illustration" data-empty-icon="inbox" aria-hidden="true"></span>
+          <b>Nothing in the inbox</b>
+          <span>Capture a thought or forward a note here to get started.</span>
+          <div class="center mt3"><button type="button" class="q-btn plny akcent" data-go="zapis" data-p="hromadkaPrazdnoTlacitko">Capture</button></div>
+        </div>
         <!-- PŘEJEZD DOLEVA ODKRYJE DVA ÚKONY (q-svih, knihovna.css:4326,
              vzorník 101, značka data-svih obsluhovaná v soucastky.js).
 
@@ -43731,6 +43763,11 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
         </div>
 
         <div data-p="nalezy">
+          <div class="prazdno" data-p="hledaniPrazdno" hidden>
+            <span class="empty-illustration" data-empty-icon="search" aria-hidden="true"></span>
+            <b>Nothing found</b>
+            <span>Try another word or clear the filters.</span>
+          </div>
 
           <div class="q-karta mt3" data-skupina="Jobs">
             <div class="q-karta-hlava">
@@ -43861,7 +43898,14 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
 <div class="phones">
 <div class="phone-slot">
 <div class="ram"><!-- Console workspace, real records supplied by the existing renderer. -->
-<div class="phone"><div class="screen s-klienti"><i class="notch"></i><div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i></span></div><div class="stage crm-shell"><header class="crm-heading"><div><h1>Relationships</h1><p>People, conversations and the next step behind your work.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="novy" data-p="klientNovy" hidden>New client</button></div></header><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Client directory <span data-p="pocet">0</span></h2><label class="crm-search">Find a client<input type="search" data-crm-search placeholder="Name, contact or company"></label></div><div class="crm-filters" data-p="filtry"></div><div class="crm-list" data-p="seznam"></div><button class="neu-btn crm-more" type="button" data-p="clVice" data-akce="viceKlientu" hidden><span data-p="clViceStav"></span></button></section><aside class="crm-panel crm-secondary"><div class="crm-side-block"><h3>Overdue</h3><div class="list tight" data-p="clPoLhute"></div></div><div class="crm-side-block"><h3>Attention</h3><div class="list tight" data-p="clPozor"></div></div><div class="crm-side-block"><h3>Revenue</h3><div class="list tight" data-p="clObrat"></div></div><div class="crm-side-block" data-p="clPeceBlok"><h3>In care</h3><div class="q-kolotoc" data-p="clPece"></div></div><div class="crm-side-block"><h3>Relationship map</h3><div class="list tight" data-p="clSoucty"></div></div></aside></div></div><div class="dock neu-card">
+<div class="phone"><div class="screen s-klienti"><i class="notch"></i><div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i></span></div><div class="stage crm-shell"><header class="crm-heading"><div><h1>Relationships</h1><p>People, conversations and the next step behind your work.</p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="pipeline">Pipeline</button><button class="neu-btn" type="button" data-akce="novy" data-p="klientNovy" hidden>New client</button></div></header><div class="crm-workspace"><section class="crm-panel crm-primary"><div class="crm-section-head"><h2>Client directory <span data-p="pocet">0</span></h2><label class="crm-search">Find a client<input type="search" data-crm-search placeholder="Name, contact or company"></label></div><div class="crm-filters" data-p="filtry"></div><div class="crm-list" data-p="seznam">
+  <div class="prazdno" data-p="klientiPrazdno" hidden>
+    <span class="empty-illustration" data-empty-icon="users" aria-hidden="true"></span>
+    <b>No clients yet</b>
+    <span>Add your first client from Pipeline or create one here.</span>
+    <div class="center mt3"><button type="button" class="q-btn plny akcent" data-go="pipeline" data-p="klientiPrazdnoTlacitko">New client</button></div>
+  </div>
+</div><button class="neu-btn crm-more" type="button" data-p="clVice" data-akce="viceKlientu" hidden><span data-p="clViceStav"></span></button></section><aside class="crm-panel crm-secondary"><div class="crm-side-block"><h3>Overdue</h3><div class="list tight" data-p="clPoLhute"></div></div><div class="crm-side-block"><h3>Attention</h3><div class="list tight" data-p="clPozor"></div></div><div class="crm-side-block"><h3>Revenue</h3><div class="list tight" data-p="clObrat"></div></div><div class="crm-side-block" data-p="clPeceBlok"><h3>In care</h3><div class="q-kolotoc" data-p="clPece"></div></div><div class="crm-side-block"><h3>Relationship map</h3><div class="list tight" data-p="clSoucty"></div></div></aside></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">
@@ -47303,6 +47347,12 @@ dsak.tech</textarea>
             </div>
           </div>
 
+        <div class="prazdno" data-p="boardPrazdno" hidden>
+          <span class="empty-illustration" data-empty-icon="layout-dashboard" aria-hidden="true"></span>
+          <b>Empty board</b>
+          <span>Create a promise or a job to see it on the board.</span>
+          <div class="center mt3"><button type="button" class="q-btn plny akcent" data-go="sliby" data-p="boardPrazdnoTlacitko">New promise</button></div>
+        </div>
         </div>
 
         <!-- Vzory vizitek. Nejsou vidět: živou kopii nad stránku staví
@@ -48210,6 +48260,12 @@ INVOICES ISSUED
            sousedem, a pět řádků pod sebou je seznam, ne mřížka
            dlaždic. -->
       <div class="q-seznam mt1 q-reflektor" data-reflektor data-naklon="0">
+        <div class="prazdno" data-p="ukonyPrazdno" hidden>
+          <span class="empty-illustration" data-empty-icon="check" aria-hidden="true"></span>
+          <b>No actions</b>
+          <span>Your commitments and next steps appear here.</span>
+          <div class="center mt3"><button type="button" class="q-btn plny akcent" data-go="sliby" data-p="ukonyPrazdnoTlacitko">New promise</button></div>
+        </div>
 
         <!-- Hlas má medailon pod prstem, tenhle řádek je ta druhá cesta,
              tedy psaní. Proto v doplňku stojí rukou, ať se nezdá, že jsou
@@ -52542,7 +52598,7 @@ INVOICES ISSUED
 </div>
 <div class="phone-slot">
 <div class="ram"><!-- Console workspace, real records supplied by the existing renderer. -->
-<div class="phone"><div class="screen s-klientplus"><i class="notch"></i><div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div><div class="stage crm-shell"><header class="crm-heading"><div><h1><span data-p="kpJmeno">Client workspace</span></h1><p><span data-p="kpOdkud">The complete relationship.</span></p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="klienti">All clients</button><button class="neu-btn" type="button" data-akce="crmStitky">Edit tags</button></div></header><div class="crm-metrics"><div><span>Paid invoices</span><strong data-p="kpUtratil">0</strong><small>Kč collected</small></div><div><span>Jobs</span><strong data-p="kpZakazek">0</strong></div><div><span>People</span><strong data-p="kpOsob">0</strong></div></div><div class="crm-workspace"><div class="crm-rail"><section class="crm-panel"><h2>Relationship profile</h2><div data-p="kpProfil"></div><div class="crm-toolbar" data-p="kpPrevod" hidden><button class="neu-btn" type="button" data-akce="crmPreved">Convert to client</button><button class="neu-btn" type="button" data-akce="crmZtratit">Mark lost</button></div></section><section class="crm-panel"><h2>Contact persons</h2><div data-p="kpOsoby"></div><details class="crm-disclosure"><summary>Add a contact person</summary><form data-contact-form class="crm-form"><label>Name<input name="jmeno" maxlength="80" required></label><label>Role<input name="role" maxlength="80"></label><label>Email<input name="mail" type="email" maxlength="120"></label><label>Phone<input name="tel" type="tel" maxlength="40"></label><button class="neu-btn" type="submit">Save contact</button></form></details></section><section class="crm-panel"><h2>Conversation log</h2><div data-p="kpDenik"></div></section><section class="crm-panel"><h2>Active work</h2><div data-p="kpZakazky"></div></section><section class="crm-panel"><h2>Relationship timeline</h2><div data-p="kpHistorie"></div></section></div><aside class="crm-rail"><section class="crm-panel"><h2>Service agreement</h2><form data-agreement-form class="crm-form"><label>Service level<input name="sla" maxlength="120" data-p="kpSlaInput"></label><label>Relationship rating<select name="hodnoceni" data-p="kpRatingInput"><option value="0">Not rated</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option></select></label><button class="neu-btn" type="submit">Save agreement</button></form><p data-p="kpGdpr"></p><button class="neu-btn" type="button" data-akce="kpGdpr">Update consent</button></section><section class="crm-panel"><h2>Next steps</h2><div data-p="kpFronta"></div></section><section class="crm-panel"><h2>Site audit</h2><div data-p="kpSeo"></div></section><section class="crm-panel"><h2>Conversion audit</h2><div data-p="kpAudit"></div></section><p data-p="crmChyba" role="alert" hidden></p><p data-p="crmStav" role="status"></p></aside></div></div><div class="dock neu-card">
+<div class="phone"><div class="screen s-klientplus"><i class="notch"></i><div class="statusbar"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i></span></div><div class="stage crm-shell"><header class="crm-heading"><div><h1><span data-p="kpJmeno">Client workspace</span></h1><p><span data-p="kpOdkud">The complete relationship.</span></p></div><div class="crm-toolbar"><button class="neu-btn" type="button" data-go="klienti">All clients</button><button class="neu-btn" type="button" data-akce="crmStitky">Edit tags</button></div></header><div class="crm-metrics"><div><span>Paid invoices</span><strong data-p="kpUtratil">0</strong><small>Kč collected</small></div><div><span>Jobs</span><strong data-p="kpZakazek">0</strong></div><div><span>People</span><strong data-p="kpOsob">0</strong></div></div><div class="crm-workspace"><div class="crm-rail"><section class="crm-panel"><h2>Relationship profile</h2><div data-p="kpProfil"></div><div class="crm-toolbar" data-p="kpPrevod" hidden><button class="neu-btn" type="button" data-akce="crmPreved">Convert to client</button><button class="neu-btn" type="button" data-akce="crmZtratit">Mark lost</button></div></section><section class="crm-panel"><h2>Contact persons</h2><div data-p="kpOsoby"></div><details class="crm-disclosure"><summary>Add a contact person</summary><form data-contact-form class="crm-form"><label>Name<input name="jmeno" maxlength="80" required></label><label>Role<input name="role" maxlength="80"></label><label>Email<input name="mail" type="email" maxlength="120"></label><label>Phone<input name="tel" type="tel" maxlength="40"></label><button class="neu-btn" type="submit">Save contact</button></form></details></section><section class="crm-panel"><h2>Conversation log</h2><div data-p="kpDenik"></div></section><section class="crm-panel"><h2>Active work</h2><div data-p="kpZakazky"><div class="prazdno" data-p="klientPracePrazdno" hidden><span class="empty-illustration" data-empty-icon="briefcase" aria-hidden="true"></span><b>No active work</b><span>Jobs for this client appear here when you create one.</span><div class="center mt3"><button type="button" class="q-btn plny akcent" data-go="nova" data-p="klientPracePrazdnoTlacitko">New job</button></div></div></div></section><section class="crm-panel"><h2>Relationship timeline</h2><div data-p="kpHistorie"></div></section></div><aside class="crm-rail"><section class="crm-panel"><h2>Service agreement</h2><form data-agreement-form class="crm-form"><label>Service level<input name="sla" maxlength="120" data-p="kpSlaInput"></label><label>Relationship rating<select name="hodnoceni" data-p="kpRatingInput"><option value="0">Not rated</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option></select></label><button class="neu-btn" type="submit">Save agreement</button></form><p data-p="kpGdpr"></p><button class="neu-btn" type="button" data-akce="kpGdpr">Update consent</button></section><section class="crm-panel"><h2>Next steps</h2><div data-p="kpFronta"></div></section><section class="crm-panel"><h2>Site audit</h2><div data-p="kpSeo"></div></section><section class="crm-panel"><h2>Conversion audit</h2><div data-p="kpAudit"></div></section><p data-p="crmChyba" role="alert" hidden></p><p data-p="crmStav" role="status"></p></aside></div></div><div class="dock neu-card">
       <i class="zar"></i>
       <i class="dock-rule"></i>
       <nav class="slots" aria-label="Primary navigation">

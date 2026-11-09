@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   FormControlLabel,
   MenuItem,
   Switch,
@@ -13,8 +9,11 @@ import {
 import VuiBox from "components/VuiBox";
 import VuiButton from "components/VuiButton";
 import VuiTypography from "components/VuiTypography";
+import AppIcon from "./AppIcon.jsx";
+import Sheet from "./Sheet.jsx";
 import { subscribeDataChanged } from "./data-events.js";
 import "./cash.css";
+import "./components.css";
 
 function data() {
   const D = window.Etalon?.data;
@@ -349,7 +348,7 @@ export default function CashWorkspace({ invoiceDraftRequest, onInvoiceDraftClose
               <VuiTypography component="h2" variant="h5" color="white" fontWeight="bold">Invoices</VuiTypography>
               <p>Resolve overdue items before reviewing the rest.</p>
             </div>
-            <Button data-cash-new-invoice-short onClick={openManualInvoice} sx={{ minHeight: 44, color: "#8dbbff" }}>Issue manual invoice</Button>
+            <Button data-cash-new-invoice-short onClick={openManualInvoice} sx={{ minHeight: 44 }}>Issue manual invoice</Button>
           </div>
           {model.payments.length ? (
             <ol className="cash-record-list">
@@ -371,7 +370,7 @@ export default function CashWorkspace({ invoiceDraftRequest, onInvoiceDraftClose
               setExpense({ amount: "", description: "", category: "Other", date: D.den(D.dnes()), recurring: false });
               setError("");
               setExpenseOpen(true);
-            }} sx={{ minHeight: 44, color: "#8dbbff" }}>Add cost</Button>
+            }} sx={{ minHeight: 44 }}>Add cost</Button>
           </div>
           {model.expenses.length ? (
             <ol className="cash-record-list">
@@ -406,7 +405,7 @@ export default function CashWorkspace({ invoiceDraftRequest, onInvoiceDraftClose
               <li key={job.id} data-cash-ready-job={job.id}>
                 <div><strong>{job.name}</strong><span>{job.client}</span></div>
                 <strong>{formatMoney(job.amount)}</strong>
-                <Button data-cash-invoice-job={job.id} onClick={() => { setError(""); setJobInvoiceId(job.id); }} sx={{ minHeight: 44, color: "#8dbbff" }}>Issue invoice</Button>
+                <Button data-cash-invoice-job={job.id} onClick={() => { setError(""); setJobInvoiceId(job.id); }} sx={{ minHeight: 44 }}>Issue invoice</Button>
               </li>
             ))}
           </ol>
@@ -415,9 +414,12 @@ export default function CashWorkspace({ invoiceDraftRequest, onInvoiceDraftClose
         )}
       </section>
 
-      <Dialog open={invoiceOpen} onClose={closeManualInvoice} fullWidth maxWidth="sm" PaperProps={{ className: "cash-dialog" }}>
-        <DialogTitle>Issue a manual invoice</DialogTitle>
-        <DialogContent className="cash-dialog-fields">
+      {invoiceOpen && (
+        <Sheet
+          otevreny={invoiceOpen}
+          nadpis="Issue a manual invoice"
+          naZavrit={closeManualInvoice}
+        >
           <TextField select label="Client" value={invoice.clientId} onChange={(event) => setInvoice({ ...invoice, clientId: event.target.value })} fullWidth>
             {model.clients.map((client) => <MenuItem key={client.id} value={client.id}>{client.name}</MenuItem>)}
           </TextField>
@@ -425,16 +427,19 @@ export default function CashWorkspace({ invoiceDraftRequest, onInvoiceDraftClose
           <TextField label="What for" value={invoice.description} onChange={(event) => setInvoice({ ...invoice, description: event.target.value })} fullWidth />
           <TextField label="Due date" type="date" value={invoice.due} onChange={(event) => setInvoice({ ...invoice, due: event.target.value })} fullWidth InputLabelProps={{ shrink: true }} />
           {error && <p className="cash-form-error" role="alert">{error}</p>}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={closeManualInvoice} disabled={saving} sx={{ minHeight: 44 }}>Cancel</Button>
-          <Button onClick={submitManualInvoice} disabled={saving || !model.clients.length} variant="contained" sx={{ minHeight: 44 }}>Issue invoice</Button>
-        </DialogActions>
-      </Dialog>
+          <div className="app-sheet-akce">
+            <Button onClick={closeManualInvoice} disabled={saving} sx={{ minHeight: 44 }}>Cancel</Button>
+            <Button onClick={submitManualInvoice} disabled={saving || !model.clients.length} variant="contained" sx={{ minHeight: 44 }}>Issue invoice</Button>
+          </div>
+        </Sheet>
+      )}
 
-      <Dialog open={Boolean(jobInvoiceId)} onClose={closeJobInvoice} fullWidth maxWidth="sm" PaperProps={{ className: "cash-dialog" }}>
-        <DialogTitle>Invoice delivered work</DialogTitle>
-        <DialogContent className="cash-dialog-fields">
+      {Boolean(jobInvoiceId) && (
+        <Sheet
+          otevreny={Boolean(jobInvoiceId)}
+          nadpis="Invoice delivered work"
+          naZavrit={closeJobInvoice}
+        >
           {selectedJob ? (
             <div className="cash-job-invoice" data-cash-job-invoice={selectedJob.id}>
               <strong>{selectedJob.name}</strong>
@@ -445,16 +450,19 @@ export default function CashWorkspace({ invoiceDraftRequest, onInvoiceDraftClose
             <p className="cash-form-error" role="alert">This job has no remaining value ready to invoice.</p>
           )}
           {error && <p className="cash-form-error" role="alert">{error}</p>}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={closeJobInvoice} disabled={saving} sx={{ minHeight: 44 }}>Cancel</Button>
-          <Button onClick={submitJobInvoice} disabled={saving || !selectedJob} variant="contained" sx={{ minHeight: 44 }}>Issue invoice</Button>
-        </DialogActions>
-      </Dialog>
+          <div className="app-sheet-akce">
+            <Button onClick={closeJobInvoice} disabled={saving} sx={{ minHeight: 44 }}>Cancel</Button>
+            <Button onClick={submitJobInvoice} disabled={saving || !selectedJob} variant="contained" sx={{ minHeight: 44 }}>Issue invoice</Button>
+          </div>
+        </Sheet>
+      )}
 
-      <Dialog open={expenseOpen} onClose={() => setExpenseOpen(false)} fullWidth maxWidth="sm" PaperProps={{ className: "cash-dialog" }}>
-        <DialogTitle>Record a cost</DialogTitle>
-        <DialogContent className="cash-dialog-fields">
+      {expenseOpen && (
+        <Sheet
+          otevreny={expenseOpen}
+          nadpis="Record a cost"
+          naZavrit={() => setExpenseOpen(false)}
+        >
           <TextField label="Amount, Kč" inputMode="decimal" value={expense.amount} onChange={(event) => setExpense({ ...expense, amount: event.target.value })} fullWidth />
           <TextField label="What" value={expense.description} onChange={(event) => setExpense({ ...expense, description: event.target.value })} fullWidth />
           <TextField select label="Category" value={expense.category} onChange={(event) => setExpense({ ...expense, category: event.target.value })} fullWidth>
@@ -463,12 +471,12 @@ export default function CashWorkspace({ invoiceDraftRequest, onInvoiceDraftClose
           <TextField label="Date" type="date" value={expense.date} onChange={(event) => setExpense({ ...expense, date: event.target.value })} fullWidth InputLabelProps={{ shrink: true }} />
           <FormControlLabel control={<Switch checked={expense.recurring} onChange={(event) => setExpense({ ...expense, recurring: event.target.checked })} />} label="Repeats monthly" />
           {error && <p className="cash-form-error" role="alert">{error}</p>}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setExpenseOpen(false)} disabled={saving} sx={{ minHeight: 44 }}>Cancel</Button>
-          <Button onClick={submitExpense} disabled={saving} variant="contained" sx={{ minHeight: 44 }}>Save cost</Button>
-        </DialogActions>
-      </Dialog>
+          <div className="app-sheet-akce">
+            <Button onClick={() => setExpenseOpen(false)} disabled={saving} sx={{ minHeight: 44 }}>Cancel</Button>
+            <Button onClick={submitExpense} disabled={saving} variant="contained" sx={{ minHeight: 44 }}>Save cost</Button>
+          </div>
+        </Sheet>
+      )}
     </VuiBox>
   );
 }

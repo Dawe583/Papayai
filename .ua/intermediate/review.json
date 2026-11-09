@@ -1,0 +1,27 @@
+{
+  "issues": [],
+  "warnings": [
+    "orphan nodes: 558",
+    "structure-only graph; semantic review not performed"
+  ],
+  "stats": {
+    "nodes": 2845,
+    "edges": 3809,
+    "layers": 25,
+    "tourSteps": 10,
+    "orphanNodes": 558,
+    "nodeTypes": {
+      "document": 139,
+      "file": 715,
+      "config": 53,
+      "pipeline": 5,
+      "function": 1863,
+      "class": 70
+    },
+    "edgeTypes": {
+      "imports": 331,
+      "contains": 1996,
+      "calls": 1482
+    }
+  }
+}

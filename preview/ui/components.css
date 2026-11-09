@@ -1,8 +1,8 @@
-/* Komponentová knihovna — Apple HIG design system pro Papayai.
+/* Komponentová knihovna - Apple HIG design system pro Papayai.
    Všechny komponenty používají standardní materiály (--mat-*) z
    preview/design-system.css, nikoli sklo v obsahové vrstvě.
    Dotykové cíle mají alespoň 44 body. Barva sama nikdy nenese
-   význam — vedle ní vždy stojí textový popisek nebo tvar.
+   význam - vedle ní vždy stojí textový popisek nebo tvar.
    Komentáře v češtině s diakritikou; zakázané glyphy (U+2010-U+2015,
    U+2212) nejsou použity, pouze ASCII pomlčka. */
 
@@ -30,6 +30,31 @@
 .app-btn:focus-visible {
   outline: 2px solid var(--neu-focus);
   outline-offset: 2px;
+}
+
+/* Najetí a stisk na tlačítku. Pohyb běží přes krytí, nikoli přes barvu,
+   aby se kontrast textu neměnil ve stavu (HIG: barva sama nikdy nenese
+   význam). Doba 150 ms najetí, 80 ms stisk, návrat 250 ms pružinou. */
+@media (hover: hover) and (pointer: fine) {
+  .app-btn:hover:not(:disabled, :active) {
+    transition: box-shadow var(--lg-duration-fast) var(--lg-easing-standard),
+                transform var(--lg-duration-fast) var(--lg-easing-standard);
+    transform: translate3d(0, -1px, 0);
+  }
+}
+.app-btn:active:not(:disabled),
+.app-btn.je-stisk {
+  transition: transform var(--lg-duration-instant) var(--lg-easing-standard);
+  transform: scale(0.97);
+}
+
+.app-btn:hover:not(:disabled) {
+  background: var(--mat-fill-2);
+}
+
+.app-btn--primary:hover:not(:disabled) {
+  background: var(--mat-thick);
+  opacity: 0.92;
 }
 
 .app-btn--primary {
@@ -119,7 +144,7 @@
 }
 
 /* ============================================================
-   SEZNAMY A KARTY (obsahová vrstva — standardní materiály)
+   SEZNAMY A KARTY (obsahová vrstva - standardní materiály)
    ============================================================ */
 
 .app-list {
@@ -141,6 +166,11 @@
   min-width: 0;
   overflow-x: hidden;
   cursor: pointer;
+  min-height: 44px;
+}
+
+.app-list-item:hover {
+  background: var(--mat-fill-2);
 }
 
 .app-list-item:focus-visible {
@@ -293,6 +323,304 @@
 }
 
 /* ============================================================
+   PRÁZDNÉ STAVY (obsahová vrstva - standardní materiály)
+   ============================================================ */
+
+.app-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 16px;
+  max-width: 340px;
+  margin: 0 auto;
+  text-align: center;
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  background: var(--mat-fill-1);
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+}
+
+.app-empty-state > svg,
+.app-empty-state > .empty-illustration {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  margin: 0 0 8px;
+  color: var(--neu-ink-quiet);
+}
+
+.app-empty-state > svg {
+  width: 40px;
+  height: 40px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.app-empty-state > h3,
+.app-empty-state > .app-empty-title {
+  margin: 0;
+  color: var(--neu-ink);
+  font-size: var(--lg-font-size-lg);
+  font-weight: 600;
+  line-height: var(--lg-line-tight);
+  letter-spacing: -0.01em;
+}
+
+.app-empty-state > p,
+.app-empty-state > .app-empty-body {
+  margin: 0;
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+}
+
+.app-empty-state > .app-empty-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.app-empty-state > .app-empty-actions > .app-btn {
+  width: 100%;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* ============================================================
+   IKONA (AppIcon - systémové ikony z preview/ikony.js)
+   ============================================================ */
+
+.app-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  color: var(--neu-ink-2);
+}
+
+.app-icon svg {
+  display: block;
+}
+
+/* ============================================================
+   METRIKA (jedno číslo s textovým popiskem)
+   ============================================================ */
+
+.app-metrika {
+  display: flex;
+  gap: 32px;
+  padding: 16px 0 8px 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.app-metrika-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.app-metrika-item span {
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-xs);
+}
+
+.app-metrika-item strong {
+  color: var(--neu-ink);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 599.98px) {
+  .app-metrika { gap: 16px; flex-direction: column; align-items: flex-start; }
+}
+
+/* ============================================================
+   MEDIA QUERIES
+   ============================================================ */
+
+@media (max-width: 599.98px) {
+  .app-empty-state { padding: 20px 12px; max-width: none; }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .app-empty-state {
+    background: var(--mat-thick) !important;
+    border: 1px solid var(--mat-separator) !important;
+    box-shadow: none !important;
+  }
+}
+
+/* ============================================================
+   STAVOVÝ INDIKÁTOR (badge)
+   Malý stavový štítek vedle textu nebo čísla. Barva sama nikdy
+   nenese význam - význam nese vždy textový popisek vedle něj,
+   barva jen zvýrazňuje. Výchozí varianta je neutrální (ink-2),
+   barevné varianty nesou slovesný význam vedle textu.
+   ============================================================ */
+
+.app-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-plny);
+  background: var(--mat-fill-2);
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Barevné varianty nesou vždy i textový popis, barva jen doplňuje. */
+.app-badge--success { background: var(--lg-success-fill); color: var(--lg-success); border-color: var(--lg-success); }
+.app-badge--warning { background: var(--lg-warning-fill); color: var(--lg-warning); border-color: var(--lg-warning); }
+.app-badge--error   { background: var(--lg-error-fill); color: var(--lg-error); border-color: var(--lg-error); }
+
+.app-badge:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   ODDĚLOVAČ (divider)
+   Ténká linka mezi sekcemi. Nemá vlastní barvu - bere hranu
+   ze standardního materiálu, aby den i noc seděly.
+   ============================================================ */
+
+.app-divider {
+  height: 0;
+  border: none;
+  border-top: 1px solid var(--mat-separator);
+  margin: var(--lg-space-lg) 0;
+}
+
+/* ============================================================
+   KOSTRA (skeleton)
+   Loading stav pro obsah. Mění se jen krytí, nikdy barva -
+   na estándarním materiálu není bílá k dispozici, proto
+   používáme měřenou výplň mat-fill-2. Pohyb jeLineární sheen,
+   který připomíná rozsvícení obrazovky, ne blikání.
+   ============================================================ */
+
+.app-skeleton {
+  display: block;
+  min-height: 16px;
+  border-radius: var(--neu-radius-s);
+  border: 1px solid var(--mat-separator);
+  background-color: var(--mat-regular);
+  background-image: linear-gradient(100deg, transparent 30%, var(--mat-fill-2) 50%, transparent 70%);
+  background-size: 200% 100%;
+  color: transparent;
+  pointer-events: none;
+  animation: app-skeleton-sheen var(--lg-duration-slow) var(--lg-easing-standard) infinite;
+}
+
+@keyframes app-skeleton-sheen {
+  from { background-position: 100% 0; }
+  to   { background-position: -100% 0; }
+}
+
+/* ============================================================
+   PRÁZDNÝ STAV (empty-state)
+   Sjednocený prázdný stav: ikona + nadpis + popis + primární
+   akční tlačítko. Používá se všude, kde seznam nebo obsah
+   nemá řádky. Prázdno je stav, ne chyba - proto bez varovných
+   barev, s tuší a akcentem jen na tlačítku.
+   ============================================================ */
+
+.app-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lg-space-md);
+  padding: var(--lg-space-3xl) var(--lg-space-xl);
+  text-align: center;
+  background: var(--mat-regular);
+  border: 1px dashed var(--mat-separator);
+  border-radius: var(--neu-radius-l);
+}
+
+.app-empty-state .app-empty-icon {
+  display: block;
+  width: 48px;
+  height: 48px;
+  color: var(--neu-ink-3);
+}
+
+.app-empty-state .app-empty-title {
+  color: var(--neu-ink);
+  font-size: var(--lg-font-size-lg);
+  font-weight: 600;
+  line-height: var(--lg-line-tight);
+  margin: 0;
+}
+
+.app-empty-state .app-empty-desc {
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  margin: 0;
+  max-width: 320px;
+}
+
+.app-empty-state .app-empty-action {
+  margin-top: var(--lg-space-lg);
+}
+
+/* ============================================================
+   POPISEK PŘI NAJETÍ (tooltip)
+   Krátký popisek pro ovládací prvek bez viditelného popisku.
+   Vykresluje se nad obsahem (z-index 60), barva je tuš na
+   plné ploše, aby kontrast byl alespoň 4,5:1.
+   ============================================================ */
+
+.app-tooltip {
+  position: absolute;
+  z-index: var(--lg-z-tooltip, 60);
+  min-height: 28px;
+  padding: 6px 10px;
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-thick);
+  color: var(--neu-ink);
+  font-size: var(--lg-font-size-xs);
+  line-height: var(--lg-line-base);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--lg-duration-fast) var(--lg-easing-standard),
+              transform var(--lg-duration-fast) var(--lg-easing-standard);
+  transform: translate3d(0, 4px, 0);
+}
+
+.app-tooltip--visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ============================================================
    MEDIA QUERIES
    ============================================================ */
 
@@ -303,10 +631,85 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-list-item, .app-card, .app-btn, .app-chip {
+  .app-list-item, .app-card, .app-btn, .app-chip,
+  .app-badge, .app-skeleton, .app-empty-state, .app-tooltip {
     transition: none !important;
     animation: none !important;
   }
+  .app-btn:hover:not(:disabled, :active) { transform: none !important; }
+  .app-btn:active:not(:disabled), .app-btn.je-stisk { transform: none !important; }
+  .app-tooltip--visible { opacity: 0 !important; transform: none !important; }
+}
+
+/* ============================================================
+   SHEET - dialog v plachtě (apple-hig kompatibilní)
+   ============================================================ */
+
+.app-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.app-sheet {
+  background: var(--mat-thick);
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-l);
+  max-width: 480px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: auto;
+  padding: 24px 32px;
+  box-shadow: var(--lg-shadow-lg);
+}
+
+.app-sheet-nadpis {
+  color: var(--neu-ink);
+  font-size: var(--lg-font-size-xl);
+  font-weight: 600;
+  margin: 0 0 16px 0;
+}
+
+.app-sheet-text {
+  color: var(--neu-ink);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  margin: 0 0 24px 0;
+}
+
+.app-sheet-akce {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.app-sheet-zavrit {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  color: var(--neu-ink-2);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.app-sheet-zavrit:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+}
+
+.app-sheet-zavrit:hover {
+  color: var(--neu-ink);
 }
 
 @media ((prefers-reduced-transparency: reduce), (prefers-contrast: more)) {

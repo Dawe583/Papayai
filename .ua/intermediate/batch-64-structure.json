@@ -1,0 +1,956 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 25,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 25,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 25,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/billing/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 80,
+      "nonEmptyLines": 68,
+      "functions": [
+        {
+          "name": "Billing",
+          "startLine": 39,
+          "endLine": 78,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/components/OrderOverview/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 93,
+      "nonEmptyLines": 80,
+      "functions": [
+        {
+          "name": "OrdersOverview",
+          "startLine": 41,
+          "endLine": 91,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/components/Projects/data/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 246,
+      "nonEmptyLines": 239,
+      "functions": [
+        {
+          "name": "data",
+          "startLine": 22,
+          "endLine": 246,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "data",
+          "line": 22,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "avatars",
+          "callee": "members.map",
+          "lineNumber": 24
+        },
+        {
+          "caller": "data",
+          "callee": "avatars",
+          "lineNumber": 68
+        },
+        {
+          "caller": "data",
+          "callee": "avatars",
+          "lineNumber": 101
+        },
+        {
+          "caller": "data",
+          "callee": "avatars",
+          "lineNumber": 132
+        },
+        {
+          "caller": "data",
+          "callee": "avatars",
+          "lineNumber": 163
+        },
+        {
+          "caller": "data",
+          "callee": "avatars",
+          "lineNumber": 196
+        },
+        {
+          "caller": "data",
+          "callee": "avatars",
+          "lineNumber": 224
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/components/Projects/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 111,
+      "nonEmptyLines": 95,
+      "functions": [
+        {
+          "name": "Projects",
+          "startLine": 38,
+          "endLine": 109,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Projects",
+          "callee": "data",
+          "lineNumber": 39
+        },
+        {
+          "caller": "Projects",
+          "callee": "useState",
+          "lineNumber": 40
+        },
+        {
+          "caller": "openMenu",
+          "callee": "setMenu",
+          "lineNumber": 42
+        },
+        {
+          "caller": "closeMenu",
+          "callee": "setMenu",
+          "lineNumber": 43
+        },
+        {
+          "caller": "Projects",
+          "callee": "Boolean",
+          "lineNumber": 57
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/components/ReferralTracking/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 162,
+      "nonEmptyLines": 159,
+      "functions": [
+        {
+          "name": "ReferralTracking",
+          "startLine": 10,
+          "endLine": 160,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ReferralTracking",
+          "callee": "linearGradient",
+          "lineNumber": 18
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.up",
+          "lineNumber": 42
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.up",
+          "lineNumber": 48
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.only",
+          "lineNumber": 61
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.only",
+          "lineNumber": 64
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "linearGradient",
+          "lineNumber": 75
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.up",
+          "lineNumber": 77
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.up",
+          "lineNumber": 80
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "linearGradient",
+          "lineNumber": 98
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.up",
+          "lineNumber": 100
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.up",
+          "lineNumber": 103
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.only",
+          "lineNumber": 144
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/components/SatisfactionRate/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 93,
+      "nonEmptyLines": 89,
+      "functions": [
+        {
+          "name": "SatisfactionRate",
+          "startLine": 11,
+          "endLine": 91,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "SatisfactionRate",
+          "callee": "linearGradient",
+          "lineNumber": 64
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/components/WelcomeMark/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 62,
+      "nonEmptyLines": 56,
+      "functions": [
+        {
+          "name": "WelcomeMark",
+          "startLine": 9,
+          "endLine": 60,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/data/barChartData.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 24,
+      "nonEmptyLines": 17,
+      "exports": [
+        {
+          "name": "barChartDataDashboard",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/data/lineChartData.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 28,
+      "nonEmptyLines": 21,
+      "exports": [
+        {
+          "name": "lineChartDataDashboard",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/data/lineChartOptions.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 93,
+      "nonEmptyLines": 86,
+      "exports": [
+        {
+          "name": "lineChartOptionsDashboard",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 293,
+      "nonEmptyLines": 277,
+      "functions": [
+        {
+          "name": "Dashboard",
+          "startLine": 63,
+          "endLine": 291,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Dashboard",
+          "callee": "linearGradient",
+          "lineNumber": 152
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/components/Header/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 157,
+      "nonEmptyLines": 142,
+      "functions": [
+        {
+          "name": "Header",
+          "startLine": 41,
+          "endLine": 155,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Header",
+          "callee": "useState",
+          "lineNumber": 42
+        },
+        {
+          "caller": "Header",
+          "callee": "useState",
+          "lineNumber": 43
+        },
+        {
+          "caller": "Header",
+          "callee": "useEffect",
+          "lineNumber": 45
+        },
+        {
+          "caller": "handleTabsOrientation",
+          "callee": "setTabsOrientation",
+          "lineNumber": 49
+        },
+        {
+          "caller": "handleTabsOrientation",
+          "callee": "setTabsOrientation",
+          "lineNumber": 50
+        },
+        {
+          "caller": "Header",
+          "callee": "window.addEventListener",
+          "lineNumber": 56
+        },
+        {
+          "caller": "Header",
+          "callee": "handleTabsOrientation",
+          "lineNumber": 59
+        },
+        {
+          "caller": "Header",
+          "callee": "window.removeEventListener",
+          "lineNumber": 62
+        },
+        {
+          "caller": "handleSetTabValue",
+          "callee": "setTabValue",
+          "lineNumber": 65
+        },
+        {
+          "caller": "Header",
+          "callee": "breakpoints.up",
+          "lineNumber": 81
+        },
+        {
+          "caller": "Header",
+          "callee": "breakpoints.up",
+          "lineNumber": 84
+        },
+        {
+          "caller": "Header",
+          "callee": "breakpoints.up",
+          "lineNumber": 87
+        },
+        {
+          "caller": "Header",
+          "callee": "breakpoints.only",
+          "lineNumber": 101
+        },
+        {
+          "caller": "Header",
+          "callee": "breakpoints.only",
+          "lineNumber": 123
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/components/PlatformSettings/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 156,
+      "nonEmptyLines": 144,
+      "functions": [
+        {
+          "name": "PlatformSettings",
+          "startLine": 29,
+          "endLine": 154,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "PlatformSettings",
+          "callee": "useState",
+          "lineNumber": 30
+        },
+        {
+          "caller": "PlatformSettings",
+          "callee": "useState",
+          "lineNumber": 31
+        },
+        {
+          "caller": "PlatformSettings",
+          "callee": "useState",
+          "lineNumber": 32
+        },
+        {
+          "caller": "PlatformSettings",
+          "callee": "useState",
+          "lineNumber": 33
+        },
+        {
+          "caller": "PlatformSettings",
+          "callee": "useState",
+          "lineNumber": 34
+        },
+        {
+          "caller": "PlatformSettings",
+          "callee": "useState",
+          "lineNumber": 35
+        },
+        {
+          "caller": "PlatformSettings",
+          "callee": "useState",
+          "lineNumber": 36
+        },
+        {
+          "caller": "PlatformSettings",
+          "callee": "setFollowsMe",
+          "lineNumber": 57
+        },
+        {
+          "caller": "PlatformSettings",
+          "callee": "setAnswersPost",
+          "lineNumber": 70
+        },
+        {
+          "caller": "PlatformSettings",
+          "callee": "setMentionsMe",
+          "lineNumber": 85
+        },
+        {
+          "caller": "PlatformSettings",
+          "callee": "setNewLaunches",
+          "lineNumber": 104
+        },
+        {
+          "caller": "PlatformSettings",
+          "callee": "setProductUpdate",
+          "lineNumber": 118
+        },
+        {
+          "caller": "PlatformSettings",
+          "callee": "setNewsletter",
+          "lineNumber": 132
+        },
+        {
+          "caller": "PlatformSettings",
+          "callee": "setMails",
+          "lineNumber": 143
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/data/lineChartData1.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 24,
+      "nonEmptyLines": 17,
+      "exports": [
+        {
+          "name": "lineChartDataProfile1",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/data/lineChartData2.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 24,
+      "nonEmptyLines": 17,
+      "exports": [
+        {
+          "name": "lineChartDataProfile2",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/data/lineChartOptions1.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 98,
+      "nonEmptyLines": 91,
+      "exports": [
+        {
+          "name": "lineChartOptionsProfile1",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/data/lineChartOptions2.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 98,
+      "nonEmptyLines": 91,
+      "exports": [
+        {
+          "name": "lineChartOptionsProfile2",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/components/OrderOverview/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 92,
+      "nonEmptyLines": 79,
+      "functions": [
+        {
+          "name": "OrdersOverview",
+          "startLine": 41,
+          "endLine": 90,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/components/Projects/data/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 250,
+      "nonEmptyLines": 243,
+      "functions": [
+        {
+          "name": "data",
+          "startLine": 26,
+          "endLine": 250,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "data",
+          "line": 26,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "avatars",
+          "callee": "members.map",
+          "lineNumber": 28
+        },
+        {
+          "caller": "data",
+          "callee": "avatars",
+          "lineNumber": 72
+        },
+        {
+          "caller": "data",
+          "callee": "avatars",
+          "lineNumber": 105
+        },
+        {
+          "caller": "data",
+          "callee": "avatars",
+          "lineNumber": 136
+        },
+        {
+          "caller": "data",
+          "callee": "avatars",
+          "lineNumber": 167
+        },
+        {
+          "caller": "data",
+          "callee": "avatars",
+          "lineNumber": 200
+        },
+        {
+          "caller": "data",
+          "callee": "avatars",
+          "lineNumber": 228
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/components/Projects/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 107,
+      "nonEmptyLines": 91,
+      "functions": [
+        {
+          "name": "Projects",
+          "startLine": 38,
+          "endLine": 105,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "Projects",
+          "callee": "data",
+          "lineNumber": 39
+        },
+        {
+          "caller": "Projects",
+          "callee": "useState",
+          "lineNumber": 40
+        },
+        {
+          "caller": "openMenu",
+          "callee": "setMenu",
+          "lineNumber": 42
+        },
+        {
+          "caller": "closeMenu",
+          "callee": "setMenu",
+          "lineNumber": 43
+        },
+        {
+          "caller": "Projects",
+          "callee": "Boolean",
+          "lineNumber": 57
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/components/ReferralTracking/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 150,
+      "nonEmptyLines": 147,
+      "functions": [
+        {
+          "name": "ReferralTracking",
+          "startLine": 10,
+          "endLine": 148,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.up",
+          "lineNumber": 38
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.up",
+          "lineNumber": 44
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.only",
+          "lineNumber": 57
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.only",
+          "lineNumber": 60
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "linearGradient",
+          "lineNumber": 71
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.up",
+          "lineNumber": 73
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.up",
+          "lineNumber": 76
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "linearGradient",
+          "lineNumber": 95
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.up",
+          "lineNumber": 97
+        },
+        {
+          "caller": "ReferralTracking",
+          "callee": "breakpoints.up",
+          "lineNumber": 100
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/components/SatisfactionRate/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 93,
+      "nonEmptyLines": 89,
+      "functions": [
+        {
+          "name": "SatisfactionRate",
+          "startLine": 11,
+          "endLine": 91,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "SatisfactionRate",
+          "callee": "linearGradient",
+          "lineNumber": 64
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/components/WelcomeMark/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 54,
+      "nonEmptyLines": 49,
+      "functions": [
+        {
+          "name": "WelcomeMark",
+          "startLine": 7,
+          "endLine": 52,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/data/barChartData.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 24,
+      "nonEmptyLines": 17,
+      "exports": [
+        {
+          "name": "barChartDataDashboard",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/data/barChartOptions.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 94,
+      "nonEmptyLines": 87,
+      "exports": [
+        {
+          "name": "barChartOptionsDashboard",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

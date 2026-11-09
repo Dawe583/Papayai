@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle,
-  MenuItem, Select, TextField } from "@mui/material";
+import { Button, MenuItem, Select, TextField } from "@mui/material";
 import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
+import AppIcon from "./AppIcon.jsx";
+import Sheet from "./Sheet.jsx";
 import { subscribeDataChanged } from "./data-events.js";
 import "./proposals.css";
 import "./components.css";
@@ -258,9 +259,12 @@ export default function ProposalsWorkspace() {
         </Button>
       </footer>
 
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} aria-labelledby="proposals-dialog-title">
-        <DialogTitle id="proposals-dialog-title">Log a proposal</DialogTitle>
-        <DialogContent>
+      {dialogOpen && (
+        <Sheet
+          otevreny={dialogOpen}
+          nadpis="Log a proposal"
+          naZavrit={() => setDialogOpen(false)}
+        >
           <TextField autoFocus label="Client" select fullWidth margin="dense"
             value={novyKlient} onChange={(e) => setNovyKlient(e.target.value)}>
             {(data().db.klienti || []).map((k) => (
@@ -274,12 +278,12 @@ export default function ProposalsWorkspace() {
             <MenuItem value="agent">Agent deployment including training</MenuItem>
             <MenuItem value="audit">Technical audit with written report</MenuItem>
           </Select>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-          <Button variant="contained" color="info" disabled={!novyKlient || !novyCena} onClick={ulozNabidku}>Create draft</Button>
-        </DialogActions>
-      </Dialog>
+          <div className="app-sheet-akce">
+            <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button variant="contained" color="info" disabled={!novyKlient || !novyCena} onClick={ulozNabidku}>Create draft</Button>
+          </div>
+        </Sheet>
+      )}
     </VuiBox>
   );
 }

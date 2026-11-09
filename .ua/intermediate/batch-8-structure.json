@@ -1,0 +1,2268 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 12,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 12,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 12,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "preview/esc.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 62,
+      "nonEmptyLines": 53,
+      "callGraph": [
+        {
+          "caller": "esc",
+          "callee": "String(s === null || s === undefined ? '' : s)\n      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')\n      .replace(/\"/g, '&quot;').replace",
+          "lineNumber": 53
+        },
+        {
+          "caller": "esc",
+          "callee": "String(s === null || s === undefined ? '' : s)\n      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')\n      .replace",
+          "lineNumber": 53
+        },
+        {
+          "caller": "esc",
+          "callee": "String(s === null || s === undefined ? '' : s)\n      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace",
+          "lineNumber": 53
+        },
+        {
+          "caller": "esc",
+          "callee": "String(s === null || s === undefined ? '' : s)\n      .replace(/&/g, '&amp;').replace",
+          "lineNumber": 53
+        },
+        {
+          "caller": "esc",
+          "callee": "String(s === null || s === undefined ? '' : s)\n      .replace",
+          "lineNumber": 53
+        },
+        {
+          "caller": "esc",
+          "callee": "String",
+          "lineNumber": 53
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "preview/gh-session-nasucho.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 202,
+      "nonEmptyLines": 198,
+      "functions": [
+        {
+          "name": "response",
+          "startLine": 9,
+          "endLine": 9,
+          "params": [
+            "data"
+          ]
+        },
+        {
+          "name": "session",
+          "startLine": 10,
+          "endLine": 11,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "environment",
+          "startLine": 12,
+          "endLine": 51,
+          "params": [
+            "vault"
+          ]
+        },
+        {
+          "name": "ghCalls",
+          "startLine": 52,
+          "endLine": 52,
+          "params": []
+        },
+        {
+          "name": "cancelled",
+          "startLine": 53,
+          "endLine": 53,
+          "params": []
+        },
+        {
+          "name": "ui",
+          "startLine": 128,
+          "endLine": 148,
+          "params": [
+            "e"
+          ]
+        },
+        {
+          "name": "flush",
+          "startLine": 149,
+          "endLine": 149,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "response",
+          "callee": "JSON.stringify",
+          "lineNumber": 9
+        },
+        {
+          "caller": "environment",
+          "callee": "storage.set",
+          "lineNumber": 14
+        },
+        {
+          "caller": "environment",
+          "callee": "JSON.stringify",
+          "lineNumber": 14
+        },
+        {
+          "caller": "addEventListener",
+          "callee": "listeners.has",
+          "lineNumber": 17
+        },
+        {
+          "caller": "addEventListener",
+          "callee": "listeners.set",
+          "lineNumber": 17
+        },
+        {
+          "caller": "addEventListener",
+          "callee": "listeners.get(name).push",
+          "lineNumber": 17
+        },
+        {
+          "caller": "addEventListener",
+          "callee": "listeners.get",
+          "lineNumber": 17
+        },
+        {
+          "caller": "environment",
+          "callee": "storage.get",
+          "lineNumber": 18
+        },
+        {
+          "caller": "environment",
+          "callee": "storage.set",
+          "lineNumber": 19
+        },
+        {
+          "caller": "environment",
+          "callee": "storage.delete",
+          "lineNumber": 19
+        },
+        {
+          "caller": "environment",
+          "callee": "logs.push",
+          "lineNumber": 20
+        },
+        {
+          "caller": "environment",
+          "callee": "logs.push",
+          "lineNumber": 20
+        },
+        {
+          "caller": "fetch",
+          "callee": "calls.push",
+          "lineNumber": 24
+        },
+        {
+          "caller": "fetch",
+          "callee": "pending.push",
+          "lineNumber": 26
+        },
+        {
+          "caller": "fetch",
+          "callee": "response",
+          "lineNumber": 27
+        },
+        {
+          "caller": "fetch",
+          "callee": "response",
+          "lineNumber": 28
+        },
+        {
+          "caller": "fetch",
+          "callee": "response",
+          "lineNumber": 29
+        },
+        {
+          "caller": "fetch",
+          "callee": "url.pathname.endsWith",
+          "lineNumber": 32
+        },
+        {
+          "caller": "fetch",
+          "callee": "JSON.parse",
+          "lineNumber": 33
+        },
+        {
+          "caller": "fetch",
+          "callee": "response",
+          "lineNumber": 34
+        },
+        {
+          "caller": "fetch",
+          "callee": "session",
+          "lineNumber": 34
+        },
+        {
+          "caller": "fetch",
+          "callee": "body.email.split",
+          "lineNumber": 34
+        },
+        {
+          "caller": "fetch",
+          "callee": "body.refresh_token.slice",
+          "lineNumber": 34
+        },
+        {
+          "caller": "fetch",
+          "callee": "response",
+          "lineNumber": 36
+        },
+        {
+          "caller": "environment",
+          "callee": "vm.createContext",
+          "lineNumber": 39
+        },
+        {
+          "caller": "environment",
+          "callee": "vm.runInContext",
+          "lineNumber": 42
+        },
+        {
+          "caller": "environment",
+          "callee": "fs.readFileSync",
+          "lineNumber": 42
+        },
+        {
+          "caller": "environment",
+          "callee": "path.join",
+          "lineNumber": 42
+        },
+        {
+          "caller": "environment",
+          "callee": "E.gh.pripojRelaci",
+          "lineNumber": 45
+        },
+        {
+          "caller": "emit",
+          "callee": "(listeners.get('storage') || []).forEach",
+          "lineNumber": 48
+        },
+        {
+          "caller": "emit",
+          "callee": "listeners.get",
+          "lineNumber": 48
+        },
+        {
+          "caller": "emit",
+          "callee": "fn",
+          "lineNumber": 48
+        },
+        {
+          "caller": "sign",
+          "callee": "E.ucet.prihlas",
+          "lineNumber": 49
+        },
+        {
+          "caller": "ghCalls",
+          "callee": "e.calls.filter",
+          "lineNumber": 52
+        },
+        {
+          "caller": "json",
+          "callee": "resolve",
+          "lineNumber": 117
+        },
+        {
+          "caller": "node",
+          "callee": "nodes.has",
+          "lineNumber": 131
+        },
+        {
+          "caller": "node",
+          "callee": "Object.defineProperty",
+          "lineNumber": 136
+        },
+        {
+          "caller": "set",
+          "callee": "mutations.push",
+          "lineNumber": 136
+        },
+        {
+          "caller": "node",
+          "callee": "nodes.set",
+          "lineNumber": 138
+        },
+        {
+          "caller": "node",
+          "callee": "nodes.get",
+          "lineNumber": 140
+        },
+        {
+          "caller": "ui",
+          "callee": "node",
+          "lineNumber": 143
+        },
+        {
+          "caller": "ui",
+          "callee": "notices.push",
+          "lineNumber": 144
+        },
+        {
+          "caller": "ui",
+          "callee": "vm.runInContext",
+          "lineNumber": 145
+        },
+        {
+          "caller": "ui",
+          "callee": "fs.readFileSync",
+          "lineNumber": 145
+        },
+        {
+          "caller": "ui",
+          "callee": "path.join",
+          "lineNumber": 145
+        },
+        {
+          "caller": "ui",
+          "callee": "e.ctx.window.Etalon.obrazovky.pripojeni.sestav",
+          "lineNumber": 146
+        },
+        {
+          "caller": "click",
+          "callee": "handlers.click",
+          "lineNumber": 147
+        },
+        {
+          "caller": "flush",
+          "callee": "setImmediate",
+          "lineNumber": 149
+        },
+        {
+          "caller": "pripojRelaci",
+          "callee": "order.push",
+          "lineNumber": 196
+        },
+        {
+          "caller": "priRelaci",
+          "callee": "order.push",
+          "lineNumber": 197
+        },
+        {
+          "caller": "priRelaci",
+          "callee": "observers.push",
+          "lineNumber": 197
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 7,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "preview/grafy-test.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 892,
+      "nonEmptyLines": 878,
+      "functions": [
+        {
+          "name": "linearSrgb",
+          "startLine": 18,
+          "endLine": 21,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "srgbChannel",
+          "startLine": 22,
+          "endLine": 25,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "contrastRatio",
+          "startLine": 26,
+          "endLine": 33,
+          "params": [
+            "foreground",
+            "background"
+          ]
+        },
+        {
+          "name": "simulateCvd",
+          "startLine": 34,
+          "endLine": 37,
+          "params": [
+            "rgb",
+            "matrix"
+          ]
+        },
+        {
+          "name": "modul",
+          "startLine": 48,
+          "endLine": 48,
+          "params": []
+        },
+        {
+          "name": "tvorba",
+          "startLine": 49,
+          "endLine": 57,
+          "params": [
+            "kod",
+            "jmeno"
+          ]
+        },
+        {
+          "name": "volby",
+          "startLine": 58,
+          "endLine": 61,
+          "params": [
+            "kod",
+            "jmena",
+            "kontext"
+          ]
+        },
+        {
+          "name": "konstanta",
+          "startLine": 62,
+          "endLine": 66,
+          "params": [
+            "kod",
+            "jmeno"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "linearSrgb",
+          "callee": "Math.pow",
+          "lineNumber": 20
+        },
+        {
+          "caller": "srgbChannel",
+          "callee": "Math.max",
+          "lineNumber": 23
+        },
+        {
+          "caller": "srgbChannel",
+          "callee": "Math.min",
+          "lineNumber": 23
+        },
+        {
+          "caller": "srgbChannel",
+          "callee": "Math.pow",
+          "lineNumber": 24
+        },
+        {
+          "caller": "luminance",
+          "callee": "rgb.map",
+          "lineNumber": 28
+        },
+        {
+          "caller": "contrastRatio",
+          "callee": "[luminance(foreground), luminance(background)].sort",
+          "lineNumber": 31
+        },
+        {
+          "caller": "contrastRatio",
+          "callee": "luminance",
+          "lineNumber": 31
+        },
+        {
+          "caller": "contrastRatio",
+          "callee": "luminance",
+          "lineNumber": 31
+        },
+        {
+          "caller": "simulateCvd",
+          "callee": "rgb.map",
+          "lineNumber": 35
+        },
+        {
+          "caller": "simulateCvd",
+          "callee": "matrix.map",
+          "lineNumber": 36
+        },
+        {
+          "caller": "simulateCvd",
+          "callee": "srgbChannel",
+          "lineNumber": 36
+        },
+        {
+          "caller": "simulateCvd",
+          "callee": "row.reduce",
+          "lineNumber": 36
+        },
+        {
+          "caller": "modul",
+          "callee": "fs.readFileSync",
+          "lineNumber": 48
+        },
+        {
+          "caller": "modul",
+          "callee": "path.join",
+          "lineNumber": 48
+        },
+        {
+          "caller": "tvorba",
+          "callee": "kod.search",
+          "lineNumber": 50
+        },
+        {
+          "caller": "tvorba",
+          "callee": "assert.ok",
+          "lineNumber": 51
+        },
+        {
+          "caller": "tvorba",
+          "callee": "kod.indexOf",
+          "lineNumber": 52
+        },
+        {
+          "caller": "tvorba",
+          "callee": "kod.indexOf",
+          "lineNumber": 52
+        },
+        {
+          "caller": "tvorba",
+          "callee": "kod.slice",
+          "lineNumber": 53
+        },
+        {
+          "caller": "volby",
+          "callee": "vm.runInNewContext",
+          "lineNumber": 59
+        },
+        {
+          "caller": "volby",
+          "callee": "jmena.map(j => tvorba(kod, j)).join",
+          "lineNumber": 59
+        },
+        {
+          "caller": "volby",
+          "callee": "jmena.map",
+          "lineNumber": 59
+        },
+        {
+          "caller": "volby",
+          "callee": "tvorba",
+          "lineNumber": 59
+        },
+        {
+          "caller": "volby",
+          "callee": "jmena.join",
+          "lineNumber": 60
+        },
+        {
+          "caller": "konstanta",
+          "callee": "kod.indexOf",
+          "lineNumber": 63
+        },
+        {
+          "caller": "konstanta",
+          "callee": "assert.ok",
+          "lineNumber": 64
+        },
+        {
+          "caller": "konstanta",
+          "callee": "vm.runInNewContext",
+          "lineNumber": 65
+        },
+        {
+          "caller": "konstanta",
+          "callee": "kod.slice",
+          "lineNumber": 65
+        },
+        {
+          "caller": "konstanta",
+          "callee": "kod.indexOf",
+          "lineNumber": 65
+        },
+        {
+          "caller": "colorBytes",
+          "callee": "colorContext.clearRect",
+          "lineNumber": 201
+        },
+        {
+          "caller": "colorBytes",
+          "callee": "colorContext.fillRect",
+          "lineNumber": 204
+        },
+        {
+          "caller": "colorBytes",
+          "callee": "Array.from",
+          "lineNumber": 206
+        },
+        {
+          "caller": "colorBytes",
+          "callee": "colorContext.getImageData",
+          "lineNumber": 206
+        },
+        {
+          "caller": "backgroundAt",
+          "callee": "Math.floor",
+          "lineNumber": 276
+        },
+        {
+          "caller": "backgroundAt",
+          "callee": "Math.floor",
+          "lineNumber": 277
+        },
+        {
+          "caller": "backgroundAt",
+          "callee": "Array.from(capture.getImageData(x, y, 1, 1).data).slice",
+          "lineNumber": 281
+        },
+        {
+          "caller": "backgroundAt",
+          "callee": "Array.from",
+          "lineNumber": 281
+        },
+        {
+          "caller": "backgroundAt",
+          "callee": "capture.getImageData",
+          "lineNumber": 281
+        },
+        {
+          "caller": "composite",
+          "callee": "context.clearRect",
+          "lineNumber": 287
+        },
+        {
+          "caller": "composite",
+          "callee": "background.join",
+          "lineNumber": 290
+        },
+        {
+          "caller": "composite",
+          "callee": "context.fillRect",
+          "lineNumber": 291
+        },
+        {
+          "caller": "composite",
+          "callee": "context.fillRect",
+          "lineNumber": 295
+        },
+        {
+          "caller": "composite",
+          "callee": "Array.from(context.getImageData(0, 0, 1, 1).data).slice",
+          "lineNumber": 297
+        },
+        {
+          "caller": "composite",
+          "callee": "Array.from",
+          "lineNumber": 297
+        },
+        {
+          "caller": "composite",
+          "callee": "context.getImageData",
+          "lineNumber": 297
+        },
+        {
+          "caller": "colorKey",
+          "callee": "rgb.map(Math.round).join",
+          "lineNumber": 333
+        },
+        {
+          "caller": "colorKey",
+          "callee": "rgb.map",
+          "lineNumber": 333
+        },
+        {
+          "caller": "q",
+          "callee": "document.getElementById",
+          "lineNumber": 375
+        },
+        {
+          "caller": "tabulkaRuku",
+          "callee": "page.locator(host + ' + .graf-tabulka').evaluate",
+          "lineNumber": 795
+        },
+        {
+          "caller": "tabulkaRuku",
+          "callee": "page.locator",
+          "lineNumber": 795
+        },
+        {
+          "caller": "tabulkaRuku",
+          "callee": "details.querySelector('summary')?.textContent.trim",
+          "lineNumber": 796
+        },
+        {
+          "caller": "tabulkaRuku",
+          "callee": "details.querySelector",
+          "lineNumber": 796
+        },
+        {
+          "caller": "tabulkaRuku",
+          "callee": "details.querySelector('caption')?.textContent.trim",
+          "lineNumber": 797
+        },
+        {
+          "caller": "tabulkaRuku",
+          "callee": "details.querySelector",
+          "lineNumber": 797
+        },
+        {
+          "caller": "tabulkaRuku",
+          "callee": "Array.from",
+          "lineNumber": 798
+        },
+        {
+          "caller": "tabulkaRuku",
+          "callee": "details.querySelectorAll",
+          "lineNumber": 798
+        },
+        {
+          "caller": "tabulkaRuku",
+          "callee": "Array.from",
+          "lineNumber": 798
+        },
+        {
+          "caller": "tabulkaRuku",
+          "callee": "cell.textContent.trim",
+          "lineNumber": 798
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 8,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "preview/public-seo-browser-test.cjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 92,
+      "nonEmptyLines": 92,
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "preview/seo-public-view.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 73,
+      "nonEmptyLines": 73,
+      "callGraph": [
+        {
+          "caller": "render",
+          "callee": "model.sanitize",
+          "lineNumber": 10
+        },
+        {
+          "caller": "render",
+          "callee": "Math.floor",
+          "lineNumber": 18
+        },
+        {
+          "caller": "render",
+          "callee": "Date.now",
+          "lineNumber": 18
+        },
+        {
+          "caller": "render",
+          "callee": "Date.parse",
+          "lineNumber": 18
+        },
+        {
+          "caller": "render",
+          "callee": "esc",
+          "lineNumber": 27
+        },
+        {
+          "caller": "render",
+          "callee": "esc",
+          "lineNumber": 27
+        },
+        {
+          "caller": "render",
+          "callee": "value.categories.map(function (category) {\n      return '<div class=\"public-seo-category\" data-public-category=\"' + category.id + '\"><div><span>' + LABELS[category.id] +\n        (category.proxy ? ' <span class=\"public-seo-proxy\">Proxy</span>' : '') + '</span><b>' + category.score + '/100</b></div>' +\n        '<meter min=\"0\" max=\"100\" value=\"' + category.score + '\" aria-label=\"' + LABELS[category.id] + ': ' + category.score + ' out of 100\">' + category.score + '</meter></div>';\n    }).join",
+          "lineNumber": 28
+        },
+        {
+          "caller": "render",
+          "callee": "value.categories.map",
+          "lineNumber": 28
+        },
+        {
+          "caller": "render",
+          "callee": "value.findings.slice(0, 3).map(function (finding) {\n      var copy = browser && window.Etalon.seoKarta ? window.Etalon.seoKarta.prelozNalez({kod:finding.code,zavaznost:finding.severity,text:''}).text : 'Audit check ' + finding.code;\n      return '<li><strong>' + esc(copy) + '</strong><span>' + finding.count + ' recorded finding' + (finding.count === 1 ? '' : 's') + ' · ' + finding.code + '</span></li>';\n    }).join",
+          "lineNumber": 33
+        },
+        {
+          "caller": "render",
+          "callee": "value.findings.slice(0, 3).map",
+          "lineNumber": 33
+        },
+        {
+          "caller": "render",
+          "callee": "value.findings.slice",
+          "lineNumber": 33
+        },
+        {
+          "caller": "render",
+          "callee": "window.Etalon.seoKarta.prelozNalez",
+          "lineNumber": 34
+        },
+        {
+          "caller": "render",
+          "callee": "esc",
+          "lineNumber": 35
+        },
+        {
+          "caller": "render",
+          "callee": "value.history.map(function (point) { return '<li><time datetime=\"' + esc(point.measured_at) + '\">' + esc(point.measured_at) + '</time><b>' + point.score + '/100</b></li>'; }).join",
+          "lineNumber": 38
+        },
+        {
+          "caller": "render",
+          "callee": "value.history.map",
+          "lineNumber": 38
+        },
+        {
+          "caller": "render",
+          "callee": "esc",
+          "lineNumber": 38
+        },
+        {
+          "caller": "render",
+          "callee": "esc",
+          "lineNumber": 38
+        },
+        {
+          "caller": "render",
+          "callee": "esc",
+          "lineNumber": 42
+        },
+        {
+          "caller": "draw",
+          "callee": "feed.get",
+          "lineNumber": 52
+        },
+        {
+          "caller": "draw",
+          "callee": "document.querySelectorAll('[data-public-seo]').forEach",
+          "lineNumber": 53
+        },
+        {
+          "caller": "draw",
+          "callee": "document.querySelectorAll",
+          "lineNumber": 53
+        },
+        {
+          "caller": "draw",
+          "callee": "host.querySelector",
+          "lineNumber": 54
+        },
+        {
+          "caller": "draw",
+          "callee": "host.contains",
+          "lineNumber": 55
+        },
+        {
+          "caller": "draw",
+          "callee": "focused.matches",
+          "lineNumber": 56
+        },
+        {
+          "caller": "draw",
+          "callee": "focused.matches",
+          "lineNumber": 56
+        },
+        {
+          "caller": "draw",
+          "callee": "render",
+          "lineNumber": 57
+        },
+        {
+          "caller": "draw",
+          "callee": "host.querySelector",
+          "lineNumber": 58
+        },
+        {
+          "caller": "draw",
+          "callee": "host.querySelector",
+          "lineNumber": 60
+        },
+        {
+          "caller": "draw",
+          "callee": "host.querySelector(focus).focus",
+          "lineNumber": 60
+        },
+        {
+          "caller": "draw",
+          "callee": "host.querySelector",
+          "lineNumber": 60
+        },
+        {
+          "caller": "draw",
+          "callee": "host.addEventListener",
+          "lineNumber": 62
+        },
+        {
+          "caller": "draw",
+          "callee": "event.target.closest",
+          "lineNumber": 63
+        },
+        {
+          "caller": "draw",
+          "callee": "button.getAttribute",
+          "lineNumber": 64
+        },
+        {
+          "caller": "draw",
+          "callee": "feed.refresh",
+          "lineNumber": 64
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "preview/seo-public.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 152,
+      "nonEmptyLines": 152,
+      "callGraph": [
+        {
+          "caller": "object",
+          "callee": "Array.isArray",
+          "lineNumber": 11
+        },
+        {
+          "caller": "number",
+          "callee": "Number.isInteger",
+          "lineNumber": 12
+        },
+        {
+          "caller": "day",
+          "callee": "/^\\d{4}-\\d{2}-\\d{2}$/.test",
+          "lineNumber": 14
+        },
+        {
+          "caller": "day",
+          "callee": "Number.isFinite",
+          "lineNumber": 16
+        },
+        {
+          "caller": "day",
+          "callee": "d.getTime",
+          "lineNumber": 16
+        },
+        {
+          "caller": "day",
+          "callee": "d.getTime",
+          "lineNumber": 16
+        },
+        {
+          "caller": "day",
+          "callee": "Date.now",
+          "lineNumber": 16
+        },
+        {
+          "caller": "day",
+          "callee": "d.toISOString().slice",
+          "lineNumber": 16
+        },
+        {
+          "caller": "day",
+          "callee": "d.toISOString",
+          "lineNumber": 16
+        },
+        {
+          "caller": "project",
+          "callee": "object",
+          "lineNumber": 19
+        },
+        {
+          "caller": "project",
+          "callee": "day",
+          "lineNumber": 19
+        },
+        {
+          "caller": "project",
+          "callee": "Array.isArray",
+          "lineNumber": 20
+        },
+        {
+          "caller": "project",
+          "callee": "input.weby.filter",
+          "lineNumber": 21
+        },
+        {
+          "caller": "project",
+          "callee": "object",
+          "lineNumber": 22
+        },
+        {
+          "caller": "project",
+          "callee": "HASHES.indexOf",
+          "lineNumber": 22
+        },
+        {
+          "caller": "project",
+          "callee": "['ok', 'chybi', 'zakazano'].indexOf",
+          "lineNumber": 26
+        },
+        {
+          "caller": "project",
+          "callee": "number",
+          "lineNumber": 27
+        },
+        {
+          "caller": "project",
+          "callee": "number",
+          "lineNumber": 27
+        },
+        {
+          "caller": "project",
+          "callee": "object",
+          "lineNumber": 28
+        },
+        {
+          "caller": "project",
+          "callee": "Array.isArray",
+          "lineNumber": 28
+        },
+        {
+          "caller": "project",
+          "callee": "object",
+          "lineNumber": 32
+        },
+        {
+          "caller": "project",
+          "callee": "number",
+          "lineNumber": 32
+        },
+        {
+          "caller": "project",
+          "callee": "categories.push",
+          "lineNumber": 33
+        },
+        {
+          "caller": "project",
+          "callee": "Object.create",
+          "lineNumber": 35
+        },
+        {
+          "caller": "project",
+          "callee": "object",
+          "lineNumber": 38
+        },
+        {
+          "caller": "project",
+          "callee": "/^[A-Z][0-9]{2}$/.test",
+          "lineNumber": 38
+        },
+        {
+          "caller": "project",
+          "callee": "SEVERITIES.indexOf",
+          "lineNumber": 39
+        },
+        {
+          "caller": "project",
+          "callee": "findings.push",
+          "lineNumber": 43
+        },
+        {
+          "caller": "project",
+          "callee": "findings.sort",
+          "lineNumber": 47
+        },
+        {
+          "caller": "project",
+          "callee": "SEVERITIES.indexOf",
+          "lineNumber": 48
+        },
+        {
+          "caller": "project",
+          "callee": "SEVERITIES.indexOf",
+          "lineNumber": 48
+        },
+        {
+          "caller": "project",
+          "callee": "a.code.localeCompare",
+          "lineNumber": 49
+        },
+        {
+          "caller": "timestamp",
+          "callee": "/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{3})?Z$/.test",
+          "lineNumber": 64
+        },
+        {
+          "caller": "timestamp",
+          "callee": "day",
+          "lineNumber": 64
+        },
+        {
+          "caller": "timestamp",
+          "callee": "v.slice",
+          "lineNumber": 64
+        },
+        {
+          "caller": "timestamp",
+          "callee": "v.slice",
+          "lineNumber": 65
+        },
+        {
+          "caller": "timestamp",
+          "callee": "Number.isFinite",
+          "lineNumber": 66
+        },
+        {
+          "caller": "timestamp",
+          "callee": "d.getTime",
+          "lineNumber": 66
+        },
+        {
+          "caller": "timestamp",
+          "callee": "d.getTime",
+          "lineNumber": 66
+        },
+        {
+          "caller": "timestamp",
+          "callee": "Date.now",
+          "lineNumber": 66
+        },
+        {
+          "caller": "timestamp",
+          "callee": "d.toISOString",
+          "lineNumber": 66
+        },
+        {
+          "caller": "version",
+          "callee": "/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test",
+          "lineNumber": 68
+        },
+        {
+          "caller": "sanitize",
+          "callee": "object",
+          "lineNumber": 70
+        },
+        {
+          "caller": "sanitize",
+          "callee": "day",
+          "lineNumber": 71
+        },
+        {
+          "caller": "sanitize",
+          "callee": "['recorded', 'unavailable', 'blocked'].indexOf",
+          "lineNumber": 72
+        },
+        {
+          "caller": "sanitize",
+          "callee": "version",
+          "lineNumber": 73
+        },
+        {
+          "caller": "sanitize",
+          "callee": "timestamp",
+          "lineNumber": 74
+        },
+        {
+          "caller": "sanitize",
+          "callee": "timestamp",
+          "lineNumber": 75
+        },
+        {
+          "caller": "sanitize",
+          "callee": "object",
+          "lineNumber": 75
+        },
+        {
+          "caller": "sanitize",
+          "callee": "number",
+          "lineNumber": 76
+        },
+        {
+          "caller": "sanitize",
+          "callee": "number",
+          "lineNumber": 77
+        },
+        {
+          "caller": "sanitize",
+          "callee": "number",
+          "lineNumber": 78
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Array.isArray",
+          "lineNumber": 79
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Array.isArray",
+          "lineNumber": 79
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Array.isArray",
+          "lineNumber": 80
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Date.parse",
+          "lineNumber": 83
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Date.parse",
+          "lineNumber": 83
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Date.parse",
+          "lineNumber": 84
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Date.parse",
+          "lineNumber": 84
+        },
+        {
+          "caller": "sanitize",
+          "callee": "/^(?:[0-9]{1,20}\\.[0-9]{1,6}|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/.test",
+          "lineNumber": 88
+        },
+        {
+          "caller": "sanitize",
+          "callee": "/^[0-9a-f]{40}$/.test",
+          "lineNumber": 89
+        },
+        {
+          "caller": "sanitize",
+          "callee": "timestamp",
+          "lineNumber": 90
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Date.parse",
+          "lineNumber": 90
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Date.parse",
+          "lineNumber": 90
+        },
+        {
+          "caller": "sanitize",
+          "callee": "number",
+          "lineNumber": 93
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Object.create",
+          "lineNumber": 95
+        },
+        {
+          "caller": "sanitize",
+          "callee": "object",
+          "lineNumber": 98
+        },
+        {
+          "caller": "sanitize",
+          "callee": "CATEGORIES.indexOf",
+          "lineNumber": 98
+        },
+        {
+          "caller": "sanitize",
+          "callee": "number",
+          "lineNumber": 98
+        },
+        {
+          "caller": "sanitize",
+          "callee": "categories.push",
+          "lineNumber": 100
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Object.create",
+          "lineNumber": 102
+        },
+        {
+          "caller": "sanitize",
+          "callee": "object",
+          "lineNumber": 105
+        },
+        {
+          "caller": "sanitize",
+          "callee": "/^[A-Z][0-9]{2}$/.test",
+          "lineNumber": 105
+        },
+        {
+          "caller": "sanitize",
+          "callee": "SEVERITIES.indexOf",
+          "lineNumber": 106
+        },
+        {
+          "caller": "sanitize",
+          "callee": "number",
+          "lineNumber": 106
+        },
+        {
+          "caller": "sanitize",
+          "callee": "findings.push",
+          "lineNumber": 109
+        },
+        {
+          "caller": "sanitize",
+          "callee": "object",
+          "lineNumber": 115
+        },
+        {
+          "caller": "sanitize",
+          "callee": "timestamp",
+          "lineNumber": 115
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Date.parse",
+          "lineNumber": 115
+        },
+        {
+          "caller": "sanitize",
+          "callee": "number",
+          "lineNumber": 116
+        },
+        {
+          "caller": "sanitize",
+          "callee": "version",
+          "lineNumber": 116
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Date.parse",
+          "lineNumber": 116
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Date.parse",
+          "lineNumber": 116
+        },
+        {
+          "caller": "sanitize",
+          "callee": "Date.parse",
+          "lineNumber": 117
+        },
+        {
+          "caller": "sanitize",
+          "callee": "history.push",
+          "lineNumber": 118
+        },
+        {
+          "caller": "matchesHash",
+          "callee": "HASHES.indexOf",
+          "lineNumber": 127
+        },
+        {
+          "caller": "legacy",
+          "callee": "sanitize",
+          "lineNumber": 129
+        },
+        {
+          "caller": "legacy",
+          "callee": "clean.categories.forEach",
+          "lineNumber": 132
+        },
+        {
+          "caller": "legacy",
+          "callee": "clean.findings.forEach",
+          "lineNumber": 135
+        },
+        {
+          "caller": "legacy",
+          "callee": "findings.push",
+          "lineNumber": 137
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "seo/public-artifact-nasucho.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 59,
+      "nonEmptyLines": 58,
+      "functions": [
+        {
+          "name": "build",
+          "startLine": 14,
+          "endLine": 19,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "build",
+          "callee": "spawnSync",
+          "lineNumber": 17
+        },
+        {
+          "caller": "build",
+          "callee": "JSON.stringify",
+          "lineNumber": 17
+        },
+        {
+          "caller": "build",
+          "callee": "assert.equal",
+          "lineNumber": 18
+        },
+        {
+          "caller": "build",
+          "callee": "JSON.parse",
+          "lineNumber": 18
+        },
+        {
+          "caller": "fetch",
+          "callee": "requests.push",
+          "lineNumber": 51
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "seo/public-bootstrap-nasucho.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 59,
+      "nonEmptyLines": 58,
+      "functions": [
+        {
+          "name": "probe",
+          "startLine": 12,
+          "endLine": 20,
+          "params": [
+            "publicValue",
+            "literal"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "probe",
+          "callee": "fs.mkdtempSync",
+          "lineNumber": 13
+        },
+        {
+          "caller": "probe",
+          "callee": "path.join",
+          "lineNumber": 13
+        },
+        {
+          "caller": "probe",
+          "callee": "os.tmpdir",
+          "lineNumber": 13
+        },
+        {
+          "caller": "probe",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 15
+        },
+        {
+          "caller": "probe",
+          "callee": "path.join",
+          "lineNumber": 15
+        },
+        {
+          "caller": "probe",
+          "callee": "JSON.stringify",
+          "lineNumber": 15
+        },
+        {
+          "caller": "probe",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 16
+        },
+        {
+          "caller": "probe",
+          "callee": "path.join",
+          "lineNumber": 16
+        },
+        {
+          "caller": "probe",
+          "callee": "JSON.stringify",
+          "lineNumber": 16
+        },
+        {
+          "caller": "probe",
+          "callee": "spawnSync",
+          "lineNumber": 18
+        },
+        {
+          "caller": "probe",
+          "callee": "fs.rmSync",
+          "lineNumber": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "seo/public-feed-nasucho.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 138,
+      "nonEmptyLines": 136,
+      "functions": [
+        {
+          "name": "setup",
+          "startLine": 10,
+          "endLine": 21,
+          "params": [
+            "fetcher"
+          ]
+        },
+        {
+          "name": "response",
+          "startLine": 22,
+          "endLine": 26,
+          "params": [
+            "value"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "setTimeout",
+          "callee": "timers.set",
+          "lineNumber": 14
+        },
+        {
+          "caller": "clearTimeout",
+          "callee": "timers.delete",
+          "lineNumber": 14
+        },
+        {
+          "caller": "addEventListener",
+          "callee": "events.set",
+          "lineNumber": 15
+        },
+        {
+          "caller": "setup",
+          "callee": "path.join",
+          "lineNumber": 17
+        },
+        {
+          "caller": "setup",
+          "callee": "fs.existsSync",
+          "lineNumber": 18
+        },
+        {
+          "caller": "setup",
+          "callee": "vm.runInNewContext",
+          "lineNumber": 18
+        },
+        {
+          "caller": "setup",
+          "callee": "fs.readFileSync",
+          "lineNumber": 18
+        },
+        {
+          "caller": "setup",
+          "callee": "assert.ok",
+          "lineNumber": 19
+        },
+        {
+          "caller": "response",
+          "callee": "JSON.stringify",
+          "lineNumber": 23
+        },
+        {
+          "caller": "text",
+          "callee": "Error",
+          "lineNumber": 51
+        },
+        {
+          "caller": "read",
+          "callee": "opened",
+          "lineNumber": 119
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "seo/public-nasucho.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 207,
+      "nonEmptyLines": 198,
+      "functions": [
+        {
+          "name": "project",
+          "startLine": 13,
+          "endLine": 16,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "clone",
+          "startLine": 18,
+          "endLine": 18,
+          "params": []
+        },
+        {
+          "name": "plain",
+          "startLine": 19,
+          "endLine": 19,
+          "params": [
+            "v"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "project",
+          "callee": "assert.equal",
+          "lineNumber": 14
+        },
+        {
+          "caller": "project",
+          "callee": "api.project",
+          "lineNumber": 15
+        },
+        {
+          "caller": "clone",
+          "callee": "structuredClone",
+          "lineNumber": 18
+        },
+        {
+          "caller": "plain",
+          "callee": "JSON.parse",
+          "lineNumber": 19
+        },
+        {
+          "caller": "plain",
+          "callee": "JSON.stringify",
+          "lineNumber": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "seo/public-view-nasucho.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 49,
+      "nonEmptyLines": 48,
+      "functions": [
+        {
+          "name": "render",
+          "startLine": 11,
+          "endLine": 11,
+          "params": [
+            "value",
+            "status"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "render",
+          "callee": "assert.equal",
+          "lineNumber": 11
+        },
+        {
+          "caller": "render",
+          "callee": "api.render",
+          "lineNumber": 11
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "seo/public-zapis.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 124,
+      "nonEmptyLines": 124,
+      "functions": [
+        {
+          "name": "fail",
+          "startLine": 8,
+          "endLine": 8,
+          "params": [
+            "message"
+          ]
+        },
+        {
+          "name": "content",
+          "startLine": 9,
+          "endLine": 12,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "projectRun",
+          "startLine": 13,
+          "endLine": 66,
+          "params": [
+            "report",
+            "metadata"
+          ]
+        },
+        {
+          "name": "readJSON",
+          "startLine": 67,
+          "endLine": 78,
+          "params": [
+            "filename",
+            "maximum"
+          ]
+        },
+        {
+          "name": "publish",
+          "startLine": 79,
+          "endLine": 109,
+          "params": [
+            "options"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 110,
+          "endLine": 120,
+          "params": [
+            "args"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "content",
+          "callee": "JSON.stringify",
+          "lineNumber": 10
+        },
+        {
+          "caller": "projectRun",
+          "callee": "api.project",
+          "lineNumber": 14
+        },
+        {
+          "caller": "projectRun",
+          "callee": "fail",
+          "lineNumber": 15
+        },
+        {
+          "caller": "projectRun",
+          "callee": "api.sanitize",
+          "lineNumber": 20
+        },
+        {
+          "caller": "projectRun",
+          "callee": "fail",
+          "lineNumber": 21
+        },
+        {
+          "caller": "projectRun",
+          "callee": "fail",
+          "lineNumber": 23
+        },
+        {
+          "caller": "projectRun",
+          "callee": "api.sanitize",
+          "lineNumber": 24
+        },
+        {
+          "caller": "projectRun",
+          "callee": "createHash('sha256').update(JSON.stringify(report)).digest",
+          "lineNumber": 26
+        },
+        {
+          "caller": "projectRun",
+          "callee": "createHash('sha256').update",
+          "lineNumber": 26
+        },
+        {
+          "caller": "projectRun",
+          "callee": "createHash",
+          "lineNumber": 26
+        },
+        {
+          "caller": "projectRun",
+          "callee": "JSON.stringify",
+          "lineNumber": 26
+        },
+        {
+          "caller": "projectRun",
+          "callee": "/^(?:[0-9]{1,20}\\.[0-9]{1,6}|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/.test",
+          "lineNumber": 28
+        },
+        {
+          "caller": "projectRun",
+          "callee": "/^[0-9a-f]{40}$/.test",
+          "lineNumber": 29
+        },
+        {
+          "caller": "projectRun",
+          "callee": "Array.isArray",
+          "lineNumber": 30
+        },
+        {
+          "caller": "projectRun",
+          "callee": "fail",
+          "lineNumber": 30
+        },
+        {
+          "caller": "projectRun",
+          "callee": "report.weby.find",
+          "lineNumber": 31
+        },
+        {
+          "caller": "projectRun",
+          "callee": "api.matchesHash",
+          "lineNumber": 31
+        },
+        {
+          "caller": "projectRun",
+          "callee": "metadata.weby.filter",
+          "lineNumber": 32
+        },
+        {
+          "caller": "projectRun",
+          "callee": "fail",
+          "lineNumber": 33
+        },
+        {
+          "caller": "projectRun",
+          "callee": "Number.isInteger",
+          "lineNumber": 36
+        },
+        {
+          "caller": "projectRun",
+          "callee": "fail",
+          "lineNumber": 38
+        },
+        {
+          "caller": "projectRun",
+          "callee": "content",
+          "lineNumber": 50
+        },
+        {
+          "caller": "projectRun",
+          "callee": "content",
+          "lineNumber": 50
+        },
+        {
+          "caller": "projectRun",
+          "callee": "old.history.filter",
+          "lineNumber": 52
+        },
+        {
+          "caller": "projectRun",
+          "callee": "Date.parse",
+          "lineNumber": 53
+        },
+        {
+          "caller": "projectRun",
+          "callee": "Date.parse",
+          "lineNumber": 53
+        },
+        {
+          "caller": "projectRun",
+          "callee": "fail",
+          "lineNumber": 53
+        },
+        {
+          "caller": "projectRun",
+          "callee": "fail",
+          "lineNumber": 54
+        },
+        {
+          "caller": "projectRun",
+          "callee": "next.history.some",
+          "lineNumber": 56
+        },
+        {
+          "caller": "projectRun",
+          "callee": "Date.parse",
+          "lineNumber": 56
+        },
+        {
+          "caller": "projectRun",
+          "callee": "Date.parse",
+          "lineNumber": 56
+        },
+        {
+          "caller": "projectRun",
+          "callee": "next.history.push",
+          "lineNumber": 57
+        },
+        {
+          "caller": "projectRun",
+          "callee": "next.history.slice",
+          "lineNumber": 59
+        },
+        {
+          "caller": "projectRun",
+          "callee": "api.sanitize",
+          "lineNumber": 60
+        },
+        {
+          "caller": "projectRun",
+          "callee": "fail",
+          "lineNumber": 61
+        },
+        {
+          "caller": "projectRun",
+          "callee": "Date.parse",
+          "lineNumber": 63
+        },
+        {
+          "caller": "projectRun",
+          "callee": "Date.parse",
+          "lineNumber": 63
+        },
+        {
+          "caller": "projectRun",
+          "callee": "JSON.stringify",
+          "lineNumber": 64
+        },
+        {
+          "caller": "projectRun",
+          "callee": "JSON.stringify",
+          "lineNumber": 64
+        },
+        {
+          "caller": "projectRun",
+          "callee": "fail",
+          "lineNumber": 64
+        },
+        {
+          "caller": "readJSON",
+          "callee": "fs.openSync",
+          "lineNumber": 68
+        },
+        {
+          "caller": "readJSON",
+          "callee": "fs.fstatSync(fd).isFile",
+          "lineNumber": 70
+        },
+        {
+          "caller": "readJSON",
+          "callee": "fs.fstatSync",
+          "lineNumber": 70
+        },
+        {
+          "caller": "readJSON",
+          "callee": "fs.fstatSync",
+          "lineNumber": 70
+        },
+        {
+          "caller": "readJSON",
+          "callee": "fail",
+          "lineNumber": 70
+        },
+        {
+          "caller": "readJSON",
+          "callee": "Buffer.alloc",
+          "lineNumber": 72
+        },
+        {
+          "caller": "readJSON",
+          "callee": "fs.readSync",
+          "lineNumber": 74
+        },
+        {
+          "caller": "readJSON",
+          "callee": "fail",
+          "lineNumber": 75
+        },
+        {
+          "caller": "readJSON",
+          "callee": "JSON.parse",
+          "lineNumber": 76
+        },
+        {
+          "caller": "readJSON",
+          "callee": "bytes.subarray(0, size).toString",
+          "lineNumber": 76
+        },
+        {
+          "caller": "readJSON",
+          "callee": "bytes.subarray",
+          "lineNumber": 76
+        },
+        {
+          "caller": "readJSON",
+          "callee": "fs.closeSync",
+          "lineNumber": 77
+        },
+        {
+          "caller": "publish",
+          "callee": "fail",
+          "lineNumber": 81
+        },
+        {
+          "caller": "publish",
+          "callee": "path.resolve",
+          "lineNumber": 82
+        },
+        {
+          "caller": "publish",
+          "callee": "[options.input, options.metadata].filter(Boolean).some",
+          "lineNumber": 83
+        },
+        {
+          "caller": "publish",
+          "callee": "[options.input, options.metadata].filter",
+          "lineNumber": 83
+        },
+        {
+          "caller": "publish",
+          "callee": "path.resolve",
+          "lineNumber": 83
+        },
+        {
+          "caller": "publish",
+          "callee": "fail",
+          "lineNumber": 83
+        },
+        {
+          "caller": "publish",
+          "callee": "readJSON",
+          "lineNumber": 84
+        },
+        {
+          "caller": "publish",
+          "callee": "readJSON",
+          "lineNumber": 85
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.existsSync",
+          "lineNumber": 86
+        },
+        {
+          "caller": "publish",
+          "callee": "readJSON",
+          "lineNumber": 86
+        },
+        {
+          "caller": "publish",
+          "callee": "projectRun",
+          "lineNumber": 87
+        },
+        {
+          "caller": "publish",
+          "callee": "JSON.stringify",
+          "lineNumber": 88
+        },
+        {
+          "caller": "publish",
+          "callee": "Buffer.byteLength",
+          "lineNumber": 89
+        },
+        {
+          "caller": "publish",
+          "callee": "fail",
+          "lineNumber": 89
+        },
+        {
+          "caller": "publish",
+          "callee": "JSON.stringify",
+          "lineNumber": 90
+        },
+        {
+          "caller": "publish",
+          "callee": "JSON.stringify",
+          "lineNumber": 90
+        },
+        {
+          "caller": "publish",
+          "callee": "api.sanitize",
+          "lineNumber": 90
+        },
+        {
+          "caller": "publish",
+          "callee": "path.dirname",
+          "lineNumber": 91
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 92
+        },
+        {
+          "caller": "publish",
+          "callee": "randomUUID",
+          "lineNumber": 93
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.openSync",
+          "lineNumber": 96
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 97
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.fchmodSync",
+          "lineNumber": 98
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.fsyncSync",
+          "lineNumber": 99
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.closeSync",
+          "lineNumber": 100
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.renameSync",
+          "lineNumber": 101
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.openSync",
+          "lineNumber": 102
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.fsyncSync",
+          "lineNumber": 103
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.closeSync",
+          "lineNumber": 103
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.closeSync",
+          "lineNumber": 105
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.existsSync",
+          "lineNumber": 106
+        },
+        {
+          "caller": "publish",
+          "callee": "fs.unlinkSync",
+          "lineNumber": 106
+        },
+        {
+          "caller": "main",
+          "callee": "args[i].slice",
+          "lineNumber": 113
+        },
+        {
+          "caller": "main",
+          "callee": "['--input', '--metadata', '--output', '--legacy'].includes",
+          "lineNumber": 114
+        },
+        {
+          "caller": "main",
+          "callee": "Object.hasOwn",
+          "lineNumber": 114
+        },
+        {
+          "caller": "main",
+          "callee": "fail",
+          "lineNumber": 114
+        },
+        {
+          "caller": "main",
+          "callee": "args[i + 1].startsWith",
+          "lineNumber": 116
+        },
+        {
+          "caller": "main",
+          "callee": "fail",
+          "lineNumber": 116
+        },
+        {
+          "caller": "main",
+          "callee": "publish",
+          "lineNumber": 118
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 119
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    }
+  ]
+}

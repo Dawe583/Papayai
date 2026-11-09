@@ -3,6 +3,7 @@ import { Button } from "@mui/material";
 import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
 import { subscribeDataChanged } from "./data-events.js";
+import Sheet from "./Sheet.jsx";
 import "./calendar.css";
 import "./components.css";
 
@@ -168,9 +169,12 @@ export default function CalendarWorkspace() {
         <span className="calendar-poznamka">{dvuUdalosti(udalosti.length)}</span>
       </footer>
 
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} aria-labelledby="calendar-den-title">
-        <DialogTitle id="calendar-den-title">{vybranyDen === dnes ? "Today" : denLabel(new Date(vybranyDen + "T00:00:00"))}</DialogTitle>
-        <DialogContent>
+      {dialogOpen && (
+        <Sheet
+          otevreny={dialogOpen}
+          nadpis={vybranyDen === dnes ? "Today" : denLabel(new Date(vybranyDen + "T00:00:00"))}
+          naZavrit={() => setDialogOpen(false)}
+        >
           {dnenniUdalosti.length ? (
             dnenniUdalosti.map((u) => (
               <div key={u.id || vybranyDen + u.nadpis} className="calendar-den-polozka">
@@ -181,11 +185,11 @@ export default function CalendarWorkspace() {
           ) : (
             <VuiTypography variant="caption" color="textSecondary">Nothing on this day.</VuiTypography>
           )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Close</Button>
-        </DialogActions>
-      </Dialog>
+          <div className="app-sheet-akce">
+            <Button onClick={() => setDialogOpen(false)}>Close</Button>
+          </div>
+        </Sheet>
+      )}
     </VuiBox>
   );
 }

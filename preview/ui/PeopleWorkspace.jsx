@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, TextField } from "@mui/material";
+import { Button, MenuItem, TextField } from "@mui/material";
 import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
+import AppIcon from "./AppIcon.jsx";
+import Sheet from "./Sheet.jsx";
 import { subscribeDataChanged } from "./data-events.js";
 import "./people.css";
+import "./components.css";
 
 const STATUS = { lead: "Lead", klient: "Client", ztraceny: "Lost" };
 const FILTERS = [
@@ -357,7 +360,7 @@ function ClientProfile({ client, profile, onRefresh }) {
             variant="outlined"
             data-people-add-contact
             onClick={() => { setContactError(""); setContactDialog(true); }}
-            sx={{ minHeight: 44, color: "#ffffff", borderColor: "rgba(255,255,255,.5)" }}
+            sx={{ minHeight: 44, borderColor: "var(--mat-separator)" }}
           >
             Add contact
           </Button>
@@ -378,22 +381,22 @@ function ClientProfile({ client, profile, onRefresh }) {
               bere cizí jméno a cizí zakázky. */}
           <Button type="button" variant="outlined" data-people-promise
             onClick={() => { setPromiseError(""); setPromiseDialog(true); }}
-            sx={{ minHeight: 44, color: "#ffffff", borderColor: "rgba(255,255,255,.5)" }}>
+            sx={{ minHeight: 44, borderColor: "var(--mat-separator)" }}>
             Promise
           </Button>
           <Button type="button" variant="outlined" data-people-email
             onClick={openEmail}
-            sx={{ minHeight: 44, color: "#ffffff", borderColor: "rgba(255,255,255,.5)" }}>
+            sx={{ minHeight: 44, borderColor: "var(--mat-separator)" }}>
             E-mail template
           </Button>
           <Button type="button" variant="outlined" data-people-pipeline
             onClick={openPipeline}
-            sx={{ minHeight: 44, color: "#ffffff", borderColor: "rgba(255,255,255,.5)" }}>
+            sx={{ minHeight: 44, borderColor: "var(--mat-separator)" }}>
             Pipeline
           </Button>
           <Button ref={deleteRef} type="button" variant="outlined" className="drzeni" data-people-delete-client
             data-drzeni="420" disabled={deleteArmed}
-            sx={{ minHeight: 44, color: "#fca5a5", borderColor: "rgba(252,165,165,.6)" }}>
+            sx={{ minHeight: 44, borderColor: "var(--mat-separator)" }}>
             Delete client
           </Button>
         </div>
@@ -510,28 +513,33 @@ function ClientProfile({ client, profile, onRefresh }) {
         <ClientHistory entries={profile.history} />
       </section>
 
-      <Dialog open={Boolean(statusDialog)} onClose={() => setStatusDialog("")} fullWidth maxWidth="sm">
-        <form onSubmit={changeStatus}>
-          <DialogTitle>Convert {client.name} to {STATUS[statusDialog]?.toLowerCase()}</DialogTitle>
-          <DialogContent>
+      {Boolean(statusDialog) && (
+        <Sheet
+          otevreny={Boolean(statusDialog)}
+          nadpis={`Convert ${client.name} to ${STATUS[statusDialog]?.toLowerCase()}`}
+          naZavrit={() => setStatusDialog("")}
+        >
+          <form onSubmit={changeStatus}>
             <p>A reason is saved to the client history.</p>
             <TextField autoFocus fullWidth required label="Reason" value={statusReason} onChange={(event) => setStatusReason(event.target.value)} inputProps={{ maxLength: 200 }} />
             {statusError && <p className="people-form-error" role="alert">{statusError}</p>}
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setStatusDialog("")}>Cancel</Button>
-            <Button type="submit" variant="contained">Save status</Button>
-          </DialogActions>
-        </form>
-      </Dialog>
+            <div className="app-sheet-akce">
+              <Button onClick={() => setStatusDialog("")}>Cancel</Button>
+              <Button type="submit" variant="contained">Save status</Button>
+            </div>
+          </form>
+        </Sheet>
+      )}
 
       {/* SLIB. Dvě pole a dvě volby, protože slib má věc a lhůtu; bez
           lhůty by to byla poznámka. Termíny nesou PROMISE_DUE výš. */}
-      <Dialog open={promiseDialog} onClose={() => setPromiseDialog(false)} fullWidth maxWidth="sm"
-        data-people-promise-dialog role="dialog" aria-modal="true" aria-labelledby="people-promise-title">
-        <form onSubmit={savePromise}>
-          <DialogTitle id="people-promise-title">Promise, {client.name}</DialogTitle>
-          <DialogContent>
+      {promiseDialog && (
+        <Sheet
+          otevreny={promiseDialog}
+          nadpis={`Promise, ${client.name}`}
+          naZavrit={() => setPromiseDialog(false)}
+        >
+          <form onSubmit={savePromise}>
             <TextField autoFocus fullWidth required multiline minRows={2} label="What did you promise"
               value={promiseDraft} onChange={(event) => setPromiseDraft(event.target.value)}
               inputProps={{ maxLength: 90, "data-people-promise-text": true }} />
@@ -541,30 +549,33 @@ function ClientProfile({ client, profile, onRefresh }) {
               {PROMISE_DUE.map(([label]) => <MenuItem key={label} value={label}>{label}</MenuItem>)}
             </TextField>
             {promiseError && <p className="people-form-error" role="alert">{promiseError}</p>}
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setPromiseDialog(false)}>Cancel</Button>
-            <Button type="submit" variant="contained" data-people-promise-save>Save promise</Button>
-          </DialogActions>
-        </form>
-      </Dialog>
+            <div className="app-sheet-akce">
+              <Button onClick={() => setPromiseDialog(false)}>Cancel</Button>
+              <Button type="submit" variant="contained" data-people-promise-save>Save promise</Button>
+            </div>
+          </form>
+        </Sheet>
+      )}
 
-      <Dialog open={contactDialog} onClose={() => setContactDialog(false)} fullWidth maxWidth="sm">
-        <form onSubmit={addContact}>
-          <DialogTitle>Add a contact person</DialogTitle>
-          <DialogContent className="people-contact-dialog-fields">
+      {contactDialog && (
+        <Sheet
+          otevreny={contactDialog}
+          nadpis="Add a contact person"
+          naZavrit={() => setContactDialog(false)}
+        >
+          <form onSubmit={addContact}>
             <TextField autoFocus fullWidth required label="Name" value={contactDraft.name} onChange={(event) => setContactDraft({ ...contactDraft, name: event.target.value })} />
             <TextField fullWidth label="Role" value={contactDraft.role} onChange={(event) => setContactDraft({ ...contactDraft, role: event.target.value })} />
             <TextField fullWidth type="email" label="Email" value={contactDraft.email} onChange={(event) => setContactDraft({ ...contactDraft, email: event.target.value })} />
             <TextField fullWidth label="Phone" value={contactDraft.phone} onChange={(event) => setContactDraft({ ...contactDraft, phone: event.target.value })} />
             {contactError && <p className="people-form-error" role="alert">{contactError}</p>}
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setContactDialog(false)}>Cancel</Button>
-            <Button type="submit" variant="contained">Save contact</Button>
-          </DialogActions>
-        </form>
-      </Dialog>
+            <div className="app-sheet-akce">
+              <Button onClick={() => setContactDialog(false)}>Cancel</Button>
+              <Button type="submit" variant="contained">Save contact</Button>
+            </div>
+          </form>
+        </Sheet>
+      )}
     </article>
   );
 }
@@ -747,22 +758,25 @@ export default function PeopleWorkspace() {
         </main>
       </div>
 
-      <Dialog open={createOpen} onClose={() => setCreateOpen(false)} fullWidth maxWidth="sm">
-        <form onSubmit={createClient}>
-          <DialogTitle>Add a client</DialogTitle>
-          <DialogContent className="people-create-fields">
+      {createOpen && (
+        <Sheet
+          otevreny={createOpen}
+          nadpis="Add a client"
+          naZavrit={() => setCreateOpen(false)}
+        >
+          <form onSubmit={createClient}>
             <TextField autoFocus fullWidth required label="Name" value={createDraft.name} onChange={(event) => updateCreateDraft("name", event.target.value)} inputProps={{ maxLength: 60, "data-people-create-name": true }} />
             <TextField fullWidth label="Main contact" value={createDraft.contact} onChange={(event) => updateCreateDraft("contact", event.target.value)} inputProps={{ "data-people-create-contact": true }} />
             <TextField fullWidth label="Website" type="url" value={createDraft.website} onChange={(event) => updateCreateDraft("website", event.target.value)} inputProps={{ "data-people-create-website": true }} />
             {duplicates.length > 0 && <p className="people-form-warning" role="status">{duplicates.length} possible matching record{duplicates.length === 1 ? "" : "s"}. Review the register, then confirm if this is a separate client.</p>}
             {createError && <p className="people-form-error" role="alert">{createError}</p>}
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setCreateOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="contained" data-people-save-client>{duplicates.length ? "Create separate client" : "Create client"}</Button>
-          </DialogActions>
-        </form>
-      </Dialog>
+            <div className="app-sheet-akce">
+              <Button onClick={() => setCreateOpen(false)}>Cancel</Button>
+              <Button type="submit" variant="contained" data-people-save-client>{duplicates.length ? "Create separate client" : "Create client"}</Button>
+            </div>
+          </form>
+        </Sheet>
+      )}
     </VuiBox>
   );
 }

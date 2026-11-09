@@ -1,0 +1,403 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 5,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 5,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 5,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "supabase/tests/dat-cas.cjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 42,
+      "nonEmptyLines": 35,
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/tests/li-backend-discovery.cjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 140,
+      "nonEmptyLines": 140,
+      "functions": [
+        {
+          "name": "scalar",
+          "startLine": 9,
+          "endLine": 9,
+          "params": [
+            "query",
+            "params"
+          ]
+        },
+        {
+          "name": "check",
+          "startLine": 10,
+          "endLine": 10,
+          "params": [
+            "label",
+            "value"
+          ]
+        },
+        {
+          "name": "denied",
+          "startLine": 11,
+          "endLine": 11,
+          "params": [
+            "label",
+            "query"
+          ]
+        },
+        {
+          "name": "role",
+          "startLine": 12,
+          "endLine": 12,
+          "params": [
+            "name"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "scalar",
+          "callee": "Object.values",
+          "lineNumber": 9
+        },
+        {
+          "caller": "scalar",
+          "callee": "db.query",
+          "lineNumber": 9
+        },
+        {
+          "caller": "check",
+          "callee": "assert.ok",
+          "lineNumber": 10
+        },
+        {
+          "caller": "denied",
+          "callee": "assert.rejects",
+          "lineNumber": 11
+        },
+        {
+          "caller": "denied",
+          "callee": "db.exec",
+          "lineNumber": 11
+        },
+        {
+          "caller": "role",
+          "callee": "db.exec",
+          "lineNumber": 12
+        },
+        {
+          "caller": "role",
+          "callee": "db.query",
+          "lineNumber": 12
+        },
+        {
+          "caller": "role",
+          "callee": "JSON.stringify",
+          "lineNumber": 12
+        },
+        {
+          "caller": "role",
+          "callee": "db.exec",
+          "lineNumber": 12
+        },
+        {
+          "caller": "approve",
+          "callee": "scalar",
+          "lineNumber": 111
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/tests/li-backend-secrets.cjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 42,
+      "nonEmptyLines": 42,
+      "callGraph": [
+        {
+          "caller": "scalar",
+          "callee": "Object.values",
+          "lineNumber": 23
+        },
+        {
+          "caller": "scalar",
+          "callee": "db.query",
+          "lineNumber": 23
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/tests/li-worker-contract.cjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 234,
+      "nonEmptyLines": 234,
+      "functions": [
+        {
+          "name": "sql",
+          "startLine": 19,
+          "endLine": 19,
+          "params": [
+            "s",
+            "params"
+          ]
+        },
+        {
+          "name": "scalar",
+          "startLine": 20,
+          "endLine": 20,
+          "params": [
+            "s",
+            "params"
+          ]
+        },
+        {
+          "name": "check",
+          "startLine": 21,
+          "endLine": 21,
+          "params": [
+            "name",
+            "value"
+          ]
+        },
+        {
+          "name": "rejects",
+          "startLine": 22,
+          "endLine": 22,
+          "params": [
+            "name",
+            "s"
+          ]
+        },
+        {
+          "name": "user",
+          "startLine": 23,
+          "endLine": 27,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "admin",
+          "startLine": 28,
+          "endLine": 28,
+          "params": [
+            "s"
+          ]
+        },
+        {
+          "name": "job",
+          "startLine": 29,
+          "endLine": 31,
+          "params": [
+            "id",
+            "lead"
+          ]
+        },
+        {
+          "name": "lead",
+          "startLine": 32,
+          "endLine": 34,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "claim",
+          "startLine": 35,
+          "endLine": 35,
+          "params": []
+        },
+        {
+          "name": "begin",
+          "startLine": 36,
+          "endLine": 36,
+          "params": [
+            "j"
+          ]
+        },
+        {
+          "name": "finish",
+          "startLine": 37,
+          "endLine": 37,
+          "params": [
+            "j",
+            "outcome"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "sql",
+          "callee": "db.query",
+          "lineNumber": 19
+        },
+        {
+          "caller": "scalar",
+          "callee": "Object.values",
+          "lineNumber": 20
+        },
+        {
+          "caller": "scalar",
+          "callee": "sql",
+          "lineNumber": 20
+        },
+        {
+          "caller": "check",
+          "callee": "assert.ok",
+          "lineNumber": 21
+        },
+        {
+          "caller": "rejects",
+          "callee": "assert.rejects",
+          "lineNumber": 22
+        },
+        {
+          "caller": "rejects",
+          "callee": "db.exec",
+          "lineNumber": 22
+        },
+        {
+          "caller": "user",
+          "callee": "db.exec",
+          "lineNumber": 24
+        },
+        {
+          "caller": "user",
+          "callee": "sql",
+          "lineNumber": 25
+        },
+        {
+          "caller": "user",
+          "callee": "db.exec",
+          "lineNumber": 26
+        },
+        {
+          "caller": "admin",
+          "callee": "db.exec",
+          "lineNumber": 28
+        },
+        {
+          "caller": "admin",
+          "callee": "db.exec",
+          "lineNumber": 28
+        },
+        {
+          "caller": "admin",
+          "callee": "user",
+          "lineNumber": 28
+        },
+        {
+          "caller": "job",
+          "callee": "sql",
+          "lineNumber": 30
+        },
+        {
+          "caller": "lead",
+          "callee": "sql",
+          "lineNumber": 33
+        },
+        {
+          "caller": "claim",
+          "callee": "sql",
+          "lineNumber": 35
+        },
+        {
+          "caller": "begin",
+          "callee": "scalar",
+          "lineNumber": 36
+        },
+        {
+          "caller": "finish",
+          "callee": "scalar",
+          "lineNumber": 37
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 11,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "supabase/tests/pglite-bez-modulu.cjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 55,
+      "nonEmptyLines": 52,
+      "functions": [
+        {
+          "name": "PGlite",
+          "startLine": 36,
+          "endLine": 53,
+          "params": [
+            "jmenoBrany"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "PGlite",
+          "callee": "require",
+          "lineNumber": 38
+        },
+        {
+          "caller": "PGlite",
+          "callee": "String(chyba.message || '').split",
+          "lineNumber": 46
+        },
+        {
+          "caller": "PGlite",
+          "callee": "String",
+          "lineNumber": 46
+        },
+        {
+          "caller": "PGlite",
+          "callee": "console.log",
+          "lineNumber": 50
+        },
+        {
+          "caller": "PGlite",
+          "callee": "process.exit",
+          "lineNumber": 51
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    }
+  ]
+}

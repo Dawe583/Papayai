@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle,
-  MenuItem, Select, TextField } from "@mui/material";
+import { useEffect, useRef, useState } from "react";
+import { Button, MenuItem, Select, TextField } from "@mui/material";
 import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
+import AppIcon from "./AppIcon.jsx";
+import Sheet from "./Sheet.jsx";
 import { subscribeDataChanged } from "./data-events.js";
 import "./promises.css";
 import "./components.css";
@@ -70,6 +71,11 @@ export default function PromisesWorkspace() {
   const [dialogTitle, setDialogTitle] = useState("New promise");
   const [dialogLabel, setDialogLabel] = useState("What did you promise");
   const [dialogKomu, setDialogKomu] = useState(null);
+const [novyKlient, setNovyKlient] = useState("");
+const [novySablon, setNovySablon] = useState("web");
+const [novyCena, setNovyCena] = useState("");
+const [ukolText, setUkolText] = useState("");
+const [ukolPr, setUkolPr] = useState(2);
   const lidiRef = useRef(null);
   const lidi = data().lide();
 
@@ -349,6 +355,33 @@ export default function PromisesWorkspace() {
 
   const pridejSlib = () => otevriNovy(null, null);
 
+  const ulozNabidku = () => {
+    const cena = Math.round(Number(novyCena));
+    if (!isFinite(cena) || cena <= 0) { data().rekni && data().rekni("Check the fields."); return; }
+    const klient = (data().db.klienti || []).find((k) => k && k.jmeno === novyKlient);
+    if (!klient) { data().rekni && data().rekni("Choose a client."); return; }
+    data().zmen((d) => {
+      const id = 'n' + Math.random().toString(36).slice(2, 10);
+      (d.nabidky = d.nabidky || []).push({
+        id, klient: klient.id, zakazka: null, cena,
+        stav: 'rozepsaná', odeslano: '', odpoved: null, duvod: '',
+        polozky: [{ text: '', castka: cena }],
+        sablona: novySablon, followup: '', kdo: data().ja(),
+      });
+      return id;
+    });
+    setDialogOpen(false);
+    data().rekni && data().rekni('Draft created. Open Proposals to review and record sending.');
+  };
+
+  const ulozUkol = () => {
+    const t = String(ukolText || "").trim().slice(0, 200);
+    if (!t) return;
+    window.Etalon.ukoly.pridej(t, ukolPr, "", {});
+    data().rekni && data().rekni("Task added");
+    setDialogOpen(false);
+  };
+
   return (
     <VuiBox className="vision-react-surface promises-workspace" data-ui="promises-workspace" data-promises-poloha={poloha} minWidth={0}>
       <header className="promises-header">
@@ -379,46 +412,83 @@ export default function PromisesWorkspace() {
       </ol>
 
       <footer className="promises-footer">
-        <Button variant="outlined" color="info" size="medium" startIcon={<ScheduleIcon fontSize="small" />} onClick={pridejSlib} sx={{ minHeight: 44, mr: 2 }}>
+        <Button variant="outlined" color="info" size="medium" startIcon={<AppIcon name="schedule" size={18} />} onClick={pridejSlib} sx={{ minHeight: 44, mr: 2 }}>
           New promise
         </Button>
         {poloha === "sliby" && (
-          <Button variant="outlined" color="info" size="medium" startIcon={<PersonIcon fontSize="small" />} onClick={() => { lidiRef.current && lidiRef.current.showModal(); }} sx={{ minHeight: 44 }}>
+          <Button variant="outlined" color="info" size="medium" startIcon={<AppIcon name="users" size={18} />} onClick={() => { lidiRef.current && lidiRef.current.showModal(); }} sx={{ minHeight: 44 }}>
             Assign owner
           </Button>
         )}
       </footer>
 
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} aria-labelledby="promises-dialog-title">
-        <DialogTitle id="promises-dialog-title">{dialogTitle}</DialogTitle>
-        <DialogContent>
+      {dialogOpen && (
+        <Sheet
+          otevreny={dialogOpen}
+          nadpis={dialogTitle}
+          naZavrit={() => setDialogOpen(false)}
+        >
           <TextField autoFocus label={dialogLabel} value={novyText} onChange={(e) => setNovyText(e.target.value)} fullWidth margin="dense" />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-          <Button variant="contained" color="info" disabled={!novyText.trim()} onClick={() => vyberLhuru(DUE_TODAY)}>Today</Button>
-          <Button variant="contained" color="info" disabled={!novyText.trim()} onClick={() => vyberLhuru(DUE_TOMORROW)}>Tomorrow</Button>
-          <Button variant="contained" color="info" disabled={!novyText.trim()} onClick={() => vyberLhuru(DUE_IN_3_DAYS)}>In three days</Button>
-          <Button variant="contained" color="info" disabled={!novyText.trim()} onClick={() => vyberLhuru(DUE_IN_WEEK)}>In a week</Button>
-        </DialogActions>
-      </Dialog>
-
-      {poloha === "sliby" && maLidi && (
-        <Dialog open={lidiRef.current ? false : false} onClose={() => {}} aria-labelledby="promises-assign-title" ref={lidiRef}>
-          <DialogTitle id="promises-assign-title">Who promised it</DialogTitle>
-          <DialogContent>
-            {lidi.map((c) => (
-              <MenuItem key={c.id} selected={c.id === (dialogKomu || "")} onClick={() => { setDialogKomu(c.id); lidiRef.current?.close(); }} component="div" sx={{ minHeight: 44, display: "flex", alignItems: "center", justifyContent: "space-between", px: 2 }}>
-                <VuiTypography variant="body2" color="white">{c.jm}</VuiTypography>
-                <VuiTypography variant="caption" color="textSecondary">{c.id === data().ja() ? "that is me" : c.id === (data().db.sliby.find((s) => s.id === dialogKomu)?.kdo || "") ? "holds it now" : ""}</VuiTypography>
-              </MenuItem>
+        </Sheet>
+      )}
+      {dialogOpen && (
+        <Sheet
+          otevreny={dialogOpen}
+          nadpis="Who promised it"
+          naZavrit={() => setDialogOpen(false)}
+        >
+          {lidi.map((c) => (
+            <div key={c.id} className="app-list-item app-list-item--card" style={{ cursor: "pointer" }} onClick={() => { setDialogKomu(c.id); setDialogOpen(false); }}>
+              <span style={{ flex: 1 }}>{c.jm}</span>
+              <span style={{ color: "var(--neu-ink-2)", fontSize: "11px" }}>{c.id === data().ja() ? "that is me" : c.id === (data().db.sliby.find((s) => s.id === dialogKomu)?.kdo || "") ? "holds it now" : ""}</span>
+            </div>
+          ))}
+          <div className="app-list-item app-list-item--card" style={{ cursor: "pointer" }} onClick={() => { setDialogKomu(""); setDialogOpen(false); }}>
+            <span style={{ flex: 1 }}>Nobody</span>
+            <span style={{ color: "var(--neu-ink-2)", fontSize: "11px" }}>promise stays unassigned</span>
+          </div>
+        </Sheet>
+      )}
+      {dialogOpen && poloha === "nabidky" && (
+        <Sheet
+          otevreny={dialogOpen}
+          nadpis="Log a proposal"
+          naZavrit={() => setDialogOpen(false)}
+        >
+          <TextField autoFocus label="Client" select fullWidth margin="dense" value={novyKlient} onChange={(e) => setNovyKlient(e.target.value)}>
+            {(data().db.klienti || []).map((k) => (
+              <MenuItem key={k.id} value={k.jmeno}>{k.jmeno}</MenuItem>
             ))}
-            <MenuItem key="promises-nobody" component="div" sx={{ minHeight: 44, display: "flex", alignItems: "center", justifyContent: "space-between", px: 2 }} onClick={() => { setDialogKomu(""); lidiRef.current?.close(); }}>
-              <VuiTypography variant="body2" color="white">Nobody</VuiTypography>
-              <VuiTypography variant="caption" color="textSecondary">promise stays unassigned</VuiTypography>
-            </MenuItem>
-          </DialogContent>
-        </Dialog>
+          </TextField>
+          <TextField label="Amount" type="number" inputMode="decimal" fullWidth margin="dense" value={novyCena} onChange={(e) => setNovyCena(e.target.value)} />
+          <Select label="Template" fullWidth margin="dense" value={novySablon} onChange={(e) => setNovySablon(e.target.value)}>
+            <MenuItem value="web">Website including launch and handover</MenuItem>
+            <MenuItem value="agent">Agent deployment including training</MenuItem>
+            <MenuItem value="audit">Technical audit with written report</MenuItem>
+          </Select>
+          <div className="app-sheet-akce">
+            <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button variant="contained" color="info" disabled={!novyKlient || !novyCena} onClick={ulozNabidku}>Create draft</Button>
+          </div>
+        </Sheet>
+      )}
+      {dialogOpen && poloha === "dnes" && (
+        <Sheet
+          otevreny={dialogOpen}
+          nadpis="What needs doing"
+          naZavrit={() => setDialogOpen(false)}
+        >
+          <TextField autoFocus label="What needs doing" fullWidth margin="dense" value={ukolText} onChange={(e) => setUkolText(e.target.value)} />
+          <Select label="Priority" fullWidth margin="dense" value={String(ukolPr)} onChange={(e) => setUkolPr(Number(e.target.value))}>
+            <MenuItem value="1">Today · do it first</MenuItem>
+            <MenuItem value="2">This week · do it soon</MenuItem>
+            <MenuItem value="3">Someday · no rush</MenuItem>
+          </Select>
+          <div className="app-sheet-akce">
+            <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button variant="contained" color="info" disabled={!ukolText.trim()} onClick={ulozUkol}>Add</Button>
+          </div>
+        </Sheet>
       )}
     </VuiBox>
   );

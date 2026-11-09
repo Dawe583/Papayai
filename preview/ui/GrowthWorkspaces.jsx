@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle,
-  MenuItem, Select, TextField } from "@mui/material";
+import { Button, MenuItem, Select, TextField } from "@mui/material";
 import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
+import AppIcon from "./AppIcon.jsx";
+import Sheet from "./Sheet.jsx";
 import { subscribeDataChanged } from "./data-events.js";
 import "./growth.css";
 import "./components.css";
@@ -124,19 +125,22 @@ export function SeoWorkspace() {
         )}
       </div>
 
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} aria-labelledby="seo-dialog-title">
-        <DialogTitle id="seo-dialog-title">Add keyword</DialogTitle>
-        <DialogContent>
+      {dialogOpen && (
+        <Sheet
+          otevreny={dialogOpen}
+          nadpis="Add keyword"
+          naZavrit={() => setDialogOpen(false)}
+        >
           <TextField autoFocus label="Keyword" fullWidth margin="dense" value={novySlovo} onChange={(e) => setNovySlovo(e.target.value)} />
           <TextField label="Position" type="number" fullWidth margin="dense" value={novyPozice} onChange={(e) => setNovyPozice(e.target.value)} />
           <TextField label="Target" fullWidth margin="dense" value={novyCil} onChange={(e) => setNovyCil(e.target.value)} />
           <TextField label="Intent" fullWidth margin="dense" value={novyZamer} onChange={(e) => setNovyZamer(e.target.value)} />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-          <Button variant="contained" color="info" disabled={!novySlovo.trim()} onClick={pridejSlovo}>Add</Button>
-        </DialogActions>
-      </Dialog>
+          <div className="app-sheet-akce">
+            <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button variant="contained" color="info" disabled={!novySlovo.trim()} onClick={pridejSlovo}>Add</Button>
+          </div>
+        </Sheet>
+      )}
     </VuiBox>
   );
 }

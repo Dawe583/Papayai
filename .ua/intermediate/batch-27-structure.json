@@ -1,0 +1,192 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 3,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 3,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 3
+    }
+  },
+  "results": [
+    {
+      "path": "hunter/ODPOVIDAC.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 75,
+      "nonEmptyLines": 55,
+      "sections": [
+        {
+          "heading": "Volitelna rucni souborova predavka Hunteru",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Rozsah",
+          "level": 2,
+          "line": 24
+        },
+        {
+          "heading": "Postup nad pripravenymi internimi daty",
+          "level": 2,
+          "line": 37
+        },
+        {
+          "heading": "Otazka a odpoved",
+          "level": 2,
+          "line": 53
+        },
+        {
+          "heading": "Bezpecnostni hranice",
+          "level": 2,
+          "line": 65
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "hunter/README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 214,
+      "nonEmptyLines": 172,
+      "sections": [
+        {
+          "heading": "Hunter",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Aktualni stav",
+          "level": 2,
+          "line": 11
+        },
+        {
+          "heading": "Hotove v repozitari",
+          "level": 3,
+          "line": 13
+        },
+        {
+          "heading": "Externi blokatory",
+          "level": 3,
+          "line": 35
+        },
+        {
+          "heading": "Datovy tok",
+          "level": 2,
+          "line": 60
+        },
+        {
+          "heading": "Modelova brana",
+          "level": 2,
+          "line": 78
+        },
+        {
+          "heading": "Bezpecnost a zapis",
+          "level": 2,
+          "line": 124
+        },
+        {
+          "heading": "Synx importer",
+          "level": 2,
+          "line": 137
+        },
+        {
+          "heading": "Outreach",
+          "level": 2,
+          "line": 153
+        },
+        {
+          "heading": "Systemd instalace bez spusteni",
+          "level": 2,
+          "line": 166
+        },
+        {
+          "heading": "GitHub Actions",
+          "level": 2,
+          "line": 185
+        },
+        {
+          "heading": "Rucni souborova predavka",
+          "level": 2,
+          "line": 191
+        },
+        {
+          "heading": "Overeni bez ziveho provozu",
+          "level": 2,
+          "line": 198
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 13
+      }
+    },
+    {
+      "path": "hunter/schema.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 123,
+      "nonEmptyLines": 123,
+      "sections": [
+        {
+          "heading": "$schema",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "title",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "description",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "type",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "additionalProperties",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "required",
+          "level": 1,
+          "line": 7
+        },
+        {
+          "heading": "properties",
+          "level": 1,
+          "line": 8
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 7
+      }
+    }
+  ]
+}

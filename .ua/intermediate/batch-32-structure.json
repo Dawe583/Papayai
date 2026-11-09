@@ -1,0 +1,75 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 1,
+  "filesSkipped": [
+    "preview/app.css",
+    "preview/apple-components.css",
+    "preview/apple-liquid.css",
+    "preview/apple-pages.css",
+    "preview/chart-design.css",
+    "preview/console.css",
+    "preview/crm-console.css",
+    "preview/design-system.css",
+    "preview/etalon.css",
+    "preview/grafy.css",
+    "preview/knihovna.css",
+    "preview/knihovna.html",
+    "preview/kokonut.css",
+    "preview/liquid-vrstva.css",
+    "preview/neu.css",
+    "preview/pohyb.css",
+    "preview/povel.css",
+    "preview/premium.css",
+    "preview/print.css"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 1,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "results": [
+    {
+      "path": "preview/pretek-rohatka.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 21,
+      "nonEmptyLines": 21,
+      "sections": [
+        {
+          "heading": "popis",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "sirky",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "doba",
+          "level": 1,
+          "line": 8
+        },
+        {
+          "heading": "kombinace",
+          "level": 1,
+          "line": 11
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 6,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 6,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 6
+    }
+  },
+  "results": [
+    {
+      "path": "supabase/tests/README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 122,
+      "nonEmptyLines": 104,
+      "sections": [
+        {
+          "heading": "LinkedIn database contract",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Which tests need PGlite",
+          "level": 2,
+          "line": 39
+        },
+        {
+          "heading": "Deployment contract",
+          "level": 2,
+          "line": 88
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": "supabase/tests/pg-data.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 33,
+      "nonEmptyLines": 33,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/tests/pg-dukaz.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 329,
+      "nonEmptyLines": 319,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/tests/pg-rozpocet-serazene.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 61,
+      "nonEmptyLines": 61,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    },
+    {
+      "path": "supabase/tests/pg-shim.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 69,
+      "nonEmptyLines": 61,
+      "definitions": [
+        {
+          "name": "auth",
+          "kind": "table",
+          "fields": [
+            "id",
+            "email",
+            "raw_user_meta_data"
+          ],
+          "startLine": 15,
+          "endLine": 15
+        },
+        {
+          "name": "vault",
+          "kind": "table",
+          "fields": [
+            "name",
+            "secret"
+          ],
+          "startLine": 28,
+          "endLine": 28
+        },
+        {
+          "name": "vault",
+          "kind": "table",
+          "fields": [
+            "id",
+            "name",
+            "secret"
+          ],
+          "startLine": 48,
+          "endLine": 48
+        },
+        {
+          "name": "vault",
+          "kind": "view",
+          "fields": [],
+          "startLine": 49,
+          "endLine": 49
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 4
+      }
+    },
+    {
+      "path": "supabase/tests/workspace-rls.sql",
+      "language": "sql",
+      "fileCategory": "data",
+      "totalLines": 82,
+      "nonEmptyLines": 79,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 0
+      }
+    }
+  ]
+}

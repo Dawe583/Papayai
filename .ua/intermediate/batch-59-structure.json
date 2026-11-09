@@ -1,0 +1,491 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 25,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 25,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 25,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/list/listItem.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 30,
+      "nonEmptyLines": 22,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/list/listItemText.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 26,
+      "nonEmptyLines": 19,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/menu/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 66,
+      "nonEmptyLines": 55,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/menu/menuItem.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 48,
+      "nonEmptyLines": 37,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/popover.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 40,
+      "nonEmptyLines": 30,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/sidenav.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 52,
+      "nonEmptyLines": 40,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/slider.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 75,
+      "nonEmptyLines": 59,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/stepper/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 38,
+      "nonEmptyLines": 27,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/stepper/step.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 28,
+      "nonEmptyLines": 20,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/stepper/stepConnector.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 52,
+      "nonEmptyLines": 39,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/stepper/stepIcon.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 61,
+      "nonEmptyLines": 49,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/stepper/stepLabel.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 48,
+      "nonEmptyLines": 36,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/svgIcon.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 40,
+      "nonEmptyLines": 29,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/table/tableCell.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 40,
+      "nonEmptyLines": 30,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/table/tableContainer.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 57,
+      "nonEmptyLines": 48,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/table/tableHead.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 35,
+      "nonEmptyLines": 25,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/tabs/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 63,
+      "nonEmptyLines": 49,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/tabs/tab.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 66,
+      "nonEmptyLines": 53,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/tooltip.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 57,
+      "nonEmptyLines": 44,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/boxShadow.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 37,
+      "nonEmptyLines": 26,
+      "functions": [
+        {
+          "name": "boxShadow",
+          "startLine": 27,
+          "endLine": 35,
+          "params": [
+            "color",
+            "opacity"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "boxShadow",
+          "callee": "pxToRem",
+          "lineNumber": 31
+        },
+        {
+          "caller": "boxShadow",
+          "callee": "pxToRem",
+          "lineNumber": 31
+        },
+        {
+          "caller": "boxShadow",
+          "callee": "pxToRem",
+          "lineNumber": 31
+        },
+        {
+          "caller": "boxShadow",
+          "callee": "pxToRem",
+          "lineNumber": 31
+        },
+        {
+          "caller": "boxShadow",
+          "callee": "rgba",
+          "lineNumber": 31
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/gradientChartLine.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 38,
+      "nonEmptyLines": 26,
+      "functions": [
+        {
+          "name": "gradientChartLine",
+          "startLine": 26,
+          "endLine": 36,
+          "params": [
+            "chart",
+            "color"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "gradientChartLine",
+          "callee": "chart.getContext",
+          "lineNumber": 27
+        },
+        {
+          "caller": "gradientChartLine",
+          "callee": "ctx.createLinearGradient",
+          "lineNumber": 28
+        },
+        {
+          "caller": "gradientChartLine",
+          "callee": "rgba(color, opacity).toString",
+          "lineNumber": 29
+        },
+        {
+          "caller": "gradientChartLine",
+          "callee": "rgba",
+          "lineNumber": 29
+        },
+        {
+          "caller": "gradientChartLine",
+          "callee": "gradientStroke.addColorStop",
+          "lineNumber": 31
+        },
+        {
+          "caller": "gradientChartLine",
+          "callee": "gradientStroke.addColorStop",
+          "lineNumber": 32
+        },
+        {
+          "caller": "gradientChartLine",
+          "callee": "gradientStroke.addColorStop",
+          "lineNumber": 33
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/hexToRgb.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 31,
+      "nonEmptyLines": 21,
+      "functions": [
+        {
+          "name": "hexToRgb",
+          "startLine": 27,
+          "endLine": 29,
+          "params": [
+            "color"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "hexToRgb",
+          "callee": "chroma(color).rgb().join",
+          "lineNumber": 28
+        },
+        {
+          "caller": "hexToRgb",
+          "callee": "chroma(color).rgb",
+          "lineNumber": 28
+        },
+        {
+          "caller": "hexToRgb",
+          "callee": "chroma",
+          "lineNumber": 28
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/linearGradient.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 30,
+      "nonEmptyLines": 21,
+      "functions": [
+        {
+          "name": "linearGradient",
+          "startLine": 23,
+          "endLine": 28,
+          "params": [
+            "color",
+            "colorState",
+            "angle"
+          ]
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/pxToRem.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 27,
+      "nonEmptyLines": 18,
+      "functions": [
+        {
+          "name": "pxToRem",
+          "startLine": 23,
+          "endLine": 25,
+          "params": [
+            "number"
+          ]
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/radialGradient.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 30,
+      "nonEmptyLines": 21,
+      "functions": [
+        {
+          "name": "radialGradient",
+          "startLine": 23,
+          "endLine": 28,
+          "params": [
+            "color",
+            "colorState",
+            "angle"
+          ]
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    }
+  ]
+}

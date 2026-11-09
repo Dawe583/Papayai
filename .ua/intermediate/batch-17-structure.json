@@ -1,0 +1,282 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 8,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 8,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 8
+    }
+  },
+  "results": [
+    {
+      "path": ".claude/skills/graphify/references/add-watch.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 56,
+      "nonEmptyLines": 40,
+      "sections": [
+        {
+          "heading": "graphify reference: add a URL and watch a folder",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "For /graphify add",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "For --watch",
+          "level": 2,
+          "line": 39
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": ".claude/skills/graphify/references/exports.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 87,
+      "nonEmptyLines": 58,
+      "sections": [
+        {
+          "heading": "graphify reference: extra exports and benchmark",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Step 6b - Wiki (only if --wiki flag)",
+          "level": 3,
+          "line": 5
+        },
+        {
+          "heading": "Step 7 - Neo4j export (only if --neo4j or --neo4j-push flag)",
+          "level": 3,
+          "line": 15
+        },
+        {
+          "heading": "Step 7a - FalkorDB export (only if --falkordb or --falkordb-push flag)",
+          "level": 3,
+          "line": 31
+        },
+        {
+          "heading": "Step 7b - SVG export (only if --svg flag)",
+          "level": 3,
+          "line": 47
+        },
+        {
+          "heading": "Step 7c - GraphML export (only if --graphml flag)",
+          "level": 3,
+          "line": 53
+        },
+        {
+          "heading": "Step 7d - MCP server (only if --mcp flag)",
+          "level": 3,
+          "line": 59
+        },
+        {
+          "heading": "Step 8 - Token reduction benchmark (only if total_words > 5000)",
+          "level": 3,
+          "line": 79
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 8
+      }
+    },
+    {
+      "path": ".claude/skills/graphify/references/extraction-spec.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 70,
+      "nonEmptyLines": 56,
+      "sections": [
+        {
+          "heading": "graphify reference: extraction subagent prompt",
+          "level": 1,
+          "line": 1
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": ".claude/skills/graphify/references/github-and-merge.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 46,
+      "nonEmptyLines": 36,
+      "sections": [
+        {
+          "heading": "graphify reference: GitHub clone and cross-repo merge",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Step 0 - Clone GitHub repo(s) (only if a GitHub URL was given)",
+          "level": 3,
+          "line": 5
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 2
+      }
+    },
+    {
+      "path": ".claude/skills/graphify/references/hooks.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 33,
+      "nonEmptyLines": 21,
+      "sections": [
+        {
+          "heading": "graphify reference: commit hook and native CLAUDE.md integration",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "For git commit hook",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "For native CLAUDE.md integration",
+          "level": 2,
+          "line": 21
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": ".claude/skills/graphify/references/query.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 311,
+      "nonEmptyLines": 249,
+      "sections": [
+        {
+          "heading": "graphify reference: query, path, explain",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Step 0 — Constrained query expansion (REQUIRED before traversal)",
+          "level": 3,
+          "line": 23
+        },
+        {
+          "heading": "Step 1 — Traversal",
+          "level": 3,
+          "line": 61
+        },
+        {
+          "heading": "For /graphify path",
+          "level": 2,
+          "line": 186
+        },
+        {
+          "heading": "For /graphify explain",
+          "level": 2,
+          "line": 254
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": ".claude/skills/graphify/references/transcribe.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 52,
+      "nonEmptyLines": 36,
+      "sections": [
+        {
+          "heading": "graphify reference: transcribe video and audio",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Step 2.5 - Transcribe video / audio files (only if video files detected)",
+          "level": 3,
+          "line": 5
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 2
+      }
+    },
+    {
+      "path": ".claude/skills/graphify/references/update.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 210,
+      "nonEmptyLines": 177,
+      "sections": [
+        {
+          "heading": "graphify reference: incremental update and cluster-only",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "For --update (incremental re-extraction)",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "For --cluster-only",
+          "level": 2,
+          "line": 202
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    }
+  ]
+}

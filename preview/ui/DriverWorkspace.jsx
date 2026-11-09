@@ -1,20 +1,19 @@
 import { useEffect, useState } from "react";
 import Card from "@mui/material/Card";
 import Grid from "@mui/material/Grid";
-import Icon from "@mui/material/Icon";
 import VuiBox from "components/VuiBox";
 import VuiButton from "components/VuiButton";
 import VuiTypography from "components/VuiTypography";
-import { IoWallet, IoStatsChart, IoDocumentText, IoBuild, IoGlobe, IoRocketSharp } from "react-icons/io5";
+import AppIcon from "./AppIcon.jsx";
 import { subscribeDataChanged } from "./data-events.js";
 
 const metrics = [
-  ["runway", "Runway days", "runway", IoRocketSharp],
-  ["cash", "Cash this month", "cashMesic", IoWallet],
-  ["overdue", "Overdue", "overdue", IoStatsChart],
-  ["pipeline", "Weighted pipeline", "pipelineVazena", IoGlobe],
-  ["tasks", "Tasks today", "ukolyDnes", IoBuild],
-  ["contracts", "Contracts ending", "smlouvyKonci", IoDocumentText],
+  ["runway", "Runway days", "runway", "radar"],
+  ["cash", "Cash this month", "cashMesic", "wallet"],
+  ["overdue", "Overdue", "overdue", "chart-column"],
+  ["pipeline", "Weighted pipeline", "pipelineVazena", "info"],
+  ["tasks", "Tasks today", "ukolyDnes", "info"],
+  ["contracts", "Contracts ending", "smlouvyKonci", "file-text"],
 ];
 
 function readModel() {
@@ -58,7 +57,7 @@ export default function DriverWorkspace({ embedded = false }) {
       minHeight={embedded ? undefined : "calc(100vh - 120px)"}
       px={embedded ? 0 : 3}
       py={embedded ? 0 : 3}
-      sx={embedded ? undefined : { backgroundColor: "#030c1d", borderRadius: "20px" }}
+      sx={embedded ? undefined : { background: "var(--mat-regular)", borderRadius: "var(--neu-radius-m)" }}
     >
       {!embedded && (
         <VuiTypography component="h1" className="workspace-page-title" variant="h4" color="white" fontWeight="bold" mb={3}>
@@ -88,11 +87,11 @@ export default function DriverWorkspace({ embedded = false }) {
                     flex="0 0 auto"
                     width="3rem"
                     height="3rem"
-                    borderRadius="lg"
-                    bgColor="info"
-                    color="white"
+                    borderRadius="var(--neu-radius-m)"
+                    bgColor="var(--akcent)"
+                    color="var(--neu-akcent-tuz)"
                   >
-                    <Icon component={Glyph} fontSize="small" color="inherit" />
+                    <AppIcon name={Glyph} size={20} barva="currentColor" aria-hidden="true" />
                   </VuiBox>
                 </VuiBox>
               </Card>

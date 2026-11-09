@@ -1,0 +1,5520 @@
+{
+  "scriptCompleted": true,
+  "contentDigest": "dc0353e19ebc0f136b787a0eae4b4e3a2a68ac26631b8b60180bb58cf81962f3",
+  "files": [
+    {
+      "path": ".agents/skills/apple-hig/SKILL.md",
+      "language": "markdown",
+      "sizeLines": 393,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".agents/skills/papayai-bez-fikce/SKILL.md",
+      "language": "markdown",
+      "sizeLines": 45,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".agents/skills/papayai-brany/SKILL.md",
+      "language": "markdown",
+      "sizeLines": 58,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".agents/skills/papayai-drahy/SKILL.md",
+      "language": "markdown",
+      "sizeLines": 71,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".agents/skills/papayai-kuze-surface/SKILL.md",
+      "language": "markdown",
+      "sizeLines": 75,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".agents/skills/papayai-pomlcky/SKILL.md",
+      "language": "markdown",
+      "sizeLines": 29,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".agents/skills/papayai-stavba/SKILL.md",
+      "language": "markdown",
+      "sizeLines": 40,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".claude/agents/obrazovka.md",
+      "language": "markdown",
+      "sizeLines": 75,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".claude/agents/revizor.md",
+      "language": "markdown",
+      "sizeLines": 106,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".claude/graphify.sh",
+      "language": "shell",
+      "sizeLines": 84,
+      "fileCategory": "script"
+    },
+    {
+      "path": ".claude/settings.json",
+      "language": "json",
+      "sizeLines": 49,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".claude/skills/graphify/.graphify_version",
+      "language": "unknown",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".claude/skills/graphify/SKILL.md",
+      "language": "markdown",
+      "sizeLines": 713,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".claude/skills/graphify/references/add-watch.md",
+      "language": "markdown",
+      "sizeLines": 56,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".claude/skills/graphify/references/exports.md",
+      "language": "markdown",
+      "sizeLines": 87,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".claude/skills/graphify/references/extraction-spec.md",
+      "language": "markdown",
+      "sizeLines": 70,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".claude/skills/graphify/references/github-and-merge.md",
+      "language": "markdown",
+      "sizeLines": 46,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".claude/skills/graphify/references/hooks.md",
+      "language": "markdown",
+      "sizeLines": 33,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".claude/skills/graphify/references/query.md",
+      "language": "markdown",
+      "sizeLines": 311,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".claude/skills/graphify/references/transcribe.md",
+      "language": "markdown",
+      "sizeLines": 52,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".claude/skills/graphify/references/update.md",
+      "language": "markdown",
+      "sizeLines": 210,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".github/vydani.md",
+      "language": "markdown",
+      "sizeLines": 15,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".github/workflows/lihunt.yml",
+      "language": "yaml",
+      "sizeLines": 200,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".github/workflows/obal.yml",
+      "language": "yaml",
+      "sizeLines": 250,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".github/workflows/seo.yml",
+      "language": "yaml",
+      "sizeLines": 106,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".github/workflows/tym.yml",
+      "language": "yaml",
+      "sizeLines": 185,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".github/workflows/web.yml",
+      "language": "yaml",
+      "sizeLines": 27,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".gitlab-ci.yml",
+      "language": "yaml",
+      "sizeLines": 153,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".gitlab/issue_templates/bug.md",
+      "language": "markdown",
+      "sizeLines": 26,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".gitlab/issue_templates/change.md",
+      "language": "markdown",
+      "sizeLines": 26,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".gitlab/merge_request_templates/Default.md",
+      "language": "markdown",
+      "sizeLines": 27,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".graphifyignore",
+      "language": "unknown",
+      "sizeLines": 22,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".prime/agent/settings.json",
+      "language": "json",
+      "sizeLines": 6,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".superpowers/brainstorm/.last-port",
+      "language": "unknown",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".superpowers/brainstorm/.last-token",
+      "language": "unknown",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".superpowers/brainstorm/28736-1791128526/content/style-directions.html",
+      "language": "html",
+      "sizeLines": 19,
+      "fileCategory": "markup"
+    },
+    {
+      "path": ".superpowers/brainstorm/28736-1791128526/state/server-info",
+      "language": "unknown",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".superpowers/brainstorm/28736-1791128526/state/server-instance-id",
+      "language": "unknown",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".superpowers/brainstorm/28736-1791128526/state/server.pid",
+      "language": "pid",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".superpowers/brainstorm/4383-1791131662/content/style-directions-v2.html",
+      "language": "html",
+      "sizeLines": 19,
+      "fileCategory": "markup"
+    },
+    {
+      "path": ".superpowers/brainstorm/4383-1791131662/state/server-info",
+      "language": "unknown",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".superpowers/brainstorm/4383-1791131662/state/server-instance-id",
+      "language": "unknown",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".superpowers/brainstorm/4383-1791131662/state/server.pid",
+      "language": "pid",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".superpowers/brainstorm/4728-1791131713/state/server-info",
+      "language": "unknown",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".superpowers/brainstorm/4728-1791131713/state/server-instance-id",
+      "language": "unknown",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".superpowers/brainstorm/4728-1791131713/state/server.pid",
+      "language": "pid",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".superpowers/brainstorm/5994-1791132027/content/adaptive-rich-components.html",
+      "language": "html",
+      "sizeLines": 56,
+      "fileCategory": "markup"
+    },
+    {
+      "path": ".superpowers/brainstorm/5994-1791132027/content/approved-direction-next-spec.html",
+      "language": "html",
+      "sizeLines": 0,
+      "fileCategory": "markup"
+    },
+    {
+      "path": ".superpowers/brainstorm/5994-1791132027/content/integrated-graphite-design.html",
+      "language": "html",
+      "sizeLines": 2,
+      "fileCategory": "markup"
+    },
+    {
+      "path": ".superpowers/brainstorm/5994-1791132027/content/premium-icon-directions.html",
+      "language": "html",
+      "sizeLines": 2,
+      "fileCategory": "markup"
+    },
+    {
+      "path": ".superpowers/brainstorm/5994-1791132027/content/style-directions-v3.html",
+      "language": "html",
+      "sizeLines": 19,
+      "fileCategory": "markup"
+    },
+    {
+      "path": ".superpowers/brainstorm/5994-1791132027/content/whole-app-palettes.html",
+      "language": "html",
+      "sizeLines": 2,
+      "fileCategory": "markup"
+    },
+    {
+      "path": ".superpowers/brainstorm/5994-1791132027/state/server-instance-id",
+      "language": "unknown",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".superpowers/brainstorm/5994-1791132027/state/server-stopped",
+      "language": "unknown",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".superpowers/brainstorm/5994-1791132027/state/server.pid",
+      "language": "pid",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".ua/config.json",
+      "language": "json",
+      "sizeLines": 3,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".vercelignore",
+      "language": "unknown",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "AGENTS.md",
+      "language": "markdown",
+      "sizeLines": 257,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "CLAUDE.md",
+      "language": "markdown",
+      "sizeLines": 145,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "CODEOWNERS",
+      "language": "unknown",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 401,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "SECURITY.md",
+      "language": "markdown",
+      "sizeLines": 79,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "WATCHDOG.yml",
+      "language": "yaml",
+      "sizeLines": 25,
+      "fileCategory": "config"
+    },
+    {
+      "path": "docs/01-koncept.md",
+      "language": "markdown",
+      "sizeLines": 178,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/02-moduly.md",
+      "language": "markdown",
+      "sizeLines": 496,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/04-plan.md",
+      "language": "markdown",
+      "sizeLines": 190,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/05-vyzkum.md",
+      "language": "markdown",
+      "sizeLines": 302,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/06-penize.md",
+      "language": "markdown",
+      "sizeLines": 429,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/07-dodelani.md",
+      "language": "markdown",
+      "sizeLines": 313,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/08-cim-nahradit-cas.md",
+      "language": "markdown",
+      "sizeLines": 513,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/09-agent.md",
+      "language": "markdown",
+      "sizeLines": 644,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/10-smlouva-revize.md",
+      "language": "markdown",
+      "sizeLines": 153,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/11-pojmenovani.md",
+      "language": "markdown",
+      "sizeLines": 183,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/12-smlouva-radar-outreach.md",
+      "language": "markdown",
+      "sizeLines": 94,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/13-prime-agent.md",
+      "language": "markdown",
+      "sizeLines": 57,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/14-tym.md",
+      "language": "markdown",
+      "sizeLines": 152,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/15-rozdelovnik-reporty-github.md",
+      "language": "markdown",
+      "sizeLines": 476,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/16-backlog.md",
+      "language": "markdown",
+      "sizeLines": 1665,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/17-navod.md",
+      "language": "markdown",
+      "sizeLines": 501,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/20-upgrade.md",
+      "language": "markdown",
+      "sizeLines": 472,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/21-slovnik.md",
+      "language": "markdown",
+      "sizeLines": 361,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/22-agenti.md",
+      "language": "markdown",
+      "sizeLines": 110,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/25-vlna5-funkce.md",
+      "language": "markdown",
+      "sizeLines": 128,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/26-vlna6.md",
+      "language": "markdown",
+      "sizeLines": 95,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/27-vlna8.md",
+      "language": "markdown",
+      "sizeLines": 222,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/28-main-dodelani.md",
+      "language": "markdown",
+      "sizeLines": 305,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/29-appstore.md",
+      "language": "markdown",
+      "sizeLines": 264,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/30-soukromi.md",
+      "language": "markdown",
+      "sizeLines": 475,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/31-bez-xcode.md",
+      "language": "markdown",
+      "sizeLines": 221,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/32-vlna10.md",
+      "language": "markdown",
+      "sizeLines": 111,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/33-vlna11.md",
+      "language": "markdown",
+      "sizeLines": 296,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/34-vlna12.md",
+      "language": "markdown",
+      "sizeLines": 163,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/35-vlna13.md",
+      "language": "markdown",
+      "sizeLines": 776,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/36-leadautomatizace.md",
+      "language": "markdown",
+      "sizeLines": 553,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/37-vlna14.md",
+      "language": "markdown",
+      "sizeLines": 335,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/38-vlna15.md",
+      "language": "markdown",
+      "sizeLines": 364,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/39-vlna16-data.md",
+      "language": "markdown",
+      "sizeLines": 242,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/40-vlna16.md",
+      "language": "markdown",
+      "sizeLines": 135,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/40-vlna17.md",
+      "language": "markdown",
+      "sizeLines": 263,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/41-vlna18.md",
+      "language": "markdown",
+      "sizeLines": 1905,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/42-seo.md",
+      "language": "markdown",
+      "sizeLines": 354,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/43-seo-openseo.md",
+      "language": "markdown",
+      "sizeLines": 102,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/44-crm-odoo.md",
+      "language": "markdown",
+      "sizeLines": 121,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/46-vlna19.md",
+      "language": "markdown",
+      "sizeLines": 210,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/apple-design.md",
+      "language": "markdown",
+      "sizeLines": 89,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/apple-plans/01-materials.md",
+      "language": "markdown",
+      "sizeLines": 1584,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/apple-plans/03-typography.md",
+      "language": "markdown",
+      "sizeLines": 1533,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/apple-plans/05-accessibility.md",
+      "language": "markdown",
+      "sizeLines": 1161,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/apple-plans/06-components.md",
+      "language": "markdown",
+      "sizeLines": 1049,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/apple-plans/07-inputs.md",
+      "language": "markdown",
+      "sizeLines": 644,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/apple-plans/08-principles.md",
+      "language": "markdown",
+      "sizeLines": 774,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/apple-plans/09-patterns.md",
+      "language": "markdown",
+      "sizeLines": 938,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/apple-plans/10-technologies.md",
+      "language": "markdown",
+      "sizeLines": 963,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/design/apple-liquid-glass.md",
+      "language": "markdown",
+      "sizeLines": 156,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/linkedin-automation-verification.md",
+      "language": "markdown",
+      "sizeLines": 86,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/linkedin-discovery-verification.md",
+      "language": "markdown",
+      "sizeLines": 194,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/linkedin-profile-backend-verification.md",
+      "language": "markdown",
+      "sizeLines": 97,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/material.md",
+      "language": "markdown",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/rebuild/1.0.1-function-audit.md",
+      "language": "markdown",
+      "sizeLines": 228,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/rebuild/1.0.1-operations-audit.md",
+      "language": "markdown",
+      "sizeLines": 320,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/rebuild/1.0.1-release.md",
+      "language": "markdown",
+      "sizeLines": 31,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/rebuild/audit.md",
+      "language": "markdown",
+      "sizeLines": 190,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/rebuild/console-backend.md",
+      "language": "markdown",
+      "sizeLines": 183,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/rebuild/data-reliability.md",
+      "language": "markdown",
+      "sizeLines": 62,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/rebuild/decisions.md",
+      "language": "markdown",
+      "sizeLines": 78,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/rebuild/ios-readiness.md",
+      "language": "markdown",
+      "sizeLines": 130,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/rebuild/report.md",
+      "language": "markdown",
+      "sizeLines": 60,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/rebuild/strategie-migrace.md",
+      "language": "markdown",
+      "sizeLines": 89,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-04-papayai-apple-hig-visual-redesign.md",
+      "language": "markdown",
+      "sizeLines": 271,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-10-04-papayai-apple-hig-visual-redesign.md",
+      "language": "markdown",
+      "sizeLines": 157,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "fix_nacti.py",
+      "language": "python",
+      "sizeLines": 80,
+      "fileCategory": "code"
+    },
+    {
+      "path": "graphify-out/.metadata_never_index",
+      "language": "unknown",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "graphify-out/.obsidian/app.json",
+      "language": "json",
+      "sizeLines": 0,
+      "fileCategory": "config"
+    },
+    {
+      "path": "graphify-out/.obsidian/appearance.json",
+      "language": "json",
+      "sizeLines": 0,
+      "fileCategory": "config"
+    },
+    {
+      "path": "graphify-out/.obsidian/core-plugins.json",
+      "language": "json",
+      "sizeLines": 31,
+      "fileCategory": "config"
+    },
+    {
+      "path": "graphify-out/.obsidian/graph.json",
+      "language": "json",
+      "sizeLines": 21,
+      "fileCategory": "config"
+    },
+    {
+      "path": "graphify-out/.obsidian/workspace.json",
+      "language": "json",
+      "sizeLines": 185,
+      "fileCategory": "config"
+    },
+    {
+      "path": "graphify-out/GRAPH_REPORT.md",
+      "language": "markdown",
+      "sizeLines": 2746,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "graphify-out/graph.json",
+      "language": "json",
+      "sizeLines": 401822,
+      "fileCategory": "config"
+    },
+    {
+      "path": "graphify-out/manifest.json",
+      "language": "json",
+      "sizeLines": 3907,
+      "fileCategory": "config"
+    },
+    {
+      "path": "graphify-out/most.py",
+      "language": "python",
+      "sizeLines": 114,
+      "fileCategory": "code"
+    },
+    {
+      "path": "graphify-out/popisky.py",
+      "language": "python",
+      "sizeLines": 216,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/ODPOVIDAC.md",
+      "language": "markdown",
+      "sizeLines": 75,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "hunter/README.md",
+      "language": "markdown",
+      "sizeLines": 214,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "hunter/beh.js",
+      "language": "javascript",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/bezmodelu.js",
+      "language": "javascript",
+      "sizeLines": 169,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/brief.js",
+      "language": "javascript",
+      "sizeLines": 489,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/databaze.js",
+      "language": "javascript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/import-synx-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 95,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/import-synx.js",
+      "language": "javascript",
+      "sizeLines": 376,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/mapa.js",
+      "language": "javascript",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/mozek-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 262,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/mozek.js",
+      "language": "javascript",
+      "sizeLines": 376,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/nasucho.js",
+      "language": "javascript",
+      "sizeLines": 1585,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/outreach-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 89,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/outreach.js",
+      "language": "javascript",
+      "sizeLines": 95,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/overit.js",
+      "language": "javascript",
+      "sizeLines": 622,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/pisar.js",
+      "language": "javascript",
+      "sizeLines": 431,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/posud.js",
+      "language": "javascript",
+      "sizeLines": 422,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/psani.js",
+      "language": "javascript",
+      "sizeLines": 693,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/publikuj.js",
+      "language": "javascript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/sber.js",
+      "language": "javascript",
+      "sizeLines": 251,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/schema.json",
+      "language": "json",
+      "sizeLines": 123,
+      "fileCategory": "config"
+    },
+    {
+      "path": "hunter/spolecne.js",
+      "language": "javascript",
+      "sizeLines": 89,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/systemd/database.env.example",
+      "language": "example",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/systemd/hunter.env.example",
+      "language": "example",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/systemd/install-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 239,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/systemd/install-node-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 136,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/systemd/install-node.sh",
+      "language": "shell",
+      "sizeLines": 131,
+      "fileCategory": "script"
+    },
+    {
+      "path": "hunter/systemd/install.sh",
+      "language": "shell",
+      "sizeLines": 224,
+      "fileCategory": "script"
+    },
+    {
+      "path": "hunter/systemd/nvidia.env.example",
+      "language": "example",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/systemd/outreach.env.example",
+      "language": "example",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/systemd/papayai-hunter.service",
+      "language": "service",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/systemd/papayai-hunter.timer",
+      "language": "timer",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/systemd/papayai-outreach.service",
+      "language": "service",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/systemd/papayai-outreach.timer",
+      "language": "timer",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/vzorek/hlidac.json",
+      "language": "json",
+      "sizeLines": 116,
+      "fileCategory": "config"
+    },
+    {
+      "path": "hunter/vzorek/http-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 51,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/vzorek/odpovedi.js",
+      "language": "javascript",
+      "sizeLines": 247,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/vzorek/res.csv",
+      "language": "csv",
+      "sizeLines": 9,
+      "fileCategory": "data"
+    },
+    {
+      "path": "hunter/vzorek/rss-atom.xml",
+      "language": "xml",
+      "sizeLines": 26,
+      "fileCategory": "config"
+    },
+    {
+      "path": "hunter/vzorek/rss-clanky.xml",
+      "language": "xml",
+      "sizeLines": 65,
+      "fileCategory": "config"
+    },
+    {
+      "path": "hunter/vzorek/smlouvy-dump.xml",
+      "language": "xml",
+      "sizeLines": 173,
+      "fileCategory": "config"
+    },
+    {
+      "path": "hunter/vzorek/smlouvy-index.xml",
+      "language": "xml",
+      "sizeLines": 29,
+      "fileCategory": "config"
+    },
+    {
+      "path": "hunter/zdroje/hlidac.js",
+      "language": "javascript",
+      "sizeLines": 160,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/zdroje/naive.js",
+      "language": "javascript",
+      "sizeLines": 144,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/zdroje/nastroje.js",
+      "language": "javascript",
+      "sizeLines": 219,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/zdroje/portaly.js",
+      "language": "javascript",
+      "sizeLines": 396,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/zdroje/recenze-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 92,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/zdroje/recenze.js",
+      "language": "javascript",
+      "sizeLines": 296,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/zdroje/res.js",
+      "language": "javascript",
+      "sizeLines": 300,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/zdroje/rss.js",
+      "language": "javascript",
+      "sizeLines": 236,
+      "fileCategory": "code"
+    },
+    {
+      "path": "hunter/zdroje/smlouvy.js",
+      "language": "javascript",
+      "sizeLines": 351,
+      "fileCategory": "code"
+    },
+    {
+      "path": "index.html",
+      "language": "html",
+      "sizeLines": 75018,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "ios/EtalonUI/Package.swift",
+      "language": "swift",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
+      "language": "swift",
+      "sizeLines": 187,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Dock.swift",
+      "language": "swift",
+      "sizeLines": 205,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Medallion.swift",
+      "language": "swift",
+      "sizeLines": 319,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Rule.swift",
+      "language": "swift",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Skin.swift",
+      "language": "swift",
+      "sizeLines": 206,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Tokens.swift",
+      "language": "swift",
+      "sizeLines": 162,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
+      "language": "swift",
+      "sizeLines": 259,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/Papayai/Papayai.xcodeproj/project.pbxproj",
+      "language": "pbxproj",
+      "sizeLines": 306,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/Papayai/Papayai.xcodeproj/xcshareddata/xcschemes/Papayai.xcscheme",
+      "language": "xcscheme",
+      "sizeLines": 78,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/Papayai/Papayai/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "language": "json",
+      "sizeLines": 13,
+      "fileCategory": "config"
+    },
+    {
+      "path": "ios/Papayai/Papayai/Assets.xcassets/Contents.json",
+      "language": "json",
+      "sizeLines": 6,
+      "fileCategory": "config"
+    },
+    {
+      "path": "ios/Papayai/Papayai/Info.plist",
+      "language": "xml",
+      "sizeLines": 101,
+      "fileCategory": "config"
+    },
+    {
+      "path": "ios/Papayai/Papayai/PapayaiApp.swift",
+      "language": "swift",
+      "sizeLines": 647,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/Papayai/Papayai/PrivacyInfo.xcprivacy",
+      "language": "xcprivacy",
+      "sizeLines": 68,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/Papayai/README.md",
+      "language": "markdown",
+      "sizeLines": 352,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "ios/Papayai/nasucho.py",
+      "language": "python",
+      "sizeLines": 359,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/Papayai/pripravit.sh",
+      "language": "shell",
+      "sizeLines": 57,
+      "fileCategory": "script"
+    },
+    {
+      "path": "ios/Papayai/store.py",
+      "language": "python",
+      "sizeLines": 690,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ios/README.md",
+      "language": "markdown",
+      "sizeLines": 120,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "lihunt/README.md",
+      "language": "markdown",
+      "sizeLines": 73,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "lihunt/analyza-test.cjs",
+      "language": "javascript",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/analyza.js",
+      "language": "javascript",
+      "sizeLines": 96,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/audit-redirect-test.cjs",
+      "language": "javascript",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/audit.js",
+      "language": "javascript",
+      "sizeLines": 360,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/beh-test.cjs",
+      "language": "javascript",
+      "sizeLines": 122,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/beh.js",
+      "language": "javascript",
+      "sizeLines": 337,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/cile.json",
+      "language": "json",
+      "sizeLines": 50,
+      "fileCategory": "config"
+    },
+    {
+      "path": "lihunt/collector-ares-test.cjs",
+      "language": "javascript",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/collector-evidence-test.cjs",
+      "language": "javascript",
+      "sizeLines": 57,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/collector-recurring-test.cjs",
+      "language": "javascript",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/collector-replay.cjs",
+      "language": "javascript",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/klic-test.cjs",
+      "language": "javascript",
+      "sizeLines": 137,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/klic.js",
+      "language": "javascript",
+      "sizeLines": 182,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/kontrola.js",
+      "language": "javascript",
+      "sizeLines": 92,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/nasucho.js",
+      "language": "javascript",
+      "sizeLines": 130,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/overit.js",
+      "language": "javascript",
+      "sizeLines": 216,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/pipeline-test.cjs",
+      "language": "javascript",
+      "sizeLines": 50,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/plan-test.cjs",
+      "language": "javascript",
+      "sizeLines": 22,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/plan.js",
+      "language": "javascript",
+      "sizeLines": 49,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/profile-research-test.cjs",
+      "language": "javascript",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/profile-research.js",
+      "language": "javascript",
+      "sizeLines": 144,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/public-http-deno-test.cjs",
+      "language": "javascript",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/public-http-test.cjs",
+      "language": "javascript",
+      "sizeLines": 78,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/public-http.js",
+      "language": "javascript",
+      "sizeLines": 227,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/recurring-test.cjs",
+      "language": "javascript",
+      "sizeLines": 203,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/research-fixture.cjs",
+      "language": "javascript",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/sber.js",
+      "language": "javascript",
+      "sizeLines": 1135,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/spotreba-test.cjs",
+      "language": "javascript",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/vzorek/ares.json",
+      "language": "json",
+      "sizeLines": 11,
+      "fileCategory": "config"
+    },
+    {
+      "path": "lihunt/vzorek/davka.json",
+      "language": "json",
+      "sizeLines": 19,
+      "fileCategory": "config"
+    },
+    {
+      "path": "lihunt/vzorek/inzeraty.json",
+      "language": "json",
+      "sizeLines": 18,
+      "fileCategory": "config"
+    },
+    {
+      "path": "lihunt/vzorek/jobs.html",
+      "language": "html",
+      "sizeLines": 13,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "lihunt/vzorek/prace.html",
+      "language": "html",
+      "sizeLines": 9,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "lihunt/vzorek/profesia.html",
+      "language": "html",
+      "sizeLines": 9,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "lihunt/vzorek/serper.json",
+      "language": "json",
+      "sizeLines": 16,
+      "fileCategory": "config"
+    },
+    {
+      "path": "lihunt/vzorek/web.html",
+      "language": "html",
+      "sizeLines": 18,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "lihunt/website-operator-test.cjs",
+      "language": "javascript",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/website-operator.js",
+      "language": "javascript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lihunt/zapis.js",
+      "language": "javascript",
+      "sizeLines": 287,
+      "fileCategory": "code"
+    },
+    {
+      "path": "linetapp/assets/index-DW8OLLTh.css",
+      "language": "css",
+      "sizeLines": 1,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "linetapp/assets/index-M0RJ9pVm.js",
+      "language": "javascript",
+      "sizeLines": 146,
+      "fileCategory": "code"
+    },
+    {
+      "path": "linetapp/assets/supabase-l0sNRNKZ.js",
+      "language": "javascript",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "linetapp/assets/vendor-BE574ogG.js",
+      "language": "javascript",
+      "sizeLines": 3,
+      "fileCategory": "code"
+    },
+    {
+      "path": "linetapp/index.html",
+      "language": "html",
+      "sizeLines": 19,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "linetapp/manifest.webmanifest",
+      "language": "webmanifest",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "linetapp/sw.js",
+      "language": "javascript",
+      "sizeLines": 122,
+      "fileCategory": "code"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "language": "webmanifest",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "measure-dock.mjs",
+      "language": "javascript",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "nahled/index.html",
+      "language": "html",
+      "sizeLines": 53312,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "package.json",
+      "language": "json",
+      "sizeLines": 41,
+      "fileCategory": "config"
+    },
+    {
+      "path": "pomocnik/README-HELPER-SETUP.md",
+      "language": "markdown",
+      "sizeLines": 106,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "pomocnik/README.md",
+      "language": "markdown",
+      "sizeLines": 159,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "pomocnik/fronta.js",
+      "language": "javascript",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/klient.js",
+      "language": "javascript",
+      "sizeLines": 158,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/linkedin-login.js",
+      "language": "javascript",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/macos/com.papayai.helper.plist",
+      "language": "xml",
+      "sizeLines": 61,
+      "fileCategory": "config"
+    },
+    {
+      "path": "pomocnik/nasucho.js",
+      "language": "javascript",
+      "sizeLines": 332,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/oprava.js",
+      "language": "javascript",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/over-prihlaseni.js",
+      "language": "javascript",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/package.json",
+      "language": "json",
+      "sizeLines": 18,
+      "fileCategory": "config"
+    },
+    {
+      "path": "pomocnik/pozvanky.js",
+      "language": "javascript",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/prihlas.js",
+      "language": "javascript",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/prohlizec.js",
+      "language": "javascript",
+      "sizeLines": 157,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/regrese.test.js",
+      "language": "javascript",
+      "sizeLines": 118,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/rezim.js",
+      "language": "javascript",
+      "sizeLines": 19,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/rezim.test.js",
+      "language": "javascript",
+      "sizeLines": 23,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/rozpocet.js",
+      "language": "javascript",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/smycka.js",
+      "language": "javascript",
+      "sizeLines": 460,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/stav.test.js",
+      "language": "javascript",
+      "sizeLines": 103,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/systemd/papayai-helper.service",
+      "language": "service",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/udrzba.js",
+      "language": "javascript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/vyhledavaci-klice.js",
+      "language": "javascript",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/vyhledavaci-klice.test.js",
+      "language": "javascript",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/windows/Instaluj-Ulohu.ps1",
+      "language": "powershell",
+      "sizeLines": 28,
+      "fileCategory": "script"
+    },
+    {
+      "path": "pomocnik/windows/Nepretrzite-Ulohu.ps1",
+      "language": "powershell",
+      "sizeLines": 150,
+      "fileCategory": "script"
+    },
+    {
+      "path": "pomocnik/windows/Restart-Ulohu.ps1",
+      "language": "powershell",
+      "sizeLines": 123,
+      "fileCategory": "script"
+    },
+    {
+      "path": "pomocnik/windows/install-helper.ps1",
+      "language": "powershell",
+      "sizeLines": 107,
+      "fileCategory": "script"
+    },
+    {
+      "path": "pomocnik/windows/nastav-vyhledavani.ps1",
+      "language": "powershell",
+      "sizeLines": 53,
+      "fileCategory": "script"
+    },
+    {
+      "path": "pomocnik/windows/run-helper.js",
+      "language": "javascript",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/zamek.js",
+      "language": "javascript",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/zamek.test.js",
+      "language": "javascript",
+      "sizeLines": 57,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pomocnik/zaznam.js",
+      "language": "javascript",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/accessibility-nasucho.cjs",
+      "language": "javascript",
+      "sizeLines": 174,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/app.css",
+      "language": "css",
+      "sizeLines": 3078,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/app.js",
+      "language": "javascript",
+      "sizeLines": 3608,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/apple-components.css",
+      "language": "css",
+      "sizeLines": 942,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/apple-gate-d61.cjs",
+      "language": "javascript",
+      "sizeLines": 118,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/apple-gate-hit.cjs",
+      "language": "javascript",
+      "sizeLines": 293,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/apple-gate-journey.cjs",
+      "language": "javascript",
+      "sizeLines": 290,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/apple-gate-layer.cjs",
+      "language": "javascript",
+      "sizeLines": 392,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/apple-gate-material.cjs",
+      "language": "javascript",
+      "sizeLines": 453,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/apple-gate-prominence.cjs",
+      "language": "javascript",
+      "sizeLines": 427,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/apple-gate-role.cjs",
+      "language": "javascript",
+      "sizeLines": 255,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/apple-gate-skle-na-skle.cjs",
+      "language": "javascript",
+      "sizeLines": 250,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/apple-hit-role-test.cjs",
+      "language": "javascript",
+      "sizeLines": 232,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/apple-inputs-regression-test.cjs",
+      "language": "javascript",
+      "sizeLines": 196,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/apple-liquid.css",
+      "language": "css",
+      "sizeLines": 105,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/apple-pages.css",
+      "language": "css",
+      "sizeLines": 449,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/automation-profile-ui-test.cjs",
+      "language": "javascript",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/automation-ui-test.cjs",
+      "language": "javascript",
+      "sizeLines": 285,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/build.py",
+      "language": "python",
+      "sizeLines": 2367,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/chart-design.css",
+      "language": "css",
+      "sizeLines": 311,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/check.js",
+      "language": "javascript",
+      "sizeLines": 2795,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/console-design-test.js",
+      "language": "javascript",
+      "sizeLines": 431,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/console.css",
+      "language": "css",
+      "sizeLines": 554,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/control-states-test.js",
+      "language": "javascript",
+      "sizeLines": 91,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/crm-console.css",
+      "language": "css",
+      "sizeLines": 263,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/css-ident-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 87,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/data.js",
+      "language": "javascript",
+      "sizeLines": 6646,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/design-system.css",
+      "language": "css",
+      "sizeLines": 526,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/dev.js",
+      "language": "javascript",
+      "sizeLines": 129,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/elevace.js",
+      "language": "javascript",
+      "sizeLines": 788,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/esc.js",
+      "language": "javascript",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/etalon.css",
+      "language": "css",
+      "sizeLines": 8946,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/fikce.py",
+      "language": "python",
+      "sizeLines": 99,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/fixture-regression-test.cjs",
+      "language": "javascript",
+      "sizeLines": 87,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/gh-session-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 202,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/gh.js",
+      "language": "javascript",
+      "sizeLines": 1021,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/graf-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 51,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/grafy-test.js",
+      "language": "javascript",
+      "sizeLines": 892,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/grafy.css",
+      "language": "css",
+      "sizeLines": 3717,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/gsc-scope-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 142,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/gsc-ui-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 168,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/icons.js",
+      "language": "javascript",
+      "sizeLines": 73,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/icons/README.md",
+      "language": "markdown",
+      "sizeLines": 8,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "preview/ikony-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 568,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ikony.js",
+      "language": "javascript",
+      "sizeLines": 308,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/knihovna.css",
+      "language": "css",
+      "sizeLines": 6572,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/knihovna.html",
+      "language": "html",
+      "sizeLines": 4035,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/kokonut.css",
+      "language": "css",
+      "sizeLines": 2356,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/kokonut.js",
+      "language": "javascript",
+      "sizeLines": 1341,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/kompozice-motion-test.cjs",
+      "language": "javascript",
+      "sizeLines": 57,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/kompozice-test.js",
+      "language": "javascript",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/kompozice.js",
+      "language": "javascript",
+      "sizeLines": 1931,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/kresba.js",
+      "language": "javascript",
+      "sizeLines": 4679,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/kresby.js",
+      "language": "javascript",
+      "sizeLines": 2377,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/lautomation-browser-test.cjs",
+      "language": "javascript",
+      "sizeLines": 100,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/lautomation-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 253,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/leady-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 82,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/lenis/README.md",
+      "language": "markdown",
+      "sizeLines": 49,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "preview/liquid-vrstva.css",
+      "language": "css",
+      "sizeLines": 435,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/liquid-zapnuti.cjs",
+      "language": "javascript",
+      "sizeLines": 208,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/menu-coherence-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 136,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/menu-motion-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 115,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/mezery.js",
+      "language": "javascript",
+      "sizeLines": 1167,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/01-guard-odkazu.js",
+      "language": "javascript",
+      "sizeLines": 85,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/05-graf.js",
+      "language": "javascript",
+      "sizeLines": 915,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/08-prehled.js",
+      "language": "javascript",
+      "sizeLines": 221,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/10-cas.js",
+      "language": "javascript",
+      "sizeLines": 2650,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/20-penize.js",
+      "language": "javascript",
+      "sizeLines": 4096,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/30-zapis.js",
+      "language": "javascript",
+      "sizeLines": 2115,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/40-obchod.js",
+      "language": "javascript",
+      "sizeLines": 4916,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/41-seo.js",
+      "language": "javascript",
+      "sizeLines": 928,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/42-denik.js",
+      "language": "javascript",
+      "sizeLines": 479,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/50-system.js",
+      "language": "javascript",
+      "sizeLines": 2916,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/60-vyhled.js",
+      "language": "javascript",
+      "sizeLines": 873,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/65-kalendar.js",
+      "language": "javascript",
+      "sizeLines": 1338,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/70-board.js",
+      "language": "javascript",
+      "sizeLines": 981,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/70-terminy.js",
+      "language": "javascript",
+      "sizeLines": 1111,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/72-github.js",
+      "language": "javascript",
+      "sizeLines": 1809,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/73-pripojeni.js",
+      "language": "javascript",
+      "sizeLines": 474,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/74-ucet.js",
+      "language": "javascript",
+      "sizeLines": 880,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/75-report.js",
+      "language": "javascript",
+      "sizeLines": 1956,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/78-ukony.js",
+      "language": "javascript",
+      "sizeLines": 945,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/80-revize.js",
+      "language": "javascript",
+      "sizeLines": 584,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/85-scenarios.js",
+      "language": "javascript",
+      "sizeLines": 1038,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/90-radar.js",
+      "language": "javascript",
+      "sizeLines": 2850,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/95-outreach.js",
+      "language": "javascript",
+      "sizeLines": 815,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/96-lautomation.js",
+      "language": "javascript",
+      "sizeLines": 3412,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/96b-automation-management.js",
+      "language": "javascript",
+      "sizeLines": 402,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/97-pravidla.js",
+      "language": "javascript",
+      "sizeLines": 727,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/98-bydleni.js",
+      "language": "javascript",
+      "sizeLines": 475,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/moduly/99-provoz.js",
+      "language": "javascript",
+      "sizeLines": 575,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/motion-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 196,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/motion.js",
+      "language": "javascript",
+      "sizeLines": 810,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/motion/LICENSE.md",
+      "language": "markdown",
+      "sizeLines": 21,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "preview/motion/README.md",
+      "language": "markdown",
+      "sizeLines": 61,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "preview/neu-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 801,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/neu.css",
+      "language": "css",
+      "sizeLines": 831,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/odkaz-guard-test.cjs",
+      "language": "javascript",
+      "sizeLines": 289,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/pipeline-design-test.cjs",
+      "language": "javascript",
+      "sizeLines": 306,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/pismo/OFL.txt",
+      "language": "txt",
+      "sizeLines": 93,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "preview/pismo/README.md",
+      "language": "markdown",
+      "sizeLines": 103,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "preview/pohyb.css",
+      "language": "css",
+      "sizeLines": 3587,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/pohyb.js",
+      "language": "javascript",
+      "sizeLines": 2893,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/povel.css",
+      "language": "css",
+      "sizeLines": 713,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/povel.js",
+      "language": "javascript",
+      "sizeLines": 1330,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/prazdno.cjs",
+      "language": "javascript",
+      "sizeLines": 278,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/premium-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 141,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/premium.css",
+      "language": "css",
+      "sizeLines": 236,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/premium.js",
+      "language": "javascript",
+      "sizeLines": 122,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/pretek-rohatka.json",
+      "language": "json",
+      "sizeLines": 21,
+      "fileCategory": "config"
+    },
+    {
+      "path": "preview/pretek.js",
+      "language": "javascript",
+      "sizeLines": 614,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/print.css",
+      "language": "css",
+      "sizeLines": 479,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/projdi.js",
+      "language": "javascript",
+      "sizeLines": 4627,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/public-seo-browser-test.cjs",
+      "language": "javascript",
+      "sizeLines": 92,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/qr.js",
+      "language": "javascript",
+      "sizeLines": 441,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/sablony.js",
+      "language": "javascript",
+      "sizeLines": 517,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/screens/02-nabidka.html",
+      "language": "html",
+      "sizeLines": 83,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/04-zakazky.html",
+      "language": "html",
+      "sizeLines": 672,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/05-zakazka.html",
+      "language": "html",
+      "sizeLines": 912,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/06-nova-zakazka.html",
+      "language": "html",
+      "sizeLines": 542,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/09-kasa.html",
+      "language": "html",
+      "sizeLines": 1196,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/10-zapis.html",
+      "language": "html",
+      "sizeLines": 420,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/11-hromadka.html",
+      "language": "html",
+      "sizeLines": 486,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/12-hledani.html",
+      "language": "html",
+      "sizeLines": 420,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/13-nastaveni.html",
+      "language": "html",
+      "sizeLines": 1323,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/14-kasa-rok.html",
+      "language": "html",
+      "sizeLines": 395,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/17-klienti.html",
+      "language": "html",
+      "sizeLines": 2,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/18-klient.html",
+      "language": "html",
+      "sizeLines": 658,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/19-nabidky.html",
+      "language": "html",
+      "sizeLines": 2,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/20-sliby.html",
+      "language": "html",
+      "sizeLines": 2,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/21-uvod.html",
+      "language": "html",
+      "sizeLines": 327,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/22-data.html",
+      "language": "html",
+      "sizeLines": 625,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/23-vyhled.html",
+      "language": "html",
+      "sizeLines": 777,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/24-terminy.html",
+      "language": "html",
+      "sizeLines": 614,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/26-radar.html",
+      "language": "html",
+      "sizeLines": 1492,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/27-outreach.html",
+      "language": "html",
+      "sizeLines": 560,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/28-scenarios.html",
+      "language": "html",
+      "sizeLines": 584,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/29-board.html",
+      "language": "html",
+      "sizeLines": 493,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/30-report.html",
+      "language": "html",
+      "sizeLines": 1114,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/31-ukony.html",
+      "language": "html",
+      "sizeLines": 505,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/32-github.html",
+      "language": "html",
+      "sizeLines": 1155,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/33-pripojeni.html",
+      "language": "html",
+      "sizeLines": 542,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/34-prihlaseni.html",
+      "language": "html",
+      "sizeLines": 631,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/36-prehled.html",
+      "language": "html",
+      "sizeLines": 10,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/37-kalendar.html",
+      "language": "html",
+      "sizeLines": 648,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/38-automation-leads.html",
+      "language": "html",
+      "sizeLines": 267,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/39-automation-sends.html",
+      "language": "html",
+      "sizeLines": 311,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/40-automation-accounts.html",
+      "language": "html",
+      "sizeLines": 411,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/41-automation-replies.html",
+      "language": "html",
+      "sizeLines": 65,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/42-automation.html",
+      "language": "html",
+      "sizeLines": 1042,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/43-soukromi.html",
+      "language": "html",
+      "sizeLines": 572,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/44-cashflow.html",
+      "language": "html",
+      "sizeLines": 179,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/45-pipeline.html",
+      "language": "html",
+      "sizeLines": 2,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/46-klient.html",
+      "language": "html",
+      "sizeLines": 2,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/47-provoz.html",
+      "language": "html",
+      "sizeLines": 177,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/48-dokumenty.html",
+      "language": "html",
+      "sizeLines": 114,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/49-ridic.html",
+      "language": "html",
+      "sizeLines": 13,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/50-seo.html",
+      "language": "html",
+      "sizeLines": 20,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/51-knihovna.html",
+      "language": "html",
+      "sizeLines": 17,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/screens/tests/47-draha-c-layout-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/search-clear-test.cjs",
+      "language": "javascript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/seo-public-feed.js",
+      "language": "javascript",
+      "sizeLines": 99,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/seo-public-view.js",
+      "language": "javascript",
+      "sizeLines": 73,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/seo-public.css",
+      "language": "css",
+      "sizeLines": 84,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/seo-public.js",
+      "language": "javascript",
+      "sizeLines": 152,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/session-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 297,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/shoda-pipeline-test.cjs",
+      "language": "javascript",
+      "sizeLines": 44,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/shoda-test.js",
+      "language": "javascript",
+      "sizeLines": 94,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/shoda.js",
+      "language": "javascript",
+      "sizeLines": 979,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/sit.js",
+      "language": "javascript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/skeu-test.js",
+      "language": "javascript",
+      "sizeLines": 345,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/sklad-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 582,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/sklad.js",
+      "language": "javascript",
+      "sizeLines": 2091,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/soucastky-test.js",
+      "language": "javascript",
+      "sizeLines": 198,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/soucastky.js",
+      "language": "javascript",
+      "sizeLines": 2606,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/spolehlivost.css",
+      "language": "css",
+      "sizeLines": 17,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/storage-privacy-test.cjs",
+      "language": "javascript",
+      "sizeLines": 62,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/stul.js",
+      "language": "javascript",
+      "sizeLines": 1098,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/surface-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/surface.css",
+      "language": "css",
+      "sizeLines": 733,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/sw-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/sw.js",
+      "language": "javascript",
+      "sizeLines": 101,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/sync.js",
+      "language": "javascript",
+      "sizeLines": 511,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/tabulka.css",
+      "language": "css",
+      "sizeLines": 560,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/tabulka.js",
+      "language": "javascript",
+      "sizeLines": 1275,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/typo-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 260,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ucet.js",
+      "language": "javascript",
+      "sizeLines": 1125,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/ActionsContexts.jsx",
+      "language": "javascript",
+      "sizeLines": 219,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/ActionsPrimary.jsx",
+      "language": "javascript",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/ActionsWorkspace.jsx",
+      "language": "javascript",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/CaptureWorkspace.jsx",
+      "language": "javascript",
+      "sizeLines": 621,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/CashWorkspace.jsx",
+      "language": "javascript",
+      "sizeLines": 474,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/CashflowWorkspace.jsx",
+      "language": "javascript",
+      "sizeLines": 316,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/DocumentsWorkspace.jsx",
+      "language": "javascript",
+      "sizeLines": 482,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/DriverWorkspace.jsx",
+      "language": "javascript",
+      "sizeLines": 166,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/JobDetailWorkspace.jsx",
+      "language": "javascript",
+      "sizeLines": 617,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/JobsWorkspace.jsx",
+      "language": "javascript",
+      "sizeLines": 672,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/NewJobForm.jsx",
+      "language": "javascript",
+      "sizeLines": 324,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/NewJobWorkspace.jsx",
+      "language": "javascript",
+      "sizeLines": 206,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/PeopleWorkspace.jsx",
+      "language": "javascript",
+      "sizeLines": 768,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/RunwayWorkspace.jsx",
+      "language": "javascript",
+      "sizeLines": 187,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/TodayWorkspace.jsx",
+      "language": "javascript",
+      "sizeLines": 329,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/VisionApp.jsx",
+      "language": "javascript",
+      "sizeLines": 591,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/actions-model.js",
+      "language": "javascript",
+      "sizeLines": 211,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/build-driver.mjs",
+      "language": "javascript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/build.mjs",
+      "language": "javascript",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/capture.css",
+      "language": "css",
+      "sizeLines": 817,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/ui/cash.css",
+      "language": "css",
+      "sizeLines": 469,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/ui/cashflow.css",
+      "language": "css",
+      "sizeLines": 458,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/ui/data-events.js",
+      "language": "javascript",
+      "sizeLines": 13,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/driver-entry.jsx",
+      "language": "javascript",
+      "sizeLines": 13,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/driver.css",
+      "language": "css",
+      "sizeLines": 12,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/ui/entry.jsx",
+      "language": "javascript",
+      "sizeLines": 17,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui/people.css",
+      "language": "css",
+      "sizeLines": 590,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/ui/runway.css",
+      "language": "css",
+      "sizeLines": 349,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/ui/shell.css",
+      "language": "css",
+      "sizeLines": 104,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/ui/today.css",
+      "language": "css",
+      "sizeLines": 447,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "preview/ui02-acceptance-test.cjs",
+      "language": "javascript",
+      "sizeLines": 412,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ui02-vazby-test.cjs",
+      "language": "javascript",
+      "sizeLines": 465,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/undo-test.cjs",
+      "language": "javascript",
+      "sizeLines": 630,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/ux-states-test.js",
+      "language": "javascript",
+      "sizeLines": 817,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/vercel-config-test.cjs",
+      "language": "javascript",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/vstupy.cjs",
+      "language": "javascript",
+      "sizeLines": 927,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/vzhled-test.js",
+      "language": "javascript",
+      "sizeLines": 2560,
+      "fileCategory": "code"
+    },
+    {
+      "path": "preview/zvuk.js",
+      "language": "javascript",
+      "sizeLines": 261,
+      "fileCategory": "code"
+    },
+    {
+      "path": "prime/brany-test.js",
+      "language": "javascript",
+      "sizeLines": 210,
+      "fileCategory": "code"
+    },
+    {
+      "path": "prime/brany.js",
+      "language": "javascript",
+      "sizeLines": 427,
+      "fileCategory": "code"
+    },
+    {
+      "path": "prime/testy.js",
+      "language": "javascript",
+      "sizeLines": 118,
+      "fileCategory": "code"
+    },
+    {
+      "path": "scratchpad/apple-hig-redesign/lane-2026-10-06.md",
+      "language": "markdown",
+      "sizeLines": 25,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/apple-hig-redesign/typo.txt",
+      "language": "txt",
+      "sizeLines": 1,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/brany-batch/stav.json",
+      "language": "json",
+      "sizeLines": 632,
+      "fileCategory": "config"
+    },
+    {
+      "path": "scratchpad/brany-batch/stav.prev.json",
+      "language": "json",
+      "sizeLines": 37,
+      "fileCategory": "config"
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/functions/cross-review-plan.md",
+      "language": "markdown",
+      "sizeLines": 48,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/operations/cross-review-plan.md",
+      "language": "markdown",
+      "sizeLines": 44,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/operations/lead-na-zakazku.md",
+      "language": "markdown",
+      "sizeLines": 87,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/operations/lov-po-uctatech.md",
+      "language": "markdown",
+      "sizeLines": 212,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/integrace-b2-b1.md",
+      "language": "markdown",
+      "sizeLines": 120,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/oprava-migraci.md",
+      "language": "markdown",
+      "sizeLines": 78,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/recenzia-migraci.md",
+      "language": "markdown",
+      "sizeLines": 188,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/seznam-obrazovek.md",
+      "language": "markdown",
+      "sizeLines": 218,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/soukromi-v-skinu.md",
+      "language": "markdown",
+      "sizeLines": 110,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/source-inventory.json",
+      "language": "json",
+      "sizeLines": 1664,
+      "fileCategory": "config"
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/task-manifest.json",
+      "language": "json",
+      "sizeLines": 1812,
+      "fileCategory": "config"
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/root/task-order.json",
+      "language": "json",
+      "sizeLines": 85,
+      "fileCategory": "config"
+    },
+    {
+      "path": "scratchpad/plan-1.0.2/backlog-triage.md",
+      "language": "markdown",
+      "sizeLines": 143,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/plan-1.0.2/handoff.md",
+      "language": "markdown",
+      "sizeLines": 111,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/plan-1.0.2/produkcni-audit.md",
+      "language": "markdown",
+      "sizeLines": 173,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/plan-1.0.2/vnejsi-rizika.md",
+      "language": "markdown",
+      "sizeLines": 72,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "scratchpad/typo/measurements.json",
+      "language": "json",
+      "sizeLines": 595,
+      "fileCategory": "config"
+    },
+    {
+      "path": "seo-public.json",
+      "language": "json",
+      "sizeLines": 100,
+      "fileCategory": "config"
+    },
+    {
+      "path": "seo.json",
+      "language": "json",
+      "sizeLines": 718,
+      "fileCategory": "config"
+    },
+    {
+      "path": "seo/extrakt.js",
+      "language": "javascript",
+      "sizeLines": 239,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/hodnoceni.js",
+      "language": "javascript",
+      "sizeLines": 227,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/kontroly/index.js",
+      "language": "javascript",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/kontroly/katalog.js",
+      "language": "javascript",
+      "sizeLines": 108,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/kontroly/stranka.js",
+      "language": "javascript",
+      "sizeLines": 177,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/kontroly/web.js",
+      "language": "javascript",
+      "sizeLines": 76,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/nasucho.js",
+      "language": "javascript",
+      "sizeLines": 544,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/overit.js",
+      "language": "javascript",
+      "sizeLines": 273,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/public-artifact-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 59,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/public-bootstrap-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 59,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/public-feed-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 138,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/public-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 207,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/public-view-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 49,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/public-zapis-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 224,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/public-zapis.js",
+      "language": "javascript",
+      "sizeLines": 124,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/sber.js",
+      "language": "javascript",
+      "sizeLines": 483,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/schema.json",
+      "language": "json",
+      "sizeLines": 561,
+      "fileCategory": "config"
+    },
+    {
+      "path": "seo/spolecne.js",
+      "language": "javascript",
+      "sizeLines": 133,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/ui-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 147,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seo/vzorek/robots.txt",
+      "language": "txt",
+      "sizeLines": 8,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "seo/vzorek/sitemap.xml",
+      "language": "xml",
+      "sizeLines": 6,
+      "fileCategory": "config"
+    },
+    {
+      "path": "seo/vzorek/stranky/sluzby.html",
+      "language": "html",
+      "sizeLines": 33,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "seo/vzorek/stranky/spa.html",
+      "language": "html",
+      "sizeLines": 15,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "seo/vzorek/stranky/uvod.html",
+      "language": "html",
+      "sizeLines": 25,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "seo/zapis.js",
+      "language": "javascript",
+      "sizeLines": 73,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/functions/li-discovery/README.md",
+      "language": "markdown",
+      "sizeLines": 271,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "supabase/functions/li-discovery/auth-test.cjs",
+      "language": "javascript",
+      "sizeLines": 86,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/functions/li-discovery/build.mjs",
+      "language": "javascript",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/functions/li-discovery/deno.json",
+      "language": "json",
+      "sizeLines": 9,
+      "fileCategory": "config"
+    },
+    {
+      "path": "supabase/functions/li-discovery/index.ts",
+      "language": "typescript",
+      "sizeLines": 204,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/functions/li-discovery/worker-entry.mjs",
+      "language": "javascript",
+      "sizeLines": 31,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/functions/lovec-hunt/README.md",
+      "language": "markdown",
+      "sizeLines": 43,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "supabase/functions/lovec-hunt/deno.json",
+      "language": "json",
+      "sizeLines": 7,
+      "fileCategory": "config"
+    },
+    {
+      "path": "supabase/functions/lovec-hunt/index.ts",
+      "language": "typescript",
+      "sizeLines": 9,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/functions/lovec-hunt/nasucho_test.ts",
+      "language": "typescript",
+      "sizeLines": 56,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/migrations/0001_zaklad.sql",
+      "language": "sql",
+      "sizeLines": 335,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0002_prihlaseni.sql",
+      "language": "sql",
+      "sizeLines": 179,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0003_doplnky.sql",
+      "language": "sql",
+      "sizeLines": 377,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0004_bez_sazby.sql",
+      "language": "sql",
+      "sizeLines": 113,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0005_tym_snimek.sql",
+      "language": "sql",
+      "sizeLines": 150,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0006_smazani_uctu.sql",
+      "language": "sql",
+      "sizeLines": 184,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0007_business_lide.sql",
+      "language": "sql",
+      "sizeLines": 120,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0008_business_provoz.sql",
+      "language": "sql",
+      "sizeLines": 140,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0009_business_cisla.sql",
+      "language": "sql",
+      "sizeLines": 126,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0010_dph_a_vazby.sql",
+      "language": "sql",
+      "sizeLines": 132,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0011_ukol_zakazka_klient.sql",
+      "language": "sql",
+      "sizeLines": 94,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0012_crm_denik.sql",
+      "language": "sql",
+      "sizeLines": 168,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0013_crm_seo.sql",
+      "language": "sql",
+      "sizeLines": 112,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0014_automation_local.sql",
+      "language": "sql",
+      "sizeLines": 54,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0015_li_schema.sql",
+      "language": "sql",
+      "sizeLines": 341,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0016_li_limity.sql",
+      "language": "sql",
+      "sizeLines": 226,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0017_li_rls.sql",
+      "language": "sql",
+      "sizeLines": 93,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0018_li_prepinace.sql",
+      "language": "sql",
+      "sizeLines": 33,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0019_li_pomocnik.sql",
+      "language": "sql",
+      "sizeLines": 97,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0020_li_fronta_unikat.sql",
+      "language": "sql",
+      "sizeLines": 25,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0021_li_navrh.sql",
+      "language": "sql",
+      "sizeLines": 36,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/0022_hunter_outreach.sql",
+      "language": "sql",
+      "sizeLines": 112,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260907211436_quant_security_integrity_hardening.sql",
+      "language": "sql",
+      "sizeLines": 370,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260919120000_li_worker_contract.sql",
+      "language": "sql",
+      "sizeLines": 393,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260919180000_li_recurring_discovery.sql",
+      "language": "sql",
+      "sizeLines": 30,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260919190000_li_request_discovery.sql",
+      "language": "sql",
+      "sizeLines": 46,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260919200000_li_explicit_retry.sql",
+      "language": "sql",
+      "sizeLines": 29,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260919210000_li_backend_discovery.sql",
+      "language": "sql",
+      "sizeLines": 97,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260919220000_li_backend_secrets.sql",
+      "language": "sql",
+      "sizeLines": 92,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260919230000_li_approve_message.sql",
+      "language": "sql",
+      "sizeLines": 68,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260919240000_li_nvidia_model.sql",
+      "language": "sql",
+      "sizeLines": 71,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260919250000_li_async_nvidia.sql",
+      "language": "sql",
+      "sizeLines": 85,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260919260000_li_nvidia_long_queue.sql",
+      "language": "sql",
+      "sizeLines": 51,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260921143000_li_automatic_outreach.sql",
+      "language": "sql",
+      "sizeLines": 40,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260921150000_li_single_outreach_limit.sql",
+      "language": "sql",
+      "sizeLines": 43,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260922000000_povoleni_rls.sql",
+      "language": "sql",
+      "sizeLines": 18,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260922010000_li_search_usage_places.sql",
+      "language": "sql",
+      "sizeLines": 14,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260923165603_allow_approved_messages_anytime.sql",
+      "language": "sql",
+      "sizeLines": 101,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260923185022_allow_automatic_invites_anytime.sql",
+      "language": "sql",
+      "sizeLines": 78,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260926090000_li_job_requeue.sql",
+      "language": "sql",
+      "sizeLines": 54,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260926161000_li_delete_guard_policy_scope.sql",
+      "language": "sql",
+      "sizeLines": 254,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260926180000_vlastnictvi_dat.sql",
+      "language": "sql",
+      "sizeLines": 654,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260926190000_li_hunt_po_uctatech.sql",
+      "language": "sql",
+      "sizeLines": 359,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260926200000_lead_na_zakazku.sql",
+      "language": "sql",
+      "sizeLines": 264,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260927010000_li_targets_vlastnik.sql",
+      "language": "sql",
+      "sizeLines": 73,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260927020000_li_rozpocet.sql",
+      "language": "sql",
+      "sizeLines": 293,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260927030000_gh_token_sync.sql",
+      "language": "sql",
+      "sizeLines": 372,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260927090000_li_24_7.sql",
+      "language": "sql",
+      "sizeLines": 69,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260927092000_li_vykon.sql",
+      "language": "sql",
+      "sizeLines": 172,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260927093000_li_indexy.sql",
+      "language": "sql",
+      "sizeLines": 45,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260927120000_li_denni_strop.sql",
+      "language": "sql",
+      "sizeLines": 159,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260927140000_li_osoby_z_kontaktu.sql",
+      "language": "sql",
+      "sizeLines": 113,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20260927150000_li_rozpocet_serazene.sql",
+      "language": "sql",
+      "sizeLines": 153,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20261025000000_workspace_membership.sql",
+      "language": "sql",
+      "sizeLines": 256,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/migrations/20261025000001_verze_cas.sql",
+      "language": "sql",
+      "sizeLines": 37,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/README.md",
+      "language": "markdown",
+      "sizeLines": 122,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "supabase/tests/dat-cas.cjs",
+      "language": "javascript",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/lead-na-zakazku.cjs",
+      "language": "javascript",
+      "sizeLines": 598,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/li-backend-discovery.cjs",
+      "language": "javascript",
+      "sizeLines": 140,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/li-backend-secrets.cjs",
+      "language": "javascript",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/li-delete-guard-policy-scope.cjs",
+      "language": "javascript",
+      "sizeLines": 132,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/li-discovery-sestaveni.cjs",
+      "language": "javascript",
+      "sizeLines": 76,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/li-hunt-po-uctatech.cjs",
+      "language": "javascript",
+      "sizeLines": 635,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/li-job-requeue.cjs",
+      "language": "javascript",
+      "sizeLines": 31,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/li-rozpocet.cjs",
+      "language": "javascript",
+      "sizeLines": 425,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/li-worker-contract.cjs",
+      "language": "javascript",
+      "sizeLines": 234,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/migrace-pg.cjs",
+      "language": "javascript",
+      "sizeLines": 214,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/pg-data.sql",
+      "language": "sql",
+      "sizeLines": 33,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/pg-dukaz.sql",
+      "language": "sql",
+      "sizeLines": 329,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/pg-rozpocet-serazene.sql",
+      "language": "sql",
+      "sizeLines": 61,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/pg-shim.sql",
+      "language": "sql",
+      "sizeLines": 69,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/pglite-bez-modulu.cjs",
+      "language": "javascript",
+      "sizeLines": 55,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/vlastnictvi-dat.cjs",
+      "language": "javascript",
+      "sizeLines": 257,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/workspace-rls.sql",
+      "language": "sql",
+      "sizeLines": 82,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/workspaces/README.md",
+      "language": "markdown",
+      "sizeLines": 67,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "supabase/tests/workspaces/baseline-controls.sql",
+      "language": "sql",
+      "sizeLines": 30,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/workspaces/catalog.sql",
+      "language": "sql",
+      "sizeLines": 24,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/workspaces/expand-audit.sql",
+      "language": "sql",
+      "sizeLines": 97,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/workspaces/fixtures.sql",
+      "language": "sql",
+      "sizeLines": 10,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/workspaces/guard.sql",
+      "language": "sql",
+      "sizeLines": 9,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/workspaces/harness.py",
+      "language": "python",
+      "sizeLines": 115,
+      "fileCategory": "code"
+    },
+    {
+      "path": "supabase/tests/workspaces/isolation-red.sql",
+      "language": "sql",
+      "sizeLines": 14,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/workspaces/platform-stubs.sql",
+      "language": "sql",
+      "sizeLines": 31,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/workspaces/proposed-expand.sql",
+      "language": "sql",
+      "sizeLines": 55,
+      "fileCategory": "data"
+    },
+    {
+      "path": "supabase/tests/workspaces/test_safety.py",
+      "language": "python",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "sw.js",
+      "language": "javascript",
+      "sizeLines": 101,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tasks/handoff-2026-10-24.md",
+      "language": "markdown",
+      "sizeLines": 35,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tasks/plan-1.0.2.md",
+      "language": "markdown",
+      "sizeLines": 143,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tasks/plan.md",
+      "language": "markdown",
+      "sizeLines": 1056,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tasks/todo.md",
+      "language": "markdown",
+      "sizeLines": 5609,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/.npmrc",
+      "language": "unknown",
+      "sizeLines": 3,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/.prettierrc.json",
+      "language": "json",
+      "sizeLines": 8,
+      "fileCategory": "config"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/CHANGELOG.md",
+      "language": "markdown",
+      "sizeLines": 7,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/ISSUE_TEMPLATE.md",
+      "language": "markdown",
+      "sizeLines": 13,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/LICENSE.md",
+      "language": "markdown",
+      "sizeLines": 21,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/README.md",
+      "language": "markdown",
+      "sizeLines": 436,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/genezio.yaml",
+      "language": "yaml",
+      "sizeLines": 16,
+      "fileCategory": "config"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/jsconfig.json",
+      "language": "json",
+      "sizeLines": 8,
+      "fileCategory": "config"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/package.json",
+      "language": "json",
+      "sizeLines": 75,
+      "fileCategory": "config"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/public/index.html",
+      "language": "html",
+      "sizeLines": 50,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/public/manifest.json",
+      "language": "json",
+      "sizeLines": 15,
+      "fileCategory": "config"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/public/robots.txt",
+      "language": "txt",
+      "sizeLines": 3,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/App.js",
+      "language": "javascript",
+      "sizeLines": 184,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/base/borders.js",
+      "language": "javascript",
+      "sizeLines": 59,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/base/boxShadows.js",
+      "language": "javascript",
+      "sizeLines": 83,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/base/breakpoints.js",
+      "language": "javascript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/base/colors.js",
+      "language": "javascript",
+      "sizeLines": 440,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/base/globals.js",
+      "language": "javascript",
+      "sizeLines": 47,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/base/typography.css",
+      "language": "css",
+      "sizeLines": 19,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/base/typography.js",
+      "language": "javascript",
+      "sizeLines": 210,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/appBar.js",
+      "language": "javascript",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/avatar.js",
+      "language": "javascript",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/breadcrumbs.js",
+      "language": "javascript",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/button/contained.js",
+      "language": "javascript",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/button/index.js",
+      "language": "javascript",
+      "sizeLines": 47,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/button/outlined.js",
+      "language": "javascript",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/button/root.js",
+      "language": "javascript",
+      "sizeLines": 58,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/button/text.js",
+      "language": "javascript",
+      "sizeLines": 110,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/buttonBase.js",
+      "language": "javascript",
+      "sizeLines": 23,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/card/cardContent.js",
+      "language": "javascript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/card/cardMedia.js",
+      "language": "javascript",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/card/index.js",
+      "language": "javascript",
+      "sizeLines": 50,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/container.js",
+      "language": "javascript",
+      "sizeLines": 75,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/dialog/dialogActions.js",
+      "language": "javascript",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/dialog/dialogContent.js",
+      "language": "javascript",
+      "sizeLines": 44,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/dialog/dialogContentText.js",
+      "language": "javascript",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/dialog/dialogTitle.js",
+      "language": "javascript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/dialog/index.js",
+      "language": "javascript",
+      "sizeLines": 37,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/divider.js",
+      "language": "javascript",
+      "sizeLines": 69,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/form/autocomplete.js",
+      "language": "javascript",
+      "sizeLines": 101,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/form/checkbox.js",
+      "language": "javascript",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/form/formControlLabel.js",
+      "language": "javascript",
+      "sizeLines": 51,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/form/formLabel.js",
+      "language": "javascript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/form/input.js",
+      "language": "javascript",
+      "sizeLines": 51,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/form/inputBase.js",
+      "language": "javascript",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/form/radio.js",
+      "language": "javascript",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/form/select.js",
+      "language": "javascript",
+      "sizeLines": 50,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/form/switchButton.js",
+      "language": "javascript",
+      "sizeLines": 91,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/icon.js",
+      "language": "javascript",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/iconButton.js",
+      "language": "javascript",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/linearProgress.js",
+      "language": "javascript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/link.js",
+      "language": "javascript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/list/index.js",
+      "language": "javascript",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/list/listItem.js",
+      "language": "javascript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/list/listItemText.js",
+      "language": "javascript",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/menu/index.js",
+      "language": "javascript",
+      "sizeLines": 66,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/menu/menuItem.js",
+      "language": "javascript",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/popover.js",
+      "language": "javascript",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/sidenav.js",
+      "language": "javascript",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/slider.js",
+      "language": "javascript",
+      "sizeLines": 75,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/stepper/index.js",
+      "language": "javascript",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/stepper/step.js",
+      "language": "javascript",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/stepper/stepConnector.js",
+      "language": "javascript",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/stepper/stepIcon.js",
+      "language": "javascript",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/stepper/stepLabel.js",
+      "language": "javascript",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/svgIcon.js",
+      "language": "javascript",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/table/tableCell.js",
+      "language": "javascript",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/table/tableContainer.js",
+      "language": "javascript",
+      "sizeLines": 57,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/table/tableHead.js",
+      "language": "javascript",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/tabs/index.js",
+      "language": "javascript",
+      "sizeLines": 63,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/tabs/tab.js",
+      "language": "javascript",
+      "sizeLines": 66,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/components/tooltip.js",
+      "language": "javascript",
+      "sizeLines": 57,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/boxShadow.js",
+      "language": "javascript",
+      "sizeLines": 37,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/gradientChartLine.js",
+      "language": "javascript",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/hexToRgb.js",
+      "language": "javascript",
+      "sizeLines": 31,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/linearGradient.js",
+      "language": "javascript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/pxToRem.js",
+      "language": "javascript",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/radialGradient.js",
+      "language": "javascript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/rgba.js",
+      "language": "javascript",
+      "sizeLines": 31,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/functions/tripleLinearGradient.js",
+      "language": "javascript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/index.js",
+      "language": "javascript",
+      "sizeLines": 150,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/assets/theme/theme-rtl.js",
+      "language": "javascript",
+      "sizeLines": 149,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiAlert/VuiAlertCloseIcon.js",
+      "language": "javascript",
+      "sizeLines": 47,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiAlert/VuiAlertRoot.js",
+      "language": "javascript",
+      "sizeLines": 57,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiAlert/index.js",
+      "language": "javascript",
+      "sizeLines": 89,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiAvatar/VuiAvatarRoot.js",
+      "language": "javascript",
+      "sizeLines": 91,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiAvatar/index.js",
+      "language": "javascript",
+      "sizeLines": 55,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiBadge/VuiBadgeRoot.js",
+      "language": "javascript",
+      "sizeLines": 140,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiBadge/index.js",
+      "language": "javascript",
+      "sizeLines": 73,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiBox/VuiBoxRoot.js",
+      "language": "javascript",
+      "sizeLines": 122,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiBox/index.js",
+      "language": "javascript",
+      "sizeLines": 57,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiButton/VuiButtonRoot.js",
+      "language": "javascript",
+      "sizeLines": 238,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiButton/index.js",
+      "language": "javascript",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiInput/VuiInputIconBoxRoot.js",
+      "language": "javascript",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiInput/VuiInputIconRoot.js",
+      "language": "javascript",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiInput/VuiInputRoot.js",
+      "language": "javascript",
+      "sizeLines": 190,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiInput/VuiInputWithIconRoot.js",
+      "language": "javascript",
+      "sizeLines": 66,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiInput/index.js",
+      "language": "javascript",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiPagination/VuiPaginationItemRoot.js",
+      "language": "javascript",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiPagination/index.js",
+      "language": "javascript",
+      "sizeLines": 96,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiProgress/VuiProgressRoot.js",
+      "language": "javascript",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiProgress/index.js",
+      "language": "javascript",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiSwitch/VuiSwitchRoot.js",
+      "language": "javascript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiSwitch/index.js",
+      "language": "javascript",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiTypography/VuiTypographyRoot.js",
+      "language": "javascript",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/components/VuiTypography/index.js",
+      "language": "javascript",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/context/index.js",
+      "language": "javascript",
+      "sizeLines": 123,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Breadcrumbs/index.js",
+      "language": "javascript",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Cards/InfoCards/ProfileInfoCard/index.js",
+      "language": "javascript",
+      "sizeLines": 131,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Cards/MasterCard/index.js",
+      "language": "javascript",
+      "sizeLines": 124,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Cards/ProjectCards/DefaultProjectCard/index.js",
+      "language": "javascript",
+      "sizeLines": 179,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Cards/StatisticsCards/MiniStatisticsCard/index.js",
+      "language": "javascript",
+      "sizeLines": 154,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Charts/BarCharts/BarChart.js",
+      "language": "javascript",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Charts/LineCharts/LineChart.js",
+      "language": "javascript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Configurator/ConfiguratorRoot.js",
+      "language": "javascript",
+      "sizeLines": 71,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Configurator/index.js",
+      "language": "javascript",
+      "sizeLines": 293,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Footer/index.js",
+      "language": "javascript",
+      "sizeLines": 104,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/GradientBorder/GradientBorderRoot.js",
+      "language": "javascript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/GradientBorder/index.js",
+      "language": "javascript",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/AdobeXD.js",
+      "language": "javascript",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Atlassian.js",
+      "language": "javascript",
+      "sizeLines": 67,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Basket.js",
+      "language": "javascript",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Cart.js",
+      "language": "javascript",
+      "sizeLines": 58,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Credit.js",
+      "language": "javascript",
+      "sizeLines": 58,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/CreditCard.js",
+      "language": "javascript",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Cube.js",
+      "language": "javascript",
+      "sizeLines": 88,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/CustomerSupport.js",
+      "language": "javascript",
+      "sizeLines": 89,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Document.js",
+      "language": "javascript",
+      "sizeLines": 67,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/DocumentV.js",
+      "language": "javascript",
+      "sizeLines": 3,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Invision.js",
+      "language": "javascript",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Jira.js",
+      "language": "javascript",
+      "sizeLines": 87,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Mastercard.js",
+      "language": "javascript",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Office.js",
+      "language": "javascript",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Settings.js",
+      "language": "javascript",
+      "sizeLines": 89,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Shop.js",
+      "language": "javascript",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/SimmmpleLogo.js",
+      "language": "javascript",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Slack.js",
+      "language": "javascript",
+      "sizeLines": 88,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/SpaceShip.js",
+      "language": "javascript",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Spotify.js",
+      "language": "javascript",
+      "sizeLines": 57,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Icons/Visa.js",
+      "language": "javascript",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Items/NotificationItem/index.js",
+      "language": "javascript",
+      "sizeLines": 100,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Items/NotificationItem/styles.js",
+      "language": "javascript",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/LayoutContainers/DashboardLayout/index.js",
+      "language": "javascript",
+      "sizeLines": 67,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/LayoutContainers/PageLayout/index.js",
+      "language": "javascript",
+      "sizeLines": 73,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Lists/ProfilesList/index.js",
+      "language": "javascript",
+      "sizeLines": 91,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Navbars/DashboardNavbar/index.js",
+      "language": "javascript",
+      "sizeLines": 237,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Navbars/DashboardNavbar/styles.js",
+      "language": "javascript",
+      "sizeLines": 175,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Navbars/DefaultNavbar/DefaultNavbarLink.js",
+      "language": "javascript",
+      "sizeLines": 73,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Navbars/DefaultNavbar/DefaultNavbarMobile.js",
+      "language": "javascript",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Navbars/DefaultNavbar/index.js",
+      "language": "javascript",
+      "sizeLines": 211,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Sidenav/SidenavCard.js",
+      "language": "javascript",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Sidenav/SidenavCollapse.js",
+      "language": "javascript",
+      "sizeLines": 96,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Sidenav/SidenavRoot.js",
+      "language": "javascript",
+      "sizeLines": 91,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Sidenav/index.js",
+      "language": "javascript",
+      "sizeLines": 261,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Sidenav/styles/sidenav.js",
+      "language": "javascript",
+      "sizeLines": 39,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Sidenav/styles/sidenavCard.js",
+      "language": "javascript",
+      "sizeLines": 86,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Sidenav/styles/sidenavCollapse.js",
+      "language": "javascript",
+      "sizeLines": 141,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Tables/Table/index.js",
+      "language": "javascript",
+      "sizeLines": 165,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Timeline/TimelineItem/index.js",
+      "language": "javascript",
+      "sizeLines": 119,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Timeline/TimelineItem/styles.js",
+      "language": "javascript",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Timeline/TimelineList/index.js",
+      "language": "javascript",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/examples/Timeline/context/index.js",
+      "language": "javascript",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/index.js",
+      "language": "javascript",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/authentication/components/BasicLayout/index.js",
+      "language": "javascript",
+      "sizeLines": 109,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/authentication/components/CoverLayout/index.js",
+      "language": "javascript",
+      "sizeLines": 234,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/authentication/components/Footer/index.js",
+      "language": "javascript",
+      "sizeLines": 102,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/authentication/components/IllustrationLayout/index.js",
+      "language": "javascript",
+      "sizeLines": 152,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/authentication/components/Separator/index.js",
+      "language": "javascript",
+      "sizeLines": 47,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/authentication/components/Socials/index.js",
+      "language": "javascript",
+      "sizeLines": 78,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/authentication/sign-in/index.js",
+      "language": "javascript",
+      "sizeLines": 138,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/authentication/sign-up/index.js",
+      "language": "javascript",
+      "sizeLines": 294,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/billing/components/Bill/index.js",
+      "language": "javascript",
+      "sizeLines": 132,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/billing/components/BillingInformation/index.js",
+      "language": "javascript",
+      "sizeLines": 64,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/billing/components/CreditBalance/index.js",
+      "language": "javascript",
+      "sizeLines": 99,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/billing/components/Invoice/index.js",
+      "language": "javascript",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/billing/components/Invoices/index.js",
+      "language": "javascript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/billing/components/PaymentMethod/index.js",
+      "language": "javascript",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/billing/components/Transaction/index.js",
+      "language": "javascript",
+      "sizeLines": 93,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/billing/components/Transactions/index.js",
+      "language": "javascript",
+      "sizeLines": 155,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/billing/index.js",
+      "language": "javascript",
+      "sizeLines": 80,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/components/OrderOverview/index.js",
+      "language": "javascript",
+      "sizeLines": 93,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/components/Projects/data/index.js",
+      "language": "javascript",
+      "sizeLines": 246,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/components/Projects/index.js",
+      "language": "javascript",
+      "sizeLines": 111,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/components/ReferralTracking/index.js",
+      "language": "javascript",
+      "sizeLines": 162,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/components/SatisfactionRate/index.js",
+      "language": "javascript",
+      "sizeLines": 93,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/components/WelcomeMark/index.js",
+      "language": "javascript",
+      "sizeLines": 62,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/data/barChartData.js",
+      "language": "javascript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/data/barChartOptions.js",
+      "language": "javascript",
+      "sizeLines": 94,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/data/lineChartData.js",
+      "language": "javascript",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/data/lineChartOptions.js",
+      "language": "javascript",
+      "sizeLines": 93,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/dashboard/index.js",
+      "language": "javascript",
+      "sizeLines": 293,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/components/CarInformations/index.js",
+      "language": "javascript",
+      "sizeLines": 268,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/components/Header/index.js",
+      "language": "javascript",
+      "sizeLines": 157,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/components/PlatformSettings/index.js",
+      "language": "javascript",
+      "sizeLines": 156,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/components/Welcome/index.js",
+      "language": "javascript",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/data/lineChartData1.js",
+      "language": "javascript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/data/lineChartData2.js",
+      "language": "javascript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/data/lineChartOptions1.js",
+      "language": "javascript",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/data/lineChartOptions2.js",
+      "language": "javascript",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/profile/index.js",
+      "language": "javascript",
+      "sizeLines": 217,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/components/OrderOverview/index.js",
+      "language": "javascript",
+      "sizeLines": 92,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/components/Projects/data/index.js",
+      "language": "javascript",
+      "sizeLines": 250,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/components/Projects/index.js",
+      "language": "javascript",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/components/ReferralTracking/index.js",
+      "language": "javascript",
+      "sizeLines": 150,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/components/SatisfactionRate/index.js",
+      "language": "javascript",
+      "sizeLines": 93,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/components/WelcomeMark/index.js",
+      "language": "javascript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/data/barChartData.js",
+      "language": "javascript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/data/barChartOptions.js",
+      "language": "javascript",
+      "sizeLines": 94,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/data/lineChartData.js",
+      "language": "javascript",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/data/lineChartOptions.js",
+      "language": "javascript",
+      "sizeLines": 93,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/rtl/index.js",
+      "language": "javascript",
+      "sizeLines": 300,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/tables/data/authorsTableData.js",
+      "language": "javascript",
+      "sizeLines": 247,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/tables/data/projectsTableData.js",
+      "language": "javascript",
+      "sizeLines": 182,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/layouts/tables/index.js",
+      "language": "javascript",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/routes.js",
+      "language": "javascript",
+      "sizeLines": 126,
+      "fileCategory": "code"
+    },
+    {
+      "path": "third_party/vision-ui-dashboard-react/src/variables/charts.js",
+      "language": "javascript",
+      "sizeLines": 364,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tym.json",
+      "language": "json",
+      "sizeLines": 268,
+      "fileCategory": "config"
+    },
+    {
+      "path": "tym/README.md",
+      "language": "markdown",
+      "sizeLines": 211,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tym/github.js",
+      "language": "javascript",
+      "sizeLines": 185,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tym/nasucho.js",
+      "language": "javascript",
+      "sizeLines": 1035,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tym/overit.js",
+      "language": "javascript",
+      "sizeLines": 512,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tym/repa.txt",
+      "language": "txt",
+      "sizeLines": 26,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tym/sber.js",
+      "language": "javascript",
+      "sizeLines": 1143,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tym/schema.json",
+      "language": "json",
+      "sizeLines": 300,
+      "fileCategory": "config"
+    },
+    {
+      "path": "tym/spolecne.js",
+      "language": "javascript",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tym/vzorek/odpovedi.js",
+      "language": "javascript",
+      "sizeLines": 491,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tym/zapis.js",
+      "language": "javascript",
+      "sizeLines": 292,
+      "fileCategory": "code"
+    },
+    {
+      "path": "vercel.json",
+      "language": "json",
+      "sizeLines": 86,
+      "fileCategory": "config"
+    },
+    {
+      "path": "zpravy/README.md",
+      "language": "markdown",
+      "sizeLines": 24,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "zpravy/agenti.json",
+      "language": "json",
+      "sizeLines": 44,
+      "fileCategory": "config"
+    },
+    {
+      "path": "zpravy/automatizace.json",
+      "language": "json",
+      "sizeLines": 32,
+      "fileCategory": "config"
+    },
+    {
+      "path": "zpravy/followup.js",
+      "language": "javascript",
+      "sizeLines": 178,
+      "fileCategory": "code"
+    },
+    {
+      "path": "zpravy/leadgen.json",
+      "language": "json",
+      "sizeLines": 31,
+      "fileCategory": "config"
+    },
+    {
+      "path": "zpravy/opener-nasucho.js",
+      "language": "javascript",
+      "sizeLines": 62,
+      "fileCategory": "code"
+    },
+    {
+      "path": "zpravy/opener.js",
+      "language": "javascript",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "zpravy/overit.js",
+      "language": "javascript",
+      "sizeLines": 78,
+      "fileCategory": "code"
+    },
+    {
+      "path": "zpravy/render-test.cjs",
+      "language": "javascript",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "zpravy/render.js",
+      "language": "javascript",
+      "sizeLines": 181,
+      "fileCategory": "code"
+    },
+    {
+      "path": "zpravy/weby.json",
+      "language": "json",
+      "sizeLines": 43,
+      "fileCategory": "config"
+    }
+  ],
+  "totalFiles": 912,
+  "filteredByIgnore": 0,
+  "estimatedComplexity": "very-large",
+  "failures": [],
+  "stats": {
+    "filesScanned": 912,
+    "byCategory": {
+      "docs": 139,
+      "script": 9,
+      "config": 53,
+      "code": 541,
+      "infra": 6,
+      "markup": 95,
+      "data": 69
+    },
+    "byLanguage": {
+      "markdown": 134,
+      "shell": 4,
+      "json": 44,
+      "unknown": 16,
+      "yaml": 8,
+      "html": 63,
+      "pid": 4,
+      "python": 9,
+      "javascript": 486,
+      "example": 4,
+      "service": 3,
+      "timer": 2,
+      "csv": 1,
+      "xml": 7,
+      "swift": 9,
+      "pbxproj": 1,
+      "xcscheme": 1,
+      "xcprivacy": 1,
+      "css": 32,
+      "webmanifest": 2,
+      "powershell": 5,
+      "txt": 5,
+      "typescript": 3,
+      "sql": 68
+    }
+  }
+}

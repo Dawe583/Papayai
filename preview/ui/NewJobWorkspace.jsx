@@ -75,14 +75,14 @@ function ProgressCard({ step }) {
                 borderRadius="50%"
                 alignItems="center"
                 justifyContent="center"
-                color="white"
-                sx={{ backgroundColor: active || complete ? "#0066cc" : colors.grey[700] }}
+                color={active || complete ? "var(--neu-akcent-tuz)" : "var(--neu-ink-2)"}
+                sx={{ backgroundColor: active || complete ? "var(--akcent)" : "var(--mat-fill-1)" }}
               >
                 {number}
               </VuiBox>
               <VuiTypography
                 variant="caption"
-                color={active || complete ? "white" : "text"}
+                color={active || complete ? "var(--neu-akcent-tuz)" : "var(--neu-ink-2)"}
                 sx={{
                   overflowWrap: "anywhere",
                   "@media (max-width: 419.98px)": {
@@ -98,7 +98,7 @@ function ProgressCard({ step }) {
           );
         })}
       </VuiBox>
-      <VuiProgress value={Math.round((step / steps.length) * 100)} color="info" label={false} sx={{ background: colors.grey[700] }} />
+      <VuiProgress value={Math.round((step / steps.length) * 100)} color="info" label={false} sx={{ background: "var(--mat-fill-1)" }} />
     </Card>
   );
 }

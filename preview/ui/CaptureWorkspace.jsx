@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Autocomplete, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import { Autocomplete, Button, MenuItem, TextField } from "@mui/material";
+import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
+import AppIcon from "./AppIcon.jsx";
+import Sheet from "./Sheet.jsx";
 import { subscribeDataChanged } from "./data-events.js";
 import "./capture.css";
+import "./components.css";
 
 const PAGE_SIZE = 30;
 const ROUTES = [
@@ -405,17 +409,19 @@ function InboxWorkspace({ model, version }) {
         onKeep={keepActive}
         onDelete={() => note && setDeleteIds([note.id])}
       />
-      {status && <p className="capture-status capture-inbox-status" role="status">{status}</p>}
-      <Dialog open={deleteIds.length > 0} onClose={() => setDeleteIds([])} aria-labelledby="capture-delete-title">
-        <DialogTitle id="capture-delete-title">Delete {deleteIds.length} {deleteIds.length === 1 ? "note" : "notes"}?</DialogTitle>
-        <DialogContent>
+      {deleteIds.length > 0 && (
+        <Sheet
+          otevreny={deleteIds.length > 0}
+          nadpis="Delete capture"
+          naZavrit={() => setDeleteIds([])}
+        >
           <p>This permanently removes the selected capture from your account. This cannot be undone.</p>
-        </DialogContent>
-        <DialogActions>
-          <Button type="button" onClick={() => setDeleteIds([])}>Keep notes</Button>
-          <Button type="button" color="error" data-capture-confirm-delete onClick={deleteSelected}>Delete permanently</Button>
-        </DialogActions>
-      </Dialog>
+          <div className="app-sheet-akce">
+            <Button type="button" onClick={() => setDeleteIds([])}>Keep notes</Button>
+            <Button type="button" color="error" data-capture-confirm-delete onClick={deleteSelected}>Delete permanently</Button>
+          </div>
+        </Sheet>
+      )}
     </section>
   );
 }

@@ -1,0 +1,759 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 10,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 10,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 10
+    }
+  },
+  "results": [
+    {
+      "path": "docs/rebuild/1.0.1-function-audit.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 228,
+      "nonEmptyLines": 156,
+      "sections": [
+        {
+          "heading": "Funkční a bezpečnostní audit pro plan1.0.1",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Rozsah a důkazní mez",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "1. Inventory schopností",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "2. Konkrétní nálezy",
+          "level": 2,
+          "line": 44
+        },
+        {
+          "heading": "F01 / P0 před veřejným onboardingem: společné workspace není tenant izolace",
+          "level": 3,
+          "line": 46
+        },
+        {
+          "heading": "F02 / P0: změna v UI nemusí být uložena",
+          "level": 3,
+          "line": 56
+        },
+        {
+          "heading": "F03 / P1: globální sync watermark může přeskočit změnu",
+          "level": 3,
+          "line": 64
+        },
+        {
+          "heading": "F04 / P1: write konflikt a neatomické víceentitní akce",
+          "level": 3,
+          "line": 72
+        },
+        {
+          "heading": "F05 / P0 pro zadání 1.0.1: dsak.tech SEO není nezávislý první obsah",
+          "level": 3,
+          "line": 80
+        },
+        {
+          "heading": "F06 / P1: async hash ve Studiu nepřekreslí SEO route",
+          "level": 3,
+          "line": 89
+        },
+        {
+          "heading": "F07 / P1: GSC import nemá scope property a období",
+          "level": 3,
+          "line": 97
+        },
+        {
+          "heading": "F08 / P1: chyby automatizace vypadají jako prázdná data",
+          "level": 3,
+          "line": 105
+        },
+        {
+          "heading": "F09 / P0 před zapnutím: legacy Edge Function placený běh bez app autorizace",
+          "level": 3,
+          "line": 112
+        },
+        {
+          "heading": "F10 / P1: export/import není ověřená obnova workspace",
+          "level": 3,
+          "line": 120
+        },
+        {
+          "heading": "F11 / P0 onboarding: odstranění účtu není odstranění osobních provozních dat",
+          "level": 3,
+          "line": 128
+        },
+        {
+          "heading": "F12 / P1 governance: deklarovaný běh není produkční běh",
+          "level": 3,
+          "line": 135
+        },
+        {
+          "heading": "3. Veřejná dsak.tech SEO read projekce",
+          "level": 2,
+          "line": 143
+        },
+        {
+          "heading": "Doporučení: explicitní veřejný artefakt, ne otevření soukromých tabulek",
+          "level": 3,
+          "line": 145
+        },
+        {
+          "heading": "Varianty backendu",
+          "level": 3,
+          "line": 161
+        },
+        {
+          "heading": "Service worker a první render",
+          "level": 3,
+          "line": 167
+        },
+        {
+          "heading": "4. Auth bootstrap: co měnit a co ne",
+          "level": 2,
+          "line": 171
+        },
+        {
+          "heading": "5. Rozhodnutí nutná před App Store veřejným onboardingem",
+          "level": 2,
+          "line": 179
+        },
+        {
+          "heading": "6. Pořadí implementačních tasků",
+          "level": 2,
+          "line": 191
+        },
+        {
+          "heading": "Vysoká hodnota po opravě základů",
+          "level": 3,
+          "line": 207
+        },
+        {
+          "heading": "Odložit",
+          "level": 3,
+          "line": 215
+        },
+        {
+          "heading": "7. Ověřené oficiální zdroje a bezpečnostní pravidla",
+          "level": 2,
+          "line": 219
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 26
+      }
+    },
+    {
+      "path": "docs/rebuild/1.0.1-operations-audit.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 320,
+      "nonEmptyLines": 225,
+      "sections": [
+        {
+          "heading": "1.0.1: provoz, producenti a App Store readiness",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Rozhodnuti pro integratora",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "2. Co audit skutecne overil",
+          "level": 2,
+          "line": 14
+        },
+        {
+          "heading": "2.1 Dukazove tridy",
+          "level": 3,
+          "line": 16
+        },
+        {
+          "heading": "2.2 Predany provozni stav RPi",
+          "level": 3,
+          "line": 26
+        },
+        {
+          "heading": "2.3 Mapa zdroju a fakticka omezeni",
+          "level": 3,
+          "line": 42
+        },
+        {
+          "heading": "3. Rizika s prioritou",
+          "level": 2,
+          "line": 53
+        },
+        {
+          "heading": "4. SEO producent: pravost, casovani a omezeni",
+          "level": 2,
+          "line": 73
+        },
+        {
+          "heading": "4.1 Soucasny retez",
+          "level": 3,
+          "line": 75
+        },
+        {
+          "heading": "4.2 Plan mereni dsak.tech a oddeleneho doruceni do Papayai",
+          "level": 3,
+          "line": 89
+        },
+        {
+          "heading": "4.3 Cile testu producenta",
+          "level": 3,
+          "line": 102
+        },
+        {
+          "heading": "5. Legacy a external runtime hranice",
+          "level": 2,
+          "line": 112
+        },
+        {
+          "heading": "`lihunt/`",
+          "level": 3,
+          "line": 114
+        },
+        {
+          "heading": "`linetapp/`",
+          "level": 3,
+          "line": 122
+        },
+        {
+          "heading": "6. Provozni plan a DAG",
+          "level": 2,
+          "line": 130
+        },
+        {
+          "heading": "6.1 Podporovana verze Node bez zasahu do ostatnich sluzeb",
+          "level": 3,
+          "line": 157
+        },
+        {
+          "heading": "7. Observability a overeni 24/7",
+          "level": 2,
+          "line": 169
+        },
+        {
+          "heading": "7.1 Minimalni meritelny kontrakt, ne novy monitoring produkt",
+          "level": 3,
+          "line": 171
+        },
+        {
+          "heading": "7.2 Free budget a latency",
+          "level": 3,
+          "line": 181
+        },
+        {
+          "heading": "7.3 Soak protokol",
+          "level": 3,
+          "line": 191
+        },
+        {
+          "heading": "8. Rollback produkcnich zmen",
+          "level": 2,
+          "line": 203
+        },
+        {
+          "heading": "9. iOS a App Store: fakta, rizika a samostatny plan",
+          "level": 2,
+          "line": 218
+        },
+        {
+          "heading": "9.1 Stav projektu",
+          "level": 3,
+          "line": 220
+        },
+        {
+          "heading": "9.2 Oficialni pravidla overena pri auditu",
+          "level": 3,
+          "line": 242
+        },
+        {
+          "heading": "9.3 Account, privacy, legal",
+          "level": 3,
+          "line": 254
+        },
+        {
+          "heading": "9.4 Manualni device matice",
+          "level": 3,
+          "line": 265
+        },
+        {
+          "heading": "9.5 Submission DAG a riziko4.2",
+          "level": 3,
+          "line": 275
+        },
+        {
+          "heading": "10. CI, gates a vykon",
+          "level": 2,
+          "line": 285
+        },
+        {
+          "heading": "10.1 Co zdrojovy audit doklada",
+          "level": 3,
+          "line": 287
+        },
+        {
+          "heading": "10.2 Budouci release gate balicek",
+          "level": 3,
+          "line": 293
+        },
+        {
+          "heading": "10.3 Vykonovy plan bez feature creep",
+          "level": 3,
+          "line": 301
+        },
+        {
+          "heading": "11. Co se do1.0.1 nedostane",
+          "level": 2,
+          "line": 310
+        },
+        {
+          "heading": "12. Handoff a podminky hotovo",
+          "level": 2,
+          "line": 314
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 33
+      }
+    },
+    {
+      "path": "docs/rebuild/1.0.1-release.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 31,
+      "nonEmptyLines": 19,
+      "sections": [
+        {
+          "heading": "Papayai 1.0.1: release evidence",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Scope",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "Candidate",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "Deployment boundary",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "Knowledge graph",
+          "level": 2,
+          "line": 29
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "docs/rebuild/audit.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 190,
+      "nonEmptyLines": 164,
+      "sections": [
+        {
+          "heading": "Phase 0: audit pred Liquid Glass rebuildem, 7. zari 2026",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Aktualni architektura a graf zavislosti",
+          "level": 2,
+          "line": 6
+        },
+        {
+          "heading": "2. Obrazovky, trasy a moduly ze zdrojaku",
+          "level": 2,
+          "line": 33
+        },
+        {
+          "heading": "3. Synx: zdroj neni citelny, import je blokovany",
+          "level": 2,
+          "line": 58
+        },
+        {
+          "heading": "4. Datove entity a vlastnictvi poli",
+          "level": 2,
+          "line": 75
+        },
+        {
+          "heading": "5. Grafy a jejich zdroje dat",
+          "level": 2,
+          "line": 103
+        },
+        {
+          "heading": "6. Supabase: tabulky, politiky, triggery, funkce",
+          "level": 2,
+          "line": 122
+        },
+        {
+          "heading": "7. Rizika, nezname a navrzena rozhodnuti",
+          "level": 2,
+          "line": 141
+        },
+        {
+          "heading": "8. Mapa: zachovat, predelat, sloucit, migrovat, vyradit, vyloucit",
+          "level": 2,
+          "line": 164
+        },
+        {
+          "heading": "9. Schvalovaci hranice pred dalsimi fazemi",
+          "level": 2,
+          "line": 181
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 10
+      }
+    },
+    {
+      "path": "docs/rebuild/console-backend.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 183,
+      "nonEmptyLines": 150,
+      "sections": [
+        {
+          "heading": "Console rebuild: backend lane",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Implemented",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "Real configured backend, read-only evidence",
+          "level": 2,
+          "line": 26
+        },
+        {
+          "heading": "Verification",
+          "level": 2,
+          "line": 53
+        },
+        {
+          "heading": "Boundaries and integration",
+          "level": 2,
+          "line": 68
+        },
+        {
+          "heading": "Follow-up: Reports and Automations",
+          "level": 2,
+          "line": 84
+        },
+        {
+          "heading": "Mandatory nonvisual gates, final assigned run",
+          "level": 2,
+          "line": 134
+        },
+        {
+          "heading": "Console measurement compatibility",
+          "level": 1,
+          "line": 155
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 8
+      }
+    },
+    {
+      "path": "docs/rebuild/data-reliability.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 62,
+      "nonEmptyLines": 54,
+      "sections": [
+        {
+          "heading": "Spolehlivost dat a webove regrese",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Overovani",
+          "level": 2,
+          "line": 39
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 2
+      }
+    },
+    {
+      "path": "docs/rebuild/decisions.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 78,
+      "nonEmptyLines": 65,
+      "sections": [
+        {
+          "heading": "Rozhodnutí k novému vzhledu Papayai",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "D60. Graphite & Marigold a Precision outline (4. října 2026)",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "D61. Liquid Glass je výchozí jazyk a ASCII ilustrace končí (6. října 2026)",
+          "level": 2,
+          "line": 15
+        },
+        {
+          "heading": "D65. Vision UI je jediným zdrojem úplného redesignu PWA (13. října 2026)",
+          "level": 2,
+          "line": 48
+        },
+        {
+          "heading": "D66. Produktová struktura podle pracovních workflow",
+          "level": 2,
+          "line": 56
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "docs/rebuild/ios-readiness.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 130,
+      "nonEmptyLines": 105,
+      "sections": [
+        {
+          "heading": "iOS readiness audit pro SwiftUI klienta, 7. zari 2026",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Stabilni kontrakty",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "1.1 Trasy routeru",
+          "level": 3,
+          "line": 9
+        },
+        {
+          "heading": "1.2 Tvary datovych kolekci",
+          "level": 3,
+          "line": 19
+        },
+        {
+          "heading": "1.3 RPC",
+          "level": 3,
+          "line": 34
+        },
+        {
+          "heading": "1.4 PostgREST pristupovy vzor",
+          "level": 3,
+          "line": 43
+        },
+        {
+          "heading": "1.5 Notifikacni a udalostni semantika",
+          "level": 3,
+          "line": 57
+        },
+        {
+          "heading": "1.6 Offline a chybove hranice",
+          "level": 3,
+          "line": 67
+        },
+        {
+          "heading": "2. Co je platformne neutralni a co je uveznené v UI",
+          "level": 2,
+          "line": 77
+        },
+        {
+          "heading": "2.1 Neutralni jadro, ktere muze nativni klient prevzit beze zmen logiky",
+          "level": 3,
+          "line": 79
+        },
+        {
+          "heading": "2.2 Uveznené v UI, nativni klient to musi znovu oddelit",
+          "level": 3,
+          "line": 86
+        },
+        {
+          "heading": "3. Mezery: co backend neumi a nativni klient by potreboval",
+          "level": 2,
+          "line": 94
+        },
+        {
+          "heading": "4. Konkretni odkazy soubor:radek",
+          "level": 2,
+          "line": 116
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 13
+      }
+    },
+    {
+      "path": "docs/rebuild/report.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 60,
+      "nonEmptyLines": 51,
+      "sections": [
+        {
+          "heading": "Závěrečný report: Liquid Glass rebuild, 7. září 2026",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Co se dodalo po fázích",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "Změněné soubory: 54, +11530 / -2593",
+          "level": 2,
+          "line": 29
+        },
+        {
+          "heading": "Brány: finální běh na finálním stromu",
+          "level": 2,
+          "line": 36
+        },
+        {
+          "heading": "Známá omezení a dluhy, které zůstávají",
+          "level": 2,
+          "line": 44
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "docs/rebuild/strategie-migrace.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 89,
+      "nonEmptyLines": 68,
+      "sections": [
+        {
+          "heading": "Strategie skrtici migrace, 7. zari 2026",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Princip v jedne vete",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "Poradi vln",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "Co zustava dosazitelne behem prechodu",
+          "level": 2,
+          "line": 31
+        },
+        {
+          "heading": "Kdy se maze stary kod",
+          "level": 2,
+          "line": 38
+        },
+        {
+          "heading": "Deep linky a plochy",
+          "level": 2,
+          "line": 46
+        },
+        {
+          "heading": "Data a migrace",
+          "level": 2,
+          "line": 54
+        },
+        {
+          "heading": "Schvalovaci hranice",
+          "level": 2,
+          "line": 62
+        },
+        {
+          "heading": "Brany po kazdem kroku",
+          "level": 2,
+          "line": 85
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 9
+      }
+    }
+  ]
+}

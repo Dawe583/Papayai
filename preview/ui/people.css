@@ -1,5 +1,5 @@
 .people-workspace {
-  color: #fff;
+  color: var(--neu-ink);
   min-width: 0;
   overflow-x: hidden;
 }
@@ -17,19 +17,19 @@
 .people-header {
   align-items: flex-end;
   padding: 8px 0 24px;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.2);
+  border-bottom: 1px solid var(--mat-separator);
 }
 
 .people-header > div > p:last-child {
   max-width: 620px;
   margin: 8px 0 0;
-  color: rgba(226, 232, 240, 0.8);
+  color: var(--neu-ink-2);
   line-height: 1.55;
 }
 
 .people-eyebrow {
   margin: 0 0 6px;
-  color: #ffd48a;
+  color: var(--lg-warning);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -50,9 +50,9 @@
   min-width: 0;
   overflow-x: hidden;
   overflow: hidden;
-  border: 1px solid rgba(226, 232, 240, 0.2);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-l);
+  background: var(--mat-fill-1);
 }
 
 .people-directory-heading {
@@ -68,7 +68,7 @@
 }
 
 .people-directory-heading span {
-  color: rgba(226, 232, 240, 0.8);
+  color: var(--neu-ink-2);
   font-size: 13px;
   font-weight: 600;
 }
@@ -82,19 +82,19 @@
 }
 
 .people-workspace .MuiInputBase-input {
-  color: #fff;
+  color: var(--neu-ink);
 }
 
 .people-workspace .MuiInputLabel-root {
-  color: rgba(226, 232, 240, 0.76);
+  color: var(--neu-ink-2);
 }
 
 .people-workspace .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(226, 232, 240, 0.42);
+  border-color: var(--mat-separator);
 }
 
 .people-workspace .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(255, 255, 255, 0.8);
+  border-color: var(--neu-ink);
 }
 
 .people-filter-list {
@@ -112,10 +112,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border: 1px solid rgba(226, 232, 240, 0.24);
+  border: 1px solid var(--mat-separator);
   border-radius: 9px;
   padding: 8px 10px;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--neu-ink);
   background: transparent;
   font: inherit;
   font-size: 12px;
@@ -124,15 +124,15 @@
 }
 
 .people-filter-list button[aria-pressed="true"] {
-  border-color: #ffd48a;
-  color: #fff;
-  background: rgba(255, 212, 138, 0.14);
+  border-color: var(--lg-warning);
+  color: var(--neu-ink);
+  background: var(--mat-fill-2);
 }
 
 .people-filter-list button:focus-visible,
 .people-client-row:focus-visible,
 .people-workspace a:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--neu-ink);
   outline-offset: 2px;
 }
 
@@ -142,11 +142,11 @@
   margin: 0;
   padding: 0 12px 12px;
   list-style: none;
-  scrollbar-color: rgba(226, 232, 240, 0.5) transparent;
+  scrollbar-color: var(--mat-separator) transparent;
 }
 
 .people-client-list > li + li {
-  border-top: 1px solid rgba(226, 232, 240, 0.12);
+  border-top: 1px solid var(--mat-separator);
 }
 
 .people-load-more {
@@ -156,9 +156,9 @@
   align-items: center;
   justify-content: center;
   margin: 0 12px 12px;
-  border: 1px solid rgba(226, 232, 240, 0.24);
+  border: 1px solid var(--mat-separator);
   border-radius: 9px;
-  color: #fff;
+  color: var(--neu-ink);
   background: transparent;
   font: inherit;
   font-size: 12px;
@@ -166,8 +166,8 @@
 }
 
 .people-load-more:hover {
-  border-color: #ffd48a;
-  background: rgba(255, 212, 138, 0.1);
+  border-color: var(--lg-warning);
+  background: var(--mat-fill-2);
 }
 
 .people-client-row {
@@ -177,9 +177,9 @@
   align-items: center;
   gap: 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--neu-radius-s);
   padding: 10px 6px;
-  color: #fff;
+  color: var(--neu-ink);
   background: transparent;
   font: inherit;
   text-align: left;
@@ -188,11 +188,11 @@
 
 .people-client-row:hover,
 .people-client-row.is-selected {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--mat-fill-2);
 }
 
 .people-client-row.is-selected {
-  box-shadow: inset 3px 0 #ffd48a;
+  box-shadow: inset 3px 0 var(--lg-warning);
 }
 
 .people-client-avatar {
@@ -201,9 +201,9 @@
   height: 40px;
   flex: 0 0 40px;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.42);
+  border: 1px solid var(--mat-separator);
   border-radius: 50%;
-  color: #fff;
+  color: var(--neu-ink);
   font-size: 15px;
   font-weight: 700;
 }
@@ -228,7 +228,7 @@
 }
 
 .people-client-main span {
-  color: rgba(226, 232, 240, 0.76);
+  color: var(--neu-ink-2);
   font-size: 12px;
 }
 
@@ -237,28 +237,28 @@
   min-height: 28px;
   flex: 0 0 auto;
   align-items: center;
-  border: 1px solid rgba(226, 232, 240, 0.34);
+  border: 1px solid var(--mat-separator);
   border-radius: 999px;
   padding: 3px 9px;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--neu-ink);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.2;
 }
 
 .people-status-lead {
-  border-color: rgba(255, 212, 138, 0.74);
-  color: #ffe0a8;
+  border-color: var(--lg-warning);
+  color: var(--lg-warning-fill);
 }
 
 .people-status-klient {
-  border-color: rgba(156, 231, 189, 0.64);
-  color: #b7f0d0;
+  border-color: var(--lg-success);
+  color: var(--lg-success-fill);
 }
 
 .people-status-ztraceny {
-  border-color: rgba(226, 232, 240, 0.34);
-  color: rgba(226, 232, 240, 0.72);
+  border-color: var(--mat-separator);
+  color: var(--neu-ink-2);
 }
 
 .people-directory-empty {
@@ -269,12 +269,11 @@
 .people-empty-note,
 .people-no-selection > p:last-of-type {
   margin: 6px 0 0;
-  color: rgba(226, 232, 240, 0.76);
+  color: var(--neu-ink-2);
   line-height: 1.55;
 }
 
 .people-main {
-
   min-width: 0;
   overflow-x: hidden;
 }
@@ -283,16 +282,16 @@
 .people-no-selection {
   min-width: 0;
   overflow-x: hidden;
-  border: 1px solid rgba(226, 232, 240, 0.2);
-  border-radius: 16px;
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-l);
   padding: 24px;
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--mat-fill-1);
 }
 
 .people-profile-header {
   align-items: center;
   padding-bottom: 22px;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.16);
+  border-bottom: 1px solid var(--mat-separator);
 }
 
 .people-profile-title h2 {
@@ -314,14 +313,14 @@
 
 .people-next-contact {
   margin-top: 18px;
-  border-left: 3px solid #ffd48a;
+  border-left: 3px solid var(--lg-warning);
   padding: 6px 0 6px 16px;
 }
 
 .people-next-contact > span {
   display: block;
   margin-bottom: 5px;
-  color: #ffe0a8;
+  color: var(--lg-warning-fill);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -337,7 +336,7 @@
   gap: 4px;
   margin: 8px 0 0;
   padding-left: 18px;
-  color: rgba(226, 232, 240, 0.82);
+  color: var(--neu-ink-2);
 }
 
 .people-facts {
@@ -345,7 +344,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   padding: 22px 0;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.16);
+  border-bottom: 1px solid var(--mat-separator);
 }
 
 .people-facts > div {
@@ -357,7 +356,7 @@
 }
 
 .people-facts span {
-  color: rgba(226, 232, 240, 0.76);
+  color: var(--neu-ink-2);
   font-size: 12px;
 }
 
@@ -377,7 +376,7 @@
   min-width: 0;
   overflow-x: hidden;
   padding: 22px 0;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.16);
+  border-bottom: 1px solid var(--mat-separator);
 }
 
 .people-panel-heading {
@@ -391,7 +390,7 @@
 }
 
 .people-panel-heading > span {
-  color: rgba(226, 232, 240, 0.78);
+  color: var(--neu-ink-2);
   font-variant-numeric: tabular-nums;
 }
 
@@ -401,11 +400,11 @@
   min-height: 44px;
   overflow-wrap: anywhere;
   padding: 10px 0;
-  color: #fff;
+  color: var(--neu-ink);
 }
 
 .people-website {
-  color: #ffe0a8;
+  color: var(--lg-warning-fill);
 }
 
 .people-contact-list,
@@ -423,7 +422,7 @@
   gap: 4px;
   min-width: 0;
   overflow-x: hidden;
-  border-top: 1px solid rgba(226, 232, 240, 0.12);
+  border-top: 1px solid var(--mat-separator);
   padding: 10px 0 0;
 }
 
@@ -434,7 +433,7 @@
 .people-source,
 .people-tags {
   overflow-wrap: anywhere;
-  color: rgba(226, 232, 240, 0.82);
+  color: var(--neu-ink-2);
   font-size: 13px;
 }
 
@@ -442,7 +441,7 @@
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  color: #ffe0a8;
+  color: var(--lg-warning-fill);
 }
 
 .people-job-list li {
@@ -491,13 +490,13 @@
   align-items: center;
   gap: 14px;
   min-height: 52px;
-  border-top: 1px solid rgba(226, 232, 240, 0.12);
+  border-top: 1px solid var(--mat-separator);
   padding: 8px 0;
 }
 
 .people-history time,
 .people-history small {
-  color: rgba(226, 232, 240, 0.78);
+  color: var(--neu-ink-2);
   font-size: 12px;
 }
 
@@ -519,11 +518,11 @@
 }
 
 .people-form-error {
-  color: #ffaaa5;
+  color: var(--lg-warning);
 }
 
 .people-form-warning {
-  color: #ffe0a8;
+  color: var(--lg-warning-fill);
   line-height: 1.5;
 }
 

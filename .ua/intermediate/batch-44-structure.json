@@ -1,0 +1,1763 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 4,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 4,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 4
+    }
+  },
+  "results": [
+    {
+      "path": "tasks/handoff-2026-10-24.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 35,
+      "nonEmptyLines": 31,
+      "sections": [
+        {
+          "heading": "Handoff pro pokračování přestavby Papayai",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Aktuální stav implementace a plánů",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "Doporučený další postup pro dalšího agenta",
+          "level": 2,
+          "line": 32
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": "tasks/plan-1.0.2.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 143,
+      "nonEmptyLines": 118,
+      "sections": [
+        {
+          "heading": "Papayai: další vývoj po 1.0.1, směr a pořadí",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. Co se změnilo proti plánu 1.0.1",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "1. Tři věci, které je potřeba vědět dřív, než se cokoli dalšího dělá",
+          "level": 2,
+          "line": 20
+        },
+        {
+          "heading": "2. Vlny v pořadí, s tím co v každé rozhoduje kdo",
+          "level": 2,
+          "line": 60
+        },
+        {
+          "heading": "Vlna 1 — jde teď, bez člověka",
+          "level": 3,
+          "line": 62
+        },
+        {
+          "heading": "Vlna 2 — nejdřív tvoje rozhodnutí, pak práce",
+          "level": 3,
+          "line": 76
+        },
+        {
+          "heading": "Vlna 3 — má termín",
+          "level": 3,
+          "line": 88
+        },
+        {
+          "heading": "Vlna 4 — vizuální řetěz, visí na `PLN-02`",
+          "level": 3,
+          "line": 97
+        },
+        {
+          "heading": "Vlna 5 — přístup, ne práce",
+          "level": 3,
+          "line": 104
+        },
+        {
+          "heading": "3. Kandidáti z backlogu, které ledger nezná",
+          "level": 2,
+          "line": 111
+        },
+        {
+          "heading": "4. Co už je rozhodnuto a nemá se znovu otevírat",
+          "level": 2,
+          "line": 122
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 11
+      }
+    },
+    {
+      "path": "tasks/plan.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 1056,
+      "nonEmptyLines": 815,
+      "sections": [
+        {
+          "heading": "Papayai 1.0.1: kompletní plán dokončení a vizuální přestavby",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. Jak tento plán číst",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "1. Co má uživatel ve verzi 1.0.1 získat",
+          "level": 2,
+          "line": 23
+        },
+        {
+          "heading": "1.1 Překlad zadání do ověřitelných výsledků",
+          "level": 3,
+          "line": 29
+        },
+        {
+          "heading": "1.2 Co se záměrně nepřidává",
+          "level": 3,
+          "line": 43
+        },
+        {
+          "heading": "2. Co výchozí audit skutečně prokázal",
+          "level": 2,
+          "line": 47
+        },
+        {
+          "heading": "2.1 Následná implementace a aktuální release důkaz",
+          "level": 3,
+          "line": 63
+        },
+        {
+          "heading": "3. Výchozí implementační rozhodnutí a hranice oprávnění",
+          "level": 2,
+          "line": 77
+        },
+        {
+          "heading": "D1. Komu bude patřit soukromý prostor",
+          "level": 3,
+          "line": 79
+        },
+        {
+          "heading": "D2. Co přesně zveřejnit ze SEO",
+          "level": 3,
+          "line": 85
+        },
+        {
+          "heading": "D3. Nová vizuální smlouva a přístupnost",
+          "level": 3,
+          "line": 89
+        },
+        {
+          "heading": "D4. Kanál vydání a externí účty",
+          "level": 3,
+          "line": 95
+        },
+        {
+          "heading": "4. Architektura: zachovat jednoduchost, opravit hranice",
+          "level": 2,
+          "line": 103
+        },
+        {
+          "heading": "4.1 Co zůstává",
+          "level": 3,
+          "line": 105
+        },
+        {
+          "heading": "4.2 Nové logické hranice, ne automaticky nové služby",
+          "level": 3,
+          "line": 113
+        },
+        {
+          "heading": "4.3 Konzistence před vizuálním leskem",
+          "level": 3,
+          "line": 131
+        },
+        {
+          "heading": "4.4 Workspace a bezpečnost veřejných účtů",
+          "level": 3,
+          "line": 142
+        },
+        {
+          "heading": "5. Veřejné SEO dsak.tech hned po otevření",
+          "level": 2,
+          "line": 160
+        },
+        {
+          "heading": "5.1 Čtyři věci, které se nesmí zaměnit",
+          "level": 3,
+          "line": 162
+        },
+        {
+          "heading": "5.2 Doporučený datový kontrakt",
+          "level": 3,
+          "line": 171
+        },
+        {
+          "heading": "5.3 První render a navigace",
+          "level": 3,
+          "line": 189
+        },
+        {
+          "heading": "5.4 Vizuální struktura reportu",
+          "level": 3,
+          "line": 199
+        },
+        {
+          "heading": "5.5 Producent, cache a akceptace",
+          "level": 3,
+          "line": 208
+        },
+        {
+          "heading": "6. Pipeline: kompletní změna pracovní logiky obrazovky",
+          "level": 2,
+          "line": 217
+        },
+        {
+          "heading": "6.1 Datová pravda",
+          "level": 3,
+          "line": 219
+        },
+        {
+          "heading": "6.2 Doporučená varianta A: pracovní board/list",
+          "level": 3,
+          "line": 225
+        },
+        {
+          "heading": "6.3 Priorita na desktopu a mobilu",
+          "level": 3,
+          "line": 242
+        },
+        {
+          "heading": "6.4 Smlouva pracovní položky",
+          "level": 3,
+          "line": 249
+        },
+        {
+          "heading": "6.5 Přesuny, filtry a časová úspora",
+          "level": 3,
+          "line": 263
+        },
+        {
+          "heading": "6.6 Grafy Pipeline",
+          "level": 3,
+          "line": 272
+        },
+        {
+          "heading": "6.7 Akceptační scénář Pipeline",
+          "level": 3,
+          "line": 281
+        },
+        {
+          "heading": "7. Jednotný hluboký 3D design systém",
+          "level": 2,
+          "line": 286
+        },
+        {
+          "heading": "7.1 Materiálová gramatika",
+          "level": 3,
+          "line": 288
+        },
+        {
+          "heading": "7.2 Konsolidace CSS místo nové vrstvy oprav",
+          "level": 3,
+          "line": 301
+        },
+        {
+          "heading": "7.3 Typografie, geometrie a hustota",
+          "level": 3,
+          "line": 309
+        },
+        {
+          "heading": "7.4 Ovladače a kompletní stavy",
+          "level": 3,
+          "line": 318
+        },
+        {
+          "heading": "7.5 Ikony a grafy jako pracovní jazyk",
+          "level": 3,
+          "line": 326
+        },
+        {
+          "heading": "7.6 Pohyb a přístupnost",
+          "level": 3,
+          "line": 334
+        },
+        {
+          "heading": "7.7 Matice responsive a anti-collision",
+          "level": 3,
+          "line": 342
+        },
+        {
+          "heading": "8. Individuální přestavba všech 43 ploch",
+          "level": 2,
+          "line": 348
+        },
+        {
+          "heading": "9. Funkce, které mají šetřit čas",
+          "level": 2,
+          "line": 400
+        },
+        {
+          "heading": "10. Hunter, Outreach a reálný provoz 24/7",
+          "level": 2,
+          "line": 418
+        },
+        {
+          "heading": "10.1 Pořadí zprovoznění",
+          "level": 3,
+          "line": 422
+        },
+        {
+          "heading": "10.2 Co přesně znamená zdravý runtime",
+          "level": 3,
+          "line": 435
+        },
+        {
+          "heading": "10.3 Legacy se neaktivuje jako zkratka",
+          "level": 3,
+          "line": 444
+        },
+        {
+          "heading": "11. iOS a App Store jako samostatná ověřovací větev",
+          "level": 2,
+          "line": 452
+        },
+        {
+          "heading": "11.1 Doporučený rozsah",
+          "level": 3,
+          "line": 454
+        },
+        {
+          "heading": "11.2 Technické podmínky",
+          "level": 3,
+          "line": 458
+        },
+        {
+          "heading": "11.3 Soukromí, účet a distribuce",
+          "level": 3,
+          "line": 467
+        },
+        {
+          "heading": "12. Ověření a ochrana kvality",
+          "level": 2,
+          "line": 475
+        },
+        {
+          "heading": "12.1 Pět odlišných vrstev důkazu",
+          "level": 3,
+          "line": 477
+        },
+        {
+          "heading": "12.2 Zachované projektové brány",
+          "level": 3,
+          "line": 485
+        },
+        {
+          "heading": "12.3 Nové scénářové brány",
+          "level": 3,
+          "line": 499
+        },
+        {
+          "heading": "12.4 Výkonové rozpočty",
+          "level": 3,
+          "line": 510
+        },
+        {
+          "heading": "13. Pořadí, paralelní práce a vydání",
+          "level": 2,
+          "line": 518
+        },
+        {
+          "heading": "13.1 Vlny",
+          "level": 3,
+          "line": 520
+        },
+        {
+          "heading": "13.2 Vlastnictví a merge",
+          "level": 3,
+          "line": 534
+        },
+        {
+          "heading": "13.3 Rollout a návrat",
+          "level": 3,
+          "line": 542
+        },
+        {
+          "heading": "14. Kdy lze prohlásit 1.0.1 za hotovou",
+          "level": 2,
+          "line": 550
+        },
+        {
+          "heading": "10. Pracovní pořadí a vlastnictví souborů, zapsáno 26. září 2026",
+          "level": 2,
+          "line": 569
+        },
+        {
+          "heading": "10.1 Pravidlo, které to znemožňuje",
+          "level": 3,
+          "line": 573
+        },
+        {
+          "heading": "10.2 Vrstvy a jejich pořadí, protože v tomhle repu záleží",
+          "level": 3,
+          "line": 581
+        },
+        {
+          "heading": "10.3 Uzavřené práce, 26. září",
+          "level": 3,
+          "line": 589
+        },
+        {
+          "heading": "10.4 Zbývající práce, v pořadí, s vlastnictvím",
+          "level": 3,
+          "line": 596
+        },
+        {
+          "heading": "10.5 Kandidáti na features, s oporou v backlogu",
+          "level": 3,
+          "line": 609
+        },
+        {
+          "heading": "10.6 Cena jedné nové obrazovky, ověřeno 26. září",
+          "level": 3,
+          "line": 619
+        },
+        {
+          "heading": "10.7 Co se nesmí dělat, a je to zapsané kvůli tomu, aby se to nevymyslelo podruhé",
+          "level": 3,
+          "line": 626
+        },
+        {
+          "heading": "10.8 Oddělení řádků grafové tabulky, co se opravilo a co zůstalo otevřené, 26. září 2026",
+          "level": 3,
+          "line": 637
+        },
+        {
+          "heading": "10.9 Měření práce 2 (hover, klid, doby) a co z toho zůstalo otevřené, 26. září 2026",
+          "level": 3,
+          "line": 717
+        },
+        {
+          "heading": "10.10 Závěr dne: dvě datové smlouvy, dvě vizuální neshody a jeden otevřený nález, 26. září 2026 večer",
+          "level": 3,
+          "line": 869
+        },
+        {
+          "heading": "10.11 Druhá polovina dne: medailon, Board a to, co se při tom ukázalo, 26. září 2026",
+          "level": 3,
+          "line": 948
+        },
+        {
+          "heading": "10.12 Migrace ověřené na skutečném PostgreSQL, 27. září 2026",
+          "level": 3,
+          "line": 1008
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 72
+      }
+    },
+    {
+      "path": "tasks/todo.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 5609,
+      "nonEmptyLines": 4585,
+      "sections": [
+        {
+          "heading": "Papayai 1.0.1: implementační seznam",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Pravidla provádění",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "Historická první vlna: výhradní vlastnictví",
+          "level": 2,
+          "line": 18
+        },
+        {
+          "heading": "Finální manifest dne, 27. září 2026",
+          "level": 2,
+          "line": 31
+        },
+        {
+          "heading": "NASAZENÍ DO PRODUKCE, 27. září 2026",
+          "level": 3,
+          "line": 56
+        },
+        {
+          "heading": "Závěrečný manifest s novou bránou, 27. září 2026",
+          "level": 3,
+          "line": 109
+        },
+        {
+          "heading": "LI-24 | Strop kreditů za vyhledávání, který v produkci neexistoval, 27. září 2026",
+          "level": 3,
+          "line": 116
+        },
+        {
+          "heading": "MIGRACE OVĚŘENÉ NA SKUTEČNÉM POSTGRES, 27. září 2026",
+          "level": 3,
+          "line": 130
+        },
+        {
+          "heading": "Stav integrace po full70, 26. září 2026",
+          "level": 2,
+          "line": 184
+        },
+        {
+          "heading": "Stav integrace po full55",
+          "level": 2,
+          "line": 209
+        },
+        {
+          "heading": "Stav integrace po full57, 25. září 2026",
+          "level": 2,
+          "line": 223
+        },
+        {
+          "heading": "Stav integrace po full56, 25. září 2026",
+          "level": 2,
+          "line": 247
+        },
+        {
+          "heading": "Audit stavu proti repu, 27. září 2026",
+          "level": 2,
+          "line": 288
+        },
+        {
+          "heading": "Evidence registry",
+          "level": 2,
+          "line": 345
+        },
+        {
+          "heading": "Evidence BASE",
+          "level": 3,
+          "line": 347
+        },
+        {
+          "heading": "Evidence DAT",
+          "level": 3,
+          "line": 351
+        },
+        {
+          "heading": "Evidence GH",
+          "level": 3,
+          "line": 355
+        },
+        {
+          "heading": "Evidence GSC",
+          "level": 3,
+          "line": 359
+        },
+        {
+          "heading": "Evidence PG",
+          "level": 3,
+          "line": 363
+        },
+        {
+          "heading": "Evidence PUBLIC",
+          "level": 3,
+          "line": 367
+        },
+        {
+          "heading": "Evidence PRODUCER",
+          "level": 3,
+          "line": 371
+        },
+        {
+          "heading": "Evidence PIPELINE",
+          "level": 3,
+          "line": 375
+        },
+        {
+          "heading": "Evidence VISUAL",
+          "level": 3,
+          "line": 379
+        },
+        {
+          "heading": "Evidence ZOOM",
+          "level": 3,
+          "line": 383
+        },
+        {
+          "heading": "Evidence F08",
+          "level": 3,
+          "line": 387
+        },
+        {
+          "heading": "Evidence INSTALL",
+          "level": 3,
+          "line": 391
+        },
+        {
+          "heading": "Evidence LEGACY",
+          "level": 3,
+          "line": 395
+        },
+        {
+          "heading": "Evidence NATIVE",
+          "level": 3,
+          "line": 399
+        },
+        {
+          "heading": "Evidence MIGR",
+          "level": 3,
+          "line": 403
+        },
+        {
+          "heading": "Evidence DESIGN10",
+          "level": 3,
+          "line": 407
+        },
+        {
+          "heading": "Evidence RUNNER",
+          "level": 3,
+          "line": 411
+        },
+        {
+          "heading": "Evidence RELEASE",
+          "level": 3,
+          "line": 415
+        },
+        {
+          "heading": "Evidence CURRENT",
+          "level": 3,
+          "line": 419
+        },
+        {
+          "heading": "Evidence CORRECTED",
+          "level": 3,
+          "line": 423
+        },
+        {
+          "heading": "Úkoly",
+          "level": 2,
+          "line": 427
+        },
+        {
+          "heading": "PLN-01 | Potvrdit produktový rozsah a oprávnění",
+          "level": 3,
+          "line": 428
+        },
+        {
+          "heading": "PLN-02 | Schválit vizuální a přístupnostní smlouvu",
+          "level": 3,
+          "line": 442
+        },
+        {
+          "heading": "PLN-03 | Zafixovat zdrojovou a ověřovací baseline",
+          "level": 3,
+          "line": 456
+        },
+        {
+          "heading": "DAT-01 | Ukládání až po potvrzení serveru",
+          "level": 3,
+          "line": 470
+        },
+        {
+          "heading": "DAT-02 | Opravit watermark a úplnost synchronizace",
+          "level": 3,
+          "line": 485
+        },
+        {
+          "heading": "DAT-03 | Verzování a konflikty více zařízení",
+          "level": 3,
+          "line": 499
+        },
+        {
+          "heading": "DAT-04 | Atomické konverze a vícekrokové příkazy",
+          "level": 3,
+          "line": 513
+        },
+        {
+          "heading": "DAT-05 | Srovnat finanční populace a kalendář",
+          "level": 3,
+          "line": 533
+        },
+        {
+          "heading": "DAT-06 | Prokazatelný export, import a obnova",
+          "level": 3,
+          "line": 547
+        },
+        {
+          "heading": "DAT-07 | Opravit scope importů Search Console",
+          "level": 3,
+          "line": 561
+        },
+        {
+          "heading": "SEC-01 | Navrhnout úplnou hranici workspace",
+          "level": 3,
+          "line": 575
+        },
+        {
+          "heading": "SEC-02 | Expand-only workspace migrace a backfill",
+          "level": 3,
+          "line": 589
+        },
+        {
+          "heading": "SEC-03 | RLS a izolace všech datových cest",
+          "level": 3,
+          "line": 604
+        },
+        {
+          "heading": "SEC-04 | Omezit producenty a legacy Edge Function",
+          "level": 3,
+          "line": 619
+        },
+        {
+          "heading": "SEC-05 | Bezpečný nový účet a prázdný první start",
+          "level": 3,
+          "line": 633
+        },
+        {
+          "heading": "SEC-06 | Smazání účtu a životní cyklus dat",
+          "level": 3,
+          "line": 647
+        },
+        {
+          "heading": "SEC-07 | Vstupy, DOM a cache po změně uživatele",
+          "level": 3,
+          "line": 661
+        },
+        {
+          "heading": "SEO-01 | Definovat public-only SEO schema",
+          "level": 3,
+          "line": 675
+        },
+        {
+          "heading": "SEO-02 | Sjednotit dsak.tech a www identitu",
+          "level": 3,
+          "line": 689
+        },
+        {
+          "heading": "SEO-03 | Freshness a atomická publikace bez app deploye",
+          "level": 3,
+          "line": 703
+        },
+        {
+          "heading": "SEO-04 | Veřejné SEO v prvním renderu",
+          "level": 3,
+          "line": 717
+        },
+        {
+          "heading": "SEO-05 | SEO Studio bez CRM závislosti a pending hash chyby",
+          "level": 3,
+          "line": 731
+        },
+        {
+          "heading": "SEO-06 | Grafický veřejný report a poctivá historie",
+          "level": 3,
+          "line": 745
+        },
+        {
+          "heading": "SEO-07 | Bezpečný producent a skutečné měření cíle",
+          "level": 3,
+          "line": 759
+        },
+        {
+          "heading": "SEO-08 | E2E veřejného reportu a soukromých hranic",
+          "level": 3,
+          "line": 773
+        },
+        {
+          "heading": "VIS-01 | Vizuální pilot hlavních typů ploch",
+          "level": 3,
+          "line": 787
+        },
+        {
+          "heading": "VIS-02 | Konsolidovat materiálové tokeny a CSS vrstvy",
+          "level": 3,
+          "line": 801
+        },
+        {
+          "heading": "VIS-03 | Typografie, grid a čitelná hustota",
+          "level": 3,
+          "line": 815
+        },
+        {
+          "heading": "VIS-04 | Ikonová sada a sémantika akcí",
+          "level": 3,
+          "line": 829
+        },
+        {
+          "heading": "VIS-05 | Kompletní formuláře a stavy ovladačů",
+          "level": 3,
+          "line": 843
+        },
+        {
+          "heading": "VIS-06 | Dialogy a oba sheets bez kolizí",
+          "level": 3,
+          "line": 857
+        },
+        {
+          "heading": "VIS-07 | Společný chart kontrakt a interakce",
+          "level": 3,
+          "line": 870
+        },
+        {
+          "heading": "VIS-08 | Zoom, reduced motion, kontrast a focus",
+          "level": 3,
+          "line": 884
+        },
+        {
+          "heading": "VIS-09 | Shell, navigace a první viewport",
+          "level": 3,
+          "line": 898
+        },
+        {
+          "heading": "VIS-10 | Živá knihovna, galerie a odstranění starých pravidel",
+          "level": 3,
+          "line": 912
+        },
+        {
+          "heading": "PIP-01 | Sémantika Pipeline a scope každé metriky",
+          "level": 3,
+          "line": 926
+        },
+        {
+          "heading": "PIP-02 | Action-first board a mobilní stage/list",
+          "level": 3,
+          "line": 940
+        },
+        {
+          "heading": "PIP-03 | Pracovní položka a další kontakt",
+          "level": 3,
+          "line": 954
+        },
+        {
+          "heading": "PIP-04 | Přístupné přesuny, potvrzení a bezpečné undo",
+          "level": 3,
+          "line": 968
+        },
+        {
+          "heading": "PIP-05 | Filtry, list a bezpečné hromadné akce",
+          "level": 3,
+          "line": 982
+        },
+        {
+          "heading": "PIP-06 | Využít existující stage historii a vysvětlit Insights",
+          "level": 3,
+          "line": 996
+        },
+        {
+          "heading": "PIP-07 | End-to-end akceptace Pipeline",
+          "level": 3,
+          "line": 1010
+        },
+        {
+          "heading": "UI-01 | Overview, Menu a Driver",
+          "level": 3,
+          "line": 1024
+        },
+        {
+          "heading": "UI-02 | Jobs, detail a založení zakázky",
+          "level": 3,
+          "line": 1038
+        },
+        {
+          "heading": "UI-03 | Clients a obě varianty detailu",
+          "level": 3,
+          "line": 1056
+        },
+        {
+          "heading": "UI-04 | Cash, Cashflow a roční sheet",
+          "level": 3,
+          "line": 1083
+        },
+        {
+          "heading": "UI-05 | Runway a scénáře",
+          "level": 3,
+          "line": 1097
+        },
+        {
+          "heading": "UI-06 | Capture, Inbox a Search",
+          "level": 3,
+          "line": 1111
+        },
+        {
+          "heading": "UI-07 | Proposals, Promises, Deadlines a Calendar",
+          "level": 3,
+          "line": 1125
+        },
+        {
+          "heading": "UI-08 | Outreach, Leads a Replies",
+          "level": 3,
+          "line": 1139
+        },
+        {
+          "heading": "UI-09 | Radar, Sends, Accounts a Automation",
+          "level": 3,
+          "line": 1153
+        },
+        {
+          "heading": "UI-10 | Board, Report, Actions a GitHub",
+          "level": 3,
+          "line": 1167
+        },
+        {
+          "heading": "UI-11 | Operations a Documents",
+          "level": 3,
+          "line": 1181
+        },
+        {
+          "heading": "UI-12 | First run, Auth, Data, Settings a Privacy",
+          "level": 3,
+          "line": 1195
+        },
+        {
+          "heading": "OPS-01 | Bezpečný provozní přístup a schválený rozsah",
+          "level": 3,
+          "line": 1209
+        },
+        {
+          "heading": "OPS-02 | Autentizovaná readiness pevného modelu a DB",
+          "level": 3,
+          "line": 1223
+        },
+        {
+          "heading": "OPS-03 | Ověřit RPC, workspace a oprávnění v cíli",
+          "level": 3,
+          "line": 1237
+        },
+        {
+          "heading": "OPS-04 | Izolovaný Node LTS a bezpečný installer",
+          "level": 3,
+          "line": 1251
+        },
+        {
+          "heading": "OPS-05 | Ohraničený idempotentní runner pro canary",
+          "level": 3,
+          "line": 1265
+        },
+        {
+          "heading": "OPS-06 | Run summary, inference souběh a alerty",
+          "level": 3,
+          "line": 1279
+        },
+        {
+          "heading": "OPS-07 | Jediný schválený canary do kanonické DB",
+          "level": 3,
+          "line": 1293
+        },
+        {
+          "heading": "OPS-08 | Postupná aktivace a 72h provozní důkaz",
+          "level": 3,
+          "line": 1307
+        },
+        {
+          "heading": "OPS-09 | Zamezit nechtěné aktivaci legacy runtime",
+          "level": 3,
+          "line": 1321
+        },
+        {
+          "heading": "NAT-01 | Potvrdit distribuční identitu a toolchain",
+          "level": 3,
+          "line": 1335
+        },
+        {
+          "heading": "NAT-02 | Opravit native origin a auth callback",
+          "level": 3,
+          "line": 1349
+        },
+        {
+          "heading": "NAT-03 | Native bridge a jednotná bezpečná session",
+          "level": 3,
+          "line": 1363
+        },
+        {
+          "heading": "NAT-04 | Reálný nativní přínos bez druhé aplikace",
+          "level": 3,
+          "line": 1377
+        },
+        {
+          "heading": "NAT-05 | Privacy, deletion a App Store obsah",
+          "level": 3,
+          "line": 1391
+        },
+        {
+          "heading": "NAT-06 | Podepsaný archive a interní TestFlight",
+          "level": 3,
+          "line": 1405
+        },
+        {
+          "heading": "NAT-07 | Fyzická zařízení a reviewer readiness",
+          "level": 3,
+          "line": 1419
+        },
+        {
+          "heading": "QAL-01 | Opravit centrální runner a CI manifest bran",
+          "level": 3,
+          "line": 1433
+        },
+        {
+          "heading": "QAL-02 | Coverage ledger a kompletní funkční scénáře",
+          "level": 3,
+          "line": 1447
+        },
+        {
+          "heading": "QAL-03 | Responzivita a skutečná přístupnost",
+          "level": 3,
+          "line": 1461
+        },
+        {
+          "heading": "QAL-04 | Výkon podle stejného profilu",
+          "level": 3,
+          "line": 1475
+        },
+        {
+          "heading": "QAL-05 | Bezpečnost, obnova a migrační kompatibilita",
+          "level": 3,
+          "line": 1489
+        },
+        {
+          "heading": "QAL-06 | Pilot skutečných časově úsporných toků",
+          "level": 3,
+          "line": 1503
+        },
+        {
+          "heading": "QAL-07 | Konečný neměnný web release candidate",
+          "level": 3,
+          "line": 1517
+        },
+        {
+          "heading": "REL-01 | Verze, copy a provozní dokumentace",
+          "level": 3,
+          "line": 1531
+        },
+        {
+          "heading": "REL-02 | Integrační review a bezpečné main začlenění",
+          "level": 3,
+          "line": 1545
+        },
+        {
+          "heading": "REL-03 | Webové vydání a public-only smoke",
+          "level": 3,
+          "line": 1559
+        },
+        {
+          "heading": "REL-04 | Pozorování produkce a uzavření web větve",
+          "level": 3,
+          "line": 1573
+        },
+        {
+          "heading": "REL-05 | App Store submission až po native důkazu",
+          "level": 3,
+          "line": 1587
+        },
+        {
+          "heading": "REL-06 | Finální evidence, graf a předání",
+          "level": 3,
+          "line": 1601
+        },
+        {
+          "heading": "Sloučení větve automatizace-final, 26. září 2026",
+          "level": 2,
+          "line": 1614
+        },
+        {
+          "heading": "LI-01 | Modul 96-lautomation.js po sloučení",
+          "level": 3,
+          "line": 1623
+        },
+        {
+          "heading": "LI-02 | Modul 96b-automation-management.js",
+          "level": 3,
+          "line": 1636
+        },
+        {
+          "heading": "LI-03 | Pět automatizačních obrazovek a navigace",
+          "level": 3,
+          "line": 1648
+        },
+        {
+          "heading": "LI-04 | Pomocník, Lov a fronta",
+          "level": 3,
+          "line": 1659
+        },
+        {
+          "heading": "LI-05 | Opravy při sloučení",
+          "level": 3,
+          "line": 1672
+        },
+        {
+          "heading": "LI-06 | LI_DISCOVERY_SCHEDULER_SECRET a otočení",
+          "level": 3,
+          "line": 1685
+        },
+        {
+          "heading": "LI-07 | li_schedule_discovery se musí zavolat ručně",
+          "level": 3,
+          "line": 1698
+        },
+        {
+          "heading": "LI-08 | Lov běží pro jediný účet",
+          "level": 3,
+          "line": 1711
+        },
+        {
+          "heading": "LI-09 | Instalátor na Windows dával všem účtům stejný profil",
+          "level": 3,
+          "line": 1731
+        },
+        {
+          "heading": "LI-10 | worker.js je gitignorovaný",
+          "level": 3,
+          "line": 1744
+        },
+        {
+          "heading": "LI-11 | Produkční nasazení automatizace",
+          "level": 3,
+          "line": 1757
+        },
+        {
+          "heading": "LI-12 | Vymáčknutá kontrola při řešení konfliktů v testech automatizace",
+          "level": 3,
+          "line": 1770
+        },
+        {
+          "heading": "LI-13 | Devět nových bran, protože manifest nikdy nespustil kód z větve",
+          "level": 3,
+          "line": 1783
+        },
+        {
+          "heading": "LI-14 | Tři SQL testy čekají na @electric-sql/pglite",
+          "level": 3,
+          "line": 1797
+        },
+        {
+          "heading": "LI-29 | `prime/brany.js` měl v hlavičce větu, kterou nemohl ověřit",
+          "level": 3,
+          "line": 1811
+        },
+        {
+          "heading": "LI-15 | Dvě opravy cíle dotyku: checkboxy 13x13 a vstupy v rámu knihovny",
+          "level": 3,
+          "line": 1817
+        },
+        {
+          "heading": "LI-16 | Oprava rozvržení, kterou odhalila brána: prázdná fronta místo chyby a vymyšlené limity",
+          "level": 3,
+          "line": 1830
+        },
+        {
+          "heading": "LI-17 | Obnova neodeslané úlohy do fronty",
+          "level": 3,
+          "line": 1843
+        },
+        {
+          "heading": "LI-18 | Zákaz tvrdého mazání na li_accounts a li_leads",
+          "level": 3,
+          "line": 1856
+        },
+        {
+          "heading": "LI-19 | Zúžení 16 RLS politik na authenticated a zúžení li_search_usage na výběr",
+          "level": 3,
+          "line": 1869
+        },
+        {
+          "heading": "LI-20 | Odstranění mrtvého Lov kódu z pomocníka",
+          "level": 3,
+          "line": 1882
+        },
+        {
+          "heading": "LI-21 | Úklid přebytku: 27 MB snímků, dva překryté dokumenty a jeden obraz",
+          "level": 3,
+          "line": 1895
+        },
+        {
+          "heading": "LI-22 | Oddělení dat podle přihlášeného člověka, protože si tři lidé navzájem přepisovali data",
+          "level": 3,
+          "line": 1909
+        },
+        {
+          "heading": "VIS-11 | Zkrácený zápis přechodu přepí pružinu medailonu doku v kůži Surface",
+          "level": 3,
+          "line": 1935
+        },
+        {
+          "heading": "VIS-12 | Board slibuje `preview/build.py:210` v nabídce, ale v ní není",
+          "level": 3,
+          "line": 1958
+        },
+        {
+          "heading": "VIS-13 | Medailon doku v kůži Surface nemá odpověď pod ukazatelem",
+          "level": 3,
+          "line": 1977
+        },
+        {
+          "heading": "Tři lidé v jednom projektu: co se nesmí rozdělit a proč",
+          "level": 2,
+          "line": 1989
+        },
+        {
+          "heading": "Co stojí jedna nová obrazovka, zjištěno 26. září 2026",
+          "level": 2,
+          "line": 2000
+        },
+        {
+          "heading": "Záznam geometrie se nevynucuje",
+          "level": 3,
+          "line": 2009
+        },
+        {
+          "heading": "Zelený běh před sloučením není zelený běh po sloučení",
+          "level": 2,
+          "line": 2015
+        },
+        {
+          "heading": "Sloučení `origin/automatizace-final` a tvrdění stropu, 28. září 2026",
+          "level": 2,
+          "line": 2025
+        },
+        {
+          "heading": "LI-25 | Strop kreditů šlo obejít a souběžné volání ho překročilo",
+          "level": 3,
+          "line": 2027
+        },
+        {
+          "heading": "LI-26 | `lihunt/zapis.js` zapisoval spotřebu až po zaplaceném dotazu",
+          "level": 3,
+          "line": 2036
+        },
+        {
+          "heading": "LI-27 | Model Lovce nebyl odolný proti smrti poskytovatele",
+          "level": 3,
+          "line": 2046
+        },
+        {
+          "heading": "LI-28 | `docs/03-design.md` učil design, který D12 zrušilo",
+          "level": 3,
+          "line": 2054
+        },
+        {
+          "heading": "LI-30 | Nikdo nesložil, že Edge nešla postavit z čistého klonu",
+          "level": 3,
+          "line": 2062
+        },
+        {
+          "heading": "Záměrně neaplikováno, 28. září 2026",
+          "level": 3,
+          "line": 2070
+        },
+        {
+          "heading": "Otevřená rozhodnutí vlastníka, vzniklá 28. září 2026",
+          "level": 3,
+          "line": 2075
+        },
+        {
+          "heading": "Vlna podle plánů v `docs/apple-plans/`, 28. září 2026",
+          "level": 2,
+          "line": 2082
+        },
+        {
+          "heading": "AP-01 | Cizí text v plachtě a ve výběru spouštěl skript",
+          "level": 3,
+          "line": 2203
+        },
+        {
+          "heading": "AP-02 | Dvě hlídky URL z dat",
+          "level": 3,
+          "line": 2218
+        },
+        {
+          "heading": "AP-03 | Osm oprav podle plánu Apple: kontrast, tvar, dotyk, písmo, barva, citace",
+          "level": 3,
+          "line": 2233
+        },
+        {
+          "heading": "AP-04 | Dva přístupné nosiče, které byly kresbou",
+          "level": 3,
+          "line": 2246
+        },
+        {
+          "heading": "AP-05 | Popisky, akce v prázdnu, přejmenovaný přepínač, laťka 11 bodů",
+          "level": 3,
+          "line": 2256
+        },
+        {
+          "heading": "AP-06 | `kompozice` počítala jeden rádius pod dvěma jmény",
+          "level": 3,
+          "line": 2264
+        },
+        {
+          "heading": "AP-07 | Dvě regrese, které dnešní práce zanesla na Zakázky",
+          "level": 3,
+          "line": 2274
+        },
+        {
+          "heading": "AP-08 | Rozaték rohatky byl starý, ne dnešní",
+          "level": 3,
+          "line": 2285
+        },
+        {
+          "heading": "AP-09 | Práce pod `docs/apple-plans/` běží, není hotová",
+          "level": 3,
+          "line": 2297
+        },
+        {
+          "heading": "Co z tohoto oddílu nejde tvrdit",
+          "level": 3,
+          "line": 2319
+        },
+        {
+          "heading": "Běh 29. září 2026, brána projdi a brána vzhled",
+          "level": 3,
+          "line": 2327
+        },
+        {
+          "heading": "Dalsi cast dne, 30. zari 2026, mereni pred sloucim",
+          "level": 3,
+          "line": 2354
+        },
+        {
+          "heading": "Brana, ktera je v repu nedeterministicka, 30. zari 2026",
+          "level": 3,
+          "line": 2403
+        },
+        {
+          "heading": "Vlna podle D26 az D30, 30. zari 2026, obsahova vrstva bez reliefu",
+          "level": 3,
+          "line": 2432
+        },
+        {
+          "heading": "Pokracovani stejne vlny, 30. zari 2026, zamky na barevne slovniku",
+          "level": 3,
+          "line": 2583
+        },
+        {
+          "heading": "Co z tohoto oddilu nejde tvrdit",
+          "level": 3,
+          "line": 2646
+        },
+        {
+          "heading": "Manifest po dávkách, 30. září 2026, co bylo spuštěno a co ne",
+          "level": 3,
+          "line": 2662
+        },
+        {
+          "heading": "Dalsi dávka, 30. září 2026: `shoda`, `skeu`",
+          "level": 3,
+          "line": 2700
+        },
+        {
+          "heading": "Dalsi dávka, 30. září 2026: `grafy`, `soucastky` zelené",
+          "level": 3,
+          "line": 2721
+        },
+        {
+          "heading": "Čtyři rozhodnutí vlastníka po měření, 30. září 2026",
+          "level": 3,
+          "line": 2728
+        },
+        {
+          "heading": "D31 v číslech, 30. září 2026",
+          "level": 3,
+          "line": 2763
+        },
+        {
+          "heading": "Kořen problému s průhledným materiálem, 30. září 2026",
+          "level": 3,
+          "line": 2779
+        },
+        {
+          "heading": "D27 PROVEDENO, 30. září 2026: katalog součástek je pryč",
+          "level": 3,
+          "line": 2824
+        },
+        {
+          "heading": "Stav bran po D27",
+          "level": 3,
+          "line": 2855
+        },
+        {
+          "heading": "Tři audity paralelních agentů, 30. září 2026",
+          "level": 3,
+          "line": 2889
+        },
+        {
+          "heading": "1. Katalog, který v repu není",
+          "level": 4,
+          "line": 2893
+        },
+        {
+          "heading": "2. Soustava ikon: pět vrstev, žádný zdroj pravdy",
+          "level": 4,
+          "line": 2920
+        },
+        {
+          "heading": "3. Ikona aplikace v `Assets.xcassets`",
+          "level": 4,
+          "line": 2967
+        },
+        {
+          "heading": "Měření po D27, 30. září 2026, co je zelené a co ne",
+          "level": 3,
+          "line": 2999
+        },
+        {
+          "heading": "Pojistka na pohyb, krok 11, 30. září 2026",
+          "level": 3,
+          "line": 3036
+        },
+        {
+          "heading": "Co z tohoto oddilu nejde tvrdit",
+          "level": 3,
+          "line": 3069
+        },
+        {
+          "heading": "Kde presne je 99 textu pod latkou, 30. zari 2026, a kdo za to neni",
+          "level": 3,
+          "line": 3081
+        },
+        {
+          "heading": "Tri veci zavrene 30. zari 2026, kazda s negativni kontrolou",
+          "level": 3,
+          "line": 3107
+        },
+        {
+          "heading": "POZOR: Tvrzení o tom, z čeho se 30 měření skládalo, bylo špatné, a je opravené",
+          "level": 3,
+          "line": 3139
+        },
+        {
+          "heading": "Kde mereni 99 bezi a jeste nesvedene, 30. zari 2026",
+          "level": 3,
+          "line": 3165
+        },
+        {
+          "heading": "Rozhodujici pokus pro 99 textu pod latkou, 30. zari 2026",
+          "level": 3,
+          "line": 3191
+        },
+        {
+          "heading": "Co zavřelo toto kolo a co zůstalo otevřené, 30. září 2026",
+          "level": 3,
+          "line": 3223
+        },
+        {
+          "heading": "Rozdíl mezi appkou a galerií, měřený a nevyřešený, 30. září 2026",
+          "level": 3,
+          "line": 3264
+        },
+        {
+          "heading": "Pátrání po pravidle, které v galerii výplň řádku maže, 30. září 2026",
+          "level": 3,
+          "line": 3309
+        },
+        {
+          "heading": "KOŘEN NÁLEZU, 30. září 2026: plocha stála na černém rámu",
+          "level": 3,
+          "line": 3348
+        },
+        {
+          "heading": "Zbývajících 20 měření hládky B, 30. září 2026, a proč je to tři nosiče",
+          "level": 3,
+          "line": 3390
+        },
+        {
+          "heading": "`material` je zelená celá, 30. září 2026: A 0, B 0, C 0",
+          "level": 3,
+          "line": 3415
+        },
+        {
+          "heading": "`mezery` zelená, snímek přeměřen postupem, 30. září 2026",
+          "level": 3,
+          "line": 3435
+        },
+        {
+          "heading": "Manifest po vlně, 30. září 2026, kde je co",
+          "level": 3,
+          "line": 3462
+        },
+        {
+          "heading": "`sklo-na-skle` zelená, 30. září 2026, negativní kontrolou",
+          "level": 3,
+          "line": 3500
+        },
+        {
+          "heading": "Zbývající čtyři Apple brány, 30. září 2026",
+          "level": 3,
+          "line": 3523
+        },
+        {
+          "heading": "Nová paleta, značka pryč, pět mrtvých bloků, 2. října 2026",
+          "level": 3,
+          "line": 3551
+        },
+        {
+          "heading": "Kompozice po opravě D57: tři řádky `hust` zůstávají červené, 2. října 2026",
+          "level": 3,
+          "line": 3589
+        },
+        {
+          "heading": "Kterou ze tří změn pohlo `hust`, 2. října 2026: žádnou, a proto se rohatka nepřepisuje",
+          "level": 3,
+          "line": 3625
+        },
+        {
+          "heading": "Zaoblení: dvě varianty odmítnuté branou `kompozice`, 2. října 2026",
+          "level": 3,
+          "line": 3651
+        },
+        {
+          "heading": "`rad` je počet různých zaoblení, ne žebřík: změřeno na dvou plochách, 2. října 2026",
+          "level": 3,
+          "line": 3677
+        },
+        {
+          "heading": "`hust` změřeno na dvou sestaveních: tři řádky jsou pod rohatkou i ve stavbě `8f3a9a1`, 2. října 2026",
+          "level": 3,
+          "line": 3718
+        },
+        {
+          "heading": "Sklo průhledné, 2. října 2026: 73 ze 80 snímků, dvě zbývající",
+          "level": 3,
+          "line": 3755
+        },
+        {
+          "heading": "Obsahová vrstva plošná, 2. října 2026: průměr 52,6 %",
+          "level": 3,
+          "line": 3802
+        },
+        {
+          "heading": "Grafy se v měření nevidí, 2. října 2026: změna vrácena",
+          "level": 3,
+          "line": 3850
+        },
+        {
+          "heading": "Grafy kreslí `--graf-*`, ne `--chart-*`, 2. října 2026",
+          "level": 3,
+          "line": 3869
+        },
+        {
+          "heading": "Grafy: čtyři pokusy, žádný nezměřil, barva sloupce nenalezena",
+          "level": 3,
+          "line": 3890
+        },
+        {
+          "heading": "Sloupce grafu na Přehledu nalezeny, změna ale neprošla limitem",
+          "level": 3,
+          "line": 3924
+        },
+        {
+          "heading": "Pozadí obrazovky bylo natvrdo v staré paletě, 2. října 2026",
+          "level": 3,
+          "line": 3950
+        },
+        {
+          "heading": "Ultrakontrola 54 souborů, 2. října 2026: dvě vady, obě opravené",
+          "level": 3,
+          "line": 3997
+        },
+        {
+          "heading": "Galerie a appka se shodují na měřených plochách, 2. října 2026",
+          "level": 3,
+          "line": 4034
+        },
+        {
+          "heading": "Dva nálezy `check` na papíru reportu zavřené, 2. října 2026",
+          "level": 3,
+          "line": 4061
+        },
+        {
+          "heading": "Úklid 2. října 2026: 21 MB na 1,0 MB",
+          "level": 3,
+          "line": 4091
+        },
+        {
+          "heading": "Tři akce v prázdných stavech pod latkou, příčina nezjištěna, 2. října 2026",
+          "level": 3,
+          "line": 4114
+        },
+        {
+          "heading": "Co je přesně známo o třech nálezech v prázdných stavech",
+          "level": 3,
+          "line": 4151
+        },
+        {
+          "heading": "Výřez, který brána měří, s jejím číslem nesouhlasí, 2. října 2026",
+          "level": 3,
+          "line": 4189
+        },
+        {
+          "heading": "3,76:1 se neda zopakovat ani replikaci metody brany, 2. rijna 2026",
+          "level": 3,
+          "line": 4223
+        },
+        {
+          "heading": "`.console-layout` mezera 28px mimo žebřík, opraveno na `--s3`, 2. října 2026",
+          "level": 3,
+          "line": 4254
+        },
+        {
+          "heading": "Panel CRM ztratil svou plochu, 2. října 2026: 33,46 % na 35,30 %",
+          "level": 3,
+          "line": 4278
+        },
+        {
+          "heading": "Ověření měřicího nástroje: nula u `--neu-bottom` byla hodnotou, ne chybou nástroje",
+          "level": 3,
+          "line": 4311
+        },
+        {
+          "heading": "Karta veřejného SEO dostala standardní materiál, 35,30 % na 35,66 %",
+          "level": 3,
+          "line": 4338
+        },
+        {
+          "heading": "Dva snímky pod limitem a proč nejdou dál, 2. října 2026",
+          "level": 3,
+          "line": 4359
+        },
+        {
+          "heading": "Grafy v téhle aplikaci jsou malé a pravidlo 2 % je pro ně nevylitelné, 2. října 2026",
+          "level": 3,
+          "line": 4375
+        },
+        {
+          "heading": "OPRAVA VLASTNÍHO ČTENÍ PRAVIDLA, 2. října 2026: pravidlo je na obrazovku, ne na průměr",
+          "level": 3,
+          "line": 4406
+        },
+        {
+          "heading": "Patnáct cudých plus řádků v `preview/neu.css` bylo v HEAD, 2. října 2026",
+          "level": 3,
+          "line": 4447
+        },
+        {
+          "heading": "UltRAKONTROLA MLA LA PRÁŤ, doplň nástroj na CSS, 2. října 2026",
+          "level": 3,
+          "line": 4485
+        },
+        {
+          "heading": "Přeměřeno na čistém souboru, 2. října 2026: 35,75 %",
+          "level": 3,
+          "line": 4517
+        },
+        {
+          "heading": "Rozhodující měření: 5,94:1 a 13,11:1, ne 3,76:1, 2. října 2026",
+          "level": 3,
+          "line": 4547
+        },
+        {
+          "heading": "Tři vysvětlení vyvrácena, 2. října 2026",
+          "level": 3,
+          "line": 4586
+        },
+        {
+          "heading": "Brána `prazdno` se mýlila dvakrát, ne jednou, 3. října 2026",
+          "level": 3,
+          "line": 4616
+        },
+        {
+          "heading": "Audit součástí z plánů Apple, 3. října 2026: 27 řádků, 5 změn",
+          "level": 3,
+          "line": 4693
+        },
+        {
+          "heading": "Pět změn, každá ověřená, 3. října 2026",
+          "level": 3,
+          "line": 4711
+        },
+        {
+          "heading": "Deset věcí otevřených vlastníkovi, 3. října 2026",
+          "level": 3,
+          "line": 4776
+        },
+        {
+          "heading": "Tři změny po 3ab8fd1, 3. října 2026: žíhaný řádek, záchranný průchod masky, diakritika",
+          "level": 3,
+          "line": 4811
+        },
+        {
+          "heading": "Kontrola citací HIG proti Appleovu JSON, 3. října 2026: pět citací ověřeno, tři místa přehnaná",
+          "level": 3,
+          "line": 4983
+        },
+        {
+          "heading": "OTEVŘENO VLASTNÍKOVI: `@electric-sql/pglite` není v repu, tři SQL brány padají, 3. října 2026",
+          "level": 3,
+          "line": 5047
+        },
+        {
+          "heading": "Ověření všech citací HIG v plánech, 3. října 2026",
+          "level": 2,
+          "line": 5096
+        },
+        {
+          "heading": "Dva nálezy brány prázdno v Noci jsou rozhodnutí vlastníka, 3. října 2026",
+          "level": 2,
+          "line": 5139
+        },
+        {
+          "heading": "Jezdec s doplňujícím polem a stepperem (bod 776 `06-components.md`), 3. října 2026",
+          "level": 2,
+          "line": 5202
+        },
+        {
+          "heading": "Popisek dosedlé položky v boku na stole, 3. října 2026",
+          "level": 2,
+          "line": 5334
+        },
+        {
+          "heading": "Druhá vlna 4. října 2026: artefakt měření, skutečný nález, pět řádků auditu",
+          "level": 2,
+          "line": 5468
+        },
+        {
+          "heading": "4. října 2026: potvrzení si vzalo zpět pohyb, který mu vrstva vzala",
+          "level": 2,
+          "line": 5569
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 250
+      }
+    }
+  ]
+}

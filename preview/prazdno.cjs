@@ -96,9 +96,11 @@ const CISTE = [
   ['provoz', 'No contracts yet', '98-bydleni.js:400-402'],
   ['radar', 'SEO reading unavailable', '41-seo.js:249-251'],
   ['klient-plus', 'SEO reading unavailable', '41-seo.js:249-251'],
-  ['radar', 'Offline', '41-seo.js:238']
+  ['radar', 'Offline', '41-seo.js:238'],
+  ['hledani', 'Nothing found', '12-hledani.html']
 ];
 const ZACATEK = [
+  ['hromadka', 'Nothing in the inbox', '11-hromadka.html'],
   ['zakazky', 'No jobs yet', '04-zakazky.html:460'],
   ['hledani', 'Nothing to search yet', '30-zapis.js:1867'],
   ['radar', 'No leads waiting', '90-radar.js:1197'],
@@ -106,7 +108,13 @@ const ZACATEK = [
   ['github', 'No GitHub snapshot', '32-github.html:881'],
   ['automation-leads', 'Sign in to Papayai', '38-automation-leads.html:158'],
   ['klienti', 'No clients yet', '40-obchod.js:1637-1642'],
+  ['klient-plus', 'No active work', '46-klient.html'],
   ['klienti', 'Nobody matches', '40-obchod.js:1632-1636'],
+  ['klienti', 'No clients yet', '40-obchod.js:1637-1642'],
+  ['board', 'Empty board', '29-board.html'],
+  ['kalendar', 'Nothing planned', '37-kalendar.html'],
+  ['terminy', 'No deadlines', '24-terminy.html'],
+  ['ukony', 'No actions', '31-ukony.html'],
   ['nabidky', 'No proposals', '40-obchod.js:2708-2720'],
   ['sliby', 'No proposals', '40-obchod.js:3436-3444'],
   ['radar', 'No client sites on file', '41-seo.js:513-519'],

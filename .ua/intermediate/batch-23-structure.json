@@ -1,0 +1,1912 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 8,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 8,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 8
+    }
+  },
+  "results": [
+    {
+      "path": "docs/apple-plans/01-materials.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 1584,
+      "nonEmptyLines": 1307,
+      "sections": [
+        {
+          "heading": "01. Materiálová vrstva podle Apple",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. Zdroj, podmínky citace a tři opravované předpoklady",
+          "level": 2,
+          "line": 27
+        },
+        {
+          "heading": "0.1 Kde byl text vezen",
+          "level": 3,
+          "line": 29
+        },
+        {
+          "heading": "0.2 Podmínka paměti citace",
+          "level": 3,
+          "line": 50
+        },
+        {
+          "heading": "0.3 Podmínka `HIG to neřeší`",
+          "level": 3,
+          "line": 58
+        },
+        {
+          "heading": "0.4 Oprava tří předpokladů, které v repu neplatí",
+          "level": 3,
+          "line": 74
+        },
+        {
+          "heading": "1. Appleho model materiálu, doslova",
+          "level": 2,
+          "line": 102
+        },
+        {
+          "heading": "1.1 Co materiál je",
+          "level": 3,
+          "line": 109
+        },
+        {
+          "heading": "1.2 Funkční vrstva proti obsahové vrstvě",
+          "level": 3,
+          "line": 123
+        },
+        {
+          "heading": "1.3 Zákaz v obsahové vrstvě",
+          "level": 3,
+          "line": 137
+        },
+        {
+          "heading": "1.4 Výjimka: přepínače a jezdce",
+          "level": 3,
+          "line": 149
+        },
+        {
+          "heading": "1.5 Sklo používat střídmě",
+          "level": 3,
+          "line": 162
+        },
+        {
+          "heading": "1.6 Dvě varianty",
+          "level": 3,
+          "line": 179
+        },
+        {
+          "heading": "1.7 Struktura pod sklem",
+          "level": 3,
+          "line": 215
+        },
+        {
+          "heading": "1.8 Standardní materiály a jejich tloušťka",
+          "level": 3,
+          "line": 231
+        },
+        {
+          "heading": "1.9 Přístupnost",
+          "level": 3,
+          "line": 280
+        },
+        {
+          "heading": "1.10 Barva",
+          "level": 3,
+          "line": 305
+        },
+        {
+          "heading": "1.11 Sklo na skle",
+          "level": 3,
+          "line": 326
+        },
+        {
+          "heading": "2. Kde dnešní implementace odporuje Apple, po prvcích",
+          "level": 2,
+          "line": 341
+        },
+        {
+          "heading": "2.0 Naměřený stav, čísla",
+          "level": 3,
+          "line": 352
+        },
+        {
+          "heading": "2.1 Neuomorfní podklad, proti `1.3`",
+          "level": 3,
+          "line": 381
+        },
+        {
+          "heading": "2.2 Kaskáda stojí na `body:is(.skin-den,.skin-noc)`, proti `1.3`",
+          "level": 3,
+          "line": 425
+        },
+        {
+          "heading": "2.3 Přepínač Liquid Glass, proti `1.4`",
+          "level": 3,
+          "line": 466
+        },
+        {
+          "heading": "2.4 `!important` na skle, proti struktuře kaskády",
+          "level": 3,
+          "line": 485
+        },
+        {
+          "heading": "2.5 Dvě výplně skla, proti `1.8`",
+          "level": 3,
+          "line": 509
+        },
+        {
+          "heading": "2.6 Lesk na hraně, proti `1.10`",
+          "level": 3,
+          "line": 525
+        },
+        {
+          "heading": "2.7 Neumorfní tokeny přepisují skleněné, proti `1.2`",
+          "level": 3,
+          "line": 542
+        },
+        {
+          "heading": "2.8 Hranice skleněné lišty, proti `1.10`",
+          "level": 3,
+          "line": 558
+        },
+        {
+          "heading": "2.9 Sklo na skle, proti `1.11`",
+          "level": 3,
+          "line": 586
+        },
+        {
+          "heading": "2.10 Obsahová vrstva, proti `1.3`",
+          "level": 3,
+          "line": 601
+        },
+        {
+          "heading": "2.11 Jeden oddělovač, chybějící vibrance podle `1.8`",
+          "level": 3,
+          "line": 629
+        },
+        {
+          "heading": "2.12 `prefers-reduced-transparency` větev",
+          "level": 3,
+          "line": 644
+        },
+        {
+          "heading": "2.13 Stavové třídy, proti `1.7`",
+          "level": 3,
+          "line": 655
+        },
+        {
+          "heading": "2.14 Shrnutí rozporů",
+          "level": 3,
+          "line": 662
+        },
+        {
+          "heading": "3. Cílový materiálový systém",
+          "level": 2,
+          "line": 687
+        },
+        {
+          "heading": "3.1 Zásada k číslům",
+          "level": 3,
+          "line": 689
+        },
+        {
+          "heading": "3.2 Slovo: co zůstává, co mizí, co vzniká",
+          "level": 3,
+          "line": 702
+        },
+        {
+          "heading": "3.3 Cílový zápis, `--lg-*` pro funkční vrstvu",
+          "level": 3,
+          "line": 761
+        },
+        {
+          "heading": "3.4 Cílový zápis, `--mat-*` pro obsahovou vrstvu",
+          "level": 3,
+          "line": 788
+        },
+        {
+          "heading": "3.5 Co s geometrií",
+          "level": 3,
+          "line": 812
+        },
+        {
+          "heading": "4. Seznam změn po souborech",
+          "level": 2,
+          "line": 834
+        },
+        {
+          "heading": "4.1 `preview/design-system.css`",
+          "level": 3,
+          "line": 861
+        },
+        {
+          "heading": "4.2 `preview/liquid-vrstva.css`",
+          "level": 3,
+          "line": 876
+        },
+        {
+          "heading": "4.3 `preview/neu.css`",
+          "level": 3,
+          "line": 890
+        },
+        {
+          "heading": "4.4 `preview/knihovna.css`",
+          "level": 3,
+          "line": 911
+        },
+        {
+          "heading": "4.5 `preview/pohyb.css`",
+          "level": 3,
+          "line": 922
+        },
+        {
+          "heading": "4.6 `preview/elevace.js`",
+          "level": 3,
+          "line": 938
+        },
+        {
+          "heading": "4.7 Obrazovky, které si kreslí vlastní povrch",
+          "level": 3,
+          "line": 951
+        },
+        {
+          "heading": "4.8 `preview/app.js`",
+          "level": 3,
+          "line": 980
+        },
+        {
+          "heading": "4.9 `preview/etalon.css`",
+          "level": 3,
+          "line": 988
+        },
+        {
+          "heading": "5. Brány, které se rozbijí, a jak",
+          "level": 2,
+          "line": 1003
+        },
+        {
+          "heading": "5.1 `liquid-zapnuti` (`prime/brany.js:113-114`, `preview/liquid-zapnuti.cjs`)",
+          "level": 3,
+          "line": 1009
+        },
+        {
+          "heading": "5.2 `elevace` (`prime/brany.js:127-128`, `preview/elevace.js`)",
+          "level": 3,
+          "line": 1041
+        },
+        {
+          "heading": "5.3 `shoda` a `shoda-skeu` (`prime/brany.js:131-134`, `preview/shoda.js`)",
+          "level": 3,
+          "line": 1075
+        },
+        {
+          "heading": "5.4 `skeu` (`prime/brany.js:135`, `preview/skeu-test.js`)",
+          "level": 3,
+          "line": 1105
+        },
+        {
+          "heading": "5.5 `mezery` (`prime/brany.js:166-167`, `preview/mezery.js`)",
+          "level": 3,
+          "line": 1120
+        },
+        {
+          "heading": "5.6 `kompozice` (`prime/brany.js:168-169`, `preview/kompozice.js`)",
+          "level": 3,
+          "line": 1136
+        },
+        {
+          "heading": "5.7 `vzhled` (`prime/brany.js:138`, `preview/vzhled-test.js`)",
+          "level": 3,
+          "line": 1158
+        },
+        {
+          "heading": "5.8 `check` (`prime/brany.js:130`, `preview/check.js`)",
+          "level": 3,
+          "line": 1177
+        },
+        {
+          "heading": "5.9 `stul` (`prime/brany.js:164-165`, `preview/stul.js`)",
+          "level": 3,
+          "line": 1188
+        },
+        {
+          "heading": "5.10 `console-design` (`prime/brany.js:143`, `preview/console-design-test.js`)",
+          "level": 3,
+          "line": 1197
+        },
+        {
+          "heading": "5.11 `projdi` (`prime/brany.js:125-126`, `preview/projdi.js`)",
+          "level": 3,
+          "line": 1208
+        },
+        {
+          "heading": "5.12 `projdi` v `prime/brany.js:125-126`, rohatka `STROP_MIMO`",
+          "level": 3,
+          "line": 1219
+        },
+        {
+          "heading": "5.13 `ux-states`, `control-states`, `soucastky`, `grafy`, `pretek`, `shoda-test`, `kompozice-test`, `kompozice-motion`, `pipeline-*`, `shoda-pipeline`",
+          "level": 3,
+          "line": 1226
+        },
+        {
+          "heading": "6. Ordered implementation steps",
+          "level": 2,
+          "line": 1234
+        },
+        {
+          "heading": "7. Rizika a otevřené otázky",
+          "level": 2,
+          "line": 1486
+        },
+        {
+          "heading": "7.1 Rizika",
+          "level": 3,
+          "line": 1488
+        },
+        {
+          "heading": "7.2 Otevřené otázky pro vlastníka",
+          "level": 3,
+          "line": 1531
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 68
+      }
+    },
+    {
+      "path": "docs/apple-plans/03-typography.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 1533,
+      "nonEmptyLines": 1171,
+      "sections": [
+        {
+          "heading": "03. Typografie podle Apple",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. Zdroj, jak byl získán, a co znamená paměť citace",
+          "level": 2,
+          "line": 15
+        },
+        {
+          "heading": "1. Appleho pravidla typografie, doslova",
+          "level": 2,
+          "line": 59
+        },
+        {
+          "heading": "1.1 Výchozí a minimální velikost",
+          "level": 3,
+          "line": 67
+        },
+        {
+          "heading": "1.2 Váha písma a světlé řezy",
+          "level": 3,
+          "line": 106
+        },
+        {
+          "heading": "1.3 Počet druhů písma",
+          "level": 3,
+          "line": 125
+        },
+        {
+          "heading": "1.4 Kontrast nejmenšího textu",
+          "level": 3,
+          "line": 156
+        },
+        {
+          "heading": "1.5 Vlastní písmo a jeho přístupnost",
+          "level": 3,
+          "line": 195
+        },
+        {
+          "heading": "1.6 Dynamic Type: co to je a co s tím web",
+          "level": 3,
+          "line": 217
+        },
+        {
+          "heading": "1.7 Co se děje s prokladem",
+          "level": 3,
+          "line": 278
+        },
+        {
+          "heading": "1.8 Prostor akcentu",
+          "level": 3,
+          "line": 297
+        },
+        {
+          "heading": "1.9 Zvětšení textu: 200 procent",
+          "level": 3,
+          "line": 340
+        },
+        {
+          "heading": "1.10 Co Apple o papírové typografii webové appky nepíše",
+          "level": 3,
+          "line": 355
+        },
+        {
+          "heading": "2. Naměřený stav Papayai",
+          "level": 2,
+          "line": 409
+        },
+        {
+          "heading": "2.1 Velikosti písma, 1440 x 900",
+          "level": 3,
+          "line": 413
+        },
+        {
+          "heading": "2.2 Velikosti písma, 402 x 874",
+          "level": 3,
+          "line": 442
+        },
+        {
+          "heading": "2.3 Váhy písma",
+          "level": 3,
+          "line": 469
+        },
+        {
+          "heading": "2.4 Proklady",
+          "level": 3,
+          "line": 496
+        },
+        {
+          "heading": "2.5 Prostrkání",
+          "level": 3,
+          "line": 539
+        },
+        {
+          "heading": "2.6 Rodiny písma",
+          "level": 3,
+          "line": 569
+        },
+        {
+          "heading": "2.7 Text pod 11 body",
+          "level": 3,
+          "line": 586
+        },
+        {
+          "heading": "2.8 Kontrast nejmenšího textu",
+          "level": 3,
+          "line": 623
+        },
+        {
+          "heading": "2.9 Hodnota, kterou nenapíše žádný token",
+          "level": 3,
+          "line": 647
+        },
+        {
+          "heading": "2.10 Reakce na zvětšení textu",
+          "level": 3,
+          "line": 663
+        },
+        {
+          "heading": "2.11 Mapa deklarací, soubor po souboru",
+          "level": 3,
+          "line": 694
+        },
+        {
+          "heading": "3. Kde Papayai odporuje Appli",
+          "level": 2,
+          "line": 795
+        },
+        {
+          "heading": "3.1 Jediné místo pod Apple laťkou pro iOS",
+          "level": 3,
+          "line": 799
+        },
+        {
+          "heading": "3.2 Mrtvý kód pod laťkou",
+          "level": 3,
+          "line": 821
+        },
+        {
+          "heading": "3.3 Hodnota mimo každou stupnici",
+          "level": 3,
+          "line": 838
+        },
+        {
+          "heading": "3.4 Váha mimo jakýkoli systémový řez",
+          "level": 3,
+          "line": 848
+        },
+        {
+          "heading": "3.5 Reakce na 200 procent",
+          "level": 3,
+          "line": 857
+        },
+        {
+          "heading": "4. Cílová stupnice",
+          "level": 2,
+          "line": 879
+        },
+        {
+          "heading": "4.1 Základní stupeň, obě šířky",
+          "level": 3,
+          "line": 887
+        },
+        {
+          "heading": "4.2 Co se s prokladem stane při stlačení",
+          "level": 3,
+          "line": 935
+        },
+        {
+          "heading": "4.3 Prostrkání",
+          "level": 3,
+          "line": 949
+        },
+        {
+          "heading": "4.4 Váhy",
+          "level": 3,
+          "line": 975
+        },
+        {
+          "heading": "4.5 Druhá stupnice `--lg-font-size-*`",
+          "level": 3,
+          "line": 995
+        },
+        {
+          "heading": "5. Které brány se změní",
+          "level": 2,
+          "line": 1009
+        },
+        {
+          "heading": "5.1 `kompozice`",
+          "level": 3,
+          "line": 1018
+        },
+        {
+          "heading": "5.2 `vzhled`",
+          "level": 3,
+          "line": 1045
+        },
+        {
+          "heading": "5.3 `shoda` a `shoda-skeu`",
+          "level": 3,
+          "line": 1061
+        },
+        {
+          "heading": "5.4 `accessibility`",
+          "level": 3,
+          "line": 1074
+        },
+        {
+          "heading": "5.5 `console-design`",
+          "level": 3,
+          "line": 1093
+        },
+        {
+          "heading": "5.6 `skeu`",
+          "level": 3,
+          "line": 1116
+        },
+        {
+          "heading": "5.7 `ux-states`",
+          "level": 3,
+          "line": 1124
+        },
+        {
+          "heading": "5.8 `premium`",
+          "level": 3,
+          "line": 1132
+        },
+        {
+          "heading": "5.8b `check`",
+          "level": 3,
+          "line": 1143
+        },
+        {
+          "heading": "5.9 Souhrn",
+          "level": 3,
+          "line": 1152
+        },
+        {
+          "heading": "6. Ordered kroky, od nejmenšího",
+          "level": 2,
+          "line": 1168
+        },
+        {
+          "heading": "Krok 1. Zvednout odznak z 10 na 12 bodů",
+          "level": 3,
+          "line": 1173
+        },
+        {
+          "heading": "Krok 2. Smazat mrtvý kód pod laťkou",
+          "level": 3,
+          "line": 1187
+        },
+        {
+          "heading": "Krok 3. Dát tlačítku `.q-odkaz` velikost",
+          "level": 3,
+          "line": 1200
+        },
+        {
+          "heading": "Krok 4. Zvýšit práh laťky textu na 11 bodů v `check.js`",
+          "level": 3,
+          "line": 1214
+        },
+        {
+          "heading": "Krok 5. Přepsat tvrzení v `console-design`",
+          "level": 3,
+          "line": 1228
+        },
+        {
+          "heading": "Krok 6. Rozhodnout o 200 procentech",
+          "level": 3,
+          "line": 1242
+        },
+        {
+          "heading": "Krok 7. Změnit tokeny `--t1` až `--t6`",
+          "level": 3,
+          "line": 1258
+        },
+        {
+          "heading": "Krok 8. Zavřít `--lg-font-size-*` do `--t*`",
+          "level": 3,
+          "line": 1272
+        },
+        {
+          "heading": "Krok 9. Zavřít prostrkání",
+          "level": 3,
+          "line": 1287
+        },
+        {
+          "heading": "Krok 10. Změnit deklarace v pixelech na tokeny",
+          "level": 3,
+          "line": 1301
+        },
+        {
+          "heading": "7. Rizika a otevřené otázky",
+          "level": 2,
+          "line": 1372
+        },
+        {
+          "heading": "O1. Dynamic Type na webu",
+          "level": 3,
+          "line": 1374
+        },
+        {
+          "heading": "O2. Proklady mimo násobek čtyř",
+          "level": 3,
+          "line": 1411
+        },
+        {
+          "heading": "O3. Zda `shoda` má porovnávat velikost písma",
+          "level": 3,
+          "line": 1431
+        },
+        {
+          "heading": "O4. Kdy je T1 34 moc malé pro hlavní číslo",
+          "level": 3,
+          "line": 1448
+        },
+        {
+          "heading": "O5. Prostrkání T6",
+          "level": 3,
+          "line": 1463
+        },
+        {
+          "heading": "O6. Vazba na `docs/apple-design.md`",
+          "level": 3,
+          "line": 1483
+        },
+        {
+          "heading": "O7. Rychlost měření a jeho opakovatelnost",
+          "level": 3,
+          "line": 1499
+        },
+        {
+          "heading": "8. Souhrn pro vlastníka",
+          "level": 2,
+          "line": 1514
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 68
+      }
+    },
+    {
+      "path": "docs/apple-plans/05-accessibility.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 1161,
+      "nonEmptyLines": 902,
+      "sections": [
+        {
+          "heading": "05 Přístupnost podle Apple",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0 Zdroj citací a jak se v něm hledá",
+          "level": 2,
+          "line": 18
+        },
+        {
+          "heading": "1 Pravidla Apple, citovaná",
+          "level": 2,
+          "line": 57
+        },
+        {
+          "heading": "1.1 Čtyři kvality, tři existují",
+          "level": 3,
+          "line": 59
+        },
+        {
+          "heading": "1.2 Větší písmo, `#Vision`",
+          "level": 3,
+          "line": 82
+        },
+        {
+          "heading": "1.3 Kontrast, `#Vision`",
+          "level": 3,
+          "line": 108
+        },
+        {
+          "heading": "1.4 Víc než barva, `#Vision`",
+          "level": 3,
+          "line": 147
+        },
+        {
+          "heading": "1.5 VoiceOver, `#Vision`",
+          "level": 3,
+          "line": 171
+        },
+        {
+          "heading": "1.6 Hmatika a zvuk, `#Hearing`",
+          "level": 3,
+          "line": 179
+        },
+        {
+          "heading": "1.7 Velikost a rozestupy ovladačů, `#Mobility`",
+          "level": 3,
+          "line": 193
+        },
+        {
+          "heading": "1.8 Hlas, klávesnice, `#Mobility` a `#Speech`",
+          "level": 3,
+          "line": 235
+        },
+        {
+          "heading": "1.9 Časové skrytí a pohyb, `#Cognitive`",
+          "level": 3,
+          "line": 250
+        },
+        {
+          "heading": "1.10 Materiál a přístupnost, `#Liquid-Glass`",
+          "level": 3,
+          "line": 283
+        },
+        {
+          "heading": "1.11 Barva na skle, `#Liquid-Glass-color`",
+          "level": 3,
+          "line": 317
+        },
+        {
+          "heading": "1.12 Vlastní písmo a Bold Text, `#Using-custom-fonts`",
+          "level": 3,
+          "line": 342
+        },
+        {
+          "heading": "2 Čtyři bloky systémových preferencí",
+          "level": 2,
+          "line": 364
+        },
+        {
+          "heading": "2.1 `prefers-reduced-motion`",
+          "level": 3,
+          "line": 370
+        },
+        {
+          "heading": "2.2 `prefers-reduced-transparency`",
+          "level": 3,
+          "line": 395
+        },
+        {
+          "heading": "2.3 `prefers-contrast: more`",
+          "level": 3,
+          "line": 421
+        },
+        {
+          "heading": "2.4 `forced-colors: active` a barvosleposti bez barvy",
+          "level": 3,
+          "line": 446
+        },
+        {
+          "heading": "2.5 Souhrn toho, co HIG vůbec neřeší",
+          "level": 3,
+          "line": 480
+        },
+        {
+          "heading": "3 Kde Papayai zaostává, s měřením",
+          "level": 2,
+          "line": 492
+        },
+        {
+          "heading": "3.1 Přehled: co v CSS je a co chybí",
+          "level": 3,
+          "line": 494
+        },
+        {
+          "heading": "3.2 `prefers-reduced-motion`: stav je lepší, než se dříve psalo",
+          "level": 3,
+          "line": 583
+        },
+        {
+          "heading": "3.3 Snížená průhlednost a zvýšený kontrast: sklo funguje, vynucené barvy ne",
+          "level": 3,
+          "line": 622
+        },
+        {
+          "heading": "3.4 Text na skle: kontrast naměřený, ale pravidlo Apple neplatí",
+          "level": 3,
+          "line": 656
+        },
+        {
+          "heading": "3.5 Jedno skutečné podkročení kontrastu",
+          "level": 3,
+          "line": 712
+        },
+        {
+          "heading": "3.6 Barva, která nese význam sama",
+          "level": 3,
+          "line": 742
+        },
+        {
+          "heading": "3.7 Dotykové cíle na 402 x 874",
+          "level": 3,
+          "line": 809
+        },
+        {
+          "heading": "3.8 Zvětšení textu a zákaz přiblížení",
+          "level": 3,
+          "line": 860
+        },
+        {
+          "heading": "3.9 Co už Apple splněno je",
+          "level": 3,
+          "line": 904
+        },
+        {
+          "heading": "4 Seznam změn po souborech",
+          "level": 2,
+          "line": 924
+        },
+        {
+          "heading": "5 Které brány se rozbijí",
+          "level": 2,
+          "line": 961
+        },
+        {
+          "heading": "6 Krok za krokem, od nejmenšího",
+          "level": 2,
+          "line": 982
+        },
+        {
+          "heading": "7 Rizika a otevřené otázky pro vlastníka",
+          "level": 2,
+          "line": 1051
+        },
+        {
+          "heading": "7.1 Co nemá webový ekvivalent a jaká je poctivá náhrada",
+          "level": 3,
+          "line": 1053
+        },
+        {
+          "heading": "7.2 Otevřené otazky",
+          "level": 3,
+          "line": 1069
+        },
+        {
+          "heading": "7.3 Haptika a hlas: dvě věci, které se v repu nesčítají, a proč",
+          "level": 3,
+          "line": 1113
+        },
+        {
+          "heading": "7.4 Co tenhle plan zavazuje",
+          "level": 3,
+          "line": 1146
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 39
+      }
+    },
+    {
+      "path": "docs/apple-plans/06-components.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 1049,
+      "nonEmptyLines": 829,
+      "sections": [
+        {
+          "heading": "06. Součástky proti Appleho HIG",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. Zdroj a podmínky citace",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "1. Appleho pravidla po součástkách, doslova",
+          "level": 2,
+          "line": 52
+        },
+        {
+          "heading": "1.1 Tlačítko",
+          "level": 3,
+          "line": 54
+        },
+        {
+          "heading": "1.2 Přepínač, zaškrtávátko, rádiové tlačítko",
+          "level": 3,
+          "line": 116
+        },
+        {
+          "heading": "1.3 Pás záložek a tab bar",
+          "level": 3,
+          "line": 178
+        },
+        {
+          "heading": "1.4 Boční panel",
+          "level": 3,
+          "line": 234
+        },
+        {
+          "heading": "1.5 Pruhový ovládací pás",
+          "level": 3,
+          "line": 282
+        },
+        {
+          "heading": "1.6 Hledací pole",
+          "level": 3,
+          "line": 346
+        },
+        {
+          "heading": "1.7 Seznamy a tabulky",
+          "level": 3,
+          "line": 387
+        },
+        {
+          "heading": "1.8 Modální dialog a potvrzovací dialog",
+          "level": 3,
+          "line": 461
+        },
+        {
+          "heading": "1.9 Sheet",
+          "level": 3,
+          "line": 508
+        },
+        {
+          "heading": "1.10 Rozbalovací ovládací prvek",
+          "level": 3,
+          "line": 541
+        },
+        {
+          "heading": "1.11 Segmentový přepínač",
+          "level": 3,
+          "line": 557
+        },
+        {
+          "heading": "1.12 Jezdec",
+          "level": 3,
+          "line": 584
+        },
+        {
+          "heading": "1.13 Nabídka",
+          "level": 3,
+          "line": 623
+        },
+        {
+          "heading": "1.14 Vyskakovací plocha",
+          "level": 3,
+          "line": 658
+        },
+        {
+          "heading": "1.15 Výběr hodnoty",
+          "level": 3,
+          "line": 692
+        },
+        {
+          "heading": "1.16 Textové pole",
+          "level": 3,
+          "line": 710
+        },
+        {
+          "heading": "1.17 Součástky, které Apple neřeší, a to jmenovitě",
+          "level": 3,
+          "line": 732
+        },
+        {
+          "heading": "2. Inventář a tabulka shody",
+          "level": 2,
+          "line": 746
+        },
+        {
+          "heading": "3. Seznam změn po souborech",
+          "level": 2,
+          "line": 831
+        },
+        {
+          "heading": "4. Brány, které se změnou",
+          "level": 2,
+          "line": 850
+        },
+        {
+          "heading": "5. Ordered implementation steps",
+          "level": 2,
+          "line": 884
+        },
+        {
+          "heading": "6. Rizika a otevřené otázky",
+          "level": 2,
+          "line": 954
+        },
+        {
+          "heading": "6.1 Co je naměřeno a co jen odhadnuto",
+          "level": 3,
+          "line": 956
+        },
+        {
+          "heading": "6.2 Rizika",
+          "level": 3,
+          "line": 968
+        },
+        {
+          "heading": "6.3 Otevřené otázky pro vlastníka",
+          "level": 3,
+          "line": 1013
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 28
+      }
+    },
+    {
+      "path": "docs/apple-plans/07-inputs.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 644,
+      "nonEmptyLines": 505,
+      "sections": [
+        {
+          "heading": "Vstupy podle Apple",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Co Apple říká",
+          "level": 2,
+          "line": 28
+        },
+        {
+          "heading": "1.1 Textové pole",
+          "level": 3,
+          "line": 30
+        },
+        {
+          "heading": "1.2 Validace",
+          "level": 3,
+          "line": 59
+        },
+        {
+          "heading": "1.3 Klávesnice",
+          "level": 3,
+          "line": 94
+        },
+        {
+          "heading": "1.4 Zaostření",
+          "level": 3,
+          "line": 138
+        },
+        {
+          "heading": "1.5 Výběr, místo psaní, vložení a štítky",
+          "level": 3,
+          "line": 174
+        },
+        {
+          "heading": "1.6 Co HIG neřeší",
+          "level": 3,
+          "line": 193
+        },
+        {
+          "heading": "2. Naměřený inventář vstupů",
+          "level": 2,
+          "line": 207
+        },
+        {
+          "heading": "2.1 Všechny typy v poli",
+          "level": 3,
+          "line": 213
+        },
+        {
+          "heading": "2.2 Které mají viditelný popisek",
+          "level": 3,
+          "line": 248
+        },
+        {
+          "heading": "2.3 Kde hodnota z dat jde do DOM",
+          "level": 3,
+          "line": 262
+        },
+        {
+          "heading": "2.4 Kde se URL z dat otevírá",
+          "level": 3,
+          "line": 297
+        },
+        {
+          "heading": "2.5 Schránka",
+          "level": 3,
+          "line": 322
+        },
+        {
+          "heading": "2.6 Import a export",
+          "level": 3,
+          "line": 336
+        },
+        {
+          "heading": "2.7 Drag and drop a `FileList`",
+          "level": 3,
+          "line": 373
+        },
+        {
+          "heading": "3. Kde Papayai odporuje Apple nebo SEC-07",
+          "level": 2,
+          "line": 390
+        },
+        {
+          "heading": "3.1 Popisek",
+          "level": 3,
+          "line": 392
+        },
+        {
+          "heading": "3.2 Klávesnice a validace",
+          "level": 3,
+          "line": 404
+        },
+        {
+          "heading": "3.3 Zaostření",
+          "level": 3,
+          "line": 414
+        },
+        {
+          "heading": "3.4 Bezpečnost, SEC-07",
+          "level": 3,
+          "line": 426
+        },
+        {
+          "heading": "4. Seznam změn po souborech",
+          "level": 2,
+          "line": 439
+        },
+        {
+          "heading": "5. Které brány se rozbijí",
+          "level": 2,
+          "line": 469
+        },
+        {
+          "heading": "6. Kroky, od nejmenšího",
+          "level": 2,
+          "line": 493
+        },
+        {
+          "heading": "7. Rizika a otevřené otázky",
+          "level": 2,
+          "line": 529
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 25
+      }
+    },
+    {
+      "path": "docs/apple-plans/08-principles.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 774,
+      "nonEmptyLines": 611,
+      "sections": [
+        {
+          "heading": "08. Appleho principy a verdikt nad D12",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. Zdroj a podmínky citace",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "1. Appleho principy, doslova",
+          "level": 2,
+          "line": 49
+        },
+        {
+          "heading": "1.1 Úvod stránky",
+          "level": 3,
+          "line": 56
+        },
+        {
+          "heading": "1.2 Osm zásad, úvodní blok",
+          "level": 3,
+          "line": 70
+        },
+        {
+          "heading": "1.3 Osm oddílů, 25 zásad",
+          "level": 3,
+          "line": 107
+        },
+        {
+          "heading": "Purpose",
+          "level": 4,
+          "line": 109
+        },
+        {
+          "heading": "Agency",
+          "level": 4,
+          "line": 126
+        },
+        {
+          "heading": "Responsibility",
+          "level": 4,
+          "line": 146
+        },
+        {
+          "heading": "Familiarity",
+          "level": 4,
+          "line": 161
+        },
+        {
+          "heading": "Flexibility",
+          "level": 4,
+          "line": 179
+        },
+        {
+          "heading": "Simplicity",
+          "level": 4,
+          "line": 204
+        },
+        {
+          "heading": "Craft",
+          "level": 4,
+          "line": 221
+        },
+        {
+          "heading": "Delight",
+          "level": 4,
+          "line": 238
+        },
+        {
+          "heading": "1.4 `foundations` a `getting-started` nemají žádný text",
+          "level": 3,
+          "line": 266
+        },
+        {
+          "heading": "2. Verdikt nad D12",
+          "level": 2,
+          "line": 284
+        },
+        {
+          "heading": "2.1 Co D12 tvrdí",
+          "level": 3,
+          "line": 286
+        },
+        {
+          "heading": "2.2 Rozhodující citace",
+          "level": 3,
+          "line": 304
+        },
+        {
+          "heading": "2.3 Verdikt",
+          "level": 3,
+          "line": 351
+        },
+        {
+          "heading": "2.4 Co při tom neumorfismus naopak splňuje",
+          "level": 3,
+          "line": 375
+        },
+        {
+          "heading": "2.5 Co rozřešení stojí",
+          "level": 3,
+          "line": 416
+        },
+        {
+          "heading": "3. Čeho se změna doktríny dotkne v repozitáři",
+          "level": 2,
+          "line": 466
+        },
+        {
+          "heading": "3.1 Rozhodnutí",
+          "level": 3,
+          "line": 470
+        },
+        {
+          "heading": "3.2 Doktrinní dokumenty",
+          "level": 3,
+          "line": 482
+        },
+        {
+          "heading": "3.3 Skilly",
+          "level": 3,
+          "line": 497
+        },
+        {
+          "heading": "3.4 Kód, který přenese změnu",
+          "level": 3,
+          "line": 510
+        },
+        {
+          "heading": "4. Seznam změn po souborech, jen doktrina",
+          "level": 2,
+          "line": 538
+        },
+        {
+          "heading": "5. Brány, které kódují starou doktrínu",
+          "level": 2,
+          "line": 563
+        },
+        {
+          "heading": "6. Ordered implementation steps",
+          "level": 2,
+          "line": 597
+        },
+        {
+          "heading": "7. Rizika a otevřené otázky",
+          "level": 2,
+          "line": 710
+        },
+        {
+          "heading": "7.1 Co se ztrácí, když neumorfismus odejde na větev",
+          "level": 3,
+          "line": 712
+        },
+        {
+          "heading": "7.2 Číselné cíle, které nejsou",
+          "level": 3,
+          "line": 736
+        },
+        {
+          "heading": "7.3 Otevřené otázky pro vlastníka",
+          "level": 3,
+          "line": 743
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 33
+      }
+    },
+    {
+      "path": "docs/apple-plans/09-patterns.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 938,
+      "nonEmptyLines": 705,
+      "sections": [
+        {
+          "heading": "09. Appleho vzory proti Papayai",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. Zdroj a podmínky citace",
+          "level": 2,
+          "line": 14
+        },
+        {
+          "heading": "1. Appleho pravidla vzorů, doslova",
+          "level": 2,
+          "line": 50
+        },
+        {
+          "heading": "1.1 Počty stažených stránek",
+          "level": 3,
+          "line": 54
+        },
+        {
+          "heading": "1.2 Patterns, 25 stran",
+          "level": 3,
+          "line": 70
+        },
+        {
+          "heading": "Launching",
+          "level": 4,
+          "line": 72
+        },
+        {
+          "heading": "Onboarding",
+          "level": 4,
+          "line": 86
+        },
+        {
+          "heading": "Lists and tables",
+          "level": 4,
+          "line": 101
+        },
+        {
+          "heading": "Settings",
+          "level": 4,
+          "line": 114
+        },
+        {
+          "heading": "Searching",
+          "level": 4,
+          "line": 128
+        },
+        {
+          "heading": "Search fields",
+          "level": 4,
+          "line": 142
+        },
+        {
+          "heading": "Writing, prázdné obrazovky",
+          "level": 4,
+          "line": 158
+        },
+        {
+          "heading": "Loading",
+          "level": 4,
+          "line": 173
+        },
+        {
+          "heading": "Progress indicators",
+          "level": 4,
+          "line": 183
+        },
+        {
+          "heading": "Feedback",
+          "level": 4,
+          "line": 198
+        },
+        {
+          "heading": "Alerts",
+          "level": 4,
+          "line": 216
+        },
+        {
+          "heading": "Action sheets",
+          "level": 4,
+          "line": 234
+        },
+        {
+          "heading": "Undo and redo",
+          "level": 4,
+          "line": 247
+        },
+        {
+          "heading": "Gestures",
+          "level": 4,
+          "line": 264
+        },
+        {
+          "heading": "Sidebars",
+          "level": 4,
+          "line": 281
+        },
+        {
+          "heading": "Split views",
+          "level": 4,
+          "line": 290
+        },
+        {
+          "heading": "Tab bars",
+          "level": 4,
+          "line": 306
+        },
+        {
+          "heading": "Modality",
+          "level": 4,
+          "line": 321
+        },
+        {
+          "heading": "Sheets",
+          "level": 4,
+          "line": 338
+        },
+        {
+          "heading": "Entering data",
+          "level": 4,
+          "line": 356
+        },
+        {
+          "heading": "Managing accounts",
+          "level": 4,
+          "line": 370
+        },
+        {
+          "heading": "Privacy",
+          "level": 4,
+          "line": 384
+        },
+        {
+          "heading": "1.3 Components, stránky použité ve verdiktu",
+          "level": 3,
+          "line": 392
+        },
+        {
+          "heading": "Buttons",
+          "level": 4,
+          "line": 394
+        },
+        {
+          "heading": "Toolbars",
+          "level": 4,
+          "line": 410
+        },
+        {
+          "heading": "Tab views",
+          "level": 4,
+          "line": 419
+        },
+        {
+          "heading": "Text fields",
+          "level": 4,
+          "line": 427
+        },
+        {
+          "heading": "Toggles",
+          "level": 4,
+          "line": 434
+        },
+        {
+          "heading": "Context menus",
+          "level": 4,
+          "line": 445
+        },
+        {
+          "heading": "Collections",
+          "level": 4,
+          "line": 454
+        },
+        {
+          "heading": "Scroll views",
+          "level": 4,
+          "line": 462
+        },
+        {
+          "heading": "Popovers",
+          "level": 4,
+          "line": 471
+        },
+        {
+          "heading": "Disclosure controls",
+          "level": 4,
+          "line": 480
+        },
+        {
+          "heading": "Panels",
+          "level": 4,
+          "line": 489
+        },
+        {
+          "heading": "1.4 Foundations, stránky použité ve verdiktu",
+          "level": 3,
+          "line": 498
+        },
+        {
+          "heading": "Layout",
+          "level": 4,
+          "line": 500
+        },
+        {
+          "heading": "Multitasking",
+          "level": 4,
+          "line": 509
+        },
+        {
+          "heading": "Dark mode",
+          "level": 4,
+          "line": 516
+        },
+        {
+          "heading": "Motion",
+          "level": 4,
+          "line": 526
+        },
+        {
+          "heading": "Accessibility",
+          "level": 4,
+          "line": 535
+        },
+        {
+          "heading": "Charts",
+          "level": 4,
+          "line": 543
+        },
+        {
+          "heading": "File management",
+          "level": 4,
+          "line": 560
+        },
+        {
+          "heading": "Offering help",
+          "level": 4,
+          "line": 570
+        },
+        {
+          "heading": "1.5 Čtyři místa, kde je HIG to neřeší",
+          "level": 3,
+          "line": 578
+        },
+        {
+          "heading": "2. Mapa Papayai proti vzorům",
+          "level": 2,
+          "line": 591
+        },
+        {
+          "heading": "2.1 Co je v repozitáři, naměřeno",
+          "level": 3,
+          "line": 593
+        },
+        {
+          "heading": "2.2 Tabulka shody",
+          "level": 3,
+          "line": 613
+        },
+        {
+          "heading": "2.3 Souhrn verdiktů",
+          "level": 3,
+          "line": 690
+        },
+        {
+          "heading": "3. Seznam změn po souborech",
+          "level": 2,
+          "line": 704
+        },
+        {
+          "heading": "4. Brány, které kódují jiné pravidlo, než chce Apple",
+          "level": 2,
+          "line": 738
+        },
+        {
+          "heading": "5. Ordered implementation steps",
+          "level": 2,
+          "line": 776
+        },
+        {
+          "heading": "6. Rizika a otevřené otázky",
+          "level": 2,
+          "line": 877
+        },
+        {
+          "heading": "6.1 Co se musí rozhodnout před krokem 1",
+          "level": 3,
+          "line": 881
+        },
+        {
+          "heading": "6.2 Číselné cíle, které nejsou",
+          "level": 3,
+          "line": 898
+        },
+        {
+          "heading": "6.3 Otevřené otázky pro vlastníka",
+          "level": 3,
+          "line": 908
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 60
+      }
+    },
+    {
+      "path": "docs/apple-plans/10-technologies.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 963,
+      "nonEmptyLines": 717,
+      "sections": [
+        {
+          "heading": "10. Technologie: co si web z Apple může vzít",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. Zdroje a jak se četly",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "1. Co Apple vlastně píše o webu",
+          "level": 2,
+          "line": 70
+        },
+        {
+          "heading": "2. Pravidla Apple, citace a zdroje",
+          "level": 2,
+          "line": 108
+        },
+        {
+          "heading": "2.1 Značky a ikony rozhraní",
+          "level": 3,
+          "line": 110
+        },
+        {
+          "heading": "2.2 Ikona aplikace",
+          "level": 3,
+          "line": 151
+        },
+        {
+          "heading": "2.3 Haptika",
+          "level": 3,
+          "line": 192
+        },
+        {
+          "heading": "2.4 Widgety",
+          "level": 3,
+          "line": 236
+        },
+        {
+          "heading": "2.5 Live Activities",
+          "level": 3,
+          "line": 260
+        },
+        {
+          "heading": "2.6 Oznámení",
+          "level": 3,
+          "line": 281
+        },
+        {
+          "heading": "2.7 Klávesnice",
+          "level": 3,
+          "line": 305
+        },
+        {
+          "heading": "2.8 Sdílení",
+          "level": 3,
+          "line": 355
+        },
+        {
+          "heading": "2.9 Tmavý režim",
+          "level": 3,
+          "line": 379
+        },
+        {
+          "heading": "2.10 Přístupnost",
+          "level": 3,
+          "line": 413
+        },
+        {
+          "heading": "3. Tabulka vyjádřitelnosti na webu",
+          "level": 2,
+          "line": 486
+        },
+        {
+          "heading": "4. Co dnes web používá",
+          "level": 2,
+          "line": 526
+        },
+        {
+          "heading": "4.1 Písmo",
+          "level": 3,
+          "line": 528
+        },
+        {
+          "heading": "4.2 Ikony rozhraní",
+          "level": 3,
+          "line": 567
+        },
+        {
+          "heading": "4.3 Ikona aplikace, naměřeno",
+          "level": 3,
+          "line": 589
+        },
+        {
+          "heading": "4.4 Co v repu chybí, ale Apple to má",
+          "level": 3,
+          "line": 644
+        },
+        {
+          "heading": "4.5 Haptika, jak je dnes",
+          "level": 3,
+          "line": 656
+        },
+        {
+          "heading": "5. Změny, které se dají udělat ve webové větvi",
+          "level": 2,
+          "line": 686
+        },
+        {
+          "heading": "6. Které brány se lámu",
+          "level": 2,
+          "line": 714
+        },
+        {
+          "heading": "6.1 `accessibility`, `preview/accessibility-nasucho.cjs`, láme se",
+          "level": 3,
+          "line": 720
+        },
+        {
+          "heading": "6.2 `ios`, `ios/Papayai/nasucho.py`, láme se při variantách ikony",
+          "level": 3,
+          "line": 767
+        },
+        {
+          "heading": "6.3 `store`, `ios/Papayai/store.py`, nerozláme se",
+          "level": 3,
+          "line": 783
+        },
+        {
+          "heading": "6.4 `vzhled`, `preview/vzhled-test.js`, láme se při zrušení přepínače",
+          "level": 3,
+          "line": 792
+        },
+        {
+          "heading": "6.5 Brány, které zůstávají",
+          "level": 3,
+          "line": 801
+        },
+        {
+          "heading": "7. Pořadí práce, od nejmenší",
+          "level": 2,
+          "line": 813
+        },
+        {
+          "heading": "7.1 Krok 2 hotov, a co se v něm opravilo",
+          "level": 3,
+          "line": 839
+        },
+        {
+          "heading": "8. Rizika a otevřené otázky",
+          "level": 2,
+          "line": 900
+        },
+        {
+          "heading": "9. Co tenhle plán tvrdí a co netvrdí",
+          "level": 2,
+          "line": 952
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 32
+      }
+    }
+  ]
+}

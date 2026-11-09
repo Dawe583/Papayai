@@ -1,0 +1,152 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 3,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 3,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 3
+    }
+  },
+  "results": [
+    {
+      "path": "pomocnik/README-HELPER-SETUP.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 106,
+      "nonEmptyLines": 83,
+      "sections": [
+        {
+          "heading": "Pomocník na Windows",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Vyhledávání a analýza v Papayai",
+          "level": 2,
+          "line": 32
+        },
+        {
+          "heading": "Zapnutí živého režimu",
+          "level": 2,
+          "line": 53
+        },
+        {
+          "heading": "Správa a kontrola",
+          "level": 2,
+          "line": 74
+        },
+        {
+          "heading": "Linux a macOS",
+          "level": 2,
+          "line": 96
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "pomocnik/README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 159,
+      "nonEmptyLines": 126,
+      "sections": [
+        {
+          "heading": "Pomocník LinkedIn na vlastním PC",
+          "level": 1,
+          "line": 7
+        },
+        {
+          "heading": "Instalace (PowerShell)",
+          "level": 2,
+          "line": 14
+        },
+        {
+          "heading": "Kontrola a spuštění",
+          "level": 2,
+          "line": 40
+        },
+        {
+          "heading": "Vyhledávání a koncepty bez odesílání",
+          "level": 2,
+          "line": 63
+        },
+        {
+          "heading": "Chování",
+          "level": 2,
+          "line": 78
+        },
+        {
+          "heading": "Odesílání bez dozoru přes noc a o víkendu",
+          "level": 2,
+          "line": 109
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 6
+      }
+    },
+    {
+      "path": "pomocnik/package.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 18,
+      "nonEmptyLines": 18,
+      "sections": [
+        {
+          "heading": "name",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "private",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "version",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "engines",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "scripts",
+          "level": 1,
+          "line": 8
+        },
+        {
+          "heading": "dependencies",
+          "level": 1,
+          "line": 15
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 6
+      }
+    }
+  ]
+}

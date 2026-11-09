@@ -2,10 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   Card,
   Checkbox,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Chip,
   FormControlLabel,
   Grid,
@@ -21,23 +17,24 @@ import VuiButton from "components/VuiButton";
 import VuiInput from "components/VuiInput";
 import VuiProgress from "components/VuiProgress";
 import VuiTypography from "components/VuiTypography";
+import AppIcon from "./AppIcon.jsx";
+import Sheet from "./Sheet.jsx";
+import { subscribeDataChanged } from "./data-events.js";
 import colors from "assets/theme/base/colors";
 import linearGradient from "assets/theme/functions/linearGradient";
-import { IoCalendar, IoDocumentText, IoStatsChart, IoWallet } from "react-icons/io5";
-import { subscribeDataChanged } from "./data-events.js";
 const dialogPaperSx = {
   background: linearGradient(colors.gradients.cardDark.main, colors.gradients.cardDark.state, colors.gradients.cardDark.deg),
-  backgroundColor: colors.grey[900],
-  border: `1px solid ${colors.grey[700]}`,
-  borderRadius: "20px",
-  color: "white",
+  backgroundColor: "var(--mat-thick)",
+  border: "1px solid var(--mat-separator)",
+  borderRadius: "var(--neu-radius-m)",
+  color: "var(--neu-ink)",
 };
 const ownerToggleStyle = {
-  color: "#ffffff",
-  borderColor: colors.grey[700],
-  "&:hover": { backgroundColor: "rgba(255,255,255,0.08)" },
-  "&.Mui-selected": { color: "#ffffff", backgroundColor: "#0066cc" },
-  "&.Mui-selected:hover": { backgroundColor: "#0066cc" },
+  color: "var(--neu-ink)",
+  borderColor: "var(--mat-separator)",
+  "&:hover": { backgroundColor: "var(--mat-fill-1)" },
+  "&.Mui-selected": { color: "var(--neu-akcent-tuz)", backgroundColor: "var(--akcent)" },
+  "&.Mui-selected:hover": { backgroundColor: "var(--akcent)" },
 };
 
 function api() {
@@ -123,8 +120,9 @@ function DetailCard({ title, children, ...props }) {
 }
 
 function StatusChip({ label, kind }) {
-  const background = kind === "danger" ? "#7f1d1d" : kind === "warning" ? "#744210" : colors.grey[700];
-  return <Chip size="small" label={label} sx={{ color: "#ffffff", backgroundColor: background }} />;
+  const background = kind === "danger" ? "var(--lg-error)" : kind === "warning" ? "var(--lg-warning)" : "var(--mat-fill-1)";
+  const text = kind === "danger" || kind === "warning" ? "var(--neu-akcent-tuz)" : "var(--neu-ink)";
+  return <Chip size="small" label={label} sx={{ color: text, backgroundColor: background }} />;
 }
 
 function PaceCard({ pace }) {
@@ -241,10 +239,10 @@ export default function JobDetailWorkspace() {
   const client = model.client;
   const checklist = model.checklist;
   const stats = [
-    { title: "Job price", value: money(model.price), icon: <IoWallet size="22px" color="white" /> },
-    { title: "Paid", value: money(model.paid), icon: <IoDocumentText size="22px" color="white" /> },
-    { title: "To invoice", value: money(model.toInvoice), icon: <IoStatsChart size="22px" color="white" /> },
-    { title: "Current phase", value: model.phase, icon: <IoCalendar size="22px" color="white" /> },
+    { title: "Job price", value: money(model.price), icon: <AppIcon name="wallet" size={22} barva="currentColor" /> },
+    { title: "Paid", value: money(model.paid), icon: <AppIcon name="file-text" size={22} barva="currentColor" /> },
+    { title: "To invoice", value: money(model.toInvoice), icon: <AppIcon name="chart-column" size={22} barva="currentColor" /> },
+    { title: "Current phase", value: model.phase, icon: <AppIcon name="calendar" size={22} barva="currentColor" /> },
   ];
 
   return (
@@ -277,7 +275,7 @@ export default function JobDetailWorkspace() {
             <VuiTypography variant="caption" color="text">Phase progress</VuiTypography>
             <VuiTypography variant="caption" color="text">{model.phaseIndex + 1} of {model.phases.length}</VuiTypography>
           </VuiBox>
-          <VuiProgress value={model.progress} color="info" label={false} sx={{ background: colors.grey[700] }} />
+          <VuiProgress value={model.progress} color="info" label={false} sx={{ background: "var(--mat-fill-1)" }} />
         </VuiBox>
       </Card>
 
@@ -359,7 +357,7 @@ export default function JobDetailWorkspace() {
               {model.history.length ? model.history.map((item, index) => (
                 <VuiBox key={`${item.date}-${item.phase}-${index}`} component="div" data-job-history-row={index}>
                   <TimelineItem
-                    icon={<IoStatsChart size="16px" color={colors.info.main} />}
+                    icon={<AppIcon name="chart-column" size={16} barva="var(--neu-focus)" />}
                     title={item.phase}
                     dateTime={`${item.date}, ${item.duration}`}
                     lastItem={index === model.history.length - 1}
@@ -508,21 +506,12 @@ export default function JobDetailWorkspace() {
         ))}
       </Menu>
 
-      <Dialog
-        data-job-checklist-dialog
-        open={checklistOpen}
-        onClose={() => setChecklistOpen(false)}
-        fullWidth
-        maxWidth="sm"
-        aria-labelledby="job-checklist-title"
-        PaperProps={{ sx: dialogPaperSx }}
-      >
-        <DialogTitle id="job-checklist-title">
-          <VuiTypography variant="lg" color="white" fontWeight="bold">
-            {checklist?.name || "Checklist"}
-          </VuiTypography>
-        </DialogTitle>
-        <DialogContent dividers sx={{ borderColor: colors.grey[700] }}>
+      {checklistOpen && (
+        <Sheet
+          otevreny={checklistOpen}
+          nadpis={checklist?.name || "Checklist"}
+          naZavrit={() => setChecklistOpen(false)}
+        >
           {checklist?.items.length ? checklist.items.map((item) => (
             <FormControlLabel
               key={item.index}
@@ -545,73 +534,57 @@ export default function JobDetailWorkspace() {
               Nothing to tick for this kind of work.
             </VuiTypography>
           )}
-        </DialogContent>
-        <DialogActions>
-          <VuiButton onClick={() => setChecklistOpen(false)} variant="text" color="white">Done</VuiButton>
-        </DialogActions>
-      </Dialog>
+          <div className="app-sheet-akce">
+            <VuiButton onClick={() => setChecklistOpen(false)} variant="text" color="white">Done</VuiButton>
+          </div>
+        </Sheet>
+      )}
 
-      <Dialog
-        data-job-delete-dialog
-        open={deleteOpen}
-        onClose={() => setDeleteOpen(false)}
-        fullWidth
-        maxWidth="sm"
-        aria-labelledby="job-delete-title"
-        // MUI 5.18 vnucuje role="presentation" a aria-modal nepřidává,
-        // dokud dialog není skutečně modální (keepMounted přepínač výš).
-        // Otevřený dialog ale modální je: má závěs na celou obrazovku a
-        // zavírá se jen Cancel nebo Escape. Bez týhle dvojice říká odečítač
-        // "prezentace", Apple, modality: "Always give people an obvious
-        // way to dismiss a modal view", a první podmínkou je vědět, že
-        // modální okno vůbec je.
-        role="dialog"
-        aria-modal="true"
-        PaperProps={{ sx: dialogPaperSx }}
-      >
-        <DialogTitle id="job-delete-title">
-          <VuiTypography variant="lg" color="white" fontWeight="bold">Delete job</VuiTypography>
-        </DialogTitle>
-        <DialogContent dividers sx={{ borderColor: colors.grey[700] }}>
+      {deleteOpen && (
+        <Sheet
+          otevreny={deleteOpen}
+          nadpis="Delete job"
+          naZavrit={() => setDeleteOpen(false)}
+        >
           <VuiTypography variant="button" color="text">
             The job and its unpaid invoices will be deleted. Paid payments stay in Cash. Undo is available from Jobs for a short time.
           </VuiTypography>
-        </DialogContent>
-        <DialogActions>
-          <VuiButton onClick={() => setDeleteOpen(false)} variant="text" color="white">Cancel</VuiButton>
-          <VuiButton
-            ref={deleteConfirm}
-            data-job-delete-confirm
-            className="q-btn drzeni"
-            variant="outlined"
-            color="error"
-            onClick={() => {
-              if (typeof window.Etalon?.pohyb?.drzeni !== "function") confirmDelete();
-            }}
-            sx={{
-              position: "relative",
-              overflow: "hidden",
-              color: "#ffffff",
-              borderColor: colors.error?.main || "#7f1d1d",
-              "& > span:not(.q-btn-drzeni-plneni)": { position: "relative", zIndex: 1 },
-            }}
-          >
-            <span
-              aria-hidden="true"
-              className="q-btn-drzeni-plneni"
-              style={{
-                position: "absolute",
-                inset: 0,
-                zIndex: 0,
-                transform: "scaleX(0)",
-                transformOrigin: "left",
-                backgroundColor: "rgba(255,255,255,0.12)",
+          <div className="app-sheet-akce">
+            <VuiButton onClick={() => setDeleteOpen(false)} variant="text" color="white">Cancel</VuiButton>
+            <VuiButton
+              ref={deleteConfirm}
+              data-job-delete-confirm
+              className="q-btn drzeni"
+              variant="outlined"
+              color="error"
+              onClick={() => {
+                if (typeof window.Etalon?.pohyb?.drzeni !== "function") confirmDelete();
               }}
-            />
-            <span>Hold to delete</span>
-          </VuiButton>
-        </DialogActions>
-      </Dialog>
+              sx={{
+                position: "relative",
+                overflow: "hidden",
+                color: "var(--neu-akcent-tuz)",
+                borderColor: "var(--lg-error)",
+                "& > span:not(.q-btn-drzeni-plneni)": { position: "relative", zIndex: 1 },
+              }}
+            >
+              <span
+                aria-hidden="true"
+                className="q-btn-drzeni-plneni"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  zIndex: 0,
+                  transform: "scaleX(0)",
+                  transformOrigin: "left",
+                  background: "var(--mat-fill-1)",
+                }}
+              />
+              <span>Hold to delete</span>
+            </VuiButton>
+          </div>
+        </Sheet>
+      )}
     </VuiBox>
   );
 }

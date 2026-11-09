@@ -1,0 +1,631 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 10,
+  "filesSkipped": [
+    "index.html"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 10,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 10
+    }
+  },
+  "results": [
+    {
+      "path": "AGENTS.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 257,
+      "nonEmptyLines": 215,
+      "sections": [
+        {
+          "heading": "Repository Guidelines",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Project Overview",
+          "level": 2,
+          "line": 6
+        },
+        {
+          "heading": "Architecture & Data Flow",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "Key Directories",
+          "level": 2,
+          "line": 71
+        },
+        {
+          "heading": "Development Commands",
+          "level": 2,
+          "line": 85
+        },
+        {
+          "heading": "Code Conventions & Common Patterns",
+          "level": 2,
+          "line": 112
+        },
+        {
+          "heading": "Never",
+          "level": 3,
+          "line": 143
+        },
+        {
+          "heading": "Important Files",
+          "level": 2,
+          "line": 161
+        },
+        {
+          "heading": "Runtime/Tooling Preferences",
+          "level": 2,
+          "line": 182
+        },
+        {
+          "heading": "Testing & QA",
+          "level": 2,
+          "line": 208
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 10
+      }
+    },
+    {
+      "path": "CLAUDE.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 145,
+      "nonEmptyLines": 109,
+      "sections": [
+        {
+          "heading": "Pokyny pro Claude v tomhle repozitáři",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Autorství commitů",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "Vymyšlená data. Absolutní zákaz.",
+          "level": 2,
+          "line": 20
+        },
+        {
+          "heading": "Ostatní pravidla",
+          "level": 2,
+          "line": 61
+        },
+        {
+          "heading": "Znalostní graf (graphify)",
+          "level": 2,
+          "line": 74
+        },
+        {
+          "heading": "Kdy se graf používá",
+          "level": 3,
+          "line": 90
+        },
+        {
+          "heading": "Paměť mezi sezeními",
+          "level": 3,
+          "line": 109
+        },
+        {
+          "heading": "graphify",
+          "level": 2,
+          "line": 137
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 8
+      }
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 401,
+      "nonEmptyLines": 338,
+      "sections": [
+        {
+          "heading": "Papayai",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Stav repozitáře a provozu",
+          "level": 2,
+          "line": 73
+        },
+        {
+          "heading": "Co je v repozitáři",
+          "level": 2,
+          "line": 107
+        },
+        {
+          "heading": "Integrace dosavadního UI, 6. září 2026",
+          "level": 2,
+          "line": 121
+        },
+        {
+          "heading": "Jak si ji dát na plochu",
+          "level": 2,
+          "line": 138
+        },
+        {
+          "heading": "Živá, ne proklikávací",
+          "level": 2,
+          "line": 154
+        },
+        {
+          "heading": "Stavy",
+          "level": 2,
+          "line": 228
+        },
+        {
+          "heading": "Pohyb",
+          "level": 2,
+          "line": 237
+        },
+        {
+          "heading": "Design",
+          "level": 2,
+          "line": 257
+        },
+        {
+          "heading": "Dokumentace",
+          "level": 2,
+          "line": 283
+        },
+        {
+          "heading": "Jak se to skládá",
+          "level": 2,
+          "line": 300
+        },
+        {
+          "heading": "Konfigurace pro Vercel",
+          "level": 2,
+          "line": 346
+        },
+        {
+          "heading": "Stav",
+          "level": 2,
+          "line": 366
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 13
+      }
+    },
+    {
+      "path": "SECURITY.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 80,
+      "nonEmptyLines": 65,
+      "sections": [
+        {
+          "heading": "Bezpečnost",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Jak nahlásit soukromě",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "Co do repozitáře nikdy nepatří",
+          "level": 2,
+          "line": 27
+        },
+        {
+          "heading": "Co kryje brána CI",
+          "level": 2,
+          "line": 52
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "WATCHDOG.yml",
+      "language": "yaml",
+      "fileCategory": "config",
+      "totalLines": 25,
+      "nonEmptyLines": 25,
+      "sections": [
+        {
+          "heading": "advisors",
+          "level": 1,
+          "line": 1
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": "package.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 41,
+      "nonEmptyLines": 41,
+      "sections": [
+        {
+          "heading": "name",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "version",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "description",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "main",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "directories",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "scripts",
+          "level": 1,
+          "line": 9
+        },
+        {
+          "heading": "repository",
+          "level": 1,
+          "line": 12
+        },
+        {
+          "heading": "keywords",
+          "level": 1,
+          "line": 16
+        },
+        {
+          "heading": "author",
+          "level": 1,
+          "line": 17
+        },
+        {
+          "heading": "license",
+          "level": 1,
+          "line": 18
+        },
+        {
+          "heading": "type",
+          "level": 1,
+          "line": 13
+        },
+        {
+          "heading": "bugs",
+          "level": 1,
+          "line": 20
+        },
+        {
+          "heading": "homepage",
+          "level": 1,
+          "line": 23
+        },
+        {
+          "heading": "dependencies",
+          "level": 1,
+          "line": 24
+        },
+        {
+          "heading": "devDependencies",
+          "level": 1,
+          "line": 37
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 15
+      }
+    },
+    {
+      "path": "seo-public.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 100,
+      "nonEmptyLines": 100,
+      "sections": [
+        {
+          "heading": "schema_version",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "site_id",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "canonical_url",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "state",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "snapshot_date",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "measured_at",
+          "level": 1,
+          "line": 7
+        },
+        {
+          "heading": "last_success_at",
+          "level": 1,
+          "line": 8
+        },
+        {
+          "heading": "run_id",
+          "level": 1,
+          "line": 9
+        },
+        {
+          "heading": "source_commit",
+          "level": 1,
+          "line": 10
+        },
+        {
+          "heading": "last_changed_at",
+          "level": 1,
+          "line": 11
+        },
+        {
+          "heading": "method",
+          "level": 1,
+          "line": 12
+        },
+        {
+          "heading": "method_version",
+          "level": 1,
+          "line": 13
+        },
+        {
+          "heading": "score",
+          "level": 1,
+          "line": 14
+        },
+        {
+          "heading": "coverage",
+          "level": 1,
+          "line": 15
+        },
+        {
+          "heading": "categories",
+          "level": 1,
+          "line": 20
+        },
+        {
+          "heading": "findings",
+          "level": 1,
+          "line": 57
+        },
+        {
+          "heading": "history",
+          "level": 1,
+          "line": 99
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 17
+      }
+    },
+    {
+      "path": "seo.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 718,
+      "nonEmptyLines": 718,
+      "sections": [
+        {
+          "heading": "verze",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "vzniklo",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "weby",
+          "level": 1,
+          "line": 4
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": "tym.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 268,
+      "nonEmptyLines": 268,
+      "sections": [
+        {
+          "heading": "verze",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "vzniklo",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "od",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "dnu",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "repa",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "lide",
+          "level": 1,
+          "line": 23
+        },
+        {
+          "heading": "tydny",
+          "level": 1,
+          "line": 40
+        },
+        {
+          "heading": "pr",
+          "level": 1,
+          "line": 13
+        },
+        {
+          "heading": "sloucene",
+          "level": 1,
+          "line": 252
+        },
+        {
+          "heading": "issues",
+          "level": 1,
+          "line": 17
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 10
+      }
+    },
+    {
+      "path": "vercel.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 86,
+      "nonEmptyLines": 86,
+      "sections": [
+        {
+          "heading": "$schema",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "framework",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "buildCommand",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "installCommand",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "outputDirectory",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "cleanUrls",
+          "level": 1,
+          "line": 7
+        },
+        {
+          "heading": "trailingSlash",
+          "level": 1,
+          "line": 8
+        },
+        {
+          "heading": "rewrites",
+          "level": 1,
+          "line": 9
+        },
+        {
+          "heading": "headers",
+          "level": 1,
+          "line": 13
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 9
+      }
+    }
+  ]
+}

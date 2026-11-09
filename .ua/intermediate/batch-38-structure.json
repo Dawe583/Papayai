@@ -1,0 +1,202 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 3,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 3,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 3
+    }
+  },
+  "results": [
+    {
+      "path": "scratchpad/plan-1.0.1/operations/cross-review-plan.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 44,
+      "nonEmptyLines": 33,
+      "sections": [
+        {
+          "heading": "Cross-review hlavniho planu: runtime a native",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Blockers a konkretni opravy",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "Prvni TDD balik A: prime/brany.js",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "Prvni TDD balik B: izolovany NodeLTS/runtime",
+          "level": 2,
+          "line": 29
+        },
+        {
+          "heading": "Navrh prvniho ownership handoff",
+          "level": 2,
+          "line": 42
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/operations/lead-na-zakazku.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 87,
+      "nonEmptyLines": 64,
+      "sections": [
+        {
+          "heading": "Lead na zakázku, atomicky a deduplikovaně (DAT-04, B1)",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Soubory změněné",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "Příkazy a návratové kódy",
+          "level": 2,
+          "line": 14
+        },
+        {
+          "heading": "Čísla, která dokazují přijetí",
+          "level": 2,
+          "line": 27
+        },
+        {
+          "heading": "1. Stejný klíč, dvě volání, jedna zakázka",
+          "level": 3,
+          "line": 29
+        },
+        {
+          "heading": "2. Dva různé klíče, jeden lead, žádná duplicitní vazba",
+          "level": 3,
+          "line": 36
+        },
+        {
+          "heading": "3. Chyba uvnitř transakce nechá prázdnou databázi",
+          "level": 3,
+          "line": 42
+        },
+        {
+          "heading": "4. Cizí volající, `anon`",
+          "level": 3,
+          "line": 53
+        },
+        {
+          "heading": "5. UI mluví pravdu",
+          "level": 3,
+          "line": 60
+        },
+        {
+          "heading": "Co zůstává neověřené a proč",
+          "level": 2,
+          "line": 67
+        },
+        {
+          "heading": "ZADALO O TO",
+          "level": 2,
+          "line": 76
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 11
+      }
+    },
+    {
+      "path": "scratchpad/plan-1.0.1/operations/lov-po-uctatech.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 212,
+      "nonEmptyLines": 186,
+      "sections": [
+        {
+          "heading": "Lov po uctatech (LI-08, B2)",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Soubory a proc",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "Prikazy a exit kody",
+          "level": 2,
+          "line": 18
+        },
+        {
+          "heading": "Cisla pro akceptaci 1 az 4",
+          "level": 2,
+          "line": 34
+        },
+        {
+          "heading": "1. Tri ucty, tri uzivatele, zadna sdilena rezervace",
+          "level": 3,
+          "line": 36
+        },
+        {
+          "heading": "2. Stary stav zustava na tom uctu, kterym ukazoval",
+          "level": 3,
+          "line": 66
+        },
+        {
+          "heading": "3. Zadne funkce pro public nebo anon",
+          "level": 3,
+          "line": 83
+        },
+        {
+          "heading": "4. Kazde cteni a zapis stavu nese ucet",
+          "level": 3,
+          "line": 96
+        },
+        {
+          "heading": "Rozhodnuti, ktera stoji za zaznamem",
+          "level": 2,
+          "line": 113
+        },
+        {
+          "heading": "Co zustalo neoverene a proc",
+          "level": 2,
+          "line": 156
+        },
+        {
+          "heading": "Zadani o soubory mimo vlastni seznam",
+          "level": 2,
+          "line": 178
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 11
+      }
+    }
+  ]
+}

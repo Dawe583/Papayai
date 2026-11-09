@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
+import { Button, MenuItem, TextField } from "@mui/material";
 import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
+import AppIcon from "./AppIcon.jsx";
+import Sheet from "./Sheet.jsx";
 import { subscribeDataChanged } from "./data-events.js";
 import "./cashflow.css";
+import "./components.css";
 
 function source() {
   const D = window.Etalon?.data;
@@ -73,10 +76,10 @@ function SubscriptionRow({ item, onPaid, onRemove }) {
       </div>
       <strong className="cashflow-amount">{formatMoney(item.castka)}</strong>
       <div className="cashflow-line-actions">
-        <Button data-cashflow-pay-subscription={item.id} onClick={() => onPaid(item.id)} sx={{ minHeight: 44, color: "#b9f1d8" }}>
+        <Button data-cashflow-pay-subscription={item.id} onClick={() => onPaid(item.id)} sx={{ minHeight: 44 }}>
           Mark paid
         </Button>
-        <Button data-cashflow-remove-subscription={item.id} onClick={() => onRemove(item.id)} sx={{ minHeight: 44, color: "#ffaaa5" }}>
+        <Button data-cashflow-remove-subscription={item.id} onClick={() => onRemove(item.id)} sx={{ minHeight: 44 }}>
           Remove
         </Button>
       </div>
@@ -232,7 +235,7 @@ export default function CashflowWorkspace() {
                     data-cashflow-advance-reminder={item.id}
                     disabled={item.level >= 2}
                     onClick={() => advanceReminder(item.id)}
-                    sx={{ minHeight: 44, color: "#ffaaa5" }}
+                    sx={{ minHeight: 44 }}
                   >
                     {item.level >= 2 ? "Final reminder reached" : "Advance reminder"}
                   </Button>
@@ -274,9 +277,12 @@ export default function CashflowWorkspace() {
         </p>
       </section>
 
-      <Dialog open={addOpen} onClose={() => setAddOpen(false)} fullWidth maxWidth="sm" PaperProps={{ className: "cashflow-dialog" }}>
-        <DialogTitle>Add a subscription</DialogTitle>
-        <DialogContent className="cashflow-dialog-fields">
+      {addOpen && (
+        <Sheet
+          otevreny={addOpen}
+          nadpis="Add a subscription"
+          naZavrit={() => setAddOpen(false)}
+        >
           <label>Subscription name
             <input type="text" maxLength="80" value={subscription.name} onChange={(event) => setSubscription({ ...subscription, name: event.target.value })} data-cashflow-subscription-name />
           </label>
@@ -290,21 +296,26 @@ export default function CashflowWorkspace() {
             <input type="text" maxLength="240" value={subscription.note} onChange={(event) => setSubscription({ ...subscription, note: event.target.value })} />
           </label>
           {error && <p className="cashflow-error" role="alert">{error}</p>}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setAddOpen(false)} sx={{ minHeight: 44 }}>Cancel</Button>
-          <Button onClick={addSubscription} variant="contained" color="info" data-cashflow-save-subscription sx={{ minHeight: 44 }}>Save subscription</Button>
-        </DialogActions>
-      </Dialog>
+          <div className="app-sheet-akce">
+            <Button onClick={() => setAddOpen(false)} sx={{ minHeight: 44 }}>Cancel</Button>
+            <Button onClick={addSubscription} variant="contained" color="info" data-cashflow-save-subscription sx={{ minHeight: 44 }}>Save subscription</Button>
+          </div>
+        </Sheet>
+      )}
 
-      <Dialog open={Boolean(removeId)} onClose={() => setRemoveId(null)} fullWidth maxWidth="xs" PaperProps={{ className: "cashflow-dialog" }}>
-        <DialogTitle>Remove this subscription?</DialogTitle>
-        <DialogContent>This removes the recurring payment record. Past expenses and invoices are unchanged.</DialogContent>
-        <DialogActions>
-          <Button onClick={() => setRemoveId(null)} sx={{ minHeight: 44 }}>Keep it</Button>
-          <Button onClick={removeSubscription} color="error" variant="contained" sx={{ minHeight: 44 }}>Remove subscription</Button>
-        </DialogActions>
-      </Dialog>
+      {Boolean(removeId) && (
+        <Sheet
+          otevreny={Boolean(removeId)}
+          nadpis="Remove this subscription?"
+          naZavrit={() => setRemoveId(null)}
+        >
+          <div className="app-sheet-text">This removes the recurring payment record. Past expenses and invoices are unchanged.</div>
+          <div className="app-sheet-akce">
+            <Button onClick={() => setRemoveId(null)} sx={{ minHeight: 44 }}>Keep it</Button>
+            <Button onClick={removeSubscription} color="error" variant="contained" sx={{ minHeight: 44 }}>Remove subscription</Button>
+          </div>
+        </Sheet>
+      )}
 
       <section className="cashflow-advances" aria-label="Project advance position">
         <span>Project advances invoiced</span>

@@ -1,0 +1,2745 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 10,
+  "filesSkipped": [
+    ".superpowers/brainstorm/4383-1791131662/content/style-directions-v2.html",
+    ".superpowers/brainstorm/4383-1791131662/state/server-info",
+    ".superpowers/brainstorm/4383-1791131662/state/server-instance-id",
+    ".superpowers/brainstorm/4383-1791131662/state/server.pid",
+    ".superpowers/brainstorm/4728-1791131713/state/server-info",
+    ".superpowers/brainstorm/4728-1791131713/state/server-instance-id",
+    ".superpowers/brainstorm/4728-1791131713/state/server.pid",
+    ".superpowers/brainstorm/5994-1791132027/state/server-instance-id",
+    ".superpowers/brainstorm/5994-1791132027/state/server-stopped",
+    ".superpowers/brainstorm/5994-1791132027/state/server.pid",
+    ".vercelignore",
+    "CODEOWNERS",
+    "graphify-out/.metadata_never_index",
+    "hunter/systemd/database.env.example",
+    "hunter/systemd/hunter.env.example"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 10,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 6,
+      "failed": 0,
+      "skipped": 4
+    }
+  },
+  "results": [
+    {
+      "path": ".ua/config.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 3,
+      "nonEmptyLines": 3,
+      "sections": [
+        {
+          "heading": "outputLanguage",
+          "level": 1,
+          "line": 2
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": "docs/design/apple-liquid-glass.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 156,
+      "nonEmptyLines": 130,
+      "sections": [
+        {
+          "heading": "Papayai design system from Apple HIG",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Sources",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "Apple Developer design hub resources",
+          "level": 2,
+          "line": 24
+        },
+        {
+          "heading": "Visual hierarchy",
+          "level": 2,
+          "line": 54
+        },
+        {
+          "heading": "Color and appearance",
+          "level": 2,
+          "line": 68
+        },
+        {
+          "heading": "Layout and components",
+          "level": 2,
+          "line": 80
+        },
+        {
+          "heading": "Screen compositions",
+          "level": 3,
+          "line": 100
+        },
+        {
+          "heading": "Shared components and navigation",
+          "level": 3,
+          "line": 113
+        },
+        {
+          "heading": "Interaction model",
+          "level": 3,
+          "line": 130
+        },
+        {
+          "heading": "Icons and empty states",
+          "level": 2,
+          "line": 142
+        },
+        {
+          "heading": "Engineering boundary",
+          "level": 2,
+          "line": 151
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 11
+      }
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-04-papayai-apple-hig-visual-redesign.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 271,
+      "nonEmptyLines": 213,
+      "sections": [
+        {
+          "heading": "Papayai Apple HIG Visual Redesign Implementation Plan",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Global constraints",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "Source map",
+          "level": 2,
+          "line": 26
+        },
+        {
+          "heading": "Apple HIG coverage",
+          "level": 2,
+          "line": 36
+        },
+        {
+          "heading": "Task 1: Record a current source and browser baseline",
+          "level": 3,
+          "line": 65
+        },
+        {
+          "heading": "Task 2: Implement the approved core palette through existing tokens",
+          "level": 3,
+          "line": 88
+        },
+        {
+          "heading": "Task 3: Complete color, material, and state semantics",
+          "level": 3,
+          "line": 103
+        },
+        {
+          "heading": "Task 4: Align typography, spacing, and responsive layout",
+          "level": 3,
+          "line": 126
+        },
+        {
+          "heading": "Task 5: Align components, input, and navigation patterns",
+          "level": 3,
+          "line": 181
+        },
+        {
+          "heading": "Task 6: Complete the Precision outline icon family",
+          "level": 3,
+          "line": 196
+        },
+        {
+          "heading": "Task 7: Make charts and data displays accessible",
+          "level": 3,
+          "line": 208
+        },
+        {
+          "heading": "Task 8: Redesign each registered view in bounded waves",
+          "level": 3,
+          "line": 232
+        },
+        {
+          "heading": "Task 9: Verify all three pull-up surfaces and accessibility behavior",
+          "level": 3,
+          "line": 246
+        },
+        {
+          "heading": "Task 10: Final HIG and regression review",
+          "level": 3,
+          "line": 259
+        },
+        {
+          "heading": "Completion criteria",
+          "level": 2,
+          "line": 269
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 15
+      }
+    },
+    {
+      "path": "docs/superpowers/specs/2026-10-04-papayai-apple-hig-visual-redesign.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 157,
+      "nonEmptyLines": 119,
+      "sections": [
+        {
+          "heading": "Spec: apple-hig-visual-redesign",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Stav",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "Cíl",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "Produktový a technický rámec",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "Schválený vizuální směr",
+          "level": 2,
+          "line": 23
+        },
+        {
+          "heading": "Rozložení",
+          "level": 3,
+          "line": 25
+        },
+        {
+          "heading": "Paleta Graphite & Marigold",
+          "level": 3,
+          "line": 31
+        },
+        {
+          "heading": "Ikony Precision outline",
+          "level": 3,
+          "line": 63
+        },
+        {
+          "heading": "Ovládací prvky a grafy",
+          "level": 3,
+          "line": 69
+        },
+        {
+          "heading": "Použití Apple HIG",
+          "level": 2,
+          "line": 77
+        },
+        {
+          "heading": "Rozsah a hranice",
+          "level": 2,
+          "line": 96
+        },
+        {
+          "heading": "Zahrnuto",
+          "level": 3,
+          "line": 98
+        },
+        {
+          "heading": "Mimo rozsah",
+          "level": 3,
+          "line": 105
+        },
+        {
+          "heading": "Akceptační podmínky",
+          "level": 2,
+          "line": 113
+        },
+        {
+          "heading": "Ověřovací plán pro navazující implementační plán",
+          "level": 2,
+          "line": 125
+        },
+        {
+          "heading": "Oficiální zdroje Apple",
+          "level": 2,
+          "line": 135
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 16
+      }
+    },
+    {
+      "path": "fix_nacti.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 81,
+      "nonEmptyLines": 74,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "graphify-out/most.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 114,
+      "nonEmptyLines": 96,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "graphify-out/popisky.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 216,
+      "nonEmptyLines": 184,
+      "functions": [
+        {
+          "name": "jmeno_podle_souboru",
+          "startLine": 103,
+          "endLine": 110,
+          "params": [
+            "cesta"
+          ]
+        },
+        {
+          "name": "je_text",
+          "startLine": 113,
+          "endLine": 114,
+          "params": [
+            "cesta"
+          ]
+        },
+        {
+          "name": "oriznout",
+          "startLine": 117,
+          "endLine": 123,
+          "params": [
+            "text",
+            "meze"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 126,
+          "endLine": 212,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "jmeno_podle_souboru",
+          "line": 103,
+          "isDefault": false
+        },
+        {
+          "name": "je_text",
+          "line": 113,
+          "isDefault": false
+        },
+        {
+          "name": "oriznout",
+          "line": 117,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 126,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "jmeno_podle_souboru",
+          "callee": "PODLE_SOUBORU.items",
+          "lineNumber": 106
+        },
+        {
+          "caller": "jmeno_podle_souboru",
+          "callee": "cesta.endswith",
+          "lineNumber": 107
+        },
+        {
+          "caller": "jmeno_podle_souboru",
+          "callee": "len",
+          "lineNumber": 108
+        },
+        {
+          "caller": "jmeno_podle_souboru",
+          "callee": "len",
+          "lineNumber": 108
+        },
+        {
+          "caller": "je_text",
+          "callee": "cesta.endswith",
+          "lineNumber": 114
+        },
+        {
+          "caller": "oriznout",
+          "callee": "re.sub(r\"\\s+\", \" \", text).strip",
+          "lineNumber": 119
+        },
+        {
+          "caller": "oriznout",
+          "callee": "re.sub",
+          "lineNumber": 119
+        },
+        {
+          "caller": "oriznout",
+          "callee": "len",
+          "lineNumber": 120
+        },
+        {
+          "caller": "oriznout",
+          "callee": "text[:meze].rsplit",
+          "lineNumber": 122
+        },
+        {
+          "caller": "oriznout",
+          "callee": "(rez or text[:meze]).rstrip",
+          "lineNumber": 123
+        },
+        {
+          "caller": "main",
+          "callee": "json.loads",
+          "lineNumber": 134
+        },
+        {
+          "caller": "main",
+          "callee": "(OUT / \".graphify_detect.json\").read_text",
+          "lineNumber": 134
+        },
+        {
+          "caller": "main",
+          "callee": "json.loads",
+          "lineNumber": 135
+        },
+        {
+          "caller": "main",
+          "callee": "(OUT / \"graph.json\").read_text",
+          "lineNumber": 135
+        },
+        {
+          "caller": "main",
+          "callee": "nx.node_link_graph",
+          "lineNumber": 143
+        },
+        {
+          "caller": "main",
+          "callee": "nx.node_link_graph",
+          "lineNumber": 145
+        },
+        {
+          "caller": "main",
+          "callee": "n.get",
+          "lineNumber": 149
+        },
+        {
+          "caller": "main",
+          "callee": "komunity.setdefault(int(cid), []).append",
+          "lineNumber": 151
+        },
+        {
+          "caller": "main",
+          "callee": "komunity.setdefault",
+          "lineNumber": 151
+        },
+        {
+          "caller": "main",
+          "callee": "int",
+          "lineNumber": 151
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 153
+        },
+        {
+          "caller": "main",
+          "callee": "score_all",
+          "lineNumber": 156
+        },
+        {
+          "caller": "main",
+          "callee": "n.get",
+          "lineNumber": 160
+        },
+        {
+          "caller": "main",
+          "callee": "(n.get(\"source_file\") or \"\").replace",
+          "lineNumber": 161
+        },
+        {
+          "caller": "main",
+          "callee": "n.get",
+          "lineNumber": 161
+        },
+        {
+          "caller": "main",
+          "callee": "sf.lstrip",
+          "lineNumber": 162
+        },
+        {
+          "caller": "main",
+          "callee": "dict",
+          "lineNumber": 164
+        },
+        {
+          "caller": "main",
+          "callee": "G.degree",
+          "lineNumber": 164
+        },
+        {
+          "caller": "main",
+          "callee": "Counter",
+          "lineNumber": 166
+        },
+        {
+          "caller": "main",
+          "callee": "komunity.items",
+          "lineNumber": 167
+        },
+        {
+          "caller": "main",
+          "callee": "Counter",
+          "lineNumber": 168
+        },
+        {
+          "caller": "main",
+          "callee": "zdroj.get",
+          "lineNumber": 168
+        },
+        {
+          "caller": "main",
+          "callee": "zdroj.get",
+          "lineNumber": 168
+        },
+        {
+          "caller": "main",
+          "callee": "soubory.most_common",
+          "lineNumber": 169
+        },
+        {
+          "caller": "main",
+          "callee": "je_text",
+          "lineNumber": 171
+        },
+        {
+          "caller": "main",
+          "callee": "jmeno_podle_souboru",
+          "lineNumber": 171
+        },
+        {
+          "caller": "main",
+          "callee": "max",
+          "lineNumber": 176
+        },
+        {
+          "caller": "main",
+          "callee": "stupen.get",
+          "lineNumber": 176
+        },
+        {
+          "caller": "main",
+          "callee": "popisek.get",
+          "lineNumber": 176
+        },
+        {
+          "caller": "main",
+          "callee": "oriznout",
+          "lineNumber": 177
+        },
+        {
+          "caller": "main",
+          "callee": "popisek.get",
+          "lineNumber": 177
+        },
+        {
+          "caller": "main",
+          "callee": "suggest_questions",
+          "lineNumber": 184
+        },
+        {
+          "caller": "main",
+          "callee": "generate",
+          "lineNumber": 185
+        },
+        {
+          "caller": "main",
+          "callee": "god_nodes",
+          "lineNumber": 187
+        },
+        {
+          "caller": "main",
+          "callee": "surprising_connections",
+          "lineNumber": 187
+        },
+        {
+          "caller": "main",
+          "callee": "str",
+          "lineNumber": 188
+        },
+        {
+          "caller": "main",
+          "callee": "(OUT / \"GRAPH_REPORT.md\").write_text",
+          "lineNumber": 191
+        },
+        {
+          "caller": "main",
+          "callee": "(OUT / \".graphify_labels.json\").write_text",
+          "lineNumber": 192
+        },
+        {
+          "caller": "main",
+          "callee": "json.dumps",
+          "lineNumber": 193
+        },
+        {
+          "caller": "main",
+          "callee": "str",
+          "lineNumber": 193
+        },
+        {
+          "caller": "main",
+          "callee": "sorted",
+          "lineNumber": 193
+        },
+        {
+          "caller": "main",
+          "callee": "popisky.items",
+          "lineNumber": 193
+        },
+        {
+          "caller": "main",
+          "callee": "(OUT / \".graphify_labels.json.sig\").write_text",
+          "lineNumber": 198
+        },
+        {
+          "caller": "main",
+          "callee": "json.dumps",
+          "lineNumber": 199
+        },
+        {
+          "caller": "main",
+          "callee": "str",
+          "lineNumber": 199
+        },
+        {
+          "caller": "main",
+          "callee": "community_member_sigs(komunity).items",
+          "lineNumber": 199
+        },
+        {
+          "caller": "main",
+          "callee": "community_member_sigs",
+          "lineNumber": 199
+        },
+        {
+          "caller": "main",
+          "callee": "to_json",
+          "lineNumber": 202
+        },
+        {
+          "caller": "main",
+          "callee": "str",
+          "lineNumber": 202
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 203
+        },
+        {
+          "caller": "main",
+          "callee": "sum",
+          "lineNumber": 206
+        },
+        {
+          "caller": "main",
+          "callee": "komunity.items",
+          "lineNumber": 206
+        },
+        {
+          "caller": "main",
+          "callee": "je_text",
+          "lineNumber": 207
+        },
+        {
+          "caller": "main",
+          "callee": "Counter(zdroj.get(m, \"\") for m in cleny\n                                        if zdroj.get(m)).most_common",
+          "lineNumber": 207
+        },
+        {
+          "caller": "main",
+          "callee": "Counter",
+          "lineNumber": 207
+        },
+        {
+          "caller": "main",
+          "callee": "zdroj.get",
+          "lineNumber": 207
+        },
+        {
+          "caller": "main",
+          "callee": "zdroj.get",
+          "lineNumber": 208
+        },
+        {
+          "caller": "main",
+          "callee": "any",
+          "lineNumber": 209
+        },
+        {
+          "caller": "main",
+          "callee": "zdroj.get",
+          "lineNumber": 209
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 210
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 210
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 211
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 4,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "hunter/import-synx-nasucho.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 95,
+      "nonEmptyLines": 91,
+      "functions": [
+        {
+          "name": "sourceClient",
+          "startLine": 5,
+          "endLine": 19,
+          "params": []
+        },
+        {
+          "name": "destinationClient",
+          "startLine": 20,
+          "endLine": 59,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "request",
+          "callee": "path.startsWith",
+          "lineNumber": 9
+        },
+        {
+          "caller": "request",
+          "callee": "path.startsWith",
+          "lineNumber": 13
+        },
+        {
+          "caller": "destinationClient",
+          "callee": "(initial.companies || []).map",
+          "lineNumber": 21
+        },
+        {
+          "caller": "destinationClient",
+          "callee": "structuredClone",
+          "lineNumber": 21
+        },
+        {
+          "caller": "destinationClient",
+          "callee": "(initial.leads || []).map",
+          "lineNumber": 22
+        },
+        {
+          "caller": "destinationClient",
+          "callee": "structuredClone",
+          "lineNumber": 22
+        },
+        {
+          "caller": "request",
+          "callee": "path.startsWith",
+          "lineNumber": 28
+        },
+        {
+          "caller": "request",
+          "callee": "companies.slice",
+          "lineNumber": 28
+        },
+        {
+          "caller": "request",
+          "callee": "path.startsWith",
+          "lineNumber": 29
+        },
+        {
+          "caller": "request",
+          "callee": "leads.slice",
+          "lineNumber": 29
+        },
+        {
+          "caller": "request",
+          "callee": "path.startsWith",
+          "lineNumber": 30
+        },
+        {
+          "caller": "request",
+          "callee": "companies.push",
+          "lineNumber": 32
+        },
+        {
+          "caller": "request",
+          "callee": "writes.push",
+          "lineNumber": 32
+        },
+        {
+          "caller": "request",
+          "callee": "path.startsWith",
+          "lineNumber": 34
+        },
+        {
+          "caller": "request",
+          "callee": "leads.push",
+          "lineNumber": 36
+        },
+        {
+          "caller": "request",
+          "callee": "writes.push",
+          "lineNumber": 36
+        },
+        {
+          "caller": "request",
+          "callee": "path.startsWith",
+          "lineNumber": 38
+        },
+        {
+          "caller": "request",
+          "callee": "path.split",
+          "lineNumber": 39
+        },
+        {
+          "caller": "request",
+          "callee": "query.get('id').slice",
+          "lineNumber": 40
+        },
+        {
+          "caller": "request",
+          "callee": "query.get",
+          "lineNumber": 40
+        },
+        {
+          "caller": "request",
+          "callee": "companies.findIndex",
+          "lineNumber": 41
+        },
+        {
+          "caller": "request",
+          "callee": "query.get('zmeneno').slice",
+          "lineNumber": 42
+        },
+        {
+          "caller": "request",
+          "callee": "query.get",
+          "lineNumber": 42
+        },
+        {
+          "caller": "request",
+          "callee": "writes.push",
+          "lineNumber": 45
+        },
+        {
+          "caller": "request",
+          "callee": "path.startsWith",
+          "lineNumber": 47
+        },
+        {
+          "caller": "request",
+          "callee": "path.split",
+          "lineNumber": 48
+        },
+        {
+          "caller": "request",
+          "callee": "query.get('id').slice",
+          "lineNumber": 49
+        },
+        {
+          "caller": "request",
+          "callee": "query.get",
+          "lineNumber": 49
+        },
+        {
+          "caller": "request",
+          "callee": "leads.findIndex",
+          "lineNumber": 50
+        },
+        {
+          "caller": "request",
+          "callee": "query.get('zmeneno').slice",
+          "lineNumber": 51
+        },
+        {
+          "caller": "request",
+          "callee": "query.get",
+          "lineNumber": 51
+        },
+        {
+          "caller": "request",
+          "callee": "writes.push",
+          "lineNumber": 54
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "hunter/import-synx.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 376,
+      "nonEmptyLines": 366,
+      "functions": [
+        {
+          "name": "text",
+          "startLine": 11,
+          "endLine": 13,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "object",
+          "startLine": 14,
+          "endLine": 16,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "unique",
+          "startLine": 17,
+          "endLine": 25,
+          "params": [
+            "values"
+          ]
+        },
+        {
+          "name": "stable",
+          "startLine": 26,
+          "endLine": 30,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "same",
+          "startLine": 31,
+          "endLine": 33,
+          "params": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "name": "hash",
+          "startLine": 34,
+          "endLine": 36,
+          "params": [
+            "prefix",
+            "value"
+          ]
+        },
+        {
+          "name": "nameNorm",
+          "startLine": 37,
+          "endLine": 40,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "emailNorm",
+          "startLine": 41,
+          "endLine": 43,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "phoneNorm",
+          "startLine": 44,
+          "endLine": 46,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "urlNorm",
+          "startLine": 47,
+          "endLine": 54,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "domain",
+          "startLine": 55,
+          "endLine": 58,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "contacts",
+          "startLine": 59,
+          "endLine": 65,
+          "params": [
+            "data"
+          ]
+        },
+        {
+          "name": "mergeContacts",
+          "startLine": 66,
+          "endLine": 79,
+          "params": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "mergeData",
+          "startLine": 80,
+          "endLine": 88,
+          "params": [
+            "current",
+            "incoming"
+          ]
+        },
+        {
+          "name": "extractSource",
+          "startLine": 90,
+          "endLine": 121,
+          "params": [
+            "lead",
+            "notes"
+          ]
+        },
+        {
+          "name": "stageFor",
+          "startLine": 123,
+          "endLine": 127,
+          "params": [
+            "lead",
+            "tags"
+          ]
+        },
+        {
+          "name": "sourceData",
+          "startLine": 128,
+          "endLine": 141,
+          "params": [
+            "lead",
+            "notes",
+            "extracted"
+          ]
+        },
+        {
+          "name": "plannedCompany",
+          "startLine": 142,
+          "endLine": 155,
+          "params": [
+            "lead",
+            "extracted"
+          ]
+        },
+        {
+          "name": "plannedLead",
+          "startLine": 156,
+          "endLine": 168,
+          "params": [
+            "lead",
+            "companyId",
+            "notes",
+            "extracted"
+          ]
+        },
+        {
+          "name": "addIndex",
+          "startLine": 170,
+          "endLine": 174,
+          "params": [
+            "index",
+            "key",
+            "row"
+          ]
+        },
+        {
+          "name": "oneCandidate",
+          "startLine": 175,
+          "endLine": 184,
+          "params": [
+            "indexes"
+          ]
+        },
+        {
+          "name": "indexes",
+          "startLine": 185,
+          "endLine": 205,
+          "params": [
+            "companies",
+            "leads"
+          ]
+        },
+        {
+          "name": "replaceRow",
+          "startLine": 206,
+          "endLine": 210,
+          "params": [
+            "rows",
+            "row"
+          ]
+        },
+        {
+          "name": "rebuildIndexes",
+          "startLine": 211,
+          "endLine": 213,
+          "params": [
+            "index",
+            "companies",
+            "leads"
+          ]
+        },
+        {
+          "name": "matchCompany",
+          "startLine": 214,
+          "endLine": 222,
+          "params": [
+            "index",
+            "lead",
+            "extracted",
+            "planned"
+          ]
+        },
+        {
+          "name": "matchLead",
+          "startLine": 223,
+          "endLine": 231,
+          "params": [
+            "index",
+            "lead",
+            "extracted"
+          ]
+        },
+        {
+          "name": "fillEmpty",
+          "startLine": 232,
+          "endLine": 236,
+          "params": [
+            "current",
+            "incoming",
+            "keys"
+          ]
+        },
+        {
+          "name": "companyPatch",
+          "startLine": 237,
+          "endLine": 243,
+          "params": [
+            "current",
+            "incoming"
+          ]
+        },
+        {
+          "name": "leadPatch",
+          "startLine": 244,
+          "endLine": 249,
+          "params": [
+            "current",
+            "incoming"
+          ]
+        },
+        {
+          "name": "changed",
+          "startLine": 250,
+          "endLine": 252,
+          "params": [
+            "current",
+            "patch"
+          ]
+        },
+        {
+          "name": "restClient",
+          "startLine": 254,
+          "endLine": 275,
+          "params": [
+            "name",
+            "rawUrl",
+            "key",
+            "fixedOrigin"
+          ]
+        },
+        {
+          "name": "all",
+          "startLine": 276,
+          "endLine": 291,
+          "params": [
+            "client",
+            "table"
+          ]
+        },
+        {
+          "name": "insert",
+          "startLine": 292,
+          "endLine": 298,
+          "params": [
+            "client",
+            "table",
+            "row"
+          ]
+        },
+        {
+          "name": "patch",
+          "startLine": 299,
+          "endLine": 304,
+          "params": [
+            "client",
+            "table",
+            "current",
+            "body"
+          ]
+        },
+        {
+          "name": "run",
+          "startLine": 306,
+          "endLine": 362,
+          "params": []
+        },
+        {
+          "name": "main",
+          "startLine": 364,
+          "endLine": 371,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "text",
+          "callee": "value.trim",
+          "lineNumber": 12
+        },
+        {
+          "caller": "object",
+          "callee": "Array.isArray",
+          "lineNumber": 15
+        },
+        {
+          "caller": "unique",
+          "callee": "text",
+          "lineNumber": 20
+        },
+        {
+          "caller": "unique",
+          "callee": "normalize",
+          "lineNumber": 21
+        },
+        {
+          "caller": "unique",
+          "callee": "found.has",
+          "lineNumber": 22
+        },
+        {
+          "caller": "unique",
+          "callee": "found.set",
+          "lineNumber": 22
+        },
+        {
+          "caller": "unique",
+          "callee": "found.values",
+          "lineNumber": 24
+        },
+        {
+          "caller": "stable",
+          "callee": "Array.isArray",
+          "lineNumber": 27
+        },
+        {
+          "caller": "stable",
+          "callee": "value.map",
+          "lineNumber": 27
+        },
+        {
+          "caller": "stable",
+          "callee": "Object.fromEntries",
+          "lineNumber": 29
+        },
+        {
+          "caller": "stable",
+          "callee": "Object.keys(value).sort().map",
+          "lineNumber": 29
+        },
+        {
+          "caller": "stable",
+          "callee": "Object.keys(value).sort",
+          "lineNumber": 29
+        },
+        {
+          "caller": "stable",
+          "callee": "Object.keys",
+          "lineNumber": 29
+        },
+        {
+          "caller": "stable",
+          "callee": "stable",
+          "lineNumber": 29
+        },
+        {
+          "caller": "same",
+          "callee": "JSON.stringify",
+          "lineNumber": 32
+        },
+        {
+          "caller": "same",
+          "callee": "stable",
+          "lineNumber": 32
+        },
+        {
+          "caller": "same",
+          "callee": "JSON.stringify",
+          "lineNumber": 32
+        },
+        {
+          "caller": "same",
+          "callee": "stable",
+          "lineNumber": 32
+        },
+        {
+          "caller": "hash",
+          "callee": "crypto.createHash('sha256').update(value).digest('hex').slice",
+          "lineNumber": 35
+        },
+        {
+          "caller": "hash",
+          "callee": "crypto.createHash('sha256').update(value).digest",
+          "lineNumber": 35
+        },
+        {
+          "caller": "hash",
+          "callee": "crypto.createHash('sha256').update",
+          "lineNumber": 35
+        },
+        {
+          "caller": "hash",
+          "callee": "crypto.createHash",
+          "lineNumber": 35
+        },
+        {
+          "caller": "nameNorm",
+          "callee": "text(value).normalize('NFKD').replace(/\\p{M}/gu, '').toLowerCase()\n    .replace(/[^a-z0-9]+/g, ' ').trim",
+          "lineNumber": 38
+        },
+        {
+          "caller": "nameNorm",
+          "callee": "text(value).normalize('NFKD').replace(/\\p{M}/gu, '').toLowerCase()\n    .replace",
+          "lineNumber": 38
+        },
+        {
+          "caller": "nameNorm",
+          "callee": "text(value).normalize('NFKD').replace(/\\p{M}/gu, '').toLowerCase",
+          "lineNumber": 38
+        },
+        {
+          "caller": "nameNorm",
+          "callee": "text(value).normalize('NFKD').replace",
+          "lineNumber": 38
+        },
+        {
+          "caller": "nameNorm",
+          "callee": "text(value).normalize",
+          "lineNumber": 38
+        },
+        {
+          "caller": "nameNorm",
+          "callee": "text",
+          "lineNumber": 38
+        },
+        {
+          "caller": "emailNorm",
+          "callee": "text(value).toLowerCase",
+          "lineNumber": 42
+        },
+        {
+          "caller": "emailNorm",
+          "callee": "text",
+          "lineNumber": 42
+        },
+        {
+          "caller": "phoneNorm",
+          "callee": "text(value).replace",
+          "lineNumber": 45
+        },
+        {
+          "caller": "phoneNorm",
+          "callee": "text",
+          "lineNumber": 45
+        },
+        {
+          "caller": "urlNorm",
+          "callee": "text",
+          "lineNumber": 49
+        },
+        {
+          "caller": "urlNorm",
+          "callee": "['http:', 'https:'].includes",
+          "lineNumber": 50
+        },
+        {
+          "caller": "urlNorm",
+          "callee": "url.toString().replace(/\\/$/, '').toLowerCase",
+          "lineNumber": 52
+        },
+        {
+          "caller": "urlNorm",
+          "callee": "url.toString().replace",
+          "lineNumber": 52
+        },
+        {
+          "caller": "urlNorm",
+          "callee": "url.toString",
+          "lineNumber": 52
+        },
+        {
+          "caller": "domain",
+          "callee": "new URL(text(value)).hostname.toLowerCase().replace",
+          "lineNumber": 56
+        },
+        {
+          "caller": "domain",
+          "callee": "new URL(text(value)).hostname.toLowerCase",
+          "lineNumber": 56
+        },
+        {
+          "caller": "domain",
+          "callee": "text",
+          "lineNumber": 56
+        },
+        {
+          "caller": "contacts",
+          "callee": "object",
+          "lineNumber": 60
+        },
+        {
+          "caller": "contacts",
+          "callee": "object",
+          "lineNumber": 60
+        },
+        {
+          "caller": "contacts",
+          "callee": "unique",
+          "lineNumber": 62
+        },
+        {
+          "caller": "contacts",
+          "callee": "Array.isArray",
+          "lineNumber": 63
+        },
+        {
+          "caller": "contacts",
+          "callee": "source.people.filter",
+          "lineNumber": 63
+        },
+        {
+          "caller": "mergeContacts",
+          "callee": "unique",
+          "lineNumber": 70
+        },
+        {
+          "caller": "mergeContacts",
+          "callee": "JSON.stringify",
+          "lineNumber": 74
+        },
+        {
+          "caller": "mergeContacts",
+          "callee": "stable",
+          "lineNumber": 74
+        },
+        {
+          "caller": "mergeContacts",
+          "callee": "people.has",
+          "lineNumber": 75
+        },
+        {
+          "caller": "mergeContacts",
+          "callee": "people.set",
+          "lineNumber": 75
+        },
+        {
+          "caller": "mergeContacts",
+          "callee": "people.values",
+          "lineNumber": 77
+        },
+        {
+          "caller": "mergeData",
+          "callee": "object",
+          "lineNumber": 81
+        },
+        {
+          "caller": "mergeData",
+          "callee": "object",
+          "lineNumber": 81
+        },
+        {
+          "caller": "mergeData",
+          "callee": "mergeContacts",
+          "lineNumber": 83
+        },
+        {
+          "caller": "mergeData",
+          "callee": "contacts",
+          "lineNumber": 83
+        },
+        {
+          "caller": "mergeData",
+          "callee": "contacts",
+          "lineNumber": 83
+        },
+        {
+          "caller": "mergeData",
+          "callee": "object",
+          "lineNumber": 84
+        },
+        {
+          "caller": "mergeData",
+          "callee": "object",
+          "lineNumber": 84
+        },
+        {
+          "caller": "mergeData",
+          "callee": "unique",
+          "lineNumber": 85
+        },
+        {
+          "caller": "mergeData",
+          "callee": "object",
+          "lineNumber": 85
+        },
+        {
+          "caller": "mergeData",
+          "callee": "object",
+          "lineNumber": 85
+        },
+        {
+          "caller": "mergeData",
+          "callee": "ids.sort",
+          "lineNumber": 86
+        },
+        {
+          "caller": "extractSource",
+          "callee": "text",
+          "lineNumber": 92
+        },
+        {
+          "caller": "extractSource",
+          "callee": "notes.slice().sort",
+          "lineNumber": 93
+        },
+        {
+          "caller": "extractSource",
+          "callee": "notes.slice",
+          "lineNumber": 93
+        },
+        {
+          "caller": "extractSource",
+          "callee": "text(a.created_at).localeCompare",
+          "lineNumber": 93
+        },
+        {
+          "caller": "extractSource",
+          "callee": "text",
+          "lineNumber": 93
+        },
+        {
+          "caller": "extractSource",
+          "callee": "text",
+          "lineNumber": 93
+        },
+        {
+          "caller": "extractSource",
+          "callee": "text(a.id).localeCompare",
+          "lineNumber": 93
+        },
+        {
+          "caller": "extractSource",
+          "callee": "text",
+          "lineNumber": 93
+        },
+        {
+          "caller": "extractSource",
+          "callee": "text",
+          "lineNumber": 93
+        },
+        {
+          "caller": "extractSource",
+          "callee": "text",
+          "lineNumber": 95
+        },
+        {
+          "caller": "extractSource",
+          "callee": "body.matchAll",
+          "lineNumber": 96
+        },
+        {
+          "caller": "extractSource",
+          "callee": "emails.push",
+          "lineNumber": 96
+        },
+        {
+          "caller": "extractSource",
+          "callee": "body.matchAll",
+          "lineNumber": 97
+        },
+        {
+          "caller": "extractSource",
+          "callee": "phones.push",
+          "lineNumber": 97
+        },
+        {
+          "caller": "extractSource",
+          "callee": "match[1].replace(/\\([^)]*\\).*/, '').trim",
+          "lineNumber": 97
+        },
+        {
+          "caller": "extractSource",
+          "callee": "match[1].replace",
+          "lineNumber": 97
+        },
+        {
+          "caller": "extractSource",
+          "callee": "body.matchAll",
+          "lineNumber": 98
+        },
+        {
+          "caller": "extractSource",
+          "callee": "websites.push",
+          "lineNumber": 98
+        },
+        {
+          "caller": "extractSource",
+          "callee": "body.matchAll",
+          "lineNumber": 99
+        },
+        {
+          "caller": "extractSource",
+          "callee": "/linkedin\\.com$/i.test",
+          "lineNumber": 100
+        },
+        {
+          "caller": "extractSource",
+          "callee": "domain",
+          "lineNumber": 100
+        },
+        {
+          "caller": "extractSource",
+          "callee": "/jednatel[e\\u00e9]*\\s*:\\s*([^\\u00b7(]+)/iu.exec",
+          "lineNumber": 102
+        },
+        {
+          "caller": "extractSource",
+          "callee": "representative[1].split",
+          "lineNumber": 104
+        },
+        {
+          "caller": "extractSource",
+          "callee": "text",
+          "lineNumber": 105
+        },
+        {
+          "caller": "extractSource",
+          "callee": "people.push",
+          "lineNumber": 106
+        },
+        {
+          "caller": "extractSource",
+          "callee": "/I[C\\u010c]O\\s*:?\\s*(\\d{8})/iu.exec",
+          "lineNumber": 109
+        },
+        {
+          "caller": "extractSource",
+          "callee": "Array.isArray",
+          "lineNumber": 111
+        },
+        {
+          "caller": "extractSource",
+          "callee": "lead.tags.map",
+          "lineNumber": 111
+        },
+        {
+          "caller": "extractSource",
+          "callee": "tagSet.has",
+          "lineNumber": 112
+        },
+        {
+          "caller": "extractSource",
+          "callee": "text",
+          "lineNumber": 112
+        },
+        {
+          "caller": "extractSource",
+          "callee": "people.unshift",
+          "lineNumber": 112
+        },
+        {
+          "caller": "extractSource",
+          "callee": "text",
+          "lineNumber": 112
+        },
+        {
+          "caller": "extractSource",
+          "callee": "unique",
+          "lineNumber": 114
+        },
+        {
+          "caller": "extractSource",
+          "callee": "unique",
+          "lineNumber": 115
+        },
+        {
+          "caller": "extractSource",
+          "callee": "unique",
+          "lineNumber": 116
+        },
+        {
+          "caller": "extractSource",
+          "callee": "urlNorm",
+          "lineNumber": 120
+        },
+        {
+          "caller": "stageFor",
+          "callee": "tags.includes",
+          "lineNumber": 124
+        },
+        {
+          "caller": "sourceData",
+          "callee": "text",
+          "lineNumber": 134
+        },
+        {
+          "caller": "sourceData",
+          "callee": "notes.map",
+          "lineNumber": 137
+        },
+        {
+          "caller": "sourceData",
+          "callee": "extracted.tags.includes",
+          "lineNumber": 139
+        },
+        {
+          "caller": "plannedCompany",
+          "callee": "nameNorm",
+          "lineNumber": 143
+        },
+        {
+          "caller": "plannedCompany",
+          "callee": "hash",
+          "lineNumber": 143
+        },
+        {
+          "caller": "plannedCompany",
+          "callee": "text",
+          "lineNumber": 143
+        },
+        {
+          "caller": "plannedCompany",
+          "callee": "hash",
+          "lineNumber": 145
+        },
+        {
+          "caller": "plannedCompany",
+          "callee": "text",
+          "lineNumber": 146
+        },
+        {
+          "caller": "plannedCompany",
+          "callee": "Number.isFinite",
+          "lineNumber": 151
+        },
+        {
+          "caller": "plannedCompany",
+          "callee": "Number",
+          "lineNumber": 151
+        },
+        {
+          "caller": "plannedCompany",
+          "callee": "Number",
+          "lineNumber": 151
+        },
+        {
+          "caller": "plannedCompany",
+          "callee": "text",
+          "lineNumber": 153
+        },
+        {
+          "caller": "plannedLead",
+          "callee": "stageFor",
+          "lineNumber": 157
+        },
+        {
+          "caller": "plannedLead",
+          "callee": "hash",
+          "lineNumber": 159
+        },
+        {
+          "caller": "plannedLead",
+          "callee": "text",
+          "lineNumber": 159
+        },
+        {
+          "caller": "plannedLead",
+          "callee": "extracted.tags.includes",
+          "lineNumber": 161
+        },
+        {
+          "caller": "plannedLead",
+          "callee": "text",
+          "lineNumber": 161
+        },
+        {
+          "caller": "plannedLead",
+          "callee": "sourceData",
+          "lineNumber": 166
+        },
+        {
+          "caller": "addIndex",
+          "callee": "index.has",
+          "lineNumber": 172
+        },
+        {
+          "caller": "addIndex",
+          "callee": "index.set",
+          "lineNumber": 172
+        },
+        {
+          "caller": "addIndex",
+          "callee": "index.get(key).set",
+          "lineNumber": 173
+        },
+        {
+          "caller": "addIndex",
+          "callee": "index.get",
+          "lineNumber": 173
+        },
+        {
+          "caller": "oneCandidate",
+          "callee": "index.get",
+          "lineNumber": 179
+        },
+        {
+          "caller": "oneCandidate",
+          "callee": "rows.values",
+          "lineNumber": 180
+        },
+        {
+          "caller": "oneCandidate",
+          "callee": "candidates.set",
+          "lineNumber": 180
+        },
+        {
+          "caller": "oneCandidate",
+          "callee": "candidates.values",
+          "lineNumber": 183
+        },
+        {
+          "caller": "indexes",
+          "callee": "object",
+          "lineNumber": 191
+        },
+        {
+          "caller": "indexes",
+          "callee": "object",
+          "lineNumber": 191
+        },
+        {
+          "caller": "indexes",
+          "callee": "contacts",
+          "lineNumber": 191
+        },
+        {
+          "caller": "indexes",
+          "callee": "addIndex",
+          "lineNumber": 192
+        },
+        {
+          "caller": "indexes",
+          "callee": "text",
+          "lineNumber": 192
+        },
+        {
+          "caller": "indexes",
+          "callee": "addIndex",
+          "lineNumber": 193
+        },
+        {
+          "caller": "indexes",
+          "callee": "nameNorm",
+          "lineNumber": 193
+        },
+        {
+          "caller": "indexes",
+          "callee": "addIndex",
+          "lineNumber": 194
+        },
+        {
+          "caller": "indexes",
+          "callee": "text",
+          "lineNumber": 194
+        },
+        {
+          "caller": "indexes",
+          "callee": "addIndex",
+          "lineNumber": 195
+        },
+        {
+          "caller": "indexes",
+          "callee": "domain",
+          "lineNumber": 195
+        },
+        {
+          "caller": "indexes",
+          "callee": "object",
+          "lineNumber": 198
+        },
+        {
+          "caller": "indexes",
+          "callee": "contacts",
+          "lineNumber": 198
+        },
+        {
+          "caller": "indexes",
+          "callee": "addIndex",
+          "lineNumber": 199
+        },
+        {
+          "caller": "indexes",
+          "callee": "text",
+          "lineNumber": 199
+        },
+        {
+          "caller": "indexes",
+          "callee": "object",
+          "lineNumber": 199
+        },
+        {
+          "caller": "indexes",
+          "callee": "addIndex",
+          "lineNumber": 200
+        },
+        {
+          "caller": "indexes",
+          "callee": "emailNorm",
+          "lineNumber": 200
+        },
+        {
+          "caller": "indexes",
+          "callee": "addIndex",
+          "lineNumber": 201
+        },
+        {
+          "caller": "indexes",
+          "callee": "phoneNorm",
+          "lineNumber": 201
+        },
+        {
+          "caller": "indexes",
+          "callee": "addIndex",
+          "lineNumber": 202
+        },
+        {
+          "caller": "indexes",
+          "callee": "urlNorm",
+          "lineNumber": 202
+        },
+        {
+          "caller": "replaceRow",
+          "callee": "rows.findIndex",
+          "lineNumber": 207
+        },
+        {
+          "caller": "replaceRow",
+          "callee": "rows.push",
+          "lineNumber": 208
+        },
+        {
+          "caller": "rebuildIndexes",
+          "callee": "Object.assign",
+          "lineNumber": 212
+        },
+        {
+          "caller": "rebuildIndexes",
+          "callee": "indexes",
+          "lineNumber": 212
+        },
+        {
+          "caller": "matchCompany",
+          "callee": "index.companiesBySource.get",
+          "lineNumber": 215
+        },
+        {
+          "caller": "matchCompany",
+          "callee": "text",
+          "lineNumber": 215
+        },
+        {
+          "caller": "matchCompany",
+          "callee": "source.values",
+          "lineNumber": 216
+        },
+        {
+          "caller": "matchCompany",
+          "callee": "oneCandidate",
+          "lineNumber": 217
+        },
+        {
+          "caller": "matchCompany",
+          "callee": "text",
+          "lineNumber": 218
+        },
+        {
+          "caller": "matchCompany",
+          "callee": "extracted.contacts.websites.map",
+          "lineNumber": 219
+        },
+        {
+          "caller": "matchLead",
+          "callee": "index.leadsBySource.get",
+          "lineNumber": 224
+        },
+        {
+          "caller": "matchLead",
+          "callee": "text",
+          "lineNumber": 224
+        },
+        {
+          "caller": "matchLead",
+          "callee": "source.values",
+          "lineNumber": 225
+        },
+        {
+          "caller": "matchLead",
+          "callee": "oneCandidate",
+          "lineNumber": 226
+        },
+        {
+          "caller": "matchLead",
+          "callee": "extracted.contacts.emails.map",
+          "lineNumber": 228
+        },
+        {
+          "caller": "matchLead",
+          "callee": "extracted.contacts.phones.map",
+          "lineNumber": 229
+        },
+        {
+          "caller": "fillEmpty",
+          "callee": "text",
+          "lineNumber": 234
+        },
+        {
+          "caller": "fillEmpty",
+          "callee": "text",
+          "lineNumber": 234
+        },
+        {
+          "caller": "companyPatch",
+          "callee": "fillEmpty",
+          "lineNumber": 239
+        },
+        {
+          "caller": "companyPatch",
+          "callee": "Number",
+          "lineNumber": 240
+        },
+        {
+          "caller": "companyPatch",
+          "callee": "mergeData",
+          "lineNumber": 241
+        },
+        {
+          "caller": "leadPatch",
+          "callee": "fillEmpty",
+          "lineNumber": 246
+        },
+        {
+          "caller": "leadPatch",
+          "callee": "mergeData",
+          "lineNumber": 247
+        },
+        {
+          "caller": "changed",
+          "callee": "Object.keys(patch).some",
+          "lineNumber": 251
+        },
+        {
+          "caller": "changed",
+          "callee": "Object.keys",
+          "lineNumber": 251
+        },
+        {
+          "caller": "changed",
+          "callee": "same",
+          "lineNumber": 251
+        },
+        {
+          "caller": "restClient",
+          "callee": "url.hostname.endsWith",
+          "lineNumber": 257
+        },
+        {
+          "caller": "request",
+          "callee": "fetch",
+          "lineNumber": 262
+        },
+        {
+          "caller": "request",
+          "callee": "AbortSignal.timeout",
+          "lineNumber": 263
+        },
+        {
+          "caller": "request",
+          "callee": "JSON.stringify",
+          "lineNumber": 265
+        },
+        {
+          "caller": "request",
+          "callee": "response.body?.cancel",
+          "lineNumber": 268
+        },
+        {
+          "caller": "request",
+          "callee": "response.json",
+          "lineNumber": 272
+        },
+        {
+          "caller": "all",
+          "callee": "String",
+          "lineNumber": 280
+        },
+        {
+          "caller": "all",
+          "callee": "query.set",
+          "lineNumber": 281
+        },
+        {
+          "caller": "all",
+          "callee": "client.request",
+          "lineNumber": 282
+        },
+        {
+          "caller": "all",
+          "callee": "Array.isArray",
+          "lineNumber": 283
+        },
+        {
+          "caller": "all",
+          "callee": "rows.push",
+          "lineNumber": 284
+        },
+        {
+          "caller": "all",
+          "callee": "text",
+          "lineNumber": 286
+        },
+        {
+          "caller": "all",
+          "callee": "page.at",
+          "lineNumber": 286
+        },
+        {
+          "caller": "insert",
+          "callee": "client.request",
+          "lineNumber": 293
+        },
+        {
+          "caller": "insert",
+          "callee": "Array.isArray",
+          "lineNumber": 296
+        },
+        {
+          "caller": "patch",
+          "callee": "client.request",
+          "lineNumber": 301
+        },
+        {
+          "caller": "patch",
+          "callee": "Array.isArray",
+          "lineNumber": 302
+        },
+        {
+          "caller": "run",
+          "callee": "Promise.all",
+          "lineNumber": 308
+        },
+        {
+          "caller": "run",
+          "callee": "all",
+          "lineNumber": 309
+        },
+        {
+          "caller": "run",
+          "callee": "all",
+          "lineNumber": 309
+        },
+        {
+          "caller": "run",
+          "callee": "all",
+          "lineNumber": 309
+        },
+        {
+          "caller": "run",
+          "callee": "all",
+          "lineNumber": 309
+        },
+        {
+          "caller": "run",
+          "callee": "text",
+          "lineNumber": 313
+        },
+        {
+          "caller": "run",
+          "callee": "notesByLead.has",
+          "lineNumber": 314
+        },
+        {
+          "caller": "run",
+          "callee": "notesByLead.set",
+          "lineNumber": 314
+        },
+        {
+          "caller": "run",
+          "callee": "notesByLead.get(id).push",
+          "lineNumber": 315
+        },
+        {
+          "caller": "run",
+          "callee": "notesByLead.get",
+          "lineNumber": 315
+        },
+        {
+          "caller": "run",
+          "callee": "indexes",
+          "lineNumber": 320
+        },
+        {
+          "caller": "run",
+          "callee": "text",
+          "lineNumber": 323
+        },
+        {
+          "caller": "run",
+          "callee": "text",
+          "lineNumber": 323
+        },
+        {
+          "caller": "run",
+          "callee": "notesByLead.get",
+          "lineNumber": 324
+        },
+        {
+          "caller": "run",
+          "callee": "text",
+          "lineNumber": 324
+        },
+        {
+          "caller": "run",
+          "callee": "extractSource",
+          "lineNumber": 325
+        },
+        {
+          "caller": "run",
+          "callee": "plannedCompany",
+          "lineNumber": 326
+        },
+        {
+          "caller": "run",
+          "callee": "matchCompany",
+          "lineNumber": 327
+        },
+        {
+          "caller": "run",
+          "callee": "insert",
+          "lineNumber": 329
+        },
+        {
+          "caller": "run",
+          "callee": "replaceRow",
+          "lineNumber": 331
+        },
+        {
+          "caller": "run",
+          "callee": "rebuildIndexes",
+          "lineNumber": 332
+        },
+        {
+          "caller": "run",
+          "callee": "companyPatch",
+          "lineNumber": 334
+        },
+        {
+          "caller": "run",
+          "callee": "changed",
+          "lineNumber": 335
+        },
+        {
+          "caller": "run",
+          "callee": "patch",
+          "lineNumber": 336
+        },
+        {
+          "caller": "run",
+          "callee": "replaceRow",
+          "lineNumber": 338
+        },
+        {
+          "caller": "run",
+          "callee": "rebuildIndexes",
+          "lineNumber": 339
+        },
+        {
+          "caller": "run",
+          "callee": "plannedLead",
+          "lineNumber": 343
+        },
+        {
+          "caller": "run",
+          "callee": "matchLead",
+          "lineNumber": 344
+        },
+        {
+          "caller": "run",
+          "callee": "insert",
+          "lineNumber": 346
+        },
+        {
+          "caller": "run",
+          "callee": "replaceRow",
+          "lineNumber": 348
+        },
+        {
+          "caller": "run",
+          "callee": "rebuildIndexes",
+          "lineNumber": 349
+        },
+        {
+          "caller": "run",
+          "callee": "leadPatch",
+          "lineNumber": 351
+        },
+        {
+          "caller": "run",
+          "callee": "changed",
+          "lineNumber": 352
+        },
+        {
+          "caller": "run",
+          "callee": "mergeData",
+          "lineNumber": 353
+        },
+        {
+          "caller": "run",
+          "callee": "patch",
+          "lineNumber": 354
+        },
+        {
+          "caller": "run",
+          "callee": "replaceRow",
+          "lineNumber": 356
+        },
+        {
+          "caller": "run",
+          "callee": "rebuildIndexes",
+          "lineNumber": 357
+        },
+        {
+          "caller": "main",
+          "callee": "restClient",
+          "lineNumber": 367
+        },
+        {
+          "caller": "main",
+          "callee": "restClient",
+          "lineNumber": 368
+        },
+        {
+          "caller": "main",
+          "callee": "run",
+          "lineNumber": 369
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 370
+        },
+        {
+          "caller": "main",
+          "callee": "JSON.stringify",
+          "lineNumber": 370
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 36,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "hunter/systemd/install-nasucho.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 239,
+      "nonEmptyLines": 234,
+      "functions": [
+        {
+          "name": "check",
+          "startLine": 44,
+          "endLine": 75,
+          "params": [
+            "name",
+            "states",
+            "allowed"
+          ]
+        },
+        {
+          "name": "promotion",
+          "startLine": 107,
+          "endLine": 238,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "check",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 45
+        },
+        {
+          "caller": "check",
+          "callee": "spawnSync",
+          "lineNumber": 46
+        },
+        {
+          "caller": "check",
+          "callee": "JSON.stringify",
+          "lineNumber": 48
+        },
+        {
+          "caller": "check",
+          "callee": "fs.readFileSync(log, 'utf8').trim().split('\\n').filter(Boolean).map",
+          "lineNumber": 50
+        },
+        {
+          "caller": "check",
+          "callee": "fs.readFileSync(log, 'utf8').trim().split('\\n').filter",
+          "lineNumber": 50
+        },
+        {
+          "caller": "check",
+          "callee": "fs.readFileSync(log, 'utf8').trim().split",
+          "lineNumber": 50
+        },
+        {
+          "caller": "check",
+          "callee": "fs.readFileSync(log, 'utf8').trim",
+          "lineNumber": 50
+        },
+        {
+          "caller": "check",
+          "callee": "fs.readFileSync",
+          "lineNumber": 50
+        },
+        {
+          "caller": "check",
+          "callee": "calls.filter",
+          "lineNumber": 51
+        },
+        {
+          "caller": "check",
+          "callee": "assert.ifError",
+          "lineNumber": 53
+        },
+        {
+          "caller": "check",
+          "callee": "assert.equal",
+          "lineNumber": 54
+        },
+        {
+          "caller": "check",
+          "callee": "assert.ok",
+          "lineNumber": 55
+        },
+        {
+          "caller": "check",
+          "callee": "calls.some",
+          "lineNumber": 55
+        },
+        {
+          "caller": "check",
+          "callee": "assert.equal",
+          "lineNumber": 57
+        },
+        {
+          "caller": "check",
+          "callee": "assert.equal",
+          "lineNumber": 57
+        },
+        {
+          "caller": "check",
+          "callee": "assert.equal",
+          "lineNumber": 59
+        },
+        {
+          "caller": "check",
+          "callee": "assert.ok",
+          "lineNumber": 60
+        },
+        {
+          "caller": "check",
+          "callee": "assert.ok",
+          "lineNumber": 61
+        },
+        {
+          "caller": "check",
+          "callee": "['systemctl', 'python3'].includes",
+          "lineNumber": 61
+        },
+        {
+          "caller": "check",
+          "callee": "calls.at",
+          "lineNumber": 61
+        },
+        {
+          "caller": "check",
+          "callee": "calls.at",
+          "lineNumber": 62
+        },
+        {
+          "caller": "check",
+          "callee": "assert.equal",
+          "lineNumber": 62
+        },
+        {
+          "caller": "check",
+          "callee": "calls.at",
+          "lineNumber": 62
+        },
+        {
+          "caller": "check",
+          "callee": "assert.notEqual",
+          "lineNumber": 64
+        },
+        {
+          "caller": "check",
+          "callee": "assert.equal",
+          "lineNumber": 65
+        },
+        {
+          "caller": "check",
+          "callee": "assert.ok",
+          "lineNumber": 66
+        },
+        {
+          "caller": "check",
+          "callee": "calls.some",
+          "lineNumber": 66
+        },
+        {
+          "caller": "check",
+          "callee": "assert.ok",
+          "lineNumber": 68
+        },
+        {
+          "caller": "check",
+          "callee": "calls.some",
+          "lineNumber": 68
+        },
+        {
+          "caller": "check",
+          "callee": "['start', 'stop', 'enable', 'disable', 'restart'].includes",
+          "lineNumber": 68
+        },
+        {
+          "caller": "check",
+          "callee": "console.log",
+          "lineNumber": 69
+        },
+        {
+          "caller": "check",
+          "callee": "console.error",
+          "lineNumber": 72
+        },
+        {
+          "caller": "promotion",
+          "callee": "fs.readFileSync",
+          "lineNumber": 108
+        },
+        {
+          "caller": "promotion",
+          "callee": "path.join",
+          "lineNumber": 108
+        },
+        {
+          "caller": "promotion",
+          "callee": "fs.readFileSync",
+          "lineNumber": 110
+        },
+        {
+          "caller": "promotion",
+          "callee": "path.join",
+          "lineNumber": 110
+        },
+        {
+          "caller": "promotion",
+          "callee": "assert.ok",
+          "lineNumber": 111
+        },
+        {
+          "caller": "promotion",
+          "callee": "unit.includes",
+          "lineNumber": 111
+        },
+        {
+          "caller": "promotion",
+          "callee": "assert.ok",
+          "lineNumber": 112
+        },
+        {
+          "caller": "promotion",
+          "callee": "unit.includes",
+          "lineNumber": 112
+        },
+        {
+          "caller": "promotion",
+          "callee": "assert.ok",
+          "lineNumber": 114
+        },
+        {
+          "caller": "promotion",
+          "callee": "script.includes",
+          "lineNumber": 114
+        },
+        {
+          "caller": "promotion",
+          "callee": "script.split('# PYTHON_PROMOTION\\n')[1].split",
+          "lineNumber": 115
+        },
+        {
+          "caller": "promotion",
+          "callee": "script.split",
+          "lineNumber": 115
+        },
+        {
+          "caller": "promotion",
+          "callee": "String.raw",
+          "lineNumber": 116
+        },
+        {
+          "caller": "promotion",
+          "callee": "spawnSync",
+          "lineNumber": 235
+        },
+        {
+          "caller": "promotion",
+          "callee": "path.resolve",
+          "lineNumber": 235
+        },
+        {
+          "caller": "promotion",
+          "callee": "process.stdout.write",
+          "lineNumber": 236
+        },
+        {
+          "caller": "promotion",
+          "callee": "process.stderr.write",
+          "lineNumber": 236
+        },
+        {
+          "caller": "promotion",
+          "callee": "assert.ifError",
+          "lineNumber": 237
+        },
+        {
+          "caller": "promotion",
+          "callee": "assert.equal",
+          "lineNumber": 237
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    }
+  ]
+}
