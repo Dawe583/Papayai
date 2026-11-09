@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
+import AppIcon from "./AppIcon.jsx";
 import { subscribeDataChanged } from "./data-events.js";
 
 const DEADLINE_GROUPS = [
@@ -228,11 +229,11 @@ export default function TodayWorkspace() {
                 <DeadlineGroup key={key} name={key} label={label} items={model.deadlines[key]} />
               ))
             ) : (
-              <p className="today-empty">No overdue or near-term dates.</p>
+              <div className="today-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 2 }}>
+                <AppIcon name="calendar" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+                <VuiTypography variant="button" color="text" fontWeight="medium">No overdue or near-term dates.</VuiTypography>
+              </div>
             )}
-          </section>
-
-          <section className="today-section" data-today-jobs>
             <div className="today-section-heading">
               <div>
                 <VuiTypography component="h2" variant="h5" color="white" fontWeight="bold">
@@ -262,7 +263,10 @@ export default function TodayWorkspace() {
                 ))}
               </ol>
             ) : (
-              <p className="today-empty">No active jobs.</p>
+              <div className="today-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 2 }}>
+                <AppIcon name="briefcase" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+                <VuiTypography variant="button" color="text" fontWeight="medium">No active jobs.</VuiTypography>
+              </div>
             )}
           </section>
         </main>
@@ -292,7 +296,10 @@ export default function TodayWorkspace() {
                 ))}
               </ol>
             ) : (
-              <p className="today-empty">Capture stays empty until you add something.</p>
+              <div className="today-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 2 }}>
+                <AppIcon name="inbox" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+                <VuiTypography variant="button" color="text" fontWeight="medium">Capture stays empty until you add something.</VuiTypography>
+              </div>
             )}
           </section>
 
@@ -319,7 +326,10 @@ export default function TodayWorkspace() {
                 {model.findings.map(item => <FindingRow item={item} key={item.id} />)}
               </ol>
             ) : (
-              <p className="today-empty">No active exceptions.</p>
+              <div className="today-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 2 }}>
+                <AppIcon name="radar" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+                <VuiTypography variant="button" color="text" fontWeight="medium">No active exceptions.</VuiTypography>
+              </div>
             )}
           </section>
         </aside>
