@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle,
   MenuItem, Select, TextField } from "@mui/material";
 import VuiBox from "components/VuiBox";
@@ -241,10 +241,10 @@ export default function DeadlinesWorkspace() {
           const nadpis = predel(x);
           const prvniSkupina = vse.findIndex((y) => predel(y) === nadpis);
           return (
-            <React.Fragment key={x.kdy}>
+            <Fragment key={x.kdy}>
               {prvniSkupina === vse.indexOf(x) && <div className="deadlines-skupina">{nadpis}</div>}
               {radekPovinnosti(x)}
-            </React.Fragment>
+            </Fragment>
           );
         })}
       </div>
@@ -265,10 +265,10 @@ export default function DeadlinesWorkspace() {
           {skupinyA.map((par) => {
             const radky = par[0] === "bezData" ? dlBezData() : (kos[par[0]] || []);
             return (
-              <React.Fragment key={par[0]}>
+              <Fragment key={par[0]}>
                 <div className="deadlines-dated-skupina">{par[1]}</div>
                 {radky.map(radekDated)}
-              </React.Fragment>
+              </Fragment>
             );
           })}
           {!skupinyA.length && <div className="deadlines-dated-empty"><b>Nothing here</b><span>Widen the range to see more.</span></div>}
