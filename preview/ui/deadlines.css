@@ -1,0 +1,418 @@
+/* Deadlines workspace. Dark Vision UI surface: page background #030c1d,
+   white text, info blue accents. Obligation rows are full-width buttons
+   (44 points), dated rows are buttons or links. Comments in Czech with
+   diacritics; forbidden glyphs (U+2010-U+2015, U+2212) are not used,
+   only ASCII hyphen. */
+
+.deadlines-workspace {
+  color: #fff;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 24px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-eyebrow {
+  color: rgba(226, 232, 240, 0.75);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 4px 0;
+}
+
+.deadlines-intro {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 8px 0 0 0;
+}
+
+.deadlines-horizon {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-horizon span {
+  color: rgba(226, 232, 240, 0.6);
+  font-size: 13px;
+}
+
+.deadlines-horizon strong {
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.deadlines-statky {
+  display: flex;
+  gap: 32px;
+  padding: 16px 0 8px 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-statka {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-statka span {
+  color: rgba(226, 232, 240, 0.6);
+  font-size: 12px;
+}
+
+.deadlines-statka strong {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.deadlines-skupina {
+  color: rgba(226, 232, 240, 0.75);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 14px 16px 6px 16px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-seznam {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.deadlines-radek {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 16px;
+  background: rgba(3, 12, 29, 0.4);
+  min-width: 0;
+  overflow-x: hidden;
+  cursor: pointer;
+}
+
+.deadlines-radek:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.deadlines-telo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-nazev {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-druhy {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 12px;
+  line-height: 1.4;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-prodam {
+  color: rgba(226, 232, 240, 0.6);
+  font-size: 13px;
+  line-height: 1.4;
+  margin-top: 2px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-slibeno {
+  color: #22c55e;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 4px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-akce {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.deadlines-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.deadlines-chip.pozor { background: #ef4444; color: #fff; }
+.deadlines-chip.varovani { background: #f59e0b; color: #030c1d; }
+.deadlines-chip.akcent { background: rgba(226, 232, 240, 0.15); color: #fff; }
+
+.deadlines-zvednuto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(226, 232, 240, 0.4);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.deadlines-hacek {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #22c55e;
+  border-radius: 4px;
+}
+
+.deadlines-dated {
+  padding-top: 20px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-dated-hlava {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0 8px 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-rozsah {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.deadlines-rozsah-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 12px;
+  background: rgba(3, 12, 29, 0.6);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.deadlines-rozsah-btn.on {
+  border-color: #0075ff;
+  background: rgba(0, 117, 255, 0.12);
+}
+
+.deadlines-rozsah-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.deadlines-dated-seznam {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.deadlines-dated-skupina {
+  color: rgba(226, 232, 240, 0.75);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 12px 16px 6px 16px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-tm-radek {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 16px;
+  background: rgba(3, 12, 29, 0.4);
+  min-width: 0;
+  overflow-x: hidden;
+  cursor: pointer;
+}
+
+.deadlines-tm-radek:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.deadlines-tm-znacka {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.deadlines-tm-tecka {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(226, 232, 240, 0.4);
+}
+
+.deadlines-tm-telo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-tm-nazev {
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-tm-pod {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 12px;
+  line-height: 1.4;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-tm-bok {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.deadlines-neu-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: rgba(226, 232, 240, 0.1);
+  color: #fff;
+  font-size: 11px;
+}
+
+.deadlines-tm-ukon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(226, 232, 240, 0.15);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  margin-left: 6px;
+}
+
+.deadlines-tm-ukon:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.deadlines-dated-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  text-align: center;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.deadlines-dated-empty b { color: #fff; font-size: 18px; }
+.deadlines-dated-empty span { color: rgba(226, 232, 240, 0.7); font-size: 13px; }
+
+@media (max-width: 599.98px) {
+  .deadlines-horizon strong { font-size: 20px; }
+  .deadlines-statky { gap: 16px; flex-direction: column; align-items: flex-start; }
+  .deadlines-rozsah { padding-left: 0; padding-right: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .deadlines-footer button { width: 100%; mt: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deadlines-radek, .deadlines-tm-radek, .deadlines-rozsah-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media ((prefers-reduced-transparency: reduce), (prefers-contrast: more)) {
+  .deadlines-workspace { background: #030c1d !important; }
+  .deadlines-radek, .deadlines-tm-radek {
+    background: #030c1d !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: none !important;
+  }
+}

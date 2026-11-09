@@ -58,6 +58,11 @@ import CashWorkspace from "./CashWorkspace.jsx";
 import RunwayWorkspace from "./RunwayWorkspace.jsx";
 import CashflowWorkspace from "./CashflowWorkspace.jsx";
 import PeopleWorkspace from "./PeopleWorkspace.jsx";
+import PipelineWorkspace from "./PipelineWorkspace.jsx";
+import ProposalsWorkspace from "./ProposalsWorkspace.jsx";
+import PromisesWorkspace from "./PromisesWorkspace.jsx";
+import DeadlinesWorkspace from "./DeadlinesWorkspace.jsx";
+import CalendarWorkspace from "./CalendarWorkspace.jsx";
 import CaptureWorkspace from "./CaptureWorkspace.jsx";
 
 const MENU_GROUPS = [
@@ -77,8 +82,8 @@ const MENU_GROUPS = [
   { title: "Settings", routes: ["nastaveni", "data", "pripojeni", "soukromi", "prihlaseni"] },
 ];
 
-const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova", "ukony", "dokumenty", "kasa", "vyhled", "cashflow", "klienti", "zapis", "hromadka", "hledani", "knihovna"]);
-const TITLES = { prehled: "Today", ridic: "Weekly review", zakazky: "Jobs", zakazka: "Job detail", nova: "New job", ukony: "Actions", dokumenty: "Documents", kasa: "Cash", vyhled: "Runway", cashflow: "Cashflow", klienti: "Clients", zapis: "Quick capture", hromadka: "Inbox", hledani: "Search", knihovna: "Library" };
+const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova", "ukony", "dokumenty", "kasa", "vyhled", "cashflow", "klienti", "sliby", "pipeline", "nabidky", "terminy", "kalendar", "zapis", "hromadka", "hledani", "knihovna"]);
+const TITLES = { prehled: "Today", ridic: "Weekly review", zakazky: "Jobs", zakazka: "Job detail", nova: "New job", ukony: "Actions", dokumenty: "Documents", kasa: "Cash", vyhled: "Runway", cashflow: "Cashflow", klienti: "Clients", sliby: "Promises", pipeline: "Pipeline", nabidky: "Proposals", terminy: "Deadlines", kalendar: "Calendar", zapis: "Quick capture", hromadka: "Inbox", hledani: "Search", knihovna: "Library" };
 const WORKSPACES = {
   prehled: TodayWorkspace,
   ridic: DriverWorkspace,
@@ -91,6 +96,11 @@ const WORKSPACES = {
   vyhled: RunwayWorkspace,
   cashflow: CashflowWorkspace,
   klienti: PeopleWorkspace,
+  nabidky: ProposalsWorkspace,
+  pipeline: PipelineWorkspace,
+  sliby: PromisesWorkspace,
+  terminy: DeadlinesWorkspace,
+  kalendar: CalendarWorkspace,
   zapis: CaptureWorkspace,
   hromadka: CaptureWorkspace,
   hledani: CaptureWorkspace,

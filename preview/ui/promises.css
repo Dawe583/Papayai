@@ -1,0 +1,431 @@
+/* Promises workspace. Dark Vision UI surface: page background #030c1d,
+   white text, info blue accents. Every interactive target is at least
+   44 points; secondary text keeps 4,5:1 contrast on #030c1d. No raw
+   point values for shadows -- tokens only. Comments in Czech with
+   diacritics; forbidden glyphs (U+2010-U+2015, U+2212) are not used,
+   only ASCII hyphen. */
+
+.promises-workspace {
+  color: #fff;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.promises-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 24px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.promises-eyebrow {
+  color: rgba(226, 232, 240, 0.75);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 4px 0;
+}
+
+.promises-intro {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 8px 0 0 0;
+}
+
+.promises-horizon {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.promises-horizon span {
+  color: rgba(226, 232, 240, 0.6);
+  font-size: 13px;
+}
+
+.promises-horizon strong {
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.promises-volic {
+  display: flex;
+  gap: 8px;
+  padding: 16px 0 0 0;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.promises-volic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 12px;
+  background: rgba(3, 12, 29, 0.6);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.promises-volic-btn.on {
+  border-color: #0075ff;
+  background: rgba(0, 117, 255, 0.12);
+}
+
+.promises-volic-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.promises-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0 8px 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.promises-stitek {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.promises-stitek-barva {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(226, 232, 240, 0.2);
+  flex-shrink: 0;
+}
+
+.promises-stitek-barva.pozor { background: #ef4444; }
+.promises-stitek-barva.varovani { background: #f59e0b; }
+.promises-stitek-barva.uspech { background: #22c55e; }
+
+.promises-stitek-text {
+  color: rgba(226, 232, 240, 0.9);
+  font-size: 13px;
+}
+
+.promises-filtr {
+  display: flex;
+  gap: 8px;
+  padding: 0 0 16px 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.promises-filtr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 12px;
+  background: rgba(3, 12, 29, 0.6);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.promises-filtr-btn.on {
+  border-color: #0075ff;
+  background: rgba(0, 117, 255, 0.12);
+}
+
+.promises-filtr-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.promises-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.promises-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 16px;
+  background: rgba(3, 12, 29, 0.4);
+  min-width: 0;
+  overflow-x: hidden;
+  cursor: pointer;
+}
+
+.promises-row:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.promises-row.hotovo {
+  opacity: 0.55;
+}
+
+.promises-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.akce-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(226, 232, 240, 0.1);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.akce-button.uspech { background: #22c55e; color: #030c1d; }
+.akce-button.klidna { background: rgba(226, 232, 240, 0.15); color: rgba(226, 232, 240, 0.8); }
+.akce-button.hotovo { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+.akce-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.promises-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.q-zatrzitko {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(226, 232, 240, 0.4);
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.q-zatrzitko:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.znak {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+}
+
+.telo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.co {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.komu {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 12px;
+  line-height: 1.4;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.promises-akce {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.q-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.q-chip.mala { min-height: 24px; padding: 0 8px; font-size: 10px; border-radius: 12px; }
+
+.q-chip.pozor { background: #ef4444; color: #fff; }
+.q-chip.varovani { background: #f59e0b; color: #030c1d; }
+.q-chip.uspech { background: #22c55e; color: #030c1d; }
+
+.promises-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  min-width: 0;
+  overflow-x: hidden;
+  text-align: center;
+}
+
+.promises-more {
+  padding: 8px 16px;
+  color: rgba(226, 232, 240, 0.5);
+  font-size: 12px;
+}
+
+.promises-empty-row {
+  padding: 12px 16px;
+  color: rgba(226, 232, 240, 0.5);
+  font-size: 13px;
+}
+
+.promises-footer {
+  display: flex;
+  gap: 10px;
+  padding: 16px 0 24px 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.promises-list.tight {
+  gap: 6px;
+  padding: 0;
+}
+
+.promises-ctx-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 16px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.promises-ctx-tab {
+  color: rgba(226, 232, 240, 0.9);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.promises-stats.divided {
+  display: flex;
+  gap: 16px;
+  padding: 12px 16px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.promises-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.promises-stat-number {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.promises-stat-label {
+  color: rgba(226, 232, 240, 0.6);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.promises-nabidka-row,
+.promises-dnes-row {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 16px;
+  background: rgba(3, 12, 29, 0.4);
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+/* Responsive: under 600 px the page padding and type scale stay readable
+   without horizontal overflow anywhere. */
+@media (max-width: 599.98px) {
+  .promises-header { gap: 12px; }
+  .promises-horizon strong { font-size: 20px; }
+  .promises-volic { padding-left: 0; padding-right: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promises-row, .promises-volic-btn, .promises-filtr-btn, .akce-button, .q-zatrzitko {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media ((prefers-reduced-transparency: reduce), (prefers-contrast: more)) {
+  .promises-workspace { background: #030c1d !important; }
+  .promises-row, .promises-nabidka-row, .promises-dnes-row {
+    background: #030c1d !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: none !important;
+  }
+  .promises-stitek-barva.pozor { background: #ef4444 !important; }
+  .promises-stitek-barva.varovani { background: #f59e0b !important; }
+  .promises-stitek-barva.uspech { background: #22c55e !important; }
+}

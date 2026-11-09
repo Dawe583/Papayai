@@ -1,0 +1,155 @@
+/* Calendar workspace. Dark Vision UI surface: page background #030c1d,
+   white text, info blue accents. Month grid keeps 7 columns and never
+   overflows horizontally; day cells are 44-point touch targets.
+   Comments in Czech with diacritics; forbidden glyphs (U+2010-U+2015,
+   U+2212) are not used, only ASCII hyphen. */
+
+.calendar-workspace {
+  color: #fff;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 24px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.calendar-eyebrow {
+  color: rgba(226, 232, 240, 0.75);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 4px 0;
+}
+
+.calendar-intro {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 8px 0 0 0;
+}
+
+.calendar-ovladani {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.calendar-den-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 16px 0 8px 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.calendar-den-nazev {
+  color: rgba(226, 232, 240, 0.6);
+  font-size: 11px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.calendar-mrizka {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding: 0 0 24px 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.calendar-bunka {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 96px;
+  border: 1px solid rgba(226, 232, 240, 0.15);
+  border-radius: 12px;
+  background: rgba(3, 12, 29, 0.3);
+  cursor: pointer;
+  padding: 8px;
+  position: relative;
+}
+
+.calendar-bunka:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.calendar-bunka-prázdná {
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: default;
+}
+
+.calendar-bunka-cislo {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.calendar-bunka.dnes .calendar-bunka-cislo { color: #0075ff; }
+.calendar-bunka.deadlines-dnes .calendar-bunka-cislo { color: #0075ff; }
+.calendar-bunka.deadlines-vybráno { border-color: #0075ff; background: rgba(0, 117, 255, 0.12); }
+
+.calendar-bunka-tecka {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0075ff;
+  flex-shrink: 0;
+}
+
+.calendar-bunka-vice {
+  color: rgba(226, 232, 240, 0.6);
+  font-size: 11px;
+}
+
+.calendar-pati {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0 24px 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.calendar-poznamka {
+  color: rgba(226, 232, 240, 0.6);
+  font-size: 13px;
+}
+
+@media (max-width: 599.98px) {
+  .calendar-mrizka { gap: 4px; }
+  .calendar-bunka { min-height: 72px; padding: 6px; }
+  .calendar-bunka-cislo { font-size: 13px; }
+  .calendar-ovladani { gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-bunka {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media ((prefers-reduced-transparency: reduce), (prefers-contrast: more)) {
+  .calendar-workspace { background: #030c1d !important; }
+  .calendar-bunka {
+    background: #030c1d !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: none !important;
+  }
+}

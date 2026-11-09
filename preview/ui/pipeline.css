@@ -1,0 +1,311 @@
+/* Pipeline workspace. Dark Vision UI surface: page background #030c1d,
+   white text, info blue accents. Kanban columns are scrollable inside a
+   bounded container that never overflows the page. Comments in Czech
+   with diacritics; forbidden glyphs (U+2010-U+2015, U+2212) are not
+   used, only ASCII hyphen. */
+
+.pipeline-workspace {
+  color: #fff;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 24px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-eyebrow {
+  color: rgba(226, 232, 240, 0.75);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 4px 0;
+}
+
+.pipeline-intro {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 8px 0 0 0;
+}
+
+.pipeline-toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-ovladani {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0 8px 0;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pipeline-prepinac {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-tlacitko {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 12px;
+  background: rgba(3, 12, 29, 0.6);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pipeline-tlacitko.on {
+  border-color: #0075ff;
+  background: rgba(0, 117, 255, 0.12);
+}
+
+.pipeline-tlacitko:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.pipeline-stage-nav {
+  display: flex;
+  gap: 8px;
+  padding: 0 0 12px 0;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pipeline-stage-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 12px;
+  background: rgba(3, 12, 29, 0.6);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pipeline-stage-pocet {
+  color: rgba(226, 232, 240, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.pipeline-stage-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.pipeline-kanban {
+  display: flex;
+  gap: 16px;
+  padding: 0 0 24px 0;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pipeline-sloupec {
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  min-width: 260px;
+  max-width: 260px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 16px;
+  background: rgba(3, 12, 29, 0.4);
+  flex-shrink: 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-sloupec-hlava {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.15);
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-sloupec-pocet {
+  color: rgba(226, 232, 240, 0.6);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pipeline-sloupec-telo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.pipeline-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 12px;
+  background: rgba(6, 11, 40, 0.6);
+  min-width: 0;
+  overflow-x: hidden;
+  cursor: pointer;
+}
+
+.pipeline-card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.pipeline-card-telo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-card-meta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-card-cena {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pipeline-card-zbyva {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 11px;
+}
+
+.pipeline-card-dnu {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 11px;
+}
+
+.pipeline-card-select {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-sloupec-souhrn {
+  padding: 8px 16px 16px 16px;
+  border-top: 1px solid rgba(226, 232, 240, 0.1);
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 0 24px 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-list-sekce {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-metrika {
+  display: flex;
+  gap: 32px;
+  padding: 20px 0 24px 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-metrika div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.pipeline-metrika span {
+  color: rgba(226, 232, 240, 0.6);
+  font-size: 12px;
+}
+
+.pipeline-metrika strong {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pipeline-help {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+@media (max-width: 599.98px) {
+  .pipeline-sloupec { width: 220px; min-width: 220px; max-width: 220px; }
+  .pipeline-toolbar { gap: 8px; }
+  .pipeline-metrika { gap: 16px; flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pipeline-card, .pipeline-tlacitko, .pipeline-stage-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media ((prefers-reduced-transparency: reduce), (prefers-contrast: more)) {
+  .pipeline-workspace { background: #030c1d !important; }
+  .pipeline-sloupec, .pipeline-card {
+    background: #030c1d !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: none !important;
+  }
+}

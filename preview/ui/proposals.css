@@ -1,0 +1,231 @@
+/* Proposals workspace. Dark Vision UI surface: page background #030c1d,
+   white text, info blue accents. Every row is a 44-point touch target.
+   Comments in Czech with diacritics; forbidden glyphs (U+2010-U+2015,
+   U+2212) are not used, only ASCII hyphen. */
+
+.proposals-workspace {
+  color: #fff;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.proposals-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 24px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.proposals-eyebrow {
+  color: rgba(226, 232, 240, 0.75);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 4px 0;
+}
+
+.proposals-intro {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 8px 0 0 0;
+}
+
+.proposals-horizon {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.proposals-horizon span {
+  color: rgba(226, 232, 240, 0.6);
+  font-size: 13px;
+}
+
+.proposals-horizon strong {
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.proposals-filtr {
+  display: flex;
+  gap: 8px;
+  padding: 16px 0 8px 0;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.proposals-filtr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 12px;
+  background: rgba(3, 12, 29, 0.6);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.proposals-filtr-btn.on {
+  border-color: #0075ff;
+  background: rgba(0, 117, 255, 0.12);
+}
+
+.proposals-filtr-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.proposals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.proposals-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 16px;
+  background: rgba(3, 12, 29, 0.4);
+  min-width: 0;
+  overflow-x: hidden;
+  cursor: pointer;
+}
+
+.proposals-row:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.proposals-row.hotova { opacity: 0.55; }
+
+.proposals-jmeno {
+  color: #fff;
+  font-size: 14px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.proposals-cena {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.q-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.q-chip.mala { min-height: 24px; padding: 0 8px; font-size: 10px; border-radius: 12px; }
+
+.q-chip.pozor { background: #ef4444; color: #fff; }
+.q-chip.varovani { background: #f59e0b; color: #030c1d; }
+.q-chip.uspech { background: #22c55e; color: #030c1d; }
+.q-chip.obrys { background: transparent; color: rgba(226, 232, 240, 0.8); border: 1px solid rgba(226, 232, 240, 0.4); }
+
+.proposals-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  min-width: 0;
+  overflow-x: hidden;
+  text-align: center;
+}
+
+.proposals-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 0 24px 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.proposals-metrika {
+  display: flex;
+  gap: 32px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.proposals-metrika div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.proposals-metrika span {
+  color: rgba(226, 232, 240, 0.6);
+  font-size: 12px;
+}
+
+.proposals-metrika strong {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 599.98px) {
+  .proposals-horizon strong { font-size: 20px; }
+  .proposals-filtr { padding-left: 0; padding-right: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .proposals-metrika { gap: 16px; flex-direction: column; align-items: flex-start; }
+  .proposals-footer { flex-direction: column; align-items: stretch; }
+  .proposals-footer button { ml: 0 !important; mt: 8px; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proposals-row, .proposals-filtr-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media ((prefers-reduced-transparency: reduce), (prefers-contrast: more)) {
+  .proposals-workspace { background: #030c1d !important; }
+  .proposals-row {
+    background: #030c1d !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: none !important;
+  }
+}
