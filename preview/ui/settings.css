@@ -1,0 +1,143 @@
+/* Settings workspaces. Shared dark Vision UI surface: page background
+   #030c1d, white text, info blue accents. Every field is a 44-point
+   touch target. Comments in Czech with diacritics; forbidden glyphs
+   (U+2010-U+2015, U+2212) are not used, only ASCII hyphen. */
+
+.set-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 24px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.set-eyebrow {
+  color: rgba(226, 232, 240, 0.75);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 4px 0;
+}
+
+.set-intro {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0 0 0;
+}
+
+.set-karta {
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 16px;
+  background: rgba(3, 12, 29, 0.4);
+  min-width: 0;
+  overflow-x: hidden;
+  padding: 20px 24px;
+  margin-top: 16px;
+}
+
+.set-pole {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.set-popisek {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.set-input {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(226, 232, 240, 0.3);
+  border-radius: 12px;
+  background: rgba(3, 12, 29, 0.6);
+  color: #fff;
+  font-size: 13px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.set-input:focus {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-color: #0075ff;
+}
+
+.set-akce {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.set-potvrzeno {
+  margin-left: 12px;
+  color: #22c55e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.set-metrika {
+  display: flex;
+  gap: 32px;
+  padding: 16px 0 0 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.set-metrika-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.set-metrika-item span {
+  color: rgba(226, 232, 240, 0.6);
+  font-size: 12px;
+}
+
+.set-metrika-item strong {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.set-text {
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0 0 0;
+}
+
+@media (max-width: 599.98px) {
+  .set-metrika { gap: 16px; flex-direction: column; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .set-input, .set-karta {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media ((prefers-reduced-transparency: reduce), (prefers-contrast: more)) {
+  .set-karta {
+    background: #030c1d !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: none !important;
+  }
+}

@@ -72,6 +72,10 @@ import {
 import {
   ProvozWorkspace, BoardWorkspace, ReportWorkspace, GithubWorkspace,
 } from "./OperationsWorkspaces.jsx";
+import {
+  NastaveniWorkspace, DataWorkspace, PripojeniWorkspace,
+  SoukromiWorkspace, PrihlaseniWorkspace, UvodWorkspace,
+} from "./SettingsWorkspaces.jsx";
 import CaptureWorkspace from "./CaptureWorkspace.jsx";
 
 const MENU_GROUPS = [
@@ -91,8 +95,8 @@ const MENU_GROUPS = [
   { title: "Settings", routes: ["nastaveni", "data", "pripojeni", "soukromi", "prihlaseni"] },
 ];
 
-const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova", "ukony", "dokumenty", "kasa", "vyhled", "cashflow", "klienti", "sliby", "pipeline", "nabidky", "terminy", "kalendar", "seo", "radar", "outreach", "automation-leads", "automation-sends", "automation-accounts", "automation-replies", "automation", "provoz", "board", "report", "github", "zapis", "hromadka", "hledani", "knihovna"]);
-const TITLES = { prehled: "Today", ridic: "Weekly review", zakazky: "Jobs", zakazka: "Job detail", nova: "New job", ukony: "Actions", dokumenty: "Documents", kasa: "Cash", vyhled: "Runway", cashflow: "Cashflow", klienti: "Clients", sliby: "Promises", pipeline: "Pipeline", nabidky: "Proposals", terminy: "Deadlines", kalendar: "Calendar", seo: "SEO", radar: "Radar", outreach: "Outreach", "automation-leads": "Leads", "automation-sends": "Sends", "automation-accounts": "Accounts", "automation-replies": "Replies", automation: "Automation", provoz: "Provoz", board: "Board", report: "Report", github: "GitHub", zapis: "Quick capture", hromadka: "Inbox", hledani: "Search", knihovna: "Library" };
+const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova", "ukony", "dokumenty", "kasa", "vyhled", "cashflow", "klienti", "sliby", "pipeline", "nabidky", "terminy", "kalendar", "seo", "radar", "outreach", "automation-leads", "automation-sends", "automation-accounts", "automation-replies", "automation", "provoz", "board", "report", "github", "nastaveni", "data", "pripojeni", "soukromi", "prihlaseni", "uvod", "zapis", "hromadka", "hledani", "knihovna"]);
+const TITLES = { prehled: "Today", ridic: "Weekly review", zakazky: "Jobs", zakazka: "Job detail", nova: "New job", ukony: "Actions", dokumenty: "Documents", kasa: "Cash", vyhled: "Runway", cashflow: "Cashflow", klienti: "Clients", sliby: "Promises", pipeline: "Pipeline", nabidky: "Proposals", terminy: "Deadlines", kalendar: "Calendar", seo: "SEO", radar: "Radar", outreach: "Outreach", "automation-leads": "Leads", "automation-sends": "Sends", "automation-accounts": "Accounts", "automation-replies": "Replies", automation: "Automation", provoz: "Provoz", board: "Board", report: "Report", github: "GitHub", nastaveni: "Settings", data: "Data and backup", pripojeni: "Connection", soukromi: "Privacy policy", prihlaseni: "Sign in", uvod: "First run", zapis: "Quick capture", hromadka: "Inbox", hledani: "Search", knihovna: "Library" };
 const WORKSPACES = {
   prehled: TodayWorkspace,
   ridic: DriverWorkspace,
@@ -122,6 +126,12 @@ const WORKSPACES = {
   board: BoardWorkspace,
   report: ReportWorkspace,
   github: GithubWorkspace,
+  nastaveni: NastaveniWorkspace,
+  data: DataWorkspace,
+  pripojeni: PripojeniWorkspace,
+  soukromi: SoukromiWorkspace,
+  prihlaseni: PrihlaseniWorkspace,
+  uvod: UvodWorkspace,
   zapis: CaptureWorkspace,
   hromadka: CaptureWorkspace,
   hledani: CaptureWorkspace,
