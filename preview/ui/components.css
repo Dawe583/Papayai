@@ -1,0 +1,320 @@
+/* Komponentová knihovna — Apple HIG design system pro Papayai.
+   Všechny komponenty používají standardní materiály (--mat-*) z
+   preview/design-system.css, nikoli sklo v obsahové vrstvě.
+   Dotykové cíle mají alespoň 44 body. Barva sama nikdy nenese
+   význam — vedle ní vždy stojí textový popisek nebo tvar.
+   Komentáře v češtině s diakritikou; zakázané glyphy (U+2010-U+2015,
+   U+2212) nejsou použity, pouze ASCII pomlčka. */
+
+/* ============================================================
+   TLAČÍTKA
+   ============================================================ */
+
+.app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--neu-radius-s);
+  background: var(--mat-fill-1);
+  color: var(--neu-ink);
+  font-size: var(--lg-font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.app-btn:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+}
+
+.app-btn--primary {
+  background: var(--mat-thick);
+  color: var(--neu-akcent-tuz);
+}
+
+.app-btn--primary.app-btn--accent {
+  background: var(--neu-focus);
+  color: var(--neu-akcent-tuz);
+}
+
+.app-btn--success {
+  background: var(--lg-success-fill);
+  color: var(--lg-success);
+}
+
+.app-btn--warning {
+  background: var(--lg-warning-fill);
+  color: var(--lg-warning);
+}
+
+.app-btn--error {
+  background: var(--lg-error-fill);
+  color: var(--lg-error);
+}
+
+.app-btn--outline {
+  background: transparent;
+  border: 1px solid var(--mat-separator);
+  color: var(--neu-ink);
+}
+
+.app-btn--ghost {
+  background: transparent;
+  border: none;
+  color: var(--neu-ink-2);
+}
+
+.app-btn--ghost:focus-visible {
+  outline-color: var(--neu-focus);
+}
+
+.app-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   ČIPSY (stavové štítky)
+   ============================================================ */
+
+.app-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: var(--neu-radius-plny);
+  background: var(--mat-fill-2);
+  color: var(--neu-ink-2);
+  border: 1px solid var(--mat-separator);
+  font-size: var(--lg-font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.app-chip--success {
+  background: var(--lg-success-fill);
+  color: var(--lg-success);
+  border-color: var(--lg-success);
+}
+
+.app-chip--warning {
+  background: var(--lg-warning-fill);
+  color: var(--lg-warning);
+  border-color: var(--lg-warning);
+}
+
+.app-chip--error {
+  background: var(--lg-error-fill);
+  color: var(--lg-error);
+  border-color: var(--lg-error);
+}
+
+/* ============================================================
+   SEZNAMY A KARTY (obsahová vrstva — standardní materiály)
+   ============================================================ */
+
+.app-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.app-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--mat-separator);
+  min-width: 0;
+  overflow-x: hidden;
+  cursor: pointer;
+}
+
+.app-list-item:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+}
+
+.app-list-item:last-child {
+  border-bottom: none;
+}
+
+.app-list-item--card {
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-regular);
+  margin-bottom: 8px;
+  border-bottom: none;
+}
+
+.app-card {
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-regular);
+  padding: 16px 20px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.app-card--raised {
+  box-shadow: var(--lg-shadow-sm);
+}
+
+/* ============================================================
+   VSTUPY
+   ============================================================ */
+
+.app-input {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-thin);
+  color: var(--neu-ink);
+  font-size: var(--lg-font-size-md);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.app-input:focus {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+  border-color: var(--neu-focus);
+}
+
+.app-select {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-thin);
+  color: var(--neu-ink);
+  font-size: var(--lg-font-size-md);
+  width: 100%;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.app-select:focus {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+  border-color: var(--neu-focus);
+}
+
+.app-textarea {
+  min-height: 88px;
+  padding: 12px 14px;
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-thin);
+  color: var(--neu-ink);
+  font-size: var(--lg-font-size-md);
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.app-textarea:focus {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+  border-color: var(--neu-focus);
+}
+
+.app-label {
+  display: block;
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+/* ============================================================
+   DIALOGY A PLACHTY
+   ============================================================ */
+
+.app-sheet {
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-l);
+  background: var(--mat-thick);
+  padding: 24px 32px;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.app-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* ============================================================
+   TYPOGRAFIE
+   ============================================================ */
+
+.app-eyebrow {
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.app-title {
+  color: var(--neu-ink);
+  font-size: var(--lg-font-size-xl);
+  font-weight: 600;
+  line-height: var(--lg-line-tight);
+  margin: 0 0 8px 0;
+}
+
+.app-intro {
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
+  margin: 0 0 16px 0;
+}
+
+/* ============================================================
+   MEDIA QUERIES
+   ============================================================ */
+
+@media (max-width: 599.98px) {
+  .app-list-item { padding: 10px 14px; }
+  .app-card { padding: 14px 16px; }
+  .app-sheet { padding: 20px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-list-item, .app-card, .app-btn, .app-chip {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media ((prefers-reduced-transparency: reduce), (prefers-contrast: more)) {
+  .app-card, .app-list-item, .app-sheet {
+    background: var(--mat-thick) !important;
+    border: 1px solid var(--mat-separator) !important;
+    box-shadow: none !important;
+  }
+  .app-btn { background: var(--mat-fill-3) !important; }
+  .app-chip { border: 1px solid var(--mat-separator) !important; }
+}

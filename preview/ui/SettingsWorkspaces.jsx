@@ -5,6 +5,7 @@ import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
 import { subscribeDataChanged } from "./data-events.js";
 import "./settings.css";
+import "./components.css";
 
 function data() {
   const D = window.Etalon?.data;
@@ -57,18 +58,18 @@ export function NastaveniWorkspace() {
         </div>
       </header>
 
-      <section className="set-karta">
+      <section className="set-karta app-card">
         <VuiTypography variant="h6" color="white" fontWeight="bold">Appearance</VuiTypography>
         <div className="set-pole">
-          <label className="set-popisek">Language</label>
-          <Select value={jazyk} onChange={(e) => setJazyk(e.target.value)} fullWidth margin="dense" sx={{ minHeight: 44 }}>
+          <label className="set-popisek app-label">Language</label>
+          <Select value={jazyk} onChange={(e) => setJazyk(e.target.value)} fullWidth margin="dense" sx={{ minHeight: 44, className: "app-select" }}>
             <MenuItem value="en">English</MenuItem>
             <MenuItem value="cs">Čeština</MenuItem>
           </Select>
         </div>
         <div className="set-pole">
-          <label className="set-popisek">Skin</label>
-          <Select value={koze} onChange={(e) => setKoze(e.target.value)} fullWidth margin="dense" sx={{ minHeight: 44 }}>
+          <label className="set-popisek app-label">Skin</label>
+          <Select value={koze} onChange={(e) => setKoze(e.target.value)} fullWidth margin="dense" sx={{ minHeight: 44, className: "app-select" }}>
             <MenuItem value="den">Day</MenuItem>
             <MenuItem value="noc">Night</MenuItem>
           </Select>
@@ -108,7 +109,7 @@ export function DataWorkspace() {
         </div>
       </header>
 
-      <section className="set-karta">
+      <section className="set-karta app-card">
         <VuiTypography variant="h6" color="white" fontWeight="bold">What is stored</VuiTypography>
         <div className="set-metrika">
           <div className="set-metrika-item"><span>Clients</span><strong>{klienti}</strong></div>
@@ -117,7 +118,7 @@ export function DataWorkspace() {
         </div>
       </section>
 
-      <section className="set-karta">
+      <section className="set-karta app-card">
         <VuiTypography variant="h6" color="white" fontWeight="bold">Backup</VuiTypography>
         <p className="set-text">A backup is written to window memory when you import it; it is never read, migrated or deleted at startup. Export goes through your own Supabase connection.</p>
         <div className="set-akce">
@@ -167,11 +168,11 @@ export function PripojeniWorkspace() {
         </div>
       </header>
 
-      <section className="set-karta">
+      <section className="set-karta app-card">
         <VuiTypography variant="h6" color="white" fontWeight="bold">Supabase connection</VuiTypography>
         <div className="set-pole">
-          <label className="set-popisek">Project URL</label>
-          <input className="set-input" placeholder="https://xxx.supabase.co" value={adresa} onChange={(e) => setAdresa(e.target.value)} />
+          <label className="set-popisek app-label">Project URL</label>
+          <input className="set-input app-input" placeholder="https://xxx.supabase.co" value={adresa} onChange={(e) => setAdresa(e.target.value)} />
         </div>
         <p className="set-text">{aktivni > 0 ? `${aktivni} active connection(s).` : "No connection yet. Your data stays on this device until you connect."}</p>
         <div className="set-akce">
@@ -204,7 +205,7 @@ export function SoukromiWorkspace() {
         </div>
       </header>
 
-      <section className="set-karta">
+      <section className="set-karta app-card">
         <VuiTypography variant="h6" color="white" fontWeight="bold">Your data</VuiTypography>
         <p className="set-text">Operational data lives only in Supabase under your own account. Real Supabase Auth is used — there is no demo identity and no bypass of authentication. Offline there is just the app shell.</p>
         <VuiTypography variant="h6" color="white" fontWeight="bold" style={{ marginTop: 16 }}>What is kept on this device</VuiTypography>
@@ -241,15 +242,15 @@ export function PrihlaseniWorkspace() {
         </div>
       </header>
 
-      <section className="set-karta">
+      <section className="set-karta app-card">
         <VuiTypography variant="h6" color="white" fontWeight="bold">Sign in to your account</VuiTypography>
         <div className="set-pole">
-          <label className="set-popisek">Email</label>
-          <input className="set-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <label className="set-popisek app-label">Email</label>
+          <input className="set-input app-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div className="set-pole">
-          <label className="set-popisek">Password</label>
-          <input className="set-input" type="password" placeholder="••••••••" value={heslo} onChange={(e) => setHeslo(e.target.value)} />
+          <label className="set-popisek app-label">Password</label>
+          <input className="set-input app-input" type="password" placeholder="••••••••" value={heslo} onChange={(e) => setHeslo(e.target.value)} />
         </div>
         <p className="set-text">{signedIn() ? "You are signed in." : "Not signed in. Your data stays on this device until you sign in."}</p>
         <div className="set-akce">
@@ -290,7 +291,7 @@ export function UvodWorkspace() {
         </div>
       </header>
 
-      <section className="set-karta">
+      <section className="set-karta app-card">
         <VuiTypography variant="h6" color="white" fontWeight="bold">What Papayai is</VuiTypography>
         <p className="set-text">A personal work tool for one freelancer — not a product for sale, not a team, not accounting. Your data lives in Supabase under your own account.</p>
         <VuiTypography variant="h6" color="white" fontWeight="bold" style={{ marginTop: 16 }}>What you find here</VuiTypography>

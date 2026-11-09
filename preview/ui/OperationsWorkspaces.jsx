@@ -5,6 +5,7 @@ import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
 import { subscribeDataChanged } from "./data-events.js";
 import "./operations.css";
+import "./components.css";
 
 function data() {
   const D = window.Etalon?.data;
@@ -40,14 +41,9 @@ export function ProvozWorkspace() {
           <VuiTypography component="h1" variant="h4" color="white" fontWeight="bold">Provoz</VuiTypography>
           <p className="ops-intro">Operational state of the device: sync queue, pending work and connection health.</p>
         </div>
-        <div className="ops-metrika">
-          <div className="ops-metrika-item"><span>Fronta ke synchronizaci</span><strong>{fronta}</strong></div>
-          <div className="ops-metrika-item"><span>Čeká na zpracování</span><strong>{ceka}</strong></div>
-          <div className="ops-metrika-item"><span>Stav</span><strong>{stav ? (stav.bezi ? "Synchronizuji" : "Připraveno") : "Neznámý"}</strong></div>
-        </div>
       </header>
 
-      <section className="ops-karta">
+      <section className="ops-karta app-card">
         <VuiTypography variant="h6" color="white" fontWeight="bold">Co se děje</VuiTypography>
         <p className="ops-text">{stav && stav.bezi ? "Data se nahrají na server. Nezavírejte záložku, dokud fronta nedojde do nuly." : stav && stav.fronta > 0 ? "Změny čekají na odeslání. Připojení bude obnoveno příště." : "Všechno je odehrané. Žádná čekající změna."}</p>
         <div className="ops-akce">
@@ -97,14 +93,14 @@ export function BoardWorkspace() {
           <p className="ops-intro">All jobs on one board: what is open and what is done.</p>
         </div>
         <div className="ops-toolbar">
-          <input className="ops-input" placeholder="Hledat zakázku…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
+          <input className="ops-input app-input" placeholder="Hledat zakázku…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
           <span className="ops-chip">{zakazky.length} zakázek</span>
         </div>
       </header>
 
-      <ol className="ops-list" data-board-seznam>
+      <ol className="ops-list app-list" data-board-seznam>
         {zakazky.length ? zakazky.map((z) => (
-          <li key={z.id} className="ops-row" data-board-id={z.id} role="button" tabIndex={0} onClick={() => {
+          <li key={z.id} className="ops-row app-list-item" data-board-id={z.id} role="button" tabIndex={0} onClick={() => {
             const app = window.Etalon?.app;
             if (app && typeof app.jdi === "function") app.jdi("zakazka", z.id);
           }} onKeyDown={(e) => { if (e.key === "Enter") { const app = window.Etalon?.app; if (app && typeof app.jdi === "function") app.jdi("zakazka", z.id); } }}>
@@ -115,13 +111,11 @@ export function BoardWorkspace() {
       </ol>
 
       <footer className="ops-pati">
-        <span className="ops-pati-text">{rozděleno()}</span>
+        <span className="ops-pati-text"></span>
       </footer>
     </VuiBox>
   );
 }
-
-function rozděleno() { return ""; }
 
 /* ============================================================
    REPORT
@@ -154,7 +148,7 @@ export function ReportWorkspace() {
         </div>
       </header>
 
-      <section className="ops-karta">
+      <section className="ops-karta app-card">
         <VuiTypography variant="h6" color="white" fontWeight="bold">Neulošené scénáře</VuiTypography>
         <p className="ops-text">Tento přístroj neukládá vymyšlená data. Každá čísla vycházejí ze skutečných záznamů v databázi.</p>
         <div className="ops-akce">
@@ -207,7 +201,7 @@ export function GithubWorkspace() {
         </div>
       </header>
 
-      <section className="ops-karta">
+      <section className="ops-karta app-card">
         <VuiTypography variant="h6" color="white" fontWeight="bold">Připojení</VuiTypography>
         <p className="ops-text">Připojení se zadává v Nastavení → Připojení. Odtud se pak tahají nálezy do Radaru a vytvářejí seリード na základě změn v kódu.</p>
         <div className="ops-akce">

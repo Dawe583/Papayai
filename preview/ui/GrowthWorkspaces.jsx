@@ -5,6 +5,7 @@ import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
 import { subscribeDataChanged } from "./data-events.js";
 import "./growth.css";
+import "./components.css";
 
 const DEN = 86400000;
 
@@ -59,7 +60,6 @@ export function SeoWorkspace() {
   const us = data().seoKarta ? (data().seoKarta.prehled ? data().seoKarta.prehled() : {}) : {};
 
   const pridejSlovo = () => {
-    const api = data().seoKarta && data().seoKarta.slozit ? null : null;
     if (!novySlovo.trim()) return;
     data().zmen((d) => {
       const id = "seo" + Math.random().toString(36).slice(2, 10);
@@ -80,7 +80,7 @@ export function SeoWorkspace() {
           <p className="growth-intro">Keywords, pages and the follow-up queue for search visibility.</p>
         </div>
         <div className="growth-toolbar">
-          <input className="growth-input" placeholder="Filter keywords…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
+          <input className="growth-input app-input" placeholder="Filter keywords…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
           <Button variant="outlined" color="info" size="medium" onClick={() => setDialogOpen(true)} sx={{ minHeight: 44, ml: "auto" }}>
             Add keyword
           </Button>
@@ -88,32 +88,32 @@ export function SeoWorkspace() {
       </header>
 
       <div className="growth-grid">
-        <section className="growth-card">
+        <section className="growth-card app-card">
           <VuiTypography variant="h6" color="white" fontWeight="bold">Keywords</VuiTypography>
-          <ol className="growth-list">
+          <ol className="growth-list app-list">
             {slova.length ? slova.map((s) => (
-              <div key={s.id} className="growth-row">
+              <li key={s.id} className="growth-row app-list-item">
                 <span className="growth-nazev">{s.slovo}</span>
                 <span className="growth-cena">{cislo(s.pozice)}</span>
                 <span className="growth-cena">{s.cil}</span>
                 <span className="growth-cena">{s.zamer}</span>
-              </div>
+              </li>
             )) : <div className="growth-empty">No keywords yet. Add one to start tracking.</div>}
           </ol>
         </section>
-        <section className="growth-card">
+        <section className="growth-card app-card">
           <VuiTypography variant="h6" color="white" fontWeight="bold">Pages</VuiTypography>
-          <ol className="growth-list">
+          <ol className="growth-list app-list">
             {stranky.length ? stranky.map((s) => (
-              <div key={s.id || s.url} className="growth-row">
+              <li key={s.id || s.url} className="growth-row app-list-item">
                 <span className="growth-nazev">{s.url}</span>
                 <span className="growth-cena">{datumKratce(s.poznamka)}</span>
-              </div>
+              </li>
             )) : <div className="growth-empty">No pages tracked yet.</div>}
           </ol>
         </section>
         {us && Object.keys(us).length && (
-          <section className="growth-card">
+          <section className="growth-card app-card">
             <VuiTypography variant="h6" color="white" fontWeight="bold">Overview</VuiTypography>
             <div className="growth-metrika">
               {Object.entries(us).map(([k, v]) => (
@@ -164,14 +164,14 @@ export function RadarWorkspace() {
           <p className="growth-intro">Findings that need a decision: open, accepted or rejected.</p>
         </div>
         <div className="growth-toolbar">
-          <input className="growth-input" placeholder="Filter findings…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
+          <input className="growth-input app-input" placeholder="Filter findings…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
           <span className="growth-chip">{nalezy.length} findings</span>
         </div>
       </header>
 
-      <ol className="growth-list" data-radar-seznam>
+      <ol className="growth-list app-list" data-radar-seznam>
         {nalezy.length ? nalezy.map((n) => (
-          <li key={n.id} className="growth-row" data-radar-id={n.id} role="button" tabIndex={0} onClick={() => data().rekni && data().rekni(`Finding ${n.id} opened`)} onKeyDown={(e) => { if (e.key === "Enter") data().rekni && data().rekni(`Finding ${n.id} opened`); }}>
+          <li key={n.id} className="growth-row app-list-item" data-radar-id={n.id} role="button" tabIndex={0} onClick={() => data().rekni && data().rekni(`Finding ${n.id} opened`)} onKeyDown={(e) => { if (e.key === "Enter") data().rekni && data().rekni(`Finding ${n.id} opened`); }}>
             <span className="growth-nazev">{n.nazev || n.text || n.id || "Finding"}</span>
             <span className="growth-chip">{n.stav || "open"}</span>
           </li>
@@ -213,14 +213,14 @@ export function OutreachWorkspace() {
           <p className="growth-intro">Open findings waiting for contact: accept, schedule or decline.</p>
         </div>
         <div className="growth-toolbar">
-          <input className="growth-input" placeholder="Filter leads…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
+          <input className="growth-input app-input" placeholder="Filter leads…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
           <span className="growth-chip">{filtrovani.length} open</span>
         </div>
       </header>
 
-      <ol className="growth-list" data-outreach-seznam>
+      <ol className="growth-list app-list" data-outreach-seznam>
         {filtrovani.length ? filtrovani.map((n) => (
-          <li key={n.id} className="growth-row" data-outreach-id={n.id} role="button" tabIndex={0} onClick={() => prijmi(n.id)} onKeyDown={(e) => { if (e.key === "Enter") prijmi(n.id); }}>
+          <li key={n.id} className="growth-row app-list-item" data-outreach-id={n.id} role="button" tabIndex={0} onClick={() => prijmi(n.id)} onKeyDown={(e) => { if (e.key === "Enter") prijmi(n.id); }}>
             <span className="growth-nazev">{n.nazev || n.text || n.id || "Lead"}</span>
             <Button variant="outlined" color="info" size="small" onClick={(e) => { e.stopPropagation(); prijmi(n.id); }} sx={{ minHeight: 36 }}>Accept</Button>
           </li>
@@ -252,14 +252,14 @@ export function AutomationLeadsWorkspace() {
           <p className="growth-intro">Candidates collected by automation. Review and convert them into work.</p>
         </div>
         <div className="growth-toolbar">
-          <input className="growth-input" placeholder="Filter leads…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
+          <input className="growth-input app-input" placeholder="Filter leads…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
           <span className="growth-chip">{leads.length} leads</span>
         </div>
       </header>
 
-      <ol className="growth-list" data-automation-leads-seznam>
+      <ol className="growth-list app-list" data-automation-leads-seznam>
         {leads.length ? leads.map((l) => (
-          <li key={l.id} className="growth-row" data-automation-lead-id={l.id} role="button" tabIndex={0} onClick={() => data().rekni && data().rekni(`Lead ${l.id} opened`)} onKeyDown={(e) => { if (e.key === "Enter") data().rekni && data().rekni(`Lead ${l.id} opened`); }}>
+          <li key={l.id} className="growth-row app-list-item" data-automation-lead-id={l.id} role="button" tabIndex={0} onClick={() => data().rekni && data().rekni(`Lead ${l.id} opened`)} onKeyDown={(e) => { if (e.key === "Enter") data().rekni && data().rekni(`Lead ${l.id} opened`); }}>
             <span className="growth-nazev">{l.name || l.email || l.id || "Lead"}</span>
             <span className="growth-chip">{l.status || "new"}</span>
           </li>
@@ -291,14 +291,14 @@ export function AutomationSendsWorkspace() {
           <p className="growth-intro">Outbound messages sent by automation and their state.</p>
         </div>
         <div className="growth-toolbar">
-          <input className="growth-input" placeholder="Filter sends…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
+          <input className="growth-input app-input" placeholder="Filter sends…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
           <span className="growth-chip">{sends.length} sends</span>
         </div>
       </header>
 
-      <ol className="growth-list" data-automation-sends-seznam>
+      <ol className="growth-list app-list" data-automation-sends-seznam>
         {sends.length ? sends.map((s) => (
-          <li key={s.id} className="growth-row" data-automation-send-id={s.id} role="button" tabIndex={0} onClick={() => data().rekni && data().rekni(`Send ${s.id} opened`)} onKeyDown={(e) => { if (e.key === "Enter") data().rekni && data().rekni(`Send ${s.id} opened`); }}>
+          <li key={s.id} className="growth-row app-list-item" data-automation-send-id={s.id} role="button" tabIndex={0} onClick={() => data().rekni && data().rekni(`Send ${s.id} opened`)} onKeyDown={(e) => { if (e.key === "Enter") data().rekni && data().rekni(`Send ${s.id} opened`); }}>
             <span className="growth-nazev">{s.subject || s.to || s.id || "Send"}</span>
             <span className="growth-chip">{s.status || "sent"}</span>
           </li>
@@ -330,14 +330,14 @@ export function AutomationAccountsWorkspace() {
           <p className="growth-intro">Connected automation accounts and their sync state.</p>
         </div>
         <div className="growth-toolbar">
-          <input className="growth-input" placeholder="Filter accounts…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
+          <input className="growth-input app-input" placeholder="Filter accounts…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
           <span className="growth-chip">{accounts.length} accounts</span>
         </div>
       </header>
 
-      <ol className="growth-list" data-automation-accounts-seznam>
+      <ol className="growth-list app-list" data-automation-accounts-seznam>
         {accounts.length ? accounts.map((a) => (
-          <li key={a.id} className="growth-row" data-automation-account-id={a.id} role="button" tabIndex={0} onClick={() => data().rekni && data().rekni(`Account ${a.id} opened`)} onKeyDown={(e) => { if (e.key === "Enter") data().rekni && data().rekni(`Account ${a.id} opened`); }}>
+          <li key={a.id} className="growth-row app-list-item" data-automation-account-id={a.id} role="button" tabIndex={0} onClick={() => data().rekni && data().rekni(`Account ${a.id} opened`)} onKeyDown={(e) => { if (e.key === "Enter") data().rekni && data().rekni(`Account ${a.id} opened`); }}>
             <span className="growth-nazev">{a.name || a.email || a.id || "Account"}</span>
             <span className="growth-chip">{a.status || "connected"}</span>
           </li>
@@ -369,14 +369,14 @@ export function AutomationRepliesWorkspace() {
           <p className="growth-intro">Incoming replies from automation outreach, waiting for your answer.</p>
         </div>
         <div className="growth-toolbar">
-          <input className="growth-input" placeholder="Filter replies…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
+          <input className="growth-input app-input" placeholder="Filter replies…" value={filtr} onChange={(e) => setFiltr(e.target.value)} />
           <span className="growth-chip">{replies.length} replies</span>
         </div>
       </header>
 
-      <ol className="growth-list" data-automation-replies-seznam>
+      <ol className="growth-list app-list" data-automation-replies-seznam>
         {replies.length ? replies.map((r) => (
-          <li key={r.id} className="growth-row" data-automation-reply-id={r.id} role="button" tabIndex={0} onClick={() => data().rekni && data().rekni(`Reply ${r.id} opened`)} onKeyDown={(e) => { if (e.key === "Enter") data().rekni && data().rekni(`Reply ${r.id} opened`); }}>
+          <li key={r.id} className="growth-row app-list-item" data-automation-reply-id={r.id} role="button" tabIndex={0} onClick={() => data().rekni && data().rekni(`Reply ${r.id} opened`)} onKeyDown={(e) => { if (e.key === "Enter") data().rekni && data().rekni(`Reply ${r.id} opened`); }}>
             <span className="growth-nazev">{r.from || r.subject || r.id || "Reply"}</span>
             <span className="growth-chip">{r.status || "unread"}</span>
           </li>

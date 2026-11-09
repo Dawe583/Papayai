@@ -1,14 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle,
-  IconButton, ListItemButton, ListItemText, MenuItem, TextField } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import ScheduleIcon from "@mui/icons-material/Schedule";
-import PersonIcon from "@mui/icons-material/Person";
+  MenuItem, Select, TextField } from "@mui/material";
 import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
 import { subscribeDataChanged } from "./data-events.js";
 import "./promises.css";
+import "./components.css";
 
 const DUE_TODAY = 0, DUE_TOMORROW = 1, DUE_IN_3_DAYS = 3, DUE_IN_WEEK = 7;
 const DONE_LIMIT = 4;
@@ -178,24 +175,24 @@ export default function PromisesWorkspace() {
     const pod = prace + (majitel ? `, ${majitel.replace(/<[^>]*>/g, "")}` : "");
     const { barva, text } = sloupecCip(s);
     return (
-      <li className="promises-row q-svih" key={s.id} data-promise-id={s.id} data-promise-splneno={s.splneno}>
+      <li className="promises-row q-svih app-list-item app-list-item--card" key={s.id} data-promise-id={s.id} data-promise-splneno={s.splneno}>
         <span className="promises-actions q-svih-akce">
-          <button type="button" className={`akce-button uspech ${s.splneno ? "hotovo" : ""}`} data-akce="splnit" data-id={s.id} onClick={() => splnit(s.id)} aria-label={s.splneno ? "Back to pending" : "Mark it done"}>
+          <button type="button" className={`akce-button app-btn app-btn--success ${s.splneno ? "hotovo" : ""}`} data-akce="splnit" data-id={s.id} onClick={() => splnit(s.id)} aria-label={s.splneno ? "Back to pending" : "Mark it done"}>
             {s.splneno ? "Undo" : "Done"}
           </button>
-          <button type="button" className="akce-button klidna" data-akce="prirad" data-id={s.id} onClick={(e) => { e.stopPropagation(); priradMajitele(s.id, ""); }} title="Unassign">
+          <button type="button" className="akce-button app-btn app-btn--ghost" data-akce="prirad" data-id={s.id} onClick={(e) => { e.stopPropagation(); priradMajitele(s.id, ""); }} title="Unassign">
             Assign
           </button>
         </span>
         <div className="promises-body q-polozka klik slib q-svih-obsah" data-akce="splnit" data-id={s.id} onClick={() => splnit(s.id)}>
-          <button type="button" className="q-zatrzitko" role="checkbox" aria-checked={s.splneno} aria-label={s.text || "Promise"} data-akce="splnit" data-id={s.id} onClick={(e) => { e.stopPropagation(); splnit(s.id); }}>
+          <button type="button" className="q-zatrzitko app-btn app-btn--outline" role="checkbox" aria-checked={s.splneno} aria-label={s.text || "Promise"} data-akce="splnit" data-id={s.id} onClick={(e) => { e.stopPropagation(); splnit(s.id); }}>
             <i className="znak" />
           </button>
           <span className="telo">
             <span className="co">{s.text || "Promise"}</span>
             {pod && <span className="komu">{pod}</span>}
           </span>
-          <span className="akce"><span className={`q-chip mala ${barva}`}>{text}</span></span>
+          <span className="akce"><span className={`q-chip app-chip ${barva}`}>{text}</span></span>
         </div>
       </li>
     );

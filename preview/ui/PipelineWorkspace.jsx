@@ -4,6 +4,7 @@ import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
 import { subscribeDataChanged } from "./data-events.js";
 import "./pipeline.css";
+import "./components.css";
 
 const FAZE_MAX = 5; // fáze 0 az 5, od zaplacení dál už do pipeline nepatří
 
@@ -95,7 +96,7 @@ export default function PipelineWorkspace() {
     const z = r.zakazka;
     const komu = z.klient ? clientName(z.klient) : "";
     return (
-      <div className="pipeline-card crm-karta" key={z.id} data-crm-id={z.id} data-crm-faze={z.faze} role="button" tabIndex={0} onClick={() => otevritDetail(z.id)} onKeyDown={(e) => { if (e.key === "Enter") otevritDetail(z.id); }}>
+      <div className="pipeline-card app-card" key={z.id} data-crm-id={z.id} data-crm-faze={z.faze} role="button" tabIndex={0} onClick={() => otevritDetail(z.id)} onKeyDown={(e) => { if (e.key === "Enter") otevritDetail(z.id); }}>
         <div className="pipeline-card-telo">
           <VuiTypography variant="body2" color="white" fontWeight="bold" sx={{ minHeight: 0 }}>{z.nazev || "Job"}</VuiTypography>
           {komu && <VuiTypography variant="caption" color="textSecondary">{komu}</VuiTypography>}
@@ -162,19 +163,19 @@ export default function PipelineWorkspace() {
 
       <div className="pipeline-ovladani">
         <div className="pipeline-prepinac" role="group" aria-label="Work scope">
-          <button type="button" className={`pipeline-tlacitko ${scope === "all" ? "on" : ""}`} data-crm-scope="all" onClick={() => setScope("all")} aria-pressed={scope === "all"} min-height={44}>All</button>
-          <button type="button" className={`pipeline-tlacitko ${scope === "sales" ? "on" : ""}`} data-crm-scope="sales" onClick={() => setScope("sales")} aria-pressed={scope === "sales"}>Sales</button>
-          <button type="button" className={`pipeline-tlacitko ${scope === "delivery" ? "on" : ""}`} data-crm-scope="delivery" onClick={() => setScope("delivery")} aria-pressed={scope === "delivery"}>Delivery</button>
+          <button type="button" className={`pipeline-tlacitko app-btn app-btn--outline ${scope === "all" ? "on" : ""}`} data-crm-scope="all" onClick={() => setScope("all")} aria-pressed={scope === "all"} min-height={44}>All</button>
+          <button type="button" className={`pipeline-tlacitko app-btn app-btn--outline ${scope === "sales" ? "on" : ""}`} data-crm-scope="sales" onClick={() => setScope("sales")} aria-pressed={scope === "sales"}>Sales</button>
+          <button type="button" className={`pipeline-tlacitko app-btn app-btn--outline ${scope === "delivery" ? "on" : ""}`} data-crm-scope="delivery" onClick={() => setScope("delivery")} aria-pressed={scope === "delivery"}>Delivery</button>
         </div>
         <div className="pipeline-prepinac" role="group" aria-label="Work layout">
-          <button type="button" className={`pipeline-tlacitko ${layout === "board" ? "on" : ""}`} data-crm-layout="board" onClick={() => setLayout("board")} aria-pressed={layout === "board"} min-height={44}>Board</button>
-          <button type="button" className={`pipeline-tlacitko ${layout === "list" ? "on" : ""}`} data-crm-layout="list" onClick={() => setLayout("list")} aria-pressed={layout === "list"} min-height={44}>List</button>
+          <button type="button" className={`pipeline-tlacitko app-btn app-btn--outline ${layout === "board" ? "on" : ""}`} data-crm-layout="board" onClick={() => setLayout("board")} aria-pressed={layout === "board"} min-height={44}>Board</button>
+          <button type="button" className={`pipeline-tlacitko app-btn app-btn--outline ${layout === "list" ? "on" : ""}`} data-crm-layout="list" onClick={() => setLayout("list")} aria-pressed={layout === "list"} min-height={44}>List</button>
         </div>
       </div>
 
       <div className="pipeline-stage-nav" role="group" aria-label="Stages">
         {aktivni.map((s) => (
-          <button key={s.faze} type="button" className="pipeline-stage-btn" data-crm-stage-filter={String(s.faze)} aria-pressed="false" min-height={44}>
+          <button key={s.faze} type="button" className="pipeline-stage-btn app-btn app-btn--outline" data-crm-stage-filter={String(s.faze)} aria-pressed="false" min-height={44}>
             {s.jmeno} <span className="pipeline-stage-pocet">{s.radky.length}</span>
           </button>
         ))}

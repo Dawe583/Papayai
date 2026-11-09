@@ -1,10 +1,11 @@
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle,
   MenuItem, Select, TextField } from "@mui/material";
 import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
 import { subscribeDataChanged } from "./data-events.js";
 import "./deadlines.css";
+import "./components.css";
 
 const PREDELY = [
   { doDnu: 0, nadpis: "In force" },
@@ -196,17 +197,17 @@ export default function DeadlinesWorkspace() {
         <div className="deadlines-tm-radek" key={u.id}>
           <span className="deadlines-tm-znacka"><span className={`deadlines-tm-tecka t-${u.druh}`} role="img" aria-label={znacka} /></span>
           {telo}{bok}
-          <button className="deadlines-tm-ukon" type="button" data-go="provoz" data-id={u.id} onClick={() => {
+          <button className="deadlines-tm-ukon app-btn app-btn--outline" type="button" data-go="provoz" data-id={u.id} onClick={() => {
             const app = window.Etalon?.app;
             if (app && typeof app.jdi === "function") app.jdi("provoz", u.id);
           }}>Open</button>
-          <button className="deadlines-tm-ukon" type="button" data-akce="splnUkol" data-id={u.id} onClick={(e) => { e.stopPropagation(); splnUkol(u.id); }}>Done</button>
+          <button className="deadlines-tm-ukon app-btn app-btn--success" type="button" data-akce="splnUkol" data-id={u.id} onClick={(e) => { e.stopPropagation(); splnUkol(u.id); }}>Done</button>
         </div>
       );
     }
     const kam = u.druh === "smlouva" ? "provoz" : (u.kam || "zakazky");
     return (
-      <button type="button" className="deadlines-tm-radek" key={u.id} data-go={kam} data-id={u.id} onClick={() => {
+      <button type="button" className="deadlines-tm-radek app-btn app-btn--ghost" key={u.id} data-go={kam} data-id={u.id} onClick={() => {
         const app = window.Etalon?.app;
         if (app && typeof app.jdi === "function") app.jdi(kam, u.id);
       }}>
@@ -241,10 +242,10 @@ export default function DeadlinesWorkspace() {
           const nadpis = predel(x);
           const prvniSkupina = vse.findIndex((y) => predel(y) === nadpis);
           return (
-            <Fragment key={x.kdy}>
+            <React.Fragment key={x.kdy}>
               {prvniSkupina === vse.indexOf(x) && <div className="deadlines-skupina">{nadpis}</div>}
               {radekPovinnosti(x)}
-            </Fragment>
+            </React.Fragment>
           );
         })}
       </div>
@@ -265,10 +266,10 @@ export default function DeadlinesWorkspace() {
           {skupinyA.map((par) => {
             const radky = par[0] === "bezData" ? dlBezData() : (kos[par[0]] || []);
             return (
-              <Fragment key={par[0]}>
+              <React.Fragment key={par[0]}>
                 <div className="deadlines-dated-skupina">{par[1]}</div>
                 {radky.map(radekDated)}
-              </Fragment>
+              </React.Fragment>
             );
           })}
           {!skupinyA.length && <div className="deadlines-dated-empty"><b>Nothing here</b><span>Widen the range to see more.</span></div>}

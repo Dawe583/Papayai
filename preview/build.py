@@ -1629,6 +1629,8 @@ def sestav_appku(css: str) -> str:
         + "\n"
         + cti("surface.css")
         + "\n"
+        + cti("components.css")
+        + "\n"
         + cti("neu.css")
         + "\n"
         + cti("liquid-vrstva.css")

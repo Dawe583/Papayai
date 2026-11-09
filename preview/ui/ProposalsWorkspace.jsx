@@ -5,6 +5,7 @@ import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
 import { subscribeDataChanged } from "./data-events.js";
 import "./proposals.css";
+import "./components.css";
 
 const TICHO_POPLACH = 14;
 
@@ -92,11 +93,11 @@ function ceka() {
 }
 
 export default function ProposalsWorkspace() {
-  const [filtr, setFiltr] = useState('');
+  const [filtr, setFiltr] = useState("");
   const [dialogOpen, setDialogOpen] = false && {} || useState(false);
-  const [novyKlient, setNovyKlient] = useState('');
+  const [novyKlient, setNovyKlient] = useState("");
   const [novySablon, setNovySablon] = useState('web');
-  const [novyCena, setNovyCena] = useState('');
+  const [novyCena, setNovyCena] = useState("");
 
   useEffect(() => {
     const stop = subscribeDataChanged(() => {});
@@ -138,18 +139,10 @@ export default function ProposalsWorkspace() {
         { nadpis: 'Rejected', pod: 'I will ask why', stav: 'odmítnutá' },
         { nadpis: 'Sent again', pod: 'silence starts today', stav: 'odeslaná' },
       ];
-      // Simple inline choice rendered below the list instead of a modal,
-      // so the screen stays keyboard friendly. Kept in state via dialog.
-      setDialogOpen(true);
-      // We store the target id in a ref-like way through a temp field on
-      // the component instance is not possible in hooks; instead re-open
-      // a dedicated confirmation below. For now use browser confirm as
-      // the minimal faithful path.
       /* eslint-disable no-alert */
       const volba = window.confirm(`${jmeno}:\n1 Accepted\n2 Rejected\n3 Sent again\n(Cancel keeps it sent)`);
       /* eslint-enable no-alert */
       if (!volba) return;
-      // Map cancel -> nothing; without a real picker default to resend.
       posunStav(n.id, 'odeslaná');
       data().rekni && data().rekni('Clock starts today');
       return;
@@ -194,9 +187,7 @@ export default function ProposalsWorkspace() {
 
   const filtrTlacitko = (hodnota, popisek) => (
     <button type="button" className={`proposals-filtr-btn ${filtr === hodnota ? 'on' : ''}`}
-      data-proposal-filter={hodnota} onClick={() => setFiltr(hodnota)} aria-pressed={filtr === hodnota} min-height={44}>
-      {popisek}
-    </button>
+      data-proposal-filter={hodnota} onClick={() => setFiltr(hodnota)} aria-pressed={filtr === hodnota} min-height={44}>{popisek}</button>
   );
 
   const radekNabidky = (x) => {
@@ -205,9 +196,9 @@ export default function ProposalsWorkspace() {
     const uzavrena = n.stav === 'přijatá' || n.stav === 'odmítnutá';
     const komu = data().jmenoKlienta(n.klient) || 'No client';
     return (
-      <div className="proposals-row q-polozka klik" key={n.id} data-proposal-id={n.id} role="button" tabIndex={0} onClick={() => tukni(n)} onKeyDown={(e) => { if (e.key === "Enter") tukni(n); }}>
+      <div className="proposals-row q-polozka klik app-list-item app-list-item--card" key={n.id} data-proposal-id={n.id} role="button" tabIndex={0} onClick={() => tukni(n)} onKeyDown={(e) => { if (e.key === "Enter") tukni(n); }}>
         <span className="proposals-jmeno">{komu}</span>
-        <span className={`q-chip mala ${st.barva}`}>{st.text}</span>
+        <span className={`q-chip app-chip ${st.barva}`}>{st.text}</span>
         <span className="proposals-cena">{data().cislo(Number(n.cena) || 0)}</span>
       </div>
     );
