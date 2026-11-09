@@ -1,13 +1,13 @@
-/* Calendar workspace. Dark Vision UI surface: page background #030c1d,
-   white text, info blue accents. Month grid keeps 7 columns and never
-   overflows horizontally; day cells are 44-point touch targets.
-   Comments in Czech with diacritics; forbidden glyphs (U+2010-U+2015,
-   U+2212) are not used, only ASCII hyphen. */
+/* Calendar workspace — Apple HIG design system.
+   Mesicni mrizka drzi 7 sloupcu a nikdy neprefikuje stranu. Bunky
+   jsou 44bodu dotykove cilove plochy. Komentare v cestine
+   s diakritikou; zakazane glyphy nejsou pouzity. */
 
 .calendar-workspace {
-  color: #fff;
+  color: var(--neu-ink);
   min-width: 0;
   overflow-x: hidden;
+  background: var(--mat-ultrathin);
 }
 
 .calendar-header {
@@ -15,23 +15,24 @@
   align-items: start;
   justify-content: space-between;
   gap: 24px;
-  padding-top: 24px;
+  padding: 24px 0 0 0;
   min-width: 0;
   overflow-x: hidden;
 }
 
 .calendar-eyebrow {
-  color: rgba(226, 232, 240, 0.75);
-  font-size: 12px;
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   margin: 0 0 4px 0;
+  font-weight: 600;
 }
 
 .calendar-intro {
-  color: rgba(226, 232, 240, 0.7);
-  font-size: 14px;
-  line-height: 1.5;
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
   margin: 8px 0 0 0;
 }
 
@@ -52,11 +53,12 @@
 }
 
 .calendar-den-nazev {
-  color: rgba(226, 232, 240, 0.6);
-  font-size: 11px;
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-xs);
   text-align: center;
   text-transform: uppercase;
   letter-spacing: 0.12em;
+  font-weight: 600;
 }
 
 .calendar-mrizka {
@@ -74,16 +76,16 @@
   align-items: flex-start;
   gap: 4px;
   min-height: 96px;
-  border: 1px solid rgba(226, 232, 240, 0.15);
-  border-radius: 12px;
-  background: rgba(3, 12, 29, 0.3);
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-s);
+  background: var(--mat-regular);
   cursor: pointer;
   padding: 8px;
   position: relative;
 }
 
 .calendar-bunka:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--neu-focus);
   outline-offset: 2px;
 }
 
@@ -94,27 +96,27 @@
 }
 
 .calendar-bunka-cislo {
-  color: #fff;
-  font-size: 15px;
+  color: var(--neu-ink);
+  font-size: var(--lg-font-size-md);
   font-weight: 600;
   flex-shrink: 0;
 }
 
-.calendar-bunka.dnes .calendar-bunka-cislo { color: #0075ff; }
-.calendar-bunka.deadlines-dnes .calendar-bunka-cislo { color: #0075ff; }
-.calendar-bunka.deadlines-vybráno { border-color: #0075ff; background: rgba(0, 117, 255, 0.12); }
+.calendar-bunka.dnes .calendar-bunka-cislo { color: var(--neu-akcent); }
+.calendar-bunka.deadlines-dnes .calendar-bunka-cislo { color: var(--neu-akcent); }
+.calendar-bunka.deadlines-vybráno { border-color: var(--neu-focus); background: var(--mat-thick); }
 
 .calendar-bunka-tecka {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #0075ff;
+  background: var(--neu-akcent);
   flex-shrink: 0;
 }
 
 .calendar-bunka-vice {
-  color: rgba(226, 232, 240, 0.6);
-  font-size: 11px;
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-xs);
 }
 
 .calendar-pati {
@@ -127,14 +129,14 @@
 }
 
 .calendar-poznamka {
-  color: rgba(226, 232, 240, 0.6);
-  font-size: 13px;
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-md);
 }
 
 @media (max-width: 599.98px) {
   .calendar-mrizka { gap: 4px; }
   .calendar-bunka { min-height: 72px; padding: 6px; }
-  .calendar-bunka-cislo { font-size: 13px; }
+  .calendar-bunka-cislo { font-size: var(--lg-font-size-sm); }
   .calendar-ovladani { gap: 6px; }
 }
 
@@ -146,10 +148,10 @@
 }
 
 @media ((prefers-reduced-transparency: reduce), (prefers-contrast: more)) {
-  .calendar-workspace { background: #030c1d !important; }
+  .calendar-workspace { background: var(--neu-bg) !important; }
   .calendar-bunka {
-    background: #030c1d !important;
-    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    background: var(--mat-thick) !important;
+    border: 1px solid var(--mat-separator) !important;
     box-shadow: none !important;
   }
 }

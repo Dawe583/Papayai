@@ -1,37 +1,38 @@
-/* Settings workspaces. Shared dark Vision UI surface: page background
-   #030c1d, white text, info blue accents. Every field is a 44-point
-   touch target. Comments in Czech with diacritics; forbidden glyphs
-   (U+2010-U+2015, U+2212) are not used, only ASCII hyphen. */
+/* Settings workspaces — Apple HIG design system.
+   Sdilena tmava/povrchova vrstva: standardni materialy (--mat-*),
+   44bodu cilove plochy, barva nikdy nenese vyznam sama.
+   Komentare v cestine s diakritikou; zakazane glyphy nejsou pouzity. */
 
 .set-header {
   display: flex;
   align-items: start;
   justify-content: space-between;
   gap: 24px;
-  padding-top: 24px;
+  padding: 24px 0 0 0;
   min-width: 0;
   overflow-x: hidden;
 }
 
 .set-eyebrow {
-  color: rgba(226, 232, 240, 0.75);
-  font-size: 12px;
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   margin: 0 0 4px 0;
+  font-weight: 600;
 }
 
 .set-intro {
-  color: rgba(226, 232, 240, 0.7);
-  font-size: 14px;
-  line-height: 1.6;
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
   margin: 8px 0 0 0;
 }
 
 .set-karta {
-  border: 1px solid rgba(226, 232, 240, 0.2);
-  border-radius: 16px;
-  background: rgba(3, 12, 29, 0.4);
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-regular);
   min-width: 0;
   overflow-x: hidden;
   padding: 20px 24px;
@@ -48,8 +49,8 @@
 }
 
 .set-popisek {
-  color: rgba(226, 232, 240, 0.7);
-  font-size: 12px;
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -58,19 +59,19 @@
 .set-input {
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid rgba(226, 232, 240, 0.3);
-  border-radius: 12px;
-  background: rgba(3, 12, 29, 0.6);
-  color: #fff;
-  font-size: 13px;
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-thin);
+  color: var(--neu-ink);
+  font-size: var(--lg-font-size-md);
   width: 100%;
   box-sizing: border-box;
 }
 
 .set-input:focus {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--neu-focus);
   outline-offset: 2px;
-  border-color: #0075ff;
+  border-color: var(--neu-focus);
 }
 
 .set-akce {
@@ -83,8 +84,8 @@
 
 .set-potvrzeno {
   margin-left: 12px;
-  color: #22c55e;
-  font-size: 13px;
+  color: var(--lg-success);
+  font-size: var(--lg-font-size-sm);
   font-weight: 600;
 }
 
@@ -105,21 +106,21 @@
 }
 
 .set-metrika-item span {
-  color: rgba(226, 232, 240, 0.6);
-  font-size: 12px;
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-xs);
 }
 
 .set-metrika-item strong {
-  color: #fff;
+  color: var(--neu-ink);
   font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .set-text {
-  color: rgba(226, 232, 240, 0.7);
-  font-size: 14px;
-  line-height: 1.6;
+  color: var(--neu-ink-2);
+  font-size: var(--lg-font-size-md);
+  line-height: var(--lg-line-base);
   margin: 8px 0 0 0;
 }
 
@@ -136,8 +137,8 @@
 
 @media ((prefers-reduced-transparency: reduce), (prefers-contrast: more)) {
   .set-karta {
-    background: #030c1d !important;
-    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    background: var(--mat-thick) !important;
+    border: 1px solid var(--mat-separator) !important;
     box-shadow: none !important;
   }
 }
