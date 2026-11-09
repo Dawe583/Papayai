@@ -743,6 +743,13 @@
   text-transform: uppercase;
   white-space: nowrap;
   flex-shrink: 0;
+  transition: background-color var(--lg-duration-fast) var(--lg-easing-standard),
+    border-color var(--lg-duration-fast) var(--lg-easing-standard);
+}
+
+.app-badge:hover {
+  background: var(--mat-fill-1);
+  border-color: var(--neu-focus);
 }
 
 .app-badge--success {
