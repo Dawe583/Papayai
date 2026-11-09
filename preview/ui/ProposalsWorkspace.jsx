@@ -206,7 +206,8 @@ export default function ProposalsWorkspace() {
   };
 
   const prazdnyStav = (titulek, text, akce) => (
-    <div className="proposals-empty">
+    <div className="proposals-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 2 }}>
+      <AppIcon name="briefcase" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
       <VuiTypography variant="h5" color="white" fontWeight="bold">{titulek}</VuiTypography>
       <VuiTypography variant="body2" color="textSecondary">{text}</VuiTypography>
       <Button variant="outlined" color="info" size="medium" onClick={akce} sx={{ minHeight: 44, mt: 2 }}>
