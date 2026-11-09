@@ -224,13 +224,23 @@ export default function JobDetailWorkspace() {
     return (
       <VuiBox className="vision-react-surface job-detail-workspace" data-ui="vision-job-detail" minWidth={0}>
         <Card data-job-missing>
-          <VuiTypography variant="h5" color="white" fontWeight="bold" mb={1}>No such job</VuiTypography>
-          <VuiTypography variant="button" color="text" display="block" mb={2}>
-            It may have been deleted. Return to Jobs and choose another one.
-          </VuiTypography>
-          <VuiButton onClick={() => window.Etalon.app.zpet()} variant="text" color="white" data-job-back>
-            Back to Jobs
-          </VuiButton>
+          <VuiBox
+            component="div"
+            display="flex"
+            flexDirection="column"
+            alignItems="center"
+            gap={1.5}
+            py={2}
+          >
+            <AppIcon name="file-text" size={48} barva="var(--neu-ink-2)" aria-hidden="true" />
+            <VuiTypography variant="h5" color="white" fontWeight="bold" mb={1}>No such job</VuiTypography>
+            <VuiTypography variant="button" color="text" display="block" mb={2}>
+              It may have been deleted. Return to Jobs and choose another one.
+            </VuiTypography>
+            <VuiButton onClick={() => window.Etalon.app.zpet()} variant="text" color="white" data-job-back>
+              Back to Jobs
+            </VuiButton>
+          </VuiBox>
         </Card>
       </VuiBox>
     );
