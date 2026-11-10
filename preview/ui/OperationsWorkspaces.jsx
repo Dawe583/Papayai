@@ -147,6 +147,7 @@ export function BoardWorkspace() {
             </li>
           )) : (
             <div className="app-empty-state">
+              <AppIcon name="briefcase" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
               <span className="app-empty-title">Zadne zakazky</span>
               <p className="app-empty-body">Neni zalozena zadna zakazka. Vytvorte prvni v Jobs → Nova zakazka.</p>
               <div className="app-empty-actions">
@@ -215,6 +216,7 @@ export function ReportWorkspace() {
 
         {celkem === 0 && (
           <div className="app-empty-state" style={{ marginTop: 24 }}>
+            <AppIcon name="file-text" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
             <span className="app-empty-title">Zadna data k zobrazeni</span>
             <p className="app-empty-body">Tento pristroj neuklada vymyslena data. Kazda cisla vychazeji ze skutecnych zaznamu v databazi.</p>
           </div>
@@ -306,6 +308,7 @@ export function GithubWorkspace() {
             </>
           ) : (
             <>
+              <AppIcon name="mail" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
               <span className="app-empty-title">Zadne pripojeni</span>
               <p className="app-empty-body">Neni nastaveno zadne pripojeni k GitHubu.</p>
             </>
