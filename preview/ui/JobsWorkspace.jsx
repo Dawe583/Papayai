@@ -367,37 +367,8 @@ function JobsTableCard({ model, onRefresh }) {
                     <VuiTypography color="text" variant="caption" display="block">
                       {emptyCopy}
                     </VuiTypography>
-                    {model.availableCount > 0 ? (
-                    <VuiButton
-                      data-clear-phase-filters
-                      variant="text"
-                      color="white"
-                      onClick={() => {
-                        api().vymazatFaze();
-                        onRefresh();
-                      }}
-                      sx={{ mt: 1 }}
-                    >
-                      Clear all
-                    </VuiButton>
-                  ) : model.ownerFilter === "ja" && model.showOwnerFilter ? (
-                    <VuiButton
-                      data-owner-filter="everyone"
-                      variant="text"
-                      color="white"
-                      onClick={() => {
-                        api().nastavVlastnika("vsichni");
-                        onRefresh();
-                      }}
-                      sx={{ mt: 1 }}
-                    >
-                      Show everyone
-                    </VuiButton>
-                  ) : (
-                    <VuiButton component="a" href="#nova" data-go="nova" variant="text" color="white" sx={{ mt: 1 }}>
-                      New job
-                    </VuiButton>
-                  )}
+                    {renderEmptyStateButtons(model, onRefresh)}
+                  </VuiBox>
                 </VuiBox>
               </TableRow>
             )}
@@ -629,6 +600,48 @@ function UndoCard({ model, onRefresh }) {
     </Card>
   );
 }
+
+/* Tlačítka prázdného stavu dostávají model a obnovení jako parametry:
+   funkce leží na úrovni modulu, kde tyto hodnoty jinak nejsou dostupné. */
+const renderEmptyStateButtons = (model, onRefresh) => {
+  if (model.availableCount > 0) {
+    return (
+      <VuiButton
+        data-clear-phase-filters
+        variant="text"
+        color="white"
+        onClick={() => {
+          api().vymazatFaze();
+          onRefresh();
+        }}
+        sx={{ mt: 1 }}
+      >
+        Clear all
+      </VuiButton>
+    );
+  }
+  if (model.ownerFilter === "ja" && model.showOwnerFilter) {
+    return (
+      <VuiButton
+        data-owner-filter="everyone"
+        variant="text"
+        color="white"
+        onClick={() => {
+          api().nastavVlastnika("vsichni");
+          onRefresh();
+        }}
+        sx={{ mt: 1 }}
+      >
+        Show everyone
+      </VuiButton>
+    );
+  }
+  return (
+    <VuiButton component="a" href="#nova" data-go="nova" variant="text" color="white" sx={{ mt: 1 }}>
+      New job
+    </VuiButton>
+  );
+};
 
 export default function JobsWorkspace() {
   const [model, setModel] = useState(readModel);
