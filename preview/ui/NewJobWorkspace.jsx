@@ -5,6 +5,7 @@ import VuiProgress from "components/VuiProgress";
 import VuiTypography from "components/VuiTypography";
 import colors from "assets/theme/base/colors";
 import { subscribeDataChanged } from "./data-events.js";
+import AppIcon from "./AppIcon.jsx";
 import NewJobForm, { SectionCard, WorkSummary } from "./NewJobForm.jsx";
 
 function api() {
@@ -110,14 +111,24 @@ function NewJobContext({ model }) {
         {model.priceList.length ? model.priceList.map((item, index) => (
           <ValueRow key={item.key} label={item.label} value={money(item.amount)} last={index === model.priceList.length - 1} />
         )) : (
-          <VuiTypography role="status" variant="button" color="text">Set your prices in Settings</VuiTypography>
+          <VuiBox display="flex" flexDirection="column" alignItems="center" gap={1} py={2}>
+            <AppIcon name="wallet" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+            <VuiTypography role="status" variant="button" color="text" display="block" mb={0.5}>
+              Set your prices in Settings
+            </VuiTypography>
+          </VuiBox>
         )}
       </SectionCard>
       <SectionCard title="Recent jobs" data-new-job-context="recent">
         {model.recentJobs.length ? model.recentJobs.map((job, index) => (
           <ValueRow key={job.id} label={`${job.number} ${job.name}`} value={money(job.amount)} last={index === model.recentJobs.length - 1} />
         )) : (
-          <VuiTypography role="status" variant="button" color="text">No prices yet</VuiTypography>
+          <VuiBox display="flex" flexDirection="column" alignItems="center" gap={1} py={2}>
+            <AppIcon name="briefcase" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+            <VuiTypography role="status" variant="button" color="text" display="block" mb={0.5}>
+              No prices yet
+            </VuiTypography>
+          </VuiBox>
         )}
       </SectionCard>
       <SectionCard title="On the bench" data-new-job-context="bench">
