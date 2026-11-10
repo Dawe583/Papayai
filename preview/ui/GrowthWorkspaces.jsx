@@ -99,7 +99,12 @@ export function SeoWorkspace() {
                 <span className="growth-cena">{s.cil}</span>
                 <span className="growth-cena">{s.zamer}</span>
               </li>
-            )) : <div className="growth-empty">No keywords yet. Add one to start tracking.</div>}
+            )) : (
+              <div className="growth-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", padding: "16px 0" }}>
+                <AppIcon name="search" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+                <VuiTypography variant="button" color="text" fontWeight="medium">No keywords yet. Add one to start tracking.</VuiTypography>
+              </div>
+            )}
           </ol>
         </section>
         <section className="growth-card app-card">
@@ -110,7 +115,12 @@ export function SeoWorkspace() {
                 <span className="growth-nazev">{s.url}</span>
                 <span className="growth-cena">{datumKratce(s.poznamka)}</span>
               </li>
-            )) : <div className="growth-empty">No pages tracked yet.</div>}
+            )) : (
+              <div className="growth-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", padding: "16px 0" }}>
+                <AppIcon name="file-text" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+                <VuiTypography variant="button" color="text" fontWeight="medium">No pages tracked yet.</VuiTypography>
+              </div>
+            )}
           </ol>
         </section>
         {us && Object.keys(us).length && (
@@ -179,7 +189,12 @@ export function RadarWorkspace() {
             <span className="growth-nazev">{n.nazev || n.text || n.id || "Finding"}</span>
             <span className="growth-chip">{n.stav || "open"}</span>
           </li>
-        )) : <div className="growth-empty">No findings. Radar stays quiet when there is nothing to decide.</div>}
+        )) : (
+          <div className="growth-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", padding: "16px 0" }}>
+            <AppIcon name="radar" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+            <VuiTypography variant="button" color="text" fontWeight="medium">No findings. Radar stays quiet when there is nothing to decide.</VuiTypography>
+          </div>
+        )}
       </ol>
     </VuiBox>
   );
@@ -228,7 +243,12 @@ export function OutreachWorkspace() {
             <span className="growth-nazev">{n.nazev || n.text || n.id || "Lead"}</span>
             <Button variant="outlined" color="info" size="small" onClick={(e) => { e.stopPropagation(); prijmi(n.id); }} sx={{ minHeight: 36 }}>Accept</Button>
           </li>
-        )) : <div className="growth-empty">No open leads. All findings have been decided.</div>}
+        )) : (
+          <div className="growth-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", padding: "16px 0" }}>
+            <AppIcon name="briefcase" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+            <VuiTypography variant="button" color="text" fontWeight="medium">No open leads. All findings have been decided.</VuiTypography>
+          </div>
+        )}
       </ol>
     </VuiBox>
   );
@@ -267,7 +287,12 @@ export function AutomationLeadsWorkspace() {
             <span className="growth-nazev">{l.name || l.email || l.id || "Lead"}</span>
             <span className="growth-chip">{l.status || "new"}</span>
           </li>
-        )) : <div className="growth-empty">No leads yet. Automation fills this list when it runs.</div>}
+        )) : (
+          <div className="growth-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", padding: "16px 0" }}>
+            <AppIcon name="briefcase" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+            <VuiTypography variant="button" color="text" fontWeight="medium">No leads yet. Automation fills this list when it runs.</VuiTypography>
+          </div>
+        )}
       </ol>
     </VuiBox>
   );
@@ -306,7 +331,12 @@ export function AutomationSendsWorkspace() {
             <span className="growth-nazev">{s.subject || s.to || s.id || "Send"}</span>
             <span className="growth-chip">{s.status || "sent"}</span>
           </li>
-        )) : <div className="growth-empty">No sends yet.</div>}
+        )) : (
+          <div className="growth-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", padding: "16px 0" }}>
+            <AppIcon name="paper-plane" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+            <VuiTypography variant="button" color="text" fontWeight="medium">No sends yet.</VuiTypography>
+          </div>
+        )}
       </ol>
     </VuiBox>
   );
@@ -345,7 +375,12 @@ export function AutomationAccountsWorkspace() {
             <span className="growth-nazev">{a.name || a.email || a.id || "Account"}</span>
             <span className="growth-chip">{a.status || "connected"}</span>
           </li>
-        )) : <div className="growth-empty">No accounts connected yet.</div>}
+        )) : (
+          <div className="growth-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", padding: "16px 0" }}>
+            <AppIcon name="users" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+            <VuiTypography variant="button" color="text" fontWeight="medium">No accounts connected yet.</VuiTypography>
+          </div>
+        )}
       </ol>
     </VuiBox>
   );
@@ -384,7 +419,12 @@ export function AutomationRepliesWorkspace() {
             <span className="growth-nazev">{r.from || r.subject || r.id || "Reply"}</span>
             <span className="growth-chip">{r.status || "unread"}</span>
           </li>
-        )) : <div className="growth-empty">No replies yet.</div>}
+        )) : (
+          <div className="growth-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", padding: "16px 0" }}>
+            <AppIcon name="mail" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+            <VuiTypography variant="button" color="text" fontWeight="medium">No replies yet.</VuiTypography>
+          </div>
+        )}
       </ol>
     </VuiBox>
   );
