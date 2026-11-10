@@ -7,6 +7,7 @@ import VuiButton from "components/VuiButton";
 import VuiInput from "components/VuiInput";
 import VuiTypography from "components/VuiTypography";
 import { subscribeDataChanged } from "./data-events.js";
+import AppIcon from "./AppIcon.jsx";
 const TABLE_STYLES = {
   "& th": {
     borderBottom: ({ borders: { borderWidth }, palette: { grey } }) =>
@@ -133,8 +134,13 @@ function EmptyState({ title, children }) {
           `${borderWidth[1]} solid ${grey[700]}`,
         borderRadius: ({ borders: { borderRadius } }) => borderRadius.md,
         p: 2,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 1,
       }}
     >
+      <AppIcon name="file-text" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
       <VuiTypography variant="button" color="white" fontWeight="bold" display="block" mb={0.5}>
         {title}
       </VuiTypography>
