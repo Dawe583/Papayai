@@ -148,6 +148,110 @@ body.app.papayai-vision-active .papayai-nav-link:focus-visible {
   }
 }
 
+/* Vendor motiv Vision UI počítá s tmavým sidebarem (#1a1f37 a bílé
+   texty). V denní kůži je postranní lišta světlá, takže tyto barvy
+   zneviditelní nadpisy skupin, logo i glyfy ikon (změřeno snímkem
+   10. listopadu 2026). Přepis směřuje všechny barvy na kůžové tokeny,
+   takže postranní lišta čte stejně ve dne i v noci. */
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link {
+  color: var(--neu-ink) !important;
+}
+
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link .MuiListItemText-primary {
+  color: var(--neu-ink) !important;
+  line-height: 1.4 !important;
+}
+
+/* Pouzdro ikony: standardní materiál místo napevno tmavé navy. */
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link .MuiListItemIcon-root {
+  color: var(--neu-ink-2) !important;
+  background: var(--mat-fill-1) !important;
+  background-color: var(--mat-fill-1) !important;
+  box-shadow: none !important;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 10px;
+}
+
+/* Glyf: výplň vypnuta (vendor ji zapíná), tah nese kůžový inkoust. */
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link svg,
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link svg path,
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link svg g {
+  fill: none !important;
+  stroke: var(--neu-ink-2) !important;
+}
+
+/* Aktivní položka: text v --neu-focus (čitatelné na světlém i tmavém
+   podkladu), glyf v --neu-akcent-tuz, které je barvou PISMA na akcentu
+   (ve dne bílá) a patří proto jen do tmavého pouzdra, ne na volný
+   povrch. --neu-akcent-tuz jako barva textu položky byla ve dne
+   nečitelná (změřeno 10. listopadu 2026). */
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] {
+  color: var(--neu-focus) !important;
+}
+
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] .MuiListItemText-primary {
+  color: var(--neu-focus) !important;
+}
+
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] .MuiListItemIcon-root {
+  color: var(--neu-akcent-tuz) !important;
+  background: var(--neu-focus) !important;
+  background-color: var(--neu-focus) !important;
+}
+
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] svg,
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] svg path,
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] svg g {
+  stroke: var(--neu-akcent-tuz) !important;
+}
+
+/* Nadpisy skupin a značka: kůžový inkoust místo bílé. Vendor dává
+   nadpisům color="white" přes generovanou třídu (css-1lbukrr), takže
+   selektor míří na caption v postranní liště, ne na hádané jméno. */
+body.app.papayai-vision-active .MuiDrawer-paper .MuiTypography-caption {
+  color: var(--neu-ink-2) !important;
+}
+
+body.app.papayai-vision-active .MuiDrawer-paper .MuiTypography-textGradient,
+body.app.papayai-vision-active .MuiDrawer-paper a > .MuiTypography-root {
+  color: var(--neu-ink) !important;
+  background-image: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  -webkit-text-fill-color: var(--neu-ink) !important;
+}
+
+/* Horní lišta: vendor tlačí bílou ve dne neviditelnou. Drobečky a ikony
+   nesou kůžový inkoust. Titulek trasy se skrývá, protože každý
+   workspace vydává vlastní nadpis, a dvojitý titulek vypadal jako
+   překryv (změřeno 10. listopadu 2026). */
+body.app.papayai-vision-active .MuiAppBar-root {
+  color: var(--neu-ink) !important;
+}
+
+body.app.papayai-vision-active .MuiAppBar-root .MuiBreadcrumbs-root,
+body.app.papayai-vision-active .MuiAppBar-root .MuiBreadcrumbs-root a,
+body.app.papayai-vision-active .MuiAppBar-root .MuiBreadcrumbs-root span {
+  color: var(--neu-ink-2) !important;
+}
+
+body.app.papayai-vision-active .MuiAppBar-root .MuiIconButton-root,
+body.app.papayai-vision-active .MuiAppBar-root .MuiIconButton-root svg {
+  color: var(--neu-ink) !important;
+}
+
+body.app.papayai-vision-active .MuiAppBar-root .MuiTypography-h6 {
+  display: none !important;
+}
+
+/* Poslední položka nabídky nesmí podtékat pod okraj: postranní lišta
+   se scroluje a obsah má spodní vzduch. */
+body.app.papayai-vision-active .MuiDrawer-paper {
+  overflow-y: auto !important;
+  padding-bottom: 24px !important;
+}
+
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   body.app.papayai-vision-active .MuiDrawer-paper {
     transition: none !important;
