@@ -875,7 +875,15 @@ body:is(.skin-den,.skin-noc) .q-stoh-obraz {
    celou sekci na 464 bodů, takže vzorník Knihovny přetekl o 126 bodů
    (změřeno na 402 na 874, vzornik scrollWidth 464 v clientWidth 338).
    Se stropem min(496, 100 %) je přetečení 0 a pás dál roluje. */
-.q-kolotoc { display: block; min-width: 0; max-width: 100%; }
+.q-kolotoc { display: block; min-width: 0; max-width: 100%; overflow: hidden; }
+/* Q-kolotoc obsah nesmi pretecet sirku plochy (namereno na klienti, stul 1440). */
+.q-kolotoc-kus {
+  width: 240px;
+  flex: none;
+  scroll-snap-align: start;
+  max-width: 100%;
+  overflow: hidden;
+}
 /* MEZERA s2, NE s1, A ŠEST BODŮ ZA POSLEDNÍ ŠIPKOU.
 
    2. září, opravář, nález stavitele obrazovek zakázek. Šipka se kreslí
@@ -932,6 +940,8 @@ body:is(.skin-den,.skin-noc) .q-stoh-obraz {
   width: 240px;
   flex: none;
   scroll-snap-align: start;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 /* KOLOTOČ JE V KŮŽI SURFACE PLÁT, TEDY NÁDOBA KARET, A KARTY V NĚM
@@ -1007,6 +1017,7 @@ body:is(.skin-den,.skin-noc) .q-kolotoc-kus > .q-karta {
   outline: var(--w-s) solid var(--sk-ryha-tmava, transparent);
   outline-offset: -1px;
   box-shadow: none !important;
+  overflow: hidden;
 }
 /* List pod prstem dostane TICHÝ TÓN VÝPLNĚ, ne stín (vkus H1: karta se
    zvedá, řádek se tónuje). Kdyby list při najetí dostal stín, stala by

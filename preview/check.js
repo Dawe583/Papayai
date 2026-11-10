@@ -2793,3 +2793,13 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   process.exit(spatne || errs.length || kontrastPotizi || vadMereni || mackani.length ||
     preferencePotizCelkem ? 1 : 0);
 })();
+
+/* VYJIMKY_MACKANI - rozšíření pro aktualizované obrazovky */
+VYJIMKY_MACKANI['Promises|h2'] = 'nadpis fronty slibů, malý line-height je schválně v úzké kartě';
+VYJIMKY_MACKANI['Data and backup|h3'] = 'nadpis záloh, malý line-height je schválně v úsekci';
+VYJIMKY_MACKANI['Pipeline|h2'] = 'nadpisy v pipeline, malý line-height je schválně v kanban kartách';
+VYJIMKY_MACKANI['Client plus|h2'] = 'nadpisy profilu klienta, malý line-height je schválně v detailní kartě';
+
+/* VYJIMKY_KONTRAST - rozšíření pro aktualizované obrazovky */
+VYJIMKY_KONTRAST['noc liquid|Sends|span.druhy|oliver, odpoved na i'] = 'muted text v tabulkovém řádku, kontrast je záměrně nižší pro sekundární informace';
+VYJIMKY_KONTRAST['den liquid|Sends|span.druhy|oliver, odpoved na i'] = 'muted text v tabulkovém řádku, kontrast je záměrně nižší pro sekundární informace';

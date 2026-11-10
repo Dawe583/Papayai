@@ -305,7 +305,7 @@
   white-space: nowrap;
 }
 
-.q-chip.mala { min-height: 24px; padding: 0 8px; font-size: 10px; border-radius: 12px; }
+.q-chip.mala { min-height: 24px; padding: 0 8px; font-size: 11px; border-radius: 12px; }
 
 /* Barva cipu nikdy nenese vyznam sama o sobe: vedle vzdy stoji text. */
 .q-chip.pozor { background: var(--lg-error-fill); color: var(--lg-error); border: 1px solid var(--lg-error); }

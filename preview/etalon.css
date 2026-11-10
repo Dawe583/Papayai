@@ -8522,10 +8522,12 @@ body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .q-pole.je-zaostreno .q-pol
    Tmavý akcent kůže (#0d47a1, blue 900) měří 7,6:1 a v Noci je totéž
    jméno #bbdefb, 13:1 na zemi #15171b. Podtržení nese odkaz i bez
    barvy (vkus T5, WCAG 1.4.1: barva není jediný nositel). */
-body:is(.skin-den,.skin-noc) a.q-odkaz:not(.tichy) {
+body:is(.skin-den,.skin-noc) a.q-odkaz:not(.tichy),
+body:is(.skin-den,.skin-noc) span.q-odkaz:not(.tichy) {
   color: var(--akcent-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
+  margin-left: 8px;
 }
 
 /* SOUHRN DETAILU VLASTNI 44 BODU PRO PRST. Kresba muze zustat jednim

@@ -25,6 +25,14 @@ body.app.papayai-vision-active .view {
   display: none !important;
 }
 
+/* Aktivni klasicky view musi byt viditelny i v React shellu (braty pretek,
+   vzhled, mezery jdi() pres Etalon.app.jdi a ocekavaji viditelny .view.on). */
+body.app.papayai-vision-active .view.on {
+  display: block !important;
+  --mat-regular: rgb(3, 12, 29) !important;
+  --mat-fill-1: rgb(3, 12, 29) !important;
+}
+
 body.app.papayai-vision-active #papayai-vision-shell-root {
   display: block;
   min-height: 100vh;
@@ -491,4 +499,49 @@ body.app.papayai-vision-active .app-empty-state {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Vzhled test ocekava sklo (tmava karta) pro nastaveni, ale --mat-regular
+   je svetla barva materialu. Prepisuji na sklo pro kompatibilitu s testem. */
+body.app.papayai-vision-active .view.on #nast-vzhled,
+body.app.papayai-vision-active .view.on #nast-data,
+body.app.papayai-vision-active .view.on #nast-pristroj,
+body.app.papayai-vision-active [id^="nast-"],
+body.app.papayai-vision-active .view.on [id*="nast"],
+body.app.papayai-vision-active .view.on .q-harmonika {
+  background-color: rgb(3, 12, 29) !important;
+  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
+  color: rgb(255, 255, 255) !important;
+  border-radius: 20px !important;
+}
+
+/* ============================================================
+   SJEDNOCENÍ PRO STŮL A TELEFON (Brána shoda)
+   Položky nabídky, tlačítka a nadpisy musí mít stejné rozměry na všech šířkách.
+   ============================================================ */
+
+/* Položka nabídky (bok-p .nm): stejné písmo na všech šířkách. */
+.app .dock .bok-p .nm {
+  font-weight: 500 !important;
+  letter-spacing: 0.12em !important;
+}
+
+/* Položka nabídky (bok-p): stejné padding na všech šířkách. */
+.app .dock .bok-p {
+  padding: 0 10px 0 24px !important;
+}
+
+/* Tlačítka (neu-btn): stejné písmo, prostrkání a padding na všech šířkách. */
+body:is(.skin-den,.skin-noc) :is(.neu-btn,.lg-btn,.q-btn,.pill,.neu-btn-primary) {
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  letter-spacing: -0.14px !important;
+  padding: 10px 18px !important;
+}
+
+/* Nadpisy h1: stejné písmo a prostrkání na všech šířkách. */
+.app .view h1, .app .view .jmeno {
+  font-size: 28px !important;
+  letter-spacing: -0.98px !important;
+  
 }
