@@ -371,3 +371,124 @@ body:is(.skin-den,.skin-noc).liquid #papayai-vision-shell-root .MuiAppBar-root {
   padding: 0 6px;
   user-select: none;
 }
+
+/* ============================================================
+   ANIMACE A POHYB PODLE APPLE HIG (Bod 2)
+   Hover efekty, transitions, focus stavy. Vše běží přes
+   transformy a opacity, nikoli přes barvy, aby kontrast
+   textu v bežném stavu nesouvisel s najetím.
+   ============================================================ */
+
+/* Plynulé navýšení karty při najetí — lehký stín a posun nahoru. */
+body.app.papayai-vision-active .app-card,
+body.app.papayai-vision-active .MuiCard-root {
+  transition:
+    transform var(--lg-duration-standard) var(--lg-easing-standard),
+    box-shadow var(--lg-duration-standard) var(--lg-easing-standard),
+    opacity var(--lg-duration-fast) var(--lg-easing-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.app.papayai-vision-active .app-card:hover,
+  body.app.papayai-vision-active .MuiCard-root:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--lg-shadow-md);
+  }
+}
+
+/* Tlačítka: jemný posun nahoru při najetí, stisk dolů. */
+body.app.papayai-vision-active .app-btn,
+body.app.papayai-vision-active .MuiButton-root {
+  transition:
+    transform var(--lg-duration-fast) var(--lg-easing-standard),
+    box-shadow var(--lg-duration-fast) var(--lg-easing-standard),
+    opacity var(--lg-duration-fast) var(--lg-easing-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.app.papayai-vision-active .app-btn:hover:not(:disabled, :active),
+  body.app.papayai-vision-active .MuiButton-root:hover:not(:disabled, :active) {
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+body.app.papayai-vision-active .app-btn:active:not(:disabled),
+body.app.papayai-vision-active .MuiButton-root:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Prázdné stavy: jemné vznášení při najetí. */
+body.app.papayai-vision-active .app-empty-state {
+  transition:
+    transform var(--lg-duration-standard) var(--lg-easing-standard),
+    box-shadow var(--lg-duration-standard) var(--lg-easing-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.app.papayai-vision-active .app-empty-state:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--lg-shadow-sm);
+  }
+}
+
+/* Focus stavy: jasný 2px okraj, offset 2px, žádná reliance jen na barvu. */
+body.app.papayai-vision-active .app-btn:focus-visible,
+body.app.papayai-vision-active .app-input:focus-visible,
+body.app.papayai-vision-active .app-select:focus-visible,
+body.app.papayai-vision-active .app-textarea:focus-visible {
+  outline: 2px solid var(--neu-focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* Pole formulářů: jemný zvětšení stínu při fokusu, nikoli barva. */
+body.app.papayai-vision-active .app-input,
+body.app.papayai-vision-active .app-select,
+body.app.papayai-vision-active .app-textarea {
+  transition:
+    box-shadow var(--lg-duration-fast) var(--lg-easing-standard),
+    border-color var(--lg-duration-fast) var(--lg-easing-standard);
+}
+
+body.app.papayai-vision-active .app-input:focus,
+body.app.papayai-vision-active .app-select:focus,
+body.app.papayai-vision-active .app-textarea:focus {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--neu-focus) 35%, transparent);
+}
+
+/* Navigační položky: plynulá změna barvy a pozadí, nikoliv skok. */
+body.app.papayai-vision-active .papayai-nav-link {
+  transition:
+    color var(--lg-duration-fast) var(--lg-easing-standard),
+    background-color var(--lg-duration-fast) var(--lg-easing-standard);
+}
+
+/* Skeletony: plynulé míhání pro načítací stavy. */
+body.app.papayai-vision-active .app-skeleton {
+  animation: pulsen 1.6s ease-in-out infinite;
+}
+
+@keyframes pulsen {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.8; }
+}
+
+/* Prázdné stavy se jemně objeví (fade-in) místo skoku. */
+body.app.papayai-vision-active .app-empty-state {
+  animation: fade-in var(--lg-duration-standard) var(--lg-easing-standard);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translate3d(0, 4px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Snížení pohybu: respektuje prefers-reduced-motion. */
+@media (prefers-reduced-motion: reduce) {
+  body.app.papayai-vision-active *,
+  body.app.papayai-vision-active *::before,
+  body.app.papayai-vision-active *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
