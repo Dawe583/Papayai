@@ -13,17 +13,21 @@ function cesta(name) {
   if (typeof ikony !== "function") return null;
   const svgPrvek = ikony(name);
   if (!svgPrvek) return null;
-  // ikony.vrací SVG prvek, ne řetězec cesty; extrahujeme atribut d
-  const d = svgPrvek.getAttribute?.("d");
-  return d || null;
+  // ikony.svg vrací hotový <svg class="ui-ikona">, atribut d mají až jeho
+  // dcery <path>. Vezmeme celý vnitřek obalu, protože některé znaky
+  // (trash-2, user-check) nesou víc než jednu cestu. Dřívější čtení
+  // getAttribute("d") z obalu vracelo vždy null a všechny ikony tak
+  // vykreslily neviditelný prázdný span (změřeno 10. listopadu 2026).
+  const vnitrsek = svgPrvek.innerHTML;
+  return vnitrsek || null;
 }
 
 export default function AppIcon({ name, size = VELIKOST, barva = "currentColor", tloušťka = 2 }) {
   const [svg, setSvg] = useState(null);
 
   useEffect(() => {
-    const path = cesta(name);
-    if (!path) return;
+    const vnitrsek = cesta(name);
+    if (!vnitrsek) return;
     setSvg(
       <svg
         width={size}
@@ -35,9 +39,8 @@ export default function AppIcon({ name, size = VELIKOST, barva = "currentColor",
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
-      >
-        <path d={path} />
-      </svg>
+        dangerouslySetInnerHTML={{ __html: vnitrsek }}
+      />
     );
   }, [name, size, barva, tloušťka]);
 
