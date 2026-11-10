@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, MenuItem, Select } from "@mui/material";
 import VuiBox from "components/VuiBox";
 import VuiTypography from "components/VuiTypography";
+import AppIcon from "./AppIcon.jsx";
 import { subscribeDataChanged } from "./data-events.js";
 import "./pipeline.css";
 import "./components.css";
@@ -184,7 +185,8 @@ export default function PipelineWorkspace() {
       {layout === "board" ? (
         <div className="pipeline-kanban" data-crm-kanban>
           {aktivni.length === 0 ? (
-            <div className="promises-empty">
+            <div className="promises-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", padding: "16px 0" }}>
+              <AppIcon name="briefcase" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
               <VuiTypography variant="h5" color="white" fontWeight="bold">No jobs yet</VuiTypography>
               <VuiTypography variant="body2" color="textSecondary">Start by creating a new job.</VuiTypography>
               <Button variant="outlined" color="info" size="medium" onClick={novaPrijemka} sx={{ minHeight: 44, mt: 2 }}>
@@ -198,7 +200,8 @@ export default function PipelineWorkspace() {
       ) : (
         <div className="pipeline-list">
           {aktivni.length === 0 ? (
-            <div className="promises-empty">
+            <div className="promises-empty" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", padding: "16px 0" }}>
+              <AppIcon name="briefcase" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
               <VuiTypography variant="h5" color="white" fontWeight="bold">No jobs yet</VuiTypography>
               <VuiTypography variant="body2" color="textSecondary">Start by creating a new job.</VuiTypography>
               <Button variant="outlined" color="info" size="medium" onClick={novaPrijemka} sx={{ minHeight: 44, mt: 2 }}>
