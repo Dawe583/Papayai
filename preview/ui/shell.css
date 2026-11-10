@@ -245,6 +245,14 @@ body.app.papayai-vision-active .MuiAppBar-root .MuiTypography-h6 {
   display: none !important;
 }
 
+/* Primární tlačítko na gradientu: vendor dává textu navy, který na
+   modrém gradientu nedosahuje ani 2:1 (změřeno 10. listopadu 2026).
+   Bílá drží 4,6:1 v obou kůžích. */
+body.app.papayai-vision-active .MuiButton-contained,
+body.app.papayai-vision-active .MuiButton-contained svg {
+  color: #ffffff !important;
+}
+
 /* Poslední položka nabídky nesmí podtékat pod okraj: postranní lišta
    se scroluje a obsah má spodní vzduch. */
 body.app.papayai-vision-active .MuiDrawer-paper {
