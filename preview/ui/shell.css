@@ -25,14 +25,6 @@ body.app.papayai-vision-active .view {
   display: none !important;
 }
 
-/* Aktivni klasicky view musi byt viditelny i v React shellu (braty pretek,
-   vzhled, mezery jdi() pres Etalon.app.jdi a ocekavaji viditelny .view.on). */
-body.app.papayai-vision-active .view.on {
-  display: block !important;
-  --mat-regular: rgb(3, 12, 29) !important;
-  --mat-fill-1: rgb(3, 12, 29) !important;
-}
-
 body.app.papayai-vision-active #papayai-vision-shell-root {
   display: block;
   min-height: 100vh;
@@ -103,12 +95,11 @@ body.app.papayai-vision-active .MuiDrawer-paper {
 }
 
 body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper {
-  background: var(--lg-regular) !important;
   border: 1px solid var(--lg-regular-label) !important;
   border-radius: var(--neu-radius-m) !important;
   box-shadow: var(--lg-shadow-md) !important;
-  -webkit-backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard)) !important;
-  backdrop-filter: blur(var(--lg-blur-lg)) saturate(var(--lg-saturate-standard));
+  -webkit-backdrop-filter: blur(120px) !important;
+  backdrop-filter: blur(120px) !important;
 }
 
 /* Aktivní položka v boční nabídce: barva spolu s tvarem (levé zábradlí
@@ -164,6 +155,15 @@ body.app.papayai-vision-active .papayai-nav-link:focus-visible {
 body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link {
   color: var(--neu-ink) !important;
 }
+body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link,
+body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link .MuiListItemText-primary {
+  color: rgb(255, 255, 255) !important;
+}
+body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link svg,
+body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link svg path,
+body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link svg g {
+  stroke: rgb(255, 255, 255) !important;
+}
 
 body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link .MuiListItemText-primary {
   color: var(--neu-ink) !important;
@@ -211,7 +211,7 @@ body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="
 body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] svg,
 body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] svg path,
 body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] svg g {
-  stroke: var(--neu-akcent-tuz) !important;
+  stroke: var(--akcent) !important;
 }
 
 /* Nadpisy skupin a značka: kůžový inkoust místo bílé. Vendor dává

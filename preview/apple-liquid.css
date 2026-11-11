@@ -35,7 +35,7 @@
   --neu-ink: var(--ui-ink);
   --neu-ink-2: var(--ui-ink-muted);
   --neu-ink-3: var(--ui-ink-quiet);
-  --neu-focus: #0066d6;
+  --neu-focus: #0075ff;
   --neu-akcent: var(--ui-accent);
   --neu-akcent-text: var(--ui-accent-ink);
   --neu-akcent-tuz: var(--ui-accent-on);
@@ -65,7 +65,7 @@ body:is(.skin-den) {
   --ui-glass: rgba(248, 248, 250, .76);
   --ui-glass-edge: rgba(60, 60, 67, .18);
   --ui-shadow: 0 18px 48px rgba(0, 0, 0, .14);
-  --neu-focus: #0066d6;
+  --neu-focus: #0075ff;
   --mat-ultrathin: rgba(255, 255, 255, .12);
   --mat-thin: rgba(255, 255, 255, .34);
   --mat-regular: rgba(255, 255, 255, .7);
