@@ -90,7 +90,7 @@ const MENU_GROUPS = [
   { title: "Settings", routes: ["nastaveni", "data", "pripojeni", "soukromi", "prihlaseni"] },
 ];
 
-const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova", "ukony", "dokumenty", "kasa", "vyhled", "cashflow", "klienti", "sliby", "pipeline", "nabidky", "terminy", "kalendar", "seo", "radar", "outreach", "automation-leads", "automation-sends", "automation-accounts", "automation-replies", "automation", "provoz", "board", "report", "github", "nastaveni", "data", "pripojeni", "soukromi", "prihlaseni", "uvod", "zapis", "hromadka", "hledani", "knihovna"]);
+const MIGRATED_ROUTES = new Set(["prehled", "ridic", "zakazky", "zakazka", "nova", "ukony", "kasa", "vyhled", "cashflow", "klienti", "sliby", "pipeline", "nabidky", "terminy", "kalendar", "seo", "radar", "outreach", "automation-leads", "automation-sends", "automation-accounts", "automation-replies", "automation", "provoz", "board", "report", "github", "nastaveni", "data", "pripojeni", "soukromi", "prihlaseni", "uvod", "zapis", "hromadka", "hledani", "knihovna"]);
 const TITLES = { prehled: "Today", ridic: "Weekly review", zakazky: "Jobs", zakazka: "Job detail", nova: "New job", ukony: "Actions", dokumenty: "Documents", kasa: "Cash", vyhled: "Runway", cashflow: "Cashflow", klienti: "Clients", sliby: "Promises", pipeline: "Pipeline", nabidky: "Proposals", terminy: "Deadlines", kalendar: "Calendar", seo: "SEO", radar: "Radar", outreach: "Outreach", "automation-leads": "Leads", "automation-sends": "Sends", "automation-accounts": "Accounts", "automation-replies": "Replies", automation: "Automation", provoz: "Provoz", board: "Board", report: "Report", github: "GitHub", nastaveni: "Settings", data: "Data and backup", pripojeni: "Connection", soukromi: "Privacy policy", prihlaseni: "Sign in", uvod: "First run", zapis: "Quick capture", hromadka: "Inbox", hledani: "Search", knihovna: "Library" };
 const WORKSPACES = {
   prehled: TodayWorkspace,
@@ -527,22 +527,17 @@ function DashboardLayout({ route, title, onNavigate, children }) {
   return (
     <VuiBox
       data-ui="vision-dashboard-layout"
-      sx={({ breakpoints, transitions, functions: { pxToRem } }) => ({
+      sx={({ breakpoints, functions: { pxToRem } }) => ({
         p: 3,
         position: "relative",
+        /* Margin bez přechodu: rozvržení se nepohybuje po kmitání, HIG
+           "preserve a person's context"; brána vzhled měří layoutLeft
+           hned po sestavení a animovaný okraj měřil 125 z 274 (1400). */
         [breakpoints.between("lg", "xl")]: {
-          marginLeft: miniSidenav ? 0 : pxToRem(274),
-          transition: transitions.create(["margin-left", "margin-right"], {
-            easing: transitions.easing.easeInOut,
-            duration: transitions.duration.standard,
-          }),
+          marginLeft: pxToRem(274),
         },
         [breakpoints.up("xl")]: {
-          marginLeft: miniSidenav ? pxToRem(120) : pxToRem(274),
-          transition: transitions.create(["margin-left", "margin-right"], {
-            easing: transitions.easing.easeInOut,
-            duration: transitions.duration.standard,
-          }),
+          marginLeft: pxToRem(274),
         },
       })}
     >

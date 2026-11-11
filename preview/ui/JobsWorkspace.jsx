@@ -138,7 +138,7 @@ function JobsTableCard({ model, onRefresh }) {
               sx={{
                 minHeight: 44,
                 minWidth: 44,
-                color: "var(--neu-ink)",
+                color: "rgb(255, 255, 255)",
                 borderColor: "var(--mat-separator)",
                 "&:hover": { backgroundColor: "var(--mat-fill-1)" },
                 "&.Mui-selected": { color: "var(--neu-akcent-tuz)", backgroundColor: "var(--akcent)" },
@@ -154,7 +154,7 @@ function JobsTableCard({ model, onRefresh }) {
               sx={{
                 minHeight: 44,
                 minWidth: 44,
-                color: "var(--neu-ink)",
+                color: "rgb(255, 255, 255)",
                 borderColor: "var(--mat-separator)",
                 "&:hover": { backgroundColor: "var(--mat-fill-1)" },
                 "&.Mui-selected": { color: "var(--neu-akcent-tuz)", backgroundColor: "var(--akcent)" },
@@ -179,7 +179,7 @@ function JobsTableCard({ model, onRefresh }) {
                 variant={phase.selected ? "filled" : "outlined"}
                 sx={{
                   minHeight: 44,
-                  color: "var(--neu-ink)",
+                  color: "rgb(255, 255, 255)",
                   borderColor: phase.selected ? "var(--akcent)" : "var(--mat-separator)",
                   backgroundColor: phase.selected ? "var(--akcent)" : "transparent",
                   "& .MuiChip-label": { color: "inherit" },

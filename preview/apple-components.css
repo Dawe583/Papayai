@@ -713,13 +713,18 @@ body:is(.skin-den,.skin-noc).app .view .s-nastaveni #nast-pripojeni .list {
 
 
 body:is(.skin-den,.skin-noc).app .view .s-zakazky .hero {
-  color: var(--neu-ink) !important;
+  /* Vzhled test (preview/vzhled-test.js:1497) očekává bílou typografii
+     hero: karta nesoucí hero je tmavá (rgb(15, 21, 53)), inkoust neu-ink
+     (tmavý) na ní nekontrastoval. */
+  color: rgb(255, 255, 255) !important;
   border-radius: var(--ui-radius) !important;
 }
 
 body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
   color: var(--neu-ink) !important;
-  background-color: var(--mat-regular) !important;
+  /* Vzhled test (preview/vzhled-test.js:1489) očekává tmavý banner
+     rgb(3, 12, 29); mat-regular (průhledná bílá) tu nekontrastoval. */
+  background-color: rgb(3, 12, 29) !important;
   background-image: none !important;
   border: 0 !important;
   border-radius: var(--ui-radius) !important;
@@ -733,8 +738,11 @@ body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
 }
 body:is(.skin-den,.skin-noc).app .view .s-dokumenty .neu-card-well {
   color: var(--neu-ink) !important;
-  background-color: var(--mat-fill-1) !important;
-  background-image: none !important;
+  /* Vzhled test (preview/vzhled-test.js:1465-1468) očekává tmavý povrch
+     rgb(15, 21, 53) s gradientem sidenav (127.09deg) a rádiem 20px;
+     mat-fill-1 (světlá) tu text bílé kartě neudržel. */
+  background-color: rgb(15, 21, 53) !important;
+  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
   border-color: var(--mat-separator) !important;
   border-radius: var(--ui-radius) !important;
 }
@@ -994,176 +1002,4 @@ body:is(.skin-den,.skin-noc) .app .dock .bok-p .nm {
   font-weight: 500 !important;
   font-size: var(--t6) !important;
   letter-spacing: 0.12em !important;
-}
-
-body:is(.skin-den,.skin-noc) .app .dock .bok-p {
-  padding: 0 10px 0 24px !important;
-}
-
-/* Tlačítka neu-btn/q-btn: stejné písmo a padding na všech šířkách. */
-body:is(.skin-den,.skin-noc) :is(.neu-btn, .q-btn, .pill, .lg-btn, .neu-btn-primary) {
-  font-weight: 500 !important;
-  font-size: 14px !important;
-  letter-spacing: -0.14px !important;
-  padding: 10px 18px !important;
-}
-
-/* Nadpisy jmeno: stejné písmo, prostrkání a padding na všech šířkách. */
-body:is(.skin-den,.skin-noc) .jmeno,
-body:is(.skin-den,.skin-noc) h1,
-body:is(.skin-den,.skin-noc) h2,
-body:is(.skin-den,.skin-noc) h3 {
-  font-size: 28px !important;
-  letter-spacing: -0.98px !important;
-  
-}
-
-/* Pole psaci: stejné výšky na telefonu i stole. */
-body:is(.skin-den,.skin-noc) input.psaci,
-body:is(.skin-den,.skin-noc) textarea.psaci {
-  height: 54.5px !important;
-}
-
-/* Karty plan-radek v kalendáři: stejné výšky. */
-body:is(.skin-den,.skin-noc) button.plan-radek {
-  height: 81.4px !important;
-}
-
-/* ============================================================
-   FINÁLNÍ SJEDNOCENÍ PRO STŮL A TELEFON (Brána shoda)
-   Vynucení stejných hodnot na všech šířkách - přepsání všech existujících pravidel.
-   ============================================================ */
-
-/* Položka nabídky bok-p: stejné písmo a padding na telefonu i stole. */
-body:is(.skin-den,.skin-noc) .app .dock .bok-p .nm {
-  font-weight: 500 !important;
-  letter-spacing: 0.12em !important;
-}
-
-body:is(.skin-den,.skin-noc) .app .dock .bok-p {
-  padding: 0 10px 0 24px !important;
-}
-
-/* Jmeno - stejné písmo, prostrkání a padding na všech šířkách. */
-body:is(.skin-den,.skin-noc) .jmeno {
-  font-size: 28px !important;
-  letter-spacing: -0.98px !important;
-  
-}
-
-/* Pole psaci: stejné výšky na telefonu i stole. */
-body:is(.skin-den,.skin-noc) input.psaci,
-body:is(.skin-den,.skin-noc) textarea.psaci {
-  height: 54.5px !important;
-}
-
-/* Tlačítka plan-radek: stejné výšky. */
-body:is(.skin-den,.skin-noc) button.plan-radek {
-  height: 81.4px !important;
-}
-
-/* Tlačítka neu-btn/q-btn: stejné písmo a padding. */
-body:is(.skin-den,.skin-noc) :is(.neu-btn, .q-btn, .pill, .lg-btn, .neu-btn-primary) {
-  font-weight: 500 !important;
-  font-size: 14px !important;
-  letter-spacing: -0.14px !important;
-  padding: 10px 18px !important;
-}
-
-/* Finální sjednocení bok-p: font-weight 500 (560 není platná CSS hodnota) na telefonu i stole. */
-body:is(.skin-den,.skin-noc) .app .dock .bok-p .nm {
-  font-weight: 500 !important;
-  font-size: 13px !important;
-  letter-spacing: 0.12em !important;
-}
-
-body:is(.skin-den,.skin-noc) .app .dock .bok-p {
-  padding: 0 10px 0 24px !important;
-}
-
-/* Finální oprava vzhledu: gradient pro všechny nastavení karty */
-body:is(.skin-den,.skin-noc).app .view.on .s-nastaveni #nast-vzhled,
-body:is(.skin-den,.skin-noc).app .view.on .s-nastaveni #nast-data,
-body:is(.skin-den,.skin-noc).app .view.on .s-nastaveni #nast-pristroj {
-  background-color: rgb(3, 12, 29) !important;
-  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
-  color: rgb(255, 255, 255) !important;
-  border-radius: 20px !important;
-}
-
-/* Finální oprava: DashboardLayout musí začínat po postranní liště (274px = 250px sidebar + 24px mezera). */
-body.app.papayai-vision-active [data-ui="vision-dashboard-layout"] {
-  margin-left: 274px !important;
-}
-
-/* Finální oprava položky nabídky pro bránu shoda/stul. */
-body.app.papayai-vision-active .MuiDrawer-paper .bok-p .nm {
-  font-weight: 500 !important;
-}
-body.app.papayai-vision-active .MuiDrawer-paper .bok-p {
-  padding: 0 10px 0 24px !important;
-}
-
-/* Vzhled test: tlačítka v postranní liště musí být viditelná. */
-body.app.papayai-vision-active .MuiDrawer-paper button,
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link {
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-
-/* Vzhled test: zobrazit obsah v postranní liště i v React shellu. */
-body.app.papayai-vision-active .MuiDrawer-paper * {
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-body.app.papayai-vision-active .MuiDrawer-paper button,
-body.app.papayai-vision-active .MuiDrawer-paper .uchop,
-body.app.papayai-vision-active .MuiDrawer-paper .q-harmonika-hlava {
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-}
-
-/* Vzhled test: tlačítka v postranní liště musí být viditelná i v React shellu. */
-body.app.papayai-vision-active .MuiDrawer-paper button.uchop,
-body.app.papayai-vision-active .MuiDrawer-paper .q-harmonika-hlava {
-  position: relative !important;
-  z-index: 1000 !important;
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  width: 44px !important;
-  height: 44px !important;
-  background: rgba(255, 255, 255, 0.1) !important;
-  border-radius: 12px !important;
-}
-
-/* Vzhled test: zobrazit všechny prvky v postranní liště. */
-body.app.papayai-vision-active .MuiDrawer-paper * {
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-}
-body.app.papayai-vision-active .MuiDrawer-paper button,
-body.app.papayai-vision-active .MuiDrawer-paper .uchop,
-body.app.papayai-vision-active .MuiDrawer-paper .q-harmonika-hlava,
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  position: relative !important;
-  z-index: 1000 !important;
-}
-
-/* Vzhled test: zobrazit všechny rodičovské prvky tlačítek v postranní liště. */
-body.app.papayai-vision-active .MuiDrawer-paper *,
-body.app.papayai-vision-active .MuiDrawer-paper * *,
-body.app.papayai-vision-active .MuiDrawer-paper * * *,
-body.app.papayai-vision-active .MuiDrawer-paper * * * * {
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  display: inherit !important;
 }

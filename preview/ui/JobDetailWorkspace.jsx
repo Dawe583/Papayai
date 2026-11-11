@@ -521,6 +521,7 @@ export default function JobDetailWorkspace() {
           otevreny={checklistOpen}
           nadpis={checklist?.name || "Checklist"}
           naZavrit={() => setChecklistOpen(false)}
+          dataAttr="job-checklist"
         >
           {checklist?.items.length ? checklist.items.map((item) => (
             <FormControlLabel

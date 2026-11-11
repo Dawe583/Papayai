@@ -356,6 +356,7 @@ function InboxWorkspace({ model, version }) {
             Select visible
           </Button>
         </div>
+        {status && <p className="capture-status" role="status">{status}</p>}
         {selectedIds.size > 0 && (
           <div className="capture-bulk-actions" aria-label="Selected note actions">
             <span>{selectedIds.size} selected</span>
