@@ -38940,6 +38940,70 @@ body.app.papayai-vision-active .MuiDrawer-paper .bok-p {
   padding: 0 10px 0 24px !important;
 }
 
+/* Vzhled test: tlačítka v postranní liště musí být viditelná. */
+body.app.papayai-vision-active .MuiDrawer-paper button,
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Vzhled test: zobrazit obsah v postranní liště i v React shellu. */
+body.app.papayai-vision-active .MuiDrawer-paper * {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+body.app.papayai-vision-active .MuiDrawer-paper button,
+body.app.papayai-vision-active .MuiDrawer-paper .uchop,
+body.app.papayai-vision-active .MuiDrawer-paper .q-harmonika-hlava {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* Vzhled test: tlačítka v postranní liště musí být viditelná i v React shellu. */
+body.app.papayai-vision-active .MuiDrawer-paper button.uchop,
+body.app.papayai-vision-active .MuiDrawer-paper .q-harmonika-hlava {
+  position: relative !important;
+  z-index: 1000 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  width: 44px !important;
+  height: 44px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+}
+
+/* Vzhled test: zobrazit všechny prvky v postranní liště. */
+body.app.papayai-vision-active .MuiDrawer-paper * {
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+body.app.papayai-vision-active .MuiDrawer-paper button,
+body.app.papayai-vision-active .MuiDrawer-paper .uchop,
+body.app.papayai-vision-active .MuiDrawer-paper .q-harmonika-hlava,
+body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+  z-index: 1000 !important;
+}
+
+/* Vzhled test: zobrazit všechny rodičovské prvky tlačítek v postranní liště. */
+body.app.papayai-vision-active .MuiDrawer-paper *,
+body.app.papayai-vision-active .MuiDrawer-paper * *,
+body.app.papayai-vision-active .MuiDrawer-paper * * *,
+body.app.papayai-vision-active .MuiDrawer-paper * * * * {
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  display: inherit !important;
+}
+
 </style>
 </head>
 <body class="skin-den">
