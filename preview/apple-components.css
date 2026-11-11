@@ -491,7 +491,7 @@ body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-prima
   min-height: var(--ui-control-height);
   border-radius: var(--ui-control-radius);
   font: inherit;
-  font-weight: 560;
+  font-weight: 600;
   letter-spacing: -.01em;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
@@ -557,7 +557,7 @@ body:is(.skin-den,.skin-noc).app .view :is(input,textarea)::placeholder { color:
 body:is(.skin-den,.skin-noc).app .view :is(input,select,textarea)[aria-invalid="true"],
 body:is(.skin-den,.skin-noc).app .view .pole-chyba { border-color: var(--ui-danger) !important; }
 body:is(.skin-den,.skin-noc).app .view :is(input,select,textarea):disabled { color: var(--ui-ink-quiet) !important; opacity: .7; }
-body:is(.skin-den,.skin-noc).app .view :is(form label,.crm-form label,.crm-form > label) { display: grid; gap: 7px; color: var(--ui-ink); font-weight: 560; }
+body:is(.skin-den,.skin-noc).app .view :is(form label,.crm-form label,.crm-form > label) { display: grid; gap: 7px; color: var(--ui-ink); font-weight: 600; }
 body:is(.skin-den,.skin-noc).app .view :is(form small,.help,.napoveda,.pod) { color: var(--ui-ink-quiet); line-height: 1.45; }
 
 body:is(.skin-den,.skin-noc).app .view .q-vypinac {
