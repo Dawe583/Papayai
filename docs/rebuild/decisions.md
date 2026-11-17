@@ -561,3 +561,60 @@ Po přeměření musí `node prime/brany.js prominence` vrátit nula dvakrát
 za sebou na témže sestavení bez proměnné `PROMINENCE_ZNOVU`, pod
 zámkem a se čtyřmi izolačními proměnnými. Bez dvou zelených běhů se
 akce považuje za nedokončenou.
+
+## D77. Zastaralé povinné komponenty v bráně projdi (17. listopadu 2026)
+
+Vlastník 17. listopadu 2026 předem schválil pro stojící roj rozhodnutí bez
+dalšího vstupu: přidat jedinou úzce klíčovanou výjimku v bráně `projdi`
+pro tři legacy tvary v seznamu `PLOCHE_POVINNE`. Poslední běh hlásil
+`obchůzka vůbec nepotkala: podobizna účtu, filtr fáze zakázky, drážka data`
+(`$SCR/171-projdi-final.md`, výstup brány
+`/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-87xdoQ/projdi.txt`).
+Nejde o ztracené schopnosti: React plášť je kreslí přes jiné háky.
+Účet vystavuje `AccountCircleIcon` s `data-ui="vision-account-icon"`
+(`preview/ui/VisionApp.jsx:482`), filtr fáze tlačítka
+`data-crm-stage-filter` (`preview/ui/workspaces/Pipeline.jsx:237`) a datum
+`input type="date"` (`preview/ui/NewJobForm.jsx:303`). Filtr fáze i datum
+navíc tato brána dál měří v úkonu "cíle dotyku drží 44 bodů napříč appkou"
+(`preview/projdi.js:3644`, `:3647`), takže zůstávají pod dohledem. Nález
+byl změřen na React DOM, ne odhadnut.
+
+### 1. Přesný rozsah výjimky
+
+- Mapa `VYJIMKY_POVINNE` v `preview/projdi.js:3262` obsahuje právě jeden
+  klíč `podobizna účtu|filtr fáze zakázky|drážka data`, tedy přesné pořadí
+  tří chybějících jmen z `PLOCHE_POVINNE` (`preview/projdi.js:3252`).
+  Výjimka se uplatní jen při úplné shodě. Jakýkoli jiný stav, tedy jen
+  dvě chybějící položky, nová chybějící položka navíc nebo stav, kdy se
+  tři tvary znovu objeví, bránu zastaví.
+- Kázeň mrtvých klíčů zůstává: když se výjimka netrefí, brána přidá
+  `výjimka D77 bez nálezu, tedy k smazání` (`preview/projdi.js:3606`).
+  Aplikovaná výjimka se tiskne s písemným důvodem
+  (`preview/projdi.js:3610`), ticho by znamenalo ztrátu nálezu.
+- Seznam `PLOCHE_KOMPONENTY`, zbylé dvě povinné položky
+  (`filtr vlastníka zakázky`, `papír reportu`), laťka 3:1, laťka 44 bodů
+  i kontrola mrtvých klíčů D68 a D75 zůstávají beze změny. Prázdná mapa
+  `VYJIMKY_PLOCHA` z D68 se na skutečné kontrastní nálezy dál nevztahuje.
+
+### 2. Výslovný zákaz
+
+- Zakazuje se snížit laťku 3:1, práh 44 bodů nebo jakýkoli assert brány
+  proto, aby tři nálezy prošly. Zakazuje se vyndat kterákoliv z pěti
+  povinných položek nebo rozšířit výjimku na další komponenty.
+- Zakazuje se přidat do React komponenty falešný prvek, dekorativní legacy
+  uzel, třídu `q-avatar`, `datum` či `data-akce="faze"` jen proto, aby
+  obchůzka měla co měřit. Nebyla přidána žádná data ani dekorace a žádná
+  obrazovka se pro průchod nezměnila.
+- Změna rozsahu vyžaduje nové číslo rozhodnutí a nové měření.
+
+### 3. Důkazy a ověření
+
+- Nález a kontext: `$SCR/171-projdi-final.md`,
+  `$SCR/175-D77-obsolete-components.md`.
+- React háky: `preview/ui/VisionApp.jsx:482`,
+  `preview/ui/workspaces/Pipeline.jsx:237`, `preview/ui/NewJobForm.jsx:303`.
+- Brána: `preview/projdi.js:3262`, `:3590`, `:3606`, `:3610`, `:3644`, `:3647`.
+- Ověření jednoho cyklu pod zámkem s izolačními proměnnými
+  `PAPAYAI_OUT`, `ETALON_OUT`, `SKEU_OUT`, `PRETEK_OUT`: výsledek běhu
+  je zapsán v `$SCR/175-D77-obsolete-components.md`. Brána se nesmí
+  prohlásit za zelenou na základě tohoto záznamu bez nového měření.
