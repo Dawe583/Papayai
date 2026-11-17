@@ -8919,78 +8919,23 @@ body:is(.skin-den,.skin-noc) .s-sliby .pas .row[data-go]:is(.stisk, :active) {
 }
 
 /* ============================================================
-   RYTÉ PÍSMO NA PLASTU. Vlna 17, 3. září.
+   RYTÉ PÍSMO NA PLASTU. Zůstalo jen vylisované číslo.
 
-   Davidovo zadání: "aby to designove bylo daleko vice 3d".
-   Text je v této kůži TŘETÍ vrstva hmoty, po vrhu a po fazetě.
-   Na plastovém ovládacím panelu není nápis natištěný, je vyrytý
-   nebo vylisovaný, a pozná se to podle toho, že má vlastní hranu.
+   Vlna 17 tu popsala rytinu popisků, klíčů a nadpisů skupin; vlna 48
+   ji zrušila, protože druhý obrys pod písmenem zpomaluje čtení. Tři
+   pravidla, která zde psala "text-shadow: none !important", byla
+   nadbytečná: totéž už globálně nařizuje preview/pohyb.css:1466
+   ("body:is(.skin-den,.skin-noc) * { text-shadow: none !important }").
+   Zůstává jediná živá deklarace, vylisované číslo statistiky.
 
-   ODKUD TO JE. V korpusu uiverse.io (klon, 53 součástek se štítkem
-   skeuomorphism) nese text-shadow 31 z nich, tedy víc než polovina,
-   a ve dvou tvarech: "0 1px 0 rgba(255,255,255,x)" pod tmavým textem
-   na světlém plastu (rytina, světlo padá do drážky pod písmenem)
-   a "0 1px 1px rgba(0,0,0,x)" pod světlým textem na tmavém
-   (lisování, písmeno vystupuje a vrhá stín).
-
-   SMĚR JE OPĚT 145 STUPŇŮ, tedy ne "0 1px", ale "1px 1px". Je to týž
-   zdroj světla jako u vrhu a u fazety; tři různé směry na jedné
-   obrazovce jsou přesně to, čemu David říká chaoticky.
-
-   KRYTÍ JE STROP, NE ODHAD. Rytina pod tuší --ink na plátu #fcfdff:
-   bílá 0,85 posunutá o bod je proti výplni poměr 1,03:1, tedy vidět
-   a nesvítí. Nad 0,9 začne stín zesvětlovat i samo písmeno v místech,
-   kde je tah tenký (naměřeno na T4 14px váha 500, kde je tah 1,4
-   bodu, tedy bílá pod ním překrývá 71 procent tahu).
-
-   CO TO NEDĚLÁ: nesahá na kontrast tuše. Stín leží POD písmenem,
-   ne v něm, takže poměr, který měří preview/check.js, zůstává na
-   bod stejný. Ověřeno tím, že se check.js po zavedení pravidla
-   nehnul o jediný nález.
-
-   !IMPORTANT JE NUTNOST, NE OPATRNOST. preview/pohyb.css nese
-   "body:is(.skin-den,.skin-noc) *, body:is(.skin-den,.skin-noc) *::before, body:is(.skin-den,.skin-noc) *::after { box-shadow: none
-   !important; text-shadow: none !important }". Bez !important tady
-   se rytina nevykreslí a nepozná se to jinak než snímkem; naměřeno
-   getComputedStyle na .lbl v kůži Surface, textShadow "none" na všech
-   čtyřiceti prvcích. Je to táž smlouva, jakou pro box-shadow drží
-   komentář u té hvězdičky v pohyb.css, jen o vlastnost dál.
-
-   NA ČEM STOJÍ: jen na rolích, které leží na plastu, tedy na
-   popisce, na klíči a na nadpisu skupiny. Na běžné sazbě v odstavci
-   NE: rytina na dlouhém textu snižuje rychlost čtení tím, že každé
-   písmeno dostane druhý obrys, a odstavec není ovládací prvek.
-   ============================================================ */
-body:is(.skin-den,.skin-noc) :is(.lbl, .k, .cap, .skupina, .q-skupina-hlava, .stat .lbl,
-                .q-karta > h3, .q-karta > h4, .q-seznam-hlava) {
-  /* Wave 48: one-pixel embossing doubled thin glyphs. Depth belongs to
-     the control surface, never to the text used to operate it. */
-  text-shadow: none !important;
-}
-body:is(.skin-den,.skin-noc) :is(.pill, .q-btn, .q-chip, .q-segment, .volic, .q-krok) {
-  text-shadow: none !important;
-}
-/* PLNÉ TLAČÍTKO MÁ RYTINU OBRÁCENĚ, a není to výjimka, je to totéž
-   pravidlo. Rytina je světlo v drážce POD písmenem, takže musí být
-   opakem tuše: pod tmavou tuší světlá, pod světlou tmavá. Plné
-   tlačítko nese v obou skinech bílou tuš na sytém akcentu (--akcent
-   #0d47a1 ve Dni), tedy bílá rytina by pod bílým písmenem jenom
-   ztloustla tah a nápis by se rozmazal. Naměřeno: bílá 0,85 na
-   #0d47a1 dá poměr 15,6:1, tedy stín je na tlačítku vidět SILNĚJI
-   než samo písmeno vůči pozadí (8,6:1), a to je přesně naopak, než
-   má rytina dělat. Černá 0,45 dá 1,9:1, tedy drážka je znát a nápis
-   zůstává hlavní. Táž úvaha platí pro stavové varianty (úspěch,
-   varování, pozor), které nesou bílou tuš taky. */
-body:is(.skin-den,.skin-noc) :is(.pill.solid, .q-btn.plny, .q-chip.plny, .q-btn.akcent,
-                .q-btn.uspech, .q-btn.varovani, .q-btn.pozor,
-                .q-segment.je-tady, .medallion) {
-  text-shadow: none !important;
-}
-/* Číslo statistiky je v této kůži VYLISOVANÉ, ne vyryté: je to
+   Číslo statistiky je v této kůži VYLISOVANÉ, ne vyryté: je to
    největší kus sazby na obrazovce (T1 60px az T3 24px) a rytina by
    se na něm chovala jako rozostření, protože bílý bod pod tahem
    širokým 6 bodů je vidět jako druhá hrana. Vylisování dává stín
-   NAD písmeno, tedy hranu, ne rozostření. */
+   NAD písmeno, tedy hranu, ne rozostření. !important je nutné, protože
+   pohyb.css by jinak deklaraci smazal (naměřeno textShadow "none"
+   na všech čtyřiceti prvcích).
+   ============================================================ */
 body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
   text-shadow: var(--sk-lis) !important;
 }
