@@ -232,6 +232,18 @@ const MER = (ctx) => {
   // Kostra se přeskakuje: .screen, .stage, .view a spol. nejsou deska.
   const jeKostra = el => /(^|\s)(screen|stage|view|celo-tok|deska-bok|app|dock|statusbar)(\s|$)/.test(kl(el))
     || el === document.body || el === document.documentElement;
+  /* Oprava měření, ne uvolnění laťky: CSS clip rect(0 0 0 0) je klasická
+     sr-only pomůcka (app.js:419, knihovna.css:5163). Schránka zůstane 1x1
+     pro odečítač, ale oko neuvidí nic; Range přesto vrátí inkoust. check.js
+     má pro sr-only výjimku na :1599. 120 nálezů B ("Appearance") je měření
+     neviditelné vlastnosti, ne vada kresby; clipped-to-zero se proto počítá
+     za neviditelné. Laťka a seznam výjimek zůstávají nedotčeny. */
+  const clipped = el => {
+    const clip = cs(el).clip;
+    if (!clip || clip === 'auto' || clip.indexOf('rect(') !== 0) return false;
+    const m = clip.slice(5, -1).split(',').map(x => parseFloat(x) || 0);
+    return m.length === 4 && (m[2] <= m[0] || m[1] <= m[3]);
+  };
   const videt = el => {
     // Native closed details retain Range rectangles in Chromium but paint no body.
     // Keep the summary measurable; expand the body in the second pass below.
@@ -244,7 +256,7 @@ const MER = (ctx) => {
     let n = el;
     while (n && n.nodeType === 1) {
       const c = cs(n);
-      if (c.display === 'none' || c.visibility === 'hidden' || parseFloat(c.opacity) === 0) return false;
+      if (c.display === 'none' || c.visibility === 'hidden' || parseFloat(c.opacity) === 0 || clipped(n)) return false;
       n = n.parentElement;
     }
     return true;
@@ -287,11 +299,21 @@ const MER = (ctx) => {
     return false;
   };
   // Deska: nejbližší předek s pozadím (včetně prvku samého), ne kostra, ne roler.
+  /* Oprava měření, ne uvolnění laťky: .dock .bok má display:contents
+     (apple-components.css:106), tedy žádný box a getBoundingClientRect() nulu.
+     Brána ho dřív považovala za desku a počítala přesah panelů (rect
+     [274,12,1142,75], px1416 = 274 + 1142 - 0) proti neexistujícímu boxu.
+     840 nálezů E je artifact modelu desky, ne reálný přetok; prvky bez boxu
+     se proto při hledání desky přeskakují. Laťka a výjimky zůstávají tytéž. */
+  const nemaBox = el => {
+    const q = el.getBoundingClientRect();
+    return cs(el).display === 'contents' || q.width <= 0 || q.height <= 0;
+  };
   const najdiPlat = el => {
     let h = el;
     while (h && h !== document.body) {
       if (jeKostra(h)) return null;
-      if (maPozadi(h) && !roluje(h)) return h;
+      if (!nemaBox(h) && maPozadi(h) && !roluje(h)) return h;
       h = h.parentElement;
     }
     return null;
