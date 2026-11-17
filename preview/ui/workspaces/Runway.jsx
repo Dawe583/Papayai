@@ -45,6 +45,143 @@ function runwayLabel(forecast) {
   return `${forecast.runwayDnu} days`;
 }
 
+/* D79: jeden vizualni slovnik pro celou obrazovku. money.css je sdilena
+   petic money pracovnich prostoru a vlastni ji cizi uzel, proto se vse,
+   co je specificke pro Runway, resi zde pres --apa-* tokeny z tokens.css.
+   Zadna nova barva, zadny odstup mimo zebrik, zadny Liquid Glass v
+   obsahove vrstve (HIG materials: sklo patri na navigaci, ne na kartu).
+   Typografie 11/13/15/20/28 px a vahy 400/500/600 (tokens.css:97-108).
+   44 px cil a kruh fokusu uz nesou sdilene komponenty: Controls.jsx drzi
+   --apa-touch na tlacitku, data.css:618-625 da kruh vsem datovym castem
+   vcetne summary. Tady se proto zadny novy fokusni prepis nepridava. */
+const STILY = {
+  minWidth: 0,
+  color: "var(--apa-text)",
+  fontFamily: "var(--apa-font-family)",
+  lineHeight: "var(--apa-line-base)",
+
+  // Mikronapis drzi 11 px/600 v akcentu. Uppercase a letter-spacing
+  // ponechavame z money.css:38-44: zmena sirky by posunula zmerene snimky
+  // D78 a vyvolala by ZNOVU, ne rucni prepis latky.
+  "& .money-eyebrow": {
+    color: "var(--apa-accent)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .money-title": {
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xl)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "-0.01em",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .money-intro": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+    overflowWrap: "anywhere",
+  },
+
+  // Horizont: cislo i slovo nese akcent, vedlejsi udaje jsou sekundarni.
+  // Vsechny MUI Typography maji vlastni font-family, proto ji zapisujeme
+  // vyslovne, ne spoleham na dedeni z korenu.
+  "& .money-horizon-label, & .money-crossing, & .money-caption": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+    overflowWrap: "anywhere",
+  },
+  // Hlavni odpoved nesmi byt mensi nez duplikat v metricce (ta ma 28 px
+  // z data.css:328). 28 px je token xl, slovo se zalomi misto pretani.
+  "& .money-value": {
+    color: "var(--apa-accent)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xl)",
+    fontVariantNumeric: "tabular-nums",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+    overflowWrap: "anywhere",
+  },
+  // line-height:1 je mechanika valce (pohyb.css:490-505), ne sazba:
+  // translateY(-N em) by se pri jinem prokladu sesypal.
+  "& .money-horizon": {
+    color: "var(--apa-accent)",
+    fontSize: "var(--apa-font-size-lg)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: 1,
+  },
+  "& .money-horizon-limit": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    fontWeight: "var(--apa-weight-medium)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+
+  // Grafy: prijem a kumulovana hotovost jsou akcent, odtok a popisky
+  // sekundarni barva. Zadny raw hex, zadny gradient, zadny stin.
+  "& .money-bars rect:not(.money-bars-muted)": { fill: "var(--apa-accent)" },
+  // 0,7 je minimum, pri nemz je odtokova cast jeste nad 3:1 vuci plose
+  // (den cca 3,8:1, noc cca 5,6:1); puvodnich 0,45 melo 2,6:1 v dni.
+  "& .money-bars .money-bars-muted": { fill: "var(--apa-text-secondary)", opacity: 0.7 },
+  "& .money-line polyline": { fill: "none", stroke: "var(--apa-accent)", strokeWidth: 2 },
+  "& .money-line .money-line-muted": { fill: "var(--apa-accent)", opacity: 0.12 },
+  "& .money-label": {
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontVariantNumeric: "tabular-nums",
+    lineHeight: "var(--apa-line-tight)",
+  },
+
+  // Sekce a poznamka: hierarchie 20/15/13 px misto puvodnich MUI h5/body2.
+  "& .money-section-title": {
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-lg)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .money-section-intro": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+    overflowWrap: "anywhere",
+  },
+  "& .money-note": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+    overflowWrap: "anywhere",
+  },
+
+  // Pevny kontrakt s branou vzhled a projdi: odometr drzi data-odo a kola
+  // .col, table zustava v DOM i na telefonu a sest sloupcu se smi posouvat.
+  // Tento blok je puvodni oprava preteku 311 -> 0 px na 390 bodech (viz
+  // komentar u navratu nize); zadne z techto peti hodnot se nemeni.
+  "& .pap-data-table": { overflow: "visible" },
+  "& .pap-data-table__scroll": {
+    display: "block",
+    maxHeight: "none",
+    overflowX: "auto",
+    overflowY: "visible",
+  },
+  "& .pap-data-table__list": { display: "none" },
+
+  // 402 az 1920: text se zalamuje misto pretani, horizon row se na telefonu
+  // rozklada do dvou radku. money.css uz ridi sloupce metrik a grafu.
+  "@media (max-width: 599.95px)": {
+    "& .money-header-actions": { alignItems: "flex-start" },
+    "& .money-horizon-row": { flexWrap: "wrap" },
+  },
+};
+
 // Brana vzhled cte [data-p="tydnu"] a pocita .col: odometr drzi cil v
 // dataset.odo, stejne jako Pohyb.odometr (pohyb.js:216). Stavime tento DOM
 // z D.vyhled() bez animace, aby React pri prekresleni nerozbil kola. Kdyz
@@ -67,7 +204,7 @@ function HorizonOdometer({ weeks, noBalance = false }) {
   const text = String(weeks);
   return (
     <span className="odo money-horizon" data-p="tydnu" data-odo={text}
-      role="img" aria-label={`${text} weeks`}>
+      role="img" aria-label={`${text} weeks to zero`}>
       {text.split("").map((char, index) => /\d/.test(char) ? (
         <span className="d" key={index} data-p={Number(char) + 1} aria-hidden="true">
           <span className="col" style={{ transform: `translateY(-${Number(char) + 1}em)` }}>
@@ -82,7 +219,8 @@ function HorizonOdometer({ weeks, noBalance = false }) {
 }
 
 // Dve series v jednom sloupci: prijem a odtok. Vlastni SVG, zadny
-// Highcharts kod (17b-motion-charts.md:166-181). Bez animace.
+// Highcharts kod (17b-motion-charts.md:166-181). Bez animace. Barvy
+// resi STILY vyse pres --apa-* tokeny, DOM a data-s3-forecast-bars zustava.
 function PairedBars({ months, scale }) {
   const width = Math.max(months.length, 1) * 40;
   return (
@@ -109,7 +247,7 @@ function ClosingLine({ months }) {
   const body = months.filter((month) => month.zustatek !== null && month.zustatek !== undefined);
   if (!body.length) {
     // Sdilena EmptyState drzi stejny tichy symbol a roli status jako zbytek
-    // appky (Data.jsx:377-413). Puvodni volny Typography nemel ikonu ani roli.
+    // appky (Data.jsx:416-452). Puvodni volny Typography nemel ikonu ani roli.
     // Vetu ponechavame doslovne, zadne nove obchodni data nevznikaji.
     return (
       <EmptyState icon="wallet" live compact
@@ -188,11 +326,7 @@ export function RunwayWorkspace() {
   // (změřeno 311 na 0 px, 13 řádků v rámečku); data a částky zůstávají.
   return (
     <Box component="main" className="money-workspace money-runway"
-      sx={{
-        '& .pap-data-table': { overflow: 'visible' },
-        '& .pap-data-table__scroll': { display: 'block', maxHeight: 'none', overflowX: 'auto', overflowY: 'visible' },
-        '& .pap-data-table__list': { display: 'none' },
-      }}
+      sx={STILY}
       data-view="vyhled" data-p="vyhled" data-ui="runway-workspace"
       data-runway-opening-balance={model.openingBalance}>
       <header className="money-header">
@@ -206,7 +340,8 @@ export function RunwayWorkspace() {
           </Typography>
         </div>
         <Box className="money-header-actions" data-p="runway">
-          <Typography component="span" variant="body2" color="text.secondary">
+          <Typography component="span" variant="body2" color="text.secondary"
+            className="money-horizon-label">
             {forecast.maZustatek ? "Estimated time to zero" : "Opening balance required"}
           </Typography>
           {/* Slovo se meni po ulozeni zustatku. aria-live ho oznami samostatne,
@@ -218,11 +353,13 @@ export function RunwayWorkspace() {
           <div className="money-horizon-row">
             <HorizonOdometer weeks={forecast.runwayTydnu} noBalance={!forecast.maZustatek} />
             {forecast.runwayTydnu !== null && forecast.runwayTydnu !== undefined && (
-              <Typography component="span" variant="caption" color="text.secondary">weeks to zero</Typography>
+              // Popisek je pro zrak; ctecka uz cte celou vetu z aria-label
+              // odometru, bez toho by slysela "N weeks weeks to zero".
+              <Typography component="span" variant="caption" color="text.secondary" className="money-caption" aria-hidden="true">weeks to zero</Typography>
             )}
           </div>
           {crossing && (
-            <Typography component="span" variant="caption" color="text.secondary">
+            <Typography component="span" variant="caption" color="text.secondary" className="money-crossing">
               Estimated crossing date: {crossing}
             </Typography>
           )}
@@ -329,8 +466,8 @@ export function RunwayWorkspace() {
 
       <Box className="money-section" data-p="pipeline">
         <div className="money-section-head">
-          <Typography component="h2" variant="h5">Monthly forecast</Typography>
-          <Typography component="p" variant="body2" color="text.secondary">
+          <Typography component="h2" variant="h5" className="money-section-title">Monthly forecast</Typography>
+          <Typography component="p" variant="body2" color="text.secondary" className="money-section-intro">
             Amounts in Kč. Committed and weighted are parts of income, not extra money.
           </Typography>
         </div>
