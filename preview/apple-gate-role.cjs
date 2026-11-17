@@ -72,8 +72,14 @@ const PATA_DIALOGU = '.q-dialog-pata, .q-plachta-pata, .q-zasuvka-pata, '
 // Pouze DOM hranice mereni. Role, typ inputu i AccName patri browseru.
 const ZMER = vstup => {
   // ZMER se serializuje do prohlizece, proto musi byt koren literal (viz KOREN vyse).
+  // Legacy .view.on je az posledni fallback pro synteticky DOM regresniho
+  // testu (apple-hit-role-test.cjs): ten vklada <div class="view on"> pres
+  // p.setContent a React root tam chybi, takze prvni querySelector vratil
+  // null, ZMER vratil null a p.evaluate spadl (10 x Cannot read properties
+  // of null). V produkci ma React root prednost, .view.on se nevybere.
   const view = document.querySelector(vstup.koren
-    || '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]');
+    || '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]')
+    || document.querySelector('.view.on');
   if (!view) return null;
   const znacka = el => el.tagName.toLowerCase()
     + (el.id ? '#' + el.id : '')
@@ -133,8 +139,21 @@ const ZMER = vstup => {
   return { kandidati, dialogu, bezZrušení: bezZruseni.length, bezZrušeníKde: bezZruseni };
 };
 
+// ZMER vybere mereny koren presne: prvni querySelector(koren), az jako
+// posledni fallback .view.on. Referencni cteni i cleanup musi pouzit ten
+// samy koren, jinak se labelovane uzly hledaji jinde, nez kde je ZMER
+// oznacil. Regresni test (apple-hit-role-test.cjs) vklada synteticky DOM
+// pres <div class="view on"> bez React rootu: puvodni p.locator(koren) tam
+// nenasel cil a 7 x ariaSnapshot vyprselo na 30000ms. V produkci React root
+// existuje, ma prednost, takze se chovani mereni nemeni.
+async function korenMereni(p, koren) {
+  const maRoot = await p.evaluate(k => !!document.querySelector(k), koren);
+  return p.locator(maRoot ? koren : '.view.on');
+}
+
 async function referencni(p, m, koren = KOREN) {
   const cdp = await p.context().newCDPSession(p);
+  const korenLocator = await korenMereni(p, koren);
   try {
     const dom = await cdp.send('DOM.getDocument', { depth: -1, pierce: true });
     const targets = new Map();
@@ -158,7 +177,7 @@ async function referencni(p, m, koren = KOREN) {
       // Date/ColorWell. Jde o pojmenovani role v API, nikoli whitelist chyb.
       const role = ['Date', 'DateTime', 'ColorWell'].includes(rawRole) ? 'textbox' : rawRole;
       const jmeno = n && !n.ignored ? n.name?.value || '' : '';
-      const snapshot = await p.locator(koren).locator('[data-apple-role-target="' + k.index + '"]')
+      const snapshot = await korenLocator.locator('[data-apple-role-target="' + k.index + '"]')
         .ariaSnapshot();
       const pw = hlavickaSnapshotu(snapshot);
       const widget = ROLE_OVLADACE.has(role);
@@ -186,7 +205,8 @@ async function zmer(p, vstup = {}, domMereni) {
       bezJmena: bezJmena.length, bezJmenaKde: bezJmena.map(u => u.popis + ' (' + u.role + ')'),
       rozchod: rozchod.length, rozchodKde: rozchod.map(u => u.popis) };
   } finally {
-    await p.locator(args.koren || KOREN).locator('[data-apple-role-target]').evaluateAll(els =>
+    const korenLocator = await korenMereni(p, args.koren || KOREN);
+    await korenLocator.locator('[data-apple-role-target]').evaluateAll(els =>
       els.forEach(el => el.removeAttribute('data-apple-role-target')));
   }
 }

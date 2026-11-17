@@ -100,8 +100,14 @@ const ZMER = (vstup) => {
      ovladani obsahuje. Navigace (AppBar, Drawer, tabbar) je mimo
      app-content a do mereni nepatri, stejne jako v apple-gate-material.cjs.
      ZMER se serializuje do prohlizece, proto je koren literal, ne konstanta. */
+  /* Legacy .view.on je az posledni fallback pro synteticky DOM regresniho
+     testu (apple-hit-role-test.cjs): ten vklada <div class="view on"> pres
+     p.setContent a React root tam chybi, takze prvni querySelector vratil
+     null, ZMER vratil null a p.evaluate spadl (10 x Cannot read properties
+     of null). V produkci ma React root prednost, .view.on se nevybere. */
   const view = document.querySelector(vstup.koren
-    || '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]');
+    || '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]')
+    || document.querySelector('.view.on');
   if (!view) return null;
 
   const znacka = el => el.tagName.toLowerCase() +
