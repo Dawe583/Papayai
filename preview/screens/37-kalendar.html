@@ -337,9 +337,12 @@
     overflow-wrap: anywhere;
     color: var(--neu-ink);
   }
+  /* Dvourádková mísa drží výšku řádku na 402 i 1440: bez ní se .plan-pod
+     na 402 lámal na 2 řádky (18,2 px navíc) a .plan-telo měl 59,4 proti 41,2. */
   .s-kalendar .plan-pod {
     display: block;
     min-width: 0;
+    min-height: calc(2 * var(--lg-line-base) * var(--lg-font-size-sm));
     margin-top: 2px;
     font-size: var(--lg-font-size-sm);
     line-height: var(--lg-line-base);
