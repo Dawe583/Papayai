@@ -1,11 +1,16 @@
 # GATES-MAP: exact gate migration map for Wave 5 (D73)
 
-Scope: READ ONLY. No repo file, build, gate or commit touched. Scratchpad output only.
+Scope: this document is the only file owned by node 12. No build, gate or commit was run by this
+node. All measurements below are quoted from the named scratchpads and the orchestrator state;
+this node added no new measurement and weakened no bar.
 Authority: D73 `docs/rebuild/decisions.md:397-423`, Wave 5 `docs/32-react-mui-rebuild.md:94-101`,
 GATES charter `docs/33-react-agent-charters.md:149-160`, coupling audit `docs/25-gate-coupling-audit.md`,
 coupling detail `12-react-gate-coupling.md`, BRANY `prime/brany.js:67-219`, five rewrite docs
 (`10-`, `11-`, `13-`, `14-`, `15-`), release evidence `docs/28-release-readiness.md`, decisions
-D68 `:114-142`, D69 `:144-186`, D70 `:187-265`, D71 `:267-322`, D72 `:323-395`.
+D68 `:114-142`, D69 `:144-186`, D70 `:192-265`, D71 `:267-322`, D72 `:328-395`, D73 `:402-428`,
+D74 `:430-467`, D75 `:469-504`, and measured scratchpads 87, 90, 96, 118, 128, 138, 144 plus
+the newest retarget evidence 99, 108, 127, 131, 133, 134, 135, 137, 140 and the orchestrator
+state checkpoint "Green React gates checkpoint".
 
 ## Counts (measured, not from prose)
 
@@ -38,15 +43,129 @@ Workspaces: `today-workspace` (`TodayWorkspace.jsx:194`), `people-workspace` (`P
 Stable specific attributes present: `data-new-job-field`, `data-job-action`, `data-job-id`, `data-drzeni`,
 `data-destructive`, `data-people-client-id`, `data-people-selected-id`, `data-runway-month`,
 `data-today-*`, `data-capture-*`, `data-crm-*`, `data-driver-kpi`, `data-akce`, `data-go`, `data-id`.
-CRITICAL GAP: no `data-p` attribute exists anywhere in `preview/ui/` (grep returns zero). Every planned
-`[data-p="..."]` target below is a REQUIRED NEW HOOK, not an observed selector. `data-public-seo`,
-`data-public-score`, `data-public-refresh` and `public-seo-score-meter` are also absent from `preview/ui/`.
+CORRECTION 17 November (scratchpad 90): the initial claim that no `data-p` exists in `preview/ui/`
+is FALSE. Workspace roots and most subparts carry `data-p`, for example
+`workspaces/Clients.jsx:457,468`, `workspaces/Today.jsx:69,206,242,268,312,343`,
+`workspaces/JobDetail.jsx:112,193,276,326,341` and `workspaces/Pipeline.jsx:102`. Most planned
+`[data-p="..."]` targets below are therefore observed hooks, not new inventions. What stays absent
+from `preview/ui/` is the public-SEO family `data-public-seo`, `data-public-score`,
+`data-public-refresh` and `public-seo-score-meter`. Also, the planned `vision-dashboard-layout` and
+`vision-navbar` selectors belong to the retired `VisionApp.jsx`; the shipped `AppShell.jsx` emits
+`app-content`, `app-topbar` and `app-tabbar`. `[data-ui="today-workspace"]` exists only in the
+parallel top-level `TodayWorkspace.jsx`, not in the workspaces tree, whose Today root is
+`[data-view="prehled"][data-p="prehled"]`.
+
+## Current status after D73 (measured 17 November 2026)
+
+Every exit code below was read directly with `echo $?` on the isolated React artifact
+`build-react-apple/index.html` under one `flock /tmp/papayai.lock`, with `PAPAYAI_OUT`,
+`ETALON_OUT`, `SKEU_OUT` and `PRETEK_OUT` all redirected. A green result from the legacy
+renderer does not transfer to this build (D73 `decisions.md:420-422`).
+
+### Status counts (measured, not from prose)
+
+- Manifest: 95 gates, unchanged. This update names 18 gates; 77 stay unchanged in scope.
+- Green with a recorded exit 0: 11. Retargeted green: 9 (`vzhled`, `shoda`, `pretek`, `vstupy`, `prazdno`, `stul`, `pipeline`, `ui02-ack`, `ui02-vazby`). Generic or DOM-independent, no retarget: 2 (`layer`, `search-clear`).
+- Retargeted and awaiting final re-measure: 1 (`projdi`). The table rows below record earlier red states; later commits are cited in the orchestrator state.
+- React-coupled, retarget in progress: 3 (`prominence`, `d61`, `role`).
+- Generic, no retarget needed, not yet measured green on the React artifact: 3 (`sklo-na-skle`, `material`, `hit`).
+- Exception dispositions: 13 dead keys removed, 7 pins or keys re-measured or re-keyed, 1 narrow key added, 1 decision superseded. Details below.
+- Of the 95 gates, 39 are DOM-dependent and 56 DOM-independent, unchanged from the counts above.
+
+### Retargeted and green (7)
+
+| Gate | Exit and duration | What was retargeted or re-measured | Bar status | Evidence |
+| --- | --- | --- | --- | --- |
+| vzhled | 0, 23.6 s | React root and shell selectors, four settings-card pins and the dark topbar pin | 11 pt, 4.5:1, five widths, four-key localStorage and every other pin string unchanged; only measured surfaces changed | `127-vzhled-topbar-pin.md:26-49`; D74 `decisions.md:430-467` |
+| shoda | 0, 131.2 s | React root, workspace `data-view`, names from `TITLES`, component hooks; 41 screens at 402 and 1440 | `TOL_VYSKA = 1`, `TOL_RADIUS = 0.5`, strict mode and zero-difference rule unchanged | orchestrator state "Green React gates checkpoint"; `118-shoda-after-hooks.md:22-44` records the pre-fix red |
+| pretek | 0, 263.9 s | React root; five dead exceptions removed | classes A to F, 3:1, empty ratchet, widths and combinations unchanged; 0 findings | `140-pretek-deadkeys.md:15-37` |
+| vstupy | 0, 57.4 s | React fields and re-keyed rohatka rows | negative control restores all six patterns, label and inputmode bars unchanged | orchestrator state "Wave 5 green gates", commit `854511b`; `95-a11y-react.md:58-78` records the pre-fix red |
+| prazdno | 0, 57.1 s | `[data-ui="empty-state"]` and 11 React titles; CSS fix limited to `.MuiButton-outlined` | 4.5:1 bar, two skins, two negative controls unchanged | orchestrator state "Wave 5 green gates", commit `31be716`; `95-a11y-react.md:38-56` records the pre-fix red |
+| layer | 0, 145.2 s | none; generic computed `backdrop-filter` over the React artifact | 164 measurements, watchdogs A/B/C and negative control unchanged | `144-gates.log:4`; `96-apple-react-status.md:36` |
+| search-clear | 0, 1.9 s | none; self-authored `file://knihovna.html` fixture | clear, keyboard, focus, 44 px, input/change, idempotence, readonly and disabled unchanged | `95-a11y-react.md:29-36` |
+
+For `search-clear`, retargeting to `[data-ui="app-search"]` would have to delete the native
+`input`/`change` and readonly/disabled assertions, so it was deliberately left on its fixture.
+That keeps the bar; it is not a skipped gate (`95-a11y-react.md:32-36`).
+
+### Retargeted, still red (4 plus one unrun)
+
+| Gate | Exit and duration | Exact blocker | Owner request, no bar change |
+| --- | --- | --- | --- |
+| projdi | 1, 200.7 s (135: 229.3 s) | 3 failures: Promises `dnes` says `4 due today` instead of `3 overdue`; Deadlines person picker has no rows because fixture `D.lide()` is 0; owner-filter pixel contrast 1.00:1 with no hard border | React workspace text, fixture source and a CSS hard border; `VYJIMKY_PLOCHA` stays `{}`, 3:1 bar unchanged (`137-projdi-seven.md:61-87`; `135-d75-obsolete-draw.md:25-41`) |
+| stul | 1, 342.2 s | 150 of 410 measurements are horizontal overflow; React `.app-shell-tabbar` wins the cascade over `appshell.css:266-268` and takes 648 px | AppShell CSS; both D70 exceptions now match with zero dead keys, 40 px bar and zero-difference bar unchanged (`134-stul-react.md:24-59`) |
+| pipeline | 1, 17.7 s | 16 geometry findings, 3 unique assertions: board y 550 against 320, first item y 586 against 420, item bottom 806 against tabbar 780 | `work.css` / `Pipeline.jsx` layout or an owner decision; no threshold lowered (`133-pipeline-react.md:59-78`) |
+| ui02-ack | 1, 15.9 s | one assertion: React MUI Paper has no `aria-modal`, expected `true` | JobDetail `PaperProps`; all 21 assertions kept (`108-ui02-react.md:66-82`) |
+| ui02-vazby | not run | runner stops at first non-zero (`prime/brany.js:401-409`) | re-run after `ui02-ack` is green; all 35 assertions kept (`108-ui02-react.md:68,83-84`) |
+
+### Still needs retarget or first measurement (6)
+
+- `prominence`: structurally React coupled. It counts legacy button classes against a legacy-keyed
+  ratchet, and its negative control injects those same legacy classes, so zero matching React
+  buttons would be a vacuous pass. Needs a semantic or computed-style target and an owner-measured
+  ratchet, never a lower one (`96-apple-react-status.md:39,69`; orchestrator state `86-apple-rest.md`
+  red on legacy).
+- `d61`: hardcodes `.view.on .dock`, `.console-toolbar`, `.slots`, `.neu-card`, `.q-karta`,
+  `.console-main` and `pre.ascii`; needs retarget to `[data-ui="app-topbar"]`,
+  `[data-ui="app-tabbar"]` and the content surface (`96-apple-react-status.md:42,72`).
+- `role`: generic AX core, one legacy corner in the destructive-action selector
+  (`[data-akce="..."]`, `.q-btn.pozor`); retarget that selector only
+  (`96-apple-react-status.md:41,71`).
+- `sklo-na-skle`, `material`, `hit`: generic computed-style or geometry gates, no retarget needed;
+  not measured green on the React artifact because the runner stopped at the first non-zero
+  (`96-apple-react-status.md:37-40,44`).
+
+All six keep their current bars. None is marked done by a static verdict.
+
+### Exceptions re-measured or removed, D68 to D75 (13 removed, 7 re-measured, 1 added, 1 superseded)
+
+| Decision | Gate | Disposition | Count | Bar discipline | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| D68 | projdi | three `VYJIMKY_PLOCHA` keys removed as dead on React; map now `{}` | 3 removed | 3:1 bar, `n.hranice`, sampler, mandatory components, six-item truncation and negative control literally unchanged | `99-projdi-deadkeys.md:38-42`; `decisions.md:114-142` |
+| D69 | shoda | six `VYJIMKY_POCET` keys removed as dead on React; map now `{}` | 6 removed | dead-key mechanism intact; `TOL_VYSKA = 1` and `TOL_RADIUS = 0.5` unchanged | `118-shoda-after-hooks.md:75-83`; `decisions.md:144-186` |
+| D70 | stul | two keys re-keyed to React selectors and both matched after the selector fix | 2 re-measured | 40 px bar and zero-difference bar unchanged, zero dead keys | `134-stul-react.md:10-14,36-42`; `129-stul-after-css.md:21-29` records the pre-fix dead keys; `decisions.md:192-265` |
+| D71 | vzhled, material | legacy settings-card value `rgb(21, 21, 22)` not carried to React; superseded by D74 | 1 superseded | no bar changed; history only | `decisions.md:267-322,466-467` |
+| D72 | pretek | three named `VYJIMKY_PRETEK` keys plus one structural reel exception removed as dead | 4 removed | detectors A to F, ratchet, dead-key check, widths and combinations unchanged; 0 findings | `140-pretek-deadkeys.md:15-21`; `138-apple-geometry.md:21-29`; `decisions.md:328-395` |
+| D74 | vzhled | four settings-card background pins re-measured to React values; dark topbar pin retargeted | 5 re-measured (4 + 1) | 11 pt, 4.5:1, gradient strings, radius and every other threshold unchanged; fourth card pin `nth(3)` still open for the integrator | D74 `decisions.md:430-467`; `127-vzhled-topbar-pin.md:26-49` |
+| D75 | projdi | one new narrow `VYJIMKY_KRESBA` key `kresby 0, textů 0`, printed with reason, failures 8 to 7 | 1 added | the `kresby > 0 && textu > 0` requirement is not lowered; dead-key rule prints `výjimka D75 bez nálezu, tedy k smazání`; `VYJIMKY_PLOCHA` stays empty | `135-d75-obsolete-draw.md:6-14,25-29`; `decisions.md:469-504` |
+
+D68, D69, D70 and D72 exceptions stay written in history but are never carried over silently.
+Every removal above was forced by a measured dead key, not by relaxing a rule
+(D73 `decisions.md:423-424`).
+
+### Stable React hooks now confirmed (observed in source and built artifact)
+
+- Shell and navigation: `[data-ui="vision-app-shell"][data-route]` (`AppShell.jsx:155,162`),
+  `[data-ui="app-content"]` (`:274,282`), `[data-ui="app-topbar"]` (`:214`),
+  `[data-ui="app-tabbar"]` (`:283`), `[data-ui="app-tab"]` (`:293`), `[data-ui="app-brand"]` (`:170`),
+  `[data-ui="app-nav-link"]` with `aria-current="page"` or `data-route` (`:193`),
+  `[data-ui="app-search"]` (`95-a11y-react.md:6`).
+- Workspace roots carry both `data-view` and `data-p`: `[data-view="prehled"][data-p="prehled"]`,
+  `[data-view="nastaveni"][data-p="nastaveni"]`, `[data-view="klienti"][data-p="prehled-klientu"]`,
+  `[data-view="pipeline"]`, `[data-view="sliby"]`, `[data-view="terminy"]`, `[data-view="kalendar"]`,
+  `[data-view="radar"]` (scratchpad 90; `108-ui02-react.md:8-32`; `128-projdi-remaining-13.md:46-60`).
+- Data and empty states: `[data-ui="empty-state"]`, `[data-ui="empty-state-title"]`,
+  `[data-ui="empty-state-detail"]`, `[data-ui="data-table-head-cell"]`, `[data-ui="data-table-row"]`,
+  `[data-ui="data-list-item"]`, `[data-ui="metric-card-label"]`, `[data-ui="chart-frame-series"]`
+  (`components/Data.jsx:89,104,120,283,331,385,389,393,530`).
+- People and jobs: `data-people-client-id`, `data-people-load-more`, `data-people-selected-id`,
+  `data-people-history`, `data-new-job-field`, `data-job-action`, `data-job-delete-dialog`,
+  `data-drzeni` (scratchpad 90; `108-ui02-react.md:11-28`).
+- CRM: `[data-p="faze-sloupec"]`, `data-crm-faze`, `data-crm-id`, `data-crm-scope`,
+  `data-crm-layout`, `data-crm-stage-filter`, `data-p="crmKanban"`, `data-p="crmVazene"`,
+  `data-p="pipeline-metrika"` (`133-pipeline-react.md:17-25`).
+- Calendar and promises: `data-nastroj="mesic"`, `[data-p="mrizka"]`, `[data-p="denSeznam"]`,
+  `[data-p="kalendar-den"]`, `[data-p="formular-slibu"]`, `[data-p="vyber-osoby"]`,
+  `[data-p="seznam"]`, `[data-p="prazdno"]` (`128-projdi-remaining-13.md:46-60`;
+  `137-projdi-seven.md:31-44`).
 
 ## Migration table (55 gates)
 
 Legend: R = observed in `preview/ui/`; HOOK = stable attribute must be emitted by COMP/SHELL before the
 gate can be retargeted; OPEN = no honest React equivalent yet, owner decision required. No threshold is
-lowered anywhere in this table.
+lowered anywhere in this table. The third column preserves the initial plan, including the retired
+`VisionApp.jsx` names `vision-dashboard-layout` and `vision-navbar`; the corrected hook list above and
+the "Current status" section supersede those two names for the gates that have now been retargeted.
 
 | Gate key | Current legacy selector (D67 artifact) | Planned React selector (D73) | Threshold that must stay | Exception to re-evaluate | Verifying evidence |
 | --- | --- | --- | --- | --- | --- |
@@ -133,7 +252,7 @@ Notes on three of them:
 2. Public SEO has the only proven silent-vacuity hazard. The D67 overflow sweep at `public-seo-browser-test.cjs:80` could pass on an empty set; the real marker lives in a legacy fragment and no React component emits `data-public-seo`, `data-public-score`, `data-public-refresh` or the meter. `docs/25:29`, `11-public-seo-rewrite.md:36-75`, `83-wave0-prep.md:137-140`.
 3. D68, D69, D70 and D72 exceptions are keyed to legacy strings, CSS selectors and exact measured numbers. D73 `:418-419` says none carries over automatically; a stale key fails the gate as a dead exception. Concrete cases: D70 `centrovany-konzolovy-obal` lists legacy class names React may not emit; D69 keys name `Main menu`/`Search` counts that D66 regroups; D68 keys `radar` and `terminy` component names; D72 keys `nastaveni` input classes.
 4. Pixel bars were calibrated on legacy geometry. `shoda` 1 px / 0.5 px, `stul` 40 px plus 680/1440 widths, `pretek` 3:1 and empty ratchet, `prazdno` and `vzhled` 4.5:1, `hit` 28x28, `material` token dictionary plus D71 pins. MUI emits different radii, shadows and spacing. Fix the theme or CSS; never lower a bar. `pretek` ratchet may be rebased only once, at the end of Wave 5, with owner approval (`docs/32:99-101`).
-5. No stable hook contract is published yet. `preview/ui/` has zero `data-p` attributes while legacy gates depend on `potvrzeni`, `toastSmaz`, `crmKanban`, `sloupce` and others, and the new components expose a different `data-*` vocabulary. Without one written contract from COMP/SHELL, Wave 5 will invent selectors gate by gate and recreate the vacuity this map is meant to prevent. Also `ai02` is not a gate key; confirm the intended family before Wave 5 starts.
+5. RESOLVED: the hook contract is now observed, not invented. The initial claim of zero `data-p` in `preview/ui/` was false (scratchpad 90). Workspace roots and subparts emit `data-p` and `data-view`, and the stable hook list above records the shell, data, people, job, CRM and calendar hooks confirmed in the built artifact. The remaining hook gap is the public-SEO family (`data-public-seo`, `data-public-score`, `data-public-refresh`, `public-seo-score-meter`) plus the legacy `ai02` naming question: no `ai02` key exists in the 95-gate manifest, so the mapped family stays the DOM-independent `apple-*` mutant gates (`apple-inputs-regression`, `apple-hit-role-regression`, `search-clear`) until the owner confirms otherwise.
 
 ## Discipline statement
 
