@@ -64,12 +64,13 @@ function money(value) {
   return `${data().cislo(Number(value) || 0)} Kč`;
 }
 
-function Metric({ slot, label, value, caption, action, onClick, highlighted }) {
+function Metric({ slot, label, value, caption, action, actionAriaLabel, onClick, highlighted }) {
   return (
     <div className={highlighted ? "s1-metric s1-metric-callout" : "s1-metric"} data-p={slot}>
       <MetricCard label={label} value={value} hint={caption} />
       {action && (
         <Button className="s1-hit" variant="text" size="small" onClick={onClick}
+          aria-label={actionAriaLabel}
           data-p={`${slot}Action`}>
           {action}
         </Button>
@@ -215,7 +216,10 @@ export function TodayWorkspace() {
           <Typography className="s1-eyebrow" variant="caption" color="text.secondary">
             Today
           </Typography>
-          <Typography className="s1-title" variant="h4" component="h1">
+          {/* W17 (audit 181): původní component="h1" duplikoval h1 z AppShell,
+              takže stránka měla dva h1. Změna na h2 ponechává titulek v osnově
+              a nemění vzhled, který řídí třída s1-title a varianta h4. */}
+          <Typography className="s1-title" variant="h4" component="h2">
             What needs your attention?
           </Typography>
           <Typography className="s1-intro" variant="body2" color="text.secondary">
@@ -233,12 +237,18 @@ export function TodayWorkspace() {
       </header>
 
       <MetricRow className="s1-metrics">
+        {/* W17 (audit 181): tři metriky měly stejný přístupný název "All deadlines",
+            takže čtečka obrazovky nerozlišila, který termín otevírá. Unikátní
+            aria-label rozlišuje 3 cíle; viditelný text ani trasa se nemění. */}
         <Metric slot="deadlinesOverdue" label="Overdue" value={deadlines.overdue.length}
-          caption="Past due dates" action="All deadlines" onClick={() => navigate("terminy")} />
+          caption="Past due dates" action="All deadlines" actionAriaLabel="All deadlines (overdue)"
+          onClick={() => navigate("terminy")} />
         <Metric slot="deadlinesToday" label="Due today" value={deadlines.today.length}
-          caption="Today" action="All deadlines" onClick={() => navigate("terminy")} />
+          caption="Today" action="All deadlines" actionAriaLabel="All deadlines (today)"
+          onClick={() => navigate("terminy")} />
         <Metric slot="deadlinesUpcoming" label="Upcoming" value={deadlines.upcoming.length}
-          caption="Next seven days" action="All deadlines" onClick={() => navigate("terminy")} />
+          caption="Next seven days" action="All deadlines" actionAriaLabel="All deadlines (upcoming)"
+          onClick={() => navigate("terminy")} />
         <Metric slot="inbox" label="Inbox" value={captures.length} caption="Waiting in Inbox"
           action="Open Inbox" onClick={() => navigate("hromadka")} highlighted />
       </MetricRow>
