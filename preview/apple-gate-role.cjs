@@ -20,6 +20,14 @@
 'use strict';
 
 const J = require('./apple-gate-journey.cjs');
+/* RETARGET D73. Legacy .view.on je za Reactem skryta a jeji ovladace
+   nejsou videt: na artefaktu build-react-apple mel .view.on 1 koren,
+   0 vidtelnych kandidatu, zatimco zivy pracovni prostor pod
+   [data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]
+   jich mel 1 az 64. Navigace (AppBar, Drawer, tabbar) je mimo
+   app-content a do mereni nepatri, stejne jako v apple-gate-material.cjs.
+   Dialogy zustavaji portalovane do body a meri se na cely document. */
+const KOREN = '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]';
 const RODINA = 'button, a[href], input, select, textarea, summary, '
   + '[role], [tabindex]:not([tabindex="-1"]), .klik, .tap';
 // Separator je ovladaci jen v ohnutem tvaru okna, tedy kdyz je ve
@@ -63,7 +71,9 @@ const PATA_DIALOGU = '.q-dialog-pata, .q-plachta-pata, .q-zasuvka-pata, '
 
 // Pouze DOM hranice mereni. Role, typ inputu i AccName patri browseru.
 const ZMER = vstup => {
-  const view = document.querySelector(vstup.koren || '.view.on');
+  // ZMER se serializuje do prohlizece, proto musi byt koren literal (viz KOREN vyse).
+  const view = document.querySelector(vstup.koren
+    || '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]');
   if (!view) return null;
   const znacka = el => el.tagName.toLowerCase()
     + (el.id ? '#' + el.id : '')
@@ -123,7 +133,7 @@ const ZMER = vstup => {
   return { kandidati, dialogu, bezZrušení: bezZruseni.length, bezZrušeníKde: bezZruseni };
 };
 
-async function referencni(p, m, koren = '.view.on') {
+async function referencni(p, m, koren = KOREN) {
   const cdp = await p.context().newCDPSession(p);
   try {
     const dom = await cdp.send('DOM.getDocument', { depth: -1, pierce: true });
@@ -166,7 +176,7 @@ async function zmer(p, vstup = {}, domMereni) {
   const m = domMereni || await p.evaluate(ZMER, args);
   if (!m) return null;
   try {
-    const uzly = await referencni(p, m, args.koren || '.view.on');
+    const uzly = await referencni(p, m, args.koren || KOREN);
     const bezRole = uzly.filter(u => u.zamysleny && !u.widget);
     const bezJmena = uzly.filter(u => u.widget && !u.jmeno.trim());
     const rozchod = uzly.filter(u => u.rozchod);
@@ -176,7 +186,7 @@ async function zmer(p, vstup = {}, domMereni) {
       bezJmena: bezJmena.length, bezJmenaKde: bezJmena.map(u => u.popis + ' (' + u.role + ')'),
       rozchod: rozchod.length, rozchodKde: rozchod.map(u => u.popis) };
   } finally {
-    await p.locator(args.koren || '.view.on').locator('[data-apple-role-target]').evaluateAll(els =>
+    await p.locator(args.koren || KOREN).locator('[data-apple-role-target]').evaluateAll(els =>
       els.forEach(el => el.removeAttribute('data-apple-role-target')));
   }
 }
