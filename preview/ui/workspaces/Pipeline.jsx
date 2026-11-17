@@ -25,6 +25,115 @@ const SKRYTY = {
   overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0
 };
 
+/* D79: jeden vizualni slovnik teto obrazovky. Vse cte z --apa-* tokenu
+   (preview/ui/tokens.css), zadna nova barva, zadny stin v obsahove vrstve
+   (HIG Materials), zadny Liquid Glass na kartach. Radius card pro desky a
+   karty, capsule pro odznaky, tri urovne textu pres text/secondary/tertiary.
+   Deska dostava jen podklad a zaobleni, bez vertikalniho paddingu, aby
+   geometrie merena branou zustala nedotcena: prvni karta y<=420 (390),
+   deska y<=320 (1440), zadny novy horizontalni pretlak. */
+const VIZ = {
+  board: {
+    background: "var(--apa-surface)",
+    borderRadius: "var(--apa-radius-card)"
+  },
+  stage: {
+    background: "var(--apa-surface-2)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-card)"
+  },
+  stageHead: {
+    color: "var(--apa-text)",
+    fontSize: "var(--apa-font-size-sm)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+    minWidth: 0
+  },
+  /* Akcent jako text na surface-2 meri v Noci 3,82:1 (pod 4,5:1), proto
+     pocet pouziva text token (12,80:1 v Noci) a vyraznost nese vaha. */
+  stageCount: {
+    color: "var(--apa-text)",
+    fontVariantNumeric: "tabular-nums",
+    fontWeight: "var(--apa-weight-semibold)"
+  },
+  card: {
+    background: "var(--apa-surface)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-card)"
+  },
+  cardTitle: {
+    background: "none",
+    border: 0,
+    padding: 0,
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+    color: "var(--apa-text)",
+    textAlign: "left",
+    cursor: "pointer",
+    minHeight: "var(--apa-touch)",
+    overflowWrap: "anywhere"
+  },
+  chip: {
+    display: "inline-flex",
+    alignItems: "center",
+    padding: "0 var(--apa-s1)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-capsule)",
+    background: "var(--apa-surface-2)",
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-xs)",
+    lineHeight: "20px",
+    fontVariantNumeric: "tabular-nums",
+    whiteSpace: "nowrap"
+  },
+  /* Akcent jen jako ne-textova hranice (3,82:1 v Noci, nad 3:1). Text
+     zustava na text tokenu, aby 11 px cislo splnilo 4,5:1 v obou kuzich. */
+  chipAccent: {
+    borderColor: "var(--apa-accent)"
+  },
+  fact: {
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-card)",
+    background: "var(--apa-surface-2)",
+    padding: "var(--apa-s2)"
+  },
+  summary: {
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)"
+  },
+  /* Dva sloupcu od 600 px, jeden na telefonu. auto-fit bez media dotazu,
+     aby se rozvrzeni rizilo sirku obsahu, ne pevnym bodem (402 az 1920). */
+  draftGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
+    gap: "var(--apa-s2)",
+    alignItems: "end"
+  },
+  field: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "var(--apa-s1)",
+    minWidth: 0,
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-sm)",
+    fontWeight: "var(--apa-weight-medium)"
+  },
+  input: {
+    width: "100%",
+    minHeight: "var(--apa-touch)",
+    padding: "0 var(--apa-s2)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-control)",
+    background: "var(--apa-surface)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)"
+  }
+};
+
 /* Pipeline: kanban zakazek po pracovnich fazich. Stejna data a semantika
    jako klasicky modul O.kanban: cti z D.db.zakazky a D.konverze(), presun
    faze jde pres D.posunFazi, klik na kartu otevira detail zakazky. */
@@ -170,15 +279,15 @@ export default function PipelineWorkspace() {
        bez vlastniho onKeyDown. Haky data-crm-id, data-crm-open a data-id
        zustavaji, cte je projdi.js:4449 a pipeline-design-test.cjs:99. */
     return (
-      <article className="work-card-item" key={z.id} data-crm-id={z.id}>
-        <button type="button" className="work-card-title" data-crm-open="zakazka" data-id={z.id}
+      <article className="work-card-item" key={z.id} data-crm-id={z.id} style={VIZ.card}>
+        <button type="button" className="work-card-title work-focus" data-crm-open="zakazka" data-id={z.id}
           onClick={() => otevritDetail(z.id)}
-          style={{ background: "none", border: 0, padding: 0, font: "inherit", textAlign: "left", cursor: "pointer", minHeight: 44 }}>
+          style={VIZ.cardTitle}>
           {z.nazev || "Job"}
         </button>
         {komu && <span className="work-row-sub">{komu}</span>}
         <div className="work-chip-row" style={{ marginTop: "var(--apa-s1)" }}>
-          <ChipLabel text={`${data().cislo(Number(z.cena) || 0)} Kč`} />
+          <ChipLabel text={`${data().cislo(Number(z.cena) || 0)} Kč`} tone="accent" />
           {r.zbyva > 0 && <ChipLabel text={`unbilled ${data().cislo(r.zbyva)}`} />}
           {r.dnu !== null && r.dnu > 0 && <ChipLabel text={`${r.dnu} days in stage`} />}
         </div>
@@ -210,8 +319,11 @@ export default function PipelineWorkspace() {
     return (
       <section key={s.faze} className="work-stage" data-crm-faze={s.faze} data-p="faze-sloupec"
         data-crm-aktivni={neaktivni ? "false" : "true"} hidden={skryt}
-        style={skryt ? { display: "none" } : undefined}>
-        <header className="work-stage-head"><span>{s.jmeno}</span><span data-crm-pocet>{s.radky.length}<span style={SKRYTY}> jobs</span></span></header>
+        style={{ ...VIZ.stage, ...(skryt ? { display: "none" } : {}) }}>
+        <header className="work-stage-head" style={VIZ.stageHead}>
+          <span>{s.jmeno}</span>
+          <span data-crm-pocet style={VIZ.stageCount}>{s.radky.length}<span style={SKRYTY}> jobs</span></span>
+        </header>
         <div className="work-stage-body">
           {s.faze === 0 && !maPraci && <EmptyPipeline onOpen={novaPrijemka} />}
           {s.radky.map(karticka)}
@@ -266,7 +378,7 @@ export default function PipelineWorkspace() {
       </div>
 
       {layout === "board" ? (
-        <div className="work-board" data-crm-kanban data-p="crmKanban">
+        <div className="work-board" data-crm-kanban data-p="crmKanban" role="region" aria-label="Opportunities by phase" style={VIZ.board}>
           {sloupce.map(sloupec)}
         </div>
       ) : (
@@ -280,8 +392,8 @@ export default function PipelineWorkspace() {
       )}
 
       <div className="work-facts" data-p="pipeline-metrika">
-        <div className="work-fact"><span>Unbilled open work</span><strong>{data().cislo(celkem)} Kč</strong></div>
-        <div className="work-fact"><span>Weighted expected revenue</span><strong data-p="crmVazene">{data().cislo(vazene)} Kč</strong></div>
+        <div className="work-fact" style={VIZ.fact}><span>Unbilled open work</span><strong>{data().cislo(celkem)} Kč</strong></div>
+        <div className="work-fact" style={VIZ.fact}><span>Weighted expected revenue</span><strong data-p="crmVazene">{data().cislo(vazene)} Kč</strong></div>
       </div>
 
       {/* Koncept nabidky z legacy fragmentu 45-pipeline.html. Klienti i cena
@@ -289,36 +401,40 @@ export default function PipelineWorkspace() {
           preziva synchronizaci diky lokalnimu stavu. */}
       <section className="work-panel" data-p="crmDraft" aria-label="Proposal draft">
         <h2 className="work-row-sub">Create a proposal draft</h2>
-        <form data-crm-form="draft" onSubmit={(e) => e.preventDefault()} style={{ maxWidth: "100%" }}>
-          <label className="lbl">Client
-            <select data-p="crmKlienti" name="klient" value={draftKlient}
-              onChange={(e) => setDraftKlient(e.target.value)} style={{ width: "100%", minHeight: 44 }}>
-              <option value="">Choose a client</option>
-              {klienti.map((k) => <option key={k.id} value={k.id}>{k.jmeno}</option>)}
-            </select>
-          </label>
-          <label className="lbl" data-p="crmDraftPrice">Price, Kc
-            <input name="cena" type="number" min="1" step="1" value={draftCena}
-              onChange={(e) => setDraftCena(e.target.value)} style={{ width: "100%", minHeight: 44 }} />
-            <Button type="button" variant="outlined" sx={{ minHeight: 44 }}
-              onClick={() => setDraftCena(String(Etalon.data.db.zakazky[0]?.cena || ""))}>Use estimate</Button>
-          </label>
-          <Button type="submit" variant="outlined" sx={{ minHeight: 44 }}>Create draft</Button>
+        <form data-crm-form="draft" onSubmit={(e) => e.preventDefault()} style={{ maxWidth: "100%", display: "flex", flexDirection: "column", gap: "var(--apa-s2)" }}>
+          <div style={VIZ.draftGrid}>
+            <label className="lbl" style={VIZ.field}>Client
+              <select data-p="crmKlienti" name="klient" value={draftKlient}
+                onChange={(e) => setDraftKlient(e.target.value)} style={VIZ.input}>
+                <option value="">Choose a client</option>
+                {klienti.map((k) => <option key={k.id} value={k.id}>{k.jmeno}</option>)}
+              </select>
+            </label>
+            {/* Obsah teto labeli (jedno pole, jedno tlacitko) cte shoda-pipeline-test.cjs:38.
+                Nemeni se, jen obdrzi tokenovy vzhled a grid kolem. */}
+            <label className="lbl" data-p="crmDraftPrice" style={VIZ.field}>Price (CZK)
+              <input name="cena" type="number" inputMode="numeric" min="1" step="1" value={draftCena}
+                onChange={(e) => setDraftCena(e.target.value)} style={VIZ.input} />
+              <Button type="button" variant="outlined" sx={{ minHeight: 44 }}
+                onClick={() => setDraftCena(String(Etalon.data.db.zakazky[0]?.cena || ""))}>Use estimate</Button>
+            </label>
+          </div>
+          <Button type="submit" variant="outlined" sx={{ minHeight: 44, alignSelf: "flex-start" }}>Create draft</Button>
         </form>
       </section>
-      <p className="work-row-sub">Stage probability applies to unbilled work. Invoices and recurring care are included in Runway.</p>
+      <p className="work-row-sub" style={VIZ.summary}>Stage probability applies to unbilled work. Invoices and recurring care are included in Runway.</p>
     </Box>
   );
 }
 
-function ChipLabel({ text }) {
-  return <span className="work-chip-row" style={{ fontSize: 12 }}>{text}</span>;
+function ChipLabel({ text, tone }) {
+  return <span className="work-chip" style={tone === "accent" ? { ...VIZ.chip, ...VIZ.chipAccent } : VIZ.chip}>{text}</span>;
 }
 
 function EmptyPipeline({ onOpen }) {
   return (
     <div className="work-empty" data-p="prazdno">
-      <AppIcon name="briefcase" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+      <AppIcon name="briefcase" size={32} barva="var(--apa-text-secondary)" aria-hidden="true" />
       <h2 className="work-empty-title">No jobs yet</h2>
       <p className="work-empty-copy">Start by creating a new job.</p>
       <Button variant="outlined" onClick={onOpen} sx={{ minHeight: 44 }}>New opportunity</Button>
