@@ -163,7 +163,11 @@ export function AppShell({ children }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [go]);
 
-  const title = TITLES[route] || "Papayai";
+  /* Audit 198 bod 7 a 203 G5: nazev aplikace neni titulek stranky. Vsechny
+     trasy z entry.jsx maji polozku v TITLES, fallback je jen pojistka. Misto
+     "Papayai" vraci titulek Today, aby se nazev appky nikdy neobjevil jako
+     popisek okna. Textovy uzel [data-ui="app-nav-link"] zustava. */
+  const title = TITLES[route] || TITLES.prehled;
   const activeGroup = groupForRoute(route);
 
   return (
@@ -206,6 +210,10 @@ export function AppShell({ children }) {
                     data-ui atributu, sirka 240 px a cil 44 bodu zustavaji. */}
                 <List dense disablePadding aria-label={group.title}>
                   {group.routes.map((item) => (
+                    /* Audit 203 G3: detailni trasa nema vlastni odkaz, ale
+                       rozsviti landing skupiny. AX strom musi videt stejny
+                       stav jako MUI trida Mui-selected, jinak je vyber pro
+                       ctenarky neviditelny. Pocet oznacenych uzlu zustava 1. */
                     <ListItemButton
                       key={item}
                       component="button"
@@ -219,7 +227,14 @@ export function AppShell({ children }) {
                          item === GROUP_LANDING[group.title] &&
                          !group.routes.includes(route))
                       }
-                      aria-current={route === item ? "page" : undefined}
+                      aria-current={
+                        route === item ||
+                        (activeGroup === group.title &&
+                         item === GROUP_LANDING[group.title] &&
+                         !group.routes.includes(route))
+                          ? "page"
+                          : undefined
+                      }
                       onClick={() => go(item)}
                     >
                       <ListItemIcon aria-hidden="true">
@@ -257,6 +272,11 @@ export function AppShell({ children }) {
                 <ArrowBackIcon aria-hidden="true" />
               </IconButton>
 
+              {/* Audit 181 G2: duplicita h1 uz nehrozi, V5-01 v
+                  workspaces/Today.jsx:229 presunul titulek stranky na h2.
+                  Shell proto zustava jedinym h1, jinak by Today,
+                  Automation a Github nemely zadny nadpis prvni urovne.
+                  Trida, variant, data-ui i textovy uzel zustavaji. */}
               <Typography
                 component="h1"
                 variant="h6"
@@ -267,22 +287,28 @@ export function AppShell({ children }) {
                 <span className="app-shell-title-label" data-ui="app-nav-link">{title}</span>
               </Typography>
 
+              {/* Audit 181 G1: na telefonu CSS skryje text ovladacu pres
+                  display:none a ikony jsou aria-hidden, takze by zustala tri
+                  nepojmenovana tlacitka. Vlastni aria-label drzi jmeno v AX
+                  storm i bez textu; znak '/' je jen napoveda, ne soucast jmena. */}
               <div className="app-shell-controls">
                 <Button
                   variant="secondary"
                   className="app-shell-control app-shell-search"
                   dataUi="app-search"
+                  aria-label="Search"
                   aria-keyshortcuts="/"
                   startIcon={<SearchIcon aria-hidden="true" />}
                   onClick={() => go("hledani")}
                 >
                   <span>Search</span>
-                  <kbd data-ui="app-search-shortcut">/</kbd>
+                  <kbd data-ui="app-search-shortcut" aria-hidden="true">/</kbd>
                 </Button>
                 <Button
                   variant="secondary"
                   className="app-shell-control"
                   dataUi="app-actions"
+                  aria-label="Actions"
                   startIcon={<BoltIcon aria-hidden="true" />}
                   onClick={() => go("ukony")}
                 >
@@ -292,6 +318,7 @@ export function AppShell({ children }) {
                   variant="primary"
                   className="app-shell-control app-shell-capture"
                   dataUi="app-capture"
+                  aria-label="Capture"
                   startIcon={<MicIcon aria-hidden="true" />}
                   onClick={() => go("zapis")}
                 >
@@ -327,6 +354,11 @@ export function AppShell({ children }) {
           {D66_GROUPS.map((group) => (
             <BottomNavigationAction
               key={group.title}
+              /* Audit 203 G2 a 181 G1: label je React uzel, takze se MUI
+                  nemusi vzdy podarit odvodit jmeno tlacitka z textu.
+                  Vlastni aria-label drzi stejne slovo jako viditelna
+                  znacka a nemeni geometry ani data-ui popisky. */
+              aria-label={group.title}
               label={<span className="app-shell-tab-label" data-ui="app-nav-link">{group.title}</span>}
               value={group.title}
               data-ui="app-tab"
