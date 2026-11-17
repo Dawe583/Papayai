@@ -421,3 +421,42 @@ nyní se uplatní jako tokenová vrstva nad komponentovým systémem.
 
 Toto rozhodnutí nahrazuje D67 v plném rozsahu. Veškerá práce na legacy
 rendereru se považuje za history evidence, ne za finální podobu produktu.
+
+## D74. Piny karet nastavení v bráně vzhled po přechodu na React (17. listopadu 2026)
+
+D73 převedl PWA na React MUI a brána `vzhled` se zpřesnila na React DOM.
+Hodnoty, které D71 zapsal pro karty nastavení, byly specifické pro legacy
+renderer: blanketové pravidlo `var(--ui-page)` vynutilo `rgb(21, 21, 22)`
+v obou kůžích. V React buildu už toto pravidlo neplatí, proto se mění
+pouze pin výplně těchto karet.
+
+### 1. Naměřené hodnoty React karet
+
+Měření nad izolovaným sestavením `build-react-apple/index.html` selektorem
+`[data-view="nastaveni"][data-p="nastaveni"] .s4-card` dává:
+
+- denní kůže (`skin-den`): `background-color: rgba(255, 255, 255, 0.7)`,
+  `background-image: none`, `border-radius: 18px`, `color: rgb(34, 33, 26)`.
+- noční kůže (`skin-noc`): `background-color: rgba(28, 28, 30, 0.7)`,
+  `background-image: none`, `border-radius: 18px`, `color: rgb(245, 242, 232)`.
+- při emulaci `prefers-reduced-transparency: reduce` i `prefers-contrast: more`
+  v noční kůži má karta `background-color: rgb(23, 23, 19)`.
+
+V `preview/vzhled-test.js` se proto mění jen čtyři piny `background` karet
+(`appearanceSurface`, `dataSurface`, `deviceSurface`, `connectionSurface`)
+na hodnotu zvolenou podle `colorScheme`. Všechna ostatní tvrzení, přesné
+gradientové řetězce, poloměr 20 px na doku, barvy textu, laťka 11 bodů,
+kontrastní laťky 4,5:1 a všechny další prahy zůstávají doslova nezměněny.
+V sestaveném artefaktu se uvedeným selektorem nacházejí tři sekce
+`s4-card`; čtvrtý pin (`nth(3)`) touto změnou není vyřešen a zůstává
+otevřeným zjištěním pro integrátora.
+
+### 2. Výslovný zákaz
+
+- Zakazuje se snížit jakoukoli laťku či práh brány `vzhled` proto, aby nové
+  hodnoty prošly. Pin se zpřesňuje na nový renderer, měření se neoslabuje.
+- Zakazuje se pin přenést na jiný prvek než na čtyři karty nastavení výše
+  uvedeným selektorem. Dock, horní lišta a kontrastní ani textové laťky
+  nejsou součástí tohoto pinu a zůstávají nedotčeny.
+- D71 zůstává historickým záznamem pro legacy renderer; jeho hodnota
+  `rgb(21, 21, 22)` se na nový build nepřenáší.
