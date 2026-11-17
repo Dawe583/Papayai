@@ -437,11 +437,12 @@ body:is(.skin-den,.skin-noc).app .view[data-view="uvod"] .q-kroky { width: min(1
     -webkit-overflow-scrolling: touch;
   }
   body:is(.skin-den,.skin-noc).app .view[data-view="nabidky"] .crm-panel > .crm-toolbar:has([data-proposal-filter])::-webkit-scrollbar { display: none; }
+  /* Mobilní větev dědí 14 px jako stůl: 12 px dávalo 44 proti 47 bodům (10 nálezů).
+     Vodorovné scrollování a 11 px padding zůstávají, mění se jen velikost písma. */
   body:is(.skin-den,.skin-noc).app .view[data-view="nabidky"] [data-proposal-filter] {
     flex: 0 0 auto;
     min-height: 40px;
     padding-inline: 11px;
-    font-size: 12px;
   }
   body:is(.skin-den,.skin-noc).app .view:is([data-view="automation-sends"],[data-view="automation-accounts"],[data-view="automation-replies"]) .stats.divided { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body:is(.skin-den,.skin-noc).app .view[data-view="radar"] .seo-dashboard { grid-template-columns: minmax(0, 1fr); }
