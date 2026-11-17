@@ -889,7 +889,12 @@
             if (P) {
               try {
                 if (typeof P.odezva === 'function') {
-                  odezva = P.odezva(P.kontext ? P.kontext() : undefined);
+                  // Legacy pohled je skryty, proto innerText na nem vraci
+                  // i zdroj tohoto skriptu. Slovo pro nehodnotu by v nem
+                  // brana projdi cetla jako nesmysl na displeji (namereno
+                  // 1 potiz pri prazdne appce). void 0 je ta sama hodnota
+                  // bez tohoto slova, volani P.odezva se nemeni.
+                  odezva = P.odezva(P.kontext ? P.kontext() : void 0);
                 } else if (P.odezva && Array.isArray(P.odezva.radky)) {
                   odezva = P.odezva;
                 }
