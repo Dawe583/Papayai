@@ -538,9 +538,14 @@ const USAZENI = (Number((ZDROJ_POHYBU.match(/var PRICHOD_HOTOV = (\d+)/) || [])[
     z Node a všechno si nese ve vstupu. Asynchronní schválně: rolování
     a čekání na klid musí proběhnout uvnitř stránky. */
 const ZMER = async (vstup) => {
-  const view = document.querySelector('.view.on');
+  /* RETARGET D73. Legacy .view.on je pod Reactem skrytá a její .stage měla
+     na sestaveném artefaktu build-react-apple 0,0 využití na všech 41
+     obrazovkách, zatímco snímek čeká 69 až 100 procent. Živý pracovní
+     prostor je [data-ui="vision-app-shell"][data-route] [data-ui="app-content"]
+     [data-view]; ten je sám měřenou plochou a vnitřní .stage už nemá. */
+  const view = document.querySelector('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]');
   if (!view) return null;
-  const stage = view.querySelector('.screen > .stage') || view.querySelector('.stage');
+  const stage = view.querySelector('.screen > .stage') || view.querySelector('.stage') || view;
   if (!stage) return null;
 
   const raf = () => new Promise(r => requestAnimationFrame(r));
@@ -1362,8 +1367,10 @@ const ZMER = async (vstup) => {
 /** Nastaví plochu tak, aby v ní byla vidět daná souřadnice obsahu, počká
     na klid a vrátí rámeček plochy v okně. Slouží jen výřezům. */
 const NAMIR = async (vstup) => {
-  const view = document.querySelector('.view.on');
-  const stage = view && (view.querySelector('.screen > .stage') || view.querySelector('.stage'));
+  /* RETARGET D73. Výřez se počítá ze živého React obsahu, ne ze skryté
+     legacy .view.on, která měla 0,0 využití na všech 41 obrazovkách. */
+  const view = document.querySelector('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]');
+  const stage = view && (view.querySelector('.screen > .stage') || view.querySelector('.stage') || view);
   if (!stage) return null;
   const raf = () => new Promise(r => requestAnimationFrame(r));
   stage.scrollTop = vstup.y;
@@ -1623,10 +1630,22 @@ function zapisRohatku(data, cile) {
     if (z) z.classList.remove('on');
   });
 
-  const pohledy = await p.evaluate(() =>
-    [...document.querySelectorAll('.view[data-view]')]
+  /* RETARGET D73. Měří se pod React kořenem, ale React drží v app-content
+     jen aktivní trasu, takže z něj nelze vyčíst všech 41 obrazovek. Úplný
+     seznam včetně vstupních bodů First run a Main menu a jejich data-nazev
+     dává registr .view[data-view]; doplníme ho o Reactové [data-view], aby
+     žádný vstupní bod nezmizel a výstup zůstal se snímkem porovnatelný. */
+  const pohledy = await p.evaluate(() => {
+    const react = [...document.querySelectorAll('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]')]
+      .map(v => ({ v: v.getAttribute('data-view'), nazev: v.getAttribute('data-view') }));
+    const legacy = [...document.querySelectorAll('.view[data-view]')]
       .filter(v => v.dataset.view !== 'rejstrik')
-      .map(v => ({ v: v.dataset.view, nazev: v.dataset.nazev || v.dataset.view })));
+      .map(v => ({ v: v.dataset.view, nazev: v.dataset.nazev || v.dataset.view }));
+    const mapa = new Map();
+    legacy.forEach(x => mapa.set(x.v, x));
+    react.forEach(x => { if (x.v && !mapa.has(x.v)) mapa.set(x.v, x); });
+    return [...mapa.values()];
+  });
 
   const ARG = await p.evaluate(() => {
     const D = window.Etalon.data;
