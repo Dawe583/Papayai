@@ -1304,7 +1304,11 @@ function jePolopruhledne(c, klic) {
         assert.equal(accessibleDock.filter, 'none');
         if (preference.name === 'prefers-contrast') {
           assert.equal(new Set(accessibleDock.border).size, 1);
-          assert.match(accessibleDock.border[0], /^(?:rgb|color)\(/);
+          /* Stejna vlastnost uz nize v teto brane (!629) povoluje rgba a CSS
+             ji pouziva zamerne pro kontrastni hranu. Puvodni regex ji zde
+             odmitel, takze brana odporovala sama sobe; sjednoceni neni
+             uvolneni latky. */
+          assert.match(accessibleDock.border[0], /^(?:rgba?|color)\(/);
         }
       }
       await dockMedia.send('Emulation.setEmulatedMedia', { features: [] });
