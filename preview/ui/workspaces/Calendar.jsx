@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import AppIcon from "../AppIcon.jsx";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { subscribeDataChanged } from "../data-events.js";
 import "./work.css";
 
@@ -46,6 +48,13 @@ function udalosti() {
 
 function dnesIso() { return denIso(new Date()); }
 
+// Prázdný subscriber (audit 187 a 213, uzel W2) po změně dat nic nepřekreslil,
+// proto kalendar stále ukazoval staré termíny. Překreslení až po oznámení.
+function useObnoveni() {
+  const [, prekresli] = useState(0);
+  useEffect(() => subscribeDataChanged(() => prekresli((x) => x + 1)), []);
+}
+
 export default function CalendarWorkspace() {
   const [zobrano, setZobrano] = useState(new Date());
   const [vybranyDen, setVybranyDen] = useState(dnesIso());
@@ -55,7 +64,7 @@ export default function CalendarWorkspace() {
   const [mesicPressed, setMesicPressed] = useState(false);
   const mrizkaRef = useRef(null);
 
-  useEffect(() => subscribeDataChanged(() => {}), []);
+  useObnoveni();
 
   const prvni = new Date(zobrano.getFullYear(), zobrano.getMonth(), 1);
   const posun = (prvni.getDay() + 6) % 7;
@@ -98,10 +107,15 @@ export default function CalendarWorkspace() {
           <p className="work-intro">One surface for everything with a day: obligations, deadlines, meetings, tasks.</p>
         </div>
         <div className="work-toolbar" data-p="kalendar-ovladani">
-          <Button variant="text" onClick={() => setZobrano(new Date(zobrano.getFullYear(), zobrano.getMonth() - 1, 1))} sx={{ minHeight: 44 }} aria-label="Previous month">&lt;</Button>
-          <Button variant="outlined" data-nastroj="mesic" aria-pressed={mesicPressed ? "true" : "false"}
+          <Button variant="text" onClick={() => setZobrano(new Date(zobrano.getFullYear(), zobrano.getMonth() - 1, 1))} sx={{ minHeight: 44 }} aria-label="Previous month">
+            <ChevronLeftIcon />
+          </Button>
+          {/* Hák měsíce čte projdi.js:2542-2548, viditelný stav přidává audit 187 G7. */}
+          <Button variant={mesicPressed ? "contained" : "outlined"} data-nastroj="mesic" aria-pressed={mesicPressed ? "true" : "false"}
             onClick={() => setMesicPressed((stav) => !stav)} sx={{ minHeight: 44 }}>{mesicStr}</Button>
-          <Button variant="text" onClick={() => setZobrano(new Date(zobrano.getFullYear(), zobrano.getMonth() + 1, 1))} sx={{ minHeight: 44 }} aria-label="Next month">&gt;</Button>
+          <Button variant="text" onClick={() => setZobrano(new Date(zobrano.getFullYear(), zobrano.getMonth() + 1, 1))} sx={{ minHeight: 44 }} aria-label="Next month">
+            <ChevronRightIcon />
+          </Button>
           <Button variant="outlined" onClick={icsExport} sx={{ minHeight: 44 }}>Export ICS</Button>
         </div>
       </div>
@@ -120,7 +134,11 @@ export default function CalendarWorkspace() {
             <div key={iso} className="work-calendar-cell" role="button" tabIndex={0}
               aria-label={`${denLabel(d)}: ${seznam.length ? seznam.map((u) => DRUH[u.druh] || "deadline").join(", ") : "no events"}`}
               data-today={iso === dnes} data-selected={iso === vybranyDen} data-den={iso}
-              onClick={() => vyberDen(iso)} onKeyDown={(e) => { if (e.key === "Enter") vyberDen(iso); }}>
+              onClick={() => vyberDen(iso)}
+              onKeyDown={(e) => {
+                // role=button musí reagovat i na mezerník (audit 195 G5, 31 dní v mřížce).
+                if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); vyberDen(iso); }
+              }}>
               <span className="work-calendar-num">{d.getDate()}</span>
               {seznam.slice(0, 3).map((u, index) => <span key={u.id || `${iso}-${index}`} className="work-calendar-dot" title={`${u.nadpis} · ${DRUH[u.druh] || "deadline"}`} />)}
               {seznam.length > 3 && <span className="work-row-sub">+{seznam.length - 3}</span>}
@@ -141,9 +159,10 @@ export default function CalendarWorkspace() {
             <ul className="work-list" data-p="denSeznam">
               {denni.map((u, index) => (
                 <li className="work-row" key={u.id || `${vybranyDen}-${index}`}>
-                  <span className="work-row-main"><strong className="nazev">{u.nadpis}</strong><span className="work-row-sub">{DRUH[u.druh] || "deadline"}{u.pod ? ` · ${u.pod}` : ""}</span></span>
-                  {/* Hák splnUkolu: přístupný název se bere z viditelného .nazev. */}
-                  <button type="button" role="checkbox" aria-checked={false} aria-label={u.nadpis}
+                  <span className="work-row-main"><strong className="nazev">{u.nadpis}<span style={{ fontSize: 12, fontWeight: 400, color: "var(--neu-ink-2)", marginLeft: 6 }}> Mark done</span></strong><span className="work-row-sub">{DRUH[u.druh] || "deadline"}{u.pod ? ` · ${u.pod}` : ""}</span></span>
+                  {/* Audit 195 G2: název checkboxu nese i viditelné sloveso akce.
+                      projdi.js:2566 porovnává jméno přesně s .nazev, proto sloveso přidáváme do obou. */}
+                  <button type="button" role="checkbox" aria-checked={false} aria-label={`${u.nadpis} Mark done`}
                     data-akce="splnUkol" style={{ minHeight: 44, minWidth: 44, flexShrink: 0 }} />
                 </li>
               ))}
