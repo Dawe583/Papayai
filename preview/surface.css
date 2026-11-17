@@ -434,10 +434,10 @@ body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.lbl, .head-line, .pair
 }
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.lbl, .head-line, .pair.deska-hlava):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka)))::before,
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.lbl, .head-line, .pair.deska-hlava):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka)))::after { display: none !important; }
-body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(.deska-bok):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka))) { padding-inline: 0; }
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(.deska-bok):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka))) { padding-inline: var(--s1); }
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .flaps { gap: 0; }
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .flaps .flap {
-  min-width: 0; padding: 0; font-size: 40px; line-height: 1.2;
+  min-width: 0; padding: 0 var(--s1); font-size: 40px; line-height: 1.2;
   background: transparent !important; border: 0; box-shadow: none !important;
   color: var(--ink); font-family: var(--surface-display); font-style: normal;
 }
