@@ -101,8 +101,9 @@ echo $?                                   # read the exit code here, never throu
 `npm test` (`package.json:9-11`) needs a prior build, `npm install` and `npx playwright install chromium`; it is one gate, not a suite, and it does not run the build.
 
 **Batching.** One manifest run exceeds 250 s per command, so run keys in small groups and record after each batch
-(`tasks/cil-apple.md:127-128`). Measured singles: `stul` 343.9 s, `kompozice` 261 s, full `pretek` 557 s. Never run two
-gates at once; they are not deterministic (`tasks/cil-apple.md:125-126`).
+(`docs/23-apple-hig-production-plan.md`). Measured singles: `stul` 343.9 s, `kompozice` 261 s, full `pretek` 557 s.
+Never run two gates at once; they are not deterministic. The old source `tasks/cil-apple.md` was removed from HEAD by
+`7d60348`.
 
 **Isolated output.** When another agent is measuring, redirect both the build and the gate output: `PAPAYAI_OUT` for the
 artifact (`preview/build.py:2179`) and `ETALON_OUT` (default `/tmp/etalon-dev`, `preview/check.js:122`), `SKEU_OUT`
