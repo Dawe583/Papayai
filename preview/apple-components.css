@@ -489,10 +489,14 @@ body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] .nm {
 /* Světlý vzhled držel na tmavém skle docku tmavý inkoust rgb(29,29,31).
    Změřeno 17. 11. 2026 na 402 x 874: Papayai 1,19:1, Jobs/Runway/Cash/
    Inbox 1,14:1 proti podkladu rgb(6,11,39), tedy pod laťkou 4,5:1.
+   Na stole 1400 x 900 ve světlém vzhledu zůstávaly pod laťkou Overview
+   a Actions 1,19:1, Papayai, Daily work, Clients, Growth a M zhruba
+   1,19:1, ⌘ K a Not signed in 2,49:1. Selektory proto pokrývají i boční
+   panel a ovládání účtu, ne jen mobilní lištu.
    Apple HIG (color#Liquid-Glass-color) žádá sytý inkoust na materiálu,
    proto funkční vrstva lišty dostává i ve světlém vzhledu světlý inkoust.
    Obsahová kůže a tmavý vzhled zůstávají beze změny. */
-body.skin-den.app.liquid .view.on .dock :is(.console-toolbar,.console-tools,.bok-znak,.bok-znak small,.slots,.slot,.bok-p,.nm) {
+body.skin-den.app.liquid .view.on .dock :is(.console-toolbar,.console-tools,.bok-znak,.bok-znak small,.slots,.slot,.bok-p,.nm,.vision-breadcrumb,.vision-breadcrumb span,.console-actions,.console-actions span,.q-ucet-text b,.q-ucet-mail,.q-avatar,.q-ucet-podobizna,.q-klavesa,.vision-sidenav-brand,.sidebar-group-title) {
   color: var(--neu-povrch) !important;
 }
 
@@ -970,7 +974,7 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
   /* Zvýšený kontrast mění sklo lišty na --mat-thick, tedy na světlou
      plochu i ve světlém vzhledu. Inkoust se vrací k tmavému, jinak by
      světlý text na této ploše klesl pod 4,5:1. */
-  body.skin-den.app.liquid .view.on .dock :is(.console-toolbar,.console-tools,.bok-znak,.bok-znak small,.slots,.slot,.bok-p,.nm) {
+  body.skin-den.app.liquid .view.on .dock :is(.console-toolbar,.console-tools,.bok-znak,.bok-znak small,.slots,.slot,.bok-p,.nm,.vision-breadcrumb,.vision-breadcrumb span,.console-actions,.console-actions span,.q-ucet-text b,.q-ucet-mail,.q-avatar,.q-ucet-podobizna,.q-klavesa,.vision-sidenav-brand,.sidebar-group-title) {
     color: var(--neu-ink) !important;
   }
   body:is(.skin-den,.skin-noc).app.liquid :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
