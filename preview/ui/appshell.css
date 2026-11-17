@@ -262,7 +262,9 @@ html.papayai-vision-active .app-shell {
 
 /* Telefon: trvala listu se schova a osm D66 skupin zustane dostupnych v
    posouvacem tabbaru. Zadna skupina se neskriva za dalsi klik - stop rule
-   charteru SHELL (docs/33:109). */
+   charteru SHELL (docs/33:109). Tohle display:none samo nestaci: MUI vstrikuje
+   flex az za tento soubor, takze AppShell.jsx vyda display:none od 900 px
+   pres sx (namereno 648 px tabbaru na 1024 px, [data-view] jen 32 px). */
 .app-shell-tabbar {
   display: none;
 }

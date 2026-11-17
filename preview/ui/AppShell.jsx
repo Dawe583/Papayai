@@ -289,9 +289,15 @@ export function AppShell({ children }) {
           </main>
         </div>
 
+        {/* MUI vstrikuje .MuiBottomNavigation-root { display: flex } az za
+            appshell.css. Na 1024 px tabbar zabrat 648 px v `.app-shell`
+            radu, prepisal CSS display:none a [data-view] zustal 32 px.
+            sx vyda display:none od md (900 px) prave v MUI kaskade. Pod
+            900 px zustava flex a osm D66 skupin je v posouvacem tabbaru. */}
         <BottomNavigation
           className="app-shell-tabbar apa-glass"
           data-ui="app-tabbar"
+          sx={{ display: { xs: "flex", md: "none" } }}
           showLabels
           value={activeGroup}
           onChange={(_event, value) => go(GROUP_LANDING[value])}
