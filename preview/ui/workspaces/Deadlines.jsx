@@ -158,7 +158,7 @@ export function DeadlinesWorkspace() {
   const otevri = (view) => window.Etalon?.app?.jdi?.(view);
 
   const videt = ROZSAHY.filter(([klic]) => rozsah === "vse" || klic === rozsah)
-    .filter(([klic]) => model.skupiny[klic].length > 0);
+    .filter(([klic]) => (model.skupiny[klic]?.length ?? 0) > 0);
 
   return (
     <Box component="main" className="s5-workspace s5-terminy" data-view="terminy" data-p="terminy" data-ui="deadlines-workspace">
@@ -226,7 +226,7 @@ export function DeadlinesWorkspace() {
               <section key={klic} data-p="skupina-terminu">
                 <h3 className="s5-card-title">{popisek}</h3>
                 <ul className="s5-list">
-                  {model.skupiny[klic].map((u) => (
+                  {(model.skupiny[klic] ?? []).map((u) => (
                     <li className="s5-row" key={u.id || `${u.druh}-${u.den}-${u.nadpis}`}
                       data-p="radek-termin" data-den={u.den || ""} data-druh={u.druh}>
                       <span className="s5-row-main">
