@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Select, TextField } from "@mui/material";
+import { Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Select, TextField } from "@mui/material";
 import AppIcon from "../AppIcon.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./work.css";
@@ -86,6 +86,8 @@ export default function ProposalsWorkspace() {
   const [novyKlient, setNovyKlient] = useState("");
   const [novySablon, setNovySablon] = useState("web");
   const [novyCena, setNovyCena] = useState("");
+  const [rozhodnuti, setRozhodnuti] = useState(null);
+  const [duvodOdpovedi, setDuvodOdpovedi] = useState("");
 
   useEffect(() => subscribeDataChanged(() => {}), []);
 
@@ -105,11 +107,12 @@ export default function ProposalsWorkspace() {
       return;
     }
     if (n.stav === "odeslaná") {
-      const jmeno = data().jmenoKlienta(n.klient) || "proposal";
-      const volba = window.confirm(`${jmeno}:\n1 Accepted\n2 Rejected\n3 Sent again\n(Cancel keeps it sent)`);
-      if (!volba) return;
-      posunStav(n.id, "odeslaná");
-      data().rekni && data().rekni("Clock starts today");
+      /* Audity 187/195/201: window.confirm zahazoval zvolenou odpoved, kazdy
+         OK odeslal nabidku znovu a nativni prompt nejde ovladat klavesnici.
+         MUI Dialog da tri skutecne akce, policko duvodu a fokus/Cancel/Escape;
+         zapis stale probiha pres posunStav a D.zmen(). */
+      setRozhodnuti(n);
+      setDuvodOdpovedi(n.duvod || "");
       return;
     }
     if (n.stav === "přijatá") {
@@ -117,6 +120,25 @@ export default function ProposalsWorkspace() {
       return;
     }
     data().rekni && data().rekni(`Rejected${n.duvod ? `, ${n.duvod}` : ", no reason"}`);
+  };
+
+  /* Volba z dialogu zapise odpoved jednou pres puvodni posunStav, takze zustava
+     jedna cesta D.zmen() a zadny stav se neodvozuje z navratu window.confirm. */
+  const rozhodni = (akce) => {
+    const n = rozhodnuti;
+    if (!n) return;
+    if (akce === "accepted") {
+      posunStav(n.id, "přijatá");
+      data().rekni && data().rekni(`Accepted, ${data().cislo(Number(n.cena) || 0)} Kc. Tap it again to start the job.`);
+    } else if (akce === "rejected") {
+      posunStav(n.id, "odmítnutá", duvodOdpovedi);
+      data().rekni && data().rekni(`Rejected${duvodOdpovedi.trim() ? `, ${duvodOdpovedi.trim()}` : ", no reason"}`);
+    } else if (akce === "again") {
+      posunStav(n.id, "odeslaná");
+      data().rekni && data().rekni("Clock starts today");
+    }
+    setRozhodnuti(null);
+    setDuvodOdpovedi("");
   };
 
   const pridejNabidku = () => {
@@ -199,20 +221,48 @@ export default function ProposalsWorkspace() {
         <DialogTitle>Log a proposal</DialogTitle>
         <DialogContent>
           <div className="work-form" style={{ marginTop: "var(--s1)" }}>
-            <TextField select label="Client" fullWidth value={novyKlient} onChange={(e) => setNovyKlient(e.target.value)}>
-              {(data().db.klienti || []).map((k) => <MenuItem key={k.id} value={k.jmeno}>{k.jmeno}</MenuItem>)}
+            {/* Audity 195/201: nativni select s option a aria-label v inputProps
+                ma skutecne jmeno a roli; MenuItem v MUI Select vklada skryty
+                aria-hidden input, ktery brana role povazuje za ovladac bez jmena. */}
+            <TextField select label="Client" fullWidth value={novyKlient} onChange={(e) => setNovyKlient(e.target.value)}
+              SelectProps={{ native: true, inputProps: { "aria-label": "Client" } }}>
+              {(data().db.klienti || []).map((k) => <option key={k.id} value={k.jmeno}>{k.jmeno}</option>)}
             </TextField>
             <TextField label="Amount" type="number" inputMode="decimal" fullWidth value={novyCena} onChange={(e) => setNovyCena(e.target.value)} />
-            <Select label="Template" fullWidth value={novySablon} onChange={(e) => setNovySablon(e.target.value)}>
-              <MenuItem value="web">Website including launch and handover</MenuItem>
-              <MenuItem value="agent">Agent deployment including training</MenuItem>
-              <MenuItem value="audit">Technical audit with written report</MenuItem>
+            <Select native label="Template" fullWidth value={novySablon} onChange={(e) => setNovySablon(e.target.value)}
+              inputProps={{ "aria-label": "Template" }}>
+              <option value="web">Website including launch and handover</option>
+              <option value="agent">Agent deployment including training</option>
+              <option value="audit">Technical audit with written report</option>
             </Select>
           </div>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
           <Button variant="contained" disabled={!novyKlient || !novyCena} onClick={ulozNabidku}>Create draft</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Trojvolba misto window.confirm: MUI Dialog drzi fokus, Escape a Cancel
+          nechaji stav odeslana. Tri tlacitka volaji puvodni posunStav. */}
+      <Dialog open={Boolean(rozhodnuti)} onClose={() => setRozhodnuti(null)} fullWidth maxWidth="sm"
+        data-p="nabidka-rozhodnuti" data-proposal-decision={rozhodnuti ? "true" : undefined}
+        aria-labelledby="nabidka-rozhodnuti-nadpis" PaperProps={{ "aria-modal": "true" }}>
+        <DialogTitle id="nabidka-rozhodnuti-nadpis">
+          {rozhodnuti ? (data().jmenoKlienta(rozhodnuti.klient) || "Proposal") : "Proposal"} response
+        </DialogTitle>
+        <DialogContent>
+          <div className="work-form" style={{ marginTop: "var(--s1)" }}>
+            <TextField label="Reason for rejection" fullWidth multiline minRows={2}
+              value={duvodOdpovedi} onChange={(e) => setDuvodOdpovedi(e.target.value)}
+              inputProps={{ "aria-label": "Reason for rejection", maxLength: 200 }} />
+          </div>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setRozhodnuti(null)} sx={{ minHeight: 44 }}>Cancel</Button>
+          <Button onClick={() => rozhodni("accepted")} sx={{ minHeight: 44 }}>Accepted</Button>
+          <Button onClick={() => rozhodni("rejected")} sx={{ minHeight: 44 }}>Rejected</Button>
+          <Button onClick={() => rozhodni("again")} sx={{ minHeight: 44 }}>Sent again</Button>
         </DialogActions>
       </Dialog>
     </Box>
