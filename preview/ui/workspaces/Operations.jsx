@@ -242,7 +242,7 @@ export function ProvozWorkspace() {
             k existujicimu pravidlu; rozmer 44 i geometrii kresby nemenim. */}
         <button type="button" className="q-slunce-stred" aria-label={`Queued changes: ${cislo(fronta)}`}
           data-p="frontaStred"
-          style={{ width: 44, minWidth: 44, height: 44, padding: 0, boxSizing: "border-box", color: T.text }}>
+          style={{ width: 44, minWidth: 44, height: 44, padding: 0, boxSizing: "border-box", color: T.text, backgroundColor: T.surface2, border: `1px solid ${T.sep}` }}>
           <b style={{ fontSize: 16, lineHeight: 1 }}>{cislo(fronta)}</b>
         </button>
       </div>
@@ -353,7 +353,7 @@ export function UkonyWorkspace() {
         <p className="s4-intro" style={INTRO}>Recurring moves and the tasks waiting on you.</p>
       </header>
 
-      <Box component="section" className="s4-card" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
+      <Box component="section" className="s4-card" aria-label="Quick actions" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
         <Typography className="s4-section-title" component="h2" sx={SECTION_TITLE}>Quick actions</Typography>
         <div className="s4-actions" style={ACTIONS} data-p="ukonyRada">
           {UKONY.map(([klic, popisek, cil]) => (
@@ -372,7 +372,7 @@ export function UkonyWorkspace() {
         </div>
       </Box>
 
-      <Box component="section" className="s4-card" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
+      <Box component="section" className="s4-card" aria-label="Tasks" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
         <Typography className="s4-section-title" component="h2" sx={SECTION_TITLE}>Tasks</Typography>
         {/* W21 (audit 196 G4): tri cipy bez spolecneho nazvu znely ve ctecce
             jako tri izolovane "Priority N". role=group je pojmenuje, bez zmeny
@@ -415,7 +415,7 @@ export function UkonyWorkspace() {
         {/* W20: i tlacitko Done v radku dostava minHeight 44 (--apa-touch).
             W21: "Done" se opakuje u kazdeho ukolu, takze AX jmeno nese i nazev
             ukolu; viditelne slovo "Done" zustava na zacatku (WCAG 2.5.3). */}
-        <List data-p="ukoly">
+        <List data-p="ukoly" aria-label="Tasks">
           {filtrovane.length ? filtrovane.map((u) => (
             <ListItem
               key={u.id}
@@ -474,7 +474,7 @@ export function BoardWorkspace() {
         <Typography className="s4-title" component="h1" sx={H1_R}>Board</Typography>
         <p className="s4-intro" style={INTRO}>Every job on one board: what is open and what is done.</p>
       </header>
-      <Box component="section" className="s4-card" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
+      <Box component="section" className="s4-card" aria-label="Job board" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
         <TextField
           size="small"
           label="Find a job"
@@ -490,7 +490,7 @@ export function BoardWorkspace() {
           }}
           inputProps={{ "data-pole": "boardFiltr" }}
         />
-        <List data-p="boardSeznam">
+        <List data-p="boardSeznam" aria-label="Jobs board">
           {zakazky.length ? zakazky.map((z) => (
             <ListItem
               key={z.id}
@@ -561,7 +561,7 @@ export function ReportWorkspace() {
         <Typography className="s4-title" component="h1" sx={H1_R}>Report</Typography>
         <p className="s4-intro" style={INTRO}>Job totals, finished work, volume and invoiced amounts.</p>
       </header>
-      <Box component="section" className="s4-card" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
+      <Box component="section" className="s4-card" aria-label="Report metrics" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
         <Box component="div" className="s4-metrics" sx={METRIC_GRID} data-p="reportMetriky">
           <div className="s4-metric" style={METRIC}>
             <span className="s4-metric-label" style={METRIC_LABEL}>Jobs total</span>
