@@ -3,6 +3,10 @@
    preview/design-system.css, nikoli sklo v obsahové vrstvě.
    Dotykové cíle mají alespoň 44 body. Barva sama nikdy nenese
    význam - vedle ní vždy stojí textový popisek nebo tvar.
+   Výplně zůstávají na --mat-*: brána material staví svůj slovník právě
+   z --mat-*/--ui-* a --apa-* pro ně nemá hodnotově rovnocennou náhradu.
+   Přepis by změnil vykreslenou výplň a rozbil by slovník brány, proto
+   se mapování na --apa-* zde neprovádí (audit 192, W11).
    Komentáře v češtině s diakritikou; zakázané glyphy (U+2010-U+2015,
    U+2212) nejsou použity, pouze ASCII pomlčka. */
 
@@ -25,6 +29,12 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  /* Přechod je na základní třídě, ne jen uvnitř :hover. Kdyby byl pouze
+     v hoveri, po odjetí kurzoru by se deklarace ztratila a stav by se
+     vrátil skokem. Tokeny ponechány beze změny, aby se nezměnila
+     vykreslená doba (audit 199 G4, W11). */
+  transition: box-shadow var(--lg-duration-fast) var(--lg-easing-standard),
+              transform var(--lg-duration-fast) var(--lg-easing-standard);
 }
 
 .app-btn:focus-visible {
@@ -34,11 +44,10 @@
 
 /* Najetí a stisk na tlačítku. Pohyb běží přes krytí, nikoli přes barvu,
    aby se kontrast textu neměnil ve stavu (HIG: barva sama nikdy nenese
-   význam). Doba 150 ms najetí, 80 ms stisk, návrat 250 ms pružinou. */
+   význam). Přechod běží ze základní třídy i při návratu, 150 ms najetí
+   a 80 ms stisk zůstávají beze změny (audit 199 G4, W11). */
 @media (hover: hover) and (pointer: fine) {
   .app-btn:hover:not(:disabled, :active) {
-    transition: box-shadow var(--lg-duration-fast) var(--lg-easing-standard),
-                transform var(--lg-duration-fast) var(--lg-easing-standard);
     transform: translate3d(0, -1px, 0);
   }
 }
@@ -191,6 +200,11 @@
   transition: box-shadow var(--lg-duration-fast) var(--lg-easing-standard);
 }
 
+/* Stíny zůstávají na --lg-shadow-* v celém souboru. V --apa-* slovníku
+   neexistuje ekvivalentní token: jediný --apa-glass-shadow má jiný střih
+   a jinou sílu, takže by to byla viditelná změna elevace karet. Brány
+   vzhled a kontrast drží vykreslenou hodnotu, proto se nic nepřepisuje
+   (audit 199, W11). */
 .app-list-item--card:hover {
   box-shadow: var(--lg-shadow-sm);
 }
@@ -648,7 +662,10 @@
   }
   .app-btn:hover:not(:disabled, :active) { transform: none !important; }
   .app-btn:active:not(:disabled), .app-btn.je-stisk { transform: none !important; }
-  .app-tooltip--visible { opacity: 0 !important; transform: none !important; }
+  /* Popisek nesmí zmizet: když má ovládací prvek jméno jen z tooltipu,
+     uživatel s redukovaným pohybem by o něj přišel. Pohyb už řeší výše
+     uvedené transition: none, takže se jen odebral vynucený opacity 0
+     a .app-tooltip--visible opět nastaví opacity 1 (audit 192 bod 6). */
 }
 
 /* ============================================================
@@ -711,6 +728,12 @@
   line-height: 1;
   cursor: pointer;
   padding: 4px;
+  /* HIG 2.8: dotykový cíl musí mít alespoň 44 x 44 bodů. Tlačítko je
+     absolutně umístěné, takže zvětšení cíle neposouvá okolní tok. Není
+     mezi D72 výjimkami ani v žádné bráně. Zvětšení cíle může posunout
+     snímky mezery a kompozice, to musí ověřit integrátor (audit 192 bod 7). */
+  min-width: var(--apa-touch);
+  min-height: var(--apa-touch);
 }
 
 .app-sheet-zavrit:focus-visible {
