@@ -6,7 +6,22 @@ import { useEffect, useRef, useState } from "react";
    Pokud ikona není v knihovně, vykreslí se prázdný kruh (žádná cizí ikona
    z react-icons). Komentáře v češtině s diakritikou. */
 
-const VELIKOST = 20;
+/* Jednotná velikostní škála (audit 192 :62-67 a 196 :104-108). Napříč 34
+   soubory byly naměřeny libovolné px hodnoty 15, 18, 20, 22, 32, 40, 44
+   a 48, takže ikony neměly společný rytmus. Škála má čtyři členy 16, 20,
+   24 a 32, výchozí 20 je jedním z nich. Číselné `size` se zpětně chová
+   původně (žádná změna vykreslení existujících volání), nově lze předat
+   název z VELIKOSTI, který se na škálu převede. */
+export const VELIKOSTI = { xs: 16, sm: 20, md: 24, lg: 32 };
+
+const VELIKOST = VELIKOSTI.sm;
+
+/* Fallback níže dostal aria-hidden, protože neviditelnou mezeru čtečka
+   oznamovala jako cizí znak (audit 192 :64-65). */
+function velikostPx(size) {
+  if (typeof size === "number") return size;
+  return Object.prototype.hasOwnProperty.call(VELIKOSTI, size) ? VELIKOSTI[size] : VELIKOST;
+}
 
 function cesta(name) {
   const ikony = window.Etalon?.ikony?.svg;
@@ -24,14 +39,15 @@ function cesta(name) {
 
 export default function AppIcon({ name, size = VELIKOST, barva = "currentColor", tloušťka = 2 }) {
   const [svg, setSvg] = useState(null);
+  const px = velikostPx(size);
 
   useEffect(() => {
     const vnitrsek = cesta(name);
     if (!vnitrsek) return;
     setSvg(
       <svg
-        width={size}
-        height={size}
+        width={px}
+        height={px}
         viewBox="0 0 24 24"
         fill="none"
         stroke={barva}
@@ -42,9 +58,9 @@ export default function AppIcon({ name, size = VELIKOST, barva = "currentColor",
         dangerouslySetInnerHTML={{ __html: vnitrsek }}
       />
     );
-  }, [name, size, barva, tloušťka]);
+  }, [name, px, barva, tloušťka]);
 
-  if (!svg) return <span style={{ opacity: 0 }}>&nbsp;</span>;
+  if (!svg) return <span aria-hidden="true" style={{ opacity: 0 }}>&nbsp;</span>;
   return <span className="app-icon">{svg}</span>;
 }
 
