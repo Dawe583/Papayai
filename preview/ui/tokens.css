@@ -142,3 +142,10 @@
     --apa-ease: linear;
   }
 }
+
+/* Vzhled v 3008 px nameril pracovni sloupec 2020 px (stage 2100 po odecteni
+   dvou 40 px padu), cilovy limit je 1440 px. Token je na tele, odtud ho
+   vzhled cte a dedici se na aktivni workspace root v app-content. */
+body {
+  --ui-content: 1440px;
+}

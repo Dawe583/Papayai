@@ -248,6 +248,18 @@ html.papayai-vision-active .app-shell {
   outline: none;
 }
 
+/* Vzhled na 3008 px meri [data-view] v app-content: bez limitu byl 2020 px
+   sirky (stage 2100 minus 2 x 40 px padu), cil je min(available, 1440 px).
+   Omezime aktivni workspace root (primy potomek contentu) a vystredime ho,
+   bez noveho obalu v JSX, bez zmeny poradi fokusu, bez zvednuti 44 px cilu
+   ci skla. */
+[data-ui="app-content"] > [data-view] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--ui-content);
+  margin-inline: auto;
+}
+
 /* Telefon: trvala listu se schova a osm D66 skupin zustane dostupnych v
    posouvacem tabbaru. Zadna skupina se neskriva za dalsi klik - stop rule
    charteru SHELL (docs/33:109). */
