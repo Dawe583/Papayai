@@ -203,7 +203,11 @@
 
 .money-row {
   display: flex;
-  flex-wrap: wrap;
+  /* shoda 402 proti 1440: na stole je tento řádek v dvousloupci jen 191,8
+     bodu šířky. Původní wrap odhodil částku do druhého flex řádku a řádek
+     měřil 111,9 proti 74,9 na telefonu (změřeno 17. 11. 2026). Nowrap
+     drží obě části na jednom řádku, žádný obsah se neskrývá. */
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s2);
@@ -221,6 +225,9 @@
 }
 
 .money-row-side {
+  /* Částka se nesmí zúžit: bez flex:none by se na 191,8 bodu zmenšila
+     ze 67,3 na 42 bodů, zalomila by se a řádek by vzrostl o 1 bod. */
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -241,6 +248,16 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s2);
+}
+
+/* shoda 402 proti 1440: v Reportu jsou tři Period tlačítka s dlouhými
+   popisky. MUI ToggleButtonGroup je inline-flex s nowrap, takže se v
+   stolním sloupci 187,4 bodu tlačítka zúžila a text se zlomil do čtyř
+   řádků: výška 122 proti 73 na telefonu (změřeno 17. 11. 2026). Ať se
+   místo textu zalamují tlačítka: obě šířky pak měří 48,5 bodu, cíl 44
+   bodů zůstává a žádný popisek se neodřízne. */
+.money-workspace .ui-segmented-group {
+  flex-wrap: wrap;
 }
 
 .money-error {
