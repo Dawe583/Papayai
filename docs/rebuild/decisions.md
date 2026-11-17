@@ -320,6 +320,80 @@ Ověření jednoho cyklu pod zámkem `flock /tmp/papayai.lock` probíhá v pořa
 sestavení, `material`, `vzhled` s izolovanými výstupy `PAPAYAI_OUT`,
 `ETALON_OUT`, `SKEU_OUT` a `PRETEK_OUT`; naměřené výsledky se zapisují do
 `75-material-fix.md`.
+## D72. Tři pojmenované výjimky 44bodových cílů v bráně přetékání (17. listopadu 2026)
+
+Vlastník schválil úzce vymezenou opravu dvou skutečných mikro vad a tří
+pojmenovaných výjimek v `preview/pretek.js`. Schválení se vztahuje výhradně
+na tyto čtyři změny. Nic z níž nemění laťku brány, žádná výjimka nesnižuje
+práh a žádná se nezmocňuje rohatky.
+
+Východisko: brána `pretek` je červená. Poslední naměřený běh na sestavení z
+commytu `fe71e23` (log `pretek.txt`, JSON 180 záznamů v `pretek-apple/pretek.json`)
+dal 180 nálezů: třída B 4, třída C 72, třída E 104. Rohatka
+`preview/pretek-rohatka.json` je prázdná (`pocty:{}`, `klice:[]`); `PRETEK_ZNOVU`
+nebyl spuštěn a rukou se do rohatky nesáhlo. Měření proběhlo na šířkách 402, 768
+a 1440, v obou stavech a v kombinacích Surface Den a Surface Noc.
+
+### 1. Dvě skutečné vady kresvy, opravené v CSS
+
+- `flap` na obrazovce kasa (třída C, 48 plus 12 nálezů). Inkoust 40bodové
+  číslice byl o 2,7 bodu dál od středu rohu než poloměr 12 plus tolerance 2.
+  V kůžním pravidle `preview/surface.css:440` se vrací vodorovné odsazení na
+  žebřík: místo `padding: 0` je `padding: 0 var(--s1)` (8 bodů podle
+  `preview/etalon.css:206-212`). Rohy desky se posunou ven a číslice se vejde
+  do oblouku r12. Cíl: přesah 2,7 bodu na nulu. Silueta klapky se nemění.
+- `lbl` s textem GitHub v back tlačítku obrazovky pripojeni (třída C, 12
+  nálezů). Popisek je na téže obrazovce duplikován v položce
+  `preview/screens/33-pripojeni.html:509`, takže ztráta 2,2 bodu v rohu nic
+  nezmění na obsahu. Kůžní pravidlo `preview/surface.css:437` dostává
+  `padding-inline: var(--s1)` místo nuly, čímž inkoust přejde z oblouku r12
+  ven. Text zůstává v DOM, nepřidává se žádný dekorativní okraj. Cíl: přesah
+  2,2 bodu na nulu.
+
+### 2. Tři pojmenované výjimky pro vstupy v Nastavení
+
+Vstupy mají 44bodovou cílovou plochu, jak vyžaduje Apple Human Interface
+Guidelines, a vědomě převisují nad 26bodovým řádkem. Deska `v`, respektive
+`v datum`, měří jen 26 bodů, odtud naměřený přesah 9, respektive 13 bodů.
+Zmenšení cíle by znamenalo zhoršení přístupnosti, tedy se zakazuje. Řešením
+je pojmenovaná výjimka s měřeným důvodem, ne úprava měření ani laťky.
+
+Do `VYJIMKY_PRETEK` v `preview/pretek.js` se přidávají právě tři klíče:
+
+- `nastaveni|E deska|psaci hodnota` (46 nálezů, naměřený přesah 9 bodů),
+  důvod: 44bodová cílová plocha podle Apple HIG vědomě převisuje nad
+  26bodovým řádkem, deska `v` měří 26 bodů, cíl se nesmí zmenšit.
+- `nastaveni|E deska|rucne tab` (12 nálezů, naměřený přesah 13 bodů), důvod:
+  44bodová cílová plocha podle Apple HIG vědomě převisuje nad 26bodovým
+  řádkem, deska `v datum` měří 26 bodů, cíl se nesmí zmenšit.
+- `nastaveni|E deska|klic` (12 nálezů, naměřený přesah 13 bodů), důvod:
+  44bodová cílová plocha podle Apple HIG vědomě převisuje nad 26bodovým
+  řádkem, deska `v datum` měří 26 bodů, cíl se nesmí zmenšit.
+
+Protože je `t` u těchto nálezů prázdné, `klicVyjimky` v `preview/pretek.js:461`
+použije jako třetí segment jméno CSS třídy (`n.t || n.cls`). Díky tomu jsou tři
+vstupy rozlišitelné a zároveň existující výjimka `vyhled|E deska|3` (odznak
+`znacka-odznak`, 8 nálezů) zůstává beze změny, protože její `t` je `3`. Mrtvý
+klíč dál brána hlásí jako nález a řádek přiznaných výjimek se dál tiskne.
+
+### 3. Výslovný zákaz
+
+- Nesmí se snížit žádná laťka: práh 3:1, pravidla tříd, tvrdé nulové kontroly
+  A az E ani opravy měření z commytu `fe71e23` (`preview/pretek.js:235-246`
+  pro CSS clip u `sr-only` a `:302-320` pro `display:contents` u `.bok`).
+- Nesmí se rukou upravit `preview/pretek-rohatka.json` ani spustit
+  `PRETEK_ZNOVU` uprostřed vlny. Rohatku přeměřuje jen vlastník na konci vlny
+  jako zdokumentovaný akt.
+- Nesmí se zmenšit 44bodová cílová plocha vstupů v Nastavení.
+- Brána zůstává po této změně červená, protože rohatka je prázdná a zbývají
+  nevyřešené nálezy jiných rodin. To je očekávaný stav, ne důvod cokoliv
+  povolit.
+
+Stav ověření: jedna verifikační smyčka pod zámkem `/tmp/papayai.lock`
+s `PAPAYAI_OUT`, `ETALON_OUT`, `SKEU_OUT` a `PRETEK_OUT` do izolovaného
+scratchpadu. Výsledek, počet nálezů podle tříd a přehled zmizelých rodin
+doplní integrátor z `81-pretek-top-fixes.md`.
+
 ## D73. Plná přestavba PWA na React komponenty MUI (17. listopadu 2026)
 
 Vlastník tímto ruší D67 jako zdroj rendereru a vizuálního provedení. D66
