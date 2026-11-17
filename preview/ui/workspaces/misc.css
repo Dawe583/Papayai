@@ -1,0 +1,170 @@
+/* S4 workspaces - sdilena vrstva pro Growth, Operations, Settings a ramove
+   obrazovky. D73 rika, ze jedinym komponentovym systemem je MUI Material;
+   tenhle soubor proto nenahrazuje styly komponent, ale doplnuje jen rozvrh.
+   Rozstup pouziva znaky ladderu 8/16/24/40/48/72 (--s1 az --s6). Cil dotyku
+   je 44 bodu podle Apple HIG. Barva sama nikdy nenese vyznam, kazdy stav ma
+   i textovy popisek. Komentare v cestine, zakazane pomlcky (U+2010 az U+2015,
+   U+2212) se v souboru nevyskytuji. */
+
+.s4-workspace {
+  min-width: 0;
+  padding-block: var(--s3);
+  color: var(--neu-ink, inherit);
+}
+
+/* Tichy, uzky measures pro nastaveni, prihlaseni, uvod a soukromi. Neni to
+   dashboard: jedny sloupec cteni, zadny radek metrik, zadne dekorativni
+   panely. Sirek 640 bodu drzi text v pohodlnem rozlozeni. */
+.s4-quiet {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.s4-head {
+  margin-bottom: var(--s3);
+}
+
+.s4-eyebrow {
+  margin: 0 0 var(--s1) 0;
+  color: var(--neu-ink-2, inherit);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.s4-title {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.s4-intro {
+  margin: var(--s1) 0 0 0;
+  color: var(--neu-ink-2, inherit);
+  line-height: 1.5;
+}
+
+.s4-card {
+  border: 1px solid var(--mat-separator, rgba(127, 127, 127, 0.3));
+  border-radius: var(--neu-radius-m, 12px);
+  background: var(--mat-regular, transparent);
+  padding: var(--s3);
+  margin-top: var(--s2);
+  min-width: 0;
+}
+
+.s4-section-title {
+  margin: 0 0 var(--s2) 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.s4-text {
+  margin: 0 0 var(--s2) 0;
+  color: var(--neu-ink-2, inherit);
+  line-height: 1.5;
+}
+
+.s4-field {
+  margin-bottom: var(--s2);
+}
+
+.s4-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+/* Metriky jsou radek hodnot s popiskem, ne samostatne karty. Popisek vzdy
+   stoji u cisla, takze barva ani umisteni neni jediny nositel vyznamu. */
+.s4-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
+  margin-bottom: var(--s3);
+}
+
+.s4-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+}
+
+.s4-metric-label {
+  color: var(--neu-ink-2, inherit);
+  font-size: 12px;
+}
+
+.s4-metric-value {
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.s4-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: 44px;
+  padding-block: var(--s1);
+  border-bottom: 1px solid var(--mat-separator, rgba(127, 127, 127, 0.3));
+}
+
+.s4-row:last-child {
+  border-bottom: 0;
+}
+
+.s4-row-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.s4-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.s4-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s3) var(--s2);
+  text-align: center;
+  color: var(--neu-ink-2, inherit);
+}
+
+.s4-chip {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Viditelný fokus. MUI drzi vlastni fokusni styl, tady se jen doplni prvek,
+   ktery nese data-akce nebo data-p a neni nativni MUI komponenta. */
+.s4-workspace [data-akce]:focus-visible,
+.s4-workspace [data-p]:focus-visible {
+  outline: 2px solid var(--akcent, currentColor);
+  outline-offset: 2px;
+}
+
+/* Tydenni prehled Driveru neni druhy Home: zadna ziva fronta uloh, ale
+   jeden souvisly tydenni text a metriky, ktere ho vysvetluji. */
+.s4-week-report {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  line-height: 1.55;
+}
+
+@media (max-width: 600px) {
+  .s4-card { padding: var(--s2); }
+  .s4-metric { min-width: 96px; }
+}
