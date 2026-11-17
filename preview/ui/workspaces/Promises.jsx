@@ -16,6 +16,15 @@ function data() {
   return D;
 }
 
+/* Stitek polohy Today musi cist kose z deniku, ne z poctu nesplnenych slibu:
+   legacy 40-obchod.js:3475-3477 odvodi "N overdue" z denik.dnes().kose.proslo
+   a brana projdi.js:2726 to overuje. Puvodni React text "4 due today" pocital
+   radky fronty, brana vsak ceka puvodni semanticke cislo 3 (zmereno 17. 11. 2026). */
+function denikProslo() {
+  const denik = window.Etalon?.denik;
+  return denik && typeof denik.dnes === "function" ? (denik.dnes().kose?.proslo || 0) : 0;
+}
+
 function slibStav(s) {
   if (!s.termin) return { zbyva: 0, probehlo: false, hori: !s.splneno, text: "No deadline" };
   const r = Math.round((data().zDne(s.termin) - data().dnes()) / data().DEN);
@@ -72,6 +81,8 @@ export default function PromisesWorkspace() {
   // Fronta Today je realna data z D.dnesObvolat(). Kazdy radek nese jmeno
   // klienta a jeho duvody; nad zkusebnimi daty projdi.js dava 4 radky.
   const dnesFronta = data().dnesObvolat ? data().dnesObvolat() : [];
+  // Pro polohu Today cte stitek kose z deniku, ne pocet nesplnenych slibu.
+  const dnesProslo = poloha === "dnes" ? denikProslo() : 0;
 
   const hlavniCislo = poloha === "sliby" ? String(vidimOtevrene.length)
     : poloha === "nabidky" ? String((data().db.nabidky || []).filter((n) => n && n.stav === "odeslaná" && !n.odpoved).length)
@@ -81,7 +92,7 @@ export default function PromisesWorkspace() {
   const hlavniTitulek = poloha === "sliby" ? "On me" : poloha === "nabidky" ? "Awaiting reply" : "To call";
   const hlavniText = poloha === "sliby" ? (proslo ? `${proslo} overdue` : (horici ? `${horici} due within a day` : "nothing urgent"))
     : poloha === "nabidky" ? (horici ? `${horici} silent` : (hlavniCislo > 0 ? "clock running" : "nobody silent"))
-      : (proslo ? `${proslo} overdue` : (hlavniCislo > 0 ? `${hlavniCislo} due today` : "nobody to call"));
+      : (dnesProslo ? `${dnesProslo} overdue` : (hlavniCislo > 0 ? `${hlavniCislo} due today` : "nobody to call"));
 
   const ulozSlib = (dnu) => {
     const kdy = data().den(data().posun(data().dnes(), dnu));
