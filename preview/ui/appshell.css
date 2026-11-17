@@ -96,13 +96,18 @@ html.papayai-vision-active .app-shell {
   }
 }
 
+/* W6 (audity 194 a 198): velikosti v px blokuji Dynamic Type. Prevod na
+   rem pri zakladu 16 px nemeni vypocteny rozmer (1rem = 16 px): 17 px
+   je 1.0625rem, 12 px je 0.75rem, 20 px je 1.25rem, 11 px je 0.6875rem.
+   Pinovana geometrie (list 240 px a y=16, topbar 64 px, tabbar 60 az 80 px,
+   karty D74) zustava netknuta, jen se otevre cesta ke zvetseni textu. */
 .app-shell-brand {
   min-height: var(--app-shell-topbar);
   display: flex;
   align-items: center;
   padding: 0 var(--apa-s3);
   font-weight: 600;
-  font-size: 17px;
+  font-size: 1.0625rem;
   letter-spacing: 0.01em;
   color: var(--apa-text);
 }
@@ -121,7 +126,7 @@ html.papayai-vision-active .app-shell {
   align-items: center;
   padding: 0 var(--apa-s2);
   color: var(--apa-text-tertiary);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -171,8 +176,12 @@ html.papayai-vision-active .app-shell {
 /* Horni lista plave nad obsahem, proto jedine ona nese sklo. Obsahova
    plocha zustava na standardnim materialu bez backdrop-filteru. */
 .app-shell-topbar {
+  /* W6 (audit 198): lepici lista na iPhonu s vyrezem nesmi lezet pod
+     status barem. Posuneme jen jeji prilepenou pozici pres env(), na
+     testovacim zarizeni je inset 0, takze zadna pinovana hodnota
+     (vyska 64 px, barva 28/28/30/0.72, blur 20 px) zustava netknuta. */
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   z-index: 20;
   min-height: var(--app-shell-topbar);
   color: var(--apa-text);
@@ -202,7 +211,7 @@ html.papayai-vision-active .app-shell {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--apa-text);
 }
 
@@ -246,7 +255,7 @@ html.papayai-vision-active .app-shell {
   border-radius: 6px;
   color: var(--apa-text-secondary);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .app-shell-capture {
@@ -305,7 +314,7 @@ html.papayai-vision-active .app-shell {
   }
 
   .app-shell-title {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 
   .app-shell-control span {
@@ -348,7 +357,7 @@ html.papayai-vision-active .app-shell {
   }
 
   .app-shell-tabbar .MuiBottomNavigationAction-label {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 }
 
