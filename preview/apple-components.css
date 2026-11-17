@@ -847,8 +847,10 @@ body:is(.skin-den,.skin-noc).app .view :is(.neu-card,.neu-blok,.crm-panel,.crm-b
   backdrop-filter: none !important;
 }
 
+/* Pevný token místo clamp: 1,6vw dával 16 px na 402 a 23,04 px na 1440,
+   tedy 2 x 7,04 = 14,08 bodu rozdílu na 52 tvarových nálezech; --s2 je 16 px. */
 body:is(.skin-den,.skin-noc).app .view :is(.neu-card,.neu-blok,.crm-panel,.deska-bok,.deska-boky,.q-karta,.q-panel,.q-card,.panel,.card,.surface,.slozka,.plat) {
-  padding: clamp(16px, 1.6vw, 26px);
+  padding: var(--s2);
 }
 
 body:is(.skin-den,.skin-noc).app .view :is(h1,h2,h3,.title,.pr-titulek,.console-title) {
