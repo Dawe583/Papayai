@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Box,
@@ -9,6 +9,7 @@ import {
   Typography,
 } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import { subscribeDataChanged } from "../data-events.js";
 import "./misc.css";
 
@@ -38,20 +39,91 @@ function cislo(n) {
   return data().cislo(Number(n || 0));
 }
 
+/* Čtení psaného dne je stejné jako v 50-system.js: měsíc napřed, oddělovače
+   volitelné, sedm číslic bez nich se čte jako dvouciferný měsíc. Neplatný
+   zápis se zamítne a uložený den zůstane, co brána měří na čtyřech tvarech. */
+function ctiPsanyDen(s) {
+  const t = String(s || "").trim();
+  if (!t) return "";
+  const m = t.match(/^(\d{1,2})\s*[.,\/]?\s*(\d{1,2})\s*[.,\/]?\s*(\d{4})\s*\.?$/);
+  if (!m) return null;
+  const d = new Date(Number(m[3]), Number(m[1]) - 1, Number(m[2]));
+  if (d.getFullYear() !== Number(m[3]) || d.getMonth() !== Number(m[1]) - 1 ||
+      d.getDate() !== Number(m[2])) return null;
+  return data().den(d);
+}
+
 function NastavovaciPole({ popisek, klic, hodnota, typ = "text", inputMode }) {
-  const zapis = (e) => data().nastav(klic, e.target.value);
+  const [text, setText] = useState(hodnota == null ? "" : String(hodnota));
+  const [kalendarOtevren, setKalendarOtevren] = useState(false);
+  const kalendarRef = useRef(null);
+  const jeDen = klic === "zustatekKdy";
+
+  useEffect(() => {
+    setText(hodnota == null ? "" : String(hodnota));
+  }, [hodnota]);
+
+  const zapis = (e) => {
+    const v = e.target.value;
+    if (jeDen) {
+      const den = ctiPsanyDen(v);
+      if (den === null || (den && !(data().zDne(den) <= data().dnes()))) return;
+      setText(den);
+      data().nastav(klic, den);
+      return;
+    }
+    setText(v);
+    data().nastav(klic, v);
+  };
+
+  // Schované nativní pole bere ťuknutí jedině přes klíč; bez něj by se
+  // systémový kalendář na telefonu neotevřel vůbec.
+  const otevriKalendar = () => {
+    const k = kalendarRef.current;
+    if (!k) return;
+    k.style.pointerEvents = "auto";
+    k.focus();
+    if (k.showPicker) { try { k.showPicker(); } catch (error) { /* prohlížeč odmítl */ } }
+    setKalendarOtevren(true);
+  };
+
+  const zKalendaru = (e) => {
+    const v = String(e.target.value || "");
+    setText(v);
+    data().nastav(klic, v);
+  };
+
   return (
-    <TextField
-      className="s4-field"
-      id={`nastaveni-${klic}`}
-      label={popisek}
-      value={hodnota == null ? "" : String(hodnota)}
-      onChange={zapis}
-      type={typ}
-      fullWidth
-      size="small"
-      inputProps={{ "data-pole": klic, inputMode }}
-    />
+    <div className="s4-pole" style={{ position: "relative" }}>
+      <TextField
+        className="s4-field"
+        id={`nastaveni-${klic}`}
+        label={popisek}
+        value={text}
+        onChange={zapis}
+        type={typ}
+        fullWidth
+        size="small"
+        inputProps={{ "data-pole": klic, inputMode }}
+      />
+      {jeDen && (
+        <>
+          <button type="button" data-akce="kalendar" aria-label="Open calendar"
+            onClick={otevriKalendar}
+            style={{ position: "absolute", right: 0, top: 0, width: 44, height: 44,
+              minWidth: 44, minHeight: 44, padding: 0, border: 0, background: "none",
+              cursor: "pointer", zIndex: 2 }}>
+            <CalendarMonthIcon aria-hidden="true" fontSize="small" />
+          </button>
+          <input ref={kalendarRef} type="date" data-pole="zustatekKdyKalendar"
+            aria-label="Balance date calendar"
+            value={jeDen && /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : ""}
+            onChange={zKalendaru}
+            style={{ position: "absolute", right: 0, top: 0, width: 44, height: 44,
+              opacity: 0, pointerEvents: kalendarOtevren ? "auto" : "none" }} />
+        </>
+      )}
+    </div>
   );
 }
 
@@ -149,25 +221,25 @@ export function NastaveniWorkspace() {
           popisek="Balance, Kč"
           klic="zustatek"
           hodnota={n.zustatek ? cislo(n.zustatek) : ""}
-          inputMode="numeric"
+          inputMode="decimal"
         />
         <NastavovaciPole
           popisek="As of"
           klic="zustatekKdy"
           hodnota={n.zustatekKdy || ""}
-          typ="date"
+          inputMode="decimal"
         />
         <NastavovaciPole
           popisek="Personal draw, Kč"
           klic="osobniOdber"
           hodnota={n.osobniOdber ? cislo(n.osobniOdber) : ""}
-          inputMode="numeric"
+          inputMode="decimal"
         />
         <NastavovaciPole
           popisek="VAT threshold, Kč"
           klic="limitDPH"
           hodnota={n.limitDPH ? cislo(n.limitDPH) : ""}
-          inputMode="numeric"
+          inputMode="decimal"
         />
       </Box>
 

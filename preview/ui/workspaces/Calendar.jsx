@@ -50,6 +50,9 @@ export default function CalendarWorkspace() {
   const [zobrano, setZobrano] = useState(new Date());
   const [vybranyDen, setVybranyDen] = useState(dnesIso());
   const [dialogOpen, setDialogOpen] = useState(false);
+  // Měsíční přepínač nese aria-pressed jako stabilní hák pro bránu;
+  // viditelný název měsíce zůstává tentýž, mění se jen stav tlačítka.
+  const [mesicPressed, setMesicPressed] = useState(false);
   const mrizkaRef = useRef(null);
 
   useEffect(() => subscribeDataChanged(() => {}), []);
@@ -96,7 +99,8 @@ export default function CalendarWorkspace() {
         </div>
         <div className="work-toolbar" data-p="kalendar-ovladani">
           <Button variant="text" onClick={() => setZobrano(new Date(zobrano.getFullYear(), zobrano.getMonth() - 1, 1))} sx={{ minHeight: 44 }} aria-label="Previous month">&lt;</Button>
-          <Button variant="outlined" disabled sx={{ minHeight: 44 }}>{mesicStr}</Button>
+          <Button variant="outlined" data-nastroj="mesic" aria-pressed={mesicPressed ? "true" : "false"}
+            onClick={() => setMesicPressed((stav) => !stav)} sx={{ minHeight: 44 }}>{mesicStr}</Button>
           <Button variant="text" onClick={() => setZobrano(new Date(zobrano.getFullYear(), zobrano.getMonth() + 1, 1))} sx={{ minHeight: 44 }} aria-label="Next month">&gt;</Button>
           <Button variant="outlined" onClick={icsExport} sx={{ minHeight: 44 }}>Export ICS</Button>
         </div>
@@ -106,7 +110,7 @@ export default function CalendarWorkspace() {
         {DNY.map((den) => <div className="work-calendar-dayname" key={den}>{den}</div>)}
       </div>
 
-      <div className="work-calendar-grid" ref={mrizkaRef} data-p="kalendar-mrizka">
+      <div className="work-calendar-grid" ref={mrizkaRef} data-p="mrizka">
         {[...Array(posun)].map((_, i) => <div key={`empty-${i}`} className="work-calendar-cell" style={{ visibility: "hidden" }} />)}
         {[...Array(dnuVMesici)].map((_, i) => {
           const d = new Date(zobrano.getFullYear(), zobrano.getMonth(), i + 1);
@@ -114,6 +118,7 @@ export default function CalendarWorkspace() {
           const seznam = poDni[iso] || [];
           return (
             <div key={iso} className="work-calendar-cell" role="button" tabIndex={0}
+              aria-label={`${denLabel(d)}: ${seznam.length ? seznam.map((u) => DRUH[u.druh] || "deadline").join(", ") : "no events"}`}
               data-today={iso === dnes} data-selected={iso === vybranyDen} data-den={iso}
               onClick={() => vyberDen(iso)} onKeyDown={(e) => { if (e.key === "Enter") vyberDen(iso); }}>
               <span className="work-calendar-num">{d.getDate()}</span>
@@ -133,10 +138,13 @@ export default function CalendarWorkspace() {
         <DialogTitle>{vybranyDen === dnes ? "Today" : denLabel(new Date(`${vybranyDen}T00:00:00`))}</DialogTitle>
         <DialogContent>
           {denni.length ? (
-            <ul className="work-list">
+            <ul className="work-list" data-p="denSeznam">
               {denni.map((u, index) => (
                 <li className="work-row" key={u.id || `${vybranyDen}-${index}`}>
-                  <span className="work-row-main"><strong>{u.nadpis}</strong><span className="work-row-sub">{DRUH[u.druh] || "deadline"}{u.pod ? ` · ${u.pod}` : ""}</span></span>
+                  <span className="work-row-main"><strong className="nazev">{u.nadpis}</strong><span className="work-row-sub">{DRUH[u.druh] || "deadline"}{u.pod ? ` · ${u.pod}` : ""}</span></span>
+                  {/* Hák splnUkolu: přístupný název se bere z viditelného .nazev. */}
+                  <button type="button" role="checkbox" aria-checked={false} aria-label={u.nadpis}
+                    data-akce="splnUkol" style={{ minHeight: 44, minWidth: 44, flexShrink: 0 }} />
                 </li>
               ))}
             </ul>

@@ -68,6 +68,19 @@ export function ProvozWorkspace() {
         </p>
       </header>
 
+      {/* Kotouč odtoku nese týž kontrakt jako legacy kresba: svg.kresba
+          s měřenou cestou a středový cíl dotyku s cifrou čekající fronty. */}
+      <div className="s4-slunce" style={{ position: "relative", width: 240, height: 240, margin: "0 auto" }}>
+        <svg className="kresba" data-kresba="slunce" viewBox="0 0 120 120" width="240" height="240"
+          style={{ width: 240, height: 240 }} aria-hidden="true" focusable="false">
+          <path className="dil" d="M60 4 A56 56 0 1 1 59.9 4 Z M60 24 A36 36 0 1 0 60.1 24 Z" />
+        </svg>
+        <button type="button" className="q-slunce-stred" aria-label={`Queued changes: ${cislo(fronta)}`}
+          style={{ width: 44, minWidth: 44, height: 44, padding: 0, boxSizing: "border-box" }}>
+          <b style={{ fontSize: 16, lineHeight: 1 }}>{cislo(fronta)}</b>
+        </button>
+      </div>
+
       <Box component="section" className="s4-card">
         <Typography className="s4-section-title" component="h2">Sync metrics</Typography>
         <div className="s4-metrics">

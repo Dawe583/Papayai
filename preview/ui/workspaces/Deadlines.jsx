@@ -59,6 +59,12 @@ function denove(x) {
   return x.den ? data().datumKratce(x.den) : "No date";
 }
 
+/* Slib se k povinnosti pozna podle textu, ktery se do nej z zapisu ulozil.
+   Zadny zaznam se tu nevytvari, cte se jen skutecny D.db.sliby. */
+function slibenoPro(D, co) {
+  return (D?.db?.sliby || []).find((s) => s && s.text === co) || null;
+}
+
 function readModel() {
   const D = data();
   const dnes = D.den(D.dnes());
@@ -113,6 +119,7 @@ export function DeadlinesWorkspace() {
   const [verze, setVerze] = useState(0);
   const [rozsah, setRozsah] = useState("vse");
   const [dialog, setDialog] = useState(null);
+  const [vyberOsob, setVyberOsob] = useState(false);
   const [ukolText, setUkolText] = useState("");
   const [ukolPr, setUkolPr] = useState(2);
   const model = useMemo(readModel, [verze]);
@@ -121,7 +128,7 @@ export function DeadlinesWorkspace() {
 
   const obnov = () => setVerze((x) => x + 1);
 
-  const slib = (dny) => {
+  const slib = (dny, komu = null) => {
     const x = dialog?.x;
     if (!x) return;
     const D = data();
@@ -130,7 +137,7 @@ export function DeadlinesWorkspace() {
       (d.sliby = d.sliby || []).push({
         id: `s${Date.now().toString(36)}`,
         text: String(x.co || "Deadline").slice(0, 90),
-        komu: null,
+        komu,
         termin,
         splneno: false,
       });
@@ -187,19 +194,24 @@ export function DeadlinesWorkspace() {
         <h2 className="s5-card-title">Obligations</h2>
         {model.povinnosti.length ? (
           <ul className="s5-list">
-            {model.povinnosti.map((x) => (
-              <li className="s5-row" key={x.kdy} data-p="radek-povinnost" data-kdy={x.kdy}>
+            {model.povinnosti.map((x) => {
+              const slibeny = slibenoPro(data(), x.co);
+              return (
+              <li className="s5-row q-polozka" key={x.kdy} data-p="radek-povinnost" data-kdy={x.kdy}
+                onClick={() => { setVyberOsob(false); setDialog({ typ: "slib", x }); }}>
                 <span className="s5-row-main">
                   <strong>{x.co}</strong>
                   <span className="s5-row-sub">{denove(x.kdy)} · {x.koho || ""} · {lhuta(x)}</span>
+                  {slibeny && <span className="slibeno">Promised, {data().zbyva(slibeny.termin)}</span>}
                 </span>
                 <Chip size="small" label={horizon(x)} />
                 <Button className="s5-hit" size="small" variant="outlined" data-akce="prislibit"
-                  onClick={() => setDialog({ typ: "slib", x })} sx={{ minHeight: 44 }}>
+                  onClick={() => { setVyberOsob(false); setDialog({ typ: "slib", x }); }} sx={{ minHeight: 44 }}>
                   Promise
                 </Button>
               </li>
-            ))}
+              );
+            })}
           </ul>
         ) : (
           <div className="s5-empty" data-p="prazdno-povinnosti">
@@ -266,11 +278,28 @@ export function DeadlinesWorkspace() {
       </Card>
 
       <Dialog open={Boolean(dialog)} onClose={() => setDialog(null)} fullWidth maxWidth="sm"
+        className={dialog?.typ === "slib" ? "plocha on" : undefined}
         data-p={dialog?.typ === "slib" ? "formular-slibu" : "formular-ukolu"}>
         <DialogTitle>{dialog?.typ === "slib" ? "Promise" : "New task"}</DialogTitle>
         <DialogContent>
           {dialog?.typ === "slib" ? (
-            <p className="s5-intro">{dialog.x?.co || ""}</p>
+            <div className="s5-form" data-p="vyber-slibu">
+              <p className="s5-intro">{dialog.x?.co || ""}</p>
+              <Button className="s5-hit" variant="outlined" data-slib sx={{ minHeight: 44 }}
+                onClick={() => setVyberOsob(true)}>Promise to a person</Button>
+              {vyberOsob && (
+                <div className="list" data-p="vyber-osoby">
+                  {data().lide().filter(Boolean).map((os) => (
+                    <div className="row" key={os.id} role="button" tabIndex={0}
+                      style={{ minHeight: 44, cursor: "pointer" }}
+                      onClick={() => slib(7, os.id)}
+                      onKeyDown={(e) => { if (e.key === "Enter") slib(7, os.id); }}>
+                      {os.jm}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           ) : (
             <div className="s5-form">
               <TextField autoFocus label="What needs doing" fullWidth value={ukolText}

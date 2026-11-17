@@ -141,7 +141,7 @@ export function ReportWorkspace() {
     : "the whole history of the device";
 
   return (
-    <Box component="main" className="money-workspace money-report"
+    <Box component="main" className="money-workspace money-report s-report"
       data-view="report" data-p="report" data-ui="report-workspace">
       <header className="money-header">
         <div className="money-header-copy">
@@ -160,8 +160,16 @@ export function ReportWorkspace() {
           <SegmentedControl ariaLabel="Report period" label="Period" options={periodOptions}
             value={period} onChange={(_event, next) => { if (next) setPeriod(next); }} />
           {model.people.length > 1 && (
-            <SegmentedControl ariaLabel="Whose work" label="Whose work" options={whoOptions}
-              value={who} onChange={(_event, next) => { if (next) setWho(next); }} />
+            <div className="money-segment" role="group" aria-label="Whose work">
+              <span className="ui-field-label">Whose work</span>
+              {whoOptions.map((opt) => (
+                <button key={opt.value} type="button" data-akce="kdo" data-id={opt.value}
+                  aria-pressed={who === opt.value ? "true" : "false"}
+                  onClick={() => setWho(opt.value)} style={{ minHeight: 44, minWidth: 44 }}>
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           )}
         </div>
         <Typography component="p" variant="body2" color="text.secondary" className="money-note">
@@ -180,7 +188,7 @@ export function ReportWorkspace() {
           detail="No stage moves, promises, invoices, commits or money were recorded for this selection."
           compact />
       ) : (
-        <>
+        <div className="papir">
           <MetricRow>
             <Box data-p="faze">
               <MetricCard label="Stage moves" value={count(stageMoves)} hint="Work that actually moved" />
@@ -248,7 +256,7 @@ export function ReportWorkspace() {
               {`For ${ob.nazev.toLowerCase()} (${range}), ${count(stageMoves)} stage moves, ${count(keptPromises)} kept promises and ${count(issued)} invoices were recorded. Invoiced ${money(r.fakturovano)}, paid ${money(obrat.obrat)}, costs ${money(costs.celkem)}. GitHub shows ${count(commits)} commits and ${count(reviews)} reviews, if the activity file is present.`}
             </Typography>
           </Box>
-        </>
+        </div>
       )}
     </Box>
   );

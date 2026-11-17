@@ -67,7 +67,11 @@ export default function PipelineWorkspace() {
     return (
       <div className="work-card-item" key={z.id} data-crm-id={z.id} data-crm-faze={z.faze} role="button" tabIndex={0}
         onClick={() => otevritDetail(z.id)} onKeyDown={(e) => { if (e.key === "Enter") otevritDetail(z.id); }}>
-        <strong>{z.nazev || "Job"}</strong>
+        <button type="button" className="work-card-title" data-crm-open="zakazka" data-id={z.id}
+          onClick={(e) => { e.stopPropagation(); otevritDetail(z.id); }}
+          style={{ background: "none", border: 0, padding: 0, font: "inherit", textAlign: "left", cursor: "pointer", minHeight: 44 }}>
+          {z.nazev || "Job"}
+        </button>
         {komu && <span className="work-row-sub">{komu}</span>}
         <div className="work-chip-row" style={{ marginTop: "var(--s1)" }}>
           <ChipLabel text={`${data().cislo(Number(z.cena) || 0)} Kc`} />
@@ -76,6 +80,7 @@ export default function PipelineWorkspace() {
         </div>
         <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
         <Select value={String(z.faze)} onChange={(e) => presunFazi(z.id, Number(e.target.value))} displayEmpty
+          inputProps={{ "data-crm-stage": z.id }}
           aria-label={`Phase for ${z.nazev || "Job"}`} sx={{ minWidth: 120, minHeight: 44, marginTop: "var(--s1)" }}>
           {sloupce.filter((s) => s.faze <= FAZE_MAX).map((s) => (
             <MenuItem key={s.faze} value={String(s.faze)}>{s.jmeno}</MenuItem>
@@ -131,7 +136,7 @@ export default function PipelineWorkspace() {
       </div>
 
       {layout === "board" ? (
-        <div className="work-board" data-crm-kanban>
+        <div className="work-board" data-crm-kanban data-p="crmKanban">
           {aktivni.length ? sloupce.map(sloupec) : <EmptyPipeline onOpen={novaPrijemka} />}
         </div>
       ) : (
@@ -146,7 +151,7 @@ export default function PipelineWorkspace() {
 
       <div className="work-facts" data-p="pipeline-metrika">
         <div className="work-fact"><span>Unbilled open work</span><strong>{data().cislo(celkem)} Kc</strong></div>
-        <div className="work-fact"><span>Weighted expected revenue</span><strong>{data().cislo(vazene)} Kc</strong></div>
+        <div className="work-fact"><span>Weighted expected revenue</span><strong data-p="crmVazene">{data().cislo(vazene)} Kč</strong></div>
       </div>
       <p className="work-row-sub">Stage probability applies to unbilled work. Invoices and recurring care are included in Runway.</p>
     </Box>
