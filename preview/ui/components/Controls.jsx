@@ -70,6 +70,7 @@ function spojId(...casti) {
 }
 
 // Tlačítko: načítání ponechá fokus (aria-busy), proto místo disabled používá aria-disabled.
+// Atribut zapisujeme jako retezec "true", stejne jako v IconButton.
 export function Button({
   children,
   variant = "primary",
@@ -97,7 +98,7 @@ export function Button({
       variant={muiVariant}
       disabled={disabled}
       aria-busy={loading || undefined}
-      aria-disabled={loading || undefined}
+      aria-disabled={loading ? "true" : undefined}
       data-ui={dataUi}
       data-state={logickyStav}
       data-loading={loading ? "true" : undefined}
@@ -196,7 +197,10 @@ export function TextField({
         className="ui-field-input"
         inputProps={{
           ...inputProps,
+          // Vlastni vazby volajiciho nesmi zmizet, az pole prida popisek ci
+          // chybu (audit 205 gap 4). Spojime vsechna id bez zmeny DOM a haku.
           "aria-describedby": spojId(
+            inputProps?.["aria-describedby"],
             helperText ? popisId : null,
             neplatne ? chybaId : null
           ),
@@ -241,6 +245,7 @@ export function Switch({
   loading = false,
   required = false,
   name,
+  inputProps,
   dataUi = DATA_UI.switch,
   className = "",
   ...rest
@@ -280,12 +285,18 @@ export function Switch({
             onChange={disabled || loading ? undefined : onChange}
             disabled={disabled}
             inputProps={{
+              // explicitni inputProps brani prepisu pres ...rest a zachova
+              // cizi vazby volajiciho vedle popisu a chyby (audit 205 gap 4).
+              ...inputProps,
               "aria-describedby": spojId(
+                inputProps?.["aria-describedby"],
                 description ? popisId : null,
                 neplatne ? chybaId : null
               ),
               "aria-invalid": neplatne || undefined,
               "aria-busy": loading || undefined,
+              // Loading drzi fokus, proto aria-disabled misto native disabled.
+              "aria-disabled": loading ? "true" : undefined,
               "data-ui": DATA_UI.switchInput,
             }}
             className="ui-switch-input"
@@ -315,6 +326,8 @@ export function Switch({
 }
 
 // Segmentovaný ovladač: MUI ToggleButtonGroup dává šipkovou navigaci a jednu tabulaci.
+// Při loading označíme každou volbu aria-disabled, ale ponecháme ji v tabulaci:
+// stejně jako Button drží fokus (HIG 2.8) a aktivaci už blokuje onChange skupiny.
 export function SegmentedControl({
   options = [],
   value,
@@ -371,6 +384,7 @@ export function SegmentedControl({
               key={moznost.value}
               value={moznost.value}
               disabled={disabled || moznost.disabled}
+              aria-disabled={loading ? "true" : undefined}
               aria-label={moznost.ariaLabel ?? moznost.label}
               className="ui-segmented-option"
               data-ui={DATA_UI.segmentedOption}
