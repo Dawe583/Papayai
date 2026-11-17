@@ -627,9 +627,12 @@ function jePolopruhledne(c, klic) {
              preferencich; latky 4,5:1, 11 bodu a nepruhledny podklad
              zustavaji vyse nedotcene. */
           const legarniKarta = 'linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%)';
-          assert.equal(accessibleGlass.settingsBackground, 'rgb(3, 12, 29)');
+          /* D71: vypln karet presunuta na var(--ui-page), namerene
+             rgb(21, 21, 22) v obou tmavych vzhledech; puvodni
+             rgb(3, 12, 29) nebylo v materialovem slovniku brany material. */
+          assert.equal(accessibleGlass.settingsBackground, 'rgb(21, 21, 22)');
           assert.equal(accessibleGlass.settingsImage, legarniKarta);
-          assert.equal(accessibleGlass.backupBackground, 'rgb(3, 12, 29)');
+          assert.equal(accessibleGlass.backupBackground, 'rgb(21, 21, 22)');
           assert.equal(accessibleGlass.backupImage, legarniKarta);
           if (preference.name === 'prefers-contrast') {
             assert.equal(new Set(accessibleGlass.settingsBorder).size, 1);
@@ -665,7 +668,7 @@ function jePolopruhledne(c, klic) {
           radius: style.borderRadius
         };
       });
-      assert.equal(appearanceSurface.background, 'rgb(3, 12, 29)');
+      assert.equal(appearanceSurface.background, 'rgb(21, 21, 22)');
       assert.match(appearanceSurface.image,
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(appearanceSurface.color, 'rgb(255, 255, 255)');
@@ -685,7 +688,7 @@ function jePolopruhledne(c, klic) {
           backupStatus: el.querySelector('[data-p="zalohaVeta"]')?.textContent || ''
         };
       });
-      assert.equal(dataSurface.background, 'rgb(3, 12, 29)');
+      assert.equal(dataSurface.background, 'rgb(21, 21, 22)');
       assert.match(dataSurface.image,
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(dataSurface.color, 'rgb(255, 255, 255)');
@@ -707,7 +710,7 @@ function jePolopruhledne(c, klic) {
           identity: el.querySelector('[data-p="ucetMail"]')?.textContent || ''
         };
       });
-      assert.equal(deviceSurface.background, 'rgb(3, 12, 29)');
+      assert.equal(deviceSurface.background, 'rgb(21, 21, 22)');
       assert.match(deviceSurface.image,
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(deviceSurface.color, 'rgb(255, 255, 255)');
@@ -729,7 +732,7 @@ function jePolopruhledne(c, klic) {
           route: el.querySelector('[data-go="pripojeni"]') !== null
         };
       });
-      assert.equal(connectionSurface.background, 'rgb(3, 12, 29)');
+      assert.equal(connectionSurface.background, 'rgb(21, 21, 22)');
       assert.match(connectionSurface.image,
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(connectionSurface.color, 'rgb(255, 255, 255)');
