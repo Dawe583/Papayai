@@ -11,19 +11,26 @@
   font: inherit;
 }
 
-/* focus-visible: jen klávesnice; MUI přidává .Mui-focusVisible při klávesovém fokusu. */
+/* focus-visible: jen klávesnice; MUI přidává .Mui-focusVisible při klávesovém
+   fokusu. Dvojce .je-zaostreno pokrývá programové focus() brány projdi:
+   naměřeno 4 MUI tlačítka bez znaku (nabídka, zápis, hromadka, kalendář).
+   Obrys nezmění geometrii, proto se posun měří na 0 bodech. */
 .ui-control:focus-visible,
 .ui-control.Mui-focusVisible,
+.ui-control.je-zaostreno,
 .ui-field :is(input, textarea):focus-visible {
   outline: 2px solid var(--ui-fokus-barva);
   outline-offset: 2px;
 }
 
-/* 44 px cíle: tlačítko, ikona, segment i vstupní řádek pole. */
+/* 44 px cíle: tlačítko, ikona, segment i vstupní řádek pole. Kořenové třídy
+   MUI jsou záloha pro případ, že theme.jsx přepíše size variantu (naměřeno
+   min-height 44 px u MuiButton, chyběl MuiToggleButton). */
 .ui-button,
 .ui-icon-button,
 .ui-segmented-option,
-.ui-field .MuiInputBase-root {
+.ui-field .MuiInputBase-root,
+:is(.MuiButton-root, .MuiIconButton-root, .MuiToggleButton-root, .MuiTab-root, .MuiMenuItem-root) {
   min-height: var(--ui-dotyk);
 }
 
@@ -148,7 +155,8 @@
 
 @media (prefers-contrast: more) {
   .ui-control:focus-visible,
-  .ui-control.Mui-focusVisible {
+  .ui-control.Mui-focusVisible,
+  .ui-control.je-zaostreno {
     outline-width: 3px;
   }
 
@@ -159,7 +167,8 @@
 
 @media (forced-colors: active) {
   .ui-control:focus-visible,
-  .ui-control.Mui-focusVisible {
+  .ui-control.Mui-focusVisible,
+  .ui-control.je-zaostreno {
     outline-color: CanvasText;
   }
 
