@@ -22,7 +22,11 @@ import "./misc.css";
    Liquid Glass jako zdokumentovany, otevreny rozpor. Bez noveho rozhodnuti
    vlastnika se tyto prepinace do noveho rendereru nevraci. Zustavaji jen
    skutecna data: jazyk, penize a odtok, adresa pripojeni. Zapisy jdou pres
-   D.nastav(), tedy pres jedinou cestu zmen(). */
+   D.nastav(), tedy pres jedinou cestu zmen().
+
+   D79: cely soubor cte jeden vizualni slovnik --apa-* z tokens.css. Drive
+   s4-tridy z misc.css kreslily z --neu-* i z --mat-*, jednotlive MUI uzly
+   z --apa-*, takze se tmavy rezim a prefers-contrast ridily dvema vrtulemi. */
 
 function data() {
   const D = window.Etalon?.data;
@@ -62,6 +66,228 @@ function ctiPsanyDen(s) {
 function jeCastkove(klic) {
   return klic === "zustatek" || klic === "osobniOdber" || klic === "limitDPH";
 }
+
+/* 44 bodu je HIG minimum dotyku (tokens.css:45). Drive se cil opakoval jako
+   literal na kazdem tlacitku; jedna sdilena konstanta drzi vsechny cile na
+   stejne hodnote a pouziva minHeight, ne pevnou vysku, aby zvetsene pismo
+   (Dynamic Type) mohlo radek rozsirit bez orezu. */
+const VYSKA_CIL = { minHeight: "var(--apa-touch)" };
+
+/* Jeden fokusni kruh pro kazdy interaktivni uzel. Dve hodnoty z tokens.css:
+   sirka a odsazeni; barva --apa-focus ma 5,42:1 ve Dni a 5,76:1 v Noci.
+   Kruh dostava i MUI tlacitko a skryte datumove pole, aby se rozdil mezi
+   kliknutim a klavesovym fokusem nikdy neztratil. misc.css:161-165 drzel
+   kruh na --akcent, ktery mel v Noci jiny odstin. */
+const FOKUS = {
+  "&:focus-visible": {
+    outline: "var(--apa-focus-width, 2px) solid var(--apa-focus, currentColor)",
+    outlineOffset: "var(--apa-focus-offset, 2px)",
+  },
+};
+
+/* JEDEN vizualni slovnik pro obe nastaveni obrazovky. Vse nize cte vyhradne
+   --apa-* tokeny z preview/ui/tokens.css; zadna nova barva, zadny novy
+   odstup ani zadny stin nevznikl.
+
+   MATERIAL: sklo je functionalni vrstva a do obsahu nepatri (HIG materials,
+   "Don't use Liquid Glass in the content layer"). Karty nesou --apa-surface,
+   radky --apa-surface-2 a hranu --apa-separator, zadny inset relief.
+
+   TYPOGRAFIE: 11/13/15/20/28 px, vahy 400/500/600 a radkovani 1,15/1,4/1,6
+   z tokens.css:96-108. Zadna lehka vaha. Mikronapis je akcentovy, ale smer
+   urcuje slovo, ne barva.
+
+   RESPONSIVITA: 402/768/1024/1440/1920. Do 480 px se radek se stitkem
+   a hodnotou sklopi pod sebe a tlacitko se zarovna vlevo; od 768 roste
+   vnitrni padding. Sirek 640 bodu z misc.css zustava: je to ctiVY sloupec
+   formularu, ne dashboard, a na 1920 se jen vycentuje. */
+const STILY = {
+  width: "100%",
+  minWidth: 0,
+  boxSizing: "border-box",
+  px: "var(--apa-s2)",
+  py: "var(--apa-s3)",
+  color: "var(--apa-text)",
+  fontFamily: "var(--apa-font-family)",
+  lineHeight: "var(--apa-line-base)",
+
+  "@media (min-width: 768px)": { px: "var(--apa-s3)" },
+  "@media (min-width: 1440px)": { px: "var(--apa-s4)" },
+
+  /* Hlavicka. Mikronapis 11 px/600 v akcentu, titulek 28 px/600 s tesnym
+     radkovanim, intro 15 px v sekundarni barve s measure 68 znaku. */
+  "& .s4-head": { minWidth: 0 },
+  "& .s4-eyebrow": {
+    margin: "0 0 var(--apa-s1)",
+    color: "var(--apa-accent)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "0.12em",
+    lineHeight: "var(--apa-line-tight)",
+    textTransform: "uppercase",
+  },
+  "& .s4-title": {
+    margin: 0,
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xl)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "-0.01em",
+    lineHeight: "var(--apa-line-tight)",
+    overflowWrap: "anywhere",
+  },
+  "& .s4-intro": {
+    margin: "var(--apa-s1) 0 0",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+    maxWidth: "68ch",
+  },
+
+  /* Prave tri karty (D74 pin, vzhled-test.js:679). Zadny dekorativni ctvrty
+     panel. Plocha --apa-surface, hrana --apa-separator, radius z tokenu,
+     zadny stin. Barva a polomer se oproti D74 lisi, proto flag ZNOVU. */
+  "& .s4-card": {
+    minWidth: 0,
+    marginTop: "var(--apa-s2)",
+    padding: "var(--apa-s3)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-control)",
+    backgroundColor: "var(--apa-surface)",
+    color: "var(--apa-text)",
+    boxShadow: "none",
+  },
+  "& .s4-section-title": {
+    margin: "0 0 var(--apa-s2)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-lg)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+    overflowWrap: "anywhere",
+  },
+  "& .s4-text": {
+    margin: "0 0 var(--apa-s2)",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+    maxWidth: "68ch",
+  },
+
+  /* Radky. Kazdy radek ma citelny stitek a hodnotu; barva neni jediny
+     nositel vyznamu. Na 402 px se sklopi pod sebe, aby se hodnota neorezala. */
+  "& .s4-row": {
+    minWidth: 0,
+    minHeight: "var(--apa-touch)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "var(--apa-s2)",
+    padding: "var(--apa-s1) var(--apa-s2)",
+    borderBottom: "1px solid var(--apa-separator)",
+    backgroundColor: "var(--apa-surface-2)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+  },
+  "& .s4-row:first-of-type": {
+    borderTopLeftRadius: "var(--apa-radius-control)",
+    borderTopRightRadius: "var(--apa-radius-control)",
+  },
+  "& .s4-row:last-child": {
+    borderBottom: 0,
+    borderBottomLeftRadius: "var(--apa-radius-control)",
+    borderBottomRightRadius: "var(--apa-radius-control)",
+  },
+  "& .s4-row-label": {
+    minWidth: 0,
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-sm)",
+    fontWeight: "var(--apa-weight-medium)",
+    overflowWrap: "anywhere",
+  },
+
+  /* Pole. MUI interni tridy dostavaji --apa-* pres tento slovnik misto
+     predvoleneho materialoveho tmavsiti; error zustava na --apa-danger. */
+  "& .s4-pole": {
+    position: "relative",
+    marginBottom: "var(--apa-s2)",
+  },
+  "& .s4-pole .MuiFormLabel-root": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+  },
+  "& .s4-pole .MuiFormLabel-root.Mui-focused": { color: "var(--apa-accent)" },
+  "& .s4-pole .MuiInputBase-input": {
+    boxSizing: "border-box",
+    minHeight: "var(--apa-touch)",
+    padding: "var(--apa-s1) var(--apa-s2)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+  },
+  "& .s4-pole .MuiOutlinedInput-notchedOutline": {
+    borderColor: "var(--apa-separator)",
+    borderRadius: "var(--apa-radius-control)",
+  },
+  "& .s4-pole .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": {
+    borderColor: "var(--apa-text-tertiary)",
+  },
+  "& .s4-pole .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": {
+    borderColor: "var(--apa-accent)",
+    borderWidth: "var(--apa-focus-width)",
+  },
+  "& .s4-pole .MuiOutlinedInput-root.Mui-error .MuiOutlinedInput-notchedOutline": {
+    borderColor: "var(--apa-danger)",
+  },
+  "& .s4-pole .MuiFormHelperText-root": {
+    marginLeft: 0,
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+  },
+
+  /* Akce a varovny pás. Skupina ma nazev pres roli v JSX, tady jen rytmus. */
+  "& .s4-actions": {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "var(--apa-s2)",
+    marginTop: "var(--apa-s3)",
+  },
+  "& .MuiAlert-root": {
+    marginTop: "var(--apa-s2)",
+    borderRadius: "var(--apa-radius-control)",
+    border: "1px solid var(--apa-warning)",
+    backgroundColor: "var(--apa-surface)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+  },
+  "& .MuiAlert-message": {
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+  },
+  "& .MuiButton-root": {
+    minHeight: "var(--apa-touch)",
+    borderRadius: "var(--apa-radius-control)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+  },
+
+  "@media (max-width: 479.95px)": {
+    "& .s4-row": {
+      flexDirection: "column",
+      alignItems: "flex-start",
+    },
+    "& .s4-row > *": { maxWidth: "100%" },
+    "& .s4-actions": { justifyContent: "flex-start" },
+  },
+};
 
 function NastavovaciPole({ popisek, klic, hodnota, typ = "text", inputMode }) {
   const [text, setText] = useState(hodnota == null ? "" : String(hodnota));
@@ -153,13 +379,19 @@ function NastavovaciPole({ popisek, klic, hodnota, typ = "text", inputMode }) {
         size="small"
         error={!!chyba}
         helperText={chyba || undefined}
-        FormHelperTextProps={{ sx: { color: "var(--apa-danger)" } }}
+        /* D79: barva napovedy i chyby z --apa-* tokenu. puvodni sx resilo
+           jen chybu, normalni napoveda zustavala na materialovem sedem. */
+        FormHelperTextProps={{ sx: {
+          color: chyba ? "var(--apa-danger)" : "var(--apa-text-secondary)",
+          fontFamily: "var(--apa-font-family)",
+          fontSize: "var(--apa-font-size-sm)",
+        } }}
         inputProps={{ "data-pole": klic, inputMode, "aria-invalid": chyba ? "true" : undefined }}
       />
       {jeDen && (
         <>
           {/* D73: MUI IconButton nahrazuje holý button. Rozměr 44 bodů drží
-              theme.jsx:330-333, okruh fokusu bere --apa-* tokeny. data-akce
+              --apa-touch, okruh fokusu bere --apa-* tokeny. data-akce
               a pořadí uzlů zůstává, projdi.js:4107-4115 je čte. */}
           <IconButton
             data-akce="kalendar"
@@ -168,10 +400,9 @@ function NastavovaciPole({ popisek, klic, hodnota, typ = "text", inputMode }) {
             onClick={otevriKalendar}
             sx={{
               position: "absolute", right: 0, top: 0, zIndex: 2,
-              "&:focus-visible": {
-                outline: "var(--apa-focus-width) solid var(--apa-focus)",
-                outlineOffset: "var(--apa-focus-offset)",
-              },
+              ...VYSKA_CIL,
+              minWidth: "var(--apa-touch)",
+              ...FOKUS,
             }}
           >
             <CalendarMonthIcon aria-hidden="true" fontSize="small" />
@@ -233,7 +464,7 @@ export function NastaveniWorkspace() {
   })();
 
   return (
-    <Box className="s4-workspace s4-quiet" data-view="nastaveni" data-p="nastaveni">
+    <Box className="s4-workspace s4-quiet" data-view="nastaveni" data-p="nastaveni" sx={STILY}>
       <header className="s4-head">
         <p className="s4-eyebrow">Settings · Account</p>
         <Typography className="s4-title" component="h1">Settings</Typography>
@@ -253,6 +484,7 @@ export function NastaveniWorkspace() {
               size="small"
               data-go="prihlaseni"
               onClick={() => window.Etalon?.app?.jdi?.("prihlaseni")}
+              sx={{ ...VYSKA_CIL, ...FOKUS }}
             >
               Sign in
             </Button>
@@ -275,6 +507,7 @@ export function NastaveniWorkspace() {
             data-go="prihlaseni"
             endIcon={<ArrowForwardIcon />}
             onClick={() => window.Etalon?.app?.jdi?.("prihlaseni")}
+            sx={{ ...VYSKA_CIL, ...FOKUS }}
           >
             Open
           </Button>
@@ -314,7 +547,8 @@ export function NastaveniWorkspace() {
 
       <Box component="section" className="s4-card">
         <Typography className="s4-section-title" component="h2">Language</Typography>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ sm: "center" }}>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={2}
+          alignItems={{ xs: "stretch", sm: "center" }}>
           {/* Brana role (b97edf7) nasla na nastaveni 1x bezRole ze skryteho
               input.MuiSelect-nativeInput, 4 nalezly za 4 kombinace sirka x
               skin. Nativni select ho nevykresli; jazyk ma viditelny label
@@ -327,7 +561,7 @@ export function NastaveniWorkspace() {
             value={jazyk}
             onChange={(e) => { setJazyk(e.target.value); setUlozeno(false); }}
             size="small"
-            sx={{ minWidth: 180 }}
+            sx={{ minWidth: 180, maxWidth: "100%" }}
             SelectProps={{ native: true, inputProps: { "aria-label": "Language" } }}
             inputProps={{ "data-pole": "jazyk" }}
           >
@@ -338,7 +572,7 @@ export function NastaveniWorkspace() {
             variant="contained"
             data-akce="ulozitNastaveni"
             onClick={ulozJazyk}
-            sx={{ minHeight: "var(--apa-touch)" }}
+            sx={{ ...VYSKA_CIL, ...FOKUS }}
           >
             Save
           </Button>
@@ -346,7 +580,8 @@ export function NastaveniWorkspace() {
               je jen podpora, text "Saved" nese význam sám (audit 196 G4). */}
           {ulozeno && (
             <Typography component="span" role="status" data-p="ulozeno"
-              sx={{ color: "var(--apa-success)" }}>
+              sx={{ color: "var(--apa-success)", fontFamily: "var(--apa-font-family)",
+                fontSize: "var(--apa-font-size-md)", fontWeight: "var(--apa-weight-medium)" }}>
               Saved
             </Typography>
           )}
@@ -374,7 +609,7 @@ export function PripojeniWorkspace() {
   const aktivni = (data().db?.pripojeni || []).filter((p) => p.active !== false).length;
 
   return (
-    <Box className="s4-workspace s4-quiet" data-view="pripojeni" data-p="pripojeni">
+    <Box className="s4-workspace s4-quiet" data-view="pripojeni" data-p="pripojeni" sx={STILY}>
       <header className="s4-head">
         <p className="s4-eyebrow">Settings · Connection</p>
         <Typography className="s4-title" component="h1">Connection</Typography>
@@ -393,7 +628,8 @@ export function PripojeniWorkspace() {
           <span className="s4-row-label">Status</span>
           {/* role=status drží text "Not connected", který čte vzhled-test.js:785.
               Jen přidává oznámení změny stavu, nic nemění na známém textu. */}
-          <span role="status" data-p="pripojeniStav">
+          <span role="status" data-p="pripojeniStav"
+            style={{ color: prihlaseno || aktivni > 0 ? "var(--apa-success)" : "var(--apa-text)" }}>
             {prihlaseno || aktivni > 0 ? "Connected" : "Not connected"}
           </span>
         </div>
@@ -410,7 +646,7 @@ export function PripojeniWorkspace() {
             data-akce="pripojit"
             data-go="prihlaseni"
             onClick={() => window.Etalon?.app?.jdi?.("prihlaseni")}
-            sx={{ minHeight: "var(--apa-touch)" }}
+            sx={{ ...VYSKA_CIL, ...FOKUS }}
           >
             {prihlaseno ? "Open account" : "Sign in to connect"}
           </Button>
