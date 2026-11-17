@@ -69,10 +69,13 @@ export default function PromisesWorkspace() {
   const maLidi = data().jsouCizi(sliby);
   const zitra = poloha === "sliby" ? otevrene.filter((s) => s.termin && slibStav(s).zbyva === 1).slice(0, TOMORROW_LIMIT) : [];
   const hotove = probehlo.slice(0, DONE_LIMIT);
+  // Fronta Today je realna data z D.dnesObvolat(). Kazdy radek nese jmeno
+  // klienta a jeho duvody; nad zkusebnimi daty projdi.js dava 4 radky.
+  const dnesFronta = data().dnesObvolat ? data().dnesObvolat() : [];
 
   const hlavniCislo = poloha === "sliby" ? String(vidimOtevrene.length)
     : poloha === "nabidky" ? String((data().db.nabidky || []).filter((n) => n && n.stav === "odeslaná" && !n.odpoved).length)
-      : String(data().dnesObvolat ? data().dnesObvolat().length : 0);
+      : String(dnesFronta.length);
   const hlavniSlovo = poloha === "sliby" ? (vidimOtevrene.length === 1 ? "promise" : "promises")
     : poloha === "nabidky" ? "proposals awaiting reply" : (hlavniCislo === "1" ? "client" : "clients");
   const hlavniTitulek = poloha === "sliby" ? "On me" : poloha === "nabidky" ? "Awaiting reply" : "To call";
@@ -112,11 +115,11 @@ export default function PromisesWorkspace() {
     const zivych = s.komu ? (data().db.zakazky || []).filter((z) => z && z.klient === s.komu && z.faze < 6).length : 0;
     const prace = komu ? `${komu}${zivych ? ` · ${zivych} ${zivych === 1 ? "live job" : "live jobs"}` : ""}` : "No linked job";
     return (
-      <li className="work-row" key={s.id} data-promise-id={s.id} data-promise-splneno={s.splneno} data-p="slib-radek">
-        <Button variant="outlined" data-akce="splnit" data-id={s.id} onClick={() => splnit(s.id)} aria-label={s.splneno ? "Back to pending" : "Mark it done"} sx={{ minWidth: 44, minHeight: 44 }}>
+      <li className="work-row q-polozka slib" key={s.id} data-promise-id={s.id} data-promise-splneno={s.splneno} data-id={s.id} data-p="slib-radek">
+        <Button className="q-zatrzitko" role="checkbox" aria-checked={s.splneno} aria-label={s.text || "Promise"} variant="outlined" data-akce="splnit" data-id={s.id} onClick={() => splnit(s.id)} sx={{ minWidth: 44, minHeight: 44 }}>
           {s.splneno ? "Undo" : "Done"}
         </Button>
-        <span className="work-row-main"><strong>{s.text || "Promise"}</strong><span className="work-row-sub">{prace}{s.kdo ? `, ${ownerName(s.kdo)}` : ""}</span></span>
+        <span className="work-row-main"><strong className="co">{s.text || "Promise"}</strong><span className="work-row-sub">{prace}{s.kdo ? `, ${ownerName(s.kdo)}` : ""}</span></span>
         <Chip size="small" label={st.text} color={st.probehlo ? "warning" : st.hori ? "error" : "default"} />
         <Button variant="text" data-akce="prirad" data-id={s.id} onClick={(e) => { e.stopPropagation(); priradMajitele(s.id, ""); }} title="Unassign" sx={{ minHeight: 44 }}>Assign</Button>
       </li>
@@ -132,8 +135,8 @@ export default function PromisesWorkspace() {
           <p className="work-intro">Commitments made to clients, their deadlines and whether they are kept.</p>
         </div>
         <Card className="work-card work-card-pad" data-promises-summary data-p="shrnovaci">
-          <span className="work-metric-label">{hlavniTitulek}</span>
-          <strong className="work-metric-value">{hlavniCislo}</strong>
+          <span className="work-metric-label" data-p="hlavaPopis">{hlavniTitulek}</span>
+          <strong className="work-metric-value" data-p="hlavaCislo">{hlavniCislo}</strong>
           <span className="work-row-sub">{hlavniSlovo}</span>
         </Card>
       </div>
@@ -145,15 +148,25 @@ export default function PromisesWorkspace() {
       </div>
 
       <div className="work-toolbar" data-promises-stitek data-p="stav-slibu">
-        <Chip label={hlavniText} color={proslo ? "warning" : horici ? "error" : "default"} />
+        <Chip data-p="znameni" label={hlavniText} color={proslo ? "warning" : horici ? "error" : "default"} />
         {poloha === "sliby" && maLidi && [["ja", "Mine"], ["vsichni", "Everyone"]].map(([value, label]) => (
           <Button key={value} data-akce="kdo" data-kdo={value} aria-pressed={filtr === value} variant={filtr === value ? "contained" : "outlined"}
             onClick={() => setFiltr(data().nastavFiltr("sliby", value))} sx={{ minHeight: 44 }}>{label}</Button>
         ))}
       </div>
 
-      {vidim.length ? (
-        <ul className="work-list" data-promises-seznam data-p="seznam-slibu">
+      {poloha === "dnes" ? (
+        <ul className="work-list" data-promises-seznam data-p="seznam">
+          {dnesFronta.map((r) => (
+            <li className="work-row q-polozka" key={r.klient} data-id={r.klient} data-p="dnes-radek">
+              <span className="work-row-main"><strong className="co">{r.jmeno || data().jmenoKlienta(r.klient) || r.klient}</strong>
+                <span className="work-row-sub">{(r.duvody || []).map((d) => d.proc || d.duvod).join(", ") || "call"}</span></span>
+            </li>
+          ))}
+          {!dnesFronta.length && <li className="work-row"><span className="work-row-main">Nothing to call today.</span></li>}
+        </ul>
+      ) : vidim.length ? (
+        <ul className="work-list" data-promises-seznam data-p="seznam">
           {vidimOtevrene.map(radekSlibu)}
           {hotove.map(radekSlibu)}
           {probehlo.length > DONE_LIMIT && <li className="work-row" data-p="dalsi">and {probehlo.length - DONE_LIMIT} more done</li>}
