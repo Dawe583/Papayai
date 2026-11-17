@@ -251,7 +251,7 @@ body:is(.skin-den,.skin-noc).app .view.on > .screen > .dock .console-toolbar .co
 
 body:is(.skin-den,.skin-noc).app .dock .q-ucet { min-width: 0; }
 /* V6-11 F5: spoust uctu mela zasah 42 px pod 44 px, ktere tato vrstva
-   deklaruje na :4 a React v tokens.css:36. Token sjednocuje dotykovy cil. */
+   deklaruje na :4 a React drzi v --apa-touch. Token sjednocuje dotykovy cil. */
 body:is(.skin-den,.skin-noc).app .view > .screen > .dock .console-toolbar .q-ucet-spoust.q-karta {
   display: flex;
   align-items: center;
