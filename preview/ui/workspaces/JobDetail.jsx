@@ -338,7 +338,12 @@ export default function JobDetailWorkspace() {
         <DialogActions><Button onClick={() => setChecklistOpen(false)}>Done</Button></DialogActions>
       </Dialog>
 
-      <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} data-p="potvrzeni" data-job-delete-dialog={deleteOpen ? true : undefined}>
+      {/* MUI dava role="dialog" na Paper, aria-modal vsak na vnejsi Modal root.
+          Brana ui02 cte aria-modal primo z prvku s role="dialog" a namerila
+          aria-modal=null, proto ho pres PaperProps pridavame na stejny Paper.
+          Fokus, Cancel a vsechna dalsi chovani zustavaji nedotcena. */}
+      <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} data-p="potvrzeni" data-job-delete-dialog={deleteOpen ? true : undefined}
+        PaperProps={{ "aria-modal": "true" }}>
         <DialogTitle>Delete job</DialogTitle>
         <DialogContent>
           <p>The job and its unpaid invoices will be deleted. Paid payments stay in Cash. Undo is available from Jobs for a short time.</p>
