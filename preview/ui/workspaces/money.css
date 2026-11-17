@@ -40,15 +40,20 @@
 
 .money-eyebrow {
   margin: 0 0 var(--apa-s1);
-  /* apple-liquid-glass.md:162 zakazuje strojová velká písmena, ale zdrojový
-     text je sentence case („Money, actual records“ v Cash.jsx:285). Odebrání
-     text-transform by změnilo šířku nápisu na pěti money obrazovkách; čtyři
-     z nich mají zmrazený snímek D78 (kasa, vyhled, report, cashflow), takže
-     by se mohly změnit osy v ROHATCE (kompozice.js:466) i využití v SNÍMKU
+  /* D79: barva je tokenizovaná a měřená, --apa-text-secondary má 9,12:1
+     v Dni a 13,80:1 v Noci (tokens.css:135, :171). MUI sx v jednotlivých
+     workspaces ji smí změnit na tertiary, ale žádný popisek už nemá
+     dědit náhodnou barvu z rodiče. Sazba se nemění: apple-liquid-glass.md:162
+     zakazuje strojová velká písmena, ale zdrojový text je sentence case
+     ("Money, actual records" v Cash.jsx:285). Odebrání text-transform by
+     změnilo šířku nápisu na pěti money obrazovkách; čtyři z nich mají
+     zmrazený snímek D78 (kasa, vyhled, report, cashflow), takže by se mohly
+     změnit osy v ROHATCE (kompozice.js:466) i využití v SNÍMKU
      (mezery.js:307). Bez měření, které je zde zakázané, ponecháváme; zrušit
      až v rámci ZNOVU vlny. */
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: var(--apa-text-secondary);
 }
 
 .money-title {
@@ -132,15 +137,29 @@
   fill: currentColor;
 }
 
-.money-bars .money-bars-muted,
-.money-line .money-line-muted {
-  opacity: 0.45;
+/* D79 N07: původní opacity 0,45 u tlumených pruhů mělo 2,6:1 vůči ploše
+   ve Dni (změřeno v Runway.jsx:129-130), tedy pod 3:1 pro netextovou
+   grafiku. Nahrazujeme ho tokenem --apa-text-tertiary (5,07:1 ve Dni,
+   8,16:1 v Noci, tokens.css:126 a :161); opacity 1 už barvu nesnižuje.
+   Tvar, výška ani pozice pruhu se nemění, takže žádný snímek D78 se
+   nehýbe. Runway má vlastní sx override a Cashflow tvarovaný outline,
+   oba zůstávají nedotčeny. */
+.money-bars .money-bars-muted {
+  fill: var(--apa-text-tertiary);
+  opacity: 1;
 }
 
 .money-line polyline {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
+}
+
+/* D79: polyline místo obecného potomka, aby se nepřepsal Runwayův
+   vyplněný polygon (.money-line .money-line-muted v Runway.jsx:133). */
+.money-line polyline.money-line-muted {
+  stroke: var(--apa-text-tertiary);
+  opacity: 1;
 }
 
 .money-labels {
@@ -280,6 +299,34 @@
   margin: 0;
 }
 
+/* D79 N05: viditelný fokus pro prvky money workspaces, které nejsou nativní
+   MUI komponenty (data-akce, data-p, summary v ChartFrame). Kruh bere
+   --apa-focus a oba rozměry z tokens.css:45-47, tedy 2 px / 2 px beze
+   změny měření. Stejné hodnoty už mají sx overridy v Scenarios.jsx:154-157
+   a YearCash.jsx:183, tady se jen doplní sdílená základní vrstva. */
+.money-workspace :focus-visible {
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
+}
+
+/* D79: lokální pojistka reduce motion, když se workspace vykreslí i mimo
+   .app-shell (galerie, izolovaný test). Používá tentýž časový slovník jako
+   appshell.css:525-533 a v reduce větvi tokens.css:235-240 dává 1 ms. */
+@media (prefers-reduced-motion: reduce) {
+  .money-workspace *,
+  .money-workspace *::before,
+  .money-workspace *::after {
+    animation-duration: var(--apa-duration-fast) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--apa-duration-fast) !important;
+  }
+}
+
+/* D79: tři collapse body 1200/900/600 pokrývají celý rozsah 402 až 1920.
+   Nad 1200 zůstávají 4 KPI karty a 2 grafy vedle sebe, pod 900 se všechny
+   sloupce sbalí na 12, pod 600 je jedna KPI karta a jeden sloupec formuláře.
+   Šířku nad 1440 omezuje app-shell (--ui-content, appshell.css:350), takže
+   se ani na 1920 neobjeví nová geometrie. */
 @media (max-width: 1200px) {
   .money-metric {
     grid-column: span 6;
