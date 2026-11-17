@@ -1,26 +1,29 @@
 import { useEffect, useState } from "react";
-import { Box, Chip, Typography } from "@mui/material";
+import { Box, Chip } from "@mui/material";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import { Button } from "../components/Controls.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./misc.css";
 
-/* GitHub je pripojeni v Operations. Skutecny stav cte window.Etalon.gh, ne
-   lokalne predstirany prepinac. Zadny token se sem nezapisuje, zadny se
-   neuklada na disk. data-view a data-p sedi na legacy id github.
-   Tri texty jsou Typography s text.secondary (audit 191 bod 7, HIG 2.1 a 2.2),
-   tridy s4-* zustavaji. data-ui="github-workspace" je stabilni hook podle D73.
+/* D79 kompletni vizualni prestavba, 18. listopadu 2026. GitHub je pripojeni
+   v Operations. Skutecny stav cte window.Etalon.gh, zadny token se sem
+   nezapisuje a zadny se neuklada na disk. data-view a data-p sedi na legacy
+   id github, data-ui="github-workspace" je stabilni hook podle D73.
 
-   Vlna 5 doplnuje ctyri veci. Sdilena Button z Controls.jsx pouziva variantu
-   primary, tedy MUI contained, takze rohatka prominence D76 (github=1) zustava
-   nedotcena; zaroven pridava data-ui, data-state a focus-visible z controls.css.
-   Puvodni sx={{ minHeight: 44 }} je pryc: theme.jsx:323 uz drzi
-   minHeight: var(--apa-touch) = 44px, takze magicke cislo nelezi v kodu (190 G6).
-   Chip ma role="status", aby se zmena pripojeni oznamila zdvorile (HIG 2.9).
-   Tichy prazdny stav neni oznacen data-ui="empty-state", protoze prazdno.cjs:140
-   by ho zahrnul do smlouvy a :252 by ho oznamil jako nerozhodnuty bez akce;
-   ceka na rozhodnuti vlastnika, custom hook github-empty je bezpecny.
-   Nadpis je h2, protoze h1 uz drzi AppShell.jsx:261 (stejne jako Today.jsx:229). */
+   Drive se vzhled ridil tri vrtulemi: lokalni sx, misc.css s legacy fallbacky
+   (--neu-*, --mat-*, --akcent, viz misc.css:22,39,60-62,76,163) a MUI palette
+   pres color="text.secondary". Tmavy rezim a vysoky kontrast se tak ridily
+   dvema slovniky najednou. Nyni cte kazdy prvek vyhradne --apa-* tokeny z
+   preview/ui/tokens.css. Zadna nova barva, zadny novy odstup, zadny inset
+   relief a zadny Liquid Glass v obsahove vrstve (HIG materials).
+
+   TRVANI HOOKY: jdi("pripojeni") na jedinem contained tlacitku (rohatka
+   prominence github=1, apple-gate-prominence.cjs:195-196), Chip role="status",
+   empty state ma vlastni data-ui="github-empty" a ne data-ui="empty-state",
+   aby prazdno.cjs:140 nevidel novy stav. Nadpis zustava h2, h1 drzi AppShell.
+
+   Komentare jsou ASCII cestina stejne jako puvodni soubor, zadne zakazane
+   pomlcky (U+2010 az U+2015, U+2212). */
 
 function data() {
   const D = window.Etalon?.data;
@@ -40,6 +43,196 @@ function pripojen() {
   }
 }
 
+/* Tokenovy fokusni kruh. Sirka, odsazeni i barva jdou z tokens.css:45-47.
+   Barva --apa-focus ma 5,42:1 ve Dni a 5,76:1 v Noci. misc.css:161-165
+   radi kruh na [data-akce] pres --akcent se specificitou (0,3,0), proto
+   ho v STILY prebira selector s (0,4,0). Bez toho by se kruh ridil dvema
+   slovniky a vratil by se legacy odstin. */
+const FOKUS = {
+  outline: "var(--apa-focus-width, 2px) solid var(--apa-focus, currentColor)",
+  outlineOffset: "var(--apa-focus-offset, 2px)",
+};
+
+/* JEDEN vizualni slovnik pro celou obrazovku. Vse nize cte --apa-* tokeny,
+   zadna hodnota nevznikla lokalne. misc.css zustava importovan pro cizi
+   workspaces, ale kazdou jeho vlastnost, kterou tato obrazovka pouziva,
+   prekryva tento objekt (sx se vstrikuje za souborove CSS).
+
+   MATERIAL: karta a cip nesou --apa-surface a --apa-surface-2, zadny glass,
+   zadny inset stin. Hranice je dekorativni --apa-separator (1,51:1 ve Dni),
+   pri prefers-contrast se ztuhne v tokenu (tokens.css:201-209).
+
+   TYPOGRAFIE: 11/13/15/20/28 px, vahy 400/500/600 a radkovani 1,15/1,4/1,6
+   z tokens.css:97-108. Zadna lehka vaha, zadny 12 px z misc.css:40,110,155.
+
+   RESPONSIVITA: 402/768/1024/1440/1920. Do 480 px se metriky sklopi pod
+   sebe a prazdny stav z radku do sloupce; od 768 roste padding, od 1024
+   drzi metriky tri sloupce, od 1440 roste vertikalni rytmus. --ui-content
+   (1440 px) brani roztazeni obsahu na 1920. */
+const STILY = {
+  /* Koren. Zadne pozadi: podklad kresli AppShell, tady by se zdvojila
+     plocha, kterou meri materialova brana. Zadny novy main landmark:
+     AppShell uz drzi <main data-ui="app-content"> (AppShell.jsx:439-442). */
+  display: "flex",
+  flexDirection: "column",
+  width: "100%",
+  minWidth: 0,
+  maxWidth: "var(--ui-content, 1440px)",
+  mx: "auto",
+  px: "var(--apa-s2)",
+  py: "var(--apa-s3)",
+  gap: "var(--apa-s3)",
+  color: "var(--apa-text)",
+  fontFamily: "var(--apa-font-family)",
+  lineHeight: "var(--apa-line-base)",
+
+  "@media (min-width: 768px)": {
+    px: "var(--apa-s3)",
+    gap: "var(--apa-s4)",
+    "& .s4-card": { padding: "var(--apa-s4)" },
+  },
+  "@media (min-width: 1440px)": {
+    px: "var(--apa-s4)",
+    gap: "var(--apa-s5)",
+  },
+
+  /* Hlavicka. Mikronapis je akcentovy, ale smer urcuje slovo, ne barva. */
+  "& .s4-head": { minWidth: 0, margin: 0 },
+  "& .s4-eyebrow": {
+    margin: "0 0 var(--apa-s1)",
+    color: "var(--apa-accent)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "0.12em",
+    lineHeight: "var(--apa-line-tight)",
+    textTransform: "uppercase",
+  },
+  "& .s4-title": {
+    margin: 0,
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xl)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "-0.01em",
+    lineHeight: "var(--apa-line-tight)",
+    overflowWrap: "anywhere",
+  },
+  "& .s4-intro": {
+    margin: "var(--apa-s1) 0 0",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+    maxWidth: "68ch",
+  },
+
+  /* Karta a metriky. Horni margin z misc.css:64 je zde 0, vertikalni rytmus
+     mezi sekcemi nese gap korenu, takze se rozstup nezdvojuje. */
+  "& .s4-card": {
+    minWidth: 0,
+    margin: 0,
+    padding: "var(--apa-s3)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-control)",
+    backgroundColor: "var(--apa-surface)",
+    boxShadow: "none",
+  },
+  "& .s4-metrics": {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 160px), 1fr))",
+    gap: "var(--apa-s2)",
+    margin: "0 0 var(--apa-s3)",
+  },
+  "@media (min-width: 1024px)": {
+    "& .s4-metrics": { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" },
+  },
+  "& .s4-metric": {
+    minWidth: 0,
+    display: "flex",
+    flexDirection: "column",
+    gap: "var(--apa-s1)",
+  },
+  "& .s4-metric-label": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "0.08em",
+    lineHeight: "var(--apa-line-tight)",
+    textTransform: "uppercase",
+  },
+  "& .s4-metric-value": {
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xl)",
+    fontVariantNumeric: "tabular-nums",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+    overflowWrap: "anywhere",
+  },
+
+  /* Cip statusu. Kapsle je tvar, vyznam nese slovo Connected / Not connected.
+     Barva --apa-success (5,40:1 s bilou) je doplnek, ne jediny nositel. */
+  "& .MuiChip-root": {
+    flexShrink: 0,
+    height: 28,
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-capsule)",
+    backgroundColor: "var(--apa-surface-2)",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+  },
+  "& .s4-chip--on": {
+    borderColor: "var(--apa-success)",
+    color: "var(--apa-success)",
+  },
+
+  /* Textove stavy. Puvodni Box component="p" s inline sx se meni na cisty
+     p, takze se rozstup odviji z jedneho slovniku a ne z dvou. */
+  "& .s4-text": {
+    margin: 0,
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+    maxWidth: "68ch",
+  },
+  '& [data-ui="github-empty"]': {
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: "var(--apa-s2)",
+  },
+  '& [data-ui="github-empty"] svg': {
+    flexShrink: 0,
+    fontSize: 20,
+    color: "var(--apa-text-tertiary)",
+  },
+
+  /* Akce. Jedine contained tlacitko zustava, odstup se jen prevede na token. */
+  "& .s4-actions": {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "var(--apa-s2)",
+    margin: "var(--apa-s3) 0 0",
+  },
+  "& .s4-actions [data-akce]:focus-visible": FOKUS,
+
+  /* Prvni zlom. Na 402 by trojice metrik s cipem tisila prostor, tak se
+     sklopi metriky i prazdny stav. Od 768 se karta nadechne na --apa-s4. */
+  "@media (max-width: 479.95px)": {
+    "& .s4-metrics": { gridTemplateColumns: "minmax(0, 1fr)" },
+    '& [data-ui="github-empty"]': {
+      flexDirection: "column",
+      alignItems: "flex-start",
+    },
+  },
+};
+
 export function GithubWorkspace() {
   const [pripojeno, setPripojeno] = useState(pripojen);
 
@@ -50,32 +243,31 @@ export function GithubWorkspace() {
   const stav = pripojeno || aktivni > 0;
 
   return (
-    <Box className="s4-workspace" data-view="github" data-p="github" data-ui="github-workspace">
+    <Box className="s4-workspace" data-view="github" data-p="github" data-ui="github-workspace" sx={STILY}>
       <header className="s4-head">
-        <Typography className="s4-eyebrow" component="p" variant="caption" color="text.secondary">Operations · GitHub</Typography>
-        <Typography className="s4-title" component="h2">GitHub</Typography>
-        <Typography className="s4-intro" component="p" variant="body2" color="text.secondary">
+        <p className="s4-eyebrow">Operations · GitHub</p>
+        <h2 className="s4-title">GitHub</h2>
+        <p className="s4-intro">
           Repositories, notifications and the Radar findings that come from
           them.
-        </Typography>
+        </p>
       </header>
 
       <Box component="section" className="s4-card" aria-label="GitHub connection status">
         <div className="s4-metrics" data-p="githubMetriky" role="group" aria-label="GitHub connection metrics">
           <div className="s4-metric">
             <span className="s4-metric-label">Connections</span>
-            <span className="s4-metric-value">{cislo(pripojeni.length)}</span>
+            <strong className="s4-metric-value">{cislo(pripojeni.length)}</strong>
           </div>
           <div className="s4-metric">
             <span className="s4-metric-label">Active</span>
-            <span className="s4-metric-value">{cislo(aktivni)}</span>
+            <strong className="s4-metric-value">{cislo(aktivni)}</strong>
           </div>
           <div className="s4-metric">
             <span className="s4-metric-label">Status</span>
             <Chip
               size="small"
-              className="s4-chip"
-              color={stav ? "success" : "default"}
+              className={stav ? "s4-chip s4-chip--on" : "s4-chip"}
               label={stav ? "Connected" : "Not connected"}
               data-p="githubStav"
               role="status"
@@ -84,24 +276,19 @@ export function GithubWorkspace() {
         </div>
 
         {!stav && (
-          <Box
-            component="p"
-            className="s4-text"
-            data-ui="github-empty"
-            sx={{ display: "flex", alignItems: "center", gap: "var(--apa-s2)" }}
-          >
-            <GitHubIcon aria-hidden="true" sx={{ fontSize: 20, color: "text.disabled" }} />
-            <Typography component="span" variant="body2" color="text.secondary">
+          <p className="s4-text" data-ui="github-empty" role="status">
+            <GitHubIcon aria-hidden="true" />
+            <span>
               GitHub is not connected yet. Add or enable a connection in
               Settings to bring repository findings into Radar.
-            </Typography>
-          </Box>
+            </span>
+          </p>
         )}
         {stav && (
-          <Typography className="s4-text" component="p" variant="body2" color="text.secondary">
+          <p className="s4-text">
             Connections live in Settings. Repository findings flow into Radar,
             where you can turn them into leads.
-          </Typography>
+          </p>
         )}
 
         <div className="s4-actions">
@@ -119,3 +306,5 @@ export function GithubWorkspace() {
     </Box>
   );
 }
+
+export default GithubWorkspace;
