@@ -144,9 +144,20 @@ const TEXT = {
   color: T.text2,
   overflowWrap: "anywhere",
 };
-const METRIC = { display: "flex", flexDirection: "column", gap: 2, minWidth: 0 };
+/* D79 (kolo 3): jedna metricka deska jako v Jobs.jsx:155. Puvodni 2 px medzeru
+   nahrazuje --apa-s1 (8 px), jediny rung pod --apa-s2; zadna off-ladder hodnota. */
+const METRIC = {
+  display: "flex",
+  flexDirection: "column",
+  minWidth: 0,
+  padding: T.s2,
+  backgroundColor: T.surface2,
+  border: `1px solid ${T.sep}`,
+  borderRadius: T.radius,
+};
 const METRIC_LABEL = { color: T.text3, fontSize: T.fsXs, overflowWrap: "anywhere" };
 const METRIC_VALUE = {
+  marginTop: T.s1,
   color: T.text,
   fontSize: T.fsLg,
   fontWeight: T.wSemi,
