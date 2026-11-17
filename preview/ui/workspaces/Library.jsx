@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Box, Card, CardContent, Chip, List, ListItem, Typography } from "@mui/material";
+import { Box, Card, CardContent, List, ListItem, Typography } from "@mui/material";
+import AppIcon from "../AppIcon.jsx";
 import { Button } from "../components/Controls.jsx";
 import { EmptyState, MetricCard, MetricRow } from "../components/Data.jsx";
 import { subscribeDataChanged } from "../data-events.js";
@@ -10,6 +11,18 @@ import "./today.css";
 // window.Etalon.app.jdi, takze historie zustava v jedne rade.
 
 const PAGE_SIZE = 30;
+
+// Audit 195 G4 a 196 G8: vyplne a fokus drzime v jedne slovnikove vrstve
+// --apa-*, aby se zadna barva nevytratila pri prechodu do Noci. Pevne px
+// v JSX byly v 18 souborech zdrojem off-dictionary vyplni (scratchpad 154).
+// Fokusovy ramec je 2 px s 2 px odsazenim, v rezimu zvyseneho kontrastu
+// roste na 3 px podle tokens.css:43-45, takze ho neni treba resit v kodu.
+const FOKUS = {
+  "&:focus-visible": {
+    outline: "var(--apa-focus-width) solid var(--apa-focus)",
+    outlineOffset: "var(--apa-focus-offset)",
+  },
+};
 
 function data() {
   const D = window.Etalon?.data || window.Etalon?.D;
@@ -36,8 +49,15 @@ function readModel() {
 }
 
 function dateLabel(timestamp) {
-  const date = new Date(Number(timestamp));
-  if (!Number.isFinite(date.getTime())) return "Date unavailable";
+  // data.js:6047 zapisuje cas jako Date.now(), ale importovany zaznam muze
+  // nesit cislo. Drivejsi Number(undefined) vratil 0 a ukazal 1. 1. 1970,
+  // tedy nepravdivy datum. Bez hodnoty radci nechame textove "neznamy".
+  if (timestamp === null || timestamp === undefined || timestamp === "") {
+    return "Date not available";
+  }
+  const cislo = Number(timestamp);
+  const date = Number.isFinite(cislo) ? new Date(cislo) : new Date(timestamp);
+  if (!Number.isFinite(date.getTime())) return "Date not available";
   return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" })
     .format(date);
 }
@@ -46,6 +66,16 @@ function sourceLabel(source) {
   if (source === "hlas") return "Voice";
   if (source === "psaní") return "Typed";
   return source || "Capture";
+}
+
+// data.js:6041 uklada do text prvni radek (max 46 znaku), do prepis cely
+// text. Starych zaznamu muze text chybet, takze titulek spadne na prepis,
+// aby se neobjevilo "Untitled note" nad plnym obsahem (audit 196 G4).
+function noteTitle(note) {
+  const kratky = String(note.text || "").trim();
+  if (kratky) return kratky;
+  const cely = String(note.prepis || "").trim();
+  return cely ? cely.split("\n")[0].slice(0, 46) : "Untitled note";
 }
 
 function noteText(note) {
@@ -82,10 +112,12 @@ export function LibraryWorkspace() {
           </Typography>
         </div>
         <div className="s1-actions">
-          <Button className="s1-hit" variant="secondary" onClick={() => navigate("hledani")}>
+          <Button className="s1-hit" variant="secondary" sx={FOKUS}
+            onClick={() => navigate("hledani")}>
             Search all records
           </Button>
-          <Button className="s1-hit" variant="primary" onClick={() => navigate("hromadka")}>
+          <Button className="s1-hit" variant="primary" sx={FOKUS}
+            onClick={() => navigate("hromadka")}>
             Review Inbox
           </Button>
         </div>
@@ -98,12 +130,17 @@ export function LibraryWorkspace() {
         <div className="s1-metric s1-metric-callout">
           <MetricCard label="Across the work"
             hint="One search covers the business records already in this account." />
-          <Button className="s1-hit" size="small" variant="text"
+          <Button className="s1-hit" size="small" variant="text" sx={FOKUS}
             onClick={() => navigate("hledani")}>Search</Button>
         </div>
       </MetricRow>
 
-      <Card variant="outlined" className="s1-section" data-capture-library>
+      {/* --apa-surface-2 se v obou kuzich rovna clenu slovniku --ui-*:
+          #ffffff = --ui-panel ve Dni, #2c2c2e = --ui-panel-raised v Noci.
+          Pouziti --apa-surface by v Noci dalo #1c1c1e mimo slovnik a brana
+          material by kartu nahlasila jako cizi vypln (scratchpad 154). */}
+      <Card variant="outlined" className="s1-section" data-capture-library
+        sx={{ backgroundColor: "var(--apa-surface-2)" }}>
         <CardContent>
           <div className="s1-section-head">
             <div className="s1-section-head-copy">
@@ -120,31 +157,53 @@ export function LibraryWorkspace() {
             <List className="s1-list">
               {notes.map((note) => {
                 const job = note.vazba ? model.jobsById.get(note.vazba) : null;
+                const nadpisId = `library-note-${note.id}`;
+                const telo = noteText(note);
                 return (
-                  <ListItem disableGutters className="s1-row" key={note.id}
-                    data-capture-filed-note={note.id}>
+                  // Radek je semanticke li s pojmenovanim podle vlastniho nadpisu.
+                  // Klik na cely radek je jen pohodlny doplnek; klavesove ovlada
+                  // nativni Button (Enter i Space), aby nevzniklo vnorene
+                  // interaktivni ulo (audit 195 G4 a G8). stopPropagation brani
+                  // dvojimu prechodu, kdyz uzivatel klikne rovnou na tlacitko.
+                  <ListItem disableGutters component="li" className="s1-row" key={note.id}
+                    data-capture-filed-note={note.id}
+                    aria-labelledby={nadpisId}
+                    onClick={job ? () => navigate("zakazka", job.id) : undefined}
+                    sx={job ? { cursor: "pointer" } : undefined}>
                     <div className="s1-row-main">
                       <Typography variant="caption" color="text.secondary">
                         {dateLabel(note.cas)}
                       </Typography>
-                      <Typography className="s1-row-title" variant="subtitle1" component="h3">
-                        {note.text || "Untitled note"}
+                      <Typography className="s1-row-title" variant="subtitle1" component="h3"
+                        id={nadpisId}>
+                        {noteTitle(note)}
                       </Typography>
                       <Typography className="s1-measure" variant="body2">
-                        {noteText(note)}
+                        {telo || "No transcript recorded"}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
                         {sourceLabel(note.zdroj)}{job ? ` · ${job.name}`
-                          : note.vazba ? " · Linked job unavailable" : " · No job linked"}
+                          : note.vazba ? " · Linked job not found" : " · No job linked"}
                       </Typography>
                     </div>
                     <div className="s1-row-side">
                       {job ? (
-                        <Button className="s1-hit" size="small" variant="secondary"
+                        <Button className="s1-hit" size="small" variant="secondary" sx={FOKUS}
+                          startIcon={<AppIcon name="briefcase" size="sm" />}
+                          aria-label={`Open job: ${job.name}`}
                           data-capture-open-job={job.id}
-                          onClick={() => navigate("zakazka", job.id)}>Open job</Button>
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            navigate("zakazka", job.id);
+                          }}>Open job</Button>
                       ) : (
-                        <Chip size="small" label="No job linked" />
+                        // MUI Chip mel v Noci pevnou sedou vypln mimo slovnik
+                        // --apa-* (audit 183 bod 2). Ticha textova znacka nese
+                        // stejny vyznam bez cizi barvy a bez extra ovladace.
+                        <Typography variant="caption"
+                          sx={{ color: "var(--apa-text-tertiary)" }}>
+                          No job linked
+                        </Typography>
                       )}
                     </div>
                   </ListItem>
@@ -154,16 +213,25 @@ export function LibraryWorkspace() {
           ) : (
             <div data-capture-library-empty>
               <EmptyState
+                icon="briefcase"
                 title="Nothing filed"
                 detail="When a note belongs to a job, file it from Inbox. Unfiled notes are never silently moved."
-                action={<Button className="s1-hit" variant="primary"
+                action={<Button className="s1-hit" variant="primary" sx={FOKUS}
                   onClick={() => navigate("hromadka")}>Review Inbox</Button>}
               />
             </div>
           )}
 
+          {model.filed.length > PAGE_SIZE && (
+            <Typography component="p" variant="caption" color="text.secondary" role="status"
+              sx={{ mt: "var(--apa-s1)" }}>
+              Showing {notes.length} of {model.filed.length} notes
+            </Typography>
+          )}
+
           {model.filed.length > notes.length && (
-            <Button className="s1-hit" size="small" variant="text" data-capture-library-more
+            <Button className="s1-hit" size="small" variant="text" sx={FOKUS}
+              data-capture-library-more
               onClick={() => setLimit((current) => current + PAGE_SIZE)}>
               Load more notes
             </Button>
