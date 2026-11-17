@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Box, MenuItem, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { Button, TextField } from "../components/Controls.jsx";
 import { UiAlert } from "../components/Overlays.jsx";
 import { MetricRow, MetricCard, Table, ChartFrame } from "../components/Data.jsx";
@@ -99,8 +99,10 @@ export function ScenariosWorkspace() {
   const pulled = changes.length > 0;
   const beforeWeeks = result.pred.tydnu;
   const afterWeeks = result.po.tydnu;
-  const beforeValue = beforeWeeks === null ? 0 : beforeWeeks;
-  const afterValue = afterWeeks === null ? 0 : afterWeeks;
+  // F5: null tydnu znamena "mimo model", ne nulovy runway. Audit 191 bod 4
+  // z puvodnich :102-103 a :183 meri 4bodovy pruh, ktery klamne tvrdi
+  // "zadny runway". ChartFrame empty misto cisla, zadna vymyslena hodnota.
+  const runwayUncertain = beforeWeeks == null || afterWeeks == null;
 
   const reset = () => setLevers({ jobAmount: "", jobStart: "", clientId: "", retainer: "", weeks: "" });
 
@@ -140,8 +142,11 @@ export function ScenariosWorkspace() {
         <Button variant="secondary" onClick={reset} disabled={!pulled}>Clear levers</Button>
       </header>
 
+      {/* A4: duvod, proc model nema zustatek, je chyba, ne info (audit
+          195 :144). G6: inline oznam neni uzivatelsky vyzadana akce,
+          proto status a polite misto assertivniho alertu (audit 191 bod 6). */}
       {!hasBalance && (
-        <UiAlert severity="info" className="money-error">
+        <UiAlert severity="error" urgency="status" className="money-error">
           {result.duvod}
         </UiAlert>
       )}
@@ -158,11 +163,13 @@ export function ScenariosWorkspace() {
             hint={result.rozdilTydnu === null ? "One runway sits beyond the model" : "Change in runway"} />
         </Box>
         <Box data-p="dopad">
-          <MetricCard label="Within a year" value={money(Math.abs(result.dopadKc))} unit="Kč"
+          {/* G5: jednotka Kc zustava v unit, cislo nese jen hodnotu. Puvodni
+              money() + unit="Kc" psalo "10 000 Kc Kc" (audit 191 bod 5). */}
+          <MetricCard label="Within a year" value={number(Math.abs(result.dopadKc))} unit="Kč"
             hint={result.dopadKc > 0 ? "more income" : result.dopadKc < 0 ? "less income" : "no lever pulled"} />
         </Box>
         <Box data-p="bokProtiTelo">
-          <MetricCard label="Retainers in care" value={money(model.retainerMonthly)} unit="Kč a month"
+          <MetricCard label="Retainers in care" value={number(model.retainerMonthly)} unit="Kč a month"
             hint={`${clients.length} clients with future work`} />
         </Box>
       </MetricRow>
@@ -171,6 +178,8 @@ export function ScenariosWorkspace() {
         <Box className="money-chart" data-p="mira">
           <ChartFrame title="Runway before and after" caption="Weeks until the account reaches zero"
             units="weeks"
+            empty={runwayUncertain}
+            emptyText="A runway extends beyond the model."
             series={[{ key: "weeks", label: "Runway" }]}
             points={[
               { label: "Today", weeks: weeks(beforeWeeks) },
@@ -180,7 +189,7 @@ export function ScenariosWorkspace() {
               result.rozdilTydnu === null ? "The difference is not counted because one runway sits beyond the model." : `Difference: ${weeks(result.rozdilTydnu)}.`
             }`}>
             <div className="money-plot-body">
-              <Bars values={[beforeValue, afterValue]} muted={[true, false]} />
+              <Bars values={[beforeWeeks, afterWeeks]} muted={[true, false]} />
               <div className="money-labels">
                 <span className="money-label">Today</span>
                 <span className="money-label">Scenario</span>
@@ -191,7 +200,7 @@ export function ScenariosWorkspace() {
         <Box className="money-chart" data-p="dopadCislo">
           <ChartFrame title="Income impact within a year" caption="Difference over the twelve month horizon"
             units="Kč" series={[{ key: "impact", label: "Impact" }]}
-            points={[{ label: "Impact", impact: money(result.dopadKc) }]}
+            points={[{ label: "Impact", impact: number(result.dopadKc) }]}
             textAlternative={pulled
               ? `The pulled levers change income within a year by ${money(result.dopadKc)}.`
               : "No lever is pulled, so the income impact is zero."}>
@@ -212,11 +221,18 @@ export function ScenariosWorkspace() {
               <TextField label="Starts" type="date" value={levers.jobStart} InputLabelProps={{ shrink: true }}
                 onChange={(event) => setLevers({ ...levers, jobStart: event.target.value })} />
             </div>
+            {/* A2: nativni select vystavi skutecny <select> v AX storme.
+                MUI MenuItem vklada skryty input s aria-hidden (audit 195
+                G1, puvodni :215), ktery brana povazuje za ovladac, ctenar
+                ho vsak ignoruje. inputProps nese jmeno a data hooky
+                sdileneho TextField, zustavaji i value a onChange. */}
             <TextField select label="Lose a client" value={levers.clientId}
+              SelectProps={{ native: true }}
+              inputProps={{ "aria-label": "Lose a client" }}
               onChange={(event) => setLevers({ ...levers, clientId: event.target.value })}>
-              <MenuItem value="">Nobody</MenuItem>
+              <option value="">Nobody</option>
               {clients.map((client) => (
-                <MenuItem key={client.id} value={client.id}>{client.jmeno}</MenuItem>
+                <option key={client.id} value={client.id}>{client.jmeno}</option>
               ))}
             </TextField>
             <div className="money-form-grid">
@@ -233,10 +249,13 @@ export function ScenariosWorkspace() {
           <Typography component="h2" variant="h5" gutterBottom>Pulled levers</Typography>
           <Table caption="Current lever values, amounts in Kč" columns={leverColumns}
             rows={leverRows} rowKey="name" emptyText="No lever is pulled. This is the unchanged forecast." />
+          {/* G6: kazde varovani je inline status, ne vyzadana akce (audit
+              191 bod 6). Assertivni alert u kazdeho radku by prerusil
+              ctenare, role status a polite to resi. */}
           {result.varovani.length > 0 && (
             <Box className="money-list">
               {result.varovani.map((item, index) => (
-                <UiAlert key={`${item.druh}-${index}`} severity="warning" className="money-error">{item.text}</UiAlert>
+                <UiAlert key={`${item.druh}-${index}`} severity="warning" urgency="status" className="money-error">{item.text}</UiAlert>
               ))}
             </Box>
           )}
