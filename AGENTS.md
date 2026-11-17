@@ -186,8 +186,9 @@ code.
 - **Node**: no `engines` is declared; the dependency requires `>=20` (`package-lock.json:27`) and CI uses Node 24
   (`.github/workflows/web.yml:20`). Use the Node 24 you have; install nothing globally.
 - **npm and the lockfile**: `package-lock.json` is a real v3 lockfile, so CI uses `npm ci`
-  (`.github/workflows/web.yml:25`). No yarn, pnpm or bun lockfile at the root. `playwright ^1.63.0` is the only
-  dependency (`package.json:24-26`), no `devDependencies`.
+  (`.github/workflows/web.yml:25`). No yarn, pnpm or bun lockfile at the root. The measured manifest has React 18.2,
+  MUI 5.18, apexcharts, esbuild and playwright (`package.json`), with `devDependencies` present. The older claim that
+  playwright is the only dependency is stale. D67 does not add new runtime packages for the redesign.
 - **Playwright** drives every browser gate; the runner resolves `PLAYWRIGHT_PATH` itself (`prime/brany.js:275-285`) and
   Chromium comes from `npx playwright install chromium`.
 - **No linter, no formatter, no type checker, no Python tooling** anywhere in the tree (no eslint, biome, oxlint,
