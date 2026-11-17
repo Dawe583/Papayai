@@ -486,6 +486,16 @@ body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] .nm {
   body:is(.skin-den,.skin-noc).app .dock .slots .bok-p { min-width: 0; }
 }
 
+/* Světlý vzhled držel na tmavém skle docku tmavý inkoust rgb(29,29,31).
+   Změřeno 17. 11. 2026 na 402 x 874: Papayai 1,19:1, Jobs/Runway/Cash/
+   Inbox 1,14:1 proti podkladu rgb(6,11,39), tedy pod laťkou 4,5:1.
+   Apple HIG (color#Liquid-Glass-color) žádá sytý inkoust na materiálu,
+   proto funkční vrstva lišty dostává i ve světlém vzhledu světlý inkoust.
+   Obsahová kůže a tmavý vzhled zůstávají beze změny. */
+body.skin-den.app.liquid .view.on .dock :is(.console-toolbar,.console-tools,.bok-znak,.bok-znak small,.slots,.slot,.bok-p,.nm) {
+  color: var(--neu-povrch) !important;
+}
+
 /* Common content controls. */
 body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]) {
   min-height: var(--ui-control-height);
@@ -956,6 +966,12 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
   body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj,#nast-pripojeni) {
     background-image: none !important;
     border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  }
+  /* Zvýšený kontrast mění sklo lišty na --mat-thick, tedy na světlou
+     plochu i ve světlém vzhledu. Inkoust se vrací k tmavému, jinak by
+     světlý text na této ploše klesl pod 4,5:1. */
+  body.skin-den.app.liquid .view.on .dock :is(.console-toolbar,.console-tools,.bok-znak,.bok-znak small,.slots,.slot,.bok-p,.nm) {
+    color: var(--neu-ink) !important;
   }
   body:is(.skin-den,.skin-noc).app.liquid :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
     border-color: var(--ui-line);
