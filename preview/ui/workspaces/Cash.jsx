@@ -12,6 +12,94 @@ import "./money.css";
 // a z D.penize(), D.rok() a D.kFakturaci(), takze se obrazek nerozejde
 // s puvodni obrazovkou kasa (docs/33-react-agent-charters.md:130-137).
 
+/* D79 kompletni vizualni prestavba, uzel A26. Vse nize cte jediny slovnik
+   --apa-* z tokens.css; zadny raw hex a zadna hodnota mimo stupnici. Sdilene
+   primitive (Controls.jsx, Data.jsx, Overlays.jsx) uz jsou na tokenizerch,
+   takze je nezdvojujeme, jen je z tohoto workspace doplnime na spolecnou
+   geometrii a barvu. Kazda zmena, kterou brana meri (barva, polomer,
+   typografie, odsazeni), je v reportu oznacena ZNOVU; integrator ji premeri,
+   rohatku rucne neprepisuje (pravidlo 226-D79-swarm-charter.md:18). */
+
+/* Puvodni oprava preteku tabulky (shoda 402 proti 1440, viz komentar u
+   navratu) zustava doslovne. D79 pridava bezpecne oblasti a tokenovy
+   material pro tabulky a grafy, aby kasa nestala mimo jednotny system. */
+const WORKSPACE_SX = {
+  '& .pap-data-table': {
+    overflow: 'visible',
+    border: '1px solid var(--apa-separator)',
+    borderRadius: 'var(--apa-radius-card)',
+    backgroundColor: 'var(--apa-surface-2)',
+  },
+  '& .pap-data-table__scroll': { display: 'block', maxHeight: 'none', overflow: 'visible' },
+  '& .pap-data-table__list': { display: 'none' },
+  '& .pap-data-chart': {
+    border: '1px solid var(--apa-separator)',
+    borderRadius: 'var(--apa-radius-card)',
+    backgroundColor: 'var(--apa-surface-2)',
+  },
+  // 44 bodu drzi sdileny Button (controls.css:55); zde jen sjednocene na
+  // --apa-touch, aby kasa nezustala na legacy --ui-dotyk.
+  '& .ui-button': { minHeight: 'var(--apa-touch)' },
+  // env() je na desktopu 0, takze se zadna merena geometrie na 402/1440
+  // nehne; na telefonu se obsah vyhne zarezu (HIG safe area).
+  p: { xs: 'var(--apa-s2)', sm: 'var(--apa-s3)' },
+  pt: { xs: 'calc(var(--apa-s2) + var(--apa-safe-top))', sm: 'calc(var(--apa-s3) + var(--apa-safe-top))' },
+  pb: { xs: 'calc(var(--apa-s2) + var(--apa-safe-bottom))', sm: 'calc(var(--apa-s3) + var(--apa-safe-bottom))' },
+  pl: { xs: 'calc(var(--apa-s2) + var(--apa-safe-left))', sm: 'calc(var(--apa-s3) + var(--apa-safe-left))' },
+  pr: { xs: 'calc(var(--apa-s2) + var(--apa-safe-right))', sm: 'calc(var(--apa-s3) + var(--apa-safe-right))' },
+};
+
+/* MetricCard uz ma tokenovy papir v data.css:298-305. Prepneme ho jen na
+   sdilenou kartu --apa-* a nechame bez noveho vnitrniho odsazeni,
+   aby se hodnota nezdvojila a vzhled zustal srovnatelny. */
+const METRIKA_SX = {
+  minWidth: 0,
+  '& .pap-data-metric': {
+    height: '100%',
+    backgroundColor: 'var(--apa-surface-2)',
+    borderColor: 'var(--apa-separator)',
+    borderRadius: 'var(--apa-radius-card)',
+  },
+};
+
+/* Stupnice D79: 11/13/15/20/28/34 px z tokens.css:97-102. MUI varianty
+   drive drzely vlastni px, takze se kasa na telefonu a stole rozjela. */
+const EYEBROW_SX = {
+  textTransform: 'none',
+  letterSpacing: 0,
+  color: 'var(--apa-text-tertiary)',
+  fontSize: 'var(--apa-font-size-sm)',
+  fontWeight: 'var(--apa-weight-medium)',
+};
+const TITLE_SX = {
+  m: 0,
+  color: 'var(--apa-text)',
+  fontSize: { xs: 'var(--apa-font-size-xl)', md: 'var(--apa-font-size-hero)' },
+  fontWeight: 'var(--apa-weight-semibold)',
+  lineHeight: 'var(--apa-line-tight)',
+};
+const INTRO_SX = {
+  mt: 'var(--apa-s1)',
+  maxWidth: '68ch',
+  color: 'var(--apa-text-secondary)',
+  fontSize: 'var(--apa-font-size-md)',
+  lineHeight: 'var(--apa-line-loose)',
+};
+const SECTION_TITLE_SX = {
+  m: 0,
+  color: 'var(--apa-text)',
+  fontSize: 'var(--apa-font-size-lg)',
+  fontWeight: 'var(--apa-weight-semibold)',
+  lineHeight: 'var(--apa-line-tight)',
+};
+const SECTION_INTRO_SX = {
+  m: 0,
+  color: 'var(--apa-text-secondary)',
+  fontSize: 'var(--apa-font-size-md)',
+  lineHeight: 'var(--apa-line-loose)',
+};
+const FORM_SX = { display: 'grid', gap: 'var(--apa-s2)' };
+
 function data() {
   const D = window.Etalon?.data;
   if (!D) throw new Error("Papayai Cash data is unavailable");
@@ -155,11 +243,18 @@ function Bars({ values, muted = [] }) {
    Table bere emptyText jako uzel, takze doslovny text zustava netknuty a
    ikona jen doplnuje vetu. Pouzivame --apa-text-tertiary z tokenu, ne novou
    barvu, a zadny data-ui="empty-state", aby prazdno.cjs v kase nevidelo
-   nerozhodnuty stav, ktery by musel integrator dodatecne zarazovat. */
+   nerozhodnuty stav, ktery by musel integrator dodatecne zarazovat.
+   D79: dynamic ikona roste s pismem (AppIcon.jsx:82) a jmena jsou overena
+   proti IKONY mape (AppIcon.jsx:124-143); puvodni "list" v ni nebylo. */
 function EmptyHint({ icon, children }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--apa-s1)" }}>
-      <AppIcon name={icon} size="xs" barva="var(--apa-text-tertiary)" />
+    <span style={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 'var(--apa-s1)',
+      color: 'var(--apa-text-secondary)',
+    }}>
+      <AppIcon name={icon} size="xs" dynamic barva="var(--apa-text-tertiary)" />
       <span>{children}</span>
     </span>
   );
@@ -299,19 +394,15 @@ export function CashWorkspace() {
   // data-cash akce, popisky a castky zustavaji viditelne.
   return (
     <Box component="main" className="money-workspace money-cash"
-      sx={{
-        '& .pap-data-table': { overflow: 'visible' },
-        '& .pap-data-table__scroll': { display: 'block', maxHeight: 'none', overflow: 'visible' },
-        '& .pap-data-table__list': { display: 'none' },
-      }}
+      sx={WORKSPACE_SX}
       data-view="kasa" data-p="kasa" data-ui="cash-workspace">
       <header className="money-header">
         <div className="money-header-copy">
-          <Typography className="money-eyebrow" component="p" variant="caption" color="text.secondary">
+          <Typography className="money-eyebrow" component="p" variant="caption" sx={EYEBROW_SX}>
             Money, actual records
           </Typography>
-          <Typography className="money-title" component="h1" variant="h4">Cash</Typography>
-          <Typography className="money-intro" component="p" variant="body2" color="text.secondary">
+          <Typography className="money-title" component="h1" variant="h4" sx={TITLE_SX}>Cash</Typography>
+          <Typography className="money-intro" component="p" variant="body2" sx={INTRO_SX}>
             Collected invoices, money still owed and costs already recorded. Forecasts live in Runway.
           </Typography>
         </div>
@@ -321,24 +412,26 @@ export function CashWorkspace() {
         </div>
       </header>
 
-      <MetricRow>
-        <Box data-p="balance">
+      {/* D79: pojmenovana skupina da ctecce kontext ctyri cisel, kazda karta
+          si ponechava svuj data-p hook a vlastni pristupny nazev. */}
+      <MetricRow role="group" aria-label="Cash figures">
+        <Box data-p="balance" sx={METRIKA_SX}>
           <MetricCard label="Actual cash"
             value={model.balanceEntered ? money(model.balance) : "Not recorded"}
             unit={model.balanceEntered ? "Kč" : undefined}
             hint={model.balanceEntered ? "Opening balance from Settings" : "Set it in Settings to unlock the forecast"} />
         </Box>
-        <Box data-p="zaplaceno">
+        <Box data-p="zaplaceno" sx={METRIKA_SX}>
           <MetricCard label="Received this month" value={moneyNeboSlovo(model.receivedThisMonth)}
             unit={model.receivedThisMonth > 0 ? "Kč" : undefined}
             hint="Paid invoices dated this month" />
         </Box>
-        <Box data-p="ceka">
+        <Box data-p="ceka" sx={METRIKA_SX}>
           <MetricCard label="Open invoices" value={moneyNeboSlovo(model.outstanding)}
             unit={model.outstanding > 0 ? "Kč" : undefined}
             hint="Issued, not paid; includes past due" />
         </Box>
-        <Box data-p="poSplatnosti">
+        <Box data-p="poSplatnosti" sx={METRIKA_SX}>
           <MetricCard label="Past due" value={moneyNeboSlovo(model.overdue)}
             unit={model.overdue > 0 ? "Kč" : undefined}
             hint={model.overdue > 0 ? "Needs follow up" : "Issued invoices past their due date"} />
@@ -391,8 +484,8 @@ export function CashWorkspace() {
       <Box className="money-columns">
         <Box className="money-column money-section" data-p="vsePlatby">
           <div className="money-section-head">
-            <Typography component="h2" variant="h5">Invoices</Typography>
-            <Typography component="p" variant="body2" color="text.secondary">
+            <Typography component="h2" sx={SECTION_TITLE_SX}>Invoices</Typography>
+            <Typography component="p" sx={SECTION_INTRO_SX}>
               Amounts in Kč. Overdue items come first.
             </Typography>
           </div>
@@ -402,19 +495,20 @@ export function CashWorkspace() {
         </Box>
         <Box className="money-column money-section" data-p="naklady">
           <div className="money-section-head">
-            <Typography component="h2" variant="h5">Recorded costs</Typography>
+            <Typography component="h2" sx={SECTION_TITLE_SX}>Recorded costs</Typography>
             <Button size="small" data-cash-add-expense-short onClick={openExpense}>Add cost</Button>
           </div>
           <Table caption="Recorded expenses with amounts in Kč" columns={expenseColumns}
             rows={model.expenses} rowKey="id"
-            emptyText={<EmptyHint icon="list">No costs recorded.</EmptyHint>} />
+            emptyText={<EmptyHint icon="tag">No costs recorded.</EmptyHint>} />
         </Box>
       </Box>
 
       <Box className="money-section" data-p="kfakturaciRozpad">
         <div className="money-section-head">
-          <Typography component="h2" variant="h5">Ready to invoice</Typography>
-          <Button size="small" variant="text" onClick={() => navigate("zakazky")}>All jobs</Button>
+          <Typography component="h2" sx={SECTION_TITLE_SX}>Ready to invoice</Typography>
+          <Button size="small" variant="text" aria-label="Show all jobs"
+            onClick={() => navigate("zakazky")}>All jobs</Button>
         </div>
         <Table caption="Delivered job value not yet invoiced, in Kč" columns={readyColumns}
           rows={model.readyToInvoice} rowKey="id"
@@ -423,7 +517,9 @@ export function CashWorkspace() {
 
       {/* Ukládani pouziva sdileny loading stav misto disabled: tlacitko drzi
           fokus, ma aria-busy a spinner. V klidu (saving=false) je DOM stejny
-          jako drive, takze se zadny zmereny snimek ci rohatka nehne. */}
+          jako drive, takze se zadny zmereny snimek ci rohatka nehne.
+          D79: obsah plachty drzi tokenovy rytmus formularu, material papiru
+          zustava na sdilene UiSheet (overlays.css:181-196), ne duplikovany. */}
       <UiSheet open={invoiceOpen} onClose={closeInvoice} title="Issue a manual invoice"
         actions={
           <>
@@ -433,7 +529,7 @@ export function CashWorkspace() {
               data-cash-save-invoice>Issue invoice</Button>
           </>
         }>
-        <div className="money-form">
+        <Box className="money-form" sx={FORM_SX}>
           <TextField select label="Client" value={invoice.clientId}
             SelectProps={{ native: true, inputProps: { "aria-label": "Client" } }}
             onChange={(event) => setInvoice({ ...invoice, clientId: event.target.value })}>
@@ -448,7 +544,7 @@ export function CashWorkspace() {
           <TextField label="What for" value={invoice.description}
             onChange={(event) => setInvoice({ ...invoice, description: event.target.value })} />
           {error && <UiAlert severity="error" className="money-error">{error}</UiAlert>}
-        </div>
+        </Box>
       </UiSheet>
 
       <UiSheet open={Boolean(jobInvoiceId)} onClose={closeJobInvoice} title="Invoice delivered work"
@@ -460,13 +556,13 @@ export function CashWorkspace() {
           </>
         }>
         {selectedJob ? (
-          <div data-cash-job-invoice={selectedJob.id}>
+          <Box data-cash-job-invoice={selectedJob.id} sx={FORM_SX}>
             <Typography component="h3" variant="subtitle1">{selectedJob.name}</Typography>
             <Typography component="p" variant="body2" color="text.secondary">{selectedJob.client}</Typography>
             <Typography component="p" variant="body2">
               Remaining invoice value: {money(selectedJob.amount)}
             </Typography>
-          </div>
+          </Box>
         ) : (
           <UiAlert severity="info">This job has no remaining value ready to invoice.</UiAlert>
         )}
@@ -480,7 +576,7 @@ export function CashWorkspace() {
             <Button onClick={submitExpense} loading={saving} data-cash-save-expense>Save cost</Button>
           </>
         }>
-        <div className="money-form">
+        <Box className="money-form" sx={FORM_SX}>
           <div className="money-form-grid">
             <TextField label="Amount, Kč" inputMode="decimal" value={expense.amount}
               onChange={(event) => setExpense({ ...expense, amount: event.target.value })} />
@@ -497,11 +593,14 @@ export function CashWorkspace() {
           {/* Holý checkbox mel cíl zhruba 13 bodu a jmeno jen z obalujiciho
               labelu. Sdilena Switch da 44 bodu celému radku, roli switch a
               jmeno z popisku; do zaznamu se porad zapisuje mesicne jako
-              booleán, takze se data ani vypocet nepritezuji. */}
-          <Switch label="Repeats monthly" checked={expense.recurring}
+              booleán, takze se data ani vypocet nepritezuji. D79 pridava
+              popis, aby vyznam mesicniho opakovani nesl i text, nejen
+              poloha jezdce (HIG 2.11, audio/keyboard friendly). */}
+          <Switch label="Repeats monthly" description="Adds the same cost every month."
+            checked={expense.recurring}
             onChange={(_event, checked) => setExpense({ ...expense, recurring: checked })} />
           {error && <UiAlert severity="error" className="money-error">{error}</UiAlert>}
-        </div>
+        </Box>
       </UiSheet>
     </Box>
   );
