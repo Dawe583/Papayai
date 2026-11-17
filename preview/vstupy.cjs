@@ -621,8 +621,9 @@ const ZMER = (vstup) => {
     const aria = el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || '';
     /* D73: React generuje id z useId (:r0:, :r3:), coz neni stabilni adresa.
        Prednost ma data-pole, pak aria-label, az pak skutecne id. */
-    const id = el.getAttribute('data-pole') || el.getAttribute('aria-label')
-      || el.getAttribute('name') || (el.id && !/^:?r\d+:?$/.test(el.id) ? el.id : '') || '';
+    const id = (el.id && !/^:?r\d+:?$/.test(el.id) ? el.id : '')
+      || el.getAttribute('data-pole') || el.getAttribute('aria-label')
+      || el.getAttribute('name') || '';
     const z = {
       znacka: el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim()
         ? '.' + el.className.trim().split(/\s+/)[0] : ''),
