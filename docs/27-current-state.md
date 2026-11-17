@@ -1,7 +1,10 @@
 # Current state of the application
 
-Date: 17 November 2026. Branch: `feature/apple-hig-legacy`, HEAD `6743a17`
-(`git log --oneline origin/main..HEAD` shows 34 commits ahead of `origin/main`).
+Date: 17 November 2026, corrected later the same day. Branch: `feature/apple-hig-legacy`,
+HEAD `00e4749` (`git log --oneline origin/main..HEAD` shows 41 commits ahead of
+`origin/main`). The gate numbers below were measured on earlier artifacts and
+are explicitly labelled with their build; see `docs/28-release-readiness.md`
+for the current verdict.
 This is a measured snapshot, not a progress claim. Every number below comes from
 a gate log, a scratchpad report, `git`, or a `python3` read of
 `.ua/knowledge-graph.json`. A graph is a map, never evidence
@@ -98,15 +101,14 @@ Two limitations are recorded, not hidden (`docs/26:36-44`):
    not shipping code. D67 removed them from the built artifact; their presence
    in the graph is not permission to reintroduce them.
 
-A precision note for the integrator: this 1578-node graph is an **uncommitted**
-working-tree modification. Its metadata records `gitCommitHash`
-`4721cd2a1130db8c891b435e1929b54d803cf25b` and `analyzedAt`
-`2026-11-17T01:01:08Z`, one docs-only commit behind HEAD `6743a17`. The version
-committed at HEAD is still the stale 2845-node / 3809-edge graph with hash
-`40036bd6` from 7 November 2026 (`git show HEAD:.ua/knowledge-graph.json`).
-`git status` also shows other dirty `.ua/intermediate/*` files and
-`preview/projdi.js`. The faster navigation map remains the graphify index in
-the main checkout, 11482 nodes and 24820 edges (`docs/23:19`).
+Correction, 17 November: the 1578-node graph described here was initially an
+uncommitted working-tree modification. It was committed as `5a62d00` together
+with `meta.json`, `layers.json` and `tour.json`, so HEAD no longer carries the
+stale 2845-node / 3809-edge graph from 7 November. Only the intermediate batch
+files remain uncommitted. The faster navigation map stays the graphify index in
+the main checkout, 11482 nodes and 24820 edges (`docs/23:19`). The gate results
+in this document were measured before later source edits and must be re-run on
+the final build; the orchestrator gate-sequence runbook records the required order.
 
 ## 5. Top five risks for production completion
 
