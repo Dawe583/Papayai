@@ -3,7 +3,6 @@ import {
   Alert,
   Box,
   Button,
-  MenuItem,
   Stack,
   TextField,
   Typography,
@@ -246,6 +245,11 @@ export function NastaveniWorkspace() {
       <Box component="section" className="s4-card">
         <Typography className="s4-section-title" component="h2">Language</Typography>
         <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ sm: "center" }}>
+          {/* Brana role (b97edf7) nasla na nastaveni 1x bezRole ze skryteho
+              input.MuiSelect-nativeInput, 4 nalezly za 4 kombinace sirka x
+              skin. Nativni select ho nevykresli; jazyk ma viditelny label
+              pres for/id a stejny aria-label v SelectProps.inputProps.
+              ulozJazyk a data-pole zustavaji netknute. */}
           <TextField
             select
             id="nastaveni-jazyk"
@@ -254,10 +258,11 @@ export function NastaveniWorkspace() {
             onChange={(e) => setJazyk(e.target.value)}
             size="small"
             sx={{ minWidth: 180 }}
+            SelectProps={{ native: true, inputProps: { "aria-label": "Language" } }}
             inputProps={{ "data-pole": "jazyk" }}
           >
-            <MenuItem value="en">English</MenuItem>
-            <MenuItem value="cs">Czech</MenuItem>
+            <option value="en">English</option>
+            <option value="cs">Czech</option>
           </TextField>
           <Button
             variant="contained"

@@ -478,10 +478,16 @@ export function NewJobWorkspace() {
               <NewField id="nz-klient" legacyId="klient" field="client" label="Client"
                 value={draft.client} error={errors.client} helper={form.clientHint}
                 onChange={change} list="new-job-clients" autoComplete="off" />
+              {/* Brana role (b97edf7) nasla na novem zaznamu 1x bezRole
+                  ze skryteho input.MuiSelect-nativeInput, tedy 4 nalezly za
+                  4 kombinace sirka x skin. Nativni select ho nevykresli;
+                  jmeno uz dava label i aria-label v NewField inputProps,
+                  data-new-job-kind zustava na option beze zmeny poctu. */}
               <NewField id="new-job-type" field="type" label="Kind of work"
                 value={draft.type} onChange={change} select
+                SelectProps={{ native: true }}
                 inputProps={{ "data-new-job-field": "type" }}>
-                {model.types.map((type) => <MenuItem key={type.key} value={type.key} data-new-job-kind={type.key}>{type.label}</MenuItem>)}
+                {model.types.map((type) => <option key={type.key} value={type.key} data-new-job-kind={type.key}>{type.label}</option>)}
               </NewField>
               <NewField id="nz-nazev" legacyId="nazev" field="name" label="What it is"
                 value={draft.name} error={errors.name} onChange={change} autoComplete="off" />

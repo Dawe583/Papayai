@@ -1,4 +1,4 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import "./misc.css";
 
@@ -39,6 +39,15 @@ export function SoukromiWorkspace() {
           backups stay in window memory and are never written to disk.
         </p>
       </Box>
+
+      {/* Brana role (b97edf7) nasla na soukromi 0 ovladacu a spustila
+          zero-control guard, tedy 4 nalezly za 4 kombinace sirka x skin.
+          Skutecny ovladac patri do nadrazenych nastaveni, odkud se tato
+          ramova obrazovka otevira. Zadny dekorativni prvek, zadna data. */}
+      <Button variant="contained" data-akce="nastaveni-zpet" sx={{ mt: 2, minHeight: 44 }}
+        onClick={() => window.Etalon?.app?.jdi?.("nastaveni")}>
+        Back to settings
+      </Button>
     </Box>
   );
 }

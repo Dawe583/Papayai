@@ -8,7 +8,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
   TextField,
   Typography,
 } from "@mui/material";
@@ -101,9 +100,15 @@ export function ClientPlusWorkspace() {
       </header>
 
       <Card className="s5-card" data-p="vypis-klienta">
+        {/* Brana role (b97edf7) nasla na klient-plus 1x bezRole ze skryteho
+            input.MuiSelect-nativeInput, 4 nalezly za 4 kombinace sirka x
+            skin. Nativni select ho nevykresli, jmeno dava viditelny label
+            pres for/id a stejny aria-label v SelectProps.inputProps.
+            vybrat() i data-pole zustavaji netknute. */}
         <TextField select label="Client" fullWidth value={selectedId || ""} data-pole="klient"
+          SelectProps={{ native: true, inputProps: { "aria-label": "Client" } }}
           onChange={(e) => vybrat(e.target.value)}>
-          {klienti.map((k) => <MenuItem key={k.id} value={k.id}>{k.jmeno}</MenuItem>)}
+          {klienti.map((k) => <option key={k.id} value={k.id}>{k.jmeno}</option>)}
         </TextField>
         {klient && (
           <div className="s5-actions">

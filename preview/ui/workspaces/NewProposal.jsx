@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, Button, Card, Chip, MenuItem, TextField, Typography } from "@mui/material";
+import { Box, Button, Card, Chip, TextField, Typography } from "@mui/material";
 import { subscribeDataChanged } from "../data-events.js";
 import "./missing-routes.css";
 
@@ -96,18 +96,27 @@ export function NewProposalWorkspace() {
         <Card className="s5-card" data-p="formular-nabidky">
           <h2 className="s5-card-title">Proposal details</h2>
           <div className="s5-form">
+            {/* Brana role (b97edf7) nasla na nabidce 2x bezRole ze skryteho
+                input.MuiSelect-nativeInput a 1x rozchod AX/Playwright na
+                div.MuiSelect-select, celkem 12 nalezu za 4 kombinace.
+                Nativni select odstranuje skryty input, jmeno dava viditelny
+                label pres for/id a aria-label v SelectProps.inputProps je
+                stejny, takze AX i Playwright ctou jednu hodnotu. Hodnoty
+                poli a pocet klientu ani sablon se nedotykame. */}
             <TextField select label="Client" fullWidth value={klientId} data-pole="klient"
+              SelectProps={{ native: true, inputProps: { "aria-label": "Client" } }}
               inputProps={{ "data-new-proposal-field": "klient" }}
               onChange={(e) => prepnout("klient", e.target.value)}>
-              {klienti.map((k) => <MenuItem key={k.id} value={k.id}>{k.jmeno}</MenuItem>)}
+              {klienti.map((k) => <option key={k.id} value={k.id}>{k.jmeno}</option>)}
             </TextField>
             <TextField label="Amount" type="number" inputMode="decimal" fullWidth value={cena}
               data-pole="cena" inputProps={{ "data-new-proposal-field": "cena" }}
               onChange={(e) => prepnout("cena", e.target.value)} />
             <TextField select label="Template" fullWidth value={sablona} data-pole="sablona"
+              SelectProps={{ native: true, inputProps: { "aria-label": "Template" } }}
               inputProps={{ "data-new-proposal-field": "sablona" }}
               onChange={(e) => prepnout("sablona", e.target.value)}>
-              {SABLONY.map(([hodnota, popisek]) => <MenuItem key={hodnota} value={hodnota}>{popisek}</MenuItem>)}
+              {SABLONY.map(([hodnota, popisek]) => <option key={hodnota} value={hodnota}>{popisek}</option>)}
             </TextField>
             {chyba && <p role="alert" data-p="chyba-formulare" className="s5-empty-copy">{chyba}</p>}
           </div>

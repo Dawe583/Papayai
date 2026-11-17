@@ -8,7 +8,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
   TextField,
 } from "@mui/material";
 import AppIcon from "../AppIcon.jsx";
@@ -334,8 +333,15 @@ function ClientProfile({ client, profile, onRefresh }) {
           <Card className="work-card work-card-pad">
             <h2 className="work-card-title">Log an activity</h2>
             <form className="work-form" onSubmit={logActivity}>
-              <TextField select label="Activity type" value={activityType} onChange={(e) => setActivityType(e.target.value)}>
-                {ACTIVITY_TYPES.map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+              {/* Brana role (b97edf7) nasla na klient i klienti 1x bezRole
+                  ze skryteho input.MuiSelect-nativeInput, 4 nalezly za 4
+                  kombinace sirka x skin. Klienti renderuje tento profil
+                  v pruhu, proto jedna oprava kryje obe obrazovky. Nativni
+                  select skryty input nevykresli, jmeno dava viditelny label
+                  pres for/id a stejny aria-label v SelectProps.inputProps. */}
+              <TextField select label="Activity type" value={activityType} onChange={(e) => setActivityType(e.target.value)}
+                SelectProps={{ native: true, inputProps: { "aria-label": "Activity type" } }}>
+                {ACTIVITY_TYPES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </TextField>
               <Field label="What happened" value={activityText} onChange={(e) => setActivityText(e.target.value)} required
                 inputProps={{ maxLength: 500, "data-people-activity-text": true }} />
