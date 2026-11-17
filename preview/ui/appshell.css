@@ -1,9 +1,18 @@
-/* Samostatny shell podle D66 a Wave 3 (docs/32-react-mui-rebuild.md:74-82).
+/* Samostatny shell podle D66, Wave 3 a D79 (docs/32-react-mui-rebuild.md:74-82).
    Barvy, mezery, fokus a sklo ctu jediny slovnik --apa-* z theme.jsx a
    tokens.css. Sklo patri jen na funkci vrstvu (postranni listu, horni
    listu, tabbaru) pres opt-in tridu .apa-glass, nikdy na obsah - Apple
    HIG Materials. Vsechny cile dotyku meri nejmene 44 bodu (D11) a poradi
-   fokusu jde podle DOM: skip, nabidka, lista, obsah, tabbara. */
+   fokusu jde podle DOM: skip, nabidka, lista, obsah, tabbara.
+
+   D79: jednotna vizualni rec shellu vychazi z --apa-* pres nize uvedeny
+   lokalni slovnik. Pinovane hodnoty se nemeni: postranni 200 az 240 px
+   (apple-gate-d61.cjs:83), tabbar 60 az 80 px (:88), topbar 64 px,
+   rgba(28,28,30,0.72) a blur(20px) saturate(1.8) (vzhled-test.js:586-593)
+   a cil 44 bodu. Zmena kterekoli z techto hodnot vyzaduje zdokumentovany
+   ZNOVU a dva zelene behy manifestu, ne tichou upravu. Safe-area insety
+   a vizualni vrstva jsou odvozene z tokenu a v mericim prohlizeci (inset 0)
+   nemeni zadnou z pinovanych hodnot. */
 
 /* Wave 0 (GATES-MAP top risk 1): tridu nasaduje AppShell. Tady dojednime,
    ze zadna legacy karta neni videt ani neprijima dotek. Pritom musime prebit
@@ -34,10 +43,30 @@ html.papayai-vision-active .app-shell {
   --app-shell-sidebar: 240px;
   --app-shell-topbar: 64px;
   --app-shell-tabbar: 64px;
+  /* D79 lokalni slovnik: jedno misto, odkud shell cte barvy, material,
+     polomer, fokus a rozestupy. Vse je alias --apa-*, takze zadna
+     druha pravda. Pinovane geometry (tri radky vyse) zustavaji netknuty. */
+  --shell-text: var(--apa-text);
+  --shell-text-secondary: var(--apa-text-secondary);
+  --shell-text-tertiary: var(--apa-text-tertiary);
+  --shell-surface: var(--apa-surface);
+  --shell-separator: var(--apa-separator);
+  --shell-hover: var(--apa-action-hover);
+  --shell-selected: var(--apa-action-selected);
+  --shell-accent: var(--apa-accent);
+  --shell-focus: var(--apa-focus);
+  --shell-focus-width: var(--apa-focus-width);
+  --shell-focus-offset: var(--apa-focus-offset);
+  --shell-radius: var(--apa-radius-control);
+  --shell-capsule: var(--apa-radius-capsule);
+  --shell-glass-bg: var(--apa-glass-bg);
+  --shell-glass-border: var(--apa-glass-border);
+  --shell-glass-shadow: var(--apa-glass-shadow);
+  --shell-glass-blur: var(--apa-glass-blur);
   position: relative;
   display: flex;
   min-height: 100vh;
-  color: var(--apa-text);
+  color: var(--shell-text);
   background: var(--apa-bg);
 }
 
@@ -50,15 +79,17 @@ html.papayai-vision-active .app-shell {
   display: inline-flex;
   align-items: center;
   padding: 0 var(--apa-s2);
-  color: var(--apa-text);
-  background: var(--apa-surface);
-  border: 1px solid var(--apa-separator);
-  border-radius: var(--apa-radius-control);
+  color: var(--shell-text);
+  background: var(--shell-surface);
+  border: 1px solid var(--shell-separator);
+  border-radius: var(--shell-radius);
   text-decoration: none;
 }
 
+/* D79: odkryty skip odkaz se prilepi pod bezpecnou horni mezeru. V mericim
+   prohlizeci je inset 0, takze top zustava 8 px jako pred zmenou. */
 .app-shell-skip:focus {
-  top: var(--apa-s1);
+  top: calc(env(safe-area-inset-top, 0px) + var(--apa-s1));
 }
 
 /* Postranni listu je na stole trvala. MUI Drawer docked drzi sirku pres
@@ -72,9 +103,12 @@ html.papayai-vision-active .app-shell {
   box-sizing: border-box;
   width: var(--app-shell-sidebar) !important;
   max-width: var(--app-shell-sidebar) !important;
-  color: var(--apa-text);
-  background: var(--apa-surface);
-  border-right: 1px solid var(--apa-separator);
+  /* D79: bezpecna mezera na strane za vyrezem. Inkremuje jen obsah, sirka
+     papiru zustava 240 px diky box-sizing a !important vyse. */
+  padding-inline-start: env(safe-area-inset-left, 0px);
+  color: var(--shell-text);
+  background: var(--shell-surface);
+  border-right: 1px solid var(--shell-separator);
   border-radius: 0;
   overflow-x: hidden;
   overflow-y: auto;
@@ -102,14 +136,28 @@ html.papayai-vision-active .app-shell {
    Pinovana geometrie (list 240 px a y=16, topbar 64 px, tabbar 60 az 80 px,
    karty D74) zustava netknuta, jen se otevre cesta ke zvetseni textu. */
 .app-shell-brand {
+  position: relative;
   min-height: var(--app-shell-topbar);
   display: flex;
   align-items: center;
+  gap: var(--apa-s1);
   padding: 0 var(--apa-s3);
   font-weight: 600;
   font-size: 1.0625rem;
+  line-height: var(--apa-line-tight);
   letter-spacing: 0.01em;
-  color: var(--apa-text);
+  color: var(--shell-text);
+}
+
+/* D79: jedna akcentova znacka drzi vizualni rec znacky; neni to textovy
+   uzel, takze vzhled cte porad "Papayai" a zadny novy popisek nepribyva. */
+.app-shell-brand::before {
+  content: "";
+  flex: 0 0 auto;
+  width: var(--apa-s1);
+  height: var(--apa-s1);
+  border-radius: var(--shell-capsule);
+  background: var(--shell-accent);
 }
 
 .app-shell-nav {
@@ -125,45 +173,48 @@ html.papayai-vision-active .app-shell {
   display: flex;
   align-items: center;
   padding: 0 var(--apa-s2);
-  color: var(--apa-text-tertiary);
+  color: var(--shell-text-tertiary);
   font-size: 0.75rem;
+  line-height: var(--apa-line-tight);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 /* Kazda polozka nabidky je cil nejmene 44 x 44 bodu. Aktivni stav nese
-   tvar (levy pruh a podlozka), ne jen barvu - HIG Inclusive color. */
+   tvar (levy pruh, podlozka a vaha), ne jen barvu - HIG Inclusive color. */
 .app-shell-nav .app-shell-nav-link {
   min-height: var(--apa-touch);
   min-width: var(--apa-touch);
-  border-radius: var(--apa-radius-control);
+  border-radius: var(--shell-radius);
   padding-inline: var(--apa-s2);
-  color: var(--apa-text);
+  color: var(--shell-text);
 }
 
 .app-shell-nav .app-shell-nav-link:hover {
-  background: var(--apa-action-hover);
+  background: var(--shell-hover);
 }
 
 .app-shell-nav .app-shell-nav-link.Mui-selected {
-  background: var(--apa-action-selected);
-  box-shadow: inset 3px 0 0 var(--apa-focus);
+  background: var(--shell-selected);
+  box-shadow: inset 3px 0 0 var(--shell-focus);
+  font-weight: 600;
 }
 
 .app-shell-nav .app-shell-nav-link .MuiListItemIcon-root {
-  min-width: 32px;
-  color: var(--apa-text-secondary);
+  /* 32 px = s4 (40) minus s1 (8), tedy hodnota z ladderu, ne cizi cislo. */
+  min-width: calc(var(--apa-s4) - var(--apa-s1));
+  color: var(--shell-text-secondary);
 }
 
 .app-shell-nav .app-shell-nav-link.Mui-selected .MuiListItemIcon-root {
-  color: var(--apa-focus);
+  color: var(--shell-focus);
 }
 
 .app-shell-nav .app-shell-nav-link:focus-visible,
 .app-shell-skip:focus-visible {
-  outline: var(--apa-focus-width) solid var(--apa-focus);
-  outline-offset: var(--apa-focus-offset);
+  outline: var(--shell-focus-width) solid var(--shell-focus);
+  outline-offset: var(--shell-focus-offset);
 }
 
 .app-shell-main {
@@ -184,24 +235,33 @@ html.papayai-vision-active .app-shell {
   top: env(safe-area-inset-top, 0px);
   z-index: 20;
   min-height: var(--app-shell-topbar);
-  color: var(--apa-text);
-  background: var(--apa-surface);
-  border-bottom: 1px solid var(--apa-separator);
+  color: var(--shell-text);
+  background: var(--shell-surface);
+  border-bottom: 1px solid var(--shell-separator);
   box-shadow: none;
 }
 
+/* D79: vodorovna bezpecna mezera chrani ovladace pred vyrezem na sirce.
+   max() zarucuje, ze zakladni odsazeni z ladderu nikdy neklesne pod s3 (24 px). */
 .app-shell-toolbar {
   min-height: var(--app-shell-topbar);
   display: flex;
   align-items: center;
   gap: var(--apa-s1);
-  padding-inline: var(--apa-s3);
+  padding-inline:
+    max(var(--apa-s3), env(safe-area-inset-left, 0px))
+    max(var(--apa-s3), env(safe-area-inset-right, 0px));
 }
 
 .app-shell-icon {
   min-width: var(--apa-touch);
   min-height: var(--apa-touch);
-  color: var(--apa-text);
+  color: var(--shell-text);
+}
+
+.app-shell-icon:focus-visible {
+  outline: var(--shell-focus-width) solid var(--shell-focus);
+  outline-offset: var(--shell-focus-offset);
 }
 
 .app-shell-title {
@@ -212,7 +272,8 @@ html.papayai-vision-active .app-shell {
   white-space: nowrap;
   font-weight: 600;
   font-size: 1.25rem;
-  color: var(--apa-text);
+  line-height: var(--apa-line-tight);
+  color: var(--shell-text);
 }
 
 .app-shell-controls {
@@ -227,41 +288,44 @@ html.papayai-vision-active .app-shell {
 .app-shell-control {
   min-height: var(--apa-touch);
   min-width: var(--apa-touch);
-  border-color: var(--apa-separator);
-  color: var(--apa-text);
+  border-color: var(--shell-separator);
+  color: var(--shell-text);
 }
 
 .app-shell-control:hover {
-  background: var(--apa-action-hover);
+  background: var(--shell-hover);
 }
 
 .app-shell-control:focus-visible {
-  outline: var(--apa-focus-width) solid var(--apa-focus);
-  outline-offset: var(--apa-focus-offset);
+  outline: var(--shell-focus-width) solid var(--shell-focus);
+  outline-offset: var(--shell-focus-offset);
 }
 
 .app-shell-control svg {
   flex-shrink: 0;
 }
 
+/* D79: napoveda zkratky pouziva stejny polomer a barevny slovnik jako zbytek
+   shellu. Rozmer 20 x 20 je dekorativni (aria-hidden), neni to cil dotyku. */
 .app-shell-search kbd {
   min-width: 20px;
   min-height: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 4px;
-  border: 1px solid var(--apa-separator);
-  border-radius: 6px;
-  color: var(--apa-text-secondary);
+  padding: 0 var(--apa-s1);
+  border: 1px solid var(--shell-separator);
+  border-radius: var(--shell-radius);
+  color: var(--shell-text-secondary);
   font-family: inherit;
   font-size: 0.75rem;
+  line-height: var(--apa-line-tight);
 }
 
 .app-shell-capture {
-  background: var(--apa-accent);
+  background: var(--shell-accent);
   color: var(--apa-accent-contrast);
-  border-color: var(--apa-accent);
+  border-color: var(--shell-accent);
 }
 
 .app-shell-capture:hover {
@@ -310,11 +374,14 @@ html.papayai-vision-active .app-shell {
   }
 
   .app-shell-toolbar {
-    padding-inline: var(--apa-s2);
+    padding-inline:
+      max(var(--apa-s2), env(safe-area-inset-left, 0px))
+      max(var(--apa-s2), env(safe-area-inset-right, 0px));
   }
 
   .app-shell-title {
     font-size: 1.0625rem;
+    line-height: var(--apa-line-tight);
   }
 
   .app-shell-control span {
@@ -333,31 +400,61 @@ html.papayai-vision-active .app-shell {
     padding: var(--apa-s2) var(--apa-s2) var(--apa-s3);
   }
 
-  .app-shell-tabbar {
+  /* D79 oprava prepadu osmi skupin na 402 px: MUI BottomNavigation defaultne
+     justify-content:center. Pri 8 x 72 px = 576 px se obsah rozlil o 174 px
+     i na levou stranu a prvnich nekolik skupin bylo odstrihnuto a nedostupnych.
+     flex-start zacatek zarovna a cast posledni viditelne skupiny oznami, ze
+     se da posouvat. Vyska tabbaru zustava 64 px (latka 60 az 80 px). */
+  /* Dvojita trida prebije runtime vstrik MUI .MuiBottomNavigation-root,
+     ktery nastavuje justify-content:center (viz poznamka u display:none vyse). */
+  .app-shell-tabbar.MuiBottomNavigation-root {
     position: fixed;
     inset-inline: 0;
     bottom: 0;
     z-index: 30;
     display: flex;
+    justify-content: flex-start;
     min-height: var(--app-shell-tabbar);
+    /* D79: obsah neni pod domovskou listou. V mericim prohlizeci je inset 0,
+       takze box zustava 64 px; na zarizeni se pricte bezpecna mezera. */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    border-top: 1px solid var(--apa-separator);
-    background: var(--apa-glass-bg);
+    /* Viditelnost posouvani: tmavy track a thumb misto skryteho scrollbaru. */
+    scrollbar-color: var(--shell-text-tertiary) var(--shell-glass-bg);
+    scroll-snap-type: x proximity;
+    border-top: 1px solid var(--shell-separator);
+    background: var(--shell-glass-bg);
   }
 
   .app-shell-tabbar .MuiBottomNavigationAction-root {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
     min-width: 72px;
     min-height: var(--app-shell-tabbar);
-    color: var(--apa-text-secondary);
+    color: var(--shell-text-secondary);
   }
 
   .app-shell-tabbar .MuiBottomNavigationAction-root.Mui-selected {
-    color: var(--apa-focus);
+    color: var(--shell-focus);
+  }
+
+  /* D79: fokus na kartach tabbaru mel jen globalni :focus-visible z theme.jsx.
+     Lokalni ring zarucuje znaku i bez vstriku CssBaseline. */
+  .app-shell-tabbar .MuiBottomNavigationAction-root:focus-visible {
+    outline: var(--shell-focus-width) solid var(--shell-focus);
+    outline-offset: var(--shell-focus-offset);
   }
 
   .app-shell-tabbar .MuiBottomNavigationAction-label {
     font-size: 0.6875rem;
+    line-height: var(--apa-line-tight);
+    /* D79 Dynamic Type 200%: dlouhy nazev skupiny nesmi prelezt do dalsi
+       karty. textContent vzhledu zustava stejny, jen se zraci uzel oreze. */
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -371,6 +468,15 @@ html.papayai-vision-active .app-shell {
   color: inherit;
 }
 
+/* D79 Dynamic Type 200%: nazev trasy v 240 px liste se pri zvetsenem pismu
+   oreze misto zalomeni do dalsiho radku. Mereny textovy uzel zustava. */
+.app-shell-nav .app-shell-nav-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Jediny nosic skla je .apa-glass z theme.jsx (CssBaseline global). Vlastni
    zaps nize jen zarucuje, ze tri nase funkci vrstvy sklo nesou i bez nej
    a ze jej nikdy nedostane obsah. Dve sklenene vrstvy nad sebou by vytvorily
@@ -378,11 +484,11 @@ html.papayai-vision-active .app-shell {
 .app-shell-topbar.apa-glass,
 .app-shell-drawer-paper.apa-glass,
 .app-shell-tabbar.apa-glass {
-  background: var(--apa-glass-bg);
-  border-color: var(--apa-glass-border);
-  box-shadow: var(--apa-glass-shadow);
-  -webkit-backdrop-filter: blur(var(--apa-glass-blur)) saturate(180%);
-  backdrop-filter: blur(var(--apa-glass-blur)) saturate(180%);
+  background: var(--shell-glass-bg);
+  border-color: var(--shell-glass-border);
+  box-shadow: var(--shell-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--shell-glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--shell-glass-blur)) saturate(180%);
 }
 
 .app-shell-content,
@@ -398,8 +504,8 @@ html.papayai-vision-active .app-shell {
   .app-shell-topbar.apa-glass,
   .app-shell-drawer-paper.apa-glass,
   .app-shell-tabbar.apa-glass {
-    background: var(--apa-surface);
-    border-color: var(--apa-separator);
+    background: var(--shell-surface);
+    border-color: var(--shell-separator);
     box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -409,17 +515,19 @@ html.papayai-vision-active .app-shell {
 @media (prefers-contrast: more) {
   .app-shell-nav-link.Mui-selected,
   .app-shell-tabbar .MuiBottomNavigationAction-root.Mui-selected {
-    outline: var(--apa-focus-width) solid var(--apa-focus);
-    outline-offset: var(--apa-focus-offset);
+    outline: var(--shell-focus-width) solid var(--shell-focus);
+    outline-offset: var(--shell-focus-offset);
   }
 }
 
+/* D79: jediny casovy slovnik je --apa-duration-fast. Jeho reduce vetev v
+   tokens.css dava 1 ms, takze uz nebezi druha konvence 0,01 ms vedle sebe. */
 @media (prefers-reduced-motion: reduce) {
   .app-shell *,
   .app-shell *::before,
   .app-shell *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: var(--apa-duration-fast) !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: var(--apa-duration-fast) !important;
   }
 }
