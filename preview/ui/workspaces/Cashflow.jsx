@@ -2,13 +2,21 @@ import { useEffect, useState } from "react";
 import { Box, Typography } from "@mui/material";
 import { Button, Switch, TextField } from "../components/Controls.jsx";
 import { UiSheet, UiAlert } from "../components/Overlays.jsx";
-import { MetricRow, MetricCard, Table, ChartFrame } from "../components/Data.jsx";
+import { MetricRow, MetricCard, Table, ChartFrame, EmptyState } from "../components/Data.jsx";
+import AppIcon from "../AppIcon.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./money.css";
 
 // S3: Cashflow cte kontrakt window.Etalon.cashflow, ktery pocita opakujici
 // castky, upominky, zalohy a DPH ze sdilene datove vrstvy. Zadny
 // dalsi vzorec, zadne predplatne se nevymysli (20-penize.js:4023-4035).
+// V5-21 (audity 189 G6/G8 a 196 G1/G4/G8): dopracovani pristupnosti a tichych
+// prazdnych stavu v ramci vlastniho souboru. Akce v tabulkach dostaly unikatni
+// aria-label, prepinac DPH ma staticky popisek (stav nese checked), prazdne
+// stavy pouzivaji sdileny EmptyState s outline symbolem a tokenem
+// --apa-text-tertiary. Zbytecny vypocet textUpominky je odstranen a popisek
+// sekce rika "level", nikoli "text". Geometrie prazdnych stavu muze vyzadat
+// koncove premereni snimku D78 (flag pro integratora).
 
 function source() {
   const D = window.Etalon?.data;
@@ -30,6 +38,8 @@ function date(value) {
 function readModel() {
   const { D, flow } = source();
   const recurring = flow.opakujici();
+  // drive se zde pocital flow.textUpominky(item), ale tabulka kresli jen
+  // uroven pripominky; vypocet byl mrtvy a popisek sekce lhal (audit 196 G4).
   const overdue = flow.overdue().map((item) => {
     const payment = item.platba;
     const job = payment.zakazka ? D.zakazka(payment.zakazka) : null;
@@ -42,7 +52,6 @@ function readModel() {
       amount: Number(payment.castka) || 0,
       daysLate: item.dnu,
       level: item.stupen,
-      reminder: flow.textUpominky(item),
     };
   });
   const contracts = (D.db.zakazky || []).filter((job) => job && job.faze === 7 && Number(job.pausal) > 0).map((job) => ({
@@ -127,6 +136,10 @@ export function CashflowWorkspace() {
   const advanceReminder = (id) => { source().flow.zvedniUpominku(id); refresh(); };
   const toggleVat = () => { source().flow.prepnoutDph(); refresh(); };
 
+  // Viditelny text akci zustava (je zakotven v projdi), ale ctecka obrazovky
+  // potrebuje rozeznat kazdy radek. aria-label prida identifikaci a zachova
+  // puvodni text jako souvislou cast nazvu (WCAG 2.5.3). Button v Controls.jsx
+  // predava ...rest, takze sdilena komponenta se nemeni; jen atribut, ne geometrie.
   const subscriptionColumns = [
     { key: "name", label: "Subscription", rowHeader: true, render: (row) => row.nazev || "Subscription" },
     { key: "next", label: "Next payment", render: (row) => date(row.dalsi) },
@@ -136,8 +149,10 @@ export function CashflowWorkspace() {
       key: "actions", label: "", numeric: true,
       render: (row) => (
         <>
-          <Button size="small" data-cashflow-pay-subscription={row.id} onClick={() => markPaid(row.id)}>Mark paid</Button>
+          <Button size="small" data-cashflow-pay-subscription={row.id}
+            aria-label={`Mark paid: ${row.nazev || "Subscription"}`} onClick={() => markPaid(row.id)}>Mark paid</Button>
           <Button size="small" variant="secondary" data-cashflow-remove-subscription={row.id}
+            aria-label={`Remove: ${row.nazev || "subscription"}`}
             onClick={() => setRemoveId(row.id)}>Remove</Button>
         </>
       ),
@@ -153,6 +168,9 @@ export function CashflowWorkspace() {
       key: "action", label: "", numeric: true,
       render: (row) => (
         <Button size="small" data-cashflow-advance-reminder={row.id} disabled={row.level >= 2}
+          aria-label={row.level >= 2
+            ? `Final reminder reached: ${row.number}`
+            : `Advance reminder: ${row.number}`}
           onClick={() => advanceReminder(row.id)}>
           {row.level >= 2 ? "Final reminder reached" : "Advance reminder"}
         </Button>
@@ -261,18 +279,30 @@ export function CashflowWorkspace() {
           </Typography>
         </div>
         <Table caption="Subscription dates with amounts in Kč" columns={subscriptionColumns}
-          rows={model.subscriptions} rowKey="id" emptyText="No subscription dates recorded." />
+          rows={model.subscriptions} rowKey="id"
+          emptyText={
+            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "var(--apa-s1)" }}>
+              <AppIcon name="calendar" size="md" barva="var(--apa-text-tertiary)" />
+              No subscription dates recorded.
+            </Box>
+          } />
       </Box>
 
       <Box className="money-section" data-p="cfDoplatky">
         <div className="money-section-head">
           <Typography component="h2" variant="h5">Overdue invoices</Typography>
           <Typography component="p" variant="body2" color="text.secondary">
-            Reminder text comes from the shared data model. Amounts in Kč.
+            Reminder level comes from the shared data model. Amounts in Kč.
           </Typography>
         </div>
         <Table caption="Overdue invoices with amounts in Kč" columns={overdueColumns}
-          rows={model.overdue} rowKey="id" emptyText="No overdue issued invoices." />
+          rows={model.overdue} rowKey="id"
+          emptyText={
+            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "var(--apa-s1)" }}>
+              <AppIcon name="check" size="md" barva="var(--apa-text-tertiary)" />
+              No overdue issued invoices.
+            </Box>
+          } />
       </Box>
 
       <Box className="money-columns">
@@ -294,7 +324,7 @@ export function CashflowWorkspace() {
               ))}
             </ul>
           ) : (
-            <Typography component="p" variant="body2" color="text.secondary">No active monthly care contracts.</Typography>
+            <EmptyState title="No active monthly care contracts." icon="briefcase" />
           )}
           <Typography component="h3" variant="subtitle2" gutterBottom>Recurring costs</Typography>
           {model.expenses.length ? (
@@ -312,7 +342,7 @@ export function CashflowWorkspace() {
               ))}
             </ul>
           ) : (
-            <Typography component="p" variant="body2" color="text.secondary">No monthly costs recorded.</Typography>
+            <EmptyState title="No monthly costs recorded." icon="wallet" />
           )}
         </Box>
         <Box className="money-column money-section" data-p="cfDphBlok">
@@ -323,7 +353,9 @@ export function CashflowWorkspace() {
           <Typography component="p" variant="body2">
             Estimated monthly outflow if registered: {money(model.vat.odvod)}
           </Typography>
-          <Switch label={model.vat.platce ? "VAT registered" : "Not VAT registered"}
+          {/* V5-21: popisek prepinace je staticky, stav nese checked. Dynamicky
+              popisek by ctec obrazovky oznamil protichudny stav prepinace. */}
+          <Switch label="VAT registered"
             checked={Boolean(model.vat.platce)} onChange={toggleVat}
             data-cashflow-vat-toggle />
           <Typography component="p" variant="body2" color="text.secondary">
