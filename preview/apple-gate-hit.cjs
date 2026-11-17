@@ -92,7 +92,16 @@ const MIMO_KONTROLA = [
 /* Měření jedné obrazovky. Běží v prohlížeči, takže si nesmí sáhnout
    na nic z Node a všechno si nese ve vstupu. */
 const ZMER = (vstup) => {
-  const view = document.querySelector(vstup.koren || '.view.on');
+  /* RETARGET D73. Legacy .view.on je za Reactem skryta a jeji ovladace
+     nejsou videt: na sestavenem artefaktu build-react-apple melo 41
+     obrazovek krat 2 sirky krat 2 skiny, tedy 164 mereni, nula ovladani,
+     zatimco zivy pracovni prostor pod
+     [data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]
+     ovladani obsahuje. Navigace (AppBar, Drawer, tabbar) je mimo
+     app-content a do mereni nepatri, stejne jako v apple-gate-material.cjs.
+     ZMER se serializuje do prohlizece, proto je koren literal, ne konstanta. */
+  const view = document.querySelector(vstup.koren
+    || '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]');
   if (!view) return null;
 
   const znacka = el => el.tagName.toLowerCase() +
