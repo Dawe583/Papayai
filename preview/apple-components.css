@@ -250,11 +250,13 @@ body:is(.skin-den,.skin-noc).app .view.on > .screen > .dock .console-toolbar .co
 }
 
 body:is(.skin-den,.skin-noc).app .dock .q-ucet { min-width: 0; }
+/* V6-11 F5: spoust uctu mela zasah 42 px pod 44 px, ktere tato vrstva
+   deklaruje na :4 a React v tokens.css:36. Token sjednocuje dotykovy cil. */
 body:is(.skin-den,.skin-noc).app .view > .screen > .dock .console-toolbar .q-ucet-spoust.q-karta {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 42px;
+  min-height: var(--ui-control-height);
   padding: 4px 10px;
   border: 0;
   border-radius: 12px;
@@ -768,7 +770,11 @@ body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
   }
 }
 body:is(.skin-den,.skin-noc).app .view .s-dokumenty .neu-card-well {
-  color: var(--neu-ink) !important;
+  /* V6-11 F4: povrch karty je pevne rgb(15,21,53) v obou kuzich, takze
+     --neu-ink mel v denni kuzi na nem vypocitany kontrast 1,10:1. Bila
+     drzi 17,5:1 v denni i nocni kuzi a sedi s ocekavanim vzhled testu;
+     zapis je shodny s hero vyse. */
+  color: rgb(255, 255, 255) !important;
   /* Vzhled test (preview/vzhled-test.js:1465-1468) očekává tmavý povrch
      rgb(15, 21, 53) s gradientem sidenav (127.09deg) a rádiem 20px;
      mat-fill-1 (světlá) tu text bílé kartě neudržel. */
@@ -962,7 +968,17 @@ body:is(.skin-den,.skin-noc).app .empty-illustration > svg {
   height: 40px;
 }
 
-body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
+/* V6-11 F1, zmereno 18. 11. 2026: puvodni selector mel specificitu (0,3,1)
+   a zadnou vazbu na legacy rezim, takze prepisoval React overlay
+   .app-sheet-overlay (Sheet.jsx:13, role=dialog). Tmavy scrim
+   rgba(0,0,0,0.5) se menil na sklo --ui-glass rgba(248,248,250,.76) a blur
+   4 px na --lg-blur-lg 28 px, cimz dialog ztratil ztmaveni i kontrast.
+   D79: sklo patri jen legacy rezimu; React resi material sam v
+   components/overlays.css. Nelze omezit na .view: povel-deska a
+   q-datum-plocha visi na tela a mimo .view. React nasazuje tridu
+   papayai-vision-active na body (AppShell.jsx:144-148, VisionApp.jsx:608-612),
+   takze jeji vylouceni vsechny legacy povrchy zachova a React vylouci. */
+body:is(.skin-den,.skin-noc).app:not(.papayai-vision-active) :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
   border: 1px solid var(--ui-glass-edge);
   border-radius: 22px;
   color: var(--ui-ink);
@@ -977,8 +993,12 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
   body:is(.skin-den,.skin-noc).app .view .kresba.budik.linearni .plneni { animation: none !important; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  /* V6-11 F7: zakladni .slots nesl blur(120px) i bez .liquid, takze uzivatel
+     se znizenou pruhlednosti v ne-liquid rezimu dostaval rozmazany bok.
+     Do teto vetve proto patri i ne-liquid varianta; hodnoty se nemeni. */
   body:is(.skin-den,.skin-noc).app.liquid .dock .console-toolbar,
-  body:is(.skin-den,.skin-noc).app.liquid .dock .slots {
+  body:is(.skin-den,.skin-noc).app.liquid .dock .slots,
+  body:is(.skin-den,.skin-noc).app .dock .slots {
     border-color: rgba(255, 255, 255, 0.75) !important;
     background: var(--mat-thick) !important;
     background-image: none !important;
@@ -996,7 +1016,7 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
   body.skin-den.app.liquid .view.on .dock :is(.console-toolbar,.console-tools,.bok-znak,.bok-znak small,.slots,.slot,.bok-p,.nm,.vision-breadcrumb,.vision-breadcrumb span,.console-actions,.console-actions span,.q-ucet-text b,.q-ucet-mail,.q-avatar,.q-ucet-podobizna,.q-klavesa,.vision-sidenav-brand,.sidebar-group-title) {
     color: var(--neu-ink) !important;
   }
-  body:is(.skin-den,.skin-noc).app.liquid :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
+  body:is(.skin-den,.skin-noc).app.liquid:not(.papayai-vision-active) :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
     border-color: var(--ui-line);
     background: var(--ui-panel);
     box-shadow: none;
@@ -1014,10 +1034,9 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) {
   background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
 }
-/* Vzhled test ocekava sklo pro nastaveni */
-body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) {
-  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
-}
+/* V6-11 F3: duplicitni pravidlo identicke s pravidlem vyse odstraneno,
+   vykresleni se nemeni; zbyle fallbacky vcetne universalniho * ponechany
+   pro branu vzhled. */
 /* Fallback: gradient pro vsechny karty v nastaveni view */
 body:is(.skin-den,.skin-noc).app .view.on #nast-vzhled,
 body:is(.skin-den,.skin-noc).app .view.on #nast-data,
