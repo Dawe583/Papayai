@@ -592,9 +592,12 @@ body.skin-noc {
   color: var(--mat-label-3);
 }
 
-/* Focus. Proc: ovladani z klavesnice musi byt videt, krouzek ma aspon
-   2px a barvu bere z lg- tokenu, takze plati ve dne i v noci. Plati jen
-   pro lg- tridy, takze stavajici obrazovky nemeni. */
+/* Focus. Proč: ovládání z klávesnice musí být vidět. Kružek bere šířku
+    a odsazení z D79 tokenů --apa-focus-width a --apa-focus-offset, takže
+    pod preferencí Increase Contrast roste na 3 px stejně jako v
+    theme.jsx:367-372. Barvu nese --lg-focus, který následuje skin přes
+    --neu-focus, ne systémová preference. Záloha 2 px drží kruh i bez
+    načtené tokenové vrstvy. Platí jen pro lg- třídy, obrazovky nemění. */
 .lg-loading:focus-visible,
 .lg-empty:focus-visible,
 .lg-error:focus-visible,
@@ -604,8 +607,8 @@ body.skin-noc {
 .lg-btn-primary:focus-visible,
 .lg-chip:focus-visible,
 .lg-input:focus-visible {
-  outline: 2px solid var(--lg-focus);
-  outline-offset: 2px;
+  outline: var(--apa-focus-width, 2px) solid var(--lg-focus);
+  outline-offset: var(--apa-focus-offset, 2px);
 }
 
 /* Obrazovka je standardní materiál ultraThin: "ultraThin: Full-screen
