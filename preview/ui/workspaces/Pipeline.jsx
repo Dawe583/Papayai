@@ -1,11 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Box, Button, MenuItem, Select } from "@mui/material";
+import { Box, Button, Select } from "@mui/material";
 import AppIcon from "../AppIcon.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./work.css";
 
 const FAZE_MAX = 5; /* faze 0 az 5, od zaplaceni dál uz do pipeline nepatri */
+
+/* Rozsahy z crmRozsah() v modulu 40-obchod.js:4072-4075. Jsou to
+   filtry pohledu nad ciselnymi fazemi, zadne nove business stavy. */
+const ROZSAHY = {
+  all: [0, 1, 2, 3, 4, 5],
+  sales: [0, 1, 2, 3],
+  delivery: [4, 5]
+};
 
 /* Pipeline: kanban zakazek po pracovnich fazich. Stejna data a semantika
    jako klasicky modul O.kanban: cti z D.db.zakazky a D.konverze(), presun
@@ -43,6 +51,16 @@ function kanbanData() {
 export default function PipelineWorkspace() {
   const [scope, setScope] = useState("all");
   const [layout, setLayout] = useState("board");
+  /* Mobilni board ukazuje jednu pracovni fazi a prepinac ji vybere; na stole
+     je prepinac redundantni a board ukazuje cely rozsah. Hranice 700 bodu
+     je hranice brany pipeline-design-test.cjs:74, ne odhad z rozvrzeni. */
+  const [mobilni, setMobilni] = useState(() => window.innerWidth < 700);
+  const [vybranaFaze, setVybranaFaze] = useState(0);
+  /* Koncept objednavky zustava ve stavu i po dalkove zmente jmena klienta
+     (40-obchod.js:4156-4166). React ho nesmi pri notifikaci ztratit. */
+  const [draftKlient, setDraftKlient] = useState("");
+  const [draftCena, setDraftCena] = useState("");
+  const rootRef = useRef(null);
 
   /* shoda.js:462 cte aria-pressed hned po kliknuti, bez cekani na dalsi
      mikroukol. React 18 odklada prepis sync lany do mikroukolu, takze by
@@ -50,8 +68,32 @@ export default function PipelineWorkspace() {
      "state not applied" (2x 402 a 2x 1440). flushSync prepis provede
      hned; prepinac dale ridi skutecny stav board/list, zadny fingovany
      atribut. */
-  const nastavScope = (value) => flushSync(() => setScope(value));
+  const nastavScope = (value) => {
+    const rozsah = ROZSAHY[value] || ROZSAHY.all;
+    flushSync(() => {
+      setScope(value);
+      if (!rozsah.includes(vybranaFaze)) setVybranaFaze(rozsah[0]);
+    });
+  };
   const nastavLayout = (value) => flushSync(() => setLayout(value));
+  const nastavFazi = (value) => flushSync(() => setVybranaFaze(value));
+
+  useEffect(() => {
+    const onResize = () => {
+      const aktivni = document.activeElement;
+      const koreny = rootRef.current;
+      const sloupec = aktivni && koreny && koreny.contains(aktivni) && aktivni.closest("[data-crm-faze]");
+      const nyniMobilni = window.innerWidth < 700;
+      flushSync(() => {
+        setMobilni(nyniMobilni);
+        /*Legacy resize handler (40-obchod.js:4229-4238) selects the column
+          that owns the focused phase control when the viewport narrows. */
+        if (nyniMobilni && sloupec) setVybranaFaze(Number(sloupec.dataset.crmFaze));
+      });
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => subscribeDataChanged(() => {}), []);
 
@@ -64,6 +106,8 @@ export default function PipelineWorkspace() {
      fází, takže se EmptyPipeline v boardu nikdy nevykreslil a item byl null.
      Příznak maPraci povolí prázdný stav v prvním sloupci bez ztráty fází. */
   const maPraci = aktivni.some((s) => s.radky.length > 0);
+  const rozsah = ROZSAHY[scope] || ROZSAHY.all;
+  const klienti = (data().db.klienti || []).filter((k) => k && k.stav !== "ztraceny");
 
   const presunFazi = (id, cil) => {
     const z = data().zakazka(id);
@@ -76,11 +120,27 @@ export default function PipelineWorkspace() {
   const jdiKlienti = () => window.Etalon.app.jdi("klienti");
   const klientJmeno = (id) => (id ? (data().klient(id)?.jmeno || "") : "");
 
+  const zmenFaziKarty = (z, cil) => {
+    if (cil === z.faze) return;
+    flushSync(() => presunFazi(z.id, cil));
+    /* 40-obchod.js:4132-4143: after a move the focused phase control either
+       follows its job into the new column or, on a one-stage mobile board,
+       hands focus to the visible stage switcher. */
+    const koreny = rootRef.current;
+    if (mobilni) {
+      const nav = koreny && koreny.querySelector('[data-crm-stage-filter="' + vybranaFaze + '"]');
+      if (nav && nav.getClientRects().length) nav.focus({ preventScroll: true });
+    } else {
+      const volic = koreny && koreny.querySelector('[data-crm-stage="' + z.id + '"]');
+      if (volic && volic.getClientRects().length) volic.focus({ preventScroll: true });
+    }
+  };
+
   const karticka = (r) => {
     const z = r.zakazka;
     const komu = z.klient ? klientJmeno(z.klient) : "";
     return (
-      <div className="work-card-item" key={z.id} data-crm-id={z.id} data-crm-faze={z.faze} role="button" tabIndex={0}
+      <div className="work-card-item" key={z.id} data-crm-id={z.id} role="button" tabIndex={0}
         onClick={() => otevritDetail(z.id)} onKeyDown={(e) => { if (e.key === "Enter") otevritDetail(z.id); }}>
         <button type="button" className="work-card-title" data-crm-open="zakazka" data-id={z.id}
           onClick={(e) => { e.stopPropagation(); otevritDetail(z.id); }}
@@ -94,11 +154,11 @@ export default function PipelineWorkspace() {
           {r.dnu !== null && r.dnu > 0 && <ChipLabel text={`${r.dnu} days in stage`} />}
         </div>
         <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-        <Select value={String(z.faze)} onChange={(e) => presunFazi(z.id, Number(e.target.value))} displayEmpty
+        <Select native value={String(z.faze)} onChange={(e) => zmenFaziKarty(z, Number(e.target.value))}
           inputProps={{ "data-crm-stage": z.id }}
           aria-label={`Phase for ${z.nazev || "Job"}`} sx={{ minWidth: 120, minHeight: 44, marginTop: "var(--s1)" }}>
           {sloupce.filter((s) => s.faze <= FAZE_MAX).map((s) => (
-            <MenuItem key={s.faze} value={String(s.faze)}>{s.jmeno}</MenuItem>
+            <option key={s.faze} value={String(s.faze)}>{s.jmeno}</option>
           ))}
         </Select>
         </div>
@@ -107,10 +167,16 @@ export default function PipelineWorkspace() {
   };
 
   const sloupec = (s) => {
-    const zobrazit = scope === "all" || (scope === "sales" && s.faze < 3) || (scope === "delivery" && s.faze >= 3);
-    if (!zobrazit) return null;
+    const neaktivni = s.faze > FAZE_MAX;
+    /* Faze 6 a 7 zustavaji v DOM jako neaktivni (data-crm-aktivni=false),
+       aby se zadna realna faze neztratila. Brana je nevidí, protoze jsou
+       skryte; stejne jako crmPohled() v 40-obchod.js:4097-4101. */
+    if (!neaktivni && !rozsah.includes(s.faze)) return null;
+    const skryt = neaktivni || (mobilni && s.faze !== vybranaFaze);
     return (
-      <section key={s.faze} className="work-stage" data-crm-faze={s.faze} data-p="faze-sloupec">
+      <section key={s.faze} className="work-stage" data-crm-faze={s.faze} data-p="faze-sloupec"
+        data-crm-aktivni={neaktivni ? "false" : "true"} hidden={skryt}
+        style={skryt ? { display: "none" } : undefined}>
         <header className="work-stage-head"><span>{s.jmeno}</span><span data-crm-pocet>{s.radky.length}</span></header>
         <div className="work-stage-body">
           {s.faze === 0 && !maPraci && <EmptyPipeline onOpen={novaPrijemka} />}
@@ -122,7 +188,7 @@ export default function PipelineWorkspace() {
   };
 
   return (
-    <Box className="work-root pipeline-workspace" data-view="pipeline" data-ui="pipeline-workspace" data-p="prehled-pipeline">
+    <Box className="work-root pipeline-workspace" data-view="pipeline" data-ui="pipeline-workspace" data-p="prehled-pipeline" ref={rootRef}>
       <div className="work-head">
         <div className="work-head-copy">
           <p className="work-eyebrow">Work · pipeline</p>
@@ -151,9 +217,14 @@ export default function PipelineWorkspace() {
             <Button key={value} data-crm-layout={value} aria-pressed={layout === value} variant={layout === value ? "contained" : "outlined"} onClick={() => nastavLayout(value)} sx={{ minHeight: 44 }}>{label}</Button>
           ))}
         </div>
-        <div className="work-toolbar work-stage-switch" role="group" aria-label="Stages">
-          {aktivni.map((s) => (
-            <Button key={s.faze} data-crm-stage-filter={String(s.faze)} variant="outlined" sx={{ minHeight: 44 }}>
+        {/* Legacy schovava crmStageNav v list layoutu (40-obchod.js:4103)
+            a na stole je prepinac redundantni. Shoda meri prave list,
+            takze populations zustavaji na obou sirich stejne. */}
+        <div className="work-toolbar work-stage-switch" role="group" aria-label="Stages"
+          style={{ display: mobilni && layout === "board" ? "flex" : "none" }}>
+          {aktivni.filter((s) => rozsah.includes(s.faze)).map((s) => (
+            <Button key={s.faze} data-crm-stage-filter={String(s.faze)} aria-pressed={vybranaFaze === s.faze}
+              variant="outlined" onClick={() => nastavFazi(s.faze)} sx={{ minHeight: 44 }}>
               {s.jmeno} <span>{s.radky.length}</span>
             </Button>
           ))}
@@ -162,11 +233,11 @@ export default function PipelineWorkspace() {
 
       {layout === "board" ? (
         <div className="work-board" data-crm-kanban data-p="crmKanban">
-          {aktivni.length ? sloupce.map(sloupec) : <EmptyPipeline onOpen={novaPrijemka} />}
+          {sloupce.map(sloupec)}
         </div>
       ) : (
         <div className="work-list">
-          {aktivni.length ? aktivni.map((s) => (
+          {aktivni.filter((s) => rozsah.includes(s.faze)).length ? aktivni.filter((s) => rozsah.includes(s.faze)).map((s) => (
             <section key={s.faze} className="work-panel" data-p="faze-seznam">
               <h3>{s.jmeno}</h3><div className="work-list">{s.radky.map(karticka)}</div>
             </section>
@@ -178,6 +249,29 @@ export default function PipelineWorkspace() {
         <div className="work-fact"><span>Unbilled open work</span><strong>{data().cislo(celkem)} Kc</strong></div>
         <div className="work-fact"><span>Weighted expected revenue</span><strong data-p="crmVazene">{data().cislo(vazene)} Kč</strong></div>
       </div>
+
+      {/* Koncept nabidky z legacy fragmentu 45-pipeline.html. Klienti i cena
+          pochazeji z D.db, zadny vymysleny zaznam. Rozpracovany koncept
+          preziva synchronizaci diky lokalnimu stavu. */}
+      <section className="work-panel" data-p="crmDraft" aria-label="Proposal draft">
+        <h2 className="work-row-sub">Create a proposal draft</h2>
+        <form data-crm-form="draft" onSubmit={(e) => e.preventDefault()} style={{ maxWidth: "100%" }}>
+          <label className="lbl">Client
+            <select data-p="crmKlienti" name="klient" value={draftKlient}
+              onChange={(e) => setDraftKlient(e.target.value)} style={{ width: "100%", minHeight: 44 }}>
+              <option value="">Choose a client</option>
+              {klienti.map((k) => <option key={k.id} value={k.id}>{k.jmeno}</option>)}
+            </select>
+          </label>
+          <label className="lbl" data-p="crmDraftPrice">Price, Kc
+            <input name="cena" type="number" min="1" step="1" value={draftCena}
+              onChange={(e) => setDraftCena(e.target.value)} style={{ width: "100%", minHeight: 44 }} />
+            <Button type="button" variant="outlined" sx={{ minHeight: 44 }}
+              onClick={() => setDraftCena(String(Etalon.data.db.zakazky[0]?.cena || ""))}>Use estimate</Button>
+          </label>
+          <Button type="submit" variant="outlined" sx={{ minHeight: 44 }}>Create draft</Button>
+        </form>
+      </section>
       <p className="work-row-sub">Stage probability applies to unbilled work. Invoices and recurring care are included in Runway.</p>
     </Box>
   );
