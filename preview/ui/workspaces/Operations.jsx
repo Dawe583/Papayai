@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import { EmptyState } from "../components/Data.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./misc.css";
 
@@ -202,6 +203,8 @@ export function UkonyWorkspace() {
       <Box component="section" className="s4-card">
         <Typography className="s4-section-title" component="h2">Tasks</Typography>
         <div className="s4-actions" data-p="ukolyFiltry">
+          {/* W20 (audit 186/196): 3 cipy priority filtru nesly vybrany stav jen
+              barvou (primary vs default). aria-pressed ho dava i cteckam. */}
           {[1, 2, 3].map((p) => (
             <Chip
               key={p}
@@ -210,20 +213,26 @@ export function UkonyWorkspace() {
               data-akce="prio"
               data-prio={p}
               color={prio.includes(String(p)) ? "primary" : "default"}
+              aria-pressed={prio.includes(String(p))}
               onClick={() => prepnout(p)}
             />
           ))}
-          <Button size="small" data-akce="prioVse" onClick={() => setPrio([])}>
+          {/* W20: size small meri mene nez 44 px, minHeight 44 = --apa-touch
+              drobi bezpecny dotykovy cil i pro tento ovladaci prvek. */}
+          <Button size="small" data-akce="prioVse" onClick={() => setPrio([])}
+            sx={{ minHeight: 44 }}>
             Clear all
           </Button>
         </div>
+        {/* W20: i tlacitko Done v radku dostava minHeight 44 (--apa-touch). */}
         <List data-p="ukoly">
           {filtrovane.length ? filtrovane.map((u) => (
             <ListItem
               key={u.id}
               divider
               secondaryAction={
-                <Button size="small" data-akce="splnit" onClick={() => oznac(u)}>
+                <Button size="small" data-akce="splnit" onClick={() => oznac(u)}
+                  sx={{ minHeight: 44 }}>
                   Done
                 </Button>
               }
@@ -347,13 +356,15 @@ export function ReportWorkspace() {
             <span className="s4-metric-value">{cislo(vystaveno)} Kč</span>
           </div>
         </div>
+        {/* W20 (audit 186/196): rucni div empty state nemel data-ui hook.
+            Sdilena EmptyState dava stabilni empty-state znacku pro brany. */}
         {celkem === 0 && (
-          <div className="s4-empty">
-            <Typography variant="body2">
-              This device does not store invented data. Every number comes from
-              your real records.
-            </Typography>
-          </div>
+          <EmptyState
+            data-p="reportPrazdno"
+            title="No records yet"
+            detail="This device does not store invented data. Every number comes from your real records."
+            compact
+          />
         )}
       </Box>
     </Box>
