@@ -11,6 +11,38 @@ The finish line is `docs/23-apple-hig-production-plan.md`. The graph is
 `graphify-out/graph.json` plus the freshly rebuilt `.ua/knowledge-graph.json`.
 A graph is a map, not evidence.
 
+## Fresh index snapshot, 17 November 2026
+
+The Understand Anything full rebuild is complete at the branch HEAD. The
+deterministic scan enumerated 933 files (551 code, complexity very-large),
+eight analyzer agents produced 60 batch files, and the merge wrote a validated
+graph with zero issues and zero warnings:
+
+| Metric | Value |
+| --- | --- |
+| Nodes | 1578 |
+| Edges | 335 |
+| Layers | 16 |
+| Tour steps | 8 |
+| File-level nodes assigned to a layer | 933 of 933 |
+| Duplicate layer assignments | 0 |
+| Dangling tour or layer references | 0 |
+
+Layer sizes: third-party 216, vyhledavani-leadu 109, dokumentace 109, supabase
+95, testy-a-fixture 67, nastroje 59, vision-ui 47, obrazovky 43, seo-a-reporty
+38, pomocnik 32, moduly 31, sestaveni-a-vydani 22, styly 22, aplakacni-ramec
+18, datovy-kontrakt 5, ios 20.
+
+Two limitations are recorded here rather than hidden. The deterministic scan
+did not emit an importMap, so edge recovery was skipped and most edges are
+intra-batch; call-graph coverage is partial. The graphify AST index in the main
+checkout has 11482 nodes and 24820 edges and is the faster navigation map,
+while this Understand graph carries the semantic summaries and layers.
+
+The 47 vision-ui nodes and 216 third-party nodes are sources on disk, not
+shipping code: D67 removed them from the built artifact. Agents must not treat
+their presence in the graph as permission to reintroduce them.
+
 ## Standing rules for every agent
 
 1. One writer per file per wave. A change needed in a foreign file becomes a
