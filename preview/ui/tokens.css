@@ -49,6 +49,34 @@
   --apa-duration-fast: 120ms;
   --apa-duration-base: 220ms;
   --apa-ease: cubic-bezier(0.2, 0, 0, 1);
+  /* W12: scrim v overlays.css mel blur(8px) natvrdo, bez tokenu. Kodifikujeme
+     stejnou hodnotu 8px, aby se zadna vykreslena hodnota nezmienila. */
+  --apa-scrim-blur: 8px;
+
+  /* Typograficky slovnik. Audit 201 G1/G3/G4: do ted mel HIG slovnik jen
+     barvy a rozmery, velikosti, radkovani a vahy byly roztrousene v 18 CSS
+     souborech. Prebirame namerene hodnoty z design-system.css:205-213
+     (11/13/15/20/28/34 px a 1,15/1,4/1,6) a vahy z theme.jsx:250-253
+     (400/500/600, zadna lehka vaha podle typography.md). 11 px drzi minimum
+     Dynamic Type (02-apple-hig-requirements.md:122-124, 11 pt a 200%).
+     Zvetseni textu a adaptaci rozvrzeni resi navazujici uzly, zde se jen
+     kodifikuji hodnoty a zadna existujici se nemeni (D74, D78). Metiky jsou
+     nezavisle na kuzi, kontrastu i pohybu, proto stoji jednou v :root a v
+     media vetvich se neopakuji, aby nevznikl drift. Rodina je doslovne z
+     theme.jsx:249; rozpor s prejmenovanim v build.mjs (G4) zustava pro W5. */
+  --apa-font-family: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --apa-font-size-xs: 11px;
+  --apa-font-size-sm: 13px;
+  --apa-font-size-md: 15px;
+  --apa-font-size-lg: 20px;
+  --apa-font-size-xl: 28px;
+  --apa-font-size-hero: 34px;
+  --apa-line-tight: 1.15;
+  --apa-line-base: 1.4;
+  --apa-line-loose: 1.6;
+  --apa-weight-regular: 400;
+  --apa-weight-medium: 500;
+  --apa-weight-semibold: 600;
 
   /* Light palette. Ratios measured against --apa-bg (#ffffff) unless noted. */
   --apa-bg: #ffffff;
