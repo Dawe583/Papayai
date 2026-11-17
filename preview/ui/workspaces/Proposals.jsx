@@ -88,8 +88,11 @@ export default function ProposalsWorkspace() {
   const [novyCena, setNovyCena] = useState("");
   const [rozhodnuti, setRozhodnuti] = useState(null);
   const [duvodOdpovedi, setDuvodOdpovedi] = useState("");
-
-  useEffect(() => subscribeDataChanged(() => {}), []);
+  /* Audit 210 W3 (:90): prazdny callback subscribeDataChanged neprekresloval
+     workspace po zmene dat, takze se nabidky a metriky neobnovily po D.zmen().
+     prekresli inkrementuje stav, stejny pattern jako v ostatnich workspacich. */
+  const [, prekresli] = useState(0);
+  useEffect(() => subscribeDataChanged(() => prekresli((x) => x + 1)), []);
 
   const poradi = poradiNabidek();
   const cekaCastka = poradi.filter((x) => x.n.stav === "odeslaná").reduce((a, x) => a + (Number(x.n.cena) || 0), 0);
