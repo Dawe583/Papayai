@@ -8,7 +8,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
   TextField,
   Typography,
 } from "@mui/material";
@@ -196,9 +195,21 @@ export function DeadlinesWorkspace() {
           <ul className="s5-list">
             {model.povinnosti.map((x) => {
               const slibeny = slibenoPro(data(), x.co);
+              const otevriSlib = () => { setVyberOsob(false); setDialog({ typ: "slib", x }); };
               return (
+              /* Radek je klikaci, ale bez role a klavesnice ho ctenar
+                 neumi otevrit: brana role (195-a11y-lens G4) takovy
+                 radek nevidi. Pridavam role, tabIndex a Enter i Space,
+                 aby cesta k dialogu existovala i z klavesnice. */
               <li className="s5-row q-polozka" key={x.kdy} data-p="radek-povinnost" data-kdy={x.kdy}
-                onClick={() => { setVyberOsob(false); setDialog({ typ: "slib", x }); }}>
+                role="button" tabIndex={0}
+                onClick={otevriSlib}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    otevriSlib();
+                  }
+                }}>
                 <span className="s5-row-main">
                   <strong>{x.co}</strong>
                   <span className="s5-row-sub">{denove(x.kdy)} · {x.koho || ""} · {lhuta(x)}</span>
@@ -295,10 +306,19 @@ export function DeadlinesWorkspace() {
                       z db, zadny zaznam se tu nevytvari a slib se zapisuje
                       pres puvodni cestu slib(7, os.id). */}
                   {(data().db?.kontakty || []).filter(Boolean).map((os) => (
+                    /* Brana role (195-a11y-lens G5): role=button resilo
+                       jen Enter, bez mezerniku neni kontrakt uplny.
+                       Pridavam vetev " " s preventDefault, aby se
+                       stranka pri klavese neposouvala. */
                     <div className="row" key={os.id} data-id={os.id} role="button" tabIndex={0}
                       style={{ minHeight: 44, cursor: "pointer" }}
                       onClick={() => slib(7, os.id)}
-                      onKeyDown={(e) => { if (e.key === "Enter") slib(7, os.id); }}>
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          slib(7, os.id);
+                        }
+                      }}>
                       {os.jmeno}
                     </div>
                   ))}
@@ -309,11 +329,18 @@ export function DeadlinesWorkspace() {
             <div className="s5-form">
               <TextField autoFocus label="What needs doing" fullWidth value={ukolText}
                 inputProps={{ "data-pole": "text" }} onChange={(e) => setUkolText(e.target.value)} />
+              {/* Brana role (195-a11y-lens G1): MUI 5 vklada skryty
+                  input.MuiSelect-nativeInput s aria-hidden, ktery AX
+                  ignoruje, takze viditelny combobox zustaval bez jmena.
+                  Nativni select ho nevykresli, jmeno dava aria-label
+                  pres SelectProps.inputProps. data-pole i texty zustaji. */}
               <TextField select label="Priority" fullWidth value={String(ukolPr)}
-                inputProps={{ "data-pole": "priorita" }} onChange={(e) => setUkolPr(Number(e.target.value))}>
-                <MenuItem value="1">Today, do it first</MenuItem>
-                <MenuItem value="2">This week, do it soon</MenuItem>
-                <MenuItem value="3">Someday, no rush</MenuItem>
+                inputProps={{ "data-pole": "priorita" }}
+                SelectProps={{ native: true, inputProps: { "aria-label": "Priority" } }}
+                onChange={(e) => setUkolPr(Number(e.target.value))}>
+                <option value="1">Today, do it first</option>
+                <option value="2">This week, do it soon</option>
+                <option value="3">Someday, no rush</option>
               </TextField>
             </div>
           )}
