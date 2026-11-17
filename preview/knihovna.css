@@ -3,8 +3,11 @@
 
    PROČ VLASTNÍ SOUBOR A NE DALŠÍ ODDÍL ETALONU. Etalon je slovník
    přístroje: deska, seznam, řádek, linka, popisek. Tenhle soubor je
-   slovník součástek dvou cizích knihoven, MUI 9.3.1 a HeroUI 2.4.26,
-   přepsaný do tokenů Papayai. Jsou to dvě různé odpovědnosti a dva různé
+   slovník součástek dvou cizích knihoven, MUI a HeroUI, přepsaný
+   do tokenů Papayai. Čísla verzí z původní hlavičky (9.3.1 a 2.4.26)
+   neodpovídala instalovanému stavu: package.json má @mui/material 5.18.0,
+   HeroUI není závislost a docs/24-component-sourcing.md vede obě knihovny
+   jen jako behavior reference. Jsou to dvě různé odpovědnosti a dva různé
    důvody, proč se soubor mění: etalon se hne, když se hne doktrína,
    knihovna, když se hne balíček. Kdyby to byl jeden soubor, každá změna
    v balíčku by sahala do doktríny.
@@ -24,11 +27,12 @@
    vezme. Varianty jsou modifikátory na téže třídě: .q-btn.obrys,
    .q-btn.plny, .q-chip.uspech.
 
-   ODKUD JSOU ČÍSLA. Z rozbalených balíčků na disku, ne z paměti:
-     scratchpad/ui/_mui_material/package/<Komponenta>/<Komponenta>.js
-     scratchpad/ui/_heroui_theme/package/dist/components/<komponenta>.js
-   U každého čísla stojí soubor a řádek. Kde se obě knihovny liší, je
-   napsané, čí tvar se vzal a proč, ne průměr obou.
+   ODKUD JSOU ČÍSLA. Z kontraktů v docs/24-component-sourcing.md a z
+   rozbalených balíčků, které v době vzniku souboru ležely na disku
+   (scratchpad/ui/_mui_material a _heroui_theme). Tyhle lokální kopie
+   už v worktree nejsou, takže se na ně nelze odvolat jako na živý zdroj.
+   U každého čísla stojí soubor a řádek, kde bylo naměřeno. Kde se obě
+   knihovny liší, je napsané, čí tvar se vzal a proč, ne průměr obou.
 
    CO SE ZE ZDROJŮ VĚDOMĚ NEPŘEBÍRÁ. Tři věci:
      * MUI shape.borderRadius 4 a s ním celá stupnice rádiusů. Do vlny 9
@@ -199,7 +203,7 @@ body:is(.skin-den,.skin-noc) {
    na 402 a na 1440 bodech): sedm různých rádiusů na Cash, šest na
    Vyhledávání, na Kalendáři a v Knihovně. Doktrína (docs/29-appstore.md,
    pravidlo 8) povoluje tři: základ, pilulku a kruh. Pro srovnání
-   Vercel má 4, Tailwind 5, Radix 7, MUI 9.
+   Vercel má 4, Tailwind 5 a Radix 7; počet stupňů MUI se zde neověřuje.
 
    Z těch sedmi nesla knihovna čtyři hodnoty naráz: --r-s 8, --r-m 12,
    --r-l 16 a --r-plny. Bylo to čtyřstupňové schodiště, ne tvarosloví:
@@ -633,7 +637,11 @@ body:is(.skin-den,.skin-noc) {
 .q-fab.stredni { width: 48px; height: 48px; }
 /* Dvacet čtyři na výšce 48 je pilulka psaná číslem, viz tři rádiusy. */
 .q-fab.siroka { width: auto; height: 48px; padding: 0 16px; border-radius: var(--r-plny); }
-.skin-noc .q-fab { box-shadow: none; }
+/* Konvence AGENTS.md: každé skin pravidlo začíná body:is(.skin-den,.skin-noc).
+   Příznak .skin-noc zůstává, aby kresba zůstala noční; prefix zvedá váhu
+   z (0,2,0) na (0,3,1) a přebije app blok surface.css. Stejný tvar nese
+   etalon.css v pěti místech. Hodnoty se nemění. */
+body:is(.skin-den,.skin-noc).skin-noc .q-fab { box-shadow: none; }
 
 /* ============================================================
    ŠTÍTEK. .q-chip
@@ -883,7 +891,7 @@ body:is(.skin-den,.skin-noc) {
 .q-papir.hl12 { box-shadow: var(--e-12); }
 .q-papir.hl16 { box-shadow: var(--e-16); }
 .q-papir.hl24 { box-shadow: var(--e-24); }
-.skin-noc .q-papir { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-papir { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
 
 /* ============================================================
    KARTA. .q-karta
@@ -923,7 +931,7 @@ body:is(.skin-den,.skin-noc) {
      bez backdrop-filter dostane karta neprůhlednou plochu bez rámu,
                tedy týž papír jako před vlnou 6, a s ním i týž obrys.
    NAPLOCHO OBRYS NENÍ A DO VLNY 18 ANI NEBYL, jen to tu stálo napsané:
-   pravidlo body:is(.skin-den,.skin-noc) .skin-noc .q-karta { box-shadow: inset ... }
+   pravidlo body:is(.skin-den,.skin-noc).skin-noc .q-karta { box-shadow: inset ... }
   nemělo !important a preview/pohyb.css (body:is(.skin-den,.skin-noc) * u řádku 1464) maže
    každý box-shadow bez něj. Naměřeno sondou nad sestavením před
    smazáním (scratchpad/wf/D2/sonda-0-noc.log): noční karta v kůži
@@ -933,7 +941,7 @@ body:is(.skin-den,.skin-noc) {
    VIZITKA A TICHÉ HLÁŠENÍ JSOU PLÁT S RÁMEM níž; mrtvé pravidlo
    odešlo, aby komentář a kresba neříkaly opak. */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
+  body:is(.skin-den,.skin-noc).skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
 }
 .q-karta-hlava { display: flex; align-items: center; gap: 12px; padding: 12px; }
 /* Nadpis a podnadpis stojí pod sebou, takže je telo sloupec, ne dva
@@ -2194,7 +2202,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
   box-shadow: var(--e-8);
   overflow: hidden;
 }
-.skin-noc .q-naseptavac .nalezy { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-naseptavac .nalezy { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 /* Shoda v nálezu. Zvýrazňuje se vahou, ne barvou: barevná část slova
    uvnitř řádku je čtvrtá barva na obrazovce a nenese nic, co by váha
    neunesla. */
@@ -2218,7 +2226,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
   background: var(--plocha-1);
   box-shadow: var(--e-8);
 }
-.skin-noc .q-nabidka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-nabidka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-nabidka-nadpis { padding: 8px 12px 4px; font-size: var(--t6); line-height: var(--t6-lh); letter-spacing: var(--t6-ls); text-transform: uppercase; color: var(--ink-3); }
 .q-nabidka-polozka {
   display: flex;
@@ -2381,7 +2389,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
 /* Vyskočení, MUI Popover. Nemá vlastní odsazení, jen plochu a elevaci 8;
    obsah si odsazení nese sám. */
 .q-vyskok { border-radius: var(--r-m); background: var(--plocha-1); box-shadow: var(--e-8); padding: 12px; }
-.skin-noc .q-vyskok { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-vyskok { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 
 /* Dialog. MUI Dialog.js:115 dává listu okraj 32 a strop šířky
    calc(100% - 64px) (:147). Titulek má 16 na 24 (DialogTitle.js:33),
