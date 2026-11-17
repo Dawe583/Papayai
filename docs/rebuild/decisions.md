@@ -618,3 +618,77 @@ byl změřen na React DOM, ne odhadnut.
   `PAPAYAI_OUT`, `ETALON_OUT`, `SKEU_OUT`, `PRETEK_OUT`: výsledek běhu
   je zapsán v `$SCR/175-D77-obsolete-components.md`. Brána se nesmí
   prohlásit za zelenou na základě tohoto záznamu bez nového měření.
+
+## D78. Koncová přeměna snímků mězer a kompozice na React rozvržení (17. listopadu 2026)
+
+Vlastník 17. listopadu 2026 předem schválil pro stojící roj rozhodnutí bez
+dalšího vstupu: jedinou koncovou akci vlny, přeměřit snímky brán `mezery`
+a `kompozice` nad sestavením React PWA. Jde o rozhodnutí vlastníka, ne o
+opravu nálezu. D73 přestavěl PWA na React MUI a 4a30012 přetargetoval obě
+brány na React DOM. Zapsané snímky vznikly nad legacy `.stage`, který je
+pod Reactem skrytý, proto brána `mezery` hlásí cizí rozdíl místo skutečného
+stavu. Přeměření se provádí výhradně přes `MEZERY_ZNOVU=1` a
+`KOMPOZICE_ZNOVU=1`; žádná tolerance ani assert se nemění.
+
+### 1. Přesný rozsah
+
+- Přeměřují se právě dva snímky: `SNIMEK` v `preview/mezery.js` a
+  `ROHATKA` v `preview/kompozice.js`. Oba se počítají z React DOM po
+  4a30012, ze sestavení `$SCR/build-react-apple/index.html`, se čtyřmi
+  izolačními proměnnými `PAPAYAI_OUT`, `ETALON_OUT`, `SKEU_OUT`,
+  `PRETEK_OUT` a pod zámkem `/tmp/papayai.lock`. Žádný jiný snímek,
+  rohatka, brána ani zdrojový soubor se nemění.
+- Brány se volají přímo, ne přes `prime/brany.js`: runner v
+  `prime/brany.js` ze všech dětí maže `MEZERY_ZNOVU` a
+  `KOMPOZICE_ZNOVU`, takže přes něj by se přeměření nespustilo.
+- Zápis provádí výhradně větev `ZNOVU` v příslušné bráně. Její běh může
+  skončit kódem 1, protože porovnání ještě běží proti starému snímku
+  v paměti procesu. Čísla zapsaná na disk jsou naměřená, ne opsaná.
+
+### 2. Naměřené rozdíly před a po
+
+- Legacy snímek `mezery` čekal `díra` 0,0 na více než 100 dvojicích a
+  `využití` 69,0 až 100,0. React root po 4a30012 vrací na 41 obrazovkách
+  `využití` 35,8 až 100,0, First run 97,8 / 95,5 / 96,8 a Main menu
+  96,2 / 97,7 / 98,2. Díry jsou 24,0 běžně, 40,0 u Proposals a Promises
+  na 1440 a 1920, 280,0 u Operations na všech šířkách, 8,0 u Pipeline
+  na 402 a 16,0 u Main menu a Deadlines na 402. First run 402 má
+  `využití` 97,8 proti 100,0 ve snímku.
+- Měření běží na 41 obrazovkách, třech šířkách (402, 1440, 1920) a dvou
+  skinech. Všechny údaje jsou ze scratchpadu
+  `176-mezery-kompozice-react.md` a z výstupu brány; platí výstup brány,
+  ne odhad.
+
+### 3. Výslovný zákaz
+
+- Zakazuje se snímek upravit rukou, včetně opisu z výpisu, ze
+  scratchpadu nebo z cizího sestavení. Jediný povolený zápis je
+  `MEZERY_ZNOVU=1` a `KOMPOZICE_ZNOVU=1` v příslušné bráně.
+- Zakazuje se změnit `TOL_DIRA=3` a `TOL_VYUZITI=1.0`
+  (`preview/mezery.js:299` a `:300`), jakoukoli rohatku, negativní
+  kontrolu, assert nebo logiku porovnání. Přeměňuje se jen zapsaný
+  snímek, ne definice výpočtu. Změna tolerance nebo definice vyžaduje
+  nové číslo rozhodnutí a nové měření.
+
+### 4. Podmínka ukončení
+
+Po přeměření musí `node prime/brany.js mezery kompozice` vrátit nula
+dvakrát za sebou na témže sestavení bez proměnných `MEZERY_ZNOVU` a
+`KOMPOZICE_ZNOVU`, pod zámkem a se čtyřmi izolačními proměnnými. Bez dvou
+zelených běhů obou brán se akce považuje za nedokončenou.
+
+### 5. Důkazy a ověření
+
+- Po přeměření má `SNIMEK` 41 klíčů, hash bloku se změnil z
+  `ee4f7fb45ab27028` na `a665628c7c5ac7b0`. `ROHATKA` má rovněž 41
+  klíčů, hash se změnil z `d47e0b5c35715ecd` na `43d9b52e4f80d749`.
+  Oba soubory se na disku skutečně změnily a větev `ZNOVU` vytiskla
+  `SNÍMEK přepsán` i `ROHATKA přepsána`.
+- Čtyři exit kódy v pořadí přeměř mezery, přeměř kompozice, ověření 1,
+  ověření 2: 0, 0, 0, 0. Přeměřovací běhy skončily kódem 0, ne nutně
+  kódem 1 z D76. Oba ověřovací běhy vrátily `Všechny spuštěné brány
+  vrátily nulu`, mezery 0 při 166,4 a 165,9 s, kompozice 0 při 259,6
+  a 260,2 s.
+- Podrobný záznam: `$SCR/178-D78-rebaseline.md` a `$SCR/178-D78.done`.
+  Brána se nesmí prohlásit za zelenou na základě tohoto záznamu bez
+  nového měření.
