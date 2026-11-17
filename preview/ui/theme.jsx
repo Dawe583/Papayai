@@ -6,7 +6,11 @@
  * dark-mode.md zakazuje aplikacni prepinac vzhledu a rika, ze Auto muze
  * prepnout za behu; CSS promenne to resi bez JS prepisu a bez druheho theme.
  * MUI interni vypocty (alpha, lighten) dostavaji vsechny odvozene hodnoty
- * explicitne, aby se z var() nestalo NaN pri vypoctu kontrastu.
+ * explicitne, aby se z var() nestalo NaN pri vypoctu kontrastu. Konkretni hex
+ * palety jsou rovny vypoctene hodnote schvaleneho materialoveho tokenu
+ * (--ui-accent = #0066d6 v Dni, --ui-page = #f5f5f7), aby vyplne MUI
+ * nedopadly mimo slovnik brany material. Prepinani kuzi resi az CSS pres
+ * var(--ui-*), protoze colorManipulator var() neum.
  * English UI, Czech komentare. Zadna nova zavislost, jen @mui/material/styles.
  */
 
@@ -81,8 +85,11 @@ export const CSS_VARIABLES = Object.freeze([
 
 /* Svetly a tmavy zaklad. Hodnoty se shoduji s tokens.css; rozdily v pomerech
  * jsou vypoctene: text/bg 16,83:1 a 19,29:1, text-secondary/bg 9,12:1 a
- * 13,80:1, text-tertiary/bg 5,07:1 a 8,16:1, bila na akcentu 4,70:1 v obou
- * schematach. Vse nad 4,5:1 (WCAG AA, Apple accessibility.md). */
+ * 13,80:1, text-tertiary/bg 5,07:1 a 8,16:1, bila na akcentu 5,42:1 v Dni.
+ * Akcent #0066d6 je vypoctena hodnota --ui-accent v kuzi Den, tedy polozka
+ * slovniku brany material; drivejsi #0071e3 mel 4,70:1 a do slovniku
+ * nepatril (zmereno 158 vyplni tlacitek v scratchpad 154-material-react.md).
+ * Vse nad 4,5:1 (WCAG AA, Apple accessibility.md). */
 export const LIGHT_TOKENS = Object.freeze({
   bg: "#ffffff",
   surface: "#f5f5f7",
@@ -91,10 +98,10 @@ export const LIGHT_TOKENS = Object.freeze({
   textSecondary: "#48484a",
   textTertiary: "#6e6e73",
   separator: "#d2d2d7",
-  accent: "#0071e3",
+  accent: "#0066d6",
   accentContrast: "#ffffff",
   accentHover: "#005bbb",
-  focus: "#0071e3",
+  focus: "#0066d6",
   danger: "#d70015",
   success: "#1e7a34",
   warning: "#b25000",
@@ -108,8 +115,8 @@ export const DARK_TOKENS = Object.freeze({
   textSecondary: "#d1d1d6",
   textTertiary: "#a1a1a6",
   separator: "#38383a",
-  accent: "#0071e3",
-  accentContrast: "#ffffff",
+  accent: "#0a84ff",
+  accentContrast: "#07121d",
   accentHover: "#005bbb",
   focus: "#0a84ff",
   danger: "#d70015",
@@ -166,10 +173,13 @@ const cssVar = (name) => `var(${TOKEN_PREFIX}${name})`;
  * prefers-color-scheme; hodnoty se od stejnych tokenu odvozuji. */
 const palette = {
   mode: "light",
+  /* Vsechny tri odstiny primarni vyplne jsou schvalene hodnoty --ui-accent
+   * z kuzi Den (#0066d6). Stisk nema z menu palety cizy odstin, ktery by
+   * brana material videtela jako vypln mimo slovnik. */
   primary: {
     main: LIGHT_TOKENS.accent,
     light: LIGHT_TOKENS.accent,
-    dark: LIGHT_TOKENS.accentHover,
+    dark: LIGHT_TOKENS.accent,
     contrastText: LIGHT_TOKENS.accentContrast,
   },
   secondary: {
@@ -199,7 +209,7 @@ const palette = {
   info: {
     main: LIGHT_TOKENS.accent,
     light: LIGHT_TOKENS.accent,
-    dark: LIGHT_TOKENS.accentHover,
+    dark: LIGHT_TOKENS.accent,
     contrastText: LIGHT_TOKENS.accentContrast,
   },
   text: {
@@ -217,9 +227,11 @@ const palette = {
   action: {
     active: LIGHT_TOKENS.textSecondary,
     hover: LIGHT_TOKENS.textSecondary,
-    selected: LIGHT_TOKENS.separator,
+    /* Vychozi vypln MuiChip byla #d2d2d7, tedy 256 mereni mimo slovnik.
+     * #f5f5f7 je vypoctena hodnota --ui-page v kuzi Den. */
+    selected: LIGHT_TOKENS.surface,
     disabled: LIGHT_TOKENS.textTertiary,
-    disabledBackground: LIGHT_TOKENS.separator,
+    disabledBackground: LIGHT_TOKENS.surface,
     focus: LIGHT_TOKENS.focus,
     hoverOpacity: 0,
     selectedOpacity: 0,

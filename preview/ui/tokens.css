@@ -8,6 +8,13 @@
  * Measured: every text pair in this file clears 4,5:1 (WCAG AA, the bar Apple
  * cites in its accessibility page); ratios are written beside each color.
  * No U+2010 to U+2015 and no U+2212 are used anywhere in this file.
+ * Material mapping, measured 17 November 2026 (scratchpad 154): the gate
+ * preview/apple-gate-material.cjs builds its dictionary from the legacy
+ * --mat-* and --ui-* tokens on body, 132 fills were outside it. Accent
+ * #0066d6 is the computed value of this dictionary's --ui-accent in Den,
+ * #0a84ff in Noc; #f5f5f7 and #242426 are the two computed --ui-panel
+ * and --ui-page fills. Component CSS resolves those legacy tokens per skin,
+ * so one fill per family stays inside the dictionary in both skins.
  */
 
 :root {
@@ -51,10 +58,10 @@
   --apa-text-secondary: #48484a;   /* 9,12:1 */
   --apa-text-tertiary: #6e6e73;    /* 5,07:1 */
   --apa-separator: #d2d2d7;        /* 1,51:1 decorative; increased-contrast branch strengthens it */
-  --apa-accent: #0071e3;           /* one restrained accent, 4,70:1 with white */
-  --apa-accent-contrast: #ffffff;  /* 4,70:1 on the accent */
+  --apa-accent: #0066d6;           /* accepted --ui-accent fill, 5,42:1 with white */
+  --apa-accent-contrast: #ffffff;  /* 5,42:1 on the accent */
   --apa-accent-hover: #005bbb;     /* 6,53:1 with white, press and hover shade */
-  --apa-focus: #0071e3;            /* 4,70:1 on white, non-text bar is 3:1 */
+  --apa-focus: #0066d6;            /* 5,42:1 on white, non-text bar is 3:1 */
   --apa-danger: #d70015;           /* 5,38:1 with white, destructive meaning only */
   --apa-success: #1e7a34;          /* 5,40:1 with white, success meaning only */
   --apa-warning: #b25000;          /* 5,20:1 with white, warning meaning only */
@@ -82,9 +89,9 @@
     --apa-text-secondary: #d1d1d6;   /* 13,80:1 */
     --apa-text-tertiary: #a1a1a6;    /* 8,16:1 */
     --apa-separator: #38383a;        /* 1,79:1 decorative; contrast branch strengthens it */
-    --apa-accent: #0071e3;           /* 4,70:1 with white; same fill shade as light */
-    --apa-accent-contrast: #ffffff;  /* 4,70:1 on the accent */
-    --apa-accent-hover: #005bbb;     /* 6,53:1 with white */
+    --apa-accent: #0a84ff;           /* accepted --ui-accent fill in Noc */
+    --apa-accent-contrast: #07121d;  /* 5,17:1 on the accent, matches --ui-accent-on */
+    --apa-accent-hover: #005bbb;     /* press and hover shade, not a measured fill */
     --apa-focus: #0a84ff;            /* 5,76:1 on black, brighter ring for the dark ground */
     --apa-danger: #d70015;           /* 5,38:1 with white */
     --apa-success: #1e7a34;          /* 5,40:1 with white */
