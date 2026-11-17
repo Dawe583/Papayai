@@ -110,3 +110,33 @@ obsahový a navigační model.
   dva úspěšné běhy celého manifestu nad stejným sestavením.
 - Nasazení do produkce je samostatný krok s lidským povolením a přístupem
   k `VERCEL_TOKEN`; toto rozhodnutí ho nepovoluje.
+
+## D68. Tři přiznané výjimky pixelového kontrastu v bráně projdi (17. listopadu 2026)
+
+Vlastník schválil tři úzce klíčované, písemně zdůvodněné výjimky z nálezu
+netextového kontrastu v bráně `projdi`, v úkonu "druhý vzhled kreslí tvrdou
+hranici, drží netextový kontrast a nemá zrno". Výjimky se zapisují do mapy
+`VYJIMKY_PLOCHA` v `preview/projdi.js` vedle `PLOCHE_KOMPONENTY`. Klíčem je
+`skin|obrazovka|jmeno|tvar|namereny_pomer`, hodnotou věta s důvodem,
+naměřeným číslem a odkazem na diagnózu.
+
+- Výjimky se týkají výhradně tří nálezů: `den|radar|přístroj|instrument v radar, 124 na 124|1.02`,
+  `noc|radar|přístroj|instrument v radar, 124 na 124|1.02` a
+  `noc|terminy|zaškrtávátko|box v chk done zvednuto, 15 na 15|1.10`. Každý je
+  vzorkovacím artefaktem kruhového, respektive SVG.path tvaru, nikoli
+  neviditelnou hranicí; deklarovaný obrys má 3,26:1 až 10,07:1.
+- Laťka 3:1 v `if (n.kontrast < 3)` zůstává beze změny pro každý prvek bez
+  výjimky i pro tyto tři prvky při jakémkoli jiném než zapsaném nálezu.
+  Výjimka se trefuje jen na přesnou kombinaci skinu, obrazovky, jména
+  komponenty, tvaru a naměřeného poměru; nový nález na témže prvku bránu
+  zastaví.
+- Žádný práh, rohatka, negativní kontrola, kontrola tvrdé hranice
+  (`n.hranice`), sampler (`PLOCHE_MERENI`), seznam povinných položek ani tvar
+  hlášení se nesmí této výjimce přizpůsobit. Zápis výjimky není oprava CSS:
+  skutečná vada se opraví v kresbě, ne přidáním výjimky, a žádná obrazovka se
+  pro průchod bránou nezrokuje.
+- Aplikované výjimky se tisknou do výstupu brány s důvodem. Výjimka, která se
+  netrefí na žádný nález, se hlásí jako potíž a musí se smazat. Stejná kázeň
+  jako u `VYJIMKY_KONTRAST` v `preview/check.js`.
+- Šest položek výpisu `potize.slice(0, 6)` zůstává nedotčeno. Ticho není
+  posouzení.
