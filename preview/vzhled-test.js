@@ -584,12 +584,12 @@ function jePolopruhledne(c, klic) {
           };
         });
         assert.deepEqual(darkNavbar, {
-          background: 'rgb(3, 12, 29)',
-          image: 'linear-gradient(123.64deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%)',
-          color: 'rgb(245, 242, 232)',
-          height: '75px',
-          radius: '20px',
-          blur: 'blur(42px)'
+          background: 'rgba(28, 28, 30, 0.72)',
+          image: 'none',
+          color: 'rgb(245, 245, 247)',
+          height: '64px',
+          radius: '0px',
+          blur: 'blur(20px) saturate(1.8)'
         }, 'dark topbar uses the pinned functional surface');
         const media = await context.newCDPSession(page);
         for (const preference of [
