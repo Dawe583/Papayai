@@ -48,17 +48,6 @@ const STILY = {
   fontFamily: "var(--apa-font-family)",
   lineHeight: "var(--apa-line-base)",
 
-  "@media (min-width: 768px)": {
-    gap: "var(--apa-s4)",
-    paddingLeft: "calc(var(--apa-s3) + var(--apa-safe-left, 0px))",
-    paddingRight: "calc(var(--apa-s3) + var(--apa-safe-right, 0px))",
-  },
-  "@media (min-width: 1440px)": {
-    gap: "var(--apa-s5)",
-    paddingLeft: "calc(var(--apa-s4) + var(--apa-safe-left, 0px))",
-    paddingRight: "calc(var(--apa-s4) + var(--apa-safe-right, 0px))",
-  },
-
   /* Hlavicka. Mikronapis nese smer slovem a akcentovym odstinem, ne barvou
      jedinou. Drive 12 px/700 z work.css, nyni token 11 px/600. */
   "& .work-head": { gap: "var(--apa-s2)", alignItems: "flex-end" },
@@ -107,11 +96,6 @@ const STILY = {
     minWidth: 132,
     borderRadius: "var(--apa-radius-capsule)",
     fontVariantNumeric: "tabular-nums",
-  },
-  "@media (max-width: 479.95px)": {
-    "& .work-head": { flexDirection: "column", alignItems: "stretch" },
-    "& .work-toolbar": { width: "100%" },
-    "& [data-nastroj='mesic']": { flex: "1 1 auto", minWidth: 0 },
   },
 
   /* Tydenni hlavicka. 11 px/600, vsechny dny stejne sirky jako mrzka. */
@@ -222,18 +206,32 @@ const STILY = {
     fontWeight: "var(--apa-weight-semibold)",
     lineHeight: "var(--apa-line-tight)",
   },
+  /* D79 oprava: tri media klici se v objektu vyskytovali dvakrat. JS drzi
+     jen posledni vyskyt a drivejsi blok se ticho zahodil, takze jeho pravidla
+     se vubec neaplikovala. Radky z obou bloku jsou nyni slouceny pod jednim
+     klicem, zadna hodnota se nezmennila. Posledni vyskyt zustal na miste, aby
+     se neporusilo poradi prepisovani minHeight v mrizce. */
   "@media (max-width: 479.95px)": {
+    "& .work-head": { flexDirection: "column", alignItems: "stretch" },
+    "& .work-toolbar": { width: "100%" },
+    "& [data-nastroj='mesic']": { flex: "1 1 auto", minWidth: 0 },
     "& .k-chip": { padding: "0 4px" },
     "& .k-chip-label": { display: "none" },
     "& .work-calendar-cell": { minHeight: 68 },
   },
   "@media (min-width: 768px)": {
+    gap: "var(--apa-s4)",
+    paddingLeft: "calc(var(--apa-s3) + var(--apa-safe-left, 0px))",
+    paddingRight: "calc(var(--apa-s3) + var(--apa-safe-right, 0px))",
     "& .work-calendar-grid": { gap: "var(--apa-s2)" },
     "& .work-calendar-head": { gap: "var(--apa-s2)" },
     "& .work-calendar-cell": { minHeight: 104, padding: "var(--apa-s2)" },
     "& .work-calendar-num": { minWidth: 28, minHeight: 28 },
   },
   "@media (min-width: 1440px)": {
+    gap: "var(--apa-s5)",
+    paddingLeft: "calc(var(--apa-s4) + var(--apa-safe-left, 0px))",
+    paddingRight: "calc(var(--apa-s4) + var(--apa-safe-right, 0px))",
     "& .work-calendar-cell": { minHeight: 120 },
   },
   "@media (prefers-reduced-motion: reduce)": {
