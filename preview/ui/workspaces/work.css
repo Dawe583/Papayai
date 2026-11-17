@@ -3,13 +3,25 @@
    tabulka nebo seznam plus right rail a responsivni sbaleni. Pouziva pouze
    tokeny repozitare, zadne nove hodnoty, zadne zakazane pomlcky. */
 
+/* W7 (audity 184, 186, 189): barvne tokeny prechazeji z rodiny --neu-*/
+   --mat-* na --apa-* z preview/ui/tokens.css, ktery je jedinym zdrojem
+   React/MUI vrstvy (D73). Mapovani podle vyznamu: --neu-ink na --apa-text,
+   --neu-ink-2 na --apa-text-secondary, --mat-separator na --apa-separator,
+   --mat-thick na --apa-surface, --mat-fill-1 na --apa-surface-2. Focus
+   kruh bere --apa-focus, --apa-focus-width a --apa-focus-offset (2 px /
+   2 px), tedy bez zmeny mereni. --neu-radius-m (18 px) zustava, --apa nema
+   ekvivalentni polomer a zmena by posunula D78 snimky mezery/kompozice.
+   Rozestupy --s1 az --s6, 44 px a merene hodnoty nize jsou nedotceny.
+   Pripadny rozdil v odstinu zmeri integrator branou material a vzhled
+   (ZNOVU). */
+
 .work-root {
   min-width: 0;
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: var(--s3);
-  color: var(--neu-ink);
+  color: var(--apa-text);
 }
 
 .work-head {
@@ -32,19 +44,19 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
 }
 
 .work-title {
   margin: 0;
-  color: var(--neu-ink);
+  color: var(--apa-text);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .work-intro {
   margin: var(--s1) 0 0;
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
   font-size: 14px;
 }
 
@@ -102,10 +114,10 @@
 .work-card {
   min-width: 0;
   height: 100%;
-  border: 1px solid var(--mat-separator);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-thick);
-  color: var(--neu-ink);
+  background: var(--apa-surface);
+  color: var(--apa-text);
 }
 
 .work-card-pad { padding: var(--s3); }
@@ -114,13 +126,13 @@
   margin: 0 0 var(--s1);
   font-size: 18px;
   font-weight: 700;
-  color: var(--neu-ink);
+  color: var(--apa-text);
 }
 
 .work-card-sub {
   margin: 0 0 var(--s2);
   font-size: 13px;
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
 }
 
 .work-metrics {
@@ -137,21 +149,21 @@
 .work-metric {
   min-width: 0;
   padding: var(--s2);
-  border: 1px solid var(--mat-separator);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-fill-1);
+  background: var(--apa-surface-2);
 }
 
 .work-metric-label {
   display: block;
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
   font-size: 12px;
 }
 
 .work-metric-value {
   display: block;
   margin-top: var(--s1);
-  color: var(--neu-ink);
+  color: var(--apa-text);
   font-size: 20px;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -178,12 +190,12 @@
 .work-table td {
   padding: var(--s1);
   text-align: left;
-  border-bottom: 1px solid var(--mat-separator);
+  border-bottom: 1px solid var(--apa-separator);
   vertical-align: middle;
 }
 
 .work-table th {
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -217,9 +229,9 @@
   min-width: 0;
   min-height: 44px;
   padding: var(--s1);
-  border: 1px solid var(--mat-separator);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-fill-1);
+  background: var(--apa-surface-2);
 }
 
 .work-row-main {
@@ -231,7 +243,7 @@
 .work-row-sub {
   display: block;
   font-size: 12px;
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
 }
 
 .work-empty {
@@ -247,13 +259,13 @@
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: var(--neu-ink);
+  color: var(--apa-text);
 }
 
 .work-empty-copy {
   margin: 0;
   font-size: 13px;
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
   max-width: 46ch;
 }
 
@@ -280,7 +292,7 @@
 .work-panel {
   min-width: 0;
   padding: var(--s2);
-  border: 1px solid var(--mat-separator);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
 }
 
@@ -288,7 +300,7 @@
   margin: 0 0 var(--s1);
   font-size: 15px;
   font-weight: 700;
-  color: var(--neu-ink);
+  color: var(--apa-text);
 }
 
 .work-facts {
@@ -305,14 +317,14 @@
 .work-fact span {
   display: block;
   font-size: 12px;
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
 }
 
 .work-fact strong {
   display: block;
   margin-top: var(--s1);
   font-size: 16px;
-  color: var(--neu-ink);
+  color: var(--apa-text);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -360,9 +372,9 @@
   flex-direction: column;
   gap: var(--s1);
   padding: var(--s2);
-  border: 1px solid var(--mat-separator);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-fill-1);
+  background: var(--apa-surface-2);
 }
 
 @media (min-width: 900px) {
@@ -375,7 +387,7 @@
   justify-content: space-between;
   gap: var(--s1);
   font-weight: 700;
-  color: var(--neu-ink);
+  color: var(--apa-text);
 }
 
 .work-stage-body {
@@ -388,15 +400,15 @@
 .work-card-item {
   min-width: 0;
   padding: var(--s2);
-  border: 1px solid var(--mat-separator);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-thick);
+  background: var(--apa-surface);
   cursor: pointer;
 }
 
 .work-card-item:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
 }
 
 /* Kalendar: mrizka dni, 7 sloupcu, nemeni se po sbaleni. */
@@ -413,22 +425,22 @@
   text-align: center;
   font-size: 12px;
   font-weight: 700;
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
 }
 
 .work-calendar-cell {
   position: relative;
   min-height: 72px;
   padding: var(--s1);
-  border: 1px solid var(--mat-separator);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-fill-1);
+  background: var(--apa-surface-2);
   cursor: pointer;
 }
 
 .work-calendar-cell:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
 }
 
 .work-calendar-cell[data-today="true"] {
@@ -436,14 +448,14 @@
 }
 
 .work-calendar-cell[data-selected="true"] {
-  background: var(--mat-thick);
+  background: var(--apa-surface);
 }
 
 .work-calendar-num {
   display: block;
   font-size: 13px;
   font-weight: 700;
-  color: var(--neu-ink);
+  color: var(--apa-text);
 }
 
 .work-calendar-dot {
@@ -452,16 +464,16 @@
   height: 8px;
   margin: var(--s1) 2px 0 0;
   border-radius: 50%;
-  background: var(--neu-focus);
+  background: var(--apa-accent);
 }
 
 .work-notice {
   padding: var(--s2);
-  border: 1px solid var(--mat-separator);
+  border: 1px solid var(--apa-separator);
   border-left: 4px solid var(--akcent);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-fill-1);
-  color: var(--neu-ink);
+  background: var(--apa-surface-2);
+  color: var(--apa-text);
   font-size: 14px;
 }
 
@@ -469,8 +481,8 @@
 .work-notice-warn { border-left-color: var(--lg-warning); }
 
 .work-focus:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
 }
 
 /* Pipeline: kompaktní rozvržení podle brány pipeline-design-test.cjs.
