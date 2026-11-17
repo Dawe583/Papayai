@@ -80,6 +80,22 @@ html.papayai-vision-active .app-shell {
   overflow-y: auto;
 }
 
+/* D61 (apple-gate-d61.cjs:83): pred opravou melo postranni sklo box
+   {"x":0,"y":0,"width":240,"height":900} a padalo na box.y > 0. MUI docked
+   Paper nastavuje top:0 a height:100%, proto prepisujeme az tady, pres
+   !important proti runtime vstriku MUI. Trvala listu dostava 16 px horni
+   odsazeni a vysku calc(100vh - 32px), tedy box
+   {"x":0,"y":16,"width":240,"height":868}. 868 >= 860 latky base.height - 40
+   pri 900 px, sirka 240 zustava a x=0 je porad v rozmezi 0 az 16. Obsah
+   se v liste scrolluje pres overflow-y:auto, zadna skupina se neskryje.
+   Telefon ma drawer skryty, tabbar a osm D66 skupin nedotceny. */
+@media (min-width: 900px) {
+  .app-shell-drawer-paper {
+    top: 16px !important;
+    height: calc(100vh - 32px) !important;
+  }
+}
+
 .app-shell-brand {
   min-height: var(--app-shell-topbar);
   display: flex;
