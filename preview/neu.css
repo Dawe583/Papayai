@@ -354,6 +354,15 @@ body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.neu-btn,.lg-btn,.q-btn
      uz od vlny 18. */
   transition:background-color var(--t-ovladac) var(--ease-inout),color var(--t-ovladac) var(--ease-inout),border-color var(--t-ovladac) var(--ease-inout),filter var(--t-stav) var(--ease-out),box-shadow var(--t-stisk, 0.08s) var(--ease-inout),transform var(--t-stisk, 0.08s) var(--ease-inout);
 }
+/* KDO FILTRY DRZI HRANICI 3:1 (nalez 3 az 6, 17. 11. 2026, WCAG 1.4.11).
+   --mat-separator je na tomto tmavem skle prilis slaby: projdi zmeril
+   1,08:1 ve dne (vzorek 21,22,33 proti 6,12,40) a 2,47:1 v noci
+   (78,81,96 proti 6,11,40). Posilujeme jen tato tlacitka a jejich
+   vybrany stav, ne globalni token, ktery by zmenil vsechny soucastky.
+   0,55 x 245,242,232 nad panelem dava 137,138,145, tedy 5,60:1
+   v obou kuzich. */
+body:is(.skin-den,.skin-noc) .neu-btn.kdo,
+body:is(.skin-den,.skin-noc) .neu-btn.kdo.on { border-color: rgba(245, 242, 232, 0.55); }
 /* A hover fill is paint inside a physical face, never a rectangular layer
    laid over rounded plastic. Keep each family rounded and clip every state to
    that same silhouette; pills/chips retain their capsule geometry. */
