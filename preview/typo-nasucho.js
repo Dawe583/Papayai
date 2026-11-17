@@ -149,10 +149,21 @@ fs.mkdirSync(out, { recursive: true });
        textem musi svou vysku radku drzet ve stridu 1.15-1.6
        (t1 41/34 = 1.21, t5 20/13 = 1.54): nic vyssi nelezi, nic
        nizsi neni citelne. Dalsi: v pohledu musi byt viditelne
-       alespon tri stupne z zebriku, jinak je tak koncitrop. */
+       alespon tri stupne z zebriku, jinak je tak koncitrop.
+
+       Retarget 17. 11. 2026: D67 odstranil volani O.prehled.ctiModel(),
+       takze .view.on[data-view="prehled"] .stage je jen prazdny React
+       root. Zmereno sondou 48-typo-probe na 1440x900 v den i noc:
+       1 prvek, 0 textovych uzlu, 0 ruznych velikosti, max 0. Prazdna
+       stage navic v sekci A/B prochazela vacuousne pres Math.min(...[])
+       = Infinity. Jerarchii proto merime na legacy pohledech se
+       skutecnou hierarchii: zakazky (7 velikosti, max 34) jako hlavni
+       reprezentant, ukony (6 velikosti, max 28) misto prazdneho
+       prehledu; oba overene v obou kuzich. Prazdna stage musi selhat
+       s vlastnim hlasenim, ne projit jako prazdna mnozina. */
     const STUPNE = [[34, 41], [28, 34], [22, 28], [17, 22], [13, 20], [12, 16]];
     for (const skin of ['den', 'noc']) {
-      for (const view of ['prehled', 'zakazky', 'kasa', 'klienti', 'report']) {
+      for (const view of ['zakazky', 'kasa', 'klienti', 'report', 'ukony']) {
         await open(1440, 900, view, skin);
         const m = await page.evaluate(STUPNE => {
           const stage = document.querySelector('.view.on .stage');
@@ -172,11 +183,12 @@ fs.mkdirSync(out, { recursive: true });
             if (pomer < 1.15 || pomer > 1.6) vada.push((el.className || el.tagName) + ' ' + pomer.toFixed(2));
             velikosti.push(fh);
           });
-          return { pocetVelikosti: new Set(velikosti).size, max: Math.max(...velikosti, 0), vada: [...new Set(vada)].slice(0, 5) };
+          return { prazdna: velikosti.length === 0, pocetVelikosti: new Set(velikosti).size, max: Math.max(...velikosti, 0), vada: [...new Set(vada)].slice(0, 5) };
         }, STUPNE);
         measurements.push({ skupina: 'jerarchie', skin, view, ...m });
         check(!m.chybi, 'hierarchie ' + skin + ' ' + view + ': stage');
         if (m.chybi) continue;
+        check(!m.prazdna, 'hierarchie ' + skin + ' ' + view + ': prazdna stage, 0 meritelnych textovych uzlu (drive Math.min(...[]) = Infinity)');
         check(m.pocetVelikosti >= 3, 'hierarchie ' + skin + ' ' + view + ': only ' + m.pocetVelikosti + ' distinct text sizes, need >=3');
         /* report je dokument-tislc; maximum 14 bodu je dnes jeho stale, ale Task 8 to
            predela. Dostaneme to jako deklarovanou vyjimku, ne jako oslabeni pravidla. */
