@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Box, Typography } from "@mui/material";
-import { Button, TextField } from "../components/Controls.jsx";
+import { Button, Switch, TextField } from "../components/Controls.jsx";
 import { UiSheet, UiAlert } from "../components/Overlays.jsx";
 import { MetricRow, MetricCard, Table, ChartFrame } from "../components/Data.jsx";
+import AppIcon from "../AppIcon.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./money.css";
 
@@ -86,7 +87,9 @@ function readModel() {
     amount: D.kFakturaci(job),
   }));
   const history = D.rok();
-  const maxHistory = Math.max(0, ...history.map((month) => Number(month.castka) || 0));
+  // Meritko sloupcu pocita Bars sam z historyValues. Duplicitni maximum
+  // v modelu nikdo necte, takze ho odstranime, aby se jednou nestalo
+  // druhym, rozdilnym zdrojem pravdy o vysce grafu (audit 220 V5-18).
   return {
     balance: Number(db.nastaveni?.zustatek) || 0,
     balanceEntered: !!Number(db.nastaveni?.zustatek),
@@ -98,7 +101,6 @@ function readModel() {
     expenses,
     clients,
     history,
-    maxHistory,
   };
 }
 
@@ -146,6 +148,20 @@ function Bars({ values, muted = [] }) {
         );
       })}
     </svg>
+  );
+}
+
+/* Tichy outline symbol v prazdne tabulce (apple-liquid-glass.md:162-164).
+   Table bere emptyText jako uzel, takze doslovny text zustava netknuty a
+   ikona jen doplnuje vetu. Pouzivame --apa-text-tertiary z tokenu, ne novou
+   barvu, a zadny data-ui="empty-state", aby prazdno.cjs v kase nevidelo
+   nerozhodnuty stav, ktery by musel integrator dodatecne zarazovat. */
+function EmptyHint({ icon, children }) {
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--apa-s1)" }}>
+      <AppIcon name={icon} size="xs" barva="var(--apa-text-tertiary)" />
+      <span>{children}</span>
+    </span>
   );
 }
 
@@ -234,6 +250,9 @@ export function CashWorkspace() {
   const topMonth = model.history.reduce((best, month) =>
     (Number(month.castka) || 0) > (Number(best?.castka) || 0) ? month : best, null);
 
+  // Viditelný text akcí zustava (je zakotven v projdi/ux-states), ale ctecka
+  // obrazovky potrebuje rozlisit kazdy radek. Doplnime jen aria-label z
+  // cisla faktury ci nazvu zakazky; geometrii a pocet tlacitek to nemeni.
   const invoiceColumns = [
     { key: "invoice", label: "Invoice", rowHeader: true },
     { key: "client", label: "Client" },
@@ -243,7 +262,8 @@ export function CashWorkspace() {
     {
       key: "action", label: "", numeric: true,
       render: (row) => row.paid || !row.issued ? "" : (
-        <Button size="small" data-cash-mark-paid={row.id} onClick={() => markPaid(row.id)}>Mark paid</Button>
+        <Button size="small" data-cash-mark-paid={row.id}
+          aria-label={`Mark ${row.invoice} paid`} onClick={() => markPaid(row.id)}>Mark paid</Button>
       ),
     },
   ];
@@ -261,6 +281,7 @@ export function CashWorkspace() {
       key: "action", label: "", numeric: true,
       render: (row) => (
         <Button size="small" data-cash-invoice-job={row.id}
+          aria-label={`Issue invoice for ${row.name}`}
           onClick={() => { setError(""); setJobInvoiceId(row.id); }}>Issue invoice</Button>
       ),
     },
@@ -376,7 +397,8 @@ export function CashWorkspace() {
             </Typography>
           </div>
           <Table caption="Issued invoices with amounts in Kč" columns={invoiceColumns}
-            rows={model.payments} rowKey="id" emptyText="No invoices recorded." />
+            rows={model.payments} rowKey="id"
+            emptyText={<EmptyHint icon="wallet">No invoices recorded.</EmptyHint>} />
         </Box>
         <Box className="money-column money-section" data-p="naklady">
           <div className="money-section-head">
@@ -384,7 +406,8 @@ export function CashWorkspace() {
             <Button size="small" data-cash-add-expense-short onClick={openExpense}>Add cost</Button>
           </div>
           <Table caption="Recorded expenses with amounts in Kč" columns={expenseColumns}
-            rows={model.expenses} rowKey="id" emptyText="No costs recorded." />
+            rows={model.expenses} rowKey="id"
+            emptyText={<EmptyHint icon="list">No costs recorded.</EmptyHint>} />
         </Box>
       </Box>
 
@@ -394,14 +417,19 @@ export function CashWorkspace() {
           <Button size="small" variant="text" onClick={() => navigate("zakazky")}>All jobs</Button>
         </div>
         <Table caption="Delivered job value not yet invoiced, in Kč" columns={readyColumns}
-          rows={model.readyToInvoice} rowKey="id" emptyText="Nothing is ready to invoice." />
+          rows={model.readyToInvoice} rowKey="id"
+          emptyText={<EmptyHint icon="briefcase">Nothing is ready to invoice.</EmptyHint>} />
       </Box>
 
+      {/* Ukládani pouziva sdileny loading stav misto disabled: tlacitko drzi
+          fokus, ma aria-busy a spinner. V klidu (saving=false) je DOM stejny
+          jako drive, takze se zadny zmereny snimek ci rohatka nehne. */}
       <UiSheet open={invoiceOpen} onClose={closeInvoice} title="Issue a manual invoice"
         actions={
           <>
             <Button variant="secondary" onClick={closeInvoice} disabled={saving}>Cancel</Button>
-            <Button onClick={submitInvoice} disabled={saving || !model.clients.length}
+            <Button onClick={submitInvoice} loading={saving}
+              disabled={!model.clients.length}
               data-cash-save-invoice>Issue invoice</Button>
           </>
         }>
@@ -427,7 +455,8 @@ export function CashWorkspace() {
         actions={
           <>
             <Button variant="secondary" onClick={closeJobInvoice} disabled={saving}>Cancel</Button>
-            <Button onClick={submitJobInvoice} disabled={saving || !selectedJob}>Issue invoice</Button>
+            <Button onClick={submitJobInvoice} loading={saving}
+              disabled={!selectedJob}>Issue invoice</Button>
           </>
         }>
         {selectedJob ? (
@@ -448,7 +477,7 @@ export function CashWorkspace() {
         actions={
           <>
             <Button variant="secondary" onClick={() => setExpenseOpen(false)} disabled={saving}>Cancel</Button>
-            <Button onClick={submitExpense} disabled={saving} data-cash-save-expense>Save cost</Button>
+            <Button onClick={submitExpense} loading={saving} data-cash-save-expense>Save cost</Button>
           </>
         }>
         <div className="money-form">
@@ -465,11 +494,12 @@ export function CashWorkspace() {
             onChange={(event) => setExpense({ ...expense, category: event.target.value })}>
             {categories.map((category) => <option key={category} value={category}>{category}</option>)}
           </TextField>
-          <label className="money-row">
-            <span>Repeats monthly</span>
-            <input type="checkbox" checked={expense.recurring}
-              onChange={(event) => setExpense({ ...expense, recurring: event.target.checked })} />
-          </label>
+          {/* Holý checkbox mel cíl zhruba 13 bodu a jmeno jen z obalujiciho
+              labelu. Sdilena Switch da 44 bodu celému radku, roli switch a
+              jmeno z popisku; do zaznamu se porad zapisuje mesicne jako
+              booleán, takze se data ani vypocet nepritezuji. */}
+          <Switch label="Repeats monthly" checked={expense.recurring}
+            onChange={(_event, checked) => setExpense({ ...expense, recurring: checked })} />
           {error && <UiAlert severity="error" className="money-error">{error}</UiAlert>}
         </div>
       </UiSheet>
