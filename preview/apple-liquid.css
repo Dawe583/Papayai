@@ -103,3 +103,52 @@ body:is(.skin-den,.skin-noc).app {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+
+/* PŘÍSTUPNOST: OBĚ VĚTVE MUSÍ BÝT PŘÍTOMNY. HIG říká, že vzhled
+   materiálu závisí na systémovém nastavení: "turn on accessibility
+   settings that reduce transparency or increase contrast in the
+   interface" (https://developer.apple.com/design/human-interface-guidelines/materials).
+   Tahle kůže si definuje vlastní --lg-* i --mat-* tokeny a v sestavení
+   chodí až za větvemi v preview/liquid-vrstva.css:315 a :409, takže bez
+   vlastních větví by zůstala průhledná i při zapnutém Reduce
+   Transparency. Protože se ptáme na oba skiny najednou, začíná selektor
+   body:is(.skin-den,.skin-noc); žádná třída se nezdvojuje.
+   Přepisuji rovnou koncové tokeny, které čtou komponenty (--lg-regular a
+   --mat-*), nejen prostřední --ui-*. Tak je větev účinná bez ohledu na
+   to, v jakém rozsahu se řeší var() z :root. */
+@media (prefers-reduced-transparency: reduce) {
+  body:is(.skin-den,.skin-noc) {
+    --lg-regular: var(--ui-panel);
+    --lg-regular-label: var(--ui-line);
+    /* Bez průhlednosti není co rozmazávat; blur a saturace se jen vypnou. */
+    --lg-blur-lg: 0px;
+    --lg-saturate-standard: 100%;
+    --mat-ultrathin: var(--ui-panel);
+    --mat-thin: var(--ui-panel);
+    --mat-regular: var(--ui-panel);
+    --mat-thick: var(--ui-panel);
+  }
+}
+
+/* ZVÝŠENÝ KONTRAST JDE ZVLÁŠŤ, STEJNĚ JAKO V preview/neu.css:587 A
+   preview/liquid-vrstva.css:409. Není to opakování předchozí větve:
+   bez průhlednosti nejsou vrstvy k rozeznání a rozhoduje ostranění
+   hrany. Hrana bere --ui-ink-quiet, tedy netextový kontrast nad 3:1
+   v obou kůžích (vypočteno z #6e6e73 na #ffffff a z #a1a1a6 na
+   #242426). Žádná nová barva, žádný nový token. Když jsou zapnuty obě
+   přednosti, tato větev je později a přepisuje hrany, takže výsledek
+   zůstává plná plocha se silnějším obrysem. */
+@media (prefers-contrast: more) {
+  body:is(.skin-den,.skin-noc) {
+    --ui-line: var(--ui-ink-quiet);
+    --lg-regular: var(--ui-panel);
+    --lg-regular-label: var(--ui-ink-quiet);
+    --lg-blur-lg: 0px;
+    --lg-saturate-standard: 100%;
+    --mat-ultrathin: var(--ui-panel);
+    --mat-thin: var(--ui-panel);
+    --mat-regular: var(--ui-panel);
+    --mat-thick: var(--ui-panel);
+    --mat-separator: var(--ui-ink-quiet);
+  }
+}
