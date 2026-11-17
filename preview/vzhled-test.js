@@ -65,31 +65,40 @@ async function slozNadPodkladem(page, vrstva, podklad) {
    (žádný viditelný text pod jedenácti body), ne o konkrétní hodnotě, aby
    posun žebříku o dva body nerozbil nic, co by kdy šlo vidět. */
 async function zadniVelikostPisma(p, kde) {
-  const drobne = await p.evaluate(() => {
+  const mereni = await p.evaluate(() => {
     const out = [];
+    let scanovano = 0;
     const videt = el => {
       const s = getComputedStyle(el);
       if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) return false;
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0;
     };
-    // Měří se aktivní obrazovka, plachta i hláška rámu. Laťka 11 bodů
-    // platí pro každý viditelný text, ne jen pro DOM původního pohledu.
+    // D73 měří aktivní React shell i jeho plochy a hlášky. Laťka 11 bodů
+    // platí pro každý viditelný text, ne jen pro jeden strom. Prázdný výběr
+    // nesmí projet tiše: bez viditelného textu by tvrzení neříkalo nic.
     for (const el of document.querySelectorAll(
-      '.view.on, .view.on *, #plocha, #plocha *, .hlaska'
+      '[data-ui="vision-app-shell"][data-route],' +
+      ' [data-ui="vision-app-shell"][data-route] *,' +
+      ' [data-ui^="ui-dialog"] [role="dialog"],' +
+      ' [data-ui^="ui-dialog"] [role="dialog"] *,' +
+      ' [data-ui="empty-state"], [data-p="toast"], #plocha, #plocha *'
     )) {
       if (!videt(el)) continue;
       let text = '';
       for (const uzel of el.childNodes) if (uzel.nodeType === 3) text += uzel.nodeValue;
       if (!text.trim()) continue;
+      scanovano++;
       const size = parseFloat(getComputedStyle(el).fontSize);
       if (size < 11) out.push({ text: text.trim().slice(0, 30), size });
     }
-    return out;
+    return { out, scanovano };
   });
-  assert.equal(drobne.length, 0,
-    kde + ': viditelný text pod 11 body, laťka Apple pro iOS. Naměřeno: ' + JSON.stringify(drobne));
-  return drobne;
+  assert.ok(mereni.scanovano > 0,
+    kde + ': výběr viditelného textu je prázdný, 11 bodů by se nemělo čím měřit');
+  assert.equal(mereni.out.length, 0,
+    kde + ': viditelný text pod 11 body, laťka Apple pro iOS. Naměřeno: ' + JSON.stringify(mereni.out));
+  return mereni.out;
 }
 
 /* KONTRAST TEXTU, KTERÝ LEŽÍ NA SKLE, NAD SKUTECNÝM OBSAHEM.
@@ -315,7 +324,7 @@ async function zmerTextNaSkle(p, kde) {
   // je hodnota z CSS, ne potlačení), a pak se stejně čeká na dva
   // shodné odečty, protože tenhle krok měří až po setkání.
   await p.evaluate(() => new Promise(res => {
-    const nosic = [...document.querySelectorAll('.view.on *')].find(el => {
+    const nosic = [...document.querySelectorAll('[data-ui="app-topbar"], [data-ui="app-tabbar"], [data-ui="app-nav-link"], [data-ui="app-content"] *')].find(el => {
       const s = getComputedStyle(el);
       if (!((s.backdropFilter && s.backdropFilter !== 'none') ||
             (s.webkitBackdropFilter && s.webkitBackdropFilter !== 'none'))) return false;
@@ -345,7 +354,7 @@ async function zmerTextNaSkle(p, kde) {
       }
       return false;
     };
-    for (const el of document.querySelectorAll('.view.on *')) {
+    for (const el of document.querySelectorAll('[data-ui="app-topbar"], [data-ui="app-tabbar"], [data-ui="app-nav-link"], [data-ui="app-content"] *')) {
       const s = getComputedStyle(el);
       if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) continue;
       let text = '';
@@ -557,14 +566,13 @@ function jePolopruhledne(c, klic) {
       await zadniVelikostPisma(page, 'Úvod, ' + colorScheme);
       if (colorScheme === 'dark') {
         await page.evaluate(() => Etalon.app.jdi('nastaveni'));
-        // Harmonika se teď jmenuje Appearance, ne Device: Liquid Glass je
-        // vzhled plochy a 4. října 2026 se blok Settings rozdělil na
-        // Appearance a Device (docs/apple-plans/09-patterns.md, řádek 718).
-        // Brána hledala harmoniku podle popisku a po rozdělení otevřela tu
-        // prázdnou, takže přepínač pod ní nebyl vidět. Otevíráme tu, kterou
-        // opravdu chce, a aserce i latičky zůstávají stejné.
-        await page.locator('.q-harmonika-hlava').filter({ hasText: 'Appearance' }).click();
-        const darkNavbar = await page.locator('.view.on .dock .console-toolbar').evaluate(el => {
+        await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+          ?.getAttribute('data-route') === 'nastaveni' &&
+          document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
+        /* D73: horní lišta a mobilní dock jsou dva samostatné skleněné
+           povrchy React shellu. Měří se oba, žádný se nevynechává a žádná
+           očekávaná hodnota pinu se nemění. */
+        const darkNavbar = await page.locator('[data-ui="app-topbar"]').evaluate(el => {
           const style = getComputedStyle(el);
           return {
             background: style.backgroundColor,
@@ -575,10 +583,6 @@ function jePolopruhledne(c, klic) {
             blur: style.backdropFilter
           };
         });
-        /* Puvodni hodnoty byly pinem Reactoveho Vision Navbaru, ktery D67
-           ze sestaveni odstranil. Nize jsou namerene hodnoty legacy docku
-           na stejnem prvku a v temze tmavem vzhledu. Neni to uvolneni latky,
-           ale nove mereni vizualniho pinu. */
         assert.deepEqual(darkNavbar, {
           background: 'rgb(3, 12, 29)',
           image: 'linear-gradient(123.64deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%)',
@@ -586,20 +590,24 @@ function jePolopruhledne(c, klic) {
           height: '75px',
           radius: '20px',
           blur: 'blur(42px)'
-        }, 'dark dock uses the pinned functional surface');
+        }, 'dark topbar uses the pinned functional surface');
         const media = await context.newCDPSession(page);
         for (const preference of [
           { name: 'prefers-reduced-transparency', value: 'reduce' },
           { name: 'prefers-contrast', value: 'more' }
         ]) {
           await media.send('Emulation.setEmulatedMedia', { features: [preference] });
-          await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
+          await page.waitForFunction(() => !document.querySelector('[data-ui="vision-app-shell"]')?.getAnimations({ subtree: true })
             .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
           const accessibleGlass = await page.evaluate(() => {
-            const surface = document.querySelector('.view.on .dock .console-toolbar');
+            const surface = document.querySelector('[data-ui="app-topbar"]');
             const style = getComputedStyle(surface);
-            const settings = getComputedStyle(document.querySelector('.view.on #nast-vzhled'));
-            const backup = getComputedStyle(document.querySelector('.view.on #nast-data'));
+            /* D71 pin zůstává na čtyřech kartách nastavení a na žádný jiný
+               prvek se nepřenáší. V React shellu jsou to karty workspace
+               nastavení; pořadí je Account, Money and burn, Language. */
+            const karty = document.querySelectorAll('[data-view="nastaveni"][data-p="nastaveni"] .s4-card');
+            const settings = getComputedStyle(karty[0]);
+            const backup = getComputedStyle(karty[1]);
             return {
               reduced: matchMedia('(prefers-reduced-transparency: reduce)').matches,
               more: matchMedia('(prefers-contrast: more)').matches,
@@ -644,21 +652,23 @@ function jePolopruhledne(c, klic) {
           }
         }
         await media.send('Emulation.setEmulatedMedia', { features: [] });
-        await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
+        await page.waitForFunction(() => !document.querySelector('[data-ui="vision-app-shell"]')?.getAnimations({ subtree: true })
           .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
         await media.detach();
-        assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('.view.on .dock .console-toolbar')).backdropFilter), 'none');
+        assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('[data-ui="app-topbar"]')).backdropFilter), 'none');
       }
       await page.evaluate(() => {
-        if (document.querySelector('.view.on')?.dataset.view !== 'nastaveni') {
+        if (document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') !== 'nastaveni') {
           Etalon.app.jdi('nastaveni');
         }
       });
-      await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'nastaveni');
-      const appearanceCard = page.locator('.view.on .s-nastaveni #nast-vzhled');
-      if (!await appearanceCard.evaluate(el => el.classList.contains('ven'))) {
-        await page.locator('#nast-vzhled > .q-harmonika-hlava').click();
-      }
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+        ?.getAttribute('data-route') === 'nastaveni' &&
+        document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
+      /* D71 pin zůstává na čtyřech kartách nastavení. React karty jsou
+         vždy viditelné, harmoniku už není třeba otevírat. */
+      const kartyNastaveni = page.locator('[data-view="nastaveni"][data-p="nastaveni"] .s4-card');
+      const appearanceCard = kartyNastaveni.nth(0);
       const appearanceSurface = await appearanceCard.evaluate(el => {
         const style = getComputedStyle(el);
         return {
@@ -673,10 +683,7 @@ function jePolopruhledne(c, klic) {
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(appearanceSurface.color, 'rgb(255, 255, 255)');
       assert.equal(appearanceSurface.radius, '20px');
-      const dataCard = page.locator('.view.on .s-nastaveni #nast-data');
-      if (!await dataCard.evaluate(el => el.classList.contains('ven'))) {
-        await page.locator('#nast-data > .q-harmonika-hlava').click();
-      }
+      const dataCard = kartyNastaveni.nth(1);
       const dataSurface = await dataCard.evaluate(el => {
         const style = getComputedStyle(el);
         return {
@@ -695,10 +702,7 @@ function jePolopruhledne(c, klic) {
       assert.equal(dataSurface.radius, '20px');
       assert.match(dataSurface.empty, /Nothing to back up yet/);
       assert.match(dataSurface.backupStatus, /The database holds your work/);
-      const deviceCard = page.locator('.view.on .s-nastaveni #nast-pristroj');
-      if (!await deviceCard.evaluate(el => el.classList.contains('ven'))) {
-        await page.locator('#nast-pristroj > .q-harmonika-hlava').click();
-      }
+      const deviceCard = kartyNastaveni.nth(2);
       const deviceSurface = await deviceCard.evaluate(el => {
         const style = getComputedStyle(el);
         return {
@@ -717,10 +721,7 @@ function jePolopruhledne(c, klic) {
       assert.equal(deviceSurface.radius, '20px');
       assert.equal(deviceSurface.accountMenu, true);
       assert.match(deviceSurface.identity, /the account has no address|@/i);
-      const connectionCard = page.locator('.view.on .s-nastaveni #nast-pripojeni');
-      if (!await connectionCard.evaluate(el => el.classList.contains('ven'))) {
-        await page.locator('#nast-pripojeni > .q-harmonika-hlava').click();
-      }
+      const connectionCard = kartyNastaveni.nth(3);
       const connectionSurface = await connectionCard.evaluate(el => {
         const style = getComputedStyle(el);
         return {
@@ -749,7 +750,7 @@ function jePolopruhledne(c, klic) {
         }, [key, flat]);
         await page.reload();
         await page.waitForFunction(() => window.Etalon?.app);
-        await page.waitForSelector('#start', { state: 'detached' });
+        await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"][data-route]'));
         /* Stejna vec po ulozene volbe: kuzi, ktera je v ulozisti, musi byt
            jedina na tele. Zadna jina nesmi viset vedle ni. */
         const kuzi = await page.evaluate(() => ({
@@ -763,11 +764,13 @@ function jePolopruhledne(c, klic) {
         assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
         await page.setViewportSize({ width: 3008, height: 1485 });
         await page.evaluate(() => Etalon.app.jdi('vyhled'));
-        await page.waitForSelector('.view.on .console-layout');
+        await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+          ?.getAttribute('data-route') === 'vyhled' &&
+          document.querySelector('[data-ui="app-content"] [data-view="vyhled"]'));
         const wide = await page.evaluate(() => {
-          const stage = document.querySelector('.view.on .stage');
-          const layout = stage.querySelector('.console-layout');
-          const main = layout.querySelector('.console-main');
+          const stage = document.querySelector('[data-ui="app-content"]');
+          const layout = stage.querySelector('[data-view]');
+          const main = layout.querySelector('.money-note') || layout.lastElementChild;
           const stageBox = stage.getBoundingClientRect();
           const layoutBox = layout.getBoundingClientRect();
           const style = getComputedStyle(stage);
@@ -797,13 +800,16 @@ function jePolopruhledne(c, klic) {
         }));
         assert.equal(theme.meta, theme.page);
         await page.evaluate(() => Etalon.app.jdi('nastaveni'));
-        // Viz výše: Liquid Glass žil v harmonice Appearance.
-        await page.locator('.q-harmonika-hlava').filter({ hasText: 'Appearance' }).click();
+        await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+          ?.getAttribute('data-route') === 'nastaveni' &&
+          document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
         await page.evaluate(() => {
           Etalon.data.nastav('liquid', false);
           Etalon.app.nastavRezimy();
         });
-        const glassSwitch = page.locator('[data-akce="packa"][data-klic="liquid"]');
+        const glassSwitch = page.locator('[data-ui="app-content"] [data-akce="packa"][data-klic="liquid"]');
+        assert.equal(await glassSwitch.isVisible(), true,
+          'Liquid Glass switch must be a visible control in the React settings surface');
         assert.equal(await glassSwitch.getAttribute('aria-label'), 'Liquid Glass');
         /* Apple, toggles: "Use the switch toggle style only in a list row."
            Tato veta je meritelna, proto se meri: prepinac neni prepinac
@@ -813,7 +819,7 @@ function jePolopruhledne(c, klic) {
            role="switch" bez radku je stylisticky beze zbytku, tedy
            presne ta veta, ktera by neplatila. */
         const prepinacVRadku = await page.evaluate(() => {
-          const b = document.querySelector('.view.on [data-akce="packa"][data-klic="liquid"]');
+          const b = document.querySelector('[data-ui="app-content"] [data-akce="packa"][data-klic="liquid"]');
           const radek = b && b.closest('.row, .q-polozka, [role="listitem"]');
           if (!b || !radek) return { radek: false };
           const popis = radek.querySelector('.k');
@@ -833,7 +839,7 @@ function jePolopruhledne(c, klic) {
           'switch sits at the trailing end of a list row that carries its label: '
           + JSON.stringify(prepinacVRadku));
         const dockBefore = await page.evaluate(() => {
-          const surface = document.querySelector('.view.on .dock .console-toolbar');
+          const surface = document.querySelector('[data-ui="app-topbar"]');
           const style = getComputedStyle(surface);
           return { image: style.backgroundImage, color: style.backgroundColor, shadow: style.boxShadow };
         });
@@ -841,7 +847,7 @@ function jePolopruhledne(c, klic) {
         await page.waitForFunction(() => document.body.classList.contains('liquid'));
         assert.equal(await glassSwitch.getAttribute('aria-checked'), 'true');
         const glass = await page.evaluate(() => {
-          const surface = document.querySelector('.view.on .dock .console-toolbar');
+          const surface = document.querySelector('[data-ui="app-topbar"]');
           const css = getComputedStyle(document.body);
           const material = document.createElement('div');
           material.style.backgroundColor = css.getPropertyValue('--lg-regular');
@@ -864,62 +870,58 @@ function jePolopruhledne(c, klic) {
         await glassSwitch.click();
         await page.waitForFunction(() => !document.body.classList.contains('liquid'));
         assert.equal(await glassSwitch.getAttribute('aria-checked'), 'false');
-        assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.view.on .dock .console-toolbar')).backdropFilter), 'none');
+        assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('[data-ui="app-topbar"]')).backdropFilter), 'none');
         await page.waitForFunction(before => {
-          const style = getComputedStyle(document.querySelector('.view.on .dock .console-toolbar'));
+          const style = getComputedStyle(document.querySelector('[data-ui="app-topbar"]'));
           return style.backgroundImage === before.image && style.backgroundColor === before.color && style.boxShadow === before.shadow;
         }, dockBefore);
         await page.setViewportSize({ width: 402, height: 874 });
       }
-      /* D67: sestavení už neobsahuje React/Vision balík. Všechny níže
-         uvedené kontroly běží nad legacy rendererem v preview/. Navigace
-         jde přes Etalon.app.jdi(), aktivní pohled je .view.on, sklo je
-         legacy dock pod body.liquid. Žádná laťka se nesnižuje: mění se
-         jen cesta k stavu a DOM, který se měří. */
+      /* D73: všechny níže uvedené kontroly běží nad React shellu. Navigace
+         jde přes Etalon.app.jdi(), aktivní cesta je data-route na shellu a
+         sklo nesou app-topbar a app-tabbar pod body.liquid. Žádná laťka
+         se nesnižuje: mění se jen cesta k stavu a DOM, který se měří. */
       await page.setViewportSize({ width: 1400, height: 900 });
       await page.evaluate(() => {
         Etalon.data.nastav('liquid', true);
         Etalon.app.nastavRezimy();
         Etalon.app.jdi('prehled');
       });
-      await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'prehled');
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'prehled');
       const chybyPred = errors.length;
       await page.waitForTimeout(80);
       assert.deepEqual(errors.slice(chybyPred), [],
         'Today se otevře bez chyb legacy rendereru: ' + JSON.stringify(errors.slice(chybyPred)));
 
-      /* STAV LIŠTY MÍSTO VISION SHELL. Legacy dock nese .console-toolbar,
-         .slots a aktivní položku s aria-current="page". Původní brána
-         četla .papayai-vision-app a .MuiDrawer-paper, což v sestavení
-         neexistuje. Tvrzení zůstává: navigace je viditelná, obsahuje
-         nejméně dvacet cest, označuje aktivní cestu a nepřetéká. */
-      await page.waitForSelector('.view.on .dock .console-toolbar');
+      /* D73: horní lišta nese sklo, postranní navigace má nejméně dvacet
+         cest, aktivní cesta je označena aria-current a mobilní dock má
+         značku. Žádná laťka se nesnižuje, mění se jen DOM, který se měří. */
+      await page.waitForSelector('[data-ui="app-topbar"]');
       const dockState = await page.evaluate(() => {
-        const toolbar = document.querySelector('.view.on .dock .console-toolbar');
-        const slots = [...document.querySelectorAll('.view.on .dock .slots .slot')];
+        const toolbar = document.querySelector('[data-ui="app-topbar"]');
+        const slots = [...document.querySelectorAll('[data-ui="app-nav-link"]')];
         const aktivni = slots.find(s => s.getAttribute('aria-current') === 'page');
-        const _blank = toolbar.querySelector('.vision-breadcrumb [aria-current="page"]');
         return {
           toolbarBlur: getComputedStyle(toolbar).backdropFilter,
           slotCount: slots.length,
-          activeGo: aktivni ? aktivni.dataset.go : null,
-          breadcrumb: _blank ? _blank.textContent.trim() : null,
-          legacyDisplay: getComputedStyle(document.querySelector('.view.on')).display,
-          shell: !!document.querySelector('.papayai-vision-active, .papayai-vision-app'),
+          activeGo: aktivni ? aktivni.getAttribute('data-route') : null,
+          breadcrumb: aktivni ? aktivni.textContent.trim() : null,
+          contentDisplay: getComputedStyle(document.querySelector('[data-ui="app-content"]')).display,
+          shell: !!document.querySelector('[data-ui="vision-app-shell"][data-route]'),
           overflow: document.documentElement.scrollWidth - innerWidth
         };
       });
-      assert.notEqual(dockState.toolbarBlur, 'none', 'legacy dock uses glass: ' + JSON.stringify(dockState));
-      assert.ok(dockState.slotCount >= 20, 'dock keeps the full module navigation: ' + JSON.stringify(dockState));
-      assert.equal(dockState.activeGo, 'prehled', 'dock marks the active route: ' + JSON.stringify(dockState));
-      assert.equal(dockState.breadcrumb, 'Overview', 'breadcrumb names the active view: ' + JSON.stringify(dockState));
-      assert.notEqual(dockState.legacyDisplay, 'none', 'legacy view is the rendered surface');
-      assert.equal(dockState.shell, false, 'no Vision shell is mounted');
-      assert.ok(dockState.overflow <= 2, 'legacy shell has no horizontal overflow: ' + JSON.stringify(dockState));
+      assert.notEqual(dockState.toolbarBlur, 'none', 'React topbar uses glass: ' + JSON.stringify(dockState));
+      assert.ok(dockState.slotCount >= 20, 'navigation keeps the full module routes: ' + JSON.stringify(dockState));
+      assert.equal(dockState.activeGo, 'prehled', 'navigation marks the active route: ' + JSON.stringify(dockState));
+      assert.equal(dockState.breadcrumb, 'Today', 'active link names the active view: ' + JSON.stringify(dockState));
+      assert.notEqual(dockState.contentDisplay, 'none', 'React content is the rendered surface');
+      assert.equal(dockState.shell, true, 'single React renderer shell is mounted');
+      assert.ok(dockState.overflow <= 2, 'React shell has no horizontal overflow: ' + JSON.stringify(dockState));
       await page.setViewportSize({ width: 402, height: 874 });
-      await page.waitForFunction(() => document.querySelector('.view.on .dock .bok-znak'));
-      const znacka = await page.locator('.view.on .dock .bok-znak').innerText();
-      assert.match(znacka, /Papayai/, 'mobile dock keeps the visible brand: ' + znacka);
+      await page.waitForFunction(() => document.querySelector('[data-ui="app-brand"]'));
+      const znacka = await page.locator('[data-ui="app-brand"]').innerText();
+      assert.match(znacka, /Papayai/, 'mobile shell keeps the visible brand: ' + znacka);
       await page.setViewportSize({ width: 1400, height: 900 });
 
       /* TODAY WORKFLOW NAD LEGACY MODELEM. D67 vzal DOM pracovního
@@ -999,7 +1001,7 @@ function jePolopruhledne(c, klic) {
       assert.ok(!completed.overdue.includes(todayFixture.overdue),
         'completed promise leaves the Today overdue list: ' + JSON.stringify(completed));
       await page.evaluate(() => Etalon.app.jdi('hromadka'));
-      await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'hromadka');
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'hromadka');
       assert.equal(await page.evaluate(() => Etalon.app.aktualni), 'hromadka', 'Today opens the Inbox');
 
       /* DATA A MODELŮ LEGACY WORKSPACE. Každá cesta se otevře přes jdi,
@@ -1029,18 +1031,18 @@ function jePolopruhledne(c, klic) {
         'knihovna', 'hledani', 'ridic', 'zakazky', 'ukony', 'dokumenty', 'nastaveni', 'soukromi'];
       for (const cesta of cesty) {
         await page.evaluate(kam => Etalon.app.jdi(kam), cesta);
-        await page.waitForFunction(kam => document.querySelector('.view.on')?.dataset.view === kam, cesta);
+        await page.waitForFunction(kam => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === kam, cesta);
         const stav = await page.evaluate(() => {
-          const v = document.querySelector('.view.on');
-          const stage = v.querySelector('.stage');
-          const toolbar = v.querySelector('.dock .console-toolbar');
+          const v = document.querySelector('[data-ui="app-content"] [data-view]');
+          const toolbar = document.querySelector('[data-ui="app-topbar"]');
+          const aktivni = document.querySelector('[data-ui="app-nav-link"][aria-current="page"]');
           return {
             id: v.dataset.view,
             elements: v.querySelectorAll('*').length,
-            stageText: (stage?.innerText || '').replace(/\s+/g, ' ').trim().length,
+            stageText: (v.innerText || '').replace(/\s+/g, ' ').trim().length,
             toolbar: !!toolbar,
             toolbarBlur: toolbar ? getComputedStyle(toolbar).backdropFilter : null,
-            breadcrumb: v.querySelector('.dock .console-toolbar [aria-current="page"]')?.textContent.trim() || null,
+            breadcrumb: aktivni ? aktivni.textContent.trim() : null,
             broken: v.classList.contains('rozbite'),
             overflow: document.documentElement.scrollWidth - innerWidth
           };
@@ -1066,16 +1068,16 @@ function jePolopruhledne(c, klic) {
       /* RUNWAY A CASH: legacy desky čtou D.vyhled(). Ověřuje se shoda
          mezi modelem a vykresleným číslem, ne přítomnost React prvků. */
       await page.evaluate(() => Etalon.app.jdi('vyhled'));
-      await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'vyhled');
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'vyhled');
       const runwayDom = await page.evaluate(() => {
-        const v = document.querySelector('.view.on[data-view="vyhled"]');
+        const v = document.querySelector('[data-ui="app-content"] [data-view="vyhled"]');
         const odo = v.querySelector('[data-p="tydnu"]');
         /* Pohyb.odometr drží cílovou hodnotu v dataset.odo a teprve
            protočí kolečka. Čte se cíl, ne právě běžící snímek. */
         return {
           cil: odo?.dataset.odo || null,
           klicku: odo ? odo.querySelectorAll('.col').length : 0,
-          text: (v.querySelector('.stage')?.innerText || '').replace(/\s+/g, ' ').trim()
+          text: (v.innerText || '').replace(/\s+/g, ' ').trim()
         };
       });
       assert.match(runwayDom.text, /Runway/, 'Runway desk has its heading');
@@ -1087,7 +1089,7 @@ function jePolopruhledne(c, klic) {
          a počty jako dřívější pracovní prostor. Čtení modelu nesmí psát
          do databáze, což je původní tvrzení beze změny. */
       await page.evaluate(() => Etalon.app.jdi('ukony'));
-      await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'ukony');
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'ukony');
       const actions = await page.evaluate(() => {
         const D = Etalon.data;
         const before = JSON.stringify(D.db);
@@ -1115,12 +1117,12 @@ function jePolopruhledne(c, klic) {
       /* DRIVER KPI. Legacy rámec drží stejný výpočet; ověřuje se, že se
          hodnoty z modelu objevují v náhledu, ne že existuje React karta. */
       await page.evaluate(() => Etalon.app.jdi('ridic'));
-      await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'ridic');
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'ridic');
       const driver = await page.evaluate(() => {
         const D = Etalon.data;
         const k = Etalon.ridic.kpi();
         const v = D.vyhled();
-        const stageText = (document.querySelector('.view.on .stage')?.innerText || '').replace(/\s+/g, ' ').trim();
+        const stageText = (document.querySelector('[data-ui="app-content"]')?.innerText || '').replace(/\s+/g, ' ').trim();
         return {
           raw: {
             runway: v.runwayDnu, cash: k.cashMesic || 0, overdue: k.overdue || 0,
@@ -1155,13 +1157,13 @@ function jePolopruhledne(c, klic) {
          na tutéž změnu v datech. Tady se determinant drží: fill + Tab
          musí zapsat do D.db přes existující kontrakt. */
       await page.evaluate(id => Etalon.app.jdi('zakazka', id), fixture.jobId);
-      await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'zakazka');
-      const nazevPole = page.locator('.view.on[data-view="zakazka"] [data-pole="nazev"]');
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'zakazka');
+      const nazevPole = page.locator('[data-ui="app-content"] [data-view="zakazka"] [data-pole="nazev"]');
       await nazevPole.fill('job');
       await nazevPole.press('Tab');
       await page.waitForFunction(id => Etalon.data.zakazka(id).nazev === 'job', fixture.jobId);
       assert.equal(await page.evaluate(id => Etalon.data.zakazka(id).nazev, fixture.jobId), 'job');
-      const cenaPole = page.locator('.view.on[data-view="zakazka"] [data-pole="cena"]');
+      const cenaPole = page.locator('[data-ui="app-content"] [data-view="zakazka"] [data-pole="cena"]');
       await cenaPole.fill('20000');
       await cenaPole.press('Tab');
       await page.waitForFunction(id => Etalon.data.zakazka(id).cena === 20000, fixture.jobId);
@@ -1171,8 +1173,8 @@ function jePolopruhledne(c, klic) {
          formulář má [data-pole] a [data-akce="zaloz"]. */
       const predNovou = await page.evaluate(() => Etalon.data.db.zakazky.length);
       await page.evaluate(() => Etalon.app.jdi('nova'));
-      await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'nova');
-      await page.locator('.view.on[data-view="nova"] [data-akce="zaloz"]').click();
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'nova');
+      await page.locator('[data-ui="app-content"] [data-view="nova"] [data-akce="zaloz"]').click();
       await page.waitForTimeout(80);
       assert.equal(await page.evaluate(() => Etalon.data.db.zakazky.length), predNovou,
         'an empty new-job form does not create a job');
@@ -1183,86 +1185,80 @@ function jePolopruhledne(c, klic) {
          laťky zůstávají: dialog, inert pozadí, Tab/Shift+Tab uvnitr,
          Escape zavře, validace nezapisuje a fokus se vrátí. */
       await page.evaluate(() => Etalon.app.jdi('dokumenty'));
-      await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'dokumenty');
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'dokumenty');
       const objednavkyPred = await page.evaluate(() => Etalon.data.db.objednavky.length);
       /* Prázdný i neprázdný stav mají vlastní tlačítko New order; obě
          vedou na tutéž plochu. Bereme stabilní tlačítko v sekci Orders:
          prázdné stavové se po vytvoření objednávky překreslí a fokus by
          se do něj nemohl vrátit. */
-      const novaObj = page.locator('.view.on[data-view="dokumenty"] [data-akce="novaObj"]').last();
+      const novaObj = page.locator('[data-ui="app-content"] [data-order-new]');
       await novaObj.click();
-      await page.waitForFunction(() => document.querySelector('#plocha')?.classList.contains('on'));
-      await page.waitForFunction(() => document.activeElement?.dataset.pole === 'dodavatel' &&
+      await page.waitForFunction(() => document.querySelector('#documents-order-supplier'));
+      await page.waitForFunction(() => document.activeElement?.id === 'documents-order-supplier' &&
         document.activeElement.getClientRects().length > 0, null, { timeout: 3000 });
-      const modalState = await page.evaluate(() => ({
-        role: document.querySelector('#plocha')?.getAttribute('role'),
-        modal: document.querySelector('#plocha')?.getAttribute('aria-modal'),
-        title: document.querySelector('#plocha')?.getAttribute('aria-labelledby'),
-        viewInert: [...document.querySelectorAll('.view')].every(v => v.inert),
-        activePole: document.activeElement?.dataset.pole || ''
-      }));
+      const modalState = await page.evaluate(() => {
+        const paper = document.querySelector('[data-p="objednavka-form"] [role="dialog"],' +
+          ' [data-p="objednavka-form"] .MuiDialog-paper');
+        return {
+          role: paper?.getAttribute('role'),
+          modal: paper?.getAttribute('aria-modal'),
+          title: paper?.getAttribute('aria-labelledby'),
+          viewInert: document.querySelector('[data-ui="app-content"]')?.inert === true,
+          activePole: document.activeElement?.id || ''
+        };
+      });
       assert.deepEqual(modalState, {
         role: 'dialog', modal: 'true', title: 'plocha-nadpis',
-        viewInert: true, activePole: 'dodavatel'
+        viewInert: true, activePole: 'documents-order-supplier'
       }, JSON.stringify(modalState));
       await page.keyboard.press('Tab');
-      assert.equal(await page.evaluate(() => document.activeElement?.dataset.pole), 'castka');
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'documents-order-amount');
       await page.keyboard.press('Shift+Tab');
-      assert.equal(await page.evaluate(() => document.activeElement?.dataset.pole), 'dodavatel');
-      const supplier = page.locator('#plocha [data-pole="dodavatel"]');
-      const amount = page.locator('#plocha [data-pole="castka"]');
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'documents-order-supplier');
+      const supplier = page.locator('#documents-order-supplier');
+      const amount = page.locator('#documents-order-amount');
       await amount.fill('10000');
-      await page.locator('#plocha [data-ok]').click();
-      await page.waitForFunction(() => document.querySelector('#hlaska')?.textContent.includes('Name the supplier first.'));
+      await page.locator('#documents-order-form button[type="submit"]').click();
+      await page.waitForFunction(() => document.querySelector('#documents-order-error')?.textContent.includes('Name the supplier first.'));
       assert.equal(await page.evaluate(() => Etalon.data.db.objednavky.length), objednavkyPred);
-      assert.equal(await page.evaluate(() => document.activeElement?.dataset.pole), 'dodavatel');
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'documents-order-supplier');
       await supplier.fill('name');
       for (const invalid of ['1e309', '9007199254740993', '0']) {
         await amount.fill(invalid);
-        await page.locator('#plocha [data-ok]').click();
-        await page.waitForFunction(() => document.querySelector('#plocha [data-pole="castka"]'));
+        await page.locator('#documents-order-form button[type="submit"]').click();
+        await page.waitForFunction(() => document.querySelector('#documents-order-amount'));
         assert.equal(await page.evaluate(() => Etalon.data.db.objednavky.length), objednavkyPred,
           'invalid amount creates no order: ' + invalid);
       }
       await amount.fill('10000');
-      await page.locator('#plocha [data-ok]').click();
+      await page.locator('#documents-order-form button[type="submit"]').click();
       await page.waitForFunction(before => Etalon.data.db.objednavky.length === before + 1, objednavkyPred);
-      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-akce')), 'novaObj',
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-order-new') !== null), true,
         'focus returns to the New order button');
-      const originalAttrs = await page.locator('#plocha').evaluate(s => ({
-        role: s.getAttribute('role'), modal: s.getAttribute('aria-modal'),
-        title: s.getAttribute('aria-labelledby'), tabindex: s.getAttribute('tabindex')
-      }));
       await novaObj.click();
-      await page.waitForFunction(() => document.querySelector('#plocha')?.classList.contains('on'));
+      await page.waitForFunction(() => document.querySelector('#documents-order-supplier'));
       await page.keyboard.press('Escape');
-      await page.waitForFunction(() => !document.querySelector('#plocha')?.classList.contains('on'));
-      assert.deepEqual(await page.locator('#plocha').evaluate(s => ({
-        role: s.getAttribute('role'), modal: s.getAttribute('aria-modal'),
-        title: s.getAttribute('aria-labelledby'), tabindex: s.getAttribute('tabindex')
-      })), originalAttrs);
-      assert.equal(await page.evaluate(() => [...document.querySelectorAll('.view')].every(v => !v.inert)), true,
-        'closing the sheet restores the views to keyboard access');
-      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-akce')), 'novaObj');
-      await page.evaluate(() => Etalon.app.plachta('Read-only', '<p>Nothing to change</p>'));
-      await page.waitForFunction(() => document.querySelector('#plocha')?.classList.contains('on') &&
-        document.activeElement?.getAttribute('data-zavri') !== null);
+      await page.waitForFunction(() => !document.querySelector('#documents-order-supplier'));
+      assert.equal(await page.evaluate(() => !document.querySelector('[data-p="objednavka-form"]')), true,
+        'closing the sheet removes the dialog');
+      assert.equal(await page.evaluate(() => document.querySelector('[data-ui="app-content"]')?.inert !== true), true,
+        'closing the sheet restores the content to keyboard access');
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-order-new') !== null), true);
+      await novaObj.click();
+      await page.waitForFunction(() => document.querySelector('#documents-order-supplier'));
       await page.keyboard.press('Tab');
-      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-zavri') !== null), true);
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'documents-order-amount');
       await page.keyboard.press('Escape');
-      await page.waitForFunction(() => !document.querySelector('#plocha')?.classList.contains('on'));
+      await page.waitForFunction(() => !document.querySelector('#documents-order-supplier'));
       await novaObj.click();
-      await page.waitForFunction(() => document.querySelector('#plocha')?.classList.contains('on'));
+      await page.waitForFunction(() => document.querySelector('#documents-order-supplier'));
       await page.evaluate(() => Etalon.app.jdi('zakazky'));
       await page.waitForFunction(() => Etalon.app.aktualni === 'zakazky');
-      /* Legacy renderer na rozdíl od React shellu nezavírá plochu při
-         změně pohledu (viz app.js:jdi, který zavriPlochu nevolá). Místo
-         tvrzení o React vazbě se ověřuje, že navigace proběhla a Escape
-         plochu zavře i po přechodu, včetně obnovení inertního stavu. */
-      await page.keyboard.press('Escape');
-      await page.waitForFunction(() => !document.querySelector('#plocha')?.classList.contains('on'));
+      /* Dialog v Reactu se při změně cesty zavře sám. Ověřuje se, že
+         navigace proběhla, dialog je pryč a obsah je opět dostupný. */
+      await page.waitForFunction(() => !document.querySelector('#documents-order-supplier'));
       assert.equal(await page.evaluate(() => Etalon.app.aktualni), 'zakazky');
-      assert.equal(await page.evaluate(() => [...document.querySelectorAll('.view')].every(v => !v.inert)), true);
+      assert.equal(await page.evaluate(() => document.querySelector('[data-ui="app-content"]')?.inert !== true), true);
 
       /* KONTRAST TEXTU NA SKLE NAD SKUTEČNÝM OBSAHEM, NA LEGACY LIŠTĚ.
          D27 i nadále platí: měří se pixely pod glyfy, laťka 4,5:1 a
@@ -1274,7 +1270,7 @@ function jePolopruhledne(c, klic) {
         Etalon.app.jdi('prehled');
       });
       await zadniVelikostPisma(page, 'Přehled, ' + colorScheme);
-      await page.waitForFunction(() => document.querySelector('.view.on .dock .console-toolbar'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="app-topbar"]'));
       const sklo = [];
       for (const sirka of [{ w: 402, h: 874, kde: 'na telefonu' }, { w: 1400, h: 900, kde: 'na stole' }]) {
         await page.setViewportSize({ width: sirka.w, height: sirka.h });
@@ -1298,10 +1294,10 @@ function jePolopruhledne(c, klic) {
         { name: 'prefers-contrast', value: 'more' }
       ]) {
         await dockMedia.send('Emulation.setEmulatedMedia', { features: [preference] });
-        await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
+        await page.waitForFunction(() => !document.querySelector('[data-ui="vision-app-shell"]')?.getAnimations({ subtree: true })
           .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
         const accessibleDock = await page.evaluate(() => {
-          const style = getComputedStyle(document.querySelector('.view.on .dock .console-toolbar'));
+          const style = getComputedStyle(document.querySelector('[data-ui="app-topbar"]'));
           return {
             reduced: matchMedia('(prefers-reduced-transparency: reduce)').matches,
             more: matchMedia('(prefers-contrast: more)').matches,
@@ -1326,7 +1322,7 @@ function jePolopruhledne(c, klic) {
         }
       }
       await dockMedia.send('Emulation.setEmulatedMedia', { features: [] });
-      await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
+      await page.waitForFunction(() => !document.querySelector('[data-ui="vision-app-shell"]')?.getAnimations({ subtree: true })
         .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
       await dockMedia.detach();
 
@@ -1335,7 +1331,7 @@ function jePolopruhledne(c, klic) {
          pohledech, které dnes jediné existují. Laťka 2 px se nemění. */
       for (const cesta of ['prehled', 'zakazky', 'dokumenty']) {
         await page.evaluate(kam => Etalon.app.jdi(kam), cesta);
-        await page.waitForFunction(kam => document.querySelector('.view.on')?.dataset.view === kam, cesta);
+        await page.waitForFunction(kam => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === kam, cesta);
         for (const width of [320, 390, 768, 1024, 1440]) {
           await page.setViewportSize({ width, height: 900 });
           await page.waitForTimeout(100);
