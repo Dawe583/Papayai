@@ -8,7 +8,7 @@
 
    D79, 18. listopadu 2026. Autoritativní slovník nové vrstvy je
    preview/ui/tokens.css (--apa-*) a preview/ui/theme.jsx. Tento soubor
-   je jeho legacy most: drží jména --lg-*/--mat-*, která čte brána
+   je jeho legacy most: drží jména --lg-* i --mat-*, která čte brána
    preview/apple-gate-material.cjs:67-84, a slouží jako záloha. V sestavení
    se po něm načítá preview/apple-liquid.css, který barvy přepisuje z
    --ui-* (--ui-ink, --ui-line, --ui-glass a další), takže literály D60
@@ -17,7 +17,7 @@
    přichází. Přepis není chyba konsistence: --ui-* je zrcadlo --apa-*
    (tokens.css:110-156, theme.jsx:110-149).
 
-   Jména se nemění. Brána materialu si z nich staví slovník výplní a čtyři
+   Jména se nemění. Brána materiálu si z nich staví slovník výplní a čtyři
    --mat-* ověřuje jako čtyři různé hodnoty; přejmenování by způsobilo, že
    by měřila něco jiného, než si myslí. Změna hodnoty, která dosáhne pixelu,
    je změna barvy a patří do ZNOVU se dvěma zelenými běhy, ne do ruky.
@@ -116,7 +116,8 @@
      různé výplně. Pod preferencemi Reduce Transparency a Increase
      Contrast se naopak záměrně sjednotí na plné ploše, viz
      preview/liquid-vrstva.css:318 a :412 a apple-liquid.css:119-153;
-     tyto větve jsou vlastní a níže v souboru je zrcadlím i tento most.
+     tyto větve žijí v cizí vrstvě a níže v souboru je tento most
+     zrcadlí, aby byl i bez té vrstvy přístupný.
      Mimo ně zůstává každý krok jiný, takže slovník brány drží rozdíl
      mezi materiály i po přepisu z --ui-*. */
 
@@ -171,7 +172,7 @@
   /* ZAZNAMENANÁ VÝJIMKA: ODDĚLOVAČ NENÍ TEXT. Fallback D60 má alfa 0,52
      ve dni a 0,30 v noci. Měření vzorcem (L1+0,05)/(L2+0,05) dává
      3,30:1 ve dni (tmavý inkoust nad teplým panelem) a 2,55:1 v noci
-     (světlý inkoust nad #171713). Prah 4,5:1 z WCAG 1.4.3 se na něj
+     (světlý inkoust nad #171713). Práh 4,5:1 z WCAG 1.4.3 se na něj
      nevztahuje, protože oddělovač nese žádné písmo; je to dekorativní
      hranice, ne ovládací prvek ani stav. Ani 3:1 z WCAG 1.4.11 pro
      nezbytné hranice se zde nepočítá, protože plochy, které odděluje,
@@ -191,7 +192,7 @@
   /* Text skla přebírá dva stupně obsahu. Alias na --neu-* je záměrný:
      apple-liquid.css:35-36 přepisuje --neu-ink a --neu-ink-2 na --ui-ink
      a --ui-ink-muted, takže účinné hodnoty následují přepínač skinu
-     (body.skin-*), ne jen systémový preference. D79 zrcadlo je
+     (body.skin-*), ne jen systémová preference. D79 zrcadlo je
      --apa-text a --apa-text-secondary. Měřeno nad účinným sklem
      --ui-glass: primární 16,10:1, sekundární 7,56:1 ve dni; v noci
      14,23:1 a 10,18:1 nad panelem #242426. Třetí stupeň zůstává
@@ -320,7 +321,7 @@ body.skin-noc {
      #191914 a #1A1A15. V sestavení hodnoty přebírá
      apple-liquid.css:92-95 z --ui-* (0,12 / 0,34 / 0,7 / 0,9 tmavé),
      což je zrcadlo --apa-* z tokens.css:165-173. Čtyři hodnoty zůstávají
-     čtyři, jak vyžaduje hlídka A brány materialu. */
+     čtyři, jak vyžaduje hlídka A brány materiálu. */
   --mat-ultrathin: rgba(0, 0, 0, 0.10);
   --mat-thin: rgba(37, 36, 29, 0.09);
   --mat-regular: rgba(37, 36, 29, 0.14);
@@ -376,11 +377,13 @@ body.skin-noc {
 }
 
 /* D79 PŘÍSTUPNOST. apple-liquid.css:119-153 už v sestavení přepisuje
-   --ui-* i koncové --lg-*/--mat-* pro obě preference. Tento most musí
+   --ui-* i koncové --lg-* a --mat-* pro obě preference. Tento most musí
    být ale správný i sám o sobě, když se načte bez systémové vrstvy, proto
    zde jsou vlastní větve se stejným záměrem a stejnými cíli. Mění se jen
-   hodnoty; jména zůstávají, protože z nich brána staví slovník. Všechny
-   tři větve začínají body:is(...) nebo :root, žádná třída se nezdvojuje.
+   hodnoty; jména zůstávají, protože z nich brána staví slovník. Obě
+   barevné větve začínají :root a body:is(.skin-den,.skin-noc), tedy
+   se specificitou (0,1,1) podle pravidla repozitáře; žádná třída
+   se nezdvojuje.
 
    Záměrně se zde nemění --mat-fill-*, --lg-success/-warning/-error ani
    typografie: jsou to účinné hodnoty, které už drží kontrast nad 4,5:1
@@ -391,8 +394,7 @@ body.skin-noc {
    i nad 3:1 pro ne-textové hranice. */
 @media (prefers-contrast: more) {
   :root,
-  body.skin-den,
-  body.skin-noc {
+  body:is(.skin-den,.skin-noc) {
     --lg-regular: var(--ui-panel, var(--apa-surface, #ffffff));
     --lg-regular-label: var(--ui-ink-quiet, var(--apa-text-tertiary, #6e6e73));
     --mat-ultrathin: var(--ui-panel, var(--apa-surface, #ffffff));
@@ -410,8 +412,7 @@ body.skin-noc {
    na nulu; kompozitor pak nedělá žádnou práci navíc. */
 @media (prefers-reduced-transparency: reduce) {
   :root,
-  body.skin-den,
-  body.skin-noc {
+  body:is(.skin-den,.skin-noc) {
     --lg-regular: var(--ui-panel, var(--apa-surface, #ffffff));
     --lg-regular-label: var(--ui-line, var(--apa-separator, #d2d2d7));
     --mat-ultrathin: var(--ui-panel, var(--apa-surface, #ffffff));
@@ -568,9 +569,10 @@ body.skin-noc {
   font-size: var(--t5);
   line-height: var(--lg-line-base);
   color: var(--mat-label-2);
-  /* Výplň je po čísle tatáž, jakou nesla výplň skla (0,42 je
-     namerena vyplne doku), takže štítek vychází stejně. Hrana je
-     jediná, která se mění, a mění se na jedinou hranu systému. */
+  /* Výplň je --mat-regular, tedy prostřední ze čtyř standardních
+     materiálů. D60 ji posunul z 0,42 na 0,36 a apple-liquid.css:44
+     ji v sestavení přebírá jako 0,7; měnilo se číslo, ne význam.
+     Hrana je jediná, která se mění, a bere --mat-separator. */
   background: var(--mat-regular);
   border: 1px solid var(--mat-separator);
   border-radius: var(--lg-radius-full);
@@ -613,8 +615,9 @@ body.skin-noc {
 
 /* Obrazovka je standardní materiál ultraThin: "ultraThin: Full-screen
    views that require a light color scheme" (HIG, materials). Základ tady
-   není barva, ale materiál, a jeho krytí je měřené (0,14 proti zemi
-   1,050:1). Odlesk zdroje světla zůstává, protože monochrátní
+   není barva, ale materiál, a jeho krytí je měřené. Fallback D60
+   drží 0,10 (0,14 proti zemi 1,050:1), v sestavení ho apple-liquid.css
+   přebírá jako 0,12. Odlesk zdroje světla zůstává, protože monochrátní
    doktrina černobílá je věc světla, ne věc materiálu.
 
    TOTO NENÍ ŽIVÝ VLASTNÍK POZADÍ OBRAZOVKY. Živý zápis je
@@ -639,6 +642,28 @@ body.app.skin-noc .view .screen {
     radial-gradient(130% 65% at 50% 112%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 60%),
     var(--mat-ultrathin) !important;
   background-attachment: fixed;
+}
+
+/* D79 RESPONSIVITA 402 az 1920. Základní lg- prvky jsou stavební kameny,
+   které dnes žádná obrazovka přímo nepoužívá, ale nové workspaces je mohou
+   nasadit. Na telefonu se zúží jen vnitřní oddech; výška dotykových cílů
+   44 px zůstává. Používá se výhradně stupnice --lg-space-*, žádné nové
+   číslo, žádný nový token. */
+@media (max-width: 480px) {
+  .lg-card,
+  .lg-empty,
+  .lg-error {
+    padding: var(--lg-space-lg);
+  }
+}
+
+/* HIG buttons.md: cíl má nejméně 44 x 44 pt, i když jde o čip. Na jemné
+   ukazovátko se proto čip zvedne z 32 px na --apa-touch, na desktopu
+   zůstává kompaktní. */
+@media (pointer: coarse) {
+  .lg-chip {
+    min-height: var(--apa-touch, 44px);
+  }
 }
 
 /* Snizeny pohyb. Proc: schvalne az na konci, aby kaskada prebila vsechny

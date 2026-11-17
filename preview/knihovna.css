@@ -4,8 +4,8 @@
    PROČ VLASTNÍ SOUBOR A NE DALŠÍ ODDÍL ETALONU. Etalon je slovník
    přístroje: deska, seznam, řádek, linka, popisek. Tenhle soubor je
    slovník součástek dvou cizích knihoven, MUI a HeroUI, přepsaný
-   do tokenů Papayai. Čísla verzí z původní hlavičky (9.3.1 a 2.4.26)
-   neodpovídala instalovanému stavu: package.json má @mui/material 5.18.0,
+   do tokenů Papayai. Čísla verzí z původní hlavičky neodpovídala
+   instalovanému stavu: package.json má @mui/material 5.18.0,
    HeroUI není závislost a docs/24-component-sourcing.md vede obě knihovny
    jen jako behavior reference. Jsou to dvě různé odpovědnosti a dva různé
    důvody, proč se soubor mění: etalon se hne, když se hne doktrína,
@@ -33,6 +33,8 @@
    už v worktree nejsou, takže se na ně nelze odvolat jako na živý zdroj.
    U každého čísla stojí soubor a řádek, kde bylo naměřeno. Kde se obě
    knihovny liší, je napsané, čí tvar se vzal a proč, ne průměr obou.
+   Citace typu Button.js:100 v jednotlivých oddílech jsou historická
+   provenience měření, ne odkaz na soubor který by tu dnes ležel.
 
    CO SE ZE ZDROJŮ VĚDOMĚ NEPŘEBÍRÁ. Tři věci:
      * MUI shape.borderRadius 4 a s ním celá stupnice rádiusů. Do vlny 9
@@ -141,6 +143,12 @@
      v knihovně vyžádá dvacet součástek a opsaná 44 na dvaceti místech
      se rozejde. */
   --dotyk: 44px;
+
+  /* Tvrdý světlý lem filtračního štítku. Není to --sk-hrana: ten je
+     v denní kůži tmavý (etalon.css:1533), kdežto tady naměřená bílá
+     0,55 drží 6,19:1 v obou kůžích. Jako token drží jednu hodnotu
+     na jednom místě a neopsanou barvu. */
+  --q-filtr-lem: rgba(255, 255, 255, 0.55);
 }
 
 /* D60 stavové plochy mění jas mezi skiny; adaptivní tuš drží nejméně 8.15:1. */
@@ -4438,7 +4446,7 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
    značka pro něj. */
 .q-plachta-telo.lamely > *,
 .q-zasuvka-telo.lamely > * { will-change: transform, opacity; }
-   VLNA DESIGN, NOVE RODINY. .q-banner az .q-nahrat-seznam
+/* VLNA DESIGN, NOVE RODINY. .q-banner az .q-nahrat-seznam
 
    PROC JSOU VSECHNY NOVE TRIDY NA JEDNOM MISTE. Knihovna je vzornik
    a vzornik se cte shora dolu: kdo hleda rodinu, najde ji u ostatnich,
@@ -4448,7 +4456,8 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
    z pohyb.css), zaostreni (obrys akcentu, tentyz jako u .q-btn) a oba
    vzhledy (sklo je default, .plochy mapuje o kus niz v tomhle bloku).
 
-   ZDROJE CHOVANI A VERZE. MUI 9.3.1, HeroUI 2.4.26, Radix UI
+   ZDROJE CHOVANI A VERZE. MUI a HeroUI jen jako behavior reference
+   (package.json, docs/24-component-sourcing.md), Radix UI
    (Tooltip 1.2.16, Menubar 1.2.17, RadioGroup 1.2.15, DropdownMenu
    2.1.24, ContextMenu 2.2.17, Tabs 1.2.12, Slider 1.3.11, Progress
    1.1.16, roving-focus 1.1.19, ToggleGroup 1.1.19, Popover 1.1.23,
@@ -4458,7 +4467,7 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
    3.10.1 (jiskra, prstenec), Motion 12.3.0 (pruziny a tazeni),
    Sonner 2.0.7 (stoh hlaseni), cmdk 1.1.1 (klasifikace prikazu,
    tvar uz stoji v .q-prikaz), Lucide ISC (mrizka 24, tah 1.5).
-   Balicky zustaly ve scratchpadu, sem sel jen prepis do vanilla.
+   Balicky uz v worktree nejsou, sem sel jen prepis do vanilla.
    ============================================================ */
 
 /* Prichod novych rodin. Jeden snimek pro vsechny: dosednuti zdola
@@ -5708,7 +5717,7 @@ body:is(.skin-den,.skin-noc) .q-chip.klik:not(.obrys) {
    rámečku, proto má tento selektor .app .view a je nad ním. Výplň skla,
    stín, tečka, popiska, barva stavu, rádius i cíl 44 bodů zůstávají. */
 body:is(.skin-den,.skin-noc).app .view .q-filtry .q-chip.klik {
-  border-color: rgba(255, 255, 255, 0.55);
+  border-color: var(--q-filtr-lem);
 }
 /* Stisk klikacího štítku přepíná i rám (K8): do vlny 18 měnil jen
    stín, obě vrstvy výplně zůstávaly jako v klidu (sonda-0.log,

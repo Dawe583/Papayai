@@ -7841,7 +7841,9 @@ body :is(.q-karta, .q-papir, .q-vizitka, .q-avatar, .q-utrzek) {
    pravidlo stoupne o jednu třídu místo o čtyři. Kdo píše výjimku, má
    ubírat, ne přidávat: čtyři samostatné :not() by z tohohle pravidla
    udělaly ještě větší zeď, než už je. */
-body:is(.skin-den,.skin-noc) :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(textarea.psaci):not(.datum *):not(:is(.q-pole-vstup, .q-psaci-pole-vstup, .q-hledani *, .q-cislo *, .q-stitky *)) {
+/* D79: vryp a jeho !important stín jsou legacy sazba. React pole má svůj
+   podklad z --apa-surface, proto je tagový výčet vyňat ze shellu. */
+body:is(.skin-den,.skin-noc) :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(textarea.psaci):not(.datum *):not(:is(.q-pole-vstup, .q-psaci-pole-vstup, .q-hledani *, .q-cislo *, .q-stitky *)):not(:where(#papayai-vision-shell-root *)) {
   background-color: var(--well-a);
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
@@ -7965,10 +7967,12 @@ body:is(.skin-den,.skin-noc) :is(button, input, textarea, select, .pill, [data-g
    .je-stisk), 0,4,1, později) zaostření přebíjí, a to je správné:
    pod prstem je zvýraznění, ne reliéf; klidový recept pod prstencem je
    dnes vnější žebřík bez inset vrstvy (viz preview/surface.css). */
-body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-akce], [data-back]):focus-visible {
+/* D79: svit zaostření je legacy materiál. React/MUI ho kreslí svým
+   --apa-focus prstencem, takže oba tagové výčty nesmí zasáhnout shell. */
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-akce], [data-back]):not(:where(#papayai-vision-shell-root *)):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-2) !important;
 }
-body:is(.skin-den,.skin-noc) :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(textarea.psaci):not(.datum *):focus-visible {
+body:is(.skin-den,.skin-noc) :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(textarea.psaci):not(.datum *):not(:where(#papayai-vision-shell-root *)):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit) !important;
 }
 /* POD SVITEM STOJÍ JEN PRSTENEC, ŽÁDNÝ KLIDOVÝ VRH. Sonda Tab přes
