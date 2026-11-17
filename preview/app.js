@@ -1466,7 +1466,13 @@ window.Etalon = window.Etalon || {};
       // Deska, na které se jen čte, nemá co zaostřit. Zaostří se tedy
       // sama, aby odečítač přečetl, co se vysunulo, a Escape měl kde
       // začít. Bez toho zůstane zaostření na těle dokumentu.
-      var prvni = plocha.querySelector(OSTRE);
+      // Nejdřív hledáme v obsahu (.telo), ne v celé ploše. Změřeno na
+      // accessibility-nasucho.cjs:151: po přidání Close buttonu před .telo
+      // (96758553) vybíral plocha.querySelector(OSTRE) právě Close, takže
+      // #a11y-sheet-field fokus nikdy nedostal. Záloha na celou plochu
+      // zůstává pro desky bez zaostřitelného obsahu (vzhled-test.js:1244).
+      var obsahSel = '.telo ' + OSTRE.split(',').join(',.telo ');
+      var prvni = plocha.querySelector(obsahSel) || plocha.querySelector(OSTRE);
       if (!prvni) { plocha.setAttribute('tabindex', '-1'); prvni = plocha; }
       // ZAOSTŘENÍ NESMÍ DESKU ODROLOVAT. Na Runwayi (kasa-rok) je první
       // zaostřitelný prvek poslední řádek desky a focus() ho přivezl do
