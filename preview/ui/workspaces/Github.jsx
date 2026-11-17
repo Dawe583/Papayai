@@ -6,7 +6,9 @@ import "./misc.css";
 
 /* GitHub je pripojeni v Operations. Skutecny stav cte window.Etalon.gh, ne
    locally predstirany prepinac. Zadny token se sem nenzapisuje, zadny se
-   neuklada na disk. data-view a data-p sedi na legacy id github. */
+   neuklada na disk. data-view a data-p sedi na legacy id github.
+   Tri texty jsou Typography s text.secondary (audit 191 bod 7, HIG 2.1 a 2.2),
+   tridy s4-* zustavaji. data-ui="github-workspace" je stabilni hook podle D73. */
 
 function data() {
   const D = window.Etalon?.data;
@@ -35,14 +37,14 @@ export function GithubWorkspace() {
   const aktivni = pripojeni.filter((p) => p.active !== false).length;
 
   return (
-    <Box className="s4-workspace" data-view="github" data-p="github">
+    <Box className="s4-workspace" data-view="github" data-p="github" data-ui="github-workspace">
       <header className="s4-head">
-        <p className="s4-eyebrow">Operations · GitHub</p>
+        <Typography className="s4-eyebrow" component="p" variant="caption" color="text.secondary">Operations · GitHub</Typography>
         <Typography className="s4-title" component="h1">GitHub</Typography>
-        <p className="s4-intro">
+        <Typography className="s4-intro" component="p" variant="body2" color="text.secondary">
           Repositories, notifications and the Radar findings that come from
           them.
-        </p>
+        </Typography>
       </header>
 
       <Box component="section" className="s4-card">
@@ -66,10 +68,10 @@ export function GithubWorkspace() {
             />
           </div>
         </div>
-        <p className="s4-text">
+        <Typography className="s4-text" component="p" variant="body2" color="text.secondary">
           Connections are set in Settings, then findings flow into Radar and
           leads are created from code changes.
-        </p>
+        </Typography>
         <div className="s4-actions">
           <Button
             variant="contained"

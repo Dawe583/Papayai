@@ -83,8 +83,12 @@ export function SeoWorkspace() {
 
       <Box component="section" className="s4-card">
         <div className="s4-actions" sx={{ mt: 0, justifyContent: "space-between" }}>
+          {/* Trvaly popisek filtru: audit 190 G2 a vstupy.cjs A6 (jen aria-label),
+              apple-liquid-glass.md:107 pozaduje videtelny popisek hledani.
+              data-pole i aria-label zustavaji, zmena se znovu zmeri. */}
           <TextField
             size="small"
+            label="Filter keywords"
             placeholder="Filter keywords"
             value={filtr}
             onChange={(e) => setFiltr(e.target.value)}
