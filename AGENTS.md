@@ -176,9 +176,10 @@ the gate then measures somebody else's run (`tasks/todo.md:4915-4923`).
 
 **Precedence, weakest to strongest**: dated historical section < dated historical document < top section of
 `docs/16-backlog.md` (`docs/16-backlog.md:5`) < `README.md` < newest decision in `docs/rebuild/decisions.md` < measured
-code. Read the last `D` number in that file; D61 is the active visual direction and D60 is superseded history. Reopening a
-decided item means a new number. The current design specification is `docs/design/apple-liquid-glass.md`, whose rules
-link directly to Apple's current Human Interface Guidelines.
+code. Read the last `D` number in that file; D67 is the active visual decision and D60 is superseded history. Reopening a
+decided item means a new number. The Apple HIG visual reference is `docs/design/apple-liquid-glass.md`, revised after D67;
+`docs/24-component-sourcing.md` records which external component contracts were used and which licences forbid pasting
+code.
 
 ## Runtime/Tooling Preferences
 
