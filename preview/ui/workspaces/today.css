@@ -1,0 +1,263 @@
+/* S1: rozvrzeni pro Today, Capture, Inbox, Search a Library. Prebiram
+   mricku MUI Dashboard (docs/31-template-adoption.md:199-239): dvanact
+   sloupcu, 16 bodu medera, plne vysky karty v rade a tri body collapse
+   600/900/1200. Vsechny rozestupy jsou z zebriku --s1 az --s6, zadna
+   nova hodnota se do buildu nedostava (D20). Barvy resi MUI tema, takze
+   tady zadne raw hodnoty ani stiny nejsou. */
+
+.s1-workspace {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--s3);
+}
+
+.s1-workspace *,
+.s1-workspace *::before,
+.s1-workspace *::after {
+  box-sizing: border-box;
+}
+
+.s1-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+
+.s1-header-copy {
+  min-width: 0;
+  max-width: 68ch;
+}
+
+.s1-eyebrow {
+  margin: 0 0 var(--s1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.s1-title {
+  margin: 0;
+}
+
+.s1-intro {
+  margin: var(--s1) 0 0;
+}
+
+.s1-metrics {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+
+.s1-metric {
+  grid-column: span 12;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.s1-metric > * {
+  min-width: 0;
+}
+
+.s1-metric-body {
+  flex: 1 1 auto;
+}
+
+.s1-metric-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.s1-metric-callout {
+  border-style: solid;
+}
+
+.s1-columns {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--s2);
+  align-items: start;
+}
+
+.s1-main,
+.s1-rail {
+  min-width: 0;
+  grid-column: span 12;
+}
+
+.s1-rail {
+  display: grid;
+  gap: var(--s2);
+}
+
+.s1-section {
+  min-width: 0;
+  margin-bottom: var(--s3);
+  padding: var(--s2);
+  border: 1px solid var(--rule-d);
+  border-radius: var(--r-s);
+}
+
+.s1-rail .s1-section {
+  margin-bottom: 0;
+}
+
+.s1-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1);
+  margin-bottom: var(--s2);
+}
+
+.s1-section-head-copy {
+  min-width: 0;
+  max-width: 68ch;
+}
+
+.s1-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s1-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s1) var(--s2);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--rule-d);
+}
+
+.s1-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.s1-row-main {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.s1-row-side {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s1);
+}
+
+.s1-row-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.s1-row-sub {
+  margin: var(--s1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.s1-measure {
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+}
+
+.s1-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.s1-hit {
+  min-height: var(--dotyk, 44px);
+}
+
+.s1-workspace :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.s1-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s4) var(--s2);
+  text-align: center;
+}
+
+.s1-empty-copy {
+  max-width: 52ch;
+  margin: 0;
+}
+
+.s1-status {
+  min-height: var(--s3);
+  margin: var(--s1) 0 0;
+}
+
+.s1-field {
+  width: 100%;
+}
+
+.s1-inbox-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+  margin-bottom: var(--s2);
+}
+
+.s1-inbox-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s1);
+}
+
+.s1-search-mark {
+  display: inline-flex;
+  min-width: var(--s3);
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.s1-group {
+  margin-bottom: var(--s3);
+}
+
+.s1-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s1);
+  margin-bottom: var(--s1);
+}
+
+@media (min-width: 600px) {
+  .s1-metric { grid-column: span 6; }
+  .s1-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 900px) {
+  .s1-metric { grid-column: span 3; }
+  .s1-main { grid-column: span 8; }
+  .s1-rail { grid-column: span 4; grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s1-workspace *,
+  .s1-workspace *::before,
+  .s1-workspace *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
