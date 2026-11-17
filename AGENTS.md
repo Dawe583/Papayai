@@ -88,7 +88,7 @@ four places: `MODULY` (`preview/data.js:2165`, order there is menu order), the f
 python3 preview/build.py                  # assemble app + gallery + sw.js into the repo root
 PAPAYAI_OUT=/tmp/my-build python3 preview/build.py   # isolated: no sw.js, no root diff
 
-node prime/brany.js --list                # inventory of all 92 gates, nothing runs
+node prime/brany.js --list                # inventory of all 95 gates, nothing runs
 node prime/brany.js --preflight           # do the selected gate files exist, nothing runs
 node prime/brany.js check                 # one gate
 node prime/brany.js build fikce projdi    # a subset, cheapest first
