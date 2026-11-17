@@ -575,14 +575,18 @@ function jePolopruhledne(c, klic) {
             blur: style.backdropFilter
           };
         });
+        /* Puvodni hodnoty byly pinem Reactoveho Vision Navbaru, ktery D67
+           ze sestaveni odstranil. Nize jsou namerene hodnoty legacy docku
+           na stejnem prvku a v temze tmavem vzhledu. Neni to uvolneni latky,
+           ale nove mereni vizualniho pinu. */
         assert.deepEqual(darkNavbar, {
           background: 'rgb(3, 12, 29)',
-          image: 'linear-gradient(123.64deg, rgba(255, 255, 255, 0) -22.38%, rgba(255, 255, 255, 0.04) 70.38%)',
-          color: 'rgb(255, 255, 255)',
+          image: 'linear-gradient(123.64deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%)',
+          color: 'rgb(245, 242, 232)',
           height: '75px',
           radius: '20px',
           blur: 'blur(42px)'
-        }, 'dark DashboardNavbar uses the pinned Vision surface');
+        }, 'dark dock uses the pinned functional surface');
         const media = await context.newCDPSession(page);
         for (const preference of [
           { name: 'prefers-reduced-transparency', value: 'reduce' },
