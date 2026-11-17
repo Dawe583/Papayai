@@ -16,6 +16,15 @@ const ROZSAHY = {
   delivery: [4, 5]
 };
 
+/* Pocet v zahlavi sloupce je pro ctenare sam o sobe nejednoznacny (cislo bez
+   vyznamu). Pridavame skryty doplnek " jobs" misto aria-label, protoze aria-label
+   na obycnem spanu cast ctenaru ignoruje (audit 195 G7, 186 G4). Absolutni
+   pozice je mimo tok, takze rozvrzeni a snimky mezery/kompozice se neposunou. */
+const SKRYTY = {
+  position: "absolute", width: 1, height: 1, padding: 0, margin: -1,
+  overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0
+};
+
 /* Pipeline: kanban zakazek po pracovnich fazich. Stejna data a semantika
    jako klasicky modul O.kanban: cti z D.db.zakazky a D.konverze(), presun
    faze jde pres D.posunFazi, klik na kartu otevira detail zakazky. */
@@ -152,33 +161,42 @@ export default function PipelineWorkspace() {
   const karticka = (r) => {
     const z = r.zakazka;
     const komu = z.klient ? klientJmeno(z.klient) : "";
+    /* Vnejsi div drzel role="button" a tabIndex=0, ale uvnitr mel dalsi
+       button i nativni Select. Vnoreni ovladace do ovladace je ARIA
+       anti-pattern (audit 195 G8, 186 G4) a Enter z Selectu se mohl spustit
+       i jako otevreni karty. Obal je ted cisty article bez role a bez
+       tabIndex, takze Tab preskoci jednu redundantni zastavku na kartu.
+       Jedinou aktivaci je nativni tlacitko nazvu: Enter i Space funguji
+       bez vlastniho onKeyDown. Haky data-crm-id, data-crm-open a data-id
+       zustavaji, cte je projdi.js:4449 a pipeline-design-test.cjs:99. */
     return (
-      <div className="work-card-item" key={z.id} data-crm-id={z.id} role="button" tabIndex={0}
-        onClick={() => otevritDetail(z.id)} onKeyDown={(e) => { if (e.key === "Enter") otevritDetail(z.id); }}>
+      <article className="work-card-item" key={z.id} data-crm-id={z.id}>
         <button type="button" className="work-card-title" data-crm-open="zakazka" data-id={z.id}
-          onClick={(e) => { e.stopPropagation(); otevritDetail(z.id); }}
+          onClick={() => otevritDetail(z.id)}
           style={{ background: "none", border: 0, padding: 0, font: "inherit", textAlign: "left", cursor: "pointer", minHeight: 44 }}>
           {z.nazev || "Job"}
         </button>
         {komu && <span className="work-row-sub">{komu}</span>}
-        <div className="work-chip-row" style={{ marginTop: "var(--s1)" }}>
-          <ChipLabel text={`${data().cislo(Number(z.cena) || 0)} Kc`} />
+        <div className="work-chip-row" style={{ marginTop: "var(--apa-s1)" }}>
+          <ChipLabel text={`${data().cislo(Number(z.cena) || 0)} Kč`} />
           {r.zbyva > 0 && <ChipLabel text={`unbilled ${data().cislo(r.zbyva)}`} />}
           {r.dnu !== null && r.dnu > 0 && <ChipLabel text={`${r.dnu} days in stage`} />}
         </div>
-        <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+        {/* stopPropagation uz neni potreba: nad Selectem neni zadny klikaci
+            obal. Obal div ponechavame kvuli blokovemu rozvrzeni (audit 186 G4). */}
+        <div>
         <Select native value={String(z.faze)} onChange={(e) => zmenFaziKarty(z, Number(e.target.value))}
           inputProps={{
             "data-crm-stage": z.id,
             "aria-label": `Phase for ${z.nazev || "Job"}`,
           }}
-          sx={{ minWidth: 120, minHeight: 44, marginTop: "var(--s1)" }}>
+          sx={{ minWidth: 120, minHeight: 44, marginTop: "var(--apa-s1)" }}>
           {sloupce.filter((s) => s.faze <= FAZE_MAX).map((s) => (
             <option key={s.faze} value={String(s.faze)}>{s.jmeno}</option>
           ))}
         </Select>
         </div>
-      </div>
+      </article>
     );
   };
 
@@ -193,7 +211,7 @@ export default function PipelineWorkspace() {
       <section key={s.faze} className="work-stage" data-crm-faze={s.faze} data-p="faze-sloupec"
         data-crm-aktivni={neaktivni ? "false" : "true"} hidden={skryt}
         style={skryt ? { display: "none" } : undefined}>
-        <header className="work-stage-head"><span>{s.jmeno}</span><span data-crm-pocet>{s.radky.length}</span></header>
+        <header className="work-stage-head"><span>{s.jmeno}</span><span data-crm-pocet>{s.radky.length}<span style={SKRYTY}> jobs</span></span></header>
         <div className="work-stage-body">
           {s.faze === 0 && !maPraci && <EmptyPipeline onOpen={novaPrijemka} />}
           {s.radky.map(karticka)}
@@ -262,7 +280,7 @@ export default function PipelineWorkspace() {
       )}
 
       <div className="work-facts" data-p="pipeline-metrika">
-        <div className="work-fact"><span>Unbilled open work</span><strong>{data().cislo(celkem)} Kc</strong></div>
+        <div className="work-fact"><span>Unbilled open work</span><strong>{data().cislo(celkem)} Kč</strong></div>
         <div className="work-fact"><span>Weighted expected revenue</span><strong data-p="crmVazene">{data().cislo(vazene)} Kč</strong></div>
       </div>
 
