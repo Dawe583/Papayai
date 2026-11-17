@@ -15,20 +15,318 @@ import AppIcon from "../AppIcon.jsx";
 import { EmptyState } from "../components/Data.jsx";
 import { UiAlert } from "../components/Overlays.jsx";
 import { subscribeDataChanged } from "../data-events.js";
-import "./misc.css";
+import "./work.css";
 
 /* Data a zaloha. Supabase je jedina trvala kopie; zadne provozni data na
    disku, zadna vymyslena data. Export vraci data().export() a soubor si
    odnasi uzivatel sam. Import jde pres data().import() a vycisteni pres
-   data().vycisti(), tedy pres zmen(). data-p a data-akce sedi na legacy
-   sloty, aby po precileni brany nasly stejne urceni.
+   data().vycisti(), tedy pres zmen(). data-p, data-akce a data-pole sedi
+   na legacy sloty, aby po precileni brany nasly stejne urceni.
 
-   W5 (audity 188, 196): prazdny stav pouziva sdilenou EmptyState, aby mel
-   jednu smlouvu data-ui hooku a tlumeny symbol. Hlaseni rozlisuje uspech od
-   chyby, protoze jedna severity "error" driv zobrazovala "Backup saved"
-   jako selhani. Ikony pochazeji z lokalni sady AppIcon a kazdy dotykovy cil
-   nese --apa-touch. File input se po cteni vynuluje, aby slo vybrat ten
-   samy soubor znovu. data-p, anglicky text, trasy a aria-modal zustavaji. */
+   D79: jednotny vizualni slovnik. Puvodni s4-* trida a misc.css odkazo-
+   valy na legacy --sN a --neu-* hodnoty, takze tato obrazovka vypadala
+   jinak nez zbytek React vrstvy. Novy DESIGN cte vyhradne --apa-* tokeny
+   z preview/ui/tokens.css: jedna hrana --apa-separator, podklad
+   --apa-surface, zadny stin a zadne sklo v obsahu (HIG materials.md).
+   Zadna nova barva, odstup, polomer ani velikost se nezavadi.
+
+   Brany cti text z [data-p="prazdno"] a [data-p="zalohaVeta"], proto
+   zustavaji anglicke retezce doslova. Uspech a selhani maji odlisnou
+   severity, aria-modal dialog ma stabilni id, vsechny dotykove cile
+   nesou 44 px. Zmena geometrie a barev, kterou brany meri, se ohlasuje
+   integratorovi jako ZNOVU, ne resi se rucnim prepisem rohatky. */
+
+const TOUCH = { minHeight: "var(--apa-touch)" };
+const FOKUS = {
+  "&:focus-visible": {
+    outline: "var(--apa-focus-width, 2px) solid var(--apa-focus, currentColor)",
+    outlineOffset: "var(--apa-focus-offset, 2px)",
+  },
+};
+
+/* JEDEN vizualni slovnik pro celou obrazovku. Responsivita 402/768/1024/
+   1440/1920 bezi pres tri breakpoints, text nema pevne vysky, takze roste
+   s Dynamic Type. Card, progress, empty state i alert maji stejny rytmus. */
+const DESIGN = {
+  display: "flex",
+  flexDirection: "column",
+  width: "100%",
+  minWidth: 0,
+  maxWidth: "var(--ui-content, 1440px)",
+  mx: "auto",
+  px: "var(--apa-s2)",
+  py: "var(--apa-s3)",
+  gap: "var(--apa-s3)",
+  fontFamily: "var(--apa-font-family)",
+  color: "var(--apa-text)",
+  lineHeight: "var(--apa-line-base)",
+
+  "@media (min-width: 768px)": {
+    px: "var(--apa-s3)",
+    py: "var(--apa-s4)",
+    gap: "var(--apa-s4)",
+    "& .data-card-pad": { padding: "var(--apa-s4)" },
+  },
+  "@media (min-width: 1440px)": {
+    px: "var(--apa-s4)",
+    py: "var(--apa-s5)",
+  },
+
+  /* Hlavicka. Mikronapis nese smer, akcent ma 5,42:1 v Dni a 5,17:1
+     v Noci, takze zustava citelny v obou kuzich. */
+  "& .work-head": {
+    alignItems: "flex-start",
+    gap: "var(--apa-s2)",
+    minWidth: 0,
+  },
+  "& .work-head-copy": { maxWidth: "68ch" },
+  "& .work-eyebrow": {
+    margin: "0 0 var(--apa-s1)",
+    color: "var(--apa-accent)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "0.12em",
+    lineHeight: "var(--apa-line-tight)",
+    textTransform: "uppercase",
+  },
+  "& .work-title": {
+    margin: 0,
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-hero)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "-0.01em",
+    lineHeight: "var(--apa-line-tight)",
+    overflowWrap: "anywhere",
+  },
+  "& .work-intro": {
+    margin: "var(--apa-s1) 0 0",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+  },
+
+  /* Karty jsou obsahova vrstva: jedna hrana, podklad, zadny stin a sklo. */
+  "& .data-card": {
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-card)",
+    backgroundColor: "var(--apa-surface)",
+    boxShadow: "none",
+  },
+  "& .data-card-pad": { padding: "var(--apa-s3)" },
+  "& .data-card--danger": { borderLeft: "4px solid var(--apa-danger)" },
+  "& .data-card-title": {
+    margin: "0 0 var(--apa-s1)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-lg)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .data-copy": {
+    margin: "0 0 var(--apa-s2)",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+  },
+
+  /* Metriky: na telefonu pod sebe, od 600 px tri sloupce. Hodnota je
+     tabularni, aby se cisla pri zmenu rozvrhu neroskakovala. */
+  "& .data-metrics": {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr)",
+    gap: "var(--apa-s2)",
+    marginBottom: "var(--apa-s3)",
+  },
+  "& .data-metric": {
+    minWidth: 0,
+    padding: "var(--apa-s2)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-control)",
+    backgroundColor: "var(--apa-surface-2)",
+  },
+  "& .data-metric-label": {
+    display: "block",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    lineHeight: "var(--apa-line-base)",
+  },
+  "& .data-metric-value": {
+    display: "block",
+    marginTop: "var(--apa-s1)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xl)",
+    fontWeight: "var(--apa-weight-semibold)",
+    fontVariantNumeric: "tabular-nums",
+    lineHeight: "var(--apa-line-tight)",
+    overflowWrap: "anywhere",
+  },
+
+  /* Radek udaju se stejnym rytmem jako jinde v appce. */
+  "& .data-row": {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "var(--apa-s2)",
+    minHeight: "var(--apa-touch)",
+    paddingBlock: "var(--apa-s1)",
+    borderBottom: "1px solid var(--apa-separator)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+    overflowWrap: "anywhere",
+  },
+  "& .data-row-label": {
+    color: "var(--apa-text-secondary)",
+  },
+
+  /* Akce: vsechny cile 44 px, kruh fokusu z --apa-* tokenu. Na telefonu
+     jedna kolona, od 600 px vedle sebe. */
+  "& .data-actions": {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: "var(--apa-s2)",
+    marginTop: "var(--apa-s3)",
+  },
+  /* Jeden 600px breakpoint pro metriky i akce. Dve stejne media klice
+     v jednom objektu by se ticho prepisovaly, takze by jedno pravidlo
+     zmizelo (esbuild duplicate-object-key). */
+  "@media (min-width: 600px)": {
+    "& .data-metrics": { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" },
+    "& .data-actions": { flexDirection: "row", alignItems: "center" },
+  },
+  "& .MuiButton-root": {
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    fontWeight: "var(--apa-weight-semibold)",
+    minHeight: "var(--apa-touch)",
+    textTransform: "none",
+    ...FOKUS,
+  },
+  "& .data-selected-file": {
+    display: "block",
+    marginTop: "var(--apa-s2)",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+    overflowWrap: "anywhere",
+  },
+
+  /* Prazdny stav ze sdileneho Data.jsx: tlumena ikona, nadpis a detail.
+     Prepisujeme jen geometrii a --apa-* typografii, data-ui hooky zustaji. */
+  "& .pap-data-empty": {
+    alignItems: "center",
+    maxWidth: "100%",
+    gap: "var(--apa-s1)",
+    padding: "var(--apa-s4) var(--apa-s2)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-card)",
+    backgroundColor: "var(--apa-surface-2)",
+    textAlign: "center",
+  },
+  "& .pap-data-empty__icon": {
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: "var(--apa-s5)",
+    marginBottom: 0,
+  },
+  "& .pap-data-empty__title": {
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-lg)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .pap-data-empty__detail": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+    maxWidth: "46ch",
+  },
+};
+
+/* Pruh meri velikost zalohy proti 5 MB limitu. Draha i vypln cestuji
+   z --apa-* tokenu, zaobleni je kapsle, zadny cizi odstin. */
+const PROGRESS_SX = {
+  my: "var(--apa-s2)",
+  borderRadius: "var(--apa-radius-capsule)",
+  backgroundColor: "var(--apa-surface-2)",
+  "& .MuiLinearProgress-bar": {
+    borderRadius: "var(--apa-radius-capsule)",
+    backgroundColor: "var(--apa-accent)",
+  },
+};
+
+/* Hlaseni rozlisuje uspech od chyby nejen barvou: kazdy alert nese
+   textovy popisek (label) a roli status/alert z UiAlert. Levany pruh
+   je podpora, vyznam nese text. */
+const ALERT_SX = {
+  alignItems: "flex-start",
+  border: "1px solid var(--apa-separator)",
+  borderRadius: "var(--apa-radius-control)",
+  backgroundColor: "var(--apa-surface-2)",
+  color: "var(--apa-text)",
+  fontFamily: "var(--apa-font-family)",
+  fontSize: "var(--apa-font-size-sm)",
+  lineHeight: "var(--apa-line-base)",
+  "& .MuiAlert-message": { padding: 0 },
+};
+const ALERT_OK_SX = { ...ALERT_SX, borderLeft: "4px solid var(--apa-success)" };
+const ALERT_CHYBA_SX = { ...ALERT_SX, borderLeft: "4px solid var(--apa-danger)" };
+
+/* Dialog sedi v portale mimo koren, proto nese vlastni slovnik. Paper ma
+   role="dialog", aria-modal="true" a aria-labelledby se stabilnim id primo
+   v PaperProps, protoze to cti vzhled-test.js. Zadne sklo obsahu. */
+const DIALOG_PAPER = {
+  fontFamily: "var(--apa-font-family)",
+  color: "var(--apa-text)",
+  backgroundColor: "var(--apa-surface)",
+  border: "1px solid var(--apa-separator)",
+  borderRadius: "var(--apa-radius-sheet)",
+  boxShadow: "var(--apa-shadow-3)",
+  "& .MuiDialogTitle-root": {
+    padding: "var(--apa-s3) var(--apa-s3) var(--apa-s1)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-lg)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .MuiDialogContent-root": {
+    padding: "var(--apa-s2) var(--apa-s3)",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+  },
+  "& .MuiDialogActions-root": {
+    flexWrap: "wrap",
+    gap: "var(--apa-s1)",
+    padding: "var(--apa-s2) var(--apa-s3) var(--apa-s3)",
+  },
+  "& .MuiButton-root": {
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    fontWeight: "var(--apa-weight-semibold)",
+    minHeight: "var(--apa-touch)",
+    textTransform: "none",
+    ...FOKUS,
+  },
+  "& .MuiFormControlLabel-label": {
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+  },
+};
 
 function data() {
   const D = window.Etalon?.data;
@@ -117,18 +415,20 @@ export function DataWorkspace() {
   };
 
   return (
-    <Box className="s4-workspace s4-quiet" data-view="data" data-p="data">
-      <header className="s4-head">
-        <p className="s4-eyebrow">Settings · Data</p>
-        <Typography className="s4-title" component="h1">Data and backup</Typography>
-        <p className="s4-intro">
-          Your records live only in Supabase. Offline there is just the app
-          shell. Nothing here is invented.
-        </p>
+    <Box className="work-root data-workspace" data-view="data" data-p="data" sx={DESIGN}>
+      <header className="work-head">
+        <div className="work-head-copy">
+          <p className="work-eyebrow">Settings · Data</p>
+          <Typography className="work-title" component="h1">Data and backup</Typography>
+          <p className="work-intro">
+            Your records live only in Supabase. Offline there is just the app
+            shell. Nothing here is invented.
+          </p>
+        </div>
       </header>
 
-      <Box component="section" className="s4-card">
-        <Typography className="s4-section-title" component="h2">What is stored</Typography>
+      <Box component="section" className="data-card data-card-pad">
+        <Typography className="data-card-title" component="h2">What is stored</Typography>
         {prazdno ? (
           /* Sdilena EmptyState drzi data-ui="empty-state" i nazev titulku;
              data-p="prazdno" cte brana vzhled a text zustava anglicky. */
@@ -139,31 +439,31 @@ export function DataWorkspace() {
             detail="Clients, jobs and promises appear here once you save them."
           />
         ) : (
-          <div className="s4-metrics" data-p="pocty">
-            <div className="s4-metric">
-              <span className="s4-metric-label">Clients</span>
-              <span className="s4-metric-value">{cislo(klienti)}</span>
+          <div className="data-metrics" data-p="pocty">
+            <div className="data-metric">
+              <span className="data-metric-label">Clients</span>
+              <span className="data-metric-value">{cislo(klienti)}</span>
             </div>
-            <div className="s4-metric">
-              <span className="s4-metric-label">Jobs</span>
-              <span className="s4-metric-value">{cislo(zakazky)}</span>
+            <div className="data-metric">
+              <span className="data-metric-label">Jobs</span>
+              <span className="data-metric-value">{cislo(zakazky)}</span>
             </div>
-            <div className="s4-metric">
-              <span className="s4-metric-label">Promises</span>
-              <span className="s4-metric-value">{cislo(sliby)}</span>
+            <div className="data-metric">
+              <span className="data-metric-label">Promises</span>
+              <span className="data-metric-value">{cislo(sliby)}</span>
             </div>
           </div>
         )}
       </Box>
 
-      <Box component="section" className="s4-card">
-        <Typography className="s4-section-title" component="h2">Backup</Typography>
-        <p className="s4-text">
+      <Box component="section" className="data-card data-card-pad">
+        <Typography className="data-card-title" component="h2">Backup</Typography>
+        <p className="data-copy">
           One full transfer is the measure. Backups stay in window memory until
           you save a file; nothing is sent anywhere else.
         </p>
-        <div className="s4-row" data-p="zalohaVelikost">
-          <span className="s4-row-label">Backup size</span>
+        <div className="data-row" data-p="zalohaVelikost">
+          <span className="data-row-label">Backup size</span>
           <span>{cislo(Math.ceil(velikost / 1024))} kB</span>
         </div>
         <LinearProgress
@@ -171,13 +471,14 @@ export function DataWorkspace() {
           value={Math.min(100, Math.round((velikost / 5242880) * 100))}
           data-p="zalohaPruh"
           aria-label="Backup size relative to the 5 MB import limit"
-          sx={{ my: "var(--apa-s2)" }}
+          sx={PROGRESS_SX}
         />
         <UiAlert
           severity={prazdno ? "warning" : "info"}
           urgency="status"
           label="Backup status"
           data-p="zalohaStav"
+          sx={ALERT_SX}
         >
           <span data-p="zalohaVeta">
             {prazdno
@@ -185,13 +486,13 @@ export function DataWorkspace() {
               : "The database holds the copy. Save a file to take it with you."}
           </span>
         </UiAlert>
-        <div className="s4-actions">
+        <div className="data-actions">
           <Button
             variant="contained"
             startIcon={<AppIcon name="download" size={20} />}
             data-akce="export"
             onClick={ulozZalohu}
-            sx={{ minHeight: "var(--apa-touch)" }}
+            sx={TOUCH}
           >
             Save backup
           </Button>
@@ -200,7 +501,7 @@ export function DataWorkspace() {
             startIcon={<AppIcon name="upload" size={20} />}
             data-akce="import"
             onClick={() => soubor.current?.click()}
-            sx={{ minHeight: "var(--apa-touch)" }}
+            sx={TOUCH}
           >
             Load backup
           </Button>
@@ -214,7 +515,7 @@ export function DataWorkspace() {
             onChange={nactiZalohu}
           />
         </div>
-        {vybrano && <span data-p="vybranySoubor">{vybrano}</span>}
+        {vybrano && <span className="data-selected-file" data-p="vybranySoubor">{vybrano}</span>}
         {/* A4 (audit 188, 196): uspech ma success, selhani error; data-p zustava. */}
         {veta && (
           <UiAlert
@@ -222,16 +523,16 @@ export function DataWorkspace() {
             urgency={vetaChyba ? "alert" : "status"}
             label={vetaChyba ? "Backup error" : "Backup confirmation"}
             data-p="zalohaHlaseni"
-            sx={{ mt: "var(--apa-s2)" }}
+            sx={vetaChyba ? ALERT_CHYBA_SX : ALERT_OK_SX}
           >
             {veta}
           </UiAlert>
         )}
       </Box>
 
-      <Box component="section" className="s4-card">
-        <Typography className="s4-section-title" component="h2">Irreversible</Typography>
-        <p className="s4-text">
+      <Box component="section" className="data-card data-card-pad data-card--danger">
+        <Typography className="data-card-title" component="h2">Irreversible</Typography>
+        <p className="data-copy">
           To remove single invoices instead of everything, pick them in All
           invoices on Cash.
         </p>
@@ -240,7 +541,7 @@ export function DataWorkspace() {
           color="error"
           data-akce="vycisti"
           onClick={() => setPotvrzeni(true)}
-          sx={{ minHeight: "var(--apa-touch)" }}
+          sx={TOUCH}
         >
           Erase everything
         </Button>
@@ -249,13 +550,19 @@ export function DataWorkspace() {
       {/* A4 (audit 188, 195): brana cte atributy z prvku s role="dialog",
           ktery MUI dava na Paper, ne na koren Dialogu. Bez PaperProps by
           aria-modal chybela, proto ji sem prirazujeme stejne jako v
-          Documents.jsx:267-273, vcetne stabilniho id z nadpisu. */}
+          Documents.jsx, vcetne stabilniho id z nadpisu. */}
       <Dialog
         open={potvrzeni}
         onClose={() => setPotvrzeni(false)}
         data-p="potvrzeni"
         aria-labelledby="data-potvrd-nadpis"
-        PaperProps={{ "aria-modal": "true", "aria-labelledby": "data-potvrd-nadpis" }}
+        fullWidth
+        maxWidth="sm"
+        PaperProps={{
+          "aria-modal": "true",
+          "aria-labelledby": "data-potvrd-nadpis",
+          sx: DIALOG_PAPER,
+        }}
       >
         <DialogTitle id="data-potvrd-nadpis">Erase everything</DialogTitle>
         <DialogContent>
@@ -278,7 +585,7 @@ export function DataWorkspace() {
           <Button
             data-akce="zrus"
             onClick={() => setPotvrzeni(false)}
-            sx={{ minHeight: "var(--apa-touch)" }}
+            sx={TOUCH}
           >
             Cancel
           </Button>
@@ -288,7 +595,7 @@ export function DataWorkspace() {
             data-akce="vycistiOpravdu"
             disabled={!rozumim}
             onClick={vycistVse}
-            sx={{ minHeight: "var(--apa-touch)" }}
+            sx={TOUCH}
           >
             Erase everything
           </Button>
