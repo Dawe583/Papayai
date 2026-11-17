@@ -1079,6 +1079,41 @@ def osivo_seo() -> str:
         return "{}"
 
 
+def sestav_seo_verejny() -> str:
+    """Vyrobí sanitizovaný /seo.json, který se smí dát na veřejnou adresu.
+
+    PROČ TO VZNIKLO. app.js čte /seo.json (SEO_KDE), ale .vercelignore
+    vyřazuje syrový seo.json z repozitáře z nasazení, takže produkce
+    dostávala 404 a prázdnou kartu SEO. Syrový soubor tam nesmí (brána
+    seo-public-browser hlídá, že se neposílá), přitom veřejný seo-public.json
+    má jiný tvar a app.js by ho jako celek odmítl. Proto se z kanonického
+    veřejného souboru bere jen datum a vyrábí se tvar, který app.js přijme.
+
+    Soukromí: jen verze, datum a prázdné weby. Žádné domény, maily, otisky
+    ani klienti, takže se ven nic nevyzradí. Determinismus: pevné pořadí
+    klíčů, žádné běhové časové razítko, jediným vstupem je snapshot_date
+    z přejatého seo-public.json."""
+    den = ""
+    try:
+        data = json.loads((ROOT / "seo-public.json").read_text(encoding="utf-8"))
+        kandidat = data.get("snapshot_date", "")
+        if isinstance(kandidat, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", kandidat):
+            den = kandidat
+    except Exception:
+        # Chybějící nebo poškozený veřejný soubor nesmí zastavit sestavení;
+        # prázdné datum jen řekne app.js, že karta nemá co ukázat.
+        pass
+    return (
+        json.dumps(
+            {"verze": 1, "vzniklo": den, "weby": []},
+            ensure_ascii=True,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    )
+
+
 def osivo_seo_public() -> str:
     """Validate the served public artifact; only its absence permits legacy input."""
     cesta = ROOT / "seo-public.json"
@@ -2283,6 +2318,9 @@ def main() -> int:
 
     app = sestav_appku(css)
     (ven / "index.html").write_text(app, encoding="utf-8")
+    # Sanitizovaný /seo.json sedí vedle index.html v témže výstupu. Když
+    # PAPAYAI_OUT přesměruje sestavení, putuje jen tam, ne do kořene.
+    (ven / "seo.json").write_text(sestav_seo_verejny(), encoding="utf-8")
     # Obsluha se skládá ze zdroje preview/sw.js jen pro nasaditelný
     # výstup v kořeni. Vedlejší pracovní sestavení vlastní obsluhu nemá.
     razitko = sestav_obsluhu(app) if not vlastni else ""
@@ -2291,7 +2329,7 @@ def main() -> int:
     (ven / "nahled").mkdir(exist_ok=True)
     (ven / "nahled" / "index.html").write_text(galerie, encoding="utf-8")
 
-    zapsane = [ven / "index.html", ven / "nahled" / "index.html"]
+    zapsane = [ven / "index.html", ven / "seo.json", ven / "nahled" / "index.html"]
     if not vlastni:
         zapsane.insert(1, ROOT / "sw.js")
     potize = zkontroluj_zapsane(zapsane)
