@@ -1,0 +1,466 @@
+/* work.css - rozvrzeni workspaces S2 (Work a People) podle blueprintu
+   docs/31-template-adoption.md: radek metrik, strukturovana pracovni plocha,
+   tabulka nebo seznam plus right rail a responsivni sbaleni. Pouziva pouze
+   tokeny repozitare, zadne nove hodnoty, zadne zakazane pomlcky. */
+
+.work-root {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  color: var(--neu-ink);
+}
+
+.work-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.work-head-copy {
+  min-width: 0;
+  max-width: 62ch;
+}
+
+.work-eyebrow {
+  margin: 0 0 var(--s1);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--neu-ink-2);
+}
+
+.work-title {
+  margin: 0;
+  color: var(--neu-ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.work-intro {
+  margin: var(--s1) 0 0;
+  color: var(--neu-ink-2);
+  font-size: 14px;
+}
+
+.work-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+/* Dvanact sloupcu, 16px gutter; bez grid-template-areas, aby poradi v DOM
+   zustalo citelne pro brany (docs/31:203-207). */
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--s2);
+  min-width: 0;
+  align-items: stretch;
+}
+
+.work-col-12 { grid-column: span 12; min-width: 0; }
+.work-col-8  { grid-column: span 12; min-width: 0; }
+.work-col-6  { grid-column: span 12; min-width: 0; }
+.work-col-5  { grid-column: span 12; min-width: 0; }
+.work-col-4  { grid-column: span 12; min-width: 0; }
+.work-col-3  { grid-column: span 12; min-width: 0; }
+
+@media (min-width: 600px) {
+  .work-col-6, .work-col-5, .work-col-4, .work-col-3 { grid-column: span 6; }
+}
+
+@media (min-width: 900px) {
+  .work-col-8 { grid-column: span 8; }
+  .work-col-4 { grid-column: span 4; }
+  .work-col-5 { grid-column: span 5; }
+  .work-col-3 { grid-column: span 3; }
+}
+
+.work-card {
+  min-width: 0;
+  height: 100%;
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-thick);
+  color: var(--neu-ink);
+}
+
+.work-card-pad { padding: var(--s3); }
+
+.work-card-title {
+  margin: 0 0 var(--s1);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--neu-ink);
+}
+
+.work-card-sub {
+  margin: 0 0 var(--s2);
+  font-size: 13px;
+  color: var(--neu-ink-2);
+}
+
+.work-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .work-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.work-metric {
+  min-width: 0;
+  padding: var(--s2);
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-fill-1);
+}
+
+.work-metric-label {
+  display: block;
+  color: var(--neu-ink-2);
+  font-size: 12px;
+}
+
+.work-metric-value {
+  display: block;
+  margin-top: var(--s1);
+  color: var(--neu-ink);
+  font-size: 20px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.work-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.work-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 0;
+}
+
+@media (min-width: 600px) {
+  .work-table { min-width: 640px; }
+}
+
+.work-table th,
+.work-table td {
+  padding: var(--s1);
+  text-align: left;
+  border-bottom: 1px solid var(--mat-separator);
+  vertical-align: middle;
+}
+
+.work-table th {
+  color: var(--neu-ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.work-table td { font-size: 14px; }
+
+.work-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.work-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.work-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--s1);
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-fill-1);
+}
+
+.work-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.work-row-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--neu-ink-2);
+}
+
+.work-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s4) var(--s2);
+  text-align: center;
+}
+
+.work-empty-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--neu-ink);
+}
+
+.work-empty-copy {
+  margin: 0;
+  font-size: 13px;
+  color: var(--neu-ink-2);
+  max-width: 46ch;
+}
+
+/* Spojova cesta mezi seznamem a detailem klienta (table plus rail). */
+.work-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2);
+  min-width: 0;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .work-split { grid-template-columns: minmax(280px, 4fr) minmax(0, 8fr); }
+}
+
+.work-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.work-panel {
+  min-width: 0;
+  padding: var(--s2);
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+}
+
+.work-panel h3 {
+  margin: 0 0 var(--s1);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--neu-ink);
+}
+
+.work-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  margin: 0 0 var(--s2);
+}
+
+@media (min-width: 600px) {
+  .work-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.work-fact span {
+  display: block;
+  font-size: 12px;
+  color: var(--neu-ink-2);
+}
+
+.work-fact strong {
+  display: block;
+  margin-top: var(--s1);
+  font-size: 16px;
+  color: var(--neu-ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.work-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.work-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  min-width: 0;
+}
+
+@media (max-width: 599.95px) {
+  .work-form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.work-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.work-actions .work-grow { flex: 1 1 auto; }
+
+/* Pipeline: sloupce fazi; na telefonu vodorovny posun, na desktops mazice. */
+.work-board {
+  display: flex;
+  gap: var(--s2);
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: var(--s1);
+}
+
+.work-stage {
+  flex: 0 0 min(84vw, 280px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s2);
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-fill-1);
+}
+
+@media (min-width: 900px) {
+  .work-stage { flex: 1 1 0; }
+}
+
+.work-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+  font-weight: 700;
+  color: var(--neu-ink);
+}
+
+.work-stage-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-height: var(--s6);
+}
+
+.work-card-item {
+  min-width: 0;
+  padding: var(--s2);
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-thick);
+  cursor: pointer;
+}
+
+.work-card-item:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+}
+
+/* Kalendar: mrizka dni, 7 sloupcu, nemeni se po sbaleni. */
+.work-calendar-head,
+.work-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.work-calendar-dayname {
+  padding: var(--s1) 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--neu-ink-2);
+}
+
+.work-calendar-cell {
+  position: relative;
+  min-height: 72px;
+  padding: var(--s1);
+  border: 1px solid var(--mat-separator);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-fill-1);
+  cursor: pointer;
+}
+
+.work-calendar-cell:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+}
+
+.work-calendar-cell[data-today="true"] {
+  border-color: var(--akcent);
+}
+
+.work-calendar-cell[data-selected="true"] {
+  background: var(--mat-thick);
+}
+
+.work-calendar-num {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--neu-ink);
+}
+
+.work-calendar-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: var(--s1) 2px 0 0;
+  border-radius: 50%;
+  background: var(--neu-focus);
+}
+
+.work-notice {
+  padding: var(--s2);
+  border: 1px solid var(--mat-separator);
+  border-left: 4px solid var(--akcent);
+  border-radius: var(--neu-radius-m);
+  background: var(--mat-fill-1);
+  color: var(--neu-ink);
+  font-size: 14px;
+}
+
+.work-notice-error { border-left-color: var(--lg-error); }
+.work-notice-warn { border-left-color: var(--lg-warning); }
+
+.work-focus:focus-visible {
+  outline: 2px solid var(--neu-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-root * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
