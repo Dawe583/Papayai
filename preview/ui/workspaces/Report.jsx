@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Box, Typography } from "@mui/material";
+import { Box, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import { SegmentedControl } from "../components/Controls.jsx";
 import { MetricRow, MetricCard, Table, ChartFrame, EmptyState } from "../components/Data.jsx";
 import { subscribeDataChanged } from "../data-events.js";
@@ -89,10 +91,59 @@ function Bars({ values, muted = [] }) {
   );
 }
 
+// Sdilena SegmentedControl (Controls.jsx:318-388) propousti na jednotlive
+// prepinace jen data-value, ne libovolny data atribut. Brana projdi.js:1688 a
+// :1728 vsak cte primo [data-akce="kdo"][data-id] na klikanem prvku. Proto
+// pouzivame stejne MUI ToggleButtonGroup/ToggleButton, stejne tridy i stejna
+// data-ui jako sdilena kontrola, ale data atributy piseme na kazdou moznost
+// sami. Cizi soubor Controls.jsx neni v tomto uzlu vlastneny, upravit ho nelze.
+// loading je podporovano (aria-busy, data-state, zablokovani onChange), ale
+// filtr je mistni volba pohledu, proto zustava klikaci i bez prihlaseni.
+function WhoControl({ value, onChange, options, loading = false }) {
+  return (
+    <div className="ui-control ui-segmented"
+      data-ui="segmented-root"
+      data-state={loading ? "loading" : "default"}
+      data-loading={loading ? "true" : undefined}>
+      <span className="ui-field-label">Whose work</span>
+      <ToggleButtonGroup
+        exclusive
+        value={value}
+        onChange={(_event, next) => {
+          if (next != null && !loading) onChange(next);
+        }}
+        aria-label="Whose work"
+        aria-busy={loading || undefined}
+        className="ui-segmented-group"
+        data-ui="segmented-control">
+        {options.map((opt) => (
+          <ToggleButton
+            key={opt.value}
+            value={opt.value}
+            disabled={loading}
+            aria-label={opt.ariaLabel ?? opt.label}
+            className="ui-segmented-option"
+            data-ui="segmented-option"
+            data-value={opt.value}
+            data-akce="kdo"
+            data-id={opt.value}
+            data-selected={value === opt.value ? "true" : undefined}>
+            {opt.icon}
+            {opt.label}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+    </div>
+  );
+}
+
 export function ReportWorkspace() {
   const [version, setVersion] = useState(0);
   const [period, setPeriod] = useState("tyden");
   const [who, setWho] = useState("vsichni");
+  // Table v Data.jsx kresli sipku razeni, ale bez onSort by klik nic nedelal
+  // (audit 191 bod 1). Radime v pameti, zadny zapis do dat, zadna nova cesta.
+  const [sort, setSort] = useState({ key: "", direction: "asc" });
 
   useEffect(() => subscribeDataChanged(() => setVersion((current) => current + 1)), []);
 
@@ -124,14 +175,25 @@ export function ReportWorkspace() {
   const reviews = pairs.reduce((sum, item) => sum + (item.revizi || 0), 0);
   const empty = r.prazdny && !commits && !reviews && !obrat.obrat && !costs.celkem;
 
+  // Razeni jen nad aktualnim vyberem lidi; puvodni poradi z peoplePairs
+  // zustava nedotcene, takze se zadny clovek ani PR neztrati ani neprida.
+  const serazenePairs = useMemo(() => {
+    if (!sort.key) return pairs;
+    const smer = sort.direction === "desc" ? -1 : 1;
+    return [...pairs].sort((a, b) =>
+      ((Number(a[sort.key]) || 0) - (Number(b[sort.key]) || 0)) * smer);
+  }, [pairs, sort]);
+
   const periodOptions = [
     { value: "tyden", label: "Last week" },
     { value: "mesic", label: "Last month" },
     { value: "odFaktury", label: "Since the last invoice" },
   ];
+  // Ikona doplnuje slovo, aby vyber nezavisel jen na textu (HIG 2.1);
+  // currentColor MUI SvgIconu dedickuje barvu z tlacitka, zadny novy fill.
   const whoOptions = [
-    { value: "ja", label: "Me" },
-    { value: "vsichni", label: "Everyone" },
+    { value: "ja", label: "Me", icon: <PersonOutlineIcon aria-hidden="true" fontSize="small" /> },
+    { value: "vsichni", label: "Everyone", icon: <GroupsOutlinedIcon aria-hidden="true" fontSize="small" /> },
   ];
 
   const peopleColumns = [
@@ -177,20 +239,17 @@ export function ReportWorkspace() {
         <div className="money-form-grid">
           <SegmentedControl ariaLabel="Report period" label="Period" options={periodOptions}
             value={period} onChange={(_event, next) => { if (next) setPeriod(next); }} />
+          {/* Puvodni holene <button> nesly data-ui="segmented-option" ani tokenovy
+              cil a magicke 44 v inline style obchazelo --apa-touch. WhoControl
+              pouziva sdilenou anatomii, sipkovou navigaci a data-akce/data-id. */}
           {model.people.length > 1 && (
-            <div className="money-segment" role="group" aria-label="Whose work">
-              <span className="ui-field-label">Whose work</span>
-              {whoOptions.map((opt) => (
-                <button key={opt.value} type="button" data-akce="kdo" data-id={opt.value}
-                  aria-pressed={who === opt.value ? "true" : "false"}
-                  onClick={() => setWho(opt.value)} style={{ minHeight: 44, minWidth: 44 }}>
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            <WhoControl value={who} onChange={setWho} options={whoOptions} />
           )}
         </div>
-        <Typography component="p" variant="body2" color="text.secondary" className="money-note">
+        {/* Stav prihlaseni a synchronizace se meni behem zivota obrazovky;
+            bez live regiony ctenar zmenu neoznami (HIG 2.9, audit 195 G7). */}
+        <Typography component="p" variant="body2" color="text.secondary" className="money-note"
+          role="status">
           {!model.signedIn
             ? "Sign in through Settings to load your business data."
             : !model.sync.kdy
@@ -219,11 +278,13 @@ export function ReportWorkspace() {
                 hint={money(r.fakturovano)} />
             </Box>
             <Box data-p="penize">
-              <MetricCard label="Paid revenue" value={money(obrat.obrat)} unit="Kč"
+              {/* money() uz pripojuje " Kč", unit by z toho udelal "Kč Kč".
+                  Do value patri jen cislo, jednotku resi MetricCard (Data.jsx:344-348). */}
+              <MetricCard label="Paid revenue" value={count(obrat.obrat)} unit="Kč"
                 hint={`${count(obrat.faktur)} paid invoices`} />
             </Box>
             <Box data-p="naklady">
-              <MetricCard label="Costs" value={money(costs.celkem)} unit="Kč"
+              <MetricCard label="Costs" value={count(costs.celkem)} unit="Kč"
                 hint="Recurring and one off" />
             </Box>
           </MetricRow>
@@ -253,6 +314,15 @@ export function ReportWorkspace() {
                 ]}
                 textAlternative={`In ${range}, ${money(r.fakturovano)} was invoiced, ${money(obrat.obrat)} was paid and ${money(costs.celkem)} of costs were recorded. Exact values are in the cards above.`}>
                 <Bars values={[r.fakturovano, obrat.obrat, costs.celkem]} muted={[false, false, true]} />
+                {/* Treti pruh je odlisen jen pruhlednosti (money.css:130-133),
+                    coz HIG 2.1 zakazuje jako jediny nositel vyznamu. Popisky
+                    rikaji rozdil slovy; presna cisla nesou cards a tabulka
+                    v ChartFrame, zadna hodnota se tady nevymysli. */}
+                <div className="money-labels">
+                  <span className="money-label">Invoiced</span>
+                  <span className="money-label">Paid</span>
+                  <span className="money-label">Costs</span>
+                </div>
               </ChartFrame>
             </Box>
           </Box>
@@ -266,7 +336,11 @@ export function ReportWorkspace() {
               </Typography>
             </div>
             <Table caption="People with commits and reviews in the period" columns={peopleColumns}
-              rows={pairs} rowKey="jm" emptyText="No linked accounts in the activity file." />
+              rows={serazenePairs} rowKey="jm" emptyText="No linked accounts in the activity file."
+              sort={sort}
+              onSort={(key) => setSort((current) => current.key === key
+                ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
+                : { key, direction: "asc" })} />
           </Box>
 
           <Box className="money-section" data-p="text">
