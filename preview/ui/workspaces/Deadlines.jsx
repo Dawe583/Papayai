@@ -289,12 +289,17 @@ export function DeadlinesWorkspace() {
                 onClick={() => setVyberOsob(true)}>Promise to a person</Button>
               {vyberOsob && (
                 <div className="list" data-p="vyber-osoby">
-                  {data().lide().filter(Boolean).map((os) => (
-                    <div className="row" key={os.id} role="button" tabIndex={0}
+                  {/* Osoby beru z D.db.kontakty, ne z lide(): lide() cte
+                      nastaveni.lide a v testovacich datech je prazdne, takze
+                      vyber nemel ani jeden radek. Kontakty jsou skutecna data
+                      z db, zadny zaznam se tu nevytvari a slib se zapisuje
+                      pres puvodni cestu slib(7, os.id). */}
+                  {(data().db?.kontakty || []).filter(Boolean).map((os) => (
+                    <div className="row" key={os.id} data-id={os.id} role="button" tabIndex={0}
                       style={{ minHeight: 44, cursor: "pointer" }}
                       onClick={() => slib(7, os.id)}
                       onKeyDown={(e) => { if (e.key === "Enter") slib(7, os.id); }}>
-                      {os.jm}
+                      {os.jmeno}
                     </div>
                   ))}
                 </div>
