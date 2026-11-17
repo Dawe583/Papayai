@@ -11,6 +11,13 @@ import "./today.css";
 // S1: Inbox radí nezarazené zapisy. Kazdy prechod skladem prochazi D.zarad
 // nebo D.zaradVse, mazani je nevratne a vzdy za potvrzenim. Filtr Me a
 // Everyone cte D.filtr('hromadka') a zapisuje D.nastavFiltr.
+//
+// D79 vizualni prestavba: vsechny povrchy cerpaji z jedineho slovniku
+// --apa-* (tokens.css:20-159). today.css cte legacy nazvy --sN, --rule-d,
+// --r-s a --dotyk, proto je na koreni namapujeme na --apa-* hodnoty.
+// Rozestupy 8/16/24/40 a dotyk 44 bodu zustavaji stejne, takze se geometrie
+// radku neposouva; meni se jen viditelnost oddelovace, polomer karet a vyplne.
+// Zadny text, zadny data-hook a zadna cesta k Undo se nemeni.
 
 const PAGE_SIZE = 30;
 
@@ -253,10 +260,68 @@ export function InboxWorkspace() {
   return (
     <Box component="main" className="s1-workspace s1-inbox" data-view="hromadka" data-p="hromadka"
       sx={{
-        '& .s1-row': { flexWrap: 'nowrap' },
+        // D79: most legacy nazvu, ktere cte today.css, na jediny slovnik
+        // --apa-*. Hodnoty jsou totozne (8/16/24/40 a 44 bodu), takze se
+        // rozestupy radku ani touch cil neposouvaji. --rule-d byl
+        // ledva viditelny (rgba 0,29), --apa-separator je mereny token.
+        '--s1': 'var(--apa-s1)',
+        '--s2': 'var(--apa-s2)',
+        '--s3': 'var(--apa-s3)',
+        '--s4': 'var(--apa-s4)',
+        '--rule-d': 'var(--apa-separator)',
+        '--r-s': 'var(--apa-radius-control)',
+        '--dotyk': 'var(--apa-touch)',
+        // kompozice pravidlo 7 (kompozice.js:90) namerilo Inbox na 1920
+        // jen 3,3 procenta hustoty. Zarovnani na --ui-content (1440) obsah
+        // zahusti, zadny radek ani tlacitko se nezvetsuje.
+        maxWidth: 'var(--ui-content)',
+        marginInline: 'auto',
+        // shoda 402 proti 1440 (audit 202, W23): .s1-row v today.css:131
+        // mel flex-wrap:wrap, takze se s1-row-side na telefonu prelomil pod
+        // s1-row-main a pridal 52 bodu. Nowrap drzi oba sloupce vedle sebe.
+        '& .s1-row': {
+          flexWrap: 'nowrap',
+          borderBottomColor: 'var(--apa-separator)',
+        },
+        // Otevreny zapis mel v seznamu jen aria-pressed na tlacitku, ale
+        // vizualne byl stejny jako zbytek. Vybrany radek dostane tokenovy
+        // vypln z action-selected, bez zmeny velikosti ci poradi.
+        '& .s1-row-active': {
+          backgroundColor: 'var(--apa-action-selected)',
+          borderRadius: 'var(--apa-radius-control)',
+        },
+        // Karty i callout berou povrch, okraj a polomer z --apa-*. drive
+        // s1-metric-callout (today.css:77) mel border-style bez width,
+        // takze nebyl videt; ted je to skutecny vyrazny povrch.
+        '& .s1-section': {
+          backgroundColor: 'var(--apa-surface)',
+          borderColor: 'var(--apa-separator)',
+          borderRadius: 'var(--apa-radius-control)',
+        },
+        '& .s1-metric-callout': {
+          border: '1px solid var(--apa-separator)',
+          borderRadius: 'var(--apa-radius-control)',
+          backgroundColor: 'var(--apa-surface)',
+          padding: 'var(--apa-s2)',
+        },
+        // Hierarchie textu: misto MUI hex berou primary/secondary/tertiary
+        // z --apa-* maji 16,83/9,12/5,07:1 v Dni a 19,29/13,80/8,16 v Noci.
+        '& .s1-title': { color: 'var(--apa-text)' },
+        '& .s1-eyebrow': { color: 'var(--apa-text-tertiary)', letterSpacing: '0.08em' },
+        '& .s1-intro': { color: 'var(--apa-text-secondary)' },
+        '& .pap-data-metric__label': { color: 'var(--apa-text-secondary)' },
+        '& .pap-data-metric__value': { color: 'var(--apa-text)', fontVariantNumeric: 'tabular-nums' },
+        '& .pap-data-metric__hint': { color: 'var(--apa-text-tertiary)' },
+        // Barva zpravy zustava v tokenovem slovniku i v Noci; MUI palette
+        // odvozuje od light hex (theme.jsx:192-232). data-severity je na
+        // UiAlert vzdy (Overlays.jsx:606), takze select nepotrebuje class.
+        '& .ui-alert[data-severity="success"]': { borderColor: 'var(--apa-success)', color: 'var(--apa-text)' },
+        '& .ui-alert[data-severity="error"]': { borderColor: 'var(--apa-danger)', color: 'var(--apa-text)' },
+        '& .ui-alert[data-severity="warning"]': { borderColor: 'var(--apa-warning)', color: 'var(--apa-text)' },
+        '& .ui-alert[data-severity="info"]': { borderColor: 'var(--apa-accent)', color: 'var(--apa-text)' },
         // today.css:185 dal vsem focus ring currentColor, ktery na
         // akcentovem tlacitku nema mereny kontrast. --apa-focus ma
-        // 5,42:1 v Dni a 5,76:1 v Noci (tokens.css:92,123). Obrys je
+        // 5,42:1 v Dni a 5,76:1 v Noci (tokens.css:95,126). Obrys je
         // mimo rozvrzeni, takze geometrie zustava 0 bodu.
         '& :focus-visible': {
           outline: 'var(--apa-focus-width) solid var(--apa-focus)',
@@ -324,6 +389,14 @@ export function InboxWorkspace() {
                   }}
                   data-p="filtr"
                   aria-label="Inbox filter"
+                  // D79: indikator a popisky berou barvy z --apa-*, ne z
+                  // light palette v theme.jsx:192-232. MUI tabroot ma
+                  // vychozi minHeight 48 bodu, takze se geometrie neposouva.
+                  sx={{
+                    '& .MuiTabs-indicator': { backgroundColor: 'var(--apa-accent)' },
+                    '& .MuiTab-root': { color: 'var(--apa-text-secondary)' },
+                    '& .MuiTab-root.Mui-selected': { color: 'var(--apa-text)' },
+                  }}
                 >
                   <Tab value="ja" label="Me" data-akce="kdo" data-kdo="ja" />
                   <Tab value="vsichni" label="Everyone" data-akce="kdo" data-kdo="vsichni" />
@@ -355,7 +428,9 @@ export function InboxWorkspace() {
                   {visible.map((item) => {
                     const job = item.navrh ? model.jobsById.get(item.navrh) : null;
                     return (
-                      <ListItem disableGutters className="s1-row" key={item.id}
+                      <ListItem disableGutters
+                        className={`s1-row${activeId === item.id ? ' s1-row-active' : ''}`}
+                        key={item.id}
                         data-capture-note={item.id}>
                         <Checkbox
                           size="small"
@@ -366,7 +441,8 @@ export function InboxWorkspace() {
                         <div className="s1-row-main">
                           <Button className="s1-hit" size="small" variant="text"
                             data-capture-review={item.id} data-akce="zarad" data-id={item.id}
-                            aria-pressed={activeId === item.id} onClick={() => setActiveId(item.id)}>
+                            aria-pressed={activeId === item.id} onClick={() => setActiveId(item.id)}
+                            sx={{ color: 'var(--apa-text)', justifyContent: 'flex-start' }}>
                             <strong>{item.text || "Untitled note"}</strong>
                           </Button>
                           <Typography variant="caption" color="text.secondary">
@@ -375,13 +451,18 @@ export function InboxWorkspace() {
                           <Typography className="s1-measure" variant="body2">
                             {noteText(item)}
                           </Typography>
-                          <Typography variant="caption" color="text.secondary">
+                          {/* D79: popisek navrhu je pojmenovany, aby tlacitko
+                              File mohlo ctenecce rict, proc je pripadne
+                              neaktivni. Text ani hook se nemeni. */}
+                          <Typography variant="caption" id={`inbox-navrh-${item.id}`}
+                            sx={{ color: job ? 'var(--apa-accent)' : 'var(--apa-text-tertiary)' }}>
                             {job ? `Suggested job · ${job.name}` : "No job suggested"}
                           </Typography>
                         </div>
                         <div className="s1-row-side">
                           <Button className="s1-hit" size="small" variant="secondary"
                             data-capture-file-note={item.id} data-akce="svihZarad" data-id={item.id}
+                            aria-describedby={`inbox-navrh-${item.id}`}
                             disabled={!item.navrh} onClick={() => fileRow(item)}>
                             File
                           </Button>
@@ -404,6 +485,16 @@ export function InboxWorkspace() {
                     action={<Button className="s1-hit" variant="primary" data-go="zapis"
                       data-p="hromadkaPrazdnoTlacitko"
                       onClick={() => navigate("zapis")}>Capture</Button>}
+                    // D79: prazdny stav dostane stejny tokenovy povrch jako
+                    // karty; nadpis a detail cerpaji kontrastni --apa-* barvy.
+                    // Nazev, detail a data-ui hooky zustavaji doslovne stejne.
+                    sx={{
+                      border: '1px solid var(--apa-separator)',
+                      borderRadius: 'var(--apa-radius-control)',
+                      backgroundColor: 'var(--apa-surface)',
+                      '& .pap-data-empty__title': { color: 'var(--apa-text)' },
+                      '& .pap-data-empty__detail': { color: 'var(--apa-text-secondary)' },
+                    }}
                     {...{ "data-capture-inbox-empty": true }}
                   />
                 </div>
@@ -429,9 +520,24 @@ export function InboxWorkspace() {
             <CardContent>
               <div className="s1-actions">
                 <Typography variant="h6" component="h2">Open note</Typography>
-                <span aria-hidden="true" data-p="otevrenyIni">
+                {/* D79: iniciala byla holy znak bez povrchu, takze v Noci
+                    spllyvala s pozadim. Dekorativni medailon bere --apa-*
+                    barvy; aria-hidden zustava, zadny text se nemeni. */}
+                <Box component="span" aria-hidden="true" data-p="otevrenyIni"
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    minWidth: 'var(--apa-s4)',
+                    minHeight: 'var(--apa-s4)',
+                    borderRadius: 'var(--apa-radius-capsule)',
+                    backgroundColor: 'var(--apa-action-selected)',
+                    color: 'var(--apa-text-secondary)',
+                    fontWeight: 'var(--apa-weight-semibold)',
+                    fontSize: 'var(--apa-font-size-sm)',
+                  }}>
                   {active ? (data().jmenoCloveka(active.kdo) || "").slice(0, 1) : ""}
-                </span>
+                </Box>
               </div>
               {active ? (
                 <>
@@ -457,17 +563,27 @@ export function InboxWorkspace() {
                       <TextField {...params} label="Link to a job" data-capture-job-picker />
                     )}
                     noOptionsText="No jobs to link"
-                    // Audit 182 G6: theme.jsx:175 drzi light palette, takze
-                    // MUI odvozuje hover a selected z light hex i v Noci.
+                    // Audit 182 G6: theme.jsx:192-232 drzi light palette,
+                    // takze MUI odvozuje hover a selected z light hex i v Noci.
                     // Options sedi v Popperu mimo root (Autocomplete.js:652),
                     // proto je treba stylowat slot popperu, ne koren.
-                    // Barvy beru z tokens.css:96-98 a 127-129, cil 44 bodu
+                    // Barvy beru z tokens.css:99-101 a 130-132, cil 44 bodu
                     // drzi --apa-touch.
                     slotProps={{
                       popper: {
                         sx: {
+                          // Popper je mimo root (Autocomplete.js:652), proto
+                          // jeho povrch a text musime tokenizovat tady, ne
+                          // pres koren.
+                          '& .MuiAutocomplete-listbox': {
+                            backgroundColor: 'var(--apa-surface-2)',
+                          },
+                          '& .MuiAutocomplete-noOptions': {
+                            color: 'var(--apa-text-secondary)',
+                          },
                           '& .MuiAutocomplete-option': {
                             minHeight: 'var(--apa-touch)',
+                            color: 'var(--apa-text)',
                             '&:hover, &.Mui-focused, &.MuiAutocomplete-highlighted': {
                               backgroundColor: 'var(--apa-action-hover)',
                             },
@@ -483,6 +599,14 @@ export function InboxWorkspace() {
                       },
                     }}
                     sx={{
+                      // Vstup i popisek berou barvy z --apa-*; prislusne
+                      // hover/selected uz resi slot popperu vyse.
+                      '& .MuiAutocomplete-inputRoot': {
+                        backgroundColor: 'var(--apa-surface-2)',
+                        borderRadius: 'var(--apa-radius-control)',
+                      },
+                      '& .MuiAutocomplete-input': { color: 'var(--apa-text)' },
+                      '& .ui-field-label': { color: 'var(--apa-text-secondary)' },
                       '& .MuiAutocomplete-inputRoot.Mui-focused': {
                         outline: 'var(--apa-focus-width) solid var(--apa-focus)',
                         outlineOffset: 'var(--apa-focus-offset)',
@@ -510,6 +634,15 @@ export function InboxWorkspace() {
                   icon="inbox"
                   title="Select a note"
                   detail="Choose one item to inspect its full text, confirm a suggested job, or keep it unlinked."
+                  // Stejny tokenovy povrch jako v seznamu, bez zmeny textu
+                  // nebo hooku, ktere cte brana prazdno (prazdno.cjs:99).
+                  sx={{
+                    border: '1px solid var(--apa-separator)',
+                    borderRadius: 'var(--apa-radius-control)',
+                    backgroundColor: 'var(--apa-surface)',
+                    '& .pap-data-empty__title': { color: 'var(--apa-text)' },
+                    '& .pap-data-empty__detail': { color: 'var(--apa-text-secondary)' },
+                  }}
                 />
               )}
             </CardContent>
@@ -525,7 +658,11 @@ export function InboxWorkspace() {
                     return count ? (
                       <ListItem disableGutters className="s1-row" key={source}
                         aria-label={`${sourceLabel(source)}: ${count} note${count === 1 ? "" : "s"}`}>
-                        <span>{sourceLabel(source)}</span><strong>{count}</strong>
+                        <span>{sourceLabel(source)}</span>
+                        <Box component="strong"
+                          sx={{ color: 'var(--apa-text)', fontVariantNumeric: 'tabular-nums' }}>
+                          {count}
+                        </Box>
                       </ListItem>
                     ) : null;
                   })}
