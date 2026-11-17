@@ -124,7 +124,13 @@ Owner: `preview/build.py` only.
   `vzhled` and the six Apple component gates one at a time.
 - Measured result on 17 Nov 2026: the isolated build exits 0, emits 3414666
   characters (down from 5889776), registers 41 views and 2 sheets, has 0
-  `papayai-vision` markers, and passes `node --check`. Gates `build` and `fikce`
+  React bundle markers (`papayai-vision-shell-root` and
+  `papayai-vision-active`), and passes `node --check`. A later, broader audit
+  corrected the wording: five active lines still contain React or Vision
+  strings from two empty root divs, `preview/app.js:1203,1375` and
+  `preview/moduly/78-ukony.js:578`; a wider sweep finds 88 such lines, many of
+  them false positives inside a base64 font. Zero refers to the removed React
+  bundle, not to every string in the artifact. Gates `build` and `fikce`
   exit 0. Gate `vzhled` exits 1 at `vzhled-test.js:740` waiting for
   `[data-ui="vision-app-shell"][data-route="vyhled"] [data-ui="runway-workspace"]`.
   The earlier claim that `vzhled` would pass on this artifact was wrong and is
@@ -360,6 +366,29 @@ reproduced. The gstack `design-review` skill is deferred until the worktree is
 clean and the gate rewrites are verified; it requires a clean tree and a real
 visual pass, which would be misleading during an in-progress rebuild.
 
+## 7b. Dead layers after D67
+
+A read-only audit on 17 November found what remains on disk but no longer
+ships. Full evidence is in the orchestrator scratchpad `26-dead-layers.md`.
+
+- `preview/screens/36-prehled.html:6` and `preview/screens/49-ridic.html:9`
+  hold empty React root divs in the built artifact. The first carries the live
+  `data-public-seo-first-run` marker read by `preview/app.js:3423,3495`, so it
+  cannot be deleted before that marker is migrated.
+- `preview/build.py:1431-1453` keeps the now uncalled `sestav_vision_ui()`
+  helper, and `:1671` silently loads a nonexistent `components.css` through
+  the empty-returning `cti()` helper. Both are safe to clean in a build-owned
+  wave, not during a gate repair.
+- `preview/seo-public.css:27-33,54` styles a `.public-seo-gauge` that the view
+  never renders; the real element is a meter. `preview/design-system.css`
+  contains unused `.lg-*` component rules while its tokens remain live.
+  `preview/spolehlivost.css` is not included in the build at all.
+- Vision rules in `preview/apple-components.css:315,331,499` are NOT dead:
+  `preview/app.js:349,553` still draws those classes. Do not remove them.
+- The 47 vision-ui and 216 third-party graph nodes are source files on disk,
+  not shipped code. D67 explicitly keeps the sources, so deletion is an owner
+  decision, not a renderer cleanup.
+
 ## 8. Acceptance criteria
 
 1. One renderer in the shipping artifact, no React bundle or React CSS in
@@ -387,7 +416,7 @@ visual pass, which would be misleading during an in-progress rebuild.
 | 17 Nov 2026 | `grep -c '^  { klic:' prime/brany.js` = 95; `tasks/cil-apple.md` missing | Stale AGENTS.md figures named, not trusted |
 | 17 Nov 2026 | Wave 0 baseline: preflight fixed by installing PGlite to `${TMPDIR}/papayai-li-db-test`, repo package.json untouched | Four SQL gates now have their prerequisite |
 | 17 Nov 2026 | CI uses Python 3.12 (`.github/workflows/web.yml:24`); a foreign formatter introduced bare `except A, B` valid only in 3.14 | Three expressions restored to parenthesized form, `ast.parse(feature_version=(3,12))` OK |
-| 17 Nov 2026 | Isolated single-renderer build exit 0, 3414666 chars, 0 vision markers, 41 views, 2 sheets | React bundle removed from the shipped artifact |
+| 17 Nov 2026 | Isolated single-renderer build exit 0, 3414666 chars, 0 React bundle markers, 41 views, 2 sheets | React bundle removed from the shipped artifact; five inert React strings remain, one carrying the live `data-public-seo-first-run` marker |
 | 17 Nov 2026 | Gates `build` and `fikce` exit 0; gate `vzhled` exit 1 at `vzhled-test.js:740` | React coupling confirmed by measurement, Wave 1b added |
 
 No production deployment has been performed or authorized. The full 95-gate
