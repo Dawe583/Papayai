@@ -52,12 +52,17 @@ function archiveDestination(result) {
   return `#${result.kam}${result.id ? `:${result.id}` : ""}`;
 }
 
+/* Brana prazdno.cjs:163 a :229 vybira prazdne stavy pres [data-ui="empty-state"],
+   nadpis pres [data-ui="empty-state-title"] a telo pres [data-ui="empty-state-detail"].
+   Bez techto tri hooku nema stav smlouvu a brana ho preskoci i s merenim
+   kontrastu 4,5:1 (:273). Text, ikonu i tlacitko New order v hlavicce
+   (data-order-new, 44 px) ponechavame puvodne, jen pridavame tuto smlouvu. */
 function EmptyState({ title, children }) {
   return (
-    <div className="work-empty" role="status">
+    <div className="work-empty" role="status" data-ui="empty-state">
       <AppIcon name="file-text" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
-      <p className="work-empty-title">{title}</p>
-      <p className="work-empty-copy">{children}</p>
+      <p className="work-empty-title" data-ui="empty-state-title">{title}</p>
+      <p className="work-empty-copy" data-ui="empty-state-detail">{children}</p>
     </div>
   );
 }
