@@ -29,8 +29,11 @@ function number(value) {
   return data().cislo(Number(value) || 0);
 }
 
+// D79 N06: null neni "over a year", ale "model to nespocital". Kdyz chybi
+// zustatek, data.js:3966-3970 runway vypne a duvod rika proc; tvrdit pres rok
+// by byl vymysleny udaj. Stejne slovo cte i ChartFrame empty (N04 nize).
 function weeks(value) {
-  if (value === null || value === undefined) return "Over a year";
+  if (value === null || value === undefined) return "Beyond the model";
   return data().kusy(value, "week");
 }
 
@@ -50,11 +53,13 @@ function atRiskClients() {
   return (D.db.klienti || []).filter((client) => client && names[client.jmeno]);
 }
 
-// Vlastni SVG, staticky, zadna animace ani cizi graficky kod.
-function Bars({ values, muted = [] }) {
+// Vlastni SVG, staticky, zadna animace ani cizi graficky kod. D79 N03:
+// className odlisuje impact sloupec od runway sloupcu, aby root sx mohl
+// kazdemu grafu dat jiny --apa-* inkoust bez noveho raw hexu v komponente.
+function Bars({ values, muted = [], className }) {
   const top = Math.max(1, ...values.map((value) => Math.abs(Number(value) || 0)));
   return (
-    <svg className="money-bars" viewBox={`0 0 ${Math.max(values.length, 1) * 48} 120`}
+    <svg className={`money-bars${className ? ` ${className}` : ""}`} viewBox={`0 0 ${Math.max(values.length, 1) * 48} 120`}
       preserveAspectRatio="none" aria-hidden="true" focusable="false" data-s3-scenario-bars>
       {values.map((value, index) => {
         const height = Math.max(value ? 4 : 0, Math.abs(Number(value) || 0) / top * 100);
@@ -132,6 +137,26 @@ export function ScenariosWorkspace() {
 
   return (
     <Box component="main" className="money-workspace money-scenarios"
+      /* D79 N01-N04: jeden korenovy sx mapuje tento workspace na jediny
+         slovnik --apa-* z tokens.css, stejne jako Today.jsx:242-272. Zadny
+         novy hex, zadna nova zavislost, zadny glass na obsahove vrstve
+         (tokens.css:149-156). Barvy pruhu a focus kruhu jsou jedine vizualni
+         zmeny; oba se odviji z existujicich tokenu a jsou flag pro ZNOVU. */
+      sx={{
+        '& .money-eyebrow': { color: 'var(--apa-text-tertiary)' },
+        '& .money-intro, & .money-note, & .money-caption': { color: 'var(--apa-text-secondary)' },
+        // money.css:125 kresli rect pres currentColor; barevny zdroj tedy
+        // sedi do tokenu zde, ne do dalsiho CSS souboru ciziho vlastnika.
+        '& .money-bars': { color: 'var(--apa-accent)' },
+        '& .money-bars.money-bars-impact': { color: 'var(--apa-text-secondary)' },
+        // Summary v ChartFrame neni .ui-control, proto ho pokryje tento
+        // kruh. Jeho 44 px uz drzi sdilena data.css:575-583, zde se nic
+        // neprepisuje. Obrys je mimo tok, zadna nova geometrie.
+        '& :focus-visible': {
+          outline: 'var(--apa-focus-width) solid var(--apa-focus)',
+          outlineOffset: 'var(--apa-focus-offset)',
+        },
+      }}
       data-view="scenarios" data-p="scenarios" data-ui="scenarios-workspace">
       <header className="money-header">
         <div className="money-header-copy">
@@ -148,7 +173,12 @@ export function ScenariosWorkspace() {
             jmeno a odlisny aria-label by porusil WCAG 2.5.3 (jmeno musi
             obsahovat viditelny text). Sdilena Button nese 44 bodu, data-ui,
             data-state a focus-visible pres ui-control (controls.css:18). */}
+        {/* D79 N05: explicitni 44 px cil z --apa-touch (tokens.css:36).
+            Sdilena Controls.css uz stejnou hodnotu drzi, token ji zde dela
+            viditelnou a nemeri se zadna nova geometrie. Text, ikona, hook
+            a disabled stav zustavaji. */}
         <Button variant="secondary" onClick={reset} disabled={!pulled}
+          sx={{ minHeight: "var(--apa-touch)" }}
           startIcon={<RestartAltIcon />}>Clear levers</Button>
       </header>
 
@@ -161,7 +191,9 @@ export function ScenariosWorkspace() {
         </UiAlert>
       )}
 
-      <MetricRow>
+      {/* D79 N04: rada metrik je pojmenovana skupina. Bez jmena cte ctenarka
+          pet cisel bez souvislosti; data-ui="metric-row" z Data.jsx zustava. */}
+      <MetricRow role="group" aria-label="Scenario comparison">
         <Box data-p="predTydnu">
           <MetricCard label="Runway today" value={weeks(beforeWeeks)} hint="Without any change" />
         </Box>
@@ -175,7 +207,13 @@ export function ScenariosWorkspace() {
         </Box>
         <Box data-p="rozdil">
           <MetricCard label="Difference" value={result.rozdilTydnu === null ? "Unknown" : weeks(result.rozdilTydnu)}
-            hint={result.rozdilTydnu === null ? "One runway sits beyond the model" : "Change in runway"} />
+            /* D79 N06: bez zustatku neni duvodem "beyond the model", ale
+               "runway se vypocita az po zustatku" (data.js:3969). */
+            hint={!hasBalance
+              ? "Runway needs an opening balance"
+              : result.rozdilTydnu === null
+                ? "One runway sits beyond the model"
+                : "Change in runway"} />
         </Box>
         <Box data-p="dopad">
           {/* G5: jednotka Kc zustava v unit, cislo nese jen hodnotu. Puvodni
@@ -197,14 +235,23 @@ export function ScenariosWorkspace() {
           <ChartFrame title="Runway before and after" caption="Weeks until the account reaches zero"
             units="weeks"
             empty={runwayUncertain}
-            emptyText="A runway extends beyond the model."
+            /* D79 N04/N06: prazdny graf zustava pro null runway netknuty.
+               Rozlisujeme jen duvod: bez zustatku se runway vubec nepocita,
+               za obzorem je odhad. Oba texty jsou anglicke a bez fikce. */
+            emptyText={hasBalance
+              ? "A runway extends beyond the model."
+              : "A runway needs an opening balance. Set one in the Runway workspace."}
             series={[{ key: "weeks", label: "Runway" }]}
             points={[
               { label: "Today", weeks: weeks(beforeWeeks) },
               { label: "Scenario", weeks: weeks(afterWeeks) },
             ]}
             textAlternative={`Runway today is ${weeks(beforeWeeks)}. With the pulled levers it is ${weeks(afterWeeks)}. ${
-              result.rozdilTydnu === null ? "The difference is not counted because one runway sits beyond the model." : `Difference: ${weeks(result.rozdilTydnu)}.`
+              result.rozdilTydnu === null
+                ? hasBalance
+                  ? "The difference is not counted because one runway sits beyond the model."
+                  : "The difference is not counted because runway needs an opening balance."
+                : `Difference: ${weeks(result.rozdilTydnu)}.`
             }`}>
             <div className="money-plot-body">
               <Bars values={[beforeWeeks, afterWeeks]} muted={[true, false]} />
@@ -219,16 +266,21 @@ export function ScenariosWorkspace() {
           <ChartFrame title="Income impact within a year" caption="Difference over the twelve month horizon"
             units="Kč" series={[{ key: "impact", label: "Impact" }]}
             points={[{ label: "Impact", impact: number(result.dopadKc) }]}
-            textAlternative={pulled
-              ? `The pulled levers change income within a year by ${money(result.dopadKc)}.`
-              : "No lever is pulled, so the income impact is zero."}>
+            /* N09: aktivni jezdec muze mit nulovy dopad (volno pred prusecikem,
+               data.js:3954). Rict "change by 0 Kc" protireci viditelnemu
+               "No change"; textova alternativa rika to same slovem. */
+            textAlternative={result.dopadKc === 0
+              ? pulled
+                ? "The pulled levers do not change income within a year."
+                : "No lever is pulled, so the income impact is zero."
+              : `The pulled levers change income within a year by ${money(result.dopadKc)}.`}>
             {/* V5-23: sloupec kresli absolutni castku, takze by ztrata
                 vypadala jako zisk. HIG 2.10 zakazuje, aby smer hodnoty nesla
                 jen skryta tabulka pod details; pridavame viditelny popisek
                 se znaminkem a slovem. Barva ani pruhlednost nejsou jedinym
                 nositelem vyznamu a textova alternativa zustava. */}
             <div className="money-plot-body">
-              <Bars values={[Math.abs(result.dopadKc)]} />
+              <Bars values={[Math.abs(result.dopadKc)]} className="money-bars-impact" />
               <div className="money-labels">
                 <span className="money-label">
                   {result.dopadKc < 0 ? "Less income" : result.dopadKc > 0 ? "More income" : "No change"}: {money(result.dopadKc)}
@@ -242,7 +294,10 @@ export function ScenariosWorkspace() {
       <Box className="money-columns">
         <Box className="money-column money-section" data-p="pristroj">
           <Typography component="h2" variant="h5" gutterBottom>Pull a lever</Typography>
-          <div className="money-form">
+          {/* D79 N04: ctyri jezdce jsou pojmenovana skupina; role=group neni
+              ovladaci prvek, brana ji jako bezJmena nepocita. Vsechny input
+              hooky, nativni select a helperTexty zustavaji nedotceny. */}
+          <div className="money-form" role="group" aria-label="Scenario levers">
             <div className="money-form-grid">
               <TextField label="New job price, Kč" inputMode="decimal" value={levers.jobAmount}
                 inputProps={{ "data-s3-scenario-job": true }}
@@ -277,9 +332,13 @@ export function ScenariosWorkspace() {
               ))}
             </TextField>
             <div className="money-form-grid">
+              {/* N08: "until signed" rikal opak toho, co model dela. data.js:3900
+                  pocita pausal jako jisty prijem jeste pred podpisem a varuje
+                  v seznamu varovani. Pomocny text je tedy strucny a pravdivy,
+                  riziko nese az warning; castka a hook se nemeni. */}
               <TextField label="Retainer, Kč a month" inputMode="decimal" value={levers.retainer}
                 onChange={(event) => setLevers({ ...levers, retainer: event.target.value })}
-                helperText="Counts as certain income until signed." />
+                helperText="Treated as certain income in this scenario." />
               <TextField label="Time off, weeks" inputMode="decimal" value={levers.weeks}
                 onChange={(event) => setLevers({ ...levers, weeks: event.target.value })} />
             </div>
@@ -302,7 +361,12 @@ export function ScenariosWorkspace() {
               <Box component="ul" className="money-list" aria-label="Scenario warnings">
                 {result.varovani.map((item, index) => (
                   <Box component="li" key={`${item.druh}-${index}`}>
-                    <UiAlert severity="warning" urgency="status" label="Scenario warning" className="money-error">{item.text}</UiAlert>
+                    {/* N08: kazdy alert mel stejne pristupne jmeno. Poradi
+                        dava ctenarce orientaci v seznamu, urgency="status"
+                        a viditelny text varovani zustavaji netknute. */}
+                    <UiAlert severity="warning" urgency="status"
+                      label={`Scenario warning ${index + 1} of ${result.varovani.length}`}
+                      className="money-error">{item.text}</UiAlert>
                   </Box>
                 ))}
               </Box>
