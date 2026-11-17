@@ -7,11 +7,11 @@
    klienta, že platba je na detailu vidět a že dlouhý název nerozbije
    rozvržení. Jsou to dvě různé otázky a každá má vlastní výstup.
 
-   D67 ODEBRALA REACT/VISION PLÁŠŤ. Všechny dřívější [data-ui="..."]
-   selektory zmizely, takže se měří na klasickém rozhraní: detail
-   zakázky .view[data-view="zakazka"] s [data-pole="nazev"], kartotéka
-   a detail klienta .view[data-view="klient"] a Hledání s polem
-   [data-pole="dotaz"]. Co se měří a jaké jsou prahy, zůstává totožné. */
+   D73 ZNOVU ZAVEDEN JEDINÝ RENDERER. Měří se React workspace uvnitř
+   [data-ui="app-content"] pod [data-ui="vision-app-shell"][data-route].
+   Navigace jde přes window.Etalon.app.jdi(); detail klienta kreslí
+   Clients.jsx, nikoli skrytý legacy modul. Co se měří a jaké jsou prahy,
+   zůstává totožné. */
 'use strict';
 const fs = require('node:fs');
 const http = require('node:http');
@@ -129,26 +129,26 @@ function makeServer() {
       localStorage.setItem('etalon-ucet', JSON.stringify({ verze: 1, relace: {
         token: 'test-token', obnova: 'test-refresh', platnost: Date.now() + 3600000,
         mail: 'ucin@dsak.tech', uid, kdy: '2026-09-25' } }));
-      // jdi() přesměruje klient i klient-plus na klienti (app.js:1032), takže
-      // se registrovaný detail klienta vykreslí přímo modulem, stejně jako
-      // to dělá projdi.js:732 v otevriPohledProAudit. Žádný React plášť.
-      window.__vazbyVykresliKlienta = function (id) {
-        const app = window.Etalon.app;
-        const root = document.querySelector('.view[data-view="klient"]');
-        const modul = window.Etalon.obrazovky && window.Etalon.obrazovky.klient;
-        if (!root || !modul || typeof modul.kresli !== 'function') return false;
-        app.jdi('klienti', id);
-        app.dojedVse();
-        if (!root.__vazbySestaveno) {
-          if (typeof modul.sestav === 'function') modul.sestav(root);
-          root.__vazbySestaveno = true;
+      // D73: jdi() přesměruje klient i klient-plus na klienti (app.js:1032)
+      // a React ClientsWorkspace přečte app.arg, takže se sám vykreslí se
+      // správným vybraným klientem. Žádné ruční kreslení legacy modulu.
+      window.__vazbyCekej = async function (route) {
+        for (let i = 0; i < 80; i++) {
+          const shell = document.querySelector('[data-ui="vision-app-shell"][data-route="' + route + '"]');
+          const view = document.querySelector('[data-ui="app-content"] [data-view="' + route + '"]');
+          if (shell && view) return true;
+          await new Promise(r => setTimeout(r, 50));
         }
-        document.querySelectorAll('.view.on').forEach(x => x.classList.remove('on'));
-        root.classList.add('on');
-        modul.kresli(root);
-        if (typeof modul.tik === 'function') modul.tik(root);
-        app.dojedVse();
-        return true;
+        return false;
+      };
+      window.__vazbyOtevriKlienta = async function (id) {
+        window.Etalon.app.jdi('klienti', id);
+        for (let i = 0; i < 80; i++) {
+          const detail = document.querySelector('[data-ui="app-content"] [data-view="klient"][data-people-selected-id="' + id + '"]');
+          if (detail) return true;
+          await new Promise(r => setTimeout(r, 50));
+        }
+        return false;
       };
     }, UID);
     await page.goto(adresa);
@@ -156,6 +156,7 @@ function makeServer() {
     await page.waitForFunction(() => window.Etalon.ucet.mam() === true, null, { timeout: 20000 });
     await page.evaluate(() => { window.Etalon.data.nastav('uvidel', true); window.Etalon.app.prekresli(); });
     await page.waitForFunction(() => window.Etalon.data.db.klienti.length > 0, null, { timeout: 20000 });
+    await page.waitForSelector('[data-ui="vision-app-shell"][data-route]', { timeout: 20000 });
 
     // Zakázka s dlouhým názvem, zaplacenou a otevřenou fakturou. Vše jde do
     // dat přes veřejné API, ne přes vnitřní pole, aby se uložily a
@@ -171,6 +172,7 @@ function makeServer() {
       ); });
       window.Etalon.app.jdi('zakazka', id);
       await new Promise(r => setTimeout(r, 400));
+      await window.__vazbyCekej('zakazka');
       await window.Etalon.sklad.odesliVse();
       return { id, nazev: D.zakazka(id).nazev };
     }, DLOHY_NAZEV);
@@ -182,13 +184,13 @@ function makeServer() {
       await page.setViewportSize({ width: sirka, height: vyska });
       await page.waitForTimeout(350);
       const mereni = await page.evaluate(() => {
-        // Klasický detail zakázky. Název nese input [data-pole="nazev"]
-        // (05-zakazka.html:298); ten text SCOLLUJE sám, takže se jeho
+        // React detail zakázky (JobDetail.jsx:193). Název nese input
+        // [data-pole="nazev"] (:229); ten text SCOLLUJE sám, takže se jeho
         // vnitřní přetečení neměří. Měří se plocha a ořez řádků.
-        const v = document.querySelector('.view.on[data-view="zakazka"]');
+        const v = document.querySelector('[data-ui="app-content"] [data-view="zakazka"]');
         if (!v) throw new Error('detail zakazky se nevykreslil');
         const pole = v.querySelector('[data-pole="nazev"]');
-        const radky = Array.from(v.querySelectorAll('li, .row, .q-polozka'));
+        const radky = Array.from(v.querySelectorAll('li, .row, .q-polozka, .work-row'));
         const orezany = radky.filter(e => e.scrollWidth - e.clientWidth > 1)
           .map(e => (e.textContent || '').slice(0, 30));
         return {
@@ -208,25 +210,25 @@ function makeServer() {
     await page.waitForTimeout(300);
 
     // 2. Odkaz na klienta: řádek vede na správného klienta. Klik skutečně
-    // otevře kartotéku (app.aktualni === 'klienti'). Podrobnosti, které
-    // dřív nesl React pracovní prostor, nese registrovaný detail klienta
-    // .view[data-view="klient"]: jméno, kontakt, poznámka, otevřená částka
-    // a všech pět úkonů. Co se měří, zůstává totožné.
+    // otevře kartotéku (app.aktualni === 'klienti'). Podrobnosti nese
+    // React detail klienta [data-view="klient"] v [data-ui="app-content"]:
+    // jméno, kontakt, poznámka, otevřená částka a všech pět úkonů.
+    // Co se měří, zůstává totožné.
     const klient = await page.evaluate(async (jobId) => {
-      const v = document.querySelector('.view.on[data-view="zakazka"]');
+      const v = document.querySelector('[data-ui="app-content"] [data-view="zakazka"]');
       const radek = v && v.querySelector('[data-p="jbKlient"] [data-go="klient"]');
       if (!radek) return { chybi: true };
       const id = radek.getAttribute('data-id');
       radek.click();
       await new Promise(r => setTimeout(r, 900));
       const pohled = window.Etalon.app.aktualni;
-      if (!window.__vazbyVykresliKlienta(id)) return { chybi: true };
+      if (!await window.__vazbyOtevriKlienta(id)) return { chybi: true };
       await new Promise(r => setTimeout(r, 400));
-      const root = document.querySelector('.view.on[data-view="klient"]');
+      const root = document.querySelector('[data-ui="app-content"] [data-view="klient"]');
       const q = s => root && root.querySelector(s);
       const txt = s => { const e = q(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
-      const slot = q('[data-p="jmeno"]');
-      const adresa = q('[data-p="adresa"]');
+      const slot = q('.work-title');
+      const mail = q('[data-p="mail"]');
       const smaz = q('[data-akce="smazKlienta"]');
       const jobs = Array.from(root ? root.querySelectorAll('[data-p="zakazky"] [data-go="zakazka"]') : []);
       return {
@@ -235,11 +237,11 @@ function makeServer() {
         otevrel: !!root,
         jmeno: slot ? slot.textContent.trim() : null,
         hledany: window.Etalon.data.klient(id).jmeno,
-        primaryContact: adresa ? adresa.textContent.trim() : '',
-        note: txt('[data-p="clNote"]') || '',
-        // Otevřená částka je ve vlastním čísle panelu [data-p="clOtevrene"]
-        // ("Owed 2,000"), ne v součtu zaplaceného [data-p="utratil"].
-        owed: txt('[data-p="clOtevrene"]') || '',
+        primaryContact: mail ? mail.textContent.replace(/\s+/g, ' ').trim() : '',
+        note: txt('[data-p="mail"]') || '',
+        // Otevřená částka je ve vlastním čísle panelu [data-people-owed]
+        // ("Still owed 2,000 Kc"), ne v součtu zaplaceného [data-p="clObrat"].
+        owed: txt('[data-people-owed]') || '',
         promiseAction: !!q('[data-akce="slib"]'),
         deleteAction: !!(smaz && smaz.classList.contains('drzeni')),
         emailAction: !!q('[data-akce="crmEmail"]'),
@@ -274,31 +276,32 @@ function makeServer() {
     // každé tlačítko otevře to, co má, slib má vstup, šablona má volbu,
     // Pipeline vede na pipeline a smazání bez držení nedělá nic.
     const klientskeAkce = await page.evaluate(async () => {
-      const root = document.querySelector('.view.on[data-view="klient"]');
-      if (!root) throw new Error('klasický detail klienta se nevykreslil');
+      const root = document.querySelector('[data-ui="app-content"] [data-view="klient"]');
+      if (!root) throw new Error('React detail klienta se nevykreslil');
       const q = s => root.querySelector(s);
       const videt = el => el && el.getClientRects().length > 0;
-      // Promise má v legacy dvě plachty: text (app.js:1526) a lhůtu
-      // (app.js:1558), zatímco React měl obě pole v jednom dialogu.
-      // Měří se oba vstupy, jen ve dvou krocích.
+      // D73: Promise má oba vstupy v jedné MUI plachtě (Clients.jsx:365).
+      // Měří se textové pole [data-people-promise-text] a volba lhůty
+      // [data-people-promise-due]; obě musí být v dialogu přítomny.
       q('[data-akce="slib"]').click();
       await new Promise(r => setTimeout(r, 500));
-      const pl = document.querySelector('#plocha');
-      const nadpis = document.querySelector('#plocha-nadpis');
+      // Dialog se renderuje do portálu v body, ne do workspace. Vybere se
+      // viditelný dialog s názvem Promise, ne skrytý legacy .q-dialog.
+      const dlg = [...document.querySelectorAll('[role="dialog"]')]
+        .filter(x => videt(x) && /Promise/.test(x.textContent || ''))[0];
+      const nadpis = dlg && dlg.querySelector('.MuiDialogTitle-root');
       const promiseTitle = nadpis ? nadpis.textContent.trim() : null;
-      const promiseText = pl && pl.querySelector('textarea');
+      const promiseText = dlg && dlg.querySelector('[data-people-promise-text]');
       if (promiseText) {
-        promiseText.value = 'test promise';
+        const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(promiseText), 'value').set;
+        setter.call(promiseText, 'test promise');
         promiseText.dispatchEvent(new Event('input', { bubbles: true }));
       }
-      const ok = pl && pl.querySelector('[data-ok]');
-      if (ok) ok.click();
-      await new Promise(r => setTimeout(r, 700));
-      const pl2 = document.querySelector('#plocha');
-      const dueList = pl2 && pl2.querySelector('.list');
-      const promiseDue = !!(dueList && dueList.children.length);
+      const dueSelect = dlg && dlg.querySelector('[data-people-promise-due]');
+      const promiseDue = !!dueSelect && dueSelect.querySelectorAll('option').length > 0;
       const promiseField = !!(promiseText && promiseDue);
-      const cancelDue = pl2 && pl2.querySelector('[data-zrus]');
+      const cancelDue = dlg && [...dlg.querySelectorAll('button')]
+        .filter(b => (b.textContent || '').trim() === 'Cancel')[0];
       if (cancelDue) cancelDue.click();
       await new Promise(r => setTimeout(r, 400));
 
@@ -334,14 +337,14 @@ function makeServer() {
     // Tohle je ta past, ve které to v repu už jednou spadlo: jedna bezrána
     // cesta by brala cizí jméno a cizí zakázky jedním dotykem.
     // Zpátky na klienta, protože predchozí krok odšel na Pipeline.
-    await page.evaluate(() => window.__vazbyVykresliKlienta('k1'));
+    await page.evaluate(() => window.__vazbyOtevriKlienta('k1'));
     await page.waitForTimeout(1000);
     const drzeniProbe = await page.evaluate(() => {
-      const root = document.querySelector('.view.on[data-view="klient"]');
+      const root = document.querySelector('[data-ui="app-content"] [data-view="klient"]');
       const b = root && root.querySelector('[data-akce="smazKlienta"]');
-      // Třídu .drzeni nese tlačítko už ve fragmentu (18-klient.html:609) a
-      // práh 420 ms nasadí 40-obchod.js:2051. Chybějící značka by znamenala
-      // tlačítko, které se dá stisknout náhodným dotykem.
+      // Třídu .drzeni a práh 420 ms nese React tlačítko (Clients.jsx:275,
+      // data-drzeni="420"). Chybějící značka by znamenala tlačítko, které
+      // se dá stisknout náhodným dotykem.
       return { exists: !!b,
         drzeni: b ? b.classList.contains('drzeni') : false,
         prah: b ? Number(b.getAttribute('data-drzeni') || 0) : 0 };
@@ -354,12 +357,14 @@ function makeServer() {
     // Ověří zápis na server a reload. contact@example.test je vyhrazená
     // testovací adresa, skutečný účet se nepoužívá.
     const savedContact = await page.evaluate(() => {
-      const root = document.querySelector('.view.on[data-view="klient"]');
+      const root = document.querySelector('[data-ui="app-content"] [data-view="klient"]');
       const host = root && root.querySelector('[data-p="mail"]');
-      const adresa = host && host.querySelector('[data-p="adresa"]');
+      // React panel Contacts nese data-p="mail" (Clients.jsx:295); webová
+      // adresa [data-p="adresa"] (:298) se u klienta bez webu nevytvoří,
+      // takže se čte text panelu, který primární kontakt obsahuje.
       return { value: window.Etalon.data.klient('k1').kontakt,
         href: host && host.getAttribute('href') || null,
-        text: adresa ? adresa.textContent.trim() : null };
+        text: host ? host.textContent.replace(/\s+/g, ' ').trim() : null };
     });
     const storedClient = dvojice.tables.klienti.find(k => k.id === 'k1');
     report.push('primary contact save: ' + JSON.stringify({
@@ -369,15 +374,15 @@ function makeServer() {
     await page.waitForFunction(() => window.Etalon && window.Etalon.app &&
       window.Etalon.ucet && window.Etalon.ucet.mam() === true, null, { timeout: 20000 });
     await page.waitForFunction(() => window.Etalon.data.db.klienti.length > 0, null, { timeout: 20000 });
-    await page.evaluate(() => window.__vazbyVykresliKlienta('k1'));
+    await page.waitForSelector('[data-ui="vision-app-shell"][data-route]', { timeout: 20000 });
+    await page.evaluate(() => window.__vazbyOtevriKlienta('k1'));
     await page.waitForTimeout(1200);
     const reloadedContact = await page.evaluate(() => {
-      const root = document.querySelector('.view.on[data-view="klient"]');
+      const root = document.querySelector('[data-ui="app-content"] [data-view="klient"]');
       const host = root && root.querySelector('[data-p="mail"]');
-      const adresa = host && host.querySelector('[data-p="adresa"]');
       return { value: window.Etalon.data.klient('k1').kontakt,
         href: host && host.getAttribute('href') || null,
-        text: adresa ? adresa.textContent.trim() : null };
+        text: host ? host.textContent.replace(/\s+/g, ' ').trim() : null };
     });
     report.push('primary contact reload: ' + JSON.stringify(reloadedContact));
     const klientPoZpet = await page.evaluate(async () => {
@@ -387,7 +392,7 @@ function makeServer() {
       window.Etalon.app.zpet();
       await new Promise(r => setTimeout(r, 900));
       // Po Back je aktivní kartotéka; jméno klienta je v jejím seznamu.
-      const root = document.querySelector('.view.on[data-view="klienti"]');
+      const root = document.querySelector('[data-ui="app-content"] [data-view="klienti"]');
       const seznam = root && root.querySelector('[data-p="seznam"]');
       return {
         pohled: window.Etalon.app.aktualni,
@@ -400,14 +405,15 @@ function makeServer() {
     }
 
     // 4. Finance: zaplacená částka je na detailu vidět a Invoice nedělá
-    //    mrtvý konec. Čte se [data-p="zaplacenoLbl"] místo dřívějšího
-    //    React [data-job-financials], tlačítko je [data-akce="fakturovat"].
+    //    mrtvý konec. React panel Financials nese [data-p="zaplacenoLbl"]
+    //    (JobDetail.jsx:276), tlačítko je [data-akce="fakturovat"] (:308).
     const finance = await page.evaluate(async () => {
       const D = window.Etalon.data;
       const z = D.zive()[0];
       window.Etalon.app.jdi('zakazka', z.id);
       await new Promise(r => setTimeout(r, 900));
-      const v = document.querySelector('.view.on[data-view="zakazka"]');
+      await window.__vazbyCekej('zakazka');
+      const v = document.querySelector('[data-ui="app-content"] [data-view="zakazka"]');
       if (!v) throw new Error('detail zakazky se nevykreslil');
       const zaplHost = v.querySelector('[data-p="zaplacenoLbl"]');
       const zaplaceno = zaplHost ? zaplHost.textContent.trim() : '';
@@ -425,7 +431,8 @@ function makeServer() {
       }
       window.Etalon.app.jdi('klienti');
       await new Promise(r => setTimeout(r, 900));
-      const c = document.querySelector('.view.on[data-view="klienti"]');
+      await window.__vazbyCekej('klienti');
+      const c = document.querySelector('[data-ui="app-content"] [data-view="klienti"]');
       const spentHost = c && c.querySelector('[data-p="clObrat"]');
       const spent = spentHost ? spentHost.textContent.trim() : null;
       return { zaplaceno, poFakture, clientView: window.Etalon.app.aktualni, spent };
@@ -452,11 +459,12 @@ function makeServer() {
     const prazdno = await page.evaluate(async () => {
       window.Etalon.app.jdi('hledani');
       await new Promise(r => setTimeout(r, 700));
-      const v = document.querySelector('.view.on[data-view="hledani"]');
+      await window.__vazbyCekej('hledani');
+      const v = document.querySelector('[data-ui="app-content"] [data-view="hledani"]');
       if (!v) return { chybi: true };
-      // Klasické Hledání: řízené pole [data-pole="dotaz"], výsledky se
-      // překreslují na událost input (30-zapis.js:2024), Enter je jen
-      // potvrzení. Prázdný stav je .prazdno v [data-p="nalezy"].
+      // React Hledání (Search.jsx:76): řízené pole [data-pole="dotaz"] (:138),
+      // výsledky se překreslují na událost input. Prázdný stav je
+      // [data-p="nalezy"] [data-ui="empty-state"] (:159,192).
       const pole = v.querySelector('[data-pole="dotaz"]');
       if (!pole) return { chybi: true };
       const setter = Object.getOwnPropertyDescriptor(
@@ -466,16 +474,15 @@ function makeServer() {
       pole.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       await new Promise(r => setTimeout(r, 600));
       const videt = el => el && el.getClientRects().length > 0;
-      const p = v.querySelector('[data-p="nalezy"] .prazdno');
+      const p = v.querySelector('[data-p="nalezy"] [data-ui="empty-state"]');
       if (!p) return { chybi: true };
-      // Titulek je <b>, věta je holý textový uzel pod ním (30-zapis.js:1977).
-      const titulek = p.querySelector('b');
-      const veta = [...p.childNodes].filter(x => x !== titulek && x.nodeType === 3)
-        .map(x => x.textContent.trim()).join(' ');
-      // Akce zůstává v poli: "Vymazání dotazu zůstává v poli, takže se tu
-      // neopakuje druhé tlačítko" (30-zapis.js:209). Měří se viditelné
-      // tlačítko Clear search, které je jediným pravdivým dalším krokem
-      // (30-zapis.js:1974). Starý React plášť nabízel tlačítko v prázdné desce.
+      // Titulek nese [data-ui="empty-state-title"], věta pod ním
+      // [data-ui="empty-state-detail"] (Data.jsx:389,393).
+      const titulek = p.querySelector('[data-ui="empty-state-title"]');
+      const vetaEl = p.querySelector('[data-ui="empty-state-detail"]');
+      const veta = vetaEl ? vetaEl.textContent.trim() : '';
+      // Akce zůstává v poli jako tlačítko Clear ([data-akce="dotazVypni"],
+      // Search.jsx:144); měří se jeho viditelnost a popisek.
       const smaz = v.querySelector('[data-akce="dotazVypni"]');
       const akce = videt(smaz)
         ? [(smaz.getAttribute('aria-label') || smaz.textContent || '').trim()] : [];
