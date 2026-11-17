@@ -337,10 +337,12 @@ body.app:is(.skin-den,.skin-noc) .s-nabidka .mod:is(:hover,:focus-visible) .q-po
 body.app:is(.skin-den,.skin-noc) .s-nabidka .mod.je-aktualni .q-polozka { color:var(--neu-focus); border-radius:10px; background:var(--mat-fill-2) !important; box-shadow:none !important; }
 body.app:is(.skin-den,.skin-noc) .s-nabidka .mod.je-aktualni .q-polozka::before { content:none; }
 /* Popisek dlaždice na 1024 přetékal o 22 bodů (.mods sw422 proti w400,
-   měřeno 17. 11. 2026): .lbl měl min-width:auto a overflow:visible,
-   takže se neorezal a táhl řádek za šířku sloupce. Ořez se zachováním
-   třísloupcového rozvržení a plného textu v DOM. */
-body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .lbl { color:inherit !important; font-size:var(--t5); line-height:var(--t5-lh); font-weight:520; letter-spacing:0; text-align:left; text-shadow:none !important; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+   měřeno 17. 11. 2026): .lbl měl min-width:auto a overflow:visible a
+   táhl řádek za šířku sloupce. Samotný ořez (overflow:hidden, ellipsis)
+   sestřihl text, ale box zůstal 60 px a řetězec 60 -> 110 -> 126 -> 422
+   se nezměnil. Šířka 100 % a max-width:100 % svírají box na sloupec,
+   změřeno 22 -> 0. Třísloupcové rozvržení a plný text v DOM zůstávají. */
+body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .lbl { color:inherit !important; font-size:var(--t5); line-height:var(--t5-lh); font-weight:520; letter-spacing:0; text-align:left; text-shadow:none !important; min-width:0; width:100%; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 body.app:is(.skin-den,.skin-noc) .s-nabidka .mod.je-aktualni .lbl { color:inherit !important; font-weight:650; }
 body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .telo { min-width:0; flex:1; }
 body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .znak { margin:0; flex:0 0 24px; min-width:24px; height:24px; }
