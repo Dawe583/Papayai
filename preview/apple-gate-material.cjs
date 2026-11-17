@@ -106,7 +106,13 @@ const STAVOVA_VYPLN = {
 /* Měření jedné obrazovky. Běží v prohlížeči, takže si nesmí sáhnout
    na nic z Node a všechno si nese ve vstupu. */
 const ZMER = (vstup) => {
-  const view = document.querySelector('.view.on');
+  /* D67: React připojuje AppShell (preview/ui/AppShell.jsx:162) a jeho
+     useLayoutEffect nasadí papayai-vision-active, takže legacy .view.on je
+     skrytá a .stage * měří prázdno. Změřeno na build-react-apple v skin-noc:
+     původní rozsah 0 ploch, nový rozsah prehled 18, nastaveni 11, zakazky 6,
+     klienti 40, soukromi 1. Nový rozsah je obsahová vrstva Reactu; navigace
+     (AppBar, Drawer, tabbar) je mimo app-content a do měření nepatří. */
+  const view = document.querySelector('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]');
   if (!view) return null;
 
   const znacka = el => el.tagName.toLowerCase() +
@@ -224,7 +230,7 @@ const ZMER = (vstup) => {
   const mimo = [];
   const reliefy = [];
   let ploch = 0;
-  const vse = view.querySelectorAll('.stage *');
+  const vse = view.querySelectorAll('*');
   for (let i = 0; i < vse.length; i++) {
     const el = vse[i];
     if (!videt(el)) continue;
