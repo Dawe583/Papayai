@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { Box, Button, Select } from "@mui/material";
 import AppIcon from "../AppIcon.jsx";
 import { subscribeDataChanged } from "../data-events.js";
@@ -52,10 +53,15 @@ export default function PipelineWorkspace() {
   const [scope, setScope] = useState("all");
   const [layout, setLayout] = useState("board");
   /* Mobilni board ukazuje jednu pracovni fazi a prepinac ji vybere; na stole
-     je prepinac redundantni a board ukazuje cely rozsah. Hranice 700 bodu
-     je hranice brany pipeline-design-test.cjs:74, ne odhad z rozvrzeni. */
-  const [mobilni, setMobilni] = useState(() => window.innerWidth < 700);
+     je prepinac redundantni a board ukazuje cely rozsah. Hranice 900 bodu
+     sedi s work.css:95,135,269,368 a appshell.css:92,290 (min-width: 900px),
+     takze board i shell prepinaji najednou; drivejsi 700 delalo na 768 px
+     rozdil mezi boardem a okolim (audit 202 G1). */
+  const mobilni = useMediaQuery("(max-width: 899.95px)");
   const [vybranaFaze, setVybranaFaze] = useState(0);
+  /* zmen() zapisuje do Supabase a notify subscribeDataChanged; bez
+     prekresleni by board drzel stare castky a faze (Seo.jsx:41-43). */
+  const [, prekresli] = useState(0);
   /* Koncept objednavky zustava ve stavu i po dalkove zmente jmena klienta
      (40-obchod.js:4156-4166). React ho nesmi pri notifikaci ztratit. */
   const [draftKlient, setDraftKlient] = useState("");
@@ -83,19 +89,18 @@ export default function PipelineWorkspace() {
       const aktivni = document.activeElement;
       const koreny = rootRef.current;
       const sloupec = aktivni && koreny && koreny.contains(aktivni) && aktivni.closest("[data-crm-faze]");
-      const nyniMobilni = window.innerWidth < 700;
-      flushSync(() => {
-        setMobilni(nyniMobilni);
-        /*Legacy resize handler (40-obchod.js:4229-4238) selects the column
-          that owns the focused phase control when the viewport narrows. */
-        if (nyniMobilni && sloupec) setVybranaFaze(Number(sloupec.dataset.crmFaze));
-      });
+      /* Mobilni stav uz ridi useMediaQuery vyse; handler pouze dozene, aby
+         vybrana faze nasledovala sloupec s fokusem pri zuzeni na board
+         jedne faze (40-obchod.js:4229-4238). matchMedia cte aktualni sirku
+         jeste pred tim, nez React stihne prekreslit. */
+      const nyniMobilni = !window.matchMedia("(min-width: 900px)").matches;
+      if (nyniMobilni && sloupec) flushSync(() => setVybranaFaze(Number(sloupec.dataset.crmFaze)));
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  useEffect(() => subscribeDataChanged(() => {}), []);
+  useEffect(() => subscribeDataChanged(() => prekresli((x) => x + 1)), []);
 
   const sloupce = kanbanData();
   const aktivni = sloupce.filter((s) => s.faze < 6);
