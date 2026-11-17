@@ -12,6 +12,7 @@ import {
 import RefreshIcon from "@mui/icons-material/Refresh";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { EmptyState } from "../components/Data.jsx";
+import { UiAlert } from "../components/Overlays.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./misc.css";
 
@@ -43,6 +44,10 @@ function jdi(cil, id) {
 export function ProvozWorkspace() {
   const [stav, setStav] = useState(skladStav);
   const [zprava, setZprava] = useState("");
+  // W21 (audit 196 G3/G4): zprava muze byt uspech i selhani, takze si nesu
+  // puvod, nejen text. Holy <p role="status"> odstranoval rozdil mezi
+  // "Connection refreshed" a chybou. UiAlert urci severity podle vysledku.
+  const [jeChyba, setJeChyba] = useState(false);
 
   useEffect(() => subscribeDataChanged(() => setStav(skladStav())), []);
 
@@ -50,9 +55,11 @@ export function ProvozWorkspace() {
     try {
       window.Etalon?.sklad?.odesliVse?.();
       setZprava("Connection refreshed");
+      setJeChyba(false);
       setStav(skladStav());
     } catch (err) {
       setZprava(err?.message || "Connection could not be refreshed");
+      setJeChyba(true);
     }
   };
 
@@ -76,7 +83,12 @@ export function ProvozWorkspace() {
           style={{ width: 240, height: 240 }} aria-hidden="true" focusable="false">
           <path className="dil" d="M60 4 A56 56 0 1 1 59.9 4 Z M60 24 A36 36 0 1 0 60.1 24 Z" />
         </svg>
+        {/* W21 (audit 196 G8): jediny nemuiovsky ovladaci prvek na obrazovce
+            nesl pouze aria-label, ale zadny data hook, takze ho misc.css:161
+            neobslouzil tokenizovanym :focus-visible rinkem. data-p ho priradi
+            k existujicimu pravidlu; rozmer 44 i geometrii kresby nemenim. */}
         <button type="button" className="q-slunce-stred" aria-label={`Queued changes: ${cislo(fronta)}`}
+          data-p="frontaStred"
           style={{ width: 44, minWidth: 44, height: 44, padding: 0, boxSizing: "border-box" }}>
           <b style={{ fontSize: 16, lineHeight: 1 }}>{cislo(fronta)}</b>
         </button>
@@ -130,7 +142,13 @@ export function ProvozWorkspace() {
             Connection settings
           </Button>
         </div>
-        {zprava && <p className="s4-text" role="status">{zprava}</p>}
+        {/* W21: sdilena UiAlert (urgency status = aria-live polite, role status)
+            nese uspech i chybu jednim kontraktem; barva nikdy sama o sobe. */}
+        {zprava && (
+          <UiAlert urgency="status" severity={jeChyba ? "error" : "success"} sx={{ mt: 2 }}>
+            {zprava}
+          </UiAlert>
+        )}
       </Box>
     </Box>
   );
@@ -202,7 +220,10 @@ export function UkonyWorkspace() {
 
       <Box component="section" className="s4-card">
         <Typography className="s4-section-title" component="h2">Tasks</Typography>
-        <div className="s4-actions" data-p="ukolyFiltry">
+        {/* W21 (audit 196 G4): tri cipy bez spolecneho nazvu znely ve ctecce
+            jako tri izolovane "Priority N". role=group je pojmenuje, bez zmeny
+            viditelneho textu bez pocitu ovladacu (group neni control). */}
+        <div className="s4-actions" data-p="ukolyFiltry" role="group" aria-label="Filter by priority">
           {/* W20 (audit 186/196): 3 cipy priority filtru nesly vybrany stav jen
               barvou (primary vs default). aria-pressed ho dava i cteckam. */}
           {[1, 2, 3].map((p) => (
@@ -224,7 +245,9 @@ export function UkonyWorkspace() {
             Clear all
           </Button>
         </div>
-        {/* W20: i tlacitko Done v radku dostava minHeight 44 (--apa-touch). */}
+        {/* W20: i tlacitko Done v radku dostava minHeight 44 (--apa-touch).
+            W21: "Done" se opakuje u kazdeho ukolu, takze AX jmeno nese i nazev
+            ukolu; viditelne slovo "Done" zustava na zacatku (WCAG 2.5.3). */}
         <List data-p="ukoly">
           {filtrovane.length ? filtrovane.map((u) => (
             <ListItem
@@ -232,6 +255,7 @@ export function UkonyWorkspace() {
               divider
               secondaryAction={
                 <Button size="small" data-akce="splnit" onClick={() => oznac(u)}
+                  aria-label={`Done: ${u.text || "Task"}`}
                   sx={{ minHeight: 44 }}>
                   Done
                 </Button>
@@ -243,9 +267,17 @@ export function UkonyWorkspace() {
               />
             </ListItem>
           )) : (
-            <div className="s4-empty" data-p="ukolyPrazdno">
-              <Typography variant="body2">No tasks. A clear list is a state, not a bug.</Typography>
-            </div>
+            /* W21 (audit 196 G1/G8): lokalni div.s4-empty bez symbolu nahrazen
+               sdilenou EmptyState. W13 uz da komponente icon prop, takze ticho
+               dostava jeden --apa-text-tertiary symbol (inbox) a jednu vetu.
+               data-p="ukolyPrazdno" zustava, text i trasa zustavaji anglicke. */
+            <EmptyState
+              data-p="ukolyPrazdno"
+              icon="inbox"
+              title="No tasks yet"
+              detail="A clear list is a state, not a bug."
+              compact
+            />
           )}
         </List>
       </Box>
@@ -279,7 +311,9 @@ export function BoardWorkspace() {
           value={filtr}
           onChange={(e) => setFiltr(e.target.value)}
           fullWidth
-          sx={{ mb: 2 }}
+          /* W21 (audit 196 G6): mb 2 je 16 px, tedy --apa-s2. Pevny token
+             rika proc se odsazuje; vykreslena hodnota zustava 16 px. */
+          sx={{ mb: "var(--apa-s2)" }}
           inputProps={{ "data-pole": "boardFiltr" }}
         />
         <List data-p="boardSeznam">
@@ -302,12 +336,22 @@ export function BoardWorkspace() {
               <ListItemText primary={z.nazev || "Job"} />
             </ListItem>
           )) : (
-            <div className="s4-empty">
-              <Typography variant="body2">No jobs yet. Create the first one in Jobs.</Typography>
-              <Button variant="contained" data-akce="novaZakazka" onClick={() => jdi("nova")}>
-                New job
-              </Button>
-            </div>
+            /* W21 (audit 196 G1/G8): misto lokalniho div.s4-empty jedna sdilena
+               EmptyState s tlumenym symbolom briefcase, jednou vetou a akci.
+               data-akce="novaZakazka" a cil "nova" zustavaji; akce dostava
+               minHeight 44, protoze defaultni MUI contained meri jen cca 36 px. */
+            <EmptyState
+              icon="briefcase"
+              title="No jobs yet"
+              detail="Create the first one in Jobs."
+              compact
+              action={
+                <Button variant="contained" data-akce="novaZakazka"
+                  onClick={() => jdi("nova")} sx={{ minHeight: 44 }}>
+                  New job
+                </Button>
+              }
+            />
           )}
         </List>
         <p className="s4-text" data-p="boardPata">
@@ -357,12 +401,15 @@ export function ReportWorkspace() {
           </div>
         </div>
         {/* W20 (audit 186/196): rucni div empty state nemel data-ui hook.
-            Sdilena EmptyState dava stabilni empty-state znacku pro brany. */}
+            Sdilena EmptyState dava stabilni empty-state znacku pro brany.
+            W21 (audit 196 G4): puvodni "This device does not store invented
+            data" tvrdilo, ze zarizeni uklada realni data. Jedina trvala kopie
+            je Supabase, offline je jen shell; veta proto mluvi o uctu. */}
         {celkem === 0 && (
           <EmptyState
             data-p="reportPrazdno"
             title="No records yet"
-            detail="This device does not store invented data. Every number comes from your real records."
+            detail="Nothing here is invented. Every number comes from your records in your account."
             compact
           />
         )}
