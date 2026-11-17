@@ -120,19 +120,33 @@ export default function PromisesWorkspace() {
 
   const otevriNovy = (komu) => { setDialogKomu(komu); setNovyText(""); setDialogOpen(true); };
 
+  /* A5: klikaci divy v dialogu potrebuji roli, tabulaci a klavesnici
+     (Enter/Mezernik). Bez toho brana role narazi a uzivatel bez mysi se
+     k vyberu majitele nedostane (zmereno 17. 11. 2026). */
+  const naKlavesu = (akce) => (e) => {
+    if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); akce(); }
+  };
+  const vyberMajitele = (id) => () => { setDialogKomu(id); setOwnerDialogOpen(false); };
+
   const radekSlibu = (s) => {
     const st = slibStav(s);
     const komu = s.komu ? clientName(s.komu) : "";
     const zivych = s.komu ? (data().db.zakazky || []).filter((z) => z && z.klient === s.komu && z.faze < 6).length : 0;
     const prace = komu ? `${komu}${zivych ? ` · ${zivych} ${zivych === 1 ? "live job" : "live jobs"}` : ""}` : "No linked job";
+    const slovo = s.splneno ? "Undo" : "Done";
     return (
       <li className="work-row q-polozka slib" key={s.id} data-promise-id={s.id} data-promise-splneno={s.splneno} data-id={s.id} data-p="slib-radek">
-        <Button className="q-zatrzitko" role="checkbox" aria-checked={s.splneno} aria-label={s.text || "Promise"} variant="outlined" data-akce="splnit" data-id={s.id} onClick={() => splnit(s.id)} sx={{ minWidth: 44, minHeight: 44 }}>
-          {s.splneno ? "Undo" : "Done"}
+        {/* G3: jmeno checkboxu musi nest i viditelne sloveso (Done/Undo), nejen
+            text slibu, jinak ctenar nevi, jakou akce se tlacitko chysta udelat. */}
+        <Button className="q-zatrzitko" role="checkbox" aria-checked={s.splneno} aria-label={`${slovo}: ${s.text || "Promise"}`} variant="outlined" data-akce="splnit" data-id={s.id} onClick={() => splnit(s.id)} sx={{ minWidth: 44, minHeight: 44 }}>
+          {slovo}
         </Button>
         <span className="work-row-main"><strong className="co">{s.text || "Promise"}</strong><span className="work-row-sub">{prace}{s.kdo ? `, ${ownerName(s.kdo)}` : ""}</span></span>
         <Chip size="small" label={st.text} color={st.probehlo ? "warning" : st.hori ? "error" : "default"} />
-        <Button variant="text" data-akce="prirad" data-id={s.id} onClick={(e) => { e.stopPropagation(); priradMajitele(s.id, ""); }} title="Unassign" sx={{ minHeight: 44 }}>Assign</Button>
+        {/* F7: akce predava prazdne kdo, tedy rusi prirazeni. Popisek musi
+            rikat Unassign, aby sedel na skutecnost (zmereno 17. 11. 2026).
+            data-akce/data-id se nemeni, brana je cte. */}
+        <Button variant="text" data-akce="prirad" data-id={s.id} onClick={(e) => { e.stopPropagation(); priradMajitele(s.id, ""); }} title="Unassign" sx={{ minHeight: 44 }}>Unassign</Button>
       </li>
     );
   };
@@ -200,7 +214,10 @@ export default function PromisesWorkspace() {
       </div>
 
       <div className="work-toolbar">
-        <Button variant="outlined" startIcon={<AppIcon name="schedule" size={18} />} onClick={() => otevriNovy(null)} sx={{ minHeight: 44 }}>New promise</Button>
+        {/* schedule neni v AppIcon. IKONY ani v ikony.js, AppIcon by vykreslil
+            neviditelny placeholder. calendar je v knihovne a sedi k terminu
+            noveho slibu (overeno 17. 11. 2026). */}
+        <Button variant="outlined" startIcon={<AppIcon name="calendar" size={18} />} onClick={() => otevriNovy(null)} sx={{ minHeight: 44 }}>New promise</Button>
         {poloha === "sliby" && <Button variant="outlined" startIcon={<AppIcon name="users" size={18} />} onClick={() => setOwnerDialogOpen(true)} sx={{ minHeight: 44 }}>Assign owner</Button>}
       </div>
 
@@ -223,12 +240,15 @@ export default function PromisesWorkspace() {
         <DialogTitle>Who promised it</DialogTitle>
         <DialogContent>
           <div className="work-list">
-            {lidi.map((c) => (
-              <div className="work-row" key={c.id} onClick={() => { setDialogKomu(c.id); setOwnerDialogOpen(false); }} style={{ cursor: "pointer" }}>
-                <span className="work-row-main">{c.jm}</span><span className="work-row-sub">{c.id === data().ja() ? "that is me" : ""}</span>
-              </div>
-            ))}
-            <div className="work-row" onClick={() => { setDialogKomu(""); setOwnerDialogOpen(false); }} style={{ cursor: "pointer" }}>
+            {lidi.map((c) => {
+              const vyber = vyberMajitele(c.id);
+              return (
+                <div className="work-row" key={c.id} role="button" tabIndex={0} onClick={vyber} onKeyDown={naKlavesu(vyber)} style={{ cursor: "pointer" }}>
+                  <span className="work-row-main">{c.jm}</span><span className="work-row-sub">{c.id === data().ja() ? "that is me" : ""}</span>
+                </div>
+              );
+            })}
+            <div className="work-row" role="button" tabIndex={0} onClick={vyberMajitele("")} onKeyDown={naKlavesu(vyberMajitele(""))} style={{ cursor: "pointer" }}>
               <span className="work-row-main">Nobody</span><span className="work-row-sub">promise stays unassigned</span>
             </div>
           </div>
