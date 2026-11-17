@@ -286,7 +286,12 @@ function JobsTable({ model, onRefresh }) {
                 <TableCell colSpan={8}>
                   <EmptyState icon="briefcase" title={title} detail={copy} data-p="prazdno"
                     action={
-                      <Button data-clear-phase-filters={model.availableCount > 0 ? true : undefined}
+                      /* Akce prazdneho stavu potrebuje explicitni variantu outlined. Bez ni byl
+                         tento MUI Button textovy a v Noci mel modry inkoust 3.04:1, pod latkou
+                         4.5:1 (brana prazdno, 18. 11. 2026). Outlined aktivuje sdilenou opravu
+                         v data.css:359-373 s tokenem --neu-ink (15.9:1 Den, 5.60:1 Noc).
+                         Label, akce, data-haky, cil 44px a focus zustavaji netknute. */
+                      <Button variant="outlined" data-clear-phase-filters={model.availableCount > 0 ? true : undefined}
                         data-owner-filter={model.ownerFilter === "ja" && model.showOwnerFilter ? "everyone" : undefined}
                         data-go={!model.availableCount && !(model.ownerFilter === "ja" && model.showOwnerFilter) ? "nova" : undefined}
                         href={!model.availableCount && !(model.ownerFilter === "ja" && model.showOwnerFilter) ? "#nova" : undefined}
