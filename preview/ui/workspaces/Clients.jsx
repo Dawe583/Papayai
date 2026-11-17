@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   Box,
   Button,
@@ -8,9 +8,11 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  IconButton,
   TextField,
 } from "@mui/material";
 import AppIcon from "../AppIcon.jsx";
+import { UiAlert } from "../components/Overlays.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./work.css";
 
@@ -47,7 +49,11 @@ function data() {
 }
 
 function money(value) {
-  return `${data().cislo(Number(value) || 0)} Kc`;
+  /* Audit 185 :37 a 196 G4: v celem anglickem UI se ma psat spravne Kč,
+     ne Kc bez diakritiky. Brana ui02 cte z castky jen cislice (:264), takze
+     zmena znaku nemeni zadne tvrzeni ani hooks data-p="clObrat" a
+     data-people-owed. */
+  return `${data().cislo(Number(value) || 0)} Kč`;
 }
 
 function dateLabel(value) {
@@ -145,11 +151,28 @@ function Field({ label, inputProps, children, ...rest }) {
   return <TextField fullWidth label={label} inputProps={inputProps} {...rest}>{children}</TextField>;
 }
 
+/* HIG 2.7: kazdy modalni povrch musi mit zrejmy zpusob zavreni a jmeno.
+   MUI 5.18 generuje aria-labelledby samo, ale predavame vlastni id, aby
+   jmeno nezaviselo na poradi spreadu v knihovne. PaperProps doplnuje
+   aria-modal, ktere MUI samo nenasazuje (sdileny UiDialog to resi v
+   components/Overlays.jsx:155-161). Zaviraci IconButton je tichy, ne
+   contained, aby neprekrocil rohatku vyraznosti D76 (Clients 0 na 4).
+   Cancel zustava: brana role pozaduje zrusovaci tlacitko u dialogu
+   s destruktivni akci a ui02-vazby ho v plachte Promise hleda (:303-305). */
 function Sheet({ open, title, onClose, children }) {
+  const titleId = useId();
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>{title}</DialogTitle>
-      <DialogContent><div className="work-form" style={{ marginTop: "var(--s1)" }}>{children}</div></DialogContent>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm"
+      aria-labelledby={titleId}
+      PaperProps={{ "aria-modal": "true" }}>
+      <Box sx={{ position: "relative" }}>
+        <DialogTitle id={titleId} sx={{ pr: "var(--apa-s6)" }}>{title}</DialogTitle>
+        <IconButton aria-label="Close dialog" onClick={onClose}
+          sx={{ position: "absolute", top: "var(--apa-s1)", right: "var(--apa-s2)" }}>
+          <AppIcon name="x" size={20} />
+        </IconButton>
+      </Box>
+      <DialogContent><div className="work-form" style={{ marginTop: "var(--apa-s1)" }}>{children}</div></DialogContent>
       <DialogActions><Button onClick={onClose}>Cancel</Button></DialogActions>
     </Dialog>
   );
@@ -157,7 +180,11 @@ function Sheet({ open, title, onClose, children }) {
 
 function ClientHistory({ entries }) {
   if (!entries.length) {
-    return <div className="work-empty"><AppIcon name="history" size={32} barva="var(--neu-ink-2)" aria-hidden="true" /><p className="work-empty-copy">This relationship has no recorded history yet.</p></div>;
+    /* Audit 196 G8: ikona prazdneho stavu brala stary token --neu-ink-2,
+       ktery nereaguje na tmavy rezim ani na zvyseny kontrast. Jednotny
+       --apa-text-tertiary ma namereno 5,07:1 ve Dni a 8,16:1 v Noci
+       (tokens.css:87 a :118); text zustava doslova stejny. */
+    return <div className="work-empty"><AppIcon name="history" size={32} barva="var(--apa-text-tertiary)" /><p className="work-empty-copy">This relationship has no recorded history yet.</p></div>;
   }
   return (
     <ul className="work-list" data-p="historie">
@@ -189,6 +216,7 @@ function ClientProfile({ client, profile, onRefresh }) {
   const [promiseError, setPromiseError] = useState("");
   const [actionError, setActionError] = useState("");
   const deleteRef = useRef(null);
+  const activityHeadingId = useId();
 
   /* Drzeni smazani karty: jediny dotek by bral cizi jmeno a cizi zakazky. */
   useEffect(() => {
@@ -260,23 +288,26 @@ function ClientProfile({ client, profile, onRefresh }) {
       </div>
 
       <div className="work-toolbar" data-p="akce-klienta">
-        <Button variant="outlined" data-people-add-contact onClick={() => { setContactError(""); setContactDialog(true); }} sx={{ minHeight: 44 }}>Add contact</Button>
+        <Button variant="outlined" data-people-add-contact onClick={() => { setContactError(""); setContactDialog(true); }} sx={{ minHeight: "var(--apa-touch)" }}>Add contact</Button>
         {client.status === "lead" && (
           <>
-            <Button variant="contained" data-people-convert="klient" data-pole="stav" onClick={() => { setStatusError(""); setStatusDialog("klient"); }} sx={{ minHeight: 44 }}>Convert to client</Button>
-            <Button variant="outlined" data-people-convert="ztraceny" onClick={() => { setStatusError(""); setStatusDialog("ztraceny"); }} sx={{ minHeight: 44 }}>Mark lost</Button>
+            <Button variant="contained" data-people-convert="klient" data-pole="stav" onClick={() => { setStatusError(""); setStatusDialog("klient"); }} sx={{ minHeight: "var(--apa-touch)" }}>Convert to client</Button>
+            <Button variant="outlined" data-people-convert="ztraceny" onClick={() => { setStatusError(""); setStatusDialog("ztraceny"); }} sx={{ minHeight: "var(--apa-touch)" }}>Mark lost</Button>
           </>
         )}
         {/* Slib, posta a pipeline patri karte klienta; smazani je jedine tlacitko s drzenim. */}
-        <Button variant="outlined" data-people-promise data-akce="slib" onClick={() => { setPromiseError(""); setPromiseDialog(true); }} sx={{ minHeight: 44 }}>Promise</Button>
-        <Button variant="outlined" data-people-email data-akce="crmEmail" onClick={() => runAction("email", "Email templates are unavailable.")} sx={{ minHeight: 44 }}>E-mail template</Button>
-        <Button variant="outlined" data-people-pipeline data-akce="crmPipeline" onClick={() => runAction("pipeline", "Pipeline is unavailable.")} sx={{ minHeight: 44 }}>Pipeline</Button>
-        <Button variant="outlined" color="error" ref={deleteRef} className="q-btn drzeni" data-people-delete-client data-akce="smazKlienta" data-drzeni="420" sx={{ minHeight: 44 }}>Delete client</Button>
+        <Button variant="outlined" data-people-promise data-akce="slib" onClick={() => { setPromiseError(""); setPromiseDialog(true); }} sx={{ minHeight: "var(--apa-touch)" }}>Promise</Button>
+        <Button variant="outlined" data-people-email data-akce="crmEmail" onClick={() => runAction("email", "Email templates are unavailable.")} sx={{ minHeight: "var(--apa-touch)" }}>E-mail template</Button>
+        <Button variant="outlined" data-people-pipeline data-akce="crmPipeline" onClick={() => runAction("pipeline", "Pipeline is unavailable.")} sx={{ minHeight: "var(--apa-touch)" }}>Pipeline</Button>
+        <Button variant="outlined" color="error" ref={deleteRef} className="q-btn drzeni" data-people-delete-client data-akce="smazKlienta" data-drzeni="420" sx={{ minHeight: "var(--apa-touch)" }}>Delete client</Button>
       </div>
-      {actionError && <p className="work-notice work-notice-error" role="alert">{actionError}</p>}
+      {/* Sdilena UiAlert z components/Overlays.jsx dava chybe roli alert,
+          aria-live i jednotny tokenovy vzhled misto lokalniho p.work-notice.
+          Zobrazuje se jen pri chybe, takze zakladni DOM obrazovky nemeni. */}
+      {actionError && <UiAlert severity="error">{actionError}</UiAlert>}
 
       {client.activity && (
-        <Box className="work-notice work-notice-warn" data-people-attention>
+        <Box className="work-notice work-notice-warn" data-people-attention role="status">
           <strong>{client.activity.duvody.length} reasons to contact {client.name}</strong>
           <ul>{client.activity.duvody.map((reason, index) => <li key={index}>{reason.proc}</li>)}</ul>
         </Box>
@@ -319,20 +350,38 @@ function ClientProfile({ client, profile, onRefresh }) {
               <ul className="work-list">
                 {client.jobs.map((job) => (
                   <li className="work-row" key={job.id}>
-                    <span className="work-row-main"><a href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id} style={{ color: "inherit", textDecoration: "none" }}>
-                      <strong>{job.nazev || job.cislo || "Job"}</strong></a><span className="work-row-sub">{job.dalsiKrok || "No next step recorded"}</span></span>
+                    {/* Audit 196 :87 a work.css:483: odkaz dostane fokusni kruh pres
+                        --apa-focus misto drivejsiho holeho inline stylu. Barva z
+                        --apa-text a underline jen pri hover/ focus zustava ve
+                        tokenove vrstve; data-go a data-id zustavaji nedotceny. */}
+                    <span className="work-row-main"><Box component="a" href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id}
+                      className="work-focus"
+                      sx={{ color: "var(--apa-text)", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}>
+                      <strong>{job.nazev || job.cislo || "Job"}</strong></Box><span className="work-row-sub">{job.dalsiKrok || "No next step recorded"}</span></span>
                     {job.termin && <time dateTime={job.termin}>{dateLabel(job.termin)}</time>}
                   </li>
                 ))}
               </ul>
-            ) : <p className="work-empty-copy">No active jobs on the bench.</p>}
+            ) : (
+              /* Audit 196 G1: prazdny stav dostane jednu tichou ikonu z lokalni
+                 sady AppIcon a nemenny anglicky text. Barva --apa-text-
+                 tertiary je overena v obou kuzich, prazdno brana tyto lokalni
+                 divy necte (prazdno.cjs:140 cte jen data-ui=empty-state). */
+              <div className="work-empty">
+                <AppIcon name="briefcase" size={32} barva="var(--apa-text-tertiary)" />
+                <p className="work-empty-copy">No active jobs on the bench.</p>
+              </div>
+            )}
           </Card>
         </div>
 
         <div className="work-rail">
           <Card className="work-card work-card-pad">
-            <h2 className="work-card-title">Log an activity</h2>
-            <form className="work-form" onSubmit={logActivity}>
+            {/* HIG 2.7 a audit 195 G6: zapis aktivity je pojmenovany region,
+                ne anonymni forma. Save activity musi zustat viditelne
+                (ui02-vazby-test.cjs:318-333), proto se z cardy nedela modal. */}
+            <h2 className="work-card-title" id={activityHeadingId}>Log an activity</h2>
+            <form className="work-form" onSubmit={logActivity} aria-labelledby={activityHeadingId}>
               {/* Brana role (b97edf7) nasla na klient i klienti 1x bezRole
                   ze skryteho input.MuiSelect-nativeInput, 4 nalezly za 4
                   kombinace sirka x skin. Klienti renderuje tento profil
@@ -347,9 +396,9 @@ function ClientProfile({ client, profile, onRefresh }) {
                 inputProps={{ maxLength: 500, "data-people-activity-text": true }} />
               <Field label="Next step" value={nextStep} onChange={(e) => setNextStep(e.target.value)} inputProps={{ maxLength: 120, "data-people-next-step": true }} />
               <Field label="Follow-up date" type="date" value={nextDate} onChange={(e) => setNextDate(e.target.value)} InputLabelProps={{ shrink: true }} inputProps={{ "data-people-followup-date": true }} />
-              <Button type="submit" variant="contained" data-people-save-activity data-akce="crmAktivita" sx={{ minHeight: 48 }}>Save activity</Button>
+              <Button type="submit" variant="contained" data-people-save-activity data-akce="crmAktivita" sx={{ minHeight: "var(--apa-s5)" }}>Save activity</Button>
             </form>
-            {activityError && <p className="work-notice work-notice-error" role="alert">{activityError}</p>}
+            {activityError && <UiAlert severity="error">{activityError}</UiAlert>}
           </Card>
 
           <Card className="work-card work-card-pad">
@@ -363,7 +412,7 @@ function ClientProfile({ client, profile, onRefresh }) {
         <form onSubmit={changeStatus}>
           <p className="work-row-sub">A reason is saved to the client history.</p>
           <Field autoFocus required label="Reason" value={statusReason} onChange={(e) => setStatusReason(e.target.value)} inputProps={{ maxLength: 200 }} />
-          {statusError && <p className="work-notice work-notice-error" role="alert">{statusError}</p>}
+          {statusError && <UiAlert severity="error">{statusError}</UiAlert>}
           <DialogActions><Button type="submit" variant="contained">Save status</Button></DialogActions>
         </form>
       </Sheet>
@@ -383,7 +432,7 @@ function ClientProfile({ client, profile, onRefresh }) {
           <TextField select SelectProps={{ native: true, inputProps: { "aria-label": "By when" } }} label="By when" value={promiseDue} onChange={(e) => setPromiseDue(e.target.value)} inputProps={{ "data-people-promise-due": true }}>
             {PROMISE_DUE.map(([label]) => <option key={label} value={label}>{label}</option>)}
           </TextField>
-          {promiseError && <p className="work-notice work-notice-error" role="alert">{promiseError}</p>}
+          {promiseError && <UiAlert severity="error">{promiseError}</UiAlert>}
           <DialogActions><Button type="submit" variant="contained" data-people-promise-save>Save promise</Button></DialogActions>
         </form>
       </Sheet>
@@ -394,7 +443,7 @@ function ClientProfile({ client, profile, onRefresh }) {
           <Field label="Role" value={contactDraft.role} onChange={(e) => setContactDraft({ ...contactDraft, role: e.target.value })} />
           <Field label="Email" type="email" value={contactDraft.email} onChange={(e) => setContactDraft({ ...contactDraft, email: e.target.value })} />
           <Field label="Phone" value={contactDraft.phone} onChange={(e) => setContactDraft({ ...contactDraft, phone: e.target.value })} />
-          {contactError && <p className="work-notice work-notice-error" role="alert">{contactError}</p>}
+          {contactError && <UiAlert severity="error">{contactError}</UiAlert>}
           <DialogActions><Button type="submit" variant="contained">Save contact</Button></DialogActions>
         </form>
       </Sheet>
@@ -475,17 +524,21 @@ export default function ClientsWorkspace() {
           <h1 className="work-title">Clients</h1>
           <p className="work-intro">Who needs a next step, what has happened, and where the work stands.</p>
         </div>
-        <Button variant="contained" data-people-add-client onClick={() => { setCreateError(""); setDuplicates([]); setDuplicatesConfirmed(false); setCreateOpen(true); }} sx={{ minHeight: 48 }}>Add client</Button>
+        <Button variant="contained" data-people-add-client onClick={() => { setCreateError(""); setDuplicates([]); setDuplicatesConfirmed(false); setCreateOpen(true); }} sx={{ minHeight: "var(--apa-s5)" }}>Add client</Button>
       </div>
 
       <div className="work-split">
         <Card className="work-card work-card-pad" data-people-directory data-p="seznam">
-          <div className="work-actions"><span className="work-grow">Showing {visibleClients.length} of {filteredClients.length} clients</span><strong>{model.counts.all} total</strong></div>
+          {/* role="status" oznami zmenu poctu po filtraci; holy span by byl
+              pro ctenarku tichy. Text zustava doslova stejny. */}
+          <div className="work-actions"><span className="work-grow" role="status">Showing {visibleClients.length} of {filteredClients.length} clients</span><strong>{model.counts.all} total</strong></div>
           <Field label="Search people" value={query} onChange={(e) => { setQuery(e.target.value); setVisibleCount(30); }} inputProps={{ "data-people-search": true }} />
-          <div className="work-chip-row" aria-label="Filter clients">
+          {/* role="group" dela z aria-label skutecne jmeno skupiny cipu;
+              bez nej by ctenarka div s popiskem preskocila. */}
+          <div className="work-chip-row" role="group" aria-label="Filter clients">
             {FILTERS.map(([value, label]) => (
               <Button key={value} data-people-filter={value} aria-pressed={filter === value} variant={filter === value ? "contained" : "outlined"}
-                onClick={() => { setFilter(value); setVisibleCount(30); }} sx={{ minHeight: 44 }}>
+                onClick={() => { setFilter(value); setVisibleCount(30); }} sx={{ minHeight: "var(--apa-touch)" }}>
                 {label} <span>{value === "all" ? model.counts.all : model.counts[value]}</span>
               </Button>
             ))}
@@ -495,7 +548,7 @@ export default function ClientsWorkspace() {
               <li key={client.id}>
                 <Button fullWidth data-people-client-id={client.id} aria-pressed={client.id === selectedId}
                   variant={client.id === selectedId ? "contained" : "outlined"} onClick={() => selectClient(client.id)}
-                  sx={{ justifyContent: "space-between", minHeight: 44, textTransform: "none" }}>
+                  sx={{ justifyContent: "space-between", minHeight: "var(--apa-touch)", textTransform: "none" }}>
                   <span className="work-row-main"><strong>{client.name}</strong>
                     <span className="work-row-sub">{client.activity ? client.activity.duvody[0].proc : (client.relationship.kdy ? `${client.relationship.dnu} days since contact` : "No contact recorded")}</span>
                   </span>
@@ -504,7 +557,11 @@ export default function ClientsWorkspace() {
               </li>
             ))}
             {!visibleClients.length && (
+              /* Audit 196 G1: jedna ticha ikona misto holeho textu. Titulek
+                 i detail zustavaji doslova, aby prazdno brana videla stejny
+                 stav; lokalni div neni data-ui=empty-state (prazdno.cjs:140). */
               <li className="work-empty">
+                <AppIcon name="users" size={32} barva="var(--apa-text-tertiary)" />
                 <strong>{model.clients.length ? "No matching clients" : "No client relationships yet"}</strong>
                 <p className="work-empty-copy">{model.clients.length ? "Change the search or status filter." : "Add the first real client record to start the relationship register."}</p>
               </li>
@@ -524,6 +581,7 @@ export default function ClientsWorkspace() {
               onRefresh={() => { setModel(readModel()); setSelectedProfile(readProfile(selected.id)); }} />
           ) : (
             <Card className="work-card work-card-pad"><div className="work-empty">
+              <AppIcon name="users" size={32} barva="var(--apa-text-tertiary)" />
               <h2 className="work-empty-title">{visibleClients.length ? "Choose a relationship" : "Start with a real client"}</h2>
               <p className="work-empty-copy">{visibleClients.length ? "Select a person from the register to review history and log a next step." : "The register stays empty until you add your own client data."}</p>
             </div></Card>
@@ -536,8 +594,8 @@ export default function ClientsWorkspace() {
           <Field autoFocus required label="Name" value={createDraft.name} onChange={(e) => { setCreateDraft({ ...createDraft, name: e.target.value }); setDuplicates([]); setDuplicatesConfirmed(false); setCreateError(""); }} inputProps={{ maxLength: 60, "data-people-create-name": true }} />
           <Field label="Main contact" value={createDraft.contact} onChange={(e) => setCreateDraft({ ...createDraft, contact: e.target.value })} inputProps={{ "data-people-create-contact": true }} />
           <Field label="Website" type="url" value={createDraft.website} onChange={(e) => setCreateDraft({ ...createDraft, website: e.target.value })} inputProps={{ "data-people-create-website": true }} />
-          {duplicates.length > 0 && <p className="work-notice" role="status">{duplicates.length} possible matching record{duplicates.length === 1 ? "" : "s"}. Review the register, then confirm if this is a separate client.</p>}
-          {createError && <p className="work-notice work-notice-error" role="alert">{createError}</p>}
+          {duplicates.length > 0 && <UiAlert urgency="status" severity="info">{duplicates.length} possible matching record{duplicates.length === 1 ? "" : "s"}. Review the register, then confirm if this is a separate client.</UiAlert>}
+          {createError && <UiAlert severity="error">{createError}</UiAlert>}
           <DialogActions><Button type="submit" variant="contained" data-people-save-client>{duplicates.length ? "Create separate client" : "Create client"}</Button></DialogActions>
         </form>
       </Sheet>
