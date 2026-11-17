@@ -2814,7 +2814,12 @@ async function prazdnaAppka(b, ukony) {
       [['data-people-activity-text', text], ['data-people-next-step', krok], ['data-people-followup-date', kdy]].forEach(([hook, hodnota]) => {
         const vstup = host.querySelector('[' + hook + ']');
         if (!vstup) throw new Error('pole aktivity ' + hook + ' chybí');
-        vstup.value = hodnota;
+        // D73: React drží na uzlu vlastní value setter (value tracker), proto
+        // přímé vstup.value = ... + syntetická událost nevyvolá onChange. Nativní
+        // setter z prototypu tracker obejde; input/change už dorazí do Reactu.
+        // Zkoušené tvrzení (75 dní, jedna aktivita, čistý formulář) zůstává stejné.
+        const proto = vstup.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+        Object.getOwnPropertyDescriptor(proto, 'value').set.call(vstup, hodnota);
         vstup.dispatchEvent(new Event('input', { bubbles: true }));
         vstup.dispatchEvent(new Event('change', { bubbles: true }));
       });
@@ -3134,21 +3139,19 @@ async function prazdnaAppka(b, ukony) {
     ['.drawer .rukojet', 'úchop zásuvky']
   ];
 
-  // D68: tři úzké, písemně zdůvodněné výjimky z pixelového kontrastu,
-  // schválené vlastníkem 17. listopadu 2026. Klíč je
+  // D68: tři úzké, písemně zdůvodněné výjimky z pixelového kontrastu schválil
+  // vlastník 17. listopadu 2026. Po D73 byly znovu změřeny na React DOM a
+  // všechny tři se ukázaly být mrtvými: radar ani termíny už nestaví kresby
+  // .instrument ani .chk .box, proto byly z mapy smazány (93-projdi-react.md,
+  // 99-projdi-deadkeys.md, decisions.md D68). Mapa je nyní prázdná, laťka 3:1
+  // a žádný práh se nezměnily. Kázeň zůstává: klíč je
   // skin|obrazovka|jmeno|tvar|namereny_pomer, tedy přesně pět polí, z nichž
-  // brána skládá hlášení na :3390 a :3415. Každá hodnota říká, proč je nález
-  // vzorkovacím artefaktem, a nese měřené číslo. Výjimka se smí trefit jen na
-  // přesnou tuto kombinaci: nový nebo jiný nález na témže prvku bránu zastaví.
-  // Klíč, který se netrefí, se hlásí jako potíž, aby nemohl ticho rozpadnout.
-  const VYJIMKY_PLOCHA = {
-    'den|radar|přístroj|instrument v radar, 124 na 124|1.02':
-      'D68: kruhový přístroj se vzorkuje čtvercovým rámečkem, všech 28 vzorků čte panel na panel (36-all-flat-findings.md:105-124); deklarovaný 1px obrys má den 3,3:1, číselník i ručička jsou na snímku zřetelné.',
-    'noc|radar|přístroj|instrument v radar, 124 na 124|1.02':
-      'D68: kruhový přístroj se vzorkuje čtvercovým rámečkem, všech 28 vzorků čte panel na panel (36-all-flat-findings.md:105-124); deklarovaný 1px obrys má noc asi 10:1 proti panelu, kresba je zřetelná.',
-    'noc|terminy|zaškrtávátko|box v chk done zvednuto, 15 na 15|1.10':
-      'D68: prvek je role="img" a aria-hidden, jeho 1px obrys má noc 10,07:1 a den 3,26:1, ale zakrývá ho plnobložkový potomek .hacek; naměřených 1,10:1 je kontejner proti tmavému nočnímu řádku (51-checkbox-diagnosis.md:36-83).'
-  };
+  // brána skládá hlášení a tisk přiznaných výjimek. Každá hodnota musí říct,
+  // proč je nález vzorkovacím artefaktem, a nést měřené číslo. Výjimka se smí
+  // trefit jen na přesnou tuto kombinaci: nový nebo jiný nález na témže prvku
+  // bránu zastaví. Klíč, který se netrefí, se hlásí jako potíž, aby nemohl
+  // ticho rozpadnout (kontrola mrtvých výjimek níž).
+  const VYJIMKY_PLOCHA = {};
 
   // Povinné položky musejí být vidět během obchůzky. Filtry zakázek jsou
   // tlačítka legacy obrazovky, ne React ovladače; obchůzka je zpřístupní
