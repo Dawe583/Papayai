@@ -60,7 +60,13 @@
    .q-prazdno leží ve vlastním rodiči (78-ukony.js:280).
    Místo neúplného výčtu selektorů brána měří skutečný pixel pod
    každým glyfem akce, v obou kůžích; nový druh plochy se tím neztratí.
-   Při nemožnosti měřit nebo při nulovém počtu stavů brána tvrdě padá. */
+   Při nemožnosti měřit nebo při nulovém počtu stavů brána tvrdě padá.
+
+   D73: React/MUI shell místo legacy .view. Stav nese [data-ui="empty-state"],
+   nadpis [data-ui="empty-state-title"], tělo [data-ui="empty-state-detail"]
+   a akce je uvnitř téhož uzlu. Seznam titulků níže je přepsán na titulky
+   Reactích pracovních ploch; pravidlo, laťka 4,5:1, pixelový mechanismus
+   i obě záměrné zkoušky zůstávají nezměněny. */
 'use strict';
 
 const fs = require('fs');
@@ -83,50 +89,29 @@ function pixelovyMechanismus() {
   return ctx.mer;
 }
 
+/* D73: titulky Reactich pracovnich ploch, zmereno na sestavenem React
+   shellu bez zkusebnich dat. Kazdy radek ma datovou cestu komponenty,
+   ne cislo radku, aby posunuti kodu nevyvolalo mrtvy radek. */
 const CISTE = [
-  ['ridic', 'No alerts', '49-ridic.html:253'],
-  ['sliby', 'You owe nobody', '40-obchod.js:2869'],
-  ['sliby', 'All done', '40-obchod.js:2882'],
-  ['hromadka', 'All clear', '30-zapis.js:1469'],
-  ['provoz', 'No tasks', '99-provoz.js:471'],
-  ['cashflow', 'Nothing overdue', '20-penize.js:3937'],
-  ['vyhled', 'Nothing on the way', '23-vyhled.html:540'],
-  ['vyhled', 'Nothing found', '23-vyhled.html:705'],
-  ['prehled', 'Nothing in the next 7 days', '36-prehled.html:183'],
-  ['provoz', 'No contracts yet', '98-bydleni.js:400-402'],
-  ['radar', 'SEO reading unavailable', '41-seo.js:249-251'],
-  ['klient-plus', 'SEO reading unavailable', '41-seo.js:249-251'],
-  ['radar', 'Offline', '41-seo.js:238'],
-  ['hledani', 'Nothing found', '12-hledani.html']
+  ['prehled', 'No active exceptions.', 'workspaces/Today.jsx:365'],
+  ['vyhled', 'No chart data', 'components/Data.jsx:513 (Runway)'],
+  ['cashflow', 'No chart data', 'components/Data.jsx:513 (Cashflow)'],
+  ['hromadka', 'Select a note', 'workspaces/Inbox.jsx:349'],
+  ['hledani', 'Nothing here yet', 'workspaces/Search.jsx:202'],
+  ['report', 'Nothing happened in this period', 'workspaces/Report.jsx:179']
 ];
 const ZACATEK = [
-  ['hromadka', 'Nothing in the inbox', '11-hromadka.html'],
-  ['zakazky', 'No jobs yet', '04-zakazky.html:460'],
-  ['hledani', 'Nothing to search yet', '30-zapis.js:1867'],
-  ['radar', 'No leads waiting', '90-radar.js:1197'],
-  ['github', 'Your year is not loaded yet', '32-github.html:635'],
-  ['github', 'No GitHub snapshot', '32-github.html:881'],
-  ['automation-leads', 'Sign in to Papayai', '38-automation-leads.html:158'],
-  ['klienti', 'No clients yet', '40-obchod.js:1637-1642'],
-  ['klient-plus', 'No active work', '46-klient.html'],
-  ['klienti', 'Nobody matches', '40-obchod.js:1632-1636'],
-  ['klienti', 'No clients yet', '40-obchod.js:1637-1642'],
-  ['board', 'Empty board', '29-board.html'],
-  ['kalendar', 'Nothing planned', '37-kalendar.html'],
-  ['terminy', 'No deadlines', '24-terminy.html'],
-  ['ukony', 'No actions', '31-ukony.html'],
-  ['nabidky', 'No proposals', '40-obchod.js:2708-2720'],
-  ['sliby', 'No proposals', '40-obchod.js:3436-3444'],
-  ['radar', 'No client sites on file', '41-seo.js:513-519'],
-  ['data', 'Nothing to back up yet', '50-system.js:2365-2375'],
-  ['dokumenty', 'No orders yet', '99-provoz.js:500-503'],
-  ['cashflow', 'No subscriptions', '20-penize.js:3977-3980']
+  ['prehled', 'No active jobs.', 'workspaces/Today.jsx:303'],
+  ['prehled', 'Nothing is waiting in Inbox.', 'workspaces/Today.jsx:336'],
+  ['zapis', 'No notes yet. The next thought starts here.', 'workspaces/Capture.jsx:242'],
+  ['hromadka', 'Nothing in the inbox', 'workspaces/Inbox.jsx:272'],
+  ['knihovna', 'Nothing filed', 'workspaces/Library.jsx:150']
 ];
 /* Zbývají tu stavy, u nichž kód dosud nerozhodl, jestli mají být čisté,
    nebo začínající. U každého je psané, proč to nešlo rozhodnout tady. */
-const OTEVRENE = [
-  ['prehled', 'GitHub not connected', '36-prehled.html:208: cesta do pripojeni uz ve stavu je (data-go="pripojeni"), ale brana stav nevidi, viz POHRIVENY KLASifikace.']
-];
+/* D73: vsech jedenáct Reactich stavu je rozhodnuti v CISTE nebo ZACATEK;
+   zadny z nich neni nerozhodnuty, takze seznam je prazdny a tiskne se to. */
+const OTEVRENE = [];
 
 /* POHRIVENÉ STAVY, KTERÉ BRÁNA NEVIDÍ. Nejsou v žádném seznamu, protože je
    bránec nepozná a nemůže na ně nic tvrdit; jsou tu, aby nebyly zapomenuté.
@@ -145,17 +130,21 @@ const OTEVRENE = [
    bráně nemůže být vidět, dokud plocha není pohled. */
 
 const SBER = (view) => {
-  const koren = document.querySelector('.view[data-view="' + view + '"]');
+  const koren = document.querySelector('[data-ui="vision-app-shell"][data-route="' + view + '"] [data-ui="app-content"]');
   if (!koren) return null;
   const videt = el => {
     if (el.closest('[hidden], [inert]')) return false;
     const s = getComputedStyle(el), r = el.getBoundingClientRect();
     return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0 && r.width > 0 && r.height > 0;
   };
-  return [...koren.querySelectorAll('.prazdno, .q-prazdno')].map((el, i) => {
-    const q = el.classList.contains('q-prazdno');
-    const title = el.querySelector(q ? '.nadpis' : 'b');
-    const body = q ? el.querySelector('.telo') : el;
+  return [...koren.querySelectorAll('[data-ui="empty-state"]')].map((el, i) => {
+    const q = false; /* D73: jedna smlouva EmptyState, druhá legacy forma už není v Reactu. */
+    const title = el.querySelector('[data-ui="empty-state-title"]');
+    const detail = el.querySelector('[data-ui="empty-state-detail"]');
+    /* EmptyState renderuje detail jen když je dodan; když chybí, nese vlastní
+       text stavu nadpis. Původní .prazdno mělo <b> a vlastní text, takže
+       tělo bez detailu čti z nadpisu, ne z cizího sourozence. */
+    const body = detail || title;
     const actions = [...el.querySelectorAll('button, a[href]')];
     const acts = actions.filter(videt);
     return { i, q, title: title?.textContent.trim() || '',
@@ -171,7 +160,7 @@ const SBER = (view) => {
 };
 
 async function kontrast(p, view, stav, akce, mer) {
-  const selector = `.view[data-view="${view}"] :is(.prazdno,.q-prazdno)`;
+  const selector = `[data-ui="vision-app-shell"][data-route="${view}"] [data-ui="app-content"] [data-ui="empty-state"]`;
   const box = await p.evaluate(({ selector, i, n }) => {
     const el = document.querySelectorAll(selector)[i]?.querySelectorAll('button, a[href]')[n];
     if (!el) return null;
@@ -198,6 +187,19 @@ async function kontrast(p, view, stav, akce, mer) {
   return vys.pomer;
 }
 
+/* D73: J.nacti() přepisuje body.className a tím by Reactu sejmul
+   papayai-vision-active a odhalil legacy .view. Načtení, usazení i vypnutí
+   pohybu ponechává, ale kůži mění jen přidáním třídy, ne celým obalem. */
+async function nactiReact(p, trida) {
+  await p.goto(J.ADRESA);
+  await p.waitForFunction(() => !!(window.Etalon && window.Etalon.app), null, { timeout: 20000 });
+  await p.evaluate(s => {
+    document.body.classList.remove('skin-den', 'skin-noc');
+    document.body.classList.add(s);
+  }, trida);
+  await p.addStyleTag({ content: '* { animation:none !important; transition:none !important; }' });
+}
+
 (async () => {
   const mer = pixelovyMechanismus();
   const b = await chromium.launch();
@@ -207,32 +209,35 @@ async function kontrast(p, view, stav, akce, mer) {
   p.on('pageerror', e => chyby.push('CHYBA: ' + e.message));
   await p.goto(J.ADRESA);
   await p.waitForFunction(() => !!(window.Etalon && window.Etalon.app), null, { timeout: 20000 });
-  const pohledy = await p.evaluate(() => [...document.querySelectorAll('.view[data-view]')]
-    .filter(el => el.dataset.view !== 'rejstrik').map(el => ({ v: el.dataset.view })));
+  const pohledy = await p.evaluate(() => [...document.querySelectorAll('[data-ui="app-nav-link"][data-route]')]
+    .map(el => ({ v: el.getAttribute('data-route') })));
   const nalezy = [], nerozhodnute = [], videne = new Set(), pocet = { stavy: 0, akce: 0, kontrasty: 0 };
+  if (!pohledy.length) {
+    nalezy.push('nula React tras v navigaci, brána by nezměřila žádný prázdný stav');
+  }
   try {
     for (const [trida, skin] of J.SKINY) {
       await p.setViewportSize({ width: 402, height: 874 });
       for (const { v } of pohledy) {
-        await J.nacti(p, trida);
+        await nactiReact(p, trida);
         await p.evaluate(view => window.Etalon.app.jdi(view, null), v);
         await p.waitForTimeout(J.USAZENI);
         let stavy = await p.evaluate(SBER, v);
         if (!stavy) { nalezy.push(`${v}: obrazovka se nevykreslila`); continue; }
         // Záměrné negativní kontroly pracují na sestaveném DOM, nikoli na zdrojích.
         const zk = process.argv.find(a => a.startsWith('--zkouska='))?.slice(10);
-        if (zk === 'bez-akce' && v === 'radar' && skin === J.SKINY[0][1]) {
+        if (zk === 'bez-akce' && v === 'prehled' && skin === J.SKINY[0][1]) {
           await p.evaluate(() => {
-            const el = [...document.querySelectorAll('.view[data-view="radar"] .prazdno')]
-              .find(e => e.querySelector('b')?.textContent.trim() === 'No leads waiting');
+            const el = [...document.querySelectorAll('[data-ui="empty-state"]')]
+              .find(e => e.querySelector('[data-ui="empty-state-title"]')?.textContent.trim() === 'No active jobs.');
             el?.querySelector('button')?.remove();
           });
           stavy = await p.evaluate(SBER, v);
         }
         if (zk === 'cista-akce' && v === 'cashflow' && skin === J.SKINY[0][1]) {
           await p.evaluate(() => {
-            const el = [...document.querySelectorAll('.view[data-view="cashflow"] .prazdno')]
-              .find(e => e.querySelector('b')?.textContent.trim() === 'Nothing overdue');
+            const el = [...document.querySelectorAll('[data-ui="empty-state"]')]
+              .find(e => e.querySelector('[data-ui="empty-state-title"]')?.textContent.trim() === 'No chart data');
             el?.insertAdjacentHTML('beforeend', '<button type="button">Start again</button>');
           });
           stavy = await p.evaluate(SBER, v);
@@ -240,12 +245,12 @@ async function kontrast(p, view, stav, akce, mer) {
         for (const stav of stavy) {
           if (!stav.visible) continue;
           pocet.stavy++;
-          if (!stav.shape || !stav.title || !stav.body) nalezy.push(`${v}: neúplná smlouva ${stav.q ? '.q-prazdno' : '.prazdno'} #${stav.i}`);
+          if (!stav.shape || !stav.title || !stav.body) nalezy.push(`${v}: neúplná smlouva [data-ui="empty-state"] #${stav.i}`);
           const clean = CISTE.find(([view, title]) => view === v && title === stav.title);
           const start = ZACATEK.find(([view, title]) => view === v && title === stav.title);
           const open = OTEVRENE.find(([view, title]) => view === v && title === stav.title);
           if (!clean && !start && !open) {
-            nerozhodnute.push(`${v} ${stav.q ? '.q-prazdno' : '.prazdno'} #${stav.i} "${stav.title || '(bez nadpisu)'}": nikdo nerozhodl, zda má mít akci`);
+            nerozhodnute.push(`${v} [data-ui="empty-state"] #${stav.i} "${stav.title || '(bez nadpisu)'}": nikdo nerozhodl, zda má mít akci`);
           }
           if (clean && stav.acts.length) nalezy.push(`${v} ${clean[2]} ${stav.title}: je čistě, ale stav má akci`);
           if (start && !stav.acts.length) nalezy.push(`${v} ${start[2]} ${stav.title}: ještě nezačalo, chybí akce uvnitř prázdného stavu`);
@@ -272,13 +277,13 @@ async function kontrast(p, view, stav, akce, mer) {
       }
     }
   } finally { await b.close(); }
-  console.log('BRÁNA PRÁZDNO: sestavená appka, .prazdno i .q-prazdno, Den a Noc');
+  console.log('BRÁNA PRÁZDNO: sestavená React appka, [data-ui="empty-state"], Den a Noc');
   console.log(`viditelných stavů ${pocet.stavy}, akcí ${pocet.akce}, pixelových měření ${pocet.kontrasty}`);
   console.log('Podklady prázdna: skutečné pixely pod akcí, mimo deset selektorů check.js.');
   console.log('NEROZHODNUTÉ (kód nerozhoduje, zda ještě nezačalo, nebo je čistě):');
   OTEVRENE.forEach(([, title, duvod]) => console.log(`  ${title}: ${duvod}`));
   if (!pocet.stavy || !pocet.akce || !pocet.kontrasty) nalezy.push('nula změřených stavů, akcí nebo pixelových kontrastů');
-  if (!videne.has('90-radar.js:1197')) nalezy.push('chybí referenční začínající stav Radar v sestavené appce');
+  if (!videne.has('workspaces/Today.jsx:303')) nalezy.push('chybí referenční začínající stav Today v sestavené React appce');
   nalezy.push(...chyby);
   nerozhodnute.forEach(x => console.log('NÁLEZ NEROZHODNUTO ' + x));
   nalezy.forEach(x => console.log('CHYBA ' + x));
