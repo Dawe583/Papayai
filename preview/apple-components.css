@@ -517,6 +517,13 @@ body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-prima
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
 
+/* Proklad položek nabídky shodný na telefonu i stole: font: inherit výše
+   shorthandem přepsal line-height na děděnou hodnotu, která byla na
+   telefonu 20 a na stole 19,5 bodu (měřeno 17. 11. 2026). Návrat k
+   tokenu --t5-lh = 20 bodů sjednotí paritu; ostatní vlastnosti zůstávají
+   z font: inherit a z pravidla v knihovně.css. */
+body:is(.skin-den,.skin-noc).app .view .q-nabidka-polozka { line-height: var(--t5-lh); }
+
 body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):not(.datum .klic):focus-visible,
 body:is(.skin-den,.skin-noc).app .view :is(input,select,textarea,[tabindex]):not(.datum *):focus-visible {
   outline: 3px solid color-mix(in srgb, var(--ui-accent) 78%, transparent);
