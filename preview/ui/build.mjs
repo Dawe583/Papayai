@@ -5,7 +5,6 @@ import { resolve } from "node:path";
 const output = process.argv[2];
 if (!output) throw new Error("Expected an output file path");
 
-const source = resolve("third_party/vision-ui-dashboard-react/src");
 await build({
   entryPoints: [resolve("preview/ui/entry.jsx")],
   outfile: resolve(output),
@@ -15,12 +14,6 @@ await build({
   platform: "browser",
   target: ["es2020"],
   define: { "process.env.NODE_ENV": "\"production\"" },
-  alias: {
-    assets: resolve(source, "assets"),
-    components: resolve(source, "components"),
-    context: resolve(source, "context"),
-    examples: resolve(source, "examples"),
-  },
   jsx: "automatic",
   loader: { ".js": "jsx", ".woff2": "dataurl", ".png": "dataurl" },
   legalComments: "none",
