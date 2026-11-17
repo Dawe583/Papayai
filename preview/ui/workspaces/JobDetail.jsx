@@ -270,7 +270,12 @@ export default function JobDetailWorkspace() {
         <div className="work-col-4">
           <div className="work-rail">
             <Panel title="Financials" data-job-financials>
-              <EditField id="price" field="price" label="Price, Kc" value={draft.price} inputMode="numeric" onChange={changeDraft} onSave={saveField} />
+              {/* data-pole="cena" je hook, ktery vzhled cte v detailu
+                  zakazky (vzhled-test.js:1195). Bez nej nema fill+Tab co
+                  naplnit. Stejny hook ma i legacy 05-zakazka.html:377;
+                  cesta pres saveField a ulozPole('cena') prevadi napsany
+                  text na cislo v D.db, zadny novy zaznam nevznikne. */}
+              <EditField id="price" field="price" label="Price, Kc" value={draft.price} inputMode="numeric" inputProps={{ "data-pole": "cena" }} onChange={changeDraft} onSave={saveField} />
               <EditField id="estimate" field="estimate" label="Estimate" value={draft.estimate} inputMode="numeric" onChange={changeDraft} onSave={saveField} />
               <EditField id="deadline" field="deadline" label="Deadline" value={draft.deadline} type="date" onChange={changeDraft} onSave={saveField} />
               <div className="work-row"><span className="work-row-main">Paid</span><strong data-job-paid data-p="zaplacenoLbl">{money(model.paid)}</strong></div>
