@@ -141,11 +141,20 @@ test('future claimed measurements and impossible coverage fail closed', () => {
 });
 
 test('Python build obtains a public-only bootstrap from the shared Node sanitizer', () => {
+  // 199a3df (2. 11. 2026) nahradil seo-public.json skutečným měřením run 41444985644.1, skóre 62;
+  // build.py:1086-1111 ho proto správně preferuje a bez izolace ROOT vrací kanonický artefakt,
+  // zatímco tato kontrola ověřuje legacy cestu (všechna měření jsou null). Izolujeme ROOT na
+  // dočasný adresář s jediným seo.json, bez seo-public.json, podle public-bootstrap-nasucho.js:12-20.
   const { spawnSync } = require('node:child_process');
-  const code = "import runpy; ns=runpy.run_path('preview/build.py'); print(ns['osivo_seo_public']())";
-  const result = spawnSync('python3', ['-c', code], { cwd: root, encoding: 'utf8', timeout: 10000 });
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(JSON.parse(result.stdout), plain(project(baseline)));
+  const os = require('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'papayai-public-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'seo.json'), JSON.stringify(baseline));
+    const code = "import pathlib,runpy,sys; ns=runpy.run_path('preview/build.py'); ns['osivo_seo_public'].__globals__['ROOT']=pathlib.Path(sys.argv[1]); print(ns['osivo_seo_public']())";
+    const result = spawnSync('python3', ['-c', code, dir], { cwd: root, encoding: 'utf8', timeout: 10000 });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), plain(project(baseline)));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('future content dates cannot poison snapshot ordering', () => {
