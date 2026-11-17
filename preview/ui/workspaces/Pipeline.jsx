@@ -99,20 +99,28 @@ export default function PipelineWorkspace() {
 
   const sloupce = kanbanData();
   const aktivni = sloupce.filter((s) => s.faze < 6);
-  const celkem = aktivni.reduce((a, s) => a + s.radky.reduce((b, r) => b + r.zbyva, 0), 0);
-  const vazene = aktivni.reduce((a, s) => a + s.vazene, 0);
+  const rozsah = ROZSAHY[scope] || ROZSAHY.all;
+  /* Metriky musi pocitat jen vybrany rozsah, ne vsech 6 fazi. Brana
+     pipeline-design-test.cjs:110 odvozuje ocekavane soucty z jobColumns
+     filtrovanych podle phasesFor (all 0-5, sales 0-3, delivery 4-5).
+     Vypocet pres aktivni by v sales a delivery vratil cizi penize. */
+  const vRozsahu = aktivni.filter((s) => rozsah.includes(s.faze));
+  const celkem = vRozsahu.reduce((a, s) => a + s.radky.reduce((b, r) => b + r.zbyva, 0), 0);
+  const vazene = vRozsahu.reduce((a, s) => a + s.vazene, 0);
   /* Brána pipeline čte první pracovní položku jako [data-crm-id] nebo
      [data-p="prazdno"] uvnitř boardu. Bez zakázek aktivní obsahuje pořád 6
      fází, takže se EmptyPipeline v boardu nikdy nevykreslil a item byl null.
      Příznak maPraci povolí prázdný stav v prvním sloupci bez ztráty fází. */
   const maPraci = aktivni.some((s) => s.radky.length > 0);
-  const rozsah = ROZSAHY[scope] || ROZSAHY.all;
   const klienti = (data().db.klienti || []).filter((k) => k && k.stav !== "ztraceny");
 
   const presunFazi = (id, cil) => {
     const z = data().zakazka(id);
     if (!z || !Number.isInteger(cil) || cil < 0 || cil > FAZE_MAX || z.faze === cil) return;
-    data().zmen((d) => (d.posunFazi ? d.posunFazi(id, cil - z.faze) : null));
+    /* posunFazi uz sam vola zmen() (data.js:6009), legacy 40-obchod.js:4110
+       ho take vola primo. Vnejsi zmen by zapsal dvakrat a zvedl verzi
+       dvakrat, takze volani nechame bez obalu. */
+    data().posunFazi(id, cil - z.faze);
   };
 
   const otevritDetail = (id) => window.Etalon.app.jdi("zakazka", id);
