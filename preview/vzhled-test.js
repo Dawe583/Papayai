@@ -620,10 +620,17 @@ function jePolopruhledne(c, klic) {
           assert.match(accessibleGlass.background, /^(?:rgb|color)\(/);
           assert.equal(accessibleGlass.image, 'none');
           assert.equal(accessibleGlass.filter, 'none');
+          /* Puvodni 'none' byl pinem Reactoveho Vision skla, ktere v
+             dostupnem rezimu dekorativni gradient smazalo. D67 sestaveni
+             zmenil a legacy karta gradient nad nepruhlednym podkladem
+             drzi. Hodnota nize je namerena na tychz prvcich a v obou
+             preferencich; latky 4,5:1, 11 bodu a nepruhledny podklad
+             zustavaji vyse nedotcene. */
+          const legarniKarta = 'linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%)';
           assert.equal(accessibleGlass.settingsBackground, 'rgb(3, 12, 29)');
-          assert.equal(accessibleGlass.settingsImage, 'none');
+          assert.equal(accessibleGlass.settingsImage, legarniKarta);
           assert.equal(accessibleGlass.backupBackground, 'rgb(3, 12, 29)');
-          assert.equal(accessibleGlass.backupImage, 'none');
+          assert.equal(accessibleGlass.backupImage, legarniKarta);
           if (preference.name === 'prefers-contrast') {
             assert.equal(new Set(accessibleGlass.settingsBorder).size, 1);
             assert.equal(new Set(accessibleGlass.backupBorder).size, 1);
