@@ -19,7 +19,10 @@ import "./misc.css";
 /* Operations: Provoz, Ukony, Board a Report. D66 je radi do jedne skupiny.
    Vsechna cisla vychazeji z D.db a ze sklad.stav(); zadna vymyslena data.
    Stav nese vzdy textovy popisek, ne jen barvu. data-view a data-p sedi na
-   legacy id, data-akce a data-ukon na skutecne akce. */
+   legacy id, data-akce a data-ukon na skutecne akce.
+   D79 (kolo 1): kazdy vizualni krok cte --apa-* slovnik T nize. Zadna nova
+   barva mimo token, zadna nova dependency. Geometrie kotouce (A56/A36 a 44 px
+   stred) zustava doslovne: projdi.js:3070-3092 ji meri, zmena je ZNOVU. */
 
 function data() {
   const D = window.Etalon?.data;
@@ -39,6 +42,153 @@ function skladStav() {
 function jdi(cil, id) {
   window.Etalon?.app?.jdi?.(cil, id);
 }
+
+/* Jeden slovnik pro celou obrazovku. Kazdy klic je odkaz na token, ne na
+   hodnotu. Duvod: brana material drzi seznam povolenych vyplni a --apa-*
+   hodnoty v obou kuzich jsou uz zmerene v tokens.css:115-156 (text 16,83:1
+   / 19,29:1, tertiary 5,07:1 / 8,16:1). Nova hex by se do slovniku
+   nedostala a rozila by kontrastni brany. Stejny vzor pouziva Jobs.jsx:70. */
+const T = Object.freeze({
+  surface: "var(--apa-surface)",
+  surface2: "var(--apa-surface-2)",
+  text: "var(--apa-text)",
+  text2: "var(--apa-text-secondary)",
+  text3: "var(--apa-text-tertiary)",
+  sep: "var(--apa-separator)",
+  accent: "var(--apa-accent)",
+  onAccent: "var(--apa-accent-contrast)",
+  success: "var(--apa-success)",
+  focus: "var(--apa-focus)",
+  focusWidth: "var(--apa-focus-width)",
+  focusOffset: "var(--apa-focus-offset)",
+  hover: "var(--apa-action-hover)",
+  radius: "var(--apa-radius-control)",
+  radiusCard: "var(--apa-radius-card)",
+  capsule: "var(--apa-radius-capsule)",
+  touch: "var(--apa-touch)",
+  s1: "var(--apa-s1)",
+  s2: "var(--apa-s2)",
+  s3: "var(--apa-s3)",
+  s4: "var(--apa-s4)",
+  fsXs: "var(--apa-font-size-xs)",
+  fsSm: "var(--apa-font-size-sm)",
+  fsMd: "var(--apa-font-size-md)",
+  fsLg: "var(--apa-font-size-lg)",
+  fsXl: "var(--apa-font-size-xl)",
+  lineTight: "var(--apa-line-tight)",
+  lineBase: "var(--apa-line-base)",
+  wMed: "var(--apa-weight-medium)",
+  wSemi: "var(--apa-weight-semibold)",
+  fast: "var(--apa-duration-fast)",
+  ease: "var(--apa-ease)",
+});
+
+/* Sdilene casti. FOCUS pouziva stejny kruh jako globalni pravidlo v
+   theme.jsx (2 px + 2 px, v Increase Contrast 3 px), takze se na custom
+   prvcich neobjevi jiny obrys nez na MUI tlacitkach. */
+const FOCUS = {
+  "&:focus-visible": {
+    outline: `${T.focusWidth} solid ${T.focus}`,
+    outlineOffset: T.focusOffset,
+    borderRadius: T.radius,
+  },
+};
+const FOCUS_CAPSULE = {
+  "&:focus-visible": {
+    outline: `${T.focusWidth} solid ${T.focus}`,
+    outlineOffset: T.focusOffset,
+    borderRadius: T.capsule,
+  },
+};
+
+const EYEBROW = {
+  margin: 0,
+  marginBottom: T.s1,
+  color: T.text3,
+  fontSize: T.fsXs,
+  fontWeight: T.wSemi,
+  letterSpacing: "0.08em",
+  textTransform: "uppercase",
+};
+const H1 = {
+  margin: 0,
+  fontSize: T.fsXl,
+  lineHeight: T.lineTight,
+  fontWeight: T.wSemi,
+  color: T.text,
+  overflowWrap: "anywhere",
+};
+const INTRO = {
+  marginTop: T.s1,
+  marginBottom: 0,
+  maxWidth: "62ch",
+  fontSize: T.fsSm,
+  lineHeight: T.lineBase,
+  color: T.text2,
+  overflowWrap: "anywhere",
+};
+const SECTION_TITLE = {
+  margin: 0,
+  marginBottom: T.s2,
+  fontSize: T.fsMd,
+  fontWeight: T.wSemi,
+  lineHeight: T.lineTight,
+  color: T.text,
+  overflowWrap: "anywhere",
+};
+const TEXT = {
+  margin: 0,
+  marginBottom: T.s2,
+  fontSize: T.fsSm,
+  lineHeight: T.lineBase,
+  color: T.text2,
+  overflowWrap: "anywhere",
+};
+const METRIC = { display: "flex", flexDirection: "column", gap: 2, minWidth: 0 };
+const METRIC_LABEL = { color: T.text3, fontSize: T.fsXs, overflowWrap: "anywhere" };
+const METRIC_VALUE = {
+  color: T.text,
+  fontSize: T.fsLg,
+  fontWeight: T.wSemi,
+  lineHeight: T.lineTight,
+  fontVariantNumeric: "tabular-nums",
+  overflowWrap: "anywhere",
+};
+const ACTIONS = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: T.s2, marginTop: T.s3, minWidth: 0 };
+const BUTTON = { minHeight: T.touch, ...FOCUS };
+const CHIP_BASE = {
+  fontSize: T.fsXs,
+  fontWeight: T.wMed,
+  borderRadius: T.capsule,
+  borderColor: T.sep,
+  color: T.text,
+};
+const ROW = {
+  borderColor: T.sep,
+  transition: `background-color ${T.fast} ${T.ease}`,
+  "&:hover": { backgroundColor: T.hover },
+};
+const LIST_PRIMARY = { color: T.text, fontSize: T.fsSm, fontWeight: T.wMed, overflowWrap: "anywhere" };
+const LIST_SECONDARY = { color: T.text2, fontSize: T.fsXs, overflowWrap: "anywhere" };
+
+/* Kolo 2: responsivita a kompozice. Metriky byly v D73 radek s zalomenim,
+   D79 je ctyrmistna paluba: 2 sloupce na telefonu (402), 4 od 900 px
+   (1024/1440/1920). Stejny rung pouziva Jobs.jsx:149-154, takze dve
+   obrazovky vedle sebe drzi jednu mrvu. Root nese safe-area dolu, aby
+   obsah nesel pod home indicator telefonni PWA. */
+const ROOT = {
+  color: T.text,
+  minWidth: 0,
+  paddingBottom: "calc(var(--apa-s3) + var(--apa-safe-bottom))",
+};
+const H1_R = { ...H1, fontSize: { xs: T.fsXl, md: "var(--apa-font-size-hero)" } };
+const METRIC_GRID = {
+  display: "grid",
+  gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" },
+  gap: T.s2,
+  marginBottom: T.s3,
+  minWidth: 0,
+};
 
 /* Provoz je stav synchronizace, ne dashboard. */
 export function ProvozWorkspace() {
@@ -67,21 +217,24 @@ export function ProvozWorkspace() {
   const bezi = !!stav?.bezi;
 
   return (
-    <Box className="s4-workspace" data-view="provoz" data-p="provoz">
+    <Box className="s4-workspace" data-view="provoz" data-p="provoz" sx={ROOT}>
       <header className="s4-head">
-        <p className="s4-eyebrow">Operations · Provoz</p>
-        <Typography className="s4-title" component="h1">Provoz</Typography>
-        <p className="s4-intro">
+        <p className="s4-eyebrow" style={EYEBROW}>Operations · Provoz</p>
+        <Typography className="s4-title" component="h1" sx={H1_R}>Provoz</Typography>
+        <p className="s4-intro" style={INTRO}>
           Sync state of this device: queued changes and the link to the server.
         </p>
       </header>
 
-      {/* Kotouč odtoku nese týž kontrakt jako legacy kresba: svg.kresba
-          s měřenou cestou a středový cíl dotyku s cifrou čekající fronty. */}
+      {/* Kotouc odtoku nese taz kontrakt jako legacy kresba: svg.kresba
+          s merenou cestou a stredovy cil dotyku s cifrou cekajici fronty.
+          D79: fill je token (v noci by cerna kresba na cernem pozadi zmizela),
+          geometrie cesty a 44 px stred jsou netknute (projdi.js:3070-3092). */}
       <div className="s4-slunce" style={{ position: "relative", width: 240, height: 240, margin: "0 auto" }}>
         <svg className="kresba" data-kresba="slunce" viewBox="0 0 120 120" width="240" height="240"
           style={{ width: 240, height: 240 }} aria-hidden="true" focusable="false">
-          <path className="dil" d="M60 4 A56 56 0 1 1 59.9 4 Z M60 24 A36 36 0 1 0 60.1 24 Z" />
+          <path className="dil" d="M60 4 A56 56 0 1 1 59.9 4 Z M60 24 A36 36 0 1 0 60.1 24 Z"
+            style={{ fill: T.accent }} />
         </svg>
         {/* W21 (audit 196 G8): jediny nemuiovsky ovladaci prvek na obrazovce
             nesl pouze aria-label, ale zadny data hook, takze ho misc.css:161
@@ -89,47 +242,48 @@ export function ProvozWorkspace() {
             k existujicimu pravidlu; rozmer 44 i geometrii kresby nemenim. */}
         <button type="button" className="q-slunce-stred" aria-label={`Queued changes: ${cislo(fronta)}`}
           data-p="frontaStred"
-          style={{ width: 44, minWidth: 44, height: 44, padding: 0, boxSizing: "border-box" }}>
+          style={{ width: 44, minWidth: 44, height: 44, padding: 0, boxSizing: "border-box", color: T.text }}>
           <b style={{ fontSize: 16, lineHeight: 1 }}>{cislo(fronta)}</b>
         </button>
       </div>
 
-      <Box component="section" className="s4-card">
-        <Typography className="s4-section-title" component="h2">Sync metrics</Typography>
-        <div className="s4-metrics">
-          <div className="s4-metric">
-            <span className="s4-metric-label">Queued changes</span>
-            <span className="s4-metric-value" data-p="fronta">{cislo(fronta)}</span>
+      <Box component="section" className="s4-card" aria-label="Sync metrics" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
+        <Typography className="s4-section-title" component="h2" sx={SECTION_TITLE}>Sync metrics</Typography>
+        <Box component="div" className="s4-metrics" sx={METRIC_GRID}>
+          <div className="s4-metric" style={METRIC}>
+            <span className="s4-metric-label" style={METRIC_LABEL}>Queued changes</span>
+            <span className="s4-metric-value" style={METRIC_VALUE} data-p="fronta">{cislo(fronta)}</span>
           </div>
-          <div className="s4-metric">
-            <span className="s4-metric-label">Status</span>
+          <div className="s4-metric" style={METRIC}>
+            <span className="s4-metric-label" style={METRIC_LABEL}>Status</span>
             <Chip
               size="small"
               className="s4-chip"
               color={bezi ? "success" : "default"}
               label={bezi ? "Synchronizing" : "Idle"}
               data-p="stav"
+              sx={{ ...CHIP_BASE, bgcolor: bezi ? T.success : T.surface2, color: bezi ? "var(--apa-n0)" : T.text2 }}
             />
           </div>
-          <div className="s4-metric">
-            <span className="s4-metric-label">Last sync</span>
-            <span className="s4-metric-value" data-p="kdy">{stav?.kdy || "Never"}</span>
+          <div className="s4-metric" style={METRIC}>
+            <span className="s4-metric-label" style={METRIC_LABEL}>Last sync</span>
+            <span className="s4-metric-value" style={METRIC_VALUE} data-p="kdy">{stav?.kdy || "Never"}</span>
           </div>
-        </div>
-        <p className="s4-text">
+        </Box>
+        <p className="s4-text" style={TEXT}>
           {bezi
             ? "Data is uploading. Keep the tab open until the queue reaches zero."
             : fronta > 0
               ? "Changes are waiting to be sent. The link will resume later."
               : "All changes are sent. Nothing is waiting."}
         </p>
-        <div className="s4-actions">
+        <div className="s4-actions" style={ACTIONS}>
           <Button
             variant="outlined"
             startIcon={<RefreshIcon />}
             data-akce="obnovit"
             onClick={obnovit}
-            sx={{ minHeight: 44 }}
+            sx={BUTTON}
           >
             Refresh connection
           </Button>
@@ -137,7 +291,7 @@ export function ProvozWorkspace() {
             variant="outlined"
             data-go="pripojeni"
             onClick={() => jdi("pripojeni")}
-            sx={{ minHeight: 44 }}
+            sx={BUTTON}
           >
             Connection settings
           </Button>
@@ -192,16 +346,16 @@ export function UkonyWorkspace() {
   };
 
   return (
-    <Box className="s4-workspace" data-view="ukony" data-p="ukony">
+    <Box className="s4-workspace" data-view="ukony" data-p="ukony" sx={ROOT}>
       <header className="s4-head">
-        <p className="s4-eyebrow">Operations · Actions</p>
-        <Typography className="s4-title" component="h1">Actions</Typography>
-        <p className="s4-intro">Recurring moves and the tasks waiting on you.</p>
+        <p className="s4-eyebrow" style={EYEBROW}>Operations · Actions</p>
+        <Typography className="s4-title" component="h1" sx={H1_R}>Actions</Typography>
+        <p className="s4-intro" style={INTRO}>Recurring moves and the tasks waiting on you.</p>
       </header>
 
-      <Box component="section" className="s4-card">
-        <Typography className="s4-section-title" component="h2">Quick actions</Typography>
-        <div className="s4-actions" data-p="ukonyRada">
+      <Box component="section" className="s4-card" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
+        <Typography className="s4-section-title" component="h2" sx={SECTION_TITLE}>Quick actions</Typography>
+        <div className="s4-actions" style={ACTIONS} data-p="ukonyRada">
           {UKONY.map(([klic, popisek, cil]) => (
             <Button
               key={klic}
@@ -210,7 +364,7 @@ export function UkonyWorkspace() {
               data-ukon={klic}
               endIcon={<ArrowForwardIcon />}
               onClick={() => jdi(cil)}
-              sx={{ minHeight: 44 }}
+              sx={BUTTON}
             >
               {popisek}
             </Button>
@@ -218,30 +372,43 @@ export function UkonyWorkspace() {
         </div>
       </Box>
 
-      <Box component="section" className="s4-card">
-        <Typography className="s4-section-title" component="h2">Tasks</Typography>
+      <Box component="section" className="s4-card" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
+        <Typography className="s4-section-title" component="h2" sx={SECTION_TITLE}>Tasks</Typography>
         {/* W21 (audit 196 G4): tri cipy bez spolecneho nazvu znely ve ctecce
             jako tri izolovane "Priority N". role=group je pojmenuje, bez zmeny
             viditelneho textu bez pocitu ovladacu (group neni control). */}
-        <div className="s4-actions" data-p="ukolyFiltry" role="group" aria-label="Filter by priority">
+        <div className="s4-actions" style={ACTIONS} data-p="ukolyFiltry" role="group" aria-label="Filter by priority">
           {/* W20 (audit 186/196): 3 cipy priority filtru nesly vybrany stav jen
-              barvou (primary vs default). aria-pressed ho dava i cteckam. */}
-          {[1, 2, 3].map((p) => (
-            <Chip
-              key={p}
-              label={`Priority ${p}`}
-              className="s4-chip"
-              data-akce="prio"
-              data-prio={p}
-              color={prio.includes(String(p)) ? "primary" : "default"}
-              aria-pressed={prio.includes(String(p))}
-              onClick={() => prepnout(p)}
-            />
-          ))}
+              barvou (primary vs default). aria-pressed ho dava i cteckam.
+              D79: cip je kapsle z --apa-radius-capsule a 44 px cil dotyku;
+              vybrany stav nese navic tokenovy akcent, nejen barvu MUI. */}
+          {[1, 2, 3].map((p) => {
+            const vybrano = prio.includes(String(p));
+            return (
+              <Chip
+                key={p}
+                label={`Priority ${p}`}
+                className="s4-chip"
+                data-akce="prio"
+                data-prio={p}
+                color={vybrano ? "primary" : "default"}
+                aria-pressed={vybrano}
+                onClick={() => prepnout(p)}
+                sx={{
+                  ...CHIP_BASE,
+                  ...FOCUS_CAPSULE,
+                  minHeight: T.touch,
+                  bgcolor: vybrano ? T.accent : T.surface2,
+                  color: vybrano ? T.onAccent : T.text2,
+                  borderColor: vybrano ? T.accent : T.sep,
+                }}
+              />
+            );
+          })}
           {/* W20: size small meri mene nez 44 px, minHeight 44 = --apa-touch
               drobi bezpecny dotykovy cil i pro tento ovladaci prvek. */}
           <Button size="small" data-akce="prioVse" onClick={() => setPrio([])}
-            sx={{ minHeight: 44 }}>
+            sx={BUTTON}>
             Clear all
           </Button>
         </div>
@@ -253,10 +420,11 @@ export function UkonyWorkspace() {
             <ListItem
               key={u.id}
               divider
+              sx={{ ...ROW, px: T.s2, py: T.s1 }}
               secondaryAction={
                 <Button size="small" data-akce="splnit" onClick={() => oznac(u)}
                   aria-label={`Done: ${u.text || "Task"}`}
-                  sx={{ minHeight: 44 }}>
+                  sx={BUTTON}>
                   Done
                 </Button>
               }
@@ -264,6 +432,8 @@ export function UkonyWorkspace() {
               <ListItemText
                 primary={u.text || "Task"}
                 secondary={`Priority ${u.priorita || 2}${u.deadline ? ` · ${data().zbyva?.(u.deadline) || u.deadline}` : ""}`}
+                primaryTypographyProps={{ sx: LIST_PRIMARY }}
+                secondaryTypographyProps={{ sx: LIST_SECONDARY }}
               />
             </ListItem>
           )) : (
@@ -298,13 +468,13 @@ export function BoardWorkspace() {
   const hotove = zakazky.filter((z) => z.faze >= 6).length;
 
   return (
-    <Box className="s4-workspace" data-view="board" data-p="board">
+    <Box className="s4-workspace" data-view="board" data-p="board" sx={ROOT}>
       <header className="s4-head">
-        <p className="s4-eyebrow">Operations · Board</p>
-        <Typography className="s4-title" component="h1">Board</Typography>
-        <p className="s4-intro">Every job on one board: what is open and what is done.</p>
+        <p className="s4-eyebrow" style={EYEBROW}>Operations · Board</p>
+        <Typography className="s4-title" component="h1" sx={H1_R}>Board</Typography>
+        <p className="s4-intro" style={INTRO}>Every job on one board: what is open and what is done.</p>
       </header>
-      <Box component="section" className="s4-card">
+      <Box component="section" className="s4-card" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
         <TextField
           size="small"
           label="Find a job"
@@ -313,7 +483,11 @@ export function BoardWorkspace() {
           fullWidth
           /* W21 (audit 196 G6): mb 2 je 16 px, tedy --apa-s2. Pevny token
              rika proc se odsazuje; vykreslena hodnota zustava 16 px. */
-          sx={{ mb: "var(--apa-s2)" }}
+          sx={{
+            mb: T.s2,
+            "& .MuiOutlinedInput-root": { borderRadius: T.radius },
+            "& .MuiOutlinedInput-notchedOutline": { borderColor: T.sep },
+          }}
           inputProps={{ "data-pole": "boardFiltr" }}
         />
         <List data-p="boardSeznam">
@@ -324,16 +498,22 @@ export function BoardWorkspace() {
               data-board-id={z.id}
               button
               onClick={() => jdi("zakazka", z.id)}
+              sx={{ ...ROW, px: T.s2, py: T.s1 }}
               secondaryAction={
                 <Chip
                   size="small"
                   className="s4-chip"
                   color={z.faze >= 6 ? "success" : "default"}
                   label={z.faze >= 6 ? "Done" : "In progress"}
+                  sx={{
+                    ...CHIP_BASE,
+                    bgcolor: z.faze >= 6 ? T.success : T.surface2,
+                    color: z.faze >= 6 ? "var(--apa-n0)" : T.text2,
+                  }}
                 />
               }
             >
-              <ListItemText primary={z.nazev || "Job"} />
+              <ListItemText primary={z.nazev || "Job"} primaryTypographyProps={{ sx: LIST_PRIMARY }} />
             </ListItem>
           )) : (
             /* W21 (audit 196 G1/G8): misto lokalniho div.s4-empty jedna sdilena
@@ -347,14 +527,14 @@ export function BoardWorkspace() {
               compact
               action={
                 <Button variant="contained" data-akce="novaZakazka"
-                  onClick={() => jdi("nova")} sx={{ minHeight: 44 }}>
+                  onClick={() => jdi("nova")} sx={BUTTON}>
                   New job
                 </Button>
               }
             />
           )}
         </List>
-        <p className="s4-text" data-p="boardPata">
+        <p className="s4-text" style={TEXT} data-p="boardPata">
           {zakazky.length} jobs in total, {hotove} done.
         </p>
       </Box>
@@ -375,31 +555,31 @@ export function ReportWorkspace() {
   const vystaveno = zakazky.reduce((a, z) => a + (Number(z.vystaveno) || 0), 0);
 
   return (
-    <Box className="s4-workspace" data-view="report" data-p="report">
+    <Box className="s4-workspace" data-view="report" data-p="report" sx={ROOT}>
       <header className="s4-head">
-        <p className="s4-eyebrow">Operations · Report</p>
-        <Typography className="s4-title" component="h1">Report</Typography>
-        <p className="s4-intro">Job totals, finished work, volume and invoiced amounts.</p>
+        <p className="s4-eyebrow" style={EYEBROW}>Operations · Report</p>
+        <Typography className="s4-title" component="h1" sx={H1_R}>Report</Typography>
+        <p className="s4-intro" style={INTRO}>Job totals, finished work, volume and invoiced amounts.</p>
       </header>
-      <Box component="section" className="s4-card">
-        <div className="s4-metrics" data-p="reportMetriky">
-          <div className="s4-metric">
-            <span className="s4-metric-label">Jobs total</span>
-            <span className="s4-metric-value">{cislo(celkem)}</span>
+      <Box component="section" className="s4-card" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
+        <Box component="div" className="s4-metrics" sx={METRIC_GRID} data-p="reportMetriky">
+          <div className="s4-metric" style={METRIC}>
+            <span className="s4-metric-label" style={METRIC_LABEL}>Jobs total</span>
+            <span className="s4-metric-value" style={METRIC_VALUE}>{cislo(celkem)}</span>
           </div>
-          <div className="s4-metric">
-            <span className="s4-metric-label">Finished</span>
-            <span className="s4-metric-value">{cislo(hotove)}</span>
+          <div className="s4-metric" style={METRIC}>
+            <span className="s4-metric-label" style={METRIC_LABEL}>Finished</span>
+            <span className="s4-metric-value" style={METRIC_VALUE}>{cislo(hotove)}</span>
           </div>
-          <div className="s4-metric">
-            <span className="s4-metric-label">Job volume</span>
-            <span className="s4-metric-value">{cislo(objem)} Kč</span>
+          <div className="s4-metric" style={METRIC}>
+            <span className="s4-metric-label" style={METRIC_LABEL}>Job volume</span>
+            <span className="s4-metric-value" style={METRIC_VALUE}>{cislo(objem)} Kč</span>
           </div>
-          <div className="s4-metric">
-            <span className="s4-metric-label">Invoiced</span>
-            <span className="s4-metric-value">{cislo(vystaveno)} Kč</span>
+          <div className="s4-metric" style={METRIC}>
+            <span className="s4-metric-label" style={METRIC_LABEL}>Invoiced</span>
+            <span className="s4-metric-value" style={METRIC_VALUE}>{cislo(vystaveno)} Kč</span>
           </div>
-        </div>
+        </Box>
         {/* W20 (audit 186/196): rucni div empty state nemel data-ui hook.
             Sdilena EmptyState dava stabilni empty-state znacku pro brany.
             W21 (audit 196 G4): puvodni "This device does not store invented
