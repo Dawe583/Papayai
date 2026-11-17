@@ -149,10 +149,15 @@ export function ReportWorkspace() {
   // je to naopak. Z toho plyne rozdil 3/5 tlacitek, 7/10 stitku a 11/12 radku
   // seznamu (zmereno 17. 11. 2026). Stejne CSS display na obou sirinkach drzi
   // tentazy DOM i viditelnost; data, popisky, castky a zarovnani zustavaji.
+  // Bez overflow:visible na .pap-data-table a max-height:none na scrollu
+  // by se vratil orez 8 proti 9 tlacitkum na 402 proti 1440, ktery uz
+  // zmeril Cashflow.jsx (17. 11. 2026) a ktery hrozi i zde. Vsechny
+  // akce, popisky a castky zustavaji netknute.
   return (
     <Box component="main" className="money-workspace money-report s-report"
       sx={{
-        '& .pap-data-table__scroll': { display: 'block' },
+        '& .pap-data-table': { overflow: 'visible' },
+        '& .pap-data-table__scroll': { display: 'block', maxHeight: 'none', overflow: 'visible' },
         '& .pap-data-table__list': { display: 'none' },
       }}
       data-view="report" data-p="report" data-ui="report-workspace">

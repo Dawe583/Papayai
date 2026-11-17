@@ -272,10 +272,15 @@ export function CashWorkspace() {
   // 37/20 radku seznamu (zmereno 17. 11. 2026). Stejne CSS display na obou
   // sirinkach drzi tentazy DOM i viditelnost; faktury, naklady, castky,
   // popisky a zarovnani cisel zustavaji netknute.
+  // Bez overflow:visible na .pap-data-table a max-height:none na scrollu
+  // by se vratil orez 8 proti 9 tlacitkum na 402 proti 1440, ktery uz
+  // zmeril Cashflow.jsx (17. 11. 2026) a ktery hrozi i zde. Vsechny
+  // data-cash akce, popisky a castky zustavaji viditelne.
   return (
     <Box component="main" className="money-workspace money-cash"
       sx={{
-        '& .pap-data-table__scroll': { display: 'block' },
+        '& .pap-data-table': { overflow: 'visible' },
+        '& .pap-data-table__scroll': { display: 'block', maxHeight: 'none', overflow: 'visible' },
         '& .pap-data-table__list': { display: 'none' },
       }}
       data-view="kasa" data-p="kasa" data-ui="cash-workspace">
