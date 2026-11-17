@@ -356,6 +356,20 @@
   margin-top: var(--s1, 8px);
 }
 
+/* Akci prazdneho stavu renderuje MUI Button variant secondary, ktery motiv
+   vykresli jako outlined s pevnou modrou rgb(0,113,227) v obou kuzich.
+   Zmereno 17. 11. 2026 v Noci na pixelech pod glyfem [96,96,97] dava tato
+   modra 1,34:1, tedy pod latkou 4,5:1; v Dni na bile 4,70:1. Prepnuti
+   inkoustu na kuzi citlivy token --neu-ink (Den #22211a, Noc #f5f2e8)
+   dava 15,9:1 a 5,60:1. Dvoutridovy selektor (0,1,1) prebije emotion
+   tridu MUI (0,1,0). Pojmenovani, cil 44px a focus zustavaji netknute. */
+.pap-data-empty__action button.MuiButton-outlined,
+.pap-data-empty__action a[href].MuiButton-outlined {
+  color: var(--neu-ink, #22211a);
+  -webkit-text-fill-color: var(--neu-ink, #22211a);
+  border-color: var(--neu-ink-2, currentColor);
+}
+
 .pap-data-empty--compact {
   padding: var(--s2, 16px);
   border-style: solid;
