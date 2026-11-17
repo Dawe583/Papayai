@@ -155,7 +155,10 @@ const METRIC_VALUE = {
   overflowWrap: "anywhere",
 };
 const ACTIONS = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: T.s2, marginTop: T.s3, minWidth: 0 };
-const BUTTON = { minHeight: T.touch, ...FOCUS };
+/* D79 (kolo 3): kruh fokusu i zakladny polomer musi sedet na stejnem rungu.
+   Kdyz by borderRadius zil jen ve FOCUS, tlacitko by pri focusu zmenilo tvar
+   z MUI 4 px na 8 px, tedy geometric kyv, ktery Jobs.jsx:172 popisuje u cipu. */
+const BUTTON = { minHeight: T.touch, borderRadius: T.radius, ...FOCUS };
 const CHIP_BASE = {
   fontSize: T.fsXs,
   fontWeight: T.wMed,
@@ -299,7 +302,7 @@ export function ProvozWorkspace() {
         {/* W21: sdilena UiAlert (urgency status = aria-live polite, role status)
             nese uspech i chybu jednim kontraktem; barva nikdy sama o sobe. */}
         {zprava && (
-          <UiAlert urgency="status" severity={jeChyba ? "error" : "success"} sx={{ mt: 2 }}>
+          <UiAlert urgency="status" severity={jeChyba ? "error" : "success"} sx={{ mt: T.s2 }}>
             {zprava}
           </UiAlert>
         )}
@@ -442,6 +445,7 @@ export function UkonyWorkspace() {
                dostava jeden --apa-text-tertiary symbol (inbox) a jednu vetu.
                data-p="ukolyPrazdno" zustava, text i trasa zustavaji anglicke. */
             <EmptyState
+              component="li"
               data-p="ukolyPrazdno"
               icon="inbox"
               title="No tasks yet"
@@ -521,6 +525,7 @@ export function BoardWorkspace() {
                data-akce="novaZakazka" a cil "nova" zustavaji; akce dostava
                minHeight 44, protoze defaultni MUI contained meri jen cca 36 px. */
             <EmptyState
+              component="li"
               icon="briefcase"
               title="No jobs yet"
               detail="Create the first one in Jobs."
