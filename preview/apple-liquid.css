@@ -23,10 +23,14 @@
   --ui-toolbar-height: 75px;
   --ui-space: 8px;
   --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
-  --lg-regular: var(--ui-glass);
-  --lg-regular-label: var(--ui-glass-edge);
-  --lg-blur-lg: 28px;
-  --lg-saturate-standard: 1.45;
+  /* SKLO MÁ JEDEN SLOVNÍK. Základní --lg-regular, --lg-regular-label,
+     --lg-blur-lg a --lg-saturate-standard drží design-system.css:50, :51,
+     :176 a :179 jako měřené hodnoty z HIG materials. Tato vrstva se v
+     sestavení řadí až za design-system.css (preview/build.py:1723), takže
+     dřívější kopie čtyř tokenů zde hodnoty z design-system.css tiše
+     přepisovala: 28 px místo 34 px, 1,45 místo 160 %, var(--ui-glass)
+     místo měřené výplně. Přes preview/ui/shell.css:119 to unikalo i do
+     Reactu. Základní kopie jsou pryč, zůstávají jen následné a11y větve. */
   --page: var(--ui-page);
   --neu-bg: var(--ui-page);
   --neu-povrch: var(--ui-panel);
@@ -150,5 +154,24 @@ body:is(.skin-den,.skin-noc).app {
     --mat-regular: var(--ui-panel);
     --mat-thick: var(--ui-panel);
     --mat-separator: var(--ui-ink-quiet);
+  }
+}
+
+/* VYNUCENÉ BARVY PROHLÍŽEČEM. Nosiče skla mají svou větev v
+   preview/liquid-vrstva.css:377, ovládací prvky ve větvi
+   @media (forced-colors: active) v preview/apple-components.css
+   a React dialogy v preview/ui/components/overlays.css:463.
+   Této vrstvě chyběla větev pro
+   vlastní --lg-* tokeny, takže komponenty čtoucí --lg-blur-lg a
+   --lg-saturate-standard si i ve vynucených barvách ponechaly rozostření.
+   blur(0px) saturate(100%) je bez efektu a plná plocha drží hranu přes
+   --lg-regular-label. Slovník --mat-* a --ui-* se zde nemění: brána
+   materiálu čte hodnoty z těla a musí vidět totožný slovník. */
+@media (forced-colors: active) {
+  body:is(.skin-den,.skin-noc) {
+    --lg-regular: var(--ui-panel);
+    --lg-regular-label: var(--ui-ink-quiet);
+    --lg-blur-lg: 0px;
+    --lg-saturate-standard: 100%;
   }
 }
