@@ -254,8 +254,8 @@ Four SQL gates need `@electric-sql/pglite`, deliberately not a repo dependency; 
 `package.json` is an owner decision, still open (`tasks/todo.md:5067-5070`).
 
 **GitHub Actions.** Four workflows are tracked: `lihunt.yml`, `seo.yml`, `tym.yml`, `obal.yml`.
-`.github/workflows/web.yml` exists but is deliberately uncommitted, because it runs `npm test`, whose gate is red
-(`tasks/todo.md:4925-4931`). No workflow runs `prime/brany.js`, and deployment to Vercel is a manual push from a machine
+`.github/workflows/web.yml` is committed since `06305db` and `npm test` is green in the ledger
+(`tasks/todo.md:4938-4946`). No workflow runs `prime/brany.js`, and deployment to Vercel is a manual push from a machine
 holding `VERCEL_TOKEN`; the Vercel build itself does nothing (`vercel.json:4-6`).
 
 **Traps.** `preview/sklad.js:11-13` still claims IndexedDB is a full local copy; that header is stale,
