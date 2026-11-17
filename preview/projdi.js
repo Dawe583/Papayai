@@ -3526,7 +3526,7 @@ async function prazdnaAppka(b, ukony) {
     // React vystavuje ovládací prvky jako tlačítka s datovými háky
     // (naměřeno min 44 bodů u každého z níže uvedených selektorů).
     ['button[data-crm-stage-filter]', 'filtr fáze zakázky'],
-    ['button', 'tlačítka docku'],
+    ['button.MuiButton-root', 'tlačítka docku'],
     ['button[data-akce="skoc"]', 'navigace docku'],
     ['button[data-akce="rucne"]', 'drážka data'],
     ['button[data-akce="kalendar"]', 'klíč kalendáře'],
