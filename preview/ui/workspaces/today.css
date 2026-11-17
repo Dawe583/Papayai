@@ -105,8 +105,8 @@
   min-width: 0;
   margin-bottom: var(--apa-s3);
   padding: var(--apa-s2);
-  border: 1px solid var(--rule-d);
-  border-radius: var(--r-s);
+  border: 1px solid var(--apa-separator);
+  border-radius: var(--apa-radius-control);
 }
 
 .s1-rail .s1-section {
@@ -140,7 +140,7 @@
   justify-content: space-between;
   gap: var(--apa-s1) var(--apa-s2);
   padding: var(--apa-s2) 0;
-  border-bottom: 1px solid var(--rule-d);
+  border-bottom: 1px solid var(--apa-separator);
 }
 
 .s1-row:last-child {
@@ -184,12 +184,12 @@
 }
 
 .s1-hit {
-  min-height: var(--dotyk, 44px);
+  min-height: var(--apa-touch);
 }
 
 .s1-workspace :focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
 }
 
 .s1-empty {
