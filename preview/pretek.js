@@ -180,14 +180,31 @@ if (vybrane.some(v => !VSECHNY_POHLEDY.includes(v)) || (vybrane.length && ZNOVU)
 const POHLEDY = vybrane.length ? vybrane : VSECHNY_POHLEDY;
 
 
-/* Pojmenované výjimky. Klíč je obrazovka|třída|text, hodnota věta
-   s důvodem a číslem. Výjimka bez nálezu je nález (mrtvá výjimka kryje
-   i to, co vzniklo potom), stejně jako VYJIMKY_KONTRAST v check.js.
-   Výjimka platí ve všech kombinacích a obou stavech. */
+/* Pojmenované výjimky. Klíč je obrazovka|třída|text; když je text nálezu
+   prázdný, použije se jméno CSS třídy (viz klicVyjimky), aby se tři vstupy
+   v Nastavení daly pojmenovat zvlášť. Hodnota je věta s důvodem a číslem.
+   Výjimka bez nálezu je nález (mrtvá výjimka kryje i to, co vzniklo potom),
+   stejně jako VYJIMKY_KONTRAST v check.js. Výjimka platí ve všech kombinacích
+   a obou stavech. */
 const VYJIMKY_PRETEK = {
   'vyhled|E deska|3': 'odznak počtu událostí v kroužku značky sedí na jeho '
     + 'rohu záměrně: grafy.css .graf-host .znacka-odznak right a top minus 4, '
-    + 'kroužek 44 bodů, odznak 18 bodů, naměřený přesah 3 body'
+    + 'kroužek 44 bodů, odznak 18 bodů, naměřený přesah 3 body',
+  // D72: vstup má 44bodovou cílovou plochu podle Apple HIG a vědomě
+  // převisuje nad 26bodovým řádkem; deska měří jen 26 bodů. Cíl se nesmí
+  // zmenšit, řešením je tato pojmenovaná výjimka, ne úprava laťky.
+  'nastaveni|E deska|psaci hodnota': 'psací hodnota v Nastavení: vstup má '
+    + '44bodovou cílovou plochu podle Apple HIG a vědomě převisuje nad '
+    + '26bodovým řádkem; deska v měří 26 bodů, naměřený přesah 9 bodů; '
+    + 'cíl se nesmí zmenšit (D72)',
+  'nastaveni|E deska|rucne tab': 'ruční tab v Nastavení: vstup má '
+    + '44bodovou cílovou plochu podle Apple HIG a vědomě převisuje nad '
+    + '26bodovým řádkem; deska v datum měří 26 bodů, naměřený přesah 13 bodů; '
+    + 'cíl se nesmí zmenšit (D72)',
+  'nastaveni|E deska|klic': 'klíč v Nastavení: vstup má '
+    + '44bodovou cílovou plochu podle Apple HIG a vědomě převisuje nad '
+    + '26bodovým řádkem; deska v datum měří 26 bodů, naměřený přesah 13 bodů; '
+    + 'cíl se nesmí zmenšit (D72)'
 };
 
 /* Zkušební data. Vyrábějí se ve stránce a v repozitáři z nich neleží
@@ -458,7 +475,10 @@ const PREKRYV = (nal) => {
    rozbaleno a výchozí jsou dvě různé obrazovky. */
 const trida = n => n.druh[0];
 const klicNalezu = n => [n.druh, n.obrazovka, n.stav, n.cls || '', n.plat || '', n.t].join('|');
-const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + n.t;
+// Když nález nemá text (t je prázdné u vstupů v Nastavení), použije se CSS
+// třída, aby tři vstupy měly tři rozlišitelné klíče. Textové klíče zůstávají
+// beze změny, takže 'vyhled|E deska|3' dál sedí na znacka-odznak (D72).
+const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + (n.t || n.cls);
 
 (async () => {
   const zacatek = Date.now();
