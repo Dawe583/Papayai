@@ -51,9 +51,12 @@
 .s5-card {
   min-width: 0;
   padding: var(--s3);
-  border: 1px solid var(--mat-separator, rgba(127, 127, 127, 0.3));
-  border-radius: var(--neu-radius-m, 12px);
-  background: var(--mat-regular, transparent);
+  /* D73: HIG tokeny --apa-* maji prednost, legacy --mat- a --neu- hodnoty
+     zustavaji jako fallback. --apa-radius-control zmeni roh karty na 8 bodu
+     (puvodne 12 az 18), vizualni zmenu integrator znovu premeri pod zamkem. */
+  border: 1px solid var(--apa-separator, var(--mat-separator, rgba(127, 127, 127, 0.3)));
+  border-radius: var(--apa-radius-control, var(--neu-radius-m, 12px));
+  background: var(--apa-surface, var(--mat-regular, transparent));
 }
 
 .s5-card-title {
@@ -131,8 +134,9 @@
   gap: var(--s1);
 }
 
+/* Apple HIG: 44 bodu je minimalni cil dotyku, token ma stejnou hodnotu. */
 .s5-hit {
-  min-height: 44px;
+  min-height: var(--apa-touch, 44px);
 }
 
 .s5-field {
@@ -185,9 +189,11 @@
   background: var(--neu-akcent-tuz, currentColor);
 }
 
+/* D73: fokusni kruh HIG, sirka i odsazeni 2 px sedi s puvodni hodnotou,
+   barva prechazi z --neu-akcent-tuz na --apa-focus (#0066d6 v Dni). */
 .s5-workspace :focus-visible {
-  outline: 2px solid var(--neu-akcent-tuz, currentColor);
-  outline-offset: 2px;
+  outline: var(--apa-focus-width, 2px) solid var(--apa-focus, var(--neu-akcent-tuz, currentColor));
+  outline-offset: var(--apa-focus-offset, 2px);
 }
 
 @media (max-width: 900px) {
@@ -205,9 +211,12 @@
   .s5-workspace *,
   .s5-workspace *::before,
   .s5-workspace *::after {
-    animation-duration: 0.01ms !important;
+    /* D73: 1 ms podle reduced vetve v tokens.css, drive 0.01 ms bylo pod
+       rozlisenim prohlizece. Obe hodnoty jsou pod jednim snimkem, vzhled
+       se nemeni. */
+    animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
 }
