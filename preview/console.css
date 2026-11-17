@@ -267,7 +267,8 @@ body:is(.skin-den,.skin-noc) .s-prehled .pr-dlazdice .telo > span:first-child { 
 body:is(.skin-den,.skin-noc) .s-prehled .pr-dlazdice .druhy { font-size:var(--t6); color:var(--neu-ink-2); }
 .pr-week { display:grid; grid-template-columns:repeat(7,minmax(44px,1fr)); gap:8px; margin:20px 0; padding-block:6px; overflow-x:auto; overscroll-behavior-x:contain; }
 .pr-day { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:76px; border:0; border-radius:12px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; color:var(--neu-ink); font:inherit; font-size:var(--t6); }
-.pr-day b { font-size:var(--t4); font-weight:600; }
+/* Dny v pase jsou cisla: tabular-nums drzi sloupce zarovnane i pri 200% texte. */
+.pr-day b { font-size:var(--t4); font-weight:600; font-variant-numeric:tabular-nums; }
 .pr-day.today { background:var(--neu-face); box-shadow:var(--neu-key) !important; }
 .pr-day .pr-day-dot { width:4px; height:4px; border-radius:50%; background:var(--neu-ink); }
 .pr-quicklinks { display:flex; flex-wrap:wrap; gap:8px 24px; }

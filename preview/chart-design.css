@@ -141,7 +141,9 @@ body .graf-instrument .graf-legenda { margin-top: 20px; padding-top: 16px; borde
 body .graf-legenda .kus { min-height: 32px; align-items: center; }
 body .graf-legenda i { font-family: inherit; font-size: 12px; font-style: normal; line-height: 18px; color: var(--chart-label); }
 body .graf-legenda :is(.hodnota,.jmeno) { color: var(--chart-ink); }
-body .graf-legenda .hodnota { font-weight: 600; }
+/* Hodnoty v legende nesou cisla. tabular-nums drzi hodnoty na jednom
+   kroku, takze se sloupce rovnaji i pri zvetsenem pisme (HIG typography). */
+body .graf-legenda .hodnota { font-weight: 600; font-variant-numeric: tabular-nums; }
 body .graf-legenda .pruh { height: 5px; border-radius: 4px; background: var(--chart-track); }
 body .graf-legenda[data-tvar="svisle"] .kus { padding-block: 8px; }
 body .graf-host:has(> svg.cara) > .graf-legenda .r1.vzorek,body .graf-legenda .carkovana.vzorek { background: repeating-linear-gradient(to right,var(--chart-series-2) 0 4px,transparent 4px 7px); }
@@ -171,7 +173,10 @@ body .graf-host .znacka { background: var(--chart-face); color: var(--chart-ink)
 body :is(.kresba,.bars,.spark,.mrizka.pevna,.graf-legenda .kus,.graf-host .znacka):focus-visible { outline: 2px solid var(--chart-ink); outline-offset: 4px; }
 body .graf-prazdno-box { display: flex; align-items: center; gap: 20px; padding: 24px; margin: 0; border: 1px dashed var(--chart-rule); border-radius: 14px; }
 body .graf-prazdno-ikona { flex: 0 0 48px; color: var(--chart-label); }
-body .graf-prazdno-box .graf-prazdno { margin: 0; text-align: left; font-size: 14px; line-height: 1.6; color: var(--chart-label); }
+/* Veta prazdneho stavu je souvisly text. --mera (etalon.css, 68 ch) omezuje
+   delku radku podle HIG layout; v jednotce ch se mira zvetsuje s pismem, takze
+   i pri 200% zvetseni zustava stejny pocet znaku na radku. */
+body .graf-prazdno-box .graf-prazdno { margin: 0; text-align: left; font-size: 14px; line-height: 1.6; color: var(--chart-label); max-width: var(--mera, 68ch); }
 /* The full-size calendar scrolls visibly, with a direct daily readout. */
 body .s-github .mrizka-host { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--chart-series-3) var(--chart-track); }
 body .s-github .mrizka-host::-webkit-scrollbar { display: block; height: 8px; }

@@ -211,6 +211,16 @@
   --s5: 48px;  /* 6 krát --u, kolem hlavního čísla obrazovky */
   --s6: 72px;  /* 9 krát --u, když má obrazovka dýchat úplně */
 
+  /* ČTECÍ MÍRA. Tohle není rozestup, ale šířka, proto nestojí na žebříku
+     --u a žádný off-ladder součet se tady nepřidává. Apple layout
+     (developer.apple.com/design/Human-Interface-Guidelines/layout)
+     žádá layout guide, který omezí šířku textu kvůli čitelnosti. 68
+     znaků drží řádek v rozumné délce a jednotka ch roste spolu s
+     písmem, takže při 200 % zvětšení zůstává na řádku stejný počet
+     znaků. Token se tu jen deklaruje; jediné použití je na textu
+     prázdného stavu grafu v chart-design.css. */
+  --mera: 68ch;
+
   /* Okraje obrazovky.
 
      Vodorovný okraj je MUI Container gutters: theme.spacing(2), tedy
@@ -4885,6 +4895,12 @@ textarea.psaci { resize: none; line-height: 1.55; }
   margin: -9px 0;
   line-height: 1.4;
   text-align: right;
+  /* ČÁSTKA SE PŘI PSANÍ NEROZJÍŽDÍ. Tabular-nums drží každou číslici na
+     pevném kroku, takže hodnota nestřídá šířku a sloupec zůstává
+     zarovnaný. Apple typography/accessibility a pravidlo repo tabular
+     numerals pro finanční hodnoty; stejný token nesou .num, .hero
+     i .tabulka .bunka výš. Jen vlastnost písma, žádná změna rozvržení. */
+  font-variant-numeric: tabular-nums;
   /* LINKA ZŮSTÁVÁ POD TEXTEM, KRABICE VYROSTLA POD NI. Kdyby linku dál
      kreslil border-bottom, sjela by na dno vyšší krabice: sonda
      Nastavení 402 po prvním pokusu, podtržení hodnoty 30,000 leželo
