@@ -83,7 +83,9 @@ export function NastaveniWorkspace() {
   const n = data().db?.nastaveni || {};
   const email = (() => {
     try {
-      return window.Etalon?.ucet?.kdo?.() || "";
+      const kdo = window.Etalon?.ucet?.kdo?.();
+      if (typeof kdo === "string") return kdo;
+      return kdo?.mail || kdo?.email || "";
     } catch {
       return "";
     }
