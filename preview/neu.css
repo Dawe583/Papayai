@@ -24,31 +24,41 @@
    8,06 / 8,79 / 7,32:1 ve dne a 11,57 / 10,03 / 8,26:1 v noci.
    Text na primární výplni má 7,70:1 ve dne a 10,71:1 v noci. Jde o
    plné barvy jádra; složené materiály a stavy vyžadují samostatné měření. */
+/* MOST SLOVNIKU (D79, V6-22). React casti ctou --neu-* jmena, ale v
+   preview/ui nemaji zadnou definici. Nize jsou tyto tokeny prepasovany
+   na --apa-* z preview/ui/tokens.css:131-144 (den) a :163-184 (noc).
+   Fallback za carkou je puvodni hodnota D60, takze v izolovanem Legacy
+   kontextu bez React CSS se nic neposune. Jmena se nemeni, jen se doplnuje
+   cesta: "coordinate by defining aliases, not renaming". Materialovy
+   slovnik brany (`--neu-out/in/key/float`, `--mat-*`, `--ui-*`) zustava
+   netknuty. V sestaveni tyto --neu-* hodnoty nakonec prepisuje pozdeji
+   nahrany apple-liquid.css:34-53, takze aliasy jsou ucinne jen v izolaci
+   bez te vrstvy. */
 :root, body.skin-den {
   /* D60 mění odstín, ne pořadí reliéfu: horní plocha, panel, stránka,
      spodní plocha a studna zůstávají pěti odlišnými zónami. */
-  --neu-bg:#f5f3ec; --neu-povrch:#fffdf6;
+  --neu-bg:var(--apa-bg,#f5f3ec); --neu-povrch:#fffdf6;
   --neu-top:#fffef9; --neu-bottom:#eae8e2; --neu-well:#e4e2db;
-  --neu-ink:#22211a; --neu-ink-2:#555349;
+  --neu-ink:var(--apa-text,#22211a); --neu-ink-2:var(--apa-text-secondary,#555349);
   /* Ink-3 je nejtišší čitelný popisek. Odvození z D60 drží odstup
      bez nové barvy. Na šesti plochách měřeno nejméně 4,58:1 ve dne
      a 6,65:1 v noci. */
-  --neu-ink-3:#66645a;
+  --neu-ink-3:var(--apa-text-tertiary,#66645a);
   --neu-edge:rgba(255,253,246,.96); --neu-stin-tmavy:rgba(34,33,26,.36); --neu-stin-svetly:rgba(255,253,246,.98);
   --neu-stin-46:rgba(34,33,26,.166); --neu-stin-30:rgba(34,33,26,.108); --neu-stin-65:rgba(34,33,26,.234); --neu-stin-54:rgba(34,33,26,.194);
   --neu-table-border:#d5d1c3; --neu-selected:#eee8d8; --neu-selected-border:rgba(108,78,0,.42);
-  --neu-focus:#6c4e00; --neu-key-ink:#ffffff; --neu-key-top:#555349; --neu-key-bottom:#22211a;
+  --neu-focus:var(--apa-focus,#6c4e00); --neu-key-ink:#ffffff; --neu-key-top:#555349; --neu-key-bottom:#22211a;
   --neu-akcent:#6c4e00; --neu-akcent-text:#624400;
   --neu-akcent-tuz:#ffffff;
 }
 body.skin-noc {
-  --neu-bg:#171713; --neu-povrch:#25241d;
+  --neu-bg:var(--apa-bg,#171713); --neu-povrch:#25241d;
   --neu-top:#313029; --neu-bottom:#191914; --neu-well:#11110e;
-  --neu-ink:#f5f2e8; --neu-ink-2:#d0ccb8; --neu-ink-3:#bfbba8;
+  --neu-ink:var(--apa-text,#f5f2e8); --neu-ink-2:var(--apa-text-secondary,#d0ccb8); --neu-ink-3:var(--apa-text-tertiary,#bfbba8);
   --neu-edge:rgba(245,242,232,.2); --neu-stin-tmavy:rgba(0,0,0,.7); --neu-stin-svetly:rgba(245,242,232,.2);
   --neu-stin-46:rgba(0,0,0,.322); --neu-stin-30:rgba(0,0,0,.21); --neu-stin-65:rgba(0,0,0,.455); --neu-stin-54:rgba(0,0,0,.378);
   --neu-table-border:#514e42; --neu-selected:#37321e; --neu-selected-border:rgba(241,204,89,.36);
-  --neu-focus:#f1cc59; --neu-key-ink:#231e0c; --neu-key-top:#f5f2e8; --neu-key-bottom:#d0ccb8;
+  --neu-focus:var(--apa-focus,#f1cc59); --neu-key-ink:#231e0c; --neu-key-top:#f5f2e8; --neu-key-bottom:#d0ccb8;
   --neu-akcent:#f1cc59; --neu-akcent-text:#f1cc59;
   --neu-akcent-tuz:#231e0c;
 }
@@ -532,7 +542,17 @@ body.skin-den .povel-vstup::selection {
   background:color-mix(in srgb,var(--neu-focus) 30%,var(--neu-bg));
   color:var(--neu-ink);
 }
-body:is(.skin-den,.skin-noc) :is(button,a,input,textarea,select,[tabindex]):focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:3px; }
+/* PRSTENEC FOKUSU (D79, V6-22). Drive globalni `!important` prepisoval
+   Reactovyy prstenec z --apa-focus (theme.jsx:367-371 a shell.css:393-395)
+   na --neu-focus u kazdeho prvku v dokumentu. Selection ted vylucuje koren
+   #papayai-vision-shell-root, takze MUI drzi vlastni fokus i v forced
+   colors (theme.jsx:421). Bez !important muze React ridit sirku, barvu
+   i odsazeni svymi tokeny; fallback za carkou drzi puvodni 2 px / 3 px
+   v ciste Legacy kuzi bez nahraneho React CSS. */
+body:is(.skin-den,.skin-noc) :not(#papayai-vision-shell-root *) :is(button,a,input,textarea,select,[tabindex]):focus-visible {
+  outline:var(--apa-focus-width,2px) solid var(--apa-focus,var(--neu-focus));
+  outline-offset:var(--apa-focus-offset,3px);
+}
 body:is(.skin-den,.skin-noc) [hidden] { display:none !important; }
 body:is(.skin-den,.skin-noc) .neu-input { width:100%; min-height:44px; padding:10px 14px; font:inherit; box-sizing:border-box; }
 /* Přepínač v kůži konzole. Drážka je výplň, knoflík je nejsilnější
