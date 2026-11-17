@@ -375,6 +375,73 @@ body.skin-noc {
   --lg-shadow-lg: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
 }
 
+/* D79 PŘÍSTUPNOST. apple-liquid.css:119-153 už v sestavení přepisuje
+   --ui-* i koncové --lg-*/--mat-* pro obě preference. Tento most musí
+   být ale správný i sám o sobě, když se načte bez systémové vrstvy, proto
+   zde jsou vlastní větve se stejným záměrem a stejnými cíli. Mění se jen
+   hodnoty; jména zůstávají, protože z nich brána staví slovník. Všechny
+   tři větve začínají body:is(...) nebo :root, žádná třída se nezdvojuje.
+
+   Záměrně se zde nemění --mat-fill-*, --lg-success/-warning/-error ani
+   typografie: jsou to účinné hodnoty, které už drží kontrast nad 4,5:1
+   a které brána měří. Zásah do nich by byla změna barvy bez ZNOVU. */
+
+/* Increase Contrast: průhlednost pryč, hrana dostává plný inkoust.
+   --ui-ink-quiet je 5,07:1 na bílé a 6,02:1 na #242426, tedy nad 4,5:1
+   i nad 3:1 pro ne-textové hranice. */
+@media (prefers-contrast: more) {
+  :root,
+  body.skin-den,
+  body.skin-noc {
+    --lg-regular: var(--ui-panel, var(--apa-surface, #ffffff));
+    --lg-regular-label: var(--ui-ink-quiet, var(--apa-text-tertiary, #6e6e73));
+    --mat-ultrathin: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-thin: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-regular: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-thick: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-separator: var(--ui-ink-quiet, var(--apa-text-tertiary, #6e6e73));
+    --lg-blur-lg: 0px;
+    --lg-saturate-standard: 100%;
+  }
+}
+
+/* Reduce Transparency: stejné plochy, ale slabší hranu než u kontrastu.
+   Bez průhlednosti není co rozmazávat, proto blur a saturace klesnou
+   na nulu; kompozitor pak nedělá žádnou práci navíc. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  body.skin-den,
+  body.skin-noc {
+    --lg-regular: var(--ui-panel, var(--apa-surface, #ffffff));
+    --lg-regular-label: var(--ui-line, var(--apa-separator, #d2d2d7));
+    --mat-ultrathin: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-thin: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-regular: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-thick: var(--ui-panel, var(--apa-surface, #ffffff));
+    --lg-blur-lg: 0px;
+    --lg-saturate-standard: 100%;
+  }
+}
+
+/* Forced colors (Windows High Contrast): systémová barva musí vyhrát
+   nad vlastními hex hodnotami, jinak se obrys ztratí. Stejný záměr jako
+   theme.jsx:413-422 pro .apa-glass, zde pro legacy lg- prvky. */
+@media (forced-colors: active) {
+  .lg-card,
+  .lg-btn,
+  .lg-chip,
+  .lg-input,
+  .lg-empty,
+  .lg-error,
+  .lg-loading {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .lg-loading {
+    background-image: none;
+  }
+}
+
 /* Grafy. Prazdne schvalne, paleta prijde s vrstvou grafu. Proc: barvy dat
    patri ke kresbe a stupnicim, ne k plose, tak se zavedou az s ni. */
 
