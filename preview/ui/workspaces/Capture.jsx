@@ -4,6 +4,7 @@ import { Button, TextField } from "../components/Controls.jsx";
 import { UiAlert } from "../components/Overlays.jsx";
 import { EmptyState, MetricCard, MetricRow } from "../components/Data.jsx";
 import { subscribeDataChanged } from "../data-events.js";
+import AppIcon from "../AppIcon.jsx";
 import "./today.css";
 
 // S1: Capture zapisuje pres D.novyZapis, tedy jedinou cestu do Supabase.
@@ -156,6 +157,11 @@ export function CaptureWorkspace() {
               </div>
               <form onSubmit={save}>
                 <div data-p="psaniRukou">
+                  {/* Sdileny TextField si aria-describedby sestavi sam z helperText
+                      (Controls.jsx:197-206). Puvodni rucni odkaz na #capture-hint
+                      se v nem prepisal na undefined, takze pole nemelo dostupny
+                      popis, ackoliv viditelna napoveda existovala. Slovni zneni
+                      napovedy zustava doslovne stejne. */}
                   <TextField
                     className="s1-field"
                     id="capture-note"
@@ -170,21 +176,23 @@ export function CaptureWorkspace() {
                     multiline
                     rows={7}
                     fullWidth
-                    inputProps={{ "data-capture-draft": true, "aria-describedby": "capture-hint" }}
+                    helperText="New notes go to Inbox. Nothing is assigned without your action."
+                    inputProps={{ "data-capture-draft": true }}
                   />
                 </div>
-                <Typography id="capture-hint" className="s1-measure" variant="caption"
-                  color="text.secondary">
-                  New notes go to Inbox. Nothing is assigned without your action.
-                </Typography>
                 {voicePreview && (
                   <Typography className="s1-measure" variant="body2" aria-live="polite">
                     {voicePreview}
                   </Typography>
                 )}
                 <div className="s1-actions">
+                  {/* Mikrofon je trvala znacka akce z lokalni outline sady
+                      (AppIcon / ikony.js, audit 196 G8), ne druha ikonova
+                      knihovna. AppIcon skryva svuj svg pred cteckou, text
+                      tlacitka zustava anglicky a cil 44 bodu se nemeni. */}
                   <Button className="s1-hit" variant="secondary" type="button" data-capture-voice
-                    aria-pressed={!!microphone.current} onClick={toggleVoice}>
+                    aria-pressed={!!microphone.current} onClick={toggleVoice}
+                    startIcon={<AppIcon name="mic" size={20} />}>
                     {microphone.current ? "Stop dictation" : "Dictate"}
                   </Button>
                   <Button className="s1-hit" variant="primary" type="submit" data-capture-save
@@ -198,13 +206,15 @@ export function CaptureWorkspace() {
                 {error && (
                   <UiAlert severity="error" className="s1-status">{error}</UiAlert>
                 )}
+                {/* Potvrzeni pouziva action slot sdileneho UiAlert, aby akce
+                    nebyla soucasti textu zpravy (audit 196 G4). */}
                 {savedId && (
                   <UiAlert urgency="status" severity="success" className="s1-status"
-                    data-capture-saved={savedId}>
-                    Note saved to Inbox.{" "}
-                    <Button size="small" variant="text" onClick={() => navigate("hromadka")}>
+                    data-capture-saved={savedId}
+                    action={<Button size="small" variant="text" onClick={() => navigate("hromadka")}>
                       Review it
-                    </Button>
+                    </Button>}>
+                    Note saved to Inbox.
                   </UiAlert>
                 )}
               </form>
@@ -217,8 +227,14 @@ export function CaptureWorkspace() {
             <CardContent>
               <div className="s1-section-head">
                 <Typography variant="h6" component="h2">Recent notes</Typography>
-                <Chip size="small" label={String(model.inbox.length)} />
+                {/* Cip popisuje seznam pod nadpisem, ne pocet Inboxu (ten
+                    uz ukazuje samostatna metrika). Drive se cislo s nadpisem
+                    nesedelo, byly-li mezi poslednimi zaznamy i zarazene. */}
+                <Chip size="small" label={String(recent.length)} />
               </div>
+              {/* Sdileny EmptyState vystupoval drive bez symbolu (audit 196
+                  G1). Ikona file-text prichazi z lokalni sady pres AppIcon,
+                  barvu --apa-text-tertiary urcuje uz sdilena komponenta. */}
               {recent.length ? (
                 <List className="s1-list">
                   {recent.map((note) => (
@@ -239,7 +255,8 @@ export function CaptureWorkspace() {
                   ))}
                 </List>
               ) : (
-                <EmptyState title="No notes yet. The next thought starts here."
+                <EmptyState icon="file-text"
+                  title="No notes yet. The next thought starts here."
                   action={<Button className="s1-hit" size="small" variant="secondary"
                     onClick={() => navigate("hromadka")}>Open Inbox</Button>} />
               )}
