@@ -239,18 +239,19 @@ field may hold only the word that names the field, numbers are zero or the singl
 built gallery as it is, and its `VYJIMKY` entries must justify themselves (`preview/check.js:131-145`). The builder is
 itself regression-tested by `preview/fixture-regression-test.cjs:10-12`, so there is one builder, not two.
 
-**Currently red, measured 3 October 2026** (`tasks/todo.md:4933-4938`, `:5017-5037`):
+**Ledger correction, 9 October 2026** (`tasks/todo.md:4955-4971`): on build `8e5ca29`, `prazdno` and `vzhled` were
+green. The older 3 October table below is historical.
 
-| Gate | Finding |
-| --- | --- |
-| `prazdno` | two real night-skin contrast findings, "Connect GitHub" 4,23:1 and "Open Settings" 4,45:1, both under the 4,5:1 bar asserted at `preview/prazdno.cjs:260` |
-| `vzhled` | dock labels below the bar in the phone's light skin, and **non-deterministic**: five runs on one unchanged build gave five different sets, so quote the labels, never four specific numbers (`tasks/todo.md:4940-4951`) |
-| `li-worker-contract`, `li-backend-discovery`, `li-backend-secrets` | fail on `Cannot find module '@electric-sql/pglite'`, not on an app defect |
+| Gate | Historical finding | Current note |
+| --- | --- | --- |
+| `prazdno` | night-skin findings "Connect GitHub" 4,23:1 and "Open Settings" 4,45:1, bar at `preview/prazdno.cjs:268` | corrected in the ledger |
+| `vzhled` | dock labels under the bar and non-deterministic across five runs; quote labels, never four numbers | red on the D67 branch on a measured light-skin contrast defect; the 4,5:1 bar was not lowered, see `docs/25-gate-coupling-audit.md` |
+| `dat-cas`, `li-worker-contract`, `li-backend-discovery`, `li-backend-secrets` | fail without `@electric-sql/pglite` | four gates, not three; green when the module is installed under `${TMPDIR}/papayai-li-db-test` |
 
-The three SQL gates need `@electric-sql/pglite`, deliberately not a repo dependency; the runner looks for it in the local
-`node_modules` or in `${TMPDIR}/papayai-li-db-test` (`prime/brany.js:258-273`) and refuses to skip silently, because an
-unrun gate asserts nothing. `--preflight` prints `NENALEZENO, tyto tri brany spadnou` when it is absent
-(`prime/brany.js:349-351`). Adding it to `package.json` is an owner decision, still open (`tasks/todo.md:5034-5037`).
+Four SQL gates need `@electric-sql/pglite`, deliberately not a repo dependency; the runner looks for it in the local
+`node_modules` or in `${TMPDIR}/papayai-li-db-test` (`prime/brany.js:128-136`, `:268-288`) and refuses to skip silently.
+`--preflight` still prints "tyto tri" although four gates declare the dependency (`prime/brany.js:355`). Adding it to
+`package.json` is an owner decision, still open (`tasks/todo.md:5067-5070`).
 
 **GitHub Actions.** Four workflows are tracked: `lihunt.yml`, `seo.yml`, `tym.yml`, `obal.yml`.
 `.github/workflows/web.yml` exists but is deliberately uncommitted, because it runs `npm test`, whose gate is red
