@@ -184,3 +184,82 @@ vyhledávání. Funkcionalita zůstává stejná, mění se jen její viditelné
   nález, byť na témže podpisu, bránu rovněž zastaví. Stejná kázeň jako u
   `VYJIMKY_PLOCHA` v `preview/projdi.js` a `VYJIMKY_KONTRAST` v
   `preview/check.js`. Ticho není posouzení.
+## D70. Oprava měření povrchu a dvě výjimky prázdna vpravo v bráně stůl (17. listopadu 2026)
+
+Vlastník schválil dvě úzce vymezené změny v `preview/stul.js`. Obě vracejí
+měření k vlastnímu kontraktu brány nebo k záměrnému vzhledu schválenému v D67;
+žádná nesnižuje laťku, žádná netvoří nové ticho. Výchozí laťka zůstává 40 bodů
+a laťka shody povrchu zůstává nula.
+
+### 1. Skrytý prvek nesmí dostat klíč v `ZMER_POVRCH_PARY`
+
+Párování povrchu telefonu proti stolu si samo v úvodu oddílu (`stul.js:252-254`)
+říká, že co existuje jen na jednom zařízení, se neporovnává a nehlásí. Naměřená
+sonda CDP (`59-stul-diagnosis.md`, oddíl 3a) ukázala, že implementace tento
+kontrakt porušovala: na mobilu je jediný prvek s textem `Actions` uvnitř
+`aside.deska-bok > .pr-quicklinks` s obdélníkem `0,0,0,0`, protože
+`.console-aside` je `display:none` (`preview/console.css:280`, `:535`). Na stole
+je prvním prvkem s týmž textem dockové tlačítko `button.q-btn.console-actions`.
+Funkce `ZMER_POVRCH_PARY` (`stul.js:276-302`) nefiltrovala neviditelné prvky,
+takže klíč `|Actions#1` spároval dvě rozdílné součástky a hlásil tři cizí rozdíly
+(14 proti 13 bodům velikosti písma, -0,14 proti -0,13 prostrkání, 21 proti
+19,5 bodu prokladu).
+
+Schválená oprava: před sestavením klíče se prvek přeskočí, když není viditelný.
+Používá se predikát `videt` opsaný z `ZMER` (`stul.js:465-474`), který jde po
+řetězci rodičů a odmítne `display:none`, `visibility:hidden` a `opacity:0`.
+Predikát se do `ZMER_POVRCH_PARY` opisuje záměrně, protože `ZMER` běží v jiném
+`evaluate` a funkci přes vstup poslat nejde. Počítadlo pořadí se zvyšuje jen u
+viditelných prvků, takže se žádný klíč neposune a žádný cizí rozdíl nevznikne.
+Porovnávací logika `porovnejPovrchPary` ani nulová laťka se nemění.
+
+### 2. Dvě deklarované výjimky laťky PRÁZDNO VPRAVO NA 1920
+
+Laťka 40 bodů (`stul.js:849`) zůstává pro všechny obrazovky, které nesedí na
+přesný selektor. Vlastník schválil dvě výjimky zapsané do `VYJIMKY_PRAZDNO` v
+`preview/stul.js`; každá nese klíč, přesný selektor z CSS, šířku záměrně
+ucapaného obsahu a písemný důvod. Výjimka se pozná z DOM v `ZMER`, ne podle názvu
+obrazovky, aby ji nebylo možné přiřadit k cizímu měření.
+
+- `celoobrazovkovy-okamzik`, selektor
+  `.view.on[data-view="uvod"], .view.on[data-view="prihlaseni"]`, šířka 680.
+  Důvod: První spuštění a Přihlášení jsou celoobrazovkové okamžiky bez boční
+  lišty; obsah stojí na střed ve sloupci 680 (`apple-pages.css:354-364`), takže
+  zbylý smalt je záměr, ne prázdno. Úvod brány (`stul.js:95-98`) to popisuje
+  jako záměr od prvního dne. Obsah 1792, pravý kraj 1300, naměřeno 556 bodů,
+  což je přesně `(1792-680)/2`.
+- `centrovany-konzolovy-obal`, selektor
+  `.view.on .screen .stage > :is(.console-layout,.crm-shell,.pr-obal,.cash-stage,.celo-tok,.nastaveni,.kasa-obal,.seo-layout,.gh-layout,.sestava)`,
+  šířka 1440. Důvod: konzolové obaly mají `max-width: 1440px` a
+  `margin-inline: auto` (`apple-pages.css:3-8`, `--ui-content` v
+  `apple-liquid.css:21`); 51 bodů je polovina záměrného centrování
+  `(1542-1440)/2`, ne holý smalt. Výjimka se týká přibližně 24 obrazovek.
+
+Laťka výjimky se počítá stejně jako u stávající výjimky `nabidka`, tedy
+`max(40, (obsah - sirka)/2)`. Pořadí zůstává: `nabidka` (960 bodů) má přednost,
+pak obě nové výjimky, pak výchozích 40 bodů. Užší či posunutý obsah na obrazovce
+se selektorem pořád spadne, protože se laťka odvíjí od skutečně naměřené šířky
+obsahu, ne od pevného čísla.
+
+### 3. Kázeň výjimek
+
+- Každá aplikovaná výjimka se tiskne do výstupu brány s názvem obrazovky,
+  klíčem, důvodem, naměřeným prázdnem a použitou latkou. Souhrn navíc tiskne
+  seznam použitých klíčů.
+- Výjimka, která se netrefí ani na jednu obrazovku, je mrtvý klíč. Brána jej
+  oznámí s důvodem a spadne skrze `process.exit`. Špatný selektor, který
+  `querySelector` vyhodí, se chytí a chová se stejně, tedy jako mrtvý klíč.
+  Ticho není posouzení.
+- Žádný práh ani tolerance se nesmí snížit: laťka 40 bodů pro ostatní
+  obrazovky, nulová laťka shody povrchu a nulová laťka vodorovného přetečení
+  zůstávají beze změny. Stejná kázeň jako u `VYJIMKY_PLOCHA` v `preview/projdi.js`,
+  `VYJIMKY_KONTRAST` v `preview/check.js` a `VYJIMKY_POCET` v `preview/shoda.js`
+  (D68, D69).
+
+### 4. Rozsah a důkazy
+
+Změna se týká výhradně `preview/stul.js`. Diagnóza vychází z
+`59-stul-diagnosis.md` a `65-stul-safe-fixes.md` v scratchpadu; výsledek jednoho
+ověřovacího cyklu je zapsán v `69-stul-measurement.md`. Integrátor přidá tento
+text jako D70 na konec `docs/rebuild/decisions.md`; subagent soubor
+`decisions.md` neupravuje.
