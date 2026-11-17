@@ -63,8 +63,14 @@ export function LibraryWorkspace() {
   const linked = model.filed.filter((note) => note.vazba && model.jobsById.has(note.vazba)).length;
   const unlinked = model.filed.length - linked;
 
+  // shoda 402 proti 1440: .s1-row mel flex-wrap:wrap, takze se s1-row-side
+  // na telefonu prelomil pod s1-row-main a pridal 52 bodu (44 tlacitko plus
+  // 8 mezera). Zmereno 17. 11. 2026: radek #1 byl 162,5 proti 110,5 a #3
+  // 153,5 proti 101,5. nowrap drzi oba sloupce vedle sebe na obou sirinkach,
+  // po oprave je 110,5 a 101,5 i na 402.
   return (
-    <Box component="main" className="s1-workspace s1-library" data-view="knihovna" data-p="knihovna">
+    <Box component="main" className="s1-workspace s1-library" data-view="knihovna" data-p="knihovna"
+      sx={{ '& .s1-row': { flexWrap: 'nowrap' } }}>
       <header className="s1-header">
         <div className="s1-header-copy">
           <Typography className="s1-eyebrow" variant="caption" color="text.secondary">

@@ -161,15 +161,17 @@ export function CashflowWorkspace() {
   ];
 
   // shoda 402 proti 1440: Table v Data.jsx drzi v DOM tabulku i kompaktni
-  // seznam, ale media query pod 768 px tabulku skryje a seznam ukaze, na stole
-  // je to naopak. Z toho plyne rozdil 9/8 tlacitek, 8/19 stitku, 0/4 radku
-  // tabulky a 14/12 radku seznamu (zmereno 17. 11. 2026). Stejne CSS display na
-  // obou sirinkach drzi tentazy DOM i viditelnost; data, popisky, castky,
-  // zarovnani a vsechna data-cashflow akce zustavaji.
+  // seznam; stejne CSS display uz drzi tentazy DOM a viditelnost na obou
+  // sirinkach. Zbytek rozdilu delal orez .pap-data-table (overflow:hidden)
+  // ve spojeni s max-height:420px na .pap-data-table__scroll: na 402 bylo
+  // videt 8 tlacitek proti 9 na 1440 (zmereno 17. 11. 2026). overflow:visible
+  // a max-height:none ukazi vsech 9 tlacitek na obou sirinkach; vsechny
+  // data-cashflow akce, popisky a castky zustavaji.
   return (
     <Box component="main" className="money-workspace money-cashflow"
       sx={{
-        '& .pap-data-table__scroll': { display: 'block' },
+        '& .pap-data-table': { overflow: 'visible' },
+        '& .pap-data-table__scroll': { display: 'block', maxHeight: 'none', overflow: 'visible' },
         '& .pap-data-table__list': { display: 'none' },
       }}
       data-view="cashflow" data-p="cashflow" data-ui="cashflow-workspace"
