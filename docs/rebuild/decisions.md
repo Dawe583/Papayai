@@ -263,3 +263,87 @@ Změna se týká výhradně `preview/stul.js`. Diagnóza vychází z
 ověřovacího cyklu je zapsán v `69-stul-measurement.md`. Integrátor přidá tento
 text jako D70 na konec `docs/rebuild/decisions.md`; subagent soubor
 `decisions.md` neupravuje.
+
+## D71. Obsahová výplň přechází na materiálový token `--ui-page` (17. listopadu 2026)
+
+Vlastník rozhodl o úpravě obsahové výplně v `preview/apple-components.css` a o
+odpovídajícím přepnutí pinů v `preview/vzhled-test.js`. Podkladem je diagnóza
+`72-material-diagnosis.md` v scratchpadu. Brána `material` přijímá jako výplň
+pouze tokeny z `MATERIALY` a `UI_MATERIALY` a hodnotu `rgb(3, 12, 29)` ve
+slovníku nemá. Žádná úprava nesnižuje laťku žádné brány.
+
+### 1. Přepnutí výplně
+
+- `preview/apple-components.css:1025-1029`, takzvané jaderné zálohové pravidlo
+  `body:is(.skin-den,.skin-noc).app .view.on *`: `background-color` se přepíná z
+  `rgb(3, 12, 29)` na `var(--ui-page)`. Gradient
+  `linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%)`,
+  značka `!important` i blanketové pokrytí všech potomků aktivního view
+  zůstávají. Hodnota je naměřená: `h1.workspace-page-title` v nočním vzhledu měl
+  `rgb(3, 12, 29)`, po přepnutí `rgb(21, 21, 22)`, což je `--ui-page` ze slovníku
+  `UI_MATERIALY`. Pravidlo nelze odstranit, protože by počet povrchů klesl a
+  `ridic` by spadl na nulový povrch.
+- `preview/apple-components.css:751-759`, `.s-soukromi .q-banner`:
+  `background-color` rovněž na `var(--ui-page)`. Banner není vzhledem připnut,
+  proto je zastaralý odkaz na `preview/vzhled-test.js:1489` v komentáři opraven.
+  `background-image: none`, `border: 0` a `border-radius` zůstávají.
+
+### 2. Co zůstává nedotčeno
+
+- `preview/apple-components.css:1019-1024`, karty `#nast-vzhled`, `#nast-data`,
+  `#nast-pristroj` (a `#nast-pripojeni` v jeho vlastním pravidle), si ponechávají
+  `rgb(3, 12, 29)` včetně přesného gradientu, poloměru 20 px a bílého textu.
+- `preview/apple-components.css:141-148`, dock `.console-toolbar` v `.app.liquid`,
+  si ponechává `rgb(3, 12, 29)` včetně gradientu `123.64deg`, `blur(42px)`,
+  poloměru 20 px a textu `rgb(245, 242, 232)`.
+- V `preview/vzhled-test.js` se mění šest pinů karet nastavení (původně řádky
+  630, 632, 668, 688, 710, 732) z `rgb(3, 12, 29)` na `rgb(21, 21, 22)`:
+  `settingsBackground`, `backupBackground` a `background` prvků `#nast-vzhled`,
+  `#nast-data`, `#nast-pristroj`, `#nast-pripojeni`. Oba dockové piny (řádky 583
+  a 857) zůstávají na `rgb(3, 12, 29)`. Oba přesné gradientové řetězce, poloměr
+  20 px, `blur(42px)`, všechny barvy textu a všechny kontrastní laťky zůstávají
+  beze změny.
+
+### 3. Kázeň brán
+
+Brány `material` ani `vzhled` se nesmí oslabit, žádná laťka se nesmí snížit a
+žádný nález se nesmí potlačit úpravou brány. Změna se odehrává výhradně ve
+zdrojovém kódu a v pinech měření, ne v pravidlech brán. Čtyři nálezy `bezPloch`
+na Overview v bráně `material` jsou samostatný problém prázdného React kořene a
+řeší se vykreslením skutečného povrchu, nikoli úpravou brány.
+
+### 4. Rozsah a důkazy
+
+Změna se týká výhradně `preview/apple-components.css`, `preview/vzhled-test.js`
+a tohoto záznamu. Diagnóza vychází ze scratchpadu `72-material-diagnosis.md`.
+Ověření jednoho cyklu pod zámkem `flock /tmp/papayai.lock` probíhá v pořadí
+sestavení, `material`, `vzhled` s izolovanými výstupy `PAPAYAI_OUT`,
+`ETALON_OUT`, `SKEU_OUT` a `PRETEK_OUT`; naměřené výsledky se zapisují do
+`75-material-fix.md`.
+## D73. Plná přestavba PWA na React komponenty MUI (17. listopadu 2026)
+
+Vlastník tímto ruší D67 jako zdroj rendereru a vizuálního provedení. D66
+zůstává v platnosti jako obsahový a navigační model. D61, D65 a D67 jsou
+historie; Apple Human Interface Guidelines zůstávají vizuální normou, ale
+nyní se uplatní jako tokenová vrstva nad komponentovým systémem.
+
+- Finální PWA běží na Reactu s komponentovým systémem MUI Material, license
+  MIT. Ostatní zkoumané knihovny (shadcn/ui, Kibo UI, React Aria, Untitled UI,
+  Framer) zůstávají jen zdrojem anatomie a chování, ne kódem v buildu. Míchání
+  více design systémů v jednom stromě se výslovně zakazuje.
+- React a MUI už jsou v `package.json` (react 18.2, @mui/material 5.18,
+  @emotion/react, @emotion/styled, @mui/icons-material, esbuild 0.25.10).
+  Rozhodnutí povoluje jejich použití v sestavení; nepřidává nové runtime
+  závislosti nad rámec existujících.
+- Zachovávají se Supabase Auth, synchronizace, obchodní data, cesta `zmen()`,
+  anglické UI, české komentáře, identifikátory obrazovek, 41 pohledů, 2
+  plachty a licence upstreamu. Žádná vymyšlená obchodní data.
+- Brány se nepovolují. Každá brána, která dnes měří legacy DOM, musí být
+  přecílena na nové rozhraní se stejně silnými tvrzeními a znovu změřena.
+  Dokud se tak nestane, její starý zelený výsledek neplatí pro nový build.
+- D68, D69, D70 a D72 výjimky zůstávají zapsané, ale musí být přehodnoceny
+  proti novému rendereru; žádná se nesmí automaticky přenést jako tichá.
+- Nasazení do produkce je i nadále samostatný úkon vlastníka s `VERCEL_TOKEN`.
+
+Toto rozhodnutí nahrazuje D67 v plném rozsahu. Veškerá práce na legacy
+rendereru se považuje za history evidence, ne za finální podobu produktu.
