@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Box, Typography } from "@mui/material";
 import { Button, Switch, TextField } from "../components/Controls.jsx";
 import { UiSheet, UiAlert } from "../components/Overlays.jsx";
@@ -17,6 +17,16 @@ import "./money.css";
 // --apa-text-tertiary. Zbytecny vypocet textUpominky je odstranen a popisek
 // sekce rika "level", nikoli "text". Geometrie prazdnych stavu muze vyzadat
 // koncove premereni snimku D78 (flag pro integratora).
+//
+// D79 (A29, 18. 11. 2026): kompletni vizualni prestavba v ramci vlastniho
+// souboru. money.css vlastni jiny uzel, proto vse pecuji lokalnimi aliasy
+// nad slovnikem --apa-* (A02/tokens.css), ne kopii hodnot. Kazdy novy inkoust
+// ma mereny pomer v tokens.css:125-147 (Den) a :159-184 (Noc), takze zadna
+// barva neni v tomto souboru napsana cislem. Dynamic Type resim rem podlahou:
+// pri 16px rootu je vystup totozny s px tokenem, pri vetsim pisme roste.
+// Safe area se na desktopu rovna nule, takze zakotvene rozvrzeni 402/1440
+// zustava; na telefonu se obsah nepodkresli notch. Zmeny radiusu karet,
+// detailu prazdnych stavu a tvaru pruhu mohou hnout rohatkami: flag ZNOVU.
 
 function source() {
   const D = window.Etalon?.data;
@@ -77,6 +87,83 @@ function readModel() {
   };
 }
 
+/* D79: jedny lokalni aliasy nad slovnikem --apa-*. Podle A02/tokens.css ma
+   kazdy inkoust mereny kontrast v obou kuzich, takze se zde neobjevuje zadny
+   hex. rem podlaha zpusobi, ze pri vychozim 16px rootu vse sedi na px tokenu
+   (11/13/15/20/28), ale pri uzivatelskem zvetsenim pisma text roste. Na
+   desktopu jsou safe-area promenne nulove, padding tedy zustava 24/16 bodu
+   podle money.css a zadny zmereny snimek se bezduvodne neposune. */
+const VZHLED = {
+  "--cf-ink": "var(--apa-text)",
+  "--cf-ink-2": "var(--apa-text-secondary)",
+  "--cf-ink-3": "var(--apa-text-tertiary)",
+  "--cf-line": "var(--apa-separator)",
+  "--cf-surface-2": "var(--apa-surface-2)",
+  "--cf-accent": "var(--apa-accent)",
+  "--cf-radius": "var(--apa-radius-card)",
+  "--cf-fs-xs": "max(var(--apa-font-size-xs), 0.6875rem)",
+  "--cf-fs-sm": "max(var(--apa-font-size-sm), 0.8125rem)",
+  "--cf-fs-xl": "max(var(--apa-font-size-xl), 1.75rem)",
+
+  padding: "calc(var(--apa-s3) + var(--apa-safe-top)) calc(var(--apa-s3) + var(--apa-safe-right)) calc(var(--apa-s3) + var(--apa-safe-bottom)) calc(var(--apa-s3) + var(--apa-safe-left))",
+  color: "var(--cf-ink)",
+
+  /* Zakotvena oprava shody 402 proti 1440 zustava doslovne (duvod nize). */
+  "& .pap-data-table": { overflow: "visible" },
+  "& .pap-data-table__scroll": {
+    display: "block",
+    maxHeight: "none",
+    overflow: "visible",
+    borderRadius: "var(--cf-radius)",
+    borderColor: "var(--cf-line)",
+  },
+  "& .pap-data-table__list": { display: "none" },
+
+  /* Jeden jazyk karet: sdilene metriky a grafy uz maji lem z datove vrstvy,
+     zde se jen sjednoti radius na --apa-radius-card a barva lemu. */
+  "& .pap-data-metric, & .pap-data-chart": {
+    borderRadius: "var(--cf-radius)",
+    borderColor: "var(--cf-line)",
+  },
+
+  /* HIG typografie: tri urovne, zadne strojove velke pismo navic. */
+  "& .money-eyebrow": {
+    color: "var(--cf-ink-3)",
+    fontSize: "var(--cf-fs-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+  },
+  "& .money-title": {
+    color: "var(--cf-ink)",
+    fontSize: "var(--cf-fs-xl)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .money-intro": {
+    color: "var(--cf-ink-2)",
+    fontSize: "var(--cf-fs-sm)",
+    lineHeight: "var(--apa-line-loose)",
+    maxWidth: "68ch",
+  },
+
+  /* Tvar, ne pruhlednost: tlumeny pruh je na kresbu, plny je vyplneny.
+     Graf ma textovou alternativu v ChartFrame, svg je aria-hidden. */
+  "& .money-bars rect": { fill: "var(--cf-accent)" },
+  "& .money-bars .money-bars-muted": {
+    fill: "none",
+    stroke: "var(--cf-ink-3)",
+    strokeWidth: "2",
+    strokeDasharray: "4 3",
+    opacity: 1,
+  },
+  /* Popisky osy byly v legacy barve textu a bez tokenove velikosti. */
+  "& .money-label": { color: "var(--cf-ink-2)", fontSize: "var(--cf-fs-xs)" },
+
+  "@media (max-width: 600px)": {
+    padding: "calc(var(--apa-s2) + var(--apa-safe-top)) calc(var(--apa-s2) + var(--apa-safe-right)) calc(var(--apa-s2) + var(--apa-safe-bottom)) calc(var(--apa-s2) + var(--apa-safe-left))",
+    "& .money-section-head": { alignItems: "flex-start" },
+  },
+};
+
 // Vlastni SVG, bez ciziho grafickeho kodu (17b-motion-charts.md:166-181).
 function Bars({ values, muted = [] }) {
   const top = Math.max(1, ...values.map((value) => Math.abs(Number(value) || 0)));
@@ -97,6 +184,12 @@ function Bars({ values, muted = [] }) {
 
 export function CashflowWorkspace() {
   const [model, setModel] = useState(readModel);
+  // D79: stabilni jmena sekci pro landmarky; useId je bezpecny pri opakovanem
+  // pripojeni te same plochy (AppShell mountuje workspace podle trasy).
+  const idSubscriptions = useId();
+  const idOverdue = useId();
+  const idCommitments = useId();
+  const idVat = useId();
   const [addOpen, setAddOpen] = useState(false);
   const [removeId, setRemoveId] = useState(null);
   const [subscription, setSubscription] = useState({ name: "", amount: "", date: "", note: "" });
@@ -184,14 +277,10 @@ export function CashflowWorkspace() {
   // ve spojeni s max-height:420px na .pap-data-table__scroll: na 402 bylo
   // videt 8 tlacitek proti 9 na 1440 (zmereno 17. 11. 2026). overflow:visible
   // a max-height:none ukazi vsech 9 tlacitek na obou sirinkach; vsechny
-  // data-cashflow akce, popisky a castky zustavaji.
+  // data-cashflow akce, popisky a castky zustavaji. Pravidla jsou v VZHLED,
+  // aby se zakotvena oprava a novy vizual ridily z jednoho mista.
   return (
-    <Box component="main" className="money-workspace money-cashflow"
-      sx={{
-        '& .pap-data-table': { overflow: 'visible' },
-        '& .pap-data-table__scroll': { display: 'block', maxHeight: 'none', overflow: 'visible' },
-        '& .pap-data-table__list': { display: 'none' },
-      }}
+    <Box component="main" className="money-workspace money-cashflow" sx={VZHLED}
       data-view="cashflow" data-p="cashflow" data-ui="cashflow-workspace"
       data-cashflow-advance-total={model.advances.zalohy}>
       <header className="money-header">
@@ -208,7 +297,8 @@ export function CashflowWorkspace() {
         <Button data-cashflow-add-subscription onClick={openAdd}>Add subscription</Button>
       </header>
 
-      <MetricRow>
+      {/* D79: rada metrik je status region, ctecka ji oznami jednim jmenem. */}
+      <MetricRow role="status" aria-label="Cashflow at a glance">
         <Box data-p="cfPrijmy">
           <MetricCard label="Retainer income" value={money(model.recurring.prijmy)} unit="Kč"
             hint="Active care jobs" />
@@ -236,11 +326,18 @@ export function CashflowWorkspace() {
           <ChartFrame title="Recurring position"
             caption="Income minus recurring costs"
             units="Kč"
-            series={[{ key: "income", label: "Retainer income" }, { key: "cost", label: "Monthly costs" }]}
+            series={[
+              { key: "income", label: "Retainer income" },
+              { key: "cost", label: "Monthly costs" },
+              /* D79: treti sloupec je skutecny. Bilance drive sedela v sloupci
+                 prijmu, takze ji textova alternativa cetla jako retainer
+                 income. Nyni ma vlastni sloupec a vlastni nazev. */
+              { key: "balance", label: "Recurring balance" },
+            ]}
             points={[
               { label: "Retainer income", income: money(model.recurring.prijmy) },
               { label: "Monthly costs", cost: money(model.recurring.vydaje) },
-              { label: "Recurring balance", income: money(model.recurring.saldo) },
+              { label: "Recurring balance", balance: money(model.recurring.saldo) },
             ]}
             textAlternative={`Retainer income is ${money(model.recurring.prijmy)} against monthly costs of ${money(model.recurring.vydaje)}, leaving ${money(model.recurring.saldo)} a month. This is not the account balance.`}>
             <div className="money-plot-body">
@@ -271,9 +368,9 @@ export function CashflowWorkspace() {
         </Box>
       </Box>
 
-      <Box className="money-section" data-p="cfPredplatne">
+      <Box component="section" className="money-section" data-p="cfPredplatne" aria-labelledby={idSubscriptions}>
         <div className="money-section-head">
-          <Typography component="h2" variant="h5">Subscriptions</Typography>
+          <Typography component="h2" variant="h5" id={idSubscriptions}>Subscriptions</Typography>
           <Typography component="p" variant="body2" color="text.secondary">
             {model.subscriptions.length} records, amounts in Kč.
           </Typography>
@@ -281,16 +378,21 @@ export function CashflowWorkspace() {
         <Table caption="Subscription dates with amounts in Kč" columns={subscriptionColumns}
           rows={model.subscriptions} rowKey="id"
           emptyText={
-            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "var(--apa-s1)" }}>
-              <AppIcon name="calendar" size="md" barva="var(--apa-text-tertiary)" />
-              No subscription dates recorded.
+            <Box component="span" sx={{ display: "inline-flex", flexDirection: "column", gap: "var(--apa-s1)", alignItems: "flex-start" }}>
+              <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "var(--apa-s1)" }}>
+                <AppIcon name="calendar" size="md" barva="var(--cf-ink-3)" />
+                No subscription dates recorded.
+              </Box>
+              <Box component="span" sx={{ color: "var(--cf-ink-2)", fontSize: "var(--cf-fs-xs)" }}>
+                Add a recurring payment to see its next charge here.
+              </Box>
             </Box>
           } />
       </Box>
 
-      <Box className="money-section" data-p="cfDoplatky">
+      <Box component="section" className="money-section" data-p="cfDoplatky" aria-labelledby={idOverdue}>
         <div className="money-section-head">
-          <Typography component="h2" variant="h5">Overdue invoices</Typography>
+          <Typography component="h2" variant="h5" id={idOverdue}>Overdue invoices</Typography>
           <Typography component="p" variant="body2" color="text.secondary">
             Reminder level comes from the shared data model. Amounts in Kč.
           </Typography>
@@ -298,17 +400,32 @@ export function CashflowWorkspace() {
         <Table caption="Overdue invoices with amounts in Kč" columns={overdueColumns}
           rows={model.overdue} rowKey="id"
           emptyText={
-            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "var(--apa-s1)" }}>
-              <AppIcon name="check" size="md" barva="var(--apa-text-tertiary)" />
-              No overdue issued invoices.
+            <Box component="span" sx={{ display: "inline-flex", flexDirection: "column", gap: "var(--apa-s1)", alignItems: "flex-start" }}>
+              <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "var(--apa-s1)" }}>
+                <AppIcon name="check" size="md" barva="var(--cf-ink-3)" />
+                No overdue issued invoices.
+              </Box>
+              <Box component="span" sx={{ color: "var(--cf-ink-2)", fontSize: "var(--cf-fs-xs)" }}>
+                Issued invoices appear here after their due date passes.
+              </Box>
             </Box>
           } />
       </Box>
 
       <Box className="money-columns">
-        <Box className="money-column money-section" data-p="cfStare">
-          <Typography component="h2" variant="h5" gutterBottom>Monthly commitments</Typography>
-          <Typography component="h3" variant="subtitle2" gutterBottom>Care contracts</Typography>
+        <Box component="section" className="money-column money-section" data-p="cfStare"
+          aria-labelledby={idCommitments}
+          sx={{
+            backgroundColor: "var(--cf-surface-2)",
+            border: "1px solid var(--cf-line)",
+            borderRadius: "var(--cf-radius)",
+            padding: "var(--apa-s3)",
+          }}>
+          <Typography component="h2" variant="h5" id={idCommitments} gutterBottom>Monthly commitments</Typography>
+          <Typography component="h3" variant="subtitle2" gutterBottom
+            sx={{ color: "var(--cf-ink-2)", fontSize: "var(--cf-fs-sm)", fontWeight: "var(--apa-weight-semibold)" }}>
+            Care contracts
+          </Typography>
           {model.contracts.length ? (
             <ul className="money-list">
               {model.contracts.map((item) => (
@@ -324,9 +441,13 @@ export function CashflowWorkspace() {
               ))}
             </ul>
           ) : (
-            <EmptyState title="No active monthly care contracts." icon="briefcase" />
+            <EmptyState title="No active monthly care contracts." icon="briefcase"
+              detail="Active care agreements appear here with their monthly retainer." />
           )}
-          <Typography component="h3" variant="subtitle2" gutterBottom>Recurring costs</Typography>
+          <Typography component="h3" variant="subtitle2" gutterBottom
+            sx={{ color: "var(--cf-ink-2)", fontSize: "var(--cf-fs-sm)", fontWeight: "var(--apa-weight-semibold)" }}>
+            Recurring costs
+          </Typography>
           {model.expenses.length ? (
             <ul className="money-list">
               {model.expenses.map((item) => (
@@ -342,15 +463,26 @@ export function CashflowWorkspace() {
               ))}
             </ul>
           ) : (
-            <EmptyState title="No monthly costs recorded." icon="wallet" />
+            <EmptyState title="No monthly costs recorded." icon="wallet"
+              detail="Recurring expenses appear here once they are marked monthly." />
           )}
         </Box>
-        <Box className="money-column money-section" data-p="cfDphBlok">
-          <Typography component="h2" variant="h5" gutterBottom>VAT impact</Typography>
+        <Box component="section" className="money-column money-section" data-p="cfDphBlok"
+          aria-labelledby={idVat}
+          sx={{
+            backgroundColor: "var(--cf-surface-2)",
+            border: "1px solid var(--cf-line)",
+            borderRadius: "var(--cf-radius)",
+            padding: "var(--apa-s3)",
+          }}>
+          <Typography component="h2" variant="h5" id={idVat} gutterBottom>VAT impact</Typography>
           <Typography component="p" variant="body2" color="text.secondary">
             Estimated monthly VAT outflow uses paid invoice history. The same model feeds Runway.
           </Typography>
-          <Typography component="p" variant="body2">
+          {/* D79: odhad je hlavni cislo bloku, proto nese primarni inkoust
+              a zesilenou vahu; puvodni body2 ho ztracel v okolni textu. */}
+          <Typography component="p" variant="body2"
+            sx={{ color: "var(--cf-ink)", fontSize: "var(--cf-fs-sm)", fontWeight: "var(--apa-weight-semibold)", fontVariantNumeric: "tabular-nums" }}>
             Estimated monthly outflow if registered: {money(model.vat.odvod)}
           </Typography>
           {/* V5-21: popisek prepinace je staticky, stav nese checked. Dynamicky
