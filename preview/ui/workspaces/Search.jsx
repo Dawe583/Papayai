@@ -8,7 +8,7 @@ import AppIcon from "../AppIcon.jsx";
 import "./today.css";
 
 // S1: Search vola D.hledej, tedy jediny strojovy vyhledavaci kontrakt.
-// Rozsah zuzuje uz vrácené výsledky, nepřidává žádná nová data. Prázdný
+// Rozsah zuzuje uz vracené výsledky, nepřidává žádná nová data. Prázdný
 // dotaz je záměrně prázdný stav s akcí Clear, ne chyba.
 
 const PAGE_SIZE = 30;
@@ -16,7 +16,259 @@ const BASE_GROUPS = ["Jobs", "Capture"];
 
 // Brána hit naměřila u klikacích Chipů 31x24, 45x24 a 64x24 bodů.
 // MUI size="small" kreslí 24 bodů, cíl zvedáme na 28, popisky a akce zůstávají.
+// D79: tuto hodnotu neměníme, 28 je podpis brány apple-gate-hit.cjs:75.
 const VYSKA_CILU = { minHeight: 28 };
+
+/* D79: jedna vrstva tokenu pro celou obrazovku. Sedí na koreni .s1-search,
+ * takze sdileny today.css (Today, Capture, Inbox, Library) zustava netknut.
+ * Vsechny barvy, rozestupy, radia, typografie i fokus cteny z --apa-*
+ * (tokens.css), tedy reaguji na prefers-color-scheme, prefers-contrast a
+ * prefers-reduced-transparency bez JS prepisu theme. Zadny contained button,
+ * apple-gate-prominence.cjs:157-158 drzi pro hledani 0 prominentnich ploch.
+ *
+ * Vady pred přestavbou (U1): pole melo cizi MUI outline misto tokenoveho
+ * podkladu a fokusu; Chipy nemely vyberovy tvar ani token barvu; seznam i
+ * prazdne stav cly z legacy --neu-/--mat-/--lg- slovniku; typografie nemela
+ * spolecnou zebriku a na telefonu chybela vlastni vetev. */
+const DESIGN = {
+  fontFamily: "var(--apa-font-family)",
+  color: "var(--apa-text)",
+
+  // Hlavicka: jeden rád, nadpis nese 34 px (token hero = MUI h4), eyebrow
+  // je 11 px (token xs) a popis 15 px (token md). Mezi texty a linkou je 24 px.
+  "& .s1-header": {
+    alignItems: "flex-start",
+    paddingBottom: "var(--apa-s3)",
+    borderBottom: "1px solid var(--apa-separator)",
+  },
+  "& .s1-eyebrow": {
+    marginBottom: "var(--apa-s1)",
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .s1-title": {
+    color: "var(--apa-text)",
+    fontSize: "var(--apa-font-size-hero)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .s1-intro": {
+    marginTop: "var(--apa-s1)",
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+  },
+
+  // Karty jsou obsahova vrstva: zadne sklo (apple-hig materials.md), jedna
+  // hrana --apa-separator a podklad --apa-surface. MUI Card variant outlined
+  // mel vlastni border z palety, ktery v Noci zustal svetly.
+  "& .s1-section": {
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-control)",
+    backgroundColor: "var(--apa-surface)",
+    padding: "var(--apa-s3)",
+  },
+  "& .s1-section-head .MuiTypography-h5": {
+    color: "var(--apa-text)",
+    fontSize: "var(--apa-font-size-lg)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+
+  // Rozsahy: kapsle s hranou, vyber nese vypln, tvar i vahu, ne jen barvu
+  // (HIG color.md: "Avoid relying solely on color"). aria-checked zustava
+  // pro ctecku; minHeight 28 z VYSKA_CILU zustava pro branu hit.
+  '& [data-akce="rozsah"]': {
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-capsule)",
+    backgroundColor: "var(--apa-surface-2)",
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-sm)",
+    fontWeight: "var(--apa-weight-medium)",
+    padding: "0 var(--apa-s2)",
+    "&:hover": {
+      backgroundColor: "var(--apa-action-hover)",
+      color: "var(--apa-text)",
+    },
+    '&[aria-checked="true"]': {
+      borderColor: "var(--apa-text)",
+      backgroundColor: "var(--apa-action-selected)",
+      color: "var(--apa-text)",
+      fontWeight: "var(--apa-weight-semibold)",
+    },
+  },
+
+  // Pole: MUI outlined internals prepsane na --apa-* tokeny. Vypnuty je jen
+  // cizi odstin palety; label, placeholder, data-pole a aria-describedby
+  // zustavaji. Fokusovy kruh pouziva --apa-focus a --apa-focus-width.
+  "& [role='search']": {
+    alignItems: "center",
+    gap: "var(--apa-s1)",
+  },
+  "& .s1-search-mark": {
+    color: "var(--apa-text-tertiary)",
+  },
+  "& .s1-field": {
+    "& .MuiOutlinedInput-root": {
+      borderRadius: "var(--apa-radius-control)",
+      backgroundColor: "var(--apa-surface-2)",
+      "& fieldset": { borderColor: "var(--apa-separator)" },
+      "&:hover fieldset": { borderColor: "var(--apa-text-tertiary)" },
+      "&.Mui-focused fieldset": {
+        borderColor: "var(--apa-focus)",
+        borderWidth: "var(--apa-focus-width)",
+      },
+    },
+    "& .MuiInputLabel-root": {
+      color: "var(--apa-text-secondary)",
+      fontSize: "var(--apa-font-size-md)",
+    },
+    "& .MuiInputLabel-root.Mui-focused": { color: "var(--apa-text)" },
+    "& .MuiInputBase-input": {
+      color: "var(--apa-text)",
+      fontSize: "var(--apa-font-size-md)",
+      lineHeight: "var(--apa-line-base)",
+    },
+    "& .MuiInputBase-input::placeholder": {
+      color: "var(--apa-text-tertiary)",
+      opacity: 1,
+    },
+  },
+  "& .s1-status": {
+    marginTop: "var(--apa-s1)",
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+  },
+
+  // Vysledky: skupina ma 40 px odstup, radek 44 px dotyk (apple buttons.md),
+  // cena a popis cte tokeny, hover dava zpetnou vazbu pres --apa-action-hover.
+  "& .s1-group": { marginBottom: "var(--apa-s4)" },
+  "& .s1-group-head": {
+    gap: "var(--apa-s1)",
+    marginBottom: "var(--apa-s2)",
+  },
+  "& .s1-group-head .MuiTypography-subtitle1": {
+    color: "var(--apa-text)",
+    fontSize: "var(--apa-font-size-md)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .s1-group-head .MuiChip-root": {
+    borderRadius: "var(--apa-radius-capsule)",
+    backgroundColor: "var(--apa-surface)",
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-xs)",
+  },
+  "& .s1-list .s1-row": {
+    minHeight: "var(--apa-touch)",
+    padding: "var(--apa-s2) 0",
+    borderBottom: "1px solid var(--apa-separator)",
+    "&:hover": { backgroundColor: "var(--apa-action-hover)" },
+  },
+  "& .s1-row-main strong": {
+    color: "var(--apa-text)",
+    fontSize: "var(--apa-font-size-md)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .s1-row-sub": {
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+  },
+  "& .s1-row .MuiTypography-caption": {
+    color: "var(--apa-text-tertiary)",
+    fontSize: "var(--apa-font-size-xs)",
+  },
+  '& [data-capture-search-result]': {
+    justifyContent: "flex-start",
+    color: "var(--apa-text)",
+    textAlign: "left",
+    textTransform: "none",
+    "&:hover": { backgroundColor: "var(--apa-action-hover)" },
+  },
+
+  // Prazdne stavy: sdileny EmptyState (audit 196 G1) dostava token hranu a
+  // podklad misto legacy --mat-/--neu- hodnot. Titulek "Nothing here yet"
+  // a absence akce u promptu zustavaji (prazdno.cjs:100 a :255). Barva
+  // outlined akce z data.css:368-373 se neprepisuje.
+  "& .pap-data-empty": {
+    border: "1px dashed var(--apa-separator)",
+    borderRadius: "var(--apa-radius-control)",
+    backgroundColor: "var(--apa-surface)",
+    color: "var(--apa-text-secondary)",
+    padding: "var(--apa-s4) var(--apa-s3)",
+  },
+  "& .pap-data-empty__title": {
+    color: "var(--apa-text)",
+    fontSize: "var(--apa-font-size-md)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .pap-data-empty__detail": {
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+  },
+
+  // Pravy sloupec a tlacitka: 44 px cil zustava, bez contained (prominence 0).
+  "& .s1-rail .s1-section": { padding: "var(--apa-s2)" },
+  "& .s1-rail .MuiTypography-h6": {
+    color: "var(--apa-text)",
+    fontSize: "var(--apa-font-size-md)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .s1-rail .s1-row": {
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-sm)",
+  },
+  "& .s1-rail .s1-row strong": {
+    color: "var(--apa-text)",
+    fontVariantNumeric: "tabular-nums",
+  },
+  "& .s1-hit": { minHeight: "var(--apa-touch)" },
+
+  // Fokus: token kruh misto currentColor ze sdileneho today.css:185-188.
+  "& :focus-visible": {
+    outline: "var(--apa-focus-width) solid var(--apa-focus)",
+    outlineOffset: "var(--apa-focus-offset)",
+  },
+
+  // Telefon 402: jedny sloupec, mensi padding a nadpis, vsechny akce dostupne.
+  "@media (max-width: 599.95px)": {
+    "&": { padding: "var(--apa-s2)" },
+    "& .s1-header": {
+      flexDirection: "column",
+      alignItems: "stretch",
+      gap: "var(--apa-s2)",
+    },
+    "& .s1-title": { fontSize: "var(--apa-font-size-xl)" },
+    "& .s1-intro": { fontSize: "var(--apa-font-size-sm)" },
+    "& .s1-section": { padding: "var(--apa-s2)" },
+    "& .s1-rail .s1-section": { padding: "var(--apa-s2)" },
+    "& .s1-field": { width: "100%" },
+  },
+
+  // Sirsi desky 1440-1920: [data-view] uz omezuje appshell.css:312-317 na 1440,
+  // tady jen jemne zvedneme nadpis, bez noveho obalu a bez zmeny fokusu.
+  "@media (min-width: 1600px)": {
+    "& .s1-title": { fontSize: "var(--apa-font-size-hero)" },
+    "& .s1-intro": { maxWidth: "68ch" },
+  },
+
+  // Pohyb: autoritativni vetev zustava v today.css:256-263, tady jen
+  // zrcadlime tokenovou hodnotu na potomky; zadna zmena geometrie.
+  "@media (prefers-reduced-motion: reduce)": {
+    "& *": {
+      transitionDuration: "var(--apa-duration-fast)",
+      animationDuration: "var(--apa-duration-fast)",
+    },
+  },
+};
 
 function data() {
   const D = window.Etalon?.data || window.Etalon?.D;
@@ -104,7 +356,7 @@ export function SearchWorkspace() {
   ];
 
   return (
-    <Box component="main" className="s1-workspace s1-search" data-view="hledani" data-p="hledani">
+    <Box component="main" className="s1-workspace s1-search" data-view="hledani" data-p="hledani" sx={DESIGN}>
       <header className="s1-header">
         <div className="s1-header-copy">
           <Typography className="s1-eyebrow" variant="caption" color="text.secondary">
