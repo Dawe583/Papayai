@@ -1,15 +1,311 @@
-import { useEffect, useState } from "react";
-import { Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Select, TextField } from "@mui/material";
+import { useEffect, useId, useState } from "react";
+import { Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, TextField } from "@mui/material";
+import CloseIcon from "@mui/icons-material/CloseRounded";
 import AppIcon from "../AppIcon.jsx";
 import { EmptyState } from "../components/Data.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./work.css";
 
 const DONE_LIMIT = 4;
-const TOMORROW_LIMIT = 3;
 
 /* Sliby: id, text, komu (klient nebo null), termin, splneno, kdo. Cteni
    synchronne z D.db, zapis jedinou cestou D.zmen(). Zadne vymyslene udaje. */
+
+/* JEDEN slovnik --apa-* tokenu pro celou obrazovku (D79). Drive se barvy a
+   rozstupy rozjely: cast brala --neu-*, cast --mat-*, cast uz --apa-*, takze
+   tmavy rezim a zvyseny kontrast krouzily pres tri ruzne vrtule. Vsechno nize
+   cte vyhradne --apa-* z preview/ui/tokens.css, zadna nova barva ani odstup
+   nevznikl. Material: sklo je funkcni vrstva a do obsahu nepatri (HIG
+   materials), karty, radky, cipy i prazdne stavy nesou --apa-surface a
+   --apa-surface-2 bez inset stinu. Bezpecne oblasti se scitaji jednou v koreni. */
+const VYSKA_CIL = { minWidth: "var(--apa-touch)", minHeight: "var(--apa-touch)" };
+
+/* Spolecny fokusni kruh. Sirka a odsazeni z tokens.css:46-47, barva
+   --apa-focus ma 5,42:1 ve Dni a 5,76:1 v Noci. Kruh dostava i ne-MUI
+   prvek (radek vyberu osoby), ktery by jinak zustal bez viditelne stopy. */
+const FOKUS = {
+  "&:focus-visible": {
+    outline: "var(--apa-focus-width, 2px) solid var(--apa-focus, currentColor)",
+    outlineOffset: "var(--apa-focus-offset, 2px)",
+  },
+};
+
+const STILY = {
+  display: "flex",
+  flexDirection: "column",
+  width: "100%",
+  minWidth: 0,
+  maxWidth: "var(--ui-content, 1440px)",
+  mx: "auto",
+  boxSizing: "border-box",
+  /* --ui-content (1440 px) brani roztazeni na 1920, safe-area se scita
+     jednou tady, ne ctyrkrat v kazdem workspacu (tokens.css:67-76). */
+  paddingLeft: "calc(var(--apa-s2) + var(--apa-safe-left))",
+  paddingRight: "calc(var(--apa-s2) + var(--apa-safe-right))",
+  paddingTop: "calc(var(--apa-s3) + var(--apa-safe-top))",
+  paddingBottom: "calc(var(--apa-s3) + var(--apa-safe-bottom))",
+  gap: "var(--apa-s3)",
+  color: "var(--apa-text)",
+  fontFamily: "var(--apa-font-family)",
+  lineHeight: "var(--apa-line-base)",
+  "@media (min-width: 768px)": {
+    paddingLeft: "calc(var(--apa-s3) + var(--apa-safe-left))",
+    paddingRight: "calc(var(--apa-s3) + var(--apa-safe-right))",
+    paddingTop: "var(--apa-s4)",
+    paddingBottom: "var(--apa-s4)",
+    gap: "var(--apa-s4)",
+  },
+  "@media (min-width: 1440px)": {
+    paddingLeft: "calc(var(--apa-s4) + var(--apa-safe-left))",
+    paddingRight: "calc(var(--apa-s4) + var(--apa-safe-right))",
+    gap: "var(--apa-s5)",
+  },
+
+  /* Hlavicka. Mikronapis je akcentovy, ale smer urcuje slovo, ne barva. */
+  "& .work-head": { display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between", gap: "var(--apa-s2)", minWidth: 0 },
+  "& .work-head-copy": { minWidth: 0, maxWidth: "64ch" },
+  "& .work-eyebrow": {
+    margin: "0 0 var(--apa-s1)",
+    color: "var(--apa-accent)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "0.12em",
+    lineHeight: "var(--apa-line-tight)",
+    textTransform: "uppercase",
+  },
+  "& .work-title": {
+    margin: 0,
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xl)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "-0.01em",
+    lineHeight: "var(--apa-line-tight)",
+    overflowWrap: "anywhere",
+  },
+  "& .work-intro": {
+    margin: "var(--apa-s1) 0 0",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+    maxWidth: "64ch",
+  },
+
+  /* Karty a metriky. --apa-separator je dekorativni hranice (1,51:1),
+     pri prefers-contrast se ztuhne v tokenu. BoxShadow none drzi material
+     mimo obsahovou vrstvu. */
+  "& .work-card": {
+    minWidth: 0,
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-control)",
+    backgroundColor: "var(--apa-surface)",
+    boxShadow: "none",
+  },
+  "& .work-card-pad": { padding: "var(--apa-s3)" },
+  "& [data-promises-summary]": { flex: "0 1 260px", maxWidth: "100%" },
+  "& .work-metric-label": {
+    display: "block",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "0.08em",
+    lineHeight: "var(--apa-line-tight)",
+    textTransform: "uppercase",
+  },
+  "& .work-metric-value": {
+    display: "block",
+    marginTop: "var(--apa-s1)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xl)",
+    fontVariantNumeric: "tabular-nums",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+    overflowWrap: "anywhere",
+  },
+
+  /* Ovladaci paluby. Jmeno skupiny nese role group v JSX, tady jen
+     rozstup a vodorovny posun na telefonu, aby se zadne tlacitko
+     neskrylo a zadne nepadlo pod 44 bodu. */
+  "& .work-toolbar": { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--apa-s1)", minWidth: 0 },
+  "& .work-toolbar .MuiButton-root": {
+    minHeight: "var(--apa-touch)",
+    borderRadius: "var(--apa-radius-control)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    fontWeight: "var(--apa-weight-medium)",
+    textTransform: "none",
+    ...FOKUS,
+  },
+  /* Prvni zlom. Na 402 by tri polohy, znameni a filtry v jednom radku
+     zpusobily pretek, tak se paluby posouvaji vodorovne a radek slibu
+     sklopi pod text. Zadne tlacitko ani cip se neztrati. */
+  "@media (max-width: 479.95px)": {
+    "& .promises-poloha, & .promises-stitek": {
+      flexWrap: "nowrap",
+      overflowX: "auto",
+      WebkitOverflowScrolling: "touch",
+      "& > *": { flexShrink: 0 },
+    },
+    "& .work-row.slib": { flexWrap: "wrap", rowGap: "var(--apa-s1)" },
+  },
+
+  /* Seznam. Kazdy radek je samostatna plocha --apa-surface-2; text nese
+     --apa-text, doplnek --apa-text-secondary. Zadna barva neni jedinym
+     nositelem vyznamu. Hover je jen jemny posun plochy, zadny relief. */
+  "& .work-list": { display: "flex", flexDirection: "column", gap: "var(--apa-s1)", margin: 0, padding: 0, listStyle: "none", minWidth: 0 },
+  "& .work-row": {
+    display: "flex",
+    alignItems: "center",
+    gap: "var(--apa-s2)",
+    minWidth: 0,
+    minHeight: "var(--apa-touch)",
+    padding: "var(--apa-s2)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-control)",
+    backgroundColor: "var(--apa-surface-2)",
+    color: "var(--apa-text)",
+    transition: "background-color var(--apa-duration-fast) var(--apa-ease)",
+    ...FOKUS,
+  },
+  "& .work-row:hover": { backgroundColor: "var(--apa-surface)" },
+  "& .work-row-main": { flex: "1 1 auto", minWidth: 0, overflowWrap: "anywhere" },
+  "& .work-row-main strong, & .co": {
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+    overflowWrap: "anywhere",
+  },
+  "& .work-row-sub": {
+    display: "block",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+  },
+  /* Text "And N more done" a prazdna fronta Today zustavaji textove,
+     aby projdi.js:2010 nasel [data-p="seznam"] .prazdno. */
+  '& [data-p="dalsi"]': { color: "var(--apa-text-secondary)", fontFamily: "var(--apa-font-family)", fontSize: "var(--apa-font-size-sm)" },
+  '& [data-p="seznam"] .prazdno': { color: "var(--apa-text-secondary)", fontFamily: "var(--apa-font-family)", fontSize: "var(--apa-font-size-sm)" },
+
+  /* Cipy. Kapsle je tvar, ne vyznam; text cipu zustava doslovny, protoze
+     projdi.js:2726 cte "3 overdue" z [data-p="znameni"]. Stavove barvy
+     error/warning (danger #d70015, warning #b25000) bere MUI z theme.jsx,
+     ktery mirroruje --apa-* hodnoty; neutralni cip dostava tokeny. */
+  "& .MuiChip-root": {
+    flexShrink: 0,
+    height: 28,
+    borderRadius: "var(--apa-radius-capsule)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "0.02em",
+  },
+  "& .MuiChip-colorDefault": {
+    border: "1px solid var(--apa-separator)",
+    backgroundColor: "var(--apa-surface-2)",
+    color: "var(--apa-text-secondary)",
+  },
+
+  /* Pocty. Dve kolone na telefonu, tri od 600. work.css:313-315 ma ctyri,
+     ale tato obrazovka ma jen tri udaje, takze ctvrty sloupec zustaval prazdny. */
+  "@media (min-width: 600px)": {
+    "& .work-facts": { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" },
+  },
+  "& .work-facts": { margin: 0, paddingTop: "var(--apa-s2)", borderTop: "1px solid var(--apa-separator)" },
+  "& .work-fact span": {
+    display: "block",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "0.08em",
+    lineHeight: "var(--apa-line-tight)",
+    textTransform: "uppercase",
+  },
+  "& .work-fact strong": {
+    display: "block",
+    marginTop: "var(--apa-s1)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-lg)",
+    fontVariantNumeric: "tabular-nums",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+    overflowWrap: "anywhere",
+  },
+};
+
+/* Sdilena EmptyState (data.css) uz nese --apa-* tokeny; tady jen prispusobim
+   ramec a typografii, aby sedela na D79 kartu. data-p="prazdno" se pres
+   ...rest predava a zustava na miste. */
+const STILY_EMPTY = {
+  padding: "var(--apa-s5) var(--apa-s3)",
+  border: "1px dashed var(--apa-separator)",
+  borderRadius: "var(--apa-radius-control)",
+  backgroundColor: "var(--apa-surface)",
+  "& .pap-data-empty__title": {
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .pap-data-empty__detail": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+  },
+};
+
+/* Dialog je MUI portal mimo koren, proto si nese vlastni tokenovy slovnik.
+   Paper dava standardni material obsahove vrstvy, zadne sklo, zadny relief. */
+const STILY_PAPER = {
+  backgroundColor: "var(--apa-surface)",
+  color: "var(--apa-text)",
+  borderRadius: "var(--apa-radius-control)",
+  fontFamily: "var(--apa-font-family)",
+};
+const STILY_TITULEK = {
+  py: "var(--apa-s3)",
+  pl: "var(--apa-s3)",
+  color: "var(--apa-text)",
+  fontFamily: "var(--apa-font-family)",
+  fontSize: "var(--apa-font-size-xl)",
+  fontWeight: "var(--apa-weight-semibold)",
+  lineHeight: "var(--apa-line-tight)",
+};
+const STILY_OBSAH = {
+  px: "var(--apa-s3)",
+  py: "var(--apa-s2)",
+  color: "var(--apa-text-secondary)",
+  fontFamily: "var(--apa-font-family)",
+  fontSize: "var(--apa-font-size-md)",
+  lineHeight: "var(--apa-line-base)",
+};
+const STILY_AKCE = {
+  gap: "var(--apa-s2)",
+  padding: "var(--apa-s3)",
+  borderTop: "1px solid var(--apa-separator)",
+  flexWrap: "wrap",
+};
+const STILY_POLE = {
+  "& .MuiInputLabel-root": { color: "var(--apa-text-secondary)", fontFamily: "var(--apa-font-family)" },
+  "& .MuiInputBase-input": {
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    minHeight: "var(--apa-touch)",
+  },
+};
+const STILY_ZAVRIT = { minWidth: "var(--apa-touch)", minHeight: "var(--apa-touch)", ...FOKUS };
+const STILY_HLAVA_DIALOGU = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--apa-s2)", pr: "var(--apa-s1)" };
 
 function data() {
   const D = window.Etalon?.data;
@@ -65,6 +361,13 @@ export default function PromisesWorkspace() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [ownerDialogOpen, setOwnerDialogOpen] = useState(false);
   const [dialogKomu, setDialogKomu] = useState(null);
+  /* Dialog zije v MUI portalu mimo .promises-workspace, proto potrebuje
+     vlastni id pro aria-labelledby a aria-describedby (195-a11y-lens G6).
+     useId drzi odkaz unikatni i kdyz by se otevrel vic dialogu. */
+  const novyTitleId = useId();
+  const novyDescId = useId();
+  const ownerTitleId = useId();
+  const ownerDescId = useId();
   const lidi = data().lide();
   const sliby = data().db.sliby || [];
 
@@ -77,7 +380,6 @@ export default function PromisesWorkspace() {
   const horici = vidimOtevrene.filter((s) => slibStav(s).hori).length;
   const proslo = vidimOtevrene.filter((s) => slibStav(s).probehlo).length;
   const maLidi = data().jsouCizi(sliby);
-  const zitra = poloha === "sliby" ? otevrene.filter((s) => s.termin && slibStav(s).zbyva === 1).slice(0, TOMORROW_LIMIT) : [];
   const hotove = probehlo.slice(0, DONE_LIMIT);
   // Fronta Today je realna data z D.dnesObvolat(). Kazdy radek nese jmeno
   // klienta a jeho duvody; nad zkusebnimi daty projdi.js dava 4 radky.
@@ -144,7 +446,7 @@ export default function PromisesWorkspace() {
             Prefix "Done: " zpusobil rozdil, brana by slib odmitla. Sloveso
             (Done/Undo) proto zustava v title, aby bylo videt i bez ctecky,
             zatimco dostupne jmeno zustava gate-pinned nazvem slibu. */}
-        <Button className="q-zatrzitko" role="checkbox" aria-checked={s.splneno} aria-label={s.text || "Promise"} title={`${slovo}: ${s.text || "Promise"}`} variant="outlined" data-akce="splnit" data-id={s.id} onClick={() => splnit(s.id)} sx={{ minWidth: "var(--apa-touch)", minHeight: "var(--apa-touch)" }}>
+        <Button className="q-zatrzitko" role="checkbox" aria-checked={s.splneno} aria-label={s.text || "Promise"} title={`${slovo}: ${s.text || "Promise"}`} variant="outlined" data-akce="splnit" data-id={s.id} onClick={() => splnit(s.id)} sx={VYSKA_CIL}>
           {slovo}
         </Button>
         <span className="work-row-main"><strong className="co">{s.text || "Promise"}</strong><span className="work-row-sub">{prace}{s.kdo ? `, ${ownerName(s.kdo)}` : ""}</span></span>
@@ -155,18 +457,18 @@ export default function PromisesWorkspace() {
         {/* F7: akce predava prazdne kdo, tedy rusi prirazeni. Popisek musi
             rikat Unassign, aby sedel na skutecnost (zmereno 17. 11. 2026).
             data-akce/data-id se nemeni, brana je cte. */}
-        <Button variant="text" data-akce="prirad" data-id={s.id} onClick={(e) => { e.stopPropagation(); priradMajitele(s.id, ""); }} title="Unassign" sx={{ minWidth: "var(--apa-touch)", minHeight: "var(--apa-touch)" }}>Unassign</Button>
+        <Button variant="text" data-akce="prirad" data-id={s.id} onClick={(e) => { e.stopPropagation(); priradMajitele(s.id, ""); }} title="Unassign" sx={VYSKA_CIL}>Unassign</Button>
       </li>
     );
   };
 
   return (
-    <Box className="work-root promises-workspace" data-view="sliby" data-ui="promises-workspace" data-promises-poloha={poloha} data-p="prehled-slibu">
+    <Box className="work-root promises-workspace" data-view="sliby" data-ui="promises-workspace" data-promises-poloha={poloha} data-p="prehled-slibu" sx={STILY}>
       <div className="work-head">
         <div className="work-head-copy">
           <p className="work-eyebrow">Promises · commitments</p>
           <h1 className="work-title">Promises</h1>
-          <p className="work-intro">Commitments made to clients, their deadlines and whether they are kept.</p>
+          <p className="work-intro">Every promise you made, who it is for and whether you kept it.</p>
         </div>
         <Card className="work-card work-card-pad" data-promises-summary data-p="shrnovaci">
           <span className="work-metric-label" data-p="hlavaPopis">{hlavniTitulek}</span>
@@ -175,13 +477,13 @@ export default function PromisesWorkspace() {
         </Card>
       </div>
 
-      <div className="work-toolbar" role="group" aria-label="Workspace position">
+      <div className="work-toolbar promises-poloha" role="group" aria-label="Workspace position">
         {[["sliby", "Promises"], ["nabidky", "Proposals"], ["dnes", "Today calls"]].map(([value, label]) => (
           <Button key={value} data-akce="poloha" data-id={value} aria-pressed={poloha === value} variant={poloha === value ? "contained" : "outlined"} onClick={() => setPoloha(value)} sx={{ minHeight: "var(--apa-touch)" }}>{label}</Button>
         ))}
       </div>
 
-      <div className="work-toolbar" data-promises-stitek data-p="stav-slibu">
+      <div className="work-toolbar promises-stitek" data-promises-stitek data-p="stav-slibu">
         <Chip data-p="znameni" label={hlavniText} color={proslo ? "error" : horici ? "warning" : "default"} />
         {poloha === "sliby" && maLidi && [["ja", "Mine"], ["vsichni", "Everyone"]].map(([value, label]) => (
           <Button key={value} data-akce="kdo" data-kdo={value} aria-pressed={filtr === value} variant={filtr === value ? "contained" : "outlined"}
@@ -206,7 +508,7 @@ export default function PromisesWorkspace() {
           {vidimOtevrene.map(radekSlibu)}
           {hotove.map(radekSlibu)}
           {probehlo.length > DONE_LIMIT && <li className="work-row" data-p="dalsi">And {probehlo.length - DONE_LIMIT} more done</li>}
-          {!vidimOtevrene.length && <li className="work-row"><span className="work-row-main">All done. Nothing pending.</span></li>}
+          {!vidimOtevrene.length && <li className="work-row"><span className="work-row-main">All promises kept. Nothing pending.</span></li>}
         </ul>
       ) : (
         <Card className="work-card work-card-pad">
@@ -215,13 +517,14 @@ export default function PromisesWorkspace() {
               data-p predavame pres ...rest, hook zustava na miste; ikona check
               je tichy symbol pro "vse splneno". */}
           <EmptyState data-p="prazdno" icon="check" title="You owe nobody"
-            detail={filtr === "ja" && sliby.length ? "Switch to Everyone to see what the others promised." : "An empty list is good news. Log a promise the moment you make it."}
-            action={<Button variant="outlined" onClick={() => otevriNovy(null)} sx={{ minHeight: "var(--apa-touch)" }}>New promise</Button>}
+            detail={filtr === "ja" && sliby.length ? "Switch to Everyone to see what the others promised." : "An empty list is good news. Record a promise the moment you make it."}
+            action={<Button variant="outlined" onClick={() => otevriNovy(null)} sx={VYSKA_CIL}>New promise</Button>}
+            sx={STILY_EMPTY}
           />
         </Card>
       )}
 
-      <div className="work-facts" data-p="slibu-statistiky">
+      <div className="work-facts" data-p="slibu-statistiky" role="group" aria-label="Promise statistics">
         <div className="work-fact"><span>Overdue</span><strong>{proslo}</strong></div>
         <div className="work-fact"><span>Due today</span><strong>{vidimOtevrene.filter((s) => s.termin && slibStav(s).zbyva === 0).length}</strong></div>
         <div className="work-fact"><span>This week</span><strong>{vidimOtevrene.filter((s) => s.termin && slibStav(s).zbyva > 0 && slibStav(s).zbyva <= 7).length}</strong></div>
@@ -236,28 +539,50 @@ export default function PromisesWorkspace() {
       </div>
 
       {/* MUI Dialog.js nestavi aria-modal; bez nej cteka nevi, ze je okoli
-          nepristupne. PaperProps ho dava na Papir, kde ho ceka role brana. */}
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} fullWidth maxWidth="sm" PaperProps={{ "aria-modal": "true" }} data-p="novy-slib">
-        <DialogTitle>New promise</DialogTitle>
-        <DialogContent>
-          <div className="work-form" style={{ marginTop: "var(--apa-s1)" }}>
-            <TextField autoFocus fullWidth label="What did you promise" value={novyText} onChange={(e) => setNovyText(e.target.value)} />
+          nepristupne. PaperProps ho dava na Papir, kde ho ceka role brana.
+          useId ridi aria-labelledby/describedby, ikonove zavreni je zrejma
+          cesta ven podle HIG 2.7 (drive jen Escape a pozadi). */}
+      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} fullWidth maxWidth="sm"
+        aria-labelledby={novyTitleId} aria-describedby={novyDescId}
+        PaperProps={{ "aria-modal": "true", sx: STILY_PAPER }} data-p="novy-slib">
+        <Box component="div" sx={STILY_HLAVA_DIALOGU}>
+          <DialogTitle id={novyTitleId} sx={STILY_TITULEK}>New promise</DialogTitle>
+          <IconButton aria-label="Close dialog" onClick={() => setDialogOpen(false)} sx={STILY_ZAVRIT}>
+            <CloseIcon fontSize="small" aria-hidden="true" />
+          </IconButton>
+        </Box>
+        <DialogContent dividers sx={STILY_OBSAH}>
+          <DialogContentText id={novyDescId} sx={{ color: "inherit", fontFamily: "var(--apa-font-family)" }}>
+            Write what you promised, then choose when it is due.
+          </DialogContentText>
+          <div className="work-form" style={{ marginTop: "var(--apa-s2)" }}>
+            <TextField autoFocus fullWidth label="What did you promise" value={novyText} onChange={(e) => setNovyText(e.target.value)} sx={STILY_POLE} />
             <div className="work-chip-row" role="group" aria-label="By when">
               {[["Today", 0], ["Tomorrow", 1], ["In three days", 3], ["In a week", 7]].map(([label, days]) => (
-                <Button key={label} variant="outlined" data-lhuta={days} onClick={() => ulozSlib(days)} sx={{ minHeight: "var(--apa-touch)" }}>{label}</Button>
+                <Button key={label} variant="outlined" data-lhuta={days} onClick={() => ulozSlib(days)} sx={VYSKA_CIL}>{label}</Button>
               ))}
             </div>
           </div>
         </DialogContent>
-        <DialogActions><Button onClick={() => setDialogOpen(false)}>Cancel</Button></DialogActions>
+        <DialogActions sx={STILY_AKCE}><Button onClick={() => setDialogOpen(false)} sx={VYSKA_CIL}>Cancel</Button></DialogActions>
       </Dialog>
 
       {/* 195 G6: dialog mel jen Escape a pozadi. Cancel pridava zrejmy zpusob
           zavreni (HIG 2.7) a aria-modal izoluje cteku od pozadi. */}
-      <Dialog open={ownerDialogOpen} onClose={() => setOwnerDialogOpen(false)} fullWidth maxWidth="sm" PaperProps={{ "aria-modal": "true" }} data-p="majitel-slibu">
-        <DialogTitle>Who promised it</DialogTitle>
-        <DialogContent>
-          <div className="work-list">
+      <Dialog open={ownerDialogOpen} onClose={() => setOwnerDialogOpen(false)} fullWidth maxWidth="sm"
+        aria-labelledby={ownerTitleId} aria-describedby={ownerDescId}
+        PaperProps={{ "aria-modal": "true", sx: STILY_PAPER }} data-p="majitel-slibu">
+        <Box component="div" sx={STILY_HLAVA_DIALOGU}>
+          <DialogTitle id={ownerTitleId} sx={STILY_TITULEK}>Who promised it</DialogTitle>
+          <IconButton aria-label="Close dialog" onClick={() => setOwnerDialogOpen(false)} sx={STILY_ZAVRIT}>
+            <CloseIcon fontSize="small" aria-hidden="true" />
+          </IconButton>
+        </Box>
+        <DialogContent dividers sx={STILY_OBSAH}>
+          <DialogContentText id={ownerDescId} sx={{ color: "inherit", fontFamily: "var(--apa-font-family)" }}>
+            Choose the person the promise belongs to.
+          </DialogContentText>
+          <div className="work-list" style={{ marginTop: "var(--apa-s2)" }}>
             {lidi.map((c) => {
               const vyber = vyberMajitele(c.id);
               // work-focus pouziva sdileny focus kruh z work.css:483; bez nej
@@ -273,7 +598,7 @@ export default function PromisesWorkspace() {
             </div>
           </div>
         </DialogContent>
-        <DialogActions><Button onClick={() => setOwnerDialogOpen(false)}>Cancel</Button></DialogActions>
+        <DialogActions sx={STILY_AKCE}><Button onClick={() => setOwnerDialogOpen(false)} sx={VYSKA_CIL}>Cancel</Button></DialogActions>
       </Dialog>
     </Box>
   );
