@@ -62,16 +62,25 @@ const J = require('./apple-gate-journey.cjs');
    jako v preview/kompozice.js:363 a preview/mezery.js:284. */
 const ZNOVU = !!process.env.PROMINENCE_ZNOVU;
 
-/* Výrazná tlačítka. Výčet je z preview/knihovna.css, ne z citace:
-   citace říká, že výraznost je styl, a styl je v téhle knihovně
-   pojmenovaný. Kdyby se tlačítko přejmenovalo, brána by přestala
-   počítat, a proto je seznam tady jmenovitě a kontroluje se
-   zápornou kontrolou níž, stejně jako KOMPONENTY v
-   preview/elevace.js:524. */
-const VYRAZNE = '.q-btn.plny, .q-fab, .neu-btn-primary, .lg-btn-primary, .pill.solid';
-/* Co výrazné není, a to je stejně důležité: tichý, obrys a holý jsou
+/* RETARGET D73. Legacy `.view.on` je za React skrytý a plný tlačítek,
+   která nejsou vidět. Živý pracovní prostor se renderuje pod
+   `[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]`.
+   Brána měří tento prostor, nikoli skrytou legacy vrstvu, jinak by
+   počítala nulu a mlčela. Kořen i rodiny tlačítek jsou výhradně React
+   háky, ověřené na sestaveném artefaktu; rohatka, limity, negativní
+   kontrola i všechny asserty zůstávají beze změny. */
+const KOREN = '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]';
+
+/* Výrazná tlačítka. Výčet je z React komponent, ne z citace: citace
+   říká, že výraznost je styl, a styl je v Reactu vyjádřený třídami
+   vyplněné (contained, app-btn--primary) akce. Kdyby se tlačítko
+   přejmenovalo, brána by přestala počítat, a proto je seznam tady
+   jmenovitě a kontroluje se zápornou kontrolou níž, stejně jako
+   KOMPONENTY v preview/elevace.js:524. */
+const VYRAZNE = 'button.MuiButton-contained, .app-btn--primary, .today-action-primary';
+/* Co výrazné není, a to je stejně důležité: outline, text a ghost jsou
    podle druhé citace soubor voleb nebo vedlejší akce, ne výraznost. */
-const NENI_VYRAZNE = '.q-btn.tichy, .q-btn.obrys, .q-btn.holy';
+const NENI_VYRAZNE = 'button.MuiButton-outlined, button.MuiButton-text, .app-btn--outline, .app-btn--ghost';
 
 /* ROHATKA. Klíč je "obrazovka|šířka", hodnota je počet výrazných
    tlačítek v nejhorším ze dvou kůží. Zapisuje ji
@@ -206,8 +215,8 @@ const ROHATKA = {
 
 /* Měření jedné obrazovky. Běží v prohlížeči, takže si nesmí sáhnout
    na nic z Node. */
-const ZMER = () => {
-  const view = document.querySelector('.view.on');
+const ZMER = (vstup) => {
+  const view = document.querySelector(vstup.koren);
   if (!view) return null;
 
   const znacka = el => el.tagName.toLowerCase() +
@@ -224,10 +233,8 @@ const ZMER = () => {
     return true;
   };
 
-  const plne = [...view.querySelectorAll('.q-btn.plny, .q-fab, .neu-btn-primary, '
-    + '.lg-btn-primary, .pill.solid')].filter(videt);
-  const vedlejsi = [...view.querySelectorAll('.q-btn.tichy, .q-btn.obrys, .q-btn.holy')]
-    .filter(videt);
+  const plne = [...view.querySelectorAll(vstup.vyrazne)].filter(videt);
+  const vedlejsi = [...view.querySelectorAll(vstup.neniVyrazne)].filter(videt);
   return {
     vyraznych: plne.length,
     vyrazneKde: plne.slice(0, 6).map(znacka),
@@ -236,24 +243,25 @@ const ZMER = () => {
 };
 
 /* Negativní kontrola, viz hlavičku. */
-const KONTROLA = () => {
+const KONTROLA = (vstup) => {
   const host = document.createElement('div');
   host.id = 'brana-prominence-vzor';
   host.style.cssText = 'position:fixed;left:-99999px;top:0;width:600px;height:400px';
+  /* Negativní kontrola zůstává stejná: čtyři výrazné a jedna vedlejší.
+     Jen třídy odpovídají React háku, který brána měří. */
   host.innerHTML = '<div class="stage">'
-    + '<button class="q-btn plny">a</button>'
-    + '<button class="q-btn plny">b</button>'
-    + '<button class="q-btn plny">c</button>'
-    + '<button class="q-btn plny">d</button>'
-    + '<button class="q-btn tichy">e</button>'
+    + '<button class="MuiButton-root MuiButton-contained">a</button>'
+    + '<button class="MuiButton-root MuiButton-contained">b</button>'
+    + '<button class="MuiButton-root MuiButton-contained">c</button>'
+    + '<button class="MuiButton-root MuiButton-contained">d</button>'
+    + '<button class="MuiButton-root MuiButton-outlined">e</button>'
     + '</div>';
   document.body.appendChild(host);
-  const nalezeno = [...host.querySelectorAll('.q-btn.plny, .q-fab, .neu-btn-primary, '
-    + '.lg-btn-primary, .pill.solid')].filter(el => {
+  const nalezeno = [...host.querySelectorAll(vstup.vyrazne)].filter(el => {
     const s = getComputedStyle(el);
     return s.display !== 'none' && s.visibility !== 'hidden';
   }).length;
-  const vedlejsi = host.querySelectorAll('.q-btn.tichy').length;
+  const vedlejsi = host.querySelectorAll(vstup.neniVyrazne).length;
   host.remove();
   return { plne: nalezeno, vedlejsi };
 };
@@ -265,7 +273,9 @@ const KONTROLA = () => {
   const { b, p, pohledy, ARG, chyby } = await J.otevri();
   const cile = J.vyber(pohledy, jenPohled);
 
-  const kontrola = await p.evaluate(KONTROLA);
+  const kontrola = await p.evaluate(KONTROLA, {
+    vyrazne: VYRAZNE, neniVyrazne: NENI_VYRAZNE
+  });
   if (kontrola.plne !== 4 || kontrola.vedlejsi !== 1) {
     await b.close();
     J.ukonci(1, 'BRÁNA VÝRAZNOSTI: negativní kontrola nepoznala vzor, '
@@ -280,7 +290,7 @@ const KONTROLA = () => {
   const { data, chyby: chybyCesty } = await J.prechod(p, {
     cile,
     mereni: ZMER,
-    vstup: { arg: ARG },
+    vstup: { arg: ARG, koren: KOREN, vyrazne: VYRAZNE, neniVyrazne: NENI_VYRAZNE },
     sirky: J.SIRKY,
     skiny: J.SKINY
   });
