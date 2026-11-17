@@ -465,3 +465,40 @@ otevřeným zjištěním pro integrátora.
   nejsou součástí tohoto pinu a zůstávají nedotčeny.
 - D71 zůstává historickým záznamem pro legacy renderer; jeho hodnota
   `rgb(21, 21, 22)` se na nový build nepřenáší.
+
+## D75. Zastaralá kresba s textem v bráně projdi (17. listopadu 2026)
+
+Vlastník 17. listopadu 2026 schválil jedinou úzce klíčovanou výjimku z úkonu
+"legacy rozvržení a popisky nepřetékají" v bráně `projdi`. Úkon dřív na
+nepřestavěných trasách tvrdě vyžadoval `kresby > 0 && textu > 0` z prvků
+`svg.kresba` obsahujících `<text>`. D73 převedl PWA na jediný React renderer,
+který tenhle legacy kontrakt nevydává: jediná React kresba je `svg`
+v `Operations.jsx` bez textu a `provoz` není v `MODULY`, takže se do obchůzky
+ani nedostane. Nález byl změřen a shledán zastaralým předpokladem, ne vadou
+kódu (`128-projdi-remaining-13.md` bod 6, `131-projdi-unified.md`).
+
+### 1. Přesný rozsah výjimky
+
+- Mapa `VYJIMKY_KRESBA` v `preview/projdi.js` obsahuje právě jeden klíč
+  `kresby 0, textů 0` s písemným důvodem. Výjimka se uplatní jen při nule
+  kreseb a nule textů. Jakýkoli jiný stav, tedy i kresba bez textu, bránu
+  zastaví původní chybou.
+- Aplikovaná výjimka se tiskne do výstupu brány s důvodem. Když se klíč
+  přestane trefit, brána padne hlášením "výjimka D75 bez nálezu, tedy
+  k smazání". Žádný klíč nesmí rozpadnout ticho.
+- Kontrola vodorovného přetékání na 390 bodech, kontrola popisků za okrajem,
+  laťka 3:1 v úkonu "druhý vzhled", rozměry 44 bodů v úkonu "slunce
+  na Provozu" a všechny ostatní úkony zůstávají beze změny. Prázdná mapa
+  `VYJIMKY_PLOCHA` z D68 se nemění a na skutečné kontrastní nálezy se dál
+  nevztahuje žádná výjimka.
+
+### 2. Výslovný zákaz
+
+- Zakazuje se snížit práh `kresby > 0 && textu > 0` na nulu, zrušit kontrolu
+  nebo ji nahradit jinou definicí kresby. Zastaralé tvrzení se řeší touto
+  jedinou zdůvodněnou výjimkou, ne úpravou latěk.
+- Zakazuje se přidat do React komponenty falešný text, dekorativní kresbu
+  nebo data jen proto, aby tvrzení prošlo. Nebyla přidána žádná data ani
+  dekorativní kresba a žádná obrazovka se pro průchod nezměnila.
+- Další výjimky se k tomuto úkonu nepřidávají. Změna rozsahu vyžaduje nové
+  číslo rozhodnutí a nové měření.
