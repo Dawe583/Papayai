@@ -1,15 +1,20 @@
 /* S1: rozvrzeni pro Today, Capture, Inbox, Search a Library. Prebiram
    mricku MUI Dashboard (docs/31-template-adoption.md:199-239): dvanact
    sloupcu, 16 bodu medera, plne vysky karty v rade a tri body collapse
-   600/900/1200. Vsechny rozestupy jsou z zebriku --s1 az --s6, zadna
-   nova hodnota se do buildu nedostava (D20). Barvy resi MUI tema, takze
-   tady zadne raw hodnoty ani stiny nejsou. */
+   600/900/1200. Vsechny rozestupy cte ze slovniku --apa-s1 az --apa-s6,
+   zadna nova hodnota se do buildu nedostava (D20). D79: legacy nazvy
+   --sN, --rule-d, --r-s a --dotyk nahrazeny za --apa-* (tokens.css:25-76);
+   hodnoty jsou totozne (8/16/24/40, 8, separator, 44), takze zadna
+   geometrie, nowrap oprava ani rohatka se nemeni. Fokus misto currentColor
+   cte --apa-focus, --apa-focus-width a --apa-focus-offset: mereny kontrast
+   5,42:1 v Dni a 5,76:1 v Noci a 3 px pod zvysenym kontrastem.
+   Barvy resi MUI tema, takze tady zadne raw hodnoty ani stiny nejsou. */
 
 .s1-workspace {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: var(--s3);
+  padding: var(--apa-s3);
 }
 
 .s1-workspace *,
@@ -23,8 +28,8 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--s2);
-  margin-bottom: var(--s3);
+  gap: var(--apa-s2);
+  margin-bottom: var(--apa-s3);
 }
 
 .s1-header-copy {
@@ -33,7 +38,7 @@
 }
 
 .s1-eyebrow {
-  margin: 0 0 var(--s1);
+  margin: 0 0 var(--apa-s1);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -43,14 +48,14 @@
 }
 
 .s1-intro {
-  margin: var(--s1) 0 0;
+  margin: var(--apa-s1) 0 0;
 }
 
 .s1-metrics {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--s2);
-  margin-bottom: var(--s3);
+  gap: var(--apa-s2);
+  margin-bottom: var(--apa-s3);
 }
 
 .s1-metric {
@@ -81,7 +86,7 @@
 .s1-columns {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--s2);
+  gap: var(--apa-s2);
   align-items: start;
 }
 
@@ -93,13 +98,13 @@
 
 .s1-rail {
   display: grid;
-  gap: var(--s2);
+  gap: var(--apa-s2);
 }
 
 .s1-section {
   min-width: 0;
-  margin-bottom: var(--s3);
-  padding: var(--s2);
+  margin-bottom: var(--apa-s3);
+  padding: var(--apa-s2);
   border: 1px solid var(--rule-d);
   border-radius: var(--r-s);
 }
@@ -113,8 +118,8 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--s1);
-  margin-bottom: var(--s2);
+  gap: var(--apa-s1);
+  margin-bottom: var(--apa-s2);
 }
 
 .s1-section-head-copy {
@@ -133,8 +138,8 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--s1) var(--s2);
-  padding: var(--s2) 0;
+  gap: var(--apa-s1) var(--apa-s2);
+  padding: var(--apa-s2) 0;
   border-bottom: 1px solid var(--rule-d);
 }
 
@@ -153,7 +158,7 @@
   flex: 0 0 auto;
   flex-direction: column;
   align-items: flex-end;
-  gap: var(--s1);
+  gap: var(--apa-s1);
 }
 
 .s1-row-title {
@@ -162,7 +167,7 @@
 }
 
 .s1-row-sub {
-  margin: var(--s1) 0 0;
+  margin: var(--apa-s1) 0 0;
   overflow-wrap: anywhere;
 }
 
@@ -175,7 +180,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s1);
+  gap: var(--apa-s1);
 }
 
 .s1-hit {
@@ -191,8 +196,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--s2);
-  padding: var(--s4) var(--s2);
+  gap: var(--apa-s2);
+  padding: var(--apa-s4) var(--apa-s2);
   text-align: center;
 }
 
@@ -202,8 +207,8 @@
 }
 
 .s1-status {
-  min-height: var(--s3);
-  margin: var(--s1) 0 0;
+  min-height: var(--apa-s3);
+  margin: var(--apa-s1) 0 0;
 }
 
 .s1-field {
@@ -213,33 +218,33 @@
 .s1-inbox-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s1) var(--s3);
-  margin-bottom: var(--s2);
+  gap: var(--apa-s1) var(--apa-s3);
+  margin-bottom: var(--apa-s2);
 }
 
 .s1-inbox-stat {
   display: inline-flex;
   align-items: baseline;
-  gap: var(--s1);
+  gap: var(--apa-s1);
 }
 
 .s1-search-mark {
   display: inline-flex;
-  min-width: var(--s3);
+  min-width: var(--apa-s3);
   align-items: center;
   justify-content: center;
   font-variant-numeric: tabular-nums;
 }
 
 .s1-group {
-  margin-bottom: var(--s3);
+  margin-bottom: var(--apa-s3);
 }
 
 .s1-group-head {
   display: flex;
   align-items: baseline;
-  gap: var(--s1);
-  margin-bottom: var(--s1);
+  gap: var(--apa-s1);
+  margin-bottom: var(--apa-s1);
 }
 
 @media (min-width: 600px) {
