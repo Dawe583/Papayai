@@ -114,6 +114,8 @@ export default function DocumentsWorkspace() {
   const [amount, setAmount] = useState("");
   const supplierInputRef = useRef(null);
   const amountInputRef = useRef(null);
+  const newOrderButtonRef = useRef(null);
+  const predchoziOtevreni = useRef(false);
   const [orderError, setOrderError] = useState(null);
 
   const refresh = () => setModel(readModel());
@@ -140,6 +142,20 @@ export default function DocumentsWorkspace() {
     const puvodni = obsah.inert;
     obsah.inert = true;
     return () => { obsah.inert = puvodni; };
+  }, [orderOpen]);
+
+  /* Vzhled v preview/vzhled-test.js:1269 a :1279 overuje, ze se fokus po
+     zavreni dialogu vraci na New order. MUI ho vraci uz v layout fazi, kdy
+     je jeste app-content inertni, takze focus() neprojde a zustane na body.
+     Pasivni efekt bezi az po obnoveni inertu, proto tlacitko (ref, pripadne
+     selector) nastavime sami pri zavreni, ne pri otevreni ani pri chybe. */
+  useEffect(() => {
+    const byloOtevreno = predchoziOtevreni.current;
+    predchoziOtevreni.current = orderOpen;
+    if (!byloOtevreno || orderOpen) return;
+    const cil = newOrderButtonRef.current
+      || document.querySelector('[data-ui="app-content"] [data-order-new]');
+    cil?.focus();
   }, [orderOpen]);
 
   const searchArchive = (event) => { event.preventDefault(); setSubmittedQuery(query.trim()); };
@@ -241,7 +257,7 @@ export default function DocumentsWorkspace() {
             <h2 className="work-card-title">Orders ({model.orderCount})</h2>
             <p className="work-card-sub">Sorted by order number, newest first · showing {model.orders.length} of {model.orderCount}</p>
           </div>
-          <Button variant="contained" data-order-new onClick={openOrder} sx={{ minHeight: 44 }}>New order</Button>
+          <Button ref={newOrderButtonRef} variant="contained" data-order-new onClick={openOrder} sx={{ minHeight: 44 }}>New order</Button>
         </div>
         {model.orders.length ? <OrdersTable orders={model.orders} /> : (
           <EmptyState title="No orders yet">Issue the first order to start the number range.</EmptyState>
