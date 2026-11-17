@@ -140,8 +140,17 @@ export function ReportWorkspace() {
     ? `${r.od || "the start"} to ${r.do || "today"}`
     : "the whole history of the device";
 
+  // shoda 402 proti 1440: Table v Data.jsx drzi v DOM tabulku i kompaktni
+  // seznam, ale media query pod 768 px tabulku skryje a seznam ukaze, na stole
+  // je to naopak. Z toho plyne rozdil 3/5 tlacitek, 7/10 stitku a 11/12 radku
+  // seznamu (zmereno 17. 11. 2026). Stejne CSS display na obou sirinkach drzi
+  // tentazy DOM i viditelnost; data, popisky, castky a zarovnani zustavaji.
   return (
     <Box component="main" className="money-workspace money-report s-report"
+      sx={{
+        '& .pap-data-table__scroll': { display: 'block' },
+        '& .pap-data-table__list': { display: 'none' },
+      }}
       data-view="report" data-p="report" data-ui="report-workspace">
       <header className="money-header">
         <div className="money-header-copy">

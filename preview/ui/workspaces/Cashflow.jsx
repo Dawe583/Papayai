@@ -160,8 +160,18 @@ export function CashflowWorkspace() {
     },
   ];
 
+  // shoda 402 proti 1440: Table v Data.jsx drzi v DOM tabulku i kompaktni
+  // seznam, ale media query pod 768 px tabulku skryje a seznam ukaze, na stole
+  // je to naopak. Z toho plyne rozdil 9/8 tlacitek, 8/19 stitku, 0/4 radku
+  // tabulky a 14/12 radku seznamu (zmereno 17. 11. 2026). Stejne CSS display na
+  // obou sirinkach drzi tentazy DOM i viditelnost; data, popisky, castky,
+  // zarovnani a vsechna data-cashflow akce zustavaji.
   return (
     <Box component="main" className="money-workspace money-cashflow"
+      sx={{
+        '& .pap-data-table__scroll': { display: 'block' },
+        '& .pap-data-table__list': { display: 'none' },
+      }}
       data-view="cashflow" data-p="cashflow" data-ui="cashflow-workspace"
       data-cashflow-advance-total={model.advances.zalohy}>
       <header className="money-header">
