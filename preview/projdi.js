@@ -3122,6 +3122,22 @@ async function prazdnaAppka(b, ukony) {
     ['.drawer .rukojet', 'úchop zásuvky']
   ];
 
+  // D68: tři úzké, písemně zdůvodněné výjimky z pixelového kontrastu,
+  // schválené vlastníkem 17. listopadu 2026. Klíč je
+  // skin|obrazovka|jmeno|tvar|namereny_pomer, tedy přesně pět polí, z nichž
+  // brána skládá hlášení na :3390 a :3415. Každá hodnota říká, proč je nález
+  // vzorkovacím artefaktem, a nese měřené číslo. Výjimka se smí trefit jen na
+  // přesnou tuto kombinaci: nový nebo jiný nález na témže prvku bránu zastaví.
+  // Klíč, který se netrefí, se hlásí jako potíž, aby nemohl ticho rozpadnout.
+  const VYJIMKY_PLOCHA = {
+    'den|radar|přístroj|instrument v radar, 124 na 124|1.02':
+      'D68: kruhový přístroj se vzorkuje čtvercovým rámečkem, všech 28 vzorků čte panel na panel (36-all-flat-findings.md:105-124); deklarovaný 1px obrys má den 3,3:1, číselník i ručička jsou na snímku zřetelné.',
+    'noc|radar|přístroj|instrument v radar, 124 na 124|1.02':
+      'D68: kruhový přístroj se vzorkuje čtvercovým rámečkem, všech 28 vzorků čte panel na panel (36-all-flat-findings.md:105-124); deklarovaný 1px obrys má noc asi 10:1 proti panelu, kresba je zřetelná.',
+    'noc|terminy|zaškrtávátko|box v chk done zvednuto, 15 na 15|1.10':
+      'D68: prvek je role="img" a aria-hidden, jeho 1px obrys má noc 10,07:1 a den 3,26:1, ale zakrývá ho plnobložkový potomek .hacek; naměřených 1,10:1 je kontejner proti tmavému nočnímu řádku (51-checkbox-diagnosis.md:36-83).'
+  };
+
   // Povinné položky musejí být vidět během obchůzky. Filtry zakázek jsou
   // tlačítka legacy obrazovky, ne React ovladače; obchůzka je zpřístupní
   // voličem Všichni, aby se změřila jejich skutečná viditelná hranice.
@@ -3343,6 +3359,9 @@ async function prazdnaAppka(b, ukony) {
     const potize = [];
     const videno = {};
     let nejhorsi = 99, kusu = 0, merenych = 0, zrno = null;
+    // D68: které výjimky se během obchůzky skutečně trefily. Slouží jak
+    // k tisku přiznaných výjimek, tak ke kontrole mrtvých klíčů níž.
+    const pouziteVyjimky = new Set();
     // Bez přihlášeného účtu nechá volič Já ponk prázdný a modul schová
     // fázové štítky. Nastavení Všichni je cesta k témuž filtru, který
     // dřív kreslil React; po obchůzce se volič vrátí do výchozí polohy.
@@ -3412,7 +3431,18 @@ async function prazdnaAppka(b, ukony) {
             // Kontrast má jen to, co bylo na snímku celé a nezakryté.
             if (n.kontrast === null) return;
             merenych++;
-            if (n.kontrast < 3) potize.push(kde + ' má na pixelech netextový kontrast jen ' + n.kontrast.toFixed(2) + ':1 (' + n.tvar + ')');
+            if (n.kontrast < 3) {
+              // D68: nejdřív se ptám, zda nejde o známou, písemně
+              // zdůvodněnou výjimku. Klíč je přesných pět polí z hlášení;
+              // jen úplná shoda nález potlačí, cokoliv jiného bránu zastaví.
+              const klicVyjimky = jaky.slice(5) + '|' + o.pohled + '|' +
+                n.jmeno + '|' + n.tvar + '|' + n.kontrast.toFixed(2);
+              if (Object.prototype.hasOwnProperty.call(VYJIMKY_PLOCHA, klicVyjimky)) {
+                pouziteVyjimky.add(klicVyjimky);
+              } else {
+                potize.push(kde + ' má na pixelech netextový kontrast jen ' + n.kontrast.toFixed(2) + ':1 (' + n.tvar + ')');
+              }
+            }
             if (n.kontrast < nejhorsi) nejhorsi = n.kontrast;
           });
         });
@@ -3424,6 +3454,15 @@ async function prazdnaAppka(b, ukony) {
     if (zrno) potize.push('zrno pod body::after se naplocho pořád kreslí (' + zrno + ')');
     const chybi = PLOCHE_POVINNE.filter(j => !videno[j]);
     if (chybi.length) potize.push('obchůzka vůbec nepotkala: ' + chybi.join(', '));
+    // D68: výjimka, která se netrefila, je k smazání, ne tichý rez. Stejná
+    // kázeň jako u VYJIMKY_KONTRAST v check.js. Aplikované výjimky se dál
+    // tisknou do výstupu s důvodem: ticho by znamenalo ztrátu nálezu.
+    const mrtveVyjimky = Object.keys(VYJIMKY_PLOCHA).filter(k => !pouziteVyjimky.has(k));
+    if (mrtveVyjimky.length) potize.push('výjimka D68 bez nálezu, tedy k smazání: ' + mrtveVyjimky.join(' / '));
+    if (pouziteVyjimky.size) {
+      console.log('  přiznané výjimky D68 (' + pouziteVyjimky.size + '), viz VYJIMKY_PLOCHA:');
+      pouziteVyjimky.forEach(k => console.log('    ' + k + '  ' + VYJIMKY_PLOCHA[k]));
+    }
     // Výčtem potíží, ne holým false: hlášení musí říct, co a kde,
     // jinak se po něm hledá ručně.
     if (potize.length) throw new Error(potize.slice(0, 6).join('; '));
