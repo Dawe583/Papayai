@@ -699,18 +699,40 @@ function jePolopruhledne(c, klic) {
           background: style.backgroundColor,
           image: style.backgroundImage,
           color: style.color,
-          radius: style.borderRadius,
-          empty: el.querySelector('[data-p="pocty"]')?.innerText || '',
-          backupStatus: el.querySelector('[data-p="zalohaVeta"]')?.textContent || ''
+          radius: style.borderRadius
         };
       });
       assert.equal(dataSurface.background, kartaPozadiReact);
       assert.equal(dataSurface.image, kartaObrazReact);
       assert.equal(dataSurface.color, kartaBarvaReact);
       assert.equal(dataSurface.radius, kartaPolomerReact);
-      assert.match(dataSurface.empty, /Nothing to back up yet/);
-      assert.match(dataSurface.backupStatus, /The database holds your work/);
-      const deviceCard = kartyNastaveni.nth(2);
+      /* D73: obsah prazdneho stavu a zalohy zije na samostatne trase data,
+         ne v karte nastaveni. Cte se pred vlozenim fixture, takze databaze
+         je prazdna a React ukazuje prazdny stav i vetu o tom, ze kopii drzi
+         jen soubor, ktery si uzivatel ulozi. Puvodni legacy retezce se tu
+         presouvaji na React ekvivalenty beze zmeny presnosti tvrzeni. */
+      await page.evaluate(() => Etalon.app.jdi('data'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+        ?.getAttribute('data-route') === 'data' &&
+        document.querySelector('[data-ui="app-content"] [data-view="data"][data-p="data"]'));
+      const dataReact = await page.evaluate(() => {
+        const v = document.querySelector('[data-ui="app-content"] [data-view="data"][data-p="data"]');
+        return {
+          empty: v.querySelector('[data-p="prazdno"]')?.textContent || '',
+          backupStatus: v.querySelector('[data-p="zalohaVeta"]')?.textContent || ''
+        };
+      });
+      assert.match(dataReact.empty, /No records yet/);
+      assert.match(dataReact.backupStatus, /Only a file you save holds a copy outside the database/);
+      await page.evaluate(() => Etalon.app.jdi('nastaveni'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+        ?.getAttribute('data-route') === 'nastaveni' &&
+        document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
+      /* Ucet je v Reactu prvni karta, ne treti. Legarni otvirac uctu
+         ([data-otevre]) nema v Reactu ekvivalent; zastupuje ho odkaz na
+         prihlaseni v radku Profile and sign out. Oba cteny zustavaji
+         presnymi tvrzenimi o stavu, ne prazdnym pruchodem. */
+      const deviceCard = kartyNastaveni.nth(0);
       const deviceSurface = await deviceCard.evaluate(el => {
         const style = getComputedStyle(el);
         return {
@@ -718,7 +740,7 @@ function jePolopruhledne(c, klic) {
           image: style.backgroundImage,
           color: style.color,
           radius: style.borderRadius,
-          accountMenu: el.querySelector('[data-otevre="#nast-ucet-nabidka"]') !== null,
+          accountMenu: el.querySelector('[data-go="prihlaseni"]') !== null,
           identity: el.querySelector('[data-p="ucetMail"]')?.textContent || ''
         };
       });
@@ -727,7 +749,7 @@ function jePolopruhledne(c, klic) {
       assert.equal(deviceSurface.color, kartaBarvaReact);
       assert.equal(deviceSurface.radius, kartaPolomerReact);
       assert.equal(deviceSurface.accountMenu, true);
-      assert.match(deviceSurface.identity, /the account has no address|@/i);
+      assert.match(deviceSurface.identity, /Not signed in/);
       /* Ctvrta karta z legacy buildu (pripojeni) v React buildu neexistuje;
          pocet karet je nameren vyse (3). Uzel s ghPod a odkazem pripojeni
          zije v unikatnim panelu .drawer.q-harmonika. Aserce se na nej
@@ -742,7 +764,6 @@ function jePolopruhledne(c, klic) {
           image: style.backgroundImage,
           color: style.color,
           radius: style.borderRadius,
-          status: el.querySelector('[data-p="ghPod"]')?.textContent || '',
           route: el.querySelector('[data-go="pripojeni"]') !== null
         };
       });
@@ -751,8 +772,17 @@ function jePolopruhledne(c, klic) {
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(connectionSurface.color, 'rgb(255, 255, 255)');
       assert.equal(connectionSurface.radius, '20px');
-      assert.equal(connectionSurface.status, 'not connected');
       assert.equal(connectionSurface.route, true);
+      /* D73: stav pripojeni ma React na trase pripojeni v radku se
+         stabilni znackou [data-p="pripojeniStav"]. Puvodni text z legacy
+         draweru se presouva na presny React retezec, zadna latka se nemeni. */
+      await page.evaluate(() => Etalon.app.jdi('pripojeni'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+        ?.getAttribute('data-route') === 'pripojeni' &&
+        document.querySelector('[data-ui="app-content"] [data-view="pripojeni"]'));
+      const connectionStav = await page.evaluate(() =>
+        document.querySelector('[data-ui="app-content"] [data-view="pripojeni"] [data-p="pripojeniStav"]')?.textContent || '');
+      assert.equal(connectionStav, 'Not connected');
       // Staré plochy=false bez hodnoty liquid znamená původní sklo;
       // explicitní uložená volba liquid má před historickou třídou přednost.
       for (const flat of [false, true]) {
@@ -1155,8 +1185,11 @@ function jePolopruhledne(c, klic) {
       });
       /* D67 vzal i Driver DOM: preview/screens/49-ridic.html:6 je prázdný
          React mount point. Měří se tedy zdroj pravdy, Etalon.ridic.kpi(),
-         a to, že formátovaná hodnota obsahuje syrové číslo z modelu. */
-      assert.match(driver.stageText, /Driver overview/, 'legacy Driver view still mounts');
+         a to, že formátovaná hodnota obsahuje syrové číslo z modelu. Titulek
+         v Reactu je Weekly review (workspaces/Driver.jsx:59-60), nikoli
+         legacy Driver overview; check.js ho nadále používá jen jako název
+         snímku galerie, ne jako obsahové tvrzení. */
+      assert.match(driver.stageText, /Weekly review/, 'React Driver workspace still mounts');
       for (const [klic, hodnota] of Object.entries(driver.values)) {
         const syrove = String(driver.raw[klic]);
         assert.ok(hodnota.replace(/[^\d]/g, '').includes(syrove.replace(/[^\d]/g, '')) ||
