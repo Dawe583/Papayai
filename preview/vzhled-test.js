@@ -846,78 +846,61 @@ function jePolopruhledne(c, klic) {
         await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
           ?.getAttribute('data-route') === 'nastaveni' &&
           document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
+        /* D73, rozhodnutí vlastníka: Apple HIG je vizuální zdroj a Apple
+           dark-mode.md zakazuje aplikaci nabízet volbu vzhledu. React
+           nastavení proto nemá ruční přepínač kůže ani Liquid Glass. Brána
+           místo tlačítka měří, že vzhled následuje prefers-color-scheme sám
+           a že žádná ruční volba v React UI není. Žádná laťka se nesnižuje,
+           měří se vypočítaný styl v obou schématech a nepřítomnost ovladače. */
         await page.evaluate(() => {
           Etalon.data.nastav('liquid', false);
+          Etalon.data.nastav('skin', 'auto');
           Etalon.app.nastavRezimy();
         });
-        const glassSwitch = page.locator('[data-ui="app-content"] [data-akce="packa"][data-klic="liquid"]');
-        assert.equal(await glassSwitch.isVisible(), true,
-          'Liquid Glass switch must be a visible control in the React settings surface');
-        assert.equal(await glassSwitch.getAttribute('aria-label'), 'Liquid Glass');
-        /* Apple, toggles: "Use the switch toggle style only in a list row."
-           Tato veta je meritelna, proto se meri: prepinac neni prepinac
-           sama o sobe, ale ovladac na konci radku seznamu. Brana si proto
-           necte Radek, ne tlacitko, a chce tri veci: radek existuje,
-           nese viditelny popisek a prepinac v nem je opravdu koncovy.
-           role="switch" bez radku je stylisticky beze zbytku, tedy
-           presne ta veta, ktera by neplatila. */
-        const prepinacVRadku = await page.evaluate(() => {
-          const b = document.querySelector('[data-ui="app-content"] [data-akce="packa"][data-klic="liquid"]');
-          const radek = b && b.closest('.row, .q-polozka, [role="listitem"]');
-          if (!b || !radek) return { radek: false };
-          const popis = radek.querySelector('.k');
-          const deti = [...radek.children].filter(x => x.getClientRects().length > 0);
+        const cdp = await page.context().newCDPSession(page);
+        const stylSchemat = {};
+        try {
+          for (const scheme of ['light', 'dark']) {
+            await cdp.send('Emulation.setEmulatedMedia', {
+              features: [{ name: 'prefers-color-scheme', value: scheme }]
+            });
+            await page.waitForFunction(s =>
+              matchMedia('(prefers-color-scheme: dark)').matches === (s === 'dark'), scheme);
+            await page.evaluate(() => Etalon.app.nastavRezimy());
+            const styl = await page.evaluate(() => ({
+              tma: matchMedia('(prefers-color-scheme: dark)').matches,
+              den: document.body.classList.contains('skin-den'),
+              noc: document.body.classList.contains('skin-noc'),
+              page: getComputedStyle(document.body).getPropertyValue('--page').trim(),
+              meta: document.querySelector('meta[name="theme-color"]:not([media])').content
+            }));
+            assert.equal(styl.tma, scheme === 'dark',
+              'emulace prefers-color-scheme musí být potvrzena v prohlížeči: ' + JSON.stringify(styl));
+            assert.equal(styl.noc, scheme === 'dark',
+              'kůže těla následuje systémové schéma: ' + JSON.stringify(styl));
+            assert.equal(styl.den, scheme === 'light',
+              'tělo nese právě jednu odpovídající kůži: ' + JSON.stringify(styl));
+            assert.equal(styl.meta, styl.page,
+              'theme-color meta následuje --page ve schématu ' + scheme + ': ' + JSON.stringify(styl));
+            stylSchemat[scheme] = styl;
+          }
+          assert.notEqual(stylSchemat.light.page, stylSchemat.dark.page,
+            'světlé a tmavé schéma musí mít různý vypočítaný --page: ' + JSON.stringify(stylSchemat));
+        } finally {
+          await cdp.send('Emulation.setEmulatedMedia', { features: [] });
+        }
+        const rucni = await page.evaluate(() => {
+          const view = document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]');
+          const q = s => view ? view.querySelectorAll(s).length : -1;
           return {
-            radek: true,
-            vDialogu: !!b.closest('.q-dialog'),
-            popis: popis ? popis.textContent.trim() : null,
-            popisViditelny: !!popis && popis.getClientRects().length > 0,
-            koncovy: deti.length > 0 && deti[deti.length - 1] === b
+            view: !!view,
+            skin: q('[data-skin], .appearance-select, [data-akce="packa"][data-klic="skin"]'),
+            liquid: q('[data-akce="packa"][data-klic="liquid"], [data-klic="liquid"]')
           };
         });
-        assert.ok(prepinacVRadku.radek && !prepinacVRadku.vDialogu,
-          'switch is a row control, not a free-standing button: '
-          + JSON.stringify(prepinacVRadku));
-        assert.ok(prepinacVRadku.popisViditelny && prepinacVRadku.koncovy,
-          'switch sits at the trailing end of a list row that carries its label: '
-          + JSON.stringify(prepinacVRadku));
-        const dockBefore = await page.evaluate(() => {
-          const surface = document.querySelector('[data-ui="app-topbar"]');
-          const style = getComputedStyle(surface);
-          return { image: style.backgroundImage, color: style.backgroundColor, shadow: style.boxShadow };
-        });
-        await glassSwitch.click();
-        await page.waitForFunction(() => document.body.classList.contains('liquid'));
-        assert.equal(await glassSwitch.getAttribute('aria-checked'), 'true');
-        const glass = await page.evaluate(() => {
-          const surface = document.querySelector('[data-ui="app-topbar"]');
-          const css = getComputedStyle(document.body);
-          const material = document.createElement('div');
-          material.style.backgroundColor = css.getPropertyValue('--lg-regular');
-          document.body.append(material);
-          const fill = getComputedStyle(material).backgroundColor;
-          material.remove();
-          return {
-            filter: getComputedStyle(surface).backdropFilter,
-            fill,
-            surfaceFill: getComputedStyle(surface).backgroundColor,
-            surfaceImage: getComputedStyle(surface).backgroundImage,
-            surfaceShadow: getComputedStyle(surface).boxShadow
-          };
-        });
-        assert.equal(glass.filter, 'blur(42px)');
-        assert.equal(glass.surfaceFill, 'rgb(3, 12, 29)');
-        assert.match(glass.surfaceImage, /^linear-gradient\(123\.64deg,/);
-        assert.notEqual(glass.surfaceShadow, dockBefore.shadow);
-        jePolopruhledne(glass.fill, 'sklo ve Dni: výplň');
-        await glassSwitch.click();
-        await page.waitForFunction(() => !document.body.classList.contains('liquid'));
-        assert.equal(await glassSwitch.getAttribute('aria-checked'), 'false');
-        assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('[data-ui="app-topbar"]')).backdropFilter), 'none');
-        await page.waitForFunction(before => {
-          const style = getComputedStyle(document.querySelector('[data-ui="app-topbar"]'));
-          return style.backgroundImage === before.image && style.backgroundColor === before.color && style.boxShadow === before.shadow;
-        }, dockBefore);
+        assert.equal(rucni.view, true, 'nastavení musí být namontováno, neprázdný výběr');
+        assert.deepEqual(rucni, { view: true, skin: 0, liquid: 0 },
+          'React nastavení nesmí mít ruční volbu vzhledu ani Liquid Glass: ' + JSON.stringify(rucni));
         await page.setViewportSize({ width: 402, height: 874 });
       }
       /* D73: všechny níže uvedené kontroly běží nad React shellu. Navigace
