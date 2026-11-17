@@ -140,3 +140,47 @@ naměřeným číslem a odkazem na diagnózu.
   jako u `VYJIMKY_KONTRAST` v `preview/check.js`.
 - Šest položek výpisu `potize.slice(0, 6)` zůstává nedotčeno. Ticho není
   posouzení.
+
+## D69. Šest deklarovaných výjimek počtů v bráně shoda (17. listopadu 2026)
+
+Vlastník schválil šest úzce klíčovaných, písemně zdůvodněných výjimek z rozdílu
+POČTŮ součástek v bráně `shoda`, v úkonu "shoda kresby na telefonu a na stole".
+Výjimky se zapisují do mapy `VYJIMKY_POCET` v `preview/shoda.js` vedle funkce
+`podpis`. Klíčem je přesně její formát `nazev|druh|kdo|co`; u počtu jsou `kdo`
+i `co` prázdné, takže jeden klíč platí pro oba skiny zároveň, tedy šest klíčů
+pokrývá dvanáct nálezů.
+
+Původně bylo odsouhlaseno osm klíčů. Oprava markupu v
+`preview/screens/21-uvod.html` ale sjednotila akci na párovaném řádku a First
+run má nyní 5 tlačítek a 5 štítků na obou šířkách. Dva klíče pro First run by
+se staly mrtvými a brána je správně odmítla. Vlastník proto rozhodl D69 zúžit
+na šest zbylých klíčů; žádná laťka se tím nemění.
+
+- `Main menu|tlačítka||`
+- `Main menu|štítky||`
+- `Main menu|řádky seznamu||`
+- `Search|tlačítka||`
+- `Search|štítky||`
+- `Search|řádky seznamu||`
+
+Důvod je z Apple HIG, stránka Layout (scrape 17. listopadu 2026,
+`raw/hig-layout-refetch.txt:48`): "Keep functionality the same as size classes
+change ... you can change the amount of functionality that's visible onscreen
+as the amount of space changes." Telefon má dock a komprimované ovládání, stůl
+sidebar a víc odhalených akcí, totiž klávesové zkratky, štítky a řádky
+vyhledávání. Funkcionalita zůstává stejná, mění se jen její viditelné množství;
+žádná akce na žádné šířce nezmizí.
+
+- Výjimka se smí trefit jen na přesně zapsaný podpis, a jen do prvního měření,
+  tedy do rozdílu počtů. Na tvar, barvu, rádius, poloměr ani velikost na bod
+  se nevztahuje. Dva nálezy `div.q-polozka#2` z úvodu (62 proti 56 bodům)
+  výjimka Nepokryje; jsou opraveny v markupu `preview/screens/21-uvod.html`,
+  kde se akce na párovaném indexu sjednotila na `kbd.q-klavesa`, nikoli
+  přidáním výjimky.
+- Žádný práh ani tolerance se nesmí snížit: `TOL_VYSKA = 1`, `TOL_RADIUS = 0.5`
+  a přísné pravidlo v `process.exit` zůstávají beze změny pro každý prvek.
+- Aplikované výjimky se tisknou do výstupu brány s důvodem. Výjimka, která se
+  netrefí na žádný nález, bránu zastaví a musí se smazat. Nový nebo změněný
+  nález, byť na témže podpisu, bránu rovněž zastaví. Stejná kázeň jako u
+  `VYJIMKY_PLOCHA` v `preview/projdi.js` a `VYJIMKY_KONTRAST` v
+  `preview/check.js`. Ticho není posouzení.
