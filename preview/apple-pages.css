@@ -15,7 +15,7 @@ body:is(.skin-den,.skin-noc).app .console-layout {
 }
 body:is(.skin-den,.skin-noc).app .console-main,
 body:is(.skin-den,.skin-noc).app .console-aside { min-width: 0; }
-body:is(.skin-den,.skin-noc).app .console-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; }
+body:is(.skin-den,.skin-noc).app .console-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--apa-s2, 16px); }
 body:is(.skin-den,.skin-noc).app .console-aside {
   position: sticky;
   top: var(--apa-safe-top, env(safe-area-inset-top, 0px));
@@ -39,8 +39,8 @@ body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header)
   border-bottom: 1px solid var(--ui-line);
 }
 body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header) :is(h1,.title,.lbl) { margin: 0; }
-body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header) p { max-width: 62ch; margin: 8px 0 0; color: var(--ui-ink-muted); line-height: 1.5; }
-body:is(.skin-den,.skin-noc).app .view :is(.crm-toolbar,.cash-toolbar) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header) p { max-width: 62ch; margin: var(--apa-s1, 8px) 0 0; color: var(--ui-ink-muted); line-height: 1.5; }
+body:is(.skin-den,.skin-noc).app .view :is(.crm-toolbar,.cash-toolbar) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--apa-s1, 8px); }
 body:is(.skin-den,.skin-noc).app .view .workspace-page-title {
   box-sizing: border-box;
   display: block;
@@ -50,7 +50,7 @@ body:is(.skin-den,.skin-noc).app .view .workspace-page-title {
   min-width: 0;
   max-width: 100%;
   margin: 0;
-  padding: 0 0 16px;
+  padding: 0 0 var(--apa-s2, 16px);
   overflow: visible;
   clip: auto;
   clip-path: none;
@@ -76,7 +76,7 @@ body:is(.skin-den,.skin-noc).app .view[data-view="prehled"] .pr-obal {
   grid-template-columns: minmax(0, 1.45fr) minmax(290px, .85fr);
   align-items: start;
   gap: 16px;
-  width: min(100%, 1400px);
+  width: min(100%, var(--ui-content)); /* V6-13 N4: :4-5 drzi 1440, 1400 by posunulo ring o 20 px na kazdou stranu (stul.js:734). */
 }
 body:is(.skin-den,.skin-noc).app .view[data-view="prehled"] .pr-hlava,
 body:is(.skin-den,.skin-noc).app .view[data-view="prehled"] > .public-seo,
@@ -146,7 +146,7 @@ body:is(.skin-den,.skin-noc).app .view[data-view="nova"] .console-layout { grid-
    hlídka A ho vypsala ve 4 měřeních ze 160 jako sklo uvnitř .stage;
    pevná plocha --ui-panel ho drží čitelné i nad skrolovaným obsahem.
    Měřeno 9. října 2026. */
-body:is(.skin-den,.skin-noc).app .view[data-view="nova"] .q-kroky { position: sticky; top: 0; z-index: 4; padding: 10px 12px; border: 1px solid var(--ui-line); border-radius: 15px; background: var(--ui-panel); }
+body:is(.skin-den,.skin-noc).app .view[data-view="nova"] .q-kroky { position: sticky; top: var(--apa-safe-top, env(safe-area-inset-top, 0px)); z-index: 4; padding: 10px 12px; border: 1px solid var(--ui-line); border-radius: 15px; background: var(--ui-panel); }
 body:is(.skin-den,.skin-noc).app .view[data-view="vyhled"] .celo-tok { max-width: 100%; }
 body:is(.skin-den,.skin-noc).app .view[data-view="vyhled"] .celo-tok > .deska-bok:first-child { min-height: 236px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .celo-tok { max-width: 940px; margin-inline: auto; }
@@ -179,7 +179,7 @@ body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .hledani-smaz svg { 
 }
 body:is(.skin-den,.skin-noc).app .view[data-view="zapis"] .celo-tok { max-width: 880px; margin-inline: auto; }
 body:is(.skin-den,.skin-noc).app .view[data-view="zapis"] .celo-tok > .neu-card:first-child { min-height: 290px; }
-body:is(.skin-den,.skin-noc).app .view[data-view="hromadka"] .q-tabs { position: sticky; top: 0; z-index: 4; }
+body:is(.skin-den,.skin-noc).app .view[data-view="hromadka"] .q-tabs { position: sticky; top: var(--apa-safe-top, env(safe-area-inset-top, 0px)); z-index: 4; }
 body:is(.skin-den,.skin-noc).app .view[data-view="hromadka"] .q-tabs.filtr:has(> .q-tabs-ukazatel:only-child) { display: none; }
 body:is(.skin-den,.skin-noc).app .view[data-view="hromadka"] .console-main > .mt3:has(> .lbl) { margin-top: 0; }
 
@@ -245,7 +245,9 @@ body:is(.skin-den,.skin-noc).app .view[data-view="dokumenty"] .stats.cisla {
   padding: 8px 0 20px;
   border-bottom: 1px solid var(--ui-line);
 }
-body:is(.skin-den,.skin-noc).app .view :is([data-view="cashflow"],[data-view="provoz"],[data-view="dokumenty"]) .stats.cisla > * {
+/* data-view je na koreni .view (build.py:1511), ne na potomkovi. Puvodni mezera
+   mezi .view a :is() zpusobila, ze se tato vetva nikdy nevykreslila. */
+body:is(.skin-den,.skin-noc).app .view:is([data-view="cashflow"],[data-view="provoz"],[data-view="dokumenty"]) .stats.cisla > * {
   padding: 14px 16px;
   border: 1px solid var(--ui-line) !important;
   border-radius: 16px !important;
@@ -341,7 +343,7 @@ body:is(.skin-den,.skin-noc).app .view[data-view="board"] .console-main > .neu-b
 body:is(.skin-den,.skin-noc).app .view[data-view="report"] .console-layout { grid-template-columns: minmax(0, 1fr) minmax(240px, 280px); }
 body:is(.skin-den,.skin-noc).app .view[data-view="report"] .console-main > .telo { padding: clamp(22px, 4vw, 48px); border: 1px solid var(--ui-line); border-radius: 20px; background: var(--ui-panel); }
 body:is(.skin-den,.skin-noc).app .view[data-view="ukony"] .q-seznam { border: 1px solid var(--ui-line); border-radius: 18px; background: var(--ui-panel); overflow: hidden; }
-body:is(.skin-den,.skin-noc).app .view[data-view="github"] .q-menu-lista { position: sticky; top: 0; z-index: 4; }
+body:is(.skin-den,.skin-noc).app .view[data-view="github"] .q-menu-lista { position: sticky; top: var(--apa-safe-top, env(safe-area-inset-top, 0px)); z-index: 4; }
 body:is(.skin-den,.skin-noc).app .view[data-view="nastaveni"] .console-layout { grid-template-columns: minmax(0, 1fr) minmax(230px, 280px); }
 body:is(.skin-den,.skin-noc).app .view[data-view="nastaveni"] .console-main > section { max-width: 920px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="nastaveni"] .drawer.q-harmonika { border: 0; border-bottom: 1px solid var(--ui-line); border-radius: 0; background: transparent !important; }
