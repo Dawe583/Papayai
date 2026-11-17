@@ -140,6 +140,11 @@ naměřeným číslem a odkazem na diagnózu.
   jako u `VYJIMKY_KONTRAST` v `preview/check.js`.
 - Šest položek výpisu `potize.slice(0, 6)` zůstává nedotčeno. Ticho není
   posouzení.
+- Doplnění 17. listopadu 2026 po D73: brána `projdi` běží na React DOM, kde
+  radar ani termíny žádné z těchto tří kreseb nestaví. Všechny tři klíče byly
+  znovu změřeny, shledány mrtvými a z `VYJIMKY_PLOCHA` smazány. Laťka 3:1,
+  `n.hranice`, počty, negativní kontrola mrtvých klíčů ani žádný práh se nezměnily.
+  Měření: `93-projdi-react.md`, `99-projdi-deadkeys.md`.
 
 ## D69. Šest deklarovaných výjimek počtů v bráně shoda (17. listopadu 2026)
 
