@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Box, Typography } from "@mui/material";
+// V5-23: ikona obnoveni dava tlacitku Clear levers vizualni vyznam, aby
+// nebylo mozne akci prehlednout jen podle textu (HIG 2.1, 2.4). Ikona je
+// dekorativni, popisek nese text a pristupne jmeno zaroven.
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import { Button, TextField } from "../components/Controls.jsx";
 import { UiAlert } from "../components/Overlays.jsx";
 import { MetricRow, MetricCard, Table, ChartFrame } from "../components/Data.jsx";
@@ -139,7 +143,13 @@ export function ScenariosWorkspace() {
             Pull a lever and compare runway with and without it. Nothing here is saved.
           </Typography>
         </div>
-        <Button variant="secondary" onClick={reset} disabled={!pulled}>Clear levers</Button>
+        {/* V5-23: ikona odlisuje akci od ostatnich tlacitek. Zamerne se
+            nedavaria aria-label: viditelny text "Clear levers" uz je dobre
+            jmeno a odlisny aria-label by porusil WCAG 2.5.3 (jmeno musi
+            obsahovat viditelny text). Sdilena Button nese 44 bodu, data-ui,
+            data-state a focus-visible pres ui-control (controls.css:18). */}
+        <Button variant="secondary" onClick={reset} disabled={!pulled}
+          startIcon={<RestartAltIcon />}>Clear levers</Button>
       </header>
 
       {/* A4: duvod, proc model nema zustatek, je chyba, ne info (audit
@@ -156,7 +166,12 @@ export function ScenariosWorkspace() {
           <MetricCard label="Runway today" value={weeks(beforeWeeks)} hint="Without any change" />
         </Box>
         <Box data-p="poTydnu">
-          <MetricCard label="In this scenario" value={weeks(afterWeeks)} hint="With the pulled levers" />
+          {/* V5-23: bez jezdcu neexistuje "scenario" od ktereho by se dalo
+              odlisovat. Puvodni staly popisek tvrdil "With the pulled levers",
+              i kdyz zadny nebyl; textova hodnota se ridi stejnym pulled jako
+              tlacitko Clear levers (viz nize). */}
+          <MetricCard label="In this scenario" value={weeks(afterWeeks)}
+            hint={pulled ? "With the pulled levers" : "No lever pulled, same as today"} />
         </Box>
         <Box data-p="rozdil">
           <MetricCard label="Difference" value={result.rozdilTydnu === null ? "Unknown" : weeks(result.rozdilTydnu)}
@@ -169,8 +184,11 @@ export function ScenariosWorkspace() {
             hint={result.dopadKc > 0 ? "more income" : result.dopadKc < 0 ? "less income" : "no lever pulled"} />
         </Box>
         <Box data-p="bokProtiTelo">
+          {/* V5-23: "1 clients" byla gramaticka vada anglickeho UI. Misto
+              lokalniho ternary pouzivame sdilenou kusy() z data.js:2468,
+              kde je anglicky mnozny tvar na jednom miste pro celou appku. */}
           <MetricCard label="Retainers in care" value={number(model.retainerMonthly)} unit="Kč a month"
-            hint={`${clients.length} clients with future work`} />
+            hint={`${data().kusy(clients.length, "client")} with future work`} />
         </Box>
       </MetricRow>
 
@@ -204,7 +222,19 @@ export function ScenariosWorkspace() {
             textAlternative={pulled
               ? `The pulled levers change income within a year by ${money(result.dopadKc)}.`
               : "No lever is pulled, so the income impact is zero."}>
-            <Bars values={[Math.abs(result.dopadKc)]} />
+            {/* V5-23: sloupec kresli absolutni castku, takze by ztrata
+                vypadala jako zisk. HIG 2.10 zakazuje, aby smer hodnoty nesla
+                jen skryta tabulka pod details; pridavame viditelny popisek
+                se znaminkem a slovem. Barva ani pruhlednost nejsou jedinym
+                nositelem vyznamu a textova alternativa zustava. */}
+            <div className="money-plot-body">
+              <Bars values={[Math.abs(result.dopadKc)]} />
+              <div className="money-labels">
+                <span className="money-label">
+                  {result.dopadKc < 0 ? "Less income" : result.dopadKc > 0 ? "More income" : "No change"}: {money(result.dopadKc)}
+                </span>
+              </div>
+            </div>
           </ChartFrame>
         </Box>
       </Box>
@@ -218,17 +248,28 @@ export function ScenariosWorkspace() {
                 inputProps={{ "data-s3-scenario-job": true }}
                 onChange={(event) => setLevers({ ...levers, jobAmount: event.target.value })}
                 helperText="Counted as certain income over four weeks." />
+              {/* V5-23: nativni datum nerika, co znamena prazdne pole.
+                 Doplnujici helperText to rika a zaroven vyrovnava vysku
+                 obou policek v mrice. */}
               <TextField label="Starts" type="date" value={levers.jobStart} InputLabelProps={{ shrink: true }}
-                onChange={(event) => setLevers({ ...levers, jobStart: event.target.value })} />
+                onChange={(event) => setLevers({ ...levers, jobStart: event.target.value })}
+                helperText="Leave empty to start today." />
             </div>
             {/* A2: nativni select vystavi skutecny <select> v AX storme.
                 MUI MenuItem vklada skryty input s aria-hidden (audit 195
                 G1, puvodni :215), ktery brana povazuje za ovladac, ctenar
                 ho vsak ignoruje. inputProps nese jmeno a data hooky
                 sdileneho TextField, zustavaji i value a onChange. */}
+            {/* V5-23: prazdny vyber nesmel zustat bez vysvetleni. Sdilena
+                TextField pres aria-describedby (controls.css:199) cte
+                helperText ctecce, takze duvod neni jen vizualni. Text se
+                objevi jen kdyz neni koho ztratit, bez vymyslenych dat. */}
             <TextField select label="Lose a client" value={levers.clientId}
               SelectProps={{ native: true }}
               inputProps={{ "aria-label": "Lose a client" }}
+              helperText={clients.length === 0
+                ? "No client with future work is recorded, so there is no one to lose here."
+                : undefined}
               onChange={(event) => setLevers({ ...levers, clientId: event.target.value })}>
               <option value="">Nobody</option>
               {clients.map((client) => (
@@ -253,10 +294,25 @@ export function ScenariosWorkspace() {
               191 bod 6). Assertivni alert u kazdeho radku by prerusil
               ctenare, role status a polite to resi. */}
           {result.varovani.length > 0 && (
-            <Box className="money-list">
-              {result.varovani.map((item, index) => (
-                <UiAlert key={`${item.druh}-${index}`} severity="warning" urgency="status" className="money-error">{item.text}</UiAlert>
-              ))}
+            <Box>
+              {/* V5-23: seznam varovani byl div s radou alertu, ktere maji
+                  stejne vychozi jmeno "Status" (Overlays.jsx:530). Ul/li da
+                  ctenarce pocet polozek a label pojmenuje kazdy status.
+                  money-list uz v money.css:205 resetuje list-style. */}
+              <Box component="ul" className="money-list" aria-label="Scenario warnings">
+                {result.varovani.map((item, index) => (
+                  <Box component="li" key={`${item.druh}-${index}`}>
+                    <UiAlert severity="warning" urgency="status" label="Scenario warning" className="money-error">{item.text}</UiAlert>
+                  </Box>
+                ))}
+              </Box>
+              {/* V5-23: barva z --apa-text-secondary zustava v soukladu s
+                  obema kuzemi i increased contrast (tokens.css:86, :117,
+                  :141). Vysvetleni znameni, ze varovani nemeni cisla nahore. */}
+              <Typography component="p" variant="caption" className="money-note"
+                sx={{ color: "var(--apa-text-secondary)" }}>
+                Warnings explain what the model left out. The numbers above stay as calculated.
+              </Typography>
             </Box>
           )}
           <Typography component="p" variant="body2" color="text.secondary" className="money-note">
