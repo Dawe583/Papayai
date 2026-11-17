@@ -221,7 +221,8 @@ below was not re-measured and is historical: 57 under `preview/`, 14 under `supa
 67 in `docs/16-backlog.md:185`, 70 in `tasks/todo.md:413`. The manifest holds 95.
 
 **What counts as done**: `node prime/brany.js` returns zero **twice in a row on the same build**, with no `*_ZNOVU` and
-no hand-rewritten rohatka (`tasks/cil-apple.md:73-74`).
+no hand-rewritten rohatka. The old source `tasks/cil-apple.md` was removed from HEAD; the rule is recorded here and in
+`docs/23-apple-hig-production-plan.md`.
 
 - **Ratchet**: a rohatka is the recorded current value a gate treats as a ceiling, and limits are only ever tightened
   (`docs/rebuild/decisions.md:57-61`, D9 "Brány se přidávají, ne povoluji").
