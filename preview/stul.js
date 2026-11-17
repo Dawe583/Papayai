@@ -272,6 +272,26 @@ const ZMER_POVRCH_PARY = (vstup) => {
     return (!w || styl === 'none' || pruhledna(barva))
       ? 'žádný' : (w + 'px ' + styl + ' ' + barva);
   };
+  /* Vlastní kontrakt brány (viz úvod tohoto oddílu): co existuje jen na
+     jednom zařízení, se neporovnává. Skrytý prvek nesmí dostat klíč,
+     jinak se spáruje s cizím viditelným prvkem a hlásí neexistující
+     rozdíl. Zdokumentováno v 59-stul-diagnosis.md: na mobilu je jediný
+     prvek s textem Actions uvnitř aside.deska-bok > .pr-quicklinks
+     s obdélníkem 0,0,0,0, protože .console-aside je display:none
+     (console.css:280, 535); na stole je prvním Actions dockové tlačítko
+     button.q-btn.console-actions. Predikát je opsaný z videt v ZMER
+     (:465-474), protože ZMER běží v jiném evaluate a funkci přes vstup
+     poslat nejde. */
+  const videt = el => {
+    let n = el;
+    while (n && n.nodeType === 1) {
+      const s = getComputedStyle(n);
+      if (s.display === 'none' || s.visibility === 'hidden' ||
+          parseFloat(s.opacity) === 0) return false;
+      n = n.parentElement;
+    }
+    return true;
+  };
   const out = {};
   vstup.komponenty.forEach(dvojice => {
     const els = [...koren.querySelectorAll(dvojice[0])];
@@ -279,6 +299,7 @@ const ZMER_POVRCH_PARY = (vstup) => {
     const mapa = {};
     const poradi = {};
     els.forEach(el => {
+      if (!videt(el)) return;
       const nos = el.closest('[data-p]');
       const zaklad = (nos ? nos.dataset.p : '') + '|' +
         (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24);
@@ -651,6 +672,15 @@ const ZMER = (vstup) => {
     if (r.left < sr.left - 0.5 || r.right > sr.right + 0.5) bleedVen++;
   });
 
+  /* Výjimky prázdna vpravo se rozpoznávají z přesných selektorů v CSS, ne
+     z názvů obrazovek. Špatný selektor vyhodí querySelector, chytíme ho a
+     výjimka se neaplikuje, takže se prozradí jako mrtvý klíč, ne jako tiše
+     rozvolněná laťka. */
+  const prazdnoVyjimky = (vstup.vyjimky || []).filter(x => {
+    try { return !!document.querySelector(x.selector); }
+    catch (e) { return false; }
+  }).map(x => x.klic);
+
   return {
     pretecDok: de.scrollWidth - de.clientWidth,
     pretecPlochy: Math.max(0, stage.scrollWidth - stage.clientWidth, ...drahy.map(x => x.pretec)),
@@ -662,6 +692,7 @@ const ZMER = (vstup) => {
     nejsirsiBlok: Math.round(nejsirsiBlok),
     nejsirsiBlokKdo,
     prazdnoVpravo: pravyKraj > 0 ? Math.round(obsahR - pravyKraj) : null,
+    prazdnoVyjimky,
     prozaPx: Math.round(prozaPx),
     prozaZnaku,
     prozaKdo,
@@ -675,6 +706,26 @@ const ZMER = (vstup) => {
     prazdne: stage.innerText.trim().length < 12
   };
 };
+
+/* Výjimky laťky PRÁZDNO VPRAVO NA 1920. Každá nese přesný selektor z CSS,
+   číslo záměrně ucapaného obsahu a písemný důvod. Obsahují se z DOM v ZMER,
+   ne podle názvu obrazovky, aby žádná deklarovaná výjimka nemohla být mrtvým
+   klíčem, který tiše drží širokou laťku. Pořadí: dřív nabídka (viz smyčka),
+   pak tyto dvě. Laťka pro všechny ostatní obrazovky zůstává 40 bodů. */
+const VYJIMKY_PRAZDNO = [
+  {
+    klic: 'celoobrazovkovy-okamzik',
+    selector: '.view.on[data-view="uvod"], .view.on[data-view="prihlaseni"]',
+    sirka: 680,
+    duvod: 'První spuštění a Přihlášení jsou celoobrazovkové okamžiky bez boční lišty; obsah stojí na střed ve sloupci 680 (apple-pages.css:354-364), takže zbylý smalt je záměr, ne prázdno (viz úvod brány :95-98).'
+  },
+  {
+    klic: 'centrovany-konzolovy-obal',
+    selector: '.view.on .screen .stage > :is(.console-layout,.crm-shell,.pr-obal,.cash-stage,.celo-tok,.nastaveni,.kasa-obal,.seo-layout,.gh-layout,.sestava)',
+    sirka: 1440,
+    duvod: 'Konzolové obaly mají max-width 1440 a margin-inline auto (apple-pages.css:3-8, --ui-content v apple-liquid.css:21); 51 bodů je polovina záměrného centrování (1542-1440)/2, ne holý smalt.'
+  }
+];
 
 (async () => {
   const zacatek = Date.now();
@@ -775,6 +826,7 @@ const ZMER = (vstup) => {
   const povrchStul = {};
   const povrchTelefon = {};
   let spatne = 0;
+  const pouziteVyjimky = new Set();
 
   for (const sirka of sirky) {
     await p.setViewportSize({ width: sirka, height: VYSKA });
@@ -799,7 +851,7 @@ const ZMER = (vstup) => {
            stavitele pohybu, druhá vlna, kolo 1.) */
         await p.evaluate(() => window.Etalon.app.dojedVse());
         await p.waitForTimeout(60);
-        const m = await p.evaluate(ZMER, { veta: VETA });
+        const m = await p.evaluate(ZMER, { veta: VETA, vyjimky: VYJIMKY_PRAZDNO });
         /* Kázeň elevace se měří druhým voláním, ne uvnitř ZMER: měření
            bydlí v preview/elevace.js a do stránky se dostane jedině
            jako CELÁ funkce prvním argumentem p.evaluate. Opsat ji sem
@@ -842,13 +894,33 @@ const ZMER = (vstup) => {
            prázdno i tam, kde BOKY vedle ČELA zbylé sloupce vyplňují.
            Laťka 40 bodů je z téhož plánu. */
         const prazdnoVpravo = sirka === 1920 ? m.prazdnoVpravo : null;
-        // The command directory is intentionally centered and capped at 960px
-        // after the user rejected full-width tiles. Its exact half-margin is
-        // allowed; a narrower or displaced Menu still fails. Data views keep
-        // the original 40px ceiling. menu-coherence also caps its actual width.
-        const prazdnoLimit = v === 'nabidka' ? Math.max(40, (m.obsah - 960) / 2) : 40;
+        /* Adresář příkazů je záměrně centrován a ucapán na 960 bodů poté,
+           co owner odmítl dlaždice přes celou šířku; jeho přesný poloviční
+           okraj se toleruje, užší či posunutá Nabídka pořád spadne. Dvě
+           nové výjimky níže mají přesné selektory a písemný důvod výš v
+           VYJIMKY_PRAZDNO a aplikují se jen tam, kde selektor sedí. Všechny
+           ostatní obrazovky drží původní laťku 40 bodů. */
+        let prazdnoLimit = 40;
+        let prazdnoVyjimka = null;
+        if (prazdnoVpravo !== null) {
+          if (v === 'nabidka') {
+            prazdnoLimit = Math.max(40, (m.obsah - 960) / 2);
+          } else {
+            const prazdnoNalez = VYJIMKY_PRAZDNO.find(
+              x => (m.prazdnoVyjimky || []).includes(x.klic));
+            if (prazdnoNalez) {
+              prazdnoLimit = Math.max(40, (m.obsah - prazdnoNalez.sirka) / 2);
+              prazdnoVyjimka = prazdnoNalez;
+              pouziteVyjimky.add(prazdnoNalez.klic);
+            }
+          }
+        }
         const prazdnoZle = prazdnoVpravo !== null && prazdnoVpravo > prazdnoLimit;
         if (prazdnoZle) spatne++;
+        if (prazdnoVyjimka) console.log(
+          '  POUŽITÁ VÝJIMKA ' + prazdnoVyjimka.klic + ' na ' + nazev +
+          ': ' + prazdnoVyjimka.duvod + ' (prázdno ' + prazdnoVpravo +
+          ', limit ' + prazdnoLimit + ')');
         vse.push({ sirka, skin: jmenoSkinu, v, nazev, ...m, prazdnoVpravo });
         console.log(
           nazev.padEnd(sloupec) +
@@ -1086,13 +1158,24 @@ const ZMER = (vstup) => {
   console.log('preview/projdi.js. V repozitáři z nich neleží ani řádek a zmizela s oknem.');
   console.log('Prahy tenhle krok tvrdí tři: vodorovné přetečení a shodu povrchu telefonu');
   console.log('se stolem, obě s laťkou nula, a od vlny 3 upgradu prázdno vpravo od obsahu');
-  console.log('na 1920, laťka 40 bodů (docs/20-upgrade.md, D1 Brány). Ostatní čísla výš');
-  console.log('jsou výchozí míra dnešního stavu, ne posudek.');
+  console.log('na 1920, laťka 40 bodů (docs/20-upgrade.md, D1 Brány). Výjimky s přesným');
+  console.log('selektorem a důvodem výš (Nabídka, celoobrazovkové okamžiky, centrový');
+  console.log('konzolový obal) jsou vypsané u každého použití. Ostatní čísla výš jsou');
+  console.log('výchozí míra dnešního stavu, ne posudek.');
+  const mrtveVyjimky = VYJIMKY_PRAZDNO
+    .filter(x => !pouziteVyjimky.has(x.klic))
+    .map(x => x.klic + ' (' + x.duvod + ')');
+  if (mrtveVyjimky.length) console.log(
+    '\n<<< MRTVÉ KLÍČE VÝJIMKY PRÁZDNO VPRAVO: ' + mrtveVyjimky.join(' | ') +
+    '. Deklarovaná výjimka se neaplikovala ani na jednu obrazovku, její laťka' +
+    ' by držela bez měření, a proto brána padá.');
+  console.log('použité výjimky: ' + (pouziteVyjimky.size
+    ? [...pouziteVyjimky].join(', ') : 'žádné'));
   console.log('chyby v konzoli: ' + (chyby.length ? chyby.join(' | ') : 'žádné'));
   console.log('obrazovek: ' + pohledy.length + ', šířek: ' + sirky.length +
     ', skinů: ' + SKINY.length + ', měření: ' + vse.length +
     ', problémových: ' + spatne +
     ', rozdílů povrchu telefon proti stolu: ' + (povrchRozdilu + povrchChybi.length) +
     ', trvalo: ' + Math.round((Date.now() - zacatek) / 1000) + ' s');
-  process.exit(spatne || chyby.length || povrchRozdilu || povrchChybi.length ? 1 : 0);
+  process.exit(spatne || chyby.length || povrchRozdilu || povrchChybi.length || mrtveVyjimky.length ? 1 : 0);
 })();
