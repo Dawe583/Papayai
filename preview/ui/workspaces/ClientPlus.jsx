@@ -4,13 +4,10 @@ import {
   Button,
   Card,
   Chip,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   TextField,
   Typography,
 } from "@mui/material";
+import { UiDialog } from "../components/Overlays.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./missing-routes.css";
 
@@ -23,6 +20,15 @@ function data() {
   const D = window.Etalon?.data;
   if (!D) throw new Error("Papayai client data is unavailable");
   return D;
+}
+
+/* Historie drive vypisovala surove razitko ISO, takze radek nesl
+   "2026-08-29T09:12:03.114Z" misto "August 29". datum() uz sam orezava
+   casovou cast pres denNeboNic, proto se posila puvodni hodnota, ne Date
+   z zDne() (audit 185-clients.md:46). Fallback "No date" zustava puvodni. */
+function dateLabel(value) {
+  if (!value) return "No date";
+  return data().datum(value) || "No date";
 }
 
 function readClients() {
@@ -104,10 +110,14 @@ export function ClientPlusWorkspace() {
             input.MuiSelect-nativeInput, 4 nalezly za 4 kombinace sirka x
             skin. Nativni select ho nevykresli, jmeno dava viditelny label
             pres for/id a stejny aria-label v SelectProps.inputProps.
-            vybrat() i data-pole zustavaji netknute. */}
+            vybrat() i data-pole zustavaji netknute. Prazdna option dava
+            nevybranemu selectu viditelnou napovedu misto bileho policka
+            (audit 185-clients.md:45); je soucasti nativniho selectu, takze
+            geometrie zavreneho ovladace zustava bez zmeny. */}
         <TextField select label="Client" fullWidth value={selectedId || ""} data-pole="klient"
           SelectProps={{ native: true, inputProps: { "aria-label": "Client" } }}
           onChange={(e) => vybrat(e.target.value)}>
+          <option value="">Choose a client</option>
           {klienti.map((k) => <option key={k.id} value={k.id}>{k.jmeno}</option>)}
         </TextField>
         {klient && (
@@ -149,7 +159,7 @@ export function ClientPlusWorkspace() {
             )}
             <div className="s5-actions">
               <Button className="s5-hit" variant="outlined" data-akce="pridejKontakt"
-                onClick={() => { setChyba(""); setDialog(true); }} sx={{ minHeight: 44 }}>Add contact</Button>
+                onClick={() => { setChyba(""); setDialog(true); }}>Add contact</Button>
             </div>
           </Card>
 
@@ -160,7 +170,7 @@ export function ClientPlusWorkspace() {
                 {profil.history.map((zaznam, i) => (
                   <li className="s5-row" key={`${zaznam.druh}-${zaznam.id}-${zaznam.kdy}-${i}`} data-p="radek-historie">
                     <span className="s5-row-main">
-                      <time dateTime={zaznam.kdy}>{zaznam.kdy || "No date"}</time>
+                      <time dateTime={zaznam.kdy}>{dateLabel(zaznam.kdy)}</time>
                       <span className="s5-row-sub">{zaznam.co || ""}</span>
                     </span>
                     <Chip size="small" label={zaznam.druh} />
@@ -177,26 +187,42 @@ export function ClientPlusWorkspace() {
         </>
       )}
 
-      <Dialog open={dialog} onClose={() => setDialog(false)} fullWidth maxWidth="sm" data-p="formular-kontaktu">
-        <DialogTitle>Add a contact person</DialogTitle>
-        <DialogContent>
-          <div className="s5-form">
-            <TextField autoFocus required label="Name" fullWidth value={draft.jmeno}
-              inputProps={{ "data-pole": "jmeno" }} onChange={(e) => setDraft({ ...draft, jmeno: e.target.value })} />
-            <TextField label="Role" fullWidth value={draft.role}
-              inputProps={{ "data-pole": "role" }} onChange={(e) => setDraft({ ...draft, role: e.target.value })} />
-            <TextField label="Email" type="email" fullWidth value={draft.mail}
-              inputProps={{ "data-pole": "mail" }} onChange={(e) => setDraft({ ...draft, mail: e.target.value })} />
-            <TextField label="Phone" fullWidth value={draft.tel}
-              inputProps={{ "data-pole": "tel" }} onChange={(e) => setDraft({ ...draft, tel: e.target.value })} />
-            {chyba && <p role="alert" data-p="chyba-kontaktu" className="s5-empty-copy">{chyba}</p>}
-          </div>
-        </DialogContent>
-        <DialogActions>
-          <Button className="s5-hit" onClick={() => setDialog(false)} sx={{ minHeight: 44 }}>Cancel</Button>
-          <Button className="s5-hit" variant="contained" data-akce="ulozKontakt" onClick={ulozKontakt} sx={{ minHeight: 44 }}>Save contact</Button>
-        </DialogActions>
-      </Dialog>
+      {/* HIG 2.7: dialog musi mit zrejmou cestu ven. Puvodni holed MUI Dialog
+          mel jen Cancel a Save bez zaviraciho X a bez aria-modal. Sdilena
+          UiDialog pridava ikonovy Close s anglickym aria-label, aria-modal,
+          aria-labelledby, focus trap a navrat fokusu. Vsechny texty, pole i
+          data-akce zustavaji puvodni (audit 195-a11y-lens.md:135). */}
+      <UiDialog
+        open={dialog}
+        onClose={() => setDialog(false)}
+        title="Add a contact person"
+        description="Only a name is required. The rest is optional."
+        fullWidth
+        maxWidth="sm"
+        data-p="formular-kontaktu"
+        actions={
+          <>
+            <Button className="s5-hit" onClick={() => setDialog(false)}>Cancel</Button>
+            <Button className="s5-hit" variant="contained" data-akce="ulozKontakt" onClick={ulozKontakt}>Save contact</Button>
+          </>
+        }
+      >
+        <div className="s5-form">
+          <TextField autoFocus required label="Name" fullWidth value={draft.jmeno}
+            inputProps={{ "data-pole": "jmeno", "aria-describedby": chyba ? "kontakt-chyba" : undefined }}
+            onChange={(e) => setDraft({ ...draft, jmeno: e.target.value })} />
+          <TextField label="Role" fullWidth value={draft.role}
+            inputProps={{ "data-pole": "role" }} onChange={(e) => setDraft({ ...draft, role: e.target.value })} />
+          <TextField label="Email" type="email" fullWidth value={draft.mail}
+            inputProps={{ "data-pole": "mail" }} onChange={(e) => setDraft({ ...draft, mail: e.target.value })} />
+          <TextField label="Phone" fullWidth value={draft.tel}
+            inputProps={{ "data-pole": "tel" }} onChange={(e) => setDraft({ ...draft, tel: e.target.value })} />
+          {/* Barva chyby z --apa-danger misto legacy --neu-* odvozene z tridy
+              s5-empty-copy, aby zustal kontrast v obou kuzich. */}
+          {chyba && <p id="kontakt-chyba" role="alert" data-p="chyba-kontaktu" className="s5-empty-copy"
+            style={{ color: "var(--apa-danger)" }}>{chyba}</p>}
+        </div>
+      </UiDialog>
     </Box>
   );
 }
