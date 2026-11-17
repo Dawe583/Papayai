@@ -45,6 +45,32 @@ function runwayLabel(forecast) {
   return `${forecast.runwayDnu} days`;
 }
 
+// Brana vzhled cte [data-p="tydnu"] a pocita .col: odometr drzi cil v
+// dataset.odo, stejne jako Pohyb.odometr (pohyb.js:216). Stavime tento DOM
+// z D.vyhled() bez animace, aby React pri prekresleni nerozbil kola. Kdyz
+// prusecik neexistuje, ukazeme slovo, ne vymysleny pocet tydnu.
+const ODO_REEL = [9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+
+function HorizonOdometer({ weeks }) {
+  if (weeks === null || weeks === undefined || !Number.isFinite(Number(weeks))) {
+    return <span className="money-horizon-limit" data-p="tydnu">Over a year</span>;
+  }
+  const text = String(weeks);
+  return (
+    <span className="odo money-horizon" data-p="tydnu" data-odo={text} aria-label={`${text} weeks`}>
+      {text.split("").map((char, index) => /\d/.test(char) ? (
+        <span className="d" key={index} data-p={Number(char) + 1}>
+          <span className="col" style={{ transform: `translateY(-${Number(char) + 1}em)` }}>
+            {ODO_REEL.map((digit, slot) => <i key={slot}>{digit}</i>)}
+          </span>
+        </span>
+      ) : (
+        <span className="d sep" key={index}>{char}</span>
+      ))}
+    </span>
+  );
+}
+
 // Dve series v jednom sloupci: prijem a odtok. Vlastni SVG, zadny
 // Highcharts kod (17b-motion-charts.md:166-181). Bez animace.
 function PairedBars({ months, scale }) {
@@ -162,6 +188,12 @@ export function RunwayWorkspace() {
           <Typography component="strong" className="money-value" variant="h5">
             {runwayLabel(forecast)}
           </Typography>
+          <div className="money-horizon-row">
+            <HorizonOdometer weeks={forecast.runwayTydnu} />
+            {forecast.runwayTydnu !== null && forecast.runwayTydnu !== undefined && (
+              <Typography component="span" variant="caption" color="text.secondary">weeks to zero</Typography>
+            )}
+          </div>
           {crossing && (
             <Typography component="span" variant="caption" color="text.secondary">
               Estimated crossing date: {crossing}
