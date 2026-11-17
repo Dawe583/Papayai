@@ -35,6 +35,14 @@ function castka(hodnota) {
   return `${data().cislo(Number(hodnota) || 0)} Kc`;
 }
 
+/* cislo() zamerne vraci "0" (data.js:2414-2420), takze castka(0) da "0 Kc".
+   Prazdne sekce data-p=prazdno-roku a prazdno-predpovedi ale mluvi slovy
+   a hlavicka souboru to slibuje. Bez guardu by vrchni metriky tvrdily cislo
+   a spodni sekce slovo na teze obrazovce. */
+function castkaNeboSlovo(hodnota, prazdneSlovo) {
+  return Number(hodnota) > 0 ? castka(hodnota) : prazdneSlovo;
+}
+
 function sirka(hodnota, maximum) {
   return maximum > 0 ? `${Math.max(2, Math.round((Number(hodnota) || 0) / maximum * 100))}%` : "0%";
 }
@@ -58,15 +66,15 @@ export function YearCashWorkspace() {
       <div className="s5-metrics" data-p="prehled">
         <Card className="s5-card s5-metric">
           <span className="s5-metric-label" data-p="soucetPopis">Last twelve months</span>
-          <strong className="s5-metric-value" data-p="soucet">{castka(model.prijem)}</strong>
+          <strong className="s5-metric-value" data-p="soucet">{model.mesice.length ? castka(model.prijem) : "No paid invoices"}</strong>
         </Card>
         <Card className="s5-card s5-metric">
           <span className="s5-metric-label">Monthly burn</span>
-          <strong className="s5-metric-value" data-p="odtok">{castka(model.odtok?.celkem || 0)}</strong>
+          <strong className="s5-metric-value" data-p="odtok">{castkaNeboSlovo(model.odtok?.celkem, "Not recorded")}</strong>
         </Card>
         <Card className="s5-card s5-metric">
           <span className="s5-metric-label">Retainer</span>
-          <strong className="s5-metric-value" data-p="pausal">{castka(model.pausal)}</strong>
+          <strong className="s5-metric-value" data-p="pausal">{castkaNeboSlovo(model.pausal, "Not recorded")}</strong>
         </Card>
       </div>
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, MenuItem, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { Button, TextField } from "../components/Controls.jsx";
 import { UiSheet, UiAlert } from "../components/Overlays.jsx";
 import { MetricRow, MetricCard, Table, ChartFrame } from "../components/Data.jsx";
@@ -19,6 +19,15 @@ function data() {
 
 function money(value) {
   return `${data().cislo(Number(value) || 0)} Kč`;
+}
+
+/* cislo() zamerne vraci "0" (data.js:2414-2420), takze money(0) ukaze
+   "0 Kc". Actual cash uz pri chybejicim zustatku rika "Not recorded".
+   Dalsi tri metriky musi rici slovo take, jinak jedna karta rika cislo a
+   hint zaroven slovo. Unit se u slova nesmi renderovat, aby nevzniklo
+   "Not recorded Kc". */
+function moneyNeboSlovo(hodnota) {
+  return Number(hodnota) > 0 ? money(hodnota) : "Not recorded";
 }
 
 function date(value) {
@@ -294,16 +303,19 @@ export function CashWorkspace() {
             hint={model.balanceEntered ? "Opening balance from Settings" : "Set it in Settings to unlock the forecast"} />
         </Box>
         <Box data-p="zaplaceno">
-          <MetricCard label="Received this month" value={money(model.receivedThisMonth)} unit="Kč"
+          <MetricCard label="Received this month" value={moneyNeboSlovo(model.receivedThisMonth)}
+            unit={model.receivedThisMonth > 0 ? "Kč" : undefined}
             hint="Paid invoices dated this month" />
         </Box>
         <Box data-p="ceka">
-          <MetricCard label="Open invoices" value={money(model.outstanding)} unit="Kč"
+          <MetricCard label="Open invoices" value={moneyNeboSlovo(model.outstanding)}
+            unit={model.outstanding > 0 ? "Kč" : undefined}
             hint="Issued, not paid; includes past due" />
         </Box>
         <Box data-p="poSplatnosti">
-          <MetricCard label="Past due" value={money(model.overdue)} unit="Kč"
-            hint={model.overdue > 0 ? "Needs follow up" : "Nothing overdue"} />
+          <MetricCard label="Past due" value={moneyNeboSlovo(model.overdue)}
+            unit={model.overdue > 0 ? "Kč" : undefined}
+            hint={model.overdue > 0 ? "Needs follow up" : "Issued invoices past their due date"} />
         </Box>
       </MetricRow>
 
@@ -390,8 +402,9 @@ export function CashWorkspace() {
         }>
         <div className="money-form">
           <TextField select label="Client" value={invoice.clientId}
+            SelectProps={{ native: true, inputProps: { "aria-label": "Client" } }}
             onChange={(event) => setInvoice({ ...invoice, clientId: event.target.value })}>
-            {model.clients.map((client) => <MenuItem key={client.id} value={client.id}>{client.name}</MenuItem>)}
+            {model.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}
           </TextField>
           <div className="money-form-grid">
             <TextField label="Amount, Kč" inputMode="decimal" value={invoice.amount}
@@ -443,8 +456,9 @@ export function CashWorkspace() {
           <TextField label="What" value={expense.description}
             onChange={(event) => setExpense({ ...expense, description: event.target.value })} />
           <TextField select label="Category" value={expense.category}
+            SelectProps={{ native: true, inputProps: { "aria-label": "Category" } }}
             onChange={(event) => setExpense({ ...expense, category: event.target.value })}>
-            {categories.map((category) => <MenuItem key={category} value={category}>{category}</MenuItem>)}
+            {categories.map((category) => <option key={category} value={category}>{category}</option>)}
           </TextField>
           <label className="money-row">
             <span>Repeats monthly</span>

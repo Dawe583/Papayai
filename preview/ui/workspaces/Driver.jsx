@@ -27,11 +27,15 @@ function readModel() {
 
 function hodnota(model, klic, zdroj) {
   const v = model.kpi[zdroj];
+  // Runway uz rika "unknown", ostatni KPI v prazdne appce tvrdily "0 Kc"
+  // ci "0". cislo() je zamerne "0" (data.js:2414-2420), ale nula zde
+  // znamena "zadny zaznam", ne zaznamanou nulu. Slovo drzi stejny vzor
+  // jako Runway a Cash; report v 99-provoz.js zustava cizi zmenou.
   if (klic === "runway") return v == null ? "unknown" : `${v} days`;
   if (klic === "cash" || klic === "overdue" || klic === "pipeline") {
-    return `${window.Etalon.data.cislo(Number(v || 0))} Kč`;
+    return Number(v) > 0 ? `${window.Etalon.data.cislo(Number(v))} Kč` : "Not recorded";
   }
-  return String(v || 0);
+  return Number(v) > 0 ? String(v) : "None";
 }
 
 export default function DriverWorkspace({ embedded = false }) {
