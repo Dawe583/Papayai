@@ -370,7 +370,7 @@ function ClientProfile({ client, profile, onRefresh }) {
               MUI Select bez native renderuje MenuItem az v plachte, ma jich 0,
               takze promiseField=false. Native select dava 4 option a nemeni
               state promiseDue ani zapis lhuty pres writePromise. */}
-          <TextField select native label="By when" value={promiseDue} onChange={(e) => setPromiseDue(e.target.value)} inputProps={{ "data-people-promise-due": true }}>
+          <TextField select SelectProps={{ native: true }} label="By when" value={promiseDue} onChange={(e) => setPromiseDue(e.target.value)} inputProps={{ "data-people-promise-due": true }}>
             {PROMISE_DUE.map(([label]) => <option key={label} value={label}>{label}</option>)}
           </TextField>
           {promiseError && <p className="work-notice work-notice-error" role="alert">{promiseError}</p>}
