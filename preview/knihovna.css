@@ -311,7 +311,11 @@ body:is(.skin-den,.skin-noc) {
     .q-vizitka-spoust, .q-prepazka-tah, .q-toggle, .q-sbaleni-hlava,
     .q-bocnice-polozka,
     /* Rodiny z vlny D4 (docs/24-vlna5-design.md). */
-    .q-toggle-skupina-polozka):is(:focus-visible, .je-zaostreno) {
+    .q-toggle-skupina-polozka,
+    /* Společný kontrakt: zavírací tlačítko dialogu a plachty dostává
+       týž prstenec jako každý jiný ovladač, aby oko nepoznávalo druhý
+       rámec (16-komponent-kits.md:82 az 84). */
+    .q-zavre):is(:focus-visible, .je-zaostreno) {
   outline: var(--w-m) solid var(--prstenec) !important;
   outline-offset: 2px !important;
   z-index: 10;
@@ -2097,9 +2101,21 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
    slepil, stejně jako u .pod (docs/20-upgrade.md, D1 Brány, mačkání
    v check.js). */
 .q-pole-napoveda { margin: 3px 14px 0; font-size: var(--t6); line-height: 1.45; color: var(--ink-3); }
-.q-pole.chyba .q-pole-vstup { border-color: var(--pozor); }
-.q-pole.chyba .q-pole-popisek { color: var(--pozor-tich-tuz); }
-.q-pole.chyba .q-pole-napoveda { color: var(--pozor-tich-tuz); }
+/* JEDEN NEPLATNÝ STAV, DVĚ CESTY ZÁPISU. Třída .chyba je stará cesta
+   vzorníku, aria-invalid je cesta, kterou čte asistivní technika a kterou
+   sázejí moduly (preview/moduly/20-penize.js:3120). Atribut může stát
+   na obalu .q-pole i přímo na vstupu, proto jsou obě cesty v témže
+   pravidle: neplatný stav se nesmí rozejít podle toho, kdo ho zapsal
+   (16-komponent-kits.md:92, 02-apple-hig-requirements.md:337). */
+.q-pole.chyba .q-pole-vstup,
+.q-pole[aria-invalid="true"] .q-pole-vstup,
+.q-pole:has(.q-pole-vstup[aria-invalid="true"]) .q-pole-vstup { border-color: var(--pozor); }
+.q-pole.chyba .q-pole-popisek,
+.q-pole[aria-invalid="true"] .q-pole-popisek,
+.q-pole:has(.q-pole-vstup[aria-invalid="true"]) .q-pole-popisek { color: var(--pozor-tich-tuz); }
+.q-pole.chyba .q-pole-napoveda,
+.q-pole[aria-invalid="true"] .q-pole-napoveda,
+.q-pole:has(.q-pole-vstup[aria-invalid="true"]) .q-pole-napoveda { color: var(--pozor-tich-tuz); }
 
 /* Výplňová varianta. Plocha 2 s linkou dole; po zaostření linka
    zesílí na dva body, což je FilledInput.js:99 (scaleX z nuly na jedna,
@@ -6570,3 +6586,120 @@ body:is(.skin-den,.skin-noc) :is(.q-onoff .palec, .q-kolebka .pul, .q-volic-dil,
   text-shadow: none !important;
 }
 body:is(.skin-den,.skin-noc) .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }
+
+/* ============================================================
+   JEDNOTNÝ STAVOVÝ KONTRAKT OVLÁDACŮ. Doplněk, ne přepis rodin.
+
+   PROČ. Stavové háčky byly rozetřené po dvaceti rodinách a neexistovalo
+   jedno místo, které by řeklo, kolik jich je a co která značka znamená.
+   Když přišel podnět z component kits, nebylo kam ho připsat, a stejná
+   věc se začala řešit zvlášť u tlačítka a zvlášť u pole. Tohle je to
+   jedno místo. Níž se nemění kresba žádné existující součástky, přidává
+   se jen zavírací tlačítko, načítací háček a tři media větve.
+
+   DEVĚT STAVŮ A JEJICH NOSIČ. Kdo zavádí novou součástku, musí projet
+   tenhle seznam a říct, kde má kterou položku; pravidlo se nepíše podruhé.
+     1. klid      základní pravidlo rodiny
+     2. najetí    :hover a statické .je-najeti (vzorník, r. 179 az 193)
+     3. stisk     :active a .je-stisk; HIG žádá press state výslovně
+                  (02-apple-hig-requirements.md:262)
+     4. zaostření společná :focus-visible věta výš (r. 302 az 320)
+     5. vybráno   [aria-checked], [aria-pressed], [aria-selected]
+     6. vypnuto   :disabled, [aria-disabled="true"], .q-vyp (r. 325 az 333)
+     7. neplatné  .chyba a aria-invalid na poli (opraveno výš, r. 2100)
+     8. načítání  [aria-busy="true"] a .q-tocitko (níž)
+     9. prázdno   .q-prazdno s .nadpis, .telo a jednou akcí (r. 4659)
+
+   FORMULÁŘ. Popisek je vždy prvek .q-pole-popisek, ne atribut
+   placeholder: ten se v knihovně používá jen jako detektor prázdné
+   hodnoty přes :placeholder-shown (r. 2082), ne jako náhrada labelu.
+   Nápověda i chyba patří pod pole (.q-pole-napoveda), tedy za vstup,
+   a ne do záhlaví. Todo je shodné s Field, FieldLabel a
+   FieldDescription z 16-komponent-kits.md:89 az 93 a s
+   .agents/skills/apple-hig/SKILL.md form label rule v
+   apple-components.css:560 (cizí soubor, zaznamenáno ve scratchpadu).
+
+   JEDNA VÝRAZNÁ AKCE. HIG říká "Keep the number of prominent buttons to
+   one or two per view" a "Don't assign the primary role to a button that
+   performs a destructive action" (02-apple-hig-requirements.md:264,
+   :271). Knihovna toto nehlídá počítadlem, ale znaky: výrazná akce nese
+   .plny nebo .akcent, destruktivní nese .pozor nebo [data-destructive]
+   (apple-components.css:535, cizí soubor). Cílový cíl dotyku je var(--dotyk),
+   tedy 44 CSS bodů, a pro tlačítko platí od r. 366; zavírací tlačítko níž
+   ho dostává také, aby nebylo výjimkou.
+
+   DIALOG A PLACHTA. Otevřeno je .je-otevreno plus hidden, past na
+   zaostření, návrat na spoušť a Escape jsou v preview/soucastky.js
+   (past(), vrstva()). Viditelný východ je [data-zavre], nově i .q-zavre
+   níž; pozadí lze udělat inertní značkou data-inert-pozadi="ano".
+   Žádné gesto není jediným východem: Escape a tlačítko jdou vždy
+   (02-apple-hig-requirements.md:229 az 234, :346).
+
+   ZDROJE: 16-komponent-kits.md:82 az 84, :89 az 93, :97 az 103;
+   02-apple-hig-requirements.md:262 az 271, :229 az 234, :337 az 345;
+   .agents/skills/apple-hig/SKILL.md:298 az 302.
+   ============================================================ */
+
+/* VIDITELNÉ ZAVŘENÍ. 44 krát 44 bodů (--dotyk, 03-design.md Přístupnost
+   bod 9) a plocha 2, aby křížek držel na titulku i na plachtě. Kresba
+   je tlačítko, ne odkaz: klávesnice ho najde a screen reader přečte
+   aria-label="Close", které vkládá preview/soucastky.js. */
+.q-zavre {
+  position: absolute;
+  top: var(--u);
+  right: var(--u);
+  display: inline-grid;
+  place-items: center;
+  width: var(--dotyk);
+  height: var(--dotyk);
+  min-width: var(--dotyk);
+  min-height: var(--dotyk);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-plny);
+  background: var(--plocha-2);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t3);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--t-ovladac) var(--ease-inout),
+              color var(--t-ovladac) var(--ease-inout);
+}
+.q-zavre:hover, .q-zavre.je-najeti { background: var(--dotek); color: var(--ink); }
+.q-zavre:active, .q-zavre.je-stisk { background: var(--vybrano); color: var(--ink); }
+.q-zavre:disabled, .q-zavre[aria-disabled="true"] { opacity: var(--vyp-kryti); pointer-events: none; }
+
+/* NAČÍTÁNÍ. Ukazatel uvnitř tlačítka, ne místo něj: HIG žádá activity
+   indicator v tlačítku, když akce není okamžitá
+   (02-apple-hig-requirements.md:270). Vlastní krytí a cursor: not-allowed
+   pro aria-busy už dává apple-components.css:507 (cizí soubor), tady se
+   jen zpřístupní točítko, které skript vloží jako dítě. */
+.q-btn[aria-busy="true"] { cursor: progress; }
+.q-btn[aria-busy="true"] > .q-tocitko { display: block; width: 18px; height: 18px; }
+
+/* TŘI MEDIA VĚTVE, úzce vymezené. Vlna 11 v etalonu zúžila snížení
+   pohybu jen na nekonečné smyčky, které nic neříkají
+   (etalon.css:1882 az 1906), a přechody běží dál v plné době. Proto
+   reduce zastaví jen otáčení načítacího točítka, ne stavový přechod. */
+@media (prefers-reduced-motion: reduce) {
+  .q-btn[aria-busy="true"] > .q-tocitko::after,
+  .q-btn[aria-busy="true"] .q-kruh.neurcity { animation: none; }
+}
+/* Méně průhlednosti znamená hutnější stavovou vrstvu, ne zmizelou
+   vrstvu: výchozí krytí MUI 0,08 a 0,16 (r. 417) roste na 0,16 a 0,24,
+   takže hover i stisk zůstávají čitelné jako znak, ne jen jako lesk. */
+@media (prefers-reduced-transparency: reduce) {
+  body:is(.skin-den,.skin-noc) .q-btn.plny:hover::before,
+  body:is(.skin-den,.skin-noc) .q-btn.plny.je-najeti::before { opacity: 0.16; }
+  body:is(.skin-den,.skin-noc) .q-btn.plny:active::before,
+  body:is(.skin-den,.skin-noc) .q-btn.plny.je-stisk::before { opacity: 0.24; }
+}
+/* Větší kontrast přidává k zavíracímu tlačítku a k chybějícímu poli
+   obrys, ne novou barvu: barva sama nesmí nést význam
+   (02-apple-hig-requirements.md:341). */
+@media (prefers-contrast: more) {
+  body:is(.skin-den,.skin-noc) .q-zavre { border: var(--w-m) solid var(--ink); }
+  body:is(.skin-den,.skin-noc) .q-pole.chyba .q-pole-vstup,
+  body:is(.skin-den,.skin-noc) .q-pole[aria-invalid="true"] .q-pole-vstup { border-width: var(--w-m); }
+}
