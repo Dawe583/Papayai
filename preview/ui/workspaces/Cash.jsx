@@ -257,8 +257,18 @@ export function CashWorkspace() {
     },
   ];
 
+  // shoda 402 proti 1440: tri tabulky v Data.jsx maji v DOM tabulku i
+  // kompaktni seznam, ale media query pod 768 px tabulku skryje a seznam
+  // ukaze, na stole je to naopak. Odtud 6/20 stitku, 0/19 radku tabulky a
+  // 37/20 radku seznamu (zmereno 17. 11. 2026). Stejne CSS display na obou
+  // sirinkach drzi tentazy DOM i viditelnost; faktury, naklady, castky,
+  // popisky a zarovnani cisel zustavaji netknute.
   return (
     <Box component="main" className="money-workspace money-cash"
+      sx={{
+        '& .pap-data-table__scroll': { display: 'block' },
+        '& .pap-data-table__list': { display: 'none' },
+      }}
       data-view="kasa" data-p="kasa" data-ui="cash-workspace">
       <header className="money-header">
         <div className="money-header-copy">

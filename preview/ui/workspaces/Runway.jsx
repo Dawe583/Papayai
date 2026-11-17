@@ -167,8 +167,18 @@ export function RunwayWorkspace() {
     },
   ];
 
+  // shoda 402 proti 1440: Table v Data.jsx drzi v DOM tabulku i kompaktni
+  // seznam, ale media query pod 768 px tabulku skryje a seznam ukaze, na stole
+  // je to naopak. Z toho plyne rozdil 8/14 stitku, 0/8 radku tabulky a
+  // 38/27 radku seznamu (zmereno 17. 11. 2026). Stejne CSS display na obou
+  // sirinkach drzi tentazy DOM i viditelnost; data, popisky, castky a
+  // zarovnani cisel zustavaji netknute.
   return (
     <Box component="main" className="money-workspace money-runway"
+      sx={{
+        '& .pap-data-table__scroll': { display: 'block' },
+        '& .pap-data-table__list': { display: 'none' },
+      }}
       data-view="vyhled" data-p="vyhled" data-ui="runway-workspace"
       data-runway-opening-balance={model.openingBalance}>
       <header className="money-header">
