@@ -42,7 +42,6 @@ import {
   UkonyWorkspace,
   BoardWorkspace,
   ReportWorkspace as OperationsReportWorkspace,
-  GithubWorkspace,
 } from "./workspaces/Operations.jsx";
 import { GithubWorkspace as RadarGithubWorkspace } from "./workspaces/Github.jsx";
 import { NastaveniWorkspace, PripojeniWorkspace } from "./workspaces/Settings.jsx";
