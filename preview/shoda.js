@@ -143,8 +143,22 @@
      na konci protokolu, a do součtu rozdílů se nepočítá.
 
      Text sám. Brána porovnává součástky, ne obsah. Obrazovka, která má
-     na telefonu jinou větu než na stole (třídy .jen-telefon a .jen-stul
-     v app.css:198 a 416), projde, dokud je vět stejně a mají týž tvar.
+     na telefonu jinou větu než na stole, projde, dokud je vět stejně
+     a mají týž tvar.
+
+     D73 RETARGET NA REACT DOM. Od 17. listopadu 2026 měří brána jediný
+     renderer: AppShell.jsx:155 dává kořeni data-ui="vision-app-shell"
+     a data-route, AppShell.jsx:274 dává obsahu data-ui="app-content".
+     Legacy .view.on a .stage už nejsou měřicím rámem, pouze se z nich
+     čtou identifikátory obrazovek, aby se neopsal seznam 41 tras.
+     Jméno obrazovky se nově bere z TITLES (AppShell.jsx:43-58), ne z
+     legacy data-nazev: D69 klíče "Main menu" a "Search" byly tímhle
+     přechodem znovu změřeny. Viz oddíl o výjimkách níž, kde je i důvod,
+     proč se žádný z šesti klíčů netrefil a proč se proto odstranil.
+     Naměřeno na sestavení z 17. 11. 2026: 13 podpisů rozdílu počtu
+     (26 nálezů po obou skinech), 266 tvarových rozdílů a React chyba
+     číslo 31 na trase nastaveni. Brána je proto ČERVENÁ a každý z
+     těchto nálezů je skutečný, ne výjimka.
 
    CO TAHLE BRÁNA NEMĚŘÍ, ABY SE DVĚ BRÁNY NEPTALY NA TOTÉŽ
 
@@ -289,6 +303,30 @@ const argy = process.argv.slice(2);
 const PRISNE = argy.includes('--prisne');
 const jenPohled = argy.filter(a => a.slice(0, 2) !== '--')[0] || null;
 
+/* Anglický titulek obrazovky. Jde o čtenou kopii TITLES z
+   preview/ui/AppShell.jsx:43-58, ne o nový slovník: brána potřebuje
+   stejné jméno, jaké React ukazuje v data-ui="app-title", protože
+   podpis D69 (nazev|druh|kdo|co) se odvozuje právě od něj. Legacy
+   data-nazev se na React kresbě neobjevuje, takže ho brána dál nečte.
+   Trasy bez záznamu v TITLES (nabidka, klient, klient-plus) dostanou
+   jako jméno svůj identifikátor, což je jediná možná hodnota. */
+const TITLES = {
+  prehled: 'Today', ridic: 'Weekly review',
+  zakazky: 'Jobs', zakazka: 'Job detail', nova: 'New job',
+  pipeline: 'Pipeline', nabidky: 'Proposals', sliby: 'Promises',
+  terminy: 'Deadlines', kalendar: 'Calendar', dokumenty: 'Documents',
+  kasa: 'Cash', vyhled: 'Runway', cashflow: 'Cashflow',
+  klienti: 'Clients',
+  zapis: 'Quick capture', hromadka: 'Inbox', hledani: 'Search', knihovna: 'Library',
+  seo: 'SEO', radar: 'Radar', outreach: 'Outreach',
+  'automation-leads': 'Leads', 'automation-sends': 'Sends',
+  'automation-accounts': 'Accounts', 'automation-replies': 'Replies',
+  automation: 'Automation',
+  ukony: 'Actions', provoz: 'Operations', board: 'Board', report: 'Report', github: 'GitHub',
+  nastaveni: 'Settings', data: 'Data and backup', pripojeni: 'Connection',
+  soukromi: 'Privacy policy', prihlaseni: 'Sign in', uvod: 'First run'
+};
+
 /* Druhy součástek. Pořadí je pořadí přednosti: prvek patří do prvního
    druhu, na který sedne, a víckrát se nepočítá. Proto stojí sloupec
    grafu nahoře (je to nejužší tvrzení) a řádek seznamu dole (nejširší).
@@ -307,6 +345,12 @@ const jenPohled = argy.filter(a => a.slice(0, 2) !== '--')[0] || null;
    a další prvky rozvržení včetně průhledného .deska-bok. Nejsou to
    součástky, jsou to vzduch a dráhy,
    a jejich počet se s šířkou měnit smí. */
+/* D73: ke každému druhu přibyly hooky, které React skutečně vypisuje.
+   Původní skeuomorfní třídy zůstávají, aby brána uměla změřit i staré
+   kresby, ale na Reactu se jich už nikde nenasazuje. Nativní značky
+   (button, li, tr, input, role) MUI zachovává, takže zůstávají také.
+   .MuiChip-root se tu neobjevuje záměrně: v sestaveném React artefaktu
+   se žádný <Chip> nevyskytuje, takže by to byl mrtvý selektor. */
 const DRUHY = [
   ['sloupce grafu', '.bars > .bar, .spark > i, .graf .bar, '
     + 'svg.kresba.histogram .sloupec, [data-chart-bar]'],
@@ -329,14 +373,20 @@ const DRUHY = [
      užší. Počet se v obou případech hlásí dál (měření 1) a výška,
      rádius i barva se porovnávají stejně (měření 2); jen se teď počítají
      pod vlastním jménem, a to je věc, kterou se v protokolu dá hledat. */
-  ['položka záložky', '.q-tabs .q-tab'],
-  ['tlačítka', 'button, [role="button"], .pill, .btn, .lever, .packa, .seg, '
+  ['položka záložky', '.q-tabs .q-tab, [data-ui="app-tab"]'],
+  ['tlačítka', 'button, [role="button"], '
+    + '[data-ui="app-nav-link"], [data-ui="app-tab"], [data-ui="app-search"], '
+    + '[data-ui="app-actions"], [data-ui="app-capture"], '
+    + '.pill, .btn, .lever, .packa, .seg, '
     + '.q-btn, .q-fab, .q-tab, .q-segment, .q-odkaz, .q-klavesa'],
-  ['štítky', '.lbl, .tab, .chip, .stitek, .badge, .sig, .lamp, .q-chip, .q-odznak'],
-  ['karty', '.card, .obj, .instrument, .panel, .hero, .well, .jar, '
-    + '.flap, .q-karta, .q-papir, .q-alert, .q-utrzek'],
-  ['řádek tabulky', '.q-tabulka tr'],
-  ['řádky seznamu', '.list > *, .row, .item, li, tr, [role="listitem"], '
+  ['štítky', '[data-ui="metric-card-label"], [data-ui="chart-frame-series"], '
+    + '[data-ui="data-table-head-cell"], '
+    + '.lbl, .tab, .chip, .stitek, .badge, .sig, .lamp, .q-chip, .q-odznak'],
+  ['karty', '[data-ui="metric-card"], .card, .obj, .instrument, .panel, .hero, '
+    + '.well, .jar, .flap, .q-karta, .q-papir, .q-alert, .q-utrzek'],
+  ['řádek tabulky', '[data-ui="data-table-row"], .q-tabulka tr'],
+  ['řádky seznamu', '[data-ui="data-list-item"], [data-people-client-id], '
+    + '.list > *, .row, .item, li, tr, [role="listitem"], '
     + '[role="row"], .q-seznam > *, .q-polozka, .q-nabidka-polozka']
 ];
 // Datova mrizka ma vlastni semantiku. CSS grid sam urcuje jen rozvrzeni.
@@ -399,7 +449,12 @@ const USAZENI = (Number((ZDROJ_POHYBU.match(/var PRICHOD_HOTOV = (\d+)/) || [])[
 // identities and scoped money). No selector exclusions or tolerance changes.
 const NASTAV_STAV = (view) => {
   if (view !== 'pipeline') return { view, layout: 'default' };
-  const active = document.querySelector('.view.on');
+  /* D73: pipeline se v Reactu kreslí uvnitř app-content, ne v legacy
+     .view.on. Přepínače All a List nesou stejné data-crm-* atributy
+     v workspaces/Pipeline.jsx:117 a :122, jen místo q-btn použijí MUI
+     Button. Stav se proto nastavuje přes tentýž kontrakt, ne přes
+     nový selektor. */
+  const active = document.querySelector('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"]');
   for (const selector of ['[data-crm-scope="all"]', '[data-crm-layout="list"]']) {
     const button = active && active.querySelector(selector);
     if (!button) throw new Error('Pipeline comparison state missing: ' + selector);
@@ -410,9 +465,13 @@ const NASTAV_STAV = (view) => {
 };
 
 const ZMER = (vstup) => {
-  const view = document.querySelector('.view.on');
-  if (!view) return null;
-  const stage = view.querySelector('.stage');
+  /* D73: rámem je React shell, měřený obsah je jeho <main>. Ochrana
+     přes data-route brání tomu, aby se změřila stará kresba, která
+     v sestaveném souboru stále leží v DOM skrytá pod třídou
+     papayai-vision-active (AppShell.jsx:98-109). */
+  const shell = document.querySelector('[data-ui="vision-app-shell"][data-route]');
+  if (!shell) return null;
+  const stage = shell.querySelector('[data-ui="app-content"]');
   if (!stage) return null;
 
   const znacka = el => el.tagName.toLowerCase() +
@@ -563,10 +622,13 @@ const ZMER = (vstup) => {
     je dovolený a do součtu nejde, ale mlčet o něm by bylo zamlčení: je
     to největší rozdíl mezi telefonem a stolem, jaký v appce je. */
 const ZMER_RAM = () => {
-  const view = document.querySelector('.view.on');
-  const screen = view && view.querySelector('.screen');
-  if (!screen) return null;
-  const stage = screen.querySelector('.stage');
+  /* D73: rám je celý shell, ne legacy .screen. Měřená plocha je <main>,
+     takže se z počtu tlačítek navigace vyloučí všechno uvnitř něho.
+     Dock se na telefonu jmenuje app-tabbar, boční panel na stole
+     app-sidebar (AppShell.jsx:160-206 a :281-298). */
+  const shell = document.querySelector('[data-ui="vision-app-shell"][data-route]');
+  if (!shell) return null;
+  const stage = shell.querySelector('[data-ui="app-content"]');
   const videt = el => {
     const s = getComputedStyle(el);
     if (s.display === 'none' || s.visibility === 'hidden') return false;
@@ -574,15 +636,15 @@ const ZMER_RAM = () => {
     return r.width > 0 && r.height > 0;
   };
   const je = sel => {
-    const n = screen.querySelector(sel);
+    const n = shell.querySelector(sel);
     return !!(n && videt(n));
   };
   // Tlačítka rámu, tedy navigace appky. Počítají se jednou, ať leží
   // v liště dole nebo v seznamu modulů vlevo: na stole je jedno
   // zanořené ve druhém a dvojí počet by lhal o dvou navigacích.
-  const mimo = [...screen.querySelectorAll('button, [role="button"], a')]
+  const mimo = [...shell.querySelectorAll('button, [role="button"], a')]
     .filter(n => videt(n) && !(stage && stage.contains(n))).length;
-  return { mimo, dock: je('.dock'), bok: je('.bok'), statusbar: je('.statusbar') };
+  return { mimo, dock: je('[data-ui="app-tabbar"]'), bok: je('[data-ui="app-sidebar"]'), statusbar: je('[data-ui="app-statusbar"]') };
 };
 
 /** Sedí rádius? Čísla téže jednotky na půl bodu, jinak doslova. Viz
@@ -656,11 +718,20 @@ if (require.main === module) (async () => {
   /* Seznam obrazovek se čte z DOM, ne z ručního seznamu, přesně jako
      ve stul.js. Sloučení obrazovek běží a opsaný seznam by po něm tiše
      měřil něco jiného, než co v appce je. Rejstřík se vynechává, sám
-     o sobě říká, že je rozcestník náhledu a ne obrazovka appky. */
-  const pohledy = await p.evaluate(() =>
+     o sobě říká, že je rozcestník náhledu a ne obrazovka appky.
+
+     D73: React vykreslí vždy jen jednu obrazovku, takže se z kořene
+     [data-ui="app-content"] [data-view] dá v jednu chvíli přečíst
+     jediná trasa. Identifikátory 41 tras se proto čtou z legacy
+     .view[data-view] uzlů, které v sestaveném souboru zůstávají jako
+     skrytý rám, a měří se až po jdi() přes React selektor výše. Jméno
+     už nepochází z data-nazev, ale z TITLES: na React kresbě tenhle
+     atribut neexistuje a D69 podpis by se jinak tiše změnil. */
+  const pohledyId = await p.evaluate(() =>
     [...document.querySelectorAll('.view[data-view]')]
       .filter(v => v.dataset.view !== 'rejstrik')
-      .map(v => ({ v: v.dataset.view, nazev: v.dataset.nazev || v.dataset.view })));
+      .map(v => v.dataset.view));
+  const pohledy = pohledyId.map(v => ({ v, nazev: TITLES[v] || v }));
 
   /* Detail zakázky a detail klienta se bez id kreslí jako prázdno.
      KLIENT-PLUS TADY BYL DO 27. ZÁŘÍ VYPUŠTĚNÝ A BRÁNA HO MIMOCHODILA.
@@ -708,7 +779,25 @@ if (require.main === module) (async () => {
       await p.waitForTimeout(250);
       for (const { v } of cile) {
         await p.evaluate(([x, id]) => window.Etalon.app.jdi(x, id), [v, ARG[v] || null]);
-        const state = await p.evaluate(NASTAV_STAV, v);
+        /* D73: React přepisuje shell až po hashchange, který jdi() vyvolá.
+           Čekání na data-route je jediná spolehlivá známka, že nová
+           obrazovka je v DOM; na legacy .view.on se čekat nedá. Když
+           trasa nenastane, ohlásí to až měření níž, ne tohle čekání. */
+        await p.waitForFunction(x => {
+          const s = document.querySelector('[data-ui="vision-app-shell"][data-route]');
+          return !!s && s.getAttribute('data-route') === x;
+        }, v, { timeout: 2000 }).catch(() => {});
+        /* Když React spadne, může chybět i obsah, ze kterého NASTAV_STAV
+           čte přepínače pipeline. Místo neošetřeného odmítnutí, které by
+           ukončilo běh před protokolem, se to ohlásí jako chyba a brána
+           doběhne. Nález se nezamlčí, jen se o něm píše na konci. */
+        let state;
+        try {
+          state = await p.evaluate(NASTAV_STAV, v);
+        } catch (e) {
+          chyby.push('CHYBA: stav obrazovky ' + v + ' na ' + zar.sirka + ': ' + e.message);
+          continue;
+        }
         if (v === 'pipeline') console.log('UI state ' + zar.sirka + '/' + jmenoSkinu + ': ' + JSON.stringify(state));
         // Příchod obrazovky je animace a obdélníky i barvy během ní lžou.
         await p.waitForTimeout(USAZENI);
@@ -857,37 +946,30 @@ if (require.main === module) (async () => {
   const vsechnyN = [poctyR, tvaryR, bodR];
   const podpis = r => r.nazev + '|' + r.druh + '|' + (r.kdo || '') + '|' + (r.co || '');
 
-  /* D69: šest deklarovaných, písemně zdůvodněných výjimek z rozdílu POČTŮ
-     součástek, schválených vlastníkem 17. listopadu 2026. Klíč je přesně
-     podpis z řádku výš, tedy nazev|druh|kdo|co; u počtu jsou kdo i co
-     prázdné, takže jeden klíč platí pro oba skiny zároveň (6 x 2 = 12
-     nálezů). Důvod je z Apple HIG, stránka Layout (scrape 17. 11. 2026,
-     raw/hig-layout-refetch.txt:48): "Keep functionality the same as size
+  /* D69: výjimky z rozdílu POČTŮ součástek, schválené vlastníkem
+     17. listopadu 2026. Tehdy jich bylo šest (Main menu a Search, třikrát
+     tlačítka, štítky a řádky seznamu) s odůvodněním z Apple HIG Layout
+     (raw/hig-layout-refetch.txt:48): "Keep functionality the same as size
      classes change ... you can change the amount of functionality that's
-     visible onscreen as the amount of space changes." Telefon má dock
-     a komprimované ovládání, stůl sidebar a víc odhalených akcí (klávesové
-     zkratky, štítky, řádky vyhledávání); funkce zůstává, mění se jen to,
-     kolik jí je vidět. Výjimka se SMÍ trefit jen na přesný tento podpis:
-     žádný jiný rozdíl počtu, žádný nový nález a žádná změna stávajícího
-     nálezu jí nesmí projít. Týká se výhradně počtu, nikoli tvaru, barvy,
-     rádiusu ani velikosti na bod; dva nálezy div.q-polozka#2 pokryté
-     NEJSOU, ty se opravují v markupu. Prahy TOL_VYSKA a TOL_RADIUS ani
-     přísné pravidlo se nemění.
-     Zúžení na šest 17. 11. 2026, rozhodnutí vlastníka: oprava markupu
-     v preview/screens/21-uvod.html srovnala počty First run na 5/5 na obou
-     šířkách. Klíče First run|tlačítka a First run|štítky proto už nemají
-     nález a jako mrtvé správně selhávají, takže se odstraňují. Zůstává
-     šest klíčů Main menu a Search. Kázeň mrtvých klíčů trvá: přestane-li
-     se kterýkoli trefit, brána selže. */
-  const DUVOD_D69 = 'D69: adaptivní vyměna ovládání podle size class, ne změna funkce. HIG Layout (raw/hig-layout-refetch.txt:48): "Keep functionality the same as size classes change ... you can change the amount of functionality that\'s visible onscreen as the amount of space changes." Telefon dock, stůl sidebar a víc odhalených akcí; funkce zůstává, mění se jen viditelné množství. Výjimka je jen pro POČET, ne pro tvar, barvu, rádius ani velikost na bod.';
-  const VYJIMKY_POCET = {
-    'Main menu|tlačítka||': DUVOD_D69,
-    'Main menu|štítky||': DUVOD_D69,
-    'Main menu|řádky seznamu||': DUVOD_D69,
-    'Search|tlačítka||': DUVOD_D69,
-    'Search|štítky||': DUVOD_D69,
-    'Search|řádky seznamu||': DUVOD_D69
-  };
+     visible onscreen as the amount of space changes." Telefon měl dock
+     a komprimované ovládání, stůl sidebar a víc odhalených akcí.
+
+     D73 PŘEMĚŘENÍ 17. 11. 2026: na React kresbě se žádný z šesti klíčů
+     netrefí, takže se nesmí přenést. "Main menu" nebyl nikdy trasa v
+     D66_GROUPS (AppShell.jsx:26-35), legacy obrazovka nabidka se v shellu
+     neopravuje, a když se jméno bere z TITLES, tento podpis neexistuje.
+     "Search" je trasa hledani (AppShell.jsx:50), ale sonda nad sestaveným
+     artefaktem na 402 i 1440 v obou skinech ukázala nulový rozdíl počtu
+     ve všech osmi druzích, takže ani tři Search klíče nemají nález.
+
+     Místo nich brána teď vykazuje 13 skutečných podpisů rozdílu počtu
+     (26 nálezů po obou skinech): vyhled, kasa, report a cashflow. Jsou
+     to reálné rozdíly tvaru kresby, ne adaptivní výměna ovládání, takže
+     je žádná výjimka nepokrývá a do výčtu se nepřidávají. Kázeň mrtvých
+     klíčů zůstává beze změny níže: kdyby se sem někdo pokusil mrtvý klíč
+     vrátit, brána ho odhalí a selže. Prahy TOL_VYSKA a TOL_RADIUS ani
+     přísné pravidlo se nemění. */
+  const VYJIMKY_POCET = {};
   const pouziteVyjimky = new Set();
   for (let i = poctyR.length - 1; i >= 0; i--) {
     const k = podpis(poctyR[i]);
