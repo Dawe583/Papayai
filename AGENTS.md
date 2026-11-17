@@ -213,12 +213,12 @@ code.
 There is no unit test framework and no coverage tooling; coverage is a scenario ledger, not a percentage
 (`tasks/todo.md:1445-1447`). The dependency list is larger than the old prose claims; see the runtime section.
 
-**92 gates**, measured with `grep -c "^  { klic:" prime/brany.js`, never from prose. By script family: 57 under
-`preview/`, 14 under `supabase/`, 7 under `seo/`, 5 under `hunter/`, 3 under `prime/`, 2 under `ios/`, one each under
-`tym/`, `lihunt/`, `pomocnik/` and the retired Deno opener. 21 of the `preview/` scripts require Playwright directly; 6
-more are the Apple component gates sharing `preview/apple-gate-journey.cjs`. Stale figures you will meet: 89 in
-`docs/20-upgrade.md:56`, 67 in `docs/16-backlog.md:185`, 70 in `tasks/todo.md:413`, 90 in `tasks/cil-apple.md:61`. The
-manifest holds 92.
+**95 gates**, measured with `grep -c "^  { klic:" prime/brany.js`, never from prose. The older family distribution
+below was not re-measured and is historical: 57 under `preview/`, 14 under `supabase/`, 7 under `seo/`, 5 under
+`hunter/`, 3 under `prime/`, 2 under `ios/`, one each under `tym/`, `lihunt/`, `pomocnik/` and the retired Deno opener.
+21 of the `preview/` scripts require Playwright directly; 6 more are the Apple component gates sharing
+`preview/apple-gate-journey.cjs`. Stale figures you will meet: 92 in older prose, 89 in `docs/20-upgrade.md:56`,
+67 in `docs/16-backlog.md:185`, 70 in `tasks/todo.md:413`. The manifest holds 95.
 
 **What counts as done**: `node prime/brany.js` returns zero **twice in a row on the same build**, with no `*_ZNOVU` and
 no hand-rewritten rohatka (`tasks/cil-apple.md:73-74`).
