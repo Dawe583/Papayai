@@ -56,6 +56,13 @@
   min-width: 0;
 }
 
+/* Volic "kdo" mel jen mekky stin a 2,09:1, bez tvrde hrany. --sk-hrana
+   meri 3,57:1 ve Dni a 6,21:1 v Noci (etalon.css:6291, :6864), takze
+   latka 3:1 zustava a VYJIMKY_PLOCHA zustava prazdne. */
+.work-toolbar [data-akce="kdo"] {
+  border: 1px solid var(--sk-hrana);
+}
+
 /* Dvanact sloupcu, 16px gutter; bez grid-template-areas, aby poradi v DOM
    zustalo citelne pro brany (docs/31:203-207). */
 .work-grid {

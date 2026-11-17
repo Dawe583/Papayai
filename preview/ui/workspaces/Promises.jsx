@@ -163,7 +163,9 @@ export default function PromisesWorkspace() {
                 <span className="work-row-sub">{(r.duvody || []).map((d) => d.proc || d.duvod).join(", ") || "call"}</span></span>
             </li>
           ))}
-          {!dnesFronta.length && <li className="work-row"><span className="work-row-main">Nothing to call today.</span></li>}
+          {/* .prazdno je kontrakt projdi.js pro [data-p="seznam"]; bez nej
+              prazdnou frontu Today nenajde (zmereno 17. 11. 2026). */}
+          {!dnesFronta.length && <li className="work-row prazdno"><span className="work-row-main">Nothing to call today.</span></li>}
         </ul>
       ) : vidim.length ? (
         <ul className="work-list" data-promises-seznam data-p="seznam">
