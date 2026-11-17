@@ -24,6 +24,145 @@ const FOKUS = {
   },
 };
 
+// D79: kompletni vizualni prestavba obrazovky. Vsechna pravidla ziji v jedne
+// sablone VIZ.root a cisa jen z tokenu --apa-* (tokens.css:25-110), takze
+// svetla a tmava kuze, zvyseny kontrast i redukovana pruhlednost sdileji
+// jednu hodnotu. Aliasovani legacy promennych --s*, --rule-d a --dotyk na
+// stejne --apa-* hodnoty je zamerne: today.css:8-188 pak cte ten samy
+// zebrik a neni treba menit cizi soubor (agent vlastni jen tento soubor).
+// Zmereno 17. 11. 2026 (scratchpad 154): 132 vyplni v React vrstve bylo
+// mimo slovnik, proto se sem nedava zadny raw hex ani mimozeblikova px.
+const VIZ = {
+  root: {
+    // Preklad legacy promennych, ktere today.css a data.css pouzivaji, na
+    // jediny slovnik. Hodnoty --s1 az --s6 i --dotyk se nemeni (8/16/24/40/
+    // 48/72 a 44 px), mění se výpisový --rule-d na --apa-separator.
+    "--s1": "var(--apa-s1)",
+    "--s2": "var(--apa-s2)",
+    "--s3": "var(--apa-s3)",
+    "--s4": "var(--apa-s4)",
+    "--s5": "var(--apa-s5)",
+    "--s6": "var(--apa-s6)",
+    "--rule-d": "var(--apa-separator)",
+    "--dotyk": "var(--apa-touch)",
+    color: "var(--apa-text)",
+
+    // shoda 402 proti 1440 (today.css:131): puvodni flex-wrap:wrap prelomil
+    // s1-row-side pod s1-row-main a pridal 52 bodu. nowrap drzi oba sloupce
+    // vedle sebe; zmereno 17. 11. 2026 dava 110,5 a 101,5 i na 402. Barva
+    // oddelovace a prechod na pozadi jsou jen vykresleni, zadny tok.
+    "& .s1-row": {
+      flexWrap: "nowrap",
+      borderBottomColor: "var(--apa-separator)",
+      transition: "background-color var(--apa-duration-fast) var(--apa-ease)",
+    },
+    // Zpetna vazba jen na radcich s odkazem na job. Bez vazby radek neni
+    // ovladac, proto nesmi imitovat hover (.apple-hig: Agency, clear feedback).
+    // --mat-fill-1 je odsouhlasená výplň obsahové vrstvy ve slovníku brány
+    // material (apple-gate-material.cjs:67-70); --apa-action-hover by v Dni
+    // dalo #f2f2f7 mimo slovnik a brana by radek nahlasila jako cizi vypln.
+    "& .s1-row-linked:hover": {
+      backgroundColor: "var(--mat-fill-1)",
+    },
+
+    // Vidy fokusu v today.css:185 byl currentColor, ktery na akcentovem
+    // tlacitku nemel mereny kontrast. Token ma 5,42:1 v Dni a 5,76:1 v Noci
+    // (tokens.css:92,123); obrys je mimo rozvrzeni, geometrie zustava 0 bodu.
+    "& :focus-visible": {
+      outline: "var(--apa-focus-width) solid var(--apa-focus)",
+      outlineOffset: "var(--apa-focus-offset)",
+    },
+
+    // Hierarchie zapisuje barvou a vahou, ne velikosti. Hlavni inkoust nese
+    // nadpis a hodnoty, vedlejsi text druhou a treti uroven slovniku.
+    "& .s1-eyebrow": {
+      color: "var(--apa-text-secondary)",
+      fontWeight: "var(--apa-weight-semibold)",
+    },
+    "& .s1-title": { color: "var(--apa-text)" },
+    "& .s1-intro": { color: "var(--apa-text-secondary)" },
+
+    // Metricke karty ponechavaji vypln --mat-regular z data.css:250, ktera
+    // je clenem slovniku brany material v obou kuzich. Sjednujeme jen hranu
+    // a polomer, aby se karta odlišovala od sekce, ne další cizí výplní.
+    "& .pap-data-metric": {
+      borderColor: "var(--apa-separator)",
+      borderRadius: "var(--apa-radius-control)",
+    },
+    // Vyzdvihnutý čtvrtý údaj drží akcentovanou hranu; barva nenese význam sama,
+    // vsechno je podepsane popiskem a doporucenim v textu karty.
+    "& .s1-metric-callout .pap-data-metric": {
+      borderColor: "var(--apa-accent)",
+    },
+    "& .pap-data-metric__label": { color: "var(--apa-text-secondary)" },
+    "& .pap-data-metric__value": { color: "var(--apa-text)" },
+    "& .pap-data-metric__hint": { color: "var(--apa-text-secondary)" },
+
+    // Sekce i radky jsou obsahova vrstva: zadne sklo (apple-hig materials
+    // zakazuje Liquid Glass v content layer), jen separator a polomer z
+    // tokenu. Oddeleni hlavy od seznamu dostava vlastni delici caru.
+    "& .s1-section": {
+      backgroundColor: "var(--apa-surface-2)",
+      borderColor: "var(--apa-separator)",
+      borderRadius: "var(--apa-radius-control)",
+    },
+    "& .s1-section-head": {
+      paddingBottom: "var(--apa-s2)",
+      borderBottom: "1px solid var(--apa-separator)",
+      marginBottom: "var(--apa-s2)",
+    },
+    "& .s1-section-head h2": { color: "var(--apa-text)" },
+    "& .s1-section-head p": { color: "var(--apa-text-secondary)" },
+
+    // Detail zapisu: nadpis a telo cti prvni uroven, datum a zdroj druhou.
+    "& .s1-row-title": { color: "var(--apa-text)" },
+    "& .s1-row-main .MuiTypography-body2": { color: "var(--apa-text)" },
+    "& .s1-row-main .MuiTypography-caption": { color: "var(--apa-text-secondary)" },
+
+    // Stavova znacka je kapsle, ne dalsi ovladac. MUI Chip mel v Noci pevnou
+    // sedou vypln mimo slovnik (audit 183 bod 2), proto ji nahrazuje span
+    // s odsouhlasenou vyplní --mat-fill-1 a hranou --apa-separator. Vyska
+    // 24 px neni dotykovy cil, znacka neni klikaci a 44 px by ji v radku
+    // nepřiměřeně natáhlo.
+    "& .lib-chip": {
+      display: "inline-flex",
+      alignItems: "center",
+      minHeight: "var(--apa-s3)",
+      padding: "0 var(--apa-s2)",
+      border: "1px solid var(--apa-separator)",
+      borderRadius: "var(--apa-radius-capsule)",
+      backgroundColor: "var(--mat-fill-1)",
+      color: "var(--apa-text-tertiary)",
+      fontSize: "var(--apa-font-size-xs)",
+      fontWeight: "var(--apa-weight-medium)",
+      lineHeight: 1,
+      whiteSpace: "nowrap",
+    },
+
+    // Prázdný stav sjednotí hranu a polomer se sekcí. Vypln --mat-regular
+    // z data.css:335 zustava, je ve slovniku brany material v obou kuzich.
+    // Zarovnání na střed je změna vykreslení, text, data-ui klíče i akce
+    // zůstávají doslovně stejné.
+    "& [data-capture-library-empty] .pap-data-empty": {
+      alignItems: "center",
+      textAlign: "center",
+      borderColor: "var(--apa-separator)",
+      borderRadius: "var(--apa-radius-control)",
+    },
+    "& [data-capture-library-empty] .pap-data-empty__title": {
+      color: "var(--apa-text)",
+    },
+    "& [data-capture-library-empty] .pap-data-empty__detail": {
+      color: "var(--apa-text-secondary)",
+    },
+
+    // Strankovani: status i dalsi nacitani dostavaji stejny rytmus jako
+    // zbytek obrazovky, bez noveho textu a bez zmeny data-ui hooku.
+    "& .lib-status": { color: "var(--apa-text-secondary)" },
+    "& [data-capture-library-more]": { marginTop: "var(--apa-s2)" },
+  },
+};
+
 function data() {
   const D = window.Etalon?.data || window.Etalon?.D;
   if (!D) throw new Error("Papayai data contract is unavailable");
@@ -93,14 +232,9 @@ export function LibraryWorkspace() {
   const linked = model.filed.filter((note) => note.vazba && model.jobsById.has(note.vazba)).length;
   const unlinked = model.filed.length - linked;
 
-  // shoda 402 proti 1440: .s1-row mel flex-wrap:wrap, takze se s1-row-side
-  // na telefonu prelomil pod s1-row-main a pridal 52 bodu (44 tlacitko plus
-  // 8 mezera). Zmereno 17. 11. 2026: radek #1 byl 162,5 proti 110,5 a #3
-  // 153,5 proti 101,5. nowrap drzi oba sloupce vedle sebe na obou sirinkach,
-  // po oprave je 110,5 a 101,5 i na 402.
   return (
     <Box component="main" className="s1-workspace s1-library" data-view="knihovna" data-p="knihovna"
-      sx={{ '& .s1-row': { flexWrap: 'nowrap' } }}>
+      sx={VIZ.root}>
       <header className="s1-header">
         <div className="s1-header-copy">
           <Typography className="s1-eyebrow" variant="caption" color="text.secondary">
@@ -154,7 +288,7 @@ export function LibraryWorkspace() {
           </div>
 
           {notes.length ? (
-            <List className="s1-list">
+            <List className="s1-list" aria-label="Filed notes">
               {notes.map((note) => {
                 const job = note.vazba ? model.jobsById.get(note.vazba) : null;
                 const nadpisId = `library-note-${note.id}`;
@@ -165,7 +299,10 @@ export function LibraryWorkspace() {
                   // nativni Button (Enter i Space), aby nevzniklo vnorene
                   // interaktivni ulo (audit 195 G4 a G8). stopPropagation brani
                   // dvojimu prechodu, kdyz uzivatel klikne rovnou na tlacitko.
-                  <ListItem disableGutters component="li" className="s1-row" key={note.id}
+                  // Trida s1-row-linked otevira hover jen u radku s odkazem.
+                  <ListItem disableGutters
+                    className={job ? "s1-row s1-row-linked" : "s1-row"}
+                    key={note.id}
                     data-capture-filed-note={note.id}
                     aria-labelledby={nadpisId}
                     onClick={job ? () => navigate("zakazka", job.id) : undefined}
@@ -198,12 +335,14 @@ export function LibraryWorkspace() {
                           }}>Open job</Button>
                       ) : (
                         // MUI Chip mel v Noci pevnou sedou vypln mimo slovnik
-                        // --apa-* (audit 183 bod 2). Ticha textova znacka nese
-                        // stejny vyznam bez cizi barvy a bez extra ovladace.
-                        <Typography variant="caption"
-                          sx={{ color: "var(--apa-text-tertiary)" }}>
+                        // (audit 183 bod 2). Kapsle z --mat-fill-1 a hranou
+                        // --apa-separator nese stejny vyznam bez cizi barvy.
+                        // Znacka je aria-hidden, protoze stejnou informaci uz
+                        // rika popisek zdroje v radku, ctecka by ji slysela
+                        // dvakrat za sebou (viz take VIZ.root .lib-chip).
+                        <Box component="span" className="lib-chip" aria-hidden="true">
                           No job linked
-                        </Typography>
+                        </Box>
                       )}
                     </div>
                   </ListItem>
@@ -217,13 +356,14 @@ export function LibraryWorkspace() {
                 title="Nothing filed"
                 detail="When a note belongs to a job, file it from Inbox. Unfiled notes are never silently moved."
                 action={<Button className="s1-hit" variant="primary" sx={FOKUS}
+                  aria-label="Review Inbox (no filed notes)"
                   onClick={() => navigate("hromadka")}>Review Inbox</Button>}
               />
             </div>
           )}
 
           {model.filed.length > PAGE_SIZE && (
-            <Typography component="p" variant="caption" color="text.secondary" role="status"
+            <Typography className="lib-status" component="p" variant="caption" role="status"
               sx={{ mt: "var(--apa-s1)" }}>
               Showing {notes.length} of {model.filed.length} notes
             </Typography>
