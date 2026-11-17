@@ -692,3 +692,26 @@ zelených běhů obou brán se akce považuje za nedokončenou.
 - Podrobný záznam: `$SCR/178-D78-rebaseline.md` a `$SCR/178-D78.done`.
   Brána se nesmí prohlásit za zelenou na základě tohoto záznamu bez
   nového měření.
+
+## D79. Kompletní vizuální přestavba PWA (18. listopadu 2026)
+
+Vlastník 18. listopadu 2026 rozhodl změnit předchozí volbu z D73 („MUI + Apple HIG, zachovat rozvržení a barvy") na úplnou vizuální přestavbu. Současný design se nemá jen leštit, ale **smazat a navrhnout znovu** tak, aby byl jednotný s importovanými MUI komponentami a aby finální aplikace byla produkčně hotová pro telefonní PWA i desktop.
+
+### Rozsah
+
+- Nový jednotný design systém: paleta, typografie, rozestupy, materiál, kompozice.
+- Přepracování všech aktivních React/MUI pracovních ploch a sdílených komponent.
+- MUI Material zůstává jediný systém, žádné nové runtime závislosti (D73 trvá).
+- Apple HIG je vizuální zdroj přes tokeny, ne kopie cizího kódu.
+- Cíl smyčky: „dodelat celou aplikaci kompletne produkcne podle vsech pozadavku vlastnika".
+
+### Pravidla smyčky
+
+- Každé kolo běží 60 paralelních subagentů s výhradním vlastnictvím souborů.
+- Každý subagent má nejméně 6 uzlů práce a po dokončení si autonomně vytvoří další.
+- Brány jsou sdílený sériový zdroj pod /tmp/papayai.lock; agenti je nespouštějí.
+- Žádná laťka, práh, negativní kontrola ani rohatka se nesnižuje. Změna geometrie nebo barvy, kterou brány měří, jde přes zdokumentované *_ZNOVU a dva zelené běhy.
+- Každý uzel = jeden atomický commit autora Dawe583. Nikdy squash.
+- Konec smyčky: dva po sobě zelené běhy celého manifestu na jednom sestavení a merge PR merge commitem.
+
+Toto rozhodnutí ruší vizuální část D73. Produktové výhrady D66 (8 skupin) a technické D73 (React/MUI, bez nových deps, Supabase) zůstávají v platnosti, pokud vlastník výslovně neřekne jinak.
