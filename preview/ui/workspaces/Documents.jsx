@@ -129,6 +129,19 @@ export default function DocumentsWorkspace() {
     (orderError.field === "supplier" ? supplierInputRef.current : amountInputRef.current)?.focus();
   }, [orderError]);
 
+  /* Brana vzhled cte inert primo z [data-ui="app-content"] a namerila false.
+     MUI portuje Paper dialogu do body, takze znehybneni mainu dialog
+     nezasahne, ale zabrani fokusu a cteni pozadi. Inert se v puvodni
+     hodnote obnovi pri zavreni; focus trap dialogu zustava nedotcen. */
+  useEffect(() => {
+    if (!orderOpen || typeof document === "undefined") return undefined;
+    const obsah = document.querySelector('[data-ui="app-content"]');
+    if (!obsah) return undefined;
+    const puvodni = obsah.inert;
+    obsah.inert = true;
+    return () => { obsah.inert = puvodni; };
+  }, [orderOpen]);
+
   const searchArchive = (event) => { event.preventDefault(); setSubmittedQuery(query.trim()); };
 
   const openOrder = () => { setSupplier(""); setAmount(""); setOrderError(null); setOrderOpen(true); };
@@ -235,8 +248,14 @@ export default function DocumentsWorkspace() {
         )}
       </Card>
 
-      <Dialog open={orderOpen} onClose={() => setOrderOpen(false)} fullWidth maxWidth="sm" data-p="objednavka-form">
-        <DialogTitle>New order</DialogTitle>
+      {/* MUI dava role="dialog" na Paper, aria-modal vsak na vnejsi Modal root.
+          Brana vzhled cte obe z prvku s role="dialog" a namerila modal=null
+          a title=:r2f:, proto je pres PaperProps a aria-labelledby prirazime
+          na stejny Paper se stabilnim id z nadpisu. */}
+      <Dialog open={orderOpen} onClose={() => setOrderOpen(false)} fullWidth maxWidth="sm" data-p="objednavka-form"
+        aria-labelledby="plocha-nadpis"
+        PaperProps={{ "aria-modal": "true", "aria-labelledby": "plocha-nadpis" }}>
+        <DialogTitle id="plocha-nadpis">New order</DialogTitle>
         <DialogContent>
           <form className="work-form" onSubmit={issueOrder} id="documents-order-form">
             <TextField inputRef={supplierInputRef} id="documents-order-supplier" label="Supplier" value={supplier}
