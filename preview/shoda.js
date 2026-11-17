@@ -856,6 +856,58 @@ if (require.main === module) (async () => {
      protože to je samo o sobě nález. */
   const vsechnyN = [poctyR, tvaryR, bodR];
   const podpis = r => r.nazev + '|' + r.druh + '|' + (r.kdo || '') + '|' + (r.co || '');
+
+  /* D69: šest deklarovaných, písemně zdůvodněných výjimek z rozdílu POČTŮ
+     součástek, schválených vlastníkem 17. listopadu 2026. Klíč je přesně
+     podpis z řádku výš, tedy nazev|druh|kdo|co; u počtu jsou kdo i co
+     prázdné, takže jeden klíč platí pro oba skiny zároveň (6 x 2 = 12
+     nálezů). Důvod je z Apple HIG, stránka Layout (scrape 17. 11. 2026,
+     raw/hig-layout-refetch.txt:48): "Keep functionality the same as size
+     classes change ... you can change the amount of functionality that's
+     visible onscreen as the amount of space changes." Telefon má dock
+     a komprimované ovládání, stůl sidebar a víc odhalených akcí (klávesové
+     zkratky, štítky, řádky vyhledávání); funkce zůstává, mění se jen to,
+     kolik jí je vidět. Výjimka se SMÍ trefit jen na přesný tento podpis:
+     žádný jiný rozdíl počtu, žádný nový nález a žádná změna stávajícího
+     nálezu jí nesmí projít. Týká se výhradně počtu, nikoli tvaru, barvy,
+     rádiusu ani velikosti na bod; dva nálezy div.q-polozka#2 pokryté
+     NEJSOU, ty se opravují v markupu. Prahy TOL_VYSKA a TOL_RADIUS ani
+     přísné pravidlo se nemění.
+     Zúžení na šest 17. 11. 2026, rozhodnutí vlastníka: oprava markupu
+     v preview/screens/21-uvod.html srovnala počty First run na 5/5 na obou
+     šířkách. Klíče First run|tlačítka a First run|štítky proto už nemají
+     nález a jako mrtvé správně selhávají, takže se odstraňují. Zůstává
+     šest klíčů Main menu a Search. Kázeň mrtvých klíčů trvá: přestane-li
+     se kterýkoli trefit, brána selže. */
+  const DUVOD_D69 = 'D69: adaptivní vyměna ovládání podle size class, ne změna funkce. HIG Layout (raw/hig-layout-refetch.txt:48): "Keep functionality the same as size classes change ... you can change the amount of functionality that\'s visible onscreen as the amount of space changes." Telefon dock, stůl sidebar a víc odhalených akcí; funkce zůstává, mění se jen viditelné množství. Výjimka je jen pro POČET, ne pro tvar, barvu, rádius ani velikost na bod.';
+  const VYJIMKY_POCET = {
+    'Main menu|tlačítka||': DUVOD_D69,
+    'Main menu|štítky||': DUVOD_D69,
+    'Main menu|řádky seznamu||': DUVOD_D69,
+    'Search|tlačítka||': DUVOD_D69,
+    'Search|štítky||': DUVOD_D69,
+    'Search|řádky seznamu||': DUVOD_D69
+  };
+  const pouziteVyjimky = new Set();
+  for (let i = poctyR.length - 1; i >= 0; i--) {
+    const k = podpis(poctyR[i]);
+    if (Object.prototype.hasOwnProperty.call(VYJIMKY_POCET, k)) {
+      pouziteVyjimky.add(k);
+      poctyR.splice(i, 1);
+    }
+  }
+  // Výjimka, která se netrefila, je k smazání, ne tichý rez. Stejná kázeň
+  // jako u VYJIMKY_PLOCHA v projdi.js a VYJIMKY_KONTRAST v check.js.
+  const mrtveVyjimky = Object.keys(VYJIMKY_POCET).filter(k => !pouziteVyjimky.has(k));
+  if (mrtveVyjimky.length) {
+    chyby.push('D69: výjimka počtu bez nálezu, tedy k smazání: ' + mrtveVyjimky.join(' / '));
+  }
+  // Aplikované výjimky se tisknou s důvodem: ticho by znamenalo ztrátu nálezu.
+  if (pouziteVyjimky.size) {
+    console.log('přiznané výjimky D69 (' + pouziteVyjimky.size + '), viz VYJIMKY_POCET:');
+    pouziteVyjimky.forEach(k => console.log('  ' + k + '  ' + VYJIMKY_POCET[k]));
+  }
+
   const proSkin = s2 => vsechnyN.map(pole =>
     pole.filter(r => r.skin === s2).map(podpis).join(';')).join('#');
   const skinyStejne = SKINY.length > 1 &&
