@@ -8,19 +8,14 @@ import IconButtonMui from "@mui/material/IconButton";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import CircularProgress from "@mui/material/CircularProgress";
 
-// docs/32-react-mui-rebuild.md a docs/33-react-agent-charters.md uvádí 0 konkrétních názvů exportů theme.jsx.
-// Čtení jmenného prostoru přijme pojmenovaný i výchozí export, takže sestavení nespadne na cizím názvu.
+// Téma exportuje APA_TOKENS a výchozí theme; starší průzkumné názvy TOKENS,
+// tokens a DEFAULT v něm neexistovaly a esbuild pro ně vydával varování.
 import * as PapayaiTheme from "../theme.jsx";
 import "./controls.css";
 
-const ZDROJ_TOKENU =
-  PapayaiTheme.TOKENS ??
-  PapayaiTheme.tokens ??
-  PapayaiTheme.DEFAULT ??
-  PapayaiTheme.default ??
-  {};
+const ZDROJ_TOKENU = PapayaiTheme.APA_TOKENS ?? PapayaiTheme.default ?? {};
 
-// Náhrady platí, dokud téma neexportuje pojmenovaný token (stav 17. 11. 2026: 0 pojmenovaných exportů).
+// Náhrady kryjí starší názvy tokenů, dokud je brány nepointerují na APA_TOKENS.
 export const UI_TOKENS = Object.freeze({
   touch: ZDROJ_TOKENU.touch ?? ZDROJ_TOKENU.dotyk ?? 44,
   focus: ZDROJ_TOKENU.focus ?? ZDROJ_TOKENU.fokus ?? "var(--ui-focus, var(--lg-focus, #0a84ff))",
