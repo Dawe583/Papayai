@@ -3,11 +3,15 @@ import {
   Alert,
   Box,
   Button,
+  IconButton,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
-import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+/* Původní OpenInNew ikona u tlačítka "Open" slibovala nové okno, ale jdi()
+   přepíná vnitřní trasu. ArrowForward je pravdivější afordance (audit 196 G8).
+   CalendarMonth zůstává, stejně jako data-akce, které čte projdi.js:3648. */
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import { subscribeDataChanged } from "../data-events.js";
 import "./misc.css";
@@ -52,26 +56,69 @@ function ctiPsanyDen(s) {
   return data().den(d);
 }
 
+/* Částka se zobrazuje oddělením tisíců čárkou (data.js:2420), takže při
+   kontrole nejdřív oddělovače vyndám a teprve pak zkouším číslo. Zápor
+   zůstává povolený: záporný zůstatek je reálný stav účtu, ne chyba. */
+function jeCastkove(klic) {
+  return klic === "zustatek" || klic === "osobniOdber" || klic === "limitDPH";
+}
+
 function NastavovaciPole({ popisek, klic, hodnota, typ = "text", inputMode }) {
   const [text, setText] = useState(hodnota == null ? "" : String(hodnota));
+  const [chyba, setChyba] = useState("");
   const [kalendarOtevren, setKalendarOtevren] = useState(false);
   const kalendarRef = useRef(null);
   const jeDen = klic === "zustatekKdy";
+  const jeCastka = jeCastkove(klic);
 
   useEffect(() => {
     setText(hodnota == null ? "" : String(hodnota));
+    setChyba("");
   }, [hodnota]);
 
   const zapis = (e) => {
     const v = e.target.value;
     if (jeDen) {
       const den = ctiPsanyDen(v);
-      if (den === null || (den && !(data().zDne(den) <= data().dnes()))) return;
+      if (den === null) {
+        /* Neplatný zápis dřív jen tise zmizel (audit 205 G4). Nechám ho
+           viditelně v poli, ale do db ho nepustím, aby se nezkazilo datum,
+           na kterém stojí Runway. Prázdno je platné vymazání. */
+        setText(v);
+        if (v.trim() === "") {
+          setChyba("");
+          data().nastav(klic, "");
+        } else {
+          setChyba("Use a date like 11 16 2026.");
+        }
+        return;
+      }
+      if (den && !(data().zDne(den) <= data().dnes())) {
+        setText(v);
+        setChyba("The date cannot be in the future.");
+        return;
+      }
       setText(den);
+      setChyba("");
       data().nastav(klic, den);
       return;
     }
+    if (jeCastka) {
+      const cisty = v.replace(/[\s,\u00a0]/g, "");
+      if (cisty === "") {
+        setText(v);
+        setChyba("");
+        data().nastav(klic, "");
+        return;
+      }
+      if (!/^-?\d+(\.\d+)?$/.test(cisty)) {
+        setText(v);
+        setChyba("Enter an amount such as 10,000.");
+        return;
+      }
+    }
     setText(v);
+    setChyba("");
     data().nastav(klic, v);
   };
 
@@ -89,6 +136,7 @@ function NastavovaciPole({ popisek, klic, hodnota, typ = "text", inputMode }) {
   const zKalendaru = (e) => {
     const v = String(e.target.value || "");
     setText(v);
+    setChyba("");
     data().nastav(klic, v);
   };
 
@@ -103,22 +151,42 @@ function NastavovaciPole({ popisek, klic, hodnota, typ = "text", inputMode }) {
         type={typ}
         fullWidth
         size="small"
-        inputProps={{ "data-pole": klic, inputMode }}
+        error={!!chyba}
+        helperText={chyba || undefined}
+        FormHelperTextProps={{ sx: { color: "var(--apa-danger)" } }}
+        inputProps={{ "data-pole": klic, inputMode, "aria-invalid": chyba ? "true" : undefined }}
       />
       {jeDen && (
         <>
-          <button type="button" data-akce="kalendar" aria-label="Open calendar"
+          {/* D73: MUI IconButton nahrazuje holý button. Rozměr 44 bodů drží
+              theme.jsx:330-333, okruh fokusu bere --apa-* tokeny. data-akce
+              a pořadí uzlů zůstává, projdi.js:4107-4115 je čte. */}
+          <IconButton
+            data-akce="kalendar"
+            aria-label="Open calendar"
+            aria-haspopup="dialog"
             onClick={otevriKalendar}
-            style={{ position: "absolute", right: 0, top: 0, width: 44, height: 44,
-              minWidth: 44, minHeight: 44, padding: 0, border: 0, background: "none",
-              cursor: "pointer", zIndex: 2 }}>
+            sx={{
+              position: "absolute", right: 0, top: 0, zIndex: 2,
+              "&:focus-visible": {
+                outline: "var(--apa-focus-width) solid var(--apa-focus)",
+                outlineOffset: "var(--apa-focus-offset)",
+              },
+            }}
+          >
             <CalendarMonthIcon aria-hidden="true" fontSize="small" />
-          </button>
+          </IconButton>
+          {/* Klidový tabIndex -1 brání fokusu na neviditelném poli
+              (audit 205 G6). Po ťuknutí na klíč se pole zviditelní pro
+              fokus i pro pointer, přesně jak čte projdi.js:4106,4112. */}
           <input ref={kalendarRef} type="date" data-pole="zustatekKdyKalendar"
             aria-label="Balance date calendar"
+            tabIndex={kalendarOtevren ? 0 : -1}
             value={jeDen && /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : ""}
             onChange={zKalendaru}
-            style={{ position: "absolute", right: 0, top: 0, width: 44, height: 44,
+            onBlur={() => setKalendarOtevren(false)}
+            style={{ position: "absolute", right: 0, top: 0,
+              width: "var(--apa-touch)", height: "var(--apa-touch)",
               opacity: 0, pointerEvents: kalendarOtevren ? "auto" : "none" }} />
         </>
       )}
@@ -144,10 +212,12 @@ export function NastaveniWorkspace() {
     return stop;
   }, []);
 
+  /* D.nastav() volá zmen(), která db aktualizuje synchronně (data.js:6396).
+     Prodleva 1500 ms za "Saved" byl tedy vymyšlený async stav (audit 196
+     G2), ne měření. Potvrzení zůstane viditelné až do další změny jazyka. */
   const ulozJazyk = () => {
     data().nastav("jazyk", jazyk);
     setUlozeno(true);
-    window.setTimeout(() => setUlozeno(false), 1500);
     data().rekni?.("Settings saved");
   };
 
@@ -203,7 +273,7 @@ export function NastaveniWorkspace() {
           <Button
             size="small"
             data-go="prihlaseni"
-            endIcon={<OpenInNewIcon />}
+            endIcon={<ArrowForwardIcon />}
             onClick={() => window.Etalon?.app?.jdi?.("prihlaseni")}
           >
             Open
@@ -255,7 +325,7 @@ export function NastaveniWorkspace() {
             id="nastaveni-jazyk"
             label="Language"
             value={jazyk}
-            onChange={(e) => setJazyk(e.target.value)}
+            onChange={(e) => { setJazyk(e.target.value); setUlozeno(false); }}
             size="small"
             sx={{ minWidth: 180 }}
             SelectProps={{ native: true, inputProps: { "aria-label": "Language" } }}
@@ -268,11 +338,18 @@ export function NastaveniWorkspace() {
             variant="contained"
             data-akce="ulozitNastaveni"
             onClick={ulozJazyk}
-            sx={{ minHeight: 44 }}
+            sx={{ minHeight: "var(--apa-touch)" }}
           >
             Save
           </Button>
-          {ulozeno && <span data-p="ulozeno">Saved</span>}
+          {/* role=status oznámí dokončený zápis i čtečce. Zelená z --apa-success
+              je jen podpora, text "Saved" nese význam sám (audit 196 G4). */}
+          {ulozeno && (
+            <Typography component="span" role="status" data-p="ulozeno"
+              sx={{ color: "var(--apa-success)" }}>
+              Saved
+            </Typography>
+          )}
         </Stack>
       </Box>
     </Box>
@@ -314,14 +391,18 @@ export function PripojeniWorkspace() {
         </div>
         <div className="s4-row">
           <span className="s4-row-label">Status</span>
-          <span data-p="pripojeniStav">
+          {/* role=status drží text "Not connected", který čte vzhled-test.js:785.
+              Jen přidává oznámení změny stavu, nic nemění na známém textu. */}
+          <span role="status" data-p="pripojeniStav">
             {prihlaseno || aktivni > 0 ? "Connected" : "Not connected"}
           </span>
         </div>
-        <p className="s4-text" style={{ marginTop: 16 }}>
+        {/* Supabase je jediná trvalá kopie, offline je jen shell (data.js:610).
+            Původní věta o "datech v zařízení" byla nepravdivá (audit 196 G4). */}
+        <p className="s4-text" style={{ marginTop: "var(--apa-s2)" }}>
           {prihlaseno
             ? "Your records load and save across devices."
-            : "No connection yet. Your data stays on this device until you sign in."}
+            : "Nothing is saved until you sign in. Offline you only see the app shell."}
         </p>
         <div className="s4-actions">
           <Button
@@ -329,7 +410,7 @@ export function PripojeniWorkspace() {
             data-akce="pripojit"
             data-go="prihlaseni"
             onClick={() => window.Etalon?.app?.jdi?.("prihlaseni")}
-            sx={{ minHeight: 44 }}
+            sx={{ minHeight: "var(--apa-touch)" }}
           >
             {prihlaseno ? "Open account" : "Sign in to connect"}
           </Button>
