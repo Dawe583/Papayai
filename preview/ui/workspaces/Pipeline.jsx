@@ -59,6 +59,11 @@ export default function PipelineWorkspace() {
   const aktivni = sloupce.filter((s) => s.faze < 6);
   const celkem = aktivni.reduce((a, s) => a + s.radky.reduce((b, r) => b + r.zbyva, 0), 0);
   const vazene = aktivni.reduce((a, s) => a + s.vazene, 0);
+  /* Brána pipeline čte první pracovní položku jako [data-crm-id] nebo
+     [data-p="prazdno"] uvnitř boardu. Bez zakázek aktivní obsahuje pořád 6
+     fází, takže se EmptyPipeline v boardu nikdy nevykreslil a item byl null.
+     Příznak maPraci povolí prázdný stav v prvním sloupci bez ztráty fází. */
+  const maPraci = aktivni.some((s) => s.radky.length > 0);
 
   const presunFazi = (id, cil) => {
     const z = data().zakazka(id);
@@ -107,7 +112,10 @@ export default function PipelineWorkspace() {
     return (
       <section key={s.faze} className="work-stage" data-crm-faze={s.faze} data-p="faze-sloupec">
         <header className="work-stage-head"><span>{s.jmeno}</span><span data-crm-pocet>{s.radky.length}</span></header>
-        <div className="work-stage-body">{s.radky.map(karticka)}</div>
+        <div className="work-stage-body">
+          {s.faze === 0 && !maPraci && <EmptyPipeline onOpen={novaPrijemka} />}
+          {s.radky.map(karticka)}
+        </div>
         <p className="work-row-sub">{data().cislo(s.vazene)} weighted</p>
       </section>
     );
@@ -121,28 +129,35 @@ export default function PipelineWorkspace() {
           <h1 className="work-title">Pipeline</h1>
           <p className="work-intro">Jobs by work phase. Move a job with its phase selector, or open it for the full detail.</p>
         </div>
-        <div className="work-toolbar">
+      </div>
+
+      {/* Kompaktní ovládací paluba: dřív tři samostatné toolbary s mezerou
+          var(--s3) 24px posouvaly board na y=540 (390) a y=416 (1440).
+          Spojení do jednoho řádku s mezerou var(--s1) 8px a jeden řádek
+          přepínače fází stačí k tomu, aby první karta začínala před y=420
+          a board před y=320, bez změny prahu a bez skrytí obsahu. */}
+      <div className="work-controls">
+        <div className="work-toolbar" role="group" aria-label="Work actions">
           <Button variant="outlined" onClick={novaPrijemka} sx={{ minHeight: 44 }}>New opportunity</Button>
           <Button variant="outlined" onClick={jdiKlienti} sx={{ minHeight: 44 }}>Clients</Button>
         </div>
-      </div>
-
-      <div className="work-toolbar" role="group" aria-label="Work scope">
-        {[["all", "All"], ["sales", "Sales"], ["delivery", "Delivery"]].map(([value, label]) => (
-          <Button key={value} data-crm-scope={value} aria-pressed={scope === value} variant={scope === value ? "contained" : "outlined"} onClick={() => nastavScope(value)} sx={{ minHeight: 44 }}>{label}</Button>
-        ))}
-      </div>
-      <div className="work-toolbar" role="group" aria-label="Work layout">
-        {[["board", "Board"], ["list", "List"]].map(([value, label]) => (
-          <Button key={value} data-crm-layout={value} aria-pressed={layout === value} variant={layout === value ? "contained" : "outlined"} onClick={() => nastavLayout(value)} sx={{ minHeight: 44 }}>{label}</Button>
-        ))}
-      </div>
-      <div className="work-toolbar" role="group" aria-label="Stages">
-        {aktivni.map((s) => (
-          <Button key={s.faze} data-crm-stage-filter={String(s.faze)} variant="outlined" sx={{ minHeight: 44 }}>
-            {s.jmeno} <span>{s.radky.length}</span>
-          </Button>
-        ))}
+        <div className="work-toolbar" role="group" aria-label="Work scope">
+          {[["all", "All"], ["sales", "Sales"], ["delivery", "Delivery"]].map(([value, label]) => (
+            <Button key={value} data-crm-scope={value} aria-pressed={scope === value} variant={scope === value ? "contained" : "outlined"} onClick={() => nastavScope(value)} sx={{ minHeight: 44 }}>{label}</Button>
+          ))}
+        </div>
+        <div className="work-toolbar" role="group" aria-label="Work layout">
+          {[["board", "Board"], ["list", "List"]].map(([value, label]) => (
+            <Button key={value} data-crm-layout={value} aria-pressed={layout === value} variant={layout === value ? "contained" : "outlined"} onClick={() => nastavLayout(value)} sx={{ minHeight: 44 }}>{label}</Button>
+          ))}
+        </div>
+        <div className="work-toolbar work-stage-switch" role="group" aria-label="Stages">
+          {aktivni.map((s) => (
+            <Button key={s.faze} data-crm-stage-filter={String(s.faze)} variant="outlined" sx={{ minHeight: 44 }}>
+              {s.jmeno} <span>{s.radky.length}</span>
+            </Button>
+          ))}
+        </div>
       </div>
 
       {layout === "board" ? (
