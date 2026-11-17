@@ -1292,12 +1292,19 @@ async function githubNadDaty(b, chyby, ukony) {
         document.querySelectorAll('.view.on').forEach(v => v.classList.remove('on'));
         window.Etalon.app.jdi('radar');
       });
+      // D75: jdi píše hash, React se překreslí až po hashchange, proto se
+      // na vykreslený pracovní prostor Radaru počká dřív, než se měří.
+      await p.waitForFunction(() => !!document.querySelector(
+        '[data-ui="vision-app-shell"][data-route="radar"] [data-ui="app-content"] [data-view="radar"]'));
       const veSkupine = await p.evaluate(() => {
-        const seo = document.querySelector('.view[data-view="radar"] [data-p="bokSeo"]');
+        const seo = document.querySelector('[data-ui="vision-app-shell"][data-route="radar"] ' +
+          '[data-ui="app-content"] [data-view="radar"] [data-p="bokSeo"]');
         return seo && seo.parentElement.dataset.p === 'bokZvenku' && !seo.classList.contains('deska-bok');
       });
       if (!veSkupine) throw new Error('SEO rozdělilo mřížku Radaru do další samostatné desky');
-      const tlacitko = p.locator('.view[data-view="radar"] [data-p="rdSeo"] [data-akce="rdSeoKlient"][data-id="k2"]');
+      const tlacitko = p.locator('[data-ui="vision-app-shell"][data-route="radar"] ' +
+        '[data-ui="app-content"] [data-view="radar"] [data-p="rdSeo"] ' +
+        '[data-akce="rdSeoKlient"][data-id="k2"]');
       await tlacitko.waitFor({ state: 'visible', timeout: 5000 });
       await tlacitko.click();
       const kam = await p.evaluate(() => ({ pohled: window.Etalon.app.aktualni, id: window.Etalon.app.arg }));
@@ -1716,12 +1723,15 @@ async function githubNadDaty(b, chyby, ukony) {
         let nejmene = 999;
         for (const kdo of ['ja', 'vsichni']) {
           await p.evaluate(k => {
-            const b = document.querySelector('.view.on [data-akce="kdo"][data-id="' + k + '"]');
+            const b = document.querySelector('[data-ui="vision-app-shell"][data-route="report"] ' +
+              '[data-ui="app-content"] [data-view="report"] ' +
+              '[data-akce="kdo"][data-id="' + k + '"]');
             if (b) b.click();
           }, kdo);
           await p.waitForTimeout(360);
           const vyska = await p.evaluate(() => {
-            const pap = document.querySelector('.view.on .s-report .papir');
+            const pap = document.querySelector('[data-ui="vision-app-shell"][data-route="report"] ' +
+              '[data-ui="app-content"] [data-view="report"].s-report .papir');
             return pap ? Math.round(pap.getBoundingClientRect().height) : 0;
           });
           const radku = Math.floor(vyska / RADEK);
@@ -2522,17 +2532,23 @@ async function prazdnaAppka(b, ukony) {
   await zkusObchuzkou('Calendar Month pojmenuje úkolové checkboxy názvem úkolu', async () => {
     await p.evaluate(() => window.Etalon.app.jdi('kalendar'));
     await p.waitForTimeout(420);
-    const month = p.locator('.view.on [data-nastroj="mesic"]');
+    // D75: obchůzka sundává třídu on z legacy pohledů, měří se React kalendář.
+    const month = p.locator('[data-ui="vision-app-shell"][data-route="kalendar"] ' +
+      '[data-ui="app-content"] [data-view="kalendar"] [data-nastroj="mesic"]');
     await month.click();
     await p.waitForFunction(() => {
-      const b = document.querySelector('.view.on [data-nastroj="mesic"]');
+      const b = document.querySelector('[data-ui="vision-app-shell"][data-route="kalendar"] ' +
+        '[data-ui="app-content"] [data-view="kalendar"] [data-nastroj="mesic"]');
       return b && b.getAttribute('aria-pressed') === 'true';
     });
-    const days = p.locator('.view.on [data-p="mrizka"]')
+    const days = p.locator('[data-ui="vision-app-shell"][data-route="kalendar"] ' +
+      '[data-ui="app-content"] [data-view="kalendar"] [data-p="mrizka"]')
       .getByRole('button', { name: /Task/ });
     if (!(await days.count())) throw new Error('Calendar Month nemá den, jehož přístupný název obsahuje Task');
     await days.first().click();
-    const checkboxes = p.locator('.view.on [data-p="denSeznam"] button[role="checkbox"][data-akce="splnUkol"]');
+    const checkboxes = p.locator('[data-ui="vision-app-shell"][data-route="kalendar"] ' +
+      '[data-ui="app-content"] [data-view="kalendar"] ' +
+      '[data-p="denSeznam"] button[role="checkbox"][data-akce="splnUkol"]');
     const pocet = await checkboxes.count();
     if (!pocet) throw new Error('detail dne nemá checkbox úkolu');
     for (let i = 0; i < pocet; i++) {
@@ -2684,11 +2700,14 @@ async function prazdnaAppka(b, ukony) {
   await zkusObchuzkou('dnes obvolat na Pending: poloha Today kreslí přesně tolik řádků co D.dnesObvolat()', async () => {
     await p.evaluate(() => window.Etalon.app.jdi('sliby'));
     await p.waitForTimeout(420);
-    await p.click('.view.on [data-akce="poloha"][data-id="dnes"]');
+    await p.click('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+      '[data-ui="app-content"] [data-view="sliby"] ' +
+      '[data-akce="poloha"][data-id="dnes"]');
     await p.waitForTimeout(800);
     return p.evaluate(() => {
       const D = window.Etalon.data;
-      const el = document.querySelector('.view.on');
+      const el = document.querySelector('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+        '[data-ui="app-content"] [data-view="sliby"]');
       const q = k => el.querySelector('[data-p="' + k + '"]');
       const fronta = D.dnesObvolat().length;
       const radku = el.querySelectorAll('[data-p="seznam"] .q-polozka').length;
@@ -2707,15 +2726,20 @@ async function prazdnaAppka(b, ukony) {
   await zkusObchuzkou('Sliby: checkbox nese nazev viditelneho slibu', async () => {
     await p.evaluate(() => window.Etalon.app.jdi('sliby'));
     await p.waitForTimeout(420);
-    await p.click('.view.on [data-akce="poloha"][data-id="sliby"]');
+    await p.click('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+      '[data-ui="app-content"] [data-view="sliby"] ' +
+      '[data-akce="poloha"][data-id="sliby"]');
     await p.waitForTimeout(420);
     await p.evaluate(() => {
-      const vsichni = document.querySelector('.view.on [data-akce="kdo"][data-kdo="vsichni"]');
+      const vsichni = document.querySelector('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+        '[data-ui="app-content"] [data-view="sliby"] ' +
+        '[data-akce="kdo"][data-kdo="vsichni"]');
       if (vsichni) vsichni.click();
     });
     await p.waitForTimeout(420);
     return p.evaluate(() => {
-      const radky = [...document.querySelectorAll('.view.on .q-polozka.slib')];
+      const radky = [...document.querySelectorAll('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+        '[data-ui="app-content"] [data-view="sliby"] .q-polozka.slib')];
       if (!radky.length) throw new Error('seznam neobsahuje zadne sliby');
       radky.forEach(radek => {
         const titul = radek.querySelector('.co');
@@ -2734,13 +2758,15 @@ async function prazdnaAppka(b, ukony) {
   await zkusObchuzkou('Deadlines: promised rows keep their text without a named checkmark image', async () => {
     await p.evaluate(() => window.Etalon.app.jdi('terminy'));
     await p.waitForTimeout(420);
-    await p.locator('.view.on[data-view="terminy"] .q-polozka').first().click();
+    await p.locator('[data-ui="vision-app-shell"][data-route="terminy"] ' +
+      '[data-ui="app-content"] [data-view="terminy"] .q-polozka').first().click();
     await p.waitForTimeout(320);
     await p.locator('.plocha.on [data-slib]').click();
     await p.waitForTimeout(320);
     await p.locator('.plocha.on .list .row').first().click();
     await p.waitForTimeout(420);
-    const rows = p.locator('.view.on[data-view="terminy"] .q-polozka');
+    const rows = p.locator('[data-ui="vision-app-shell"][data-route="terminy"] ' +
+      '[data-ui="app-content"] [data-view="terminy"] .q-polozka');
     const count = await rows.count();
     if (!count) throw new Error('Deadlines has no obligation rows');
     let promised = 0;
@@ -2763,14 +2789,18 @@ async function prazdnaAppka(b, ukony) {
   await zkusObchuzkou('Convert na Radaru převede lead na klienta a fronta leadů se vyprázdní', async () => {
     await p.evaluate(() => window.Etalon.app.jdi('radar'));
     await p.waitForTimeout(900);
-    const pred = await p.evaluate(() => document.querySelectorAll('.view.on [data-p="poptSeznam"] .row').length);
+    // D75: obchůzka sundává třídu on z legacy pohledů, měří se React Radar.
+    const seznam = '[data-ui="vision-app-shell"][data-route="radar"] ' +
+      '[data-ui="app-content"] [data-view="radar"] [data-p="poptSeznam"]';
+    const pred = await p.evaluate(s => document.querySelectorAll(s + ' .row').length, seznam);
     if (pred !== 1) throw new Error('před Convert ' + pred + ' leadů místo 1 (k5)');
-    await p.click('.view.on [data-akce="dnConvert"]');
+    await p.click('[data-ui="vision-app-shell"][data-route="radar"] ' +
+      '[data-ui="app-content"] [data-view="radar"] [data-akce="dnConvert"]');
     await p.waitForTimeout(900);
-    return p.evaluate(() => {
+    return p.evaluate(s => {
       const D = window.Etalon.data;
-      const radku = document.querySelectorAll('.view.on [data-p="poptSeznam"] .row').length;
-      const prazdno = document.querySelectorAll('.view.on [data-p="poptSeznam"] .prazdno');
+      const radku = document.querySelectorAll(s + ' .row').length;
+      const prazdno = document.querySelectorAll(s + ' .prazdno');
       const stav = D.klient('k5').stav;
       const stavu = D.aktivityKlienta('k5').filter(a => a.druh === 'stav').length;
       const osa = D.osaKlienta('k5', 1)[0];
@@ -2780,7 +2810,7 @@ async function prazdnaAppka(b, ukony) {
       if (stavu !== 1) throw new Error('aktivit druhu stav ' + stavu);
       if (!osa || osa.druh !== 'aktivita') throw new Error('první řádek osy ' + JSON.stringify(osa));
       return '1 lead před, po Convert 0 řádků a prázdno No leads waiting, k5 klient, 1 aktivita druhu stav na ose';
-    });
+    }, seznam);
   });
 
   await zkusObchuzkou('People uloží aktivitu s dalším krokem a profil zůstane otevřený', async () => {
@@ -3002,7 +3032,8 @@ async function prazdnaAppka(b, ukony) {
     await p.waitForTimeout(450);
     return p.evaluate(() => {
       const d1 = x => Math.round(x * 10) / 10;
-      const el = document.querySelector('.view.on');
+      const el = document.querySelector('[data-ui="vision-app-shell"][data-route="provoz"] ' +
+        '[data-ui="app-content"] [data-view="provoz"]');
       const svg = el.querySelector('svg.kresba[data-kresba="slunce"]');
       const tl = el.querySelector('.q-slunce-stred');
       if (!svg || !tl) throw new Error('slunce nebo jeho střed na Provozu není');
@@ -3916,8 +3947,11 @@ async function prazdnaAppka(b, ukony) {
     const A = window.Etalon.app;
     const byl = D.db.nastaveni.zustatekKdy;
     A.jdi('nastaveni');
-    await new Promise(resolve => setTimeout(resolve, 80));
-    const nast = document.querySelector('.view[data-view="nastaveni"]');
+    // D75: jdi píše hash, React se překreslí až po hashchange; 420 ms je
+    // v obchůzce ověřená pauza, kratší 80 ms mohlo změřit starý DOM.
+    await new Promise(resolve => setTimeout(resolve, 420));
+    const nast = document.querySelector('[data-ui="vision-app-shell"][data-route="nastaveni"] ' +
+      '[data-ui="app-content"] [data-view="nastaveni"]');
     const pole = nast.querySelector('[data-pole="zustatekKdy"]');
     const klic = nast.querySelector('[data-akce="kalendar"]');
     const nativni = nast.querySelector('[data-pole="zustatekKdyKalendar"]');
