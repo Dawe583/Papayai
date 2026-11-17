@@ -238,6 +238,8 @@ body .s-kasa .cash-breakdown [data-p="rozpadPrstenec"] { grid-template-columns: 
    Oprava je jedno slovo; pravidlo pro owner zustava v tez vrstve, kde je
    dnes, a token se nedeklaruje globalne.
 
+ */
+
 /* Motion reveals hierarchy only. Reduced motion keeps the complete final plot. */
 @media (prefers-reduced-motion:reduce) {
   body :is(.kresba,.graf-legenda,.graf .bars) *,
@@ -313,4 +315,38 @@ body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .graf-tabulka table.q-tabul
 }
 body .graf-tabulka tbody tr:not([hidden]) ~ tr:not([hidden]) > :is(th,td) {
   border-top: var(--w-s) solid var(--rule-d);
+}
+
+/* ============================================================
+   HIGHCHARTS ANATOMIE, TABULKOVA ALTERNATIVA
+   Zdroj: 17b-motion-charts.md:45 (HTML table export), :107-112
+   (noData/loading) a 02-apple-hig-requirements.md:272-275 (:2.8
+   descriptive column headings), :320-325 (:2.10), :455-457 (:2.11
+   VoiceOver). Highcharts ma vyslovnou AI klauzuli (:41-71), takze
+   se z nej neprebira kod, jen anatomie: caption, row label a
+   sloupec hodnot. grafy-test.js:413-449 a :795-813 uz tabulku
+   overuji; tady se jen doplnuje jeji vyprava. Zadna sirka, vyska
+   ani odsazeni kresby se nemeni, shoda.js meri sloupce na bod.
+   Sazbu ponechavame chartove vrstve vyse (radky 302-316), proto
+   jen vaha, barva, zarovnani a popisek nad tabulkou.
+   ============================================================ */
+body .graf-tabulka table caption {
+  caption-side: top;
+  padding: 0 0 8px;
+  text-align: left;
+  font-weight: 500;
+  color: var(--chart-label);
+}
+/* Ctitelne jmeno radku (scope=row) nese vyznam, nejen barvu: HIG
+   :2.11 zakazuje spolehat se na jediny kanal. */
+body .graf-tabulka th[scope="row"] {
+  text-align: left;
+  font-weight: 500;
+  color: var(--chart-ink);
+}
+/* Hodnoty stoji na jedne prave ose v tabulce stejne jako v bubline
+   (:146); bez tabular-nums by se cisla pod prstem poskakovala. */
+body .graf-tabulka td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
