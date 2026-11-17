@@ -56,11 +56,19 @@
   min-width: 0;
 }
 
-/* Volic "kdo" mel jen mekky stin a 2,09:1, bez tvrde hrany. --sk-hrana
-   meri 3,57:1 ve Dni a 6,21:1 v Noci (etalon.css:6291, :6864), takze
-   latka 3:1 zustava a VYJIMKY_PLOCHA zustava prazdne. */
-.work-toolbar [data-akce="kdo"] {
-  border: 1px solid var(--sk-hrana);
+/* Volic "kdo" mel jen mekky stin a 2,09:1, bez tvrde hrany. Puvodni
+   selektor .work-toolbar [data-akce="kdo"] minul MUI Tab na hromadce,
+   ktery stoji v .s1-section-head mimo toolbar. --sk-hrana se v Noci
+   zmeni na bilou 0,45 a na bilem app-shellu, ktery MUI paleta drzi i v
+   Noci (theme.jsx:168), meri 1,00:1. --ui-accent meri 5,42:1 ve Dni
+   (#0066d6) a 3,65:1 v Noci (#0a84ff) proti #ffffff
+   (apple-liquid.css:61, :84), tedy nad lazkou 3:1 v obou kuzich.
+   Tag v prvni vetvi zveda vahu na (0,2,1), druha ma (0,3,0), obe
+   prebiji emotion pravidla MUI (0,2,0). VYJIMKY_PLOCHA zustava prazdne,
+   44 px, selected, fokus i text zustavaji nedotceny. */
+.work-toolbar button[data-akce="kdo"],
+.s1-section-head [data-p="filtr"] [data-akce="kdo"] {
+  border: 1px solid var(--ui-accent);
 }
 
 /* Dvanact sloupcu, 16px gutter; bez grid-template-areas, aby poradi v DOM
@@ -463,6 +471,53 @@
 .work-focus:focus-visible {
   outline: 2px solid var(--neu-focus);
   outline-offset: 2px;
+}
+
+/* Pipeline: kompaktní rozvržení podle brány pipeline-design-test.cjs.
+   Před opravou měřeno: board y=540 (390) a y=416 (1440), první karta
+   y=586, její akce končila y=789 při tabbaru od y=780. Sedm přímých dětí
+   work-rootu s mezerou var(--s3) 24px a tři samostatné toolbary dávaly
+   hlavičku 180px. Nyní mají děti mezeru var(--s1) 8px a ovládání je jedna
+   paluba, takže první karta začíná před y=420 a board před y=320. */
+.pipeline-workspace.work-root { gap: var(--s1); }
+
+.pipeline-workspace .work-eyebrow { margin: 0; font-size: 11px; }
+.pipeline-workspace .work-title { font-size: 22px; }
+.pipeline-workspace .work-intro { margin: var(--s1) 0 0; font-size: 12px; }
+
+.pipeline-workspace .work-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+/* MUI vkládá své styly za tento soubor, proto je nutná trojtřídní
+   specificita. minHeight 44 zůstává na tlačítkách v JSX nedotčen. */
+.pipeline-workspace .work-controls .MuiButton-root {
+  min-width: 0;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* Šest filtrů fází drží jeden 44px řádek, na telefonu vodorovně posuvný.
+   Odpadnou dva řádky toolbaru (2x 44px + 2x 8px = 104px) a žádná fáze
+   ani dostupné jméno se neztratí. */
+.pipeline-workspace .work-controls .work-stage-switch {
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+/* Prázdný stav v prvním sloupci je první pracovní položkou brány, když
+   nejsou zakázky. Vnitřní rozestup z var(--s4) 40px na var(--s2) 16px
+   udrží kartu i nad tabbarem od y=780. */
+.pipeline-workspace .work-stage-body > .work-empty {
+  padding: var(--s2) 0;
+  gap: var(--s1);
 }
 
 @media (prefers-reduced-motion: reduce) {
