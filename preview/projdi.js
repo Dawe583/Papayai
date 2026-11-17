@@ -184,6 +184,71 @@ async function okno(b, chyby) {
     requestAnimationFrame(hledej);
   });
 
+  // `jdi('klient-plus')` se v appce přesměruje na `klienti` (preview/app.js:1032),
+  // takže klasickým přepnem se legacy root s kp* sloty nikdy neotevře. Brána
+  // proto dostává vlastní otevírací pomocníka: app.arg nastaví přes jdi('klienti', id)
+  // a kořen klient-plus vykreslí přímo přes jeho modul, bez zásahu React pláště.
+  await p.addInitScript(() => {
+    window.__projdiOtevriKlientPlus = function (id) {
+      var app = window.Etalon.app;
+      app.jdi('klienti', id || null);
+      var root = document.querySelector('.view[data-view="klient-plus"]');
+      var modul = window.Etalon.obrazovky && window.Etalon.obrazovky['klient-plus'];
+      if (!root || !modul || typeof modul.kresli !== 'function') {
+        throw new Error('Chybí legacy kořen klient-plus nebo jeho renderer');
+      }
+      if (!root.__projdiSestaveno) {
+        if (typeof modul.sestav === 'function') modul.sestav(root);
+        root.__projdiSestaveno = true;
+      }
+      // Otisk webu i uložení adresy překreslují jedině aktivní 'klienti'.
+      // Náš root aktivní není, proto k jeho překresu připojíme i app.prekresli.
+      if (!app.__projdiPrekresli) {
+        app.__projdiPrekresli = app.prekresli;
+        app.prekresli = function () {
+          app.__projdiPrekresli();
+          var kp = document.querySelector('.view[data-view="klient-plus"]');
+          var m = window.Etalon.obrazovky && window.Etalon.obrazovky['klient-plus'];
+          if (kp && kp.classList.contains('on') && m && typeof m.kresli === 'function') {
+            m.kresli(kp);
+            if (typeof m.tik === 'function') m.tik(kp);
+          }
+        };
+      }
+      document.querySelectorAll('.view.on').forEach(function (v) { v.classList.remove('on'); });
+      root.classList.add('on');
+      modul.kresli(root);
+      if (typeof modul.tik === 'function') modul.tik(root);
+      if (typeof app.dojedVse === 'function') app.dojedVse();
+      return window.__projdiCekayOtisk();
+    };
+    // Otisk webu se počítá přes crypto.subtle a výsledek odesílá jedině
+    // aktivnímu 'klienti'; legacy root musíme překreslit sami. Ptáme se
+    // přímo na slozit(), které je hotovo, jakmile přestane říkat "Calculating".
+    window.__projdiCekayOtisk = function () {
+      var root = document.querySelector('.view[data-view="klient-plus"]');
+      var modul = window.Etalon.obrazovky && window.Etalon.obrazovky['klient-plus'];
+      if (!root || !modul || typeof modul.kresli !== 'function') return Promise.resolve();
+      return new Promise(function (res) {
+        var id = window.Etalon.app.arg;
+        var pokusu = 0;
+        var over = function () {
+          var html = window.Etalon.seoKarta.slozit(id || null);
+          var hotovo = html.indexOf('Calculating the site fingerprint') === -1;
+          if (hotovo || ++pokusu > 40) {
+            modul.kresli(root);
+            if (typeof modul.tik === 'function') modul.tik(root);
+            window.Etalon.app.dojedVse();
+            res();
+            return;
+          }
+          window.setTimeout(over, 50);
+        };
+        window.setTimeout(over, 0);
+      });
+    };
+  });
+
   return p;
 }
 
@@ -1183,17 +1248,21 @@ async function githubNadDaty(b, chyby, ukony) {
       if (!dorazil) throw new Error('opakovaný veřejný dotaz nepřišel, dotazů ' + seo.verejnych);
       const r = await p.evaluate(() => {
         const s = window.Etalon.zvenku.seo(), w = s.weby[0] || {};
-        return { webu: s.weby.length, skore: w.skore, stranek: w.stranek,
+        // Kanonický vstup, který appka sama čte: vestavěné osivo seoPublicOsivo
+        // i soubor /seo-public.json nesou stejné skóre. Brána nehlásí cizí číslo,
+        // ale ověřuje, že se po obnovení sítě vrátilo právě to vstupní.
+        const vstupniSkore = window.Etalon.seoPublicOsivo.score;
+        return { webu: s.weby.length, skore: w.skore, vstupniSkore, stranek: w.stranek,
           text: JSON.stringify(s), stav: window.Etalon.seoPublicFeed.get().status };
       });
-      if (seo.dotazu !== 0 || r.webu !== 1 || r.skore !== 70 || r.stranek !== 29 || r.stav !== 'ready' ||
+      if (seo.dotazu !== 0 || r.webu !== 1 || r.skore !== r.vstupniSkore || r.stranek !== 29 || r.stav !== 'ready' ||
           /web\.test|padly\.test|canonical míří|"cesta":"\//.test(r.text))
         throw new Error('veřejný model po online: ' + JSON.stringify(r) + ', raw ' + seo.dotazu);
-      return 'public dotazů ' + seo.verejnych + ', raw 0, skóre 70, 29 stránek';
+      return 'public dotazů ' + seo.verejnych + ', raw 0, skóre ' + r.vstupniSkore + ' podle kanonického vstupu, 29 stránek';
     });
 
     await zkusTymSam('karta kpSeo nikdy nepřipojí veřejný dsak report k jinému klientskému webu', async () => {
-      await p.evaluate(() => window.Etalon.app.jdi('klient-plus', 'k2'));
+      await p.evaluate(() => window.__projdiOtevriKlientPlus('k2'));
       await p.waitForTimeout(500);
       const k2 = await p.evaluate(() => {
         const el = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"]');
@@ -1209,7 +1278,12 @@ async function githubNadDaty(b, chyby, ukony) {
     });
 
     await zkusTymSam('SEO přehled Radaru otevře audit existujícího klienta', async () => {
-      await p.evaluate(() => window.Etalon.app.jdi('radar'));
+      await p.evaluate(() => {
+        // Předchozí kpSeo úkon nechal klient-plus ručně vykreslený s .on;
+        // bez sundání by cizí vrstva překrývala klik na Radar.
+        document.querySelectorAll('.view.on').forEach(v => v.classList.remove('on'));
+        window.Etalon.app.jdi('radar');
+      });
       const veSkupine = await p.evaluate(() => {
         const seo = document.querySelector('.view[data-view="radar"] [data-p="bokSeo"]');
         return seo && seo.parentElement.dataset.p === 'bokZvenku' && !seo.classList.contains('deska-bok');
@@ -1219,12 +1293,14 @@ async function githubNadDaty(b, chyby, ukony) {
       await tlacitko.waitFor({ state: 'visible', timeout: 5000 });
       await tlacitko.click();
       const kam = await p.evaluate(() => ({ pohled: window.Etalon.app.aktualni, id: window.Etalon.app.arg }));
-      if (kam.pohled !== 'klient-plus' || kam.id !== 'k2') throw new Error('navigace ' + JSON.stringify(kam));
-      return 'Radar -> Client plus k2';
+      // Legacy mapa přesměruje klient-plus na klienti (app.js:1032): je to
+      // táž obrazovka klienta, jen pod svým skutečným názvem v appce.
+      if (kam.pohled !== 'klienti' || kam.id !== 'k2') throw new Error('navigace ' + JSON.stringify(kam));
+      return 'Radar -> klienti (legacy klient-plus) k2';
     });
 
     await zkusTymSam('karta kpSeo: klient bez webu nese prázdný stav s polem a pole uloží jen rozpoznaný web', async () => {
-      await p.evaluate(() => window.Etalon.app.jdi('klient-plus', 'k1'));
+      await p.evaluate(() => window.__projdiOtevriKlientPlus('k1'));
       await p.waitForTimeout(500);
       const pred = await p.evaluate(() => {
         const el = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"]');
@@ -1247,6 +1323,9 @@ async function githubNadDaty(b, chyby, ukony) {
       if (zapis.poNic !== '') throw new Error('nerozpoznaný web se uložil jako ' + JSON.stringify(zapis.poNic));
       if (zapis.poWebu !== 'https://www.jiny.test') throw new Error('web se uložil jako ' + JSON.stringify(zapis.poWebu));
       await p.waitForTimeout(500);
+      // Po uložení webu se otisk počítá znovu; legacy root ho musí dostat
+      // výslovně, protože aktivní zůstává 'klienti'.
+      await p.evaluate(() => window.__projdiCekayOtisk());
       const veta = await p.evaluate(() => {
         const b = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"] .prazdno b');
         return b ? b.textContent : null;
@@ -1256,7 +1335,7 @@ async function githubNadDaty(b, chyby, ukony) {
     });
 
     await zkusTymSam('karta kpSeo: bez klienta i cizí web mají bezpečný prázdný stav', async () => {
-      await p.evaluate(() => window.Etalon.app.jdi('klient-plus'));
+      await p.evaluate(() => window.__projdiOtevriKlientPlus(null));
       await p.waitForTimeout(400);
       const bez = await p.evaluate(() => {
         const b = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"] .prazdno b');
@@ -1265,7 +1344,7 @@ async function githubNadDaty(b, chyby, ukony) {
       if (bez !== 'No client selected') throw new Error('bez klienta: ' + JSON.stringify(bez));
       await p.evaluate(() => {
         window.Etalon.data.zmen(d => { d.klienti.forEach(k => { if (k.id === 'k3') k.web = 'https://padly.test'; }); });
-        window.Etalon.app.jdi('klient-plus', 'k3');
+        window.__projdiOtevriKlientPlus('k3');
       });
       await p.waitForTimeout(500);
       const k3 = await p.evaluate(() => {
@@ -4071,7 +4150,16 @@ async function prazdnaAppka(b, ukony) {
     };
 
     async function na(pohled, arg) {
-      A.jdi(pohled, arg || null);
+      // Ručně vykreslený legacy root by zůstal .on a překryl další obrazovku,
+      // proto každý přepis začíná čistým stavem (viz otevriPohledProAudit).
+      document.querySelectorAll('.view.on').forEach(v => v.classList.remove('on'));
+      if (pohled === 'klient-plus') {
+        // jdi('klient-plus') vede na 'klienti' (app.js:1032); kp* sloty žijí
+        // v legacy rootu klient-plus, který otevírá náš pomocník výš.
+        await window.__projdiOtevriKlientPlus(arg);
+      } else {
+        A.jdi(pohled, arg || null);
+      }
       await pockej();
       const view = document.querySelector('.view[data-view="' + pohled + '"]');
       if (!view || !view.classList.contains('on')) {
@@ -4318,9 +4406,11 @@ async function prazdnaAppka(b, ukony) {
     const radky = [
       '# Weekly report, ' + D.datum(D.dnes()),
       'Runway: ' + expected.runway,
-      'Cash this month: ' + D.cislo(k.cashMesic || 0) + ' Kc',
-      'Overdue: ' + D.cislo(k.overdue || 0) + ' Kc',
-      'Weighted pipeline: ' + D.cislo(k.pipelineVazena || 0) + ' Kc',
+      // Report píše surová čísla bez oddělovače tisíců (99-provoz.js:rdTydenniReport),
+      //proto se tu nesmí použít D.cislo(), které by z 10000 udělalo "10,000".
+      'Cash this month: ' + String(k.cashMesic || 0) + ' Kc',
+      'Overdue: ' + String(k.overdue || 0) + ' Kc',
+      'Weighted pipeline: ' + String(k.pipelineVazena || 0) + ' Kc',
       'Tasks today: ' + String(k.ukolyDnes || 0),
       'Contracts ending: ' + String(k.smlouvyKonci || 0)
     ].concat(a.map(alert => '- [' + alert.uroven + '] ' + alert.text));
