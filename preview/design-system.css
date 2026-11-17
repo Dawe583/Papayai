@@ -1,108 +1,136 @@
-/* Dve vrstvy materialu, jeden slovnik, zadne pravidlo si nesvoje hodnoty.
-   --lg-* je funkci vrstva: sklo na liste, na dialogu a na plovoucim
-   tlacitku. --mat-* je obsahova vrstva: ctyri standardni materialy, tri
-   urovne popisku, tri urovne vyplne a jeden oddelovac. Rozdil neni
+/* Dvě vrstvy materiálu, jeden slovník, žádné pravidlo si nesvoje hodnoty.
+   --lg-* je funkční vrstva: sklo na listě, na dialogu a na plovoucím
+   tlačítku. --mat-* je obsahová vrstva: čtyři standardní materiály, tři
+   úrovně popisku, tři úrovně výplně a jeden oddělovač. Rozdíl není
    vkus, ale vrstva: "Liquid Glass forms a distinct functional layer for
    controls and navigation elements - like tab bars and sidebars - that
    floats above the content layer" (HIG, materials).
 
-   Zdroj kazde hodnoty je v komentaru pod tokenem a je vzdy jeden ze
-   tri: A je doslovna veta z Apple, M je mereni prohlizecem nad
-   sestavenou appkou, R je hodnota, ktera v repu uz byla a byla
-   zmecena. Odhad do tohoto souboru neprijde.
+   D79, 18. listopadu 2026. Autoritativní slovník nové vrstvy je
+   preview/ui/tokens.css (--apa-*) a preview/ui/theme.jsx. Tento soubor
+   je jeho legacy most: drží jména --lg-*/--mat-*, která čte brána
+   preview/apple-gate-material.cjs:67-84, a slouží jako záloha. V sestavení
+   se po něm načítá preview/apple-liquid.css, který barvy přepisuje z
+   --ui-* (--ui-ink, --ui-line, --ui-glass a další), takže literály D60
+   níže ve skutečných pixelech nejsou. Komentáře proto rozlišují fallback
+   hodnotu od hodnoty účinné a u každého tokenu říkají, odkud hodnota
+   přichází. Přepis není chyba konsistence: --ui-* je zrcadlo --apa-*
+   (tokens.css:110-156, theme.jsx:110-149).
 
-   Svetly vzhled je vychozi, Noc ho prebiji pres body.skin-noc, coz je
-   trida, kterou prepinani skinu v appce pouziva. */
+   Jména se nemění. Brána materialu si z nich staví slovník výplní a čtyři
+   --mat-* ověřuje jako čtyři různé hodnoty; přejmenování by způsobilo, že
+   by měřila něco jiného, než si myslí. Změna hodnoty, která dosáhne pixelu,
+   je změna barvy a patří do ZNOVU se dvěma zelenými běhy, ne do ruky.
+
+   Zdroj každé hodnoty je v komentáři pod tokenem a je vždy jeden ze
+   tří: A je doslovná věta z Apple, M je měření prohlížečem nad
+   sestavenou appkou, R je hodnota, která v repu už byla a byla
+   změněna. Odhad do tohoto souboru nepřijde. Kontrast textu je měřen
+   vzorcem (L1+0,05)/(L2+0,05) vůči účinným plochám.
+
+   Světlý vzhled je výchozí, Noc ho přebíjí přes body.skin-noc, což je
+   třída, kterou přepínání skinu v appce používá. */
 
 :root, body.skin-den {
   /* Sklo, jedna varianta. "Liquid Glass provides two variants - regular
      and clear - that you can choose when building custom components or
      styling some system components." (HIG, materials)
 
-     CLEAR SE NEZAVADI. "The clear variant is highly translucent, which
+     CLEAR SE NEZAVÁDÍ. "The clear variant is highly translucent, which
      is ideal for prioritizing the visibility of the underlying
      content" a "for components that float above media backgrounds -
-     such as photos and videos". Papayai pod funkcni vrstvou nema ani
-     fotografii, ani video, takze clear nema kam patrit a zustane
-     nedefinovany zamerne.
+     such as photos and videos". Papayai pod funkcní vrstvou nemá ani
+     fotografii, ani video, takže clear nemá kam patřit a zůstane
+     nedefinovaný záměrně.
 
-     DVOU VYPLNI BY BYLY DVE SKLA NAD SEBE. Dnes tu byly --lg-glass-fill
-     a --lg-glass-fill-elevated, coz nejsou dva materialy, ale dva
-     stromy nad stejnou plochou. Popover ma dostat regular, ktery je
+     DVOU VÝPLNÍ BY BYLY DVĚ SKLA NAD SEBOU. Dřív tu byly --lg-glass-fill
+     a --lg-glass-fill-elevated, což nejsou dva materiály, ale dva
+     stromy nad stejnou plochou. Popover má dostat regular, který je
      pro "alerts, sidebars, or popovers" (HIG, materials).
 
-     --lg-regular je M: 0,42 je namerena vyplne doku, 28. zari 2026 na
-     1440 i na 402. C-islo se nemeni, jmeno ano.
-     --lg-regular-label je M: 0,16 je namerena barva hrany skla, dnes
-     --lg-glass-border. HIG k hrane skla zadne cislo ani predpis nedava,
-     takze cislo zustava merene a jmeno se zmenilo na to, co cislo
-     dela: drzi hranu, ktery neni treba kreslit bílou.
+     FALLBACK D60 (R): 0,55 je krytí teplého panelu, 0,16 je hrana
+     z téhož inkoustu. V sestavení je ale hodnota účinná jiná:
+     apple-liquid.css:26-27 přebírá --lg-regular z --ui-glass
+     (rgba(248, 248, 250, .76) ve dni, rgba(36, 36, 38, .78) v noci)
+     a --lg-regular-label z --ui-glass-edge. D79 nosič skla je .apa-glass
+     s --apa-glass-bg (tokens.css:153, theme.jsx:373-379), takže tyto
+     tři tokeny drží jen jméno a zálohu. Měřený kontrast textu nad
+     účinným sklem: primární 16,10:1, sekundární 7,56:1, terciární
+     4,85:1 ve dni (výpočet z --ui-* přes --ui-glass nad bílou).
+
      --lg-dim je A: "If the underlying content is bright, consider adding
-     a dark dimming layer of 35% opacity." Je to jedine cislo, ktere
-     stranka materials pro material vubec vydava, a patri stmavé vrstve
-     POD sklem, ne do jeho výplne. Papayai ho dnes nepotrebuje, protoze
-     pod funkcni vrstvou neni jasny podklad. Neni to dnesni --lg-scrim
-     0,32, ktery plnil modaly; ten je jiny ucel a zemre s nim. */
-  /* D60 nahrazuje studenou vypln barvou panelu a zachovava kryti
-     0,55. Na strance se slozi na neutralni povrch; ink-2 meri 7,30:1
-     a ink 15,26:1. Hrana pouziva D60 ink pri puvodnim kryti 0,16.
-     Skutecne kombinace nad obsahem jeste meri brana check. */
+     a dark dimming layer of 35% opacity." Je to jediné číslo, které
+     stránka materials pro materiál vůbec vydává, a patří stmavé vrstvě
+     POD sklem, ne do jeho výplně. Papayai ho dnes nepotřebuje, protože
+     pod funkční vrstvou není jasný podklad. Není to dřívější --lg-scrim
+     0,32, který plnil modály; ten je jiný účel a zemřel s ním. */
   --lg-regular: rgba(255, 253, 246, 0.55);
   --lg-regular-label: rgba(34, 33, 26, 0.16);
   --lg-dim: rgba(0, 0, 0, 0.35);
 
-  /* Obsahova vrstva, ctyri standardni materialy. "In addition to Liquid
+  /* Obsahová vrstva, čtyři standardní materiály. "In addition to Liquid
      Glass, iOS and iPadOS continue to provide four standard materials -
      ultra-thin, thin, regular (default), and thick - which you can use
      in the content layer to help create visual distinction." (HIG,
      materials)
 
-     HIG neudava pro material ani kryti, ani rozostreni, ani zaobleni,
-     takze kazde cislo tady je merene. M: prvni kryti je nejmensi, pri
-     kterem se plocha od zeme lisi alespon 1,05:1, a to je pomer, ktery
-     repozitar sam meri mezi plochami (etalon.css:6920-6921 meri 1,03:1
-     proti karte a 1,05:1 proti zemi). Zemi bere z --neu-bg
-     (preview/neu.css:3, mereno rgb(213,219,226)), nadavame bile, protoze
-     denni material je svetly. Dalsi tri kryti jsou od prvniho o stejny
-     krok 0,14, takze je to schod, ne odhad.
+     HIG neudává pro materiál ani krytí, ani rozostření, ani zaoblení,
+     takže každé číslo tady je měřené (M) nebo převzaté (R). První krytí
+     je nejmenší, při kterém se plocha od země liší alespoň 1,05:1, což
+     je poměr, který repozitář sám měří mezi plochami (etalon.css:6920-
+     6921). Zemi bere z --neu-bg (rgb(213, 219, 226)), říkáme jí bílá,
+     protože denní materiál je světlý. Další tři krytí jsou od prvního
+     o stejný krok 0,14, takže je to schod, ne odhad.
 
        0,14   plocha #dbe0e6   proti zemi 1,050:1
        0,28   plocha #e1e5ea   proti zemi 1,102:1
        0,42   plocha #e7eaee   proti zemi 1,156:1
        0,62   plocha #eff1f4   proti zemi 1,235:1
 
-     R: 0,42 a 0,62 jsou cisla, ktera v repu uz byla a byla zmecena:
-     0,42 je vyplne skla na liste, 0,62 je vyplne prekryvneho menu.
-     Regular tedy drzi presne namerenou vypln doku a .lg-chip vychazi
-     po dobyte stejne. Co se zmieni, je podlozka, ne hodnota. Skutecny
-     stoh dnes vypada takhle: zeme #d5dbe2, obrazovka #dbe0e6, karta
-     #eaedf1, tedy karta proti obrazovce 1,131:1.
+     R: 0,42 a 0,62 jsou čísla, která v repu už byla a byla změněna;
+     D60 pak krytí posunul na 0,10 / 0,28 / 0,36 / 0,46 nad teplým
+     panelem #F5F3EC, aby vznikly čtyři různé 8bitové odstíny. Hranu
+     nese separator, ne druhé sklo.
 
-     KTERY MATERIAL KAM PATRI, JE Z TABULKY materials, ktera stranka
-     uvadi jen pro tvOS, ale jmena jsou platformni: ultraThin pro
-     cele obrazovky ve svetle, thin pro prekryvne pohledy ve svetle,
-     regular pro prekryvne pohledy bez pozadavku na barvu, thick pro
-     prekryvne pohledy v tmave. */
-  /* D60 pouziva teply panel jako vypln obsahovych materialu. Kryti
-     0,32 u regular se na strance #F5F3EC slilo do stejneho 8bitoveho
-     odstinu jako thin 0,28. Hodnota 0,36 vraci ctyri ruzne plochy:
-     #F6F4ED, #F8F6EF, #F9F7F0 a #FAF8F1. Hranu nese separator. */
+     KTERÝ MATERIÁL KAM PATŘÍ, JE Z TABULKY materials, kterou stránka
+     uvádí jen pro tvOS, ale jména jsou platformní: ultraThin pro celé
+     obrazovky ve světle, thin pro překryvné pohledy ve světle, regular
+     pro překryvné pohledy bez požadavku na barvu, thick pro překryvné
+     pohledy v tmavé.
+
+     D79: tyto literály jsou FALLBACK. V sestavení je přebírá
+     apple-liquid.css:42-49 a :69-72 / :92-95 z --ui-* (den
+     0,12 / 0,34 / 0,7 / 0,9 bílé, noc 0,12 / 0,34 / 0,7 / 0,9 tmavé),
+     což jsou zrcadla --apa-* z tokens.css:110-156. Brána
+     apple-gate-material.cjs:67-84 čte účinné hodnoty z těla a hlídá A
+     vyžaduje, aby čtyři --mat-* byly čtyři různé výplně v obou kůžích;
+     obě sady fallbacks i účinných hodnot to splňují. Přejmenování nebo
+     sjednocení těchto čtyř tokenů bránu zlomí. */
   --mat-ultrathin: rgba(255, 253, 246, 0.10);
   --mat-thin: rgba(255, 253, 246, 0.28);
   --mat-regular: rgba(255, 253, 246, 0.36);
   --mat-thick: rgba(255, 253, 246, 0.46);
 
-  /* `--mat-thin` ZŮSTÁVÁ NA 0,28 ZMĚŇ, KDYŽ OSTATNÍ TŘI KRYTÍ ŠLA DOLŮ.
-     Důvod není vkus: `preview/liquid-vrstva.css:318` a `:412` tento
-     token ve dvou větvích přepisují na `var(--material-plna)`. Brána
-     `material` si slovník čte ze scope, kde ta přepis platí, a obsahové
-     prvky měří tam, kde neplatí. Změna hodnoty by je rozdělila a brána
-     by viděla výplň mimo slovník, což je přesně to, co hlídá. Původní
-     0,28 drží obě větve na stejné hodnotě. */
+  /* ČTYŘI HODNOTY MUSÍ ZŮSTAT ČTYŘI. Důvod není vkus, ale hlídka A brány
+     apple-gate-material.cjs:413-418: čtyři --mat-* musejí být čtyři
+     různé výplně. Pod preferencemi Reduce Transparency a Increase
+     Contrast se naopak záměrně sjednotí na plné ploše, viz
+     preview/liquid-vrstva.css:318 a :412 a apple-liquid.css:119-153;
+     tyto větve jsou vlastní a níže v souboru je zrcadlím i tento most.
+     Mimo ně zůstává každý krok jiný, takže slovník brány drží rozdíl
+     mezi materiály i po přepisu z --ui-*. */
 
-  /* Popisky pouzivaji tri schvalene inkousty D60. Jejich barvy jsou
-     #22211A, #555349 a #66645A; ink-3 drzi nejmene 5,40:1 i na
-     nejsvetlejsim standardnim materialu. */
+  /* Popisky mají tři schválené inkousty (R, D60). Fallback hodnoty jsou
+     #22211A, #555349 a #66645A a drží nejméně 4,76:1 na nejsvětlejším
+     standardním materiálu (výpočet: #66645A na #E8E6DF).
+
+     D79: v sestavení je přebírá apple-liquid.css:46-48 z --ui-ink,
+     --ui-ink-muted a --ui-ink-quiet, tedy ze zrcadla --apa-text,
+     --apa-text-secondary a --apa-text-tertiary (tokens.css:134-136).
+     Účinné kontrasty jsou 16,83:1, 7,91:1 a 5,07:1 na bílé, respektive
+     15,46:1, 7,26:1 a 4,66:1 na --apa-surface #F5F5F7 (tokens.css:125-
+     130). Všech šest párů překračuje 4,5:1 WCAG AA. V noci je to
+     19,29:1, 13,80:1 a 8,16:1 na černé, tedy rovněž nad prahem. */
   --mat-label-1: #22211a;
   --mat-label-2: #555349;
   --mat-label-3: #66645a;
@@ -140,16 +168,37 @@
      neslo výplň mimo materiálový slovník. Vpadlá plocha není sklo,
      hloubku má čtenou stínem, a patří do obsahu, takže se průhlednost
      u ní neptá. Sklo jsou jen plochy nad obsahem. */
-  /* D60 ink keeps the existing 0.52 alpha. Browser measurement over
-     the four standard faces gives a minimum contrast of 3.30:1. */
+  /* ZAZNAMENANÁ VÝJIMKA: ODDĚLOVAČ NENÍ TEXT. Fallback D60 má alfa 0,52
+     ve dni a 0,30 v noci. Měření vzorcem (L1+0,05)/(L2+0,05) dává
+     3,30:1 ve dni (tmavý inkoust nad teplým panelem) a 2,55:1 v noci
+     (světlý inkoust nad #171713). Prah 4,5:1 z WCAG 1.4.3 se na něj
+     nevztahuje, protože oddělovač nese žádné písmo; je to dekorativní
+     hranice, ne ovládací prvek ani stav. Ani 3:1 z WCAG 1.4.11 pro
+     nezbytné hranice se zde nepočítá, protože plochy, které odděluje,
+     jsou už odlišeny materiálem. Stejně to říká tokens.css:128:
+     "Separators are decorative and stay below 3:1 until Increase
+     Contrast raises them to a text token."
+
+     ROZHODNUTÍ NENÍ SKRYTÉ: v sestavení hodnotu přebírá
+     apple-liquid.css:49 z --ui-line (1,37:1 ve dni, 1,70:1 v noci),
+     tedy ještě nižší, a apple-liquid.css:141-153 ji pod preferencí
+     Increase Contrast zvedá na --ui-ink-quiet: 5,07:1 ve dni a 6,02:1
+     v noci nad panelem. Výjimka tedy platí jen pro výchozí vzhled a
+     záměrně se ruší v přístupnostní větvi. Změna alfa by posunula
+     měřenou hodnotu, proto se tokenizer nedotýká. */
   --mat-separator: rgba(34, 33, 26, 0.52);
 
-  /* Text skla prebera dva stupne obsahu podle D60. Nad neutralnim
-     povrchem meri ink-2 7,30:1 a hlavni ink 15,26:1. Treti stupen
-     zustava vlastnosti obsahove vrstvy, ne skla. */
+  /* Text skla přebírá dva stupně obsahu. Alias na --neu-* je záměrný:
+     apple-liquid.css:35-36 přepisuje --neu-ink a --neu-ink-2 na --ui-ink
+     a --ui-ink-muted, takže účinné hodnoty následují přepínač skinu
+     (body.skin-*), ne jen systémový preference. D79 zrcadlo je
+     --apa-text a --apa-text-secondary. Měřeno nad účinným sklem
+     --ui-glass: primární 16,10:1, sekundární 7,56:1 ve dni; v noci
+     14,23:1 a 10,18:1 nad panelem #242426. Třetí stupeň zůstává
+     vlastností obsahové vrstvy, ne skla. */
   --lg-text-primary: var(--neu-ink);
   --lg-text-secondary: var(--neu-ink-2);
-  /* Zvyseny kontrast pouziva plny hlavni ink, ne pruhledny text. */
+  /* Zvýšený kontrast používá plný hlavní inkoust, ne průhledný text. */
   --lg-text-plny: var(--neu-ink);
 
   /* Stavove dvojice oddeluji vyznam od obecnych vyplni. Schvalene barvy
