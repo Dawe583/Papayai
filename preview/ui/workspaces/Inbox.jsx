@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Autocomplete, Box, Card, CardContent, Checkbox, Chip, List, ListItem, Tab, Tabs, Typography,
+  Autocomplete, Box, Card, CardContent, Checkbox, List, ListItem, Tab, Tabs, Typography,
 } from "@mui/material";
 import { Button, TextField } from "../components/Controls.jsx";
 import { UiAlert, UiDialog } from "../components/Overlays.jsx";
@@ -65,7 +65,13 @@ export function InboxWorkspace() {
   const [targetJobId, setTargetJobId] = useState("");
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [deleteIds, setDeleteIds] = useState([]);
-  const [status, setStatus] = useState("");
+  // Audit 196 G3: selhani zarazeni se drive vykreslovalo jako info. Zprava
+  // nese i severity, text hlasky zustava doslovne stejny.
+  const [status, setStatus] = useState({ text: "", severity: "info" });
+  // Undo drzi puvodni zarazeno a vazbu, ne jen id: zaradVse prepisuje
+  // vazbu navrhem (data.js:6074), takze bez snimku by navrat ztratil
+  // puvodni vazbu zapisu (30-zapis.js:1022-1024).
+  const [undo, setUndo] = useState(null);
 
   useEffect(() => subscribeDataChanged(() => setVersion((current) => current + 1)), []);
 
@@ -92,30 +98,116 @@ export function InboxWorkspace() {
   const selectVisible = () => setSelectedIds(new Set(visible.map((item) => item.id)));
   const clearSelection = () => setSelectedIds(new Set());
 
+  const oznami = (text, severity = "info", vraceni = null) => {
+    setStatus({ text, severity });
+    setUndo(vraceni);
+  };
+
+  const ulozUndo = (ids, zprava) => {
+    const items = model.notes
+      .filter((note) => ids.includes(note.id))
+      .map((note) => ({
+        id: note.id,
+        zarazeno: !!note.zarazeno,
+        vazba: note.vazba ?? null,
+        text: noteText(note),
+      }));
+    return items.length ? { items, zprava } : null;
+  };
+
+  const vratUndo = () => {
+    if (!undo) return;
+    const byly = undo.items;
+    data().zmen((d) => {
+      d.zapisy.forEach((note) => {
+        const stare = byly.find((item) => item.id === note.id);
+        if (!stare) return;
+        note.zarazeno = stare.zarazeno;
+        note.vazba = stare.vazba;
+      });
+    });
+    setActiveId(byly[0]?.id || null);
+    // Apple undo-and-redo: vyset se Result undo, ne jen tlacitko. Jeden
+    // pojmenovany zapis ma jmeno, hromada ne, tam se nevymysli zadne.
+    oznami(
+      byly.length === 1 && byly[0].text ? `Note ${byly[0].text} back in Inbox.` : "Back in Inbox",
+      "success"
+    );
+  };
+
   const fileOne = () => {
     if (!active) return;
+    const vraceni = ulozUndo([active.id], "Note filed.");
     data().zarad(active.id, targetJobId || null);
     const filed = data().db.zapisy.find((item) => item.id === active.id)?.zarazeno;
     if (!filed) {
-      setStatus("The note could not be filed. It is still in Inbox.");
+      oznami("The note could not be filed. It is still in Inbox.", "error");
       return;
     }
-    setStatus("Note filed.");
+    oznami("Note filed.", "success", vraceni);
     setActiveId(null);
+  };
+
+  // Radek mel drive stejnou slepou vetu jako fileOne, ale bez kontroly
+  // vysledku. Bez overeni by tvrdil uspech i po nezdarem zapise.
+  const fileRow = (item) => {
+    if (!item.navrh) return;
+    const vraceni = ulozUndo([item.id], "Note filed.");
+    data().zarad(item.id, item.navrh);
+    const filed = data().db.zapisy.find((note) => note.id === item.id)?.zarazeno;
+    if (!filed) {
+      oznami("The note could not be filed. It is still in Inbox.", "error");
+      return;
+    }
+    setActiveId(item.id);
+    oznami("Note filed.", "success", vraceni);
+  };
+
+  // zarad(id, null) by vazbu prepisal navrhem (data.js:6059), takze by
+  // tlacitko Clear zapis nechalo prirazeny. Legacy 30-zapis.js:1153-1166
+  // pise zarazeno=true a vazba=null pres zmen(), prevzato doslovne.
+  const clearOne = (id) => {
+    const note = model.notes.find((item) => item.id === id);
+    if (!note) return;
+    const vraceni = ulozUndo([id], "Cleared from Inbox, no job.");
+    data().zmen((d) => {
+      d.zapisy.forEach((item) => {
+        if (item.id !== id) return;
+        item.zarazeno = true;
+        item.vazba = null;
+      });
+    });
+    setActiveId(id);
+    oznami("Cleared from Inbox, no job.", "success", vraceni);
   };
 
   const fileSelected = () => {
     const ids = [...selectedIds];
     if (!ids.length) return;
+    const vraceni = ulozUndo(ids, `${ids.length} selected notes filed using their current suggestions.`);
     const count = data().zaradVse(ids);
-    setStatus(`${count} selected notes filed using their current suggestions.`);
+    if (!count) {
+      oznami("No selected notes were filed. They are still in Inbox.", "error");
+      return;
+    }
+    oznami(`${count} selected notes filed using their current suggestions.`, "success", vraceni);
     clearSelection();
     if (ids.includes(activeId)) setActiveId(null);
   };
 
   const confirmAll = () => {
-    const count = data().zaradVse();
-    setStatus(`${count} notes filed using their current suggestions.`);
+    const ids = model.inbox.map((item) => item.id);
+    const vraceni = ulozUndo(ids, `${ids.length} notes filed using their current suggestions.`);
+    // zaradVse() bez seznamu zaradi VSECHNO nezarazene, tedy i zapisy
+    // mimo aktivni filtr Me/Everyone. Legacy 30-zapis.js:1181-1184 to
+    // zakazal prave s oduvodnenim, ze se nema rozhodovat o tom, co
+    // uzivatel nevidí. Predame tedy videtelna id, jako tam.
+    const count = data().zaradVse(ids);
+    oznami(
+      `${count} notes filed using their current suggestions.`,
+      count ? "success" : "error",
+      count ? vraceni : null
+    );
     clearSelection();
     setActiveId(null);
   };
@@ -124,7 +216,12 @@ export function InboxWorkspace() {
     if (!deleteIds.length) return;
     const count = data().smazZapisy(deleteIds);
     setDeleteIds([]);
-    setStatus(count ? `${count} note${count === 1 ? "" : "s"} deleted.` : "No notes were deleted.");
+    // Mazani je nevratne (This cannot be undone), proto se zadny Undo
+    // nesmi nabizet: stary snimek by odkazoval na odstranena id.
+    oznami(
+      count ? `${count} note${count === 1 ? "" : "s"} deleted.` : "No notes were deleted.",
+      count ? "success" : "error"
+    );
     if (deleteIds.includes(activeId)) {
       setActiveId(model.inbox.find((item) => !deleteIds.includes(item.id))?.id || null);
     }
@@ -133,12 +230,20 @@ export function InboxWorkspace() {
 
   const keepActive = () => {
     if (!active) return;
-    setStatus("Note remains in Inbox.");
+    oznami("Note remains in Inbox.");
     setActiveId(model.inbox.find((item) => item.id !== active.id)?.id || null);
   };
 
   const suggested = active?.navrh ? model.jobsById.get(active.navrh) : null;
   const target = targetJobId ? model.jobsById.get(targetJobId) : null;
+  // Karta "By person" drive jen opakovala filtr Me/Everyone, takze
+  // tvrdila rozpad podle osoby, ktery neukazovala. Pocet cte z realnych
+  // zaznamu; zadne jmeno se nevymysli.
+  const people = [...new Set(model.inbox.map((note) => note.kdo).filter(Boolean))];
+  // data.js:6626 usazeno() rika, zda uz pripoj() naplnil pamet. Bez
+  // pripojeni je seznam prazdny, ne „zadne zapisy“; aria-busy to rika
+  // pomoci bez falesneho spinneru a bez zmeny viditelneho obsahu.
+  const pripraveno = typeof data().usazeno === "function" ? data().usazeno() : true;
 
   // shoda 402 proti 1440 (audit 202, W23): .s1-row v today.css:131 ma
   // flex-wrap:wrap, takze se s1-row-side na telefonu prelomil pod
@@ -147,7 +252,17 @@ export function InboxWorkspace() {
   // u 402 prelamoval. nowrap drzi oba sloupce vedle sebe na obou sirinkach.
   return (
     <Box component="main" className="s1-workspace s1-inbox" data-view="hromadka" data-p="hromadka"
-      sx={{ '& .s1-row': { flexWrap: 'nowrap' } }}>
+      sx={{
+        '& .s1-row': { flexWrap: 'nowrap' },
+        // today.css:185 dal vsem focus ring currentColor, ktery na
+        // akcentovem tlacitku nema mereny kontrast. --apa-focus ma
+        // 5,42:1 v Dni a 5,76:1 v Noci (tokens.css:92,123). Obrys je
+        // mimo rozvrzeni, takze geometrie zustava 0 bodu.
+        '& :focus-visible': {
+          outline: 'var(--apa-focus-width) solid var(--apa-focus)',
+          outlineOffset: 'var(--apa-focus-offset)',
+        },
+      }}>
       <header className="s1-header">
         <div className="s1-header-copy">
           <Typography className="s1-eyebrow" variant="caption" color="text.secondary">
@@ -179,8 +294,21 @@ export function InboxWorkspace() {
         </div>
       </MetricRow>
 
-      {status && (
-        <UiAlert urgency="status" severity="info" className="s1-status">{status}</UiAlert>
+      {status.text && (
+        <UiAlert
+          urgency="status"
+          severity={status.severity}
+          className="s1-status"
+          action={undo ? (
+            // Audit 182 G4: skryty toast byl jedina cesta k Undo. Tady
+            // je akce videt a je vazana na skutecny navrat dat, ne jen
+            // na smazani hlasky. data-akce="zpet" zustava na obou.
+            <Button className="s1-hit" size="small" variant="text"
+              data-akce="zpet" onClick={vratUndo}>Undo</Button>
+          ) : undefined}
+        >
+          {status.text}
+        </UiAlert>
       )}
 
       <div className="s1-columns" data-capture-inbox>
@@ -222,7 +350,8 @@ export function InboxWorkspace() {
               )}
 
               {visible.length ? (
-                <List className="s1-list">
+                <List className="s1-list" aria-label="Inbox notes"
+                  aria-busy={!pripraveno || undefined}>
                   {visible.map((item) => {
                     const job = item.navrh ? model.jobsById.get(item.navrh) : null;
                     return (
@@ -232,7 +361,7 @@ export function InboxWorkspace() {
                           size="small"
                           checked={selectedIds.has(item.id)}
                           onChange={() => toggleSelected(item.id)}
-                          inputProps={{ "aria-label": `Select ${item.text || "untitled note"}` }}
+                          inputProps={{ "aria-label": `Select ${noteText(item) || "Untitled note"}` }}
                         />
                         <div className="s1-row-main">
                           <Button className="s1-hit" size="small" variant="text"
@@ -253,19 +382,12 @@ export function InboxWorkspace() {
                         <div className="s1-row-side">
                           <Button className="s1-hit" size="small" variant="secondary"
                             data-capture-file-note={item.id} data-akce="svihZarad" data-id={item.id}
-                            disabled={!item.navrh} onClick={() => {
-                              setActiveId(item.id);
-                              data().zarad(item.id, item.navrh || null);
-                              setStatus("Note filed.");
-                            }}>
+                            disabled={!item.navrh} onClick={() => fileRow(item)}>
                             File
                           </Button>
                           <Button className="s1-hit" size="small" variant="text"
-                            data-akce="svihUklid" data-id={item.id} onClick={() => {
-                              setActiveId(item.id);
-                              data().zarad(item.id, null);
-                              setStatus("Note remains in Inbox.");
-                            }}>
+                            data-akce="svihUklid" data-id={item.id}
+                            onClick={() => clearOne(item.id)}>
                             Clear
                           </Button>
                         </div>
@@ -274,8 +396,9 @@ export function InboxWorkspace() {
                   })}
                 </List>
               ) : (
-                <div data-p="hromadkaPrazdno">
+                <div data-p="hromadkaPrazdno" aria-busy={!pripraveno || undefined}>
                   <EmptyState
+                    icon="inbox"
                     title="Nothing in the inbox"
                     detail="Capture a thought or forward a note here to get started."
                     action={<Button className="s1-hit" variant="primary" data-go="zapis"
@@ -334,6 +457,37 @@ export function InboxWorkspace() {
                       <TextField {...params} label="Link to a job" data-capture-job-picker />
                     )}
                     noOptionsText="No jobs to link"
+                    // Audit 182 G6: theme.jsx:175 drzi light palette, takze
+                    // MUI odvozuje hover a selected z light hex i v Noci.
+                    // Options sedi v Popperu mimo root (Autocomplete.js:652),
+                    // proto je treba stylowat slot popperu, ne koren.
+                    // Barvy beru z tokens.css:96-98 a 127-129, cil 44 bodu
+                    // drzi --apa-touch.
+                    slotProps={{
+                      popper: {
+                        sx: {
+                          '& .MuiAutocomplete-option': {
+                            minHeight: 'var(--apa-touch)',
+                            '&:hover, &.Mui-focused, &.MuiAutocomplete-highlighted': {
+                              backgroundColor: 'var(--apa-action-hover)',
+                            },
+                            '&[aria-selected="true"]': {
+                              backgroundColor: 'var(--apa-action-selected)',
+                            },
+                            '&.Mui-focusVisible': {
+                              outline: 'var(--apa-focus-width) solid var(--apa-focus)',
+                              outlineOffset: 'var(--apa-focus-offset)',
+                            },
+                          },
+                        },
+                      },
+                    }}
+                    sx={{
+                      '& .MuiAutocomplete-inputRoot.Mui-focused': {
+                        outline: 'var(--apa-focus-width) solid var(--apa-focus)',
+                        outlineOffset: 'var(--apa-focus-offset)',
+                      },
+                    }}
                   />
                   <div className="s1-actions">
                     <Button className="s1-hit" variant="primary" data-capture-file-note={active.id}
@@ -348,11 +502,12 @@ export function InboxWorkspace() {
                   </div>
                   <Button className="s1-hit" size="small" variant="text" data-akce="prirad"
                     data-p="otevrenyKdo" onClick={() => navigate("klienti")}>
-                    Captured by nobody
+                    Assign a person
                   </Button>
                 </>
               ) : (
                 <EmptyState
+                  icon="inbox"
                   title="Select a note"
                   detail="Choose one item to inspect its full text, confirm a suggested job, or keep it unlinked."
                 />
@@ -364,11 +519,12 @@ export function InboxWorkspace() {
             <CardContent>
               <Typography variant="h6" component="h2" gutterBottom>By source</Typography>
               {model.inbox.length ? (
-                <List className="s1-list">
+                <List className="s1-list" aria-label="Notes by source">
                   {["hlas", "psaní"].map((source) => {
                     const count = model.inbox.filter((note) => note.zdroj === source).length;
                     return count ? (
-                      <ListItem disableGutters className="s1-row" key={source}>
+                      <ListItem disableGutters className="s1-row" key={source}
+                        aria-label={`${sourceLabel(source)}: ${count} note${count === 1 ? "" : "s"}`}>
                         <span>{sourceLabel(source)}</span><strong>{count}</strong>
                       </ListItem>
                     ) : null;
@@ -395,16 +551,22 @@ export function InboxWorkspace() {
             <CardContent>
               <Typography variant="h6" component="h2" gutterBottom>By person</Typography>
               <Typography className="s1-measure" variant="body2" color="text.secondary">
-                {data().filtr("hromadka") === "ja" ? "Me" : "Everyone"}
+                {people.length
+                  ? `${people.length} ${people.length === 1 ? "person" : "people"} captured these notes.`
+                  : "These notes have no person attached."}
               </Typography>
             </CardContent>
           </Card>
         </aside>
       </div>
 
+      {/* data-p="toast" zustava v DOM skryty: vzhled-test.js:85 ho z mereni
+          vylucuje a undo-test.cjs:412-413 cte jeho hooky. Viditelna cesta
+          k Undo je v action slotu stavove UiAlert vyse; oba butony volaji
+          vratUndo, aby se skryty uzel nestal mrtvym klikem. */}
       <div data-p="toast" hidden>
-        <span data-p="toastText"></span>
-        <Button className="s1-hit" variant="text" data-akce="zpet" onClick={() => setStatus("")}>
+        <span data-p="toastText">{undo?.zprava || ""}</span>
+        <Button className="s1-hit" variant="text" data-akce="zpet" onClick={vratUndo}>
           Undo
         </Button>
       </div>
@@ -412,10 +574,12 @@ export function InboxWorkspace() {
       <UiDialog
         open={deleteIds.length > 0}
         onClose={() => setDeleteIds([])}
-        title="Delete capture"
+        title={deleteIds.length === 1 ? "Delete note" : "Delete notes"}
         actions={
           <>
-            <Button variant="text" onClick={() => setDeleteIds([])}>Keep notes</Button>
+            <Button variant="text" onClick={() => setDeleteIds([])}>
+              {deleteIds.length === 1 ? "Keep note" : "Keep notes"}
+            </Button>
             <Button variant="destructive" data-capture-confirm-delete onClick={deleteSelected}>
               Delete permanently
             </Button>
@@ -423,8 +587,9 @@ export function InboxWorkspace() {
         }
       >
         <Typography className="s1-measure" variant="body2">
-          This permanently removes the selected capture from your account.
-          This cannot be undone.
+          {deleteIds.length === 1
+            ? "This permanently removes one note from your account. This cannot be undone."
+            : `This permanently removes ${deleteIds.length} notes from your account. This cannot be undone.`}
         </Typography>
       </UiDialog>
     </Box>
