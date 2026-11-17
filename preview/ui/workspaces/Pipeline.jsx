@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { Box, Button, MenuItem, Select } from "@mui/material";
 import AppIcon from "../AppIcon.jsx";
 import { subscribeDataChanged } from "../data-events.js";
@@ -42,6 +43,15 @@ function kanbanData() {
 export default function PipelineWorkspace() {
   const [scope, setScope] = useState("all");
   const [layout, setLayout] = useState("board");
+
+  /* shoda.js:462 cte aria-pressed hned po kliknuti, bez cekani na dalsi
+     mikroukol. React 18 odklada prepis sync lany do mikroukolu, takze by
+     List porad vratil "false" a brana by do konzole vydala 4 chyby
+     "state not applied" (2x 402 a 2x 1440). flushSync prepis provede
+     hned; prepinac dale ridi skutecny stav board/list, zadny fingovany
+     atribut. */
+  const nastavScope = (value) => flushSync(() => setScope(value));
+  const nastavLayout = (value) => flushSync(() => setLayout(value));
 
   useEffect(() => subscribeDataChanged(() => {}), []);
 
@@ -119,12 +129,12 @@ export default function PipelineWorkspace() {
 
       <div className="work-toolbar" role="group" aria-label="Work scope">
         {[["all", "All"], ["sales", "Sales"], ["delivery", "Delivery"]].map(([value, label]) => (
-          <Button key={value} data-crm-scope={value} aria-pressed={scope === value} variant={scope === value ? "contained" : "outlined"} onClick={() => setScope(value)} sx={{ minHeight: 44 }}>{label}</Button>
+          <Button key={value} data-crm-scope={value} aria-pressed={scope === value} variant={scope === value ? "contained" : "outlined"} onClick={() => nastavScope(value)} sx={{ minHeight: 44 }}>{label}</Button>
         ))}
       </div>
       <div className="work-toolbar" role="group" aria-label="Work layout">
         {[["board", "Board"], ["list", "List"]].map(([value, label]) => (
-          <Button key={value} data-crm-layout={value} aria-pressed={layout === value} variant={layout === value ? "contained" : "outlined"} onClick={() => setLayout(value)} sx={{ minHeight: 44 }}>{label}</Button>
+          <Button key={value} data-crm-layout={value} aria-pressed={layout === value} variant={layout === value ? "contained" : "outlined"} onClick={() => nastavLayout(value)} sx={{ minHeight: 44 }}>{label}</Button>
         ))}
       </div>
       <div className="work-toolbar" role="group" aria-label="Stages">
