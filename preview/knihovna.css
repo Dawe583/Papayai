@@ -101,14 +101,13 @@
   --e-12: 0 7px 8px -4px rgba(0,0,0,0.2), 0 12px 17px 2px rgba(0,0,0,0.14), 0 5px 22px 4px rgba(0,0,0,0.12);
   --e-16: 0 8px 10px -5px rgba(0,0,0,0.2), 0 16px 24px 2px rgba(0,0,0,0.14), 0 6px 30px 5px rgba(0,0,0,0.12);
 
-  /* Prstenec zaostření. HeroUI má focus.DEFAULT na blue[500], tedy na
-     téže hodnotě jako primární akcent (theme/dist/colors/semantic.js,
-     stupnice v colors/blue.js:27), takže se prstenec a akcent nedají
-     rozejít ani omylem. Zapisuje se přes --akcent, ne opsanou hodnotou:
-     kdo přebarví akcent, přebarví i prstenec, a to je správně.
-     Tloušťka a odsazení jsou HeroUI button.js:240 az 242, tedy
-     outline-2 a outline-offset-2. */
-  --prstenec: var(--akcent);
+  /* Prstenec zaostření SE TADY UŽ NENASTAVUJE. Původní --prstenec:
+     var(--akcent) zůstal blue 700 i po přebarvení akcentu kůže, protože
+     vlastní vlastnost se dosazuje tam, kde je zapsaná, ne kde se čte
+     (etalon.css:6147 az 6154). Etalon ho přepočítává na
+     body:is(.skin-den,.skin-noc) z --neu-focus a v noci znovu na :6819.
+     Tloušťka a odsazení jsou HeroUI button.js:240 az 242, tedy outline-2
+     a outline-offset-2; knihovna hodnotu jen čte u výčtu rodin níž. */
 
   /* Doby, které etalon ještě nemá. MUI createTransitions.js: standard
      300 a complex 375. Standard nese jezdec ukazatele u záložek
@@ -300,9 +299,11 @@ body:is(.skin-den,.skin-noc) {
 
    Proč vůbec jiná barva než tuš: prstenec z tuše splývá s obrysem
    .q-btn.obrys a s linkou .q-pole.obrys, tedy přesně tam, kde se
-   nejčastěji ostří klávesnicí. Modrá 500 dá proti bílé ploše 4.9:1
-   a proti černé v Noci (blue 400 #338ef7) 7.6:1, tedy nad 3:1, které
-   WCAG žádá po netextovém prvku. */
+   nejčastěji ostří klávesnicí. Barvu dnes drží --neu-focus z etalonu
+   (denní kůže 6,28:1 proti zemi, 6,05:1 proti desce a 8,18:1 proti
+   spodku karty, etalon.css:6140 az 6145; noc se počítá z blue 800,
+   etalon.css:5827 az 5828). Stará čísla 4,9:1 a 7,6:1 popisovala
+   HeroUI blue 500 a 400 a v sestavené appce neplatila. */
 :is(.q-btn, .q-fab, .q-chip.klik, .q-chip .smaz, .q-segment, .q-tab,
     .q-polozka.klik, .q-nabidka-polozka, .q-strana, .q-vypinac,
     .q-zatrzitko, .q-radio, .q-jezdec-hlava, .q-pole-vstup, .q-vyber-vstup,
@@ -2872,7 +2873,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   box-shadow: var(--e-8);
   transition: transform var(--t-plocha-out) var(--ease-in);
 }
-.skin-noc .q-plachta { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-plachta { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-plachta.zprava { top: 0; bottom: 0; right: 0; width: min(100%, 300px); transform: translateX(100%); border-radius: var(--r-m) 0 0 var(--r-m); }
 .q-plachta.zleva { top: 0; bottom: 0; left: 0; width: min(100%, 300px); transform: translateX(-100%); border-radius: 0 var(--r-m) var(--r-m) 0; }
 .q-plachta.shora { left: 0; right: 0; top: 0; transform: translateY(-100%); border-radius: 0 0 var(--r-m) var(--r-m); }
@@ -2921,7 +2922,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   transform: translateY(100%);
   transition: transform var(--t-plocha-out) var(--ease-in);
 }
-.skin-noc .q-zasuvka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-zasuvka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-zasuvka.je-otevreno,
 .q-zaves.je-otevreno > .q-zasuvka { transform: none; transition: transform var(--t-plocha-in) var(--ease-out); }
 .q-zasuvka .rukojet { width: 36px; height: 4px; margin: 8px auto 0; border-radius: var(--r-plny); background: var(--plocha-4); flex: none; }
@@ -2947,7 +2948,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   box-shadow: var(--e-8);
   overflow: hidden;
 }
-.skin-noc .q-prikaz { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-prikaz { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-prikaz-radek { display: flex; align-items: center; gap: var(--u); padding: 0 12px; height: 44px; border-bottom: var(--w-s) solid var(--rule-d); }
 .q-prikaz-radek .ikona { color: var(--ink-3); flex: none; display: flex; }
 .q-prikaz-radek input {
@@ -3140,7 +3141,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   transform-origin: top left;
   animation: q-vizitka-prichod var(--t-plocha-in) var(--ease-out) both;
 }
-.skin-noc .q-vizitka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-vizitka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 @keyframes q-vizitka-prichod {
   from { opacity: 0; transform: translateY(-4px) scale(0.96); }
   to { opacity: 1; transform: none; }
@@ -3201,7 +3202,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   transition: opacity var(--t-plocha-out) var(--ease-in),
               transform var(--t-plocha-out) var(--ease-in);
 }
-.skin-noc .q-popover { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-popover { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-popover.dole { top: calc(100% + 8px); left: 0; }
 .q-popover.nade { bottom: calc(100% + 8px); left: 0; transform-origin: bottom left; transform: translateY(4px) scale(0.96); }
 .q-popover.je-otevreno {
@@ -3406,8 +3407,8 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   color: var(--ink);
   box-shadow: var(--e-1);
 }
-.skin-noc .q-toggle-skupina-polozka[aria-checked="true"],
-.skin-noc .q-toggle-skupina-polozka[aria-pressed="true"] {
+body:is(.skin-den,.skin-noc).skin-noc .q-toggle-skupina-polozka[aria-checked="true"],
+body:is(.skin-den,.skin-noc).skin-noc .q-toggle-skupina-polozka[aria-pressed="true"] {
   box-shadow: inset 0 0 0 var(--w-s) var(--rule-d);
 }
 
