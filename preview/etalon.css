@@ -3463,7 +3463,7 @@ body:is(.skin-den,.skin-noc) .skupina { background: var(--panel-a); }
 @media (hover: hover) {
   .pill:hover::before { opacity: 0.08; }
 }
-.pill:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+.pill:focus-visible { outline: var(--apa-focus-width, 2px) solid var(--akcent); outline-offset: var(--apa-focus-offset, 2px); }
 /* Guma: stisk je okamžitý a zapadne, návrat je pomalejší. Gumový kus se
    zploští a o kousek se rozšíří, protože se nemá kam ztratit. Poměr je
    svislý 0,955 a vodorovný 1,004. Adaptované z Uiverse.io, autor
@@ -7943,9 +7943,16 @@ body:is(.skin-den,.skin-noc) :is(input.psaci, input.rucne, select):not(.datum *)
    rgba(0,0,0,0.87) solid 2px přes celou šířku 370 bodů, roh 0, svit
    3 body pod ním nebyl znát. Dva výběrové znaky do výčtu a obtah je
    1 bod akcentu jako všude (vkus T5: ostrá linka plus svit). */
-body:is(.skin-den,.skin-noc) :is(button, input, textarea, select, .pill, [data-go], [data-akce], [data-back], [data-i], [role="button"]):not(.q-pole-vstup):focus-visible {
+/* D79: Tohle je jediná kanonická barva a tloušťka prstence v legacy
+   vrstvě; výše uvedený černý obtah 2 px je jen záloha pro prvky, které
+   výčet nepojme (viz řádek výš), a nízká .pill varianta bez !important
+   se zde sjednocuje. Nový prstenec už nesmí přibýt: každý další by
+   musel vyhrát váhový souboj a ohrozil by brány, které čtou
+   outlineStyle solid na zaostřeném tlačítku (premium-nasucho.js:36,
+   neu-nasucho.js:771). React má svůj --apa-focus a je z výčtu vyňat. */
+body:is(.skin-den,.skin-noc) :is(button, input, textarea, select, .pill, [data-go], [data-akce], [data-back], [data-i], [role="button"]):not(.q-pole-vstup):not(:where(#papayai-vision-shell-root *)):focus-visible {
   outline: 1px solid var(--akcent) !important;
-  outline-offset: 2px !important;
+  outline-offset: var(--apa-focus-offset, 2px) !important;
 }
 /* 1. ZÁŘÍ, DRUHÝ BĚH: SVIT SE NIKDY NEVYKRESLIL, VÁHA. Sonda klávesou
    Tab na sestavené appce: zaostřené pole i tlačítko měly box-shadow
