@@ -81,6 +81,24 @@ export const CSS_VARIABLES = Object.freeze([
   "--apa-glass-border",
   "--apa-glass-blur",
   "--apa-glass-shadow",
+  /* W12: scrim v overlays.css ma vlastni token (5003af47), v kontraktu chybel.
+   * Bez zaznamu by brana nemohla overit, ze se od hodnoty neodchylilo. */
+  "--apa-scrim-blur",
+  /* Audit 201 G1/G4: typograficky slovnik z 5003af47. Kontrakt musi obsahovat
+   * kazdy --apa-* token, jinak se ztrati jista kontrola, ze se v CSS nevytratil. */
+  "--apa-font-family",
+  "--apa-font-size-xs",
+  "--apa-font-size-sm",
+  "--apa-font-size-md",
+  "--apa-font-size-lg",
+  "--apa-font-size-xl",
+  "--apa-font-size-hero",
+  "--apa-line-tight",
+  "--apa-line-base",
+  "--apa-line-loose",
+  "--apa-weight-regular",
+  "--apa-weight-medium",
+  "--apa-weight-semibold",
 ]);
 
 /* Svetly a tmavy zaklad. Hodnoty se shoduji s tokens.css; rozdily v pomerech
@@ -243,27 +261,37 @@ const palette = {
 
 /* HIG typography.md: "in general, avoid light font weights". fontWeightLight
  * je 400, aby ani pozdejsi variant nemohl sklouznout na 300. textTransform none
- * drzi popisky v title style misto MUI vychozich velkych pismen. */
+ * drzi popisky v title style misto MUI vychozich velkych pismen.
+ * Audit 201 G1/G4: vahy nejsou cisla v JS, ale odkazy na --apa-weight-*.
+ * Ciselna hodnota se nemeni (400/500/600), takze vaha textu zustava stejna.
+ * Velikosti a radkovani z tokenu do MUI neprebirame: vychozi body 16/14 px
+ * se lisi od ladderu 15/13 px a zmena by posunula snimky mezery, kompozice
+ * a vzhled (D76/D78). Ladder je zapsan v CSS_VARIABLES a zije v CSS vrstve.
+ * Jmeno rodiny sjedneme se skutecnym @font-face v sestavenem artefaktu:
+ * build.mjs:26 prejmenuje "Plus Jakarta Sans Variable" na "Plus Jakarta Display"
+ * jen v CSS, ale JS retezec zustal puvodni, takze MUI text padal na
+ * -apple-system. Nyni ukazuji oba odkazy na nahrany font (4 pravidla
+ * @font-face v build-final/index.html). */
 const typography = {
   fontFamily:
-    '"Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-  fontWeightLight: 400,
-  fontWeightRegular: 400,
-  fontWeightMedium: 500,
-  fontWeightBold: 600,
-  h1: { fontWeight: 600 },
-  h2: { fontWeight: 600 },
-  h3: { fontWeight: 600 },
-  h4: { fontWeight: 600 },
-  h5: { fontWeight: 500 },
-  h6: { fontWeight: 500 },
-  subtitle1: { fontWeight: 500 },
-  subtitle2: { fontWeight: 500 },
-  body1: { fontWeight: 400 },
-  body2: { fontWeight: 400 },
-  caption: { fontWeight: 400 },
-  overline: { fontWeight: 500 },
-  button: { fontWeight: 600, textTransform: "none" },
+    '"Plus Jakarta Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  fontWeightLight: cssVar("weight-regular"),
+  fontWeightRegular: cssVar("weight-regular"),
+  fontWeightMedium: cssVar("weight-medium"),
+  fontWeightBold: cssVar("weight-semibold"),
+  h1: { fontWeight: cssVar("weight-semibold") },
+  h2: { fontWeight: cssVar("weight-semibold") },
+  h3: { fontWeight: cssVar("weight-semibold") },
+  h4: { fontWeight: cssVar("weight-semibold") },
+  h5: { fontWeight: cssVar("weight-medium") },
+  h6: { fontWeight: cssVar("weight-medium") },
+  subtitle1: { fontWeight: cssVar("weight-medium") },
+  subtitle2: { fontWeight: cssVar("weight-medium") },
+  body1: { fontWeight: cssVar("weight-regular") },
+  body2: { fontWeight: cssVar("weight-regular") },
+  caption: { fontWeight: cssVar("weight-regular") },
+  overline: { fontWeight: cssVar("weight-medium") },
+  button: { fontWeight: cssVar("weight-semibold"), textTransform: "none" },
 };
 
 /* HIG motion.md a tokens.css:49-51: themeOptions do ted nema klic transitions,
@@ -311,6 +339,21 @@ const globals = `
     backdrop-filter: blur(${cssVar("glass-blur")}) saturate(180%);
     border: 1px solid ${cssVar("glass-border")};
     box-shadow: ${cssVar("glass-shadow")};
+  }
+  /* Audit 199 G2: reduce motion byl roztrizen napric CSS soubory se tremi
+   * konvencemi (0,01ms, 0ms, none). Jeden nosic v CssBaseline pokryje MUI
+   * komponenty, ktere maji vlastni transition (Drawer, Dialog, Backdrop,
+   * ButtonBase). Cas cte z tokenu, jehoz reduce-motion vetev v tokens.css
+   * nastavuje 1 ms, takze pohyb skonci deterministicky. Zadny transform ani
+   * geometry se nemeni, proto zustavaji snimky mezery a kompozice platne. */
+  @media (prefers-reduced-motion: reduce) {
+    .MuiButtonBase-root,
+    .MuiDrawer-paper,
+    .MuiDialog-paper,
+    .MuiBackdrop-root {
+      transition-duration: ${cssVar("duration-fast")};
+      animation-duration: ${cssVar("duration-fast")};
+    }
   }
 `;
 

@@ -62,9 +62,12 @@
      Zvetseni textu a adaptaci rozvrzeni resi navazujici uzly, zde se jen
      kodifikuji hodnoty a zadna existujici se nemeni (D74, D78). Metiky jsou
      nezavisle na kuzi, kontrastu i pohybu, proto stoji jednou v :root a v
-     media vetvich se neopakuji, aby nevznikl drift. Rodina je doslovne z
-     theme.jsx:249; rozpor s prejmenovanim v build.mjs (G4) zustava pro W5. */
-  --apa-font-family: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+     media vetvich se neopakuji, aby nevznikl drift. Rodina je od W5 sjednena
+     se skutecnym @font-face v sestavenem artefaktu: build.mjs:26 drive
+     prejmenoval "Plus Jakarta Sans Variable" na "Plus Jakarta Display" jen
+     v CSS, takze JS theme bez retezu padal na systemovy font. Nyni stoji
+     stejne jmeno v obou vrstvach a rename v build.mjs je neskodny no-op. */
+  --apa-font-family: "Plus Jakarta Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --apa-font-size-xs: 11px;
   --apa-font-size-sm: 13px;
   --apa-font-size-md: 15px;
