@@ -11,7 +11,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   TextField,
@@ -20,6 +19,7 @@ import {
 } from "@mui/material";
 import AppIcon from "../AppIcon.jsx";
 import { EmptyState } from "../components/Data.jsx";
+import { Button as UiButton } from "../components/Controls.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./work.css";
 
@@ -48,8 +48,21 @@ function count(value) {
 }
 
 function money(value) {
-  return `${count(value)} Kc`;
+  return `${count(value)} Kč`;
 }
+
+/* Tri odkazy v seznamu a tabulkach maji stejny klidny vzhled a vlastni focus
+   kruh z tokenu. Bez nej by se na techto a prvcich spolehal jen vychozi
+   prohlizecovy ramecek a focus by se v obou kuzich lisil (audit 184 bod 7). */
+const LINK_SX = {
+  color: "inherit",
+  textDecoration: "none",
+  "&:focus-visible": {
+    outline: "var(--apa-focus-width) solid var(--apa-focus)",
+    outlineOffset: "var(--apa-focus-offset)",
+    borderRadius: 2,
+  },
+};
 
 /* Lokalni EmptyState duplicita odstranena (audit 196 G1, uzel W15): ikonu,
    title, detail i akci drzi jedina sdilena komponenta z components/Data.jsx.
@@ -71,11 +84,12 @@ function PhaseOverview({ model }) {
                   <span className="work-row-sub">{count(phase.count)} jobs</span>
                 </span>
               </div>
+              {/* Ctecka slysi stejny format cisla jako videtelny text radku. */}
               <LinearProgress
                 variant="determinate"
                 value={max ? Math.round((phase.count / max) * 100) : 0}
-                aria-label={`${phase.label}: ${phase.count} jobs`}
-                sx={{ height: 8, borderRadius: 4 }}
+                aria-label={`${phase.label}: ${count(phase.count)} jobs`}
+                sx={{ height: "var(--apa-s1)", borderRadius: 4 }}
               />
             </div>
           ))}
@@ -97,9 +111,9 @@ function UpcomingPanel({ model }) {
           {model.upcoming.map((job) => (
             <li key={job.id} className="work-row" data-p="dalsi-radek">
               <span className="work-row-main">
-                <a href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id} style={{ color: "inherit", textDecoration: "none" }}>
+                <Box component="a" href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id} sx={LINK_SX}>
                   <strong>{job.code} {job.name}</strong>
-                </a>
+                </Box>
                 <span className="work-row-sub">{job.deadlineLabel} · {job.relativeDeadline}</span>
               </span>
             </li>
@@ -127,7 +141,7 @@ function ServicePanel({ types }) {
                 api().nastavNovyTyp(type.key);
                 window.Etalon.app.jdi("nova");
               }}
-              sx={{ justifyContent: "space-between", minHeight: 44, textAlign: "left", textTransform: "none" }}
+              sx={{ justifyContent: "space-between", minHeight: "var(--apa-touch)", textAlign: "left", textTransform: "none" }}
             >
               <span className="work-row-main">
                 <strong>{type.label}</strong>
@@ -171,19 +185,22 @@ function JobsTable({ model, onRefresh }) {
           <h2 className="work-card-title">Projects</h2>
           <p className="work-card-sub">{count(model.jobs.length)} shown from {count(model.availableCount)} jobs on the bench</p>
         </div>
-        <Button component="a" href="#nova" data-go="nova" variant="contained" data-p="nova-zakazka" sx={{ minHeight: 44 }}>
+        <Button component="a" href="#nova" data-go="nova" variant="contained" data-p="nova-zakazka"
+          sx={{ minHeight: "var(--apa-touch)" }}>
           New job
         </Button>
       </div>
 
-      <div className="work-chip-row" style={{ marginBottom: "var(--s2)" }}>
+      <div className="work-chip-row" style={{ marginBottom: "var(--apa-s2)" }}>
         {model.showOwnerFilter && (
           <ToggleButtonGroup exclusive size="small" value={model.ownerFilter} aria-label="Filter jobs by owner"
             onChange={(_, value) => { if (!value) return; api().nastavVlastnika(value); onRefresh(); }}>
-            <ToggleButton value="ja" data-owner-filter="mine" aria-label="Jobs assigned to me" sx={{ minHeight: 44, minWidth: 44 }}>
+            <ToggleButton value="ja" data-owner-filter="mine" aria-label="Jobs assigned to me"
+              sx={{ minHeight: "var(--apa-touch)", minWidth: "var(--apa-touch)" }}>
               Mine
             </ToggleButton>
-            <ToggleButton value="vsichni" data-owner-filter="everyone" aria-label="Jobs assigned to everyone" sx={{ minHeight: 44, minWidth: 44 }}>
+            <ToggleButton value="vsichni" data-owner-filter="everyone" aria-label="Jobs assigned to everyone"
+              sx={{ minHeight: "var(--apa-touch)", minWidth: "var(--apa-touch)" }}>
               Everyone
             </ToggleButton>
           </ToggleButtonGroup>
@@ -207,11 +224,13 @@ function JobsTable({ model, onRefresh }) {
         <Table size="small" aria-label="Jobs on the bench" data-jobs-table>
           {/* Semanticke rozsahy bunek (audit 184 bod 4): scope="col" na
               hlavickach, scope="row" na prvni bunce radku. Strojovy
-              toUpperCase zmizel (audit 196 G4, zakaz D61/HIG), slova zustavaji. */}
+              toUpperCase zmizel (audit 196 G4, zakaz D61/HIG), slova zustavaji.
+              Prazdna hlavicka akci ma jmeno Actions, aby nebyla bez jmena. */}
           <TableHead>
             <TableRow>
               {["Job", "Client", "Value", "Phase", "Owner", "Deadline", "Priority", ""].map((label, index) => (
-                <TableCell component="th" scope="col" key={label || "actions"} align={index === 7 ? "right" : "left"}>{label}</TableCell>
+                <TableCell component="th" scope="col" key={label || "actions"} align={index === 7 ? "right" : "left"}
+                  aria-label={label || "Actions"}>{label}</TableCell>
               ))}
             </TableRow>
           </TableHead>
@@ -219,12 +238,22 @@ function JobsTable({ model, onRefresh }) {
             {model.jobs.map((job) => (
               <TableRow key={job.id} data-job-row={job.id} data-job-phase={job.phaseIndex}>
                 <TableCell component="th" scope="row">
-                  <a href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id} style={{ color: "inherit", textDecoration: "none" }}>
+                  <Box component="a" href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id} sx={LINK_SX}>
                     <AppIcon name="file-text" size={18} aria-hidden="true" /> {job.code} {job.name}
-                  </a>
+                  </Box>
+                  {/* Cipy mobilniho shrnuti nesly jen hodnotu. Jmeno pole v ARIA
+                      dava ctenari souvislost (audit 184 bod 5), label se nemeni. */}
                   <div className="work-chip-row" data-job-mobile-summary>
-                    {[job.client, job.phase, job.status, job.owner, job.relativeDeadline, job.priority, ...job.blockers].map((label, index) => (
-                      <Chip key={index} size="small" label={label} />
+                    {[
+                      ["Client", job.client],
+                      ["Phase", job.phase],
+                      ["Status", job.status],
+                      ["Owner", job.owner],
+                      ["Deadline", job.relativeDeadline],
+                      ["Priority", job.priority],
+                      ...job.blockers.map((label) => ["Blocker", label]),
+                    ].map(([name, label], index) => (
+                      <Chip key={index} size="small" label={label} aria-label={`${name}: ${label}`} />
                     ))}
                   </div>
                 </TableCell>
@@ -243,7 +272,9 @@ function JobsTable({ model, onRefresh }) {
                 </TableCell>
                 <TableCell><Chip size="small" label={job.priority} /></TableCell>
                 <TableCell align="right">
-                  <IconButton aria-label={`Actions for ${job.code} ${job.name}`} data-job-menu={job.id} sx={{ minWidth: 44, minHeight: 44 }}
+                  <IconButton aria-label={`Actions for ${job.code} ${job.name}`} aria-haspopup="menu"
+                    aria-expanded={Boolean(anchor && selected?.id === job.id)} aria-controls="jobs-actions-menu"
+                    data-job-menu={job.id} sx={{ minWidth: "var(--apa-touch)", minHeight: "var(--apa-touch)" }}
                     onClick={(event) => { setSelected(job); setAnchor(event.currentTarget); }}>
                     <AppIcon name="menu" size={18} aria-hidden="true" />
                   </IconButton>
@@ -275,7 +306,7 @@ function JobsTable({ model, onRefresh }) {
         </Table>
       </div>
 
-      <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={close}>
+      <Menu id="jobs-actions-menu" anchorEl={anchor} open={Boolean(anchor)} onClose={close}>
         <MenuItem data-job-action="mistniOtevri" onClick={() => run("mistniOtevri")}>Open</MenuItem>
         {selected?.nextPhase && (
           <MenuItem data-job-action="mistniDal" onClick={() => run("mistniDal")}>Move on to {selected.nextPhase}</MenuItem>
@@ -305,9 +336,9 @@ function ArchivePanel({ model }) {
             {model.archive.map((job) => (
               <TableRow key={job.id} data-job-archive-row={job.id}>
                 <TableCell component="th" scope="row">
-                  <a href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id} style={{ color: "inherit", textDecoration: "none" }}>
+                  <Box component="a" href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id} sx={LINK_SX}>
                     {job.code} {job.name}
-                  </a>
+                  </Box>
                 </TableCell>
                 <TableCell>{job.client}</TableCell>
                 <TableCell align="right">{money(job.price)}</TableCell>
@@ -325,7 +356,7 @@ function UndoNotice({ model, onRefresh }) {
   /* Brana ui02-ack hleda toast smazani pod data-p="toastSmaz" a tlacitkem
      data-akce="smazVratit". Obě znacky jsou zde verně ponechany. */
   return (
-    <Box className="work-notice" role="status" data-p="toastSmaz" data-jobs-undo sx={{ marginBottom: "var(--s3)" }}>
+    <Box className="work-notice" role="status" data-p="toastSmaz" data-jobs-undo sx={{ marginBottom: "var(--apa-s3)" }}>
       <div className="work-actions">
         <span className="work-grow">{model.undo.text}</span>
         <Button data-akce="smazVratit" data-job-undo onClick={() => { api().vratZakazku(); onRefresh(); }}>
@@ -384,10 +415,12 @@ function readModel() {
 
 /* Chyba se vaze k inputu, ne ke koreni TextFieldu (audit 196 G3): MUI
    forwarduje ostatni props na FormControl, takze aria-describedby i
-   aria-invalid patri do inputProps. Bez toho byly oba atributy na divu. */
+   aria-invalid patri do inputProps. Bez toho byly oba atributy na divu.
+   Kdyz chyba a napoveda stoji vedle sebe, describedBy nese oba id. */
 function NewField({ id, legacyId, field, label, value, error, helper, onChange, inputProps, children, ...rest }) {
   const errorId = error ? `${id}-error` : undefined;
   const helperId = helper ? `${id}-hint` : undefined;
+  const describedBy = [errorId, helperId].filter(Boolean).join(" ") || undefined;
   return (
     <div className="work-field">
       <label htmlFor={id}>{label}</label>
@@ -401,7 +434,7 @@ function NewField({ id, legacyId, field, label, value, error, helper, onChange, 
           "data-pole": legacyId,
           "aria-label": label,
           "aria-invalid": error ? true : undefined,
-          "aria-describedby": error ? errorId : helperId,
+          "aria-describedby": describedBy,
           ...inputProps,
         }}
         onChange={(event) => onChange(field, event.target.value)}
@@ -445,13 +478,16 @@ export function NewJobWorkspace() {
       setErrors((current) => ({ ...current, [result.error]: result.message }));
       setSaving(false);
       formRef.current?.querySelector(`[data-new-job-field="${result.error}"]`)?.focus();
-    } else if (!result?.id) {
+    } else {
+      // Modul naviguje na detail jen pri uspechu; duplicita navigaci nema.
+      // Tlacitko nesmi zustat v stavu Creating, ani kdyby jdi nepreslo.
       setSaving(false);
     }
   };
 
   return (
-    <Box ref={formRef} className="work-root new-job-workspace" data-view="nova" data-ui="vision-new-job" data-p="novy-zaznam">
+    <Box ref={formRef} className="work-root new-job-workspace" data-view="nova" data-ui="vision-new-job" data-p="novy-zaznam"
+      aria-busy={saving}>
       <div className="work-head">
         <div className="work-head-copy">
           <p className="work-eyebrow">Work · new job</p>
@@ -462,13 +498,17 @@ export function NewJobWorkspace() {
 
       <Card className="work-card work-card-pad" data-new-job-steps>
         <div className="work-chip-row">
+          {/* Aktualni krok nese i slovo step, ne jen barvu (audit 195). */}
           {["What it is", "For how much", "Create"].map((label, index) => (
             <Chip key={label} label={`${index + 1}. ${label}`}
               data-new-job-step={index + 1}
+              aria-current={form.step === index + 1 ? "step" : undefined}
               color={form.step >= index + 1 ? "primary" : "default"} />
           ))}
         </div>
-        <LinearProgress value={Math.round((form.step / 3) * 100)} variant="determinate" sx={{ marginTop: "var(--s2)" }} />
+        <LinearProgress value={Math.round((form.step / 3) * 100)} variant="determinate"
+          aria-label="Job creation progress" aria-valuetext={`Step ${form.step} of 3`}
+          sx={{ marginTop: "var(--apa-s2)" }} />
       </Card>
 
       {model.copiedFrom && (
@@ -482,9 +522,11 @@ export function NewJobWorkspace() {
           <Card className="work-card work-card-pad" data-new-job-form>
             <h2 className="work-card-title">Job details</h2>
             <div className="work-form-grid">
+              {/* Klient a nazev jsou povinna pole modulu (validujNovouZakazku).
+                  required je semanticke, overeni porad ridi modul. */}
               <NewField id="nz-klient" legacyId="klient" field="client" label="Client"
                 value={draft.client} error={errors.client} helper={form.clientHint}
-                onChange={change} list="new-job-clients" autoComplete="off" />
+                onChange={change} list="new-job-clients" autoComplete="off" required />
               {/* Brana role (b97edf7) nasla na novem zaznamu 1x bezRole
                   ze skryteho input.MuiSelect-nativeInput, tedy 4 nalezly za
                   4 kombinace sirka x skin. Nativni select ho nevykresli;
@@ -497,14 +539,22 @@ export function NewJobWorkspace() {
                 {model.types.map((type) => <option key={type.key} value={type.key} data-new-job-kind={type.key}>{type.label}</option>)}
               </NewField>
               <NewField id="nz-nazev" legacyId="nazev" field="name" label="What it is"
-                value={draft.name} error={errors.name} onChange={change} autoComplete="off" />
+                value={draft.name} error={errors.name} onChange={change} autoComplete="off" required />
               <NewField id="new-job-next-step" field="nextStep" label="Next step"
                 value={draft.nextStep} onChange={change} multiline minRows={2} />
-              <NewField id="nz-cena" legacyId="cena" field="price" label="Price, Kc"
+              <NewField id="nz-cena" legacyId="cena" field="price" label="Price, Kč"
                 value={draft.price} onChange={change} inputMode="numeric" />
+              {/* spinbutton bez hodnot a rozmezi je neuplyny kontrakt (audit 195).
+                  Meze cte z modelu, zadne nove data se nevytvari. */}
               <NewField id="new-job-estimate" field="estimate" label="Estimate"
                 value={draft.estimate} onChange={change} inputMode="numeric"
-                inputProps={{ "data-new-job-field": "estimate", role: "spinbutton" }} />
+                inputProps={{
+                  "data-new-job-field": "estimate",
+                  role: "spinbutton",
+                  "aria-valuemin": model.estimate?.min ?? 0,
+                  "aria-valuemax": model.estimate?.max ?? 999,
+                  "aria-valuenow": Number(String(draft.estimate).replace(/[^\d]/g, "")) || (model.estimate?.min ?? 0),
+                }} />
               <NewField id="new-job-deadline" field="deadline" label="Deadline"
                 value={draft.deadline} onChange={change} type="date" />
             </div>
@@ -512,17 +562,20 @@ export function NewJobWorkspace() {
               {model.clients.map((client) => <option key={client.id} value={client.name} />)}
             </datalist>
 
-            <div className="work-chip-row" style={{ marginTop: "var(--s3)" }} data-new-job-work-summary>
+            <div className="work-chip-row" style={{ marginTop: "var(--apa-s3)" }} data-new-job-work-summary>
               {[`Owner ${form.work.owner}`, form.work.status, `Priority ${form.work.priority}`].map((label) => (
                 <Chip key={label} label={label} />
               ))}
             </div>
 
-            <div className="work-actions" style={{ marginTop: "var(--s3)" }}>
+            <div className="work-actions" style={{ marginTop: "var(--apa-s3)" }}>
               <span className="work-grow">Saved with Create</span>
-              <Button variant="contained" data-akce="zaloz" data-new-job-create disabled={saving} onClick={createJob}>
+              {/* Sdilene tlacitko drzi loading jako aria-busy a spinner a ponechava
+                  fokus (audit 196 G2). data-akce i text zustavaji. */}
+              <UiButton variant="primary" loading={saving} data-akce="zaloz" data-new-job-create
+                sx={{ minHeight: "var(--apa-touch)" }} onClick={createJob}>
                 {saving ? "Creating" : "Create job"}
-              </Button>
+              </UiButton>
             </div>
           </Card>
         </div>
