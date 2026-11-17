@@ -5687,16 +5687,18 @@ body:is(.skin-den,.skin-noc) .q-chip.klik:not(.obrys) {
   background-clip: padding-box, border-box;
   box-shadow: var(--sk-2) !important;
 }
-/* FILTROVÝ ŠTÍTEK MÁ TVRDOU HRANU I V PLOCHÉ KŮŽI. Sonda Noc, Den
-   zakázky, plocha bez skla: šest .q-chip.klik v [data-p="q-filtry"]
-   mělo na pixelech netextový kontrast jen 1,02:1, protože rám --sk-ram
-   je plynulý přechod a průhledný border žádnou hranu nenesl. Linka
-   --sk-hrana je v noci bílá 0,45 a měří 3,13:1 až 14,68:1
-   (etalon.css:6861, :6848), tedy nad laťkou 3:1. Sedí uvnitř 1px
-   borderu přes outline-offset -1px, takže se nehne rozvržení ani cíl
-   44 bodů a tečka, popiska i barva stavu zůstávají. Vrstva .liquid
-   (sklo) se této linky nedotýká, její vzhled je nedotčený. */
-body:is(.skin-den,.skin-noc):not(.liquid) .q-filtry .q-chip.klik {
+/* FILTROVÝ ŠTÍTEK MÁ TVRDOU HRANU V OBŮ KŮŽÍCH. Sonda Noc/Den,
+   zakázky, šest .q-chip.klik v [data-p="q-filtry"] mělo na pixelech
+   netextový kontrast jen 1,02:1, protože rám --sk-ram je plynulý
+   přechod a průhledný border žádnou hranu nenesl. Původní selektor
+   nesl :not(.liquid), ale měřený "druhý vzhled" má na těle zároveň
+   skin i liquid (projdi.js:3382), takže se linka právě v měřeném
+   stavu neujala a sonda zůstala červená. Linka --sk-hrana je v noci
+   bílá 0,45 a měří 3,13:1 až 14,68:1 (etalon.css:6861, :6848), tedy
+   nad laťkou 3:1. Sedí uvnitř 1px borderu přes outline-offset -1px,
+   takže se nehne rozvržení ani cíl 44 bodů; výplň skla, stín, tečka,
+   popiska i barva stavu zůstávají. */
+body:is(.skin-den,.skin-noc) .q-filtry .q-chip.klik {
   outline: 1px solid var(--sk-hrana);
   outline-offset: -1px;
 }
