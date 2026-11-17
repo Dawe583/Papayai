@@ -85,7 +85,11 @@ async function navigationContract(page, label, width) {
       }
       return true;
     };
-    const board = view.querySelector('[data-p="crmKanban"]');
+    /* React renders board and list conditionally (Pipeline.jsx:163-175);
+       in list layout the kanban node is absent, so read the active container. */
+    const board = view.querySelector('[data-p="crmKanban"]')
+      || view.querySelector('[data-p="faze-seznam"]')?.parentElement
+      || view;
     const readMoney = key => Number(view.querySelector('[data-p="' + key + '"]').textContent.replace(/[^0-9]/g, ''));
     const unbilled = Number(view.querySelector('[data-p="pipeline-metrika"] .work-fact strong').textContent.replace(/[^0-9]/g, ''));
     return { phases: Array.from(board.querySelectorAll('[data-crm-faze]')).filter(visible).map(el => Number(el.dataset.crmFaze)),
