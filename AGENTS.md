@@ -210,7 +210,8 @@ code.
 
 ## Testing & QA
 
-There is no unit test framework and no coverage tooling; `package.json:24-26` has one dependency. Coverage is a scenario ledger, not a percentage (`tasks/todo.md:1445-1447`).
+There is no unit test framework and no coverage tooling; coverage is a scenario ledger, not a percentage
+(`tasks/todo.md:1445-1447`). The dependency list is larger than the old prose claims; see the runtime section.
 
 **92 gates**, measured with `grep -c "^  { klic:" prime/brany.js`, never from prose. By script family: 57 under
 `preview/`, 14 under `supabase/`, 7 under `seo/`, 5 under `hunter/`, 3 under `prime/`, 2 under `ios/`, one each under
