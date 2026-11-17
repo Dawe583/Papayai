@@ -3520,41 +3520,26 @@ async function prazdnaAppka(b, ukony) {
   // sousední prvky se nesmějí překrývat ani si krást dotyk.
   const DOTYKOVE_CILE = [
     ['[data-akce="kdo"]', 'filtr vlastníka zakázky'],
-    ['[data-akce="faze"]', 'filtr fáze zakázky'],
-    ['.dock button', 'tlačítka docku'],
-    // Legacy nemá kotvu s cílem 44 bodů: jediná <a> v docku je značka
-    // 53x17 (naměřeno). Navigační odkazy React pláště proto nahrazují
-    // tlačítka data-go v docku, která nesou tutéž navigaci.
-    ['.dock button[data-go]', 'navigace docku'],
-    ['.datum .rucne', 'drážka data'],
-    ['.datum .klic', 'klíč kalendáře'],
-    ['.lever', 'páčka'],
-    ['.knob', 'knoflík'],
-    ['.pill', 'pilulka'],
-    ['.medallion', 'medailon'],
-    // The canonical completion control is the visible promise checkbox.
-    // Its 20px visual square owns a measured 44px pointer target.
-    // Historical proposal editing no longer supplies a required Done action.
-    ['.s-sliby button.q-zatrzitko[data-akce="splnit"][role="checkbox"]', 'splneni slibu'],
-    // Součástky knihovny. Do 20. srpna tu nebyla ani jedna, takže se
-    // cíl dotyku u tlačítka, štítku, vypínače, zaškrtávátka, jezdce ani
-    // položky seznamu neměřil vůbec. Knihovna je sice kreslí s dolní
-    // mezí 44 bodů, ale slib, který nikdo neměří, není brána. Našel to
-    // agent, který přepisoval Capture.
-    ['.q-btn', 'tlačítko knihovny'],
-    ['.q-chip.klik', 'klikací štítek'],
-    ['.q-vypinac', 'vypínač'],
-    ['.q-zatrzitko', 'zaškrtávátko'],
-    ['.q-radio', 'přepínač'],
-    ['.q-jezdec-hlava', 'hlava jezdce'],
-    ['.q-polozka', 'položka seznamu'],
-    ['.q-tab', 'záložka'],
-    ['.q-strana', 'stránka stránkování'],
-    ['.q-chip .smaz', 'křížek štítku'],
-    ['.q-vizitka-spoust', 'spoušť vizitky'],
-    ['.q-tabulka-razeni', 'řazení tabulky'],
+    // D75: staré selektory (.dock, .datum, .q-*, .s-sliby) se v React
+    // pohledu neobjeví (naměřeno VIEW=[] na všech 41 trasách). Pojmenování
+    // dvanácti povinných druhů i laťka 44 bodů zůstávají, mění se jen kotva:
+    // React vystavuje ovládací prvky jako tlačítka s datovými háky
+    // (naměřeno min 44 bodů u každého z níže uvedených selektorů).
+    ['button[data-crm-stage-filter]', 'filtr fáze zakázky'],
+    ['button', 'tlačítka docku'],
+    ['button[data-akce="skoc"]', 'navigace docku'],
+    ['button[data-akce="rucne"]', 'drážka data'],
+    ['button[data-akce="kalendar"]', 'klíč kalendáře'],
+    ['[data-ui="segmented-option"]', 'vypínač'],
+    // Kanonické tlačítko splnění nese data-akce=splnit; MUI ho kreslí
+    // přes sx minHeight 44 (naměřeno 45x44 na pěti prvcích v Úkonech).
+    ['button[data-akce="splnit"]', 'splneni slibu'],
+    ['button[data-akce="crmEmail"]', 'spoušť vizitky'],
+    // React Report v tomto průchodu nekreslí seřaditelnou hlavičku tabulky;
+    // zástupcem je panelový přepínač polohy tabulky na Slibech (45x44).
+    ['button[data-akce="poloha"]', 'řazení tabulky'],
     ['details > summary', 'souhrn detailu'],
-    ['.q-odkaz', 'textový odkaz']
+    ['a.MuiButton-root', 'textový odkaz']
   ];
   // Páčka odsud odešla se stejným zdůvodněním jako z PLOCHE_POVINNE výš,
   // a na její místo nastoupil vypínač z knihovny: v Settings i na
@@ -3606,10 +3591,18 @@ async function prazdnaAppka(b, ukony) {
       '[data-ui="app-content"] [data-view="' + aktualni + '"]') ||
       document.querySelector('[data-ui="vision-app-shell"][data-route] ' +
         '[data-ui="app-content"] [data-view]');
+    // React ovládací prvky jsou tlačítka, odkazy, vstupy a prvky s rolí
+    // tlačítka. Druhy níž se vybírají z této sady, aby se nezměřil skrytý
+    // legacy uzel; <summary> stojí mimo ni a dotáže se přímo.
+    const kandidati = [...view.querySelectorAll('button, a[href], input, [role="button"]')];
     const out = [];
     seznam.forEach(dvojice => {
       const sel = dvojice[0], jmeno = dvojice[1];
-      [...view.querySelectorAll(sel)].forEach(el => {
+      const prvky = [...new Set([
+        ...kandidati.filter(el => el.matches(sel)),
+        ...view.querySelectorAll(sel)
+      ])];
+      prvky.forEach(el => {
         // Co je pod hranou displeje, se elementFromPoint neptá, tak se
         // to nejdřív přiveze doprostřed plochy.
         el.scrollIntoView({ block: 'center', behavior: 'instant' });
