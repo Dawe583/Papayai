@@ -167,13 +167,20 @@ function Sheet({ open, title, onClose, children }) {
       PaperProps={{ "aria-modal": "true" }}>
       <Box sx={{ position: "relative" }}>
         <DialogTitle id={titleId} sx={{ pr: "var(--apa-s6)" }}>{title}</DialogTitle>
+        {/* D79 N08: vychozi MUI IconButton meri 40x40, pod 44 px z HIG 2.7.
+            Tokenovy minWidth/minHeight zveda cil na 44 px; ikona zustava 20,
+            tlacitko zustava tiche (D76) a aria-label se nemeni. Zmena
+            geometrie -> flag ZNOVU. */}
         <IconButton aria-label="Close dialog" onClick={onClose}
-          sx={{ position: "absolute", top: "var(--apa-s1)", right: "var(--apa-s2)" }}>
+          sx={{ position: "absolute", top: "var(--apa-s1)", right: "var(--apa-s2)", minWidth: "var(--apa-touch)", minHeight: "var(--apa-touch)" }}>
           <AppIcon name="x" size={20} />
         </IconButton>
       </Box>
       <DialogContent><div className="work-form" style={{ marginTop: "var(--apa-s1)" }}>{children}</div></DialogContent>
-      <DialogActions><Button onClick={onClose}>Cancel</Button></DialogActions>
+      {/* D79 N10: vychozi MUI tlacitko v DialogActions meri ~36,5 px.
+          Vsechny paty dialogu v tomto souboru dostavaji 44 px token; zadny
+          text, data-akce ani pritomnost Cancel se nemeni -> ZNOVU. */}
+      <DialogActions><Button onClick={onClose} sx={{ minHeight: "var(--apa-touch)" }}>Cancel</Button></DialogActions>
     </Dialog>
   );
 }
@@ -287,7 +294,10 @@ function ClientProfile({ client, profile, onRefresh }) {
         </div>
       </div>
 
-      <div className="work-toolbar" data-p="akce-klienta">
+      {/* D79 N04: sedm povolu je pojmenovana skupina, aby ctenarka neprochazela
+          toolbarem bez souvislosti. role=group neni ovladaci prvek, jmeno meny
+          jen orientaci; data-p zustava nedotcen. */}
+      <div className="work-toolbar" data-p="akce-klienta" role="group" aria-label="Client actions">
         <Button variant="outlined" data-people-add-contact onClick={() => { setContactError(""); setContactDialog(true); }} sx={{ minHeight: "var(--apa-touch)" }}>Add contact</Button>
         {client.status === "lead" && (
           <>
@@ -308,7 +318,10 @@ function ClientProfile({ client, profile, onRefresh }) {
 
       {client.activity && (
         <Box className="work-notice work-notice-warn" data-people-attention role="status">
-          <strong>{client.activity.duvody.length} reasons to contact {client.name}</strong>
+          {/* D79 N05: "1 reasons" byla gramaticka vada anglickeho UI. Cteni
+              poctu z duvodu se nemeni, jen se skloni slovo; role=status
+              a data-people-attention zustavaji. */}
+          <strong>{client.activity.duvody.length} {client.activity.duvody.length === 1 ? "reason" : "reasons"} to contact {client.name}</strong>
           <ul>{client.activity.duvody.map((reason, index) => <li key={index}>{reason.proc}</li>)}</ul>
         </Box>
       )}
@@ -325,15 +338,18 @@ function ClientProfile({ client, profile, onRefresh }) {
           <Card className="work-card work-card-pad" data-p="mail">
             <h2 className="work-card-title">Contacts</h2>
             {client.contact && <p>{client.contact}</p>}
-            {client.website && <a href={client.website} target="_blank" rel="noreferrer" data-p="adresa">{client.website}</a>}
+            {/* D79 N05: odkazy v kontaktni karte dostavaji stejny focus kruh
+                pres --apa-focus jako odkaz na zakazku (work.css:483). data-p
+                a vsechny atributy zustavaji; jen className se doplnuje. */}
+            {client.website && <a href={client.website} target="_blank" rel="noreferrer" data-p="adresa" className="work-focus">{client.website}</a>}
             {!client.contact && !client.website && !profile.contacts.length && <p className="work-empty-copy">No contact details recorded.</p>}
             {profile.contacts.length > 0 && (
               <ul className="work-list">
                 {profile.contacts.map((contact) => (
                   <li className="work-row" key={contact.id} data-people-contact-id={contact.id}>
                     <span className="work-row-main"><strong>{contact.jmeno}</strong>{contact.role && <span className="work-row-sub">{contact.role}</span>}
-                      {contact.mail && <a href={`mailto:${contact.mail}`}>{contact.mail}</a>}
-                      {contact.tel && <a href={`tel:${contact.tel}`}>{contact.tel}</a>}
+                      {contact.mail && <a href={`mailto:${contact.mail}`} className="work-focus">{contact.mail}</a>}
+                      {contact.tel && <a href={`tel:${contact.tel}`} className="work-focus">{contact.tel}</a>}
                     </span>
                   </li>
                 ))}
@@ -396,7 +412,10 @@ function ClientProfile({ client, profile, onRefresh }) {
                 inputProps={{ maxLength: 500, "data-people-activity-text": true }} />
               <Field label="Next step" value={nextStep} onChange={(e) => setNextStep(e.target.value)} inputProps={{ maxLength: 120, "data-people-next-step": true }} />
               <Field label="Follow-up date" type="date" value={nextDate} onChange={(e) => setNextDate(e.target.value)} InputLabelProps={{ shrink: true }} inputProps={{ "data-people-followup-date": true }} />
-              <Button type="submit" variant="contained" data-people-save-activity data-akce="crmAktivita" sx={{ minHeight: "var(--apa-s5)" }}>Save activity</Button>
+              {/* D79 N03: Save activity drzel 48 px (--apa-s5), zbytek paluby
+                  44 px (--apa-touch). Jeden tokenovy cil 44 px, text a data-akce
+                  zustavaji; geometrie tlacitka se timto zmeni -> ZNOVU. */}
+              <Button type="submit" variant="contained" data-people-save-activity data-akce="crmAktivita" sx={{ minHeight: "var(--apa-touch)" }}>Save activity</Button>
             </form>
             {activityError && <UiAlert severity="error">{activityError}</UiAlert>}
           </Card>
@@ -413,7 +432,7 @@ function ClientProfile({ client, profile, onRefresh }) {
           <p className="work-row-sub">A reason is saved to the client history.</p>
           <Field autoFocus required label="Reason" value={statusReason} onChange={(e) => setStatusReason(e.target.value)} inputProps={{ maxLength: 200 }} />
           {statusError && <UiAlert severity="error">{statusError}</UiAlert>}
-          <DialogActions><Button type="submit" variant="contained">Save status</Button></DialogActions>
+          <DialogActions><Button type="submit" variant="contained" sx={{ minHeight: "var(--apa-touch)" }}>Save status</Button></DialogActions>
         </form>
       </Sheet>
 
@@ -433,18 +452,21 @@ function ClientProfile({ client, profile, onRefresh }) {
             {PROMISE_DUE.map(([label]) => <option key={label} value={label}>{label}</option>)}
           </TextField>
           {promiseError && <UiAlert severity="error">{promiseError}</UiAlert>}
-          <DialogActions><Button type="submit" variant="contained" data-people-promise-save>Save promise</Button></DialogActions>
+          <DialogActions><Button type="submit" variant="contained" data-people-promise-save sx={{ minHeight: "var(--apa-touch)" }}>Save promise</Button></DialogActions>
         </form>
       </Sheet>
 
       <Sheet open={contactDialog} title="Add a contact person" onClose={() => setContactDialog(false)}>
         <form onSubmit={addContact}>
-          <Field autoFocus required label="Name" value={contactDraft.name} onChange={(e) => setContactDraft({ ...contactDraft, name: e.target.value })} />
-          <Field label="Role" value={contactDraft.role} onChange={(e) => setContactDraft({ ...contactDraft, role: e.target.value })} />
-          <Field label="Email" type="email" value={contactDraft.email} onChange={(e) => setContactDraft({ ...contactDraft, email: e.target.value })} />
-          <Field label="Phone" value={contactDraft.phone} onChange={(e) => setContactDraft({ ...contactDraft, phone: e.target.value })} />
+          {/* D79 N09: standardni autofill tokeny a type="tel" nechavaji
+              telefonni klavesnici a spravce hesel probavit pole bez psani.
+              Zadna zmena textu, hooku ani reportu kontaktu. */}
+          <Field autoFocus required label="Name" autoComplete="name" value={contactDraft.name} onChange={(e) => setContactDraft({ ...contactDraft, name: e.target.value })} />
+          <Field label="Role" autoComplete="organization-title" value={contactDraft.role} onChange={(e) => setContactDraft({ ...contactDraft, role: e.target.value })} />
+          <Field label="Email" type="email" autoComplete="email" value={contactDraft.email} onChange={(e) => setContactDraft({ ...contactDraft, email: e.target.value })} />
+          <Field label="Phone" type="tel" autoComplete="tel" inputProps={{ inputMode: "tel" }} value={contactDraft.phone} onChange={(e) => setContactDraft({ ...contactDraft, phone: e.target.value })} />
           {contactError && <UiAlert severity="error">{contactError}</UiAlert>}
-          <DialogActions><Button type="submit" variant="contained">Save contact</Button></DialogActions>
+          <DialogActions><Button type="submit" variant="contained" sx={{ minHeight: "var(--apa-touch)" }}>Save contact</Button></DialogActions>
         </form>
       </Sheet>
     </article>
@@ -524,7 +546,9 @@ export default function ClientsWorkspace() {
           <h1 className="work-title">Clients</h1>
           <p className="work-intro">Who needs a next step, what has happened, and where the work stands.</p>
         </div>
-        <Button variant="contained" data-people-add-client onClick={() => { setCreateError(""); setDuplicates([]); setDuplicatesConfirmed(false); setCreateOpen(true); }} sx={{ minHeight: "var(--apa-s5)" }}>Add client</Button>
+        {/* D79 N03: stejny 44 px cil jako ostatni povely, puvodne 48 px.
+            Zmena geometrie -> flag ZNOVU; hook a text nedotceny. */}
+        <Button variant="contained" data-people-add-client onClick={() => { setCreateError(""); setDuplicates([]); setDuplicatesConfirmed(false); setCreateOpen(true); }} sx={{ minHeight: "var(--apa-touch)" }}>Add client</Button>
       </div>
 
       <div className="work-split">
@@ -562,19 +586,27 @@ export default function ClientsWorkspace() {
                  stav; lokalni div neni data-ui=empty-state (prazdno.cjs:140). */
               <li className="work-empty">
                 <AppIcon name="users" size={32} barva="var(--apa-text-tertiary)" />
-                <strong>{model.clients.length ? "No matching clients" : "No client relationships yet"}</strong>
+                {/* D79 N05: titulek prazdneho stavu pouziva stejnou tridu jako
+                    detailni prazdno v main, aby oba stavy mely stejnou vahu
+                    a radkovani. Text zustava doslova stejny. */}
+                <p className="work-empty-title">{model.clients.length ? "No matching clients" : "No client relationships yet"}</p>
                 <p className="work-empty-copy">{model.clients.length ? "Change the search or status filter." : "Add the first real client record to start the relationship register."}</p>
               </li>
             )}
           </ul>
+          {/* D79 N10: i tlacitko dalsi davky drzi 44 px. Hook
+              data-people-load-more zustava, pocet i text se nemeni. */}
           {visibleClients.length < filteredClients.length && (
-            <Button data-people-load-more onClick={() => setVisibleCount((current) => current + 30)}>
+            <Button data-people-load-more onClick={() => setVisibleCount((current) => current + 30)} sx={{ minHeight: "var(--apa-touch)" }}>
               Load {Math.min(30, filteredClients.length - visibleClients.length)} more clients
             </Button>
           )}
         </Card>
 
-        <main aria-label="Selected client" style={{ minWidth: 0 }}>
+        {/* D79 N04: strukturni minWidth 0 presouvam z inline style do sx vrstvy,
+            aby vsechny rozmerovane vlastnosti zily v jedne MUI/tokenove vrstve.
+            HTML znacka main i aria-label zustavaji, grid se nemeni. */}
+        <Box component="main" aria-label="Selected client" sx={{ minWidth: 0 }}>
           {selected ? (
             <ClientProfile key={selected.id} client={selected}
               profile={selectedProfile?.id === selected.id ? selectedProfile : readProfile(selected.id)}
@@ -586,17 +618,19 @@ export default function ClientsWorkspace() {
               <p className="work-empty-copy">{visibleClients.length ? "Select a person from the register to review history and log a next step." : "The register stays empty until you add your own client data."}</p>
             </div></Card>
           )}
-        </main>
+        </Box>
       </div>
 
       <Sheet open={createOpen} title="Add a client" onClose={() => setCreateOpen(false)}>
         <form onSubmit={createClient}>
-          <Field autoFocus required label="Name" value={createDraft.name} onChange={(e) => { setCreateDraft({ ...createDraft, name: e.target.value }); setDuplicates([]); setDuplicatesConfirmed(false); setCreateError(""); }} inputProps={{ maxLength: 60, "data-people-create-name": true }} />
-          <Field label="Main contact" value={createDraft.contact} onChange={(e) => setCreateDraft({ ...createDraft, contact: e.target.value })} inputProps={{ "data-people-create-contact": true }} />
-          <Field label="Website" type="url" value={createDraft.website} onChange={(e) => setCreateDraft({ ...createDraft, website: e.target.value })} inputProps={{ "data-people-create-website": true }} />
+          {/* D79 N09: autofill tokeny na stejne vrstve jako data-people hooks;
+              zadny hook, maxLength ani text se nemeni. */}
+          <Field autoFocus required label="Name" autoComplete="organization" value={createDraft.name} onChange={(e) => { setCreateDraft({ ...createDraft, name: e.target.value }); setDuplicates([]); setDuplicatesConfirmed(false); setCreateError(""); }} inputProps={{ maxLength: 60, "data-people-create-name": true }} />
+          <Field label="Main contact" autoComplete="name" value={createDraft.contact} onChange={(e) => setCreateDraft({ ...createDraft, contact: e.target.value })} inputProps={{ "data-people-create-contact": true }} />
+          <Field label="Website" type="url" autoComplete="url" value={createDraft.website} onChange={(e) => setCreateDraft({ ...createDraft, website: e.target.value })} inputProps={{ "data-people-create-website": true }} />
           {duplicates.length > 0 && <UiAlert urgency="status" severity="info">{duplicates.length} possible matching record{duplicates.length === 1 ? "" : "s"}. Review the register, then confirm if this is a separate client.</UiAlert>}
           {createError && <UiAlert severity="error">{createError}</UiAlert>}
-          <DialogActions><Button type="submit" variant="contained" data-people-save-client>{duplicates.length ? "Create separate client" : "Create client"}</Button></DialogActions>
+          <DialogActions><Button type="submit" variant="contained" data-people-save-client sx={{ minHeight: "var(--apa-touch)" }}>{duplicates.length ? "Create separate client" : "Create client"}</Button></DialogActions>
         </form>
       </Sheet>
     </Box>
