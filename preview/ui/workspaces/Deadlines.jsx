@@ -1,16 +1,23 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import {
   Box,
-  Button,
+  ButtonBase,
   Card,
   Chip,
   Dialog,
   DialogActions,
   DialogContent,
+  DialogContentText,
   DialogTitle,
+  IconButton,
   TextField,
   Typography,
 } from "@mui/material";
+import AddIcon from "@mui/icons-material/AddRounded";
+import CheckIcon from "@mui/icons-material/CheckRounded";
+import CloseIcon from "@mui/icons-material/CloseRounded";
+import OpenIcon from "@mui/icons-material/OpenInNewRounded";
+import { Button as UiButton } from "../components/Controls.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./missing-routes.css";
 
@@ -25,6 +32,11 @@ function data() {
   if (!D) throw new Error("Papayai deadlines data is unavailable");
   return D;
 }
+
+/* 44 bodu je HIG minimum dotyku (tokens.css --apa-touch). Jedna sdilena
+   konstanta misto jedenacti opakovanych objektu v JSX, aby se cil nikdy
+   nerozjel: drive jich bylo 11 a kazdy nesl vlastni literal. */
+const VYSKA_CIL = { minHeight: 44 };
 
 const ROZSAHY = [
   ["vse", "All"],
@@ -122,10 +134,22 @@ export function DeadlinesWorkspace() {
   const [ukolText, setUkolText] = useState("");
   const [ukolPr, setUkolPr] = useState(2);
   const model = useMemo(readModel, [verze]);
+  /* Dialog zije v MUI portalu mimo .s5-workspace, proto potrebuje vlastni
+     id pro aria-labelledby a aria-describedby (195-a11y-lens G6). useId
+     drzi odkaz unikatni i kdyz by se na strance otevrel vic dialogu. */
+  const titleId = useId();
+  const descId = useId();
 
   useEffect(() => subscribeDataChanged(() => setVerze((x) => x + 1)), []);
 
   const obnov = () => setVerze((x) => x + 1);
+  const jeSlib = dialog?.typ === "slib";
+  /* Mala anglicka microcopy: popisek rika, co dialog zapise, jeste nez
+     uzivatel stiskne akci. Nemeni se zadna data ani data-p znacky. */
+  const dialogNadpis = jeSlib ? "Promise" : "New task";
+  const dialogPopis = jeSlib
+    ? "Record a promise for this obligation. Choose a person or promise it to yourself."
+    : "Add a task without a date. It will appear under Without date.";
 
   const slib = (dny, komu = null) => {
     const x = dialog?.x;
@@ -200,35 +224,45 @@ export function DeadlinesWorkspace() {
               /* Radek je klikaci, ale bez role a klavesnice ho ctenar
                  neumi otevrit: brana role (195-a11y-lens G4) takovy
                  radek nevidi. Pridavam role, tabIndex a Enter i Space,
-                 aby cesta k dialogu existovala i z klavesnice. */
-              <li className="s5-row q-polozka" key={x.kdy} data-p="radek-povinnost" data-kdy={x.kdy}
-                role="button" tabIndex={0}
+                 aby cesta k dialogu existovala i z klavesnice. Jmeno radku
+                 dava aria-label podle auditu 183 G3, fokusni kruh pouziva
+                 --apa-* tokeny, protoze tento prvek neni MUI ovladac. */
+              <Box component="li" className="s5-row q-polozka" key={x.kdy} data-p="radek-povinnost" data-kdy={x.kdy}
+                role="button" tabIndex={0} aria-label={x.co}
                 onClick={otevriSlib}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     otevriSlib();
                   }
-                }}>
+                }}
+                sx={{ "&:focus-visible": {
+                  outline: "var(--apa-focus-width, 2px) solid var(--apa-focus, currentColor)",
+                  outlineOffset: "var(--apa-focus-offset, 2px)",
+                } }}>
                 <span className="s5-row-main">
                   <strong>{x.co}</strong>
                   <span className="s5-row-sub">{denove(x.kdy)} · {x.koho || ""} · {lhuta(x)}</span>
                   {slibeny && <span className="slibeno">Promised, {data().zbyva(slibeny.termin)}</span>}
                 </span>
                 <Chip size="small" label={horizon(x)} />
-                <Button className="s5-hit" size="small" variant="outlined" data-akce="prislibit"
-                  onClick={() => { setVyberOsob(false); setDialog({ typ: "slib", x }); }} sx={{ minHeight: 44 }}>
+                <UiButton className="s5-hit" size="small" variant="secondary" data-akce="prislibit" sx={VYSKA_CIL}
+                  onClick={() => { setVyberOsob(false); setDialog({ typ: "slib", x }); }}>
                   Promise
-                </Button>
-              </li>
+                </UiButton>
+              </Box>
               );
             })}
           </ul>
         ) : (
-          <div className="s5-empty" data-p="prazdno-povinnosti">
+          /* Prazdny stav zustava textovy a bez data-ui=empty-state: brana
+             prazdno ma pro terminy hotovy seznam a nove data-ui by ji
+             zmenilo pocet stavu. Barvy jen prechazeji na --apa-* tokeny. */
+          <Box component="div" className="s5-empty" data-p="prazdno-povinnosti"
+            sx={{ color: "var(--apa-text-secondary, inherit)" }}>
             <p className="s5-empty-title">No obligations on file.</p>
             <p className="s5-empty-copy">Obligations appear here when they are recorded in the data.</p>
-          </div>
+          </Box>
         )}
       </Card>
 
@@ -236,10 +270,10 @@ export function DeadlinesWorkspace() {
         <h2 className="s5-card-title">Dated deadlines</h2>
         <div className="s5-actions" data-p="rozsah" role="group" aria-label="Deadline range">
           {ROZSAHY.map(([klic, popisek]) => (
-            <Button key={klic} className="s5-hit" data-rozsah={klic} aria-pressed={rozsah === klic}
-              variant={rozsah === klic ? "contained" : "outlined"} onClick={() => setRozsah(klic)} sx={{ minHeight: 44 }}>
+            <UiButton key={klic} className="s5-hit" data-rozsah={klic} aria-pressed={rozsah === klic}
+              variant={rozsah === klic ? "primary" : "secondary"} onClick={() => setRozsah(klic)} sx={VYSKA_CIL}>
               {popisek}
-            </Button>
+            </UiButton>
           ))}
         </div>
 
@@ -258,14 +292,17 @@ export function DeadlinesWorkspace() {
                       </span>
                       {u.druh === "ukol" ? (
                         <span className="s5-actions">
-                          <Button className="s5-hit" size="small" variant="outlined" data-akce="otevriUkol"
-                            onClick={() => otevri(u.kam || "provoz")} sx={{ minHeight: 44 }}>Open</Button>
-                          <Button className="s5-hit" size="small" variant="contained" data-akce="splnUkol" data-id={u.id}
-                            onClick={() => splnUkol(u.id)} sx={{ minHeight: 44 }}>Done</Button>
+                          <UiButton className="s5-hit" size="small" variant="secondary" data-akce="otevriUkol" sx={VYSKA_CIL}
+                            startIcon={<OpenIcon fontSize="small" aria-hidden="true" />}
+                            onClick={() => otevri(u.kam || "provoz")}>Open</UiButton>
+                          <UiButton className="s5-hit" size="small" variant="primary" data-akce="splnUkol" data-id={u.id} sx={VYSKA_CIL}
+                            startIcon={<CheckIcon fontSize="small" aria-hidden="true" />}
+                            onClick={() => splnUkol(u.id)}>Done</UiButton>
                         </span>
                       ) : (
-                        <Button className="s5-hit" size="small" variant="text" data-akce="otevriTermin"
-                          onClick={() => otevri(u.kam || "zakazky")} sx={{ minHeight: 44 }}>Open</Button>
+                        <UiButton className="s5-hit" size="small" variant="text" data-akce="otevriTermin" sx={VYSKA_CIL}
+                          startIcon={<OpenIcon fontSize="small" aria-hidden="true" />}
+                          onClick={() => otevri(u.kam || "zakazky")}>Open</UiButton>
                       )}
                     </li>
                   ))}
@@ -274,30 +311,52 @@ export function DeadlinesWorkspace() {
             ))}
           </div>
         ) : (
-          <div className="s5-empty" data-p="prazdno-terminu">
+          <Box component="div" className="s5-empty" data-p="prazdno-terminu"
+            sx={{ color: "var(--apa-text-secondary, inherit)" }}>
             <p className="s5-empty-title">Nothing here.</p>
             <p className="s5-empty-copy">Widen the range to see more dates.</p>
-          </div>
+          </Box>
         )}
 
         <div className="s5-actions">
-          <Button className="s5-hit" variant="outlined" data-akce="pridejUkol" data-p="pridat-ukol"
-            onClick={() => { setUkolText(""); setUkolPr(2); setDialog({ typ: "ukol" }); }} sx={{ minHeight: 44 }}>
+          <UiButton className="s5-hit" variant="secondary" data-akce="pridejUkol" data-p="pridat-ukol" sx={VYSKA_CIL}
+            startIcon={<AddIcon fontSize="small" aria-hidden="true" />}
+            onClick={() => { setUkolText(""); setUkolPr(2); setDialog({ typ: "ukol" }); }}>
             New task
-          </Button>
+          </UiButton>
         </div>
       </Card>
 
+      /* Dialog je MUI portal mimo .s5-workspace, proto jeho fokusni kruh
+         (195-a11y-lens G6) neni kryty sdilenym CSS a dava si vlastni sx
+         z --apa-* tokenu. aria-labelledby a aria-describedby odkazuji
+         na skutecne uzly podle useId; Paper ma explicitni aria-modal. */
       <Dialog open={Boolean(dialog)} onClose={() => setDialog(null)} fullWidth maxWidth="sm"
-        className={dialog?.typ === "slib" ? "plocha on" : undefined}
-        data-p={dialog?.typ === "slib" ? "formular-slibu" : "formular-ukolu"}>
-        <DialogTitle>{dialog?.typ === "slib" ? "Promise" : "New task"}</DialogTitle>
-        <DialogContent>
-          {dialog?.typ === "slib" ? (
+        aria-labelledby={titleId} aria-describedby={descId}
+        PaperProps={{ "aria-modal": "true" }}
+        className={jeSlib ? "plocha on" : undefined}
+        data-p={jeSlib ? "formular-slibu" : "formular-ukolu"}>
+        <Box component="div" className="s5-dialog-head" sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--apa-s2)", pr: "var(--apa-s1)" }}>
+          <DialogTitle id={titleId} sx={{ py: 0 }}>{dialogNadpis}</DialogTitle>
+          {/* HIG 2.7: zavreni nesmi zaviset jen na Escape a pozadi. Ikona
+              s anglickym aria-label je viditelna cesta ven, 44 bodu cil. */}
+          <IconButton aria-label="Close dialog" onClick={() => setDialog(null)}
+            sx={{ minHeight: 44, minWidth: 44, "&:focus-visible": {
+              outline: "var(--apa-focus-width, 2px) solid var(--apa-focus, currentColor)",
+              outlineOffset: "var(--apa-focus-offset, 2px)",
+            } }}>
+            <CloseIcon fontSize="small" aria-hidden="true" />
+          </IconButton>
+        </Box>
+        <DialogContent dividers>
+          <DialogContentText id={descId} sx={{ color: "var(--apa-text-secondary, inherit)" }}>
+            {dialogPopis}
+          </DialogContentText>
+          {jeSlib ? (
             <div className="s5-form" data-p="vyber-slibu">
               <p className="s5-intro">{dialog.x?.co || ""}</p>
-              <Button className="s5-hit" variant="outlined" data-slib sx={{ minHeight: 44 }}
-                onClick={() => setVyberOsob(true)}>Promise to a person</Button>
+              <UiButton className="s5-hit" variant="secondary" data-slib sx={VYSKA_CIL}
+                onClick={() => setVyberOsob(true)}>Promise to a person</UiButton>
               {vyberOsob && (
                 <div className="list" data-p="vyber-osoby">
                   {/* Osoby beru z D.db.kontakty, ne z lide(): lide() cte
@@ -305,22 +364,27 @@ export function DeadlinesWorkspace() {
                       vyber nemel ani jeden radek. Kontakty jsou skutecna data
                       z db, zadny zaznam se tu nevytvari a slib se zapisuje
                       pres puvodni cestu slib(7, os.id). */}
+                  {/* MUI ButtonBase renderuje nativni tlacitko, takze Enter
+                      i Mezernik funguji bez vlastniho onKeyDown. Trida .row
+                      a data-id zustavaji, protoze je cte projdi. Barva a
+                      fokusni kruh jdou z --apa-* tokenu. */}
                   {(data().db?.kontakty || []).filter(Boolean).map((os) => (
-                    /* Brana role (195-a11y-lens G5): role=button resilo
-                       jen Enter, bez mezerniku neni kontrakt uplny.
-                       Pridavam vetev " " s preventDefault, aby se
-                       stranka pri klavese neposouvala. */
-                    <div className="row" key={os.id} data-id={os.id} role="button" tabIndex={0}
-                      style={{ minHeight: 44, cursor: "pointer" }}
+                    <ButtonBase className="row" key={os.id} data-id={os.id}
                       onClick={() => slib(7, os.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          slib(7, os.id);
-                        }
+                      sx={{
+                        minHeight: 44,
+                        width: "100%",
+                        justifyContent: "flex-start",
+                        textAlign: "left",
+                        borderRadius: "var(--apa-radius-control, 8px)",
+                        color: "var(--apa-text, inherit)",
+                        "&:focus-visible": {
+                          outline: "var(--apa-focus-width, 2px) solid var(--apa-focus, currentColor)",
+                          outlineOffset: "var(--apa-focus-offset, 2px)",
+                        },
                       }}>
                       {os.jmeno}
-                    </div>
+                    </ButtonBase>
                   ))}
                 </div>
               )}
@@ -346,17 +410,17 @@ export function DeadlinesWorkspace() {
           )}
         </DialogContent>
         <DialogActions>
-          {dialog?.typ === "slib" ? (
+          {jeSlib ? (
             <>
-              <Button className="s5-hit" onClick={() => setDialog(null)} sx={{ minHeight: 44 }}>Not now</Button>
-              <Button className="s5-hit" variant="contained" data-akce="slibTyden" onClick={() => slib(7)} sx={{ minHeight: 44 }}>Within a week</Button>
-              <Button className="s5-hit" variant="contained" data-akce="slibMesic" onClick={() => slib(30)} sx={{ minHeight: 44 }}>Within a month</Button>
+              <UiButton className="s5-hit" variant="text" onClick={() => setDialog(null)} sx={VYSKA_CIL}>Not now</UiButton>
+              <UiButton className="s5-hit" variant="primary" data-akce="slibTyden" onClick={() => slib(7)} sx={VYSKA_CIL}>Within a week</UiButton>
+              <UiButton className="s5-hit" variant="primary" data-akce="slibMesic" onClick={() => slib(30)} sx={VYSKA_CIL}>Within a month</UiButton>
             </>
           ) : (
             <>
-              <Button className="s5-hit" onClick={() => setDialog(null)} sx={{ minHeight: 44 }}>Cancel</Button>
-              <Button className="s5-hit" variant="contained" data-akce="ulozUkol" disabled={!ukolText.trim()}
-                onClick={ulozUkol} sx={{ minHeight: 44 }}>Add</Button>
+              <UiButton className="s5-hit" variant="text" onClick={() => setDialog(null)} sx={VYSKA_CIL}>Cancel</UiButton>
+              <UiButton className="s5-hit" variant="primary" data-akce="ulozUkol" disabled={!ukolText.trim()}
+                onClick={ulozUkol} sx={VYSKA_CIL}>Add</UiButton>
             </>
           )}
         </DialogActions>
