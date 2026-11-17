@@ -259,7 +259,11 @@ const typography = {
  * tabulka ani graf ji nedostane, takze obsahova vrstva zustava standardni. */
 const globals = `
   :root { color-scheme: light dark; }
-  :focus-visible {
+  /* Brana projdi fokusuje programove (focus() nespusti :focus-visible) a
+   * overuje dvojce .je-zaostreno. Namereno 4 MUI tlacitka bez znaku v
+   * nabidce, zapisu, hromadce a kalendari. Obrys je mimo rozvrzeni, takze
+   * posun geometrie zustava 0 bodu; 2 px zustavaji v obou vetvich. */
+  :focus-visible, .je-zaostreno {
     outline: ${cssVar("focus-width")} solid ${cssVar("focus")};
     outline-offset: ${cssVar("focus-offset")};
   }
@@ -307,6 +311,11 @@ const components = {
     },
   },
   MuiTab: {
+    styleOverrides: { root: { minHeight: cssVar("touch") } },
+  },
+  /* Chybel v seznamu: projdi vypocital u ToggleButton min-height auto,
+   * tedy 0 az 36 bodu podle obsahu, zatimco ostatni jeste drzeli 44. */
+  MuiToggleButton: {
     styleOverrides: { root: { minHeight: cssVar("touch") } },
   },
   MuiMenuItem: {
