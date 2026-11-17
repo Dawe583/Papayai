@@ -1,0 +1,374 @@
+/* Samostatny shell podle D66 a Wave 3 (docs/32-react-mui-rebuild.md:74-82).
+   Barvy, mezery, fokus a sklo ctu jediny slovnik --apa-* z theme.jsx a
+   tokens.css. Sklo patri jen na funkci vrstvu (postranni listu, horni
+   listu, tabbaru) pres opt-in tridu .apa-glass, nikdy na obsah - Apple
+   HIG Materials. Vsechny cile dotyku meri nejmene 44 bodu (D11) a poradi
+   fokusu jde podle DOM: skip, nabidka, lista, obsah, tabbara. */
+
+/* Wave 0 (GATES-MAP top risk 1): tridu nasaduje AppShell. Tady dojednime,
+   ze zadna legacy karta neni videt ani neprijima dotek. Pritom musime prebit
+   vyjimku v shell.css:33-35, ktera pri papayai-vision-active znove ukazuje
+   .view.on[data-view="nastaveni"] a v novem shellu by zustala viset. */
+html.papayai-vision-active body.app .view,
+html.papayai-vision-active body.app .view.on,
+html.papayai-vision-active body.app .view.on[data-view="nastaveni"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html.papayai-vision-active #papayai-vision-shell-root {
+  display: block !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+html.papayai-vision-active .app-shell {
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+.app-shell {
+  --app-shell-sidebar: 264px;
+  --app-shell-topbar: 64px;
+  --app-shell-tabbar: 64px;
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  color: var(--apa-text);
+  background: var(--apa-bg);
+}
+
+.app-shell-skip {
+  position: absolute;
+  left: var(--apa-s2);
+  top: -100px;
+  z-index: 2000;
+  min-height: var(--apa-touch);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--apa-s2);
+  color: var(--apa-text);
+  background: var(--apa-surface);
+  border: 1px solid var(--apa-separator);
+  border-radius: var(--apa-radius-control);
+  text-decoration: none;
+}
+
+.app-shell-skip:focus {
+  top: var(--apa-s1);
+}
+
+/* Postranni listu je na stole trvala. MUI Drawer docked drzi sirku pres
+   PaperProps, CSS ji jen pojisti pro pripad, ze se rozvrhne jinak. */
+.app-shell-drawer {
+  width: var(--app-shell-sidebar);
+  flex-shrink: 0;
+}
+
+.app-shell-drawer-paper {
+  box-sizing: border-box;
+  width: var(--app-shell-sidebar) !important;
+  max-width: var(--app-shell-sidebar) !important;
+  color: var(--apa-text);
+  background: var(--apa-surface);
+  border-right: 1px solid var(--apa-separator);
+  border-radius: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.app-shell-brand {
+  min-height: var(--app-shell-topbar);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--apa-s3);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.01em;
+  color: var(--apa-text);
+}
+
+.app-shell-nav {
+  padding: var(--apa-s2) var(--apa-s1) var(--apa-s4);
+}
+
+.app-shell-group + .app-shell-group {
+  margin-top: var(--apa-s2);
+}
+
+.app-shell-group-title {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--apa-s2);
+  color: var(--apa-text-tertiary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Kazda polozka nabidky je cil nejmene 44 x 44 bodu. Aktivni stav nese
+   tvar (levy pruh a podlozka), ne jen barvu - HIG Inclusive color. */
+.app-shell-nav .app-shell-nav-link {
+  min-height: var(--apa-touch);
+  min-width: var(--apa-touch);
+  border-radius: var(--apa-radius-control);
+  padding-inline: var(--apa-s2);
+  color: var(--apa-text);
+}
+
+.app-shell-nav .app-shell-nav-link:hover {
+  background: var(--apa-action-hover);
+}
+
+.app-shell-nav .app-shell-nav-link.Mui-selected {
+  background: var(--apa-action-selected);
+  box-shadow: inset 3px 0 0 var(--apa-focus);
+}
+
+.app-shell-nav .app-shell-nav-link .MuiListItemIcon-root {
+  min-width: 32px;
+  color: var(--apa-text-secondary);
+}
+
+.app-shell-nav .app-shell-nav-link.Mui-selected .MuiListItemIcon-root {
+  color: var(--apa-focus);
+}
+
+.app-shell-nav .app-shell-nav-link:focus-visible,
+.app-shell-skip:focus-visible {
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
+}
+
+.app-shell-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Horni lista plave nad obsahem, proto jedine ona nese sklo. Obsahova
+   plocha zustava na standardnim materialu bez backdrop-filteru. */
+.app-shell-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: var(--app-shell-topbar);
+  color: var(--apa-text);
+  background: var(--apa-surface);
+  border-bottom: 1px solid var(--apa-separator);
+  box-shadow: none;
+}
+
+.app-shell-toolbar {
+  min-height: var(--app-shell-topbar);
+  display: flex;
+  align-items: center;
+  gap: var(--apa-s1);
+  padding-inline: var(--apa-s3);
+}
+
+.app-shell-icon {
+  min-width: var(--apa-touch);
+  min-height: var(--apa-touch);
+  color: var(--apa-text);
+}
+
+.app-shell-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--apa-text);
+}
+
+.app-shell-controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--apa-s1);
+}
+
+/* Search, Actions a Capture jsou viditelne ovladace, ne ikony bez popisku.
+   Kazdy meri 44 bodu, kbd je napoveda hodnoty klavesove zkratky '/'. */
+.app-shell-control {
+  min-height: var(--apa-touch);
+  min-width: var(--apa-touch);
+  border-color: var(--apa-separator);
+  color: var(--apa-text);
+}
+
+.app-shell-control:hover {
+  background: var(--apa-action-hover);
+}
+
+.app-shell-control:focus-visible {
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
+}
+
+.app-shell-control svg {
+  flex-shrink: 0;
+}
+
+.app-shell-search kbd {
+  min-width: 20px;
+  min-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 1px solid var(--apa-separator);
+  border-radius: 6px;
+  color: var(--apa-text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.app-shell-capture {
+  background: var(--apa-accent);
+  color: var(--apa-accent-contrast);
+  border-color: var(--apa-accent);
+}
+
+.app-shell-capture:hover {
+  background: var(--apa-accent-hover);
+}
+
+.app-shell-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--apa-s3) var(--apa-s4) var(--apa-s6);
+  outline: none;
+}
+
+/* Telefon: trvala listu se schova a osm D66 skupin zustane dostupnych v
+   posouvacem tabbaru. Zadna skupina se neskriva za dalsi klik - stop rule
+   charteru SHELL (docs/33:109). */
+.app-shell-tabbar {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .app-shell {
+    display: block;
+  }
+
+  .app-shell-drawer {
+    display: none;
+  }
+
+  .app-shell-main {
+    padding-bottom: calc(var(--app-shell-tabbar) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-shell-toolbar {
+    padding-inline: var(--apa-s2);
+  }
+
+  .app-shell-title {
+    font-size: 17px;
+  }
+
+  .app-shell-control span {
+    display: none;
+  }
+
+  .app-shell-control {
+    padding: 0 var(--apa-s1);
+  }
+
+  .app-shell-search kbd {
+    display: none;
+  }
+
+  .app-shell-content {
+    padding: var(--apa-s2) var(--apa-s2) var(--apa-s3);
+  }
+
+  .app-shell-tabbar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    min-height: var(--app-shell-tabbar);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border-top: 1px solid var(--apa-separator);
+    background: var(--apa-glass-bg);
+  }
+
+  .app-shell-tabbar .MuiBottomNavigationAction-root {
+    min-width: 72px;
+    min-height: var(--app-shell-tabbar);
+    color: var(--apa-text-secondary);
+  }
+
+  .app-shell-tabbar .MuiBottomNavigationAction-root.Mui-selected {
+    color: var(--apa-focus);
+  }
+
+  .app-shell-tabbar .MuiBottomNavigationAction-label {
+    font-size: 11px;
+  }
+}
+
+/* Jediny nosic skla je .apa-glass z theme.jsx (CssBaseline global). Vlastni
+   zaps nize jen zarucuje, ze tri nase funkci vrstvy sklo nesou i bez nej
+   a ze jej nikdy nedostane obsah. Dve sklenene vrstvy nad sebou by vytvorily
+   mlecnou hroudu (WWDC 323: glass can not sample other glass). */
+.app-shell-topbar.apa-glass,
+.app-shell-drawer-paper.apa-glass,
+.app-shell-tabbar.apa-glass {
+  background: var(--apa-glass-bg);
+  border-color: var(--apa-glass-border);
+  box-shadow: var(--apa-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--apa-glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--apa-glass-blur)) saturate(180%);
+}
+
+.app-shell-content,
+.app-shell-content * {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .app-shell-topbar,
+  .app-shell-drawer-paper,
+  .app-shell-tabbar,
+  .app-shell-topbar.apa-glass,
+  .app-shell-drawer-paper.apa-glass,
+  .app-shell-tabbar.apa-glass {
+    background: var(--apa-surface);
+    border-color: var(--apa-separator);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .app-shell-nav-link.Mui-selected,
+  .app-shell-tabbar .MuiBottomNavigationAction-root.Mui-selected {
+    outline: var(--apa-focus-width) solid var(--apa-focus);
+    outline-offset: var(--apa-focus-offset);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
