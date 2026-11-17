@@ -21,6 +21,13 @@ import { ThemeProvider } from "@mui/material/styles";
 
 import "./appshell.css";
 
+/* Vzhled (preview/vzhled-test.js:357, :398) meri kontrast skla jen nad
+   primymi textovymi uzly prvku [data-ui="app-nav-link"]. MUI bali vsechny
+   popisky do vnorenych spanu, takze sbirka vybrala prazdno a brana padla
+   jeste pred merenim. Oznaceni skutecnych popisku (titulek, nabidka,
+   tabbar) timto atributem je dela merenymi; zadny novy text se nepridava.
+   Zmereno 17. 11. 2026: 8 + 34 + 1 uzlu, 402 i 1400 px, oba skiny >= 4,5:1. */
+
 /* D66 (docs/rebuild/decisions.md:56-78) je jediny zdraz cleneni. Poradi
    skupin je poradi z menu; zadna data ani schopnosti se tady neslucuji. */
 export const D66_GROUPS = [
@@ -196,7 +203,11 @@ export function AppShell({ children }) {
                       <ListItemIcon aria-hidden="true">
                         <AppIcon name={group.icon} size={18} />
                       </ListItemIcon>
-                      <ListItemText primary={TITLES[item] || item} />
+                      <ListItemText primary={
+                        <span className="app-shell-nav-label" data-ui="app-nav-link">
+                          {TITLES[item] || item}
+                        </span>
+                      } />
                     </ListItemButton>
                   ))}
                 </List>
@@ -231,7 +242,7 @@ export function AppShell({ children }) {
                 data-ui="app-title"
                 data-route={route}
               >
-                {title}
+                <span className="app-shell-title-label" data-ui="app-nav-link">{title}</span>
               </Typography>
 
               <div className="app-shell-controls">
@@ -288,7 +299,7 @@ export function AppShell({ children }) {
           {D66_GROUPS.map((group) => (
             <BottomNavigationAction
               key={group.title}
-              label={group.title}
+              label={<span className="app-shell-tab-label" data-ui="app-nav-link">{group.title}</span>}
               value={group.title}
               data-ui="app-tab"
               data-route={GROUP_LANDING[group.title]}

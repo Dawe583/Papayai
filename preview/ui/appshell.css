@@ -332,6 +332,16 @@ html.papayai-vision-active .app-shell {
   }
 }
 
+/* Vzhled (vzhled-test.js:357, :398) cte kontrast skla jen z primych
+   textovych uzlu [data-ui="app-nav-link"]. Titulek, nabidka i tabbar
+   proto nesou tenhle atribut na skutecnem popisku, ne na novem uzlu.
+   Barvu popisky dedic od MUI a od kuzi, zadny dekorativni text nepribyva. */
+.app-shell-title-label,
+.app-shell-nav-label,
+.app-shell-tab-label {
+  color: inherit;
+}
+
 /* Jediny nosic skla je .apa-glass z theme.jsx (CssBaseline global). Vlastni
    zaps nize jen zarucuje, ze tri nase funkci vrstvy sklo nesou i bez nej
    a ze jej nikdy nedostane obsah. Dve sklenene vrstvy nad sebou by vytvorily
