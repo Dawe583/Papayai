@@ -558,3 +558,34 @@ body:not(.liquid) .tb .tb-okno > .tb-hlavicka::after { display: none; }
    na seznam). Zdroj: TanStack Table 9.1.2, createPaginatedRowModel.
    ============================================================ */
 .tb-souhrn { font-size: var(--t6); line-height: 1.45; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   ANATOMIE Z HIGHCHARTS, MAPOVÁNÍ NA TABULKU .tb
+
+   Zdroj: 17b-motion-charts.md:45 (Highcharts umí zobrazit data jako
+   HTML tabulku), :92-118 (anatomie bez převzetí kódu) a
+   02-apple-hig-requirements.md:272-275 (2.8 popisné záhlaví, střídmá
+   dělení), :320-325 (2.10), :337-354 (2.11 kontrast a velikost cílů).
+   Highcharts je placený a má výslovnou AI klauzuli
+   (17b-motion-charts.md:41-71), takže se z něj nepřebírá kód, jen
+   anatomie. Ta je u .tb už úplná, proto tento blok přidává jen
+   mapování a žádné nové pravidlo:
+
+     popisky/záhlaví  tichá buňka thead (:70-73) a aria-label tabulky
+                      (tabulka.js:641); jména sloupců jsou popisky, ne
+                      nadpisy, jak žádá 2.8.
+     dělení           jediná obvodová hrana okna, žádná zebra a žádná
+                      spodní linka posledního řádku (:75-92).
+     čísla            pravá osa a tabulkové číslice v těle i hlavičce
+                      (knihovna.css:1313-1314, tabulka.js:634).
+     přilepení        thead se lepí na buňku, ne na řádek (:123-139).
+     jméno řádku      první sloupec je odkaz přes celý řádek (:192-229),
+                      takže jméno nese i odkaz, nejen barva.
+     úzká obrazovka   dvouřádková položka seznamu (:258-270, :470-480).
+
+   ZÁMĚRNĚ SE NEMĚNÍ NIC DALŠÍHO. Každé nové odsazení nebo výška by
+   posunulo součástky, které preview/shoda.js počítá na telefonu i na
+   stole. Větve prefers-reduced-transparency a forced-colors (:407-430)
+   zůstávají, stejně jako absence prefers-reduced-motion (rozhodnutí 4,
+   docs/20-upgrade.md).
+   ============================================================ */
