@@ -502,3 +502,62 @@ kódu (`128-projdi-remaining-13.md` bod 6, `131-projdi-unified.md`).
   dekorativní kresba a žádná obrazovka se pro průchod nezměnila.
 - Další výjimky se k tomuto úkonu nepřidávají. Změna rozsahu vyžaduje nové
   číslo rozhodnutí a nové měření.
+
+## D76. Koncová přeměna rohatky výraznosti na React rodinu (17. listopadu 2026)
+
+Vlastník 17. listopadu 2026 předem schválil jedinou koncovou akci vlny:
+přeměřit rohatku brány `prominence` na sestavení React PWA. Jde o
+rozhodnutí vlastníka, ne o opravu nálezu. D73 přestavěl PWA na React
+MUI a ffeb464 přetargetoval bránu na React DOM. Rodina vyplněné akce
+(`button.MuiButton-contained`, `.app-btn--primary`,
+`.today-action-primary`) je širší než legacy `.q-btn.plny`, ze které
+byla rohatka 29. září 2026 naměřena. Nová rodina proto překračuje starý
+strop, aniž by se snížil práh nebo změnil assert. Bez přeměření by
+brána hlásila cizí rozdíl místo skutečného stavu.
+
+### 1. Přesný příkaz a izolace
+
+    SCR=/private/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/opencode/papayai-apple-rebuild
+    env PAPAYAI_OUT=$SCR/build-react-apple ETALON_OUT=$SCR/etalon-react SKEU_OUT=$SCR/skeu-react PRETEK_OUT=$SCR/pretek-react PROMINENCE_ZNOVU=1 flock /tmp/papayai.lock sh -c 'cd /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-apple-hig-legacy && node preview/apple-gate-prominence.cjs'
+
+Brána se volá přímo, ne přes `prime/brany.js`: runner v
+`prime/brany.js:279-288` ze všech dětí maže `PROMINENCE_ZNOVU`, takže
+přes něj by se přeměření nespustilo. Sestavení i brána jdou pod jedním
+zámkem `/tmp/papayai.lock`; čtyři izolační proměnné brání tomu, aby
+brána měřila cizí běh. Předběžně byly v tomto souboru doplněny značky
+bloku `ROHATKA, ZAČÁTEK` a `ROHATKA, KONEC`, aby zápis našel skutečnou
+deklaraci, ne vlastní řetězcový literál. Žádný práh, assert ani
+negativní kontrola se nezměnily.
+
+### 2. Naměřené počty před a po
+
+Před: rohatka měla 80 klíčů a brána hlásila 28 dvojic obrazovka a šířka
+nad stropem, 14 obrazovek na 402 i na 1440. Největší přebytky: Cash
+1 na 6, Deadlines 0 na 6, Cashflow 0 na 5, Clients 0 na 4, Client plus
+1 na 4, Client detail 2 na 4. Scratchpad `146-prominence-d61.md` uvádí
+27, ale výstup brány `prime-brany-Vz28Xd/prominence.txt` má 28; platí
+výstup brány. Dvě dvojice `knihovna` na 402 a 1440 (v výpisu
+`Library`) v rohatce nebyly a neposuzovaly se.
+
+Po: rohatka má 82 klíčů, tedy 80 plus `knihovna|402` a
+`knihovna|1440`, a nula dvojic nad stropem. Zápis provedla výhradně
+brána větví `ZNOVU`; její běh skončil kódem 1, protože porovnání
+ještě běželo proti staré rohatce v paměti procesu. Číslo zapsané na
+disk je naměřené, ne opsané.
+
+### 3. Výslovný zákaz
+
+- Zakazuje se rohatku upravit rukou, včetně opisu z výpisu nebo ze
+  scratchpadu. Jediný povolený zápis je `PROMINENCE_ZNOVU=1` v bráně.
+- Zakazuje se snížit práh, laťku, negativní kontrolu nebo assert.
+  Přeměňuje se jen zapsaný strop, ne definice výraznosti ani počet
+  čtyř plných a jedné vedlejší akce ve vzoru.
+- Změna definice výraznosti vyžaduje nové číslo rozhodnutí a nové
+  měření, ne úpravu této rohatky.
+
+### 4. Podmínka ukončení
+
+Po přeměření musí `node prime/brany.js prominence` vrátit nula dvakrát
+za sebou na témže sestavení bez proměnné `PROMINENCE_ZNOVU`, pod
+zámkem a se čtyřmi izolačními proměnnými. Bez dvou zelených běhů se
+akce považuje za nedokončenou.
