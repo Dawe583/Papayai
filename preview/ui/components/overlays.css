@@ -7,12 +7,17 @@
    U+2010 az U+2015 a U+2212 se zde nevyskytují. */
 
 :root {
-  --ui-s1: var(--s1, 8px);
-  --ui-s2: var(--s2, 16px);
-  --ui-s3: var(--s3, 24px);
-  --ui-s4: var(--s4, 40px);
-  --ui-s5: var(--s5, 48px);
-  --ui-s6: var(--s6, 72px);
+  /* Audit 199 G5: mapujeme legacy --s* na --apa-* se zachováním hodnot.
+     --apa-s1 až --apa-s6 mají stejné kroky 8/16/24/40/48/72 jako --s*,
+     takže přednostní --apa-* způsobuje jen přechod na nový slovník,
+     bez změny vypočtené velikosti. Fallback --s* drží původní hodnotu
+     v kontextu bez nahrané apple vrstvy (D73 stabilní prefix --apa-). */
+  --ui-s1: var(--apa-s1, var(--s1, 8px));
+  --ui-s2: var(--apa-s2, var(--s2, 16px));
+  --ui-s3: var(--apa-s3, var(--s3, 24px));
+  --ui-s4: var(--apa-s4, var(--s4, 40px));
+  --ui-s5: var(--apa-s5, var(--s5, 48px));
+  --ui-s6: var(--apa-s6, var(--s6, 72px));
   --ui-focus: var(--neu-focus, #0a84ff);
   --ui-ink: var(--neu-ink, #1d1d1f);
   --ui-ink-2: var(--neu-ink-2, #5a5a5e);
@@ -51,7 +56,15 @@
 [data-ui-overlay="sheet"] .MuiBackdrop-root,
 [data-ui-overlay="menu"] .MuiBackdrop-root {
   background: rgba(0, 0, 0, 0.36);
-  backdrop-filter: blur(8px);
+  /* Audit 199 G5: scrim měl holých blur(8px) mimo --apa-* slovník, chyběl
+     mu token a kontrakt. Zavádíme --apa-scrim-blur, ale fallback drží
+     původních 8px: rozdíl vůči --apa-glass-blur (20px, tokens.css:103) není
+     sám o sobě chyba a bez měření (zákaz buildu a bran v tomto uzlu) hodnotu
+     neměníme. Scrim je zatmívač pozadí modality, ne navigační sklo, které
+     měří d61, a brány layer ani skle-na-skle tento React scrim nevidí;
+     přesto platí D76 a D78: změnu na 20px proved měřená vlna, až bude token
+     definován v tokens.css. Pak se hodnota převezme automaticky. */
+  backdrop-filter: blur(var(--apa-scrim-blur, 8px));
 }
 
 /* Dialog */
