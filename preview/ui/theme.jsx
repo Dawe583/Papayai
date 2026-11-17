@@ -266,6 +266,32 @@ const typography = {
   button: { fontWeight: 600, textTransform: "none" },
 };
 
+/* HIG motion.md a tokens.css:49-51: themeOptions do ted nema klic transitions,
+ * takze MUI bezely na vychozich 150/200/250/300/375 ms (a 225/195 ms pro
+ * obrazovky) a komponenty cetly ze starych --lg-* hodnot. Zrcadlime
+ * --apa-duration-fast (120 ms), --apa-duration-base (220 ms) a --apa-ease.
+ * Cisla jsou literal, protoze MUI transitions.create neum var(). Kratka vetev
+ * pro navrat a odchod, delsi pro vstup a zmenu rozvrzeni; zadna z men neni
+ * soucasti geometrie ci barev. */
+const APA_EASE = "cubic-bezier(0.2, 0, 0, 1)";
+const transitions = {
+  duration: {
+    shortest: MOTION.fast,
+    shorter: MOTION.fast,
+    short: MOTION.base,
+    standard: MOTION.base,
+    complex: MOTION.base,
+    enteringScreen: MOTION.base,
+    leavingScreen: MOTION.fast,
+  },
+  ease: {
+    easeInOut: APA_EASE,
+    easeOut: APA_EASE,
+    easeIn: APA_EASE,
+    sharp: APA_EASE,
+  },
+};
+
 /* Globalni pravidla v CssBaseline: vidtelny focus a jediny nosic skla.
  * .apa-glass je opt-in trida pro navigaci a prechodne ovladace. Karta, radek,
  * tabulka ani graf ji nedostane, takze obsahova vrstva zustava standardni. */
@@ -340,6 +366,7 @@ const components = {
 export const themeOptions = Object.freeze({
   palette,
   typography,
+  transitions,
   spacing: SPACING.u,
   shape: { borderRadius: 8 },
   components,
