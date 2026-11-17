@@ -1,15 +1,15 @@
 /* S3: rozvrzeni pro pet money workspaces. Prebiram mricku MUI Dashboard
    (docs/32-react-mui-rebuild.md:88-92, docs/31-template-adoption.md):
    dvanact sloupcu, 16 bodu medera, plne vysky karet v rade a tri body
-   collapse 600/900/1200. D79 N01-N10: vsechny rozestupy a barvy ctou
-   jediny slovnik --apa-* z preview/ui/tokens.css. Puvodni --s1 az --s6
-   jsou nahrazeny --apa-s1 az --apa-s6 se stejnymi hodnotami, takze se
-   zadna geometrie zmenit nesmi. Oddelovac uz drive bere --apa-separator,
-   popisek dostava --apa-text-secondary a tlumeny grafovy rad dostava
-   --apa-text-tertiary misto opacity 0,45 (2,6:1 v Dni, pod 3:1 pro
-   netextovou grafiku). Sazba popisku a sirky radku zustavaji, protoze
-   je D78 zmeril a zmrazil; jejich pripadna zmena je ZNOVU, ne lokalni
-   edit. Cisla jsou tabularni, aby se sloupce v tabulce a v grafu nemazaly. */
+   collapse 600/900/1200. D79 N01-N10: všechny rozestupy a barvy čtou
+   jediný slovník --apa-* z preview/ui/tokens.css. Původní --s1 až --s6
+   jsou nahrazeny --apa-s1 až --apa-s6 se stejnými hodnotami, takže se
+   žádná geometrie změnit nesmí. Oddělovač už dříve bere --apa-separator,
+   popisek dostává --apa-text-secondary a tlumený grafový řad dostává
+   --apa-text-tertiary místo opacity 0,45 (2,6:1 ve Dni, pod 3:1 pro
+   netextovou grafiku). Sazba popisku a šířky řádku zůstávají, protože
+   je D78 změřil a zmrazil; jejich případná změna je ZNOVU, ne lokální
+   edit. Čísla jsou tabulární, aby se sloupce v tabulce a v grafu nemazaly. */
 
 .money-workspace {
   box-sizing: border-box;
