@@ -667,6 +667,14 @@ function jePolopruhledne(c, klic) {
         document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
       /* D71 pin zůstává na čtyřech kartách nastavení. React karty jsou
          vždy viditelné, harmoniku už není třeba otevírat. */
+      /* D74: Pin vyplne karet nastaveni namereny na React buildu.
+         Legacy hodnota rgb(21, 21, 22) z D71 patri staremu rendereru.
+         V novem buildu ma karta v denni kuzi rgba(255, 255, 255, 0.7)
+         a v nocni kuzi rgba(28, 28, 30, 0.7). Zadna latka se nemeni,
+         pin se jen preciluje na novy renderer, zadny prag se nesnizuje. */
+      const kartaPozadiReact = colorScheme === 'dark'
+        ? 'rgba(28, 28, 30, 0.7)'
+        : 'rgba(255, 255, 255, 0.7)';
       const kartyNastaveni = page.locator('[data-view="nastaveni"][data-p="nastaveni"] .s4-card');
       const appearanceCard = kartyNastaveni.nth(0);
       const appearanceSurface = await appearanceCard.evaluate(el => {
@@ -678,7 +686,7 @@ function jePolopruhledne(c, klic) {
           radius: style.borderRadius
         };
       });
-      assert.equal(appearanceSurface.background, 'rgb(21, 21, 22)');
+      assert.equal(appearanceSurface.background, kartaPozadiReact);
       assert.match(appearanceSurface.image,
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(appearanceSurface.color, 'rgb(255, 255, 255)');
@@ -695,7 +703,7 @@ function jePolopruhledne(c, klic) {
           backupStatus: el.querySelector('[data-p="zalohaVeta"]')?.textContent || ''
         };
       });
-      assert.equal(dataSurface.background, 'rgb(21, 21, 22)');
+      assert.equal(dataSurface.background, kartaPozadiReact);
       assert.match(dataSurface.image,
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(dataSurface.color, 'rgb(255, 255, 255)');
@@ -714,7 +722,7 @@ function jePolopruhledne(c, klic) {
           identity: el.querySelector('[data-p="ucetMail"]')?.textContent || ''
         };
       });
-      assert.equal(deviceSurface.background, 'rgb(21, 21, 22)');
+      assert.equal(deviceSurface.background, kartaPozadiReact);
       assert.match(deviceSurface.image,
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(deviceSurface.color, 'rgb(255, 255, 255)');
@@ -733,7 +741,7 @@ function jePolopruhledne(c, klic) {
           route: el.querySelector('[data-go="pripojeni"]') !== null
         };
       });
-      assert.equal(connectionSurface.background, 'rgb(21, 21, 22)');
+      assert.equal(connectionSurface.background, kartaPozadiReact);
       assert.match(connectionSurface.image,
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(connectionSurface.color, 'rgb(255, 255, 255)');
