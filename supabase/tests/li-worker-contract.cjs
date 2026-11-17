@@ -207,7 +207,11 @@ async function finish(j,outcome) { return scalar('select public.li_finish_job($1
   check('requested run starts before daily interval',!!requested);
   await scalar("select public.li_finish_hunt('alpha',$1,true,'ok')",[requested]);
   check('request consumed once',await scalar("select public.li_claim_hunt('alpha')")===null);
-  await admin("update public.li_hunt_state set status='failed',last_finished_at=now(),last_started_at=now()-interval '2 minutes',requested_at=now()-interval '3 minutes'");
+  // Puvodni last_finished_at=now() a nasledny li_request_hunt() zapisovaly v PGlite
+  // casto stejnou milisekundu; striktni requested_at>last_finished_at v
+  // 20260919200000_li_explicit_retry.sql:19 pak neprosel a claim vratil null
+  // (12 behu: 3 zelene, 9 padlu). Posun o 1 sekundu dryzi backoff a request je novsi.
+  await admin("update public.li_hunt_state set status='failed',last_finished_at=now()-interval '1 second',last_started_at=now()-interval '2 minutes',requested_at=now()-interval '3 minutes'");
   check('automatic failure retry remains blocked',await scalar("select public.li_claim_hunt('alpha')")===null);
   check('explicit request after failure accepted',await scalar('select public.li_request_hunt()')===true);
   const retried=await scalar("select public.li_claim_hunt('alpha')");

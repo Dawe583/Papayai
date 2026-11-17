@@ -3715,3 +3715,44 @@ body:is(.skin-den,.skin-noc) :is(.kresba, .bars, .spark, .mrizka.pevna, .graf-le
 .graf-bublina { overflow-wrap: anywhere; }
 .kresba .nulovy-prstenec { fill: none; stroke: var(--plocha-3); }
 .graf .bars.plochy::before, .graf .graf-osa-vnitrni { white-space: nowrap; }
+
+/* ============================================================
+   ANATOMIE Z HIGHCHARTS, STAVY GRAFU
+
+   Zdroj: 17b-motion-charts.md:92-118 (mapování API jmen na náš
+   vlastní SVG), hlavně :107-112 (noData a loading) a
+   02-apple-hig-requirements.md:299-308 (2.9 načtení a prázdno),
+   :320-325 (2.10 přístupnost), :455-457 (2.11 VoiceOver).
+   Highcharts je komerční s výslovnou AI klauzulí
+   (17b-motion-charts.md:41-71), takže se nepřebírá ani řádek kódu,
+   jen anatomie tří stavů: loading, noData a stale. Recharts a bklit
+   výš daly kresbě kostru (.q-kostra.graf), prázdnou větu
+   (.graf-prazdno) a bublinu (.graf-bublina); tady doplňuji obecný
+   stavový uzel, který staví preview/moduly/05-graf.js:748-824
+   a který do dneška neměl v žádné vrstvě ani jedno pravidlo.
+
+   GEOMETRIE SE NEMĚNÍ. Uzel leží ZA hostitelem, ne uvnitř pásu
+   .bars (05-graf.js:751-752), takže ho preview/shoda.js nepočítá
+   jako sloupec grafu. Proto mu nedávám min-height: ta patří kresbě,
+   kterou věta nahrazuje (.graf-prazdno výš drží --graf-pas), ne
+   stavové lince. Žádná šířka, výška ani odsazení kresby se tady
+   neruší, stejně jako větve prefers-reduced-transparency a forced-colors
+   výš v tomhle souboru. */
+/* Stavová věta je tichý placeholder, ne pruh přes kresbu. HIG 2.9
+   říká "show something as soon as possible": jedna věta před daty
+   je lepší než prázdné čekání. Míra 68 znaků je táž, jakou nese
+   prázdný stav v chart-design.css (--mera), takže se věta při
+   dvojnásobném zvětšení písma láme na stejný počet znaků. */
+body .graf-stav {
+  margin: var(--s1) 0 0;
+  max-width: var(--mera, 68ch);
+  font-size: var(--t6);
+  line-height: 1.45;
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+/* Chyba nese role=alert (05-graf.js:798) i svou větu ("Chart did
+   not load."), takže význam nevisí jen na barvě. O jednu tuš tmavší
+   ji odlišuje od tichého načítání a přitom zůstává pod plnou tuší
+   dat: --ink-2 je na papíře 7,7:1, tedy nad laťkou 4,5:1 z 2.11. */
+body .graf-stav[role="alert"] { color: var(--ink-2); }

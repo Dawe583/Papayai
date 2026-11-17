@@ -1,0 +1,213 @@
+/* S5: doplnkovy rozvrh pro workspaces, ktere v registru chybely (terminy,
+   nabidka, automation, klient-plus a plocha kasa-rok). Kazdy selektor zacina
+   .s5-, aby se rozvrh nikdy nesrazil s today.css, work.css ani misc.css.
+   Rozstup pouziva jen zebrik --s1 az --s6, cily dotyk meri 44 bodu podle
+   Apple HIG. Zakazane pomlcky U+2010 az U+2015 a U+2212 se v souboru
+   nevyskytuji, vse pouziva obycejny ASCII znak. */
+
+.s5-workspace {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s3);
+  color: var(--neu-ink, inherit);
+}
+
+.s5-workspace *,
+.s5-workspace *::before,
+.s5-workspace *::after {
+  box-sizing: border-box;
+}
+
+.s5-head {
+  min-width: 0;
+}
+
+.s5-eyebrow {
+  margin: 0 0 var(--s1);
+  color: var(--neu-ink-2, inherit);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.s5-title {
+  margin: 0;
+  color: var(--neu-ink, inherit);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.s5-intro {
+  margin: var(--s1) 0 0;
+  color: var(--neu-ink-2, inherit);
+  line-height: 1.5;
+}
+
+.s5-card {
+  min-width: 0;
+  padding: var(--s3);
+  border: 1px solid var(--mat-separator, rgba(127, 127, 127, 0.3));
+  border-radius: var(--neu-radius-m, 12px);
+  background: var(--mat-regular, transparent);
+}
+
+.s5-card-title {
+  margin: 0 0 var(--s2);
+  color: var(--neu-ink, inherit);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.s5-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--s2);
+}
+
+.s5-metric {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.s5-metric-label {
+  color: var(--neu-ink-2, inherit);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.s5-metric-value {
+  color: var(--neu-ink, inherit);
+  font-size: 24px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.s5-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s5-row {
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding-block: var(--s1);
+  border-bottom: 1px solid var(--mat-separator, rgba(127, 127, 127, 0.3));
+}
+
+.s5-row:last-child {
+  border-bottom: 0;
+}
+
+.s5-row-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.s5-row-sub {
+  color: var(--neu-ink-2, inherit);
+  font-size: 13px;
+}
+
+.s5-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.s5-hit {
+  min-height: 44px;
+}
+
+.s5-field {
+  min-width: 0;
+}
+
+.s5-form {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+
+.s5-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+  padding-block: var(--s3);
+  color: var(--neu-ink-2, inherit);
+}
+
+.s5-empty-title {
+  margin: 0;
+  color: var(--neu-ink, inherit);
+  font-weight: 600;
+}
+
+.s5-empty-copy {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.s5-note {
+  margin: var(--s2) 0 0;
+  color: var(--neu-ink-2, inherit);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.s5-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--mat-fill-1, rgba(127, 127, 127, 0.16));
+  overflow: hidden;
+}
+
+.s5-bar-fill {
+  height: 100%;
+  background: var(--neu-akcent-tuz, currentColor);
+}
+
+.s5-workspace :focus-visible {
+  outline: 2px solid var(--neu-akcent-tuz, currentColor);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .s5-workspace {
+    padding: var(--s2);
+    gap: var(--s2);
+  }
+
+  .s5-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s5-workspace *,
+  .s5-workspace *::before,
+  .s5-workspace *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

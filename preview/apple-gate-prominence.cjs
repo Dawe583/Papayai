@@ -62,16 +62,25 @@ const J = require('./apple-gate-journey.cjs');
    jako v preview/kompozice.js:363 a preview/mezery.js:284. */
 const ZNOVU = !!process.env.PROMINENCE_ZNOVU;
 
-/* Výrazná tlačítka. Výčet je z preview/knihovna.css, ne z citace:
-   citace říká, že výraznost je styl, a styl je v téhle knihovně
-   pojmenovaný. Kdyby se tlačítko přejmenovalo, brána by přestala
-   počítat, a proto je seznam tady jmenovitě a kontroluje se
-   zápornou kontrolou níž, stejně jako KOMPONENTY v
-   preview/elevace.js:524. */
-const VYRAZNE = '.q-btn.plny, .q-fab, .neu-btn-primary, .lg-btn-primary, .pill.solid';
-/* Co výrazné není, a to je stejně důležité: tichý, obrys a holý jsou
+/* RETARGET D73. Legacy `.view.on` je za React skrytý a plný tlačítek,
+   která nejsou vidět. Živý pracovní prostor se renderuje pod
+   `[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]`.
+   Brána měří tento prostor, nikoli skrytou legacy vrstvu, jinak by
+   počítala nulu a mlčela. Kořen i rodiny tlačítek jsou výhradně React
+   háky, ověřené na sestaveném artefaktu; rohatka, limity, negativní
+   kontrola i všechny asserty zůstávají beze změny. */
+const KOREN = '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]';
+
+/* Výrazná tlačítka. Výčet je z React komponent, ne z citace: citace
+   říká, že výraznost je styl, a styl je v Reactu vyjádřený třídami
+   vyplněné (contained, app-btn--primary) akce. Kdyby se tlačítko
+   přejmenovalo, brána by přestala počítat, a proto je seznam tady
+   jmenovitě a kontroluje se zápornou kontrolou níž, stejně jako
+   KOMPONENTY v preview/elevace.js:524. */
+const VYRAZNE = 'button.MuiButton-contained, .app-btn--primary, .today-action-primary';
+/* Co výrazné není, a to je stejně důležité: outline, text a ghost jsou
    podle druhé citace soubor voleb nebo vedlejší akce, ne výraznost. */
-const NENI_VYRAZNE = '.q-btn.tichy, .q-btn.obrys, .q-btn.holy';
+const NENI_VYRAZNE = 'button.MuiButton-outlined, button.MuiButton-text, .app-btn--outline, .app-btn--ghost';
 
 /* ROHATKA. Klíč je "obrazovka|šířka", hodnota je počet výrazných
    tlačítek v nejhorším ze dvou kůží. Zapisuje ji
@@ -107,107 +116,113 @@ const NENI_VYRAZNE = '.q-btn.tichy, .q-btn.obrys, .q-btn.holy';
    preview/mezery.js; v tomhle běhu vyšla u všech obrazovek stejná
    hodnota v obou kůžích, takže rozdíl není.
 
-   POZOR NA ZÁPIS, KTERÝ V TOMHLE SOUBORU NEFUNGUJE. Příkaz
-   PROMINENCE_ZNOVU=1 v téhle podobě rohatku nepřepíše: hledané
-   značky zahajeni a konce bloku zivaji v tomhle souboru JENOM
-   uvnitr vlastnich retezcovych literalu ve větvi ZNOVU, takze
-   indexOf v té větvi najde literál ve kódu, ne blok s daty, a
-   přepis by se zařízl do prostřed vlastního zapisovače, ne do
-   deklarace ROHATKA v tomhle souboru. Tato veta zadani záměrně ty
-   znaky neopakuje, aby je sama nesposkytla indexOfu.
-   Pro tento běh proto rohatku zapsal vlastník ručně z naměřených
-   čísel. Oprava této větve patří do vlastnictví tohoto souboru, ne
-   sem; tady je zapsán jen naměřený stav.
+   HISTORIE ZÁPISU K 29. ZÁŘÍ 2026. Tehdy PROMINENCE_ZNOVU=1
+   rohatku nepřepsal: hledané značky žily jenom uvnitř vlastních
+   řetězcových literálů ve větvi ZNOVU, takže indexOf našel literál
+   v kódu, ne blok s daty, a přepis by se zařízl doprostřed
+   zapisovače. Pro tento běh rohatku zapsal vlastník ručně
+   z naměřených čísel.
+
+   D76, 17. listopadu 2026: doplněny skutečné značky bloku, aby
+   PROMINENCE_ZNOVU=1 našel deklaraci, ne vlastní literál. Zápis
+   čísel od teď dělá výhradně brána, ruční úprava je zakázaná.
 
    Hodnoty jsou strop, ne cíl. Cílová věta Apple (jedno až dvě) je
    vypsaná vedle a dál platí: tato rohatka drží laťku proti
    zhoršení, neslouží jako ospravedlnění dnešního stavu. */
+/* ==== ROHATKA, ZAČÁTEK. Píše ji PROMINENCE_ZNOVU=1, ručně se do ní nesahá. ====
+   Klíč je "obrazovka|šířka", hodnota je počet výrazných tlačítek
+   v nejhorším ze dvou kůží. Číslo smí jen klesat. */
 const ROHATKA = {
   "uvod|402": 1,
   "uvod|1440": 1,
   "prehled|402": 1,
   "prehled|1440": 1,
-  "nabidka|402": 0,
-  "nabidka|1440": 0,
-  "zakazky|402": 2,
-  "zakazky|1440": 2,
+  "nabidka|402": 1,
+  "nabidka|1440": 1,
+  "zakazky|402": 0,
+  "zakazky|1440": 0,
   "zakazka|402": 1,
   "zakazka|1440": 1,
   "nova|402": 1,
   "nova|1440": 1,
   "vyhled|402": 1,
   "vyhled|1440": 1,
-  "kasa|402": 1,
-  "kasa|1440": 1,
-  "zapis|402": 2,
-  "zapis|1440": 2,
-  "hromadka|402": 1,
-  "hromadka|1440": 1,
+  "kasa|402": 6,
+  "kasa|1440": 6,
+  "zapis|402": 1,
+  "zapis|1440": 1,
+  "hromadka|402": 2,
+  "hromadka|1440": 2,
   "hledani|402": 0,
   "hledani|1440": 0,
-  "klienti|402": 0,
-  "klienti|1440": 0,
-  "klient|402": 2,
-  "klient|1440": 2,
-  "nabidky|402": 0,
-  "nabidky|1440": 0,
-  "sliby|402": 0,
-  "sliby|1440": 0,
-  "terminy|402": 0,
-  "terminy|1440": 0,
+  "knihovna|402": 1,
+  "knihovna|1440": 1,
+  "klienti|402": 4,
+  "klienti|1440": 4,
+  "klient|402": 4,
+  "klient|1440": 4,
+  "nabidky|402": 1,
+  "nabidky|1440": 1,
+  "sliby|402": 2,
+  "sliby|1440": 2,
+  "terminy|402": 6,
+  "terminy|1440": 6,
   "kalendar|402": 0,
   "kalendar|1440": 0,
-  "seo|402": 0,
-  "seo|1440": 0,
-  "radar|402": 1,
-  "radar|1440": 1,
+  "seo|402": 1,
+  "seo|1440": 1,
+  "radar|402": 0,
+  "radar|1440": 0,
   "outreach|402": 0,
   "outreach|1440": 0,
-  "automation-leads|402": 2,
-  "automation-leads|1440": 2,
+  "automation-leads|402": 0,
+  "automation-leads|1440": 0,
   "automation-sends|402": 0,
   "automation-sends|1440": 0,
-  "automation-accounts|402": 1,
-  "automation-accounts|1440": 1,
+  "automation-accounts|402": 0,
+  "automation-accounts|1440": 0,
   "automation-replies|402": 0,
   "automation-replies|1440": 0,
-  "automation|402": 5,
-  "automation|1440": 5,
+  "automation|402": 1,
+  "automation|1440": 1,
   "board|402": 0,
   "board|1440": 0,
-  "report|402": 1,
-  "report|1440": 1,
+  "report|402": 0,
+  "report|1440": 0,
   "ukony|402": 0,
   "ukony|1440": 0,
-  "github|402": 0,
-  "github|1440": 0,
+  "github|402": 1,
+  "github|1440": 1,
   "pripojeni|402": 1,
   "pripojeni|1440": 1,
   "prihlaseni|402": 1,
   "prihlaseni|1440": 1,
-  "data|402": 2,
-  "data|1440": 2,
-  "nastaveni|402": 4,
-  "nastaveni|1440": 4,
+  "data|402": 1,
+  "data|1440": 1,
+  "nastaveni|402": 1,
+  "nastaveni|1440": 1,
   "soukromi|402": 0,
   "soukromi|1440": 0,
-  "cashflow|402": 0,
-  "cashflow|1440": 0,
-  "pipeline|402": 0,
-  "pipeline|1440": 0,
-  "klient-plus|402": 1,
-  "klient-plus|1440": 1,
+  "cashflow|402": 5,
+  "cashflow|1440": 5,
+  "pipeline|402": 2,
+  "pipeline|1440": 2,
+  "klient-plus|402": 4,
+  "klient-plus|1440": 4,
   "provoz|402": 0,
   "provoz|1440": 0,
-  "dokumenty|402": 0,
-  "dokumenty|1440": 0,
+  "dokumenty|402": 1,
+  "dokumenty|1440": 1,
   "ridic|402": 0,
-  "ridic|1440": 0,};
+  "ridic|1440": 0,
+};
+/* ==== ROHATKA, KONEC ==== */
 
 /* Měření jedné obrazovky. Běží v prohlížeči, takže si nesmí sáhnout
    na nic z Node. */
-const ZMER = () => {
-  const view = document.querySelector('.view.on');
+const ZMER = (vstup) => {
+  const view = document.querySelector(vstup.koren);
   if (!view) return null;
 
   const znacka = el => el.tagName.toLowerCase() +
@@ -224,10 +239,8 @@ const ZMER = () => {
     return true;
   };
 
-  const plne = [...view.querySelectorAll('.q-btn.plny, .q-fab, .neu-btn-primary, '
-    + '.lg-btn-primary, .pill.solid')].filter(videt);
-  const vedlejsi = [...view.querySelectorAll('.q-btn.tichy, .q-btn.obrys, .q-btn.holy')]
-    .filter(videt);
+  const plne = [...view.querySelectorAll(vstup.vyrazne)].filter(videt);
+  const vedlejsi = [...view.querySelectorAll(vstup.neniVyrazne)].filter(videt);
   return {
     vyraznych: plne.length,
     vyrazneKde: plne.slice(0, 6).map(znacka),
@@ -236,24 +249,25 @@ const ZMER = () => {
 };
 
 /* Negativní kontrola, viz hlavičku. */
-const KONTROLA = () => {
+const KONTROLA = (vstup) => {
   const host = document.createElement('div');
   host.id = 'brana-prominence-vzor';
   host.style.cssText = 'position:fixed;left:-99999px;top:0;width:600px;height:400px';
+  /* Negativní kontrola zůstává stejná: čtyři výrazné a jedna vedlejší.
+     Jen třídy odpovídají React háku, který brána měří. */
   host.innerHTML = '<div class="stage">'
-    + '<button class="q-btn plny">a</button>'
-    + '<button class="q-btn plny">b</button>'
-    + '<button class="q-btn plny">c</button>'
-    + '<button class="q-btn plny">d</button>'
-    + '<button class="q-btn tichy">e</button>'
+    + '<button class="MuiButton-root MuiButton-contained">a</button>'
+    + '<button class="MuiButton-root MuiButton-contained">b</button>'
+    + '<button class="MuiButton-root MuiButton-contained">c</button>'
+    + '<button class="MuiButton-root MuiButton-contained">d</button>'
+    + '<button class="MuiButton-root MuiButton-outlined">e</button>'
     + '</div>';
   document.body.appendChild(host);
-  const nalezeno = [...host.querySelectorAll('.q-btn.plny, .q-fab, .neu-btn-primary, '
-    + '.lg-btn-primary, .pill.solid')].filter(el => {
+  const nalezeno = [...host.querySelectorAll(vstup.vyrazne)].filter(el => {
     const s = getComputedStyle(el);
     return s.display !== 'none' && s.visibility !== 'hidden';
   }).length;
-  const vedlejsi = host.querySelectorAll('.q-btn.tichy').length;
+  const vedlejsi = host.querySelectorAll(vstup.neniVyrazne).length;
   host.remove();
   return { plne: nalezeno, vedlejsi };
 };
@@ -265,7 +279,9 @@ const KONTROLA = () => {
   const { b, p, pohledy, ARG, chyby } = await J.otevri();
   const cile = J.vyber(pohledy, jenPohled);
 
-  const kontrola = await p.evaluate(KONTROLA);
+  const kontrola = await p.evaluate(KONTROLA, {
+    vyrazne: VYRAZNE, neniVyrazne: NENI_VYRAZNE
+  });
   if (kontrola.plne !== 4 || kontrola.vedlejsi !== 1) {
     await b.close();
     J.ukonci(1, 'BRÁNA VÝRAZNOSTI: negativní kontrola nepoznala vzor, '
@@ -280,7 +296,7 @@ const KONTROLA = () => {
   const { data, chyby: chybyCesty } = await J.prechod(p, {
     cile,
     mereni: ZMER,
-    vstup: { arg: ARG },
+    vstup: { arg: ARG, koren: KOREN, vyrazne: VYRAZNE, neniVyrazne: NENI_VYRAZNE },
     sirky: J.SIRKY,
     skiny: J.SKINY
   });

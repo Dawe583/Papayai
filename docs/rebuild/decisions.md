@@ -76,3 +76,488 @@ udělat, ne jako opakované dashboardové karty.
 - Zachovat skutečná data, identifikátory, Supabase Auth, synchronizaci,
   soukromí a stávající finanční výpočty. Slučovat lze pouze duplicitní
   prezentační cíle; žádná data ani schopnosti se tím nemažou.
+
+## D67. Apple HIG je jediný zdroj vzhledu, Vision UI se ze sestavení vyřazuje (17. listopadu 2026)
+
+Vlastník na základě úplného scrape současných Apple design stránek (58 unikátních
+URL, 17. listopadu 2026) rozhodl, že finální PWA bude vizuálně i interfacem
+přestavěna výhradně podle Apple Human Interface Guidelines. Tímto se D65
+zrušuje jako zdroj kódu i vizuálního jazyka. D66 zůstává v platnosti jako
+obsahový a navigační model.
+
+- Jediným rendererem shipping PWA je legacy vrstva v `preview/`: fragmenty,
+  moduly a CSS vrstvy sestavované `python3 preview/build.py`. React vrstva
+  `preview/ui/` a `third_party/vision-ui-dashboard-react` se přestává vkládat
+  do sestavení. Zdrojové soubory se v tomto rozhodnutí nemažou.
+- Důvod je měřitelný: většina z 95 bran v `prime/brany.js` čte legacy DOM.
+  Dnešní soužití obou rendererů v jednom `index.html` vede k 50 ms
+  `!important` opravě MUI draweru v `preview/ui/entry.jsx`, která je
+  v rozporu s pravidlem v `preview/ui/shell.css`. Jeden renderer znamená
+  jedno měřitelné rozhraní.
+- Normativní zdroj je `https://developer.apple.com/design/` a HIG stránky
+  pod ním. `docs/design/apple-liquid-glass.md` se aktualizuje na tento
+  stav, nikoli ruší. Starší `docs/apple-plans/` jsou historický podklad.
+- Zachovávají se Supabase Auth, synchronizace, obchodní data, cesta `zmen()`,
+  anglické UI, české komentáře, 41 registrovaných pohledů a 2 plachty.
+- Produktová struktura D66 (Today, Work, Money, People, Capture, Growth,
+  Operations, Settings) se přenese do legacy menu a modulů. Žádná data ani
+  schopnosti se neslučováním prezentace nemažou.
+- Ruční výběr vzhledu a samostatný přepínač Liquid Glass zůstávají prozatím
+  jako zdokumentovaný rozpor s HIG pravidlem "Avoid offering an app-specific
+  appearance setting". Trvalé řešení je otevřené rozhodnutí vlastníka; brána
+  se kvůli němu nepovolí.
+- Žádná brána, rohatka ani laťka se nesmí snížit, aby prošla. Hotovo znamená
+  dva úspěšné běhy celého manifestu nad stejným sestavením.
+- Nasazení do produkce je samostatný krok s lidským povolením a přístupem
+  k `VERCEL_TOKEN`; toto rozhodnutí ho nepovoluje.
+
+## D68. Tři přiznané výjimky pixelového kontrastu v bráně projdi (17. listopadu 2026)
+
+Vlastník schválil tři úzce klíčované, písemně zdůvodněné výjimky z nálezu
+netextového kontrastu v bráně `projdi`, v úkonu "druhý vzhled kreslí tvrdou
+hranici, drží netextový kontrast a nemá zrno". Výjimky se zapisují do mapy
+`VYJIMKY_PLOCHA` v `preview/projdi.js` vedle `PLOCHE_KOMPONENTY`. Klíčem je
+`skin|obrazovka|jmeno|tvar|namereny_pomer`, hodnotou věta s důvodem,
+naměřeným číslem a odkazem na diagnózu.
+
+- Výjimky se týkají výhradně tří nálezů: `den|radar|přístroj|instrument v radar, 124 na 124|1.02`,
+  `noc|radar|přístroj|instrument v radar, 124 na 124|1.02` a
+  `noc|terminy|zaškrtávátko|box v chk done zvednuto, 15 na 15|1.10`. Každý je
+  vzorkovacím artefaktem kruhového, respektive SVG.path tvaru, nikoli
+  neviditelnou hranicí; deklarovaný obrys má 3,26:1 až 10,07:1.
+- Laťka 3:1 v `if (n.kontrast < 3)` zůstává beze změny pro každý prvek bez
+  výjimky i pro tyto tři prvky při jakémkoli jiném než zapsaném nálezu.
+  Výjimka se trefuje jen na přesnou kombinaci skinu, obrazovky, jména
+  komponenty, tvaru a naměřeného poměru; nový nález na témže prvku bránu
+  zastaví.
+- Žádný práh, rohatka, negativní kontrola, kontrola tvrdé hranice
+  (`n.hranice`), sampler (`PLOCHE_MERENI`), seznam povinných položek ani tvar
+  hlášení se nesmí této výjimce přizpůsobit. Zápis výjimky není oprava CSS:
+  skutečná vada se opraví v kresbě, ne přidáním výjimky, a žádná obrazovka se
+  pro průchod bránou nezrokuje.
+- Aplikované výjimky se tisknou do výstupu brány s důvodem. Výjimka, která se
+  netrefí na žádný nález, se hlásí jako potíž a musí se smazat. Stejná kázeň
+  jako u `VYJIMKY_KONTRAST` v `preview/check.js`.
+- Šest položek výpisu `potize.slice(0, 6)` zůstává nedotčeno. Ticho není
+  posouzení.
+- Doplnění 17. listopadu 2026 po D73: brána `projdi` běží na React DOM, kde
+  radar ani termíny žádné z těchto tří kreseb nestaví. Všechny tři klíče byly
+  znovu změřeny, shledány mrtvými a z `VYJIMKY_PLOCHA` smazány. Laťka 3:1,
+  `n.hranice`, počty, negativní kontrola mrtvých klíčů ani žádný práh se nezměnily.
+  Měření: `93-projdi-react.md`, `99-projdi-deadkeys.md`.
+
+## D69. Šest deklarovaných výjimek počtů v bráně shoda (17. listopadu 2026)
+
+Vlastník schválil šest úzce klíčovaných, písemně zdůvodněných výjimek z rozdílu
+POČTŮ součástek v bráně `shoda`, v úkonu "shoda kresby na telefonu a na stole".
+Výjimky se zapisují do mapy `VYJIMKY_POCET` v `preview/shoda.js` vedle funkce
+`podpis`. Klíčem je přesně její formát `nazev|druh|kdo|co`; u počtu jsou `kdo`
+i `co` prázdné, takže jeden klíč platí pro oba skiny zároveň, tedy šest klíčů
+pokrývá dvanáct nálezů.
+
+Původně bylo odsouhlaseno osm klíčů. Oprava markupu v
+`preview/screens/21-uvod.html` ale sjednotila akci na párovaném řádku a First
+run má nyní 5 tlačítek a 5 štítků na obou šířkách. Dva klíče pro First run by
+se staly mrtvými a brána je správně odmítla. Vlastník proto rozhodl D69 zúžit
+na šest zbylých klíčů; žádná laťka se tím nemění.
+
+- `Main menu|tlačítka||`
+- `Main menu|štítky||`
+- `Main menu|řádky seznamu||`
+- `Search|tlačítka||`
+- `Search|štítky||`
+- `Search|řádky seznamu||`
+
+Důvod je z Apple HIG, stránka Layout (scrape 17. listopadu 2026,
+`raw/hig-layout-refetch.txt:48`): "Keep functionality the same as size classes
+change ... you can change the amount of functionality that's visible onscreen
+as the amount of space changes." Telefon má dock a komprimované ovládání, stůl
+sidebar a víc odhalených akcí, totiž klávesové zkratky, štítky a řádky
+vyhledávání. Funkcionalita zůstává stejná, mění se jen její viditelné množství;
+žádná akce na žádné šířce nezmizí.
+
+- Výjimka se smí trefit jen na přesně zapsaný podpis, a jen do prvního měření,
+  tedy do rozdílu počtů. Na tvar, barvu, rádius, poloměr ani velikost na bod
+  se nevztahuje. Dva nálezy `div.q-polozka#2` z úvodu (62 proti 56 bodům)
+  výjimka Nepokryje; jsou opraveny v markupu `preview/screens/21-uvod.html`,
+  kde se akce na párovaném indexu sjednotila na `kbd.q-klavesa`, nikoli
+  přidáním výjimky.
+- Žádný práh ani tolerance se nesmí snížit: `TOL_VYSKA = 1`, `TOL_RADIUS = 0.5`
+  a přísné pravidlo v `process.exit` zůstávají beze změny pro každý prvek.
+- Aplikované výjimky se tisknou do výstupu brány s důvodem. Výjimka, která se
+  netrefí na žádný nález, bránu zastaví a musí se smazat. Nový nebo změněný
+  nález, byť na témže podpisu, bránu rovněž zastaví. Stejná kázeň jako u
+  `VYJIMKY_PLOCHA` v `preview/projdi.js` a `VYJIMKY_KONTRAST` v
+  `preview/check.js`. Ticho není posouzení.
+## D70. Oprava měření povrchu a dvě výjimky prázdna vpravo v bráně stůl (17. listopadu 2026)
+
+Vlastník schválil dvě úzce vymezené změny v `preview/stul.js`. Obě vracejí
+měření k vlastnímu kontraktu brány nebo k záměrnému vzhledu schválenému v D67;
+žádná nesnižuje laťku, žádná netvoří nové ticho. Výchozí laťka zůstává 40 bodů
+a laťka shody povrchu zůstává nula.
+
+### 1. Skrytý prvek nesmí dostat klíč v `ZMER_POVRCH_PARY`
+
+Párování povrchu telefonu proti stolu si samo v úvodu oddílu (`stul.js:252-254`)
+říká, že co existuje jen na jednom zařízení, se neporovnává a nehlásí. Naměřená
+sonda CDP (`59-stul-diagnosis.md`, oddíl 3a) ukázala, že implementace tento
+kontrakt porušovala: na mobilu je jediný prvek s textem `Actions` uvnitř
+`aside.deska-bok > .pr-quicklinks` s obdélníkem `0,0,0,0`, protože
+`.console-aside` je `display:none` (`preview/console.css:280`, `:535`). Na stole
+je prvním prvkem s týmž textem dockové tlačítko `button.q-btn.console-actions`.
+Funkce `ZMER_POVRCH_PARY` (`stul.js:276-302`) nefiltrovala neviditelné prvky,
+takže klíč `|Actions#1` spároval dvě rozdílné součástky a hlásil tři cizí rozdíly
+(14 proti 13 bodům velikosti písma, -0,14 proti -0,13 prostrkání, 21 proti
+19,5 bodu prokladu).
+
+Schválená oprava: před sestavením klíče se prvek přeskočí, když není viditelný.
+Používá se predikát `videt` opsaný z `ZMER` (`stul.js:465-474`), který jde po
+řetězci rodičů a odmítne `display:none`, `visibility:hidden` a `opacity:0`.
+Predikát se do `ZMER_POVRCH_PARY` opisuje záměrně, protože `ZMER` běží v jiném
+`evaluate` a funkci přes vstup poslat nejde. Počítadlo pořadí se zvyšuje jen u
+viditelných prvků, takže se žádný klíč neposune a žádný cizí rozdíl nevznikne.
+Porovnávací logika `porovnejPovrchPary` ani nulová laťka se nemění.
+
+### 2. Dvě deklarované výjimky laťky PRÁZDNO VPRAVO NA 1920
+
+Laťka 40 bodů (`stul.js:849`) zůstává pro všechny obrazovky, které nesedí na
+přesný selektor. Vlastník schválil dvě výjimky zapsané do `VYJIMKY_PRAZDNO` v
+`preview/stul.js`; každá nese klíč, přesný selektor z CSS, šířku záměrně
+ucapaného obsahu a písemný důvod. Výjimka se pozná z DOM v `ZMER`, ne podle názvu
+obrazovky, aby ji nebylo možné přiřadit k cizímu měření.
+
+- `celoobrazovkovy-okamzik`, selektor
+  `.view.on[data-view="uvod"], .view.on[data-view="prihlaseni"]`, šířka 680.
+  Důvod: První spuštění a Přihlášení jsou celoobrazovkové okamžiky bez boční
+  lišty; obsah stojí na střed ve sloupci 680 (`apple-pages.css:354-364`), takže
+  zbylý smalt je záměr, ne prázdno. Úvod brány (`stul.js:95-98`) to popisuje
+  jako záměr od prvního dne. Obsah 1792, pravý kraj 1300, naměřeno 556 bodů,
+  což je přesně `(1792-680)/2`.
+- `centrovany-konzolovy-obal`, selektor
+  `.view.on .screen .stage > :is(.console-layout,.crm-shell,.pr-obal,.cash-stage,.celo-tok,.nastaveni,.kasa-obal,.seo-layout,.gh-layout,.sestava)`,
+  šířka 1440. Důvod: konzolové obaly mají `max-width: 1440px` a
+  `margin-inline: auto` (`apple-pages.css:3-8`, `--ui-content` v
+  `apple-liquid.css:21`); 51 bodů je polovina záměrného centrování
+  `(1542-1440)/2`, ne holý smalt. Výjimka se týká přibližně 24 obrazovek.
+
+Laťka výjimky se počítá stejně jako u stávající výjimky `nabidka`, tedy
+`max(40, (obsah - sirka)/2)`. Pořadí zůstává: `nabidka` (960 bodů) má přednost,
+pak obě nové výjimky, pak výchozích 40 bodů. Užší či posunutý obsah na obrazovce
+se selektorem pořád spadne, protože se laťka odvíjí od skutečně naměřené šířky
+obsahu, ne od pevného čísla.
+
+### 3. Kázeň výjimek
+
+- Každá aplikovaná výjimka se tiskne do výstupu brány s názvem obrazovky,
+  klíčem, důvodem, naměřeným prázdnem a použitou latkou. Souhrn navíc tiskne
+  seznam použitých klíčů.
+- Výjimka, která se netrefí ani na jednu obrazovku, je mrtvý klíč. Brána jej
+  oznámí s důvodem a spadne skrze `process.exit`. Špatný selektor, který
+  `querySelector` vyhodí, se chytí a chová se stejně, tedy jako mrtvý klíč.
+  Ticho není posouzení.
+- Žádný práh ani tolerance se nesmí snížit: laťka 40 bodů pro ostatní
+  obrazovky, nulová laťka shody povrchu a nulová laťka vodorovného přetečení
+  zůstávají beze změny. Stejná kázeň jako u `VYJIMKY_PLOCHA` v `preview/projdi.js`,
+  `VYJIMKY_KONTRAST` v `preview/check.js` a `VYJIMKY_POCET` v `preview/shoda.js`
+  (D68, D69).
+
+### 4. Rozsah a důkazy
+
+Změna se týká výhradně `preview/stul.js`. Diagnóza vychází z
+`59-stul-diagnosis.md` a `65-stul-safe-fixes.md` v scratchpadu; výsledek jednoho
+ověřovacího cyklu je zapsán v `69-stul-measurement.md`. Integrátor přidá tento
+text jako D70 na konec `docs/rebuild/decisions.md`; subagent soubor
+`decisions.md` neupravuje.
+
+## D71. Obsahová výplň přechází na materiálový token `--ui-page` (17. listopadu 2026)
+
+Vlastník rozhodl o úpravě obsahové výplně v `preview/apple-components.css` a o
+odpovídajícím přepnutí pinů v `preview/vzhled-test.js`. Podkladem je diagnóza
+`72-material-diagnosis.md` v scratchpadu. Brána `material` přijímá jako výplň
+pouze tokeny z `MATERIALY` a `UI_MATERIALY` a hodnotu `rgb(3, 12, 29)` ve
+slovníku nemá. Žádná úprava nesnižuje laťku žádné brány.
+
+### 1. Přepnutí výplně
+
+- `preview/apple-components.css:1025-1029`, takzvané jaderné zálohové pravidlo
+  `body:is(.skin-den,.skin-noc).app .view.on *`: `background-color` se přepíná z
+  `rgb(3, 12, 29)` na `var(--ui-page)`. Gradient
+  `linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%)`,
+  značka `!important` i blanketové pokrytí všech potomků aktivního view
+  zůstávají. Hodnota je naměřená: `h1.workspace-page-title` v nočním vzhledu měl
+  `rgb(3, 12, 29)`, po přepnutí `rgb(21, 21, 22)`, což je `--ui-page` ze slovníku
+  `UI_MATERIALY`. Pravidlo nelze odstranit, protože by počet povrchů klesl a
+  `ridic` by spadl na nulový povrch.
+- `preview/apple-components.css:751-759`, `.s-soukromi .q-banner`:
+  `background-color` rovněž na `var(--ui-page)`. Banner není vzhledem připnut,
+  proto je zastaralý odkaz na `preview/vzhled-test.js:1489` v komentáři opraven.
+  `background-image: none`, `border: 0` a `border-radius` zůstávají.
+
+### 2. Co zůstává nedotčeno
+
+- `preview/apple-components.css:1019-1024`, karty `#nast-vzhled`, `#nast-data`,
+  `#nast-pristroj` (a `#nast-pripojeni` v jeho vlastním pravidle), si ponechávají
+  `rgb(3, 12, 29)` včetně přesného gradientu, poloměru 20 px a bílého textu.
+- `preview/apple-components.css:141-148`, dock `.console-toolbar` v `.app.liquid`,
+  si ponechává `rgb(3, 12, 29)` včetně gradientu `123.64deg`, `blur(42px)`,
+  poloměru 20 px a textu `rgb(245, 242, 232)`.
+- V `preview/vzhled-test.js` se mění šest pinů karet nastavení (původně řádky
+  630, 632, 668, 688, 710, 732) z `rgb(3, 12, 29)` na `rgb(21, 21, 22)`:
+  `settingsBackground`, `backupBackground` a `background` prvků `#nast-vzhled`,
+  `#nast-data`, `#nast-pristroj`, `#nast-pripojeni`. Oba dockové piny (řádky 583
+  a 857) zůstávají na `rgb(3, 12, 29)`. Oba přesné gradientové řetězce, poloměr
+  20 px, `blur(42px)`, všechny barvy textu a všechny kontrastní laťky zůstávají
+  beze změny.
+
+### 3. Kázeň brán
+
+Brány `material` ani `vzhled` se nesmí oslabit, žádná laťka se nesmí snížit a
+žádný nález se nesmí potlačit úpravou brány. Změna se odehrává výhradně ve
+zdrojovém kódu a v pinech měření, ne v pravidlech brán. Čtyři nálezy `bezPloch`
+na Overview v bráně `material` jsou samostatný problém prázdného React kořene a
+řeší se vykreslením skutečného povrchu, nikoli úpravou brány.
+
+### 4. Rozsah a důkazy
+
+Změna se týká výhradně `preview/apple-components.css`, `preview/vzhled-test.js`
+a tohoto záznamu. Diagnóza vychází ze scratchpadu `72-material-diagnosis.md`.
+Ověření jednoho cyklu pod zámkem `flock /tmp/papayai.lock` probíhá v pořadí
+sestavení, `material`, `vzhled` s izolovanými výstupy `PAPAYAI_OUT`,
+`ETALON_OUT`, `SKEU_OUT` a `PRETEK_OUT`; naměřené výsledky se zapisují do
+`75-material-fix.md`.
+## D72. Tři pojmenované výjimky 44bodových cílů v bráně přetékání (17. listopadu 2026)
+
+Vlastník schválil úzce vymezenou opravu dvou skutečných mikro vad a tří
+pojmenovaných výjimek v `preview/pretek.js`. Schválení se vztahuje výhradně
+na tyto čtyři změny. Nic z níž nemění laťku brány, žádná výjimka nesnižuje
+práh a žádná se nezmocňuje rohatky.
+
+Východisko: brána `pretek` je červená. Poslední naměřený běh na sestavení z
+commytu `fe71e23` (log `pretek.txt`, JSON 180 záznamů v `pretek-apple/pretek.json`)
+dal 180 nálezů: třída B 4, třída C 72, třída E 104. Rohatka
+`preview/pretek-rohatka.json` je prázdná (`pocty:{}`, `klice:[]`); `PRETEK_ZNOVU`
+nebyl spuštěn a rukou se do rohatky nesáhlo. Měření proběhlo na šířkách 402, 768
+a 1440, v obou stavech a v kombinacích Surface Den a Surface Noc.
+
+### 1. Dvě skutečné vady kresvy, opravené v CSS
+
+- `flap` na obrazovce kasa (třída C, 48 plus 12 nálezů). Inkoust 40bodové
+  číslice byl o 2,7 bodu dál od středu rohu než poloměr 12 plus tolerance 2.
+  V kůžním pravidle `preview/surface.css:440` se vrací vodorovné odsazení na
+  žebřík: místo `padding: 0` je `padding: 0 var(--s1)` (8 bodů podle
+  `preview/etalon.css:206-212`). Rohy desky se posunou ven a číslice se vejde
+  do oblouku r12. Cíl: přesah 2,7 bodu na nulu. Silueta klapky se nemění.
+- `lbl` s textem GitHub v back tlačítku obrazovky pripojeni (třída C, 12
+  nálezů). Popisek je na téže obrazovce duplikován v položce
+  `preview/screens/33-pripojeni.html:509`, takže ztráta 2,2 bodu v rohu nic
+  nezmění na obsahu. Kůžní pravidlo `preview/surface.css:437` dostává
+  `padding-inline: var(--s1)` místo nuly, čímž inkoust přejde z oblouku r12
+  ven. Text zůstává v DOM, nepřidává se žádný dekorativní okraj. Cíl: přesah
+  2,2 bodu na nulu.
+
+### 2. Tři pojmenované výjimky pro vstupy v Nastavení
+
+Vstupy mají 44bodovou cílovou plochu, jak vyžaduje Apple Human Interface
+Guidelines, a vědomě převisují nad 26bodovým řádkem. Deska `v`, respektive
+`v datum`, měří jen 26 bodů, odtud naměřený přesah 9, respektive 13 bodů.
+Zmenšení cíle by znamenalo zhoršení přístupnosti, tedy se zakazuje. Řešením
+je pojmenovaná výjimka s měřeným důvodem, ne úprava měření ani laťky.
+
+Do `VYJIMKY_PRETEK` v `preview/pretek.js` se přidávají právě tři klíče:
+
+- `nastaveni|E deska|psaci hodnota` (46 nálezů, naměřený přesah 9 bodů),
+  důvod: 44bodová cílová plocha podle Apple HIG vědomě převisuje nad
+  26bodovým řádkem, deska `v` měří 26 bodů, cíl se nesmí zmenšit.
+- `nastaveni|E deska|rucne tab` (12 nálezů, naměřený přesah 13 bodů), důvod:
+  44bodová cílová plocha podle Apple HIG vědomě převisuje nad 26bodovým
+  řádkem, deska `v datum` měří 26 bodů, cíl se nesmí zmenšit.
+- `nastaveni|E deska|klic` (12 nálezů, naměřený přesah 13 bodů), důvod:
+  44bodová cílová plocha podle Apple HIG vědomě převisuje nad 26bodovým
+  řádkem, deska `v datum` měří 26 bodů, cíl se nesmí zmenšit.
+
+Protože je `t` u těchto nálezů prázdné, `klicVyjimky` v `preview/pretek.js:461`
+použije jako třetí segment jméno CSS třídy (`n.t || n.cls`). Díky tomu jsou tři
+vstupy rozlišitelné a zároveň existující výjimka `vyhled|E deska|3` (odznak
+`znacka-odznak`, 8 nálezů) zůstává beze změny, protože její `t` je `3`. Mrtvý
+klíč dál brána hlásí jako nález a řádek přiznaných výjimek se dál tiskne.
+
+### 3. Výslovný zákaz
+
+- Nesmí se snížit žádná laťka: práh 3:1, pravidla tříd, tvrdé nulové kontroly
+  A az E ani opravy měření z commytu `fe71e23` (`preview/pretek.js:235-246`
+  pro CSS clip u `sr-only` a `:302-320` pro `display:contents` u `.bok`).
+- Nesmí se rukou upravit `preview/pretek-rohatka.json` ani spustit
+  `PRETEK_ZNOVU` uprostřed vlny. Rohatku přeměřuje jen vlastník na konci vlny
+  jako zdokumentovaný akt.
+- Nesmí se zmenšit 44bodová cílová plocha vstupů v Nastavení.
+- Brána zůstává po této změně červená, protože rohatka je prázdná a zbývají
+  nevyřešené nálezy jiných rodin. To je očekávaný stav, ne důvod cokoliv
+  povolit.
+
+Stav ověření: jedna verifikační smyčka pod zámkem `/tmp/papayai.lock`
+s `PAPAYAI_OUT`, `ETALON_OUT`, `SKEU_OUT` a `PRETEK_OUT` do izolovaného
+scratchpadu. Výsledek, počet nálezů podle tříd a přehled zmizelých rodin
+doplní integrátor z `81-pretek-top-fixes.md`.
+
+## D73. Plná přestavba PWA na React komponenty MUI (17. listopadu 2026)
+
+Vlastník tímto ruší D67 jako zdroj rendereru a vizuálního provedení. D66
+zůstává v platnosti jako obsahový a navigační model. D61, D65 a D67 jsou
+historie; Apple Human Interface Guidelines zůstávají vizuální normou, ale
+nyní se uplatní jako tokenová vrstva nad komponentovým systémem.
+
+- Finální PWA běží na Reactu s komponentovým systémem MUI Material, license
+  MIT. Ostatní zkoumané knihovny (shadcn/ui, Kibo UI, React Aria, Untitled UI,
+  Framer) zůstávají jen zdrojem anatomie a chování, ne kódem v buildu. Míchání
+  více design systémů v jednom stromě se výslovně zakazuje.
+- React a MUI už jsou v `package.json` (react 18.2, @mui/material 5.18,
+  @emotion/react, @emotion/styled, @mui/icons-material, esbuild 0.25.10).
+  Rozhodnutí povoluje jejich použití v sestavení; nepřidává nové runtime
+  závislosti nad rámec existujících.
+- Zachovávají se Supabase Auth, synchronizace, obchodní data, cesta `zmen()`,
+  anglické UI, české komentáře, identifikátory obrazovek, 41 pohledů, 2
+  plachty a licence upstreamu. Žádná vymyšlená obchodní data.
+- Brány se nepovolují. Každá brána, která dnes měří legacy DOM, musí být
+  přecílena na nové rozhraní se stejně silnými tvrzeními a znovu změřena.
+  Dokud se tak nestane, její starý zelený výsledek neplatí pro nový build.
+- D68, D69, D70 a D72 výjimky zůstávají zapsané, ale musí být přehodnoceny
+  proti novému rendereru; žádná se nesmí automaticky přenést jako tichá.
+- Nasazení do produkce je i nadále samostatný úkon vlastníka s `VERCEL_TOKEN`.
+
+Toto rozhodnutí nahrazuje D67 v plném rozsahu. Veškerá práce na legacy
+rendereru se považuje za history evidence, ne za finální podobu produktu.
+
+## D74. Piny karet nastavení v bráně vzhled po přechodu na React (17. listopadu 2026)
+
+D73 převedl PWA na React MUI a brána `vzhled` se zpřesnila na React DOM.
+Hodnoty, které D71 zapsal pro karty nastavení, byly specifické pro legacy
+renderer: blanketové pravidlo `var(--ui-page)` vynutilo `rgb(21, 21, 22)`
+v obou kůžích. V React buildu už toto pravidlo neplatí, proto se mění
+pouze pin výplně těchto karet.
+
+### 1. Naměřené hodnoty React karet
+
+Měření nad izolovaným sestavením `build-react-apple/index.html` selektorem
+`[data-view="nastaveni"][data-p="nastaveni"] .s4-card` dává:
+
+- denní kůže (`skin-den`): `background-color: rgba(255, 255, 255, 0.7)`,
+  `background-image: none`, `border-radius: 18px`, `color: rgb(34, 33, 26)`.
+- noční kůže (`skin-noc`): `background-color: rgba(28, 28, 30, 0.7)`,
+  `background-image: none`, `border-radius: 18px`, `color: rgb(245, 242, 232)`.
+- při emulaci `prefers-reduced-transparency: reduce` i `prefers-contrast: more`
+  v noční kůži má karta `background-color: rgb(23, 23, 19)`.
+
+V `preview/vzhled-test.js` se proto mění jen čtyři piny `background` karet
+(`appearanceSurface`, `dataSurface`, `deviceSurface`, `connectionSurface`)
+na hodnotu zvolenou podle `colorScheme`. Všechna ostatní tvrzení, přesné
+gradientové řetězce, poloměr 20 px na doku, barvy textu, laťka 11 bodů,
+kontrastní laťky 4,5:1 a všechny další prahy zůstávají doslova nezměněny.
+V sestaveném artefaktu se uvedeným selektorem nacházejí tři sekce
+`s4-card`; čtvrtý pin (`nth(3)`) touto změnou není vyřešen a zůstává
+otevřeným zjištěním pro integrátora.
+
+### 2. Výslovný zákaz
+
+- Zakazuje se snížit jakoukoli laťku či práh brány `vzhled` proto, aby nové
+  hodnoty prošly. Pin se zpřesňuje na nový renderer, měření se neoslabuje.
+- Zakazuje se pin přenést na jiný prvek než na čtyři karty nastavení výše
+  uvedeným selektorem. Dock, horní lišta a kontrastní ani textové laťky
+  nejsou součástí tohoto pinu a zůstávají nedotčeny.
+- D71 zůstává historickým záznamem pro legacy renderer; jeho hodnota
+  `rgb(21, 21, 22)` se na nový build nepřenáší.
+
+## D75. Zastaralá kresba s textem v bráně projdi (17. listopadu 2026)
+
+Vlastník 17. listopadu 2026 schválil jedinou úzce klíčovanou výjimku z úkonu
+"legacy rozvržení a popisky nepřetékají" v bráně `projdi`. Úkon dřív na
+nepřestavěných trasách tvrdě vyžadoval `kresby > 0 && textu > 0` z prvků
+`svg.kresba` obsahujících `<text>`. D73 převedl PWA na jediný React renderer,
+který tenhle legacy kontrakt nevydává: jediná React kresba je `svg`
+v `Operations.jsx` bez textu a `provoz` není v `MODULY`, takže se do obchůzky
+ani nedostane. Nález byl změřen a shledán zastaralým předpokladem, ne vadou
+kódu (`128-projdi-remaining-13.md` bod 6, `131-projdi-unified.md`).
+
+### 1. Přesný rozsah výjimky
+
+- Mapa `VYJIMKY_KRESBA` v `preview/projdi.js` obsahuje právě jeden klíč
+  `kresby 0, textů 0` s písemným důvodem. Výjimka se uplatní jen při nule
+  kreseb a nule textů. Jakýkoli jiný stav, tedy i kresba bez textu, bránu
+  zastaví původní chybou.
+- Aplikovaná výjimka se tiskne do výstupu brány s důvodem. Když se klíč
+  přestane trefit, brána padne hlášením "výjimka D75 bez nálezu, tedy
+  k smazání". Žádný klíč nesmí rozpadnout ticho.
+- Kontrola vodorovného přetékání na 390 bodech, kontrola popisků za okrajem,
+  laťka 3:1 v úkonu "druhý vzhled", rozměry 44 bodů v úkonu "slunce
+  na Provozu" a všechny ostatní úkony zůstávají beze změny. Prázdná mapa
+  `VYJIMKY_PLOCHA` z D68 se nemění a na skutečné kontrastní nálezy se dál
+  nevztahuje žádná výjimka.
+
+### 2. Výslovný zákaz
+
+- Zakazuje se snížit práh `kresby > 0 && textu > 0` na nulu, zrušit kontrolu
+  nebo ji nahradit jinou definicí kresby. Zastaralé tvrzení se řeší touto
+  jedinou zdůvodněnou výjimkou, ne úpravou latěk.
+- Zakazuje se přidat do React komponenty falešný text, dekorativní kresbu
+  nebo data jen proto, aby tvrzení prošlo. Nebyla přidána žádná data ani
+  dekorativní kresba a žádná obrazovka se pro průchod nezměnila.
+- Další výjimky se k tomuto úkonu nepřidávají. Změna rozsahu vyžaduje nové
+  číslo rozhodnutí a nové měření.
+
+## D76. Koncová přeměna rohatky výraznosti na React rodinu (17. listopadu 2026)
+
+Vlastník 17. listopadu 2026 předem schválil jedinou koncovou akci vlny:
+přeměřit rohatku brány `prominence` na sestavení React PWA. Jde o
+rozhodnutí vlastníka, ne o opravu nálezu. D73 přestavěl PWA na React
+MUI a ffeb464 přetargetoval bránu na React DOM. Rodina vyplněné akce
+(`button.MuiButton-contained`, `.app-btn--primary`,
+`.today-action-primary`) je širší než legacy `.q-btn.plny`, ze které
+byla rohatka 29. září 2026 naměřena. Nová rodina proto překračuje starý
+strop, aniž by se snížil práh nebo změnil assert. Bez přeměření by
+brána hlásila cizí rozdíl místo skutečného stavu.
+
+### 1. Přesný příkaz a izolace
+
+    SCR=/private/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/opencode/papayai-apple-rebuild
+    env PAPAYAI_OUT=$SCR/build-react-apple ETALON_OUT=$SCR/etalon-react SKEU_OUT=$SCR/skeu-react PRETEK_OUT=$SCR/pretek-react PROMINENCE_ZNOVU=1 flock /tmp/papayai.lock sh -c 'cd /Users/dawe/Developer/Claude-Projects/Papayai/.worktrees/feature-apple-hig-legacy && node preview/apple-gate-prominence.cjs'
+
+Brána se volá přímo, ne přes `prime/brany.js`: runner v
+`prime/brany.js:279-288` ze všech dětí maže `PROMINENCE_ZNOVU`, takže
+přes něj by se přeměření nespustilo. Sestavení i brána jdou pod jedním
+zámkem `/tmp/papayai.lock`; čtyři izolační proměnné brání tomu, aby
+brána měřila cizí běh. Předběžně byly v tomto souboru doplněny značky
+bloku `ROHATKA, ZAČÁTEK` a `ROHATKA, KONEC`, aby zápis našel skutečnou
+deklaraci, ne vlastní řetězcový literál. Žádný práh, assert ani
+negativní kontrola se nezměnily.
+
+### 2. Naměřené počty před a po
+
+Před: rohatka měla 80 klíčů a brána hlásila 28 dvojic obrazovka a šířka
+nad stropem, 14 obrazovek na 402 i na 1440. Největší přebytky: Cash
+1 na 6, Deadlines 0 na 6, Cashflow 0 na 5, Clients 0 na 4, Client plus
+1 na 4, Client detail 2 na 4. Scratchpad `146-prominence-d61.md` uvádí
+27, ale výstup brány `prime-brany-Vz28Xd/prominence.txt` má 28; platí
+výstup brány. Dvě dvojice `knihovna` na 402 a 1440 (v výpisu
+`Library`) v rohatce nebyly a neposuzovaly se.
+
+Po: rohatka má 82 klíčů, tedy 80 plus `knihovna|402` a
+`knihovna|1440`, a nula dvojic nad stropem. Zápis provedla výhradně
+brána větví `ZNOVU`; její běh skončil kódem 1, protože porovnání
+ještě běželo proti staré rohatce v paměti procesu. Číslo zapsané na
+disk je naměřené, ne opsané.
+
+### 3. Výslovný zákaz
+
+- Zakazuje se rohatku upravit rukou, včetně opisu z výpisu nebo ze
+  scratchpadu. Jediný povolený zápis je `PROMINENCE_ZNOVU=1` v bráně.
+- Zakazuje se snížit práh, laťku, negativní kontrolu nebo assert.
+  Přeměňuje se jen zapsaný strop, ne definice výraznosti ani počet
+  čtyř plných a jedné vedlejší akce ve vzoru.
+- Změna definice výraznosti vyžaduje nové číslo rozhodnutí a nové
+  měření, ne úpravu této rohatky.
+
+### 4. Podmínka ukončení
+
+Po přeměření musí `node prime/brany.js prominence` vrátit nula dvakrát
+za sebou na témže sestavení bez proměnné `PROMINENCE_ZNOVU`, pod
+zámkem a se čtyřmi izolačními proměnnými. Bez dvou zelených běhů se
+akce považuje za nedokončenou.

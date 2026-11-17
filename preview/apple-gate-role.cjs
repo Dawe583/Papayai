@@ -20,6 +20,14 @@
 'use strict';
 
 const J = require('./apple-gate-journey.cjs');
+/* RETARGET D73. Legacy .view.on je za Reactem skryta a jeji ovladace
+   nejsou videt: na artefaktu build-react-apple mel .view.on 1 koren,
+   0 vidtelnych kandidatu, zatimco zivy pracovni prostor pod
+   [data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]
+   jich mel 1 az 64. Navigace (AppBar, Drawer, tabbar) je mimo
+   app-content a do mereni nepatri, stejne jako v apple-gate-material.cjs.
+   Dialogy zustavaji portalovane do body a meri se na cely document. */
+const KOREN = '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]';
 const RODINA = 'button, a[href], input, select, textarea, summary, '
   + '[role], [tabindex]:not([tabindex="-1"]), .klik, .tap';
 // Separator je ovladaci jen v ohnutem tvaru okna, tedy kdyz je ve
@@ -43,12 +51,29 @@ function hlavickaSnapshotu(snapshot) {
 }
 // zrus pouze zavira potvrzeni (50-system.js), smazZpet je Cancel (10-cas.js).
 // Nejsou to mazaci akce. Jinak oba knofliky v potvrzeni vypadaji destructive.
+// React hooky overene ve zdrojich: data-destructive a ui-button--destructive
+// (Controls.jsx:94,96), ui-menu-item--destructive (Overlays.jsx:396),
+// data-capture-confirm-delete na smazaci v UiDialog (workspaces/Inbox.jsx:413).
 const NICIVE = '.q-btn.pozor, [data-akce="smazOpravdu"], '
-  + '[data-akce="vycistiOpravdu"], [data-akce="smaz"]';
+  + '[data-akce="vycistiOpravdu"], [data-akce="smaz"], '
+  + '[data-destructive="true"], .ui-button--destructive, '
+  + '.ui-menu-item--destructive, [data-capture-confirm-delete]';
+// Dialogy Reactu nesou role dialog/alertdialog na povrchu (Overlays.jsx:155-161,
+// :243-248) a data-ui/data-ui-overlay na koreni (:176-177, :263-264). MUI je
+// portaluje do body, proto dialogovou cast mereni cte cely document, ne .view.on.
+const DIALOGY = '[role="dialog"], [role="alertdialog"], .q-dialog, '
+  + '[data-ui="ui-dialog"], [data-ui-overlay="dialog"], '
+  + '[data-ui="ui-sheet"], [data-ui-overlay="sheet"]';
+// Pata s akcemi: legacy .q-dialog-pata, React .ui-dialog-actions (Overlays.jsx:207)
+// a .ui-sheet-actions / data-ui-part actions (:300). Vsechny nesou i Cancel.
+const PATA_DIALOGU = '.q-dialog-pata, .q-plachta-pata, .q-zasuvka-pata, '
+  + '.ui-dialog-actions, .ui-sheet-actions, [data-ui-part="actions"]';
 
 // Pouze DOM hranice mereni. Role, typ inputu i AccName patri browseru.
 const ZMER = vstup => {
-  const view = document.querySelector(vstup.koren || '.view.on');
+  // ZMER se serializuje do prohlizece, proto musi byt koren literal (viz KOREN vyse).
+  const view = document.querySelector(vstup.koren
+    || '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]');
   if (!view) return null;
   const znacka = el => el.tagName.toLowerCase()
     + (el.id ? '#' + el.id : '')
@@ -95,8 +120,10 @@ const ZMER = vstup => {
   });
   const bezZruseni = [];
   let dialogu = 0;
-  for (const d of view.querySelectorAll('[role="dialog"], .q-dialog')) {
-    const pata = d.querySelector('.q-dialog-pata, .q-plachta-pata, .q-zasuvka-pata') || d;
+  // Sken cely document, protoze React dialogy jsou portovane do body mimo view.
+  // Vyber ridi vstup.dialogy, takze role/name mereni zustava v puvodnim view.
+  for (const d of document.querySelectorAll(vstup.dialogy)) {
+    const pata = d.querySelector(vstup.pata) || d;
     const buttons = [...pata.querySelectorAll('button,[role="button"],input[type="button"]')];
     const destructive = buttons.filter(el => el.matches(vstup.nicive) || el.querySelector(vstup.nicive));
     if (!destructive.length) continue;
@@ -106,7 +133,7 @@ const ZMER = vstup => {
   return { kandidati, dialogu, bezZrušení: bezZruseni.length, bezZrušeníKde: bezZruseni };
 };
 
-async function referencni(p, m, koren = '.view.on') {
+async function referencni(p, m, koren = KOREN) {
   const cdp = await p.context().newCDPSession(p);
   try {
     const dom = await cdp.send('DOM.getDocument', { depth: -1, pierce: true });
@@ -145,11 +172,11 @@ async function referencni(p, m, koren = '.view.on') {
 }
 
 async function zmer(p, vstup = {}, domMereni) {
-  const args = { rodina: RODINA, nicive: NICIVE, ...vstup };
+  const args = { rodina: RODINA, nicive: NICIVE, dialogy: DIALOGY, pata: PATA_DIALOGU, ...vstup };
   const m = domMereni || await p.evaluate(ZMER, args);
   if (!m) return null;
   try {
-    const uzly = await referencni(p, m, args.koren || '.view.on');
+    const uzly = await referencni(p, m, args.koren || KOREN);
     const bezRole = uzly.filter(u => u.zamysleny && !u.widget);
     const bezJmena = uzly.filter(u => u.widget && !u.jmeno.trim());
     const rozchod = uzly.filter(u => u.rozchod);
@@ -159,7 +186,7 @@ async function zmer(p, vstup = {}, domMereni) {
       bezJmena: bezJmena.length, bezJmenaKde: bezJmena.map(u => u.popis + ' (' + u.role + ')'),
       rozchod: rozchod.length, rozchodKde: rozchod.map(u => u.popis) };
   } finally {
-    await p.locator(args.koren || '.view.on').locator('[data-apple-role-target]').evaluateAll(els =>
+    await p.locator(args.koren || KOREN).locator('[data-apple-role-target]').evaluateAll(els =>
       els.forEach(el => el.removeAttribute('data-apple-role-target')));
   }
 }
@@ -221,7 +248,7 @@ async function main() {
   const jenPohled = process.argv.slice(2).find(a => !a.startsWith('--')) || null;
   const { b, p, pohledy, ARG, chyby } = await J.otevri();
   const cile = J.vyber(pohledy, jenPohled);
-  const vstup = { rodina: RODINA, nicive: NICIVE, arg: ARG };
+  const vstup = { rodina: RODINA, nicive: NICIVE, dialogy: DIALOGY, pata: PATA_DIALOGU, arg: ARG };
   let data;
   try {
     if (!await KONTROLA(p)) throw new Error('BRANA ROLE: negativni kontrola nerozpoznala skutecne vady');
@@ -251,5 +278,6 @@ async function main() {
   J.ukonci(nalez, nalez ? 'role/jmeno/dialog: nalezu ' + nalez : 'role/jmeno/dialog: zadny nalez');
 }
 
-module.exports = { ZMER, zmer, referencni, KONTROLA, RODINA, NICIVE, ROLE_OVLADACE };
+module.exports = { ZMER, zmer, referencni, KONTROLA, RODINA, NICIVE, ROLE_OVLADACE,
+  DIALOGY, PATA_DIALOGU };
 if (require.main === module) main().catch(e => { console.error(e.stack || e); process.exit(1); });

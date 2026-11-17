@@ -31,7 +31,11 @@ const USAZENI = (Number((motion.match(/var PRICHOD_HOTOV = (\d+)/) || [])[1]) ||
       counts.push(count(await p.evaluate(ZMER, args)));
       await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       assert.deepEqual(count(await p.evaluate(ZMER, args)), counts.at(-1), 'baseline is stable before damage');
-      await p.evaluate(() => document.querySelector('.view.on [data-crm-id]').remove());
+      /* The legacy List card carried no native field or label, so removing
+         one changed only tlačítka. The React draft price label owns exactly
+         one field (cena), one button (Use estimate) and one .lbl label, so
+         the same expected[key]-- control now measures a real drawing. */
+      await p.evaluate(() => document.querySelector('[data-ui="vision-app-shell"] [data-view="pipeline"] [data-p="crmDraftPrice"]').remove());
       const damaged = count(await p.evaluate(ZMER, args));
       const expected = { ...counts.at(-1) };
       for (const key of ['pole', 'tlačítka', 'štítky']) expected[key]--;

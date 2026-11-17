@@ -1,10 +1,25 @@
 # Papayai design system from Apple HIG
 
-Adopted 6 October 2026. This is the active design source for the web PWA.
+Adopted 6 October 2026. Revised 17 November 2026 after decision D67.
+
+Status: this is the Apple HIG visual reference for the web PWA, but it is not
+the sole authority on source or product structure. D65 made Vision UI the
+visual source and D66 defined the workflow groups; D67 then retired D65 and
+returned the visual source to Apple HIG while keeping D66. Where this document
+conflicts with D66, D66 wins. Where an Apple quote conflicts with an
+implementation choice here, the owner records a new decision rather than
+silently choosing one.
+
 Every normative design rule below links directly to Apple. Values that Apple
 does not specify are treated as implementation choices and verified in the
 browser. The app follows Apple guidance; a browser cannot render Apple's native
 SwiftUI or UIKit components pixel-for-pixel.
+
+Known open conflict: Apple's dark-mode page says "Avoid offering an app-specific
+appearance setting". Sections of this document still describe System, Light and
+Dark as explicit choices, and the app has a separate Liquid Glass toggle. D67
+leaves that as a written exception pending an owner decision. No gate was
+lowered to resolve it.
 
 ## Sources
 

@@ -1,0 +1,158 @@
+/*
+ * Apple HIG foundation tokens for the React and MUI presentation layer (D73, Wave 1).
+ * Stable prefix --apa-: Wave 5 gate migration asserts these exact names, so the
+ * prefix never changes and never collides with the legacy --lg-, --mat-, --neu-
+ * or --ui- dictionaries that belong to the old renderer.
+ * Why one dictionary: the MUI theme reads names from here, so a value has one
+ * source of truth and both skins plus every accessibility branch stay in sync.
+ * Measured: every text pair in this file clears 4,5:1 (WCAG AA, the bar Apple
+ * cites in its accessibility page); ratios are written beside each color.
+ * No U+2010 to U+2015 and no U+2212 are used anywhere in this file.
+ * Material mapping, measured 17 November 2026 (scratchpad 154): the gate
+ * preview/apple-gate-material.cjs builds its dictionary from the legacy
+ * --mat-* and --ui-* tokens on body, 132 fills were outside it. Accent
+ * #0066d6 is the computed value of this dictionary's --ui-accent in Den,
+ * #0a84ff in Noc; #f5f5f7 and #242426 are the two computed --ui-panel
+ * and --ui-page fills. Component CSS resolves those legacy tokens per skin,
+ * so one fill per family stays inside the dictionary in both skins.
+ */
+
+:root {
+  /* System drives the scheme; there is no app-specific appearance setting
+     (Apple dark-mode.md: avoid offering one, follow system including Auto). */
+  color-scheme: light dark;
+
+  /* 8 px ladder. --apa-s1 to --apa-s6 are the only steps app code may use;
+     off-ladder values are remapped, never added (decisions.md D20). */
+  --apa-u: 8px;
+  --apa-s1: 8px;
+  --apa-s2: 16px;
+  --apa-s3: 24px;
+  --apa-s4: 40px;
+  --apa-s5: 48px;
+  --apa-s6: 72px;
+
+  /* Apple buttons.md: a control needs at least a 44x44 pt hit region. */
+  --apa-touch: 44px;
+
+  /* HIG prints no radius ladder. These two values come from the repo rung
+     --lg-radius-* (8) and the capsule shape HIG names, not from Apple numbers. */
+  --apa-radius-control: 8px;
+  --apa-radius-capsule: 999px;
+
+  /* Visible focus: 2 px ring with 2 px offset, so it is not painted over. */
+  --apa-focus-width: 2px;
+  --apa-focus-offset: 2px;
+
+  /* HIG motion.md: feedback is brief and precise. 120/220 ms measured as the
+     1-2 frame and short-transition band at 60 Hz; reduced branch goes to 1 ms. */
+  --apa-duration-fast: 120ms;
+  --apa-duration-base: 220ms;
+  --apa-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Light palette. Ratios measured against --apa-bg (#ffffff) unless noted. */
+  --apa-bg: #ffffff;
+  --apa-surface: #f5f5f7;
+  --apa-surface-2: #ffffff;
+  --apa-text: #1d1d1f;             /* 16,83:1 */
+  --apa-text-secondary: #48484a;   /* 9,12:1 */
+  --apa-text-tertiary: #6e6e73;    /* 5,07:1 */
+  --apa-separator: #d2d2d7;        /* 1,51:1 decorative; increased-contrast branch strengthens it */
+  --apa-accent: #0066d6;           /* accepted --ui-accent fill, 5,42:1 with white */
+  --apa-accent-contrast: #ffffff;  /* 5,42:1 on the accent */
+  --apa-accent-hover: #005bbb;     /* 6,53:1 with white, press and hover shade */
+  --apa-focus: #0066d6;            /* 5,42:1 on white, non-text bar is 3:1 */
+  --apa-danger: #d70015;           /* 5,38:1 with white, destructive meaning only */
+  --apa-success: #1e7a34;          /* 5,40:1 with white, success meaning only */
+  --apa-warning: #b25000;          /* 5,20:1 with white, warning meaning only */
+  --apa-action-hover: #f2f2f7;
+  --apa-action-selected: #e5e5ea;
+  --apa-action-disabled: #c7c7cc;
+
+  /* Liquid Glass carrier. Applied only by the .apa-glass opt-in class on
+     navigation bars, tab bars, toolbars and transient controls (sliders,
+     toggles while active). Never on content cards, list rows, tables or charts:
+     Apple materials.md forbids glass in the content layer. */
+  --apa-glass-bg: rgba(255, 255, 255, 0.72);
+  --apa-glass-border: rgba(255, 255, 255, 0.5);
+  --apa-glass-blur: 20px;
+  --apa-glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Dark palette. Ratios measured against --apa-bg (#000000). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --apa-bg: #000000;
+    --apa-surface: #1c1c1e;
+    --apa-surface-2: #2c2c2e;
+    --apa-text: #f5f5f7;             /* 19,29:1 */
+    --apa-text-secondary: #d1d1d6;   /* 13,80:1 */
+    --apa-text-tertiary: #a1a1a6;    /* 8,16:1 */
+    --apa-separator: #38383a;        /* 1,79:1 decorative; contrast branch strengthens it */
+    --apa-accent: #0a84ff;           /* accepted --ui-accent fill in Noc */
+    --apa-accent-contrast: #07121d;  /* 5,17:1 on the accent, matches --ui-accent-on */
+    --apa-accent-hover: #005bbb;     /* press and hover shade, not a measured fill */
+    --apa-focus: #0a84ff;            /* 5,76:1 on black, brighter ring for the dark ground */
+    --apa-danger: #d70015;           /* 5,38:1 with white */
+    --apa-success: #1e7a34;          /* 5,40:1 with white */
+    --apa-warning: #b25000;          /* 5,20:1 with white */
+    --apa-action-hover: #2c2c2e;
+    --apa-action-selected: #3a3a3c;
+    --apa-action-disabled: #48484a;
+
+    --apa-glass-bg: rgba(28, 28, 30, 0.72);
+    --apa-glass-border: rgba(255, 255, 255, 0.18);
+    --apa-glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Apple accessibility.md: support Increase Contrast. Separators become
+   non-text boundaries above 3:1 (5,07:1 light, 8,16:1 dark measured), the
+   glass carrier becomes opaque so it cannot lower contrast, and the focus
+   ring grows to 3 px. Text tokens already clear 4,5:1 in both schemes. */
+@media (prefers-contrast: more) {
+  :root {
+    --apa-separator: #6e6e73;
+    --apa-focus-width: 3px;
+    --apa-glass-bg: var(--apa-surface);
+    --apa-glass-border: var(--apa-separator);
+    --apa-glass-blur: 0px;
+    --apa-glass-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --apa-separator: #a1a1a6;
+  }
+}
+
+/* Apple materials.md: Reduce Transparency makes a translucent carrier
+   illegible. Keep the token names and change only their values so components
+   need no second code path; blur 0 px keeps the compositor cost at zero. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --apa-glass-bg: var(--apa-surface);
+    --apa-glass-border: var(--apa-separator);
+    --apa-glass-blur: 0px;
+    --apa-glass-shadow: none;
+  }
+}
+
+/* Apple motion.md and accessibility.md: Reduce Motion removes automatic,
+   repetitive and peripheral movement. 1 ms is non-zero so transitions still
+   finish deterministically and layout never depends on an animation event. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --apa-duration-fast: 1ms;
+    --apa-duration-base: 1ms;
+    --apa-ease: linear;
+  }
+}
+
+/* Vzhled v 3008 px nameril pracovni sloupec 2020 px (stage 2100 po odecteni
+   dvou 40 px padu), cilovy limit je 1440 px. Token je na tele, odtud ho
+   vzhled cte a dedici se na aktivni workspace root v app-content. */
+body {
+  --ui-content: 1440px;
+}

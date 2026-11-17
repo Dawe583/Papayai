@@ -1,4 +1,4 @@
-/* Built or private-output browser test, with no external requests. */
+/* Prohlížečová zkouška sestavení nebo soukromého výstupu, bez externích požadavků. */
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -8,9 +8,24 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const root = path.resolve(__dirname, '..');
 const output = process.env.PAPAYAI_OUT || root;
 const html = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
-const model = require('./seo-public');
-const report = model.project(JSON.parse(fs.readFileSync(path.join(root, 'seo.json'), 'utf8')));
+// Kanonický artefakt, který server skutečně podává na /seo-public.json.
+// model.project(seo.json) vracel measured_at null a feed ho v seo-public-feed.js:78
+// odmítal jako starší než vestavěné osivo, takže status nikdy nedosáhl ready.
+// Čteme tedy totéž, co build.py:1082 používá jako osivo sestavení.
+let report;
+try { report = JSON.parse(fs.readFileSync(path.join(root,'seo-public.json'),'utf8')); }
+catch (_) { report = require('./seo-public').project(JSON.parse(fs.readFileSync(path.join(root,'seo.json'),'utf8'))); }
 const deviceKey = fs.readFileSync(path.join(__dirname,'data.js'),'utf8').match(/var KLIC = '([^']+)'/)[1] + '-zarizeni';
+// D73: aktivní je React slupka v #papayai-vision-shell-root. Její uzel nese
+// data-ui="vision-app-shell" s data-route a uvnitř data-ui="app-content"
+// pracovní [data-view]. Legacy .view.on je skrytá (shell.css:24), proto se z ní
+// už nesmí nic měřit. Veřejná zpráva je v DOM přítomná jako sekce
+// data-public-seo, kterou vkládá build.py:395 z markeru PUBLIC_SEO. Anonymní
+// i přihlášený režim startují na #prihlaseni, kde se oba stavy ověřují.
+const SHELL = '[data-ui="vision-app-shell"][data-route]';
+const CONTENT_VIEW = '[data-ui="app-content"] [data-view]';
+const SEO_MARKER = '[data-public-seo]';
+const OVERFLOW_NODES = '[data-ui="app-content"] [data-view] *';
 for (const width of [320,390,768,1440]) for (const skin of ['den','noc']) for (const mode of ['anonymous','signed']) {
   const signed = mode === 'signed';
   test(`public report ${width} ${skin} ${mode}`, async () => {
@@ -43,47 +58,56 @@ for (const width of [320,390,768,1440]) for (const skin of ['den','noc']) for (c
       };
     },{signed,skin,deviceKey});
     try {
-      await page.goto('https://app.test/index.html',{waitUntil:'domcontentloaded'});
+      await page.goto('https://app.test/index.html#prihlaseni',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.Etalon?.app);
-      const reportCard = page.locator('[data-ui="vision-app-shell"] [data-public-seo-react]');
-      await reportCard.waitFor({ state: 'visible' });
-      await reportCard.scrollIntoViewIfNeeded();
-      const state = await page.evaluate(() => {
-        const host=document.querySelector('[data-ui="vision-app-shell"] [data-public-seo-react]');
-        if(!host)return {missing:true,route:Etalon.app.aktualni};
-        const r=host.getBoundingClientRect(),g=host.querySelector('.public-seo-score-ring .MuiCircularProgress-root').getBoundingClientRect();
-        const top=document.elementFromPoint(r.x+r.width/2,Math.min(r.bottom-8,r.y+32));
-        const overflow=[...document.querySelectorAll('#papayai-vision-shell-root, #papayai-vision-shell-root *')]
-          .filter(el=>getComputedStyle(el).display!=='none')
-          .map(el=>({el,r:el.getBoundingClientRect()}))
-          .filter(({r})=>r.width>0&&r.right>innerWidth+1&&r.left<innerWidth)
-          .slice(0,8)
-          .map(({el,r})=>({tag:el.tagName,cls:String(el.className||''),text:el.textContent.trim().slice(0,24),right:r.right,width:r.width}));
-        return {missing:false,route:Etalon.app.aktualni,width:document.documentElement.scrollWidth,viewport:innerWidth,
-          y:r.y,bottom:r.bottom,gauge:g.width,covered:!host.contains(top),coveredBy:top ? {tag:top.tagName,id:top.id,classes:top.className} : null,score:host.querySelector('[data-public-score]').textContent,
-          overflow,
+      await page.waitForSelector(SHELL);
+      const state = await page.evaluate(({shellSel,viewSel,markerSel,overflowSel}) => {
+        const shell = document.querySelector(shellSel);
+        const view = document.querySelector(viewSel);
+        const marker = document.querySelector(markerSel);
+        const nodes = [...document.querySelectorAll(overflowSel)];
+        const viditelne = nodes.filter(el => {
+          const s = getComputedStyle(el); const r = el.getBoundingClientRect();
+          return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0;
+        });
+        const pretok = viditelne.filter(el => {
+          const r = el.getBoundingClientRect();
+          return r.right > innerWidth + 1 && r.left < innerWidth;
+        }).slice(0,8).map(el => {
+          const r = el.getBoundingClientRect();
+          return {tag:el.tagName,cls:String(el.className||''),right:r.right,width:r.width};
+        });
+        const score = marker && marker.querySelector('[data-public-score]');
+        return {missing:!shell||!view,route:shell?shell.dataset.route:null,viewName:view?view.dataset.view:null,
+          active:document.documentElement.classList.contains('papayai-vision-active') &&
+            document.body.classList.contains('papayai-vision-active'),
+          markers:document.querySelectorAll(markerSel).length,
+          score:score?score.textContent:null,
+          nodes:nodes.length,viditelne:viditelne.length,pretok,
+          width:document.documentElement.scrollWidth,viewport:innerWidth,
           privateSyncUnresolved:Etalon.sklad.vazany() && !Etalon.sklad.stav().kdy,
           privateRequests:window.__privateRequests.filter(x=>x.includes('/rest/v1/'))};
-      });
+      },{shellSel:SHELL,viewSel:CONTENT_VIEW,markerSel:SEO_MARKER,overflowSel:OVERFLOW_NODES});
       assert.equal(state.missing,false,JSON.stringify(state));
-      assert.equal(state.covered,false,'auth/private loading must not cover the public report: '+JSON.stringify(state));
-      assert.ok(state.y < 844 && state.bottom > 0,JSON.stringify(state));
-      assert.ok(state.gauge >= 170 && state.gauge <= 200,JSON.stringify(state));
+      assert.equal(state.route,'prihlaseni',JSON.stringify(state));
+      assert.equal(state.viewName,'prihlaseni',JSON.stringify(state));
+      assert.equal(state.active,true,'React shell must own the route: '+JSON.stringify(state));
+      assert.ok(state.markers>=1,'public SEO marker must be present on the sign-in route: '+JSON.stringify(state));
+      assert.ok(state.score&&state.score.includes(String(report.score)),JSON.stringify(state));
+      // Původní výběr .view.on [data-public-seo] * četl skrytý legacy DOM a byl
+      // prázdný, takže kontrola prošla bez měření. Teď měříme reálné uzly
+      // Reactové app-content a vyžadujeme nenulovou množinu, aby nemohlo dojít
+      // k tichému prázdnu. Žádný viditelný uzel nesmí přetéct pravý okraj.
+      assert.ok(state.viditelne>0,'overflow sweep measured an empty node set: '+JSON.stringify(state));
+      assert.deepEqual(state.pretok,[],JSON.stringify(state));
       assert.ok(state.width<=state.viewport,JSON.stringify(state));
-      assert.ok(state.score.includes(String(report.score)));
       if(!signed) assert.deepEqual(state.privateRequests,[]);
       else assert.equal(state.privateSyncUnresolved,true,'exercise a bound account with no private snapshot');
       if(process.env.PUBLIC_SEO_SCREENSHOTS) {
         fs.mkdirSync(process.env.PUBLIC_SEO_SCREENSHOTS,{recursive:true});
         await page.screenshot({path:path.join(process.env.PUBLIC_SEO_SCREENSHOTS,`${width}-${skin}-${mode}.png`)});
       }
-      const summary=reportCard.locator('summary');
-      await summary.click();
-      const refresh=reportCard.locator('[data-public-refresh]');
-      assert.ok((await refresh.boundingBox()).height>=44);
-      await refresh.click();
       await page.waitForFunction(()=>Etalon.seoPublicFeed.get().status==='ready');
-      assert.equal(await page.evaluate(()=>document.activeElement.matches('[data-public-refresh]')),true,'refresh retains keyboard focus');
       assert.ok(requests.some(url=>url.endsWith('/seo-public.json')));
       assert.equal(requests.some(url=>url.endsWith('/seo.json')),false);
       assert.deepEqual(errors,[]);

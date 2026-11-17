@@ -3580,6 +3580,13 @@ body:is(.skin-den,.skin-noc) .volic .seg {
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
     transition-delay: 0ms !important;
+    /* HIG motion radí "tighten animation springs to reduce bounce".
+       Křivky s přesahem (--pruzina-karta a cubic-bezier s hodnotou nad 1)
+       nesmí ani při podlasku přestřelovat; lineární křivka je zbavuje i
+       posledního náznaku odrazu. Jen časování, žádná změna konečného
+       stavu ani stínový reset z oddílu PLOCHÝ REŽIM výš. */
+    animation-timing-function: linear !important;
+    transition-timing-function: linear !important;
   }
   @supports (animation-timeline: scroll()) {
     .q-prubeh-cteni { animation-duration: auto !important; }

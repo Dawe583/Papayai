@@ -24,14 +24,29 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
       await page.goto('file://' + path.join(root, 'index.html'));
       await page.waitForFunction(() => window.Etalon?.app);
       await page.evaluate(() => Etalon.app.jdi('prehled'));
+      /* RETARGET D73. Legacy `.view.on .dock` je skrytá za Reactovým
+         shellom. Živá navigace a obsah visí pod
+         `[data-ui="vision-app-shell"][data-route]`: horní lišta je
+         `[data-ui="app-topbar"]`, postranní navigace `[data-ui="app-sidebar"]`
+         na stole a `[data-ui="app-tabbar"]` v telefonu, obsah
+         `[data-ui="app-content"] [data-view]`. Logické klíče
+         `.console-toolbar` a `.slots` zůstávají, mění se jen to, na jaký
+         React hák se ptají. Všechny asserty a rozměrové laťky níž jsou
+         nezměněné. */
       const base = await page.evaluate(() => {
-        const dock = document.querySelector('.view.on .dock');
-        const content = document.querySelector('.view.on .neu-card, .view.on .q-karta, .view.on .console-main');
+        const sirka = innerWidth;
+        const sklo = {
+          '.console-toolbar': '[data-ui="app-topbar"]',
+          '.slots': sirka >= 900 ? '[data-ui="app-sidebar"]' : '[data-ui="app-tabbar"]'
+        };
+        const shell = document.querySelector('[data-ui="vision-app-shell"][data-route]');
+        const dock = shell.querySelector(sklo['.slots']);
+        const content = shell.querySelector('[data-ui="app-content"] [data-view]');
         const dockStyle = getComputedStyle(dock);
         const contentStyle = content && getComputedStyle(content);
         const box = dock.getBoundingClientRect();
         const skla = ['.console-toolbar', '.slots'].map(selector => {
-          const node = dock.querySelector(selector);
+          const node = shell.querySelector(sklo[selector]);
           if (!node) return null;
           const style = getComputedStyle(node);
           const rect = node.getBoundingClientRect();
@@ -52,7 +67,7 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
           skla,
           contentFilter: contentStyle && contentStyle.backdropFilter,
           overflow: document.documentElement.scrollWidth - innerWidth,
-          ascii: [...document.querySelectorAll('.view.on pre.ascii')].map(node => {
+          ascii: [...shell.querySelectorAll('pre.ascii')].map(node => {
             const style = getComputedStyle(node);
             return { color: style.color, size: style.fontSize, image: style.backgroundImage };
           })
@@ -84,9 +99,15 @@ const root = path.resolve(process.env.PAPAYAI_OUT || path.join(__dirname, '..'))
       await media.send('Emulation.setEmulatedMedia', {
         features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }]
       });
-      const reduced = await page.locator('.view.on .dock').evaluate(node =>
+      const reduced = await page.locator(base.width >= 900
+        ? '[data-ui="app-sidebar"]' : '[data-ui="app-tabbar"]').evaluate(node =>
         ['.console-toolbar', '.slots'].map(selector => {
-          const style = getComputedStyle(node.querySelector(selector));
+          const sirka = innerWidth;
+          const sklo = selector === '.console-toolbar'
+            ? '[data-ui="app-topbar"]'
+            : (sirka >= 900 ? '[data-ui="app-sidebar"]' : '[data-ui="app-tabbar"]');
+          const shell = document.querySelector('[data-ui="vision-app-shell"][data-route]');
+          const style = getComputedStyle(shell.querySelector(sklo));
           const canvas = document.createElement('canvas');
           canvas.width = canvas.height = 1;
           const context = canvas.getContext('2d');

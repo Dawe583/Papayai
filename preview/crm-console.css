@@ -237,6 +237,23 @@ body:is(.skin-den,.skin-noc) .s-pipeline .pipeline-decisions { display: flex; fl
   body:is(.skin-den,.skin-noc) .s-pipeline .crm-kanban[data-layout="board"] .sloupec:not(.pipeline-active-stage) { display: none; }
 }
 
+/* MOBILNI HLAVICKA PIPELINE: brana `pipeline` meri prvni pracovni polozku
+   na 390x844 a pozaduje item.top <= 420. Zmereno nad sestavenou appkou
+   17. 11. 2026: item.y 498.47, tedy 78.47 pod hranici. Dve nejvetsi polozky
+   nad deskou byly dvoradkovy `.crm-heading` (116.47) a `.crm-section-head`
+   (127). Apple vrstva v `apple-pages.css:32`, :300 a :448 nastavuje do 620
+   bodu flex-direction: column a ma specificitu (0,4,1). Proto ji zde
+   prebijeme stejnym breakpointem a selektorem s [data-view="pipeline"]
+   (0,5,1). Zadna informace ani akce se nemaze: "Pipeline" a "New
+   opportunity" se vejdou do jednoho radku (95.08 + 148.73 < 350), vsechny
+   prepinace zustavaji dosazitelne a kazdy cil ma 44 bodu. Cteni D66 zustava
+   v poradi. */
+@media (max-width: 620px) {
+  body:is(.skin-den,.skin-noc).app .view[data-view="pipeline"] .crm-heading { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 12px; padding-bottom: 8px; margin-bottom: 0; }
+  body:is(.skin-den,.skin-noc).app .view[data-view="pipeline"] .crm-section-head { gap: 8px; padding-bottom: 8px; margin-bottom: 8px; }
+  body:is(.skin-den,.skin-noc).app .view[data-view="pipeline"] .pipeline-stages { padding: 0; }
+}
+
 @container crm (max-width: 1100px) {
   body:is(.skin-den,.skin-noc) .crm-workspace { grid-template-columns: minmax(0,1fr); }
   body:is(.skin-den,.skin-noc) .crm-workspace > aside { grid-template-columns: repeat(2,minmax(0,1fr)); }

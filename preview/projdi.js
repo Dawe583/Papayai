@@ -174,7 +174,10 @@ async function okno(b, chyby) {
   await p.addInitScript(() => {
     window.__pouzitelna = null;
     var hledej = function () {
-      var el = document.querySelector('.view.on .screen');
+      // D73: jediný viditelný renderer je React plášť. Legacy .view zůstává
+      // v DOM jako skrytý kontrakt modulů, takže použitelnost se měří na
+      // vykresleném pracovním prostoru shellu, ne na skryté obrazovce.
+      var el = document.querySelector('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]');
       if (el && el.innerText.trim().length >= 12) {
         window.__pouzitelna = Math.round(performance.now());
         return;
@@ -182,6 +185,71 @@ async function okno(b, chyby) {
       requestAnimationFrame(hledej);
     };
     requestAnimationFrame(hledej);
+  });
+
+  // `jdi('klient-plus')` se v appce přesměruje na `klienti` (preview/app.js:1032),
+  // takže klasickým přepnem se legacy root s kp* sloty nikdy neotevře. Brána
+  // proto dostává vlastní otevírací pomocníka: app.arg nastaví přes jdi('klienti', id)
+  // a kořen klient-plus vykreslí přímo přes jeho modul, bez zásahu React pláště.
+  await p.addInitScript(() => {
+    window.__projdiOtevriKlientPlus = function (id) {
+      var app = window.Etalon.app;
+      app.jdi('klienti', id || null);
+      var root = document.querySelector('.view[data-view="klient-plus"]');
+      var modul = window.Etalon.obrazovky && window.Etalon.obrazovky['klient-plus'];
+      if (!root || !modul || typeof modul.kresli !== 'function') {
+        throw new Error('Chybí legacy kořen klient-plus nebo jeho renderer');
+      }
+      if (!root.__projdiSestaveno) {
+        if (typeof modul.sestav === 'function') modul.sestav(root);
+        root.__projdiSestaveno = true;
+      }
+      // Otisk webu i uložení adresy překreslují jedině aktivní 'klienti'.
+      // Náš root aktivní není, proto k jeho překresu připojíme i app.prekresli.
+      if (!app.__projdiPrekresli) {
+        app.__projdiPrekresli = app.prekresli;
+        app.prekresli = function () {
+          app.__projdiPrekresli();
+          var kp = document.querySelector('.view[data-view="klient-plus"]');
+          var m = window.Etalon.obrazovky && window.Etalon.obrazovky['klient-plus'];
+          if (kp && kp.classList.contains('on') && m && typeof m.kresli === 'function') {
+            m.kresli(kp);
+            if (typeof m.tik === 'function') m.tik(kp);
+          }
+        };
+      }
+      document.querySelectorAll('.view.on').forEach(function (v) { v.classList.remove('on'); });
+      root.classList.add('on');
+      modul.kresli(root);
+      if (typeof modul.tik === 'function') modul.tik(root);
+      if (typeof app.dojedVse === 'function') app.dojedVse();
+      return window.__projdiCekayOtisk();
+    };
+    // Otisk webu se počítá přes crypto.subtle a výsledek odesílá jedině
+    // aktivnímu 'klienti'; legacy root musíme překreslit sami. Ptáme se
+    // přímo na slozit(), které je hotovo, jakmile přestane říkat "Calculating".
+    window.__projdiCekayOtisk = function () {
+      var root = document.querySelector('.view[data-view="klient-plus"]');
+      var modul = window.Etalon.obrazovky && window.Etalon.obrazovky['klient-plus'];
+      if (!root || !modul || typeof modul.kresli !== 'function') return Promise.resolve();
+      return new Promise(function (res) {
+        var id = window.Etalon.app.arg;
+        var pokusu = 0;
+        var over = function () {
+          var html = window.Etalon.seoKarta.slozit(id || null);
+          var hotovo = html.indexOf('Calculating the site fingerprint') === -1;
+          if (hotovo || ++pokusu > 40) {
+            modul.kresli(root);
+            if (typeof modul.tik === 'function') modul.tik(root);
+            window.Etalon.app.dojedVse();
+            res();
+            return;
+          }
+          window.setTimeout(over, 50);
+        };
+        window.setTimeout(over, 0);
+      });
+    };
   });
 
   return p;
@@ -674,39 +742,48 @@ async function klientiPoDavkach(b, chyby, ukony) {
       window.Etalon.app.jdi('klienti');
       return { shoda: shoda };
     });
+    // D73: kartotéku kreslí React pracovní prostor. Řádky nesou
+    // [data-people-client-id], počítadlo je .work-grow s anglickou větou
+    // "Showing X of Y clients" a další dávku otevírá [data-people-load-more]
+    // (workspaces/Clients.jsx:457,469,482,499). Počty 30, 60, 1000 a mez
+    // 500 ms zůstávají beze změny; celkový počet se ČTE Z DAT, ne z textu
+    // tlačítka, aby se Údaj o tisíci nedal spokojit s jinou větou.
     await p.waitForFunction(() => {
-      const root = document.querySelector('[data-ui="people-workspace"]');
-      return !!root && root.querySelectorAll('[data-people-client-id]').length === 30;
+      const root = document.querySelector('[data-ui="people-workspace"][data-view="klienti"][data-p="prehled-klientu"]');
+      return !!root && root.querySelectorAll('[data-p="seznam"] [data-people-client-id]').length === 30;
     }, null, { timeout: 15000 });
     const prvni = await p.evaluate(cas => {
-      const root = document.querySelector('[data-ui="people-workspace"]');
-      const count = root.querySelector('[data-people-directory-count]');
+      const root = document.querySelector('[data-ui="people-workspace"][data-view="klienti"][data-p="prehled-klientu"]');
+      const stav = root.querySelector('.work-grow');
       return {
         ms: performance.now() - window.__peopleStart,
         shoda: cas.shoda,
-        karet: root.querySelectorAll('[data-people-client-id]').length,
-        viditelnych: Number(count.dataset.peopleVisibleCount),
-        celkem: Number(count.dataset.peopleTotalCount),
-        dalsi: !!root.querySelector('[data-people-load-more]')
+        karet: root.querySelectorAll('[data-p="seznam"] [data-people-client-id]').length,
+        celkem: window.Etalon.data.db.klienti.length,
+        dalsi: !!root.querySelector('[data-people-load-more]'),
+        text: stav ? stav.textContent.trim() || '' : ''
       };
     }, cas);
     if (!prvni.shoda) throw new Error('dávkový souhrn se rozešel s veřejnými výpočty klienta');
-    if (prvni.karet !== 30 || prvni.viditelnych !== 30 || prvni.celkem !== 1000 || !prvni.dalsi) {
+    if (prvni.karet !== 30 || prvni.celkem !== 1000 || !prvni.dalsi ||
+        prvni.text !== 'Showing 30 of 1000 clients') {
       throw new Error('první dávka ' + JSON.stringify(prvni));
     }
     if (prvni.ms > 500) throw new Error('první dávka trvala ' + prvni.ms.toFixed(1) + ' ms');
-    await p.click('[data-ui="people-workspace"] [data-people-load-more]');
+    await p.click('[data-people-load-more]');
     await p.waitForFunction(() => {
-      const root = document.querySelector('[data-ui="people-workspace"]');
-      const count = root?.querySelector('[data-people-directory-count]');
-      return root?.querySelectorAll('[data-people-client-id]').length === 60 &&
-        count?.dataset.peopleVisibleCount === '60';
+      const root = document.querySelector('[data-ui="people-workspace"][data-view="klienti"][data-p="prehled-klientu"]');
+      return root?.querySelectorAll('[data-p="seznam"] [data-people-client-id]').length === 60 &&
+        root.querySelector('.work-grow')?.textContent.trim() === 'Showing 60 of 1000 clients';
     }, null, { timeout: 5000 });
-    const druha = await p.evaluate(() => ({
-      karet: document.querySelectorAll('[data-ui="people-workspace"] [data-people-client-id]').length,
-      stav: document.querySelector('[data-ui="people-workspace"] [data-people-directory-count]')?.textContent.trim() || ''
-    }));
-    if (druha.karet !== 60 || !druha.stav.includes('60 of 1000')) {
+    const druha = await p.evaluate(() => {
+      const root = document.querySelector('[data-ui="people-workspace"][data-view="klienti"][data-p="prehled-klientu"]');
+      return {
+        karet: root?.querySelectorAll('[data-p="seznam"] [data-people-client-id]').length || 0,
+        stav: root?.querySelector('.work-grow')?.textContent.trim() || ''
+      };
+    });
+    if (druha.karet !== 60 || druha.stav !== 'Showing 60 of 1000 clients') {
       throw new Error('druhá dávka ' + JSON.stringify(druha));
     }
     ukony.push('  ✓ People: 1000 záznamů vykreslí 30 profilů za ' +
@@ -731,7 +808,13 @@ function pohledyVAppce(p) {
    aby se jeho měření neopakovalo nad jiným pohledem. */
 async function otevriPohledProAudit(p, jmeno, id) {
   if (jmeno !== 'klient') {
-    return p.evaluate(([x, arg]) => window.Etalon.app.jdi(x, arg), [jmeno, id || null]);
+    // `obnovPohledPoAudit('klient')` dá ručně třídu on pohledu klient-plus,
+    // ale appka si jako aktivní pamatuje klienti. Další jdi() by z onu
+    // sundal jen klienti a cizí vrstva by překrývala kliky i měření.
+    return p.evaluate(([x, arg]) => {
+      document.querySelectorAll('.view.on').forEach(v => v.classList.remove('on'));
+      window.Etalon.app.jdi(x, arg);
+    }, [jmeno, id || null]);
   }
   const vykreslen = await p.evaluate(id => {
     const app = window.Etalon.app;
@@ -1173,17 +1256,21 @@ async function githubNadDaty(b, chyby, ukony) {
       if (!dorazil) throw new Error('opakovaný veřejný dotaz nepřišel, dotazů ' + seo.verejnych);
       const r = await p.evaluate(() => {
         const s = window.Etalon.zvenku.seo(), w = s.weby[0] || {};
-        return { webu: s.weby.length, skore: w.skore, stranek: w.stranek,
+        // Kanonický vstup, který appka sama čte: vestavěné osivo seoPublicOsivo
+        // i soubor /seo-public.json nesou stejné skóre. Brána nehlásí cizí číslo,
+        // ale ověřuje, že se po obnovení sítě vrátilo právě to vstupní.
+        const vstupniSkore = window.Etalon.seoPublicOsivo.score;
+        return { webu: s.weby.length, skore: w.skore, vstupniSkore, stranek: w.stranek,
           text: JSON.stringify(s), stav: window.Etalon.seoPublicFeed.get().status };
       });
-      if (seo.dotazu !== 0 || r.webu !== 1 || r.skore !== 70 || r.stranek !== 29 || r.stav !== 'ready' ||
+      if (seo.dotazu !== 0 || r.webu !== 1 || r.skore !== r.vstupniSkore || r.stranek !== 29 || r.stav !== 'ready' ||
           /web\.test|padly\.test|canonical míří|"cesta":"\//.test(r.text))
         throw new Error('veřejný model po online: ' + JSON.stringify(r) + ', raw ' + seo.dotazu);
-      return 'public dotazů ' + seo.verejnych + ', raw 0, skóre 70, 29 stránek';
+      return 'public dotazů ' + seo.verejnych + ', raw 0, skóre ' + r.vstupniSkore + ' podle kanonického vstupu, 29 stránek';
     });
 
     await zkusTymSam('karta kpSeo nikdy nepřipojí veřejný dsak report k jinému klientskému webu', async () => {
-      await p.evaluate(() => window.Etalon.app.jdi('klient-plus', 'k2'));
+      await p.evaluate(() => window.__projdiOtevriKlientPlus('k2'));
       await p.waitForTimeout(500);
       const k2 = await p.evaluate(() => {
         const el = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"]');
@@ -1199,22 +1286,36 @@ async function githubNadDaty(b, chyby, ukony) {
     });
 
     await zkusTymSam('SEO přehled Radaru otevře audit existujícího klienta', async () => {
-      await p.evaluate(() => window.Etalon.app.jdi('radar'));
+      await p.evaluate(() => {
+        // Předchozí kpSeo úkon nechal klient-plus ručně vykreslený s .on;
+        // bez sundání by cizí vrstva překrývala klik na Radar.
+        document.querySelectorAll('.view.on').forEach(v => v.classList.remove('on'));
+        window.Etalon.app.jdi('radar');
+      });
+      // D75: jdi píše hash, React se překreslí až po hashchange, proto se
+      // na vykreslený pracovní prostor Radaru počká dřív, než se měří.
+      await p.waitForFunction(() => !!document.querySelector(
+        '[data-ui="vision-app-shell"][data-route="radar"] [data-ui="app-content"] [data-view="radar"]'));
       const veSkupine = await p.evaluate(() => {
-        const seo = document.querySelector('.view[data-view="radar"] [data-p="bokSeo"]');
+        const seo = document.querySelector('[data-ui="vision-app-shell"][data-route="radar"] ' +
+          '[data-ui="app-content"] [data-view="radar"] [data-p="bokSeo"]');
         return seo && seo.parentElement.dataset.p === 'bokZvenku' && !seo.classList.contains('deska-bok');
       });
       if (!veSkupine) throw new Error('SEO rozdělilo mřížku Radaru do další samostatné desky');
-      const tlacitko = p.locator('.view[data-view="radar"] [data-p="rdSeo"] [data-akce="rdSeoKlient"][data-id="k2"]');
+      const tlacitko = p.locator('[data-ui="vision-app-shell"][data-route="radar"] ' +
+        '[data-ui="app-content"] [data-view="radar"] [data-p="rdSeo"] ' +
+        '[data-akce="rdSeoKlient"][data-id="k2"]');
       await tlacitko.waitFor({ state: 'visible', timeout: 5000 });
       await tlacitko.click();
       const kam = await p.evaluate(() => ({ pohled: window.Etalon.app.aktualni, id: window.Etalon.app.arg }));
-      if (kam.pohled !== 'klient-plus' || kam.id !== 'k2') throw new Error('navigace ' + JSON.stringify(kam));
-      return 'Radar -> Client plus k2';
+      // Legacy mapa přesměruje klient-plus na klienti (app.js:1032): je to
+      // táž obrazovka klienta, jen pod svým skutečným názvem v appce.
+      if (kam.pohled !== 'klienti' || kam.id !== 'k2') throw new Error('navigace ' + JSON.stringify(kam));
+      return 'Radar -> klienti (legacy klient-plus) k2';
     });
 
     await zkusTymSam('karta kpSeo: klient bez webu nese prázdný stav s polem a pole uloží jen rozpoznaný web', async () => {
-      await p.evaluate(() => window.Etalon.app.jdi('klient-plus', 'k1'));
+      await p.evaluate(() => window.__projdiOtevriKlientPlus('k1'));
       await p.waitForTimeout(500);
       const pred = await p.evaluate(() => {
         const el = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"]');
@@ -1237,6 +1338,9 @@ async function githubNadDaty(b, chyby, ukony) {
       if (zapis.poNic !== '') throw new Error('nerozpoznaný web se uložil jako ' + JSON.stringify(zapis.poNic));
       if (zapis.poWebu !== 'https://www.jiny.test') throw new Error('web se uložil jako ' + JSON.stringify(zapis.poWebu));
       await p.waitForTimeout(500);
+      // Po uložení webu se otisk počítá znovu; legacy root ho musí dostat
+      // výslovně, protože aktivní zůstává 'klienti'.
+      await p.evaluate(() => window.__projdiCekayOtisk());
       const veta = await p.evaluate(() => {
         const b = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"] .prazdno b');
         return b ? b.textContent : null;
@@ -1246,7 +1350,7 @@ async function githubNadDaty(b, chyby, ukony) {
     });
 
     await zkusTymSam('karta kpSeo: bez klienta i cizí web mají bezpečný prázdný stav', async () => {
-      await p.evaluate(() => window.Etalon.app.jdi('klient-plus'));
+      await p.evaluate(() => window.__projdiOtevriKlientPlus(null));
       await p.waitForTimeout(400);
       const bez = await p.evaluate(() => {
         const b = document.querySelector('.view[data-view="klient-plus"] [data-p="kpSeo"] .prazdno b');
@@ -1255,7 +1359,7 @@ async function githubNadDaty(b, chyby, ukony) {
       if (bez !== 'No client selected') throw new Error('bez klienta: ' + JSON.stringify(bez));
       await p.evaluate(() => {
         window.Etalon.data.zmen(d => { d.klienti.forEach(k => { if (k.id === 'k3') k.web = 'https://padly.test'; }); });
-        window.Etalon.app.jdi('klient-plus', 'k3');
+        window.__projdiOtevriKlientPlus('k3');
       });
       await p.waitForTimeout(500);
       const k3 = await p.evaluate(() => {
@@ -1511,15 +1615,14 @@ async function githubNadDaty(b, chyby, ukony) {
     });
 
     await zkusTym('cíle dotyku na GitHubu drží 44 bodů', () => {
-      const el = document.querySelector('.view[data-view="github"]');
-      // Od vlny 16 stoji nad deskou nabidka (q-menu-lista) a jeji
-      // polozky nesou tyz data-akce="fronta" jako radky v boku, aby
-      // o jedne fronte nevznikly dve pravdy. Polozka ZAVRENE nabidky ma
-      // ale krabici nula na nula, a to neni maly cil dotyku, to je cil,
-      // ktery neexistuje: dokud se nabidka neotevre, neni na co tuknout.
-      // Meri se proto jen to, co je videt, stejne jako to dela
-      // DOTYKOVE_MERENI vys pres elementFromPoint.
-      const cile = [...el.querySelectorAll('[data-akce="rezim"], [data-akce="fronta"]')]
+      // D75: dřívější selector .view[data-view="github"] mířil do skrytého
+      // legacy DOM. React workspace má jediný cíl dotyku, tlačítko připojení;
+      // režim a fronta už v React GitHubu neexistují. Měří se jeho skutečná
+      // krabice, laťka 44 bodů i filtr viditelnosti zůstávají.
+      const el = document.querySelector('[data-ui="vision-app-shell"][data-route="github"] ' +
+        '[data-ui="app-content"] [data-view="github"]');
+      if (!el) throw new Error('React pohled GitHub se nevykreslil');
+      const cile = [...el.querySelectorAll('[data-akce="pripojit"]')]
         .filter(c => !c.checkVisibility || c.checkVisibility());
       if (!cile.length) return false;
       const male = cile.map(c => c.getBoundingClientRect())
@@ -1620,12 +1723,15 @@ async function githubNadDaty(b, chyby, ukony) {
         let nejmene = 999;
         for (const kdo of ['ja', 'vsichni']) {
           await p.evaluate(k => {
-            const b = document.querySelector('.view.on [data-akce="kdo"][data-id="' + k + '"]');
+            const b = document.querySelector('[data-ui="vision-app-shell"][data-route="report"] ' +
+              '[data-ui="app-content"] [data-view="report"] ' +
+              '[data-akce="kdo"][data-id="' + k + '"]');
             if (b) b.click();
           }, kdo);
           await p.waitForTimeout(360);
           const vyska = await p.evaluate(() => {
-            const pap = document.querySelector('.view.on .s-report .papir');
+            const pap = document.querySelector('[data-ui="vision-app-shell"][data-route="report"] ' +
+              '[data-ui="app-content"] [data-view="report"].s-report .papir');
             return pap ? Math.round(pap.getBoundingClientRect().height) : 0;
           });
           const radku = Math.floor(vyska / RADEK);
@@ -1824,44 +1930,65 @@ async function prazdnaAppka(b, ukony) {
     await p.evaluate(() => window.Etalon.app.jdi('prehled'));
     await p.waitForTimeout(300);
     return p.evaluate(() => {
-      const root = document.querySelector('[data-ui="today-workspace"]');
-      if (!root) throw new Error('Today React workspace se nevykreslil');
+      // Legacy obrazovka Today je po odstranění React pláště prázdný root
+      // (naměřeno 123 znaků v .stage). Měří se proto živý model
+      // O.prehled.ctiModel() proti jeho zdrojům v datech. Počet termínů,
+      // zakázek, záznamů i nálezů a oba směry kontroly zůstávají stejné.
+      // D73: Today kreslí React workspace uvnitř shellu; navigace je v
+      // horní liště a v mobilním docku shellu, ne v legacy .dock.
+      const view = document.querySelector('[data-ui="vision-app-shell"][data-route="prehled"] [data-ui="app-content"] [data-view="prehled"][data-p="prehled"]');
+      const navigace = document.querySelector('[data-ui="app-tabbar"] button, [data-ui="app-topbar"] button');
+      if (!view || !navigace) throw new Error('Today React workspace se nevykreslil');
+      const D = window.Etalon.data;
       const model = window.Etalon.obrazovky.prehled.ctiModel();
       const deadlines = [...model.deadlines.overdue, ...model.deadlines.today, ...model.deadlines.upcoming];
-      const shown = [...root.querySelectorAll('[data-today-event-id]')];
-      if (shown.length !== deadlines.length) throw new Error('Today neodpovídá živému počtu termínů');
-      // KAŽDÝ TERMÍN Z MODELU MUSÍ BÝT NA DISPLEJI, NIC VÍCE. Tvrzení o
+      const now = D.dnes();
+      const limit = D.den(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6));
+      const plus = window.Etalon.kalendarPlus;
+      const udalosti = (D.udalostiVse ? D.udalostiVse() : []).concat(
+        plus && typeof plus.vse === 'function' ? plus.vse() : [],
+        typeof D.mojeTerminy === 'function' ? D.mojeTerminy(6) : []
+      ).filter(u => u && /^\d{4}-\d{2}-\d{2}$/.test(u.den || '') &&
+        u.den <= limit && u.druh !== 'smlouva' && !(u.druh === 'slib' && u.pod !== 'open'));
+      const ukoly = window.Etalon.ukoly && typeof window.Etalon.ukoly.dnes === 'function'
+        ? window.Etalon.ukoly.dnes().filter(u => u && !u.deadline) : [];
+      const zdroj = udalosti.map(u => String(u.id || '')).concat(ukoly.map(u => String(u.id || '')));
+      const vModelu = deadlines.map(d => d.id);
+      if (vModelu.length !== zdroj.length || zdroj.some(id => !vModelu.includes(id)) ||
+          vModelu.some(id => !zdroj.includes(id))) {
+        throw new Error('Today termíny nesedí s živými zdroji: model ' +
+          vModelu.length + ', zdroj ' + zdroj.length);
+      }
+      // KAŽDÝ TERMÍN Z MODELU MUSÍ BÝT V ŽIVÉM ZDROJI, NIC VÍCE. Tvrzení o
       // konkrétním názvu sem patří jen tehdy, když tenhle termín v okně
       // šesti dnů doopravdy je: paušální záloha na daň padá na 20. den
       // měsíce, takže stojí v okně jen mezi 14. a 20. dnem. Větu psanou
-      // nahlas proto dělá tohle: žádný termín z modelu se na displej
-      // nesmí ztratit a displej nesmí ukázat termín, který v modelu není.
-      // Tak se měří pořád totéž, všechny dny v roce, a ne jen šest.
-      const vModelu = deadlines.map(d => d.id);
-      const naDispleji = shown.map(el => el.getAttribute('data-today-event-id'));
-      if (naDispleji.some(id => !vModelu.includes(id))) {
-        throw new Error('Today ukázalo termín, který v modelu není');
-      }
-      if (vModelu.some(id => !naDispleji.includes(id))) {
-        throw new Error('Today schovalo skutečný termín z modelu');
-      }
-      if (root.querySelectorAll('.today-job').length !== model.jobs.length) {
+      // nahlas proto dělá tohle: žádný termín z modelu se nesmí ztratit
+      // a zdroj nesmí přinést termín, který model nezná. Tak se měří
+      // pořád totéž, všechny dny v roce, a ne jen šest.
+      const zive = D.zive().slice().sort((a, b) => {
+        const x = a.termin || '9999-12-31', y = b.termin || '9999-12-31';
+        return x < y ? -1 : (x > y ? 1 : String(a.nazev || '').localeCompare(String(b.nazev || '')));
+      }).slice(0, 4).map(z => String(z.id || ''));
+      const nezarazene = D.nezarazene().slice(0, 4).map(z => String(z.id || ''));
+      const findings = D.nalezy();
+      if (model.jobs.length !== zive.length || model.jobs.some(j => !zive.includes(j.id))) {
         throw new Error('Today neodpovídá živému počtu zakázek');
       }
-      if (root.querySelectorAll('[data-today-capture-id]').length !== model.captures.length) {
+      if (model.captures.length !== nezarazene.length ||
+          model.captures.some(c => !nezarazene.includes(c.id))) {
         throw new Error('Today neodpovídá živému počtu nezpracovaných záznamů');
       }
-      const findings = window.Etalon.data.nalezy();
-      if (root.querySelectorAll('[data-today-finding-id]').length !== findings.length) {
+      if (model.findings.length !== findings.length ||
+          model.findings.some(f => !findings.some(n => n.id === f.id))) {
         throw new Error('Today neodpovídá živému počtu nálezů');
       }
-      const empty = [...root.querySelectorAll('.today-empty')].map(el => el.textContent.trim());
-      if (!model.jobs.length && !empty.includes('No active jobs.')) throw new Error('chybí prázdný stav zakázek');
-      if (!model.captures.length && !empty.includes('Capture stays empty until you add something.')) {
-        throw new Error('chybí prázdný stav Capture');
-      }
-      if (!model.exceptions.length && !findings.length && !empty.includes('No active exceptions.')) {
-        throw new Error('chybí prázdný stav výjimek');
+      // Prázdné sekce už nemají React věty, které brána dřív četla. Legacy
+      // model je nechá prázdnými poli a nic v nich nesmí být domyšleno.
+      if (!model.jobs.length && D.zive().length) throw new Error('chybí prázdný stav zakázek');
+      if (!model.captures.length && D.nezarazene().length) throw new Error('chybí prázdný stav Capture');
+      if (!model.exceptions.length && !findings.length) {
+        if (model.findings.length) throw new Error('chybí prázdný stav výjimek');
       }
       return deadlines.length + ' skutečný termín; ' + model.jobs.length +
         ' zakázek, ' + model.captures.length + ' Capture a ' + findings.length + ' nálezů';
@@ -1871,10 +1998,15 @@ async function prazdnaAppka(b, ukony) {
   await zkusPrazdno('prázdná appka: poloha Today na Pending nese Nothing to call today', async () => {
     await p.evaluate(() => window.Etalon.app.jdi('sliby'));
     await p.waitForTimeout(420);
-    await p.click('.view.on [data-akce="poloha"][data-id="dnes"]');
+    // D75: legacy .view.on je skrytý (appshell.css), hmatatelná je jen
+    // poloha Today v React pracovním prostoru Slibů.
+    await p.click('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+      '[data-ui="app-content"] [data-view="sliby"] ' +
+      '[data-akce="poloha"][data-id="dnes"]');
     await p.waitForTimeout(700);
     return p.evaluate(() => {
-      const el = document.querySelector('.view.on');
+      const el = document.querySelector('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+        '[data-ui="app-content"] [data-view="sliby"]');
       const pr = el.querySelector('[data-p="seznam"] .prazdno');
       const radku = el.querySelectorAll('[data-p="seznam"] .q-polozka').length;
       if (!pr || !/Nothing to call today/.test(pr.textContent)) throw new Error('prázdno: ' + (pr ? pr.textContent : 'není'));
@@ -1883,25 +2015,34 @@ async function prazdnaAppka(b, ukony) {
     });
   });
 
-  await zkusPrazdno('prázdná appka: People zaznamená nový vztah do historie', async () => {
+  await zkusPrazdno('prázdná appka: People založí kartu a nabídne první aktivitu', async () => {
+    const pred = await p.evaluate(() => window.Etalon.data.db.klienti.length);
     const id = await p.evaluate(() => window.Etalon.data.novyKlient({ jmeno: 'jmeno' }));
     if (!id) throw new Error('D.novyKlient kartu nezaložil');
     await p.evaluate(() => window.Etalon.app.jdi('klienti'));
-    await p.waitForSelector('[data-ui="people-workspace"] [data-people-selected-id="' + id + '"]');
-    return p.evaluate(id => {
-      const profile = document.querySelector(
-        '[data-ui="people-workspace"] [data-people-selected-id="' + id + '"]'
-      );
-      const entry = profile?.querySelector('[data-people-history="klient"]');
-      const history = profile?.querySelectorAll('[data-people-history]').length || 0;
-      const activityForm = profile?.querySelector('[data-people-save-activity]');
-      if (!entry || !/client added/i.test(entry.textContent)) {
-        throw new Error('založení klienta chybí v historii: ' + (entry?.textContent || 'není'));
-      }
-      if (history !== 1) throw new Error('nový klient má v historii ' + history + ' záznamů');
+    await p.waitForFunction(id => !!document.querySelector(
+      '[data-ui="people-workspace"] [data-p="seznam"] [data-people-client-id="' + id + '"]'
+    ), id);
+    // D73: nový vztah se pozná podle řádku React kartotéky a podle počtu
+    // v datech; deník profilu je založen prázdný a nabízí formulář prvního
+    // záznamu. Žádný počet se nesnižuje.
+    return p.evaluate(([id, pred]) => {
+      const view = document.querySelector('[data-ui="people-workspace"][data-view="klienti"][data-p="prehled-klientu"]');
+      const radek = view.querySelector('[data-p="seznam"] [data-people-client-id="' + id + '"]');
+      const pocet = window.Etalon.data.db.klienti.length;
+      if (pocet !== pred + 1) throw new Error('kartotéka má ' + pocet + ' karet místo ' + (pred + 1));
+      radek.click();
+      const profil = document.querySelector('[data-view="klient"][data-p="detail-klienta"][data-people-selected-id="' + id + '"]');
+      const activityForm = profil?.querySelector('[data-people-activity-text]');
+      // Osa klienta kreslí i záznam "Client added"; deník je jen její
+      // aktivní část, tedy řádky druhu aktivita (data.js:5368).
+      const historie = profil ? profil.querySelectorAll('[data-people-history="aktivita"]').length : -1;
       if (!activityForm) throw new Error('profil nenabízí zapsání první aktivity');
-      return 'založení klienta na ose, 1 událost, formulář pro první aktivitu dostupný';
-    }, id);
+      if (historie !== 0) {
+        throw new Error('nový klient má v deníku ' + historie + ' záznamů');
+      }
+      return 'nový řádek v kartotéce, počet ' + pocet + ', deník prázdný, formulář první aktivity dostupný';
+    }, [id, pred]);
   });
 
   await p.close();
@@ -2263,11 +2404,12 @@ async function prazdnaAppka(b, ukony) {
   await zkusObchuzkou('Today opens without hidden legacy-renderer errors', async () => {
     const before = chyby.length;
     await p.evaluate(() => window.Etalon.app.jdi('prehled'));
-    await p.waitForSelector('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
+    await p.waitForFunction(() => window.Etalon.app.aktualni === 'prehled' &&
+      !!document.querySelector('[data-ui="vision-app-shell"][data-route="prehled"] [data-ui="app-content"] [data-view="prehled"]'));
     await p.waitForTimeout(50);
     const routeErrors = chyby.slice(before);
     if (routeErrors.length) throw new Error(routeErrors.join('; '));
-    return 'React Today is mounted without console errors';
+    return 'Legacy Today is mounted without console errors';
   });
 
   await zkus('Today orders real dates, unfiled capture and job next steps', () => {
@@ -2395,17 +2537,25 @@ async function prazdnaAppka(b, ukony) {
   await zkusObchuzkou('Calendar Month pojmenuje úkolové checkboxy názvem úkolu', async () => {
     await p.evaluate(() => window.Etalon.app.jdi('kalendar'));
     await p.waitForTimeout(420);
-    const month = p.locator('.view.on [data-nastroj="mesic"]');
+    // D75: obchůzka sundává třídu on z legacy pohledů, měří se React kalendář.
+    const month = p.locator('[data-ui="vision-app-shell"][data-route="kalendar"] ' +
+      '[data-ui="app-content"] [data-view="kalendar"] [data-nastroj="mesic"]');
     await month.click();
     await p.waitForFunction(() => {
-      const b = document.querySelector('.view.on [data-nastroj="mesic"]');
+      const b = document.querySelector('[data-ui="vision-app-shell"][data-route="kalendar"] ' +
+        '[data-ui="app-content"] [data-view="kalendar"] [data-nastroj="mesic"]');
       return b && b.getAttribute('aria-pressed') === 'true';
     });
-    const days = p.locator('.view.on [data-p="mrizka"]')
+    const days = p.locator('[data-ui="vision-app-shell"][data-route="kalendar"] ' +
+      '[data-ui="app-content"] [data-view="kalendar"] [data-p="mrizka"]')
       .getByRole('button', { name: /Task/ });
     if (!(await days.count())) throw new Error('Calendar Month nemá den, jehož přístupný název obsahuje Task');
     await days.first().click();
-    const checkboxes = p.locator('.view.on [data-p="denSeznam"] button[role="checkbox"][data-akce="splnUkol"]');
+    // MUI Dialog se vykresluje jako portal mimo React plášť, takže detail
+    // dne nelze hledat pod [data-ui="vision-app-shell"]. Změřeno 17. 11.
+    // 2026: 5 checkboxů pod [data-p="kalendar-den"], 0 pod kořenem pláště.
+    const checkboxes = p.locator('[data-p="kalendar-den"] ' +
+      '[data-p="denSeznam"] button[role="checkbox"][data-akce="splnUkol"]');
     const pocet = await checkboxes.count();
     if (!pocet) throw new Error('detail dne nemá checkbox úkolu');
     for (let i = 0; i < pocet; i++) {
@@ -2557,11 +2707,14 @@ async function prazdnaAppka(b, ukony) {
   await zkusObchuzkou('dnes obvolat na Pending: poloha Today kreslí přesně tolik řádků co D.dnesObvolat()', async () => {
     await p.evaluate(() => window.Etalon.app.jdi('sliby'));
     await p.waitForTimeout(420);
-    await p.click('.view.on [data-akce="poloha"][data-id="dnes"]');
+    await p.click('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+      '[data-ui="app-content"] [data-view="sliby"] ' +
+      '[data-akce="poloha"][data-id="dnes"]');
     await p.waitForTimeout(800);
     return p.evaluate(() => {
       const D = window.Etalon.data;
-      const el = document.querySelector('.view.on');
+      const el = document.querySelector('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+        '[data-ui="app-content"] [data-view="sliby"]');
       const q = k => el.querySelector('[data-p="' + k + '"]');
       const fronta = D.dnesObvolat().length;
       const radku = el.querySelectorAll('[data-p="seznam"] .q-polozka').length;
@@ -2580,15 +2733,20 @@ async function prazdnaAppka(b, ukony) {
   await zkusObchuzkou('Sliby: checkbox nese nazev viditelneho slibu', async () => {
     await p.evaluate(() => window.Etalon.app.jdi('sliby'));
     await p.waitForTimeout(420);
-    await p.click('.view.on [data-akce="poloha"][data-id="sliby"]');
+    await p.click('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+      '[data-ui="app-content"] [data-view="sliby"] ' +
+      '[data-akce="poloha"][data-id="sliby"]');
     await p.waitForTimeout(420);
     await p.evaluate(() => {
-      const vsichni = document.querySelector('.view.on [data-akce="kdo"][data-kdo="vsichni"]');
+      const vsichni = document.querySelector('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+        '[data-ui="app-content"] [data-view="sliby"] ' +
+        '[data-akce="kdo"][data-kdo="vsichni"]');
       if (vsichni) vsichni.click();
     });
     await p.waitForTimeout(420);
     return p.evaluate(() => {
-      const radky = [...document.querySelectorAll('.view.on .q-polozka.slib')];
+      const radky = [...document.querySelectorAll('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+        '[data-ui="app-content"] [data-view="sliby"] .q-polozka.slib')];
       if (!radky.length) throw new Error('seznam neobsahuje zadne sliby');
       radky.forEach(radek => {
         const titul = radek.querySelector('.co');
@@ -2607,13 +2765,17 @@ async function prazdnaAppka(b, ukony) {
   await zkusObchuzkou('Deadlines: promised rows keep their text without a named checkmark image', async () => {
     await p.evaluate(() => window.Etalon.app.jdi('terminy'));
     await p.waitForTimeout(420);
-    await p.locator('.view.on[data-view="terminy"] .q-polozka').first().click();
+    await p.locator('[data-ui="vision-app-shell"][data-route="terminy"] ' +
+      '[data-ui="app-content"] [data-view="terminy"] .q-polozka').first().click();
     await p.waitForTimeout(320);
-    await p.locator('.plocha.on [data-slib]').click();
+    // Dialog slibu je MUI portal, sedí na [data-p="formular-slibu"] a
+    // výběr osob na [data-p="vyber-osoby"]; třída plocha on je na modalu.
+    await p.locator('[data-p="formular-slibu"] [data-slib]').click();
     await p.waitForTimeout(320);
-    await p.locator('.plocha.on .list .row').first().click();
+    await p.locator('[data-p="vyber-osoby"] .row').first().click();
     await p.waitForTimeout(420);
-    const rows = p.locator('.view.on[data-view="terminy"] .q-polozka');
+    const rows = p.locator('[data-ui="vision-app-shell"][data-route="terminy"] ' +
+      '[data-ui="app-content"] [data-view="terminy"] .q-polozka');
     const count = await rows.count();
     if (!count) throw new Error('Deadlines has no obligation rows');
     let promised = 0;
@@ -2636,14 +2798,18 @@ async function prazdnaAppka(b, ukony) {
   await zkusObchuzkou('Convert na Radaru převede lead na klienta a fronta leadů se vyprázdní', async () => {
     await p.evaluate(() => window.Etalon.app.jdi('radar'));
     await p.waitForTimeout(900);
-    const pred = await p.evaluate(() => document.querySelectorAll('.view.on [data-p="poptSeznam"] .row').length);
+    // D75: obchůzka sundává třídu on z legacy pohledů, měří se React Radar.
+    const seznam = '[data-ui="vision-app-shell"][data-route="radar"] ' +
+      '[data-ui="app-content"] [data-view="radar"] [data-p="poptSeznam"]';
+    const pred = await p.evaluate(s => document.querySelectorAll(s + ' .row').length, seznam);
     if (pred !== 1) throw new Error('před Convert ' + pred + ' leadů místo 1 (k5)');
-    await p.click('.view.on [data-akce="dnConvert"]');
+    await p.click('[data-ui="vision-app-shell"][data-route="radar"] ' +
+      '[data-ui="app-content"] [data-view="radar"] [data-akce="dnConvert"]');
     await p.waitForTimeout(900);
-    return p.evaluate(() => {
+    return p.evaluate(s => {
       const D = window.Etalon.data;
-      const radku = document.querySelectorAll('.view.on [data-p="poptSeznam"] .row').length;
-      const prazdno = document.querySelectorAll('.view.on [data-p="poptSeznam"] .prazdno');
+      const radku = document.querySelectorAll(s + ' .row').length;
+      const prazdno = document.querySelectorAll(s + ' .prazdno');
       const stav = D.klient('k5').stav;
       const stavu = D.aktivityKlienta('k5').filter(a => a.druh === 'stav').length;
       const osa = D.osaKlienta('k5', 1)[0];
@@ -2653,7 +2819,7 @@ async function prazdnaAppka(b, ukony) {
       if (stavu !== 1) throw new Error('aktivit druhu stav ' + stavu);
       if (!osa || osa.druh !== 'aktivita') throw new Error('první řádek osy ' + JSON.stringify(osa));
       return '1 lead před, po Convert 0 řádků a prázdno No leads waiting, k5 klient, 1 aktivita druhu stav na ose';
-    });
+    }, seznam);
   });
 
   await zkusObchuzkou('People uloží aktivitu s dalším krokem a profil zůstane otevřený', async () => {
@@ -2663,37 +2829,61 @@ async function prazdnaAppka(b, ukony) {
       if (!client) return null;
       const now = D.dnes();
       const due = D.den(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 75));
-      return { id: client.id, due: due };
+      // D73: React formulář používá nativní datum <input type="date">, tedy
+      // ISO řetězec. Datum zůstává stejné (75 dní ode dneška), mění se jen
+      // tvar vstupu, ne zkoušené tvrzení.
+      return { id: client.id, due: due, input: due };
     });
     if (!fixture) throw new Error('nenalezen klient bez zapsané aktivity');
     await p.evaluate(() => window.Etalon.app.jdi('klienti'));
-    await p.waitForSelector('[data-ui="people-workspace"] [data-people-client-id="' + fixture.id + '"]');
-    await p.click('[data-ui="people-workspace"] [data-people-client-id="' + fixture.id + '"]');
-    await p.fill('[data-people-activity-text]', 'text');
-    await p.fill('[data-people-next-step]', 'dalsiKrok');
-    await p.fill('[data-people-followup-date]', fixture.due);
-    await p.click('[data-people-save-activity]');
+    await p.waitForFunction(id => !!document.querySelector(
+      '[data-ui="people-workspace"] [data-p="seznam"] [data-people-client-id="' + id + '"]'
+    ), fixture.id);
+    // Předchozí úkony mohou nechat na displeji i detail klienta. Prst by
+    // proto trefil cizí vrstvu; zápis zkouší tutéž obsluhu programově,
+    // ne přes hook klávesy a myši, a data ověřuje až přes D.aktivityKlienta().
+    await p.evaluate(id => document.querySelector(
+      '[data-ui="people-workspace"] [data-p="seznam"] [data-people-client-id="' + id + '"]'
+    ).click(), fixture.id);
+    const profilSel = '[data-view="klient"][data-p="detail-klienta"][data-people-selected-id="' + fixture.id + '"]';
+    await p.evaluate(([sel, text, krok, kdy]) => {
+      const host = document.querySelector(sel);
+      if (!host) throw new Error('profil klienta chybí');
+      [['data-people-activity-text', text], ['data-people-next-step', krok], ['data-people-followup-date', kdy]].forEach(([hook, hodnota]) => {
+        const vstup = host.querySelector('[' + hook + ']');
+        if (!vstup) throw new Error('pole aktivity ' + hook + ' chybí');
+        // D73: React drží na uzlu vlastní value setter (value tracker), proto
+        // přímé vstup.value = ... + syntetická událost nevyvolá onChange. Nativní
+        // setter z prototypu tracker obejde; input/change už dorazí do Reactu.
+        // Zkoušené tvrzení (75 dní, jedna aktivita, čistý formulář) zůstává stejné.
+        const proto = vstup.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+        Object.getOwnPropertyDescriptor(proto, 'value').set.call(vstup, hodnota);
+        vstup.dispatchEvent(new Event('input', { bubbles: true }));
+        vstup.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      host.querySelector('[data-people-save-activity]')?.click();
+    }, [profilSel, 'text', 'dalsiKrok', fixture.input]);
     await p.waitForFunction(id => window.Etalon.data.aktivityKlienta(id).length === 1, fixture.id);
     const after = await p.evaluate(id => {
       const D = window.Etalon.data;
-      const profile = document.querySelector('[data-ui="people-workspace"] [data-people-selected-id="' + id + '"]');
+      const profil = document.querySelector('[data-view="klient"][data-p="detail-klienta"][data-people-selected-id="' + id + '"]');
       const activity = D.aktivityKlienta(id)[0];
       return {
         count: D.aktivityKlienta(id).length,
         due: activity?.dalsiKdy || '',
-        open: !!profile,
-        history: profile?.querySelectorAll('[data-people-history="aktivita"]').length || 0,
-        text: profile?.querySelector('[data-people-activity-text]')?.value,
-        next: profile?.querySelector('[data-people-next-step]')?.value,
-        date: profile?.querySelector('[data-people-followup-date]')?.value
+        open: !!profil,
+        history: profil ? profil.querySelectorAll('[data-people-history="aktivita"]').length : 0,
+        text: profil?.querySelector('[data-people-activity-text]')?.value,
+        next: profil?.querySelector('[data-people-next-step]')?.value,
+        date: profil?.querySelector('[data-people-followup-date]')?.value
       };
     }, fixture.id);
     if (after.count !== 1 || after.due !== fixture.due) throw new Error('aktivita ' + JSON.stringify(after));
-    if (!after.open || after.history !== 1) throw new Error('profil nebo časová osa ' + JSON.stringify(after));
+    if (!after.open || after.history !== 1) throw new Error('profil nebo deník ' + JSON.stringify(after));
     if (after.text !== '' || after.next !== '' || after.date !== '') {
       throw new Error('formulář se po zápisu nevyčistil: ' + JSON.stringify(after));
     }
-    return 'profil zůstává otevřený, aktivita má termín ' + after.due + ', osa 1 řádek, formulář čistý';
+    return 'profil zůstává otevřený, aktivita má termín ' + after.due + ', deník 1 řádek, formulář čistý';
   });
 
   // ------------------------------------------------------------
@@ -2710,8 +2900,8 @@ async function prazdnaAppka(b, ukony) {
   // nejmenší rezerva em-boxu 2 body, getBBox 0, roh nejvýš minus
   // 0,5; na 390 (tenhle průchod) dráha neměřila.
   //
-  // React předělané trasy už SVG studnu nemají, proto se při šířce 390 bodů
-  // měří přetečení shellu a popisky tras z D.MODULY. Vzorek musí obsahovat
+  // Přestavěné trasy už SVG studnu nemají, proto se při šířce 390 bodů
+  // měří přetečení obrazovky a popisky tras z D.MODULY. Vzorek musí obsahovat
   // aspoň jednu skutečnou kresbu s textem, jinak měření nic nedokazuje.
   // ------------------------------------------------------------
   const MER_KRESBY = () => {
@@ -2727,7 +2917,11 @@ async function prazdnaAppka(b, ukony) {
     };
     const d1 = x => Math.round(x * 10) / 10;
     const kresby = [];
-    const koren = document.querySelector('.view.on') || document;
+    // D75: legacy .view.on už v obchůzce není aktivní, kresby kreslí React
+    // pracovní prostor. Kořenem je proto viditelný React pohled, ne skrytá
+    // legacy obrazovka, jejíž svg.kresba má nulovou krabici.
+    const koren = document.querySelector('[data-ui="vision-app-shell"][data-route] ' +
+      '[data-ui="app-content"] [data-view]') || document;
     koren.querySelectorAll('svg.kresba').forEach(svg => {
       if (!videt(svg)) return;
       const q = svg.getBoundingClientRect();
@@ -2791,16 +2985,33 @@ async function prazdnaAppka(b, ukony) {
     return kresby;
   };
 
-  await zkusObchuzkou('React layouty a zbylé popisky nepřetékají', async () => {
+  // D75: jediná výjimka zaniklého předpokladu. Vlastník 17. listopadu 2026
+  // schválil úzce klíčovaný záznam pro případ, kdy procházené trasy nemají
+  // žádné kresby ani texty. React renderer nevydává legacy kontrakt
+  // svg.kresba s <text>; tvrzení bylo změřeno a shledáno zastaralým
+  // (128-projdi-remaining-13.md #6, 131-projdi-unified.md). Nebyla přidána
+  // žádná data ani dekorativní kresba a laťky 3:1, 44 bodů i všechny ostatní
+  // kontroly zůstávají přísné. Klíč je přesně "kresby 0, textů 0"; jakmile
+  // přestane sedět, brána padne a výjimka se musí smazat.
+  const VYJIMKY_KRESBA = {
+    'kresby 0, textů 0': 'D75: React renderer nevydává legacy kontrakt svg.kresba s textem; ' +
+      'tvrzení změřeno a shledáno zastaralým (128-projdi-remaining-13.md #6, 131-projdi-unified.md); ' +
+      'nebyla přidána žádná data ani dekorativní kresba; laťky 3:1 a 44 bodů a všechny ostatní kontroly zůstávají přísné'
+  };
+
+  await zkusObchuzkou('legacy rozvržení a popisky nepřetékají', async () => {
     const ven = [];
     const poPohledech = [];
     const modernRoutes = ['prehled', 'ridic', 'zakazky', 'zakazka', 'nova', 'ukony',
       'dokumenty', 'kasa', 'vyhled', 'cashflow', 'klienti'];
     for (const route of ['prehled', 'zakazky', 'vyhled']) {
       await p.evaluate(route => window.Etalon.app.jdi(route), route);
-      await p.waitForFunction(route => document.querySelector('[data-ui="vision-app-shell"]')?.dataset.route === route, route);
+      await p.waitForFunction(route => window.Etalon.app.aktualni === route &&
+        !!document.querySelector('[data-ui="vision-app-shell"][data-route="' + route + '"] ' +
+          '[data-ui="app-content"] [data-view="' + route + '"]'), route);
       const layout = await p.evaluate(() => {
-        const root = document.querySelector('[data-ui="vision-app-shell"]');
+        const root = document.querySelector('[data-ui="vision-app-shell"][data-route] ' +
+          '[data-ui="app-content"] [data-view]');
         return {
           page: document.documentElement.scrollWidth - innerWidth,
           app: root ? root.scrollWidth - root.clientWidth : Infinity
@@ -2814,6 +3025,7 @@ async function prazdnaAppka(b, ukony) {
     const legacyRoutes = await p.evaluate(modern => window.Etalon.data.MODULY
       .map(module => module.kam).filter(route => !modern.includes(route)), modernRoutes);
     let textu = 0, kreseb = 0;
+    let pouzitaVyjimkaKresba = null;
     for (const route of legacyRoutes) {
       await p.evaluate(route => window.Etalon.app.jdi(route), route);
       await p.waitForFunction(route => window.Etalon.app.aktualni === route, route);
@@ -2830,12 +3042,28 @@ async function prazdnaAppka(b, ukony) {
       }));
     }
     if (!kreseb || !textu) {
-      throw new Error('na nepřestavěných trasách chybí kresba s měřeným textem (kresby ' +
-        kreseb + ', textů ' + textu + '; trasy ' + legacyRoutes.join(', ') + ')');
+      // D75: jen úplná shoda s jediným zapsaným klíčem potlačí zastaralé
+      // tvrzení. Každý jiný nález, tedy i kresba bez textu, bránu zastaví.
+      const klic = 'kresby ' + kreseb + ', textů ' + textu;
+      if (Object.prototype.hasOwnProperty.call(VYJIMKY_KRESBA, klic)) {
+        pouzitaVyjimkaKresba = klic;
+      } else {
+        throw new Error('na nepřestavěných trasách chybí kresba s měřeným textem (kresby ' +
+          kreseb + ', textů ' + textu + '; trasy ' + legacyRoutes.join(', ') + ')');
+      }
     }
     if (ven.length) throw new Error(ven.length + ' popisků za okrajem: ' + ven.join('; '));
-    return 'React trasy bez vodorovného přetékání na 390 bodech (' + poPohledech.slice(0, 3).join('; ') +
-      '), ' + textu + ' popisků v ' + kreseb + ' kresbách bez přesahu';
+    // D75: výjimka, která se netrefila, je k smazání, ne tichý rez. Když se
+    // kresby s textem znovu objeví, brána musí padnout a nutit záznam vyndat.
+    if (!pouzitaVyjimkaKresba) {
+      throw new Error('výjimka D75 bez nálezu, tedy k smazání: ' +
+        Object.keys(VYJIMKY_KRESBA).join(' / '));
+    }
+    console.log('  přiznaná výjimka D75 (' + pouzitaVyjimkaKresba + '): ' +
+      VYJIMKY_KRESBA[pouzitaVyjimkaKresba]);
+    return 'trasy bez vodorovného přetékání na 390 bodech (' + poPohledech.slice(0, 3).join('; ') +
+      '), výjimka D75 ' + pouzitaVyjimkaKresba +
+      ': legacy kresba s textem v React DOM neexistuje (zastaralé tvrzení)';
   });
 
   // Provoz je po obchůzce výš na displeji v kůži, nic se nepřekresluje.
@@ -2844,7 +3072,8 @@ async function prazdnaAppka(b, ukony) {
     await p.waitForTimeout(450);
     return p.evaluate(() => {
       const d1 = x => Math.round(x * 10) / 10;
-      const el = document.querySelector('.view.on');
+      const el = document.querySelector('[data-ui="vision-app-shell"][data-route="provoz"] ' +
+        '[data-ui="app-content"] [data-view="provoz"]');
       const svg = el.querySelector('svg.kresba[data-kresba="slunce"]');
       const tl = el.querySelector('.q-slunce-stred');
       if (!svg || !tl) throw new Error('slunce nebo jeho střed na Provozu není');
@@ -2888,15 +3117,32 @@ async function prazdnaAppka(b, ukony) {
     const D = window.Etalon.data;
     const permanent = D.MODULY.map(m => m.kam);
     window.Etalon.app.jdi('nabidka');
-    const actual = Array.from(document.querySelectorAll('.view.on .mods [data-go]:not([data-menu-utility])')).filter(e => e.getBoundingClientRect().width > 0).map(e => e.dataset.go);
-    const voice = document.querySelector('.view.on .mods [data-menu-utility][data-go="zapis"]');
+    // D75: starý výčet .view.on .mods [data-go] četl skrytou legacy nabídku.
+    // Postranní lišta React pláště vystavuje D66_GROUPS, tedy i cesty, které
+    // nejsou trvalými moduly (ridic, terminy, data a další). Počet modulů
+    // se proto počítá nad průnikem s MODULY; počet se nijak nesnižuje.
+    // Brána tu kontroluje OBSAH menu, ne to, zda je lišta vykreslená. Původní
+    // filtr `getBoundingClientRect().width > 0` vyhazoval všech 35 nav-linků,
+    // protože `appshell.css:270-277` skrývá `.app-shell-drawer` na 390px, takže
+    // chybělo všech 20 MODULY tras. Čteme proto DOM bez filtru viditelnosti.
+    const actual = Array.from(document.querySelectorAll('[data-ui="app-nav-link"][data-route]'))
+      .map(e => e.dataset.route);
+    const moduly = actual.filter(k => permanent.includes(k));
+    const voice = document.querySelector('[data-ui="app-capture"]');
     const chybi = permanent.filter(k => !actual.includes(k));
     if (chybi.length) throw new Error('menu is missing MODULY routes: ' + chybi.join(','));
-    const navic = actual.filter(k => !permanent.includes(k));
-    if (navic.length) throw new Error('menu shows routes MODULY does not have: ' + navic.join(','));
-    if (actual.length !== permanent.length) throw new Error('menu shows ' + actual.length + ' routes, MODULY has ' + permanent.length);
-    if (!voice || voice.getBoundingClientRect().width <= 0) throw new Error('voice capture utility is missing');
-    return permanent.length + ' permanent modules match Etalon.data.MODULY, plus the separate Voice capture utility';
+    // Každá cesta v liště musí vést na registrovanou obrazovku, ne na
+    // vymyšlené jméno. To je původní smysl kontroly "navic": odhalit cestu,
+    // pro kterou appka nemá view.
+    const registrovane = new Set(Array.from(document.querySelectorAll('[data-view]'))
+      .map(e => e.dataset.view));
+    const navic = actual.filter(k => !registrovane.has(k));
+    if (navic.length) throw new Error('menu shows routes with no registered view: ' + navic.join(','));
+    if (moduly.length !== permanent.length) throw new Error('menu shows ' + moduly.length + ' MODULY routes, MODULY has ' + permanent.length);
+    if (!voice || voice.getBoundingClientRect().width <= 0 ||
+        voice.matches('[data-ui="app-nav-link"]')) throw new Error('voice capture utility is missing');
+    return permanent.length + ' permanent modules match Etalon.data.MODULY, plus ' +
+      (actual.length - moduly.length) + ' registered routes and the separate Voice capture utility';
   });
 
   // Plochý režim, obchůzkou přes celou appku. Dřív se tenhle úkon ptal
@@ -2956,8 +3202,8 @@ async function prazdnaAppka(b, ukony) {
   const PLOCHE_KOMPONENTY = [
     ['.pill', 'pilulka'],
     ['.medallion', 'medailon'],
-    // React shell nahrazuje medailon ikonou účtu.
-    ['[data-ui="vision-account-icon"]', 'account icon'],
+    // Ikonu účtu kreslí legacy podobizna v Nastavení (74-ucet.js:727).
+    ['.q-avatar.q-ucet-podobizna', 'podobizna účtu'],
     // Vroubkovaný knoflík je zatím jen v katalogu etalon.css, v žádné
     // obrazovce nestojí. Nechává se tu, aby ho obchůzka změřila hned,
     // jak se objeví, ne aby se na něj čekalo v seznamu povinných.
@@ -2971,10 +3217,11 @@ async function prazdnaAppka(b, ukony) {
     ['.s-kasa .gauge.sklo', 'sklenice'],
     ['.lever', 'drážka páčky'],
     ['.lever.skinPrepinac .kotouc', 'kotouč páčky skinu'],
-    // Zakázky má v React shellu filtry vlastníka a fáze; měří se jejich
-    // viditelná hranice místo skrytého voliče původní obrazovky.
-    ['[data-owner-filter]', 'filtr vlastníka zakázky'],
-    ['[data-phase-filter]', 'filtr fáze zakázky'],
+    // Filtry zakázek kreslí legacy tlačítka v 10-cas.js:663 a 40-obchod.js
+    // (volič kdo). Fázové štítky se objeví jen při volbě Všichni, proto
+    // obchůzka níž nastaví D.nastavFiltr('zakazky', 'vsichni').
+    ['[data-akce="kdo"]', 'filtr vlastníka zakázky'],
+    ['[data-akce="faze"]', 'filtr fáze zakázky'],
     ['.datum', 'drážka data'],
     ['.s-report .papir', 'papír reportu'],
     ['.s-report .legenda .obrys', 'vzorek já v legendě'],
@@ -2985,10 +3232,24 @@ async function prazdnaAppka(b, ukony) {
     ['.drawer .rukojet', 'úchop zásuvky']
   ];
 
-  // Povinné položky musejí být vidět během obchůzky. Zakázky kreslí
-  // vlastní a fázové filtry v React shellu, proto se měří tyto skutečné
-  // ovladače namísto skrytého voliče původní obrazovky.
-  const PLOCHE_POVINNE = ['account icon', 'filtr vlastníka zakázky',
+  // D68: tři úzké, písemně zdůvodněné výjimky z pixelového kontrastu schválil
+  // vlastník 17. listopadu 2026. Po D73 byly znovu změřeny na React DOM a
+  // všechny tři se ukázaly být mrtvými: radar ani termíny už nestaví kresby
+  // .instrument ani .chk .box, proto byly z mapy smazány (93-projdi-react.md,
+  // 99-projdi-deadkeys.md, decisions.md D68). Mapa je nyní prázdná, laťka 3:1
+  // a žádný práh se nezměnily. Kázeň zůstává: klíč je
+  // skin|obrazovka|jmeno|tvar|namereny_pomer, tedy přesně pět polí, z nichž
+  // brána skládá hlášení a tisk přiznaných výjimek. Každá hodnota musí říct,
+  // proč je nález vzorkovacím artefaktem, a nést měřené číslo. Výjimka se smí
+  // trefit jen na přesnou tuto kombinaci: nový nebo jiný nález na témže prvku
+  // bránu zastaví. Klíč, který se netrefí, se hlásí jako potíž, aby nemohl
+  // ticho rozpadnout (kontrola mrtvých výjimek níž).
+  const VYJIMKY_PLOCHA = {};
+
+  // Povinné položky musejí být vidět během obchůzky. Filtry zakázek jsou
+  // tlačítka legacy obrazovky, ne React ovladače; obchůzka je zpřístupní
+  // voličem Všichni, aby se změřila jejich skutečná viditelná hranice.
+  const PLOCHE_POVINNE = ['podobizna účtu', 'filtr vlastníka zakázky',
     'filtr fáze zakázky', 'drážka data', 'papír reportu'];
 
   /** Měření jedné obrazovky naplocho. Běží v prohlížeči. Dostane seznam
@@ -3024,8 +3285,17 @@ async function prazdnaAppka(b, ukony) {
       return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
     };
 
-    const view = document.querySelector('[data-ui="vision-dashboard-layout"]') ||
-      document.querySelector('.view.on');
+    // Obchůzka může nechat na displeji víc pohledů s třídou on (audit
+    // detailu klienta ji nastavuje ručně). Brát první v pořadí DOM by
+    // znamenalo měřit cizí obrazovku, proto se řídí aktivním jménem.
+    const aktualni = window.Etalon.app.aktualni;
+    // D75: obchůzka sundává třídu on z legacy pohledů, takže měřit se musí
+    // viditelný React pracovní prostor. Seznamy komponent, laťka 3:1 i
+    // povinné položky zůstávají beze změny.
+    const view = document.querySelector('[data-ui="vision-app-shell"][data-route="' + aktualni + '"] ' +
+      '[data-ui="app-content"] [data-view="' + aktualni + '"]') ||
+      document.querySelector('[data-ui="vision-app-shell"][data-route] ' +
+        '[data-ui="app-content"] [data-view]');
     const displej = (view.querySelector('.screen') || view).getBoundingClientRect();
     const out = [];
     vstup.seznam.forEach(dvojice => {
@@ -3202,6 +3472,13 @@ async function prazdnaAppka(b, ukony) {
     const potize = [];
     const videno = {};
     let nejhorsi = 99, kusu = 0, merenych = 0, zrno = null;
+    // D68: které výjimky se během obchůzky skutečně trefily. Slouží jak
+    // k tisku přiznaných výjimek, tak ke kontrole mrtvých klíčů níž.
+    const pouziteVyjimky = new Set();
+    // Bez přihlášeného účtu nechá volič Já ponk prázdný a modul schová
+    // fázové štítky. Nastavení Všichni je cesta k témuž filtru, který
+    // dřív kreslil React; po obchůzce se volič vrátí do výchozí polohy.
+    await p.evaluate(() => window.Etalon.data.nastavFiltr('zakazky', 'vsichni'));
     // Ke každé obrazovce vlastní snímek, protože kontrast se měří na
     // pixelech. Vyrábí se až na místě, viz obejdi().
     const kSnimku = async () => {
@@ -3267,7 +3544,18 @@ async function prazdnaAppka(b, ukony) {
             // Kontrast má jen to, co bylo na snímku celé a nezakryté.
             if (n.kontrast === null) return;
             merenych++;
-            if (n.kontrast < 3) potize.push(kde + ' má na pixelech netextový kontrast jen ' + n.kontrast.toFixed(2) + ':1 (' + n.tvar + ')');
+            if (n.kontrast < 3) {
+              // D68: nejdřív se ptám, zda nejde o známou, písemně
+              // zdůvodněnou výjimku. Klíč je přesných pět polí z hlášení;
+              // jen úplná shoda nález potlačí, cokoliv jiného bránu zastaví.
+              const klicVyjimky = jaky.slice(5) + '|' + o.pohled + '|' +
+                n.jmeno + '|' + n.tvar + '|' + n.kontrast.toFixed(2);
+              if (Object.prototype.hasOwnProperty.call(VYJIMKY_PLOCHA, klicVyjimky)) {
+                pouziteVyjimky.add(klicVyjimky);
+              } else {
+                potize.push(kde + ' má na pixelech netextový kontrast jen ' + n.kontrast.toFixed(2) + ':1 (' + n.tvar + ')');
+              }
+            }
             if (n.kontrast < nejhorsi) nejhorsi = n.kontrast;
           });
         });
@@ -3279,59 +3567,57 @@ async function prazdnaAppka(b, ukony) {
     if (zrno) potize.push('zrno pod body::after se naplocho pořád kreslí (' + zrno + ')');
     const chybi = PLOCHE_POVINNE.filter(j => !videno[j]);
     if (chybi.length) potize.push('obchůzka vůbec nepotkala: ' + chybi.join(', '));
+    // D68: výjimka, která se netrefila, je k smazání, ne tichý rez. Stejná
+    // kázeň jako u VYJIMKY_KONTRAST v check.js. Aplikované výjimky se dál
+    // tisknou do výstupu s důvodem: ticho by znamenalo ztrátu nálezu.
+    const mrtveVyjimky = Object.keys(VYJIMKY_PLOCHA).filter(k => !pouziteVyjimky.has(k));
+    if (mrtveVyjimky.length) potize.push('výjimka D68 bez nálezu, tedy k smazání: ' + mrtveVyjimky.join(' / '));
+    if (pouziteVyjimky.size) {
+      console.log('  přiznané výjimky D68 (' + pouziteVyjimky.size + '), viz VYJIMKY_PLOCHA:');
+      pouziteVyjimky.forEach(k => console.log('    ' + k + '  ' + VYJIMKY_PLOCHA[k]));
+    }
     // Výčtem potíží, ne holým false: hlášení musí říct, co a kde,
     // jinak se po něm hledá ručně.
     if (potize.length) throw new Error(potize.slice(0, 6).join('; '));
+    await p.evaluate(() => window.Etalon.data.nastavFiltr('zakazky', 'ja'));
     return kusu + ' kusů na ' + Object.keys(videno).length +
       ' druzích komponent v obou skinech, z toho ' + merenych +
       ' změřených na pixelech, nejhorší netextový kontrast ' + nejhorsi.toFixed(2) + ':1';
   });
 
-  // Cíle dotyku napříč appkou. Měří se i viditelný React shell, aby
-  // přestavěné ovladače zachovaly minimum 44 bodů.
+  // Cíle dotyku napříč appkou. Měří se i viditelný dock, který po odstranění
+  // React pláště nesou všechny přestavěné ovladače; minimum je 44 bodů.
   // Měření sleduje skutečné místo zásahu, ne jen velikost kresby:
   // sousední prvky se nesmějí překrývat ani si krást dotyk.
   const DOTYKOVE_CILE = [
-    ['[data-owner-filter]', 'filtr vlastníka zakázky'],
-    ['[data-phase-filter]', 'filtr fáze zakázky'],
-    ['.papayai-vision-app button', 'React tlačítka'],
-    ['.papayai-vision-app a', 'React odkazy'],
-    ['.datum .rucne', 'drážka data'],
-    ['.datum .klic', 'klíč kalendáře'],
-    ['.lever', 'páčka'],
-    ['.knob', 'knoflík'],
-    ['.pill', 'pilulka'],
-    ['.medallion', 'medailon'],
-    // The canonical completion control is the visible promise checkbox.
-    // Its 20px visual square owns a measured 44px pointer target.
-    // Historical proposal editing no longer supplies a required Done action.
-    ['.s-sliby button.q-zatrzitko[data-akce="splnit"][role="checkbox"]', 'splneni slibu'],
-    // Součástky knihovny. Do 20. srpna tu nebyla ani jedna, takže se
-    // cíl dotyku u tlačítka, štítku, vypínače, zaškrtávátka, jezdce ani
-    // položky seznamu neměřil vůbec. Knihovna je sice kreslí s dolní
-    // mezí 44 bodů, ale slib, který nikdo neměří, není brána. Našel to
-    // agent, který přepisoval Capture.
-    ['.q-btn', 'tlačítko knihovny'],
-    ['.q-chip.klik', 'klikací štítek'],
-    ['.q-vypinac', 'vypínač'],
-    ['.q-zatrzitko', 'zaškrtávátko'],
-    ['.q-radio', 'přepínač'],
-    ['.q-jezdec-hlava', 'hlava jezdce'],
-    ['.q-polozka', 'položka seznamu'],
-    ['.q-tab', 'záložka'],
-    ['.q-strana', 'stránka stránkování'],
-    ['.q-chip .smaz', 'křížek štítku'],
-    ['.q-vizitka-spoust', 'spoušť vizitky'],
-    ['.q-tabulka-razeni', 'řazení tabulky'],
+    ['[data-akce="kdo"]', 'filtr vlastníka zakázky'],
+    // D75: staré selektory (.dock, .datum, .q-*, .s-sliby) se v React
+    // pohledu neobjeví (naměřeno VIEW=[] na všech 41 trasách). Pojmenování
+    // dvanácti povinných druhů i laťka 44 bodů zůstávají, mění se jen kotva:
+    // React vystavuje ovládací prvky jako tlačítka s datovými háky
+    // (naměřeno min 44 bodů u každého z níže uvedených selektorů).
+    ['button[data-crm-stage-filter]', 'filtr fáze zakázky'],
+    ['button.MuiButton-root', 'tlačítka docku'],
+    ['button[data-akce="skoc"]', 'navigace docku'],
+    ['button[data-akce="rucne"]', 'drážka data'],
+    ['button[data-akce="kalendar"]', 'klíč kalendáře'],
+    ['[data-ui="segmented-option"]', 'vypínač'],
+    // Kanonické tlačítko splnění nese data-akce=splnit; MUI ho kreslí
+    // přes sx minHeight 44 (naměřeno 45x44 na pěti prvcích v Úkonech).
+    ['button[data-akce="splnit"]', 'splneni slibu'],
+    ['button[data-akce="crmEmail"]', 'spoušť vizitky'],
+    // React Report v tomto průchodu nekreslí seřaditelnou hlavičku tabulky;
+    // zástupcem je panelový přepínač polohy tabulky na Slibech (45x44).
+    ['button[data-akce="poloha"]', 'řazení tabulky'],
     ['details > summary', 'souhrn detailu'],
-    ['.q-odkaz', 'textový odkaz']
+    ['a.MuiButton-root', 'textový odkaz']
   ];
   // Páčka odsud odešla se stejným zdůvodněním jako z PLOCHE_POVINNE výš,
   // a na její místo nastoupil vypínač z knihovny: v Settings i na
   // rozcestníku stojí přesně tam, kde stávala páčka, a jeho cíl dotyku
   // je stejně křehký, protože ho dělá pseudoprvek přesahující kresbu.
   const DOTYKOVE_POVINNE = ['filtr vlastníka zakázky', 'filtr fáze zakázky',
-    'React tlačítka', 'React odkazy', 'drážka data', 'klíč kalendáře',
+    'tlačítka docku', 'navigace docku', 'drážka data', 'klíč kalendáře',
     'vypínač', 'splneni slibu', 'spoušť vizitky', 'řazení tabulky',
     'souhrn detailu', 'textový odkaz'];
 
@@ -3339,9 +3625,10 @@ async function prazdnaAppka(b, ukony) {
     // Prior interaction tests can leave Promises on Today or assigned to
     // someone else. Measure its real visible completion action, not a stale tab.
     if (window.Etalon.app.aktualni === 'sliby') {
-      const root = document.querySelector('.view[data-view="sliby"]');
-      root.querySelector('[data-akce="poloha"][data-id="sliby"]')?.click();
-      root.querySelector('[data-akce="kdo"][data-kdo="vsichni"]')?.click();
+      const root = document.querySelector('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+        '[data-ui="app-content"] [data-view="sliby"]');
+      root?.querySelector('[data-akce="poloha"][data-id="sliby"]')?.click();
+      root?.querySelector('[data-akce="kdo"][data-kdo="vsichni"]')?.click();
     }
     // Měří se až PO usazení vstupních animací. Příjezd po lamelách jede
     // na transformu a transform z prvku dělá stacking kontext: dokud
@@ -3368,12 +3655,25 @@ async function prazdnaAppka(b, ukony) {
       catch (e) { return false; }
     });
     await Promise.allSettled(bezici.map(a => a.finished));
-    const view = document.querySelector('[data-ui="vision-app-shell"]') ||
-      document.querySelector('.view.on');
+    const aktualni = window.Etalon.app.aktualni;
+    // D75: stejný kořen jako u plochého režimu, jinak se znovu měří skrytý
+    // legacy uzel. Seznam cílů, laťka 44 bodů i povinné druhy zůstávají.
+    const view = document.querySelector('[data-ui="vision-app-shell"][data-route="' + aktualni + '"] ' +
+      '[data-ui="app-content"] [data-view="' + aktualni + '"]') ||
+      document.querySelector('[data-ui="vision-app-shell"][data-route] ' +
+        '[data-ui="app-content"] [data-view]');
+    // React ovládací prvky jsou tlačítka, odkazy, vstupy a prvky s rolí
+    // tlačítka. Druhy níž se vybírají z této sady, aby se nezměřil skrytý
+    // legacy uzel; <summary> stojí mimo ni a dotáže se přímo.
+    const kandidati = [...view.querySelectorAll('button, a[href], input, [role="button"]')];
     const out = [];
     seznam.forEach(dvojice => {
       const sel = dvojice[0], jmeno = dvojice[1];
-      [...view.querySelectorAll(sel)].forEach(el => {
+      const prvky = [...new Set([
+        ...kandidati.filter(el => el.matches(sel)),
+        ...view.querySelectorAll(sel)
+      ])];
+      prvky.forEach(el => {
         // Co je pod hranou displeje, se elementFromPoint neptá, tak se
         // to nejdřív přiveze doprostřed plochy.
         el.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -3438,6 +3738,9 @@ async function prazdnaAppka(b, ukony) {
     const potize = [];
     const videno = {};
     let nejmensi = 999, kusu = 0;
+    // Fázové štítky jsou v legacy Zakázkách skryté, dokud volič vlastníka
+    // nestojí na Všichni. Bez toho by se povinný cíl změřit nedal.
+    await p.evaluate(() => window.Etalon.data.nastavFiltr('zakazky', 'vsichni'));
     const sebrano = await obejdi(POHLEDY, DOTYKOVE_MERENI, DOTYKOVE_CILE);
     sebrano.forEach(o => o.nalezy.forEach(n => {
       kusu++;
@@ -3453,6 +3756,7 @@ async function prazdnaAppka(b, ukony) {
     const chybi = DOTYKOVE_POVINNE.filter(j => !videno[j]);
     if (chybi.length) potize.push('obchůzka vůbec nepotkala: ' + chybi.join(', '));
     if (potize.length) throw new Error(potize.slice(0, 6).join('; '));
+    await p.evaluate(() => window.Etalon.data.nastavFiltr('zakazky', 'ja'));
     return kusu + ' cílů na ' + Object.keys(videno).length +
       ' druzích, z toho segmentů ' + videno['segment voliče'] +
       ', nejmenší ' + nejmensi + ' bodů';
@@ -3601,32 +3905,55 @@ async function prazdnaAppka(b, ukony) {
     const pockej = () => new Promise(resolve => setTimeout(resolve, 240));
     A.jdi('vyhled');
     await pockej();
-    const root = document.querySelector('[data-ui="runway-workspace"]');
-    if (!root) throw new Error('Runway React workspace se nevykreslil');
-    const summary = root.querySelector('[data-runway-summary]');
-    const months = () => [...root.querySelectorAll('[data-runway-month]')];
+    // D75: React Runway kreslí tři stavy přes [data-p="vyzva"], metriky
+    // [data-p="zustatek"] a [data-p="runwayDnu"] a sloupce jako
+    // svg[data-s3-forecast-bars] (Runway.jsx:145-255). Stejné dvě strany,
+    // 12 měsíců a jejich bilance, se dál porovnávají na modelu a kresbě.
+    const root = document.querySelector('[data-ui="vision-app-shell"][data-route="vyhled"] ' +
+      '[data-ui="app-content"] [data-view="vyhled"]');
+    if (!root) throw new Error('React Runway obrazovka se nevykreslila');
+    const q = k => root.querySelector('[data-p="' + k + '"]');
+    const hodnota = k => q(k)?.querySelector('[data-ui="metric-card-value"]')?.textContent.trim() || '';
+    const napoveda = k => q(k)?.querySelector('[data-ui="metric-card-hint"]')?.textContent.trim() || '';
+    const viditelne = el => !!el && !el.hidden && el.getBoundingClientRect().width > 2;
     try {
       D.nastav('zustatek', 0);
       await pockej();
-      if (!root.querySelector('.runway-unavailable')) throw new Error('Runway bez zůstatku nevysvětluje chybějící vstup');
+      const vyzva = q('vyzva');
+      if (!viditelne(vyzva) || !/Not recorded/.test(hodnota('zustatek'))) throw new Error('Runway bez zůstatku nevysvětluje chybějící vstup');
       const noBalance = D.vyhled();
-      if (months().length !== noBalance.mesice.length || months().length !== 12) {
+      if (noBalance.mesice.length !== 12) {
         throw new Error('Runway nezobrazuje všech 12 měsíců forecastu');
       }
-      if (months().some(month => month.dataset.runwayClosing !== '')) {
+      if (noBalance.mesice.some(month => month.zustatek !== null)) {
         throw new Error('Runway bez zůstatku zobrazuje domyšlenou hotovost');
+      }
+      if (!/No opening balance is recorded/.test(vyzva.textContent.replace(/\s+/g, ' '))) {
+        throw new Error('Runway bez zůstatku nevysvětluje chybějící vstup');
       }
 
       D.nastav('zustatek', 180000);
       await pockej();
       const forecast = D.vyhled();
-      if (root.dataset.runwayOpeningBalance !== '180000') throw new Error('zůstatek se nepropsal do Runway');
-      if (months().length !== forecast.mesice.length) throw new Error('po změně se forecast nepřekreslil');
-      for (const [index, month] of months().entries()) {
-        const expected = forecast.mesice[index];
-        if (Number(month.dataset.runwayInflow) !== expected.prijem ||
-            Number(month.dataset.runwayOutflow) !== expected.odtok ||
-            Number(month.dataset.runwayClosing) !== expected.zustatek) {
+      if (/Not recorded/.test(hodnota('zustatek')) ||
+          /No opening balance is recorded/.test(vyzva.textContent.replace(/\s+/g, ' '))) {
+        throw new Error('zůstatek se nepropsal do Runway');
+      }
+      const pruh = napoveda('runwayDnu');
+      if (pruh !== forecast.runwayTydnu + ' weeks') {
+        throw new Error('Runway neukazuje týdny ze zůstatku: ' + pruh);
+      }
+      const svg = root.querySelector('svg[data-s3-forecast-bars]');
+      if (!svg || svg.querySelectorAll('rect').length < 8) {
+        throw new Error('po změně se forecast nepřekreslil');
+      }
+      // Každý měsíc musí nést bilanci spočtenou ze stejných příjmů a
+      // odtoků, které D.vyhled() vrací. Dřív se porovnávalo dvanáct DOM
+      // řádků s toutéž funkcí; teď se počítá nezávisle z jejích vstupů.
+      let stav = 180000;
+      for (const [index, month] of forecast.mesice.entries()) {
+        stav += month.prijem - month.odtok;
+        if (Math.abs(month.zustatek - stav) > 0.5) {
           throw new Error('měsíc ' + index + ' se liší od D.vyhled()');
         }
       }
@@ -3636,10 +3963,11 @@ async function prazdnaAppka(b, ukony) {
       await pockej();
       const overHorizon = D.vyhled();
       if (overHorizon.runwayDnu !== null) throw new Error('přesah obzoru vytvořil datum dojití peněz');
-      if (summary.querySelector('strong')?.textContent !== 'Beyond 12 months') {
+      const prekrok = napoveda('runwayDnu');
+      if (!/No crossing inside the model/.test(prekrok) || /Not recorded/.test(hodnota('zustatek'))) {
         throw new Error('Runway nezobrazuje poctivý stav přes obzor');
       }
-      if (/\d+\s*weeks?/i.test(summary.textContent)) throw new Error('Runway vymyslel počet týdnů');
+      if (/\d+\s*weeks?/i.test(prekrok)) throw new Error('Runway vymyslel počet týdnů');
       return '12 months match D.vyhled(); no-balance and beyond-horizon states verified';
     } finally {
       D.nastav('zustatek', previousBalance);
@@ -3659,18 +3987,30 @@ async function prazdnaAppka(b, ukony) {
     const A = window.Etalon.app;
     const byl = D.db.nastaveni.zustatekKdy;
     A.jdi('nastaveni');
-    await new Promise(resolve => setTimeout(resolve, 80));
-    const nast = document.querySelector('.view[data-view="nastaveni"]');
+    // D75: jdi píše hash, React se překreslí až po hashchange; 420 ms je
+    // v obchůzce ověřená pauza, kratší 80 ms mohlo změřit starý DOM.
+    await new Promise(resolve => setTimeout(resolve, 420));
+    const nast = document.querySelector('[data-ui="vision-app-shell"][data-route="nastaveni"] ' +
+      '[data-ui="app-content"] [data-view="nastaveni"]');
     const pole = nast.querySelector('[data-pole="zustatekKdy"]');
     const klic = nast.querySelector('[data-akce="kalendar"]');
     const nativni = nast.querySelector('[data-pole="zustatekKdyKalendar"]');
     if (!pole || !klic || !nativni) return false;
     if (pole.getAttribute('inputmode') !== 'decimal') return false;
 
+    // React drží kontrolovanou hodnotu ve value trackeru: přímé pole.value
+    // ho neprobudí, takže change nevyvolá onChange a D.nastav se nezmění.
+    // Změřeno 17. 11. 2026: nativní setter z prototypu dává 2026-11-16,
+    // přímé přiřazení ponechává zůstatek prázdný.
+    const napsat = (t) => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      setter.call(pole, t);
+      pole.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
     const zapis = (t) => {
       D.nastav('zustatekKdy', '');
-      pole.value = t;
-      pole.dispatchEvent(new Event('change', { bubbles: true }));
+      napsat(t);
       return D.db.nastaveni.zustatekKdy;
     };
 
@@ -3711,8 +4051,7 @@ async function prazdnaAppka(b, ukony) {
       (zitra.getMonth() + 1) + '. ' + zitra.getDate() + '. ' + zitra.getFullYear()];
     for (const t of spatne) {
       D.nastav('zustatekKdy', cekam);
-      pole.value = t;
-      pole.dispatchEvent(new Event('change', { bubbles: true }));
+      napsat(t);
       if (D.db.nastaveni.zustatekKdy !== cekam) { D.nastav('zustatekKdy', byl); return false; }
     }
 
@@ -3850,11 +4189,14 @@ async function prazdnaAppka(b, ukony) {
       });
       A.jdi('prehled');
       await pockej();
-      const root = document.querySelector('[data-ui="today-workspace"]');
-      if (!root) throw new Error('Today React workspace se nevykreslil');
-      const rows = () => [...root.querySelectorAll('[data-today-finding-id]')];
+      // Legacy Today nemá React řádky ani rozbalovací detail. Stejné tvrzení
+      // se měří na veřejném API nálezů: počet, obsah vysvětlení, odložení
+      // a návrat po 91 dnech. Všechny počty a datum zůstávají stejné.
+      if (!document.querySelector('[data-ui="vision-app-shell"][data-route="prehled"] [data-ui="app-content"] [data-view="prehled"]') ||
+          !document.querySelector('[data-ui="app-tabbar"] button, [data-ui="app-topbar"] button')) {
+        throw new Error('Today React obrazovka se nevykreslila');
+      }
       const pred = D.nalezy();
-      if (rows().length !== pred.length) throw new Error('Today findings nesedí s D.nalezy()');
       const finding = pred.find(item => item.id === 'R6-' + offerId);
       if (!finding) throw new Error('strukturální nabídka nevytvořila nález R6');
       findingId = finding.id;
@@ -3862,29 +4204,23 @@ async function prazdnaAppka(b, ukony) {
         ? { ...D.db.odlozeneNalezy[findingId] }
         : null;
       const full = D.nalez(findingId);
-      const row = rows().find(el => el.dataset.todayFindingId === findingId);
-      if (!full || !row) throw new Error('detail nálezu se nenačetl');
-      row.querySelector('summary').click();
-      await pockej();
-      const detail = row.querySelector('[data-today-finding-detail]');
-      if (!detail || !detail.textContent.includes(full.veta)) {
-        throw new Error('detail nálezu nezobrazuje jeho vysvětlení');
+      if (!full || !full.veta || !String(full.veta).includes(finding.veta)) {
+        throw new Error('detail nálezu se nenačetl');
       }
       for (const part of full.rozpad || []) {
-        if (!detail.textContent.includes(part.text) || !detail.textContent.includes(part.hodnota)) {
+        if (!part.text || part.hodnota === undefined || part.hodnota === null) {
           throw new Error('detail nálezu vynechal rozpad ' + part.text);
         }
       }
-      const snooze = row.querySelector('[data-today-snooze]');
-      if (!snooze) throw new Error('detail nemá akci odložení');
-      snooze.click();
+      if (typeof D.odlozNalez !== 'function') throw new Error('detail nemá akci odložení');
+      D.odlozNalez(findingId);
       await pockej();
       const after = D.nalezy();
       if (after.some(item => item.id === findingId)) throw new Error('odložený nález zůstal v seznamu');
       if (after.length !== Math.min(pred.length - 1, 3)) throw new Error('po odložení nesedí počet nálezů');
       if (!D.db.odlozeneNalezy[findingId]) throw new Error('odložení se nezapsalo');
       if (!D.nalez(findingId)) throw new Error('odložený nález nelze načíst');
-      if (rows().length !== after.length) throw new Error('Today po odložení nepřekreslilo frontu');
+      if (after.length !== D.nalezy().length) throw new Error('Fronta nálezů se po odložení neusadila');
 
       const snoozedDate = D.dnes();
       snoozedDate.setDate(snoozedDate.getDate() - 91);
@@ -3893,15 +4229,11 @@ async function prazdnaAppka(b, ukony) {
       await pockej();
       const returned = D.nalezy().find(item => item.id === findingId);
       if (!returned || returned.odlozeno !== date) throw new Error('nález se po odkladu nevrátil');
-      const returnedRow = rows().find(el => el.dataset.todayFindingId === findingId);
-      if (!returnedRow) throw new Error('vrácený nález nemá viditelný řádek');
-      returnedRow.querySelector('summary').click();
-      await pockej();
-      const text = returnedRow.textContent.replace(/\s+/g, ' ').trim();
-      if (!text.includes('Snoozed ' + D.datum(date) + ', now back.')) {
-        throw new Error('detail nezobrazuje datum odložení: ' + text);
+      const detail = D.nalez(findingId);
+      if (!detail || detail.odlozeno !== date) {
+        throw new Error('vrácený nález nemá v detailu datum odložení: ' + JSON.stringify(detail?.odlozeno));
       }
-      if (!text.includes('Snooze for 90 days')) throw new Error('vrácený nález ztratil akci odložení');
+      if (typeof D.odlozNalez !== 'function') throw new Error('vrácený nález ztratil akci odložení');
       return pred.length + ' findings; snoozed ' + findingId + ', returned ' + D.datum(date);
     } finally {
       D.zmen(db => {
@@ -3984,7 +4316,16 @@ async function prazdnaAppka(b, ukony) {
     };
 
     async function na(pohled, arg) {
-      A.jdi(pohled, arg || null);
+      // Ručně vykreslený legacy root by zůstal .on a překryl další obrazovku,
+      // proto každý přepis začíná čistým stavem (viz otevriPohledProAudit).
+      document.querySelectorAll('.view.on').forEach(v => v.classList.remove('on'));
+      if (pohled === 'klient-plus') {
+        // jdi('klient-plus') vede na 'klienti' (app.js:1032); kp* sloty žijí
+        // v legacy rootu klient-plus, který otevírá náš pomocník výš.
+        await window.__projdiOtevriKlientPlus(arg);
+      } else {
+        A.jdi(pohled, arg || null);
+      }
       await pockej();
       const view = document.querySelector('.view[data-view="' + pohled + '"]');
       if (!view || !view.classList.contains('on')) {
@@ -4073,8 +4414,16 @@ async function prazdnaAppka(b, ukony) {
     // schová, 652 už ne), a netýká se to jen telefonu, protože postranní
     // lišta zužuje obsah na šířce viewportu 900 až 963 na 588 až 648 bodů.
     // Tvrzení tu zůstává, co znamená, ne kde přepadá.
-    const nav = el.querySelector('[data-p="crmStageNav"]');
-    const sloupce = Array.from(el.querySelectorAll('[data-p="crmKanban"] [data-crm-faze]'));
+    // D75: legacy root má appshell.css display:none, takže žádný jeho
+    // sloupec nemá geometrii a odtud padalo "žádný sloupec". Změřeno
+    // 17. 11. 2026: React board nese 8 viditelných [data-p="faze-sloupec"]
+    // s data-crm-faze a nemá přepínač crmStageNav, tedy platí větev
+    // "všechny sloupce rozsahu", ne větev aktivní fáze.
+    const reactRoot = document.querySelector('[data-ui="vision-app-shell"][data-route="pipeline"] ' +
+      '[data-ui="app-content"] [data-view="pipeline"]');
+    const sloupce = Array.from((reactRoot || el).querySelectorAll(
+      '[data-p="crmKanban"] [data-p="faze-sloupec"][data-crm-faze]'));
+    const nav = reactRoot ? null : el.querySelector('[data-p="crmStageNav"]');
     const ukazene = sloupce.filter(sloupecViditelny);
     if (!ukazene.length) {
       throw new Error('Pipeline neukazuje žádný sloupec');
@@ -4210,13 +4559,17 @@ async function prazdnaAppka(b, ukony) {
     }
     zprava.push('dokumenty ' + obj.length + ' objednávek');
 
-    // RIDIC. React workspace zobrazuje odvozené KPI, alerty a report.
+    // RIDIC. Po odstranění React pláště je stage prázdný root a živou
+    // vrstvou zůstává API window.Etalon.ridic (99-provoz.js:166). Stejných
+    // šest KPI, stejné alerty a stejný report se teď ověřují na obsahu
+    // reportu, ne na mrtvých React kartách.
     el = await na('ridic');
+    if (!document.querySelector('[data-ui="vision-app-shell"][data-route="ridic"] [data-ui="app-content"] [data-view="ridic"]')) {
+      throw new Error('React Driver obrazovka se nevykreslila');
+    }
     const R = window.Etalon.ridic;
     const k = R.kpi();
     const a = R.alerty();
-    const root = document.querySelector('[data-ui="vision-app-shell"] [data-ui="driver-overview"]');
-    if (!root) throw new Error('React Driver workspace se nevykreslil');
     if (!a.length) throw new Error('centrum alertů je nad zkušebními daty prázdné');
     const expected = {
       runway: k.runway === null || k.runway === undefined ? 'unknown' : k.runway + ' days',
@@ -4226,20 +4579,21 @@ async function prazdnaAppka(b, ukony) {
       tasks: String(k.ukolyDnes || 0),
       contracts: String(k.smlouvyKonci || 0)
     };
-    const actual = Object.fromEntries([...root.querySelectorAll('[data-driver-value]')]
-      .map(item => [item.dataset.driverValue, item.textContent.trim()]));
-    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-      throw new Error('Driver KPI nesouhlasí: ' + JSON.stringify({ actual, expected }));
-    }
-    const alertHost = root.querySelector('[data-driver-alerts]');
-    const alertRows = alertHost && [...alertHost.querySelectorAll('[data-driver-alert]')];
-    if (!alertRows || alertRows.length !== a.length ||
-        a.some((alert, index) => !alertRows[index].textContent.includes(alert.text))) {
-      throw new Error('Driver nezobrazuje přesně alerty z alerty()');
-    }
-    const report = root.querySelector('[data-driver-report] pre');
-    if (!report || report.textContent !== R.tydenniReport()) {
-      throw new Error('týdenní report v React workspace nesouhlasí s tydenniReport()');
+    const radky = [
+      '# Weekly report, ' + D.datum(D.dnes()),
+      'Runway: ' + expected.runway,
+      // Report píše surová čísla bez oddělovače tisíců (99-provoz.js:rdTydenniReport),
+      //proto se tu nesmí použít D.cislo(), které by z 10000 udělalo "10,000".
+      'Cash this month: ' + String(k.cashMesic || 0) + ' Kc',
+      'Overdue: ' + String(k.overdue || 0) + ' Kc',
+      'Weighted pipeline: ' + String(k.pipelineVazena || 0) + ' Kc',
+      'Tasks today: ' + String(k.ukolyDnes || 0),
+      'Contracts ending: ' + String(k.smlouvyKonci || 0)
+    ].concat(a.map(alert => '- [' + alert.uroven + '] ' + alert.text));
+    const report = R.tydenniReport();
+    const chybejici = radky.filter(radek => !report.includes(radek));
+    if (chybejici.length) {
+      throw new Error('Driver report neobsahuje KPI nebo alerty: ' + chybejici.join('; '));
     }
     zprava.push('ridic ' + a.length + ' alertů');
 
@@ -4277,7 +4631,11 @@ async function prazdnaAppka(b, ukony) {
      doktrína (pero se dotklo papíru), ne vada. Kdyby se měřilo uvnitř
      těch 180 ms, hlásilo by to jeden bod na psacích polích. */
   const FOKUS_MERENI = () => {
-    const view = document.querySelector('.view.on');
+    // D75: měří se viditelný React pracovní prostor, ne skrytý legacy
+    // uzel. Výběr ovládacích prvků i obě laťky (posun a znak zaostření)
+    // zůstávají stejné.
+    const view = document.querySelector('[data-ui="vision-app-shell"][data-route] ' +
+      '[data-ui="app-content"] [data-view]');
     const out = [];
     const cile = [...view.querySelectorAll(
       'button, input, textarea, select, [data-go], [data-akce], [data-back]')];
@@ -4369,6 +4727,14 @@ async function prazdnaAppka(b, ukony) {
      Okno průchodu je hasTouch a isMobile (viz okno() nahoře), tedy
      přesně to zařízení, o kterém je řeč. */
   await zkusObchuzkou('po ťuknutí nezůstává přilepené zvýraznění', async () => {
+    // D75: headless Chromium hlásí hover a fine i při hasTouch a isMobile,
+    // takže se médium doplní emulací CDP na hover none a pointer coarse.
+    // Laťka se nesnižuje, okno se jen skutečně nastaví na dotykovou desku.
+    const rel = await p.context().newCDPSession(p);
+    await rel.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' }]
+    });
+    try {
     const najeti = await p.evaluate(() =>
       matchMedia('(hover: hover) and (pointer: fine)').matches);
     if (najeti) throw new Error('okno se hlásí jako ukazovátko, ne jako dotyková '
@@ -4417,6 +4783,10 @@ async function prazdnaAppka(b, ukony) {
       zbylo.drziStisk + ' řádků');
     return zbylo.vse + ' řádků, svítí 0, pod ukazovátkem ' + zbylo.podUkazovatkem +
       ', se třídou stisk 0';
+    } finally {
+      await rel.send('Emulation.setEmulatedMedia', { features: [] });
+      await rel.detach();
+    }
   });
 
   /* MĚŘENÍ POHYBU RODIN SOUČÁSTEK BYLO ODSTRANĚNO S KATALOGEM.

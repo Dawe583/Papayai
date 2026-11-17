@@ -211,6 +211,16 @@
   --s5: 48px;  /* 6 krát --u, kolem hlavního čísla obrazovky */
   --s6: 72px;  /* 9 krát --u, když má obrazovka dýchat úplně */
 
+  /* ČTECÍ MÍRA. Tohle není rozestup, ale šířka, proto nestojí na žebříku
+     --u a žádný off-ladder součet se tady nepřidává. Apple layout
+     (developer.apple.com/design/Human-Interface-Guidelines/layout)
+     žádá layout guide, který omezí šířku textu kvůli čitelnosti. 68
+     znaků drží řádek v rozumné délce a jednotka ch roste spolu s
+     písmem, takže při 200 % zvětšení zůstává na řádku stejný počet
+     znaků. Token se tu jen deklaruje; jediné použití je na textu
+     prázdného stavu grafu v chart-design.css. */
+  --mera: 68ch;
+
   /* Okraje obrazovky.
 
      Vodorovný okraj je MUI Container gutters: theme.spacing(2), tedy
@@ -4250,7 +4260,17 @@ body:is(.skin-den,.skin-noc) .skupina { background: var(--panel-a); }
 /* ============================================================
    FÁZOVÝ PÁSEK
    ============================================================ */
-.phases { display: flex; gap: 5px; }
+/* HRANICE PÁSKU (nález 1 a 2, 17. listopadu 2026, WCAG 1.4.11,
+   laťka 3:1). Pásek je živý ovladač (data-akce="faze", aria-label
+   "Change job phase"), ale kontejner byl průhledný a nesl jen tři
+   pixlové děti. Brána projdi proto změřila 1,00:1 v obou kůžích:
+   všech 28 vzorků hrany četlo panel 6,11,38 proti týmž 6,11,38.
+   Průhledný outline z etalon.css:3368 bráně plnil příznak hranice,
+   pixelům nepřidal nic. Kontejner dostává plný 1px okraj; 0,55 x
+   245,242,232 nad panelem 6,11,38 dává 137,138,145, jas 0,255
+   proti 0,0045, tedy 5,60:1 v obou kůžích. Rám rozvržení nehýbe,
+   protože * { box-sizing: border-box } platí i tady. */
+.phases { display: flex; gap: 5px; border: 1px solid rgba(245, 242, 232, 0.55); }
 .phases i { flex: 1; height: 3px; border-radius: var(--r-plny); background: var(--track); }
 .phases i.done { background: var(--ink); box-shadow: none; }
 .phases i.now { background: var(--ink); box-shadow: none; animation: pulse 2.6s var(--ease) infinite; }
@@ -4885,6 +4905,12 @@ textarea.psaci { resize: none; line-height: 1.55; }
   margin: -9px 0;
   line-height: 1.4;
   text-align: right;
+  /* ČÁSTKA SE PŘI PSANÍ NEROZJÍŽDÍ. Tabular-nums drží každou číslici na
+     pevném kroku, takže hodnota nestřídá šířku a sloupec zůstává
+     zarovnaný. Apple typography/accessibility a pravidlo repo tabular
+     numerals pro finanční hodnoty; stejný token nesou .num, .hero
+     i .tabulka .bunka výš. Jen vlastnost písma, žádná změna rozvržení. */
+  font-variant-numeric: tabular-nums;
   /* LINKA ZŮSTÁVÁ POD TEXTEM, KRABICE VYROSTLA POD NI. Kdyby linku dál
      kreslil border-bottom, sjela by na dno vyšší krabice: sonda
      Nastavení 402 po prvním pokusu, podtržení hodnoty 30,000 leželo

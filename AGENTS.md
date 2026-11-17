@@ -88,7 +88,7 @@ four places: `MODULY` (`preview/data.js:2165`, order there is menu order), the f
 python3 preview/build.py                  # assemble app + gallery + sw.js into the repo root
 PAPAYAI_OUT=/tmp/my-build python3 preview/build.py   # isolated: no sw.js, no root diff
 
-node prime/brany.js --list                # inventory of all 92 gates, nothing runs
+node prime/brany.js --list                # inventory of all 95 gates, nothing runs
 node prime/brany.js --preflight           # do the selected gate files exist, nothing runs
 node prime/brany.js check                 # one gate
 node prime/brany.js build fikce projdi    # a subset, cheapest first
@@ -101,8 +101,9 @@ echo $?                                   # read the exit code here, never throu
 `npm test` (`package.json:9-11`) needs a prior build, `npm install` and `npx playwright install chromium`; it is one gate, not a suite, and it does not run the build.
 
 **Batching.** One manifest run exceeds 250 s per command, so run keys in small groups and record after each batch
-(`tasks/cil-apple.md:127-128`). Measured singles: `stul` 343.9 s, `kompozice` 261 s, full `pretek` 557 s. Never run two
-gates at once; they are not deterministic (`tasks/cil-apple.md:125-126`).
+(`docs/23-apple-hig-production-plan.md`). Measured singles: `stul` 343.9 s, `kompozice` 261 s, full `pretek` 557 s.
+Never run two gates at once; they are not deterministic. The old source `tasks/cil-apple.md` was removed from HEAD by
+`7d60348`.
 
 **Isolated output.** When another agent is measuring, redirect both the build and the gate output: `PAPAYAI_OUT` for the
 artifact (`preview/build.py:2179`) and `ETALON_OUT` (default `/tmp/etalon-dev`, `preview/check.js:122`), `SKEU_OUT`
@@ -170,22 +171,24 @@ the gate then measures somebody else's run (`tasks/todo.md:4915-4923`).
 | `manifest.webmanifest` | hand-written, committed, not generated; five icons |
 | `prime/brany.js` (423 lines) | the gate manifest, `BRANY` at `prime/brany.js:67-215` |
 | `tasks/todo.md` | the ledger; 83 items with stable IDs (`tasks/todo.md:7`) |
-| `docs/rebuild/decisions.md` | current design decisions D60 and D61 |
-| `docs/16-backlog.md`, `tasks/cil-apple.md` | work order and the current finish line |
+| `docs/rebuild/decisions.md` | newest decision is D67; D65 was retired as the visual source |
+| `docs/16-backlog.md`, `docs/23-apple-hig-production-plan.md` | work order and the current finish line |
 
 **Precedence, weakest to strongest**: dated historical section < dated historical document < top section of
 `docs/16-backlog.md` (`docs/16-backlog.md:5`) < `README.md` < newest decision in `docs/rebuild/decisions.md` < measured
-code. Read the last `D` number in that file; D61 is the active visual direction and D60 is superseded history. Reopening a
-decided item means a new number. The current design specification is `docs/design/apple-liquid-glass.md`, whose rules
-link directly to Apple's current Human Interface Guidelines.
+code. Read the last `D` number in that file; D67 is the active visual decision and D60 is superseded history. Reopening a
+decided item means a new number. The Apple HIG visual reference is `docs/design/apple-liquid-glass.md`, revised after D67;
+`docs/24-component-sourcing.md` records which external component contracts were used and which licences forbid pasting
+code.
 
 ## Runtime/Tooling Preferences
 
 - **Node**: no `engines` is declared; the dependency requires `>=20` (`package-lock.json:27`) and CI uses Node 24
   (`.github/workflows/web.yml:20`). Use the Node 24 you have; install nothing globally.
 - **npm and the lockfile**: `package-lock.json` is a real v3 lockfile, so CI uses `npm ci`
-  (`.github/workflows/web.yml:25`). No yarn, pnpm or bun lockfile at the root. `playwright ^1.63.0` is the only
-  dependency (`package.json:24-26`), no `devDependencies`.
+  (`.github/workflows/web.yml:25`). No yarn, pnpm or bun lockfile at the root. The measured manifest has React 18.2,
+  MUI 5.18, apexcharts, esbuild and playwright (`package.json`), with `devDependencies` present. The older claim that
+  playwright is the only dependency is stale. D67 does not add new runtime packages for the redesign.
 - **Playwright** drives every browser gate; the runner resolves `PLAYWRIGHT_PATH` itself (`prime/brany.js:275-285`) and
   Chromium comes from `npx playwright install chromium`.
 - **No linter, no formatter, no type checker, no Python tooling** anywhere in the tree (no eslint, biome, oxlint,
@@ -207,17 +210,19 @@ link directly to Apple's current Human Interface Guidelines.
 
 ## Testing & QA
 
-There is no unit test framework and no coverage tooling; `package.json:24-26` has one dependency. Coverage is a scenario ledger, not a percentage (`tasks/todo.md:1445-1447`).
+There is no unit test framework and no coverage tooling; coverage is a scenario ledger, not a percentage
+(`tasks/todo.md:1445-1447`). The dependency list is larger than the old prose claims; see the runtime section.
 
-**92 gates**, measured with `grep -c "^  { klic:" prime/brany.js`, never from prose. By script family: 57 under
-`preview/`, 14 under `supabase/`, 7 under `seo/`, 5 under `hunter/`, 3 under `prime/`, 2 under `ios/`, one each under
-`tym/`, `lihunt/`, `pomocnik/` and the retired Deno opener. 21 of the `preview/` scripts require Playwright directly; 6
-more are the Apple component gates sharing `preview/apple-gate-journey.cjs`. Stale figures you will meet: 89 in
-`docs/20-upgrade.md:56`, 67 in `docs/16-backlog.md:185`, 70 in `tasks/todo.md:413`, 90 in `tasks/cil-apple.md:61`. The
-manifest holds 92.
+**95 gates**, measured with `grep -c "^  { klic:" prime/brany.js`, never from prose. The older family distribution
+below was not re-measured and is historical: 57 under `preview/`, 14 under `supabase/`, 7 under `seo/`, 5 under
+`hunter/`, 3 under `prime/`, 2 under `ios/`, one each under `tym/`, `lihunt/`, `pomocnik/` and the retired Deno opener.
+21 of the `preview/` scripts require Playwright directly; 6 more are the Apple component gates sharing
+`preview/apple-gate-journey.cjs`. Stale figures you will meet: 92 in older prose, 89 in `docs/20-upgrade.md:56`,
+67 in `docs/16-backlog.md:185`, 70 in `tasks/todo.md:413`. The manifest holds 95.
 
 **What counts as done**: `node prime/brany.js` returns zero **twice in a row on the same build**, with no `*_ZNOVU` and
-no hand-rewritten rohatka (`tasks/cil-apple.md:73-74`).
+no hand-rewritten rohatka. The old source `tasks/cil-apple.md` was removed from HEAD; the rule is recorded here and in
+`docs/23-apple-hig-production-plan.md`.
 
 - **Ratchet**: a rohatka is the recorded current value a gate treats as a ceiling, and limits are only ever tightened
   (`docs/rebuild/decisions.md:57-61`, D9 "Brány se přidávají, ne povoluji").
@@ -234,22 +239,23 @@ field may hold only the word that names the field, numbers are zero or the singl
 built gallery as it is, and its `VYJIMKY` entries must justify themselves (`preview/check.js:131-145`). The builder is
 itself regression-tested by `preview/fixture-regression-test.cjs:10-12`, so there is one builder, not two.
 
-**Currently red, measured 3 October 2026** (`tasks/todo.md:4933-4938`, `:5017-5037`):
+**Ledger correction, 9 October 2026** (`tasks/todo.md:4955-4971`): on build `8e5ca29`, `prazdno` and `vzhled` were
+green. The older 3 October table below is historical.
 
-| Gate | Finding |
-| --- | --- |
-| `prazdno` | two real night-skin contrast findings, "Connect GitHub" 4,23:1 and "Open Settings" 4,45:1, both under the 4,5:1 bar asserted at `preview/prazdno.cjs:260` |
-| `vzhled` | dock labels below the bar in the phone's light skin, and **non-deterministic**: five runs on one unchanged build gave five different sets, so quote the labels, never four specific numbers (`tasks/todo.md:4940-4951`) |
-| `li-worker-contract`, `li-backend-discovery`, `li-backend-secrets` | fail on `Cannot find module '@electric-sql/pglite'`, not on an app defect |
+| Gate | Historical finding | Current note |
+| --- | --- | --- |
+| `prazdno` | night-skin findings "Connect GitHub" 4,23:1 and "Open Settings" 4,45:1, bar at `preview/prazdno.cjs:268` | corrected in the ledger |
+| `vzhled` | dock labels under the bar and non-deterministic across five runs; quote labels, never four numbers | red on the D67 branch on a measured light-skin contrast defect; the 4,5:1 bar was not lowered, see `docs/25-gate-coupling-audit.md` |
+| `dat-cas`, `li-worker-contract`, `li-backend-discovery`, `li-backend-secrets` | fail without `@electric-sql/pglite` | four gates, not three; green when the module is installed under `${TMPDIR}/papayai-li-db-test` |
 
-The three SQL gates need `@electric-sql/pglite`, deliberately not a repo dependency; the runner looks for it in the local
-`node_modules` or in `${TMPDIR}/papayai-li-db-test` (`prime/brany.js:258-273`) and refuses to skip silently, because an
-unrun gate asserts nothing. `--preflight` prints `NENALEZENO, tyto tri brany spadnou` when it is absent
-(`prime/brany.js:349-351`). Adding it to `package.json` is an owner decision, still open (`tasks/todo.md:5034-5037`).
+Four SQL gates need `@electric-sql/pglite`, deliberately not a repo dependency; the runner looks for it in the local
+`node_modules` or in `${TMPDIR}/papayai-li-db-test` (`prime/brany.js:128-136`, `:268-288`) and refuses to skip silently.
+`--preflight` still prints "tyto tri" although four gates declare the dependency (`prime/brany.js:355`). Adding it to
+`package.json` is an owner decision, still open (`tasks/todo.md:5067-5070`).
 
 **GitHub Actions.** Four workflows are tracked: `lihunt.yml`, `seo.yml`, `tym.yml`, `obal.yml`.
-`.github/workflows/web.yml` exists but is deliberately uncommitted, because it runs `npm test`, whose gate is red
-(`tasks/todo.md:4925-4931`). No workflow runs `prime/brany.js`, and deployment to Vercel is a manual push from a machine
+`.github/workflows/web.yml` is committed since `06305db` and `npm test` is green in the ledger
+(`tasks/todo.md:4938-4946`). No workflow runs `prime/brany.js`, and deployment to Vercel is a manual push from a machine
 holding `VERCEL_TOKEN`; the Vercel build itself does nothing (`vercel.json:4-6`).
 
 **Traps.** `preview/sklad.js:11-13` still claims IndexedDB is a full local copy; that header is stale,

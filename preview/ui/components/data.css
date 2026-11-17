@@ -1,0 +1,572 @@
+/* Datove komponenty Papayai: tabulka, seznam, metrika, prazdno, kostra a ram grafu.
+   Vzor: MUI Dashboard (docs/32-react-mui-rebuild.md:63-72, docs/31-template-adoption.md),
+   anatomie tabulky a grafu (19-table-chart-anatomy.md:46-47, :90-96),
+   HIG 2.8 az 2.11 (02-apple-hig-requirements.md:272-275, :299-308, :320-325, :337-354).
+   Highcharts ani Framer kod se neprevodi, pouze vzory do vlastniho SVG (17b-motion-charts.md:166-181).
+
+   Vsechny barvy jdou pres designove tokeny, zadna glass vrstva v obsahu.
+   Dvoutridove selektory prebiji styl MUI vlozeny emotions za behu,
+   bez !important a bez zmeny theme. Zakazane glyphy U+2010-U+2015 a U+2212
+   se v souboru nevyskytuji, pouze ASCII pomlcka. */
+
+/* ============================================================
+   TABULKA: popisky, striktni decimalni sloupce, klidne oddelovace
+   ============================================================ */
+
+.pap-data-table {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.pap-data-table__heading {
+  margin: 0 0 var(--s1, 8px);
+  color: var(--neu-ink, inherit);
+  font-size: var(--lg-font-size-lg, 1.125rem);
+  font-weight: 600;
+  line-height: var(--lg-line-tight, 1.25);
+}
+
+.pap-data-table__intro {
+  margin: 0 0 var(--s2, 16px);
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-sm, 0.875rem);
+  line-height: var(--lg-line-base, 1.5);
+}
+
+.pap-data-table__scroll {
+  max-width: 100%;
+  max-height: 420px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--mat-separator, currentColor);
+  border-radius: var(--neu-radius-m, 12px);
+  background: var(--mat-regular, transparent);
+}
+
+/* Dvoutridovy selektor: MUI Table nastavuje border-collapse collapse. */
+.pap-data-table .pap-data-table__grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--neu-ink, inherit);
+  font-size: var(--lg-font-size-sm, 0.875rem);
+}
+
+.pap-data-table__caption {
+  caption-side: top;
+  padding: var(--s2, 16px) var(--s2, 16px) var(--s1, 8px);
+  text-align: left;
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-sm, 0.875rem);
+  font-weight: 500;
+  line-height: var(--lg-line-base, 1.5);
+}
+
+/* Lipnuti hlavicky na vodorovnem i svislem posunu kontejneru (HIG 2.8). */
+.pap-data-table .pap-data-table__head-cell {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: var(--s1, 8px) var(--s2, 16px);
+  border-bottom: 1px solid var(--mat-separator, currentColor);
+  background: var(--mat-thick, transparent);
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-xs, 0.75rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.pap-data-table .pap-data-table__cell {
+  padding: var(--s1, 8px) var(--s2, 16px);
+  border-bottom: 1px solid var(--mat-separator, currentColor);
+  color: var(--neu-ink, inherit);
+  font-size: var(--lg-font-size-sm, 0.875rem);
+  line-height: var(--lg-line-base, 1.5);
+  vertical-align: top;
+}
+
+.pap-data-table .pap-data-table__row:last-child .pap-data-table__cell {
+  border-bottom: 0;
+}
+
+/* Cisla vpravo a tabularni, aby se rady srovnaly i zpetne (HIG 2.8). */
+.pap-data-table .pap-data-table__numeric,
+.pap-data-table .pap-data-table__head-cell--numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.pap-data-table__sort {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+}
+
+.pap-data-table__empty {
+  padding: var(--s3, 24px);
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-sm, 0.875rem);
+  text-align: left;
+}
+
+/* Telefonni zpusob zobrazeni: kompaktni seznam misto mrizky pod 768 px. */
+.pap-data-table__list {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pap-data-table__list-item {
+  padding: var(--s1, 8px) 0;
+  border-bottom: 1px solid var(--mat-separator, currentColor);
+}
+
+.pap-data-table__list-item:last-child {
+  border-bottom: 0;
+}
+
+.pap-data-table__list-title {
+  margin: 0;
+  color: var(--neu-ink, inherit);
+  font-size: var(--lg-font-size-sm, 0.875rem);
+  font-weight: 600;
+}
+
+.pap-data-table__list-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1, 8px) var(--s2, 16px);
+  margin: var(--s1, 8px) 0 0;
+}
+
+.pap-data-table__list-fact {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-xs, 0.75rem);
+}
+
+.pap-data-table__list-fact dt {
+  font-weight: 500;
+}
+
+.pap-data-table__list-fact dd {
+  margin: 0;
+  color: var(--neu-ink, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767.98px) {
+  .pap-data-table__scroll {
+    display: none;
+  }
+  .pap-data-table__list {
+    display: block;
+  }
+}
+
+/* ============================================================
+   SEZNAM: stridlivy rytmus, zadne barevne zebry
+   ============================================================ */
+
+.pap-data-list {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pap-data-list__item {
+  min-height: 44px;
+  padding: var(--s1, 8px) 0;
+  border-bottom: 1px solid var(--mat-separator, currentColor);
+}
+
+.pap-data-list__item:last-child {
+  border-bottom: 0;
+}
+
+.pap-data-list__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2, 16px);
+  width: 100%;
+}
+
+.pap-data-list__title {
+  margin: 0;
+  color: var(--neu-ink, inherit);
+  font-size: var(--lg-font-size-sm, 0.875rem);
+  font-weight: 600;
+}
+
+.pap-data-list__detail {
+  margin: 2px 0 0;
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-xs, 0.75rem);
+  line-height: var(--lg-line-base, 1.5);
+}
+
+.pap-data-list__value {
+  flex: none;
+  color: var(--neu-ink, inherit);
+  font-size: var(--lg-font-size-sm, 0.875rem);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Kompaktni reez telefonu: mensi rozestupy, stejne dotykove cilky. */
+@media (max-width: 767.98px) {
+  .pap-data-list__item {
+    padding: 6px 0;
+  }
+  .pap-data-list__row {
+    gap: var(--s1, 8px);
+  }
+  .pap-data-list__title,
+  .pap-data-list__value {
+    font-size: var(--lg-font-size-xs, 0.75rem);
+  }
+}
+
+/* ============================================================
+   METRIKA: jedno cislo, popisek, jednotka, slovni trend
+   ============================================================ */
+
+.pap-data-metric {
+  min-width: 0;
+  padding: var(--s2, 16px);
+  border: 1px solid var(--mat-separator, currentColor);
+  border-radius: var(--neu-radius-m, 12px);
+  background: var(--mat-regular, transparent);
+}
+
+.pap-data-metric__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1, 8px);
+}
+
+.pap-data-metric__label {
+  margin: 0;
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-xs, 0.75rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.pap-data-metric__value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: var(--s1, 8px) 0 0;
+  color: var(--neu-ink, inherit);
+  font-size: var(--lg-font-size-xl, 1.75rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lg-line-tight, 1.25);
+}
+
+.pap-data-metric__unit {
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-sm, 0.875rem);
+  font-weight: 500;
+}
+
+/* Trend nese vyznam slovem, barva je jen doplnek (HIG 2.11). */
+.pap-data-metric__trend {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--mat-separator, currentColor);
+  border-radius: var(--neu-radius-plny, 999px);
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-xs, 0.75rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pap-data-metric__hint {
+  margin: var(--s1, 8px) 0 0;
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-xs, 0.75rem);
+  line-height: var(--lg-line-base, 1.5);
+}
+
+/* Rada metrik se smrsti na sloupec na telefonu (MUI Dashboard blueprint). */
+.pap-data-metric-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--s2, 16px);
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  .pap-data-metric-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   PRAZDNY STAV a KOSTRA: ticho, zadne varovne barvy
+   ============================================================ */
+
+.pap-data-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1, 8px);
+  max-width: var(--mera, 68ch);
+  padding: var(--s3, 24px);
+  border: 1px dashed var(--mat-separator, currentColor);
+  border-radius: var(--neu-radius-m, 12px);
+  background: var(--mat-regular, transparent);
+  color: var(--neu-ink-2, inherit);
+}
+
+.pap-data-empty__title {
+  margin: 0;
+  color: var(--neu-ink, inherit);
+  font-size: var(--lg-font-size-md, 1rem);
+  font-weight: 600;
+  line-height: var(--lg-line-tight, 1.25);
+}
+
+.pap-data-empty__detail {
+  margin: 0;
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-sm, 0.875rem);
+  line-height: var(--lg-line-base, 1.5);
+  text-wrap: pretty;
+}
+
+.pap-data-empty__action {
+  margin-top: var(--s1, 8px);
+}
+
+/* Akci prazdneho stavu renderuje MUI Button variant secondary, ktery motiv
+   vykresli jako outlined s modrou z palety primary.main. Po mapovani na
+   schvaleny materialovy token je to rgb(0,102,214) v Dni a rgb(10,132,255)
+   v Noci (drive rgb(0,113,227), coz bylo mimo slovnik brany material).
+   Zmereno 17. 11. 2026 v Noci na pixelech pod glyfem [96,96,97] dava i nova
+   modra jen 1,17:1, tedy pod latkou 4,5:1; v Dni na bile 5,42:1. Prepnuti
+   inkoustu na kuzi citlivy token --neu-ink (Den #22211a, Noc #f5f2e8)
+   dava 15,9:1 a 5,60:1. Dvoutridovy selektor (0,1,1) prebije emotion
+   tridu MUI (0,1,0). Pojmenovani, cil 44px a focus zustavaji netknute. */
+.pap-data-empty__action button.MuiButton-outlined,
+.pap-data-empty__action a[href].MuiButton-outlined {
+  color: var(--neu-ink, #22211a);
+  -webkit-text-fill-color: var(--neu-ink, #22211a);
+  border-color: var(--neu-ink-2, currentColor);
+}
+
+.pap-data-empty--compact {
+  padding: var(--s2, 16px);
+  border-style: solid;
+  border-radius: var(--neu-radius-s, 8px);
+}
+
+.pap-data-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1, 8px);
+  min-width: 0;
+}
+
+/* Dvoutridovy selektor prebije MUI Skeleton background i pulz
+   v kazdem kontextu (tabulka, seznam, metrika, graf i samostatne). */
+.pap-data-table .pap-data-skeleton__line,
+.pap-data-list .pap-data-skeleton__line,
+.pap-data-metric .pap-data-skeleton__line,
+.pap-data-chart .pap-data-skeleton__line,
+.pap-data-skeleton .pap-data-skeleton__line {
+  display: block;
+  height: 16px;
+  border-radius: var(--neu-radius-s, 8px);
+  background-color: var(--mat-fill-2, currentColor);
+  color: transparent;
+  pointer-events: none;
+}
+
+/* ============================================================
+   RAM GRAFU: popisek, jednotky, legenda, textova alternativa
+   ============================================================ */
+
+.pap-data-chart {
+  min-width: 0;
+  padding: var(--s2, 16px);
+  border: 1px solid var(--mat-separator, currentColor);
+  border-radius: var(--neu-radius-m, 12px);
+  background: var(--mat-regular, transparent);
+}
+
+.pap-data-chart__title {
+  margin: 0;
+  color: var(--neu-ink, inherit);
+  font-size: var(--lg-font-size-md, 1rem);
+  font-weight: 600;
+  line-height: var(--lg-line-tight, 1.25);
+}
+
+.pap-data-chart__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1, 8px) var(--s2, 16px);
+  margin: 4px 0 0;
+}
+
+.pap-data-chart__caption {
+  margin: 0;
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-xs, 0.75rem);
+  line-height: var(--lg-line-base, 1.5);
+}
+
+/* Jednotka je vzdy videt, nejen v barevne populate (HIG 2.10). */
+.pap-data-chart__units {
+  margin: 0;
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-xs, 0.75rem);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Slot pro kreslici vrstvu repozitare. Ram ho nevykresluje, jen ho drzi. */
+.pap-data-chart__plot {
+  min-height: 180px;
+  margin: var(--s2, 16px) 0 0;
+  color: var(--neu-ink, inherit);
+}
+
+.pap-data-chart__plot > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pap-data-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1, 8px) var(--s3, 24px);
+  margin: var(--s2, 16px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pap-data-chart__series {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-xs, 0.75rem);
+}
+
+/* Tvar a carka odlisuji rady i v cernobile a pri nucenych barvach. */
+.pap-data-chart__marker {
+  display: block;
+  width: 24px;
+  height: 12px;
+  flex: none;
+  color: var(--neu-ink-2, inherit);
+}
+
+.pap-data-chart__alt {
+  margin: var(--s2, 16px) 0 0;
+}
+
+.pap-data-chart__alt summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--neu-ink-2, inherit);
+  font-size: var(--lg-font-size-sm, 0.875rem);
+  cursor: pointer;
+}
+
+.pap-data-chart__alt summary:focus-visible {
+  outline: 2px solid var(--neu-focus, currentColor);
+  outline-offset: 2px;
+}
+
+.pap-data-chart__alt table {
+  width: 100%;
+  margin: var(--s1, 8px) 0 0;
+  border-collapse: collapse;
+  font-size: var(--lg-font-size-xs, 0.75rem);
+}
+
+.pap-data-chart__alt caption {
+  caption-side: top;
+  padding: 0 0 var(--s1, 8px);
+  text-align: left;
+  color: var(--neu-ink-2, inherit);
+}
+
+.pap-data-chart__alt th,
+.pap-data-chart__alt td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--mat-separator, currentColor);
+  text-align: left;
+}
+
+.pap-data-chart__alt td {
+  color: var(--neu-ink, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   FOKUS, POHYB, KONTRAST
+   ============================================================ */
+
+.pap-data-table :focus-visible,
+.pap-data-list :focus-visible,
+.pap-data-metric :focus-visible,
+.pap-data-empty :focus-visible {
+  outline: 2px solid var(--neu-focus, currentColor);
+  outline-offset: 2px;
+}
+
+/* Pohyb jen jako kratky sheen kostry, okamzity zamen za reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .pap-data-table .pap-data-skeleton__line,
+  .pap-data-list .pap-data-skeleton__line,
+  .pap-data-metric .pap-data-skeleton__line,
+  .pap-data-chart .pap-data-skeleton__line,
+  .pap-data-skeleton .pap-data-skeleton__line {
+    animation: none !important;
+    background-image: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .pap-data-table__scroll,
+  .pap-data-metric,
+  .pap-data-empty,
+  .pap-data-chart {
+    background: var(--mat-thick, transparent) !important;
+    border: 1px solid var(--mat-separator, currentColor) !important;
+    box-shadow: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .pap-data-chart__marker {
+    color: CanvasText;
+  }
+  .pap-data-table__head-cell,
+  .pap-data-chart__alt th,
+  .pap-data-chart__alt td {
+    border-color: CanvasText;
+  }
+}

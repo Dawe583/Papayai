@@ -50,6 +50,11 @@ const seedOptions = {
 const navigationOnly = process.argv.includes('--navigation');
 const results = [], failures = [];
 function check(condition, message) { if (!condition) failures.push(message); }
+/* D73: aktivní kresba pipeline je uvnitř React shellu. Legacy .view.on
+   zůstává v DOM, ale appshell.css:12-18 ji skrývá, takže se podle ní už
+   neměří ani neprochází. Všechny cíle proto sdílejí jeden kořen. */
+const VSEL = '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view="pipeline"]';
+const V = suffix => VSEL + ' ' + suffix;
 
 /* The navigation contract is opt-in while the independently green hierarchy
    pilot is frozen for integration. It will become a required release check. */
@@ -57,19 +62,19 @@ async function navigationContract(page, label, width) {
   const result = { label, navigation: true, controlsPresent: false };
   results.push(result);
   const stateBefore = await page.evaluate(() => JSON.stringify([Etalon.data.db.zakazky, Etalon.data.db.nabidky, Etalon.data.db.platby]));
-  const scope = value => page.locator('.view.on [data-crm-scope="' + value + '"]');
-  const layout = value => page.locator('.view.on [data-crm-layout="' + value + '"]');
+  const scope = value => page.locator(V('[data-crm-scope="' + value + '"]'));
+  const layout = value => page.locator(V('[data-crm-layout="' + value + '"]'));
   const required = [scope('all'), scope('sales'), scope('delivery'), layout('board'), layout('list')];
   const present = await Promise.all(required.map(control => control.count()));
   check(present.every(count => count === 1), label + ': All/Sales/Delivery and Board/List controls exist once');
   if (!present.every(count => count === 1)) return;
   result.controlsPresent = true;
   check(await layout('board').getAttribute('aria-pressed') === 'true', label + ': default layout is Board');
-  if (width === 1440) check(!(await page.locator('.view.on [data-crm-stage-filter]').first().isVisible()), label + ': desktop has no redundant mobile stage switcher');
+  if (width === 1440) check(!(await page.locator(V('[data-crm-stage-filter]')).first().isVisible()), label + ': desktop has no redundant mobile stage switcher');
   const mobileBoard = width < 700;
   const phasesFor = { all: [0, 1, 2, 3, 4, 5], sales: [0, 1, 2, 3], delivery: [4, 5] };
-  const snapshot = () => page.evaluate(() => {
-    const view = document.querySelector('.view.on');
+  const snapshot = () => page.evaluate(sel => {
+    const view = document.querySelector(sel);
     const visible = el => {
       const r = el.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return false;
@@ -80,15 +85,20 @@ async function navigationContract(page, label, width) {
       }
       return true;
     };
-    const board = view.querySelector('[data-p="crmKanban"]');
+    /* React renders board and list conditionally (Pipeline.jsx:163-175);
+       in list layout the kanban node is absent, so read the active container. */
+    const board = view.querySelector('[data-p="crmKanban"]')
+      || view.querySelector('[data-p="faze-seznam"]')?.parentElement
+      || view;
     const readMoney = key => Number(view.querySelector('[data-p="' + key + '"]').textContent.replace(/[^0-9]/g, ''));
+    const unbilled = Number(view.querySelector('[data-p="pipeline-metrika"] .work-fact strong').textContent.replace(/[^0-9]/g, ''));
     return { phases: Array.from(board.querySelectorAll('[data-crm-faze]')).filter(visible).map(el => Number(el.dataset.crmFaze)),
       cards: Array.from(board.querySelectorAll('[data-crm-id]')).filter(visible).map(el => el.dataset.crmId).sort(),
-      unbilled: readMoney('crmCelkem'), weighted: readMoney('crmVazene'),
+      unbilled, weighted: readMoney('crmVazene'),
       pageWidth: document.documentElement.scrollWidth, viewport: innerWidth,
       jobColumns: Etalon.crm.kanban().filter(s => s.faze < 6).map(s => ({ phase: s.faze,
         ids: s.radky.map(r => r.zakazka.id), unbilled: s.radky.reduce((n,r) => n+r.zbyva,0), weighted: s.vazene })) };
-  });
+  }, VSEL);
   for (const [name, phases] of Object.entries(phasesFor)) {
     await scope(name).click();
     check(await scope(name).getAttribute('aria-pressed') === 'true', label + ': selected scope is exposed ' + name);
@@ -107,7 +117,7 @@ async function navigationContract(page, label, width) {
       check(board.phases.length === 1 && phases.includes(board.phases[0]), label + ': mobile board shows one in-scope stage');
       const reached = [];
       for (const phase of phases) {
-        const button = page.locator('.view.on [data-crm-stage-filter="' + phase + '"]');
+        const button = page.locator(V('[data-crm-stage-filter="' + phase + '"]'));
         check(await button.count() === 1, label + ': stage is keyboard reachable ' + phase);
         if (await button.count() !== 1) continue;
         await button.focus();
@@ -138,10 +148,10 @@ async function navigationContract(page, label, width) {
   const populated = (await snapshot()).jobColumns.some(s => s.ids.length > 0);
   if (populated) {
     // A remote client-label change must not silently clear a draft's chosen client.
-    const client = page.locator('.view.on [data-p="crmKlienti"]');
+    const client = page.locator(V('[data-p="crmKlienti"]'));
     const chosen = await client.evaluate(el => el.options[1].value);
     await client.selectOption(chosen);
-    const price = page.locator('.view.on [data-crm-form="draft"] [name="cena"]');
+    const price = page.locator(V('[data-crm-form="draft"] [name="cena"]'));
     const amount = await page.evaluate(() => String(Etalon.data.db.zakazky[0].cena));
     await price.fill(amount);
     await page.evaluate(() => Etalon.data.zmen(d => { d.klienti[0].jmeno += ' '; }));
@@ -149,8 +159,8 @@ async function navigationContract(page, label, width) {
     check(await price.inputValue() === amount, label + ': sync preserves draft price');
     await scope('all').click();
     await layout('board').click();
-    if (mobileBoard) await page.locator('.view.on [data-crm-stage-filter="0"]').click();
-    const move = page.locator('.view.on [data-crm-faze="0"] [data-crm-stage]').first();
+    if (mobileBoard) await page.locator(V('[data-crm-stage-filter="0"]')).click();
+    const move = page.locator(V('[data-p="crmKanban"] [data-p="faze-sloupec"][data-crm-faze="0"] [data-crm-stage]')).first();
     await move.focus();
     const jobId = await move.getAttribute('data-crm-stage');
     await move.selectOption('5');
@@ -160,13 +170,13 @@ async function navigationContract(page, label, width) {
       label + ': moving outside mobile stage leaves focus on a visible control');
     check(await page.evaluate(id => Etalon.data.zakazka(id).faze, jobId) === 5, label + ': Move uses the existing numeric phase command');
     await layout('list').click();
-    const moved = page.locator('.view.on [data-crm-stage="' + jobId + '"]');
+    const moved = page.locator(V('[data-crm-stage="' + jobId + '"]'));
     await moved.focus();
     await page.setViewportSize({ width: mobileBoard ? 1440 : 390, height: 1000 });
     check(await moved.evaluate(el => document.activeElement === el && !!el.getClientRects().length), label + ': List focus survives resize');
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
     await scope('sales').click();
-    const salesMove = page.locator('.view.on [data-crm-faze="0"] [data-crm-stage]').first();
+    const salesMove = page.locator(V('[data-p="crmKanban"] [data-p="faze-sloupec"][data-crm-faze="0"] [data-crm-stage]')).first();
     if (await salesMove.count()) {
       await salesMove.focus();
       await salesMove.selectOption('5');
@@ -220,47 +230,47 @@ async function navigationContract(page, label, width) {
         await page.waitForTimeout(60);
         // Test-only negative controls prove the maintained navigation gate catches
         // incomplete mobile stage access and a missing card in the shared List.
-        if (process.env.PIPELINE_TEST_FAULT) await page.evaluate(fault => {
-          if (fault === 'missing-stage') document.querySelector('.view.on [data-crm-stage-filter="3"]')?.remove();
-          else if (fault === 'missing-card') document.querySelector('.view.on [data-crm-id]')?.remove();
+        if (process.env.PIPELINE_TEST_FAULT) await page.evaluate((fault, sel) => {
+          if (fault === 'missing-stage') document.querySelector(sel + ' [data-crm-stage-filter="3"]')?.remove();
+          else if (fault === 'missing-card') document.querySelector(sel + ' [data-crm-id]')?.remove();
           else if (['hidden-board', 'transparent-board', 'hidden-board-parent'].includes(fault)) {
             const style = document.createElement('style');
-            const target = fault === 'hidden-board-parent' ? '.crm-karty' : '.crm-karta';
+            const target = fault === 'hidden-board-parent' ? '.work-stage-body' : '.work-card-item';
             const property = fault === 'transparent-board' ? 'opacity:0' : 'visibility:hidden';
-            style.textContent = '.s-pipeline [data-layout="board"] [data-crm-faze="3"] ' + target + '{' + property + '!important}';
+            style.textContent = sel + ' [data-p="crmKanban"] [data-p="faze-sloupec"][data-crm-faze="3"] ' + target + '{' + property + '!important}';
             document.head.appendChild(style);
           } else if (fault === 'stage-money') {
             document.addEventListener('click', event => {
               if (event.target.closest('[data-crm-stage-filter="3"]')) queueMicrotask(() => {
-                document.querySelector('.view.on [data-p="crmCelkem"]').textContent = '0';
-                document.querySelector('.view.on [data-p="crmVazene"]').textContent = '0';
+                document.querySelector(sel + ' [data-p="pipeline-metrika"] .work-fact strong').textContent = '0';
+                document.querySelector(sel + ' [data-p="crmVazene"]').textContent = '0';
               });
             });
           } else throw new Error('Unknown Pipeline test fault');
-        }, process.env.PIPELINE_TEST_FAULT);
+        }, process.env.PIPELINE_TEST_FAULT, VSEL);
         if (navigationOnly) { await navigationContract(page, label, width); continue; }
-        const measured = await page.evaluate(() => {
-          const view = document.querySelector('.view.on');
+        const measured = await page.evaluate(sel => {
+          const view = document.querySelector(sel);
           const rect = el => el ? el.getBoundingClientRect().toJSON() : null;
           const board = view.querySelector('[data-p="crmKanban"]');
-          const card = board.querySelector('.crm-karta');
-          const item = card || board.querySelector('.crm-prazdno');
-          const dock = Array.from(view.querySelectorAll('.dock')).find(el => {
-            const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(el).visibility !== 'hidden';
-          });
+          const card = board.querySelector('[data-crm-id]');
+          const item = card || board.querySelector('[data-p="prazdno"]');
+          const dock = document.querySelector('[data-ui="app-tabbar"]');
           const columns = Etalon.crm.kanban().filter(s => s.faze < 6);
           const expected = columns.reduce((a, s) => ({ count: a.count + s.radky.length, weighted: a.weighted + s.vazene,
             unbilled: a.unbilled + s.radky.reduce((v, r) => v + r.zbyva, 0) }), { count: 0, weighted: 0, unbilled: 0 });
           const money = key => Number(view.querySelector('[data-p="' + key + '"]').textContent.replace(/[^0-9]/g, ''));
-          const stage = view.querySelector('.stage');
-          return { stageOverflow: stage.scrollWidth - stage.clientWidth, board: rect(board), item: rect(item), action: rect(card?.querySelector('[data-crm-stage]')),
+          const unbilled = Number(view.querySelector('[data-p="pipeline-metrika"] .work-fact strong').textContent.replace(/[^0-9]/g, ''));
+          const actionEl = card && card.querySelector('[data-crm-stage]');
+          const actionBox = actionEl && actionEl.closest('.MuiInputBase-root');
+          return { stageOverflow: view.scrollWidth - view.clientWidth, board: rect(board), item: rect(item), action: rect(actionBox),
             dock: rect(dock), pageWidth: document.documentElement.scrollWidth, viewport: innerWidth,
-            phases: Array.from(board.querySelectorAll('[data-crm-faze]')).map(el => Number(el.dataset.crmFaze)),
-            count: board.querySelectorAll('.crm-karta').length, expected,
-            totals: { unbilled: money('crmCelkem'), weighted: money('crmVazene') },
-            visibleForms: Array.from(view.querySelectorAll('form')).map(f => f.dataset.crmForm),
-            fieldFont: card ? getComputedStyle(card.querySelector('[data-crm-stage]')).fontSize : null };
-        });
+            phases: Array.from(board.querySelectorAll('[data-p="faze-sloupec"]')).map(el => Number(el.dataset.crmFaze)).filter(f => f < 6),
+            count: board.querySelectorAll('[data-crm-id]').length, expected,
+            totals: { unbilled, weighted: money('crmVazene') },
+            visibleForms: Array.from(view.querySelectorAll('button')).some(b => /New opportunity/.test(b.textContent || '')) ? ['draft'] : [],
+            fieldFont: actionBox ? getComputedStyle(actionBox).fontSize : null };
+        }, VSEL);
         results.push({ label, ...measured });
         check(measured.pageWidth <= width, label + ': no document overflow');
         check(measured.stageOverflow <= 1, label + ': no internal stage overflow');
@@ -278,11 +288,11 @@ async function navigationContract(page, label, width) {
         }
         await page.screenshot({ path: path.join(out, label + '.png') });
         if (populated) {
-          const move = page.locator('.view.on [data-crm-stage]').first();
+          const move = page.locator(V('[data-crm-stage]')).first();
           await move.focus();
           check(await move.evaluate(el => document.activeElement === el), label + ': move control accepts keyboard focus');
-          const lastStage = page.locator('.view.on [data-crm-faze="5"]');
-          const stageChoice = page.locator('.view.on [data-crm-stage-filter="5"]');
+          const lastStage = page.locator(V('[data-p="crmKanban"] [data-p="faze-sloupec"][data-crm-faze="5"]'));
+          const stageChoice = page.locator(V('[data-crm-stage-filter="5"]'));
           if (await stageChoice.isVisible()) await stageChoice.click();
           await lastStage.scrollIntoViewIfNeeded();
           check(await lastStage.evaluate(el => {

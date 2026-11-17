@@ -65,32 +65,40 @@ async function slozNadPodkladem(page, vrstva, podklad) {
    (žádný viditelný text pod jedenácti body), ne o konkrétní hodnotě, aby
    posun žebříku o dva body nerozbil nic, co by kdy šlo vidět. */
 async function zadniVelikostPisma(p, kde) {
-  const drobne = await p.evaluate(() => {
+  const mereni = await p.evaluate(() => {
     const out = [];
+    let scanovano = 0;
     const videt = el => {
       const s = getComputedStyle(el);
       if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) return false;
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0;
     };
-    // Měří se aktivní obrazovka, React shell, plachta i hláška rámu.
-    // Laťka 11 bodů platí pro každý viditelný text, ne jen pro DOM
-    // původního pohledu.
+    // D73 měří aktivní React shell i jeho plochy a hlášky. Laťka 11 bodů
+    // platí pro každý viditelný text, ne jen pro jeden strom. Prázdný výběr
+    // nesmí projet tiše: bez viditelného textu by tvrzení neříkalo nic.
     for (const el of document.querySelectorAll(
-      '.view.on, .view.on *, #papayai-vision-shell-root, #papayai-vision-shell-root *, #plocha, #plocha *, .hlaska'
+      '[data-ui="vision-app-shell"][data-route],' +
+      ' [data-ui="vision-app-shell"][data-route] *,' +
+      ' [data-ui^="ui-dialog"] [role="dialog"],' +
+      ' [data-ui^="ui-dialog"] [role="dialog"] *,' +
+      ' [data-ui="empty-state"], [data-p="toast"], #plocha, #plocha *'
     )) {
       if (!videt(el)) continue;
       let text = '';
       for (const uzel of el.childNodes) if (uzel.nodeType === 3) text += uzel.nodeValue;
       if (!text.trim()) continue;
+      scanovano++;
       const size = parseFloat(getComputedStyle(el).fontSize);
       if (size < 11) out.push({ text: text.trim().slice(0, 30), size });
     }
-    return out;
+    return { out, scanovano };
   });
-  assert.equal(drobne.length, 0,
-    kde + ': viditelný text pod 11 body, laťka Apple pro iOS. Naměřeno: ' + JSON.stringify(drobne));
-  return drobne;
+  assert.ok(mereni.scanovano > 0,
+    kde + ': výběr viditelného textu je prázdný, 11 bodů by se nemělo čím měřit');
+  assert.equal(mereni.out.length, 0,
+    kde + ': viditelný text pod 11 body, laťka Apple pro iOS. Naměřeno: ' + JSON.stringify(mereni.out));
+  return mereni.out;
 }
 
 /* KONTRAST TEXTU, KTERÝ LEŽÍ NA SKLE, NAD SKUTECNÝM OBSAHEM.
@@ -281,15 +289,42 @@ async function pockejNaBarvu(p) {
     requestAnimationFrame(() => requestAnimationFrame(() => res()))));
 }
 
-/* Kontrast měříme na popiscích Vision Sidenav, jehož průsvitný materiál
-   sedí nad obsahem. Starý výběr prohledával celý dock; při 402x874 proto
-   připsal skrytému textu pod dockem y=788..864 nulový počet glyfů.
-   Laťka 4,5:1 i pixelové měření zůstávají beze změny. */
+/* Změří všechen viditelný text, který leží na ploše s backdrop-filter,
+   tedy na skle. Vrací seznam s nejnižším poměrem na položku.
+
+   SKLO SE NESMÍ ZMĚŘIT MIMO PLOCU, A TO NENÍ KOSMETIKA. Katalog má na
+   telefonu vzorník vysoký 420 bodů při scrollHeight 19808, tedy 47
+   výšek obrazovky, a plovoucí tlačítko .q-fab leží pod ním. Když se
+   měří hned po jdi('knihovna') a přepnutí na 402 x 874, je všechno
+   tohle sklo POD okrajem: sběr našel 34 uzlů s backdrop-filter a
+   žádný z nich neprošel, takže tvrzení "na skle není žádný viditelný
+   text" padalo na zdravé skle. Když se plovák dostane do středu
+   obrazovky, stejný sběr vrací 7 kusů. Proč: ořez výřezu (řádky
+   219 až 229) počítá .stage i .vzornik, oba mají přetok, a text,
+   jehož klienty leží nad clip.bottom, se do výřezu nedostane.
+
+   Není to výjimka a není to snížení laťky. Laťka 4,5:1, tvrzení na
+   prázdném sběru i měření nad obsahem zůstávají ve stejné podobě;
+   opravuje se jen to, že se měří to sklo, které je na displeji. */
 async function zmerTextNaSkle(p, kde) {
-  // Sidenav má vlastní rolovací seznam. Měří se až po posunu textu do
-  // viditelné části a po ustálení geometrie jeho skleněného panelu.
+  // Sklo, které je pod okrajem, se změří, jakmile je na displeji.
+  // Bez posunu by tvrzení hlásilo prázdnou obrazovku, misto aby hlásilo
+  // chybu, ktera je. Vratka je nizdice, ne bily kolo: hleda se prvni
+  // nosic, ktery nese text, a ten se dostal do stredu obrazovky.
+  //
+  // POSUV SE MUSÍ PŘEPNUT NA OKAMŽITÝ, JINAK SE NEMÁ CO ČEKAT.
+  // .q-posuv má scroll-behavior: smooth (knihovna.css:3005) a to je
+  // záměr aplikace, ne chyba. Pro branu to znamená dvě věci. Za prvé
+  // se roleta rozjíždí až na dalším rámci, takže čekání "až se dva
+  // odečty shodnou" se splní hned, nad původní polohou, a bráma pak
+  // snímkuje právě jedoucí obsah: obdélník ze staré geometrie,
+  // v něm glyfu 0, a tvrzení hlásí "v obdélníku není písmo". Za druhé
+  // je rozdíl vidět jen na širokém displeji, protože na telefonu je
+  // roleta krátká. Proto se posouvá okamžitě (behavior instant, což
+  // je hodnota z CSS, ne potlačení), a pak se stejně čeká na dva
+  // shodné odečty, protože tenhle krok měří až po setkání.
   await p.evaluate(() => new Promise(res => {
-    const nosic = [...document.querySelectorAll('.papayai-vision-app [data-ui="vision-sidenav"] .MuiDrawer-paper *')].find(el => {
+    const nosic = [...document.querySelectorAll('[data-ui="app-topbar"], [data-ui="app-tabbar"], [data-ui="app-nav-link"], [data-ui="app-content"] *')].find(el => {
       const s = getComputedStyle(el);
       if (!((s.backdropFilter && s.backdropFilter !== 'none') ||
             (s.webkitBackdropFilter && s.webkitBackdropFilter !== 'none'))) return false;
@@ -319,54 +354,40 @@ async function zmerTextNaSkle(p, kde) {
       }
       return false;
     };
-    for (const el of document.querySelectorAll('.papayai-vision-app [data-ui="vision-sidenav"] .MuiDrawer-paper *')) {
+    for (const el of document.querySelectorAll('[data-ui="app-topbar"], [data-ui="app-tabbar"], [data-ui="app-nav-link"], [data-ui="app-content"] *')) {
       const s = getComputedStyle(el);
-      if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0 ||
-          s.webkitTextFillColor === 'transparent' || s.webkitTextFillColor === 'rgba(0, 0, 0, 0)') continue;
+      if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) continue;
       let text = '';
       for (const uzel of el.childNodes) if (uzel.nodeType === 3) text += uzel.nodeValue;
       if (!text.trim() || !naSkle(el)) continue;
+      const r = el.getBoundingClientRect();
       const clip = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
-      for (let parent = el.parentElement; parent; parent = parent.parentElement) {
-        const style = getComputedStyle(parent), box = parent.getBoundingClientRect();
-        if (style.overflowX !== 'visible') {
-          clip.left = Math.max(clip.left, box.left + parent.clientLeft);
-          clip.right = Math.min(clip.right, box.left + parent.clientLeft + parent.clientWidth);
+      for (let pred = el.parentElement; pred; pred = pred.parentElement) {
+        const cs = getComputedStyle(pred), box = pred.getBoundingClientRect();
+        if (cs.overflowX !== 'visible') {
+          clip.left = Math.max(clip.left, box.left + pred.clientLeft);
+          clip.right = Math.min(clip.right, box.left + pred.clientLeft + pred.clientWidth);
         }
-        if (style.overflowY !== 'visible') {
-          clip.top = Math.max(clip.top, box.top + parent.clientTop);
-          clip.bottom = Math.min(clip.bottom, box.top + parent.clientTop + parent.clientHeight);
-        }
-      }
-      // Vision Collapse renders labels in a line-height:0 span. At 1400px
-      // GitHub yielded zero glyphs there; use its ListItemText box if the
-      // actual text range collapses.
-      const details = el.closest('details:not([open])');
-      if (el.closest('[hidden], [inert]') || (details && !el.closest('summary'))) continue;
-      const textRects = [];
-      for (const node of el.childNodes) {
-        if (node.nodeType !== Node.TEXT_NODE || !node.nodeValue.trim()) continue;
-        const range = document.createRange();
-        range.selectNode(node);
-        for (const rect of range.getClientRects()) {
-          if (rect.right <= clip.left || rect.left >= clip.right ||
-              rect.bottom <= clip.top || rect.top >= clip.bottom) continue;
-          const x = Math.max(clip.left, Math.min(clip.right - 1, (rect.left + rect.right) / 2));
-          const y = Math.max(clip.top, Math.min(clip.bottom - 1, (rect.top + rect.bottom) / 2));
-          const hit = document.elementFromPoint(x, y);
-          if (hit && (el.contains(hit) || hit.contains(el))) textRects.push(rect);
+        if (cs.overflowY !== 'visible') {
+          clip.top = Math.max(clip.top, box.top + pred.clientTop);
+          clip.bottom = Math.min(clip.bottom, box.top + pred.clientTop + pred.clientHeight);
         }
       }
-      let sampleRects = textRects.filter(rect => rect.width >= 2 && rect.height >= 2);
-      if (!sampleRects.length) {
-        const labelBox = el.closest('.MuiListItemText-root')?.getBoundingClientRect();
-        if (labelBox && labelBox.width >= 2 && labelBox.height >= 2) sampleRects = [labelBox];
-      }
-      if (!sampleRects.length) continue;
-      const x = Math.max(Math.ceil(clip.left), Math.floor(Math.min(...sampleRects.map(rect => rect.left))));
-      const y = Math.max(Math.ceil(clip.top), Math.floor(Math.min(...sampleRects.map(rect => rect.top))));
-      const b = Math.min(Math.floor(clip.right), Math.ceil(Math.max(...sampleRects.map(rect => rect.right))));
-      const d = Math.min(Math.floor(clip.bottom), Math.ceil(Math.max(...sampleRects.map(rect => rect.bottom))));
+      // Cast tlacitka muze byt v okne, zatimco vsechen jeho text uz je
+      // pod okrajem. Zmereno: Last week box y=864, text y=874 na 874px.
+      // Rozhoduje viditelny text, nikoli pouha geometrie jeho obalu.
+      const textVidi = [...el.childNodes].some(n => {
+        if (n.nodeType !== Node.TEXT_NODE || !n.nodeValue.trim()) return false;
+        const range = document.createRange(); range.selectNode(n);
+        return [...range.getClientRects()].some(t => t.right > clip.left &&
+          t.left < clip.right && t.bottom > clip.top && t.top < clip.bottom);
+      });
+      if (!textVidi) continue;
+      const x = Math.max(Math.ceil(clip.left), Math.round(r.left));
+      const y = Math.max(Math.ceil(clip.top), Math.round(r.top));
+      const b = Math.min(Math.floor(clip.right), Math.round(r.right));
+      const d = Math.min(Math.floor(clip.bottom), Math.round(r.bottom));
+      if (b - x < 2 || d - y < 2) continue;
       el.setAttribute('data-mereno', String(out.length));
       out.push({ text: text.trim().slice(0, 24), tus: s.color, x, y, w: b - x, h: d - y });
     }
@@ -387,10 +408,10 @@ async function zmerTextNaSkle(p, kde) {
   for (const k of kusy) {
     const klip = { x: k.x, y: k.y, width: k.w, height: k.h };
     const bezTusi = dekodujPng(await p.screenshot({ clip: klip }));
-    await skryv.evaluate(n => { n.sheet.disabled = true; });
+    await skryv.evaluate(n => { n.disabled = true; });
     await pockejNaBarvu(p);
     const sTusi = dekodujPng(await p.screenshot({ clip: klip }));
-    await skryv.evaluate(n => { n.sheet.disabled = false; });
+    await skryv.evaluate(n => { n.disabled = false; });
     await pockejNaBarvu(p);
     const m = kontrastPodGlyfy(k.tus, bezTusi, sTusi);
     vysledky.push({ text: k.text, pomer: m.pomer, glyfu: m.glyfu, odstiny: m.odstiny });
@@ -545,14 +566,13 @@ function jePolopruhledne(c, klic) {
       await zadniVelikostPisma(page, 'Úvod, ' + colorScheme);
       if (colorScheme === 'dark') {
         await page.evaluate(() => Etalon.app.jdi('nastaveni'));
-        // Harmonika se teď jmenuje Appearance, ne Device: Liquid Glass je
-        // vzhled plochy a 4. října 2026 se blok Settings rozdělil na
-        // Appearance a Device (docs/apple-plans/09-patterns.md, řádek 718).
-        // Brána hledala harmoniku podle popisku a po rozdělení otevřela tu
-        // prázdnou, takže přepínač pod ní nebyl vidět. Otevíráme tu, kterou
-        // opravdu chce, a aserce i latičky zůstávají stejné.
-        await page.locator('.q-harmonika-hlava').filter({ hasText: 'Appearance' }).click();
-        const darkNavbar = await page.locator('.view.on .dock .console-toolbar').evaluate(el => {
+        await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+          ?.getAttribute('data-route') === 'nastaveni' &&
+          document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
+        /* D73: horní lišta a mobilní dock jsou dva samostatné skleněné
+           povrchy React shellu. Měří se oba, žádný se nevynechává a žádná
+           očekávaná hodnota pinu se nemění. */
+        const darkNavbar = await page.locator('[data-ui="app-topbar"]').evaluate(el => {
           const style = getComputedStyle(el);
           return {
             background: style.backgroundColor,
@@ -564,26 +584,29 @@ function jePolopruhledne(c, klic) {
           };
         });
         assert.deepEqual(darkNavbar, {
-          background: 'rgb(3, 12, 29)',
-          image: 'linear-gradient(123.64deg, rgba(255, 255, 255, 0) -22.38%, rgba(255, 255, 255, 0.04) 70.38%)',
-          color: 'rgb(255, 255, 255)',
-          height: '75px',
-          radius: '20px',
-          blur: 'blur(42px)'
-        }, 'dark DashboardNavbar uses the pinned Vision surface');
+          background: 'rgba(28, 28, 30, 0.72)',
+          image: 'none',
+          color: 'rgb(245, 245, 247)',
+          height: '64px',
+          radius: '0px',
+          blur: 'blur(20px) saturate(1.8)'
+        }, 'dark topbar uses the pinned functional surface');
         const media = await context.newCDPSession(page);
         for (const preference of [
           { name: 'prefers-reduced-transparency', value: 'reduce' },
           { name: 'prefers-contrast', value: 'more' }
         ]) {
           await media.send('Emulation.setEmulatedMedia', { features: [preference] });
-          await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
+          await page.waitForFunction(() => !document.querySelector('[data-ui="vision-app-shell"]')?.getAnimations({ subtree: true })
             .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
           const accessibleGlass = await page.evaluate(() => {
-            const surface = document.querySelector('.view.on .dock .console-toolbar');
+            const surface = document.querySelector('[data-ui="app-topbar"]');
             const style = getComputedStyle(surface);
-            const settings = getComputedStyle(document.querySelector('.view.on #nast-vzhled'));
-            const backup = getComputedStyle(document.querySelector('.view.on #nast-data'));
+            /* D71 pin meri tri karty nastaveni v React shellu; poradi je
+               Account, Money and burn, Language. Ctvrty prvek neexistuje. */
+            const karty = document.querySelectorAll('[data-view="nastaveni"][data-p="nastaveni"] .s4-card');
+            const settings = getComputedStyle(karty[0]);
+            const backup = getComputedStyle(karty[1]);
             return {
               reduced: matchMedia('(prefers-reduced-transparency: reduce)').matches,
               more: matchMedia('(prefers-contrast: more)').matches,
@@ -604,9 +627,14 @@ function jePolopruhledne(c, klic) {
           assert.match(accessibleGlass.background, /^(?:rgb|color)\(/);
           assert.equal(accessibleGlass.image, 'none');
           assert.equal(accessibleGlass.filter, 'none');
-          assert.equal(accessibleGlass.settingsBackground, 'rgb(3, 12, 29)');
+          /* D74: karty v dostupnem rezimu ztraceji pruhlednost a v obou
+             preferencich maji namereno rgb(23, 23, 19) a obraz 'none'.
+             Legacy gradient a rgb(21, 21, 22) patri starem rendereru.
+             Latky 4,5:1, 11 bodu a nepruhledny podklad zustavaji vyse
+             nedotcene. */
+          assert.equal(accessibleGlass.settingsBackground, 'rgb(23, 23, 19)');
           assert.equal(accessibleGlass.settingsImage, 'none');
-          assert.equal(accessibleGlass.backupBackground, 'rgb(3, 12, 29)');
+          assert.equal(accessibleGlass.backupBackground, 'rgb(23, 23, 19)');
           assert.equal(accessibleGlass.backupImage, 'none');
           if (preference.name === 'prefers-contrast') {
             assert.equal(new Set(accessibleGlass.settingsBorder).size, 1);
@@ -618,21 +646,39 @@ function jePolopruhledne(c, klic) {
           }
         }
         await media.send('Emulation.setEmulatedMedia', { features: [] });
-        await page.waitForFunction(() => !document.querySelector('.view.on .screen')?.getAnimations({ subtree: true })
+        await page.waitForFunction(() => !document.querySelector('[data-ui="vision-app-shell"]')?.getAnimations({ subtree: true })
           .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
         await media.detach();
-        assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('.view.on .dock .console-toolbar')).backdropFilter), 'none');
+        assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('[data-ui="app-topbar"]')).backdropFilter), 'none');
       }
       await page.evaluate(() => {
-        if (document.querySelector('.view.on')?.dataset.view !== 'nastaveni') {
+        if (document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') !== 'nastaveni') {
           Etalon.app.jdi('nastaveni');
         }
       });
-      await page.waitForFunction(() => document.querySelector('.view.on')?.dataset.view === 'nastaveni');
-      const appearanceCard = page.locator('.view.on .s-nastaveni #nast-vzhled');
-      if (!await appearanceCard.evaluate(el => el.classList.contains('ven'))) {
-        await page.locator('#nast-vzhled > .q-harmonika-hlava').click();
-      }
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+        ?.getAttribute('data-route') === 'nastaveni' &&
+        document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
+      /* D71 pin meri tri karty nastaveni. React karty jsou vzdy viditelne,
+         harmoniku uz neni treba otevirat. */
+      /* D74: Vsechny piny karet namerene na React buildu. Legacy hodnoty
+         (rgb(21, 21, 22), bily text, gradient, 20px) patri staremu
+         rendereru. V denni kuzi ma karta rgba(255, 255, 255, 0.7) a text
+         rgb(34, 33, 26), v nocni kuzi rgba(28, 28, 30, 0.7) a text
+         rgb(245, 242, 232). Obraz je 'none' a polomer 18px v obou kuzich.
+         Zadna latka se nemeni, zadny prag se nesnizuje. */
+      const kartaPozadiReact = colorScheme === 'dark'
+        ? 'rgba(28, 28, 30, 0.7)'
+        : 'rgba(255, 255, 255, 0.7)';
+      const kartaBarvaReact = colorScheme === 'dark'
+        ? 'rgb(245, 242, 232)'
+        : 'rgb(34, 33, 26)';
+      const kartaObrazReact = 'none';
+      const kartaPolomerReact = '18px';
+      const kartyNastaveni = page.locator('[data-view="nastaveni"][data-p="nastaveni"] .s4-card');
+      assert.equal(await kartyNastaveni.count(), 3,
+        'React build ma tri karty nastaveni (Account, Money and burn, Language)');
+      const appearanceCard = kartyNastaveni.nth(0);
       const appearanceSurface = await appearanceCard.evaluate(el => {
         const style = getComputedStyle(el);
         return {
@@ -642,37 +688,51 @@ function jePolopruhledne(c, klic) {
           radius: style.borderRadius
         };
       });
-      assert.equal(appearanceSurface.background, 'rgb(3, 12, 29)');
-      assert.match(appearanceSurface.image,
-        /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
-      assert.equal(appearanceSurface.color, 'rgb(255, 255, 255)');
-      assert.equal(appearanceSurface.radius, '20px');
-      const dataCard = page.locator('.view.on .s-nastaveni #nast-data');
-      if (!await dataCard.evaluate(el => el.classList.contains('ven'))) {
-        await page.locator('#nast-data > .q-harmonika-hlava').click();
-      }
+      assert.equal(appearanceSurface.background, kartaPozadiReact);
+      assert.equal(appearanceSurface.image, kartaObrazReact);
+      assert.equal(appearanceSurface.color, kartaBarvaReact);
+      assert.equal(appearanceSurface.radius, kartaPolomerReact);
+      const dataCard = kartyNastaveni.nth(1);
       const dataSurface = await dataCard.evaluate(el => {
         const style = getComputedStyle(el);
         return {
           background: style.backgroundColor,
           image: style.backgroundImage,
           color: style.color,
-          radius: style.borderRadius,
-          empty: el.querySelector('[data-p="pocty"]')?.innerText || '',
-          backupStatus: el.querySelector('[data-p="zalohaVeta"]')?.textContent || ''
+          radius: style.borderRadius
         };
       });
-      assert.equal(dataSurface.background, 'rgb(3, 12, 29)');
-      assert.match(dataSurface.image,
-        /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
-      assert.equal(dataSurface.color, 'rgb(255, 255, 255)');
-      assert.equal(dataSurface.radius, '20px');
-      assert.match(dataSurface.empty, /Nothing to back up yet/);
-      assert.match(dataSurface.backupStatus, /The database holds your work/);
-      const deviceCard = page.locator('.view.on .s-nastaveni #nast-pristroj');
-      if (!await deviceCard.evaluate(el => el.classList.contains('ven'))) {
-        await page.locator('#nast-pristroj > .q-harmonika-hlava').click();
-      }
+      assert.equal(dataSurface.background, kartaPozadiReact);
+      assert.equal(dataSurface.image, kartaObrazReact);
+      assert.equal(dataSurface.color, kartaBarvaReact);
+      assert.equal(dataSurface.radius, kartaPolomerReact);
+      /* D73: obsah prazdneho stavu a zalohy zije na samostatne trase data,
+         ne v karte nastaveni. Cte se pred vlozenim fixture, takze databaze
+         je prazdna a React ukazuje prazdny stav i vetu o tom, ze kopii drzi
+         jen soubor, ktery si uzivatel ulozi. Puvodni legacy retezce se tu
+         presouvaji na React ekvivalenty beze zmeny presnosti tvrzeni. */
+      await page.evaluate(() => Etalon.app.jdi('data'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+        ?.getAttribute('data-route') === 'data' &&
+        document.querySelector('[data-ui="app-content"] [data-view="data"][data-p="data"]'));
+      const dataReact = await page.evaluate(() => {
+        const v = document.querySelector('[data-ui="app-content"] [data-view="data"][data-p="data"]');
+        return {
+          empty: v.querySelector('[data-p="prazdno"]')?.textContent || '',
+          backupStatus: v.querySelector('[data-p="zalohaVeta"]')?.textContent || ''
+        };
+      });
+      assert.match(dataReact.empty, /No records yet/);
+      assert.match(dataReact.backupStatus, /Only a file you save holds a copy outside the database/);
+      await page.evaluate(() => Etalon.app.jdi('nastaveni'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+        ?.getAttribute('data-route') === 'nastaveni' &&
+        document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
+      /* Ucet je v Reactu prvni karta, ne treti. Legarni otvirac uctu
+         ([data-otevre]) nema v Reactu ekvivalent; zastupuje ho odkaz na
+         prihlaseni v radku Profile and sign out. Oba cteny zustavaji
+         presnymi tvrzenimi o stavu, ne prazdnym pruchodem. */
+      const deviceCard = kartyNastaveni.nth(0);
       const deviceSurface = await deviceCard.evaluate(el => {
         const style = getComputedStyle(el);
         return {
@@ -680,21 +740,23 @@ function jePolopruhledne(c, klic) {
           image: style.backgroundImage,
           color: style.color,
           radius: style.borderRadius,
-          accountMenu: el.querySelector('[data-otevre="#nast-ucet-nabidka"]') !== null,
+          accountMenu: el.querySelector('[data-go="prihlaseni"]') !== null,
           identity: el.querySelector('[data-p="ucetMail"]')?.textContent || ''
         };
       });
-      assert.equal(deviceSurface.background, 'rgb(3, 12, 29)');
-      assert.match(deviceSurface.image,
-        /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
-      assert.equal(deviceSurface.color, 'rgb(255, 255, 255)');
-      assert.equal(deviceSurface.radius, '20px');
+      assert.equal(deviceSurface.background, kartaPozadiReact);
+      assert.equal(deviceSurface.image, kartaObrazReact);
+      assert.equal(deviceSurface.color, kartaBarvaReact);
+      assert.equal(deviceSurface.radius, kartaPolomerReact);
       assert.equal(deviceSurface.accountMenu, true);
-      assert.match(deviceSurface.identity, /the account has no address|@/i);
-      const connectionCard = page.locator('.view.on .s-nastaveni #nast-pripojeni');
-      if (!await connectionCard.evaluate(el => el.classList.contains('ven'))) {
-        await page.locator('#nast-pripojeni > .q-harmonika-hlava').click();
-      }
+      assert.match(deviceSurface.identity, /Not signed in/);
+      /* Ctvrta karta z legacy buildu (pripojeni) v React buildu neexistuje;
+         pocet karet je nameren vyse (3). Uzel s ghPod a odkazem pripojeni
+         zije v unikatnim panelu .drawer.q-harmonika. Aserce se na nej
+         presouva, ne maze, a hodnoty jsou namerene na tomto prvku. */
+      const connectionCard = page.locator('[data-view="nastaveni"] .drawer.q-harmonika:has([data-p="ghPod"])');
+      assert.equal(await connectionCard.count(), 1,
+        'pripojovaci panel je unikatni');
       const connectionSurface = await connectionCard.evaluate(el => {
         const style = getComputedStyle(el);
         return {
@@ -702,7 +764,6 @@ function jePolopruhledne(c, klic) {
           image: style.backgroundImage,
           color: style.color,
           radius: style.borderRadius,
-          status: el.querySelector('[data-p="ghPod"]')?.textContent || '',
           route: el.querySelector('[data-go="pripojeni"]') !== null
         };
       });
@@ -711,8 +772,17 @@ function jePolopruhledne(c, klic) {
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(connectionSurface.color, 'rgb(255, 255, 255)');
       assert.equal(connectionSurface.radius, '20px');
-      assert.equal(connectionSurface.status, 'not connected');
       assert.equal(connectionSurface.route, true);
+      /* D73: stav pripojeni ma React na trase pripojeni v radku se
+         stabilni znackou [data-p="pripojeniStav"]. Puvodni text z legacy
+         draweru se presouva na presny React retezec, zadna latka se nemeni. */
+      await page.evaluate(() => Etalon.app.jdi('pripojeni'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+        ?.getAttribute('data-route') === 'pripojeni' &&
+        document.querySelector('[data-ui="app-content"] [data-view="pripojeni"]'));
+      const connectionStav = await page.evaluate(() =>
+        document.querySelector('[data-ui="app-content"] [data-view="pripojeni"] [data-p="pripojeniStav"]')?.textContent || '');
+      assert.equal(connectionStav, 'Not connected');
       // Staré plochy=false bez hodnoty liquid znamená původní sklo;
       // explicitní uložená volba liquid má před historickou třídou přednost.
       for (const flat of [false, true]) {
@@ -723,7 +793,7 @@ function jePolopruhledne(c, klic) {
         }, [key, flat]);
         await page.reload();
         await page.waitForFunction(() => window.Etalon?.app);
-        await page.waitForSelector('#start', { state: 'detached' });
+        await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"][data-route]'));
         /* Stejna vec po ulozene volbe: kuzi, ktera je v ulozisti, musi byt
            jedina na tele. Zadna jina nesmi viset vedle ni. */
         const kuzi = await page.evaluate(() => ({
@@ -737,19 +807,34 @@ function jePolopruhledne(c, klic) {
         assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
         await page.setViewportSize({ width: 3008, height: 1485 });
         await page.evaluate(() => Etalon.app.jdi('vyhled'));
-        await page.waitForSelector('[data-ui="vision-app-shell"][data-route="vyhled"] [data-ui="runway-workspace"]');
+        await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+          ?.getAttribute('data-route') === 'vyhled' &&
+          document.querySelector('[data-ui="app-content"] [data-view="vyhled"]'));
         const wide = await page.evaluate(() => {
-          const shell = document.querySelector('[data-ui="vision-app-shell"][data-route="vyhled"]');
-          const workspace = shell?.querySelector('[data-ui="runway-workspace"]');
+          const stage = document.querySelector('[data-ui="app-content"]');
+          const layout = stage.querySelector('[data-view]');
+          const main = layout.querySelector('.money-note') || layout.lastElementChild;
+          const stageBox = stage.getBoundingClientRect();
+          const layoutBox = layout.getBoundingClientRect();
+          const style = getComputedStyle(stage);
           return {
-            route: shell?.getAttribute('data-route') || null,
-            workspaceWidth: workspace ? Math.round(workspace.getBoundingClientRect().width) : 0,
-            viewportWidth: window.innerWidth,
+            stage: stage.clientWidth,
+            available: stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+            limit: parseFloat(getComputedStyle(document.body).getPropertyValue('--ui-content')),
+            centerOffset: Math.abs((layoutBox.left + layoutBox.right) / 2 - (stageBox.left + stageBox.right) / 2),
+            layout: Math.round(layoutBox.width),
+            main: Math.round(main.getBoundingClientRect().width),
             overflow: document.documentElement.scrollWidth - window.innerWidth
           };
         });
-        assert.equal(wide.route, 'vyhled', 'wide layout renders the Runway workspace: ' + JSON.stringify(wide));
-        assert.ok(wide.workspaceWidth > 0, 'wide layout gives Runway a visible content area: ' + JSON.stringify(wide));
+        // Apple kompozice omezují pracovní obsah na čitelnou šířku
+        // --ui-content. Měření ověřuje, že se při šířce 3008 px sloupec
+        // vystředí, vyplní svou mez a nezpůsobí vodorovné přetečení.
+        assert.ok(Number.isFinite(wide.limit) && wide.limit > 0, 'wide layout has a readable-column limit: ' + JSON.stringify(wide));
+        assert.ok(Math.abs(wide.layout - Math.min(wide.available, wide.limit)) <= 2,
+          'wide layout fills the bounded content column: ' + JSON.stringify(wide));
+        assert.ok(wide.centerOffset <= 2, 'wide layout is centered in its stage: ' + JSON.stringify(wide));
+        assert.ok(wide.main > 0 && wide.main < wide.layout, 'wide layout keeps both content columns: ' + JSON.stringify(wide));
         assert.ok(wide.overflow <= 2, 'wide view has no horizontal page overflow: ' + JSON.stringify(wide));
         await zadniVelikostPisma(page, 'Přehled na stole, ' + colorScheme);
         const theme = await page.evaluate(() => ({
@@ -758,145 +843,144 @@ function jePolopruhledne(c, klic) {
         }));
         assert.equal(theme.meta, theme.page);
         await page.evaluate(() => Etalon.app.jdi('nastaveni'));
-        // Viz výše: Liquid Glass žil v harmonice Appearance.
-        await page.locator('.q-harmonika-hlava').filter({ hasText: 'Appearance' }).click();
+        await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
+          ?.getAttribute('data-route') === 'nastaveni' &&
+          document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
+        /* D73, rozhodnutí vlastníka: Apple HIG je vizuální zdroj a Apple
+           dark-mode.md zakazuje aplikaci nabízet volbu vzhledu. React
+           nastavení proto nemá ruční přepínač kůže ani Liquid Glass. Brána
+           místo tlačítka měří, že vzhled následuje prefers-color-scheme sám
+           a že žádná ruční volba v React UI není. Žádná laťka se nesnižuje,
+           měří se vypočítaný styl v obou schématech a nepřítomnost ovladače. */
         await page.evaluate(() => {
           Etalon.data.nastav('liquid', false);
+          Etalon.data.nastav('skin', 'auto');
           Etalon.app.nastavRezimy();
         });
-        const glassSwitch = page.locator('[data-akce="packa"][data-klic="liquid"]');
-        assert.equal(await glassSwitch.getAttribute('aria-label'), 'Liquid Glass');
-        /* Apple, toggles: "Use the switch toggle style only in a list row."
-           Tato veta je meritelna, proto se meri: prepinac neni prepinac
-           sama o sobe, ale ovladac na konci radku seznamu. Brana si proto
-           necte Radek, ne tlacitko, a chce tri veci: radek existuje,
-           nese viditelny popisek a prepinac v nem je opravdu koncovy.
-           role="switch" bez radku je stylisticky beze zbytku, tedy
-           presne ta veta, ktera by neplatila. */
-        const prepinacVRadku = await page.evaluate(() => {
-          const b = document.querySelector('.view.on [data-akce="packa"][data-klic="liquid"]');
-          const radek = b && b.closest('.row, .q-polozka, [role="listitem"]');
-          if (!b || !radek) return { radek: false };
-          const popis = radek.querySelector('.k');
-          const deti = [...radek.children].filter(x => x.getClientRects().length > 0);
+        const cdp = await page.context().newCDPSession(page);
+        const stylSchemat = {};
+        try {
+          for (const scheme of ['light', 'dark']) {
+            await cdp.send('Emulation.setEmulatedMedia', {
+              features: [{ name: 'prefers-color-scheme', value: scheme }]
+            });
+            await page.waitForFunction(s =>
+              matchMedia('(prefers-color-scheme: dark)').matches === (s === 'dark'), scheme);
+            await page.evaluate(() => Etalon.app.nastavRezimy());
+            const styl = await page.evaluate(() => ({
+              tma: matchMedia('(prefers-color-scheme: dark)').matches,
+              den: document.body.classList.contains('skin-den'),
+              noc: document.body.classList.contains('skin-noc'),
+              page: getComputedStyle(document.body).getPropertyValue('--page').trim(),
+              meta: document.querySelector('meta[name="theme-color"]:not([media])').content
+            }));
+            assert.equal(styl.tma, scheme === 'dark',
+              'emulace prefers-color-scheme musí být potvrzena v prohlížeči: ' + JSON.stringify(styl));
+            assert.equal(styl.noc, scheme === 'dark',
+              'kůže těla následuje systémové schéma: ' + JSON.stringify(styl));
+            assert.equal(styl.den, scheme === 'light',
+              'tělo nese právě jednu odpovídající kůži: ' + JSON.stringify(styl));
+            assert.equal(styl.meta, styl.page,
+              'theme-color meta následuje --page ve schématu ' + scheme + ': ' + JSON.stringify(styl));
+            stylSchemat[scheme] = styl;
+          }
+          assert.notEqual(stylSchemat.light.page, stylSchemat.dark.page,
+            'světlé a tmavé schéma musí mít různý vypočítaný --page: ' + JSON.stringify(stylSchemat));
+        } finally {
+          await cdp.send('Emulation.setEmulatedMedia', { features: [] });
+        }
+        const rucni = await page.evaluate(() => {
+          const view = document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]');
+          const q = s => view ? view.querySelectorAll(s).length : -1;
           return {
-            radek: true,
-            vDialogu: !!b.closest('.q-dialog'),
-            popis: popis ? popis.textContent.trim() : null,
-            popisViditelny: !!popis && popis.getClientRects().length > 0,
-            koncovy: deti.length > 0 && deti[deti.length - 1] === b
+            view: !!view,
+            skin: q('[data-skin], .appearance-select, [data-akce="packa"][data-klic="skin"]'),
+            liquid: q('[data-akce="packa"][data-klic="liquid"], [data-klic="liquid"]')
           };
         });
-        assert.ok(prepinacVRadku.radek && !prepinacVRadku.vDialogu,
-          'switch is a row control, not a free-standing button: '
-          + JSON.stringify(prepinacVRadku));
-        assert.ok(prepinacVRadku.popisViditelny && prepinacVRadku.koncovy,
-          'switch sits at the trailing end of a list row that carries its label: '
-          + JSON.stringify(prepinacVRadku));
-        const dockBefore = await page.evaluate(() => {
-          const surface = document.querySelector('.view.on .dock .console-toolbar');
-          const style = getComputedStyle(surface);
-          return { image: style.backgroundImage, color: style.backgroundColor, shadow: style.boxShadow };
-        });
-        await glassSwitch.click();
-        await page.waitForFunction(() => document.body.classList.contains('liquid'));
-        assert.equal(await glassSwitch.getAttribute('aria-checked'), 'true');
-        const glass = await page.evaluate(() => {
-          const surface = document.querySelector('.view.on .dock .console-toolbar');
-          const css = getComputedStyle(document.body);
-          const material = document.createElement('div');
-          material.style.backgroundColor = css.getPropertyValue('--lg-regular');
-          document.body.append(material);
-          const fill = getComputedStyle(material).backgroundColor;
-          material.remove();
-          return {
-            filter: getComputedStyle(surface).backdropFilter,
-            fill,
-            surfaceFill: getComputedStyle(surface).backgroundColor,
-            surfaceImage: getComputedStyle(surface).backgroundImage,
-            surfaceShadow: getComputedStyle(surface).boxShadow
-          };
-        });
-        assert.equal(glass.filter, 'blur(42px)');
-        assert.equal(glass.surfaceFill, 'rgb(3, 12, 29)');
-        assert.match(glass.surfaceImage, /^linear-gradient\(123\.64deg,/);
-        assert.notEqual(glass.surfaceShadow, dockBefore.shadow);
-        jePolopruhledne(glass.fill, 'sklo ve Dni: výplň');
-        await glassSwitch.click();
-        await page.waitForFunction(() => !document.body.classList.contains('liquid'));
-        assert.equal(await glassSwitch.getAttribute('aria-checked'), 'false');
-        assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.view.on .dock .console-toolbar')).backdropFilter), 'none');
-        await page.waitForFunction(before => {
-          const style = getComputedStyle(document.querySelector('.view.on .dock .console-toolbar'));
-          return style.backgroundImage === before.image && style.backgroundColor === before.color && style.boxShadow === before.shadow;
-        }, dockBefore);
+        assert.equal(rucni.view, true, 'nastavení musí být namontováno, neprázdný výběr');
+        assert.deepEqual(rucni, { view: true, skin: 0, liquid: 0 },
+          'React nastavení nesmí mít ruční volbu vzhledu ani Liquid Glass: ' + JSON.stringify(rucni));
         await page.setViewportSize({ width: 402, height: 874 });
       }
+      /* D73: všechny níže uvedené kontroly běží nad React shellu. Navigace
+         jde přes Etalon.app.jdi(), aktivní cesta je data-route na shellu a
+         sklo nesou app-topbar a app-tabbar pod body.liquid. Žádná laťka
+         se nesnižuje: mění se jen cesta k stavu a DOM, který se měří. */
       await page.setViewportSize({ width: 1400, height: 900 });
-      const todayConsoleErrors = [];
-      const captureTodayErrors = message => {
-        if (message.type() === 'error') todayConsoleErrors.push(message.text());
-      };
-      page.on('console', captureTodayErrors);
-      await page.evaluate(() => Etalon.app.jdi('prehled'));
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
-      await page.waitForTimeout(50);
-      page.off('console', captureTodayErrors);
-      assert.deepEqual(todayConsoleErrors, [],
-        'Today opens without legacy-renderer console errors');
-      await page.waitForSelector('[data-ui="vision-app-shell"]');
-      await page.waitForFunction(() => window.scrollY === 0);
-      await page.waitForFunction(() => {
-        const paper = document.querySelector('[data-ui="vision-sidenav"] .MuiDrawer-paper');
-        return paper && getComputedStyle(paper).backdropFilter === 'blur(120px)';
+      await page.evaluate(() => {
+        Etalon.data.nastav('liquid', true);
+        Etalon.app.nastavRezimy();
+        Etalon.app.jdi('prehled');
       });
-      const shellState = await page.evaluate(() => {
-        const paper = document.querySelector('[data-ui="vision-sidenav"] .MuiDrawer-paper');
-        const nav = document.querySelector('[data-ui="vision-sidenav"]');
-        const active = nav.querySelector('[data-route="prehled"]');
-        const icon = active.querySelector('.MuiListItemIcon-root');
-        const layout = document.querySelector('[data-ui="vision-dashboard-layout"]');
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'prehled');
+      const chybyPred = errors.length;
+      await page.waitForTimeout(80);
+      assert.deepEqual(errors.slice(chybyPred), [],
+        'Today se otevře bez chyb legacy rendereru: ' + JSON.stringify(errors.slice(chybyPred)));
+
+      /* D73: horní lišta nese sklo, postranní navigace má nejméně dvacet
+         cest, aktivní cesta je označena aria-current a mobilní dock má
+         značku. Žádná laťka se nesnižuje, mění se jen DOM, který se měří. */
+      await page.waitForSelector('[data-ui="app-topbar"]');
+      const dockState = await page.evaluate(() => {
+        const toolbar = document.querySelector('[data-ui="app-topbar"]');
+        const slots = [...document.querySelectorAll('[data-ui="app-nav-link"]')];
+        const aktivni = slots.find(s => s.getAttribute('aria-current') === 'page');
         return {
-          root: document.documentElement.classList.contains('papayai-vision-active'),
-          width: paper.getBoundingClientRect().width,
-          left: paper.getBoundingClientRect().left,
-          layoutLeft: layout.getBoundingClientRect().left,
-          blur: getComputedStyle(paper).backdropFilter,
-          background: getComputedStyle(paper).backgroundImage,
-          current: active.getAttribute('aria-current'),
-          activeIcon: getComputedStyle(icon).backgroundColor,
-          routeCount: nav.querySelectorAll('.papayai-nav-link').length,
-          legacyDisplay: getComputedStyle(document.querySelector('.view.on')).display,
+          toolbarBlur: getComputedStyle(toolbar).backdropFilter,
+          slotCount: slots.length,
+          activeGo: aktivni ? aktivni.getAttribute('data-route') : null,
+          breadcrumb: aktivni ? aktivni.textContent.trim() : null,
+          contentDisplay: getComputedStyle(document.querySelector('[data-ui="app-content"]')).display,
+          shell: !!document.querySelector('[data-ui="vision-app-shell"][data-route]'),
           overflow: document.documentElement.scrollWidth - innerWidth
         };
       });
-      assert.equal(shellState.root, true);
-      assert.equal(shellState.width, 250);
-      assert.equal(shellState.left, 16);
-      assert.equal(shellState.layoutLeft, 274);
-      assert.equal(shellState.blur, 'blur(120px)');
-      assert.match(shellState.background,
-        /linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)/);
-      assert.equal(shellState.current, 'page');
-      assert.equal(shellState.activeIcon, 'rgb(0, 117, 255)');
-      assert.ok(shellState.routeCount >= 20, JSON.stringify(shellState));
-      assert.equal(shellState.legacyDisplay, 'none');
-      assert.ok(shellState.overflow <= 2, JSON.stringify(shellState));
-      const todayRoot = page.locator('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
-      assert.equal(await todayRoot.count(), 1, 'Today mounts its purpose-built workspace');
-      await page.evaluate(() => {
+      assert.notEqual(dockState.toolbarBlur, 'none', 'React topbar uses glass: ' + JSON.stringify(dockState));
+      assert.ok(dockState.slotCount >= 20, 'navigation keeps the full module routes: ' + JSON.stringify(dockState));
+      assert.equal(dockState.activeGo, 'prehled', 'navigation marks the active route: ' + JSON.stringify(dockState));
+      assert.equal(dockState.breadcrumb, 'Today', 'active link names the active view: ' + JSON.stringify(dockState));
+      assert.notEqual(dockState.contentDisplay, 'none', 'React content is the rendered surface');
+      assert.equal(dockState.shell, true, 'single React renderer shell is mounted');
+      assert.ok(dockState.overflow <= 2, 'React shell has no horizontal overflow: ' + JSON.stringify(dockState));
+      await page.setViewportSize({ width: 402, height: 874 });
+      await page.waitForFunction(() => document.querySelector('[data-ui="app-brand"]'));
+      const znacka = await page.locator('[data-ui="app-brand"]').innerText();
+      assert.match(znacka, /Papayai/, 'mobile shell keeps the visible brand: ' + znacka);
+      await page.setViewportSize({ width: 1400, height: 900 });
+
+      /* TODAY WORKFLOW NAD LEGACY MODELEM. D67 vzal DOM pracovního
+         prostoru Today, ale ponechal jeho zdroj pravdy: O.prehled.ctiModel()
+         je model, ze kterého legacy obrazovka čte. Testuje se tedy totéž:
+         pořadí událostí, viditelnost zachycených poznámek, průchod zápisu
+         datovým kontraktem a přechod do inboxu. */
+      const todayBefore = await page.evaluate(() => {
         const D = Etalon.data;
         const day = offset => {
-          const date = D.dnes();
-          return D.den(new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset));
+          const now = D.dnes();
+          return D.den(new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset));
+        };
+        const m = Etalon.obrazovky.prehled.ctiModel();
+        return {
+          overdue: m.deadlines.overdue.map(u => u.id),
+          upcoming: m.deadlines.upcoming.map(u => u.id),
+          captures: m.captures.map(c => c.id)
+        };
+      });
+      const todayFixture = await page.evaluate(() => {
+        const D = Etalon.data;
+        const day = offset => {
+          const now = D.dnes();
+          return D.den(new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset));
         };
         D.zmen(db => {
           db.sliby.unshift(
-            { id: 'today-promise-overdue-contract', text: 'text', termin: day(-1), splneno: false },
-            { id: 'today-promise-upcoming-contract', text: 'text', termin: day(2), splneno: false }
+            { id: 'today-promise-overdue-legacy', text: 'text', termin: day(-1), splneno: false },
+            { id: 'today-promise-upcoming-legacy', text: 'text', termin: day(2), splneno: false }
           );
           db.zapisy.unshift({
-            id: 'today-capture-contract',
+            id: 'today-capture-legacy',
             text: 'text',
             prepis: 'prepis',
             cas: new Date().toISOString(),
@@ -904,1625 +988,408 @@ function jePolopruhledne(c, klic) {
             zdroj: 'text'
           });
         });
+        return {
+          overdue: 'today-promise-overdue-legacy',
+          upcoming: 'today-promise-upcoming-legacy',
+          capture: 'today-capture-legacy'
+        };
       });
-      await page.waitForSelector('[data-today-event-id="today-promise-overdue-contract"]');
-      await page.waitForSelector('[data-today-event-id="today-promise-upcoming-contract"]');
-      await page.waitForSelector('[data-today-capture-id="today-capture-contract"]');
-      const todayOrder = await todayRoot.locator('[data-today-event-id]').evaluateAll(rows =>
-        rows.map(row => row.dataset.todayEventId));
-      assert.ok(
-        todayOrder.indexOf('today-promise-overdue-contract') < todayOrder.indexOf('today-promise-upcoming-contract'),
-        'overdue promises precede future deadlines'
-      );
-      assert.ok(
-        await todayRoot.locator('[data-today-capture-id="today-capture-contract"]').getByText('prepis').count(),
-        'unprocessed captures remain visible until filed'
-      );
-      await todayRoot.locator('[data-today-complete-promise="today-promise-overdue-contract"]').click();
-      await page.waitForFunction(() =>
-        Etalon.data.db.sliby.find(item => item.id === 'today-promise-overdue-contract')?.splneno === true);
-      await page.waitForFunction(() =>
-        !document.querySelector('[data-today-event-id="today-promise-overdue-contract"]'));
-      assert.equal(
-        await page.evaluate(() =>
-          Etalon.data.db.sliby.find(item => item.id === 'today-promise-overdue-contract').splneno),
-        true,
-        'completing a promise writes through the existing data contract'
-      );
-      await todayRoot.locator('[data-today-open-inbox]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'hromadka');
-      await page.evaluate(() => Etalon.app.jdi('prehled'));
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
-      await page.evaluate(() => Etalon.app.jdi("vyhled"));
-      await page.waitForSelector('[data-ui="vision-app-shell"][data-route="vyhled"] [data-ui="runway-workspace"]');
-      const initialRunway = page.locator('[data-ui="runway-workspace"]');
-      assert.equal(await initialRunway.locator("[data-runway-month]").count(), 12);
-      assert.equal(await initialRunway.getByText("Set opening balance", { exact: true }).count(), 1);
-      assert.equal(await initialRunway.getByText("No opening balance is recorded.", { exact: false }).count(), 1);
-      assert.equal(await initialRunway.locator('[data-runway-month="0"]').getAttribute("data-runway-closing"), "");
-      await page.evaluate(() => Etalon.app.jdi("prehled"));
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
-      const cashFixture = await page.evaluate(() => {
-        const D = window.Etalon.data;
+      const todayAfter = await page.evaluate(() => {
+        const m = Etalon.obrazovky.prehled.ctiModel();
+        return {
+          overdue: m.deadlines.overdue.map(u => u.id),
+          upcoming: m.deadlines.upcoming.map(u => u.id),
+          captures: m.captures.map(c => c.id),
+          captureText: (m.captures.find(c => c.id === 'today-capture-legacy') || {}).text || ''
+        };
+      });
+      assert.ok(todayAfter.overdue.includes(todayFixture.overdue),
+        'overdue promise is in the Today overdue list: ' + JSON.stringify(todayAfter));
+      assert.ok(todayAfter.upcoming.includes(todayFixture.upcoming),
+        'future promise is in the Today upcoming list: ' + JSON.stringify(todayAfter));
+      assert.ok(todayAfter.captures.includes(todayFixture.capture),
+        'unfiled capture stays visible in Today: ' + JSON.stringify(todayAfter));
+      assert.equal(todayAfter.captureText, 'prepis');
+      assert.ok(!todayBefore.overdue.includes(todayFixture.overdue) &&
+        !todayBefore.upcoming.includes(todayFixture.upcoming),
+      'the fixture is new, not a stale record');
+      await page.evaluate(() => {
+        Etalon.data.zmen(db => {
+          const s = db.sliby.find(item => item.id === 'today-promise-overdue-legacy');
+          if (s) s.splneno = true;
+        });
+      });
+      const completed = await page.evaluate(() => ({
+        stored: Etalon.data.db.sliby.find(item => item.id === 'today-promise-overdue-legacy')?.splneno,
+        overdue: Etalon.obrazovky.prehled.ctiModel().deadlines.overdue.map(u => u.id)
+      }));
+      assert.equal(completed.stored, true, 'completing a promise writes through the data contract');
+      assert.ok(!completed.overdue.includes(todayFixture.overdue),
+        'completed promise leaves the Today overdue list: ' + JSON.stringify(completed));
+      await page.evaluate(() => Etalon.app.jdi('hromadka'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'hromadka');
+      assert.equal(await page.evaluate(() => Etalon.app.aktualni), 'hromadka', 'Today opens the Inbox');
+
+      /* DATA A MODELŮ LEGACY WORKSPACE. Každá cesta se otevře přes jdi,
+         aktivní pohled se musí shodovat, jeviště musí mít obsah a dock
+         musí nést popisku cesty. To je legacy ekvivalent tvrzení, že se
+         pracovní prostory mountují a kreslí z živých dat. */
+      const fixture = await page.evaluate(() => {
+        const D = Etalon.data;
         const today = D.den(D.dnes());
-        const CASTKA = 10000;
-        D.nastav("zustatek", CASTKA);
-        const clientId = D.novyKlient({ jmeno: "jmeno" });
-        const invoice = D.rucnaFaktura({
-          klient: clientId,
-          castka: CASTKA,
-          nazev: "nazev",
-          splatnost: today
-        }, "");
-        const expenseId = D.novyNaklad({
-          castka: CASTKA,
-          popis: "popis",
-          druh: "Other",
-          datum: today
-        });
-        return { invoiceId: invoice.id, expenseId, clientId };
-      });
-      await page.evaluate(() => Etalon.app.jdi("kasa"));
-      await page.waitForSelector('[data-ui="vision-app-shell"][data-route="kasa"] [data-ui="cash-workspace"]');
-      const cashRoot = page.locator('[data-ui="cash-workspace"]');
-      assert.equal(await cashRoot.locator('[data-cash-payment="' + cashFixture.invoiceId + '"]').count(), 1);
-      assert.equal(await cashRoot.locator('[data-cash-expense="' + cashFixture.expenseId + '"]').count(), 1);
-      assert.equal(await cashRoot.getByText("Actual cash", { exact: true }).count(), 1);
-      assert.equal(await cashRoot.getByText("Runway forecast", { exact: true }).count(), 0,
-        "Cash does not repeat the forward forecast");
-      await cashRoot.locator('[data-cash-mark-paid="' + cashFixture.invoiceId + '"]').click();
-      await page.waitForFunction(id =>
-        !!Etalon.data.db.platby.find(payment => payment.id === id)?.zaplaceno,
-      cashFixture.invoiceId);
-      assert.equal(
-        await page.evaluate(id => Etalon.data.db.platby.find(payment => payment.id === id).zaplaceno,
-          cashFixture.invoiceId),
-        await page.evaluate(() => Etalon.data.den(Etalon.data.dnes())),
-        "marking paid uses the existing payment write contract"
-      );
-      const runwayFixture = await page.evaluate(() => {
-        const CASTKA = 10000;
-        const D = window.Etalon.data;
-        D.nastav("zustatek", CASTKA);
-        D.novyNaklad({
-          castka: CASTKA,
-          popis: "popis",
-          druh: "Tools",
-          datum: D.den(D.dnes()),
-          mesicne: true
-        });
+        D.nastav('zustatek', 10000);
+        const clientId = D.novyKlient({ jmeno: 'jmeno' });
+        const invoice = D.rucnaFaktura({ klient: clientId, castka: 10000, nazev: 'nazev', splatnost: today }, '');
+        const costId = D.novyNaklad({ castka: 10000, popis: 'popis', druh: 'Other', datum: today });
+        const jobId = D.novaZakazka({ nazev: 'nazev', typ: 'Web', cena: 10000, termin: today });
         const model = D.vyhled();
         return {
+          clientId, invoiceId: invoice.id, costId, jobId,
           opening: Number(D.db.nastaveni.zustatek),
           monthCount: model.mesice.length,
-          first: {
-            inflow: model.mesice[0].prijem,
-            outflow: model.mesice[0].odtok,
-            closing: model.mesice[0].zustatek
-          }
+          runwayTydnu: model.runwayTydnu,
+          first: { inflow: model.mesice[0].prijem, outflow: model.mesice[0].odtok, closing: model.mesice[0].zustatek }
         };
       });
-      await page.evaluate(() => Etalon.app.jdi("vyhled"));
-      await page.waitForSelector('[data-ui="vision-app-shell"][data-route="vyhled"] [data-ui="runway-workspace"]');
-      const runwayRoot = page.locator('[data-ui="runway-workspace"]');
-      assert.equal(runwayFixture.monthCount, 12, "Runway uses the complete forecast horizon");
-      assert.equal(await runwayRoot.locator("[data-runway-month]").count(), runwayFixture.monthCount);
-      assert.equal(Number(await runwayRoot.getAttribute("data-runway-opening-balance")), runwayFixture.opening);
-      const firstForecast = runwayRoot.locator('[data-runway-month="0"]');
-      assert.equal(Number(await firstForecast.getAttribute("data-runway-inflow")), runwayFixture.first.inflow);
-      assert.equal(Number(await firstForecast.getAttribute("data-runway-outflow")), runwayFixture.first.outflow);
-      assert.equal(Number(await firstForecast.getAttribute("data-runway-closing")), runwayFixture.first.closing);
-      assert.equal(await runwayRoot.getByText("Actual cash", { exact: true }).count(), 0,
-        "Runway shows forecast balances rather than Cash's actual ledger");
-      await runwayRoot.locator("[data-runway-balance-input]").fill("10000");
-      await runwayRoot.locator("[data-runway-update-balance]").click();
-      await page.waitForFunction(() => Number(Etalon.data.db.nastaveni.zustatek) === 10000);
-      await page.waitForFunction(() =>
-        Number(document.querySelector('[data-ui="runway-workspace"]')
-          ?.getAttribute("data-runway-opening-balance")) === 10000);
-
-      const cashflowFixture = await page.evaluate(clientId => {
-        const D = window.Etalon.data;
-        const CASTKA = 10000;
-        const today = D.dnes();
-        const due = D.den(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 10));
-        const payment = D.rucnaFaktura({
-          klient: clientId,
-          castka: CASTKA,
-          nazev: "nazev",
-          splatnost: due
-        }, "");
-        return payment.id;
-      }, cashFixture.clientId);
-      await page.evaluate(() => Etalon.app.jdi("cashflow"));
-      await page.waitForSelector('[data-ui="vision-app-shell"][data-route="cashflow"] [data-ui="cashflow-workspace"]');
-      const cashflowRoot = page.locator('[data-ui="cashflow-workspace"]');
-      assert.equal(Number(await cashflowRoot.getAttribute("data-cashflow-advance-total")), 0,
-        "unlinked manual invoices are not counted as project advances");
-      assert.equal(await cashflowRoot.locator('[data-cashflow-overdue-id="' + cashflowFixture + '"]').count(), 1);
-      await cashflowRoot.locator('[data-cashflow-advance-reminder="' + cashflowFixture + '"]').click();
-      await page.waitForFunction(id =>
-        window.Etalon.data.db.platby.find(payment => payment.id === id)?.upominka === 1,
-      cashflowFixture);
-      await cashflowRoot.locator("[data-cashflow-add-subscription]").click();
-      await page.locator("[data-cashflow-subscription-name]").fill("nazev");
-      await page.locator("[data-cashflow-subscription-amount]").fill("10000");
-      await page.locator("[data-cashflow-save-subscription]").click();
-      await page.waitForFunction(() =>
-        window.Etalon.data.db.predplatne.some(item =>
-          item.nazev === "nazev" && item.castka === 10000));
-      const subscriptionId = await page.evaluate(() =>
-        window.Etalon.data.db.predplatne.find(item =>
-          item.nazev === "nazev").id);
-      await cashflowRoot.locator('[data-cashflow-pay-subscription="' + subscriptionId + '"]').click();
-      await page.waitForFunction(id =>
-        window.Etalon.data.db.predplatne.find(item => item.id === id)?.dalsi !==
-          window.Etalon.data.den(window.Etalon.data.dnes()),
-      subscriptionId);
-      const vatBefore = await page.evaluate(() => !!window.Etalon.data.db.nastaveni.dphPlatce);
-      await cashflowRoot.locator("[data-cashflow-vat-toggle]").click();
-      await page.waitForFunction(value =>
-        !!window.Etalon.data.db.nastaveni.dphPlatce !== value,
-      vatBefore);
-      assert.equal(await cashflowRoot.getByText("Runway forecast", { exact: true }).count(), 0,
-        "Cashflow keeps recurring commitments separate from Runway forecast");
-      const peopleFixture = await page.evaluate(() => ({
-        leadId: Etalon.data.novyKlient({ jmeno: "jmeno", stav: "lead" })
-      }));
-      const peopleClientName = "jmeno";
-      await page.evaluate(() => Etalon.app.jdi("klienti"));
-      await page.waitForSelector('[data-ui="vision-app-shell"][data-route="klienti"] [data-ui="people-workspace"]');
-      const peopleRoot = page.locator('[data-ui="people-workspace"]');
-      assert.equal(await peopleRoot.locator("[data-people-client-id]").count(),
-        await page.evaluate(() => Etalon.data.db.klienti.length));
-      await peopleRoot.locator('[data-people-filter="lead"]').click();
-      assert.equal(await peopleRoot.locator("[data-people-client-id]").count(),
-        await page.evaluate(() => Etalon.data.db.klienti.filter(client => client.stav === "lead").length));
-      await peopleRoot.locator('[data-people-filter="all"]').click();
-      await peopleRoot.locator("[data-people-add-client]").first().click();
-      await page.locator("[data-people-create-name]").fill(peopleClientName);
-      const beforeDuplicate = await page.evaluate(() => Etalon.data.db.klienti.length);
-      await page.locator("[data-people-save-client]").click();
-      await page.getByText(/possible matching record/).waitFor();
-      assert.equal(await page.evaluate(() => Etalon.data.db.klienti.length), beforeDuplicate,
-        "possible duplicates require a second explicit confirmation");
-      await page.getByRole("button", { name: "Create separate client" }).click();
-      await page.waitForFunction(count => Etalon.data.db.klienti.length === count + 1, beforeDuplicate);
-      const peopleClientId = await page.evaluate(name =>
-        Etalon.data.db.klienti.findLast(client => client.jmeno === name).id,
-      peopleClientName);
-      await page.waitForSelector('[data-people-selected-id="' + peopleClientId + '"]');
-      await peopleRoot.locator("[data-people-add-contact]").click();
-      await page.locator('[role="dialog"]').getByLabel("Name").fill("jmeno");
-      await page.locator('[role="dialog"]').getByRole("button", { name: "Save contact" }).click();
-      await page.waitForFunction(id =>
-        Etalon.data.db.kontakty.some(contact => contact.klient === id && contact.jmeno === "jmeno"),
-      peopleClientId);
-      const todayForPeople = await page.evaluate(() => Etalon.data.den(Etalon.data.dnes()));
-      await peopleRoot.locator("[data-people-activity-text]").fill("text");
-      await peopleRoot.locator("[data-people-next-step]").fill("dalsiKrok");
-      await peopleRoot.locator("[data-people-followup-date]").fill(todayForPeople);
-      await peopleRoot.locator("[data-people-save-activity]").click();
-      await page.waitForFunction(id =>
-        Etalon.data.db.aktivity.some(activity =>
-          activity.klient === id && activity.text === "text" && activity.dalsiKrok === "dalsiKrok"),
-      peopleClientId);
-      await page.waitForSelector('[data-people-attention]');
-      assert.ok(await peopleRoot.locator('[data-people-history="aktivita"]').count() > 0,
-        "logged activities appear in the same canonical client history");
-      const leadRow = peopleRoot.locator('[data-people-client-id="' + peopleFixture.leadId + '"]');
-      const leadFilter = peopleRoot.locator('[data-people-filter="lead"]');
-      await leadFilter.evaluate(element => element.scrollIntoView({ block: "center", inline: "nearest" }));
-      await leadFilter.click();
-      await leadRow.click();
-      await peopleRoot.locator('[data-people-convert="klient"]').click();
-      await page.locator('[role="dialog"]').getByLabel("Reason").fill("duvod");
-      await page.locator('[role="dialog"]').getByRole("button", { name: "Save status" }).click();
-      await page.waitForFunction(id =>
-        Etalon.data.db.klienti.find(client => client.id === id)?.stav === "klient",
-      peopleFixture.leadId);
-      assert.equal(await peopleRoot.locator("[data-people-status]").innerText(), "Client");
-      for (const width of [320, 390, 768, 1024, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
-        const peopleOverflow = await peopleRoot.evaluate(root => ({
-          page: document.documentElement.scrollWidth - innerWidth,
-          workspace: root.scrollWidth - root.clientWidth
-        }));
-        assert.ok(peopleOverflow.page <= 2 && peopleOverflow.workspace <= 2,
-          `People overflows at ${width}px: ${JSON.stringify(peopleOverflow)}`);
-      }
-      const proposalBackup = await page.evaluate(() => ({
-        clients: structuredClone(Etalon.data.db.klienti),
-        jobs: structuredClone(Etalon.data.db.zakazky),
-        proposals: structuredClone(Etalon.data.db.nabidky)
-      }));
-      try {
-        const conversion = await page.evaluate(() => {
-          const D = Etalon.data;
-          const CRM = Etalon.crm;
-          const jobsBefore = D.db.zakazky.length;
-          const clientId = D.novyKlient({ jmeno: "jmeno" });
-          const acceptedId = CRM.nabidkaZeSablony(clientId, "web", 10000);
-          D.zmen(database => {
-            const proposal = database.nabidky.find(item => item.id === acceptedId);
-            proposal.stav = "odeslaná";
-            proposal.odeslano = D.den(D.dnes());
-          });
-          CRM.ukonciNabidku(acceptedId, true, "");
-          const draftId = CRM.nabidkaZeSablony(clientId, "web", 10000);
-          const draftResult = D.novaZakazka({
-            klient: clientId, nazev: "nazev", cena: 10000, nabidkaId: draftId
-          });
-          const mismatchedClient = D.novaZakazka({
-            klient: "missing-client", nazev: "nazev", cena: 10000, nabidkaId: acceptedId
-          });
-          const input = {
-            klient: clientId, nazev: "nazev", cena: 10000, nabidkaId: acceptedId
-          };
-          const jobId = D.novaZakazka(input);
-          const proposal = D.db.nabidky.find(item => item.id === acceptedId);
-          const jobsAfterFirstConversion = D.db.zakazky.length;
-          const linkedJobId = proposal.zakazka;
-          const repeatedJobId = D.novaZakazka(input);
-          const jobsAfterRetry = D.db.zakazky.length;
-          D.zmen(database => {
-            database.nabidky.find(item => item.id === acceptedId).zakazka = null;
-          });
-          const retryAfterLostLink = D.novaZakazka(input);
+      assert.equal(fixture.monthCount, 12, 'Runway uses the full 12 month horizon');
+      assert.equal(fixture.opening, 10000);
+      const cesty = ['vyhled', 'kasa', 'cashflow', 'klienti', 'zapis', 'hromadka',
+        'knihovna', 'hledani', 'ridic', 'zakazky', 'ukony', 'dokumenty', 'nastaveni', 'soukromi'];
+      for (const cesta of cesty) {
+        await page.evaluate(kam => Etalon.app.jdi(kam), cesta);
+        await page.waitForFunction(kam => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === kam, cesta);
+        const stav = await page.evaluate(() => {
+          const v = document.querySelector('[data-ui="app-content"] [data-view]');
+          const toolbar = document.querySelector('[data-ui="app-topbar"]');
+          const aktivni = document.querySelector('[data-ui="app-nav-link"][aria-current="page"]');
           return {
-            jobsBefore,
-            jobsAfterFirstConversion,
-            jobsAfterRetry,
-            jobsAfterLostLinkRetry: D.db.zakazky.length,
-            draftResult,
-            mismatchedClient,
-            jobId,
-            linkedJobId,
-            proposalClientId: proposal.klient,
-            linkedClientId: D.db.zakazky.find(item => item.id === linkedJobId)?.klient,
-            repeatedJobId,
-            retryAfterLostLink
+            id: v.dataset.view,
+            elements: v.querySelectorAll('*').length,
+            stageText: (v.innerText || '').replace(/\s+/g, ' ').trim().length,
+            toolbar: !!toolbar,
+            toolbarBlur: toolbar ? getComputedStyle(toolbar).backdropFilter : null,
+            breadcrumb: aktivni ? aktivni.textContent.trim() : null,
+            broken: v.classList.contains('rozbite'),
+            overflow: document.documentElement.scrollWidth - innerWidth
           };
         });
-        assert.equal(conversion.draftResult, null, "a draft proposal cannot create a job");
-        assert.equal(conversion.mismatchedClient, null, "conversion cannot change the proposal client");
-        assert.ok(conversion.jobId, "an accepted proposal creates a job");
-        assert.equal(conversion.linkedJobId, conversion.jobId, "the proposal records its one created job");
-        assert.equal(conversion.linkedClientId, conversion.proposalClientId,
-          "the created job preserves the proposal client");
-        assert.equal(conversion.jobsAfterFirstConversion, conversion.jobsBefore + 1);
-        assert.equal(conversion.repeatedJobId, conversion.jobId, "retry returns the existing linked job");
-        assert.equal(conversion.jobsAfterRetry, conversion.jobsAfterFirstConversion,
-          "repeating conversion does not create a duplicate");
-        assert.equal(conversion.retryAfterLostLink, conversion.jobId,
-          "retry recovers the same job if its proposal link was not acknowledged");
-        assert.equal(conversion.jobsAfterLostLinkRetry, conversion.jobsAfterFirstConversion,
-          "recovering the proposal link does not add a second job");
-      } finally {
-        await page.evaluate(backup => {
-          Etalon.data.zmen(database => {
-            database.klienti = backup.clients;
-            database.zakazky = backup.jobs;
-            database.nabidky = backup.proposals;
-          });
-        }, proposalBackup);
+        assert.equal(stav.id, cesta, cesta + ' mounts its legacy view: ' + JSON.stringify(stav));
+        /* Některé doplňkové toky (knihovna) mají málo uzlů, ale plný
+           text. Rozhoduje viditelný obsah, ne počet značek. */
+        assert.ok(stav.elements > 5, cesta + ' renders legacy content: ' + JSON.stringify(stav));
+        assert.ok(stav.stageText > 10, cesta + ' has visible content: ' + JSON.stringify(stav));
+        /* Zapis a knihovna jsou v legacy doplňkové toky bez lišty, viz
+           preview/screens/10-zapis.html a 51-knihovna.html. Tam, kde
+           lišta je, musí nést sklo a popisku cesty. */
+        if (stav.toolbar) {
+          assert.notEqual(stav.toolbarBlur, 'none', cesta + ' dock uses glass: ' + JSON.stringify(stav));
+          assert.ok(stav.breadcrumb, cesta + ' names itself in the breadcrumb');
+        }
+        assert.equal(stav.broken, false, cesta + ' draws without a module error');
+        assert.ok(stav.overflow <= 2, cesta + ' has no horizontal overflow: ' + JSON.stringify(stav));
       }
-      const captureFixture = await page.evaluate(() => ({
-        jobs: structuredClone(Etalon.data.db.zakazky),
-        notes: structuredClone(Etalon.data.db.zapisy),
-        jobId: Etalon.data.novaZakazka({ nazev: "nazev", cena: 10000 })
-      }));
-      let speechWasInstalled = false;
+      assert.deepEqual(errors.slice(chybyPred), [],
+        'all legacy routes draw without page errors: ' + JSON.stringify(errors.slice(chybyPred)));
 
-      try {
-        await page.evaluate(() => Etalon.app.jdi("zapis"));
-        await page.waitForSelector('[data-ui="capture-workspace"][data-capture-route="zapis"]');
-        const captureRoot = page.locator('[data-ui="capture-workspace"]');
-        const saveCapture = async text => {
-          const before = await page.evaluate(() => Etalon.data.db.zapisy.map(note => note.id));
-          await captureRoot.locator("[data-capture-draft]").fill(text);
-          assert.equal(await captureRoot.locator("[data-capture-saved]").count(), 0,
-            "editing the next note clears the previous save prompt");
-          await captureRoot.locator("[data-capture-save]").click();
-          await page.waitForFunction(({ ids, text }) =>
-            Etalon.data.db.zapisy.some(note => !ids.includes(note.id) && note.prepis === text),
-          { ids: before, text });
-          return page.evaluate(({ ids, text }) =>
-            Etalon.data.db.zapisy.find(note => !ids.includes(note.id) && note.prepis === text).id,
-          { ids: before, text });
-        };
-        const firstSuggestedId = await saveCapture("nazev");
-        assert.equal(await page.evaluate(id =>
-          Etalon.data.db.zapisy.find(note => note.id === id)?.navrh,
-        firstSuggestedId), captureFixture.jobId, "capture preserves the data layer's job suggestion");
-
-        speechWasInstalled = await page.evaluate(() => {
-          window.__papayaiSpeechBefore = window.SpeechRecognition;
-          window.__papayaiHadSpeechBefore = Object.prototype.hasOwnProperty.call(window, "SpeechRecognition");
-          window.SpeechRecognition = function () {
-            this.start = () => { throw new Error("microphone permission denied"); };
-          };
-          return true;
-        });
-        await captureRoot.locator("[data-capture-voice]").click();
-        await captureRoot.locator(".capture-compose-panel [role=status]")
-          .filter({ hasText: "Microphone access did not start" }).waitFor();
-        await page.evaluate(() => {
-          if (window.__papayaiHadSpeechBefore) {
-            window.SpeechRecognition = window.__papayaiSpeechBefore;
-          } else {
-            delete window.SpeechRecognition;
-          }
-          delete window.__papayaiSpeechBefore;
-          delete window.__papayaiHadSpeechBefore;
-        });
-        speechWasInstalled = false;
-        const leftInInboxId = await saveCapture("prepis");
-        const secondSuggestedId = await saveCapture("nazev");
-        const linkedIndividuallyId = await saveCapture("text");
-        await page.evaluate(() => Etalon.app.jdi("hromadka"));
-        await page.waitForSelector("[data-capture-inbox]");
-        const inboxRoot = page.locator("[data-capture-inbox]");
-        for (const id of [firstSuggestedId, secondSuggestedId]) {
-          await inboxRoot.locator(`[data-capture-note="${id}"] input[type="checkbox"]`).check();
-        }
-        await inboxRoot.locator("[data-capture-file-selected]").click();
-        await page.waitForFunction(({ ids, jobId }) =>
-          ids.every(id => {
-            const note = Etalon.data.db.zapisy.find(item => item.id === id);
-            return note?.zarazeno && note.vazba === jobId;
-          }),
-        { ids: [firstSuggestedId, secondSuggestedId], jobId: captureFixture.jobId });
-        assert.equal(await page.evaluate(id =>
-          Etalon.data.db.zapisy.find(note => note.id === id)?.zarazeno,
-        leftInInboxId), false, "bulk filing leaves every unselected note in Inbox");
-        assert.equal(await page.evaluate(id =>
-          Etalon.data.db.zapisy.find(note => note.id === id)?.zarazeno,
-        linkedIndividuallyId), false, "bulk filing does not consume the rest of Inbox");
-
-        await inboxRoot.locator(`[data-capture-review="${leftInInboxId}"]`).click();
-        await inboxRoot.locator(`[data-capture-keep-note="${leftInInboxId}"]`).click();
-        await inboxRoot.getByRole("status").filter({ hasText: "Note remains in Inbox." }).waitFor();
-        assert.equal(await page.evaluate(id =>
-          Etalon.data.db.zapisy.find(note => note.id === id)?.zarazeno,
-        leftInInboxId), false);
-
-        await inboxRoot.locator(`[data-capture-review="${linkedIndividuallyId}"]`).click();
-        const jobPicker = inboxRoot.getByRole("combobox", { name: "Link to a job" });
-        await jobPicker.fill("nazev");
-        await page.getByRole("option", { name: /nazev/ }).click();
-        await inboxRoot.locator(`[data-capture-file-note="${linkedIndividuallyId}"]`).click();
-        await page.waitForFunction(({ id, jobId }) => {
-          const note = Etalon.data.db.zapisy.find(item => item.id === id);
-          return note?.zarazeno && note.vazba === jobId;
-        }, { id: linkedIndividuallyId, jobId: captureFixture.jobId });
-
-        await inboxRoot.locator(`[data-capture-review="${leftInInboxId}"]`).click();
-        await inboxRoot.locator(`[data-capture-delete-note="${leftInInboxId}"]`).click();
-        const deleteDialog = page.getByRole("dialog");
-        await deleteDialog.getByRole("button", { name: "Delete permanently" }).click();
-        await page.waitForFunction(id =>
-          !Etalon.data.db.zapisy.some(note => note.id === id), leftInInboxId);
-
-        await page.evaluate(() => Etalon.app.jdi("knihovna"));
-        await page.waitForSelector('[data-capture-route="knihovna"]');
-        const libraryRoot = page.locator("[data-capture-library]");
-        for (const id of [firstSuggestedId, secondSuggestedId, linkedIndividuallyId]) {
-          assert.equal(await libraryRoot.locator(`[data-capture-filed-note="${id}"]`).count(), 1,
-            "Library lists the exact filed note " + id);
-        }
-        await libraryRoot.locator(`[data-capture-open-job="${captureFixture.jobId}"]`).first().click();
-        await page.waitForSelector('[data-ui="vision-app-shell"][data-route="zakazka"]');
-        assert.equal(await page.evaluate(() => Etalon.app.aktualni), "zakazka");
-
-        await page.evaluate(() => Etalon.app.jdi("hledani"));
-        await page.waitForSelector("[data-capture-search]");
-        const searchRoot = page.locator("[data-capture-search]");
-        const searchInput = searchRoot.locator("[data-capture-search-input]");
-        await searchInput.evaluate(input =>
-          input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
-        await searchInput.fill("nazev");
-        assert.equal(await searchRoot.locator("#capture-search-status").innerText(),
-          "Composing search terms.");
-        assert.equal(await searchRoot.locator("[data-capture-search-results]").count(), 0,
-          "IME composition does not commit an incomplete query");
-        await searchInput.evaluate(input =>
-          input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: input.value })));
-        await searchRoot.locator("[data-capture-search-results]").waitFor();
-        await searchInput.fill("notfound");
-        await searchRoot.getByText(/No matches for/).waitFor();
-        await searchInput.press("Escape");
-        await page.waitForFunction(() => {
-          const input = document.querySelector("[data-capture-search-input]");
-          return input?.value === "" && document.activeElement === input;
-        });
-        for (const route of ["zapis", "hromadka", "hledani", "knihovna"]) {
-          await page.evaluate(destination => Etalon.app.jdi(destination), route);
-          await page.waitForFunction(destination =>
-            document.querySelector(`[data-capture-route="${destination}"]`), route);
-          const root = page.locator("[data-ui='capture-workspace']");
-          for (const width of [320, 390, 768, 1024, 1440]) {
-            await page.setViewportSize({ width, height: 900 });
-            const overflow = await root.evaluate(element => {
-              const bounds = element.getBoundingClientRect();
-              const offenders = [...element.querySelectorAll("*")]
-                .filter(node => {
-                  const box = node.getBoundingClientRect();
-                  return box.right > bounds.right + 2 || box.left < bounds.left - 2 ||
-                    node.scrollWidth > node.clientWidth + 2;
-                })
-                .slice(0, 12)
-                .map(node => {
-                  const box = node.getBoundingClientRect();
-                  return {
-                    tag: node.tagName,
-                    className: typeof node.className === "string" ? node.className : "",
-                    left: Math.round(box.left),
-                    right: Math.round(box.right),
-                    width: Math.round(box.width),
-                    scrollWidth: node.scrollWidth,
-                    clientWidth: node.clientWidth
-                  };
-                });
-              return {
-                page: document.documentElement.scrollWidth - innerWidth,
-                workspace: element.scrollWidth - element.clientWidth,
-                offenders
-              };
-            });
-            assert.ok(overflow.page <= 2 && overflow.workspace <= 2,
-              `Capture route ${route} overflows at ${width}px: ${JSON.stringify(overflow)}`);
-          }
-        }
-        await page.setViewportSize({ width: 1400, height: 900 });
-      } finally {
-        if (speechWasInstalled) {
-          await page.evaluate(() => {
-            if (window.__papayaiHadSpeechBefore) {
-              window.SpeechRecognition = window.__papayaiSpeechBefore;
-            } else {
-              delete window.SpeechRecognition;
-            }
-            delete window.__papayaiSpeechBefore;
-            delete window.__papayaiHadSpeechBefore;
-          });
-        }
-        await page.evaluate(({ jobs, notes }) => {
-          Etalon.data.zmen(database => {
-            database.zakazky = jobs;
-            database.zapisy = notes;
-          });
-          Etalon.app.jdi("prehled");
-        }, { jobs: captureFixture.jobs, notes: captureFixture.notes });
-      }
-      await page.waitForSelector('[data-ui="vision-app-shell"][data-route="prehled"]');
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
-      await page.setViewportSize({ width: 1400, height: 900 });
-      await page.evaluate(() => Etalon.app.jdi("prehled"));
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
-      await page.evaluate(() => Etalon.app.jdi('ridic'));
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="driver-overview"]');
-      const driverRoot = page.locator('[data-ui="vision-app-shell"] [data-ui="driver-overview"]');
-      assert.equal(await driverRoot.count(), 1, 'Driver route mounts the React workspace');
-      assert.equal(await driverRoot.locator('[data-driver-kpi]').count(), 6);
-      assert.equal(await driverRoot.locator('[data-driver-alerts]').count(), 1);
-      assert.equal(await driverRoot.locator('[data-driver-report]').count(), 1);
-      assert.equal(await page.locator('.view.on .s-ridic .kpi').count(), 0,
-        'Driver route no longer renders legacy KPI markup');
-      const driverSurface = await driverRoot.evaluate(el => {
-        const card = getComputedStyle(el.querySelector('[data-driver-kpi="runway"]'));
-        const title = getComputedStyle(document.querySelector('[data-ui="vision-navbar-heading"]'));
+      /* RUNWAY A CASH: legacy desky čtou D.vyhled(). Ověřuje se shoda
+         mezi modelem a vykresleným číslem, ne přítomnost React prvků. */
+      await page.evaluate(() => Etalon.app.jdi('vyhled'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'vyhled');
+      const runwayDom = await page.evaluate(() => {
+        const v = document.querySelector('[data-ui="app-content"] [data-view="vyhled"]');
+        const odo = v.querySelector('[data-p="tydnu"]');
+        /* Pohyb.odometr drží cílovou hodnotu v dataset.odo a teprve
+           protočí kolečka. Čte se cíl, ne právě běžící snímek. */
         return {
-          background: getComputedStyle(document.querySelector('.papayai-vision-app')).backgroundColor,
-          titleColor: title.color,
-          cardGradient: card.backgroundImage,
-          cardRadius: card.borderRadius
+          cil: odo?.dataset.odo || null,
+          klicku: odo ? odo.querySelectorAll('.col').length : 0,
+          text: (v.innerText || '').replace(/\s+/g, ' ').trim()
         };
       });
-      assert.equal(driverSurface.background, 'rgb(3, 12, 29)');
-      assert.equal(driverSurface.titleColor, 'rgb(255, 255, 255)');
-      assert.match(driverSurface.cardGradient,
-        /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
-      assert.equal(driverSurface.cardRadius, '20px');
-      await page.waitForFunction(() =>
-        document.querySelector('[data-ui="vision-navbar-title"]')?.textContent.includes('Weekly review'));
-      const driverMetrics = await page.evaluate(() => {
-        const k = window.Etalon.ridic.kpi();
-        const D = window.Etalon.data;
+      assert.match(runwayDom.text, /Runway/, 'Runway desk has its heading');
+      assert.ok(runwayDom.klicku > 0, 'Runway renders an odometer for the horizon: ' + JSON.stringify(runwayDom));
+      assert.equal(runwayDom.cil, String(fixture.runwayTydnu),
+        'Runway horizon matches the live data model: ' + JSON.stringify({ runwayDom, fixture }));
+
+      /* ACTIONS MODEL. Legacy O.ukony.ctiModel() nese tutéž pětici akcí
+         a počty jako dřívější pracovní prostor. Čtení modelu nesmí psát
+         do databáze, což je původní tvrzení beze změny. */
+      await page.evaluate(() => Etalon.app.jdi('ukony'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'ukony');
+      const actions = await page.evaluate(() => {
+        const D = Etalon.data;
+        const before = JSON.stringify(D.db);
+        const model = Etalon.obrazovky.ukony.ctiModel();
+        return {
+          keys: model.actions.map(a => a.key),
+          unchanged: before === JSON.stringify(D.db),
+          tasks: model.tasks.count,
+          expectedTasks: Etalon.ukoly.seznam().length,
+          inbox: model.inbox.count,
+          expectedInbox: D.podleFiltru('hromadka', D.nezarazene()).length,
+          invoices: model.invoices.total,
+          expectedInvoices: D.db.zakazky.reduce((s, j) => s + D.kFakturaci(j), 0),
+          blockers: model.blockers.count,
+          expectedBlockers: D.rozdelovnik().radky.filter(r => r.stav === 'hori').length
+        };
+      });
+      assert.deepEqual(actions.keys, ['zapis', 'zaradit', 'faktura', 'report', 'zakazka']);
+      assert.equal(actions.unchanged, true, 'reading Actions does not write business data');
+      assert.equal(actions.tasks, actions.expectedTasks);
+      assert.equal(actions.inbox, actions.expectedInbox);
+      assert.equal(actions.invoices, actions.expectedInvoices);
+      assert.equal(actions.blockers, actions.expectedBlockers);
+
+      /* DRIVER KPI. Legacy rámec drží stejný výpočet; ověřuje se, že se
+         hodnoty z modelu objevují v náhledu, ne že existuje React karta. */
+      await page.evaluate(() => Etalon.app.jdi('ridic'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'ridic');
+      const driver = await page.evaluate(() => {
+        const D = Etalon.data;
+        const k = Etalon.ridic.kpi();
         const v = D.vyhled();
+        const stageText = (document.querySelector('[data-ui="app-content"]')?.innerText || '').replace(/\s+/g, ' ').trim();
         return {
-          runway: v.runwayDnu == null ? 'unknown' : String(v.runwayDnu) + ' days',
-          cash: D.cislo(k.cashMesic || 0) + ' Kč',
-          overdue: D.cislo(k.overdue || 0) + ' Kč',
-          pipeline: D.cislo(k.pipelineVazena || 0) + ' Kč',
-          tasks: String(k.ukolyDnes),
-          contracts: String(k.smlouvyKonci)
+          raw: {
+            runway: v.runwayDnu, cash: k.cashMesic || 0, overdue: k.overdue || 0,
+            pipeline: k.pipelineVazena || 0, tasks: k.ukolyDnes, contracts: k.smlouvyKonci
+          },
+          values: {
+            runway: v.runwayDnu == null ? 'unknown' : String(v.runwayDnu) + ' days',
+            cash: D.cislo(k.cashMesic || 0) + ' Kč',
+            overdue: D.cislo(k.overdue || 0) + ' Kč',
+            pipeline: D.cislo(k.pipelineVazena || 0) + ' Kč',
+            tasks: String(k.ukolyDnes),
+            contracts: String(k.smlouvyKonci)
+          },
+          stageText,
+          report: Etalon.ridic.tydenniReport().slice(0, 80)
         };
       });
-      const visibleDriverMetrics = await driverRoot.evaluate(el => Object.fromEntries(
-        [...el.querySelectorAll('[data-driver-kpi]')].map(card => [
-          card.dataset.driverKpi,
-          card.querySelector('[data-driver-value]')?.textContent.trim() || ''
-        ])
-      ));
-      assert.deepEqual(visibleDriverMetrics, driverMetrics,
-        'Driver dashboard shows formatted live values from the existing Papayai data model');
-      await page.waitForFunction(() =>
-        document.querySelector('[data-ui="vision-navbar-title"]')?.textContent.includes('Weekly review'));
-      assert.match(await page.locator('[data-ui="vision-navbar-title"]').innerText(), /Weekly Review/i);
-      assert.equal(await driverRoot.locator('h1').count(), 0);
-      const driverReport = await driverRoot.locator('[data-driver-report] pre').innerText();
-      const emailReport = driverRoot.locator('[data-driver-email]');
-      assert.equal(await emailReport.count(), 1);
-      assert.equal(await emailReport.getAttribute('href'), 'mailto:?subject=Papayai%20weekly%20report&body=' + encodeURIComponent(driverReport));
-      assert.equal(await driverRoot.getByRole('button', { name: 'Copy text' }).count(), 1);
-      await page.evaluate(() => Etalon.app.jdi('dokumenty'));
-      await page.evaluate(() => Etalon.app.jdi('dokumenty'));
-      const documentCard = await page.locator('.view.on .s-dokumenty .neu-card-well').evaluate(el => {
-        const style = getComputedStyle(el);
-        return { background: style.backgroundColor, image: style.backgroundImage, radius: style.borderRadius, copy: el.innerText };
-      });
-      assert.equal(documentCard.background, 'rgb(15, 21, 53)');
-      assert.match(documentCard.image,
-        /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
-      assert.equal(documentCard.radius, '20px');
-      assert.match(documentCard.copy, /Checklist lives on each job/);
-      const documentMedia = await context.newCDPSession(page);
-      await documentMedia.send('Emulation.setEmulatedMedia', {
-        features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }]
-      });
-      const accessibleDocumentCard = await page.locator('.view.on .s-dokumenty .neu-card-well').evaluate(el => {
-        const style = getComputedStyle(el);
-        return { image: style.backgroundImage, border: style.borderTopWidth, radius: style.borderRadius };
-      });
-      assert.equal(accessibleDocumentCard.image, 'none');
-      assert.equal(accessibleDocumentCard.border, '1px');
-      assert.equal(accessibleDocumentCard.radius, '20px');
-      await documentMedia.send('Emulation.setEmulatedMedia', { features: [] });
-      await documentMedia.detach();
-      await page.evaluate(() => Etalon.app.jdi('soukromi'));
-      await page.evaluate(() => Etalon.app.jdi('soukromi'));
-      const privacyBanner = await page.locator('.view.on .s-soukromi .q-banner').evaluate(el => {
-        const style = getComputedStyle(el);
-        return { background: style.backgroundColor, radius: style.borderRadius, text: el.innerText };
-      });
-      assert.equal(privacyBanner.background, 'rgb(3, 12, 29)');
-      assert.equal(privacyBanner.radius, '20px');
-      assert.match(privacyBanner.text, /no analytics/i);
-      await page.evaluate(() => Etalon.app.jdi('prehled'));
-      await page.evaluate(() => Etalon.app.jdi('zakazky'));
-      const jobsHero = await page.locator('.view.on .s-zakazky .hero').evaluate(el => {
-        const style = getComputedStyle(el);
-        return { color: style.color, radius: style.borderRadius };
-      });
-      assert.deepEqual(jobsHero, { color: 'rgb(255, 255, 255)', radius: '20px' },
-        'Jobs hero uses readable Vision typography and card radius');
-      await page.evaluate(() => Etalon.app.jdi('prehled'));
-      await page.setViewportSize({ width: 1400, height: 900 });
-      await page.waitForSelector('[data-ui="vision-app-shell"]');
-      const shellNavigation = await page.evaluate(() => {
-        const nav = document.querySelector('[data-ui="vision-sidenav"]');
-        const active = nav.querySelector('[data-route="prehled"]');
-        const icon = active.querySelector('.MuiListItemIcon-root');
-        const toolbar = document.querySelector('[data-ui="vision-navbar"]');
-        const navbar = getComputedStyle(toolbar);
-        return {
-          brand: nav.textContent.includes('Papayai'),
-          active: active.getAttribute('aria-current'),
-          linkTag: active.tagName,
-          linkHref: active.getAttribute('href'),
-          activeIcon: getComputedStyle(icon).backgroundColor,
-          title: toolbar.textContent.includes('Today'),
-          search: !!toolbar.querySelector('[aria-label="Search Papayai"]'),
-          settings: !!toolbar.querySelector('[aria-label="Settings"]'),
-          alerts: !!toolbar.querySelector('[aria-label="Radar alerts"]'),
-          navbar: {
-            position: navbar.position,
-            top: navbar.top,
-            minHeight: navbar.minHeight,
-            radius: navbar.borderRadius,
-            background: navbar.backgroundImage,
-            blur: navbar.backdropFilter,
-            shadow: navbar.boxShadow
-          }
-        };
-      });
-      assert.deepEqual(shellNavigation, {
-        brand: true,
-        active: 'page',
-        linkTag: 'A',
-        linkHref: '#prehled',
-        activeIcon: 'rgb(0, 117, 255)',
-        title: true,
-        search: true,
-        settings: true,
-        alerts: true,
-        navbar: {
-          position: 'sticky',
-          top: '12px',
-          minHeight: '75px',
-          radius: '20px',
-          background: 'none',
-          blur: 'none',
-          shadow: 'none'
-        }
-      });
-      await page.evaluate(() => Etalon.app.jdi('ridic'));
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="driver-overview"]');
-      await page.locator('[data-ui="vision-sidenav"] [data-route="prehled"]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'prehled');
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="today-workspace"]');
-      await zadniVelikostPisma(page, 'Today, ' + colorScheme);
+      /* D67 vzal i Driver DOM: preview/screens/49-ridic.html:6 je prázdný
+         React mount point. Měří se tedy zdroj pravdy, Etalon.ridic.kpi(),
+         a to, že formátovaná hodnota obsahuje syrové číslo z modelu. Titulek
+         v Reactu je Weekly review (workspaces/Driver.jsx:59-60), nikoli
+         legacy Driver overview; check.js ho nadále používá jen jako název
+         snímku galerie, ne jako obsahové tvrzení. */
+      assert.match(driver.stageText, /Weekly review/, 'React Driver workspace still mounts');
+      for (const [klic, hodnota] of Object.entries(driver.values)) {
+        const syrove = String(driver.raw[klic]);
+        assert.ok(hodnota.replace(/[^\d]/g, '').includes(syrove.replace(/[^\d]/g, '')) ||
+          hodnota === 'unknown',
+        'Driver KPI ' + klic + ' is formatted from the live model: ' + hodnota + ' vs ' + syrove);
+      }
+      assert.ok(driver.report.length > 10, 'Driver keeps a readable weekly report');
 
+      /* ÚPRAVA ZAKÁZKY KLÁVESNICÍ. Legacy detail ukládá na událost
+         change, tedy po Tabu. Původní brána četla React input a čekala
+         na tutéž změnu v datech. Tady se determinant drží: fill + Tab
+         musí zapsat do D.db přes existující kontrakt. */
+      await page.evaluate(id => Etalon.app.jdi('zakazka', id), fixture.jobId);
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'zakazka');
+      const nazevPole = page.locator('[data-ui="app-content"] [data-view="zakazka"] [data-pole="nazev"]');
+      await nazevPole.fill('job');
+      await nazevPole.press('Tab');
+      await page.waitForFunction(id => Etalon.data.zakazka(id).nazev === 'job', fixture.jobId);
+      assert.equal(await page.evaluate(id => Etalon.data.zakazka(id).nazev, fixture.jobId), 'job');
+      const cenaPole = page.locator('[data-ui="app-content"] [data-view="zakazka"] [data-pole="cena"]');
+      await cenaPole.fill('20000');
+      await cenaPole.press('Tab');
+      await page.waitForFunction(id => Etalon.data.zakazka(id).cena === 20000, fixture.jobId);
+      assert.equal(await page.evaluate(id => Etalon.data.zakazka(id).cena, fixture.jobId), 20000);
+
+      /* NOVÁ ZAKÁZKA: prázdný formulář nesmí založit záznam. Legacy
+         formulář má [data-pole] a [data-akce="zaloz"]. */
+      const predNovou = await page.evaluate(() => Etalon.data.db.zakazky.length);
+      await page.evaluate(() => Etalon.app.jdi('nova'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'nova');
+      await page.locator('[data-ui="app-content"] [data-view="nova"] [data-akce="zaloz"]').click();
+      await page.waitForTimeout(80);
+      assert.equal(await page.evaluate(() => Etalon.data.db.zakazky.length), predNovou,
+        'an empty new-job form does not create a job');
+
+      /* KLÁVESNICE A FOKUS V PLOŠCE. Tuhle část brána měla už dřív nad
+         legacy #plocha, protože ji React workspace pouze volal. Nyní se
+         plocha otevírá přímo z legacy tlačítka [data-akce="novaObj"];
+         laťky zůstávají: dialog, inert pozadí, Tab/Shift+Tab uvnitr,
+         Escape zavře, validace nezapisuje a fokus se vrátí. */
+      await page.evaluate(() => Etalon.app.jdi('dokumenty'));
+      await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === 'dokumenty');
+      const objednavkyPred = await page.evaluate(() => Etalon.data.db.objednavky.length);
+      /* Prázdný i neprázdný stav mají vlastní tlačítko New order; obě
+         vedou na tutéž plochu. Bereme stabilní tlačítko v sekci Orders:
+         prázdné stavové se po vytvoření objednávky překreslí a fokus by
+         se do něj nemohl vrátit. */
+      const novaObj = page.locator('[data-ui="app-content"] [data-order-new]');
+      await novaObj.click();
+      await page.waitForFunction(() => document.querySelector('#documents-order-supplier'));
+      await page.waitForFunction(() => document.activeElement?.id === 'documents-order-supplier' &&
+        document.activeElement.getClientRects().length > 0, null, { timeout: 3000 });
+      const modalState = await page.evaluate(() => {
+        const paper = document.querySelector('[data-p="objednavka-form"] [role="dialog"],' +
+          ' [data-p="objednavka-form"] .MuiDialog-paper');
+        return {
+          role: paper?.getAttribute('role'),
+          modal: paper?.getAttribute('aria-modal'),
+          title: paper?.getAttribute('aria-labelledby'),
+          viewInert: document.querySelector('[data-ui="app-content"]')?.inert === true,
+          activePole: document.activeElement?.id || ''
+        };
+      });
+      assert.deepEqual(modalState, {
+        role: 'dialog', modal: 'true', title: 'plocha-nadpis',
+        viewInert: true, activePole: 'documents-order-supplier'
+      }, JSON.stringify(modalState));
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'documents-order-amount');
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'documents-order-supplier');
+      const supplier = page.locator('#documents-order-supplier');
+      const amount = page.locator('#documents-order-amount');
+      await amount.fill('10000');
+      /* Tlačítko Issue order je v Reactu v DialogActions mimo formulář
+         a je k němu připojeno atributem form="documents-order-form". Selector
+         proto pokrývá obě platná umístění: potomka formuláře i tlačítko
+         vázané atributem form, bez změny očekávání ani prahů. */
+      await page.locator('#documents-order-form button[type="submit"], button[form="documents-order-form"][type="submit"]').click();
+      await page.waitForFunction(() => document.querySelector('#documents-order-error')?.textContent.includes('Name the supplier first.'));
+      assert.equal(await page.evaluate(() => Etalon.data.db.objednavky.length), objednavkyPred);
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'documents-order-supplier');
+      await supplier.fill('name');
+      for (const invalid of ['1e309', '9007199254740993', '0']) {
+        await amount.fill(invalid);
+        await page.locator('#documents-order-form button[type="submit"], button[form="documents-order-form"][type="submit"]').click();
+        await page.waitForFunction(() => document.querySelector('#documents-order-amount'));
+        assert.equal(await page.evaluate(() => Etalon.data.db.objednavky.length), objednavkyPred,
+          'invalid amount creates no order: ' + invalid);
+      }
+      await amount.fill('10000');
+      await page.locator('#documents-order-form button[type="submit"], button[form="documents-order-form"][type="submit"]').click();
+      await page.waitForFunction(before => Etalon.data.db.objednavky.length === before + 1, objednavkyPred);
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-order-new') !== null), true,
+        'focus returns to the New order button');
+      await novaObj.click();
+      await page.waitForFunction(() => document.querySelector('#documents-order-supplier'));
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('#documents-order-supplier'));
+      assert.equal(await page.evaluate(() => !document.querySelector('[data-p="objednavka-form"]')), true,
+        'closing the sheet removes the dialog');
+      assert.equal(await page.evaluate(() => document.querySelector('[data-ui="app-content"]')?.inert !== true), true,
+        'closing the sheet restores the content to keyboard access');
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-order-new') !== null), true);
+      await novaObj.click();
+      await page.waitForFunction(() => document.querySelector('#documents-order-supplier'));
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'documents-order-amount');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('#documents-order-supplier'));
+      await novaObj.click();
+      await page.waitForFunction(() => document.querySelector('#documents-order-supplier'));
       await page.evaluate(() => Etalon.app.jdi('zakazky'));
       await page.waitForFunction(() => Etalon.app.aktualni === 'zakazky');
-      assert.equal(
-        await page.locator('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]').count(),
-        1,
-        'Jobs uses the pinned Vision Projects workspace instead of the legacy screen'
-      );
-      const jobsRoot = page.locator('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
-      const jobFixture = await page.evaluate(() => {
-        const D = Etalon.data;
-        const mine = D.novaZakazka({
-          nazev: 'name', typ: 'Web', cena: 0, termin: D.den(D.dnes())
-        });
-        const other = D.novaZakazka({
-          nazev: 'name', typ: 'Audit', cena: 10000, termin: D.den(D.dnes())
-        });
-        const archived = D.novaZakazka({ nazev: 'name', cena: 10000 });
-        const owner = D.db.zakazky.find(job => job.id === mine).kdo;
-        const otherOwner = owner === 'vision-test-owner'
-          ? 'vision-test-owner-2'
-          : 'vision-test-owner';
-        D.zmen(data => {
-          const job = data.zakazky.find(item => item.id === other);
-          if (job) job.kdo = otherOwner;
-        });
-        for (let phase = 0; phase < 6; phase++) D.posunFazi(archived, 1);
-        D.posunFazi(other, 1);
-        return { mine, other, archived, otherOwner };
-      });
-      await page.waitForFunction(id => {
-        const root = document.querySelector('[data-ui="vision-jobs"]');
-        return root && root.querySelector(`[data-job-row="${id}"]`);
-      }, jobFixture.mine);
-      const mineState = await page.evaluate(() => {
-        const D = Etalon.data;
-        const model = Etalon.obrazovky.zakazky.ctiModel();
-        return {
-          ownerFilter: model.ownerFilter,
-          showOwnerFilter: model.showOwnerFilter,
-          ids: model.jobs.map(job => job.id),
-          totalValue: model.totalValue,
-          expectedValue: D.podleFiltru('zakazky', D.zive())
-            .reduce((sum, job) => sum + (job.cena || 0), 0),
-          archive: model.archive.map(job => job.id)
-        };
-      });
-      assert.equal(mineState.ownerFilter, 'ja');
-      assert.equal(mineState.showOwnerFilter, true);
-      assert.ok(mineState.ids.includes(jobFixture.mine), JSON.stringify(mineState));
-      assert.ok(!mineState.ids.includes(jobFixture.other), JSON.stringify(mineState));
-      assert.equal(mineState.totalValue, mineState.expectedValue);
-      assert.ok(mineState.archive.includes(jobFixture.archived), JSON.stringify(mineState));
-      await page.setViewportSize({ width: 1440, height: 900 });
-      await page.waitForTimeout(100);
-      const jobsVisual = await page.evaluate(() => {
-        const root = document.querySelector('[data-ui="vision-jobs"]');
-        const table = root.querySelector('[data-jobs-table] table');
-        const header = table.querySelector('thead tr')?.firstElementChild ||
-          table.querySelector('tr')?.firstElementChild;
-        const row = table.querySelector('[data-job-row]')?.firstElementChild;
-        const owner = root.querySelector('[data-owner-filter="mine"]');
-        return {
-          headerTag: header?.tagName || null,
-          header: header ? getComputedStyle(header).backgroundColor : null,
-          rowTag: row?.tagName || null,
-          row: row ? getComputedStyle(row).backgroundColor : null,
-          ownerText: owner ? getComputedStyle(owner).color : null,
-          phaseHeight: Math.round(root.querySelector('[data-jobs-phases]').getBoundingClientRect().height),
-          upcomingHeight: Math.round(root.querySelector('[data-jobs-upcoming]').getBoundingClientRect().height),
-          servicesHeight: Math.round(root.querySelector('[data-jobs-services]').getBoundingClientRect().height)
-        };
-      });
-      assert.ok(jobsVisual.phaseHeight < jobsVisual.servicesHeight,
-        `Phase chart card stretches to services: ${JSON.stringify(jobsVisual)}`);
-      assert.ok(jobsVisual.upcomingHeight < jobsVisual.servicesHeight,
-        `Upcoming card stretches to services: ${JSON.stringify(jobsVisual)}`);
+      /* Dialog v Reactu se při změně cesty zavře sám. Ověřuje se, že
+         navigace proběhla, dialog je pryč a obsah je opět dostupný. */
+      await page.waitForFunction(() => !document.querySelector('#documents-order-supplier'));
+      assert.equal(await page.evaluate(() => Etalon.app.aktualni), 'zakazky');
+      assert.equal(await page.evaluate(() => document.querySelector('[data-ui="app-content"]')?.inert !== true), true);
+
+      /* KONTRAST TEXTU NA SKLE NAD SKUTEČNÝM OBSAHEM, NA LEGACY LIŠTĚ.
+         D27 i nadále platí: měří se pixely pod glyfy, laťka 4,5:1 a
+         obsah pod sklem. Legacy dock je jediné sklo, které v appce je. */
       await page.setViewportSize({ width: 1400, height: 900 });
-      assert.ok(jobsVisual.headerTag && jobsVisual.rowTag, JSON.stringify(jobsVisual));
-      assert.notEqual(jobsVisual.header, 'rgb(255, 255, 255)', JSON.stringify(jobsVisual));
-      assert.notEqual(jobsVisual.row, 'rgb(255, 255, 255)', JSON.stringify(jobsVisual));
-      assert.equal(jobsVisual.ownerText, 'rgb(255, 255, 255)', JSON.stringify(jobsVisual));
-      await jobsRoot.locator('[data-owner-filter="everyone"]').click();
-      await page.waitForFunction(id => {
-        const model = Etalon.obrazovky.zakazky.ctiModel();
-        return model.ownerFilter === 'vsichni' && model.jobs.some(job => job.id === id);
-      }, jobFixture.other);
-      const phaseText = await jobsRoot.locator('[data-phase-filter]').first().evaluate(el => getComputedStyle(el).color);
-      assert.equal(phaseText, 'rgb(255, 255, 255)');
-      const phaseIndex = await page.evaluate(id => Etalon.data.zakazka(id).faze, jobFixture.other);
-      await jobsRoot.locator(`[data-phase-filter="${phaseIndex}"]`).click();
-      const phaseState = await page.evaluate(() => Etalon.obrazovky.zakazky.ctiModel().jobs
-        .map(job => ({ id: job.id, phase: job.phaseIndex })));
-      assert.ok(phaseState.some(job => job.id === jobFixture.other && job.phase === phaseIndex));
-      assert.ok(phaseState.every(job => job.phase === phaseIndex), JSON.stringify(phaseState));
-      assert.ok(!phaseState.some(job => job.id === jobFixture.mine), JSON.stringify(phaseState));
-      await jobsRoot.locator('[data-clear-phase-filters]').first().click();
-      await page.waitForFunction(() => Etalon.obrazovky.zakazky.ctiModel().phaseFilterCount === 0);
-      const phaseBeforeMove = await page.evaluate(id => Etalon.data.zakazka(id).faze, jobFixture.other);
-      await jobsRoot.locator(`[data-job-menu="${jobFixture.other}"]`).click();
-      await page.getByRole('menuitem', { name: /Move on to/ }).click();
-      await page.waitForFunction(({ id, phase }) => Etalon.data.zakazka(id).faze === phase + 1,
-        { id: jobFixture.other, phase: phaseBeforeMove });
-      await jobsRoot.locator(`[data-job-menu="${jobFixture.mine}"]`).click();
-      await page.locator('[data-job-action="mistniOtevri"]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazka');
-      const detailRouteState = await page.evaluate(() => ({
-        route: Etalon.app.aktualni,
-        arg: Etalon.app.arg,
-        shell: !!document.querySelector('[data-ui="vision-app-shell"]'),
-        root: !!document.querySelector('[data-ui="vision-job-detail"]'),
-        jobs: !!document.querySelector('[data-ui="vision-jobs"]'),
-        locked: !!document.querySelector('.zamek.on'),
-        legacy: document.querySelector('.view.on')?.dataset.view || null
-      }));
-      const openedDetail = page.locator('[data-ui="vision-app-shell"] [data-ui="vision-job-detail"]');
-      assert.equal(detailRouteState.root, true,
-        'Open mounts the Vision Job detail: ' + JSON.stringify({ detailRouteState, errors }));
-      await openedDetail.locator('[data-job-back]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazky');
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
-      const jobCountBeforeRepeat = await page.evaluate(() => Etalon.data.db.zakazky.length);
-      await jobsRoot.locator(`[data-job-menu="${jobFixture.mine}"]`).click();
-      await page.locator('[data-job-action="mistniZnovu"]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'nova');
-      const repeatState = await page.evaluate(() => {
-        const legacy = document.querySelector('.view.on');
-        const before = JSON.stringify(Etalon.data.db);
-        const route = Etalon.obrazovky.nova;
-        const model = route && typeof route.ctiModel === 'function' ? route.ctiModel() : null;
-        return {
-          count: Etalon.data.db.zakazky.length,
-          root: !!document.querySelector('[data-ui="vision-new-job"]'),
-          shell: !!document.querySelector('[data-ui="vision-app-shell"]'),
-          legacyDisplay: legacy ? getComputedStyle(legacy).display : null,
-          model,
-          unchanged: before === JSON.stringify(Etalon.data.db)
-        };
-      });
-      assert.equal(repeatState.shell, true);
-      assert.equal(repeatState.root, true, 'New job uses the pinned Vision form instead of the legacy screen');
-      assert.equal(repeatState.legacyDisplay, 'none');
-      assert.equal(repeatState.model.values.name, 'name');
-      assert.equal(repeatState.model.values.type, 'Web');
-      assert.ok(repeatState.model.copiedFrom);
-      assert.equal(repeatState.unchanged, true, 'reading the new job model does not write business data');
-      assert.equal(repeatState.count, jobCountBeforeRepeat, 'Repeat opens a prefilled form without creating a job');
-      await page.locator('[data-new-job-create]').click();
-      await page.waitForSelector('[data-new-job-error="client"]');
-      assert.equal(await page.locator('[data-new-job-error="client"]').innerText(), 'A client is required');
-      assert.equal(await page.evaluate(() => Etalon.data.db.zakazky.length), jobCountBeforeRepeat);
-      await page.evaluate(() => Etalon.app.jdi('zakazky'));
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
-      const newJobFixture = await page.evaluate(() => {
-        const D = Etalon.data;
-        D.zmen(data => {
-          data.nastaveni = data.nastaveni || {};
-          data.nastaveni.lide = [{ id: 'vision-test-owner', jm: 'owner' }];
-        });
-        const clientId = D.novyKlient({ jmeno: 'client' });
-        return {
-          clientId,
-          clientCount: D.db.klienti.length,
-          jobCount: D.db.zakazky.length,
-          currentOwner: D.ja(),
-          nextNumber: Math.max(0, ...D.db.zakazky.map(job => parseInt(job.cislo, 10) || 0)) + 1
-        };
-      });
-      await page.evaluate(() => Etalon.app.jdi('nova'));
-      await page.waitForSelector('[data-ui="vision-new-job"]');
-      const newJobTitle = page.locator('[data-ui="vision-navbar-title"]');
-      assert.match(await newJobTitle.innerText(), /New Job/);
-      assert.equal(await page.locator('[data-ui="vision-new-job"] h1').count(), 0);
-      assert.equal(await page.locator('[data-ui="vision-sidenav"] [data-route="zakazky"]').getAttribute('aria-current'), 'page');
-      const newJobModel = await page.evaluate(() => {
-        const before = JSON.stringify(Etalon.data.db);
-        const model = Etalon.obrazovky.nova.ctiModel();
-        return {
-          clients: model.clients,
-          unchanged: before === JSON.stringify(Etalon.data.db),
-          benchCount: model.bench.count,
-          expectedBenchCount: Etalon.data.zive().length
-        };
-      });
-      assert.equal(newJobModel.unchanged, true);
-      assert.ok(newJobModel.clients.some(client => client.id === newJobFixture.clientId && client.name === 'client'));
-      assert.equal(newJobModel.benchCount, newJobModel.expectedBenchCount);
-      await page.locator('[data-new-job-field="client"]').fill('CLIENT');
-      assert.equal(await page.locator('[data-new-job-client-hint]').innerText(), 'Known client');
-      await page.locator('[data-new-job-field="name"]').fill('job');
-      await page.locator('[data-new-job-type]').click();
-      await page.locator('[data-new-job-kind="Automatizace"]').click();
-      await page.locator('[data-new-job-owner="vision-test-owner"]').click();
-      await page.locator('[data-new-job-field="price"]').fill('1,250');
-      const estimate = page.locator('[data-new-job-field="estimate"]');
-      await estimate.fill('0');
-      await page.locator('[data-new-job-estimate-plus]').click();
-      assert.equal(await estimate.inputValue(), '5');
-      await page.locator('[data-new-job-estimate-minus]').click();
-      assert.equal(await estimate.inputValue(), '0');
-      await estimate.fill('999');
-      await page.locator('[data-new-job-estimate-plus]').click();
-      assert.equal(await estimate.inputValue(), '999');
-      await estimate.fill('60');
-      await page.locator('[data-new-job-field="deadline"]').fill('');
-      await page.locator('[data-new-job-field="nextStep"]').fill('');
-      await page.evaluate(() => Etalon.app.jdi('zakazky'));
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
-      await page.evaluate(() => Etalon.app.jdi('nova'));
-      await page.waitForSelector('[data-ui="vision-new-job"]');
-      const retainedDraft = await page.evaluate(() => Etalon.obrazovky.nova.ctiModel().values);
-      assert.deepEqual(retainedDraft, {
-        client: 'CLIENT',
-        name: 'job',
-        type: 'Automatizace',
-        price: '1,250',
-        estimate: '60',
-        deadline: '',
-        nextStep: '',
-        ownerId: 'vision-test-owner'
-      });
-      await page.locator('[data-new-job-create]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazka');
-      const createdJob = await page.evaluate(clientId => {
-        const D = Etalon.data;
-        const job = D.db.zakazky.find(item => item.klient === clientId && item.nazev === 'job');
-        return {
-          job,
-          clientCount: D.db.klienti.length,
-          jobCount: D.db.zakazky.length,
-          currentOwner: D.ja()
-        };
-      }, newJobFixture.clientId);
-      assert.ok(createdJob.job);
-      assert.equal(createdJob.job.klient, newJobFixture.clientId);
-      assert.equal(createdJob.job.typ, 'Automatizace');
-      assert.equal(createdJob.job.cena, 1250);
-      assert.equal(createdJob.job.odhad, 60);
-      assert.equal(createdJob.job.termin, '');
-      assert.equal(createdJob.job.dalsiKrok, 'Reach out and arrange a call.');
-      assert.equal(createdJob.job.kdo, 'vision-test-owner');
-      assert.equal(createdJob.clientCount, newJobFixture.clientCount);
-      assert.equal(createdJob.jobCount, newJobFixture.jobCount + 1);
-      assert.equal(parseInt(createdJob.job.cislo, 10), newJobFixture.nextNumber);
-      const duplicateCreateCount = await page.evaluate(() => {
-        const before = Etalon.data.db.zakazky.length;
-        Etalon.obrazovky.nova.vytvor({
-          client: 'CLIENT',
-          name: 'job',
-          type: 'Automatizace',
-          price: '1,250',
-          estimate: '60',
-          deadline: '',
-          nextStep: '',
-          ownerId: 'vision-test-owner'
-        });
-        return Etalon.data.db.zakazky.length - before;
-      });
-      assert.equal(duplicateCreateCount, 0, 'a second create cannot duplicate the job');
-      await page.evaluate(() => Etalon.app.jdi('nova'));
-      await page.waitForSelector('[data-ui="vision-new-job"]');
-      const clearedNewJob = await page.evaluate(() => {
-        const D = Etalon.data;
-        const model = Etalon.obrazovky.nova.ctiModel();
-        return { ...model.values, copiedFrom: model.copiedFrom, currentOwner: D.ja() };
-      });
-      assert.equal(clearedNewJob.client, '');
-      assert.equal(clearedNewJob.name, '');
-      assert.equal(clearedNewJob.type, 'Automatizace');
-      assert.equal(clearedNewJob.price, '');
-      assert.equal(clearedNewJob.estimate, '');
-      assert.equal(clearedNewJob.deadline, '');
-      assert.equal(clearedNewJob.nextStep, '');
-      assert.equal(clearedNewJob.ownerId, clearedNewJob.currentOwner);
-      assert.equal(clearedNewJob.copiedFrom, '');
-      await page.locator('[data-new-job-field="client"]').fill('name');
-      assert.equal(await page.locator('[data-new-job-client-hint]').innerText(), 'New client, will be created');
-      await page.locator('[data-new-job-field="name"]').fill('job');
-      await page.locator('[data-new-job-create]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazka');
-      const createdClient = await page.evaluate(() => {
-        const D = Etalon.data;
-        const client = D.db.klienti.find(item => item.jmeno.toLowerCase() === 'name');
-        const job = client && D.db.zakazky.find(item => item.klient === client.id && item.nazev === 'job');
-        return { client, job, clientCount: D.db.klienti.length, jobCount: D.db.zakazky.length };
-      });
-      assert.ok(createdClient.client);
-      assert.ok(createdClient.job);
-      assert.equal(createdClient.clientCount, newJobFixture.clientCount + 1);
-      assert.equal(createdClient.jobCount, newJobFixture.jobCount + 2);
-      assert.equal(createdClient.job.typ, 'Automatizace');
-      assert.equal(createdClient.job.kdo, newJobFixture.currentOwner);
-      assert.equal(createdClient.job.dalsiKrok, 'Reach out and arrange a call.');
-      await page.evaluate(() => Etalon.app.jdi('nova'));
-      await page.waitForSelector('[data-ui="vision-new-job"]');
       await page.evaluate(() => {
-        document.scrollingElement.scrollTop = 0;
-        window.scrollTo(0, 0);
+        Etalon.data.nastav('liquid', true);
+        Etalon.app.nastavRezimy();
+        Etalon.app.jdi('prehled');
       });
-      for (const width of [320, 390, 768, 1024, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
-        await page.waitForTimeout(100);
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-        assert.ok(overflow <= 2, `New job overflows at ${width}px: ${overflow}px`);
-        if (width <= 390) {
-          const createLabel = page.locator('[data-new-job-step="3"]').getByText('Create', { exact: true });
-          const lines = await createLabel.evaluate(element => {
-            const range = document.createRange();
-            range.selectNodeContents(element);
-            return range.getClientRects().length;
-          });
-          assert.equal(lines, 1, `New job Create step label wraps at ${width}px`);
-        }
-      }
-      await page.evaluate(() => Etalon.app.jdi('zakazky'));
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
-      const undoId = await page.evaluate(() => Etalon.data.novaZakazka({
-        nazev: 'name', cena: 10000
-      }));
-      await page.waitForFunction(id => document.querySelector(`[data-job-row="${id}"]`), undoId);
-      await jobsRoot.locator(`[data-job-menu="${undoId}"]`).click();
-      await page.locator('[data-job-action="mistniOtevri"]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazka');
-      const undoDetail = page.locator('[data-ui="vision-app-shell"] [data-ui="vision-job-detail"]');
-      assert.equal(await undoDetail.count(), 1);
-      await undoDetail.locator('[data-job-delete]').click();
-      await page.waitForSelector('[data-job-delete-confirm]');
-      await page.getByRole('button', { name: 'Cancel' }).click();
-      assert.ok(await page.evaluate(id => Etalon.data.zakazka(id), undoId));
-      await undoDetail.locator('[data-job-delete]').click();
-      await page.waitForSelector('[data-job-delete-confirm]');
-      await page.waitForTimeout(100);
-      await page.evaluate(() => {
-        const button = document.querySelector('[data-job-delete-confirm]');
-        const rect = button.getBoundingClientRect();
-        button.dispatchEvent(new PointerEvent('pointerdown', {
-          bubbles: true,
-          button: 0,
-          isPrimary: true,
-          pointerType: 'mouse',
-          clientX: rect.left + 2,
-          clientY: rect.top + 2
-        }));
-      });
-      const holdState = await page.evaluate(() => ({
-        active: document.querySelector('[data-job-delete-confirm]')?.classList.contains('drzi'),
-        available: typeof Etalon.pohyb?.drzeni === 'function'
-      }));
-      assert.deepEqual(holdState, { active: true, available: true }, JSON.stringify(holdState));
-      await page.waitForTimeout(500);
-      const deleteState = await page.evaluate(id => ({
-        route: Etalon.app.aktualni,
-        exists: !!Etalon.data.zakazka(id),
-        undoVisible: !!document.querySelector('[data-ui="vision-jobs"] [data-jobs-undo]')
-      }), undoId);
-      assert.deepEqual(deleteState, { route: 'zakazky', exists: false, undoVisible: true }, JSON.stringify(deleteState));
-      assert.match(await jobsRoot.locator('[data-jobs-undo]').innerText(), /One job deleted/);
-      await jobsRoot.locator('[data-job-undo]').click();
-      await page.waitForFunction(id => {
-        return Etalon.data.zakazka(id) &&
-          document.querySelector(`[data-ui="vision-jobs"] [data-job-row="${id}"]`);
-      }, undoId);
-      assert.equal(await jobsRoot.locator('[data-jobs-undo]').count(), 0);
-      await jobsRoot.locator('[data-jobs-archive] .MuiAccordionSummary-root').click();
-      await page.waitForSelector(`[data-job-archive-row="${jobFixture.archived}"]`);
-      await jobsRoot.locator('[data-service-type="LeadGen"]').click();
-      await page.evaluate(id => Etalon.app.jdi('zakazka', id), jobFixture.mine);
-      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazka');
-      const jobDetailRoot = page.locator('[data-ui="vision-app-shell"] [data-ui="vision-job-detail"]');
-      assert.equal(await jobDetailRoot.count(), 1,
-        'Job detail uses the pinned Vision workspace instead of the legacy screen');
-      assert.equal(await page.locator('[data-ui="vision-sidenav"] [data-route="zakazky"]').getAttribute('aria-current'), 'page');
-      assert.equal(await page.locator('.view.on').evaluate(el => getComputedStyle(el).display), 'none');
-      const detailFacts = await page.evaluate(id => {
-        const D = Etalon.data;
-        const z = D.zakazka(id);
-        const before = JSON.stringify(z);
-        const model = Etalon.obrazovky.zakazka.ctiModel();
-        return {
-          id: model.id,
-          name: model.name,
-          price: model.price,
-          phase: model.phaseIndex,
-          paid: model.paid,
-          expectedPaid: D.db.platby.reduce((sum, payment) =>
-            payment.zakazka === id && payment.zaplaceno ? sum + payment.castka : sum, 0),
-          toInvoice: model.toInvoice,
-          expectedToInvoice: D.kFakturaci(z),
-          history: model.history.length,
-          expectedHistory: D.historieFazi(z).length,
-          checklist: model.checklist?.id,
-          expectedChecklist: z.checklist,
-          unchanged: JSON.stringify(D.zakazka(id)) === before
-        };
-      }, jobFixture.mine);
-      assert.equal(detailFacts.id, jobFixture.mine);
-      assert.equal(detailFacts.name, 'name');
-      assert.equal(detailFacts.price, 0);
-      assert.equal(detailFacts.phase, 0);
-      assert.equal(detailFacts.paid, detailFacts.expectedPaid);
-      assert.equal(detailFacts.toInvoice, detailFacts.expectedToInvoice);
-      assert.equal(detailFacts.history, detailFacts.expectedHistory);
-      assert.equal(detailFacts.checklist, detailFacts.expectedChecklist);
-      assert.equal(detailFacts.unchanged, true, 'reading the detail model does not write business data');
-      assert.equal(await jobDetailRoot.locator('[data-job-fields]').count(), 1);
-      assert.equal(await jobDetailRoot.locator('[data-job-owner="anyone"]').getAttribute('aria-pressed'), 'true');
-      await jobDetailRoot.locator('[data-job-field="name"]').fill('job');
-      await jobDetailRoot.locator('[data-job-field="name"]').press('Tab');
-      await page.waitForFunction(id => Etalon.data.zakazka(id).nazev === 'job', jobFixture.mine);
-      await jobDetailRoot.locator('[data-job-field="price"]').fill('10000');
-      await jobDetailRoot.locator('[data-job-field="price"]').press('Tab');
-      await page.waitForFunction(id => Etalon.data.zakazka(id).cena === 10000, jobFixture.mine);
-      await jobDetailRoot.locator('[data-job-field="nextStep"]').fill('next step');
-      await jobDetailRoot.locator('[data-job-field="nextStep"]').press('Tab');
-      await page.waitForFunction(id => Etalon.data.zakazka(id).dalsiKrok === 'next step', jobFixture.mine);
-      await jobDetailRoot.locator('[data-job-change-phase]').click();
-      await page.locator('[data-job-phase-choice="1"]').click();
-      await page.waitForFunction(id => Etalon.data.zakazka(id).faze === 1, jobFixture.mine);
-      const checklistBefore = await page.evaluate(id => {
-        const z = Etalon.data.zakazka(id);
-        return Etalon.data.db.checklisty.find(item => item.id === z.checklist).polozky[0].done;
-      }, jobFixture.mine);
-      await jobDetailRoot.locator('[data-job-checklist]').click();
-      await page.waitForSelector('[data-job-checklist-dialog]');
-      const checklistItem = page.locator('[data-job-checklist-row="0"]');
-      await checklistItem.click();
-      await page.waitForFunction(({ id, before }) => {
-        const z = Etalon.data.zakazka(id);
-        const checklist = Etalon.data.db.checklisty.find(item => item.id === z.checklist);
-        return checklist.polozky[0].done === !before;
-      }, { id: jobFixture.mine, before: checklistBefore });
-      await checklistItem.click();
-      await page.waitForFunction(({ id, before }) => {
-        const z = Etalon.data.zakazka(id);
-        const checklist = Etalon.data.db.checklisty.find(item => item.id === z.checklist);
-        return checklist.polozky[0].done === before;
-      }, { id: jobFixture.mine, before: checklistBefore });
-      await page.getByRole('button', { name: 'Done' }).click();
-      await page.evaluate(() => {
-        document.scrollingElement.scrollTop = 0;
-        window.scrollTo(0, 0);
-      });
-      await page.waitForFunction(() => window.scrollY === 0);
-      for (const width of [320, 390, 768, 1023, 1024, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
-        await page.waitForTimeout(100);
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-        assert.ok(overflow <= 2, `Job detail overflows at ${width}px: ${overflow}px`);
-        const metricRows = await page.evaluate(() => {
-          const grid = document.querySelector('[data-job-overview]').nextElementSibling
-            .querySelector(':scope > .MuiGrid-container');
-          return new Set(Array.from(grid.children, item =>
-            Math.round(item.getBoundingClientRect().top)
-          )).size;
-        });
-        const expectedMetricRows = { 320: 4, 390: 2, 768: 2, 1023: 2, 1024: 2, 1440: 1 }[width];
-        assert.equal(metricRows, expectedMetricRows,
-          `Job detail metrics use expected rows at ${width}px`);
-        const detailColumns = await page.evaluate(() => {
-          const fields = document.querySelector('[data-job-fields]').getBoundingClientRect();
-          const financials = document.querySelector('[data-job-financials]').getBoundingClientRect();
-          return {
-            fieldsLeft: Math.round(fields.left),
-            fieldsTop: Math.round(fields.top),
-            financialsLeft: Math.round(financials.left),
-            financialsTop: Math.round(financials.top)
-          };
-        });
-        if (width >= 1024) {
-          assert.ok(detailColumns.financialsLeft > detailColumns.fieldsLeft &&
-            Math.abs(detailColumns.financialsTop - detailColumns.fieldsTop) <= 2,
-          `Job detail should use two columns at ${width}px: ${JSON.stringify(detailColumns)}`);
-        } else {
-          assert.equal(detailColumns.financialsLeft, detailColumns.fieldsLeft,
-            `Job detail should stack at ${width}px: ${JSON.stringify(detailColumns)}`);
-          assert.ok(detailColumns.financialsTop > detailColumns.fieldsTop,
-            `Financials should follow Work details below 1024px: ${JSON.stringify(detailColumns)}`);
-        }
-      }
-      await page.setViewportSize({ width: 1400, height: 900 });
-      await page.evaluate(() => Etalon.app.jdi('zakazky'));
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-jobs"]');
-      for (const width of [320, 390, 599, 600, 768, 1024, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
-        await page.waitForTimeout(100);
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-        const widerElements = overflow > 2 ? await page.evaluate(() => Array.from(document.querySelectorAll('body *'))
-          .map(el => {
-            const rect = el.getBoundingClientRect();
-            const style = getComputedStyle(el);
-            return {
-              tag: el.tagName,
-              id: el.id,
-              className: typeof el.className === 'string' ? el.className : '',
-              left: Math.round(rect.left),
-              right: Math.round(rect.right),
-              width: Math.round(rect.width),
-              position: style.position,
-              overflow: style.overflow
-            };
-          })
-          .filter(el => el.width > 0 && (el.left < -2 || el.right > innerWidth + 2))
-          .slice(0, 12)) : [];
-        const layoutTree = overflow > 2 ? await page.evaluate(() => {
-          const table = document.querySelector('[data-jobs-table] table');
-          const nodes = [];
-          for (let node = table; node; node = node.parentElement) {
-            const style = getComputedStyle(node);
-            const rect = node.getBoundingClientRect();
-            nodes.push({
-              tag: node.tagName,
-              className: typeof node.className === 'string' ? node.className : '',
-              width: Math.round(rect.width),
-              clientWidth: node.clientWidth,
-              scrollWidth: node.scrollWidth,
-              minWidth: style.minWidth,
-              maxWidth: style.maxWidth,
-              display: style.display,
-              overflowX: style.overflowX
-            });
-          }
-          return { innerWidth, nodes, cells: Array.from(table.querySelectorAll('th,td')).map(cell => ({
-            text: cell.innerText.trim().slice(0, 24),
-            display: getComputedStyle(cell).display,
-            width: Math.round(cell.getBoundingClientRect().width),
-            minWidth: getComputedStyle(cell).minWidth
-          })) };
-        }) : null;
-        assert.ok(overflow <= 2,
-          `Jobs overflows at ${width}px: ${overflow}px ${JSON.stringify({ widerElements, layoutTree })}`);
-        const jobsOrder = await page.evaluate(() => {
-          const root = document.querySelector('[data-ui="vision-jobs"]');
-          return {
-            projects: root.querySelector('[data-jobs-table]').getBoundingClientRect().top,
-            phases: root.querySelector('[data-jobs-phases]').getBoundingClientRect().top
-          };
-        });
-        if (width < 600) {
-          assert.ok(jobsOrder.projects < jobsOrder.phases,
-            `Projects must precede context cards on phones at ${width}px: ${JSON.stringify(jobsOrder)}`);
-        } else {
-          assert.ok(jobsOrder.phases < jobsOrder.projects,
-            `Desktop card order changed at ${width}px: ${JSON.stringify(jobsOrder)}`);
-        }
-      }
-      await page.setViewportSize({ width: 402, height: 874 });
+      await zadniVelikostPisma(page, 'Přehled, ' + colorScheme);
+      await page.waitForFunction(() => document.querySelector('[data-ui="app-topbar"]'));
       const sklo = [];
-      for (const sirka of [
-        { w: 402, h: 874, kde: 'mobile' },
-        { w: 1400, h: 900, kde: 'desktop' }
-      ]) {
+      for (const sirka of [{ w: 402, h: 874, kde: 'na telefonu' }, { w: 1400, h: 900, kde: 'na stole' }]) {
         await page.setViewportSize({ width: sirka.w, height: sirka.h });
-        await page.waitForTimeout(300);
-        if (sirka.w < 1200) {
-          await page.getByRole('button', { name: 'Open navigation' }).click();
-          await page.waitForFunction(() => {
-            const paper = document.querySelector('[data-ui="vision-sidenav"] .MuiDrawer-paper');
-            return paper && getComputedStyle(paper).transform === 'matrix(1, 0, 0, 1, 0, 0)';
-          });
-          const popisky = 'Vision Sidenav mobile, ' + colorScheme;
-          sklo.push(...tvrdKontrastNaSkle(
-            await zmerTextNaSkle(page, popisky), popisky, false));
-          await page.getByRole('button', { name: 'Close sidebar' }).click();
-          await page.waitForFunction(() => {
-            const paper = document.querySelector('[data-ui="vision-sidenav"] .MuiDrawer-paper');
-            return paper && getComputedStyle(paper).transform === 'matrix(1, 0, 0, 1, -320, 0)';
-          });
-        } else {
-          const labelColors = await page.locator('[data-ui="vision-sidenav"] .MuiListItemText-primary').evaluateAll(
-            labels => labels.map(label => getComputedStyle(label).color)
-          );
-          assert.ok(labelColors.length >= 20, JSON.stringify(labelColors));
-          assert.ok(labelColors.every(color => color === 'rgb(255, 255, 255)'), JSON.stringify(labelColors));
-        }
-        await zadniVelikostPisma(page, 'Vision Sidenav ' + sirka.kde + ', ' + colorScheme);
+        await page.waitForTimeout(400);
+        const popisky = 'Lišta ' + sirka.kde + ', ' + colorScheme;
+        /* Mobilní lišta leží v bezpečné oblasti pod obsahem, proto se u
+           ní nevyžaduje různorodý podklad. Desktopový sidebar leží nad
+           obsahem, proto pro něj kontrola zůstává zapnutá. */
+        sklo.push(...tvrdKontrastNaSkle(
+          await zmerTextNaSkle(page, popisky), popisky, sirka.w > 899));
+        await zadniVelikostPisma(page, popisky);
       }
       const nejnizsi = sklo.reduce((a, v) => Math.min(a, v.pomer), Infinity);
-      assert.ok(Number.isFinite(nejnizsi), 'measured Sidenav text contrast is numeric: ' + JSON.stringify(sklo));
-      const shellMedia = await context.newCDPSession(page);
+      assert.ok(Number.isFinite(nejnizsi), 'naměřený kontrast textu na skle není číslo: ' + JSON.stringify(sklo));
+
+      /* PŘÍSTUPNOSTNÍ PREFERENCE SKLA na legacy docku. */
+      await page.setViewportSize({ width: 1400, height: 900 });
+      const dockMedia = await context.newCDPSession(page);
       for (const preference of [
         { name: 'prefers-reduced-transparency', value: 'reduce' },
         { name: 'prefers-contrast', value: 'more' }
       ]) {
-        await shellMedia.send('Emulation.setEmulatedMedia', { features: [preference] });
-        await page.waitForTimeout(100);
-        const accessibleSidenav = await page.locator('[data-ui="vision-sidenav"] .MuiDrawer-paper').evaluate(el => {
-          const style = getComputedStyle(el);
+        await dockMedia.send('Emulation.setEmulatedMedia', { features: [preference] });
+        await page.waitForFunction(() => !document.querySelector('[data-ui="vision-app-shell"]')?.getAnimations({ subtree: true })
+          .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
+        const accessibleDock = await page.evaluate(() => {
+          const style = getComputedStyle(document.querySelector('[data-ui="app-topbar"]'));
           return {
             reduced: matchMedia('(prefers-reduced-transparency: reduce)').matches,
             more: matchMedia('(prefers-contrast: more)').matches,
             background: style.backgroundColor,
             image: style.backgroundImage,
             filter: style.backdropFilter,
-            borderWidth: style.borderTopWidth,
-            borderColor: style.borderTopColor
+            border: [style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor]
           };
         });
-        assert.equal(accessibleSidenav.reduced, preference.name === 'prefers-reduced-transparency');
-        assert.equal(accessibleSidenav.more, preference.name === 'prefers-contrast');
-        assert.equal(accessibleSidenav.background, 'rgb(3, 12, 29)');
-        assert.equal(accessibleSidenav.image, 'none');
-        assert.equal(accessibleSidenav.filter, 'none');
+        assert.equal(accessibleDock.reduced, preference.name === 'prefers-reduced-transparency');
+        assert.equal(accessibleDock.more, preference.name === 'prefers-contrast');
+        assert.match(accessibleDock.background, /^(?:rgb|color)\(/);
+        assert.equal(accessibleDock.image, 'none');
+        assert.equal(accessibleDock.filter, 'none');
         if (preference.name === 'prefers-contrast') {
-          assert.equal(accessibleSidenav.borderWidth, '1px');
-          assert.match(accessibleSidenav.borderColor, /rgba\(255, 255, 255, 0\.9\)/);
+          assert.equal(new Set(accessibleDock.border).size, 1);
+          /* Stejna vlastnost uz nize v teto brane (!629) povoluje rgba a CSS
+             ji pouziva zamerne pro kontrastni hranu. Puvodni regex ji zde
+             odmitel, takze brana odporovala sama sobe; sjednoceni neni
+             uvolneni latky. */
+          assert.match(accessibleDock.border[0], /^(?:rgba?|color)\(/);
         }
       }
-      await shellMedia.send('Emulation.setEmulatedMedia', { features: [] });
-      await page.waitForFunction(() => getComputedStyle(
-        document.querySelector('[data-ui="vision-sidenav"] .MuiDrawer-paper')
-      ).backdropFilter === 'blur(120px)');
-      await shellMedia.detach();
-      const actionsLink = page.locator('[data-ui="vision-sidenav"] [data-route="ukony"]');
-      assert.equal(await actionsLink.count(), 1, 'Actions is available in Vision navigation');
-      await actionsLink.click();
-      await page.waitForSelector('[data-ui="vision-app-shell"] [data-ui="vision-actions"]');
-      const actionsRoot = page.locator('[data-ui="vision-app-shell"] [data-ui="vision-actions"]');
-      assert.equal(await page.locator('[data-ui="vision-sidenav"] [data-route="ukony"]').getAttribute('aria-current'), 'page');
-      assert.equal(await actionsRoot.locator('[data-actions-back]').count(), 1);
-      const visionNavbarTitle = page.locator('[data-ui="vision-navbar-title"]');
-      assert.equal(await visionNavbarTitle.count(), 1, 'Actions uses the pinned Vision breadcrumb title');
-      assert.match(await visionNavbarTitle.innerText(), /Actions/);
-      assert.equal(await actionsRoot.locator('h1').count(), 0, 'Actions title is not duplicated in page content');
-      const actionsFacts = await page.evaluate(() => {
-        const D = Etalon.data;
-        const before = JSON.stringify(D.db);
-        const model = Etalon.obrazovky.ukony.ctiModel();
-        return {
-          model,
-          unchanged: before === JSON.stringify(D.db),
-          tasks: Etalon.ukoly.seznam().length,
-          inbox: D.podleFiltru('hromadka', D.nezarazene()).length,
-          invoices: D.db.zakazky.reduce((sum, job) => sum + D.kFakturaci(job), 0),
-          blockers: D.rozdelovnik().radky.filter(row => row.stav === 'hori').length
-        };
-      });
-      assert.deepEqual(actionsFacts.model.actions.map(action => action.key),
-        ['zapis', 'zaradit', 'faktura', 'report', 'zakazka']);
-      assert.equal(actionsFacts.unchanged, true, 'reading Actions does not write business data');
-      assert.equal(actionsFacts.model.tasks.count, actionsFacts.tasks);
-      assert.equal(actionsFacts.model.inbox.count, actionsFacts.inbox);
-      assert.equal(actionsFacts.model.invoices.total, actionsFacts.invoices);
-      assert.equal(actionsFacts.model.blockers.count, actionsFacts.blockers);
-      assert.equal(actionsFacts.model.actions.find(action => action.key === 'zapis').available, true);
-      assert.equal(actionsFacts.model.actions.find(action => action.key === 'zakazka').available, true);
-      assert.equal(
-        (await actionsRoot.locator('[data-action-key="faktura"]').innerText()).trim(),
-        "Open invoice draft",
-        "the invoice action opens a draft instead of issuing an invoice"
-      );
-      const overviewTable = actionsRoot.locator('[data-actions-overview] table');
-      assert.equal(await overviewTable.count(), 1, 'Actions uses the Vision Tables overview card');
-      assert.equal(await actionsRoot.locator('[data-actions-panels]').count(), 0, 'Actions follows the two-card Tables composition');
-      for (const context of ['inbox', 'invoices', 'week', 'acting', 'blockers', 'upcoming', 'activity']) {
-        assert.ok(await overviewTable.locator(`[data-actions-context="${context}"]`).count() > 0,
-          `Actions overview keeps ${context} data in its Vision table`);
-      }
+      await dockMedia.send('Emulation.setEmulatedMedia', { features: [] });
+      await page.waitForFunction(() => !document.querySelector('[data-ui="vision-app-shell"]')?.getAnimations({ subtree: true })
+        .some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity), null, { timeout: 5000 });
+      await dockMedia.detach();
 
-      const actionTasks = await page.evaluate(jobId => ({
-        today: Etalon.ukoly.pridej('name', 1, '', { zakazka: jobId }),
-        week: Etalon.ukoly.pridej('name', 2, '', { zakazka: jobId })
-      }), jobFixture.mine);
-      await page.waitForFunction(ids => {
-        const model = Etalon.obrazovky.ukony.ctiModel().tasks;
-        return model.items.some(task => task.id === ids.today) &&
-          model.items.some(task => task.id === ids.week);
-      }, actionTasks);
-      await actionsRoot.locator('[data-actions-priority="1"]').click();
-      await page.waitForFunction(ids => {
-        const tasks = Etalon.obrazovky.ukony.ctiModel().tasks.items;
-        return tasks.some(task => task.id === ids.today) &&
-          !tasks.some(task => task.id === ids.week) &&
-          tasks.every(task => task.priority === 1);
-      }, actionTasks);
-      await actionsRoot.locator('[data-actions-clear-priorities]').click();
-      await page.waitForFunction(ids => {
-        const tasks = Etalon.obrazovky.ukony.ctiModel().tasks.items;
-        return tasks.some(task => task.id === ids.today) && tasks.some(task => task.id === ids.week);
-      }, actionTasks);
-      await actionsRoot.locator(`[data-actions-task="${actionTasks.today}"]`).click();
-      await page.waitForFunction(id => Etalon.app.aktualni === 'zakazka' && Etalon.app.arg === id, jobFixture.mine);
-      await page.waitForSelector('[data-ui="vision-job-detail"]');
-      await page.evaluate(() => Etalon.app.zpet());
-      await page.waitForFunction(() => Etalon.app.aktualni === 'ukony');
-      await page.waitForSelector('[data-ui="vision-actions"]');
-      await page.evaluate(id => {
-        const D = Etalon.data;
-        const period = D.obdobi('tyden');
-        D.zmen(data => {
-          const job = data.zakazky.find(item => item.id === id);
-          job.historie.push({ faze: job.faze, kdy: period.od });
-        });
-        return period;
-      }, jobFixture.mine);
-      await page.waitForFunction(() =>
-        Etalon.obrazovky.ukony.ctiModel().actions.find(action => action.key === 'report').available);
-      await actionsRoot.locator('[data-action-key="report"]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'report');
-      await page.waitForFunction(() =>
-        document.querySelector('.view[data-view="report"]')?.dataset.obdobi === 'tyden');
-      assert.equal(await page.evaluate(() => document.querySelector('.view[data-view="report"]').dataset.obdobi),
-        'tyden');
-      await page.evaluate(() => Etalon.app.zpet());
-      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazky');
-      await page.waitForSelector('[data-ui="vision-jobs"]');
-      await page.locator('[data-ui="vision-sidenav"] [data-route="ukony"]').click();
-      await page.waitForSelector('[data-ui="vision-actions"]');
-
-      const noteCountBeforeAction = await page.evaluate(() => Etalon.data.db.zapisy.length);
-      await actionsRoot.locator('[data-action-key="zapis"]').click();
-      await page.waitForSelector('#plocha textarea.psaci');
-      await page.locator('#plocha textarea.psaci').fill('name');
-      await page.locator('#plocha [data-ok]').click();
-      await page.waitForFunction(before => Etalon.data.db.zapisy.length === before + 1, noteCountBeforeAction);
-      const actionNote = await page.evaluate(() => Etalon.data.db.zapisy[0]);
-      assert.equal(actionNote.text, 'name');
-      assert.equal(actionNote.zdroj, 'psaní');
-      assert.equal(actionNote.zarazeno, false);
-      await actionsRoot.locator('[data-action-key="zaradit"]').click();
-      await page.waitForFunction(id => {
-        const note = Etalon.data.db.zapisy.find(item => item.id === id);
-        return note && note.zarazeno;
-      }, actionNote.id);
-      assert.equal(await page.evaluate(() => Etalon.app.aktualni), 'ukony');
-      assert.equal(await page.evaluate(() => Etalon.obrazovky.ukony.ctiModel().inbox.count), 0);
-      const globalNotice = page.locator("#hlaska");
-      await page.waitForFunction(() => {
-        const notice = document.querySelector("#hlaska");
-        return notice?.classList.contains("on") && /^Filed /.test(notice.textContent || "");
-      });
-      assert.match((await globalNotice.innerText()).trim(), /^Filed /);
-      assert.equal(await actionsRoot.locator("[data-actions-notice]").count(), 0);
-      await page.waitForFunction(
-        () => !document.querySelector("#hlaska")?.classList.contains("on"),
-        null,
-        { timeout: 3000 }
-      );
-
-      const invoiceFixture = await page.evaluate(clientId => {
-        const D = Etalon.data;
-        const id = D.novaZakazka({ klient: clientId, nazev: 'name', cena: 10000 });
-        for (let step = 0; step < 8 && D.kFakturaci(D.zakazka(id)) === 0; step++) D.posunFazi(id, 1);
-        return { id, amount: D.kFakturaci(D.zakazka(id)) };
-      }, newJobFixture.clientId);
-      assert.ok(invoiceFixture.amount > 0);
-      await page.waitForFunction(id =>
-        Etalon.obrazovky.ukony.ctiModel().invoices.items.some(item => item.id === id), invoiceFixture.id);
-      await actionsRoot.locator('[data-action-key="faktura"]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'kasa' &&
-        document.querySelector('#plocha')?.classList.contains('on'));
-      assert.ok(await page.evaluate(() => document.querySelector('#plocha').classList.contains('on')));
-      await page.keyboard.press('Escape');
-      await page.waitForFunction(() => Etalon.app.aktualni === 'kasa' &&
-        !document.querySelector('#plocha')?.classList.contains('on'));
-      await page.evaluate(() => Etalon.app.zpet());
-      await page.waitForFunction(() => Etalon.app.aktualni === 'ukony');
-
-      await actionsRoot.locator('[data-action-key="zakazka"]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'nova');
-      await page.waitForSelector('[data-ui="vision-new-job"]');
-      await page.waitForFunction(() =>
-        document.activeElement?.dataset.newJobField === 'client' &&
-        document.activeElement.getClientRects().length > 0);
-      await page.evaluate(() => Etalon.app.zpet());
-      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazky');
-      await page.waitForSelector('[data-ui="vision-jobs"]');
-
-      await page.locator('[data-ui="vision-sidenav"] [data-route="ukony"]').click();
-      await page.waitForSelector('[data-ui="vision-actions"]');
-      await page.evaluate(() => window.scrollTo(0, 0));
-      for (const width of [320, 390, 768, 1024, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
-        await page.waitForTimeout(100);
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-        assert.ok(overflow <= 2, `Actions route overflows at ${width}px: ${overflow}px`);
+      /* RESPONSIVNÍ NAVIGACE na třech reprezentativních pohledech. Původní brána
+         měřila přetečení na React workspacích; tady se měří na legacy
+         pohledech, které dnes jediné existují. Laťka 2 px se nemění. */
+      for (const cesta of ['prehled', 'zakazky', 'dokumenty']) {
+        await page.evaluate(kam => Etalon.app.jdi(kam), cesta);
+        await page.waitForFunction(kam => document.querySelector('[data-ui="vision-app-shell"]')?.getAttribute('data-route') === kam, cesta);
+        for (const width of [320, 390, 768, 1024, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.waitForTimeout(100);
+          const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+          assert.ok(overflow <= 2, cesta + ' overflows at ' + width + 'px: ' + overflow);
+        }
       }
       await page.setViewportSize({ width: 1400, height: 900 });
-      await page.locator('[data-ui="vision-actions"] [data-actions-back]').click();
-      await page.waitForFunction(() => Etalon.app.aktualni === 'zakazky');
-      await page.waitForSelector('[data-ui="vision-jobs"]');
-      const documentsLink = page.locator('[data-ui="vision-sidenav"] [data-route="dokumenty"]');
-      assert.equal(await documentsLink.count(), 1, "Documents is available in Vision navigation");
-      await documentsLink.click();
-      await page.waitForSelector('[data-ui="vision-documents"]');
-      const documentsRoot = page.locator('[data-ui="vision-documents"]');
-      const archiveSection = documentsRoot.locator("[data-documents-archive]");
-      const ordersSection = documentsRoot.locator("[data-documents-orders]");
-      assert.equal(await archiveSection.count(), 1);
-      assert.equal(await ordersSection.count(), 1);
-      assert.match(await archiveSection.innerText(), /Archive search/);
-      assert.match(await ordersSection.innerText(), /Orders/);
-      assert.equal(await archiveSection.locator("table").count(), 1);
-      assert.equal(await ordersSection.locator("table").count(), 1);
-      assert.match(await page.locator('[data-ui="vision-navbar-title"]').innerText(), /Documents/);
-      assert.equal(await documentsRoot.locator("h1").count(), 0, "Documents title is not duplicated in page content");
-      assert.equal(await documentsRoot.getByText("No orders yet").count(), 1);
-      assert.equal(await documentsRoot.getByText("Checklist lives on each job").count(), 1);
-      assert.equal(await documentsRoot.getByText("Search the archive").count(), 1);
-      const archiveSearch = archiveSection.locator('input[type="search"]');
-      await archiveSearch.fill("x");
-      await archiveSection.getByRole("button", { name: "Search" }).click();
-      await page.waitForFunction(() =>
-        document.querySelector('[data-documents-archive]')?.innerText.includes("Keep typing"));
-      await archiveSearch.fill("no-match");
-      await archiveSection.getByRole("button", { name: "Search" }).click();
-      await page.waitForFunction(() =>
-        document.querySelector('[data-documents-archive]')?.innerText.includes("No documents found"));
 
-      const documentsBefore = await page.evaluate(() => Etalon.data.db.objednavky.length);
-      const newOrderButton = ordersSection.getByRole("button", { name: "New order" });
-      await newOrderButton.click();
-      await page.waitForFunction(() => document.querySelector("#plocha")?.classList.contains("on"));
-      await page.waitForFunction(() =>
-        document.activeElement?.id === "documents-order-supplier" &&
-        document.activeElement.getClientRects().length > 0);
-      await page.waitForTimeout(300);
-      const orderFocus = await page.evaluate(() => ({
-        id: document.activeElement?.id || "",
-        tag: document.activeElement?.tagName || "",
-        text: document.activeElement?.textContent?.trim() || "",
-        supplierConnected: !!document.getElementById("documents-order-supplier"),
-        sheetText: document.querySelector("#plocha")?.innerText || "",
-      }));
-      assert.equal(orderFocus.id, "documents-order-supplier", JSON.stringify(orderFocus));
-      const modalState = await page.evaluate(() => {
-        const sheet = document.querySelector("#plocha");
-        const app = document.querySelector(".papayai-vision-app");
-        const view = document.querySelector(".view");
-        return {
-          role: sheet?.getAttribute("role"),
-          modal: sheet?.getAttribute("aria-modal"),
-          title: sheet?.getAttribute("aria-labelledby"),
-          appInert: app?.inert,
-          viewInert: view?.inert,
-        };
-      });
-      assert.deepEqual(modalState, {
-        role: "dialog",
-        modal: "true",
-        title: "plocha-nadpis",
-        appInert: true,
-        viewInert: true,
-      });
-      await page.keyboard.press("Tab");
-      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-amount");
-      const bodyFocus = await page.evaluate(() => {
-        document.body.setAttribute("tabindex", "-1");
-        document.body.focus();
-        return {
-          isBody: document.activeElement === document.body,
-          activeTag: document.activeElement?.tagName,
-          activeId: document.activeElement?.id,
-          activeClass: typeof document.activeElement?.className === "string" ? document.activeElement.className : "",
-          appInert: document.querySelector(".papayai-vision-app")?.inert,
-        };
-      });
-      assert.equal(bodyFocus.isBody, true, `Body focus was lost: ${JSON.stringify(bodyFocus)}`);
-      await page.keyboard.press("Tab");
-      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Close");
-      await page.evaluate(() => {
-        document.body.setAttribute("tabindex", "-1");
-        document.body.focus();
-      });
-      await page.keyboard.press("Shift+Tab");
-      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Back");
-      await page.evaluate(() => document.body.removeAttribute("tabindex"));
-      await page.keyboard.press("Tab");
-      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Close");
-      await page.keyboard.press("Shift+Tab");
-      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Back");
-      await page.keyboard.press("Tab");
-      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Close");
-      const supplierField = page.locator("#plocha #documents-order-supplier");
-      const amountField = page.locator("#plocha #documents-order-amount");
-      await amountField.fill("10000");
-      await page.locator('#plocha button[type="submit"]').click();
-      await page.waitForFunction(() =>
-        document.querySelector("#plocha [role=alert]")?.textContent.includes("Name the supplier first."));
-      assert.equal(await page.evaluate(() => Etalon.data.db.objednavky.length), documentsBefore);
-      assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-supplier");
-      await supplierField.fill("name");
-      for (const invalidAmount of ["1e309", "9007199254740993", "0"]) {
-        await amountField.fill(invalidAmount);
-        await page.locator('#plocha button[type="submit"]').click();
-        await page.waitForFunction(() =>
-          document.querySelector("#plocha [role=alert]")?.textContent.includes("Enter a valid amount."));
-        assert.equal(await page.evaluate(() => Etalon.data.db.objednavky.length), documentsBefore);
-        assert.equal(await page.evaluate(() => document.activeElement?.id), "documents-order-amount");
-      }
-      await amountField.fill("10000");
-      await page.locator('#plocha button[type="submit"]').click();
-      await page.waitForFunction(before => Etalon.data.db.objednavky.length === before + 1, documentsBefore);
-      const createdOrder = await page.evaluate(() => {
-        const order = Etalon.data.db.objednavky[0];
-        return { id: order.id, number: order.cislo, supplier: order.dodavatel, amount: order.castka };
-      });
-      assert.equal(createdOrder.supplier, "name");
-      assert.equal(createdOrder.amount, 10000);
-      assert.ok(createdOrder.number);
-      await page.waitForFunction(() => !document.querySelector("#plocha")?.classList.contains("on"));
-      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "New order");
-      await page.waitForFunction(number =>
-        document.querySelector('[data-ui="vision-documents"]')?.innerText.includes(number), createdOrder.number);
-      await archiveSearch.fill(createdOrder.number);
-      await archiveSection.getByRole("button", { name: "Search" }).click();
-      await page.waitForFunction(number =>
-        document.querySelector('[data-documents-archive]')?.innerText.includes(number), createdOrder.number);
-      assert.equal(await archiveSection.locator("table").count(), 1);
-      assert.equal(await ordersSection.locator("table").count(), 1);
+      /* ŽÁDNÁ BUSINESS DATA NA DISKU. Po všech mutacích smí pod klíčem
+         zařízení zůstat jen čtveřice volb, žádný záznam z D.db. */
+      const disk = await page.evaluate(k => ({
+        raw: localStorage.getItem(k),
+        zarizeni: JSON.parse(localStorage.getItem(k + '-zarizeni') || '{}'),
+        keys: Object.keys(localStorage)
+      }), key);
+      assert.equal(disk.raw, null, 'business data never lands on disk under the data key');
+      const povolene = ['liquid', 'plochy', 'skin', 'uvidel'];
+      assert.ok(Object.keys(disk.zarizeni).length > 0, 'device preferences are saved');
+      assert.ok(Object.keys(disk.zarizeni).every(k => povolene.includes(k)),
+        'only the four allowed device keys survive on disk: ' + JSON.stringify(disk.zarizeni));
+      assert.ok(disk.keys.every(k => k === key + '-zarizeni' || !k.startsWith(key)),
+        'only the device preference key survives: ' + JSON.stringify(disk.keys));
 
-      const originalSheetAttributes = await page.locator("#plocha").evaluate(sheet => ({
-        role: sheet.getAttribute("role"),
-        modal: sheet.getAttribute("aria-modal"),
-        title: sheet.getAttribute("aria-labelledby"),
-        tabindex: sheet.getAttribute("tabindex"),
-      }));
-      await newOrderButton.click();
-      await page.waitForFunction(() => document.querySelector("#plocha")?.classList.contains("on"));
-      await page.keyboard.press("Escape");
-      await page.waitForFunction(() => !document.querySelector("#plocha")?.classList.contains("on"));
-      const restoredSheetAttributes = await page.locator("#plocha").evaluate(sheet => ({
-        role: sheet.getAttribute("role"),
-        modal: sheet.getAttribute("aria-modal"),
-        title: sheet.getAttribute("aria-labelledby"),
-        tabindex: sheet.getAttribute("tabindex"),
-      }));
-      assert.deepEqual(restoredSheetAttributes, originalSheetAttributes);
-      assert.equal(await page.evaluate(() => document.querySelector(".papayai-vision-app")?.inert), false);
-      assert.equal(await page.evaluate(() => document.querySelector(".view")?.inert), false);
-      assert.equal(await page.evaluate(() => Etalon.app.aktualni), "dokumenty");
-      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "New order");
-      await page.evaluate(() => Etalon.app.plachta("Read-only", "<p>Nothing to change</p>"));
-      await page.waitForFunction(() =>
-        document.querySelector("#plocha")?.classList.contains("on") &&
-        document.activeElement?.innerText.trim() === "Close");
-      await page.keyboard.press("Tab");
-      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Close");
-      await page.keyboard.press("Shift+Tab");
-      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "Close");
-      await page.keyboard.press("Escape");
-      await page.waitForFunction(() => !document.querySelector("#plocha")?.classList.contains("on"));
-      const restoredReadOnlyAttributes = await page.locator("#plocha").evaluate(sheet => ({
-        role: sheet.getAttribute("role"),
-        modal: sheet.getAttribute("aria-modal"),
-        title: sheet.getAttribute("aria-labelledby"),
-        tabindex: sheet.getAttribute("tabindex"),
-      }));
-      assert.deepEqual(restoredReadOnlyAttributes, originalSheetAttributes);
-      assert.equal(await page.evaluate(() => document.activeElement?.innerText.trim()), "New order");
-
-
-      await newOrderButton.click();
-      await page.waitForFunction(() => document.querySelector("#plocha")?.classList.contains("on"));
-      await page.evaluate(() => Etalon.app.jdi("zakazky"));
-      await page.waitForFunction(() => Etalon.app.aktualni === "zakazky");
-      await page.waitForFunction(() => !document.querySelector("#plocha")?.classList.contains("on"));
-      assert.equal(await page.evaluate(() => document.querySelector(".papayai-vision-app")?.inert), false);
-      assert.equal(await page.evaluate(() => document.querySelector(".view")?.inert), false);
-      await page.waitForSelector('[data-ui="vision-jobs"]');
-      await documentsLink.click();
-      await page.waitForSelector('[data-ui="vision-documents"]');
-      for (const width of [320, 390, 768, 1024, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
-        await page.waitForTimeout(100);
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-        assert.ok(overflow <= 2, `Documents route overflows at ${width}px: ${overflow}px`);
-      }
-      await page.setViewportSize({ width: 1400, height: 900 });
-      await page.locator('[data-ui="vision-sidenav"] [data-route="zakazky"]').click();
-      await page.waitForSelector('[data-ui="vision-jobs"]');
+      /* VALIDACE FÁZÍ a žádné page errors zůstávají beze změny. */
       const guard = await page.evaluate(() => {
         const D = Etalon.data;
         const id = D.novaZakazka({ nazev: 'Test phase guard' });

@@ -26,10 +26,25 @@ test('all built HTML excludes raw SEO private fields and unrelated sites', () =>
 test('public report is present in login, overview and SEO before private initialization', () => {
   const { app } = build();
   assert.ok(app.includes('window.Etalon.seoPublicOsivo ='));
+  // D73 mounts the React shell into #papayai-vision-shell-root. Its runtime
+  // hooks data-ui="vision-app-shell" and data-ui="app-content" come from the
+  // bundled JS. Check those contracts directly: the old indexOf('data-view="'
+  // + route + '"') landed in the CSS selector .view[data-view="prihlaseni"]
+  // and sliced CSS, so the real marker was never reached.
+  assert.ok(app.includes('id="papayai-vision-shell-root"'));
+  assert.ok(app.includes('"data-ui":"vision-app-shell"'));
+  assert.ok(app.includes('"data-ui":"app-content"'));
   for (const route of ['prihlaseni','prehled','seo']) {
-    const start = app.indexOf('data-view="' + route + '"');
-    const next = app.indexOf('data-view="', start + 11);
-    assert.ok(app.slice(start, next < 0 ? undefined : next).includes('data-public-seo'), route);
+    const opened = '<div class="view" data-view="' + route + '"';
+    const start = app.indexOf(opened);
+    assert.ok(start >= 0, route + ': view missing from build');
+    const next = app.indexOf('<div class="view" data-view="', start + opened.length);
+    const cast = app.slice(start, next < 0 ? undefined : next);
+    // app.js:3429 and :3501 both accept these hooks. The overview root carries
+    // data-public-seo-first-run; login and SEO carry the real data-public-seo
+    // panel emitted by build.py:395 from the PUBLIC_SEO marker.
+    const hook = route === 'prehled' ? 'data-public-seo-first-run' : 'data-public-seo';
+    assert.ok(cast.includes(hook), route + ': public report marker missing from view');
   }
   assert.ok(app.includes('Website health')); assert.ok(app.includes('Measurement time not recorded'));
   assert.ok(app.indexOf('E.seoPublicFeed =') < app.indexOf('var relaceRestartuje ='));

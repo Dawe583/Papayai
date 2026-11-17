@@ -1,0 +1,92 @@
+[
+  {
+    "order": 1,
+    "title": "Přehled projektu",
+    "description": "Papayai je osobní nástroj pro jednoho freelancera, statická PWA s provozními daty v Supabase. README podává aktuální stav, AGENTS.md pravidla práce v repozitáři, backlog určuje work order a soubor decisions.md je nejvyšší autoritou pro vizuální směr. Dokumenty jsou mapou, ne důkazem.",
+    "nodeIds": [
+      "document:README.md",
+      "document:AGENTS.md",
+      "document:docs/16-backlog.md",
+      "document:docs/rebuild/decisions.md"
+    ]
+  },
+  {
+    "order": 2,
+    "title": "Jediný renderer a sestavení",
+    "description": "Build.py je jediný renderer. Skládá appku do index.html a galerii do nahled/index.html, kontroluje zakázané znaky a vyměřuje otisk service workeru do sw.js. Zdroje jsou výhradně v preview/, sestavené soubory se nikdy neručně neupravují a nasazení je statické.",
+    "nodeIds": [
+      "file:preview/build.py",
+      "config:package.json",
+      "resource:index.html",
+      "resource:nahled/index.html",
+      "file:sw.js",
+      "file:manifest.webmanifest"
+    ]
+  },
+  {
+    "order": 3,
+    "title": "Datový kontrakt a synchronizace",
+    "description": "Data.js drží celý provozní model v paměti a neumí síť. Sklad.js je jediná cesta ven přes frontu zmen() do Supabase, sync.js jen ukazuje stav. Schéma a pravidla RLS žijí v migracích SQL, počínaje zakladní migrací.",
+    "nodeIds": [
+      "file:preview/data.js",
+      "file:preview/sklad.js",
+      "file:preview/sync.js",
+      "file:data:supabase/migrations/0001_zaklad.sql"
+    ]
+  },
+  {
+    "order": 4,
+    "title": "Navigace a obrazovky",
+    "description": "App.js je rám: jediná funkce jdi() přepisuje obrazovky, vykresli() spojuje DOM z fragmentů s chovacím objektem modulu. Statický HTML fragment obrazovky definuje strukturu, modul 08-prehled.js dodává chování a esc.js je jediné escapování v repozitáři.",
+    "nodeIds": [
+      "file:preview/app.js",
+      "file:preview/moduly/08-prehled.js",
+      "resource:preview/screens/36-prehled.html",
+      "file:preview/esc.js"
+    ]
+  },
+  {
+    "order": 5,
+    "title": "Vizuální systém",
+    "description": "Etalon.css je základ a jediný zdroj pravdy pro obrazovky, design-system.css přináší dvě vrstvy materiálů, apple-liquid.css omezuje sklo na funkční prvky a apple-components.css je poslední vrstva kaskády. Specifikace apple-liquid-glass.md váže pravidla na aktuální Apple HIG.",
+    "nodeIds": [
+      "resource:preview/etalon.css",
+      "resource:preview/design-system.css",
+      "resource:preview/apple-liquid.css",
+      "resource:preview/apple-components.css",
+      "document:docs/design/apple-liquid-glass.md"
+    ]
+  },
+  {
+    "order": 6,
+    "title": "Brány a měření",
+    "description": "Prime/brany.js je manifest 92 bran a spouští je jednu po druhé, přičemž se čte exit code přímo. Check.js měří sestavenou galerii a sdílená cesta apple-gate-journey.cjs obsluhuje šest Apple bran. Audit vazeb ukazuje, proč bránu nelze oslabit, aby prošla.",
+    "nodeIds": [
+      "file:prime/brany.js",
+      "file:preview/check.js",
+      "file:preview/apple-gate-journey.cjs",
+      "document:docs/25-gate-coupling-audit.md"
+    ]
+  },
+  {
+    "order": 7,
+    "title": "Produkční vydání",
+    "description": "Vercel.json nastavuje prázdný build, clean URLs a mezipaměť, nasazení je ruční push z stroje s tokenem. Workflow obal.yml a dokument vydani.md popisují cestu k vydání, release v documentech rebuildu zaznamenává, co se skutečně stalo.",
+    "nodeIds": [
+      "config:vercel.json",
+      "file:infra:.github/workflows/obal.yml",
+      "document:.github/vydani.md",
+      "document:docs/rebuild/1.0.1-release.md"
+    ]
+  },
+  {
+    "order": 8,
+    "title": "Souběžné dráhy a budoucnost",
+    "description": "iOS obal je příprava, ne náhrada PWA: PapayaiApp.swift předává sestavenou stránku do WKWebView. VisionApp.jsx v preview/ui zkouší nové pracovní prostory v Reactu a vestavěná šablona third_party slouží jen jako inspirace pro komponenty.",
+    "nodeIds": [
+      "file:ios/Papayai/Papayai/PapayaiApp.swift",
+      "file:preview/ui/VisionApp.jsx",
+      "file:third_party/vision-ui-dashboard-react/src/App.js"
+    ]
+  }
+]

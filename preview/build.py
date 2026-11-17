@@ -391,7 +391,11 @@ def nacti(stem: str) -> str:
             % (stem, p)
         )
     text = p.read_text(encoding="utf-8").strip()
-    return text.replace("<!-- PUBLIC_SEO -->", panel_seo_public()) if "<!-- PUBLIC_SEO -->" in text else text
+    return (
+        text.replace("<!-- PUBLIC_SEO -->", panel_seo_public())
+        if "<!-- PUBLIC_SEO -->" in text
+        else text
+    )
 
 
 # ============================================================
@@ -516,10 +520,11 @@ def moduly_z_dat() -> list:
     if not m:
         return []
     return [
-        (jm, kam, ico or '')
+        (jm, kam, ico or "")
         for jm, kam, ico in re.findall(
             r"\{ jm: '([^']+)', kam: '([^']+)'(?:,\s*ico: '([^']*)')?\s*\}",
-            m.group(1), flags=re.S,
+            m.group(1),
+            flags=re.S,
         )
     ]
 
@@ -566,7 +571,7 @@ def ikony_z_fragmentu() -> dict:
         # těsně za závorku tlačítka. První pokus tohoto pravidla hledal
         # `<svg` těsně za `>` a našel dvacet prázdnýchikon, tedy nulu
         # geometrie, a kontrola ztiše nic nekontrolovala.
-        svg = re.search(r'<svg[^>]*>(.*?)</svg>', vnitro, flags=re.S)
+        svg = re.search(r"<svg[^>]*>(.*?)</svg>", vnitro, flags=re.S)
         vysledek[(jm, kam)] = svg.group(1).strip() if svg else ""
     return vysledek
 
@@ -588,10 +593,12 @@ def normalizuj_ikonu(ico: str) -> str:
     `docs/apple-plans/01-materials.md` a pravidla D9 v repu věc, kterou
     se nesmí vydávat za shodu jen proto, že je nevidět."""
     casti = []
-    for znacka, atributy in re.findall(r'<([a-zA-Z]+)\s*([^>/]*)/?>', ico or ""):
+    for znacka, atributy in re.findall(r"<([a-zA-Z]+)\s*([^>/]*)/?>", ico or ""):
         dvojice = tuple(sorted(re.findall(r'([a-zA-Z-]+)="([^"]*)"', atributy)))
         casti.append((znacka.lower(), dvojice))
-    return "|".join("%s(%s)" % (z, ", ".join("%s=%s" % d for d in dvojice)) for z, dvojice in casti)
+    return "|".join(
+        "%s(%s)" % (z, ", ".join("%s=%s" % d for d in dvojice)) for z, dvojice in casti
+    )
 
 
 def zkontroluj_nabidku() -> tuple:
@@ -680,7 +687,11 @@ def zkontroluj_nabidku() -> tuple:
             continue
         z_dat = mapa_ico.get(jm, "")
         z_fragmentu = ikony.get((jm, kam), "")
-        if z_dat and z_fragmentu and normalizuj_ikonu(z_dat) != normalizuj_ikonu(z_fragmentu):
+        if (
+            z_dat
+            and z_fragmentu
+            and normalizuj_ikonu(z_dat) != normalizuj_ikonu(z_fragmentu)
+        ):
             chyby.append(
                 "ikona '%s' se v 02-nabidka.html liší od data.js: %s vs %s"
                 % (jm, z_fragmentu[:40], z_dat[:40])
@@ -1015,8 +1026,6 @@ START = (
 )
 
 
-
-
 def osivo_tym() -> str:
     """Snímek tym.json do sestavení. Když soubor chybí nebo se nepodaří
     přečíst, vkládá se prázdný objekt; tymZpracuj({}) v app.js vrátí null.
@@ -1070,6 +1079,41 @@ def osivo_seo() -> str:
         return "{}"
 
 
+def sestav_seo_verejny() -> str:
+    """Vyrobí sanitizovaný /seo.json, který se smí dát na veřejnou adresu.
+
+    PROČ TO VZNIKLO. app.js čte /seo.json (SEO_KDE), ale .vercelignore
+    vyřazuje syrový seo.json z repozitáře z nasazení, takže produkce
+    dostávala 404 a prázdnou kartu SEO. Syrový soubor tam nesmí (brána
+    seo-public-browser hlídá, že se neposílá), přitom veřejný seo-public.json
+    má jiný tvar a app.js by ho jako celek odmítl. Proto se z kanonického
+    veřejného souboru bere jen datum a vyrábí se tvar, který app.js přijme.
+
+    Soukromí: jen verze, datum a prázdné weby. Žádné domény, maily, otisky
+    ani klienti, takže se ven nic nevyzradí. Determinismus: pevné pořadí
+    klíčů, žádné běhové časové razítko, jediným vstupem je snapshot_date
+    z přejatého seo-public.json."""
+    den = ""
+    try:
+        data = json.loads((ROOT / "seo-public.json").read_text(encoding="utf-8"))
+        kandidat = data.get("snapshot_date", "")
+        if isinstance(kandidat, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", kandidat):
+            den = kandidat
+    except Exception:
+        # Chybějící nebo poškozený veřejný soubor nesmí zastavit sestavení;
+        # prázdné datum jen řekne app.js, že karta nemá co ukázat.
+        pass
+    return (
+        json.dumps(
+            {"verze": 1, "vzniklo": den, "weby": []},
+            ensure_ascii=True,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    )
+
+
 def osivo_seo_public() -> str:
     """Validate the served public artifact; only its absence permits legacy input."""
     cesta = ROOT / "seo-public.json"
@@ -1081,6 +1125,7 @@ def osivo_seo_public() -> str:
     else:
         if len(content) > 131072:
             raise ValueError("Public SEO artifact exceeds the public feed byte limit")
+
         def unique_keys(pairs):
             value = {}
             for key, item in pairs:
@@ -1105,10 +1150,17 @@ def osivo_seo_public() -> str:
         "process.stdout.write(JSON.stringify(clean));"
     )
     result = subprocess.run(
-        ["node", "-e", program], input=json.dumps(payload), text=True,
-        capture_output=True, check=True, timeout=10, cwd=PREVIEW.parent,
+        ["node", "-e", program],
+        input=json.dumps(payload),
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=10,
+        cwd=PREVIEW.parent,
     )
-    return json.dumps(json.loads(result.stdout), ensure_ascii=True, separators=(",", ":"))
+    return json.dumps(
+        json.loads(result.stdout), ensure_ascii=True, separators=(",", ":")
+    )
 
 
 def panel_seo_public() -> str:
@@ -1119,10 +1171,19 @@ def panel_seo_public() -> str:
         "process.stdout.write(view.render(JSON.parse(fs.readFileSync(0,'utf8')),'ready'));"
     )
     result = subprocess.run(
-        ["node", "-e", program], input=osivo_seo_public(), text=True,
-        capture_output=True, check=True, timeout=10, cwd=PREVIEW.parent,
+        ["node", "-e", program],
+        input=osivo_seo_public(),
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=10,
+        cwd=PREVIEW.parent,
     )
-    return '<section class="public-seo" data-public-seo aria-label="dsak.tech Website health">' + result.stdout + '</section>'
+    return (
+        '<section class="public-seo" data-public-seo aria-label="dsak.tech Website health">'
+        + result.stdout
+        + "</section>"
+    )
 
 
 def skript_skinu() -> str:
@@ -1441,7 +1502,9 @@ def sestav_appku(css: str) -> str:
         )
         styl, obrazovka = vyrez_obrazovku(propoj(stem, cist))
         if re.search(r'class="(?:[^"]*\s)?(?:statusbar|notch)(?:\s[^"]*)?"', obrazovka):
-            raise ValueError(f"{stem}: app output still contains a simulated phone status element")
+            raise ValueError(
+                f"{stem}: app output still contains a simulated phone status element"
+            )
         if styl.strip():
             styly.append(styl.strip())
         pohledy.append(
@@ -1600,12 +1663,21 @@ def sestav_appku(css: str) -> str:
                 "povel.js",
             )
         ]
-        + ["window.Etalon.liBalicky = " + json.dumps({
-            name: json.loads((ROOT / "zpravy" / (name + ".json")).read_text(encoding="utf-8"))
-            for name in ("automatizace", "leadgen", "agenti", "weby")
-        }, ensure_ascii=True).replace("</", "<\\/") + ";",
-           (ROOT / "zpravy" / "render.js").read_text(encoding="utf-8"),
-           (ROOT / "lihunt" / "plan.js").read_text(encoding="utf-8")]
+        + [
+            "window.Etalon.liBalicky = "
+            + json.dumps(
+                {
+                    name: json.loads(
+                        (ROOT / "zpravy" / (name + ".json")).read_text(encoding="utf-8")
+                    )
+                    for name in ("automatizace", "leadgen", "agenti", "weby")
+                },
+                ensure_ascii=True,
+            ).replace("</", "<\\/")
+            + ";",
+            (ROOT / "zpravy" / "render.js").read_text(encoding="utf-8"),
+            (ROOT / "lihunt" / "plan.js").read_text(encoding="utf-8"),
+        ]
         + [m.read_text(encoding="utf-8") for m in moduly]
         + [cti("seo-public-view.js"), cti("app.js")]
     )
@@ -2053,14 +2125,22 @@ def sestav_galerii(css: str) -> str:
         + (PREVIEW / "surface.css").read_text(encoding="utf-8")
         + "\n"
         + (PREVIEW / "neu.css").read_text(encoding="utf-8")
-        + "\n" + (PREVIEW / "liquid-vrstva.css").read_text(encoding="utf-8")
-        + "\n" + (PREVIEW / "console.css").read_text(encoding="utf-8")
-        + "\n" + (PREVIEW / "chart-design.css").read_text(encoding="utf-8")
-        + "\n" + (PREVIEW / "crm-console.css").read_text(encoding="utf-8")
-        + "\n" + (PREVIEW / "seo-public.css").read_text(encoding="utf-8")
-        + "\n" + (PREVIEW / "apple-liquid.css").read_text(encoding="utf-8")
-        + "\n" + (PREVIEW / "apple-pages.css").read_text(encoding="utf-8")
-        + "\n" + (PREVIEW / "apple-components.css").read_text(encoding="utf-8"),
+        + "\n"
+        + (PREVIEW / "liquid-vrstva.css").read_text(encoding="utf-8")
+        + "\n"
+        + (PREVIEW / "console.css").read_text(encoding="utf-8")
+        + "\n"
+        + (PREVIEW / "chart-design.css").read_text(encoding="utf-8")
+        + "\n"
+        + (PREVIEW / "crm-console.css").read_text(encoding="utf-8")
+        + "\n"
+        + (PREVIEW / "seo-public.css").read_text(encoding="utf-8")
+        + "\n"
+        + (PREVIEW / "apple-liquid.css").read_text(encoding="utf-8")
+        + "\n"
+        + (PREVIEW / "apple-pages.css").read_text(encoding="utf-8")
+        + "\n"
+        + (PREVIEW / "apple-components.css").read_text(encoding="utf-8"),
         DEFS,
         JMENO,
         "\n\n".join(kusy),
@@ -2238,6 +2318,9 @@ def main() -> int:
 
     app = sestav_appku(css)
     (ven / "index.html").write_text(app, encoding="utf-8")
+    # Sanitizovaný /seo.json sedí vedle index.html v témže výstupu. Když
+    # PAPAYAI_OUT přesměruje sestavení, putuje jen tam, ne do kořene.
+    (ven / "seo.json").write_text(sestav_seo_verejny(), encoding="utf-8")
     # Obsluha se skládá ze zdroje preview/sw.js jen pro nasaditelný
     # výstup v kořeni. Vedlejší pracovní sestavení vlastní obsluhu nemá.
     razitko = sestav_obsluhu(app) if not vlastni else ""
@@ -2246,7 +2329,7 @@ def main() -> int:
     (ven / "nahled").mkdir(exist_ok=True)
     (ven / "nahled" / "index.html").write_text(galerie, encoding="utf-8")
 
-    zapsane = [ven / "index.html", ven / "nahled" / "index.html"]
+    zapsane = [ven / "index.html", ven / "seo.json", ven / "nahled" / "index.html"]
     if not vlastni:
         zapsane.insert(1, ROOT / "sw.js")
     potize = zkontroluj_zapsane(zapsane)
@@ -2307,10 +2390,25 @@ def main() -> int:
     # v zdroji je ASCII, v okně U+2212. Naměřeno 10. 9. 2026 na &minus;
     # v 29-board.html a jinde; brána tehdy mlčela, protože četla jen znaky.
     zakazane_entity = [
-        "&minus;", "&ndash;", "&mdash;", "&horbar;", "&hyphen;",
-        "&#8210;", "&#8211;", "&#8212;", "&#8213;", "&#8214;", "&#8215;",
-        "&#x2010;", "&#x2011;", "&#x2012;", "&#x2013;", "&#x2014;",
-        "&#x2015;", "&#x2212;", "&#8722;",
+        "&minus;",
+        "&ndash;",
+        "&mdash;",
+        "&horbar;",
+        "&hyphen;",
+        "&#8210;",
+        "&#8211;",
+        "&#8212;",
+        "&#8213;",
+        "&#8214;",
+        "&#8215;",
+        "&#x2010;",
+        "&#x2011;",
+        "&#x2012;",
+        "&#x2013;",
+        "&#x2014;",
+        "&#x2015;",
+        "&#x2212;",
+        "&#8722;",
     ]
     for jmeno, obsah in (("appka", app), ("galerie", galerie)):
         p = [c for c in zakazane if c in obsah]
