@@ -160,66 +160,67 @@ export const MEDIA = Object.freeze({
 
 const cssVar = (name) => `var(${TOKEN_PREFIX}${name})`;
 
-/* Vsechny odvozene barvy (light, dark, contrastText) jsou zadane explicitne.
- * Kdyby chybeli, createPalette by zavolal lighten/darken/getContrastRatio na
- * retezec var(...) a vypocet by sel do NaN. Kali se jen pres CSS promenne. */
+/* MUI vola alpha() a getContrastRatio() nad barvami palety (napr. ripple a
+ * hover). colorManipulator neum var(--apa-*), proto paleta nese konketni
+ * hex hodnoty z LIGHT_TOKENS. CSS promenne zustavaji pro vlastni CSS a pro
+ * prefers-color-scheme; hodnoty se od stejnych tokenu odvozuji. */
 const palette = {
   mode: "light",
   primary: {
-    main: cssVar("accent"),
-    light: cssVar("accent"),
-    dark: cssVar("accent-hover"),
-    contrastText: cssVar("accent-contrast"),
+    main: LIGHT_TOKENS.accent,
+    light: LIGHT_TOKENS.accent,
+    dark: LIGHT_TOKENS.accentHover,
+    contrastText: LIGHT_TOKENS.accentContrast,
   },
   secondary: {
-    main: cssVar("text-secondary"),
-    light: cssVar("text-secondary"),
-    dark: cssVar("text"),
-    contrastText: cssVar("bg"),
+    main: LIGHT_TOKENS.textSecondary,
+    light: LIGHT_TOKENS.textSecondary,
+    dark: LIGHT_TOKENS.text,
+    contrastText: LIGHT_TOKENS.bg,
   },
   error: {
-    main: cssVar("danger"),
-    light: cssVar("danger"),
-    dark: cssVar("danger"),
-    contrastText: cssVar("accent-contrast"),
+    main: LIGHT_TOKENS.danger,
+    light: LIGHT_TOKENS.danger,
+    dark: LIGHT_TOKENS.danger,
+    contrastText: LIGHT_TOKENS.accentContrast,
   },
   success: {
-    main: cssVar("success"),
-    light: cssVar("success"),
-    dark: cssVar("success"),
-    contrastText: cssVar("accent-contrast"),
+    main: LIGHT_TOKENS.success,
+    light: LIGHT_TOKENS.success,
+    dark: LIGHT_TOKENS.success,
+    contrastText: LIGHT_TOKENS.accentContrast,
   },
   warning: {
-    main: cssVar("warning"),
-    light: cssVar("warning"),
-    dark: cssVar("warning"),
-    contrastText: cssVar("accent-contrast"),
+    main: LIGHT_TOKENS.warning,
+    light: LIGHT_TOKENS.warning,
+    dark: LIGHT_TOKENS.warning,
+    contrastText: LIGHT_TOKENS.accentContrast,
   },
   info: {
-    main: cssVar("accent"),
-    light: cssVar("accent"),
-    dark: cssVar("accent-hover"),
-    contrastText: cssVar("accent-contrast"),
+    main: LIGHT_TOKENS.accent,
+    light: LIGHT_TOKENS.accent,
+    dark: LIGHT_TOKENS.accentHover,
+    contrastText: LIGHT_TOKENS.accentContrast,
   },
   text: {
-    primary: cssVar("text"),
-    secondary: cssVar("text-secondary"),
-    disabled: cssVar("text-tertiary"),
-    icon: cssVar("text-tertiary"),
+    primary: LIGHT_TOKENS.text,
+    secondary: LIGHT_TOKENS.textSecondary,
+    disabled: LIGHT_TOKENS.textTertiary,
+    icon: LIGHT_TOKENS.textTertiary,
   },
-  divider: cssVar("separator"),
+  divider: LIGHT_TOKENS.separator,
   background: {
-    default: cssVar("bg"),
-    paper: cssVar("surface-2"),
-    level1: cssVar("surface"),
+    default: LIGHT_TOKENS.bg,
+    paper: LIGHT_TOKENS.surface2,
+    level1: LIGHT_TOKENS.surface,
   },
   action: {
-    active: cssVar("text-secondary"),
-    hover: cssVar("action-hover"),
-    selected: cssVar("action-selected"),
-    disabled: cssVar("text-tertiary"),
-    disabledBackground: cssVar("action-disabled"),
-    focus: cssVar("focus"),
+    active: LIGHT_TOKENS.textSecondary,
+    hover: LIGHT_TOKENS.textSecondary,
+    selected: LIGHT_TOKENS.separator,
+    disabled: LIGHT_TOKENS.textTertiary,
+    disabledBackground: LIGHT_TOKENS.separator,
+    focus: LIGHT_TOKENS.focus,
     hoverOpacity: 0,
     selectedOpacity: 0,
     focusOpacity: 0,
