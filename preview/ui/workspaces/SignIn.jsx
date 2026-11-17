@@ -50,6 +50,8 @@ export function PrihlaseniWorkspace() {
 
       <Box component="section" className="s4-card">
         <Typography className="s4-section-title" component="h2">Sign in to your account</Typography>
+        {/* W21 (audit 195): variant "small" klesal pod 44 px; minHeight 44
+            na koreni i na MuiInputBase-root drzi cil dotyku v obou modech. */}
         <TextField
           className="s4-field"
           id="prihlaseni-email"
@@ -61,6 +63,7 @@ export function PrihlaseniWorkspace() {
           size="small"
           inputProps={{ "data-pole": "prihlaseni-email" }}
           autoComplete="email"
+          sx={{ minHeight: 44, "& .MuiInputBase-root": { minHeight: 44 } }}
         />
         <TextField
           className="s4-field"
@@ -73,6 +76,7 @@ export function PrihlaseniWorkspace() {
           size="small"
           inputProps={{ "data-pole": "prihlaseni-heslo" }}
           autoComplete="current-password"
+          sx={{ minHeight: 44, "& .MuiInputBase-root": { minHeight: 44 } }}
         />
         {/* A4 (audit 188, 196): chyba prihlaseni ma error, ne info, aby HIG
             feedback odlisil selhani; data-p i text zustavaji. Microcopy netvrdi,

@@ -46,13 +46,15 @@ export function UvodWorkspace() {
       </Box>
 
       <div className="s4-actions" style={{ justifyContent: "center" }}>
+        {/* W21 (audit 195): puvodni minHeight 56 byl mimo stezku --apa-s*;
+            --apa-s5 = 48 px drzi velke CTA nad cilem dotyku 44 px. */}
         <Button
           variant="contained"
           size="large"
           data-akce="zacit"
           onClick={zacni}
           endIcon={<ArrowForwardIcon />}
-          sx={{ minHeight: 56 }}
+          sx={{ minHeight: "var(--apa-s5)" }}
         >
           {hotovo ? "Opening Today" : "Open dashboard"}
         </Button>
