@@ -76,3 +76,37 @@ udělat, ne jako opakované dashboardové karty.
 - Zachovat skutečná data, identifikátory, Supabase Auth, synchronizaci,
   soukromí a stávající finanční výpočty. Slučovat lze pouze duplicitní
   prezentační cíle; žádná data ani schopnosti se tím nemažou.
+
+## D67. Apple HIG je jediný zdroj vzhledu, Vision UI se ze sestavení vyřazuje (17. listopadu 2026)
+
+Vlastník na základě úplného scrape současných Apple design stránek (58 unikátních
+URL, 17. listopadu 2026) rozhodl, že finální PWA bude vizuálně i interfacem
+přestavěna výhradně podle Apple Human Interface Guidelines. Tímto se D65
+zrušuje jako zdroj kódu i vizuálního jazyka. D66 zůstává v platnosti jako
+obsahový a navigační model.
+
+- Jediným rendererem shipping PWA je legacy vrstva v `preview/`: fragmenty,
+  moduly a CSS vrstvy sestavované `python3 preview/build.py`. React vrstva
+  `preview/ui/` a `third_party/vision-ui-dashboard-react` se přestává vkládat
+  do sestavení. Zdrojové soubory se v tomto rozhodnutí nemažou.
+- Důvod je měřitelný: většina z 95 bran v `prime/brany.js` čte legacy DOM.
+  Dnešní soužití obou rendererů v jednom `index.html` vede k 50 ms
+  `!important` opravě MUI draweru v `preview/ui/entry.jsx`, která je
+  v rozporu s pravidlem v `preview/ui/shell.css`. Jeden renderer znamená
+  jedno měřitelné rozhraní.
+- Normativní zdroj je `https://developer.apple.com/design/` a HIG stránky
+  pod ním. `docs/design/apple-liquid-glass.md` se aktualizuje na tento
+  stav, nikoli ruší. Starší `docs/apple-plans/` jsou historický podklad.
+- Zachovávají se Supabase Auth, synchronizace, obchodní data, cesta `zmen()`,
+  anglické UI, české komentáře, 41 registrovaných pohledů a 2 plachty.
+- Produktová struktura D66 (Today, Work, Money, People, Capture, Growth,
+  Operations, Settings) se přenese do legacy menu a modulů. Žádná data ani
+  schopnosti se neslučováním prezentace nemažou.
+- Ruční výběr vzhledu a samostatný přepínač Liquid Glass zůstávají prozatím
+  jako zdokumentovaný rozpor s HIG pravidlem "Avoid offering an app-specific
+  appearance setting". Trvalé řešení je otevřené rozhodnutí vlastníka; brána
+  se kvůli němu nepovolí.
+- Žádná brána, rohatka ani laťka se nesmí snížit, aby prošla. Hotovo znamená
+  dva úspěšné běhy celého manifestu nad stejným sestavením.
+- Nasazení do produkce je samostatný krok s lidským povolením a přístupem
+  k `VERCEL_TOKEN`; toto rozhodnutí ho nepovoluje.
