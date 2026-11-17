@@ -163,8 +163,11 @@ export default function PipelineWorkspace() {
         </div>
         <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
         <Select native value={String(z.faze)} onChange={(e) => zmenFaziKarty(z, Number(e.target.value))}
-          inputProps={{ "data-crm-stage": z.id }}
-          aria-label={`Phase for ${z.nazev || "Job"}`} sx={{ minWidth: 120, minHeight: 44, marginTop: "var(--s1)" }}>
+          inputProps={{
+            "data-crm-stage": z.id,
+            "aria-label": `Phase for ${z.nazev || "Job"}`,
+          }}
+          sx={{ minWidth: 120, minHeight: 44, marginTop: "var(--s1)" }}>
           {sloupce.filter((s) => s.faze <= FAZE_MAX).map((s) => (
             <option key={s.faze} value={String(s.faze)}>{s.jmeno}</option>
           ))}
