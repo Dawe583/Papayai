@@ -140,8 +140,14 @@ export function InboxWorkspace() {
   const suggested = active?.navrh ? model.jobsById.get(active.navrh) : null;
   const target = targetJobId ? model.jobsById.get(targetJobId) : null;
 
+  // shoda 402 proti 1440 (audit 202, W23): .s1-row v today.css:131 ma
+  // flex-wrap:wrap, takze se s1-row-side na telefonu prelomil pod
+  // s1-row-main a pridal 52 bodu (44 tlacitko plus 8 mezera). Today.jsx:212
+  // a Library.jsx:73 uz maji nowrap override, Inbox chybel, takze se radek
+  // u 402 prelamoval. nowrap drzi oba sloupce vedle sebe na obou sirinkach.
   return (
-    <Box component="main" className="s1-workspace s1-inbox" data-view="hromadka" data-p="hromadka">
+    <Box component="main" className="s1-workspace s1-inbox" data-view="hromadka" data-p="hromadka"
+      sx={{ '& .s1-row': { flexWrap: 'nowrap' } }}>
       <header className="s1-header">
         <div className="s1-header-copy">
           <Typography className="s1-eyebrow" variant="caption" color="text.secondary">
