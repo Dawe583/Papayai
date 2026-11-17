@@ -6,10 +6,20 @@
    i textovy popisek. Komentare v cestine, zakazane pomlcky (U+2010 az U+2015,
    U+2212) se v souboru nevyskytuji. */
 
+/* Audit 194 (M1, M2) a D73: do vybraných var() přidáváme --apa-* jako
+   druhou volbu, první však zůstává původní legacy token. Jejich hodnoty
+   se liší: --neu-radius-m měří 18 px, --apa-radius-control 8 px;
+   --akcent měří #6c4e00 ve Dni a #f1cc59 v Noci, --apa-focus měří
+   #0066d6 a #0a84ff (tokens.css:64,95, neu.css:41,52). Přímý přesun na
+   --apa-* by změnil vykreslenou barvu i poloměr .s4-card a posunul by
+   piny z D74 (vzhled-test.js:607,678). Bez nového měření pod zámkem
+   (ZNOVU) se nic nepřepisuje, fallback je neutrální a drží současný
+   výpočet. */
+
 .s4-workspace {
   min-width: 0;
   padding-block: var(--s3);
-  color: var(--neu-ink, inherit);
+  color: var(--neu-ink, var(--apa-text, inherit));
 }
 
 /* Tichy, uzky measures pro nastaveni, prihlaseni, uvod a soukromi. Neni to
@@ -26,7 +36,7 @@
 
 .s4-eyebrow {
   margin: 0 0 var(--s1) 0;
-  color: var(--neu-ink-2, inherit);
+  color: var(--neu-ink-2, var(--apa-text-secondary, inherit));
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -42,14 +52,14 @@
 
 .s4-intro {
   margin: var(--s1) 0 0 0;
-  color: var(--neu-ink-2, inherit);
+  color: var(--neu-ink-2, var(--apa-text-secondary, inherit));
   line-height: 1.5;
 }
 
 .s4-card {
-  border: 1px solid var(--mat-separator, rgba(127, 127, 127, 0.3));
-  border-radius: var(--neu-radius-m, 12px);
-  background: var(--mat-regular, transparent);
+  border: 1px solid var(--mat-separator, var(--apa-separator, rgba(127, 127, 127, 0.3)));
+  border-radius: var(--neu-radius-m, var(--apa-radius-control, 12px));
+  background: var(--mat-regular, var(--apa-surface, transparent));
   padding: var(--s3);
   margin-top: var(--s2);
   min-width: 0;
@@ -63,7 +73,7 @@
 
 .s4-text {
   margin: 0 0 var(--s2) 0;
-  color: var(--neu-ink-2, inherit);
+  color: var(--neu-ink-2, var(--apa-text-secondary, inherit));
   line-height: 1.5;
 }
 
@@ -96,7 +106,7 @@
 }
 
 .s4-metric-label {
-  color: var(--neu-ink-2, inherit);
+  color: var(--neu-ink-2, var(--apa-text-secondary, inherit));
   font-size: 12px;
 }
 
@@ -113,7 +123,7 @@
   gap: var(--s2);
   min-height: 44px;
   padding-block: var(--s1);
-  border-bottom: 1px solid var(--mat-separator, rgba(127, 127, 127, 0.3));
+  border-bottom: 1px solid var(--mat-separator, var(--apa-separator, rgba(127, 127, 127, 0.3)));
 }
 
 .s4-row:last-child {
@@ -138,7 +148,7 @@
   gap: var(--s1);
   padding: var(--s3) var(--s2);
   text-align: center;
-  color: var(--neu-ink-2, inherit);
+  color: var(--neu-ink-2, var(--apa-text-secondary, inherit));
 }
 
 .s4-chip {
@@ -150,7 +160,7 @@
    ktery nese data-akce nebo data-p a neni nativni MUI komponenta. */
 .s4-workspace [data-akce]:focus-visible,
 .s4-workspace [data-p]:focus-visible {
-  outline: 2px solid var(--akcent, currentColor);
+  outline: 2px solid var(--akcent, var(--apa-focus, currentColor));
   outline-offset: 2px;
 }
 
