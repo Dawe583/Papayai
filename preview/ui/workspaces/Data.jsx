@@ -184,8 +184,9 @@ export function DataWorkspace() {
           />
         </div>
         {vybrano && <span data-p="vybranySoubor">{vybrano}</span>}
+        {/* A4 (audit 188, 196): chybova veta ma error, ne info; data-p zustava. */}
         {veta && (
-          <Alert severity="info" data-p="zalohaHlaseni" sx={{ mt: 2 }}>
+          <Alert severity="error" data-p="zalohaHlaseni" sx={{ mt: 2 }}>
             {veta}
           </Alert>
         )}
@@ -208,11 +209,16 @@ export function DataWorkspace() {
         </Button>
       </Box>
 
+      {/* A4 (audit 188, 195): brana cte atributy z prvku s role="dialog",
+          ktery MUI dava na Paper, ne na koren Dialogu. Bez PaperProps by
+          aria-modal chybela, proto ji sem prirazujeme stejne jako v
+          Documents.jsx:267-273, vcetne stabilniho id z nadpisu. */}
       <Dialog
         open={potvrzeni}
         onClose={() => setPotvrzeni(false)}
         data-p="potvrzeni"
         aria-labelledby="data-potvrd-nadpis"
+        PaperProps={{ "aria-modal": "true", "aria-labelledby": "data-potvrd-nadpis" }}
       >
         <DialogTitle id="data-potvrd-nadpis">Erase everything</DialogTitle>
         <DialogContent>

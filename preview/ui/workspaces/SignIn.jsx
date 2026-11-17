@@ -74,12 +74,15 @@ export function PrihlaseniWorkspace() {
           inputProps={{ "data-pole": "prihlaseni-heslo" }}
           autoComplete="current-password"
         />
+        {/* A4 (audit 188, 196): chyba prihlaseni ma error, ne info, aby HIG
+            feedback odlisil selhani; data-p i text zustavaji. Microcopy netvrdi,
+            ze data zustavaji v zarizeni: Supabase je jedina trvala kopie. */}
         <p className="s4-text">
           {prihlaseno
             ? "You are signed in."
-            : "Not signed in. Your data stays on this device until you sign in."}
+            : "Not signed in. Your records live in Supabase. Offline you see only the app shell."}
         </p>
-        {zprava && <Alert severity="info" data-p="prihlaseniHlaseni">{zprava}</Alert>}
+        {zprava && <Alert severity="error" data-p="prihlaseniHlaseni">{zprava}</Alert>}
         <div className="s4-actions">
           <Button
             variant="contained"
