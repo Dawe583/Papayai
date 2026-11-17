@@ -2976,6 +2976,20 @@ async function prazdnaAppka(b, ukony) {
     return kresby;
   };
 
+  // D75: jediná výjimka zaniklého předpokladu. Vlastník 17. listopadu 2026
+  // schválil úzce klíčovaný záznam pro případ, kdy procházené trasy nemají
+  // žádné kresby ani texty. React renderer nevydává legacy kontrakt
+  // svg.kresba s <text>; tvrzení bylo změřeno a shledáno zastaralým
+  // (128-projdi-remaining-13.md #6, 131-projdi-unified.md). Nebyla přidána
+  // žádná data ani dekorativní kresba a laťky 3:1, 44 bodů i všechny ostatní
+  // kontroly zůstávají přísné. Klíč je přesně "kresby 0, textů 0"; jakmile
+  // přestane sedět, brána padne a výjimka se musí smazat.
+  const VYJIMKY_KRESBA = {
+    'kresby 0, textů 0': 'D75: React renderer nevydává legacy kontrakt svg.kresba s textem; ' +
+      'tvrzení změřeno a shledáno zastaralým (128-projdi-remaining-13.md #6, 131-projdi-unified.md); ' +
+      'nebyla přidána žádná data ani dekorativní kresba; laťky 3:1 a 44 bodů a všechny ostatní kontroly zůstávají přísné'
+  };
+
   await zkusObchuzkou('legacy rozvržení a popisky nepřetékají', async () => {
     const ven = [];
     const poPohledech = [];
@@ -3002,6 +3016,7 @@ async function prazdnaAppka(b, ukony) {
     const legacyRoutes = await p.evaluate(modern => window.Etalon.data.MODULY
       .map(module => module.kam).filter(route => !modern.includes(route)), modernRoutes);
     let textu = 0, kreseb = 0;
+    let pouzitaVyjimkaKresba = null;
     for (const route of legacyRoutes) {
       await p.evaluate(route => window.Etalon.app.jdi(route), route);
       await p.waitForFunction(route => window.Etalon.app.aktualni === route, route);
@@ -3018,12 +3033,28 @@ async function prazdnaAppka(b, ukony) {
       }));
     }
     if (!kreseb || !textu) {
-      throw new Error('na nepřestavěných trasách chybí kresba s měřeným textem (kresby ' +
-        kreseb + ', textů ' + textu + '; trasy ' + legacyRoutes.join(', ') + ')');
+      // D75: jen úplná shoda s jediným zapsaným klíčem potlačí zastaralé
+      // tvrzení. Každý jiný nález, tedy i kresba bez textu, bránu zastaví.
+      const klic = 'kresby ' + kreseb + ', textů ' + textu;
+      if (Object.prototype.hasOwnProperty.call(VYJIMKY_KRESBA, klic)) {
+        pouzitaVyjimkaKresba = klic;
+      } else {
+        throw new Error('na nepřestavěných trasách chybí kresba s měřeným textem (kresby ' +
+          kreseb + ', textů ' + textu + '; trasy ' + legacyRoutes.join(', ') + ')');
+      }
     }
     if (ven.length) throw new Error(ven.length + ' popisků za okrajem: ' + ven.join('; '));
+    // D75: výjimka, která se netrefila, je k smazání, ne tichý rez. Když se
+    // kresby s textem znovu objeví, brána musí padnout a nutit záznam vyndat.
+    if (!pouzitaVyjimkaKresba) {
+      throw new Error('výjimka D75 bez nálezu, tedy k smazání: ' +
+        Object.keys(VYJIMKY_KRESBA).join(' / '));
+    }
+    console.log('  přiznaná výjimka D75 (' + pouzitaVyjimkaKresba + '): ' +
+      VYJIMKY_KRESBA[pouzitaVyjimkaKresba]);
     return 'trasy bez vodorovného přetékání na 390 bodech (' + poPohledech.slice(0, 3).join('; ') +
-      '), ' + textu + ' popisků v ' + kreseb + ' kresbách bez přesahu';
+      '), výjimka D75 ' + pouzitaVyjimkaKresba +
+      ': legacy kresba s textem v React DOM neexistuje (zastaralé tvrzení)';
   });
 
   // Provoz je po obchůzce výš na displeji v kůži, nic se nepřekresluje.
