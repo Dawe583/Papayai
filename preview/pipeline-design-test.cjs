@@ -62,19 +62,19 @@ async function navigationContract(page, label, width) {
   const result = { label, navigation: true, controlsPresent: false };
   results.push(result);
   const stateBefore = await page.evaluate(() => JSON.stringify([Etalon.data.db.zakazky, Etalon.data.db.nabidky, Etalon.data.db.platby]));
-  const scope = value => page.locator('.view.on [data-crm-scope="' + value + '"]');
-  const layout = value => page.locator('.view.on [data-crm-layout="' + value + '"]');
+  const scope = value => page.locator(V('[data-crm-scope="' + value + '"]'));
+  const layout = value => page.locator(V('[data-crm-layout="' + value + '"]'));
   const required = [scope('all'), scope('sales'), scope('delivery'), layout('board'), layout('list')];
   const present = await Promise.all(required.map(control => control.count()));
   check(present.every(count => count === 1), label + ': All/Sales/Delivery and Board/List controls exist once');
   if (!present.every(count => count === 1)) return;
   result.controlsPresent = true;
   check(await layout('board').getAttribute('aria-pressed') === 'true', label + ': default layout is Board');
-  if (width === 1440) check(!(await page.locator('.view.on [data-crm-stage-filter]').first().isVisible()), label + ': desktop has no redundant mobile stage switcher');
+  if (width === 1440) check(!(await page.locator(V('[data-crm-stage-filter]')).first().isVisible()), label + ': desktop has no redundant mobile stage switcher');
   const mobileBoard = width < 700;
   const phasesFor = { all: [0, 1, 2, 3, 4, 5], sales: [0, 1, 2, 3], delivery: [4, 5] };
-  const snapshot = () => page.evaluate(() => {
-    const view = document.querySelector('.view.on');
+  const snapshot = () => page.evaluate(sel => {
+    const view = document.querySelector(sel);
     const visible = el => {
       const r = el.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return false;
@@ -87,13 +87,14 @@ async function navigationContract(page, label, width) {
     };
     const board = view.querySelector('[data-p="crmKanban"]');
     const readMoney = key => Number(view.querySelector('[data-p="' + key + '"]').textContent.replace(/[^0-9]/g, ''));
+    const unbilled = Number(view.querySelector('[data-p="pipeline-metrika"] .work-fact strong').textContent.replace(/[^0-9]/g, ''));
     return { phases: Array.from(board.querySelectorAll('[data-crm-faze]')).filter(visible).map(el => Number(el.dataset.crmFaze)),
       cards: Array.from(board.querySelectorAll('[data-crm-id]')).filter(visible).map(el => el.dataset.crmId).sort(),
-      unbilled: readMoney('crmCelkem'), weighted: readMoney('crmVazene'),
+      unbilled, weighted: readMoney('crmVazene'),
       pageWidth: document.documentElement.scrollWidth, viewport: innerWidth,
       jobColumns: Etalon.crm.kanban().filter(s => s.faze < 6).map(s => ({ phase: s.faze,
         ids: s.radky.map(r => r.zakazka.id), unbilled: s.radky.reduce((n,r) => n+r.zbyva,0), weighted: s.vazene })) };
-  });
+  }, VSEL);
   for (const [name, phases] of Object.entries(phasesFor)) {
     await scope(name).click();
     check(await scope(name).getAttribute('aria-pressed') === 'true', label + ': selected scope is exposed ' + name);
@@ -112,7 +113,7 @@ async function navigationContract(page, label, width) {
       check(board.phases.length === 1 && phases.includes(board.phases[0]), label + ': mobile board shows one in-scope stage');
       const reached = [];
       for (const phase of phases) {
-        const button = page.locator('.view.on [data-crm-stage-filter="' + phase + '"]');
+        const button = page.locator(V('[data-crm-stage-filter="' + phase + '"]'));
         check(await button.count() === 1, label + ': stage is keyboard reachable ' + phase);
         if (await button.count() !== 1) continue;
         await button.focus();
@@ -143,10 +144,10 @@ async function navigationContract(page, label, width) {
   const populated = (await snapshot()).jobColumns.some(s => s.ids.length > 0);
   if (populated) {
     // A remote client-label change must not silently clear a draft's chosen client.
-    const client = page.locator('.view.on [data-p="crmKlienti"]');
+    const client = page.locator(V('[data-p="crmKlienti"]'));
     const chosen = await client.evaluate(el => el.options[1].value);
     await client.selectOption(chosen);
-    const price = page.locator('.view.on [data-crm-form="draft"] [name="cena"]');
+    const price = page.locator(V('[data-crm-form="draft"] [name="cena"]'));
     const amount = await page.evaluate(() => String(Etalon.data.db.zakazky[0].cena));
     await price.fill(amount);
     await page.evaluate(() => Etalon.data.zmen(d => { d.klienti[0].jmeno += ' '; }));
@@ -154,8 +155,8 @@ async function navigationContract(page, label, width) {
     check(await price.inputValue() === amount, label + ': sync preserves draft price');
     await scope('all').click();
     await layout('board').click();
-    if (mobileBoard) await page.locator('.view.on [data-crm-stage-filter="0"]').click();
-    const move = page.locator('.view.on [data-crm-faze="0"] [data-crm-stage]').first();
+    if (mobileBoard) await page.locator(V('[data-crm-stage-filter="0"]')).click();
+    const move = page.locator(V('[data-p="crmKanban"] [data-p="faze-sloupec"][data-crm-faze="0"] [data-crm-stage]')).first();
     await move.focus();
     const jobId = await move.getAttribute('data-crm-stage');
     await move.selectOption('5');
@@ -165,13 +166,13 @@ async function navigationContract(page, label, width) {
       label + ': moving outside mobile stage leaves focus on a visible control');
     check(await page.evaluate(id => Etalon.data.zakazka(id).faze, jobId) === 5, label + ': Move uses the existing numeric phase command');
     await layout('list').click();
-    const moved = page.locator('.view.on [data-crm-stage="' + jobId + '"]');
+    const moved = page.locator(V('[data-crm-stage="' + jobId + '"]'));
     await moved.focus();
     await page.setViewportSize({ width: mobileBoard ? 1440 : 390, height: 1000 });
     check(await moved.evaluate(el => document.activeElement === el && !!el.getClientRects().length), label + ': List focus survives resize');
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
     await scope('sales').click();
-    const salesMove = page.locator('.view.on [data-crm-faze="0"] [data-crm-stage]').first();
+    const salesMove = page.locator(V('[data-p="crmKanban"] [data-p="faze-sloupec"][data-crm-faze="0"] [data-crm-stage]')).first();
     if (await salesMove.count()) {
       await salesMove.focus();
       await salesMove.selectOption('5');
