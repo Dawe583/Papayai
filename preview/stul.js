@@ -452,11 +452,15 @@ const USAZENI = (Number((ZDROJ_POHYBU.match(/var PRICHOD_HOTOV = (\d+)/) || [])[
 /** Měření jedné obrazovky. Běží v prohlížeči, takže si nesmí sáhnout
     na nic z Node a všechno si nese ve vstupu. */
 const ZMER = (vstup) => {
-  const view = document.querySelector('.view.on');
-  if (!view) return null;
-  const screen = view.querySelector('.screen');
-  const stage = screen && screen.querySelector('.stage');
-  if (!screen || !stage) return null;
+  /* D70 (17. 11. 2026): jediný viditelný renderer je React plášť, legacy
+     .view je skrytý kontrakt modulů. Měří se proto aktivní workspace root
+     v app-content. Sonda 134-stul-probe.cjs naměřila na 1920 stage 928 b
+     a obsah 880 b, tedy kladné rozměry a použitelnou laťku 40 b. Staré
+     .view.on dávalo stage 0 b a obsah -128 b, takže se vůbec neměřilo. */
+  const stage = document.querySelector(
+    '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]');
+  if (!stage) return null;
+  const screen = stage;
 
   const znacka = el => el.tagName.toLowerCase() +
     (typeof el.className === 'string' && el.className.trim()
@@ -715,13 +719,17 @@ const ZMER = (vstup) => {
 const VYJIMKY_PRAZDNO = [
   {
     klic: 'celoobrazovkovy-okamzik',
-    selector: '.view.on[data-view="uvod"], .view.on[data-view="prihlaseni"]',
+    selector: '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view="uvod"], [data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view="prihlaseni"]',
     sirka: 680,
     duvod: 'První spuštění a Přihlášení jsou celoobrazovkové okamžiky bez boční lišty; obsah stojí na střed ve sloupci 680 (apple-pages.css:354-364), takže zbylý smalt je záměr, ne prázdno (viz úvod brány :95-98).'
   },
   {
     klic: 'centrovany-konzolovy-obal',
-    selector: '.view.on .screen .stage > :is(.console-layout,.crm-shell,.pr-obal,.cash-stage,.celo-tok,.nastaveni,.kasa-obal,.seo-layout,.gh-layout,.sestava)',
+    /* D70: v Reactu je centrovaný obal (max-width 1440, margin-inline auto,
+       appshell.css:256) samotný workspace root. Konzolové obaly nesou
+       třídy work-root, money-workspace nebo s1/s4/s5-workspace. Sonda
+       134-stul-probe.cjs potvrdila shodu na zakázkách i na Přehledu. */
+    selector: '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] > [data-view]:is(.work-root,.money-workspace,.s1-workspace,.s4-workspace,.s5-workspace)',
     sirka: 1440,
     duvod: 'Konzolové obaly mají max-width 1440 a margin-inline auto (apple-pages.css:3-8, --ui-content v apple-liquid.css:21); 51 bodů je polovina záměrného centrování (1542-1440)/2, ne holý smalt.'
   }
