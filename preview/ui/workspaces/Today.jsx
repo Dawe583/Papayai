@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Box, Card, CardContent, Chip, List, ListItem, Typography } from "@mui/material";
 import { Button } from "../components/Controls.jsx";
 import { UiAlert } from "../components/Overlays.jsx";
@@ -13,6 +13,14 @@ import "./today.css";
 // „Open Inbox“, „All jobs“, „Open job“, „Open source“, „Open“ v řádku) dostávají
 // unikátní aria-label. Viditelný text, trasy, 44bodové cíle a primární Capture
 // (D76) zůstávají netknuté. Nový název vždy obsahuje původní text (WCAG 2.5.3).
+//
+// D79: tato obrazovka byla jedinou z 33 workspace, která neodkazovala na zadny
+// --apa-* token (grep 17. 11. 2026: 32/33 souboru). today.css:185 daval vsem
+// prvkum focus ring currentColor, ktery na akcentovem tlacitku nema mereny
+// kontrast; --apa-focus ma 5,42:1 v Dni a 5,76:1 v Noci (tokens.css:92,123).
+// Tokenovy zaklad nize je geometricky neutralni (vsechny hodnoty jsou totozne
+// s legacy --s*, --dotyk a --rule-d), takze zadna brana nema zmenit rohatku.
+// Barvy a vahy plynou z jedne slovnikove vrstvy, ne z raw hodnot v JSX.
 
 const DEADLINE_GROUPS = [
   ["overdue", "Overdue"],
@@ -129,9 +137,12 @@ function EventRow({ item }) {
 function DeadlineGroup({ name, label, items }) {
   if (!items.length) return null;
   return (
-    <Box component="section" data-today-deadline-group={name}>
+    <Box component="section" data-today-deadline-group={name}
+      // D79: pojmenovana oblast, aby ctecka oznámila skupinu termínu, ne jen
+      // nazev nasledujiciho radku. Zadny novy DOM uzel ani rozestup.
+      aria-label={`${label} deadlines`}>
       <Typography variant="subtitle2" component="h3">{label}</Typography>
-      <List className="s1-list">
+      <List className="s1-list" aria-label={`${label} dates`}>
         {items.map((item) => (
           <EventRow key={`${item.kind}-${item.id}`} item={item} />
         ))}
@@ -161,10 +172,17 @@ function FindingRow({ item }) {
           <Typography variant="caption">{money(item.amount)}</Typography>
         </summary>
         {finding && (
-          <Box className="s1-measure" data-today-finding-detail>
+          <Box
+            className="s1-measure"
+            data-today-finding-detail
+            // D79: detail je pojmenovany region, takze ctecka umi vyhledat
+            // "Finding detail: <title>" misto cteni celeho seznamu.
+            role="region"
+            aria-label={`Finding detail: ${item.title}`}
+          >
             <Typography variant="body2">{finding.veta}</Typography>
             {finding.rozpad?.length > 0 && (
-              <Box component="ul" className="s1-list">
+              <Box component="ul" className="s1-list" aria-label={`Breakdown for ${item.title}`}>
                 {finding.rozpad.map((part, index) => (
                   <Box component="li" className="s1-row" key={`${part.text}-${index}`}>
                     <span>{part.text}</span>
@@ -200,6 +218,10 @@ function FindingRow({ item }) {
 export function TodayWorkspace() {
   const [version, setVersion] = useState(0);
   const model = useMemo(readModel, [version]);
+  const idCommitments = useId();
+  const idJobs = useId();
+  const idCaptures = useId();
+  const idExceptions = useId();
 
   useEffect(() => subscribeDataChanged(() => setVersion((current) => current + 1)), []);
 
@@ -217,7 +239,37 @@ export function TodayWorkspace() {
   // na obou sirinkach, po oprave je 110,5 a 101,5 i na 402.
   return (
     <Box component="main" className="s1-workspace s1-today" data-view="prehled" data-p="prehled"
-      sx={{ '& .s1-row': { flexWrap: 'nowrap' } }}>
+      sx={{
+        // Puvodni nowrap oprava zustava; ostatni radky jsou jen mapovani na
+        // --apa-* slovnik. Vsechny hodnoty odpovidaji legacy hodnotam, takze
+        // rozestupy, vyplne a pristupna jmena se nemeni (D9, zadna latka dolu).
+        '& .s1-row': {
+          flexWrap: 'nowrap',
+          borderBottomColor: 'var(--apa-separator, var(--rule-d))',
+        },
+        // D79: --apa-focus ma mereny kontrast 5,42:1 v Dni a 5,76:1 v Noci.
+        // Obrys je mimo tok, geometrie zustava 0 bodu (viz Inbox.jsx:257).
+        '& :focus-visible': {
+          outline: 'var(--apa-focus-width) solid var(--apa-focus)',
+          outlineOffset: 'var(--apa-focus-offset)',
+        },
+        '& .s1-section': {
+          borderColor: 'var(--apa-separator, var(--rule-d))',
+          borderRadius: 'var(--apa-radius-control, var(--r-s))',
+        },
+        '& .s1-eyebrow': {
+          color: 'var(--apa-text-tertiary, var(--neu-ink-2))',
+          fontWeight: 'var(--apa-weight-semibold, 600)',
+        },
+        '& .s1-title': { color: 'var(--apa-text)' },
+        '& .s1-intro, & .s1-section-head-copy p, & .s1-row-sub': {
+          color: 'var(--apa-text-secondary)',
+        },
+        // Inbox metric drzi single primary Capture pohled: akcentovy lem
+        // bez nove vyplne, takze material gate nema novou hodnotu v slovniku.
+        '& .s1-metric-callout': { borderColor: 'var(--apa-accent, var(--akcent))' },
+        '& .s1-hit': { minHeight: 'var(--apa-touch, var(--dotyk, 44px))' },
+      }}>
       <header className="s1-header">
         <div className="s1-header-copy">
           <Typography className="s1-eyebrow" variant="caption" color="text.secondary">
@@ -229,12 +281,14 @@ export function TodayWorkspace() {
           <Typography className="s1-title" variant="h4" component="h2">
             What needs your attention?
           </Typography>
-          <Typography className="s1-intro" variant="body2" color="text.secondary">
+          {/* D79: 68ch mira drzi cteni na 1920 px a na 402 px se zlomi pres 100 %. */}
+          <Typography className="s1-intro s1-measure" variant="body2" color="text.secondary">
             {model.date} · Commitments first. Then the next useful move.
           </Typography>
         </div>
         <div className="s1-actions">
-          <Button className="s1-hit" variant="primary" onClick={() => navigate("zapis")}>
+          <Button className="s1-hit" variant="primary" data-p="capturePrimary"
+            onClick={() => navigate("zapis")}>
             Capture a thought
           </Button>
           <Button className="s1-hit" variant="secondary" onClick={() => navigate("ridic")}>
@@ -243,7 +297,7 @@ export function TodayWorkspace() {
         </div>
       </header>
 
-      <MetricRow className="s1-metrics">
+      <MetricRow className="s1-metrics" role="status" aria-label="Today at a glance">
         {/* W17 (audit 181): tři metriky měly stejný přístupný název "All deadlines",
             takže čtečka obrazovky nerozlišila, který termín otevírá. Unikátní
             aria-label rozlišuje 3 cíle; viditelný text ani trasa se nemění. */}
@@ -265,11 +319,12 @@ export function TodayWorkspace() {
 
       <div className="s1-columns">
         <div className="s1-main">
-          <Card variant="outlined" className="s1-section" data-today-deadlines data-p="deadlines">
+          <Card component="section" variant="outlined" className="s1-section"
+            data-today-deadlines data-p="deadlines" aria-labelledby={idCommitments}>
             <CardContent>
               <div className="s1-section-head">
                 <div className="s1-section-head-copy">
-                  <Typography variant="h5" component="h2">Commitments and dates</Typography>
+                  <Typography id={idCommitments} variant="h5" component="h2">Commitments and dates</Typography>
                   <Typography variant="body2" color="text.secondary">
                     Past due first, followed by today and the days ahead.
                   </Typography>
@@ -285,6 +340,7 @@ export function TodayWorkspace() {
               ) : (
                 <EmptyState
                   title="No overdue or near-term dates."
+                  detail="Nothing is due in the next seven days. New dates appear here as soon as you add them."
                   action={<Button className="s1-hit" size="small" variant="secondary"
                     aria-label="All deadlines (empty state)"
                     onClick={() => navigate("terminy")}>All deadlines</Button>}
@@ -293,11 +349,12 @@ export function TodayWorkspace() {
             </CardContent>
           </Card>
 
-          <Card variant="outlined" className="s1-section" data-p="jobs">
+          <Card component="section" variant="outlined" className="s1-section"
+            data-p="jobs" aria-labelledby={idJobs}>
             <CardContent>
               <div className="s1-section-head">
                 <div className="s1-section-head-copy">
-                  <Typography variant="h5" component="h2">Next move on a job</Typography>
+                  <Typography id={idJobs} variant="h5" component="h2">Next move on a job</Typography>
                   <Typography variant="body2" color="text.secondary">
                     Active work ordered by its next deadline.
                   </Typography>
@@ -307,7 +364,7 @@ export function TodayWorkspace() {
                   onClick={() => navigate("zakazky")}>All jobs</Button>
               </div>
               {jobs.length ? (
-                <List className="s1-list">
+                <List className="s1-list" aria-label="Active jobs">
                   {jobs.map((job) => (
                     <ListItem disableGutters className="s1-row" key={job.id}>
                       <div className="s1-row-main">
@@ -331,6 +388,7 @@ export function TodayWorkspace() {
                 </List>
               ) : (
                 <EmptyState title="No active jobs."
+                  detail="Active work appears here, ordered by its next deadline."
                   action={<Button className="s1-hit" size="small" variant="secondary"
                     aria-label="All jobs (empty state)"
                     onClick={() => navigate("zakazky")}>All jobs</Button>} />
@@ -340,16 +398,17 @@ export function TodayWorkspace() {
         </div>
 
         <aside className="s1-rail">
-          <Card variant="outlined" className="s1-section" data-p="captures" data-today-capture>
+          <Card component="section" variant="outlined" className="s1-section"
+            data-p="captures" data-today-capture aria-labelledby={idCaptures}>
             <CardContent>
               <div className="s1-section-head">
-                <Typography variant="h6" component="h2">Capture to file</Typography>
+                <Typography id={idCaptures} variant="h6" component="h2">Capture to file</Typography>
                 <Button className="s1-hit" size="small" variant="text" data-today-open-inbox
                   aria-label="Open Inbox (captures)"
                   onClick={() => navigate("hromadka")}>Open Inbox</Button>
               </div>
               {captures.length ? (
-                <List className="s1-list">
+                <List className="s1-list" aria-label="Waiting captures">
                   {captures.map((item) => (
                     <ListItem disableGutters className="s1-row" key={item.id}
                       data-today-capture-id={item.id}>
@@ -366,6 +425,8 @@ export function TodayWorkspace() {
                 </List>
               ) : (
                 <EmptyState title="Nothing is waiting in Inbox."
+                  detail="A thought stays here until you file it. Capture one whenever you are ready."
+                  live
                   action={<Button className="s1-hit" size="small" variant="secondary"
                     aria-label="Capture a thought (Inbox empty state)"
                     onClick={() => navigate("zapis")}>Capture a thought</Button>} />
@@ -373,11 +434,12 @@ export function TodayWorkspace() {
             </CardContent>
           </Card>
 
-          <Card variant="outlined" className="s1-section" data-p="exceptions" data-today-exceptions>
+          <Card component="section" variant="outlined" className="s1-section"
+            data-p="exceptions" data-today-exceptions aria-labelledby={idExceptions}>
             <CardContent>
-              <Typography variant="h6" component="h2" gutterBottom>Exceptions</Typography>
+              <Typography id={idExceptions} variant="h6" component="h2" gutterBottom>Exceptions</Typography>
               {exceptions.length || findings.length ? (
-                <List className="s1-list">
+                <List className="s1-list" aria-label="Exceptions and findings">
                   {exceptions.map((item) => (
                     <ListItem key={`${item.route}-${item.id}`} disableGutters className="s1-row">
                       <div className="s1-row-main">
@@ -404,7 +466,9 @@ export function TodayWorkspace() {
                   {findings.map((item) => <FindingRow item={item} key={item.id} />)}
                 </List>
               ) : (
-                <EmptyState title="No active exceptions." />
+                <EmptyState title="No active exceptions."
+                  detail="Nothing needs attention right now. New exceptions and findings show up here."
+                  live />
               )}
             </CardContent>
           </Card>
