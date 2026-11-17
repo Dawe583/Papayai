@@ -9,6 +9,10 @@ import "./today.css";
 // S1: Today cte model pres obrazovku prehled, tedy pres verifikovany
 // kontrakt window.Etalon. Zadny zaznam ani popisek se nevymysli. Rad
 // ctyr metrik prebira rozvrzeni MUI Dashboard (docs/31:224-239).
+// W17 (audity 181 G4, 196): opakované a vágní názvy tlačítek („All deadlines“,
+// „Open Inbox“, „All jobs“, „Open job“, „Open source“, „Open“ v řádku) dostávají
+// unikátní aria-label. Viditelný text, trasy, 44bodové cíle a primární Capture
+// (D76) zůstávají netknuté. Nový název vždy obsahuje původní text (WCAG 2.5.3).
 
 const DEADLINE_GROUPS = [
   ["overdue", "Overdue"],
@@ -111,6 +115,7 @@ function EventRow({ item }) {
       </div>
       <div className="s1-row-side">
         <Button className="s1-hit" size="small" variant="secondary" {...completeAttr}
+          aria-label={`${action}: ${item.title}`}
           onClick={() => (item.kind === "slib" || item.kind === "ukol"
             ? complete(item)
             : navigate(item.route, item.id))}>
@@ -174,11 +179,13 @@ function FindingRow({ item }) {
             <div className="s1-actions">
               {item.route && (
                 <Button className="s1-hit" size="small" variant="secondary"
+                  aria-label={`${item.actionLabel}: ${item.title}`}
                   onClick={() => navigate(item.route, item.target)}>
                   {item.actionLabel}
                 </Button>
               )}
               <Button className="s1-hit" size="small" variant="secondary" data-today-snooze
+                aria-label={`Snooze for 90 days: ${item.title}`}
                 onClick={() => data().odlozNalez(item.id)}>
                 Snooze for 90 days
               </Button>
@@ -249,8 +256,11 @@ export function TodayWorkspace() {
         <Metric slot="deadlinesUpcoming" label="Upcoming" value={deadlines.upcoming.length}
           caption="Next seven days" action="All deadlines" actionAriaLabel="All deadlines (upcoming)"
           onClick={() => navigate("terminy")} />
+        {/* W17: i Inbox metrika dostává unikátní název, aby se odlišila od
+            tlačítka „Open Inbox“ v sekci Capture to file. */}
         <Metric slot="inbox" label="Inbox" value={captures.length} caption="Waiting in Inbox"
-          action="Open Inbox" onClick={() => navigate("hromadka")} highlighted />
+          action="Open Inbox" actionAriaLabel="Open Inbox (waiting captures)"
+          onClick={() => navigate("hromadka")} highlighted />
       </MetricRow>
 
       <div className="s1-columns">
@@ -265,6 +275,7 @@ export function TodayWorkspace() {
                   </Typography>
                 </div>
                 <Button className="s1-hit" size="small" variant="text"
+                  aria-label="All deadlines (overview)"
                   onClick={() => navigate("terminy")}>All deadlines</Button>
               </div>
               {hasDates ? (
@@ -275,6 +286,7 @@ export function TodayWorkspace() {
                 <EmptyState
                   title="No overdue or near-term dates."
                   action={<Button className="s1-hit" size="small" variant="secondary"
+                    aria-label="All deadlines (empty state)"
                     onClick={() => navigate("terminy")}>All deadlines</Button>}
                 />
               )}
@@ -291,6 +303,7 @@ export function TodayWorkspace() {
                   </Typography>
                 </div>
                 <Button className="s1-hit" size="small" variant="text"
+                  aria-label="All jobs (overview)"
                   onClick={() => navigate("zakazky")}>All jobs</Button>
               </div>
               {jobs.length ? (
@@ -310,6 +323,7 @@ export function TodayWorkspace() {
                       </div>
                       <div className="s1-row-side">
                         <Button className="s1-hit" size="small" variant="secondary"
+                          aria-label={`Open job: ${job.title}`}
                           onClick={() => navigate("zakazka", job.id)}>Open job</Button>
                       </div>
                     </ListItem>
@@ -318,6 +332,7 @@ export function TodayWorkspace() {
               ) : (
                 <EmptyState title="No active jobs."
                   action={<Button className="s1-hit" size="small" variant="secondary"
+                    aria-label="All jobs (empty state)"
                     onClick={() => navigate("zakazky")}>All jobs</Button>} />
               )}
             </CardContent>
@@ -330,6 +345,7 @@ export function TodayWorkspace() {
               <div className="s1-section-head">
                 <Typography variant="h6" component="h2">Capture to file</Typography>
                 <Button className="s1-hit" size="small" variant="text" data-today-open-inbox
+                  aria-label="Open Inbox (captures)"
                   onClick={() => navigate("hromadka")}>Open Inbox</Button>
               </div>
               {captures.length ? (
@@ -351,6 +367,7 @@ export function TodayWorkspace() {
               ) : (
                 <EmptyState title="Nothing is waiting in Inbox."
                   action={<Button className="s1-hit" size="small" variant="secondary"
+                    aria-label="Capture a thought (Inbox empty state)"
                     onClick={() => navigate("zapis")}>Capture a thought</Button>} />
               )}
             </CardContent>
@@ -364,13 +381,22 @@ export function TodayWorkspace() {
                   {exceptions.map((item) => (
                     <ListItem key={`${item.route}-${item.id}`} disableGutters className="s1-row">
                       <div className="s1-row-main">
+                        {/* W17 (audit 196 G4): u levelu „alert“ se item.text dříve
+                            renderoval dvakrát (v UiAlert i v Typography), takže
+                            čtečka oznámila stejnou výjimku dvakrát za sebou.
+                            Nyní nese větu jediný uzel; text ani trasa se nemění. */}
                         {item.level === "alert" ? (
-                          <UiAlert severity="warning" className="s1-measure">{item.text}</UiAlert>
+                          <UiAlert severity="warning" label="Exception" className="s1-measure">
+                            {item.text}
+                          </UiAlert>
                         ) : (
-                          <Chip size="small" label="Warning" />
+                          <>
+                            <Chip size="small" label="Warning" />
+                            <Typography className="s1-measure" variant="body2">{item.text}</Typography>
+                          </>
                         )}
-                        <Typography className="s1-measure" variant="body2">{item.text}</Typography>
                         <Button className="s1-hit" size="small" variant="text"
+                          aria-label={`Open source for ${item.text}`}
                           onClick={() => navigate(item.route, item.target)}>Open source</Button>
                       </div>
                     </ListItem>
