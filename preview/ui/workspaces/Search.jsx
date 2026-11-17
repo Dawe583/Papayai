@@ -4,6 +4,7 @@ import { Button, TextField } from "../components/Controls.jsx";
 import { UiAlert } from "../components/Overlays.jsx";
 import { EmptyState } from "../components/Data.jsx";
 import { subscribeDataChanged } from "../data-events.js";
+import AppIcon from "../AppIcon.jsx";
 import "./today.css";
 
 // S1: Search vola D.hledej, tedy jediny strojovy vyhledavaci kontrakt.
@@ -36,6 +37,7 @@ export function SearchWorkspace() {
   const [composing, setComposing] = useState(false);
   const composition = useRef(false);
   const input = useRef(null);
+  const scopeRefs = useRef(new Map());
 
   useEffect(() => subscribeDataChanged(() => setVersion((current) => current + 1)), []);
   useEffect(() => { input.current?.focus(); }, []);
@@ -51,6 +53,10 @@ export function SearchWorkspace() {
     return out;
   }, new Map());
   const scopeOptions = [...new Set([...BASE_GROUPS, ...results.map((item) => item.skupina)])];
+  // První položka je "All" s prázdným kódem, proto ji řadíme před skupiny.
+  // Roving tabindex potřebuje stabilní pořadí i bez výsledku (audit 195 G8).
+  const rozsahy = ["", ...scopeOptions];
+  const aktivniRozsah = rozsahy.includes(scope) ? scope : "";
 
   const clear = () => {
     setQuery("");
@@ -58,6 +64,27 @@ export function SearchWorkspace() {
     setScope("");
     setLimit(PAGE_SIZE);
     input.current?.focus();
+  };
+
+  const nastavRefRozsahu = (group, prvek) => {
+    if (prvek) scopeRefs.current.set(group, prvek);
+    else scopeRefs.current.delete(group);
+  };
+
+  // Radiogroup podle APG: jediná zastávka Tab, výběr posouvají šipky, Home a
+  // End. Bez toho je každý Chip samostatná zastávka a role="radio" ztrácí
+  // význam (audit 195 G8, apple-gate-role.cjs:37). Roving tabindex to sjednává.
+  const handleScopeKeyDown = (event) => {
+    const krok = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!krok && event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    const index = rozsahy.indexOf(aktivniRozsah);
+    const novyIndex = event.key === "Home" ? 0
+      : event.key === "End" ? rozsahy.length - 1
+        : (index + krok + rozsahy.length) % rozsahy.length;
+    const dalsi = rozsahy[novyIndex];
+    setScope(dalsi);
+    scopeRefs.current.get(dalsi)?.focus();
   };
 
   const handleKeyDown = (event) => {
@@ -103,20 +130,28 @@ export function SearchWorkspace() {
                 <Typography variant="h5" component="h2">Find a record</Typography>
               </div>
               <div className="s1-actions" data-p="hledaniRozsah" role="radiogroup"
-                aria-label="Search scope">
+                aria-label="Search scope" onKeyDown={handleScopeKeyDown}>
                 <Chip size="small" label="All" role="radio" aria-checked={!scope}
-                  sx={VYSKA_CILU}
+                  sx={VYSKA_CILU} tabIndex={aktivniRozsah === "" ? 0 : -1}
+                  ref={(prvek) => nastavRefRozsahu("", prvek)}
                   data-akce="rozsah" data-skupina="" onClick={() => setScope("")} />
                 {scopeOptions.map((group) => (
                   <Chip key={group} size="small" label={group} role="radio"
                     aria-checked={scope === group} data-akce="rozsah" data-skupina={group}
-                    sx={VYSKA_CILU}
+                    sx={VYSKA_CILU} tabIndex={group === aktivniRozsah ? 0 : -1}
+                    ref={(prvek) => nastavRefRozsahu(group, prvek)}
                     onClick={() => setScope(group)} />
                 ))}
               </div>
 
-              <div className="s1-actions" role="search">
-                <span className="s1-search-mark" aria-hidden="true">/</span>
+              {/* Audit 182 G3 a apple-liquid-glass.md:161: ascii znak nahrazuje
+                  systémová ikona. aria-hidden zůstává, aby si čtečka nepřečetla
+                  dekoraci; barva z --apa-text-tertiary drží 5,07:1 v Dni a
+                  8,16:1 v Noci (tokens.css:59,90). */}
+              <div className="s1-actions" role="search" aria-label="Search records">
+                <span className="s1-search-mark" aria-hidden="true">
+                  <AppIcon name="search" size="xs" barva="var(--apa-text-tertiary)" />
+                </span>
                 <TextField
                   className="s1-field"
                   inputRef={input}
@@ -163,9 +198,15 @@ export function SearchWorkspace() {
               </UiAlert>
 
               <div data-p="nalezy" data-capture-search-results>
+                {/* Oba prázdné stavy používají sdílený symbol (audit 196 G1).
+                    Výchozí titulek "Nothing here yet" a absence akce u promptu
+                    jsou smlouva prazdno.cjs:100 a :255, neměníme je. */}
                 {groups.size > 0 ? (
                   [...groups.entries()].map(([group, items]) => (
-                    <section key={group} className="s1-group" aria-label={group}>
+                    <section key={group} className="s1-group"
+                      aria-label={`${group}, ${items.length} ${items.length === 1 ? "result" : "results"}`}>
+                      {/* Název sekce nese i počet, aby čtečka nečetla osamělé číslo
+                          z Chips bez souvislosti (audit 195 G8). */}
                       <div className="s1-group-head">
                         <Typography variant="subtitle1" component="h3">{group}</Typography>
                         <Chip size="small" label={String(items.length)} />
@@ -196,16 +237,22 @@ export function SearchWorkspace() {
                   ))
                 ) : committedQuery.trim() ? (
                   <div data-p="hledaniPrazdno">
+                    {/* Ikona z sdílené EmptyState (audit 196 G1). Akce musí být
+                        outlined: prazdno.cjs:268 měří kontrast a data.css:368-372
+                        ošetřuje jen .MuiButton-outlined, text varianta by v Noci
+                        propadla pod 4,5:1. */}
                     <EmptyState
                       title="No record found"
                       detail="Nothing in the current data matches this phrase. Shorten it or try a job number."
-                      action={<Button className="s1-hit" variant="text" data-capture-no-results-clear
+                      icon="search"
+                      action={<Button className="s1-hit" variant="secondary" data-capture-no-results-clear
                         onClick={clear}>Clear the search</Button>}
                       {...{ "data-capture-no-results": true }}
                     />
                   </div>
                 ) : (
                   <EmptyState {...{ "data-capture-search-prompt": true }}
+                    icon="search"
                     detail="One search covers the business records already in this account." />
                 )}
               </div>
