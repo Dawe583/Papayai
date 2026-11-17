@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Box, Typography } from "@mui/material";
 import { Button, TextField } from "../components/Controls.jsx";
 import { UiAlert } from "../components/Overlays.jsx";
-import { MetricRow, MetricCard, Table, ChartFrame } from "../components/Data.jsx";
+import { EmptyState, MetricRow, MetricCard, Table, ChartFrame } from "../components/Data.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./money.css";
 
@@ -49,23 +49,33 @@ function runwayLabel(forecast) {
 // dataset.odo, stejne jako Pohyb.odometr (pohyb.js:216). Stavime tento DOM
 // z D.vyhled() bez animace, aby React pri prekresleni nerozbil kola. Kdyz
 // prusecik neexistuje, ukazeme slovo, ne vymysleny pocet tydnu.
+// Bez zustatku neni "Over a year" pravdivy udaj, ale odhad: simulace by
+// vypadala jako dlouhy horizont, i kdyz data.js:3623-3628 vypocet vypnul.
+// Bez zustatku proto stoji vlastni slovo a odometr zustava slovni i nadale.
+// Kolecka maji dvanact cislic na sloupec: bez role img by je ctecka cetla
+// jako 12 cisel misto jednoho poctu tydnu. .col a data-odo zustavaji pro
+// vzhled-test.js:1100-1111 netknute.
 const ODO_REEL = [9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
 
-function HorizonOdometer({ weeks }) {
+function HorizonOdometer({ weeks, noBalance = false }) {
+  if (noBalance) {
+    return <span className="money-horizon-limit" data-p="tydnu">Balance needed</span>;
+  }
   if (weeks === null || weeks === undefined || !Number.isFinite(Number(weeks))) {
     return <span className="money-horizon-limit" data-p="tydnu">Over a year</span>;
   }
   const text = String(weeks);
   return (
-    <span className="odo money-horizon" data-p="tydnu" data-odo={text} aria-label={`${text} weeks`}>
+    <span className="odo money-horizon" data-p="tydnu" data-odo={text}
+      role="img" aria-label={`${text} weeks`}>
       {text.split("").map((char, index) => /\d/.test(char) ? (
-        <span className="d" key={index} data-p={Number(char) + 1}>
+        <span className="d" key={index} data-p={Number(char) + 1} aria-hidden="true">
           <span className="col" style={{ transform: `translateY(-${Number(char) + 1}em)` }}>
             {ODO_REEL.map((digit, slot) => <i key={slot}>{digit}</i>)}
           </span>
         </span>
       ) : (
-        <span className="d sep" key={index}>{char}</span>
+        <span className="d sep" key={index} aria-hidden="true">{char}</span>
       ))}
     </span>
   );
@@ -98,12 +108,12 @@ function PairedBars({ months, scale }) {
 function ClosingLine({ months }) {
   const body = months.filter((month) => month.zustatek !== null && month.zustatek !== undefined);
   if (!body.length) {
+    // Sdilena EmptyState drzi stejny tichy symbol a roli status jako zbytek
+    // appky (Data.jsx:377-413). Puvodni volny Typography nemel ikonu ani roli.
+    // Vetu ponechavame doslovne, zadne nove obchodni data nevznikaji.
     return (
-      <div className="money-empty">
-        <Typography component="p" variant="body2" color="text.secondary">
-          Set an opening balance to draw the closing cash line.
-        </Typography>
-      </div>
+      <EmptyState icon="wallet" live compact
+        title="Set an opening balance to draw the closing cash line." />
     );
   }
   const values = body.map((month) => Number(month.zustatek) || 0);
@@ -199,11 +209,14 @@ export function RunwayWorkspace() {
           <Typography component="span" variant="body2" color="text.secondary">
             {forecast.maZustatek ? "Estimated time to zero" : "Opening balance required"}
           </Typography>
-          <Typography component="strong" className="money-value" variant="h5">
+          {/* Slovo se meni po ulozeni zustatku. aria-live ho oznami samostatne,
+              aby ctecka necetla cely odometr pri kazdem prepoctu. */}
+          <Typography component="strong" className="money-value" variant="h5"
+            aria-live="polite" aria-atomic="true">
             {runwayLabel(forecast)}
           </Typography>
           <div className="money-horizon-row">
-            <HorizonOdometer weeks={forecast.runwayTydnu} />
+            <HorizonOdometer weeks={forecast.runwayTydnu} noBalance={!forecast.maZustatek} />
             {forecast.runwayTydnu !== null && forecast.runwayTydnu !== undefined && (
               <Typography component="span" variant="caption" color="text.secondary">weeks to zero</Typography>
             )}
@@ -216,19 +229,32 @@ export function RunwayWorkspace() {
         </Box>
       </header>
 
-      <Box component="form" className="money-section" onSubmit={saveBalance} data-p="vyzva">
+      {/* Pojmenovany formular: bez nazvu je pro ctecku jen soubor poli. */}
+      <Box component="form" className="money-section" onSubmit={saveBalance} data-p="vyzva"
+        aria-label="Opening balance for the forecast">
         <div className="money-form-grid">
+          {/* Chyba patri k poli, ne do oddeleneho alertu: Controls.TextField
+              ji pres aria-describedby a aria-invalid spoji se vstupem
+              (Controls.jsx:197-227). Pri oprave textu chyba zmizi hned. */}
           <TextField label="Current account balance" inputMode="decimal" value={balanceDraft}
-            onChange={(event) => setBalanceDraft(event.target.value)}
+            error={error || undefined}
+            onChange={(event) => {
+              setBalanceDraft(event.target.value);
+              if (error) setError("");
+            }}
             helperText="The forecast starts here. It does not change recorded cash or invoices."
             inputProps={{ "data-runway-balance-input": true }} />
           <Box className="money-header-actions">
-            <Button type="submit" data-runway-update-balance>Update forecast</Button>
+            {/* --apa-touch = 44 px (tokens.css:36). Sdileny Controls uz cil drzi
+                pres svou CSS, token drzi stejnou hodnotu na jednom miste. */}
+            <Button type="submit" data-runway-update-balance
+              sx={{ minHeight: "var(--apa-touch)" }}>Update forecast</Button>
           </Box>
         </div>
-        {error && <UiAlert severity="error" className="money-error">{error}</UiAlert>}
+        {/* Informace neni chyba: polite misto assertive, aby ctecka neprerusila
+            cteni. Scenarios.jsx:149 uz stejny urgenty pouziva. */}
         {!forecast.maZustatek && (
-          <UiAlert severity="info" className="money-error">
+          <UiAlert severity="info" urgency="status" className="money-error">
             No opening balance is recorded. Income and outflow stay visible, but projected cash and a runway date are withheld.
           </UiAlert>
         )}
