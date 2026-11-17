@@ -305,23 +305,31 @@
    protoze mereni laťky jsou stejne a zadni nezavisi na tom, zda je pod
    nimi svetlo nebo tma. */
 body.skin-noc {
-  /* Nocni panel D60 zachovava kryti skla 0,38. Nad strankou se
-     sklada na teply grafit; sekundarni ink meri 10,60:1. Hrana
-     prebere svetly ink pri puvodnim kryti 0,12. */
+  /* Noční panel D60 (R) drží krytí skla 0,38 a hranu 0,12. V sestavení
+     je apple-liquid.css:26-27 přebírá z --ui-glass a --ui-glass-edge,
+     tedy rgba(36, 36, 38, .78) a rgba(235, 235, 245, .2). D79 nosič
+     je --apa-glass-bg (tokens.css:191-193). Sekundární text měří
+     10,18:1 nad panelem #242426 a 11,99:1 nad stránkou #151516,
+     primární 14,23:1 respektive 16,76:1. */
   --lg-regular: rgba(37, 36, 29, 0.38);
   --lg-regular-label: rgba(245, 242, 232, 0.12);
 
-  /* Nocni standardni materialy pouzivaji neutralni cernou pro
-     ultrathin a panel D60 pro tri svetlejsi urovne. Nad strankou
-     #171713 se skladaji na ctyri odlisne plochy: #151511, #181814,
-     #191914 a #1A1A15. */
+  /* Noční standardní materiály (R) používají neutrální černou pro
+     ultrathin a teplý panel pro tři světlejší úrovně. Nad stránkou
+     #171713 se skládají na čtyři odlišné plochy #151511, #181814,
+     #191914 a #1A1A15. V sestavení hodnoty přebírá
+     apple-liquid.css:92-95 z --ui-* (0,12 / 0,34 / 0,7 / 0,9 tmavé),
+     což je zrcadlo --apa-* z tokens.css:165-173. Čtyři hodnoty zůstávají
+     čtyři, jak vyžaduje hlídka A brány materialu. */
   --mat-ultrathin: rgba(0, 0, 0, 0.10);
   --mat-thin: rgba(37, 36, 29, 0.09);
   --mat-regular: rgba(37, 36, 29, 0.14);
   --mat-thick: rgba(37, 36, 29, 0.22);
 
-  /* Inkousty obsahu navazuji na D60. Ink-3 drzi nejmene 9,06:1
-     napric ctyrmi nocnimi standardnimi materialy. */
+  /* Inkousty obsahu navazují na D60 (R). Fallback ink-3 drží nejméně
+     7,84:1 napříč čtyřmi nočními standardními materiály. Účinné hodnoty
+     jsou z --ui-ink-quiet (#A1A1A6), tedy 6,02:1 nad panelem #242426
+     a 7,09:1 nad stránkou #151516; zrcadlo D79 je --apa-text-tertiary. */
   --mat-label-1: #f5f2e8;
   --mat-label-2: #d0ccb8;
   --mat-label-3: #bfbba8;
@@ -335,12 +343,19 @@ body.skin-noc {
   --mat-fill-2: rgba(245, 242, 232, 0.045);
   --mat-fill-3: rgba(245, 242, 232, 0.025);
 
-  /* D60 light ink preserves the existing 0.30 alpha; rendered line
-     contrast is at least 2.54:1 across the four faces. */
+  /* Noční fallback se stejnou výjimkou jako výše: alfa 0,30 dává
+     2,55:1 nad #171713, tedy pod 3:1. Není to text ani nezbytná hranice
+     ovládacího prvku. V sestavení přebírá apple-liquid.css:49 --ui-line
+     (rgba(235, 235, 245, .18), 1,70:1) a preference Increase Contrast
+     jej zvedne na --ui-ink-quiet (6,02:1), viz apple-liquid.css:141-153
+     a zdůvodnění u denního --mat-separator. */
   --mat-separator: rgba(245, 242, 232, 0.30);
 
-  /* Nocni sklo prebera ink D60. Nad neutralnim povrchem meri
-     sekundarni text 10,60:1; zvyseny kontrast bere hlavni ink. */
+  /* Noční sklo přebírá ink D60. Alias na --neu-* zůstává, protože
+     apple-liquid.css:35-36 ho přepisuje na --ui-ink a --ui-ink-muted
+     podle body.skin-noc. Účinný sekundární text měří 10,18:1 nad
+     panelem a 11,99:1 nad stránkou, zvýšený kontrast bere plný ink
+     (14,23:1 respektive 16,76:1). */
   --lg-text-primary: var(--neu-ink);
   --lg-text-secondary: var(--neu-ink-2);
   --lg-text-plny: var(--neu-ink);
