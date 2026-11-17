@@ -266,26 +266,19 @@ const J = require('./apple-gate-journey.cjs');
    to, co vznikne potom. Stejná kázeň jako VYJIMKY_KONTRAST
    v preview/check.js. */
 const ROHATKA = {
-  /* Nálezy ze sestavené appky. Ty jsou jiné než zdrojové: pole kreslí
-     moduly az za behu, takze ve zdroji fragmentu nejsou a zdrojovy
-     pruchod je vubec nevidel. */
-  'First run|jmeno': 'uvod, jmeno ma jen aria-label (nález A6)',
-  'New job|krok': 'prvni krok zakazky, jen aria-label (nález A6)',
-  'New job|nz-odhad': 'odhad rozsahu, jen aria-label (nález A6)',
-  'Capture, recording|textarea.q-psaci-pole-vstup': 'zapis pru behu, jen aria-label (nález A6)',
-  'Search|dotaz': 'hledani v sestavene appce, jen aria-label (nález A6)',
-  'Automation|termin1': 'termin schuzky psany rucne, inputmode chybi (nález B2)',
-  'Automation|termin2': 'druhe setkani, rucne psane datum, inputmode chybi (nález B2)',
-  'Settings|zustatek': 'zustatek uctu, jen aria-label (nález A6)',
-  'Settings|zustatekKdy': 'rucni datum, jen aria-label a placeholder (nálezy A5 a A6)',
-  'Settings|osobniOdber': 'osobni odber, jen aria-label (nález A6)',
-  'Settings|pausalniDan': 'dan z plne, jen aria-label (nález A6)',
-  'Pipeline|faze': 'faze v rozovacim poli, popisek neni viditelny',
-  'Pipeline|datum': 'datum v rozovacim poli, popisek neni viditelny',
-  'Pipeline|vysledek': 'vysledek v rozovacim poli, popisek neni viditelny',
-  'Pipeline|duvod': 'duvod v rozovacim poli, popisek neni viditelny',
-  'Pipeline|cena': 'cena v rozovacim poli, type=number bez inputmode (nález B2)',
-  'Documents|input': 'hledani v dokumentech, jen aria-label (nález A6)',
+  /* D73: nálezy ze sestavené React appky, přeměřené na shellu. Legacy
+     řádky níže by se na React DOM netrefily a byly by mrtvým krytím, proto
+     jsou nahrazeny osmi skutečnými Reactími poli s aria-label bez viditelného
+     popisku. Každý řádek má adresu komponenty, ne řádek, aby posunutí kódu
+     nevyvolalo mrtvý řádek. Žádný práh ani pravidlo se nemění. */
+  'Documents|Search invoices, orders and contracts': 'workspaces/Documents.jsx:202, archiv má jen aria-label (nález A6)',
+  'SEO|seoFiltr': 'workspaces/Seo.jsx:92, filtr klíčových slov jen aria-label (nález A6)',
+  'Radar|radarFiltr': 'workspaces/Radar.jsx:54, filtr nálezů jen aria-label (nález A6)',
+  'Outreach|outreachFiltr': 'workspaces/Growth.jsx Filtr, filtr oslovení jen aria-label (nález A6)',
+  'Leads|leadFiltr': 'workspaces/Growth.jsx:137, filtr leadů jen aria-label (nález A6)',
+  'Sends|sendFiltr': 'workspaces/Growth.jsx Filtr, filtr odesílání jen aria-label (nález A6)',
+  'Accounts|accountFiltr': 'workspaces/Growth.jsx Filtr, filtr účtů jen aria-label (nález A6)',
+  'Replies|replyFiltr': 'workspaces/Growth.jsx Filtr, filtr odpovědí jen aria-label (nález A6)',
   'preview/screens/05-zakazka.html|cena': 'cena v boku, jen aria-label; skutecnou hodnotu popisku nese radek nad ni (nález A6)',
   'preview/screens/05-zakazka.html|termin': 'pole s kalendarem, jen aria-label (nález A6)',
   'preview/screens/05-zakazka.html|odhad': 'rozsah prace, jen aria-label (nález A6)',
@@ -548,6 +541,8 @@ function zdrojePoli() {
     jedné obrazovky, ne celé appky: jedna chyba nesmí zamaskovat to,
     že se ostatní obrazovky neměřily vůbec. */
 const ZMER = (vstup) => {
+  /* D73: korenem je React shell, ne skryty legacy .view.on. KONTROLA si
+     posila vlastni koren vzoroveho kontejneru, takze cesta zustava stejna. */
   const view = document.querySelector(vstup && vstup.koren ? vstup.koren : '.view.on');
   if (!view) return null;
   const videt = el => {
@@ -583,6 +578,14 @@ const ZMER = (vstup) => {
        tohle pole obepíná. */
     const q = el.parentElement;
     if (q) kandidati.push(...q.querySelectorAll('.q-pole-popisek, .crm-search, .lbl'));
+    /* D73: MUI TextField nese popisek ve [data-ui="text-field-label"] a
+       vstup ve [data-ui="text-field-input"]; obal [data-ui="text-field"]
+       je jejich spolecny rodic. Bez toho by se Reacti popisky nenasly,
+       i kdyz label[for] vetsinou funguje. */
+    if (el.getAttribute('data-ui') === 'text-field-input') {
+      const obalTextField = el.closest('[data-ui="text-field"]');
+      if (obalTextField) kandidati.push(...obalTextField.querySelectorAll('[data-ui="text-field-label"], label'));
+    }
     const radek = el.closest('.row, .item, .crm-search, .q-pole, .q-pole-auto');
     if (radek && radek !== el) kandidati.push(...radek.querySelectorAll('.lbl, .crm-search, .q-pole-popisek'));
     /* Nápověda uvnitř obalového labelu. */
@@ -616,7 +619,10 @@ const ZMER = (vstup) => {
     const typ = (el.getAttribute('type') || el.tagName.toLowerCase()).toLowerCase();
     const im = el.getAttribute('inputmode') || '';
     const aria = el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || '';
-    const id = el.id || el.getAttribute('name') || el.dataset.pole || '';
+    /* D73: React generuje id z useId (:r0:, :r3:), coz neni stabilni adresa.
+       Prednost ma data-pole, pak aria-label, az pak skutecne id. */
+    const id = el.getAttribute('data-pole') || el.getAttribute('aria-label')
+      || el.getAttribute('name') || (el.id && !/^:?r\d+:?$/.test(el.id) ? el.id : '') || '';
     const z = {
       znacka: el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim()
         ? '.' + el.className.trim().split(/\s+/)[0] : ''),
@@ -706,7 +712,7 @@ async function KONTROLA(p) {
     neodpovídá, tedy bránu shodit. */
 async function ZKOUSKA(p) {
   await p.evaluate(() => {
-    const view = document.querySelector('.view.on');
+    const view = document.querySelector('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"]');
     if (!view) return;
     for (const popisek of view.querySelectorAll('.q-pole-popisek, .q-pole-napoveda, label')) {
       if (!popisek.textContent.trim()) continue;
@@ -717,6 +723,37 @@ async function ZKOUSKA(p) {
   });
 }
 
+
+/* D73: J.nacti() prepisuje cely body.className a Reactu by sejmul
+   papayai-vision-active. Kuzi meni jen pridanim tridy, jinak stejne
+   nacteni, usazeni a vypnuti pohybu jako sdilena cesta. */
+async function nactiReact(p, trida) {
+  await p.goto(J.ADRESA);
+  await p.waitForFunction(() => !!(window.Etalon && window.Etalon.app), null, { timeout: 20000 });
+  await p.evaluate(s => {
+    document.body.classList.remove('skin-den', 'skin-noc');
+    document.body.classList.add(s);
+  }, trida);
+  await p.addStyleTag({ content: '* { animation:none !important; transition:none !important; }' });
+}
+
+/* D73: jmeno obrazovky z React trasy, ne z datasetu skryteho legacy view.
+   Hodnoty jsou z AppShell.jsx TITLES, aby klic rohatky zustal anglicky. */
+const NAZEV_REACT = {
+  prehled: 'Today', ridic: 'Weekly review', zakazky: 'Jobs', zakazka: 'Job detail',
+  nova: 'New job', pipeline: 'Pipeline', nabidky: 'Proposals', sliby: 'Promises',
+  terminy: 'Deadlines', kalendar: 'Calendar', dokumenty: 'Documents',
+  kasa: 'Cash', vyhled: 'Runway', cashflow: 'Cashflow', klienti: 'Clients',
+  zapis: 'Quick capture', hromadka: 'Inbox', hledani: 'Search', knihovna: 'Library',
+  seo: 'SEO', radar: 'Radar', outreach: 'Outreach',
+  'automation-leads': 'Leads', 'automation-sends': 'Sends',
+  'automation-accounts': 'Accounts', 'automation-replies': 'Replies',
+  automation: 'Automation', ukony: 'Actions', provoz: 'Operations', board: 'Board',
+  report: 'Report', github: 'GitHub', nastaveni: 'Settings',
+  data: 'Data and backup', pripojeni: 'Connection', soukromi: 'Privacy policy',
+  prihlaseni: 'Sign in', uvod: 'First run'
+};
+const KOREN_REACT = '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"]';
 
 async function main() {
   const zacatek = Date.now();
@@ -735,7 +772,13 @@ async function main() {
 
   const { b, p, pohledy, chyby: chybyOtevreni } = await J.otevri();
   chyby.push(...chybyOtevreni);
-  const cile = J.vyber(pohledy, jenPohled);
+  /* D73: legacy .view jsou skryte, takze seznam tras cte z React navigace.
+     Promenna pohledy se jmenuje podle puvodniho vystupu otevri(), ale
+     mereni uz probiha na React shellu. */
+  const reaktPohledy = await p.evaluate(() =>
+    [...document.querySelectorAll('[data-ui="app-nav-link"][data-route]')]
+      .map(el => ({ v: el.getAttribute('data-route') })));
+  const cile = J.vyber(reaktPohledy.length ? reaktPohledy : pohledy, jenPohled);
   let namereno = {};
   let celkemSkryte = 0;
   let nevykreslene = 0;
@@ -747,10 +790,10 @@ async function main() {
     }
     for (const [trida] of J.SKINY) {
       for (const { v } of cile) {
-        await J.nacti(p, trida);
+        await nactiReact(p, trida);
         await p.evaluate(x => window.Etalon.app.jdi(x, null), v);
         await p.waitForTimeout(J.USAZENI);
-        const m = await p.evaluate(ZMER, SLOVNIK);
+        const m = await p.evaluate(ZMER, Object.assign({ koren: KOREN_REACT }, SLOVNIK));
         if (!m) {
           chyby.push('CHYBA: obrazovka ' + v + ' se nevykreslila');
           nevykreslene++;
@@ -760,10 +803,12 @@ async function main() {
         /* Jméno obrazovky, ne číslo slotu: sloty se v sestavení
            přesouvají, jména ne. */
         const nazev = await p.evaluate(() => {
-          const v0 = document.querySelector('.view.on');
-          return (v0 && (v0.dataset.nazev || v0.dataset.view)) || '?';
+          const shell = document.querySelector('[data-ui="vision-app-shell"][data-route]');
+          return shell ? shell.getAttribute('data-route') : '?';
         });
-        namereno[nazev] = (namereno[nazev] || []).concat(m.pole.map(x => ({ ...x, obrazovka: nazev })));
+        const jmenoObrazovky = NAZEV_REACT[nazev] || nazev;
+        namereno[jmenoObrazovky] = (namereno[jmenoObrazovky] || [])
+          .concat(m.pole.map(x => ({ ...x, obrazovka: jmenoObrazovky })));
         if (process.argv.includes('--zkouska=popisek')) await ZKOUSKA(p);
       }
     }
