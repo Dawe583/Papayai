@@ -13,6 +13,10 @@ import "./today.css";
 const PAGE_SIZE = 30;
 const BASE_GROUPS = ["Jobs", "Capture"];
 
+// Brána hit naměřila u klikacích Chipů 31x24, 45x24 a 64x24 bodů.
+// MUI size="small" kreslí 24 bodů, cíl zvedáme na 28, popisky a akce zůstávají.
+const VYSKA_CILU = { minHeight: 28 };
+
 function data() {
   const D = window.Etalon?.data || window.Etalon?.D;
   if (!D) throw new Error("Papayai data contract is unavailable");
@@ -101,10 +105,12 @@ export function SearchWorkspace() {
               <div className="s1-actions" data-p="hledaniRozsah" role="radiogroup"
                 aria-label="Search scope">
                 <Chip size="small" label="All" role="radio" aria-checked={!scope}
+                  sx={VYSKA_CILU}
                   data-akce="rozsah" data-skupina="" onClick={() => setScope("")} />
                 {scopeOptions.map((group) => (
                   <Chip key={group} size="small" label={group} role="radio"
                     aria-checked={scope === group} data-akce="rozsah" data-skupina={group}
+                    sx={VYSKA_CILU}
                     onClick={() => setScope(group)} />
                 ))}
               </div>

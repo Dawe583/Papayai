@@ -5,6 +5,10 @@ import { MetricRow, MetricCard, Table, ChartFrame, EmptyState } from "../compone
 import { subscribeDataChanged } from "../data-events.js";
 import "./money.css";
 
+// Brana hit namerila u razeni sloupcu 78x24 a 74x24 bodu. TableSortLabel
+// v Data.jsx kresli 24 bodu, zvedame cil na 28 bez zmeny popisku a akci.
+const VYSKA_CILU = { minHeight: 28 };
+
 // S3: Report cte D.report(), D.obdobi(), D.obratObdobi() a D.nakladyObdobi().
 // Lidi z GitHubu cte z window.Etalon.zvenku.tym(), stejne jako puvodni
 // modul 75-report.js. Zadne jmeno, castka ani PR se nevymysli. Volba
@@ -248,7 +252,8 @@ export function ReportWorkspace() {
             </Box>
           </Box>
 
-          <Box className="money-section" data-p="lide">
+          <Box className="money-section" data-p="lide"
+            sx={{ '& .pap-data-table__sort': VYSKA_CILU }}>
             <div className="money-section-head">
               <Typography component="h2" variant="h5">People</Typography>
               <Typography component="p" variant="body2" color="text.secondary">
