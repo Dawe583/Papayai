@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
-import { Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Select, TextField } from "@mui/material";
+import { Box, Button, Card, Chip, TextField } from "@mui/material";
 import AppIcon from "../AppIcon.jsx";
+/* Audit 195 G6 a 220: sdileny UiDialog nese aria-modal na Paperu,
+   aria-labelledby, aria-describedby, inert pozadi, navrat fokusu a viditelne
+   zavreni. Holed MUI Dialog tohle neresi a kazdy soubor si to opravoval
+   sam, takze se chovani rozjelo. data-p znacky a texty akci zustavaji. */
+import { UiDialog } from "../components/Overlays.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./work.css";
 
@@ -119,7 +124,7 @@ export default function ProposalsWorkspace() {
       return;
     }
     if (n.stav === "přijatá") {
-      data().rekni && data().rekni(`Accepted, ${data().cislo(Number(n.cena) || 0)} Kc. Tap it again to start the job.`);
+      data().rekni && data().rekni(`Accepted, ${data().cislo(Number(n.cena) || 0)} Kč. Tap it again to start the job.`);
       return;
     }
     data().rekni && data().rekni(`Rejected${n.duvod ? `, ${n.duvod}` : ", no reason"}`);
@@ -132,7 +137,7 @@ export default function ProposalsWorkspace() {
     if (!n) return;
     if (akce === "accepted") {
       posunStav(n.id, "přijatá");
-      data().rekni && data().rekni(`Accepted, ${data().cislo(Number(n.cena) || 0)} Kc. Tap it again to start the job.`);
+      data().rekni && data().rekni(`Accepted, ${data().cislo(Number(n.cena) || 0)} Kč. Tap it again to start the job.`);
     } else if (akce === "rejected") {
       posunStav(n.id, "odmítnutá", duvodOdpovedi);
       data().rekni && data().rekni(`Rejected${duvodOdpovedi.trim() ? `, ${duvodOdpovedi.trim()}` : ", no reason"}`);
@@ -178,7 +183,7 @@ export default function ProposalsWorkspace() {
         </div>
         <Card className="work-card work-card-pad" data-p="cekani">
           <span className="work-metric-label">Waiting for reply</span>
-          <strong className="work-metric-value">{data().cislo(cekaCastka)} Kc</strong>
+          <strong className="work-metric-value">{data().cislo(cekaCastka)} Kč</strong>
           <span className="work-row-sub">{ticho ? `${ticho} silent ${data().dnu(nejdelsiTicho)}` : "nobody silent"}</span>
         </Card>
       </div>
@@ -194,8 +199,20 @@ export default function ProposalsWorkspace() {
           {viditelne.map((x) => {
             const n = x.n;
             const komu = data().jmenoKlienta(n.klient) || "No client";
+            /* Audity 187 G3 a 195 G5: role=button resila jen Enter, takze
+               kontrakt nativniho tlacitka nebyl uplny. Space dostal vlastni
+               vetev s preventDefault, aby stranka neposkakovala. Trida
+               work-focus pouziva existujici prstenec z work.css:483 a cour
+               napovi, ze radek je ovladac. Vsechny data-* a texty zustaji. */
             return (
-              <li className="work-row" key={n.id} data-proposal-id={n.id} role="button" tabIndex={0} onClick={() => tukni(n)} onKeyDown={(e) => { if (e.key === "Enter") tukni(n); }}>
+              <li className="work-row work-focus" key={n.id} data-proposal-id={n.id} role="button" tabIndex={0}
+                style={{ cursor: "pointer" }} onClick={() => tukni(n)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    tukni(n);
+                  }
+                }}>
                 <span className="work-row-main"><strong>{komu}</strong></span>
                 <Chip size="small" label={stateLabel(n, x.ticho)} />
                 <strong>{data().cislo(Number(n.cena) || 0)}</strong>
@@ -205,7 +222,11 @@ export default function ProposalsWorkspace() {
         </ul>
       ) : (
         <Card className="work-card work-card-pad"><div className="work-empty" data-p="prazdno">
-          <AppIcon name="briefcase" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+          {/* AppIcon skryva svuj SVG sam (AppIcon.jsx:57), predavani
+              aria-hidden bylo mrtve. Jmeno velikosti 'lg' pouziva sdilenou
+              skalu VELIKOSTI (32 px) a barva prechazi z legacy --neu-ink-2
+              na token --apa-text-secondary ze slovniku --apa-*. */}
+          <AppIcon name="briefcase" size="lg" barva="var(--apa-text-secondary)" />
           <h2 className="work-empty-title">{bezKlientu ? "Add a client first" : "No proposals"}</h2>
           <p className="work-empty-copy">{bezKlientu ? "Every proposal needs a client. Add a client card to continue." : "Log what you sent, watch how long it lies."}</p>
           <Button variant="outlined" onClick={pridejNabidku} sx={{ minHeight: 44 }}>{bezKlientu ? "Add a client" : "Log a proposal"}</Button>
@@ -220,54 +241,69 @@ export default function ProposalsWorkspace() {
       </div>
       <Button variant="outlined" onClick={pridejNabidku} sx={{ minHeight: 44, alignSelf: "flex-start" }}>{bezKlientu ? "Add a client" : "Log a proposal"}</Button>
 
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} fullWidth maxWidth="sm" data-p="nabidka-form">
-        <DialogTitle>Log a proposal</DialogTitle>
-        <DialogContent>
-          <div className="work-form" style={{ marginTop: "var(--s1)" }}>
-            {/* Audity 195/201: nativni select s option a aria-label v inputProps
-                ma skutecne jmeno a roli; MenuItem v MUI Select vklada skryty
-                aria-hidden input, ktery brana role povazuje za ovladac bez jmena. */}
-            <TextField select label="Client" fullWidth value={novyKlient} onChange={(e) => setNovyKlient(e.target.value)}
-              SelectProps={{ native: true, inputProps: { "aria-label": "Client" } }}>
-              {(data().db.klienti || []).map((k) => <option key={k.id} value={k.jmeno}>{k.jmeno}</option>)}
-            </TextField>
-            <TextField label="Amount" type="number" inputMode="decimal" fullWidth value={novyCena} onChange={(e) => setNovyCena(e.target.value)} />
-            <Select native label="Template" fullWidth value={novySablon} onChange={(e) => setNovySablon(e.target.value)}
-              inputProps={{ "aria-label": "Template" }}>
-              <option value="web">Website including launch and handover</option>
-              <option value="agent">Agent deployment including training</option>
-              <option value="audit">Technical audit with written report</option>
-            </Select>
-          </div>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-          <Button variant="contained" disabled={!novyKlient || !novyCena} onClick={ulozNabidku}>Create draft</Button>
-        </DialogActions>
-      </Dialog>
+      {/* Audit 195 G6: misto holeho MUI Dialogu sdileny UiDialog. Pridava
+          aria-modal na Paper, aria-labelledby, aria-describedby, inert pozadi,
+          navrat fokusu a videtelne zavreni. data-p="nabidka-form", nativni
+          selecty, texty akci i cesta pres D.zmen() zustavaji nedotceny. */}
+      <UiDialog open={dialogOpen} onClose={() => setDialogOpen(false)}
+        title="Log a proposal"
+        description="Add a draft offer. Record sending later from the proposal list."
+        actions={
+          <>
+            <Button onClick={() => setDialogOpen(false)} sx={{ minHeight: 44 }}>Cancel</Button>
+            <Button variant="contained" disabled={!novyKlient || !novyCena} onClick={ulozNabidku} sx={{ minHeight: 44 }}>Create draft</Button>
+          </>
+        }
+        fullWidth maxWidth="sm" data-p="nabidka-form">
+        <div className="work-form" style={{ marginTop: "var(--apa-s1)" }}>
+          {/* Audity 195/201: nativni select s option a aria-label v inputProps
+              ma skutecne jmeno a roli; MenuItem v MUI Select vklada skryty
+              aria-hidden input, ktery brana role povazuje za ovladac bez jmena.
+              Audit 220: bez placeholderu ukazoval select prvniho klienta,
+              zatimco novyKlient zustaval prazdny a Create draft byl disabled.
+              Legacy modul ma stejny placeholder v 40-obchod.js:4159. */}
+          <TextField select label="Client" fullWidth value={novyKlient}
+            onChange={(e) => setNovyKlient(e.target.value)}
+            SelectProps={{ native: true, inputProps: { "aria-label": "Client" } }}>
+            <option value="">Choose a client</option>
+            {(data().db.klienti || []).map((k) => <option key={k.id} value={k.jmeno}>{k.jmeno}</option>)}
+          </TextField>
+          <TextField label="Amount" type="number" inputMode="decimal" fullWidth value={novyCena} onChange={(e) => setNovyCena(e.target.value)} />
+          {/* Audity 187 G4 a 195 G1: holed <Select label> vyrizuje jen outline,
+              neprirazuje viditelny <label>. Sjednoceno s polem Client pres
+              TextField select; SelectProps.native zustava, options a hodnoty
+              se nemeni, pribyva jen viditelny popisek. */}
+          <TextField select label="Template" fullWidth value={novySablon} onChange={(e) => setNovySablon(e.target.value)}
+            SelectProps={{ native: true, inputProps: { "aria-label": "Template" } }}>
+            <option value="web">Website including launch and handover</option>
+            <option value="agent">Agent deployment including training</option>
+            <option value="audit">Technical audit with written report</option>
+          </TextField>
+        </div>
+      </UiDialog>
 
-      {/* Trojvolba misto window.confirm: MUI Dialog drzi fokus, Escape a Cancel
-          nechaji stav odeslana. Tri tlacitka volaji puvodni posunStav. */}
-      <Dialog open={Boolean(rozhodnuti)} onClose={() => setRozhodnuti(null)} fullWidth maxWidth="sm"
-        data-p="nabidka-rozhodnuti" data-proposal-decision={rozhodnuti ? "true" : undefined}
-        aria-labelledby="nabidka-rozhodnuti-nadpis" PaperProps={{ "aria-modal": "true" }}>
-        <DialogTitle id="nabidka-rozhodnuti-nadpis">
-          {rozhodnuti ? (data().jmenoKlienta(rozhodnuti.klient) || "Proposal") : "Proposal"} response
-        </DialogTitle>
-        <DialogContent>
-          <div className="work-form" style={{ marginTop: "var(--s1)" }}>
-            <TextField label="Reason for rejection" fullWidth multiline minRows={2}
-              value={duvodOdpovedi} onChange={(e) => setDuvodOdpovedi(e.target.value)}
-              inputProps={{ "aria-label": "Reason for rejection", maxLength: 200 }} />
-          </div>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setRozhodnuti(null)} sx={{ minHeight: 44 }}>Cancel</Button>
-          <Button onClick={() => rozhodni("accepted")} sx={{ minHeight: 44 }}>Accepted</Button>
-          <Button onClick={() => rozhodni("rejected")} sx={{ minHeight: 44 }}>Rejected</Button>
-          <Button onClick={() => rozhodni("again")} sx={{ minHeight: 44 }}>Sent again</Button>
-        </DialogActions>
-      </Dialog>
+      {/* Trojvolba misto window.confirm: sdileny UiDialog drzi fokus, Escape,
+          Cancel a videtelne zavreni. Zavreni nechava stav odeslana. Ctyri
+          tlacitka volaji puvodni posunStav pres jednu cestu D.zmen(). */}
+      <UiDialog open={Boolean(rozhodnuti)} onClose={() => setRozhodnuti(null)}
+        title={`${rozhodnuti ? (data().jmenoKlienta(rozhodnuti.klient) || "Proposal") : "Proposal"} response`}
+        description="Record the client answer. The reason is stored only for a rejection."
+        actions={
+          <>
+            <Button onClick={() => setRozhodnuti(null)} sx={{ minHeight: 44 }}>Cancel</Button>
+            <Button onClick={() => rozhodni("accepted")} sx={{ minHeight: 44 }}>Accepted</Button>
+            <Button onClick={() => rozhodni("rejected")} sx={{ minHeight: 44 }}>Rejected</Button>
+            <Button onClick={() => rozhodni("again")} sx={{ minHeight: 44 }}>Sent again</Button>
+          </>
+        }
+        fullWidth maxWidth="sm"
+        data-p="nabidka-rozhodnuti" data-proposal-decision={rozhodnuti ? "true" : undefined}>
+        <div className="work-form" style={{ marginTop: "var(--apa-s1)" }}>
+          <TextField label="Reason for rejection" fullWidth multiline minRows={2}
+            value={duvodOdpovedi} onChange={(e) => setDuvodOdpovedi(e.target.value)}
+            inputProps={{ "aria-label": "Reason for rejection", maxLength: 200 }} />
+        </div>
+      </UiDialog>
     </Box>
   );
 }
