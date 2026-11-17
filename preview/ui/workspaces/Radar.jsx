@@ -57,11 +57,23 @@ export function RadarWorkspace() {
   // SEO prehled z realne karty; tlacitko rdSeoKlient otevira klienta.
   const karta = window.Etalon?.seoKarta;
   const seoHtml = karta && typeof karta.prehled === "function" ? karta.prehled() : "";
+  const otevriKlienta = (id) => {
+    if (id && data().klient(id)) window.Etalon.app.jdi("klient-plus", id);
+  };
   const otevriSeoKlienta = (e) => {
     const tlacitko = e.target.closest?.('[data-akce="rdSeoKlient"]');
     if (!tlacitko) return;
-    const id = tlacitko.dataset.id;
-    if (id && data().klient(id)) window.Etalon.app.jdi("klient-plus", id);
+    otevriKlienta(tlacitko.dataset.id);
+  };
+  // A5 (audit 195:132): klikaci SEO panel je div bez role a klavesnice, brana
+  // role ho nevidi, dokud neni v jeji rodine. Enter i Mezernik aktivuji prvniho
+  // klienta v panelu; vnitrni tlacitka zustavaji skutecnymi ovladaci (17. 11. 2026).
+  const naKlavesuSeo = (e) => {
+    if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+      e.preventDefault();
+      const prvni = e.currentTarget.querySelector?.('[data-akce="rdSeoKlient"]');
+      if (prvni) otevriKlienta(prvni.dataset.id);
+    }
   };
 
   return (
@@ -129,7 +141,16 @@ export function RadarWorkspace() {
       <Box data-p="bokZvenku">
         <Box component="section" className="s4-card" data-p="bokSeo">
           <p className="s4-eyebrow">Client site insights</p>
-          <div data-p="rdSeo" aria-live="polite" onClick={otevriSeoKlienta} dangerouslySetInnerHTML={{ __html: seoHtml }} />
+          <div
+            data-p="rdSeo"
+            aria-live="polite"
+            role="button"
+            tabIndex={0}
+            aria-label="Client site insights"
+            onClick={otevriSeoKlienta}
+            onKeyDown={naKlavesuSeo}
+            dangerouslySetInnerHTML={{ __html: seoHtml }}
+          />
         </Box>
       </Box>
     </Box>
