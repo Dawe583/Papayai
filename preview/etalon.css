@@ -4260,7 +4260,17 @@ body:is(.skin-den,.skin-noc) .skupina { background: var(--panel-a); }
 /* ============================================================
    FÁZOVÝ PÁSEK
    ============================================================ */
-.phases { display: flex; gap: 5px; }
+/* HRANICE PÁSKU (nález 1 a 2, 17. listopadu 2026, WCAG 1.4.11,
+   laťka 3:1). Pásek je živý ovladač (data-akce="faze", aria-label
+   "Change job phase"), ale kontejner byl průhledný a nesl jen tři
+   pixlové děti. Brána projdi proto změřila 1,00:1 v obou kůžích:
+   všech 28 vzorků hrany četlo panel 6,11,38 proti týmž 6,11,38.
+   Průhledný outline z etalon.css:3368 bráně plnil příznak hranice,
+   pixelům nepřidal nic. Kontejner dostává plný 1px okraj; 0,55 x
+   245,242,232 nad panelem 6,11,38 dává 137,138,145, jas 0,255
+   proti 0,0045, tedy 5,60:1 v obou kůžích. Rám rozvržení nehýbe,
+   protože * { box-sizing: border-box } platí i tady. */
+.phases { display: flex; gap: 5px; border: 1px solid rgba(245, 242, 232, 0.55); }
 .phases i { flex: 1; height: 3px; border-radius: var(--r-plny); background: var(--track); }
 .phases i.done { background: var(--ink); box-shadow: none; }
 .phases i.now { background: var(--ink); box-shadow: none; animation: pulse 2.6s var(--ease) infinite; }
