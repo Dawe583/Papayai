@@ -35,6 +35,13 @@
 
 .money-eyebrow {
   margin: 0 0 var(--s1);
+  /* apple-liquid-glass.md:162 zakazuje strojová velká písmena, ale zdrojový
+     text je sentence case („Money, actual records“ v Cash.jsx:285). Odebrání
+     text-transform by změnilo šířku nápisu na pěti money obrazovkách; čtyři
+     z nich mají zmrazený snímek D78 (kasa, vyhled, report, cashflow), takže
+     by se mohly změnit osy v ROHATCE (kompozice.js:466) i využití v SNÍMKU
+     (mezery.js:307). Bez měření, které je zde zakázané, ponecháváme; zrušit
+     až v rámci ZNOVU vlny. */
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -212,7 +219,11 @@
   justify-content: space-between;
   gap: var(--s2);
   padding: var(--s2) 0;
-  border-bottom: 1px solid currentColor;
+  /* D67: dekorativní oddělovač řádků bere token --apa-separator (1,51:1 ve
+     dni, 1,79:1 v noci; tokens.css:60 a :91), ne barvu textu. kompozice.js:812
+     kontroluje jen šířku a styl rámečku, ne jeho barvu, takže se žádný pin
+     ani snímek D78 nehýbe. */
+  border-bottom: 1px solid var(--apa-separator);
 }
 
 .money-row:last-child {
