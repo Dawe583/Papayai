@@ -404,6 +404,13 @@ body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] {
 body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] .nm {
   color: var(--vision-sidenav-active-ink) !important;
 }
+/* Nocni kuz: aktivni popisek docku mel namereny kontrast 1.16:1, protoze
+   --neu-akcent-tuz je tmave hneda pro napis na svetlem akcentovacim tlacitku.
+   Aktivni slot ma vsak jen 7% tint, proto potrebuje svetly --neu-ink
+   (v noci #f5f2e8, zhruba 17:1). Denni kuz a ostatni stavy zustavaji. */
+body.skin-noc.app .dock .slots .slot[aria-current="page"] .nm {
+  color: var(--neu-ink) !important;
+}
 
 /* Phone navigation keeps four destinations and makes Menu a labeled action. */
 @media (max-width: 899px) {
