@@ -38,7 +38,7 @@ export const D66_GROUPS = [
   { title: "Capture", icon: IKONY.plus, routes: ["zapis", "hromadka", "hledani", "knihovna"] },
   { title: "Growth", icon: IKONY.radar, routes: ["seo", "radar", "outreach", "automation-leads", "automation-sends", "automation-accounts", "automation-replies", "automation"] },
   { title: "Operations", icon: IKONY.history, routes: ["ukony", "provoz", "board", "report", "github"] },
-  { title: "Settings", icon: IKONY.info, routes: ["nastaveni", "data", "pripojeni", "soukromi"] },
+  { title: "Settings", icon: IKONY.info, routes: ["nastaveni", "data", "pripojeni", "soukromi", "prihlaseni"] },
 ];
 
 /* Plny seznam tras, vetne detailu, ktere v nabidce nejsou. Cita se z
@@ -50,15 +50,16 @@ export const ROUTES = D66_GROUPS.flatMap((group) => group.routes);
 export const TITLES = {
   prehled: "Today", ridic: "Weekly review",
   zakazky: "Jobs", zakazka: "Job detail", nova: "New job",
-  pipeline: "Pipeline", nabidky: "Proposals", sliby: "Promises",
+  pipeline: "Pipeline", nabidky: "Proposals", nabidka: "New proposal", sliby: "Promises",
   terminy: "Deadlines", kalendar: "Calendar", dokumenty: "Documents",
-  kasa: "Cash", vyhled: "Runway", cashflow: "Cashflow",
-  klienti: "Clients",
+  kasa: "Cash", "kasa-rok": "Year summary", vyhled: "Runway", cashflow: "Cashflow",
+  scenarios: "Scenarios",
+  klienti: "Clients", klient: "Client detail", "klient-plus": "Next steps",
   zapis: "Quick capture", hromadka: "Inbox", hledani: "Search", knihovna: "Library",
   seo: "SEO", radar: "Radar", outreach: "Outreach",
   "automation-leads": "Leads", "automation-sends": "Sends",
   "automation-accounts": "Accounts", "automation-replies": "Replies",
-  automation: "Automation",
+  automation: "Automation", automatizace: "LinkedIn automation",
   ukony: "Actions", provoz: "Operations", board: "Board", report: "Report", github: "GitHub",
   nastaveni: "Settings", data: "Data and backup", pripojeni: "Connection",
   soukromi: "Privacy policy", prihlaseni: "Sign in", uvod: "First run",
@@ -70,10 +71,19 @@ const GROUP_LANDING = {
 };
 
 /* Detail a ramove obrazovky nemaji vlastni polozku nabidky, ale musi
-   rozsvitit svou skupinu, jinak by se ztratela orientace v shellu. */
+   rozsvitit svou skupinu, jinak by se ztratela orientace v shellu. Audit
+   203 nasel sest tras, kterym groupForRoute priradil "Today": nabidka,
+   kasa-rok, scenarios, klient, klient-plus a automatizace. D66
+   (docs/rebuild/decisions.md:56-78) je radi do Work, Money, Money,
+   People, People a Growth, takze bez zaznamu se v tabbaru rozsvitil
+   spatny uzly. Prihlaseni uz je v D66_GROUPS (Settings), proto se z
+   mapy vyndalo, aby existovala jedna pravda. */
 const EXTRA_GROUP = {
-  zakazka: "Work", nova: "Work",
-  prihlaseni: "Settings", uvod: "Settings",
+  zakazka: "Work", nova: "Work", nabidka: "Work",
+  klient: "People", "klient-plus": "People",
+  "kasa-rok": "Money", scenarios: "Money",
+  automatizace: "Growth",
+  uvod: "Settings",
 };
 
 function groupForRoute(route) {
@@ -190,6 +200,10 @@ export function AppShell({ children }) {
                 <div className="app-shell-group-title" data-ui="app-nav-group-title">
                   {group.title}
                 </div>
+                {/* Audit 203: detail route nema vlastni odkaz v nabidce.
+                    Rozsvitim odkaz skupiny pres GROUP_LANDING, aby
+                    EXTRA_GROUP menil i nabidku, ne jen tabbar. Mnozina
+                    data-ui atributu, sirka 240 px a cil 44 bodu zustavaji. */}
                 <List dense disablePadding aria-label={group.title}>
                   {group.routes.map((item) => (
                     <ListItemButton
@@ -199,7 +213,12 @@ export function AppShell({ children }) {
                       className="app-shell-nav-link"
                       data-ui="app-nav-link"
                       data-route={item}
-                      selected={route === item}
+                      selected={
+                        route === item ||
+                        (activeGroup === group.title &&
+                         item === GROUP_LANDING[group.title] &&
+                         !group.routes.includes(route))
+                      }
                       aria-current={route === item ? "page" : undefined}
                       onClick={() => go(item)}
                     >
