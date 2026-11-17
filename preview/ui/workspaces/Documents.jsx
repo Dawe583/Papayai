@@ -22,6 +22,10 @@ import "./work.css";
    pres sdilena dvere dokumenty, zapisuje se objednavky pres tu jedinou
    cestu. Zadne ukazkove doklady se nevytvareji. */
 
+/* Brana vzhled cte #documents-order-error primo (vzhled-test.js:1255), proto
+   zustava id literanim retezcem a vsechny tri vazby pouzivaji tuto konstantu. */
+const ERROR_ID = "documents-order-error";
+
 function documentsApi() {
   const api = window.Etalon?.dokumenty;
   if (!api || typeof api.objednavky !== "function" || typeof api.archivHledej !== "function"
@@ -57,28 +61,43 @@ function archiveDestination(result) {
    Bez techto tri hooku nema stav smlouvu a brana ho preskoci i s merenim
    kontrastu 4,5:1 (:273). Text, ikonu i tlacitko New order v hlavicce
    (data-order-new, 44 px) ponechavame puvodne, jen pridavame tuto smlouvu. */
+/* Audit 196 / G8: ikona cerpala legacy --neu-ink-2, ktery nepatri do MUI
+   vrstvy. --apa-text-tertiary pouziva i sdilena EmptyState a ma 5,07:1 ve
+   Dni a 8,16:1 v Noci. Jmeno "lg" pochazi ze skaly AppIcon.jsx:15 a kresli
+   porad 32 px, takze se geometrie zapsanych snimku nemeni. */
 function EmptyState({ title, children }) {
   return (
     <div className="work-empty" role="status" data-ui="empty-state">
-      <AppIcon name="file-text" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+      <AppIcon name="file-text" size="lg" barva="var(--apa-text-tertiary)" aria-hidden="true" />
       <p className="work-empty-title" data-ui="empty-state-title">{title}</p>
       <p className="work-empty-copy" data-ui="empty-state-detail">{children}</p>
     </div>
   );
 }
 
+/* Audit 195 / table a11y: bez th se scope ctenar nevycita nazvy sloupcu ani
+   radku. Kompozice.js:869 povazuje TH za TD, takze zapsane snimky zustavaji.
+   Sdilena Table z components/Data.jsx:101-139 pouziva stejny kontrakt; plna
+   migrace by vlozila dalsi obaly a zmenila by snimky, proto bereme jen tuto
+   cast kontraktu. */
 function ArchiveTable({ results }) {
   return (
     <div className="work-table-wrap">
       <Table size="small" aria-label="Document archive">
-        <TableHead><TableRow><TableCell>Document</TableCell><TableCell>Type</TableCell><TableCell align="right">Details</TableCell></TableRow></TableHead>
+        <TableHead>
+          <TableRow>
+            <TableCell component="th" scope="col">Document</TableCell>
+            <TableCell component="th" scope="col">Type</TableCell>
+            <TableCell component="th" scope="col" align="right">Details</TableCell>
+          </TableRow>
+        </TableHead>
         <TableBody>
           {results.map((result, index) => {
             const href = archiveDestination(result);
             return (
               <TableRow key={result.id || `${result.druh}-${index}`} data-document-id={result.id}>
-                <TableCell>
-                  {href ? <a href={href} data-go={result.kam} data-id={result.id || undefined} style={{ color: "inherit" }}>{result.nazev || ""}</a> : (result.nazev || "")}
+                <TableCell component="th" scope="row">
+                  {href ? <a href={href} data-go={result.kam} data-id={result.id || undefined} className="work-focus" style={{ color: "inherit" }}>{result.nazev || ""}</a> : (result.nazev || "")}
                 </TableCell>
                 <TableCell>{result.pod ? `${result.druh}, ${result.pod}` : result.druh}</TableCell>
                 <TableCell align="right">{result.strana || ""}</TableCell>
@@ -95,11 +114,17 @@ function OrdersTable({ orders }) {
   return (
     <div className="work-table-wrap">
       <Table size="small" aria-label="Orders">
-        <TableHead><TableRow><TableCell>Order</TableCell><TableCell>Supplier</TableCell><TableCell align="right">Amount</TableCell></TableRow></TableHead>
+        <TableHead>
+          <TableRow>
+            <TableCell component="th" scope="col">Order</TableCell>
+            <TableCell component="th" scope="col">Supplier</TableCell>
+            <TableCell component="th" scope="col" align="right">Amount</TableCell>
+          </TableRow>
+        </TableHead>
         <TableBody>
           {orders.map((order) => (
             <TableRow key={order.id} data-order-id={order.id}>
-              <TableCell>{order.cislo || ""}</TableCell>
+              <TableCell component="th" scope="row">{order.cislo || ""}</TableCell>
               <TableCell>{order.dodavatel || ""}</TableCell>
               <TableCell align="right">{formattedAmount(order.castka)}</TableCell>
             </TableRow>
@@ -200,7 +225,9 @@ export default function DocumentsWorkspace() {
     const link = document.createElement("a");
     link.href = url; link.download = csv ? "ucto.csv" : "ucto.json";
     document.body.appendChild(link); link.click(); document.body.removeChild(link);
-    window.URL.revokeObjectURL(url);
+    /* Safari zrusi stahovani, kdyz URL uvolnime hned po kliknuti. Odlozeni
+       o jeden ukol necha prohlizeci dokoncit cteni blobu (audit 196 / G2). */
+    window.setTimeout(() => window.URL.revokeObjectURL(url), 0);
     window.Etalon.zvuk?.cvak?.("cedule");
     window.Etalon.app?.rekni?.("Exported");
   };
@@ -231,16 +258,20 @@ export default function DocumentsWorkspace() {
             <p className="work-card-sub">Invoices and deposits: {model.invoiceCount} · Contracts: {model.contractCount}</p>
           </div>
         </div>
-        <Box component="form" role="search" aria-label="Search documents" onSubmit={searchArchive} className="work-actions" style={{ marginBottom: "var(--s2)" }}>
+        {/* D73 a tokens.css: MUI vrstva cerpa vyhradne --apa-* slovnik. Legacy
+            --sN a --mat-separator patri staremu rendereru. --apa-s2/3 a
+            --apa-touch maji stejne hodnoty 16/24/44 px, takze se geometrie
+            zapsanych snimku nemeni; jen barva oddelovace se sjednocuje. */}
+        <Box component="form" role="search" aria-label="Search documents" onSubmit={searchArchive} className="work-actions" style={{ marginBottom: "var(--apa-s2)" }}>
           <TextField type="search" fullWidth value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder="Number, client or supplier" inputProps={{ "aria-label": "Search invoices, orders and contracts", autoComplete: "off" }} />
-          <Button type="submit" variant="outlined" sx={{ minHeight: 44 }}>Search</Button>
+          <Button type="submit" variant="outlined" sx={{ minHeight: "var(--apa-touch)" }}>Search</Button>
         </Box>
         <div aria-live="polite">
           {archiveMessage}
           {archiveResults.length > 0 && <ArchiveTable results={archiveResults} />}
         </div>
-        <div className="work-actions" style={{ marginTop: "var(--s3)", borderTop: "1px solid var(--mat-separator)", paddingTop: "var(--s2)" }}>
+        <div className="work-actions" style={{ marginTop: "var(--apa-s3)", borderTop: "1px solid var(--apa-separator)", paddingTop: "var(--apa-s2)" }}>
           <div className="work-grow">
             <strong>Job checklists</strong>
             <p className="work-card-sub">Checklist lives on each job. Open a job to review its work-specific handover steps.</p>
@@ -248,9 +279,9 @@ export default function DocumentsWorkspace() {
           </div>
           <div>
             <strong>Accounting export</strong>
-            <div className="work-actions" style={{ marginTop: "var(--s1)" }}>
-              <Button variant="outlined" data-format="json" onClick={() => exportAccounting("json")}>JSON</Button>
-              <Button variant="outlined" data-format="csv" onClick={() => exportAccounting("csv")}>CSV</Button>
+            <div className="work-actions" style={{ marginTop: "var(--apa-s1)" }}>
+              <Button variant="outlined" data-format="json" aria-label="Export accounting bundle as JSON" onClick={() => exportAccounting("json")}>JSON</Button>
+              <Button variant="outlined" data-format="csv" aria-label="Export accounting bundle as CSV" onClick={() => exportAccounting("csv")}>CSV</Button>
             </div>
           </div>
         </div>
@@ -262,7 +293,7 @@ export default function DocumentsWorkspace() {
             <h2 className="work-card-title">Orders ({model.orderCount})</h2>
             <p className="work-card-sub">Sorted by order number, newest first · showing {model.orders.length} of {model.orderCount}</p>
           </div>
-          <Button ref={newOrderButtonRef} variant="contained" data-order-new onClick={openOrder} sx={{ minHeight: 44 }}>New order</Button>
+          <Button ref={newOrderButtonRef} variant="contained" data-order-new onClick={openOrder} sx={{ minHeight: "var(--apa-touch)" }}>New order</Button>
         </div>
         {model.orders.length ? <OrdersTable orders={model.orders} /> : (
           <EmptyState title="No orders yet">Issue the first order to start the number range.</EmptyState>
@@ -281,11 +312,26 @@ export default function DocumentsWorkspace() {
           <form className="work-form" onSubmit={issueOrder} id="documents-order-form">
             <TextField inputRef={supplierInputRef} id="documents-order-supplier" label="Supplier" value={supplier}
               onChange={(e) => { setSupplier(e.target.value); setOrderError((cur) => cur?.field === "supplier" ? null : cur); }}
-              inputProps={{ maxLength: 80, autoComplete: "organization", "aria-invalid": orderError?.field === "supplier" }} autoFocus fullWidth />
+              error={orderError?.field === "supplier"}
+              inputProps={{
+                maxLength: 80,
+                autoComplete: "organization",
+                "aria-invalid": orderError?.field === "supplier",
+                "aria-describedby": orderError?.field === "supplier" ? ERROR_ID : undefined,
+              }} autoFocus fullWidth />
             <TextField inputRef={amountInputRef} id="documents-order-amount" label="Amount, Kc" value={amount}
               onChange={(e) => { setAmount(e.target.value); setOrderError((cur) => cur?.field === "amount" ? null : cur); }}
-              inputMode="decimal" inputProps={{ "aria-invalid": orderError?.field === "amount" }} fullWidth />
-            {orderError && <p id="documents-order-error" role="alert" className="work-notice work-notice-error">{orderError.message}</p>}
+              error={orderError?.field === "amount"}
+              /* inputMode neni prop TextFieldu, ...rest ho odlozi na koren
+                 FormControlu (TextField.js:182), takze se na input vubec
+                 nedostal. Audit 196 / G3: chyba se navic vaze pres
+                 aria-describedby k polozce, ne jen k dialogu. */
+              inputProps={{
+                inputMode: "decimal",
+                "aria-invalid": orderError?.field === "amount",
+                "aria-describedby": orderError?.field === "amount" ? ERROR_ID : undefined,
+              }} fullWidth />
+            {orderError && <p id={ERROR_ID} role="alert" className="work-notice work-notice-error">{orderError.message}</p>}
           </form>
         </DialogContent>
         <DialogActions>
