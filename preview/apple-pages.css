@@ -18,11 +18,11 @@ body:is(.skin-den,.skin-noc).app .console-aside { min-width: 0; }
 body:is(.skin-den,.skin-noc).app .console-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; }
 body:is(.skin-den,.skin-noc).app .console-aside {
   position: sticky;
-  top: 0;
+  top: var(--apa-safe-top, env(safe-area-inset-top, 0px));
   display: grid;
   align-content: start;
   gap: 12px;
-  max-height: calc(100dvh - 128px);
+  max-height: calc(100dvh - 128px - var(--apa-safe-top, env(safe-area-inset-top, 0px)) - var(--apa-safe-bottom, env(safe-area-inset-bottom, 0px))); /* V6-13 N3: 128 px samo o sobe neni na iPhonu dost; --apa-* ma fallback, galerie nema React tokeny. */
   overflow-y: auto;
   scrollbar-width: thin;
 }
