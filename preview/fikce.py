@@ -27,7 +27,9 @@ from build import VYMYSLENE_TVARY, POVOLENE   # noqa: E402
 # Pripony textovych souboru, ktere se berou, kdyz je v argumentu adresar.
 # Soubor zadany jmenem se cte vzdy, bez ohledu na priponu: kdo ho jmenuje,
 # chce ho videt (hunter/vzorek/res.csv se tak zkousi po jednom).
-PRIPONY = ('.js', '.py', '.html', '.css', '.md', '.json', '.txt', '.xml', '.yml', '.sql')
+# Pripona .jsx pribyla 17. 11. 2026 (D73): prezencni vrstva zije v
+# preview/ui/**/*.jsx a cizi jmeno v React workspacichi je skutecny nalez.
+PRIPONY = ('.js', '.jsx', '.py', '.html', '.css', '.md', '.json', '.txt', '.xml', '.yml', '.sql')
 
 # Adresare, do kterych se pri prochazeni neleze: historie gitu, cizi balicky
 # a vystupy znalostniho grafu nejsou zdroj appky a hlasily by cizi text.
@@ -88,9 +90,11 @@ if __name__ == '__main__':
             print('CHYBA: cesta neexistuje: %s' % c, file=sys.stderr)
     else:
         koren = pathlib.Path(__file__).resolve().parent.parent
+        # Stejny duvod jako u PRIPONY: od D73 (17. 11. 2026) se take
+        # prohledava prezencni vrstva v preview/ui/**/*.jsx.
         cile = [str(x) for d in ('preview', 'docs', 'hunter', 'tym', 'seo', '.github')
                 for x in (koren / d).rglob('*')
-                if x.suffix in ('.js', '.html', '.py', '.md', '.json')
+                if x.suffix in ('.js', '.jsx', '.html', '.py', '.md', '.json')
                 and not x.name.startswith('_')
                 and 'lenis' not in x.parts and 'motion' not in x.parts]
     nalezu = hledej(cile)
