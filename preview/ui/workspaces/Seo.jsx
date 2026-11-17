@@ -2,10 +2,6 @@ import { useEffect, useState } from "react";
 import {
   Box,
   Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   List,
   ListItem,
   ListItemText,
@@ -14,6 +10,8 @@ import {
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import SearchIcon from "@mui/icons-material/Search";
+import AppIcon from "../AppIcon.jsx";
+import { UiDialog } from "../components/Overlays.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./misc.css";
 
@@ -95,12 +93,14 @@ export function SeoWorkspace() {
             InputProps={{ startAdornment: <SearchIcon aria-hidden="true" sx={{ mr: 1 }} /> }}
             inputProps={{ "data-pole": "seoFiltr", "aria-label": "Filter keywords" }}
           />
+          {/* 44 bodu z tokenu, ne literal (audit 190 G6); MuiButton v theme.jsx
+              uz minHeight drzi, zde je odkaz na stezku D20 explicitni. */}
           <Button
             variant="contained"
             startIcon={<AddIcon />}
             data-akce="pridejSlovo"
             onClick={() => setDialog(true)}
-            sx={{ minHeight: 44 }}
+            sx={{ minHeight: "var(--apa-touch)" }}
           >
             Add keyword
           </Button>
@@ -125,7 +125,7 @@ export function SeoWorkspace() {
 
       <Box component="section" className="s4-card">
         <Typography className="s4-section-title" component="h2">Keywords</Typography>
-        <List data-p="seznam">
+        <List data-p="seznam" aria-label="Keywords">
           {slova.length ? slova.map((s) => (
             <ListItem key={s.id} divider data-seo-id={s.id}>
               <ListItemText
@@ -134,8 +134,10 @@ export function SeoWorkspace() {
               />
             </ListItem>
           )) : (
+            /* Jeden tichy symbol a jedna veta (audit 190 G7). AppIcon je sdilena
+               ikona z ikony.js, aria-hidden je uz v komponente, data se nemeni. */
             <div className="s4-empty">
-              <SearchIcon aria-hidden="true" />
+              <AppIcon name="search" size={32} barva="var(--apa-text-tertiary)" />
               <Typography variant="body2">No keywords yet. Add one to start tracking.</Typography>
             </div>
           )}
@@ -144,41 +146,58 @@ export function SeoWorkspace() {
 
       <Box component="section" className="s4-card">
         <Typography className="s4-section-title" component="h2">Pages</Typography>
-        <List data-p="stranky">
+        <List data-p="stranky" aria-label="Pages">
           {stranky.length ? stranky.map((s) => (
             <ListItem key={s.id || s.url} divider data-stranka-id={s.id || s.url}>
               <ListItemText primary={s.url} secondary={s.poznamka || ""} />
             </ListItem>
           )) : (
+            /* Stejny tvar prazdneho stavu jako u klicovych slov, aby se oba
+               stavy merily jednou smlouvou a zadny nebyl jen text (190 G7). */
             <div className="s4-empty">
+              <AppIcon name="file-text" size={32} barva="var(--apa-text-tertiary)" />
               <Typography variant="body2">No pages tracked yet.</Typography>
             </div>
           )}
         </List>
       </Box>
 
-      <Dialog
+      {/* Sdileny UiDialog (audit 195 G6): aria-modal na povrchu, focus trap,
+          navrat fokusu a vzdy viditelne zavreni. data-p="dialog" i oba
+          contained tlacitka zustavaji (prominence D76: seo=2). Popis dava
+          dialogu accessible description, misto aby byl jen titulek. */}
+      <UiDialog
         open={dialog}
         onClose={() => setDialog(false)}
+        title="Add keyword"
+        description="Track a keyword position, target and intent over time."
         data-p="dialog"
-        aria-labelledby="seo-dialog-nadpis"
         fullWidth
         maxWidth="sm"
+        actions={
+          <>
+            <Button data-akce="zrusit" onClick={() => setDialog(false)} sx={{ minHeight: "var(--apa-touch)" }}>
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              data-akce="ulozitSlovo"
+              disabled={!novySlovo.trim()}
+              onClick={pridejSlovo}
+              sx={{ minHeight: "var(--apa-touch)" }}
+            >
+              Add
+            </Button>
+          </>
+        }
       >
-        <DialogTitle id="seo-dialog-nadpis">Add keyword</DialogTitle>
-        <DialogContent>
-          <TextField autoFocus label="Keyword" fullWidth margin="dense" value={novySlovo} onChange={(e) => setNovySlovo(e.target.value)} />
-          <TextField label="Position" type="number" fullWidth margin="dense" value={novyPozice} onChange={(e) => setNovyPozice(e.target.value)} />
-          <TextField label="Target" fullWidth margin="dense" value={novyCil} onChange={(e) => setNovyCil(e.target.value)} />
-          <TextField label="Intent" fullWidth margin="dense" value={novyZamer} onChange={(e) => setNovyZamer(e.target.value)} />
-        </DialogContent>
-        <DialogActions>
-          <Button data-akce="zrusit" onClick={() => setDialog(false)}>Cancel</Button>
-          <Button variant="contained" data-akce="ulozitSlovo" disabled={!novySlovo.trim()} onClick={pridejSlovo}>
-            Add
-          </Button>
-        </DialogActions>
-      </Dialog>
+        <TextField autoFocus label="Keyword" fullWidth margin="dense" value={novySlovo} onChange={(e) => setNovySlovo(e.target.value)} />
+        {/* inputMode na ciselnem poli: mobilni klavesnice, audit 190 B2 z
+            legacy obrazovky 50-seo. Zadna zmena data ani prahu brany. */}
+        <TextField label="Position" type="number" fullWidth margin="dense" value={novyPozice} onChange={(e) => setNovyPozice(e.target.value)} inputProps={{ inputMode: "numeric" }} />
+        <TextField label="Target" fullWidth margin="dense" value={novyCil} onChange={(e) => setNovyCil(e.target.value)} />
+        <TextField label="Intent" fullWidth margin="dense" value={novyZamer} onChange={(e) => setNovyZamer(e.target.value)} />
+      </UiDialog>
     </Box>
   );
 }
