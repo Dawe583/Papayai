@@ -14,7 +14,7 @@ import {
   TableRow,
   TextField,
 } from "@mui/material";
-import AppIcon from "../AppIcon.jsx";
+import { EmptyState } from "../components/Data.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./work.css";
 
@@ -25,6 +25,327 @@ import "./work.css";
 /* Brana vzhled cte #documents-order-error primo (vzhled-test.js:1255), proto
    zustava id literanim retezcem a vsechny tri vazby pouzivaji tuto konstantu. */
 const ERROR_ID = "documents-order-error";
+
+/* D79: 44 px je minimum dotyku (tokens.css --apa-touch), kruh fokusu ma
+   2 px a 2 px odsazeni (--apa-focus-width a --apa-focus-offset). Jedna
+   sdilena definice misto roztrusenych literalu v JSX. */
+const TOUCH = { minHeight: "var(--apa-touch)" };
+const FOKUS = {
+  "&:focus-visible": {
+    outline: "var(--apa-focus-width, 2px) solid var(--apa-focus, currentColor)",
+    outlineOffset: "var(--apa-focus-offset, 2px)",
+  },
+};
+
+/* D79: pole v obou vrstvach, tedy v kartach i v portale dialogu. MUI
+   internals prepisujeme jen tam, kde mela paleta cizi odstin; label,
+   fokus, chyba a aria vazby zustavaji netknute. */
+const FIELD_SX = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "var(--apa-radius-control)",
+    backgroundColor: "var(--apa-surface-2)",
+    "& fieldset": { borderColor: "var(--apa-separator)" },
+    "&:hover fieldset": { borderColor: "var(--apa-text-tertiary)" },
+    "&.Mui-focused fieldset": {
+      borderColor: "var(--apa-focus)",
+      borderWidth: "var(--apa-focus-width)",
+    },
+  },
+  "& .MuiInputBase-input": {
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+  },
+  "& .MuiInputBase-input::placeholder": {
+    color: "var(--apa-text-tertiary)",
+    opacity: 1,
+  },
+  "& .MuiInputLabel-root": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+  },
+  "& .MuiInputLabel-root.Mui-focused": { color: "var(--apa-text)" },
+  "& .MuiFormHelperText-root": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+  },
+};
+
+/* JEDEN vizualni slovnik pro celou obrazovku. Vse cte --apa-* z
+   preview/ui/tokens.css, zadna nova barva, odstup, polomer ani velikost.
+   Sdileny work.css resi rozvrh, ale jeho legacy --sN a --neu-* hodnoty
+   se zde prebiji. Zadne sklo: HIG materials.md zakazuje glass v obsahu.
+   Responsivita 402/768/1024/1440/1920 bezi pres tri breakpoints, text
+   nema pevne vysky, takze roste s Dynamic Type. */
+const DESIGN = {
+  display: "flex",
+  flexDirection: "column",
+  width: "100%",
+  minWidth: 0,
+  maxWidth: "var(--ui-content, 1440px)",
+  mx: "auto",
+  px: "var(--apa-s2)",
+  py: "var(--apa-s3)",
+  gap: "var(--apa-s3)",
+  fontFamily: "var(--apa-font-family)",
+  color: "var(--apa-text)",
+  lineHeight: "var(--apa-line-base)",
+
+  "@media (min-width: 768px)": {
+    px: "var(--apa-s3)",
+    py: "var(--apa-s4)",
+    gap: "var(--apa-s4)",
+    "& .work-card-pad": { padding: "var(--apa-s4)" },
+    "& .doc-foot": { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" },
+  },
+  "@media (min-width: 1440px)": {
+    px: "var(--apa-s4)",
+    py: "var(--apa-s5)",
+  },
+
+  /* Hlavicka. Mikronapis nese smer, akcent ma 5,42:1 v Dni a 5,17:1
+     v Noci, takze zustava citelny v obou kuzich. */
+  "& .work-head": {
+    alignItems: "flex-start",
+    gap: "var(--apa-s2)",
+    minWidth: 0,
+  },
+  "& .work-eyebrow": {
+    margin: "0 0 var(--apa-s1)",
+    color: "var(--apa-accent)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "0.12em",
+    lineHeight: "var(--apa-line-tight)",
+    textTransform: "uppercase",
+  },
+  "& .work-title": {
+    margin: 0,
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-hero)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "-0.01em",
+    lineHeight: "var(--apa-line-tight)",
+    overflowWrap: "anywhere",
+  },
+  "& .work-intro": {
+    margin: "var(--apa-s1) 0 0",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+  },
+
+  /* Karty jsou obsahova vrstva: jedna hrana --apa-separator, podklad
+     --apa-surface, zadny stin a zadne sklo. */
+  "& .work-card": {
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-card)",
+    backgroundColor: "var(--apa-surface)",
+    boxShadow: "none",
+  },
+  "& .work-card-pad": { padding: "var(--apa-s3)" },
+  "& .work-card-title": {
+    margin: "0 0 var(--apa-s1)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-lg)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .work-card-sub": {
+    margin: "0 0 var(--apa-s2)",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+  },
+
+  /* Hledani: na telefonu jedna kolona, od 600 px v rade. Pole i tlacitko
+     maji 44 px, fokusni kruh je sdileny s theme.jsx. */
+  "& .doc-search": {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: "var(--apa-s2)",
+    marginBottom: "var(--apa-s3)",
+  },
+  "@media (min-width: 600px)": {
+    "& .doc-search": { flexDirection: "row", alignItems: "flex-end" },
+    "& .doc-search .MuiTextField-root": { flex: "1 1 auto", minWidth: 0 },
+    "& .work-table-wrap .MuiTable-root": { minWidth: "480px" },
+  },
+  "& .doc-field": FIELD_SX,
+  "& .MuiButton-root": {
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    fontWeight: "var(--apa-weight-semibold)",
+    minHeight: "var(--apa-touch)",
+    textTransform: "none",
+    ...FOKUS,
+  },
+
+  /* Tabulek se na telefonu neda zmenit mereni, proto castecne prepisujeme
+     jen typografii a hranice; rolovani zustava na work-table-wrap. */
+  "& .work-table-wrap": {
+    width: "100%",
+    maxWidth: "100%",
+    overflowX: "auto",
+    borderRadius: "var(--apa-radius-control)",
+    border: "1px solid var(--apa-separator)",
+  },
+  "& .work-table-wrap .MuiTable-root": {
+    minWidth: 0,
+    borderCollapse: "collapse",
+    backgroundColor: "var(--apa-surface-2)",
+  },
+  "& .work-table-wrap .MuiTableHead-root": {
+    backgroundColor: "var(--apa-surface)",
+  },
+  "& .work-table-wrap .MuiTableRow-root:hover": {
+    backgroundColor: "var(--apa-action-hover)",
+  },
+  "& .work-table-wrap .MuiTableCell-root": {
+    height: "var(--apa-touch)",
+    padding: "var(--apa-s1) var(--apa-s2)",
+    borderBottom: "1px solid var(--apa-separator)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+  },
+  "& .work-table-wrap .MuiTableHead-root .MuiTableCell-root": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "0.08em",
+    lineHeight: "var(--apa-line-tight)",
+    textTransform: "uppercase",
+    whiteSpace: "nowrap",
+  },
+  /* Castky a cisla radku cti v tabularnih cislicich, aby se pri zmene hodnoty
+     neposouvala prava hrana sloupce. Zadna nova barva ani odstup. */
+  "& .work-table-wrap .MuiTableCell-root.MuiTableCell-alignRight": {
+    fontVariantNumeric: "tabular-nums",
+  },
+  /* Odkaz nese podtrzeni, ne jen barvu (HIG color.md). Akcent #0a84ff by
+     na zvednute ploche --apa-surface-2 v Noci meril 3,83:1, tedy pod 4,5:1.
+     --apa-text ma na te same ploche 15,63:1 v Noci a 16,83:1 ve Dni. */
+  "& .work-table-wrap .MuiTableCell-root a": {
+    color: "var(--apa-text)",
+    textDecoration: "underline",
+    textUnderlineOffset: "0.2em",
+    ...FOKUS,
+  },
+
+  /* Prázdné stavy bereme ze sdileneho Data.jsx, protoze uz nesou vsechny
+     tri data-ui hooky. Prepisujeme jen geometrii a typografii na --apa-*,
+     ikona zustava 32 px, akce uvnitr stavu zustavaji bez zmeny. */
+  "& .pap-data-empty": {
+    alignItems: "center",
+    maxWidth: "100%",
+    gap: "var(--apa-s1)",
+    padding: "var(--apa-s4) var(--apa-s2)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-card)",
+    backgroundColor: "var(--apa-surface-2)",
+    textAlign: "center",
+  },
+  "& .pap-data-empty__icon": {
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: "var(--apa-s5)",
+    marginBottom: 0,
+  },
+  "& .pap-data-empty__title": {
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-lg)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .pap-data-empty__detail": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+    maxWidth: "46ch",
+  },
+
+  /* Paticka dvou sloupcu; na telefonu pod sebe, od 768 px vedle sebe. */
+  "& .doc-foot": {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr)",
+    gap: "var(--apa-s3)",
+    marginTop: "var(--apa-s3)",
+    paddingTop: "var(--apa-s3)",
+    borderTop: "1px solid var(--apa-separator)",
+  },
+  "& .doc-foot h3": {
+    margin: "0 0 var(--apa-s1)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .doc-foot .MuiButton-root": { marginTop: "var(--apa-s1)" },
+};
+
+/* Dialog sedi v portale mimo koren, proto nese vlastni slovnik. Sklo ani
+   stin obsahu nepatri; stin plachty je funkcni vrstva a cte --apa-shadow-3.
+   paper ma role="dialog", aria-modal="true" a aria-labelledby="plocha-nadpis"
+   primo v PaperProps, protoze to cte vzhled-test.js:1228-1242. */
+const DIALOG_PAPER = {
+  fontFamily: "var(--apa-font-family)",
+  color: "var(--apa-text)",
+  backgroundColor: "var(--apa-surface)",
+  border: "1px solid var(--apa-separator)",
+  borderRadius: "var(--apa-radius-sheet)",
+  boxShadow: "var(--apa-shadow-3)",
+  "& .MuiDialogTitle-root": {
+    padding: "var(--apa-s3) var(--apa-s3) var(--apa-s1)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-lg)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .MuiDialogContent-root": {
+    padding: "var(--apa-s2) var(--apa-s3)",
+  },
+  "& .MuiDialogActions-root": {
+    flexWrap: "wrap",
+    gap: "var(--apa-s1)",
+    padding: "var(--apa-s2) var(--apa-s3) var(--apa-s3)",
+  },
+  "& .MuiButton-root": {
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    fontWeight: "var(--apa-weight-semibold)",
+    minHeight: "var(--apa-touch)",
+    textTransform: "none",
+    ...FOKUS,
+  },
+  "& .doc-field": FIELD_SX,
+  "& .doc-error": {
+    margin: 0,
+    padding: "var(--apa-s2)",
+    border: "1px solid var(--apa-separator)",
+    borderLeft: "4px solid var(--apa-danger)",
+    borderRadius: "var(--apa-radius-control)",
+    backgroundColor: "var(--apa-surface-2)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)",
+  },
+};
 
 function documentsApi() {
   const api = window.Etalon?.dokumenty;
@@ -56,30 +377,9 @@ function archiveDestination(result) {
   return `#${result.kam}${result.id ? `:${result.id}` : ""}`;
 }
 
-/* Brana prazdno.cjs:163 a :229 vybira prazdne stavy pres [data-ui="empty-state"],
-   nadpis pres [data-ui="empty-state-title"] a telo pres [data-ui="empty-state-detail"].
-   Bez techto tri hooku nema stav smlouvu a brana ho preskoci i s merenim
-   kontrastu 4,5:1 (:273). Text, ikonu i tlacitko New order v hlavicce
-   (data-order-new, 44 px) ponechavame puvodne, jen pridavame tuto smlouvu. */
-/* Audit 196 / G8: ikona cerpala legacy --neu-ink-2, ktery nepatri do MUI
-   vrstvy. --apa-text-tertiary pouziva i sdilena EmptyState a ma 5,07:1 ve
-   Dni a 8,16:1 v Noci. Jmeno "lg" pochazi ze skaly AppIcon.jsx:15 a kresli
-   porad 32 px, takze se geometrie zapsanych snimku nemeni. */
-function EmptyState({ title, children }) {
-  return (
-    <div className="work-empty" role="status" data-ui="empty-state">
-      <AppIcon name="file-text" size="lg" barva="var(--apa-text-tertiary)" aria-hidden="true" />
-      <p className="work-empty-title" data-ui="empty-state-title">{title}</p>
-      <p className="work-empty-copy" data-ui="empty-state-detail">{children}</p>
-    </div>
-  );
-}
-
-/* Audit 195 / table a11y: bez th se scope ctenar nevycita nazvy sloupcu ani
+/* Audit 195 / table a11y: bez th se ctenar nevycita nazvy sloupcu ani
    radku. Kompozice.js:869 povazuje TH za TD, takze zapsane snimky zustavaji.
-   Sdilena Table z components/Data.jsx:101-139 pouziva stejny kontrakt; plna
-   migrace by vlozila dalsi obaly a zmenila by snimky, proto bereme jen tuto
-   cast kontraktu. */
+   scope="col" a scope="row" jsou gate-pinned a zustavaji netknute. */
 function ArchiveTable({ results }) {
   return (
     <div className="work-table-wrap">
@@ -97,7 +397,7 @@ function ArchiveTable({ results }) {
             return (
               <TableRow key={result.id || `${result.druh}-${index}`} data-document-id={result.id}>
                 <TableCell component="th" scope="row">
-                  {href ? <a href={href} data-go={result.kam} data-id={result.id || undefined} className="work-focus" style={{ color: "inherit" }}>{result.nazev || ""}</a> : (result.nazev || "")}
+                  {href ? <a href={href} data-go={result.kam} data-id={result.id || undefined} className="work-focus">{result.nazev || ""}</a> : (result.nazev || "")}
                 </TableCell>
                 <TableCell>{result.pod ? `${result.druh}, ${result.pod}` : result.druh}</TableCell>
                 <TableCell align="right">{result.strana || ""}</TableCell>
@@ -234,18 +534,18 @@ export default function DocumentsWorkspace() {
 
   let archiveMessage;
   if (submittedQuery === null || !submittedQuery) {
-    archiveMessage = <EmptyState title="Search the archive">Find invoices, orders and contracts by number, client or supplier.</EmptyState>;
+    archiveMessage = <EmptyState role="status" icon="file-text" title="Search the archive" detail="Find invoices, orders and contracts by number, client or supplier." />;
   } else if (submittedQuery.length < 2) {
-    archiveMessage = <EmptyState title="Keep typing">Enter at least two characters to search the archive.</EmptyState>;
+    archiveMessage = <EmptyState role="status" icon="file-text" title="Keep typing" detail="Enter at least two characters to search the archive." />;
   } else if (!archiveResults.length) {
-    archiveMessage = <EmptyState title="No documents found">Try a different number, client, supplier or contract name.</EmptyState>;
+    archiveMessage = <EmptyState role="status" icon="file-text" title="No documents found" detail="Try a different number, client, supplier or contract name." />;
   }
 
   return (
-    <Box className="work-root documents-workspace" data-view="dokumenty" data-ui="vision-documents" data-p="dokumenty">
+    <Box className="work-root documents-workspace" data-view="dokumenty" data-ui="vision-documents" data-p="dokumenty" sx={DESIGN}>
       <div className="work-head">
         <div className="work-head-copy">
-          <p className="work-eyebrow">Work · documents</p>
+          <p className="work-eyebrow">Work · Documents</p>
           <h1 className="work-title">Documents</h1>
           <p className="work-intro">Search the archive, issue orders and export the accounting bundle.</p>
         </div>
@@ -259,27 +559,30 @@ export default function DocumentsWorkspace() {
           </div>
         </div>
         {/* D73 a tokens.css: MUI vrstva cerpa vyhradne --apa-* slovnik. Legacy
-            --sN a --mat-separator patri staremu rendereru. --apa-s2/3 a
-            --apa-touch maji stejne hodnoty 16/24/44 px, takze se geometrie
-            zapsanych snimku nemeni; jen barva oddelovace se sjednocuje. */}
-        <Box component="form" role="search" aria-label="Search documents" onSubmit={searchArchive} className="work-actions" style={{ marginBottom: "var(--apa-s2)" }}>
-          <TextField type="search" fullWidth value={query} onChange={(e) => setQuery(e.target.value)}
-            placeholder="Number, client or supplier" inputProps={{ "aria-label": "Search invoices, orders and contracts", autoComplete: "off" }} />
-          <Button type="submit" variant="outlined" sx={{ minHeight: "var(--apa-touch)" }}>Search</Button>
+            --sN a --mat-separator patri staremu rendereru. Uz neni inline
+            styl, ale cast DESIGN vyse, takze tokeny zustavaji na jednom miste. */}
+        <Box component="form" role="search" aria-label="Search documents" onSubmit={searchArchive} className="doc-search">
+          <TextField className="doc-field" type="search" fullWidth value={query} onChange={(e) => setQuery(e.target.value)}
+            label="Search archive" placeholder="Number, client or supplier"
+            inputProps={{ "aria-label": "Search invoices, orders and contracts", autoComplete: "off" }} />
+          <Button type="submit" variant="outlined" sx={TOUCH}>Search</Button>
         </Box>
-        <div aria-live="polite">
+        {/* EmptyState uz nese role="status" (Data.jsx:431), takze dalsi
+            aria-live na obalu by oznamoval tutez zmenu dvakrat. */}
+        <div>
           {archiveMessage}
           {archiveResults.length > 0 && <ArchiveTable results={archiveResults} />}
         </div>
-        <div className="work-actions" style={{ marginTop: "var(--apa-s3)", borderTop: "1px solid var(--apa-separator)", paddingTop: "var(--apa-s2)" }}>
-          <div className="work-grow">
-            <strong>Job checklists</strong>
-            <p className="work-card-sub">Checklist lives on each job. Open a job to review its work-specific handover steps.</p>
+        <div className="doc-foot">
+          <div>
+            <h3>Job checklists</h3>
+            <p className="work-card-sub">Checklists live on each job. Open a job to review its handover steps.</p>
             <Button component="a" href="#zakazky" data-go="zakazky" variant="outlined">Open jobs</Button>
           </div>
           <div>
-            <strong>Accounting export</strong>
-            <div className="work-actions" style={{ marginTop: "var(--apa-s1)" }}>
+            <h3>Accounting export</h3>
+            <p className="work-card-sub">Download the bundle in the format your accountant uses.</p>
+            <div className="work-actions">
               <Button variant="outlined" data-format="json" aria-label="Export accounting bundle as JSON" onClick={() => exportAccounting("json")}>JSON</Button>
               <Button variant="outlined" data-format="csv" aria-label="Export accounting bundle as CSV" onClick={() => exportAccounting("csv")}>CSV</Button>
             </div>
@@ -293,10 +596,10 @@ export default function DocumentsWorkspace() {
             <h2 className="work-card-title">Orders ({model.orderCount})</h2>
             <p className="work-card-sub">Sorted by order number, newest first · showing {model.orders.length} of {model.orderCount}</p>
           </div>
-          <Button ref={newOrderButtonRef} variant="contained" data-order-new onClick={openOrder} sx={{ minHeight: "var(--apa-touch)" }}>New order</Button>
+          <Button ref={newOrderButtonRef} variant="contained" data-order-new onClick={openOrder} sx={TOUCH}>New order</Button>
         </div>
         {model.orders.length ? <OrdersTable orders={model.orders} /> : (
-          <EmptyState title="No orders yet">Issue the first order to start the number range.</EmptyState>
+          <EmptyState role="status" icon="file-text" title="No orders yet" detail="Issue the first order to start the number range." />
         )}
       </Card>
 
@@ -306,11 +609,11 @@ export default function DocumentsWorkspace() {
           na stejny Paper se stabilnim id z nadpisu. */}
       <Dialog open={orderOpen} onClose={() => setOrderOpen(false)} fullWidth maxWidth="sm" data-p="objednavka-form"
         aria-labelledby="plocha-nadpis"
-        PaperProps={{ "aria-modal": "true", "aria-labelledby": "plocha-nadpis" }}>
+        PaperProps={{ "aria-modal": "true", "aria-labelledby": "plocha-nadpis", sx: DIALOG_PAPER }}>
         <DialogTitle id="plocha-nadpis">New order</DialogTitle>
         <DialogContent>
           <form className="work-form" onSubmit={issueOrder} id="documents-order-form">
-            <TextField inputRef={supplierInputRef} id="documents-order-supplier" label="Supplier" value={supplier}
+            <TextField className="doc-field" inputRef={supplierInputRef} id="documents-order-supplier" label="Supplier" value={supplier}
               onChange={(e) => { setSupplier(e.target.value); setOrderError((cur) => cur?.field === "supplier" ? null : cur); }}
               error={orderError?.field === "supplier"}
               inputProps={{
@@ -319,23 +622,23 @@ export default function DocumentsWorkspace() {
                 "aria-invalid": orderError?.field === "supplier",
                 "aria-describedby": orderError?.field === "supplier" ? ERROR_ID : undefined,
               }} autoFocus fullWidth />
-            <TextField inputRef={amountInputRef} id="documents-order-amount" label="Amount, Kc" value={amount}
+            <TextField className="doc-field" inputRef={amountInputRef} id="documents-order-amount" label="Amount (Kc)" value={amount}
               onChange={(e) => { setAmount(e.target.value); setOrderError((cur) => cur?.field === "amount" ? null : cur); }}
               error={orderError?.field === "amount"}
-              /* inputMode neni prop TextFieldu, ...rest ho odlozi na koren
-                 FormControlu (TextField.js:182), takze se na input vubec
-                 nedostal. Audit 196 / G3: chyba se navic vaze pres
+              /* inputMode neni prop TextFieldu, proto je soucasti inputProps;
+                 drivejsi prime predani se na input vubec nedostalo
+                 (TextField.js:182). Audit 196 / G3: chyba se navic vaze pres
                  aria-describedby k polozce, ne jen k dialogu. */
               inputProps={{
                 inputMode: "decimal",
                 "aria-invalid": orderError?.field === "amount",
                 "aria-describedby": orderError?.field === "amount" ? ERROR_ID : undefined,
               }} fullWidth />
-            {orderError && <p id={ERROR_ID} role="alert" className="work-notice work-notice-error">{orderError.message}</p>}
+            {orderError && <p id={ERROR_ID} role="alert" className="doc-error">{orderError.message}</p>}
           </form>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOrderOpen(false)}>Back</Button>
+          <Button onClick={() => setOrderOpen(false)}>Cancel</Button>
           <Button type="submit" form="documents-order-form" variant="contained">Issue order</Button>
         </DialogActions>
       </Dialog>
