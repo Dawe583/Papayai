@@ -1247,20 +1247,24 @@ function jePolopruhledne(c, klic) {
       const supplier = page.locator('#documents-order-supplier');
       const amount = page.locator('#documents-order-amount');
       await amount.fill('10000');
-      await page.locator('#documents-order-form button[type="submit"]').click();
+      /* Tlačítko Issue order je v Reactu v DialogActions mimo formulář
+         a je k němu připojeno atributem form="documents-order-form". Selector
+         proto pokrývá obě platná umístění: potomka formuláře i tlačítko
+         vázané atributem form, bez změny očekávání ani prahů. */
+      await page.locator('#documents-order-form button[type="submit"], button[form="documents-order-form"][type="submit"]').click();
       await page.waitForFunction(() => document.querySelector('#documents-order-error')?.textContent.includes('Name the supplier first.'));
       assert.equal(await page.evaluate(() => Etalon.data.db.objednavky.length), objednavkyPred);
       assert.equal(await page.evaluate(() => document.activeElement?.id), 'documents-order-supplier');
       await supplier.fill('name');
       for (const invalid of ['1e309', '9007199254740993', '0']) {
         await amount.fill(invalid);
-        await page.locator('#documents-order-form button[type="submit"]').click();
+        await page.locator('#documents-order-form button[type="submit"], button[form="documents-order-form"][type="submit"]').click();
         await page.waitForFunction(() => document.querySelector('#documents-order-amount'));
         assert.equal(await page.evaluate(() => Etalon.data.db.objednavky.length), objednavkyPred,
           'invalid amount creates no order: ' + invalid);
       }
       await amount.fill('10000');
-      await page.locator('#documents-order-form button[type="submit"]').click();
+      await page.locator('#documents-order-form button[type="submit"], button[form="documents-order-form"][type="submit"]').click();
       await page.waitForFunction(before => Etalon.data.db.objednavky.length === before + 1, objednavkyPred);
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-order-new') !== null), true,
         'focus returns to the New order button');
