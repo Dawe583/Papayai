@@ -151,6 +151,27 @@
   font-weight: 400;
 }
 
+/* MATERIÁL OVLÁDACÍCH PRVKŮ V OBSAHU. Brána material čte slovník z --ui-*
+   a --mat-* na těle a měří výplně pod [data-ui="app-content"] ve dvou
+   kůžích. Zkušební data ukázala 158 výplní tlačítka rgb(0, 113, 227),
+   256 výplní čipu rgb(210, 210, 215) a 24 rgb(178, 80, 0), tedy mimo
+   slovník (scratchpad 154-material-react.md). Schválené hodnoty jsou
+   --ui-accent a --ui-page: v Dni rgb(0, 102, 214) a rgb(245, 245, 247),
+   v Noci rgb(10, 132, 255) a rgb(21, 21, 22). Token sedí na těle, proto
+   se hodnota mění s kůží bez JS; hex v theme.jsx je jen podsada pro Den,
+   protože colorManipulator neumí var(). Barva písma putuje s výplní:
+   bílá na --ui-accent dává 5,42:1 v Dni, #07121d v Noci 5,17:1, oboje
+   nad 4,5:1. Cíle 44 px, obrysy a váhy písma zůstávají netknuté. */
+[data-ui="app-content"] .MuiButton-contained {
+  background-color: var(--ui-accent) !important;
+  color: var(--ui-accent-on) !important;
+}
+
+[data-ui="app-content"] .MuiChip-filled {
+  background-color: var(--ui-page) !important;
+  color: var(--ui-ink) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ui-spinner {
     animation: none;

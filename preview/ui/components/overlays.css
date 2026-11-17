@@ -276,6 +276,19 @@
   }
 }
 
+/* PAPÍROVÉ PLOCHY V OBSAHU. MUI Paper, Card i Alert nesly v Dni bílou
+   rgb(255, 255, 255) (96 měření) a odstíny rgb(229, 240, 252) a
+   rgb(247, 237, 229) (12 a 4 měření) mimo materiálový slovník. Schválená
+   výplň je --ui-panel: rgb(255, 255, 255) v Dni a rgb(36, 36, 38) v Noci.
+   Dvoučlenný selektor s atributem (0,2,0) a !important přebíjí emotion
+   třídu MUI (0,1,0) i případný inline styl Alertu. Inkoust --ui-ink dává
+   na panelu 16,83:1 v Dni a 14,23:1 v Noci, tedy nad 4,5:1. Dialog,
+   sheet a menu visí v portále mimo app-content a zůstávají na --mat-thick. */
+[data-ui="app-content"] .MuiPaper-root {
+  background-color: var(--ui-panel) !important;
+  color: var(--ui-ink) !important;
+}
+
 /* Vynucené barvy: rámeček a focus musejí přežít ztrátu barev. */
 @media (forced-colors: active) {
   .ui-dialog-paper,
