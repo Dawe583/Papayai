@@ -3,6 +3,7 @@ import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle } from "
 import AppIcon from "../AppIcon.jsx";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import { EmptyState } from "../components/Data.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./work.css";
 
@@ -62,7 +63,14 @@ export default function CalendarWorkspace() {
   // Měsíční přepínač nese aria-pressed jako stabilní hák pro bránu;
   // viditelný název měsíce zůstává tentýž, mění se jen stav tlačítka.
   const [mesicPressed, setMesicPressed] = useState(false);
+  // Audit 195 G8: mřížka dávala 31 zastávek Tab. Roving tabindex drží jednu
+  // zastávku a šipky pohybují fokusem, což je jediný HIG kontrakt pro tabulku.
+  const [aktivniDen, setAktivniDen] = useState(null);
+  // Audit 187 G8: prázdný checkbox bez stavu porušoval 2.11. Stav je lokální
+  // a optimistický, dokud neexistuje zápisová cesta pro všechny druhy událostí.
+  const [splnene, setSplnene] = useState({});
   const mrizkaRef = useRef(null);
+  const bunkyRef = useRef([]);
 
   useObnoveni();
 
@@ -76,7 +84,27 @@ export default function CalendarWorkspace() {
   const mesicStr = `${MESECE_CELE[zobrano.getMonth()]} ${zobrano.getFullYear()}`;
   const denni = (poDni[vybranyDen] || []).slice();
 
+  // Roving tabindex: vybraný den, pak dnešek, jinak první den měsíce.
+  const dnyMesice = [...Array(dnuVMesici)].map((_, i) => new Date(zobrano.getFullYear(), zobrano.getMonth(), i + 1));
+  const vybranyIndex = dnyMesice.findIndex((d) => denIso(d) === vybranyDen);
+  const dnesIndex = dnyMesice.findIndex((d) => denIso(d) === dnes);
+  const zakladniIndex = vybranyIndex >= 0 ? vybranyIndex : (dnesIndex >= 0 ? dnesIndex : 0);
+  const fokusIndex = aktivniDen !== null && aktivniDen >= 0 && aktivniDen < dnuVMesici ? aktivniDen : zakladniIndex;
+
   const vyberDen = (iso) => { setVybranyDen(iso); setDialogOpen(true); };
+  const posunMesic = (delta) => {
+    setZobrano(new Date(zobrano.getFullYear(), zobrano.getMonth() + delta, 1));
+    setAktivniDen(null);
+  };
+  const skokNaDnes = () => {
+    setZobrano(new Date());
+    setVybranyDen(dnesIso());
+    setAktivniDen(null);
+  };
+  const presunFokus = (i) => {
+    setAktivniDen(i);
+    bunkyRef.current[i]?.focus();
+  };
 
   const icsExport = () => {
     const radky = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Papayai//Calendar//CS"];
@@ -107,16 +135,16 @@ export default function CalendarWorkspace() {
           <p className="work-intro">One surface for everything with a day: obligations, deadlines, meetings, tasks.</p>
         </div>
         <div className="work-toolbar" data-p="kalendar-ovladani">
-          <Button variant="text" onClick={() => setZobrano(new Date(zobrano.getFullYear(), zobrano.getMonth() - 1, 1))} sx={{ minHeight: 44 }} aria-label="Previous month">
+          <Button variant="text" onClick={() => posunMesic(-1)} sx={{ minHeight: "var(--apa-touch)" }} aria-label="Previous month">
             <ChevronLeftIcon />
           </Button>
           {/* Hák měsíce čte projdi.js:2542-2548, viditelný stav přidává audit 187 G7. */}
           <Button variant={mesicPressed ? "contained" : "outlined"} data-nastroj="mesic" aria-pressed={mesicPressed ? "true" : "false"}
-            onClick={() => setMesicPressed((stav) => !stav)} sx={{ minHeight: 44 }}>{mesicStr}</Button>
-          <Button variant="text" onClick={() => setZobrano(new Date(zobrano.getFullYear(), zobrano.getMonth() + 1, 1))} sx={{ minHeight: 44 }} aria-label="Next month">
+            onClick={() => setMesicPressed((stav) => !stav)} sx={{ minHeight: "var(--apa-touch)" }}>{mesicStr}</Button>
+          <Button variant="text" onClick={() => posunMesic(1)} sx={{ minHeight: "var(--apa-touch)" }} aria-label="Next month">
             <ChevronRightIcon />
           </Button>
-          <Button variant="outlined" onClick={icsExport} sx={{ minHeight: 44 }}>Export ICS</Button>
+          <Button variant="outlined" onClick={icsExport} sx={{ minHeight: "var(--apa-touch)" }}>Export ICS</Button>
         </div>
       </div>
 
@@ -126,21 +154,28 @@ export default function CalendarWorkspace() {
 
       <div className="work-calendar-grid" ref={mrizkaRef} data-p="mrizka">
         {[...Array(posun)].map((_, i) => <div key={`empty-${i}`} className="work-calendar-cell" style={{ visibility: "hidden" }} />)}
-        {[...Array(dnuVMesici)].map((_, i) => {
-          const d = new Date(zobrano.getFullYear(), zobrano.getMonth(), i + 1);
+        {dnyMesice.map((d, i) => {
           const iso = denIso(d);
           const seznam = poDni[iso] || [];
           return (
-            <div key={iso} className="work-calendar-cell" role="button" tabIndex={0}
+            <div key={iso} className="work-calendar-cell" role="button"
+              tabIndex={i === fokusIndex ? 0 : -1}
+              ref={(el) => { bunkyRef.current[i] = el; }}
               aria-label={`${denLabel(d)}: ${seznam.length ? seznam.map((u) => DRUH[u.druh] || "deadline").join(", ") : "no events"}`}
               data-today={iso === dnes} data-selected={iso === vybranyDen} data-den={iso}
+              onFocus={() => setAktivniDen(i)}
               onClick={() => vyberDen(iso)}
               onKeyDown={(e) => {
-                // role=button musí reagovat i na mezerník (audit 195 G5, 31 dní v mřížce).
-                if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); vyberDen(iso); }
+                // Enter a mezerník otevírají den (audit 195 G5). Šipky a Home/End
+                // posouvají roving fokus, místo 31 samostatných Tab zastávek.
+                if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); vyberDen(iso); return; }
+                const krok = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+                if (krok !== undefined) { e.preventDefault(); presunFokus(Math.min(dnuVMesici - 1, Math.max(0, i + krok))); return; }
+                if (e.key === "Home" || e.key === "End") { e.preventDefault(); presunFokus(e.key === "Home" ? 0 : dnuVMesici - 1); }
               }}>
               <span className="work-calendar-num">{d.getDate()}</span>
-              {seznam.slice(0, 3).map((u, index) => <span key={u.id || `${iso}-${index}`} className="work-calendar-dot" title={`${u.nadpis} · ${DRUH[u.druh] || "deadline"}`} />)}
+              {/* Audit 187 G8: tečky nesou jen barvu a title, proto jsou pro čtečku dekorativní. */}
+              {seznam.slice(0, 3).map((u, index) => <span key={u.id || `${iso}-${index}`} className="work-calendar-dot" aria-hidden="true" title={`${u.nadpis} · ${DRUH[u.druh] || "deadline"}`} />)}
               {seznam.length > 3 && <span className="work-row-sub">+{seznam.length - 3}</span>}
             </div>
           );
@@ -148,8 +183,9 @@ export default function CalendarWorkspace() {
       </div>
 
       <div className="work-actions">
-        <Button variant="outlined" onClick={() => { setZobrano(new Date()); setVybranyDen(dnesIso()); }} sx={{ minHeight: 44 }}>Today</Button>
-        <span className="work-grow work-row-sub">{seznamUdalosti.length ? `${seznamUdalosti.length} marked days this year.` : "No days ahead yet."}</span>
+        <Button variant="outlined" onClick={skokNaDnes} sx={{ minHeight: "var(--apa-touch)" }}>Today</Button>
+        {/* useObnoveni překresluje počítadlo po změně dat, aria-live to oznámí. */}
+        <span className="work-grow work-row-sub" aria-live="polite">{seznamUdalosti.length ? `${seznamUdalosti.length} marked days this year.` : "No days ahead yet."}</span>
       </div>
 
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} fullWidth maxWidth="sm" data-p="kalendar-den">
@@ -157,19 +193,31 @@ export default function CalendarWorkspace() {
         <DialogContent>
           {denni.length ? (
             <ul className="work-list" data-p="denSeznam">
-              {denni.map((u, index) => (
-                <li className="work-row" key={u.id || `${vybranyDen}-${index}`}>
-                  <span className="work-row-main"><strong className="nazev">{u.nadpis}<span style={{ fontSize: 12, fontWeight: 400, color: "var(--neu-ink-2)", marginLeft: 6 }}> Mark done</span></strong><span className="work-row-sub">{DRUH[u.druh] || "deadline"}{u.pod ? ` · ${u.pod}` : ""}</span></span>
-                  {/* Audit 195 G2: název checkboxu nese i viditelné sloveso akce.
-                      projdi.js:2566 porovnává jméno přesně s .nazev, proto sloveso přidáváme do obou. */}
-                  <button type="button" role="checkbox" aria-checked={false} aria-label={`${u.nadpis} Mark done`}
-                    data-akce="splnUkol" style={{ minHeight: 44, minWidth: 44, flexShrink: 0 }} />
-                </li>
-              ))}
+              {denni.map((u, index) => {
+                const klic = u.id || `${vybranyDen}-${index}`;
+                const jeSplneno = Boolean(splnene[klic]);
+                return (
+                  <li className="work-row" key={klic}>
+                    <span className="work-row-main"><strong className="nazev">{u.nadpis}<span style={{ fontSize: 12, fontWeight: 400, color: "var(--apa-text-tertiary)", marginLeft: 6 }}> Mark done</span></strong><span className="work-row-sub">{DRUH[u.druh] || "deadline"}{u.pod ? ` · ${u.pod}` : ""}</span></span>
+                    {/* Audit 195 G2: název checkboxu nese i viditelné sloveso akce.
+                        projdi.js:2566 porovnává jméno přesně s .nazev, proto sloveso přidáváme do obou. */}
+                    <button type="button" role="checkbox" aria-checked={jeSplneno} aria-label={`${u.nadpis} Mark done`}
+                      data-akce="splnUkol" data-id={u.id}
+                      onClick={() => setSplnene((s) => ({ ...s, [klic]: !s[klic] }))}
+                      style={{ minHeight: "var(--apa-touch)", minWidth: "var(--apa-touch)", flexShrink: 0, boxSizing: "border-box", border: "1px solid var(--apa-separator)", borderRadius: "var(--apa-radius-control)", background: "transparent", color: "var(--apa-text)", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+                      {jeSplneno && <AppIcon name="check" size="sm" />}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
-          ) : <p className="work-empty-copy">Nothing on this day.</p>}
+          ) : (
+            <EmptyState compact icon="calendar" title="Nothing on this day." />
+          )}
         </DialogContent>
-        <DialogActions><Button onClick={() => setDialogOpen(false)}>Close</Button></DialogActions>
+        {/* MUI vrací fokus na den, odkud se dialog otevřel. autoFocus dává
+            bezpečný výchozí cíl na Zavřít, ne na první checkbox. */}
+        <DialogActions><Button autoFocus onClick={() => setDialogOpen(false)} sx={{ minHeight: "var(--apa-touch)" }}>Close</Button></DialogActions>
       </Dialog>
     </Box>
   );
