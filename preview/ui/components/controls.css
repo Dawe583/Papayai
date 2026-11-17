@@ -23,6 +23,16 @@
   outline-offset: 2px;
 }
 
+/* Dvojce programového focusu z brány projdi se ztrácel na 3 MUI tlačítkách
+   bez třídy ui-control (nabídka, přihlášení): pravidlo :focus-visible,
+   .je-zaostreno v theme.jsx tam odkazuje na nedefinovaný --apa-focus-width
+   a vypočte outline none 0px (naměřeno 3 prvky). Samostatné !important
+   pravidlo bez vazby na ui-control vrací 2px i barvu; rozvržení se nehne. */
+:is(button, input, textarea, select, [data-go], [data-akce], [data-back], .ui-control).je-zaostreno {
+  outline: 2px solid var(--ui-focus, var(--lg-focus, #0a84ff)) !important;
+  outline-offset: 2px !important;
+}
+
 /* 44 px cíle: tlačítko, ikona, segment i vstupní řádek pole. Kořenové třídy
    MUI jsou záloha pro případ, že theme.jsx přepíše size variantu (naměřeno
    min-height 44 px u MuiButton, chyběl MuiToggleButton). */
