@@ -19,6 +19,7 @@ import {
   ToggleButtonGroup,
 } from "@mui/material";
 import AppIcon from "../AppIcon.jsx";
+import { EmptyState } from "../components/Data.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./work.css";
 
@@ -50,16 +51,9 @@ function money(value) {
   return `${count(value)} Kc`;
 }
 
-function EmptyState({ title, copy, children }) {
-  return (
-    <div className="work-empty" data-p="prazdno">
-      <AppIcon name="briefcase" size={40} barva="var(--neu-ink-2)" aria-hidden="true" />
-      <p className="work-empty-title">{title}</p>
-      <p className="work-empty-copy">{copy}</p>
-      {children}
-    </div>
-  );
-}
+/* Lokalni EmptyState duplicita odstranena (audit 196 G1, uzel W15): ikonu,
+   title, detail i akci drzi jedina sdilena komponenta z components/Data.jsx.
+   data-p="prazdno" zustava na koreni, texty se nemeni (brana shoda). */
 
 function PhaseOverview({ model }) {
   const max = model.phases.reduce((value, phase) => Math.max(value, phase.count), 0);
@@ -211,17 +205,20 @@ function JobsTable({ model, onRefresh }) {
 
       <div className="work-table-wrap">
         <Table size="small" aria-label="Jobs on the bench" data-jobs-table>
+          {/* Semanticke rozsahy bunek (audit 184 bod 4): scope="col" na
+              hlavickach, scope="row" na prvni bunce radku. Strojovy
+              toUpperCase zmizel (audit 196 G4, zakaz D61/HIG), slova zustavaji. */}
           <TableHead>
             <TableRow>
               {["Job", "Client", "Value", "Phase", "Owner", "Deadline", "Priority", ""].map((label, index) => (
-                <TableCell key={label || "actions"} align={index === 7 ? "right" : "left"}>{label.toUpperCase()}</TableCell>
+                <TableCell component="th" scope="col" key={label || "actions"} align={index === 7 ? "right" : "left"}>{label}</TableCell>
               ))}
             </TableRow>
           </TableHead>
           <TableBody>
             {model.jobs.map((job) => (
               <TableRow key={job.id} data-job-row={job.id} data-job-phase={job.phaseIndex}>
-                <TableCell>
+                <TableCell component="th" scope="row">
                   <a href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id} style={{ color: "inherit", textDecoration: "none" }}>
                     <AppIcon name="file-text" size={18} aria-hidden="true" /> {job.code} {job.name}
                   </a>
@@ -256,19 +253,21 @@ function JobsTable({ model, onRefresh }) {
             {!model.jobs.length && (
               <TableRow>
                 <TableCell colSpan={8}>
-                  <EmptyState title={title} copy={copy}>
-                    <Button data-clear-phase-filters={model.availableCount > 0 ? true : undefined}
-                      data-owner-filter={model.ownerFilter === "ja" && model.showOwnerFilter ? "everyone" : undefined}
-                      data-go={!model.availableCount && !(model.ownerFilter === "ja" && model.showOwnerFilter) ? "nova" : undefined}
-                      href={!model.availableCount && !(model.ownerFilter === "ja" && model.showOwnerFilter) ? "#nova" : undefined}
-                      onClick={() => {
-                        if (model.availableCount) api().vymazatFaze();
-                        else if (model.ownerFilter === "ja" && model.showOwnerFilter) api().nastavVlastnika("vsichni");
-                        onRefresh();
-                      }}>
-                      {model.availableCount ? "Clear all" : model.ownerFilter === "ja" && model.showOwnerFilter ? "Show everyone" : "New job"}
-                    </Button>
-                  </EmptyState>
+                  <EmptyState icon="briefcase" title={title} detail={copy} data-p="prazdno"
+                    action={
+                      <Button data-clear-phase-filters={model.availableCount > 0 ? true : undefined}
+                        data-owner-filter={model.ownerFilter === "ja" && model.showOwnerFilter ? "everyone" : undefined}
+                        data-go={!model.availableCount && !(model.ownerFilter === "ja" && model.showOwnerFilter) ? "nova" : undefined}
+                        href={!model.availableCount && !(model.ownerFilter === "ja" && model.showOwnerFilter) ? "#nova" : undefined}
+                        onClick={() => {
+                          if (model.availableCount) api().vymazatFaze();
+                          else if (model.ownerFilter === "ja" && model.showOwnerFilter) api().nastavVlastnika("vsichni");
+                          onRefresh();
+                        }}>
+                        {model.availableCount ? "Clear all" : model.ownerFilter === "ja" && model.showOwnerFilter ? "Show everyone" : "New job"}
+                      </Button>
+                    }
+                  />
                 </TableCell>
               </TableRow>
             )}
@@ -296,12 +295,16 @@ function ArchivePanel({ model }) {
       <div className="work-table-wrap">
         <Table size="small" aria-label="Paid jobs">
           <TableHead>
-            <TableRow><TableCell>Job</TableCell><TableCell>Client</TableCell><TableCell align="right">Value</TableCell></TableRow>
+            <TableRow>
+              <TableCell component="th" scope="col">Job</TableCell>
+              <TableCell component="th" scope="col">Client</TableCell>
+              <TableCell component="th" scope="col" align="right">Value</TableCell>
+            </TableRow>
           </TableHead>
           <TableBody>
             {model.archive.map((job) => (
               <TableRow key={job.id} data-job-archive-row={job.id}>
-                <TableCell>
+                <TableCell component="th" scope="row">
                   <a href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id} style={{ color: "inherit", textDecoration: "none" }}>
                     {job.code} {job.name}
                   </a>
@@ -379,6 +382,9 @@ function readModel() {
 /* Novy zaznam: stejna modelova vrstva jako klasicky modul. Vsechna pole
    a identifikatory zustavaji, meni se jen prezentace pres MUI. */
 
+/* Chyba se vaze k inputu, ne ke koreni TextFieldu (audit 196 G3): MUI
+   forwarduje ostatni props na FormControl, takze aria-describedby i
+   aria-invalid patri do inputProps. Bez toho byly oba atributy na divu. */
 function NewField({ id, legacyId, field, label, value, error, helper, onChange, inputProps, children, ...rest }) {
   const errorId = error ? `${id}-error` : undefined;
   const helperId = helper ? `${id}-hint` : undefined;
@@ -394,9 +400,10 @@ function NewField({ id, legacyId, field, label, value, error, helper, onChange, 
           "data-new-job-field": field,
           "data-pole": legacyId,
           "aria-label": label,
+          "aria-invalid": error ? true : undefined,
+          "aria-describedby": error ? errorId : helperId,
           ...inputProps,
         }}
-        aria-describedby={error ? errorId : helperId}
         onChange={(event) => onChange(field, event.target.value)}
         {...rest}
       >
