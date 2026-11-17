@@ -167,18 +167,20 @@ export function RunwayWorkspace() {
     },
   ];
 
-  // shoda 402 proti 1440: Table v Data.jsx drzi v DOM tabulku i kompaktni
-  // seznam; stejne CSS display uz drzi tentazy DOM a viditelnost na obou
-  // sirinkach. Zbytek rozdilu delal orez: .pap-data-table ma overflow:hidden
-  // a .pap-data-table__scroll max-height:420px, takze se na 402 veslo jen 8
-  // radku tabulky proti 11 na 1440 (zmereno 17. 11. 2026). overflow:visible
-  // a max-height:none drzi vsech 12 radku videtelnych na obou sirinkach;
-  // data, popisky, castky a zarovnani cisel zustavaji netknute.
+  // shoda 402 proti 1440: Table v Data.jsx drží v DOM tabulku i kompaktní
+  // seznam; stejné CSS display už drží tentýž DOM a viditelnost na obou
+  // šířkách. Ořez max-height:420px ponechával vidět jen 8 řádků tabulky
+  // proti 11 na 1440 (změřeno 17. 11. 2026), proto max-height:none.
+  // Šest sloupců však měří 652 px a původní overflow:visible z kontejneru
+  // odstranil i vodorovné ohraničení: při 390 bodech tabulka přetékala
+  // pracovní prostor o 311 px (scratchpad 171). overflow-x:auto vrací
+  // vodorovný posun, max-height:none nadále drží všech 12 řádků viditelných
+  // (změřeno 311 na 0 px, 13 řádků v rámečku); data a částky zůstávají.
   return (
     <Box component="main" className="money-workspace money-runway"
       sx={{
         '& .pap-data-table': { overflow: 'visible' },
-        '& .pap-data-table__scroll': { display: 'block', maxHeight: 'none', overflow: 'visible' },
+        '& .pap-data-table__scroll': { display: 'block', maxHeight: 'none', overflowX: 'auto', overflowY: 'visible' },
         '& .pap-data-table__list': { display: 'none' },
       }}
       data-view="vyhled" data-p="vyhled" data-ui="runway-workspace"

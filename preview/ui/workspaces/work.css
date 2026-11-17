@@ -494,9 +494,12 @@
 }
 
 /* MUI vkládá své styly za tento soubor, proto je nutná trojtřídní
-   specificita. minHeight 44 zůstává na tlačítkách v JSX nedotčen. */
+   specificita. minHeight 44 zůstává na tlačítkách v JSX nedotčen.
+   min-width 44 drží i krátké číselné filtry nad 44 body: před opravou
+   měřil "All" 35 px a "call 2" 40 px při 390 bodech (scratchpad 171),
+   po opravě měří nejmenší z ovladačů 44 x 44 px. */
 .pipeline-workspace .work-controls .MuiButton-root {
-  min-width: 0;
+  min-width: 44px;
   padding: 4px 10px;
   font-size: 12px;
 }
