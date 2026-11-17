@@ -1,16 +1,21 @@
 /* S3: rozvrzeni pro pet money workspaces. Prebiram mricku MUI Dashboard
    (docs/32-react-mui-rebuild.md:88-92, docs/31-template-adoption.md):
    dvanact sloupcu, 16 bodu medera, plne vysky karet v rade a tri body
-   collapse 600/900/1200. Vsechny rozestupy jdou z zebriku --s1 az --s6,
-   zadna nova hodnota se do buildu nedostava (D20). Barvy a stiny resi
-   MUI tema pres tokeny, takze tady zadne raw hodnoty nejsou. Cisla jsou
-   tabularni, aby se sloupce v tabulce a v grafu nemazaly pri zmenach. */
+   collapse 600/900/1200. D79 N01-N10: vsechny rozestupy a barvy ctou
+   jediny slovnik --apa-* z preview/ui/tokens.css. Puvodni --s1 az --s6
+   jsou nahrazeny --apa-s1 az --apa-s6 se stejnymi hodnotami, takze se
+   zadna geometrie zmenit nesmi. Oddelovac uz drive bere --apa-separator,
+   popisek dostava --apa-text-secondary a tlumeny grafovy rad dostava
+   --apa-text-tertiary misto opacity 0,45 (2,6:1 v Dni, pod 3:1 pro
+   netextovou grafiku). Sazba popisku a sirky radku zustavaji, protoze
+   je D78 zmeril a zmrazil; jejich pripadna zmena je ZNOVU, ne lokalni
+   edit. Cisla jsou tabularni, aby se sloupce v tabulce a v grafu nemazaly. */
 
 .money-workspace {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: var(--s3);
+  padding: var(--apa-s3);
 }
 
 .money-workspace *,
@@ -24,8 +29,8 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--s2);
-  margin-bottom: var(--s3);
+  gap: var(--apa-s2);
+  margin-bottom: var(--apa-s3);
 }
 
 .money-header-copy {
@@ -34,7 +39,7 @@
 }
 
 .money-eyebrow {
-  margin: 0 0 var(--s1);
+  margin: 0 0 var(--apa-s1);
   /* apple-liquid-glass.md:162 zakazuje strojová velká písmena, ale zdrojový
      text je sentence case („Money, actual records“ v Cash.jsx:285). Odebrání
      text-transform by změnilo šířku nápisu na pěti money obrazovkách; čtyři
@@ -51,22 +56,22 @@
 }
 
 .money-intro {
-  margin: var(--s1) 0 0;
+  margin: var(--apa-s1) 0 0;
 }
 
 .money-header-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s2);
+  gap: var(--apa-s2);
 }
 
 /* KPI rada. 4 karty na stole, 2 na tabletu, 1 na telefonu. */
 .money-metrics {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--s2);
-  margin-bottom: var(--s3);
+  gap: var(--apa-s2);
+  margin-bottom: var(--apa-s3);
 }
 
 .money-metric {
@@ -93,9 +98,9 @@
 .money-charts {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--s2);
+  gap: var(--apa-s2);
   align-items: start;
-  margin-bottom: var(--s3);
+  margin-bottom: var(--apa-s3);
 }
 
 .money-chart {
@@ -110,7 +115,7 @@
 .money-plot-body {
   display: flex;
   flex-direction: column;
-  gap: var(--s1);
+  gap: var(--apa-s1);
   min-width: 0;
 }
 
@@ -141,7 +146,7 @@
 .money-labels {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s1);
+  gap: var(--apa-s1);
   margin: 0;
 }
 
@@ -153,13 +158,13 @@
 /* Tabulka a seznam: cisla vpravo, popisky vlevo, zadne zalamovani. */
 .money-section {
   min-width: 0;
-  margin-bottom: var(--s3);
+  margin-bottom: var(--apa-s3);
 }
 
 .money-columns {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--s2);
+  gap: var(--apa-s2);
   align-items: start;
 }
 
@@ -173,26 +178,26 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--s2);
-  margin-bottom: var(--s2);
+  gap: var(--apa-s2);
+  margin-bottom: var(--apa-s2);
 }
 
 .money-note {
-  margin: var(--s1) 0 0;
+  margin: var(--apa-s1) 0 0;
   max-width: 72ch;
 }
 
 .money-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2);
-  margin: 0 0 var(--s2);
+  gap: var(--apa-s2);
+  margin: 0 0 var(--apa-s2);
 }
 
 .money-legend span {
   display: inline-flex;
   align-items: center;
-  gap: var(--s1);
+  gap: var(--apa-s1);
 }
 
 .money-legend i {
@@ -217,8 +222,8 @@
   flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s2);
-  padding: var(--s2) 0;
+  gap: var(--apa-s2);
+  padding: var(--apa-s2) 0;
   /* D67: dekorativní oddělovač řádků bere token --apa-separator (1,51:1 ve
      dni, 1,79:1 v noci; tokens.css:60 a :91), ne barvu textu. kompozice.js:812
      kontroluje jen šířku a styl rámečku, ne jeho barvu, takže se žádný pin
@@ -242,23 +247,23 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s2);
+  gap: var(--apa-s2);
   font-variant-numeric: tabular-nums;
 }
 
 .money-empty {
-  padding: var(--s3) 0;
+  padding: var(--apa-s3) 0;
 }
 
 .money-form {
   display: grid;
-  gap: var(--s2);
+  gap: var(--apa-s2);
 }
 
 .money-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s2);
+  gap: var(--apa-s2);
 }
 
 /* shoda 402 proti 1440: v Reportu jsou tři Period tlačítka s dlouhými
@@ -290,7 +295,7 @@
 
 @media (max-width: 600px) {
   .money-workspace {
-    padding: var(--s2);
+    padding: var(--apa-s2);
   }
 
   .money-metric {
