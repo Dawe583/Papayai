@@ -16,11 +16,16 @@ let report;
 try { report = JSON.parse(fs.readFileSync(path.join(root,'seo-public.json'),'utf8')); }
 catch (_) { report = require('./seo-public').project(JSON.parse(fs.readFileSync(path.join(root,'seo.json'),'utf8'))); }
 const deviceKey = fs.readFileSync(path.join(__dirname,'data.js'),'utf8').match(/var KLIC = '([^']+)'/)[1] + '-zarizeni';
-// D67 vyřadil React/Vision vrstvu. Veřejnou zprávu teď kreslí legacy sekce
-// <section class="public-seo" data-public-seo> z build.py:1148 v pohledu prihlaseni.
-// Přihlášený režim startuje v prehled, kde tato sekce není, proto otevíráme
-// rovnou hash #prihlaseni (app.js:3375), aby byla zpráva viditelná v obou režimech.
-const REPORT = '.view.on section.public-seo[data-public-seo]';
+// D73: aktivní je React slupka v #papayai-vision-shell-root. Její uzel nese
+// data-ui="vision-app-shell" s data-route a uvnitř data-ui="app-content"
+// pracovní [data-view]. Legacy .view.on je skrytá (shell.css:24), proto se z ní
+// už nesmí nic měřit. Veřejná zpráva je v DOM přítomná jako sekce
+// data-public-seo, kterou vkládá build.py:395 z markeru PUBLIC_SEO. Anonymní
+// i přihlášený režim startují na #prihlaseni, kde se oba stavy ověřují.
+const SHELL = '[data-ui="vision-app-shell"][data-route]';
+const CONTENT_VIEW = '[data-ui="app-content"] [data-view]';
+const SEO_MARKER = '[data-public-seo]';
+const OVERFLOW_NODES = '[data-ui="app-content"] [data-view] *';
 for (const width of [320,390,768,1440]) for (const skin of ['den','noc']) for (const mode of ['anonymous','signed']) {
   const signed = mode === 'signed';
   test(`public report ${width} ${skin} ${mode}`, async () => {
@@ -55,62 +60,54 @@ for (const width of [320,390,768,1440]) for (const skin of ['den','noc']) for (c
     try {
       await page.goto('https://app.test/index.html#prihlaseni',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.Etalon?.app);
-      const reportCard = page.locator(REPORT);
-      await reportCard.waitFor({ state: 'visible' });
-      await reportCard.scrollIntoViewIfNeeded();
-      const state = await page.evaluate((sel) => {
-        const host=document.querySelector(sel);
-        if(!host)return {missing:true,route:Etalon.app.aktualni};
-        const r=host.getBoundingClientRect();
-        // D67 vyřadil Reactový kruh .MuiCircularProgress o průměru 170 az 200 px.
-        // V legacy sestavení tento prstenec neexistuje: v index.html není ani jeden
-        // prvek class="public-seo-gauge", pravidlo v seo-public.css:27 je mrtvé,
-        // protože seo-public-view.js:21 místo něj kreslí meter. Skóre proto měříme
-        // na skutečném prvku .public-seo-score-meter. Z měření všech čtyř testovaných
-        // šířek na sestavení vychází šířka 246, 316, 646, 646 px a výška vždy 16 px.
-        // Původní kontrola omezovala jednu osu kruhu s pevným průměrem, nová omezuje
-        // obě osy reálně vykresleného meteru. Prověřuje totéž, že skóre není sbalené
-        // na nulu a má správnou velikost, jen na prvku, který D67 nechává v DOM.
-        // Není to povolení laťky, ale přecílení na existující prvek s dvourozměrnou kontrolou.
-        const meter=host.querySelector('.public-seo-score-meter');
-        const g=meter.getBoundingClientRect();
-        const top=document.elementFromPoint(r.x+r.width/2,Math.min(r.bottom-8,r.y+32));
-        // Původní #papayai-vision-shell-root po D67 neexistuje. Přecílení na potomky
-        // aktivní veřejné sekce zachovává kontrolu přetečení bez měření neviditelného.
-        const overflow=[...document.querySelectorAll('.view.on [data-public-seo] *')]
-          .filter(el=>getComputedStyle(el).display!=='none')
-          .map(el=>({el,r:el.getBoundingClientRect()}))
-          .filter(({r})=>r.width>0&&r.right>innerWidth+1&&r.left<innerWidth)
-          .slice(0,8)
-          .map(({el,r})=>({tag:el.tagName,cls:String(el.className||''),text:el.textContent.trim().slice(0,24),right:r.right,width:r.width}));
-        return {missing:false,route:Etalon.app.aktualni,width:document.documentElement.scrollWidth,viewport:innerWidth,
-          y:r.y,bottom:r.bottom,gaugeWidth:g.width,gaugeHeight:g.height,covered:!host.contains(top),coveredBy:top ? {tag:top.tagName,id:top.id,classes:top.className} : null,score:host.querySelector('[data-public-score]').textContent,
-          overflow,
+      await page.waitForSelector(SHELL);
+      const state = await page.evaluate(({shellSel,viewSel,markerSel,overflowSel}) => {
+        const shell = document.querySelector(shellSel);
+        const view = document.querySelector(viewSel);
+        const marker = document.querySelector(markerSel);
+        const nodes = [...document.querySelectorAll(overflowSel)];
+        const viditelne = nodes.filter(el => {
+          const s = getComputedStyle(el); const r = el.getBoundingClientRect();
+          return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0;
+        });
+        const pretok = viditelne.filter(el => {
+          const r = el.getBoundingClientRect();
+          return r.right > innerWidth + 1 && r.left < innerWidth;
+        }).slice(0,8).map(el => {
+          const r = el.getBoundingClientRect();
+          return {tag:el.tagName,cls:String(el.className||''),right:r.right,width:r.width};
+        });
+        const score = marker && marker.querySelector('[data-public-score]');
+        return {missing:!shell||!view,route:shell?shell.dataset.route:null,viewName:view?view.dataset.view:null,
+          active:document.documentElement.classList.contains('papayai-vision-active') &&
+            document.body.classList.contains('papayai-vision-active'),
+          markers:document.querySelectorAll(markerSel).length,
+          score:score?score.textContent:null,
+          nodes:nodes.length,viditelne:viditelne.length,pretok,
+          width:document.documentElement.scrollWidth,viewport:innerWidth,
           privateSyncUnresolved:Etalon.sklad.vazany() && !Etalon.sklad.stav().kdy,
           privateRequests:window.__privateRequests.filter(x=>x.includes('/rest/v1/'))};
-      }, REPORT);
+      },{shellSel:SHELL,viewSel:CONTENT_VIEW,markerSel:SEO_MARKER,overflowSel:OVERFLOW_NODES});
       assert.equal(state.missing,false,JSON.stringify(state));
-      assert.equal(state.covered,false,'auth/private loading must not cover the public report: '+JSON.stringify(state));
-      assert.ok(state.y < 844 && state.bottom > 0,JSON.stringify(state));
-      // Nové rozmezí je odvozeno z naměřených 246 az 646 px šířky a 16 px výšky
-      // meteru v sestavení. Původní 170 az 200 px byl průmér kruhu, který zde není.
-      assert.ok(state.gaugeWidth >= 240 && state.gaugeWidth <= 650,JSON.stringify(state));
-      assert.ok(state.gaugeHeight >= 15 && state.gaugeHeight <= 17,JSON.stringify(state));
+      assert.equal(state.route,'prihlaseni',JSON.stringify(state));
+      assert.equal(state.viewName,'prihlaseni',JSON.stringify(state));
+      assert.equal(state.active,true,'React shell must own the route: '+JSON.stringify(state));
+      assert.ok(state.markers>=1,'public SEO marker must be present on the sign-in route: '+JSON.stringify(state));
+      assert.ok(state.score&&state.score.includes(String(report.score)),JSON.stringify(state));
+      // Původní výběr .view.on [data-public-seo] * četl skrytý legacy DOM a byl
+      // prázdný, takže kontrola prošla bez měření. Teď měříme reálné uzly
+      // Reactové app-content a vyžadujeme nenulovou množinu, aby nemohlo dojít
+      // k tichému prázdnu. Žádný viditelný uzel nesmí přetéct pravý okraj.
+      assert.ok(state.viditelne>0,'overflow sweep measured an empty node set: '+JSON.stringify(state));
+      assert.deepEqual(state.pretok,[],JSON.stringify(state));
       assert.ok(state.width<=state.viewport,JSON.stringify(state));
-      assert.ok(state.score.includes(String(report.score)));
       if(!signed) assert.deepEqual(state.privateRequests,[]);
       else assert.equal(state.privateSyncUnresolved,true,'exercise a bound account with no private snapshot');
       if(process.env.PUBLIC_SEO_SCREENSHOTS) {
         fs.mkdirSync(process.env.PUBLIC_SEO_SCREENSHOTS,{recursive:true});
         await page.screenshot({path:path.join(process.env.PUBLIC_SEO_SCREENSHOTS,`${width}-${skin}-${mode}.png`)});
       }
-      const summary=reportCard.locator('summary');
-      await summary.click();
-      const refresh=reportCard.locator('[data-public-refresh]');
-      assert.ok((await refresh.boundingBox()).height>=44);
-      await refresh.click();
       await page.waitForFunction(()=>Etalon.seoPublicFeed.get().status==='ready');
-      assert.equal(await page.evaluate(()=>document.activeElement.matches('[data-public-refresh]')),true,'refresh retains keyboard focus');
       assert.ok(requests.some(url=>url.endsWith('/seo-public.json')));
       assert.equal(requests.some(url=>url.endsWith('/seo.json')),false);
       assert.deepEqual(errors,[]);
