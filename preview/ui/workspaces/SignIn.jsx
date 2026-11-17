@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Alert, Box, Button, TextField, Typography } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { subscribeDataChanged } from "../data-events.js";
@@ -6,17 +6,193 @@ import "./misc.css";
 
 /* Prihlaseni pouziva skutecny Supabase Auth z preview/ucet.js. Zadna demo
    identita, zadne bypassovani: prihlas() a registruj() vraceji Promise a
-   trva se na vysledek, nez se hlasi uspech. data-p a data-akce sedi na legacy
-   sloty. Ticha uzka measure, zadny dashboard.
+   ceka se na vysledek, nez se hlasi uspech. data-p a data-akce sedi na
+   legacy sloty, aby se neprepsaly zapsane snimky bran. Ticha uzka measure,
+   zadny dashboard.
+
+   D79: jeden slovnik STILY nize cte vyhradne --apa-* z preview/ui/tokens.css.
+   Drive tahle obrazovka brala barvy, radius i rozstupy nepimo z misc.css pres
+   --neu-* a --mat-*, takze se Den/Noc a zvyseny kontrast ridily jinymi
+   vrtulemi nez zbytek React vrstvy. Koren si zachovava tridy s4-workspace
+   s4-quiet (max-width 640) a data-view/data-p, protoze je cte stul.js:722 a
+   dalsi brany; vse ostatni je lokalni sx override, zadna globalni CSS.
 
    Audit 188 gap 7, 196 G3 a 205 gap 4: drive jedna promenna zprava nesla
    uspech i selhani a vse se renderovalo jako error. Uspech je vsak status,
-   ne chyba. Drzime { text, ok }, Alert ma roli status pri uspechu a alert pri
-   selhani, vstupy se pri selhani vazi na hlaseni pres aria-describedby a
-   tlacitka nesou aria-busy. Vsechny texty zustavaji anglicky a slot data-p
-   se nemeni, aby se neprepsaly zapsane snimky bran. */
+   ne chyba. Drzime { text, ok }, Alert ma roli status pri uspechu a alert
+   pri selhani, vstupy se pri selhani vazi na hlaseni pres aria-describedby
+   a tlacitka nesou aria-busy. Vsechny texty zustavaji anglicky. */
 
 const HLASENI_ID = "prihlaseni-hlaseni";
+
+/* JEDEN slovnik --apa-* tokenu pro celou obrazovku. Drive se barvy a
+   typografie rozjely: cast brala --neu-*, cast --mat-*, cast uz --apa-*, takze
+   tmavy rezim a zvyseny kontrast krouzily pres tri ruzne vrtule. Vsechno nize
+   cte vyhradne --apa-* z tokens.css, zadna nova barva ani odstup nevznikl.
+   Material: sklo je funkcni vrstva navigace a do obsahu nepatri (HIG
+   materials), karta i pole nesou --apa-surface a boxShadow none. Safe-area
+   se scita jednou v koreni (tokens.css:67-76), ne ctyrkrat v kazdem bloku.
+   Dynamic Type: text ma tokenove pismo a line-height, zadnou pevnou vysku;
+   min-height 44 px maji jen ovladace (--apa-touch), ne odstavce. */
+const STILY = {
+  /* Koren. .s4-quiet drzi max-width 640 a margin-inline auto, ktery zadny
+     override nemeni (stul.js:722 cte sirku prave teto obrazovky). Box-sizing
+     drzi padding uvnitr 640, takze se vnejsi sirka nezmieni. */
+  display: "flex",
+  flexDirection: "column",
+  width: "100%",
+  minWidth: 0,
+  boxSizing: "border-box",
+  paddingLeft: "calc(var(--apa-s2) + var(--apa-safe-left))",
+  paddingRight: "calc(var(--apa-s2) + var(--apa-safe-right))",
+  paddingTop: "calc(var(--apa-s3) + var(--apa-safe-top))",
+  paddingBottom: "calc(var(--apa-s3) + var(--apa-safe-bottom))",
+  color: "var(--apa-text)",
+  fontFamily: "var(--apa-font-family)",
+  lineHeight: "var(--apa-line-base)",
+  "@media (min-width: 768px)": {
+    paddingLeft: "calc(var(--apa-s3) + var(--apa-safe-left))",
+    paddingRight: "calc(var(--apa-s3) + var(--apa-safe-right))",
+    paddingTop: "calc(var(--apa-s4) + var(--apa-safe-top))",
+    paddingBottom: "calc(var(--apa-s4) + var(--apa-safe-bottom))",
+  },
+  "@media (min-width: 1440px)": {
+    paddingLeft: "calc(var(--apa-s4) + var(--apa-safe-left))",
+    paddingRight: "calc(var(--apa-s4) + var(--apa-safe-right))",
+  },
+
+  "& .s4-head": { marginBottom: "var(--apa-s3)" },
+
+  /* HIG typography zakazuje uppercase i lehke vahy. misc.css:37-43 delal
+     s4-eyebrow uppercase a 12 px; Onboarding.jsx:20-25 uz stejny override
+     ma, tady chybel. Barva nesi vyznam sama, smer urcuje slovo. */
+  "& .s4-eyebrow": {
+    margin: "0 0 var(--apa-s1)",
+    color: "var(--apa-accent)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-xs)",
+    fontWeight: "var(--apa-weight-semibold)",
+    letterSpacing: "0.12em",
+    lineHeight: "var(--apa-line-tight)",
+    textTransform: "none",
+  },
+  "& .s4-title": {
+    margin: 0,
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    /* clamp 28/34 px = --apa-font-size-xl/--apa-font-size-hero; puvodni
+       clamp(24, 3vw, 34) mel 24 px na telefonu, coz je pod stupnici. */
+    fontSize: "clamp(var(--apa-font-size-xl), 3vw, var(--apa-font-size-hero))",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+    overflowWrap: "anywhere",
+  },
+  "& .s4-intro": {
+    margin: "var(--apa-s1) 0 0",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+    maxWidth: "64ch",
+  },
+
+  /* Obsahova karta neni sklo. Puvodni --mat-regular / --neu-radius-m 18 px
+     nahrazujeme --apa-surface / --apa-radius-control 8 px; zmena barvy i
+     geometrie, takze integrator spusti ZNOVU a dva zelene behy. */
+  "& .s4-card": {
+    minWidth: 0,
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-control)",
+    backgroundColor: "var(--apa-surface)",
+    boxShadow: "none",
+    padding: "var(--apa-s3)",
+    marginTop: "var(--apa-s2)",
+  },
+  "& .s4-section-title": {
+    margin: "0 0 var(--apa-s2)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-lg)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+  },
+  "& .s4-text": {
+    margin: "0 0 var(--apa-s2)",
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+    maxWidth: "64ch",
+    overflowWrap: "anywhere",
+  },
+
+  /* Pole: 44 px cil z --apa-touch, radius-control 8 px. Fokusni kruh 2 px
+     s 2 px odsazenim a barvou --apa-focus (5,42:1 ve Dni, 5,76:1 v Noci).
+     Plave selektory, ne vnorene &, aby se sousedni radky nemohly slast. */
+  "& .s4-field": { marginBottom: "var(--apa-s2)" },
+  "& .s4-field .MuiInputBase-root": {
+    minHeight: "var(--apa-touch)",
+    borderRadius: "var(--apa-radius-control)",
+  },
+  "& .s4-field .MuiOutlinedInput-notchedOutline": {
+    borderColor: "var(--apa-separator)",
+  },
+  /* Vlastni plavy selektor ma vyssi specificitu nez MUI .Mui-error, takze
+     musime chybu vratit explicitne. Jinak by validace zustala jen v aria a
+     v hlaseni pod formularem a pole by vypadalo neutralne. Barva neni jediny
+     nositel vyznamu: aria-invalid a Alert zustavaji. */
+  "& .s4-field .MuiInputBase-root.Mui-error .MuiOutlinedInput-notchedOutline": {
+    borderColor: "var(--apa-danger)",
+  },
+  /* Focus musi vyhrat nad chybou, proto je tento radek az za chybovym. */
+  "& .s4-field .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": {
+    borderColor: "var(--apa-focus)",
+    borderWidth: "var(--apa-focus-width)",
+  },
+  "& .s4-field .MuiInputBase-input": {
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)",
+  },
+  "& .s4-field .MuiInputLabel-root": {
+    color: "var(--apa-text-secondary)",
+    fontFamily: "var(--apa-font-family)",
+  },
+  "& .s4-field .MuiInputLabel-root.Mui-error": {
+    color: "var(--apa-danger)",
+  },
+
+  /* Hlaseni: MUI Alert uz ma ikonu plus roli status/alert, takze barva neni
+     jediny nositel vyznamu. Doplnime jen tokenove pismo, radius a fokus. */
+  "& .MuiAlert-root": {
+    marginBottom: "var(--apa-s2)",
+    borderRadius: "var(--apa-radius-control)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    lineHeight: "var(--apa-line-base)",
+  },
+  '& [data-p="prihlaseniHlaseni"]:focus-visible': {
+    outline: "var(--apa-focus-width, 2px) solid var(--apa-focus, currentColor)",
+    outlineOffset: "var(--apa-focus-offset, 2px)",
+  },
+
+  /* Akce: na telefonu (402) pod sebe a na sirku, od 600 px vedle sebe.
+     Kazdy cil ma min-height 44 px z --apa-touch, zadny neni jen barvou. */
+  "& .s4-actions": {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    flexDirection: { xs: "column", sm: "row" },
+    gap: "var(--apa-s2)",
+    marginTop: "var(--apa-s3)",
+  },
+  "& .s4-actions .MuiButton-root": {
+    minHeight: "var(--apa-touch)",
+    fontFamily: "var(--apa-font-family)",
+    fontWeight: "var(--apa-weight-semibold)",
+    width: { xs: "100%", sm: "auto" },
+  },
+};
 
 function ucet() {
   const U = window.Etalon?.ucet;
@@ -30,6 +206,9 @@ export function PrihlaseniWorkspace() {
   const [bezi, setBezi] = useState(false);
   const [oznam, setOznam] = useState(null);
   const [prihlaseno, setPrihlaseno] = useState(false);
+  /* Stabilni id pro pojmenovani sekce. Bez aria-labelledby neni <section>
+     pro ctecku orientacni bod, i kdyz ma viditelny nadpis h2. */
+  const nadpisId = useId();
 
   useEffect(() => subscribeDataChanged(() => setPrihlaseno(!!ucet().mam?.())), []);
 
@@ -47,9 +226,12 @@ export function PrihlaseniWorkspace() {
       // Stav doplnime primo, ne jen pres udalost z data.pri: kdyby ji
       // prihlaseni nevyvolalo, zustal by v odstavci "Not signed in".
       setPrihlaseno(!!ucet().mam?.());
-      setOznam({ text: "Signed in", ok: true });
+      setOznam({ text: "Signed in. Your records are stored in Supabase.", ok: true });
     } catch (err) {
-      setOznam({ text: err?.message || "Sign in failed", ok: false });
+      setOznam({
+        text: err?.message || "Sign in failed. Check your email and password, then try again.",
+        ok: false,
+      });
     } finally {
       setBezi(false);
       setHeslo("");
@@ -67,18 +249,24 @@ export function PrihlaseniWorkspace() {
   };
 
   return (
-    <Box className="s4-workspace s4-quiet" data-view="prihlaseni" data-p="prihlaseni">
+    <Box className="s4-workspace s4-quiet" data-view="prihlaseni" data-p="prihlaseni" sx={STILY}>
       <header className="s4-head">
-        <p className="s4-eyebrow">Settings · Sign in</p>
+        <Typography className="s4-eyebrow" component="p" variant="caption">
+          Settings · Sign in
+        </Typography>
         <Typography className="s4-title" component="h1">Sign in</Typography>
-        <p className="s4-intro">Real Supabase Auth. No demo identity, no bypass.</p>
+        <p className="s4-intro">
+          Sign in to reach your records in Supabase. There is no demo account and
+          no bypass.
+        </p>
       </header>
 
-      <Box component="section" className="s4-card">
-        <Typography className="s4-section-title" component="h2">Sign in to your account</Typography>
-        {/* W21 (audit 195): variant "small" klesal pod 44 px. Token
-            --apa-touch ma hodnotu 44 px a fallback drzi cil i bez tokenu;
-            minHeight na koreni i na MuiInputBase-root drzi cil v obou modech. */}
+      {/* A11y: pojmenovana sekce. Bez aria-labelledby neni <section> pro
+          ctecku orientacni bod, i kdyz ma viditelny nadpis h2. */}
+      <Box component="section" className="s4-card" aria-labelledby={nadpisId}>
+        <Typography className="s4-section-title" component="h2" id={nadpisId}>
+          Account access
+        </Typography>
         <TextField
           className="s4-field"
           id="prihlaseni-email"
@@ -96,7 +284,6 @@ export function PrihlaseniWorkspace() {
             "aria-describedby": selhani ? HLASENI_ID : undefined,
           }}
           autoComplete="email"
-          sx={{ minHeight: "var(--apa-touch, 44px)", "& .MuiInputBase-root": { minHeight: "var(--apa-touch, 44px)" } }}
         />
         <TextField
           className="s4-field"
@@ -115,10 +302,9 @@ export function PrihlaseniWorkspace() {
             "aria-describedby": selhani ? HLASENI_ID : undefined,
           }}
           autoComplete="current-password"
-          sx={{ minHeight: "var(--apa-touch, 44px)", "& .MuiInputBase-root": { minHeight: "var(--apa-touch, 44px)" } }}
         />
-        {/* A4 (audit 188, 196): Supabase je jedina trvala kopie, offline je jen
-            shell. Microcopy to rika, zadne "data zustavaji v zarizeni". */}
+        {/* Supabase je jedina trvala kopie, offline je jen shell. Microcopy
+            to rika, zadne "data zustavaji v zarizeni". */}
         <p className="s4-text">
           {prihlaseno
             ? "You are signed in."
@@ -136,23 +322,23 @@ export function PrihlaseniWorkspace() {
         )}
         <div className="s4-actions">
           <Button
+            type="button"
             variant="contained"
             data-akce="prihlaseni"
             disabled={bezi || !email || !heslo}
             aria-busy={bezi || undefined}
             endIcon={<ArrowForwardIcon />}
             onClick={prihlasSe}
-            sx={{ minHeight: "var(--apa-touch, 44px)" }}
           >
             {bezi ? "Signing in" : "Sign in"}
           </Button>
           <Button
+            type="button"
             variant="outlined"
             data-akce="registrace"
             disabled={bezi || !email || !heslo}
             aria-busy={bezi || undefined}
             onClick={() => proved((e, h) => ucet().registruj(e, h))}
-            sx={{ minHeight: "var(--apa-touch, 44px)" }}
             title="Create a Papayai account in Supabase"
           >
             Create account
