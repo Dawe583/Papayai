@@ -24,6 +24,7 @@ import {
   TableSortLabel,
   Typography,
 } from "@mui/material";
+import AppIcon from "../AppIcon.jsx";
 import "./data.css";
 
 /* ------------------------------------------------------------------
@@ -369,10 +370,15 @@ export function MetricRow({ children, ...rest }) {
    PRAZDNY STAV: ticho, bez vystraznych barev, duvod a pripadna akce.
    ------------------------------------------------------------------ */
 
+/* Volitelny icon je jmeno z ikony.js. Kresli tlumeny symbol nad textem jako
+   v lokalnich empty statech; bez nej zustava vystup ciste textovy a existujici
+   volajici se nemeni. Audit 196 / W13: cca 25 lokalnich variant duplikuje
+   tento symbol, sdilenou EmptyState pouziva 10 souboru bez ikony. */
 export function EmptyState({
   title = "Nothing here yet",
   detail,
   action,
+  icon = null,
   live = false,
   role,
   compact = false,
@@ -386,6 +392,11 @@ export function EmptyState({
       role={role || (live ? "status" : undefined)}
       {...rest}
     >
+      {icon && (
+        <div className="pap-data-empty__icon" data-ui="empty-state-icon">
+          <AppIcon name={icon} size={32} barva="var(--apa-text-tertiary)" />
+        </div>
+      )}
       <Typography component="p" className="pap-data-empty__title" data-ui="empty-state-title" color="inherit">
         {title}
       </Typography>
