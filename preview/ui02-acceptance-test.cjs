@@ -12,7 +12,12 @@
    `id=gt.<cursor>`; a double that ignores the cursor makes the store
    believe the second page is full and it starts over forever, and no
    write is ever sent. Measured: with the cursor ignored the store asked
-   for firma six times in a row and never once for a job. */
+   for firma six times in a row and never once for a job.
+
+   D73: aplikaci uz kresli jediny React renderer. Selektorove cili na
+   [data-ui="vision-app-shell"][data-route] a [data-ui="app-content"]
+   [data-view]; pole jsou rizena Reactem, takze zapis pouziva nativni
+   setter a udalost input. Co se meri a prahy zustavaji totozne. */
 'use strict';
 const fs = require('node:fs');
 const http = require('node:http');
@@ -149,6 +154,17 @@ async function seed(page) {
     localStorage.setItem('etalon-ucet', JSON.stringify({ verze: 1, relace: {
       token: 'test-token', obnova: 'test-refresh', platnost: Date.now() + 3600000,
       mail: 'ucin@dsak.tech', uid, kdy: '2026-09-25' } }));
+    // D73: jdi() pise hash, shell i App se diky hashchange prekresli.
+    // Ceka se na oba priznaky, ne na skryty legacy .view.on.
+    window.__ui02Cekej = async function (route) {
+      for (let i = 0; i < 80; i++) {
+        const shell = document.querySelector('[data-ui="vision-app-shell"][data-route="' + route + '"]');
+        const view = document.querySelector('[data-ui="app-content"] [data-view="' + route + '"]');
+        if (shell && view) return true;
+        await new Promise(r => setTimeout(r, 50));
+      }
+      return false;
+    };
   }, UID);
 }
 
@@ -186,20 +202,26 @@ async function seed(page) {
       const D = window.Etalon.data;
       window.Etalon.app.jdi('nova');
       await new Promise(r => setTimeout(r, 600));
-      // D67 odstranil React plášť. Nová zakázka je znovu klasický
-      // .view[data-view="nova"] (preview/screens/06-nova-zakazka.html).
-      // Pole jsou NEŘÍZENÁ: O.nova.novaHodnoty() čte přímo .value z DOM
-      // (preview/moduly/10-cas.js:2087), takže nativní setter z doby
-      // Reactu tu není potřeba. Stačí obyčejný zápis do pole.
-      const shell = document.querySelector('.view.on[data-view="nova"]');
-      if (!shell) throw new Error('Legacy pohled Nové zakázky se nevykreslil');
+      await window.__ui02Cekej('nova');
+      // D73: Nová zakázka je React workspace [data-view="nova"] uvnitř
+      // [data-ui="app-content"]. Pole id #nz-klient, #nz-nazev, #nz-cena
+      // nesou zároveň data-pole (Jobs.jsx:478,486,490). Jsou to ŘÍZENÁ
+      // pole MUI TextField, takže zápis .value nestačí: nativní setter
+      // a událost input aktualizují draft, odkud Create čte data.
+      const shell = document.querySelector('[data-ui="app-content"] [data-view="nova"]');
+      if (!shell) throw new Error('React pohled Nové zakázky se nevykreslil');
       const client = shell.querySelector('#nz-klient, [data-pole="klient"]');
       const name = shell.querySelector('#nz-nazev, [data-pole="nazev"]');
       const price = shell.querySelector('#nz-cena, [data-pole="cena"]');
       if (!client || !name || !price) throw new Error('Pole Nové zakázky chybí');
-      client.value = 'Klient';
-      name.value = 'Zakázka pro akceptaci';
-      price.value = '1000';
+      const nastav = (el, hodnota) => {
+        const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set;
+        setter.call(el, hodnota);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      nastav(client, 'Klient');
+      nastav(name, 'Zakázka pro akceptaci');
+      nastav(price, '1000');
       await new Promise(r => setTimeout(r, 300));
       const pred = D.zive().length;
       shell.querySelector('[data-akce="zaloz"]').click();
@@ -219,16 +241,20 @@ async function seed(page) {
       const z = D.zive()[0];
       window.Etalon.app.jdi('zakazka', z.id);
       await new Promise(r => setTimeout(r, 600));
-      const shell = document.querySelector('.view.on[data-view="zakazka"]');
-      if (!shell) throw new Error('Legacy pohled detailu zakázky se nevykreslil');
+      await window.__ui02Cekej('zakazka');
+      const shell = document.querySelector('[data-ui="app-content"] [data-view="zakazka"]');
+      if (!shell) throw new Error('React pohled detailu zakázky se nevykreslil');
       const pole = shell.querySelector('[data-pole="nazev"]');
       if (!pole) throw new Error('Pole názvu v detailu chybí');
-      // D67: obyčejné DOM pole. O.zakazka poslouchá 'change' na [data-pole]
-      // a hodnotu bere z .value (preview/moduly/10-cas.js:1853), odkud ji
-      // ulozPole() pošle přes D.zmen(). Nativní setter ani falešné blur
-      // gesto (to byl React onBlur) tu nemají co dělat.
-      pole.value = 'Přejmenovaná zakázka';
-      pole.dispatchEvent(new Event('change', { bubbles: true }));
+      // D73: EditField v JobDetail.jsx:229 drží draft v React stavu a
+      // ukládá na onBlur (saveField -> api().ulozPole -> D.zmen). Zápis
+      // proto jde přes nativní setter, input a focusout, ne přes 'change'.
+      const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(pole), 'value').set;
+      pole.focus();
+      setter.call(pole, 'Přejmenovaná zakázka');
+      pole.dispatchEvent(new Event('input', { bubbles: true }));
+      pole.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      pole.blur();
       await new Promise(r => setTimeout(r, 400));
       await window.Etalon.sklad.odesliVse();
       return { nazev: D.zakazka(z.id).nazev };
@@ -258,7 +284,8 @@ async function seed(page) {
       const z = D.zive()[0];
       window.Etalon.app.jdi('zakazka', z.id);
       await new Promise(r => setTimeout(r, 600));
-      document.querySelector('.view.on[data-view="zakazka"] [data-akce="smaz"]').click();
+      await window.__ui02Cekej('zakazka');
+      document.querySelector('[data-ui="app-content"] [data-view="zakazka"] [data-akce="smaz"]').click();
       await new Promise(r => setTimeout(r, 200));
       return z.id;
     });
@@ -270,15 +297,15 @@ async function seed(page) {
        without deleting anything. Escape is the way; a button is not
        enough, because the confirmation asks for a two second hold.
 
-       Dialog drží legacy závěs [data-p="potvrzeni"] v detailu zakázky
-       (preview/screens/05-zakazka.html:498); role a aria-modal nese
-       vnitřní .q-dialog (:499). Past na zaostření drží kontejner závěsu
-       (preview/soucastky.js:297). */
+       Dialog drží React portál [data-job-delete-dialog] (JobDetail.jsx:341),
+       jeho vnitřní MUI Paper nese role="dialog" a obě tlačítka včetně
+       Cancel (:347). Skrytý legacy [data-p="potvrzeni"] s .q-dialog se
+       měřit nesmí, je to mrtvý strom pod papayai-vision-active. */
     const modal = await page.evaluate(() => {
-      const zaves = document.querySelector('.view.on[data-view="zakazka"] [data-p="potvrzeni"]');
-      if (!zaves) throw new Error('Legacy dialog smazání se neotevřel');
-      const okno = zaves.querySelector('.q-dialog');
-      if (!okno) throw new Error('Legacy dialog nemá .q-dialog');
+      const zaves = document.querySelector('[data-job-delete-dialog]');
+      if (!zaves) throw new Error('React dialog smazání se neotevřel');
+      const okno = zaves.querySelector('[role="dialog"]');
+      if (!okno) throw new Error('React dialog nemá [role="dialog"]');
       const videt = el => el.getClientRects().length > 0;
       return {
         hidden: zaves.hidden === true || !videt(zaves),
@@ -297,10 +324,10 @@ async function seed(page) {
     if (!modal.fokusVDialogu) chyby.push('dialog: fokus po otevreni nezustal v dialogu');
     await page.keyboard.press('Tab');
     const poTabu = await page.evaluate(() => {
-      // Ohnisko se ptá kontejneru, který dialog doopravdy drží: legacy
-      // [data-p="potvrzeni"] v detailu zakázky. Past v preview/soucastky.js
-      // drží právě tenhle prvek, ne vnitřní .q-dialog.
-      const okno = document.querySelector('.view.on[data-view="zakazka"] [data-p="potvrzeni"]');
+      // Ohnisko se ptá kontejneru, který dialog doopravdy drží: React
+      // portál [data-job-delete-dialog]. MUI TrapFocus drží fokus uvnitř
+      // něj, ne v skrytém legacy .q-dialog.
+      const okno = document.querySelector('[data-job-delete-dialog]');
       const aktiv = document.activeElement;
       return {
         vDialogu: !!(okno && aktiv && okno.contains(aktiv)),
@@ -314,12 +341,12 @@ async function seed(page) {
     // zavira plachtu, jinak zpet(), takze stisk v polovine toku by zmenil
     // obrazovku, na kterou zbyvajici mereni civaji. Neni to vyjimka pro
     // tuto branu, je to popis toho, co Escape v appce dela.
-    // Legacy držení: P.drzeni() poslouchá pointerdown a po prahu 420 ms z
+    // Držení: P.drzeni() poslouchá pointerdown a po prahu 420 ms z
     // data-drzeni zavolá hotovo() (preview/pohyb.js:1455). Prostý klik
     // tlačítko .drzeni ignoruje (preview/moduly/10-cas.js:1897), takže se
     // pořád musí poslat skutečné gesto, nejen klik.
     await page.evaluate(() => {
-      const t = document.querySelector('.view.on[data-view="zakazka"] [data-p="potvrzeni"] [data-akce="smazOpravdu"]');
+      const t = document.querySelector('[data-job-delete-dialog] [data-akce="smazOpravdu"]');
       if (!t) return 'neni';
       const r = t.getBoundingClientRect();
       t.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, isPrimary: true, pointerType: 'mouse', clientX: r.left + 2, clientY: r.top + 2 }));
@@ -328,13 +355,13 @@ async function seed(page) {
     await page.waitForTimeout(900);
     const smaz = await page.evaluate(async () => {
       const D = window.Etalon.data;
-      const t = document.querySelector('.view[data-view="zakazka"] [data-p="potvrzeni"] [data-akce="smazOpravdu"]');
+      const t = document.querySelector('[data-job-delete-dialog] [data-akce="smazOpravdu"]');
       if (t) t.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }));
       await new Promise(r => setTimeout(r, 300));
       await window.Etalon.sklad.odesliVse();
-      // Po smazání už appka stojí na seznamu (A().zpet(), 10-cas.js:1390),
-      // proto závěs hledáme ve view zakazky bez příznaku .on.
-      const dial = document.querySelector('.view[data-view="zakazka"] [data-p="potvrzeni"]');
+      // Po smazání portál zmizí; kontroluje se jeho nepřítomnost, ne skrytý
+      // legacy [data-p="potvrzeni"], který v DOM pořád leží.
+      const dial = document.querySelector('[data-job-delete-dialog]');
       return { vAppce: D.zive().length, dialog: dial ? (dial.hidden === true) : 'chybi',
         vsech: D.db.zakazky.map(z => (z.smazano ? 'smazano:' : 'ziva:') + z.nazev) };
     });
@@ -359,12 +386,11 @@ async function seed(page) {
     await page.waitForTimeout(900);
     const undo = await page.evaluate(() => {
       const videt = el => el.getClientRects().length > 0;
-      // D67: Undo žije na seznamu zakázek v klasickém toastu
+      // D73: Undo žije na React seznamu zakázek v toastu
       // [data-p="toastSmaz"] s tlačítkem [data-akce="smazVratit"]
-      // (preview/screens/04-zakazky.html:468-470). Původní React
-      // [data-job-undo] v sestavení neexistuje. Host musí být ve viditelné
-      // .view.on, přesně jak ho hledá O.zakazky (10-cas.js:118).
-      const t = [...document.querySelectorAll('.view.on[data-view="zakazky"] [data-p="toastSmaz"] [data-akce="smazVratit"]')]
+      // (Jobs.jsx:325-328). Host musí být ve viditelném workspace
+      // [data-ui="app-content"] [data-view="zakazky"], ne ve skrytém .view.on.
+      const t = [...document.querySelectorAll('[data-ui="app-content"] [data-view="zakazky"] [data-p="toastSmaz"] [data-akce="smazVratit"]')]
         .filter(b => videt(b) && !b.closest('[data-p="toastSmaz"]').hidden)[0];
       if (!t) return { chybi: true, zive: window.Etalon.data.zive().length };
       t.click();
@@ -390,16 +416,16 @@ async function seed(page) {
     await page.evaluate(async ([id]) => {
       window.Etalon.app.jdi('zakazka', id);
       await new Promise(r => setTimeout(r, 600));
-      document.querySelector('.view.on[data-view="zakazka"] [data-akce="smaz"]').click();
+      await window.__ui02Cekej('zakazka');
+      document.querySelector('[data-ui="app-content"] [data-view="zakazka"] [data-akce="smaz"]').click();
       await new Promise(r => setTimeout(r, 300));
     }, [idZakazky]);
     const predEscape = await page.evaluate(() => window.Etalon.data.zive().length);
     await page.keyboard.press('Escape');
-    // Legacy zavírá vrstvu s odchodem z CSS (dobaOdchodu v preview/soucastky.js:369),
-    // proto se čeká déle než v době Reactu, aby se stihl nastavit hidden.
+    // MUI Dialog zavírá portál přes onClose; čeká se, aby se stihl odpojit.
     await page.waitForTimeout(900);
     const poEscape = await page.evaluate(() => {
-      const okno = document.querySelector('.view[data-view="zakazka"] [data-p="potvrzeni"]');
+      const okno = document.querySelector('[data-job-delete-dialog]');
       const videt = okno && okno.getClientRects().length > 0 && !okno.hidden;
       return { hidden: !videt, zive: window.Etalon.data.zive().length,
         obrazovka: window.Etalon.app.aktualni };
