@@ -171,8 +171,8 @@ the gate then measures somebody else's run (`tasks/todo.md:4915-4923`).
 | `manifest.webmanifest` | hand-written, committed, not generated; five icons |
 | `prime/brany.js` (423 lines) | the gate manifest, `BRANY` at `prime/brany.js:67-215` |
 | `tasks/todo.md` | the ledger; 83 items with stable IDs (`tasks/todo.md:7`) |
-| `docs/rebuild/decisions.md` | current design decisions D60 and D61 |
-| `docs/16-backlog.md`, `tasks/cil-apple.md` | work order and the current finish line |
+| `docs/rebuild/decisions.md` | newest decision is D67; D65 was retired as the visual source |
+| `docs/16-backlog.md`, `docs/23-apple-hig-production-plan.md` | work order and the current finish line |
 
 **Precedence, weakest to strongest**: dated historical section < dated historical document < top section of
 `docs/16-backlog.md` (`docs/16-backlog.md:5`) < `README.md` < newest decision in `docs/rebuild/decisions.md` < measured
