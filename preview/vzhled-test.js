@@ -602,9 +602,8 @@ function jePolopruhledne(c, klic) {
           const accessibleGlass = await page.evaluate(() => {
             const surface = document.querySelector('[data-ui="app-topbar"]');
             const style = getComputedStyle(surface);
-            /* D71 pin zůstává na čtyřech kartách nastavení a na žádný jiný
-               prvek se nepřenáší. V React shellu jsou to karty workspace
-               nastavení; pořadí je Account, Money and burn, Language. */
+            /* D71 pin meri tri karty nastaveni v React shellu; poradi je
+               Account, Money and burn, Language. Ctvrty prvek neexistuje. */
             const karty = document.querySelectorAll('[data-view="nastaveni"][data-p="nastaveni"] .s4-card');
             const settings = getComputedStyle(karty[0]);
             const backup = getComputedStyle(karty[1]);
@@ -628,20 +627,15 @@ function jePolopruhledne(c, klic) {
           assert.match(accessibleGlass.background, /^(?:rgb|color)\(/);
           assert.equal(accessibleGlass.image, 'none');
           assert.equal(accessibleGlass.filter, 'none');
-          /* Puvodni 'none' byl pinem Reactoveho Vision skla, ktere v
-             dostupnem rezimu dekorativni gradient smazalo. D67 sestaveni
-             zmenil a legacy karta gradient nad nepruhlednym podkladem
-             drzi. Hodnota nize je namerena na tychz prvcich a v obou
-             preferencich; latky 4,5:1, 11 bodu a nepruhledny podklad
-             zustavaji vyse nedotcene. */
-          const legarniKarta = 'linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%)';
-          /* D71: vypln karet presunuta na var(--ui-page), namerene
-             rgb(21, 21, 22) v obou tmavych vzhledech; puvodni
-             rgb(3, 12, 29) nebylo v materialovem slovniku brany material. */
-          assert.equal(accessibleGlass.settingsBackground, 'rgb(21, 21, 22)');
-          assert.equal(accessibleGlass.settingsImage, legarniKarta);
-          assert.equal(accessibleGlass.backupBackground, 'rgb(21, 21, 22)');
-          assert.equal(accessibleGlass.backupImage, legarniKarta);
+          /* D74: karty v dostupnem rezimu ztraceji pruhlednost a v obou
+             preferencich maji namereno rgb(23, 23, 19) a obraz 'none'.
+             Legacy gradient a rgb(21, 21, 22) patri starem rendereru.
+             Latky 4,5:1, 11 bodu a nepruhledny podklad zustavaji vyse
+             nedotcene. */
+          assert.equal(accessibleGlass.settingsBackground, 'rgb(23, 23, 19)');
+          assert.equal(accessibleGlass.settingsImage, 'none');
+          assert.equal(accessibleGlass.backupBackground, 'rgb(23, 23, 19)');
+          assert.equal(accessibleGlass.backupImage, 'none');
           if (preference.name === 'prefers-contrast') {
             assert.equal(new Set(accessibleGlass.settingsBorder).size, 1);
             assert.equal(new Set(accessibleGlass.backupBorder).size, 1);
@@ -665,17 +659,25 @@ function jePolopruhledne(c, klic) {
       await page.waitForFunction(() => document.querySelector('[data-ui="vision-app-shell"]')
         ?.getAttribute('data-route') === 'nastaveni' &&
         document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
-      /* D71 pin zůstává na čtyřech kartách nastavení. React karty jsou
-         vždy viditelné, harmoniku už není třeba otevírat. */
-      /* D74: Pin vyplne karet nastaveni namereny na React buildu.
-         Legacy hodnota rgb(21, 21, 22) z D71 patri staremu rendereru.
-         V novem buildu ma karta v denni kuzi rgba(255, 255, 255, 0.7)
-         a v nocni kuzi rgba(28, 28, 30, 0.7). Zadna latka se nemeni,
-         pin se jen preciluje na novy renderer, zadny prag se nesnizuje. */
+      /* D71 pin meri tri karty nastaveni. React karty jsou vzdy viditelne,
+         harmoniku uz neni treba otevirat. */
+      /* D74: Vsechny piny karet namerene na React buildu. Legacy hodnoty
+         (rgb(21, 21, 22), bily text, gradient, 20px) patri staremu
+         rendereru. V denni kuzi ma karta rgba(255, 255, 255, 0.7) a text
+         rgb(34, 33, 26), v nocni kuzi rgba(28, 28, 30, 0.7) a text
+         rgb(245, 242, 232). Obraz je 'none' a polomer 18px v obou kuzich.
+         Zadna latka se nemeni, zadny prag se nesnizuje. */
       const kartaPozadiReact = colorScheme === 'dark'
         ? 'rgba(28, 28, 30, 0.7)'
         : 'rgba(255, 255, 255, 0.7)';
+      const kartaBarvaReact = colorScheme === 'dark'
+        ? 'rgb(245, 242, 232)'
+        : 'rgb(34, 33, 26)';
+      const kartaObrazReact = 'none';
+      const kartaPolomerReact = '18px';
       const kartyNastaveni = page.locator('[data-view="nastaveni"][data-p="nastaveni"] .s4-card');
+      assert.equal(await kartyNastaveni.count(), 3,
+        'React build ma tri karty nastaveni (Account, Money and burn, Language)');
       const appearanceCard = kartyNastaveni.nth(0);
       const appearanceSurface = await appearanceCard.evaluate(el => {
         const style = getComputedStyle(el);
@@ -687,10 +689,9 @@ function jePolopruhledne(c, klic) {
         };
       });
       assert.equal(appearanceSurface.background, kartaPozadiReact);
-      assert.match(appearanceSurface.image,
-        /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
-      assert.equal(appearanceSurface.color, 'rgb(255, 255, 255)');
-      assert.equal(appearanceSurface.radius, '20px');
+      assert.equal(appearanceSurface.image, kartaObrazReact);
+      assert.equal(appearanceSurface.color, kartaBarvaReact);
+      assert.equal(appearanceSurface.radius, kartaPolomerReact);
       const dataCard = kartyNastaveni.nth(1);
       const dataSurface = await dataCard.evaluate(el => {
         const style = getComputedStyle(el);
@@ -704,10 +705,9 @@ function jePolopruhledne(c, klic) {
         };
       });
       assert.equal(dataSurface.background, kartaPozadiReact);
-      assert.match(dataSurface.image,
-        /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
-      assert.equal(dataSurface.color, 'rgb(255, 255, 255)');
-      assert.equal(dataSurface.radius, '20px');
+      assert.equal(dataSurface.image, kartaObrazReact);
+      assert.equal(dataSurface.color, kartaBarvaReact);
+      assert.equal(dataSurface.radius, kartaPolomerReact);
       assert.match(dataSurface.empty, /Nothing to back up yet/);
       assert.match(dataSurface.backupStatus, /The database holds your work/);
       const deviceCard = kartyNastaveni.nth(2);
@@ -723,13 +723,18 @@ function jePolopruhledne(c, klic) {
         };
       });
       assert.equal(deviceSurface.background, kartaPozadiReact);
-      assert.match(deviceSurface.image,
-        /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
-      assert.equal(deviceSurface.color, 'rgb(255, 255, 255)');
-      assert.equal(deviceSurface.radius, '20px');
+      assert.equal(deviceSurface.image, kartaObrazReact);
+      assert.equal(deviceSurface.color, kartaBarvaReact);
+      assert.equal(deviceSurface.radius, kartaPolomerReact);
       assert.equal(deviceSurface.accountMenu, true);
       assert.match(deviceSurface.identity, /the account has no address|@/i);
-      const connectionCard = kartyNastaveni.nth(3);
+      /* Ctvrta karta z legacy buildu (pripojeni) v React buildu neexistuje;
+         pocet karet je nameren vyse (3). Uzel s ghPod a odkazem pripojeni
+         zije v unikatnim panelu .drawer.q-harmonika. Aserce se na nej
+         presouva, ne maze, a hodnoty jsou namerene na tomto prvku. */
+      const connectionCard = page.locator('[data-view="nastaveni"] .drawer.q-harmonika:has([data-p="ghPod"])');
+      assert.equal(await connectionCard.count(), 1,
+        'pripojovaci panel je unikatni');
       const connectionSurface = await connectionCard.evaluate(el => {
         const style = getComputedStyle(el);
         return {
@@ -741,7 +746,7 @@ function jePolopruhledne(c, klic) {
           route: el.querySelector('[data-go="pripojeni"]') !== null
         };
       });
-      assert.equal(connectionSurface.background, kartaPozadiReact);
+      assert.equal(connectionSurface.background, 'rgb(3, 12, 29)');
       assert.match(connectionSurface.image,
         /^linear-gradient\(127\.09deg, rgba\(6, 11, 40, 0\.94\) 19\.41%, rgba\(10, 14, 35, 0\.49\) 76\.65%\)$/);
       assert.equal(connectionSurface.color, 'rgb(255, 255, 255)');
