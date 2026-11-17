@@ -64,11 +64,23 @@
                           úkon přepínači měsíce
      data-kalendar-krok="-1|1"  tlačítko přepínače měsíce, kterému
                           PageUp/PageDown předává
+      data-inert-pozadi="ano"  u dialogu, plachty nebo zásuvky: dokud je
+                           plocha otevřená, dostanou cizí větve rodokmenu
+                           atribut inert a po zavření se vše vrátí; výchozí
+                           je vypnuto, aby se nezměnilo chování starých obrazovek
+      data-zaviradlo         u téže plochy: když už nemá viditelné zavírací
+                           tlačítko, vloží se .q-zavre se 44 body a
+                           aria-label="Close", aby gesto nebylo jediným
+                           východem; výchozí je vypnuto
 
-   POHYB SE NIKDY NEVYPÍNÁ. Systémové snížení pohybu appka vědomě
-   ignoruje, je to dvakrát zapsané rozhodnutí majitele appky
-   (docs/03-design.md, Přístupnost bod 4). Doby přechodů proto čte CSS,
-   ne skript: kdo chce jinou dobu, sáhne do knihovna.css, ne sem.
+   POHYB SE NIKDY NEVYPÍNÁ, od vlny 11 už jen s jedním zúžením. Majitel
+   appky zapsal dvakrát, že se systémové snížení pohybu ignoruje
+   (docs/03-design.md, Přístupnost bod 4), a vlna 11 to nechala platit
+   pro PŘECHODY: ty běží v plné době (etalon.css:1882 az 1906). Zúžila
+   to jen pro nekonečné smyčky, které nic neříkají (etalon.css:1647),
+   a pro průsvit skla (etalon.css:1428). Doby přechodů čte CSS, ne
+   skript: kdo chce jinou dobu, sáhne do knihovna.css, ne sem. Tady se
+   reduce dotýká jen načítacího točítka v knihovna.css, ne tohoto souboru.
 
    JEDNU VÝJIMKU má soubor od vlny 16 a je pojmenovaná: rolování mapy
    dlouhého textu v obsah(). Není to přechod ani příjezd obsahu, je to
@@ -382,6 +394,7 @@ window.Etalon = window.Etalon || {};
     if (!el) return null;
     var pustPast = null;
     var casovacOdchodu = null;
+    var inertNasazeno = false;
 
     var zaznam = {
       el: el,
@@ -404,6 +417,11 @@ window.Etalon = window.Etalon || {};
       // změny sloučil do jednoho výpočtu a plocha by naskočila.
       el.getBoundingClientRect();
       el.classList.add('je-otevreno');
+      // Kontrakt plochy: viditelný východ a inertní pozadí. Vložené
+      // zavírací tlačítko musí být hotovo dřív, než past sebere seznam
+      // zaostřitelných prvků, aby ho klávesnice našla.
+      if (volby.zaviradlo) zajistiZaviradlo(el);
+      if (volby.inert) { pozadiInert(el, true); inertNasazeno = true; }
       srovnejSkupiny(el);
       doStohu(zaznam);
       if (zaznam.spoust) zaznam.spoust.setAttribute('aria-expanded', 'true');
@@ -431,6 +449,7 @@ window.Etalon = window.Etalon || {};
     function zavri(duvod) {
       if (!el.classList.contains('je-otevreno')) return;
       el.classList.remove('je-otevreno');
+      if (inertNasazeno) { pozadiInert(el, false); inertNasazeno = false; }
       zeStohu(zaznam);
       if (zaznam.spoust) zaznam.spoust.setAttribute('aria-expanded', 'false');
       if (pustPast) { pustPast(); pustPast = null; }
@@ -1353,7 +1372,10 @@ window.Etalon = window.Etalon || {};
         mimo: el.getAttribute('data-mimo') !== 'ne',
         // Popover past nechce (lehká správa zaostření ze zadání D4),
         // ale při zavření se zaostření vrací na spoušť.
-        vratit: druh === 'popover'
+        vratit: druh === 'popover',
+        // Oba nové znaky jsou dobrovolné. Bez nich se nic nezmění.
+        inert: el.getAttribute('data-inert-pozadi') === 'ano',
+        zaviradlo: el.hasAttribute('data-zaviradlo')
       });
       vrstvy.set(el, v);
       if (!el.classList.contains('je-otevreno')) el.hidden = true;
@@ -2514,6 +2536,59 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  // ============================================================
+  // KONTRAKT MODÁLNÍ PLOCHY: INERTNÍ POZADÍ A VIDITELNÝ VÝCHOD
+  //
+  // Přepis chování z shadcn/ui Dialog a Sheet, ne opis kódu: obsah pod
+  // plochou je inertní (16-komponent-kits.md:99 az 101, kde se dialog
+  // popisuje jako okno, které dělá obsah pod ním inertním) a plocha má vždy
+  // viditelný východ, ne jen gesto (02-apple-hig-requirements.md:229
+  // az 234). Obě značky jsou dobrovolné a výchozí je vypnuto, aby se
+  // staré obrazovky chovaly pořád stejně.
+  // ============================================================
+
+  // Zásobník pro vnořené plochy. Každá otevřená plocha si odloží svůj
+  // seznam a zavření vrchní vrátí jen to, co samá vzala. Bez zásobníku
+  // by dialog nad plachtou odinertnil i pozadí, které má zůstat inertní.
+  var inertZasobnik = [];
+
+  function pozadiInert(el, zapnuto) {
+    if (zapnuto) {
+      var zmeneno = [];
+      var pred = el.parentElement;
+      while (pred && pred !== document.body) {
+        var deti = [].slice.call(pred.children);
+        for (var i = 0; i < deti.length; i++) {
+          var d = deti[i];
+          // Cesta k ploše zůstává živá, cizí větve rodokmenu dostanou
+          // inert. Už inertní prvek se nepřepisuje, aby se po zavření
+          // neodinertnil někdo, kdo inertní byl před otevřením.
+          if (d === el || d.contains(el) || d.hasAttribute('inert')) continue;
+          d.setAttribute('inert', '');
+          zmeneno.push(d);
+        }
+        pred = pred.parentElement;
+      }
+      inertZasobnik.push(zmeneno);
+    } else {
+      var vratit = inertZasobnik.pop() || [];
+      for (var j = 0; j < vratit.length; j++) vratit[j].removeAttribute('inert');
+    }
+  }
+
+  function zajistiZaviradlo(el) {
+    if (el.querySelector('[data-zavre], .q-zavre')) return;
+    var tlacitko = document.createElement('button');
+    tlacitko.type = 'button';
+    tlacitko.className = 'q-zavre';
+    tlacitko.setAttribute('data-zavre', '');
+    tlacitko.setAttribute('aria-label', 'Close');
+    tlacitko.textContent = '\u00d7';
+    var hlava = el.querySelector('.q-plachta-hlava, .q-zasuvka-hlava, .q-dialog-titulek');
+    if (hlava) hlava.appendChild(tlacitko);
+    else el.insertBefore(tlacitko, el.firstChild);
+  }
+
   window.Etalon.soucastky = {
     hlasStack: hlasStack,
     kolotoc: kolotoc,
@@ -2538,6 +2613,8 @@ window.Etalon = window.Etalon || {};
     tisice: tisice,
     past: past,
     vrstva: vrstva,
+    pozadiInert: pozadiInert,
+    zajistiZaviradlo: zajistiZaviradlo,
     putovni: putovni,
     psani: psani,
     napoveda: napoveda,
