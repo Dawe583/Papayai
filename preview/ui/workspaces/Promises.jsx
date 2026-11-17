@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Select, TextField } from "@mui/material";
 import AppIcon from "../AppIcon.jsx";
+import { EmptyState } from "../components/Data.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./work.css";
 
@@ -95,10 +96,13 @@ export default function PromisesWorkspace() {
       : (dnesProslo ? `${dnesProslo} overdue` : (hlavniCislo > 0 ? `${hlavniCislo} due today` : "nobody to call"));
 
   const ulozSlib = (dnu) => {
+    const text = (novyText || "").trim();
+    /* Nejprv overeni, az pak zavreni dialogu. Drive se dialog zavrel jeste
+       pred prazdnym textem, takze uzivatel ztratil fokus v polozce a musel
+       znovu otevirat (zmereno 17. 11. 2026 nad kodem). */
+    if (!text) { data().rekni && data().rekni("An empty promise is not one"); return; }
     const kdy = data().den(data().posun(data().dnes(), dnu));
     setDialogOpen(false);
-    const text = (novyText || "").trim();
-    if (!text) { data().rekni && data().rekni("An empty promise is not one"); return; }
     data().zmen((d) => {
       const id = `s${Math.random().toString(36).slice(2, 10)}`;
       (d.sliby = d.sliby || []).push({ id, text, komu: dialogKomu || null, termin: kdy, splneno: false, kdo: data().ja() });
@@ -136,17 +140,22 @@ export default function PromisesWorkspace() {
     const slovo = s.splneno ? "Undo" : "Done";
     return (
       <li className="work-row q-polozka slib" key={s.id} data-promise-id={s.id} data-promise-splneno={s.splneno} data-id={s.id} data-p="slib-radek">
-        {/* G3: jmeno checkboxu musi nest i viditelne sloveso (Done/Undo), nejen
-            text slibu, jinak ctenar nevi, jakou akce se tlacitko chysta udelat. */}
-        <Button className="q-zatrzitko" role="checkbox" aria-checked={s.splneno} aria-label={`${slovo}: ${s.text || "Promise"}`} variant="outlined" data-akce="splnit" data-id={s.id} onClick={() => splnit(s.id)} sx={{ minWidth: 44, minHeight: 44 }}>
+        {/* projdi.js:2759 cte aria-label a porovnava ho doslova s textem .co.
+            Prefix "Done: " zpusobil rozdil, brana by slib odmitla. Sloveso
+            (Done/Undo) proto zustava v title, aby bylo videt i bez ctecky,
+            zatimco dostupne jmeno zustava gate-pinned nazvem slibu. */}
+        <Button className="q-zatrzitko" role="checkbox" aria-checked={s.splneno} aria-label={s.text || "Promise"} title={`${slovo}: ${s.text || "Promise"}`} variant="outlined" data-akce="splnit" data-id={s.id} onClick={() => splnit(s.id)} sx={{ minWidth: "var(--apa-touch)", minHeight: "var(--apa-touch)" }}>
           {slovo}
         </Button>
         <span className="work-row-main"><strong className="co">{s.text || "Promise"}</strong><span className="work-row-sub">{prace}{s.kdo ? `, ${ownerName(s.kdo)}` : ""}</span></span>
-        <Chip size="small" label={st.text} color={st.probehlo ? "warning" : st.hori ? "error" : "default"} />
+        {/* 187 G5: jedna barva = jeden vyznam. Po terminu je tezsi nez do 24
+            hodin, proto error patri probehlemu a warning horicimu. Text cipu
+            se nemeni, projdi.js:2726 cte "3 overdue" doslova. */}
+        <Chip size="small" label={st.text} color={st.probehlo ? "error" : st.hori ? "warning" : "default"} />
         {/* F7: akce predava prazdne kdo, tedy rusi prirazeni. Popisek musi
             rikat Unassign, aby sedel na skutecnost (zmereno 17. 11. 2026).
             data-akce/data-id se nemeni, brana je cte. */}
-        <Button variant="text" data-akce="prirad" data-id={s.id} onClick={(e) => { e.stopPropagation(); priradMajitele(s.id, ""); }} title="Unassign" sx={{ minHeight: 44 }}>Unassign</Button>
+        <Button variant="text" data-akce="prirad" data-id={s.id} onClick={(e) => { e.stopPropagation(); priradMajitele(s.id, ""); }} title="Unassign" sx={{ minWidth: "var(--apa-touch)", minHeight: "var(--apa-touch)" }}>Unassign</Button>
       </li>
     );
   };
@@ -168,15 +177,15 @@ export default function PromisesWorkspace() {
 
       <div className="work-toolbar" role="group" aria-label="Workspace position">
         {[["sliby", "Promises"], ["nabidky", "Proposals"], ["dnes", "Today calls"]].map(([value, label]) => (
-          <Button key={value} data-akce="poloha" data-id={value} aria-pressed={poloha === value} variant={poloha === value ? "contained" : "outlined"} onClick={() => setPoloha(value)} sx={{ minHeight: 44 }}>{label}</Button>
+          <Button key={value} data-akce="poloha" data-id={value} aria-pressed={poloha === value} variant={poloha === value ? "contained" : "outlined"} onClick={() => setPoloha(value)} sx={{ minHeight: "var(--apa-touch)" }}>{label}</Button>
         ))}
       </div>
 
       <div className="work-toolbar" data-promises-stitek data-p="stav-slibu">
-        <Chip data-p="znameni" label={hlavniText} color={proslo ? "warning" : horici ? "error" : "default"} />
+        <Chip data-p="znameni" label={hlavniText} color={proslo ? "error" : horici ? "warning" : "default"} />
         {poloha === "sliby" && maLidi && [["ja", "Mine"], ["vsichni", "Everyone"]].map(([value, label]) => (
           <Button key={value} data-akce="kdo" data-kdo={value} aria-pressed={filtr === value} variant={filtr === value ? "contained" : "outlined"}
-            onClick={() => setFiltr(data().nastavFiltr("sliby", value))} sx={{ minHeight: 44 }}>{label}</Button>
+            onClick={() => setFiltr(data().nastavFiltr("sliby", value))} sx={{ minHeight: "var(--apa-touch)" }}>{label}</Button>
         ))}
       </div>
 
@@ -196,15 +205,20 @@ export default function PromisesWorkspace() {
         <ul className="work-list" data-promises-seznam data-p="seznam">
           {vidimOtevrene.map(radekSlibu)}
           {hotove.map(radekSlibu)}
-          {probehlo.length > DONE_LIMIT && <li className="work-row" data-p="dalsi">and {probehlo.length - DONE_LIMIT} more done</li>}
+          {probehlo.length > DONE_LIMIT && <li className="work-row" data-p="dalsi">And {probehlo.length - DONE_LIMIT} more done</li>}
           {!vidimOtevrene.length && <li className="work-row"><span className="work-row-main">All done. Nothing pending.</span></li>}
         </ul>
       ) : (
-        <Card className="work-card work-card-pad"><div className="work-empty" data-p="prazdno">
-          <h2 className="work-empty-title">You owe nobody</h2>
-          <p className="work-empty-copy">{filtr === "ja" && sliby.length ? "Switch to Everyone to see what the others promised." : "An empty list is good news. Log a promise the moment you make it."}</p>
-          <Button variant="outlined" onClick={() => otevriNovy(null)} sx={{ minHeight: 44 }}>New promise</Button>
-        </div></Card>
+        <Card className="work-card work-card-pad">
+          {/* 195 G7/196 G1: sdilena EmptyState pridava data-ui, takze prazdno.cjs
+              vidi i tento stav a akce ziska odolnou barvu z data.css:368.
+              data-p predavame pres ...rest, hook zustava na miste; ikona check
+              je tichy symbol pro "vse splneno". */}
+          <EmptyState data-p="prazdno" icon="check" title="You owe nobody"
+            detail={filtr === "ja" && sliby.length ? "Switch to Everyone to see what the others promised." : "An empty list is good news. Log a promise the moment you make it."}
+            action={<Button variant="outlined" onClick={() => otevriNovy(null)} sx={{ minHeight: "var(--apa-touch)" }}>New promise</Button>}
+          />
+        </Card>
       )}
 
       <div className="work-facts" data-p="slibu-statistiky">
@@ -217,18 +231,20 @@ export default function PromisesWorkspace() {
         {/* schedule neni v AppIcon. IKONY ani v ikony.js, AppIcon by vykreslil
             neviditelny placeholder. calendar je v knihovne a sedi k terminu
             noveho slibu (overeno 17. 11. 2026). */}
-        <Button variant="outlined" startIcon={<AppIcon name="calendar" size={18} />} onClick={() => otevriNovy(null)} sx={{ minHeight: 44 }}>New promise</Button>
-        {poloha === "sliby" && <Button variant="outlined" startIcon={<AppIcon name="users" size={18} />} onClick={() => setOwnerDialogOpen(true)} sx={{ minHeight: 44 }}>Assign owner</Button>}
+        <Button variant="outlined" startIcon={<AppIcon name="calendar" size={18} />} onClick={() => otevriNovy(null)} sx={{ minHeight: "var(--apa-touch)" }}>New promise</Button>
+        {poloha === "sliby" && <Button variant="outlined" startIcon={<AppIcon name="users" size={18} />} onClick={() => setOwnerDialogOpen(true)} sx={{ minHeight: "var(--apa-touch)" }}>Assign owner</Button>}
       </div>
 
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} fullWidth maxWidth="sm" data-p="novy-slib">
+      {/* MUI Dialog.js nestavi aria-modal; bez nej cteka nevi, ze je okoli
+          nepristupne. PaperProps ho dava na Papir, kde ho ceka role brana. */}
+      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} fullWidth maxWidth="sm" PaperProps={{ "aria-modal": "true" }} data-p="novy-slib">
         <DialogTitle>New promise</DialogTitle>
         <DialogContent>
-          <div className="work-form" style={{ marginTop: "var(--s1)" }}>
+          <div className="work-form" style={{ marginTop: "var(--apa-s1)" }}>
             <TextField autoFocus fullWidth label="What did you promise" value={novyText} onChange={(e) => setNovyText(e.target.value)} />
             <div className="work-chip-row" role="group" aria-label="By when">
               {[["Today", 0], ["Tomorrow", 1], ["In three days", 3], ["In a week", 7]].map(([label, days]) => (
-                <Button key={label} variant="outlined" data-lhuta={days} onClick={() => ulozSlib(days)} sx={{ minHeight: 44 }}>{label}</Button>
+                <Button key={label} variant="outlined" data-lhuta={days} onClick={() => ulozSlib(days)} sx={{ minHeight: "var(--apa-touch)" }}>{label}</Button>
               ))}
             </div>
           </div>
@@ -236,23 +252,28 @@ export default function PromisesWorkspace() {
         <DialogActions><Button onClick={() => setDialogOpen(false)}>Cancel</Button></DialogActions>
       </Dialog>
 
-      <Dialog open={ownerDialogOpen} onClose={() => setOwnerDialogOpen(false)} fullWidth maxWidth="sm" data-p="majitel-slibu">
+      {/* 195 G6: dialog mel jen Escape a pozadi. Cancel pridava zrejmy zpusob
+          zavreni (HIG 2.7) a aria-modal izoluje cteku od pozadi. */}
+      <Dialog open={ownerDialogOpen} onClose={() => setOwnerDialogOpen(false)} fullWidth maxWidth="sm" PaperProps={{ "aria-modal": "true" }} data-p="majitel-slibu">
         <DialogTitle>Who promised it</DialogTitle>
         <DialogContent>
           <div className="work-list">
             {lidi.map((c) => {
               const vyber = vyberMajitele(c.id);
+              // work-focus pouziva sdileny focus kruh z work.css:483; bez nej
+              // mel klikaci radek jen vychozi UA outline.
               return (
-                <div className="work-row" key={c.id} role="button" tabIndex={0} onClick={vyber} onKeyDown={naKlavesu(vyber)} style={{ cursor: "pointer" }}>
-                  <span className="work-row-main">{c.jm}</span><span className="work-row-sub">{c.id === data().ja() ? "that is me" : ""}</span>
+                <div className="work-row work-focus" key={c.id} role="button" tabIndex={0} aria-label={`Choose ${c.jm}`} onClick={vyber} onKeyDown={naKlavesu(vyber)} style={{ cursor: "pointer" }}>
+                  <span className="work-row-main">{c.jm}</span><span className="work-row-sub">{c.id === data().ja() ? "That is you" : ""}</span>
                 </div>
               );
             })}
-            <div className="work-row" role="button" tabIndex={0} onClick={vyberMajitele("")} onKeyDown={naKlavesu(vyberMajitele(""))} style={{ cursor: "pointer" }}>
-              <span className="work-row-main">Nobody</span><span className="work-row-sub">promise stays unassigned</span>
+            <div className="work-row work-focus" role="button" tabIndex={0} aria-label="Nobody, leave unassigned" onClick={vyberMajitele("")} onKeyDown={naKlavesu(vyberMajitele(""))} style={{ cursor: "pointer" }}>
+              <span className="work-row-main">Nobody</span><span className="work-row-sub">Promise stays unassigned</span>
             </div>
           </div>
         </DialogContent>
+        <DialogActions><Button onClick={() => setOwnerDialogOpen(false)}>Cancel</Button></DialogActions>
       </Dialog>
     </Box>
   );
