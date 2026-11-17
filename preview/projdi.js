@@ -1998,10 +1998,15 @@ async function prazdnaAppka(b, ukony) {
   await zkusPrazdno('prázdná appka: poloha Today na Pending nese Nothing to call today', async () => {
     await p.evaluate(() => window.Etalon.app.jdi('sliby'));
     await p.waitForTimeout(420);
-    await p.click('.view.on [data-akce="poloha"][data-id="dnes"]');
+    // D75: legacy .view.on je skrytý (appshell.css), hmatatelná je jen
+    // poloha Today v React pracovním prostoru Slibů.
+    await p.click('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+      '[data-ui="app-content"] [data-view="sliby"] ' +
+      '[data-akce="poloha"][data-id="dnes"]');
     await p.waitForTimeout(700);
     return p.evaluate(() => {
-      const el = document.querySelector('.view.on');
+      const el = document.querySelector('[data-ui="vision-app-shell"][data-route="sliby"] ' +
+        '[data-ui="app-content"] [data-view="sliby"]');
       const pr = el.querySelector('[data-p="seznam"] .prazdno');
       const radku = el.querySelectorAll('[data-p="seznam"] .q-polozka').length;
       if (!pr || !/Nothing to call today/.test(pr.textContent)) throw new Error('prázdno: ' + (pr ? pr.textContent : 'není'));
@@ -2546,8 +2551,10 @@ async function prazdnaAppka(b, ukony) {
       .getByRole('button', { name: /Task/ });
     if (!(await days.count())) throw new Error('Calendar Month nemá den, jehož přístupný název obsahuje Task');
     await days.first().click();
-    const checkboxes = p.locator('[data-ui="vision-app-shell"][data-route="kalendar"] ' +
-      '[data-ui="app-content"] [data-view="kalendar"] ' +
+    // MUI Dialog se vykresluje jako portal mimo React plášť, takže detail
+    // dne nelze hledat pod [data-ui="vision-app-shell"]. Změřeno 17. 11.
+    // 2026: 5 checkboxů pod [data-p="kalendar-den"], 0 pod kořenem pláště.
+    const checkboxes = p.locator('[data-p="kalendar-den"] ' +
       '[data-p="denSeznam"] button[role="checkbox"][data-akce="splnUkol"]');
     const pocet = await checkboxes.count();
     if (!pocet) throw new Error('detail dne nemá checkbox úkolu');
@@ -2761,9 +2768,11 @@ async function prazdnaAppka(b, ukony) {
     await p.locator('[data-ui="vision-app-shell"][data-route="terminy"] ' +
       '[data-ui="app-content"] [data-view="terminy"] .q-polozka').first().click();
     await p.waitForTimeout(320);
-    await p.locator('.plocha.on [data-slib]').click();
+    // Dialog slibu je MUI portal, sedí na [data-p="formular-slibu"] a
+    // výběr osob na [data-p="vyber-osoby"]; třída plocha on je na modalu.
+    await p.locator('[data-p="formular-slibu"] [data-slib]').click();
     await p.waitForTimeout(320);
-    await p.locator('.plocha.on .list .row').first().click();
+    await p.locator('[data-p="vyber-osoby"] .row').first().click();
     await p.waitForTimeout(420);
     const rows = p.locator('[data-ui="vision-app-shell"][data-route="terminy"] ' +
       '[data-ui="app-content"] [data-view="terminy"] .q-polozka');
@@ -3989,10 +3998,19 @@ async function prazdnaAppka(b, ukony) {
     if (!pole || !klic || !nativni) return false;
     if (pole.getAttribute('inputmode') !== 'decimal') return false;
 
+    // React drží kontrolovanou hodnotu ve value trackeru: přímé pole.value
+    // ho neprobudí, takže change nevyvolá onChange a D.nastav se nezmění.
+    // Změřeno 17. 11. 2026: nativní setter z prototypu dává 2026-11-16,
+    // přímé přiřazení ponechává zůstatek prázdný.
+    const napsat = (t) => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      setter.call(pole, t);
+      pole.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
     const zapis = (t) => {
       D.nastav('zustatekKdy', '');
-      pole.value = t;
-      pole.dispatchEvent(new Event('change', { bubbles: true }));
+      napsat(t);
       return D.db.nastaveni.zustatekKdy;
     };
 
@@ -4033,8 +4051,7 @@ async function prazdnaAppka(b, ukony) {
       (zitra.getMonth() + 1) + '. ' + zitra.getDate() + '. ' + zitra.getFullYear()];
     for (const t of spatne) {
       D.nastav('zustatekKdy', cekam);
-      pole.value = t;
-      pole.dispatchEvent(new Event('change', { bubbles: true }));
+      napsat(t);
       if (D.db.nastaveni.zustatekKdy !== cekam) { D.nastav('zustatekKdy', byl); return false; }
     }
 
@@ -4397,8 +4414,16 @@ async function prazdnaAppka(b, ukony) {
     // schová, 652 už ne), a netýká se to jen telefonu, protože postranní
     // lišta zužuje obsah na šířce viewportu 900 až 963 na 588 až 648 bodů.
     // Tvrzení tu zůstává, co znamená, ne kde přepadá.
-    const nav = el.querySelector('[data-p="crmStageNav"]');
-    const sloupce = Array.from(el.querySelectorAll('[data-p="crmKanban"] [data-crm-faze]'));
+    // D75: legacy root má appshell.css display:none, takže žádný jeho
+    // sloupec nemá geometrii a odtud padalo "žádný sloupec". Změřeno
+    // 17. 11. 2026: React board nese 8 viditelných [data-p="faze-sloupec"]
+    // s data-crm-faze a nemá přepínač crmStageNav, tedy platí větev
+    // "všechny sloupce rozsahu", ne větev aktivní fáze.
+    const reactRoot = document.querySelector('[data-ui="vision-app-shell"][data-route="pipeline"] ' +
+      '[data-ui="app-content"] [data-view="pipeline"]');
+    const sloupce = Array.from((reactRoot || el).querySelectorAll(
+      '[data-p="crmKanban"] [data-p="faze-sloupec"][data-crm-faze]'));
+    const nav = reactRoot ? null : el.querySelector('[data-p="crmStageNav"]');
     const ukazene = sloupce.filter(sloupecViditelny);
     if (!ukazene.length) {
       throw new Error('Pipeline neukazuje žádný sloupec');
