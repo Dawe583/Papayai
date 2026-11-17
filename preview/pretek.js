@@ -45,13 +45,17 @@
    tedy platila 2 s na pohled a nic by se nezměnilo. Čeká se jako
    sonda3: 450 ms po jdi(), dojedVse(), 120 ms.
 
-   REEL POČÍTADLA JE STRUKTURÁLNÍ VÝJIMKA PODLE SELEKTORU. Okno .odo .d
-   má výšku 1em a overflow: hidden mechanikou válce (pohyb.css, oddíl
-   RASTR ŘÁDKY): sousední číslice ve sloupci .col jsou skryté záměrně a
-   ukazují 1 procento, což sonda3 hlásila jako A 18 (402 a 1440) a A 9
-   (768), všechno .odo .d. Text uvnitř .odo .d .col se do třídy A
-   nepočítá; výjimka je živá jen tehdy, když na něj brána narazí, a když
-   nenarazí, hlásí se to jako mrtvá výjimka.
+   STRUKTURÁLNÍ VÝJIMKA REELU BYLA ODSTRANĚNA (17. LISTOPADU 2026).
+   Původně se text uvnitř .odo .d .col vyjímal z třídy A a B: okno .odo .d
+   mělo výšku 1em a overflow: hidden mechanikou válce (pohyb.css, oddíl
+   RASTR ŘÁDKY), sousední číslice ve sloupci .col byly skryté záměrně a
+   ukazovaly 1 procento, což sonda3 hlásila jako A 18 (402 a 1440) a A 9
+   (768). Odometr obzoru je ale nově v React pracovním prostoru
+   preview/ui/workspaces/Runway.jsx a má jiný tvar DOM, takže sestavená
+   appka na tento selektor nic nepotká a výjimka by byla trvale mrtvá.
+   Byla proto smazána, ne nahrazena; text, který skutečně přetéká, se
+   nadále počítá jako nález třídy A nebo B. Výjimka .celo-tok a
+   .s-radar .deska-bok u třídy B zůstává.
 
    DVA STAVY NA POHLED. (1) Výchozí, jak přijde po jdi(). (2) Rozbaleno:
    .otevrena všem .q-harmonika uvnitř .view.on, klik na první
@@ -115,6 +119,11 @@
    s viditelným border boxem a vynecháním otočených prvků; dva klíče
    "In force" s přesahem 16 a 24 jsou tu jeden, protože přesah není
    součást klíče. B a C jsou stejné do posledního klíče.
+
+   Tento historický rozdíl už neplatí: strukturální výjimka reelu byla
+   17. listopadu 2026 smazána, protože se odometr přesunul do Reactu
+   (viz odstavec výše). Čísla výše zaznamenávají původní měření, ne
+   současný stav brány.
 
    DOBA BĚHU, NAMĚŘENO: dráha (3 šířky, 2 stavy, 1 kombinace) 142 s
    a 144 s ve dvou bězích; plný běh (4 kombinace) 545 s sám a 569 s
@@ -187,24 +196,12 @@ const POHLEDY = vybrane.length ? vybrane : VSECHNY_POHLEDY;
    stejně jako VYJIMKY_KONTRAST v check.js. Výjimka platí ve všech kombinacích
    a obou stavech. */
 const VYJIMKY_PRETEK = {
-  'vyhled|E deska|3': 'odznak počtu událostí v kroužku značky sedí na jeho '
-    + 'rohu záměrně: grafy.css .graf-host .znacka-odznak right a top minus 4, '
-    + 'kroužek 44 bodů, odznak 18 bodů, naměřený přesah 3 body',
-  // D72: vstup má 44bodovou cílovou plochu podle Apple HIG a vědomě
-  // převisuje nad 26bodovým řádkem; deska měří jen 26 bodů. Cíl se nesmí
-  // zmenšit, řešením je tato pojmenovaná výjimka, ne úprava laťky.
-  'nastaveni|E deska|psaci hodnota': 'psací hodnota v Nastavení: vstup má '
-    + '44bodovou cílovou plochu podle Apple HIG a vědomě převisuje nad '
-    + '26bodovým řádkem; deska v měří 26 bodů, naměřený přesah 9 bodů; '
-    + 'cíl se nesmí zmenšit (D72)',
-  'nastaveni|E deska|rucne tab': 'ruční tab v Nastavení: vstup má '
-    + '44bodovou cílovou plochu podle Apple HIG a vědomě převisuje nad '
-    + '26bodovým řádkem; deska v datum měří 26 bodů, naměřený přesah 13 bodů; '
-    + 'cíl se nesmí zmenšit (D72)',
-  'nastaveni|E deska|klic': 'klíč v Nastavení: vstup má '
-    + '44bodovou cílovou plochu podle Apple HIG a vědomě převisuje nad '
-    + '26bodovým řádkem; deska v datum měří 26 bodů, naměřený přesah 13 bodů; '
-    + 'cíl se nesmí zmenšit (D72)'
+  /* 17. listopadu 2026: čtyři původní pojmenované výjimky byly na React
+     artifactu změřeny jako mrtvé (žádný nález), proto byly smazány a ne
+     nahrazeny. D72 44bodové vstupy Nastavení jsou v React DOM
+     reprezentovány jinak a odznak počtu v vyhled už přesah nevykazuje.
+     Prázdný seznam zůstává záměrně: kontrola mrtvých výjimek níže dál
+     platí, takže budoucí výjimka bez nálezu bránu shodí. */
 };
 
 /* Zkušební data. Vyrábějí se ve stránce a v repozitáři z nich neleží
@@ -342,7 +339,6 @@ const MER = (ctx) => {
   const koren = document.querySelector('.view.on') || document;
   const ch = document.createTreeWalker(koren, NodeFilter.SHOW_TEXT);
   let m; while ((m = ch.nextNode())) uzly.push(m);
-  let reelVideno = 0;
   for (const n of uzly) {
     const t = n.textContent.trim(); if (!t) continue;
     const el = n.parentElement; if (!el || !videt(el)) continue;
@@ -358,15 +354,16 @@ const MER = (ctx) => {
       const vid = plocha(v);
       if (vid <= 0) continue;
       const zaznam = { obrazovka: ctx.pohled, stav: ctx.stav, sirka: ctx.W, cls: kl(el).split(' ')[0], t: t.slice(0, 24), rect: obd(q) };
-      // A/B: mechanický reel záměrně ukazuje jen jednu číslici; .col
-      // schovává sousední číslice přes overflow hidden. B navíc vynechá
-      // jen .celo-tok a Radarův .deska-bok: číslo je na desce kreslené
-      // pseudo-elementem obalu, ne samostatným textovým obdélníkem.
-      const reel = el.closest('.odo .d .col');
+      /* Původní strukturální výjimka .odo .d .col byla 17. 11. 2026
+         odstraněna: odometr obzoru se přesunul do React pracovního
+         prostoru preview/ui/workspaces/Runway.jsx a má jiný tvar DOM,
+         takže selektor v sestavené appce nic nepotká. Přetékající text
+         se proto hlásí jako nález. B dál vynechá jen .celo-tok a
+         Radarův .deska-bok: číslo je na desce kreslené pseudo-elementem
+         obalu, ne samostatným textovým obdélníkem. */
       const struktur = el.closest('.celo-tok, .s-radar .deska-bok');
       if (orezNerolujici && vid < cele * 0.98 && !maClamp(c)) {
-        if (reel) reelVideno++;
-        else out.push({ druh: 'A', ...zaznam, plat: kl(orezNerolujici).slice(0, 30), px: Math.round((1 - vid / cele) * 100) });
+        out.push({ druh: 'A', ...zaznam, plat: kl(orezNerolujici).slice(0, 30), px: Math.round((1 - vid / cele) * 100) });
       }
       // D: mimo okno vodorovně bez vodorovného roleru
       if (!vRoleruX(el) && (q.r > ctx.W + 1 || q.l < -1)) out.push({ druh: 'D', ...zaznam, px: Math.round(Math.max(q.r - ctx.W, -q.l)) });
@@ -374,7 +371,7 @@ const MER = (ctx) => {
       if (!plat) continue;
       const pb = box(plat);
       const ven = Math.max(q.r - pb.r, pb.l - q.l, q.b - pb.b, pb.t - q.t);
-      if (ven > 1 && !orezRolujici && !reel && !struktur) { out.push({ druh: 'B', ...zaznam, plat: kl(plat).slice(0, 30), px: desetina(ven) }); continue; }
+      if (ven > 1 && !orezRolujici && !struktur) { out.push({ druh: 'B', ...zaznam, plat: kl(plat).slice(0, 30), px: desetina(ven) }); continue; }
       const rd = radiusy(plat);
       const rohy = [[pb.l, pb.t, 1, 1, rd[0]], [pb.r, pb.t, -1, 1, rd[1]], [pb.r, pb.b, -1, -1, rd[2]], [pb.l, pb.b, 1, -1, rd[3]]];
       for (const [cx, cy2, sx, sy, rad] of rohy) {
@@ -439,7 +436,7 @@ const MER = (ctx) => {
       }
     }
   }
-  return { nalezy: out, reelVideno };
+  return { nalezy: out };
 };
 
 /** Rozbalení pohledu. BĚŽÍ V PROHLÍŽEČI. */
@@ -475,9 +472,9 @@ const PREKRYV = (nal) => {
    rozbaleno a výchozí jsou dvě různé obrazovky. */
 const trida = n => n.druh[0];
 const klicNalezu = n => [n.druh, n.obrazovka, n.stav, n.cls || '', n.plat || '', n.t].join('|');
-// Když nález nemá text (t je prázdné u vstupů v Nastavení), použije se CSS
-// třída, aby tři vstupy měly tři rozlišitelné klíče. Textové klíče zůstávají
-// beze změny, takže 'vyhled|E deska|3' dál sedí na znacka-odznak (D72).
+// Když nález nemá text (t je prázdné u vstupů), použije se CSS třída, aby
+// vstupy měly rozlišitelné klíče. Týká se jen budoucích pojmenovaných
+// výjimek: čtyři původní byly 17. 11. 2026 pro mrtvost smazány.
 const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + (n.t || n.cls);
 
 (async () => {
@@ -498,7 +495,6 @@ const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + (n.t || n.cls);
 
   const vse = [];
   const preskoceno = new Set();
-  let reelCelkem = 0;
   const rozbaleni = {};
   for (const W of SIRKY) {
     const H = VYSKY[W] || 900;
@@ -529,7 +525,6 @@ const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + (n.t || n.cls);
         await p.evaluate(() => window.Etalon.app.dojedVse());
         await p.waitForTimeout(120);
         const r1 = await p.evaluate(MER, { W, H, pohled, stav: 'výchozí' });
-        reelCelkem += r1.reelVideno;
         r1.nalezy.forEach(n => { n.kombinace = jmeno; vse.push(n); });
         const roz = await p.evaluate(ROZBAL);
         // Co se rozbalilo, se počítá z prvního průchodu; další šířky a
@@ -539,7 +534,6 @@ const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + (n.t || n.cls);
         await p.evaluate(() => window.Etalon.app.dojedVse());
         await p.waitForTimeout(120);
         const r2 = await p.evaluate(MER, { W, H, pohled, stav: 'rozbaleno' });
-        reelCelkem += r2.reelVideno;
         r2.nalezy.forEach(n => { n.kombinace = jmeno; vse.push(n); });
         if (SNIMKY && W === SIRKY[0] && (r1.nalezy.length || r2.nalezy.length)) {
           await p.evaluate(PREKRYV, r2.nalezy.concat(r1.nalezy));
@@ -614,8 +608,8 @@ const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + (n.t || n.cls);
   Object.values(podle).forEach(k => Object.keys(k.vyjimky).forEach(v => zive.add(v)));
   Object.keys(VYJIMKY_PRETEK).filter(k => POHLEDY.includes(k.split('|')[0])).forEach(k => { if (!zive.has(k)) potize.push('mrtvá výjimka (bez nálezu, k smazání): ' + k); });
   if (zive.size) console.log('\npřiznané výjimky (' + zive.size + '), viz VYJIMKY_PRETEK: ' + [...zive].join(' / '));
-  if (!reelCelkem && !vybrane.length) potize.push('mrtvá strukturální výjimka: brána nepotkala žádný text v .odo .d .col');
-  else console.log('reel počítadla .odo .d .col, vyňatý z třídy A podle selektoru: ' + reelCelkem + ' textů');
+  // 17. 11. 2026: kontrola mrtvé strukturální výjimky .odo .d .col odpadla
+  // spolu s výjimkou; odometr žije v React pracovním prostoru Runway.jsx.
   const rozb = Object.values(rozbaleni).reduce((a, r) => ({ h: a.h + r.h, k: a.k + r.k, vol: a.vol + r.vol }), { h: 0, k: 0, vol: 0 });
   console.log('rozbaleno na jeden průchod třiceti pohledů: harmonik ' + rozb.h +
     ', karet ' + rozb.k + ', voličů ' + rozb.vol);
