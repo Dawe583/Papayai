@@ -16,10 +16,20 @@ import "./controls.css";
 const ZDROJ_TOKENU = PapayaiTheme.APA_TOKENS ?? PapayaiTheme.default ?? {};
 
 // Náhrady kryjí starší názvy tokenů, dokud je brány nepointerují na APA_TOKENS.
+// Audit 201 G7 a 192 bod 3: původní zálohy končily v hrubých hex (#0a84ff,
+// #b3261e) mimo slovník --apa-*, což ohrožovalo bránu material driftem výplní.
+// Barvu nyní určuje token z tokens.css a legacy řetězec zůstává jen jako
+// zdokumentovaná záloha, aby se při chybějícím tokenu nevykreslil cizí odstín.
+// --apa-focus má v Noci #0a84ff (5,76:1, tokens.css:120) a --apa-danger
+// nahrazuje chybové #b3261e (5,38:1 s bílou, tokens.css:90). Poslední hex
+// zůstává nedotčen, takže se výchozí hodnota při selhání tokenu neztratí.
 export const UI_TOKENS = Object.freeze({
   touch: ZDROJ_TOKENU.touch ?? ZDROJ_TOKENU.dotyk ?? 44,
-  focus: ZDROJ_TOKENU.focus ?? ZDROJ_TOKENU.fokus ?? "var(--ui-focus, var(--lg-focus, #0a84ff))",
-  error: ZDROJ_TOKENU.error ?? ZDROJ_TOKENU.chyba ?? "#b3261e",
+  focus:
+    ZDROJ_TOKENU.focus ??
+    ZDROJ_TOKENU.fokus ??
+    "var(--apa-focus, var(--ui-focus, var(--lg-focus, #0a84ff)))",
+  error: ZDROJ_TOKENU.error ?? ZDROJ_TOKENU.chyba ?? "var(--apa-danger, #b3261e)",
 });
 
 // Stabilní hodnoty pro brány. Neměnit bez současné úpravy mapovacích skriptů.
