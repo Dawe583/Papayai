@@ -5687,20 +5687,19 @@ body:is(.skin-den,.skin-noc) .q-chip.klik:not(.obrys) {
   background-clip: padding-box, border-box;
   box-shadow: var(--sk-2) !important;
 }
-/* FILTROVÝ ŠTÍTEK MÁ TVRDOU HRANU V OBŮ KŮŽÍCH. Sonda Noc/Den,
-   zakázky, šest .q-chip.klik v [data-p="q-filtry"] mělo na pixelech
-   netextový kontrast jen 1,02:1, protože rám --sk-ram je plynulý
-   přechod a průhledný border žádnou hranu nenesl. Původní selektor
-   nesl :not(.liquid), ale měřený "druhý vzhled" má na těle zároveň
-   skin i liquid (projdi.js:3382), takže se linka právě v měřeném
-   stavu neujala a sonda zůstala červená. Linka --sk-hrana je v noci
-   bílá 0,45 a měří 3,13:1 až 14,68:1 (etalon.css:6861, :6848), tedy
-   nad laťkou 3:1. Sedí uvnitř 1px borderu přes outline-offset -1px,
-   takže se nehne rozvržení ani cíl 44 bodů; výplň skla, stín, tečka,
-   popiska i barva stavu zůstávají. */
-body:is(.skin-den,.skin-noc) .q-filtry .q-chip.klik {
-  outline: 1px solid var(--sk-hrana);
-  outline-offset: -1px;
+/* FILTROVÝ ŠTÍTEK MÁ TVRDÝ SVĚTLÝ RÁM V OBŮ KŮŽÍCH. Sonda Den, zakázky,
+   sedm .q-chip.klik v .q-filtry mělo na pixelech 1,06:1: venku 2px
+   (6, 11, 40), uvnitř hrany (14, 20, 38). Outline z --sk-hrana byl
+   v denní kůži tmavý rgba(17, 24, 39, 0,62) a na tmavém skle splynul.
+   Původní :not(.liquid) nepasovalo na měřený stav (projdi.js:3382).
+   Zkouška kandidátů: bílý border 0,55 dává 6,19:1 v Den i Noc, bílý
+   outline 0,55 dává 6,26:1 a 7,25:1, --material-hrana-hore v Noc jen
+   2,73:1. Beru border na existujícím 1px rámci, ne další outline.
+   Pozdější pravidlo pro .q-chip (specificita 0,4,1) přepisovalo barvu
+   rámečku, proto má tento selektor .app .view a je nad ním. Výplň skla,
+   stín, tečka, popiska, barva stavu, rádius i cíl 44 bodů zůstávají. */
+body:is(.skin-den,.skin-noc).app .view .q-filtry .q-chip.klik {
+  border-color: rgba(255, 255, 255, 0.55);
 }
 /* Stisk klikacího štítku přepíná i rám (K8): do vlny 18 měnil jen
    stín, obě vrstvy výplně zůstávaly jako v klidu (sonda-0.log,
