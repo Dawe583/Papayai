@@ -164,14 +164,17 @@ export function AppShell({ children }) {
           Skip to content
         </a>
 
+        {/* D61 (apple-gate-d61.cjs:83): drawer nameren 264 px, latka
+            200 az 240 px. Trvala sirka 240 px je v sx i v CSS promenne
+            --app-shell-sidebar; tabbar a osm D66 skupin zustavaji. */}
         <Drawer
           variant="permanent"
           className="app-shell-drawer"
-          sx={{ width: "var(--app-shell-sidebar)", flexShrink: 0 }}
+          sx={{ width: "240px", flexShrink: 0 }}
           PaperProps={{
             className: "app-shell-drawer-paper apa-glass",
             "data-ui": "app-sidebar",
-            sx: { width: "var(--app-shell-sidebar)" },
+            sx: { width: "240px" },
           }}
         >
           <div className="app-shell-brand" data-ui="app-brand">Papayai</div>

@@ -29,7 +29,9 @@ html.papayai-vision-active .app-shell {
 }
 
 .app-shell {
-  --app-shell-sidebar: 264px;
+  /* D61 (apple-gate-d61.cjs:83): postranni sklo namereno 264 px, latka
+     200 az 240 px. Trvala sirka desktop listy je 240 px, horni mez HIG. */
+  --app-shell-sidebar: 240px;
   --app-shell-topbar: 64px;
   --app-shell-tabbar: 64px;
   position: relative;
