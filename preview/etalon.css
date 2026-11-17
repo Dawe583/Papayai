@@ -90,6 +90,15 @@
    čtyři obrazovky přestavuje.
    ============================================================ */
 
+/* D79: Tenhle soubor je v Reactovém sestavení legacy vrstva galerie.
+    Jeho globální selektory (tagy, *) platí i uvnitř
+    #papayai-vision-shell-root, kde React/MUI kreslí vlastní součástky
+    z --apa-* tokenů. Pravidla, která tu mají !important, proto nesmí
+    zasahovat do shellu: výjimka se zapisuje jako
+    :not(:where(#papayai-vision-shell-root *)), aby se nezměnila
+    specificita ani vypočtená hodnota v galerii. Žebřík --s1 az --s6
+    výš zůstává nedotčen (D20). */
+
 /* ===== Písmo ===== */
 
 /* Space Grotesk, proměnné písmo s osou vah 300 až 700, subset latin
@@ -1985,7 +1994,10 @@ body {
    černé desce blikal černý kurzor. Na poli se tuš vezme z nejbližšího
    skinu nad ním a v obou skinech vyjde správně. Výběr textu tuhle past
    nemá: ::selection dědí vlastnosti z prvku, ke kterému patří. */
-input, textarea, select {
+/* D79: barevné doplnění formulářových prvků je legacy sazba. V React
+   shellu má pole svůj akcent z --apa-focus; výjimka je bez změny
+   specificity, takže se v galerii nic neposune. */
+:is(input, textarea, select):not(:where(#papayai-vision-shell-root *)) {
   accent-color: var(--ink);
   caret-color: var(--ink);
 }
@@ -3365,9 +3377,12 @@ body:is(.skin-den,.skin-noc) .skupina { background: var(--panel-a); }
    ve spočteném stylu, tedy dá se změřit i bez fokusu. Změřeno v obou
    skinech porovnáním obdélníku prvku před zaostřením a po něm: rozdíl
    0,00 bodu na všech čtyřech hranách, viz preview/projdi.js. */
-:is(button, input, textarea, select, [data-go], [data-akce], [data-back]) {
-  outline: 2px solid transparent;
-  outline-offset: 2px;
+/* D79: React/MUI kreslí vlastní prstenec z --apa-focus (components.css:54),
+   proto legacy tagový výčet nesmí sahat do shellu. Tokeny mají v sestavení
+   tutéž hodnotu 2 px jako zdejší fallback, galerie se nezmění. */
+:is(button, input, textarea, select, [data-go], [data-akce], [data-back]):not(:where(#papayai-vision-shell-root *)) {
+  outline: var(--apa-focus-width, 2px) solid transparent;
+  outline-offset: var(--apa-focus-offset, 2px);
 }
 /* Zaostřený prvek jde nahoru, aby mu obrys nepodlezl soused. Dvojka
    obrysu s odsazením 2 sahá čtyři body ven a v seznamu, kde je řádek na
@@ -3377,9 +3392,9 @@ body:is(.skin-den,.skin-noc) .skupina { background: var(--panel-a); }
    krátkodobé nadzvednutí uvnitř seznamu, ne patro rozhraní. Až vznikne
    brána zakázaných hodnot, musí tenhle řádek dostat zapsanou výjimku
    s touhle větou jako důvodem. */
-:is(button, input, textarea, select, [data-go], [data-akce], [data-back]):focus-visible {
-  outline: 2px solid var(--ink) !important;
-  outline-offset: 2px !important;
+:is(button, input, textarea, select, [data-go], [data-akce], [data-back]):not(:where(#papayai-vision-shell-root *)):focus-visible {
+  outline: var(--apa-focus-width, 2px) solid var(--ink) !important;
+  outline-offset: var(--apa-focus-offset, 2px) !important;
   z-index: 10;
 }
 
