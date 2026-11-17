@@ -8,7 +8,15 @@
 
    Vsechny repry maji stabilni data-ui klic, aby je brany mohly najit bez
    vazby na MUI tridy. UI text je anglicky, komentare cesky.
-   Zakazane glyphy U+2010-U+2015 a U+2212 se v souboru nevyskytuji. */
+   Zakazane glyphy U+2010-U+2015 a U+2212 se v souboru nevyskytuji.
+
+   Vlna 5 (uzel V5-35) prochazi sdilene primitive podle auditu 192 bodu 5,
+   196 G1/G2/G8 a 200 G5 podle D73-D78 z docs/rebuild/decisions.md. MUI je
+   jediny system, zadna nova zavislost, latky se nepovoluji. Kontrastni
+   oprava akce prazdneho stavu je zmerena v data.css:359-373 a zustava
+   netknuta. Zadny vychozi text ani data-ui hack se nemeni, protoze brany
+   prazdno (empty-state title/detail), vzhled a shoda z nich cti. Nove ARIA
+   atributy jsou ciste doplnujici a nemeni viditelne DOM ani rozvrzeni. */
 
 import { useId } from "react";
 import {
@@ -49,8 +57,12 @@ function radkySloupcu(sloupce) {
 function hodnotaBunky(sloupec, radek, index) {
   if (!radek) return "";
   const surova = sloupec.render ? sloupec.render(radek, index) : radek[sloupec.key];
-  if (sloupec.format && !sloupec.render) return sloupec.format(surova, radek);
-  return surova == null ? "" : surova;
+  /* format se pouzije jen bez renderu, jinak by se vlastni kresba prepsala.
+     Audit 200: do rendered textu nesmi protecit NaN ani undefined; nula je
+     vedoma konvence (data.js cislo()), takze kontrola `== null` ji ponecha. */
+  const hodnota = sloupec.format && !sloupec.render ? sloupec.format(surova, radek) : surova;
+  if (hodnota == null || (typeof hodnota === "number" && Number.isNaN(hodnota))) return "";
+  return hodnota;
 }
 
 function klicRadku(radek, index, rowKey) {
@@ -152,8 +164,18 @@ export function Table({
     </TableRow>
   );
 
+  /* Audit 184 bod 4 a 196 G5: sekce i mrizka mely jmeno jen pres caption.
+     Kdyz volajici da title bez caption, dostava tabulka ARIA jmeno z title;
+     z kodu se nemeni zadny text, uzel ani data-ui hack. aria-busy jen
+     oznamuje probihajici skeleton, nove prvky nevznikaji. */
   return (
-    <Box component="section" className="pap-data-table" data-ui="data-table" aria-labelledby={caption ? captionId : undefined}>
+    <Box
+      component="section"
+      className="pap-data-table"
+      data-ui="data-table"
+      aria-labelledby={caption ? captionId : undefined}
+      aria-label={!caption && title ? title : undefined}
+    >
       {title && (
         <Typography component="h2" className="pap-data-table__heading" data-ui="data-table-title" color="inherit">
           {title}
@@ -166,7 +188,13 @@ export function Table({
       )}
 
       <div className="pap-data-table__scroll" data-ui="data-table-scroll">
-        <MuiTable className="pap-data-table__grid" data-ui="data-table-grid" aria-labelledby={caption ? captionId : undefined}>
+        <MuiTable
+          className="pap-data-table__grid"
+          data-ui="data-table-grid"
+          aria-labelledby={caption ? captionId : undefined}
+          aria-label={!caption && title ? title : undefined}
+          aria-busy={loading ? "true" : undefined}
+        >
           {caption && (
             <caption className="pap-data-table__caption" id={captionId} data-ui="data-table-caption">
               {caption}
@@ -265,7 +293,10 @@ export function List({
           {intro}
         </Typography>
       )}
-      <MuiList className="pap-data-list" data-ui="data-list-items">
+      {/* Audit 196 G2: kostra seznamu nemela zpusob, jak ctecce oznamen
+          probihajici nahravani. aria-busy je doplnujici atribut, zadny text
+          ani uzel se nemeni. */}
+      <MuiList className="pap-data-list" data-ui="data-list-items" aria-busy={loading ? "true" : undefined}>
         {loading
           ? Array.from({ length: pocetKostrum }, (_, index) => (
               <ListItem className="pap-data-list__item" data-ui="data-list-loading" key={`loading-${index}`}>
@@ -321,12 +352,17 @@ export function MetricCard({
   loading = false,
 }) {
   const popisek = label || "Metric";
+  /* Audit 196 G2: skeleton mel jen vizualni pulz, bez oznameni pro ctecku.
+     Pristupny nazev se schvalne nemeni (shoda a vzhled ho cti), pridava se
+     jen aria-busy. Stejny token --apa-s1 jako v theme.jsx, legacy --s1 je
+     zdokumentovana zaloha se stejnou hodnotou 8 px. */
   return (
     <Box
       component="section"
       className="pap-data-metric"
       data-ui="metric-card"
       aria-label={`${popisek}: ${value ?? ""}${unit ? ` ${unit}` : ""}`}
+      aria-busy={loading ? "true" : undefined}
     >
       <div className="pap-data-metric__row">
         <Typography component="h3" className="pap-data-metric__label" data-ui="metric-card-label" color="inherit">
@@ -339,7 +375,7 @@ export function MetricCard({
         )}
       </div>
       {loading ? (
-        <MuiSkeleton variant="text" className="pap-data-skeleton__line" data-ui="skeleton-line" sx={{ mt: "var(--s1, 8px)" }} />
+        <MuiSkeleton variant="text" className="pap-data-skeleton__line" data-ui="skeleton-line" sx={{ mt: "var(--apa-s1, var(--s1, 8px))" }} />
       ) : (
         <p className="pap-data-metric__value" data-ui="metric-card-value">
           <span>{value ?? ""}</span>
@@ -373,7 +409,10 @@ export function MetricRow({ children, ...rest }) {
 /* Volitelny icon je jmeno z ikony.js. Kresli tlumeny symbol nad textem jako
    v lokalnich empty statech; bez nej zustava vystup ciste textovy a existujici
    volajici se nemeni. Audit 196 / W13: cca 25 lokalnich variant duplikuje
-   tento symbol, sdilenou EmptyState pouziva 10 souboru bez ikony. */
+   tento symbol, sdilenou EmptyState pouziva 10 souboru bez ikony.
+   Audit 192 bod 2 a 196 G8: symbol je dekorativni, vyznam nese nadpis, proto
+   ma wrapper aria-hidden. --apa-text-tertiary ma 5,07:1 v Dni a 8,16:1 v Noci
+   (tokens.css:87, :118), legacy --neu-ink-2 slouzi jako zaloha. */
 export function EmptyState({
   title = "Nothing here yet",
   detail,
@@ -393,8 +432,8 @@ export function EmptyState({
       {...rest}
     >
       {icon && (
-        <div className="pap-data-empty__icon" data-ui="empty-state-icon">
-          <AppIcon name={icon} size={32} barva="var(--apa-text-tertiary)" />
+        <div className="pap-data-empty__icon" data-ui="empty-state-icon" aria-hidden="true">
+          <AppIcon name={icon} size={32} barva="var(--apa-text-tertiary, var(--neu-ink-2, currentColor))" />
         </div>
       )}
       <Typography component="p" className="pap-data-empty__title" data-ui="empty-state-title" color="inherit">
@@ -501,8 +540,11 @@ export function ChartFrame({
   ));
   const popisek = textAlternative || `${title}. ${units ? `Values in ${units}. ` : ""}See the data table for exact figures.`;
 
+  /* Audit 196 G2 a 200 G5: legenda byla nepojmenovana, skeleton grafu nemel
+     busy signal. Pridava se jen ARIA, zadny text, hook ani rozvrzeni se nemeni.
+     Vychozi titulek "No chart data" zustava, brana prazdno ho hleda. */
   return (
-    <Box component="section" className="pap-data-chart" data-ui="chart-frame" aria-label={title} {...rest}>
+    <Box component="section" className="pap-data-chart" data-ui="chart-frame" aria-label={title} aria-busy={loading ? "true" : undefined} {...rest}>
       <Typography component="h2" className="pap-data-chart__title" data-ui="chart-frame-title" color="inherit">
         {title}
       </Typography>
@@ -536,7 +578,7 @@ export function ChartFrame({
       )}
 
       {rady.length > 0 && (
-        <ul className="pap-data-chart__legend" data-ui="chart-frame-legend">
+        <ul className="pap-data-chart__legend" data-ui="chart-frame-legend" aria-label="Chart series">
           {rady.map((rada) => (
             <li className="pap-data-chart__series" data-ui="chart-frame-series" data-ui-series={rada.key} key={rada.key ?? rada.index}>
               <SeriesMarker index={rada.index} shape={rada.shape} />
