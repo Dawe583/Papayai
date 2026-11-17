@@ -375,8 +375,12 @@ function ClientProfile({ client, profile, onRefresh }) {
           {/* Brana ui02-vazby cte data-people-promise-due a pocita option.
               MUI Select bez native renderuje MenuItem az v plachte, ma jich 0,
               takze promiseField=false. Native select dava 4 option a nemeni
-              state promiseDue ani zapis lhuty pres writePromise. */}
-          <TextField select SelectProps={{ native: true }} label="By when" value={promiseDue} onChange={(e) => setPromiseDue(e.target.value)} inputProps={{ "data-people-promise-due": true }}>
+              state promiseDue ani zapis lhuty pres writePromise.
+              A3 z auditu 195 (r.379-381): nativni select byl bez jmena a brana
+              role ho pocitala jako bezJmena. aria-label v SelectProps.inputProps
+              mu dava stejne jmeno jako viditelny label "By when", stejne jako
+              v 160-select-a11y.md a v Pipeline.jsx:165-169. Hooks data-p zustavaji. */}
+          <TextField select SelectProps={{ native: true, inputProps: { "aria-label": "By when" } }} label="By when" value={promiseDue} onChange={(e) => setPromiseDue(e.target.value)} inputProps={{ "data-people-promise-due": true }}>
             {PROMISE_DUE.map(([label]) => <option key={label} value={label}>{label}</option>)}
           </TextField>
           {promiseError && <p className="work-notice work-notice-error" role="alert">{promiseError}</p>}
