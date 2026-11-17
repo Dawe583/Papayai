@@ -10,6 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
+import { EmptyState } from "../components/Data.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./misc.css";
 
@@ -58,7 +59,9 @@ export function RadarWorkspace() {
   const karta = window.Etalon?.seoKarta;
   const seoHtml = karta && typeof karta.prehled === "function" ? karta.prehled() : "";
   const otevriKlienta = (id) => {
-    if (id && data().klient(id)) window.Etalon.app.jdi("klient-plus", id);
+    // Prijde to i z delegovaneho kliku v cizim HTML, kde app jeste nemusi byt
+    // pripravena; nepovinny chain zabrani vyhozeni pri inertnim shellu.
+    if (id && data().klient(id)) window.Etalon?.app?.jdi?.("klient-plus", id);
   };
   const otevriSeoKlienta = (e) => {
     const tlacitko = e.target.closest?.('[data-akce="rdSeoKlient"]');
@@ -68,7 +71,12 @@ export function RadarWorkspace() {
   // A5 (audit 195:132): klikaci SEO panel je div bez role a klavesnice, brana
   // role ho nevidi, dokud neni v jeji rodine. Enter i Mezernik aktivuji prvniho
   // klienta v panelu; vnitrni tlacitka zustavaji skutecnymi ovladaci (17. 11. 2026).
+  // Audit 195 G4/G8: vlozene rdSeoKlient jsou skutecna <button>. Kdyz ma fokus
+  // vnitrni tlacitko, obal nesmi prepnout na prvniho klienta, jinak klavesovy
+  // uzivatel nevybere podle fokusu a akce se spusti dvakrat. Viditelny fokus
+  // obalu resi globalni :focus-visible z theme.jsx:304-307, zadne lokalni CSS.
   const naKlavesuSeo = (e) => {
+    if (e.target !== e.currentTarget) return;
     if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
       e.preventDefault();
       const prvni = e.currentTarget.querySelector?.('[data-akce="rdSeoKlient"]');
@@ -86,6 +94,10 @@ export function RadarWorkspace() {
 
       <Box component="section" className="s4-card">
         <div className="s4-actions" sx={{ mt: 0, justifyContent: "space-between" }}>
+          {/* Audit 190 G2 radi trvaly popisek, ale vstupy.cjs:276 drzi A6 pro
+              radarFiltr v rohatce. Viditelny <label> by nalez odstranil a radek
+              by se stal mrtvym (vstupy.cjs:912), proto aria-label zustava.
+              Zmena patri integratorovi po novem mereni, ne do tohoto uzlu. */}
           <TextField
             size="small"
             placeholder="Filter findings"
@@ -115,11 +127,17 @@ export function RadarWorkspace() {
               <ListItemText primary={n.nazev || n.text || n.id || "Finding"} />
             </ListItem>
           )) : (
-            <div className="s4-empty" data-radar-prazdno>
-              <Typography variant="body2">
-                No findings. Radar stays quiet when there is nothing to decide.
-              </Typography>
-            </div>
+            /* Audit 190 G7 a 195 G7: cisty stav nesl jen text bez symbolu.
+               Sdilena EmptyState (Data.jsx:377) pridava aria-hidden ikonu
+               'radar' a oddeleny nazev a detail. Bez akce, protoze cisty
+               stav zadnou vyzvu nema (prazdno.cjs:11). data-radar-prazdno
+               se propisuje pres ...rest, data-hook tak zustava nedotcen. */
+            <EmptyState
+              data-radar-prazdno
+              icon="radar"
+              title="No findings"
+              detail="Radar stays quiet when there is nothing to decide."
+            />
           )}
         </List>
       </Box>
@@ -130,10 +148,32 @@ export function RadarWorkspace() {
           {leady.length ? leady.map((l) => (
             <div className="row" key={l.id}>
               <span className="k">{l.jmeno}<span className="kdy muted">{l.termin ? `reply ${data().zbyva(l.termin)}` : "no date yet"}</span></span>
-              <span className="v"><Button size="small" data-akce="dnConvert" data-id={l.id} onClick={() => preved(l.id)}>Convert</Button></span>
+              <span className="v">
+                <Button
+                  size="small"
+                  /* Audit 190 G3: Explicitni 44 bodu, i kdyz theme.jsx:323 uz
+                     drzi minHeight pres var(--apa-touch). Textovy variant drzi
+                     apple-gate-prominence.cjs:175 na nule vyraznych tlacitek. */
+                  variant="text"
+                  sx={{ minHeight: "var(--apa-touch)" }}
+                  data-akce="dnConvert"
+                  data-id={l.id}
+                  onClick={() => preved(l.id)}
+                >
+                  Convert
+                </Button>
+              </span>
             </div>
           )) : (
-            <div className="prazdno"><b>No leads waiting</b>Write the next inquiry down here and it will not get lost.</div>
+            /* Audit 190 G7: puvodni '<b>No leads waiting</b>Write...' slepil
+               nazev s vetou bez mezery a sliboval zapis, ktery na Radaru neni.
+               Sdilena EmptyState oddeluje nazev a detail a popisuje skutecny
+               zdroj radku: klient se stavem lead (viz vyse). Zadna data navic. */
+            <EmptyState
+              icon="users"
+              title="No leads waiting"
+              detail="Leads appear here when a client is marked as a lead."
+            />
           )}
         </div>
       </Box>
