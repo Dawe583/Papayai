@@ -1,0 +1,356 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  Box,
+  Button,
+  Card,
+  Checkbox,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControlLabel,
+  LinearProgress,
+  Menu,
+  MenuItem,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+} from "@mui/material";
+import AppIcon from "../AppIcon.jsx";
+import { subscribeDataChanged } from "../data-events.js";
+import "./work.css";
+
+/* Detail zakazky. Vsechny hodnoty cte z ctiModel() klasickeho modulu a
+   vsechny zmeny posila pres jeho akce, takze zapis probiha jednou cestou
+   pres D.zmen(). Potvrzeni smazani je drzeni (pohyb.drzeni), ne poklikani. */
+
+function api() {
+  const route = window.Etalon?.obrazovky?.zakazka;
+  if (!route || typeof route.ctiModel !== "function") throw new Error("Papayai Job detail data is unavailable");
+  return route;
+}
+
+function readModel() {
+  return api().ctiModel();
+}
+
+function draftFrom(model) {
+  if (!model) return { name: "", nextStep: "", price: "", deadline: "", estimate: "" };
+  return {
+    name: model.name,
+    nextStep: model.nextStep,
+    price: model.price ? String(model.price) : "",
+    deadline: model.deadline,
+    estimate: model.estimate ? String(model.estimate) : "",
+  };
+}
+
+function money(value) {
+  return `${window.Etalon.data.cislo(value || 0)} Kc`;
+}
+
+function EditField({ id, field, label, value, onChange, onSave, inputProps, maxLength, ...rest }) {
+  return (
+    <div className="work-field">
+      <label htmlFor={`job-${id}`}>{label}</label>
+      <TextField
+        id={`job-${id}`}
+        fullWidth
+        value={value}
+        inputProps={{
+          "data-job-field": field,
+          ...(maxLength != null ? { maxLength } : {}),
+          ...inputProps,
+        }}
+        onChange={(event) => onChange(field, event.target.value)}
+        onBlur={() => onSave(field)}
+        {...rest}
+      />
+    </div>
+  );
+}
+
+function Panel({ title, children, ...rest }) {
+  return (
+    <Card className="work-card work-card-pad" {...rest}>
+      <h2 className="work-card-title">{title}</h2>
+      {children}
+    </Card>
+  );
+}
+
+function StatusChip({ label, kind }) {
+  const danger = kind === "danger";
+  const warning = kind === "warning";
+  return <Chip size="small" label={label} color={danger ? "error" : warning ? "warning" : "default"} />;
+}
+
+function PacePanel({ pace }) {
+  return (
+    <Panel title="Delivery pace" data-job-pace>
+      {pace.stav === "hotovo" ? (
+        <p>{pace.typicky}</p>
+      ) : pace.stav === "vzorek" ? (
+        <div>
+          <p>{pace.typicky}</p>
+          <p className="work-row-sub">{pace.vzorek}</p>
+        </div>
+      ) : (
+        <div className="work-list">
+          <div className="work-row"><span className="work-row-main">Typically left</span><strong>{pace.typicky}</strong></div>
+          <div className="work-row"><span className="work-row-main">Lands about</span><strong>{pace.pristani}</strong></div>
+          <div className="work-row"><span className="work-row-main">Against deadline</span><strong>{pace.lhuta}</strong></div>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+function MissingJob() {
+  return (
+    <Box className="work-root job-detail-workspace" data-view="zakazka" data-ui="vision-job-detail" data-p="chybna-zakazka">
+      <Card className="work-card work-card-pad" data-job-missing>
+        <div className="work-empty">
+          <AppIcon name="file-text" size={40} barva="var(--neu-ink-2)" aria-hidden="true" />
+          <h1 className="work-empty-title">No such job</h1>
+          <p className="work-empty-copy">It may have been deleted. Return to Jobs and choose another one.</p>
+          <Button onClick={() => window.Etalon.app.zpet()} data-job-back>Back to Jobs</Button>
+        </div>
+      </Card>
+    </Box>
+  );
+}
+
+export default function JobDetailWorkspace() {
+  const [state, setState] = useState(() => {
+    const model = readModel();
+    return { model, draft: draftFrom(model) };
+  });
+  const [phaseAnchor, setPhaseAnchor] = useState(null);
+  const [checklistOpen, setChecklistOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const deleteConfirm = useRef(null);
+  const model = state.model;
+  const draft = state.draft;
+
+  const refresh = () => {
+    const next = readModel();
+    setState((current) => ({ model: next, draft: next ? draftFrom(next) : current.draft }));
+  };
+
+  useEffect(() => {
+    const onRoute = () => refresh();
+    const unsubscribe = subscribeDataChanged(onRoute);
+    window.addEventListener("hashchange", onRoute);
+    window.addEventListener("popstate", onRoute);
+    return () => {
+      unsubscribe();
+      window.removeEventListener("hashchange", onRoute);
+      window.removeEventListener("popstate", onRoute);
+    };
+  }, []);
+
+  /* Drzeni tlacitka smazani. Brana ui02-ack ceka na data-p="potvrzeni" a
+     tlacitko data-akce="smazOpravdu" uvnitr; oba atributy jsou zde. */
+  useEffect(() => {
+    if (!deleteOpen) return undefined;
+    const hold = window.Etalon?.pohyb?.drzeni;
+    if (typeof hold !== "function") return undefined;
+    let release = null;
+    const frame = window.requestAnimationFrame(() => {
+      if (!deleteConfirm.current) return;
+      release = hold(deleteConfirm.current, 420, () => {
+        setDeleteOpen(false);
+        api().smazPoPotvrzeni();
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      if (release) release();
+    };
+  }, [deleteOpen]);
+
+  const changeDraft = (field, value) => setState((current) => ({ ...current, draft: { ...current.draft, [field]: value } }));
+
+  const saveField = (field) => {
+    const names = { name: "nazev", nextStep: "krok", price: "cena", deadline: "termin", estimate: "odhad" };
+    api().ulozPole(names[field], draft[field]);
+  };
+
+  if (!model) return <MissingJob />;
+
+  const client = model.client;
+  const checklist = model.checklist;
+  const stats = [
+    { title: "Job price", value: money(model.price) },
+    { title: "Paid", value: money(model.paid) },
+    { title: "To invoice", value: money(model.toInvoice) },
+    { title: "Current phase", value: model.phase },
+  ];
+
+  return (
+    <Box className="work-root job-detail-workspace" data-view="zakazka" data-ui="vision-job-detail" data-job-id={model.id} data-p="detail-zakazky">
+      <Button onClick={() => window.Etalon.app.zpet()} data-job-back sx={{ alignSelf: "flex-start" }}>Back to Jobs</Button>
+
+      <Card className="work-card work-card-pad" data-job-overview>
+        <div className="work-head">
+          <div className="work-head-copy">
+            <p className="work-eyebrow">Job {model.code}</p>
+            <h1 className="work-title">{model.name}</h1>
+            <p className="work-intro">{model.clientName}{model.type ? ` · ${model.type}` : ""}</p>
+          </div>
+          <div className="work-toolbar">
+            <StatusChip label={model.status} kind={model.status === "Blocked" ? "danger" : "normal"} />
+            <Button variant="outlined" data-job-change-phase onClick={(event) => setPhaseAnchor(event.currentTarget)} sx={{ minHeight: 44 }}>
+              {model.phase}
+            </Button>
+          </div>
+        </div>
+        <div style={{ marginTop: "var(--s3)" }}>
+          <div className="work-actions"><span className="work-grow">Phase progress</span><span>{model.phaseIndex + 1} of {model.phases.length}</span></div>
+          <LinearProgress value={model.progress} variant="determinate" sx={{ marginTop: "var(--s1)" }} />
+        </div>
+      </Card>
+
+      <div className="work-metrics">
+        {stats.map((metric) => (
+          <div className="work-metric" key={metric.title}>
+            <span className="work-metric-label">{metric.title}</span>
+            <span className="work-metric-value">{metric.value}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="work-grid">
+        <div className="work-col-8">
+          <div className="work-rail">
+            <Panel title="Work details" data-job-fields>
+              <EditField id="name" field="name" label="Job name" value={draft.name} maxLength={120} onChange={changeDraft} onSave={saveField} inputProps={{ "data-pole": "nazev" }} />
+              <EditField id="next-step" field="nextStep" label="Next step" value={draft.nextStep} multiline minRows={2} maxLength={140} onChange={changeDraft} onSave={saveField} />
+              <div className="work-actions"><span className="work-grow">Changes save when a field loses focus.</span>
+                <Button data-job-checklist onClick={() => setChecklistOpen(true)}>
+                  {checklist ? `Checklist ${checklist.complete} of ${checklist.items.length}` : "No checklist"}
+                </Button>
+              </div>
+            </Panel>
+
+            <Panel title="Work summary" data-job-work-summary>
+              <div className="work-chip-row">
+                <StatusChip label={`Owner ${model.ownerName}`} />
+                <StatusChip label={model.status} kind={model.status === "Blocked" ? "danger" : "normal"} />
+                <StatusChip label={`Priority ${model.priority}`} kind={model.priority === "High" ? "danger" : model.priority === "Soon" ? "warning" : "normal"} />
+                <StatusChip label={model.deadline ? `${model.deadlineLabel}, ${model.relativeDeadline}` : "No deadline"} />
+              </div>
+              <p className="work-card-sub" style={{ marginTop: "var(--s2)" }}>Blockers</p>
+              <div className="work-chip-row">
+                {model.blockers.length ? model.blockers.map((blocker) => <StatusChip key={blocker} label={blocker} kind="warning" />) : <StatusChip label="No blockers" />}
+              </div>
+              <div className="work-actions" style={{ marginTop: "var(--s3)" }}>
+                <Button component="a" href="#zakazky" data-go="zakazky">All jobs</Button>
+                <Button component="a" href="#sliby" data-go="sliby">Promises</Button>
+                <Button component="a" href="#kalendar" data-go="kalendar">Calendar</Button>
+              </div>
+            </Panel>
+
+            <Panel title="Phase history" data-job-history>
+              {model.history.length ? (
+                <ul className="work-list">
+                  {model.history.map((item, index) => (
+                    <li className="work-row" key={`${item.date}-${item.phase}-${index}`} data-job-history-row={index}>
+                      <span className="work-row-main"><strong>{item.phase}</strong><span className="work-row-sub">{item.date}, {item.duration}</span></span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="work-empty-copy">No phase changes are recorded yet.</p>}
+            </Panel>
+          </div>
+        </div>
+
+        <div className="work-col-4">
+          <div className="work-rail">
+            <Panel title="Financials" data-job-financials>
+              <EditField id="price" field="price" label="Price, Kc" value={draft.price} inputMode="numeric" onChange={changeDraft} onSave={saveField} />
+              <EditField id="estimate" field="estimate" label="Estimate" value={draft.estimate} inputMode="numeric" onChange={changeDraft} onSave={saveField} />
+              <EditField id="deadline" field="deadline" label="Deadline" value={draft.deadline} type="date" onChange={changeDraft} onSave={saveField} />
+              <div className="work-row"><span className="work-row-main">Paid</span><strong data-job-paid data-p="zaplacenoLbl">{money(model.paid)}</strong></div>
+              <div className="work-row"><span className="work-row-main">Remaining to invoice</span><strong>{money(model.toInvoice)}</strong></div>
+            </Panel>
+
+            <Panel title="Owner" data-job-owner-card>
+              <ToggleButtonGroup exclusive value={model.ownerId} aria-label="Assign job owner"
+                onChange={(_, value) => { if (value === null) return; api().nastavVlastnika(value); refresh(); }}>
+                <ToggleButton value="" data-job-owner="anyone" sx={{ minHeight: 44 }}>Anyone</ToggleButton>
+                {model.owners.map((owner) => (
+                  <ToggleButton key={owner.id} value={owner.id} data-job-owner={owner.id} sx={{ minHeight: 44 }}>{owner.jmeno}</ToggleButton>
+                ))}
+              </ToggleButtonGroup>
+              {!model.owners.length && <p className="work-row-sub">No team members are configured.</p>}
+            </Panel>
+
+            <Panel title="Client" data-job-client>
+              {client ? (
+                <div data-p="jbKlient">
+                  <a href={`#klient:${client.id}`} data-go="klient" data-id={client.id} style={{ color: "inherit", textDecoration: "none", display: "inline-flex", minHeight: 44, alignItems: "center" }}>
+                    <strong>{client.jmeno}</strong>
+                  </a>
+                  <div className="work-row"><span className="work-row-main">Spent</span><strong>{money(client.utratil)}</strong></div>
+                  <div className="work-row"><span className="work-row-main">Jobs</span><strong>{window.Etalon.data.cislo(client.zakazek)}</strong></div>
+                  <p className="work-row-sub">{client.kontakt}</p>
+                </div>
+              ) : <p className="work-empty-copy">No client is linked to this job.</p>}
+            </Panel>
+
+            <PacePanel pace={model.pace} />
+
+            <Panel title="Actions" data-job-actions>
+              <div className="work-form">
+                <Button variant="contained" data-job-invoice data-akce="fakturovat" onClick={() => api().fakturovat()}>Invoice</Button>
+                <Button variant="outlined" data-job-repeat onClick={() => api().opakuj()}>Repeat as a new job</Button>
+                <Button variant="outlined" color="error" data-job-delete data-akce="smaz" onClick={() => setDeleteOpen(true)}>Delete job</Button>
+              </div>
+            </Panel>
+          </div>
+        </div>
+      </div>
+
+      <Menu anchorEl={phaseAnchor} open={Boolean(phaseAnchor)} onClose={() => setPhaseAnchor(null)}>
+        {model.phases.map((phase) => (
+          <MenuItem key={phase.index} data-job-phase-choice={phase.index} selected={phase.index === model.phaseIndex}
+            onClick={() => { setPhaseAnchor(null); api().nastavFazi(phase.index); refresh(); }}>
+            {phase.name}
+          </MenuItem>
+        ))}
+      </Menu>
+
+      <Dialog open={checklistOpen} onClose={() => setChecklistOpen(false)} data-job-checklist-dialog={checklistOpen ? true : undefined} data-p="checklist">
+        <DialogTitle>{checklist?.name || "Checklist"}</DialogTitle>
+        <DialogContent>
+          {checklist?.items.length ? checklist.items.map((item) => (
+            <FormControlLabel key={item.index} data-job-checklist-row={item.index}
+              control={
+                <Checkbox checked={item.done} inputProps={{ "aria-label": item.text, "data-checklist-item": item.index }}
+                  onChange={() => { api().prepniPolozkuChecklistu(item.index); refresh(); }} />
+              }
+              label={item.text} />
+          )) : <p>Nothing to tick for this kind of work.</p>}
+        </DialogContent>
+        <DialogActions><Button onClick={() => setChecklistOpen(false)}>Done</Button></DialogActions>
+      </Dialog>
+
+      <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} data-p="potvrzeni" data-job-delete-dialog={deleteOpen ? true : undefined}>
+        <DialogTitle>Delete job</DialogTitle>
+        <DialogContent>
+          <p>The job and its unpaid invoices will be deleted. Paid payments stay in Cash. Undo is available from Jobs for a short time.</p>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteOpen(false)}>Cancel</Button>
+          <Button ref={deleteConfirm} color="error" variant="outlined" data-job-delete-confirm data-akce="smazOpravdu"
+            onClick={() => { if (typeof window.Etalon?.pohyb?.drzeni !== "function") { setDeleteOpen(false); api().smazPoPotvrzeni(); } }}>
+            Hold to delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+}

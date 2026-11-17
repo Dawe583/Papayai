@@ -1,0 +1,532 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Box,
+  Button,
+  Card,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  MenuItem,
+  TextField,
+} from "@mui/material";
+import AppIcon from "../AppIcon.jsx";
+import { subscribeDataChanged } from "../data-events.js";
+import "./work.css";
+
+/* Lide a vztahy. Seznam i kanonicky detail klienta ziji v jednom souboru,
+   protoze oba ctou stejnou modelovou vrstvu D. Zadny zaznam se tady nevytvari
+   jako ukazka: prazdny registr je pocatecni stav.(void) */
+
+const STATUS = { lead: "Lead", klient: "Client", ztraceny: "Lost" };
+const FILTERS = [
+  ["all", "Everyone"],
+  ["lead", "Leads"],
+  ["klient", "Clients"],
+  ["ztraceny", "Lost"],
+];
+const ACTIVITY_TYPES = [
+  ["hovor", "Call"],
+  ["mail", "Email"],
+  ["schuzka", "Meeting"],
+  ["poznamka", "Note"],
+];
+/* Lhuty slibu nosi LHUTY v 40-obchod.js:2922; taz ctyrka, aby slib vznikl
+   ze stejnych vah jako v klasickem detailu. */
+const PROMISE_DUE = [
+  ["Today", 0],
+  ["Tomorrow", 1],
+  ["In three days", 3],
+  ["In a week", 7],
+];
+
+function data() {
+  const D = window.Etalon?.data;
+  if (!D) throw new Error("Papayai People data is unavailable");
+  return D;
+}
+
+function money(value) {
+  return `${data().cislo(Number(value) || 0)} Kc`;
+}
+
+function dateLabel(value) {
+  if (!value) return "No contact recorded";
+  return data().datum(data().zDne(value));
+}
+
+function writePromise(clientId, text, days) {
+  const D = data();
+  const when = D.posun(D.dnes(), days);
+  let id = null;
+  D.zmen((d) => {
+    const row = {
+      id: `s${Math.random().toString(36).slice(2, 10)}`,
+      text,
+      komu: clientId,
+      termin: D.den(when),
+      splneno: false,
+      kdo: D.ja(),
+    };
+    (d.sliby = d.sliby || []).push(row);
+    id = row.id;
+  });
+  return id;
+}
+
+function readModel() {
+  const D = data();
+  const summaries = D.souhrnyKlientu();
+  const calls = new Map(D.dnesObvolat().map((item) => [item.klient, item]));
+  const jobsByClient = new Map();
+  (D.db.zakazky || []).forEach((job) => {
+    if (!job || job.faze >= 6) return;
+    const jobs = jobsByClient.get(job.klient) || [];
+    jobs.push(job);
+    jobsByClient.set(job.klient, jobs);
+  });
+  const clients = (D.db.klienti || []).filter(Boolean).map((client) => {
+    const summary = summaries.podleId[client.id];
+    return {
+      id: client.id,
+      name: client.jmeno || "Unnamed client",
+      contact: client.kontakt || "",
+      website: client.web || "",
+      source: client.odkud || "",
+      note: client.poznamka || "",
+      tags: Array.isArray(client.stitky) ? client.stitky : [],
+      status: client.stav || "klient",
+      spent: summary?.obrat || 0,
+      owed: (D.db.platby || []).reduce((sum, payment) => {
+        if (!payment || payment.zaplaceno || !payment.vystaveno) return sum;
+        const job = (D.db.zakazky || []).find((row) => row && row.id === payment.zakazka);
+        if (!job || job.klient !== client.id) return sum;
+        return sum + (Number(payment.castka) || 0);
+      }, 0),
+      relationship: D.teplo(client.id, undefined, summaries),
+      jobs: jobsByClient.get(client.id) || [],
+      activity: calls.get(client.id) || null,
+    };
+  }).sort((a, b) => {
+    if (a.activity && !b.activity) return -1;
+    if (!a.activity && b.activity) return 1;
+    if (a.activity && b.activity && a.activity.duvody.length !== b.activity.duvody.length) {
+      return b.activity.duvody.length - a.activity.duvody.length;
+    }
+    if (a.relationship.teplo !== b.relationship.teplo) return a.relationship.teplo - b.relationship.teplo;
+    return a.name.localeCompare(b.name);
+  });
+  return {
+    clients,
+    counts: {
+      all: clients.length,
+      lead: clients.filter((c) => c.status === "lead").length,
+      klient: clients.filter((c) => c.status === "klient").length,
+      ztraceny: clients.filter((c) => c.status === "ztraceny").length,
+    },
+  };
+}
+
+function readProfile(id) {
+  if (!id) return null;
+  return {
+    id,
+    history: data().osaKlienta(id, 8),
+    contacts: window.Etalon.klientiPlus?.kontakty(id) || [],
+  };
+}
+
+function historyText(value) {
+  const translate = window.Etalon?.denik?.anglicky;
+  return typeof translate === "function" ? translate(value) : value;
+}
+
+function Field({ label, inputProps, children, ...rest }) {
+  return <TextField fullWidth label={label} inputProps={inputProps} {...rest}>{children}</TextField>;
+}
+
+function Sheet({ open, title, onClose, children }) {
+  return (
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+      <DialogTitle>{title}</DialogTitle>
+      <DialogContent><div className="work-form" style={{ marginTop: "var(--s1)" }}>{children}</div></DialogContent>
+      <DialogActions><Button onClick={onClose}>Cancel</Button></DialogActions>
+    </Dialog>
+  );
+}
+
+function ClientHistory({ entries }) {
+  if (!entries.length) {
+    return <div className="work-empty"><AppIcon name="history" size={32} barva="var(--neu-ink-2)" aria-hidden="true" /><p className="work-empty-copy">This relationship has no recorded history yet.</p></div>;
+  }
+  return (
+    <ul className="work-list" data-p="historie">
+      {entries.map((entry, index) => (
+        <li className="work-row" key={`${entry.druh}-${entry.id}-${entry.kdy}-${index}`} data-people-history={entry.druh}>
+          <span className="work-row-main"><time dateTime={entry.kdy}>{dateLabel(entry.kdy)}</time><span className="work-row-sub">{historyText(entry.co)}</span></span>
+          {entry.kontakt && <Chip size="small" label="Contact" />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ClientProfile({ client, profile, onRefresh }) {
+  const [activityType, setActivityType] = useState("hovor");
+  const [activityText, setActivityText] = useState("");
+  const [nextStep, setNextStep] = useState("");
+  const [nextDate, setNextDate] = useState("");
+  const [activityError, setActivityError] = useState("");
+  const [statusDialog, setStatusDialog] = useState("");
+  const [statusReason, setStatusReason] = useState("");
+  const [statusError, setStatusError] = useState("");
+  const [contactDialog, setContactDialog] = useState(false);
+  const [contactDraft, setContactDraft] = useState({ name: "", role: "", email: "", phone: "" });
+  const [contactError, setContactError] = useState("");
+  const [promiseDialog, setPromiseDialog] = useState(false);
+  const [promiseDraft, setPromiseDraft] = useState("");
+  const [promiseDue, setPromiseDue] = useState(PROMISE_DUE[0][0]);
+  const [promiseError, setPromiseError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const deleteRef = useRef(null);
+
+  /* Drzeni smazani karty: jediny dotek by bral cizi jmeno a cizi zakazky. */
+  useEffect(() => {
+    const el = deleteRef.current;
+    const drzeni = window.Etalon?.pohyb?.drzeni;
+    if (!el || typeof drzeni !== "function") return undefined;
+    const prah = Number(el.getAttribute("data-drzeni")) || 420;
+    return drzeni(el, prah, () => {
+      const handler = window.Etalon?.klientiUkony?.smazKlienta;
+      if (typeof handler === "function") { setActionError(""); handler(client.id); }
+      else setActionError("Deleting a card is unavailable.");
+    });
+  }, [client.id]);
+
+  useEffect(() => {
+    setActivityText(""); setNextStep(""); setNextDate(""); setActivityError("");
+  }, [client.id]);
+
+  const logActivity = (event) => {
+    event.preventDefault();
+    if (!activityText.trim()) { setActivityError("Write what happened before saving the activity."); return; }
+    const id = data().novaAktivita({ klient: client.id, druh: activityType, text: activityText.trim(), dalsiKrok: nextStep.trim(), dalsiKdy: nextDate });
+    if (!id) { setActivityError("The activity was not saved. Check the client and date."); return; }
+    setActivityText(""); setNextStep(""); setNextDate(""); setActivityError(""); onRefresh();
+  };
+
+  const changeStatus = (event) => {
+    event.preventDefault();
+    const id = data().prevedLeada(client.id, statusDialog, statusReason.trim());
+    if (!id) { setStatusError("The client status did not change."); return; }
+    setStatusDialog(""); setStatusReason(""); setStatusError(""); onRefresh();
+  };
+
+  const addContact = (event) => {
+    event.preventDefault();
+    const id = window.Etalon.klientiPlus?.pridejKontakt(client.id, {
+      jmeno: contactDraft.name, role: contactDraft.role, mail: contactDraft.email, tel: contactDraft.phone,
+    });
+    if (!id) { setContactError("A contact person needs a name."); return; }
+    setContactDialog(false); setContactDraft({ name: "", role: "", email: "", phone: "" }); setContactError(""); onRefresh();
+  };
+
+  const savePromise = (event) => {
+    event.preventDefault();
+    if (!promiseDraft.trim()) { setPromiseError("Write what you promised before saving it."); return; }
+    const days = Number(PROMISE_DUE.find(([label]) => label === promiseDue)?.[1] ?? 0);
+    if (!writePromise(client.id, promiseDraft.trim(), days)) { setPromiseError("The promise was not saved. Check the client."); return; }
+    setPromiseDialog(false); setPromiseDraft(""); setPromiseDue(PROMISE_DUE[0][0]); setPromiseError(""); onRefresh();
+  };
+
+  const runAction = (name, message) => {
+    const handler = window.Etalon?.klientiUkony?.[name];
+    if (typeof handler !== "function") { setActionError(message); return; }
+    setActionError("");
+    if (name === "pipeline") handler();
+    else handler(client.id);
+  };
+
+  const age = client.relationship.kdy ? `${client.relationship.dnu} days since contact` : "No contact recorded";
+
+  return (
+    <article className="work-root" data-view="klient" data-p="detail-klienta" data-people-selected-id={client.id}>
+      <div className="work-head">
+        <div className="work-head-copy">
+          <p className="work-eyebrow">Relationship workspace</p>
+          <h2 className="work-title">{client.name}</h2>
+          <p className="work-intro">Status {STATUS[client.status] || STATUS.klient} · {age}</p>
+        </div>
+      </div>
+
+      <div className="work-toolbar" data-p="akce-klienta">
+        <Button variant="outlined" data-people-add-contact onClick={() => { setContactError(""); setContactDialog(true); }} sx={{ minHeight: 44 }}>Add contact</Button>
+        {client.status === "lead" && (
+          <>
+            <Button variant="contained" data-people-convert="klient" data-pole="stav" onClick={() => { setStatusError(""); setStatusDialog("klient"); }} sx={{ minHeight: 44 }}>Convert to client</Button>
+            <Button variant="outlined" data-people-convert="ztraceny" onClick={() => { setStatusError(""); setStatusDialog("ztraceny"); }} sx={{ minHeight: 44 }}>Mark lost</Button>
+          </>
+        )}
+        {/* Slib, posta a pipeline patri karte klienta; smazani je jedine tlacitko s drzenim. */}
+        <Button variant="outlined" data-people-promise data-akce="slib" onClick={() => { setPromiseError(""); setPromiseDialog(true); }} sx={{ minHeight: 44 }}>Promise</Button>
+        <Button variant="outlined" data-people-email data-akce="crmEmail" onClick={() => runAction("email", "Email templates are unavailable.")} sx={{ minHeight: 44 }}>E-mail template</Button>
+        <Button variant="outlined" data-people-pipeline data-akce="crmPipeline" onClick={() => runAction("pipeline", "Pipeline is unavailable.")} sx={{ minHeight: 44 }}>Pipeline</Button>
+        <Button variant="outlined" color="error" ref={deleteRef} className="q-btn drzeni" data-people-delete-client data-akce="smazKlienta" data-drzeni="420" sx={{ minHeight: 44 }}>Delete client</Button>
+      </div>
+      {actionError && <p className="work-notice work-notice-error" role="alert">{actionError}</p>}
+
+      {client.activity && (
+        <Box className="work-notice work-notice-warn" data-people-attention>
+          <strong>{client.activity.duvody.length} reasons to contact {client.name}</strong>
+          <ul>{client.activity.duvody.map((reason, index) => <li key={index}>{reason.proc}</li>)}</ul>
+        </Box>
+      )}
+
+      <div className="work-facts">
+        <div className="work-fact"><span>Paid to date</span><strong data-people-spent data-p="clObrat">{money(client.spent)}</strong></div>
+        <div className="work-fact"><span>Still owed</span><strong data-people-owed>{money(client.owed)}</strong></div>
+        <div className="work-fact"><span>Active jobs</span><strong>{client.jobs.length}</strong></div>
+        <div className="work-fact"><span>Last contact</span><strong>{dateLabel(client.relationship.kdy)}</strong></div>
+      </div>
+
+      <div className="work-split">
+        <div className="work-rail">
+          <Card className="work-card work-card-pad" data-p="mail">
+            <h2 className="work-card-title">Contacts</h2>
+            {client.contact && <p>{client.contact}</p>}
+            {client.website && <a href={client.website} target="_blank" rel="noreferrer" data-p="adresa">{client.website}</a>}
+            {!client.contact && !client.website && !profile.contacts.length && <p className="work-empty-copy">No contact details recorded.</p>}
+            {profile.contacts.length > 0 && (
+              <ul className="work-list">
+                {profile.contacts.map((contact) => (
+                  <li className="work-row" key={contact.id} data-people-contact-id={contact.id}>
+                    <span className="work-row-main"><strong>{contact.jmeno}</strong>{contact.role && <span className="work-row-sub">{contact.role}</span>}
+                      {contact.mail && <a href={`mailto:${contact.mail}`}>{contact.mail}</a>}
+                      {contact.tel && <a href={`tel:${contact.tel}`}>{contact.tel}</a>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {client.source && <p className="work-row-sub">Source · {client.source}</p>}
+            {client.tags.length > 0 && <p className="work-row-sub">{client.tags.join(" · ")}</p>}
+            {client.note && <p className="work-row-sub">{client.note}</p>}
+          </Card>
+
+          <Card className="work-card work-card-pad" data-p="zakazky">
+            <h2 className="work-card-title">Jobs <span>{client.jobs.length}</span></h2>
+            {client.jobs.length ? (
+              <ul className="work-list">
+                {client.jobs.map((job) => (
+                  <li className="work-row" key={job.id}>
+                    <span className="work-row-main"><a href={`#zakazka:${job.id}`} data-go="zakazka" data-id={job.id} style={{ color: "inherit", textDecoration: "none" }}>
+                      <strong>{job.nazev || job.cislo || "Job"}</strong></a><span className="work-row-sub">{job.dalsiKrok || "No next step recorded"}</span></span>
+                    {job.termin && <time dateTime={job.termin}>{dateLabel(job.termin)}</time>}
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="work-empty-copy">No active jobs on the bench.</p>}
+          </Card>
+        </div>
+
+        <div className="work-rail">
+          <Card className="work-card work-card-pad">
+            <h2 className="work-card-title">Log an activity</h2>
+            <form className="work-form" onSubmit={logActivity}>
+              <TextField select label="Activity type" value={activityType} onChange={(e) => setActivityType(e.target.value)}>
+                {ACTIVITY_TYPES.map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+              </TextField>
+              <Field label="What happened" value={activityText} onChange={(e) => setActivityText(e.target.value)} required
+                inputProps={{ maxLength: 500, "data-people-activity-text": true }} />
+              <Field label="Next step" value={nextStep} onChange={(e) => setNextStep(e.target.value)} inputProps={{ maxLength: 120, "data-people-next-step": true }} />
+              <Field label="Follow-up date" type="date" value={nextDate} onChange={(e) => setNextDate(e.target.value)} InputLabelProps={{ shrink: true }} inputProps={{ "data-people-followup-date": true }} />
+              <Button type="submit" variant="contained" data-people-save-activity data-akce="crmAktivita" sx={{ minHeight: 48 }}>Save activity</Button>
+            </form>
+            {activityError && <p className="work-notice work-notice-error" role="alert">{activityError}</p>}
+          </Card>
+
+          <Card className="work-card work-card-pad">
+            <h2 className="work-card-title">Relationship history</h2>
+            <ClientHistory entries={profile.history} />
+          </Card>
+        </div>
+      </div>
+
+      <Sheet open={Boolean(statusDialog)} title={`Convert ${client.name} to ${STATUS[statusDialog]?.toLowerCase()}`} onClose={() => setStatusDialog("")}>
+        <form onSubmit={changeStatus}>
+          <p className="work-row-sub">A reason is saved to the client history.</p>
+          <Field autoFocus required label="Reason" value={statusReason} onChange={(e) => setStatusReason(e.target.value)} inputProps={{ maxLength: 200 }} />
+          {statusError && <p className="work-notice work-notice-error" role="alert">{statusError}</p>}
+          <DialogActions><Button type="submit" variant="contained">Save status</Button></DialogActions>
+        </form>
+      </Sheet>
+
+      <Sheet open={promiseDialog} title={`Promise, ${client.name}`} onClose={() => setPromiseDialog(false)}>
+        <form onSubmit={savePromise}>
+          <Field autoFocus required multiline minRows={2} label="What did you promise" value={promiseDraft}
+            onChange={(e) => setPromiseDraft(e.target.value)} inputProps={{ maxLength: 90, "data-people-promise-text": true }} />
+          <TextField select label="By when" value={promiseDue} onChange={(e) => setPromiseDue(e.target.value)} inputProps={{ "data-people-promise-due": true }}>
+            {PROMISE_DUE.map(([label]) => <MenuItem key={label} value={label}>{label}</MenuItem>)}
+          </TextField>
+          {promiseError && <p className="work-notice work-notice-error" role="alert">{promiseError}</p>}
+          <DialogActions><Button type="submit" variant="contained" data-people-promise-save>Save promise</Button></DialogActions>
+        </form>
+      </Sheet>
+
+      <Sheet open={contactDialog} title="Add a contact person" onClose={() => setContactDialog(false)}>
+        <form onSubmit={addContact}>
+          <Field autoFocus required label="Name" value={contactDraft.name} onChange={(e) => setContactDraft({ ...contactDraft, name: e.target.value })} />
+          <Field label="Role" value={contactDraft.role} onChange={(e) => setContactDraft({ ...contactDraft, role: e.target.value })} />
+          <Field label="Email" type="email" value={contactDraft.email} onChange={(e) => setContactDraft({ ...contactDraft, email: e.target.value })} />
+          <Field label="Phone" value={contactDraft.phone} onChange={(e) => setContactDraft({ ...contactDraft, phone: e.target.value })} />
+          {contactError && <p className="work-notice work-notice-error" role="alert">{contactError}</p>}
+          <DialogActions><Button type="submit" variant="contained">Save contact</Button></DialogActions>
+        </form>
+      </Sheet>
+    </article>
+  );
+}
+
+export default function ClientsWorkspace() {
+  const [model, setModel] = useState(readModel);
+  const [selectedId, setSelectedId] = useState(() => model.clients[0]?.id || null);
+  const [selectedProfile, setSelectedProfile] = useState(() => readProfile(model.clients[0]?.id || null));
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [visibleCount, setVisibleCount] = useState(30);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createDraft, setCreateDraft] = useState({ name: "", contact: "", website: "" });
+  const [createError, setCreateError] = useState("");
+  const [duplicates, setDuplicates] = useState([]);
+  const [duplicatesConfirmed, setDuplicatesConfirmed] = useState(false);
+
+  /* Argument z odkazu (jdi("klient", id)) cte ram pres app.arg, ne z trasy. */
+  useEffect(() => {
+    const id = window.Etalon?.app?.arg || null;
+    if (!id) return;
+    setSelectedId(id);
+    setSelectedProfile(readProfile(id));
+  }, []);
+
+  useEffect(() => subscribeDataChanged(() => {
+    setModel(readModel());
+    setSelectedProfile(readProfile(selectedId));
+  }), [selectedId]);
+
+  useEffect(() => {
+    if (selectedId && !model.clients.some((client) => client.id === selectedId)) {
+      setSelectedId(null); setSelectedProfile(null);
+    }
+  }, [model, selectedId]);
+
+  const filteredClients = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return model.clients.filter((client) => {
+      if (filter !== "all" && client.status !== filter) return false;
+      if (!needle) return true;
+      return [client.name, client.contact, client.website, ...client.tags].join(" ").toLowerCase().includes(needle);
+    });
+  }, [filter, model.clients, query]);
+
+  const visibleClients = useMemo(() => {
+    const visible = filteredClients.slice(0, visibleCount);
+    const selected = filteredClients.find((client) => client.id === selectedId);
+    if (selected && !visible.includes(selected)) visible.push(selected);
+    return visible;
+  }, [filteredClients, selectedId, visibleCount]);
+
+  const selected = model.clients.find((client) => client.id === selectedId) || null;
+  const selectClient = (id) => { setSelectedId(id); setSelectedProfile(readProfile(id)); };
+
+  const createClient = (event) => {
+    event.preventDefault();
+    const D = data();
+    const name = createDraft.name.trim();
+    if (!name) { setCreateError("Enter a client name."); return; }
+    const matches = D.duplicity({ jmeno: name, kontakt: createDraft.contact, web: createDraft.website });
+    if (matches.length && !duplicatesConfirmed) { setDuplicates(matches); setDuplicatesConfirmed(true); return; }
+    const id = D.novyKlient({ jmeno: name, kontakt: createDraft.contact.trim(), web: createDraft.website.trim() });
+    if (!id) { setCreateError("The client was not saved."); return; }
+    setSelectedId(id); setSelectedProfile(readProfile(id)); setModel(readModel());
+    setQuery(""); setFilter("all"); setVisibleCount(30); setCreateOpen(false);
+    setCreateDraft({ name: "", contact: "", website: "" }); setCreateError(""); setDuplicates([]); setDuplicatesConfirmed(false);
+  };
+
+  return (
+    <Box className="work-root people-workspace" data-view="klienti" data-ui="people-workspace" data-p="prehled-klientu">
+      <div className="work-head">
+        <div className="work-head-copy">
+          <p className="work-eyebrow">People · relationship register</p>
+          <h1 className="work-title">Clients</h1>
+          <p className="work-intro">Who needs a next step, what has happened, and where the work stands.</p>
+        </div>
+        <Button variant="contained" data-people-add-client onClick={() => { setCreateError(""); setDuplicates([]); setDuplicatesConfirmed(false); setCreateOpen(true); }} sx={{ minHeight: 48 }}>Add client</Button>
+      </div>
+
+      <div className="work-split">
+        <Card className="work-card work-card-pad" data-people-directory data-p="seznam">
+          <div className="work-actions"><span className="work-grow">Showing {visibleClients.length} of {filteredClients.length} clients</span><strong>{model.counts.all} total</strong></div>
+          <Field label="Search people" value={query} onChange={(e) => { setQuery(e.target.value); setVisibleCount(30); }} inputProps={{ "data-people-search": true }} />
+          <div className="work-chip-row" aria-label="Filter clients">
+            {FILTERS.map(([value, label]) => (
+              <Button key={value} data-people-filter={value} aria-pressed={filter === value} variant={filter === value ? "contained" : "outlined"}
+                onClick={() => { setFilter(value); setVisibleCount(30); }} sx={{ minHeight: 44 }}>
+                {label} <span>{value === "all" ? model.counts.all : model.counts[value]}</span>
+              </Button>
+            ))}
+          </div>
+          <ul className="work-list" aria-label="Clients">
+            {visibleClients.map((client) => (
+              <li key={client.id}>
+                <Button fullWidth data-people-client-id={client.id} aria-pressed={client.id === selectedId}
+                  variant={client.id === selectedId ? "contained" : "outlined"} onClick={() => selectClient(client.id)}
+                  sx={{ justifyContent: "space-between", minHeight: 44, textTransform: "none" }}>
+                  <span className="work-row-main"><strong>{client.name}</strong>
+                    <span className="work-row-sub">{client.activity ? client.activity.duvody[0].proc : (client.relationship.kdy ? `${client.relationship.dnu} days since contact` : "No contact recorded")}</span>
+                  </span>
+                  <Chip size="small" label={STATUS[client.status] || STATUS.klient} />
+                </Button>
+              </li>
+            ))}
+            {!visibleClients.length && (
+              <li className="work-empty">
+                <strong>{model.clients.length ? "No matching clients" : "No client relationships yet"}</strong>
+                <p className="work-empty-copy">{model.clients.length ? "Change the search or status filter." : "Add the first real client record to start the relationship register."}</p>
+              </li>
+            )}
+          </ul>
+          {visibleClients.length < filteredClients.length && (
+            <Button data-people-load-more onClick={() => setVisibleCount((current) => current + 30)}>
+              Load {Math.min(30, filteredClients.length - visibleClients.length)} more clients
+            </Button>
+          )}
+        </Card>
+
+        <main aria-label="Selected client" style={{ minWidth: 0 }}>
+          {selected ? (
+            <ClientProfile key={selected.id} client={selected}
+              profile={selectedProfile?.id === selected.id ? selectedProfile : readProfile(selected.id)}
+              onRefresh={() => { setModel(readModel()); setSelectedProfile(readProfile(selected.id)); }} />
+          ) : (
+            <Card className="work-card work-card-pad"><div className="work-empty">
+              <h2 className="work-empty-title">{visibleClients.length ? "Choose a relationship" : "Start with a real client"}</h2>
+              <p className="work-empty-copy">{visibleClients.length ? "Select a person from the register to review history and log a next step." : "The register stays empty until you add your own client data."}</p>
+            </div></Card>
+          )}
+        </main>
+      </div>
+
+      <Sheet open={createOpen} title="Add a client" onClose={() => setCreateOpen(false)}>
+        <form onSubmit={createClient}>
+          <Field autoFocus required label="Name" value={createDraft.name} onChange={(e) => { setCreateDraft({ ...createDraft, name: e.target.value }); setDuplicates([]); setDuplicatesConfirmed(false); setCreateError(""); }} inputProps={{ maxLength: 60, "data-people-create-name": true }} />
+          <Field label="Main contact" value={createDraft.contact} onChange={(e) => setCreateDraft({ ...createDraft, contact: e.target.value })} inputProps={{ "data-people-create-contact": true }} />
+          <Field label="Website" type="url" value={createDraft.website} onChange={(e) => setCreateDraft({ ...createDraft, website: e.target.value })} inputProps={{ "data-people-create-website": true }} />
+          {duplicates.length > 0 && <p className="work-notice" role="status">{duplicates.length} possible matching record{duplicates.length === 1 ? "" : "s"}. Review the register, then confirm if this is a separate client.</p>}
+          {createError && <p className="work-notice work-notice-error" role="alert">{createError}</p>}
+          <DialogActions><Button type="submit" variant="contained" data-people-save-client>{duplicates.length ? "Create separate client" : "Create client"}</Button></DialogActions>
+        </form>
+      </Sheet>
+    </Box>
+  );
+}
