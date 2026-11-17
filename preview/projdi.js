@@ -3050,8 +3050,12 @@ async function prazdnaAppka(b, ukony) {
     // Postranní lišta React pláště vystavuje D66_GROUPS, tedy i cesty, které
     // nejsou trvalými moduly (ridic, terminy, data a další). Počet modulů
     // se proto počítá nad průnikem s MODULY; počet se nijak nesnižuje.
+    // Brána tu kontroluje OBSAH menu, ne to, zda je lišta vykreslená. Původní
+    // filtr `getBoundingClientRect().width > 0` vyhazoval všech 35 nav-linků,
+    // protože `appshell.css:270-277` skrývá `.app-shell-drawer` na 390px, takže
+    // chybělo všech 20 MODULY tras. Čteme proto DOM bez filtru viditelnosti.
     const actual = Array.from(document.querySelectorAll('[data-ui="app-nav-link"][data-route]'))
-      .filter(e => e.getBoundingClientRect().width > 0).map(e => e.dataset.route);
+      .map(e => e.dataset.route);
     const moduly = actual.filter(k => permanent.includes(k));
     const voice = document.querySelector('[data-ui="app-capture"]');
     const chybi = permanent.filter(k => !actual.includes(k));
