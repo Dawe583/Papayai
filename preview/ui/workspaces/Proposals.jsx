@@ -23,7 +23,11 @@ function data() {
 
 function mlciDnu(n) {
   if (n.stav !== "odeslaná" || !n.odeslano) return 0;
-  return Math.max(0, Math.round((data().dnes() - data().zDne(n.odeslano)) / data().DEN));
+  /* N10: DEN je konstanta datoveho kontraktu, ale pri chybe nacteni muze
+     byt 0. Bez zalohy by vzniklo Infinity a chip by ukazoval "Silent
+     Infinity days". Zaloha 1 zpusobi jen hrubejsi zaokrouhleni, ne lez. */
+  const den = data().DEN || 1;
+  return Math.max(0, Math.round((data().dnes() - data().zDne(n.odeslano)) / den));
 }
 
 function mlci(n) { return mlciDnu(n) >= TICHO_POPLACH; }
@@ -51,6 +55,95 @@ function stateLabel(n, silentDays) {
   return silentDays ? `Waiting ${data().dnu(silentDays)}` : "Sent today";
 }
 
+/* D79: stav neni jen text. Barva chipu nese stejny vyznam jako v legacy
+   modulu (40-obchod.js:2384-2390: obrys, pozor, varovani), ale bere hotove
+   hodnoty z theme.jsx, ktere jsou odvozene z --apa-* tokenu. Zadny novy hex,
+   zadna nova dep, zustava i textova znacka, takze barva neni jediny nositel
+   vyznamu (Apple HIG: barva nikdy neni jedinym nositelem vyznamu). */
+function stavTone(n, silentDays) {
+  if (n.stav === "rozepsaná") return "default";
+  if (n.stav === "přijatá") return "success";
+  if (n.stav === "odmítnutá") return "error";
+  if (n.stav === "odeslaná") return silentDays >= TICHO_POPLACH || mlci(n) ? "warning" : "info";
+  return "default";
+}
+
+/* D79: jeden lokalni slovnik pro seznam, cipy, filtry a prazdny stav.
+   Selectory jsou vzdy pod .proposals-d79, takze zadne pravidlo neutece do
+   cizi oblasti ani do skryte legacy vrstvy. Vsechny hodnoty jsou --apa-*
+   tokeny; zadny novy odstin, zadny novy rozestup, zadna zakazana pomlcka. */
+const D79_STYLE = `
+.proposals-d79 { color: var(--apa-text); font-family: var(--apa-font-family); }
+.proposals-d79 .work-eyebrow { font-size: var(--apa-font-size-xs); }
+.proposals-d79 .work-intro {
+  font-size: var(--apa-font-size-sm);
+  line-height: var(--apa-line-base);
+  color: var(--apa-text-secondary);
+}
+.proposals-d79 .proposals-d79-filter {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--apa-s1);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.proposals-d79 .proposals-d79-filter::-webkit-scrollbar { display: none; }
+.proposals-d79 .proposals-d79-filter .MuiButton-root {
+  flex: 0 0 auto;
+  min-width: var(--apa-touch);
+  min-height: var(--apa-touch);
+  font-size: var(--apa-font-size-sm);
+  line-height: var(--apa-line-base);
+}
+.proposals-d79 .proposals-d79-filter .MuiButton-root:focus-visible {
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
+}
+.proposals-d79 .proposals-d79-row {
+  flex-wrap: wrap;
+  padding: var(--apa-s1) var(--apa-s2);
+  transition: background var(--apa-duration-fast) var(--apa-ease);
+}
+.proposals-d79 .proposals-d79-row:hover { background: var(--apa-action-hover); }
+.proposals-d79 .proposals-d79-row:active { background: var(--apa-action-selected); }
+.proposals-d79 .proposals-d79-row:focus-visible {
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
+}
+.proposals-d79 .proposals-d79-main {
+  flex: 1 1 12ch;
+  min-width: 0;
+  font-size: var(--apa-font-size-md);
+  line-height: var(--apa-line-base);
+  overflow-wrap: anywhere;
+}
+.proposals-d79 .proposals-d79-row .MuiChip-root {
+  flex: 0 1 auto;
+  max-width: 60%;
+}
+/* N12: MUI ma velikost pisma na .MuiChip-label. Pravidlo na korenu by bylo
+   mrtva, proto zde ridime jen radkovani a velikost nechavame theme.jsx. */
+.proposals-d79 .proposals-d79-row .MuiChip-label {
+  line-height: var(--apa-line-base);
+}
+.proposals-d79 .proposals-d79-amount {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--apa-text);
+  font-size: var(--apa-font-size-md);
+  font-weight: var(--apa-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--apa-line-tight);
+}
+.proposals-d79 .proposals-d79-silent {
+  margin-top: var(--apa-s1);
+  font-size: var(--apa-font-size-xs);
+}
+`;
+
 function uspesnost() {
   let prijate = 0, odmitnute = 0;
   (data().db.nabidky || []).forEach((n) => {
@@ -71,7 +164,11 @@ function nejcastejsiDuvod() {
     mapa[d] = (mapa[d] || 0) + 1;
     if (mapa[d] > kolik) { kolik = mapa[d]; nej = d; }
   });
-  return { duvod: nej, kolik };
+  /* N09: duvod se v mapě skladuje malymi pismeny, aby se "Price" a "price"
+     spojily do jedne skupiny. Jako hotova veta vsak nize vede nizke pismeno
+     k divnemu ctani. Kapitalizujeme az navrat, ne klic, takze seskupeni
+     zustava stejne a zadne realni data se nemeni. */
+  return { duvod: nej ? nej.charAt(0).toUpperCase() + nej.slice(1) : "", kolik };
 }
 
 function posunStav(id, stav, duvodText) {
@@ -107,6 +204,10 @@ export default function ProposalsWorkspace() {
   const duvod = nejcastejsiDuvod();
   const bezKlientu = !(data().db.klienti || []).length;
   const viditelne = poradi.filter((x) => !filtr || x.n.stav === filtr);
+  /* N08: prazdny vysledek filtru neni prazdna databaze. Bez rozlisovani
+     uvadel "No proposals" a nabizel Log a proposal, i kdyz nabidky existuji
+     a staci zrusit filtr. Vsechny data-* a cesta pres D.zmen() zustavaji. */
+  const jenFiltr = Boolean(filtr) && poradi.length > 0 && viditelne.length === 0;
 
   const tukni = (n) => {
     if (n.stav === "rozepsaná") {
@@ -174,7 +275,11 @@ export default function ProposalsWorkspace() {
   };
 
   return (
-    <Box className="work-root proposals-workspace" data-view="nabidky" data-ui="proposals-workspace" data-p="prehled-nabidek">
+    <Box className="work-root proposals-workspace proposals-d79" data-view="nabidky" data-ui="proposals-workspace" data-p="prehled-nabidek">
+      {/* D79: lokalni styl bez noveho CSS souboru. Selectory jsou uzamcene
+          pod .proposals-d79, takze se zadne pravidlo nevyviji do cizich
+          workspacu ani do skryte legacy vrstvy. */}
+      <style>{D79_STYLE}</style>
       <div className="work-head">
         <div className="work-head-copy">
           <p className="work-eyebrow">Proposals · offers</p>
@@ -184,13 +289,30 @@ export default function ProposalsWorkspace() {
         <Card className="work-card work-card-pad" data-p="cekani">
           <span className="work-metric-label">Waiting for reply</span>
           <strong className="work-metric-value">{data().cislo(cekaCastka)} Kč</strong>
-          <span className="work-row-sub">{ticho ? `${ticho} silent ${data().dnu(nejdelsiTicho)}` : "nobody silent"}</span>
+          {/* D79: ticho neni dekorativni metadata. Misto 12px podruzneho
+              textu nese vystrahu vyplneny chip z theme palety (bila na
+              --apa-warning ma 5,20:1 v obou kuzich), takze zustava citelny
+              i v Noci, kde by barevny text na tmave ploze propadl. */}
+          {ticho ? (
+            <Chip className="proposals-d79-silent" size="small" color="warning"
+              label={`${ticho} silent ${data().dnu(nejdelsiTicho)}`} />
+          ) : (
+            <span className="work-row-sub">nobody silent</span>
+          )}
         </Card>
       </div>
 
-      <div className="work-toolbar" role="group" aria-label="Filter proposals">
+      {/* D79: pet filtru drzi jeden 44px radek i na 402 bodech. Puvodni
+          work-toolbar je nechal zabalit do tri radku a seznam se na telefonu
+          posunul pod tabbar. Stejny vzor jako Pipeline (work.css:519-528):
+          jeden vodorovne posuvny pruh, zadna filtr se neztrati, minWidth 44
+          drzi i kratke "All" nad HIG cilem. Prave jeden contained (aktivni
+          filtr) zustava, aby rohatka prominence nabidky|402/1440 = 1
+          zustala nedotcena. */}
+      <div className="work-toolbar proposals-d79-filter" role="group" aria-label="Filter proposals"
+        style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", gap: "var(--apa-s1)", minWidth: 0, maxWidth: "100%" }}>
         {[["", "All"], ["rozepsaná", "Drafts"], ["odeslaná", "Sent"], ["přijatá", "Accepted"], ["odmítnutá", "Rejected"]].map(([value, label]) => (
-          <Button key={value || "all"} data-proposal-filter={value} aria-pressed={filtr === value} variant={filtr === value ? "contained" : "outlined"} onClick={() => setFiltr(value)} sx={{ minHeight: 44 }}>{label}</Button>
+          <Button key={value || "all"} data-proposal-filter={value} aria-pressed={filtr === value} variant={filtr === value ? "contained" : "outlined"} onClick={() => setFiltr(value)} sx={{ minHeight: 44, minWidth: 44, flexShrink: 0 }}>{label}</Button>
         ))}
       </div>
 
@@ -205,7 +327,9 @@ export default function ProposalsWorkspace() {
                work-focus pouziva existujici prstenec z work.css:483 a cour
                napovi, ze radek je ovladac. Vsechny data-* a texty zustaji. */
             return (
-              <li className="work-row work-focus" key={n.id} data-proposal-id={n.id} role="button" tabIndex={0}
+              <li className="work-row work-focus proposals-d79-row" key={n.id} data-proposal-id={n.id}
+                role="button" tabIndex={0}
+                aria-label={`${komu}, ${stateLabel(n, x.ticho)}, ${data().cislo(Number(n.cena) || 0)} Kč. Activate to continue.`}
                 style={{ cursor: "pointer" }} onClick={() => tukni(n)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -213,9 +337,15 @@ export default function ProposalsWorkspace() {
                     tukni(n);
                   }
                 }}>
-                <span className="work-row-main"><strong>{komu}</strong></span>
-                <Chip size="small" label={stateLabel(n, x.ticho)} />
-                <strong>{data().cislo(Number(n.cena) || 0)}</strong>
+                <span className="work-row-main proposals-d79-main"><strong>{komu}</strong></span>
+                {/* D79: barva je druha, textualni znacka prvni. maxWidth
+                    zabranuje 200znakovemu duvodu roztrhat radek na 402,
+                    title cely duvod zachova pro ctenare i asistivni techniku. */}
+                <Chip size="small" color={stavTone(n, x.ticho)} label={stateLabel(n, x.ticho)}
+                  title={n.duvod ? `Reason: ${n.duvod}` : undefined} />
+                {/* N11: v metrice i v aria-labelu nese castka jednotku Kč.
+                    Bez ni je radek cisel v seznamu nejednoznamy. */}
+                <strong className="proposals-d79-amount">{data().cislo(Number(n.cena) || 0)} Kč</strong>
               </li>
             );
           })}
@@ -227,9 +357,17 @@ export default function ProposalsWorkspace() {
               skalu VELIKOSTI (32 px) a barva prechazi z legacy --neu-ink-2
               na token --apa-text-secondary ze slovniku --apa-*. */}
           <AppIcon name="briefcase" size="lg" barva="var(--apa-text-secondary)" />
-          <h2 className="work-empty-title">{bezKlientu ? "Add a client first" : "No proposals"}</h2>
-          <p className="work-empty-copy">{bezKlientu ? "Every proposal needs a client. Add a client card to continue." : "Log what you sent, watch how long it lies."}</p>
-          <Button variant="outlined" onClick={pridejNabidku} sx={{ minHeight: 44 }}>{bezKlientu ? "Add a client" : "Log a proposal"}</Button>
+          <h2 className="work-empty-title">{bezKlientu ? "Add a client first" : jenFiltr ? "Nothing in this view" : "No proposals"}</h2>
+          <p className="work-empty-copy">{bezKlientu
+            ? "Every proposal needs a client. Add a client card to continue."
+            : jenFiltr
+              ? "No proposal matches this filter. Show all to see every offer."
+              : "Log what you sent, watch how long it lies."}</p>
+          {jenFiltr ? (
+            <Button variant="outlined" onClick={() => setFiltr("")} sx={{ minHeight: 44 }}>Show all</Button>
+          ) : (
+            <Button variant="outlined" onClick={pridejNabidku} sx={{ minHeight: 44 }}>{bezKlientu ? "Add a client" : "Log a proposal"}</Button>
+          )}
         </div></Card>
       )}
 
@@ -239,7 +377,12 @@ export default function ProposalsWorkspace() {
         <div className="work-fact"><span>Win rate</span><strong>{us.rozhodnuto ? `${us.podil} %` : "none"}</strong></div>
         {duvod.duvod && <div className="work-fact"><span>Most common reason</span><strong>{duvod.duvod}</strong></div>}
       </div>
-      <Button variant="outlined" onClick={pridejNabidku} sx={{ minHeight: 44, alignSelf: "flex-start" }}>{bezKlientu ? "Add a client" : "Log a proposal"}</Button>
+      {/* D79: prazdny stav uz nese svou vlastni vyzvu. Druhy stejny outlined
+          button pod metrikami by byl duplicitni cesta, ktera ctenare nutí
+          rozhodovat, ktery z dvou "Log a proposal" pouzit. */}
+      {viditelne.length ? (
+        <Button variant="outlined" onClick={pridejNabidku} sx={{ minHeight: 44, alignSelf: "flex-start" }}>{bezKlientu ? "Add a client" : "Log a proposal"}</Button>
+      ) : null}
 
       {/* Audit 195 G6: misto holeho MUI Dialogu sdileny UiDialog. Pridava
           aria-modal na Paper, aria-labelledby, aria-describedby, inert pozadi,
@@ -268,7 +411,14 @@ export default function ProposalsWorkspace() {
             <option value="">Choose a client</option>
             {(data().db.klienti || []).map((k) => <option key={k.id} value={k.jmeno}>{k.jmeno}</option>)}
           </TextField>
-          <TextField label="Amount" type="number" inputMode="decimal" fullWidth value={novyCena} onChange={(e) => setNovyCena(e.target.value)} />
+          {/* D79: mikrocopy rika, co cislo zpusobi. Nativni helperText MUI
+              pole popisuje pres aria-describedby, takze se na nej asistivni
+              technika pta spolu s hodnotou. Tokeny v sx funguji i v portalu
+              dialogu, kam se lokalni .proposals-d79 styl nedostane. */}
+          <TextField label="Amount" type="number" inputMode="decimal" fullWidth value={novyCena}
+            onChange={(e) => setNovyCena(e.target.value)}
+            helperText="Amount in CZK. A draft does not start the reply clock."
+            FormHelperTextProps={{ sx: { fontSize: "var(--apa-font-size-xs)", color: "var(--apa-text-secondary)", lineHeight: "var(--apa-line-base)" } }} />
           {/* Audity 187 G4 a 195 G1: holed <Select label> vyrizuje jen outline,
               neprirazuje viditelny <label>. Sjednoceno s polem Client pres
               TextField select; SelectProps.native zustava, options a hodnoty
@@ -299,8 +449,12 @@ export default function ProposalsWorkspace() {
         fullWidth maxWidth="sm"
         data-p="nabidka-rozhodnuti" data-proposal-decision={rozhodnuti ? "true" : undefined}>
         <div className="work-form" style={{ marginTop: "var(--apa-s1)" }}>
+          {/* D79: duvod se uklada jen pri zamitnuti. Bez te vety pole vypada
+              jako povinne pro vsechny ctyri odpovedi a lidi ho plni nadarmo. */}
           <TextField label="Reason for rejection" fullWidth multiline minRows={2}
             value={duvodOdpovedi} onChange={(e) => setDuvodOdpovedi(e.target.value)}
+            helperText="Stored only when you choose Rejected. Up to 200 characters."
+            FormHelperTextProps={{ sx: { fontSize: "var(--apa-font-size-xs)", color: "var(--apa-text-secondary)", lineHeight: "var(--apa-line-base)" } }}
             inputProps={{ "aria-label": "Reason for rejection", maxLength: 200 }} />
         </div>
       </UiDialog>
