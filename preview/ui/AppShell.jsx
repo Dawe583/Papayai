@@ -8,6 +8,9 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import BoltIcon from "@mui/icons-material/Bolt";
 import MicIcon from "@mui/icons-material/Mic";
 import SearchIcon from "@mui/icons-material/Search";
+/* D83 modrovy redesign: nove glyfy z lucide-react. Plus je stredovy Capture,
+   ctyri pozice nesou Home, Briefcase, Wallet a Menu ikonu. */
+import { Home, Briefcase, Wallet, Menu as MenuIcon, Plus } from "lucide-react";
 
 /* Tema a sdilena soucastka prichazeji z paralelnich uzlu THEME a COMP
    (docs/33-react-agent-charters.md:66-95). Pojmenovane importy drzi
@@ -140,18 +143,36 @@ export function navigate(route) {
   return app.aktualni || route;
 }
 
-/* V6-10 (zadani D79): osm polozek tabbaru po 72 px je 576 px, tedy o 174 px
-   vice nez phone 402 px. Puvodni tabbar se proto posouval vodorovne a uzivatele
-   nevedl k nicemu. Nova konvence drzi ctyri primarni skupiny a petou polozkou
-   je Menu; zbyle ctyri D66 skupiny zustavaji vsechny dostupne v jednom
-   otevreni plachty. D66 se nemeni, jen se zpetne nerozdeluje. */
-const MOBILE_TABS = ["Today", "Work", "Money", "People"];
+/* D83 (spec 284, radky 14-19): Instagram lista ma pet pozic. Tri primarni
+   D66 skupiny (Today, Work, Money) sedi po stranach, doprostred prichazi
+   vyvysene Capture tlacitko a petou pozici je Menu. People se presouva do
+   plachty, kde zustavaji i Growth, Operations, Settings a Capture. D66 zustava
+   kompletni, zadna skupina se neztratila. Ctyri taby po 44 px a stred 56 px
+   davaji 232 px, tedy pohodlne pod 375 px bez vodorovneho posunu. */
+const MOBILE_TABS = ["Today", "Work", "Money"];
 const MENU_VALUE = "__menu__";
+const CAPTURE_VALUE = "__capture__";
 const MOBILE_GROUPS = D66_GROUPS.filter((group) => MOBILE_TABS.indexOf(group.title) !== -1);
 const OVERFLOW_GROUPS = D66_GROUPS.filter((group) => MOBILE_TABS.indexOf(group.title) === -1);
 
+/* D83: mapa ctyr vedlejsich tabu na nove lucide glyfy. D66 icon (AppIcon)
+   zustava v nabidce a v plachte, tady ho nahrazuje jednotna sada tahu. */
+const TAB_ICONS = { Today: Home, Work: Briefcase, Money: Wallet };
+
+/* D83: maly modry indikator aktivni polozky. Je dekorativni, proto nese
+   aria-hidden a do AX stromu ani do textuomeru neprispiva. */
+const AKTIVNI_TECKA = {
+  display: "block",
+  width: 6,
+  height: 6,
+  margin: "2px auto 0",
+  borderRadius: "50%",
+  background: "#1a73d6",
+};
+
 /* Jeden ring fokusu pro vsechny nove ovladace. Hodnoty jsou odkazy na
-   --apa-* tokeny, zadna nova barva a zadny hex v JS (theme.jsx:22). */
+   --apa-* tokeny, zadna nova barva a zadny hex v tomto objektu (theme.jsx:22).
+   Barvy tabbaru z D83 jsou mimo ring a zustavaji v palete specifikace. */
 const RUZNY_FOKUS = {
   "&:focus-visible": {
     outline: "var(--apa-focus-width) solid var(--apa-focus)",
@@ -283,7 +304,43 @@ export function AppShell({ children }) {
      popisek okna. Textovy uzel [data-ui="app-nav-link"] zustava. */
   const title = TITLES[route] || TITLES.prehled;
   const activeGroup = groupForRoute(route);
-  const mobileValue = MOBILE_TABS.indexOf(activeGroup) !== -1 ? activeGroup : MENU_VALUE;
+  /* Capture ma vlastni stredove tlacitko, proto dostane svou hodnotu a
+     nerozsviti Menu, kdyz je otevreny zapis (D83). */
+  const mobileValue =
+    activeGroup === "Capture"
+      ? CAPTURE_VALUE
+      : MOBILE_TABS.indexOf(activeGroup) !== -1
+        ? activeGroup
+        : MENU_VALUE;
+
+  /* D83: jedna karta tabbaru. Barvu, sirku i tecku zapisujeme inline, aby
+     prebily stary selektor appshell.css (0,2,0), ktery tento uzel drzi a
+     my ho v tomto uzlu nevlastnime. data-ui a aria-label zustavaji. */
+  const tabbarKarta = (group) => {
+    const isActive = mobileValue === group.title;
+    const Icon = TAB_ICONS[group.title];
+    return (
+      <BottomNavigationAction
+        key={group.title}
+        aria-label={group.title}
+        label={
+          <span className="app-shell-tab-label" data-ui="app-nav-link">
+            {group.title}
+            {isActive ? <span aria-hidden="true" style={AKTIVNI_TECKA} /> : null}
+          </span>
+        }
+        value={group.title}
+        data-ui="app-tab"
+        data-route={GROUP_LANDING[group.title]}
+        icon={Icon ? <Icon size={22} strokeWidth={2} aria-hidden="true" /> : <AppIcon name={group.icon} size={20} dynamic />}
+        style={{
+          color: isActive ? "#1a73d6" : "#5a6675",
+          minWidth: 44,
+          flex: "1 1 0",
+        }}
+      />
+    );
+  };
 
   return (
     <ThemeProvider theme={papayaiTheme}>
@@ -594,24 +651,27 @@ export function AppShell({ children }) {
           </main>
         </div>
 
-        {/* MUI vstrikuje .MuiBottomNavigation-root { display: flex } az za
-            appshell.css. Na 1024 px tabbar zabrat 648 px v `.app-shell`
-            radu, prepisal CSS display:none a [data-view] zustal 32 px.
-            sx vyda display:none od md (900 px) prave v MUI kaskade. Pod
-            900 px zustava flex.
-            D79/V6-10: ctyri skupiny Today, Work, Money, People a pety
-            Menu. 5 x 72 px = 360 px, tedy 42 px pod sirku 402 px a zadny
-            vodorovny posun. Ctyri zbyle D66 skupiny (Capture, Growth,
-            Operations, Settings) otevira Menu v jednom kroku; zadna se
-            neztratila. Geometrie d61 (vyska 60 az 80 px, fixed) zustava. */}
+        {/* D83 (spec 284): Instagram lista. MUI BottomNavigation drzi
+            existujici data-ui="app-tabbar", onChange a fixaci z CSS; nove
+            barvy, vyvyseny Capture a indikator jdou inline, protoze
+            appshell.css cte stare --apa-* tokeny a tento uzel nevlastnime.
+            Pet pozic, zadny vodorovny posun, safe-area inset v rozvrzeni. */}
         <BottomNavigation
           className="app-shell-tabbar apa-glass"
           data-ui="app-tabbar"
+          style={{
+            background: "rgba(255,255,255,0.82)",
+            WebkitBackdropFilter: "blur(20px) saturate(180%)",
+            backdropFilter: "blur(20px) saturate(180%)",
+            borderTop: "1px solid #dce3ec",
+            overflow: "visible",
+            alignItems: "center",
+            justifyContent: "space-around",
+            paddingBottom: "env(safe-area-inset-bottom, 0px)",
+          }}
           sx={{
             display: { xs: "flex", md: "none" },
-            color: "var(--apa-text)",
-            background: "var(--apa-glass-bg)",
-            pb: "env(safe-area-inset-bottom, 0px)",
+            color: "#5a6675",
             "& .MuiBottomNavigationAction-label": {
               fontSize: "clamp(0.6875rem, 3vw, 0.8125rem)",
               lineHeight: "var(--apa-line-tight)",
@@ -622,33 +682,57 @@ export function AppShell({ children }) {
           value={mobileValue}
           onChange={(_event, value) => {
             if (value === MENU_VALUE) setMenuOpen(true);
-            else go(GROUP_LANDING[value]);
+            else if (value !== CAPTURE_VALUE) go(GROUP_LANDING[value]);
           }}
         >
-          {MOBILE_GROUPS.map((group) => (
-            <BottomNavigationAction
-              key={group.title}
-              /* Audit 203 G2 a 181 G1: label je React uzel, takze se MUI
-                  nemusi vzdy podarit odvodit jmeno tlacitka z textu.
-                  Vlastni aria-label drzi stejne slovo jako viditelna
-                  znacka a nemeni geometry ani data-ui popisky. */
-              aria-label={group.title}
-              label={<span className="app-shell-tab-label" data-ui="app-nav-link">{group.title}</span>}
-              value={group.title}
-              data-ui="app-tab"
-              data-route={GROUP_LANDING[group.title]}
-              icon={<AppIcon name={group.icon} size={20} dynamic />}
-            />
-          ))}
+          {MOBILE_GROUPS.slice(0, 2).map(tabbarKarta)}
+          {/* D83: stredovy Capture. MUI Button ma hover i focus ring z theme,
+              sx prepisuje containrovou barvu na modrou kapsli 56 px. */}
+          <Button
+            type="button"
+            variant="primary"
+            dataUi="app-tab"
+            data-route="zapis"
+            aria-label="Capture"
+            onClick={() => go("zapis")}
+            sx={{
+              flex: "0 0 auto",
+              minWidth: 56,
+              width: 56,
+              minHeight: 56,
+              height: 56,
+              p: 0,
+              mt: "-24px",
+              borderRadius: "50%",
+              background: "#1a73d6",
+              color: "#ffffff",
+              boxShadow: "0 8px 24px rgba(30,127,224,0.42)",
+              "&:hover": { background: "#1a73d6" },
+              ...RUZNY_FOKUS,
+            }}
+          >
+            <Plus size={26} strokeWidth={2.4} aria-hidden="true" />
+          </Button>
+          {MOBILE_GROUPS.slice(2).map(tabbarKarta)}
           <BottomNavigationAction
             aria-label="Menu"
             aria-haspopup="dialog"
             aria-expanded={menuOpen}
             aria-controls="app-shell-menu-sheet"
-            label={<span className="app-shell-tab-label" data-ui="app-nav-link">Menu</span>}
+            label={
+              <span className="app-shell-tab-label" data-ui="app-nav-link">
+                Menu
+                {mobileValue === MENU_VALUE ? <span aria-hidden="true" style={AKTIVNI_TECKA} /> : null}
+              </span>
+            }
             value={MENU_VALUE}
             data-ui="app-menu"
-            icon={<AppIcon name={IKONY.menu} size={20} dynamic />}
+            icon={<MenuIcon size={22} strokeWidth={2} aria-hidden="true" />}
+            style={{
+              color: mobileValue === MENU_VALUE ? "#1a73d6" : "#5a6675",
+              minWidth: 44,
+              flex: "1 1 0",
+            }}
           />
         </BottomNavigation>
 
