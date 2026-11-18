@@ -30,6 +30,7 @@ const HISTORY_TYPE = {
   zapis: "Note",
   aktivita: "Activity",
   ukol: "Task",
+  osoba: "Person",
 };
 
 /* Stav klienta je take klic z dat (lead/klient/ztraceny). Puvodni Chip
@@ -93,6 +94,14 @@ const TLACITKO_SX = {
 
 function historyType(druh) {
   return HISTORY_TYPE[druh] || "Activity";
+}
+
+/* Preklad textu osy stejne jako v Clients.jsx:157-160. zaznam.co nese
+   ceske slovo druhu z data.js:5359 (velkeSlovo) nebo cesky stav nabidky
+   z data.js:5345; 42-denik.js:103-116 oba tvary prevadi anglicky. */
+function historyText(co) {
+  const translate = window.Etalon?.denik?.anglicky;
+  return typeof translate === "function" ? translate(co) : co;
 }
 
 function data() {
@@ -340,7 +349,7 @@ export function ClientPlusWorkspace() {
                       <Box component="time" dateTime={zaznam.kdy} sx={{ color: T.ink, fontFamily: T.font, fontSize: "var(--apa-font-size-md, 15px)", lineHeight: "var(--apa-line-base, 1.4)" }}>
                         {dateLabel(zaznam.kdy)}
                       </Box>
-                      <Box component="span" className="s5-row-sub" sx={SUB_SX}>{zaznam.co || ""}</Box>
+                      <Box component="span" className="s5-row-sub" sx={SUB_SX}>{historyText(zaznam.co)}</Box>
                     </Box>
                     <Chip size="small" label={historyType(zaznam.druh)} sx={{ alignSelf: "flex-start", fontFamily: T.font, fontSize: "var(--apa-font-size-xs, 11px)" }} />
                   </Box>
