@@ -14,10 +14,11 @@ import { UiDialog } from "../components/Overlays.jsx";
 import { subscribeDataChanged } from "../data-events.js";
 import "./misc.css";
 
-/* SEO drzi skutecna data z D.db.slova a D.db.stranky. Nové slovo se zapisuje
-   pres D.zmen(), tedy jedinou cestu do Supabase. Zadna vymyslena pozice ani
-   inventarni URL. data-view i data-p sedi na legacy id seo. D79: cely povrch
-   se ridi jednim slovnikem --apa-* z tokens.css,HTML zustava anglicky. */
+/* SEO drzi skutecna data v jednom radku D.db.seoData (slova, stranky).
+   Nove slovo se zapisuje pres sdileny kontrakt Etalon.seo.pridejSlovo,
+   tedy pres D.zmen() a jedinou cestu do Supabase. Zadna vymyslena pozice
+   ani inventarni URL. data-view i data-p sedi na legacy id seo. D79: cely
+   povrch se ridi jednim slovnikem --apa-*, HTML zustava anglicky. */
 
 /* Jeden tokenovy slovnik pro celou obrazovku. misc.css:22,39,55,60,109,151
    kresli cast textu a karet z --neu-*, ktery nereaguje na system light/dark.
@@ -125,29 +126,6 @@ const TLACITKO_SX = {
   fontSize: "var(--apa-font-size-md, 15px)",
   ...FOKUS_SX,
 };
-const METRIKY_SX = {
-  display: "flex",
-  flexWrap: "wrap",
-  gap: "var(--apa-s2, 16px) var(--apa-s3, 24px)",
-  marginBottom: "var(--apa-s3, 24px)",
-};
-const METRIKA_LABEL_SX = {
-  color: T.ink2,
-  fontFamily: T.font,
-  fontSize: "var(--apa-font-size-xs, 11px)",
-  fontWeight: "var(--apa-weight-semibold, 600)",
-  letterSpacing: "0.08em",
-  lineHeight: "var(--apa-line-tight, 1.15)",
-  textTransform: "uppercase",
-};
-const METRIKA_HODNOTA_SX = {
-  color: T.ink,
-  fontFamily: T.font,
-  fontSize: "var(--apa-font-size-lg, 20px)",
-  fontWeight: "var(--apa-weight-semibold, 600)",
-  fontVariantNumeric: "tabular-nums",
-  lineHeight: "var(--apa-line-tight, 1.15)",
-};
 /* Radek seznamu nese min 44 bodu dotyku (tokens.css:45) a integruje se
    sklopenym obsahem na 402 px. Oddelovac dostava barvu z --apa-separator. */
 const RADA_SX = {
@@ -211,6 +189,16 @@ function data() {
   return D;
 }
 
+/* SEO bydli v jednom radku seoData, ne v top-level polich. Sdileny kontrakt
+   window.Etalon.seo (90-radar.js:2490-2510) normalizuje cteni pres seoData()
+   (90-radar.js:1259-1279) a zapis pres ulozSeo (90-radar.js:1281-1295),
+   ktery jako jediny zarazuje radky do fronty (data.js:2112-2116). */
+function seo() {
+  const S = window.Etalon?.seo;
+  if (!S) throw new Error("Papayai SEO contract is unavailable");
+  return S;
+}
+
 function cislo(n) {
   return data().cislo(Number(n || 0));
 }
@@ -238,46 +226,39 @@ export function SeoWorkspace() {
   const [novyCil, setNovyCil] = useState("");
   const [novyZamer, setNovyZamer] = useState("");
   const [, prekresli] = useState(0);
-  const prehledId = useId();
   const slovaId = useId();
   const strankyId = useId();
 
   useEffect(() => subscribeDataChanged(() => prekresli((x) => x + 1)), []);
 
-  const slova = (data().db?.slova || []).filter((s) =>
+  /* Cteni pres sdileny kontrakt, ne pres neexistujici top-level pole.
+     seo().data() vraci normalizovany objekt se seznamy slova a stranky
+     z db.seoData (90-radar.js:1259-1279). */
+  const seoData = seo().data();
+  const slova = seoData.slova.filter((s) =>
     !filtr || String(s.slovo || "").toLowerCase().includes(filtr.toLowerCase())
   );
-  const stranky = (data().db?.stranky || []).filter((s) =>
+  const stranky = seoData.stranky.filter((s) =>
     !filtr || String(s.url || "").toLowerCase().includes(filtr.toLowerCase())
   );
-  /* seoKarta.prehled() v legacy vrstve vraci HTML retezec (41-seo.js:558),
-     ne objekt. Puvodni Object.entries by z retezce udelal metriku z kazdeho
-     pismene. Skutecny objekt propustime, retezec ignorujeme: soucasny stav
-     (data().seoKarta neni v kontraktu) zustava prazdny, hook prehled
-     zustava v kodu beze zmeny. */
-  const prehledRaw = data().seoKarta?.prehled?.();
-  const prehled = prehledRaw && typeof prehledRaw === "object" && !Array.isArray(prehledRaw)
-    ? prehledRaw : {};
 
   const pridejSlovo = () => {
-    if (!novySlovo.trim()) return;
-    data().zmen((d) => {
-      const id = `seo${Math.random().toString(36).slice(2, 10)}`;
-      (d.slova = d.slova || []).push({
-        id,
-        slovo: novySlovo,
-        pozice: Number(novyPozice) || 0,
-        cil: novyCil,
-        zamer: novyZamer,
-      });
-      return id;
-    });
+    const slovo = novySlovo.trim();
+    if (!slovo) return;
+    /* Sdilena funkce trimuje, prevadi na mala pismena, omezuje delku,
+       vyzaduje pozici a cil >= 1, prevadi zamer na enum, dedupuje a pise
+       den i historii (90-radar.js:1302-1344). Null znamena neplatny vstup:
+       dialog zustane otevreny a uzivatel dostane zpravu misto ticha. */
+    if (!seo().pridejSlovo(slovo, novyPozice, novyCil, novyZamer)) {
+      window.Etalon?.app?.rekni?.("Enter a keyword, position and target");
+      return;
+    }
     setDialog(false);
     setNovySlovo("");
     setNovyPozice("");
     setNovyCil("");
     setNovyZamer("");
-    data().rekni?.("Keyword added");
+    window.Etalon?.app?.rekni?.("Keyword added");
   };
 
   return (
@@ -318,22 +299,6 @@ export function SeoWorkspace() {
           </Button>
         </Box>
       </Box>
-
-      {Object.keys(prehled).length > 0 && (
-        <Box component="section" className="s4-card" sx={KARTA_SX} aria-labelledby={prehledId}>
-          <Typography className="s4-section-title" component="h2" id={prehledId} sx={SEKCE_SX}>Overview</Typography>
-          <Box className="s4-metrics" data-p="prehled" sx={METRIKY_SX}>
-            {Object.entries(prehled).map(([k, v]) => (
-              <Box key={k} className="s4-metric">
-                <Typography component="span" className="s4-metric-label" sx={METRIKA_LABEL_SX}>{k}</Typography>
-                <Typography component="span" className="s4-metric-value" sx={METRIKA_HODNOTA_SX}>
-                  {typeof v === "number" ? cislo(v) : String(v)}
-                </Typography>
-              </Box>
-            ))}
-          </Box>
-        </Box>
-      )}
 
       <Box component="section" className="s4-card" sx={KARTA_SX} aria-labelledby={slovaId}>
         <Typography className="s4-section-title" component="h2" id={slovaId} sx={SEKCE_SX}>Keywords</Typography>
