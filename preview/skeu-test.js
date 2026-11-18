@@ -276,9 +276,10 @@ function measure(rodiny24) {
       if (variant === 'web') await page.locator('.view.on [data-akce="poloha"][data-id="web"]').click();
       if (view === 'radar' && !variant) await page.locator('.view.on [data-akce="poloha"][data-id="zvenku"]').click();
       await page.waitForTimeout(500);
-      // ALIAS DETAILU (app.js:1163): 'klient' se na hranici navigaci prelozi
-      // na 'klient-plus', takze cekany data-view je alias, ne jmeno pohledu.
-      const ocekavany = view === 'klient' ? 'klient-plus' : view;
+      // D66 (tasks/todo.md:1062): oba stare nazvy detailu, 'klient' i
+      // 'klient-plus', vedi pres jediny alias v app.js:1032 na 'klienti'.
+      // .view.on[data-view] je proto 'klienti', ne jmeno pohledu.
+      const ocekavany = view === 'klient' ? 'klienti' : view;
       assert.strictEqual(await page.locator('.view.on').getAttribute('data-view'), ocekavany, 'Navigace nedosla na pozadovanou obrazovku: ' + current);
       const measurements = await page.evaluate(measure, RODINY_BEZ_VYJIMKY_24);
       assert(!measurements.error, current + ': ' + measurements.error);

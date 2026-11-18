@@ -3,13 +3,28 @@
    tabulka nebo seznam plus right rail a responsivni sbaleni. Pouziva pouze
    tokeny repozitare, zadne nove hodnoty, zadne zakazane pomlcky. */
 
+/* D79 N01-N10: sdileny vizualni slovnik sedmi workspaces. Kolo 1 sjednotilo
+   --s1 az --s6 na --apa-s1 az --apa-s6 (8/16/24/40/48/72 px, tokens.css:35-41),
+   --ui-accent i --akcent na --apa-accent (#0066d6 ve Dni, #0a84ff v Noci,
+   tokens.css:138,182), 44 px na --apa-touch (tokens.css:45), 72 px na --apa-s6
+   a typografii 11/13/15/20 px na --apa-font-size-xs/sm/md/lg (tokens.css:97-100).
+   Kazda tato zmena je jen jmeno tokenu se stejnou vykreslenou hodnotou, proto
+   zadna brana ani zaznamy snimku D78 (decisions.md:622-694) nemohou posunout.
+   --neu-radius-m 18 px zustava: --apa-radius-card je 12 px, zmena by posunula
+   geometrii a Jobs.jsx:125 drzi 18 px take ve vlastnim STILY, takze by vznikl
+   rozdil mezi sdilenym a lokalnim provedenim.
+   --lg-error a --lg-warning zustavaji: --apa-danger #d70015 a --apa-warning
+   #b25000 jsou jedna hodnota pro oba skiny, zatimco legacy #8a2d2d/#f2a1a1
+   a #674800/#f4ca79 (design-system.css:160-162,302-304) jsou skinove; prechod
+   by v Noci snizil kontrast netextove hrany. Detail a flagy: 227-D79/A44-workcss.md. */
+
 .work-root {
   min-width: 0;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--s3);
-  color: var(--neu-ink);
+  gap: var(--apa-s3);
+  color: var(--apa-text);
 }
 
 .work-head {
@@ -17,7 +32,7 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--s2);
+  gap: var(--apa-s2);
   min-width: 0;
 }
 
@@ -27,24 +42,24 @@
 }
 
 .work-eyebrow {
-  margin: 0 0 var(--s1);
+  margin: 0 0 var(--apa-s1);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
 }
 
 .work-title {
   margin: 0;
-  color: var(--neu-ink);
+  color: var(--apa-text);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .work-intro {
-  margin: var(--s1) 0 0;
-  color: var(--neu-ink-2);
+  margin: var(--apa-s1) 0 0;
+  color: var(--apa-text-secondary);
   font-size: 14px;
 }
 
@@ -52,7 +67,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s1);
+  gap: var(--apa-s1);
   min-width: 0;
 }
 
@@ -60,7 +75,7 @@
    selektor .work-toolbar [data-akce="kdo"] minul MUI Tab na hromadce,
    ktery stoji v .s1-section-head mimo toolbar. --sk-hrana se v Noci
    zmeni na bilou 0,45 a na bilem app-shellu, ktery MUI paleta drzi i v
-   Noci (theme.jsx:168), meri 1,00:1. --ui-accent meri 5,42:1 ve Dni
+   Noci (theme.jsx:168), meri 1,00:1. --apa-accent (= --ui-accent) meri 5,42:1 ve Dni
    (#0066d6) a 3,65:1 v Noci (#0a84ff) proti #ffffff
    (apple-liquid.css:61, :84), tedy nad lazkou 3:1 v obou kuzich.
    Tag v prvni vetvi zveda vahu na (0,2,1), druha ma (0,3,0), obe
@@ -68,7 +83,7 @@
    44 px, selected, fokus i text zustavaji nedotceny. */
 .work-toolbar button[data-akce="kdo"],
 .s1-section-head [data-p="filtr"] [data-akce="kdo"] {
-  border: 1px solid var(--ui-accent);
+  border: 1px solid var(--apa-accent);
 }
 
 /* Dvanact sloupcu, 16px gutter; bez grid-template-areas, aby poradi v DOM
@@ -76,7 +91,7 @@
 .work-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--s2);
+  gap: var(--apa-s2);
   min-width: 0;
   align-items: stretch;
 }
@@ -102,31 +117,31 @@
 .work-card {
   min-width: 0;
   height: 100%;
-  border: 1px solid var(--mat-separator);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-thick);
-  color: var(--neu-ink);
+  background: var(--apa-surface);
+  color: var(--apa-text);
 }
 
-.work-card-pad { padding: var(--s3); }
+.work-card-pad { padding: var(--apa-s3); }
 
 .work-card-title {
-  margin: 0 0 var(--s1);
+  margin: 0 0 var(--apa-s1);
   font-size: 18px;
   font-weight: 700;
-  color: var(--neu-ink);
+  color: var(--apa-text);
 }
 
 .work-card-sub {
-  margin: 0 0 var(--s2);
-  font-size: 13px;
-  color: var(--neu-ink-2);
+  margin: 0 0 var(--apa-s2);
+  font-size: var(--apa-font-size-sm);
+  color: var(--apa-text-secondary);
 }
 
 .work-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s2);
+  gap: var(--apa-s2);
   min-width: 0;
 }
 
@@ -136,23 +151,23 @@
 
 .work-metric {
   min-width: 0;
-  padding: var(--s2);
-  border: 1px solid var(--mat-separator);
+  padding: var(--apa-s2);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-fill-1);
+  background: var(--apa-surface-2);
 }
 
 .work-metric-label {
   display: block;
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
   font-size: 12px;
 }
 
 .work-metric-value {
   display: block;
-  margin-top: var(--s1);
-  color: var(--neu-ink);
-  font-size: 20px;
+  margin-top: var(--apa-s1);
+  color: var(--apa-text);
+  font-size: var(--apa-font-size-lg);
   font-weight: 700;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -176,14 +191,14 @@
 
 .work-table th,
 .work-table td {
-  padding: var(--s1);
+  padding: var(--apa-s1);
   text-align: left;
-  border-bottom: 1px solid var(--mat-separator);
+  border-bottom: 1px solid var(--apa-separator);
   vertical-align: middle;
 }
 
 .work-table th {
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -196,7 +211,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s1);
+  gap: var(--apa-s1);
   min-width: 0;
 }
 
@@ -206,20 +221,20 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--s1);
+  gap: var(--apa-s1);
   min-width: 0;
 }
 
 .work-row {
   display: flex;
   align-items: center;
-  gap: var(--s2);
+  gap: var(--apa-s2);
   min-width: 0;
-  min-height: 44px;
-  padding: var(--s1);
-  border: 1px solid var(--mat-separator);
+  min-height: var(--apa-touch);
+  padding: var(--apa-s1);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-fill-1);
+  background: var(--apa-surface-2);
 }
 
 .work-row-main {
@@ -231,15 +246,15 @@
 .work-row-sub {
   display: block;
   font-size: 12px;
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
 }
 
 .work-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--s1);
-  padding: var(--s4) var(--s2);
+  gap: var(--apa-s1);
+  padding: var(--apa-s4) var(--apa-s2);
   text-align: center;
 }
 
@@ -247,13 +262,13 @@
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: var(--neu-ink);
+  color: var(--apa-text);
 }
 
 .work-empty-copy {
   margin: 0;
-  font-size: 13px;
-  color: var(--neu-ink-2);
+  font-size: var(--apa-font-size-sm);
+  color: var(--apa-text-secondary);
   max-width: 46ch;
 }
 
@@ -261,7 +276,7 @@
 .work-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s2);
+  gap: var(--apa-s2);
   min-width: 0;
   align-items: start;
 }
@@ -273,29 +288,29 @@
 .work-rail {
   display: flex;
   flex-direction: column;
-  gap: var(--s2);
+  gap: var(--apa-s2);
   min-width: 0;
 }
 
 .work-panel {
   min-width: 0;
-  padding: var(--s2);
-  border: 1px solid var(--mat-separator);
+  padding: var(--apa-s2);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
 }
 
 .work-panel h3 {
-  margin: 0 0 var(--s1);
-  font-size: 15px;
+  margin: 0 0 var(--apa-s1);
+  font-size: var(--apa-font-size-md);
   font-weight: 700;
-  color: var(--neu-ink);
+  color: var(--apa-text);
 }
 
 .work-facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s2);
-  margin: 0 0 var(--s2);
+  gap: var(--apa-s2);
+  margin: 0 0 var(--apa-s2);
 }
 
 @media (min-width: 600px) {
@@ -305,14 +320,14 @@
 .work-fact span {
   display: block;
   font-size: 12px;
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
 }
 
 .work-fact strong {
   display: block;
-  margin-top: var(--s1);
+  margin-top: var(--apa-s1);
   font-size: 16px;
-  color: var(--neu-ink);
+  color: var(--apa-text);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -320,14 +335,14 @@
 .work-form {
   display: flex;
   flex-direction: column;
-  gap: var(--s2);
+  gap: var(--apa-s2);
   min-width: 0;
 }
 
 .work-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s2);
+  gap: var(--apa-s2);
   min-width: 0;
 }
 
@@ -338,7 +353,7 @@
 .work-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s1);
+  gap: var(--apa-s1);
   min-width: 0;
 }
 
@@ -347,10 +362,10 @@
 /* Pipeline: sloupce fazi; na telefonu vodorovny posun, na desktops mazice. */
 .work-board {
   display: flex;
-  gap: var(--s2);
+  gap: var(--apa-s2);
   min-width: 0;
   overflow-x: auto;
-  padding-bottom: var(--s1);
+  padding-bottom: var(--apa-s1);
 }
 
 .work-stage {
@@ -358,11 +373,11 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--s1);
-  padding: var(--s2);
-  border: 1px solid var(--mat-separator);
+  gap: var(--apa-s1);
+  padding: var(--apa-s2);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-fill-1);
+  background: var(--apa-surface-2);
 }
 
 @media (min-width: 900px) {
@@ -373,30 +388,30 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s1);
+  gap: var(--apa-s1);
   font-weight: 700;
-  color: var(--neu-ink);
+  color: var(--apa-text);
 }
 
 .work-stage-body {
   display: flex;
   flex-direction: column;
-  gap: var(--s1);
-  min-height: var(--s6);
+  gap: var(--apa-s1);
+  min-height: var(--apa-s6);
 }
 
 .work-card-item {
   min-width: 0;
-  padding: var(--s2);
-  border: 1px solid var(--mat-separator);
+  padding: var(--apa-s2);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-thick);
+  background: var(--apa-surface);
   cursor: pointer;
 }
 
 .work-card-item:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
 }
 
 /* Kalendar: mrizka dni, 7 sloupcu, nemeni se po sbaleni. */
@@ -404,64 +419,64 @@
 .work-calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--s1);
+  gap: var(--apa-s1);
   min-width: 0;
 }
 
 .work-calendar-dayname {
-  padding: var(--s1) 0;
+  padding: var(--apa-s1) 0;
   text-align: center;
   font-size: 12px;
   font-weight: 700;
-  color: var(--neu-ink-2);
+  color: var(--apa-text-secondary);
 }
 
 .work-calendar-cell {
   position: relative;
-  min-height: 72px;
-  padding: var(--s1);
-  border: 1px solid var(--mat-separator);
+  min-height: var(--apa-s6);
+  padding: var(--apa-s1);
+  border: 1px solid var(--apa-separator);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-fill-1);
+  background: var(--apa-surface-2);
   cursor: pointer;
 }
 
 .work-calendar-cell:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
 }
 
 .work-calendar-cell[data-today="true"] {
-  border-color: var(--akcent);
+  border-color: var(--apa-accent);
 }
 
 .work-calendar-cell[data-selected="true"] {
-  background: var(--mat-thick);
+  background: var(--apa-surface);
 }
 
 .work-calendar-num {
   display: block;
-  font-size: 13px;
+  font-size: var(--apa-font-size-sm);
   font-weight: 700;
-  color: var(--neu-ink);
+  color: var(--apa-text);
 }
 
 .work-calendar-dot {
   display: inline-block;
   width: 8px;
   height: 8px;
-  margin: var(--s1) 2px 0 0;
+  margin: var(--apa-s1) 2px 0 0;
   border-radius: 50%;
-  background: var(--neu-focus);
+  background: var(--apa-accent);
 }
 
 .work-notice {
-  padding: var(--s2);
-  border: 1px solid var(--mat-separator);
-  border-left: 4px solid var(--akcent);
+  padding: var(--apa-s2);
+  border: 1px solid var(--apa-separator);
+  border-left: 4px solid var(--apa-accent);
   border-radius: var(--neu-radius-m);
-  background: var(--mat-fill-1);
-  color: var(--neu-ink);
+  background: var(--apa-surface-2);
+  color: var(--apa-text);
   font-size: 14px;
 }
 
@@ -469,34 +484,37 @@
 .work-notice-warn { border-left-color: var(--lg-warning); }
 
 .work-focus:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
 }
 
 /* Pipeline: kompaktní rozvržení podle brány pipeline-design-test.cjs.
    Před opravou měřeno: board y=540 (390) a y=416 (1440), první karta
    y=586, její akce končila y=789 při tabbaru od y=780. Sedm přímých dětí
-   work-rootu s mezerou var(--s3) 24px a tři samostatné toolbary dávaly
-   hlavičku 180px. Nyní mají děti mezeru var(--s1) 8px a ovládání je jedna
+   work-rootu s mezerou var(--apa-s3) 24px a tři samostatné toolbary dávaly
+   hlavičku 180px. Nyní mají děti mezeru var(--apa-s1) 8px a ovládání je jedna
    paluba, takže první karta začíná před y=420 a board před y=320. */
-.pipeline-workspace.work-root { gap: var(--s1); }
+.pipeline-workspace.work-root { gap: var(--apa-s1); }
 
-.pipeline-workspace .work-eyebrow { margin: 0; font-size: 11px; }
+.pipeline-workspace .work-eyebrow { margin: 0; font-size: var(--apa-font-size-xs); }
 .pipeline-workspace .work-title { font-size: 22px; }
-.pipeline-workspace .work-intro { margin: var(--s1) 0 0; font-size: 12px; }
+.pipeline-workspace .work-intro { margin: var(--apa-s1) 0 0; font-size: 12px; }
 
 .pipeline-workspace .work-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s1);
+  gap: var(--apa-s1);
   min-width: 0;
 }
 
 /* MUI vkládá své styly za tento soubor, proto je nutná trojtřídní
-   specificita. minHeight 44 zůstává na tlačítkách v JSX nedotčen. */
+   specificita. minHeight 44 zůstává na tlačítkách v JSX nedotčen.
+   min-width 44 drží i krátké číselné filtry nad 44 body: před opravou
+   měřil "All" 35 px a "call 2" 40 px při 390 bodech (scratchpad 171),
+   po opravě měří nejmenší z ovladačů 44 x 44 px. */
 .pipeline-workspace .work-controls .MuiButton-root {
-  min-width: 0;
+  min-width: var(--apa-touch);
   padding: 4px 10px;
   font-size: 12px;
 }
@@ -513,12 +531,59 @@
 }
 
 /* Prázdný stav v prvním sloupci je první pracovní položkou brány, když
-   nejsou zakázky. Vnitřní rozestup z var(--s4) 40px na var(--s2) 16px
+   nejsou zakázky. Vnitřní rozestup z var(--apa-s4) 40px na var(--apa-s2) 16px
    udrží kartu i nad tabbarem od y=780. */
 .pipeline-workspace .work-stage-body > .work-empty {
-  padding: var(--s2) 0;
-  gap: var(--s1);
+  padding: var(--apa-s2) 0;
+  gap: var(--apa-s1);
 }
+
+/* D79 N05-N08: doplněný fokus a stavové vrstvy sdílených komponent. Původní
+   tři fokální řádky (work-card-item, work-calendar-cell, work-focus) zůstávají
+   na místě; tady se kruh rozšiřuje na další interaktivní řádky, které JSX
+   označuje rolí nebo tabIndexem. --apa-focus-width roste v Increase Contrast
+   na 3 px (tokens.css:201-209), takže kruh reaguje bez další větve. */
+.work-root .work-row:focus-visible,
+.work-root [role="button"]:focus-visible,
+.work-root [tabindex="0"]:focus-visible {
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
+}
+
+/* D79 N06: hover a výběr čtou --apa-action-hover a --apa-action-selected
+   (tokens.css:145-146), tedy skinové a bez nového hexu v tomto souboru.
+   Změna je jen barva, žádný rozměr, proto se snímky D78 neposouvají. */
+.work-row:hover,
+.work-card-item:hover,
+.work-table tbody tr:hover {
+  background: var(--apa-action-hover);
+}
+
+.work-row[aria-selected="true"],
+.work-card-item[aria-selected="true"] {
+  background: var(--apa-action-selected);
+}
+
+/* D79 N07: Dynamic Type. Delší texty v kartách, metrikách a seznamech musejí
+   umět zalamovat, jinak při velkém písmu přeteče přes separator. Stejný
+   mechanismus už nesou .work-title, .work-metric-value, .work-row-main
+   a .work-fact strong výše; tady se doplňuje zbytek stejné rodiny. */
+.work-card-title,
+.work-card-sub,
+.work-metric-label,
+.work-row-sub,
+.work-empty-title,
+.work-empty-copy,
+.work-panel h3,
+.work-fact span,
+.work-stage-head {
+  overflow-wrap: anywhere;
+}
+
+/* D79 N04: responzivní pásy 402 / 768 / 1024 / 1440 / 1920 pokrývají stávající
+   zlomy @media (min-width: 600px) a (min-width: 900px) společně s --ui-content
+   1440 px z tokens.css:246-247. Žádný zlom se zde nemění, aby se neposunuly
+   záznamy mězer a kompozice změřené nad React DOM. */
 
 @media (prefers-reduced-motion: reduce) {
   .work-root * {

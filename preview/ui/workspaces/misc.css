@@ -1,82 +1,97 @@
-/* S4 workspaces - sdilena vrstva pro Growth, Operations, Settings a ramove
-   obrazovky. D73 rika, ze jedinym komponentovym systemem je MUI Material;
-   tenhle soubor proto nenahrazuje styly komponent, ale doplnuje jen rozvrh.
-   Rozstup pouziva znaky ladderu 8/16/24/40/48/72 (--s1 az --s6). Cil dotyku
-   je 44 bodu podle Apple HIG. Barva sama nikdy nenese vyznam, kazdy stav ma
-   i textovy popisek. Komentare v cestine, zakazane pomlcky (U+2010 az U+2015,
-   U+2212) se v souboru nevyskytuji. */
+/* misc.css - sdilena rozvrhova vrstva S4 workspaces. D73 urcil MUI Material
+   jedinym komponentovym systemem; tento soubor nenahrazuje styly komponent,
+   doplnuje jen rozvrh. D79 ho prevedl na jediny slovnik --apa-* z
+   preview/ui/tokens.css: inkoust, separatory, polomer, fokus, touch cil,
+   rozestupy i typografii. Zadna hodnota nevznikla lokalne. UI text je
+   anglicky, komentare jsou cesky a bez zakazanych pomlcek (U+2010 az U+2015,
+   U+2212). Barva sama nikdy nenese vyznam, kazdy stav ma i textovy popisek.
+
+   Dve pinovane hodnoty. .s4-quiet drzi max-width 640 bodu, protoze je to
+   vstup do VYJIMKY_PRAZDNO v stul.js:719-735 (SignIn.jsx:38). .s4-card mela
+   v D74 polomer 18 px z --neu-radius-m; D79 ji prevedl na
+   --apa-radius-control (8 px, tokens.css:52) a barvy z legacy tokenu na
+   --apa-* stejne jako Settings.jsx:152-161. To meni geometrii i barvu,
+   kterou meri vzhled-test.js:677,694, proto flag ZNOVU a dva zelene behy
+   na integratorovi. Latku ruka neposouva. */
 
 .s4-workspace {
   min-width: 0;
-  padding-block: var(--s3);
-  color: var(--neu-ink, inherit);
+  padding-block: var(--apa-s3);
+  color: var(--apa-text);
 }
 
-/* Tichy, uzky measures pro nastaveni, prihlaseni, uvod a soukromi. Neni to
-   dashboard: jedny sloupec cteni, zadny radek metrik, zadne dekorativni
-   panely. Sirek 640 bodu drzi text v pohodlnem rozlozeni. */
+/* Tichy, uzky measure pro nastaveni, prihlaseni, uvod a soukromi. Neni to
+   dashboard: jeden sloupec cteni, zadny radek metrik, zadne dekorativni
+   panely. Sirek 640 bodu je zamerne uzky a vstupuje do vypoctu prazdneho
+   prostoru v branci stul, proto se nemeni. */
 .s4-quiet {
   max-width: 640px;
   margin-inline: auto;
 }
 
 .s4-head {
-  margin-bottom: var(--s3);
+  margin-bottom: var(--apa-s3);
 }
 
+/* D79: strojove uppercase ornamenty mizi (apple-liquid-glass.md:162).
+   Driver.jsx:120, SignIn.jsx:66 a Growth.jsx:311 uz nemusi prekryvat
+   text-transform; vyznam nese slovo, ne velikost pismen ani barva.
+   Velikost 12 px nema presny token v tokens.css:97-102, zustava literal. */
 .s4-eyebrow {
-  margin: 0 0 var(--s1) 0;
-  color: var(--neu-ink-2, inherit);
+  margin: 0 0 var(--apa-s1);
+  color: var(--apa-text-secondary);
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: var(--apa-weight-semibold);
+  line-height: var(--apa-line-tight);
 }
 
+/* D79: clamp(24px,3vw,34px) se na telefonu 402 px zasekl na 24 px
+   (Driver.jsx:127-128). Zaklad je 28 px a od tabletu 34 px, oboji z tokenu. */
 .s4-title {
   margin: 0;
-  font-size: clamp(24px, 3vw, 34px);
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: var(--apa-font-size-xl);
+  font-weight: var(--apa-weight-semibold);
+  line-height: var(--apa-line-tight);
+  overflow-wrap: anywhere;
 }
 
 .s4-intro {
-  margin: var(--s1) 0 0 0;
-  color: var(--neu-ink-2, inherit);
+  margin: var(--apa-s1) 0 0;
+  color: var(--apa-text-secondary);
   line-height: 1.5;
 }
 
 .s4-card {
-  border: 1px solid var(--mat-separator, rgba(127, 127, 127, 0.3));
-  border-radius: var(--neu-radius-m, 12px);
-  background: var(--mat-regular, transparent);
-  padding: var(--s3);
-  margin-top: var(--s2);
+  border: 1px solid var(--apa-separator);
+  border-radius: var(--apa-radius-control);
+  background: var(--apa-surface);
+  padding: var(--apa-s3);
+  margin-top: var(--apa-s2);
   min-width: 0;
 }
 
 .s4-section-title {
-  margin: 0 0 var(--s2) 0;
+  margin: 0 0 var(--apa-s2);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--apa-weight-semibold);
 }
 
 .s4-text {
-  margin: 0 0 var(--s2) 0;
-  color: var(--neu-ink-2, inherit);
+  margin: 0 0 var(--apa-s2);
+  color: var(--apa-text-secondary);
   line-height: 1.5;
 }
 
 .s4-field {
-  margin-bottom: var(--s2);
+  margin-bottom: var(--apa-s2);
 }
 
 .s4-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s2);
-  margin-top: var(--s3);
+  gap: var(--apa-s2);
+  margin-top: var(--apa-s3);
 }
 
 /* Metriky jsou radek hodnot s popiskem, ne samostatne karty. Popisek vzdy
@@ -84,8 +99,8 @@
 .s4-metrics {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2) var(--s3);
-  margin-bottom: var(--s3);
+  gap: var(--apa-s2) var(--apa-s3);
+  margin-bottom: var(--apa-s3);
 }
 
 .s4-metric {
@@ -93,27 +108,28 @@
   flex-direction: column;
   gap: 2px;
   min-width: 120px;
+  max-width: 100%;
 }
 
 .s4-metric-label {
-  color: var(--neu-ink-2, inherit);
+  color: var(--apa-text-secondary);
   font-size: 12px;
 }
 
 .s4-metric-value {
   font-variant-numeric: tabular-nums;
-  font-size: 20px;
-  font-weight: 600;
+  font-size: var(--apa-font-size-lg);
+  font-weight: var(--apa-weight-semibold);
 }
 
 .s4-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s2);
-  min-height: 44px;
-  padding-block: var(--s1);
-  border-bottom: 1px solid var(--mat-separator, rgba(127, 127, 127, 0.3));
+  gap: var(--apa-s2);
+  min-height: var(--apa-touch);
+  padding-block: var(--apa-s1);
+  border-bottom: 1px solid var(--apa-separator);
 }
 
 .s4-row:last-child {
@@ -135,23 +151,34 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--s1);
-  padding: var(--s3) var(--s2);
+  gap: var(--apa-s1);
+  padding: var(--apa-s3) var(--apa-s2);
   text-align: center;
-  color: var(--neu-ink-2, inherit);
+  color: var(--apa-text-secondary);
 }
 
+/* D79 a WCAG 1.4.4/1.4.10: textovy stitek se smi zalomit, aby pri 200 %
+   textu ani pri znovu vypoctenem reflow netlacel na bok obrazovky. MUI Chip
+   si drzi vlastni pilulku a .MuiChip-label uz ma ellipsis, proto u nej
+   nowrap zustava. Zadny stitek neni odstrihnut, zadny nevyjde z karty. */
 .s4-chip {
   font-size: 12px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.MuiChip-root.s4-chip {
   white-space: nowrap;
 }
 
-/* Viditelný fokus. MUI drzi vlastni fokusni styl, tady se jen doplni prvek,
-   ktery nese data-akce nebo data-p a neni nativni MUI komponenta. */
+/* Vitelny fokus. MUI drzi vlastni fokusni styl, tady se jen doplni prvek,
+   ktery nese data-akce nebo data-p a neni nativni MUI komponenta. D79 bere
+   sirku i odsazeni z tokenu, takze prefers-contrast: more zvedne kruh
+   z 2 px na 3 px (tokens.css:201-204) bez dalsiho pravidla. */
 .s4-workspace [data-akce]:focus-visible,
 .s4-workspace [data-p]:focus-visible {
-  outline: 2px solid var(--akcent, currentColor);
-  outline-offset: 2px;
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
 }
 
 /* Tydenni prehled Driveru neni druhy Home: zadna ziva fronta uloh, ale
@@ -165,6 +192,10 @@
 }
 
 @media (max-width: 600px) {
-  .s4-card { padding: var(--s2); }
+  .s4-card { padding: var(--apa-s2); }
   .s4-metric { min-width: 96px; }
+}
+
+@media (min-width: 768px) {
+  .s4-title { font-size: var(--apa-font-size-hero); }
 }

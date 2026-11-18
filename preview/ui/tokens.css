@@ -1,29 +1,37 @@
 /*
- * Apple HIG foundation tokens for the React and MUI presentation layer (D73, Wave 1).
- * Stable prefix --apa-: Wave 5 gate migration asserts these exact names, so the
- * prefix never changes and never collides with the legacy --lg-, --mat-, --neu-
- * or --ui- dictionaries that belong to the old renderer.
- * Why one dictionary: the MUI theme reads names from here, so a value has one
- * source of truth and both skins plus every accessibility branch stay in sync.
- * Measured: every text pair in this file clears 4,5:1 (WCAG AA, the bar Apple
- * cites in its accessibility page); ratios are written beside each color.
- * No U+2010 to U+2015 and no U+2212 are used anywhere in this file.
- * Material mapping, measured 17 November 2026 (scratchpad 154): the gate
- * preview/apple-gate-material.cjs builds its dictionary from the legacy
- * --mat-* and --ui-* tokens on body, 132 fills were outside it. Accent
- * #0066d6 is the computed value of this dictionary's --ui-accent in Den,
- * #0a84ff in Noc; #f5f5f7 and #242426 are the two computed --ui-panel
- * and --ui-page fills. Component CSS resolves those legacy tokens per skin,
- * so one fill per family stays inside the dictionary in both skins.
+ * Apple HIG foundation tokens for the React and MUI presentation layer.
+ * D79 complete visual rebuild, 18 November 2026. D73 kept the layout and the
+ * palette; D79 rebuilds the system around one dictionary. This file is that
+ * dictionary: every --apa-* consumer reads from here and nowhere else.
+ *
+ * Stable prefix --apa-: the Wave 5 gate migration asserts these exact names,
+ * so names never change. Values may change only with a documented ZNOVU and
+ * two green manifest runs (D79), because the material gate builds its fill
+ * dictionary from the legacy --ui-* tokens in apple-liquid.css, and theme.jsx
+ * mirrors the accent and status hex values for MUI colorManipulator. The
+ * accent fills below are therefore kept equal to --ui-accent in both skins:
+ * #0066d6 in Den and #0a84ff in Noc. Rotating a hue is a coordinated change
+ * across this file, theme.jsx and apple-liquid.css, never a local edit here.
+ *
+ * Measured: every text pair clears 4,5:1 WCAG AA in both skins. Ratios are
+ * written beside the semantic roles. Separators are decorative and stay
+ * below 3:1 until Increase Contrast raises them to a text token.
+ * No U+2010 to U+2015 and no U+2212 occur in this file.
+ *
+ * Visual rules come from Apple HIG typography, dark-mode, accessibility,
+ * materials and color. HIG publishes no numeric radius ladder and no numeric
+ * shadow ladder, so those two rungs are repo conventions, never a claim that
+ * Apple prints these numbers. Safe area uses the platform env() insets.
  */
 
 :root {
   /* System drives the scheme; there is no app-specific appearance setting
-     (Apple dark-mode.md: avoid offering one, follow system including Auto). */
+     (HIG dark-mode.md: follow the system, including Auto). */
   color-scheme: light dark;
 
-  /* 8 px ladder. --apa-s1 to --apa-s6 are the only steps app code may use;
-     off-ladder values are remapped, never added (decisions.md D20). */
+  /* 1. Zaklad a rozestupy. --apa-u a --apa-s1 az --apa-s6 jsou jedine kroky,
+     ktere smi app kod pouzit; hodnoty mimo stupnici se premapuji, nepridavaji
+     (decisions.md D20). Osm nasobku puvodne zmereno v etalon.css:206-212. */
   --apa-u: 8px;
   --apa-s1: 8px;
   --apa-s2: 16px;
@@ -32,73 +40,172 @@
   --apa-s5: 48px;
   --apa-s6: 72px;
 
-  /* Apple buttons.md: a control needs at least a 44x44 pt hit region. */
+  /* 2. Dotyk a fokus. HIG buttons.md: cil ma nejmene 44x44 pt. Vidtelny kruh
+     2 px s 2 px odsazenim, aby nebyl prekryt vlastnim obsahem first party. */
   --apa-touch: 44px;
-
-  /* HIG prints no radius ladder. These two values come from the repo rung
-     --lg-radius-* (8) and the capsule shape HIG names, not from Apple numbers. */
-  --apa-radius-control: 8px;
-  --apa-radius-capsule: 999px;
-
-  /* Visible focus: 2 px ring with 2 px offset, so it is not painted over. */
   --apa-focus-width: 2px;
   --apa-focus-offset: 2px;
 
-  /* HIG motion.md: feedback is brief and precise. 120/220 ms measured as the
-     1-2 frame and short-transition band at 60 Hz; reduced branch goes to 1 ms. */
+  /* 3. Polomery. HIG zadnou ciselnou tabulku nemа, jmenuje jen "capsule
+     shape". Hodnoty jsou repove rungy z --lg-radius-* (8/12/24/999), ne
+     Apple cisla. card pro karty a desky, sheet pro plachty a popovery. */
+  --apa-radius-control: 8px;
+  --apa-radius-card: 12px;
+  --apa-radius-sheet: 24px;
+  --apa-radius-capsule: 999px;
+
+  /* 4. Pohyb. HIG motion.md: zpetna vazba je kratka a presna. 120/220 ms je
+     pasmo jednoho az dvou snimku a kratkeho prechodu pri 60 Hz; vetev
+     reduce motion konci na 1 ms, viz konec souboru. */
   --apa-duration-fast: 120ms;
   --apa-duration-base: 220ms;
   --apa-ease: cubic-bezier(0.2, 0, 0, 1);
+  /* Scrim v overlays.css nesl drive blur(8px) natvrdo. Stejna hodnota zustava,
+     aby se zadna vykreslena hodnota pri kodifikaci nezmienila (W12). */
+  --apa-scrim-blur: 8px;
 
-  /* Light palette. Ratios measured against --apa-bg (#ffffff) unless noted. */
-  --apa-bg: #ffffff;
-  --apa-surface: #f5f5f7;
-  --apa-surface-2: #ffffff;
-  --apa-text: #1d1d1f;             /* 16,83:1 */
-  --apa-text-secondary: #48484a;   /* 9,12:1 */
-  --apa-text-tertiary: #6e6e73;    /* 5,07:1 */
-  --apa-separator: #d2d2d7;        /* 1,51:1 decorative; increased-contrast branch strengthens it */
-  --apa-accent: #0066d6;           /* accepted --ui-accent fill, 5,42:1 with white */
-  --apa-accent-contrast: #ffffff;  /* 5,42:1 on the accent */
-  --apa-accent-hover: #005bbb;     /* 6,53:1 with white, press and hover shade */
-  --apa-focus: #0066d6;            /* 5,42:1 on white, non-text bar is 3:1 */
-  --apa-danger: #d70015;           /* 5,38:1 with white, destructive meaning only */
-  --apa-success: #1e7a34;          /* 5,40:1 with white, success meaning only */
-  --apa-warning: #b25000;          /* 5,20:1 with white, warning meaning only */
-  --apa-action-hover: #f2f2f7;
-  --apa-action-selected: #e5e5ea;
-  --apa-action-disabled: #c7c7cc;
+  /* 5. Bezpecne oblasti. Telefonni PWA je primarni cil D79, proto musi mit
+     i tento rozmer token. env() vraci 0 na desktopu, takze zadny novy
+     okraj nevznikne; soucty --apa-safe-x a --apa-safe-y nechaji obal platformu
+     vyresit jednou misto ctyrkrat v kazdem workspaci. Zadny hex, zadna dep. */
+  --apa-safe-top: env(safe-area-inset-top, 0px);
+  --apa-safe-right: env(safe-area-inset-right, 0px);
+  --apa-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --apa-safe-left: env(safe-area-inset-left, 0px);
+  --apa-safe-x: calc(var(--apa-safe-left) + var(--apa-safe-right));
+  --apa-safe-y: calc(var(--apa-safe-top) + var(--apa-safe-bottom));
 
-  /* Liquid Glass carrier. Applied only by the .apa-glass opt-in class on
-     navigation bars, tab bars, toolbars and transient controls (sliders,
-     toggles while active). Never on content cards, list rows, tables or charts:
-     Apple materials.md forbids glass in the content layer. */
+  /* 6. Elevace. Pravidlo repa (docs/material.md, apple-hig SKILL): stin je
+     vzdy token, nikdy cislo v bodech v komponente. HIG zadny ciselny zebrik
+     nepublikuje, toto je vlastni tri clenna rung. Vsechny tri jsou bez inset
+     vrstvy, takze je brana materialu neprecte jako reliéf; patri na funkcni
+     vrstvu (sklo, plachty, popovery), ne na obsahove karty. */
+  --apa-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --apa-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --apa-shadow-3: 0 12px 32px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.04);
+
+  /* 7. Typograficky slovnik. Audit 201 G1/G3/G4: drive roztrousen v 18 CSS
+     souborech, nyni jedne v teto vrstve. Prebirame zmerene hodnoty z
+     design-system.css:205-213 (11/13/15/20/28/34 px a 1,15/1,4/1,6) a vahy
+     z theme.jsx:280-284 (400/500/600, zadna lehka vaha podle typography.md).
+     11 px drzi minimum Dynamic Type (02-apple-hig-requirements.md:122-124).
+     Metiky jsou nezavisle na kuzi, kontrastu i pohybu, proto stoji jednou v
+     :root a v media vetvich se neopakuji, aby nevznikl drift. Rodina je od W5
+     sjednena se skutecnym @font-face: build.mjs:26 meni "Plus Jakarta Sans
+     Variable" na "Plus Jakarta Display" jen v CSS, zde stoji uz cilove jmeno. */
+  --apa-font-family: "Plus Jakarta Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --apa-font-size-xs: 11px;
+  --apa-font-size-sm: 13px;
+  --apa-font-size-md: 15px;
+  --apa-font-size-lg: 20px;
+  --apa-font-size-xl: 28px;
+  --apa-font-size-hero: 34px;
+  --apa-line-tight: 1.15;
+  --apa-line-base: 1.4;
+  --apa-line-loose: 1.6;
+  --apa-weight-regular: 400;
+  --apa-weight-medium: 500;
+  --apa-weight-semibold: 600;
+
+  /* 8. Neutralni primitiva. Prvni vrstva nove palety deviate kroku, od
+     nejsvetlejsiho po nejtmavsi. Kazdy krok je pouzity: n0 pozadi, n1 plocha,
+     n2 hover, n3 vyber, n4 separators, n5 disabled, n6 tertiary, n7 secondary,
+     n8 primarni text. Svetla i tmava kuz meni jen tuto vrstvu, takze semanticke
+     role nize se v obou kuzich odvozuji stejnou cestou a nemuzou se rozjet. */
+  --apa-n0: #ffffff;
+  --apa-n1: #f5f5f7;
+  --apa-n2: #f2f2f7;
+  --apa-n3: #e5e5ea;
+  --apa-n4: #d2d2d7;
+  --apa-n5: #c7c7cc;
+  /* D79 oprava brany vzhled: ink-3 (--apa-text-tertiary) vychazi z --apa-n6.
+     Puvodni #6e6e73 mel na slozenem (komponovanem) pozadi dna studny
+     #e9e9eb jen 4,18:1, tedy pod hranici 4,5:1. Novy #69696e dava na
+     slozenem dne 4,50:1 a na vrcholu studny #fefeff 5,42:1, oba splnuji.
+     Zustava svetlejsi nez ink-2 (#48484a) i ink (#1d1d1f), hierarchie trva.
+     Tmava kuz pouziva vlastni n6 (#a1a1a6) a je v poradku, nemeni se. */
+  --apa-n6: #69696e;
+  --apa-n7: #48484a;
+  --apa-n8: #1d1d1f;
+
+  /* 9. Semanticka paleta, kuz Den. Pomery merene vuci --apa-bg (#ffffff):
+     text 16,83:1, secondary 9,12:1, tertiary 5,46:1. Vuci --apa-surface
+     (#f5f5f7) to je 15,46:1, 8,38:1 a 5,01:1, tedy stale nad 4,5:1.
+     --apa-separator (#d2d2d7) je 1,51:1 a je to dekorativni hranice, ne text.
+     Akcent #0066d6 ma 5,42:1 s bílou, hover #005bbb ma 6,53:1, stavove
+     barvy 5,38:1 (danger), 5,40:1 (success) a 5,20:1 (warning) s bílou.
+     Textove varianty merene na slozenem podkladu #e9e9eb: akcent #005bbb
+     5,39:1, danger #b30010 5,92:1, success #12662a 5,85:1, warning
+     #8a3d00 6,30:1, vse nad 4,5:1. Vyplnove hodnoty zustavaji puvodni. */
+  --apa-bg: var(--apa-n0);
+  --apa-surface: var(--apa-n1);
+  --apa-surface-2: var(--apa-n0);
+  --apa-text: var(--apa-n8);
+  --apa-text-secondary: var(--apa-n7);
+  --apa-text-tertiary: var(--apa-n6);
+  --apa-separator: var(--apa-n4);
+  --apa-accent: #0066d6;
+  --apa-accent-contrast: #ffffff;
+  --apa-accent-hover: #005bbb;
+  --apa-focus: #0066d6;
+  --apa-accent-text: #005bbb;
+  --apa-danger: #d70015;
+  --apa-success: #1e7a34;
+  --apa-warning: #b25000;
+  --apa-danger-text: #b30010;
+  --apa-success-text: #12662a;
+  --apa-warning-text: #8a3d00;
+  --apa-action-hover: var(--apa-n2);
+  --apa-action-selected: var(--apa-n3);
+  --apa-action-disabled: var(--apa-n5);
+
+  /* 10. Liquid Glass carrier. Pouze pomoci opt-in tridy .apa-glass na
+     navigaci, tab baru, toolbaru a prechodnych ovladacich (slider, toggle
+     v pohybu). Nikdy na obsahovych kartach, radcich, tabulkach ci grafetech:
+     HIG materials.md zakazuje glass v content layer. */
   --apa-glass-bg: rgba(255, 255, 255, 0.72);
   --apa-glass-border: rgba(255, 255, 255, 0.5);
   --apa-glass-blur: 20px;
   --apa-glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-/* Dark palette. Ratios measured against --apa-bg (#000000). */
+/* Kuz Noc. Pomery merene vuci --apa-bg (#000000): text 19,29:1, secondary
+   13,80:1, tertiary 8,16:1. Vuci --apa-surface (#1c1c1e) to je 15,63:1,
+   11,18:1 a 6,61:1. Data-neutralni role se odvozuji z te same primitivni
+   vrstvy, proto se zde meni jen devet --apa-n* hodnot a surface-2. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --apa-bg: #000000;
-    --apa-surface: #1c1c1e;
-    --apa-surface-2: #2c2c2e;
-    --apa-text: #f5f5f7;             /* 19,29:1 */
-    --apa-text-secondary: #d1d1d6;   /* 13,80:1 */
-    --apa-text-tertiary: #a1a1a6;    /* 8,16:1 */
-    --apa-separator: #38383a;        /* 1,79:1 decorative; contrast branch strengthens it */
-    --apa-accent: #0a84ff;           /* accepted --ui-accent fill in Noc */
-    --apa-accent-contrast: #07121d;  /* 5,17:1 on the accent, matches --ui-accent-on */
-    --apa-accent-hover: #005bbb;     /* press and hover shade, not a measured fill */
-    --apa-focus: #0a84ff;            /* 5,76:1 on black, brighter ring for the dark ground */
-    --apa-danger: #d70015;           /* 5,38:1 with white */
-    --apa-success: #1e7a34;          /* 5,40:1 with white */
-    --apa-warning: #b25000;          /* 5,20:1 with white */
-    --apa-action-hover: #2c2c2e;
-    --apa-action-selected: #3a3a3c;
-    --apa-action-disabled: #48484a;
+    --apa-n0: #000000;
+    --apa-n1: #1c1c1e;
+    --apa-n2: #2c2c2e;
+    --apa-n3: #3a3a3c;
+    --apa-n4: #38383a;
+    --apa-n5: #48484a;
+    --apa-n6: #a1a1a6;
+    --apa-n7: #d1d1d6;
+    --apa-n8: #f5f5f7;
+
+    /* V noci je zvednuta plocha #2c2c2e, tedy primitiv n2, ne cista cern. */
+    --apa-surface-2: var(--apa-n2);
+
+    /* Akcent #0a84ff je vypoctena hodnota --ui-accent v Noci a ma 5,17:1
+       s --apa-accent-contrast (#07121d). Focus zustava svetlejsi, 5,76:1
+       na cerne. Vyplnove stavove barvy a hover akcentu jsou v obou kuzich
+       stejne, proto se zde neopakuji. Textove varianty se musi na tmavy
+       podklad zvednout: #6cb6ff 6,49:1, #ff6b6b 5,02:1, #6fd08c 7,35:1
+       a #ffb26b 7,85:1 na zvedle plose #2c2c2e, tedy vse nad 4,5:1. */
+    --apa-accent: #0a84ff;
+    --apa-accent-contrast: #07121d;
+    --apa-focus: #0a84ff;
+    --apa-accent-text: #6cb6ff;
+    --apa-danger-text: #ff6b6b;
+    --apa-success-text: #6fd08c;
+    --apa-warning-text: #ffb26b;
+
+    /* Tmy podklad absorbuje svetlo, proto je stin v noci vyraznejsi. */
+    --apa-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2);
+    --apa-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.25);
+    --apa-shadow-3: 0 12px 32px rgba(0, 0, 0, 0.6), 0 4px 8px rgba(0, 0, 0, 0.3);
 
     --apa-glass-bg: rgba(28, 28, 30, 0.72);
     --apa-glass-border: rgba(255, 255, 255, 0.18);
@@ -106,13 +213,13 @@
   }
 }
 
-/* Apple accessibility.md: support Increase Contrast. Separators become
-   non-text boundaries above 3:1 (5,07:1 light, 8,16:1 dark measured), the
-   glass carrier becomes opaque so it cannot lower contrast, and the focus
-   ring grows to 3 px. Text tokens already clear 4,5:1 in both schemes. */
+/* HIG accessibility.md: Increase Contrast. Separatory se stanou ne-textovymi
+   hranicemi nad 3:1 (5,07:1 v Dni, 8,16:1 v Noci zmereno), nosic skla se
+   stane nepruhlednym, aby nemohl snizit kontrast, a kruh fokusu roste na 3 px.
+   --apa-n6 se kuzi meni sam, proto staci jedno pravidlo pro oba skiny. */
 @media (prefers-contrast: more) {
   :root {
-    --apa-separator: #6e6e73;
+    --apa-separator: var(--apa-n6);
     --apa-focus-width: 3px;
     --apa-glass-bg: var(--apa-surface);
     --apa-glass-border: var(--apa-separator);
@@ -121,15 +228,17 @@
   }
 }
 
+/* Dříve samostatna hodnota #a1a1a6. Nyni ji doda tmava primitivni vrstva,
+   takze blok zustava jako zdokumentovany zamer, ne jako duplicitni cislo. */
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
   :root {
-    --apa-separator: #a1a1a6;
+    --apa-separator: var(--apa-n6);
   }
 }
 
-/* Apple materials.md: Reduce Transparency makes a translucent carrier
-   illegible. Keep the token names and change only their values so components
-   need no second code path; blur 0 px keeps the compositor cost at zero. */
+/* HIG materials.md: Reduce Transparency delá pruhledny nosic necitelnym.
+   Nazvy zustavaji, meni se jen hodnoty, aby komponenty nepotrebovaly druhou
+   cestu; blur 0 px drzi naklady kompozitoru na nule. */
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --apa-glass-bg: var(--apa-surface);
@@ -139,9 +248,9 @@
   }
 }
 
-/* Apple motion.md and accessibility.md: Reduce Motion removes automatic,
-   repetitive and peripheral movement. 1 ms is non-zero so transitions still
-   finish deterministically and layout never depends on an animation event. */
+/* HIG motion.md a accessibility.md: Reduce Motion rusi automaticke,
+   opakujici se a periferni pohyby. 1 ms je nenulova, takze prechody skonci
+   deterministicky a rozvrzeni nikdy nezavisí na animation eventu. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --apa-duration-fast: 1ms;

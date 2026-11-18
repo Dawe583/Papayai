@@ -25,7 +25,9 @@ import "./overlays.css";
    UI texty jsou anglicky, komentáře česky, bez zakázaných glyfů.
    MUI Modal/Drawer/Menu už umí focus trap, Escape a návrat fokusu.
    Tady to navíc doplňujeme o inert pozadí, vlastní typeahead a
-   explicitní pojmenování povrchu, aby kontrakt nebyl jen důvěra v knihovnu. */
+   explicitní pojmenování povrchu, aby kontrakt nebyl jen důvěra v knihovnu.
+   Role a aria-modal jsou na povrchu už v prvním obraze, ne až po effects,
+   a urgentní varianta nejde zavřít gestem (HIG 2.7). */
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 const MENU_ITEM = '[data-ui-part="menu-item"]:not([aria-disabled="true"])';
@@ -55,10 +57,20 @@ function topLevelAncestor(node) {
    spouštěč, inert pozadí a odstranění inertu při zavření. */
 function useOverlayA11y(open, rootRef) {
   const triggerRef = useRef(null);
+  const predOtevrenimRef = useRef(null);
+
+  /* MUI přesouvá fokus v effectu svého potomka, tedy dřív než tento
+     effect rodice. Čteme proto spouštěč už při renderu, kdy je fokus
+     ještě na něm, jinak by se po zavření vrátil na první prvek povrchu. */
+  if (typeof document !== "undefined" && document.activeElement
+      && document.activeElement !== document.body
+      && !(rootRef.current && rootRef.current.contains(document.activeElement))) {
+    predOtevrenimRef.current = document.activeElement;
+  }
 
   useEffect(() => {
     if (!open || typeof document === "undefined") return undefined;
-    triggerRef.current = document.activeElement;
+    triggerRef.current = predOtevrenimRef.current || document.activeElement;
 
     const root = rootRef.current;
     const portal = root ? topLevelAncestor(root) : null;
@@ -75,6 +87,13 @@ function useOverlayA11y(open, rootRef) {
     const onFocusIn = (event) => {
       const current = rootRef.current;
       if (!current || current.contains(event.target)) return;
+      /* Když se nad tento povrch otevře mladší overlay, nesmíme fokus
+         táhnout zpět do starého, který už je inertní. Bez této brány
+         by se dva otevřené modály přetahovaly o fokus. */
+      const target = event.target;
+      const ciziPovrch = target && typeof target.closest === "function"
+        ? target.closest("[data-ui-overlay]") : null;
+      if (ciziPovrch && portal && !portal.contains(ciziPovrch)) return;
       const first = current.querySelector(FOCUSABLE);
       if (first && typeof first.focus === "function") first.focus();
     };
@@ -138,8 +157,11 @@ export function UiDialog({
   actions,
   label,
   variant = "default",
-  escapeDismissible = true,
-  backdropDismissible = true,
+  /* HIG 2.7: urgentní potvrzení nesmí zmizet klikem do pozadí ani Escape,
+     uživatel musí učinit vědomou volbu. Běžný dialog ponechává dosavadní
+     chování, takže žádný ze stávajících volajících se nezmění. */
+  escapeDismissible = variant !== "alert",
+  backdropDismissible = variant !== "alert",
   dataUi = UI_OVERLAY_KEYS.dialog,
   ...rest
 }) {
@@ -175,12 +197,22 @@ export function UiDialog({
       onClose={handleClose}
       data-ui={dataUi}
       data-ui-overlay="dialog"
+      data-urgency={isAlert ? "alert" : "default"}
       aria-labelledby={hasTitle ? titleId : undefined}
       aria-describedby={description ? descId : undefined}
       aria-label={hasTitle ? undefined : accessibleName}
-      role={isAlert ? "alertdialog" : undefined}
+      /* Role patří na papír, ne na portálový obal. Kdyby zůstala tady,
+         brána by našla dvě alertdialog role a četla by tu nepravou. */
       disableEscapeKeyDown={!escapeDismissible}
-      PaperProps={{ className: "ui-dialog-paper", "data-ui-part": "surface" }}
+      /* Role a modalita patří na povrch už v prvním obraze. useSurfaceA11y
+         je později znovu potvrdí, ale bez tohoto by snapshot před effects
+         dialog viděl jako nemodální. */
+      PaperProps={{
+        className: "ui-dialog-paper",
+        "data-ui-part": "surface",
+        role: isAlert ? "alertdialog" : "dialog",
+        "aria-modal": "true",
+      }}
       {...rest}
     >
       <div className="ui-dialog-head">
@@ -264,7 +296,14 @@ export function UiSheet({
       data-ui-overlay="sheet"
       aria-labelledby={hasTitle ? titleId : undefined}
       aria-label={hasTitle ? undefined : accessibleName}
-      PaperProps={{ className: "ui-sheet-paper", "data-ui-part": "surface" }}
+      /* Drawer sám roli ani modalitu nenasazuje; bez prvního obrazu by
+         brána mohla změřit povrch dřív, než useSurfaceA11y doběhne. */
+      PaperProps={{
+        className: "ui-sheet-paper",
+        "data-ui-part": "surface",
+        role: "dialog",
+        "aria-modal": "true",
+      }}
       ModalProps={{ keepMounted: false }}
       {...rest}
     >
@@ -322,6 +361,12 @@ export function UiMenu({
 }) {
   const rootRef = useRef(null);
   const typeaheadRef = useRef({ text: "", at: 0 });
+
+  /* Typeahead se nesmí přenést mezi otevřeními. Bez resetu by rychlé
+     zavření a znovuotevření spojilo dvě různá hledání do jednoho řetězce. */
+  useEffect(() => {
+    if (!open) typeaheadRef.current = { text: "", at: 0 };
+  }, [open]);
 
   useOverlayA11y(Boolean(open), rootRef);
   useSurfaceA11y(Boolean(open), rootRef, '[data-ui-part="list"]', {
@@ -554,6 +599,11 @@ export function UiAlert({
       className="ui-alert"
       data-ui={dataUi}
       data-ui-overlay="alert"
+      /* Stabilní háčky pro tokenovou vrstvu: --apa-danger, --apa-warning
+         a --apa-success se přes ně dají napojit beze změny výchozích tříd
+         MUI, které brána vzhled měří. */
+      data-urgency={isStatus ? "status" : "alert"}
+      data-severity={severity}
       action={action || closeControl ? <>{action}{closeControl}</> : undefined}
       {...rest}
     >

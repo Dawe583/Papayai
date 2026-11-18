@@ -71,7 +71,10 @@ async function navigationContract(page, label, width) {
   result.controlsPresent = true;
   check(await layout('board').getAttribute('aria-pressed') === 'true', label + ': default layout is Board');
   if (width === 1440) check(!(await page.locator(V('[data-crm-stage-filter]')).first().isVisible()), label + ': desktop has no redundant mobile stage switcher');
-  const mobileBoard = width < 700;
+  // W1/D79: aplikace i CSS/shell maji od 900 px desktop rozvrzeni (drive 700).
+  // Brana drzela stary prah 700, takze na 768 ocekavala desktop, zatimco
+  // React ukazoval mobilni board. Zarovname prah s aplikaci, tvrzeni nemeni.
+  const mobileBoard = width < 900;
   const phasesFor = { all: [0, 1, 2, 3, 4, 5], sales: [0, 1, 2, 3], delivery: [4, 5] };
   const snapshot = () => page.evaluate(sel => {
     const view = document.querySelector(sel);

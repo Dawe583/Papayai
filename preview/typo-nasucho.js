@@ -151,22 +151,24 @@ fs.mkdirSync(out, { recursive: true });
        nizsi neni citelne. Dalsi: v pohledu musi byt viditelne
        alespon tri stupne z zebriku, jinak je tak koncitrop.
 
-       Retarget 17. 11. 2026: D67 odstranil volani O.prehled.ctiModel(),
-       takze .view.on[data-view="prehled"] .stage je jen prazdny React
-       root. Zmereno sondou 48-typo-probe na 1440x900 v den i noc:
-       1 prvek, 0 textovych uzlu, 0 ruznych velikosti, max 0. Prazdna
-       stage navic v sekci A/B prochazela vacuousne pres Math.min(...[])
-       = Infinity. Jerarchii proto merime na legacy pohledech se
-       skutecnou hierarchii: zakazky (7 velikosti, max 34) jako hlavni
-       reprezentant, ukony (6 velikosti, max 28) misto prazdneho
-       prehledu; oba overene v obou kuzich. Prazdna stage musi selhat
-       s vlastnim hlasenim, ne projit jako prazdna mnozina. */
+       Retarget D73. Puvodni mereni cetlo text z `.view.on .stage`, coz
+       je dnes skryta legacy kresba: html.papayai-vision-active ji skryje,
+       takze Director getComputedStyle vsechny jeji textove uzly vyadi
+       (prime sondy 18. 11. 2026 na 1440x900 v den i noc: 0 meritelnych
+       uzlu, 0 ruznych velikosti, max 0). Viditelný pracovni prostor je
+       `[data-ui="vision-app-shell"][data-route] [data-ui="app-content"]`;
+       ten merit ted i tato sekce. Zmereno 18. 11. 2026 v den: zakazky
+       48 uzlu / 5 velikosti / max 34, kasa 102 / 7 / 34, klienti 20 /
+       7 / 28, report 10 / 4 / 34, ukony 16 / 4 / 34. Prvky bez
+       skutecneho textu se vyrazuji, prazdna mnozina musi selhat s
+       vlastnim hlasenim, ne projit jako prazdna mnozina. Prahy >=3
+       velikosti a >=24 pro nadpis zustavaji nedotceny. */
     const STUPNE = [[34, 41], [28, 34], [22, 28], [17, 22], [13, 20], [12, 16]];
     for (const skin of ['den', 'noc']) {
       for (const view of ['zakazky', 'kasa', 'klienti', 'report', 'ukony']) {
         await open(1440, 900, view, skin);
         const m = await page.evaluate(STUPNE => {
-          const stage = document.querySelector('.view.on .stage');
+          const stage = document.querySelector('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"]');
           if (!stage) return { chybi: true };
           let velikosti = [], vada = [];
           stage.querySelectorAll('*').forEach(el => {
@@ -226,8 +228,11 @@ fs.mkdirSync(out, { recursive: true });
     for (const skin of ['den', 'noc']) {
       await open(402, 874, 'zakazky', skin);
       const mobil = await page.evaluate(() => {
-        const dock = document.querySelector('.view.on .dock').getBoundingClientRect();
-        const stage = document.querySelector('.view.on .stage').getBoundingClientRect();
+        /* D73: spodni lista je v Reactu [data-ui="app-tabbar"], merena
+           plocha [data-ui="app-content"]; legacy .dock je skryty plast. */
+        const shell = document.querySelector('[data-ui="vision-app-shell"][data-route]');
+        const dock = shell.querySelector('[data-ui="app-tabbar"]').getBoundingClientRect();
+        const stage = shell.querySelector('[data-ui="app-content"]').getBoundingClientRect();
         return { dockTop: dock.top, dockWidth: dock.width, stageBottom: stage.bottom, vh: innerHeight };
       });
       measurements.push({ skupina: 'prostor', skin, width: 402, ...mobil });
@@ -235,18 +240,18 @@ fs.mkdirSync(out, { recursive: true });
       check(mobil.dockWidth < 402 + 1, 'phone dock inside viewport');
       await open(1440, 900, 'zakazky', skin);
       const stol = await page.evaluate(() => {
-        /* MĚŘÍ SE LIŠTA, NE PLÁŠŤ. Od PR #6 je `.dock` průhledný plášť přes
-           celou obrazovku (`preview/apple-components.css:71-86` a :88-102) a
-           navigaci nesou jeho děti: na stole `.slots`, na telefonu spodní
-           lišta. Měřit plášť znamená naměřit 1440 a hlásit za vadu správnou
-           věc. Změřeno na sestaveném index.html, 1440x900: plášť 1440,
-           `.slots` 228 od 12, tedy lišta zabírá 240, `.stage` od 252. */
-        const dock = document.querySelector('.view.on .dock');
-        const rail = dock.querySelector('.slots') || dock;
+        /* MĚŘÍ SE LIŠTA, NE PLÁŠŤ. D73: v Reactu je levá lišta
+           [data-ui="app-sidebar"] a měřená plocha [data-ui="app-content"];
+           legacy `.dock` je skrytý plášť přes celou obrazovku. Chybí-li
+           samostatná lišta, měří se plášť a vada má vzniknout, nezmizet.
+           Změřeno na sestaveném index.html, 1440x900: lišta 240 od 0,
+           obsah od 240. */
+        const shell = document.querySelector('[data-ui="vision-app-shell"][data-route]');
+        const rail = shell.querySelector('[data-ui="app-sidebar"]');
         const rr = rail.getBoundingClientRect();
-        const stage = document.querySelector('.view.on .stage').getBoundingClientRect();
+        const stage = shell.querySelector('[data-ui="app-content"]').getBoundingClientRect();
         return {
-          isPlast: rail === dock,
+          isPlast: !rail,
           railWidth: rr.width, railRight: rr.left + rr.width,
           stageLeft: stage.left, vh: innerHeight
         };

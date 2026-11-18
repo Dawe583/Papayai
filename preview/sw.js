@@ -40,8 +40,21 @@ const ZAKLAD = [
    se nová verze ukáže hned a stará kopie nikde nezůstane. */
 const ZVENKU = ['/tym.json', '/seo.json', '/seo-public.json'];
 
+/* N3: 2,5 s je hranice, kterou telefon ještě považuje za načítání
+   a ne za zamrznutou appku. Po vypršení se vydá keš, pozdější úspěšný
+   fetch se ale stejně zapíše, takže čerstvost se neztratí. */
+const CAS_SITE = 2500;
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(KES).then((k) => k.addAll(ZAKLAD)).then(() => self.skipWaiting()));
+  /* N2: addAll byl all or nothing. Jedna 404 u ikony nebo nestabilní síť
+     v okamžiku install zrušila celou registraci, takže offline nebylo nic.
+     Každou položku zkusíme zvlášť, aby '/' a manifest prošly i bez okrajové
+     ikony. Chybu ikony ignorujeme, prohlížeč ji dožene při dalším online. */
+  e.waitUntil(
+    caches.open(KES)
+      .then((k) => Promise.all(ZAKLAD.map((p) => k.add(p).catch(() => {}))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -66,10 +79,14 @@ self.addEventListener('activate', (e) => {
    Podmínka je na dvě věci, ne na jednu. Status vyřadí 4xx a 5xx, typ
    'basic' odpovědi z cizího původu: sem se dostanou přesměrováním
    i přesto, že se cizí původ nahoře vyřazuje podle url.origin. */
-function uloz(req, odpoved) {
+function uloz(req, odpoved, e) {
   if (!odpoved || !odpoved.ok || odpoved.type !== 'basic') return odpoved;
   const kopie = odpoved.clone();
-  caches.open(KES).then((k) => k.put(req, kopie));
+  /* N1: zápis je samostatný promise. Bez waitUntil jej mobilní prohlížeč
+     ukončí dřív, než put doběhne, a čerstvá stránka se do keše nedostane.
+     Odpověď vracíme hned, selhání zápisu nesmí zdržet vykreslení. */
+  const zapis = caches.open(KES).then((k) => k.put(req, kopie));
+  e.waitUntil(zapis.catch(() => {}));
   return odpoved;
 }
 
@@ -87,15 +104,26 @@ self.addEventListener('fetch', (e) => {
     (req.headers.get('accept') || '').includes('text/html');
 
   if (jeStranka) {
+    let casovac;
+    const limit = new Promise((_, odmit) => {
+      casovac = setTimeout(() => odmit(new Error('cas site vyprsel')), CAS_SITE);
+    });
+    const online = fetch(req).then((odpoved) => uloz(req, odpoved, e));
+    /* N1: waitUntil přihlásíme hned, ne až po vypršení. Drží obsluhu
+       při životě, aby se pozdější fetch stihl zapsat i tehdy, kdy už
+       respondWith vrátil keš kvůli timeoutu. */
+    e.waitUntil(online.catch(() => {}));
+    /* N3: Promise.race. Pomalá síť nesmí blokovat první vykreslení,
+       když je v keši čerstvá kopie stránky. */
     e.respondWith(
-      fetch(req)
-        .then((odpoved) => uloz(req, odpoved))
+      Promise.race([online, limit])
         .catch(() => caches.match(req).then((c) => c || caches.match('/')))
+        .finally(() => clearTimeout(casovac))
     );
     return;
   }
 
   e.respondWith(
-    caches.match(req).then((c) => c || fetch(req).then((odpoved) => uloz(req, odpoved)))
+    caches.match(req).then((c) => c || fetch(req).then((odpoved) => uloz(req, odpoved, e)))
   );
 });

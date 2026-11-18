@@ -732,6 +732,16 @@ const VYJIMKY_PRAZDNO = [
     selector: '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] > [data-view]:is(.work-root,.money-workspace,.s1-workspace,.s4-workspace,.s5-workspace)',
     sirka: 1440,
     duvod: 'Konzolové obaly mají max-width 1440 a margin-inline auto (apple-pages.css:3-8, --ui-content v apple-liquid.css:21); 51 bodů je polovina záměrného centrování (1542-1440)/2, ne holý smalt.'
+  },
+  {
+    /* D79: Privacy.jsx root je .apa-privacy s data-view="soukromi" a 72ch
+       čtecím sloupcem. Selektor je svázaný s app-content, jinak by seděl i na
+       skrytý legacy .view[data-view="soukromi"] a rozvolnil laťku na všech
+       obrazovkách. Naměřeno 285 bodů na 1920 v denní i noční kůži. */
+    klic: 'centrovany-cteci-sloupec-soukromi',
+    selector: '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view="soukromi"]',
+    sirka: 680,
+    duvod: 'D79 převedl Privacy.jsx z .s4-workspace na .apa-privacy a z úzkého céla na 72ch čtecí sloupec vycentrovaný v 1440px obalu (preview/ui/workspaces/Privacy.jsx:165, STILY.maxWidth a .apa-hlava maxWidth 72ch). Na 1920 v denní i noční kůži naměřeno prázdnoVpravo 285 bodů; limit (1360-680)/2 = 340 bodů je nad tímto záměrným centrováním, ne nad holým smaltem. Laťka 40 bodů zůstává pro všechny ostatní obrazovky.'
   }
 ];
 

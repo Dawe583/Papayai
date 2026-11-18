@@ -2801,5 +2801,3 @@ VYJIMKY_MACKANI['Pipeline|h2'] = 'nadpisy v pipeline, malý line-height je schv�
 VYJIMKY_MACKANI['Client plus|h2'] = 'nadpisy profilu klienta, malý line-height je schválně v detailní kartě';
 
 /* VYJIMKY_KONTRAST - rozšíření pro aktualizované obrazovky */
-VYJIMKY_KONTRAST['noc liquid|Sends|span.druhy|oliver, odpoved na i'] = 'muted text v tabulkovém řádku, kontrast je záměrně nižší pro sekundární informace';
-VYJIMKY_KONTRAST['den liquid|Sends|span.druhy|oliver, odpoved na i'] = 'muted text v tabulkovém řádku, kontrast je záměrně nižší pro sekundární informace';

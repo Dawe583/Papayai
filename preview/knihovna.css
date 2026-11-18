@@ -3,8 +3,11 @@
 
    PROČ VLASTNÍ SOUBOR A NE DALŠÍ ODDÍL ETALONU. Etalon je slovník
    přístroje: deska, seznam, řádek, linka, popisek. Tenhle soubor je
-   slovník součástek dvou cizích knihoven, MUI 9.3.1 a HeroUI 2.4.26,
-   přepsaný do tokenů Papayai. Jsou to dvě různé odpovědnosti a dva různé
+   slovník součástek dvou cizích knihoven, MUI a HeroUI, přepsaný
+   do tokenů Papayai. Čísla verzí z původní hlavičky neodpovídala
+   instalovanému stavu: package.json má @mui/material 5.18.0,
+   HeroUI není závislost a docs/24-component-sourcing.md vede obě knihovny
+   jen jako behavior reference. Jsou to dvě různé odpovědnosti a dva různé
    důvody, proč se soubor mění: etalon se hne, když se hne doktrína,
    knihovna, když se hne balíček. Kdyby to byl jeden soubor, každá změna
    v balíčku by sahala do doktríny.
@@ -24,11 +27,14 @@
    vezme. Varianty jsou modifikátory na téže třídě: .q-btn.obrys,
    .q-btn.plny, .q-chip.uspech.
 
-   ODKUD JSOU ČÍSLA. Z rozbalených balíčků na disku, ne z paměti:
-     scratchpad/ui/_mui_material/package/<Komponenta>/<Komponenta>.js
-     scratchpad/ui/_heroui_theme/package/dist/components/<komponenta>.js
-   U každého čísla stojí soubor a řádek. Kde se obě knihovny liší, je
-   napsané, čí tvar se vzal a proč, ne průměr obou.
+   ODKUD JSOU ČÍSLA. Z kontraktů v docs/24-component-sourcing.md a z
+   rozbalených balíčků, které v době vzniku souboru ležely na disku
+   (scratchpad/ui/_mui_material a _heroui_theme). Tyhle lokální kopie
+   už v worktree nejsou, takže se na ně nelze odvolat jako na živý zdroj.
+   U každého čísla stojí soubor a řádek, kde bylo naměřeno. Kde se obě
+   knihovny liší, je napsané, čí tvar se vzal a proč, ne průměr obou.
+   Citace typu Button.js:100 v jednotlivých oddílech jsou historická
+   provenience měření, ne odkaz na soubor který by tu dnes ležel.
 
    CO SE ZE ZDROJŮ VĚDOMĚ NEPŘEBÍRÁ. Tři věci:
      * MUI shape.borderRadius 4 a s ním celá stupnice rádiusů. Do vlny 9
@@ -97,14 +103,13 @@
   --e-12: 0 7px 8px -4px rgba(0,0,0,0.2), 0 12px 17px 2px rgba(0,0,0,0.14), 0 5px 22px 4px rgba(0,0,0,0.12);
   --e-16: 0 8px 10px -5px rgba(0,0,0,0.2), 0 16px 24px 2px rgba(0,0,0,0.14), 0 6px 30px 5px rgba(0,0,0,0.12);
 
-  /* Prstenec zaostření. HeroUI má focus.DEFAULT na blue[500], tedy na
-     téže hodnotě jako primární akcent (theme/dist/colors/semantic.js,
-     stupnice v colors/blue.js:27), takže se prstenec a akcent nedají
-     rozejít ani omylem. Zapisuje se přes --akcent, ne opsanou hodnotou:
-     kdo přebarví akcent, přebarví i prstenec, a to je správně.
-     Tloušťka a odsazení jsou HeroUI button.js:240 az 242, tedy
-     outline-2 a outline-offset-2. */
-  --prstenec: var(--akcent);
+  /* Prstenec zaostření SE TADY UŽ NENASTAVUJE. Původní --prstenec:
+     var(--akcent) zůstal blue 700 i po přebarvení akcentu kůže, protože
+     vlastní vlastnost se dosazuje tam, kde je zapsaná, ne kde se čte
+     (etalon.css:6147 az 6154). Etalon ho přepočítává na
+     body:is(.skin-den,.skin-noc) z --neu-focus a v noci znovu na :6819.
+     Tloušťka a odsazení jsou HeroUI button.js:240 az 242, tedy outline-2
+     a outline-offset-2; knihovna hodnotu jen čte u výčtu rodin níž. */
 
   /* Doby, které etalon ještě nemá. MUI createTransitions.js: standard
      300 a complex 375. Standard nese jezdec ukazatele u záložek
@@ -138,6 +143,12 @@
      v knihovně vyžádá dvacet součástek a opsaná 44 na dvaceti místech
      se rozejde. */
   --dotyk: 44px;
+
+  /* Tvrdý světlý lem filtračního štítku. Není to --sk-hrana: ten je
+     v denní kůži tmavý (etalon.css:1533), kdežto tady naměřená bílá
+     0,55 drží 6,19:1 v obou kůžích. Jako token drží jednu hodnotu
+     na jednom místě a neopsanou barvu. */
+  --q-filtr-lem: rgba(255, 255, 255, 0.55);
 }
 
 /* D60 stavové plochy mění jas mezi skiny; adaptivní tuš drží nejméně 8.15:1. */
@@ -199,7 +210,7 @@ body:is(.skin-den,.skin-noc) {
    na 402 a na 1440 bodech): sedm různých rádiusů na Cash, šest na
    Vyhledávání, na Kalendáři a v Knihovně. Doktrína (docs/29-appstore.md,
    pravidlo 8) povoluje tři: základ, pilulku a kruh. Pro srovnání
-   Vercel má 4, Tailwind 5, Radix 7, MUI 9.
+   Vercel má 4, Tailwind 5 a Radix 7; počet stupňů MUI se zde neověřuje.
 
    Z těch sedmi nesla knihovna čtyři hodnoty naráz: --r-s 8, --r-m 12,
    --r-l 16 a --r-plny. Bylo to čtyřstupňové schodiště, ne tvarosloví:
@@ -296,9 +307,11 @@ body:is(.skin-den,.skin-noc) {
 
    Proč vůbec jiná barva než tuš: prstenec z tuše splývá s obrysem
    .q-btn.obrys a s linkou .q-pole.obrys, tedy přesně tam, kde se
-   nejčastěji ostří klávesnicí. Modrá 500 dá proti bílé ploše 4.9:1
-   a proti černé v Noci (blue 400 #338ef7) 7.6:1, tedy nad 3:1, které
-   WCAG žádá po netextovém prvku. */
+   nejčastěji ostří klávesnicí. Barvu dnes drží --neu-focus z etalonu
+   (denní kůže 6,28:1 proti zemi, 6,05:1 proti desce a 8,18:1 proti
+   spodku karty, etalon.css:6140 az 6145; noc se počítá z blue 800,
+   etalon.css:5827 az 5828). Stará čísla 4,9:1 a 7,6:1 popisovala
+   HeroUI blue 500 a 400 a v sestavené appce neplatila. */
 :is(.q-btn, .q-fab, .q-chip.klik, .q-chip .smaz, .q-segment, .q-tab,
     .q-polozka.klik, .q-nabidka-polozka, .q-strana, .q-vypinac,
     .q-zatrzitko, .q-radio, .q-jezdec-hlava, .q-pole-vstup, .q-vyber-vstup,
@@ -633,7 +646,11 @@ body:is(.skin-den,.skin-noc) {
 .q-fab.stredni { width: 48px; height: 48px; }
 /* Dvacet čtyři na výšce 48 je pilulka psaná číslem, viz tři rádiusy. */
 .q-fab.siroka { width: auto; height: 48px; padding: 0 16px; border-radius: var(--r-plny); }
-.skin-noc .q-fab { box-shadow: none; }
+/* Konvence AGENTS.md: každé skin pravidlo začíná body:is(.skin-den,.skin-noc).
+   Příznak .skin-noc zůstává, aby kresba zůstala noční; prefix zvedá váhu
+   z (0,2,0) na (0,3,1) a přebije app blok surface.css. Stejný tvar nese
+   etalon.css v pěti místech. Hodnoty se nemění. */
+body:is(.skin-den,.skin-noc).skin-noc .q-fab { box-shadow: none; }
 
 /* ============================================================
    ŠTÍTEK. .q-chip
@@ -883,7 +900,7 @@ body:is(.skin-den,.skin-noc) {
 .q-papir.hl12 { box-shadow: var(--e-12); }
 .q-papir.hl16 { box-shadow: var(--e-16); }
 .q-papir.hl24 { box-shadow: var(--e-24); }
-.skin-noc .q-papir { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-papir { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
 
 /* ============================================================
    KARTA. .q-karta
@@ -923,7 +940,7 @@ body:is(.skin-den,.skin-noc) {
      bez backdrop-filter dostane karta neprůhlednou plochu bez rámu,
                tedy týž papír jako před vlnou 6, a s ním i týž obrys.
    NAPLOCHO OBRYS NENÍ A DO VLNY 18 ANI NEBYL, jen to tu stálo napsané:
-   pravidlo body:is(.skin-den,.skin-noc) .skin-noc .q-karta { box-shadow: inset ... }
+   pravidlo body:is(.skin-den,.skin-noc).skin-noc .q-karta { box-shadow: inset ... }
   nemělo !important a preview/pohyb.css (body:is(.skin-den,.skin-noc) * u řádku 1464) maže
    každý box-shadow bez něj. Naměřeno sondou nad sestavením před
    smazáním (scratchpad/wf/D2/sonda-0-noc.log): noční karta v kůži
@@ -933,7 +950,7 @@ body:is(.skin-den,.skin-noc) {
    VIZITKA A TICHÉ HLÁŠENÍ JSOU PLÁT S RÁMEM níž; mrtvé pravidlo
    odešlo, aby komentář a kresba neříkaly opak. */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
+  body:is(.skin-den,.skin-noc).skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
 }
 .q-karta-hlava { display: flex; align-items: center; gap: 12px; padding: 12px; }
 /* Nadpis a podnadpis stojí pod sebou, takže je telo sloupec, ne dva
@@ -2194,7 +2211,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
   box-shadow: var(--e-8);
   overflow: hidden;
 }
-.skin-noc .q-naseptavac .nalezy { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-naseptavac .nalezy { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 /* Shoda v nálezu. Zvýrazňuje se vahou, ne barvou: barevná část slova
    uvnitř řádku je čtvrtá barva na obrazovce a nenese nic, co by váha
    neunesla. */
@@ -2218,7 +2235,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
   background: var(--plocha-1);
   box-shadow: var(--e-8);
 }
-.skin-noc .q-nabidka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-nabidka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-nabidka-nadpis { padding: 8px 12px 4px; font-size: var(--t6); line-height: var(--t6-lh); letter-spacing: var(--t6-ls); text-transform: uppercase; color: var(--ink-3); }
 .q-nabidka-polozka {
   display: flex;
@@ -2381,7 +2398,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
 /* Vyskočení, MUI Popover. Nemá vlastní odsazení, jen plochu a elevaci 8;
    obsah si odsazení nese sám. */
 .q-vyskok { border-radius: var(--r-m); background: var(--plocha-1); box-shadow: var(--e-8); padding: 12px; }
-.skin-noc .q-vyskok { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-vyskok { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 
 /* Dialog. MUI Dialog.js:115 dává listu okraj 32 a strop šířky
    calc(100% - 64px) (:147). Titulek má 16 na 24 (DialogTitle.js:33),
@@ -2864,7 +2881,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   box-shadow: var(--e-8);
   transition: transform var(--t-plocha-out) var(--ease-in);
 }
-.skin-noc .q-plachta { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-plachta { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-plachta.zprava { top: 0; bottom: 0; right: 0; width: min(100%, 300px); transform: translateX(100%); border-radius: var(--r-m) 0 0 var(--r-m); }
 .q-plachta.zleva { top: 0; bottom: 0; left: 0; width: min(100%, 300px); transform: translateX(-100%); border-radius: 0 var(--r-m) var(--r-m) 0; }
 .q-plachta.shora { left: 0; right: 0; top: 0; transform: translateY(-100%); border-radius: 0 0 var(--r-m) var(--r-m); }
@@ -2913,7 +2930,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   transform: translateY(100%);
   transition: transform var(--t-plocha-out) var(--ease-in);
 }
-.skin-noc .q-zasuvka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-zasuvka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-zasuvka.je-otevreno,
 .q-zaves.je-otevreno > .q-zasuvka { transform: none; transition: transform var(--t-plocha-in) var(--ease-out); }
 .q-zasuvka .rukojet { width: 36px; height: 4px; margin: 8px auto 0; border-radius: var(--r-plny); background: var(--plocha-4); flex: none; }
@@ -2939,7 +2956,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   box-shadow: var(--e-8);
   overflow: hidden;
 }
-.skin-noc .q-prikaz { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-prikaz { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-prikaz-radek { display: flex; align-items: center; gap: var(--u); padding: 0 12px; height: 44px; border-bottom: var(--w-s) solid var(--rule-d); }
 .q-prikaz-radek .ikona { color: var(--ink-3); flex: none; display: flex; }
 .q-prikaz-radek input {
@@ -3132,7 +3149,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   transform-origin: top left;
   animation: q-vizitka-prichod var(--t-plocha-in) var(--ease-out) both;
 }
-.skin-noc .q-vizitka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-vizitka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 @keyframes q-vizitka-prichod {
   from { opacity: 0; transform: translateY(-4px) scale(0.96); }
   to { opacity: 1; transform: none; }
@@ -3193,7 +3210,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   transition: opacity var(--t-plocha-out) var(--ease-in),
               transform var(--t-plocha-out) var(--ease-in);
 }
-.skin-noc .q-popover { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-popover { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-popover.dole { top: calc(100% + 8px); left: 0; }
 .q-popover.nade { bottom: calc(100% + 8px); left: 0; transform-origin: bottom left; transform: translateY(4px) scale(0.96); }
 .q-popover.je-otevreno {
@@ -3398,8 +3415,8 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   color: var(--ink);
   box-shadow: var(--e-1);
 }
-.skin-noc .q-toggle-skupina-polozka[aria-checked="true"],
-.skin-noc .q-toggle-skupina-polozka[aria-pressed="true"] {
+body:is(.skin-den,.skin-noc).skin-noc .q-toggle-skupina-polozka[aria-checked="true"],
+body:is(.skin-den,.skin-noc).skin-noc .q-toggle-skupina-polozka[aria-pressed="true"] {
   box-shadow: inset 0 0 0 var(--w-s) var(--rule-d);
 }
 
@@ -4429,7 +4446,7 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
    značka pro něj. */
 .q-plachta-telo.lamely > *,
 .q-zasuvka-telo.lamely > * { will-change: transform, opacity; }
-   VLNA DESIGN, NOVE RODINY. .q-banner az .q-nahrat-seznam
+/* VLNA DESIGN, NOVE RODINY. .q-banner az .q-nahrat-seznam
 
    PROC JSOU VSECHNY NOVE TRIDY NA JEDNOM MISTE. Knihovna je vzornik
    a vzornik se cte shora dolu: kdo hleda rodinu, najde ji u ostatnich,
@@ -4439,7 +4456,8 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
    z pohyb.css), zaostreni (obrys akcentu, tentyz jako u .q-btn) a oba
    vzhledy (sklo je default, .plochy mapuje o kus niz v tomhle bloku).
 
-   ZDROJE CHOVANI A VERZE. MUI 9.3.1, HeroUI 2.4.26, Radix UI
+   ZDROJE CHOVANI A VERZE. MUI a HeroUI jen jako behavior reference
+   (package.json, docs/24-component-sourcing.md), Radix UI
    (Tooltip 1.2.16, Menubar 1.2.17, RadioGroup 1.2.15, DropdownMenu
    2.1.24, ContextMenu 2.2.17, Tabs 1.2.12, Slider 1.3.11, Progress
    1.1.16, roving-focus 1.1.19, ToggleGroup 1.1.19, Popover 1.1.23,
@@ -4449,7 +4467,7 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
    3.10.1 (jiskra, prstenec), Motion 12.3.0 (pruziny a tazeni),
    Sonner 2.0.7 (stoh hlaseni), cmdk 1.1.1 (klasifikace prikazu,
    tvar uz stoji v .q-prikaz), Lucide ISC (mrizka 24, tah 1.5).
-   Balicky zustaly ve scratchpadu, sem sel jen prepis do vanilla.
+   Balicky uz v worktree nejsou, sem sel jen prepis do vanilla.
    ============================================================ */
 
 /* Prichod novych rodin. Jeden snimek pro vsechny: dosednuti zdola
@@ -5699,7 +5717,7 @@ body:is(.skin-den,.skin-noc) .q-chip.klik:not(.obrys) {
    rámečku, proto má tento selektor .app .view a je nad ním. Výplň skla,
    stín, tečka, popiska, barva stavu, rádius i cíl 44 bodů zůstávají. */
 body:is(.skin-den,.skin-noc).app .view .q-filtry .q-chip.klik {
-  border-color: rgba(255, 255, 255, 0.55);
+  border-color: var(--q-filtr-lem);
 }
 /* Stisk klikacího štítku přepíná i rám (K8): do vlny 18 měnil jen
    stín, obě vrstvy výplně zůstávaly jako v klidu (sonda-0.log,

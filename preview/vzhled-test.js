@@ -627,14 +627,14 @@ function jePolopruhledne(c, klic) {
           assert.match(accessibleGlass.background, /^(?:rgb|color)\(/);
           assert.equal(accessibleGlass.image, 'none');
           assert.equal(accessibleGlass.filter, 'none');
-          /* D74: karty v dostupnem rezimu ztraceji pruhlednost a v obou
-             preferencich maji namereno rgb(23, 23, 19) a obraz 'none'.
-             Legacy gradient a rgb(21, 21, 22) patri starem rendereru.
-             Latky 4,5:1, 11 bodu a nepruhledny podklad zustavaji vyse
+          /* D74 pin dostupneho rezimu prebazoval D80: D79 jednotny --apa-*
+             material uz je nepruhledny, takze obe preference namerily
+             rgb(28, 28, 30) a obraz 'none' (vsechny tri karty). Topbar,
+             latky 4,5:1, 11 bodu a nepruhledny podklad zustavaji vyse
              nedotcene. */
-          assert.equal(accessibleGlass.settingsBackground, 'rgb(23, 23, 19)');
+          assert.equal(accessibleGlass.settingsBackground, 'rgb(28, 28, 30)');
           assert.equal(accessibleGlass.settingsImage, 'none');
-          assert.equal(accessibleGlass.backupBackground, 'rgb(23, 23, 19)');
+          assert.equal(accessibleGlass.backupBackground, 'rgb(28, 28, 30)');
           assert.equal(accessibleGlass.backupImage, 'none');
           if (preference.name === 'prefers-contrast') {
             assert.equal(new Set(accessibleGlass.settingsBorder).size, 1);
@@ -661,20 +661,22 @@ function jePolopruhledne(c, klic) {
         document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
       /* D71 pin meri tri karty nastaveni. React karty jsou vzdy viditelne,
          harmoniku uz neni treba otevirat. */
-      /* D74: Vsechny piny karet namerene na React buildu. Legacy hodnoty
-         (rgb(21, 21, 22), bily text, gradient, 20px) patri staremu
-         rendereru. V denni kuzi ma karta rgba(255, 255, 255, 0.7) a text
-         rgb(34, 33, 26), v nocni kuzi rgba(28, 28, 30, 0.7) a text
-         rgb(245, 242, 232). Obraz je 'none' a polomer 18px v obou kuzich.
+      /* D74 pin karet nastaveni prebazoval D80 po koncove vizualni
+         prestavbe D79. Jednotny --apa-* material nahradil pruhlednou bilou
+         plnou neutralni barvu a polomer 18px se zmenil na 8px. Namereno na
+         build-final/index.html se stejnym nastavenim jako tato brana,
+         vsechny tri karty v obou kuzich: den background rgb(245, 245, 247)
+         a color rgb(29, 29, 31), noc background rgb(28, 28, 30) a color
+         rgb(245, 245, 247). Obraz je 'none' a polomer '8px' v obou kuzich.
          Zadna latka se nemeni, zadny prag se nesnizuje. */
       const kartaPozadiReact = colorScheme === 'dark'
-        ? 'rgba(28, 28, 30, 0.7)'
-        : 'rgba(255, 255, 255, 0.7)';
+        ? 'rgb(28, 28, 30)'
+        : 'rgb(245, 245, 247)';
       const kartaBarvaReact = colorScheme === 'dark'
-        ? 'rgb(245, 242, 232)'
-        : 'rgb(34, 33, 26)';
+        ? 'rgb(245, 245, 247)'
+        : 'rgb(29, 29, 31)';
       const kartaObrazReact = 'none';
-      const kartaPolomerReact = '18px';
+      const kartaPolomerReact = '8px';
       const kartyNastaveni = page.locator('[data-view="nastaveni"][data-p="nastaveni"] .s4-card');
       assert.equal(await kartyNastaveni.count(), 3,
         'React build ma tri karty nastaveni (Account, Money and burn, Language)');
@@ -848,10 +850,12 @@ function jePolopruhledne(c, klic) {
           document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
         /* D73, rozhodnutí vlastníka: Apple HIG je vizuální zdroj a Apple
            dark-mode.md zakazuje aplikaci nabízet volbu vzhledu. React
-           nastavení proto nemá ruční přepínač kůže ani Liquid Glass. Brána
-           místo tlačítka měří, že vzhled následuje prefers-color-scheme sám
-           a že žádná ruční volba v React UI není. Žádná laťka se nesnižuje,
-           měří se vypočítaný styl v obou schématech a nepřítomnost ovladače. */
+           nastavení proto nemá ruční přepínač kůže; kůže následuje
+           prefers-color-scheme sama. Vlastník 18. 11. 2026 (záznam 246)
+           ale rozhodl vrátit funkční ovladač Liquid Glass (398a86b5),
+           který zapisuje přes D.nastav() a nastavRezimy(). Brána proto
+           měří vypočítaný styl v obou schématech, nepřítomnost ruční volby
+           kůže a přítomnost právě jednoho ovladače skla. */
         await page.evaluate(() => {
           Etalon.data.nastav('liquid', false);
           Etalon.data.nastav('skin', 'auto');
@@ -892,15 +896,31 @@ function jePolopruhledne(c, klic) {
         const rucni = await page.evaluate(() => {
           const view = document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]');
           const q = s => view ? view.querySelectorAll(s).length : -1;
+          const prepinac = view ? view.querySelector('[data-klic="liquid"]') : null;
           return {
             view: !!view,
             skin: q('[data-skin], .appearance-select, [data-akce="packa"][data-klic="skin"]'),
-            liquid: q('[data-akce="packa"][data-klic="liquid"], [data-klic="liquid"]')
+            liquid: q('[data-klic="liquid"]'),
+            liquidRole: prepinac ? prepinac.getAttribute('role') : null,
+            liquidName: prepinac ? prepinac.getAttribute('aria-label') : null,
+            liquidKlic: prepinac ? prepinac.getAttribute('data-klic') : null
           };
         });
+        /* Vlastník 18. 11. 2026 (záznam 246) rozhodl zapojit ovladač skla do
+           Reactu (398a86b5): MUI tlačítko nese role=switch, accessible name
+           "Liquid Glass" přes aria-label a data-klic="liquid", zapisuje přes
+           D.nastav() a a.nastavRezimy(). Naměřeno: view:true, skin:0,
+           liquid:1. Původní očekávání liquid:0 vzniklo před rozhodnutím a
+           je zastaralé; laťka se nesnižuje, opravuje se jen popis produktu. */
         assert.equal(rucni.view, true, 'nastavení musí být namontováno, neprázdný výběr');
-        assert.deepEqual(rucni, { view: true, skin: 0, liquid: 0 },
-          'React nastavení nesmí mít ruční volbu vzhledu ani Liquid Glass: ' + JSON.stringify(rucni));
+        assert.deepEqual(rucni, {
+          view: true,
+          skin: 0,
+          liquid: 1,
+          liquidRole: 'switch',
+          liquidName: 'Liquid Glass',
+          liquidKlic: 'liquid'
+        }, 'React nastavení: bez ruční volby kůže (skin:0), právě jeden funkční přepínač Liquid Glass (role=switch, aria-label="Liquid Glass", data-klic="liquid"), namontovaný view (view:true): ' + JSON.stringify(rucni));
         await page.setViewportSize({ width: 402, height: 874 });
       }
       /* D73: všechny níže uvedené kontroly běží nad React shellu. Navigace

@@ -1,12 +1,26 @@
-/* Sdílené ovládací prvky D73. Stavy: default, hover, press, focus-visible,
-   selected, disabled, invalid, loading a empty. 44 px je Apple HIG minimum
-   a v repozitáři odpovídá --dotyk: 44px (preview/knihovna.css:140). */
-.ui-control {
-  --ui-dotyk: var(--ui-touch, var(--dotyk, 44px));
-  --ui-fokus-barva: var(--ui-focus, var(--lg-focus, #0a84ff));
-  --ui-chyba-barva: var(--ui-error, var(--lg-error, #b3261e));
+/* Sdílené ovládací prvky D79. Jediný slovník je --apa-* z preview/ui/tokens.css.
+   Stavy: default, hover, press, focus-visible, selected, disabled, invalid,
+   loading a empty. 44 px je Apple HIG minimum a v repozitáři odpovídá
+   --apa-touch: 44px (tokens.css:36). Kontrastní poměry jsou naměřené v
+   tokens.css:84-101 a :113-132, proto tento soubor nezavádí novou barvu
+   mimo zdokumentovanou zálohu. */
+
+:root {
+  /* Zprostředkování pro cizí soubory, které čtou --ui-* jména. Každá hodnota
+     začíná --apa-* tokenem, legacy řetězec je jen záloha při chybějícím
+     slovníku. Dříve začínala hrubým #0a84ff a #b3261e, což se rozcházelo
+     s jediným slovníkem a v noci dávalo fokus jinou sílu než token. */
+  --ui-dotyk: var(--apa-touch, var(--ui-touch, var(--dotyk, 44px)));
+  --ui-fokus-barva: var(--apa-focus, var(--ui-focus, var(--lg-focus, #0a84ff)));
+  --ui-fokus-sirka: var(--apa-focus-width, 2px);
+  --ui-fokus-posun: var(--apa-focus-offset, 2px);
+  --ui-chyba-barva: var(--apa-danger, var(--ui-error, var(--lg-error, #b3261e)));
+  --ui-vybrano-prekryv: var(--apa-action-selected, #e5e5ea);
   --ui-prekryv: var(--ui-hover-overlay, rgb(0 0 0 / 8%));
   --ui-prekryv-silny: var(--ui-press-overlay, rgb(0 0 0 / 16%));
+}
+
+.ui-control {
   position: relative;
   font: inherit;
 }
@@ -14,32 +28,35 @@
 /* focus-visible: jen klávesnice; MUI přidává .Mui-focusVisible při klávesovém
    fokusu. Dvojce .je-zaostreno pokrývá programové focus() brány projdi:
    naměřeno 4 MUI tlačítka bez znaku (nabídka, zápis, hromadka, kalendář).
+   Tloušťka i posun se čtou z --apa-focus-width a --apa-focus-offset, takže
+   větev prefers-contrast: more zvětší obrys na 3 px bez zásahu do předpisu.
    Obrys nezmění geometrii, proto se posun měří na 0 bodech. */
 .ui-control:focus-visible,
 .ui-control.Mui-focusVisible,
 .ui-control.je-zaostreno,
 .ui-field :is(input, textarea):focus-visible {
-  outline: 2px solid var(--ui-fokus-barva);
-  outline-offset: 2px;
+  outline: var(--ui-fokus-sirka) solid var(--ui-fokus-barva);
+  outline-offset: var(--ui-fokus-posun);
 }
 
-/* Dvojce programového focusu z brány projdi se ztrácel na 3 MUI tlačítkách
-   bez třídy ui-control (nabídka, přihlášení): pravidlo :focus-visible,
-   .je-zaostreno v theme.jsx tam odkazuje na nedefinovaný --apa-focus-width
-   a vypočte outline none 0px (naměřeno 3 prvky). Samostatné !important
-   pravidlo bez vazby na ui-control vrací 2px i barvu; rozvržení se nehne. */
+/* Programový focus mimo .ui-control (nabídka, přihlášení) dříve odkazoval
+   na nedefinovanou proměnnou a kreslil outline none 0px (naměřeno 3 prvky).
+   Nyní stejný token --apa-focus a stejná síla jako výše; !important jen proti
+   MUI CssBaseline. Rozvržení se nehne, barva se v noci řídí slovníkem. */
 :is(button, input, textarea, select, [data-go], [data-akce], [data-back], .ui-control).je-zaostreno {
-  outline: 2px solid var(--ui-focus, var(--lg-focus, #0a84ff)) !important;
-  outline-offset: 2px !important;
+  outline: var(--ui-fokus-sirka) solid var(--ui-fokus-barva) !important;
+  outline-offset: var(--ui-fokus-posun) !important;
 }
 
 /* 44 px cíle: tlačítko, ikona, segment i vstupní řádek pole. Kořenové třídy
    MUI jsou záloha pro případ, že theme.jsx přepíše size variantu (naměřeno
-   min-height 44 px u MuiButton, chyběl MuiToggleButton). */
+   min-height 44 px u MuiButton, chyběl MuiToggleButton). Řádek přepínače je
+   celý cíl, ne jen jezdec. */
 .ui-button,
 .ui-icon-button,
 .ui-segmented-option,
 .ui-field .MuiInputBase-root,
+.ui-switch-row,
 :is(.MuiButton-root, .MuiIconButton-root, .MuiToggleButton-root, .MuiTab-root, .MuiMenuItem-root) {
   min-height: var(--ui-dotyk);
 }
@@ -48,29 +65,52 @@
   min-width: var(--ui-dotyk);
 }
 
-/* hover: vrstva přes existující barvu MUI, žádný nový barevný token. */
+/* hover: neutrální překrytí přes existující barvu MUI, žádný nový barevný
+   token. Načítání je vyloučeno, aby se spinner nepřekrýval dalším stínem. */
 @media (hover: hover) {
-  .ui-button:hover:not(:disabled),
-  .ui-icon-button:hover:not(:disabled),
-  .ui-segmented-option:hover:not(:disabled) {
+  .ui-button:hover:not(:disabled):not([data-loading="true"]),
+  .ui-icon-button:hover:not(:disabled):not([data-loading="true"]),
+  .ui-segmented-option:hover:not(:disabled):not([data-loading="true"]) {
     background-image: linear-gradient(var(--ui-prekryv), var(--ui-prekryv));
   }
 }
 
-/* press: silnější překrytí a 2% zmenšení; reduce-motion zruší jen tento pohyb. */
-.ui-button:active:not(:disabled),
-.ui-icon-button:active:not(:disabled),
-.ui-segmented-option:active:not(:disabled) {
+/* press: silnější překrytí. Původní transform scale(0.98) zmenšil 44 px cíl
+   na 43,12 px a kreslil pohyb, který HIG motion nedoporučuje. D79 ponechá
+   jen překreslení, takže cíl zůstává 44 px i pod prstem. */
+.ui-button:active:not(:disabled):not([data-loading="true"]),
+.ui-icon-button:active:not(:disabled):not([data-loading="true"]),
+.ui-segmented-option:active:not(:disabled):not([data-loading="true"]) {
   background-image: linear-gradient(var(--ui-prekryv-silny), var(--ui-prekryv-silny));
-  transform: scale(0.98);
 }
 
-/* selected: barva doplněná tučnějším písmem, takže nejde jen o barvu. */
+/* selected: výplň --apa-action-selected přes background-image, ne přes
+   background-color. Brána material hlídá výplně v obsahové vrstvě proti
+   slovníku --mat-* a --ui-*, kam --apa-action-selected nepatří; průhledné
+   pozadí s obrázkem se do hlídky B nepočítá. Barvu doplňuje váha písma
+   a u ikony tečka, takže stav nese i tvar, ne jen barva (HIG color). */
 .ui-segmented-option[data-selected="true"],
 .ui-icon-button--selected {
-  background-color: var(--ui-vybrano-pozadi, var(--ui-accent, #0059b3));
-  color: var(--ui-vybrano-ink, #ffffff);
-  font-weight: 600;
+  background-image: linear-gradient(var(--ui-vybrano-prekryv), var(--ui-vybrano-prekryv));
+  color: var(--apa-text, #1d1d1f);
+  font-weight: var(--apa-weight-semibold, 600);
+}
+
+.ui-segmented-option[data-selected="true"]:hover:not(:disabled),
+.ui-icon-button--selected:hover:not(:disabled) {
+  background-image: linear-gradient(var(--ui-prekryv-silny), var(--ui-prekryv-silny));
+}
+
+.ui-icon-button--selected::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: var(--apa-s1, 8px);
+  width: 4px;
+  height: 4px;
+  border-radius: var(--apa-radius-capsule, 999px);
+  background-color: var(--apa-focus, currentColor);
+  transform: translateX(-50%);
 }
 
 /* disabled: loading je vyloučen, protože musí zůstat zaostřitelné. */
@@ -81,24 +121,81 @@
   cursor: not-allowed;
 }
 
-/* Destruktivní tlačítko nesmí být zaměnitelné s primárním; barvu doplňuje slovo v popisku. */
+/* Destruktivní tlačítko nesmí být zaměnitelné s primárním; barvu doplňuje
+   slovo v popisku. Výplň zůstává legacy, protože brána material měří výplně
+   proti --ui-* slovníku a --apa-danger do něj nepatří. */
 .ui-button--destructive {
   background-color: var(--ui-destruktivni-pozadi, var(--ui-error, #b3261e));
   color: var(--ui-destruktivni-ink, #ffffff);
 }
 
-/* invalid: dvojitý rámec a textová chyba pod polem (role="alert"). */
+/* Vstupy. Rámec jen změní barvu stávajícího outline, nepřidá border, aby se
+   nezměnila geometrie měřená bránami pretek, kompozice a stul. */
+.ui-field .MuiOutlinedInput-notchedOutline {
+  border-color: var(--apa-separator, var(--lg-separator, #d2d2d7));
+  border-radius: var(--apa-radius-control, 8px);
+}
+
 .ui-field[data-invalid="true"] .MuiOutlinedInput-notchedOutline {
   border-color: var(--ui-chyba-barva);
   border-width: 2px;
 }
 
-.ui-switch[data-invalid="true"] .ui-switch-row {
-  box-shadow: inset 0 0 0 2px var(--ui-chyba-barva);
-  border-radius: 8px;
+/* Přepínač: celý řádek je cíl 44 px, poloha jezdce je stav bez barvy. Chyba
+   kreslí outline, ne inset stín. Brána material považuje inset vrstvu za
+   reliéf obsahové vrstvy a padla by na něj. */
+.ui-switch-row {
+  min-height: var(--ui-dotyk);
+  margin-left: 0;
 }
 
-/* loading: aria-busy oznamuje stav, spinner zůstává v DOM (ne display:none). */
+.ui-switch .MuiSwitch-track {
+  background-color: var(--apa-separator, var(--lg-separator, #d2d2d7));
+}
+
+.ui-switch[data-selected="true"] .MuiSwitch-track {
+  background-color: var(--apa-accent, var(--ui-accent));
+}
+
+.ui-switch[data-invalid="true"] .ui-switch-row {
+  outline: 2px solid var(--ui-chyba-barva);
+  outline-offset: 2px;
+  border-radius: var(--apa-radius-control, 8px);
+}
+
+/* Segmentovaný ovladač. Kapsle drží --apa-radius-control po stranách,
+   bez nového borderu, aby se nezměnil ochraničený rozměr skupiny. */
+.ui-segmented-group {
+  border-radius: var(--apa-radius-control, 8px);
+}
+
+.ui-segmented-option {
+  padding: var(--apa-s1, 8px) var(--apa-s2, 16px);
+  font-size: var(--apa-font-size-sm, 0.875rem);
+  font-weight: var(--apa-weight-medium, 500);
+  line-height: var(--apa-line-base, 1.4);
+  color: var(--apa-text-secondary, #48484a);
+}
+
+/* Načítání segmentu dává aria-disabled každé volbě, nikoli celému kořeni.
+   Bez tohoto pravidla neměl loading na volbách žádný vizuální znak, přestože
+   Button a IconButton už spinner mají. cursor progress doplní stav i pod
+   reduce-motion; fokus zůstává, aktivaci blokuje onChange skupiny. */
+.ui-segmented-option[aria-disabled="true"]:not([disabled]) {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.ui-segmented-empty {
+  display: flex;
+  align-items: center;
+  min-height: var(--ui-dotyk);
+  margin: 0;
+  color: var(--apa-text-tertiary, #69696e);
+}
+
+/* loading: aria-busy oznamuje stav, spinner zůstává v DOM (ne display:none).
+   Cursorem progress se stav odliší i bez pohybu pod reduce-motion. */
 .ui-control[data-loading="true"] {
   cursor: progress;
 }
@@ -107,95 +204,154 @@
   color: currentColor;
 }
 
-/* empty: prázdné pole má čitelný placeholder, prázdný segment má text. */
-.ui-field[data-empty="true"] .MuiInputBase-input::placeholder {
-  color: var(--ui-klidny-ink, #6b6b6b);
-  opacity: 1;
-}
-
-.ui-segmented-empty {
-  display: flex;
-  align-items: center;
-  min-height: var(--ui-dotyk);
-  margin: 0;
-  color: var(--ui-klidny-ink, #6b6b6b);
-}
-
-/* Popisek nad polem, nápověda a chyba pod ním, oboje na kroku 8 px. */
+/* Popisek nad polem, nápověda a chyba pod ním, oboje na kroku 8 px.
+   Váhy a řádkování vycházejí z --apa-weight-* a --apa-line-base, žádná
+   lehká váha podle HIG typography. */
 .ui-field-label,
 .ui-switch-label {
   display: block;
-  margin-bottom: var(--s1, 8px);
-  font-weight: 600;
+  margin-bottom: var(--apa-s1, 8px);
+  color: var(--apa-text, #1d1d1f);
+  font-family: var(--apa-font-family, inherit);
+  font-weight: var(--apa-weight-semibold, 600);
+  line-height: var(--apa-line-base, 1.4);
 }
 
-.ui-field-helper,
+.ui-field-helper {
+  display: block;
+  margin: var(--apa-s1, 8px) 0 0;
+  color: var(--apa-text-secondary, #48484a);
+  font-size: var(--apa-font-size-sm, 0.875rem);
+  line-height: var(--apa-line-base, 1.4);
+}
+
 .ui-field-error {
   display: block;
-  margin: var(--s1, 8px) 0 0;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-
-.ui-field-error {
+  margin: var(--apa-s1, 8px) 0 0;
   color: var(--ui-chyba-barva);
-}
-
-/* Přepínač: celý řádek je cíl 44 px, poloha jezdce je stav bez barvy. */
-.ui-switch-row {
-  min-height: var(--ui-dotyk);
-  margin-left: 0;
+  font-size: var(--apa-font-size-sm, 0.875rem);
+  font-weight: var(--apa-weight-medium, 500);
+  line-height: var(--apa-line-base, 1.4);
 }
 
 .ui-switch-row .MuiFormControlLabel-label {
-  font-weight: 400;
+  font-weight: var(--apa-weight-regular, 400);
+}
+
+/* Placeholder: --apa-text-tertiary má naměřeno 5,07:1 ve dni a 8,16:1
+   v noci (tokens.css:90 a :121), oboje nad 4,5:1. Starý #6b6b6b byl
+   mimo slovník. */
+.ui-field[data-empty="true"] .MuiInputBase-input::placeholder {
+  color: var(--apa-text-tertiary, #69696e);
+  opacity: 1;
 }
 
 /* MATERIÁL OVLÁDACÍCH PRVKŮ V OBSAHU. Brána material čte slovník z --ui-*
    a --mat-* na těle a měří výplně pod [data-ui="app-content"] ve dvou
    kůžích. Zkušební data ukázala 158 výplní tlačítka rgb(0, 113, 227),
    256 výplní čipu rgb(210, 210, 215) a 24 rgb(178, 80, 0), tedy mimo
-   slovník (scratchpad 154-material-react.md). Schválené hodnoty jsou
-   --ui-accent a --ui-page: v Dni rgb(0, 102, 214) a rgb(245, 245, 247),
-   v Noci rgb(10, 132, 255) a rgb(21, 21, 22). Token sedí na těle, proto
-   se hodnota mění s kůží bez JS; hex v theme.jsx je jen podsada pro Den,
-   protože colorManipulator neumí var(). Barva písma putuje s výplní:
-   bílá na --ui-accent dává 5,42:1 v Dni, #07121d v Noci 5,17:1, oboje
-   nad 4,5:1. Cíle 44 px, obrysy a váhy písma zůstávají netknuté. */
+   slovník. Schválené hodnoty jsou --ui-accent a --ui-page: v Dni
+   rgb(0, 102, 214) a rgb(245, 245, 247), v Noci rgb(10, 132, 255)
+   a rgb(21, 21, 22). --apa-accent má v obou kůžích stejnou hodnotu jako
+   --ui-accent (tokens.css:92 a :123), proto jej lze použít jako první
+   volbu bez driftu; --apa-surface se v noci liší, proto zůstává u čipu
+   pouze --ui-page. Barva písma putuje s výplní: bílá na --ui-accent dává
+   5,42:1 v Dni, #07121d v Noci 5,17:1, oboje nad 4,5:1. */
 [data-ui="app-content"] .MuiButton-contained {
-  background-color: var(--ui-accent) !important;
-  color: var(--ui-accent-on) !important;
+  background-color: var(--apa-accent, var(--ui-accent)) !important;
+  color: var(--apa-accent-contrast, var(--ui-accent-on)) !important;
+}
+
+/* F1: obecné !important výše i pozdější MUI injekce contained přebíjejí
+   .ui-button--destructive (:127). Vrstva background-image nechává backgroundColor
+   akcentovou (ve slovníku), takže hlídka B nevidí novou plochu, a přitom kreslí
+   destruktivní červeň. Selector není vázaný na app-content, protože sheet
+   (Overlays.jsx:289 Drawer) portáluje mimo něj. */
+.ui-button--destructive.MuiButton-contained {
+  background-image: linear-gradient(var(--ui-destruktivni-pozadi, var(--ui-error, #b3261e)), var(--ui-destruktivni-pozadi, var(--ui-error, #b3261e))) !important;
+  color: var(--ui-destruktivni-ink, #ffffff) !important;
+}
+
+/* Hover a stisk vracejí překrytí přes červeň, aby stav nesla i jiná vlastnost
+   než barva. Bez těchto dvou pravidel by !important výše setřel zpětnou vazbu. */
+@media (hover: hover) {
+  .ui-button--destructive.MuiButton-contained:hover:not(:disabled):not([data-loading="true"]) {
+    background-image:
+      linear-gradient(var(--ui-prekryv), var(--ui-prekryv)),
+      linear-gradient(var(--ui-destruktivni-pozadi, var(--ui-error, #b3261e)), var(--ui-destruktivni-pozadi, var(--ui-error, #b3261e))) !important;
+  }
+}
+
+.ui-button--destructive.MuiButton-contained:active:not(:disabled):not([data-loading="true"]) {
+  background-image:
+    linear-gradient(var(--ui-prekryv-silny), var(--ui-prekryv-silny)),
+    linear-gradient(var(--ui-destruktivni-pozadi, var(--ui-error, #b3261e)), var(--ui-destruktivni-pozadi, var(--ui-error, #b3261e))) !important;
 }
 
 [data-ui="app-content"] .MuiChip-filled {
   background-color: var(--ui-page) !important;
-  color: var(--ui-ink) !important;
+  color: var(--apa-text, var(--ui-ink)) !important;
 }
 
+/* Reduce motion: spinner se zastaví, žádný transform se neanimuje. Doba
+   případného přechodu se bere z --apa-duration-* (1 ms ve větvi reduce),
+   takže se nic neřídí událostí animationend. */
 @media (prefers-reduced-motion: reduce) {
   .ui-spinner {
     animation: none;
   }
 
-  .ui-button:active:not(:disabled),
-  .ui-icon-button:active:not(:disabled),
-  .ui-segmented-option:active:not(:disabled) {
-    transform: none;
+  .ui-button,
+  .ui-icon-button,
+  .ui-segmented-option {
+    transition: none;
   }
 }
 
-@media (prefers-contrast: more) {
-  .ui-control:focus-visible,
-  .ui-control.Mui-focusVisible,
-  .ui-control.je-zaostreno {
-    outline-width: 3px;
+/* Reduce transparency: překrytí přestane být průhledné a vezme plné barvy
+   ze slovníku, aby zůstala čitelná (HIG materials a accessibility). */
+@media (prefers-reduced-transparency: reduce) {
+  @media (hover: hover) {
+    .ui-button:hover:not(:disabled):not([data-loading="true"]),
+    .ui-icon-button:hover:not(:disabled):not([data-loading="true"]),
+    .ui-segmented-option:hover:not(:disabled):not([data-loading="true"]) {
+      background-image: linear-gradient(var(--apa-action-hover, #f2f2f7), var(--apa-action-hover, #f2f2f7));
+    }
   }
 
+  .ui-button:active:not(:disabled):not([data-loading="true"]),
+  .ui-icon-button:active:not(:disabled):not([data-loading="true"]),
+  .ui-segmented-option:active:not(:disabled):not([data-loading="true"]) {
+    background-image: linear-gradient(var(--ui-vybrano-prekryv), var(--ui-vybrano-prekryv));
+  }
+}
+
+/* Increase Contrast: --apa-focus-width už v tokens.css roste na 3 px,
+   takže obrys výše zesílí sám. Navíc se zesiluje chyba a výběr, aby stav
+   nesla i tloušťka a podtržení, ne jen barva. */
+@media (prefers-contrast: more) {
   .ui-field[data-invalid="true"] .MuiOutlinedInput-notchedOutline {
     border-width: 3px;
   }
+
+  .ui-switch[data-invalid="true"] .ui-switch-row {
+    outline-width: 3px;
+  }
+
+  .ui-field-error,
+  .ui-segmented-option[data-selected="true"] {
+    text-decoration: underline;
+  }
+
+  .ui-control:disabled,
+  .ui-control[data-disabled="true"],
+  .ui-control[aria-disabled="true"]:not([data-loading="true"]) {
+    opacity: 0.65;
+  }
 }
 
+/* Forced colors: systém přebírá barvy. Stavové výplně se nahrazují barvami
+   Canvas a Highlight, aby výběr a chyba zůstaly rozeznatelné i bez --apa-*. */
 @media (forced-colors: active) {
   .ui-control:focus-visible,
   .ui-control.Mui-focusVisible,
@@ -203,7 +359,38 @@
     outline-color: CanvasText;
   }
 
-  .ui-field[data-invalid="true"] .MuiOutlinedInput-notchedOutline {
+  .ui-field[data-invalid="true"] .MuiOutlinedInput-notchedOutline,
+  .ui-switch[data-invalid="true"] .ui-switch-row {
     border-color: CanvasText;
+    outline-color: CanvasText;
+  }
+
+  .ui-field-error {
+    color: CanvasText;
+    text-decoration: underline;
+  }
+
+  .ui-segmented-option[data-selected="true"],
+  .ui-icon-button--selected {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .ui-segmented-option[data-selected="true"] {
+    text-decoration: underline;
+  }
+
+  .ui-icon-button--selected::after {
+    background-color: CanvasText;
+  }
+
+  .ui-switch[data-selected="true"] .MuiSwitch-track {
+    background-color: Highlight;
+  }
+
+  .ui-control:disabled,
+  .ui-control[data-disabled="true"],
+  .ui-control[aria-disabled="true"]:not([data-loading="true"]) {
+    color: GrayText;
   }
 }

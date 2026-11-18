@@ -3252,6 +3252,25 @@ async function prazdnaAppka(b, ukony) {
   const PLOCHE_POVINNE = ['podobizna účtu', 'filtr vlastníka zakázky',
     'filtr fáze zakázky', 'drážka data', 'papír reportu'];
 
+  // D77: jediná výjimka z výčtu povinných komponent. Vlastník 17. listopadu
+  // 2026 předem schválil úzce klíčovaný záznam pro tři legacy tvary, které
+  // React renderer nevydává. Nejde o ztracené schopnosti: plášť je kreslí
+  // přes jiné háky, z nichž filtr fáze a datum tato brána dál měří v úkonu
+  // dotykových cílů. Klíč je přesně pořadí chybějících jmen z PLOCHE_POVINNE;
+  // jakmile se přestane trefit, brána padne a záznam se musí smazat. Ostatní
+  // povinné položky, laťka 3:1 i seznam komponent zůstávají nedotčeny.
+  const VYJIMKY_POVINNE = {
+    'podobizna účtu|filtr fáze zakázky|drážka data': 'D77: tři legacy tvary v PLOCHE_POVINNE React renderer nevydává; ' +
+      'nejsou to ztracené schopnosti, plášť je kreslí přes jiné háky: účet jako AccountCircleIcon ' +
+      's data-ui vision-account-icon (preview/ui/VisionApp.jsx:482), filtr fáze jako tlačítka ' +
+      'data-crm-stage-filter (preview/ui/workspaces/Pipeline.jsx:237), datum jako input type date ' +
+      '(preview/ui/NewJobForm.jsx:303) a tlačítko data-akce rucne. Filtr fáze i datum přitom tato ' +
+      'brána dál měří v úkonu "cíle dotyku drží 44 bodů napříč appkou" (preview/projdi.js:3644, :3647), ' +
+      'takže schopnost zůstává pod dohledem; laťka 3:1, seznam komponent i zbylé dvě povinné ' +
+      'položky zůstávají beze změny a žádný dekorativní legacy uzel nebyl přidán ' +
+      '(171-projdi-final.md, 175-D77-obsolete-components.md)'
+  };
+
   /** Měření jedné obrazovky naplocho. Běží v prohlížeči. Dostane seznam
       komponent (aby se nemusel opisovat dvakrát) a snímek téže
       obrazovky jako data URI, protože netextový kontrast se čte
@@ -3475,6 +3494,9 @@ async function prazdnaAppka(b, ukony) {
     // D68: které výjimky se během obchůzky skutečně trefily. Slouží jak
     // k tisku přiznaných výjimek, tak ke kontrole mrtvých klíčů níž.
     const pouziteVyjimky = new Set();
+    // D77: zda se trefila jediná výjimka z povinných komponent. Když se
+    // netrefí, brána padne, aby se záznam nemohl rozpadnout tichým rezem.
+    let pouzitaVyjimkaPovinna = null;
     // Bez přihlášeného účtu nechá volič Já ponk prázdný a modul schová
     // fázové štítky. Nastavení Všichni je cesta k témuž filtru, který
     // dřív kreslil React; po obchůzce se volič vrátí do výchozí polohy.
@@ -3566,7 +3588,28 @@ async function prazdnaAppka(b, ukony) {
     }
     if (zrno) potize.push('zrno pod body::after se naplocho pořád kreslí (' + zrno + ')');
     const chybi = PLOCHE_POVINNE.filter(j => !videno[j]);
-    if (chybi.length) potize.push('obchůzka vůbec nepotkala: ' + chybi.join(', '));
+    if (chybi.length) {
+      // D77: jen úplná shoda se zapsaným klíčem potlačí tři zastaralé
+      // legacy tvary. Každý jiný stav, tedy i jen dvě chybějící položky
+      // nebo nová povinná položka navíc, bránu zastaví původní chybou.
+      const klic = chybi.join('|');
+      if (Object.prototype.hasOwnProperty.call(VYJIMKY_POVINNE, klic)) {
+        pouzitaVyjimkaPovinna = klic;
+      } else {
+        potize.push('obchůzka vůbec nepotkala: ' + chybi.join(', '));
+      }
+    }
+    // D77: výjimka, která se netrefila, je k smazání, ne tichý rez. Když
+    // se tři legacy tvary znovu objeví, brána musí padnout a nutit záznam
+    // vyndat. Aplikovaná výjimka se tiskne s důvodem, ticho by znamenalo
+    // ztrátu nálezu.
+    if (!pouzitaVyjimkaPovinna) {
+      potize.push('výjimka D77 bez nálezu, tedy k smazání: ' +
+        Object.keys(VYJIMKY_POVINNE).join(' / '));
+    } else {
+      console.log('  přiznaná výjimka D77 (' + pouzitaVyjimkaPovinna + '): ' +
+        VYJIMKY_POVINNE[pouzitaVyjimkaPovinna]);
+    }
     // D68: výjimka, která se netrefila, je k smazání, ne tichý rez. Stejná
     // kázeň jako u VYJIMKY_KONTRAST v check.js. Aplikované výjimky se dál
     // tisknou do výstupu s důvodem: ticho by znamenalo ztrátu nálezu.
@@ -3582,7 +3625,9 @@ async function prazdnaAppka(b, ukony) {
     await p.evaluate(() => window.Etalon.data.nastavFiltr('zakazky', 'ja'));
     return kusu + ' kusů na ' + Object.keys(videno).length +
       ' druzích komponent v obou skinech, z toho ' + merenych +
-      ' změřených na pixelech, nejhorší netextový kontrast ' + nejhorsi.toFixed(2) + ':1';
+      ' změřených na pixelech, nejhorší netextový kontrast ' + nejhorsi.toFixed(2) + ':1' +
+      (pouzitaVyjimkaPovinna ? ', výjimka D77 ' + pouzitaVyjimkaPovinna +
+        ': tři legacy tvary v React DOM neexistují (jiné háky, schopnosti zůstávají)' : '');
   });
 
   // Cíle dotyku napříč appkou. Měří se i viditelný dock, který po odstranění

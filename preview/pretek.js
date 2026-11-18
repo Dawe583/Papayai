@@ -336,7 +336,16 @@ const MER = (ctx) => {
 
   // ---- TEXT (A, B, C, D)
   const uzly = [];
-  const koren = document.querySelector('.view.on') || document;
+  /* RETARGET 222-V6-37. Legacy kořen .view.on je pod Reactem skrytý:
+     appshell.css:12-18 dává .view display:none a visibility:hidden, protože
+     AppShell přidává html.papayai-vision-active. videt() proto shodilo KAŽDÝ
+     uzel, MER vrátil [] a brána zvedla zelenou tím, že se DOM schoval:
+     naměřeno 180 nálezů / exit 1 na legacy buildu proti 0 nálezů / exit 0
+     na React buildu. D73 říká, že taková zelená neplatí. Měří se živý
+     React pracovní prostor, ne skrytý kontrakt modulů. */
+  const koren = document.querySelector('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]');
+  if (!koren) return { nalezy: [], mereneTexty: 0, merenePrvky: 0 };
+  let mereneTexty = 0, merenePrvky = 0;
   const ch = document.createTreeWalker(koren, NodeFilter.SHOW_TEXT);
   let m; while ((m = ch.nextNode())) uzly.push(m);
   for (const n of uzly) {
@@ -353,6 +362,7 @@ const MER = (ctx) => {
       const { v, orezNerolujici, orezRolujici } = viditelnyObd(el, q);
       const vid = plocha(v);
       if (vid <= 0) continue;
+      mereneTexty++;
       const zaznam = { obrazovka: ctx.pohled, stav: ctx.stav, sirka: ctx.W, cls: kl(el).split(' ')[0], t: t.slice(0, 24), rect: obd(q) };
       /* Původní strukturální výjimka .odo .d .col byla 17. 11. 2026
          odstraněna: odometr obzoru se přesunul do React pracovního
@@ -390,6 +400,7 @@ const MER = (ctx) => {
   for (const el of koren.querySelectorAll('*')) {
     if (!videt(el)) continue;
     const q = box(el); if (q.r - q.l <= 8 || q.b - q.t <= 0) continue;
+    merenePrvky++;
     const c = cs(el);
     if (maPozadi(el) && !jeKostra(el)) {
       /* Měří se VIDITELNÝ border box, tedy po ořezu předky: karta
@@ -436,12 +447,14 @@ const MER = (ctx) => {
       }
     }
   }
-  return { nalezy: out };
+  return { nalezy: out, mereneTexty, merenePrvky };
 };
 
 /** Rozbalení pohledu. BĚŽÍ V PROHLÍŽEČI. */
 const ROZBAL = () => {
-  const on = document.querySelector('.view.on'); if (!on) return { h: 0, k: 0, vol: 0 };
+  /* RETARGET 222-V6-37: tentýž živý React kořen jako v MER. Rozbalování
+     ve skryté .view.on by se do měření nikdy nepromítlo. */
+  const on = document.querySelector('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]'); if (!on) return { h: 0, k: 0, vol: 0 };
   let h = 0, k = 0, vol = 0;
   on.querySelectorAll('details:not([open])').forEach(x => { x.open = true; h++; });
   on.querySelectorAll('.q-harmonika:not(.otevrena)').forEach(x => { x.classList.add('otevrena'); h++; });
@@ -496,6 +509,7 @@ const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + (n.t || n.cls);
   const vse = [];
   const preskoceno = new Set();
   const rozbaleni = {};
+  let namerenePohledy = 0, namereneUzly = 0;
   for (const W of SIRKY) {
     const H = VYSKY[W] || 900;
     await p.setViewportSize({ width: W, height: H });
@@ -517,14 +531,24 @@ const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + (n.t || n.cls);
       }, tridaTela);
       await p.waitForTimeout(250);
       for (const pohled of POHLEDY) {
-        let ok = true;
-        try { ok = await p.evaluate(v => { try { window.Etalon.app.jdi(v); return document.querySelector('.view.on')?.dataset.view === v; } catch (e) { return false; } }, pohled); }
-        catch (e) { ok = false; }
-        if (!ok) { preskoceno.add(pohled); continue; }
+        /* RETARGET 222-V6-37: jdi() přepisuje React shell asynchronně.
+           Naměřeno na buildu: hned po jdi('prehled') je v data-view ještě
+           'prihlaseni' a v data-route také 'prihlaseni', až po 450 ms je
+           vše na 'prehled'. Legacy .view.on se přepnul synchronně, React ne.
+           Aktivní cestu proto ověřujeme AŽ po čekání na dojezd, ne v témž
+           evaluate, jinak by se všechny pohledy falešně přeskočily. */
+        try { await p.evaluate(v => window.Etalon.app.jdi(v), pohled); }
+        catch (e) { preskoceno.add(pohled); continue; }
         await p.waitForTimeout(450);
         await p.evaluate(() => window.Etalon.app.dojedVse());
         await p.waitForTimeout(120);
+        const ok = await p.evaluate(v =>
+          document.querySelector('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]')?.getAttribute('data-view') === v,
+          pohled);
+        if (!ok) { preskoceno.add(pohled); continue; }
         const r1 = await p.evaluate(MER, { W, H, pohled, stav: 'výchozí' });
+        namerenePohledy += (r1.mereneTexty + r1.merenePrvky > 0) ? 1 : 0;
+        namereneUzly += r1.mereneTexty + r1.merenePrvky;
         r1.nalezy.forEach(n => { n.kombinace = jmeno; vse.push(n); });
         const roz = await p.evaluate(ROZBAL);
         // Co se rozbalilo, se počítá z prvního průchodu; další šířky a
@@ -534,6 +558,8 @@ const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + (n.t || n.cls);
         await p.evaluate(() => window.Etalon.app.dojedVse());
         await p.waitForTimeout(120);
         const r2 = await p.evaluate(MER, { W, H, pohled, stav: 'rozbaleno' });
+        namerenePohledy += (r2.mereneTexty + r2.merenePrvky > 0) ? 1 : 0;
+        namereneUzly += r2.mereneTexty + r2.merenePrvky;
         r2.nalezy.forEach(n => { n.kombinace = jmeno; vse.push(n); });
         if (SNIMKY && W === SIRKY[0] && (r1.nalezy.length || r2.nalezy.length)) {
           await p.evaluate(PREKRYV, r2.nalezy.concat(r1.nalezy));
@@ -548,6 +574,14 @@ const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + (n.t || n.cls);
 
   /* ---- VYHODNOCENÍ ---- */
   const potize = [];
+  /* RETARGET 222-V6-37: tvrdé selhání při nulovém měření. Před retargetem
+     mířily MER i ROZBAL na skrytou .view.on, videt() shodilo každý uzel a
+     brána byla zelená s 0 nálezy / exit 0, zatímco legacy build hlásil
+     180 nálezů / exit 1. D73 takovou zelenou odmítá. Když se v celém běhu
+     nenaměří ani jeden viditelný text/prvek, nebo žádný pohled, skrytý či
+     prázdný DOM už nikdy nemůže projít jako shoda. */
+  if (!namerenePohledy) potize.push('měření nenašlo žádný měřitelný pohled (skrytý nebo prázdný DOM)');
+  if (!namereneUzly) potize.push('měření nenašlo žádné měřitelné uzly (žádný viditelný text ani prvek)');
   // Unikátní klíče na kombinaci
   const podle = {};
   vse.forEach(n => {
@@ -644,7 +678,8 @@ const klicVyjimky = n => n.obrazovka + '|' + n.druh + '|' + (n.t || n.cls);
   console.log('\nchyby v konzoli: ' + (chyby.length ? chyby.join(' | ') : 'žádné'));
   if (potize.length) { console.log('POTÍŽE (' + potize.length + '):'); potize.forEach(x => console.log('  <<< ' + x)); }
   console.log('nálezů celkem ' + vse.length + ', kombinací ' + KOMBINACE.length + ', šířek ' + SIRKY.length +
-    ', pohledů ' + (POHLEDY.length - preskoceno.size) + ', potíží ' + potize.length + ', trvalo ' + trvani + ' s');
+    ', pohledů ' + (POHLEDY.length - preskoceno.size) + ', naměřeno pohledů ' + namerenePohledy +
+    ', měřitelných uzlů ' + namereneUzly + ', potíží ' + potize.length + ', trvalo ' + trvani + ' s');
   console.log('JSON s obdélníky: ' + path.join(OUT, 'pretek.json'));
   process.exit(potize.length || chyby.length ? 1 : 0);
 })();

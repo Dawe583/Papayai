@@ -270,15 +270,18 @@ const ROHATKA = {
      řádky níže by se na React DOM netrefily a byly by mrtvým krytím, proto
      jsou nahrazeny osmi skutečnými Reactími poli s aria-label bez viditelného
      popisku. Každý řádek má adresu komponenty, ne řádek, aby posunutí kódu
-     nevyvolalo mrtvý řádek. Žádný práh ani pravidlo se nemění. */
-  'Documents|Search invoices, orders and contracts': 'workspaces/Documents.jsx:202, archiv má jen aria-label (nález A6)',
-  'SEO|seoFiltr': 'workspaces/Seo.jsx:92, filtr klíčových slov jen aria-label (nález A6)',
+     nevyvolalo mrtvý řádek. Žádný práh ani pravidlo se nemění.
+
+     D82: sedm z těch osmi polí dostalo v React zdrojích viditelný popisek,
+     takže se jejich řádky přestaly trefit a brána je vykázala k smazání.
+     Mrtvé krytí by mlčelo o nové vadě, proto je pryč. Zůstává Radar a
+     přibývá Pipeline, pole téže třídy A6. */
   'Radar|radarFiltr': 'workspaces/Radar.jsx:54, filtr nálezů jen aria-label (nález A6)',
-  'Outreach|outreachFiltr': 'workspaces/Growth.jsx Filtr, filtr oslovení jen aria-label (nález A6)',
-  'Leads|leadFiltr': 'workspaces/Growth.jsx:137, filtr leadů jen aria-label (nález A6)',
-  'Sends|sendFiltr': 'workspaces/Growth.jsx Filtr, filtr odesílání jen aria-label (nález A6)',
-  'Accounts|accountFiltr': 'workspaces/Growth.jsx Filtr, filtr účtů jen aria-label (nález A6)',
-  'Replies|replyFiltr': 'workspaces/Growth.jsx Filtr, filtr odpovědí jen aria-label (nález A6)',
+  /* D82: nativní Select fáze zakázky na kartě Pipeline nese jen aria-label
+     "Phase for ...", viditelný popisek nemá. Zdroj je preview/ui/workspaces/Pipeline.jsx
+     řádky 332 az 337, inputProps na řádku 335. Stejná třída A6 jako React
+     řádky výše, přiznává se s adresou komponenty, žádný práh se nemění. */
+  'Pipeline|Phase for Zakázka': 'workspaces/Pipeline.jsx:335, Select fáze zakázky jen aria-label (nález A6)',
   'preview/screens/05-zakazka.html|cena': 'cena v boku, jen aria-label; skutecnou hodnotu popisku nese radek nad ni (nález A6)',
   'preview/screens/05-zakazka.html|termin': 'pole s kalendarem, jen aria-label (nález A6)',
   'preview/screens/05-zakazka.html|odhad': 'rozsah prace, jen aria-label (nález A6)',

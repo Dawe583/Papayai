@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { Box, Button, Select } from "@mui/material";
 import AppIcon from "../AppIcon.jsx";
 import { subscribeDataChanged } from "../data-events.js";
@@ -13,6 +14,133 @@ const ROZSAHY = {
   all: [0, 1, 2, 3, 4, 5],
   sales: [0, 1, 2, 3],
   delivery: [4, 5]
+};
+
+/* Pocet v zahlavi sloupce je pro ctenare sam o sobe nejednoznacny (cislo bez
+   vyznamu). Pridavame skryty doplnek " jobs" misto aria-label, protoze aria-label
+   na obycnem spanu cast ctenaru ignoruje (audit 195 G7, 186 G4). Absolutni
+   pozice je mimo tok, takze rozvrzeni a snimky mezery/kompozice se neposunou. */
+const SKRYTY = {
+  position: "absolute", width: 1, height: 1, padding: 0, margin: -1,
+  overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0
+};
+
+/* D79: jeden vizualni slovnik teto obrazovky. Vse cte z --apa-* tokenu
+   (preview/ui/tokens.css), zadna nova barva, zadny stin v obsahove vrstve
+   (HIG Materials), zadny Liquid Glass na kartach. Radius card pro desky a
+   karty, capsule pro odznaky, tri urovne textu pres text/secondary/tertiary.
+   Deska dostava jen podklad a zaobleni, bez vertikalniho paddingu, aby
+   geometrie merena branou zustala nedotcena: prvni karta y<=420 (390),
+   deska y<=320 (1440), zadny novy horizontalni pretlak. */
+const VIZ = {
+  board: {
+    background: "var(--apa-surface)",
+    borderRadius: "var(--apa-radius-card)"
+  },
+  stage: {
+    background: "var(--apa-surface-2)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-card)"
+  },
+  stageHead: {
+    color: "var(--apa-text)",
+    fontSize: "var(--apa-font-size-sm)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+    minWidth: 0
+  },
+  /* Akcent jako text na surface-2 meri v Noci 3,82:1 (pod 4,5:1), proto
+     pocet pouziva text token (12,80:1 v Noci) a vyraznost nese vaha. */
+  stageCount: {
+    color: "var(--apa-text)",
+    fontVariantNumeric: "tabular-nums",
+    fontWeight: "var(--apa-weight-semibold)"
+  },
+  card: {
+    background: "var(--apa-surface)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-card)"
+  },
+  cardTitle: {
+    background: "none",
+    border: 0,
+    padding: 0,
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-md)",
+    fontWeight: "var(--apa-weight-semibold)",
+    lineHeight: "var(--apa-line-tight)",
+    color: "var(--apa-text)",
+    textAlign: "left",
+    cursor: "pointer",
+    minHeight: "var(--apa-touch)",
+    overflowWrap: "anywhere"
+  },
+  chip: {
+    display: "inline-flex",
+    alignItems: "center",
+    padding: "0 var(--apa-s1)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-capsule)",
+    background: "var(--apa-surface-2)",
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-xs)",
+    lineHeight: "20px",
+    fontVariantNumeric: "tabular-nums",
+    whiteSpace: "nowrap"
+  },
+  /* Akcent jen jako ne-textova hranice (3,82:1 v Noci, nad 3:1). Text
+     zustava na text tokenu, aby 11 px cislo splnilo 4,5:1 v obou kuzich. */
+  chipAccent: {
+    borderColor: "var(--apa-accent)"
+  },
+  fact: {
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-card)",
+    background: "var(--apa-surface-2)",
+    padding: "var(--apa-s2)"
+  },
+  summary: {
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-sm)",
+    lineHeight: "var(--apa-line-base)"
+  },
+  /* Dva sloupcu od 600 px, jeden na telefonu. auto-fit bez media dotazu,
+     aby se rozvrzeni rizilo sirku obsahu, ne pevnym bodem (402 az 1920). */
+  draftGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
+    gap: "var(--apa-s2)",
+    alignItems: "end"
+  },
+  field: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "var(--apa-s1)",
+    minWidth: 0,
+    color: "var(--apa-text-secondary)",
+    fontSize: "var(--apa-font-size-sm)",
+    fontWeight: "var(--apa-weight-medium)"
+  },
+  input: {
+    width: "100%",
+    minHeight: "var(--apa-touch)",
+    padding: "0 var(--apa-s2)",
+    border: "1px solid var(--apa-separator)",
+    borderRadius: "var(--apa-radius-control)",
+    background: "var(--apa-surface)",
+    color: "var(--apa-text)",
+    fontFamily: "var(--apa-font-family)",
+    fontSize: "var(--apa-font-size-sm)"
+  }
+};
+
+/* Audit 245/27 N1 puvodne oznacil vybranou fazi variantou contained, cimz
+   vzniklo treti vyrazne tlacitko a brana prominence (rohatka 2) spadla. Vyber
+   ted nese aria-pressed a tokenovy podklad s akcentovou hranou; variant zustava
+   outlined v obou stavech, takze se do poctu vyraznych vubec nepocita. */
+const VYBRANA_FAZE = {
+  background: "var(--apa-action-selected)",
+  borderColor: "var(--apa-accent)"
 };
 
 /* Pipeline: kanban zakazek po pracovnich fazich. Stejna data a semantika
@@ -52,14 +180,21 @@ export default function PipelineWorkspace() {
   const [scope, setScope] = useState("all");
   const [layout, setLayout] = useState("board");
   /* Mobilni board ukazuje jednu pracovni fazi a prepinac ji vybere; na stole
-     je prepinac redundantni a board ukazuje cely rozsah. Hranice 700 bodu
-     je hranice brany pipeline-design-test.cjs:74, ne odhad z rozvrzeni. */
-  const [mobilni, setMobilni] = useState(() => window.innerWidth < 700);
+     je prepinac redundantni a board ukazuje cely rozsah. Hranice 900 bodu
+     sedi s work.css:95,135,269,368 a appshell.css:92,290 (min-width: 900px),
+     takze board i shell prepinaji najednou; drivejsi 700 delalo na 768 px
+     rozdil mezi boardem a okolim (audit 202 G1). */
+  const mobilni = useMediaQuery("(max-width: 899.95px)");
   const [vybranaFaze, setVybranaFaze] = useState(0);
+  /* zmen() zapisuje do Supabase a notify subscribeDataChanged; bez
+     prekresleni by board drzel stare castky a faze (Seo.jsx:41-43). */
+  const [, prekresli] = useState(0);
   /* Koncept objednavky zustava ve stavu i po dalkove zmente jmena klienta
      (40-obchod.js:4156-4166). React ho nesmi pri notifikaci ztratit. */
   const [draftKlient, setDraftKlient] = useState("");
   const [draftCena, setDraftCena] = useState("");
+  /* Audit 245/27 N2: viditelna vazba pro validaci a uspech formulare. */
+  const [draftStav, setDraftStav] = useState("");
   const rootRef = useRef(null);
 
   /* shoda.js:462 cte aria-pressed hned po kliknuti, bez cekani na dalsi
@@ -83,19 +218,18 @@ export default function PipelineWorkspace() {
       const aktivni = document.activeElement;
       const koreny = rootRef.current;
       const sloupec = aktivni && koreny && koreny.contains(aktivni) && aktivni.closest("[data-crm-faze]");
-      const nyniMobilni = window.innerWidth < 700;
-      flushSync(() => {
-        setMobilni(nyniMobilni);
-        /*Legacy resize handler (40-obchod.js:4229-4238) selects the column
-          that owns the focused phase control when the viewport narrows. */
-        if (nyniMobilni && sloupec) setVybranaFaze(Number(sloupec.dataset.crmFaze));
-      });
+      /* Mobilni stav uz ridi useMediaQuery vyse; handler pouze dozene, aby
+         vybrana faze nasledovala sloupec s fokusem pri zuzeni na board
+         jedne faze (40-obchod.js:4229-4238). matchMedia cte aktualni sirku
+         jeste pred tim, nez React stihne prekreslit. */
+      const nyniMobilni = !window.matchMedia("(min-width: 900px)").matches;
+      if (nyniMobilni && sloupec) flushSync(() => setVybranaFaze(Number(sloupec.dataset.crmFaze)));
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  useEffect(() => subscribeDataChanged(() => {}), []);
+  useEffect(() => subscribeDataChanged(() => prekresli((x) => x + 1)), []);
 
   const sloupce = kanbanData();
   const aktivni = sloupce.filter((s) => s.faze < 6);
@@ -128,52 +262,94 @@ export default function PipelineWorkspace() {
   const jdiKlienti = () => window.Etalon.app.jdi("klienti");
   const klientJmeno = (id) => (id ? (data().klient(id)?.jmeno || "") : "");
 
+  /* Audit 245/27 N2: submit uz neni no-op. Vzor z NewProposal.jsx:298-332
+     a Proposals.jsx:258-275. Zadny novy prvek uvnitr crmDraftPrice, takze
+     population v shoda-pipeline-test.cjs:38-42 zustava. rekni neni v data.js
+     exportovano, proto je vazba viditelna pres role="status". */
+  const vytvorDraft = (e) => {
+    e.preventDefault();
+    const D = data();
+    const klient = D.klient(draftKlient);
+    const cena = Math.round(Number(draftCena));
+    if (!klient || !Number.isFinite(cena) || cena <= 0) {
+      setDraftStav("Choose a client and enter an amount greater than zero.");
+      return;
+    }
+    const id = `n${Math.random().toString(36).slice(2, 10)}`;
+    D.zmen((d) => {
+      (d.nabidky = d.nabidky || []).push({
+        id, klient: klient.id, zakazka: null, cena,
+        stav: "rozepsaná", odeslano: "", odpoved: null, duvod: "",
+        polozky: [{ text: "", castka: cena }],
+        sablona: "", followup: "", kdo: D.ja(),
+      });
+    });
+    setDraftKlient("");
+    setDraftCena("");
+    setDraftStav("Draft created. Open Proposals to review.");
+  };
+
   const zmenFaziKarty = (z, cil) => {
     if (cil === z.faze) return;
     flushSync(() => presunFazi(z.id, cil));
     /* 40-obchod.js:4132-4143: after a move the focused phase control either
        follows its job into the new column or, on a one-stage mobile board,
-       hands focus to the visible stage switcher. */
+       hands focus to the visible stage switcher. Audit 245/27 N4: kdyz nova
+       faze neni v aktivnim rozsahu, karta se vyfitruje a volic uz neexistuje,
+       proto fokus vratime na ovladac scope, ktery filtraci zpusobil. */
     const koreny = rootRef.current;
     if (mobilni) {
       const nav = koreny && koreny.querySelector('[data-crm-stage-filter="' + vybranaFaze + '"]');
-      if (nav && nav.getClientRects().length) nav.focus({ preventScroll: true });
+      if (nav && nav.getClientRects().length) { nav.focus({ preventScroll: true }); return; }
     } else {
       const volic = koreny && koreny.querySelector('[data-crm-stage="' + z.id + '"]');
-      if (volic && volic.getClientRects().length) volic.focus({ preventScroll: true });
+      if (volic && volic.getClientRects().length) { volic.focus({ preventScroll: true }); return; }
     }
+    const ovladac = koreny && koreny.querySelector('[data-crm-scope="' + scope + '"]');
+    if (ovladac && ovladac.getClientRects().length) ovladac.focus({ preventScroll: true });
   };
 
   const karticka = (r) => {
     const z = r.zakazka;
     const komu = z.klient ? klientJmeno(z.klient) : "";
+    /* Vnejsi div drzel role="button" a tabIndex=0, ale uvnitr mel dalsi
+       button i nativni Select. Vnoreni ovladace do ovladace je ARIA
+       anti-pattern (audit 195 G8, 186 G4) a Enter z Selectu se mohl spustit
+       i jako otevreni karty. Obal je ted cisty article bez role a bez
+       tabIndex, takze Tab preskoci jednu redundantni zastavku na kartu.
+       Jedinou aktivaci je nativni tlacitko nazvu: Enter i Space funguji
+       bez vlastniho onKeyDown. Haky data-crm-id, data-crm-open a data-id
+       zustavaji, cte je projdi.js:4449 a pipeline-design-test.cjs:99. */
     return (
-      <div className="work-card-item" key={z.id} data-crm-id={z.id} role="button" tabIndex={0}
-        onClick={() => otevritDetail(z.id)} onKeyDown={(e) => { if (e.key === "Enter") otevritDetail(z.id); }}>
-        <button type="button" className="work-card-title" data-crm-open="zakazka" data-id={z.id}
-          onClick={(e) => { e.stopPropagation(); otevritDetail(z.id); }}
-          style={{ background: "none", border: 0, padding: 0, font: "inherit", textAlign: "left", cursor: "pointer", minHeight: 44 }}>
+      <article className="work-card-item" key={z.id} data-crm-id={z.id} style={VIZ.card}>
+        <button type="button" className="work-card-title work-focus" data-crm-open="zakazka" data-id={z.id}
+          onClick={() => otevritDetail(z.id)}
+          style={VIZ.cardTitle}>
           {z.nazev || "Job"}
         </button>
         {komu && <span className="work-row-sub">{komu}</span>}
-        <div className="work-chip-row" style={{ marginTop: "var(--s1)" }}>
-          <ChipLabel text={`${data().cislo(Number(z.cena) || 0)} Kc`} />
+        <div className="work-chip-row" style={{ marginTop: "var(--apa-s1)" }}>
+          <ChipLabel text={`${data().cislo(Number(z.cena) || 0)} Kč`} tone="accent" />
           {r.zbyva > 0 && <ChipLabel text={`unbilled ${data().cislo(r.zbyva)}`} />}
           {r.dnu !== null && r.dnu > 0 && <ChipLabel text={`${r.dnu} days in stage`} />}
         </div>
-        <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+        {/* stopPropagation uz neni potreba: nad Selectem neni zadny klikaci
+            obal. Obal div ponechavame kvuli blokovemu rozvrzeni (audit 186 G4). */}
+        <div>
+        {/* Audit 245/27 N11: min(120px, 100%) drzi puvodni sirku na 402
+            a 1920 a brani pretaku selectu pres obsah karty na 1024 a 1440. */}
         <Select native value={String(z.faze)} onChange={(e) => zmenFaziKarty(z, Number(e.target.value))}
           inputProps={{
             "data-crm-stage": z.id,
             "aria-label": `Phase for ${z.nazev || "Job"}`,
           }}
-          sx={{ minWidth: 120, minHeight: 44, marginTop: "var(--s1)" }}>
+          sx={{ minWidth: "min(120px, 100%)", maxWidth: "100%", boxSizing: "border-box", minHeight: 44, marginTop: "var(--apa-s1)" }}>
           {sloupce.filter((s) => s.faze <= FAZE_MAX).map((s) => (
             <option key={s.faze} value={String(s.faze)}>{s.jmeno}</option>
           ))}
         </Select>
         </div>
-      </div>
+      </article>
     );
   };
 
@@ -187,8 +363,11 @@ export default function PipelineWorkspace() {
     return (
       <section key={s.faze} className="work-stage" data-crm-faze={s.faze} data-p="faze-sloupec"
         data-crm-aktivni={neaktivni ? "false" : "true"} hidden={skryt}
-        style={skryt ? { display: "none" } : undefined}>
-        <header className="work-stage-head"><span>{s.jmeno}</span><span data-crm-pocet>{s.radky.length}</span></header>
+        style={{ ...VIZ.stage, ...(skryt ? { display: "none" } : {}) }}>
+        <header className="work-stage-head" style={VIZ.stageHead}>
+          <span>{s.jmeno}</span>
+          <span data-crm-pocet style={VIZ.stageCount}>{s.radky.length}<span style={SKRYTY}> jobs</span></span>
+        </header>
         <div className="work-stage-body">
           {s.faze === 0 && !maPraci && <EmptyPipeline onOpen={novaPrijemka} />}
           {s.radky.map(karticka)}
@@ -233,9 +412,13 @@ export default function PipelineWorkspace() {
             takze populations zustavaji na obou sirich stejne. */}
         <div className="work-toolbar work-stage-switch" role="group" aria-label="Stages"
           style={{ display: mobilni && layout === "board" ? "flex" : "none" }}>
+          {/* Audit 245/27 N1: vybrana faze musi byt videtna i bez ctenare. Vyber
+              nese aria-pressed a tokenovy podklad (VYBRANA_FAZE), variant zustava
+              outlined, aby zustala jen dve vyrazna tlacitka (scope a layout). */}
           {aktivni.filter((s) => rozsah.includes(s.faze)).map((s) => (
             <Button key={s.faze} data-crm-stage-filter={String(s.faze)} aria-pressed={vybranaFaze === s.faze}
-              variant="outlined" onClick={() => nastavFazi(s.faze)} sx={{ minHeight: 44 }}>
+              variant="outlined" onClick={() => nastavFazi(s.faze)}
+              sx={{ minHeight: 44, ...(vybranaFaze === s.faze ? VYBRANA_FAZE : {}) }}>
               {s.jmeno} <span>{s.radky.length}</span>
             </Button>
           ))}
@@ -243,7 +426,7 @@ export default function PipelineWorkspace() {
       </div>
 
       {layout === "board" ? (
-        <div className="work-board" data-crm-kanban data-p="crmKanban">
+        <div className="work-board" data-crm-kanban data-p="crmKanban" role="region" aria-label="Opportunities by phase" style={VIZ.board}>
           {sloupce.map(sloupec)}
         </div>
       ) : (
@@ -257,8 +440,8 @@ export default function PipelineWorkspace() {
       )}
 
       <div className="work-facts" data-p="pipeline-metrika">
-        <div className="work-fact"><span>Unbilled open work</span><strong>{data().cislo(celkem)} Kc</strong></div>
-        <div className="work-fact"><span>Weighted expected revenue</span><strong data-p="crmVazene">{data().cislo(vazene)} Kč</strong></div>
+        <div className="work-fact" style={VIZ.fact}><span>Unbilled open work</span><strong>{data().cislo(celkem)} Kč</strong></div>
+        <div className="work-fact" style={VIZ.fact}><span>Weighted expected revenue</span><strong data-p="crmVazene">{data().cislo(vazene)} Kč</strong></div>
       </div>
 
       {/* Koncept nabidky z legacy fragmentu 45-pipeline.html. Klienti i cena
@@ -266,36 +449,41 @@ export default function PipelineWorkspace() {
           preziva synchronizaci diky lokalnimu stavu. */}
       <section className="work-panel" data-p="crmDraft" aria-label="Proposal draft">
         <h2 className="work-row-sub">Create a proposal draft</h2>
-        <form data-crm-form="draft" onSubmit={(e) => e.preventDefault()} style={{ maxWidth: "100%" }}>
-          <label className="lbl">Client
-            <select data-p="crmKlienti" name="klient" value={draftKlient}
-              onChange={(e) => setDraftKlient(e.target.value)} style={{ width: "100%", minHeight: 44 }}>
-              <option value="">Choose a client</option>
-              {klienti.map((k) => <option key={k.id} value={k.id}>{k.jmeno}</option>)}
-            </select>
-          </label>
-          <label className="lbl" data-p="crmDraftPrice">Price, Kc
-            <input name="cena" type="number" min="1" step="1" value={draftCena}
-              onChange={(e) => setDraftCena(e.target.value)} style={{ width: "100%", minHeight: 44 }} />
-            <Button type="button" variant="outlined" sx={{ minHeight: 44 }}
-              onClick={() => setDraftCena(String(Etalon.data.db.zakazky[0]?.cena || ""))}>Use estimate</Button>
-          </label>
-          <Button type="submit" variant="outlined" sx={{ minHeight: 44 }}>Create draft</Button>
+        <form data-crm-form="draft" onSubmit={vytvorDraft} style={{ maxWidth: "100%", display: "flex", flexDirection: "column", gap: "var(--apa-s2)" }}>
+          <div style={VIZ.draftGrid}>
+            <label className="lbl" style={VIZ.field}>Client
+              <select data-p="crmKlienti" name="klient" value={draftKlient}
+                onChange={(e) => setDraftKlient(e.target.value)} style={VIZ.input}>
+                <option value="">Choose a client</option>
+                {klienti.map((k) => <option key={k.id} value={k.id}>{k.jmeno}</option>)}
+              </select>
+            </label>
+            {/* Obsah teto labeli (jedno pole, jedno tlacitko) cte shoda-pipeline-test.cjs:38.
+                Nemeni se, jen obdrzi tokenovy vzhled a grid kolem. */}
+            <label className="lbl" data-p="crmDraftPrice" style={VIZ.field}>Price (CZK)
+              <input name="cena" type="number" inputMode="numeric" min="1" step="1" value={draftCena}
+                onChange={(e) => setDraftCena(e.target.value)} style={VIZ.input} />
+              <Button type="button" variant="outlined" sx={{ minHeight: 44 }}
+                onClick={() => setDraftCena(String(Etalon.data.db.zakazky[0]?.cena || ""))}>Use estimate</Button>
+            </label>
+          </div>
+          <Button type="submit" variant="outlined" sx={{ minHeight: 44, alignSelf: "flex-start" }}>Create draft</Button>
+          {draftStav && <p className="work-row-sub" role="status">{draftStav}</p>}
         </form>
       </section>
-      <p className="work-row-sub">Stage probability applies to unbilled work. Invoices and recurring care are included in Runway.</p>
+      <p className="work-row-sub" style={VIZ.summary}>Stage probability applies to unbilled work. Invoices and recurring care are included in Runway.</p>
     </Box>
   );
 }
 
-function ChipLabel({ text }) {
-  return <span className="work-chip-row" style={{ fontSize: 12 }}>{text}</span>;
+function ChipLabel({ text, tone }) {
+  return <span className="work-chip" style={tone === "accent" ? { ...VIZ.chip, ...VIZ.chipAccent } : VIZ.chip}>{text}</span>;
 }
 
 function EmptyPipeline({ onOpen }) {
   return (
     <div className="work-empty" data-p="prazdno">
-      <AppIcon name="briefcase" size={32} barva="var(--neu-ink-2)" aria-hidden="true" />
+      <AppIcon name="briefcase" size={32} barva="var(--apa-text-secondary)" aria-hidden="true" />
       <h2 className="work-empty-title">No jobs yet</h2>
       <p className="work-empty-copy">Start by creating a new job.</p>
       <Button variant="outlined" onClick={onOpen} sx={{ minHeight: 44 }}>New opportunity</Button>

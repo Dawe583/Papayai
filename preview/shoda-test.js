@@ -50,7 +50,7 @@ const { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY } = require('./shoda');
         .changed > i { width:16px; }
         .q-karta.deska-bok { height:70px; }
       }
-    </style><div class="view on"><div class="screen"><div class="stage">
+    </style><div data-ui="vision-app-shell" data-route="test"><div class="view on"><div class="screen"><div class="stage"><main data-ui="app-content">
       <div class="layout"><button>A</button><button>B</button><button>C</button></div>
       <div class="drawer"><button>Closed drawer</button></div>
       <div class="deska-bok">Layout column</div><div class="q-karta deska-bok">Real card</div><div class="spacer"></div><button class="below">Below fold</button>
@@ -65,7 +65,7 @@ const { ZMER, DRUHY, VZOREK, DATOVE_MRIZKY } = require('./shoda');
       <div class="horiz"><div data-grid="data"><i></i><i></i></div></div>
       <div class="hidden-wide" data-grid="data"><i></i></div>
       <svg class="mrizka" width="24" height="12"><rect width="12" height="12"/><rect x="12" width="12" height="12"/></svg>
-    </div></div></div>`;
+    </main></div></div></div></div>`;
     await page.setContent(html);
     const zmer = () => page.evaluate(ZMER, { druhy: DRUHY, vzorek: VZOREK, datoveMrizky: DATOVE_MRIZKY });
     const phone = await zmer();

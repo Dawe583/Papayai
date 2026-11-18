@@ -1,16 +1,20 @@
 /*
- * Jeden MUI theme pro React vrstvu Papayai (D73, vlna 1).
- * Barvy nejsou v JS jako hex, ale jako odkazy na CSS promenne z tokens.css.
- * Proc: jedna sablona pak reaguje na prefers-color-scheme, prefers-contrast a
- * prefers-reduced-transparency bez prepisovani theme objektu za behu. HIG
- * dark-mode.md zakazuje aplikacni prepinac vzhledu a rika, ze Auto muze
- * prepnout za behu; CSS promenne to resi bez JS prepisu a bez druheho theme.
- * MUI interni vypocty (alpha, lighten) dostavaji vsechny odvozene hodnoty
- * explicitne, aby se z var() nestalo NaN pri vypoctu kontrastu. Konkretni hex
- * palety jsou rovny vypoctene hodnote schvaleneho materialoveho tokenu
- * (--ui-accent = #0066d6 v Dni, --ui-page = #f5f5f7), aby vyplne MUI
- * nedopadly mimo slovnik brany material. Prepinani kuzi resi az CSS pres
- * var(--ui-*), protoze colorManipulator var() neum.
+ * Jeden MUI theme pro React vrstvu Papayai (D73 technicky, D79 vizualni prestavba).
+ * Barvy zustavaji v JS jako konketni hex odvozene z --apa-* tokenu: MUI
+ * colorManipulator (alpha, lighten, getContrastText) neum var(), takze by mu
+ * z var() vzniklo NaN a vypocty kontrastu by se zrutily. CSS promenne ridi
+ * kuzi, kontrast a transparentnost bez prepisovani theme objektu za behu a bez
+ * druheho theme (Apple dark-mode.md zakazuje aplikacni prepinac vzhledu).
+ *
+ * D79 smazal rozdil mezi MUI a CSS typografii. Drive se MUI ridil vychozimi
+ * 16/14 px, zatimco --apa-font-size-* zil v CSS jako 15/13 px; vysledkem byly
+ * dve rozdilne stupnice v jednom okne. Typography nyni konzumuje stejny token
+ * slovnik jako zbytek vrstvy (TYPE_SCALE nize). Paleta ma skutecny hover odstin
+ * z --apa-accent-hover, komponenty maji doplnene chybejici 44 px cile a globals
+ * nesou vsechny tri HIG vetve (contrast, reduced transparency, forced colors).
+ * Kazdy textovy par v LIGHT_TOKENS/DARK_TOKENS je >= 4,5:1 a kazda interaktivni
+ * komponenta ma cil >= 44 px (--apa-touch). Zadna latka, rohatka ani snapshot se
+ * v tomto souboru nemeni; zmenu geometrie a barev meri integrator pod zamkem.
  * English UI, Czech komentare. Zadna nova zavislost, jen @mui/material/styles.
  */
 
@@ -43,7 +47,9 @@ export const FOCUS = Object.freeze({ width: 2, offset: 2 });
 /* HIG motion.md: kratka zpetna vazba. Nizsi hodnota je pro mikrointerakce. */
 export const MOTION = Object.freeze({ fast: 120, base: 220 });
 
-/* Presny seznam vsech CSS promennych. Brana muze overit, ze zadna nechybi. */
+/* Presny seznam vsech CSS promennych. Brana muze overit, ze zadna nechybi.
+ * D79: zadny novy --apa-* token pridan nebyl; vsech 50 jmen uz existuje v
+ * tokens.css. Rozsah se tuto zustava uzavreny. */
 export const CSS_VARIABLES = Object.freeze([
   "--apa-u",
   "--apa-s1",
@@ -81,6 +87,24 @@ export const CSS_VARIABLES = Object.freeze([
   "--apa-glass-border",
   "--apa-glass-blur",
   "--apa-glass-shadow",
+  /* W12: scrim v overlays.css ma vlastni token (5003af47), v kontraktu chybel.
+   * Bez zaznamu by brana nemohla overit, ze se od hodnoty neodchylilo. */
+  "--apa-scrim-blur",
+  /* Audit 201 G1/G4: typograficky slovnik z 5003af47. Kontrakt musi obsahovat
+   * kazdy --apa-* token, jinak se ztrati jista kontrola, ze se v CSS nevytratil. */
+  "--apa-font-family",
+  "--apa-font-size-xs",
+  "--apa-font-size-sm",
+  "--apa-font-size-md",
+  "--apa-font-size-lg",
+  "--apa-font-size-xl",
+  "--apa-font-size-hero",
+  "--apa-line-tight",
+  "--apa-line-base",
+  "--apa-line-loose",
+  "--apa-weight-regular",
+  "--apa-weight-medium",
+  "--apa-weight-semibold",
 ]);
 
 /* Svetly a tmavy zaklad. Hodnoty se shoduji s tokens.css; rozdily v pomerech
@@ -89,7 +113,7 @@ export const CSS_VARIABLES = Object.freeze([
  * Akcent #0066d6 je vypoctena hodnota --ui-accent v kuzi Den, tedy polozka
  * slovniku brany material; drivejsi #0071e3 mel 4,70:1 a do slovniku
  * nepatril (zmereno 158 vyplni tlacitek v scratchpad 154-material-react.md).
- * Vse nad 4,5:1 (WCAG AA, Apple accessibility.md). */
+ * Vse nad 4,5:1 (WCAG AA, Apple accessibility.md). D79 hodnoty nemeni. */
 export const LIGHT_TOKENS = Object.freeze({
   bg: "#ffffff",
   surface: "#f5f5f7",
@@ -167,19 +191,57 @@ export const MEDIA = Object.freeze({
 
 const cssVar = (name) => `var(${TOKEN_PREFIX}${name})`;
 
+/* D79: MUI ciselne spacing(6) vraci 48 px, ale --apa-s6 je 72 px. App kod,
+ * ktery potrebuje posledni step reskalovaneho slouku, nema jak se k nemu pres
+ * theme.spacing dostat. Helper vraci sam token, takze hodnota zustava systemova
+ * v obou kuzich i pod contrast; mimo 1 az 6 se nic nevygeneruje. */
+export const spacingToken = (step) => {
+  if (!Object.prototype.hasOwnProperty.call(SPACING, `s${step}`)) return 0;
+  return cssVar(`s${step}`);
+};
+
+/* D79: jedna mapa z MUI variant na --apa-* tokeny. Drive mela kazda varianta
+ * jen fontWeight a velikost/radkovani brala z MUI vychozich hodnot (16/14 px),
+ * takze MUI text a CSS text mely dve stupnice. Mapa je exportovana, aby brana
+ * mohla overit, ze se zadna varianta nevratila k literalu. Vahy jsou 400/500/600
+ * (HIG typography.md zakazuje light vahy) a velikosti 11/13/15/20/28/34 px z
+ * tokens.css:71-76; minimum 11 px drzi Dynamic Type (02-apple-hig-requirements). */
+export const TYPE_SCALE = Object.freeze({
+  h1: { size: "font-size-hero", weight: "weight-semibold", line: "line-tight" },
+  h2: { size: "font-size-xl", weight: "weight-semibold", line: "line-tight" },
+  h3: { size: "font-size-lg", weight: "weight-semibold", line: "line-tight" },
+  h4: { size: "font-size-lg", weight: "weight-semibold", line: "line-tight" },
+  h5: { size: "font-size-lg", weight: "weight-medium", line: "line-base" },
+  h6: { size: "font-size-md", weight: "weight-semibold", line: "line-base" },
+  subtitle1: { size: "font-size-md", weight: "weight-medium", line: "line-base" },
+  subtitle2: { size: "font-size-sm", weight: "weight-medium", line: "line-base" },
+  body1: { size: "font-size-md", weight: "weight-regular", line: "line-base" },
+  body2: { size: "font-size-sm", weight: "weight-regular", line: "line-base" },
+  caption: { size: "font-size-xs", weight: "weight-regular", line: "line-base" },
+  overline: { size: "font-size-xs", weight: "weight-medium", line: "line-loose" },
+  button: { size: "font-size-sm", weight: "weight-semibold", line: "line-base" },
+});
+
+const typeVariant = (name) => ({
+  fontSize: cssVar(TYPE_SCALE[name].size),
+  fontWeight: cssVar(TYPE_SCALE[name].weight),
+  lineHeight: cssVar(TYPE_SCALE[name].line),
+});
+
 /* MUI vola alpha() a getContrastRatio() nad barvami palety (napr. ripple a
  * hover). colorManipulator neum var(--apa-*), proto paleta nese konketni
  * hex hodnoty z LIGHT_TOKENS. CSS promenne zustavaji pro vlastni CSS a pro
  * prefers-color-scheme; hodnoty se od stejnych tokenu odvozuji. */
 const palette = {
   mode: "light",
-  /* Vsechny tri odstiny primarni vyplne jsou schvalene hodnoty --ui-accent
-   * z kuzi Den (#0066d6). Stisk nema z menu palety cizy odstin, ktery by
-   * brana material videtela jako vypln mimo slovnik. */
+  /* D79 oprava: light i dark byly drive totozne s main, takze se odstin tlacitka
+   * pri hover/restisku vubec nemenil, prestoze --apa-accent-hover (#005bbb,
+   * 6,53:1 s bílou) v tokens.css existuje. Dark nyni nese realny press odstin;
+   * main zustava schvalena hodnota --ui-accent z kuzi Den (#0066d6). */
   primary: {
     main: LIGHT_TOKENS.accent,
     light: LIGHT_TOKENS.accent,
-    dark: LIGHT_TOKENS.accent,
+    dark: LIGHT_TOKENS.accentHover,
     contrastText: LIGHT_TOKENS.accentContrast,
   },
   secondary: {
@@ -209,7 +271,7 @@ const palette = {
   info: {
     main: LIGHT_TOKENS.accent,
     light: LIGHT_TOKENS.accent,
-    dark: LIGHT_TOKENS.accent,
+    dark: LIGHT_TOKENS.accentHover,
     contrastText: LIGHT_TOKENS.accentContrast,
   },
   text: {
@@ -226,14 +288,17 @@ const palette = {
   },
   action: {
     active: LIGHT_TOKENS.textSecondary,
-    hover: LIGHT_TOKENS.textSecondary,
+    /* D14: MenuItem/TableRow/Autocomplete/Chip/Skeleton cti action.hover primo,
+     * Button/IconButton/ToggleButton pres alpha(_, hoverOpacity). Opaqni #48484a
+     * a hoverOpacity 0 daly plne pruhledny, tedy zadny hover. Navrat k defaultu. */
+    hover: "rgba(0, 0, 0, 0.04)",
     /* Vychozi vypln MuiChip byla #d2d2d7, tedy 256 mereni mimo slovnik.
      * #f5f5f7 je vypoctena hodnota --ui-page v kuzi Den. */
     selected: LIGHT_TOKENS.surface,
     disabled: LIGHT_TOKENS.textTertiary,
     disabledBackground: LIGHT_TOKENS.surface,
     focus: LIGHT_TOKENS.focus,
-    hoverOpacity: 0,
+    hoverOpacity: 0.04,
     selectedOpacity: 0,
     focusOpacity: 0,
     activatedOpacity: 0,
@@ -243,41 +308,70 @@ const palette = {
 
 /* HIG typography.md: "in general, avoid light font weights". fontWeightLight
  * je 400, aby ani pozdejsi variant nemohl sklouznout na 300. textTransform none
- * drzi popisky v title style misto MUI vychozich velkych pismen. */
+ * drzi popisky v title style misto MUI vychozich velkych pismen. Rodina je
+ * sjednena se skutecnym @font-face v sestavenem artefaktu (build.mjs:26
+ * prejmenuje "Plus Jakarta Sans Variable" na "Plus Jakarta Display" v CSS). */
 const typography = {
   fontFamily:
-    '"Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-  fontWeightLight: 400,
-  fontWeightRegular: 400,
-  fontWeightMedium: 500,
-  fontWeightBold: 600,
-  h1: { fontWeight: 600 },
-  h2: { fontWeight: 600 },
-  h3: { fontWeight: 600 },
-  h4: { fontWeight: 600 },
-  h5: { fontWeight: 500 },
-  h6: { fontWeight: 500 },
-  subtitle1: { fontWeight: 500 },
-  subtitle2: { fontWeight: 500 },
-  body1: { fontWeight: 400 },
-  body2: { fontWeight: 400 },
-  caption: { fontWeight: 400 },
-  overline: { fontWeight: 500 },
-  button: { fontWeight: 600, textTransform: "none" },
+    '"Plus Jakarta Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  fontWeightLight: cssVar("weight-regular"),
+  fontWeightRegular: cssVar("weight-regular"),
+  fontWeightMedium: cssVar("weight-medium"),
+  fontWeightBold: cssVar("weight-semibold"),
+  h1: typeVariant("h1"),
+  h2: typeVariant("h2"),
+  h3: typeVariant("h3"),
+  h4: typeVariant("h4"),
+  h5: typeVariant("h5"),
+  h6: typeVariant("h6"),
+  subtitle1: typeVariant("subtitle1"),
+  subtitle2: typeVariant("subtitle2"),
+  body1: typeVariant("body1"),
+  body2: typeVariant("body2"),
+  caption: typeVariant("caption"),
+  overline: typeVariant("overline"),
+  button: { ...typeVariant("button"), textTransform: "none" },
 };
 
-/* Globalni pravidla v CssBaseline: vidtelny focus a jediny nosic skla.
- * .apa-glass je opt-in trida pro navigaci a prechodne ovladace. Karta, radek,
- * tabulka ani graf ji nedostane, takze obsahova vrstva zustava standardni. */
+/* HIG motion.md a tokens.css:49-51: themeOptions do ted nemel klic transitions,
+ * takze MUI bezely na vychozich 150/200/250/300/375 ms (a 225/195 ms pro
+ * obrazovky). Zrcadlime --apa-duration-fast (120 ms), --apa-duration-base
+ * (220 ms) a --apa-ease. Cisla jsou literal, protoze MUI transitions.create
+ * neum var(). Kratka vetev pro navrat a odchod, delsi pro vstup a zmenu
+ * rozvrzeni; zadna z men neni soucasti geometrie ci barev. */
+const APA_EASE = "cubic-bezier(0.2, 0, 0, 1)";
+const transitions = {
+  duration: {
+    shortest: MOTION.fast,
+    shorter: MOTION.fast,
+    short: MOTION.base,
+    standard: MOTION.base,
+    complex: MOTION.base,
+    enteringScreen: MOTION.base,
+    leavingScreen: MOTION.fast,
+  },
+  ease: {
+    easeInOut: APA_EASE,
+    easeOut: APA_EASE,
+    easeIn: APA_EASE,
+    sharp: APA_EASE,
+  },
+};
+
+/* Globalni pravidla v CssBaseline: vidtelny focus, jediny nosic skla a vsechny
+ * HIG vetve pro vnimani. .apa-glass je opt-in trida pro navigaci a prechodne
+ * ovladace. Karta, radek, tabulka ani graf ji nedostane, takze obsahova vrstva
+ * zustava standardni. */
 const globals = `
   :root { color-scheme: light dark; }
   /* Brana projdi fokusuje programove (focus() nespusti :focus-visible) a
-   * overuje dvojce .je-zaostreno. Namereno 4 MUI tlacitka bez znaku v
-   * nabidce, zapisu, hromadce a kalendari. Obrys je mimo rozvrzeni, takze
-   * posun geometrie zustava 0 bodu; 2 px zustavaji v obou vetvich. */
+   * overuje dvojce .je-zaostreno. Obrys je mimo rozvrzeni, takze posun
+   * geometrie zustava 0 bodu; 2 px zustavaji v obou vetvich. */
   :focus-visible, .je-zaostreno {
-    outline: ${cssVar("focus-width")} solid ${cssVar("focus")};
-    outline-offset: ${cssVar("focus-offset")};
+    /* controls.css:26-31 zdokumentoval 3 tlacitka s outline none 0 px, kdyz
+     * token nebyl nahrany. Fallback drzi 2 px i bez tokens.css. */
+    outline: var(--apa-focus-width, 2px) solid var(--apa-focus, currentColor);
+    outline-offset: var(--apa-focus-offset, 2px);
   }
   .apa-glass {
     background: ${cssVar("glass-bg")};
@@ -285,6 +379,72 @@ const globals = `
     backdrop-filter: blur(${cssVar("glass-blur")}) saturate(180%);
     border: 1px solid ${cssVar("glass-border")};
     box-shadow: ${cssVar("glass-shadow")};
+  }
+  /* Audit 199 G2: reduce motion byl roztrizen napric CSS soubory se tremi
+   * konvencemi (0,01ms, 0ms, none). Jeden nosic v CssBaseline pokryje MUI
+   * komponenty, ktere maji vlastni transition (Drawer, Dialog, Backdrop,
+   * ButtonBase). D79 pridava i Popover, Snackbar a Skeleton, aby zadna cast
+   * MUI vrstvy nezustala na plnem casu. Cas cte z tokenu, jehoz reduce-motion
+   * vetev v tokens.css nastavuje 1 ms, takze pohyb skonci deterministicky. */
+  @media (prefers-reduced-motion: reduce) {
+    .MuiButtonBase-root,
+    .MuiDrawer-paper,
+    .MuiDialog-paper,
+    .MuiBackdrop-root,
+    .MuiPopover-paper,
+    .MuiSnackbar-root,
+    .MuiSkeleton-root {
+      transition-duration: ${cssVar("duration-fast")};
+      animation-duration: ${cssVar("duration-fast")};
+    }
+  }
+  /* Apple accessibility.md: Increase Contrast a Reduce Transparency nesmi
+   * nechat pruhledne sklo snizit kontrast textu. Hodnoty jsou totozne s vetvemi
+   * v tokens.css:144-170, takze se nic noveho nevyviji; duplicita v CssBaseline
+   * je zamerne bezpecna, protoze .apa-glass muze zit i mimo tokens.css. */
+  @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+    .apa-glass {
+      background: ${cssVar("surface")};
+      border-color: ${cssVar("separator")};
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  /* Forced colors (Windows High Contrast): system barvy musi vyhrat nad
+   * vlastnimi hex hodnotami, jinak se obrys a sklo ztrati. */
+  @media (forced-colors: active) {
+    .apa-glass {
+      background: Canvas;
+      border-color: CanvasText;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    :focus-visible, .je-zaostreno { outline-color: CanvasText; }
+  }
+  /* MUI drzi light palette i v tmave kuzi (colorManipulator neum var()). Text
+   * a outline vstupu proto v Noci prebira --apa-* tokeny, aby se neobjevil
+   * tmavy inkoust na tmavem podklade. Vyplne se zde nemeni, material gate
+   * je meren oddelene. */
+  @media (prefers-color-scheme: dark) {
+    .MuiInputBase-input, .MuiSelect-select { color: ${cssVar("text")}; }
+    .MuiInputLabel-root, .MuiFormLabel-root, .MuiFormHelperText-root {
+      color: ${cssVar("text-secondary")};
+    }
+    .MuiOutlinedInput-notchedOutline { border-color: ${cssVar("separator")}; }
+    /* Dialog, menu a popover sedi v portalu mimo app-content. MUI jim dava
+     * light palette, tedy bily papir, zatimco predchozi radek dal light text.
+     * Vysledek byl #f5f5f7 na #ffffff, cca 1,09:1. Pozadi z tokenu to opravi. */
+    .MuiDialog-paper, .MuiMenu-paper, .MuiPopover-paper {
+      color: ${cssVar("text")};
+      background-color: ${cssVar("surface-2")};
+      background-image: none;
+    }
+    .MuiTooltip-tooltip {
+      background-color: ${cssVar("surface-2")};
+      color: ${cssVar("text")};
+    }
   }
 `;
 
@@ -296,7 +456,7 @@ const components = {
       root: {
         minHeight: cssVar("touch"),
         borderRadius: cssVar("radius-control"),
-        fontWeight: 600,
+        fontWeight: cssVar("weight-semibold"),
         textTransform: "none",
       },
     },
@@ -333,6 +493,36 @@ const components = {
   MuiMenuItem: {
     styleOverrides: { root: { minHeight: cssVar("touch") } },
   },
+  /* D79 doplnuje chybejici cilove plochy. Autocomplete option mel 44 px jen
+   * lokalne v Inbox.jsx (slotProps.popper.sx), takze se pri zmene slotu ztratil;
+   * centralizace do theme drzi HIG buttons.md pro vsechny workspaces. */
+  MuiAutocomplete: {
+    styleOverrides: { option: { minHeight: cssVar("touch") } },
+  },
+  MuiInputBase: {
+    styleOverrides: { root: { minHeight: cssVar("touch") } },
+  },
+  MuiFab: {
+    styleOverrides: {
+      root: { minWidth: cssVar("touch"), minHeight: cssVar("touch") },
+    },
+  },
+  /* Tvar kapsle z --apa-radius-capsule; HIG jmenuje "capsule shape", ne cislo. */
+  MuiChip: {
+    styleOverrides: { root: { borderRadius: cssVar("radius-capsule") } },
+  },
+  MuiTooltip: {
+    styleOverrides: {
+      tooltip: {
+        backgroundColor: cssVar("surface-2"),
+        color: cssVar("text"),
+        fontSize: cssVar("font-size-xs"),
+      },
+    },
+  },
+  MuiDivider: {
+    styleOverrides: { root: { borderColor: cssVar("separator") } },
+  },
 };
 
 /* Ladici objekt je exportovany pro Wave 5: brana ho muze nacist bez toho,
@@ -340,7 +530,10 @@ const components = {
 export const themeOptions = Object.freeze({
   palette,
   typography,
+  transitions,
   spacing: SPACING.u,
+  /* 8 px zustava cislem, protoze MUI shape.borderRadius vstupuje do vypoctu
+   * dalsich radionu; hodnota se shoduje s --apa-radius-control (tokens.css:40). */
   shape: { borderRadius: 8 },
   components,
 });

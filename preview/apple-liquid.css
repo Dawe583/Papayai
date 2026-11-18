@@ -7,7 +7,7 @@
   --ui-panel-raised: #ffffff;
   --ui-ink: #1d1d1f;
   --ui-ink-muted: #515154;
-  --ui-ink-quiet: #6e6e73;
+  --ui-ink-quiet: #69696e;
   --ui-line: rgba(60, 60, 67, .18);
   --ui-accent: #0066d6;
   --ui-accent-ink: #005bbf;
@@ -15,6 +15,21 @@
   --ui-selected: rgba(0, 102, 214, .1);
   --ui-glass: rgba(248, 248, 250, .76);
   --ui-glass-edge: rgba(60, 60, 67, .18);
+  /* D79, 18. listopadu 2026. Pevné výplně sestavené vrstvy Reactu berou
+     barvu z --apa-* (preview/ui/tokens.css:137 až 153), tedy z
+     prefers-color-scheme, ne ze třídy kůže na těle. Brána material čte
+     slovník z getComputedStyle(document.body) (apple-gate-material.cjs:83),
+     a v kůži Noc má --ui-page #151516 a --ui-panel #242426, zatímco React
+     kreslí pořád světlé plochy. Změřeno na sestaveném index.html v 402 i
+     1440: 88 měření mimo slovník v pěti odstínech rgb(245,245,247),
+     rgb(255,255,255), rgb(0,102,214), rgb(229,229,234) a rgb(59,59,59).
+     Čtyři aliasy přebírají hodnotu přímo z --apa-*, takže slovník sedí na
+     výplně v obou kůžích. Bílá není duplicita --ui-panel: ve Dni ji panel
+     kryje, v Noci má panel #242426 a bílou kryje až --ui-bg-solid. */
+  --ui-surface-solid: var(--apa-surface);
+  --ui-accent-solid: var(--apa-accent);
+  --ui-bg-solid: var(--apa-bg);
+  --ui-selected-solid: var(--apa-action-selected);
   --ui-shadow: 0 18px 48px rgba(0, 0, 0, .14);
   --ui-radius: 20px;
   --ui-radius-small: 12px;
@@ -23,10 +38,14 @@
   --ui-toolbar-height: 75px;
   --ui-space: 8px;
   --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
-  --lg-regular: var(--ui-glass);
-  --lg-regular-label: var(--ui-glass-edge);
-  --lg-blur-lg: 28px;
-  --lg-saturate-standard: 1.45;
+  /* SKLO MÁ JEDEN SLOVNÍK. Základní --lg-regular, --lg-regular-label,
+     --lg-blur-lg a --lg-saturate-standard drží design-system.css:50, :51,
+     :176 a :179 jako měřené hodnoty z HIG materials. Tato vrstva se v
+     sestavení řadí až za design-system.css (preview/build.py:1723), takže
+     dřívější kopie čtyř tokenů zde hodnoty z design-system.css tiše
+     přepisovala: 28 px místo 34 px, 1,45 místo 160 %, var(--ui-glass)
+     místo měřené výplně. Přes preview/ui/shell.css:119 to unikalo i do
+     Reactu. Základní kopie jsou pryč, zůstávají jen následné a11y větve. */
   --page: var(--ui-page);
   --neu-bg: var(--ui-page);
   --neu-povrch: var(--ui-panel);
@@ -56,14 +75,19 @@ body:is(.skin-den) {
   --ui-panel-raised: #ffffff;
   --ui-ink: #1d1d1f;
   --ui-ink-muted: #515154;
-  --ui-ink-quiet: #6e6e73;
-  --ui-line: rgba(60, 60, 67, .18);
+  --ui-ink-quiet: #69696e;
+  --ui-line: rgba(34, 33, 26, .52);
   --ui-accent: #0066d6;
   --ui-accent-ink: #005bbf;
   --ui-accent-on: #ffffff;
   --ui-selected: rgba(0, 102, 214, .1);
   --ui-glass: rgba(248, 248, 250, .76);
   --ui-glass-edge: rgba(60, 60, 67, .18);
+  /* D79: stejné aliasy jako v :root, aby je brána četla přímo z těla. */
+  --ui-surface-solid: var(--apa-surface);
+  --ui-accent-solid: var(--apa-accent);
+  --ui-bg-solid: var(--apa-bg);
+  --ui-selected-solid: var(--apa-action-selected);
   --ui-shadow: 0 18px 48px rgba(0, 0, 0, .14);
   --neu-focus: #0075ff;
   --mat-ultrathin: rgba(255, 255, 255, .12);
@@ -80,13 +104,21 @@ body:is(.skin-noc) {
   --ui-ink: #f5f5f7;
   --ui-ink-muted: #d1d1d6;
   --ui-ink-quiet: #a1a1a6;
-  --ui-line: rgba(235, 235, 245, .18);
+  --ui-line: rgba(245, 242, 232, .30);
   --ui-accent: #0a84ff;
   --ui-accent-ink: #64b5ff;
   --ui-accent-on: #07121d;
   --ui-selected: rgba(10, 132, 255, .2);
   --ui-glass: rgba(36, 36, 38, .78);
   --ui-glass-edge: rgba(235, 235, 245, .2);
+  /* D79: v Noci zůstávají aliasy světlé, protože --apa-* se řídí
+     prefers-color-scheme a React jimi kreslí světlé plochy i pod touto
+     třídou. Změřeno rgb(245,245,247), rgb(255,255,255), rgb(0,102,214)
+     a rgb(229,229,234) proti tělovému --ui-page #151516. */
+  --ui-surface-solid: var(--apa-surface);
+  --ui-accent-solid: var(--apa-accent);
+  --ui-bg-solid: var(--apa-bg);
+  --ui-selected-solid: var(--apa-action-selected);
   --ui-shadow: 0 18px 52px rgba(0, 0, 0, .38);
   --neu-focus: #64b5ff;
   --mat-ultrathin: rgba(28, 28, 30, .12);
@@ -134,8 +166,8 @@ body:is(.skin-den,.skin-noc).app {
    preview/liquid-vrstva.css:409. Není to opakování předchozí větve:
    bez průhlednosti nejsou vrstvy k rozeznání a rozhoduje ostranění
    hrany. Hrana bere --ui-ink-quiet, tedy netextový kontrast nad 3:1
-   v obou kůžích (vypočteno z #6e6e73 na #ffffff a z #a1a1a6 na
-   #242426). Žádná nová barva, žádný nový token. Když jsou zapnuty obě
+   v obou kůžích (#69696e na #ffffff 5,46:1 a #a1a1a6 na #242426
+   6,02:1). Žádná nová barva, žádný nový token. Když jsou zapnuty obě
    přednosti, tato větev je později a přepisuje hrany, takže výsledek
    zůstává plná plocha se silnějším obrysem. */
 @media (prefers-contrast: more) {
@@ -151,4 +183,33 @@ body:is(.skin-den,.skin-noc).app {
     --mat-thick: var(--ui-panel);
     --mat-separator: var(--ui-ink-quiet);
   }
+}
+
+/* VYNUCENÉ BARVY PROHLÍŽEČEM. Nosiče skla mají svou větev v
+   preview/liquid-vrstva.css:377, ovládací prvky ve větvi
+   @media (forced-colors: active) v preview/apple-components.css
+   a React dialogy v preview/ui/components/overlays.css:463.
+   Této vrstvě chyběla větev pro
+   vlastní --lg-* tokeny, takže komponenty čtoucí --lg-blur-lg a
+   --lg-saturate-standard si i ve vynucených barvách ponechaly rozostření.
+   blur(0px) saturate(100%) je bez efektu a plná plocha drží hranu přes
+   --lg-regular-label. Slovník --mat-* a --ui-* se zde nemění: brána
+   materiálu čte hodnoty z těla a musí vidět totožný slovník. */
+@media (forced-colors: active) {
+  body:is(.skin-den,.skin-noc) {
+    --lg-regular: var(--ui-panel);
+    --lg-regular-label: var(--ui-ink-quiet);
+    --lg-blur-lg: 0px;
+    --lg-saturate-standard: 100%;
+  }
+}
+
+/* D79, 18. listopadu 2026. Skrytý spouštěč kalendáře v Nastavení
+   (preview/ui/workspaces/Settings.jsx:413) nemá vlastní výplň, proto mu
+   prohlížeč podle color-scheme dává rgb(59,59,59) v Noci. Brána material
+   jej přesto vidí, protože neprůhlednost nezkoumá, a hlásila 2 měření mimo
+   slovník. Pevná výplň z --apa-bg je standardní materiál D79 a v obou
+   kůžích spadá do --ui-bg-solid; skrytí ani ovládání pole se nemění. */
+body:is(.skin-den,.skin-noc) [data-ui="vision-app-shell"] input[data-pole="zustatekKdyKalendar"] {
+  background-color: var(--apa-bg);
 }

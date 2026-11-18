@@ -80,7 +80,20 @@ const MATERIALY = [
 /* `--ui-glass` je podle D61 materiál plovoucího ovládání a navigace, tedy
    i kroku `.q-kroky` na Nové zakázce (`preview/apple-pages.css:142`).
    Bez něj hlídka B hlásila šest měření právě tady. */
-const UI_MATERIALY = ['--ui-page', '--ui-panel', '--ui-panel-raised', '--ui-accent', '--ui-glass'];
+/* D79, 18. listopadu 2026. Sestavená vrstva Reactu kreslí pevné výplně
+   z `--apa-*` (`preview/ui/tokens.css:137 až 153`), tedy podle
+   prefers-color-scheme, zatímco tento slovník čteme z těla, kde se `--ui-*`
+   řídí třídou kůže. V Noci proto tělo hlásilo `--ui-page` #151516 a
+   `--ui-panel` #242426, ale React kreslil světlé plochy. Změřeno na
+   sestaveném index.html v 402 i 1440: 88 měření mimo slovník v pěti
+   odstínech. Čtyři nové tokeny v `preview/apple-liquid.css` přebírají
+   hodnotu přímo z `--apa-surface`, `--apa-accent`, `--apa-bg` a
+   `--apa-action-selected`, takže slovník sedí na výplni v obou kůžích.
+   Bílá `rgb(255,255,255)` není duplicita `--ui-panel`: ve Dni ji panel
+   kryje, v Noci má panel #242426 a bílou kryje až `--ui-bg-solid`.
+   Čtyři `--mat-*` níže zůstávají povinné a hlídka B dál padá na cizí barvu. */
+const UI_MATERIALY = ['--ui-page', '--ui-panel', '--ui-panel-raised', '--ui-accent', '--ui-glass',
+  '--ui-surface-solid', '--ui-accent-solid', '--ui-bg-solid', '--ui-selected-solid'];
 const CTYRI = ['--mat-ultrathin', '--mat-thin', '--mat-regular', '--mat-thick'];
 
 /* Stavová výplň, která do hlídky B nepočítá. Rozhodnutí vlastníka

@@ -305,47 +305,47 @@ const TOL_VYUZITI = 1.0;
    přetečení v kusech]. Bere se horší ze dvou běhů a horší ze dvou
    skinů: díra a přetečení horší nahoru, využití horší dolů. */
 const SNIMEK = {
-  "uvod": [[24.0, 100.0, 0], [24.0, 75.7, 0], [24.0, 69.0, 0]],
-  "prehled": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "nabidka": [[0.0, 74.9, 0], [12.0, 97.7, 0], [12.0, 95.1, 0]],
-  "zakazky": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "zakazka": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "nova": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "vyhled": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "kasa": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "zapis": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "hromadka": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "hledani": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "knihovna": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "klienti": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "klient": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "nabidky": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "sliby": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "terminy": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "kalendar": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "seo": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "radar": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "outreach": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "automation-leads": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "automation-sends": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "automation-accounts": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "automation-replies": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "automation": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "board": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "report": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "ukony": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "github": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "pripojeni": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "prihlaseni": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "data": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "nastaveni": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "soukromi": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "cashflow": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "pipeline": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "klient-plus": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "provoz": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "dokumenty": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
-  "ridic": [[0.0, 0.0, 0], [0.0, 0.0, 0], [0.0, 0.0, 0]],
+  "uvod": [[24.0, 92.9, 0], [24.0, 93.3, 0], [24.0, 76.3, 0]],
+  "prehled": [[24.0, 98.8, 0], [24.0, 98.5, 0], [24.0, 98.9, 0]],
+  "nabidka": [[24.0, 92.6, 0], [48.0, 97.6, 0], [48.0, 98.2, 0]],
+  "zakazky": [[24.0, 93.7, 0], [24.0, 96.2, 0], [24.0, 97.1, 0]],
+  "zakazka": [[24.0, 93.2, 0], [24.0, 97.8, 0], [24.0, 98.3, 0]],
+  "nova": [[24.0, 93.2, 0], [24.0, 97.0, 0], [24.0, 97.6, 0]],
+  "vyhled": [[24.0, 99.4, 0], [24.0, 97.6, 0], [24.0, 100.0, 0]],
+  "kasa": [[24.0, 97.7, 0], [24.0, 99.1, 0], [24.0, 99.3, 0]],
+  "zapis": [[24.0, 94.2, 0], [24.0, 98.5, 0], [24.0, 98.8, 0]],
+  "hromadka": [[24.0, 94.0, 0], [24.0, 98.5, 0], [24.0, 98.9, 0]],
+  "hledani": [[24.0, 95.0, 0], [24.0, 98.5, 0], [24.0, 98.9, 0]],
+  "knihovna": [[24.0, 99.4, 0], [24.0, 98.5, 0], [24.0, 98.9, 0]],
+  "klienti": [[24.0, 96.4, 0], [24.0, 98.6, 0], [24.0, 98.9, 0]],
+  "klient": [[24.0, 96.4, 0], [24.0, 98.6, 0], [24.0, 98.9, 0]],
+  "nabidky": [[24.0, 100.0, 0], [40.0, 98.5, 0], [40.0, 98.8, 0]],
+  "sliby": [[24.0, 85.3, 0], [48.0, 82.9, 0], [48.0, 87.0, 0]],
+  "terminy": [[24.0, 92.1, 0], [48.0, 95.5, 0], [48.0, 96.5, 0]],
+  "kalendar": [[24.0, 97.7, 0], [48.0, 98.5, 0], [48.0, 98.8, 0]],
+  "seo": [[24.0, 95.4, 0], [24.0, 96.3, 0], [24.0, 97.2, 0]],
+  "radar": [[56.0, 96.9, 0], [85.0, 96.7, 0], [85.0, 97.5, 0]],
+  "outreach": [[64.0, 88.6, 0], [88.0, 62.5, 0], [88.0, 59.6, 0]],
+  "automation-leads": [[64.0, 93.8, 0], [88.0, 61.8, 0], [88.0, 59.0, 0]],
+  "automation-sends": [[64.0, 94.5, 0], [88.0, 63.7, 0], [88.0, 60.5, 0]],
+  "automation-accounts": [[64.0, 99.4, 0], [88.0, 65.5, 0], [88.0, 61.9, 0]],
+  "automation-replies": [[64.0, 91.8, 0], [88.0, 67.6, 0], [88.0, 63.4, 0]],
+  "automation": [[64.0, 85.3, 0], [88.0, 78.7, 0], [88.0, 77.8, 0]],
+  "board": [[24.0, 95.4, 0], [24.0, 97.8, 0], [24.0, 98.3, 0]],
+  "report": [[24.0, 95.5, 0], [24.0, 97.0, 0], [24.0, 97.7, 0]],
+  "ukony": [[24.0, 90.2, 0], [24.0, 95.0, 0], [24.0, 96.1, 0]],
+  "github": [[24.0, 90.1, 0], [48.0, 86.1, 0], [48.0, 85.4, 0]],
+  "pripojeni": [[24.0, 90.4, 0], [24.0, 96.1, 0], [24.0, 97.0, 0]],
+  "prihlaseni": [[40.0, 99.2, 0], [40.0, 97.6, 0], [40.0, 98.2, 0]],
+  "data": [[24.0, 99.0, 0], [40.0, 97.6, 0], [40.0, 98.2, 0]],
+  "nastaveni": [[24.0, 95.9, 0], [24.0, 98.3, 0], [24.0, 98.7, 0]],
+  "soukromi": [[24.0, 93.9, 0], [0.0, 85.2, 0], [0.0, 76.9, 0]],
+  "cashflow": [[24.0, 94.7, 0], [24.0, 100.0, 0], [24.0, 100.0, 0]],
+  "pipeline": [[8.0, 99.7, 0], [8.0, 98.5, 0], [8.0, 98.8, 0]],
+  "klient-plus": [[24.0, 96.4, 0], [24.0, 98.6, 0], [24.0, 98.9, 0]],
+  "provoz": [[280.0, 99.7, 0], [280.0, 60.7, 0], [280.0, 58.3, 0]],
+  "dokumenty": [[24.0, 97.1, 0], [40.0, 96.2, 0], [40.0, 97.1, 0]],
+  "ridic": [[0.0, 99.4, 0], [0.0, 89.6, 0], [0.0, 88.9, 0]],
 };
 /* ==== SNÍMEK, KONEC ==== */
 
@@ -380,9 +380,14 @@ const USAZENI = (Number((ZDROJ_POHYBU.match(/var PRICHOD_HOTOV = (\d+)/) || [])[
     rolování a čekání na klid musí proběhnout uvnitř stránky, jinak by
     každý krok stál jeden kolotoč přes protokol Playwrightu. */
 const ZMER = async (vstup) => {
-  const view = document.querySelector('.view.on');
+  /* RETARGET D73. Legacy .view.on je pod Reactem skrytá a její .stage měla
+     na sestaveném artefaktu build-react-apple 0,0 využití na všech 41
+     obrazovkách, zatímco snímek čeká 69 až 100 procent. Živý pracovní
+     prostor je [data-ui="vision-app-shell"][data-route] [data-ui="app-content"]
+     [data-view]; ten je sám měřenou plochou a vnitřní .stage už nemá. */
+  const view = document.querySelector('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]');
   if (!view) return null;
-  const stage = view.querySelector('.screen > .stage') || view.querySelector('.stage');
+  const stage = view.querySelector('.screen > .stage') || view.querySelector('.stage') || view;
   if (!stage) return null;
 
   const raf = () => new Promise(r => requestAnimationFrame(r));
@@ -706,8 +711,10 @@ const ZMER = async (vstup) => {
 /** Nastaví plochu tak, aby v ní byla vidět daná souřadnice obsahu,
     počká na klid a vrátí rámeček plochy v okně. Slouží jen výřezům. */
 const NAMIR = async (vstup) => {
-  const view = document.querySelector('.view.on');
-  const stage = view && (view.querySelector('.screen > .stage') || view.querySelector('.stage'));
+  /* RETARGET D73. Výřez se počítá ze živého React obsahu, ne ze skryté
+     legacy .view.on, která měla 0,0 využití na všech 41 obrazovkách. */
+  const view = document.querySelector('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]');
+  const stage = view && (view.querySelector('.screen > .stage') || view.querySelector('.stage') || view);
   if (!stage) return null;
   const raf = () => new Promise(r => requestAnimationFrame(r));
   stage.scrollTop = vstup.y;
@@ -884,10 +891,22 @@ function zapisSnimek(data, cile) {
     if (z) z.classList.remove('on');
   });
 
-  const pohledy = await p.evaluate(() =>
-    [...document.querySelectorAll('.view[data-view]')]
+  /* RETARGET D73. Měří se pod React kořenem, ale React drží v app-content
+     jen aktivní trasu, takže z něj nelze vyčíst všech 41 obrazovek. Úplný
+     seznam včetně vstupních bodů First run a Main menu a jejich data-nazev
+     dává registr .view[data-view]; doplníme ho o Reactové [data-view], aby
+     žádný vstupní bod nezmizel a výstup zůstal se snímkem porovnatelný. */
+  const pohledy = await p.evaluate(() => {
+    const react = [...document.querySelectorAll('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view]')]
+      .map(v => ({ v: v.getAttribute('data-view'), nazev: v.getAttribute('data-view') }));
+    const legacy = [...document.querySelectorAll('.view[data-view]')]
       .filter(v => v.dataset.view !== 'rejstrik')
-      .map(v => ({ v: v.dataset.view, nazev: v.dataset.nazev || v.dataset.view })));
+      .map(v => ({ v: v.dataset.view, nazev: v.dataset.nazev || v.dataset.view }));
+    const mapa = new Map();
+    legacy.forEach(x => mapa.set(x.v, x));
+    react.forEach(x => { if (x.v && !mapa.has(x.v)) mapa.set(x.v, x); });
+    return [...mapa.values()];
+  });
 
   const ARG = await p.evaluate(() => {
     const D = window.Etalon.data;

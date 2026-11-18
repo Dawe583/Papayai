@@ -1,16 +1,21 @@
 /* S3: rozvrzeni pro pet money workspaces. Prebiram mricku MUI Dashboard
    (docs/32-react-mui-rebuild.md:88-92, docs/31-template-adoption.md):
    dvanact sloupcu, 16 bodu medera, plne vysky karet v rade a tri body
-   collapse 600/900/1200. Vsechny rozestupy jdou z zebriku --s1 az --s6,
-   zadna nova hodnota se do buildu nedostava (D20). Barvy a stiny resi
-   MUI tema pres tokeny, takze tady zadne raw hodnoty nejsou. Cisla jsou
-   tabularni, aby se sloupce v tabulce a v grafu nemazaly pri zmenach. */
+   collapse 600/900/1200. D79 N01-N10: všechny rozestupy a barvy čtou
+   jediný slovník --apa-* z preview/ui/tokens.css. Původní --s1 až --s6
+   jsou nahrazeny --apa-s1 až --apa-s6 se stejnými hodnotami, takže se
+   žádná geometrie změnit nesmí. Oddělovač už dříve bere --apa-separator,
+   popisek dostává --apa-text-secondary a tlumený grafový řad dostává
+   --apa-text-tertiary místo opacity 0,45 (2,6:1 ve Dni, pod 3:1 pro
+   netextovou grafiku). Sazba popisku a šířky řádku zůstávají, protože
+   je D78 změřil a zmrazil; jejich případná změna je ZNOVU, ne lokální
+   edit. Čísla jsou tabulární, aby se sloupce v tabulce a v grafu nemazaly. */
 
 .money-workspace {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: var(--s3);
+  padding: var(--apa-s3);
 }
 
 .money-workspace *,
@@ -24,8 +29,8 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--s2);
-  margin-bottom: var(--s3);
+  gap: var(--apa-s2);
+  margin-bottom: var(--apa-s3);
 }
 
 .money-header-copy {
@@ -34,9 +39,19 @@
 }
 
 .money-eyebrow {
-  margin: 0 0 var(--s1);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  margin: 0 0 var(--apa-s1);
+  /* D79: barva je tokenizovaná a měřená, --apa-text-secondary má 9,12:1
+     v Dni a 13,80:1 v Noci (tokens.css:135, :171). MUI sx v jednotlivých
+     workspaces ji smí změnit na tertiary, ale žádný popisek už nemá
+     dědit náhodnou barvu z rodiče. Sazba je nyní v souladu s
+     apple-liquid-glass.md:162: bez strojových velkých písmen, zdrojový text
+     je sentence case ("Money, actual records" v Cash.jsx:421). Původní
+     uppercase a letter-spacing 0.08em držely snímek D78; odebrání mění
+     šířku nápisu na čtyřech obrazovkách (Scenarios, YearCash, Cashflow,
+     Runway), proto je změna vázaná na ZNOVU měření kompozice a mezery. */
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--apa-text-secondary);
 }
 
 .money-title {
@@ -44,22 +59,22 @@
 }
 
 .money-intro {
-  margin: var(--s1) 0 0;
+  margin: var(--apa-s1) 0 0;
 }
 
 .money-header-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s2);
+  gap: var(--apa-s2);
 }
 
 /* KPI rada. 4 karty na stole, 2 na tabletu, 1 na telefonu. */
 .money-metrics {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--s2);
-  margin-bottom: var(--s3);
+  gap: var(--apa-s2);
+  margin-bottom: var(--apa-s3);
 }
 
 .money-metric {
@@ -86,9 +101,9 @@
 .money-charts {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--s2);
+  gap: var(--apa-s2);
   align-items: start;
-  margin-bottom: var(--s3);
+  margin-bottom: var(--apa-s3);
 }
 
 .money-chart {
@@ -103,7 +118,7 @@
 .money-plot-body {
   display: flex;
   flex-direction: column;
-  gap: var(--s1);
+  gap: var(--apa-s1);
   min-width: 0;
 }
 
@@ -111,7 +126,13 @@
 .money-line {
   display: block;
   width: 100%;
-  height: 140px;
+  /* D79/A2: viewBox všech money grafů má výšku 120 jednotek
+     (Cash.jsx:247, Scenarios.jsx:62, Report.jsx:187, Cashflow.jsx:185,
+     Runway.jsx:241 a :281) a preserveAspectRatio="none". Pevných 140 px
+     vertikálně natahovalo obsah v poměru 140/120 = 1,167. Výška 120 px
+     drží souřadnicový prostor 1:1, pruhy ani tah polyline se nedeformují.
+     Změna výšky hýbe svislým rytmem, proto ZNOVU. */
+  height: 120px;
   overflow: visible;
 }
 
@@ -120,9 +141,16 @@
   fill: currentColor;
 }
 
-.money-bars .money-bars-muted,
-.money-line .money-line-muted {
-  opacity: 0.45;
+/* D79 N07: původní opacity 0,45 u tlumených pruhů mělo 2,6:1 vůči ploše
+   ve Dni (změřeno v Runway.jsx:129-130), tedy pod 3:1 pro netextovou
+   grafiku. Nahrazujeme ho tokenem --apa-text-tertiary (5,07:1 ve Dni,
+   8,16:1 v Noci, tokens.css:126 a :161); opacity 1 už barvu nesnižuje.
+   Tvar, výška ani pozice pruhu se nemění, takže žádný snímek D78 se
+   nehýbe. Runway má vlastní sx override a Cashflow tvarovaný outline,
+   oba zůstávají nedotčeny. */
+.money-bars .money-bars-muted {
+  fill: var(--apa-text-tertiary);
+  opacity: 1;
 }
 
 .money-line polyline {
@@ -131,10 +159,17 @@
   stroke-width: 2;
 }
 
+/* D79: polyline místo obecného potomka, aby se nepřepsal Runwayův
+   vyplněný polygon (.money-line .money-line-muted v Runway.jsx:133). */
+.money-line polyline.money-line-muted {
+  stroke: var(--apa-text-tertiary);
+  opacity: 1;
+}
+
 .money-labels {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s1);
+  gap: var(--apa-s1);
   margin: 0;
 }
 
@@ -146,13 +181,13 @@
 /* Tabulka a seznam: cisla vpravo, popisky vlevo, zadne zalamovani. */
 .money-section {
   min-width: 0;
-  margin-bottom: var(--s3);
+  margin-bottom: var(--apa-s3);
 }
 
 .money-columns {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--s2);
+  gap: var(--apa-s2);
   align-items: start;
 }
 
@@ -166,26 +201,26 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--s2);
-  margin-bottom: var(--s2);
+  gap: var(--apa-s2);
+  margin-bottom: var(--apa-s2);
 }
 
 .money-note {
-  margin: var(--s1) 0 0;
+  margin: var(--apa-s1) 0 0;
   max-width: 72ch;
 }
 
 .money-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2);
-  margin: 0 0 var(--s2);
+  gap: var(--apa-s2);
+  margin: 0 0 var(--apa-s2);
 }
 
 .money-legend span {
   display: inline-flex;
   align-items: center;
-  gap: var(--s1);
+  gap: var(--apa-s1);
 }
 
 .money-legend i {
@@ -210,9 +245,13 @@
   flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s2);
-  padding: var(--s2) 0;
-  border-bottom: 1px solid currentColor;
+  gap: var(--apa-s2);
+  padding: var(--apa-s2) 0;
+  /* D67: dekorativní oddělovač řádků bere token --apa-separator (1,51:1 ve
+     dni, 1,79:1 v noci; tokens.css:60 a :91), ne barvu textu. kompozice.js:812
+     kontroluje jen šířku a styl rámečku, ne jeho barvu, takže se žádný pin
+     ani snímek D78 nehýbe. */
+  border-bottom: 1px solid var(--apa-separator);
 }
 
 .money-row:last-child {
@@ -231,23 +270,23 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s2);
+  gap: var(--apa-s2);
   font-variant-numeric: tabular-nums;
 }
 
 .money-empty {
-  padding: var(--s3) 0;
+  padding: var(--apa-s3) 0;
 }
 
 .money-form {
   display: grid;
-  gap: var(--s2);
+  gap: var(--apa-s2);
 }
 
 .money-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s2);
+  gap: var(--apa-s2);
 }
 
 /* shoda 402 proti 1440: v Reportu jsou tři Period tlačítka s dlouhými
@@ -264,6 +303,34 @@
   margin: 0;
 }
 
+/* D79 N05: viditelný fokus pro prvky money workspaces, které nejsou nativní
+   MUI komponenty (data-akce, data-p, summary v ChartFrame). Kruh bere
+   --apa-focus a oba rozměry z tokens.css:45-47, tedy 2 px / 2 px beze
+   změny měření. Stejné hodnoty už mají sx overridy v Scenarios.jsx:154-157
+   a YearCash.jsx:183, tady se jen doplní sdílená základní vrstva. */
+.money-workspace :focus-visible {
+  outline: var(--apa-focus-width) solid var(--apa-focus);
+  outline-offset: var(--apa-focus-offset);
+}
+
+/* D79: lokální pojistka reduce motion, když se workspace vykreslí i mimo
+   .app-shell (galerie, izolovaný test). Používá tentýž časový slovník jako
+   appshell.css:525-533 a v reduce větvi tokens.css:235-240 dává 1 ms. */
+@media (prefers-reduced-motion: reduce) {
+  .money-workspace *,
+  .money-workspace *::before,
+  .money-workspace *::after {
+    animation-duration: var(--apa-duration-fast) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--apa-duration-fast) !important;
+  }
+}
+
+/* D79: tři collapse body 1200/900/600 pokrývají celý rozsah 402 až 1920.
+   Nad 1200 zůstávají 4 KPI karty a 2 grafy vedle sebe, pod 900 se všechny
+   sloupce sbalí na 12, pod 600 je jedna KPI karta a jeden sloupec formuláře.
+   Šířku nad 1440 omezuje app-shell (--ui-content, appshell.css:350), takže
+   se ani na 1920 neobjeví nová geometrie. */
 @media (max-width: 1200px) {
   .money-metric {
     grid-column: span 6;
@@ -279,7 +346,7 @@
 
 @media (max-width: 600px) {
   .money-workspace {
-    padding: var(--s2);
+    padding: var(--apa-s2);
   }
 
   .money-metric {

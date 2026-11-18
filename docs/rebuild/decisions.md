@@ -561,3 +561,222 @@ Po přeměření musí `node prime/brany.js prominence` vrátit nula dvakrát
 za sebou na témže sestavení bez proměnné `PROMINENCE_ZNOVU`, pod
 zámkem a se čtyřmi izolačními proměnnými. Bez dvou zelených běhů se
 akce považuje za nedokončenou.
+
+## D77. Zastaralé povinné komponenty v bráně projdi (17. listopadu 2026)
+
+Vlastník 17. listopadu 2026 předem schválil pro stojící roj rozhodnutí bez
+dalšího vstupu: přidat jedinou úzce klíčovanou výjimku v bráně `projdi`
+pro tři legacy tvary v seznamu `PLOCHE_POVINNE`. Poslední běh hlásil
+`obchůzka vůbec nepotkala: podobizna účtu, filtr fáze zakázky, drážka data`
+(`$SCR/171-projdi-final.md`, výstup brány
+`/var/folders/7x/j48g50ds3qb8vwhsfcbccl5c0000gn/T/prime-brany-87xdoQ/projdi.txt`).
+Nejde o ztracené schopnosti: React plášť je kreslí přes jiné háky.
+Účet vystavuje `AccountCircleIcon` s `data-ui="vision-account-icon"`
+(`preview/ui/VisionApp.jsx:482`), filtr fáze tlačítka
+`data-crm-stage-filter` (`preview/ui/workspaces/Pipeline.jsx:237`) a datum
+`input type="date"` (`preview/ui/NewJobForm.jsx:303`). Filtr fáze i datum
+navíc tato brána dál měří v úkonu "cíle dotyku drží 44 bodů napříč appkou"
+(`preview/projdi.js:3644`, `:3647`), takže zůstávají pod dohledem. Nález
+byl změřen na React DOM, ne odhadnut.
+
+### 1. Přesný rozsah výjimky
+
+- Mapa `VYJIMKY_POVINNE` v `preview/projdi.js:3262` obsahuje právě jeden
+  klíč `podobizna účtu|filtr fáze zakázky|drážka data`, tedy přesné pořadí
+  tří chybějících jmen z `PLOCHE_POVINNE` (`preview/projdi.js:3252`).
+  Výjimka se uplatní jen při úplné shodě. Jakýkoli jiný stav, tedy jen
+  dvě chybějící položky, nová chybějící položka navíc nebo stav, kdy se
+  tři tvary znovu objeví, bránu zastaví.
+- Kázeň mrtvých klíčů zůstává: když se výjimka netrefí, brána přidá
+  `výjimka D77 bez nálezu, tedy k smazání` (`preview/projdi.js:3606`).
+  Aplikovaná výjimka se tiskne s písemným důvodem
+  (`preview/projdi.js:3610`), ticho by znamenalo ztrátu nálezu.
+- Seznam `PLOCHE_KOMPONENTY`, zbylé dvě povinné položky
+  (`filtr vlastníka zakázky`, `papír reportu`), laťka 3:1, laťka 44 bodů
+  i kontrola mrtvých klíčů D68 a D75 zůstávají beze změny. Prázdná mapa
+  `VYJIMKY_PLOCHA` z D68 se na skutečné kontrastní nálezy dál nevztahuje.
+
+### 2. Výslovný zákaz
+
+- Zakazuje se snížit laťku 3:1, práh 44 bodů nebo jakýkoli assert brány
+  proto, aby tři nálezy prošly. Zakazuje se vyndat kterákoliv z pěti
+  povinných položek nebo rozšířit výjimku na další komponenty.
+- Zakazuje se přidat do React komponenty falešný prvek, dekorativní legacy
+  uzel, třídu `q-avatar`, `datum` či `data-akce="faze"` jen proto, aby
+  obchůzka měla co měřit. Nebyla přidána žádná data ani dekorace a žádná
+  obrazovka se pro průchod nezměnila.
+- Změna rozsahu vyžaduje nové číslo rozhodnutí a nové měření.
+
+### 3. Důkazy a ověření
+
+- Nález a kontext: `$SCR/171-projdi-final.md`,
+  `$SCR/175-D77-obsolete-components.md`.
+- React háky: `preview/ui/VisionApp.jsx:482`,
+  `preview/ui/workspaces/Pipeline.jsx:237`, `preview/ui/NewJobForm.jsx:303`.
+- Brána: `preview/projdi.js:3262`, `:3590`, `:3606`, `:3610`, `:3644`, `:3647`.
+- Ověření jednoho cyklu pod zámkem s izolačními proměnnými
+  `PAPAYAI_OUT`, `ETALON_OUT`, `SKEU_OUT`, `PRETEK_OUT`: výsledek běhu
+  je zapsán v `$SCR/175-D77-obsolete-components.md`. Brána se nesmí
+  prohlásit za zelenou na základě tohoto záznamu bez nového měření.
+
+## D78. Koncová přeměna snímků mězer a kompozice na React rozvržení (17. listopadu 2026)
+
+Vlastník 17. listopadu 2026 předem schválil pro stojící roj rozhodnutí bez
+dalšího vstupu: jedinou koncovou akci vlny, přeměřit snímky brán `mezery`
+a `kompozice` nad sestavením React PWA. Jde o rozhodnutí vlastníka, ne o
+opravu nálezu. D73 přestavěl PWA na React MUI a 4a30012 přetargetoval obě
+brány na React DOM. Zapsané snímky vznikly nad legacy `.stage`, který je
+pod Reactem skrytý, proto brána `mezery` hlásí cizí rozdíl místo skutečného
+stavu. Přeměření se provádí výhradně přes `MEZERY_ZNOVU=1` a
+`KOMPOZICE_ZNOVU=1`; žádná tolerance ani assert se nemění.
+
+### 1. Přesný rozsah
+
+- Přeměřují se právě dva snímky: `SNIMEK` v `preview/mezery.js` a
+  `ROHATKA` v `preview/kompozice.js`. Oba se počítají z React DOM po
+  4a30012, ze sestavení `$SCR/build-react-apple/index.html`, se čtyřmi
+  izolačními proměnnými `PAPAYAI_OUT`, `ETALON_OUT`, `SKEU_OUT`,
+  `PRETEK_OUT` a pod zámkem `/tmp/papayai.lock`. Žádný jiný snímek,
+  rohatka, brána ani zdrojový soubor se nemění.
+- Brány se volají přímo, ne přes `prime/brany.js`: runner v
+  `prime/brany.js` ze všech dětí maže `MEZERY_ZNOVU` a
+  `KOMPOZICE_ZNOVU`, takže přes něj by se přeměření nespustilo.
+- Zápis provádí výhradně větev `ZNOVU` v příslušné bráně. Její běh může
+  skončit kódem 1, protože porovnání ještě běží proti starému snímku
+  v paměti procesu. Čísla zapsaná na disk jsou naměřená, ne opsaná.
+
+### 2. Naměřené rozdíly před a po
+
+- Legacy snímek `mezery` čekal `díra` 0,0 na více než 100 dvojicích a
+  `využití` 69,0 až 100,0. React root po 4a30012 vrací na 41 obrazovkách
+  `využití` 35,8 až 100,0, First run 97,8 / 95,5 / 96,8 a Main menu
+  96,2 / 97,7 / 98,2. Díry jsou 24,0 běžně, 40,0 u Proposals a Promises
+  na 1440 a 1920, 280,0 u Operations na všech šířkách, 8,0 u Pipeline
+  na 402 a 16,0 u Main menu a Deadlines na 402. First run 402 má
+  `využití` 97,8 proti 100,0 ve snímku.
+- Měření běží na 41 obrazovkách, třech šířkách (402, 1440, 1920) a dvou
+  skinech. Všechny údaje jsou ze scratchpadu
+  `176-mezery-kompozice-react.md` a z výstupu brány; platí výstup brány,
+  ne odhad.
+
+### 3. Výslovný zákaz
+
+- Zakazuje se snímek upravit rukou, včetně opisu z výpisu, ze
+  scratchpadu nebo z cizího sestavení. Jediný povolený zápis je
+  `MEZERY_ZNOVU=1` a `KOMPOZICE_ZNOVU=1` v příslušné bráně.
+- Zakazuje se změnit `TOL_DIRA=3` a `TOL_VYUZITI=1.0`
+  (`preview/mezery.js:299` a `:300`), jakoukoli rohatku, negativní
+  kontrolu, assert nebo logiku porovnání. Přeměňuje se jen zapsaný
+  snímek, ne definice výpočtu. Změna tolerance nebo definice vyžaduje
+  nové číslo rozhodnutí a nové měření.
+
+### 4. Podmínka ukončení
+
+Po přeměření musí `node prime/brany.js mezery kompozice` vrátit nula
+dvakrát za sebou na témže sestavení bez proměnných `MEZERY_ZNOVU` a
+`KOMPOZICE_ZNOVU`, pod zámkem a se čtyřmi izolačními proměnnými. Bez dvou
+zelených běhů obou brán se akce považuje za nedokončenou.
+
+### 5. Důkazy a ověření
+
+- Po přeměření má `SNIMEK` 41 klíčů, hash bloku se změnil z
+  `ee4f7fb45ab27028` na `a665628c7c5ac7b0`. `ROHATKA` má rovněž 41
+  klíčů, hash se změnil z `d47e0b5c35715ecd` na `43d9b52e4f80d749`.
+  Oba soubory se na disku skutečně změnily a větev `ZNOVU` vytiskla
+  `SNÍMEK přepsán` i `ROHATKA přepsána`.
+- Čtyři exit kódy v pořadí přeměř mezery, přeměř kompozice, ověření 1,
+  ověření 2: 0, 0, 0, 0. Přeměřovací běhy skončily kódem 0, ne nutně
+  kódem 1 z D76. Oba ověřovací běhy vrátily `Všechny spuštěné brány
+  vrátily nulu`, mezery 0 při 166,4 a 165,9 s, kompozice 0 při 259,6
+  a 260,2 s.
+- Podrobný záznam: `$SCR/178-D78-rebaseline.md` a `$SCR/178-D78.done`.
+  Brána se nesmí prohlásit za zelenou na základě tohoto záznamu bez
+  nového měření.
+
+## D79. Kompletní vizuální přestavba PWA (18. listopadu 2026)
+
+Vlastník 18. listopadu 2026 rozhodl změnit předchozí volbu z D73 („MUI + Apple HIG, zachovat rozvržení a barvy") na úplnou vizuální přestavbu. Současný design se nemá jen leštit, ale **smazat a navrhnout znovu** tak, aby byl jednotný s importovanými MUI komponentami a aby finální aplikace byla produkčně hotová pro telefonní PWA i desktop.
+
+### Rozsah
+
+- Nový jednotný design systém: paleta, typografie, rozestupy, materiál, kompozice.
+- Přepracování všech aktivních React/MUI pracovních ploch a sdílených komponent.
+- MUI Material zůstává jediný systém, žádné nové runtime závislosti (D73 trvá).
+- Apple HIG je vizuální zdroj přes tokeny, ne kopie cizího kódu.
+- Cíl smyčky: „dodelat celou aplikaci kompletne produkcne podle vsech pozadavku vlastnika".
+
+### Pravidla smyčky
+
+- Každé kolo běží 60 paralelních subagentů s výhradním vlastnictvím souborů.
+- Každý subagent má nejméně 6 uzlů práce a po dokončení si autonomně vytvoří další.
+- Brány jsou sdílený sériový zdroj pod /tmp/papayai.lock; agenti je nespouštějí.
+- Žádná laťka, práh, negativní kontrola ani rohatka se nesnižuje. Změna geometrie nebo barvy, kterou brány měří, jde přes zdokumentované *_ZNOVU a dva zelené běhy.
+- Každý uzel = jeden atomický commit autora Dawe583. Nikdy squash.
+- Konec smyčky: dva po sobě zelené běhy celého manifestu na jednom sestavení a merge PR merge commitem.
+
+Toto rozhodnutí ruší vizuální část D73. Produktové výhrady D66 (8 skupin) a technické D73 (React/MUI, bez nových deps, Supabase) zůstávají v platnosti, pokud vlastník výslovně neřekne jinak.
+
+## D80. Přebazování pinu karet nastavení v bráně vzhled po D79 (18. listopadu 2026)
+
+Vlastník 18. listopadu 2026 rozhodl bez nového vstupu, jako koncový krok vlny D79, o změně hodnot D74 pinu v bráně `vzhled`. D79 převedla karty nastavení na jednotný systém tokenů `--apa-*`: místo průhledné bílé je plný neutrální podklad, polomer klesl z 18 na 8 px a barva textu se změnila. Jde o koncovou přeměnu pinu na naměřený stav, ne o ústupek bráně.
+
+### 1. Přesný rozsah
+
+- Jediný měněný soubor je `preview/vzhled-test.js`. Mění se šest D74 pinů: čtyři hodnoty konstant `kartaPozadiReact`, `kartaBarvaReact`, `kartaObrazReact` a `kartaPolomerReact` a dva piny výplně karet v dostupném režimu (`accessibleGlass.settingsBackground` a `accessibleGlass.backupBackground`). Mění se jen jejich hodnoty a český komentář, žádné tvrzení ani počet kontrol.
+- Denní kůže: `background` `rgb(245, 245, 247)`, `color` `rgb(29, 29, 31)`. Noční kůže: `background` `rgb(28, 28, 30)`, `color` `rgb(245, 245, 247)`. V obou kůžích `image` `none` a `radius` `8px`.
+- V noční kůži při emulaci `prefers-reduced-transparency: reduce` i `prefers-contrast: more` má karta `background` `rgb(28, 28, 30)` a `image` `none`. Dřívější `rgb(23, 23, 19)` patřilo starému jádru karet.
+- Pin nadále platí pro tři karty `[data-view="nastaveni"][data-p="nastaveni"] .s4-card`. Kontrola počtu tří karet, kontrastní laťka 4,5:1, laťka 11 bodů, aserce na panel připojení a všechna ostatní tvrzení zůstávají nezměněny.
+- D74 zůstává historickým záznamem stavu po D73; jeho hodnoty se na build D79 nepřenášejí.
+
+### 2. Výslovný zákaz
+
+- Zakazuje se snížit, odstranit nebo oslabit jakoukoli laťku, práh, negativní kontrolu či aserci proto, aby nové hodnoty prošly. Pin se zpřesňuje na nový renderer, měření se neoslabuje.
+- Zakazuje se ručně přepsat kteroukoli jinou rohatku nebo pin, zejména piny docku, horní lišty a připojovacího panelu. Změna jiné rohatky smí jít jen přes zdokumentovanou variantu `*_ZNOVU` a dva zelené běhy.
+- Zakazuje se upravit jakýkoli jiný soubor než `preview/vzhled-test.js` a tento záznam; soubory `tokens.css` a `Settings.jsx` vlastní jiná dráha D79.
+
+### 3. Důkazy a podmínka dokončení
+
+- Měření: `$SCR/235-D80-vzhled-probe.cjs`, výstup `$SCR/235-D80-vzhled-probe.out`. Sonda běžela mimo repozitář nad `$SCR/build-final/index.html` se stejným nastavením Playwrightu jako brána (402 x 874, DSF 2, `colorScheme` light i dark, `bezSite`, `Etalon.app.jdi('nastaveni')`). Všech tři karet v obou kůžích mělo shodné výše uvedené hodnoty.
+- Dostupný režim: `$SCR/235-D80-vzhled-a11y-probe.cjs`, výstup `$SCR/235-D80-vzhled-a11y-probe.out`, CDP emulace obou preferencí v noční kůži. Druhé selhání brány po první opravě (`$SCR/235-D80-vzhled-gate.out`, aserce `preview/vzhled-test.js:635`) ukázalo `rgb(28, 28, 30)` proti pinu `rgb(23, 23, 19)`; pin dostupného režimu je součástí téže koncové vlny a mění se pouze na naměřenou hodnotu.
+- Původní selhání: `$SCR/234-vzhled.out`, aserce `preview/vzhled-test.js:691`, naměřeno `rgb(245, 245, 247)` proti pinu `rgba(255, 255, 255, 0.7)`.
+- Podmínka dokončení: dva po sobě zelené běhy celého manifestu `node prime/brany.js` na jednom sestavení, bez `*_ZNOVU` a bez ručně přepsané rohatky. Samotný tento záznam ani jednotlivý zelený běh bránu nezelení.
+
+## D81. Jedna výjimka prázdna vpravo pro Soukromí v bráně stůl po D79 (18. listopadu 2026)
+
+Vlastník 18. listopadu 2026 rozhodl bez nového vstupu, jako koncový krok vlny D79, o jedné úzce vymezené výjimce v bráně `stul`. D79 převedla `Privacy.jsx` z kořene `.s4-workspace` na `.apa-privacy` a z úzkého céla na 72ch čtecí sloupec vycentrovaný v 1440px obalu. Tím přestala sedět výjimka `centrovany-konzolovy-obal` a na 1920 v obou kůžích brána naměřila `prázdnoVpravo 285` bodů proti laťce 40. Jde o deklarovanou výjimku s přesným selektorem a písemným důvodem, ne o ústupek bráně.
+
+### 1. Přesný rozsah
+
+- Jediný měněný zdrojový soubor je `preview/stul.js`. Do pole `VYJIMKY_PRAZDNO` se přidává jeden záznam s klíčem `centrovany-cteci-sloupec-soukromi`, selektorem `[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view="soukromi"]`, `sirka: 680` a českým důvodem s číslem D79. Žádný jiný záznam, laťka ani počet kontrol se nemění.
+- Selektor je svázaný s React `app-content`, aby neseděl na skrytý legacy `.view[data-view="soukromi"]`, který je trvale v DOM. Kdyby se výjimka aplikovala globálně, držela by širokou laťku na všech obrazovkách. `sirka: 680` dává limit `(1360-680)/2 = 340` bodů, což je nad naměřenými 285 body a pod žádnou skutečnou vadou.
+- Pravidlo mrtvých klíčů zůstává: výjimka se musí reálně aplikovat alespoň na jedno měření, jinak brána padne. Použitá výjimka se nadále tiskne s názvem, důvodem a naměřenou hodnotou.
+- Zúžení jevistě na 72ch, posunutí `Privacy.jsx` zpět na `.s4-workspace` ani přepsání snímků D78 (`MEZERY_ZNOVU`, `KOMPOZICE_ZNOVU`) se nepřipouští.
+
+### 2. Výslovný zákaz
+
+- Zakazuje se snížit, odstranit nebo oslabit laťku 40 bodů pro prázdno vpravo na 1920 ani kteroukoli jinou laťku, práh, negativní kontrolu či aserci. Výjimka se vztahuje výhradně na obrazovku `soukromi`.
+- Zakazuje se ručně přepsat kteroukoli rohatku nebo snapshot, zejména `MEZERY_ZNOVU`, `KOMPOZICE_ZNOVU` a `PROMINENCE_ZNOVU`. Ty zapisuje vždycky brána sama, a to jako zdokumentovaný koncový krok vlny.
+- Zakazuje se přidat tichý přeskočovací mechanizmus, `*_ZNOVU` za běhu ani úprava jakéhokoli jiného souboru než `preview/stul.js` a tohoto záznamu.
+
+### 3. Důkazy a podmínka dokončení
+
+- Diagnóza: scratchpad `$SCR/239-stul-diagnose.md`. Zjednodušení na 72ch by prošlo, ale odporuje D79 a posunulo by snímky D78, proto se volí výjimka podle vlastního vzoru brány (`preview/stul.js:714-718`).
+- Záznam uzlu: `$SCR/240-D80/03-stul-exception.md`. Výstup brány: `$SCR/240-D80/03-stul-gate-detail.txt`, klíčové řádky `POUŽITÁ VÝJIMKA centrovany-cteci-sloupec-soukromi na Privacy policy ... (prázdno 285, limit 340)` v obou kůžích a `použité výjimky: celoobrazovkovy-okamzik, centrovany-konzolovy-obal, centrovany-cteci-sloupec-soukromi`. Souhrn: `$SCR/240-D80/03-stul-gate.out`, `BUILD_EXIT=0`, `GATE_EXIT=0` v `$SCR/240-D80/03-stul-code.txt`.
+- Měření běží pod sdíleným zámkem `flock /tmp/papayai.lock` s izolovanými výstupy `PAPAYAI_OUT`, `ETALON_OUT`, `SKEU_OUT` a `PRETEK_OUT`, nikdy nad cizím sestavením.
+- Podmínka dokončení: `node prime/brany.js stul` hlásí `problémových: 0` a končí kódem 0; celá vlna pak dva po sobě zelené běhy celého manifestu `node prime/brany.js` na jednom sestavení, bez `*_ZNOVU` a bez ručně přepsané rohatky. Samotný tento záznam ani jednotlivý zelený běh bránu nezelení.
+
+## D82. Nová barevná paleta (18. listopadu 2026)
+
+Vlastník požádal o kompletní výměnu barevné palety za výrazně lepší a hezčí. Rozhodnutí směřuje, ale **provádí se až po merge vlny D79/D80** - výměna palety mění barvy, které brány snapshotují (D74 piny, D76 rohatka, D78 snímky, D80 material slovník), a vyžaduje nové ZNOVU + dva zelené běhy. Před merge by znovu zablokovala release.
+
+### Záměr palety
+
+- Ponechat Apple HIG jako zdroj (systémové sémantické barvy, ne cizí kód).
+- Neutralní primitiva `--apa-n0` až `--apa-n8` zůstávají architekturou; mění se jen hodnoty.
+- Akcent: jemnější modrá, teplejší neutrály, výraznější ale kontrastní stavové barvy.
+- Každá nová hodnota musí projít měřením 4,5:1 na semua pozadích ve věch skinách, včetně komponovaného skla a `--apa-surface-2`.
+- Žádná změna se nesmí dopsat rukou do snapshotů nebo rohatky - jen přes `*_ZNOVU`.
+
+### Pravidlo
+
+100 paralelních uzlů připravuje podklady (read only). Implementační vlna palety běží až po merge PR 37 na stabilní main. Detailní nové hodnoty budou zapsány v D83 po měření, ne odhadem.

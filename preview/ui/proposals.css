@@ -1,4 +1,4 @@
-/* Proposals workspace — Apple HIG design system.
+/* Proposals workspace - Apple HIG design system.
    Obsahova vrstva nese standardni materialy (--mat-*). Barva cipu
    nikdy nenese vyznam sama: vedle vzdy stoji textovy popisek.
    Komentare v cestine s diakritikou; zakazane glyphy nejsou pouzity. */
@@ -109,6 +109,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: 44px;
   padding: 12px 16px;
   border: 1px solid var(--mat-separator);
   border-radius: var(--neu-radius-m);
