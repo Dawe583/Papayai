@@ -37,6 +37,20 @@ const WORKSPACE_SX = {
     borderRadius: 'var(--apa-radius-card)',
     backgroundColor: 'var(--apa-surface-2)',
   },
+  /* D80: pretek zaznamenal 6 radku tridy A v kase: "Money received" na
+     402 (ctyri kombinace/stavy) a "Invoice status" na 768 (dve kuzi),
+     oba .pap-data-chart__title. Em-box stoji na okraji okna (y 873
+     proti 874 a y 1019 proti 1024), .app ho orezava a 96/68 % pismu
+     zustava pod ryskou. Pouzivame zpusob zkraceni z k-chip-label
+     (Calendar.jsx:198-203): minWidth 0, overflow hidden, ellipsis a
+     nowrap. Oba nazvy se do 304 bodu vejdou, takze se zadne pismo
+     nezmizi; pri budoucim dlouhem nazvu se ukaze ellipsis. */
+  '& [data-p="jiskraRok"] .pap-data-chart__title, & [data-p="rozpad"] .pap-data-chart__title': {
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
   // 44 bodu drzi sdileny Button (controls.css:55); zde jen sjednocene na
   // --apa-touch, aby kasa nezustala na legacy --ui-dotyk.
   '& .ui-button': { minHeight: 'var(--apa-touch)' },
