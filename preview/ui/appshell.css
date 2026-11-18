@@ -336,7 +336,15 @@ html.papayai-vision-active .app-shell {
   flex: 1 1 auto;
   min-width: 0;
   padding: var(--apa-s3) var(--apa-s4) var(--apa-s6);
-  outline: none;
+}
+
+/* D80 (audit 245/04 N3): <main id="app-shell-content"> je cil skip odkazu
+   (AppShell.jsx:272, :496-503) s tabIndex={-1}. Programove focus() nespusti
+   :focus-visible, proto jsou oba stavy. Obrys je mimo tok, geometrie 0 bodu. */
+.app-shell-content:focus,
+.app-shell-content:focus-visible {
+  outline: var(--shell-focus-width) solid var(--shell-focus);
+  outline-offset: var(--shell-focus-offset);
 }
 
 /* Vzhled na 3008 px meri [data-view] v app-content: bez limitu byl 2020 px
@@ -400,11 +408,13 @@ html.papayai-vision-active .app-shell {
     padding: var(--apa-s2) var(--apa-s2) var(--apa-s3);
   }
 
-  /* D79 oprava prepadu osmi skupin na 402 px: MUI BottomNavigation defaultne
-     justify-content:center. Pri 8 x 72 px = 576 px se obsah rozlil o 174 px
-     i na levou stranu a prvnich nekolik skupin bylo odstrihnuto a nedostupnych.
-     flex-start zacatek zarovna a cast posledni viditelne skupiny oznami, ze
-     se da posouvat. Vyska tabbaru zustava 64 px (latka 60 az 80 px). */
+  /* D79/D80 (audity 245/03 a 245/04): MUI BottomNavigation defaultne
+     justify-content:center. Puvodnich 8 x 72 px = 576 px se rozlilo o 174 px.
+     Dnes 4 skupiny + Menu = 5 x 72 px = 360 px: na 402 px zbyva 42 px,
+     na 768 px 408 px prazdneho skla vpravo. safe center da pet polozek
+     doprostred, kdyz se vejdou (402 px: 21 px na stranu, 768 px: 204 px).
+     Kdyz se 360 px na 320 px nevejde, safe center spadne na zacatek a
+     overflow-x: auto s min-width: 72 px dale posouva. Vyska 64 px zustava. */
   /* Dvojita trida prebije runtime vstrik MUI .MuiBottomNavigation-root,
      ktery nastavuje justify-content:center (viz poznamka u display:none vyse). */
   .app-shell-tabbar.MuiBottomNavigation-root {
@@ -413,7 +423,8 @@ html.papayai-vision-active .app-shell {
     bottom: 0;
     z-index: 30;
     display: flex;
-    justify-content: flex-start;
+    justify-content: flex-start; /* fallback pro stare WebKit */
+    justify-content: safe center;
     min-height: var(--app-shell-tabbar);
     /* D79: obsah neni pod domovskou listou. V mericim prohlizeci je inset 0,
        takze box zustava 64 px; na zarizeni se pricte bezpecna mezera. */
