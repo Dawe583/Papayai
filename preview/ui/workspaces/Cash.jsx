@@ -75,6 +75,14 @@ const WORKSPACE_SX = {
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
+  /* 276 / uzel 7: typo-nasucho v kase den i noc meri 11px/24px = 2.18
+     u .pap-data-table__head-cell i --numeric; 24px dava MUI TableCell head
+     (node_modules/@mui/material/TableCell/TableCell.js:55), data.css:115-129
+     meni jen font-size na 11px. Sx selektor (0,2,0) prebije MUI tridu
+     (0,1,0) bez !important; --apa-line-base 1.4 dava 15.4/11 = 1.40 v pasu
+     1.15..1.6. 44px touch i geometrie zustavaji, meni se jen radek textu
+     v hlavicce, zadny text se neskriva a castky zustavaji v DOM. */
+  '& .pap-data-table__head-cell': { lineHeight: 'var(--apa-line-base)' },
   /* 261 / uzel 5: dalsi ctyri radky tridy A z preteku, zmereno 18. 11. 2026
      na buildu a5b5fce5 (pretek.txt:117-120 a pretek.json). Az ROZBAL
      (pretek.js:459) otevre .pap-data-chart__alt, zobrazi se textove uzly
@@ -258,6 +266,10 @@ function parseAmount(value) {
   return Number(String(value || "").replace(/\s/g, "").replace(",", "."));
 }
 
+// 276/uzel 6: chybova zprava castky nakladu je vazana na vstup pres
+// aria-describedby; id drzi samostatny prvek, aby ji ctecka precetla u pole.
+const NAKLAD_CASTKA_CHYBA_ID = "cash-amount-error";
+
 function issueWithNumber(create, onError, onSuccess) {
   const D = data();
   const storage = window.Etalon?.sklad;
@@ -329,6 +341,7 @@ export function CashWorkspace() {
   const [expenseOpen, setExpenseOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [expenseAmountError, setExpenseAmountError] = useState("");
   const [invoice, setInvoice] = useState({ clientId: "", amount: "", description: "", due: "" });
   const [expense, setExpense] = useState({ amount: "", description: "", category: "Other", date: "", recurring: false });
 
@@ -354,7 +367,26 @@ export function CashWorkspace() {
     const D = data();
     setExpense({ amount: "", description: "", category: "Other", date: D.den(D.dnes()), recurring: false });
     setError("");
+    setExpenseAmountError("");
     setExpenseOpen(true);
+  };
+  // 276/uzel 6: priznaky neplatnosti zapisujeme primo na DOM vstup, protoze
+  // cizi aria-describedby (hint vlozeny testem ci hostem) muze pribyt az po
+  // renderu a Controls.jsx ho z JSX nepozna. React tyto atributy v JSX
+  // nenastavuje (zustavaji undefined), takze je pri prekresleni nemaze.
+  const updateExpenseAmount = (event) => {
+    const input = event.target;
+    const next = input.value;
+    setExpense({ ...expense, amount: next });
+    const invalid = !(parseAmount(next) > 0);
+    setExpenseAmountError(invalid ? "An amount takes digits, for example 12.3." : "");
+    if (invalid) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+    const ids = (input.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+    const kept = ids.filter((id) => id !== NAKLAD_CASTKA_CHYBA_ID);
+    if (invalid) kept.push(NAKLAD_CASTKA_CHYBA_ID);
+    if (kept.length) input.setAttribute("aria-describedby", kept.join(" "));
+    else input.removeAttribute("aria-describedby");
   };
   const submitInvoice = () => {
     const amount = parseAmount(invoice.amount);
@@ -470,7 +502,7 @@ export function CashWorkspace() {
         </div>
         <div className="money-header-actions">
           <Button data-cash-new-invoice onClick={openInvoice}>New invoice</Button>
-          <Button variant="secondary" data-cash-add-expense onClick={openExpense}>Record expense</Button>
+          <Button variant="secondary" data-cash-add-expense aria-label="Add expense" onClick={openExpense}>Record expense</Button>
         </div>
       </header>
 
@@ -641,7 +673,7 @@ export function CashWorkspace() {
         {error && <UiAlert severity="error" className="money-error">{error}</UiAlert>}
       </UiSheet>
 
-      <UiSheet open={expenseOpen} onClose={() => setExpenseOpen(false)} title="Record a cost"
+      <UiSheet open={expenseOpen} onClose={() => { setExpenseOpen(false); setExpenseAmountError(""); }} title="Record a cost"
         actions={
           <>
             <Button variant="secondary" onClick={() => setExpenseOpen(false)} disabled={saving}>Cancel</Button>
@@ -651,10 +683,16 @@ export function CashWorkspace() {
         <Box className="money-form" sx={FORM_SX}>
           <div className="money-form-grid">
             <TextField label="Amount, Kč" inputMode="decimal" value={expense.amount}
-              onChange={(event) => setExpense({ ...expense, amount: event.target.value })} />
+              inputProps={{ "data-pole": "castka" }}
+              onChange={updateExpenseAmount} />
             <TextField label="Date" type="date" value={expense.date} InputLabelProps={{ shrink: true }}
               onChange={(event) => setExpense({ ...expense, date: event.target.value })} />
           </div>
+          {expenseAmountError ? (
+            <p id={NAKLAD_CASTKA_CHYBA_ID} role="alert" className="ui-field-error">
+              {expenseAmountError}
+            </p>
+          ) : null}
           <TextField label="What" value={expense.description}
             onChange={(event) => setExpense({ ...expense, description: event.target.value })} />
           <TextField select label="Category" value={expense.category}
