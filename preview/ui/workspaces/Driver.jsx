@@ -79,15 +79,14 @@ function readModel() {
 
 function hodnota(model, klic, zdroj) {
   const v = model.kpi[zdroj];
-  // Runway uz rika "unknown", ostatni KPI v prazdne appce tvrdily "0 Kc"
-  // ci "0". cislo() je zamerne "0" (data.js:2414-2420), ale nula zde
-  // znamena "zadny zaznam", ne zaznamanou nulu. Slovo drzi stejny vzor
-  // jako Runway a Cash; report v 99-provoz.js zustava cizi zmenou.
-  if (klic === "runway") return v == null ? "unknown" : `${v} days`;
+  // F9: vsech sest metrik rika "Not recorded", kdyz neni zaznam. Nula zde
+  // znamena "zadny zaznam", ne zaznamanou nulu; cislo() je zamerne "0"
+  // (data.js:2414-2420). Report v 99-provoz.js zustava cizi zmenou.
+  if (klic === "runway") return v == null ? "Not recorded" : `${v} days`;
   if (klic === "cash" || klic === "overdue" || klic === "pipeline") {
     return Number(v) > 0 ? `${window.Etalon.data.cislo(Number(v))} Kč` : "Not recorded";
   }
-  return Number(v) > 0 ? String(v) : "None";
+  return Number(v) > 0 ? String(v) : "Not recorded";
 }
 
 export default function DriverWorkspace({ embedded = false }) {
@@ -155,10 +154,13 @@ export default function DriverWorkspace({ embedded = false }) {
           return (
             <Grid item xs={12} sm={6} md={4} xl={3} key={klic}>
               {/* group s vlastnim jmenem pojmenuje kazdou metriku ctecce.
-                  data-driver-* zustava na puvodnich uzlech pro projdi. Bily
-                  papir z fixed light theme nahrazuje surface token, ktery
-                  v Noci prekpne; border-box drzi puvodni rozmery karet. */}
-              <Card data-driver-kpi={klic} role="group" aria-label={`${popisek}: ${text}`} sx={KARTA_SX}>
+                  F6: aria-label nese jen nazev, hodnotu ctecka precte z
+                  viditelneho uzlu nize, takze se neoznamuje dvakrat (6 karet
+                  = 12 oznameni, ne 18). data-driver-* zustava na puvodnich
+                  uzlech pro projdi. Bily papir z fixed light theme nahrazuje
+                  surface token, ktery v Noci prekpne; border-box drzi puvodni
+                  rozmery karet. */}
+              <Card data-driver-kpi={klic} role="group" aria-label={popisek} sx={KARTA_SX}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: "var(--apa-s1)", minWidth: 0 }}>
                   <AppIcon name={IKONY[klic]} size="xs" barva="var(--apa-text-tertiary)" />
                   <Typography component="p" variant="caption" sx={{
@@ -264,11 +266,15 @@ export default function DriverWorkspace({ embedded = false }) {
                     </Box>
                     {/* MUI Chip mel vypln rgb(210,210,215) mimo slovnik
                         (154-material-react.md:39). Textovy odznak s tokeny
-                        nesi stejny vyznam a je cist v obou kuzich. */}
+                        nesi stejny vyznam a je cist v obou kuzich. F1: uroven
+                        zustava na tvaru vyse, text bere --apa-text, ktery ma
+                        na --apa-action-selected 7,27:1 ve Dni a 7,46:1 v Noci,
+                        tedy nad 4,5:1 i pro 11 px. Slovo a tvar nesou vyznam
+                        i bez barvy. */}
                     <Typography component="span" variant="caption"
                       data-driver-alert-level={alert.uroven}
                       sx={{
-                        color: urovenBarva(alert.uroven),
+                        color: "var(--apa-text)",
                         backgroundColor: "var(--apa-action-selected)",
                         borderRadius: "var(--apa-radius-capsule)",
                         px: "var(--apa-s1)",
@@ -363,7 +369,7 @@ export default function DriverWorkspace({ embedded = false }) {
                 startIcon={<AppIcon name="mail" size="sm" />}
                 sx={TLACITKO_SX}
               >
-                Send by mail
+                Email report
               </Button>
               <Button
                 data-driver-copy
