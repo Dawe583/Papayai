@@ -764,3 +764,19 @@ Vlastník 18. listopadu 2026 rozhodl bez nového vstupu, jako koncový krok vlny
 - Záznam uzlu: `$SCR/240-D80/03-stul-exception.md`. Výstup brány: `$SCR/240-D80/03-stul-gate-detail.txt`, klíčové řádky `POUŽITÁ VÝJIMKA centrovany-cteci-sloupec-soukromi na Privacy policy ... (prázdno 285, limit 340)` v obou kůžích a `použité výjimky: celoobrazovkovy-okamzik, centrovany-konzolovy-obal, centrovany-cteci-sloupec-soukromi`. Souhrn: `$SCR/240-D80/03-stul-gate.out`, `BUILD_EXIT=0`, `GATE_EXIT=0` v `$SCR/240-D80/03-stul-code.txt`.
 - Měření běží pod sdíleným zámkem `flock /tmp/papayai.lock` s izolovanými výstupy `PAPAYAI_OUT`, `ETALON_OUT`, `SKEU_OUT` a `PRETEK_OUT`, nikdy nad cizím sestavením.
 - Podmínka dokončení: `node prime/brany.js stul` hlásí `problémových: 0` a končí kódem 0; celá vlna pak dva po sobě zelené běhy celého manifestu `node prime/brany.js` na jednom sestavení, bez `*_ZNOVU` a bez ručně přepsané rohatky. Samotný tento záznam ani jednotlivý zelený běh bránu nezelení.
+
+## D82. Nová barevná paleta (18. listopadu 2026)
+
+Vlastník požádal o kompletní výměnu barevné palety za výrazně lepší a hezčí. Rozhodnutí směřuje, ale **provádí se až po merge vlny D79/D80** - výměna palety mění barvy, které brány snapshotují (D74 piny, D76 rohatka, D78 snímky, D80 material slovník), a vyžaduje nové ZNOVU + dva zelené běhy. Před merge by znovu zablokovala release.
+
+### Záměr palety
+
+- Ponechat Apple HIG jako zdroj (systémové sémantické barvy, ne cizí kód).
+- Neutralní primitiva `--apa-n0` až `--apa-n8` zůstávají architekturou; mění se jen hodnoty.
+- Akcent: jemnější modrá, teplejší neutrály, výraznější ale kontrastní stavové barvy.
+- Každá nová hodnota musí projít měřením 4,5:1 na semua pozadích ve věch skinách, včetně komponovaného skla a `--apa-surface-2`.
+- Žádná změna se nesmí dopsat rukou do snapshotů nebo rohatky - jen přes `*_ZNOVU`.
+
+### Pravidlo
+
+100 paralelních uzlů připravuje podklady (read only). Implementační vlna palety běží až po merge PR 37 na stabilní main. Detailní nové hodnoty budou zapsány v D83 po měření, ne odhadem.
