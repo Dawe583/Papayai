@@ -1,5 +1,5 @@
-/* D86 - obrazovka Cash. Vsechna cisla jen ze store.data.payments a invoices,
-   zadna vymyslena hodnota. UI anglicky, komentare cesky. */
+/* D87 - obrazovka Cash ve stylu Whoop Recovery. Vsechna cisla jen ze store.data.payments
+   a invoices, zadna vymyslena hodnota. UI anglicky, komentare cesky, bez zakazanych pomlcek. */
 import React, { useMemo } from "react";
 import {
   ArrowDownLeft,
@@ -9,7 +9,9 @@ import {
   Wallet,
 } from "lucide-react";
 import { useStore } from "../data/store";
-import { money } from "../data/crypto";
+import { money } from "../data/format";
+import BigNumber from "../components/BigNumber";
+import Sparkline from "../components/Sparkline";
 
 /* Pole z kontextu muze byt nedefinovane, vzdy vratime pole. */
 function seznam(arr) {
@@ -57,6 +59,43 @@ function mesicDnes() {
   return String(n.getFullYear()) + "-" + String(n.getMonth() + 1).padStart(2, "0");
 }
 
+/* Klic dne v mistnim case, format RRRR-MM-DD. */
+function denKlic(d) {
+  return (
+    String(d.getFullYear()) +
+    "-" +
+    String(d.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(d.getDate()).padStart(2, "0")
+  );
+}
+
+/* Poslednich 30 kalendarnich dnu vcetne dneska, od nejstarsiho. */
+function poslednich30Dnu() {
+  const dnes = new Date();
+  const dny = [];
+  for (let i = 29; i >= 0; i -= 1) {
+    dny.push(
+      denKlic(new Date(dnes.getFullYear(), dnes.getMonth(), dnes.getDate() - i))
+    );
+  }
+  return dny;
+}
+
+/* Soucet absolutnich casted plateb podle dne za poslednich 30 dnu.
+   Dny bez platby maji nulu, zadne hodnoty se nedoplnuji. */
+function denniPlatby(platby) {
+  const dny = poslednich30Dnu();
+  const soucty = new Map(dny.map((k) => [k, 0]));
+  for (const p of platby) {
+    const klic = datum(p);
+    if (soucty.has(klic)) {
+      soucty.set(klic, soucty.get(klic) + Math.abs(castka(p)));
+    }
+  }
+  return dny.map((k) => soucty.get(k));
+}
+
 /* Prijem versus vydaj urci explicitni typ, jinak znamenko castky. */
 function jeVydaj(rad) {
   const typ = text(pole(rad, "type", "typ", "kind")).toLowerCase();
@@ -93,18 +132,6 @@ function sestupne(a, b) {
   return da < db ? 1 : -1;
 }
 
-function Kpi({ ikona: Ikona, popisek, hodnota, napoveda, akcent }) {
-  return (
-    <div className={akcent ? "app-card accent" : "app-card"} data-ui="metric-card">
-      <span className="app-kpi-label">
-        <Ikona size={18} aria-hidden="true" /> {popisek}
-      </span>
-      <strong className="app-kpi-value">{hodnota}</strong>
-      {napoveda ? <span className="app-kpi-hint">{napoveda}</span> : null}
-    </div>
-  );
-}
-
 function EmptyState({ title }) {
   return (
     <div className="app-empty" role="status">
@@ -114,7 +141,7 @@ function EmptyState({ title }) {
   );
 }
 
-/* Radek seznamu drzi 44 px, stejne jako ostatni obrazovky D86. */
+/* Radek seznamu drzi 44 px, stejne jako ostatni obrazovky. */
 function Radek({ detail, hlavni, hodnota }) {
   return (
     <div
@@ -170,14 +197,10 @@ export default function Cash() {
         else income += n;
       }
     }
-    return {
-      balance,
-      income,
-      expense,
-      nezaplaceno: invoices.filter(jeNezaplaceno).length,
-    };
-  }, [payments, invoices]);
+    return { balance, income, expense };
+  }, [payments]);
 
+  const denni = useMemo(() => denniPlatby(payments), [payments]);
   const nedavne = useMemo(() => [...payments].sort(sestupne), [payments]);
   const nezaplacene = useMemo(
     () => invoices.filter(jeNezaplaceno),
@@ -188,31 +211,31 @@ export default function Cash() {
 
   return (
     <div>
-      <div className="app-grid">
-        <Kpi
-          ikona={Wallet}
-          popisek="Balance"
-          hodnota={money(kpi.balance)}
-          napoveda="All recorded payments"
-          akcent
+      {/* HERO: tri barevne karty odvozene vyhradne z plateb. */}
+      <div
+        className="app-grid"
+        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}
+      >
+        <BigNumber
+          value={money(kpi.balance)}
+          label="Balance"
+          hint="All recorded payments"
+          tone="lime"
+          icon={Wallet}
         />
-        <Kpi
-          ikona={ArrowDownLeft}
-          popisek="Income this month"
-          hodnota={money(kpi.income)}
-          napoveda="Recorded this month"
+        <BigNumber
+          value={money(kpi.income)}
+          label="Income this month"
+          hint="Recorded this month"
+          tone="cyan"
+          icon={ArrowDownLeft}
         />
-        <Kpi
-          ikona={ArrowUpRight}
-          popisek="Expenses this month"
-          hodnota={money(kpi.expense)}
-          napoveda="Recorded this month"
-        />
-        <Kpi
-          ikona={FileText}
-          popisek="Unpaid invoices"
-          hodnota={kpi.nezaplaceno}
-          napoveda="Awaiting payment"
+        <BigNumber
+          value={money(kpi.expense)}
+          label="Expenses this month"
+          hint="Recorded this month"
+          tone="violet"
+          icon={ArrowUpRight}
         />
       </div>
 
@@ -222,6 +245,18 @@ export default function Cash() {
         </section>
       ) : (
         <>
+          {payments.length > 0 ? (
+            <section className="app-section" aria-labelledby="trend-heading">
+              <div className="app-section-head">
+                <h2 id="trend-heading">Payments trend</h2>
+                <span className="app-kpi-hint">Last 30 days</span>
+              </div>
+              <div className="app-card">
+                <Sparkline values={denni} />
+              </div>
+            </section>
+          ) : null}
+
           <section className="app-section" aria-labelledby="payments-heading">
             <div className="app-section-head">
               <h2 id="payments-heading">
