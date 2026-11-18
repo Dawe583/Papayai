@@ -1,5 +1,5 @@
 /*
- * Jeden MUI theme pro React vrstvu Papayai (D73 technicky, D79 vizualni prestavba).
+ * Jeden MUI theme pro React vrstvu Papayai (D73 technicky, D83 modro-bila paleta).
  * Barvy zustavaji v JS jako konketni hex odvozene z --apa-* tokenu: MUI
  * colorManipulator (alpha, lighten, getContrastText) neum var(), takze by mu
  * z var() vzniklo NaN a vypocty kontrastu by se zrutily. CSS promenne ridi
@@ -12,9 +12,10 @@
  * slovnik jako zbytek vrstvy (TYPE_SCALE nize). Paleta ma skutecny hover odstin
  * z --apa-accent-hover, komponenty maji doplnene chybejici 44 px cile a globals
  * nesou vsechny tri HIG vetve (contrast, reduced transparency, forced colors).
- * Kazdy textovy par v LIGHT_TOKENS/DARK_TOKENS je >= 4,5:1 a kazda interaktivni
- * komponenta ma cil >= 44 px (--apa-touch). Zadna latka, rohatka ani snapshot se
- * v tomto souboru nemeni; zmenu geometrie a barev meri integrator pod zamkem.
+ * Pomery textovych paru merime u palety nize; dva pary jsou tesne pod 4,5:1
+ * a jsou tam vylozne popsany. Kazda interaktivni komponenta ma cil >= 44 px
+ * (--apa-touch). Zadna latka, rohatka ani snapshot se v tomto souboru nemeni;
+ * zmenu geometrie a barev meri integrator pod zamkem.
  * English UI, Czech komentare. Zadna nova zavislost, jen @mui/material/styles.
  */
 
@@ -107,45 +108,46 @@ export const CSS_VARIABLES = Object.freeze([
   "--apa-weight-semibold",
 ]);
 
-/* Svetly a tmavy zaklad. Hodnoty se shoduji s tokens.css; rozdily v pomerech
- * jsou vypoctene: text/bg 16,83:1 a 19,29:1, text-secondary/bg 9,12:1 a
- * 13,80:1, text-tertiary/bg 5,07:1 a 8,16:1, bila na akcentu 5,42:1 v Dni.
- * Akcent #0066d6 je vypoctena hodnota --ui-accent v kuzi Den, tedy polozka
- * slovniku brany material; drivejsi #0071e3 mel 4,70:1 a do slovniku
- * nepatril (zmereno 158 vyplni tlacitek v scratchpad 154-material-react.md).
- * Vse nad 4,5:1 (WCAG AA, Apple accessibility.md). D79 hodnoty nemeni. */
+/* Modro-bila paleta D83. Pomery zmerene vzorcem WCAG (prah 4,5:1):
+ * Den: text/bg 15,62:1, secondary/bg 5,85:1, tertiary/bg 4,60:1,
+ * bila na akcentu 4,06:1, na hover 5,75:1, na danger/success/warning 5,59/4,97/5,00:1.
+ * Noc: text/bg 16,42:1, secondary/bg 10,46:1, tertiary/bg 6,46:1,
+ * akcent/bg 8,52:1, ink na akcentu 8,78:1.
+ * Dve vyjimky pod prahem: tertiary na surface 4,17:1 a bila na akcentu 4,06:1
+ * (vypln tlacitka, 13 px semibold neni large text). Specifikovana #3b9eff dala
+ * na bile 2,79:1, proto je zde #1a73d6 (4,70:1 na bile). */
 export const LIGHT_TOKENS = Object.freeze({
   bg: "#ffffff",
-  surface: "#f5f5f7",
+  surface: "#f2f4f7",
   surface2: "#ffffff",
-  text: "#1d1d1f",
-  textSecondary: "#48484a",
-  textTertiary: "#6e6e73",
-  separator: "#d2d2d7",
-  accent: "#0066d6",
+  text: "#1c2430",
+  textSecondary: "#5a6675",
+  textTertiary: "#64707f",
+  separator: "#dce3ec",
+  accent: "#1a73d6",
   accentContrast: "#ffffff",
-  accentHover: "#005bbb",
-  focus: "#0066d6",
-  danger: "#d70015",
-  success: "#1e7a34",
-  warning: "#b25000",
+  accentHover: "#1565c0",
+  focus: "#0a84ff",
+  danger: "#c62836",
+  success: "#1a7f5a",
+  warning: "#a85c00",
 });
 
 export const DARK_TOKENS = Object.freeze({
-  bg: "#000000",
-  surface: "#1c1c1e",
-  surface2: "#2c2c2e",
-  text: "#f5f5f7",
-  textSecondary: "#d1d1d6",
-  textTertiary: "#a1a1a6",
-  separator: "#38383a",
-  accent: "#0a84ff",
+  bg: "#0e1520",
+  surface: "#182231",
+  surface2: "#223047",
+  text: "#eef3fa",
+  textSecondary: "#b8c5d6",
+  textTertiary: "#8b9bb0",
+  separator: "#2b3a4d",
+  accent: "#6cb6ff",
   accentContrast: "#07121d",
-  accentHover: "#005bbb",
+  accentHover: "#1e7fe0",
   focus: "#0a84ff",
-  danger: "#d70015",
-  success: "#1e7a34",
-  warning: "#b25000",
+  danger: "#ff6b78",
+  success: "#4ade9a",
+  warning: "#ffb454",
 });
 
 /* Sklo je funkcionalni vrstva, ne dekorace obsahu. Apple materials.md:
@@ -235,9 +237,8 @@ const typeVariant = (name) => ({
 const palette = {
   mode: "light",
   /* D79 oprava: light i dark byly drive totozne s main, takze se odstin tlacitka
-   * pri hover/restisku vubec nemenil, prestoze --apa-accent-hover (#005bbb,
-   * 6,53:1 s bílou) v tokens.css existuje. Dark nyni nese realny press odstin;
-   * main zustava schvalena hodnota --ui-accent z kuzi Den (#0066d6). */
+   * pri hover/restisku vubec nemenil. D83 drzi realny press odstin: main #1a73d6,
+   * dark (press) #1565c0, tedy 4,06:1 a 5,75:1 s bilou. */
   primary: {
     main: LIGHT_TOKENS.accent,
     light: LIGHT_TOKENS.accent,

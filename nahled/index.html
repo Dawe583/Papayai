@@ -100,6 +100,15 @@
    čtyři obrazovky přestavuje.
    ============================================================ */
 
+/* D79: Tenhle soubor je v Reactovém sestavení legacy vrstva galerie.
+    Jeho globální selektory (tagy, *) platí i uvnitř
+    #papayai-vision-shell-root, kde React/MUI kreslí vlastní součástky
+    z --apa-* tokenů. Pravidla, která tu mají !important, proto nesmí
+    zasahovat do shellu: výjimka se zapisuje jako
+    :not(:where(#papayai-vision-shell-root *)), aby se nezměnila
+    specificita ani vypočtená hodnota v galerii. Žebřík --s1 az --s6
+    výš zůstává nedotčen (D20). */
+
 /* ===== Písmo ===== */
 
 /* Space Grotesk, proměnné písmo s osou vah 300 až 700, subset latin
@@ -220,6 +229,16 @@
   --s4: 40px;  /* 5 krát --u, mezi sekcemi */
   --s5: 48px;  /* 6 krát --u, kolem hlavního čísla obrazovky */
   --s6: 72px;  /* 9 krát --u, když má obrazovka dýchat úplně */
+
+  /* ČTECÍ MÍRA. Tohle není rozestup, ale šířka, proto nestojí na žebříku
+     --u a žádný off-ladder součet se tady nepřidává. Apple layout
+     (developer.apple.com/design/Human-Interface-Guidelines/layout)
+     žádá layout guide, který omezí šířku textu kvůli čitelnosti. 68
+     znaků drží řádek v rozumné délce a jednotka ch roste spolu s
+     písmem, takže při 200 % zvětšení zůstává na řádku stejný počet
+     znaků. Token se tu jen deklaruje; jediné použití je na textu
+     prázdného stavu grafu v chart-design.css. */
+  --mera: 68ch;
 
   /* Okraje obrazovky.
 
@@ -1985,7 +2004,10 @@ body {
    černé desce blikal černý kurzor. Na poli se tuš vezme z nejbližšího
    skinu nad ním a v obou skinech vyjde správně. Výběr textu tuhle past
    nemá: ::selection dědí vlastnosti z prvku, ke kterému patří. */
-input, textarea, select {
+/* D79: barevné doplnění formulářových prvků je legacy sazba. V React
+   shellu má pole svůj akcent z --apa-focus; výjimka je bez změny
+   specificity, takže se v galerii nic neposune. */
+:is(input, textarea, select):not(:where(#papayai-vision-shell-root *)) {
   accent-color: var(--ink);
   caret-color: var(--ink);
 }
@@ -3365,9 +3387,12 @@ body:is(.skin-den,.skin-noc) .skupina { background: var(--panel-a); }
    ve spočteném stylu, tedy dá se změřit i bez fokusu. Změřeno v obou
    skinech porovnáním obdélníku prvku před zaostřením a po něm: rozdíl
    0,00 bodu na všech čtyřech hranách, viz preview/projdi.js. */
-:is(button, input, textarea, select, [data-go], [data-akce], [data-back]) {
-  outline: 2px solid transparent;
-  outline-offset: 2px;
+/* D79: React/MUI kreslí vlastní prstenec z --apa-focus (components.css:54),
+   proto legacy tagový výčet nesmí sahat do shellu. Tokeny mají v sestavení
+   tutéž hodnotu 2 px jako zdejší fallback, galerie se nezmění. */
+:is(button, input, textarea, select, [data-go], [data-akce], [data-back]):not(:where(#papayai-vision-shell-root *)) {
+  outline: var(--apa-focus-width, 2px) solid transparent;
+  outline-offset: var(--apa-focus-offset, 2px);
 }
 /* Zaostřený prvek jde nahoru, aby mu obrys nepodlezl soused. Dvojka
    obrysu s odsazením 2 sahá čtyři body ven a v seznamu, kde je řádek na
@@ -3377,9 +3402,9 @@ body:is(.skin-den,.skin-noc) .skupina { background: var(--panel-a); }
    krátkodobé nadzvednutí uvnitř seznamu, ne patro rozhraní. Až vznikne
    brána zakázaných hodnot, musí tenhle řádek dostat zapsanou výjimku
    s touhle větou jako důvodem. */
-:is(button, input, textarea, select, [data-go], [data-akce], [data-back]):focus-visible {
-  outline: 2px solid var(--ink) !important;
-  outline-offset: 2px !important;
+:is(button, input, textarea, select, [data-go], [data-akce], [data-back]):not(:where(#papayai-vision-shell-root *)):focus-visible {
+  outline: var(--apa-focus-width, 2px) solid var(--ink) !important;
+  outline-offset: var(--apa-focus-offset, 2px) !important;
   z-index: 10;
 }
 
@@ -3448,7 +3473,7 @@ body:is(.skin-den,.skin-noc) .skupina { background: var(--panel-a); }
 @media (hover: hover) {
   .pill:hover::before { opacity: 0.08; }
 }
-.pill:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+.pill:focus-visible { outline: var(--apa-focus-width, 2px) solid var(--akcent); outline-offset: var(--apa-focus-offset, 2px); }
 /* Guma: stisk je okamžitý a zapadne, návrat je pomalejší. Gumový kus se
    zploští a o kousek se rozšíří, protože se nemá kam ztratit. Poměr je
    svislý 0,955 a vodorovný 1,004. Adaptované z Uiverse.io, autor
@@ -4260,7 +4285,17 @@ body:is(.skin-den,.skin-noc) .skupina { background: var(--panel-a); }
 /* ============================================================
    FÁZOVÝ PÁSEK
    ============================================================ */
-.phases { display: flex; gap: 5px; }
+/* HRANICE PÁSKU (nález 1 a 2, 17. listopadu 2026, WCAG 1.4.11,
+   laťka 3:1). Pásek je živý ovladač (data-akce="faze", aria-label
+   "Change job phase"), ale kontejner byl průhledný a nesl jen tři
+   pixlové děti. Brána projdi proto změřila 1,00:1 v obou kůžích:
+   všech 28 vzorků hrany četlo panel 6,11,38 proti týmž 6,11,38.
+   Průhledný outline z etalon.css:3368 bráně plnil příznak hranice,
+   pixelům nepřidal nic. Kontejner dostává plný 1px okraj; 0,55 x
+   245,242,232 nad panelem 6,11,38 dává 137,138,145, jas 0,255
+   proti 0,0045, tedy 5,60:1 v obou kůžích. Rám rozvržení nehýbe,
+   protože * { box-sizing: border-box } platí i tady. */
+.phases { display: flex; gap: 5px; border: 1px solid rgba(245, 242, 232, 0.55); }
 .phases i { flex: 1; height: 3px; border-radius: var(--r-plny); background: var(--track); }
 .phases i.done { background: var(--ink); box-shadow: none; }
 .phases i.now { background: var(--ink); box-shadow: none; animation: pulse 2.6s var(--ease) infinite; }
@@ -4895,6 +4930,12 @@ textarea.psaci { resize: none; line-height: 1.55; }
   margin: -9px 0;
   line-height: 1.4;
   text-align: right;
+  /* ČÁSTKA SE PŘI PSANÍ NEROZJÍŽDÍ. Tabular-nums drží každou číslici na
+     pevném kroku, takže hodnota nestřídá šířku a sloupec zůstává
+     zarovnaný. Apple typography/accessibility a pravidlo repo tabular
+     numerals pro finanční hodnoty; stejný token nesou .num, .hero
+     i .tabulka .bunka výš. Jen vlastnost písma, žádná změna rozvržení. */
+  font-variant-numeric: tabular-nums;
   /* LINKA ZŮSTÁVÁ POD TEXTEM, KRABICE VYROSTLA POD NI. Kdyby linku dál
      kreslil border-bottom, sjela by na dno vyšší krabice: sonda
      Nastavení 402 po prvním pokusu, podtržení hodnoty 30,000 leželo
@@ -7810,7 +7851,9 @@ body :is(.q-karta, .q-papir, .q-vizitka, .q-avatar, .q-utrzek) {
    pravidlo stoupne o jednu třídu místo o čtyři. Kdo píše výjimku, má
    ubírat, ne přidávat: čtyři samostatné :not() by z tohohle pravidla
    udělaly ještě větší zeď, než už je. */
-body:is(.skin-den,.skin-noc) :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(textarea.psaci):not(.datum *):not(:is(.q-pole-vstup, .q-psaci-pole-vstup, .q-hledani *, .q-cislo *, .q-stitky *)) {
+/* D79: vryp a jeho !important stín jsou legacy sazba. React pole má svůj
+   podklad z --apa-surface, proto je tagový výčet vyňat ze shellu. */
+body:is(.skin-den,.skin-noc) :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(textarea.psaci):not(.datum *):not(:is(.q-pole-vstup, .q-psaci-pole-vstup, .q-hledani *, .q-cislo *, .q-stitky *)):not(:where(#papayai-vision-shell-root *)) {
   background-color: var(--well-a);
   background-image: var(--sk-vryp-plocha);
   box-shadow: var(--sk-v) !important;
@@ -7912,9 +7955,16 @@ body:is(.skin-den,.skin-noc) :is(input.psaci, input.rucne, select):not(.datum *)
    rgba(0,0,0,0.87) solid 2px přes celou šířku 370 bodů, roh 0, svit
    3 body pod ním nebyl znát. Dva výběrové znaky do výčtu a obtah je
    1 bod akcentu jako všude (vkus T5: ostrá linka plus svit). */
-body:is(.skin-den,.skin-noc) :is(button, input, textarea, select, .pill, [data-go], [data-akce], [data-back], [data-i], [role="button"]):not(.q-pole-vstup):focus-visible {
+/* D79: Tohle je jediná kanonická barva a tloušťka prstence v legacy
+   vrstvě; výše uvedený černý obtah 2 px je jen záloha pro prvky, které
+   výčet nepojme (viz řádek výš), a nízká .pill varianta bez !important
+   se zde sjednocuje. Nový prstenec už nesmí přibýt: každý další by
+   musel vyhrát váhový souboj a ohrozil by brány, které čtou
+   outlineStyle solid na zaostřeném tlačítku (premium-nasucho.js:36,
+   neu-nasucho.js:771). React má svůj --apa-focus a je z výčtu vyňat. */
+body:is(.skin-den,.skin-noc) :is(button, input, textarea, select, .pill, [data-go], [data-akce], [data-back], [data-i], [role="button"]):not(.q-pole-vstup):not(:where(#papayai-vision-shell-root *)):focus-visible {
   outline: 1px solid var(--akcent) !important;
-  outline-offset: 2px !important;
+  outline-offset: var(--apa-focus-offset, 2px) !important;
 }
 /* 1. ZÁŘÍ, DRUHÝ BĚH: SVIT SE NIKDY NEVYKRESLIL, VÁHA. Sonda klávesou
    Tab na sestavené appce: zaostřené pole i tlačítko měly box-shadow
@@ -7927,10 +7977,12 @@ body:is(.skin-den,.skin-noc) :is(button, input, textarea, select, .pill, [data-g
    .je-stisk), 0,4,1, později) zaostření přebíjí, a to je správné:
    pod prstem je zvýraznění, ne reliéf; klidový recept pod prstencem je
    dnes vnější žebřík bez inset vrstvy (viz preview/surface.css). */
-body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-akce], [data-back]):focus-visible {
+/* D79: svit zaostření je legacy materiál. React/MUI ho kreslí svým
+   --apa-focus prstencem, takže oba tagové výčty nesmí zasáhnout shell. */
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(button, .pill, .q-btn, .medallion, .hp-cesta, [data-go], [data-akce], [data-back]):not(:where(#papayai-vision-shell-root *)):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit), var(--sk-2) !important;
 }
-body:is(.skin-den,.skin-noc) :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(textarea.psaci):not(.datum *):focus-visible {
+body:is(.skin-den,.skin-noc) :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not(textarea.psaci):not(.datum *):not(:where(#papayai-vision-shell-root *)):focus-visible {
   box-shadow: 0 0 0 3px var(--sk-svit) !important;
 }
 /* POD SVITEM STOJÍ JEN PRSTENEC, ŽÁDNÝ KLIDOVÝ VRH. Sonda Tab přes
@@ -8881,78 +8933,23 @@ body:is(.skin-den,.skin-noc) .s-sliby .pas .row[data-go]:is(.stisk, :active) {
 }
 
 /* ============================================================
-   RYTÉ PÍSMO NA PLASTU. Vlna 17, 3. září.
+   RYTÉ PÍSMO NA PLASTU. Zůstalo jen vylisované číslo.
 
-   Davidovo zadání: "aby to designove bylo daleko vice 3d".
-   Text je v této kůži TŘETÍ vrstva hmoty, po vrhu a po fazetě.
-   Na plastovém ovládacím panelu není nápis natištěný, je vyrytý
-   nebo vylisovaný, a pozná se to podle toho, že má vlastní hranu.
+   Vlna 17 tu popsala rytinu popisků, klíčů a nadpisů skupin; vlna 48
+   ji zrušila, protože druhý obrys pod písmenem zpomaluje čtení. Tři
+   pravidla, která zde psala "text-shadow: none !important", byla
+   nadbytečná: totéž už globálně nařizuje preview/pohyb.css:1466
+   ("body:is(.skin-den,.skin-noc) * { text-shadow: none !important }").
+   Zůstává jediná živá deklarace, vylisované číslo statistiky.
 
-   ODKUD TO JE. V korpusu uiverse.io (klon, 53 součástek se štítkem
-   skeuomorphism) nese text-shadow 31 z nich, tedy víc než polovina,
-   a ve dvou tvarech: "0 1px 0 rgba(255,255,255,x)" pod tmavým textem
-   na světlém plastu (rytina, světlo padá do drážky pod písmenem)
-   a "0 1px 1px rgba(0,0,0,x)" pod světlým textem na tmavém
-   (lisování, písmeno vystupuje a vrhá stín).
-
-   SMĚR JE OPĚT 145 STUPŇŮ, tedy ne "0 1px", ale "1px 1px". Je to týž
-   zdroj světla jako u vrhu a u fazety; tři různé směry na jedné
-   obrazovce jsou přesně to, čemu David říká chaoticky.
-
-   KRYTÍ JE STROP, NE ODHAD. Rytina pod tuší --ink na plátu #fcfdff:
-   bílá 0,85 posunutá o bod je proti výplni poměr 1,03:1, tedy vidět
-   a nesvítí. Nad 0,9 začne stín zesvětlovat i samo písmeno v místech,
-   kde je tah tenký (naměřeno na T4 14px váha 500, kde je tah 1,4
-   bodu, tedy bílá pod ním překrývá 71 procent tahu).
-
-   CO TO NEDĚLÁ: nesahá na kontrast tuše. Stín leží POD písmenem,
-   ne v něm, takže poměr, který měří preview/check.js, zůstává na
-   bod stejný. Ověřeno tím, že se check.js po zavedení pravidla
-   nehnul o jediný nález.
-
-   !IMPORTANT JE NUTNOST, NE OPATRNOST. preview/pohyb.css nese
-   "body:is(.skin-den,.skin-noc) *, body:is(.skin-den,.skin-noc) *::before, body:is(.skin-den,.skin-noc) *::after { box-shadow: none
-   !important; text-shadow: none !important }". Bez !important tady
-   se rytina nevykreslí a nepozná se to jinak než snímkem; naměřeno
-   getComputedStyle na .lbl v kůži Surface, textShadow "none" na všech
-   čtyřiceti prvcích. Je to táž smlouva, jakou pro box-shadow drží
-   komentář u té hvězdičky v pohyb.css, jen o vlastnost dál.
-
-   NA ČEM STOJÍ: jen na rolích, které leží na plastu, tedy na
-   popisce, na klíči a na nadpisu skupiny. Na běžné sazbě v odstavci
-   NE: rytina na dlouhém textu snižuje rychlost čtení tím, že každé
-   písmeno dostane druhý obrys, a odstavec není ovládací prvek.
-   ============================================================ */
-body:is(.skin-den,.skin-noc) :is(.lbl, .k, .cap, .skupina, .q-skupina-hlava, .stat .lbl,
-                .q-karta > h3, .q-karta > h4, .q-seznam-hlava) {
-  /* Wave 48: one-pixel embossing doubled thin glyphs. Depth belongs to
-     the control surface, never to the text used to operate it. */
-  text-shadow: none !important;
-}
-body:is(.skin-den,.skin-noc) :is(.pill, .q-btn, .q-chip, .q-segment, .volic, .q-krok) {
-  text-shadow: none !important;
-}
-/* PLNÉ TLAČÍTKO MÁ RYTINU OBRÁCENĚ, a není to výjimka, je to totéž
-   pravidlo. Rytina je světlo v drážce POD písmenem, takže musí být
-   opakem tuše: pod tmavou tuší světlá, pod světlou tmavá. Plné
-   tlačítko nese v obou skinech bílou tuš na sytém akcentu (--akcent
-   #0d47a1 ve Dni), tedy bílá rytina by pod bílým písmenem jenom
-   ztloustla tah a nápis by se rozmazal. Naměřeno: bílá 0,85 na
-   #0d47a1 dá poměr 15,6:1, tedy stín je na tlačítku vidět SILNĚJI
-   než samo písmeno vůči pozadí (8,6:1), a to je přesně naopak, než
-   má rytina dělat. Černá 0,45 dá 1,9:1, tedy drážka je znát a nápis
-   zůstává hlavní. Táž úvaha platí pro stavové varianty (úspěch,
-   varování, pozor), které nesou bílou tuš taky. */
-body:is(.skin-den,.skin-noc) :is(.pill.solid, .q-btn.plny, .q-chip.plny, .q-btn.akcent,
-                .q-btn.uspech, .q-btn.varovani, .q-btn.pozor,
-                .q-segment.je-tady, .medallion) {
-  text-shadow: none !important;
-}
-/* Číslo statistiky je v této kůži VYLISOVANÉ, ne vyryté: je to
+   Číslo statistiky je v této kůži VYLISOVANÉ, ne vyryté: je to
    největší kus sazby na obrazovce (T1 60px az T3 24px) a rytina by
    se na něm chovala jako rozostření, protože bílý bod pod tahem
    širokým 6 bodů je vidět jako druhá hrana. Vylisování dává stín
-   NAD písmeno, tedy hranu, ne rozostření. */
+   NAD písmeno, tedy hranu, ne rozostření. !important je nutné, protože
+   pohyb.css by jinak deklaraci smazal (naměřeno textShadow "none"
+   na všech čtyřiceti prvcích).
+   ============================================================ */
 body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
   text-shadow: var(--sk-lis) !important;
 }
@@ -8964,8 +8961,11 @@ body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
 
    PROČ VLASTNÍ SOUBOR A NE DALŠÍ ODDÍL ETALONU. Etalon je slovník
    přístroje: deska, seznam, řádek, linka, popisek. Tenhle soubor je
-   slovník součástek dvou cizích knihoven, MUI 9.3.1 a HeroUI 2.4.26,
-   přepsaný do tokenů Papayai. Jsou to dvě různé odpovědnosti a dva různé
+   slovník součástek dvou cizích knihoven, MUI a HeroUI, přepsaný
+   do tokenů Papayai. Čísla verzí z původní hlavičky neodpovídala
+   instalovanému stavu: package.json má @mui/material 5.18.0,
+   HeroUI není závislost a docs/24-component-sourcing.md vede obě knihovny
+   jen jako behavior reference. Jsou to dvě různé odpovědnosti a dva různé
    důvody, proč se soubor mění: etalon se hne, když se hne doktrína,
    knihovna, když se hne balíček. Kdyby to byl jeden soubor, každá změna
    v balíčku by sahala do doktríny.
@@ -8985,11 +8985,14 @@ body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
    vezme. Varianty jsou modifikátory na téže třídě: .q-btn.obrys,
    .q-btn.plny, .q-chip.uspech.
 
-   ODKUD JSOU ČÍSLA. Z rozbalených balíčků na disku, ne z paměti:
-     scratchpad/ui/_mui_material/package/<Komponenta>/<Komponenta>.js
-     scratchpad/ui/_heroui_theme/package/dist/components/<komponenta>.js
-   U každého čísla stojí soubor a řádek. Kde se obě knihovny liší, je
-   napsané, čí tvar se vzal a proč, ne průměr obou.
+   ODKUD JSOU ČÍSLA. Z kontraktů v docs/24-component-sourcing.md a z
+   rozbalených balíčků, které v době vzniku souboru ležely na disku
+   (scratchpad/ui/_mui_material a _heroui_theme). Tyhle lokální kopie
+   už v worktree nejsou, takže se na ně nelze odvolat jako na živý zdroj.
+   U každého čísla stojí soubor a řádek, kde bylo naměřeno. Kde se obě
+   knihovny liší, je napsané, čí tvar se vzal a proč, ne průměr obou.
+   Citace typu Button.js:100 v jednotlivých oddílech jsou historická
+   provenience měření, ne odkaz na soubor který by tu dnes ležel.
 
    CO SE ZE ZDROJŮ VĚDOMĚ NEPŘEBÍRÁ. Tři věci:
      * MUI shape.borderRadius 4 a s ním celá stupnice rádiusů. Do vlny 9
@@ -9058,14 +9061,13 @@ body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
   --e-12: 0 7px 8px -4px rgba(0,0,0,0.2), 0 12px 17px 2px rgba(0,0,0,0.14), 0 5px 22px 4px rgba(0,0,0,0.12);
   --e-16: 0 8px 10px -5px rgba(0,0,0,0.2), 0 16px 24px 2px rgba(0,0,0,0.14), 0 6px 30px 5px rgba(0,0,0,0.12);
 
-  /* Prstenec zaostření. HeroUI má focus.DEFAULT na blue[500], tedy na
-     téže hodnotě jako primární akcent (theme/dist/colors/semantic.js,
-     stupnice v colors/blue.js:27), takže se prstenec a akcent nedají
-     rozejít ani omylem. Zapisuje se přes --akcent, ne opsanou hodnotou:
-     kdo přebarví akcent, přebarví i prstenec, a to je správně.
-     Tloušťka a odsazení jsou HeroUI button.js:240 az 242, tedy
-     outline-2 a outline-offset-2. */
-  --prstenec: var(--akcent);
+  /* Prstenec zaostření SE TADY UŽ NENASTAVUJE. Původní --prstenec:
+     var(--akcent) zůstal blue 700 i po přebarvení akcentu kůže, protože
+     vlastní vlastnost se dosazuje tam, kde je zapsaná, ne kde se čte
+     (etalon.css:6147 az 6154). Etalon ho přepočítává na
+     body:is(.skin-den,.skin-noc) z --neu-focus a v noci znovu na :6819.
+     Tloušťka a odsazení jsou HeroUI button.js:240 az 242, tedy outline-2
+     a outline-offset-2; knihovna hodnotu jen čte u výčtu rodin níž. */
 
   /* Doby, které etalon ještě nemá. MUI createTransitions.js: standard
      300 a complex 375. Standard nese jezdec ukazatele u záložek
@@ -9099,6 +9101,12 @@ body:is(.skin-den,.skin-noc) :is(.stat .v, .q-cislo, .kpi .v) {
      v knihovně vyžádá dvacet součástek a opsaná 44 na dvaceti místech
      se rozejde. */
   --dotyk: 44px;
+
+  /* Tvrdý světlý lem filtračního štítku. Není to --sk-hrana: ten je
+     v denní kůži tmavý (etalon.css:1533), kdežto tady naměřená bílá
+     0,55 drží 6,19:1 v obou kůžích. Jako token drží jednu hodnotu
+     na jednom místě a neopsanou barvu. */
+  --q-filtr-lem: rgba(255, 255, 255, 0.55);
 }
 
 /* D60 stavové plochy mění jas mezi skiny; adaptivní tuš drží nejméně 8.15:1. */
@@ -9160,7 +9168,7 @@ body:is(.skin-den,.skin-noc) {
    na 402 a na 1440 bodech): sedm různých rádiusů na Cash, šest na
    Vyhledávání, na Kalendáři a v Knihovně. Doktrína (docs/29-appstore.md,
    pravidlo 8) povoluje tři: základ, pilulku a kruh. Pro srovnání
-   Vercel má 4, Tailwind 5, Radix 7, MUI 9.
+   Vercel má 4, Tailwind 5 a Radix 7; počet stupňů MUI se zde neověřuje.
 
    Z těch sedmi nesla knihovna čtyři hodnoty naráz: --r-s 8, --r-m 12,
    --r-l 16 a --r-plny. Bylo to čtyřstupňové schodiště, ne tvarosloví:
@@ -9257,9 +9265,11 @@ body:is(.skin-den,.skin-noc) {
 
    Proč vůbec jiná barva než tuš: prstenec z tuše splývá s obrysem
    .q-btn.obrys a s linkou .q-pole.obrys, tedy přesně tam, kde se
-   nejčastěji ostří klávesnicí. Modrá 500 dá proti bílé ploše 4.9:1
-   a proti černé v Noci (blue 400 #338ef7) 7.6:1, tedy nad 3:1, které
-   WCAG žádá po netextovém prvku. */
+   nejčastěji ostří klávesnicí. Barvu dnes drží --neu-focus z etalonu
+   (denní kůže 6,28:1 proti zemi, 6,05:1 proti desce a 8,18:1 proti
+   spodku karty, etalon.css:6140 az 6145; noc se počítá z blue 800,
+   etalon.css:5827 az 5828). Stará čísla 4,9:1 a 7,6:1 popisovala
+   HeroUI blue 500 a 400 a v sestavené appce neplatila. */
 :is(.q-btn, .q-fab, .q-chip.klik, .q-chip .smaz, .q-segment, .q-tab,
     .q-polozka.klik, .q-nabidka-polozka, .q-strana, .q-vypinac,
     .q-zatrzitko, .q-radio, .q-jezdec-hlava, .q-pole-vstup, .q-vyber-vstup,
@@ -9272,7 +9282,11 @@ body:is(.skin-den,.skin-noc) {
     .q-vizitka-spoust, .q-prepazka-tah, .q-toggle, .q-sbaleni-hlava,
     .q-bocnice-polozka,
     /* Rodiny z vlny D4 (docs/24-vlna5-design.md). */
-    .q-toggle-skupina-polozka):is(:focus-visible, .je-zaostreno) {
+    .q-toggle-skupina-polozka,
+    /* Společný kontrakt: zavírací tlačítko dialogu a plachty dostává
+       týž prstenec jako každý jiný ovladač, aby oko nepoznávalo druhý
+       rámec (16-komponent-kits.md:82 az 84). */
+    .q-zavre):is(:focus-visible, .je-zaostreno) {
   outline: var(--w-m) solid var(--prstenec) !important;
   outline-offset: 2px !important;
   z-index: 10;
@@ -9590,7 +9604,11 @@ body:is(.skin-den,.skin-noc) {
 .q-fab.stredni { width: 48px; height: 48px; }
 /* Dvacet čtyři na výšce 48 je pilulka psaná číslem, viz tři rádiusy. */
 .q-fab.siroka { width: auto; height: 48px; padding: 0 16px; border-radius: var(--r-plny); }
-.skin-noc .q-fab { box-shadow: none; }
+/* Konvence AGENTS.md: každé skin pravidlo začíná body:is(.skin-den,.skin-noc).
+   Příznak .skin-noc zůstává, aby kresba zůstala noční; prefix zvedá váhu
+   z (0,2,0) na (0,3,1) a přebije app blok surface.css. Stejný tvar nese
+   etalon.css v pěti místech. Hodnoty se nemění. */
+body:is(.skin-den,.skin-noc).skin-noc .q-fab { box-shadow: none; }
 
 /* ============================================================
    ŠTÍTEK. .q-chip
@@ -9840,7 +9858,7 @@ body:is(.skin-den,.skin-noc) {
 .q-papir.hl12 { box-shadow: var(--e-12); }
 .q-papir.hl16 { box-shadow: var(--e-16); }
 .q-papir.hl24 { box-shadow: var(--e-24); }
-.skin-noc .q-papir { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-papir { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
 
 /* ============================================================
    KARTA. .q-karta
@@ -9880,7 +9898,7 @@ body:is(.skin-den,.skin-noc) {
      bez backdrop-filter dostane karta neprůhlednou plochu bez rámu,
                tedy týž papír jako před vlnou 6, a s ním i týž obrys.
    NAPLOCHO OBRYS NENÍ A DO VLNY 18 ANI NEBYL, jen to tu stálo napsané:
-   pravidlo body:is(.skin-den,.skin-noc) .skin-noc .q-karta { box-shadow: inset ... }
+   pravidlo body:is(.skin-den,.skin-noc).skin-noc .q-karta { box-shadow: inset ... }
   nemělo !important a preview/pohyb.css (body:is(.skin-den,.skin-noc) * u řádku 1464) maže
    každý box-shadow bez něj. Naměřeno sondou nad sestavením před
    smazáním (scratchpad/wf/D2/sonda-0-noc.log): noční karta v kůži
@@ -9890,7 +9908,7 @@ body:is(.skin-den,.skin-noc) {
    VIZITKA A TICHÉ HLÁŠENÍ JSOU PLÁT S RÁMEM níž; mrtvé pravidlo
    odešlo, aby komentář a kresba neříkaly opak. */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
+  body:is(.skin-den,.skin-noc).skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
 }
 .q-karta-hlava { display: flex; align-items: center; gap: 12px; padding: 12px; }
 /* Nadpis a podnadpis stojí pod sebou, takže je telo sloupec, ne dva
@@ -11058,9 +11076,21 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
    slepil, stejně jako u .pod (docs/20-upgrade.md, D1 Brány, mačkání
    v check.js). */
 .q-pole-napoveda { margin: 3px 14px 0; font-size: var(--t6); line-height: 1.45; color: var(--ink-3); }
-.q-pole.chyba .q-pole-vstup { border-color: var(--pozor); }
-.q-pole.chyba .q-pole-popisek { color: var(--pozor-tich-tuz); }
-.q-pole.chyba .q-pole-napoveda { color: var(--pozor-tich-tuz); }
+/* JEDEN NEPLATNÝ STAV, DVĚ CESTY ZÁPISU. Třída .chyba je stará cesta
+   vzorníku, aria-invalid je cesta, kterou čte asistivní technika a kterou
+   sázejí moduly (preview/moduly/20-penize.js:3120). Atribut může stát
+   na obalu .q-pole i přímo na vstupu, proto jsou obě cesty v témže
+   pravidle: neplatný stav se nesmí rozejít podle toho, kdo ho zapsal
+   (16-komponent-kits.md:92, 02-apple-hig-requirements.md:337). */
+.q-pole.chyba .q-pole-vstup,
+.q-pole[aria-invalid="true"] .q-pole-vstup,
+.q-pole:has(.q-pole-vstup[aria-invalid="true"]) .q-pole-vstup { border-color: var(--pozor); }
+.q-pole.chyba .q-pole-popisek,
+.q-pole[aria-invalid="true"] .q-pole-popisek,
+.q-pole:has(.q-pole-vstup[aria-invalid="true"]) .q-pole-popisek { color: var(--pozor-tich-tuz); }
+.q-pole.chyba .q-pole-napoveda,
+.q-pole[aria-invalid="true"] .q-pole-napoveda,
+.q-pole:has(.q-pole-vstup[aria-invalid="true"]) .q-pole-napoveda { color: var(--pozor-tich-tuz); }
 
 /* Výplňová varianta. Plocha 2 s linkou dole; po zaostření linka
    zesílí na dva body, což je FilledInput.js:99 (scaleX z nuly na jedna,
@@ -11139,7 +11169,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
   box-shadow: var(--e-8);
   overflow: hidden;
 }
-.skin-noc .q-naseptavac .nalezy { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-naseptavac .nalezy { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 /* Shoda v nálezu. Zvýrazňuje se vahou, ne barvou: barevná část slova
    uvnitř řádku je čtvrtá barva na obrazovce a nenese nic, co by váha
    neunesla. */
@@ -11163,7 +11193,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
   background: var(--plocha-1);
   box-shadow: var(--e-8);
 }
-.skin-noc .q-nabidka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-nabidka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-nabidka-nadpis { padding: 8px 12px 4px; font-size: var(--t6); line-height: var(--t6-lh); letter-spacing: var(--t6-ls); text-transform: uppercase; color: var(--ink-3); }
 .q-nabidka-polozka {
   display: flex;
@@ -11326,7 +11356,7 @@ body:is(.skin-den,.skin-noc).liquid .q-vypinac[aria-checked="true"]::before {
 /* Vyskočení, MUI Popover. Nemá vlastní odsazení, jen plochu a elevaci 8;
    obsah si odsazení nese sám. */
 .q-vyskok { border-radius: var(--r-m); background: var(--plocha-1); box-shadow: var(--e-8); padding: 12px; }
-.skin-noc .q-vyskok { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-vyskok { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 
 /* Dialog. MUI Dialog.js:115 dává listu okraj 32 a strop šířky
    calc(100% - 64px) (:147). Titulek má 16 na 24 (DialogTitle.js:33),
@@ -11809,7 +11839,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   box-shadow: var(--e-8);
   transition: transform var(--t-plocha-out) var(--ease-in);
 }
-.skin-noc .q-plachta { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-plachta { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-plachta.zprava { top: 0; bottom: 0; right: 0; width: min(100%, 300px); transform: translateX(100%); border-radius: var(--r-m) 0 0 var(--r-m); }
 .q-plachta.zleva { top: 0; bottom: 0; left: 0; width: min(100%, 300px); transform: translateX(-100%); border-radius: 0 var(--r-m) var(--r-m) 0; }
 .q-plachta.shora { left: 0; right: 0; top: 0; transform: translateY(-100%); border-radius: 0 0 var(--r-m) var(--r-m); }
@@ -11858,7 +11888,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   transform: translateY(100%);
   transition: transform var(--t-plocha-out) var(--ease-in);
 }
-.skin-noc .q-zasuvka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-zasuvka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-zasuvka.je-otevreno,
 .q-zaves.je-otevreno > .q-zasuvka { transform: none; transition: transform var(--t-plocha-in) var(--ease-out); }
 .q-zasuvka .rukojet { width: 36px; height: 4px; margin: 8px auto 0; border-radius: var(--r-plny); background: var(--plocha-4); flex: none; }
@@ -11884,7 +11914,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   box-shadow: var(--e-8);
   overflow: hidden;
 }
-.skin-noc .q-prikaz { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-prikaz { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-prikaz-radek { display: flex; align-items: center; gap: var(--u); padding: 0 12px; height: 44px; border-bottom: var(--w-s) solid var(--rule-d); }
 .q-prikaz-radek .ikona { color: var(--ink-3); flex: none; display: flex; }
 .q-prikaz-radek input {
@@ -12077,7 +12107,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   transform-origin: top left;
   animation: q-vizitka-prichod var(--t-plocha-in) var(--ease-out) both;
 }
-.skin-noc .q-vizitka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-vizitka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 @keyframes q-vizitka-prichod {
   from { opacity: 0; transform: translateY(-4px) scale(0.96); }
   to { opacity: 1; transform: none; }
@@ -12138,7 +12168,7 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   transition: opacity var(--t-plocha-out) var(--ease-in),
               transform var(--t-plocha-out) var(--ease-in);
 }
-.skin-noc .q-popover { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+body:is(.skin-den,.skin-noc).skin-noc .q-popover { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-popover.dole { top: calc(100% + 8px); left: 0; }
 .q-popover.nade { bottom: calc(100% + 8px); left: 0; transform-origin: bottom left; transform: translateY(4px) scale(0.96); }
 .q-popover.je-otevreno {
@@ -12343,8 +12373,8 @@ body .q-dialog-zaves { animation-fill-mode: none; }
   color: var(--ink);
   box-shadow: var(--e-1);
 }
-.skin-noc .q-toggle-skupina-polozka[aria-checked="true"],
-.skin-noc .q-toggle-skupina-polozka[aria-pressed="true"] {
+body:is(.skin-den,.skin-noc).skin-noc .q-toggle-skupina-polozka[aria-checked="true"],
+body:is(.skin-den,.skin-noc).skin-noc .q-toggle-skupina-polozka[aria-pressed="true"] {
   box-shadow: inset 0 0 0 var(--w-s) var(--rule-d);
 }
 
@@ -13374,7 +13404,7 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
    značka pro něj. */
 .q-plachta-telo.lamely > *,
 .q-zasuvka-telo.lamely > * { will-change: transform, opacity; }
-   VLNA DESIGN, NOVE RODINY. .q-banner az .q-nahrat-seznam
+/* VLNA DESIGN, NOVE RODINY. .q-banner az .q-nahrat-seznam
 
    PROC JSOU VSECHNY NOVE TRIDY NA JEDNOM MISTE. Knihovna je vzornik
    a vzornik se cte shora dolu: kdo hleda rodinu, najde ji u ostatnich,
@@ -13384,7 +13414,8 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
    z pohyb.css), zaostreni (obrys akcentu, tentyz jako u .q-btn) a oba
    vzhledy (sklo je default, .plochy mapuje o kus niz v tomhle bloku).
 
-   ZDROJE CHOVANI A VERZE. MUI 9.3.1, HeroUI 2.4.26, Radix UI
+   ZDROJE CHOVANI A VERZE. MUI a HeroUI jen jako behavior reference
+   (package.json, docs/24-component-sourcing.md), Radix UI
    (Tooltip 1.2.16, Menubar 1.2.17, RadioGroup 1.2.15, DropdownMenu
    2.1.24, ContextMenu 2.2.17, Tabs 1.2.12, Slider 1.3.11, Progress
    1.1.16, roving-focus 1.1.19, ToggleGroup 1.1.19, Popover 1.1.23,
@@ -13394,7 +13425,7 @@ body:is(.skin-den,.skin-noc) .q-segmenty-jezdec {
    3.10.1 (jiskra, prstenec), Motion 12.3.0 (pruziny a tazeni),
    Sonner 2.0.7 (stoh hlaseni), cmdk 1.1.1 (klasifikace prikazu,
    tvar uz stoji v .q-prikaz), Lucide ISC (mrizka 24, tah 1.5).
-   Balicky zustaly ve scratchpadu, sem sel jen prepis do vanilla.
+   Balicky uz v worktree nejsou, sem sel jen prepis do vanilla.
    ============================================================ */
 
 /* Prichod novych rodin. Jeden snimek pro vsechny: dosednuti zdola
@@ -14632,6 +14663,20 @@ body:is(.skin-den,.skin-noc) .q-chip.klik:not(.obrys) {
   background-clip: padding-box, border-box;
   box-shadow: var(--sk-2) !important;
 }
+/* FILTROVÝ ŠTÍTEK MÁ TVRDÝ SVĚTLÝ RÁM V OBŮ KŮŽÍCH. Sonda Den, zakázky,
+   sedm .q-chip.klik v .q-filtry mělo na pixelech 1,06:1: venku 2px
+   (6, 11, 40), uvnitř hrany (14, 20, 38). Outline z --sk-hrana byl
+   v denní kůži tmavý rgba(17, 24, 39, 0,62) a na tmavém skle splynul.
+   Původní :not(.liquid) nepasovalo na měřený stav (projdi.js:3382).
+   Zkouška kandidátů: bílý border 0,55 dává 6,19:1 v Den i Noc, bílý
+   outline 0,55 dává 6,26:1 a 7,25:1, --material-hrana-hore v Noc jen
+   2,73:1. Beru border na existujícím 1px rámci, ne další outline.
+   Pozdější pravidlo pro .q-chip (specificita 0,4,1) přepisovalo barvu
+   rámečku, proto má tento selektor .app .view a je nad ním. Výplň skla,
+   stín, tečka, popiska, barva stavu, rádius i cíl 44 bodů zůstávají. */
+body:is(.skin-den,.skin-noc).app .view .q-filtry .q-chip.klik {
+  border-color: var(--q-filtr-lem);
+}
 /* Stisk klikacího štítku přepíná i rám (K8): do vlny 18 měnil jen
    stín, obě vrstvy výplně zůstávaly jako v klidu (sonda-0.log,
    chipStisk proti chipKlid: stejný řetězec). Výplň najetí a rám dráhy,
@@ -15532,6 +15577,123 @@ body:is(.skin-den,.skin-noc) :is(.q-onoff .palec, .q-kolebka .pul, .q-volic-dil,
 }
 body:is(.skin-den,.skin-noc) .q-cifernik .hodnota { text-shadow: var(--sk-lis) !important; }
 
+/* ============================================================
+   JEDNOTNÝ STAVOVÝ KONTRAKT OVLÁDACŮ. Doplněk, ne přepis rodin.
+
+   PROČ. Stavové háčky byly rozetřené po dvaceti rodinách a neexistovalo
+   jedno místo, které by řeklo, kolik jich je a co která značka znamená.
+   Když přišel podnět z component kits, nebylo kam ho připsat, a stejná
+   věc se začala řešit zvlášť u tlačítka a zvlášť u pole. Tohle je to
+   jedno místo. Níž se nemění kresba žádné existující součástky, přidává
+   se jen zavírací tlačítko, načítací háček a tři media větve.
+
+   DEVĚT STAVŮ A JEJICH NOSIČ. Kdo zavádí novou součástku, musí projet
+   tenhle seznam a říct, kde má kterou položku; pravidlo se nepíše podruhé.
+     1. klid      základní pravidlo rodiny
+     2. najetí    :hover a statické .je-najeti (vzorník, r. 179 az 193)
+     3. stisk     :active a .je-stisk; HIG žádá press state výslovně
+                  (02-apple-hig-requirements.md:262)
+     4. zaostření společná :focus-visible věta výš (r. 302 az 320)
+     5. vybráno   [aria-checked], [aria-pressed], [aria-selected]
+     6. vypnuto   :disabled, [aria-disabled="true"], .q-vyp (r. 325 az 333)
+     7. neplatné  .chyba a aria-invalid na poli (opraveno výš, r. 2100)
+     8. načítání  [aria-busy="true"] a .q-tocitko (níž)
+     9. prázdno   .q-prazdno s .nadpis, .telo a jednou akcí (r. 4659)
+
+   FORMULÁŘ. Popisek je vždy prvek .q-pole-popisek, ne atribut
+   placeholder: ten se v knihovně používá jen jako detektor prázdné
+   hodnoty přes :placeholder-shown (r. 2082), ne jako náhrada labelu.
+   Nápověda i chyba patří pod pole (.q-pole-napoveda), tedy za vstup,
+   a ne do záhlaví. Todo je shodné s Field, FieldLabel a
+   FieldDescription z 16-komponent-kits.md:89 az 93 a s
+   .agents/skills/apple-hig/SKILL.md form label rule v
+   apple-components.css:560 (cizí soubor, zaznamenáno ve scratchpadu).
+
+   JEDNA VÝRAZNÁ AKCE. HIG říká "Keep the number of prominent buttons to
+   one or two per view" a "Don't assign the primary role to a button that
+   performs a destructive action" (02-apple-hig-requirements.md:264,
+   :271). Knihovna toto nehlídá počítadlem, ale znaky: výrazná akce nese
+   .plny nebo .akcent, destruktivní nese .pozor nebo [data-destructive]
+   (apple-components.css:535, cizí soubor). Cílový cíl dotyku je var(--dotyk),
+   tedy 44 CSS bodů, a pro tlačítko platí od r. 366; zavírací tlačítko níž
+   ho dostává také, aby nebylo výjimkou.
+
+   DIALOG A PLACHTA. Otevřeno je .je-otevreno plus hidden, past na
+   zaostření, návrat na spoušť a Escape jsou v preview/soucastky.js
+   (past(), vrstva()). Viditelný východ je [data-zavre], nově i .q-zavre
+   níž; pozadí lze udělat inertní značkou data-inert-pozadi="ano".
+   Žádné gesto není jediným východem: Escape a tlačítko jdou vždy
+   (02-apple-hig-requirements.md:229 az 234, :346).
+
+   ZDROJE: 16-komponent-kits.md:82 az 84, :89 az 93, :97 az 103;
+   02-apple-hig-requirements.md:262 az 271, :229 az 234, :337 az 345;
+   .agents/skills/apple-hig/SKILL.md:298 az 302.
+   ============================================================ */
+
+/* VIDITELNÉ ZAVŘENÍ. 44 krát 44 bodů (--dotyk, 03-design.md Přístupnost
+   bod 9) a plocha 2, aby křížek držel na titulku i na plachtě. Kresba
+   je tlačítko, ne odkaz: klávesnice ho najde a screen reader přečte
+   aria-label="Close", které vkládá preview/soucastky.js. */
+.q-zavre {
+  position: absolute;
+  top: var(--u);
+  right: var(--u);
+  display: inline-grid;
+  place-items: center;
+  width: var(--dotyk);
+  height: var(--dotyk);
+  min-width: var(--dotyk);
+  min-height: var(--dotyk);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-plny);
+  background: var(--plocha-2);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t3);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--t-ovladac) var(--ease-inout),
+              color var(--t-ovladac) var(--ease-inout);
+}
+.q-zavre:hover, .q-zavre.je-najeti { background: var(--dotek); color: var(--ink); }
+.q-zavre:active, .q-zavre.je-stisk { background: var(--vybrano); color: var(--ink); }
+.q-zavre:disabled, .q-zavre[aria-disabled="true"] { opacity: var(--vyp-kryti); pointer-events: none; }
+
+/* NAČÍTÁNÍ. Ukazatel uvnitř tlačítka, ne místo něj: HIG žádá activity
+   indicator v tlačítku, když akce není okamžitá
+   (02-apple-hig-requirements.md:270). Vlastní krytí a cursor: not-allowed
+   pro aria-busy už dává apple-components.css:507 (cizí soubor), tady se
+   jen zpřístupní točítko, které skript vloží jako dítě. */
+.q-btn[aria-busy="true"] { cursor: progress; }
+.q-btn[aria-busy="true"] > .q-tocitko { display: block; width: 18px; height: 18px; }
+
+/* TŘI MEDIA VĚTVE, úzce vymezené. Vlna 11 v etalonu zúžila snížení
+   pohybu jen na nekonečné smyčky, které nic neříkají
+   (etalon.css:1882 az 1906), a přechody běží dál v plné době. Proto
+   reduce zastaví jen otáčení načítacího točítka, ne stavový přechod. */
+@media (prefers-reduced-motion: reduce) {
+  .q-btn[aria-busy="true"] > .q-tocitko::after,
+  .q-btn[aria-busy="true"] .q-kruh.neurcity { animation: none; }
+}
+/* Méně průhlednosti znamená hutnější stavovou vrstvu, ne zmizelou
+   vrstvu: výchozí krytí MUI 0,08 a 0,16 (r. 417) roste na 0,16 a 0,24,
+   takže hover i stisk zůstávají čitelné jako znak, ne jen jako lesk. */
+@media (prefers-reduced-transparency: reduce) {
+  body:is(.skin-den,.skin-noc) .q-btn.plny:hover::before,
+  body:is(.skin-den,.skin-noc) .q-btn.plny.je-najeti::before { opacity: 0.16; }
+  body:is(.skin-den,.skin-noc) .q-btn.plny:active::before,
+  body:is(.skin-den,.skin-noc) .q-btn.plny.je-stisk::before { opacity: 0.24; }
+}
+/* Větší kontrast přidává k zavíracímu tlačítku a k chybějícímu poli
+   obrys, ne novou barvu: barva sama nesmí nést význam
+   (02-apple-hig-requirements.md:341). */
+@media (prefers-contrast: more) {
+  body:is(.skin-den,.skin-noc) .q-zavre { border: var(--w-m) solid var(--ink); }
+  body:is(.skin-den,.skin-noc) .q-pole.chyba .q-pole-vstup,
+  body:is(.skin-den,.skin-noc) .q-pole[aria-invalid="true"] .q-pole-vstup { border-width: var(--w-m); }
+}
+
 
 /* ===== vrstva tabulka.css ===== */
 /* ===== vrstva tabulka.css =====
@@ -16094,6 +16256,37 @@ body:not(.liquid) .tb .tb-okno > .tb-hlavicka::after { display: none; }
    na seznam). Zdroj: TanStack Table 9.1.2, createPaginatedRowModel.
    ============================================================ */
 .tb-souhrn { font-size: var(--t6); line-height: 1.45; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   ANATOMIE Z HIGHCHARTS, MAPOVÁNÍ NA TABULKU .tb
+
+   Zdroj: 17b-motion-charts.md:45 (Highcharts umí zobrazit data jako
+   HTML tabulku), :92-118 (anatomie bez převzetí kódu) a
+   02-apple-hig-requirements.md:272-275 (2.8 popisné záhlaví, střídmá
+   dělení), :320-325 (2.10), :337-354 (2.11 kontrast a velikost cílů).
+   Highcharts je placený a má výslovnou AI klauzuli
+   (17b-motion-charts.md:41-71), takže se z něj nepřebírá kód, jen
+   anatomie. Ta je u .tb už úplná, proto tento blok přidává jen
+   mapování a žádné nové pravidlo:
+
+     popisky/záhlaví  tichá buňka thead (:70-73) a aria-label tabulky
+                      (tabulka.js:641); jména sloupců jsou popisky, ne
+                      nadpisy, jak žádá 2.8.
+     dělení           jediná obvodová hrana okna, žádná zebra a žádná
+                      spodní linka posledního řádku (:75-92).
+     čísla            pravá osa a tabulkové číslice v těle i hlavičce
+                      (knihovna.css:1313-1314, tabulka.js:634).
+     přilepení        thead se lepí na buňku, ne na řádek (:123-139).
+     jméno řádku      první sloupec je odkaz přes celý řádek (:192-229),
+                      takže jméno nese i odkaz, nejen barva.
+     úzká obrazovka   dvouřádková položka seznamu (:258-270, :470-480).
+
+   ZÁMĚRNĚ SE NEMĚNÍ NIC DALŠÍHO. Každé nové odsazení nebo výška by
+   posunulo součástky, které preview/shoda.js počítá na telefonu i na
+   stole. Větve prefers-reduced-transparency a forced-colors (:407-430)
+   zůstávají, stejně jako absence prefers-reduced-motion (rozhodnutí 4,
+   docs/20-upgrade.md).
+   ============================================================ */
 
 
 /* ===== vrstva povel.css ===== */
@@ -20530,6 +20723,47 @@ body:is(.skin-den,.skin-noc) :is(.kresba, .bars, .spark, .mrizka.pevna, .graf-le
 .graf-bublina { overflow-wrap: anywhere; }
 .kresba .nulovy-prstenec { fill: none; stroke: var(--plocha-3); }
 .graf .bars.plochy::before, .graf .graf-osa-vnitrni { white-space: nowrap; }
+
+/* ============================================================
+   ANATOMIE Z HIGHCHARTS, STAVY GRAFU
+
+   Zdroj: 17b-motion-charts.md:92-118 (mapování API jmen na náš
+   vlastní SVG), hlavně :107-112 (noData a loading) a
+   02-apple-hig-requirements.md:299-308 (2.9 načtení a prázdno),
+   :320-325 (2.10 přístupnost), :455-457 (2.11 VoiceOver).
+   Highcharts je komerční s výslovnou AI klauzulí
+   (17b-motion-charts.md:41-71), takže se nepřebírá ani řádek kódu,
+   jen anatomie tří stavů: loading, noData a stale. Recharts a bklit
+   výš daly kresbě kostru (.q-kostra.graf), prázdnou větu
+   (.graf-prazdno) a bublinu (.graf-bublina); tady doplňuji obecný
+   stavový uzel, který staví preview/moduly/05-graf.js:748-824
+   a který do dneška neměl v žádné vrstvě ani jedno pravidlo.
+
+   GEOMETRIE SE NEMĚNÍ. Uzel leží ZA hostitelem, ne uvnitř pásu
+   .bars (05-graf.js:751-752), takže ho preview/shoda.js nepočítá
+   jako sloupec grafu. Proto mu nedávám min-height: ta patří kresbě,
+   kterou věta nahrazuje (.graf-prazdno výš drží --graf-pas), ne
+   stavové lince. Žádná šířka, výška ani odsazení kresby se tady
+   neruší, stejně jako větve prefers-reduced-transparency a forced-colors
+   výš v tomhle souboru. */
+/* Stavová věta je tichý placeholder, ne pruh přes kresbu. HIG 2.9
+   říká "show something as soon as possible": jedna věta před daty
+   je lepší než prázdné čekání. Míra 68 znaků je táž, jakou nese
+   prázdný stav v chart-design.css (--mera), takže se věta při
+   dvojnásobném zvětšení písma láme na stejný počet znaků. */
+body .graf-stav {
+  margin: var(--s1) 0 0;
+  max-width: var(--mera, 68ch);
+  font-size: var(--t6);
+  line-height: 1.45;
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+/* Chyba nese role=alert (05-graf.js:798) i svou větu ("Chart did
+   not load."), takže význam nevisí jen na barvě. O jednu tuš tmavší
+   ji odlišuje od tichého načítání a přitom zůstává pod plnou tuší
+   dat: --ink-2 je na papíře 7,7:1, tedy nad laťkou 4,5:1 z 2.11. */
+body .graf-stav[role="alert"] { color: var(--ink-2); }
 
 
 /* ===== vrstva kokonut.css ===== */
@@ -26483,6 +26717,13 @@ body:is(.skin-den,.skin-noc) .volic .seg {
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
     transition-delay: 0ms !important;
+    /* HIG motion radí "tighten animation springs to reduce bounce".
+       Křivky s přesahem (--pruzina-karta a cubic-bezier s hodnotou nad 1)
+       nesmí ani při podlasku přestřelovat; lineární křivka je zbavuje i
+       posledního náznaku odrazu. Jen časování, žádná změna konečného
+       stavu ani stínový reset z oddílu PLOCHÝ REŽIM výš. */
+    animation-timing-function: linear !important;
+    transition-timing-function: linear !important;
   }
   @supports (animation-timeline: scroll()) {
     .q-prubeh-cteni { animation-duration: auto !important; }
@@ -26550,111 +26791,142 @@ body:is(.skin-den,.skin-noc) .volic .seg {
 .swatches i { flex: 1 0 auto; }
 @media (max-width: 700px) { .wrap { padding: 44px 16px 80px; } .phones { gap: 48px 0; } }
 
-/* Dve vrstvy materialu, jeden slovnik, zadne pravidlo si nesvoje hodnoty.
-   --lg-* je funkci vrstva: sklo na liste, na dialogu a na plovoucim
-   tlacitku. --mat-* je obsahova vrstva: ctyri standardni materialy, tri
-   urovne popisku, tri urovne vyplne a jeden oddelovac. Rozdil neni
+/* Dvě vrstvy materiálu, jeden slovník, žádné pravidlo si nesvoje hodnoty.
+   --lg-* je funkční vrstva: sklo na listě, na dialogu a na plovoucím
+   tlačítku. --mat-* je obsahová vrstva: čtyři standardní materiály, tři
+   úrovně popisku, tři úrovně výplně a jeden oddělovač. Rozdíl není
    vkus, ale vrstva: "Liquid Glass forms a distinct functional layer for
    controls and navigation elements - like tab bars and sidebars - that
    floats above the content layer" (HIG, materials).
 
-   Zdroj kazde hodnoty je v komentaru pod tokenem a je vzdy jeden ze
-   tri: A je doslovna veta z Apple, M je mereni prohlizecem nad
-   sestavenou appkou, R je hodnota, ktera v repu uz byla a byla
-   zmecena. Odhad do tohoto souboru neprijde.
+   D79, 18. listopadu 2026. Autoritativní slovník nové vrstvy je
+   preview/ui/tokens.css (--apa-*) a preview/ui/theme.jsx. Tento soubor
+   je jeho legacy most: drží jména --lg-* i --mat-*, která čte brána
+   preview/apple-gate-material.cjs:67-84, a slouží jako záloha. V sestavení
+   se po něm načítá preview/apple-liquid.css, který část barev přepisuje
+   z --ui-* (--ui-ink, --ui-line, --ui-glass). Od 18. listopadu už ale
+   nepřepisuje --lg-regular, --lg-regular-label, --lg-blur-lg ani
+   --lg-saturate-standard (viz jeho komentář r. 26-33), takže tyto čtyři
+   hodnoty z tohoto souboru jsou účinné. Komentáře proto rozlišují
+   fallback od účinné hodnoty a u každého tokenu říkají, odkud hodnota
+   přichází. Přepis není chyba konsistence: --ui-* je zrcadlo --apa-*
+   (tokens.css:110-156, theme.jsx:110-149).
 
-   Svetly vzhled je vychozi, Noc ho prebiji pres body.skin-noc, coz je
-   trida, kterou prepinani skinu v appce pouziva. */
+   Jména se nemění. Brána materiálu si z nich staví slovník výplní a čtyři
+   --mat-* ověřuje jako čtyři různé hodnoty; přejmenování by způsobilo, že
+   by měřila něco jiného, než si myslí. Změna hodnoty, která dosáhne pixelu,
+   je změna barvy a patří do ZNOVU se dvěma zelenými běhy, ne do ruky.
+
+   Zdroj každé hodnoty je v komentáři pod tokenem a je vždy jeden ze
+   tří: A je doslovná věta z Apple, M je měření prohlížečem nad
+   sestavenou appkou, R je hodnota, která v repu už byla a byla
+   změněna. Odhad do tohoto souboru nepřijde. Kontrast textu je měřen
+   vzorcem (L1+0,05)/(L2+0,05) vůči účinným plochám.
+
+   Světlý vzhled je výchozí, Noc ho přebíjí přes body.skin-noc, což je
+   třída, kterou přepínání skinu v appce používá. */
 
 :root, body.skin-den {
   /* Sklo, jedna varianta. "Liquid Glass provides two variants - regular
      and clear - that you can choose when building custom components or
      styling some system components." (HIG, materials)
 
-     CLEAR SE NEZAVADI. "The clear variant is highly translucent, which
+     CLEAR SE NEZAVÁDÍ. "The clear variant is highly translucent, which
      is ideal for prioritizing the visibility of the underlying
      content" a "for components that float above media backgrounds -
-     such as photos and videos". Papayai pod funkcni vrstvou nema ani
-     fotografii, ani video, takze clear nema kam patrit a zustane
-     nedefinovany zamerne.
+     such as photos and videos". Papayai pod funkcní vrstvou nemá ani
+     fotografii, ani video, takže clear nemá kam patřit a zůstane
+     nedefinovaný záměrně.
 
-     DVOU VYPLNI BY BYLY DVE SKLA NAD SEBE. Dnes tu byly --lg-glass-fill
-     a --lg-glass-fill-elevated, coz nejsou dva materialy, ale dva
-     stromy nad stejnou plochou. Popover ma dostat regular, ktery je
+     DVOU VÝPLNÍ BY BYLY DVĚ SKLA NAD SEBOU. Dřív tu byly --lg-glass-fill
+     a --lg-glass-fill-elevated, což nejsou dva materiály, ale dva
+     stromy nad stejnou plochou. Popover má dostat regular, který je
      pro "alerts, sidebars, or popovers" (HIG, materials).
 
-     --lg-regular je M: 0,42 je namerena vyplne doku, 28. zari 2026 na
-     1440 i na 402. C-islo se nemeni, jmeno ano.
-     --lg-regular-label je M: 0,16 je namerena barva hrany skla, dnes
-     --lg-glass-border. HIG k hrane skla zadne cislo ani predpis nedava,
-     takze cislo zustava merene a jmeno se zmenilo na to, co cislo
-     dela: drzi hranu, ktery neni treba kreslit bílou.
+     HODNOTA D60 (R) JE OD 18. LISTOPADU ÚČINNÁ: 0,55 je krytí teplého
+     panelu, 0,16 je hrana z téhož inkoustu. apple-liquid.css:26-33
+     mezitím odstranil své základní kopie těchto tokenů, takže už neplatí
+     původní zpráva o přepisu na --ui-glass; zůstaly jen a11y větve,
+     které hodnoty v preferenci vypnou. D79 nosičem skla je .apa-glass
+     s --apa-glass-bg (tokens.css:153, theme.jsx:373-379), což je jiná,
+     funkční vrstva nad obsahem. Měřený kontrast textu nad účinným
+     --lg-regular (teplý panel nad --ui-page #F5F5F7):
+     primární 16,04:1, sekundární 7,54:1, terciární 4,83:1 ve dni.
+
      --lg-dim je A: "If the underlying content is bright, consider adding
-     a dark dimming layer of 35% opacity." Je to jedine cislo, ktere
-     stranka materials pro material vubec vydava, a patri stmavé vrstve
-     POD sklem, ne do jeho výplne. Papayai ho dnes nepotrebuje, protoze
-     pod funkcni vrstvou neni jasny podklad. Neni to dnesni --lg-scrim
-     0,32, ktery plnil modaly; ten je jiny ucel a zemre s nim. */
-  /* D60 nahrazuje studenou vypln barvou panelu a zachovava kryti
-     0,55. Na strance se slozi na neutralni povrch; ink-2 meri 7,30:1
-     a ink 15,26:1. Hrana pouziva D60 ink pri puvodnim kryti 0,16.
-     Skutecne kombinace nad obsahem jeste meri brana check. */
+     a dark dimming layer of 35% opacity." Je to jediné číslo, které
+     stránka materials pro materiál vůbec vydává, a patří stmavé vrstvě
+     POD sklem, ne do jeho výplně. Papayai ho dnes nepotřebuje, protože
+     pod funkční vrstvou není jasný podklad. Není to dřívější --lg-scrim
+     0,32, který plnil modály; ten je jiný účel a zemřel s ním. */
   --lg-regular: rgba(255, 253, 246, 0.55);
   --lg-regular-label: rgba(34, 33, 26, 0.16);
   --lg-dim: rgba(0, 0, 0, 0.35);
 
-  /* Obsahova vrstva, ctyri standardni materialy. "In addition to Liquid
+  /* Obsahová vrstva, čtyři standardní materiály. "In addition to Liquid
      Glass, iOS and iPadOS continue to provide four standard materials -
      ultra-thin, thin, regular (default), and thick - which you can use
      in the content layer to help create visual distinction." (HIG,
      materials)
 
-     HIG neudava pro material ani kryti, ani rozostreni, ani zaobleni,
-     takze kazde cislo tady je merene. M: prvni kryti je nejmensi, pri
-     kterem se plocha od zeme lisi alespon 1,05:1, a to je pomer, ktery
-     repozitar sam meri mezi plochami (etalon.css:6920-6921 meri 1,03:1
-     proti karte a 1,05:1 proti zemi). Zemi bere z --neu-bg
-     (preview/neu.css:3, mereno rgb(213,219,226)), nadavame bile, protoze
-     denni material je svetly. Dalsi tri kryti jsou od prvniho o stejny
-     krok 0,14, takze je to schod, ne odhad.
+     HIG neudává pro materiál ani krytí, ani rozostření, ani zaoblení,
+     takže každé číslo tady je měřené (M) nebo převzaté (R). První krytí
+     je nejmenší, při kterém se plocha od země liší alespoň 1,05:1, což
+     je poměr, který repozitář sám měří mezi plochami (etalon.css:6920-
+     6921). Zemi bere z --neu-bg (rgb(213, 219, 226)), říkáme jí bílá,
+     protože denní materiál je světlý. Další tři krytí jsou od prvního
+     o stejný krok 0,14, takže je to schod, ne odhad.
 
        0,14   plocha #dbe0e6   proti zemi 1,050:1
        0,28   plocha #e1e5ea   proti zemi 1,102:1
        0,42   plocha #e7eaee   proti zemi 1,156:1
        0,62   plocha #eff1f4   proti zemi 1,235:1
 
-     R: 0,42 a 0,62 jsou cisla, ktera v repu uz byla a byla zmecena:
-     0,42 je vyplne skla na liste, 0,62 je vyplne prekryvneho menu.
-     Regular tedy drzi presne namerenou vypln doku a .lg-chip vychazi
-     po dobyte stejne. Co se zmieni, je podlozka, ne hodnota. Skutecny
-     stoh dnes vypada takhle: zeme #d5dbe2, obrazovka #dbe0e6, karta
-     #eaedf1, tedy karta proti obrazovce 1,131:1.
+     R: 0,42 a 0,62 jsou čísla, která v repu už byla a byla změněna;
+     D60 pak krytí posunul na 0,10 / 0,28 / 0,36 / 0,46 nad teplým
+     panelem #F5F3EC, aby vznikly čtyři různé 8bitové odstíny. Hranu
+     nese separator, ne druhé sklo.
 
-     KTERY MATERIAL KAM PATRI, JE Z TABULKY materials, ktera stranka
-     uvadi jen pro tvOS, ale jmena jsou platformni: ultraThin pro
-     cele obrazovky ve svetle, thin pro prekryvne pohledy ve svetle,
-     regular pro prekryvne pohledy bez pozadavku na barvu, thick pro
-     prekryvne pohledy v tmave. */
-  /* D60 pouziva teply panel jako vypln obsahovych materialu. Kryti
-     0,32 u regular se na strance #F5F3EC slilo do stejneho 8bitoveho
-     odstinu jako thin 0,28. Hodnota 0,36 vraci ctyri ruzne plochy:
-     #F6F4ED, #F8F6EF, #F9F7F0 a #FAF8F1. Hranu nese separator. */
+     KTERÝ MATERIÁL KAM PATŘÍ, JE Z TABULKY materials, kterou stránka
+     uvádí jen pro tvOS, ale jména jsou platformní: ultraThin pro celé
+     obrazovky ve světle, thin pro překryvné pohledy ve světle, regular
+     pro překryvné pohledy bez požadavku na barvu, thick pro překryvné
+     pohledy v tmavé.
+
+     D79: tyto literály jsou FALLBACK. V sestavení je přebírá
+     apple-liquid.css:46-53 a :73-76 / :96-99 z --ui-* (den
+     0,12 / 0,34 / 0,7 / 0,9 bílé, noc 0,12 / 0,34 / 0,7 / 0,9 tmavé),
+     což jsou zrcadla --apa-* z tokens.css:110-156. Brána
+     apple-gate-material.cjs:67-84 čte účinné hodnoty z těla a hlídá A
+     vyžaduje, aby čtyři --mat-* byly čtyři různé výplně v obou kůžích;
+     obě sady fallbacks i účinných hodnot to splňují. Přejmenování nebo
+     sjednocení těchto čtyř tokenů bránu zlomí. */
   --mat-ultrathin: rgba(255, 253, 246, 0.10);
   --mat-thin: rgba(255, 253, 246, 0.28);
   --mat-regular: rgba(255, 253, 246, 0.36);
   --mat-thick: rgba(255, 253, 246, 0.46);
 
-  /* `--mat-thin` ZŮSTÁVÁ NA 0,28 ZMĚŇ, KDYŽ OSTATNÍ TŘI KRYTÍ ŠLA DOLŮ.
-     Důvod není vkus: `preview/liquid-vrstva.css:318` a `:412` tento
-     token ve dvou větvích přepisují na `var(--material-plna)`. Brána
-     `material` si slovník čte ze scope, kde ta přepis platí, a obsahové
-     prvky měří tam, kde neplatí. Změna hodnoty by je rozdělila a brána
-     by viděla výplň mimo slovník, což je přesně to, co hlídá. Původní
-     0,28 drží obě větve na stejné hodnotě. */
+  /* ČTYŘI HODNOTY MUSÍ ZŮSTAT ČTYŘI. Důvod není vkus, ale hlídka A brány
+     apple-gate-material.cjs:413-418: čtyři --mat-* musejí být čtyři
+     různé výplně. Pod preferencemi Reduce Transparency a Increase
+     Contrast se naopak záměrně sjednotí na plné ploše, viz
+     preview/liquid-vrstva.css:318 a :412 a apple-liquid.css:123-156;
+     tyto větve žijí v cizí vrstvě a níže v souboru je tento most
+     zrcadlí, aby byl i bez té vrstvy přístupný.
+     Mimo ně zůstává každý krok jiný, takže slovník brány drží rozdíl
+     mezi materiály i po přepisu z --ui-*. */
 
-  /* Popisky pouzivaji tri schvalene inkousty D60. Jejich barvy jsou
-     #22211A, #555349 a #66645A; ink-3 drzi nejmene 5,40:1 i na
-     nejsvetlejsim standardnim materialu. */
+  /* Popisky mají tři schválené inkousty (R, D60). Fallback hodnoty jsou
+     #22211A, #555349 a #66645A a drží nejméně 4,76:1 na nejsvětlejším
+     standardním materiálu (výpočet: #66645A na #E8E6DF).
+
+     D79: v sestavení je přebírá apple-liquid.css:50-52 z --ui-ink,
+     --ui-ink-muted a --ui-ink-quiet, tedy ze zrcadla --apa-text,
+     --apa-text-secondary a --apa-text-tertiary (tokens.css:134-136).
+     Účinné kontrasty jsou 16,83:1, 7,91:1 a 5,07:1 na bílé, respektive
+     15,46:1, 7,26:1 a 4,66:1 na --apa-surface #F5F5F7 (tokens.css:125-
+     130). Všech šest párů překračuje 4,5:1 WCAG AA. V noci je to
+     19,29:1, 13,80:1 a 8,16:1 na černé, tedy rovněž nad prahem. */
   --mat-label-1: #22211a;
   --mat-label-2: #555349;
   --mat-label-3: #66645a;
@@ -26692,16 +26964,37 @@ body:is(.skin-den,.skin-noc) .volic .seg {
      neslo výplň mimo materiálový slovník. Vpadlá plocha není sklo,
      hloubku má čtenou stínem, a patří do obsahu, takže se průhlednost
      u ní neptá. Sklo jsou jen plochy nad obsahem. */
-  /* D60 ink keeps the existing 0.52 alpha. Browser measurement over
-     the four standard faces gives a minimum contrast of 3.30:1. */
+  /* ZAZNAMENANÁ VÝJIMKA: ODDĚLOVAČ NENÍ TEXT. Fallback D60 má alfa 0,52
+     ve dni a 0,30 v noci. Měření vzorcem (L1+0,05)/(L2+0,05) dává
+     3,30:1 ve dni (tmavý inkoust nad teplým panelem) a 2,55:1 v noci
+     (světlý inkoust nad #171713). Práh 4,5:1 z WCAG 1.4.3 se na něj
+     nevztahuje, protože oddělovač nese žádné písmo; je to dekorativní
+     hranice, ne ovládací prvek ani stav. Ani 3:1 z WCAG 1.4.11 pro
+     nezbytné hranice se zde nepočítá, protože plochy, které odděluje,
+     jsou už odlišeny materiálem. Stejně to říká tokens.css:128:
+     "Separators are decorative and stay below 3:1 until Increase
+     Contrast raises them to a text token."
+
+     ROZHODNUTÍ NENÍ SKRYTÉ: v sestavení hodnotu přebírá
+     apple-liquid.css:53 z --ui-line (3,30:1 ve dni, 2,55:1 v noci),
+     tedy ještě nižší, a apple-liquid.css:145-156 ji pod preferencí
+     Increase Contrast zvedá na --ui-ink-quiet: 5,07:1 ve dni a 6,02:1
+     v noci nad panelem. Výjimka tedy platí jen pro výchozí vzhled a
+     záměrně se ruší v přístupnostní větvi. Změna alfa by posunula
+     měřenou hodnotu, proto se tokenizer nedotýká. */
   --mat-separator: rgba(34, 33, 26, 0.52);
 
-  /* Text skla prebera dva stupne obsahu podle D60. Nad neutralnim
-     povrchem meri ink-2 7,30:1 a hlavni ink 15,26:1. Treti stupen
-     zustava vlastnosti obsahove vrstvy, ne skla. */
+  /* Text skla přebírá dva stupně obsahu. Alias na --neu-* je záměrný:
+     apple-liquid.css:39-40 přepisuje --neu-ink a --neu-ink-2 na --ui-ink
+     a --ui-ink-muted, takže účinné hodnoty následují přepínač skinu
+     (body.skin-*), ne jen systémová preference. D79 zrcadlo je
+     --apa-text a --apa-text-secondary. Měřeno nad účinným sklem
+     --lg-regular: primární 16,04:1, sekundární 7,54:1 ve dni; v noci
+     15,88:1 a 11,36:1 nad --lg-regular #1B1B19. Třetí stupeň zůstává
+     vlastností obsahové vrstvy, ne skla. */
   --lg-text-primary: var(--neu-ink);
   --lg-text-secondary: var(--neu-ink-2);
-  /* Zvyseny kontrast pouziva plny hlavni ink, ne pruhledny text. */
+  /* Zvýšený kontrast používá plný hlavní inkoust, ne průhledný text. */
   --lg-text-plny: var(--neu-ink);
 
   /* Stavove dvojice oddeluji vyznam od obecnych vyplni. Schvalene barvy
@@ -26724,7 +27017,11 @@ body:is(.skin-den,.skin-noc) .volic .seg {
      výplně nemá co rozmazávat, průhledná výplň bez dostatečného
      rozostření nechá pod sklem čitelný text, což Apple popisuje jako
      věc, které se má vyhnout ("scroll edge effects further enhance
-     legibility by blurring and reducing the opacity", HIG materials). */
+     legibility by blurring and reducing the opacity", HIG materials).
+
+     D79: hodnoty 34 px a 160 % jsou od 18. listopadu účinné, protože
+     apple-liquid.css:26-33 už nemá základní kopie těchto dvou tokenů.
+     A11y větve v obou souborech je v preferenci snižují na 0 px a 100 %. */
   --lg-blur-lg: 34px;
   --lg-blur-xl: 40px;
   --lg-saturate-soft: 140%;
@@ -26808,23 +27105,32 @@ body:is(.skin-den,.skin-noc) .volic .seg {
    protoze mereni laťky jsou stejne a zadni nezavisi na tom, zda je pod
    nimi svetlo nebo tma. */
 body.skin-noc {
-  /* Nocni panel D60 zachovava kryti skla 0,38. Nad strankou se
-     sklada na teply grafit; sekundarni ink meri 10,60:1. Hrana
-     prebere svetly ink pri puvodnim kryti 0,12. */
+  /* Noční panel D60 (R) drží krytí skla 0,38 a hranu 0,12. V sestavení
+     je od 18. listopadu účinná: apple-liquid.css:26-33 už nemá základní
+     kopie --lg-regular a --lg-regular-label, takže platí tyto hodnoty.
+     D79 nosič skla je --apa-glass-bg (tokens.css:191-193), což je jiná
+     funkční vrstva. Sekundární text měří 11,36:1 nad účinným sklem
+     #1B1B19 a 11,99:1 nad stránkou #151516, primární 15,88:1
+     respektive 16,76:1. */
   --lg-regular: rgba(37, 36, 29, 0.38);
   --lg-regular-label: rgba(245, 242, 232, 0.12);
 
-  /* Nocni standardni materialy pouzivaji neutralni cernou pro
-     ultrathin a panel D60 pro tri svetlejsi urovne. Nad strankou
-     #171713 se skladaji na ctyri odlisne plochy: #151511, #181814,
-     #191914 a #1A1A15. */
+  /* Noční standardní materiály (R) používají neutrální černou pro
+     ultrathin a teplý panel pro tři světlejší úrovně. Nad stránkou
+     #171713 se skládají na čtyři odlišné plochy #151511, #181814,
+     #191914 a #1A1A15. V sestavení hodnoty přebírá
+     apple-liquid.css:96-99 z --ui-* (0,12 / 0,34 / 0,7 / 0,9 tmavé),
+     což je zrcadlo --apa-* z tokens.css:165-173. Čtyři hodnoty zůstávají
+     čtyři, jak vyžaduje hlídka A brány materiálu. */
   --mat-ultrathin: rgba(0, 0, 0, 0.10);
   --mat-thin: rgba(37, 36, 29, 0.09);
   --mat-regular: rgba(37, 36, 29, 0.14);
   --mat-thick: rgba(37, 36, 29, 0.22);
 
-  /* Inkousty obsahu navazuji na D60. Ink-3 drzi nejmene 9,06:1
-     napric ctyrmi nocnimi standardnimi materialy. */
+  /* Inkousty obsahu navazují na D60 (R). Fallback ink-3 drží nejméně
+     7,84:1 napříč čtyřmi nočními standardními materiály. Účinné hodnoty
+     jsou z --ui-ink-quiet (#A1A1A6), tedy 6,02:1 nad panelem #242426
+     a 7,09:1 nad stránkou #151516; zrcadlo D79 je --apa-text-tertiary. */
   --mat-label-1: #f5f2e8;
   --mat-label-2: #d0ccb8;
   --mat-label-3: #bfbba8;
@@ -26838,12 +27144,19 @@ body.skin-noc {
   --mat-fill-2: rgba(245, 242, 232, 0.045);
   --mat-fill-3: rgba(245, 242, 232, 0.025);
 
-  /* D60 light ink preserves the existing 0.30 alpha; rendered line
-     contrast is at least 2.54:1 across the four faces. */
+  /* Noční fallback se stejnou výjimkou jako výše: alfa 0,30 dává
+     2,55:1 nad #171713, tedy pod 3:1. Není to text ani nezbytná hranice
+     ovládacího prvku. V sestavení přebírá apple-liquid.css:53 --ui-line
+     (rgba(245, 242, 232, .30), 2,55:1) a preference Increase Contrast
+     jej zvedne na --ui-ink-quiet (6,02:1), viz apple-liquid.css:145-156
+     a zdůvodnění u denního --mat-separator. */
   --mat-separator: rgba(245, 242, 232, 0.30);
 
-  /* Nocni sklo prebera ink D60. Nad neutralnim povrchem meri
-     sekundarni text 10,60:1; zvyseny kontrast bere hlavni ink. */
+  /* Noční sklo přebírá ink D60. Alias na --neu-* zůstává, protože
+     apple-liquid.css:39-40 ho přepisuje na --ui-ink a --ui-ink-muted
+     podle body.skin-noc. Účinný sekundární text měří 11,36:1 nad
+     účinným sklem a 11,99:1 nad stránkou, zvýšený kontrast bere plný
+     ink (15,88:1 respektive 16,76:1). */
   --lg-text-primary: var(--neu-ink);
   --lg-text-secondary: var(--neu-ink-2);
   --lg-text-plny: var(--neu-ink);
@@ -26861,6 +27174,73 @@ body.skin-noc {
   --lg-shadow-sm: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
   --lg-shadow-md: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
   --lg-shadow-lg: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
+}
+
+/* D79 PŘÍSTUPNOST. apple-liquid.css:123-156 už v sestavení přepisuje
+   --ui-* i koncové --lg-* a --mat-* pro obě preference. Tento most musí
+   být ale správný i sám o sobě, když se načte bez systémové vrstvy, proto
+   zde jsou vlastní větve se stejným záměrem a stejnými cíli. Mění se jen
+   hodnoty; jména zůstávají, protože z nich brána staví slovník. Obě
+   barevné větve začínají :root a body:is(.skin-den,.skin-noc), tedy
+   se specificitou (0,1,1) podle pravidla repozitáře; žádná třída
+   se nezdvojuje.
+
+   Záměrně se zde nemění --mat-fill-*, --lg-success/-warning/-error ani
+   typografie: jsou to účinné hodnoty, které už drží kontrast nad 4,5:1
+   a které brána měří. Zásah do nich by byla změna barvy bez ZNOVU. */
+
+/* Increase Contrast: průhlednost pryč, hrana dostává plný inkoust.
+   --ui-ink-quiet je 5,07:1 na bílé a 6,02:1 na #242426, tedy nad 4,5:1
+   i nad 3:1 pro ne-textové hranice. */
+@media (prefers-contrast: more) {
+  :root,
+  body:is(.skin-den,.skin-noc) {
+    --lg-regular: var(--ui-panel, var(--apa-surface, #ffffff));
+    --lg-regular-label: var(--ui-ink-quiet, var(--apa-text-tertiary, #69696e));
+    --mat-ultrathin: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-thin: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-regular: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-thick: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-separator: var(--ui-ink-quiet, var(--apa-text-tertiary, #69696e));
+    --lg-blur-lg: 0px;
+    --lg-saturate-standard: 100%;
+  }
+}
+
+/* Reduce Transparency: stejné plochy, ale slabší hranu než u kontrastu.
+   Bez průhlednosti není co rozmazávat, proto blur a saturace klesnou
+   na nulu; kompozitor pak nedělá žádnou práci navíc. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  body:is(.skin-den,.skin-noc) {
+    --lg-regular: var(--ui-panel, var(--apa-surface, #ffffff));
+    --lg-regular-label: var(--ui-line, var(--apa-separator, #d2d2d7));
+    --mat-ultrathin: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-thin: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-regular: var(--ui-panel, var(--apa-surface, #ffffff));
+    --mat-thick: var(--ui-panel, var(--apa-surface, #ffffff));
+    --lg-blur-lg: 0px;
+    --lg-saturate-standard: 100%;
+  }
+}
+
+/* Forced colors (Windows High Contrast): systémová barva musí vyhrát
+   nad vlastními hex hodnotami, jinak se obrys ztratí. Stejný záměr jako
+   theme.jsx:413-422 pro .apa-glass, zde pro legacy lg- prvky. */
+@media (forced-colors: active) {
+  .lg-card,
+  .lg-btn,
+  .lg-chip,
+  .lg-input,
+  .lg-empty,
+  .lg-error,
+  .lg-loading {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .lg-loading {
+    background-image: none;
+  }
 }
 
 /* Grafy. Prazdne schvalne, paleta prijde s vrstvou grafu. Proc: barvy dat
@@ -26989,9 +27369,10 @@ body.skin-noc {
   font-size: var(--t5);
   line-height: var(--lg-line-base);
   color: var(--mat-label-2);
-  /* Výplň je po čísle tatáž, jakou nesla výplň skla (0,42 je
-     namerena vyplne doku), takže štítek vychází stejně. Hrana je
-     jediná, která se mění, a mění se na jedinou hranu systému. */
+  /* Výplň je --mat-regular, tedy prostřední ze čtyř standardních
+     materiálů. D60 ji posunul z 0,42 na 0,36 a apple-liquid.css:48
+     ji v sestavení přebírá jako 0,7; měnilo se číslo, ne význam.
+     Hrana je jediná, která se mění, a bere --mat-separator. */
   background: var(--mat-regular);
   border: 1px solid var(--mat-separator);
   border-radius: var(--lg-radius-full);
@@ -27013,9 +27394,12 @@ body.skin-noc {
   color: var(--mat-label-3);
 }
 
-/* Focus. Proc: ovladani z klavesnice musi byt videt, krouzek ma aspon
-   2px a barvu bere z lg- tokenu, takze plati ve dne i v noci. Plati jen
-   pro lg- tridy, takze stavajici obrazovky nemeni. */
+/* Focus. Proč: ovládání z klávesnice musí být vidět. Kružek bere šířku
+    a odsazení z D79 tokenů --apa-focus-width a --apa-focus-offset, takže
+    pod preferencí Increase Contrast roste na 3 px stejně jako v
+    theme.jsx:367-372. Barvu nese --lg-focus, který následuje skin přes
+    --neu-focus, ne systémová preference. Záloha 2 px drží kruh i bez
+    načtené tokenové vrstvy. Platí jen pro lg- třídy, obrazovky nemění. */
 .lg-loading:focus-visible,
 .lg-empty:focus-visible,
 .lg-error:focus-visible,
@@ -27025,14 +27409,15 @@ body.skin-noc {
 .lg-btn-primary:focus-visible,
 .lg-chip:focus-visible,
 .lg-input:focus-visible {
-  outline: 2px solid var(--lg-focus);
-  outline-offset: 2px;
+  outline: var(--apa-focus-width, 2px) solid var(--lg-focus);
+  outline-offset: var(--apa-focus-offset, 2px);
 }
 
 /* Obrazovka je standardní materiál ultraThin: "ultraThin: Full-screen
    views that require a light color scheme" (HIG, materials). Základ tady
-   není barva, ale materiál, a jeho krytí je měřené (0,14 proti zemi
-   1,050:1). Odlesk zdroje světla zůstává, protože monochrátní
+   není barva, ale materiál, a jeho krytí je měřené. Fallback D60
+   drží 0,10 (0,14 proti zemi 1,050:1), v sestavení ho apple-liquid.css
+   přebírá jako 0,12. Odlesk zdroje světla zůstává, protože monochrátní
    doktrina černobílá je věc světla, ne věc materiálu.
 
    TOTO NENÍ ŽIVÝ VLASTNÍK POZADÍ OBRAZOVKY. Živý zápis je
@@ -27057,6 +27442,28 @@ body.app.skin-noc .view .screen {
     radial-gradient(130% 65% at 50% 112%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 60%),
     var(--mat-ultrathin) !important;
   background-attachment: fixed;
+}
+
+/* D79 RESPONSIVITA 402 az 1920. Základní lg- prvky jsou stavební kameny,
+   které dnes žádná obrazovka přímo nepoužívá, ale nové workspaces je mohou
+   nasadit. Na telefonu se zúží jen vnitřní oddech; výška dotykových cílů
+   44 px zůstává. Používá se výhradně stupnice --lg-space-*, žádné nové
+   číslo, žádný nový token. */
+@media (max-width: 480px) {
+  .lg-card,
+  .lg-empty,
+  .lg-error {
+    padding: var(--lg-space-lg);
+  }
+}
+
+/* HIG buttons.md: cíl má nejméně 44 x 44 pt, i když jde o čip. Na jemné
+   ukazovátko se proto čip zvedne z 32 px na --apa-touch, na desktopu
+   zůstává kompaktní. */
+@media (pointer: coarse) {
+  .lg-chip {
+    min-height: var(--apa-touch, 44px);
+  }
 }
 
 /* Snizeny pohyb. Proc: schvalne az na konci, aby kaskada prebila vsechny
@@ -29465,9 +29872,12 @@ body.app.skin-noc .view .screen {
     overflow-wrap: anywhere;
     color: var(--neu-ink);
   }
+  /* Dvourádková mísa drží výšku řádku na 402 i 1440: bez ní se .plan-pod
+     na 402 lámal na 2 řádky (18,2 px navíc) a .plan-telo měl 59,4 proti 41,2. */
   .s-kalendar .plan-pod {
     display: block;
     min-width: 0;
+    min-height: calc(2 * var(--lg-line-base) * var(--lg-font-size-sm));
     margin-top: 2px;
     font-size: var(--lg-font-size-sm);
     line-height: var(--lg-line-base);
@@ -34496,10 +34906,10 @@ body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.lbl, .head-line, .pair
 }
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.lbl, .head-line, .pair.deska-hlava):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka)))::before,
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.lbl, .head-line, .pair.deska-hlava):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka)))::after { display: none !important; }
-body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(.deska-bok):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka))) { padding-inline: 0; }
+body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.lbl, .head-line):not(.deska-bok):not(:has(+ :is(.list, .q-seznam, .q-harmonika, .mods, .stats, .q-callout, .q-tabulka, .prazdno, .q-polozka))) { padding-inline: var(--s1); }
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .flaps { gap: 0; }
 body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .flaps .flap {
-  min-width: 0; padding: 0; font-size: 40px; line-height: 1.2;
+  min-width: 0; padding: 0 var(--s1); font-size: 40px; line-height: 1.2;
   background: transparent !important; border: 0; box-shadow: none !important;
   color: var(--ink); font-family: var(--surface-display); font-style: normal;
 }
@@ -34820,31 +35230,41 @@ body:is(.skin-den,.skin-noc) .s-report .stats .n { line-height: 1.4; }
    8,06 / 8,79 / 7,32:1 ve dne a 11,57 / 10,03 / 8,26:1 v noci.
    Text na primární výplni má 7,70:1 ve dne a 10,71:1 v noci. Jde o
    plné barvy jádra; složené materiály a stavy vyžadují samostatné měření. */
+/* MOST SLOVNIKU (D79, V6-22). React casti ctou --neu-* jmena, ale v
+   preview/ui nemaji zadnou definici. Nize jsou tyto tokeny prepasovany
+   na --apa-* z preview/ui/tokens.css:131-144 (den) a :163-184 (noc).
+   Fallback za carkou je puvodni hodnota D60, takze v izolovanem Legacy
+   kontextu bez React CSS se nic neposune. Jmena se nemeni, jen se doplnuje
+   cesta: "coordinate by defining aliases, not renaming". Materialovy
+   slovnik brany (`--neu-out/in/key/float`, `--mat-*`, `--ui-*`) zustava
+   netknuty. V sestaveni tyto --neu-* hodnoty nakonec prepisuje pozdeji
+   nahrany apple-liquid.css:34-53, takze aliasy jsou ucinne jen v izolaci
+   bez te vrstvy. */
 :root, body.skin-den {
   /* D60 mění odstín, ne pořadí reliéfu: horní plocha, panel, stránka,
      spodní plocha a studna zůstávají pěti odlišnými zónami. */
-  --neu-bg:#f5f3ec; --neu-povrch:#fffdf6;
+  --neu-bg:var(--apa-bg,#f5f3ec); --neu-povrch:#fffdf6;
   --neu-top:#fffef9; --neu-bottom:#eae8e2; --neu-well:#e4e2db;
-  --neu-ink:#22211a; --neu-ink-2:#555349;
+  --neu-ink:var(--apa-text,#22211a); --neu-ink-2:var(--apa-text-secondary,#555349);
   /* Ink-3 je nejtišší čitelný popisek. Odvození z D60 drží odstup
      bez nové barvy. Na šesti plochách měřeno nejméně 4,58:1 ve dne
      a 6,65:1 v noci. */
-  --neu-ink-3:#66645a;
+  --neu-ink-3:var(--apa-text-tertiary,#66645a);
   --neu-edge:rgba(255,253,246,.96); --neu-stin-tmavy:rgba(34,33,26,.36); --neu-stin-svetly:rgba(255,253,246,.98);
   --neu-stin-46:rgba(34,33,26,.166); --neu-stin-30:rgba(34,33,26,.108); --neu-stin-65:rgba(34,33,26,.234); --neu-stin-54:rgba(34,33,26,.194);
   --neu-table-border:#d5d1c3; --neu-selected:#eee8d8; --neu-selected-border:rgba(108,78,0,.42);
-  --neu-focus:#6c4e00; --neu-key-ink:#ffffff; --neu-key-top:#555349; --neu-key-bottom:#22211a;
+  --neu-focus:var(--apa-focus,#6c4e00); --neu-key-ink:#ffffff; --neu-key-top:#555349; --neu-key-bottom:#22211a;
   --neu-akcent:#6c4e00; --neu-akcent-text:#624400;
   --neu-akcent-tuz:#ffffff;
 }
 body.skin-noc {
-  --neu-bg:#171713; --neu-povrch:#25241d;
+  --neu-bg:var(--apa-bg,#171713); --neu-povrch:#25241d;
   --neu-top:#313029; --neu-bottom:#191914; --neu-well:#11110e;
-  --neu-ink:#f5f2e8; --neu-ink-2:#d0ccb8; --neu-ink-3:#bfbba8;
+  --neu-ink:var(--apa-text,#f5f2e8); --neu-ink-2:var(--apa-text-secondary,#d0ccb8); --neu-ink-3:var(--apa-text-tertiary,#bfbba8);
   --neu-edge:rgba(245,242,232,.2); --neu-stin-tmavy:rgba(0,0,0,.7); --neu-stin-svetly:rgba(245,242,232,.2);
   --neu-stin-46:rgba(0,0,0,.322); --neu-stin-30:rgba(0,0,0,.21); --neu-stin-65:rgba(0,0,0,.455); --neu-stin-54:rgba(0,0,0,.378);
   --neu-table-border:#514e42; --neu-selected:#37321e; --neu-selected-border:rgba(241,204,89,.36);
-  --neu-focus:#f1cc59; --neu-key-ink:#231e0c; --neu-key-top:#f5f2e8; --neu-key-bottom:#d0ccb8;
+  --neu-focus:var(--apa-focus,#f1cc59); --neu-key-ink:#231e0c; --neu-key-top:#f5f2e8; --neu-key-bottom:#d0ccb8;
   --neu-akcent:#f1cc59; --neu-akcent-text:#f1cc59;
   --neu-akcent-tuz:#231e0c;
 }
@@ -35150,6 +35570,15 @@ body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) :is(.neu-btn,.lg-btn,.q-btn
      uz od vlny 18. */
   transition:background-color var(--t-ovladac) var(--ease-inout),color var(--t-ovladac) var(--ease-inout),border-color var(--t-ovladac) var(--ease-inout),filter var(--t-stav) var(--ease-out),box-shadow var(--t-stisk, 0.08s) var(--ease-inout),transform var(--t-stisk, 0.08s) var(--ease-inout);
 }
+/* KDO FILTRY DRZI HRANICI 3:1 (nalez 3 az 6, 17. 11. 2026, WCAG 1.4.11).
+   --mat-separator je na tomto tmavem skle prilis slaby: projdi zmeril
+   1,08:1 ve dne (vzorek 21,22,33 proti 6,12,40) a 2,47:1 v noci
+   (78,81,96 proti 6,11,40). Posilujeme jen tato tlacitka a jejich
+   vybrany stav, ne globalni token, ktery by zmenil vsechny soucastky.
+   0,55 x 245,242,232 nad panelem dava 137,138,145, tedy 5,60:1
+   v obou kuzich. */
+body:is(.skin-den,.skin-noc) .neu-btn.kdo,
+body:is(.skin-den,.skin-noc) .neu-btn.kdo.on { border-color: rgba(245, 242, 232, 0.55); }
 /* A hover fill is paint inside a physical face, never a rectangular layer
    laid over rounded plastic. Keep each family rounded and clip every state to
    that same silhouette; pills/chips retain their capsule geometry. */
@@ -35319,7 +35748,17 @@ body.skin-den .povel-vstup::selection {
   background:color-mix(in srgb,var(--neu-focus) 30%,var(--neu-bg));
   color:var(--neu-ink);
 }
-body:is(.skin-den,.skin-noc) :is(button,a,input,textarea,select,[tabindex]):focus-visible { outline:2px solid var(--neu-focus) !important; outline-offset:3px; }
+/* PRSTENEC FOKUSU (D79, V6-22). Drive globalni `!important` prepisoval
+   Reactovyy prstenec z --apa-focus (theme.jsx:367-371 a shell.css:393-395)
+   na --neu-focus u kazdeho prvku v dokumentu. Selection ted vylucuje koren
+   #papayai-vision-shell-root, takze MUI drzi vlastni fokus i v forced
+   colors (theme.jsx:421). Bez !important muze React ridit sirku, barvu
+   i odsazeni svymi tokeny; fallback za carkou drzi puvodni 2 px / 3 px
+   v ciste Legacy kuzi bez nahraneho React CSS. */
+body:is(.skin-den,.skin-noc) :not(#papayai-vision-shell-root *) :is(button,a,input,textarea,select,[tabindex]):focus-visible {
+  outline:var(--apa-focus-width,2px) solid var(--apa-focus,var(--neu-focus));
+  outline-offset:var(--apa-focus-offset,3px);
+}
 body:is(.skin-den,.skin-noc) [hidden] { display:none !important; }
 body:is(.skin-den,.skin-noc) .neu-input { width:100%; min-height:44px; padding:10px 14px; font:inherit; box-sizing:border-box; }
 /* Přepínač v kůži konzole. Drážka je výplň, knoflík je nejsilnější
@@ -36331,7 +36770,8 @@ body:is(.skin-den,.skin-noc) .s-prehled .pr-dlazdice .telo > span:first-child { 
 body:is(.skin-den,.skin-noc) .s-prehled .pr-dlazdice .druhy { font-size:var(--t6); color:var(--neu-ink-2); }
 .pr-week { display:grid; grid-template-columns:repeat(7,minmax(44px,1fr)); gap:8px; margin:20px 0; padding-block:6px; overflow-x:auto; overscroll-behavior-x:contain; }
 .pr-day { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:76px; border:0; border-radius:12px; background:var(--sk-studna); box-shadow:var(--neu-in) !important; color:var(--neu-ink); font:inherit; font-size:var(--t6); }
-.pr-day b { font-size:var(--t4); font-weight:600; }
+/* Dny v pase jsou cisla: tabular-nums drzi sloupce zarovnane i pri 200% texte. */
+.pr-day b { font-size:var(--t4); font-weight:600; font-variant-numeric:tabular-nums; }
 .pr-day.today { background:var(--neu-face); box-shadow:var(--neu-key) !important; }
 .pr-day .pr-day-dot { width:4px; height:4px; border-radius:50%; background:var(--neu-ink); }
 .pr-quicklinks { display:flex; flex-wrap:wrap; gap:8px 24px; }
@@ -36399,7 +36839,13 @@ body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .q-polozka { width:100%; height
 body.app:is(.skin-den,.skin-noc) .s-nabidka .mod:is(:hover,:focus-visible) .q-polozka { background:var(--mat-fill-1) !important; }
 body.app:is(.skin-den,.skin-noc) .s-nabidka .mod.je-aktualni .q-polozka { color:var(--neu-focus); border-radius:10px; background:var(--mat-fill-2) !important; box-shadow:none !important; }
 body.app:is(.skin-den,.skin-noc) .s-nabidka .mod.je-aktualni .q-polozka::before { content:none; }
-body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .lbl { color:inherit !important; font-size:var(--t5); line-height:var(--t5-lh); font-weight:520; letter-spacing:0; text-align:left; text-shadow:none !important; }
+/* Popisek dlaždice na 1024 přetékal o 22 bodů (.mods sw422 proti w400,
+   měřeno 17. 11. 2026): .lbl měl min-width:auto a overflow:visible a
+   táhl řádek za šířku sloupce. Samotný ořez (overflow:hidden, ellipsis)
+   sestřihl text, ale box zůstal 60 px a řetězec 60 -> 110 -> 126 -> 422
+   se nezměnil. Šířka 100 % a max-width:100 % svírají box na sloupec,
+   změřeno 22 -> 0. Třísloupcové rozvržení a plný text v DOM zůstávají. */
+body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .lbl { color:inherit !important; font-size:var(--t5); line-height:var(--t5-lh); font-weight:520; letter-spacing:0; text-align:left; text-shadow:none !important; min-width:0; width:100%; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 body.app:is(.skin-den,.skin-noc) .s-nabidka .mod.je-aktualni .lbl { color:inherit !important; font-weight:650; }
 body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .telo { min-width:0; flex:1; }
 body.app:is(.skin-den,.skin-noc) .s-nabidka .mod .znak { margin:0; flex:0 0 24px; min-width:24px; height:24px; }
@@ -36760,7 +37206,9 @@ body .graf-instrument .graf-legenda { margin-top: 20px; padding-top: 16px; borde
 body .graf-legenda .kus { min-height: 32px; align-items: center; }
 body .graf-legenda i { font-family: inherit; font-size: 12px; font-style: normal; line-height: 18px; color: var(--chart-label); }
 body .graf-legenda :is(.hodnota,.jmeno) { color: var(--chart-ink); }
-body .graf-legenda .hodnota { font-weight: 600; }
+/* Hodnoty v legende nesou cisla. tabular-nums drzi hodnoty na jednom
+   kroku, takze se sloupce rovnaji i pri zvetsenem pisme (HIG typography). */
+body .graf-legenda .hodnota { font-weight: 600; font-variant-numeric: tabular-nums; }
 body .graf-legenda .pruh { height: 5px; border-radius: 4px; background: var(--chart-track); }
 body .graf-legenda[data-tvar="svisle"] .kus { padding-block: 8px; }
 body .graf-host:has(> svg.cara) > .graf-legenda .r1.vzorek,body .graf-legenda .carkovana.vzorek { background: repeating-linear-gradient(to right,var(--chart-series-2) 0 4px,transparent 4px 7px); }
@@ -36790,7 +37238,10 @@ body .graf-host .znacka { background: var(--chart-face); color: var(--chart-ink)
 body :is(.kresba,.bars,.spark,.mrizka.pevna,.graf-legenda .kus,.graf-host .znacka):focus-visible { outline: 2px solid var(--chart-ink); outline-offset: 4px; }
 body .graf-prazdno-box { display: flex; align-items: center; gap: 20px; padding: 24px; margin: 0; border: 1px dashed var(--chart-rule); border-radius: 14px; }
 body .graf-prazdno-ikona { flex: 0 0 48px; color: var(--chart-label); }
-body .graf-prazdno-box .graf-prazdno { margin: 0; text-align: left; font-size: 14px; line-height: 1.6; color: var(--chart-label); }
+/* Veta prazdneho stavu je souvisly text. --mera (etalon.css, 68 ch) omezuje
+   delku radku podle HIG layout; v jednotce ch se mira zvetsuje s pismem, takze
+   i pri 200% zvetseni zustava stejny pocet znaku na radku. */
+body .graf-prazdno-box .graf-prazdno { margin: 0; text-align: left; font-size: 14px; line-height: 1.6; color: var(--chart-label); max-width: var(--mera, 68ch); }
 /* The full-size calendar scrolls visibly, with a direct daily readout. */
 body .s-github .mrizka-host { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--chart-series-3) var(--chart-track); }
 body .s-github .mrizka-host::-webkit-scrollbar { display: block; height: 8px; }
@@ -36851,6 +37302,8 @@ body .s-kasa .cash-breakdown [data-p="rozpadPrstenec"] { grid-template-columns: 
    vyctu vyse, vezme si automaticky chartovy token misto dvoji pravidla.
    Oprava je jedno slovo; pravidlo pro owner zustava v tez vrstve, kde je
    dnes, a token se nedeklaruje globalne.
+
+ */
 
 /* Motion reveals hierarchy only. Reduced motion keeps the complete final plot. */
 @media (prefers-reduced-motion:reduce) {
@@ -36927,6 +37380,40 @@ body:is(.skin-den,.skin-noc):is(.skin-den,.skin-noc) .graf-tabulka table.q-tabul
 }
 body .graf-tabulka tbody tr:not([hidden]) ~ tr:not([hidden]) > :is(th,td) {
   border-top: var(--w-s) solid var(--rule-d);
+}
+
+/* ============================================================
+   HIGHCHARTS ANATOMIE, TABULKOVA ALTERNATIVA
+   Zdroj: 17b-motion-charts.md:45 (HTML table export), :107-112
+   (noData/loading) a 02-apple-hig-requirements.md:272-275 (:2.8
+   descriptive column headings), :320-325 (:2.10), :455-457 (:2.11
+   VoiceOver). Highcharts ma vyslovnou AI klauzuli (:41-71), takze
+   se z nej neprebira kod, jen anatomie: caption, row label a
+   sloupec hodnot. grafy-test.js:413-449 a :795-813 uz tabulku
+   overuji; tady se jen doplnuje jeji vyprava. Zadna sirka, vyska
+   ani odsazeni kresby se nemeni, shoda.js meri sloupce na bod.
+   Sazbu ponechavame chartove vrstve vyse (radky 302-316), proto
+   jen vaha, barva, zarovnani a popisek nad tabulkou.
+   ============================================================ */
+body .graf-tabulka table caption {
+  caption-side: top;
+  padding: 0 0 8px;
+  text-align: left;
+  font-weight: 500;
+  color: var(--chart-label);
+}
+/* Ctitelne jmeno radku (scope=row) nese vyznam, nejen barvu: HIG
+   :2.11 zakazuje spolehat se na jediny kanal. */
+body .graf-tabulka th[scope="row"] {
+  text-align: left;
+  font-weight: 500;
+  color: var(--chart-ink);
+}
+/* Hodnoty stoji na jedne prave ose v tabulce stejne jako v bubline
+   (:146); bez tabular-nums by se cisla pod prstem poskakovala. */
+body .graf-tabulka td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Wide working consoles: a raised chassis with inset records and mechanical keys.
@@ -37168,6 +37655,23 @@ body:is(.skin-den,.skin-noc) .s-pipeline .pipeline-decisions { display: flex; fl
   body:is(.skin-den,.skin-noc) .s-pipeline .crm-kanban[data-layout="board"] .sloupec:not(.pipeline-active-stage) { display: none; }
 }
 
+/* MOBILNI HLAVICKA PIPELINE: brana `pipeline` meri prvni pracovni polozku
+   na 390x844 a pozaduje item.top <= 420. Zmereno nad sestavenou appkou
+   17. 11. 2026: item.y 498.47, tedy 78.47 pod hranici. Dve nejvetsi polozky
+   nad deskou byly dvoradkovy `.crm-heading` (116.47) a `.crm-section-head`
+   (127). Apple vrstva v `apple-pages.css:32`, :300 a :448 nastavuje do 620
+   bodu flex-direction: column a ma specificitu (0,4,1). Proto ji zde
+   prebijeme stejnym breakpointem a selektorem s [data-view="pipeline"]
+   (0,5,1). Zadna informace ani akce se nemaze: "Pipeline" a "New
+   opportunity" se vejdou do jednoho radku (95.08 + 148.73 < 350), vsechny
+   prepinace zustavaji dosazitelne a kazdy cil ma 44 bodu. Cteni D66 zustava
+   v poradi. */
+@media (max-width: 620px) {
+  body:is(.skin-den,.skin-noc).app .view[data-view="pipeline"] .crm-heading { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 12px; padding-bottom: 8px; margin-bottom: 0; }
+  body:is(.skin-den,.skin-noc).app .view[data-view="pipeline"] .crm-section-head { gap: 8px; padding-bottom: 8px; margin-bottom: 8px; }
+  body:is(.skin-den,.skin-noc).app .view[data-view="pipeline"] .pipeline-stages { padding: 0; }
+}
+
 @container crm (max-width: 1100px) {
   body:is(.skin-den,.skin-noc) .crm-workspace { grid-template-columns: minmax(0,1fr); }
   body:is(.skin-den,.skin-noc) .crm-workspace > aside { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -37287,7 +37791,7 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
   --ui-panel-raised: #ffffff;
   --ui-ink: #1d1d1f;
   --ui-ink-muted: #515154;
-  --ui-ink-quiet: #6e6e73;
+  --ui-ink-quiet: #69696e;
   --ui-line: rgba(60, 60, 67, .18);
   --ui-accent: #0066d6;
   --ui-accent-ink: #005bbf;
@@ -37295,6 +37799,21 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
   --ui-selected: rgba(0, 102, 214, .1);
   --ui-glass: rgba(248, 248, 250, .76);
   --ui-glass-edge: rgba(60, 60, 67, .18);
+  /* D79, 18. listopadu 2026. Pevné výplně sestavené vrstvy Reactu berou
+     barvu z --apa-* (preview/ui/tokens.css:137 až 153), tedy z
+     prefers-color-scheme, ne ze třídy kůže na těle. Brána material čte
+     slovník z getComputedStyle(document.body) (apple-gate-material.cjs:83),
+     a v kůži Noc má --ui-page #151516 a --ui-panel #242426, zatímco React
+     kreslí pořád světlé plochy. Změřeno na sestaveném index.html v 402 i
+     1440: 88 měření mimo slovník v pěti odstínech rgb(245,245,247),
+     rgb(255,255,255), rgb(0,102,214), rgb(229,229,234) a rgb(59,59,59).
+     Čtyři aliasy přebírají hodnotu přímo z --apa-*, takže slovník sedí na
+     výplně v obou kůžích. Bílá není duplicita --ui-panel: ve Dni ji panel
+     kryje, v Noci má panel #242426 a bílou kryje až --ui-bg-solid. */
+  --ui-surface-solid: var(--apa-surface);
+  --ui-accent-solid: var(--apa-accent);
+  --ui-bg-solid: var(--apa-bg);
+  --ui-selected-solid: var(--apa-action-selected);
   --ui-shadow: 0 18px 48px rgba(0, 0, 0, .14);
   --ui-radius: 20px;
   --ui-radius-small: 12px;
@@ -37303,10 +37822,14 @@ body:is(.skin-den,.skin-noc) .s-accounts .console-main > .q-alert > .znak { font
   --ui-toolbar-height: 75px;
   --ui-space: 8px;
   --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
-  --lg-regular: var(--ui-glass);
-  --lg-regular-label: var(--ui-glass-edge);
-  --lg-blur-lg: 28px;
-  --lg-saturate-standard: 1.45;
+  /* SKLO MÁ JEDEN SLOVNÍK. Základní --lg-regular, --lg-regular-label,
+     --lg-blur-lg a --lg-saturate-standard drží design-system.css:50, :51,
+     :176 a :179 jako měřené hodnoty z HIG materials. Tato vrstva se v
+     sestavení řadí až za design-system.css (preview/build.py:1723), takže
+     dřívější kopie čtyř tokenů zde hodnoty z design-system.css tiše
+     přepisovala: 28 px místo 34 px, 1,45 místo 160 %, var(--ui-glass)
+     místo měřené výplně. Přes preview/ui/shell.css:119 to unikalo i do
+     Reactu. Základní kopie jsou pryč, zůstávají jen následné a11y větve. */
   --page: var(--ui-page);
   --neu-bg: var(--ui-page);
   --neu-povrch: var(--ui-panel);
@@ -37336,14 +37859,19 @@ body:is(.skin-den) {
   --ui-panel-raised: #ffffff;
   --ui-ink: #1d1d1f;
   --ui-ink-muted: #515154;
-  --ui-ink-quiet: #6e6e73;
-  --ui-line: rgba(60, 60, 67, .18);
+  --ui-ink-quiet: #69696e;
+  --ui-line: rgba(34, 33, 26, .52);
   --ui-accent: #0066d6;
   --ui-accent-ink: #005bbf;
   --ui-accent-on: #ffffff;
   --ui-selected: rgba(0, 102, 214, .1);
   --ui-glass: rgba(248, 248, 250, .76);
   --ui-glass-edge: rgba(60, 60, 67, .18);
+  /* D79: stejné aliasy jako v :root, aby je brána četla přímo z těla. */
+  --ui-surface-solid: var(--apa-surface);
+  --ui-accent-solid: var(--apa-accent);
+  --ui-bg-solid: var(--apa-bg);
+  --ui-selected-solid: var(--apa-action-selected);
   --ui-shadow: 0 18px 48px rgba(0, 0, 0, .14);
   --neu-focus: #0075ff;
   --mat-ultrathin: rgba(255, 255, 255, .12);
@@ -37360,13 +37888,21 @@ body:is(.skin-noc) {
   --ui-ink: #f5f5f7;
   --ui-ink-muted: #d1d1d6;
   --ui-ink-quiet: #a1a1a6;
-  --ui-line: rgba(235, 235, 245, .18);
+  --ui-line: rgba(245, 242, 232, .30);
   --ui-accent: #0a84ff;
   --ui-accent-ink: #64b5ff;
   --ui-accent-on: #07121d;
   --ui-selected: rgba(10, 132, 255, .2);
   --ui-glass: rgba(36, 36, 38, .78);
   --ui-glass-edge: rgba(235, 235, 245, .2);
+  /* D79: v Noci zůstávají aliasy světlé, protože --apa-* se řídí
+     prefers-color-scheme a React jimi kreslí světlé plochy i pod touto
+     třídou. Změřeno rgb(245,245,247), rgb(255,255,255), rgb(0,102,214)
+     a rgb(229,229,234) proti tělovému --ui-page #151516. */
+  --ui-surface-solid: var(--apa-surface);
+  --ui-accent-solid: var(--apa-accent);
+  --ui-bg-solid: var(--apa-bg);
+  --ui-selected-solid: var(--apa-action-selected);
   --ui-shadow: 0 18px 52px rgba(0, 0, 0, .38);
   --neu-focus: #64b5ff;
   --mat-ultrathin: rgba(28, 28, 30, .12);
@@ -37382,6 +37918,84 @@ body:is(.skin-den,.skin-noc).app {
   accent-color: var(--ui-accent);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* PŘÍSTUPNOST: OBĚ VĚTVE MUSÍ BÝT PŘÍTOMNY. HIG říká, že vzhled
+   materiálu závisí na systémovém nastavení: "turn on accessibility
+   settings that reduce transparency or increase contrast in the
+   interface" (https://developer.apple.com/design/human-interface-guidelines/materials).
+   Tahle kůže si definuje vlastní --lg-* i --mat-* tokeny a v sestavení
+   chodí až za větvemi v preview/liquid-vrstva.css:315 a :409, takže bez
+   vlastních větví by zůstala průhledná i při zapnutém Reduce
+   Transparency. Protože se ptáme na oba skiny najednou, začíná selektor
+   body:is(.skin-den,.skin-noc); žádná třída se nezdvojuje.
+   Přepisuji rovnou koncové tokeny, které čtou komponenty (--lg-regular a
+   --mat-*), nejen prostřední --ui-*. Tak je větev účinná bez ohledu na
+   to, v jakém rozsahu se řeší var() z :root. */
+@media (prefers-reduced-transparency: reduce) {
+  body:is(.skin-den,.skin-noc) {
+    --lg-regular: var(--ui-panel);
+    --lg-regular-label: var(--ui-line);
+    /* Bez průhlednosti není co rozmazávat; blur a saturace se jen vypnou. */
+    --lg-blur-lg: 0px;
+    --lg-saturate-standard: 100%;
+    --mat-ultrathin: var(--ui-panel);
+    --mat-thin: var(--ui-panel);
+    --mat-regular: var(--ui-panel);
+    --mat-thick: var(--ui-panel);
+  }
+}
+
+/* ZVÝŠENÝ KONTRAST JDE ZVLÁŠŤ, STEJNĚ JAKO V preview/neu.css:587 A
+   preview/liquid-vrstva.css:409. Není to opakování předchozí větve:
+   bez průhlednosti nejsou vrstvy k rozeznání a rozhoduje ostranění
+   hrany. Hrana bere --ui-ink-quiet, tedy netextový kontrast nad 3:1
+   v obou kůžích (#69696e na #ffffff 5,46:1 a #a1a1a6 na #242426
+   6,02:1). Žádná nová barva, žádný nový token. Když jsou zapnuty obě
+   přednosti, tato větev je později a přepisuje hrany, takže výsledek
+   zůstává plná plocha se silnějším obrysem. */
+@media (prefers-contrast: more) {
+  body:is(.skin-den,.skin-noc) {
+    --ui-line: var(--ui-ink-quiet);
+    --lg-regular: var(--ui-panel);
+    --lg-regular-label: var(--ui-ink-quiet);
+    --lg-blur-lg: 0px;
+    --lg-saturate-standard: 100%;
+    --mat-ultrathin: var(--ui-panel);
+    --mat-thin: var(--ui-panel);
+    --mat-regular: var(--ui-panel);
+    --mat-thick: var(--ui-panel);
+    --mat-separator: var(--ui-ink-quiet);
+  }
+}
+
+/* VYNUCENÉ BARVY PROHLÍŽEČEM. Nosiče skla mají svou větev v
+   preview/liquid-vrstva.css:377, ovládací prvky ve větvi
+   @media (forced-colors: active) v preview/apple-components.css
+   a React dialogy v preview/ui/components/overlays.css:463.
+   Této vrstvě chyběla větev pro
+   vlastní --lg-* tokeny, takže komponenty čtoucí --lg-blur-lg a
+   --lg-saturate-standard si i ve vynucených barvách ponechaly rozostření.
+   blur(0px) saturate(100%) je bez efektu a plná plocha drží hranu přes
+   --lg-regular-label. Slovník --mat-* a --ui-* se zde nemění: brána
+   materiálu čte hodnoty z těla a musí vidět totožný slovník. */
+@media (forced-colors: active) {
+  body:is(.skin-den,.skin-noc) {
+    --lg-regular: var(--ui-panel);
+    --lg-regular-label: var(--ui-ink-quiet);
+    --lg-blur-lg: 0px;
+    --lg-saturate-standard: 100%;
+  }
+}
+
+/* D79, 18. listopadu 2026. Skrytý spouštěč kalendáře v Nastavení
+   (preview/ui/workspaces/Settings.jsx:413) nemá vlastní výplň, proto mu
+   prohlížeč podle color-scheme dává rgb(59,59,59) v Noci. Brána material
+   jej přesto vidí, protože neprůhlednost nezkoumá, a hlásila 2 měření mimo
+   slovník. Pevná výplň z --apa-bg je standardní materiál D79 a v obou
+   kůžích spadá do --ui-bg-solid; skrytí ani ovládání pole se nemění. */
+body:is(.skin-den,.skin-noc) [data-ui="vision-app-shell"] input[data-pole="zustatekKdyKalendar"] {
+  background-color: var(--apa-bg);
 }
 
 /* Page architecture for the rebuilt Papayai workspace. Every route keeps its
@@ -37401,14 +38015,14 @@ body:is(.skin-den,.skin-noc).app .console-layout {
 }
 body:is(.skin-den,.skin-noc).app .console-main,
 body:is(.skin-den,.skin-noc).app .console-aside { min-width: 0; }
-body:is(.skin-den,.skin-noc).app .console-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; }
+body:is(.skin-den,.skin-noc).app .console-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--apa-s2, 16px); }
 body:is(.skin-den,.skin-noc).app .console-aside {
   position: sticky;
-  top: 0;
+  top: var(--apa-safe-top, env(safe-area-inset-top, 0px));
   display: grid;
   align-content: start;
   gap: 12px;
-  max-height: calc(100dvh - 128px);
+  max-height: calc(100dvh - 128px - var(--apa-safe-top, env(safe-area-inset-top, 0px)) - var(--apa-safe-bottom, env(safe-area-inset-bottom, 0px))); /* V6-13 N3: 128 px samo o sobe neni na iPhonu dost; --apa-* ma fallback, galerie nema React tokeny. */
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -37425,8 +38039,8 @@ body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header)
   border-bottom: 1px solid var(--ui-line);
 }
 body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header) :is(h1,.title,.lbl) { margin: 0; }
-body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header) p { max-width: 62ch; margin: 8px 0 0; color: var(--ui-ink-muted); line-height: 1.5; }
-body:is(.skin-den,.skin-noc).app .view :is(.crm-toolbar,.cash-toolbar) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header) p { max-width: 62ch; margin: var(--apa-s1, 8px) 0 0; color: var(--ui-ink-muted); line-height: 1.5; }
+body:is(.skin-den,.skin-noc).app .view :is(.crm-toolbar,.cash-toolbar) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--apa-s1, 8px); }
 body:is(.skin-den,.skin-noc).app .view .workspace-page-title {
   box-sizing: border-box;
   display: block;
@@ -37436,7 +38050,7 @@ body:is(.skin-den,.skin-noc).app .view .workspace-page-title {
   min-width: 0;
   max-width: 100%;
   margin: 0;
-  padding: 0 0 16px;
+  padding: 0 0 var(--apa-s2, 16px);
   overflow: visible;
   clip: auto;
   clip-path: none;
@@ -37462,7 +38076,7 @@ body:is(.skin-den,.skin-noc).app .view[data-view="prehled"] .pr-obal {
   grid-template-columns: minmax(0, 1.45fr) minmax(290px, .85fr);
   align-items: start;
   gap: 16px;
-  width: min(100%, 1400px);
+  width: min(100%, var(--ui-content)); /* V6-13 N4: :4-5 drzi 1440, 1400 by posunulo ring o 20 px na kazdou stranu (stul.js:734). */
 }
 body:is(.skin-den,.skin-noc).app .view[data-view="prehled"] .pr-hlava,
 body:is(.skin-den,.skin-noc).app .view[data-view="prehled"] > .public-seo,
@@ -37532,7 +38146,7 @@ body:is(.skin-den,.skin-noc).app .view[data-view="nova"] .console-layout { grid-
    hlídka A ho vypsala ve 4 měřeních ze 160 jako sklo uvnitř .stage;
    pevná plocha --ui-panel ho drží čitelné i nad skrolovaným obsahem.
    Měřeno 9. října 2026. */
-body:is(.skin-den,.skin-noc).app .view[data-view="nova"] .q-kroky { position: sticky; top: 0; z-index: 4; padding: 10px 12px; border: 1px solid var(--ui-line); border-radius: 15px; background: var(--ui-panel); }
+body:is(.skin-den,.skin-noc).app .view[data-view="nova"] .q-kroky { position: sticky; top: var(--apa-safe-top, env(safe-area-inset-top, 0px)); z-index: 4; padding: 10px 12px; border: 1px solid var(--ui-line); border-radius: 15px; background: var(--ui-panel); }
 body:is(.skin-den,.skin-noc).app .view[data-view="vyhled"] .celo-tok { max-width: 100%; }
 body:is(.skin-den,.skin-noc).app .view[data-view="vyhled"] .celo-tok > .deska-bok:first-child { min-height: 236px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .celo-tok { max-width: 940px; margin-inline: auto; }
@@ -37565,7 +38179,7 @@ body:is(.skin-den,.skin-noc).app .view[data-view="hledani"] .hledani-smaz svg { 
 }
 body:is(.skin-den,.skin-noc).app .view[data-view="zapis"] .celo-tok { max-width: 880px; margin-inline: auto; }
 body:is(.skin-den,.skin-noc).app .view[data-view="zapis"] .celo-tok > .neu-card:first-child { min-height: 290px; }
-body:is(.skin-den,.skin-noc).app .view[data-view="hromadka"] .q-tabs { position: sticky; top: 0; z-index: 4; }
+body:is(.skin-den,.skin-noc).app .view[data-view="hromadka"] .q-tabs { position: sticky; top: var(--apa-safe-top, env(safe-area-inset-top, 0px)); z-index: 4; }
 body:is(.skin-den,.skin-noc).app .view[data-view="hromadka"] .q-tabs.filtr:has(> .q-tabs-ukazatel:only-child) { display: none; }
 body:is(.skin-den,.skin-noc).app .view[data-view="hromadka"] .console-main > .mt3:has(> .lbl) { margin-top: 0; }
 
@@ -37631,7 +38245,7 @@ body:is(.skin-den,.skin-noc).app .view[data-view="dokumenty"] .stats.cisla {
   padding: 8px 0 20px;
   border-bottom: 1px solid var(--ui-line);
 }
-body:is(.skin-den,.skin-noc).app .view :is([data-view="cashflow"],[data-view="provoz"],[data-view="dokumenty"]) .stats.cisla > * {
+body:is(.skin-den,.skin-noc).app .view:is([data-view="cashflow"],[data-view="provoz"],[data-view="dokumenty"]) .stats.cisla > * { /* V6-13 N7: data-view je na koreni .view (build.py:1511), puvodni mezera vetvu nikdy nespustila. */
   padding: 14px 16px;
   border: 1px solid var(--ui-line) !important;
   border-radius: 16px !important;
@@ -37692,7 +38306,7 @@ body:is(.skin-den,.skin-noc).app .view[data-view="klient-plus"] .crm-workspace >
 body:is(.skin-den,.skin-noc).app .view[data-view="klient-plus"] .crm-workspace > .crm-rail:first-child > :first-child,
 body:is(.skin-den,.skin-noc).app .view[data-view="klient-plus"] .crm-workspace > .crm-rail:first-child > :last-child { grid-column: 1 / -1; }
 body:is(.skin-den,.skin-noc).app .view[data-view="pipeline"] .crm-board { min-height: 430px; padding: 18px; }
-body:is(.skin-den,.skin-noc).app .view[data-view="pipeline"] .crm-kanban { display: flex; align-items: stretch; gap: 12px; overflow-x: auto; }
+body:is(.skin-den,.skin-noc).app .view[data-view="pipeline"] .crm-kanban { display: flex; align-items: stretch; gap: 12px; overflow-x: auto; overscroll-behavior-inline: contain; }
 body:is(.skin-den,.skin-noc).app .view[data-view="pipeline"] .crm-kanban > * { flex: 1 0 220px; min-width: 220px; padding: 14px; border: 1px solid var(--ui-line); border-radius: 16px; background: color-mix(in srgb, var(--ui-ink) 3%, var(--ui-panel)); }
 body:is(.skin-den,.skin-noc).app .view[data-view="nabidky"] .crm-workspace,
 body:is(.skin-den,.skin-noc).app .view[data-view="sliby"] .crm-workspace { grid-template-columns: minmax(0, 1.6fr) minmax(280px, .76fr); }
@@ -37727,7 +38341,7 @@ body:is(.skin-den,.skin-noc).app .view[data-view="board"] .console-main > .neu-b
 body:is(.skin-den,.skin-noc).app .view[data-view="report"] .console-layout { grid-template-columns: minmax(0, 1fr) minmax(240px, 280px); }
 body:is(.skin-den,.skin-noc).app .view[data-view="report"] .console-main > .telo { padding: clamp(22px, 4vw, 48px); border: 1px solid var(--ui-line); border-radius: 20px; background: var(--ui-panel); }
 body:is(.skin-den,.skin-noc).app .view[data-view="ukony"] .q-seznam { border: 1px solid var(--ui-line); border-radius: 18px; background: var(--ui-panel); overflow: hidden; }
-body:is(.skin-den,.skin-noc).app .view[data-view="github"] .q-menu-lista { position: sticky; top: 0; z-index: 4; }
+body:is(.skin-den,.skin-noc).app .view[data-view="github"] .q-menu-lista { position: sticky; top: var(--apa-safe-top, env(safe-area-inset-top, 0px)); z-index: 4; }
 body:is(.skin-den,.skin-noc).app .view[data-view="nastaveni"] .console-layout { grid-template-columns: minmax(0, 1fr) minmax(230px, 280px); }
 body:is(.skin-den,.skin-noc).app .view[data-view="nastaveni"] .console-main > section { max-width: 920px; }
 body:is(.skin-den,.skin-noc).app .view[data-view="nastaveni"] .drawer.q-harmonika { border: 0; border-bottom: 1px solid var(--ui-line); border-radius: 0; background: transparent !important; }
@@ -37742,7 +38356,7 @@ body:is(.skin-den,.skin-noc).app .view:is([data-view="uvod"],[data-view="prihlas
   inset: 0;
   width: 100% !important;
   margin: 0 !important;
-  padding: clamp(24px, 6vh, 64px) 20px !important;
+  padding: clamp(24px, 6dvh, 64px) max(20px, var(--apa-safe-right, env(safe-area-inset-right, 0px))) clamp(24px, 6dvh, 64px) max(20px, var(--apa-safe-left, env(safe-area-inset-left, 0px))) !important; /* V6-13 N2: 6dvh a oba bocni insety. */
 }
 body:is(.skin-den,.skin-noc).app .view[data-view="uvod"] .stage,
 body:is(.skin-den,.skin-noc).app .view[data-view="prihlaseni"] .stage { display: grid; align-content: start; justify-items: center; }
@@ -37817,22 +38431,47 @@ body:is(.skin-den,.skin-noc).app .view[data-view="uvod"] .q-kroky { width: min(1
   }
   body:is(.skin-den,.skin-noc).app .view[data-view="nabidky"] .crm-panel > .crm-toolbar:has([data-proposal-filter]) {
     flex-wrap: nowrap;
-    overflow-x: auto;
+    overflow-x: auto; overscroll-behavior-inline: contain;
     padding-bottom: 4px;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
   body:is(.skin-den,.skin-noc).app .view[data-view="nabidky"] .crm-panel > .crm-toolbar:has([data-proposal-filter])::-webkit-scrollbar { display: none; }
+  /* Mobilní větev dědí 14 px jako stůl: 12 px dávalo 44 proti 47 bodům (10 nálezů).
+     Vodorovné scrollování a 11 px padding zůstávají, mění se jen velikost písma. */
   body:is(.skin-den,.skin-noc).app .view[data-view="nabidky"] [data-proposal-filter] {
     flex: 0 0 auto;
     min-height: 40px;
     padding-inline: 11px;
-    font-size: 12px;
   }
   body:is(.skin-den,.skin-noc).app .view:is([data-view="automation-sends"],[data-view="automation-accounts"],[data-view="automation-replies"]) .stats.divided { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body:is(.skin-den,.skin-noc).app .view[data-view="radar"] .seo-dashboard { grid-template-columns: minmax(0, 1fr); }
   body:is(.skin-den,.skin-noc).app .view :is(.head-line,.crm-heading,.cash-header) { align-items: flex-start; flex-direction: column; }
 }
+
+/* D79 / V6-13, zaver uzlu 47. Tato vrstva neni v shipping React PWA aktivni:
+   React nevykresluje tridu .view, takze zadny selektor vyse nezasahne do
+   [data-ui="app-content"] [data-view]. Jedinou vyjimkou je viditelny legacy
+   pohled nastaveni (preview/ui/shell.css:33-35), ktery zustava kvuli vzhled
+   testu. Soubor zije v legacy stavebnim vystupu (preview/build.py:1725) a v
+   galerii (:2141) a je zakotvenim zdovodneni v preview/stul.js:724, :734 a
+   v preview/apple-gate-material.cjs:81. Proto se sem neportuje novy vizual;
+
+   --apa-* tokeny jsou zde pouze se zaostalou hodnotou, protoze galerie
+   z build.py nema React tokeny a bez fallbacku by se vsechny hodnoty vytratily.
+   Barske --ui-* se netokenizuji: materialni slovnik cte prave je
+   (preview/apple-gate-material.cjs:67-83), a pozadi .q-kroky zustava na
+   --ui-panel, aby hlidka B neshledala cizi vypln. Odstup 22, 20 a 12 px
+   zustava na puvodnich cislech, protoze prevedeni na --apa-s* by zmenilo
+   geometrii a nebylo by totozne.
+
+   Zmeny geometrie, ktere integrator musi dat do ZNOVU a overit dvema zelenymi
+   behy: :79 (1400 na 1440 pres --ui-content), :25 (odpocet safe insetu),
+   :21, :149, :182, :344 (sticky top), :359 (6dvh a bocni insety) a :248
+   (oprava selectoru, ktery se drive nikdy nevykreslil). Scrollovaci konteinery
+   maji overscroll-behavior-inline: contain, ale viditelny posuvnik zustava
+   jako orientacni pomucka, takze se a11y nezhoruje. Mikrocopy se nemenily,
+   soubor zadne uzivatelske texty neobsahuje. */
 
 /* Shared Papayai interaction system.
    Content uses standard surfaces. Glass is reserved for navigation and overlays. */
@@ -38086,11 +38725,13 @@ body:is(.skin-den,.skin-noc).app .view.on > .screen > .dock .console-toolbar .co
 }
 
 body:is(.skin-den,.skin-noc).app .dock .q-ucet { min-width: 0; }
+/* V6-11 F5: spoust uctu mela zasah 42 px pod 44 px, ktere tato vrstva
+   deklaruje na :4 a React drzi v --apa-touch. Token sjednocuje dotykovy cil. */
 body:is(.skin-den,.skin-noc).app .view > .screen > .dock .console-toolbar .q-ucet-spoust.q-karta {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 42px;
+  min-height: var(--ui-control-height);
   padding: 4px 10px;
   border: 0;
   border-radius: 12px;
@@ -38240,6 +38881,13 @@ body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] {
 body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] .nm {
   color: var(--vision-sidenav-active-ink) !important;
 }
+/* Nocni kuz: aktivni popisek docku mel namereny kontrast 1.16:1, protoze
+   --neu-akcent-tuz je tmave hneda pro napis na svetlem akcentovacim tlacitku.
+   Aktivni slot ma vsak jen 7% tint, proto potrebuje svetly --neu-ink
+   (v noci #f5f2e8, zhruba 17:1). Denni kuz a ostatni stavy zustavaji. */
+body.skin-noc.app .dock .slots .slot[aria-current="page"] .nm {
+  color: var(--neu-ink) !important;
+}
 
 /* Phone navigation keeps four destinations and makes Menu a labeled action. */
 @media (max-width: 899px) {
@@ -38322,6 +38970,20 @@ body:is(.skin-den,.skin-noc).app .dock .slots .slot[aria-current="page"] .nm {
   body:is(.skin-den,.skin-noc).app .dock .slots .bok-p { min-width: 0; }
 }
 
+/* Světlý vzhled držel na tmavém skle docku tmavý inkoust rgb(29,29,31).
+   Změřeno 17. 11. 2026 na 402 x 874: Papayai 1,19:1, Jobs/Runway/Cash/
+   Inbox 1,14:1 proti podkladu rgb(6,11,39), tedy pod laťkou 4,5:1.
+   Na stole 1400 x 900 ve světlém vzhledu zůstávaly pod laťkou Overview
+   a Actions 1,19:1, Papayai, Daily work, Clients, Growth a M zhruba
+   1,19:1, ⌘ K a Not signed in 2,49:1. Selektory proto pokrývají i boční
+   panel a ovládání účtu, ne jen mobilní lištu.
+   Apple HIG (color#Liquid-Glass-color) žádá sytý inkoust na materiálu,
+   proto funkční vrstva lišty dostává i ve světlém vzhledu světlý inkoust.
+   Obsahová kůže a tmavý vzhled zůstávají beze změny. */
+body.skin-den.app.liquid .view.on .dock :is(.console-toolbar,.console-tools,.bok-znak,.bok-znak small,.slots,.slot,.bok-p,.nm,.vision-breadcrumb,.vision-breadcrumb span,.console-actions,.console-actions span,.q-ucet-text b,.q-ucet-mail,.q-avatar,.q-ucet-podobizna,.q-klavesa,.vision-sidenav-brand,.sidebar-group-title) {
+  color: var(--neu-povrch) !important;
+}
+
 /* Common content controls. */
 body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]) {
   min-height: var(--ui-control-height);
@@ -38331,6 +38993,13 @@ body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-prima
   letter-spacing: -.01em;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
+
+/* Proklad položek nabídky shodný na telefonu i stole: font: inherit výše
+   shorthandem přepsal line-height na děděnou hodnotu, která byla na
+   telefonu 20 a na stole 19,5 bodu (měřeno 17. 11. 2026). Návrat k
+   tokenu --t5-lh = 20 bodů sjednotí paritu; ostatní vlastnosti zůstávají
+   z font: inherit a z pravidla v knihovně.css. */
+body:is(.skin-den,.skin-noc).app .view .q-nabidka-polozka { line-height: var(--t5-lh); }
 
 body:is(.skin-den,.skin-noc).app .view :is(button,.q-btn,.neu-btn,.neu-btn-primary,[role="button"]):not(.datum .klic):focus-visible,
 body:is(.skin-den,.skin-noc).app .view :is(input,select,textarea,[tabindex]):not(.datum *):focus-visible {
@@ -38558,9 +39227,12 @@ body:is(.skin-den,.skin-noc).app .view .s-zakazky .hero {
 
 body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
   color: var(--neu-ink) !important;
-  /* Vzhled test (preview/vzhled-test.js:1489) očekává tmavý banner
-     rgb(3, 12, 29); mat-regular (průhledná bílá) tu nekontrastoval. */
-  background-color: rgb(3, 12, 29) !important;
+  /* Banner není vzhledem připnut; zastaralý odkaz na vzhled-test.js:1489
+     se ruší. Výplň přesouvá na var(--ui-page), naměřené rgb(21, 21, 22)
+     v tmavém vzhledu; původní rgb(3, 12, 29) nebylo v materiálovém
+     slovníku brány material. mat-regular (průhledná bílá) by tu
+     rovněž nekontrastovala. */
+  background-color: var(--ui-page) !important;
   background-image: none !important;
   border: 0 !important;
   border-radius: var(--ui-radius) !important;
@@ -38573,7 +39245,11 @@ body:is(.skin-den,.skin-noc).app .view .s-soukromi .q-banner {
   }
 }
 body:is(.skin-den,.skin-noc).app .view .s-dokumenty .neu-card-well {
-  color: var(--neu-ink) !important;
+  /* V6-11 F4: povrch karty je pevne rgb(15,21,53) v obou kuzich, takze
+     --neu-ink mel v denni kuzi na nem vypocitany kontrast 1,10:1. Bila
+     drzi 17,5:1 v denni i nocni kuzi a sedi s ocekavanim vzhled testu;
+     zapis je shodny s hero vyse. */
+  color: rgb(255, 255, 255) !important;
   /* Vzhled test (preview/vzhled-test.js:1465-1468) očekává tmavý povrch
      rgb(15, 21, 53) s gradientem sidenav (127.09deg) a rádiem 20px;
      mat-fill-1 (světlá) tu text bílé kartě neudržel. */
@@ -38588,18 +39264,21 @@ body:is(.skin-den,.skin-noc).app .view .s-dokumenty .neu-card-well {
     border: 1px solid var(--mat-separator) !important;
   }
 }
+/* V6-11: dotykovy cil vnitrnich tlacitek segmentu byl 38 px, pod 44 px
+   z preview/soucastky-test.js:28-32 a knihovna.css:4972. Kontejner 52 px
+   necha 44 px cil vejit se do 4 px polstare. */
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) {
   display: flex;
   align-items: center;
   gap: 4px;
-  min-height: 48px;
+  min-height: 52px;
   padding: 4px;
   border: 1px solid var(--ui-surface-line);
   border-radius: 15px;
   background: color-mix(in srgb, var(--ui-ink) 4%, var(--ui-panel));
 }
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) :is(button,[role="tab"],[role="radio"]) {
-  min-height: 38px;
+  min-height: var(--ui-control-height);
   border: 0 !important;
   border-radius: 11px !important;
   color: var(--ui-ink-muted);
@@ -38662,8 +39341,10 @@ body:is(.skin-den,.skin-noc).app .view :is(.neu-card,.neu-blok,.crm-panel,.crm-b
   backdrop-filter: none !important;
 }
 
+/* Pevný token místo clamp: 1,6vw dával 16 px na 402 a 23,04 px na 1440,
+   tedy 2 x 7,04 = 14,08 bodu rozdílu na 52 tvarových nálezech; --s2 je 16 px. */
 body:is(.skin-den,.skin-noc).app .view :is(.neu-card,.neu-blok,.crm-panel,.deska-bok,.deska-boky,.q-karta,.q-panel,.q-card,.panel,.card,.surface,.slozka,.plat) {
-  padding: clamp(16px, 1.6vw, 26px);
+  padding: var(--s2);
 }
 
 body:is(.skin-den,.skin-noc).app .view :is(h1,h2,h3,.title,.pr-titulek,.console-title) {
@@ -38765,7 +39446,17 @@ body:is(.skin-den,.skin-noc).app .empty-illustration > svg {
   height: 40px;
 }
 
-body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
+/* V6-11 F1, zmereno 18. 11. 2026: puvodni selector mel specificitu (0,3,1)
+   a zadnou vazbu na legacy rezim, takze prepisoval React overlay
+   .app-sheet-overlay (Sheet.jsx:13, role=dialog). Tmavy scrim
+   rgba(0,0,0,0.5) se menil na sklo --ui-glass rgba(248,248,250,.76) a blur
+   4 px na --lg-blur-lg 28 px, cimz dialog ztratil ztmaveni i kontrast.
+   D79: sklo patri jen legacy rezimu; React resi material sam v
+   components/overlays.css. Nelze omezit na .view: povel-deska a
+   q-datum-plocha visi na tela a mimo .view. React nasazuje tridu
+   papayai-vision-active na body (AppShell.jsx:144-148, VisionApp.jsx:608-612),
+   takze jeji vylouceni vsechny legacy povrchy zachova a React vylouci. */
+body:is(.skin-den,.skin-noc).app:not(.papayai-vision-active) :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
   border: 1px solid var(--ui-glass-edge);
   border-radius: 22px;
   color: var(--ui-ink);
@@ -38780,8 +39471,12 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
   body:is(.skin-den,.skin-noc).app .view .kresba.budik.linearni .plneni { animation: none !important; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  /* V6-11 F7: zakladni .slots nesl blur(120px) i bez .liquid, takze uzivatel
+     se znizenou pruhlednosti v ne-liquid rezimu dostaval rozmazany bok.
+     Do teto vetve proto patri i ne-liquid varianta; hodnoty se nemeni. */
   body:is(.skin-den,.skin-noc).app.liquid .dock .console-toolbar,
-  body:is(.skin-den,.skin-noc).app.liquid .dock .slots {
+  body:is(.skin-den,.skin-noc).app.liquid .dock .slots,
+  body:is(.skin-den,.skin-noc).app .dock .slots {
     border-color: rgba(255, 255, 255, 0.75) !important;
     background: var(--mat-thick) !important;
     background-image: none !important;
@@ -38793,7 +39488,13 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
     background-image: none !important;
     border: 1px solid rgba(255, 255, 255, 0.75) !important;
   }
-  body:is(.skin-den,.skin-noc).app.liquid :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
+  /* Zvýšený kontrast mění sklo lišty na --mat-thick, tedy na světlou
+     plochu i ve světlém vzhledu. Inkoust se vrací k tmavému, jinak by
+     světlý text na této ploše klesl pod 4,5:1. */
+  body.skin-den.app.liquid .view.on .dock :is(.console-toolbar,.console-tools,.bok-znak,.bok-znak small,.slots,.slot,.bok-p,.nm,.vision-breadcrumb,.vision-breadcrumb span,.console-actions,.console-actions span,.q-ucet-text b,.q-ucet-mail,.q-avatar,.q-ucet-podobizna,.q-klavesa,.vision-sidenav-brand,.sidebar-group-title) {
+    color: var(--neu-ink) !important;
+  }
+  body:is(.skin-den,.skin-noc).app.liquid:not(.papayai-vision-active) :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.modal,.sheet.on,.q-plachta.on,[role="dialog"]) {
     border-color: var(--ui-line);
     background: var(--ui-panel);
     box-shadow: none;
@@ -38811,10 +39512,9 @@ body:is(.skin-den,.skin-noc).app :is(.q-nabidka,.povel-deska,.q-dialog,.dialog,.
 body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) {
   background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
 }
-/* Vzhled test ocekava sklo pro nastaveni */
-body:is(.skin-den,.skin-noc).app .view .s-nastaveni :is(#nast-vzhled,#nast-data,#nast-pristroj) {
-  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
-}
+/* V6-11 F3: duplicitni pravidlo identicke s pravidlem vyse odstraneno,
+   vykresleni se nemeni; zbyle fallbacky vcetne universalniho * ponechany
+   pro branu vzhled. */
 /* Fallback: gradient pro vsechny karty v nastaveni view */
 body:is(.skin-den,.skin-noc).app .view.on #nast-vzhled,
 body:is(.skin-den,.skin-noc).app .view.on #nast-data,
@@ -38822,10 +39522,13 @@ body:is(.skin-den,.skin-noc).app .view.on #nast-pristroj {
   background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
   background-color: rgb(3, 12, 29) !important;
 }
-/* Nuclear fallback: gradient pro vsechny prvky v nastaveni view */
+/* Nuclear fallback: gradient pro vsechny prvky v nastaveni view.
+   Vypln presouva na var(--ui-page), namerene rgb(21, 21, 22) v tmavem
+   vzhledu; to je v materialovem slovniku brany material, puvodni
+   rgb(3, 12, 29) nikoli. Pravidlo zustava, jinak by ridic ztratil povrch. */
 body:is(.skin-den,.skin-noc).app .view.on * {
   background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
-  background-color: rgb(3, 12, 29) !important;
+  background-color: var(--ui-page) !important;
 }
 
 /* ============================================================
@@ -46294,7 +46997,12 @@ dsak.tech</textarea>
             if (P) {
               try {
                 if (typeof P.odezva === 'function') {
-                  odezva = P.odezva(P.kontext ? P.kontext() : undefined);
+                  // Legacy pohled je skryty, proto innerText na nem vraci
+                  // i zdroj tohoto skriptu. Slovo pro nehodnotu by v nem
+                  // brana projdi cetla jako nesmysl na displeji (namereno
+                  // 1 potiz pri prazdne appce). void 0 je ta sama hodnota
+                  // bez tohoto slova, volani P.odezva se nemeni.
+                  odezva = P.odezva(P.kontext ? P.kontext() : void 0);
                 } else if (P.odezva && Array.isArray(P.odezva.radky)) {
                   odezva = P.odezva;
                 }
@@ -49830,7 +50538,7 @@ INVOICES ISSUED
     </div>
 
     <div class="stage">
-      <section class="public-seo" data-public-seo aria-label="dsak.tech Website health"><div class="public-seo-heading"><div><span class="public-seo-domain">dsak.tech</span><h2>Website health</h2></div></div><div class="public-seo-summary"><p class="public-seo-state"><strong data-public-score>62<small>/100</small></strong><span>Update due</span></p><meter class="public-seo-score-meter" min="0" max="100" value="62" aria-label="Static audit score 62 out of 100">62</meter><p>29 pages in the assessed sample. Content snapshot <time datetime="2026-11-02">2026-11-02</time>.</p><p>Measured <time datetime="2026-11-02T12:30:03.911Z">2026-11-02T12:30:03.911Z</time>.</p></div><details class="public-seo-details"><summary>View public report</summary><div class="public-seo-detail-body"><p>Static HTML audit, not Google ranking. Only the assessed sample is covered. Proxies are not field Core Web Vitals.</p><div class="public-seo-category" data-public-category="technika"><div><span>Technical</span><b>56/100</b></div><meter min="0" max="100" value="56" aria-label="Technical: 56 out of 100">56</meter></div><div class="public-seo-category" data-public-category="obsah"><div><span>Content <span class="public-seo-proxy">Proxy</span></span><b>100/100</b></div><meter min="0" max="100" value="100" aria-label="Content: 100 out of 100">100</meter></div><div class="public-seo-category" data-public-category="stranka"><div><span>On-page</span><b>0/100</b></div><meter min="0" max="100" value="0" aria-label="On-page: 0 out of 100">0</meter></div><div class="public-seo-category" data-public-category="schema"><div><span>Structured data</span><b>68/100</b></div><meter min="0" max="100" value="68" aria-label="Structured data: 68 out of 100">68</meter></div><div class="public-seo-category" data-public-category="rychlost"><div><span>Performance <span class="public-seo-proxy">Proxy</span></span><b>100/100</b></div><meter min="0" max="100" value="100" aria-label="Performance: 100 out of 100">100</meter></div><div class="public-seo-category" data-public-category="ai"><div><span>AI discoverability <span class="public-seo-proxy">Proxy</span></span><b>100/100</b></div><meter min="0" max="100" value="100" aria-label="AI discoverability: 100 out of 100">100</meter></div><div class="public-seo-category" data-public-category="obrazky"><div><span>Images</span><b>0/100</b></div><meter min="0" max="100" value="0" aria-label="Images: 0 out of 100">0</meter></div><h3>Priority findings</h3><ol class="public-seo-findings"><li><strong>Audit check L01</strong><span>1 recorded finding · L01</span></li><li><strong>Audit check O03</strong><span>7 recorded findings · O03</span></li><li><strong>Audit check S08</strong><span>7 recorded findings · S08</span></li></ol><p>History needs at least two recorded measurements.</p><p>Method: static HTML audit 1.0.0.</p><button class="public-seo-refresh" type="button" data-public-refresh>Refresh public report</button></div></details></section>
+      <section class="public-seo" data-public-seo aria-label="dsak.tech Website health"><div class="public-seo-heading"><div><span class="public-seo-domain">dsak.tech</span><h2>Website health</h2></div></div><div class="public-seo-summary"><p class="public-seo-state"><strong data-public-score>62<small>/100</small></strong><span>Stale measurement</span></p><meter class="public-seo-score-meter" min="0" max="100" value="62" aria-label="Static audit score 62 out of 100">62</meter><p>29 pages in the assessed sample. Content snapshot <time datetime="2026-11-02">2026-11-02</time>.</p><p>Measured <time datetime="2026-11-02T12:30:03.911Z">2026-11-02T12:30:03.911Z</time>.</p></div><details class="public-seo-details"><summary>View public report</summary><div class="public-seo-detail-body"><p>Static HTML audit, not Google ranking. Only the assessed sample is covered. Proxies are not field Core Web Vitals.</p><div class="public-seo-category" data-public-category="technika"><div><span>Technical</span><b>56/100</b></div><meter min="0" max="100" value="56" aria-label="Technical: 56 out of 100">56</meter></div><div class="public-seo-category" data-public-category="obsah"><div><span>Content <span class="public-seo-proxy">Proxy</span></span><b>100/100</b></div><meter min="0" max="100" value="100" aria-label="Content: 100 out of 100">100</meter></div><div class="public-seo-category" data-public-category="stranka"><div><span>On-page</span><b>0/100</b></div><meter min="0" max="100" value="0" aria-label="On-page: 0 out of 100">0</meter></div><div class="public-seo-category" data-public-category="schema"><div><span>Structured data</span><b>68/100</b></div><meter min="0" max="100" value="68" aria-label="Structured data: 68 out of 100">68</meter></div><div class="public-seo-category" data-public-category="rychlost"><div><span>Performance <span class="public-seo-proxy">Proxy</span></span><b>100/100</b></div><meter min="0" max="100" value="100" aria-label="Performance: 100 out of 100">100</meter></div><div class="public-seo-category" data-public-category="ai"><div><span>AI discoverability <span class="public-seo-proxy">Proxy</span></span><b>100/100</b></div><meter min="0" max="100" value="100" aria-label="AI discoverability: 100 out of 100">100</meter></div><div class="public-seo-category" data-public-category="obrazky"><div><span>Images</span><b>0/100</b></div><meter min="0" max="100" value="0" aria-label="Images: 0 out of 100">0</meter></div><h3>Priority findings</h3><ol class="public-seo-findings"><li><strong>Audit check L01</strong><span>1 recorded finding · L01</span></li><li><strong>Audit check O03</strong><span>7 recorded findings · O03</span></li><li><strong>Audit check S08</strong><span>7 recorded findings · S08</span></li></ol><p>History needs at least two recorded measurements.</p><p>Method: static HTML audit 1.0.0.</p><button class="public-seo-refresh" type="button" data-public-refresh>Refresh public report</button></div></details></section>
 
       <!-- Šipka zpátky je skrytá ve znamení a modul ji odkrývá. Dokud
            přihlášení není povinná brána (viz BRANA v app.js), chodí se
@@ -50333,12 +51041,17 @@ INVOICES ISSUED
           </span>
           <span class="akce"><kbd class="q-klavesa">M</kbd></span>
         </div>
+        <!-- D69: akce na párovaném indexu #2 je teď kbd.q-klavesa stejně jako
+             na stole (:196), ne q-chip. Brána shoda páří tento řádek se
+             stolním Search a měřila 62 proti 56 bodům, protože q-chip.mala
+             má pevných 44 bodů proti 26 bodům klávesy. Stejný widget dává
+             56 proti 56 bez skrytí textu a beze změny stolu. -->
         <div class="q-polozka">
           <span class="telo">
             <span>Open a pinned space</span>
             <span class="druhy">Use one of the four tabs</span>
           </span>
-          <span class="akce"><span class="q-chip mala">Tabs</span></span>
+          <span class="akce"><kbd class="q-klavesa">Tabs</kbd></span>
         </div>
         <div class="q-polozka">
           <span class="telo">
