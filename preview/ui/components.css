@@ -1,773 +1,123 @@
-/* Komponentová knihovna Papayai - sjednocený vizuál D83 pro React/MUI vrstvu.
-   Tento soubor je sdílená vrstva commitnutá přes preview/ui/entry.jsx; mění
-   jen vlastní třídy .app-*, žádné značky z preview/ui/components/*.css (06/07/08).
+/* D84 - sdilene komponenty. */
 
-  Mapa tokenů D83 (modrobílý redesign, 18. listopadu 2026):
-   - --apa-bg, --apa-surface, --apa-accent, --apa-separator: výplně a hranice
-     sdílených komponent. D83 sjednocuje plochy na jednu modrobílou paletu
-     z preview/ui/tokens.css:140-160. Brána material čte tytéž hodnoty přes
-     zrcadla --ui-page, --ui-panel, --ui-accent a --ui-surface-solid
-     (preview/apple-gate-material.cjs:83-96), proto výměna tokenů nemění
-     měřenou barvu. Původní --mat-* výplně byly poloprůhledné překryvy,
-     které se v tmavé kůži chovaly jinak než text; nyní jsou ploché.
-   - --apa-text, --apa-text-secondary, --apa-text-tertiary: textové role.
-     Všechny tři mají v obou kůžích naměřeno nad 4,5:1.
-   - --apa-action-hover a --apa-accent-hover: stavové výplně odvozené
-     ze stejné primitivní vrstvy, takže se v den i noc chovají stejně.
-   - --lg-success/warning/error a jejich -fill: stavové barvy s naměřeným
-     kontrastem. --apa-success/warning/danger mají jiná čísla, proto zůstávají.
-     Konflikt flagován vlastníkovi.
-   - --lg-shadow-*: jediný stínový slovník. --apa-glass-shadow má jiný střih
-     a jinou sílu, přepis by změnil elevaci karet (audit 199).
-   - --neu-radius-s/m/l (12/18/28 px) a --lg-duration-* (150/80/400 ms):
-     --apa-radius-control je 8 px a --apa-duration-fast 120 ms, tedy nejsou
-     hodnotově rovnocenné. Změna by posunula geometrii a časování (audit 199).
-   - --lg-duration-instant/slow se ponechávají, --lg-easing-standard je
-     hodnotově totožný s --apa-ease, proto je nahrazen.
-   - --ui-scrim: jediný token krytí plachty. Holé rgba(0, 0, 0, 0.5) zůstává
-     jen jako fallback, když se tento soubor načte bez vrstvy overlays.css.
-
-  Barva sama nikdy nenese význam: vedle ní vždy stojí textový popisek.
-  Zakázané glyphy U+2010 az U+2015 a U+2212 se v souboru nevyskytují. */
-
-/* ============================================================
-   TLAČÍTKA
-   ============================================================ */
-
-.app-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--apa-touch);
-  min-width: var(--apa-touch);
-  padding: 0 var(--apa-s2);
-  border: none;
-  border-radius: var(--neu-radius-s);
-  background: var(--apa-surface);
-  color: var(--apa-text);
-  font-size: var(--apa-font-size-sm);
-  font-weight: var(--apa-weight-semibold);
-  cursor: pointer;
-  white-space: nowrap;
-  /* Přechod je na základní třídě, ne jen uvnitř :hover. Kdyby byl pouze
-     v hoveri, po odjetí kurzoru by se deklarace ztratila a stav by se
-     vrátil skokem. Doba zůstává na --lg-duration-fast (150 ms, audit 199),
-     křivka je hodnotově totožná s --lg-easing-standard. */
-  transition: box-shadow var(--lg-duration-fast) var(--apa-ease),
-              transform var(--lg-duration-fast) var(--apa-ease);
+.d84-kpi {
+  min-height: 120px;
+  border-radius: var(--apa-radius-card);
+  background: var(--apa-surface-2);
 }
 
-.app-btn:focus-visible {
-  outline: var(--apa-focus-width) solid var(--apa-focus);
-  outline-offset: var(--apa-focus-offset);
-}
-
-/* Najetí a stisk na tlačítku. Pohyb běží přes transform, barva se v hoveru
-   posune jen o jeden sousední krok palety (--apa-surface na
-   --apa-action-hover), takže kontrast textu zůstává nad 4,5:1. HIG: barva
-   sama nikdy nenese význam. Přechod běží ze základní třídy i při návratu,
-   150 ms najetí a 80 ms stisk zůstávají beze změny (audit 199). */
-@media (hover: hover) and (pointer: fine) {
-  .app-btn:hover:not(:disabled, :active) {
-    transform: translate3d(0, -1px, 0);
-  }
-}
-.app-btn:active:not(:disabled),
-.app-btn.je-stisk {
-  transition: transform var(--lg-duration-instant) var(--apa-ease);
-  transform: scale(0.97);
-}
-
-.app-btn:hover:not(:disabled) {
-  background: var(--apa-action-hover);
-}
-
-.app-btn--primary:hover:not(:disabled) {
-  background: var(--apa-accent-hover);
-  opacity: 0.92;
-}
-
-.app-btn--primary {
-  background: var(--apa-accent);
-  color: var(--apa-accent-contrast);
-}
-
-/* Přízvukové provedení sdílí --apa-accent se základním tlačítkem. Hodnota
-   je v obou kůžích totožná se zrcadlem --ui-accent, které čte brána material. */
-.app-btn--primary.app-btn--accent {
-  background: var(--apa-accent);
-  color: var(--apa-accent-contrast);
-}
-
-.app-btn--success {
-  background: var(--lg-success-fill);
-  color: var(--lg-success);
-}
-
-.app-btn--warning {
-  background: var(--lg-warning-fill);
-  color: var(--lg-warning);
-}
-
-.app-btn--error {
-  background: var(--lg-error-fill);
-  color: var(--lg-error);
-}
-
-.app-btn--outline {
-  background: transparent;
-  border: 1px solid var(--apa-separator);
-  color: var(--apa-text);
-}
-
-.app-btn--ghost {
-  background: transparent;
-  border: none;
-  color: var(--apa-text-secondary);
-}
-
-.app-btn--ghost:focus-visible {
-  outline-color: var(--apa-focus);
-}
-
-.app-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* ============================================================
-   ČIPSY (stavové štítky)
-   ============================================================ */
-
-.app-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 28px;
-  padding: 0 10px;
-  border-radius: var(--apa-radius-capsule);
-  background: var(--apa-surface);
-  color: var(--apa-text-secondary);
-  border: 1px solid var(--apa-separator);
-  font-size: var(--apa-font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.app-chip--success {
-  background: var(--lg-success-fill);
-  color: var(--lg-success);
-  border-color: var(--lg-success);
-}
-
-.app-chip--warning {
-  background: var(--lg-warning-fill);
-  color: var(--lg-warning);
-  border-color: var(--lg-warning);
-}
-
-.app-chip--error {
-  background: var(--lg-error-fill);
-  color: var(--lg-error);
-  border-color: var(--lg-error);
-}
-
-/* ============================================================
-   SEZNAMY A KARTY (obsahová vrstva - standardní materiály)
-   ============================================================ */
-
-.app-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.app-list-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px var(--apa-s2);
-  border-bottom: 1px solid var(--apa-separator);
-  min-width: 0;
-  overflow-x: hidden;
-  cursor: pointer;
-  min-height: var(--apa-touch);
-}
-
-.app-list-item:hover {
-  background: var(--apa-action-hover);
-}
-
-.app-list-item:focus-visible {
-  outline: var(--apa-focus-width) solid var(--apa-focus);
-  outline-offset: var(--apa-focus-offset);
-}
-
-.app-list-item:last-child {
-  border-bottom: none;
-}
-
-.app-list-item--card {
-  border: 1px solid var(--apa-separator);
-  border-radius: var(--neu-radius-m);
-  background: var(--apa-surface);
-  margin-bottom: var(--apa-s1);
-  border-bottom: none;
-  transition: box-shadow var(--lg-duration-fast) var(--apa-ease);
-}
-
-/* Stíny zůstávají na --lg-shadow-* v celém souboru. V --apa-* slovníku
-   neexistuje ekvivalentní token: jediný --apa-glass-shadow má jiný střih
-   a jinou sílu, takže by to byla viditelná změna elevace karet. */
-.app-list-item--card:hover {
-  box-shadow: var(--lg-shadow-sm);
-}
-
-.app-card {
-  border: 1px solid var(--apa-separator);
-  border-radius: var(--neu-radius-m);
-  background: var(--apa-surface);
-  padding: var(--apa-s2) 20px;
-  min-width: 0;
-  overflow-x: hidden;
-  transition: box-shadow var(--lg-duration-fast) var(--apa-ease);
-}
-
-.app-card:hover {
-  box-shadow: var(--lg-shadow-md);
-}
-
-.app-card--raised {
-  box-shadow: var(--lg-shadow-sm);
-}
-
-/* ============================================================
-   VSTUPY
-   ============================================================ */
-
-.app-input {
-  min-height: var(--apa-touch);
-  padding: 0 14px;
-  border: 1px solid var(--apa-separator);
-  border-radius: var(--neu-radius-m);
-  background: var(--apa-bg);
-  color: var(--apa-text);
-  font-size: 16px;
-  font-family: var(--apa-font-family);
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.app-input:focus-visible {
-  outline: var(--apa-focus-width) solid var(--apa-focus);
-  outline-offset: var(--apa-focus-offset);
-  border-color: var(--apa-focus);
-}
-
-.app-select {
-  min-height: var(--apa-touch);
-  padding: 0 14px;
-  border: 1px solid var(--apa-separator);
-  border-radius: var(--neu-radius-m);
-  background: var(--apa-bg);
-  color: var(--apa-text);
-  font-size: 16px;
-  font-family: var(--apa-font-family);
-  width: 100%;
-  box-sizing: border-box;
-  appearance: none;
-  -webkit-appearance: none;
-}
-
-.app-select:focus-visible {
-  outline: var(--apa-focus-width) solid var(--apa-focus);
-  outline-offset: var(--apa-focus-offset);
-  border-color: var(--apa-focus);
-}
-
-.app-textarea {
-  min-height: 88px;
-  padding: 12px 14px;
-  border: 1px solid var(--apa-separator);
-  border-radius: var(--neu-radius-m);
-  background: var(--apa-bg);
-  color: var(--apa-text);
-  font-size: 16px;
-  font-family: var(--apa-font-family);
-  width: 100%;
-  box-sizing: border-box;
-  resize: vertical;
-}
-
-.app-textarea:focus-visible {
-  outline: var(--apa-focus-width) solid var(--apa-focus);
-  outline-offset: var(--apa-focus-offset);
-  border-color: var(--apa-focus);
-}
-
-.app-label {
+.d84-kpi-label {
   display: block;
-  color: var(--apa-text-secondary);
-  font-size: var(--apa-font-size-xs);
-  font-weight: var(--apa-weight-semibold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 6px;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
-/* ============================================================
-   DIALOGY A PLACHTY
-   ============================================================ */
-
-.app-dialog-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  margin-top: var(--apa-s2);
-}
-
-/* ============================================================
-   TYPOGRAFIE
-   ============================================================ */
-
-.app-eyebrow {
-  color: var(--apa-text-secondary);
-  font-size: var(--apa-font-size-xs);
-  font-family: var(--apa-font-family);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-weight: var(--apa-weight-semibold);
-  margin: 0 0 4px 0;
-}
-
-.app-title {
-  color: var(--apa-text);
-  font-size: var(--apa-font-size-xl);
-  font-family: var(--apa-font-family);
-  font-weight: var(--apa-weight-semibold);
-  line-height: var(--apa-line-tight);
-  margin: 0 0 var(--apa-s1) 0;
-}
-
-.app-intro {
-  color: var(--apa-text-secondary);
-  font-size: var(--apa-font-size-md);
-  font-family: var(--apa-font-family);
-  line-height: var(--apa-line-base);
-  margin: 0 0 var(--apa-s2) 0;
-}
-
-/* ============================================================
-   PRÁZDNÉ STAVY (obsahová vrstva - standardní materiály)
-   D79: původně byly dvě rozporné definice .app-empty-state; ponechává se
-   jedna sloučená. Nastavení --lg-space-3xl neexistuje v žádném souboru,
-   takže padding se počítal jako 0. Oprava na --apa-s5 je změna geometrie
-   a vyžaduje ZNOVU + dva zelené běhy (flag integrátorovi).
-   ============================================================ */
-
-.app-empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--apa-s2);
-  padding: var(--apa-s5) var(--apa-s3);
-  max-width: 340px;
-  margin: 0 auto;
-  text-align: center;
-  color: var(--apa-text-secondary);
-  font-size: var(--apa-font-size-md);
-  line-height: var(--apa-line-base);
-  background: var(--apa-surface);
-  border: 1px dashed var(--apa-separator);
-  border-radius: var(--neu-radius-l);
-}
-
-.app-empty-state > svg,
-.app-empty-state > .empty-illustration {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  min-height: 48px;
-  margin: 0 0 var(--apa-s1);
-  color: var(--apa-text-tertiary);
-}
-
-.app-empty-state > svg {
-  width: 40px;
-  height: 40px;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-}
-
-.app-empty-state .app-empty-icon {
+.d84-kpi-value {
   display: block;
-  width: 48px;
-  height: 48px;
-  color: var(--apa-text-tertiary);
-}
-
-.app-empty-state > h3,
-.app-empty-state > .app-empty-title,
-.app-empty-state .app-empty-title {
-  margin: 0;
-  color: var(--apa-text);
-  font-size: var(--apa-font-size-lg);
-  font-weight: var(--apa-weight-semibold);
-  line-height: var(--apa-line-tight);
-  letter-spacing: -0.01em;
-}
-
-.app-empty-state > p,
-.app-empty-state > .app-empty-body,
-.app-empty-state .app-empty-desc {
-  margin: 0;
-  color: var(--apa-text-secondary);
-  font-size: var(--apa-font-size-md);
-  line-height: var(--apa-line-base);
-}
-
-.app-empty-state .app-empty-desc {
-  max-width: 320px;
-}
-
-.app-empty-state > .app-empty-actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--apa-s1);
-  width: 100%;
-  align-items: center;
-  margin-top: var(--apa-s1);
-}
-
-.app-empty-state > .app-empty-actions > .app-btn {
-  width: 100%;
-  min-height: var(--apa-touch);
-  min-width: var(--apa-touch);
-}
-
-.app-empty-state .app-empty-action {
-  margin-top: var(--apa-s2);
-}
-
-/* ============================================================
-   IKONA (AppIcon - systémové ikony z preview/ikony.js)
-   ============================================================ */
-
-.app-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  min-height: 24px;
-  color: var(--apa-text-secondary);
-}
-
-.app-icon svg {
-  display: block;
-}
-
-/* ============================================================
-   METRIKA (jedno číslo s textovým popiskem)
-   ============================================================ */
-
-.app-metrika {
-  display: flex;
-  gap: 32px;
-  padding: var(--apa-s2) 0 var(--apa-s1) 0;
-  min-width: 0;
-  overflow-x: hidden;
-}
-
-.app-metrika-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  overflow-x: hidden;
-}
-
-.app-metrika-item span {
-  color: var(--apa-text-secondary);
-  font-size: var(--apa-font-size-xs);
-}
-
-.app-metrika-item strong {
-  color: var(--apa-text);
-  font-size: 18px;
-  font-weight: 700;
+  margin-top: var(--s1);
   font-variant-numeric: tabular-nums;
 }
 
-/* ============================================================
-   BADGE - stavový indikátor
-   Barva nikdy nenese význam sama, vždy textový popisek vedle ní.
-   D79: původně dvě definice, nyní jedna sloučená s hoverem.
-   ============================================================ */
-
-.app-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 24px;
-  padding: 0 var(--apa-s1);
-  border: 1px solid var(--apa-separator);
-  border-radius: var(--apa-radius-capsule);
-  background: var(--apa-surface);
-  color: var(--apa-text-secondary);
-  font-size: var(--apa-font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: background-color var(--lg-duration-fast) var(--apa-ease),
-              border-color var(--lg-duration-fast) var(--apa-ease);
-}
-
-.app-badge:hover {
-  background: var(--apa-action-hover);
-  border-color: var(--apa-focus);
-}
-
-.app-badge:focus-visible {
-  outline: var(--apa-focus-width) solid var(--apa-focus);
-  outline-offset: var(--apa-focus-offset);
-}
-
-.app-badge--success {
-  background: var(--lg-success-fill);
-  color: var(--lg-success);
-  border-color: var(--lg-success);
-}
-
-.app-badge--warning {
-  background: var(--lg-warning-fill);
-  color: var(--lg-warning);
-  border-color: var(--lg-warning);
-}
-
-.app-badge--error {
-  background: var(--lg-error-fill);
-  color: var(--lg-error);
-  border-color: var(--lg-error);
-}
-
-.app-badge--neutral {
-  background: var(--apa-surface);
-  color: var(--apa-text);
-  border-color: var(--apa-separator);
-}
-
-/* ============================================================
-   ODDĚLOVAČ (divider)
-   Ténká linka mezi sekcemi. Nemá vlastní barvu, bere hranu ze
-   standardního materiálu, aby den i noc seděly.
-   ============================================================ */
-
-.app-divider {
-  height: 0;
-  border: none;
-  border-top: 1px solid var(--apa-separator);
-  margin: var(--apa-s2) 0;
-}
-
-/* ============================================================
-   KOSTRA (skeleton)
-   Loading stav pro obsah. Mění se jen krytí, nikdy barva. Pohyb je
-   lineární sheen, který připomíná rozsvícení obrazovky, ne blikání.
-   ============================================================ */
-
-.app-skeleton {
+.d84-kpi-hint {
   display: block;
-  min-height: var(--apa-s2);
-  border-radius: var(--neu-radius-s);
-  border: 1px solid var(--apa-separator);
-  background-color: var(--apa-surface);
-  background-image: linear-gradient(100deg, transparent 30%, var(--apa-bg) 50%, transparent 70%);
-  background-size: 200% 100%;
-  color: transparent;
-  pointer-events: none;
-  animation: app-skeleton-sheen var(--lg-duration-slow) var(--apa-ease) infinite;
+  margin-top: var(--s1);
 }
 
-@keyframes app-skeleton-sheen {
-  from { background-position: 100% 0; }
-  to   { background-position: -100% 0; }
+.d84-kpi--accent {
+  background: var(--apa-accent);
+  color: var(--apa-accent-contrast);
+  border-color: var(--apa-accent);
+}
+.d84-kpi--accent .d84-kpi-label,
+.d84-kpi--accent .d84-kpi-hint {
+  color: var(--apa-accent-contrast);
+  opacity: 0.85;
 }
 
-/* ============================================================
-   POPISEK PŘI NAJETÍ (tooltip)
-   Krátký popisek pro ovládací prvek bez viditelného popisku.
-   Vykresluje se nad obsahem, barva je tuš na plné ploše,
-   aby kontrast byl alespoň 4,5:1.
-   ============================================================ */
-
-.app-tooltip {
-  position: absolute;
-  z-index: var(--lg-z-tooltip, 60);
-  min-height: 28px;
-  padding: 6px 10px;
-  border: 1px solid var(--apa-separator);
-  border-radius: var(--neu-radius-m);
-  background: var(--apa-bg);
-  color: var(--apa-text);
-  font-size: var(--apa-font-size-xs);
-  font-family: var(--apa-font-family);
-  line-height: var(--apa-line-base);
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--lg-duration-fast) var(--apa-ease),
-              transform var(--lg-duration-fast) var(--apa-ease);
-  transform: translate3d(0, 4px, 0);
+.d84-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--s2);
+  padding: var(--s5) var(--s2);
+  border: 1px dashed var(--apa-separator);
+  border-radius: var(--apa-radius-card);
+  background: var(--apa-surface);
 }
 
-.app-tooltip--visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+.d84-empty-icon {
+  width: 32px;
+  height: 32px;
+  color: var(--apa-text-secondary);
 }
 
-/* ============================================================
-   SHEET - dialog v plachtě (apple-hig kompatibilní)
-   ============================================================ */
+.d84-empty-title {
+  margin: 0;
+}
 
-/* D79: rozmazání krytí sjednoceno na --apa-scrim-blur = 8 px, který
-   tokens.css:52-54 kodifikuje podle overlays.css. Zde byl dřív hardcoded
-   4 px, takže jde o viditelnou změnu; integrátor ji případně označí ZNOVU. */
-.app-sheet-overlay {
-  position: fixed;
-  inset: 0;
-  /* Krytí není barva komponenty, ale ztmavení pozadí. D83 bere hodnotu
-     ze sdíleného --ui-scrim; fallback drží původní 0,5, kdyby se soubor
-     načetl bez vrstvy overlays.css. */
-  background: var(--ui-scrim, rgba(0, 0, 0, 0.5));
-  backdrop-filter: blur(var(--apa-scrim-blur));
-  z-index: 2000;
+.d84-empty-detail {
+  max-width: 52ch;
+}
+
+.d84-section {
+  margin-top: var(--s4);
+}
+
+.d84-section-head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: var(--apa-s3);
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-bottom: var(--s2);
 }
 
-.app-sheet {
-  position: relative;
-  background: var(--apa-surface);
+.d84-section-head h2 {
+  margin: 0;
+}
+
+.d84-list {
+  display: block;
   border: 1px solid var(--apa-separator);
-  border-radius: var(--neu-radius-l);
-  max-width: 480px;
-  width: 100%;
-  min-width: 0;
-  max-height: 90vh;
-  overflow: auto;
-  padding: var(--apa-s3) 32px;
-  box-shadow: var(--lg-shadow-lg);
+  border-radius: var(--apa-radius-card);
+  overflow: hidden;
+  background: var(--apa-surface-2);
 }
 
-.app-sheet-nadpis {
-  color: var(--apa-text);
-  font-size: var(--apa-font-size-xl);
-  font-family: var(--apa-font-family);
-  font-weight: var(--apa-weight-semibold);
-  margin: 0 0 var(--apa-s2) 0;
-}
-
-.app-sheet-text {
-  color: var(--apa-text);
-  font-size: var(--apa-font-size-md);
-  font-family: var(--apa-font-family);
-  line-height: var(--apa-line-base);
-  margin: 0 0 var(--apa-s3) 0;
-}
-
-.app-sheet-akce {
+.d84-list-item {
   display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  margin-top: var(--apa-s3);
+  align-items: center;
+  gap: var(--s2);
+  min-height: 56px;
+  padding: var(--s2);
+  border-bottom: 1px solid var(--apa-separator);
 }
 
-.app-sheet-zavrit {
-  position: absolute;
-  top: var(--apa-s2);
-  right: var(--apa-s2);
-  background: transparent;
-  border: none;
-  color: var(--apa-text-secondary);
-  font-size: 24px;
-  line-height: 1;
-  cursor: pointer;
-  padding: 4px;
-  /* HIG 2.8: dotykový cíl musí mít alespoň 44 x 44 bodů. Tlačítko je
-     absolutně umístěné, takže zvětšení cíle neposouvá okolní tok. */
-  min-width: var(--apa-touch);
-  min-height: var(--apa-touch);
+.d84-list-item:last-child {
+  border-bottom: 0;
 }
 
-.app-sheet-zavrit:focus-visible {
-  outline: var(--apa-focus-width) solid var(--apa-focus);
-  outline-offset: var(--apa-focus-offset);
+.d84-list-main {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.app-sheet-zavrit:hover {
-  color: var(--apa-text);
+.d84-list-value {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ============================================================
-   MEDIA QUERIES
-   ============================================================ */
-
-/* Rezervní 402 az 599 px: zachování touch cílů a čitelnosti. */
-@media (max-width: 599.98px) {
-  .app-metrika { gap: var(--apa-s2); flex-direction: column; align-items: flex-start; }
-  .app-empty-state { padding: 20px 12px; max-width: none; }
-  .app-list-item { padding: 10px 14px; }
-  .app-card { padding: 14px var(--apa-s2); }
-  .app-sheet { padding: 20px 24px; }
+.d84-progress {
+  margin-bottom: var(--s3);
 }
 
-/* Vysoký kontrast a redukovaná průhlednost: plochy se stávají neprůhlednými.
-   D79: původní druhý blok měl chybný zápis @media ((...), (...)) a vůbec
-   se neaplikoval. Oprava je flagována jako změna v těchto režimech. */
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .app-empty-state,
-  .app-card,
-  .app-list-item,
-  .app-sheet {
-    background: var(--apa-surface) !important;
-    border: 1px solid var(--apa-separator) !important;
-    box-shadow: none !important;
-  }
-  .app-btn { background: var(--apa-surface) !important; }
-  .app-chip,
-  .app-badge { border: 1px solid var(--apa-separator) !important; }
+.d84-progress-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--s1);
 }
 
-/* Redukovaný pohyb: veškerý pohyb se vypne. Popisek zůstává čitelný,
-   protože .app-tooltip--visible nastavuje opacity 1 i bez přechodu. */
-@media (prefers-reduced-motion: reduce) {
-  .app-list-item,
-  .app-card,
-  .app-btn,
-  .app-chip,
-  .app-badge,
-  .app-skeleton,
-  .app-empty-state,
-  .app-tooltip {
-    transition: none !important;
-    animation: none !important;
-  }
-  .app-btn:hover:not(:disabled, :active) { transform: none !important; }
-  .app-btn:active:not(:disabled), .app-btn.je-stisk { transform: none !important; }
+.d84-progress-bar {
+  height: 8px;
+  border-radius: 999px;
 }

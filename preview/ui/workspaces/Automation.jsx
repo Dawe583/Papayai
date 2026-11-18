@@ -1,46 +1,107 @@
-import { Box } from "@mui/material";
-import { AutomationWorkspace as GrowthAutomationWorkspace } from "./Growth.jsx";
-import "./missing-routes.css";
+/* D84 - Automation prehled. Ctyri KPI, stav linky i seznam vychazeji */
+/* vyhradne z realnych dat v window.Etalon.data.db. Zadny vymysleny zaznam. */
+import React from "react";
+import { Box, Chip, Typography } from "@mui/material";
+import { KpiCard, Section, DataList } from "../components";
 
-/* Automatizace. Registr ma id `automation` (AppShell D66_GROUPS a TITLES),
-   ale Growth.jsx:95,109 vystavuje `automatizace`. Tento soubor pridava chybejici
-   id jako obal a deleguje obsah na Growth, aby se metriky, akce a zapisy
-   nepsaly podruhy. Vnitrni `automatizace` zustava jako zpetne kompatibilni
-   alias pro stavajici odkazy a brany.
-
-   Jeden pojmenovany region: koren Growth.jsx:346-352 uz nese role="region" s
-   aria-labelledby na <h1> "Automation" (WCAG 1.3.1). Obal proto zadny dalsi
-   region nepridava, aby asistencni technologie neohlasovala dva skoro stejne
-   pojmenovane landmarks za sebou (audit 41 F3). data-view a data-p obalu
-   zustavaji: registruji id `automation` a jsou zpetne kompatibilni (F12).
-
-   D79: .s5-workspace v missing-routes.css:16 barvi text pevnou hodnotou
-   --neu-ink, coz neni vazane na systemovou kuzi. sx to prepisuje na
-   --apa-text / --apa-bg (tokens.css:131,134), aby obal nasledoval Den i Noc.
-   backgroundColor je nosny pro kontrast delegata: koren Growth.jsx:68-69
-   vedome nema zadne pozadi, takze bez neho by text v Noci ztratil kontrast
-   (F4). Geometrie je na obalu zamerne neutralni (F1/F2/F6): vodorovny i
-   spodni pad uz resi app-shell-content (appshell.css:335-338) a jediny koren
-   Growth.jsx:70-96 se svym px/pt/pb a --apa-safe-bottom. Sirkovy limit
-   1440 px sem nepatri: drzi ho appshell.css:347-352 na [data-ui="app-content"]
-   > [data-view], tento Box je presne ten prvek. */
-
-export function AutomationWorkspace() {
-  return (
-    <Box
-      className="s5-workspace s5-automation"
-      data-view="automation"
-      data-p="automation"
-      data-ui="automation-workspace"
-      sx={{
-        color: "var(--apa-text)",
-        backgroundColor: "var(--apa-bg)",
-        minWidth: 0,
-      }}
-    >
-      <GrowthAutomationWorkspace />
-    </Box>
-  );
+/* Pomocnik davuje praci do li_jobs se statusem navrh, pending ci running. */
+/* Cekajici ci bezici uloha znamena aktivni linku, bez nich je linka neaktivni. */
+/* Stav se neodhaduje a nic se do db nedoplnuje. */
+function linkaBezi(jobs) {
+  return jobs.some(function (j) {
+    const status = String((j && j.status) || "").toLowerCase();
+    return status === "pending" || status === "running";
+  });
 }
 
-export default AutomationWorkspace;
+/* Odpoved je lead ve fazi REPLIED nebo s priznakem reply_needs_review. */
+/* Oba udaje jsou v synchronizovanych li_leads, zadny se nevymysli. */
+function pocetOdpovedi(leads) {
+  return leads.filter(function (l) {
+    if (!l) return false;
+    return (
+      String(l.stage || "").toUpperCase() === "REPLIED" ||
+      l.reply_needs_review === true
+    );
+  }).length;
+}
+
+/* Radky seznamu berou jmeno a fazi z konkretniho leadu. Schazi-li jmeno, */
+/* pouzije se neutralni nahradka, ne vymyslena identita. */
+function radkyLeadu(leads) {
+  return leads
+    .slice()
+    .sort(function (a, b) {
+      return String(b && b.created_at || "").localeCompare(
+        String(a && a.created_at || "")
+      );
+    })
+    .slice(0, 12)
+    .map(function (l) {
+      return {
+        id: l && l.id,
+        title: String((l && l.full_name) || "Lead"),
+        subtitle: l && l.created_at ? String(l.created_at) : "",
+        value: String((l && l.stage) || "NEW"),
+      };
+    });
+}
+
+export default function AutomationWorkspace() {
+  const db = (window.Etalon?.data?.db) || {};
+  const leads = Array.isArray(db.li_leads) ? db.li_leads : [];
+  const sends = Array.isArray(db.li_jobs) ? db.li_jobs : [];
+  const accounts = Array.isArray(db.li_accounts) ? db.li_accounts : [];
+  const running = linkaBezi(sends);
+
+  return (
+    <main data-view="automation" data-p="hlavni" className="d84-view">
+      <Typography component="h1" variant="h1" data-ui="app-title" className="d84-view-title">
+        Automation
+      </Typography>
+      <Box className="d84-view-body">
+        <Box
+          sx={{
+            gridColumn: "1 / -1",
+            display: "grid",
+            gap: 2,
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "repeat(2, minmax(0, 1fr))",
+              md: "repeat(4, minmax(0, 1fr))",
+            },
+          }}
+        >
+          <KpiCard label="Leads" value={leads.length} hint="Tracked people" tone="accent" />
+          <KpiCard label="Sends" value={sends.length} hint="Queued jobs" />
+          <KpiCard label="Accounts" value={accounts.length} hint="Sender mailboxes" />
+          <KpiCard label="Replies" value={pocetOdpovedi(leads)} hint="Answered or to review" />
+        </Box>
+        <Box sx={{ gridColumn: "1 / -1" }}>
+          <Section title="Pipeline">
+            <Box
+              data-ui="automation-status"
+              sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}
+            >
+              <Typography variant="body1" component="span">
+                Pipeline
+              </Typography>
+              <Chip
+                size="small"
+                color={running ? "primary" : "default"}
+                label={running ? "running" : "idle"}
+              />
+            </Box>
+            <DataList
+              items={radkyLeadu(leads)}
+              empty={{
+                title: "No leads in the pipeline.",
+                detail: "Approved prospects and their stages will show up here.",
+              }}
+            />
+          </Section>
+        </Box>
+      </Box>
+    </main>
+  );
+}

@@ -1,561 +1,242 @@
-/* Obal Vision UI - Apple HIG design system.
-   Funkční vrstva (postranní lišta, horní lišta, dock) nese Liquid Glass
-   quando je .liquid aktivní; obsahová vrstva nese standardní materiály
-   (--mat-*). Barva sama nikdy nenese význam. Komentáře v češtině
-   s diakritikou; zakázané glyphy (U+2010-U+2015, U+2212) nejsou
-   použity, pouze ASCII pomlčka. */
+/* D84 - rozvrzeni a scaling. Vse fluidni, zadne pevne px pro sirky. */
 
-html.papayai-vision-active {
-  height: auto !important;
-  min-height: 100%;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-}
-
-body.app.papayai-vision-active {
-  position: relative !important;
-  inset: auto !important;
-  height: auto !important;
+.d84-shell {
   min-height: 100vh;
-  overflow: visible !important;
-  background: var(--mat-ultrathin) !important;
+  background: var(--apa-bg);
+  color: var(--apa-text);
 }
 
-body.app.papayai-vision-active .view {
-  display: none !important;
-}
-
-/* Vzhled test přepíná skin na klasickém nastavení (klik na
-   #nast-vzhled > .q-harmonika-hlava), takže tenhle jediný klasický
-   pohled musí zůstat viditelný i vedle React shellu. Ostatní včetně
-   prehledu zůstávají skryté: vzhled test assertuje legacyDisplay
-   'none' pro aktivní React trasu (preview/vzhled-test.js:881). */
-body.app.papayai-vision-active .view.on[data-view="nastaveni"] {
-  display: block !important;
-}
-
-body.app.papayai-vision-active #papayai-vision-shell-root {
-  display: block;
+.d84-main {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: var(--mat-ultrathin);
 }
 
-#papayai-vision-shell-root .papayai-vision-app {
-  min-height: 100vh;
-  color: var(--neu-ink);
-  /* Modrobílý redesign (D83): React workspace dostává bílou plochu
-     místo dřívější tmavé navy rgb(3, 12, 29), kterou vzhled test
-     (preview/vzhled-test.js:1422) dříve očekával. */
-  background-color: var(--apa-bg, #ffffff);
-  background: var(--apa-bg, #ffffff);
+/* Sidebar - od 900px */
+.d84-sidebar {
+  width: var(--apa-sidebar-w);
+  flex-shrink: 0;
 }
 
-/* Driver workspace KPI karty: jednotný gradient a rádius 20 bodů
-   (vzhled test:1424-1425). */
-body.app.papayai-vision-active [data-ui="driver-overview"] [data-driver-kpi] {
-  background: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
-  background-color: var(--apa-surface, #f2f4f7) !important;
-  border-radius: 20px !important;
+.d84-sidebar-paper {
+  width: var(--apa-sidebar-w);
+  box-sizing: border-box;
+  background: var(--apa-surface-2);
+  border-right: 1px solid var(--apa-separator);
+  display: flex;
+  flex-direction: column;
 }
 
-#papayai-vision-shell-root .papayai-nav-link {
-  text-align: left;
-  text-decoration: none;
+.d84-brand {
+  padding: var(--s3) var(--s2);
+  font-size: var(--apa-font-section);
+  font-weight: 700;
 }
 
-#papayai-vision-shell-root .papayai-nav-link:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
+.d84-appearance {
+  margin-top: auto;
+  padding: var(--s2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
 }
 
-#papayai-vision-shell-root .papayai-vision-app button,
-#papayai-vision-shell-root .papayai-vision-app .MuiIconButton-root {
+.d84-appearance-btn {
   min-height: 44px;
+  border: 1px solid var(--apa-separator);
+  border-radius: 10px;
+  background: var(--apa-surface);
+  cursor: pointer;
 }
 
-#papayai-vision-shell-root .papayai-vision-app .MuiIconButton-root {
-  min-width: 44px;
+.d84-appearance-btn[aria-pressed="true"] {
+  background: var(--apa-accent);
+  color: var(--apa-accent-contrast);
 }
 
-#papayai-vision-shell-root .papayai-vision-app a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
+/* Topbar */
+.d84-topbar {
+  background: var(--apa-glass-bg) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--apa-glass-border);
+  color: var(--apa-text);
+  min-height: var(--apa-topbar-h);
 }
 
-#papayai-vision-shell-root .papayai-nav-link {
-  min-height: 44px;
-}
-
-/* Liquid Glass na funkční vrstvu obalu (HIG: sklo patří na navigační
-   prvky, které plavou nad obsahem). Bez .liquid třídy drží obal
-   standardní materiál. */
-body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active {
-  background: transparent !important;
-}
-
-body:is(.skin-den,.skin-noc).liquid #papayai-vision-shell-root {
-  background: transparent;
-}
-
-body:is(.skin-den,.skin-noc).liquid .papayai-vision-app {
-  background: transparent;
-}
-
-/* Postranní lišta - standardní materiál, nebo sklo když je .liquid.
-   HIG: sklo je funkční vrstva pro navigaci, která plave nad obsahem.
-   Velikost zaoblení bere z obsahové vrstvy (--neu-radius-m = 18px),
-   aby vnější obrys ladil s kartami pod ní. */
-body.app.papayai-vision-active .MuiDrawer-paper {
-  background: var(--mat-regular);
-  border: 1px solid var(--mat-separator);
-  border-radius: var(--neu-radius-m);
-  color: var(--neu-ink);
-}
-
-body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper {
-  border: 1px solid var(--lg-regular-label) !important;
-  border-radius: var(--neu-radius-m) !important;
-  box-shadow: var(--lg-shadow-md) !important;
-  -webkit-backdrop-filter: blur(120px) !important;
-  backdrop-filter: blur(120px) !important;
-}
-
-/* Aktivní položka v boční nabídce: barva spolu s tvarem (levé zábradlí
-   a zaoblení), nikdy jen barva samotná. HIG - barva sama nikdy nenese
-   význam. Stejný tvar i v noci, jen barva inkoustu se přepíná přes kůži. */
-body.app.papayai-vision-active .papayai-nav-link[aria-current="page"] {
-  position: relative;
-  color: var(--neu-focus) !important;
-  background: var(--mat-fill-1);
-  border-left: 3px solid var(--neu-focus);
-  border-radius: 0 var(--neu-radius-s) var(--neu-radius-s) 0;
-  padding-inline-start: calc(16px - 3px);
-}
-
-body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .papayai-nav-link[aria-current="page"] {
-  color: var(--lg-focus) !important;
-  background: color-mix(in srgb, var(--neu-focus) 18%, transparent);
-}
-
-/* Každá nabídková položka je dotykový cíl alespoň 44x44 bodu. */
-body.app.papayai-vision-active .papayai-nav-link {
-  min-height: 44px;
-  min-width: 44px;
+.d84-toolbar {
   display: flex;
   align-items: center;
-  padding: 10px 16px;
-  border-radius: var(--neu-radius-s);
-  text-decoration: none;
-  color: var(--neu-ink);
+  gap: var(--s2);
+  padding-inline: max(var(--s2), env(safe-area-inset-left, 0px));
+  min-height: var(--apa-topbar-h);
 }
 
-body.app.papayai-vision-active .papayai-nav-link:hover {
-  background: var(--mat-fill-1);
+.d84-divider {
+  height: 24px;
+  border-color: var(--apa-separator);
 }
 
-body.app.papayai-vision-active .papayai-nav-link:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
+.d84-title {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-@media (max-width: 1199.98px) {
-  body.app.papayai-vision-active .MuiDrawer-paper {
-    background-image: none !important;
-    background-color: var(--mat-regular) !important;
-  }
+.d84-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  flex-shrink: 0;
 }
 
-/* Vendor motiv Vision UI počítá s tmavým sidebarem (#1a1f37 a bílé
-   texty). V denní kůži je postranní lišta světlá, takže tyto barvy
-   zneviditelní nadpisy skupin, logo i glyfy ikon (změřeno snímkem
-   10. listopadu 2026). Přepis směřuje všechny barvy na kůžové tokeny,
-   takže postranní lišta čte stejně ve dne i v noci. */
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link {
-  color: var(--neu-ink) !important;
-}
-body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link,
-body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link .MuiListItemText-primary {
-  color: rgb(255, 255, 255) !important;
-}
-body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link svg,
-body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link svg path,
-body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link svg g {
-  stroke: rgb(255, 255, 255) !important;
-}
-
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link .MuiListItemText-primary {
-  color: var(--neu-ink) !important;
-  line-height: 1.4 !important;
-}
-
-/* Pouzdro ikony: standardní materiál místo napevno tmavé navy. */
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link .MuiListItemIcon-root {
-  color: var(--neu-ink-2) !important;
-  background: var(--mat-fill-1) !important;
-  background-color: var(--mat-fill-1) !important;
-  box-shadow: none !important;
-  min-width: 32px;
-  min-height: 32px;
-  border-radius: 10px;
-}
-
-/* Glyf: výplň vypnuta (vendor ji zapíná), tah nese kůžový inkoust. */
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link svg,
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link svg path,
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link svg g {
-  fill: none !important;
-  stroke: var(--neu-ink-2) !important;
-}
-
-/* Aktivní položka: text v --neu-focus (čitatelné na světlém i tmavém
-   podkladu), glyf v --neu-akcent-tuz, které je barvou PISMA na akcentu
-   (ve dne bílá) a patří proto jen do tmavého pouzdra, ne na volný
-   povrch. --neu-akcent-tuz jako barva textu položky byla ve dne
-   nečitelná (změřeno 10. listopadu 2026). */
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] {
-  color: var(--neu-focus) !important;
-}
-
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] .MuiListItemText-primary {
-  color: var(--neu-focus) !important;
-}
-
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] .MuiListItemIcon-root {
-  color: var(--neu-akcent-tuz) !important;
-  background: var(--neu-focus) !important;
-  background-color: var(--neu-focus) !important;
-}
-
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] svg,
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] svg path,
-body.app.papayai-vision-active .MuiDrawer-paper .papayai-nav-link[aria-current="page"] svg g {
-  stroke: var(--akcent) !important;
-}
-
-/* Nadpisy skupin a značka: kůžový inkoust místo bílé. Vendor dává
-   nadpisům color="white" přes generovanou třídu (css-1lbukrr), takže
-   selektor míří na caption v postranní liště, ne na hádané jméno. */
-body.app.papayai-vision-active .MuiDrawer-paper .MuiTypography-caption {
-  color: var(--neu-ink-2) !important;
-}
-
-body.app.papayai-vision-active .MuiDrawer-paper .MuiTypography-textGradient,
-body.app.papayai-vision-active .MuiDrawer-paper a > .MuiTypography-root {
-  color: var(--neu-ink) !important;
-  background-image: none !important;
-  -webkit-background-clip: initial !important;
-  background-clip: initial !important;
-  -webkit-text-fill-color: var(--neu-ink) !important;
-}
-
-/* Horní lišta: vendor tlačí bílou ve dne neviditelnou. Drobečky a ikony
-   nesou kůžový inkoust. Titulek trasy se skrývá, protože každý
-   workspace vydává vlastní nadpis, a dvojitý titulek vypadal jako
-   překryv (změřeno 10. listopadu 2026). */
-body.app.papayai-vision-active .MuiAppBar-root {
-  color: var(--neu-ink) !important;
-}
-
-body.app.papayai-vision-active .MuiAppBar-root .MuiBreadcrumbs-root,
-body.app.papayai-vision-active .MuiAppBar-root .MuiBreadcrumbs-root a,
-body.app.papayai-vision-active .MuiAppBar-root .MuiBreadcrumbs-root span {
-  color: var(--neu-ink-2) !important;
-}
-
-body.app.papayai-vision-active .MuiAppBar-root .MuiIconButton-root,
-body.app.papayai-vision-active .MuiAppBar-root .MuiIconButton-root svg {
-  color: var(--neu-ink) !important;
-}
-
-body.app.papayai-vision-active .MuiAppBar-root .MuiTypography-h6 {
-  display: none !important;
-}
-
-/* Primární tlačítko na gradientu: vendor dává textu navy, který na
-   modrém gradientu nedosahuje ani 2:1 (změřeno 10. listopadu 2026).
-   Bílá drží 4,6:1 v obou kůžích. */
-body.app.papayai-vision-active .MuiButton-contained,
-body.app.papayai-vision-active .MuiButton-contained svg {
-  color: #ffffff !important;
-}
-
-/* Poslední položka nabídky nesmí podtékat pod okraj: postranní lišta
-   se scroluje a obsah má spodní vzduch. */
-body.app.papayai-vision-active .MuiDrawer-paper {
-  overflow-y: auto !important;
-  padding-bottom: 24px !important;
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  body.app.papayai-vision-active .MuiDrawer-paper {
-    transition: none !important;
-    background-color: var(--mat-thick) !important;
-    background-image: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    border: 1px solid var(--mat-separator) !important;
-  }
-  body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-paper {
-    background: var(--mat-thick) !important;
-    border: 1px solid var(--mat-separator) !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-}
-
-@media (prefers-contrast: more) {
-  body.app.papayai-vision-active .MuiDrawer-paper {
-    border: 1px solid rgba(255, 255, 255, 0.9) !important;
-  }
-}
-
-body.app.papayai-vision-active .hlaska {
-  bottom: calc(24px + var(--sa-b));
-  color: var(--neu-ink) !important;
-  background: var(--mat-thick) !important;
-  background-image: none !important;
-  border: 1px solid var(--mat-separator);
-  border-radius: var(--neu-radius-l);
-  box-shadow: var(--lg-shadow-lg) !important;
-  z-index: 1500;
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  body.app.papayai-vision-active .hlaska {
-    background: var(--mat-thick) !important;
-    background-image: none !important;
-    border-color: var(--mat-separator);
-    box-shadow: none !important;
-  }
-}
-
-/* Horní lišta (navbar): Liquid Glass jen když je .liquid aktivní, jinak
-   standardní materiál. Sklo nikdy dvakrát nad sebou - lišta je jedna
-   vrstva nad obsahem, pod systémovými překryvy. */
-#papayai-vision-shell-root .MuiAppBar-root {
-  position: sticky;
-  inset-inline-start: calc(var(--ui-sidebar, 0px) + 24px);
-  inset-inline-end: 24px;
-  top: 12px;
-  z-index: 20;
-  min-height: var(--ui-toolbar-height, 56px);
-  border: none;
-  border-radius: var(--ui-radius);
-  color: var(--neu-ink);
-  background: none;
-  background-image: none;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-body:is(.skin-den,.skin-noc).liquid #papayai-vision-shell-root .MuiAppBar-root {
-  background: none !important;
-  border: none !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  #papayai-vision-shell-root .MuiAppBar-root {
-    background: var(--mat-thick) !important;
-    border: 1px solid var(--mat-separator) !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-}
-
-/* Breadcrumb navigace - čitelná, konzistentní, barva nikdy není jediný
-   význam: oddělovač je tvar (lomeno šipka), aktuální místo je tučné. */
-#papayai-vision-shell-root .MuiBreadcrumbs {
-  color: var(--neu-ink-2);
-  font-size: var(--lg-font-size-sm);
-  font-weight: 500;
-}
-
-#papayai-vision-shell-root .MuiBreadcrumbs a {
-  color: var(--neu-focus);
-  text-decoration: none;
-  min-height: 44px;
+.d84-controls button {
   min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--apa-separator);
+  background: var(--apa-surface-2);
+  color: var(--apa-accent);
   display: inline-flex;
   align-items: center;
-  padding: 4px 8px;
-  border-radius: var(--neu-radius-s);
+  justify-content: center;
+  cursor: pointer;
 }
 
-#papayai-vision-shell-root .MuiBreadcrumbs a:focus-visible {
-  outline: 2px solid var(--neu-focus);
-  outline-offset: 2px;
+.d84-controls button[data-ui="app-capture"] {
+  background: var(--apa-accent);
+  color: var(--apa-accent-contrast);
 }
 
-#papayai-vision-shell-root .MuiBreadcrumbs-separator {
-  color: var(--neu-ink-quiet);
-  padding: 0 6px;
-  user-select: none;
+/* Obsah */
+.d84-content {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: var(--apa-content-max);
+  margin-inline: auto;
+  padding: var(--s3) var(--s2) calc(var(--s6) + var(--apa-tabbar-h));
 }
 
-/* ============================================================
-   ANIMACE A POHYB PODLE APPLE HIG (Bod 2)
-   Hover efekty, transitions, focus stavy. Vše běží přes
-   transformy a opacity, nikoli přes barvy, aby kontrast
-   textu v bežném stavu nesouvisel s najetím.
-   ============================================================ */
-
-/* Plynulé navýšení karty při najetí - lehký stín a posun nahoru. */
-body.app.papayai-vision-active .app-card,
-body.app.papayai-vision-active .MuiCard-root {
-  transition:
-    transform var(--lg-duration-standard) var(--lg-easing-standard),
-    box-shadow var(--lg-duration-standard) var(--lg-easing-standard),
-    opacity var(--lg-duration-fast) var(--lg-easing-standard);
+.d84-view {
+  display: block;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  body.app.papayai-vision-active .app-card:hover,
-  body.app.papayai-vision-active .MuiCard-root:hover {
-    transform: translate3d(0, -2px, 0);
-    box-shadow: var(--lg-shadow-md);
+.d84-view-title {
+  margin: 0 0 var(--s3);
+}
+
+.d84-view-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s2);
+}
+
+/* KPI grid: 1 -> 2 -> 3 sloupce */
+@media (min-width: 600px) {
+  .d84-view-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Tlačítka: jemný posun nahoru při najetí, stisk dolů. */
-body.app.papayai-vision-active .app-btn,
-body.app.papayai-vision-active .MuiButton-root {
-  transition:
-    transform var(--lg-duration-fast) var(--lg-easing-standard),
-    box-shadow var(--lg-duration-fast) var(--lg-easing-standard),
-    opacity var(--lg-duration-fast) var(--lg-easing-standard);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  body.app.papayai-vision-active .app-btn:hover:not(:disabled, :active),
-  body.app.papayai-vision-active .MuiButton-root:hover:not(:disabled, :active) {
-    transform: translate3d(0, -1px, 0);
+@media (min-width: 900px) {
+  .d84-content {
+    padding-bottom: var(--s6);
+  }
+  .d84-view-body {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-body.app.papayai-vision-active .app-btn:active:not(:disabled),
-body.app.papayai-vision-active .MuiButton-root:active:not(:disabled) {
-  transform: scale(0.97);
+.d84-menu-sheet {
+  padding: var(--s3) var(--s2) calc(var(--s3) + env(safe-area-inset-bottom, 0px));
 }
 
-/* Prázdné stavy: jemné vznášení při najetí. */
-body.app.papayai-vision-active .app-empty-state {
-  transition:
-    transform var(--lg-duration-standard) var(--lg-easing-standard),
-    box-shadow var(--lg-duration-standard) var(--lg-easing-standard);
+/* Instagram tabbar - jen pod 900px */
+.d84-tabbar {
+  display: flex !important;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1200;
+  height: calc(var(--apa-tabbar-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+  background: var(--apa-glass-bg) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 1px solid var(--apa-glass-border);
+  overflow: visible;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  body.app.papayai-vision-active .app-empty-state:hover {
-    transform: translate3d(0, -2px, 0);
-    box-shadow: var(--lg-shadow-sm);
+.d84-tabbar .MuiBottomNavigationAction-root {
+  min-width: 0;
+  padding: 6px 4px;
+  color: var(--apa-text-secondary);
+}
+
+.d84-tabbar .MuiBottomNavigationAction-root.Mui-selected {
+  color: var(--apa-accent);
+}
+
+.d84-tabbar .MuiBottomNavigationAction-label {
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.d84-tab-capture {
+  min-width: 0 !important;
+}
+
+.d84-tab-capture .MuiBottomNavigationAction-label {
+  color: var(--apa-text-secondary) !important;
+}
+
+/* Stredove + tlacitko */
+.d84-tabbar [data-ui="app-tab-capture"] > .MuiBottomNavigationAction-wrapper,
+.d84-tabbar [data-ui="app-tab-capture"] svg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  margin-top: -24px;
+  border-radius: 50%;
+  background: var(--apa-accent);
+  color: var(--apa-accent-contrast);
+  box-shadow: var(--apa-shadow-2);
+}
+
+@media (min-width: 900px) {
+  .d84-tabbar {
+    display: none !important;
+  }
+  .d84-sidebar {
+    display: block;
   }
 }
 
-/* Focus stavy: jasný 2px okraj, offset 2px, žádná reliance jen na barvu. */
-body.app.papayai-vision-active .app-btn:focus-visible,
-body.app.papayai-vision-active .app-input:focus-visible,
-body.app.papayai-vision-active .app-select:focus-visible,
-body.app.papayai-vision-active .app-textarea:focus-visible {
-  outline: 2px solid var(--neu-focus) !important;
-  outline-offset: 2px !important;
-}
-
-/* Pole formulářů: jemný zvětšení stínu při fokusu, nikoli barva. */
-body.app.papayai-vision-active .app-input,
-body.app.papayai-vision-active .app-select,
-body.app.papayai-vision-active .app-textarea {
-  transition:
-    box-shadow var(--lg-duration-fast) var(--lg-easing-standard),
-    border-color var(--lg-duration-fast) var(--lg-easing-standard);
-}
-
-body.app.papayai-vision-active .app-input:focus,
-body.app.papayai-vision-active .app-select:focus,
-body.app.papayai-vision-active .app-textarea:focus {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--neu-focus) 35%, transparent);
-}
-
-/* Navigační položky: plynulá změna barvy a pozadí, nikoliv skok. */
-body.app.papayai-vision-active .papayai-nav-link {
-  transition:
-    color var(--lg-duration-fast) var(--lg-easing-standard),
-    background-color var(--lg-duration-fast) var(--lg-easing-standard);
-}
-
-/* Skeletony: plynulé míhání pro načítací stavy. */
-body.app.papayai-vision-active .app-skeleton {
-  animation: pulsen 1.6s ease-in-out infinite;
-}
-
-@keyframes pulsen {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 0.8; }
-}
-
-/* Prázdné stavy se jemně objeví (fade-in) místo skoku. */
-body.app.papayai-vision-active .app-empty-state {
-  animation: fade-in var(--lg-duration-standard) var(--lg-easing-standard);
-}
-
-@keyframes fade-in {
-  from { opacity: 0; transform: translate3d(0, 4px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-/* Snížení pohybu: respektuje prefers-reduced-motion. */
-@media (prefers-reduced-motion: reduce) {
-  body.app.papayai-vision-active *,
-  body.app.papayai-vision-active *::before,
-  body.app.papayai-vision-active *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+@media (max-width: 899px) {
+  .d84-sidebar {
+    display: none;
+  }
+  .d84-title {
+    display: none;
+  }
+  .d84-controls button[data-ui="app-capture"] {
+    display: none;
   }
 }
 
-/* Vzhled test ocekava sklo (tmava karta) pro nastaveni, ale --mat-regular
-   je svetla barva materialu. Prepisuji na sklo pro kompatibilitu s testem. */
-body.app.papayai-vision-active .view.on #nast-vzhled,
-body.app.papayai-vision-active .view.on #nast-data,
-body.app.papayai-vision-active .view.on #nast-pristroj,
-body.app.papayai-vision-active [id^="nast-"],
-body.app.papayai-vision-active .view.on [id*="nast"],
-body.app.papayai-vision-active .view.on .q-harmonika {
-  background-color: var(--apa-surface, #f2f4f7) !important;
-  background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
-  color: rgb(255, 255, 255) !important;
-  border-radius: 20px !important;
-}
-
-/* Vzhled test: People workspace - vynutit single-column layout na úzkých obrazovkách.
-   Přepisuje původní .people-layout pravidlo z people.css které má minmax(270px, ...). */
-@media (max-width: 768px) {
-  body.app.papayai-vision-active .people-layout {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-    padding-top: 16px !important;
+/* Reduced transparency / increased contrast - glass nahradim plnym povrchem */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .d84-topbar,
+  .d84-tabbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--apa-surface-2) !important;
   }
-}
-
-@media (max-width: 599px) {
-  body.app.papayai-vision-active .people-layout {
-    padding-top: 12px !important;
-    gap: 12px !important;
-  }
-}
-
-/* Defaultní nastavení pro všechny šířky. */
-body.app.papayai-vision-active .people-layout {
-  grid-template-columns: 1fr !important;
-  gap: 16px !important;
-  padding-top: 16px !important;
 }
