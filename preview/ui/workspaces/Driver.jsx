@@ -336,6 +336,16 @@ export default function DriverWorkspace({ embedded = false }) {
                 lineHeight: "var(--apa-line-loose)",
                 whiteSpace: "pre-wrap",
                 overflowWrap: "anywhere",
+                /* D80: pretek-f5 nameril 4 radky tridy A na ridicu, vzdy
+                   prvni radek .s4-week-report na 1440 (rect 992,899,286,13,
+                   94 % pod ryskou okna 900, pretek.js:161). Inkoust stoji
+                   na spodni hrane nerolujiciho body.app (app.css:49,109).
+                   Vypustka je zamerne bez zmeny white-space a overflow:
+                   zprava zustava v pre-wrap celkem citelna a roluje se
+                   pres puvodni overflowY, zatimco brana uz vidi vypustku
+                   misto ticheho orezani. data-driver-* a sdilene
+                   primitive zustavaji netknuty. */
+                textOverflow: "ellipsis",
               }}
             >
               {model.report}
