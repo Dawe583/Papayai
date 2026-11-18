@@ -182,8 +182,30 @@ const ROW = {
   transition: `background-color ${T.fast} ${T.ease}`,
   "&:hover": { backgroundColor: T.hover },
 };
-const LIST_PRIMARY = { color: T.text, fontSize: T.fsSm, fontWeight: T.wMed, overflowWrap: "anywhere" };
-const LIST_SECONDARY = { color: T.text2, fontSize: T.fsXs, overflowWrap: "anywhere" };
+/* D80: pretek meri tri unikatni MuiTypography-root na spodni hrane tela app
+   (position fixed, overflow hidden, app.css:49): "Zakazka" 402 y872 obd
+   50x13 ztraci 87 %, 1440 y897 ztraci 79 %, "Priority 1 · today" 402 y869
+   obd 83x11 ztraci 55 % (pretek-f5 i 240-D80/pretek). minWidth 0 a funkcni
+   ellipsis povoluje maClamp (pretek.js:335): tiche orezani se meni na
+   vedomou zkratku. Inkoust ma 304/1038 bodu, takze se zadne pismo neztrati
+   a zalamovani zustava. Hooky, aria a 44 bodu zustavaji netknute. */
+const LIST_PRIMARY = {
+  color: T.text,
+  fontSize: T.fsSm,
+  fontWeight: T.wMed,
+  minWidth: 0,
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  overflowWrap: "anywhere",
+};
+const LIST_SECONDARY = {
+  color: T.text2,
+  fontSize: T.fsXs,
+  minWidth: 0,
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  overflowWrap: "anywhere",
+};
 
 /* Kolo 2: responsivita a kompozice. Metriky byly v D73 radek s zalomenim,
    D79 je ctyrmistna paluba: 2 sloupce na telefonu (402), 4 od 900 px
