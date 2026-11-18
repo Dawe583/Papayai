@@ -5,6 +5,7 @@ import {
   Button,
   IconButton,
   Stack,
+  Switch,
   TextField,
   Typography,
 } from "@mui/material";
@@ -19,10 +20,12 @@ import "./misc.css";
 /* Nastaveni a pripojeni. D73 rika, ze MUI Material je jediny komponentovy
    system; Apple HIG zakazuje nabizet v aplikaci vlastni prepinac vzhledu
    ("Avoid offering an app-specific appearance setting"). D67 nechal skin a
-   Liquid Glass jako zdokumentovany, otevreny rozpor. Bez noveho rozhodnuti
-   vlastnika se tyto prepinace do noveho rendereru nevraci. Zustavaji jen
-   skutecna data: jazyk, penize a odtok, adresa pripojeni. Zapisy jdou pres
-   D.nastav(), tedy pres jedinou cestu zmen().
+   Liquid Glass jako zdokumentovany, otevreny rozpor. Vlastnik 18. 11. 2026
+   (zaznam 246) rozhodl ovladac skla do Reactu vratit: bez nem se trida
+   body.liquid nikde neprojevila a vsechny tri nosice .apa-glass zustaly
+   pruhledne (namereno alpha 0,72 a blur(20px) saturate(1.8) v obou stavech).
+   Zapisy jdou pres D.nastav(), tedy pres jedinou cestu zmen(); nasledne
+   a.nastavRezimy() nasadi tridu na tele, stejne jako legacy 50-system.js:699-706.
 
    D79: cely soubor cte jeden vizualni slovnik --apa-* z tokens.css. Drive
    s4-tridy z misc.css kreslily z --neu-* i z --mat-*, jednotlive MUI uzly
@@ -439,15 +442,19 @@ export function NastaveniWorkspace() {
   const [prihlaseno, setPrihlaseno] = useState(signedIn());
   const [jazyk, setJazyk] = useState("en");
   const [ulozeno, setUlozeno] = useState(false);
+  // Vychozi hodnota je true (data.js:255), takze neznamy zaznam znamena zapnute.
+  const [liquid, setLiquid] = useState(() => data().db?.nastaveni?.liquid !== false);
 
   useEffect(() => {
     const stop = subscribeDataChanged(() => {
       setPrihlaseno(signedIn());
       const nastaveni = data().db?.nastaveni || {};
       setJazyk(nastaveni.jazyk || "en");
+      setLiquid(nastaveni.liquid !== false);
     });
     const nastaveni = data().db?.nastaveni || {};
     setJazyk(nastaveni.jazyk || "en");
+    setLiquid(nastaveni.liquid !== false);
     return stop;
   }, []);
 
@@ -458,6 +465,16 @@ export function NastaveniWorkspace() {
     data().nastav("jazyk", jazyk);
     setUlozeno(true);
     data().rekni?.("Settings saved");
+  };
+
+  /* D.nastav() sam zmeni jen db (data.js:6396). Tridu na tele nasazuje
+     a.nastavRezimy() (app.js:2355, 3580), stejne jako to dela legacy
+     prepinac v 50-system.js:699-706. Bez toho by byla volba mrtva. */
+  const prepniLiquid = () => {
+    const dalsi = !liquid;
+    data().nastav("liquid", dalsi);
+    window.Etalon?.app?.nastavRezimy?.();
+    setLiquid(dalsi);
   };
 
   const n = data().db?.nastaveni || {};
@@ -555,6 +572,23 @@ export function NastaveniWorkspace() {
 
       <Box component="section" className="s4-card">
         <Typography className="s4-section-title" component="h2">Language</Typography>
+        {/* Ovladac bydli v existujici karte, aby vzhled-test.js:681 porad
+            pocital tri karty. Cil 44 bodu drzi VYSKA_CIL a minWidth
+            z tokens.css:45, barvy a polomer ctene --apa-* z D79. */}
+        <div className="s4-row" data-p="liquid">
+          <span className="s4-row-label">Appearance</span>
+          <Button
+            role="switch"
+            aria-checked={liquid}
+            aria-label="Liquid Glass"
+            data-klic="liquid"
+            data-ui="app-liquid-switch"
+            onClick={prepniLiquid}
+            sx={{ ...VYSKA_CIL, minWidth: "var(--apa-touch)", ...FOKUS }}
+          >
+            Liquid Glass
+          </Button>
+        </div>
         <Stack direction={{ xs: "column", sm: "row" }} spacing={2}
           alignItems={{ xs: "stretch", sm: "center" }}>
           {/* Brana role (b97edf7) nasla na nastaveni 1x bezRole ze skryteho

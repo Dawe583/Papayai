@@ -132,6 +132,25 @@ const RUZNY_FOKUS = {
   },
 };
 
+/* Vlastnik 246: trida liquid na tele (app.js:2355) musi ridit i React sklo.
+   Drive ji cetl jen skryty legacy dock, takze vsechny tri nosice .apa-glass
+   zustaly pruhledne i po vypnuti: namereno rgba(255, 255, 255, 0.72) a
+   blur(20px) saturate(1.8) v obou stavech. Specificita (0,3,1) prepise
+   .app-shell-*.apa-glass (0,2,0) z appshell.css i globalni .apa-glass (0,1,0)
+   z theme.jsx. Kdyz je sklo zapnute, pravidlo neplati a material zustava
+   podle D79. Tri nosice, 44 bodu, D66 skupiny a data-ui se nemeni. */
+const SKLO_BEZ_LIQUID = `
+  body:not(.liquid) [data-ui="app-sidebar"].apa-glass,
+  body:not(.liquid) [data-ui="app-topbar"].apa-glass,
+  body:not(.liquid) [data-ui="app-tabbar"].apa-glass {
+    background: var(--apa-surface);
+    border-color: var(--apa-separator);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+`;
+
 export function AppShell({ children }) {
   const [route, setRoute] = useState(currentRoute);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -210,6 +229,7 @@ export function AppShell({ children }) {
 
   return (
     <ThemeProvider theme={papayaiTheme}>
+      <style>{SKLO_BEZ_LIQUID}</style>
       <CssBaseline />
       <div className="app-shell" data-ui="vision-app-shell" data-route={route}>
         <a className="app-shell-skip" href="#app-shell-content" data-ui="app-skip">
