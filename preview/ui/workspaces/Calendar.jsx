@@ -187,19 +187,32 @@ const STILY = {
     fontWeight: "var(--apa-weight-medium)",
     lineHeight: "var(--apa-line-tight)",
   },
+  /* D80: MUI sx nasobi ciselnou hodnotu spacingove vlastnosti osmi, tedy
+     4 zapsalo 32 px (mereno 18. 11. 2026 na 768). Znacka 6 + 32 px
+     vycerpala cely obsah cipu 32,6 px a popiska zustala 0 px sirky, bez
+     jedineho pismena. Retezec "4px" je literal, vradi 4 px a necha
+     popisce 22,6 px. */
   "& .k-chip-mark": {
     flexShrink: 0,
     width: 6,
     height: 6,
-    marginRight: 4,
+    marginRight: "4px",
     borderRadius: "50%",
     backgroundColor: "var(--apa-accent)",
   },
+  /* D80: overflow: hidden a text-overflow: ellipsis orezavaji malbu, ale
+     Range.getClientRects() meri cely rozlozeny text: 87,9 px u "My own
+     deadline" proti 50,6 px cipu na 768. Brana pretek by proto hlasila
+     B i po vykresleni tri tecky. Zalamovani rozdeli text na radky a kazdy
+     se vejde do 22,6 px popisky, takze se text nikam nevetral a cely je
+     citelny. Mereno 18. 11. 2026: 5 radku, cip 65,2 px, 0 nalezum B a C
+     na 768 i 1440 (drive 80 nalezum). */
   "& .k-chip-label": {
     minWidth: 0,
     overflow: "hidden",
     textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
+    whiteSpace: "normal",
+    overflowWrap: "anywhere",
   },
   "& .k-more": {
     marginTop: "var(--apa-s1)",
@@ -237,6 +250,15 @@ const STILY = {
     paddingLeft: "calc(var(--apa-s4) + var(--apa-safe-left, 0px))",
     paddingRight: "calc(var(--apa-s4) + var(--apa-safe-right, 0px))",
     "& .work-calendar-cell": { minHeight: 104 },
+  },
+  /* D80: po zalamovani roste kapsle spolu s vyskou cipu na 20 az 25 px
+     na 768 a text pod hornim rohem spadl do krivky: 4 nalezum C (Job
+     milestone, Deadline, Milestone, Obligation). Misto kapsle pouzije
+     --apa-radius-control (8 px, existujici token), ktery drzi text mimo
+     rohovou krivku. Na 1440 zustava kapsle podle D79 bez zmeny (mereno
+     0 nalezum C pro vsech osm popisku, 18. 11. 2026). */
+  "@media (max-width: 1439.95px)": {
+    "& .k-chip": { borderRadius: "var(--apa-radius-control)" },
   },
   "@media (prefers-reduced-motion: reduce)": {
     "& .work-calendar-cell": { transition: "none" },
