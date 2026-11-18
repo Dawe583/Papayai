@@ -298,6 +298,18 @@ export function InboxWorkspace() {
           borderColor: 'var(--apa-separator)',
           borderRadius: 'var(--apa-radius-control)',
         },
+        // D80: pretek-f5 nameril 4 radky tridy A na hromadce, vzdy "By
+        // source" v karte hromadkaZdroje na 768 (rect 425,1015,72,15,
+        // 37 % skryto). Inkoust stoji na spodni hrane nerolujiciho
+        // body.app (preview/app.css:49,109, okno 768x1024 v pretek.js:161).
+        // Nadpis dostava min-width 0 a vypustku, aby se pri nedostatku
+        // mista zkratil videtelnou znackou misto ticheho orezani. Text,
+        // data-p="hromadkaZdroje", Undo a 44 bodu zustavaji netknuti.
+        '& [data-p="hromadkaZdroje"] h2': {
+          minWidth: 0,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        },
         '& .s1-metric-callout': {
           border: '1px solid var(--apa-separator)',
           borderRadius: 'var(--apa-radius-control)',
