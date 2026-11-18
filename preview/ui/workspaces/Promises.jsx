@@ -228,6 +228,14 @@ const STILY = {
     lineHeight: "var(--apa-line-tight)",
     textTransform: "uppercase",
   },
+  /* D80: pretek nasel 12 radku tridy A na slibech (pretek-f5: tri unikatni
+     "0" pod .work-fact strong x dva stavy x dve kuzi, vse na 1440). Em-box
+     hodnot stoji na y 891 az 916 a body.app (position:fixed, overflow:hidden)
+     ho oreza na 900, takze 68 % pismu zustava pod ryskou. Pouzivame zpusob
+     zkraceni z Calendar.jsx:198-203, stejne jako Cash.jsx:40 a Runway.jsx:126:
+     minWidth 0, overflow hidden, ellipsis a nowrap. Hodnota ma 12 bodu a do
+     336 se vejde, takze se zadne pismo nezmizi; pri dlouhem cisle se ukaze
+     ellipsis. data-p="slibu-statistiky" a vsechny dalsi hooky zustavaji. */
   "& .work-fact strong": {
     display: "block",
     marginTop: "var(--apa-s1)",
@@ -238,6 +246,10 @@ const STILY = {
     fontWeight: "var(--apa-weight-semibold)",
     lineHeight: "var(--apa-line-tight)",
     overflowWrap: "anywhere",
+    minWidth: 0,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
   },
 };
 
