@@ -1,0 +1,77 @@
+/* D87: omezena sada animaci pro premium dojem karet a meridel. */
+
+/* Kruh se plni z hodnoty obvodu. Offset ridi JS, toto je pouze fallback. */
+@keyframes ringFill {
+  from { stroke-dashoffset: var(--gauge-circumference); }
+}
+
+/* Skeleton: jemne pulzovani nevyplnenych mist. */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Skeleton: putujici lesk pres gradientove pozadi. */
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* Karty se pri vlozeni zvednou o 8 px. */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Mirne zvetseni cisla pri zmene hodnoty. */
+@keyframes valueTick {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+/* Jemny neonovy puls okolo prvku. */
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(200, 255, 77, 0); }
+  50% { box-shadow: 0 0 18px rgba(200, 255, 77, 0.45); }
+}
+
+/* Zakladni vstup karty. */
+.anim-rise {
+  animation: riseIn 400ms ease both;
+}
+
+/* Postupny vstup potomku v poradi prvni az sesty. */
+.anim-stagger > * {
+  animation: riseIn 400ms ease both;
+}
+.anim-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.anim-stagger > *:nth-child(2) { animation-delay: 60ms; }
+.anim-stagger > *:nth-child(3) { animation-delay: 120ms; }
+.anim-stagger > *:nth-child(4) { animation-delay: 180ms; }
+.anim-stagger > *:nth-child(5) { animation-delay: 240ms; }
+.anim-stagger > *:nth-child(6) { animation-delay: 300ms; }
+
+/* Kratky tik pri zmene cisla. */
+.anim-tick {
+  animation: valueTick 300ms ease;
+}
+
+/* Neonovy puls, napriklad na aktivni karte. */
+.anim-glow {
+  animation: glow 2400ms ease-in-out infinite;
+}
+
+/* Kostra misto dat - putujici lesk pres gradient. */
+.anim-shimmer {
+  background: linear-gradient(90deg, var(--surface-3) 25%, var(--surface-2) 50%, var(--surface-3) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* Bez pohybu pri pozadavku na snazeny pohyb. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

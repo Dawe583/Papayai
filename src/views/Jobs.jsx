@@ -1,10 +1,15 @@
-/* D86 - obrazovka Jobs. Vsechna data jen ze store.data.jobs, zadna vymyslena cisla. */
+/* D87 - obrazovka Jobs ve stylu WHOOP Strain. Vsechna data jen ze store.data.jobs,
+   zadna vymyslena cisla. UI anglicky, komentare cesky, zakazane pomlcky se neobjevi. */
 import React, { useMemo, useState } from "react";
-import { BriefcaseBusiness, Inbox } from "lucide-react";
+import { BriefcaseBusiness } from "lucide-react";
+import BigNumber from "../components/BigNumber";
+import Segmented from "../components/Segmented";
+import EmptyState from "../components/EmptyState";
 import { useStore } from "../data/store";
+import { money } from "../data/format";
 
-/* Poradi fazi je kopii glosare z preview/data.js:137. Anglicke popisky jsou
-   jen cast UI, cisla fazi zustavaji skutecnymi daty z databaze. */
+/* Poradi fazi je kopii glosare z preview/data.js. Popisky jsou cast UI,
+   cisla fazi zustavaji skutecnymi daty z databaze. */
 const FAZE_LABELS = [
   "Inquiry",
   "Call",
@@ -27,6 +32,7 @@ function cisloFaze(job) {
   return Number.isFinite(f) ? f : 0;
 }
 
+/* Smazane zakazky se v seznamu ani v metrikach nepocitaji. */
 function jeZivy(job) {
   return Boolean(job) && !job.smazano;
 }
@@ -37,36 +43,40 @@ function jeAktivni(job) {
   return f >= 0 && f < FAZE_PAID;
 }
 
-/* Castka se pouze formatuje, nikdy se nevymysli. Rucni znamenko drzi
-   ASCII pomlcku, aby se do vystupu nedostal zakazany znak U+2212. */
-function formatCena(cena) {
-  const n = Number(cena);
-  const abs = Math.abs(Number.isFinite(n) ? n : 0);
-  const text = new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 0,
-  }).format(abs);
-  return (n < 0 ? "-" : "") + "CZK " + text;
-}
-
+/* Popisek faze pro radek seznamu. */
 function statusFaze(job) {
   return FAZE_LABELS[cisloFaze(job)] || "Inquiry";
 }
 
-function Kpi({ label, value, hint }) {
+/* Radek seznamu drzi 44 px, stejne jako ostatni obrazovky. */
+function JobRow({ job, index }) {
   return (
-    <div className="app-card">
-      <span className="app-kpi-label">{label}</span>
-      <span className="app-kpi-value">{value}</span>
-      {hint ? <span className="app-kpi-hint">{hint}</span> : null}
-    </div>
-  );
-}
-
-function EmptyState({ title }) {
-  return (
-    <div className="app-empty">
-      <Inbox size={32} aria-hidden="true" />
-      <h3 className="app-empty-title">{title}</h3>
+    <div
+      className="app-list-item"
+      style={{ boxSizing: "border-box", height: 44, minHeight: 44, padding: "0 var(--s2)" }}
+    >
+      <div
+        className="app-list-main"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr) minmax(0,0.9fr) minmax(0,0.9fr)",
+          gap: 12,
+          alignItems: "center",
+        }}
+      >
+        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 600 }}>
+          {job.nazev || "Untitled job"}
+        </span>
+        <span className="app-kpi-hint" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          {job.klient || "Unassigned"}
+        </span>
+        <span className="app-kpi-hint" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          {statusFaze(job)}
+        </span>
+        <span className="app-list-value" style={{ textAlign: "right", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          {money(job.cena)}
+        </span>
+      </div>
     </div>
   );
 }
@@ -80,9 +90,8 @@ export default function Jobs() {
     [data.jobs]
   );
 
-  const kpi = useMemo(
+  const metriky = useMemo(
     () => ({
-      total: jobs.length,
       active: jobs.filter(jeAktivni).length,
       inDelivery: jobs.filter((job) => cisloFaze(job) === FAZE_HANDOVER).length,
       paid: jobs.filter((job) => cisloFaze(job) === FAZE_PAID).length,
@@ -98,11 +107,29 @@ export default function Jobs() {
 
   return (
     <div>
+      {/* HERO: tri big number karty v barvach WHOOP. */}
       <div className="app-grid">
-        <Kpi label="Total" value={kpi.total} hint="All jobs" />
-        <Kpi label="Active" value={kpi.active} hint="Not paid yet" />
-        <Kpi label="In delivery" value={kpi.inDelivery} hint="Handed over" />
-        <Kpi label="Paid" value={kpi.paid} hint="Fully paid" />
+        <BigNumber
+          icon={BriefcaseBusiness}
+          label="Active jobs"
+          value={metriky.active}
+          hint="Not paid yet"
+          tone="lime"
+        />
+        <BigNumber
+          icon={BriefcaseBusiness}
+          label="In delivery"
+          value={metriky.inDelivery}
+          hint="Handed over"
+          tone="cyan"
+        />
+        <BigNumber
+          icon={BriefcaseBusiness}
+          label="Paid"
+          value={metriky.paid}
+          hint="Fully paid"
+          tone="violet"
+        />
       </div>
 
       <section className="app-section">
@@ -110,19 +137,12 @@ export default function Jobs() {
           <h2>
             <BriefcaseBusiness size={20} aria-hidden="true" /> Jobs
           </h2>
-          <div role="group" aria-label="Filter jobs" style={{ display: "flex", gap: "var(--s1)" }}>
-            {FILTERS.map((name) => (
-              <button
-                key={name}
-                type="button"
-                className="app-nav-btn"
-                aria-pressed={filter === name}
-                onClick={() => setFilter(name)}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="Filter jobs"
+            options={FILTERS}
+            value={filter}
+            onChange={setFilter}
+          />
         </div>
 
         {jobs.length === 0 ? (
@@ -132,14 +152,7 @@ export default function Jobs() {
         ) : (
           <div className="app-list">
             {viditelne.map((job, index) => (
-              <div className="app-list-item" key={job.id || index}>
-                <div className="app-list-main">
-                  <div>{job.nazev || "Untitled job"}</div>
-                  <span className="app-kpi-hint">{job.klient || "Unassigned"}</span>
-                </div>
-                <span className="app-kpi-hint">{statusFaze(job)}</span>
-                <span className="app-list-value">{formatCena(job.cena)}</span>
-              </div>
+              <JobRow job={job} index={index} key={job.id || index} />
             ))}
           </div>
         )}

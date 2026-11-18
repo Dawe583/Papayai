@@ -1,0 +1,174 @@
+/* D87 - premium datove karty inspirovane WHOOP a Fomo. Jen tokeny. */
+
+/* Zakladni karta */
+.stat-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: var(--s2);
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  box-shadow: var(--shadow-1);
+}
+
+.stat-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow-2);
+}
+
+.stat-card__label {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-tertiary);
+}
+
+.stat-card__value {
+  font-size: var(--font-title);
+  line-height: var(--line-tight);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.stat-card__hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Barevne varianty podle metriky */
+.stat-card--lime { border-top: 2px solid var(--lime); }
+.stat-card--cyan { border-top: 2px solid var(--cyan); }
+.stat-card--violet { border-top: 2px solid var(--violet); }
+
+/* Streak: ikona plamene, pocet dnu a popisek */
+.streak-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s2);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: var(--s2);
+}
+
+.streak-card__icon {
+  font-size: var(--font-section);
+  color: var(--warning);
+  line-height: 1;
+}
+
+.streak-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.streak-card__number {
+  font-size: var(--font-title);
+  line-height: var(--line-tight);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.streak-card__label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Aktivita: datum, hodnota a pruh */
+.activity-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s2);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: var(--s2);
+}
+
+.activity-card__date {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.activity-card__value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.activity-card__bar {
+  flex: 1 1 auto;
+  height: var(--s1);
+  border-radius: var(--radius-capsule);
+  background: var(--n2);
+  overflow: hidden;
+}
+
+.activity-card__fill {
+  height: 100%;
+  border-radius: var(--radius-capsule);
+  background: var(--accent);
+}
+
+/* Krypto: BTC, ETH, SOL */
+.crypto-card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s2);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: var(--s2);
+}
+
+.crypto-card__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.crypto-card__symbol {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-tertiary);
+}
+
+.crypto-card__price {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: clamp(0.75rem, 2.5vw, 1rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.crypto-card__change {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.crypto-card__arrow { color: inherit; }
+.crypto-card__change--up { color: var(--success); }
+.crypto-card__change--down { color: var(--danger); }
+
+/* Postreh: tichy blok s nadpisem a textem */
+.insight-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: var(--s2);
+}
+
+.insight-card__title {
+  margin: 0 0 var(--s1);
+  font-size: var(--font-section);
+}
+
+.insight-card__body {
+  color: var(--text-secondary);
+  max-width: 52ch;
+}

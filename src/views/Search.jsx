@@ -1,7 +1,10 @@
-/* D86 - hledani napric realnimi kolekcemi z store.data. Zadna data se nevymysli. */
+/* D87 - hledani napric realnimi kolekcemi z store.data. Zadna data se nevymysli.
+   UI anglicky, komentare cesky, zakazane pomlcky se neobjevi. */
 import React, { useMemo, useState } from "react";
 import { Search as SearchIcon, X } from "lucide-react";
+import EmptyState from "../components/EmptyState";
 import { useStore } from "../data/store";
+import { useDebounced } from "../data/hooks";
 
 const LIMIT = 30;
 
@@ -25,7 +28,9 @@ function textOf(row, fields) {
 export default function Search() {
   const { data } = useStore();
   const [query, setQuery] = useState("");
-  const needle = query.trim().toLowerCase();
+  /* Vysledky se spousti az po 200 ms od posledniho stisku, pole reaguje hned. */
+  const debounced = useDebounced(query, 200);
+  const needle = debounced.trim().toLowerCase();
 
   const groups = useMemo(() => {
     if (!needle) return [];
@@ -88,13 +93,9 @@ export default function Search() {
       </p>
 
       {!needle ? (
-        <div className="app-empty app-section">
-          <p className="app-empty-title">Start typing to search.</p>
-        </div>
+        <EmptyState title="Start typing to search." />
       ) : count === 0 ? (
-        <div className="app-empty app-section">
-          <p className="app-empty-title">Nothing found.</p>
-        </div>
+        <EmptyState title="Nothing found." />
       ) : (
         groups.map((group) => (
           <section className="app-section" key={group.key} aria-label={group.label}>
