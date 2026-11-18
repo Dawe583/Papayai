@@ -47,10 +47,15 @@ const PROMISE_DUE = [
    overflow, ellipsis a title z toho delaji vedomou truncaci s celym textem
    v bubline: maClamp (pretek.js:335) pak A nehlasi. Zadny hook, text, barva
    ani data-people-* se nemeni. */
+/* N5 (Dynamic Type): nowrap pri velkem pismu popisky zastrihoval a cely text
+   byl dostupny jen pres title, ktery klavesnice a dotyk neotevrou. normal
+   nechava popisky zalamovat; ellipsis zustava, aby maClamp (pretek.js:335)
+   i nadale potlacil tridu A v merenem pasu 768. Pri bezne velikosti se
+   geometrie nemeni, ctyri kratke popisky se vejdou na jeden radek. */
 const FACT_LABEL = {
   display: "block",
   overflow: "hidden",
-  whiteSpace: "nowrap",
+  whiteSpace: "normal",
   textOverflow: "ellipsis",
 };
 
@@ -176,7 +181,20 @@ function Sheet({ open, title, onClose, children }) {
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm"
       aria-labelledby={titleId}
-      PaperProps={{ "aria-modal": "true" }}>
+      PaperProps={{
+        "aria-modal": "true",
+        /* N1: palette.mode je trvale light a background.paper zustava #ffffff,
+           zatimco dark vetev v theme.jsx:435 meni jen barvu textu. Bez tokenu
+           je v Noci #f5f5f7 na #ffffff (cca 1,1:1). --apa-surface-2 a --apa-text
+           se odvozuji z prefers-color-scheme, takze jedna hodnota kryje obe kuzi.
+           Neobalene tlacitko (Cancel) musi dostat stejny inkoust, jinak by na
+           tmave plose zustalo #1d1d1f, tedy cca 1,2:1. */
+        sx: {
+          backgroundColor: "var(--apa-surface-2)",
+          color: "var(--apa-text)",
+          "& .MuiButton-root:not(.MuiButton-contained)": { color: "var(--apa-text)" },
+        },
+      }}>
       <Box sx={{ position: "relative" }}>
         <DialogTitle id={titleId} sx={{ pr: "var(--apa-s6)" }}>{title}</DialogTitle>
         {/* D79 N08: vychozi MUI IconButton meri 40x40, pod 44 px z HIG 2.7.
@@ -349,11 +367,13 @@ function ClientProfile({ client, profile, onRefresh }) {
         <div className="work-rail">
           <Card className="work-card work-card-pad" data-p="mail">
             <h2 className="work-card-title">Contacts</h2>
-            {client.contact && <p>{client.contact}</p>}
+            {/* N3: na 402 nema kontaktni odstavec ani odkaz work-focus zadny
+                overflow-wrap, takze dlouhy retezec bez mezer pretece kartu. */}
+            {client.contact && <p style={{ overflowWrap: "anywhere" }}>{client.contact}</p>}
             {/* D79 N05: odkazy v kontaktni karte dostavaji stejny focus kruh
                 pres --apa-focus jako odkaz na zakazku (work.css:483). data-p
                 a vsechny atributy zustavaji; jen className se doplnuje. */}
-            {client.website && <a href={client.website} target="_blank" rel="noreferrer" data-p="adresa" className="work-focus">{client.website}</a>}
+            {client.website && <a href={client.website} target="_blank" rel="noreferrer" data-p="adresa" className="work-focus" style={{ overflowWrap: "anywhere" }}>{client.website}</a>}
             {!client.contact && !client.website && !profile.contacts.length && <p className="work-empty-copy">No contact details recorded.</p>}
             {profile.contacts.length > 0 && (
               <ul className="work-list">
