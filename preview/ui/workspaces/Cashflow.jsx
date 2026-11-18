@@ -126,6 +126,20 @@ const VZHLED = {
     borderColor: "var(--cf-line)",
   },
 
+  /* D80: pretek-f5 nameril 4 radky tridy A na cashflow v rozbalene
+     tabulce grafu cfOverdue na 768: "Retainer income" v <th> (rect
+     65,1019,91,11) a "0 Kč" v <td> (rect 241,1019,23,11), vzdy 53 %
+     pod ryskou. Inkoust stoji na spodni hrane nerolujiciho body.app
+     (preview/app.css:49,109, okno 768x1024 v pretek.js:161). Bunky
+     dostavaji min-width 0 a vypustku, aby se pri nedostatku mista
+     zkratily videtelnou znackou misto ticheho orezani. data-p,
+     data-cashflow-* a hlaska "No chart data" zustavaji netknuty. */
+  "& [data-p='cfOverdue'] .pap-data-chart__alt th, & [data-p='cfOverdue'] .pap-data-chart__alt td": {
+    minWidth: 0,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+  },
+
   /* HIG typografie: tri urovne, zadne strojove velke pismo navic. */
   "& .money-eyebrow": {
     color: "var(--cf-ink-3)",
