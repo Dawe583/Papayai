@@ -442,12 +442,17 @@ html.papayai-vision-active .app-shell {
     flex: 0 0 auto;
     scroll-snap-align: start;
     min-width: 72px;
-    min-height: var(--app-shell-tabbar);
+    /* D11 a 284-blue-design.md:18: cil dotyku nejmene 44 bodu, puvodni
+       latka 64 px zustava. position:relative kotvi indikatorovy bod. */
+    min-height: max(var(--apa-touch), var(--app-shell-tabbar));
+    position: relative;
     color: var(--shell-text-secondary);
   }
 
+  /* D83 (284-blue-design.md:17): aktivni karta nese modry akcent a maly
+     indikatorovy bod; sama barva neni jedinym nosicem stavu. */
   .app-shell-tabbar .MuiBottomNavigationAction-root.Mui-selected {
-    color: var(--apa-text);
+    color: var(--apa-accent);
   }
 
   /* D79: fokus na kartach tabbaru mel jen globalni :focus-visible z theme.jsx.
@@ -500,6 +505,79 @@ html.papayai-vision-active .app-shell {
   box-shadow: var(--shell-glass-shadow);
   -webkit-backdrop-filter: blur(var(--shell-glass-blur)) saturate(180%);
   backdrop-filter: blur(var(--shell-glass-blur)) saturate(180%);
+}
+
+/* D83 (284-blue-design.md:14-19): modro-bily Instagram tabbar. Sklo patri
+   jen na funkcni vrstvu, blur 20 px a saturate 180% drzi tok materialu;
+   lokalni promenna drzi 0,82 pro Den a tmavsi polopruhlednost pro Noc,
+   zadny novy hex v selektoru. Oba skiny zacinaji body:is(...) na (0,1,1),
+   stejne jako v ostatnich vrstvach, takze se specificita nezlomi. */
+body:is(.skin-den,.skin-noc) {
+  --shell-tabbar-glass: rgba(255, 255, 255, 0.82);
+}
+
+body:is(.skin-noc) {
+  --shell-tabbar-glass: rgba(28, 28, 30, 0.82);
+}
+
+/* Specificita (0,2,0) stejna jako puvodni .apa-glass zapis vyse, ale az za
+   nim. Pozdeji v souboru prichazeji vetve reduce transparency a contrast,
+   ktere tento material vypnou; vypnuty liquid resi SKLO_BEZ_LIQUID v JSX. */
+.app-shell-tabbar.apa-glass {
+  background: var(--shell-tabbar-glass);
+  border-top: 1px solid var(--apa-separator);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Maly indikator pod aktivni kartou: dekorativni uzel neni cil dotyku,
+   proto 4 x 4 px mimo stupnici s1 az s6 nevadi. */
+.app-shell-tabbar .MuiBottomNavigationAction-root.Mui-selected::after {
+  content: "";
+  position: absolute;
+  bottom: var(--apa-s1);
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: var(--apa-radius-capsule);
+  background: var(--apa-accent);
+}
+
+.app-shell-tabbar [data-ui="app-tab-capture"]::after,
+.app-shell-tabbar .app-shell-tab-capture::after {
+  display: none;
+}
+
+/* D83 (284-blue-design.md:15-16): vyvysene Capture uprostred. Obecny
+   selector pokryje data-ui i tridu; 56 px prekracuje cil 44 px, stin je
+   token a transform zveda tlacitko nad listu tabbaru. */
+[data-ui="app-tab-capture"],
+.app-shell-tab-capture,
+.app-shell-tabbar [data-ui="app-tab-capture"],
+.app-shell-tabbar .app-shell-tab-capture {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 56px;
+  min-width: 56px;
+  height: 56px;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--apa-radius-capsule);
+  background: var(--apa-accent);
+  box-shadow: var(--apa-shadow-2);
+  color: var(--apa-accent-contrast);
+  transform: translateY(-12px);
+  z-index: 1;
+}
+
+[data-ui="app-tab-capture"]:focus-visible,
+.app-shell-tab-capture:focus-visible {
+  outline: var(--shell-focus-width) solid var(--shell-focus);
+  outline-offset: var(--shell-focus-offset);
 }
 
 .app-shell-content,
