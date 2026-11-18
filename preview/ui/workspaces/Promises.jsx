@@ -335,7 +335,11 @@ function denikProslo() {
 }
 
 function slibStav(s) {
-  if (!s.termin) return { zbyva: 0, probehlo: false, hori: !s.splneno, text: "No deadline" };
+  /* Audit 245/30 V2: bez terminu neni co horit. hori znamena splatnost do
+     jednoho dne (r <= 1), takze otevreny slib bez data nesmi zvysovat
+     horici (392) ani dostavat warning chip (468). Text a barva pak rikaji
+     totez a neprotireci si. */
+  if (!s.termin) return { zbyva: 0, probehlo: false, hori: false, text: "No deadline" };
   const r = Math.round((data().zDne(s.termin) - data().dnes()) / data().DEN);
   return {
     zbyva: r,
@@ -382,6 +386,8 @@ export default function PromisesWorkspace() {
   const ownerDescId = useId();
   const lidi = data().lide();
   const sliby = data().db.sliby || [];
+  // Audit 245/30 V1: seznam polohy Proposals cte nabidky, ne sliby.
+  const cekajiciNabidky = (data().db.nabidky || []).filter((n) => n && n.stav === "odeslaná" && !n.odpoved);
 
   useEffect(() => subscribeDataChanged(() => setFiltr(data().filtr("sliby"))), []);
 
@@ -503,6 +509,9 @@ export default function PromisesWorkspace() {
         ))}
       </div>
 
+      {/* Audit 245/30 V1: vetev dnes a sliby zustavaji netknute (projdi.js
+          cte "4", "To call" a "3 overdue"). Nova vetev nabidky kresli
+          cekajici nabidky, ne seznam slibu. */}
       {poloha === "dnes" ? (
         <ul className="work-list" data-promises-seznam data-p="seznam">
           {dnesFronta.map((r) => (
@@ -514,6 +523,16 @@ export default function PromisesWorkspace() {
           {/* .prazdno je kontrakt projdi.js pro [data-p="seznam"]; bez nej
               prazdnou frontu Today nenajde (zmereno 17. 11. 2026). */}
           {!dnesFronta.length && <li className="work-row prazdno"><span className="work-row-main">Nothing to call today.</span></li>}
+        </ul>
+      ) : poloha === "nabidky" ? (
+        <ul className="work-list" data-promises-seznam data-p="seznam">
+          {cekajiciNabidky.map((n) => (
+            <li className="work-row" key={n.id} data-proposal-id={n.id} data-id={n.id} data-p="nabidka-radek">
+              <span className="work-row-main"><strong className="co">{n.text || "Proposal"}</strong>
+                <span className="work-row-sub">{clientName(n.klient)}{n.cena ? ` · ${data().cislo(Number(n.cena) || 0)} Kč` : ""}</span></span>
+            </li>
+          ))}
+          {!cekajiciNabidky.length && <li className="work-row prazdno"><span className="work-row-main">No proposals awaiting reply.</span></li>}
         </ul>
       ) : vidim.length ? (
         <ul className="work-list" data-promises-seznam data-p="seznam">
