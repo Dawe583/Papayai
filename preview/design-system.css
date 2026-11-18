@@ -10,10 +10,12 @@
    preview/ui/tokens.css (--apa-*) a preview/ui/theme.jsx. Tento soubor
    je jeho legacy most: drží jména --lg-* i --mat-*, která čte brána
    preview/apple-gate-material.cjs:67-84, a slouží jako záloha. V sestavení
-   se po něm načítá preview/apple-liquid.css, který barvy přepisuje z
-   --ui-* (--ui-ink, --ui-line, --ui-glass a další), takže literály D60
-   níže ve skutečných pixelech nejsou. Komentáře proto rozlišují fallback
-   hodnotu od hodnoty účinné a u každého tokenu říkají, odkud hodnota
+   se po něm načítá preview/apple-liquid.css, který část barev přepisuje
+   z --ui-* (--ui-ink, --ui-line, --ui-glass). Od 18. listopadu už ale
+   nepřepisuje --lg-regular, --lg-regular-label, --lg-blur-lg ani
+   --lg-saturate-standard (viz jeho komentář r. 26-33), takže tyto čtyři
+   hodnoty z tohoto souboru jsou účinné. Komentáře proto rozlišují
+   fallback od účinné hodnoty a u každého tokenu říkají, odkud hodnota
    přichází. Přepis není chyba konsistence: --ui-* je zrcadlo --apa-*
    (tokens.css:110-156, theme.jsx:110-149).
 
@@ -48,15 +50,15 @@
      stromy nad stejnou plochou. Popover má dostat regular, který je
      pro "alerts, sidebars, or popovers" (HIG, materials).
 
-     FALLBACK D60 (R): 0,55 je krytí teplého panelu, 0,16 je hrana
-     z téhož inkoustu. V sestavení je ale hodnota účinná jiná:
-     apple-liquid.css:26-27 přebírá --lg-regular z --ui-glass
-     (rgba(248, 248, 250, .76) ve dni, rgba(36, 36, 38, .78) v noci)
-     a --lg-regular-label z --ui-glass-edge. D79 nosič skla je .apa-glass
-     s --apa-glass-bg (tokens.css:153, theme.jsx:373-379), takže tyto
-     tři tokeny drží jen jméno a zálohu. Měřený kontrast textu nad
-     účinným sklem: primární 16,10:1, sekundární 7,56:1, terciární
-     4,85:1 ve dni (výpočet z --ui-* přes --ui-glass nad bílou).
+     HODNOTA D60 (R) JE OD 18. LISTOPADU ÚČINNÁ: 0,55 je krytí teplého
+     panelu, 0,16 je hrana z téhož inkoustu. apple-liquid.css:26-33
+     mezitím odstranil své základní kopie těchto tokenů, takže už neplatí
+     původní zpráva o přepisu na --ui-glass; zůstaly jen a11y větve,
+     které hodnoty v preferenci vypnou. D79 nosičem skla je .apa-glass
+     s --apa-glass-bg (tokens.css:153, theme.jsx:373-379), což je jiná,
+     funkční vrstva nad obsahem. Měřený kontrast textu nad účinným
+     --lg-regular (teplý panel nad --ui-page #F5F5F7):
+     primární 16,04:1, sekundární 7,54:1, terciární 4,83:1 ve dni.
 
      --lg-dim je A: "If the underlying content is bright, consider adding
      a dark dimming layer of 35% opacity." Je to jediné číslo, které
@@ -99,7 +101,7 @@
      pohledy v tmavé.
 
      D79: tyto literály jsou FALLBACK. V sestavení je přebírá
-     apple-liquid.css:42-49 a :69-72 / :92-95 z --ui-* (den
+     apple-liquid.css:46-53 a :73-76 / :96-99 z --ui-* (den
      0,12 / 0,34 / 0,7 / 0,9 bílé, noc 0,12 / 0,34 / 0,7 / 0,9 tmavé),
      což jsou zrcadla --apa-* z tokens.css:110-156. Brána
      apple-gate-material.cjs:67-84 čte účinné hodnoty z těla a hlídá A
@@ -115,7 +117,7 @@
      apple-gate-material.cjs:413-418: čtyři --mat-* musejí být čtyři
      různé výplně. Pod preferencemi Reduce Transparency a Increase
      Contrast se naopak záměrně sjednotí na plné ploše, viz
-     preview/liquid-vrstva.css:318 a :412 a apple-liquid.css:119-153;
+     preview/liquid-vrstva.css:318 a :412 a apple-liquid.css:123-156;
      tyto větve žijí v cizí vrstvě a níže v souboru je tento most
      zrcadlí, aby byl i bez té vrstvy přístupný.
      Mimo ně zůstává každý krok jiný, takže slovník brány drží rozdíl
@@ -125,7 +127,7 @@
      #22211A, #555349 a #66645A a drží nejméně 4,76:1 na nejsvětlejším
      standardním materiálu (výpočet: #66645A na #E8E6DF).
 
-     D79: v sestavení je přebírá apple-liquid.css:46-48 z --ui-ink,
+     D79: v sestavení je přebírá apple-liquid.css:50-52 z --ui-ink,
      --ui-ink-muted a --ui-ink-quiet, tedy ze zrcadla --apa-text,
      --apa-text-secondary a --apa-text-tertiary (tokens.css:134-136).
      Účinné kontrasty jsou 16,83:1, 7,91:1 a 5,07:1 na bílé, respektive
@@ -181,8 +183,8 @@
      Contrast raises them to a text token."
 
      ROZHODNUTÍ NENÍ SKRYTÉ: v sestavení hodnotu přebírá
-     apple-liquid.css:49 z --ui-line (1,37:1 ve dni, 1,70:1 v noci),
-     tedy ještě nižší, a apple-liquid.css:141-153 ji pod preferencí
+     apple-liquid.css:53 z --ui-line (1,37:1 ve dni, 1,70:1 v noci),
+     tedy ještě nižší, a apple-liquid.css:145-156 ji pod preferencí
      Increase Contrast zvedá na --ui-ink-quiet: 5,07:1 ve dni a 6,02:1
      v noci nad panelem. Výjimka tedy platí jen pro výchozí vzhled a
      záměrně se ruší v přístupnostní větvi. Změna alfa by posunula
@@ -190,12 +192,12 @@
   --mat-separator: rgba(34, 33, 26, 0.52);
 
   /* Text skla přebírá dva stupně obsahu. Alias na --neu-* je záměrný:
-     apple-liquid.css:35-36 přepisuje --neu-ink a --neu-ink-2 na --ui-ink
+     apple-liquid.css:39-40 přepisuje --neu-ink a --neu-ink-2 na --ui-ink
      a --ui-ink-muted, takže účinné hodnoty následují přepínač skinu
      (body.skin-*), ne jen systémová preference. D79 zrcadlo je
      --apa-text a --apa-text-secondary. Měřeno nad účinným sklem
-     --ui-glass: primární 16,10:1, sekundární 7,56:1 ve dni; v noci
-     14,23:1 a 10,18:1 nad panelem #242426. Třetí stupeň zůstává
+     --lg-regular: primární 16,04:1, sekundární 7,54:1 ve dni; v noci
+     15,88:1 a 11,36:1 nad --lg-regular #1B1B19. Třetí stupeň zůstává
      vlastností obsahové vrstvy, ne skla. */
   --lg-text-primary: var(--neu-ink);
   --lg-text-secondary: var(--neu-ink-2);
@@ -222,7 +224,11 @@
      výplně nemá co rozmazávat, průhledná výplň bez dostatečného
      rozostření nechá pod sklem čitelný text, což Apple popisuje jako
      věc, které se má vyhnout ("scroll edge effects further enhance
-     legibility by blurring and reducing the opacity", HIG materials). */
+     legibility by blurring and reducing the opacity", HIG materials).
+
+     D79: hodnoty 34 px a 160 % jsou od 18. listopadu účinné, protože
+     apple-liquid.css:26-33 už nemá základní kopie těchto dvou tokenů.
+     A11y větve v obou souborech je v preferenci snižují na 0 px a 100 %. */
   --lg-blur-lg: 34px;
   --lg-blur-xl: 40px;
   --lg-saturate-soft: 140%;
@@ -307,11 +313,12 @@
    nimi svetlo nebo tma. */
 body.skin-noc {
   /* Noční panel D60 (R) drží krytí skla 0,38 a hranu 0,12. V sestavení
-     je apple-liquid.css:26-27 přebírá z --ui-glass a --ui-glass-edge,
-     tedy rgba(36, 36, 38, .78) a rgba(235, 235, 245, .2). D79 nosič
-     je --apa-glass-bg (tokens.css:191-193). Sekundární text měří
-     10,18:1 nad panelem #242426 a 11,99:1 nad stránkou #151516,
-     primární 14,23:1 respektive 16,76:1. */
+     je od 18. listopadu účinná: apple-liquid.css:26-33 už nemá základní
+     kopie --lg-regular a --lg-regular-label, takže platí tyto hodnoty.
+     D79 nosič skla je --apa-glass-bg (tokens.css:191-193), což je jiná
+     funkční vrstva. Sekundární text měří 11,36:1 nad účinným sklem
+     #1B1B19 a 11,99:1 nad stránkou #151516, primární 15,88:1
+     respektive 16,76:1. */
   --lg-regular: rgba(37, 36, 29, 0.38);
   --lg-regular-label: rgba(245, 242, 232, 0.12);
 
@@ -319,7 +326,7 @@ body.skin-noc {
      ultrathin a teplý panel pro tři světlejší úrovně. Nad stránkou
      #171713 se skládají na čtyři odlišné plochy #151511, #181814,
      #191914 a #1A1A15. V sestavení hodnoty přebírá
-     apple-liquid.css:92-95 z --ui-* (0,12 / 0,34 / 0,7 / 0,9 tmavé),
+     apple-liquid.css:96-99 z --ui-* (0,12 / 0,34 / 0,7 / 0,9 tmavé),
      což je zrcadlo --apa-* z tokens.css:165-173. Čtyři hodnoty zůstávají
      čtyři, jak vyžaduje hlídka A brány materiálu. */
   --mat-ultrathin: rgba(0, 0, 0, 0.10);
@@ -346,17 +353,17 @@ body.skin-noc {
 
   /* Noční fallback se stejnou výjimkou jako výše: alfa 0,30 dává
      2,55:1 nad #171713, tedy pod 3:1. Není to text ani nezbytná hranice
-     ovládacího prvku. V sestavení přebírá apple-liquid.css:49 --ui-line
+     ovládacího prvku. V sestavení přebírá apple-liquid.css:53 --ui-line
      (rgba(235, 235, 245, .18), 1,70:1) a preference Increase Contrast
-     jej zvedne na --ui-ink-quiet (6,02:1), viz apple-liquid.css:141-153
+     jej zvedne na --ui-ink-quiet (6,02:1), viz apple-liquid.css:145-156
      a zdůvodnění u denního --mat-separator. */
   --mat-separator: rgba(245, 242, 232, 0.30);
 
   /* Noční sklo přebírá ink D60. Alias na --neu-* zůstává, protože
-     apple-liquid.css:35-36 ho přepisuje na --ui-ink a --ui-ink-muted
-     podle body.skin-noc. Účinný sekundární text měří 10,18:1 nad
-     panelem a 11,99:1 nad stránkou, zvýšený kontrast bere plný ink
-     (14,23:1 respektive 16,76:1). */
+     apple-liquid.css:39-40 ho přepisuje na --ui-ink a --ui-ink-muted
+     podle body.skin-noc. Účinný sekundární text měří 11,36:1 nad
+     účinným sklem a 11,99:1 nad stránkou, zvýšený kontrast bere plný
+     ink (15,88:1 respektive 16,76:1). */
   --lg-text-primary: var(--neu-ink);
   --lg-text-secondary: var(--neu-ink-2);
   --lg-text-plny: var(--neu-ink);
@@ -376,7 +383,7 @@ body.skin-noc {
   --lg-shadow-lg: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
 }
 
-/* D79 PŘÍSTUPNOST. apple-liquid.css:119-153 už v sestavení přepisuje
+/* D79 PŘÍSTUPNOST. apple-liquid.css:123-156 už v sestavení přepisuje
    --ui-* i koncové --lg-* a --mat-* pro obě preference. Tento most musí
    být ale správný i sám o sobě, když se načte bez systémové vrstvy, proto
    zde jsou vlastní větve se stejným záměrem a stejnými cíli. Mění se jen
@@ -570,7 +577,7 @@ body.skin-noc {
   line-height: var(--lg-line-base);
   color: var(--mat-label-2);
   /* Výplň je --mat-regular, tedy prostřední ze čtyř standardních
-     materiálů. D60 ji posunul z 0,42 na 0,36 a apple-liquid.css:44
+     materiálů. D60 ji posunul z 0,42 na 0,36 a apple-liquid.css:48
      ji v sestavení přebírá jako 0,7; měnilo se číslo, ne význam.
      Hrana je jediná, která se mění, a bere --mat-separator. */
   background: var(--mat-regular);
