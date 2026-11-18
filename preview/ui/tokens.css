@@ -133,7 +133,10 @@
      (#f5f5f7) to je 15,46:1, 8,38:1 a 5,01:1, tedy stale nad 4,5:1.
      --apa-separator (#d2d2d7) je 1,51:1 a je to dekorativni hranice, ne text.
      Akcent #0066d6 ma 5,42:1 s bílou, hover #005bbb ma 6,53:1, stavove
-     barvy 5,38:1 (danger), 5,40:1 (success) a 5,20:1 (warning) s bílou. */
+     barvy 5,38:1 (danger), 5,40:1 (success) a 5,20:1 (warning) s bílou.
+     Textove varianty merene na slozenem podkladu #e9e9eb: akcent #005bbb
+     5,39:1, danger #b30010 5,92:1, success #12662a 5,85:1, warning
+     #8a3d00 6,30:1, vse nad 4,5:1. Vyplnove hodnoty zustavaji puvodni. */
   --apa-bg: var(--apa-n0);
   --apa-surface: var(--apa-n1);
   --apa-surface-2: var(--apa-n0);
@@ -145,9 +148,13 @@
   --apa-accent-contrast: #ffffff;
   --apa-accent-hover: #005bbb;
   --apa-focus: #0066d6;
+  --apa-accent-text: #005bbb;
   --apa-danger: #d70015;
   --apa-success: #1e7a34;
   --apa-warning: #b25000;
+  --apa-danger-text: #b30010;
+  --apa-success-text: #12662a;
+  --apa-warning-text: #8a3d00;
   --apa-action-hover: var(--apa-n2);
   --apa-action-selected: var(--apa-n3);
   --apa-action-disabled: var(--apa-n5);
@@ -183,11 +190,17 @@
 
     /* Akcent #0a84ff je vypoctena hodnota --ui-accent v Noci a ma 5,17:1
        s --apa-accent-contrast (#07121d). Focus zustava svetlejsi, 5,76:1
-       na cerne. Stavove barvy a hover akcentu jsou v obou kuzich stejne,
-       proto se zde neopakuji a nenesou duplicitni hodnotu. */
+       na cerne. Vyplnove stavove barvy a hover akcentu jsou v obou kuzich
+       stejne, proto se zde neopakuji. Textove varianty se musi na tmavy
+       podklad zvednout: #6cb6ff 6,49:1, #ff6b6b 5,02:1, #6fd08c 7,35:1
+       a #ffb26b 7,85:1 na zvedle plose #2c2c2e, tedy vse nad 4,5:1. */
     --apa-accent: #0a84ff;
     --apa-accent-contrast: #07121d;
     --apa-focus: #0a84ff;
+    --apa-accent-text: #6cb6ff;
+    --apa-danger-text: #ff6b6b;
+    --apa-success-text: #6fd08c;
+    --apa-warning-text: #ffb26b;
 
     /* Tmy podklad absorbuje svetlo, proto je stin v noci vyraznejsi. */
     --apa-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2);
