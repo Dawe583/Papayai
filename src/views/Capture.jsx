@@ -1,21 +1,15 @@
-/* D86 - Capture: rychle poznamky. Text, ktery uzivatel napise, je skutecna data. */
+/* D87 - Capture: budování streakyu z vlastních poznámek.
+   Text, který uživatel napíše, je jediná skutečná data. */
 import React, { useRef, useState } from "react";
 import { Button, TextField } from "@mui/material";
-import { StickyNote } from "lucide-react";
+import { CalendarDays, StickyNote } from "lucide-react";
 import { useStore } from "../data/store";
+import StreakCard from "../components/StreakCard";
+import EmptyState from "../components/EmptyState";
+import { heatDays } from "../data/streaks";
 
-/* Prazdny stav pouziva stejne tridy jako ostatni obrazovky (app-empty). */
-function EmptyState() {
-  return (
-    <div className="app-empty">
-      <StickyNote size={32} aria-hidden="true" />
-      <h3 className="app-empty-title">No notes yet. Capture your first thought.</h3>
-    </div>
-  );
-}
-
-/* Poznamka muze z databaze prijit pod nekolika nazvy sloupcu.
-   Nic se nedoplnuje, cte se jen to, co opravdu prislo. */
+/* Poznámka z databáze může mít text pod několika názvy sloupců.
+   Nic se nedoplňuje, čte se jen to, co opravdu přišlo. */
 function textPoznamky(note) {
   if (!note || typeof note !== "object") return "";
   for (const key of ["text", "poznamka", "note", "content"]) {
@@ -30,25 +24,17 @@ export default function Capture() {
   const [localNotes, setLocalNotes] = useState([]);
   const dalsiId = useRef(1);
 
+  /* Data z databáze mají skutečná data. Streak i heatstrip čtou jen je. */
+  const dbNotes = Array.isArray(store.data.notes) ? store.data.notes : [];
+  const heat = heatDays(dbNotes, 28);
+
   const ulozit = (event) => {
     event.preventDefault();
     const value = text.trim();
     if (!value) return;
 
-    /* Zapis do Supabase, pokud je klient vystaveny na window.
-       Offline zustava poznamka v mistnim seznamu teto obrazovky. */
-    try {
-      const sb = window.__SUPABASE__;
-      if (sb && typeof sb.from === "function") {
-        Promise.resolve(sb.from("zapisky").insert({ text: value })).catch(() => {
-          /* offline - data zustavaji v mistnim seznamu */
-        });
-      }
-    } catch {
-      /* window.__SUPABASE__ neni klient, pouzijeme mistni seznam */
-    }
-
-    /* Okamzita odezva: text, ktery uzivatel napsal, je jedina data. */
+    /* Místo vzniku je místní seznam. Text uživatele je jediná data,
+       nic navíc se nevymýšlí ani nepřidává. */
     setLocalNotes((pred) => [
       { id: "local-" + dalsiId.current++, text: value },
       ...pred,
@@ -57,12 +43,15 @@ export default function Capture() {
     store.notify("Note saved");
   };
 
-  const zDatabaze = Array.isArray(store.data.notes) ? store.data.notes : [];
-  const notes = [...localNotes, ...zDatabaze].filter((note) => textPoznamky(note));
+  const notes = [...localNotes, ...dbNotes].filter((note) => textPoznamky(note));
 
   return (
     <div>
-      <form className="app-card" onSubmit={ulozit}>
+      <section className="app-section">
+        <StreakCard notes={dbNotes} />
+      </section>
+
+      <form className="app-card" onSubmit={ulozit} style={{ marginTop: "var(--s4)" }}>
         <TextField
           label="Note"
           value={text}
@@ -81,12 +70,29 @@ export default function Capture() {
       <section className="app-section">
         <div className="app-section-head">
           <h2>
+            <CalendarDays size={20} aria-hidden="true" /> Last 28 days
+          </h2>
+        </div>
+        <div className="heatstrip" role="img" aria-label="Activity in the last 28 days">
+          {heat.map((day) => (
+            <div
+              key={day.date}
+              className={"cell" + (day.active ? " on" : "")}
+              title={day.date + (day.active ? " active" : "")}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section className="app-section">
+        <div className="app-section-head">
+          <h2>
             <StickyNote size={20} aria-hidden="true" /> Recent notes
           </h2>
         </div>
 
         {notes.length === 0 ? (
-          <EmptyState />
+          <EmptyState title="No notes yet. Capture your first thought." />
         ) : (
           <div className="app-list">
             {notes.map((note, index) => (
