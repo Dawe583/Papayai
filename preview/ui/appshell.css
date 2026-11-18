@@ -447,7 +447,7 @@ html.papayai-vision-active .app-shell {
   }
 
   .app-shell-tabbar .MuiBottomNavigationAction-root.Mui-selected {
-    color: var(--shell-focus);
+    color: var(--apa-text);
   }
 
   /* D79: fokus na kartach tabbaru mel jen globalni :focus-visible z theme.jsx.
