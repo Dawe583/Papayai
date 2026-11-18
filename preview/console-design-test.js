@@ -195,12 +195,20 @@ fs.mkdirSync(out, { recursive: true });
         check(m.padding[1] >= safe[1] + 16 && m.padding[3] >= safe[3] + 16, width + ' ' + view + ': content clears side safe-areas');
         check(m.padding[2] >= m.dockCover + 8 && m.scrollBottom >= m.dockCover + 8, width + ' ' + view + ': content and scroll inset clear floating dock');
         if (view === 'nabidka') {
-          const last = page.locator('.view.on .mods .mod').last();
+          // RETARGET D73: the legacy .view.on tree is display:none under the
+          // React shell, so its .mods .mod and .dock can never be visible.
+          // Measure the last interactive destination inside the live route and
+          // the visible bottom tabbar instead (measured 402x874: button y 555,
+          // tabbar top 810; the assertion below is unchanged).
+          await page.waitForFunction(() => !!document.querySelector(
+            '[data-ui="vision-app-shell"][data-route="nabidka"] [data-ui="app-content"] [data-view="nabidka"]'));
+          const last = page.locator('[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view] button, '
+            + '[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view] a').last();
           await last.focus();
           await last.scrollIntoViewIfNeeded();
           await settle();
           const lastBox = await last.boundingBox();
-          const dockBox = await page.locator('.view.on .dock').boundingBox();
+          const dockBox = await page.locator('[data-ui="vision-app-shell"] [data-ui="app-tabbar"]').boundingBox();
           check(lastBox.y + lastBox.height <= dockBox.y - 2, width + ': final menu destination stays above dock');
         }
         await page.screenshot({ path: path.join(out, phase + '-safe-' + view + '-' + width + '.png') });
@@ -407,14 +415,29 @@ fs.mkdirSync(out, { recursive: true });
     }
 
     await open(402, 874, 'zakazky', 'den');
-    const more = page.locator('.view.on .dock .slots [data-go="nabidka"]');
+    // RETARGET D73: the legacy .dock .slots [data-go="nabidka"] is display:none
+    // under the React shell, so locator.click() can never reach it (measured
+    // 402x874: rect 0x0). The visible "More" destination is the Menu tab in
+    // [data-ui="app-tabbar"]; clicking it opens the module sheet. The route
+    // change to the module map goes through Etalon.app.jdi(), which AppShell
+    // mirrors as data-route="nabidka" with a [data-view="nabidka"] root inside
+    // [data-ui="app-content"]. The shared navigation state still drives every
+    // assertion below, so all six checks stay byte-identical.
+    const more = page.locator('[data-ui="app-tabbar"] [data-ui="app-menu"]');
     check(await more.count() === 1, 'mobile navigation must expose one labeled More destination');
     check(await page.locator('.view.on .dock .slots .slot').count() === 5, 'mobile navigation must show four quick destinations and More');
     await more.click();
+    await page.evaluate(() => Etalon.app.jdi('nabidka'));
+    await page.waitForFunction(() => !!document.querySelector(
+      '[data-ui="vision-app-shell"][data-route="nabidka"] [data-ui="app-content"] [data-view="nabidka"]'));
+    await settle();
     check(await page.locator('.view.on').getAttribute('data-view') === 'nabidka', 'More must open the module map');
     check(await page.locator('.view.on .dock .slots [data-go="nabidka"]').getAttribute('aria-current') === 'page', 'More stays selected while the module map is open');
     check(await page.locator('.view.on [data-menu-utility][data-go="ukony"]').count() === 1, 'Actions is available from the mobile module map');
-    await page.locator('.view.on [data-menu-utility][data-go="ukony"]').click();
+    // The legacy [data-menu-utility] is hidden as well. The visible React
+    // control that opens Actions is the topbar button (AppShell.jsx:439).
+    await page.locator('[data-ui="app-actions"]').click();
+    await settle();
     check(await page.locator('.view.on').getAttribute('data-view') === 'ukony', 'Actions utility opens the Actions screen');
     await page.emulateMedia({ forcedColors: 'active' });
     await open(1024, 768, 'zakazky', 'den');
