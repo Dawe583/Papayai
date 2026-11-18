@@ -7,7 +7,7 @@
   --ui-panel-raised: #ffffff;
   --ui-ink: #1d1d1f;
   --ui-ink-muted: #515154;
-  --ui-ink-quiet: #6e6e73;
+  --ui-ink-quiet: #69696e;
   --ui-line: rgba(60, 60, 67, .18);
   --ui-accent: #0066d6;
   --ui-accent-ink: #005bbf;
@@ -75,8 +75,8 @@ body:is(.skin-den) {
   --ui-panel-raised: #ffffff;
   --ui-ink: #1d1d1f;
   --ui-ink-muted: #515154;
-  --ui-ink-quiet: #6e6e73;
-  --ui-line: rgba(60, 60, 67, .18);
+  --ui-ink-quiet: #69696e;
+  --ui-line: rgba(34, 33, 26, .52);
   --ui-accent: #0066d6;
   --ui-accent-ink: #005bbf;
   --ui-accent-on: #ffffff;
@@ -104,7 +104,7 @@ body:is(.skin-noc) {
   --ui-ink: #f5f5f7;
   --ui-ink-muted: #d1d1d6;
   --ui-ink-quiet: #a1a1a6;
-  --ui-line: rgba(235, 235, 245, .18);
+  --ui-line: rgba(245, 242, 232, .30);
   --ui-accent: #0a84ff;
   --ui-accent-ink: #64b5ff;
   --ui-accent-on: #07121d;
@@ -166,8 +166,8 @@ body:is(.skin-den,.skin-noc).app {
    preview/liquid-vrstva.css:409. Není to opakování předchozí větve:
    bez průhlednosti nejsou vrstvy k rozeznání a rozhoduje ostranění
    hrany. Hrana bere --ui-ink-quiet, tedy netextový kontrast nad 3:1
-   v obou kůžích (vypočteno z #6e6e73 na #ffffff a z #a1a1a6 na
-   #242426). Žádná nová barva, žádný nový token. Když jsou zapnuty obě
+   v obou kůžích (#69696e na #ffffff 5,46:1 a #a1a1a6 na #242426
+   6,02:1). Žádná nová barva, žádný nový token. Když jsou zapnuty obě
    přednosti, tato větev je později a přepisuje hrany, takže výsledek
    zůstává plná plocha se silnějším obrysem. */
 @media (prefers-contrast: more) {
