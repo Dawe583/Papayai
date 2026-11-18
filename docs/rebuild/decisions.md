@@ -715,3 +715,28 @@ Vlastník 18. listopadu 2026 rozhodl změnit předchozí volbu z D73 („MUI + A
 - Konec smyčky: dva po sobě zelené běhy celého manifestu na jednom sestavení a merge PR merge commitem.
 
 Toto rozhodnutí ruší vizuální část D73. Produktové výhrady D66 (8 skupin) a technické D73 (React/MUI, bez nových deps, Supabase) zůstávají v platnosti, pokud vlastník výslovně neřekne jinak.
+
+## D80. Přebazování pinu karet nastavení v bráně vzhled po D79 (18. listopadu 2026)
+
+Vlastník 18. listopadu 2026 rozhodl bez nového vstupu, jako koncový krok vlny D79, o změně hodnot D74 pinu v bráně `vzhled`. D79 převedla karty nastavení na jednotný systém tokenů `--apa-*`: místo průhledné bílé je plný neutrální podklad, polomer klesl z 18 na 8 px a barva textu se změnila. Jde o koncovou přeměnu pinu na naměřený stav, ne o ústupek bráně.
+
+### 1. Přesný rozsah
+
+- Jediný měněný soubor je `preview/vzhled-test.js`. Mění se šest D74 pinů: čtyři hodnoty konstant `kartaPozadiReact`, `kartaBarvaReact`, `kartaObrazReact` a `kartaPolomerReact` a dva piny výplně karet v dostupném režimu (`accessibleGlass.settingsBackground` a `accessibleGlass.backupBackground`). Mění se jen jejich hodnoty a český komentář, žádné tvrzení ani počet kontrol.
+- Denní kůže: `background` `rgb(245, 245, 247)`, `color` `rgb(29, 29, 31)`. Noční kůže: `background` `rgb(28, 28, 30)`, `color` `rgb(245, 245, 247)`. V obou kůžích `image` `none` a `radius` `8px`.
+- V noční kůži při emulaci `prefers-reduced-transparency: reduce` i `prefers-contrast: more` má karta `background` `rgb(28, 28, 30)` a `image` `none`. Dřívější `rgb(23, 23, 19)` patřilo starému jádru karet.
+- Pin nadále platí pro tři karty `[data-view="nastaveni"][data-p="nastaveni"] .s4-card`. Kontrola počtu tří karet, kontrastní laťka 4,5:1, laťka 11 bodů, aserce na panel připojení a všechna ostatní tvrzení zůstávají nezměněny.
+- D74 zůstává historickým záznamem stavu po D73; jeho hodnoty se na build D79 nepřenášejí.
+
+### 2. Výslovný zákaz
+
+- Zakazuje se snížit, odstranit nebo oslabit jakoukoli laťku, práh, negativní kontrolu či aserci proto, aby nové hodnoty prošly. Pin se zpřesňuje na nový renderer, měření se neoslabuje.
+- Zakazuje se ručně přepsat kteroukoli jinou rohatku nebo pin, zejména piny docku, horní lišty a připojovacího panelu. Změna jiné rohatky smí jít jen přes zdokumentovanou variantu `*_ZNOVU` a dva zelené běhy.
+- Zakazuje se upravit jakýkoli jiný soubor než `preview/vzhled-test.js` a tento záznam; soubory `tokens.css` a `Settings.jsx` vlastní jiná dráha D79.
+
+### 3. Důkazy a podmínka dokončení
+
+- Měření: `$SCR/235-D80-vzhled-probe.cjs`, výstup `$SCR/235-D80-vzhled-probe.out`. Sonda běžela mimo repozitář nad `$SCR/build-final/index.html` se stejným nastavením Playwrightu jako brána (402 x 874, DSF 2, `colorScheme` light i dark, `bezSite`, `Etalon.app.jdi('nastaveni')`). Všech tři karet v obou kůžích mělo shodné výše uvedené hodnoty.
+- Dostupný režim: `$SCR/235-D80-vzhled-a11y-probe.cjs`, výstup `$SCR/235-D80-vzhled-a11y-probe.out`, CDP emulace obou preferencí v noční kůži. Druhé selhání brány po první opravě (`$SCR/235-D80-vzhled-gate.out`, aserce `preview/vzhled-test.js:635`) ukázalo `rgb(28, 28, 30)` proti pinu `rgb(23, 23, 19)`; pin dostupného režimu je součástí téže koncové vlny a mění se pouze na naměřenou hodnotu.
+- Původní selhání: `$SCR/234-vzhled.out`, aserce `preview/vzhled-test.js:691`, naměřeno `rgb(245, 245, 247)` proti pinu `rgba(255, 255, 255, 0.7)`.
+- Podmínka dokončení: dva po sobě zelené běhy celého manifestu `node prime/brany.js` na jednom sestavení, bez `*_ZNOVU` a bez ručně přepsané rohatky. Samotný tento záznam ani jednotlivý zelený běh bránu nezelení.

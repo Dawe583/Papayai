@@ -627,14 +627,14 @@ function jePolopruhledne(c, klic) {
           assert.match(accessibleGlass.background, /^(?:rgb|color)\(/);
           assert.equal(accessibleGlass.image, 'none');
           assert.equal(accessibleGlass.filter, 'none');
-          /* D74: karty v dostupnem rezimu ztraceji pruhlednost a v obou
-             preferencich maji namereno rgb(23, 23, 19) a obraz 'none'.
-             Legacy gradient a rgb(21, 21, 22) patri starem rendereru.
-             Latky 4,5:1, 11 bodu a nepruhledny podklad zustavaji vyse
+          /* D74 pin dostupneho rezimu prebazoval D80: D79 jednotny --apa-*
+             material uz je nepruhledny, takze obe preference namerily
+             rgb(28, 28, 30) a obraz 'none' (vsechny tri karty). Topbar,
+             latky 4,5:1, 11 bodu a nepruhledny podklad zustavaji vyse
              nedotcene. */
-          assert.equal(accessibleGlass.settingsBackground, 'rgb(23, 23, 19)');
+          assert.equal(accessibleGlass.settingsBackground, 'rgb(28, 28, 30)');
           assert.equal(accessibleGlass.settingsImage, 'none');
-          assert.equal(accessibleGlass.backupBackground, 'rgb(23, 23, 19)');
+          assert.equal(accessibleGlass.backupBackground, 'rgb(28, 28, 30)');
           assert.equal(accessibleGlass.backupImage, 'none');
           if (preference.name === 'prefers-contrast') {
             assert.equal(new Set(accessibleGlass.settingsBorder).size, 1);
@@ -661,20 +661,22 @@ function jePolopruhledne(c, klic) {
         document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
       /* D71 pin meri tri karty nastaveni. React karty jsou vzdy viditelne,
          harmoniku uz neni treba otevirat. */
-      /* D74: Vsechny piny karet namerene na React buildu. Legacy hodnoty
-         (rgb(21, 21, 22), bily text, gradient, 20px) patri staremu
-         rendereru. V denni kuzi ma karta rgba(255, 255, 255, 0.7) a text
-         rgb(34, 33, 26), v nocni kuzi rgba(28, 28, 30, 0.7) a text
-         rgb(245, 242, 232). Obraz je 'none' a polomer 18px v obou kuzich.
+      /* D74 pin karet nastaveni prebazoval D80 po koncove vizualni
+         prestavbe D79. Jednotny --apa-* material nahradil pruhlednou bilou
+         plnou neutralni barvu a polomer 18px se zmenil na 8px. Namereno na
+         build-final/index.html se stejnym nastavenim jako tato brana,
+         vsechny tri karty v obou kuzich: den background rgb(245, 245, 247)
+         a color rgb(29, 29, 31), noc background rgb(28, 28, 30) a color
+         rgb(245, 245, 247). Obraz je 'none' a polomer '8px' v obou kuzich.
          Zadna latka se nemeni, zadny prag se nesnizuje. */
       const kartaPozadiReact = colorScheme === 'dark'
-        ? 'rgba(28, 28, 30, 0.7)'
-        : 'rgba(255, 255, 255, 0.7)';
+        ? 'rgb(28, 28, 30)'
+        : 'rgb(245, 245, 247)';
       const kartaBarvaReact = colorScheme === 'dark'
-        ? 'rgb(245, 242, 232)'
-        : 'rgb(34, 33, 26)';
+        ? 'rgb(245, 245, 247)'
+        : 'rgb(29, 29, 31)';
       const kartaObrazReact = 'none';
-      const kartaPolomerReact = '18px';
+      const kartaPolomerReact = '8px';
       const kartyNastaveni = page.locator('[data-view="nastaveni"][data-p="nastaveni"] .s4-card');
       assert.equal(await kartyNastaveni.count(), 3,
         'React build ma tri karty nastaveni (Account, Money and burn, Language)');
