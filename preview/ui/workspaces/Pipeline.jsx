@@ -134,6 +134,15 @@ const VIZ = {
   }
 };
 
+/* Audit 245/27 N1 puvodne oznacil vybranou fazi variantou contained, cimz
+   vzniklo treti vyrazne tlacitko a brana prominence (rohatka 2) spadla. Vyber
+   ted nese aria-pressed a tokenovy podklad s akcentovou hranou; variant zustava
+   outlined v obou stavech, takze se do poctu vyraznych vubec nepocita. */
+const VYBRANA_FAZE = {
+  background: "var(--apa-action-selected)",
+  borderColor: "var(--apa-accent)"
+};
+
 /* Pipeline: kanban zakazek po pracovnich fazich. Stejna data a semantika
    jako klasicky modul O.kanban: cti z D.db.zakazky a D.konverze(), presun
    faze jde pres D.posunFazi, klik na kartu otevira detail zakazky. */
@@ -403,11 +412,13 @@ export default function PipelineWorkspace() {
             takze populations zustavaji na obou sirich stejne. */}
         <div className="work-toolbar work-stage-switch" role="group" aria-label="Stages"
           style={{ display: mobilni && layout === "board" ? "flex" : "none" }}>
-          {/* Audit 245/27 N1: vybrana faze musi byt videtna i bez ctenare.
-              Stejny contained/outlined vzor jako scope a layout vyse; aria-pressed zustava. */}
+          {/* Audit 245/27 N1: vybrana faze musi byt videtna i bez ctenare. Vyber
+              nese aria-pressed a tokenovy podklad (VYBRANA_FAZE), variant zustava
+              outlined, aby zustala jen dve vyrazna tlacitka (scope a layout). */}
           {aktivni.filter((s) => rozsah.includes(s.faze)).map((s) => (
             <Button key={s.faze} data-crm-stage-filter={String(s.faze)} aria-pressed={vybranaFaze === s.faze}
-              variant={vybranaFaze === s.faze ? "contained" : "outlined"} onClick={() => nastavFazi(s.faze)} sx={{ minHeight: 44 }}>
+              variant="outlined" onClick={() => nastavFazi(s.faze)}
+              sx={{ minHeight: 44, ...(vybranaFaze === s.faze ? VYBRANA_FAZE : {}) }}>
               {s.jmeno} <span>{s.radky.length}</span>
             </Button>
           ))}
