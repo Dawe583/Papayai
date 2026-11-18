@@ -1,4 +1,4 @@
-/* Growth workspaces — Apple HIG design system.
+/* Growth workspaces: Apple HIG design system.
    Sdilena tmava/povrchova vrstva: standardni materialy (--mat-*),
    44bodu cilove plochy, barva nikdy nenese vyznam sama.
    Komentare v cestine s diakritikou; zakazane glyphy nejsou pouzity. */
@@ -102,6 +102,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: var(--apa-touch);
   padding: 12px 16px;
   border-bottom: 1px solid var(--mat-separator);
   min-width: 0;
