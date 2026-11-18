@@ -253,13 +253,6 @@ const DESIGN = {
     "& .s1-field": { width: "100%" },
   },
 
-  // Sirsi desky 1440-1920: [data-view] uz omezuje appshell.css:312-317 na 1440,
-  // tady jen jemne zvedneme nadpis, bez noveho obalu a bez zmeny fokusu.
-  "@media (min-width: 1600px)": {
-    "& .s1-title": { fontSize: "var(--apa-font-size-hero)" },
-    "& .s1-intro": { maxWidth: "68ch" },
-  },
-
   // Pohyb: autoritativni vetev zustava v today.css:256-263, tady jen
   // zrcadlime tokenovou hodnotu na potomky; zadna zmena geometrie.
   "@media (prefers-reduced-motion: reduce)": {
@@ -296,7 +289,15 @@ export function SearchWorkspace() {
   useEffect(() => { setLimit(PAGE_SIZE); }, [committedQuery, scope]);
 
   const results = useMemo(() => data().hledej(committedQuery), [committedQuery, version]);
-  const scoped = scope ? results.filter((item) => item.skupina === scope) : results;
+  const scopeOptions = [...new Set([...BASE_GROUPS, ...results.map((item) => item.skupina)])];
+  // První položka je "All" s prázdným kódem, proto ji řadíme před skupiny.
+  // Roving tabindex potřebuje stabilní pořadí i bez výsledku (audit 195 G8).
+  const rozsahy = ["", ...scopeOptions];
+  const aktivniRozsah = rozsahy.includes(scope) ? scope : "";
+  // F1: filtr i aria-checked čtou aktivniRozsah místo surového scope. Když se
+  // dotaz vymaže, může skupina vypadnout z rozsahu (hledej("") vrací [],
+  // data.js:2964); pak nesmí zůstat neviditelný filtr ani rádio bez zaškrtnutí.
+  const scoped = aktivniRozsah ? results.filter((item) => item.skupina === aktivniRozsah) : results;
   const visible = scoped.slice(0, limit);
   const groups = visible.reduce((out, item) => {
     const group = out.get(item.skupina) || [];
@@ -304,11 +305,6 @@ export function SearchWorkspace() {
     out.set(item.skupina, group);
     return out;
   }, new Map());
-  const scopeOptions = [...new Set([...BASE_GROUPS, ...results.map((item) => item.skupina)])];
-  // První položka je "All" s prázdným kódem, proto ji řadíme před skupiny.
-  // Roving tabindex potřebuje stabilní pořadí i bez výsledku (audit 195 G8).
-  const rozsahy = ["", ...scopeOptions];
-  const aktivniRozsah = rozsahy.includes(scope) ? scope : "";
 
   const clear = () => {
     setQuery("");
@@ -383,13 +379,13 @@ export function SearchWorkspace() {
               </div>
               <div className="s1-actions" data-p="hledaniRozsah" role="radiogroup"
                 aria-label="Search scope" onKeyDown={handleScopeKeyDown}>
-                <Chip size="small" label="All" role="radio" aria-checked={!scope}
+                <Chip size="small" label="All" role="radio" aria-checked={!aktivniRozsah}
                   sx={VYSKA_CILU} tabIndex={aktivniRozsah === "" ? 0 : -1}
                   ref={(prvek) => nastavRefRozsahu("", prvek)}
                   data-akce="rozsah" data-skupina="" onClick={() => setScope("")} />
                 {scopeOptions.map((group) => (
                   <Chip key={group} size="small" label={group} role="radio"
-                    aria-checked={scope === group} data-akce="rozsah" data-skupina={group}
+                    aria-checked={aktivniRozsah === group} data-akce="rozsah" data-skupina={group}
                     sx={VYSKA_CILU} tabIndex={group === aktivniRozsah ? 0 : -1}
                     ref={(prvek) => nastavRefRozsahu(group, prvek)}
                     onClick={() => setScope(group)} />
@@ -416,6 +412,9 @@ export function SearchWorkspace() {
                     if (!composition.current) {
                       setCommittedQuery(value);
                       setLimit(PAGE_SIZE);
+                      // F1: prázdný dotaz vrací [] (data.js:2964); zrušit i scope,
+                      // aby nezbyl neviditelný filtr po mazání klávesou, ne tlačítkem.
+                      if (!value) setScope("");
                     }
                   }}
                   onCompositionStart={() => { composition.current = true; setComposing(true); }}
@@ -424,6 +423,7 @@ export function SearchWorkspace() {
                     setComposing(false);
                     setQuery(event.target.value);
                     setCommittedQuery(event.target.value);
+                    if (!event.target.value) setScope("");
                   }}
                   onKeyDown={handleKeyDown}
                   inputProps={{
@@ -444,7 +444,7 @@ export function SearchWorkspace() {
                   : !committedQuery.trim()
                     ? "Search starts as you type. Press Escape to clear and keep focus here."
                     : scoped.length
-                      ? `${scoped.length} results${visible.length < scoped.length
+                      ? `${scoped.length} ${scoped.length === 1 ? "result" : "results"}${visible.length < scoped.length
                         ? `, showing ${visible.length}` : ""}.`
                       : `No matches for ${committedQuery.trim()}. Try a shorter phrase.`}
               </UiAlert>
@@ -528,7 +528,7 @@ export function SearchWorkspace() {
                 <Button className="s1-hit" size="small" variant="text" data-akce="skoc"
                   data-skupina="Jobs" onClick={() => navigate("zakazky")}>Jobs</Button>
                 <Button className="s1-hit" size="small" variant="text" data-akce="skoc"
-                  data-skupina="Capture" onClick={() => navigate("hromadka")}>Capture</Button>
+                  data-skupina="Capture" onClick={() => navigate("zapis")}>Capture</Button>
                 <Button className="s1-hit" size="small" variant="text"
                   onClick={() => navigate("knihovna")}>Library</Button>
               </div>
