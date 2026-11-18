@@ -36,6 +36,19 @@ const WORKSPACE_SX = {
   },
   // 28 bodu razeni zustava na puvodnim miste, jen presunuto do jedne vrstvy.
   '& .pap-data-table__sort': VYSKA_CILU,
+  // pretek f5 (18. 11. 2026): 8 x A na reportu pri 1440, ctyri textove uzly
+  // popisku tabulky obou grafu ve dvou kuzich. Em-box popisku sedel na
+  // y 899 az 910, okno i telo s overflow:hidden konci na 900, takze 90 %
+  // inkoustu bylo pod hranou a nerolujici predec ho orezal (px 90 v JSON).
+  // Popisek dostava min-width:0 a funkni vypustku, aby se pri nedostatku
+  // sirky zkratil misto orezani; zadna hodnota, hook ani 44 se nemeni.
+  '& .pap-data-chart__alt caption': {
+    minWidth: 0,
+    maxWidth: '100%',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
   p: { xs: 'var(--apa-s2)', sm: 'var(--apa-s3)' },
   pt: { xs: 'calc(var(--apa-s2) + var(--apa-safe-top))', sm: 'calc(var(--apa-s3) + var(--apa-safe-top))' },
   pb: { xs: 'calc(var(--apa-s2) + var(--apa-safe-bottom))', sm: 'calc(var(--apa-s3) + var(--apa-safe-bottom))' },
