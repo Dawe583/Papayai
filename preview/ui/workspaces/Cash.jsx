@@ -67,6 +67,24 @@ const WORKSPACE_SX = {
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
+  /* 261 / uzel 5: dalsi ctyri radky tridy A z preteku, zmereno 18. 11. 2026
+     na buildu a5b5fce5 (pretek.txt:117-120 a pretek.json). Az ROZBAL
+     (pretek.js:459) otevre .pap-data-chart__alt, zobrazi se textove uzly
+     captionu "Money received" a ", values in Kc" s recty [57,1018,83,11]
+     a [140,1018,69,11] na sirce 768 (49 % pod hranou 1024) a hodnoty
+     "10,000 Kc" a "0 Kc" s recty [588,897,55,11] a [1193,897,23,11]
+     na 1440 (71 % pod hranou 900). Rodicem obou textu je caption a td
+     bez tridy, proto musi zkraceni sedet primo na nich, ne na obalu
+     details. Pouzivame povoleny postup z pretek.js:335,375: minWidth 0,
+     overflow hidden, textOverflow ellipsis a whiteSpace nowrap. Zadny
+     text neni display:none, castky i popisky zustavaji v DOM a v aria
+     jmenu ctecky, meni se jen zpusob, jakym se text vyrovnal s orezem. */
+  '& .pap-data-chart__alt caption, & .pap-data-chart__alt td': {
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
   // 44 bodu drzi sdileny Button (controls.css:55); zde jen sjednocene na
   // --apa-touch, aby kasa nezustala na legacy --ui-dotyk.
   '& .ui-button': { minHeight: 'var(--apa-touch)' },
