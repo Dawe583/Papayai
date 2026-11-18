@@ -330,8 +330,12 @@ export function RadarWorkspace() {
   useEffect(() => subscribeDataChanged(() => prekresli((x) => x + 1)), []);
 
   const stav = data().radarStav ? data().radarStav() : null;
+  // data.js:4915-4932 vraci kazdy nalez jako { id, nadpis, veta, prijato,
+  // klient, slib } (zdroj app.js:2480-2501). Drive se tu cteny nazev a text,
+  // ktere kontrakt nevyvadi, takze filtr mlcel a radek nesl id. Oprava cte
+  // skutecna pole; id zustava jako posledni zaloha, ne jako jediny popis.
   const nalezy = ((stav && stav.nalezy) || []).filter((n) =>
-    !filtr || String(n.nazev || n.text || n.id || "").toLowerCase().includes(filtr.toLowerCase())
+    !filtr || String(n.nadpis || n.veta || n.id || "").toLowerCase().includes(filtr.toLowerCase())
   );
 
   const otevri = (n) => data().rekni?.(`Finding ${n.id} opened`);
@@ -424,10 +428,13 @@ export function RadarWorkspace() {
               data-akce="otevritNalez"
               onClick={() => otevri(n)}
               secondaryAction={
-                <Chip size="small" className="s4-chip" label={n.stav || "open"} />
+                /* Stav neni n.stav, ale boolean prijato z data.js:4925. Cip
+                   proto rika 'accepted' nebo 'open' a nikdy netvrdi cizi
+                   hodnotu, kterou kontrakt neposila. */
+                <Chip size="small" className="s4-chip" label={n.prijato ? "accepted" : "open"} />
               }
             >
-              <ListItemText primary={n.nazev || n.text || n.id || "Finding"} />
+              <ListItemText primary={n.nadpis || n.veta || n.id || "Finding"} />
             </ListItem>
           )) : (
             /* Audit 190 G7 a 195 G7: cisty stav nesl jen text bez symbolu.
@@ -475,8 +482,16 @@ export function RadarWorkspace() {
                nazev s vetou bez mezery a sliboval zapis, ktery na Radaru neni.
                Sdilena EmptyState oddeluje nazev a detail a popisuje skutecny
                zdroj radku: klient se stavem lead (viz vyse). Zadna data navic.
-               Text "No leads waiting" cte doslova projdi.js:2817. */
+               Text "No leads waiting" cte doslova projdi.js:2817. Trida
+               prazdno se od puvodniho `<div class="prazdno">` ztratila pri
+               prechodu na EmptyState (Data.jsx:416 vysila jen pap-data-empty
+               a data-ui). projdi.js:2815 cte `.prazdno`, takze bez ni byl po
+               Convert prazdny seznam 0 statu a ukaz spadl na 'prázdno 0:'
+               (namereno na 87. radku vystupu brany). Sdilena EmptyState
+               tridu pres ...rest propise na svuj Box, zadny novy uzel ani
+               data-ui nevznikne. */
             <EmptyState
+              className="prazdno"
               icon="users"
               title="No leads waiting"
               detail="Leads appear here when a client is marked as a lead."
