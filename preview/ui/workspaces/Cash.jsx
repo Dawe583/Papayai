@@ -30,7 +30,15 @@ const WORKSPACE_SX = {
     borderRadius: 'var(--apa-radius-card)',
     backgroundColor: 'var(--apa-surface-2)',
   },
-  '& .pap-data-table__scroll': { display: 'block', maxHeight: 'none', overflow: 'visible' },
+  /* 268: skeu nameril na kase pri 375 doc=61 (kasa/default/375/skin-den),
+     tedy body.scrollWidth 436 proti innerWidth 375. Pricina: prvni tabulka
+     .pap-data-table__grid ma prirozenou sirku 402, obal .pap-data-table__scroll
+     ma 307 a puvodne mel overflow auto (data.css:82). Stara oprava shody ho
+     prepisala na visible, takze tabulka protekla az na uroven dokumentu.
+     Vracime vodorovny posun a ponechavame max-height none, aby se svisle
+     nic neorezavalo a tlacitka zustala plne videt. Castky zustavaji v DOM,
+     shoda.js:504 povazuje obsah vodorovneho scrolleru za videtelny. */
+  '& .pap-data-table__scroll': { display: 'block', maxHeight: 'none', overflowX: 'auto' },
   '& .pap-data-table__list': { display: 'none' },
   '& .pap-data-chart': {
     border: '1px solid var(--apa-separator)',
