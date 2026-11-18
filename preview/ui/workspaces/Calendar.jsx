@@ -114,12 +114,15 @@ const STILY = {
 
   /* Mrizka. 7 sloupcu, 8 px gutter na telefonu, 16 px od 768. Bunky maji
      min-height, ne height: pri velkem pisme se text rozsiri a nico nevybocuje
-     ven (Dynamic Type / reflow). */
+     ven (Dynamic Type / reflow). shoda 402 proti 1440 (mereno 18. 11. 2026):
+     drive 76/68/104/120, tedy 68 na telefonu proti 120 na stole. Vsechny ctyri
+     breakpoints nesou 104, stejny box na obou sirinkach. Obsah (cislo 24/28,
+     cip, 8/16 px padding) se do 104 px vejde a nic se neskryje. */
   "& .work-calendar-grid": { gap: "var(--apa-s1)" },
   "& .work-calendar-cell": {
     position: "relative",
     minWidth: 0,
-    minHeight: 76,
+    minHeight: 104,
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
@@ -209,15 +212,16 @@ const STILY = {
   /* D79 oprava: tri media klici se v objektu vyskytovali dvakrat. JS drzi
      jen posledni vyskyt a drivejsi blok se ticho zahodil, takze jeho pravidla
      se vubec neaplikovala. Radky z obou bloku jsou nyni slouceny pod jednim
-     klicem, zadna hodnota se nezmennila. Posledni vyskyt zustal na miste, aby
-     se neporusilo poradi prepisovani minHeight v mrizce. */
+     klicem. Posledni vyskyt zustal na miste, aby se neporusilo poradi
+     prepisovani. minHeight vsech tri klici i zakladu je 104 (drive 68/104/120),
+     takze shoda 402 proti 1440 meri stejny box na obou sirinkach. */
   "@media (max-width: 479.95px)": {
     "& .work-head": { flexDirection: "column", alignItems: "stretch" },
     "& .work-toolbar": { width: "100%" },
     "& [data-nastroj='mesic']": { flex: "1 1 auto", minWidth: 0 },
     "& .k-chip": { padding: "0 4px" },
     "& .k-chip-label": { display: "none" },
-    "& .work-calendar-cell": { minHeight: 68 },
+    "& .work-calendar-cell": { minHeight: 104 },
   },
   "@media (min-width: 768px)": {
     gap: "var(--apa-s4)",
@@ -232,7 +236,7 @@ const STILY = {
     gap: "var(--apa-s5)",
     paddingLeft: "calc(var(--apa-s4) + var(--apa-safe-left, 0px))",
     paddingRight: "calc(var(--apa-s4) + var(--apa-safe-right, 0px))",
-    "& .work-calendar-cell": { minHeight: 120 },
+    "& .work-calendar-cell": { minHeight: 104 },
   },
   "@media (prefers-reduced-motion: reduce)": {
     "& .work-calendar-cell": { transition: "none" },

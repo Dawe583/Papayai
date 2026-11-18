@@ -51,11 +51,16 @@ const WORKSPACE_SX = {
 
 /* MetricCard uz ma tokenovy papir v data.css:298-305. Prepneme ho jen na
    sdilenou kartu --apa-* a nechame bez noveho vnitrniho odsazeni,
-   aby se hodnota nezdvojila a vzhled zustal srovnatelny. */
+   aby se hodnota nezdvojila a vzhled zustal srovnatelny.
+   shoda 402 proti 1440 (mereno 18. 11. 2026): bez minHeight mela karta
+   129.6 na telefonu (vlastni radek jednoslovpcoveho gridu) a 152.9 na stole
+   (vsechny karty v jednom radku vytahnute na nejvyssi z nich). minHeight 160
+   drzi 160 na obou sirinkach; hodnoty, hinty i data-p hacky zustavaji viditelne. */
 const METRIKA_SX = {
   minWidth: 0,
   '& .pap-data-metric': {
     height: '100%',
+    minHeight: 160,
     backgroundColor: 'var(--apa-surface-2)',
     borderColor: 'var(--apa-separator)',
     borderRadius: 'var(--apa-radius-card)',
