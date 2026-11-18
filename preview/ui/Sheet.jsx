@@ -12,7 +12,7 @@ export default function Sheet({ otevreny, nadpis, children, akce, naZavrit, data
   return (
     <div className="app-sheet-overlay" role="dialog" aria-modal="true" aria-labelledby="sheet-nadpis" onClick={naZavrit} data-job-checklist-dialog={dataAttr === "job-checklist" ? true : undefined}>
       <div className="app-sheet" onClick={(e) => e.stopPropagation()}>
-        <button className="app-sheet-zavrit" type="button" onClick={naZavrit} aria-label="Zavrit">×</button>
+        <button className="app-sheet-zavrit" type="button" onClick={naZavrit} aria-label="Close">×</button>
         {nadpis && <h2 id="sheet-nadpis" className="app-sheet-nadpis">{nadpis}</h2>}
         {children}
         {akce && <div className="app-sheet-akce">{akce}</div>}
