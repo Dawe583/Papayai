@@ -738,6 +738,18 @@ export function NewJobWorkspace() {
       return updated;
     });
   };
+  /* Spinbutton musi mit i klavesovy kontrakt, ne jen ARIA atributy (audit
+     245/23 N11). Odhad je cele cislo bez jednotky: zPole v 10-cas.js:354-357
+     z retezce odstranuje vse krome cislic, model dava min 0, max 999, krok 5
+     (10-cas.js:2419). Sipky posouvaji o krok, Home a End skoci na meze.
+     Zadna zmena rozvrzeni ani novy videtelny text. */
+  const odhad = model.estimate || { min: 0, max: 999, step: 5 };
+  const odhadNow = Number(String(draft.estimate).replace(/[^\d]/g, "")) || odhad.min;
+  const nastavOdhad = (next) => {
+    const krok = odhad.step > 0 ? odhad.step : 5;
+    const c = Math.min(odhad.max, Math.max(odhad.min, next));
+    change("estimate", String(c - ((c - odhad.min) % krok)));
+  };
 
   const createJob = () => {
     if (saving) return;
@@ -823,16 +835,26 @@ export function NewJobWorkspace() {
                   value={draft.nextStep} onChange={change} multiline minRows={2} />
                 <NewField id="nz-cena" legacyId="cena" field="price" label="Price, Kč"
                   value={draft.price} onChange={change} inputMode="numeric" />
-                {/* spinbutton bez hodnot a rozmezi je neuplyny kontrakt (audit 195).
-                    Meze cte z modelu, zadne nove data se nevytvari. */}
+                {/* Spinbutton ma i klavesovy kontrakt, ne jen ARIA (audit 245/23 N11).
+                    Meze a krok cte z modelu, zadne nove data se nevytvari. */}
                 <NewField id="new-job-estimate" field="estimate" label="Estimate"
                   value={draft.estimate} onChange={change} inputMode="numeric"
                   inputProps={{
                     "data-new-job-field": "estimate",
                     role: "spinbutton",
-                    "aria-valuemin": model.estimate?.min ?? 0,
-                    "aria-valuemax": model.estimate?.max ?? 999,
-                    "aria-valuenow": Number(String(draft.estimate).replace(/[^\d]/g, "")) || (model.estimate?.min ?? 0),
+                    "aria-valuemin": odhad.min,
+                    "aria-valuemax": odhad.max,
+                    "aria-valuenow": odhadNow,
+                    "aria-valuetext": String(odhadNow),
+                    onKeyDown: (event) => {
+                      const krok = odhad.step > 0 ? odhad.step : 5;
+                      if (event.key === "ArrowUp") nastavOdhad(odhadNow + krok);
+                      else if (event.key === "ArrowDown") nastavOdhad(odhadNow - krok);
+                      else if (event.key === "Home") nastavOdhad(odhad.min);
+                      else if (event.key === "End") nastavOdhad(odhad.max);
+                      else return;
+                      event.preventDefault();
+                    }
                   }} />
                 <NewField id="new-job-deadline" field="deadline" label="Deadline"
                   value={draft.deadline} onChange={change} type="date" />
