@@ -51,7 +51,11 @@
   margin: var(--apa-s1) 0 0;
 }
 
-.s1-metrics {
+.s1-workspace .s1-metrics {
+  /* .pap-data-metric-row v data.css:373-382 ma auto-fit a 1fr pod 768,
+     ale MetricRow dostava className od konzumenta (Data.jsx:397-402),
+     takze uzel nese jen .s1-metrics. Vazba na poradi importu neni
+     kontrakt; deklarace nemenime, jen upevnime prioritu na (0,2,0). */
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--apa-s2);
@@ -81,6 +85,10 @@
 
 .s1-metric-callout {
   border-style: solid;
+  /* Bez sirky pouzije medium (3 px) a currentColor, proto Inbox a Capture
+     pisi celou zkratku; vychozi je 1 px separator, Today meni jen barvu. */
+  border-width: 1px;
+  border-color: var(--apa-separator);
 }
 
 .s1-columns {
@@ -135,7 +143,11 @@
 
 .s1-row {
   display: flex;
-  flex-wrap: wrap;
+  /* Audit 202, W23: wrap prelomil s1-row-side pod s1-row-main a pridal
+     52 bodu (44 tlacitko + 8 mezera) na 402; zmereno 162,5 proti 110,5.
+     nowrap uz tri konzumenti prepisuji v sx; presun do sdilene vrstvy
+     je geometricky neutralni, Search a Capture musi projit branou. */
+  flex-wrap: nowrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--apa-s1) var(--apa-s2);
