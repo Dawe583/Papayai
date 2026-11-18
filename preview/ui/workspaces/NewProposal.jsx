@@ -310,25 +310,34 @@ export function NewProposalWorkspace() {
     setSaving(true);
     setErrors({ klient: "", cena: "" });
     const id = `n${Math.random().toString(36).slice(2, 10)}`;
-    D.zmen((d) => {
-      (d.nabidky = d.nabidky || []).push({
-        id,
-        klient: klient.id,
-        zakazka: null,
-        cena: hodnota,
-        stav: "rozepsaná",
-        odeslano: "",
-        odpoved: null,
-        duvod: "",
-        polozky: [{ text: "", castka: hodnota }],
-        sablona,
-        followup: "",
-        kdo: D.ja(),
+    /* Zapis a navigaci obalime: D.zmen muze vyhodit (data.js:1566-1570)
+       a jdi take. Bez finally by tlacitko zustalo trvale v aria-busy
+       (Controls.jsx:100-104) bez moznosti opakovat. */
+    try {
+      D.zmen((d) => {
+        (d.nabidky = d.nabidky || []).push({
+          id,
+          klient: klient.id,
+          zakazka: null,
+          cena: hodnota,
+          stav: "rozepsaná",
+          odeslano: "",
+          odpoved: null,
+          duvod: "",
+          polozky: [{ text: "", castka: hodnota }],
+          sablona,
+          followup: "",
+          kdo: D.ja(),
+        });
+        return id;
       });
-      return id;
-    });
-    D.rekni?.("Draft created. Open Proposals to review and record sending.");
-    window.Etalon?.app?.jdi?.("nabidky");
+      D.rekni?.("Draft created. Open Proposals to review and record sending.");
+      window.Etalon?.app?.jdi?.("nabidky");
+    } catch {
+      window.Etalon?.app?.rekni?.("Draft could not be saved. Try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const zrusit = () => window.Etalon?.app?.jdi?.("nabidky");
@@ -371,11 +380,12 @@ export function NewProposalWorkspace() {
               label="Client"
               fullWidth
               select
+              required
               value={klientId}
               error={errors.klient}
               data-pole="klient"
               SelectProps={{ native: true, inputProps: { "aria-label": "Client" } }}
-              inputProps={{ "data-new-proposal-field": "klient", autoComplete: "organization" }}
+              inputProps={{ "data-new-proposal-field": "klient", "aria-required": "true", autoComplete: "organization" }}
               onChange={(e) => prepnout("klient", e.target.value)}
             >
               {/* Bez prazdne volby by hodnota "" nemela zadny option:
@@ -392,13 +402,14 @@ export function NewProposalWorkspace() {
               id="np-cena"
               label="Amount"
               type="number"
+              required
               inputMode="decimal"
               fullWidth
               value={cena}
               error={errors.cena}
               helperText="The price is recorded in CZK."
               data-pole="cena"
-              inputProps={{ "data-new-proposal-field": "cena", autoComplete: "off" }}
+              inputProps={{ "data-new-proposal-field": "cena", "aria-required": "true", autoComplete: "off" }}
               onChange={(e) => prepnout("cena", e.target.value)}
             />
             <UiField
