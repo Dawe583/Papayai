@@ -34,8 +34,24 @@ const WORKSPACE_SX = {
     borderRadius: 'var(--apa-radius-card)',
     backgroundColor: 'var(--apa-surface-2)',
   },
-  // 28 bodu razeni zustava na puvodnim miste, jen presunuto do jedne vrstvy.
-  '& .pap-data-table__sort': VYSKA_CILU,
+  // VYSKA_CILU (minHeight 28, :12) zustava nedotcen: drzi to brana hit.
+  // Kresba 28, cil 44 pres neviditelny klikaci pseudoprvek; vzor
+  // .q-vypinac v knihovne.css (apple-gate-hit.cjs:42-49 a :136-151).
+  // Bez zmeny rozvrzeni: pseudoprvek je absolutni a nic nekresli.
+  '& .pap-data-table__sort': {
+    ...VYSKA_CILU,
+    position: 'relative',
+    '&::before': {
+      content: '""',
+      position: 'absolute',
+      left: 0,
+      width: '100%',
+      top: '50%',
+      height: 'var(--apa-touch)',
+      transform: 'translateY(-50%)',
+      pointerEvents: 'auto',
+    },
+  },
   // pretek f5 (18. 11. 2026): 8 x A na reportu pri 1440, ctyri textove uzly
   // popisku tabulky obou grafu ve dvou kuzich. Em-box popisku sedel na
   // y 899 az 910, okno i telo s overflow:hidden konci na 900, takze 90 %
@@ -363,9 +379,17 @@ export function ReportWorkspace() {
       </Box>
 
       {empty ? (
-        <EmptyState title="Nothing happened in this period"
-          detail="No stage moves, promises, invoices, commits or money were recorded for this selection."
+        model.signedIn ? (
+          <EmptyState title="Nothing happened in this period"
+            detail="No stage moves, promises, invoices, commits or money were recorded for this selection."
+            compact />
+        ) : (
+        /* Audit 245/37 U1-2 a U5: odpojeny stav nesmi rikat, ze se nic
+           nestalo. Duvod je chybejici prihlaseni; status vyse to rika. */
+        <EmptyState title="Sign in to see your report"
+          detail="Business data is loaded after you sign in through Settings."
           compact />
+        )
       ) : (
         <div className="papir">
           {/* D79: pojmenovana skupina da ctecce kontext peti cisel, kazda
@@ -423,9 +447,13 @@ export function ReportWorkspace() {
               <ChartFrame title="Money in the period" caption={range} units="Kč"
                 series={[{ key: "amount", label: "Amount" }]}
                 points={[
-                  { label: "Invoiced", amount: money(r.fakturovano) },
-                  { label: "Paid", amount: money(obrat.obrat) },
-                  { label: "Costs", amount: money(costs.celkem) },
+                  // Audit 245/37 U1-5: units="Kč" uz nese jednotku v popisku
+                  // i v captionu tabulky. Do points patri jen cislo pres count;
+                  // money() by do tabulky vepsalo "Kč" znovu. money() zustava
+                  // v hintu (:382), textAlternative (:430) a textu (:465).
+                  { label: "Invoiced", amount: count(r.fakturovano) },
+                  { label: "Paid", amount: count(obrat.obrat) },
+                  { label: "Costs", amount: count(costs.celkem) },
                 ]}
                 textAlternative={`In ${range}, ${money(r.fakturovano)} was invoiced, ${money(obrat.obrat)} was paid and ${money(costs.celkem)} of costs were recorded. Exact values are in the cards above.`}>
                 <div className="money-plot-body">
