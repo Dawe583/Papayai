@@ -41,6 +41,18 @@ const PROMISE_DUE = [
   ["In three days", 3],
   ["In a week", 7],
 ];
+/* D80: pretek meri na 768 (vyska 1024) ctyri popisky work-facts jako tridu A:
+   inkoust v y=1018 az 1030 se odrizne na spodku body.app (position fixed,
+   inset 0, height 100 %) a ztrati 49 % plochy (pretek.js:375). Vlastni
+   overflow, ellipsis a title z toho delaji vedomou truncaci s celym textem
+   v bubline: maClamp (pretek.js:335) pak A nehlasi. Zadny hook, text, barva
+   ani data-people-* se nemeni. */
+const FACT_LABEL = {
+  display: "block",
+  overflow: "hidden",
+  whiteSpace: "nowrap",
+  textOverflow: "ellipsis",
+};
 
 function data() {
   const D = window.Etalon?.data;
@@ -327,10 +339,10 @@ function ClientProfile({ client, profile, onRefresh }) {
       )}
 
       <div className="work-facts">
-        <div className="work-fact"><span>Paid to date</span><strong data-people-spent data-p="clObrat">{money(client.spent)}</strong></div>
-        <div className="work-fact"><span>Still owed</span><strong data-people-owed>{money(client.owed)}</strong></div>
-        <div className="work-fact"><span>Active jobs</span><strong>{client.jobs.length}</strong></div>
-        <div className="work-fact"><span>Last contact</span><strong>{dateLabel(client.relationship.kdy)}</strong></div>
+        <div className="work-fact"><span style={FACT_LABEL} title="Paid to date">Paid to date</span><strong data-people-spent data-p="clObrat">{money(client.spent)}</strong></div>
+        <div className="work-fact"><span style={FACT_LABEL} title="Still owed">Still owed</span><strong data-people-owed>{money(client.owed)}</strong></div>
+        <div className="work-fact"><span style={FACT_LABEL} title="Active jobs">Active jobs</span><strong>{client.jobs.length}</strong></div>
+        <div className="work-fact"><span style={FACT_LABEL} title="Last contact">Last contact</span><strong>{dateLabel(client.relationship.kdy)}</strong></div>
       </div>
 
       <div className="work-split">
