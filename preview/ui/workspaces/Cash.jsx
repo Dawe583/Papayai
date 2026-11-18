@@ -97,6 +97,11 @@ const METRIKA_SX = {
   },
 };
 
+/* Audit 245/33 U1-3: KPI rada nize dostava tridu money-metrics, takze mrizku
+   ridi money.css:75-89, :330-334 a :343-350 (4/2/1 sloupcu). Mereni 129.6 a
+   152.9 v komentari vyse platilo pro grid data.css:373-383 (auto-fit); pred
+   nasazenim je integrator premeri pod zamkem, rohatku rucne neprepisuje. */
+
 /* Stupnice D79: 11/13/15/20/28/34 px z tokens.css:97-102. MUI varianty
    drive drzely vlastni px, takze se kasa na telefonu a stole rozjela. */
 const EYEBROW_SX = {
@@ -145,14 +150,10 @@ function money(value) {
   return `${data().cislo(Number(value) || 0)} Kč`;
 }
 
-/* cislo() zamerne vraci "0" (data.js:2414-2420), takze money(0) ukaze
-   "0 Kc". Actual cash uz pri chybejicim zustatku rika "Not recorded".
-   Dalsi tri metriky musi rici slovo take, jinak jedna karta rika cislo a
-   hint zaroven slovo. Unit se u slova nesmi renderovat, aby nevzniklo
-   "Not recorded Kc". */
-function moneyNeboSlovo(hodnota) {
-  return Number(hodnota) > 0 ? money(hodnota) : "Not recorded";
-}
+/* Audit 245/33 U1-2: cislo() zamerne vraci "0" (data.js:2414-2420), takze
+   money(0) ukaze "0 Kc". Slovo "Not recorded" zustava vyhradne u nevyplneneho
+   zustatku (balanceEntered), ktery je jediny stav "nevim". Tri soucty z
+   D.penize() maji vzdy urcitou hodnotu, i nulovou, proto se na ne vola money(x). */
 
 function date(value) {
   if (!value) return "No date";
@@ -447,27 +448,31 @@ export function CashWorkspace() {
         </div>
       </header>
 
+      {/* Audit 245/33 U1-3: pap-data-metric-row z Data.jsx zustava v seznamu
+          trid a pridava se money-metrics, aby KPI mrizku ridila pravidla
+          money.css. Ragged 3 plus 1 na 768 se sjednoti na 4/2/1. U1-2: tri
+          soucty z D.penize() ukazuji cislo i pri nule, slovo jen u zustatku. */}
       {/* D79: pojmenovana skupina da ctecce kontext ctyri cisel, kazda karta
           si ponechava svuj data-p hook a vlastni pristupny nazev. */}
-      <MetricRow role="group" aria-label="Cash figures">
-        <Box data-p="balance" sx={METRIKA_SX}>
+      <MetricRow className="pap-data-metric-row money-metrics" role="group" aria-label="Cash figures">
+        <Box className="money-metric" data-p="balance" sx={METRIKA_SX}>
           <MetricCard label="Actual cash"
             value={model.balanceEntered ? money(model.balance) : "Not recorded"}
             unit={model.balanceEntered ? "Kč" : undefined}
             hint={model.balanceEntered ? "Opening balance from Settings" : "Set it in Settings to unlock the forecast"} />
         </Box>
-        <Box data-p="zaplaceno" sx={METRIKA_SX}>
-          <MetricCard label="Received this month" value={moneyNeboSlovo(model.receivedThisMonth)}
+        <Box className="money-metric" data-p="zaplaceno" sx={METRIKA_SX}>
+          <MetricCard label="Received this month" value={money(model.receivedThisMonth)}
             unit={model.receivedThisMonth > 0 ? "Kč" : undefined}
             hint="Paid invoices dated this month" />
         </Box>
-        <Box data-p="ceka" sx={METRIKA_SX}>
-          <MetricCard label="Open invoices" value={moneyNeboSlovo(model.outstanding)}
+        <Box className="money-metric" data-p="ceka" sx={METRIKA_SX}>
+          <MetricCard label="Open invoices" value={money(model.outstanding)}
             unit={model.outstanding > 0 ? "Kč" : undefined}
             hint="Issued, not paid; includes past due" />
         </Box>
-        <Box data-p="poSplatnosti" sx={METRIKA_SX}>
-          <MetricCard label="Past due" value={moneyNeboSlovo(model.overdue)}
+        <Box className="money-metric" data-p="poSplatnosti" sx={METRIKA_SX}>
+          <MetricCard label="Past due" value={money(model.overdue)}
             unit={model.overdue > 0 ? "Kč" : undefined}
             hint={model.overdue > 0 ? "Needs follow up" : "Issued invoices past their due date"} />
         </Box>
@@ -593,7 +598,13 @@ export function CashWorkspace() {
         {selectedJob ? (
           <Box data-cash-job-invoice={selectedJob.id} sx={FORM_SX}>
             <Typography component="h3" variant="subtitle1">{selectedJob.name}</Typography>
-            <Typography component="p" variant="body2" color="text.secondary">{selectedJob.client}</Typography>
+            {/* Audit 245/33 U1-1: MUI palette text.secondary pochazi z jedine
+                light palety (#48484a, theme.jsx:122, :236, :279) a v Noci na
+                papire plachty (#1c1c1e) dava 1,86:1. Tmava vetev theme.jsx:
+                427-435 prepisuje Dialog/Menu/Popover, ne Drawer, ktery UiSheet
+                pouziva (Overlays.jsx:289). Token ma v Noci 13,80:1 vuci
+                --apa-bg a 11,18:1 vuci --apa-surface (tokens.css:165-168). */}
+            <Typography component="p" variant="body2" sx={{ color: "var(--apa-text-secondary)" }}>{selectedJob.client}</Typography>
             <Typography component="p" variant="body2">
               Remaining invoice value: {money(selectedJob.amount)}
             </Typography>
