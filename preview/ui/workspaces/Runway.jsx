@@ -145,12 +145,33 @@ const STILY = {
   "& .money-bars .money-bars-muted": { fill: "var(--apa-text-secondary)", opacity: 0.7 },
   "& .money-line polyline": { fill: "none", stroke: "var(--apa-accent)", strokeWidth: 2 },
   "& .money-line .money-line-muted": { fill: "var(--apa-accent)", opacity: 0.12 },
+  /* D80-navrat: pretek zaznamenal 24 nove klice tridy A na vyhledu: popisky
+     mesicu v SVG <text class="money-label"> sedely na spodni hrane .app
+     (zmereno y 1023 proti 1024 pri sirce 768, 87 % pismu pod ryskou). SVG
+     text neumoznuje CSS ellipsis, proto se popisky vraceji do HTML rady pod
+     pruhy. Kazdy mesic ma bunu se stejnou sirkou jako krok osy (flex 1 1 0),
+     takze sedi pod svym sloupcem. minWidth 0, overflow hidden, ellipsis a
+     nowrap jsou schvaleny zpusob zkraceni (pretek.js:335,375); vsech dvanact
+     nazvu zustava v DOM, zadny se neskriva ani nemizi. */
+  "& .money-labels": {
+    display: "flex",
+    flexWrap: "nowrap",
+    gap: 0,
+    minWidth: 0,
+    overflow: "hidden",
+  },
   "& .money-label": {
     color: "var(--apa-text-secondary)",
     fill: "var(--apa-text-secondary)",
+    flex: "1 1 0",
     fontSize: "var(--apa-font-size-xs)",
     fontVariantNumeric: "tabular-nums",
     lineHeight: "var(--apa-line-tight)",
+    minWidth: 0,
+    overflow: "hidden",
+    textAlign: "center",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
   },
 
   // Sekce a poznamka: hierarchie 20/15/13 px misto puvodnich MUI h5/body2.
@@ -237,8 +258,9 @@ function HorizonOdometer({ weeks, noBalance = false }) {
    a preserveAspectRatio none roztahoval jinak v ose X a jinak v ose Y.
    Merna sirka SVG dava viewBox 1:1 s CSS pixelovym prostorem, takze rx=2
    zustava kruhove a strokeWidth=2 ma stejnou tloustku na 402 i 1440.
-   Popisky se kresli do stejneho SVG na stred kazdeho kroku, proto nemohou
-   odjet od sloupce. ResizeObserver cte jen CSS sirku svg (width:100 %),
+   Popisky ziji v HTML rade pod SVG a jejich bunky maji stejnou sirku jako
+   krok osy (flex 1 1 0), proto sedi pod svym sloupcem a SVG zustava bez textu.
+   ResizeObserver cte jen CSS sirku svg (width:100 %),
    zpetna vazba neexistuje, useLayoutEffect zabrani natazenemu prvnimu
    snimku. Fallback 480 je puvodni sirka viewBoxu, ne vymysleny udaj. */
 function usePlotWidth() {
@@ -279,7 +301,6 @@ function PairedBars({ months, scale, plotRef, plotWidth }) {
             <rect x={center - BAR_WIDTH - 1} y={100 - incomeHeight} width={BAR_WIDTH} height={incomeHeight} rx={2} />
             <rect x={center + 1} y={100 - outflowHeight} width={BAR_WIDTH} height={outflowHeight} rx={2}
               className="money-bars-muted" />
-            <text className="money-label" x={center} y={116} textAnchor="middle">{month.popisek}</text>
           </g>
         );
       })}
@@ -486,6 +507,13 @@ export function RunwayWorkspace() {
             <div className="money-plot-body">
               <PairedBars months={forecast.mesice} scale={model.scale}
                 plotRef={barsRef} plotWidth={barsWidth} />
+              <div className="money-labels">
+                {forecast.mesice.map((month) => (
+                  <span className="money-label" key={`${month.mesic.getFullYear()}-${month.mesic.getMonth()}`}>
+                    {month.popisek}
+                  </span>
+                ))}
+              </div>
             </div>
           </ChartFrame>
         </Box>
