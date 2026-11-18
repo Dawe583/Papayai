@@ -691,6 +691,7 @@ export function AppShell({ children }) {
           <Button
             type="button"
             variant="primary"
+            className="app-shell-tab-capture"
             dataUi="app-tab"
             data-route="zapis"
             aria-label="Capture"
