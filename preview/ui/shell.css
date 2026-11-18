@@ -1,4 +1,4 @@
-/* Obal Vision UI — Apple HIG design system.
+/* Obal Vision UI - Apple HIG design system.
    Funkční vrstva (postranní lišta, horní lišta, dock) nese Liquid Glass
    quando je .liquid aktivní; obsahová vrstva nese standardní materiály
    (--mat-*). Barva sama nikdy nenese význam. Komentáře v češtině
@@ -104,7 +104,7 @@ body:is(.skin-den,.skin-noc).liquid .papayai-vision-app {
   background: transparent;
 }
 
-/* Postranní lišta — standardní materiál, nebo sklo když je .liquid.
+/* Postranní lišta - standardní materiál, nebo sklo když je .liquid.
    HIG: sklo je funkční vrstva pro navigaci, která plave nad obsahem.
    Velikost zaoblení bere z obsahové vrstvy (--neu-radius-m = 18px),
    aby vnější obrys ladil s kartami pod ní. */
@@ -124,7 +124,7 @@ body:is(.skin-den,.skin-noc).liquid body.app.papayai-vision-active .MuiDrawer-pa
 }
 
 /* Aktivní položka v boční nabídce: barva spolu s tvarem (levé zábradlí
-   a zaoblení), nikdy jen barva samotná. HIG — barva sama nikdy nenese
+   a zaoblení), nikdy jen barva samotná. HIG - barva sama nikdy nenese
    význam. Stejný tvar i v noci, jen barva inkoustu se přepíná přes kůži. */
 body.app.papayai-vision-active .papayai-nav-link[aria-current="page"] {
   position: relative;
@@ -334,7 +334,7 @@ body.app.papayai-vision-active .hlaska {
 }
 
 /* Horní lišta (navbar): Liquid Glass jen když je .liquid aktivní, jinak
-   standardní materiál. Sklo nikdy dvakrát nad sebou — lišta je jedna
+   standardní materiál. Sklo nikdy dvakrát nad sebou - lišta je jedna
    vrstva nad obsahem, pod systémovými překryvy. */
 #papayai-vision-shell-root .MuiAppBar-root {
   position: sticky;
@@ -371,7 +371,7 @@ body:is(.skin-den,.skin-noc).liquid #papayai-vision-shell-root .MuiAppBar-root {
   }
 }
 
-/* Breadcrumb navigace — čitelná, konzistentní, barva nikdy není jediný
+/* Breadcrumb navigace - čitelná, konzistentní, barva nikdy není jediný
    význam: oddělovač je tvar (lomeno šipka), aktuální místo je tučné. */
 #papayai-vision-shell-root .MuiBreadcrumbs {
   color: var(--neu-ink-2);
@@ -408,7 +408,7 @@ body:is(.skin-den,.skin-noc).liquid #papayai-vision-shell-root .MuiAppBar-root {
    textu v bežném stavu nesouvisel s najetím.
    ============================================================ */
 
-/* Plynulé navýšení karty při najetí — lehký stín a posun nahoru. */
+/* Plynulé navýšení karty při najetí - lehký stín a posun nahoru. */
 body.app.papayai-vision-active .app-card,
 body.app.papayai-vision-active .MuiCard-root {
   transition:
