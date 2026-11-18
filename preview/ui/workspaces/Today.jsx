@@ -269,6 +269,27 @@ export function TodayWorkspace() {
         // bez nove vyplne, takze material gate nema novou hodnotu v slovniku.
         '& .s1-metric-callout': { borderColor: 'var(--apa-accent, var(--akcent))' },
         '& .s1-hit': { minHeight: 'var(--apa-touch, var(--dotyk, 44px))' },
+        // D80: pretek-f5 nameril 12 radku tridy A na prehledu, tri unikatni
+        // texty na spodni hrane nerolujiciho korene body.app (preview/app.css:49,109).
+        // Zmereno na sestaveni 240-D80/build: "Inbox" 402 y862+19 > 874 (35 %
+        // pod ryskou), "Complete" 768 y1018+16 > 1024 (69 %), "Priority 1"
+        // 1440 y887+16 > 900 (15 %). Kazdy text dostava min-width 0 a funkcni
+        // vypustku, aby se pri nedostatku mista zkratil videtelnou znackou misto
+        // ticheho orezani. Today-* hooky, aria nazvy, 44 bodu, nowrap radek
+        // a jediny primarni Capture zustavaji netknuti.
+        '& .s1-metric-callout .pap-data-metric__label, & .s1-row-side .s1-hit, & .s1-row-sub': {
+          minWidth: 0,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        },
+        // Tlacitko nesmi ztratit sirku pod textem (Complete ma 61 bodu v 81
+        // bodovem tlacitku); max-content drzi puvodni geometrii i 44 bodu.
+        '& .s1-row-side .s1-hit': { minWidth: 'max-content', whiteSpace: 'nowrap' },
+        // Na 1440 ma .s1-row-sub 546 bodu a "Priority 1" 54 bodu, takze
+        // nowrap nic neoreze; na 402 a 768 zustava zalamovani (today.css:169).
+        '@media (min-width: 1440px)': {
+          '& .s1-row-sub': { whiteSpace: 'nowrap' },
+        },
       }}>
       <header className="s1-header">
         <div className="s1-header-copy">
