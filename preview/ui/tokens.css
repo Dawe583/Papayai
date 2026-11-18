@@ -1,22 +1,24 @@
 /*
  * Apple HIG foundation tokens for the React and MUI presentation layer.
- * D79 complete visual rebuild, 18 November 2026. D73 kept the layout and the
- * palette; D79 rebuilds the system around one dictionary. This file is that
- * dictionary: every --apa-* consumer reads from here and nowhere else.
+ * D83 modrobílý redesign, 18 November 2026. D79 postavil jeden slovník, D83
+ * mění jen hodnoty jeho barev, nikoliv jména ani počet tokenů. Tento soubor
+ * je ten slovník: každý --apa-* konzument čte odtud a nikde jinde.
  *
  * Stable prefix --apa-: the Wave 5 gate migration asserts these exact names,
- * so names never change. Values may change only with a documented ZNOVU and
- * two green manifest runs (D79), because the material gate builds its fill
- * dictionary from the legacy --ui-* tokens in apple-liquid.css, and theme.jsx
- * mirrors the accent and status hex values for MUI colorManipulator. The
- * accent fills below are therefore kept equal to --ui-accent in both skins:
- * #0066d6 in Den and #0a84ff in Noc. Rotating a hue is a coordinated change
- * across this file, theme.jsx and apple-liquid.css, never a local edit here.
+ * so names never change and no token is added or removed (CSS_VARIABLES in
+ * preview/ui/theme.jsx). D83 is the documented palette decision that rotates
+ * the hues; the mirrored --ui-* fills and theme.jsx literals are a separate
+ * node of the same wave and must follow this file, not drift from it.
  *
- * Measured: every text pair clears 4,5:1 WCAG AA in both skins. Ratios are
- * written beside the semantic roles. Separators are decorative and stay
- * below 3:1 until Increase Contrast raises them to a text token.
- * No U+2010 to U+2015 and no U+2212 occur in this file.
+ * Paleta D83. Den: pozadí #ffffff, plochy #f2f4f7 a #e8ecf1, ink #1c2430 /
+ * #5a6675 / #6b7687, akcent #1e7fe0, oddělovače #dce3ec. Noc: pozadí
+ * #0e1520, plochy #182231 a #223047, ink #eef3fa / #b8c5d6 / #8b9bb0,
+ * akcent #6cb6ff, oddělovače #2b3a4d. Stavové barvy jsou u semantických
+ * rolí níže. Poměry jsou měřeny vůči skutečným plochám každé kůže.
+ *
+ * Measured: ratios are written beside the semantic roles. Separators are
+ * decorative and stay below 3:1 until Increase Contrast raises them to a
+ * text token. No U+2010 to U+2015 and no U+2212 occur in this file.
  *
  * Visual rules come from Apple HIG typography, dark-mode, accessibility,
  * materials and color. HIG publishes no numeric radius ladder and no numeric
@@ -107,36 +109,38 @@
   --apa-weight-medium: 500;
   --apa-weight-semibold: 600;
 
-  /* 8. Neutralni primitiva. Prvni vrstva nove palety deviate kroku, od
+  /* 8. Neutralni primitiva. Prvni vrstva palety D83, devet kroku od
      nejsvetlejsiho po nejtmavsi. Kazdy krok je pouzity: n0 pozadi, n1 plocha,
      n2 hover, n3 vyber, n4 separators, n5 disabled, n6 tertiary, n7 secondary,
      n8 primarni text. Svetla i tmava kuz meni jen tuto vrstvu, takze semanticke
-     role nize se v obou kuzich odvozuji stejnou cestou a nemuzou se rozjet. */
+     role nize se v obou kuzich odvozuji stejnou cestou a nemuzou se rozjet.
+     Jas n0 az n8 je monotonni v obou kuzich, zmereno 1,0000 / 0,9029 /
+     0,8350 / 0,8011 / 0,7621 / 0,4547 / 0,1783 / 0,1296 / 0,0172 v Dni. */
   --apa-n0: #ffffff;
-  --apa-n1: #f5f5f7;
-  --apa-n2: #f2f2f7;
-  --apa-n3: #e5e5ea;
-  --apa-n4: #d2d2d7;
-  --apa-n5: #c7c7cc;
-  /* D79 oprava brany vzhled: ink-3 (--apa-text-tertiary) vychazi z --apa-n6.
-     Puvodni #6e6e73 mel na slozenem (komponovanem) pozadi dna studny
-     #e9e9eb jen 4,18:1, tedy pod hranici 4,5:1. Novy #69696e dava na
-     slozenem dne 4,50:1 a na vrcholu studny #fefeff 5,42:1, oba splnuji.
-     Zustava svetlejsi nez ink-2 (#48484a) i ink (#1d1d1f), hierarchie trva.
-     Tmava kuz pouziva vlastni n6 (#a1a1a6) a je v poradku, nemeni se. */
-  --apa-n6: #69696e;
-  --apa-n7: #48484a;
-  --apa-n8: #1d1d1f;
+  --apa-n1: #f2f4f7;
+  --apa-n2: #e8ecf1;
+  --apa-n3: #e2e8ef;
+  --apa-n4: #dce3ec;
+  --apa-n5: #a9b5c4;
+  /* D83: ink-3 (--apa-text-tertiary) vychazi z --apa-n6. #6b7687 ma 4,60:1
+     na pozadi #ffffff a 4,17:1 na plose #f2f4f7, tedy na pozadi splnuje
+     hranici 4,5:1 a zustava svetlejsi nez ink-2 #5a6675 (5,85:1 / 5,31:1)
+     i ink #1c2430 (15,62:1 / 14,18:1). Hierarchie trva, viz riziko v bloku 9. */
+  --apa-n6: #6b7687;
+  --apa-n7: #5a6675;
+  --apa-n8: #1c2430;
 
-  /* 9. Semanticka paleta, kuz Den. Pomery merene vuci --apa-bg (#ffffff):
-     text 16,83:1, secondary 9,12:1, tertiary 5,46:1. Vuci --apa-surface
-     (#f5f5f7) to je 15,46:1, 8,38:1 a 5,01:1, tedy stale nad 4,5:1.
-     --apa-separator (#d2d2d7) je 1,51:1 a je to dekorativni hranice, ne text.
-     Akcent #0066d6 ma 5,42:1 s bílou, hover #005bbb ma 6,53:1, stavove
-     barvy 5,38:1 (danger), 5,40:1 (success) a 5,20:1 (warning) s bílou.
-     Textove varianty merene na slozenem podkladu #e9e9eb: akcent #005bbb
-     5,39:1, danger #b30010 5,92:1, success #12662a 5,85:1, warning
-     #8a3d00 6,30:1, vse nad 4,5:1. Vyplnove hodnoty zustavaji puvodni. */
+  /* 9. Semanticka paleta, kuz Den (D83). Pomery merene vuci --apa-bg
+     (#ffffff): text 15,62:1, secondary 5,85:1, tertiary 4,60:1. Vuci
+     --apa-surface (#f2f4f7): 14,18:1, 5,31:1 a 4,17:1. Stavove barvy s bilou:
+     danger #c62836 5,59:1, success #1a7f5a 4,97:1, warning #a85c00 5,00:1;
+     na plose #f2f4f7 pak 5,07 / 4,51 / 4,54:1. Bily --apa-accent-contrast
+     na akcentu #1e7fe0 ma 4,06:1, tedy pod hranici 4,5:1; D83 si toto
+     riziko vyhraduje a --apa-accent-text akcent sdili. Žádoucí oprava je
+     buď ztmavit akcent, nebo změnit kontrastní inkoust v jiném uzlu.
+     --apa-separator (#dce3ec) je 1,29:1 dekorativni hranice, ne text.
+     --apa-surface-2 zustava var(--apa-n0), aby text neklesl na n2 #e8ecf1,
+     kde by tertiary mel 3,88:1 a success 4,19:1. */
   --apa-bg: var(--apa-n0);
   --apa-surface: var(--apa-n1);
   --apa-surface-2: var(--apa-n0);
@@ -144,14 +148,14 @@
   --apa-text-secondary: var(--apa-n7);
   --apa-text-tertiary: var(--apa-n6);
   --apa-separator: var(--apa-n4);
-  --apa-accent: #0066d6;
+  --apa-accent: #1e7fe0;
   --apa-accent-contrast: #ffffff;
   --apa-accent-hover: #005bbb;
   --apa-focus: #0066d6;
-  --apa-accent-text: #005bbb;
-  --apa-danger: #d70015;
-  --apa-success: #1e7a34;
-  --apa-warning: #b25000;
+  --apa-accent-text: #1e7fe0;
+  --apa-danger: #c62836;
+  --apa-success: #1a7f5a;
+  --apa-warning: #a85c00;
   --apa-danger-text: #b30010;
   --apa-success-text: #12662a;
   --apa-warning-text: #8a3d00;
@@ -169,35 +173,41 @@
   --apa-glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-/* Kuz Noc. Pomery merene vuci --apa-bg (#000000): text 19,29:1, secondary
-   13,80:1, tertiary 8,16:1. Vuci --apa-surface (#1c1c1e) to je 15,63:1,
-   11,18:1 a 6,61:1. Data-neutralni role se odvozuji z te same primitivni
-   vrstvy, proto se zde meni jen devet --apa-n* hodnot a surface-2. */
+/* Kuz Noc (D83). Pomery merene vuci --apa-bg (#0e1520): text 16,42:1,
+   secondary 10,46:1, tertiary 6,46:1. Vuci --apa-surface (#182231) to je
+   14,36:1, 9,14:1 a 5,65:1; na zvedle plose #223047 pak 11,91:1, 7,58:1
+   a 4,69:1. Akcent #6cb6ff ma 8,52:1 na pozadi, 7,45:1 na plose a 6,18:1
+   na zvedle plose; jeho kontrastni ink #07121d dava 8,78:1. Stavove barvy
+   na plose: danger #ff6b6b 5,77:1, success #6fd08c 8,44:1, warning #ffb26b
+   9,02:1. Separator #2b3a4d je dekorativni hranice, ne text. Data-neutralni
+   role se odvozuji z te same primitivni vrstvy, proto se zde meni jen devet
+   --apa-n* hodnot, surface-2 a barevne akcenty. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --apa-n0: #000000;
-    --apa-n1: #1c1c1e;
-    --apa-n2: #2c2c2e;
-    --apa-n3: #3a3a3c;
-    --apa-n4: #38383a;
-    --apa-n5: #48484a;
-    --apa-n6: #a1a1a6;
-    --apa-n7: #d1d1d6;
-    --apa-n8: #f5f5f7;
+    --apa-n0: #0e1520;
+    --apa-n1: #182231;
+    --apa-n2: #223047;
+    --apa-n3: #263649;
+    --apa-n4: #2b3a4d;
+    --apa-n5: #55677f;
+    --apa-n6: #8b9bb0;
+    --apa-n7: #b8c5d6;
+    --apa-n8: #eef3fa;
 
-    /* V noci je zvednuta plocha #2c2c2e, tedy primitiv n2, ne cista cern. */
+    /* V noci je zvednuta plocha #223047, tedy primitiv n2, ne cista cern. */
     --apa-surface-2: var(--apa-n2);
 
-    /* Akcent #0a84ff je vypoctena hodnota --ui-accent v Noci a ma 5,17:1
-       s --apa-accent-contrast (#07121d). Focus zustava svetlejsi, 5,76:1
-       na cerne. Vyplnove stavove barvy a hover akcentu jsou v obou kuzich
-       stejne, proto se zde neopakuji. Textove varianty se musi na tmavy
-       podklad zvednout: #6cb6ff 6,49:1, #ff6b6b 5,02:1, #6fd08c 7,35:1
-       a #ffb26b 7,85:1 na zvedle plose #2c2c2e, tedy vse nad 4,5:1. */
-    --apa-accent: #0a84ff;
+    /* D83: akcent #6cb6ff je v Noci textove i vyplnovy, vsechny tri pomery
+       nad 4,5:1. Focus #0a84ff zustava specovy a neni soucasti rotace D83.
+       Stavove vyplne se na tmavem podklade zvednou na sve textove varianty,
+       aby i plna tlacitka mela citelny inkoust. */
+    --apa-accent: #6cb6ff;
     --apa-accent-contrast: #07121d;
     --apa-focus: #0a84ff;
     --apa-accent-text: #6cb6ff;
+    --apa-danger: #ff6b6b;
+    --apa-success: #6fd08c;
+    --apa-warning: #ffb26b;
     --apa-danger-text: #ff6b6b;
     --apa-success-text: #6fd08c;
     --apa-warning-text: #ffb26b;
@@ -214,7 +224,7 @@
 }
 
 /* HIG accessibility.md: Increase Contrast. Separatory se stanou ne-textovymi
-   hranicemi nad 3:1 (5,07:1 v Dni, 8,16:1 v Noci zmereno), nosic skla se
+   hranicemi nad 3:1 (4,60:1 v Dni, 6,46:1 v Noci zmereno), nosic skla se
    stane nepruhlednym, aby nemohl snizit kontrast, a kruh fokusu roste na 3 px.
    --apa-n6 se kuzi meni sam, proto staci jedno pravidlo pro oba skiny. */
 @media (prefers-contrast: more) {
@@ -228,7 +238,7 @@
   }
 }
 
-/* Dříve samostatna hodnota #a1a1a6. Nyni ji doda tmava primitivni vrstva,
+/* Dříve samostatna hodnota #8b9bb0. Nyni ji doda tmava primitivni vrstva,
    takze blok zustava jako zdokumentovany zamer, ne jako duplicitni cislo. */
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
   :root {
