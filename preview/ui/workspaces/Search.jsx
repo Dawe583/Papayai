@@ -432,10 +432,13 @@ export function SearchWorkspace() {
                     "aria-describedby": "s1-search-status",
                   }}
                 />
-                {query && (
-                  <Button className="s1-hit" size="small" variant="text" data-capture-clear-search
-                    data-akce="dotazVypni" onClick={clear}>Clear</Button>
-                )}
+                {/* Tlačítko zůstává v DOM vždy (ux-states-test.js:577): skryté,
+                    když je dotaz prázdný, aby existovalo jediné pojmenované clear
+                    control. Inline display mění jen viditelnost, geometrii aktivního
+                    tlačítka ani barvy nechává beze změny. */}
+                <Button className="s1-hit" size="small" variant="text" data-capture-clear-search
+                  aria-label="Clear search" data-akce="dotazVypni" onClick={clear}
+                  style={{ display: query ? undefined : "none" }}>Clear</Button>
               </div>
 
               <UiAlert urgency="status" severity="info" className="s1-status" id="s1-search-status">
