@@ -21,6 +21,9 @@ for (const [file, marker, api] of (process.argv.includes('--built') ? [] : [
   assert(middle >= 0 && start >= 0 && apiStart > middle && end > apiStart, 'Locate bundled ' + file);
   html = html.slice(0, start) + fs.readFileSync(path.join(__dirname, file), 'utf8') + html.slice(end + 5);
 }
+/* Legacy .view.on je v React sestaveni skryty (namereno 0 viditelnych .view
+   i po jdi klienti a hledani); selektory nize proto cti viditelny React obsah. */
+const APP = '[data-ui="app-content"]';
 let browser;
 before(async () => { browser = await chromium.launch({ headless: true }); });
 after(async () => { if (browser) await browser.close(); });
@@ -106,18 +109,18 @@ test('First proposal flow creates a client, then saves a linked draft', async t 
   const addClient = page.getByRole('button', { name: 'Add a client', exact: true });
   assert.equal(await addClient.count(), 1, 'Empty proposal state guides the user to client setup');
   await addClient.click();
-  await page.locator('.view.on[data-view="klienti"]').waitFor();
-  await page.getByRole('button', { name: 'New client', exact: true }).click();
-  await page.getByRole('textbox', { name: 'New client', exact: true }).fill('Test client');
-  await page.locator('.sheet [data-ok]').click();
-  await page.locator('#plocha.on .list [role="button"]').first().click();
-  await page.waitForFunction(() => !document.getElementById('plocha')?.classList.contains('on'));
+  await page.locator(APP + ' [data-view="klienti"]').waitFor();
+  await page.locator(APP + ' [data-people-add-client]').click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Test client');
+  await page.getByRole('button', { name: 'Create client', exact: true }).click();
+  await page.waitForFunction(() => Etalon.data.db.klienti.length === 1);
+  await page.locator(APP + ' [data-people-client-id]').first().click();
 
   await page.evaluate(() => Etalon.app.jdi('nabidky'));
   await page.getByRole('button', { name: 'Log a proposal', exact: true }).click();
-  await page.locator('#plocha.on .list [role="button"]').filter({ hasText: 'Test client' }).click();
-  await page.getByRole('textbox', { name: 'Proposal', exact: true }).fill('5000');
-  await page.locator('.sheet [data-ok]').click();
+  await page.getByRole('combobox', { name: 'Client', exact: true }).selectOption({ label: 'Test client' });
+  await page.getByRole('spinbutton', { name: 'Amount', exact: true }).fill('5000');
+  await page.getByRole('button', { name: 'Create draft', exact: true }).click();
   await page.waitForFunction(() => Etalon.data.db.nabidky.length === 1);
   const saved = await page.evaluate(() => ({
     client: Etalon.data.db.klienti[0],
@@ -135,11 +138,11 @@ test('Empty subscriptions state opens the existing create sheet', async t => {
     Etalon.data.db.predplatne.splice(0);
     Etalon.app.jdi('cashflow');
   });
-  const empty = page.locator('.view.on[data-view="cashflow"] [data-p="cfPredplatne"]');
+  const empty = page.locator(APP + ' [data-view="cashflow"]');
   const add = empty.getByRole('button', { name: 'Add subscription', exact: true });
   assert.equal(await add.count(), 1, 'Empty subscriptions state carries its existing create action');
   await add.click();
-  const field = page.getByRole('textbox', { name: 'Subscription', exact: true });
+  const field = page.getByRole('textbox', { name: 'Subscription name', exact: true });
   assert.equal(await field.count(), 1, 'Create action opens the subscription sheet');
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.getElementById('plocha')?.classList.contains('on'));
@@ -151,7 +154,7 @@ test('Empty orders state opens the existing create sheet', async t => {
     Etalon.data.db.objednavky.splice(0);
     Etalon.app.jdi('dokumenty');
   });
-  const empty = page.locator('.view.on[data-view="dokumenty"] [data-p="dkObjednavky"] .prazdno');
+  const empty = page.locator(APP + ' [data-view="dokumenty"] [data-p="objednavky"]');
   const add = empty.getByRole('button', { name: 'New order', exact: true });
   assert.equal(await add.count(), 1, 'Empty orders state carries its existing create action');
   await add.click();
@@ -174,11 +177,11 @@ test('Empty orders state opens the existing create sheet', async t => {
 test('Destructive confirmation keeps one cancel and at most two footer actions', async t => {
   const page = await open(t);
   await page.evaluate(() => Etalon.app.jdi('data'));
-  await page.locator('.view.on [data-akce="vycisti"]').click();
-  await page.waitForSelector('.view.on [data-p="potvrzeni"]:not([hidden]) .q-dialog');
+  await page.locator(APP + ' [data-akce="vycisti"]').click();
+  await page.waitForSelector('[data-p="potvrzeni"] .MuiDialog-paper');
   const dialog = await page.evaluate(() => {
-    const okno = document.querySelector('.view.on [data-p="potvrzeni"] .q-dialog');
-    const pata = okno.querySelector('.q-dialog-pata');
+    const okno = document.querySelector('[data-p="potvrzeni"] .MuiDialog-paper');
+    const pata = okno.querySelector('.MuiDialogActions-root');
     return {
       role: okno.getAttribute('role'),
       modal: okno.getAttribute('aria-modal'),
@@ -337,7 +340,9 @@ test('Faktura surface opens from a job and returns focus to its Cash host', asyn
   await page.setViewportSize({ width: 402, height: 874 });
   const id = await page.evaluate(() => Etalon.data.db.zakazky[0].id);
   await page.evaluate(id => Etalon.app.jdi('zakazka', id), id);
-  const trigger = page.locator('.view.on[data-view="zakazka"] [data-akce="fakturovat"]');
+  /* Legacy .view.on je v React sestaveni skryty; spoustec ctime z viditelneho
+     React detailu zakazky (JobDetail.jsx:520, data-akce=fakturovat). */
+  const trigger = page.locator(APP + ' [data-view="zakazka"] [data-akce="fakturovat"]');
   assert.equal(await trigger.count(), 1, 'Job detail exposes its invoice action');
   await page.evaluate(() => {
     window.lastFocusOutsideInvoice = null;
@@ -361,7 +366,7 @@ test('Faktura surface opens from a job and returns focus to its Cash host', asyn
       nadpis: document.getElementById('plocha-nadpis')?.textContent || '',
       hlavni: !!hlavni && hlavni.getBoundingClientRect().height > 0,
       fokusUvnitr: !!document.activeElement?.closest('#plocha'),
-      vratnyFokusInCash: !!window.lastFocusOutsideInvoice?.closest('.view.on[data-view="kasa"]')
+      vratnyFokusInCash: !!window.lastFocusOutsideInvoice?.closest('[data-ui="app-content"] [data-view="kasa"]')
     };
   });
   assert.equal(stav.view, 'kasa', 'Invoice remains hosted by Cash');
@@ -638,7 +643,7 @@ test('Search keeps live results primary and clears from the field', async t => {
 
 test('Command shortcut focuses search and returns focus on Escape', async t => {
   const page = await open(t);
-  const trigger = page.locator('.view.on button:visible').first();
+  const trigger = page.locator('[data-ui="app-search"]').first();
   assert.equal(await trigger.count(), 1, 'Current view offers a keyboard focus target');
   await trigger.focus();
   await page.keyboard.press('Control+k');
@@ -697,7 +702,7 @@ test('Text fields show their focus ring after real Tab navigation in both skins'
 
 test('Command search keeps visible keyboard focus in both skins', async t => {
   const page = await open(t);
-  const trigger = page.locator('.view.on button:visible').first();
+  const trigger = page.locator('[data-ui="app-search"]').first();
   await trigger.focus();
   await page.keyboard.press('Control+k');
   const input = page.getByRole('combobox', { name: 'Command' });
@@ -762,7 +767,7 @@ test('Account menu dismisses with Escape and outside pointer, returning focus', 
 });
 test('Shared dialog Cancel discards the value and returns focus', async t => {
   const page = await open(t);
-  const trigger = page.locator('.view.on button:visible').first();
+  const trigger = page.locator('[data-ui="app-search"]').first();
   assert.equal(await trigger.count(), 1, 'Current view offers a focus target');
   await trigger.focus();
   await page.evaluate(() => {
