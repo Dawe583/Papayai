@@ -141,6 +141,9 @@
 .crypto-card__price {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
+  font-size: clamp(0.75rem, 2.5vw, 1rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .crypto-card__change {
