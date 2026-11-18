@@ -1,8 +1,0 @@
-# Tokeny a profily pomocnika. Na disk domaciho pocitace, nikdy do
-# repozitare: token se da v Supabase kdykoli zneplatnit, ale lezet
-# v gitu nesmi ani minutu.
-profil/
-# Denik behu. Cte se na miste, necommituje se.
-denik*.log
-
-node_modules/

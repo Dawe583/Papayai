@@ -1,5 +1,0 @@
-# Mezikrok mezi dvema pracemi. Do repozitare nepatri, patri sem jen
-# proto, aby si ho prace mely kam predat. Do databaze se zapisuji
-# tabulky li_companies a li_leads, a ty v repozitari byt nemaji.
-# Vzor je tym/.gitignore.
-data/
