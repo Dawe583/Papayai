@@ -50,7 +50,9 @@ function poradiNabidek() {
 function stateLabel(n, silentDays) {
   if (n.stav === "rozepsaná") return "Draft";
   if (n.stav === "přijatá") return "Accepted";
-  if (n.stav === "odmítnutá") return n.duvod ? `Rejected, ${n.duvod}` : "Rejected";
+  /* F2: duvod se z cipu presouva na vlastni radek. Cip nese jen stav,
+     200 znaku by se v nem ztratilo za ellipsis (Chip.js:260-264). */
+  if (n.stav === "odmítnutá") return "Rejected";
   if (silentDays >= TICHO_POPLACH || mlci(n)) return `Silent ${data().dnu(silentDays)}`;
   return silentDays ? `Waiting ${data().dnu(silentDays)}` : "Sent today";
 }
@@ -107,6 +109,17 @@ const D79_STYLE = `
   padding: var(--apa-s1) var(--apa-s2);
   transition: background var(--apa-duration-fast) var(--apa-ease);
 }
+/* F1: <li> zustava listitem, ovladac je nativni button uvnitr nej. */
+/* Tridy work-row a proposals-d79-row zustavaji na buttonu, geometrie
+   a barvy radku se tedy nemeni. Reset jsou jen UA vychozi buttonu. */
+.proposals-d79 .proposals-d79-hit {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 .proposals-d79 .proposals-d79-row:hover { background: var(--apa-action-hover); }
 .proposals-d79 .proposals-d79-row:active { background: var(--apa-action-selected); }
 .proposals-d79 .proposals-d79-row:focus-visible {
@@ -122,7 +135,6 @@ const D79_STYLE = `
 }
 .proposals-d79 .proposals-d79-row .MuiChip-root {
   flex: 0 1 auto;
-  max-width: 60%;
 }
 /* N12: MUI ma velikost pisma na .MuiChip-label. Pravidlo na korenu by bylo
    mrtva, proto zde ridime jen radkovani a velikost nechavame theme.jsx. */
@@ -141,6 +153,14 @@ const D79_STYLE = `
 .proposals-d79 .proposals-d79-silent {
   margin-top: var(--apa-s1);
   font-size: var(--apa-font-size-xs);
+}
+.proposals-d79 .proposals-d79-reason {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin-top: var(--apa-s1);
+  font-size: var(--apa-font-size-sm);
+  line-height: var(--apa-line-base);
+  overflow-wrap: anywhere;
 }
 `;
 
@@ -225,7 +245,23 @@ export default function ProposalsWorkspace() {
       return;
     }
     if (n.stav === "přijatá") {
-      data().rekni && data().rekni(`Accepted, ${data().cislo(Number(n.cena) || 0)} Kč. Tap it again to start the job.`);
+      /* Audit 245/28 F4: tukni drive jen reknul "Tap it again" a nic
+         neudelal. Legacy 40-obchod.js:2582,2613-2639 otevira predvyplneny
+         formular pres window.Etalon.formular.novaZakazka, viz 10-cas.js:1471.
+         Zakazku zalozi az Create, ne tlacitko v nabidce. Bez kontraktu
+         rikame pravdivou cestu, ne slib. */
+      const f = window.Etalon?.formular;
+      if (!f || typeof f.novaZakazka !== "function") {
+        data().rekni && data().rekni("Open Jobs, New job to start the job.");
+        return;
+      }
+      const jmeno = data().jmenoKlienta(n.klient) || "";
+      f.novaZakazka({
+        popis: `the proposal for ${jmeno || "client"}`,
+        klient: jmeno,
+        cena: Number(n.cena) || 0,
+        kdo: n.kdo === undefined ? null : n.kdo
+      });
       return;
     }
     data().rekni && data().rekni(`Rejected${n.duvod ? `, ${n.duvod}` : ", no reason"}`);
@@ -321,31 +357,30 @@ export default function ProposalsWorkspace() {
           {viditelne.map((x) => {
             const n = x.n;
             const komu = data().jmenoKlienta(n.klient) || "No client";
-            /* Audity 187 G3 a 195 G5: role=button resila jen Enter, takze
-               kontrakt nativniho tlacitka nebyl uplny. Space dostal vlastni
-               vetev s preventDefault, aby stranka neposkakovala. Trida
-               work-focus pouziva existujici prstenec z work.css:483 a cour
-               napovi, ze radek je ovladac. Vsechny data-* a texty zustaji. */
+            /* F2: duvod se presouva z cipu na vlastni radek. Aby o nej
+               neprisla asistivni technika, pridame ho do aria-label. */
+            const duvod = n.stav === "odmítnutá" && n.duvod ? n.duvod : "";
+            /* Audit 245/28 F1: <li> zustava listitem, ovladacem je nativni
+               button uvnitr nej. Enter i Space ma button z nativniho
+               kontraktu, vlastni onKeyDown uz neni treba. Trida work-focus
+               pouziva prstenec z work.css:483, data-proposal-id a texty
+               zustavaji na miste. */
             return (
-              <li className="work-row work-focus proposals-d79-row" key={n.id} data-proposal-id={n.id}
-                role="button" tabIndex={0}
-                aria-label={`${komu}, ${stateLabel(n, x.ticho)}, ${data().cislo(Number(n.cena) || 0)} Kč. Activate to continue.`}
-                style={{ cursor: "pointer" }} onClick={() => tukni(n)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    tukni(n);
-                  }
-                }}>
-                <span className="work-row-main proposals-d79-main"><strong>{komu}</strong></span>
-                {/* D79: barva je druha, textualni znacka prvni. maxWidth
-                    zabranuje 200znakovemu duvodu roztrhat radek na 402,
-                    title cely duvod zachova pro ctenare i asistivni techniku. */}
-                <Chip size="small" color={stavTone(n, x.ticho)} label={stateLabel(n, x.ticho)}
-                  title={n.duvod ? `Reason: ${n.duvod}` : undefined} />
-                {/* N11: v metrice i v aria-labelu nese castka jednotku Kč.
-                    Bez ni je radek cisel v seznamu nejednoznamy. */}
-                <strong className="proposals-d79-amount">{data().cislo(Number(n.cena) || 0)} Kč</strong>
+              <li key={n.id} data-proposal-id={n.id}>
+                <button type="button" className="work-row work-focus proposals-d79-row proposals-d79-hit"
+                  aria-label={`${komu}, ${stateLabel(n, x.ticho)}${duvod ? `, reason ${duvod}` : ""}, ${data().cislo(Number(n.cena) || 0)} Kč. Activate to continue.`}
+                  onClick={() => tukni(n)}>
+                  <span className="work-row-main proposals-d79-main"><strong>{komu}</strong></span>
+                  {/* F2 a F5: cip nese jen kratky stav, duvod ma vlastni
+                      zalomitelny radek nize. Bez maxWidth a title se jmeno
+                      klienta na 402 nezmacka a duvod neni skryty.
+                      component="span" drzi platny obsah buttonu. */}
+                  <Chip component="span" size="small" color={stavTone(n, x.ticho)} label={stateLabel(n, x.ticho)} />
+                  {/* N11: v metrice i v aria-labelu nese castka jednotku Kč.
+                      Bez ni je radek cisel v seznamu nejednoznamy. */}
+                  <strong className="proposals-d79-amount">{data().cislo(Number(n.cena) || 0)} Kč</strong>
+                  {duvod ? <span className="proposals-d79-reason">{duvod}</span> : null}
+                </button>
               </li>
             );
           })}
@@ -441,9 +476,9 @@ export default function ProposalsWorkspace() {
         actions={
           <>
             <Button onClick={() => setRozhodnuti(null)} sx={{ minHeight: 44 }}>Cancel</Button>
-            <Button onClick={() => rozhodni("accepted")} sx={{ minHeight: 44 }}>Accepted</Button>
-            <Button onClick={() => rozhodni("rejected")} sx={{ minHeight: 44 }}>Rejected</Button>
-            <Button onClick={() => rozhodni("again")} sx={{ minHeight: 44 }}>Sent again</Button>
+            <Button onClick={() => rozhodni("accepted")} sx={{ minHeight: 44 }}>Accept</Button>
+            <Button onClick={() => rozhodni("rejected")} sx={{ minHeight: 44 }}>Reject</Button>
+            <Button onClick={() => rozhodni("again")} sx={{ minHeight: 44 }}>Resend</Button>
           </>
         }
         fullWidth maxWidth="sm"
