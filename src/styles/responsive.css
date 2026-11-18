@@ -1,0 +1,135 @@
+/* D87 - responzivni skalovani a prisupnost. Doplnuje app.css, zadne nove barvy. */
+
+/* Plynna velikost zakladniho pisma, shodna s tokenem --font-root. */
+html {
+  font-size: clamp(15px, 0.35vw + 14px, 17px);
+}
+
+/* Hlavni sekce se tremi kruhovymi ukazateli. */
+.app-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+/* Mobil: kruhy pod sebe, kazdy na celou sirku. */
+@media (max-width: 599px) {
+  .app-hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .app-hero > * { flex: none; width: 100%; }
+}
+
+/* Zakladni sirka: tri kruhy v rade. */
+@media (min-width: 600px) {
+  .app-hero {
+    flex-direction: row;
+    align-items: stretch;
+  }
+}
+
+/* Uzsi tablety: tri kruhy v rade, lokalne mensi prumer kruhu. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .app-hero {
+    --gauge-size: 180px;
+  }
+}
+
+/* Desktop: tri kruhy v rade v plne velikosti. */
+@media (min-width: 900px) {
+  .app-hero {
+    flex-direction: row;
+    align-items: stretch;
+  }
+}
+
+/* Vetsi plocha: vice mista mezi kartami. */
+@media (min-width: 1200px) {
+  .app-content { max-width: var(--content-max); }
+  .app-hero { gap: var(--s4); }
+}
+
+/* Extra sirka: nechat kruhy vydechnout. */
+@media (min-width: 1536px) {
+  .app-hero { --gauge-size: 280px; }
+}
+
+/* Cteni delsiho textu v nastaveni a soukromi. */
+.app-prose,
+.app-settings,
+.app-privacy {
+  max-width: 72ch;
+  line-height: var(--line-base);
+}
+
+/* Obsah drzi tokenovou maximalni sirku. */
+.app-content { max-width: var(--content-max); }
+
+/* Bezpecne okraje displeje pro spodni listu. */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .app-tabbar {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .app-content {
+    padding-bottom: calc(var(--s6) + var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Snazeny pohyb: zadne prechody ani animace. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Vysoky kontrast: pevne povrchy misto rozmazani. */
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .app-topbar,
+  .app-tabbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--surface-2);
+    border-color: var(--border, var(--separator));
+  }
+  .app-card { border-color: var(--border, var(--separator)); }
+}
+
+/* Vynucene barvy: systemove barvy, zadne rozmazani ani stiny. */
+@media (forced-colors: active) {
+  .app-topbar,
+  .app-tabbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+  .app-card { border: 1px solid CanvasText; box-shadow: none; }
+  .gauge-fill { filter: none; }
+  .app-card--glow:hover { box-shadow: none; }
+}
+
+/* Tisk: skryt navigaci, zachovat cteny obsah. */
+@media print {
+  .app-topbar,
+  .app-sidebar,
+  .app-tabbar,
+  .app-toast,
+  .app-icon-btn,
+  .app-controls { display: none !important; }
+  .app-shell,
+  .app-main { min-height: 0; background: #fff; color: #000; }
+  .app-content { max-width: none; padding: 0; }
+  .app-card {
+    break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
+}
