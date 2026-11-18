@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AppBar, BottomNavigation, BottomNavigationAction, CssBaseline, Divider,
   Drawer, List, ListItemButton, ListItemIcon, ListItemText, Toolbar,
@@ -72,6 +72,33 @@ export const TITLES = {
 const GROUP_LANDING = {
   Today: "prehled", Work: "zakazky", Money: "kasa", People: "klienti",
   Capture: "zapis", Growth: "seo", Operations: "ukony", Settings: "nastaveni",
+};
+
+/* Ucet v React liste. Legacy spoustec zil jen ve skrytem docku
+   (app.js:438-459, .q-ucet-spoust / .q-ucet-nabidka) a ux-states-test.js:738
+   ho stale hleda pres '.view.on', ktery je v React sestaveni skryty
+   (shell.css:24). Tento port ma vlastni data-ui kotvu, aby migrace selectoru
+   mela na co navazat bez zmeny geometrie ci pravidel brany. */
+const ACCOUNT_MENU_ID = "app-shell-account-menu";
+const ACCOUNT_TRIGGER_ID = "app-shell-account-trigger";
+const ACCOUNT_ITEMS = [
+  { label: "Profile", route: "nastaveni" },
+  { label: "People", route: "klienti" },
+  { label: "Sync", route: "pripojeni" },
+];
+
+/* Polozky nabidky jsou pouze tlacitka s 44 body a tokeny zadnou novou barvou. */
+const ACCOUNT_ITEM_STYLE = {
+  display: "block",
+  width: "100%",
+  minHeight: "var(--apa-touch)",
+  padding: "0 var(--apa-s3)",
+  border: 0,
+  background: "transparent",
+  color: "inherit",
+  textAlign: "left",
+  cursor: "pointer",
+  font: "inherit",
 };
 
 /* Detail a ramove obrazovky nemaji vlastni polozku nabidky, ale musi
@@ -154,6 +181,8 @@ const SKLO_BEZ_LIQUID = `
 export function AppShell({ children }) {
   const [route, setRoute] = useState(currentRoute);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef(null);
 
   /* Wave 0 (GATES-MAP top risk 1): bez tridy papayai-vision-active maluji
      legacy .view.on a React shell do stejneho viewportu (namereno MUI tlacitko
@@ -180,6 +209,34 @@ export function AppShell({ children }) {
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
+  /* Escape i klik mimo zavrou nabidku uctu a vrate fokus na spoustec,
+     stejne jako legacy dock (app.js:439-446). Posluchac se pripojuje az
+     po otevreni, aby prvni klik na spoustec nabidku hned nezavrel. */
+  const zavriUcet = useCallback((vratFokus) => {
+    setAccountOpen(false);
+    if (vratFokus) document.getElementById(ACCOUNT_TRIGGER_ID)?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!accountOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        event.preventDefault();
+        zavriUcet(true);
+      }
+    };
+    const onPointerDown = (event) => {
+      const box = accountRef.current;
+      if (box && !box.contains(event.target)) zavriUcet(true);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [accountOpen, zavriUcet]);
+
   const goFromMenu = useCallback((destination) => {
     setMenuOpen(false);
     go(destination);
@@ -190,6 +247,7 @@ export function AppShell({ children }) {
   useEffect(() => {
     const sync = () => {
       setMenuOpen(false);
+      setAccountOpen(false);
       setRoute(currentRoute());
     };
     window.addEventListener("hashchange", sync);
@@ -452,6 +510,76 @@ export function AppShell({ children }) {
                 >
                   <span>Capture</span>
                 </Button>
+
+                {/* Ucet: port z legacy docku (app.js:438-459). Anglicky UI,
+                    kapsle z --apa-* tokenu, cil 44 bodu a zadny novy glyf.
+                    data-ui je kotva pro pripadnou migraci selectoru
+                    ux-states-test.js:738, ktery dnes cte skryty '.view.on'. */}
+                <div
+                  className="app-shell-account"
+                  data-ui="app-account"
+                  ref={accountRef}
+                  style={{ position: "relative", display: "flex" }}
+                >
+                  <Button
+                    id={ACCOUNT_TRIGGER_ID}
+                    variant="secondary"
+                    className="app-shell-control app-shell-account-trigger"
+                    dataUi="app-account-trigger"
+                    aria-label="Account"
+                    aria-haspopup="menu"
+                    aria-expanded={accountOpen ? "true" : "false"}
+                    aria-controls={ACCOUNT_MENU_ID}
+                    startIcon={<AppIcon name={IKONY.users} size={18} dynamic />}
+                    onClick={() => setAccountOpen((open) => !open)}
+                    sx={{ borderRadius: "var(--apa-radius-capsule)", ...RUZNY_FOKUS }}
+                  >
+                    <span>Account</span>
+                  </Button>
+                  <div
+                    id={ACCOUNT_MENU_ID}
+                    data-ui="app-account-menu"
+                    role="menu"
+                    aria-label="Account menu"
+                    hidden={!accountOpen}
+                    style={{
+                      position: "absolute",
+                      top: "calc(100% + var(--apa-s1))",
+                      right: 0,
+                      zIndex: 1400,
+                      minWidth: 216,
+                      padding: "var(--apa-s1) 0",
+                      borderRadius: "var(--apa-radius-control)",
+                      border: "1px solid var(--apa-separator)",
+                      background: "var(--apa-surface)",
+                      color: "var(--apa-text)",
+                      boxShadow: "var(--apa-shadow-2)",
+                    }}
+                  >
+                    {ACCOUNT_ITEMS.map((item) => (
+                      <button
+                        key={item.label}
+                        type="button"
+                        role="menuitem"
+                        className="app-shell-account-item"
+                        style={ACCOUNT_ITEM_STYLE}
+                        onClick={() => { setAccountOpen(false); go(item.route); }}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="app-shell-account-item"
+                      data-ui="app-account-signin"
+                      style={ACCOUNT_ITEM_STYLE}
+                      onClick={() => { setAccountOpen(false); go("prihlaseni"); }}
+                    >
+                      Sign in
+                    </button>
+                  </div>
+                </div>
               </div>
             </Toolbar>
           </AppBar>
