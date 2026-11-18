@@ -199,13 +199,20 @@ export default function ActionsContexts({ model, onTogglePriority, onClearPriori
               aria-pressed={filter.selected}
               data-actions-priority={filter.priority}
               onClick={() => onTogglePriority(filter.priority)}
-              sx={{ minHeight: 44, color: "white", borderColor: colors.grey[700], textTransform: "none" }}
+              sx={{ minHeight: "var(--apa-touch)", color: "white", borderColor: colors.grey[700], textTransform: "none" }}
             >
               {filter.label} {filter.count}
             </ToggleButton>
           ))}
           {model.tasks.filterCount > 0 && (
-            <VuiButton data-actions-clear-priorities size="small" variant="outlined" color="white" onClick={onClearPriorities}>
+            <VuiButton
+              data-actions-clear-priorities
+              size="small"
+              variant="outlined"
+              color="white"
+              onClick={onClearPriorities}
+              sx={{ minHeight: "var(--apa-touch)" }}
+            >
               Clear filters
             </VuiButton>
           )}
