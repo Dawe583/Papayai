@@ -48,10 +48,11 @@
   --ui-surface: var(--mat-thick, rgba(255, 253, 246, 0.94));
   --ui-line: var(--mat-separator, var(--apa-separator, rgba(34, 33, 26, 0.3)));
 
-  /* Poloměr povrchu je 22 px, stejně jako u legacy skleněné modality
-     (preview/apple-components.css:967). Oba slovníky tak drží jednu
-     geometrii, i když --apa-radius-control je 8 px pro ovládací prvky. */
-  --ui-overlay-radius: 22px;
+  /* N5: poloměr povrchu nyní čte slovník D79 (--apa-radius-sheet = 24 px,
+     tokens.css:54). Původních 22 px zůstává jen jako fallback pro případ,
+     že se tematická vrstva nenačte. Při načteném Reactu se vykreslená
+     hodnota mění z 22 na 24 px, proto je nutné přeměřit geometrické brány. */
+  --ui-overlay-radius: var(--apa-radius-sheet, 22px);
   --ui-radius: var(--neu-radius-m, 18px);
   --ui-radius-s: var(--neu-radius-s, 12px);
   --ui-pill: var(--apa-radius-capsule, 999px);
@@ -213,7 +214,12 @@
   height: 4px;
   margin: 0 auto;
   border-radius: var(--ui-pill);
-  background: var(--ui-line);
+  /* N1: --ui-line je dekorativní separator zhruba 1,2:1
+     (apple-liquid.css:11), ale tento pruh je jediná viditelná stopa
+     tlačítka Dismiss sheet (Overlays.jsx:313-321). --ui-ink-3 čte
+     --apa-text-tertiary (tokens.css:142), tedy 5,46:1 ve dni
+     a 6,61:1 v noci, obojí nad hranicí 3:1. */
+  background: var(--ui-ink-3);
   transition: background-color var(--ui-fast) var(--ui-ease);
 }
 
@@ -304,12 +310,9 @@
 }
 
 /* Tooltip. MUI jej renderuje do portálu, proto sdílí materiál s restem
-   overlays a kratší typografií z --apa-font-size-xs (11 px minimum). */
-.MuiTooltip-popper {
-  -webkit-backdrop-filter: blur(var(--apa-scrim-blur, 8px));
-  backdrop-filter: blur(var(--apa-scrim-blur, 8px));
-}
-
+   overlays a kratší typografií z --apa-font-size-xs (11 px minimum).
+   N3: blur popperu je odstraněn, protože neprůhledný .MuiTooltip-tooltip
+   níže jej celý zakrývá a kompozitor by platil za neviditelný efekt. */
 .MuiTooltip-tooltip {
   padding: var(--ui-s1) var(--ui-s2);
   border: 1px solid var(--ui-line);
@@ -406,11 +409,6 @@
     backdrop-filter: none;
     background: var(--ui-scrim-ne_pruhledny);
   }
-
-  .MuiTooltip-popper {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 /* D79 U5: jedna reduce-motion větev pro všechny pohyblivé části portálu.
@@ -424,8 +422,7 @@
   .ui-tab,
   .ui-dialog-paper,
   .ui-sheet-paper,
-  .MuiBackdrop-root,
-  .MuiTooltip-popper {
+  .MuiBackdrop-root {
     transition-duration: var(--apa-duration-fast, 1ms);
     animation-duration: var(--apa-duration-fast, 1ms);
     transition-timing-function: var(--apa-ease, linear);
