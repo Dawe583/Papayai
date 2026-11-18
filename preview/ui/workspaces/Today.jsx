@@ -157,8 +157,11 @@ function FindingRow({ item }) {
     <ListItem disableGutters className="s1-row" data-today-finding-id={item.id}>
       <details
         className="s1-row-main"
+        // 245/P2: detail se cte znovu pri kazdem otevreni. Stary test !finding
+        // jej zacyklil na prvni hodnote, takze po zmene dat zustala videt
+        // stara veta a rozpad i kdyz finding zmizel ci se zmenil.
         onToggle={(event) => {
-          if (event.currentTarget.open && !finding) setFinding(data().nalez(item.id));
+          if (event.currentTarget.open) setFinding(data().nalez(item.id));
         }}
       >
         <summary>
@@ -445,9 +448,10 @@ export function TodayWorkspace() {
                   ))}
                 </List>
               ) : (
+                // 245/P8: staticky prazdny stav neni live region. Tri live
+                // regiony pri prvnim vykresleni by se oznamicly najednou.
                 <EmptyState title="Nothing is waiting in Inbox."
                   detail="A thought stays here until you file it. Capture one whenever you are ready."
-                  live
                   action={<Button className="s1-hit" size="small" variant="secondary"
                     aria-label="Capture a thought (Inbox empty state)"
                     onClick={() => navigate("zapis")}>Capture a thought</Button>} />
@@ -488,8 +492,7 @@ export function TodayWorkspace() {
                 </List>
               ) : (
                 <EmptyState title="No active exceptions."
-                  detail="Nothing needs attention right now. New exceptions and findings show up here."
-                  live />
+                  detail="Nothing needs attention right now. New exceptions and findings show up here." />
               )}
             </CardContent>
           </Card>
