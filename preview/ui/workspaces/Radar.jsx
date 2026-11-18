@@ -103,18 +103,12 @@ const STILY = {
     gap: "var(--apa-s4)",
   },
 
-  /* Hlavicka. Mikronapis je akcentovy, ale smer urcuje slovo, ne barva. */
+  /* Hlavicka. Mikronapis neni akcentovy ani strojove uppercase: D79 v
+     misc.css:36-46 odstranil ozdobu, vyznam nese slovo. Vsechny tri eyebrowy
+     (Growth / Radar, Leads waiting, Client site insights) ted dedic barvu
+     --apa-text-secondary, velikost 12 px i vahu ze sdilene tridy; lokalni
+     override by je znovu odtrhl od zbytku appky (audit 40 F7). */
   "& .s4-head": { minWidth: 0 },
-  "& .s4-eyebrow": {
-    margin: "0 0 var(--apa-s1)",
-    color: "var(--apa-accent)",
-    fontFamily: "var(--apa-font-family)",
-    fontSize: "var(--apa-font-size-xs)",
-    fontWeight: "var(--apa-weight-semibold)",
-    letterSpacing: "0.12em",
-    lineHeight: "var(--apa-line-tight)",
-    textTransform: "uppercase",
-  },
   "& .s4-title": {
     margin: 0,
     color: "var(--apa-text)",
@@ -135,12 +129,14 @@ const STILY = {
   },
 
   /* Karty. --apa-separator je dekorativni (1,51:1), hranici ctenou z textu
-     nestavi; pri prefers-contrast se ztuhne v tokenu. */
+     nestavi; pri prefers-contrast se ztuhne v tokenu. Audit 40 F8: 12 px
+     --apa-radius-card odlisoval Radar od vsech sourozenku, sdilena trida
+     misc.css:64-71 i vzhled-test.js:679 meri 8 px --apa-radius-control. */
   "& .s4-card": {
     minWidth: 0,
     padding: "var(--apa-s3)",
     border: "1px solid var(--apa-separator)",
-    borderRadius: "var(--apa-radius-card)",
+    borderRadius: "var(--apa-radius-control)",
     backgroundColor: "var(--apa-surface)",
     boxShadow: "none",
   },
@@ -255,10 +251,12 @@ const STILY = {
   "& .list.tight .row .v": { flexShrink: 0 },
 
   /* Convert zustava textovy (prominence radar=0). Barva je doplnek k slovu,
-     nikdy misto nej; 44 bodu drzi VYSKA_CIL. */
+     nikdy misto nej; 44 bodu drzi VYSKA_CIL. Audit 40 F3: akcent mel v Noci
+     3,82:1 na surface-2 (#0a84ff na #2c2c2e), pod 4,5:1. --apa-text ma na
+     te same plose 12,8:1 a slovo nese vyznam i bez barvy. */
   "& .s4-convert": {
     minHeight: "var(--apa-touch)",
-    color: "var(--apa-accent)",
+    color: "var(--apa-text)",
     fontFamily: "var(--apa-font-family)",
     fontSize: "var(--apa-font-size-sm)",
     fontWeight: "var(--apa-weight-semibold)",
@@ -346,9 +344,12 @@ export function RadarWorkspace() {
       .sort((a, b) => a.termin < b.termin ? -1 : 1)[0];
     return { id: k.id, jmeno: k.jmeno, termin: slib ? slib.termin : "" };
   }).sort((a, b) => {
-    if (!a.termin) return 1;
-    if (!b.termin) return -1;
-    return a.termin < b.termin ? -1 : 1;
+    // Audit 40 F11: puvodne vratila oba smery 1, takze poradi dvou leadu bez
+    // terminu bylo nahodne. Dated first, pak stabilni tiebreak na id.
+    if (a.termin && b.termin) return a.termin < b.termin ? -1 : a.termin > b.termin ? 1 : 0;
+    if (a.termin) return -1;
+    if (b.termin) return 1;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
   });
 
   // Prevod leadu na klienta pise jedinou cestou D.prevedLeada(), ktera zaroven
@@ -411,7 +412,7 @@ export function RadarWorkspace() {
             InputProps={{ startAdornment: <SearchIcon aria-hidden="true" sx={{ mr: 1 }} /> }}
             inputProps={{ "data-pole": "radarFiltr", "aria-label": "Filter findings" }}
           />
-          <Chip size="small" className="s4-chip" label={`${nalezy.length} findings`} data-p="radarPocet" />
+          <Chip size="small" className="s4-chip" label={`${nalezy.length} findings`} data-p="radarPocet" aria-live="polite" />
         </div>
       </Box>
 
@@ -441,13 +442,25 @@ export function RadarWorkspace() {
                Sdilena EmptyState (Data.jsx:416) pridava aria-hidden ikonu
                'radar' a oddeleny nazev a detail. Bez akce, protoze cisty
                stav zadnou vyzvu nema (prazdno.cjs:11). data-radar-prazdno
-               se propisuje pres ...rest, data-hook tak zustava nedotcen. */
-            <EmptyState
-              data-radar-prazdno
-              icon="radar"
-              title="No findings"
-              detail="Radar stays quiet when there is nothing to decide."
-            />
+               se propisuje pres ...rest, data-hook tak zustava nedotcen.
+               Audit 40 F5: nalezy jsou uz filtrovane, takze aktivni filtr
+               s nulovym vysledkem nesmi tvrdit, ze Radar nema co resit.
+               Rozlisime slovy; pocet data-ui="empty-state" zustava stejny. */
+            filtr ? (
+              <EmptyState
+                data-radar-prazdno
+                icon="radar"
+                title="No matching findings"
+                detail="Try a different filter."
+              />
+            ) : (
+              <EmptyState
+                data-radar-prazdno
+                icon="radar"
+                title="No findings"
+                detail="Radar stays quiet when there is nothing to decide."
+              />
+            )
           )}
         </List>
       </Box>
