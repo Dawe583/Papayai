@@ -53,8 +53,15 @@ function castkaNeboSlovo(hodnota, prazdneSlovo) {
   return Number(hodnota) > 0 ? castka(hodnota) : prazdneSlovo;
 }
 
+/* Audit 245/34 U1.2: nulovy mesic nesmi mit 2 % pruh. D.rok() vraci vzdy
+   12 mesicu i s nulovymi castkami (data.js:2742-2758), takze puvodni
+   Math.max(2, ...) kreslil nulovym mesicum maly usek, ktery je na teto
+   financni obrazovce nerozlisitelny od maleho realneho prijmu. Minimum 2 %
+   zustava jen pro kladne hodnoty, aby se male realne prijmy neztratily. */
 function sirka(hodnota, maximum) {
-  return maximum > 0 ? `${Math.max(2, Math.round((Number(hodnota) || 0) / maximum * 100))}%` : "0%";
+  const castkaMesice = Number(hodnota) || 0;
+  if (castkaMesice <= 0 || maximum <= 0) return "0%";
+  return `${Math.max(2, Math.round(castkaMesice / maximum * 100))}%`;
 }
 
 /* Sdilena MetricCard z data.css nevyctuje data-p na popisku a na hodnote,
@@ -68,6 +75,12 @@ function sirka(hodnota, maximum) {
    plose 3,82:1, coz je nad 3:1 pro ne-text, ale pod 4,5:1 pro text, a D28
    drzi kuze monochromatickou. Terciarni inkoust ma 4,66:1 ve dne a 6,61:1
    v noci, tedy prochazi i prisnejsi hranici. */
+/* Audit 245/34 U1.1: hrana souhrnne karty nesmi rist s fokusnim tokenem.
+   --apa-focus-width je 2 px v zakladu (tokens.css:46), ale 3 px ve vetvi
+   prefers-contrast: more (tokens.css:210). Puvodni zapsani tokenu by v
+   kontrastnim rezimu ztloustlo hranu o 1 px a zmenilo geometrii karty.
+   Drzime literalni 2 px jako jinde v tomto souboru (gap 2 px u radku,
+   YearCash.jsx:232 a :273); barva zustava --apa-text-tertiary. */
 function Metric({ label, value, labelHook, valueHook, hint, summary = false }) {
   return (
     <Box component="section" className="pap-data-metric" data-ui="metric-card"
@@ -78,7 +91,7 @@ function Metric({ label, value, labelHook, valueHook, hint, summary = false }) {
         ...(summary ? {
           backgroundColor: "var(--apa-surface-2)",
           borderColor: "var(--apa-text-tertiary)",
-          borderWidth: "var(--apa-focus-width, 2px)",
+          borderWidth: "2px",
           borderRadius: "var(--apa-radius-card)",
         } : {}),
       }}>
