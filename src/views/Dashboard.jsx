@@ -1,20 +1,20 @@
-/* D86 - Prehled vseho: KPI z Supabase + crypto tracker. UI anglicky, komentare cesky. */
+/* D87 - Prehled vseho inspirovany Whoop a Fomo. UI anglicky, komentare cesky. */
 import React, { useEffect, useState } from "react";
 import {
-  ArrowDown,
-  ArrowUp,
   BriefcaseBusiness,
   CalendarClock,
   CircleAlert,
-  FileText,
-  Handshake,
-  NotebookPen,
-  RefreshCw,
   Users,
   Wallet,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { fetchCrypto, money } from "../data/crypto";
+import { deriveMetrics } from "../data/metrics";
+import Gauge from "../components/Gauge";
+import StreakCard from "../components/StreakCard";
+import BigNumber from "../components/BigNumber";
+import CryptoRow from "../components/CryptoRow";
+import EmptyState from "../components/EmptyState";
 
 // Pole z kontextu muze byt kdykoli nedefinovane, radsi vzdy vratim pole.
 function seznam(arr) {
@@ -50,39 +50,51 @@ function mesicniSoucet(rady, pole) {
   }, 0);
 }
 
-// KPI karta. data-ui je hacha pro pripadne smoke testy, styl je z app.css.
-function Kpi({ icon: Icon, label, value, hint, accent }) {
-  return (
-    <div className={accent ? "app-card accent" : "app-card"} data-ui="metric-card">
-      <span className="app-kpi-label">
-        <Icon size={20} aria-hidden="true" /> {label}
-      </span>
-      <strong className="app-kpi-value">{value}</strong>
-      <span className="app-kpi-hint">{hint}</span>
-    </div>
-  );
+// Supabase vraci ceske sloupce, anglicke klice jsou fallbackem.
+function prvni(rad, ...klice) {
+  for (const klic of klice) {
+    const hodnota = rad && rad[klic];
+    if (hodnota !== null && hodnota !== undefined && hodnota !== "") return hodnota;
+  }
+  return "";
 }
 
-// Sipka a cislo jsou primarni signal, barva je jen doplnek (token z design systemu).
-function Zmena({ value }) {
-  const cislo = Number(value);
-  if (value == null || !Number.isFinite(cislo)) {
-    return <span>24h change not available</span>;
+// Poslednich pet zaznamu z poznimek a zakazek, kazdy jen se svym skutecnym datem.
+function nedavnaAktivita(notes, jobs) {
+  const polozky = [];
+  for (const n of notes) {
+    const cas = Date.parse(n.cas);
+    if (!Number.isFinite(cas)) continue;
+    polozky.push({
+      id: "note-" + String(n.id || cas),
+      typ: "Note",
+      titul: String(prvni(n, "text", "poznamka", "note", "content", "prepis") || "Untitled note"),
+      datum: den(n.cas),
+      cas,
+    });
   }
-  const roste = cislo >= 0;
-  const Icon = roste ? ArrowUp : ArrowDown;
-  const text = (roste ? "+" : "") + cislo.toFixed(2) + "%";
-  return (
-    <span style={{ color: roste ? "var(--success)" : "var(--danger)" }}>
-      <Icon size={16} aria-hidden="true" /> 24h {text}
-    </span>
-  );
+  for (const j of jobs) {
+    const datum = den(j.termin);
+    if (!datum) continue;
+    const cas = Date.parse(datum);
+    if (!Number.isFinite(cas)) continue;
+    polozky.push({
+      id: "job-" + String(j.id || datum),
+      typ: "Job",
+      titul: String(prvni(j, "nazev", "title", "name") || "Untitled job"),
+      datum,
+      cas,
+    });
+  }
+  polozky.sort((a, b) => b.cas - a.cas);
+  return polozky.slice(0, 5);
 }
 
 // Crypto blok: jedno nacteni pri mountu, pak kazdych 60 s, stop pri unmountu.
 function CryptoBlock() {
   const [rates, setRates] = useState(null);
-  const [problem, setProblem] = useState("");
+  const [problem, setProblem] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -91,13 +103,16 @@ function CryptoBlock() {
     async function nacti() {
       // Skryta karta netazi API s limitem.
       if (typeof document !== "undefined" && document.hidden) return;
+      setLoading(true);
       try {
         const data = await fetchCrypto();
         if (!alive) return;
         setRates(data);
-        setProblem("");
+        setProblem(false);
       } catch {
-        if (alive) setProblem("Rates unavailable");
+        if (alive) setProblem(true);
+      } finally {
+        if (alive) setLoading(false);
       }
     }
 
@@ -115,51 +130,13 @@ function CryptoBlock() {
     };
   }, [attempt]);
 
-  if (problem) {
-    return (
-      <div className="app-empty" role="alert">
-        <CircleAlert size={28} aria-hidden="true" />
-        <p className="app-empty-title">Rates unavailable</p>
-        <p className="app-empty-detail">Live rates could not be loaded. Please try again.</p>
-        <button
-          type="button"
-          className="app-nav-btn"
-          onClick={() => setAttempt((n) => n + 1)}
-        >
-          <RefreshCw size={18} aria-hidden="true" /> Retry
-        </button>
-      </div>
-    );
-  }
-
-  if (!rates) {
-    return (
-      <div className="app-grid app-grid-2" aria-busy="true" aria-label="Loading rates">
-        {[0, 1, 2].map((i) => (
-          <div className="app-card" key={i}>
-            <div className="app-skeleton" />
-            <div className="app-skeleton" />
-            <div className="app-skeleton" />
-          </div>
-        ))}
-      </div>
-    );
-  }
-
   return (
-    <div className="app-grid app-grid-2">
-      {rates.map((coin) => (
-        <div className="app-card" key={coin.id}>
-          <span className="app-kpi-label">
-            {coin.name} ({coin.symbol})
-          </span>
-          <strong className="app-kpi-value">{money(coin.czk, "CZK")}</strong>
-          <span className="app-kpi-hint">
-            {money(coin.usd, "USD")} <Zmena value={coin.change} />
-          </span>
-        </div>
-      ))}
-    </div>
+    <CryptoRow
+      coins={rates}
+      loading={loading}
+      error={problem}
+      onRetry={() => setAttempt((n) => n + 1)}
+    />
   );
 }
 
@@ -184,22 +161,19 @@ export default function Dashboard() {
 
   const platby = payments.concat(invoices);
   const zaplacenoMesic = mesicniSoucet(platby, "zaplaceno");
-  const fakturovanoMesic = mesicniSoucet(platby, "vystaveno");
-
-  const noviKlienti = clients.filter((k) => den(k.prvni).slice(0, 7) === today.slice(0, 7)).length;
-  const nesplneneSliby = promises.filter((s) => !s.splneno).length;
+  const noviKlienti = clients.filter(
+    (k) => den(prvni(k, "prvni", "created_at")).slice(0, 7) === today.slice(0, 7)
+  ).length;
 
   // Otevrene terminy: bez data hotovo, dnes a po splatnosti.
   const otevreneTerminy = deadlines.filter((u) => !u.hotovo && den(u.deadline));
-  const dnesniTerminy = otevreneTerminy.filter((u) => den(u.deadline) === today).length;
-  const pozdleTerminy = otevreneTerminy.filter((u) => den(u.deadline) < today).length;
+  const pozdniTerminy = otevreneTerminy.filter((u) => den(u.deadline) < today).length;
 
-  // Poslednich 7 dnu podle casu zaznamu.
-  const od = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const nedavnePoznamky = notes.filter((n) => {
-    const cas = Date.parse(n.cas);
-    return Number.isFinite(cas) && cas >= od;
-  }).length;
+  // Vsechny tri ringy berou hotove metriky z datoveho modulu, zadny prepocet ve view.
+  const metriky = deriveMetrics(data);
+
+  // Posledni aktivita vychazi vyhradne z dat, ktera maji skutecne datum.
+  const aktivita = nedavnaAktivita(notes, jobs);
 
   const celkemZaznamu =
     jobs.length + invoices.length + payments.length + clients.length +
@@ -208,51 +182,73 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className="app-grid app-grid-2">
-        <Kpi
-          icon={BriefcaseBusiness}
-          label="Active jobs"
-          value={aktivniZakazky.length}
-          hint={"Due today: " + dnesniZakazky}
-          accent
+      <div className="app-hero">
+        <Gauge
+          value={metriky.focus.value}
+          label={metriky.focus.label}
+          hint={metriky.focus.hint}
+          color={metriky.focus.color}
         />
-        <Kpi
-          icon={Wallet}
-          label="Paid this month"
-          value={money(zaplacenoMesic)}
-          hint="Recorded payments"
+        <Gauge
+          value={metriky.strain.value}
+          label={metriky.strain.label}
+          hint={metriky.strain.hint}
+          color={metriky.strain.color}
         />
-        <Kpi
-          icon={FileText}
-          label="Invoiced this month"
-          value={money(fakturovanoMesic)}
-          hint="Recorded invoices"
-        />
-        <Kpi
-          icon={Users}
-          label="Clients"
-          value={clients.length}
-          hint={"New this month: " + noviKlienti}
-        />
-        <Kpi
-          icon={Handshake}
-          label="Promises outstanding"
-          value={nesplneneSliby}
-          hint="Not marked fulfilled"
-        />
-        <Kpi
-          icon={CalendarClock}
-          label="Deadlines"
-          value={dnesniTerminy + pozdleTerminy}
-          hint={"Overdue: " + pozdleTerminy + " / Today: " + dnesniTerminy}
-        />
-        <Kpi
-          icon={NotebookPen}
-          label="Recent notes"
-          value={nedavnePoznamky}
-          hint="Last 7 days"
+        <Gauge
+          value={metriky.runway.value}
+          label={metriky.runway.label}
+          hint={metriky.runway.hint}
+          color={metriky.runway.color}
         />
       </div>
+
+      {prazdno ? (
+        <section className="app-section">
+          <EmptyState
+            icon={CircleAlert}
+            title="No data yet"
+            detail="No data yet. Connect Supabase to see your dashboard."
+          />
+        </section>
+      ) : null}
+
+      <div className="app-streak-row">
+        <StreakCard notes={notes} />
+      </div>
+
+      <section className="app-section" aria-label="Key figures">
+        <div className="app-grid">
+          <BigNumber
+            icon={BriefcaseBusiness}
+            label="Active jobs"
+            value={aktivniZakazky.length}
+            hint={"Due today: " + dnesniZakazky}
+            tone="lime"
+          />
+          <BigNumber
+            icon={Wallet}
+            label="Paid this month"
+            value={money(zaplacenoMesic)}
+            hint="Recorded payments"
+            tone="cyan"
+          />
+          <BigNumber
+            icon={Users}
+            label="Clients"
+            value={clients.length}
+            hint={"New this month: " + noviKlienti}
+            tone="violet"
+          />
+          <BigNumber
+            icon={CalendarClock}
+            label="Overdue deadlines"
+            value={pozdniTerminy}
+            hint="Past due date"
+            tone="lime"
+          />
+        </div>
+      </section>
 
       <section className="app-section" aria-labelledby="crypto-title">
         <div className="app-section-head">
@@ -261,15 +257,29 @@ export default function Dashboard() {
         <CryptoBlock />
       </section>
 
-      {prazdno ? (
-        <section className="app-section">
-          <div className="app-empty" role="status">
-            <CircleAlert size={28} aria-hidden="true" />
-            <p className="app-empty-title">No data yet</p>
-            <p className="app-empty-detail">No data yet. Connect Supabase to see your dashboard.</p>
+      <section className="app-section" aria-labelledby="activity-title">
+        <div className="app-section-head">
+          <h2 id="activity-title">Recent activity</h2>
+        </div>
+        {aktivita.length ? (
+          <div className="app-list">
+            {aktivita.map((p) => (
+              <div className="app-list-item" key={p.id}>
+                <div className="app-list-main">
+                  <span className="app-label">{p.typ}</span>
+                  <span>{p.titul}</span>
+                </div>
+                <span className="app-list-value">{p.datum}</span>
+              </div>
+            ))}
           </div>
-        </section>
-      ) : null}
+        ) : (
+          <EmptyState
+            title="No activity yet"
+            detail="Notes and jobs with a date will appear here."
+          />
+        )}
+      </section>
     </>
   );
 }
