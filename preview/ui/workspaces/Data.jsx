@@ -344,6 +344,7 @@ export function DataWorkspace() {
   const [veta, setVeta] = useState("");
   const [vetaChyba, setVetaChyba] = useState(false);
   const [vybrano, setVybrano] = useState("");
+  const [importCeka, setImportCeka] = useState(null);
   const soubor = useRef(null);
   const [, prekresli] = useState(0);
 
@@ -365,14 +366,29 @@ export function DataWorkspace() {
 
   const ulozZalohu = () => {
     const text = data().export();
+    if (!text || text.length < 2) {
+      oznam("Backup is empty, nothing was saved", true);
+      return;
+    }
     const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = "papayai-backup.json";
-    a.click();
-    URL.revokeObjectURL(url);
-    oznam("Backup saved");
-    data().rekni?.("Backup saved");
+    /* WebKit potrebuje kotvu v dokumentu a URL zrusit az po kliku
+       (iOS WKWebView). JS nevi, zda soubor dosel na disk, proto
+       hlasime zahajeni stazeni, ne dokonceni. */
+    try {
+      document.body.appendChild(a);
+      a.click();
+      requestAnimationFrame(() => URL.revokeObjectURL(url));
+      oznam("Backup download started");
+      window.Etalon?.app?.rekni?.("Backup download started");
+    } catch (err) {
+      URL.revokeObjectURL(url);
+      oznam(`Error: ${err?.message || "the file could not be opened"}`, true);
+    } finally {
+      a.remove();
+    }
   };
 
   const nactiZalohu = (e) => {
@@ -389,20 +405,29 @@ export function DataWorkspace() {
     setVybrano(file.name);
     const reader = new FileReader();
     reader.onload = () => {
-      try {
-        data().import(String(reader.result));
-        oznam("Backup loaded");
-        data().rekni?.("Backup loaded");
-      } catch (err) {
-        setVybrano("");
-        oznam(`Error: ${err?.message || "invalid backup"}`, true);
-      }
+      /* Import nahradi cely db (data.js:6476) a odhlasi zmeny (data.js:6479),
+         proto ceka na explicitni potvrzeni stejne jako vycisti(). */
+      setImportCeka({ jmeno: file.name, text: String(reader.result) });
     };
     reader.onerror = () => {
       setVybrano("");
       oznam("Error: the file could not be read", true);
     };
     reader.readAsText(file);
+  };
+
+  const potvrdImport = () => {
+    if (!importCeka) return;
+    try {
+      data().import(importCeka.text);
+      oznam("Backup loaded");
+      window.Etalon?.app?.rekni?.("Backup loaded");
+    } catch (err) {
+      setVybrano("");
+      oznam(`Error: ${err?.message || "invalid backup"}`, true);
+    } finally {
+      setImportCeka(null);
+    }
   };
 
   const vycistVse = () => {
@@ -489,7 +514,7 @@ export function DataWorkspace() {
         <div className="data-actions">
           <Button
             variant="contained"
-            startIcon={<AppIcon name="download" size={20} />}
+            startIcon={<AppIcon name="file-text" size={20} />}
             data-akce="export"
             onClick={ulozZalohu}
             sx={TOUCH}
@@ -598,6 +623,50 @@ export function DataWorkspace() {
             sx={TOUCH}
           >
             Erase everything
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Import ma vlastni dialog a vlastni id: data-potvrd-nadpis cte
+          vzhledova brana pro mazani, nesmi se prepsat. */}
+      <Dialog
+        open={Boolean(importCeka)}
+        onClose={() => setImportCeka(null)}
+        data-p="potvrzeniImportu"
+        aria-labelledby="data-import-nadpis"
+        fullWidth
+        maxWidth="sm"
+        PaperProps={{
+          "aria-modal": "true",
+          "aria-labelledby": "data-import-nadpis",
+          sx: DIALOG_PAPER,
+        }}
+      >
+        <DialogTitle id="data-import-nadpis">Replace all data?</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2">
+            Loading {importCeka?.jmeno} replaces the current records, including
+            {cislo(klienti)} clients, {cislo(zakazky)} jobs and {cislo(sliby)} promises.
+            Cancel keeps them as they are.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            data-akce="importZrus"
+            onClick={() => setImportCeka(null)}
+            sx={TOUCH}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="outlined"
+            color="error"
+            data-destructive="true"
+            data-akce="importPotvrdit"
+            onClick={potvrdImport}
+            sx={TOUCH}
+          >
+            Load backup
           </Button>
         </DialogActions>
       </Dialog>
