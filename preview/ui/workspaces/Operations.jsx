@@ -21,8 +21,9 @@ import "./misc.css";
    Stav nese vzdy textovy popisek, ne jen barvu. data-view a data-p sedi na
    legacy id, data-akce a data-ukon na skutecne akce.
    D79 (kolo 1): kazdy vizualni krok cte --apa-* slovnik T nize. Zadna nova
-   barva mimo token, zadna nova dependency. Geometrie kotouce (A56/A36 a 44 px
-   stred) zustava doslovne: projdi.js:3070-3092 ji meri, zmena je ZNOVU. */
+   barva mimo token, zadna nova dependency. Geometrie kresby (A56/A36) zustava
+   doslovne; stred drzi minWidth/height 44 a projdi.js:3070-3092 ho meri. Sirka
+   stredu se ridi grafy.css:1904-1929, aby zadna cifra nepretekala pres okraj. */
 
 function data() {
   const D = window.Etalon?.data;
@@ -58,6 +59,9 @@ const T = Object.freeze({
   accent: "var(--apa-accent)",
   onAccent: "var(--apa-accent-contrast)",
   success: "var(--apa-success)",
+  /* F2: textova varianta uspesne barvy. --apa-n0 neni "on color": ve dne
+     je bila, v noci cerna, takze na nemennem zelenem pozadi klesne pod 4,5:1. */
+  successText: "var(--apa-success-text)",
   focus: "var(--apa-focus)",
   focusWidth: "var(--apa-focus-width)",
   focusOffset: "var(--apa-focus-offset)",
@@ -237,20 +241,35 @@ export function ProvozWorkspace() {
 
   useEffect(() => subscribeDataChanged(() => setStav(skladStav())), []);
 
-  const obnovit = () => {
+  const obnovit = async () => {
+    /* F1: odesliVse vraci Promise a v ranych vetvach se nikdy neodmita.
+       Puvodni kod oznamil uspech hned po zavolani, i kdyz poslano bylo 0
+       a sklad vratil ceskou vetu. Cekam na vysledek a anglicky popisuji
+       skutecnost; interni ceska veta ze skladu se do UI nedostane. */
     try {
-      window.Etalon?.sklad?.odesliVse?.();
-      setZprava("Connection refreshed");
-      setJeChyba(false);
+      const vysledek = await window.Etalon?.sklad?.odesliVse?.();
       setStav(skladStav());
-    } catch (err) {
-      setZprava(err?.message || "Connection could not be refreshed");
+      if (!vysledek || typeof vysledek !== "object" || vysledek.veta) {
+        setZprava("Connection could not be refreshed. Your changes are still queued.");
+        setJeChyba(true);
+      } else if (vysledek.poslano > 0) {
+        setZprava(`Connection refreshed. Sent ${cislo(vysledek.poslano)} records.`);
+        setJeChyba(false);
+      } else {
+        setZprava("Connection checked. Nothing was waiting.");
+        setJeChyba(false);
+      }
+    } catch {
+      setZprava("Connection could not be refreshed. Your changes are still queued.");
       setJeChyba(true);
     }
   };
 
   const fronta = stav?.fronta || 0;
   const bezi = !!stav?.bezi;
+  /* F15: surove ISO razitko neni uzivatelsky text. datumKratce (data.js:2452)
+     ostriha casovou cast na "Aug 15" a u neplatneho udaje vrati "Never". */
+  const kdyText = stav?.kdy ? data().datumKratce?.(stav.kdy) || "Never" : "Never";
 
   return (
     <Box className="s4-workspace" data-view="provoz" data-p="provoz" sx={ROOT}>
@@ -272,15 +291,18 @@ export function ProvozWorkspace() {
           <path className="dil" d="M60 4 A56 56 0 1 1 59.9 4 Z M60 24 A36 36 0 1 0 60.1 24 Z"
             style={{ fill: T.accent }} />
         </svg>
-        {/* W21 (audit 196 G8): jediny nemuiovsky ovladaci prvek na obrazovce
-            nesl pouze aria-label, ale zadny data hook, takze ho misc.css:161
-            neobslouzil tokenizovanym :focus-visible rinkem. data-p ho priradi
-            k existujicimu pravidlu; rozmer 44 i geometrii kresby nemenim. */}
-        <button type="button" className="q-slunce-stred" aria-label={`Queued changes: ${cislo(fronta)}`}
+        {/* W21 (audit 196 G8): prvek nesl pouze aria-label, ale zadny data hook,
+            takze ho misc.css:161 neobslouzil tokenizovanym rinkem. data-p ho
+            priradi k existujicimu pravidlu.
+            F5: sirku, padding i velikost cifry prenecham grafy.css:1904-1929,
+            kde je zmerena oprava orezavani cifer. Inline 44 a 16 px ji zrusily;
+            minWidth/height 44 a merty projdi.js:3070-3092 zustavaji.
+            F6: prvek nema akci, proto je to status, ne mrtve tlacitko. */}
+        <div className="q-slunce-stred" role="status" aria-label={`Queued changes: ${cislo(fronta)}`}
           data-p="frontaStred"
-          style={{ width: 44, minWidth: 44, height: 44, padding: 0, boxSizing: "border-box", color: T.text, backgroundColor: T.surface2, border: `1px solid ${T.sep}` }}>
-          <b style={{ fontSize: 16, lineHeight: 1 }}>{cislo(fronta)}</b>
-        </button>
+          style={{ display: "inline-flex", minWidth: 44, height: 44, boxSizing: "border-box", color: T.text, backgroundColor: T.surface2, border: `1px solid ${T.sep}` }}>
+          <b>{cislo(fronta)}</b>
+        </div>
       </div>
 
       <Box component="section" className="s4-card" aria-label="Sync metrics" sx={{ background: T.surface, borderColor: T.sep, borderRadius: T.radiusCard }}>
@@ -298,20 +320,33 @@ export function ProvozWorkspace() {
               color={bezi ? "success" : "default"}
               label={bezi ? "Synchronizing" : "Idle"}
               data-p="stav"
-              sx={{ ...CHIP_BASE, bgcolor: bezi ? T.success : T.surface2, color: bezi ? "var(--apa-n0)" : T.text2 }}
+              /* F2: bily na zelene mel v noci 3,89:1. Misto primitivu "on color"
+                 pouzivam textovou variantu --apa-success-text na neutralni plose:
+                 5,85:1 ve dne a 7,35:1 v noci (tokens.css:153, :202). */
+              sx={{ ...CHIP_BASE, bgcolor: T.surface2, color: bezi ? T.successText : T.text2, borderColor: bezi ? T.success : T.sep }}
             />
           </div>
           <div className="s4-metric" style={METRIC}>
             <span className="s4-metric-label" style={METRIC_LABEL}>Last sync</span>
-            <span className="s4-metric-value" style={METRIC_VALUE} data-p="kdy">{stav?.kdy || "Never"}</span>
+            <span className="s4-metric-value" style={METRIC_VALUE} data-p="kdy">{kdyText}</span>
+          </div>
+          {/* F9/F16: ctvrty sloupec mrizky dostane skutecny stav pripojeni;
+              uvod slibuje "link to the server" a drive se nikde neukazal. */}
+          <div className="s4-metric" style={METRIC}>
+            <span className="s4-metric-label" style={METRIC_LABEL}>Connection</span>
+            <span className="s4-metric-value" style={METRIC_VALUE} data-p="vazany">
+              {stav?.vazany ? "Connected" : "Not connected"}
+            </span>
           </div>
         </Box>
         <p className="s4-text" style={TEXT}>
           {bezi
             ? "Data is uploading. Keep the tab open until the queue reaches zero."
-            : fronta > 0
-              ? "Changes are waiting to be sent. The link will resume later."
-              : "All changes are sent. Nothing is waiting."}
+            : !stav?.vazany
+              ? "This device is not connected. Sign in to send queued changes."
+              : fronta > 0
+                ? "Changes are waiting to be sent. The link will resume later."
+                : "All changes are sent. Nothing is waiting."}
         </p>
         <div className="s4-actions" style={ACTIONS}>
           <Button
@@ -335,7 +370,9 @@ export function ProvozWorkspace() {
         {/* W21: sdilena UiAlert (urgency status = aria-live polite, role status)
             nese uspech i chybu jednim kontraktem; barva nikdy sama o sobe. */}
         {zprava && (
-          <UiAlert urgency="status" severity={jeChyba ? "error" : "success"} sx={{ mt: T.s2 }}>
+          <UiAlert urgency="status" severity={jeChyba ? "error" : "success"} sx={{ mt: T.s2 }}
+            /* F17: zprava bez onClose visela na obrazovce az do dalsiho obnoveni. */
+            onClose={() => { setZprava(""); setJeChyba(false); }}>
             {zprava}
           </UiAlert>
         )}
@@ -344,10 +381,12 @@ export function ProvozWorkspace() {
   );
 }
 
-/* Rychle ukony. Klice data-ukon sedi na tabulku v modulu 78-ukony.js. */
+/* Rychle ukony. Klice data-ukon sedi na tabulku v modulu 78-ukony.js.
+   F3: React port nema zarazovaci API, takze popisek neslibuje akci, kterou
+   neprovede. Odstavec vede do Inboxu, kde uzivatel zaradi sam. */
 const UKONY = [
   ["zapis", "Capture", "zapis"],
-  ["zaradit", "File the inbox", "pipeline"],
+  ["zaradit", "Open the inbox", "hromadka"],
   ["faktura", "Issue an invoice", "kasa"],
   ["report", "Open the report", "report"],
   ["zakazka", "New job", "nova"],
@@ -456,7 +495,9 @@ export function UkonyWorkspace() {
             <ListItem
               key={u.id}
               divider
-              sx={{ ...ROW, px: T.s2, py: T.s1 }}
+              /* F7: px by prepisal MUI paddingRight 48 pod secondaryAction.
+                 Pl a py ponechaji misto pro Done cip a stav. */
+              sx={{ ...ROW, pl: T.s2, pr: "48px", py: T.s1 }}
               secondaryAction={
                 <Button size="small" data-akce="splnit" onClick={() => oznac(u)}
                   aria-label={`Done: ${u.text || "Task"}`}
@@ -499,7 +540,10 @@ export function BoardWorkspace() {
   useEffect(() => subscribeDataChanged(() => setVerze((v) => v + 1)), []);
   void verze;
 
-  const zakazky = (data().db?.zakazky || []).filter((z) =>
+  /* F8: pata a prazdny stav musi rozlisovat filtrovany vypis od celkoveho
+     poctu, jinak "in total" lze i pri aktivnim hledani. */
+  const vsechnyZakazky = data().db?.zakazky || [];
+  const zakazky = vsechnyZakazky.filter((z) =>
     !filtr || String(z.nazev || z.id || "").toLowerCase().includes(filtr.toLowerCase())
   );
   const hotove = zakazky.filter((z) => z.faze >= 6).length;
@@ -535,7 +579,9 @@ export function BoardWorkspace() {
               data-board-id={z.id}
               button
               onClick={() => jdi("zakazka", z.id)}
-              sx={{ ...ROW, px: T.s2, py: T.s1 }}
+              /* F7: px by prepisal MUI paddingRight 48 pod secondaryAction.
+                 Pl a py ponechaji misto pro Done cip a stav. */
+              sx={{ ...ROW, pl: T.s2, pr: "48px", py: T.s1 }}
               secondaryAction={
                 <Chip
                   size="small"
@@ -544,8 +590,10 @@ export function BoardWorkspace() {
                   label={z.faze >= 6 ? "Done" : "In progress"}
                   sx={{
                     ...CHIP_BASE,
-                    bgcolor: z.faze >= 6 ? T.success : T.surface2,
-                    color: z.faze >= 6 ? "var(--apa-n0)" : T.text2,
+                    /* F2: stejny duvod jako u cipu Synchronizing vyse. */
+                    bgcolor: T.surface2,
+                    color: z.faze >= 6 ? T.successText : T.text2,
+                    borderColor: z.faze >= 6 ? T.success : T.sep,
                   }}
                 />
               }
@@ -560,8 +608,8 @@ export function BoardWorkspace() {
             <EmptyState
               component="li"
               icon="briefcase"
-              title="No jobs yet"
-              detail="Create the first one in Jobs."
+              title={filtr ? "No jobs match that search." : "No jobs yet"}
+              detail={filtr ? "Clear the search to see all jobs." : "Create the first one in Jobs."}
               compact
               action={
                 <Button variant="contained" data-akce="novaZakazka"
@@ -573,7 +621,9 @@ export function BoardWorkspace() {
           )}
         </List>
         <p className="s4-text" style={TEXT} data-p="boardPata">
-          {zakazky.length} jobs in total, {hotove} done.
+          {filtr
+            ? `${zakazky.length} of ${vsechnyZakazky.length} jobs shown, ${hotove} done.`
+            : `${vsechnyZakazky.length} jobs in total, ${hotove} done.`}
         </p>
       </Box>
     </Box>
