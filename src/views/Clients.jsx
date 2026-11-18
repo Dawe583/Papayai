@@ -1,0 +1,191 @@
+/* D86 - Clients: KPI a seznam klientu z Supabase (schema public.klienti). */
+import React, { useMemo, useState } from "react";
+import { Users, Mail, Globe, UserPlus, Search } from "lucide-react";
+import { useStore } from "../data/store";
+
+/* Supabase vraci ceske sloupce (jmeno, kontakt, mesto, web, prvni, zmeneno).
+   Anglicke klici jsou fallbackem pro pripadne normalizovana data. */
+function pole(rad, ...klice) {
+  for (const klic of klice) {
+    const hodnota = rad && rad[klic];
+    if (hodnota !== null && hodnota !== undefined && hodnota !== "") return hodnota;
+  }
+  return "";
+}
+
+function text(hodnota) {
+  return hodnota === null || hodnota === undefined ? "" : String(hodnota);
+}
+
+function jmenoKlienta(rad) {
+  return text(pole(rad, "name", "jmeno"));
+}
+
+function firmaKlienta(rad) {
+  return text(pole(rad, "company", "firma", "odkud", "ico"));
+}
+
+function kontaktKlienta(rad) {
+  return text(pole(rad, "contact", "kontakt"));
+}
+
+function mestoKlienta(rad) {
+  return text(pole(rad, "city", "mesto"));
+}
+
+function webKlienta(rad) {
+  return text(pole(rad, "website", "web"));
+}
+
+/* Email muze byt ve sloupci, v data jsonb, nebo v kontaktnim textu. */
+function emailKlienta(rad) {
+  const primy = text(pole(rad, "email", "mail"));
+  if (primy) return primy;
+  const vnoreny = text((rad && rad.data && (rad.data.email || rad.data.mail)) || "");
+  if (vnoreny) return vnoreny;
+  const nalezeny = kontaktKlienta(rad).match(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/);
+  return nalezeny ? nalezeny[0] : "";
+}
+
+/* ISO timestampy i datumove sloupce RRRR-MM-DD sdileji mesicni klic.
+   Porovnani klice se vyhne casovemu posunu u dat bez casu. */
+function klicMesice(hodnota) {
+  const cast = text(hodnota).match(/^(\d{4})-(\d{2})/);
+  return cast ? cast[1] + "-" + cast[2] : "";
+}
+
+function novyTentoMesic(rad) {
+  let klic = klicMesice(pole(rad, "created_at", "createdAt"));
+  if (!klic) klic = klicMesice(pole(rad, "prvni", "zmeneno", "updated_at"));
+  if (!klic) return false;
+  const dnes = new Date();
+  const aktualni =
+    String(dnes.getFullYear()) + "-" + String(dnes.getMonth() + 1).padStart(2, "0");
+  return klic === aktualni;
+}
+
+function Kpi({ ikona: Ikona, popisek, hodnota }) {
+  return (
+    <div className="app-card">
+      <span className="app-kpi-label" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <Ikona size={16} aria-hidden="true" />
+        {popisek}
+      </span>
+      <span className="app-kpi-value">{hodnota}</span>
+    </div>
+  );
+}
+
+export default function Clients() {
+  const { data } = useStore();
+  const clients = Array.isArray(data.clients) ? data.clients : [];
+  const [filter, setFilter] = useState("");
+
+  const kpi = useMemo(() => {
+    let sEmaily = 0;
+    let sWebem = 0;
+    let novych = 0;
+    for (const c of clients) {
+      if (emailKlienta(c)) sEmaily += 1;
+      if (webKlienta(c)) sWebem += 1;
+      if (novyTentoMesic(c)) novych += 1;
+    }
+    return { celkem: clients.length, sEmaily, sWebem, novych };
+  }, [clients]);
+
+  const viditelni = useMemo(() => {
+    const dotaz = filter.trim().toLowerCase();
+    if (!dotaz) return clients;
+    return clients.filter((c) =>
+      [jmenoKlienta(c), firmaKlienta(c), kontaktKlienta(c), mestoKlienta(c)].some(
+        (hodnota) => hodnota.toLowerCase().includes(dotaz)
+      )
+    );
+  }, [clients, filter]);
+
+  return (
+    <>
+      <div className="app-grid">
+        <Kpi ikona={Users} popisek="Total clients" hodnota={kpi.celkem} />
+        <Kpi ikona={Mail} popisek="With email" hodnota={kpi.sEmaily} />
+        <Kpi ikona={Globe} popisek="With website" hodnota={kpi.sWebem} />
+        <Kpi ikona={UserPlus} popisek="New this month" hodnota={kpi.novych} />
+      </div>
+
+      <section className="app-section" aria-labelledby="clients-heading">
+        <div className="app-section-head">
+          <h2 id="clients-heading">Clients</h2>
+          <label
+            className="app-nav-btn"
+            style={{ width: "auto", flex: "0 1 260px", gap: 8, border: "1px solid var(--separator)" }}
+          >
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="text"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              aria-label="Filter clients"
+              placeholder="Filter clients"
+              style={{
+                flex: "1 1 auto",
+                minWidth: 0,
+                border: 0,
+                background: "transparent",
+                color: "inherit",
+                font: "inherit",
+                outline: "none",
+              }}
+            />
+          </label>
+        </div>
+
+        {clients.length === 0 ? (
+          <div className="app-empty" role="status">
+            <Users size={28} aria-hidden="true" />
+            <h3 className="app-empty-title">No clients yet.</h3>
+            <p className="app-empty-detail">Clients you add will appear here.</p>
+          </div>
+        ) : viditelni.length === 0 ? (
+          <div className="app-empty" role="status">
+            <Search size={28} aria-hidden="true" />
+            <h3 className="app-empty-title">No matching clients.</h3>
+            <p className="app-empty-detail">Try a different filter.</p>
+          </div>
+        ) : (
+          <div className="app-list">
+            {viditelni.map((c, i) => (
+              <div
+                className="app-list-item"
+                key={c.id || i}
+                style={{ boxSizing: "border-box", height: 44, minHeight: 44, padding: "0 var(--s2)" }}
+              >
+                <div
+                  className="app-list-main"
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,0.8fr)",
+                    gap: 12,
+                    alignItems: "center",
+                  }}
+                >
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 600 }}>
+                    {jmenoKlienta(c) || "-"}
+                  </span>
+                  <span className="app-list-value" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {firmaKlienta(c) || "-"}
+                  </span>
+                  <span className="app-list-value" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {kontaktKlienta(c) || "-"}
+                  </span>
+                  <span className="app-list-value" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {mestoKlienta(c) || "-"}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
