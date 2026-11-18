@@ -243,6 +243,7 @@ export default function JobDetailWorkspace() {
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const deleteConfirm = useRef(null);
+  const keyHold = useRef(null);
   const model = state.model;
   const draft = state.draft;
 
@@ -289,6 +290,27 @@ export default function JobDetailWorkspace() {
     const names = { name: "nazev", nextStep: "krok", price: "cena", deadline: "termin", estimate: "odhad" };
     api().ulozPole(names[field], draft[field]);
   };
+  /* Klavesova cesta k drzeni. pohyb.js:1495-1499 posloucha jen pointer, takze
+     Enter/Space na focusovanem tlacitku vyvola click, ktery je pri pritomnosti
+     helperu v onClicku no-op. Aby destruktivni akce zustala vedoma i z klavesnice,
+     drzi se stejny prah 420 ms jako v pohyb.js:1452 a v existujicim useEffect. */
+  const cancelKeyHold = () => {
+    if (keyHold.current) {
+      window.clearTimeout(keyHold.current);
+      keyHold.current = null;
+    }
+  };
+  const startKeyHold = (event) => {
+    if (event.key !== "Enter" && event.key !== " " && event.key !== "Spacebar") return;
+    if (keyHold.current) return;
+    if (typeof window.Etalon?.pohyb?.drzeni !== "function") return;
+    keyHold.current = window.setTimeout(() => {
+      keyHold.current = null;
+      setDeleteOpen(false);
+      api().smazPoPotvrzeni();
+    }, 420);
+  };
+  useEffect(() => cancelKeyHold, []);
 
   if (!model) return <MissingJob />;
 
@@ -525,7 +547,7 @@ export default function JobDetailWorkspace() {
           Pridana je jen prehledna mira dokonceni se slovnim rozsahem. */}
       <Dialog open={checklistOpen} onClose={() => setChecklistOpen(false)} data-job-checklist-dialog={checklistOpen ? true : undefined} data-p="checklist"
         aria-labelledby="job-checklist-title" aria-describedby="job-checklist-content"
-        PaperProps={{ sx: { borderRadius: "var(--apa-radius-control)", border: "1px solid var(--apa-separator)", backgroundColor: "var(--apa-surface-2)" } }}>
+        PaperProps={{ "aria-modal": "true", sx: { borderRadius: "var(--apa-radius-control)", border: "1px solid var(--apa-separator)", backgroundColor: "var(--apa-surface-2)" } }}>
         <DialogTitle id="job-checklist-title" sx={{ display: "flex", alignItems: "center", gap: "var(--apa-s1)", fontWeight: "var(--apa-weight-semibold)" }}>
           <AppIcon name="check-circle" size={20} barva="var(--apa-text-tertiary)" aria-hidden="true" />
           <span>{checklist?.name || "Checklist"}</span>
@@ -583,6 +605,9 @@ export default function JobDetailWorkspace() {
           <Button onClick={() => setDeleteOpen(false)} sx={{ ...apaFocus }}>Cancel</Button>
           <Button ref={deleteConfirm} color="error" variant="outlined" data-job-delete-confirm data-akce="smazOpravdu"
             onClick={() => { if (typeof window.Etalon?.pohyb?.drzeni !== "function") { setDeleteOpen(false); api().smazPoPotvrzeni(); } }}
+            onKeyDown={startKeyHold}
+            onKeyUp={cancelKeyHold}
+            onBlur={cancelKeyHold}
             sx={{ ...apaFocus }}>
             Hold to delete
           </Button>
