@@ -108,16 +108,20 @@ const VZHLED = {
   padding: "calc(var(--apa-s3) + var(--apa-safe-top)) calc(var(--apa-s3) + var(--apa-safe-right)) calc(var(--apa-s3) + var(--apa-safe-bottom)) calc(var(--apa-s3) + var(--apa-safe-left))",
   color: "var(--cf-ink)",
 
-  /* Zakotvena oprava shody 402 proti 1440 zustava doslovne (duvod nize). */
+  /* D82: zakotvena oprava shody plati od 768 px nahoru. Pod 768 px vracime
+     nativni kompaktni seznam z data.css:217-224, ktery drzi vsech devet
+     akcnich tlacitek v jedinem sloupci bez vodorovneho posunu. */
   "& .pap-data-table": { overflow: "visible" },
-  "& .pap-data-table__scroll": {
-    display: "block",
-    maxHeight: "none",
-    overflow: "visible",
-    borderRadius: "var(--cf-radius)",
-    borderColor: "var(--cf-line)",
+  "@media (min-width: 768px)": {
+    "& .pap-data-table__scroll": {
+      display: "block",
+      maxHeight: "none",
+      overflow: "visible",
+      borderRadius: "var(--cf-radius)",
+      borderColor: "var(--cf-line)",
+    },
+    "& .pap-data-table__list": { display: "none" },
   },
-  "& .pap-data-table__list": { display: "none" },
 
   /* Jeden jazyk karet: sdilene metriky a grafy uz maji lem z datove vrstvy,
      zde se jen sjednoti radius na --apa-radius-card a barva lemu. */
@@ -294,7 +298,7 @@ export function CashflowWorkspace() {
   // data-cashflow akce, popisky a castky zustavaji. Pravidla jsou v VZHLED,
   // aby se zakotvena oprava a novy vizual ridily z jednoho mista.
   return (
-    <Box component="main" className="money-workspace money-cashflow" sx={VZHLED}
+    <Box component="div" className="money-workspace money-cashflow" sx={VZHLED}
       data-view="cashflow" data-p="cashflow" data-ui="cashflow-workspace"
       data-cashflow-advance-total={model.advances.zalohy}>
       <header className="money-header">
@@ -314,23 +318,23 @@ export function CashflowWorkspace() {
       {/* D79: rada metrik je status region, ctecka ji oznami jednim jmenem. */}
       <MetricRow role="status" aria-label="Cashflow at a glance">
         <Box data-p="cfPrijmy">
-          <MetricCard label="Retainer income" value={money(model.recurring.prijmy)} unit="Kč"
+          <MetricCard label="Retainer income" value={money(model.recurring.prijmy)}
             hint="Active care jobs" />
         </Box>
         <Box data-p="cfVydaje">
-          <MetricCard label="Monthly costs" value={money(model.recurring.vydaje)} unit="Kč"
+          <MetricCard label="Monthly costs" value={money(model.recurring.vydaje)}
             hint="Recurring expenses and subscriptions" />
         </Box>
         <Box data-p="cfSaldo">
-          <MetricCard label="Recurring balance" value={money(model.recurring.saldo)} unit="Kč"
+          <MetricCard label="Recurring balance" value={money(model.recurring.saldo)}
             hint="Not the current account balance" />
         </Box>
         <Box data-p="cfDphOdtok">
-          <MetricCard label="VAT outflow" value={money(model.vat.odvod)} unit="Kč"
+          <MetricCard label="VAT outflow" value={money(model.vat.odvod)}
             hint={`${model.vat.sazba}% rate, ${model.vat.obdobi === "mesic" ? "monthly" : "quarterly"} filing`} />
         </Box>
         <Box data-p="cfZalohy">
-          <MetricCard label="Advances invoiced" value={money(model.advances.zalohy)} unit="Kč"
+          <MetricCard label="Advances invoiced" value={money(model.advances.zalohy)}
             hint={`${model.advances.stare.length} over 14 days without a second invoice`} />
         </Box>
       </MetricRow>
