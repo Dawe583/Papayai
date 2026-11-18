@@ -36,6 +36,50 @@ import {
 } from "@mui/icons-material";
 import { lightTheme, darkTheme } from "./theme";
 import { KpiCard, EmptyState, Section, DataList, ProgressRow } from "./components";
+/* D84 - vsechny obrazovky. Kazdy soubor exportuje XxxWorkspace. */
+import TodayWorkspace from "./workspaces/Today";
+import OnboardingWorkspace from "./workspaces/Onboarding";
+import JobsWorkspace from "./workspaces/Jobs";
+import JobDetailWorkspace from "./workspaces/JobDetail";
+import NewJobWorkspace from "./workspaces/NewJob";
+import PipelineWorkspace from "./workspaces/Pipeline";
+import BoardWorkspace from "./workspaces/Board";
+import ProposalsWorkspace from "./workspaces/Proposals";
+import PromisesWorkspace from "./workspaces/Promises";
+import DeadlinesWorkspace from "./workspaces/Deadlines";
+import CalendarWorkspace from "./workspaces/Calendar";
+import DocumentsWorkspace from "./workspaces/Documents";
+import CashWorkspace from "./workspaces/Cash";
+import CashflowWorkspace from "./workspaces/Cashflow";
+import RunwayWorkspace from "./workspaces/Runway";
+import YearCashWorkspace from "./workspaces/YearCash";
+import ReportWorkspace from "./workspaces/Report";
+import ScenariosWorkspace from "./workspaces/Scenarios";
+import ClientsWorkspace from "./workspaces/Clients";
+import ClientPlusWorkspace from "./workspaces/ClientPlus";
+import RadarWorkspace from "./workspaces/Radar";
+import OutreachWorkspace from "./workspaces/Outreach";
+import SearchWorkspace from "./workspaces/Search";
+import CaptureWorkspace from "./workspaces/Capture";
+import InboxWorkspace from "./workspaces/Inbox";
+import LibraryWorkspace from "./workspaces/Library";
+import DataWorkspace from "./workspaces/Data";
+import OperationsWorkspace from "./workspaces/Operations";
+import PrivacyWorkspace from "./workspaces/Privacy";
+import SettingsWorkspace from "./workspaces/Settings";
+import AutomationWorkspace from "./workspaces/Automation";
+import AutomationLeadsWorkspace from "./workspaces/AutomationLeads";
+import AutomationSendsWorkspace from "./workspaces/AutomationSends";
+import AutomationAccountsWorkspace from "./workspaces/AutomationAccounts";
+import AutomationRepliesWorkspace from "./workspaces/AutomationReplies";
+import GrowthWorkspace from "./workspaces/Growth";
+import GithubWorkspace from "./workspaces/Github";
+import SeoWorkspace from "./workspaces/Seo";
+import DriverWorkspace from "./workspaces/Driver";
+import ConnectionWorkspace from "./workspaces/Connection";
+import SignInWorkspace from "./workspaces/SignIn";
+import GoalWorkspace from "./workspaces/Goal";
+import MissingWorkspace from "./workspaces/Missing";
 import "./tokens.css";
 import "./shell.css";
 
@@ -129,22 +173,57 @@ function currentRoute() {
   return "prehled";
 }
 
-/* Jeden obsahovy panel - hooky pro shoda/vzhled/projdi. */
+/* D84 - mapa route na komponentu obrazovky. Neznama trasa dava Missing. */
+const WORKSPACES = {
+  prehled: TodayWorkspace,
+  uvod: OnboardingWorkspace,
+  zakazky: JobsWorkspace,
+  zakazka: JobDetailWorkspace,
+  nova: NewJobWorkspace,
+  pipeline: PipelineWorkspace,
+  board: BoardWorkspace,
+  nabidka: ProposalsWorkspace,
+  nabidky: ProposalsWorkspace,
+  sliby: PromisesWorkspace,
+  terminy: DeadlinesWorkspace,
+  kalendar: CalendarWorkspace,
+  dokumenty: DocumentsWorkspace,
+  kasa: CashWorkspace,
+  cashflow: CashflowWorkspace,
+  vyhled: RunwayWorkspace,
+  "kasa-rok": YearCashWorkspace,
+  report: ReportWorkspace,
+  scenarios: ScenariosWorkspace,
+  klienti: ClientsWorkspace,
+  klient: ClientPlusWorkspace,
+  "klient-plus": ClientPlusWorkspace,
+  radar: RadarWorkspace,
+  outreach: OutreachWorkspace,
+  hledani: SearchWorkspace,
+  zapis: CaptureWorkspace,
+  hromadka: InboxWorkspace,
+  knihovna: LibraryWorkspace,
+  data: DataWorkspace,
+  provoz: OperationsWorkspace,
+  soukromi: PrivacyWorkspace,
+  nastaveni: SettingsWorkspace,
+  automation: AutomationWorkspace,
+  "automation-leads": AutomationLeadsWorkspace,
+  "automation-sends": AutomationSendsWorkspace,
+  "automation-accounts": AutomationAccountsWorkspace,
+  "automation-replies": AutomationRepliesWorkspace,
+  seo: SeoWorkspace,
+  github: GithubWorkspace,
+  ridic: DriverWorkspace,
+  pripojeni: ConnectionWorkspace,
+  prihlaseni: SignInWorkspace,
+  goal: GoalWorkspace,
+};
+
+/* Jeden obsahovy panel - vybere obrazovku podle trasy. */
 function View({ route }) {
-  const title = TITLES[route] || route;
-  return (
-    <main data-view={route} data-p="hlavni" className="d84-view">
-      <Typography component="h1" variant="h1" className="d84-view-title">
-        {title}
-      </Typography>
-      <Box className="d84-view-body">
-        {/* Obsah jednotlivych obrazovek sem pribude v dalsich uzlech. */}
-        <Typography variant="body1" color="text.secondary">
-          {title}
-        </Typography>
-      </Box>
-    </main>
-  );
+  const Screen = WORKSPACES[route] || MissingWorkspace;
+  return <Screen />;
 }
 
 export default function AppShell() {
