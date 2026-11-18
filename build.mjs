@@ -23,7 +23,7 @@ await build({
     PROCESS_ENV_SUPABASE_ANON_KEY: JSON.stringify(process.env.VITE_SUPABASE_ANON_KEY || ""),
   },
   jsx: "automatic",
-  loader: { ".woff2": "dataurl", ".svg": "dataurl" },
+  loader: { ".js": "jsx", ".jsx": "jsx", ".woff2": "dataurl", ".svg": "dataurl" },
   legalComments: "none",
   external: [],
 });
