@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Box, Typography } from "@mui/material";
 import { Button, TextField } from "../components/Controls.jsx";
 import { UiAlert } from "../components/Overlays.jsx";
@@ -147,6 +147,7 @@ const STILY = {
   "& .money-line .money-line-muted": { fill: "var(--apa-accent)", opacity: 0.12 },
   "& .money-label": {
     color: "var(--apa-text-secondary)",
+    fill: "var(--apa-text-secondary)",
     fontSize: "var(--apa-font-size-xs)",
     fontVariantNumeric: "tabular-nums",
     lineHeight: "var(--apa-line-tight)",
@@ -232,24 +233,53 @@ function HorizonOdometer({ weeks, noBalance = false }) {
   );
 }
 
+/* Audit 245/35 V2 a V3: puvodni viewBox 480 x 120 se pri CSS sirce 100 %
+   a preserveAspectRatio none roztahoval jinak v ose X a jinak v ose Y.
+   Merna sirka SVG dava viewBox 1:1 s CSS pixelovym prostorem, takze rx=2
+   zustava kruhove a strokeWidth=2 ma stejnou tloustku na 402 i 1440.
+   Popisky se kresli do stejneho SVG na stred kazdeho kroku, proto nemohou
+   odjet od sloupce. ResizeObserver cte jen CSS sirku svg (width:100 %),
+   zpetna vazba neexistuje, useLayoutEffect zabrani natazenemu prvnimu
+   snimku. Fallback 480 je puvodni sirka viewBoxu, ne vymysleny udaj. */
+function usePlotWidth() {
+  const ref = useRef(null);
+  const [width, setWidth] = useState(480);
+  useLayoutEffect(() => {
+    const svg = ref.current;
+    if (!svg || typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver((entries) => {
+      const next = Math.round(entries[0]?.contentRect?.width || 0);
+      if (next > 0) setWidth(next);
+    });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width];
+}
+
 // Dve series v jednom sloupci: prijem a odtok. Vlastni SVG, zadny
 // Highcharts kod (17b-motion-charts.md:166-181). Bez animace. Barvy
 // resi STILY vyse pres --apa-* tokeny, DOM a data-s3-forecast-bars zustava.
-function PairedBars({ months, scale }) {
-  const width = Math.max(months.length, 1) * 40;
+const BAR_WIDTH = 10;
+
+function PairedBars({ months, scale, plotRef, plotWidth }) {
+  const step = plotWidth / Math.max(months.length, 1);
   return (
-    <svg className="money-bars" viewBox={`0 0 ${width} 120`} preserveAspectRatio="none"
+    <svg ref={plotRef} className="money-bars" viewBox={`0 0 ${plotWidth} 120`}
+      preserveAspectRatio="xMidYMid meet"
       aria-hidden="true" focusable="false" data-s3-forecast-bars>
       {months.map((month, index) => {
         const income = Math.max(0, Number(month.prijem) || 0);
         const outflow = Math.max(0, Number(month.odtok) || 0);
-        const incomeHeight = Math.max(income ? 3 : 0, income / scale * 100);
-        const outflowHeight = Math.max(outflow ? 3 : 0, outflow / scale * 100);
+        const incomeHeight = Math.max(income ? 3 : 0, income / scale * 90);
+        const outflowHeight = Math.max(outflow ? 3 : 0, outflow / scale * 90);
+        const center = index * step + step / 2;
         return (
           <g key={`${month.mesic.getFullYear()}-${month.mesic.getMonth()}`}>
-            <rect x={index * 40 + 6} y={110 - incomeHeight} width={12} height={incomeHeight} rx={2} />
-            <rect x={index * 40 + 20} y={110 - outflowHeight} width={12} height={outflowHeight} rx={2}
+            <rect x={center - BAR_WIDTH - 1} y={100 - incomeHeight} width={BAR_WIDTH} height={incomeHeight} rx={2} />
+            <rect x={center + 1} y={100 - outflowHeight} width={BAR_WIDTH} height={outflowHeight} rx={2}
               className="money-bars-muted" />
+            <text className="money-label" x={center} y={116} textAnchor="middle">{month.popisek}</text>
           </g>
         );
       })}
@@ -257,7 +287,7 @@ function PairedBars({ months, scale }) {
   );
 }
 
-function ClosingLine({ months }) {
+function ClosingLine({ months, plotRef, plotWidth }) {
   const body = months.filter((month) => month.zustatek !== null && month.zustatek !== undefined);
   if (!body.length) {
     // Sdilena EmptyState drzi stejny tichy symbol a roli status jako zbytek
@@ -272,15 +302,16 @@ function ClosingLine({ months }) {
   const min = Math.min(0, ...values);
   const max = Math.max(1, ...values);
   const span = max - min || 1;
-  const width = Math.max(body.length, 1) * 40;
+  const step = plotWidth / Math.max(months.length, 1);
   const points = body.map((month, index) => {
-    const y = 110 - (Number(month.zustatek) - min) / span * 100;
-    return `${index * 40 + 20},${y}`;
+    const y = 100 - (Number(month.zustatek) - min) / span * 90;
+    return `${index * step + step / 2},${y}`;
   }).join(" ");
   return (
-    <svg className="money-line" viewBox={`0 0 ${width} 120`} preserveAspectRatio="none"
+    <svg ref={plotRef} className="money-line" viewBox={`0 0 ${plotWidth} 120`}
+      preserveAspectRatio="xMidYMid meet"
       aria-hidden="true" focusable="false" data-s3-closing-line>
-      <polygon points={`20,110 ${points} ${(body.length - 1) * 40 + 20},110`} className="money-line-muted" />
+      <polygon points={`${step / 2},100 ${points} ${(body.length - 1) * step + step / 2},100`} className="money-line-muted" />
       <polyline points={points} />
     </svg>
   );
@@ -288,6 +319,8 @@ function ClosingLine({ months }) {
 
 export function RunwayWorkspace() {
   const [model, setModel] = useState(readModel);
+  const [barsRef, barsWidth] = usePlotWidth();
+  const [lineRef, lineWidth] = usePlotWidth();
   const [balanceDraft, setBalanceDraft] = useState(() => String(Number(data().db.nastaveni?.zustatek) || ""));
   const [error, setError] = useState("");
 
@@ -338,8 +371,12 @@ export function RunwayWorkspace() {
   // pracovní prostor o 311 px (scratchpad 171). overflow-x:auto vrací
   // vodorovný posun, max-height:none nadále drží všech 12 řádků viditelných
   // (změřeno 311 na 0 px, 13 řádků v rámečku); data a částky zůstávají.
+  // Audit 245/35 V1: AppShell drzi jediny main (AppShell.jsx:439-446),
+  // koren workspace nesmi byt dalsi. div s role=region a jmenem kopiruje
+  // vzor Growth.jsx:60-61, Github.jsx:75 a Onboarding.jsx:17. data-view,
+  // data-p, data-ui i data-runway-opening-balance zustavaji netknute.
   return (
-    <Box component="main" className="money-workspace money-runway"
+    <Box component="div" role="region" aria-label="Runway" className="money-workspace money-runway"
       sx={STILY}
       data-view="vyhled" data-p="vyhled" data-ui="runway-workspace"
       data-runway-opening-balance={model.openingBalance}>
@@ -447,14 +484,8 @@ export function RunwayWorkspace() {
             }))}
             textAlternative={`Forecast income is compared with monthly outflow in each of the next twelve months. ${deficitMonths} months have income below outflow. Exact amounts are in the table below.`}>
             <div className="money-plot-body">
-              <PairedBars months={forecast.mesice} scale={model.scale} />
-              <div className="money-labels">
-                {forecast.mesice.map((month) => (
-                  <span className="money-label" key={`${month.mesic.getFullYear()}-${month.mesic.getMonth()}`}>
-                    {month.popisek}
-                  </span>
-                ))}
-              </div>
+              <PairedBars months={forecast.mesice} scale={model.scale}
+                plotRef={barsRef} plotWidth={barsWidth} />
             </div>
           </ChartFrame>
         </Box>
@@ -473,7 +504,7 @@ export function RunwayWorkspace() {
                 forecast.runwayDnu === null ? "after the twelve month horizon" : `in ${forecast.runwayDnu} days`
               }. Exact monthly balances are in the table below.`
               : "No closing cash is drawn because no opening balance is recorded."}>
-            <ClosingLine months={forecast.mesice} />
+            <ClosingLine months={forecast.mesice} plotRef={lineRef} plotWidth={lineWidth} />
           </ChartFrame>
         </Box>
       </Box>
