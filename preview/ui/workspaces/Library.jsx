@@ -28,7 +28,7 @@ const FOKUS = {
 // sablone VIZ.root a cisa jen z tokenu --apa-* (tokens.css:25-110), takze
 // svetla a tmava kuze, zvyseny kontrast i redukovana pruhlednost sdileji
 // jednu hodnotu. Aliasovani legacy promennych --s*, --rule-d a --dotyk na
-// stejne --apa-* hodnoty je zamerne: today.css:8-188 pak cte ten samy
+// stejne --apa-* hodnoty je zamerne: workspaces/today.css:8-188 cte ten samy
 // zebrik a neni treba menit cizi soubor (agent vlastni jen tento soubor).
 // Zmereno 17. 11. 2026 (scratchpad 154): 132 vyplni v React vrstve bylo
 // mimo slovnik, proto se sem nedava zadny raw hex ani mimozeblikova px.
@@ -47,7 +47,16 @@ const VIZ = {
     "--dotyk": "var(--apa-touch)",
     color: "var(--apa-text)",
 
-    // shoda 402 proti 1440 (today.css:131): puvodni flex-wrap:wrap prelomil
+    // Bezpecne oblasti (tokens.css:71-74): .s1-workspace pytal jen 24 bodu
+    // bez env() insets. Ostatni S1 plochy si insets dodelavaji samy. V testu
+    // je env() nula, takze se geometrie bran nemeni; na zarizeni se zaryzem
+    // obsah neprekryje statusovou listou.
+    paddingLeft: "calc(var(--apa-s3) + var(--apa-safe-left))",
+    paddingRight: "calc(var(--apa-s3) + var(--apa-safe-right))",
+    paddingTop: "calc(var(--apa-s3) + var(--apa-safe-top))",
+    paddingBottom: "calc(var(--apa-s3) + var(--apa-safe-bottom))",
+
+    // shoda 402 proti 1440 (workspaces/today.css:131): flex-wrap:wrap prelomil
     // s1-row-side pod s1-row-main a pridal 52 bodu. nowrap drzi oba sloupce
     // vedle sebe; zmereno 17. 11. 2026 dava 110,5 a 101,5 i na 402. Barva
     // oddelovace a prechod na pozadi jsou jen vykresleni, zadny tok.
@@ -65,9 +74,10 @@ const VIZ = {
       backgroundColor: "var(--mat-fill-1)",
     },
 
-    // Vidy fokusu v today.css:185 byl currentColor, ktery na akcentovem
-    // tlacitku nemel mereny kontrast. Token ma 5,42:1 v Dni a 5,76:1 v Noci
-    // (tokens.css:92,123); obrys je mimo rozvrzeni, geometrie zustava 0 bodu.
+    // Vidy fokusu v workspaces/today.css:185 byl currentColor, ktery na
+    // akcentovem tlacitku nemel mereny kontrast. Token --apa-focus ma 5,42:1
+    // v Dni a 5,76:1 v Noci (tokens.css); obrys je mimo rozvrzeni, geometrie
+    // zustava 0 bodu.
     "& :focus-visible": {
       outline: "var(--apa-focus-width) solid var(--apa-focus)",
       outlineOffset: "var(--apa-focus-offset)",
@@ -82,9 +92,10 @@ const VIZ = {
     "& .s1-title": { color: "var(--apa-text)" },
     "& .s1-intro": { color: "var(--apa-text-secondary)" },
 
-    // Metricke karty ponechavaji vypln --mat-regular z data.css:250, ktera
-    // je clenem slovniku brany material v obou kuzich. Sjednujeme jen hranu
-    // a polomer, aby se karta odlišovala od sekce, ne další cizí výplní.
+    // Metricke karty ponechavaji vypln --mat-regular z pravidla
+    // .pap-data-metric v components/data.css, ktera je clenem slovniku brany
+    // material v obou kuzich. Sjednujeme jen hranu a polomer, aby se karta
+    // odlišovala od sekce, ne další cizí výplní.
     "& .pap-data-metric": {
       borderColor: "var(--apa-separator)",
       borderRadius: "var(--apa-radius-control)",
@@ -140,9 +151,9 @@ const VIZ = {
     },
 
     // Prázdný stav sjednotí hranu a polomer se sekcí. Vypln --mat-regular
-    // z data.css:335 zustava, je ve slovniku brany material v obou kuzich.
-    // Zarovnání na střed je změna vykreslení, text, data-ui klíče i akce
-    // zůstávají doslovně stejné.
+    // z .pap-data-empty v components/data.css zustava, je ve slovniku brany
+    // material v obou kuzich. Zarovnání na střed je změna vykreslení, text,
+    // data-ui klíče i akce zůstávají doslovně stejné.
     "& [data-capture-library-empty] .pap-data-empty": {
       alignItems: "center",
       textAlign: "center",
@@ -228,6 +239,11 @@ export function LibraryWorkspace() {
 
   useEffect(() => subscribeDataChanged(() => setVersion((current) => current + 1)), []);
 
+  // data.js:6626 usazeno() rika, zda uz pripoj() naplnil pamet. Bez pripojeni
+  // je seznam prazdny, ne "zadne zapisy". aria-busy to oznami bez falesneho
+  // spinneru a bez zmeny viditelneho textu (vzor Inbox.jsx:250-253).
+  const pripraveno = typeof data().usazeno === "function" ? data().usazeno() : true;
+
   const notes = model.filed.slice(0, limit);
   const linked = model.filed.filter((note) => note.vazba && model.jobsById.has(note.vazba)).length;
   const unlinked = model.filed.length - linked;
@@ -240,7 +256,9 @@ export function LibraryWorkspace() {
           <Typography className="s1-eyebrow" variant="caption" color="text.secondary">
             Filed and connected
           </Typography>
-          <Typography className="s1-title" variant="h4" component="h1">Library</Typography>
+          {/* Shell drzi jediny h1 stranky (AppShell.jsx:378-391); tato plocha
+              je podrizena jako h2, stejne jako Today, Capture a NewProposal. */}
+          <Typography className="s1-title" variant="h4" component="h2">Library</Typography>
           <Typography className="s1-intro s1-measure" variant="body2" color="text.secondary">
             The notes you have filed, connected to the work they belong to.
           </Typography>
@@ -288,7 +306,8 @@ export function LibraryWorkspace() {
           </div>
 
           {notes.length ? (
-            <List className="s1-list" aria-label="Filed notes">
+            <List className="s1-list" aria-label="Filed notes"
+              aria-busy={!pripraveno || undefined}>
               {notes.map((note) => {
                 const job = note.vazba ? model.jobsById.get(note.vazba) : null;
                 const nadpisId = `library-note-${note.id}`;
@@ -350,7 +369,7 @@ export function LibraryWorkspace() {
               })}
             </List>
           ) : (
-            <div data-capture-library-empty>
+            <div data-capture-library-empty aria-busy={!pripraveno || undefined}>
               <EmptyState
                 icon="briefcase"
                 title="Nothing filed"
