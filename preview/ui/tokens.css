@@ -118,13 +118,19 @@
   --apa-n3: #e5e5ea;
   --apa-n4: #d2d2d7;
   --apa-n5: #c7c7cc;
-  --apa-n6: #6e6e73;
+  /* D79 oprava brany vzhled: ink-3 (--apa-text-tertiary) vychazi z --apa-n6.
+     Puvodni #6e6e73 mel na slozenem (komponovanem) pozadi dna studny
+     #e9e9eb jen 4,18:1, tedy pod hranici 4,5:1. Novy #69696e dava na
+     slozenem dne 4,50:1 a na vrcholu studny #fefeff 5,42:1, oba splnuji.
+     Zustava svetlejsi nez ink-2 (#48484a) i ink (#1d1d1f), hierarchie trva.
+     Tmava kuz pouziva vlastni n6 (#a1a1a6) a je v poradku, nemeni se. */
+  --apa-n6: #69696e;
   --apa-n7: #48484a;
   --apa-n8: #1d1d1f;
 
   /* 9. Semanticka paleta, kuz Den. Pomery merene vuci --apa-bg (#ffffff):
-     text 16,83:1, secondary 9,12:1, tertiary 5,07:1. Vuci --apa-surface
-     (#f5f5f7) to je 15,46:1, 8,38:1 a 4,66:1, tedy stale nad 4,5:1.
+     text 16,83:1, secondary 9,12:1, tertiary 5,46:1. Vuci --apa-surface
+     (#f5f5f7) to je 15,46:1, 8,38:1 a 5,01:1, tedy stale nad 4,5:1.
      --apa-separator (#d2d2d7) je 1,51:1 a je to dekorativni hranice, ne text.
      Akcent #0066d6 ma 5,42:1 s bílou, hover #005bbb ma 6,53:1, stavove
      barvy 5,38:1 (danger), 5,40:1 (success) a 5,20:1 (warning) s bílou. */
