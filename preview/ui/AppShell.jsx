@@ -532,7 +532,7 @@ export function AppShell({ children }) {
                     aria-controls={ACCOUNT_MENU_ID}
                     startIcon={<AppIcon name={IKONY.users} size={18} dynamic />}
                     onClick={() => setAccountOpen((open) => !open)}
-                    sx={{ borderRadius: "var(--apa-radius-capsule)", ...RUZNY_FOKUS }}
+                    sx={{ minWidth: "var(--apa-touch)", borderRadius: "var(--apa-radius-capsule)", ...RUZNY_FOKUS }}
                   >
                     <span>Account</span>
                   </Button>
