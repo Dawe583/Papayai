@@ -1,9 +1,19 @@
-/* Komponentová knihovna Papayai - sjednocený vizuál D79 pro React/MUI vrstvu.
+/* Komponentová knihovna Papayai - sjednocený vizuál D83 pro React/MUI vrstvu.
    Tento soubor je sdílená vrstva commitnutá přes preview/ui/entry.jsx; mění
    jen vlastní třídy .app-*, žádné značky z preview/ui/components/*.css (06/07/08).
 
-  Mapa tokenů D79 (proč se část ponechává na starém slovníku):
-   - --apa-*: typografie, řádkování, váhy, fokus, touch cíl, kapsle,
+  Mapa tokenů D83 (modrobílý redesign, 18. listopadu 2026):
+   - --apa-bg, --apa-surface, --apa-accent, --apa-separator: výplně a hranice
+      sdílených komponent. D83 sjednocuje plochy na jednu modrobílou paletu
+      z preview/ui/tokens.css:140-160. Brána material čte tytéž hodnoty přes
+      zrcadla --ui-page, --ui-panel, --ui-accent a --ui-surface-solid
+      (preview/apple-gate-material.cjs:83-96), proto výměna tokenů nemění
+      měřenou barvu. Původní --mat-* výplně byly poloprůhledné překryvy,
+      které se v tmavé kůži chovaly jinak než text; nyní jsou ploché.
+    - --apa-text, --apa-text-secondary, --apa-text-tertiary: textové role.
+      Všechny tři mají v obou kůžích naměřeno nad 4,5:1.
+    - --apa-action-hover a --apa-accent-hover: stavové výplně odvozené
+      ze stejné primitivní vrstvy, takže se v den i noc chovají stejně.
      odsazení na žebříku 8/16/24/40/48 a křivka pohybu. Jednotný slovník
      React/MUI vrstvy z preview/ui/tokens.css.
    - --mat-* a --ui-*: výplně a hranice. Brána material si staví slovník
