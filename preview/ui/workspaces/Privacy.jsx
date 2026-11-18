@@ -29,24 +29,31 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 /* JEDEN vizualni slovnik. Kazdy radek ma duvod a merene cislo: --apa-font-*
    je 11/13/15/20/28 px z tokens.css:97-102, vahy 400/500/600, radkovani
    1,15/1,4/1,6 (tokens.css:103-108). --apa-touch je 44 px (HIG buttons,
-   tokens.css:43-47). Rozsah 402 az 1920: na telefonu se rozestupy scvrknou
-   na s2, od 768 rostou na s3/s4 a od 1440 na s5, obsah se na --ui-content
-   (1440 px, tokens.css:243-247) zasekne. Bezpecne oblasti beru --apa-safe-*,
-   na desktopu vraceji 0 (tokens.css:67-76). */
+   tokens.css:43-47). Rozsah 402 az 1920: bocni pad, limit 1440 px a
+   centrovani vlastni appshell.css:338, :347-352 a :399-401. Tady zustavaji
+   jen vertikalni rozestupy (s3, od 768 s4, od 1440 s5) a bezpecna oblast
+   --apa-safe-* (tokens.css:67-76), na desktopu vraci 0. */
 const STILY = {
   width: "100%",
   minWidth: 0,
-  maxWidth: "var(--ui-content, 1440px)",
-  mx: "auto",
-  boxSizing: "border-box",
+  /* Audit 245/46 F1 a R1: maxWidth, mx i boxSizing uz resi
+     appshell.css:347-352 na [data-ui="app-content"] > [data-view].
+     Druhy 1440 limit zde posouval sloupec proti Seo.jsx o 64 az 160 px
+     (U3 auditu). Sirku a centrovani vlastni jen shell. */
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
   gap: "var(--apa-s3)",
-  paddingLeft: "calc(var(--apa-s2) + var(--apa-safe-left, 0px))",
-  paddingRight: "calc(var(--apa-s2) + var(--apa-safe-right, 0px))",
+  /* F1: bocni pad dava .app-shell-content (40 px nad 900,
+     16 px pod 900, appshell.css:338 a :399-401). Zde zustava
+     jen bezpecna oblast telefonu, bez dalsiho stupne lavice. */
+  paddingLeft: "var(--apa-safe-left, 0px)",
+  paddingRight: "var(--apa-safe-right, 0px)",
   paddingTop: "var(--apa-s3)",
-  paddingBottom: "calc(var(--apa-s3) + var(--apa-safe-bottom, 0px))",
+  /* F3: spodni safe-area uz pricita .app-shell-main
+     (appshell.css:373). Druhe env() zde delalo na iPhonu 68 px navic
+     a tlacitko sedelo vysoko nad prazdnym pasem. */
+  paddingBottom: "var(--apa-s3)",
   color: "var(--apa-text)",
   fontFamily: "var(--apa-font-family)",
   fontSize: "var(--apa-font-size-md)",
@@ -54,13 +61,9 @@ const STILY = {
 
   "@media (min-width: 768px)": {
     gap: "var(--apa-s4)",
-    paddingLeft: "calc(var(--apa-s3) + var(--apa-safe-left, 0px))",
-    paddingRight: "calc(var(--apa-s3) + var(--apa-safe-right, 0px))",
   },
   "@media (min-width: 1440px)": {
     gap: "var(--apa-s5)",
-    paddingLeft: "calc(var(--apa-s4) + var(--apa-safe-left, 0px))",
-    paddingRight: "calc(var(--apa-s4) + var(--apa-safe-right, 0px))",
   },
 
   /* Hlavicka. Mikronapis nese smer slovem a akcentovym odstinem, ne barvou
@@ -139,10 +142,25 @@ const STILY = {
   },
   /* Odkaz ma trvale podtrzeni (MUI underline="always" v JSX), barvu
      --apa-accent a kontrolni radius. Kruh fokusu je spolecny nize. */
-  "& .apa-odkaz": { color: "var(--apa-accent)", fontFamily: "inherit", borderRadius: "var(--apa-radius-control)" },
+  /* Audit 245/46 L1 a U7+: puvodni inline <a> mel radkovou vysku
+     1,6 x 15 = 24 px, pod 28 i pod 44. inline-flex s minHeight dava
+     44 px cil bez zmeny podtrzeni, barvy a textu. */
+  "& .apa-odkaz": {
+    display: "inline-flex",
+    alignItems: "center",
+    verticalAlign: "middle",
+    minHeight: "var(--apa-touch)",
+    color: "var(--apa-accent)",
+    fontFamily: "inherit",
+    borderRadius: "var(--apa-radius-control)",
+  },
   /* Jiny jediny ovladac: 44 px cil, kontrolni radius, zadny text-transform. */
+  /* Audit 245/46 F2: alignSelf:flex-start drzel tlacitko u leveho okraje
+     celyho 1280/1360 px kontejneru, zatimco karta (maxWidth 72ch) byla
+     vycentrovana; rozdil levych okraju byl radove stovky px (U3).
+     Bez alignSelf tlacitko dedi alignItems:center z korene. Pocet
+     vyraznych tlacitek zustava 1 (prominence.cjs:205-206). */
   "& .apa-zpet": {
-    alignSelf: "flex-start",
     minHeight: "var(--apa-touch)",
     borderRadius: "var(--apa-radius-control)",
     fontFamily: "var(--apa-font-family)",
