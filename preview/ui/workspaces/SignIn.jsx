@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Alert, Box, Button, TextField, Typography } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { subscribeDataChanged } from "../data-events.js";
@@ -28,7 +28,9 @@ const HLASENI_ID = "prihlaseni-hlaseni";
 /* JEDEN slovnik --apa-* tokenu pro celou obrazovku. Drive se barvy a
    typografie rozjely: cast brala --neu-*, cast --mat-*, cast uz --apa-*, takze
    tmavy rezim a zvyseny kontrast krouzily pres tri ruzne vrtule. Vsechno nize
-   cte vyhradne --apa-* z tokens.css, zadna nova barva ani odstup nevznikl.
+   cte --apa-* z tokens.css; jedina vyjimka je literalni 12 px eyebrow podle
+   misc.css:43, protoze tokens.css:97-102 pro 12 px nema token. Zadna nova
+   barva ani odstup nevznikl.
    Material: sklo je funkcni vrstva navigace a do obsahu nepatri (HIG
    materials), karta i pole nesou --apa-surface a boxShadow none. Safe-area
    se scita jednou v koreni (tokens.css:67-76), ne ctyrkrat v kazdem bloku.
@@ -63,16 +65,16 @@ const STILY = {
 
   "& .s4-head": { marginBottom: "var(--apa-s3)" },
 
-  /* HIG typography zakazuje uppercase i lehke vahy. misc.css:37-43 delal
-     s4-eyebrow uppercase a 12 px; Onboarding.jsx:20-25 uz stejny override
-     ma, tady chybel. Barva nesi vyznam sama, smer urcuje slovo. */
+  /* HIG typography zakazuje uppercase i lehke vahy. D79 odstranil z misc.css
+     uppercase ornament a ponechal 12 px bez trackingu (misc.css:36-46);
+     puvodni inline override mel 11 px a 0.12em, cimz se od sdilene vrstvy
+     rozjel. Sjednujeme na 12 px bez rozestupu. Barva nesi vyznam sama. */
   "& .s4-eyebrow": {
     margin: "0 0 var(--apa-s1)",
     color: "var(--apa-accent)",
     fontFamily: "var(--apa-font-family)",
-    fontSize: "var(--apa-font-size-xs)",
+    fontSize: "12px",
     fontWeight: "var(--apa-weight-semibold)",
-    letterSpacing: "0.12em",
     lineHeight: "var(--apa-line-tight)",
     textTransform: "none",
   },
@@ -97,12 +99,13 @@ const STILY = {
   },
 
   /* Obsahova karta neni sklo. Puvodni --mat-regular / --neu-radius-m 18 px
-     nahrazujeme --apa-surface / --apa-radius-control 8 px; zmena barvy i
-     geometrie, takze integrator spusti ZNOVU a dva zelene behy. */
+     nahrazujeme --apa-surface / --apa-radius-card 12 px: karta je obsahova
+     vrstva, ne ovladac, proto ji prislusi radius karty (tokens.css:52-55).
+     Geometrie se meni, integrator spusti ZNOVU a dva zelene behy. */
   "& .s4-card": {
     minWidth: 0,
     border: "1px solid var(--apa-separator)",
-    borderRadius: "var(--apa-radius-control)",
+    borderRadius: "var(--apa-radius-card)",
     backgroundColor: "var(--apa-surface)",
     boxShadow: "none",
     padding: "var(--apa-s3)",
@@ -163,10 +166,11 @@ const STILY = {
   },
 
   /* Hlaseni: MUI Alert uz ma ikonu plus roli status/alert, takze barva neni
-     jediny nositel vyznamu. Doplnime jen tokenove pismo, radius a fokus. */
+     jediny nositel vyznamu. Alert je obsah, ne ovladac, proto dostava take
+     radius karty (tokens.css:52-55). */
   "& .MuiAlert-root": {
     marginBottom: "var(--apa-s2)",
-    borderRadius: "var(--apa-radius-control)",
+    borderRadius: "var(--apa-radius-card)",
     fontFamily: "var(--apa-font-family)",
     fontSize: "var(--apa-font-size-md)",
     lineHeight: "var(--apa-line-base)",
@@ -204,25 +208,39 @@ export function PrihlaseniWorkspace() {
   const [email, setEmail] = useState("");
   const [heslo, setHeslo] = useState("");
   const [bezi, setBezi] = useState(false);
+  /* ktera akce bezi: "prihlaseni" nebo "registrace". Bez neho hlasi oba
+     stavy "Signing in", i kdyz se prave zaklada ucet. */
+  const [beziCo, setBeziCo] = useState(null);
   const [oznam, setOznam] = useState(null);
   const [prihlaseno, setPrihlaseno] = useState(false);
   /* Stabilni id pro pojmenovani sekce. Bez aria-labelledby neni <section>
      pro ctecku orientacni bod, i kdyz ma viditelny nadpis h2. */
   const nadpisId = useId();
+  /* Alert zamername po nezdaru, aby se uzivatel nemusel ptat, co se stalo. */
+  const hlaseniRef = useRef(null);
 
-  useEffect(() => subscribeDataChanged(() => setPrihlaseno(!!ucet().mam?.())), []);
+  useEffect(() => {
+    // subscribeDataChanged jen prida listener a nevyvola ho ihned, takze
+    // stav nacteme rovnou; jinak by jiz prihlaseny clovek videl "Not signed in".
+    setPrihlaseno(!!ucet().mam?.());
+    return subscribeDataChanged(() => setPrihlaseno(!!ucet().mam?.()));
+  }, []);
+
+  useEffect(() => {
+    if (oznam && !oznam.ok) hlaseniRef.current?.focus();
+  }, [oznam]);
 
   // Selhani rizkuje oba vstupy: Supabase nevraci, ktery z nich odmitl, takze
   // je poctive oznacit oba a popsat je jednim hlasenim pod formularem.
   const selhani = Boolean(oznam && !oznam.ok);
 
-  const proved = async (akce) => {
+  const proved = async (co, akce) => {
     if (!email || !heslo || bezi) return;
     setBezi(true);
+    setBeziCo(co);
     setOznam(null);
     try {
       await akce(email, heslo);
-      ucet().kdo?.();
       // Stav doplnime primo, ne jen pres udalost z data.pri: kdyby ji
       // prihlaseni nevyvolalo, zustal by v odstavci "Not signed in".
       setPrihlaseno(!!ucet().mam?.());
@@ -234,11 +252,13 @@ export function PrihlaseniWorkspace() {
       });
     } finally {
       setBezi(false);
+      setBeziCo(null);
       setHeslo("");
     }
   };
 
-  const prihlasSe = () => proved((e, h) => ucet().prihlas(e, h));
+  const prihlasSe = () => proved("prihlaseni", (e, h) => ucet().prihlas(e, h));
+  const zalozUcet = () => proved("registrace", (e, h) => ucet().registruj(e, h));
   const naEnter = (e) => {
     // Enter v poli je bezna cesta odeslani. Bez formu by se nestalo nic,
     // takze ji doplnime obsluhou, ktera nepridava zadny prvek do DOM.
@@ -275,6 +295,7 @@ export function PrihlaseniWorkspace() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           onKeyDown={naEnter}
+          disabled={bezi}
           error={selhani}
           fullWidth
           size="small"
@@ -293,6 +314,7 @@ export function PrihlaseniWorkspace() {
           value={heslo}
           onChange={(e) => setHeslo(e.target.value)}
           onKeyDown={naEnter}
+          disabled={bezi}
           error={selhani}
           fullWidth
           size="small"
@@ -316,6 +338,8 @@ export function PrihlaseniWorkspace() {
             role={oznam.ok ? "status" : "alert"}
             id={HLASENI_ID}
             data-p="prihlaseniHlaseni"
+            ref={hlaseniRef}
+            tabIndex={-1}
           >
             {oznam.text}
           </Alert>
@@ -330,7 +354,7 @@ export function PrihlaseniWorkspace() {
             endIcon={<ArrowForwardIcon />}
             onClick={prihlasSe}
           >
-            {bezi ? "Signing in" : "Sign in"}
+            {bezi && beziCo === "prihlaseni" ? "Signing in" : "Sign in"}
           </Button>
           <Button
             type="button"
@@ -338,10 +362,10 @@ export function PrihlaseniWorkspace() {
             data-akce="registrace"
             disabled={bezi || !email || !heslo}
             aria-busy={bezi || undefined}
-            onClick={() => proved((e, h) => ucet().registruj(e, h))}
+            onClick={zalozUcet}
             title="Create a Papayai account in Supabase"
           >
-            Create account
+            {bezi && beziCo === "registrace" ? "Creating account" : "Create account"}
           </Button>
         </div>
       </Box>
