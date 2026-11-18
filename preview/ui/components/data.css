@@ -149,6 +149,17 @@
   font-feature-settings: "tnum" 1;
 }
 
+/* TableSortLabel kresli span role=button (Data.jsx:100-108). Theme.jsx:443-501
+   drzi 44 px pro Button, IconButton, ToggleButton, MenuItem a dalsi, ale ne
+   pro MuiTableSortLabel; controls.css:55-62 take neni v seznamu cilu.
+   Report.jsx:38 nastavuje minHeight 28 pres selektor (0,2,0), proto jedna
+   trida nestaci. Trojtridovy selektor (0,3,0) prebije sx bez !important.
+   MUI TableSortLabel root ma display:inline-flex, takze min-height plati
+   na skutecny klikaci cil, ne jen na radek textu. */
+.pap-data-table .pap-data-table__head-cell .pap-data-table__sort {
+  min-height: var(--apa-touch, 44px);
+}
+
 .pap-data-table__sort {
   color: inherit;
   font: inherit;
@@ -198,7 +209,7 @@
 
 .pap-data-table__list-fact {
   display: flex;
-  gap: 6px;
+  gap: var(--apa-s1, var(--s1, 8px));
   margin: 0;
   color: var(--dat-ink-2);
   font-size: var(--apa-font-size-xs, var(--lg-font-size-xs, 0.75rem));
@@ -263,7 +274,7 @@
 }
 
 .pap-data-list__detail {
-  margin: 2px 0 0;
+  margin: var(--apa-s1, var(--s1, 8px)) 0 0;
   color: var(--dat-ink-2);
   font-size: var(--apa-font-size-xs, var(--lg-font-size-xs, 0.75rem));
   line-height: var(--apa-line-base, var(--lg-line-base, 1.5));
@@ -280,7 +291,7 @@
 /* Kompaktni reez telefonu: mensi rozestupy, stejne dotykove cilky. */
 @media (max-width: 767.98px) {
   .pap-data-list__item {
-    padding: 6px 0;
+    padding: var(--apa-s1, var(--s1, 8px)) 0;
   }
   .pap-data-list__row {
     gap: var(--apa-s1, var(--s1, 8px));
@@ -322,7 +333,7 @@
 .pap-data-metric__value {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: var(--apa-s1, var(--s1, 8px));
   margin: var(--apa-s1, var(--s1, 8px)) 0 0;
   color: var(--dat-ink);
   font-size: var(--apa-font-size-xl, var(--lg-font-size-xl, 1.75rem));
@@ -510,7 +521,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--apa-s1, var(--s1, 8px)) var(--apa-s2, var(--s2, 16px));
-  margin: 4px 0 0;
+  margin: var(--apa-s1, var(--s1, 8px)) 0 0;
 }
 
 .pap-data-chart__caption {
@@ -598,7 +609,7 @@
 
 .pap-data-chart__alt th,
 .pap-data-chart__alt td {
-  padding: 6px var(--apa-s1, var(--s1, 8px));
+  padding: var(--apa-s1, var(--s1, 8px));
   border-bottom: 1px solid var(--dat-sep);
   text-align: left;
 }
