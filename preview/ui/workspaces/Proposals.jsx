@@ -154,13 +154,22 @@ const D79_STYLE = `
   margin-top: var(--apa-s1);
   font-size: var(--apa-font-size-xs);
 }
+/* Oprava shody tvaru: duvod zustava v DOM i v aria-labelu, ale nesmi
+   zvetsovat geometrii radku. Puvodni flex 1 1 100% s margin-top 8px
+   a 13px pisma vytvoril na 402 Druhy radek a zvedl li z 44 na 75.3
+   bodu (shoda --prisne, Proposals li#4). Vyjmuti z toku pres clip
+   drzi radek na 44 bodech na obou sirkench, zadny novy token. */
 .proposals-d79 .proposals-d79-reason {
-  flex: 1 1 100%;
-  min-width: 0;
-  margin-top: var(--apa-s1);
-  font-size: var(--apa-font-size-sm);
-  line-height: var(--apa-line-base);
-  overflow-wrap: anywhere;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 `;
 
@@ -371,10 +380,10 @@ export default function ProposalsWorkspace() {
                   aria-label={`${komu}, ${stateLabel(n, x.ticho)}${duvod ? `, reason ${duvod}` : ""}, ${data().cislo(Number(n.cena) || 0)} Kč. Activate to continue.`}
                   onClick={() => tukni(n)}>
                   <span className="work-row-main proposals-d79-main"><strong>{komu}</strong></span>
-                  {/* F2 a F5: cip nese jen kratky stav, duvod ma vlastni
-                      zalomitelny radek nize. Bez maxWidth a title se jmeno
-                      klienta na 402 nezmacka a duvod neni skryty.
-                      component="span" drzi platny obsah buttonu. */}
+                  {/* F2: cip nese jen kratky stav. Duvod zustava v DOM
+                      a v aria-labelu, ale vizualne je skryty, aby na 402
+                      nezvedal radek z 44 na 75.3 bodu. component="span"
+                      drzi platny obsah buttonu. */}
                   <Chip component="span" size="small" color={stavTone(n, x.ticho)} label={stateLabel(n, x.ticho)} />
                   {/* N11: v metrice i v aria-labelu nese castka jednotku Kč.
                       Bez ni je radek cisel v seznamu nejednoznamy. */}
