@@ -83,6 +83,20 @@ const STILY = {
   "@media (min-width: 768px)": {
     px: "var(--apa-s3)",
     gap: "var(--apa-s3)",
+    /* D80: pretek-f5 nameril na 768 x 1024 ctyri klice A v SEO panelu:
+       tlacitko "Klient" z ciziho 41-seo.js sedelo na y 1023 a neposouvaci
+       telo (body overflow hidden) ho orezalo z 95 procent. React verze
+       slozila vsechny ctyri panely do jednoho sloupce a stranka rostla
+       na 1055 px; legacy Radar mel bokZvenku po boku. Dve kolony od 768
+       srazi obsah na asi 580 px, takze zadny radek nedotlahne inkoust pod
+       okraj. Data-p, klavesovy SEO panel, 44 bodu a textova tlacitka
+       (prominence 0) zustavaji netknuta, zadny orez ani ellipsa. */
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+    alignItems: "start",
+    "& .s4-head": { gridColumn: "1 / -1" },
+    "& [data-p='bokPoptavka']": { gridColumn: "2", gridRow: "2" },
+    "& [data-p='bokZvenku']": { gridColumn: "2", gridRow: "3" },
   },
   "@media (min-width: 1440px)": {
     px: "var(--apa-s4)",
