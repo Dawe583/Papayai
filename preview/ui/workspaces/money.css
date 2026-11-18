@@ -43,16 +43,14 @@
   /* D79: barva je tokenizovaná a měřená, --apa-text-secondary má 9,12:1
      v Dni a 13,80:1 v Noci (tokens.css:135, :171). MUI sx v jednotlivých
      workspaces ji smí změnit na tertiary, ale žádný popisek už nemá
-     dědit náhodnou barvu z rodiče. Sazba se nemění: apple-liquid-glass.md:162
-     zakazuje strojová velká písmena, ale zdrojový text je sentence case
-     ("Money, actual records" v Cash.jsx:285). Odebrání text-transform by
-     změnilo šířku nápisu na pěti money obrazovkách; čtyři z nich mají
-     zmrazený snímek D78 (kasa, vyhled, report, cashflow), takže by se mohly
-     změnit osy v ROHATCE (kompozice.js:466) i využití v SNÍMKU
-     (mezery.js:307). Bez měření, které je zde zakázané, ponecháváme; zrušit
-     až v rámci ZNOVU vlny. */
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+     dědit náhodnou barvu z rodiče. Sazba je nyní v souladu s
+     apple-liquid-glass.md:162: bez strojových velkých písmen, zdrojový text
+     je sentence case ("Money, actual records" v Cash.jsx:421). Původní
+     uppercase a letter-spacing 0.08em držely snímek D78; odebrání mění
+     šířku nápisu na čtyřech obrazovkách (Scenarios, YearCash, Cashflow,
+     Runway), proto je změna vázaná na ZNOVU měření kompozice a mezery. */
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--apa-text-secondary);
 }
 
@@ -128,7 +126,13 @@
 .money-line {
   display: block;
   width: 100%;
-  height: 140px;
+  /* D79/A2: viewBox všech money grafů má výšku 120 jednotek
+     (Cash.jsx:247, Scenarios.jsx:62, Report.jsx:187, Cashflow.jsx:185,
+     Runway.jsx:241 a :281) a preserveAspectRatio="none". Pevných 140 px
+     vertikálně natahovalo obsah v poměru 140/120 = 1,167. Výška 120 px
+     drží souřadnicový prostor 1:1, pruhy ani tah polyline se nedeformují.
+     Změna výšky hýbe svislým rytmem, proto ZNOVU. */
+  height: 120px;
   overflow: visible;
 }
 
