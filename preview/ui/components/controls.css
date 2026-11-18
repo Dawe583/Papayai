@@ -191,7 +191,7 @@
   align-items: center;
   min-height: var(--ui-dotyk);
   margin: 0;
-  color: var(--apa-text-tertiary, #6e6e73);
+  color: var(--apa-text-tertiary, #69696e);
 }
 
 /* loading: aria-busy oznamuje stav, spinner zůstává v DOM (ne display:none).
@@ -242,7 +242,7 @@
    v noci (tokens.css:90 a :121), oboje nad 4,5:1. Starý #6b6b6b byl
    mimo slovník. */
 .ui-field[data-empty="true"] .MuiInputBase-input::placeholder {
-  color: var(--apa-text-tertiary, #6e6e73);
+  color: var(--apa-text-tertiary, #69696e);
   opacity: 1;
 }
 
@@ -260,6 +260,32 @@
 [data-ui="app-content"] .MuiButton-contained {
   background-color: var(--apa-accent, var(--ui-accent)) !important;
   color: var(--apa-accent-contrast, var(--ui-accent-on)) !important;
+}
+
+/* F1: obecné !important výše i pozdější MUI injekce contained přebíjejí
+   .ui-button--destructive (:127). Vrstva background-image nechává backgroundColor
+   akcentovou (ve slovníku), takže hlídka B nevidí novou plochu, a přitom kreslí
+   destruktivní červeň. Selector není vázaný na app-content, protože sheet
+   (Overlays.jsx:289 Drawer) portáluje mimo něj. */
+.ui-button--destructive.MuiButton-contained {
+  background-image: linear-gradient(var(--ui-destruktivni-pozadi, var(--ui-error, #b3261e)), var(--ui-destruktivni-pozadi, var(--ui-error, #b3261e))) !important;
+  color: var(--ui-destruktivni-ink, #ffffff) !important;
+}
+
+/* Hover a stisk vracejí překrytí přes červeň, aby stav nesla i jiná vlastnost
+   než barva. Bez těchto dvou pravidel by !important výše setřel zpětnou vazbu. */
+@media (hover: hover) {
+  .ui-button--destructive.MuiButton-contained:hover:not(:disabled):not([data-loading="true"]) {
+    background-image:
+      linear-gradient(var(--ui-prekryv), var(--ui-prekryv)),
+      linear-gradient(var(--ui-destruktivni-pozadi, var(--ui-error, #b3261e)), var(--ui-destruktivni-pozadi, var(--ui-error, #b3261e))) !important;
+  }
+}
+
+.ui-button--destructive.MuiButton-contained:active:not(:disabled):not([data-loading="true"]) {
+  background-image:
+    linear-gradient(var(--ui-prekryv-silny), var(--ui-prekryv-silny)),
+    linear-gradient(var(--ui-destruktivni-pozadi, var(--ui-error, #b3261e)), var(--ui-destruktivni-pozadi, var(--ui-error, #b3261e))) !important;
 }
 
 [data-ui="app-content"] .MuiChip-filled {
