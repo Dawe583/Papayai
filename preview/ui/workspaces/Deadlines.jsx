@@ -160,6 +160,13 @@ const STILY = {
   "@media (min-width: 1024px)": {
     "& .s5-metrics": { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" },
   },
+  /* Sdilena folie missing-routes.css:210-219 uz od 900px dolu rika 1fr,
+     ale sx se vlozi za ni a bez tohoto radku by auto-fit vyhraval a
+     tri metriky byly na 402px dve plus jedna osamela. Do 899,95px tedy
+     vynutim jeden sloupec stejne jako sdilena folie. */
+  "@media (max-width: 899.95px)": {
+    "& .s5-metrics": { gridTemplateColumns: "1fr" },
+  },
   "& .s5-metric": {
     minWidth: 0,
     display: "flex",
@@ -295,7 +302,7 @@ const STILY = {
 
   /* Prazdne stavy. Ticha ikona v --apa-text-tertiary (5,07:1 ve Dni,
      8,16:1 v Noci); zadny data-ui=empty-state, aby se nezmencil pocet
-     stavu, which prazdno.cjs cte z jineho miste. */
+     stavu, ktery prazdno.cjs cte z jineho miste. */
   "& .s5-empty": {
     display: "flex",
     flexDirection: "column",
@@ -542,6 +549,9 @@ export function DeadlinesWorkspace() {
 
   const videt = ROZSAHY.filter(([klic]) => rozsah === "vse" || klic === rozsah)
     .filter(([klic]) => (model.skupiny[klic]?.length ?? 0) > 0);
+  /* Kontakty do vyberu osoby ctene primo z D.db. Kdyz jich neni, nesmi
+     tlacitko Promise to a person otevrit prazdny seznam bez vysvetleni. */
+  const kontakty = (data().db?.kontakty || []).filter(Boolean);
 
   return (
     <Box component="main" className="s5-workspace s5-terminy" data-view="terminy" data-p="terminy" data-ui="deadlines-workspace" sx={STILY}>
@@ -574,21 +584,16 @@ export function DeadlinesWorkspace() {
               const slibeny = slibenoPro(data(), x.co);
               const otevriSlib = () => { setVyberOsob(false); setDialog({ typ: "slib", x }); };
               return (
-              /* Radek je klikaci, ale bez role a klavesnice ho ctenar
-                 neumi otevrit: brana role (195-a11y-lens G4) takovy
-                 radek nevidi. Pridavam role, tabIndex a Enter i Space,
-                 aby cesta k dialogu existovala i z klavesnice. Jmeno radku
-                 dava aria-label podle auditu 183 G3, fokusni kruh pouziva
-                 --apa-* tokeny, protoze tento prvek neni MUI ovladac. */
+              /* Radek zustava klikaci pro mys i pro projdi (klik na
+                 .q-polozka), ale uz neni [role=button]: vnitrni tlacitko
+                 Promise je jedina klavesnicova i ctenarska cesta k dialogu.
+                 Vnorit tlacitko do tlacitka bylo neplatne a zdvojilo
+                 handler. Bez role neni treba tabIndex ani Enter/Space a
+                 aria-label by ctenari skryl datum, osobu i slib, takze
+                 ho radek nema a text se cte prirozene. FOKUS pouziva
+                 --apa-* tokeny, i kdyz dnes radek fokus nedostava. */
               <Box component="li" className="s5-row q-polozka" key={x.kdy} data-p="radek-povinnost" data-kdy={x.kdy}
-                role="button" tabIndex={0} aria-label={x.co}
                 onClick={otevriSlib}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    otevriSlib();
-                  }
-                }}
                 sx={FOKUS}>
                 <span className="s5-row-main">
                   <strong>{x.co}</strong>
@@ -668,7 +673,13 @@ export function DeadlinesWorkspace() {
           <Box component="div" className="s5-empty" data-p="prazdno-terminu" role="status">
             <AppIcon name="calendar" size={32} barva="var(--apa-text-tertiary)" />
             <p className="s5-empty-title">Nothing here.</p>
-            <p className="s5-empty-copy">Widen the range to see more dates.</p>
+            <p className="s5-empty-copy">
+              {rozsah === "vse"
+                ? "Deadlines appear here when they are recorded."
+                : rozsah === "bezData"
+                ? "Undated tasks appear here when they are added."
+                : "No deadlines in this range."}
+            </p>
           </Box>
         )}
 
@@ -688,7 +699,6 @@ export function DeadlinesWorkspace() {
       <Dialog open={Boolean(dialog)} onClose={() => setDialog(null)} fullWidth maxWidth="sm"
         aria-labelledby={titleId} aria-describedby={descId}
         PaperProps={{ "aria-modal": "true", sx: STILY_PAPER }}
-        className={jeSlib ? "plocha on" : undefined}
         data-p={jeSlib ? "formular-slibu" : "formular-ukolu"}>
         <Box component="div" className="s5-dialog-head" sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--apa-s2)", pr: "var(--apa-s1)" }}>
           <DialogTitle id={titleId} sx={STILY_TITULEK}>{dialogNadpis}</DialogTitle>
@@ -719,19 +729,26 @@ export function DeadlinesWorkspace() {
                       i Mezernik funguji bez vlastniho onKeyDown. Trida .row
                       a data-id zustavaji, protoze je cte projdi. Barva a
                       fokusni kruh jdou z --apa-* tokenu. */}
-                  {(data().db?.kontakty || []).filter(Boolean).map((os) => (
-                    <ButtonBase className="row" key={os.id} data-id={os.id}
-                      onClick={() => slib(7, os.id)} sx={STILY_OSOBA}>
-                      {os.jmeno}
-                    </ButtonBase>
-                  ))}
+                  {/* Bez kontaktu ukazu text misto prazdneho seznamu, aby
+                      tlacitko nepuvobilo nefunkcne (audit F4). status ho
+                      zaroven oznami ctenari bez zmeny fokusu (audit F9). */}
+                  {kontakty.length ? (
+                    kontakty.map((os) => (
+                      <ButtonBase className="row" key={os.id} data-id={os.id}
+                        onClick={() => slib(7, os.id)} sx={STILY_OSOBA}>
+                        {os.jmeno}
+                      </ButtonBase>
+                    ))
+                  ) : (
+                    <p className="s5-empty-copy" role="status">No contacts on file.</p>
+                  )}
                 </div>
               )}
             </div>
           ) : (
             <div className="s5-form" sx={{ display: "grid", gap: "var(--apa-s2)", marginTop: "var(--apa-s2)" }}>
               <TextField autoFocus label="What needs doing" fullWidth value={ukolText}
-                inputProps={{ "data-pole": "text" }} onChange={(e) => setUkolText(e.target.value)}
+                inputProps={{ "data-pole": "text", maxLength: 200 }} onChange={(e) => setUkolText(e.target.value)}
                 sx={STILY_POLE} />
               {/* Brana role (195-a11y-lens G1): MUI 5 vklada skryty
                   input.MuiSelect-nativeInput s aria-hidden, ktery AX
