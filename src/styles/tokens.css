@@ -1,44 +1,67 @@
-/* D86 - jediny zdroj design tokenu. Bila, seda, svetle modra. */
+/* D87 - jediny zdroj design tokenu. Tma je vychozi vzhled, svetlo se zapina pres data-theme. */
 
 :root {
-  --n0: #ffffff;
-  --n1: #f2f4f7;
-  --n2: #e8ecf1;
-  --n3: #e2e8ef;
-  --n4: #dce3ec;
-  --n5: #a9b5c4;
-  --n6: #66717f;
-  --n7: #5a6675;
-  --n8: #1c2430;
+  /* Barvy, tmavy zaklad. Hodnoty jsou merene z navrhu. */
+  --bg: #0a0a0c;
+  --surface: #16161a;
+  --surface-2: #222228;
+  --surface-3: #2a2a30;
+  --border: #2a2a30;
+  --track: #2a2a30;
+  --separator: var(--border);
 
-  --bg: var(--n0);
-  --surface: var(--n1);
-  --surface-2: var(--n0);
-  --text: var(--n8);
-  --text-secondary: var(--n7);
-  --text-tertiary: var(--n6);
-  --separator: var(--n4);
+  --text: #ffffff;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #6b6b75;
+  /* Mereno 4.69:1 na surface-2, pouzij pro drobny text misto tertiary. */
+  --text-meta: #8b8b96;
 
-  --accent: #1a73d6;
-  --accent-hover: #1565c0;
-  --accent-contrast: #ffffff;
-  --focus: #0a84ff;
-  --danger: #c62836;
-  --success: #1a7f5a;
-  --warning: #a85c00;
+  --accent: #c8ff4d;
+  --accent-lime: #c8ff4d;
+  --accent-cyan: #00e5ff;
+  --accent-violet: #b39bff;
+  --lime: var(--accent-lime);
+  --cyan: var(--accent-cyan);
+  --violet: var(--accent-violet);
+  --accent-blue: #0093e7;
+  --recovery: #16ec06;
+  --yellow: #ffde00;
+  --red: #ff0026;
 
-  --glass-bg: rgba(255, 255, 255, 0.82);
-  --glass-border: var(--n4);
+  --success: #30d158;
+  --warning: #ffde00;
+  --danger: #ff453a;
+  --focus: #00e5ff;
+  --accent-hover: #d4ff76;
+  --accent-contrast: #0a0a0c;
+  --on-accent: #0a0a0c;
 
+  --glass-bg: rgba(22, 22, 26, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.08);
+
+  /* Stare odstiny ponechany pro kompatibilitu existujicich trid. */
+  --n0: #0a0a0c;
+  --n1: #16161a;
+  --n2: #2a2a30;
+  --n3: #2a2a30;
+  --n4: #2a2a30;
+  --n5: #6b6b75;
+  --n6: #8b8b96;
+  --n7: #a1a1aa;
+  --n8: #ffffff;
+
+  /* Rozvrzeni, stupnice po 8 px. */
   --u: 8px;
   --s1: 8px;
   --s2: 16px;
   --s3: 24px;
+  --s-32: 32px;
   --s4: 40px;
   --s5: 48px;
+  --s-56: 56px;
   --s6: 72px;
-
   --touch: 44px;
+
   --radius-card: 12px;
   --radius-control: 10px;
   --radius-capsule: 999px;
@@ -54,30 +77,57 @@
   --tabbar-h: 56px;
   --content-max: 1440px;
 
-  --shadow-1: 0 1px 2px rgba(28, 36, 48, 0.08);
-  --shadow-2: 0 8px 24px rgba(28, 36, 48, 0.16);
+  /* Kruhova meridla. */
+  --gauge-size: 240px;
+  --gauge-stroke: 10px;
+  --gauge-gap: 2deg;
+
+  --shadow-1: 0 1px 2px rgba(10, 10, 12, 0.5);
+  --shadow-2: 0 8px 24px rgba(10, 10, 12, 0.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --n0: #0e1520;
-    --n1: #182231;
-    --n2: #223047;
-    --n3: #263649;
-    --n4: #2b3a4d;
-    --n5: #55677f;
-    --n6: #8b9bb0;
-    --n7: #b8c5d6;
-    --n8: #eef3fa;
-    --accent: #6cb6ff;
-    --accent-hover: #8cc8ff;
-    --accent-contrast: #07121d;
-    --focus: #6cb6ff;
-    --danger: #ff6b78;
-    --success: #4ade9a;
-    --warning: #ffb454;
-    --glass-bg: rgba(14, 21, 32, 0.82);
-  }
+/* Svetla alternativa. Barevne znacky kruhu zustavaji vyplnove, text pouziva bezpecne odstiny. */
+[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f2f4f7;
+  --surface-2: #ffffff;
+  --surface-3: #e8ecf1;
+  --border: #dce3ec;
+  --track: #dce3ec;
+  --separator: var(--border);
+
+  --text: #1c2430;
+  --text-secondary: #465065;
+  --text-tertiary: #5c6679;
+  --text-meta: #5c6679;
+
+  --accent: #1565c0;
+  --accent-hover: #0d4fa0;
+  --accent-contrast: #ffffff;
+  --on-accent: #ffffff;
+  --focus: #1565c0;
+
+  --success: #1a7f5a;
+  --warning: #8a4f00;
+  --danger: #c62836;
+  /* Textova forma lime na bila, mereno 6.34:1. */
+  --accent-lime-ink: #3f6b00;
+
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-border: var(--border);
+
+  --n0: #ffffff;
+  --n1: #f2f4f7;
+  --n2: #e8ecf1;
+  --n3: #e2e8ef;
+  --n4: #dce3ec;
+  --n5: #5c6679;
+  --n6: #5c6679;
+  --n7: #465065;
+  --n8: #1c2430;
+
+  --shadow-1: 0 1px 2px rgba(28, 36, 48, 0.08);
+  --shadow-2: 0 8px 24px rgba(28, 36, 48, 0.16);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
