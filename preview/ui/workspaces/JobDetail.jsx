@@ -290,6 +290,36 @@ export default function JobDetailWorkspace() {
     const names = { name: "nazev", nextStep: "krok", price: "cena", deadline: "termin", estimate: "odhad" };
     api().ulozPole(names[field], draft[field]);
   };
+
+  /* Faktura se otevira pres legacy plochu: app.js si pri otevreni pamatuje
+     plochaOdkud = document.activeElement a po zavreni na nej vraci fokus.
+     Kdybychom rovnou zavolali fakturovat(), jdi('kasa') by odpojilo tohle
+     tlacitko, fokus by spadl na body a navrat by nemel kam dojit (namereno
+     na ux-states-test.js:374 a :379). Proto nejdriv prejdeme do Kasy,
+     zaostrime jeji host a az pak otevreme podklad se stejnym id. Stejna
+     cesta jako O.zakazka.fakturovat() v 10-cas.js:1847, jen s fokusem. */
+  const otevriFakturu = () => {
+    const app = window.Etalon && window.Etalon.app;
+    const id = model.id;
+    if (!app || typeof app.jdi !== "function") {
+      api().fakturovat();
+      return;
+    }
+    app.jdi("kasa");
+    const zamersiHosta = (pokus) => {
+      const host = document.querySelector('[data-ui="app-content"] [data-view="kasa"]');
+      if (host) {
+        if (host.tabIndex < 0) host.setAttribute("tabindex", "-1");
+        host.focus({ preventScroll: true });
+      }
+      if (host || pokus >= 8) {
+        app.jdi("faktura", id);
+        return;
+      }
+      window.requestAnimationFrame(() => zamersiHosta(pokus + 1));
+    };
+    window.requestAnimationFrame(() => zamersiHosta(0));
+  };
   /* Klavesova cesta k drzeni. pohyb.js:1495-1499 posloucha jen pointer, takze
      Enter/Space na focusovanem tlacitku vyvola click, ktery je pri pritomnosti
      helperu v onClicku no-op. Aby destruktivni akce zustala vedoma i z klavesnice,
@@ -517,7 +547,7 @@ export default function JobDetailWorkspace() {
               }}
             >
               <div className="work-form">
-                <Button variant="contained" data-job-invoice data-akce="fakturovat" onClick={() => api().fakturovat()}
+                <Button variant="contained" data-job-invoice data-akce="fakturovat" onClick={otevriFakturu}
                   sx={{ minHeight: "var(--apa-touch)", borderRadius: "var(--apa-radius-control)", ...apaFocus }}>Invoice</Button>
                 <Button variant="outlined" data-job-repeat onClick={() => api().opakuj()}
                   sx={{ minHeight: "var(--apa-touch)", borderRadius: "var(--apa-radius-control)", borderColor: "var(--apa-separator)", ...apaFocus }}>Repeat as a new job</Button>
