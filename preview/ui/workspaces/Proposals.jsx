@@ -105,7 +105,12 @@ const D79_STYLE = `
   outline-offset: var(--apa-focus-offset);
 }
 .proposals-d79 .proposals-d79-row {
-  flex-wrap: wrap;
+  /* Oprava shody tvaru: pri flex-wrap: wrap se na 402 (obsah tlacitka
+     336 bodu) castka flex 0 0 auto presunula na druhy flexovy radek,
+     protoze main 215.3 + cip 104.7 + castka 71.7 + mezery 32 = 423.7
+     bodu. li#4 tak roslo z 44 na 75.3 bodu (shoda --prisne). nowrap
+     drzi vse na jednom radku, main ma min-width 0 a zmeni se. */
+  flex-wrap: nowrap;
   padding: var(--apa-s1) var(--apa-s2);
   transition: background var(--apa-duration-fast) var(--apa-ease);
 }
@@ -154,11 +159,11 @@ const D79_STYLE = `
   margin-top: var(--apa-s1);
   font-size: var(--apa-font-size-xs);
 }
-/* Oprava shody tvaru: duvod zustava v DOM i v aria-labelu, ale nesmi
-   zvetsovat geometrii radku. Puvodni flex 1 1 100% s margin-top 8px
-   a 13px pisma vytvoril na 402 Druhy radek a zvedl li z 44 na 75.3
-   bodu (shoda --prisne, Proposals li#4). Vyjmuti z toku pres clip
-   drzi radek na 44 bodech na obou sirkench, zadny novy token. */
+/* Duvod zustava v DOM i v aria-labelu asistivni technice, ale vizualne
+   neroste geometrii radku. Puvodni flex 1 1 100% s margin-top 8px by
+   na 402 pridal druhy radek; vyjmuti z toku pres clip tomu brani.
+   Mereni ukazalo, ze skutecna pricina 75.3 bodu na li#4 byl wrap
+   castky v .proposals-d79-row (viz vyse), ne tento span. */
 .proposals-d79 .proposals-d79-reason {
   position: absolute;
   width: 1px;
