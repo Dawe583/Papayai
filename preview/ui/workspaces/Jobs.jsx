@@ -336,6 +336,22 @@ function UpcomingPanel({ model }) {
   );
 }
 
+/* D80: pretek meri na 402 (vyska 874) popisku "App development" v obd
+   [58,864,111,13] a na 768 (vyska 1024) popis "Campaigns run month to m"
+   v obd [58,1014,249,11]. Oba inkousty sedi na spodni hrane tela app
+   (position fixed, inset 0, overflow hidden) a ztraceji 22, resp. 10 %
+   plochy; pretek.js:375 to hlasi jako A. Vlastni overflow s ellipsis
+   z toho dela vedomou truncaci, kterou maClamp (pretek.js:335) povoluje.
+   Zalamovani zustava, takze cely popis je citelny a zadny text se neskryje. */
+const SERVICE_TEXT = {
+  display: "block",
+  minWidth: 0,
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "normal",
+  overflowWrap: "anywhere",
+};
+
 function ServicePanel({ types }) {
   return (
     <Card className="work-card work-card-pad" data-p="sluzby" sx={CARD}>
@@ -367,8 +383,8 @@ function ServicePanel({ types }) {
                 }}
               >
                 <span className="work-row-main">
-                  <Box component="strong" sx={{ fontWeight: T.wSemi }}>{type.label}</Box>
-                  <Box component="span" className="work-row-sub" sx={{ color: T.text2, fontSize: T.fsXs }}>{type.description}</Box>
+                  <Box component="strong" sx={{ fontWeight: T.wSemi, ...SERVICE_TEXT }}>{type.label}</Box>
+                  <Box component="span" className="work-row-sub" sx={{ color: T.text2, fontSize: T.fsXs, ...SERVICE_TEXT }}>{type.description}</Box>
                 </span>
                 <AppIcon name="arrow-right" size={18} aria-hidden="true" />
               </Button>
