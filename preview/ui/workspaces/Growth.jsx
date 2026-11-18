@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   Box,
   List,
@@ -26,6 +26,12 @@ function data() {
 
 function cislo(n) {
   return data().cislo(Number(n || 0));
+}
+
+/* Oznámení posílá appa (app.js:3573), ne data kontrakt. Ten rekni
+   neexportuje, proto bylo dřívější data().rekni?.() tiché volání. */
+function oznam(text) {
+  window.Etalon?.app?.rekni?.(text);
 }
 
 /* Odběr vrací funkci, kterou useEffect použije jako úklid při odpojení
@@ -292,6 +298,9 @@ function popisekStavu(hodnota, vychozi) {
    na vstupu pro bránu vstupy. 224 px je 28 násobků 8px ladderu (D20), původní
    220 px byl mimo stezku. */
 function Filtr({ value, onChange, label, pole }) {
+  /* FOKUS sem nepatri: Controls.jsx:215 predava sx na MUI FormControl
+     root, ktery neni focusovatelny, takze &:focus-visible byl mrtvy.
+     Skutecny input kryje controls.css:34-37. */
   return (
     <TextField
       size="small"
@@ -301,15 +310,15 @@ function Filtr({ value, onChange, label, pole }) {
       onChange={(e) => onChange(e.target.value)}
       className="s4-filtr"
       inputProps={{ "data-pole": pole, "aria-label": label }}
-      sx={{ minWidth: 224, ...FOKUS }}
+      sx={{ minWidth: 224 }}
     />
   );
 }
 
 /* Hlavičky: původní holé <p> nahrazuje Typography s jednotnou typografickou
-   škálou (audit 196 G7). Původní .s4-eyebrow měl text-transform uppercase
-   z misc.css:43, což HIG zakazuje, proto je zde textTransform none a barva
-   z --apa-* tokenu. */
+   škálou (audit 196 G7). D79 odstranil uppercase z .s4-eyebrow v misc.css;
+   textTransform none je obranná konstanta proti navrácení ornamentu, barva
+   je z --apa-* tokenu. */
 function Hlavicka({ id, eyebrow, title, intro }) {
   return (
     <Box component="header" className="s4-head" sx={VIZ.head}>
@@ -331,15 +340,22 @@ function Hlavicka({ id, eyebrow, title, intro }) {
 export function AutomationWorkspace() {
   const [bezi, setBezi] = useState(false);
   const titulekId = useId();
+  const casovac = useRef(null);
   useObnoveni();
+
+  /* Casovac se po odchodu z obrazovky zrusi, aby se nevolal setState na
+     odpojeny prvek (audit U7-5). Bez cleanupu visel jeste 1500 ms. */
+  useEffect(() => () => {
+    if (casovac.current !== null) window.clearTimeout(casovac.current);
+  }, []);
 
   const hunci = data().db?.li_hunts || [];
   const aktivni = hunci.filter((h) => h.active !== false).length;
 
   const spust = () => {
     setBezi(true);
-    window.setTimeout(() => setBezi(false), 1500);
-    data().rekni?.("Hunt started");
+    casovac.current = window.setTimeout(() => setBezi(false), 1500);
+    oznam("Hunt started");
   };
 
   return (
@@ -404,7 +420,7 @@ export function AutomationLeadsWorkspace() {
       if (l) l.status = "ACCEPTED";
       return id;
     });
-    data().rekni?.("Lead accepted");
+    oznam("Lead accepted");
   };
 
   return (
@@ -424,7 +440,7 @@ export function AutomationLeadsWorkspace() {
       />
       <Box component="section" className="s4-card" aria-label="Lead list" sx={VIZ.card}>
         <Filtr value={filtr} onChange={setFiltr} label="Filter leads" pole="leadFiltr" />
-        <List data-automation-leads-seznam data-p="seznam" aria-label="Leads" sx={{ mt: 2 }}>
+        <List data-automation-leads-seznam data-p="seznam" aria-label="Leads" sx={{ mt: "var(--apa-s2)" }}>
           {leads.length ? leads.map((l) => (
             <ListItem
               key={l.id}
@@ -491,7 +507,7 @@ export function AutomationSendsWorkspace() {
       />
       <Box component="section" className="s4-card" aria-label="Send list" sx={VIZ.card}>
         <Filtr value={filtr} onChange={setFiltr} label="Filter sends" pole="sendFiltr" />
-        <List data-automation-sends-seznam data-p="seznam" aria-label="Sends" sx={{ mt: 2 }}>
+        <List data-automation-sends-seznam data-p="seznam" aria-label="Sends" sx={{ mt: "var(--apa-s2)" }}>
           {sends.length ? sends.map((s) => (
             <ListItem key={s.id} divider className="s4-radek" data-automation-send-id={s.id}>
               <ListItemText
@@ -537,7 +553,7 @@ export function AutomationAccountsWorkspace() {
       />
       <Box component="section" className="s4-card" aria-label="Account list" sx={VIZ.card}>
         <Filtr value={filtr} onChange={setFiltr} label="Filter accounts" pole="accountFiltr" />
-        <List data-automation-accounts-seznam data-p="seznam" aria-label="Accounts" sx={{ mt: 2 }}>
+        <List data-automation-accounts-seznam data-p="seznam" aria-label="Accounts" sx={{ mt: "var(--apa-s2)" }}>
           {accounts.length ? accounts.map((a) => (
             <ListItem key={a.id} divider className="s4-radek" data-automation-account-id={a.id}>
               <ListItemText
@@ -583,7 +599,7 @@ export function AutomationRepliesWorkspace() {
       />
       <Box component="section" className="s4-card" aria-label="Reply list" sx={VIZ.card}>
         <Filtr value={filtr} onChange={setFiltr} label="Filter replies" pole="replyFiltr" />
-        <List data-automation-replies-seznam data-p="seznam" aria-label="Replies" sx={{ mt: 2 }}>
+        <List data-automation-replies-seznam data-p="seznam" aria-label="Replies" sx={{ mt: "var(--apa-s2)" }}>
           {replies.length ? replies.map((r) => (
             <ListItem key={r.id} divider className="s4-radek" data-automation-reply-id={r.id}>
               <ListItemText
@@ -604,7 +620,8 @@ export function AutomationRepliesWorkspace() {
   );
 }
 
-/* Outreach pracuje s otevrenymi nalezy Radaru. Prijeti zapisuje pres zmen(). */
+/* Outreach pracuje s otevrenymi nalezy Radaru. Prijeti zapisuje pres
+   prijmiNalez(), ktery zaradi zmenu do fronty a zalozi kartu i slib. */
 export function OutreachWorkspace() {
   const [filtr, setFiltr] = useState("");
   const titulekId = useId();
@@ -616,13 +633,12 @@ export function OutreachWorkspace() {
     !filtr || String(n.nazev || n.text || n.id || "").toLowerCase().includes(filtr.toLowerCase())
   );
 
-  const prijmi = (id) => {
-    data().zmen((d) => {
-      const n = ((d.radarStav && d.radarStav().nalezy) || []).find((x) => x.id === id);
-      if (n) n.prijato = true;
-      return id;
-    });
-    data().rekni?.("Lead accepted");
+  const prijmi = (nalez) => {
+    /* radarStav() vyrabi plytke kopie (data.js:4924), takze mutace n.prijato
+       uvnitr zmen() netvori deltu a nic se neulozi. Spravna cesta je
+       prijmiNalez(), ktery zapise d.radar.prijate pres zmen(). */
+    data().prijmiNalez(nalez);
+    oznam("Lead accepted");
   };
 
   return (
@@ -642,7 +658,7 @@ export function OutreachWorkspace() {
       />
       <Box component="section" className="s4-card" aria-label="Outreach list" sx={VIZ.card}>
         <Filtr value={filtr} onChange={setFiltr} label="Filter leads" pole="outreachFiltr" />
-        <List data-outreach-seznam data-p="seznam" aria-label="Outreach findings" sx={{ mt: 2 }}>
+        <List data-outreach-seznam data-p="seznam" aria-label="Outreach findings" sx={{ mt: "var(--apa-s2)" }}>
           {filtrovani.length ? filtrovani.map((n) => (
             <ListItem
               key={n.id}
@@ -655,7 +671,7 @@ export function OutreachWorkspace() {
                   variant="secondary"
                   data-akce="prijmiLead"
                   aria-label={`Accept lead: ${n.nazev || n.text || n.id || "Lead"}`}
-                  onClick={() => prijmi(n.id)}
+                  onClick={() => prijmi(n)}
                   startIcon={<AppIcon name="user-check" size="sm" />}
                   sx={{ minHeight: "var(--apa-touch)", minWidth: "var(--apa-touch)", ...FOKUS }}
                 >
