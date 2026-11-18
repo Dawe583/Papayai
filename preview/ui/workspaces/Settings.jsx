@@ -210,6 +210,14 @@ const STILY = {
     fontWeight: "var(--apa-weight-medium)",
     overflowWrap: "anywhere",
   },
+  /* D80: pretek-f5 nameril na 402 px ctyri klice B v Pripojeni: adresa
+    Supabase (bez mezer) pretekla desku .s4-row o 24,4 bodu, protoze se
+    text nikde nemohl prelomit. Mekky zalom drzi adresu uvnitr radku
+    bez orezu a bez trojecky; data-p="pripojeniUrl" a text zustavaji. */
+  "& .s4-url": {
+    minWidth: 0,
+    overflowWrap: "anywhere",
+  },
 
   /* Pole. MUI interni tridy dostavaji --apa-* pres tento slovnik misto
      predvoleneho materialoveho tmavsiti; error zustava na --apa-danger. */
@@ -622,7 +630,7 @@ export function PripojeniWorkspace() {
         <Typography className="s4-section-title" component="h2">Supabase connection</Typography>
         <div className="s4-row">
           <span className="s4-row-label">Project URL</span>
-          <span data-p="pripojeniUrl">{adresa || "Not configured"}</span>
+          <span className="s4-url" data-p="pripojeniUrl">{adresa || "Not configured"}</span>
         </div>
         <div className="s4-row">
           <span className="s4-row-label">Status</span>
