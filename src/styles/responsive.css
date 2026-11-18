@@ -15,10 +15,13 @@ html {
 /* Mobil: kruhy pod sebe, kazdy na celou sirku. */
 @media (max-width: 599px) {
   .app-hero {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    --gauge-size: 108px;
+    gap: var(--s1);
   }
-  .app-hero > * { flex: none; width: 100%; }
+  .app-hero > * { flex: 1 1 0; min-width: 0; width: auto; }
 }
 
 /* Zakladni sirka: tri kruhy v rade. */
