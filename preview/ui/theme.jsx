@@ -288,14 +288,17 @@ const palette = {
   },
   action: {
     active: LIGHT_TOKENS.textSecondary,
-    hover: LIGHT_TOKENS.textSecondary,
+    /* D14: MenuItem/TableRow/Autocomplete/Chip/Skeleton cti action.hover primo,
+     * Button/IconButton/ToggleButton pres alpha(_, hoverOpacity). Opaqni #48484a
+     * a hoverOpacity 0 daly plne pruhledny, tedy zadny hover. Navrat k defaultu. */
+    hover: "rgba(0, 0, 0, 0.04)",
     /* Vychozi vypln MuiChip byla #d2d2d7, tedy 256 mereni mimo slovnik.
      * #f5f5f7 je vypoctena hodnota --ui-page v kuzi Den. */
     selected: LIGHT_TOKENS.surface,
     disabled: LIGHT_TOKENS.textTertiary,
     disabledBackground: LIGHT_TOKENS.surface,
     focus: LIGHT_TOKENS.focus,
-    hoverOpacity: 0,
+    hoverOpacity: 0.04,
     selectedOpacity: 0,
     focusOpacity: 0,
     activatedOpacity: 0,
@@ -430,9 +433,14 @@ const globals = `
       color: ${cssVar("text-secondary")};
     }
     .MuiOutlinedInput-notchedOutline { border-color: ${cssVar("separator")}; }
-    /* Dialog, menu a popover sedi v portalu mimo app-content a MUI jim dava
-     * light palette. Bez tohoto radku byly v Noci light text na tmave vrstve. */
-    .MuiDialog-paper, .MuiMenu-paper, .MuiPopover-paper { color: ${cssVar("text")}; }
+    /* Dialog, menu a popover sedi v portalu mimo app-content. MUI jim dava
+     * light palette, tedy bily papir, zatimco predchozi radek dal light text.
+     * Vysledek byl #f5f5f7 na #ffffff, cca 1,09:1. Pozadi z tokenu to opravi. */
+    .MuiDialog-paper, .MuiMenu-paper, .MuiPopover-paper {
+      color: ${cssVar("text")};
+      background-color: ${cssVar("surface-2")};
+      background-image: none;
+    }
     .MuiTooltip-tooltip {
       background-color: ${cssVar("surface-2")};
       color: ${cssVar("text")};
