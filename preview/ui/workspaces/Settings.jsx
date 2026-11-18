@@ -381,6 +381,17 @@ function NastavovaciPole({ popisek, klic, hodnota, typ = "text", inputMode }) {
 
   const zKalendaru = (e) => {
     const v = String(e.target.value || "");
+    // Vyber z nativniho kalendare musi projit stejnou ochranou jako rucni
+    // zapis (viz zapis vyse): budouci den by Runway odecetl dopredu. zDne
+    // cte ISO YYYY-MM-DD, presne tvar, ktery input type=date vraci.
+    // Stav se take vraci do klidu, aby se neviditelne pole nezastavilo
+    // v tabulacnim poradi (audit 245 U1-6).
+    setKalendarOtevren(false);
+    if (v && !(data().zDne(v) <= data().dnes())) {
+      setText(v);
+      setChyba("The date cannot be in the future.");
+      return;
+    }
     setText(v);
     setChyba("");
     data().nastav(klic, v);
@@ -535,10 +546,11 @@ export function NastaveniWorkspace() {
           <span>{prihlaseno ? email || "Your account" : "Not signed in"}</span>
         </div>
         <div className="s4-row">
-          <span className="s4-row-label">Profile and sign out</span>
+          <span className="s4-row-label">Account access</span>
           <Button
             size="small"
             data-go="prihlaseni"
+            aria-label="Open sign in to manage your account"
             endIcon={<ArrowForwardIcon />}
             onClick={() => window.Etalon?.app?.jdi?.("prihlaseni")}
             sx={{ ...VYSKA_CIL, ...FOKUS }}
@@ -696,6 +708,7 @@ export function PripojeniWorkspace() {
             variant="contained"
             data-akce="pripojit"
             data-go="prihlaseni"
+            aria-label={prihlaseno ? "Open account" : "Sign in to connect your Supabase account"}
             onClick={() => window.Etalon?.app?.jdi?.("prihlaseni")}
             sx={{ ...VYSKA_CIL, ...FOKUS }}
           >
