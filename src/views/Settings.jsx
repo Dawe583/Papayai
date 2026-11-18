@@ -1,25 +1,28 @@
-/* D86 - nastaveni: vzhled, ucet, pripojeni. Data jen ze store a Supabase. */
+/* D87 - nastaveni: vzhled, ucet, pripojeni. Data jen ze store a Supabase.
+   UI anglicky, komentare cesky. Zadne zakazane pomlcky ani CJK. */
 import React, { useEffect, useState } from "react";
 import { Monitor, Sun, Moon, UserRound, LogOut, Wifi, WifiOff } from "lucide-react";
 import { useStore } from "../data/store";
 import { configured, currentUser, signIn, signOut } from "../data/client";
+import Card from "../components/Card";
+import Segmented from "../components/Segmented";
 
 const TEMA_KEY = "papayai-theme";
 
-/* Tri volby vzhledu. "system" prenecha rozhodnuti na prefers-color-scheme. */
+/* Tri volby vzhledu pro segmentovany ovladac. Vychozi rezim je tma. */
 const THEMES = [
-  { id: "system", label: "System", Icon: Monitor },
-  { id: "light", label: "Light", Icon: Sun },
-  { id: "dark", label: "Dark", Icon: Moon },
+  { value: "system", label: "System" },
+  { value: "dark", label: "Dark" },
+  { value: "light", label: "Light" },
 ];
 
-/* Ulzenou volbu nacteme z localStorage, neznamy pad k systemu. */
+/* Nacteme ulzenou volbu z localStorage, neznamy pad na tmavy rezim. */
 function nacteneTema() {
   try {
     const v = localStorage.getItem(TEMA_KEY);
-    return THEMES.some((t) => t.id === v) ? v : "system";
+    return THEMES.some((t) => t.value === v) ? v : "dark";
   } catch {
-    return "system";
+    return "dark";
   }
 }
 
@@ -32,11 +35,9 @@ export default function Settings() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  /* data-theme je hack pro budouci CSS, trida "dark" je rucni prepinani
-     vedle media dotazu prefers-color-scheme. CSS se zde nemeni. */
+  /* data-theme je jediny prepinac, CSS vychazi z tmaveho zakladu. */
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    document.body.classList.toggle("dark", theme === "dark");
   }, [theme]);
 
   /* Aktualni uzivatel prijde z Supabase pres client.js, zadna fikce. */
@@ -50,10 +51,10 @@ export default function Settings() {
     };
   }, []);
 
-  const vybratTema = (id) => {
-    setTheme(id);
+  const vybratTema = (value) => {
+    setTheme(value);
     try {
-      localStorage.setItem(TEMA_KEY, id);
+      localStorage.setItem(TEMA_KEY, value);
     } catch {
       /* soukromy rezim, vzhled jen v pameti */
     }
@@ -97,24 +98,18 @@ export default function Settings() {
     <div>
       <section className="app-section" style={{ marginTop: 0 }}>
         <div className="app-section-head">
-          <h2>Appearance</h2>
+          <h2>
+            <Monitor size={20} aria-hidden="true" /> Appearance
+          </h2>
         </div>
-        <div className="app-card">
-          <div role="group" aria-label="Appearance theme" style={{ display: "flex", flexWrap: "wrap", gap: "var(--s1)" }}>
-            {THEMES.map(({ id, label, Icon }) => (
-              <button
-                key={id}
-                type="button"
-                className="app-nav-btn"
-                aria-pressed={theme === id}
-                onClick={() => vybratTema(id)}
-              >
-                <Icon size={20} aria-hidden="true" />
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <Card>
+          <Segmented
+            label="Appearance theme"
+            options={THEMES}
+            value={theme}
+            onChange={vybratTema}
+          />
+        </Card>
       </section>
 
       <section className="app-section">
@@ -123,7 +118,7 @@ export default function Settings() {
             <UserRound size={20} aria-hidden="true" /> Account
           </h2>
         </div>
-        <div className="app-card">
+        <Card>
           {user ? (
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--s2)" }}>
               <div>{user.email}</div>
@@ -160,19 +155,19 @@ export default function Settings() {
               </button>
             </form>
           )}
-        </div>
+        </Card>
       </section>
 
       <section className="app-section">
         <div className="app-section-head">
           <h2>Connection</h2>
         </div>
-        <div className="app-card">
+        <Card>
           <p role="status" style={{ display: "flex", alignItems: "center", gap: "var(--s1)", margin: 0 }}>
             {configured ? <Wifi size={20} aria-hidden="true" /> : <WifiOff size={20} aria-hidden="true" />}
             {configured ? "Supabase is configured." : "Supabase is not configured."}
           </p>
-        </div>
+        </Card>
       </section>
     </div>
   );
