@@ -54,17 +54,25 @@ function atRiskClients() {
 }
 
 // Vlastni SVG, staticky, zadna animace ani cizi graficky kod. D79 N03:
-// className odlisuje impact sloupec od runway sloupcu, aby root sx mohl
-// kazdemu grafu dat jiny --apa-* inkoust bez noveho raw hexu v komponente.
-function Bars({ values, muted = [], className }) {
-  const top = Math.max(1, ...values.map((value) => Math.abs(Number(value) || 0)));
+// barva pruhu prichazi z tokenu pres root sx, zadny raw hex v komponente.
+// Oprava 245/38 U1-1 a U1-2: scale je explicitni referencni hodnota od
+// volajiciho, ne maximum jedne rady. Jednohodnotova rada by se jinak
+// normalizovala sama na sebe (100 Kc i 500 000 Kc = plny pruh). Nulova
+// hodnota dostava jednopixelovou znacku na zakladne, aby nebyla neviditelna.
+function Bars({ values, muted = [], scale }) {
+  const width = Math.max(values.length, 1) * 48;
+  const top = Number.isFinite(scale) && scale > 0
+    ? scale
+    : Math.max(1, ...values.map((value) => Math.abs(Number(value) || 0)));
   return (
-    <svg className={`money-bars${className ? ` ${className}` : ""}`} viewBox={`0 0 ${Math.max(values.length, 1) * 48} 120`}
+    <svg className="money-bars" viewBox={`0 0 ${width} 120`}
       preserveAspectRatio="none" aria-hidden="true" focusable="false" data-s3-scenario-bars>
       {values.map((value, index) => {
-        const height = Math.max(value ? 4 : 0, Math.abs(Number(value) || 0) / top * 100);
+        const raw = Math.abs(Number(value) || 0);
+        const height = Math.max(raw ? 4 : 0, Math.min(100, raw / top * 100));
+        const drawHeight = raw ? height : 1;
         return (
-          <rect key={index} x={index * 48 + 10} y={110 - height} width={28} height={height} rx={2}
+          <rect key={index} x={index * 48 + 10} y={110 - drawHeight} width={28} height={drawHeight} rx={raw ? 2 : 0}
             className={muted[index] ? "money-bars-muted" : undefined} />
         );
       })}
@@ -112,6 +120,9 @@ export function ScenariosWorkspace() {
   // z puvodnich :102-103 a :183 meri 4bodovy pruh, ktery klamne tvrdi
   // "zadny runway". ChartFrame empty misto cisla, zadna vymyslena hodnota.
   const runwayUncertain = beforeWeeks == null || afterWeeks == null;
+  // Oprava 245/38 U1-2: jedna referencni hodnota pro oba pruhy runwaye,
+  // ne samonormovani. Presne cislo cte uzivatel v popisku pod pruhem.
+  const runwayScale = Math.max(1, Number(beforeWeeks) || 0, Number(afterWeeks) || 0);
 
   const reset = () => setLevers({ jobAmount: "", jobStart: "", clientId: "", retainer: "", weeks: "" });
 
@@ -148,7 +159,6 @@ export function ScenariosWorkspace() {
         // money.css:125 kresli rect pres currentColor; barevny zdroj tedy
         // sedi do tokenu zde, ne do dalsiho CSS souboru ciziho vlastnika.
         '& .money-bars': { color: 'var(--apa-accent)' },
-        '& .money-bars.money-bars-impact': { color: 'var(--apa-text-secondary)' },
         // Summary v ChartFrame neni .ui-control, proto ho pokryje tento
         // kruh. Jeho 44 px uz drzi sdilena data.css:575-583, zde se nic
         // neprepisuje. Obrys je mimo tok, zadna nova geometrie.
@@ -254,10 +264,12 @@ export function ScenariosWorkspace() {
                 : `Difference: ${weeks(result.rozdilTydnu)}.`
             }`}>
             <div className="money-plot-body">
-              <Bars values={[beforeWeeks, afterWeeks]} muted={[true, false]} />
+              <Bars values={[beforeWeeks, afterWeeks]} muted={[true, false]} scale={runwayScale} />
               <div className="money-labels">
-                <span className="money-label">Today</span>
-                <span className="money-label">Scenario</span>
+                {/* Oprava 245/38 U1-2: hodnota u pruhu dava vysce meritko;
+                    jednotka zustava jen v units="weeks" nahore, ne dvakrat. */}
+                <span className="money-label">Today: {number(beforeWeeks)}</span>
+                <span className="money-label">Scenario: {number(afterWeeks)}</span>
               </div>
             </div>
           </ChartFrame>
@@ -280,10 +292,12 @@ export function ScenariosWorkspace() {
                 se znaminkem a slovem. Barva ani pruhlednost nejsou jedinym
                 nositelem vyznamu a textova alternativa zustava. */}
             <div className="money-plot-body">
-              <Bars values={[Math.abs(result.dopadKc)]} className="money-bars-impact" />
+              {/* Oprava 245/38 U1-1: jediny sloupec nema vzhledem k cemukoliv
+                  meritko, proto se samonormovana kresba rusi. Smer i castku
+                  nese popisek; Kc zustava jednou v units nahore, ne dvakrat. */}
               <div className="money-labels">
                 <span className="money-label">
-                  {result.dopadKc < 0 ? "Less income" : result.dopadKc > 0 ? "More income" : "No change"}: {money(result.dopadKc)}
+                  {result.dopadKc < 0 ? "Less income" : result.dopadKc > 0 ? "More income" : "No change"}: {number(Math.abs(result.dopadKc))}
                 </span>
               </div>
             </div>
