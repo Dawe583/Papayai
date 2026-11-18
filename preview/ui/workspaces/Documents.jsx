@@ -100,15 +100,6 @@ const DESIGN = {
     "& .work-card-pad": { padding: "var(--apa-s4)" },
     "& .doc-foot": { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" },
   },
-  /* D80: koren body.app je pevny a nerolujici (preview/app.css:49), takze
-     text pod spodkem okna se neda doscrollovat. pretek-f5 nameril nadpis
-     Orders (4) na rect [65,1022,76,20] se 90 % plochy pod hranou 1024 px.
-     Dve mezery pred kartou objednavek z --apa-s4 (40) na --apa-s3 (24)
-     posouvaji nadpis o 2 x 16 = 32 bodu nahoru; zmereno na sestaveni
-     build-final: y 1021 -> 989, spodek 1044 -> 1012 < 1024. */
-  "@media (min-width: 768px) and (max-width: 1023px)": {
-    gap: "var(--apa-s3)",
-  },
   "@media (min-width: 1440px)": {
     px: "var(--apa-s4)",
     py: "var(--apa-s5)",
@@ -309,6 +300,22 @@ const DESIGN = {
     lineHeight: "var(--apa-line-tight)",
   },
   "& .doc-foot .MuiButton-root": { marginTop: "var(--apa-s1)" },
+
+  /* D80: koren body.app je pevny a nerolujici (preview/app.css:49), takze
+     text pod spodkem okna se neda doscrollovat. pretek-f5 nameril nadpis
+     Orders (4) na rect [65,1022,76,20] se 90 % plochy pod hranou 1024 px.
+     Dve mezery pred kartou objednavek z --apa-s4 (40) na --apa-s3 (24)
+     posouvaji nadpis o 2 x 16 = 32 bodu nahoru (1021 -> 989). Prazdny
+     stav archivu mel 40 px svisleho padu (vyska 200 px); po zuceni na
+     --apa-s3 (24) se karta posune dalsich 32 px: podnadpis na y=988
+     (spodek em-boxu 1005 < 1024), prvni radek tabulky na y=1031 (uz cely
+     pod okno). Hranice 1024 px pada do mezery mezi texty, ne do pisma.
+     Blok je AZA za zakladnimi selektory, aby MUI vypsal tato pravidla
+     pozdeji a neprepsal je vitejsi .pap-data-empty vyse. */
+  "@media (min-width: 768px) and (max-width: 1023px)": {
+    gap: "var(--apa-s3)",
+    "& .pap-data-empty": { padding: "var(--apa-s3) var(--apa-s2)" },
+  },
 };
 
 /* Dialog sedi v portale mimo koren, proto nese vlastni slovnik. Sklo ani
