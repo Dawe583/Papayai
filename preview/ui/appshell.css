@@ -368,6 +368,10 @@ html.papayai-vision-active .app-shell {
   display: none;
 }
 
+@media (min-width: 600px) {
+  .app-shell-title { display: block; }
+}
+
 @media (max-width: 899px) {
   .app-shell {
     display: block;
@@ -387,12 +391,16 @@ html.papayai-vision-active .app-shell {
       max(var(--apa-s2), env(safe-area-inset-right, 0px));
   }
 
+  /* D83: na telefonu se 4 kapsle + back + titulek nevejdou; titulek
+     by se zrazil na "T.". Schovame ho - obrazovku pozname podle
+     aktivni polozky tabbaru a obsahu. Od 600 px se zobrazuje znova. */
   .app-shell-title {
-    font-size: 1.0625rem;
-    line-height: var(--apa-line-tight);
+    display: none;
   }
 
-  .app-shell-control span {
+  /* D83: na mobilu skryj jen textovy popisek, ne MUI startIcon span
+     (ten nese ikonu - jinak by kapsle byly prazdne). */
+  .app-shell-control > span:not(.MuiButton-icon) {
     display: none;
   }
 
