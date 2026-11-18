@@ -206,6 +206,15 @@ const STILY = {
     borderBottomLeftRadius: "var(--apa-radius-control)",
     borderBottomRightRadius: "var(--apa-radius-control)",
   },
+  /* projdi.js:3782 nameril na 390x844 cíl prepinace 103x44 v (73,550),
+     ale 'prstem jen 45 na 43 bodu': cizi label 'Language' z TextFieldu
+     pod radkem zacinal v (71,594) a prekryl spodni 1 bod 44bodoveho cile.
+     16 bodu (var(--apa-s2), D20) posune label i jeho pole pod cisty cil;
+     zadny novy uzel, tri karty, data-haky, jdi a zapis pres D.nastav
+     nasledne nastavRezimy zustavaji netknute. */
+  "& [data-p='liquid']": {
+    marginBottom: "var(--apa-s2)",
+  },
   "& .s4-row-label": {
     minWidth: 0,
     color: "var(--apa-text-secondary)",
