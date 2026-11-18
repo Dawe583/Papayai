@@ -850,10 +850,12 @@ function jePolopruhledne(c, klic) {
           document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]'));
         /* D73, rozhodnutí vlastníka: Apple HIG je vizuální zdroj a Apple
            dark-mode.md zakazuje aplikaci nabízet volbu vzhledu. React
-           nastavení proto nemá ruční přepínač kůže ani Liquid Glass. Brána
-           místo tlačítka měří, že vzhled následuje prefers-color-scheme sám
-           a že žádná ruční volba v React UI není. Žádná laťka se nesnižuje,
-           měří se vypočítaný styl v obou schématech a nepřítomnost ovladače. */
+           nastavení proto nemá ruční přepínač kůže; kůže následuje
+           prefers-color-scheme sama. Vlastník 18. 11. 2026 (záznam 246)
+           ale rozhodl vrátit funkční ovladač Liquid Glass (398a86b5),
+           který zapisuje přes D.nastav() a nastavRezimy(). Brána proto
+           měří vypočítaný styl v obou schématech, nepřítomnost ruční volby
+           kůže a přítomnost právě jednoho ovladače skla. */
         await page.evaluate(() => {
           Etalon.data.nastav('liquid', false);
           Etalon.data.nastav('skin', 'auto');
@@ -894,15 +896,31 @@ function jePolopruhledne(c, klic) {
         const rucni = await page.evaluate(() => {
           const view = document.querySelector('[data-ui="app-content"] [data-view="nastaveni"]');
           const q = s => view ? view.querySelectorAll(s).length : -1;
+          const prepinac = view ? view.querySelector('[data-klic="liquid"]') : null;
           return {
             view: !!view,
             skin: q('[data-skin], .appearance-select, [data-akce="packa"][data-klic="skin"]'),
-            liquid: q('[data-akce="packa"][data-klic="liquid"], [data-klic="liquid"]')
+            liquid: q('[data-klic="liquid"]'),
+            liquidRole: prepinac ? prepinac.getAttribute('role') : null,
+            liquidName: prepinac ? prepinac.getAttribute('aria-label') : null,
+            liquidKlic: prepinac ? prepinac.getAttribute('data-klic') : null
           };
         });
+        /* Vlastník 18. 11. 2026 (záznam 246) rozhodl zapojit ovladač skla do
+           Reactu (398a86b5): MUI tlačítko nese role=switch, accessible name
+           "Liquid Glass" přes aria-label a data-klic="liquid", zapisuje přes
+           D.nastav() a a.nastavRezimy(). Naměřeno: view:true, skin:0,
+           liquid:1. Původní očekávání liquid:0 vzniklo před rozhodnutím a
+           je zastaralé; laťka se nesnižuje, opravuje se jen popis produktu. */
         assert.equal(rucni.view, true, 'nastavení musí být namontováno, neprázdný výběr');
-        assert.deepEqual(rucni, { view: true, skin: 0, liquid: 0 },
-          'React nastavení nesmí mít ruční volbu vzhledu ani Liquid Glass: ' + JSON.stringify(rucni));
+        assert.deepEqual(rucni, {
+          view: true,
+          skin: 0,
+          liquid: 1,
+          liquidRole: 'switch',
+          liquidName: 'Liquid Glass',
+          liquidKlic: 'liquid'
+        }, 'React nastavení: bez ruční volby kůže (skin:0), právě jeden funkční přepínač Liquid Glass (role=switch, aria-label="Liquid Glass", data-klic="liquid"), namontovaný view (view:true): ' + JSON.stringify(rucni));
         await page.setViewportSize({ width: 402, height: 874 });
       }
       /* D73: všechny níže uvedené kontroly běží nad React shellu. Navigace
