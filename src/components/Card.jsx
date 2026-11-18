@@ -1,0 +1,41 @@
+/* D87 - univerzalni karta. Spolecny zaklad pro KPI a obsahove karty.
+   UI anglicky, komentare cesky. Zadne zakazane pomlcky ani CJK. */
+import React from "react";
+
+/* Odstin karty podle metriky. */
+const TONE_CLASS = {
+  lime: "stat-card--lime",
+  cyan: "stat-card--cyan",
+  violet: "stat-card--violet",
+};
+
+export default function Card({ title, subtitle, children, tone, icon: Icon, actions, className }) {
+  const toneClass = TONE_CLASS[tone] || "";
+  const cardClass = ["stat-card", "app-card", toneClass, className].filter(Boolean).join(" ");
+
+  /* Hlavicka jen kdyz je co zobrazit: ikona, nadpis nebo akce. */
+  const hasHead = Boolean(title || Icon || actions);
+
+  return (
+    <div className={cardClass}>
+      {hasHead ? (
+        <div className="app-section-head">
+          <div className="stat-card__label app-label">
+            {Icon ? (
+              <>
+                <Icon size={14} aria-hidden="true" />{" "}
+              </>
+            ) : null}
+            {title}
+          </div>
+          {actions ? <div className="app-controls">{actions}</div> : null}
+        </div>
+      ) : null}
+
+      {/* Podnadpis ma sekundarni barvu textu. */}
+      {subtitle ? <div className="stat-card__hint app-kpi-hint">{subtitle}</div> : null}
+
+      {children}
+    </div>
+  );
+}
