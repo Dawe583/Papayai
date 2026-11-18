@@ -740,3 +740,27 @@ Vlastník 18. listopadu 2026 rozhodl bez nového vstupu, jako koncový krok vlny
 - Dostupný režim: `$SCR/235-D80-vzhled-a11y-probe.cjs`, výstup `$SCR/235-D80-vzhled-a11y-probe.out`, CDP emulace obou preferencí v noční kůži. Druhé selhání brány po první opravě (`$SCR/235-D80-vzhled-gate.out`, aserce `preview/vzhled-test.js:635`) ukázalo `rgb(28, 28, 30)` proti pinu `rgb(23, 23, 19)`; pin dostupného režimu je součástí téže koncové vlny a mění se pouze na naměřenou hodnotu.
 - Původní selhání: `$SCR/234-vzhled.out`, aserce `preview/vzhled-test.js:691`, naměřeno `rgb(245, 245, 247)` proti pinu `rgba(255, 255, 255, 0.7)`.
 - Podmínka dokončení: dva po sobě zelené běhy celého manifestu `node prime/brany.js` na jednom sestavení, bez `*_ZNOVU` a bez ručně přepsané rohatky. Samotný tento záznam ani jednotlivý zelený běh bránu nezelení.
+
+## D81. Jedna výjimka prázdna vpravo pro Soukromí v bráně stůl po D79 (18. listopadu 2026)
+
+Vlastník 18. listopadu 2026 rozhodl bez nového vstupu, jako koncový krok vlny D79, o jedné úzce vymezené výjimce v bráně `stul`. D79 převedla `Privacy.jsx` z kořene `.s4-workspace` na `.apa-privacy` a z úzkého céla na 72ch čtecí sloupec vycentrovaný v 1440px obalu. Tím přestala sedět výjimka `centrovany-konzolovy-obal` a na 1920 v obou kůžích brána naměřila `prázdnoVpravo 285` bodů proti laťce 40. Jde o deklarovanou výjimku s přesným selektorem a písemným důvodem, ne o ústupek bráně.
+
+### 1. Přesný rozsah
+
+- Jediný měněný zdrojový soubor je `preview/stul.js`. Do pole `VYJIMKY_PRAZDNO` se přidává jeden záznam s klíčem `centrovany-cteci-sloupec-soukromi`, selektorem `[data-ui="vision-app-shell"][data-route] [data-ui="app-content"] [data-view="soukromi"]`, `sirka: 680` a českým důvodem s číslem D79. Žádný jiný záznam, laťka ani počet kontrol se nemění.
+- Selektor je svázaný s React `app-content`, aby neseděl na skrytý legacy `.view[data-view="soukromi"]`, který je trvale v DOM. Kdyby se výjimka aplikovala globálně, držela by širokou laťku na všech obrazovkách. `sirka: 680` dává limit `(1360-680)/2 = 340` bodů, což je nad naměřenými 285 body a pod žádnou skutečnou vadou.
+- Pravidlo mrtvých klíčů zůstává: výjimka se musí reálně aplikovat alespoň na jedno měření, jinak brána padne. Použitá výjimka se nadále tiskne s názvem, důvodem a naměřenou hodnotou.
+- Zúžení jevistě na 72ch, posunutí `Privacy.jsx` zpět na `.s4-workspace` ani přepsání snímků D78 (`MEZERY_ZNOVU`, `KOMPOZICE_ZNOVU`) se nepřipouští.
+
+### 2. Výslovný zákaz
+
+- Zakazuje se snížit, odstranit nebo oslabit laťku 40 bodů pro prázdno vpravo na 1920 ani kteroukoli jinou laťku, práh, negativní kontrolu či aserci. Výjimka se vztahuje výhradně na obrazovku `soukromi`.
+- Zakazuje se ručně přepsat kteroukoli rohatku nebo snapshot, zejména `MEZERY_ZNOVU`, `KOMPOZICE_ZNOVU` a `PROMINENCE_ZNOVU`. Ty zapisuje vždycky brána sama, a to jako zdokumentovaný koncový krok vlny.
+- Zakazuje se přidat tichý přeskočovací mechanizmus, `*_ZNOVU` za běhu ani úprava jakéhokoli jiného souboru než `preview/stul.js` a tohoto záznamu.
+
+### 3. Důkazy a podmínka dokončení
+
+- Diagnóza: scratchpad `$SCR/239-stul-diagnose.md`. Zjednodušení na 72ch by prošlo, ale odporuje D79 a posunulo by snímky D78, proto se volí výjimka podle vlastního vzoru brány (`preview/stul.js:714-718`).
+- Záznam uzlu: `$SCR/240-D80/03-stul-exception.md`. Výstup brány: `$SCR/240-D80/03-stul-gate-detail.txt`, klíčové řádky `POUŽITÁ VÝJIMKA centrovany-cteci-sloupec-soukromi na Privacy policy ... (prázdno 285, limit 340)` v obou kůžích a `použité výjimky: celoobrazovkovy-okamzik, centrovany-konzolovy-obal, centrovany-cteci-sloupec-soukromi`. Souhrn: `$SCR/240-D80/03-stul-gate.out`, `BUILD_EXIT=0`, `GATE_EXIT=0` v `$SCR/240-D80/03-stul-code.txt`.
+- Měření běží pod sdíleným zámkem `flock /tmp/papayai.lock` s izolovanými výstupy `PAPAYAI_OUT`, `ETALON_OUT`, `SKEU_OUT` a `PRETEK_OUT`, nikdy nad cizím sestavením.
+- Podmínka dokončení: `node prime/brany.js stul` hlásí `problémových: 0` a končí kódem 0; celá vlna pak dva po sobě zelené běhy celého manifestu `node prime/brany.js` na jednom sestavení, bez `*_ZNOVU` a bez ručně přepsané rohatky. Samotný tento záznam ani jednotlivý zelený běh bránu nezelení.
