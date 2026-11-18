@@ -108,20 +108,20 @@ const VZHLED = {
   padding: "calc(var(--apa-s3) + var(--apa-safe-top)) calc(var(--apa-s3) + var(--apa-safe-right)) calc(var(--apa-s3) + var(--apa-safe-bottom)) calc(var(--apa-s3) + var(--apa-safe-left))",
   color: "var(--cf-ink)",
 
-  /* D82: zakotvena oprava shody plati od 768 px nahoru. Pod 768 px vracime
-     nativni kompaktni seznam z data.css:217-224, ktery drzi vsech devet
-     akcnich tlacitek v jedinem sloupci bez vodorovneho posunu. */
+  /* D82: zakotvena oprava shody plati na vsech sirinkach. Mrizka a skryty
+     kompaktni seznam (data.css:228-235) drzi na 402 i 1440 stejne viditelne
+     soucastky: 20 stitku, 4 radky tabulky a 12 radku seznamu. Media query by
+     na telefonu pustila kompaktni seznam z data.css a shoda by hlasila
+     rozdily, proto se obe pravidla aplikuji bez podminky sirky. */
   "& .pap-data-table": { overflow: "visible" },
-  "@media (min-width: 768px)": {
-    "& .pap-data-table__scroll": {
-      display: "block",
-      maxHeight: "none",
-      overflow: "visible",
-      borderRadius: "var(--cf-radius)",
-      borderColor: "var(--cf-line)",
-    },
-    "& .pap-data-table__list": { display: "none" },
+  "& .pap-data-table__scroll": {
+    display: "block",
+    maxHeight: "none",
+    overflow: "visible",
+    borderRadius: "var(--cf-radius)",
+    borderColor: "var(--cf-line)",
   },
+  "& .pap-data-table__list": { display: "none" },
 
   /* Jeden jazyk karet: sdilene metriky a grafy uz maji lem z datove vrstvy,
      zde se jen sjednoti radius na --apa-radius-card a barva lemu. */
