@@ -184,6 +184,8 @@ export default function PipelineWorkspace() {
      (40-obchod.js:4156-4166). React ho nesmi pri notifikaci ztratit. */
   const [draftKlient, setDraftKlient] = useState("");
   const [draftCena, setDraftCena] = useState("");
+  /* Audit 245/27 N2: viditelna vazba pro validaci a uspech formulare. */
+  const [draftStav, setDraftStav] = useState("");
   const rootRef = useRef(null);
 
   /* shoda.js:462 cte aria-pressed hned po kliknuti, bez cekani na dalsi
@@ -251,20 +253,51 @@ export default function PipelineWorkspace() {
   const jdiKlienti = () => window.Etalon.app.jdi("klienti");
   const klientJmeno = (id) => (id ? (data().klient(id)?.jmeno || "") : "");
 
+  /* Audit 245/27 N2: submit uz neni no-op. Vzor z NewProposal.jsx:298-332
+     a Proposals.jsx:258-275. Zadny novy prvek uvnitr crmDraftPrice, takze
+     population v shoda-pipeline-test.cjs:38-42 zustava. rekni neni v data.js
+     exportovano, proto je vazba viditelna pres role="status". */
+  const vytvorDraft = (e) => {
+    e.preventDefault();
+    const D = data();
+    const klient = D.klient(draftKlient);
+    const cena = Math.round(Number(draftCena));
+    if (!klient || !Number.isFinite(cena) || cena <= 0) {
+      setDraftStav("Choose a client and enter an amount greater than zero.");
+      return;
+    }
+    const id = `n${Math.random().toString(36).slice(2, 10)}`;
+    D.zmen((d) => {
+      (d.nabidky = d.nabidky || []).push({
+        id, klient: klient.id, zakazka: null, cena,
+        stav: "rozepsaná", odeslano: "", odpoved: null, duvod: "",
+        polozky: [{ text: "", castka: cena }],
+        sablona: "", followup: "", kdo: D.ja(),
+      });
+    });
+    setDraftKlient("");
+    setDraftCena("");
+    setDraftStav("Draft created. Open Proposals to review.");
+  };
+
   const zmenFaziKarty = (z, cil) => {
     if (cil === z.faze) return;
     flushSync(() => presunFazi(z.id, cil));
     /* 40-obchod.js:4132-4143: after a move the focused phase control either
        follows its job into the new column or, on a one-stage mobile board,
-       hands focus to the visible stage switcher. */
+       hands focus to the visible stage switcher. Audit 245/27 N4: kdyz nova
+       faze neni v aktivnim rozsahu, karta se vyfitruje a volic uz neexistuje,
+       proto fokus vratime na ovladac scope, ktery filtraci zpusobil. */
     const koreny = rootRef.current;
     if (mobilni) {
       const nav = koreny && koreny.querySelector('[data-crm-stage-filter="' + vybranaFaze + '"]');
-      if (nav && nav.getClientRects().length) nav.focus({ preventScroll: true });
+      if (nav && nav.getClientRects().length) { nav.focus({ preventScroll: true }); return; }
     } else {
       const volic = koreny && koreny.querySelector('[data-crm-stage="' + z.id + '"]');
-      if (volic && volic.getClientRects().length) volic.focus({ preventScroll: true });
+      if (volic && volic.getClientRects().length) { volic.focus({ preventScroll: true }); return; }
     }
+    const ovladac = koreny && koreny.querySelector('[data-crm-scope="' + scope + '"]');
+    if (ovladac && ovladac.getClientRects().length) ovladac.focus({ preventScroll: true });
   };
 
   const karticka = (r) => {
@@ -294,12 +327,14 @@ export default function PipelineWorkspace() {
         {/* stopPropagation uz neni potreba: nad Selectem neni zadny klikaci
             obal. Obal div ponechavame kvuli blokovemu rozvrzeni (audit 186 G4). */}
         <div>
+        {/* Audit 245/27 N11: min(120px, 100%) drzi puvodni sirku na 402
+            a 1920 a brani pretaku selectu pres obsah karty na 1024 a 1440. */}
         <Select native value={String(z.faze)} onChange={(e) => zmenFaziKarty(z, Number(e.target.value))}
           inputProps={{
             "data-crm-stage": z.id,
             "aria-label": `Phase for ${z.nazev || "Job"}`,
           }}
-          sx={{ minWidth: 120, minHeight: 44, marginTop: "var(--apa-s1)" }}>
+          sx={{ minWidth: "min(120px, 100%)", maxWidth: "100%", boxSizing: "border-box", minHeight: 44, marginTop: "var(--apa-s1)" }}>
           {sloupce.filter((s) => s.faze <= FAZE_MAX).map((s) => (
             <option key={s.faze} value={String(s.faze)}>{s.jmeno}</option>
           ))}
@@ -368,9 +403,11 @@ export default function PipelineWorkspace() {
             takze populations zustavaji na obou sirich stejne. */}
         <div className="work-toolbar work-stage-switch" role="group" aria-label="Stages"
           style={{ display: mobilni && layout === "board" ? "flex" : "none" }}>
+          {/* Audit 245/27 N1: vybrana faze musi byt videtna i bez ctenare.
+              Stejny contained/outlined vzor jako scope a layout vyse; aria-pressed zustava. */}
           {aktivni.filter((s) => rozsah.includes(s.faze)).map((s) => (
             <Button key={s.faze} data-crm-stage-filter={String(s.faze)} aria-pressed={vybranaFaze === s.faze}
-              variant="outlined" onClick={() => nastavFazi(s.faze)} sx={{ minHeight: 44 }}>
+              variant={vybranaFaze === s.faze ? "contained" : "outlined"} onClick={() => nastavFazi(s.faze)} sx={{ minHeight: 44 }}>
               {s.jmeno} <span>{s.radky.length}</span>
             </Button>
           ))}
@@ -401,7 +438,7 @@ export default function PipelineWorkspace() {
           preziva synchronizaci diky lokalnimu stavu. */}
       <section className="work-panel" data-p="crmDraft" aria-label="Proposal draft">
         <h2 className="work-row-sub">Create a proposal draft</h2>
-        <form data-crm-form="draft" onSubmit={(e) => e.preventDefault()} style={{ maxWidth: "100%", display: "flex", flexDirection: "column", gap: "var(--apa-s2)" }}>
+        <form data-crm-form="draft" onSubmit={vytvorDraft} style={{ maxWidth: "100%", display: "flex", flexDirection: "column", gap: "var(--apa-s2)" }}>
           <div style={VIZ.draftGrid}>
             <label className="lbl" style={VIZ.field}>Client
               <select data-p="crmKlienti" name="klient" value={draftKlient}
@@ -420,6 +457,7 @@ export default function PipelineWorkspace() {
             </label>
           </div>
           <Button type="submit" variant="outlined" sx={{ minHeight: 44, alignSelf: "flex-start" }}>Create draft</Button>
+          {draftStav && <p className="work-row-sub" role="status">{draftStav}</p>}
         </form>
       </section>
       <p className="work-row-sub" style={VIZ.summary}>Stage probability applies to unbilled work. Invoices and recurring care are included in Runway.</p>
