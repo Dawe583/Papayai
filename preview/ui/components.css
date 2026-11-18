@@ -252,7 +252,7 @@
   border-radius: var(--neu-radius-m);
   background: var(--mat-thin);
   color: var(--apa-text);
-  font-size: var(--apa-font-size-md);
+  font-size: 16px;
   font-family: var(--apa-font-family);
   width: 100%;
   box-sizing: border-box;
@@ -271,7 +271,7 @@
   border-radius: var(--neu-radius-m);
   background: var(--mat-thin);
   color: var(--apa-text);
-  font-size: var(--apa-font-size-md);
+  font-size: 16px;
   font-family: var(--apa-font-family);
   width: 100%;
   box-sizing: border-box;
@@ -292,7 +292,7 @@
   border-radius: var(--neu-radius-m);
   background: var(--mat-thin);
   color: var(--apa-text);
-  font-size: var(--apa-font-size-md);
+  font-size: 16px;
   font-family: var(--apa-font-family);
   width: 100%;
   box-sizing: border-box;
@@ -652,6 +652,7 @@
 }
 
 .app-sheet {
+  position: relative;
   background: var(--mat-thick);
   border: 1px solid var(--mat-separator);
   border-radius: var(--neu-radius-l);
