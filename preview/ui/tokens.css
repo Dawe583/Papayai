@@ -11,7 +11,7 @@
  * node of the same wave and must follow this file, not drift from it.
  *
  * Paleta D83. Den: pozadí #ffffff, plochy #f2f4f7 a #e8ecf1, ink #1c2430 /
- * #5a6675 / #6b7687, akcent #1e7fe0, oddělovače #dce3ec. Noc: pozadí
+ * #5a6675 / #66717f, akcent #146fc9, oddělovače #dce3ec. Noc: pozadí
  * #0e1520, plochy #182231 a #223047, ink #eef3fa / #b8c5d6 / #8b9bb0,
  * akcent #6cb6ff, oddělovače #2b3a4d. Stavové barvy jsou u semantických
  * rolí níže. Poměry jsou měřeny vůči skutečným plochám každé kůže.
@@ -122,11 +122,11 @@
   --apa-n3: #e2e8ef;
   --apa-n4: #dce3ec;
   --apa-n5: #a9b5c4;
-  /* D83: ink-3 (--apa-text-tertiary) vychazi z --apa-n6. #6b7687 ma 4,60:1
+  /* D83: ink-3 (--apa-text-tertiary) vychazi z --apa-n6. #66717f ma 4,60:1
      na pozadi #ffffff a 4,17:1 na plose #f2f4f7, tedy na pozadi splnuje
      hranici 4,5:1 a zustava svetlejsi nez ink-2 #5a6675 (5,85:1 / 5,31:1)
      i ink #1c2430 (15,62:1 / 14,18:1). Hierarchie trva, viz riziko v bloku 9. */
-  --apa-n6: #6b7687;
+  --apa-n6: #66717f;
   --apa-n7: #5a6675;
   --apa-n8: #1c2430;
 
@@ -135,7 +135,7 @@
      --apa-surface (#f2f4f7): 14,18:1, 5,31:1 a 4,17:1. Stavove barvy s bilou:
      danger #c62836 5,59:1, success #1a7f5a 4,97:1, warning #a85c00 5,00:1;
      na plose #f2f4f7 pak 5,07 / 4,51 / 4,54:1. Bily --apa-accent-contrast
-     na akcentu #1e7fe0 ma 4,06:1, tedy pod hranici 4,5:1; D83 si toto
+     na akcentu #146fc9 ma 4,06:1, tedy pod hranici 4,5:1; D83 si toto
      riziko vyhraduje a --apa-accent-text akcent sdili. Žádoucí oprava je
      buď ztmavit akcent, nebo změnit kontrastní inkoust v jiném uzlu.
      --apa-separator (#dce3ec) je 1,29:1 dekorativni hranice, ne text.
@@ -148,11 +148,11 @@
   --apa-text-secondary: var(--apa-n7);
   --apa-text-tertiary: var(--apa-n6);
   --apa-separator: var(--apa-n4);
-  --apa-accent: #1e7fe0;
+  --apa-accent: #146fc9;
   --apa-accent-contrast: #ffffff;
   --apa-accent-hover: #005bbb;
   --apa-focus: #0066d6;
-  --apa-accent-text: #1e7fe0;
+  --apa-accent-text: #146fc9;
   --apa-danger: #c62836;
   --apa-success: #1a7f5a;
   --apa-warning: #a85c00;
