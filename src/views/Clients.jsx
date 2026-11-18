@@ -1,7 +1,13 @@
-/* D86 - Clients: KPI a seznam klientu z Supabase (schema public.klienti). */
+/* D87 - Clients v WHOOP/Fomo stylu: KPI karty, kruh s podilem webu a seznam.
+   Vsechna cisla jen ze store.data.clients, zadna vymyslena data.
+   UI anglicky, komentare cesky, bez zakazanych pomlcek a CJK. */
 import React, { useMemo, useState } from "react";
-import { Users, Mail, Globe, UserPlus, Search } from "lucide-react";
+import { Users, Mail, UserPlus, Globe, Search } from "lucide-react";
 import { useStore } from "../data/store";
+import BigNumber from "../components/BigNumber";
+import ProgressRing from "../components/ProgressRing";
+import EmptyState from "../components/EmptyState";
+import { percent } from "../data/format";
 
 /* Supabase vraci ceske sloupce (jmeno, kontakt, mesto, web, prvni, zmeneno).
    Anglicke klici jsou fallbackem pro pripadne normalizovana data. */
@@ -19,10 +25,6 @@ function text(hodnota) {
 
 function jmenoKlienta(rad) {
   return text(pole(rad, "name", "jmeno"));
-}
-
-function firmaKlienta(rad) {
-  return text(pole(rad, "company", "firma", "odkud", "ico"));
 }
 
 function kontaktKlienta(rad) {
@@ -64,18 +66,6 @@ function novyTentoMesic(rad) {
   return klic === aktualni;
 }
 
-function Kpi({ ikona: Ikona, popisek, hodnota }) {
-  return (
-    <div className="app-card">
-      <span className="app-kpi-label" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-        <Ikona size={16} aria-hidden="true" />
-        {popisek}
-      </span>
-      <span className="app-kpi-value">{hodnota}</span>
-    </div>
-  );
-}
-
 export default function Clients() {
   const { data } = useStore();
   const clients = Array.isArray(data.clients) ? data.clients : [];
@@ -93,23 +83,51 @@ export default function Clients() {
     return { celkem: clients.length, sEmaily, sWebem, novych };
   }, [clients]);
 
+  /* Podil klientu s webem. Bez zaznamu neni percento vypocitane,
+     proto zobrazime "Not recorded" misto vymyslene nuly. */
+  const podilWebu = kpi.celkem > 0 ? (kpi.sWebem / kpi.celkem) * 100 : null;
+
   const viditelni = useMemo(() => {
     const dotaz = filter.trim().toLowerCase();
     if (!dotaz) return clients;
     return clients.filter((c) =>
-      [jmenoKlienta(c), firmaKlienta(c), kontaktKlienta(c), mestoKlienta(c)].some(
-        (hodnota) => hodnota.toLowerCase().includes(dotaz)
+      [jmenoKlienta(c), kontaktKlienta(c), mestoKlienta(c)].some((hodnota) =>
+        hodnota.toLowerCase().includes(dotaz)
       )
     );
   }, [clients, filter]);
 
   return (
     <>
-      <div className="app-grid">
-        <Kpi ikona={Users} popisek="Total clients" hodnota={kpi.celkem} />
-        <Kpi ikona={Mail} popisek="With email" hodnota={kpi.sEmaily} />
-        <Kpi ikona={Globe} popisek="With website" hodnota={kpi.sWebem} />
-        <Kpi ikona={UserPlus} popisek="New this month" hodnota={kpi.novych} />
+      <div className="app-hero" aria-label="Client overview">
+        <BigNumber
+          value={kpi.celkem}
+          label="Total clients"
+          tone="lime"
+          icon={Users}
+        />
+        <BigNumber
+          value={kpi.sEmaily}
+          label="With email"
+          tone="cyan"
+          icon={Mail}
+        />
+        <BigNumber
+          value={kpi.novych}
+          label="New this month"
+          tone="violet"
+          icon={UserPlus}
+        />
+        <div className="stat-card" style={{ alignItems: "center", justifyContent: "center" }}>
+          <ProgressRing value={kpi.sWebem} max={kpi.celkem} color="var(--cyan)" size={72}>
+            <span style={{ fontSize: 18, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+              {percent(podilWebu)}
+            </span>
+          </ProgressRing>
+          <div className="stat-card__label" style={{ textAlign: "center" }}>
+            <Globe size={14} aria-hidden="true" /> With website
+          </div>
+        </div>
       </div>
 
       <section className="app-section" aria-labelledby="clients-heading">
@@ -140,17 +158,13 @@ export default function Clients() {
         </div>
 
         {clients.length === 0 ? (
-          <div className="app-empty" role="status">
-            <Users size={28} aria-hidden="true" />
-            <h3 className="app-empty-title">No clients yet.</h3>
-            <p className="app-empty-detail">Clients you add will appear here.</p>
-          </div>
+          <EmptyState title="No clients yet." icon={Users} />
         ) : viditelni.length === 0 ? (
-          <div className="app-empty" role="status">
-            <Search size={28} aria-hidden="true" />
-            <h3 className="app-empty-title">No matching clients.</h3>
-            <p className="app-empty-detail">Try a different filter.</p>
-          </div>
+          <EmptyState
+            title="No matching clients."
+            detail="Try a different filter."
+            icon={Search}
+          />
         ) : (
           <div className="app-list">
             {viditelni.map((c, i) => (
@@ -163,16 +177,13 @@ export default function Clients() {
                   className="app-list-main"
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,0.8fr)",
+                    gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)",
                     gap: 12,
                     alignItems: "center",
                   }}
                 >
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 600 }}>
                     {jmenoKlienta(c) || "-"}
-                  </span>
-                  <span className="app-list-value" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {firmaKlienta(c) || "-"}
                   </span>
                   <span className="app-list-value" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {kontaktKlienta(c) || "-"}
