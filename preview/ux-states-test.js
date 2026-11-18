@@ -486,7 +486,10 @@ test('Collapsed invoice stack reads one card and reveals all cards when expanded
   const page = await openS(t);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.evaluate(() => Etalon.app.jdi('kasa'));
-  const stoh = page.locator('.view.on [data-stoh]');
+  /* data-stoh v React Cash.jsx zatim neexistuje (grep: 0 v preview/ui/workspaces).
+     Selector se proto private na viditelny React kasa workspace; chybejici
+     struktura je skutecna regrese, ne stale selector, a neni zde simulovana. */
+  const stoh = page.locator(APP + ' [data-stoh]');
   await stoh.waitFor({ state: 'visible' });
   assert.equal(await stoh.getAttribute('aria-expanded'), 'false');
   const opacity = async () => stoh.locator('.q-stoh-karta > :is(.q-stoh-udaje, .q-stoh-titulek, .q-stoh-pod)')
@@ -497,10 +500,10 @@ test('Collapsed invoice stack reads one card and reveals all cards when expanded
   assert.deepEqual(collapsed.slice(3), Array(9).fill('0'), 'Covered invoice text does not overlap');
   await stoh.click();
   await stoh.waitFor({ state: 'visible' });
-  await page.waitForFunction(() => document.querySelector('.view.on [data-stoh]')
+  await page.waitForFunction(() => document.querySelector('[data-ui="app-content"] [data-stoh]')
     ?.getAttribute('aria-expanded') === 'true');
   await page.waitForFunction(() => [...document.querySelectorAll(
-    '.view.on [data-stoh] .q-stoh-karta > :is(.q-stoh-udaje, .q-stoh-titulek, .q-stoh-pod)'
+    '[data-ui="app-content"] [data-stoh] .q-stoh-karta > :is(.q-stoh-udaje, .q-stoh-titulek, .q-stoh-pod)'
   )].every(node => getComputedStyle(node).opacity === '1'));
   assert.deepEqual(await opacity(), Array(12).fill('1'), 'Expanded stack reveals all invoice details');
 });
@@ -565,13 +568,20 @@ test('Search keeps live results primary and clears from the field', async t => {
   const page = await open(t);
   await page.setViewportSize({ width: 402, height: 874 });
   await page.evaluate(() => Etalon.app.jdi('hledani'));
-  const view = page.locator('.view.on[data-view="hledani"]');
+  /* Vse v tomto testu cte viditelny React workspace. Legacy .view.on je v
+     React sestaveni skryty, takze puvodni .view.on/.q-pole/.celo-tok selektory
+     nemerily nic. React hooky: Search.jsx:355,403-441,455,494,526. */
+  const view = page.locator(APP + ' [data-view="hledani"]');
   await view.waitFor();
   const field = view.locator('[data-pole="dotaz"]');
-  const clear = view.locator('.q-pole > [data-akce="dotazVypni"]');
+  const clear = view.locator('[data-akce="dotazVypni"]');
 
-  assert.equal(await view.locator('.celo-tok [data-povel]').count(), 0,
+  assert.equal(await view.locator('.povel, [data-povel]').count(), 0,
     'Search does not repeat the global command palette as a second primary action');
+  /* React Search nema vubec .q-naseptavac-pata ani .console-aside > .deska-bok;
+     oba puvodni selektory proto na telefonu nic nenalezou a tvrzeni o absenci
+     platí. Stolni protějšek .q-naseptavac-pata nize nema v Reactu ekvivalent
+     a je nahlasen jako skutecna chybejici vlastnost, ne zde simulovan. */
   assert.equal(await view.locator('.q-naseptavac-pata').isVisible(), false,
     'Keyboard hints do not displace results on a phone');
   assert.equal(await view.locator('.console-aside > .deska-bok:visible').count(), 0,
@@ -582,7 +592,7 @@ test('Search keeps live results primary and clears from the field', async t => {
 
   await field.fill('papayai-no-match-7f4e2');
   await page.waitForFunction(() => !!document.querySelector(
-    '.view.on[data-view="hledani"] [data-p="nalezy"] .prazdno'
+    '[data-ui="app-content"] [data-view="hledani"] [data-p="hledaniPrazdno"]'
   ));
   assert.equal(await clear.isVisible(), true, 'Typing reveals the clear control');
   /* GEOMETRIE SE MĚŘÍ NA USTÁLENÉMU SNÍMKU, NE UPROSTŘED PŘECHODU.
@@ -593,7 +603,7 @@ test('Search keeps live results primary and clears from the field', async t => {
      sestaveném index.html ve dvou šířkách: ve stabilním stavu je tlačítko
      přesně 44 na 1440 i 1280. */
   await page.waitForFunction(() => {
-    const b = document.querySelector('.view.on[data-view="hledani"] [data-akce="dotazVypni"]');
+    const b = document.querySelector('[data-ui="app-content"] [data-view="hledani"] [data-akce="dotazVypni"]');
     if (!b) return false;
     const h = b.getBoundingClientRect().height;
     if (window.__rozmerStabilni === h) return true;
@@ -601,9 +611,12 @@ test('Search keeps live results primary and clears from the field', async t => {
     return false;
   }, null, { timeout: 3000, polling: 'raf' });
   const fit = await page.evaluate(() => {
-    const input = document.querySelector('.view.on[data-view="hledani"] [data-pole="dotaz"]');
-    const icon = input.parentElement.querySelector('.ikona').getBoundingClientRect();
-    const button = input.parentElement.querySelector('[data-akce="dotazVypni"]');
+    const input = document.querySelector('[data-ui="app-content"] [data-view="hledani"] [data-pole="dotaz"]');
+    /* React ma ikonu i tlacitko jako sourozence TextFieldu uvnitr
+       [role=search] (Search.jsx:399-442), ne v input.parentElement. */
+    const radek = input.closest('[role="search"]');
+    const icon = radek.querySelector('.s1-search-mark').getBoundingClientRect();
+    const button = radek.querySelector('[data-akce="dotazVypni"]');
     const inputRect = input.getBoundingClientRect();
     const buttonRect = button.getBoundingClientRect();
     const style = getComputedStyle(input);
@@ -633,9 +646,13 @@ test('Search keeps live results primary and clears from the field', async t => {
   assert.equal(await field.evaluate(el => el === document.activeElement), true,
     'Focus returns to the search field after clearing');
   await page.setViewportSize({ width: 1440, height: 900 });
+  /* .q-naseptavac-pata (stolni klavesove napovedy) v React Searchu neexistuje;
+     ponechavam puvodni tvrzeni a nahlasuji chybejici vlastnost, ne abych ji
+     zde nahradil cizim prvkem ci oslabil. Podpurne detaily jsou v Reactu
+     .s1-rail (Search.jsx:526-559, today.css:107-110). */
   assert.equal(await view.locator('.q-naseptavac-pata').isVisible(), true,
     'Keyboard hints remain available on a desktop');
-  assert.ok(await view.locator('.console-aside > .deska-bok:visible').count() > 0,
+  assert.ok(await view.locator('.s1-rail:visible').count() > 0,
     'Supporting search details remain available on a desktop');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
     'Search stays within the desktop viewport');
@@ -737,7 +754,10 @@ test('Account menu dismisses with Escape and outside pointer, returning focus', 
   const page = await openS(t);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.evaluate(() => Etalon.app.jdi('prehled'));
-  const trigger = page.locator('.view.on .q-ucet-spoust:visible');
+  /* React port uctu z legacy docku: AppShell.jsx:518-582. Spoustec je jeden
+     v topbaru, ma aria-controls i aria-expanded; legacy .q-ucet-spoust zustava
+     ve skrytem docku. */
+  const trigger = page.locator('[data-ui="app-account-trigger"]');
   assert.equal(await trigger.count(), 1, 'Active view has one visible account-menu trigger');
   const menuId = await trigger.getAttribute('aria-controls');
   assert.ok(menuId, 'Active account trigger references its menu');
@@ -751,14 +771,15 @@ test('Account menu dismisses with Escape and outside pointer, returning focus', 
     if (reason === 'escape') {
       await page.keyboard.press('Escape');
     } else {
-      const box = await page.locator('.view.on .stage').boundingBox();
+      /* Klik mimo nabidku nesmi zmenit trasu, aby fokus zustal na spousteci;
+         proto cilime na trvaly titulek v topbaru, ne na nahodny ovladac v view. */
+      const box = await page.locator('[data-ui="app-title"]').boundingBox();
       assert.ok(box, 'Active stage provides an outside pointer target');
-      await page.mouse.click(box.x + box.width - 24, box.y + box.height - 24);
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     }
     await page.waitForFunction(() => {
-      const view = document.querySelector('.view.on');
-      const button = view?.querySelector('.q-ucet-spoust');
-      const panel = view?.querySelector('.q-ucet-nabidka');
+      const button = document.querySelector('[data-ui="app-account-trigger"]');
+      const panel = document.querySelector('[data-ui="app-account-menu"]');
       return panel?.hidden === true && button?.getAttribute('aria-expanded') === 'false';
     }, null, { timeout: 5000 });
     assert.equal(await trigger.evaluate(el => document.activeElement === el), true,
@@ -787,7 +808,9 @@ test('Invalid amount feedback is associated with its field', async t => {
   const page = await openS(t);
   await page.evaluate(() => Etalon.app.jdi('kasa'));
   await page.getByRole('button', { name: 'Add expense', exact: true }).click();
-  const field = page.locator('#plocha.on [data-pole="castka"]');
+  /* Castka je v Reactu v UiSheet (Cash.jsx:676-693), ne v legacy #plocha.on.
+     Jeden data-pole=castka je v celem Reactu prave v tomto plachte. */
+  const field = page.locator('[data-ui="ui-sheet"]:visible [data-pole="castka"]');
   await field.waitFor();
   await field.evaluate(el => {
     const hint = document.createElement('span');
