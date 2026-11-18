@@ -1,0 +1,23 @@
+/* D87 - vizualizace dat. Jen design tokeny, zadne pevne barvy. */
+
+/* Sparkline: krivka s vyplnenou plochou pod ni. */
+.sparkline { width: 100%; height: 48px; display: block; }
+.sparkline path.line { fill: none; stroke: var(--accent-cyan); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.sparkline path.area { fill: url(#sparkGradient); opacity: 0.25; }
+
+/* Sloupcovy graf: sloupce zarovnane na spodek. */
+.bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 120px; }
+.bar-chart .bar { flex: 1; background: var(--accent-lime); border-radius: 4px 4px 0 0; min-height: 2px; }
+.bar-chart .bar.muted { background: var(--surface-3); }
+
+/* Tydenni heatstrip: sedm sloupcu, cvercove bunky. */
+.heatstrip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.heatstrip .cell { aspect-ratio: 1; border-radius: 2px; background: var(--surface-3); }
+.heatstrip .cell.on { background: var(--accent-lime); }
+
+/* Pruh prubehu s vyplni. */
+.progress-track { height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 999px; background: var(--accent-cyan); transition: width 600ms ease; }
+
+/* Legenda grafu. */
+.chart-legend { display: flex; gap: var(--s2); font-size: 12px; color: var(--text-secondary); }
