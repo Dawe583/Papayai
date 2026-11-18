@@ -123,6 +123,20 @@ const STILY = {
     lineHeight: "var(--apa-line-tight)",
   },
 
+  /* D80: pretek nasel 4 radky tridy A ve vyhledu, vsechny "From Settings"
+     (.pap-data-metric__hint) na 402 ve dvou kuzich a obou stavech. Em-box
+     hintu stoji na okraji okna (y 873 proti 874), .app jej orezava a 91 %
+     pismu zustava pod ryskou. Pouzivame stejny zpusob zkraceni jako
+     k-chip-label (Calendar.jsx:198-203): minWidth 0, overflow hidden,
+     ellipsis a nowrap. Text ma 99 bodu a do 304 se vejde, takze se nic
+     nezmizi; data-p="zustatek" i odometr zustavaji netknute. */
+  '& [data-p="zustatek"] .pap-data-metric__hint': {
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+
   // Grafy: prijem a kumulovana hotovost jsou akcent, odtok a popisky
   // sekundarni barva. Zadny raw hex, zadny gradient, zadny stin.
   "& .money-bars rect:not(.money-bars-muted)": { fill: "var(--apa-accent)" },
