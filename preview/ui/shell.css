@@ -45,18 +45,18 @@ body.app.papayai-vision-active #papayai-vision-shell-root {
 #papayai-vision-shell-root .papayai-vision-app {
   min-height: 100vh;
   color: var(--neu-ink);
-  /* Vzhled test (preview/vzhled-test.js:1422) očekává tmavou plochu
-     rgb(3, 12, 29) na React workspacích; mat-ultrathin (průhledná bílá
-     12%) nedává kontrast bílým nadpisům Vision UI. */
-  background-color: rgb(3, 12, 29);
-  background: rgb(3, 12, 29);
+  /* Modrobílý redesign (D83): React workspace dostává bílou plochu
+     místo dřívější tmavé navy rgb(3, 12, 29), kterou vzhled test
+     (preview/vzhled-test.js:1422) dříve očekával. */
+  background-color: var(--apa-bg, #ffffff);
+  background: var(--apa-bg, #ffffff);
 }
 
 /* Driver workspace KPI karty: jednotný gradient a rádius 20 bodů
    (vzhled test:1424-1425). */
 body.app.papayai-vision-active [data-ui="driver-overview"] [data-driver-kpi] {
   background: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
-  background-color: rgb(3, 12, 29) !important;
+  background-color: var(--apa-surface, #f2f4f7) !important;
   border-radius: 20px !important;
 }
 
@@ -530,7 +530,7 @@ body.app.papayai-vision-active .view.on #nast-pristroj,
 body.app.papayai-vision-active [id^="nast-"],
 body.app.papayai-vision-active .view.on [id*="nast"],
 body.app.papayai-vision-active .view.on .q-harmonika {
-  background-color: rgb(3, 12, 29) !important;
+  background-color: var(--apa-surface, #f2f4f7) !important;
   background-image: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%) !important;
   color: rgb(255, 255, 255) !important;
   border-radius: 20px !important;
