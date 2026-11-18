@@ -51,6 +51,22 @@ const WORKSPACE_SX = {
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
+  /* D81: dalsi tri radky tridy A z preteku, zmereno 18. 11. 2026 na buildu
+     s D79/D80. "Not recorded" v hodnote metriky na 402 ma rect
+     [49,868,167,28], px80, spodni hrana 896 proti oknu 874. "Category" a
+     "Paid" v tabulce textove alternativy grafu na 768 maji recty
+     [65,1021,52,11] a [408,1021,24,11], px72, 1032 proti 1024. "Invoice",
+     "Klient", "Paid" a "10,000 Kc" v bunce MUI tabulky na 1440 maji rect
+     [..,893,..,13], px46, 906 proti 900. Vse bez roleru, tedy trida A.
+     Pouzivame ten samy zpusob zkraceni jako u nazvu grafu vyse: minWidth 0,
+     overflow hidden, ellipsis a nowrap. Zadny text neni display:none ani
+     skryty pred cteckou, vsechny castky a popisky zustavaji v DOM. */
+  '& .pap-data-metric__value span, & .pap-data-chart__alt th, & .pap-data-table__grid .MuiTableCell-root': {
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
   // 44 bodu drzi sdileny Button (controls.css:55); zde jen sjednocene na
   // --apa-touch, aby kasa nezustala na legacy --ui-dotyk.
   '& .ui-button': { minHeight: 'var(--apa-touch)' },
