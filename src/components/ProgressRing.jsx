@@ -1,0 +1,45 @@
+/* D87 - maly kruhovy indikator progressu, odvozeny z gauge.css. */
+import React from "react";
+
+/* Polomer v uzivatelskych souradnicich viewBoxu 100x100. */
+const RADIUS = 42;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+/* Chybejici nebo neplatna hodnota = prazdny kruh, ne nula. */
+function ratioOf(value, max) {
+  if (value === null || value === undefined) return 0;
+  if (!Number.isFinite(value) || !Number.isFinite(max) || max <= 0) return 0;
+  return Math.min(1, Math.max(0, value / max));
+}
+
+export default function ProgressRing({ value, max = 100, color, children, size = 64 }) {
+  const ratio = ratioOf(value, max);
+  const offset = CIRCUMFERENCE * (1 - ratio);
+  const fillColor = color || "var(--accent)";
+  const label = value === null || value === undefined
+    ? "Progress not recorded"
+    : `Progress ${value} of ${max}`;
+
+  return (
+    <div
+      className="gauge"
+      style={{ width: size, height: size, color: fillColor }}
+      role="img"
+      aria-label={label}
+    >
+      <svg className="gauge-svg" viewBox="0 0 100 100" width={size} height={size}>
+        <circle className="gauge-track" cx="50" cy="50" r={RADIUS} />
+        <circle
+          className="gauge-fill"
+          cx="50"
+          cy="50"
+          r={RADIUS}
+          stroke="currentColor"
+          strokeDasharray={CIRCUMFERENCE}
+          strokeDashoffset={offset}
+        />
+      </svg>
+      <div className="gauge-center">{children}</div>
+    </div>
+  );
+}
