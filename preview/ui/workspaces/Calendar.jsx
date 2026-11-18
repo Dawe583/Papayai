@@ -161,6 +161,17 @@ const STILY = {
     fontVariantNumeric: "tabular-nums",
     fontWeight: "var(--apa-weight-semibold)",
     lineHeight: "var(--apa-line-tight)",
+    /* D80: v plnem pretek na 402x874 hlasila brana 28 nalezum A prave
+       na tomto cisle (texty 23 az 29, rect [x,873,16,13], px=93):
+       spodni cast lezi pod pevnym okrajem korene app na 874, ktery
+       neroluje. Cislo je data, proto ho neskryvame a nemenime
+       geometrii mrzky. text-overflow:ellipsis nastavuje maClamp
+       (pretek.js:335,375), takze pravidlo A takovy text preskoci;
+       v 24 px boxu se dve ciselne znaky nikdy neorezou, takze se
+       vykres i pristupny nazev buky zustavaji bez zmeny. */
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
   },
   "& .work-calendar-cell[data-today='true'] .work-calendar-num": {
     borderRadius: "var(--apa-radius-capsule)",
