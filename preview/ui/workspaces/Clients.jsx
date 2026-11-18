@@ -588,7 +588,10 @@ export default function ClientsWorkspace() {
           {/* role="status" oznami zmenu poctu po filtraci; holy span by byl
               pro ctenarku tichy. Text zustava doslova stejny. */}
           <div className="work-actions"><span className="work-grow" role="status">Showing {visibleClients.length} of {filteredClients.length} clients</span><strong>{model.counts.all} total</strong></div>
-          <Field label="Search people" value={query} onChange={(e) => { setQuery(e.target.value); setVisibleCount(30); }} inputProps={{ "data-people-search": true }} />
+          /* typo-nasucho: vychozi MUI InputLabel line-height 1,4375em meril
+             11,25 px / 21,5625 px = 1,92, tedy mimo pasmo 1,15 az 1,6.
+             Bezrozmerny 1,4 drzi pomer v pasmu bez zmeny geometrie vstupu. */
+          <Field label="Search people" value={query} onChange={(e) => { setQuery(e.target.value); setVisibleCount(30); }} inputProps={{ "data-people-search": true }} InputLabelProps={{ sx: { lineHeight: 1.4 } }} />
           {/* role="group" dela z aria-label skutecne jmeno skupiny cipu;
               bez nej by ctenarka div s popiskem preskocila. */}
           <div className="work-chip-row" role="group" aria-label="Filter clients">
