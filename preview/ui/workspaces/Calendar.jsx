@@ -227,7 +227,10 @@ const STILY = {
   },
   "& .k-more": {
     marginTop: "var(--apa-s1)",
-    color: "var(--apa-accent)",
+    /* Audit 245/31 F2: --apa-accent (#0a84ff) mel na --apa-surface-2
+       (#2c2c2e) v Noci 3,82:1. --apa-text-secondary dava 9,16:1 v Noci
+       a 9,12:1 ve Dni; +N zustava neverbovnim nositelem. */
+    color: "var(--apa-text-secondary)",
     fontFamily: "var(--apa-font-family)",
     fontSize: "var(--apa-font-size-xs)",
     fontWeight: "var(--apa-weight-semibold)",
@@ -502,6 +505,23 @@ export default function CalendarWorkspace() {
     setAktivniDen(i);
     bunkyRef.current[i]?.focus();
   };
+  /* Audit 245/31 F3: tlacitko mesice melo jen kosmeticky prepinac.
+     Klik nyni posune roving fokus na dnesek, nebo na prvni den mesice,
+     aria-pressed i data-nastroj zustavaji byte-identicke pro projdi. */
+  const vyberMesic = () => {
+    setMesicPressed((stav) => !stav);
+    const cil = Math.max(0, dnyMesice.findIndex((d) => denIso(d) === dnes));
+    presunFokus(cil);
+  };
+
+  /* Audit 245/31 F1: RFC 5545 TEXT escapuje zpetne lomitko, carku,
+     strednik a novy radek. Puvodni replace(/,/g, ",") byl no-op,
+     takze carka v nazvu rozstepila VEVENT. Poradi replace je dulezite. */
+  const icsText = (v) => String(v || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/,/g, "\\,")
+    .replace(/;/g, "\\;")
+    .replace(/\r?\n/g, "\\n");
 
   const icsExport = () => {
     const radky = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Papayai//Calendar//CS"];
@@ -509,8 +529,8 @@ export default function CalendarWorkspace() {
       if (!u.den) return;
       radky.push("BEGIN:VEVENT");
       radky.push(`DTSTART;VALUE=DATE:${u.den.replace(/-/g, "")}`);
-      radky.push(`SUMMARY:${String(u.nadpis || "").replace(/,/g, ",")}`);
-      radky.push(`DESCRIPTION:${String(u.pod || "")}`);
+      radky.push(`SUMMARY:${icsText(u.nadpis)}`);
+      radky.push(`DESCRIPTION:${icsText(u.pod)}`);
       radky.push("END:VEVENT");
     });
     radky.push("END:VCALENDAR");
@@ -537,7 +557,7 @@ export default function CalendarWorkspace() {
           </Button>
           {/* Hák měsíce čte projdi.js:2542-2548, viditelný stav přidává audit 187 G7. */}
           <Button variant={mesicPressed ? "contained" : "outlined"} data-nastroj="mesic" aria-pressed={mesicPressed ? "true" : "false"}
-            onClick={() => setMesicPressed((stav) => !stav)}>{mesicStr}</Button>
+            onClick={vyberMesic}>{mesicStr}</Button>
           <Button variant="text" onClick={() => posunMesic(1)} aria-label="Next month">
             <ChevronRightIcon />
           </Button>
