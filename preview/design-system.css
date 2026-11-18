@@ -183,7 +183,7 @@
      Contrast raises them to a text token."
 
      ROZHODNUTÍ NENÍ SKRYTÉ: v sestavení hodnotu přebírá
-     apple-liquid.css:53 z --ui-line (1,37:1 ve dni, 1,70:1 v noci),
+     apple-liquid.css:53 z --ui-line (3,30:1 ve dni, 2,55:1 v noci),
      tedy ještě nižší, a apple-liquid.css:145-156 ji pod preferencí
      Increase Contrast zvedá na --ui-ink-quiet: 5,07:1 ve dni a 6,02:1
      v noci nad panelem. Výjimka tedy platí jen pro výchozí vzhled a
@@ -354,7 +354,7 @@ body.skin-noc {
   /* Noční fallback se stejnou výjimkou jako výše: alfa 0,30 dává
      2,55:1 nad #171713, tedy pod 3:1. Není to text ani nezbytná hranice
      ovládacího prvku. V sestavení přebírá apple-liquid.css:53 --ui-line
-     (rgba(235, 235, 245, .18), 1,70:1) a preference Increase Contrast
+     (rgba(245, 242, 232, .30), 2,55:1) a preference Increase Contrast
      jej zvedne na --ui-ink-quiet (6,02:1), viz apple-liquid.css:145-156
      a zdůvodnění u denního --mat-separator. */
   --mat-separator: rgba(245, 242, 232, 0.30);
@@ -403,12 +403,12 @@ body.skin-noc {
   :root,
   body:is(.skin-den,.skin-noc) {
     --lg-regular: var(--ui-panel, var(--apa-surface, #ffffff));
-    --lg-regular-label: var(--ui-ink-quiet, var(--apa-text-tertiary, #6e6e73));
+    --lg-regular-label: var(--ui-ink-quiet, var(--apa-text-tertiary, #69696e));
     --mat-ultrathin: var(--ui-panel, var(--apa-surface, #ffffff));
     --mat-thin: var(--ui-panel, var(--apa-surface, #ffffff));
     --mat-regular: var(--ui-panel, var(--apa-surface, #ffffff));
     --mat-thick: var(--ui-panel, var(--apa-surface, #ffffff));
-    --mat-separator: var(--ui-ink-quiet, var(--apa-text-tertiary, #6e6e73));
+    --mat-separator: var(--ui-ink-quiet, var(--apa-text-tertiary, #69696e));
     --lg-blur-lg: 0px;
     --lg-saturate-standard: 100%;
   }
