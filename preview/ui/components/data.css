@@ -111,7 +111,11 @@
 }
 
 /* Lipnuti hlavicky na vodorovnem i svislem posunu kontejneru (HIG 2.8).
-   Pozadi musi byt nepruhledne, jinak pod listkem prosvitaji rady. */
+   Pozadi musi byt nepruhledne, jinak pod listkem prosvitaji rady.
+   D73: chybelo line-height, takze se z MUI TableCell dedilo 24 px pri 11 px
+   pismu (pomor 2,18 mimo pas 1,15..1,6, typo-nasucho.js:185). Token
+   --apa-line-base = 1.4 (tokens.css:104) da 11 x 1,4 = 15,4 px, pomor 1,40.
+   Varianta --numeric (nize) vlastni font-size nema, dedi se z teto radky. */
 .pap-data-table .pap-data-table__head-cell {
   position: sticky;
   top: 0;
@@ -121,6 +125,7 @@
   background: var(--dat-surface-strong);
   color: var(--dat-ink-2);
   font-size: var(--apa-font-size-xs, var(--lg-font-size-xs, 0.75rem));
+  line-height: var(--apa-line-base, var(--lg-line-base, 1.4));
   font-weight: var(--apa-weight-semibold, 600);
   letter-spacing: 0.04em;
   text-align: left;
