@@ -100,6 +100,15 @@ const DESIGN = {
     "& .work-card-pad": { padding: "var(--apa-s4)" },
     "& .doc-foot": { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" },
   },
+  /* D80: koren body.app je pevny a nerolujici (preview/app.css:49), takze
+     text pod spodkem okna se neda doscrollovat. pretek-f5 nameril nadpis
+     Orders (4) na rect [65,1022,76,20] se 90 % plochy pod hranou 1024 px.
+     Dve mezery pred kartou objednavek z --apa-s4 (40) na --apa-s3 (24)
+     posouvaji nadpis o 2 x 16 = 32 bodu nahoru; zmereno na sestaveni
+     build-final: y 1021 -> 989, spodek 1044 -> 1012 < 1024. */
+  "@media (min-width: 768px) and (max-width: 1023px)": {
+    gap: "var(--apa-s3)",
+  },
   "@media (min-width: 1440px)": {
     px: "var(--apa-s4)",
     py: "var(--apa-s5)",
@@ -156,6 +165,11 @@ const DESIGN = {
     fontSize: "var(--apa-font-size-lg)",
     fontWeight: "var(--apa-weight-semibold)",
     lineHeight: "var(--apa-line-tight)",
+    /* D79 N07 (work.css:571) a D80: nadpis se zalamuje na libovolnem miste,
+       neorezava se. Zmereno 768 x 1024: Orders (4) ma 319 px sirky pri
+       20 px pisma a 23 px radku; pri rustu poctu objednavek se tedy zlomi
+       misto toho, aby presel pres separator karty. */
+    overflowWrap: "anywhere",
   },
   "& .work-card-sub": {
     margin: "0 0 var(--apa-s2)",
