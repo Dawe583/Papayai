@@ -17,10 +17,13 @@ import "./misc.css";
    preview/ui/tokens.css. Zadna nova barva, zadny novy odstup, zadny inset
    relief a zadny Liquid Glass v obsahove vrstve (HIG materials).
 
-   TRVANI HOOKY: jdi("pripojeni") na jedinem contained tlacitku (rohatka
-   prominence github=1, apple-gate-prominence.cjs:195-196), Chip role="status",
+   TRVANI HOOKY: data-go="pripojeni" na jedinem contained tlacitku, navigaci
+   ridi delegovany handler v app.js:2017 (pouze jedna cesta, bez duplicitniho
+   jdi pres onClick), rohatka prominence github=1, Chip role="status",
    empty state ma vlastni data-ui="github-empty" a ne data-ui="empty-state",
    aby prazdno.cjs:140 nevidel novy stav. Nadpis zustava h2, h1 drzi AppShell.
+   Pouze Chip je ziva oblast, prazdny stav nema role=status, aby se pri
+   odpojeni neoznamovaly najednou dve zive oblasti (WCAG 4.1.3).
 
    Komentare jsou ASCII cestina stejne jako puvodni soubor, zadne zakazane
    pomlcky (U+2010 az U+2015, U+2212). */
@@ -90,13 +93,20 @@ const STILY = {
     px: "var(--apa-s3)",
     gap: "var(--apa-s4)",
     "& .s4-card": { padding: "var(--apa-s4)" },
+    /* U1-4: sx ma specificitu (0,2,0), takze prebije mrtve pravidlo
+       misc.css:199-201 (0,1,0), ktere jinak nadpis od tabletu nikdy
+       nezvedne na 34 px. Bez teto vetve zustava titulek na 28 px. */
+    "& .s4-title": { fontSize: "var(--apa-font-size-hero)" },
   },
   "@media (min-width: 1440px)": {
     px: "var(--apa-s4)",
     gap: "var(--apa-s5)",
   },
 
-  /* Hlavicka. Mikronapis je akcentovy, ale smer urcuje slovo, ne barva. */
+  /* Hlavicka. Mikronapis je akcentovy, ale smer urcuje slovo, ne barva.
+     U1-2: apple-liquid-glass.md:162 a misc.css:36 zakazuji strojove
+     uppercase ornamenty, proto zde neni textTransform ani siry
+     letterSpacing. Vysledek je "Operations · GitHub" v normalnem rezu. */
   "& .s4-head": { minWidth: 0, margin: 0 },
   "& .s4-eyebrow": {
     margin: "0 0 var(--apa-s1)",
@@ -104,9 +114,7 @@ const STILY = {
     fontFamily: "var(--apa-font-family)",
     fontSize: "var(--apa-font-size-xs)",
     fontWeight: "var(--apa-weight-semibold)",
-    letterSpacing: "0.12em",
     lineHeight: "var(--apa-line-tight)",
-    textTransform: "uppercase",
   },
   "& .s4-title": {
     margin: 0,
@@ -173,10 +181,13 @@ const STILY = {
   },
 
   /* Cip statusu. Kapsle je tvar, vyznam nese slovo Connected / Not connected.
-     Barva --apa-success (5,40:1 s bilou) je doplnek, ne jediny nositel. */
+     Barva je doplnek, ne jediny nositel. Vyplnova --apa-success by na zvedle
+     plose --apa-surface-2 v Noci klesla na 2,58:1; --apa-success-text ma na
+     te same plose 5,85:1 ve Dni a 7,35:1 v Noci (tokens.css:137-139,195-202).
+     minHeight misto height cti Dynamic Type: pri 200 % muze popisek rust. */
   "& .MuiChip-root": {
     flexShrink: 0,
-    height: 28,
+    minHeight: 28,
     border: "1px solid var(--apa-separator)",
     borderRadius: "var(--apa-radius-capsule)",
     backgroundColor: "var(--apa-surface-2)",
@@ -186,8 +197,8 @@ const STILY = {
     fontWeight: "var(--apa-weight-semibold)",
   },
   "& .s4-chip--on": {
-    borderColor: "var(--apa-success)",
-    color: "var(--apa-success)",
+    borderColor: "var(--apa-success-text)",
+    color: "var(--apa-success-text)",
   },
 
   /* Textove stavy. Puvodni Box component="p" s inline sx se meni na cisty
@@ -235,8 +246,20 @@ const STILY = {
 
 export function GithubWorkspace() {
   const [pripojeno, setPripojeno] = useState(pripojen);
+  const [, setTick] = useState(0);
 
-  useEffect(() => subscribeDataChanged(() => setPripojeno(pripojen())), []);
+  /* U7-2: subscribeDataChanged obnovuje jen pripojeno z window.Etalon.gh.
+     Kdyz se zmeni db.pripojeni bez zmeny pripojeneho, React by pri stejnem
+     booleanu neprekreslil a cisla Connections/Active by zustala stara.
+     Inkremet ticku vynuti prepocet db casti bez zmeny geometrie ci textu. */
+  useEffect(
+    () =>
+      subscribeDataChanged(() => {
+        setPripojeno(pripojen());
+        setTick((t) => t + 1);
+      }),
+    [],
+  );
 
   const pripojeni = data().db?.pripojeni || [];
   const aktivni = pripojeni.filter((p) => p.active !== false).length;
@@ -276,7 +299,7 @@ export function GithubWorkspace() {
         </div>
 
         {!stav && (
-          <p className="s4-text" data-ui="github-empty" role="status">
+          <p className="s4-text" data-ui="github-empty">
             <GitHubIcon aria-hidden="true" />
             <span>
               GitHub is not connected yet. Add or enable a connection in
@@ -297,7 +320,6 @@ export function GithubWorkspace() {
             startIcon={<GitHubIcon aria-hidden="true" />}
             data-akce="pripojit"
             data-go="pripojeni"
-            onClick={() => window.Etalon?.app?.jdi?.("pripojeni")}
           >
             Connection settings
           </Button>
