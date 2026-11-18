@@ -389,6 +389,21 @@ function readModel() {
   };
 }
 
+/* Audit 245/32 F3: cteni modelu bezi v lazy initializeru useState (:460),
+   tedy behem renderu. Kdyz neni API jeste pripojene nebo Supabase vypadek,
+   puvodni try/catch neexistoval a cela obrazovka spadla do prazdna. Vyhozeni
+   chytime jednou a vratime prazdny model s chybou; retry (refresh) projde
+   touze cestou pres readModel, takze se pokusi znovu o documentsApi(). */
+const PRAZDNY_MODEL = { invoiceCount: 0, contractCount: 0, orderCount: 0, orders: [] };
+
+function nactiModel() {
+  try {
+    return { model: readModel(), error: null };
+  } catch (e) {
+    return { model: PRAZDNY_MODEL, error: e };
+  }
+}
+
 function formattedAmount(value) {
   return `${window.Etalon.data.cislo(value || 0)} Kc`;
 }
@@ -457,7 +472,8 @@ function OrdersTable({ orders }) {
 }
 
 export default function DocumentsWorkspace() {
-  const [model, setModel] = useState(readModel);
+  const [state, setState] = useState(nactiModel);
+  const { model, error } = state;
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState(null);
   const [orderOpen, setOrderOpen] = useState(false);
@@ -469,12 +485,21 @@ export default function DocumentsWorkspace() {
   const predchoziOtevreni = useRef(false);
   const [orderError, setOrderError] = useState(null);
 
-  const refresh = () => setModel(readModel());
+  /* Audit 245/32 F3: refresh je jedina cesta k obnoveni dat, vola ji
+     subscribeDataChanged i Retry v chybovem stave. */
+  const refresh = () => setState(nactiModel);
   useEffect(() => subscribeDataChanged(refresh), []);
 
   const archiveResults = useMemo(
-    () => submittedQuery !== null && submittedQuery.length >= 2 ? documentsApi().archivHledej(submittedQuery) : [],
-    [submittedQuery, model]
+    () => {
+      if (error || submittedQuery === null || submittedQuery.length < 2) return [];
+      try {
+        return documentsApi().archivHledej(submittedQuery);
+      } catch (e) {
+        return [];
+      }
+    },
+    [submittedQuery, model, error]
   );
 
   useEffect(() => {
@@ -541,7 +566,7 @@ export default function DocumentsWorkspace() {
   const exportAccounting = (format) => {
     const bundle = documentsApi().uctoBalicek();
     const csv = format === "csv";
-    const blob = new window.Blob([csv ? bundle.csv : bundle.json], { type: "text/plain;charset=utf-8" });
+    const blob = new window.Blob([csv ? bundle.csv : bundle.json], { type: csv ? "text/csv;charset=utf-8" : "application/json;charset=utf-8" });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url; link.download = csv ? "ucto.csv" : "ucto.json";
@@ -552,6 +577,21 @@ export default function DocumentsWorkspace() {
     window.Etalon.zvuk?.cvak?.("cedule");
     window.Etalon.app?.rekni?.("Exported");
   };
+
+  /* Audit 245/32 F3: chybovy stav misto prazdne obrazovky. Navrat je jeste
+     pred vypisem karet, aby v dome byl prave jeden empty-state (prazdno.cjs
+     :140-158) a zadny model-dependentni text nemohl spadnout. Retry je
+     outlined, aby v chybovem stave nevzniklo druhe contained tlacitko, a ma
+     44 px pres TOUCH (:32). */
+  if (error) {
+    return (
+      <Box className="work-root documents-workspace" data-view="dokumenty" data-ui="vision-documents" data-p="dokumenty" sx={DESIGN}>
+        <EmptyState role="status" icon="file-text" title="Could not load documents"
+          detail="Document data is unavailable. Check the connection and try again."
+          action={<Button variant="outlined" onClick={refresh} sx={TOUCH}>Retry</Button>} />
+      </Box>
+    );
+  }
 
   let archiveMessage;
   if (submittedQuery === null || !submittedQuery) {
@@ -582,10 +622,15 @@ export default function DocumentsWorkspace() {
         {/* D73 a tokens.css: MUI vrstva cerpa vyhradne --apa-* slovnik. Legacy
             --sN a --mat-separator patri staremu rendereru. Uz neni inline
             styl, ale cast DESIGN vyse, takze tokeny zustavaji na jednom miste. */}
+        {/* Audit 245/32 F1: input mel aria-label "Search invoices, orders and
+            contracts", ktery prepisoval viditelny MUI label "Search archive".
+            Jedno pole melo tri ruzna jmena (WCAG 2.5.3). Bez aria-label je
+            pristupnym jmenem viditelny label; role="search" a aria-label
+            formulare zustavaji netknuty. */}
         <Box component="form" role="search" aria-label="Search documents" onSubmit={searchArchive} className="doc-search">
           <TextField className="doc-field" type="search" fullWidth value={query} onChange={(e) => setQuery(e.target.value)}
             label="Search archive" placeholder="Number, client or supplier"
-            inputProps={{ "aria-label": "Search invoices, orders and contracts", autoComplete: "off" }} />
+            inputProps={{ autoComplete: "off" }} />
           <Button type="submit" variant="outlined" sx={TOUCH}>Search</Button>
         </Box>
         {/* EmptyState uz nese role="status" (Data.jsx:431), takze dalsi
