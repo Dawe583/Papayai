@@ -420,6 +420,9 @@ export function CaptureWorkspace() {
                       se v nem prepisal na undefined, takze pole nemelo dostupny
                       popis, ackoliv viditelna napoveda existovala. Slovni zneni
                       napovedy zustava doslovne stejne. */}
+                  {/* Audit 245/17 U4 C: chyba se predava do error, aby sdileny
+                      TextField nastavil aria-invalid a spojil pole s chybovou
+                      vetou, nejen s formularovym souhrnem. */}
                   <TextField
                     className="s1-field s1-measure"
                     id="capture-note"
@@ -435,6 +438,7 @@ export function CaptureWorkspace() {
                     rows={7}
                     fullWidth
                     helperText="New notes go to Inbox. Nothing is assigned without your action."
+                    error={error}
                     inputProps={{ "data-capture-draft": true }}
                     sx={APA.field}
                   />
@@ -463,9 +467,8 @@ export function CaptureWorkspace() {
                 {voiceState && (
                   <UiAlert urgency="status" severity="info" className="s1-status" sx={APA.status}>{voiceState}</UiAlert>
                 )}
-                {error && (
-                  <UiAlert severity="error" className="s1-status" sx={APA.status}>{error}</UiAlert>
-                )}
+                {/* Audit 245/17 U4 C: chyba se vykresluje v TextField pres
+                    error, puvodni UiAlert by stejnou vetu oznamil dvakrat. */}
                 {/* Potvrzeni pouziva action slot sdileneho UiAlert, aby akce
                     nebyla soucasti textu zpravy (audit 196 G4). */}
                 {savedId && (
@@ -491,8 +494,11 @@ export function CaptureWorkspace() {
                 <Typography variant="h6" component="h3" sx={APA.railTitle}>Recent notes</Typography>
                 {/* Cip popisuje seznam pod nadpisem, ne pocet Inboxu (ten
                     uz ukazuje samostatna metrika). Drive se cislo s nadpisem
-                    nesedelo, byly-li mezi poslednimi zaznamy i zarazene. */}
-                <Chip size="small" label={String(recent.length)} sx={APA.chip} />
+                    nesedelo, byly-li mezi poslednimi zaznamy i zarazene.
+                    Audit 245/17 U4 D pridava pojmenovani pro ctecku, hole
+                    cislo by znelo bez souvislosti. */}
+                <Chip size="small" label={String(recent.length)}
+                  aria-label={`${recent.length} recent notes`} sx={APA.chip} />
               </div>
               {/* Sdileny EmptyState vystupoval drive bez symbolu (audit 196
                   G1). Ikona file-text prichazi z lokalni sady pres AppIcon,
