@@ -1,18 +1,17 @@
-/* D86 - MUI theme odvozeny from CSS tokenu. */
+/* D86 - MUI theme. MUI potrebuje konkretni barvy (ne CSS var),
+   proto drzi hex hodnoty shodne s tokeny v tokens.css. */
 import { createTheme } from "@mui/material/styles";
-
-const v = (name) => `var(--${name})`;
 
 export const theme = createTheme({
   palette: {
     mode: "light",
-    primary: { main: v("accent"), contrastText: v("accent-contrast") },
-    error: { main: v("danger") },
-    success: { main: v("success") },
-    warning: { main: v("warning") },
-    background: { default: v("bg"), paper: v("surface-2") },
-    text: { primary: v("text"), secondary: v("text-secondary") },
-    divider: v("separator"),
+    primary: { main: "#1a73d6", contrastText: "#ffffff" },
+    error: { main: "#c62836" },
+    success: { main: "#1a7f5a" },
+    warning: { main: "#a85c00" },
+    background: { default: "#ffffff", paper: "#ffffff" },
+    text: { primary: "#1c2430", secondary: "#5a6675" },
+    divider: "#dce3ec",
   },
   shape: { borderRadius: 10 },
   spacing: 8,
@@ -29,7 +28,7 @@ export const theme = createTheme({
     },
     MuiTextField: { defaultProps: { variant: "outlined", fullWidth: true } },
     MuiOutlinedInput: {
-      styleOverrides: { root: { borderRadius: 10, background: v("surface-2") } },
+      styleOverrides: { root: { borderRadius: 10, background: "#ffffff" } },
     },
     MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
     MuiCard: { defaultProps: { elevation: 0 } },
