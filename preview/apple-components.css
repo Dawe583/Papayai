@@ -789,18 +789,21 @@ body:is(.skin-den,.skin-noc).app .view .s-dokumenty .neu-card-well {
     border: 1px solid var(--mat-separator) !important;
   }
 }
+/* V6-11: dotykovy cil vnitrnich tlacitek segmentu byl 38 px, pod 44 px
+   z preview/soucastky-test.js:28-32 a knihovna.css:4972. Kontejner 52 px
+   necha 44 px cil vejit se do 4 px polstare. */
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) {
   display: flex;
   align-items: center;
   gap: 4px;
-  min-height: 48px;
+  min-height: 52px;
   padding: 4px;
   border: 1px solid var(--ui-surface-line);
   border-radius: 15px;
   background: color-mix(in srgb, var(--ui-ink) 4%, var(--ui-panel));
 }
 body:is(.skin-den,.skin-noc).app .view :is(.q-segmenty,.pipeline-switch,.q-tabs,.q-menu-lista) :is(button,[role="tab"],[role="radio"]) {
-  min-height: 38px;
+  min-height: var(--ui-control-height);
   border: 0 !important;
   border-radius: 11px !important;
   color: var(--ui-ink-muted);
