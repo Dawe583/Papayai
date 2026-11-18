@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Autocomplete, Box, Card, CardContent, Checkbox, List, ListItem, Tab, Tabs, Typography,
 } from "@mui/material";
@@ -56,8 +56,13 @@ function dateLabel(timestamp) {
 
 function sourceLabel(source) {
   if (source === "hlas") return "Voice";
-  if (source === "psaní") return "Typed";
-  return source || "Capture";
+  // Audit 245/18 U1-6: 'psaní' a 'text' oznacuji tutéz kategorii. Drive se
+  // surovy 'text' z fixture vzhledu propoustel do UI jako male pismeno.
+  if (source === "psaní" || source === "text") return "Typed";
+  if (!source) return "Capture";
+  // Cizí nebo neznamy zdroj nesmi vypisovat interni hodnotu. Anglicky
+  // popisek drzi UI v souladu s 21-slovnikem.
+  return "Other";
 }
 
 function noteText(note) {
@@ -82,6 +87,18 @@ export function InboxWorkspace() {
 
   useEffect(() => subscribeDataChanged(() => setVersion((current) => current + 1)), []);
 
+  // Audit 245/18 U7-1: activeId se inicializoval jeste pred daty ze Supabase
+  // (sklad.js spousti prvni stazeni az za 600 ms). Bez tohoto by pravá karta
+  // zustala na 'Select a note', dokud uzivatel nekliknul. Ref zarucuje jedno
+  // auto-vybrani pri prvním naplneni, bez zpetneho otevirani po fileOne.
+  const autoSelected = useRef(false);
+  useEffect(() => {
+    if (!autoSelected.current && model.inbox.length > 0) {
+      autoSelected.current = true;
+      setActiveId(model.inbox[0].id);
+    }
+  }, [model.inbox]);
+
   useEffect(() => {
     if (activeId && !model.inbox.some((item) => item.id === activeId)) {
       setActiveId(model.inbox[0]?.id || null);
@@ -90,11 +107,18 @@ export function InboxWorkspace() {
 
   const active = model.inbox.find((item) => item.id === activeId) || null;
   const visible = model.inbox.slice(0, limit);
-  const suggestions = [...new Set(model.inbox.map((item) => item.navrh).filter(Boolean))].length;
+  // Audit 245/18 U7-8: navrh muze ukazovat na smazanou zakazku. Pocitat jen
+  // vazby, pro ktere jobsById skutecne ma cil, aby karta 'Where it lands'
+  // netvrdila rozpad, ktery v datech neexistuje.
+  const suggestions = [...new Set(
+    model.inbox.map((item) => item.navrh).filter((id) => id && model.jobsById.has(id))
+  )].length;
 
+  // Audit 245/18 U7-2: drive [activeId, version] prepisovalo rucne zvoleny
+  // 'Link to a job' pri kazdem data eventu. Nastavovat jen pri zmene zaznamu.
   useEffect(() => {
     setTargetJobId(active?.navrh || active?.vazba || "");
-  }, [activeId, version]);
+  }, [activeId]);
 
   const toggleSelected = (id) => setSelectedIds((current) => {
     const next = new Set(current);
@@ -158,7 +182,9 @@ export function InboxWorkspace() {
   // Radek mel drive stejnou slepou vetu jako fileOne, ale bez kontroly
   // vysledku. Bez overeni by tvrdil uspech i po nezdarem zapise.
   const fileRow = (item) => {
-    if (!item.navrh) return;
+    // Audit 245/18 U7-8: bez kontroly existence by tlacitko File tvrdilo cil
+    // i u smazane zakazky a popisek rikal 'No job suggested'.
+    if (!model.jobsById.has(item.navrh)) return;
     const vraceni = ulozUndo([item.id], "Note filed.");
     data().zarad(item.id, item.navrh);
     const filed = data().db.zapisy.find((note) => note.id === item.id)?.zarazeno;
@@ -247,6 +273,9 @@ export function InboxWorkspace() {
   // tvrdila rozpad podle osoby, ktery neukazovala. Pocet cte z realnych
   // zaznamu; zadne jmeno se nevymysli.
   const people = [...new Set(model.inbox.map((note) => note.kdo).filter(Boolean))];
+  // Audit 245/18 U1-6: zdroje odvozujeme z dat, ne z pevneho pole. Zapis se
+  // zdrojem 'text' z fixture i cizí zdroj ze synchronizace tak maji radek.
+  const sources = [...new Set(model.inbox.map((note) => note.zdroj).filter(Boolean))];
   // data.js:6626 usazeno() rika, zda uz pripoj() naplnil pamet. Bez
   // pripojeni je seznam prazdny, ne „zadne zapisy“; aria-busy to rika
   // pomoci bez falesneho spinneru a bez zmeny viditelneho obsahu.
@@ -288,7 +317,8 @@ export function InboxWorkspace() {
         // vypln z action-selected, bez zmeny velikosti ci poradi.
         '& .s1-row-active': {
           backgroundColor: 'var(--apa-action-selected)',
-          borderRadius: 'var(--apa-radius-control)',
+          // Audit 245/18 U1-4: aktivni radek je obsahova vrstva, ne ovladac.
+          borderRadius: 'var(--apa-radius-card, var(--apa-radius-control))',
         },
         // Karty i callout berou povrch, okraj a polomer z --apa-*. drive
         // s1-metric-callout (today.css:77) mel border-style bez width,
@@ -296,7 +326,7 @@ export function InboxWorkspace() {
         '& .s1-section': {
           backgroundColor: 'var(--apa-surface)',
           borderColor: 'var(--apa-separator)',
-          borderRadius: 'var(--apa-radius-control)',
+          borderRadius: 'var(--apa-radius-card, var(--apa-radius-control))',
         },
         // D80: pretek-f5 nameril 4 radky tridy A na hromadce, vzdy "By
         // source" v karte hromadkaZdroje na 768 (rect 425,1015,72,15,
@@ -312,7 +342,7 @@ export function InboxWorkspace() {
         },
         '& .s1-metric-callout': {
           border: '1px solid var(--apa-separator)',
-          borderRadius: 'var(--apa-radius-control)',
+          borderRadius: 'var(--apa-radius-card, var(--apa-radius-control))',
           backgroundColor: 'var(--apa-surface)',
           padding: 'var(--apa-s2)',
         },
@@ -327,10 +357,25 @@ export function InboxWorkspace() {
         // Barva zpravy zustava v tokenovem slovniku i v Noci; MUI palette
         // odvozuje od light hex (theme.jsx:192-232). data-severity je na
         // UiAlert vzdy (Overlays.jsx:606), takze select nepotrebuje class.
-        '& .ui-alert[data-severity="success"]': { borderColor: 'var(--apa-success)', color: 'var(--apa-text)' },
-        '& .ui-alert[data-severity="error"]': { borderColor: 'var(--apa-danger)', color: 'var(--apa-text)' },
-        '& .ui-alert[data-severity="warning"]': { borderColor: 'var(--apa-warning)', color: 'var(--apa-text)' },
-        '& .ui-alert[data-severity="info"]': { borderColor: 'var(--apa-accent)', color: 'var(--apa-text)' },
+        // Audit 245/18 U1-5: MUI pocita standard variantne svetly podklad i v
+        // Noci (theme.jsx drzi mode light), takze --apa-text na nem splival.
+        // Podklad i ikonu vazeme na tokeny; text zpravy zustava --apa-text.
+        '& .ui-alert[data-severity="success"]': {
+          borderColor: 'var(--apa-success)', color: 'var(--apa-text)', backgroundColor: 'var(--apa-surface)',
+          '& .MuiAlert-icon': { color: 'var(--apa-success-text)' },
+        },
+        '& .ui-alert[data-severity="error"]': {
+          borderColor: 'var(--apa-danger)', color: 'var(--apa-text)', backgroundColor: 'var(--apa-surface)',
+          '& .MuiAlert-icon': { color: 'var(--apa-danger-text)' },
+        },
+        '& .ui-alert[data-severity="warning"]': {
+          borderColor: 'var(--apa-warning)', color: 'var(--apa-text)', backgroundColor: 'var(--apa-surface)',
+          '& .MuiAlert-icon': { color: 'var(--apa-warning-text)' },
+        },
+        '& .ui-alert[data-severity="info"]': {
+          borderColor: 'var(--apa-accent)', color: 'var(--apa-text)', backgroundColor: 'var(--apa-surface)',
+          '& .MuiAlert-icon': { color: 'var(--apa-accent-text)' },
+        },
         // today.css:185 dal vsem focus ring currentColor, ktery na
         // akcentovem tlacitku nema mereny kontrast. --apa-focus ma
         // 5,42:1 v Dni a 5,76:1 v Noci (tokens.css:95,126). Obrys je
@@ -396,6 +441,10 @@ export function InboxWorkspace() {
                 <Tabs
                   value={data().filtr("hromadka")}
                   onChange={(_, value) => {
+                    // Audit 245/18 U1-2: vyber z predchoziho filtru by jinak
+                    // prepnuti Me/Everyone nechal a hromadna akce by zasahla
+                    // i zaznamy, ktere uz uzivatel nevidí. Mazani je nevratne.
+                    clearSelection();
                     data().nastavFiltr("hromadka", value);
                     setVersion((current) => current + 1);
                   }}
@@ -467,7 +516,16 @@ export function InboxWorkspace() {
                               File mohlo ctenecce rict, proc je pripadne
                               neaktivni. Text ani hook se nemeni. */}
                           <Typography variant="caption" id={`inbox-navrh-${item.id}`}
-                            sx={{ color: job ? 'var(--apa-accent)' : 'var(--apa-text-tertiary)' }}>
+                            // Audit 245/18 U1-1: na otevrenem radku je podklad
+                            // --apa-action-selected a akcent (3,11:1 v Noci)
+                            // i tertiary (4,41:1) klesaji pod 4,5:1. Vybrany
+                            // radek proto bere plny --apa-text, vyber nese
+                            // i tak border a aria-pressed.
+                            sx={{
+                              color: activeId === item.id
+                                ? 'var(--apa-text)'
+                                : job ? 'var(--apa-accent)' : 'var(--apa-text-tertiary)',
+                            }}>
                             {job ? `Suggested job · ${job.name}` : "No job suggested"}
                           </Typography>
                         </div>
@@ -475,7 +533,7 @@ export function InboxWorkspace() {
                           <Button className="s1-hit" size="small" variant="secondary"
                             data-capture-file-note={item.id} data-akce="svihZarad" data-id={item.id}
                             aria-describedby={`inbox-navrh-${item.id}`}
-                            disabled={!item.navrh} onClick={() => fileRow(item)}>
+                            disabled={!job} onClick={() => fileRow(item)}>
                             File
                           </Button>
                           <Button className="s1-hit" size="small" variant="text"
@@ -493,16 +551,19 @@ export function InboxWorkspace() {
                   <EmptyState
                     icon="inbox"
                     title="Nothing in the inbox"
-                    detail="Capture a thought or forward a note here to get started."
+                    // Audit 245/18 U5: slovo 'forward' nemá v repozitáři
+                    // zadnou implementaci, HIG Responsibility zakazuje tvrdit
+                    // neexistující cestu. Titulek zůstává pinovaný v prazdno.cjs.
+                    detail="Capture a thought here to get started."
                     action={<Button className="s1-hit" variant="primary" data-go="zapis"
                       data-p="hromadkaPrazdnoTlacitko"
                       onClick={() => navigate("zapis")}>Capture</Button>}
                     // D79: prazdny stav dostane stejny tokenovy povrch jako
                     // karty; nadpis a detail cerpaji kontrastni --apa-* barvy.
-                    // Nazev, detail a data-ui hooky zustavaji doslovne stejne.
+                    // Audit 245/18 U1-4: empty state je karta, ne ovladac.
                     sx={{
                       border: '1px solid var(--apa-separator)',
-                      borderRadius: 'var(--apa-radius-control)',
+                      borderRadius: 'var(--apa-radius-card, var(--apa-radius-control))',
                       backgroundColor: 'var(--apa-surface)',
                       '& .pap-data-empty__title': { color: 'var(--apa-text)' },
                       '& .pap-data-empty__detail': { color: 'var(--apa-text-secondary)' },
@@ -569,8 +630,12 @@ export function InboxWorkspace() {
                     options={model.jobs}
                     value={target || null}
                     onChange={(_, job) => setTargetJobId(job?.id || "")}
+                    // Audit 245/18 U7-3: bez clearable slo u zaznamu s navrhem
+                    // vypnout vazbu jen pres tlacitko 'File without a job'.
+                    clearable
                     getOptionLabel={(job) => `${job.name} · ${job.client}`}
-                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                    // Audit 245/18 U7-4: defensive proti null value.
+                    isOptionEqualToValue={(option, value) => option.id === value?.id}
                     renderInput={(params) => (
                       <TextField {...params} label="Link to a job" data-capture-job-picker />
                     )}
@@ -648,9 +713,10 @@ export function InboxWorkspace() {
                   detail="Choose one item to inspect its full text, confirm a suggested job, or keep it unlinked."
                   // Stejny tokenovy povrch jako v seznamu, bez zmeny textu
                   // nebo hooku, ktere cte brana prazdno (prazdno.cjs:99).
+                  // Audit 245/18 U1-4: empty state je karta, ne ovladac.
                   sx={{
                     border: '1px solid var(--apa-separator)',
-                    borderRadius: 'var(--apa-radius-control)',
+                    borderRadius: 'var(--apa-radius-card, var(--apa-radius-control))',
                     backgroundColor: 'var(--apa-surface)',
                     '& .pap-data-empty__title': { color: 'var(--apa-text)' },
                     '& .pap-data-empty__detail': { color: 'var(--apa-text-secondary)' },
@@ -665,7 +731,7 @@ export function InboxWorkspace() {
               <Typography variant="h6" component="h2" gutterBottom>By source</Typography>
               {model.inbox.length ? (
                 <List className="s1-list" aria-label="Notes by source">
-                  {["hlas", "psaní"].map((source) => {
+                  {sources.map((source) => {
                     const count = model.inbox.filter((note) => note.zdroj === source).length;
                     return count ? (
                       <ListItem disableGutters className="s1-row" key={source}
@@ -724,6 +790,13 @@ export function InboxWorkspace() {
         open={deleteIds.length > 0}
         onClose={() => setDeleteIds([])}
         title={deleteIds.length === 1 ? "Delete note" : "Delete notes"}
+        // Audit 245/18 U4: nevratne mazani nesmi zmizet Escape ani klikem do
+        // pozadi (UiDialog variant alert). Description se propise do
+        // aria-describedby, takze ctenecka slysi i 'This cannot be undone'.
+        variant="alert"
+        description={deleteIds.length === 1
+          ? "This permanently removes one note from your account. This cannot be undone."
+          : `This permanently removes ${deleteIds.length} notes from your account. This cannot be undone.`}
         actions={
           <>
             <Button variant="text" onClick={() => setDeleteIds([])}>
@@ -734,13 +807,7 @@ export function InboxWorkspace() {
             </Button>
           </>
         }
-      >
-        <Typography className="s1-measure" variant="body2">
-          {deleteIds.length === 1
-            ? "This permanently removes one note from your account. This cannot be undone."
-            : `This permanently removes ${deleteIds.length} notes from your account. This cannot be undone.`}
-        </Typography>
-      </UiDialog>
+      />
     </Box>
   );
 }
