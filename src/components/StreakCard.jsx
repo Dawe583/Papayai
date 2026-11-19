@@ -1,5 +1,4 @@
 /* D87 - streak karta. Pocet dnu je odvozen vyhradne z dat vlastnich poznimek. */
-import React from "react";
 import { Flame } from "lucide-react";
 
 /* V datech neexistuji zadne socialni udaje: zadne avatary, zadne zebricky,
