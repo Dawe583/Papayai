@@ -1,0 +1,297 @@
+/* D89 - styly trendu: sentiment, prave trendujici mince a kategorie trhu.
+   Vsechny barevne a rozvrhove hodnoty jdou pres var() z design tokenu.
+   Komentare cesky bez diakritiky, bez zakazanych pomlcek a bez CJK znaku. */
+
+/* ------------------------------------------------------------------ */
+/* Kruhovy indikator Fear and Greed                                    */
+/* ------------------------------------------------------------------ */
+
+.gauge {
+  --gauge-scale: 1;
+  width: calc(var(--gauge-size) * var(--gauge-scale));
+  height: calc(var(--gauge-size) * var(--gauge-scale));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gauge-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+/* Pozadi drahy kruhu. */
+.gauge-track {
+  fill: none;
+  stroke: var(--border, var(--separator));
+  stroke-width: var(--gauge-stroke);
+}
+
+/* Vyplnena cast, barvu nastavuje rodic pres currentColor. */
+.gauge-fill {
+  fill: none;
+  stroke-width: var(--gauge-stroke);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: drop-shadow(0 0 var(--s1) currentColor);
+}
+
+/* Stredovy popisek pres celu plochu kruhu. */
+.gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--s1);
+  pointer-events: none;
+}
+
+/* Velke cislo s tabulkovymi cislicemi. */
+.gauge-value {
+  font-size: calc(var(--gauge-size) * 0.28 * var(--gauge-scale));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-tight);
+  color: var(--text, var(--n8));
+}
+
+/* Maly popisek pod cislem. */
+.gauge-label {
+  font-size: calc(var(--font-root) * 0.7);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary, var(--n7));
+}
+
+/* ------------------------------------------------------------------ */
+/* Pohled trendu a sekce                                               */
+/* ------------------------------------------------------------------ */
+
+.trends-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--s2);
+}
+
+.app-section {
+  margin-top: var(--s4);
+}
+
+.app-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-bottom: var(--s2);
+}
+
+.app-section-head h2 {
+  margin: 0;
+  font-size: var(--font-section);
+  color: var(--text, var(--n8));
+}
+
+/* Prazdne stavy sdili vzhled napric vsemi tremi zdroji. */
+.app-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--s2);
+  padding: var(--s5) var(--s2);
+  border: 1px dashed var(--border, var(--separator));
+  border-radius: var(--radius-card);
+  background: var(--surface, var(--n1));
+}
+
+.app-empty-detail {
+  margin: 0;
+  color: var(--text-secondary, var(--n7));
+  max-width: 52ch;
+}
+
+/* ------------------------------------------------------------------ */
+/* Seznam prave trendujicich minci                                     */
+/* ------------------------------------------------------------------ */
+
+.crypto-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  border: 1px solid var(--border, var(--separator));
+  border-radius: var(--radius-card);
+  background: var(--surface, var(--n1));
+  padding: var(--s2);
+}
+
+.crypto-card__item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Radek je tlacitko, prevezme chovani navigacniho tlacitka. */
+.app-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--border, var(--separator));
+  border-radius: var(--radius-control);
+  background: var(--surface-2, var(--n2));
+  color: var(--text, var(--n8));
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-nav-btn:hover {
+  border-color: var(--accent, var(--focus));
+  color: var(--text, var(--n8));
+}
+
+/* Poradi mince, pevna sirka kvuli zarovnani sloupcu. */
+.trending-list__rank {
+  flex: 0 0 auto;
+  min-width: var(--s3);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text-meta, var(--n6));
+}
+
+/* Maly obrazek mince. */
+.trending-list__thumb {
+  flex: 0 0 auto;
+  width: var(--s3);
+  height: var(--s3);
+  border-radius: var(--radius-capsule);
+  object-fit: cover;
+  background: var(--surface-3, var(--n2));
+}
+
+.crypto-card__symbol {
+  flex: 0 0 auto;
+  text-transform: uppercase;
+  font-size: calc(var(--font-root) * 0.75);
+  letter-spacing: 0.1em;
+  color: var(--text-secondary, var(--n7));
+}
+
+.crypto-card__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text, var(--n8));
+}
+
+/* Skore se tlaCi na pravou stranu radku. */
+.trending-list__score {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent, var(--focus));
+}
+
+/* ------------------------------------------------------------------ */
+/* Mrizka kategorii trhu                                               */
+/* ------------------------------------------------------------------ */
+
+/* Inline styl komponenty ridi pocet sloupcu, trida jen doplni sirku. */
+.category-grid {
+  width: 100%;
+}
+
+/* Nacitani jen ztlumi obsah, zadne falesne radky. */
+.category-grid--loading {
+  opacity: 0.6;
+}
+
+.category-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+  padding: var(--s2);
+  border: 1px solid var(--border, var(--separator));
+  border-radius: var(--radius-card);
+  background: var(--surface, var(--n1));
+}
+
+.category-tile__name {
+  font-weight: 600;
+  color: var(--text, var(--n8));
+}
+
+.category-tile__cap {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-meta, var(--n6));
+}
+
+/* Smer nese znamenko z formatPercent, barva je jen doplnek. */
+.category-tile__change {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary, var(--n7));
+}
+
+.category-tile__change--up {
+  color: var(--success);
+}
+
+.category-tile__change--down {
+  color: var(--danger);
+}
+
+/* ------------------------------------------------------------------ */
+/* Mala obrazovka                                                      */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 640px) {
+  .trends-view {
+    gap: var(--s2);
+    padding: var(--s1);
+  }
+
+  .app-section {
+    margin-top: var(--s3);
+  }
+
+  .app-nav-btn {
+    flex-wrap: wrap;
+    gap: var(--s1);
+  }
+
+  .crypto-card__name {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+
+  .trending-list__score {
+    margin-left: 0;
+  }
+
+  .category-tile {
+    padding: var(--s1);
+  }
+}
+
+/* Bez prechodu pri pozadavku na snazeny pohyb. */
+@media (prefers-reduced-motion: reduce) {
+  .gauge-fill {
+    transition: none;
+  }
+}
