@@ -3,23 +3,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import {
+  Cloud,
   Download,
   HardDrive,
-  LogOut,
   ShieldCheck,
   Trash2,
   Upload,
-  UserRound,
-  Wifi,
-  WifiOff,
 } from "lucide-react";
 import { useStore } from "../data/store";
 import { readStorageStatus } from "../data/idb";
-import { configured, currentUser, signIn, signOut } from "../data/client";
 import { downloadText, toJSON } from "../data/export";
 import { localDate, validateWorkspaceBackup } from "../data/records";
 import AppearanceStudio from "../components/AppearanceStudio";
 import Card from "../components/Card";
+import SupabaseCloudPanel from "../components/SupabaseCloudPanel";
 
 const MARKET_KEY = "papayai-market-v1";
 const PORTFOLIO_KEY = "papayai-portfolio-v1";
@@ -29,6 +26,7 @@ const LOCAL_COLLECTIONS = [
   { key: "clients", label: "Clients" },
   { key: "payments", label: "Payments" },
   { key: "invoices", label: "Invoices" },
+  { key: "subscriptions", label: "Subscriptions" },
   { key: "deadlines", label: "Deadlines" },
   { key: "promises", label: "Promises" },
   { key: "notes", label: "Notes" },
@@ -53,15 +51,9 @@ export default function Settings() {
     attentionCount,
     storagePersisted,
     notify,
-    refresh,
     replaceAllData,
     clearAllData,
   } = useStore();
-  const [user, setUser] = useState(null);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
   const [backupError, setBackupError] = useState("");
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
   const [runtime, setRuntime] = useState({
@@ -76,16 +68,6 @@ export default function Settings() {
     badgeSupported:
       typeof navigator !== "undefined" && typeof navigator.setAppBadge === "function",
   });
-
-  useEffect(() => {
-    let aktivni = true;
-    currentUser().then((u) => {
-      if (aktivni) setUser(u);
-    });
-    return () => {
-      aktivni = false;
-    };
-  }, []);
 
   useEffect(() => {
     let aktivni = true;
@@ -134,40 +116,6 @@ export default function Settings() {
     () => pocty.reduce((sum, item) => sum + item.count, 0),
     [pocty]
   );
-
-  async function prihlasit(e) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      const vysledek = await signIn(email.trim(), password);
-      if (vysledek && vysledek.error) {
-        setError(vysledek.error.message || "Sign in failed.");
-        notify("Sign in failed.", "error");
-        return;
-      }
-      setUser(await currentUser());
-      setPassword("");
-      await refresh();
-      notify("Signed in.", "success");
-    } catch (err) {
-      setError((err && err.message) || "Sign in failed.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function odhlasit() {
-    setBusy(true);
-    try {
-      await signOut();
-      setUser(null);
-      await refresh();
-      notify("Signed out.");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   const exportovatZalohu = () => {
     setBackupError("");
@@ -334,91 +282,13 @@ export default function Settings() {
         </Card>
       </section>
 
-      <section className="app-section">
+      <section className="app-section" aria-labelledby="cloud-sync-heading">
         <div className="app-section-head">
-          <h2>
-            <UserRound size={20} aria-hidden="true" /> Account
+          <h2 id="cloud-sync-heading">
+            <Cloud size={20} aria-hidden="true" /> Cloud Sync & Account
           </h2>
         </div>
-        <Card>
-          {user ? (
-            <div className="form-stack">
-              <div>{user.email}</div>
-              <div className="form-actions-bar">
-                <Button
-                  variant="outlined"
-                  startIcon={<LogOut size={18} aria-hidden="true" />}
-                  onClick={odhlasit}
-                  disabled={busy}
-                >
-                  Sign out
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={prihlasit} className="form-stack">
-              <div className="form-field">
-                <label className="form-label" htmlFor="settings-email">
-                  Email
-                </label>
-                <input
-                  id="settings-email"
-                  className="form-input"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="form-field">
-                <label className="form-label" htmlFor="settings-password">
-                  Password
-                </label>
-                <input
-                  id="settings-password"
-                  className="form-input"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-              {error ? (
-                <p role="alert" className="form-error">
-                  {error}
-                </p>
-              ) : null}
-              <div className="form-actions-bar">
-                <Button type="submit" variant="contained" disabled={busy}>
-                  {busy ? "Signing in..." : "Sign in"}
-                </Button>
-              </div>
-            </form>
-          )}
-        </Card>
-      </section>
-
-      <section className="app-section">
-        <div className="app-section-head">
-          <h2>Connection</h2>
-        </div>
-        <Card>
-          <p
-            role="status"
-            style={{ display: "flex", alignItems: "center", gap: "var(--s1)", margin: 0 }}
-          >
-            {configured ? (
-              <Wifi size={20} aria-hidden="true" />
-            ) : (
-              <WifiOff size={20} aria-hidden="true" />
-            )}
-            {configured
-              ? "Supabase is configured."
-              : "Local-first mode active. Supabase is not configured."}
-          </p>
-        </Card>
+        <SupabaseCloudPanel />
       </section>
 
       {clearDialogOpen ? (

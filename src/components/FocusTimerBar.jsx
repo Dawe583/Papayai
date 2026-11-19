@@ -1,0 +1,237 @@
+/* D100 - kompaktni Focus Timer widget pro zakazky (25m / 50m / Stopwatch).
+   Uklada odpracovany blok do job.data.sessions pres store.logFocusSession. */
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@mui/material";
+import { Check, Pause, Play, RotateCcw, Timer } from "lucide-react";
+import Segmented from "./Segmented";
+
+const STORAGE_KEY = "papayai-focus-timer-v1";
+const MODES = [
+  { value: "25m", label: "25m" },
+  { value: "50m", label: "50m" },
+  { value: "stopwatch", label: "Stopwatch" },
+];
+
+function targetSecondsForMode(mode) {
+  if (mode === "25m") return 25 * 60;
+  if (mode === "50m") return 50 * 60;
+  return 0;
+}
+
+function readTimerState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeTimerState(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    /* private mode */
+  }
+}
+
+function formatClock(totalSeconds) {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  const mm = String(mins).padStart(2, "0");
+  const ss = String(secs).padStart(2, "0");
+  return hrs > 0 ? String(hrs) + ":" + mm + ":" + ss : mm + ":" + ss;
+}
+
+export default function FocusTimerBar({ jobs, onLogSession }) {
+  const liveJobs = useMemo(
+    () => (Array.isArray(jobs) ? jobs.filter((j) => j && !j.smazano && j.id) : []),
+    [jobs]
+  );
+
+  const [state, setState] = useState(() => {
+    const saved = readTimerState();
+    return {
+      mode: saved?.mode || "25m",
+      jobId: saved?.jobId || "",
+      running: Boolean(saved?.running),
+      startedAtMs: saved?.startedAtMs || null,
+      accumulatedSec: Number(saved?.accumulatedSec) || 0,
+      sessionStartIso: saved?.sessionStartIso || null,
+      note: saved?.note || "",
+    };
+  });
+
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const activeJobId = useMemo(() => {
+    if (state.jobId && liveJobs.some((j) => String(j.id) === String(state.jobId))) {
+      return String(state.jobId);
+    }
+    const firstActive = liveJobs.find((j) => Number(j.faze) < 6) || liveJobs[0];
+    return firstActive ? String(firstActive.id) : "";
+  }, [state.jobId, liveJobs]);
+
+  useEffect(() => {
+    writeTimerState({ ...state, jobId: activeJobId });
+  }, [state, activeJobId]);
+
+  useEffect(() => {
+    if (!state.running) return undefined;
+    const id = window.setInterval(() => setNowMs(Date.now()), 500);
+    return () => window.clearInterval(id);
+  }, [state.running]);
+
+  const elapsedSec = state.running && state.startedAtMs
+    ? state.accumulatedSec + Math.max(0, Math.floor((nowMs - state.startedAtMs) / 1000))
+    : state.accumulatedSec;
+
+  const targetSec = targetSecondsForMode(state.mode);
+  const displaySec =
+    state.mode === "stopwatch" ? elapsedSec : Math.max(0, targetSec - elapsedSec);
+  const loggedMinutes = Math.max(elapsedSec >= 60 ? Math.round(elapsedSec / 60) : 0, 0);
+
+  const toggleRun = () => {
+    const now = Date.now();
+    setNowMs(now);
+    if (state.running) {
+      const nextAcc = state.startedAtMs
+        ? state.accumulatedSec + Math.max(0, Math.floor((now - state.startedAtMs) / 1000))
+        : state.accumulatedSec;
+      setState((prev) => ({
+        ...prev,
+        running: false,
+        startedAtMs: null,
+        accumulatedSec: nextAcc,
+      }));
+    } else {
+      setState((prev) => ({
+        ...prev,
+        running: true,
+        startedAtMs: now,
+        sessionStartIso: prev.sessionStartIso || new Date(now).toISOString(),
+      }));
+    }
+  };
+
+  const resetTimer = () => {
+    setState((prev) => ({
+      ...prev,
+      running: false,
+      startedAtMs: null,
+      accumulatedSec: 0,
+      sessionStartIso: null,
+    }));
+  };
+
+  const changeMode = (nextMode) => {
+    setState((prev) => ({
+      ...prev,
+      mode: nextMode,
+      running: false,
+      startedAtMs: null,
+      accumulatedSec: 0,
+      sessionStartIso: null,
+    }));
+  };
+
+  const saveBlock = () => {
+    if (!activeJobId) return;
+    const minutesToSave =
+      elapsedSec >= 60 ? Math.round(elapsedSec / 60) : state.mode === "stopwatch" ? 0 : Math.max(1, Math.round(elapsedSec / 60));
+    if (minutesToSave <= 0) return;
+    const ok = onLogSession(activeJobId, {
+      minutes: minutesToSave,
+      note: state.note.trim(),
+      startedAt: state.sessionStartIso || new Date().toISOString(),
+    });
+    if (ok) {
+      setState((prev) => ({
+        ...prev,
+        running: false,
+        startedAtMs: null,
+        accumulatedSec: 0,
+        sessionStartIso: null,
+        note: "",
+      }));
+    }
+  };
+
+  if (liveJobs.length === 0) return null;
+
+  return (
+    <section className="app-section" aria-label="Focus timer">
+      <div className="focus-timer-bar">
+        <div className="focus-timer-bar__left">
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <Timer size={20} color="var(--accent)" aria-hidden="true" />
+            <span className="focus-timer-bar__clock" aria-live="off">
+              {formatClock(displaySec)}
+            </span>
+          </div>
+
+          <Segmented
+            label="Focus timer mode"
+            options={MODES}
+            value={state.mode}
+            onChange={changeMode}
+          />
+
+          <select
+            aria-label="Focus timer job"
+            className="form-input"
+            style={{ width: "auto", minWidth: 180, maxWidth: 260 }}
+            value={activeJobId}
+            onChange={(e) => setState((prev) => ({ ...prev, jobId: e.target.value }))}
+          >
+            {liveJobs.map((j) => (
+              <option key={j.id} value={String(j.id)}>
+                {j.nazev || "Untitled job"}
+              </option>
+            ))}
+          </select>
+
+          <input
+            type="text"
+            className="form-input"
+            style={{ width: "auto", minWidth: 150, flex: "1 1 160px" }}
+            placeholder="Block note (optional)"
+            aria-label="Focus session note"
+            value={state.note}
+            onChange={(e) => setState((prev) => ({ ...prev, note: e.target.value }))}
+          />
+        </div>
+
+        <div className="focus-timer-bar__controls">
+          <Button
+            variant="contained"
+            startIcon={state.running ? <Pause size={16} /> : <Play size={16} />}
+            onClick={toggleRun}
+          >
+            {state.running ? "Pause" : "Start"}
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<Check size={16} />}
+            disabled={!activeJobId || elapsedSec < 30}
+            onClick={saveBlock}
+          >
+            Save{loggedMinutes > 0 ? " (" + loggedMinutes + "m)" : " block"}
+          </Button>
+          <Button
+            variant="text"
+            aria-label="Reset focus timer"
+            disabled={elapsedSec === 0 && !state.running}
+            onClick={resetTimer}
+          >
+            <RotateCcw size={16} aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}

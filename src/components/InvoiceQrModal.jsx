@@ -1,0 +1,250 @@
+/* D100 - modal ceske QR platby (SPD*1.0) a tiskove faktury.
+   UI anglicky, komentare cesky bez diakritiky, zadna zelena barva. */
+import { useMemo, useState } from "react";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import { Check, Copy, Printer, QrCode } from "lucide-react";
+import {
+  buildSpdString,
+  formatIbanPretty,
+  generateQrMatrix,
+  normalizeIban,
+  qrMatrixToSvgPath,
+  validateIban,
+} from "../data/qr";
+import { money } from "../data/format";
+
+const IBAN_KEY = "papayai-bank-iban";
+const SUPPLIER_NAME_KEY = "papayai-supplier-name";
+const SUPPLIER_ICO_KEY = "papayai-supplier-ico";
+
+function readPref(key, fallback = "") {
+  try {
+    return localStorage.getItem(key) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writePref(key, val) {
+  try {
+    if (val) localStorage.setItem(key, val);
+    else localStorage.removeItem(key);
+  } catch {
+    /* private mode */
+  }
+}
+
+function text(val) {
+  return val === null || val === undefined ? "" : String(val);
+}
+
+export default function InvoiceQrModal({ invoice, client, onClose, onNotify }) {
+  const [iban, setIban] = useState(() => readPref(IBAN_KEY, ""));
+  const [supplierName, setSupplierName] = useState(() => readPref(SUPPLIER_NAME_KEY, ""));
+  const [supplierIco, setSupplierIco] = useState(() => readPref(SUPPLIER_ICO_KEY, ""));
+  const [copied, setCopied] = useState(false);
+
+  const amount = Math.abs(Number(invoice?.castka ?? invoice?.amount ?? 0));
+  const invNo = text(invoice?.cislo || invoice?.number).trim();
+  const invDesc = text(
+    (invoice?.data && invoice.data.popis) || invoice?.popis || invoice?.description || ""
+  ).trim();
+  const dueDate = text(invoice?.splatnost || invoice?.dueDate).slice(0, 10);
+  const issuedDate = text(invoice?.vystaveno).slice(0, 10);
+  const clientName = text(client?.jmeno || client?.name || "Client");
+  const clientIco = text(client?.ico).trim();
+  const vsDigits = invNo.replace(/\D/g, "").slice(0, 10);
+
+  const ibanValid = validateIban(iban);
+
+  const qrData = useMemo(() => {
+    if (!ibanValid || !Number.isFinite(amount) || amount <= 0) {
+      return { spd: "", svg: null, error: "" };
+    }
+    try {
+      const spd = buildSpdString({
+        acc: iban,
+        amount,
+        currency: "CZK",
+        vs: vsDigits,
+        msg: invNo ? "Invoice " + invNo + (invDesc ? " " + invDesc : "") : invDesc,
+        dt: dueDate,
+      });
+      const matrix = generateQrMatrix(spd);
+      const svg = qrMatrixToSvgPath(matrix, 4);
+      return { spd, svg, error: "" };
+    } catch (err) {
+      return { spd: "", svg: null, error: (err && err.message) || "Cannot generate QR." };
+    }
+  }, [iban, ibanValid, amount, vsDigits, invNo, invDesc, dueDate]);
+
+  const handleSaveBankProfile = () => {
+    const cleanIban = normalizeIban(iban);
+    setIban(cleanIban);
+    writePref(IBAN_KEY, cleanIban);
+    writePref(SUPPLIER_NAME_KEY, supplierName.trim());
+    writePref(SUPPLIER_ICO_KEY, supplierIco.trim());
+    if (typeof onNotify === "function") {
+      onNotify("Bank details saved locally", "success");
+    }
+  };
+
+  const handleCopySpd = async () => {
+    if (!qrData.spd) return;
+    try {
+      await navigator.clipboard.writeText(qrData.spd);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+      if (typeof onNotify === "function") onNotify("SPD string copied", "success");
+    } catch {
+      if (typeof onNotify === "function") onNotify("Copy failed", "error");
+    }
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      aria-labelledby="invoice-qr-title"
+    >
+      <DialogTitle id="invoice-qr-title" sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+        <QrCode size={20} aria-hidden="true" />
+        QR Payment & Invoice {invNo || ""}
+      </DialogTitle>
+      <DialogContent>
+        <div className="form-stack invoice-print-sheet" style={{ paddingTop: "var(--s1)" }}>
+          <div className="invoice-sheet-header">
+            <div>
+              <div className="app-label">Supplier</div>
+              <strong>{supplierName.trim() || "Configure supplier below"}</strong>
+              {supplierIco.trim() ? (
+                <div className="app-kpi-hint">ICO: {supplierIco.trim()}</div>
+              ) : null}
+            </div>
+            <div>
+              <div className="app-label">Bill to</div>
+              <strong>{clientName}</strong>
+              {clientIco ? <div className="app-kpi-hint">ICO: {clientIco}</div> : null}
+            </div>
+          </div>
+
+          <div className="form-stats">
+            <div className="form-stat">
+              <span className="form-stat__label">Amount</span>
+              <span className="form-stat__value">{money(amount)}</span>
+            </div>
+            <div className="form-stat">
+              <span className="form-stat__label">Variable symbol</span>
+              <span className="form-stat__value">{vsDigits || "None"}</span>
+            </div>
+            <div className="form-stat">
+              <span className="form-stat__label">Issued / Due</span>
+              <span className="form-stat__value" style={{ fontSize: "0.9375rem" }}>
+                {(issuedDate || "-") + " / " + (dueDate || "-")}
+              </span>
+            </div>
+          </div>
+
+          {invDesc ? (
+            <div className="app-card app-card--flat">
+              <div className="app-label">Description</div>
+              <div style={{ marginTop: 4 }}>{invDesc}</div>
+            </div>
+          ) : null}
+
+          <div className="invoice-qr-box">
+            {qrData.svg ? (
+              <div className="invoice-qr-canvas">
+                <svg
+                  width="184"
+                  height="184"
+                  viewBox={qrData.svg.viewBox}
+                  role="img"
+                  aria-label="Czech QR payment code"
+                  shapeRendering="crispEdges"
+                >
+                  <rect width="100%" height="100%" fill="#ffffff" />
+                  <path d={qrData.svg.path} fill="#090b10" />
+                </svg>
+              </div>
+            ) : (
+              <div className="invoice-qr-placeholder">
+                Enter a valid Czech/EU IBAN below to generate the QR payment code.
+              </div>
+            )}
+            <div className="invoice-qr-meta">
+              <div className="app-label">SPD*1.0 Payload</div>
+              <code className="invoice-qr-code">
+                {qrData.spd || (iban && !ibanValid ? "Invalid IBAN checksum" : "IBAN required")}
+              </code>
+              {ibanValid ? (
+                <div className="app-kpi-hint">IBAN: {formatIbanPretty(iban)}</div>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="app-card app-card--flat no-print">
+            <div className="form-stack">
+              <div className="app-label">Your bank & supplier settings (saved on device)</div>
+              <TextField
+                label="Bank IBAN"
+                placeholder="CZ65 0800 0000 1920 0014 5399"
+                value={iban}
+                onChange={(e) => setIban(e.target.value)}
+                error={Boolean(iban.trim() && !ibanValid)}
+                helperText={
+                  iban.trim() && !ibanValid
+                    ? "Enter a valid IBAN (e.g. CZ6508000000192000145399)"
+                    : "Used for SPD*1.0 QR payment codes"
+                }
+              />
+              <div className="form-stats">
+                <TextField
+                  label="Supplier name"
+                  value={supplierName}
+                  onChange={(e) => setSupplierName(e.target.value)}
+                />
+                <TextField
+                  label="Supplier ICO"
+                  value={supplierIco}
+                  onChange={(e) => setSupplierIco(e.target.value)}
+                />
+              </div>
+              <div className="form-actions-bar">
+                <Button variant="outlined" onClick={handleSaveBankProfile}>
+                  Save bank details
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+      <DialogActions className="record-form__actions no-print">
+        <Button
+          variant="outlined"
+          disabled={!qrData.spd}
+          startIcon={copied ? <Check size={16} /> : <Copy size={16} />}
+          onClick={handleCopySpd}
+        >
+          {copied ? "Copied" : "Copy SPD"}
+        </Button>
+        <Button
+          variant="outlined"
+          startIcon={<Printer size={16} />}
+          onClick={handlePrint}
+        >
+          Print invoice
+        </Button>
+        <Button variant="contained" onClick={onClose}>
+          Done
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}

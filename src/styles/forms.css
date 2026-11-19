@@ -321,3 +321,126 @@
   padding: 0 var(--s1);
   color: var(--text);
 }
+
+/* D100 - QR Platba faktura, Supabase cloud status a Focus Timer bar. */
+.invoice-sheet-header {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--s2);
+  padding: var(--s2);
+  border: 1px solid var(--border, var(--separator));
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.invoice-qr-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2);
+  border: 1px solid var(--border, var(--separator));
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.invoice-qr-canvas {
+  flex: 0 0 auto;
+  padding: 8px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  line-height: 0;
+}
+.invoice-qr-placeholder {
+  width: 184px;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s2);
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  border: 1px dashed var(--border, var(--separator));
+  border-radius: 12px;
+}
+.invoice-qr-meta {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.invoice-qr-code {
+  display: block;
+  padding: var(--s1);
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border, var(--separator));
+  font-size: 0.75rem;
+  word-break: break-all;
+  color: var(--text);
+}
+
+.focus-timer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: var(--s2);
+  border: 1px solid var(--border, var(--separator));
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-1);
+}
+.focus-timer-bar__left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.focus-timer-bar__clock {
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+.focus-timer-bar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.cloud-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-capsule);
+  border: 1px solid var(--border, var(--separator));
+  background: var(--surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+}
+.cloud-status-pill--warn {
+  color: var(--warning);
+}
+
+@media print {
+  .no-print,
+  .app-sidebar,
+  .app-topbar,
+  .app-tabbar,
+  .app-toast {
+    display: none !important;
+  }
+  .invoice-print-sheet {
+    color: #090b10 !important;
+    background: #ffffff !important;
+  }
+}

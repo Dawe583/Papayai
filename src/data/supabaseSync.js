@@ -1,0 +1,634 @@
+/* D100 - obousmerne adaptery mezi lokalnim store a Supabase Postgres schematem,
+   plus odolna offline Outbox fronta s topologickym poradim cizich klicu.
+   Cisty modul bez Reactu a DOM, testovatelny primo pres node --test. */
+
+export const OUTBOX_KEY = "papayai-outbox-v1";
+
+export const SYNC_TABLES = {
+  clients: "klienti",
+  jobs: "zakazky",
+  invoices: "faktury",
+  payments: "platby",
+  deadlines: "ukoly",
+  promises: "sliby",
+  notes: "zapisy",
+  subscriptions: "predplatne",
+};
+
+export const SYNC_ORDER = [
+  "clients",
+  "jobs",
+  "invoices",
+  "payments",
+  "deadlines",
+  "promises",
+  "notes",
+  "subscriptions",
+];
+
+function str(value) {
+  return value === null || value === undefined ? "" : String(value).trim();
+}
+
+function textOrNull(value) {
+  const s = str(value);
+  return s === "" ? null : s;
+}
+
+function strOrEmpty(value) {
+  return value === null || value === undefined ? "" : String(value);
+}
+
+function dateOrNull(value) {
+  const s = str(value);
+  if (s === "") return null;
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const parsed = new Date(s);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toISOString().slice(0, 10);
+}
+
+function isoOrNow(value) {
+  const s = str(value);
+  if (s !== "") {
+    const parsed = new Date(s);
+    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString();
+  }
+  return new Date().toISOString();
+}
+
+function numOrNull(value) {
+  if (value === null || value === undefined || str(value) === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function numOrZero(value) {
+  const n = numOrNull(value);
+  return n === null ? 0 : n;
+}
+
+function intOrNull(value) {
+  const n = numOrNull(value);
+  return n === null ? null : Math.trunc(n);
+}
+
+function objOrEmpty(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? { ...value } : {};
+}
+
+function arrOrEmpty(value) {
+  return Array.isArray(value) ? [...value] : [];
+}
+
+function resolveKnownIds(options) {
+  if (!options || typeof options !== "object") return { clients: null, jobs: null };
+  const fromIds = options.knownIds || {};
+  const fromData = options.data || {};
+
+  const toSet = (explicit, list) => {
+    if (explicit instanceof Set) return explicit;
+    if (Array.isArray(explicit)) return new Set(explicit.map((x) => String(x)));
+    if (Array.isArray(list)) {
+      return new Set(list.filter((r) => r && r.id != null).map((r) => String(r.id)));
+    }
+    return null;
+  };
+
+  return {
+    clients: toSet(fromIds.clients, fromData.clients),
+    jobs: toSet(fromIds.jobs, fromData.jobs),
+  };
+}
+
+function fkOrNull(value, knownSet) {
+  const s = textOrNull(value);
+  if (s === null) return null;
+  if (knownSet && !knownSet.has(s)) return null;
+  return s;
+}
+
+function isExpensePayment(r) {
+  const typ = str(
+    r.typ || r.type || r.kind || r.druh || (r.data && r.data.typ)
+  ).toLowerCase();
+  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
+  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
+  const raw = numOrNull(r.castka ?? r.amount);
+  return raw !== null && raw < 0;
+}
+
+/* Prevod lokalniho zaznamu do presneho tvaru Postgres tabulky (bez cizich poli). */
+export function toDbRow(collection, record, options = {}) {
+  const r = record && typeof record === "object" ? record : {};
+  const known = resolveKnownIds(options);
+  const baseData = objOrEmpty(r.data);
+  const baseMeta = {
+    id: str(r.id),
+    smazano: Boolean(r.smazano),
+    zmeneno: isoOrNow(r.zmeneno),
+  };
+
+  if (collection === "clients") {
+    const webVal = textOrNull(r.web) ?? textOrNull(baseData.web);
+    return {
+      ...baseMeta,
+      jmeno: str(r.jmeno || r.name),
+      ico: textOrNull(r.ico),
+      kontakt: textOrNull(r.kontakt),
+      odkud: textOrNull(r.odkud),
+      mesto: textOrNull(r.mesto),
+      poznamka: textOrNull(r.poznamka),
+      prvni: dateOrNull(r.prvni),
+      zdroj: textOrNull(r.zdroj),
+      stav: textOrNull(r.stav),
+      zdrojurl: textOrNull(r.zdrojurl ?? r.zdrojUrl),
+      web: webVal,
+      data: baseData,
+    };
+  }
+
+  if (collection === "jobs") {
+    return {
+      ...baseMeta,
+      cislo: textOrNull(r.cislo),
+      klient: fkOrNull(r.klient, known.clients),
+      nazev: str(r.nazev || r.title || r.name),
+      typ: textOrNull(r.typ),
+      faze: intOrNull(r.faze),
+      cenatyp: textOrNull(r.cenatyp ?? r.cenaTyp),
+      cena: numOrNull(r.cena),
+      zaloha: numOrNull(r.zaloha),
+      termin: dateOrNull(r.termin),
+      odhad: numOrNull(r.odhad),
+      dalsikrok: textOrNull(r.dalsikrok ?? r.dalsiKrok),
+      odkazy: arrOrEmpty(r.odkazy),
+      checklist: arrOrEmpty(r.checklist),
+      historie: arrOrEmpty(r.historie),
+      kdo: strOrEmpty(r.kdo),
+      data: baseData,
+    };
+  }
+
+  if (collection === "invoices") {
+    const popis = textOrNull(r.popis) ?? textOrNull(baseData.popis);
+    if (popis !== null) baseData.popis = popis;
+    const stavRaw = str(r.stav || r.status).toLowerCase();
+    const stav =
+      stavRaw === "paid" || stavRaw === "zaplaceno"
+        ? "paid"
+        : stavRaw === "open"
+          ? "open"
+          : "unpaid";
+    return {
+      ...baseMeta,
+      cislo: textOrNull(r.cislo),
+      klient: fkOrNull(r.klient, known.clients),
+      zakazka: fkOrNull(r.zakazka, known.jobs),
+      castka: Math.abs(numOrZero(r.castka ?? r.amount)),
+      vystaveno: dateOrNull(r.vystaveno),
+      splatnost: dateOrNull(r.splatnost ?? r.dueDate),
+      zaplaceno: stav === "paid" ? dateOrNull(r.zaplaceno) : null,
+      stav,
+      poznamka: textOrNull(r.poznamka),
+      kdo: strOrEmpty(r.kdo),
+      data: baseData,
+    };
+  }
+
+  if (collection === "payments") {
+    const isOut = isExpensePayment(r);
+    const typ = isOut ? "out" : "in";
+    const datumVal = dateOrNull(r.zaplaceno ?? r.datum ?? r.date ?? baseData.datum);
+    const popisVal = textOrNull(r.popis ?? baseData.popis ?? r.description);
+    const kategorieVal = textOrNull(r.kategorie ?? baseData.kategorie);
+    const rawAmount = Math.abs(numOrZero(r.castka ?? r.amount));
+    if (popisVal !== null) baseData.popis = popisVal;
+    if (kategorieVal !== null) baseData.kategorie = kategorieVal;
+    baseData.typ = typ;
+    if (datumVal !== null) baseData.datum = datumVal;
+    else delete baseData.datum;
+
+    return {
+      ...baseMeta,
+      zakazka: fkOrNull(r.zakazka, known.jobs),
+      cislo: textOrNull(r.cislo),
+      castka: isOut ? -rawAmount : rawAmount,
+      druh: typ === "out" ? "vydaj" : "prijem",
+      vystaveno: dateOrNull(r.vystaveno),
+      splatnost: dateOrNull(r.splatnost),
+      zaplaceno: datumVal,
+      zaklad: numOrNull(r.zaklad),
+      sazba: numOrNull(r.sazba),
+      dph: numOrNull(r.dph),
+      data: baseData,
+    };
+  }
+
+  if (collection === "deadlines") {
+    const done = Boolean(r.hotovo || r.splneno);
+    const completedDate = done
+      ? dateOrNull(r.hotovo) || dateOrNull(r.completedOn) || new Date().toISOString().slice(0, 10)
+      : null;
+    return {
+      ...baseMeta,
+      text: str(r.text || r.nazev || r.title),
+      priorita: intOrNull(r.priorita),
+      deadline: dateOrNull(r.deadline ?? r.termin),
+      hotovo: completedDate,
+      splneno: done,
+      zakazka: fkOrNull(r.zakazka, known.jobs),
+      klient: fkOrNull(r.klient, known.clients),
+      odkaz: textOrNull(r.odkaz),
+      kdo: strOrEmpty(r.kdo),
+      data: baseData,
+    };
+  }
+
+  if (collection === "promises") {
+    let splnenoDate = null;
+    if (r.splneno === true) {
+      splnenoDate = new Date().toISOString().slice(0, 10);
+    } else if (typeof r.splneno === "string") {
+      splnenoDate = dateOrNull(r.splneno);
+    }
+    return {
+      ...baseMeta,
+      text: str(r.text),
+      komu: textOrNull(r.komu),
+      termin: dateOrNull(r.termin),
+      splneno: splnenoDate,
+      kdo: strOrEmpty(r.kdo),
+      data: baseData,
+    };
+  }
+
+  if (collection === "notes") {
+    return {
+      ...baseMeta,
+      text: str(r.text),
+      prepis: textOrNull(r.prepis),
+      zdroj: textOrNull(r.zdroj),
+      vazba: textOrNull(r.vazba),
+      kdo: strOrEmpty(r.kdo),
+      kdy: isoOrNow(r.kdy || r.cas || r.zmeneno),
+      data: baseData,
+    };
+  }
+
+  if (collection === "subscriptions") {
+    const cyklus = (textOrNull(r.cyklus) ?? textOrNull(baseData.cyklus)) === "yearly" ? "yearly" : "monthly";
+    const menaRaw = (textOrNull(r.mena) ?? textOrNull(baseData.mena) ?? "CZK").toUpperCase();
+    const mena = ["CZK", "EUR", "USD"].includes(menaRaw) ? menaRaw : "CZK";
+    const kategorie = textOrNull(r.kategorie) ?? textOrNull(baseData.kategorie);
+    baseData.cyklus = cyklus;
+    baseData.mena = mena;
+    if (kategorie !== null) baseData.kategorie = kategorie;
+    else delete baseData.kategorie;
+    return {
+      ...baseMeta,
+      nazev: str(r.nazev || r.name),
+      castka: Math.abs(numOrZero(r.castka ?? r.amount)),
+      dalsi: dateOrNull(r.dalsi),
+      poznamka: textOrNull(r.poznamka),
+      data: baseData,
+    };
+  }
+
+  throw new Error("Unknown collection: " + collection);
+}
+
+/* Prevod radku z Postgresu zpet do tvaru lokalniho UI store. */
+export function fromDbRow(collection, row) {
+  if (!row || typeof row !== "object") return row;
+  const data = objOrEmpty(row.data);
+
+  if (collection === "clients") {
+    const web = textOrNull(row.web ?? data.web);
+    if (web && !data.web) data.web = web;
+    return {
+      ...row,
+      web,
+      data,
+    };
+  }
+
+  if (collection === "jobs") {
+    return {
+      ...row,
+      cenatyp: row.cenatyp ?? row.cenaTyp ?? null,
+      cenaTyp: row.cenatyp ?? row.cenaTyp ?? null,
+      dalsikrok: row.dalsikrok ?? row.dalsiKrok ?? null,
+      dalsiKrok: row.dalsikrok ?? row.dalsiKrok ?? null,
+      odkazy: arrOrEmpty(row.odkazy),
+      checklist: arrOrEmpty(row.checklist),
+      historie: arrOrEmpty(row.historie),
+      data,
+    };
+  }
+
+  if (collection === "invoices") {
+    const stavRaw = str(row.stav).toLowerCase();
+    const stav =
+      stavRaw === "paid" || stavRaw === "zaplaceno"
+        ? "paid"
+        : "unpaid";
+    return {
+      ...row,
+      stav,
+      popis: textOrNull(data.popis ?? row.popis),
+      data,
+    };
+  }
+
+  if (collection === "payments") {
+    const isOut = isExpensePayment(row);
+    const typ = isOut ? "out" : "in";
+    const abs = Math.abs(numOrZero(row.castka));
+    const datum = dateOrNull(row.zaplaceno ?? data.datum ?? row.vystaveno);
+    return {
+      ...row,
+      castka: isOut ? -abs : abs,
+      typ,
+      druh: row.druh || (isOut ? "vydaj" : "prijem"),
+      popis: textOrNull(data.popis ?? row.popis),
+      kategorie: textOrNull(data.kategorie ?? row.kategorie),
+      datum,
+      zaplaceno: datum,
+      data,
+    };
+  }
+
+  if (collection === "deadlines") {
+    const done = Boolean(row.splneno || row.hotovo);
+    const completedOn =
+      typeof row.hotovo === "string" && /^\d{4}-\d{2}-\d{2}/.test(row.hotovo)
+        ? row.hotovo.slice(0, 10)
+        : null;
+    return {
+      ...row,
+      hotovo: done,
+      splneno: done,
+      completedOn,
+      data,
+    };
+  }
+
+  if (collection === "promises") {
+    let splneno = null;
+    if (typeof row.splneno === "string" && /^\d{4}-\d{2}-\d{2}/.test(row.splneno)) {
+      splneno = row.splneno.slice(0, 10);
+    } else if (row.splneno === true) {
+      splneno = new Date().toISOString().slice(0, 10);
+    }
+    return {
+      ...row,
+      splneno,
+      data,
+    };
+  }
+
+  if (collection === "notes") {
+    const stamp = row.kdy || row.cas || row.zmeneno || null;
+    return {
+      ...row,
+      kdy: stamp,
+      cas: stamp,
+      data,
+    };
+  }
+
+  if (collection === "subscriptions") {
+    const cyklus = str(data.cyklus) === "yearly" ? "yearly" : "monthly";
+    const menaRaw = str(data.mena || "CZK").toUpperCase();
+    const mena = ["CZK", "EUR", "USD"].includes(menaRaw) ? menaRaw : "CZK";
+    data.cyklus = cyklus;
+    data.mena = mena;
+    return {
+      ...row,
+      cyklus,
+      mena,
+      kategorie: textOrNull(data.kategorie),
+      data,
+    };
+  }
+
+  return { ...row, data };
+}
+
+/* --- Offline Outbox fronta --- */
+
+function defaultStorage() {
+  try {
+    return typeof globalThis.localStorage !== "undefined" ? globalThis.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+export function readOutbox(storage = defaultStorage()) {
+  if (!storage) return [];
+  try {
+    const raw = storage.getItem(OUTBOX_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x) => x && x.collection && x.id) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeOutbox(outbox, storage = defaultStorage()) {
+  if (!storage) return;
+  try {
+    const list = Array.isArray(outbox) ? outbox : [];
+    if (list.length === 0) storage.removeItem(OUTBOX_KEY);
+    else storage.setItem(OUTBOX_KEY, JSON.stringify(list));
+  } catch {
+    /* private mode - outbox zustava jen v pameti */
+  }
+}
+
+/* Slouci opakovane mutace stejneho collection + id do jedine polozky. */
+export function enqueueOutbox(outbox, entry, now = new Date()) {
+  const list = Array.isArray(outbox) ? [...outbox] : [];
+  if (!entry || !entry.collection || !entry.id || !SYNC_TABLES[entry.collection]) {
+    return list;
+  }
+  const collection = entry.collection;
+  const id = String(entry.id);
+  const key = collection + ":" + id;
+  const op = entry.op === "remove" ? "remove" : entry.op === "create" ? "create" : "update";
+  const record =
+    op === "remove" && entry.record
+      ? { ...entry.record, id, smazano: true }
+      : entry.record
+        ? { ...entry.record, id }
+        : { id, smazano: op === "remove" };
+
+  const item = {
+    key,
+    collection,
+    id,
+    op,
+    record,
+    queuedAt: (now instanceof Date ? now : new Date(now)).toISOString(),
+  };
+
+  const idx = list.findIndex((x) => x && x.collection === collection && String(x.id) === id);
+  if (idx >= 0) {
+    list[idx] = item;
+    return list;
+  }
+  list.push(item);
+  return list;
+}
+
+export function enqueueAndSaveOutbox(entry, storage = defaultStorage(), now = new Date()) {
+  const next = enqueueOutbox(readOutbox(storage), entry, now);
+  writeOutbox(next, storage);
+  return next;
+}
+
+function coalesceOutbox(outbox) {
+  let acc = [];
+  for (const item of Array.isArray(outbox) ? outbox : []) {
+    acc = enqueueOutbox(acc, item);
+  }
+  return acc;
+}
+
+/* Odesila davky do Supabase ve striktnim topologickem poradi cizich klicu.
+   Pri chybe nebo chybejici session polozky nikdy nezahazuje. */
+export async function flushOutbox(supabaseClient, outbox, options = {}) {
+  const queue = coalesceOutbox(outbox);
+  if (queue.length === 0) {
+    return { ok: true, reason: "empty", flushedCount: 0, remaining: [], errors: [] };
+  }
+  if (!supabaseClient || typeof supabaseClient.from !== "function") {
+    return {
+      ok: false,
+      reason: "unconfigured",
+      flushedCount: 0,
+      remaining: queue,
+      errors: ["Supabase is not configured."],
+    };
+  }
+
+  if (supabaseClient.auth && typeof supabaseClient.auth.getSession === "function") {
+    try {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error || !data?.session?.user) {
+        return {
+          ok: false,
+          reason: "unauthenticated",
+          flushedCount: 0,
+          remaining: queue,
+          errors: [],
+        };
+      }
+    } catch {
+      return {
+        ok: false,
+        reason: "unauthenticated",
+        flushedCount: 0,
+        remaining: queue,
+        errors: [],
+      };
+    }
+  }
+
+  /* Sloucime zname id z aktualniho store i z aktualni fronty, aby nove vytvoreny
+     rodic ve stejne davce prosel FK kontrolou. */
+  const known = resolveKnownIds(options);
+  const augmentedKnown = {
+    clients: known.clients ? new Set(known.clients) : null,
+    jobs: known.jobs ? new Set(known.jobs) : null,
+  };
+  for (const item of queue) {
+    if (item.collection === "clients" && augmentedKnown.clients) {
+      augmentedKnown.clients.add(String(item.id));
+    }
+    if (item.collection === "jobs" && augmentedKnown.jobs) {
+      augmentedKnown.jobs.add(String(item.id));
+    }
+  }
+
+  const byCollection = new Map();
+  for (const col of SYNC_ORDER) byCollection.set(col, []);
+  for (const item of queue) {
+    if (byCollection.has(item.collection)) {
+      byCollection.get(item.collection).push(item);
+    }
+  }
+
+  let flushedCount = 0;
+  const remaining = [];
+  const errors = [];
+
+  for (const col of SYNC_ORDER) {
+    const items = byCollection.get(col) || [];
+    if (items.length === 0) continue;
+
+    const table = SYNC_TABLES[col];
+    const rows = items.map((item) => toDbRow(col, item.record, { knownIds: augmentedKnown }));
+    try {
+      const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: "id" });
+      if (error) {
+        errors.push(table + ": " + (error.message || "upsert failed"));
+        remaining.push(...items);
+      } else {
+        flushedCount += items.length;
+      }
+    } catch (err) {
+      errors.push(table + ": " + ((err && err.message) || "network error"));
+      remaining.push(...items);
+    }
+  }
+
+  if (typeof options.writeOutbox === "function") {
+    options.writeOutbox(remaining);
+  } else if (options.persist !== false) {
+    writeOutbox(remaining, options.storage);
+  }
+
+  return {
+    ok: remaining.length === 0 && errors.length === 0,
+    reason: remaining.length === 0 ? "synced" : "partial_failure",
+    flushedCount,
+    remaining,
+    errors,
+  };
+}
+
+/* Stazeni vsech 8 kolekci ze Supabase a prevod pres fromDbRow. */
+export async function pullAllCollections(supabaseClient) {
+  if (!supabaseClient || typeof supabaseClient.from !== "function") {
+    return { ok: false, collections: {}, errors: ["Supabase is not configured."] };
+  }
+
+  const collections = {};
+  const errors = [];
+
+  for (const col of SYNC_ORDER) {
+    const table = SYNC_TABLES[col];
+    try {
+      const { data, error } = await supabaseClient.from(table).select("*");
+      if (error) {
+        collections[col] = null;
+        errors.push(table + ": " + (error.message || "load failed"));
+      } else {
+        collections[col] = (data || []).map((row) => fromDbRow(col, row));
+      }
+    } catch (err) {
+      collections[col] = null;
+      errors.push(table + ": " + ((err && err.message) || "network error"));
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    collections,
+    errors,
+  };
+}

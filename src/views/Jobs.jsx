@@ -8,9 +8,11 @@ import Segmented from "../components/Segmented";
 import EmptyState from "../components/EmptyState";
 import JobForm from "../components/JobForm";
 import JobInspector from "../components/JobInspector";
+import FocusTimerBar from "../components/FocusTimerBar";
 import { useStore } from "../data/store";
 import { checklistStats } from "../data/finance";
 import { money } from "../data/format";
+import { jobEffectiveHourlyRate, jobFocusMinutes } from "../data/records";
 
 /* Poradi fazi je kopii glosare z preview/data.js. Popisky jsou cast UI,
    cisla fazi zustavaji skutecnymi daty z databaze. */
@@ -52,19 +54,32 @@ function statusFaze(job) {
   return FAZE_LABELS[cisloFaze(job)] || "Inquiry";
 }
 
-/* D95/D98 - radek je skutecne tlacitko, cely radek otevre JobInspector.
-   klient je uz prelozene jmeno klienta, ne cizi klic. */
-function JobRow({ job, klient, onInspect }) {
+function formatWorked(minutes) {
+  if (!minutes || minutes <= 0) return "";
+  const hours = Math.round((minutes / 60) * 10) / 10;
+  return hours + "h";
+}
+
+/* D95/D98/D100 - cely radek otevre JobInspector, ukazuje checklist i odpracovany cas. */
+function JobRow({ job, klient, workedMinutes, hourlyRate, onInspect }) {
   const nazev = job.nazev || "Untitled job";
   const faze = statusFaze(job);
   const cena = money(job.cena);
   const chk = checklistStats(job.checklist);
+  const workedLabel = formatWorked(workedMinutes);
+  const phaseAndTime = [
+    faze,
+    workedLabel,
+    hourlyRate ? money(hourlyRate) + "/h" : "",
+  ]
+    .filter(Boolean)
+    .join(" | ");
   return (
     <button
       type="button"
       className="app-list-item record-row"
       onClick={onInspect}
-      aria-label={"Inspect job: " + [nazev, klient, faze, cena].join(", ")}
+      aria-label={"Inspect job: " + [nazev, klient, phaseAndTime, cena].join(", ")}
     >
       <span className="app-list-main record-row__grid record-row__grid--job">
         <span className="record-row__name record-row__title-group">
@@ -79,7 +94,7 @@ function JobRow({ job, klient, onInspect }) {
           ) : null}
         </span>
         <span className="app-kpi-hint record-row__client">{klient}</span>
-        <span className="app-kpi-hint record-row__phase">{faze}</span>
+        <span className="app-kpi-hint record-row__phase">{phaseAndTime}</span>
         <span className="app-list-value record-row__price record-row__end">{cena}</span>
       </span>
       <ChevronRight size={16} aria-hidden="true" />
@@ -88,7 +103,7 @@ function JobRow({ job, klient, onInspect }) {
 }
 
 export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
-  const { data, addRecord, updateRecord, removeRecord } = useStore();
+  const { data, addRecord, updateRecord, removeRecord, logFocusSession } = useStore();
   const [filter, setFilter] = useState("All");
   /* D95 - null = formular zavreny, { job: null } = nova zakazka, { job } = uprava. */
   const [form, setForm] = useState(null);
@@ -161,7 +176,7 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
 
   return (
     <div>
-      {/* HERO: tri big number karty v barvach WHOOP. */}
+      {/* HERO: tri big number karty v palete Apple Titanium & Cobalt. */}
       <div className="app-grid">
         <BigNumber
           icon={BriefcaseBusiness}
@@ -185,6 +200,8 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
           tone="violet"
         />
       </div>
+
+      <FocusTimerBar jobs={jobs} onLogSession={logFocusSession} />
 
       <section className="app-section">
         <div className="app-section-head record-head">
@@ -218,6 +235,8 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
               <JobRow
                 job={job}
                 klient={jmenoKlienta(job.klient)}
+                workedMinutes={jobFocusMinutes(job)}
+                hourlyRate={jobEffectiveHourlyRate(job, data.payments, data.invoices)}
                 onInspect={() => setInspectedJobId(job.id)}
                 key={job.id || index}
               />

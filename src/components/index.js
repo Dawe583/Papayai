@@ -62,3 +62,9 @@ export { default as TaskForm } from "./TaskForm";
 export { default as ClientInspector } from "./ClientInspector";
 export { default as CommandPalette } from "./CommandPalette";
 export { default as JobInspector } from "./JobInspector";
+
+/* D100 - Supabase sync panel, cesky QR modal, predplatne a Focus timer. */
+export { default as FocusTimerBar } from "./FocusTimerBar";
+export { default as InvoiceQrModal } from "./InvoiceQrModal";
+export { default as SubscriptionForm } from "./SubscriptionForm";
+export { default as SupabaseCloudPanel } from "./SupabaseCloudPanel";

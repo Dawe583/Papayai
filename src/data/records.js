@@ -243,6 +243,8 @@ export function clientFields(input, existingData) {
 
 const DRUHY_PLATBY = ["income", "expense"];
 const STAVY_FAKTURY = ["unpaid", "paid"];
+const CYKLY_PREDPLATNE = ["monthly", "yearly"];
+const MENY_PREDPLATNE = ["CZK", "EUR", "USD"];
 const KOLEKCE_ZALOHY = [
   "jobs",
   "invoices",
@@ -251,6 +253,7 @@ const KOLEKCE_ZALOHY = [
   "promises",
   "deadlines",
   "payments",
+  "subscriptions",
 ];
 
 function kladneCisloText(value) {
@@ -747,4 +750,165 @@ export function validateWorkspaceBackup(rawJson) {
     marketData,
     portfolioHoldings,
   };
+}
+
+/* Validace predplatneho (tabulka predplatne, kolekce subscriptions). */
+export function validateSubscription(input) {
+  const v = input || {};
+  const errors = {};
+
+  if (orez(v.nazev) === "") errors.nazev = "Enter a subscription name.";
+  if (kladneCisloText(v.castka) === null) {
+    errors.castka = "Amount must be a number greater than 0.";
+  }
+
+  const cyklus = orez(v.cyklus || "monthly");
+  if (!CYKLY_PREDPLATNE.includes(cyklus)) {
+    errors.cyklus = "Choose monthly or yearly.";
+  }
+
+  const mena = orez(v.mena || "CZK").toUpperCase();
+  if (!MENY_PREDPLATNE.includes(mena)) {
+    errors.mena = "Choose CZK, EUR, or USD.";
+  }
+
+  const dalsi = orez(v.dalsi);
+  if (dalsi !== "" && !jeDatum(dalsi)) {
+    errors.dalsi = "Next billing date must be YYYY-MM-DD.";
+  }
+
+  return errors;
+}
+
+/* Prevod predplatneho na sloupce tabulky predplatne. */
+export function subscriptionFields(input, existingData) {
+  const v = input || {};
+  const cyklus = orez(v.cyklus) === "yearly" ? "yearly" : "monthly";
+  const menaRaw = orez(v.mena || "CZK").toUpperCase();
+  const mena = MENY_PREDPLATNE.includes(menaRaw) ? menaRaw : "CZK";
+  const kategorie = textNeboNull(v.kategorie);
+  const data = kopieDat(existingData);
+  data.cyklus = cyklus;
+  data.mena = mena;
+  if (kategorie === null) delete data.kategorie;
+  else data.kategorie = kategorie;
+  return {
+    nazev: orez(v.nazev),
+    castka: Math.abs(Number(orez(v.castka))),
+    dalsi: textNeboNull(v.dalsi),
+    poznamka: textNeboNull(v.poznamka),
+    data,
+  };
+}
+
+/* Posun data dalsi platby o 1 mesic nebo 1 rok od stavajiciho data. */
+export function advanceSubscriptionDate(currentDate, cyklus = "monthly", now = new Date()) {
+  const base = jeDatum(orez(currentDate)) ? orez(currentDate) : localDate(now);
+  const parts = base.split("-").map(Number);
+  const year = parts[0];
+  const month = parts[1] - 1;
+  const day = parts[2];
+  const targetMonth = cyklus === "yearly" ? month : month + 1;
+  const targetYear = cyklus === "yearly" ? year + 1 : year;
+  const lastDayOfTargetMonth = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  const clampedDay = Math.min(day, lastDayOfTargetMonth);
+  const next = new Date(Date.UTC(targetYear, targetMonth, clampedDay));
+  return next.toISOString().slice(0, 10);
+}
+
+/* Mesicni soucet pravidelnych nakladu (rocni deleno 12). */
+export function monthlySubscriptionBurn(subscriptions) {
+  const rows = seznam(subscriptions).filter((s) => s && !s.smazano);
+  const byCurrency = {};
+  let total = 0;
+  for (const s of rows) {
+    const amount = Math.abs(Number(s.castka));
+    if (!Number.isFinite(amount) || amount <= 0) continue;
+    const cycle = (s.data && s.data.cyklus) || s.cyklus || "monthly";
+    const monthly = cycle === "yearly" ? amount / 12 : amount;
+    const currency = ((s.data && s.data.mena) || s.mena || "CZK").toUpperCase();
+    byCurrency[currency] = (byCurrency[currency] || 0) + monthly;
+    if (currency === "CZK") total += monthly;
+  }
+  return { totalCzk: total, byCurrency, count: rows.length };
+}
+
+/* Pridani odpracovaneho Focus bloku do job.data.sessions. */
+export function appendFocusSession(job, sessionInput, now = new Date()) {
+  const s = sessionInput || {};
+  const minutes = Math.round(Number(s.minutes));
+  if (!Number.isFinite(minutes) || minutes <= 0) return null;
+  const existingData = kopieDat(job && job.data);
+  const existingSessions = Array.isArray(existingData.sessions) ? existingData.sessions : [];
+  const entry = {
+    id: newId(),
+    minutes,
+    note: orez(s.note) || null,
+    startedAt: s.startedAt ? iso(s.startedAt) : iso(now),
+    savedAt: iso(now),
+  };
+  return {
+    ...existingData,
+    sessions: [...existingSessions, entry],
+  };
+}
+
+/* Soucet odpracovanych minut ze zakazky (job.data.sessions). */
+export function jobFocusMinutes(job) {
+  const sessions = job && job.data && Array.isArray(job.data.sessions) ? job.data.sessions : [];
+  let total = 0;
+  for (const item of sessions) {
+    const m = Number(item && item.minutes);
+    if (Number.isFinite(m) && m > 0) total += m;
+  }
+  return total;
+}
+
+/* Uhrazena castka prirazena zakazce bez dvojiteho zapocteni faktur a plateb. */
+export function jobPaidAmount(job, payments, invoices) {
+  if (!job || !job.id) return 0;
+  const jobId = String(job.id);
+  const livePayments = seznam(payments).filter((p) => p && !p.smazano);
+  const liveInvoices = seznam(invoices).filter((f) => f && !f.smazano);
+
+  let paid = 0;
+  const linkedInvoiceIds = new Set();
+  const linkedInvoiceNumbers = new Set();
+
+  for (const p of livePayments) {
+    if (String(p.zakazka || "") !== jobId) continue;
+    const rawTyp = orez(
+      p.druh || (p.data && p.data.typ) || p.typ || p.type || p.kind
+    ).toLowerCase();
+    const rawAmt = Number(p.castka != null ? p.castka : p.amount);
+    const isOut =
+      ["expense", "out", "vydaj", "naklad", "debit"].includes(rawTyp) ||
+      (!["income", "in", "prijem", "credit"].includes(rawTyp) && rawAmt < 0);
+    if (isOut) continue;
+    if (Number.isFinite(rawAmt)) paid += Math.abs(rawAmt);
+    if (p.data && p.data.faktura) linkedInvoiceIds.add(String(p.data.faktura));
+    if (p.cislo) linkedInvoiceNumbers.add(String(p.cislo));
+  }
+
+  for (const f of liveInvoices) {
+    if (String(f.zakazka || "") !== jobId) continue;
+    const status = orez(f.stav || f.status).toLowerCase();
+    const isPaid = status === "paid" || status === "zaplaceno" || (status !== "unpaid" && Boolean(f.zaplaceno));
+    if (!isPaid) continue;
+    if (f.id && linkedInvoiceIds.has(String(f.id))) continue;
+    if (f.cislo && linkedInvoiceNumbers.has(String(f.cislo))) continue;
+    const amt = Number(f.castka != null ? f.castka : f.amount);
+    if (Number.isFinite(amt)) paid += Math.abs(amt);
+  }
+
+  return paid;
+}
+
+/* Efektivni hodinova sazba (uhrazeno / hodiny), nebo null bez dat. */
+export function jobEffectiveHourlyRate(job, payments, invoices) {
+  const minutes = jobFocusMinutes(job);
+  if (minutes <= 0) return null;
+  const paid = jobPaidAmount(job, payments, invoices);
+  if (paid <= 0) return null;
+  return Math.round(paid / (minutes / 60));
 }
