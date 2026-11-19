@@ -46,7 +46,7 @@ const SIDEBAR_TABS = ["dashboard", "jobs", "cash", "clients", "activity", "insig
 );
 
 /* Dalsi polozky v mobilni liste, ktere se vejdou az do menu. */
-const MORE_TABS = ["search", "activity", "insights", "settings"].map((key) => ({
+const MORE_TABS = ["clients", "search", "activity", "insights", "settings"].map((key) => ({
   key,
   title: ROUTES[key].title,
   icon: ROUTES[key].icon,
