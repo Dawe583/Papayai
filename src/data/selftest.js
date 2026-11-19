@@ -12,6 +12,8 @@ import { screenMarkets, activeFilterCount } from "./screener.js";
 import { portfolioStats, removeHolding } from "./portfolio.js";
 import { checkAlerts, summarizeAlerts, validateAlert } from "./alerts.js";
 import { returns, stddev, annualizedVol, volatilityLabel } from "./volatility.js";
+import { priceValues } from "./priceArray.js";
+import { sentimentLabel } from "./sentiment.js";
 
 const EPS = 1e-9;
 
@@ -100,6 +102,29 @@ export function runSelfTests() {
   record("vol label high", volatilityLabel(80) === "High");
   record("vol label extreme", volatilityLabel(120) === "Extreme");
   record("vol label null", volatilityLabel(null) === null);
+
+  /* D92 - normalizace cenoveho radu. Cisty helper, zadny sitovy pozadavek.
+     Par [cas, cena] se rozbali na plocha cisla, obal { prices: ... } stejne.
+     Vstup se nikdy nemeni. coinlore a categories nemaji exportovanou cistou
+     normalizacni funkci (je uvnitr async funkce), proto se preskakuji. */
+  const pairValues = priceValues([[1000, 1.5], [2000, 2.5], [3000, 3.5]]);
+  record("priceValues pairs", pairValues.length === 3 && close(pairValues[0], 1.5) && close(pairValues[1], 2.5) && close(pairValues[2], 3.5));
+  const wrappedValues = priceValues({ prices: [[1000, 4], [2000, 5]] });
+  record("priceValues wrapped", wrappedValues.length === 2 && close(wrappedValues[0], 4) && close(wrappedValues[1], 5));
+  const changeInput = [[1000, 1.5], [2000, 2.5]];
+  const inputSnapshot = JSON.stringify(changeInput);
+  priceValues(changeInput);
+  record("priceValues no input mutation", JSON.stringify(changeInput) === inputSnapshot);
+
+  /* Sentiment: hranice pasem 24/25, 44/45, 54/55 a 74/75. */
+  record("sentiment 24 extreme fear", sentimentLabel(24) === "Extreme fear");
+  record("sentiment 25 fear", sentimentLabel(25) === "Fear");
+  record("sentiment 44 fear", sentimentLabel(44) === "Fear");
+  record("sentiment 45 neutral", sentimentLabel(45) === "Neutral");
+  record("sentiment 54 neutral", sentimentLabel(54) === "Neutral");
+  record("sentiment 55 greed", sentimentLabel(55) === "Greed");
+  record("sentiment 74 greed", sentimentLabel(74) === "Greed");
+  record("sentiment 75 extreme greed", sentimentLabel(75) === "Extreme greed");
 
   return { passed, failed, results };
 }
