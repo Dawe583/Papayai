@@ -11,12 +11,12 @@ function text(value) {
   return value === null || value === undefined ? "" : String(value);
 }
 
-export default function TaskForm({ task, jobs, clients, onSave, onDelete, onClose }) {
+export default function TaskForm({ task, initialDate = "", jobs, clients, onSave, onDelete, onClose }) {
   const [values, setValues] = useState(() => {
     const p = Number(task && task.priorita);
     return {
       text: text(task && (task.text || task.nazev || task.title)),
-      deadline: text(task && (task.deadline || task.termin)).slice(0, 10),
+      deadline: text((task && (task.deadline || task.termin)) || initialDate).slice(0, 10),
       priorita: Number.isInteger(p) && p >= 1 && p <= 3 ? String(p) : "",
       zakazka: text(task && task.zakazka),
       klient: text(task && task.klient),
