@@ -1,12 +1,29 @@
-/* D87 - Insights/Trends obrazovka inspirovana Whoop a Fomo. Vsechna cisla
+/* D87/D96 - Insights/Trends obrazovka inspirovana Apple a Whoop/Fomo. Vsechna cisla
    vychazeji vyhradne ze store.data, zadna vymyslena hodnota. UI anglicky,
-   komentare cesky, v souboru jsou jen ASCII znaky (zadne zakazane pomlcky CJK). */
-import { BarChart3, TrendingUp } from "lucide-react";
+   komentare cesky bez diakritiky, v souboru jsou jen ASCII znaky. */
+import { useMemo, useState } from "react";
+import { BarChart3, Clock, Landmark, TrendingUp } from "lucide-react";
 import { useStore } from "../data/store";
 import { deriveMetrics } from "../data/metrics";
+import { TAX_RESERVE_MODES, invoiceAging, taxReserveSummary } from "../data/finance";
+import { money } from "../data/format";
+import Card from "../components/Card";
 import Gauge from "../components/Gauge";
+import Segmented from "../components/Segmented";
 import Sparkline from "../components/Sparkline";
 import EmptyState from "../components/EmptyState";
+
+const TAX_MODE_KEY = "papayai-tax-mode-v1";
+const TAX_MODE_OPTIONS = TAX_RESERVE_MODES.map((m) => ({ value: m.id, label: m.label }));
+
+function nactenyDanovyRezim() {
+  try {
+    const saved = localStorage.getItem(TAX_MODE_KEY);
+    return TAX_RESERVE_MODES.some((m) => m.id === saved) ? saved : "pct_20";
+  } catch {
+    return "pct_20";
+  }
+}
 
 /* Pet fazi aktivni pipeline pred predanim dila (faze 5 a vyssi). */
 const FAZE_LABELS = ["Inquiry", "Call", "Proposal", "Deposit", "In build"];
@@ -148,22 +165,54 @@ function fazoveRozdeleni(jobs) {
 
 export default function Insights() {
   const { data } = useStore();
+  const [taxMode, setTaxMode] = useState(nactenyDanovyRezim);
 
   /* Tri ringy berou hotove metriky z datoveho modulu, zadny prepocet ve view. */
   const metriky = deriveMetrics(data);
 
   const platby = aktivni(data && data.payments);
   const jobs = aktivni(data && data.jobs);
+  const faktury = aktivni(data && data.invoices);
 
   const zustatky = denniZustatek(platby);
   const noveJobs = denniNoveJobs(jobs);
   const noveCelkem = noveJobs.reduce((s, n) => s + n, 0);
   const rozdeleni = fazoveRozdeleni(jobs);
 
+  const danovySouhrn = useMemo(
+    () => taxReserveSummary(platby, { mode: taxMode }),
+    [platby, taxMode]
+  );
+  const starnutiFaktur = useMemo(() => invoiceAging(faktury), [faktury]);
+
+  const pasmaFaktur = useMemo(() => {
+    const base = starnutiFaktur.totalUnpaid;
+    const rows = [
+      { key: "current", label: "Current", band: starnutiFaktur.current, color: "var(--accent)" },
+      { key: "d1_30", label: "1-30d overdue", band: starnutiFaktur.d1_30, color: "var(--warning)" },
+      { key: "d31_60", label: "31-60d overdue", band: starnutiFaktur.d31_60, color: "var(--warning)" },
+      { key: "d60plus", label: "60d+ overdue", band: starnutiFaktur.d60plus, color: "var(--danger)" },
+    ];
+    return rows.map((row) => ({
+      ...row,
+      pct: base > 0 ? Math.round((row.band.amount / base) * 100) : 0,
+    }));
+  }, [starnutiFaktur]);
+
+  const vybratDanovyRezim = (nextMode) => {
+    setTaxMode(nextMode);
+    try {
+      localStorage.setItem(TAX_MODE_KEY, nextMode);
+    } catch {
+      /* soukromy rezim - volba zustava jen v pameti */
+    }
+  };
+
   /* Bez dat je i kazdy ring null, staci overit zdroje a metriky. */
   const maData =
     platby.length > 0 ||
     jobs.length > 0 ||
+    faktury.length > 0 ||
     metriky.focus.value !== null ||
     metriky.strain.value !== null ||
     metriky.runway.value !== null;
@@ -196,7 +245,7 @@ export default function Insights() {
         <section className="app-section">
           <EmptyState
             title="No insights yet."
-            detail="Record payments or jobs to see trends and breakdowns."
+            detail="Record payments, invoices, or jobs to see trends and breakdowns."
           />
         </section>
       ) : (
@@ -221,6 +270,133 @@ export default function Insights() {
                 </span>
               </div>
             </div>
+          </section>
+
+          <section className="app-section" aria-labelledby="insights-tax-title">
+            <div className="app-section-head">
+              <h2 id="insights-tax-title">
+                <Landmark size={20} aria-hidden="true" /> Tax Reserve & Spendable Cash
+              </h2>
+            </div>
+            <Card subtitle={danovySouhrn.year + " - " + danovySouhrn.modeHint}>
+              <div className="form-stack">
+                <Segmented
+                  label="Tax reserve mode"
+                  options={TAX_MODE_OPTIONS}
+                  value={taxMode}
+                  onChange={vybratDanovyRezim}
+                />
+                <div className="form-stats" aria-label="Cash and tax reserve breakdown">
+                  <div className="form-stat">
+                    <span className="form-stat__label">Gross cash</span>
+                    <span className="form-stat__value">{money(danovySouhrn.grossCash)}</span>
+                  </div>
+                  <div className="form-stat">
+                    <span className="form-stat__label">Estimated tax reserve</span>
+                    <span
+                      className="form-stat__value"
+                      style={{
+                        color: danovySouhrn.estimatedReserve > 0 ? "var(--warning)" : "var(--text)",
+                      }}
+                    >
+                      {money(danovySouhrn.estimatedReserve)}
+                    </span>
+                  </div>
+                  <div className="form-stat">
+                    <span className="form-stat__label">True spendable cash</span>
+                    <span
+                      className="form-stat__value"
+                      style={{
+                        color:
+                          danovySouhrn.spendableCash < 0
+                            ? "var(--danger)"
+                            : "var(--accent-cyan)",
+                      }}
+                    >
+                      {money(danovySouhrn.spendableCash)}
+                    </span>
+                  </div>
+                </div>
+                <span className="app-kpi-hint">
+                  {"YTD income: " +
+                    money(danovySouhrn.ytdIncome) +
+                    " | YTD expenses: " +
+                    money(danovySouhrn.ytdExpense) +
+                    " | YTD net: " +
+                    money(danovySouhrn.ytdNet)}
+                </span>
+              </div>
+            </Card>
+          </section>
+
+          <section className="app-section" aria-labelledby="insights-aging-title">
+            <div className="app-section-head">
+              <h2 id="insights-aging-title">
+                <Clock size={20} aria-hidden="true" /> Invoice Aging
+              </h2>
+              <span className="app-kpi-hint">
+                {starnutiFaktur.unpaidCount > 0
+                  ? money(starnutiFaktur.totalUnpaid) +
+                    " open (" +
+                    starnutiFaktur.overdueCount +
+                    " overdue)"
+                  : "All settled"}
+              </span>
+            </div>
+            <Card>
+              {starnutiFaktur.unpaidCount > 0 ? (
+                <div className="form-stack">
+                  <div className="app-list">
+                    {pasmaFaktur.map((item) => (
+                      <div className="app-list-item" key={item.key}>
+                        <div className="app-list-main">
+                          <span className="app-label">{item.label}</span>
+                          <span className="app-kpi-hint">
+                            {item.band.count}{" "}
+                            {item.band.count === 1 ? "invoice" : "invoices"} -{" "}
+                            {money(item.band.amount)}
+                          </span>
+                          <div
+                            className="progress-track"
+                            role="progressbar"
+                            aria-label={
+                              item.label +
+                              ": " +
+                              item.band.count +
+                              " invoices, " +
+                              money(item.band.amount)
+                            }
+                            aria-valuenow={item.band.amount}
+                            aria-valuemin={0}
+                            aria-valuemax={Math.max(1, starnutiFaktur.totalUnpaid)}
+                          >
+                            <div
+                              className="progress-fill"
+                              style={{ width: item.pct + "%", background: item.color }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {starnutiFaktur.noDueDate.count > 0 ? (
+                    <span className="app-kpi-hint">
+                      {starnutiFaktur.noDueDate.count +
+                        " open " +
+                        (starnutiFaktur.noDueDate.count === 1 ? "invoice" : "invoices") +
+                        " without due date (" +
+                        money(starnutiFaktur.noDueDate.amount) +
+                        ")"}
+                    </span>
+                  ) : null}
+                </div>
+              ) : (
+                <EmptyState
+                  title="No open invoices."
+                  detail="All recorded invoices are paid."
+                />
+              )}
+            </Card>
           </section>
 
           <section className="app-section" aria-labelledby="insights-breakdown-title">

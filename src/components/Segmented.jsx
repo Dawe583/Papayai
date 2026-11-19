@@ -15,7 +15,7 @@ export default function Segmented({ options, value, onChange, label }) {
     <div
       role="group"
       aria-label={label}
-      style={{ display: "inline-flex", gap: "var(--s1)" }}
+      style={{ display: "inline-flex", flexWrap: "wrap", gap: "var(--s1)" }}
     >
       {items.map((item) => {
         const active = item.value === value;
