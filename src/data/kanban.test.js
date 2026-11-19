@@ -1,0 +1,243 @@
+/* D102 - testy pro Kanban pipeline, Quick-Add Tasks filtry a Clients LTV health. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  CLIENT_FILTERS,
+  JOBS_VIEW_KEY,
+  KANBAN_COLUMNS,
+  TASK_FILTERS,
+  classifyDeadline,
+  columnForPhase,
+  countClientFilters,
+  countDeadlineFilters,
+  enrichClientsWithHealth,
+  filterClients,
+  filterDeadlines,
+  groupJobsIntoKanban,
+  jobDeadlineState,
+  nextColumnForPhase,
+  nextStageTargetPhase,
+  normalizeJobPhase,
+  phaseLabel,
+  quickDeadlinePayload,
+  readJobsView,
+  writeJobsView,
+} from "./kanban.js";
+
+function makeMemoryStorage(initial = {}) {
+  const map = new Map(Object.entries(initial));
+  return {
+    getItem: (key) => (map.has(key) ? map.get(key) : null),
+    setItem: (key, value) => map.set(key, String(value)),
+  };
+}
+
+test("KANBAN_COLUMNS cover all 8 phases (0..7) cleanly in 5 columns", () => {
+  assert.equal(KANBAN_COLUMNS.length, 5);
+  const covered = KANBAN_COLUMNS.flatMap((c) => c.phases);
+  assert.deepEqual(covered, [0, 1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(columnForPhase(0).id, "discovery");
+  assert.equal(columnForPhase(1).id, "discovery");
+  assert.equal(columnForPhase(2).id, "proposal");
+  assert.equal(columnForPhase(3).id, "proposal");
+  assert.equal(columnForPhase(4).id, "building");
+  assert.equal(columnForPhase(5).id, "delivery");
+  assert.equal(columnForPhase(6).id, "paid");
+  assert.equal(columnForPhase(7).id, "paid");
+});
+
+test("normalizeJobPhase, phaseLabel, and nextStageTargetPhase handle edge inputs safely", () => {
+  assert.equal(normalizeJobPhase({ faze: "3" }), 3);
+  assert.equal(normalizeJobPhase({ faze: -4 }), 0);
+  assert.equal(normalizeJobPhase({ faze: 99 }), 7);
+  assert.equal(normalizeJobPhase(null), 0);
+  assert.equal(phaseLabel({ faze: 4 }), "In build");
+  assert.equal(phaseLabel({ faze: 5 }), "In delivery");
+
+  assert.equal(nextColumnForPhase(0).id, "proposal");
+  assert.equal(nextStageTargetPhase(0), 2);
+  assert.equal(nextStageTargetPhase(1), 2);
+  assert.equal(nextStageTargetPhase(3), 4);
+  assert.equal(nextStageTargetPhase(4), 5);
+  assert.equal(nextStageTargetPhase(5), 6);
+  assert.equal(nextColumnForPhase(6), null);
+  assert.equal(nextStageTargetPhase(7), null);
+});
+
+test("readJobsView and writeJobsView persist List or Kanban safely", () => {
+  const storage = makeMemoryStorage();
+  assert.equal(readJobsView(storage), "Kanban");
+  assert.equal(writeJobsView("List", storage), "List");
+  assert.equal(storage.getItem(JOBS_VIEW_KEY), "List");
+  assert.equal(readJobsView(storage), "List");
+  assert.equal(writeJobsView("Invalid", storage), "Kanban");
+
+  const broken = {
+    getItem() {
+      throw new Error("denied");
+    },
+    setItem() {
+      throw new Error("denied");
+    },
+  };
+  assert.equal(readJobsView(broken), "Kanban");
+  assert.equal(writeJobsView("List", broken), "List");
+});
+
+test("groupJobsIntoKanban skips deleted jobs and sums valid prices per column", () => {
+  const jobs = [
+    { id: "j1", nazev: "Logo", faze: 0, cena: 15000 },
+    { id: "j2", nazev: "Audit", faze: 1, cena: "10000" },
+    { id: "j3", nazev: "Web", faze: 4, cena: 85000 },
+    { id: "j4", nazev: "Unpriced", faze: 4, cena: null },
+    { id: "j5", nazev: "Deleted", faze: 4, cena: 50000, smazano: true },
+    { id: "j6", nazev: "Done", faze: 6, cena: 42000 },
+  ];
+
+  const cols = groupJobsIntoKanban(jobs);
+  const discovery = cols.find((c) => c.id === "discovery");
+  const proposal = cols.find((c) => c.id === "proposal");
+  const building = cols.find((c) => c.id === "building");
+  const paid = cols.find((c) => c.id === "paid");
+
+  assert.equal(discovery.count, 2);
+  assert.equal(discovery.totalValue, 25000);
+  assert.equal(discovery.pricedCount, 2);
+
+  assert.equal(proposal.count, 0);
+  assert.equal(proposal.totalValue, 0);
+
+  assert.equal(building.count, 2);
+  assert.equal(building.totalValue, 85000);
+  assert.equal(building.pricedCount, 1);
+
+  assert.equal(paid.count, 1);
+  assert.equal(paid.totalValue, 42000);
+});
+
+test("jobDeadlineState flags overdue, due today, soon (<=3d), upcoming, and done jobs", () => {
+  const today = "2026-05-10";
+  assert.equal(jobDeadlineState({ faze: 2 }, today), null);
+  assert.equal(jobDeadlineState({ faze: 2, termin: "invalid" }, today), null);
+
+  const overdue = jobDeadlineState({ faze: 2, termin: "2026-05-08" }, today);
+  assert.equal(overdue.status, "overdue");
+  assert.equal(overdue.daysUntil, -2);
+
+  const dueToday = jobDeadlineState({ faze: 4, termin: "2026-05-10" }, today);
+  assert.equal(dueToday.status, "today");
+  assert.equal(dueToday.label, "Due today");
+
+  const soon = jobDeadlineState({ faze: 4, termin: "2026-05-12" }, today);
+  assert.equal(soon.status, "soon");
+  assert.equal(soon.label, "Due in 2d");
+
+  const upcoming = jobDeadlineState({ faze: 4, termin: "2026-05-20" }, today);
+  assert.equal(upcoming.status, "upcoming");
+  assert.equal(upcoming.label, "2026-05-20");
+
+  const paid = jobDeadlineState({ faze: 6, termin: "2026-05-01" }, today);
+  assert.equal(paid.status, "done");
+});
+
+test("Tasks deadline classification, counts, filtering, and quickDeadlinePayload", () => {
+  assert.equal(TASK_FILTERS.length, 5);
+  const today = "2026-05-10";
+  const deadlines = [
+    { id: "d1", text: "Late invoice", deadline: "2026-05-08", hotovo: false },
+    { id: "d2", text: "Send mockups", deadline: "2026-05-10", hotovo: false },
+    { id: "d3", text: "Launch prep", deadline: "2026-05-15", hotovo: false },
+    { id: "d4", text: "Backlog item", deadline: null, hotovo: false },
+    { id: "d5", text: "Finished", deadline: "2026-05-07", hotovo: true },
+    { id: "d6", text: "Deleted", deadline: "2026-05-07", hotovo: false, smazano: true },
+  ];
+
+  assert.equal(classifyDeadline(deadlines[0], today), "overdue");
+  assert.equal(classifyDeadline(deadlines[1], today), "today");
+  assert.equal(classifyDeadline(deadlines[2], today), "upcoming");
+  assert.equal(classifyDeadline(deadlines[3], today), "nodate");
+  assert.equal(classifyDeadline(deadlines[4], today), "completed");
+
+  const counts = countDeadlineFilters(deadlines, today);
+  assert.deepEqual(counts, {
+    open: 4,
+    overdue: 1,
+    today: 1,
+    upcoming: 1,
+    completed: 1,
+  });
+
+  assert.equal(filterDeadlines(deadlines, "open", today).length, 4);
+  assert.deepEqual(
+    filterDeadlines(deadlines, "overdue", today).map((d) => d.id),
+    ["d1"]
+  );
+  assert.deepEqual(
+    filterDeadlines(deadlines, "today", today).map((d) => d.id),
+    ["d2"]
+  );
+  assert.deepEqual(
+    filterDeadlines(deadlines, "upcoming", today).map((d) => d.id),
+    ["d3"]
+  );
+  assert.deepEqual(
+    filterDeadlines(deadlines, "completed", today).map((d) => d.id),
+    ["d5"]
+  );
+
+  assert.equal(quickDeadlinePayload("   "), null);
+  assert.equal(quickDeadlinePayload("Test", "not-a-date"), null);
+  const payload = quickDeadlinePayload("  Call client  ", "2026-05-12");
+  assert.equal(payload.text, "Call client");
+  assert.equal(payload.deadline, "2026-05-12");
+  assert.equal(payload.hotovo, false);
+});
+
+test("Clients CRM enrichment, filter counts, LTV health, and search", () => {
+  assert.equal(CLIENT_FILTERS.length, 4);
+  const clients = [
+    { id: "c1", jmeno: "Acme Studio", kontakt: "hello@acme.test", mesto: "Prague" },
+    { id: "c2", jmeno: "Beta Lab", kontakt: "beta@lab.test", mesto: "Brno" },
+    { id: "c3", jmeno: "Gamma Inc", kontakt: "hi@gamma.test", mesto: "Ostrava" },
+    { id: "c4", jmeno: "Deleted Co", smazano: true },
+  ];
+  const jobs = [
+    { id: "j1", klient: "c1", faze: 4, cena: 50000 },
+    { id: "j2", klient: "c2", faze: 6, cena: 30000 },
+  ];
+  const invoices = [
+    { id: "i1", klient: "c1", zakazka: "j1", castka: 25000, stav: "unpaid" },
+    { id: "i2", klient: "c2", zakazka: "j2", castka: 30000, stav: "paid", zaplaceno: "2026-05-01" },
+  ];
+  const payments = [];
+
+  const enriched = enrichClientsWithHealth(clients, jobs, invoices, payments);
+  assert.equal(enriched.length, 3);
+
+  const counts = countClientFilters(enriched);
+  assert.deepEqual(counts, {
+    all: 3,
+    active: 1,
+    balance: 1,
+    completed: 1,
+  });
+
+  assert.deepEqual(
+    filterClients(enriched, "active", "").map((r) => r.client.id),
+    ["c1"]
+  );
+  assert.deepEqual(
+    filterClients(enriched, "balance", "").map((r) => r.client.id),
+    ["c1"]
+  );
+  assert.deepEqual(
+    filterClients(enriched, "completed", "").map((r) => r.client.id),
+    ["c2"]
+  );
+  assert.deepEqual(
+    filterClients(enriched, "all", "brno").map((r) => r.client.id),
+    ["c2"]
+  );
+  assert.equal(enriched[0].financials.unpaidTotal, 25000);
+  assert.equal(enriched[1].financials.paidTotal, 30000);
+});
