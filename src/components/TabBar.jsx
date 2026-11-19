@@ -1,5 +1,5 @@
 /* D87 - spodní tabbar oddělený z App.jsx. Jen vykreslení, žádná logika. */
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   BriefcaseBusiness,
