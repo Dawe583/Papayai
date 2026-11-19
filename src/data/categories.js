@@ -5,9 +5,16 @@
 
 const BASE = "https://api.coingecko.com/api/v3";
 
-/* Spolecny GET a kontrola odpovedi, chyby se hlasuji anglicky. */
+/* Spolecny GET a kontrola odpovedi, chyby se hlasuji anglicky. Kdyz fetch
+   selze pro sitovou chybu, vyhodi TypeError a my ho prevedeme na chybu
+   s danou zpravou. */
 async function getJson(path, errorMessage) {
-  const res = await fetch(BASE + path, { headers: { accept: "application/json" } });
+  let res;
+  try {
+    res = await fetch(BASE + path, { headers: { accept: "application/json" } });
+  } catch {
+    throw new Error(errorMessage);
+  }
   if (!res.ok) throw new Error(errorMessage);
   return res.json();
 }

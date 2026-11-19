@@ -24,18 +24,27 @@ function sumField(markets, key) {
   return seen ? total : null;
 }
 
-/* Trzni seznam: Coingecko, pri chybe CoinLore, jinak prazdny vystup. */
+/* crypto.js uz pri chybe CoinGecko vraci CoinLore data, zdroj poznat podle tvaru zaznamu.
+   CoinLore ma ciselny id jako text a prazdnou sparkline s image null, CoinGecko id slovy. */
+function marketsSource(markets) {
+  if (!Array.isArray(markets)) return "coingecko";
+  const isCoinLore = markets.some((m) => {
+    if (!m) return false;
+    const numericId = typeof m.id === "string" && /^\d/.test(m.id);
+    const spark =
+      m.sparkline_in_7d &&
+      Array.isArray(m.sparkline_in_7d.price) &&
+      m.sparkline_in_7d.price.length === 0;
+    return numericId || (spark && m.image === null);
+  });
+  return isCoinLore ? "coinlore" : "coingecko";
+}
+
+/* Trzni seznam: zdroj urcit z dat, pri uplne chybe prazdny vystup. */
 export async function safeFetchMarkets(perPage = 50) {
   try {
     const markets = await fetchMarkets({ perPage });
-    return { markets, source: "coingecko", error: null };
-  } catch {
-    /* Padl Coingecko, zkusit dalsi zdroj. */
-  }
-
-  try {
-    const markets = await fetchCoinLoreMarkets(perPage);
-    return { markets, source: "coinlore", error: null };
+    return { markets, source: marketsSource(markets), error: null };
   } catch {
     return { markets: [], source: null, error: "Markets unavailable" };
   }

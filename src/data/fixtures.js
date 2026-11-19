@@ -55,12 +55,12 @@ export const TRENDING_FIELDS = Object.freeze([
 
 /* fetchCategories() v categories.js cte tato pole z polozek /coins/categories. */
 export const CATEGORY_FIELDS = Object.freeze([
-  "category_id",
+  "id",
   "name",
   "market_cap",
   "market_cap_change_24h",
   "volume_24h",
-  "top_3_coins_ids",
+  "top_3_coins_id",
 ]);
 
 /* fetchFearGreed() v sentiment.js cte tato pole z polozky data[0] odpovedi
