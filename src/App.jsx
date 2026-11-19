@@ -45,6 +45,13 @@ const SIDEBAR_TABS = ["dashboard", "jobs", "cash", "clients", "activity", "insig
   (key) => ({ key, title: ROUTES[key].title, icon: ROUTES[key].icon })
 );
 
+/* Dalsi polozky v mobilni liste, ktere se vejdou az do menu. */
+const MORE_TABS = ["search", "activity", "insights", "settings"].map((key) => ({
+  key,
+  title: ROUTES[key].title,
+  icon: ROUTES[key].icon,
+}));
+
 const THEME_KEY = "papayai-theme";
 const THEME_EVENT = "papayai-theme-change";
 
@@ -111,7 +118,7 @@ function Shell() {
           <CurrentView />
         </main>
       </div>
-      <TabBar route={route} onGo={go} />
+      <TabBar route={route} onGo={go} moreItems={MORE_TABS} />
       <Toast message={toastMessage} tone={toastTone} />
     </div>
   );
