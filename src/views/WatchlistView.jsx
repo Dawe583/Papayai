@@ -1,6 +1,7 @@
 /* D88 - WatchlistView: obrazovka s watchlistem a cenovymi alerty.
    Data ctena vyhradne z hooku a store, zadne vymyslene hodnoty.
    UI anglicky, komentare cesky. Zadne zakazane pomlcky ani CJK. */
+import { useEffect } from "react";
 import { Bell } from "lucide-react";
 import { useMarkets } from "../data/marketHooks";
 import { useMarket } from "../data/marketStore";
@@ -15,7 +16,7 @@ function seznam(arr) {
 
 export default function WatchlistView() {
   const { markets } = useMarkets();
-  const { alerts, removeAlert } = useMarket();
+  const { alerts, removeAlert, syncAlerts } = useMarket();
 
   const rady = seznam(markets);
   const vsechnyAlerty = seznam(alerts);
@@ -29,7 +30,14 @@ export default function WatchlistView() {
     }
   }
 
-  /* Spustene alerty odvozuje cista logika z docasne mapy cen, bez zmeny store. */
+  /* D88 - uloz spustene alerty do store, aby souhrn a clearTriggered
+     pracovaly se skutecnym stavem, ne jen s docasnou mapou. */
+  useEffect(() => {
+    if (rady.length) syncAlerts(prices);
+    /* Sync jen pri novych datech z API - prices je odvozeny z markets. */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [markets, syncAlerts]);
+
   const { triggered } = checkAlerts(vsechnyAlerty, prices);
   const prehled = summarizeAlerts(vsechnyAlerty);
 

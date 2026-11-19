@@ -1,5 +1,6 @@
 /* D88 - market store: watchlist a cenové alerty, uloženo v localStorage. */
 import React, { createContext, useContext, useState } from "react";
+import { checkAlerts } from "../data/alerts";
 
 const MarketContext = createContext(null);
 
@@ -85,10 +86,32 @@ export function MarketProvider({ children }) {
     });
   };
 
-  /* Vyčištění všech už spuštěných alertů. */
+  /* Vyčištění všech už spuštěných alertů. Odstraňujeme jen záznamy
+     s příznakem triggered přesně true, ostatní zůstávají nedotčeny. */
   const clearTriggered = () => {
     setState((prev) => {
-      const next = { ...prev, alerts: prev.alerts.filter((item) => !item.triggered) };
+      const next = { ...prev, alerts: prev.alerts.filter((item) => item.triggered !== true) };
+      writeState(next);
+      return next;
+    });
+  };
+
+  /* Synchronizace příznaku triggered podle aktuálních cen. Čistá logika
+     checkAlerts vrací nové kopie, které sloučíme zpět do uložených alertů
+     podle id. Nezměněný stav nezapisujeme, aby nedošlo ke zbytečnému renderu. */
+  const syncAlerts = (prices) => {
+    setState((prev) => {
+      const { triggered, active } = checkAlerts(prev.alerts, prices);
+      const podleId = new Map();
+      for (const alert of [...triggered, ...active]) {
+        if (alert && alert.id !== undefined && alert.id !== null) {
+          podleId.set(alert.id, alert);
+        }
+      }
+      const nextAlerts = prev.alerts.map((alert) => podleId.get(alert.id) || alert);
+      const changed = nextAlerts.some((alert, i) => alert !== prev.alerts[i]);
+      if (!changed) return prev;
+      const next = { ...prev, alerts: nextAlerts };
       writeState(next);
       return next;
     });
@@ -101,6 +124,7 @@ export function MarketProvider({ children }) {
     addAlert,
     removeAlert,
     clearTriggered,
+    syncAlerts,
   };
 
   return <MarketContext.Provider value={value}>{children}</MarketContext.Provider>;
