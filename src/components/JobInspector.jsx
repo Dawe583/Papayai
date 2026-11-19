@@ -25,6 +25,7 @@ import {
 } from "../data/records";
 import { checklistStats, jobFinancials } from "../data/finance";
 import { money } from "../data/format";
+import AttachmentTray from "./AttachmentTray";
 
 const DEFAULT_PHASES = [
   "Inquiry",
@@ -155,6 +156,7 @@ export default function JobInspector({
   onOpenClient,
   onAddDeadline,
   onToggleDeadline,
+  onNotify,
 }) {
   const closeBtnRef = useRef(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -887,6 +889,8 @@ export default function JobInspector({
               </div>
             )}
           </section>
+
+          <AttachmentTray entityType="job" entityId={job.id} onNotify={onNotify} />
         </div>
       </div>
     </>

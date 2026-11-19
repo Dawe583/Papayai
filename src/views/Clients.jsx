@@ -109,6 +109,10 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
   const invoices = useMemo(() => (Array.isArray(data.invoices) ? data.invoices : []), [data.invoices]);
   const payments = useMemo(() => (Array.isArray(data.payments) ? data.payments : []), [data.payments]);
   const promises = Array.isArray(data.promises) ? data.promises : [];
+  const activities = useMemo(
+    () => (Array.isArray(data.activities) ? data.activities : []),
+    [data.activities]
+  );
 
   const ulozit = (fields) => {
     if (form.client) updateRecord("clients", form.client.id, fields);
@@ -320,6 +324,7 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
           invoices={invoices}
           payments={payments}
           promises={promises}
+          activities={activities}
           onClose={() => setInspectedClientId(null)}
           onEdit={(client) => setForm({ client })}
           onDelete={(id) => {
@@ -338,6 +343,8 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
               onNavigate("jobs", { type: "newJob", clientId: client.id });
             }
           }}
+          onLogActivity={(fields) => addRecord("activities", fields)}
+          onDeleteActivity={(id) => removeRecord("activities", id)}
           onNotify={notify}
         />
       ) : null}

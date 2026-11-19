@@ -75,3 +75,6 @@ export { default as JobsKanban } from "./JobsKanban";
 export { default as NetWorthCard } from "./NetWorthCard";
 export { default as NotificationCenter } from "./NotificationCenter";
 export { default as RunwaySimulator } from "./RunwaySimulator";
+
+/* D106 - Offline Document & Receipt Vault tray. */
+export { default as AttachmentTray } from "./AttachmentTray";
