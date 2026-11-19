@@ -1,6 +1,6 @@
 /* D87 - App shell: routovani, prepinani vzhledu a 7 obrazovek.
    UI anglicky, komentare cesky. Zadne zakazane pomlcky ani CJK. */
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ThemeProvider, CssBaseline } from "@mui/material";
 import { theme, lightTheme } from "./theme";
 import { StoreProvider, useStore } from "./data/store";
