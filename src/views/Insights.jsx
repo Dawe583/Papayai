@@ -2,7 +2,8 @@
    vychazeji vyhradne ze store.data, zadna vymyslena hodnota. UI anglicky,
    komentare cesky bez diakritiky, v souboru jsou jen ASCII znaky. */
 import { useMemo, useState } from "react";
-import { BarChart3, Clock, Compass, Landmark, TrendingUp } from "lucide-react";
+import { Button } from "@mui/material";
+import { BarChart3, Clock, Compass, FileText, Landmark, TrendingUp } from "lucide-react";
 import { useStore } from "../data/store";
 import { deriveMetrics } from "../data/metrics";
 import { TAX_RESERVE_MODES, invoiceAging, taxReserveSummary } from "../data/finance";
@@ -13,6 +14,7 @@ import RunwaySimulator from "../components/RunwaySimulator";
 import Segmented from "../components/Segmented";
 import Sparkline from "../components/Sparkline";
 import EmptyState from "../components/EmptyState";
+import ExecutiveReportModal from "../components/ExecutiveReportModal";
 
 const TAX_MODE_KEY = "papayai-tax-mode-v1";
 const TAX_MODE_OPTIONS = TAX_RESERVE_MODES.map((m) => ({ value: m.id, label: m.label }));
@@ -165,8 +167,9 @@ function fazoveRozdeleni(jobs) {
 }
 
 export default function Insights() {
-  const { data } = useStore();
+  const { data, notify } = useStore();
   const [taxMode, setTaxMode] = useState(nactenyDanovyRezim);
+  const [reportOpen, setReportOpen] = useState(false);
 
   /* Tri ringy berou hotove metriky z datoveho modulu, zadny prepocet ve view. */
   const metriky = deriveMetrics(data);
@@ -220,6 +223,18 @@ export default function Insights() {
 
   return (
     <div>
+      <section className="app-section" style={{ marginTop: 0 }} aria-label="Insights actions">
+        <div className="form-actions-bar" style={{ justifyContent: "flex-end" }}>
+          <Button
+            variant="outlined"
+            startIcon={<FileText size={18} aria-hidden="true" />}
+            onClick={() => setReportOpen(true)}
+          >
+            Monthly Report
+          </Button>
+        </div>
+      </section>
+
       {/* HERO: tri gauge s hodnotami ze store, null zobrazi "No data". */}
       <div className="app-hero">
         <Gauge
@@ -451,6 +466,15 @@ export default function Insights() {
               </div>
             </section>
           ) : null}
+
+      {reportOpen ? (
+        <ExecutiveReportModal
+          data={data}
+          initialTaxMode={taxMode}
+          onNotify={notify}
+          onClose={() => setReportOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -431,6 +431,18 @@
   color: var(--warning);
 }
 
+.report-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--s2);
+}
+.report-client-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
 @media print {
   .no-print,
   .app-sidebar,
@@ -439,7 +451,8 @@
   .app-toast {
     display: none !important;
   }
-  .invoice-print-sheet {
+  .invoice-print-sheet,
+  .report-print-sheet {
     color: #090b10 !important;
     background: #ffffff !important;
   }

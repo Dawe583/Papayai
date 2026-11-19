@@ -33,6 +33,7 @@ import PaymentForm from "../components/PaymentForm";
 import InvoiceForm from "../components/InvoiceForm";
 import InvoiceQrModal from "../components/InvoiceQrModal";
 import SubscriptionForm from "../components/SubscriptionForm";
+import ExecutiveReportModal from "../components/ExecutiveReportModal";
 
 const PAYMENT_FILTERS = ["All", "Income", "Expenses"];
 const INVOICE_FILTERS = ["All", "Unpaid", "Paid"];
@@ -274,6 +275,7 @@ export default function Cash({ intent, onConsumeIntent }) {
   const [subscriptionForm, setSubscriptionForm] = useState(null);
   const [qrInvoice, setQrInvoice] = useState(null);
   const [csvOpen, setCsvOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
     if (!intent) return;
@@ -549,6 +551,13 @@ export default function Cash({ intent, onConsumeIntent }) {
             onClick={exportovatCsv}
           >
             Export CSV
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<FileText size={18} aria-hidden="true" />}
+            onClick={() => setReportOpen(true)}
+          >
+            Monthly Report
           </Button>
         </div>
       </section>
@@ -845,6 +854,15 @@ export default function Cash({ intent, onConsumeIntent }) {
 
       {csvOpen ? (
         <CsvImportDialog onImport={importovatCsv} onClose={() => setCsvOpen(false)} />
+      ) : null}
+
+      {reportOpen ? (
+        <ExecutiveReportModal
+          data={data}
+          initialMonth={mesic}
+          onNotify={notify}
+          onClose={() => setReportOpen(false)}
+        />
       ) : null}
     </div>
   );
