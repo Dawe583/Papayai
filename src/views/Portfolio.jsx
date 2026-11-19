@@ -1,8 +1,10 @@
-/* D89 - Obrazovka portfolia. Drzby ctene z localStorage, ceny z trhu.
-   Vsechna data prochazeji cistou logikou z data/portfolio.js, view
-   nic nepocita a nic nevymysli. UI anglicky, komentare cesky.
-   Zadne zakazane pomlcky ani CJK. */
-import { useState } from "react";
+/* D89/D107 - Obrazovka portfolia. Drzby ctene z localStorage, ceny z trhu.
+   Vsechna data prochazeji cistou logikou z data/portfolio.js a data/portfolioPro.js,
+   view nic nepocita a nic nevymysli. UI anglicky, komentare cesky.
+   Zadne zakazane pomlcky, zadna zelena barva ani CJK. */
+import { useMemo, useState } from "react";
+import { Button } from "@mui/material";
+import { ArrowDown, ArrowUp, Download, TrendingUp } from "lucide-react";
 import {
   addHolding,
   portfolioStats,
@@ -10,19 +12,68 @@ import {
   removeHolding,
   writeHoldings,
 } from "../data/portfolio";
+import {
+  PORTFOLIO_CSV_COLUMNS,
+  analyzePortfolioPro,
+  buildPortfolioCsvRows,
+} from "../data/portfolioPro";
+import { downloadText, toCSV } from "../data/export";
+import { formatPercent, formatPrice } from "../data/format";
+import { localDate } from "../data/records";
 import { useMarkets } from "../data/marketHooks";
+import { useStore } from "../data/store";
+import Card from "../components/Card";
 import PortfolioSummary from "../components/PortfolioSummary";
 import AllocationChart from "../components/AllocationChart";
 import PortfolioForm from "../components/PortfolioForm";
 import PortfolioRow from "../components/PortfolioRow";
 
+function pnlToneColor(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n === 0) return "var(--text)";
+  return n > 0 ? "var(--accent-2)" : "var(--danger)";
+}
+
+function PerformerStat({ label, performer }) {
+  if (!performer) {
+    return (
+      <div className="form-stat">
+        <span className="form-stat__label">{label}</span>
+        <span className="form-stat__value">Not recorded</span>
+      </div>
+    );
+  }
+  const pct = Number(performer.unrealizedPnlPct);
+  const gain = Number.isFinite(pct) && pct >= 0;
+  const Icon = gain ? ArrowUp : ArrowDown;
+  const color = pnlToneColor(pct);
+  const symbol = String(performer.symbol || performer.coinId || "").toUpperCase();
+  return (
+    <div className="form-stat">
+      <span className="form-stat__label">{label}</span>
+      <span
+        className="form-stat__value"
+        style={{ color, display: "inline-flex", alignItems: "center", gap: 4 }}
+      >
+        <Icon size={15} aria-hidden="true" />
+        {symbol} {formatPercent(performer.unrealizedPnlPct)}
+      </span>
+      <span className="app-kpi-hint">
+        {formatPrice(performer.unrealizedPnl)} ({formatPrice(performer.currentValue)})
+      </span>
+    </div>
+  );
+}
+
 export default function Portfolio() {
+  const { notify } = useStore();
   /* Lazy inicializace cte drzby z localStorage jen jednou pri mountu. */
   const [holdings, setHoldings] = useState(readHoldings);
   const { markets } = useMarkets();
 
   /* Souhrn i alokace vychazeji ze stejnych dat, zadny prepocet ve view. */
-  const stats = portfolioStats(holdings, markets);
+  const stats = useMemo(() => portfolioStats(holdings, markets), [holdings, markets]);
+  const pro = useMemo(() => analyzePortfolioPro(holdings, markets), [holdings, markets]);
   const rows = stats && Array.isArray(stats.rows) ? stats.rows : [];
 
   /* Pridani: logika vrati novy seznam, ktery ulozime take do localStorage. */
@@ -39,14 +90,74 @@ export default function Portfolio() {
     writeHoldings(dalsi);
   };
 
+  const exportCsv = () => {
+    if (rows.length === 0) {
+      if (typeof notify === "function") notify("No portfolio holdings to export");
+      return;
+    }
+    const csvRows = buildPortfolioCsvRows(pro);
+    const csv = toCSV(csvRows, PORTFOLIO_CSV_COLUMNS);
+    downloadText(csv, "papayai-portfolio-" + localDate() + ".csv", "text/csv;charset=utf-8");
+    if (typeof notify === "function") notify("Portfolio CSV exported", "success");
+  };
+
   return (
     <div>
       <section className="app-section" aria-labelledby="portfolio-summary-title">
-        <div className="app-section-head">
-          <h2 id="portfolio-summary-title">Portfolio summary</h2>
-          <p className="app-kpi-hint">Values follow live market prices.</p>
+        <div className="app-section-head record-head">
+          <div>
+            <h2 id="portfolio-summary-title">Portfolio summary</h2>
+            <p className="app-kpi-hint">Values follow live market prices.</p>
+          </div>
+          <div className="record-head__tools">
+            <Button
+              variant="outlined"
+              startIcon={<Download size={18} aria-hidden="true" />}
+              disabled={rows.length === 0}
+              onClick={exportCsv}
+            >
+              Export Portfolio CSV
+            </Button>
+          </div>
         </div>
         <PortfolioSummary stats={stats} />
+      </section>
+
+      <section className="app-section" aria-labelledby="portfolio-pro-title">
+        <div className="app-section-head">
+          <h2 id="portfolio-pro-title">
+            <TrendingUp size={20} aria-hidden="true" /> Performance &amp; Leaders
+          </h2>
+          <span className="app-kpi-hint">
+            {pro.pricedCount} priced{pro.unpricedCount > 0 ? " | " + pro.unpricedCount + " unpriced" : ""}
+          </span>
+        </div>
+        <Card>
+          <div className="form-stats" aria-label="Portfolio performance and leaders">
+            <div className="form-stat">
+              <span className="form-stat__label">Cost Basis</span>
+              <span className="form-stat__value">{formatPrice(pro.costBasis)}</span>
+              <span className="app-kpi-hint">Current: {formatPrice(pro.currentValue)}</span>
+            </div>
+            <div className="form-stat">
+              <span className="form-stat__label">Unrealized P&amp;L</span>
+              <span
+                className="form-stat__value"
+                style={{ color: pnlToneColor(pro.unrealizedPnl) }}
+              >
+                {formatPrice(pro.unrealizedPnl)}
+              </span>
+              <span
+                className="app-kpi-hint"
+                style={{ color: pnlToneColor(pro.unrealizedPnlPct) }}
+              >
+                {formatPercent(pro.unrealizedPnlPct)}
+              </span>
+            </div>
+            <PerformerStat label="Best Performer" performer={pro.bestPerformer} />
+            <PerformerStat label="Worst Performer" performer={pro.worstPerformer} />
+          </div>
+        </Card>
       </section>
 
       <section className="app-section" aria-labelledby="portfolio-allocation-title">
