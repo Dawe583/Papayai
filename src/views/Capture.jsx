@@ -21,10 +21,9 @@ function textPoznamky(note) {
 export default function Capture() {
   const store = useStore();
   const [text, setText] = useState("");
-  const [localNotes, setLocalNotes] = useState([]);
-  const dalsiId = useRef(1);
 
-  /* Data z databáze mají skutečná data. Streak i heatstrip čtou jen je. */
+  /* D87 - vsechny poznamky vcetne mistnich z localStorage. Streak
+     i heatstrip cti jen skutecna data se skutecnym datem. */
   const dbNotes = Array.isArray(store.data.notes) ? store.data.notes : [];
   const heat = heatDays(dbNotes, 28);
 
@@ -32,18 +31,11 @@ export default function Capture() {
     event.preventDefault();
     const value = text.trim();
     if (!value) return;
-
-    /* Místo vzniku je místní seznam. Text uživatele je jediná data,
-       nic navíc se nevymýšlí ani nepřidává. */
-    setLocalNotes((pred) => [
-      { id: "local-" + dalsiId.current++, text: value },
-      ...pred,
-    ]);
+    store.addNote(value);
     setText("");
-    store.notify("Note saved");
   };
 
-  const notes = [...localNotes, ...dbNotes].filter((note) => textPoznamky(note));
+  const notes = dbNotes.filter((note) => textPoznamky(note));
 
   return (
     <div>
