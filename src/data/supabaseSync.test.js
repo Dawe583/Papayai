@@ -1,0 +1,386 @@
+/* D100 - testy obousmernych adapteru Supabase, Outbox fronty, predplatneho a Focus casovace. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  SYNC_ORDER,
+  SYNC_TABLES,
+  toDbRow,
+  fromDbRow,
+  readOutbox,
+  writeOutbox,
+  enqueueOutbox,
+  flushOutbox,
+  pullAllCollections,
+} from "./supabaseSync.js";
+import {
+  validateSubscription,
+  subscriptionFields,
+  advanceSubscriptionDate,
+  monthlySubscriptionBurn,
+  appendFocusSession,
+  jobFocusMinutes,
+  jobPaidAmount,
+  jobEffectiveHourlyRate,
+} from "./records.js";
+import { strainScore, runwayScore } from "./metrics.js";
+import { noteStreak } from "./streaks.js";
+
+function memoryStorage() {
+  const map = new Map();
+  return {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+  };
+}
+
+test("clients: round-trip zachovava web i ostatni sloupce a prazdne datum meni na null", () => {
+  const rec = {
+    id: "c-1",
+    jmeno: "Acme s.r.o.",
+    kontakt: "info@acme.cz",
+    mesto: "Prague",
+    prvni: "",
+    web: "",
+    data: { web: "https://acme.cz", tag: "vip" },
+    smazano: false,
+    zmeneno: "2026-11-19T10:00:00.000Z",
+  };
+  const db = toDbRow("clients", rec);
+  assert.equal(db.prvni, null);
+  assert.equal(db.web, "https://acme.cz");
+  assert.deepEqual(db.data, { web: "https://acme.cz", tag: "vip" });
+
+  const ui = fromDbRow("clients", db);
+  assert.equal(ui.jmeno, "Acme s.r.o.");
+  assert.equal(ui.web, "https://acme.cz");
+  assert.equal(ui.data.tag, "vip");
+});
+
+test("jobs: cenatyp a dalsikrok lowercase pro Postgres + camelCase pro UI + bezpecne FK", () => {
+  const rec = {
+    id: "j-1",
+    klient: "c-missing",
+    nazev: "Redesign",
+    faze: "3",
+    cenaTyp: "fixed",
+    cena: 45000,
+    termin: "",
+    dalsiKrok: "Send draft",
+    smazano: false,
+    zmeneno: "2026-11-19T10:00:00.000Z",
+  };
+  const db = toDbRow("jobs", rec, { knownIds: { clients: ["c-1"] } });
+  assert.equal(db.klient, null);
+  assert.equal(db.cenatyp, "fixed");
+  assert.equal(db.dalsikrok, "Send draft");
+  assert.equal("cenaTyp" in db, false);
+  assert.equal("dalsiKrok" in db, false);
+  assert.equal(db.termin, null);
+  assert.equal(db.faze, 3);
+
+  const ui = fromDbRow("jobs", db);
+  assert.equal(ui.cenaTyp, "fixed");
+  assert.equal(ui.dalsiKrok, "Send draft");
+  assert.equal(ui.cenatyp, "fixed");
+  assert.equal(ui.dalsikrok, "Send draft");
+});
+
+test("invoices: popis do data.popis, prazdne FK na null, paid vs unpaid", () => {
+  const rec = {
+    id: "inv-1",
+    cislo: "2026-007",
+    popis: "Web sprint",
+    klient: "",
+    zakazka: "j-1",
+    castka: 25000,
+    stav: "unpaid",
+    vystaveno: "2026-11-01",
+    splatnost: "2026-11-15",
+    zaplaceno: "2026-11-10",
+    smazano: false,
+    zmeneno: "2026-11-19T10:00:00.000Z",
+  };
+  const db = toDbRow("invoices", rec, { knownIds: { clients: ["c-1"], jobs: ["j-1"] } });
+  assert.equal(db.klient, null);
+  assert.equal(db.zakazka, "j-1");
+  assert.equal(db.zaplaceno, null);
+  assert.equal("popis" in db, false);
+  assert.equal(db.data.popis, "Web sprint");
+
+  const ui = fromDbRow("invoices", { ...db, stav: "open" });
+  assert.equal(ui.popis, "Web sprint");
+  assert.equal(ui.stav, "unpaid");
+});
+
+test("payments: round-trip popis/kategorie/typ/datum a kompatibilita s metrics.js", () => {
+  const outRec = {
+    id: "p-out",
+    popis: "Cloud hosting",
+    kategorie: "infra",
+    typ: "out",
+    castka: 1200,
+    datum: "2026-11-18",
+    zakazka: "",
+    smazano: false,
+    zmeneno: "2026-11-19T10:00:00.000Z",
+  };
+  const dbOut = toDbRow("payments", outRec);
+  assert.equal(dbOut.druh, "vydaj");
+  assert.equal(dbOut.castka, -1200);
+  assert.equal(dbOut.zaplaceno, "2026-11-18");
+  assert.equal(dbOut.zakazka, null);
+  assert.equal(dbOut.data.typ, "out");
+  assert.equal(dbOut.data.kategorie, "infra");
+  assert.equal(dbOut.data.popis, "Cloud hosting");
+  assert.equal(dbOut.data.datum, "2026-11-18");
+
+  const uiOut = fromDbRow("payments", dbOut);
+  assert.equal(uiOut.typ, "out");
+  assert.equal(uiOut.castka, -1200);
+  assert.equal(uiOut.popis, "Cloud hosting");
+  assert.equal(uiOut.kategorie, "infra");
+  assert.equal(uiOut.datum, "2026-11-18");
+
+  const nowMonth = new Date().toISOString().slice(0, 7);
+  const inUi = fromDbRow(
+    "payments",
+    toDbRow("payments", {
+      id: "p-in",
+      popis: "Retainer",
+      typ: "in",
+      castka: 5000,
+      datum: nowMonth + "-05",
+      smazano: false,
+      zmeneno: "2026-11-19T10:00:00.000Z",
+    })
+  );
+  const outThisMonth = { ...uiOut, datum: nowMonth + "-06", zaplaceno: nowMonth + "-06" };
+  assert.equal(strainScore({ payments: [inUi, outThisMonth] }), 19);
+  assert.equal(runwayScore({ payments: [inUi, outThisMonth] }) > 0, true);
+});
+
+test("deadlines (ukoly): boolean hotovo <-> date hotovo + boolean splneno", () => {
+  const doneRec = {
+    id: "d-1",
+    text: "Ship PWA",
+    priorita: 1,
+    deadline: "2026-11-25",
+    hotovo: true,
+    zakazka: "",
+    klient: "",
+    smazano: false,
+    zmeneno: "2026-11-19T10:00:00.000Z",
+  };
+  const db = toDbRow("deadlines", doneRec);
+  assert.equal(db.splneno, true);
+  assert.match(db.hotovo, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(db.zakazka, null);
+  assert.equal(db.klient, null);
+
+  const ui = fromDbRow("deadlines", db);
+  assert.equal(ui.hotovo, true);
+  assert.equal(ui.completedOn, db.hotovo);
+
+  const openDb = toDbRow("deadlines", { ...doneRec, hotovo: false });
+  assert.equal(openDb.splneno, false);
+  assert.equal(openDb.hotovo, null);
+  assert.equal(fromDbRow("deadlines", openDb).hotovo, false);
+});
+
+test("promises (sliby): boolean i datum YYYY-MM-DD round-trip", () => {
+  const dbFromBool = toDbRow("promises", { id: "s-1", text: "Send quote", splneno: true });
+  assert.match(dbFromBool.splneno, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(fromDbRow("promises", dbFromBool).splneno, dbFromBool.splneno);
+
+  const dbOpen = toDbRow("promises", { id: "s-2", text: "Call", splneno: "" });
+  assert.equal(dbOpen.splneno, null);
+  assert.equal(fromDbRow("promises", dbOpen).splneno, null);
+});
+
+test("notes (zapisy): cas <-> kdy round-trip a kompatibilita se streakem", () => {
+  const todayIso = new Date().toISOString();
+  const db = toDbRow("notes", { id: "n-1", text: "Daily log", cas: todayIso });
+  assert.equal(db.kdy, todayIso);
+  assert.equal("cas" in db, false);
+
+  const ui = fromDbRow("notes", db);
+  assert.equal(ui.cas, todayIso);
+  assert.equal(ui.kdy, todayIso);
+  assert.equal(noteStreak([ui]).count, 1);
+});
+
+test("subscriptions (predplatne): cyklus, mena, kategorie v data + round-trip", () => {
+  const fields = subscriptionFields({
+    nazev: "Supabase Pro",
+    castka: "25",
+    cyklus: "monthly",
+    mena: "usd",
+    dalsi: "2026-12-01",
+    kategorie: "infra",
+  });
+  const db = toDbRow("subscriptions", { id: "sub-1", ...fields, smazano: false });
+  assert.equal(db.nazev, "Supabase Pro");
+  assert.equal(db.castka, 25);
+  assert.equal(db.dalsi, "2026-12-01");
+  assert.equal(db.data.cyklus, "monthly");
+  assert.equal(db.data.mena, "USD");
+  assert.equal(db.data.kategorie, "infra");
+
+  const ui = fromDbRow("subscriptions", db);
+  assert.equal(ui.cyklus, "monthly");
+  assert.equal(ui.mena, "USD");
+  assert.equal(ui.kategorie, "infra");
+});
+
+test("enqueueOutbox: slouceni opakovanych mutaci stejneho collection + id", () => {
+  const storage = memoryStorage();
+  let box = readOutbox(storage);
+  box = enqueueOutbox(box, {
+    collection: "jobs",
+    id: "j-1",
+    op: "create",
+    record: { id: "j-1", nazev: "Draft" },
+  });
+  box = enqueueOutbox(box, {
+    collection: "jobs",
+    id: "j-1",
+    op: "update",
+    record: { id: "j-1", nazev: "Final" },
+  });
+  box = enqueueOutbox(box, {
+    collection: "clients",
+    id: "c-1",
+    op: "create",
+    record: { id: "c-1", jmeno: "Client A" },
+  });
+  writeOutbox(box, storage);
+
+  const reloaded = readOutbox(storage);
+  assert.equal(reloaded.length, 2);
+  assert.equal(reloaded[0].record.nazev, "Final");
+});
+
+test("flushOutbox: odesila v striktnim topologickem poradi FK a cisti outbox", async () => {
+  const storage = memoryStorage();
+  const callOrder = [];
+  const payloads = {};
+  const mockSupabase = {
+    auth: {
+      getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }),
+    },
+    from: (table) => ({
+      upsert: async (rows) => {
+        callOrder.push(table);
+        payloads[table] = rows;
+        return { error: null };
+      },
+    }),
+  };
+
+  let outbox = [];
+  for (const col of [...SYNC_ORDER].reverse()) {
+    outbox = enqueueOutbox(outbox, {
+      collection: col,
+      id: col + "-1",
+      op: "create",
+      record: { id: col + "-1", nazev: "X", jmeno: "X", text: "X", castka: 100 },
+    });
+  }
+  writeOutbox(outbox, storage);
+
+  const res = await flushOutbox(mockSupabase, outbox, { storage });
+  assert.equal(res.ok, true);
+  assert.equal(res.flushedCount, 8);
+  assert.deepEqual(callOrder, SYNC_ORDER.map((c) => SYNC_TABLES[c]));
+  assert.deepEqual(readOutbox(storage), []);
+});
+
+test("flushOutbox: neautentizovany uzivatel nebo chyba serveru zachova outbox", async () => {
+  const storage = memoryStorage();
+  const outbox = enqueueOutbox([], {
+    collection: "notes",
+    id: "n-1",
+    op: "create",
+    record: { id: "n-1", text: "Offline note" },
+  });
+  writeOutbox(outbox, storage);
+
+  const anonClient = {
+    auth: { getSession: async () => ({ data: { session: null }, error: null }) },
+    from: () => {
+      throw new Error("Should not call from when unauthenticated");
+    },
+  };
+  const unauthRes = await flushOutbox(anonClient, outbox, { storage });
+  assert.equal(unauthRes.ok, false);
+  assert.equal(unauthRes.reason, "unauthenticated");
+  assert.equal(unauthRes.remaining.length, 1);
+  assert.equal(readOutbox(storage).length, 1);
+
+  const failingClient = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } }, error: null }) },
+    from: () => ({
+      upsert: async () => ({ error: new Error("RLS denied") }),
+    }),
+  };
+  const failRes = await flushOutbox(failingClient, outbox, { storage });
+  assert.equal(failRes.ok, false);
+  assert.equal(failRes.reason, "partial_failure");
+  assert.equal(failRes.remaining.length, 1);
+  assert.equal(readOutbox(storage).length, 1);
+});
+
+test("pullAllCollections: stahne vsech 8 tabulek a chybujici vrati jako null", async () => {
+  const mockSupabase = {
+    from: (table) => ({
+      select: async () => {
+        if (table === "faktury") return { data: null, error: new Error("timeout") };
+        if (table === "zakazky") {
+          return {
+            data: [{ id: "j-1", nazev: "App", cenatyp: "hourly", dalsikrok: "QA", smazano: false }],
+            error: null,
+          };
+        }
+        return { data: [], error: null };
+      },
+    }),
+  };
+  const pulled = await pullAllCollections(mockSupabase);
+  assert.equal(pulled.ok, false);
+  assert.equal(pulled.collections.invoices, null);
+  assert.equal(pulled.collections.jobs[0].cenaTyp, "hourly");
+  assert.equal(pulled.collections.jobs[0].dalsiKrok, "QA");
+  assert.deepEqual(pulled.collections.subscriptions, []);
+});
+
+test("subscriptions & focus helpers: validace, posun data, burn a efektivni hodinovka", () => {
+  assert.deepEqual(validateSubscription({ nazev: "", castka: "0" }), {
+    nazev: "Enter a subscription name.",
+    castka: "Amount must be a number greater than 0.",
+  });
+  assert.equal(advanceSubscriptionDate("2026-01-31", "monthly"), "2026-02-28");
+  assert.equal(advanceSubscriptionDate("2026-11-19", "yearly"), "2027-11-19");
+
+  const burn = monthlySubscriptionBurn([
+    { id: "s1", castka: 1000, data: { cyklus: "monthly", mena: "CZK" }, smazano: false },
+    { id: "s2", castka: 12000, data: { cyklus: "yearly", mena: "CZK" }, smazano: false },
+    { id: "s3", castka: 999, data: { cyklus: "monthly", mena: "CZK" }, smazano: true },
+  ]);
+  assert.equal(burn.totalCzk, 2000);
+  assert.equal(burn.count, 2);
+
+  const job = { id: "j-1", data: {} };
+  const updatedData = appendFocusSession(job, { minutes: 120, note: "API" });
+  const jobWithTime = { ...job, data: updatedData };
+  assert.equal(jobFocusMinutes(jobWithTime), 120);
+  const payments = [
+    { id: "p1", zakazka: "j-1", castka: 3000, typ: "in", data: { faktura: "f1" }, smazano: false },
+  ];
+  const invoices = [
+    { id: "f1", zakazka: "j-1", castka: 3000, stav: "paid", smazano: false },
+    { id: "f2", zakazka: "j-1", castka: 1000, stav: "paid", smazano: false },
+  ];
+  assert.equal(jobPaidAmount(jobWithTime, payments, invoices), 4000);
+  assert.equal(jobEffectiveHourlyRate(jobWithTime, payments, invoices), 2000);
+});
