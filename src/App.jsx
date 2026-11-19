@@ -18,6 +18,10 @@ import {
   TrendingUp,
   Coins,
   ArrowLeftRight,
+  Wallet as WalletIcon,
+  Filter,
+  GitCompareArrows,
+  TrendingUp as TrendIcon,
 } from "lucide-react";
 
 import { TabBar, TopBar, Sidebar, Toast } from "./components";
@@ -34,6 +38,10 @@ import Markets from "./views/Markets";
 import CoinDetail from "./views/CoinDetail";
 import WatchlistView from "./views/WatchlistView";
 import ConverterView from "./views/ConverterView";
+import Portfolio from "./views/Portfolio";
+import Screener from "./views/Screener";
+import Compare from "./views/Compare";
+import Trends from "./views/Trends";
 
 /* Mapa tras: titulek, ikona a komponenta obrazovky. */
 const ROUTES = {
@@ -49,17 +57,21 @@ const ROUTES = {
   markets: { title: "Markets", icon: TrendingUp, view: Markets },
   watchlist: { title: "Watchlist", icon: Coins, view: WatchlistView },
   converter: { title: "Converter", icon: ArrowLeftRight, view: ConverterView },
+  portfolio: { title: "Portfolio", icon: WalletIcon, view: Portfolio },
+  screener: { title: "Screener", icon: Filter, view: Screener },
+  compare: { title: "Compare", icon: GitCompareArrows, view: Compare },
+  trends: { title: "Trends", icon: TrendIcon, view: Trends },
   /* Detail mince se ridi hash #coin/<id>, tato polozka jen brani fallbacku. */
   coin: { title: "Coin detail", icon: TrendingUp, view: CoinDetail },
 };
 
 /* Bocni panel neobsahuje capture, to je akcni tlacitko. */
-const SIDEBAR_TABS = ["dashboard", "jobs", "cash", "clients", "activity", "insights", "markets", "watchlist", "converter", "search", "settings"].map(
+const SIDEBAR_TABS = ["dashboard", "jobs", "cash", "portfolio", "clients", "activity", "insights", "screener", "markets", "trends", "compare", "watchlist", "converter", "search", "settings"].map(
   (key) => ({ key, title: ROUTES[key].title, icon: ROUTES[key].icon })
 );
 
 /* Dalsi polozky v mobilni liste, ktere se vejdou az do menu. */
-const MORE_TABS = ["clients", "search", "activity", "insights", "markets", "watchlist", "converter", "settings"].map((key) => ({
+const MORE_TABS = ["clients", "search", "activity", "insights", "screener", "markets", "trends", "compare", "watchlist", "converter", "portfolio", "settings"].map((key) => ({
   key,
   title: ROUTES[key].title,
   icon: ROUTES[key].icon,
