@@ -12,6 +12,8 @@ import {
   Plus,
   Search,
   Settings,
+  Activity as ActivityIcon,
+  ChartNoAxesCombined,
 } from "lucide-react";
 
 import { TabBar, TopBar, Sidebar, Toast } from "./components";
@@ -22,6 +24,8 @@ import Clients from "./views/Clients";
 import Capture from "./views/Capture";
 import SearchView from "./views/Search";
 import SettingsView from "./views/Settings";
+import ActivityView from "./views/Activity";
+import InsightsView from "./views/Insights";
 
 /* Mapa tras: titulek, ikona a komponenta obrazovky. */
 const ROUTES = {
@@ -32,10 +36,12 @@ const ROUTES = {
   capture: { title: "Capture", icon: Plus, view: Capture },
   search: { title: "Search", icon: Search, view: SearchView },
   settings: { title: "Settings", icon: Settings, view: SettingsView },
+  activity: { title: "Activity", icon: ActivityIcon, view: ActivityView },
+  insights: { title: "Insights", icon: ChartNoAxesCombined, view: InsightsView },
 };
 
 /* Bocni panel neobsahuje capture, to je akcni tlacitko. */
-const SIDEBAR_TABS = ["dashboard", "jobs", "cash", "clients", "search", "settings"].map(
+const SIDEBAR_TABS = ["dashboard", "jobs", "cash", "clients", "activity", "insights", "search", "settings"].map(
   (key) => ({ key, title: ROUTES[key].title, icon: ROUTES[key].icon })
 );
 
