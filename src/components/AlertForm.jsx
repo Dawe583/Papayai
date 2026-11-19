@@ -20,6 +20,13 @@ export default function AlertForm({ markets, coinId }) {
   const [target, setTarget] = useState("");
   const [error, setError] = useState("");
 
+  /* Pri navigaci mezi mincemi sleduj zmenu propu coinId. */
+  useEffect(() => {
+    setSelectedId(
+      options.some((o) => o.id === coinId) ? coinId : options.length ? options[0].id : ""
+    );
+  }, [coinId]);
+
   /* Pokud se zmeni nabidka minci, drz vyber platny. */
   useEffect(() => {
     if (!options.some((o) => o.id === selectedId)) {
