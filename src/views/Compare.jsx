@@ -6,6 +6,7 @@
    a U+2212 se sem nedostanou. */
 import { useState } from "react";
 import { useChart, useMarkets } from "../data/marketHooks";
+import { priceValues } from "../data/priceArray";
 import CompareChart from "../components/CompareChart";
 import IndicatorPanel from "../components/IndicatorPanel";
 import VolatilityBadge from "../components/VolatilityBadge";
@@ -15,9 +16,11 @@ function pole(markets) {
   return Array.isArray(markets) ? markets : [];
 }
 
-/* Ceny z chartu. Bez platneho grafu vratime prazdne pole. */
+/* Ceny z chartu. Bez platneho grafu vratime prazdne pole. Pomoci priceValues
+   rozbalime paru [timestamp, price] na ciste cislo, aby vsechny nizsi
+   komponenty dostaly ploche pole cen. */
 function prices(chart) {
-  return chart && Array.isArray(chart.prices) ? chart.prices : [];
+  return priceValues(chart && chart.prices);
 }
 
 /* Symbol pro legendu. Z trhu, jinak pouzijeme rovnou id coinu. */
