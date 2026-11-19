@@ -3,9 +3,14 @@ const BASE = "https://api.alternative.me/fng/";
 
 /* Spolecny GET a kontrola odpovedi, chyby se hlasuji anglicky. */
 async function getJson(path, errorMessage) {
-  const res = await fetch(BASE + path, { headers: { accept: "application/json" } });
-  if (!res.ok) throw new Error(errorMessage);
-  return res.json();
+  try {
+    const res = await fetch(BASE + path, { headers: { accept: "application/json" } });
+    if (!res.ok) throw new Error(errorMessage);
+    return await res.json();
+  } catch (e) {
+    /* Surova chyba site nebo parsovani se prevede na deklarovanou anglickou chybu. */
+    throw new Error(errorMessage);
+  }
 }
 
 /* Aktualni hodnota indexu. Chybejici pole vrati null, zadna vymyslena data. */
