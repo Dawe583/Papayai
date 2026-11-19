@@ -1,5 +1,4 @@
 /* D87 - maly kruhovy indikator progressu, odvozeny z gauge.css. */
-import React from "react";
 
 /* Polomer v uzivatelskych souradnicich viewBoxu 100x100. */
 const RADIUS = 42;
