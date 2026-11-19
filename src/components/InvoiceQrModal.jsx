@@ -1,6 +1,6 @@
 /* D100 - modal ceske QR platby (SPD*1.0) a tiskove faktury.
    UI anglicky, komentare cesky bez diakritiky, zadna zelena barva. */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { Check, Copy, Printer, QrCode } from "lucide-react";
 import {
@@ -12,10 +12,12 @@ import {
   validateIban,
 } from "../data/qr";
 import { money } from "../data/format";
+import { COMPANY_PROFILE_EVENT, readCompanyProfile } from "../data/companyProfile";
 
 const IBAN_KEY = "papayai-bank-iban";
 const SUPPLIER_NAME_KEY = "papayai-supplier-name";
 const SUPPLIER_ICO_KEY = "papayai-supplier-ico";
+const SUPPLIER_ADDRESS_KEY = "papayai-supplier-address";
 
 function readPref(key, fallback = "") {
   try {
@@ -39,10 +41,38 @@ function text(val) {
 }
 
 export default function InvoiceQrModal({ invoice, client, onClose, onNotify }) {
-  const [iban, setIban] = useState(() => readPref(IBAN_KEY, ""));
-  const [supplierName, setSupplierName] = useState(() => readPref(SUPPLIER_NAME_KEY, ""));
-  const [supplierIco, setSupplierIco] = useState(() => readPref(SUPPLIER_ICO_KEY, ""));
+  const [companyProfile, setCompanyProfile] = useState(() => readCompanyProfile());
+  const [iban, setIban] = useState(
+    () => readPref(IBAN_KEY, "") || readCompanyProfile().iban || ""
+  );
+  const [supplierName, setSupplierName] = useState(() => {
+    const p = readCompanyProfile();
+    return readPref(SUPPLIER_NAME_KEY, "") || p.companyName || p.ownerName || "";
+  });
+  const [supplierIco, setSupplierIco] = useState(
+    () => readPref(SUPPLIER_ICO_KEY, "") || readCompanyProfile().ico || ""
+  );
+  const [supplierAddress, setSupplierAddress] = useState(
+    () => readPref(SUPPLIER_ADDRESS_KEY, "") || readCompanyProfile().address || ""
+  );
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const syncProfile = () => {
+      const next = readCompanyProfile();
+      setCompanyProfile(next);
+      if (!readPref(IBAN_KEY, "")) setIban(next.iban || "");
+      if (!readPref(SUPPLIER_NAME_KEY, "")) setSupplierName(next.companyName || next.ownerName || "");
+      if (!readPref(SUPPLIER_ICO_KEY, "")) setSupplierIco(next.ico || "");
+      if (!readPref(SUPPLIER_ADDRESS_KEY, "")) setSupplierAddress(next.address || "");
+    };
+    window.addEventListener(COMPANY_PROFILE_EVENT, syncProfile);
+    window.addEventListener("storage", syncProfile);
+    return () => {
+      window.removeEventListener(COMPANY_PROFILE_EVENT, syncProfile);
+      window.removeEventListener("storage", syncProfile);
+    };
+  }, []);
 
   const amount = Math.abs(Number(invoice?.castka ?? invoice?.amount ?? 0));
   const invNo = text(invoice?.cislo || invoice?.number).trim();
@@ -84,6 +114,7 @@ export default function InvoiceQrModal({ invoice, client, onClose, onNotify }) {
     writePref(IBAN_KEY, cleanIban);
     writePref(SUPPLIER_NAME_KEY, supplierName.trim());
     writePref(SUPPLIER_ICO_KEY, supplierIco.trim());
+    writePref(SUPPLIER_ADDRESS_KEY, supplierAddress.trim());
     if (typeof onNotify === "function") {
       onNotify("Bank details saved locally", "success");
     }
@@ -124,7 +155,13 @@ export default function InvoiceQrModal({ invoice, client, onClose, onNotify }) {
               <div className="app-label">Supplier</div>
               <strong>{supplierName.trim() || "Configure supplier below"}</strong>
               {supplierIco.trim() ? (
-                <div className="app-kpi-hint">ICO: {supplierIco.trim()}</div>
+                <div className="app-kpi-hint">
+                  ICO: {supplierIco.trim()}
+                  {companyProfile.dic ? " | DIC: " + companyProfile.dic : ""}
+                </div>
+              ) : null}
+              {supplierAddress.trim() ? (
+                <div className="app-kpi-hint">{supplierAddress.trim()}</div>
               ) : null}
             </div>
             <div>
@@ -216,6 +253,11 @@ export default function InvoiceQrModal({ invoice, client, onClose, onNotify }) {
                   onChange={(e) => setSupplierIco(e.target.value)}
                 />
               </div>
+              <TextField
+                label="Supplier address"
+                value={supplierAddress}
+                onChange={(e) => setSupplierAddress(e.target.value)}
+              />
               <div className="form-actions-bar">
                 <Button variant="outlined" onClick={handleSaveBankProfile}>
                   Save bank details

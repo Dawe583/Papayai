@@ -15,6 +15,7 @@ import { readStorageStatus } from "../data/idb";
 import { downloadText, toJSON } from "../data/export";
 import { localDate, validateWorkspaceBackup } from "../data/records";
 import AppearanceStudio from "../components/AppearanceStudio";
+import CompanyProfileCard from "../components/CompanyProfileCard";
 import Card from "../components/Card";
 import SupabaseCloudPanel from "../components/SupabaseCloudPanel";
 
@@ -186,6 +187,8 @@ export default function Settings() {
   return (
     <div>
       <AppearanceStudio />
+
+      <CompanyProfileCard />
 
       <section className="app-section" aria-labelledby="backup-heading">
         <div className="app-section-head">
