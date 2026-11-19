@@ -1,5 +1,4 @@
 /* D87 - kratka zprava uzivateli. Zobrazi se jen tehdy, kdyz existuje zprava. */
-import React from "react";
 
 /* Podporovane odstiny odpovidaji modifikatorum definovanym v app.css. */
 const TONE_CLASS = {
