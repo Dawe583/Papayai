@@ -1,6 +1,5 @@
 /* D87 - univerzalni karta. Spolecny zaklad pro KPI a obsahove karty.
    UI anglicky, komentare cesky. Zadne zakazane pomlcky ani CJK. */
-import React from "react";
 
 /* Odstin karty podle metriky. */
 const TONE_CLASS = {
