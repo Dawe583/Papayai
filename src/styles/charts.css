@@ -21,3 +21,20 @@
 
 /* Legenda grafu. */
 .chart-legend { display: flex; gap: var(--s2); font-size: 12px; color: var(--text-secondary); }
+
+/* D88 - cenova krivka s vyplni, roztahne se pres container. */
+.price-chart { width: 100%; position: relative; }
+.price-chart-path { fill: none; stroke: var(--accent-cyan); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.price-chart-area { opacity: 0.25; }
+.price-chart-axis { font-size: 11px; fill: var(--text-secondary); }
+
+/* Tepelna mapa: bunky se samy roztahuji na sirku radku. */
+.heatmap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: var(--s1); }
+.heatmap-cell { padding: var(--s1); border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 11px; }
+
+/* Odstiny podle zmeny hodnoty, jen design tokeny. */
+.heat-strong-up { background: var(--success); color: var(--surface); }
+.heat-up { background: var(--accent-lime); color: var(--surface-2); }
+.heat-flat { background: var(--surface-3); }
+.heat-down { background: var(--danger); color: var(--surface); }
+.heat-strong-down { background: var(--danger); color: var(--surface); }
