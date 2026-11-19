@@ -8,22 +8,20 @@ import Segmented from "../components/Segmented";
 import EmptyState from "../components/EmptyState";
 import JobForm from "../components/JobForm";
 import JobInspector from "../components/JobInspector";
+import JobsKanban from "../components/JobsKanban";
 import { useStore } from "../data/store";
 import { checklistStats } from "../data/finance";
 import { money } from "../data/format";
+import {
+  JOBS_VIEW_OPTIONS,
+  JOB_PHASES,
+  readJobsView,
+  writeJobsView,
+} from "../data/kanban";
 
 /* Poradi fazi je kopii glosare z preview/data.js. Popisky jsou cast UI,
    cisla fazi zustavaji skutecnymi daty z databaze. */
-const FAZE_LABELS = [
-  "Inquiry",
-  "Call",
-  "Proposal",
-  "Deposit",
-  "In build",
-  "In delivery",
-  "Paid",
-  "Care",
-];
+const FAZE_LABELS = JOB_PHASES;
 
 const FAZE_HANDOVER = 5; // predani dila, v UI "In delivery"
 const FAZE_PAID = 6; // doplaceno, v UI "Paid"
@@ -90,9 +88,14 @@ function JobRow({ job, klient, onInspect }) {
 export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
   const { data, addRecord, updateRecord, removeRecord } = useStore();
   const [filter, setFilter] = useState("All");
+  const [viewMode, setViewMode] = useState(() => readJobsView());
   /* D95 - null = formular zavreny, { job: null } = nova zakazka, { job } = uprava. */
   const [form, setForm] = useState(null);
   const [inspectedJobId, setInspectedJobId] = useState(null);
+
+  const changeViewMode = (nextView) => {
+    setViewMode(writeJobsView(nextView));
+  };
 
   useEffect(() => {
     if (!intent) return;
@@ -193,6 +196,12 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
           </h2>
           <div className="record-head__tools">
             <Segmented
+              label="Jobs view"
+              options={JOBS_VIEW_OPTIONS}
+              value={viewMode}
+              onChange={changeViewMode}
+            />
+            <Segmented
               label="Filter jobs"
               options={FILTERS}
               value={filter}
@@ -210,6 +219,14 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
 
         {jobs.length === 0 ? (
           <EmptyState title="No jobs yet." action={{ label: "Add job", onClick: pridat }} />
+        ) : viewMode === "Kanban" ? (
+          <JobsKanban
+            jobs={viditelne}
+            clients={clients}
+            phases={FAZE_LABELS}
+            onInspect={(job) => setInspectedJobId(job.id)}
+            onMovePhase={(id, targetPhase) => updateRecord("jobs", id, { faze: targetPhase })}
+          />
         ) : viditelne.length === 0 ? (
           <EmptyState title="No matching jobs." />
         ) : (
