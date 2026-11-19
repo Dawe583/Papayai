@@ -1,7 +1,7 @@
 /* D87 - Clients v WHOOP/Fomo stylu: KPI karty, kruh s podilem webu a seznam.
    Vsechna cisla jen ze store.data.clients, zadna vymyslena data.
    UI anglicky, komentare cesky, bez zakazanych pomlcek a CJK. */
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Users, Mail, UserPlus, Globe, Search } from "lucide-react";
 import { useStore } from "../data/store";
 import BigNumber from "../components/BigNumber";
