@@ -1,6 +1,6 @@
 /* D87 - obrazovka Cash ve stylu Whoop Recovery. Vsechna cisla jen ze store.data.payments
    a invoices, zadna vymyslena hodnota. UI anglicky, komentare cesky, bez zakazanych pomlcek. */
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,

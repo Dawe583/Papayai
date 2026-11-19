@@ -1,5 +1,4 @@
 /* D87 - kruhovy indikator (SVG gauge) pro health karty. UI anglicky, komentare cesky. */
-import React from "react";
 
 /* Polomer v uzivatelskych souradnicich viewBoxu 120x120. */
 const RADIUS = 52;

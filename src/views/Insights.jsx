@@ -1,7 +1,6 @@
 /* D87 - Insights/Trends obrazovka inspirovana Whoop a Fomo. Vsechna cisla
    vychazeji vyhradne ze store.data, zadna vymyslena hodnota. UI anglicky,
    komentare cesky, v souboru jsou jen ASCII znaky (zadne zakazane pomlcky CJK). */
-import React from "react";
 import { BarChart3, TrendingUp } from "lucide-react";
 import { useStore } from "../data/store";
 import { deriveMetrics } from "../data/metrics";

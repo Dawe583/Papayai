@@ -1,6 +1,6 @@
 /* D87 - Capture: budování streakyu z vlastních poznámek.
    Text, který uživatel napíše, je jediná skutečná data. */
-import React, { useState } from "react";
+import { useState } from "react";
 import { Button, TextField } from "@mui/material";
 import { CalendarDays, StickyNote } from "lucide-react";
 import { useStore } from "../data/store";

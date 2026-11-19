@@ -1,5 +1,5 @@
 /* D87 - Sparkline: krivka s vyplnenou plochou. UI anglicky, komentare cesky. */
-import React, { useId } from "react";
+import { useId } from "react";
 
 // Pevna sirka viewBoxu, obdoba se roztahne pres container (preserveAspectRatio none).
 const SIRKA = 100;

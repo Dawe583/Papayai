@@ -1,5 +1,4 @@
 /* D87 - segmentovany ovladac. Vybere prave jednu z nabizenych moznosti. */
-import React from "react";
 
 /* Polozkou muze byt retezec nebo objekt { value, label }. */
 function normalize(option) {

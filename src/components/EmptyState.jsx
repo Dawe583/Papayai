@@ -1,6 +1,5 @@
 /* D87 - prazdny stav. Vykresli jen predane props, nic nevymysli.
    UI anglicky, komentare cesky. Zadne zakazane pomlcky ani CJK. */
-import React from "react";
 import { Inbox } from "lucide-react";
 
 /* Akce je volitelna. Ceka objekt { label, onClick }, zadna vymyslena data. */

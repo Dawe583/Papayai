@@ -1,6 +1,6 @@
 /* D87 - hledani napric realnimi kolekcemi z store.data. Zadna data se nevymysli.
    UI anglicky, komentare cesky, zakazane pomlcky se neobjevi. */
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Search as SearchIcon, X } from "lucide-react";
 import EmptyState from "../components/EmptyState";
 import { useStore } from "../data/store";
