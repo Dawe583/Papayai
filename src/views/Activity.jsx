@@ -1,7 +1,6 @@
 /* D87 - Activity/Strain detail inspirovany Whoop. Vsechny hodnoty a data jen
    ze store.data, zadna vymyslena data. UI anglicky, komentare cesky. Zakazane
    pomlcky U+2010 az U+2015 a U+2212 ani CJK se do souboru nedostanou. */
-import React from "react";
 import { BriefcaseBusiness, CalendarClock, StickyNote } from "lucide-react";
 import { useStore } from "../data/store";
 import BigNumber from "../components/BigNumber";
