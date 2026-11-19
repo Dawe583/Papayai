@@ -265,3 +265,8 @@
   .app-skeleton { animation: none; }
   .app-card--glow { transition: none; }
 }
+
+/* Chybova hranice - obrazovka pri neocekavane chybe vykresleni. */
+.error-boundary { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); padding: var(--s4) var(--s2); text-align: center; background: var(--bg); color: var(--text); }
+.error-boundary h1 { margin: 0; font-size: var(--font-section); }
+.error-boundary button { min-height: var(--touch); border-radius: var(--radius-capsule); border: 1px solid var(--border); background: var(--accent); color: var(--apa-on-accent, var(--on-accent, #0a0a0c)); padding: 0 var(--s3); cursor: pointer; font-weight: 600; }
