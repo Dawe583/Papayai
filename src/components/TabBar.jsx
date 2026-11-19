@@ -40,7 +40,7 @@ const backdropStyle = {
   position: "fixed",
   inset: 0,
   zIndex: 1290,
-  background: "rgba(0, 0, 0, 0.4)",
+  background: "var(--scrim, rgba(0, 0, 0, 0.4))",
 };
 
 const sheetStyle = {
