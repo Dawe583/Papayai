@@ -1,6 +1,5 @@
 /* D87 - krypto radek. Vykresli jen predane props, zadna vymyslena data.
    UI anglicky, komentare cesky. Zadne zakazane pomlcky ani CJK. */
-import React from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { money } from "../data/crypto";
 import Skeleton from "./Skeleton";
