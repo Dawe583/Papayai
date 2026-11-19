@@ -720,3 +720,214 @@
     align-items: flex-start;
   }
 }
+
+/* ------------------------------------------------------------------------- */
+/* D88 - doplneni styly pro formulare, detail coinu a vyhledavani            */
+/* ------------------------------------------------------------------------- */
+
+/* Formular alertu: popisek nad kazdym ovladacim prvkem, sirka pole je plna. */
+.alert-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2, 16px);
+  padding: var(--s2, 16px);
+  background: var(--surface, #16161a);
+  border: 1px solid var(--border, #2a2a30);
+  border-radius: var(--radius-card, 12px);
+}
+
+.alert-form__label {
+  color: var(--text-secondary, #a1a1aa);
+  font-size: calc(var(--font-root, 16px) * 0.8);
+  font-weight: 600;
+}
+
+.alert-form__select,
+.alert-form__input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch, 44px);
+  padding: var(--s1, 8px) var(--s2, 16px);
+  color: var(--text, #ffffff);
+  background: var(--surface-2, #222228);
+  border: 1px solid var(--border, #2a2a30);
+  border-radius: var(--radius-control, 10px);
+}
+
+.alert-form__select:focus-visible,
+.alert-form__input:focus-visible {
+  outline: 2px solid var(--focus, #00e5ff);
+  outline-offset: 2px;
+}
+
+.alert-form__error {
+  margin: 0;
+  color: var(--danger, #ff453a);
+  font-size: calc(var(--font-root, 16px) * 0.85);
+}
+
+/* Detail coinu: karta nahoru, ovladani a graf pod ni, alerty v sekci dole. */
+.coin-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3, 24px);
+  width: 100%;
+  max-width: var(--content-max, 1440px);
+  margin: 0 auto;
+  padding: var(--s2, 16px);
+}
+
+.coin-detail__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2, 16px);
+}
+
+.coin-detail__chart {
+  width: 100%;
+  min-height: var(--s5, 48px);
+}
+
+.coin-detail__alerts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2, 16px);
+  padding: var(--s3, 24px);
+  background: var(--surface, #16161a);
+  border: 1px solid var(--border, #2a2a30);
+  border-radius: var(--radius-card, 12px);
+}
+
+.coin-detail__title {
+  margin: 0;
+  color: var(--text, #ffffff);
+  font-size: var(--font-section, 1.375rem);
+  line-height: var(--line-tight, 1.2);
+}
+
+.coin-detail__alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1, 8px);
+}
+
+.coin-detail__alerts-empty {
+  margin: 0;
+  color: var(--text-meta, #8b8b96);
+}
+
+/* Vyhledavani: popisek, vstup s tlacitkem a rozbaleny seznam vysledku. */
+.market-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--touch, 44px);
+  gap: var(--s1, 8px);
+  width: 100%;
+  max-width: 420px;
+}
+
+.market-search__label {
+  grid-column: 1 / -1;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: calc(var(--font-root, 16px) * 0.8);
+  font-weight: 600;
+}
+
+.market-search__input {
+  grid-column: 1;
+  grid-row: 2;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch, 44px);
+  padding: var(--s1, 8px) var(--s2, 16px);
+  color: var(--text, #ffffff);
+  background: var(--surface-2, #222228);
+  border: 1px solid var(--border, #2a2a30);
+  border-radius: var(--radius-control, 10px);
+}
+
+.market-search__input:focus-visible {
+  outline: 2px solid var(--focus, #00e5ff);
+  outline-offset: 2px;
+}
+
+.market-search__clear {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: var(--touch, 44px);
+  min-height: var(--touch, 44px);
+  justify-content: center;
+}
+
+.market-search__results {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1, 8px);
+  max-height: calc(var(--s6, 72px) * 4);
+  overflow-y: auto;
+}
+
+/* Globalni statistiky: pruh dlazdic, prvky se na uzem obaluji. */
+.global-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2, 16px);
+  width: 100%;
+}
+
+/* Hlavni pohled trhu: sada sekci s jednotnymi mezerami. */
+.markets-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3, 24px);
+  width: 100%;
+  max-width: var(--content-max, 1440px);
+  margin: 0 auto;
+  padding: var(--s2, 16px);
+}
+
+/* Jiskrnice ceny: zachova rozmer SVG a nepridava mezeru pod obrazkem. */
+.coin-sparkline {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Kostra trhu: radky napodobuji sloupce tabulky. */
+.market-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1, 8px);
+  width: 100%;
+}
+
+.market-skeleton__row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2, 16px);
+  min-height: var(--touch, 44px);
+  padding: var(--s1, 8px) var(--s2, 16px);
+  border-bottom: 1px solid var(--separator, var(--border, #2a2a30));
+}
+
+/* Mala obrazovka: vse se sklada pod sebe, ovladani zustava dosazitelne. */
+@media (max-width: 600px) {
+  .coin-detail,
+  .markets-view {
+    padding: var(--s1, 8px);
+  }
+
+  .coin-detail__alerts {
+    padding: var(--s2, 16px);
+  }
+
+  .market-search {
+    max-width: 100%;
+  }
+
+  .market-search__results {
+    max-height: calc(var(--s6, 72px) * 3);
+  }
+}
