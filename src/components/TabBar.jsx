@@ -5,7 +5,6 @@ import {
   BriefcaseBusiness,
   Plus,
   Wallet,
-  Users,
   Bell,
   X,
 } from "lucide-react";
@@ -19,7 +18,6 @@ const LEFT_TABS = [
 /* Pravá dvojice za středovým tlačítkem. */
 const RIGHT_TABS = [
   { key: "cash", title: "Cash", icon: Wallet },
-  { key: "clients", title: "Clients", icon: Users },
 ];
 
 function renderTab({ key, title, icon: Icon }, route, onGo) {
