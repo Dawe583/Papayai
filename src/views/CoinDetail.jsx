@@ -4,8 +4,11 @@ import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import CoinCard from "../components/CoinCard";
 import PriceChart from "../components/PriceChart";
+import IndicatorPanel from "../components/IndicatorPanel";
+import TrendLine from "../components/TrendLine";
 import AlertForm from "../components/AlertForm";
 import AlertRow from "../components/AlertRow";
+import { priceValues } from "../data/priceArray";
 import { useChart, useMarkets } from "../data/marketHooks";
 import { useMarket } from "../data/marketStore";
 
@@ -30,6 +33,10 @@ export default function CoinDetail() {
   const { markets, loading: marketsLoading } = useMarkets();
   const { chart, loading: chartLoading } = useChart(coinId);
   const { watchlist, alerts, toggleWatch, removeAlert } = useMarket();
+
+  /* Ceny z grafu rozbalime na ploche pole, aby indikatory a trend dostaly
+     cisla, nikoli paru [timestamp, price], kterou vraci fetchChart. */
+  const prices = priceValues(chart && chart.prices);
 
   const seznam = Array.isArray(markets) ? markets : [];
   const coin = coinId ? seznam.find((m) => m && m.id === coinId) || null : null;
@@ -79,8 +86,13 @@ export default function CoinDetail() {
         </button>
       </div>
 
-      <div className="coin-detail__chart">
+      <div className="coin-detail__chart" style={{ position: "relative" }}>
         <PriceChart chart={chart} />
+        <TrendLine prices={prices} />
+      </div>
+
+      <div className="coin-detail__indicators">
+        <IndicatorPanel prices={prices} />
       </div>
 
       <section className="coin-detail__alerts" aria-label="Price alerts">
