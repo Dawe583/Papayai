@@ -5,25 +5,31 @@
 :root {
   /* Pevne povrchy tmaveho rezimu. */
   --bg: #090b10;
+  --bg-elevated: #111520;
   --surface: #111520;
   --surface-2: #171c29;
   --surface-3: #202738;
   --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
   --separator: rgba(255, 255, 255, 0.07);
   --track: #242c3f;
 
   /* Typograficka hierarchie na tmavem podkladu. */
   --text: #f5f7fa;
+  --text-2: #9ba4b8;
+  --text-3: #6d768c;
   --text-secondary: #9ba4b8;
   --text-tertiary: #6d768c;
   --text-meta: #8b95ab;
 
   /* Akcenty Apple System Blue, Electric Sky, Iris a Amber. */
   --accent: #0a84ff;
+  --accent-2: #38bdf8;
   --accent-hover: #409cff;
   --accent-contrast: #ffffff;
   --on-accent: #ffffff;
   --accent-soft: rgba(10, 132, 255, 0.16);
+  --accent-border: rgba(10, 132, 255, 0.38);
 
   --accent-blue: #38bdf8;
   --accent-cyan: #38bdf8;
@@ -37,6 +43,9 @@
   --focus: #38bdf8;
   --on-positive: #090b10;
   --on-danger: #ffffff;
+  --ring-1: #0a84ff;
+  --ring-2: #38bdf8;
+  --ring-3: #a78bfa;
 
   /* Aliasy kompatibility pro existujici testy a komponenty. */
   --accent-lime: var(--accent-blue);
@@ -83,6 +92,17 @@
   --radius-card: 16px;
   --radius-control: 12px;
   --radius-capsule: 999px;
+  --radius-sheet: 28px;
+  --radius-dock: 26px;
+  --radius-tile: 18px;
+  --radius-squircle: 10px;
+
+  --card-pad: var(--s2);
+  --grid-gap: var(--s2);
+  --list-item-min-h: 56px;
+  --list-pad-y: var(--s2);
+  --section-gap: var(--s4);
+  --stat-min-h: 116px;
 
   --font-root: clamp(15px, 0.35vw + 14px, 17px);
   --font-title: clamp(1.75rem, 1.1vw + 1.45rem, 2.125rem);
@@ -104,23 +124,29 @@
 /* Svetly rezim v duchu iOS grouped background, kde bile karty ciste vystupuji. */
 [data-theme="light"] {
   --bg: #f5f6fa;
+  --bg-elevated: #ffffff;
   --surface: #eef1f6;
   --surface-2: #ffffff;
   --surface-3: #e4e9f2;
   --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.18);
   --separator: rgba(15, 23, 42, 0.07);
   --track: #dce3ee;
 
   --text: #0f172a;
+  --text-2: #475569;
+  --text-3: #64748b;
   --text-secondary: #475569;
   --text-tertiary: #64748b;
   --text-meta: #526077;
 
   --accent: #0071e3;
+  --accent-2: #0284c7;
   --accent-hover: #005bb5;
   --accent-contrast: #ffffff;
   --on-accent: #ffffff;
   --accent-soft: rgba(0, 113, 227, 0.11);
+  --accent-border: rgba(0, 113, 227, 0.34);
 
   --accent-blue: #0284c7;
   --accent-cyan: #0284c7;
@@ -133,6 +159,9 @@
   --focus: #0071e3;
   --on-positive: #ffffff;
   --on-danger: #ffffff;
+  --ring-1: #0071e3;
+  --ring-2: #0284c7;
+  --ring-3: #6d28d9;
 
   --accent-lime: var(--accent-blue);
   --lime: var(--accent-blue);
