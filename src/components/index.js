@@ -64,4 +64,5 @@ export { default as CommandPalette } from "./CommandPalette";
 export { default as JobInspector } from "./JobInspector";
 
 /* D103 - 12-mesicni Runway Simulator a TopBar Notification Center. */
+export { default as NotificationCenter } from "./NotificationCenter";
 export { default as RunwaySimulator } from "./RunwaySimulator";
