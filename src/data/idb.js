@@ -18,6 +18,8 @@ export const WORKSPACE_COLLECTIONS = [
   "promises",
   "deadlines",
   "payments",
+  "subscriptions",
+  "activities",
 ];
 
 function prazdnyProstor() {
@@ -29,6 +31,8 @@ function prazdnyProstor() {
     promises: [],
     deadlines: [],
     payments: [],
+    subscriptions: [],
+    activities: [],
   };
 }
 

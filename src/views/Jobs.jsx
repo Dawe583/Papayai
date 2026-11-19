@@ -101,7 +101,7 @@ function JobRow({ job, klient, workedMinutes, hourlyRate, onInspect }) {
 }
 
 export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
-  const { data, addRecord, updateRecord, removeRecord, logFocusSession } = useStore();
+  const { data, addRecord, updateRecord, removeRecord, logFocusSession, notify } = useStore();
   const [filter, setFilter] = useState("All");
   const [viewMode, setViewMode] = useState(() => readJobsView());
   /* D95 - null = formular zavreny, { job: null } = nova zakazka, { job } = uprava. */
@@ -287,6 +287,7 @@ export default function Jobs({ intent, onConsumeIntent, onNavigate }) {
           onToggleDeadline={(d) => {
             if (d && d.id) updateRecord("deadlines", d.id, { hotovo: !d.hotovo });
           }}
+          onNotify={notify}
         />
       ) : null}
 

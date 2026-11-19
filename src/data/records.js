@@ -314,6 +314,7 @@ const KOLEKCE_ZALOHY = [
   "deadlines",
   "payments",
   "subscriptions",
+  "activities",
 ];
 
 function kladneCisloText(value) {
@@ -971,4 +972,137 @@ export function jobEffectiveHourlyRate(job, payments, invoices) {
   const paid = jobPaidAmount(job, payments, invoices);
   if (paid <= 0) return null;
   return Math.round(paid / (minutes / 60));
+}
+
+/* --- D106: CRM Interaction Timeline (aktivity) --- */
+
+export const ACTIVITY_TYPES = ["Call", "Email", "Meeting", "Note"];
+
+export function normalizeActivityType(raw) {
+  const s = orez(raw).toLowerCase();
+  if (s === "call" || s === "hovor") return "Call";
+  if (s === "email" || s === "mail") return "Email";
+  if (s === "meeting" || s === "schuzka") return "Meeting";
+  return "Note";
+}
+
+export function activityTypeToDb(raw) {
+  const ui = normalizeActivityType(raw);
+  if (ui === "Call") return "hovor";
+  if (ui === "Email") return "mail";
+  if (ui === "Meeting") return "schuzka";
+  return "poznamka";
+}
+
+export function activityTimestamp(row) {
+  if (!row || typeof row !== "object") return -Infinity;
+  const fromData = row.data && typeof row.data === "object" ? row.data.datum : null;
+  const candidates = [
+    fromData,
+    row.datum,
+    row.kdy && row.cas ? row.kdy + "T" + row.cas + ":00" : null,
+    row.kdy,
+    row.zmeneno,
+  ];
+  for (const val of candidates) {
+    if (!val) continue;
+    const ms = Date.parse(String(val));
+    if (Number.isFinite(ms)) return ms;
+  }
+  return -Infinity;
+}
+
+export function activityFields(input, now = new Date()) {
+  const v = input || {};
+  const klient = textNeboNull(v.klient);
+  const text = orez(v.text);
+  if (!klient || text === "") return null;
+
+  const nowDate = now instanceof Date ? now : new Date(now);
+  const typ = normalizeActivityType(v.typ || v.druh);
+  const datumIso = v.datum ? iso(v.datum) : iso(nowDate);
+  const kdy = localDate(v.datum ? new Date(datumIso) : nowDate);
+  const hh = String(nowDate.getHours()).padStart(2, "0");
+  const mm = String(nowDate.getMinutes()).padStart(2, "0");
+  const cas = orez(v.cas) || hh + ":" + mm;
+  const data = kopieDat(v.data);
+  data.typ = typ;
+  data.datum = datumIso;
+
+  return {
+    klient,
+    zakazka: textNeboNull(v.zakazka),
+    typ,
+    druh: activityTypeToDb(typ),
+    text,
+    datum: datumIso,
+    kdy,
+    cas,
+    kdo: orez(v.kdo),
+    data,
+  };
+}
+
+export function clientActivityTimeline(activities, clientId) {
+  const id = orez(clientId);
+  if (!id) return [];
+  return seznam(activities)
+    .filter((a) => a && !a.smazano && String(a.klient || "") === id)
+    .sort((a, b) => {
+      const diff = activityTimestamp(b) - activityTimestamp(a);
+      if (Number.isFinite(diff) && diff !== 0) return diff;
+      return 0;
+    });
+}
+
+/* --- D106: Smart Notes (pinning, vyhledavani, 1-klik prevod na termin) --- */
+
+export function isNotePinned(note) {
+  return Boolean(note && note.data && note.data.pinned);
+}
+
+export function toggleNotePinPatch(note) {
+  const data = kopieDat(note && note.data);
+  if (data.pinned) delete data.pinned;
+  else data.pinned = true;
+  return { data };
+}
+
+export function sortAndFilterNotes(notes, query = "") {
+  const q = orez(query).toLowerCase();
+  return seznam(notes)
+    .filter((n) => {
+      if (!n || n.smazano) return false;
+      if (!q) return true;
+      const body = String(n.text || n.poznamka || n.note || n.content || n.prepis || "").toLowerCase();
+      return body.includes(q);
+    })
+    .sort((a, b) => {
+      const pa = isNotePinned(a);
+      const pb = isNotePinned(b);
+      if (pa !== pb) return pa ? -1 : 1;
+      const ta = Date.parse((a && (a.cas || a.kdy || a.zmeneno)) || "");
+      const tb = Date.parse((b && (b.cas || b.kdy || b.zmeneno)) || "");
+      if (Number.isFinite(ta) && Number.isFinite(tb)) return tb - ta;
+      if (Number.isFinite(ta)) return -1;
+      if (Number.isFinite(tb)) return 1;
+      return 0;
+    });
+}
+
+export function noteToDeadlinePayload(note) {
+  if (!note || typeof note !== "object") return null;
+  const raw = note.text ?? note.poznamka ?? note.note ?? note.content ?? note.prepis ?? "";
+  const clean = orez(raw);
+  if (clean === "") return null;
+  const data = note.id ? { fromNoteId: String(note.id) } : {};
+  return {
+    text: clean,
+    priorita: null,
+    deadline: null,
+    hotovo: false,
+    zakazka: null,
+    klient: null,
+    data,
+  };
 }

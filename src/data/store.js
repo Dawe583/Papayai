@@ -47,6 +47,7 @@ const EMPTY = {
   deadlines: [],
   payments: [],
   subscriptions: [],
+  activities: [],
 };
 
 const CACHE_KEY = "papayai-cache-v2";
@@ -94,6 +95,7 @@ const LABELS = {
   deadlines: "Deadline",
   payments: "Payment",
   subscriptions: "Subscription",
+  activities: "Activity",
 };
 
 export function StoreProvider({ children }) {

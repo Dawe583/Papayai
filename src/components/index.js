@@ -79,3 +79,6 @@ export { default as RunwaySimulator } from "./RunwaySimulator";
 /* D105 - Interaktivni kalendar a prehled klavesovych zkratek. */
 export { default as ShortcutsModal } from "./ShortcutsModal";
 export { default as TasksCalendar } from "./TasksCalendar";
+
+/* D106 - Offline Document & Receipt Vault tray. */
+export { default as AttachmentTray } from "./AttachmentTray";

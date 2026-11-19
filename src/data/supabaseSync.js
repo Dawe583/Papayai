@@ -13,6 +13,7 @@ export const SYNC_TABLES = {
   promises: "sliby",
   notes: "zapisy",
   subscriptions: "predplatne",
+  activities: "aktivity",
 };
 
 export const SYNC_ORDER = [
@@ -24,6 +25,7 @@ export const SYNC_ORDER = [
   "promises",
   "notes",
   "subscriptions",
+  "activities",
 ];
 
 function str(value) {
@@ -295,6 +297,56 @@ export function toDbRow(collection, record, options = {}) {
     };
   }
 
+  if (collection === "activities") {
+    const rawTyp = str(r.typ || r.druh || baseData.typ).toLowerCase();
+    const uiTyp =
+      rawTyp === "call" || rawTyp === "hovor"
+        ? "Call"
+        : rawTyp === "email" || rawTyp === "mail"
+          ? "Email"
+          : rawTyp === "meeting" || rawTyp === "schuzka"
+            ? "Meeting"
+            : "Note";
+    const dbDruh =
+      uiTyp === "Call"
+        ? "hovor"
+        : uiTyp === "Email"
+          ? "mail"
+          : uiTyp === "Meeting"
+            ? "schuzka"
+            : "poznamka";
+    const kdyVal = dateOrNull(r.kdy ?? r.datum ?? baseData.datum);
+    const datumStr = str(r.datum || baseData.datum);
+    let casVal = textOrNull(r.cas);
+    if (!casVal && /T\d{2}:\d{2}/.test(datumStr)) {
+      const parsedDatum = new Date(datumStr);
+      if (!Number.isNaN(parsedDatum.getTime())) {
+        casVal =
+          String(parsedDatum.getHours()).padStart(2, "0") +
+          ":" +
+          String(parsedDatum.getMinutes()).padStart(2, "0");
+      }
+    }
+    baseData.typ = uiTyp;
+    if (datumStr) baseData.datum = datumStr;
+    return {
+      ...baseMeta,
+      klient: fkOrNull(r.klient, known.clients),
+      zakazka: textOrNull(r.zakazka),
+      kontakt: textOrNull(r.kontakt),
+      druh: dbDruh,
+      smer: textOrNull(r.smer),
+      kdy: kdyVal,
+      cas: casVal,
+      text: textOrNull(r.text),
+      dalsikrok: textOrNull(r.dalsikrok ?? r.dalsiKrok),
+      dalsikdy: dateOrNull(r.dalsikdy ?? r.dalsiKdy),
+      zapis: textOrNull(r.zapis),
+      kdo: strOrEmpty(r.kdo),
+      data: baseData,
+    };
+  }
+
   throw new Error("Unknown collection: " + collection);
 }
 
@@ -409,6 +461,28 @@ export function fromDbRow(collection, row) {
       cyklus,
       mena,
       kategorie: textOrNull(data.kategorie),
+      data,
+    };
+  }
+
+  if (collection === "activities") {
+    const rawTyp = str(data.typ || row.druh || row.typ).toLowerCase();
+    const typ =
+      rawTyp === "call" || rawTyp === "hovor"
+        ? "Call"
+        : rawTyp === "email" || rawTyp === "mail"
+          ? "Email"
+          : rawTyp === "meeting" || rawTyp === "schuzka"
+            ? "Meeting"
+            : "Note";
+    const datum =
+      textOrNull(data.datum) ||
+      (row.kdy && row.cas ? row.kdy + "T" + row.cas + ":00" : textOrNull(row.kdy)) ||
+      textOrNull(row.zmeneno);
+    return {
+      ...row,
+      typ,
+      datum,
       data,
     };
   }

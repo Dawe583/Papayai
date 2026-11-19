@@ -1,0 +1,376 @@
+/* D106 - Offline Document & Receipt Vault v IndexedDB (papayai-blobs-v1).
+   Bezpecna validace velikosti (max 8 MB) a MIME typu, pametovy fallback
+   pri chybejici IndexedDB v testech nebo soukromem rezimu. Jen ASCII. */
+
+import { newId } from "./records.js";
+
+export const VAULT_DB_NAME = "papayai-blobs-v1";
+export const VAULT_DB_VERSION = 1;
+export const VAULT_STORE = "attachments";
+export const VAULT_INDEX_ENTITY = "entityKey";
+export const MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024;
+
+export const ALLOWED_MIME_TYPES = [
+  "application/pdf",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "text/plain",
+  "text/csv",
+  "application/json",
+];
+
+const EXT_TO_MIME = {
+  pdf: "application/pdf",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  txt: "text/plain",
+  csv: "text/csv",
+  json: "application/json",
+};
+
+const DEFAULT_MEMORY_VAULT = new Map();
+
+function cleanStr(value) {
+  return value === null || value === undefined ? "" : String(value).trim();
+}
+
+/* Slozi stabilni klic entity typu "job:<id>", "client:<id>", "invoice:<id>". */
+export function makeEntityKey(entityType, entityId) {
+  const type = cleanStr(entityType).toLowerCase();
+  const id = cleanStr(entityId);
+  if (!type || !id) return "";
+  return type + ":" + id;
+}
+
+/* Formatovani velikosti souboru pro UI (B, KB, MB). */
+export function formatFileSize(bytes) {
+  const n = Number(bytes);
+  if (!Number.isFinite(n) || n <= 0) return "0 B";
+  if (n < 1024) return Math.round(n) + " B";
+  if (n < 1024 * 1024) {
+    return (n / 1024).toFixed(1).replace(/\.0$/, "") + " KB";
+  }
+  return (n / (1024 * 1024)).toFixed(1).replace(/\.0$/, "") + " MB";
+}
+
+/* Normalizuje MIME typ ze souboru nebo pripony (bez parametru charset). */
+export function normalizeMimeType(file, fallbackName = "") {
+  if (!file || typeof file !== "object") return "";
+  const rawType = cleanStr(file.type).split(";")[0].trim().toLowerCase();
+  if (rawType === "image/jpg") return "image/jpeg";
+  if (rawType) return rawType;
+
+  const fileName = cleanStr(file.name || fallbackName).toLowerCase();
+  const dotIdx = fileName.lastIndexOf(".");
+  if (dotIdx > 0 && dotIdx < fileName.length - 1) {
+    const ext = fileName.slice(dotIdx + 1);
+    return EXT_TO_MIME[ext] || "";
+  }
+  return "";
+}
+
+export function isImageMime(mime) {
+  return ["image/png", "image/jpeg", "image/webp"].includes(cleanStr(mime).toLowerCase());
+}
+
+export function isPdfMime(mime) {
+  return cleanStr(mime).toLowerCase() === "application/pdf";
+}
+
+export function isPreviewableMime(mime) {
+  return isImageMime(mime) || isPdfMime(mime);
+}
+
+/* Validace prilohy pred ulozenim (max 8 MB, povolene MIME typy). */
+export function validateAttachment(file, fallbackName = "") {
+  if (!file || typeof file !== "object") {
+    return { ok: false, error: "Select a file to attach.", mime: "", size: 0, name: "" };
+  }
+  const size = Number(file.size);
+  if (!Number.isFinite(size) || size < 0) {
+    return { ok: false, error: "Invalid file size.", mime: "", size: 0, name: "" };
+  }
+  if (size > MAX_ATTACHMENT_BYTES) {
+    return {
+      ok: false,
+      error: "File exceeds the 8 MB limit.",
+      mime: "",
+      size,
+      name: cleanStr(file.name || fallbackName) || "attachment",
+    };
+  }
+  const mime = normalizeMimeType(file, fallbackName);
+  if (!ALLOWED_MIME_TYPES.includes(mime)) {
+    return {
+      ok: false,
+      error: "Unsupported file type. Allowed: PDF, PNG, JPG, WebP, TXT, CSV, JSON.",
+      mime,
+      size,
+      name: cleanStr(file.name || fallbackName) || "attachment",
+    };
+  }
+  const name = cleanStr(file.name || fallbackName) || "attachment";
+  return { ok: true, error: "", mime, size, name };
+}
+
+function openVaultDB(idbFactory) {
+  if (!idbFactory || typeof idbFactory.open !== "function") {
+    return Promise.resolve(null);
+  }
+  return new Promise((resolve) => {
+    try {
+      const req = idbFactory.open(VAULT_DB_NAME, VAULT_DB_VERSION);
+      req.onupgradeneeded = () => {
+        try {
+          const db = req.result;
+          if (!db) return;
+          let store;
+          if (!db.objectStoreNames || !db.objectStoreNames.contains(VAULT_STORE)) {
+            store = db.createObjectStore(VAULT_STORE, { keyPath: "id" });
+          } else if (req.transaction) {
+            store = req.transaction.objectStore(VAULT_STORE);
+          }
+          if (
+            store &&
+            typeof store.createIndex === "function" &&
+            (!store.indexNames || !store.indexNames.contains(VAULT_INDEX_ENTITY))
+          ) {
+            store.createIndex(VAULT_INDEX_ENTITY, VAULT_INDEX_ENTITY, { unique: false });
+          }
+        } catch {
+          /* upgrade selhal, onerror nebo fallback vyresi pokracovani */
+        }
+      };
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function closeVaultDB(db) {
+  try {
+    if (db && typeof db.close === "function") db.close();
+  } catch {
+    /* zavreni nesmi shodit aplikaci */
+  }
+}
+
+function sortAttachmentsDesc(rows) {
+  return [...rows].sort((a, b) => {
+    const ta = Date.parse((a && a.createdAt) || "");
+    const tb = Date.parse((b && b.createdAt) || "");
+    if (Number.isFinite(ta) && Number.isFinite(tb) && ta !== tb) return tb - ta;
+    return 0;
+  });
+}
+
+function resolveOptions(options) {
+  const opts = options && typeof options === "object" ? options : {};
+  return {
+    idbFactory: Object.prototype.hasOwnProperty.call(opts, "idbFactory")
+      ? opts.idbFactory
+      : globalThis.indexedDB,
+    memoryStore: opts.memoryStore instanceof Map ? opts.memoryStore : DEFAULT_MEMORY_VAULT,
+    now: opts.now instanceof Date ? opts.now : opts.now ? new Date(opts.now) : new Date(),
+  };
+}
+
+/* Ulozi prilohu do IndexedDB papayai-blobs-v1 (nebo pametoveho fallbacku). */
+export async function saveAttachment({ entityType, entityId, file, name } = {}, options = {}) {
+  const entityKey = makeEntityKey(entityType, entityId);
+  if (!entityKey) {
+    return { ok: false, error: "Missing target record." };
+  }
+  const check = validateAttachment(file, name);
+  if (!check.ok) {
+    return { ok: false, error: check.error };
+  }
+
+  const { idbFactory, memoryStore, now } = resolveOptions(options);
+  const item = {
+    id: "att-" + newId().replace(/^local-/, ""),
+    entityKey,
+    entityType: cleanStr(entityType).toLowerCase(),
+    entityId: cleanStr(entityId),
+    name: check.name,
+    mime: check.mime,
+    size: check.size,
+    createdAt: now.toISOString(),
+    blob: file,
+  };
+
+  const db = await openVaultDB(idbFactory);
+  if (!db) {
+    memoryStore.set(item.id, item);
+    return { ok: true, item, storage: "memory" };
+  }
+
+  const written = await new Promise((resolve) => {
+    let done = false;
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      closeVaultDB(db);
+      resolve(ok);
+    };
+    try {
+      const tx = db.transaction(VAULT_STORE, "readwrite");
+      const store = tx.objectStore(VAULT_STORE);
+      const req = store.put(item);
+      if ("oncomplete" in tx) {
+        tx.oncomplete = () => finish(true);
+      } else {
+        req.onsuccess = () => finish(true);
+      }
+      req.onerror = () => finish(false);
+      tx.onabort = () => finish(false);
+      tx.onerror = () => finish(false);
+    } catch {
+      finish(false);
+    }
+  });
+
+  if (!written) {
+    memoryStore.set(item.id, item);
+    return { ok: true, item, storage: "memory" };
+  }
+  return { ok: true, item, storage: "idb" };
+}
+
+/* Nacte vsechny prilohy pro danou entitu, serazene od nejnovejsi. */
+export async function listAttachments(entityType, entityId, options = {}) {
+  const entityKey = makeEntityKey(entityType, entityId);
+  if (!entityKey) return [];
+
+  const { idbFactory, memoryStore } = resolveOptions(options);
+  const memMatches = Array.from(memoryStore.values()).filter(
+    (row) => row && row.entityKey === entityKey
+  );
+
+  const db = await openVaultDB(idbFactory);
+  if (!db) {
+    return sortAttachmentsDesc(memMatches);
+  }
+
+  const idbRows = await new Promise((resolve) => {
+    let done = false;
+    const finish = (rows) => {
+      if (done) return;
+      done = true;
+      closeVaultDB(db);
+      resolve(Array.isArray(rows) ? rows : []);
+    };
+    try {
+      const tx = db.transaction(VAULT_STORE, "readonly");
+      const store = tx.objectStore(VAULT_STORE);
+      let req;
+      if (typeof store.index === "function") {
+        try {
+          req = store.index(VAULT_INDEX_ENTITY).getAll(entityKey);
+        } catch {
+          req = typeof store.getAll === "function" ? store.getAll() : null;
+        }
+      } else if (typeof store.getAll === "function") {
+        req = store.getAll();
+      }
+      if (!req) {
+        finish([]);
+        return;
+      }
+      req.onsuccess = () => {
+        const res = Array.isArray(req.result) ? req.result : [];
+        finish(res.filter((row) => row && row.entityKey === entityKey));
+      };
+      req.onerror = () => finish([]);
+      tx.onabort = () => finish([]);
+      tx.onerror = () => finish([]);
+    } catch {
+      finish([]);
+    }
+  });
+
+  const byId = new Map();
+  for (const row of idbRows) byId.set(row.id, row);
+  for (const row of memMatches) byId.set(row.id, row);
+  return sortAttachmentsDesc(Array.from(byId.values()));
+}
+
+/* Nacte jednu prilohu podle id. */
+export async function getAttachment(id, options = {}) {
+  const cleanId = cleanStr(id);
+  if (!cleanId) return null;
+
+  const { idbFactory, memoryStore } = resolveOptions(options);
+  if (memoryStore.has(cleanId)) {
+    return memoryStore.get(cleanId) || null;
+  }
+
+  const db = await openVaultDB(idbFactory);
+  if (!db) return null;
+
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (row) => {
+      if (done) return;
+      done = true;
+      closeVaultDB(db);
+      resolve(row || null);
+    };
+    try {
+      const tx = db.transaction(VAULT_STORE, "readonly");
+      const store = tx.objectStore(VAULT_STORE);
+      const req = store.get(cleanId);
+      req.onsuccess = () => finish(req.result && typeof req.result === "object" ? req.result : null);
+      req.onerror = () => finish(null);
+      tx.onabort = () => finish(null);
+      tx.onerror = () => finish(null);
+    } catch {
+      finish(null);
+    }
+  });
+}
+
+/* Smaze prilohu podle id z IndexedDB i pametoveho fallbacku. */
+export async function deleteAttachment(id, options = {}) {
+  const cleanId = cleanStr(id);
+  if (!cleanId) return false;
+
+  const { idbFactory, memoryStore } = resolveOptions(options);
+  const hadMem = memoryStore.delete(cleanId);
+
+  const db = await openVaultDB(idbFactory);
+  if (!db) return hadMem;
+
+  const deletedIdb = await new Promise((resolve) => {
+    let done = false;
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      closeVaultDB(db);
+      resolve(ok);
+    };
+    try {
+      const tx = db.transaction(VAULT_STORE, "readwrite");
+      const store = tx.objectStore(VAULT_STORE);
+      const req = store.delete(cleanId);
+      if ("oncomplete" in tx) {
+        tx.oncomplete = () => finish(true);
+      } else {
+        req.onsuccess = () => finish(true);
+      }
+      req.onerror = () => finish(false);
+      tx.onabort = () => finish(false);
+      tx.onerror = () => finish(false);
+    } catch {
+      finish(false);
+    }
+  });
+
+  return deletedIdb || hadMem;
+}

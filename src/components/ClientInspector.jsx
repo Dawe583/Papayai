@@ -6,6 +6,7 @@ import {
   BriefcaseBusiness,
   Check,
   ChevronRight,
+  Clock,
   Copy,
   FileText,
   Globe,
@@ -14,12 +15,21 @@ import {
   Pencil,
   Phone,
   Plus,
+  StickyNote,
   Trash2,
+  Users,
   X,
 } from "lucide-react";
 import { clientFinancials } from "../data/finance";
 import { dateLabel, money } from "../data/format";
-import { localDate } from "../data/records";
+import {
+  ACTIVITY_TYPES,
+  activityFields,
+  clientActivityTimeline,
+  localDate,
+  normalizeActivityType,
+} from "../data/records";
+import AttachmentTray from "./AttachmentTray";
 
 const PHASE_LABELS = [
   "Inquiry",
@@ -157,28 +167,61 @@ function computeClientFinancials(client, jobs, invoices, payments) {
   };
 }
 
+function formatActivityWhen(item) {
+  const rawDatum = (item && item.data && item.data.datum) || (item && item.datum) || "";
+  const day = daySlice((item && (item.kdy || rawDatum || item.zmeneno)) || "");
+  let time = text(item && item.cas).trim();
+  if (!time && /T\d{2}:\d{2}/.test(rawDatum)) {
+    const parsed = new Date(rawDatum);
+    if (!Number.isNaN(parsed.getTime())) {
+      time =
+        String(parsed.getHours()).padStart(2, "0") +
+        ":" +
+        String(parsed.getMinutes()).padStart(2, "0");
+    }
+  }
+  if (day && time) return day + " " + time;
+  return day || time || "Saved";
+}
+
+function ActivityKindIcon({ kind }) {
+  if (kind === "Call") return <Phone size={14} aria-hidden="true" />;
+  if (kind === "Email") return <Mail size={14} aria-hidden="true" />;
+  if (kind === "Meeting") return <Users size={14} aria-hidden="true" />;
+  return <StickyNote size={14} aria-hidden="true" />;
+}
+
 export default function ClientInspector({
   client,
   jobs = [],
   invoices = [],
   payments = [],
   promises = [],
+  activities = [],
   onClose,
   onEdit,
   onDelete,
   onOpenJob,
   onNewJobForClient,
+  onLogActivity,
+  onDeleteActivity,
   onNotify,
 }) {
   const closeBtnRef = useRef(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [copiedKey, setCopiedKey] = useState("");
+  const [activityType, setActivityType] = useState("Call");
+  const [activityDraft, setActivityDraft] = useState("");
+  const [activityError, setActivityError] = useState("");
 
   const isOpen = Boolean(client);
 
   useEffect(() => {
     setConfirmDelete(false);
     setCopiedKey("");
+    setActivityType("Call");
+    setActivityDraft("");
+    setActivityError("");
   }, [client && client.id]);
 
   useEffect(() => {
@@ -238,7 +281,30 @@ export default function ClientInspector({
     [client, jobs, invoices, payments]
   );
 
+  const clientTimeline = useMemo(
+    () => (client ? clientActivityTimeline(activities, client.id) : []),
+    [activities, client]
+  );
+
   if (!client) return null;
+
+  const handleLogActivity = (event) => {
+    event.preventDefault();
+    const fields = activityFields({
+      klient: client.id,
+      typ: activityType,
+      text: activityDraft,
+    });
+    if (!fields) {
+      setActivityError("Write an interaction note first.");
+      return;
+    }
+    setActivityError("");
+    if (typeof onLogActivity === "function") {
+      onLogActivity(fields);
+    }
+    setActivityDraft("");
+  };
 
   const name = text(client.jmeno || client.name).trim() || "Unnamed client";
   const city = text(client.mesto || client.city).trim();
@@ -688,6 +754,106 @@ export default function ClientInspector({
               </div>
             )}
           </section>
+
+          {/* CRM Interaction Timeline (aktivity) */}
+          <section className="inspector-section" aria-labelledby="client-timeline-heading">
+            <div className="inspector-section__head">
+              <div className="inspector-section__title-wrap">
+                <h3 id="client-timeline-heading" className="inspector-section__title">
+                  Interaction Timeline
+                </h3>
+                <span className="inspector-section__count">{clientTimeline.length}</span>
+              </div>
+            </div>
+
+            <form className="inspector-quick-form" onSubmit={handleLogActivity} noValidate>
+              <div className="crm-type-pills" role="group" aria-label="Interaction type">
+                {ACTIVITY_TYPES.map((typeOption) => {
+                  const active = activityType === typeOption;
+                  return (
+                    <button
+                      key={typeOption}
+                      type="button"
+                      className={"crm-type-pill" + (active ? " is-active" : "")}
+                      aria-pressed={active}
+                      onClick={() => setActivityType(typeOption)}
+                    >
+                      <ActivityKindIcon kind={typeOption} />
+                      <span>{typeOption}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="inspector-inline-row">
+                <input
+                  type="text"
+                  className="inspector-input"
+                  aria-label="Interaction summary"
+                  placeholder={"Log " + activityType.toLowerCase() + " note..."}
+                  value={activityDraft}
+                  onChange={(e) => {
+                    setActivityDraft(e.target.value);
+                    if (activityError) setActivityError("");
+                  }}
+                />
+                <button type="submit" className="inspector-btn inspector-btn--primary">
+                  Log
+                </button>
+              </div>
+              {activityError ? (
+                <span className="form-error" role="alert">
+                  {activityError}
+                </span>
+              ) : null}
+            </form>
+
+            {clientTimeline.length === 0 ? (
+              <div className="inspector-empty">
+                No interactions logged yet. Record a call, email, meeting, or note above.
+              </div>
+            ) : (
+              <div className="inspector-list">
+                {clientTimeline.map((item) => {
+                  const kind = normalizeActivityType(
+                    (item.data && item.data.typ) || item.typ || item.druh
+                  );
+                  const when = formatActivityWhen(item);
+                  return (
+                    <div className="inspector-list-row inspector-list-row--padded" key={item.id}>
+                      <span className="crm-timeline-icon" data-kind={kind}>
+                        <ActivityKindIcon kind={kind} />
+                      </span>
+                      <div className="inspector-row-main">
+                        <span className="inspector-row-title">
+                          {text(item.text).trim() || kind}
+                        </span>
+                        <span className="inspector-row-sub">
+                          <Clock
+                            size={11}
+                            aria-hidden="true"
+                            style={{ verticalAlign: "-1px", marginRight: 4 }}
+                          />
+                          {kind} - {when}
+                        </span>
+                      </div>
+                      {typeof onDeleteActivity === "function" ? (
+                        <button
+                          type="button"
+                          className="inspector-item-remove"
+                          aria-label={"Delete " + kind.toLowerCase() + " log"}
+                          onClick={() => onDeleteActivity(item.id)}
+                        >
+                          <Trash2 size={14} aria-hidden="true" />
+                        </button>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <AttachmentTray entityType="client" entityId={client.id} onNotify={onNotify} />
         </div>
       </div>
     </>
