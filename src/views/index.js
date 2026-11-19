@@ -13,3 +13,8 @@ export { default as Markets } from "./Markets";
 export { default as CoinDetail } from "./CoinDetail";
 export { default as WatchlistView } from "./WatchlistView";
 export { default as ConverterView } from "./ConverterView";
+/* D89 - dalsi exporty pohledu pro portfolio, screener, porovnani a trendy. */
+export { default as Portfolio } from "./Portfolio";
+export { default as Screener } from "./Screener";
+export { default as Compare } from "./Compare";
+export { default as Trends } from "./Trends";
