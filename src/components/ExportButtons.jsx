@@ -23,7 +23,7 @@ export default function ExportButtons({ rows, columns, filename = "market-data" 
   }
 
   return (
-    <div className="export-buttons" style={WRAPPER_STYLE} aria-label="Export data">
+    <div className="export-buttons" style={WRAPPER_STYLE} role="group" aria-label="Export data">
       <button type="button" className="app-nav-btn" onClick={exportCSV} disabled={disabled}>
         Export CSV
       </button>
