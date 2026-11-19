@@ -1,0 +1,722 @@
+/* D88 - styly trznich prehledu. Kazda barva pochazi z design tokenu v tokens.css.
+   Tma je vychozi, svetly rezim se ridi zmenou tokenu pres data-theme="light".
+   Komentare cesky bez diakritiky, vsechny znaky ASCII, zadne zakazane pomlcky. */
+
+/* ------------------------------------------------------------------------- */
+/* Tabulka trhu                                                              */
+/* ------------------------------------------------------------------------- */
+
+/* Vnejsi obal zarucuje vodorovny posun na malych obrazovkach. */
+.market-table {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 12px);
+  box-shadow: var(--shadow-1);
+}
+
+/* Pevna minimalni sirka udrzi sloupce citelne, posun resi obal vyse. */
+.market-table__table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-table__head {
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.market-table__head-cell {
+  padding: var(--s2, 16px) var(--s3, 24px);
+  color: var(--text-secondary);
+  font-size: calc(var(--font-root, 16px) * 0.75);
+  font-weight: 600;
+  line-height: var(--line-tight, 1.2);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.market-table__head-cell--num {
+  text-align: right;
+}
+
+.market-table__head-cell--chart {
+  width: 120px;
+  text-align: center;
+}
+
+.market-table__head-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Tlacitko razeni bez vlastniho pozadi, barvu prebira od bunky. */
+.market-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1, 8px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.market-table__sort:hover {
+  color: var(--accent);
+}
+
+.market-table__sort--active {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.market-table__sort-label {
+  white-space: nowrap;
+}
+
+.market-table__sort-icon {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+}
+
+.market-table__sort--active .market-table__sort-icon {
+  color: var(--accent);
+}
+
+.market-table__body {
+  background: var(--surface);
+}
+
+.market-table__row {
+  border-bottom: 1px solid var(--separator);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.market-table__row:hover,
+.market-table__row:focus-visible {
+  background: var(--surface-2);
+}
+
+.market-table__row--skeleton {
+  cursor: default;
+  pointer-events: none;
+}
+
+.market-table__row--skeleton:hover,
+.market-table__row--skeleton:focus-visible {
+  background: var(--surface);
+}
+
+.market-table__cell {
+  padding: var(--s2, 16px) var(--s3, 24px);
+  color: var(--text);
+  font-size: calc(var(--font-root, 16px) * 0.9);
+  white-space: nowrap;
+}
+
+.market-table__cell--rank {
+  width: 64px;
+  color: var(--text-meta);
+}
+
+.market-table__cell--coin {
+  min-width: 200px;
+}
+
+.market-table__cell--num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-table__cell--chart {
+  width: 120px;
+  text-align: center;
+}
+
+.market-table__rank {
+  color: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.market-table__coin {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2, 16px);
+}
+
+.market-table__coin-image {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--surface-3);
+}
+
+.market-table__coin-text {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: var(--line-tight, 1.2);
+}
+
+.market-table__coin-symbol {
+  color: var(--text);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.market-table__coin-name {
+  max-width: 160px;
+  overflow: hidden;
+  color: var(--text-meta);
+  font-size: calc(var(--font-root, 16px) * 0.78);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.market-table__price {
+  color: var(--text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-table__change {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1, 8px);
+  color: var(--text-meta);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-table__change--up {
+  color: var(--success);
+}
+
+.market-table__change--down {
+  color: var(--danger);
+}
+
+.market-table__arrow {
+  flex: 0 0 auto;
+}
+
+.market-table__chart {
+  display: block;
+  width: 90px;
+  height: 32px;
+  margin: 0 auto;
+}
+
+.market-table__empty {
+  padding: var(--s5, 48px) var(--s3, 24px);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Tepelna mapa                                                              */
+/* ------------------------------------------------------------------------- */
+
+/* Auto-fill roztahuje bunky do vsech dostupnych sloupcu. */
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: var(--s1, 8px);
+  width: 100%;
+}
+
+.heatmap-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1, 8px);
+  min-width: 0;
+  min-height: 72px;
+  padding: var(--s2, 16px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control, 10px);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Odstiny bunky podle zmeny hodnoty, pouze tokeny. */
+.heat-strong-up {
+  background: var(--success);
+  color: var(--surface);
+  font-weight: 700;
+}
+
+.heat-up {
+  background: var(--accent-lime);
+  color: var(--surface-2);
+}
+
+.heat-flat {
+  background: var(--surface-3);
+  color: var(--text-secondary);
+}
+
+.heat-down {
+  background: var(--danger);
+  color: var(--surface);
+}
+
+.heat-strong-down {
+  background: var(--danger);
+  color: var(--surface);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+
+.heatmap-symbol {
+  max-width: 100%;
+  overflow: hidden;
+  color: inherit;
+  font-size: calc(var(--font-root, 16px) * 0.85);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heatmap-change {
+  color: inherit;
+  font-size: calc(var(--font-root, 16px) * 0.75);
+  font-variant-numeric: tabular-nums;
+}
+
+.heatmap-loading {
+  grid-column: 1 / -1;
+  padding: var(--s3, 24px);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Radek cenoveho alertu                                                     */
+/* ------------------------------------------------------------------------- */
+
+.alert-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2, 16px);
+  width: 100%;
+  padding: var(--s2, 16px) var(--s3, 24px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 12px);
+}
+
+.alert-row__symbol {
+  color: var(--text);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.alert-row__direction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1, 8px);
+  color: var(--text-secondary);
+  font-size: calc(var(--font-root, 16px) * 0.85);
+}
+
+.alert-row__direction-icon {
+  flex: 0 0 auto;
+  color: var(--text-meta);
+}
+
+.alert-row__target {
+  margin-left: auto;
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.alert-row__status {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--s1, 8px) var(--s2, 16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-capsule, 999px);
+  font-size: calc(var(--font-root, 16px) * 0.75);
+  font-weight: 700;
+  line-height: var(--line-tight, 1.2);
+}
+
+.alert-row__status--active {
+  background: var(--surface-2);
+  color: var(--success);
+}
+
+.alert-row__status--triggered {
+  background: var(--success);
+  color: var(--accent-contrast);
+  border-color: var(--success);
+}
+
+.alert-row__price {
+  color: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.alert-row__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch, 44px);
+  height: var(--touch, 44px);
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control, 10px);
+  background: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.alert-row__remove:hover,
+.alert-row__remove:focus-visible {
+  background: var(--surface-2);
+  color: var(--danger);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Odznak poradi                                                             */
+/* ------------------------------------------------------------------------- */
+
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2ch;
+  padding: var(--s1, 8px) var(--s2, 16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-capsule, 999px);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: calc(var(--font-root, 16px) * 0.75);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-tight, 1.2);
+}
+
+.rank-badge--accent {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Karta vybrane mince                                                       */
+/* ------------------------------------------------------------------------- */
+
+.coin-card {
+  display: block;
+  width: 100%;
+  padding: var(--s3, 24px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 12px);
+  box-shadow: var(--shadow-1);
+}
+
+/* Pocatecni kostra neni interaktivni, rozvrzeni zustava stabilni. */
+.coin-card--loading,
+.coin-card__loading {
+  min-height: 320px;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.coin-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2, 16px);
+  padding-bottom: var(--s3, 24px);
+  border-bottom: 1px solid var(--separator);
+}
+
+.coin-card__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch, 44px);
+  height: var(--touch, 44px);
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control, 10px);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: calc(var(--font-root, 16px) * 1.2);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.coin-card__back:hover,
+.coin-card__back:focus-visible {
+  background: var(--surface-3);
+}
+
+.coin-card__image {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--surface-3);
+}
+
+.coin-card__identity {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--s1, 8px);
+  min-width: 0;
+}
+
+.coin-card__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2, 16px);
+}
+
+.coin-card__symbol {
+  color: var(--text);
+  font-size: var(--font-section, 1.375rem);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.coin-card__name {
+  color: var(--text-secondary);
+  font-size: calc(var(--font-root, 16px) * 0.9);
+}
+
+.coin-card__rank {
+  padding: var(--s1, 8px) var(--s2, 16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-capsule, 999px);
+  background: var(--surface-2);
+  color: var(--text-meta);
+  font-size: calc(var(--font-root, 16px) * 0.75);
+  font-variant-numeric: tabular-nums;
+}
+
+.coin-card__hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3, 24px);
+  padding: var(--s3, 24px) 0;
+  border-bottom: 1px solid var(--separator);
+}
+
+.coin-card__price {
+  color: var(--text);
+  font-size: var(--font-title, 2rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-tight, 1.2);
+}
+
+.coin-card__changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2, 16px);
+}
+
+.coin-card__change {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1, 8px);
+  min-width: 120px;
+  padding: var(--s2, 16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control, 10px);
+  background: var(--surface-2);
+  color: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.coin-card__change--up {
+  color: var(--success);
+}
+
+.coin-card__change--down {
+  color: var(--danger);
+}
+
+.coin-card__change-label {
+  color: var(--text-secondary);
+  font-size: calc(var(--font-root, 16px) * 0.75);
+  text-transform: uppercase;
+}
+
+.coin-card__change-value {
+  font-size: calc(var(--font-root, 16px) * 1.1);
+  font-weight: 700;
+}
+
+.coin-card__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--s2, 16px);
+  padding: var(--s3, 24px) 0;
+}
+
+.coin-card__stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1, 8px);
+  min-width: 0;
+  padding: var(--s2, 16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control, 10px);
+  background: var(--surface-2);
+}
+
+.coin-card__stat-label {
+  color: var(--text-secondary);
+  font-size: calc(var(--font-root, 16px) * 0.75);
+}
+
+.coin-card__stat-value {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.coin-card__chart {
+  width: 100%;
+  min-height: 160px;
+  padding: var(--s2, 16px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control, 10px);
+  background: var(--surface-2);
+}
+
+.coin-card__chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  color: var(--text-secondary);
+  font-size: calc(var(--font-root, 16px) * 0.85);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Dlazdice statistiky                                                       */
+/* ------------------------------------------------------------------------- */
+
+.stat-tile {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--s1, 8px);
+  min-width: 180px;
+  padding: var(--s2, 16px) var(--s3, 24px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--border);
+  border-radius: var(--radius-card, 12px);
+}
+
+.stat-tile__label {
+  color: var(--text-secondary);
+  font-size: calc(var(--font-root, 16px) * 0.78);
+}
+
+.stat-tile__value {
+  color: var(--text);
+  font-size: var(--font-section, 1.375rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-tight, 1.2);
+}
+
+.stat-tile__hint {
+  color: var(--text-meta);
+  font-size: calc(var(--font-root, 16px) * 0.75);
+}
+
+.stat-tile--lime {
+  border-top-color: var(--lime);
+}
+
+.stat-tile--cyan {
+  border-top-color: var(--cyan);
+}
+
+.stat-tile--violet {
+  border-top-color: var(--violet);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Mala obrazovka                                                            */
+/* ------------------------------------------------------------------------- */
+
+/* Tabulka undrzi vodorovny posun, sloupce se zmensit jinak nedaji. */
+@media (max-width: 767px) {
+  .market-table {
+    border-radius: var(--radius-control, 10px);
+  }
+
+  .market-table__head-cell,
+  .market-table__cell {
+    padding: var(--s1, 8px) var(--s2, 16px);
+  }
+
+  .coin-card__stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Alerty se na mobilu skladaji pod sebe, ovladani zustava dosazitelne. */
+@media (max-width: 600px) {
+  .alert-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .alert-row__target {
+    margin-left: 0;
+  }
+
+  .alert-row__remove {
+    align-self: flex-end;
+  }
+
+  .coin-card__hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
