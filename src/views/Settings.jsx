@@ -7,6 +7,7 @@ import {
   HardDrive,
   LogOut,
   Monitor,
+  ShieldCheck,
   Trash2,
   Upload,
   UserRound,
@@ -14,6 +15,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { useStore } from "../data/store";
+import { readStorageStatus } from "../data/idb";
 import { configured, currentUser, signIn, signOut } from "../data/client";
 import { downloadText, toJSON } from "../data/export";
 import { localDate, validateWorkspaceBackup } from "../data/records";
@@ -76,7 +78,15 @@ function aktivniPocet(list) {
 }
 
 export default function Settings() {
-  const { data, notify, refresh, replaceAllData, clearAllData } = useStore();
+  const {
+    data,
+    attentionCount,
+    storagePersisted,
+    notify,
+    refresh,
+    replaceAllData,
+    clearAllData,
+  } = useStore();
   const [theme, setTheme] = useState(nacteneTema);
   const [user, setUser] = useState(null);
   const [email, setEmail] = useState("");
@@ -85,6 +95,18 @@ export default function Settings() {
   const [busy, setBusy] = useState(false);
   const [backupError, setBackupError] = useState("");
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
+  const [runtime, setRuntime] = useState({
+    indexedDBAvailable: typeof indexedDB !== "undefined",
+    persisted: null,
+    swStatus:
+      typeof navigator !== "undefined" && "serviceWorker" in navigator
+        ? navigator.serviceWorker.controller
+          ? "Active"
+          : "Ready"
+        : "Unsupported",
+    badgeSupported:
+      typeof navigator !== "undefined" && typeof navigator.setAppBadge === "function",
+  });
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", rezimTheme(theme));
@@ -99,6 +121,40 @@ export default function Settings() {
       aktivni = false;
     };
   }, []);
+
+  useEffect(() => {
+    let aktivni = true;
+    async function zjistitPwaStav() {
+      const storage = await readStorageStatus();
+      let swStatus = "Unsupported";
+      if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+        swStatus = navigator.serviceWorker.controller ? "Active" : "Ready";
+        try {
+          if (typeof navigator.serviceWorker.getRegistration === "function") {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg && reg.active) swStatus = "Active";
+            else if (reg && (reg.installing || reg.waiting)) swStatus = "Installing";
+          }
+        } catch {
+          /* registrace SW muze byt blokovana v soukromem rezimu */
+        }
+      }
+      if (!aktivni) return;
+      setRuntime({
+        indexedDBAvailable: storage.indexedDBAvailable,
+        persisted: storage.persisted,
+        swStatus,
+        badgeSupported:
+          typeof navigator !== "undefined" && typeof navigator.setAppBadge === "function",
+      });
+    }
+    zjistitPwaStav();
+    return () => {
+      aktivni = false;
+    };
+  }, [storagePersisted]);
+
+  const persistentGranted = storagePersisted === true || runtime.persisted === true;
 
   const pocty = useMemo(
     () =>
@@ -296,6 +352,43 @@ export default function Settings() {
                 {backupError}
               </p>
             ) : null}
+          </div>
+        </Card>
+      </section>
+
+      <section className="app-section" aria-labelledby="pwa-runtime-heading">
+        <div className="app-section-head">
+          <h2 id="pwa-runtime-heading">
+            <ShieldCheck size={20} aria-hidden="true" /> PWA Runtime & Storage
+          </h2>
+          <span className="app-kpi-hint">
+            {attentionCount > 0 ? attentionCount + " overdue badge" : "Badge clear"}
+          </span>
+        </div>
+        <Card>
+          <div className="form-stats" role="status" aria-label="PWA Runtime & Storage">
+            <div className="form-stat">
+              <span className="form-stat__label">IndexedDB</span>
+              <span className="form-stat__value">
+                {runtime.indexedDBAvailable ? "Active" : "Unavailable"}
+              </span>
+            </div>
+            <div className="form-stat">
+              <span className="form-stat__label">Persistent storage</span>
+              <span className="form-stat__value">
+                {persistentGranted ? "Granted" : "Best-effort"}
+              </span>
+            </div>
+            <div className="form-stat">
+              <span className="form-stat__label">Service worker</span>
+              <span className="form-stat__value">{runtime.swStatus}</span>
+            </div>
+            <div className="form-stat">
+              <span className="form-stat__label">App badge support</span>
+              <span className="form-stat__value">
+                {runtime.badgeSupported ? "Supported" : "Unsupported"}
+              </span>
+            </div>
           </div>
         </Card>
       </section>
