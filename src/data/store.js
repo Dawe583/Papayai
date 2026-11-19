@@ -32,9 +32,11 @@ import {
   enqueueOutbox,
   flushOutbox,
   pullAllCollections,
+  pullReadOnlyLeads,
   readOutbox,
   writeOutbox,
 } from "./supabaseSync";
+import { buildLeadConversion, buildProposalConversion } from "./growth";
 
 const StoreContext = createContext(null);
 
@@ -47,6 +49,9 @@ const EMPTY = {
   deadlines: [],
   payments: [],
   subscriptions: [],
+  proposals: [],
+  contracts: [],
+  leads: [],
 };
 
 const CACHE_KEY = "papayai-cache-v2";
@@ -94,7 +99,26 @@ const LABELS = {
   deadlines: "Deadline",
   payments: "Payment",
   subscriptions: "Subscription",
+  proposals: "Proposal",
+  contracts: "Contract",
+  leads: "Lead",
 };
+
+const EXTRA_IDB_COLLECTIONS = ["subscriptions", "proposals", "contracts", "leads"];
+
+function extraCollectionsEqual(a, b) {
+  for (const key of EXTRA_IDB_COLLECTIONS) {
+    const listA = Array.isArray(a && a[key]) ? a[key] : [];
+    const listB = Array.isArray(b && b[key]) ? b[key] : [];
+    if (listA.length !== listB.length) return false;
+    for (let i = 0; i < listA.length; i += 1) {
+      if (listA[i] !== listB[i] && JSON.stringify(listA[i]) !== JSON.stringify(listB[i])) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
 
 export function StoreProvider({ children }) {
   const [data, setData] = useState(readCache);
@@ -150,11 +174,21 @@ export function StoreProvider({ children }) {
     readWorkspaceIDB().then((idbRecord) => {
       if (!aktivni || resetEpoch.current !== epoch) return;
       setData((prev) => {
+        const idbPayload =
+          idbRecord && typeof idbRecord === "object"
+            ? Object.prototype.hasOwnProperty.call(idbRecord, "data")
+              ? idbRecord.data
+              : idbRecord
+            : null;
         const merged = { ...EMPTY, ...reconcileWorkspace(prev, idbRecord) };
-        if (Array.isArray(prev.subscriptions) || Array.isArray(idbRecord && idbRecord.subscriptions)) {
-          merged.subscriptions = mergeCollection(prev.subscriptions, idbRecord && idbRecord.subscriptions);
+        for (const key of EXTRA_IDB_COLLECTIONS) {
+          const idbRows =
+            idbPayload && typeof idbPayload === "object" && Array.isArray(idbPayload[key])
+              ? idbPayload[key]
+              : null;
+          merged[key] = mergeCollection(prev[key], idbRows);
         }
-        const zmeneno = !workspacesEqual(prev, merged);
+        const zmeneno = !workspacesEqual(prev, merged) || !extraCollectionsEqual(prev, merged);
         writeCache(merged);
         writeWorkspaceIDB(merged);
         dataRef.current = merged;
@@ -197,11 +231,17 @@ export function StoreProvider({ children }) {
         const flushRes = await flushOutbox(client, currentOutbox, { data: dataRef.current });
         setPendingCount(flushRes.remaining.length);
 
-        const pulled = await pullAllCollections(client);
+        const [pulled, pulledLeads] = await Promise.all([
+          pullAllCollections(client),
+          pullReadOnlyLeads(client),
+        ]);
         setData((prev) => {
           const next = { ...EMPTY, ...prev };
           for (const key of Object.keys(SYNC_TABLES)) {
             next[key] = mergeCollection(prev[key], pulled.collections[key]);
+          }
+          if (pulledLeads && pulledLeads.ok && Array.isArray(pulledLeads.leads)) {
+            next.leads = mergeCollection(prev.leads, pulledLeads.leads);
           }
           ulozitOdolne(next, false);
           return next;
@@ -303,6 +343,7 @@ export function StoreProvider({ children }) {
   const queueMutation = useCallback(
     (collection, op, record) => {
       if (!record || !record.id) return;
+      if (!Object.prototype.hasOwnProperty.call(SYNC_TABLES, collection)) return;
       const nextOutbox = enqueueOutbox(readOutbox(), {
         collection,
         id: record.id,
@@ -324,7 +365,7 @@ export function StoreProvider({ children }) {
     });
   };
 
-  const znama = (collection) => Object.prototype.hasOwnProperty.call(SYNC_TABLES, collection);
+  const znama = (collection) => Object.prototype.hasOwnProperty.call(EMPTY, collection);
 
   const existuje = (collection, id) =>
     znama(collection) && (dataRef.current[collection] || []).some((row) => row && row.id === id);
@@ -403,6 +444,167 @@ export function StoreProvider({ children }) {
   const updateSubscription = (id, patch) => updateRecord("subscriptions", id, patch);
   const deleteSubscription = (id) => removeRecord("subscriptions", id);
 
+  /* Konverze leadu na klienta + zakazku (faze 0 Inquiry) v jednom kroku. */
+  const convertLeadToJob = (leadId) => {
+    const lead = (dataRef.current.leads || []).find((l) => l && !l.smazano && l.id === leadId);
+    if (!lead) return { ok: false, error: "Lead not found." };
+
+    const existingJobId = lead.data && lead.data.convertedJobId;
+    if (
+      existingJobId &&
+      (dataRef.current.jobs || []).some((j) => j && !j.smazano && j.id === existingJobId)
+    ) {
+      return {
+        ok: true,
+        already: true,
+        jobId: existingJobId,
+        clientId: (lead.data && lead.data.convertedClientId) || null,
+      };
+    }
+
+    const now = new Date();
+    const conv = buildLeadConversion(lead);
+    const activeClients = (dataRef.current.clients || []).filter((c) => c && !c.smazano);
+    const needleName = String(conv.client.jmeno || "").trim().toLowerCase();
+    const matchedClient = needleName
+      ? activeClients.find((c) => String(c.jmeno || c.name || "").trim().toLowerCase() === needleName)
+      : null;
+
+    const clientCreated = !matchedClient;
+    const clientRecord = matchedClient || createRecord("clients", conv.client, now);
+    const jobRecord = createRecord("jobs", { ...conv.job, klient: clientRecord.id }, now);
+
+    setData((prev) => {
+      const nextClients = clientCreated ? [clientRecord, ...(prev.clients || [])] : prev.clients || [];
+      const nextJobs = [jobRecord, ...(prev.jobs || [])];
+      const nextLeads = patchRecord(
+        prev.leads || [],
+        leadId,
+        {
+          ...conv.leadPatch,
+          data: {
+            ...(lead.data || {}),
+            convertedClientId: clientRecord.id,
+            convertedJobId: jobRecord.id,
+          },
+        },
+        now
+      );
+      const next = {
+        ...prev,
+        clients: nextClients,
+        jobs: nextJobs,
+        leads: nextLeads,
+      };
+      ulozitOdolne(next, true);
+      return next;
+    });
+
+    let box = readOutbox();
+    if (clientCreated) {
+      box = enqueueOutbox(box, { collection: "clients", id: clientRecord.id, op: "create", record: clientRecord }, now);
+    }
+    box = enqueueOutbox(box, { collection: "jobs", id: jobRecord.id, op: "create", record: jobRecord }, now);
+    writeOutbox(box);
+    setPendingCount(box.length);
+    scheduleBackgroundFlush();
+    notify("Lead converted to Client & Job", "success");
+    return { ok: true, client: clientRecord, job: jobRecord };
+  };
+
+  /* Konverze nabidky na zakazku (faze 2 Proposal) a volitelnou zalohovou fakturu. */
+  const convertProposalToJob = (proposalId, options = {}) => {
+    const proposal = (dataRef.current.proposals || []).find(
+      (p) => p && !p.smazano && p.id === proposalId
+    );
+    if (!proposal) return { ok: false, error: "Proposal not found." };
+
+    const existingJobId = proposal.data && proposal.data.convertedJobId;
+    if (
+      existingJobId &&
+      (dataRef.current.jobs || []).some((j) => j && !j.smazano && j.id === existingJobId)
+    ) {
+      return {
+        ok: true,
+        already: true,
+        jobId: existingJobId,
+        invoiceId: (proposal.data && proposal.data.convertedInvoiceId) || null,
+      };
+    }
+
+    const now = new Date();
+    const activeClients = (dataRef.current.clients || []).filter((c) => c && !c.smazano);
+    const rawKlient = proposal.klient || (proposal.data && proposal.data.klient) || null;
+    let resolvedClientId = null;
+    if (rawKlient) {
+      const byId = activeClients.find((c) => c.id === rawKlient);
+      if (byId) {
+        resolvedClientId = byId.id;
+      } else {
+        const needle = String(rawKlient).trim().toLowerCase();
+        const byName = activeClients.find(
+          (c) => String(c.jmeno || c.name || "").trim().toLowerCase() === needle
+        );
+        resolvedClientId = byName ? byName.id : rawKlient;
+      }
+    }
+
+    const conv = buildProposalConversion(
+      proposal,
+      { ...options, clientId: resolvedClientId },
+      now
+    );
+    const jobRecord = createRecord("jobs", conv.job, now);
+    const invoiceRecord = conv.invoice
+      ? createRecord("invoices", { ...conv.invoice, zakazka: jobRecord.id }, now)
+      : null;
+
+    let updatedProposal = null;
+    setData((prev) => {
+      const nextJobs = [jobRecord, ...(prev.jobs || [])];
+      const nextInvoices = invoiceRecord
+        ? [invoiceRecord, ...(prev.invoices || [])]
+        : prev.invoices || [];
+      const nextProposals = patchRecord(
+        prev.proposals || [],
+        proposalId,
+        {
+          ...conv.proposalPatch,
+          data: {
+            ...(proposal.data || {}),
+            stav: "approved",
+            convertedJobId: jobRecord.id,
+            convertedInvoiceId: invoiceRecord ? invoiceRecord.id : null,
+          },
+        },
+        now
+      );
+      updatedProposal = nextProposals.find((p) => p && p.id === proposalId) || null;
+      const next = {
+        ...prev,
+        jobs: nextJobs,
+        invoices: nextInvoices,
+        proposals: nextProposals,
+      };
+      ulozitOdolne(next, true);
+      return next;
+    });
+
+    let box = readOutbox();
+    box = enqueueOutbox(box, { collection: "jobs", id: jobRecord.id, op: "create", record: jobRecord }, now);
+    if (invoiceRecord) {
+      box = enqueueOutbox(box, { collection: "invoices", id: invoiceRecord.id, op: "create", record: invoiceRecord }, now);
+    }
+    if (updatedProposal) {
+      box = enqueueOutbox(box, { collection: "proposals", id: updatedProposal.id, op: "update", record: updatedProposal }, now);
+    }
+    writeOutbox(box);
+    setPendingCount(box.length);
+    scheduleBackgroundFlush();
+    notify(invoiceRecord ? "Job & deposit invoice created" : "Proposal converted to Job", "success");
+    return { ok: true, job: jobRecord, invoice: invoiceRecord };
+  };
+
   const logFocusSession = (jobId, sessionInput) => {
     const job = (dataRef.current.jobs || []).find((j) => j && j.id === jobId);
     if (!job) return false;
@@ -468,6 +670,8 @@ export function StoreProvider({ children }) {
     createSubscription,
     updateSubscription,
     deleteSubscription,
+    convertLeadToJob,
+    convertProposalToJob,
     logFocusSession,
     replaceAllData,
     importData: replaceAllData,

@@ -11,6 +11,7 @@ import {
   enqueueOutbox,
   flushOutbox,
   pullAllCollections,
+  pullReadOnlyLeads,
 } from "./supabaseSync.js";
 import {
   validateSubscription,
@@ -291,7 +292,7 @@ test("flushOutbox: odesila v striktnim topologickem poradi FK a cisti outbox", a
 
   const res = await flushOutbox(mockSupabase, outbox, { storage });
   assert.equal(res.ok, true);
-  assert.equal(res.flushedCount, 8);
+  assert.equal(res.flushedCount, SYNC_ORDER.length);
   assert.deepEqual(callOrder, SYNC_ORDER.map((c) => SYNC_TABLES[c]));
   assert.deepEqual(readOutbox(storage), []);
 });
@@ -352,6 +353,73 @@ test("pullAllCollections: stahne vsech 8 tabulek a chybujici vrati jako null", a
   assert.equal(pulled.collections.jobs[0].cenaTyp, "hourly");
   assert.equal(pulled.collections.jobs[0].dalsiKrok, "QA");
   assert.deepEqual(pulled.collections.subscriptions, []);
+  assert.deepEqual(pulled.collections.proposals, []);
+  assert.deepEqual(pulled.collections.contracts, []);
+});
+
+test("proposals (nabidky), contracts (smlouvy) & pullReadOnlyLeads (li_leads) round-trip", async () => {
+  const dbProp = toDbRow("proposals", {
+    id: "pr-1",
+    nazev: "Growth Retainer",
+    klient: "c-1",
+    castka: 55000,
+    stav: "sent",
+    platnost: "2026-12-20",
+    poznamka: "Q1 launch",
+    smazano: false,
+  });
+  assert.equal(dbProp.data.nazev, "Growth Retainer");
+  assert.equal(dbProp.data.stav, "sent");
+  assert.equal("nazev" in dbProp, false);
+  const uiProp = fromDbRow("proposals", dbProp);
+  assert.equal(uiProp.nazev, "Growth Retainer");
+  assert.equal(uiProp.castka, 55000);
+  assert.equal(uiProp.platnost, "2026-12-20");
+
+  const dbContract = toDbRow("contracts", {
+    id: "ct-1",
+    nazev: "Care Plan",
+    klient: "Acme",
+    castka: 15000,
+    cyklus: "monthly",
+    zacatek: "2026-01-01",
+    konec: "2026-12-31",
+    stav: "active",
+    poznamka: "Auto",
+    smazano: false,
+  });
+  assert.equal(dbContract.dodavatel, "Acme");
+  assert.equal(dbContract.cena, 15000);
+  assert.equal(dbContract.data.cyklus, "monthly");
+  const uiContract = fromDbRow("contracts", dbContract);
+  assert.equal(uiContract.klient, "Acme");
+  assert.equal(uiContract.castka, 15000);
+  assert.equal(uiContract.stav, "active");
+
+  const liClient = {
+    from: (table) => ({
+      select: async () => {
+        if (table !== "li_leads") return { data: [], error: null };
+        return {
+          data: [
+            {
+              id: "li-9",
+              full_name: "Tomas Dvorak",
+              title: "CEO",
+              stage: "REPLIED",
+              li_companies: { name: "Dvorak Labs" },
+            },
+          ],
+          error: null,
+        };
+      },
+    }),
+  };
+  const pulledLeads = await pullReadOnlyLeads(liClient);
+  assert.equal(pulledLeads.ok, true);
+  assert.equal(pulledLeads.leads.length, 1);
+  assert.equal(pulledLeads.leads[0].firma, "Dvorak Labs");
+  assert.equal(pulledLeads.leads[0].stav, "replied");
 });
 
 test("subscriptions & focus helpers: validace, posun data, burn a efektivni hodinovka", () => {
