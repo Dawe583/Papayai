@@ -1,0 +1,88 @@
+/* D89 - styly trzneho filtru (screener). Jen design tokeny, zadne pevne barvy.
+   Komentare cesky bez diakritiky, vsechny znaky jsou ASCII. */
+
+/* Formular filtru: mrizka poli, ktera se sama prizpusobi sirce. */
+.screener-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--s2);
+  align-items: end;
+}
+
+/* Popisek ciselneho pole: text nad vstupem, oba na jednom sloupci. */
+.screener-form__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Ciselny vstup: plna sirka sloupce, dotykova vyska, tokenove barvy. */
+.screener-form__input {
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0 var(--s2);
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zvyrazneni vstupu pri fokusu, barva z tokenu. */
+.screener-form__input:focus-visible {
+  border-color: var(--focus);
+}
+
+/* Zaskrtavaci policko: kontrola a text vedle sebe, cela rada klikatelna. */
+.screener-form__check {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: var(--touch);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+/* Kontrolka sama pouziva accentni token. */
+.screener-form__check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+/* Kontejner vysledku: svisle rozvrzeni pod nadpisem sekce. */
+.screener-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+/* Pocet shod: jemny text nad tabulkou. */
+.screener-results__count {
+  margin: 0;
+  color: var(--text-meta);
+  font-size: 13px;
+}
+
+/* Mobil: vsechna pole pod sebe, kazde na celou sirku. */
+@media (max-width: 599px) {
+  .screener-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tablet a desktop: pole vedle sebe, sloupce podle dostupneho mista. */
+@media (min-width: 600px) {
+  .screener-form {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+/* Sirsi plocha: vice mista mezi poli. */
+@media (min-width: 1200px) {
+  .screener-form {
+    gap: var(--s3);
+  }
+}
