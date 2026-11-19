@@ -245,35 +245,35 @@ export default function Insights() {
       {!maData ? (
         <section className="app-section">
           <EmptyState
-            title="No insights yet."
-            detail="Record payments, invoices, or jobs to see trends and breakdowns."
+            title="Start recording workspace data."
+            detail="Add payments, invoices, or jobs to populate live trends, or explore the 12-Month Runway Simulator and tax bands below."
           />
         </section>
       ) : (
-        <>
-          <section className="app-section" aria-labelledby="insights-trends-title">
-            <div className="app-section-head">
-              <h2 id="insights-trends-title">
-                <TrendingUp size={20} aria-hidden="true" /> Trends
-              </h2>
+        <section className="app-section" aria-labelledby="insights-trends-title">
+          <div className="app-section-head">
+            <h2 id="insights-trends-title">
+              <TrendingUp size={20} aria-hidden="true" /> Trends
+            </h2>
+          </div>
+          <div className="app-grid">
+            <div className="app-card">
+              <h3>Cash balance</h3>
+              <Sparkline values={zustatky} color="var(--accent)" />
+              <span className="app-kpi-hint">Running balance over the last 30 days</span>
             </div>
-            <div className="app-grid">
-              <div className="app-card">
-                <h3>Cash balance</h3>
-                <Sparkline values={zustatky} color="var(--accent)" />
-                <span className="app-kpi-hint">Running balance over the last 30 days</span>
-              </div>
-              <div className="app-card">
-                <h3>Jobs created</h3>
-                <Sparkline values={noveJobs} color="var(--accent-violet)" />
-                <span className="app-kpi-hint">
-                  {noveCelkem} created in the last 30 days
-                </span>
-              </div>
+            <div className="app-card">
+              <h3>Jobs created</h3>
+              <Sparkline values={noveJobs} color="var(--accent-violet)" />
+              <span className="app-kpi-hint">
+                {noveCelkem} created in the last 30 days
+              </span>
             </div>
-          </section>
+          </div>
+        </section>
+      )}
 
-          <section className="app-section" aria-labelledby="insights-runway-title">
+      <section className="app-section" aria-labelledby="insights-runway-title">
             <div className="app-section-head">
               <h2 id="insights-runway-title">
                 <Compass size={20} aria-hidden="true" /> 12-Month Runway Simulator
@@ -409,48 +409,48 @@ export default function Insights() {
             </Card>
           </section>
 
-          <section className="app-section" aria-labelledby="insights-breakdown-title">
-            <div className="app-section-head">
-              <h2 id="insights-breakdown-title">
-                <BarChart3 size={20} aria-hidden="true" /> Breakdown
-              </h2>
-            </div>
-            <div className="app-card">
-              {rozdeleni.celkem > 0 ? (
-                <div className="app-list">
-                  {rozdeleni.rady.map((r) => (
-                    <div className="app-list-item" key={r.label}>
-                      <div className="app-list-main">
-                        <span className="app-label">{r.label}</span>
-                        <span className="app-kpi-hint">
-                          {r.pocet} ({r.procent}%)
-                        </span>
-                        <div
-                          className="progress-track"
-                          role="progressbar"
-                          aria-label={r.label + ": " + r.pocet + " of " + rozdeleni.celkem + " jobs"}
-                          aria-valuenow={r.pocet}
-                          aria-valuemin={0}
-                          aria-valuemax={rozdeleni.celkem}
-                        >
-                          <div className="progress-fill" style={{ width: r.procent + "%" }} />
+          {maData ? (
+            <section className="app-section" aria-labelledby="insights-breakdown-title">
+              <div className="app-section-head">
+                <h2 id="insights-breakdown-title">
+                  <BarChart3 size={20} aria-hidden="true" /> Breakdown
+                </h2>
+              </div>
+              <div className="app-card">
+                {rozdeleni.celkem > 0 ? (
+                  <div className="app-list">
+                    {rozdeleni.rady.map((r) => (
+                      <div className="app-list-item" key={r.label}>
+                        <div className="app-list-main">
+                          <span className="app-label">{r.label}</span>
+                          <span className="app-kpi-hint">
+                            {r.pocet} ({r.procent}%)
+                          </span>
+                          <div
+                            className="progress-track"
+                            role="progressbar"
+                            aria-label={r.label + ": " + r.pocet + " of " + rozdeleni.celkem + " jobs"}
+                            aria-valuenow={r.pocet}
+                            aria-valuemin={0}
+                            aria-valuemax={rozdeleni.celkem}
+                          >
+                            <div className="progress-fill" style={{ width: r.procent + "%" }} />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState title="No jobs to break down." />
-              )}
-              {rozdeleni.pozde > 0 ? (
-                <span className="app-kpi-hint">
-                  {rozdeleni.pozde} handed over or later
-                </span>
-              ) : null}
-            </div>
-          </section>
-        </>
-      )}
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState title="No jobs to break down." />
+                )}
+                {rozdeleni.pozde > 0 ? (
+                  <span className="app-kpi-hint">
+                    {rozdeleni.pozde} handed over or later
+                  </span>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
     </div>
   );
 }
