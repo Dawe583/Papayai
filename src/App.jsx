@@ -12,6 +12,7 @@ import {
 } from "./theme";
 import { StoreProvider, useStore } from "./data/store";
 import { MarketProvider, useMarket } from "./data/marketStore";
+import { buildAttentionFeed } from "./data/scenarios";
 import {
   Activity as ActivityIcon,
   ArrowLeftRight,
@@ -386,6 +387,17 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
     };
   }, [data, market]);
 
+  const notifications = useMemo(
+    () =>
+      buildAttentionFeed({
+        deadlines: data && data.deadlines,
+        promises: data && data.promises,
+        invoices: data && data.invoices,
+        marketAlerts: market && market.alerts,
+      }),
+    [data, market]
+  );
+
   const currentMeta = ROUTES[route] || ROUTES.dashboard;
   const CurrentView = currentMeta.view;
   const toastMessage = toast ? toast.message : "";
@@ -422,6 +434,8 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
           privacy={privacy}
           onTogglePrivacy={togglePrivacy}
           user={user}
+          notifications={notifications}
+          onNavigate={go}
         />
         <main className="app-content" data-view={route}>
           <CurrentView

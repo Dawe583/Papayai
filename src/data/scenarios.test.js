@@ -1,0 +1,181 @@
+/* D103 - testy pro 12-mesicni Runway Simulator a Attention Feed.
+   Cisty node:test + node:assert/strict, zadna zelena ani Unicode pomlcky. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  PIPELINE_PHASE_WEIGHTS,
+  buildAttentionFeed,
+  deriveRunwayBaseline,
+  simulateRunwayScenarios,
+} from "./scenarios.js";
+
+test("PIPELINE_PHASE_WEIGHTS definuje presne pravdepodobnosti fazi 0 az 6", () => {
+  assert.deepEqual(PIPELINE_PHASE_WEIGHTS, {
+    0: 0.15,
+    1: 0.25,
+    2: 0.4,
+    3: 0.6,
+    4: 0.75,
+    5: 0.9,
+    6: 0.95,
+  });
+});
+
+test("simulateRunwayScenarios: prazdny vstup vraci 12 mesicnich bodu pro kazdy scenar", () => {
+  const res = simulateRunwayScenarios({ today: "2026-11-19" });
+  assert.equal(res.months, 12);
+  assert.equal(res.startingCash, 0);
+  assert.equal(res.monthlyBurn, 0);
+
+  for (const key of ["conservative", "realistic", "ambitious"]) {
+    assert.equal(res[key].points.length, 12);
+    assert.equal(res[key].endingCash, 0);
+    assert.equal(res[key].zeroCashMonth, 1);
+  }
+});
+
+test("simulateRunwayScenarios: conservative pocita ubytek burn a otevrene faktury bez 90d+ proslych", () => {
+  const invoices = [
+    /* Splatna do 30 dnu -> zapocte se v M1 */
+    { id: "i1", castka: 40000, stav: "unpaid", splatnost: "2026-12-05" },
+    /* Splatna za 45 dnu -> zapocte se v M2 */
+    { id: "i2", castka: 30000, stav: "unpaid", splatnost: "2027-01-03" },
+    /* Prosla 20 dnu (< 90d) -> zapocte se v M1 */
+    { id: "i3", castka: 10000, stav: "unpaid", splatnost: "2026-10-30" },
+    /* Prosla presne 90 dnu -> ignoruje se jako nedobytna */
+    { id: "i4", castka: 500000, stav: "unpaid", splatnost: "2026-08-21" },
+    /* Uz zaplacena -> ignoruje se */
+    { id: "i5", castka: 200000, stav: "paid", splatnost: "2026-12-01" },
+    /* Smazana -> ignoruje se */
+    { id: "i6", castka: 300000, stav: "unpaid", splatnost: "2026-12-01", smazano: true },
+  ];
+
+  const res = simulateRunwayScenarios({
+    startingCash: 100000,
+    monthlyBurn: 30000,
+    invoices,
+    jobs: [],
+    extraMonthlyRevenue: 0,
+    today: "2026-11-19",
+  });
+
+  /* M1: 100k + 40k + 10k - 30k = 120k */
+  assert.equal(res.conservative.points[0].cash, 120000);
+  /* M2: 120k + 30k - 30k = 120k */
+  assert.equal(res.conservative.points[1].cash, 120000);
+  /* M3: 90k, M4: 60k, M5: 30k, M6: 0 -> zeroCashMonth === 6 */
+  assert.equal(res.conservative.points[5].cash, 0);
+  assert.equal(res.conservative.zeroCashMonth, 6);
+  /* M12: 120k - 10 * 30k = -180k */
+  assert.equal(res.conservative.endingCash, -180000);
+});
+
+test("simulateRunwayScenarios: realistic prida vazenou pipeline a ambitious prida extraMonthlyRevenue", () => {
+  const jobs = [
+    { id: "j0", faze: 0, cena: 100000, termin: "2026-12-01" }, // 15% = 15k (M1)
+    { id: "j1", faze: 1, cena: 100000, termin: "2026-12-01" }, // 25% = 25k (M1)
+    { id: "j2", faze: 2, cena: 100000, termin: "2027-01-05" }, // 40% = 40k (M2)
+    { id: "j3", faze: 3, cena: 100000, termin: "2027-01-05" }, // 60% = 60k (M2)
+    { id: "j4", faze: 4, cena: 100000, termin: "2027-02-10" }, // 75% = 75k (M3)
+    { id: "j5", faze: 5, cena: 100000, termin: "2027-02-10" }, // 90% = 90k (M3)
+    { id: "j6", faze: 6, cena: 100000, termin: "2027-03-10" }, // 95% = 95k (M4)
+    /* Ignorovane: Care (faze 7), hotova nebo smazana */
+    { id: "j7", faze: 7, cena: 100000, termin: "2026-12-01" },
+    { id: "j8", faze: 3, cena: 100000, hotovo: true, termin: "2026-12-01" },
+    { id: "j9", faze: 4, cena: 100000, smazano: true, termin: "2026-12-01" },
+  ];
+
+  const res = simulateRunwayScenarios({
+    startingCash: 50000,
+    monthlyBurn: 20000,
+    jobs,
+    invoices: [],
+    extraMonthlyRevenue: 15000,
+    today: "2026-11-19",
+  });
+
+  const weightedTotal = 15000 + 25000 + 40000 + 60000 + 75000 + 90000 + 95000; // 400,000
+  assert.equal(res.conservative.endingCash, 50000 - 12 * 20000); // -190,000
+  assert.equal(res.conservative.zeroCashMonth, 3); // M1: 30k, M2: 10k, M3: -10k
+
+  assert.equal(res.realistic.endingCash, res.conservative.endingCash + weightedTotal); // 210,000
+  assert.equal(res.realistic.zeroCashMonth, null);
+
+  assert.equal(res.ambitious.endingCash, res.realistic.endingCash + 12 * 15000); // 390,000
+  assert.equal(res.ambitious.zeroCashMonth, null);
+});
+
+test("deriveRunwayBaseline: pocita startingCash a prumerny monthlyBurn z plateb", () => {
+  const payments = [
+    { id: "p1", castka: 300000, druh: "income", zaplaceno: "2026-08-10" },
+    { id: "p2", castka: -30000, druh: "expense", zaplaceno: "2026-09-15" },
+    { id: "p3", castka: -45000, druh: "expense", zaplaceno: "2026-10-15" },
+    { id: "p4", castka: -15000, druh: "expense", zaplaceno: "2026-11-05" },
+    { id: "p5", castka: 999999, druh: "income", zaplaceno: "2026-11-10", smazano: true },
+  ];
+
+  const base = deriveRunwayBaseline(payments, "2026-11-19");
+  assert.equal(base.startingCash, 210000);
+  /* Posledni 3 mesice (09, 10, 11): (30k + 45k + 15k) / 3 = 30,000 */
+  assert.equal(base.monthlyBurn, 30000);
+});
+
+test("buildAttentionFeed: sestavi a seradi upozorneni podle nalhavosti vcetne tras", () => {
+  const today = "2026-11-19";
+  const feed = buildAttentionFeed({
+    today,
+    deadlines: [
+      { id: "d1", text: "Send contract", deadline: "2026-11-16", hotovo: false },
+      { id: "d2", text: "Call client", deadline: "2026-11-19", hotovo: false },
+      { id: "d3", text: "Future task", deadline: "2026-11-25", hotovo: false },
+      { id: "d4", text: "Done overdue", deadline: "2026-11-10", hotovo: true },
+      { id: "d5", text: "Deleted", deadline: "2026-11-10", hotovo: false, smazano: true },
+    ],
+    invoices: [
+      { id: "inv1", cislo: "2026-011", castka: 25000, stav: "unpaid", splatnost: "2026-11-01" },
+      { id: "inv2", cislo: "2026-012", castka: 15000, stav: "paid", splatnost: "2026-11-01" },
+      { id: "inv3", cislo: "2026-013", castka: 18000, stav: "unpaid", splatnost: "2026-11-25" },
+    ],
+    promises: [
+      { id: "pr1", text: "Share Figma link", komu: "Eva", termin: "2026-11-15", splneno: null },
+      { id: "pr2", text: "Fulfilled promise", termin: "2026-11-10", splneno: "2026-11-11" },
+    ],
+    marketAlerts: [
+      { id: "a1", coinId: "bitcoin", symbol: "BTC", direction: "above", target: 95000, triggered: true, triggeredPrice: 96200 },
+      { id: "a2", coinId: "ethereum", symbol: "ETH", direction: "below", target: 2500, triggered: false },
+    ],
+  });
+
+  assert.equal(feed.length, 5);
+  assert.equal(feed[0].severity, "high");
+  assert.equal(feed[1].severity, "high");
+
+  const types = new Set(feed.map((item) => item.type));
+  assert.ok(types.has("deadline_overdue"));
+  assert.ok(types.has("deadline_today"));
+  assert.ok(types.has("invoice_overdue"));
+  assert.ok(types.has("promise_overdue"));
+  assert.ok(types.has("market_alert"));
+
+  const overdueTask = feed.find((item) => item.type === "deadline_overdue");
+  assert.equal(overdueTask.severity, "high");
+  assert.equal(overdueTask.route, "tasks");
+  assert.deepEqual(overdueTask.intent, { type: "openTask", taskId: "d1" });
+
+  const todayTask = feed.find((item) => item.type === "deadline_today");
+  assert.equal(todayTask.severity, "medium");
+  assert.equal(todayTask.route, "tasks");
+
+  const overdueInv = feed.find((item) => item.type === "invoice_overdue");
+  assert.equal(overdueInv.severity, "high");
+  assert.equal(overdueInv.route, "cash");
+  assert.deepEqual(overdueInv.intent, { type: "openInvoice", invoiceId: "inv1" });
+
+  const overduePromise = feed.find((item) => item.type === "promise_overdue");
+  assert.equal(overduePromise.route, "tasks");
+  assert.deepEqual(overduePromise.intent, { type: "openPromise", promiseId: "pr1" });
+
+  const marketItem = feed.find((item) => item.type === "market_alert");
+  assert.equal(marketItem.route, "watchlist");
+  assert.deepEqual(marketItem.intent, { type: "openAlert", alertId: "a1", coinId: "bitcoin" });
+});

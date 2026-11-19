@@ -7,6 +7,7 @@ import {
   CORNER_OPTIONS,
   DEFAULT_APPEARANCE,
   DENSITY_OPTIONS,
+  FONT_OPTIONS,
   MODE_OPTIONS,
   PALETTES,
   SURFACE_OPTIONS,
@@ -31,7 +32,8 @@ function isSameAppearance(a, b) {
     a.palette === b.palette &&
     a.surface === b.surface &&
     a.corners === b.corners &&
-    a.density === b.density
+    a.density === b.density &&
+    a.font === b.font
   );
 }
 
@@ -65,6 +67,9 @@ export default function AppearanceStudio({
   const activeDensity =
     DENSITY_OPTIONS.find((item) => item.id === appearance.density) ||
     DENSITY_OPTIONS[0];
+  const activeFont =
+    FONT_OPTIONS.find((item) => item.id === appearance.font) ||
+    FONT_OPTIONS[0];
 
   const isDefault = useMemo(
     () => isSameAppearance(appearance, DEFAULT_APPEARANCE),
@@ -92,7 +97,7 @@ export default function AppearanceStudio({
   }
 
   const modeLabel = resolvedMode === "light" ? "Light" : "Dark";
-  const summaryText = `${activePalette.name} - ${modeLabel} - ${activeSurface.label}`;
+  const summaryText = `${activePalette.name} - ${modeLabel} - ${activeSurface.label} - ${activeFont.label}`;
 
   return (
     <section className="app-section" style={{ marginTop: 0 }} aria-labelledby="appearance-studio-heading">
@@ -286,6 +291,30 @@ export default function AppearanceStudio({
                 ))}
               </div>
               <span className="studio__hint">{activeDensity.hint}</span>
+            </div>
+
+            <div className="studio__block">
+              <div className="studio__label-row">
+                <span className="studio__label">Typography preset</span>
+              </div>
+              <div
+                className="studio-seg"
+                role="group"
+                aria-label="Typography preset"
+              >
+                {FONT_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className="studio-seg__btn"
+                    aria-pressed={appearance.font === opt.id}
+                    onClick={() => updateField({ font: opt.id })}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              <span className="studio__hint">{activeFont.hint}</span>
             </div>
           </div>
 

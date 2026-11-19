@@ -208,6 +208,15 @@ export default function Tasks({ intent, onConsumeIntent }) {
         if (found) setTaskForm({ task: found });
       }
       if (typeof onConsumeIntent === "function") onConsumeIntent();
+    } else if (intent.type === "openPromise") {
+      setTab("Promises");
+      if (intent.promiseId) {
+        const found = seznam(data && data.promises).find(
+          (p) => p && !p.smazano && p.id === intent.promiseId
+        );
+        if (found) setPromiseForm({ promise: found });
+      }
+      if (typeof onConsumeIntent === "function") onConsumeIntent();
     }
   }, [intent, onConsumeIntent, data]);
 

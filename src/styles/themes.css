@@ -706,6 +706,69 @@
 }
 
 /* ==========================================================================
+   5. Stylova osa: Typography Preset (apple | editorial | terminal)
+   ========================================================================== */
+
+[data-font="apple"] {
+  --font-body: var(--font-sans);
+  --font-display: var(--font-sans);
+  --font-numeric: inherit;
+}
+
+[data-font="editorial"] {
+  --font-body: var(--font-sans);
+  --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --font-numeric: inherit;
+}
+
+[data-font="editorial"] h1,
+[data-font="editorial"] h2,
+[data-font="editorial"] h3,
+[data-font="editorial"] .app-title,
+[data-font="editorial"] .app-view-title,
+[data-font="editorial"] .app-section-head h2,
+[data-font="editorial"] .app-brand__name,
+[data-font="editorial"] .insight-card__title,
+[data-font="editorial"] .coin-card__name {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+[data-font="terminal"] {
+  --font-body: var(--font-sans);
+  --font-display: var(--font-mono);
+  --font-numeric: var(--font-mono);
+}
+
+[data-font="terminal"] h1,
+[data-font="terminal"] h2,
+[data-font="terminal"] h3,
+[data-font="terminal"] .app-title,
+[data-font="terminal"] .app-view-title,
+[data-font="terminal"] .app-section-head h2,
+[data-font="terminal"] .app-brand__name,
+[data-font="terminal"] .app-kpi-value,
+[data-font="terminal"] .app-big-number,
+[data-font="terminal"] .stat-card__value,
+[data-font="terminal"] .stat-tile__value,
+[data-font="terminal"] .form-stat__value,
+[data-font="terminal"] .app-list-value,
+[data-font="terminal"] .crypto-card__price,
+[data-font="terminal"] .coin-card__price,
+[data-font="terminal"] .coin-card__stat-value,
+[data-font="terminal"] .record-row__price,
+[data-font="terminal"] .record-amount--in,
+[data-font="terminal"] .record-amount--out,
+[data-font="terminal"] .runway-kpi__value,
+[data-font="terminal"] .runway-chart__label,
+[data-font="terminal"] table,
+[data-font="terminal"] th,
+[data-font="terminal"] td {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
    5. Appearance & Theme Studio v Settings a Swatches v MenuSheet
    ========================================================================== */
 
@@ -935,7 +998,7 @@
 
 @media (min-width: 900px) {
   .studio-axes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

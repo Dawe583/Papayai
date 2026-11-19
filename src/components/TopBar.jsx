@@ -2,6 +2,7 @@
    Bez odstraneneho tlacitka Capture. UI anglicky, komentare cesky bez diakritiky. */
 import { Eye, EyeOff, Moon, Search, Sun } from "lucide-react";
 import { writeAppearance } from "../themeData";
+import NotificationCenter from "./NotificationCenter";
 
 /* Volitelny uzivatel: zobrazit pouze pole, ktera skutecne prisla v propu. */
 function UserChip({ user }) {
@@ -35,6 +36,8 @@ export default function TopBar({
   privacy = false,
   onTogglePrivacy,
   user,
+  notifications = [],
+  onNavigate,
 }) {
   const isLight = mode === "light";
 
@@ -69,6 +72,8 @@ export default function TopBar({
             &#8984;K
           </kbd>
         </button>
+
+        <NotificationCenter items={notifications} onNavigate={onNavigate} />
 
         <button
           type="button"

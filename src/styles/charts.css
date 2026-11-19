@@ -39,3 +39,225 @@
 .heat-flat { background: var(--surface-3); color: var(--text-secondary); }
 .heat-down { background: var(--danger); color: var(--on-danger, #ffffff); }
 .heat-strong-down { background: var(--danger); color: var(--on-danger, #ffffff); font-weight: 700; }
+
+/* D103 - Interaktivni 12-mesicni Runway Simulator */
+.runway-sim {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.runway-sim__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.runway-sim__toggles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.runway-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-capsule);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+
+.runway-toggle[aria-pressed="true"] {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.runway-toggle[aria-pressed="false"] {
+  opacity: 0.55;
+}
+
+.runway-toggle:hover {
+  border-color: var(--accent);
+}
+
+.runway-toggle__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.runway-sim__readout {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.runway-sim__readout-month {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.runway-sim__readout-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.runway-chart {
+  width: 100%;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 10px 8px 6px;
+}
+
+.runway-chart__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.runway-chart__grid {
+  stroke: var(--separator);
+  stroke-width: 1;
+}
+
+.runway-chart__zero-line {
+  stroke: var(--text-tertiary);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 4;
+}
+
+.runway-chart__crosshair {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.runway-chart__label {
+  font-size: 10px;
+  fill: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.runway-chart__zero-label {
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--text-secondary);
+}
+
+.runway-sliders {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .runway-sliders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.runway-slider-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.runway-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.runway-slider-val {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-2);
+}
+
+.runway-range {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.runway-sim__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.runway-kpis {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 600px) {
+  .runway-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.runway-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  border-top-width: 3px;
+  background: var(--surface);
+}
+
+.runway-kpi__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-meta);
+}
+
+.runway-kpi__value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.runway-kpi__status {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.runway-kpi__status.is-safe {
+  color: var(--accent-2);
+}
+
+.runway-kpi__status.is-warning {
+  color: var(--danger);
+}

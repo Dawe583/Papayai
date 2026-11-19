@@ -9,6 +9,7 @@ import {
   CORNER_OPTIONS,
   DEFAULT_APPEARANCE,
   DENSITY_OPTIONS,
+  FONT_OPTIONS,
   MODE_OPTIONS,
   PALETTES,
   SURFACE_OPTIONS,
@@ -161,8 +162,12 @@ test("theme files contain zero forbidden green keywords, hexes, or Unicode dashe
     resolve(process.cwd(), "src/styles/themes.css"),
     resolve(process.cwd(), "src/components/AppearanceStudio.jsx"),
     resolve(process.cwd(), "src/components/MenuSheet.jsx"),
+    resolve(process.cwd(), "src/components/NotificationCenter.jsx"),
+    resolve(process.cwd(), "src/components/RunwaySimulator.jsx"),
     resolve(process.cwd(), "src/components/TopBar.jsx"),
+    resolve(process.cwd(), "src/views/Insights.jsx"),
     resolve(process.cwd(), "src/views/Settings.jsx"),
+    resolve(process.cwd(), "src/data/scenarios.js"),
     resolve(process.cwd(), "src/App.jsx"),
   ];
 
@@ -193,6 +198,7 @@ test("normalizeAppearance validates fields and migrates legacy mode safely", () 
       surface: "oled",
       corners: "sharp",
       density: "compact",
+      font: "terminal",
     }),
     {
       mode: "dark",
@@ -200,8 +206,10 @@ test("normalizeAppearance validates fields and migrates legacy mode safely", () 
       surface: "oled",
       corners: "sharp",
       density: "compact",
+      font: "terminal",
     }
   );
+  assert.equal(normalizeAppearance({ font: "invalid" }).font, "apple");
 });
 
 test("readAppearance and writeAppearance migrate legacy key and persist structured preferences", () => {
@@ -215,7 +223,7 @@ test("readAppearance and writeAppearance migrate legacy key and persist structur
     dispatchEvent: (ev) => dispatched.push(ev),
   };
   const updated = writeAppearance(
-    { palette: "titanium", surface: "oled", corners: "sharp", density: "compact" },
+    { palette: "titanium", surface: "oled", corners: "sharp", density: "compact", font: "editorial" },
     storage,
     fakeWindow
   );
@@ -226,6 +234,7 @@ test("readAppearance and writeAppearance migrate legacy key and persist structur
     surface: "oled",
     corners: "sharp",
     density: "compact",
+    font: "editorial",
   });
   assert.equal(storage.getItem(THEME_KEY), "light");
   assert.deepEqual(JSON.parse(storage.getItem(APPEARANCE_KEY)), updated);
@@ -268,7 +277,7 @@ test("resolveMode and getThemeColor handle system preference and true OLED surfa
   );
 });
 
-test("applyAppearanceToDom sets all 5 data attributes and updates meta theme-color", () => {
+test("applyAppearanceToDom sets all 6 data attributes and updates meta theme-color", () => {
   const attrs = new Map();
   const metaAttrs = new Map([["name", "theme-color"]]);
   const meta = {
@@ -290,6 +299,7 @@ test("applyAppearanceToDom sets all 5 data attributes and updates meta theme-col
       surface: "matte",
       corners: "soft",
       density: "compact",
+      font: "terminal",
     },
     fakeDoc,
     { matchMedia: () => ({ matches: false }) }
@@ -301,6 +311,7 @@ test("applyAppearanceToDom sets all 5 data attributes and updates meta theme-col
   assert.equal(attrs.get("data-surface"), "matte");
   assert.equal(attrs.get("data-corners"), "soft");
   assert.equal(attrs.get("data-density"), "compact");
+  assert.equal(attrs.get("data-font"), "terminal");
   assert.equal(metaAttrs.get("content"), "#f2f7fc");
 });
 
@@ -359,4 +370,18 @@ test("createTheme with buildAppThemeOptions builds valid MUI themes for every pa
   assert.equal(SURFACE_OPTIONS.length, 3);
   assert.equal(CORNER_OPTIONS.length, 3);
   assert.equal(DENSITY_OPTIONS.length, 2);
+  assert.deepEqual(
+    FONT_OPTIONS.map((o) => o.id),
+    ["apple", "editorial", "terminal"]
+  );
+
+  const editorialMui = createTheme(
+    buildAppThemeOptions("dark", { font: "editorial" })
+  );
+  assert.match(editorialMui.typography.h1.fontFamily, /Georgia/);
+
+  const terminalMui = createTheme(
+    buildAppThemeOptions("dark", { font: "terminal" })
+  );
+  assert.match(terminalMui.typography.h1.fontFamily, /monospace/);
 });
