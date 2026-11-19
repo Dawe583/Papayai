@@ -75,3 +75,7 @@ export { default as JobsKanban } from "./JobsKanban";
 export { default as NetWorthCard } from "./NetWorthCard";
 export { default as NotificationCenter } from "./NotificationCenter";
 export { default as RunwaySimulator } from "./RunwaySimulator";
+
+/* D105 - Interaktivni kalendar a prehled klavesovych zkratek. */
+export { default as ShortcutsModal } from "./ShortcutsModal";
+export { default as TasksCalendar } from "./TasksCalendar";

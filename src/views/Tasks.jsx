@@ -34,8 +34,10 @@ import Segmented from "../components/Segmented";
 import EmptyState from "../components/EmptyState";
 import TaskForm from "../components/TaskForm";
 import PromiseForm from "../components/PromiseForm";
+import TasksCalendar from "../components/TasksCalendar";
 
 const TABS = ["Deadlines", "Promises", "Notes"];
+const TASK_VIEW_OPTIONS = ["List", "Calendar"];
 const PROMISE_FILTERS = ["Open", "Fulfilled", "All"];
 
 function seznam(arr) {
@@ -178,9 +180,10 @@ function NoteDialog({ note, onSave, onDelete, onClose }) {
   );
 }
 
-export default function Tasks({ intent, onConsumeIntent }) {
+export default function Tasks({ intent, onConsumeIntent, onNavigate }) {
   const { data, addNote, addRecord, updateRecord, removeRecord } = useStore();
   const [tab, setTab] = useState("Deadlines");
+  const [viewMode, setViewMode] = useState("List");
   const [deadlineFilter, setDeadlineFilter] = useState("open");
   const [promiseFilter, setPromiseFilter] = useState("Open");
   const [taskForm, setTaskForm] = useState(null);
@@ -225,6 +228,7 @@ export default function Tasks({ intent, onConsumeIntent }) {
   const deadlines = useMemo(() => seznam(data && data.deadlines).filter(jeZivy), [data]);
   const promises = useMemo(() => seznam(data && data.promises).filter(jeZivy), [data]);
   const notes = useMemo(() => seznam(data && data.notes).filter(jeZivy), [data]);
+  const invoices = useMemo(() => seznam(data && data.invoices).filter(jeZivy), [data]);
   const jobs = useMemo(() => seznam(data && data.jobs), [data]);
   const clients = useMemo(() => seznam(data && data.clients), [data]);
 
@@ -392,15 +396,45 @@ export default function Tasks({ intent, onConsumeIntent }) {
       </div>
 
       <section className="app-section" aria-label="Workspace sections">
-        <Segmented
-          label="Tasks sections"
-          options={TABS}
-          value={tab}
-          onChange={setTab}
-        />
+        <div className="tasks-view-bar">
+          <Segmented
+            label="Tasks sections"
+            options={TABS}
+            value={tab}
+            onChange={(nextTab) => {
+              setTab(nextTab);
+              setViewMode("List");
+            }}
+          />
+          <Segmented
+            label="Tasks display mode"
+            options={TASK_VIEW_OPTIONS}
+            value={viewMode}
+            onChange={setViewMode}
+          />
+        </div>
       </section>
 
-      {tab === "Deadlines" ? (
+      {viewMode === "Calendar" ? (
+        <section className="app-section" aria-label="Monthly calendar">
+          <TasksCalendar
+            deadlines={deadlines}
+            promises={promises}
+            invoices={invoices}
+            jobs={jobs}
+            clients={clients}
+            today={dnes}
+            onToggleDeadline={prepnoutHotovo}
+            onEditDeadline={(d) => setTaskForm({ task: d })}
+            onTogglePromise={prepnoutSlib}
+            onEditPromise={(p) => setPromiseForm({ promise: p })}
+            onAddDeadlineOnDay={(day) => setTaskForm({ task: null, initialDate: day })}
+            onOpenCash={() => onNavigate && onNavigate("cash")}
+          />
+        </section>
+      ) : null}
+
+      {viewMode === "List" && tab === "Deadlines" ? (
         <section className="app-section" aria-labelledby="deadlines-heading">
           <div className="app-section-head record-head">
             <h2 id="deadlines-heading">
@@ -550,7 +584,7 @@ export default function Tasks({ intent, onConsumeIntent }) {
         </section>
       ) : null}
 
-      {tab === "Promises" ? (
+      {viewMode === "List" && tab === "Promises" ? (
         <section className="app-section" aria-labelledby="promises-heading">
           <div className="app-section-head record-head">
             <h2 id="promises-heading">
@@ -650,7 +684,7 @@ export default function Tasks({ intent, onConsumeIntent }) {
         </section>
       ) : null}
 
-      {tab === "Notes" ? (
+      {viewMode === "List" && tab === "Notes" ? (
         <section className="app-section" aria-labelledby="notes-heading">
           <div className="app-section-head">
             <h2 id="notes-heading">
@@ -728,6 +762,7 @@ export default function Tasks({ intent, onConsumeIntent }) {
       {taskForm ? (
         <TaskForm
           task={taskForm.task}
+          initialDate={taskForm.initialDate || ""}
           jobs={jobs}
           clients={clients}
           onSave={ulozitTermin}
