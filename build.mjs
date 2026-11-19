@@ -1,5 +1,6 @@
 /* D86G1 - jednoduchy build. React + CSS do jednoho HTML. */
 import { build } from "esbuild";
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, cpSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -62,4 +63,26 @@ const html = `<!doctype html>
 </body>
 </html>`;
 writeFileSync(resolve(dist, "index.html"), html);
-console.log("build ok:", dist);
+
+/* D96 - deterministicky SHA-256 otisk z dist/app.js, dist/app.css a dist/index.html
+   pro spolehlivou invalidaci offline cache v dist/sw.js (public/sw.js zustava cisty). */
+const buildHash = createHash("sha256")
+  .update(js)
+  .update(css)
+  .update(html)
+  .digest("hex")
+  .slice(0, 10);
+
+const distSwPath = resolve(dist, "sw.js");
+if (existsSync(distSwPath)) {
+  const swSource = readFileSync(distSwPath, "utf8");
+  const cachePattern = /const CACHE = "papayai-[^"]+";/;
+  if (!cachePattern.test(swSource)) {
+    throw new Error("Chybi deklarace CACHE v sw.js");
+  }
+  const swVersioned = swSource.replace(cachePattern, `const CACHE = "papayai-${buildHash}";`);
+  if (bad.test(swVersioned)) throw new Error("Zakazana pomlcka v sw.js");
+  writeFileSync(distSwPath, swVersioned);
+}
+
+console.log("build ok:", dist, "cache:", `papayai-${buildHash}`);
