@@ -10,7 +10,13 @@ import ProgressRing from "../components/ProgressRing";
 import EmptyState from "../components/EmptyState";
 import ClientForm from "../components/ClientForm";
 import ClientInspector from "../components/ClientInspector";
-import { percent } from "../data/format";
+import { money, percent } from "../data/format";
+import {
+  CLIENT_FILTERS,
+  countClientFilters,
+  enrichClientsWithHealth,
+  filterClients,
+} from "../data/kanban";
 
 /* Supabase vraci ceske sloupce (jmeno, kontakt, mesto, web, prvni, zmeneno).
    Anglicke klici jsou fallbackem pro pripadne normalizovana data. */
@@ -78,6 +84,7 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
     [data.clients]
   );
   const [filter, setFilter] = useState("");
+  const [healthFilter, setHealthFilter] = useState("all");
   /* D95 - null = formular zavreny, { client: null } = novy klient, { client } = uprava. */
   const [form, setForm] = useState(null);
   const [inspectedClientId, setInspectedClientId] = useState(null);
@@ -98,9 +105,9 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
     [clients, inspectedClientId]
   );
 
-  const jobs = Array.isArray(data.jobs) ? data.jobs : [];
-  const invoices = Array.isArray(data.invoices) ? data.invoices : [];
-  const payments = Array.isArray(data.payments) ? data.payments : [];
+  const jobs = useMemo(() => (Array.isArray(data.jobs) ? data.jobs : []), [data.jobs]);
+  const invoices = useMemo(() => (Array.isArray(data.invoices) ? data.invoices : []), [data.invoices]);
+  const payments = useMemo(() => (Array.isArray(data.payments) ? data.payments : []), [data.payments]);
   const promises = Array.isArray(data.promises) ? data.promises : [];
 
   const ulozit = (fields) => {
@@ -135,15 +142,20 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
      proto zobrazime "Not recorded" misto vymyslene nuly. */
   const podilWebu = kpi.celkem > 0 ? (kpi.sWebem / kpi.celkem) * 100 : null;
 
-  const viditelni = useMemo(() => {
-    const dotaz = filter.trim().toLowerCase();
-    if (!dotaz) return clients;
-    return clients.filter((c) =>
-      [jmenoKlienta(c), kontaktKlienta(c), mestoKlienta(c)].some((hodnota) =>
-        hodnota.toLowerCase().includes(dotaz)
-      )
-    );
-  }, [clients, filter]);
+  const enrichedClients = useMemo(
+    () => enrichClientsWithHealth(clients, jobs, invoices, payments),
+    [clients, jobs, invoices, payments]
+  );
+
+  const filterCounts = useMemo(
+    () => countClientFilters(enrichedClients),
+    [enrichedClients]
+  );
+
+  const viditelni = useMemo(
+    () => filterClients(enrichedClients, healthFilter, filter),
+    [enrichedClients, healthFilter, filter]
+  );
 
   return (
     <>
@@ -214,6 +226,27 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
           </div>
         </div>
 
+        <div className="filter-pills" role="group" aria-label="Filter clients by health">
+          {CLIENT_FILTERS.map((item) => {
+            const active = healthFilter === item.id;
+            const count = filterCounts[item.id] || 0;
+            const warnClass =
+              item.id === "balance" && count > 0 ? " filter-pill--warning" : "";
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={"filter-pill" + warnClass}
+                aria-pressed={active}
+                onClick={() => setHealthFilter(item.id)}
+              >
+                <span>{item.label}</span>
+                <span className="filter-pill__count">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
         {clients.length === 0 ? (
           <EmptyState
             title="No clients yet."
@@ -228,10 +261,11 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
           />
         ) : (
           <div className="app-list">
-            {viditelni.map((c, i) => {
+            {viditelni.map(({ client: c, financials: fin }, i) => {
               const jmeno = jmenoKlienta(c) || "-";
               const kontakt = kontaktKlienta(c) || "-";
               const mesto = mestoKlienta(c) || "-";
+              const hasValue = fin.paidTotal > 0 || fin.unpaidTotal > 0 || fin.jobCount > 0;
               return (
                 <button
                   type="button"
@@ -240,10 +274,36 @@ export default function Clients({ intent, onConsumeIntent, onNavigate }) {
                   onClick={() => setInspectedClientId(c.id)}
                   aria-label={"Inspect client: " + [jmeno, kontakt, mesto].join(", ")}
                 >
-                  <span className="app-list-main record-row__grid record-row__grid--client">
-                    <span className="record-row__name">{jmeno}</span>
-                    <span className="app-list-value record-row__contact">{kontakt}</span>
-                    <span className="app-list-value record-row__city">{mesto}</span>
+                  <span className="client-row__main">
+                    <span className="app-list-main record-row__grid record-row__grid--client">
+                      <span className="record-row__name">{jmeno}</span>
+                      <span className="app-list-value record-row__contact">{kontakt}</span>
+                      <span className="app-list-value record-row__city">{mesto}</span>
+                    </span>
+                    <span className="client-row__chips">
+                      {fin.paidTotal > 0 ? (
+                        <span className="ltv-chip ltv-chip--paid">
+                          Total paid {money(fin.paidTotal)}
+                        </span>
+                      ) : null}
+                      {fin.unpaidTotal > 0 ? (
+                        <span className="ltv-chip ltv-chip--balance">
+                          Open balance {money(fin.unpaidTotal)}
+                        </span>
+                      ) : null}
+                      {fin.activeJobCount > 0 ? (
+                        <span className="ltv-chip ltv-chip--active">
+                          {fin.activeJobCount} active {fin.activeJobCount === 1 ? "job" : "jobs"}
+                        </span>
+                      ) : null}
+                      {!hasValue ? (
+                        <span className="ltv-chip ltv-chip--muted">No jobs yet</span>
+                      ) : fin.paidTotal === 0 && fin.unpaidTotal === 0 ? (
+                        <span className="ltv-chip ltv-chip--muted">
+                          {fin.jobCount} {fin.jobCount === 1 ? "job" : "jobs"}
+                        </span>
+                      ) : null}
+                    </span>
                   </span>
                   <ChevronRight size={16} aria-hidden="true" />
                 </button>
