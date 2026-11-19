@@ -1,5 +1,4 @@
 /* D87 - velke KPI cislo. Zobrazi jen skutecna data, nic nevymysli. */
-import React from "react";
 
 /* Odstin karty podle metriky. */
 const TONE_CLASS = {
