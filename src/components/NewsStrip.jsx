@@ -24,10 +24,19 @@ export default function NewsStrip({ updatedAt }) {
     );
   }
 
+  /* ISO cas pro strojove cteni; pri neplatnem vstupu atribut vynechame. */
+  let machineDate;
+  if (updatedAt) {
+    const date = new Date(updatedAt);
+    if (!Number.isNaN(date.getTime())) {
+      machineDate = date.toISOString();
+    }
+  }
+
   return (
-    <div className="news-strip" style={STRIP_STYLE} aria-label="Market data source">
+    <div className="news-strip" style={STRIP_STYLE} role="group" aria-label="Market data source">
       <span>Market data from CoinGecko</span>
-      <span className="app-kpi-hint">Updated <time>{formatDate(updatedAt)}</time></span>
+      <span className="app-kpi-hint">Updated <time dateTime={machineDate}>{formatDate(updatedAt)}</time></span>
     </div>
   );
 }
