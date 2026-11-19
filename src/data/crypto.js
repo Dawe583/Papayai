@@ -1,4 +1,6 @@
 /* D86 - crypto tracker z verejneho CoinGecko API, bez klice. */
+import { fetchCoinLoreMarkets } from "./coinlore";
+
 const API =
   "https://api.coingecko.com/api/v3/simple/price" +
   "?ids=bitcoin,ethereum,solana&vs_currencies=czk,usd&include_24hr_change=true";
@@ -57,7 +59,17 @@ export async function fetchMarkets({ vsCurrency = "usd", perPage = 50, page = 1 
     "&page=" +
     page +
     "&sparkline=true&price_change_percentage=24h,7d";
-  const raw = await getJson(path, "Markets unavailable");
+  let raw;
+  try {
+    raw = await getJson(path, "Markets unavailable");
+  } catch {
+    /* Fallback na CoinLore pri libovolne chybe CoinGecko. */
+    try {
+      return await fetchCoinLoreMarkets(perPage);
+    } catch {
+      throw new Error("Markets unavailable");
+    }
+  }
   if (!Array.isArray(raw)) return [];
   return raw.map((c) => ({
     id: c.id ?? null,
