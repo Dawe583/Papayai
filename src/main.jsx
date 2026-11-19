@@ -51,3 +51,13 @@ if (host) {
     </ErrorBoundary>
   );
 }
+
+/* D94 - registrace offline service workeru. Kdyz registrace selze, aplikace
+   bezi normalne a jen nema offline cache - zadna vyjimka do konzole. */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      /* Registrace selhala, bez offline rezimu. */
+    });
+  });
+}

@@ -1,6 +1,6 @@
 /* D86G1 - jednoduchy build. React + CSS do jednoho HTML. */
 import { build } from "esbuild";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, cpSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 
 const OUT = process.argv.includes("--out")
@@ -37,12 +37,22 @@ const js = readFileSync(resolve(dist, "app.js"), "utf8");
 if (bad.test(js)) throw new Error("Zakazana pomlcka v JS");
 writeFileSync(cssPath, css);
 
+/* D94 - staticka PWA: manifest, ikona a service worker z public/ do dist/. */
+const publicDir = resolve(root, "public");
+if (existsSync(publicDir)) cpSync(publicDir, dist, { recursive: true });
+
 const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="description" content="Personal work and money dashboard with live market tracking.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
 <title>Papayai</title>
 <link rel="stylesheet" href="app.css">
 </head>
