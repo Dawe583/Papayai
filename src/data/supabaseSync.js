@@ -2,6 +2,8 @@
    plus odolna offline Outbox fronta s topologickym poradim cizich klicu.
    Cisty modul bez Reactu a DOM, testovatelny primo pres node --test. */
 
+import { mapLiLeadToLead } from "./growth.js";
+
 export const OUTBOX_KEY = "papayai-outbox-v1";
 
 export const SYNC_TABLES = {
@@ -14,6 +16,8 @@ export const SYNC_TABLES = {
   notes: "zapisy",
   subscriptions: "predplatne",
   activities: "aktivity",
+  proposals: "nabidky",
+  contracts: "smlouvy",
 };
 
 export const SYNC_ORDER = [
@@ -26,6 +30,8 @@ export const SYNC_ORDER = [
   "notes",
   "subscriptions",
   "activities",
+  "proposals",
+  "contracts",
 ];
 
 function str(value) {
@@ -347,6 +353,54 @@ export function toDbRow(collection, record, options = {}) {
     };
   }
 
+  if (collection === "proposals") {
+    const stavRaw = str(r.stav || baseData.stav || "draft").toLowerCase();
+    const stav = ["draft", "sent", "approved", "rejected"].includes(stavRaw) ? stavRaw : "draft";
+    const nazev = str(r.nazev ?? baseData.nazev);
+    const klient = textOrNull(r.klient ?? baseData.klient);
+    const castka = Math.abs(numOrZero(r.castka ?? baseData.castka));
+    const platnost = dateOrNull(r.platnost ?? baseData.platnost);
+    const poznamka = textOrNull(r.poznamka ?? baseData.poznamka);
+    baseData.nazev = nazev;
+    baseData.castka = castka;
+    baseData.stav = stav;
+    if (klient !== null) baseData.klient = klient;
+    else delete baseData.klient;
+    if (platnost !== null) baseData.platnost = platnost;
+    else delete baseData.platnost;
+    if (poznamka !== null) baseData.poznamka = poznamka;
+    else delete baseData.poznamka;
+    return {
+      ...baseMeta,
+      kdo: strOrEmpty(r.kdo),
+      data: baseData,
+    };
+  }
+
+  if (collection === "contracts") {
+    const cyklusRaw = str(r.cyklus || baseData.cyklus || "monthly").toLowerCase();
+    const cyklus = ["one-off", "monthly", "yearly"].includes(cyklusRaw) ? cyklusRaw : "monthly";
+    const stavRaw = str(r.stav || baseData.stav || "active").toLowerCase();
+    const stav = ["active", "pending", "ended"].includes(stavRaw) ? stavRaw : "active";
+    const klient = textOrNull(r.klient ?? baseData.klient ?? r.dodavatel);
+    const castka = Math.abs(numOrZero(r.castka ?? r.cena ?? baseData.castka));
+    baseData.cyklus = cyklus;
+    baseData.stav = stav;
+    if (klient !== null) baseData.klient = klient;
+    else delete baseData.klient;
+    return {
+      ...baseMeta,
+      druh: textOrNull(r.druh) || "contract",
+      dodavatel: klient || "",
+      nazev: str(r.nazev || r.name),
+      cena: castka,
+      zacatek: dateOrNull(r.zacatek),
+      konec: dateOrNull(r.konec),
+      vypoved: intOrNull(r.vypoved),
+      poznamka: textOrNull(r.poznamka),
+      data: baseData,
+    };
+  }
   throw new Error("Unknown collection: " + collection);
 }
 
@@ -483,6 +537,46 @@ export function fromDbRow(collection, row) {
       ...row,
       typ,
       datum,
+      data,
+    };
+  }
+
+  if (collection === "proposals") {
+    const stavRaw = str(row.stav ?? data.stav ?? "draft").toLowerCase();
+    const stav = ["draft", "sent", "approved", "rejected"].includes(stavRaw) ? stavRaw : "draft";
+    const castka = Math.abs(numOrZero(row.castka ?? data.castka));
+    return {
+      ...row,
+      nazev: str(row.nazev ?? data.nazev),
+      klient: textOrNull(row.klient ?? data.klient),
+      castka,
+      stav,
+      platnost: dateOrNull(row.platnost ?? data.platnost),
+      poznamka: textOrNull(row.poznamka ?? data.poznamka),
+      data,
+    };
+  }
+
+  if (collection === "contracts") {
+    const cyklusRaw = str(row.cyklus ?? data.cyklus ?? "monthly").toLowerCase();
+    const cyklus = ["one-off", "monthly", "yearly"].includes(cyklusRaw) ? cyklusRaw : "monthly";
+    const stavRaw = str(row.stav ?? data.stav ?? "active").toLowerCase();
+    const stav = ["active", "pending", "ended"].includes(stavRaw) ? stavRaw : "active";
+    const castka = Math.abs(numOrZero(row.castka ?? row.cena ?? data.castka));
+    const klient = textOrNull(row.klient ?? data.klient ?? row.dodavatel);
+    data.cyklus = cyklus;
+    data.stav = stav;
+    if (klient !== null) data.klient = klient;
+    return {
+      ...row,
+      nazev: str(row.nazev ?? data.nazev),
+      klient,
+      castka,
+      cyklus,
+      zacatek: dateOrNull(row.zacatek ?? data.zacatek),
+      konec: dateOrNull(row.konec ?? data.konec),
+      stav,
+      poznamka: textOrNull(row.poznamka ?? data.poznamka),
       data,
     };
   }
@@ -675,7 +769,7 @@ export async function flushOutbox(supabaseClient, outbox, options = {}) {
   };
 }
 
-/* Stazeni vsech 8 kolekci ze Supabase a prevod pres fromDbRow. */
+/* Stazeni vsech synchronizovanych kolekci ze Supabase a prevod pres fromDbRow. */
 export async function pullAllCollections(supabaseClient) {
   if (!supabaseClient || typeof supabaseClient.from !== "function") {
     return { ok: false, collections: {}, errors: ["Supabase is not configured."] };
@@ -705,4 +799,26 @@ export async function pullAllCollections(supabaseClient) {
     collections,
     errors,
   };
+}
+
+/* Read-only fallback/merge pro li_leads kdyz je uzivatel prihlaseny. */
+export async function pullReadOnlyLeads(supabaseClient) {
+  if (!supabaseClient || typeof supabaseClient.from !== "function") {
+    return { ok: false, leads: null, error: "Supabase is not configured." };
+  }
+  try {
+    let res = await supabaseClient.from("li_leads").select("*, li_companies(name)");
+    if (res && res.error) {
+      res = await supabaseClient.from("li_leads").select("*");
+    }
+    if (!res || res.error) {
+      return { ok: false, leads: null, error: (res && res.error && res.error.message) || "li_leads failed" };
+    }
+    const leads = (Array.isArray(res.data) ? res.data : [])
+      .map((row) => mapLiLeadToLead(row))
+      .filter(Boolean);
+    return { ok: true, leads, error: null };
+  } catch (err) {
+    return { ok: false, leads: null, error: (err && err.message) || "network error" };
+  }
 }

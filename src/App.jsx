@@ -23,6 +23,7 @@ import {
   GitCompareArrows,
   LayoutDashboard,
   PieChart,
+  Rocket,
   Search,
   Settings,
   SlidersHorizontal,
@@ -35,6 +36,7 @@ import {
 import { CommandPalette, ShortcutsModal, TabBar, TopBar, Sidebar, Toast } from "./components";
 import MenuSheet from "./components/MenuSheet";
 import Dashboard from "./views/Dashboard";
+import Growth from "./views/Growth";
 import Jobs from "./views/Jobs";
 import Tasks from "./views/Tasks";
 import Cash from "./views/Cash";
@@ -61,6 +63,15 @@ const ROUTES = {
     tone: "blue",
     icon: LayoutDashboard,
     view: Dashboard,
+  },
+  growth: {
+    title: "Growth",
+    subtitle: "Leads, proposals & retainers",
+    group: "Workspace",
+    tone: "violet",
+    badgeKey: "growthOpen",
+    icon: Rocket,
+    view: Growth,
   },
   jobs: {
     title: "Jobs",
@@ -199,7 +210,7 @@ const ROUTES = {
 const SECTION_KEYS = [
   {
     group: "Workspace",
-    keys: ["dashboard", "jobs", "tasks", "clients", "activity", "insights"],
+    keys: ["dashboard", "growth", "jobs", "tasks", "clients", "activity", "insights"],
   },
   {
     group: "Finance & Markets",
@@ -445,12 +456,20 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
     const openPromises = activeRows(data && data.promises).filter(
       (p) => !p.splneno
     ).length;
+    const openLeads = activeRows(data && data.leads).filter(
+      (l) => l.stav !== "won" && l.stav !== "lost"
+    ).length;
+    const openProposals = activeRows(data && data.proposals).filter((p) => {
+      const st = (p.stav || (p.data && p.data.stav) || "draft").toLowerCase();
+      return st === "draft" || st === "sent";
+    }).length;
     const watchlist =
       market && Array.isArray(market.watchlist) ? market.watchlist.length : 0;
 
     return {
       activeJobs,
       openTasks: openDeadlines + openPromises,
+      growthOpen: openLeads + openProposals,
       watchlist,
     };
   }, [data, market]);

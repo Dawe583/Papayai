@@ -1237,3 +1237,261 @@
     background: var(--surface-2);
   }
 }
+
+/* ==========================================================================
+   D104 - Growth Studio (#growth): Funnel bar, status chips a konverzni radky
+   Pouze CSS tokeny, zadna zelena barva, zadne zakazane pomlcky.
+   ========================================================================== */
+
+.growth-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.growth-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.growth-funnel-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3, 20px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-1);
+}
+
+.growth-funnel-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  height: 12px;
+  width: 100%;
+  padding: 2px;
+  border-radius: var(--radius-capsule);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.growth-funnel-bar__seg {
+  height: 100%;
+  min-width: 8px;
+  border-radius: var(--radius-capsule);
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.growth-funnel-bar__empty {
+  width: 100%;
+  border-radius: var(--radius-capsule);
+  background: var(--track);
+}
+
+.growth-funnel-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 720px) {
+  .growth-funnel-steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.growth-funnel-step {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.growth-funnel-step:hover {
+  border-color: var(--accent-border, var(--accent));
+  background: var(--surface-3);
+}
+
+.growth-funnel-step.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.growth-funnel-step__top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-meta);
+}
+
+.growth-funnel-step__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.growth-funnel-step__count {
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.growth-funnel-step__val {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.growth-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  padding: 12px var(--s2);
+  border-bottom: 1px solid var(--separator);
+}
+
+.growth-row:last-child {
+  border-bottom: 0;
+}
+
+.growth-row__main {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.growth-row__main:hover .growth-row__title {
+  color: var(--accent);
+}
+
+.growth-row__title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  transition: color 140ms ease;
+}
+
+.growth-row__sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.growth-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.growth-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 2px 10px;
+  border-radius: var(--radius-capsule);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.growth-chip--accent {
+  border-color: var(--accent-border, var(--accent));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.growth-chip--sky {
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+}
+
+.growth-chip--violet {
+  border-color: var(--accent-violet);
+  color: var(--accent-violet);
+}
+
+.growth-chip--warning {
+  border-color: var(--warning);
+  background: rgba(251, 191, 36, 0.14);
+  color: var(--warning);
+}
+
+.growth-chip--danger {
+  border-color: var(--danger);
+  background: rgba(255, 69, 58, 0.14);
+  color: var(--danger);
+}
+
+.growth-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-capsule);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.growth-step-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-3);
+  color: var(--accent);
+}
+
+.growth-step-btn--primary {
+  border-color: var(--accent-border, var(--accent));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.growth-step-btn--primary:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
