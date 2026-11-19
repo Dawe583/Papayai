@@ -1,5 +1,4 @@
 /* D87 - horni lista se sklem, titulek a dve akcni tlacitka. Jen skutecna data. */
-import React from "react";
 import { Search, Plus } from "lucide-react";
 
 /* Volitelny uzivatel: zobrazit pouze pole, ktera opravdu prisla v propu. */
