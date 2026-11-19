@@ -1,12 +1,275 @@
 /* D96/D97 - financni agregace pro Insights, JobInspector a ClientInspector.
-   Ciste funkce nad realnymi poli ze store.data, zadna vymyslena cisla. */
+   Ciste funkce nad realnymi poli ze store.data, zadna vymyslena cisla.
+   Komentare cesky bez diakritiky, pouze ASCII znaky. */
 
-export function jobFinancials() {
-  return { price: null, invoiced: 0, paid: 0, unpaid: 0, progressPct: null };
+import { localDate } from "./records.js";
+
+const FAZE_PAID = 6;
+const MS_PER_DAY = 86400000;
+
+export const TAX_RESERVE_MODES = [
+  {
+    id: "pct_15",
+    label: "15%",
+    kind: "percent",
+    ratePct: 15,
+    hint: "15% reserve on YTD net profit",
+  },
+  {
+    id: "pct_20",
+    label: "20%",
+    kind: "percent",
+    ratePct: 20,
+    hint: "20% reserve on YTD net profit",
+  },
+  {
+    id: "pct_25",
+    label: "25%",
+    kind: "percent",
+    ratePct: 25,
+    hint: "25% reserve on YTD net profit",
+  },
+  {
+    id: "cz_band_1",
+    label: "Flat 1",
+    kind: "flat",
+    monthlyCzk: 9984,
+    hint: "Czech OSVC Flat Band 1 (9,984 CZK/mo)",
+  },
+  {
+    id: "cz_band_2",
+    label: "Flat 2",
+    kind: "flat",
+    monthlyCzk: 16745,
+    hint: "Czech OSVC Flat Band 2 (16,745 CZK/mo)",
+  },
+  {
+    id: "cz_band_3",
+    label: "Flat 3",
+    kind: "flat",
+    monthlyCzk: 27139,
+    hint: "Czech OSVC Flat Band 3 (27,139 CZK/mo)",
+  },
+];
+
+function seznam(arr) {
+  return Array.isArray(arr) ? arr : [];
 }
 
-export function clientFinancials() {
-  return { jobCount: 0, activeJobCount: 0, totalContractValue: 0, paidTotal: 0, unpaidTotal: 0 };
+function aktivni(arr) {
+  return seznam(arr).filter((row) => row && !row.smazano);
+}
+
+function pole(rad, ...klice) {
+  for (const klic of klice) {
+    const hodnota = rad && rad[klic];
+    if (hodnota !== null && hodnota !== undefined && hodnota !== "") return hodnota;
+  }
+  return "";
+}
+
+function text(hodnota) {
+  return hodnota === null || hodnota === undefined ? "" : String(hodnota);
+}
+
+function castka(rad) {
+  const n = Number(pole(rad, "castka", "amount"));
+  return Number.isFinite(n) ? n : 0;
+}
+
+function jeVydaj(rad) {
+  const typ = text(
+    pole(rad, "druh", "typ", "type", "kind") || (rad && rad.data && rad.data.typ)
+  ).toLowerCase();
+  if (["expense", "out", "vydaj", "naklad", "debit"].includes(typ)) return true;
+  if (["income", "in", "prijem", "credit"].includes(typ)) return false;
+  return castka(rad) < 0;
+}
+
+function datumPlatby(rad) {
+  const hodnota = pole(rad, "zaplaceno", "datum", "date", "vystaveno", "paidAt");
+  if (hodnota === null || hodnota === undefined || hodnota === "") return "";
+  return String(hodnota).slice(0, 10);
+}
+
+function jeZaplacenaFaktura(rad) {
+  const status = text(pole(rad, "stav", "status")).toLowerCase();
+  if (status === "paid" || status === "zaplaceno") return true;
+  if (status === "unpaid" || status === "nezaplaceno") return false;
+  return Boolean(pole(rad, "zaplaceno", "paidAt"));
+}
+
+function datumSplatnosti(rad) {
+  const hodnota = pole(rad, "splatnost", "dueDate", "due");
+  if (hodnota === null || hodnota === undefined || hodnota === "") return "";
+  return String(hodnota).slice(0, 10);
+}
+
+function parseUtcDate(ymd) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text(ymd).slice(0, 10));
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (
+    dt.getUTCFullYear() !== y ||
+    dt.getUTCMonth() !== mo - 1 ||
+    dt.getUTCDate() !== d
+  ) {
+    return null;
+  }
+  return dt;
+}
+
+function diffCalendarDays(fromStr, toStr) {
+  const fromDt = parseUtcDate(fromStr);
+  const toDt = parseUtcDate(toStr);
+  if (!fromDt || !toDt) return null;
+  return Math.round((toDt.getTime() - fromDt.getTime()) / MS_PER_DAY);
+}
+
+function maPropojenouPlatbu(invoice, incomePayments) {
+  if (!invoice) return false;
+  return incomePayments.some(
+    (p) =>
+      (p.data && p.data.faktura && invoice.id && p.data.faktura === invoice.id) ||
+      (invoice.cislo && p.cislo && String(p.cislo) === String(invoice.cislo))
+  );
+}
+
+/* Financi souhrn jedne zakazky pro JobInspector a prehledy.
+   Podporuje podpis (job, invoices, payments) i (job, { invoices, payments }). */
+export function jobFinancials(job, invoicesOrData = [], paymentsArg = []) {
+  if (!job || typeof job !== "object" || job.smazano) {
+    return { price: null, invoiced: 0, paid: 0, unpaid: 0, progressPct: null };
+  }
+
+  const isDataObj =
+    invoicesOrData && !Array.isArray(invoicesOrData) && typeof invoicesOrData === "object";
+  const allInvoices = aktivni(isDataObj ? invoicesOrData.invoices : invoicesOrData);
+  const allPayments = aktivni(isDataObj ? invoicesOrData.payments : paymentsArg);
+
+  const rawPrice = pole(job, "cena", "price");
+  const numPrice = rawPrice === "" ? null : Number(rawPrice);
+  const price = numPrice !== null && Number.isFinite(numPrice) && numPrice >= 0 ? numPrice : null;
+
+  const jobId = job.id;
+  if (jobId == null) {
+    return { price, invoiced: 0, paid: 0, unpaid: 0, progressPct: null };
+  }
+
+  const jobInvoices = allInvoices.filter((inv) => inv.zakazka === jobId);
+  const jobIncomePayments = allPayments.filter((p) => p.zakazka === jobId && !jeVydaj(p));
+
+  let invoiced = 0;
+  let unpaid = 0;
+  let paidWithoutPayment = 0;
+
+  for (const inv of jobInvoices) {
+    const amt = Math.abs(castka(inv));
+    invoiced += amt;
+    if (jeZaplacenaFaktura(inv)) {
+      if (!maPropojenouPlatbu(inv, jobIncomePayments)) {
+        paidWithoutPayment += amt;
+      }
+    } else {
+      unpaid += amt;
+    }
+  }
+
+  let paymentsTotal = 0;
+  for (const p of jobIncomePayments) {
+    paymentsTotal += Math.abs(castka(p));
+  }
+
+  const paid = paymentsTotal + paidWithoutPayment;
+  const target = price !== null && price > 0 ? price : invoiced > 0 ? invoiced : null;
+  const progressPct = target !== null ? Math.min(100, Math.round((paid / target) * 100)) : null;
+
+  return { price, invoiced, paid, unpaid, progressPct };
+}
+
+/* Financni souhrn klienta pro ClientInspector a prehledy.
+   Podporuje (client, data) i (client, jobs, invoices, payments). */
+export function clientFinancials(clientOrId, dataOrJobs = [], invoicesArg = [], paymentsArg = []) {
+  const clientId =
+    typeof clientOrId === "string"
+      ? clientOrId
+      : clientOrId && typeof clientOrId === "object"
+        ? clientOrId.id
+        : null;
+
+  if (!clientId) {
+    return {
+      jobCount: 0,
+      activeJobCount: 0,
+      totalContractValue: 0,
+      paidTotal: 0,
+      unpaidTotal: 0,
+    };
+  }
+
+  const isDataObj = dataOrJobs && !Array.isArray(dataOrJobs) && typeof dataOrJobs === "object";
+  const allJobs = aktivni(isDataObj ? dataOrJobs.jobs : dataOrJobs);
+  const allInvoices = aktivni(isDataObj ? dataOrJobs.invoices : invoicesArg);
+  const allPayments = aktivni(isDataObj ? dataOrJobs.payments : paymentsArg);
+
+  const clientJobs = allJobs.filter((j) => j.klient === clientId);
+  const clientJobIds = new Set(clientJobs.map((j) => j.id).filter((id) => id != null));
+
+  let activeJobCount = 0;
+  let totalContractValue = 0;
+  for (const j of clientJobs) {
+    const faze = Number(j.faze);
+    const isDone =
+      (Number.isFinite(faze) && faze >= FAZE_PAID) ||
+      Boolean(j.hotovo || j.completed || j.done);
+    if (!isDone) activeJobCount += 1;
+
+    const rawPrice = pole(j, "cena", "price");
+    if (rawPrice !== "") {
+      const n = Number(rawPrice);
+      if (Number.isFinite(n) && n >= 0) totalContractValue += n;
+    }
+  }
+
+  const clientInvoices = allInvoices.filter(
+    (inv) => inv.klient === clientId || (inv.zakazka != null && clientJobIds.has(inv.zakazka))
+  );
+  const clientIncomePayments = allPayments.filter(
+    (p) =>
+      !jeVydaj(p) &&
+      ((p.zakazka != null && clientJobIds.has(p.zakazka)) ||
+        p.klient === clientId ||
+        (p.data && p.data.klient === clientId))
+  );
+
+  let unpaidTotal = 0;
+  let paidWithoutPayment = 0;
+  for (const inv of clientInvoices) {
+    const amt = Math.abs(castka(inv));
+    if (jeZaplacenaFaktura(inv)) {
+      if (!maPropojenouPlatbu(inv, clientIncomePayments)) {
+        paidWithoutPayment += amt;
+      }
+    } else {
+      unpaidTotal += amt;
+    }
+  }
+
+  let paymentsTotal = 0;
+  for (const p of clientIncomePayments) {
+    paymentsTotal += Math.abs(castka(p));
+  }
+
+  return {
+    jobCount: clientJobs.length,
+    activeJobCount,
+    totalContractValue,
+    paidTotal: paymentsTotal + paidWithoutPayment,
+    unpaidTotal,
+  };
 }
 
 export function checklistStats(checklist) {
@@ -16,28 +279,160 @@ export function checklistStats(checklist) {
   return { total: items.length, done, pct: Math.round((done / items.length) * 100) };
 }
 
-export function invoiceAging() {
-  const zero = { count: 0, amount: 0 };
-  return {
-    current: { ...zero },
-    d1_14: { ...zero },
-    d15_30: { ...zero },
-    d30plus: { ...zero },
-    noDueDate: { ...zero },
+/* Rozpad otevrenych (nezaplacenych) faktur podle poctu dnu po splatnosti:
+   Current (splatne dnes nebo v budoucnu), 1-30d, 31-60d, 60d+ a bez splatnosti. */
+export function invoiceAging(invoices = [], todayStr = localDate()) {
+  const zero = () => ({ count: 0, amount: 0 });
+  const result = {
+    current: zero(),
+    d1_30: zero(),
+    d31_60: zero(),
+    d60plus: zero(),
+    noDueDate: zero(),
+    unpaidCount: 0,
     totalUnpaid: 0,
     overdueCount: 0,
+    overdueAmount: 0,
   };
+
+  const today = parseUtcDate(todayStr) ? String(todayStr).slice(0, 10) : localDate();
+
+  for (const inv of aktivni(invoices)) {
+    if (jeZaplacenaFaktura(inv)) continue;
+
+    const amt = Math.abs(castka(inv));
+    result.unpaidCount += 1;
+    result.totalUnpaid += amt;
+
+    const due = datumSplatnosti(inv);
+    const daysOverdue = due ? diffCalendarDays(due, today) : null;
+
+    if (daysOverdue === null) {
+      result.noDueDate.count += 1;
+      result.noDueDate.amount += amt;
+    } else if (daysOverdue <= 0) {
+      result.current.count += 1;
+      result.current.amount += amt;
+    } else if (daysOverdue <= 30) {
+      result.d1_30.count += 1;
+      result.d1_30.amount += amt;
+      result.overdueCount += 1;
+      result.overdueAmount += amt;
+    } else if (daysOverdue <= 60) {
+      result.d31_60.count += 1;
+      result.d31_60.amount += amt;
+      result.overdueCount += 1;
+      result.overdueAmount += amt;
+    } else {
+      result.d60plus.count += 1;
+      result.d60plus.amount += amt;
+      result.overdueCount += 1;
+      result.overdueAmount += amt;
+    }
+  }
+
+  return result;
 }
 
-export function taxReserveSummary() {
+function resolveTaxMode(options) {
+  if (typeof options === "number" && Number.isFinite(options)) {
+    const clamped = Math.max(0, Math.min(100, options));
+    return {
+      id: "pct_" + clamped,
+      label: clamped + "%",
+      kind: "percent",
+      ratePct: clamped,
+      hint: clamped + "% reserve on YTD net profit",
+    };
+  }
+  const opts = options && typeof options === "object" ? options : {};
+  if (typeof opts.mode === "string") {
+    const found = TAX_RESERVE_MODES.find((m) => m.id === opts.mode);
+    if (found) return found;
+  }
+  if (typeof opts.ratePct === "number" && Number.isFinite(opts.ratePct)) {
+    const clamped = Math.max(0, Math.min(100, opts.ratePct));
+    const preset = TAX_RESERVE_MODES.find(
+      (m) => m.kind === "percent" && m.ratePct === clamped
+    );
+    return (
+      preset || {
+        id: "pct_" + clamped,
+        label: clamped + "%",
+        kind: "percent",
+        ratePct: clamped,
+        hint: clamped + "% reserve on YTD net profit",
+      }
+    );
+  }
+  return TAX_RESERVE_MODES[1];
+}
+
+/* Odhad danove rezervy a skutecne volne hotovosti ze skutecnych plateb.
+   Podporuje procentni sazbu z letosniho zisku i ceska pausalni pasma OSVC. */
+export function taxReserveSummary(payments = [], options = {}, todayArg = undefined) {
+  const optsObj = options && typeof options === "object" ? options : {};
+  const rawToday =
+    typeof todayArg === "string"
+      ? todayArg
+      : typeof optsObj.today === "string"
+        ? optsObj.today
+        : localDate();
+  const today = parseUtcDate(rawToday) ? rawToday.slice(0, 10) : localDate();
+  const year =
+    typeof optsObj.year === "string" && /^\d{4}$/.test(optsObj.year)
+      ? optsObj.year
+      : today.slice(0, 4);
+
+  const mode = resolveTaxMode(options);
+  const rows = aktivni(payments);
+
+  let balance = 0;
+  let ytdIncome = 0;
+  let ytdExpense = 0;
+
+  for (const p of rows) {
+    const amt = Math.abs(castka(p));
+    const expense = jeVydaj(p);
+    balance += expense ? -amt : amt;
+
+    const pDate = datumPlatby(p);
+    if (pDate.slice(0, 4) === year) {
+      if (expense) ytdExpense += amt;
+      else ytdIncome += amt;
+    }
+  }
+
+  const ytdNet = ytdIncome - ytdExpense;
+  let estimatedReserve = 0;
+  let ratePct = mode.kind === "percent" ? mode.ratePct : null;
+
+  if (mode.kind === "flat") {
+    const monthNum = Math.max(1, Math.min(12, Number(today.slice(5, 7)) || 1));
+    if (ytdIncome > 0 || balance > 0) {
+      estimatedReserve = mode.monthlyCzk * monthNum;
+    }
+    if (ytdIncome > 0) {
+      ratePct = Math.round((estimatedReserve / ytdIncome) * 100);
+    }
+  } else {
+    estimatedReserve = Math.round(Math.max(0, ytdNet) * (mode.ratePct / 100));
+  }
+
+  const spendableCash = balance - estimatedReserve;
+
   return {
-    year: "",
-    ytdIncome: 0,
-    ytdExpense: 0,
-    ytdNet: 0,
-    ratePct: 20,
-    estimatedReserve: 0,
-    balance: 0,
-    spendableCash: 0,
+    year,
+    mode: mode.id,
+    modeLabel: mode.label,
+    modeHint: mode.hint,
+    ytdIncome,
+    ytdExpense,
+    ytdNet,
+    ratePct,
+    estimatedReserve,
+    balance,
+    grossCash: balance,
+    spendableCash,
   };
 }

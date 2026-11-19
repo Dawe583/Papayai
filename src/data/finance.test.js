@@ -1,0 +1,265 @@
+/* D96/D97 - jednotkove testy pro financni agregace, starnuti faktur a danovou rezervu.
+   Cisty node:test + node:assert/strict, zadne externi zavislosti, pouze ASCII. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  TAX_RESERVE_MODES,
+  checklistStats,
+  clientFinancials,
+  invoiceAging,
+  jobFinancials,
+  taxReserveSummary,
+} from "./finance.js";
+
+test("checklistStats: prazdny nebo chybejici checklist vraci nuly a pct null", () => {
+  assert.deepEqual(checklistStats(null), { total: 0, done: 0, pct: null });
+  assert.deepEqual(checklistStats(undefined), { total: 0, done: 0, pct: null });
+  assert.deepEqual(checklistStats([]), { total: 0, done: 0, pct: null });
+  assert.deepEqual(checklistStats([null, undefined]), { total: 0, done: 0, pct: null });
+});
+
+test("checklistStats: pocita hotove polozky a zaokrouhli procenta", () => {
+  assert.deepEqual(
+    checklistStats([
+      { id: "1", text: "Wireframe", done: true },
+      { id: "2", text: "Copy", done: false },
+      { id: "3", text: "Deploy", done: false },
+    ]),
+    { total: 3, done: 1, pct: 33 }
+  );
+  assert.deepEqual(
+    checklistStats([
+      { id: "1", text: "A", done: true },
+      { id: "2", text: "B", done: true },
+    ]),
+    { total: 2, done: 2, pct: 100 }
+  );
+});
+
+test("jobFinancials: chybejici zakazka vraci bezpecny prazdny souhrn", () => {
+  assert.deepEqual(jobFinancials(null), {
+    price: null,
+    invoiced: 0,
+    paid: 0,
+    unpaid: 0,
+    progressPct: null,
+  });
+});
+
+test("jobFinancials: scita faktury a platby bez dvojiteho zapocteni propojene faktury", () => {
+  const job = { id: "j1", cena: 100000 };
+  const invoices = [
+    { id: "inv1", zakazka: "j1", cislo: "2026-001", castka: 40000, stav: "paid" },
+    { id: "inv2", zakazka: "j1", cislo: "2026-002", castka: 30000, stav: "paid" },
+    { id: "inv3", zakazka: "j1", cislo: "2026-003", castka: 30000, stav: "unpaid" },
+    { id: "inv4", zakazka: "j1", cislo: "2026-004", castka: 99999, stav: "unpaid", smazano: true },
+    { id: "inv5", zakazka: "j2", cislo: "2026-005", castka: 50000, stav: "paid" },
+  ];
+  const payments = [
+    /* Propojena platba k inv1 pres data.faktura - nesmi se zapocitat dvakrat. */
+    { id: "p1", zakazka: "j1", castka: 40000, druh: "income", data: { faktura: "inv1" } },
+    /* Naklad na zakazku se do uhrazeni od klienta nepocita. */
+    { id: "p2", zakazka: "j1", castka: -5000, druh: "expense" },
+    /* Smazana platba se ignoruje. */
+    { id: "p3", zakazka: "j1", castka: 25000, druh: "income", smazano: true },
+  ];
+
+  assert.deepEqual(jobFinancials(job, invoices, payments), {
+    price: 100000,
+    invoiced: 100000,
+    paid: 70000,
+    unpaid: 30000,
+    progressPct: 70,
+  });
+
+  /* Podpora objektoveho druheho argumentu { invoices, payments }. */
+  assert.deepEqual(jobFinancials(job, { invoices, payments }), {
+    price: 100000,
+    invoiced: 100000,
+    paid: 70000,
+    unpaid: 30000,
+    progressPct: 70,
+  });
+});
+
+test("jobFinancials: bez ceny zakazky pocita progressPct vuci vyfakturovane castce", () => {
+  const job = { id: "j2", cena: null };
+  const invoices = [
+    { id: "inv1", zakazka: "j2", castka: 20000, stav: "paid" },
+    { id: "inv2", zakazka: "j2", castka: 20000, stav: "unpaid" },
+  ];
+  assert.deepEqual(jobFinancials(job, invoices, []), {
+    price: null,
+    invoiced: 40000,
+    paid: 20000,
+    unpaid: 20000,
+    progressPct: 50,
+  });
+});
+
+test("clientFinancials: agreguje zakazky, aktivni projekty, zaplacene i otevrene castky", () => {
+  const client = { id: "c1", jmeno: "Studio North" };
+  const data = {
+    jobs: [
+      { id: "j1", klient: "c1", faze: 3, cena: 80000 },
+      { id: "j2", klient: "c1", faze: 6, cena: 50000 },
+      { id: "j3", klient: "c1", faze: 2, cena: 40000, smazano: true },
+      { id: "j4", klient: "c2", faze: 1, cena: 90000 },
+    ],
+    invoices: [
+      { id: "i1", klient: "c1", zakazka: "j2", cislo: "2026-10", castka: 50000, stav: "paid" },
+      { id: "i2", klient: "c1", zakazka: "j1", cislo: "2026-11", castka: 30000, stav: "unpaid" },
+      { id: "i3", klient: "c1", zakazka: "j1", castka: 15000, stav: "unpaid", smazano: true },
+    ],
+    payments: [
+      /* Platba propojena s fakturou i1 pres cislo - zapocita se jen jednou. */
+      { id: "p1", zakazka: "j2", cislo: "2026-10", castka: 50000, druh: "income" },
+      /* Zaloha na j1 bez faktury. */
+      { id: "p2", zakazka: "j1", castka: 20000, druh: "income" },
+    ],
+  };
+
+  assert.deepEqual(clientFinancials(client, data), {
+    jobCount: 2,
+    activeJobCount: 1,
+    totalContractValue: 130000,
+    paidTotal: 70000,
+    unpaidTotal: 30000,
+  });
+  assert.deepEqual(clientFinancials(null, data), {
+    jobCount: 0,
+    activeJobCount: 0,
+    totalContractValue: 0,
+    paidTotal: 0,
+    unpaidTotal: 0,
+  });
+});
+
+test("invoiceAging: prazdny vstup nebo jen zaplacene faktury vraci same nuly", () => {
+  const empty = invoiceAging([], "2026-11-19");
+  assert.equal(empty.totalUnpaid, 0);
+  assert.equal(empty.unpaidCount, 0);
+  assert.equal(empty.overdueCount, 0);
+  assert.equal(empty.overdueAmount, 0);
+  assert.deepEqual(empty.current, { count: 0, amount: 0 });
+  assert.deepEqual(empty.d1_30, { count: 0, amount: 0 });
+  assert.deepEqual(empty.d31_60, { count: 0, amount: 0 });
+  assert.deepEqual(empty.d60plus, { count: 0, amount: 0 });
+  assert.deepEqual(empty.noDueDate, { count: 0, amount: 0 });
+
+  const paidOnly = invoiceAging(
+    [
+      { id: "1", castka: 10000, stav: "paid", splatnost: "2026-01-01" },
+      { id: "2", amount: 5000, status: "zaplaceno", dueDate: "2026-01-01" },
+      { id: "3", castka: 7000, zaplaceno: "2026-11-01", splatnost: "2026-10-01" },
+      { id: "4", castka: 8000, stav: "unpaid", splatnost: "2026-10-01", smazano: true },
+    ],
+    "2026-11-19"
+  );
+  assert.equal(paidOnly.totalUnpaid, 0);
+  assert.equal(paidOnly.overdueCount, 0);
+});
+
+test("invoiceAging: presne hrany splatnosti (0, 1, 30, 31, 60, 61 dnu) i faktury bez data", () => {
+  const today = "2026-11-19";
+  const invoices = [
+    /* Budouci splatnost a splatnost dnes -> Current */
+    { id: "f1", castka: 1000, stav: "unpaid", splatnost: "2026-11-25" },
+    { id: "f2", amount: 2000, status: "unpaid", dueDate: "2026-11-19T12:00:00Z" },
+    /* 1 den po splatnosti -> 1-30d */
+    { id: "f3", castka: 3000, stav: "unpaid", splatnost: "2026-11-18" },
+    /* Presne 30 dnu po splatnosti (2026-11-19 minus 30d = 2026-10-20) -> 1-30d */
+    { id: "f4", castka: 4000, stav: "nezaplaceno", splatnost: "2026-10-20" },
+    /* Presne 31 dnu po splatnosti (2026-10-19) -> 31-60d */
+    { id: "f5", castka: 5000, stav: "unpaid", splatnost: "2026-10-19" },
+    /* Presne 60 dnu po splatnosti (2026-09-20) -> 31-60d */
+    { id: "f6", castka: 6000, stav: "unpaid", due: "2026-09-20" },
+    /* Presne 61 dnu po splatnosti (2026-09-19) -> 60d+ */
+    { id: "f7", castka: 7000, stav: "unpaid", splatnost: "2026-09-19" },
+    /* Bez splatnosti -> noDueDate, nesmi byt overdue */
+    { id: "f8", castka: 8000, stav: "unpaid", splatnost: null },
+  ];
+
+  const aging = invoiceAging(invoices, today);
+  assert.deepEqual(aging.current, { count: 2, amount: 3000 });
+  assert.deepEqual(aging.d1_30, { count: 2, amount: 7000 });
+  assert.deepEqual(aging.d31_60, { count: 2, amount: 11000 });
+  assert.deepEqual(aging.d60plus, { count: 1, amount: 7000 });
+  assert.deepEqual(aging.noDueDate, { count: 1, amount: 8000 });
+  assert.equal(aging.unpaidCount, 8);
+  assert.equal(aging.totalUnpaid, 36000);
+  assert.equal(aging.overdueCount, 5);
+  assert.equal(aging.overdueAmount, 25000);
+});
+
+test("taxReserveSummary: procentni sazba z letosniho cisteho zisku a spendableCash", () => {
+  const payments = [
+    /* Lonsky zustatek: ovlivni celkovy balance, ne letosni YTD zaklad dane. */
+    { id: "old", castka: 50000, druh: "income", zaplaceno: "2025-12-10" },
+    /* Letosni prijem a naklad (CZ i EN klice). */
+    { id: "y1", castka: 200000, druh: "income", zaplaceno: "2026-05-01" },
+    { id: "y2", amount: 50000, type: "expense", date: "2026-06-15" },
+    /* Smazany zaznam se ignoruje. */
+    { id: "del", castka: 100000, druh: "income", zaplaceno: "2026-08-01", smazano: true },
+  ];
+
+  const res20 = taxReserveSummary(payments, { mode: "pct_20", today: "2026-11-19" });
+  assert.equal(res20.year, "2026");
+  assert.equal(res20.mode, "pct_20");
+  assert.equal(res20.ytdIncome, 200000);
+  assert.equal(res20.ytdExpense, 50000);
+  assert.equal(res20.ytdNet, 150000);
+  assert.equal(res20.ratePct, 20);
+  assert.equal(res20.estimatedReserve, 30000);
+  assert.equal(res20.balance, 200000);
+  assert.equal(res20.grossCash, 200000);
+  assert.equal(res20.spendableCash, 170000);
+
+  /* Cislo jako druhy argument nastavi primou procentni sazbu (napr. 25 %). */
+  const res25 = taxReserveSummary(payments, 25, "2026-11-19");
+  assert.equal(res25.ratePct, 25);
+  assert.equal(res25.estimatedReserve, 37500);
+  assert.equal(res25.spendableCash, 162500);
+});
+
+test("taxReserveSummary: pri zaporne letosni bilanci je rezerva v % rezimu nulova", () => {
+  const payments = [
+    { id: "1", castka: 20000, druh: "income", zaplaceno: "2026-02-01" },
+    { id: "2", castka: -45000, zaplaceno: "2026-03-01" },
+  ];
+  const res = taxReserveSummary(payments, { mode: "pct_15", today: "2026-11-19" });
+  assert.equal(res.ytdNet, -25000);
+  assert.equal(res.estimatedReserve, 0);
+  assert.equal(res.balance, -25000);
+  assert.equal(res.spendableCash, -25000);
+});
+
+test("taxReserveSummary: OSVC pausalni pasma Band 1 / Band 2 / Band 3", () => {
+  assert.ok(TAX_RESERVE_MODES.some((m) => m.id === "cz_band_1"));
+  assert.ok(TAX_RESERVE_MODES.some((m) => m.id === "cz_band_2"));
+  assert.ok(TAX_RESERVE_MODES.some((m) => m.id === "cz_band_3"));
+
+  const payments = [
+    { id: "1", castka: 400000, druh: "income", zaplaceno: "2026-10-01" },
+    { id: "2", castka: 50000, druh: "expense", zaplaceno: "2026-10-15" },
+  ];
+
+  /* Listopad (11. mesic) -> 11 * mesicni zaloha prislusneho pasma. */
+  const b1 = taxReserveSummary(payments, { mode: "cz_band_1", today: "2026-11-19" });
+  const b2 = taxReserveSummary(payments, { mode: "cz_band_2", today: "2026-11-19" });
+  const b3 = taxReserveSummary(payments, { mode: "cz_band_3", today: "2026-11-19" });
+
+  const def1 = TAX_RESERVE_MODES.find((m) => m.id === "cz_band_1");
+  const def2 = TAX_RESERVE_MODES.find((m) => m.id === "cz_band_2");
+  const def3 = TAX_RESERVE_MODES.find((m) => m.id === "cz_band_3");
+
+  assert.equal(b1.estimatedReserve, def1.monthlyCzk * 11);
+  assert.equal(b2.estimatedReserve, def2.monthlyCzk * 11);
+  assert.equal(b3.estimatedReserve, def3.monthlyCzk * 11);
+  assert.equal(b1.spendableCash, 350000 - b1.estimatedReserve);
+
+  /* Bez zadnych penez v pokladne ani prijmu letos je rezerva nulova. */
+  const emptyFlat = taxReserveSummary([], { mode: "cz_band_1", today: "2026-11-19" });
+  assert.equal(emptyFlat.estimatedReserve, 0);
+  assert.equal(emptyFlat.spendableCash, 0);
+});
