@@ -1,5 +1,5 @@
 /* D87 - Prehled vseho inspirovany Whoop a Fomo. UI anglicky, komentare cesky. */
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BriefcaseBusiness,
   CalendarClock,
