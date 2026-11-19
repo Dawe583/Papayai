@@ -1,5 +1,6 @@
 /* D95 - Desktop bocni panel ve stylu macOS Sequoia se 3 skupinami a zivymi odznaky.
    UI anglicky, komentare cesky bez diakritiky, pouze ASCII. */
+import { Search } from "lucide-react";
 
 function BrandMark() {
   return (
@@ -62,7 +63,14 @@ function renderRow(item, route, onGo, counts) {
   );
 }
 
-export default function Sidebar({ route, onGo, sections = [], tabs = [], counts = {} }) {
+export default function Sidebar({
+  route,
+  onGo,
+  onSearch,
+  sections = [],
+  tabs = [],
+  counts = {},
+}) {
   const hasSections = Array.isArray(sections) && sections.length > 0;
 
   return (
@@ -74,6 +82,26 @@ export default function Sidebar({ route, onGo, sections = [], tabs = [], counts 
           <span className="app-brand__tag">Work &amp; Markets</span>
         </div>
       </div>
+
+      {typeof onSearch === "function" ? (
+        <button
+          type="button"
+          className="app-search-pill"
+          aria-label="Open Spotlight search"
+          onClick={onSearch}
+          style={{ width: "100%", justifyContent: "space-between" }}
+        >
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <Search size={15} aria-hidden="true" />
+            <span className="app-search-pill__text" style={{ display: "inline" }}>
+              Search...
+            </span>
+          </span>
+          <kbd className="app-search-pill__kbd" aria-hidden="true">
+            &#8984;K
+          </kbd>
+        </button>
+      ) : null}
 
       <div className="app-sidebar__groups">
         {hasSections

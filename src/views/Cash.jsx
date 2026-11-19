@@ -1,7 +1,7 @@
 /* D95 - obrazovka Cash: mistni penizni tok, platby, faktury a CSV import/export.
    Vsechna cisla vychazeji jen ze store.data.payments a store.data.invoices,
    zadna vymyslena data. UI anglicky, komentare cesky bez diakritiky. */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import {
   ArrowDownLeft,
@@ -245,13 +245,29 @@ function CsvImportDialog({ onImport, onClose }) {
   );
 }
 
-export default function Cash() {
+export default function Cash({ intent, onConsumeIntent }) {
   const { data, addRecord, addRecords, updateRecord, removeRecord, notify } = useStore();
   const [paymentFilter, setPaymentFilter] = useState("All");
   const [invoiceFilter, setInvoiceFilter] = useState("All");
   const [paymentForm, setPaymentForm] = useState(null);
   const [invoiceForm, setInvoiceForm] = useState(null);
   const [csvOpen, setCsvOpen] = useState(false);
+
+  useEffect(() => {
+    if (!intent) return;
+    if (intent.type === "newInvoice") {
+      setInvoiceForm({ invoice: null });
+      if (typeof onConsumeIntent === "function") onConsumeIntent();
+    } else if (intent.type === "openInvoice") {
+      if (intent.invoiceId) {
+        const found = seznam(data && data.invoices).find(
+          (inv) => inv && !inv.smazano && inv.id === intent.invoiceId
+        );
+        if (found) setInvoiceForm({ invoice: found });
+      }
+      if (typeof onConsumeIntent === "function") onConsumeIntent();
+    }
+  }, [intent, onConsumeIntent, data]);
 
   const payments = useMemo(() => seznam(data && data.payments).filter(jeZivy), [data]);
   const invoices = useMemo(() => seznam(data && data.invoices).filter(jeZivy), [data]);

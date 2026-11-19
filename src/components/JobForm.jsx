@@ -14,12 +14,20 @@ function text(value) {
 
 /* job = null znamena novou zakazku. clients jsou vsichni klienti vcetne
    smazanych, phases jsou popisky fazi v poradi jejich cisel. */
-export default function JobForm({ job, clients, phases, onSave, onDelete, onClose }) {
+export default function JobForm({
+  job,
+  initialClientId,
+  clients,
+  phases,
+  onSave,
+  onDelete,
+  onClose,
+}) {
   const [values, setValues] = useState(() => {
     const faze = Number(job && job.faze);
     return {
       nazev: text(job && job.nazev),
-      klient: text(job && job.klient),
+      klient: text((job && job.klient) || initialClientId),
       faze: String(Number.isInteger(faze) && faze >= 0 && faze < phases.length ? faze : 0),
       cena: text(job && job.cena),
       termin: text(job && job.termin).slice(0, 10),
@@ -56,7 +64,8 @@ export default function JobForm({ job, clients, phases, onSave, onDelete, onClos
       if (input && input.focus) input.focus();
       return;
     }
-    onSave(jobFields(values));
+    /* Predani existingJob zachova dalsiKrok i checklist pri uprave zakladnich poli. */
+    onSave(jobFields(values, job));
   };
 
   return (

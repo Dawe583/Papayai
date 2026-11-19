@@ -1,7 +1,7 @@
-/* D87 - Clients v WHOOP/Fomo stylu: KPI karty, kruh s podilem webu a seznam.
-   Vsechna cisla jen ze store.data.clients, zadna vymyslena data.
+/* D87/D98 - Clients v Apple stylu: KPI karty, kruh s podilem webu, seznam a ClientInspector.
+   Vsechna cisla jen ze store.data, zadna vymyslena data.
    UI anglicky, komentare cesky, bez zakazanych pomlcek a CJK. */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@mui/material";
 import { Users, Mail, UserPlus, Globe, Search, ChevronRight, Plus } from "lucide-react";
 import { useStore } from "../data/store";
@@ -9,6 +9,7 @@ import BigNumber from "../components/BigNumber";
 import ProgressRing from "../components/ProgressRing";
 import EmptyState from "../components/EmptyState";
 import ClientForm from "../components/ClientForm";
+import ClientInspector from "../components/ClientInspector";
 import { percent } from "../data/format";
 
 /* Supabase vraci ceske sloupce (jmeno, kontakt, mesto, web, prvni, zmeneno).
@@ -69,8 +70,8 @@ function novyTentoMesic(rad) {
   return klic === aktualni;
 }
 
-export default function Clients() {
-  const { data, addRecord, updateRecord, removeRecord } = useStore();
+export default function Clients({ intent, onConsumeIntent, onNavigate }) {
+  const { data, addRecord, updateRecord, removeRecord, notify } = useStore();
   /* D95 - mekce smazani klienti se v seznamu ani v metrikach nepocitaji. */
   const clients = useMemo(
     () => (Array.isArray(data.clients) ? data.clients.filter((c) => c && !c.smazano) : []),
@@ -79,6 +80,28 @@ export default function Clients() {
   const [filter, setFilter] = useState("");
   /* D95 - null = formular zavreny, { client: null } = novy klient, { client } = uprava. */
   const [form, setForm] = useState(null);
+  const [inspectedClientId, setInspectedClientId] = useState(null);
+
+  useEffect(() => {
+    if (!intent) return;
+    if (intent.type === "openClient" && intent.clientId) {
+      setInspectedClientId(intent.clientId);
+      if (typeof onConsumeIntent === "function") onConsumeIntent();
+    } else if (intent.type === "newClient") {
+      setForm({ client: null });
+      if (typeof onConsumeIntent === "function") onConsumeIntent();
+    }
+  }, [intent, onConsumeIntent]);
+
+  const inspectedClient = useMemo(
+    () => (inspectedClientId ? clients.find((c) => c.id === inspectedClientId) || null : null),
+    [clients, inspectedClientId]
+  );
+
+  const jobs = Array.isArray(data.jobs) ? data.jobs : [];
+  const invoices = Array.isArray(data.invoices) ? data.invoices : [];
+  const payments = Array.isArray(data.payments) ? data.payments : [];
+  const promises = Array.isArray(data.promises) ? data.promises : [];
 
   const ulozit = (fields) => {
     if (form.client) updateRecord("clients", form.client.id, fields);
@@ -87,7 +110,10 @@ export default function Clients() {
   };
 
   const smazat = () => {
-    removeRecord("clients", form.client.id);
+    if (form && form.client) {
+      if (inspectedClientId === form.client.id) setInspectedClientId(null);
+      removeRecord("clients", form.client.id);
+    }
     setForm(null);
   };
 
@@ -125,7 +151,7 @@ export default function Clients() {
         <BigNumber
           value={kpi.celkem}
           label="Total clients"
-          tone="lime"
+          tone="blue"
           icon={Users}
         />
         <BigNumber
@@ -211,8 +237,8 @@ export default function Clients() {
                   type="button"
                   className="app-list-item record-row"
                   key={c.id || i}
-                  onClick={() => setForm({ client: c })}
-                  aria-label={"Edit client: " + [jmeno, kontakt, mesto].join(", ")}
+                  onClick={() => setInspectedClientId(c.id)}
+                  aria-label={"Inspect client: " + [jmeno, kontakt, mesto].join(", ")}
                 >
                   <span className="app-list-main record-row__grid record-row__grid--client">
                     <span className="record-row__name">{jmeno}</span>
@@ -226,6 +252,35 @@ export default function Clients() {
           </div>
         )}
       </section>
+
+      {inspectedClient ? (
+        <ClientInspector
+          client={inspectedClient}
+          jobs={jobs}
+          invoices={invoices}
+          payments={payments}
+          promises={promises}
+          onClose={() => setInspectedClientId(null)}
+          onEdit={(client) => setForm({ client })}
+          onDelete={(id) => {
+            removeRecord("clients", id);
+            setInspectedClientId(null);
+          }}
+          onOpenJob={(job) => {
+            setInspectedClientId(null);
+            if (typeof onNavigate === "function" && job && job.id) {
+              onNavigate("jobs", { type: "openJob", jobId: job.id });
+            }
+          }}
+          onNewJobForClient={(client) => {
+            setInspectedClientId(null);
+            if (typeof onNavigate === "function" && client && client.id) {
+              onNavigate("jobs", { type: "newJob", clientId: client.id });
+            }
+          }}
+          onNotify={notify}
+        />
+      ) : null}
 
       {form ? (
         <ClientForm

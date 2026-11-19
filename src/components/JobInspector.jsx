@@ -1,0 +1,894 @@
+/* D98 - Apple Master-Detail JobInspector (prave okno / mobilni sheet).
+   8-fazovy stepper, dalsiKrok, zivy checklist, financni souhrn a navazane
+   terminy, faktury i platby. Pouze design tokeny bez zelene, jen ASCII. */
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  CalendarClock,
+  Check,
+  CheckSquare,
+  FileText,
+  Pencil,
+  Plus,
+  Square,
+  Trash2,
+  User,
+  Wallet,
+  X,
+} from "lucide-react";
+import {
+  addChecklistItem,
+  deadlineFields,
+  localDate,
+  removeChecklistItem,
+  toggleChecklistItem,
+  validateDeadline,
+} from "../data/records";
+import { checklistStats, jobFinancials } from "../data/finance";
+import { money } from "../data/format";
+
+const DEFAULT_PHASES = [
+  "Inquiry",
+  "Call",
+  "Proposal",
+  "Deposit",
+  "In build",
+  "In delivery",
+  "Paid",
+  "Care",
+];
+
+function text(value) {
+  return value === null || value === undefined ? "" : String(value);
+}
+
+function daySlice(value) {
+  return value ? String(value).slice(0, 10) : "";
+}
+
+function safeAmount(row) {
+  const n = Number(row && (row.castka != null ? row.castka : row.amount));
+  return Number.isFinite(n) ? n : 0;
+}
+
+function isInvoicePaid(inv) {
+  const s = text(inv && (inv.stav || inv.status)).toLowerCase();
+  if (s === "paid" || s === "zaplaceno") return true;
+  if (s === "unpaid" || s === "nezaplaceno") return false;
+  return Boolean(inv && inv.zaplaceno);
+}
+
+function isExpensePayment(p) {
+  const kind = text(
+    (p && (p.druh || (p.data && p.data.typ) || p.typ || p.type || p.kind)) || ""
+  ).toLowerCase();
+  if (["expense", "out", "vydaj", "naklad", "debit"].includes(kind)) return true;
+  if (["income", "in", "prijem", "credit"].includes(kind)) return false;
+  return safeAmount(p) < 0;
+}
+
+function invoiceLabel(inv) {
+  const num = text(inv && (inv.cislo || inv.number)).trim();
+  const desc = text(
+    inv && ((inv.data && inv.data.popis) || inv.popis || inv.description || inv.nazev)
+  ).trim();
+  if (num && desc) return num + " - " + desc;
+  return num || desc || "Invoice";
+}
+
+function paymentLabel(p) {
+  const desc = text(
+    p && ((p.data && p.data.popis) || p.popis || p.description || p.nazev || p.cislo || p.text)
+  ).trim();
+  return desc || "Payment";
+}
+
+function computeJobFinancials(job, invoices, payments) {
+  const fromModule = jobFinancials(job, invoices, payments);
+  const jobId = job && job.id;
+  const rawCena = job && job.cena !== null && job.cena !== undefined && job.cena !== ""
+    ? Number(job.cena)
+    : NaN;
+  const price = Number.isFinite(rawCena) && rawCena >= 0 ? rawCena : null;
+
+  const jobInvoices = (invoices || []).filter(
+    (inv) => inv && !inv.smazano && jobId && inv.zakazka === jobId
+  );
+  const jobPayments = (payments || []).filter(
+    (p) => p && !p.smazano && jobId && p.zakazka === jobId
+  );
+
+  let invoiced = 0;
+  let paidFromInvoices = 0;
+  let unpaid = 0;
+  const paidInvoiceIds = new Set();
+  const paidInvoiceNumbers = new Set();
+
+  for (const inv of jobInvoices) {
+    const amt = Math.abs(safeAmount(inv));
+    invoiced += amt;
+    if (isInvoicePaid(inv)) {
+      paidFromInvoices += amt;
+      if (inv.id) paidInvoiceIds.add(inv.id);
+      if (inv.cislo) paidInvoiceNumbers.add(String(inv.cislo));
+    } else {
+      unpaid += amt;
+    }
+  }
+
+  let unlinkedIncomePayments = 0;
+  for (const p of jobPayments) {
+    if (isExpensePayment(p)) continue;
+    const linkedById = p.data && p.data.faktura && paidInvoiceIds.has(p.data.faktura);
+    const linkedByNum = p.cislo && paidInvoiceNumbers.has(String(p.cislo));
+    if (linkedById || linkedByNum) continue;
+    unlinkedIncomePayments += Math.abs(safeAmount(p));
+  }
+
+  const paid = paidFromInvoices + unlinkedIncomePayments;
+  const base = price !== null && price > 0 ? price : invoiced > 0 ? invoiced : 0;
+  const progressPct = base > 0 ? Math.min(100, Math.round((paid / base) * 100)) : null;
+
+  if (
+    fromModule &&
+    (fromModule.price !== null ||
+      fromModule.invoiced > 0 ||
+      fromModule.paid > 0 ||
+      fromModule.unpaid > 0)
+  ) {
+    return fromModule;
+  }
+
+  return { price, invoiced, paid, unpaid, progressPct };
+}
+
+export default function JobInspector({
+  job,
+  clients = [],
+  deadlines = [],
+  invoices = [],
+  payments = [],
+  phases = DEFAULT_PHASES,
+  onClose,
+  onEdit,
+  onDelete,
+  onUpdateJob,
+  onOpenClient,
+  onAddDeadline,
+  onToggleDeadline,
+}) {
+  const closeBtnRef = useRef(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [nextStepDraft, setNextStepDraft] = useState(() => text(job && job.dalsiKrok));
+  const [checkDraft, setCheckDraft] = useState("");
+  const [addingDeadline, setAddingDeadline] = useState(false);
+  const [deadlineDraft, setDeadlineDraft] = useState({
+    text: "",
+    deadline: "",
+    priorita: "",
+  });
+  const [deadlineErrors, setDeadlineErrors] = useState({});
+
+  const isOpen = Boolean(job);
+
+  useEffect(() => {
+    setNextStepDraft(text(job && job.dalsiKrok));
+    setConfirmDelete(false);
+    setAddingDeadline(false);
+    setDeadlineErrors({});
+    setDeadlineDraft({ text: "", deadline: "", priorita: "" });
+  }, [job && job.id, job && job.dalsiKrok]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    if (closeBtnRef.current && typeof closeBtnRef.current.focus === "function") {
+      closeBtnRef.current.focus({ preventScroll: true });
+    }
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  const today = localDate();
+
+  const clientObj = useMemo(() => {
+    if (!job || !job.klient) return null;
+    return (clients || []).find((c) => c && c.id === job.klient) || null;
+  }, [clients, job]);
+
+  const clientName = clientObj
+    ? text(clientObj.jmeno || clientObj.name) || "Unnamed client"
+    : job && job.klient
+      ? String(job.klient)
+      : "Unassigned";
+
+  const jobDeadlines = useMemo(() => {
+    if (!job) return [];
+    return (deadlines || [])
+      .filter((d) => d && !d.smazano && d.zakazka === job.id)
+      .sort((a, b) => {
+        if (Boolean(a.hotovo) !== Boolean(b.hotovo)) return a.hotovo ? 1 : -1;
+        const da = daySlice(a.deadline || a.termin);
+        const db = daySlice(b.deadline || b.termin);
+        if (da && db && da !== db) return da < db ? -1 : 1;
+        if (da && !db) return -1;
+        if (!da && db) return 1;
+        return 0;
+      });
+  }, [deadlines, job]);
+
+  const jobInvoices = useMemo(() => {
+    if (!job) return [];
+    return (invoices || []).filter((inv) => inv && !inv.smazano && inv.zakazka === job.id);
+  }, [invoices, job]);
+
+  const jobPayments = useMemo(() => {
+    if (!job) return [];
+    return (payments || []).filter((p) => p && !p.smazano && p.zakazka === job.id);
+  }, [payments, job]);
+
+  const fin = useMemo(
+    () => (job ? computeJobFinancials(job, invoices, payments) : null),
+    [job, invoices, payments]
+  );
+
+  if (!job) return null;
+
+  const title = text(job.nazev).trim() || "Untitled job";
+  const phaseNum = Number.isFinite(Number(job.faze)) ? Number(job.faze) : 0;
+  const phaseLabel = phases[phaseNum] || phases[0] || "Inquiry";
+  const termin = daySlice(job.termin);
+  const isJobOverdue = Boolean(termin) && termin < today && phaseNum < 6;
+  const isJobDueToday = Boolean(termin) && termin === today && phaseNum < 6;
+
+  const checklist = Array.isArray(job.checklist) ? job.checklist.filter(Boolean) : [];
+  const chkStats = checklistStats(checklist);
+
+  const savedNextStep = text(job.dalsiKrok).trim();
+  const nextStepDirty = nextStepDraft.trim() !== savedNextStep;
+
+  const commitNextStep = () => {
+    const clean = nextStepDraft.trim();
+    if (clean === savedNextStep) return;
+    onUpdateJob(job.id, { dalsiKrok: clean === "" ? null : clean });
+  };
+
+  const handleAddCheckItem = (event) => {
+    event.preventDefault();
+    const clean = checkDraft.trim();
+    if (!clean) return;
+    const next = addChecklistItem(checklist, clean);
+    onUpdateJob(job.id, { checklist: next });
+    setCheckDraft("");
+  };
+
+  const handleToggleCheckItem = (itemId) => {
+    const next = toggleChecklistItem(checklist, itemId);
+    onUpdateJob(job.id, { checklist: next });
+  };
+
+  const handleRemoveCheckItem = (itemId) => {
+    const next = removeChecklistItem(checklist, itemId);
+    onUpdateJob(job.id, { checklist: next });
+  };
+
+  const handleCreateDeadline = (event) => {
+    event.preventDefault();
+    const candidate = {
+      text: deadlineDraft.text,
+      deadline: deadlineDraft.deadline,
+      priorita: deadlineDraft.priorita,
+      zakazka: job.id,
+      klient: job.klient || "",
+      hotovo: false,
+    };
+    const found = validateDeadline(candidate);
+    if (Object.keys(found).length > 0) {
+      setDeadlineErrors(found);
+      return;
+    }
+    onAddDeadline(deadlineFields(candidate));
+    setDeadlineDraft({ text: "", deadline: "", priorita: "" });
+    setDeadlineErrors({});
+    setAddingDeadline(false);
+  };
+
+  const remaining =
+    fin.price !== null ? Math.max(0, fin.price - fin.paid) : Math.max(0, fin.unpaid);
+  const progressWidth = fin.progressPct !== null ? Math.min(100, Math.max(0, fin.progressPct)) : 0;
+
+  return (
+    <>
+      <div className="inspector-scrim" onClick={onClose} aria-hidden="true" />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="job-inspector-title"
+        className="inspector-sheet"
+      >
+        <div className="inspector-grabber-wrap" aria-hidden="true">
+          <span className="inspector-grabber" />
+        </div>
+
+        <header className="inspector-header">
+          <div className="inspector-header__top">
+            <div className="inspector-header__titles">
+              <span className="inspector-eyebrow">Job Inspector</span>
+              <h2 id="job-inspector-title" className="inspector-title">
+                {title}
+              </h2>
+            </div>
+            <div className="inspector-header__actions">
+              <button
+                type="button"
+                className="inspector-btn"
+                onClick={() => onEdit(job)}
+              >
+                <Pencil size={14} aria-hidden="true" />
+                <span>Edit</span>
+              </button>
+              <button
+                ref={closeBtnRef}
+                type="button"
+                className="inspector-close"
+                aria-label="Close job inspector"
+                onClick={onClose}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className="inspector-meta-row">
+            {clientObj && !clientObj.smazano && typeof onOpenClient === "function" ? (
+              <button
+                type="button"
+                className="inspector-pill inspector-pill--interactive"
+                onClick={() => onOpenClient(clientObj.id)}
+              >
+                <User size={13} aria-hidden="true" />
+                <span className="inspector-pill__text">{clientName}</span>
+              </button>
+            ) : (
+              <span className="inspector-pill">
+                <User size={13} aria-hidden="true" />
+                <span className="inspector-pill__text">{clientName}</span>
+              </span>
+            )}
+
+            <span
+              className={
+                "inspector-pill" +
+                (isJobOverdue
+                  ? " inspector-pill--danger"
+                  : isJobDueToday
+                    ? " inspector-pill--warning"
+                    : "")
+              }
+            >
+              <CalendarClock size={13} aria-hidden="true" />
+              <span className="inspector-pill__text">
+                {termin ? (isJobOverdue ? "Overdue " + termin : "Due " + termin) : "No deadline"}
+              </span>
+            </span>
+
+            <span className="inspector-pill">
+              <span className="inspector-pill__text">{phaseLabel}</span>
+            </span>
+
+            {!confirmDelete ? (
+              <button
+                type="button"
+                className="inspector-btn inspector-btn--subtle"
+                onClick={() => setConfirmDelete(true)}
+                style={{ color: "var(--danger)" }}
+              >
+                <Trash2 size={13} aria-hidden="true" />
+                <span>Delete</span>
+              </button>
+            ) : null}
+          </div>
+
+          {confirmDelete ? (
+            <div className="inspector-quick-form" role="alert">
+              <span className="inspector-row-title">
+                Delete this job? It will be removed from your active lists.
+              </span>
+              <div className="inspector-quick-form__actions">
+                <button
+                  type="button"
+                  className="inspector-btn"
+                  onClick={() => setConfirmDelete(false)}
+                >
+                  Keep job
+                </button>
+                <button
+                  type="button"
+                  className="inspector-btn"
+                  style={{
+                    background: "var(--danger)",
+                    borderColor: "var(--danger)",
+                    color: "var(--on-danger)",
+                  }}
+                  onClick={() => onDelete(job.id)}
+                >
+                  Delete job
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </header>
+
+        <div className="inspector-body">
+          {/* 8-stupnovy Apple Phase Stepper */}
+          <section className="inspector-section" aria-labelledby="job-phase-heading">
+            <div className="inspector-section__head">
+              <div className="inspector-section__title-wrap">
+                <h3 id="job-phase-heading" className="inspector-section__title">
+                  Phase
+                </h3>
+                <span className="inspector-section__count">
+                  {phaseNum + 1}/{phases.length}
+                </span>
+              </div>
+            </div>
+            <div className="inspector-phases" role="group" aria-label="Job pipeline phase">
+              {phases.map((label, idx) => {
+                const isCurrent = idx === phaseNum;
+                const isDone = idx < phaseNum;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={isCurrent}
+                    className={
+                      "inspector-phase-pill" +
+                      (isCurrent ? " is-current" : isDone ? " is-done" : "")
+                    }
+                    onClick={() => {
+                      if (idx !== phaseNum) onUpdateJob(job.id, { faze: idx });
+                    }}
+                  >
+                    <span className="inspector-phase-pill__num">
+                      {isDone ? <Check size={11} aria-hidden="true" /> : idx + 1}
+                    </span>
+                    <span className="inspector-phase-pill__label">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Editovatelne pole Next Step (dalsiKrok) */}
+          <section className="inspector-section" aria-labelledby="job-nextstep-heading">
+            <div className="inspector-section__head">
+              <div className="inspector-section__title-wrap">
+                <h3 id="job-nextstep-heading" className="inspector-section__title">
+                  Next step
+                </h3>
+              </div>
+            </div>
+            <form
+              className="inspector-inline-row"
+              onSubmit={(event) => {
+                event.preventDefault();
+                commitNextStep();
+              }}
+            >
+              <input
+                type="text"
+                className="inspector-input"
+                aria-label="Next step"
+                placeholder="What is the next concrete step?"
+                value={nextStepDraft}
+                onChange={(event) => setNextStepDraft(event.target.value)}
+                onBlur={commitNextStep}
+              />
+              {nextStepDirty ? (
+                <button type="submit" className="inspector-btn inspector-btn--primary">
+                  Save
+                </button>
+              ) : null}
+            </form>
+          </section>
+
+          {/* Interaktivni Checklist */}
+          <section className="inspector-section" aria-labelledby="job-checklist-heading">
+            <div className="inspector-section__head">
+              <div className="inspector-section__title-wrap">
+                <h3 id="job-checklist-heading" className="inspector-section__title">
+                  Checklist
+                </h3>
+                <span className="inspector-section__count">
+                  {chkStats.done} / {chkStats.total}
+                </span>
+              </div>
+            </div>
+
+            {chkStats.total > 0 ? (
+              <div className="inspector-progress">
+                <div className="inspector-progress__meta">
+                  <span>
+                    {chkStats.done} of {chkStats.total} completed
+                  </span>
+                  <span className="inspector-progress__pct">{chkStats.pct}%</span>
+                </div>
+                <div
+                  className="inspector-progress__track"
+                  role="progressbar"
+                  aria-label="Checklist progress"
+                  aria-valuenow={chkStats.done}
+                  aria-valuemin={0}
+                  aria-valuemax={chkStats.total}
+                >
+                  <div
+                    className="inspector-progress__fill"
+                    style={{ width: (chkStats.pct || 0) + "%" }}
+                  />
+                </div>
+              </div>
+            ) : null}
+
+            <form className="inspector-inline-row" onSubmit={handleAddCheckItem}>
+              <input
+                type="text"
+                className="inspector-input"
+                aria-label="New checklist item"
+                placeholder="Add deliverable and press Enter..."
+                value={checkDraft}
+                onChange={(event) => setCheckDraft(event.target.value)}
+              />
+              <button
+                type="submit"
+                className="inspector-btn inspector-btn--primary"
+                disabled={!checkDraft.trim()}
+              >
+                <Plus size={15} aria-hidden="true" />
+                <span>Add</span>
+              </button>
+            </form>
+
+            {checklist.length === 0 ? (
+              <div className="inspector-empty">
+                No checklist items yet. Add one above to break down this job.
+              </div>
+            ) : (
+              <div className="inspector-list">
+                {checklist.map((item) => {
+                  const done = Boolean(item.done);
+                  return (
+                    <div className="inspector-list-row" key={item.id}>
+                      <button
+                        type="button"
+                        className="record-check"
+                        aria-pressed={done}
+                        aria-label={(done ? "Mark undone: " : "Mark done: ") + item.text}
+                        onClick={() => handleToggleCheckItem(item.id)}
+                      >
+                        {done ? (
+                          <CheckSquare size={18} aria-hidden="true" />
+                        ) : (
+                          <Square size={18} aria-hidden="true" />
+                        )}
+                      </button>
+                      <div className="inspector-row-main">
+                        <span className={"inspector-row-title" + (done ? " is-done" : "")}>
+                          {item.text}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="inspector-item-remove"
+                        aria-label={"Remove checklist item: " + item.text}
+                        onClick={() => handleRemoveCheckItem(item.id)}
+                      >
+                        <X size={15} aria-hidden="true" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Financni prehled zakazky */}
+          <section className="inspector-section" aria-labelledby="job-finance-heading">
+            <div className="inspector-section__head">
+              <div className="inspector-section__title-wrap">
+                <h3 id="job-finance-heading" className="inspector-section__title">
+                  Financials
+                </h3>
+              </div>
+            </div>
+
+            <div className="inspector-card">
+              <div className="inspector-stats-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+                <div className="inspector-stat">
+                  <span className="inspector-stat__label">Agreed budget</span>
+                  <span className="inspector-stat__value">
+                    {fin.price !== null ? money(fin.price) : "Not recorded"}
+                  </span>
+                </div>
+                <div className="inspector-stat">
+                  <span className="inspector-stat__label">Invoiced</span>
+                  <span className="inspector-stat__value">{money(fin.invoiced)}</span>
+                </div>
+                <div className="inspector-stat">
+                  <span className="inspector-stat__label">Paid</span>
+                  <span className="inspector-stat__value inspector-stat__value--accent">
+                    {money(fin.paid)}
+                  </span>
+                </div>
+                <div className="inspector-stat">
+                  <span className="inspector-stat__label">Remaining</span>
+                  <span
+                    className={
+                      "inspector-stat__value" +
+                      (remaining > 0 ? " inspector-stat__value--warning" : "")
+                    }
+                  >
+                    {fin.price !== null || fin.invoiced > 0 ? money(remaining) : "Not recorded"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="inspector-progress">
+                <div className="inspector-progress__meta">
+                  <span>Payment progress</span>
+                  <span className="inspector-progress__pct">
+                    {fin.progressPct !== null ? fin.progressPct + "%" : "Not recorded"}
+                  </span>
+                </div>
+                <div
+                  className="inspector-progress__track"
+                  role="progressbar"
+                  aria-label="Job payment progress"
+                  aria-valuenow={progressWidth}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className="inspector-progress__fill"
+                    style={{ width: progressWidth + "%" }}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Navazane terminy + rychle pridani */}
+          <section className="inspector-section" aria-labelledby="job-deadlines-heading">
+            <div className="inspector-section__head">
+              <div className="inspector-section__title-wrap">
+                <h3 id="job-deadlines-heading" className="inspector-section__title">
+                  Deadlines
+                </h3>
+                <span className="inspector-section__count">{jobDeadlines.length}</span>
+              </div>
+              {typeof onAddDeadline === "function" ? (
+                <div className="inspector-section__actions">
+                  <button
+                    type="button"
+                    className="inspector-btn inspector-btn--subtle"
+                    onClick={() => setAddingDeadline((prev) => !prev)}
+                  >
+                    <Plus size={14} aria-hidden="true" />
+                    <span>{addingDeadline ? "Cancel" : "Add deadline"}</span>
+                  </button>
+                </div>
+              ) : null}
+            </div>
+
+            {addingDeadline ? (
+              <form className="inspector-quick-form" onSubmit={handleCreateDeadline} noValidate>
+                <div className="inspector-quick-form__grid">
+                  <div className="inspector-quick-form__field inspector-quick-form__field--full">
+                    <label className="inspector-quick-form__label" htmlFor="job-dl-title">
+                      Title
+                    </label>
+                    <input
+                      id="job-dl-title"
+                      type="text"
+                      className="inspector-input"
+                      placeholder="Deliverable or milestone..."
+                      value={deadlineDraft.text}
+                      onChange={(e) =>
+                        setDeadlineDraft((prev) => ({ ...prev, text: e.target.value }))
+                      }
+                    />
+                    {deadlineErrors.text ? (
+                      <span className="form-error" role="alert">
+                        {deadlineErrors.text}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="inspector-quick-form__field">
+                    <label className="inspector-quick-form__label" htmlFor="job-dl-date">
+                      Due date
+                    </label>
+                    <input
+                      id="job-dl-date"
+                      type="date"
+                      className="inspector-input"
+                      value={deadlineDraft.deadline}
+                      onChange={(e) =>
+                        setDeadlineDraft((prev) => ({ ...prev, deadline: e.target.value }))
+                      }
+                    />
+                    {deadlineErrors.deadline ? (
+                      <span className="form-error" role="alert">
+                        {deadlineErrors.deadline}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="inspector-quick-form__field">
+                    <label className="inspector-quick-form__label" htmlFor="job-dl-prio">
+                      Priority
+                    </label>
+                    <select
+                      id="job-dl-prio"
+                      className="inspector-select"
+                      value={deadlineDraft.priorita}
+                      onChange={(e) =>
+                        setDeadlineDraft((prev) => ({ ...prev, priorita: e.target.value }))
+                      }
+                    >
+                      <option value="">None</option>
+                      <option value="1">1 - High</option>
+                      <option value="2">2 - This week</option>
+                      <option value="3">3 - Later</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="inspector-quick-form__actions">
+                  <button
+                    type="button"
+                    className="inspector-btn"
+                    onClick={() => setAddingDeadline(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className="inspector-btn inspector-btn--primary">
+                    Save deadline
+                  </button>
+                </div>
+              </form>
+            ) : null}
+
+            {jobDeadlines.length === 0 ? (
+              <div className="inspector-empty">No deadlines linked to this job.</div>
+            ) : (
+              <div className="inspector-list">
+                {jobDeadlines.map((d) => {
+                  const done = Boolean(d.hotovo);
+                  const due = daySlice(d.deadline || d.termin);
+                  const overdue = !done && Boolean(due) && due < today;
+                  const label = text(d.text || d.nazev || d.title).trim() || "Untitled deadline";
+                  return (
+                    <div className="inspector-list-row" key={d.id}>
+                      <button
+                        type="button"
+                        className="record-check"
+                        aria-pressed={done}
+                        aria-label={(done ? "Mark open: " : "Mark done: ") + label}
+                        onClick={() => onToggleDeadline && onToggleDeadline(d)}
+                      >
+                        {done ? (
+                          <CheckSquare size={18} aria-hidden="true" />
+                        ) : (
+                          <Square size={18} aria-hidden="true" />
+                        )}
+                      </button>
+                      <div className="inspector-row-main">
+                        <span className={"inspector-row-title" + (done ? " is-done" : "")}>
+                          {label}
+                        </span>
+                        <span className="inspector-row-sub">
+                          {due ? due : "No due date"}
+                        </span>
+                      </div>
+                      <span className="inspector-row-end">
+                        {done ? (
+                          <span className="record-badge record-badge--paid">Done</span>
+                        ) : overdue ? (
+                          <span className="record-badge record-badge--overdue">Overdue</span>
+                        ) : null}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Navazane faktury a platby */}
+          <section className="inspector-section" aria-labelledby="job-records-heading">
+            <div className="inspector-section__head">
+              <div className="inspector-section__title-wrap">
+                <h3 id="job-records-heading" className="inspector-section__title">
+                  Invoices &amp; Payments
+                </h3>
+                <span className="inspector-section__count">
+                  {jobInvoices.length + jobPayments.length}
+                </span>
+              </div>
+            </div>
+
+            {jobInvoices.length === 0 && jobPayments.length === 0 ? (
+              <div className="inspector-empty">No invoices or payments linked to this job.</div>
+            ) : (
+              <div className="inspector-list">
+                {jobInvoices.map((inv) => {
+                  const paid = isInvoicePaid(inv);
+                  const due = daySlice(inv.splatnost || inv.dueDate || inv.due);
+                  const overdue = !paid && Boolean(due) && due < today;
+                  return (
+                    <div className="inspector-list-row inspector-list-row--padded" key={"inv-" + inv.id}>
+                      <FileText size={16} aria-hidden="true" style={{ color: "var(--accent-blue)", flexShrink: 0 }} />
+                      <div className="inspector-row-main">
+                        <span className="inspector-row-title">{invoiceLabel(inv)}</span>
+                        <span className="inspector-row-sub">
+                          {paid
+                            ? "Paid" + (inv.zaplaceno ? " " + daySlice(inv.zaplaceno) : "")
+                            : due
+                              ? (overdue ? "Overdue " : "Due ") + due
+                              : "Unpaid invoice"}
+                        </span>
+                      </div>
+                      <span className="inspector-row-end">
+                        <span
+                          className={
+                            "record-badge " +
+                            (paid ? "record-badge--paid" : overdue ? "record-badge--overdue" : "")
+                          }
+                        >
+                          {paid ? "Paid" : overdue ? "Overdue" : "Unpaid"}
+                        </span>
+                        <strong>{money(Math.abs(safeAmount(inv)))}</strong>
+                      </span>
+                    </div>
+                  );
+                })}
+                {jobPayments.map((p) => {
+                  const expense = isExpensePayment(p);
+                  const paidAt = daySlice(p.zaplaceno || p.datum || p.date);
+                  return (
+                    <div className="inspector-list-row inspector-list-row--padded" key={"pay-" + p.id}>
+                      <Wallet size={16} aria-hidden="true" style={{ color: "var(--text-secondary)", flexShrink: 0 }} />
+                      <div className="inspector-row-main">
+                        <span className="inspector-row-title">{paymentLabel(p)}</span>
+                        <span className="inspector-row-sub">
+                          {paidAt || "No date"} {p.cislo ? " | Ref " + p.cislo : ""}
+                        </span>
+                      </div>
+                      <span
+                        className={
+                          "inspector-row-end " +
+                          (expense ? "record-amount--out" : "record-amount--in")
+                        }
+                      >
+                        {(expense ? "-" : "+") + money(Math.abs(safeAmount(p)))}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}
