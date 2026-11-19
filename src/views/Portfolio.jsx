@@ -67,8 +67,8 @@ export default function Portfolio() {
         </div>
       </section>
 
-      /* Prazdny stav resi potomek (PortfolioSummary), seznam se zobrazi jen
-         kdyz jsou nejake drzby. */
+      {/* Prazdny stav resi potomek (PortfolioSummary), seznam se zobrazi jen
+          kdyz jsou nejake drzby. */}
       {rows.length > 0 ? (
         <section className="app-section" aria-labelledby="portfolio-holdings-title">
           <div className="app-section-head">

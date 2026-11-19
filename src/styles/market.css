@@ -931,3 +931,121 @@
     max-height: calc(var(--s6, 72px) * 3);
   }
 }
+
+/* ------------------------------------------------------------------------- */
+/* D91 - doplneni chybejicich trid z auditu. Vse vychazi z design tokenu.    */
+/* Komentare cesky bez diakritiky, pouze ASCII, zadne zakazane pomlcky.       */
+/* ------------------------------------------------------------------------- */
+
+/* Kurzy fiat men: pevny sloupec, karta a mrizka hodnot. */
+.fiat-rates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1, 8px);
+  width: 100%;
+  padding: var(--s2, 16px);
+  background: var(--surface, #16161a);
+  border: 1px solid var(--border, #2a2a30);
+  border-radius: var(--radius-capsule, 999px);
+}
+
+.fiat-rates__title {
+  margin: 0;
+  color: var(--text, #ffffff);
+  font-size: calc(var(--font-root, 16px) * 1.125);
+  font-weight: 600;
+  line-height: var(--line-tight, 1.2);
+}
+
+.fiat-rates__date {
+  margin: 0;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: calc(var(--font-root, 16px) * 0.8125);
+  line-height: var(--line-base, 1.4);
+}
+
+.fiat-rates__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2, 16px);
+}
+
+.fiat-rates__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tichy pasek se zdrojem dat a casem posledni aktualizace. */
+.news-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1, 8px) var(--s2, 16px);
+  width: 100%;
+  padding: var(--s2, 16px);
+  color: var(--text-secondary, #a1a1aa);
+  font-size: calc(var(--font-root, 16px) * 0.8125);
+  line-height: var(--line-base, 1.4);
+}
+
+/* Prepinac notifikaci: tlacitko a textovy stav pod sebou. */
+.notification-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1, 8px);
+  min-height: var(--touch, 44px);
+}
+
+.notification-toggle__status {
+  margin: 0;
+  color: var(--text-secondary, #a1a1aa);
+  font-size: calc(var(--font-root, 16px) * 0.8125);
+  line-height: var(--line-base, 1.4);
+}
+
+/* Tlacitko v prepinaci ma zajisteny dotykovy cil 44 px. */
+.notification-toggle .app-nav-btn {
+  min-height: var(--touch, 44px);
+  min-width: var(--touch, 44px);
+}
+
+/* Sousedni tlacitka pro vypis radku do CSV a JSON. */
+.export-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2, 16px);
+}
+
+/* Tlacitka v exportu dodrzuji dotykovy cil 44 px. */
+.export-buttons .app-nav-btn {
+  min-height: var(--touch, 44px);
+  min-width: var(--touch, 44px);
+}
+
+/* Pohled screeneru: sekce filtru a vysledku s jednotnou mezerou. */
+.screener-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3, 24px);
+  width: 100%;
+  max-width: var(--content-max, 1440px);
+  margin: 0 auto;
+  padding: var(--s2, 16px);
+}
+
+/* Mala obrazovka: mensi vypln, obsah zustava cely a dosazitelny. */
+@media (max-width: 600px) {
+  .fiat-rates,
+  .news-strip,
+  .screener-view {
+    padding: var(--s1, 8px);
+  }
+
+  .fiat-rates__title {
+    font-size: var(--font-root, 16px);
+  }
+}

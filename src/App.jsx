@@ -106,7 +106,7 @@ function resolveMode(choice) {
 
 function currentRoute() {
   const hash = (window.location.hash || "").replace(/^#/, "");
-  if (ROUTES[hash]) return hash;
+  if (Object.prototype.hasOwnProperty.call(ROUTES, hash)) return hash;
   /* D88 - detail mince pouziva hash #coin/<id>, trasa je 'coin'. */
   if (hash.startsWith("coin/")) return "coin";
   return "dashboard";
