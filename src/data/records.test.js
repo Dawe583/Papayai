@@ -17,6 +17,8 @@ import {
   validatePromise,
   jobFields,
   addChecklistItem,
+  applyChecklistPreset,
+  CHECKLIST_PRESETS,
   toggleChecklistItem,
   removeChecklistItem,
   clientFields,
@@ -365,6 +367,17 @@ test("checklist helpery: pridani, prepnuti a odebrani bez mutace vstupu", () => 
   assert.equal(odebrano.length, 1);
   assert.equal(odebrano[0].text, "Kickoff call");
   assert.equal(removeChecklistItem(odebrano, "neexistuje"), odebrano);
+
+  assert.equal(CHECKLIST_PRESETS.length, 3);
+  const seeded = applyChecklistPreset(
+    [{ id: "x1", text: "  discovery & architecture scope  ", done: true }],
+    "web-launch"
+  );
+  assert.equal(seeded.length, 6);
+  assert.equal(seeded[0].done, true);
+  const repeated = applyChecklistPreset(seeded, "web-launch");
+  assert.equal(repeated.length, 6);
+  assert.equal(applyChecklistPreset(seeded, "unknown").length, 6);
 });
 
 test("clientFields: web jde do data.web, ostatni jsou sloupce klienti", () => {

@@ -16,7 +16,9 @@ import {
   X,
 } from "lucide-react";
 import {
+  CHECKLIST_PRESETS,
   addChecklistItem,
+  applyChecklistPreset,
   deadlineFields,
   localDate,
   removeChecklistItem,
@@ -284,6 +286,13 @@ export default function JobInspector({
     onUpdateJob(job.id, { checklist: next });
   };
 
+  const handleApplyPreset = (presetId) => {
+    const next = applyChecklistPreset(checklist, presetId);
+    if (next.length !== checklist.length) {
+      onUpdateJob(job.id, { checklist: next });
+    }
+  };
+
   const handleCreateDeadline = (event) => {
     event.preventDefault();
     const candidate = {
@@ -515,6 +524,28 @@ export default function JobInspector({
                   {chkStats.done} / {chkStats.total}
                 </span>
               </div>
+            </div>
+
+            <div className="inspector-presets" role="group" aria-label="Checklist presets">
+              {CHECKLIST_PRESETS.map((preset) => {
+                const existing = new Set(
+                  checklist.map((item) => text(item && item.text).trim().toLowerCase())
+                );
+                const fullyApplied = preset.items.every((label) =>
+                  existing.has(label.trim().toLowerCase())
+                );
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className="inspector-preset-pill"
+                    disabled={fullyApplied}
+                    onClick={() => handleApplyPreset(preset.id)}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
             </div>
 
             {chkStats.total > 0 ? (

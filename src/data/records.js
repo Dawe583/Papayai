@@ -197,6 +197,66 @@ export function removeChecklistItem(checklist, itemId) {
   return rows.filter((item) => Boolean(item) && String(item.id) !== target);
 }
 
+export const CHECKLIST_PRESETS = Object.freeze([
+  {
+    id: "web-launch",
+    label: "+ Web Launch",
+    items: [
+      "Discovery & architecture scope",
+      "Design system & responsive UI",
+      "Core implementation & CMS setup",
+      "Performance, accessibility & SEO check",
+      "DNS, SSL & production deploy",
+      "Client handover & post-launch QA",
+    ],
+  },
+  {
+    id: "ai-agent-build",
+    label: "+ AI Agent Build",
+    items: [
+      "Workflow mapping & prompt spec",
+      "Data sources & tool integrations",
+      "Guardrails & fallback handling",
+      "Evaluation dataset & accuracy test",
+      "Rate limits, logging & deployment",
+      "Team walkthrough & monitoring",
+    ],
+  },
+  {
+    id: "ux-seo-audit",
+    label: "+ UX & SEO Audit",
+    items: [
+      "Heuristic UX & funnel review",
+      "Mobile usability & touch targets",
+      "Core Web Vitals & speed trace",
+      "Technical SEO, schema & metadata",
+      "Prioritized action roadmap",
+    ],
+  },
+]);
+
+/* Prida profesni kroky ze sablony do checklistu bez duplicit a mutace vstupu. */
+export function applyChecklistPreset(checklist, presetId) {
+  const rows = seznam(checklist);
+  const preset = CHECKLIST_PRESETS.find((item) => item.id === presetId);
+  if (!preset) return [...rows];
+
+  const seen = new Set(
+    rows
+      .map((item) => orez(item && item.text).toLowerCase())
+      .filter(Boolean)
+  );
+  const additions = [];
+  for (const label of preset.items) {
+    const clean = orez(label);
+    const key = clean.toLowerCase();
+    if (!clean || seen.has(key)) continue;
+    seen.add(key);
+    additions.push({ id: newId(), text: clean, done: false });
+  }
+  return additions.length === 0 ? [...rows] : [...rows, ...additions];
+}
+
 /* Prevod overeneho vstupu formulare na sloupce tabulky zakazky vcetne
    dalsiKrok a checklist (0001_zaklad.sql). */
 export function jobFields(input, existingJob) {
