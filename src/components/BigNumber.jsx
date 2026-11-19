@@ -19,10 +19,20 @@ function formatValue(value) {
   return String(value);
 }
 
-export default function BigNumber({ value, label, hint, tone, icon: Icon }) {
+export default function BigNumber({
+  value,
+  label,
+  hint,
+  tone,
+  icon: Icon,
+  valueClassName = "",
+}) {
   const display = formatValue(value);
   const toneClass = TONE_CLASS[tone] || "";
   const cardClass = ["stat-card", toneClass].filter(Boolean).join(" ");
+  const valClass = ["stat-card__value app-big-number", valueClassName]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div className={cardClass}>
@@ -34,7 +44,7 @@ export default function BigNumber({ value, label, hint, tone, icon: Icon }) {
         ) : null}
         {label}
       </div>
-      <div className="stat-card__value app-big-number">{display}</div>
+      <div className={valClass}>{display}</div>
       {hint ? <div className="stat-card__hint">{hint}</div> : null}
     </div>
   );

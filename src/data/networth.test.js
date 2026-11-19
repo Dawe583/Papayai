@@ -57,9 +57,11 @@ test("computeUnifiedNetWorth: sums cash, unpaid active invoices, and crypto valu
   assert.equal(result.segments[0].key, "cash");
   assert.equal(result.segments[1].key, "receivables");
   assert.equal(result.segments[2].key, "crypto");
-  // Zadne zelene barvy v segmentech.
+  // Barvy segmentu vychazeji vyhradne ze semantickych CSS tokenu bez zelene.
   for (const seg of result.segments) {
-    assert.equal(/green|emerald|lime|teal/i.test(seg.color), false);
+    assert.ok(
+      ["var(--accent)", "var(--accent-2)", "var(--accent-violet)"].includes(seg.color)
+    );
   }
 });
 
