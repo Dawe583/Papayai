@@ -38,7 +38,7 @@ export default function IndicatorPanel({ prices }) {
   const rsiValue = latest(prices, rsi, PERIOD);
 
   return (
-    <div className="indicator-panel" style={PANEL_STYLE} aria-label="Technical indicators">
+    <div className="indicator-panel" style={PANEL_STYLE} role="group" aria-label="Technical indicators">
       <StatTile label="SMA 14" value={formatPrice(smaValue)} />
       <StatTile label="EMA 14" value={formatPrice(emaValue)} />
       <StatTile label="RSI 14" value={rsiText(rsiValue)} hint={rsiBand(rsiValue)} />
