@@ -94,7 +94,10 @@ function resolveMode(choice) {
 
 function currentRoute() {
   const hash = (window.location.hash || "").replace(/^#/, "");
-  return ROUTES[hash] ? hash : "dashboard";
+  if (ROUTES[hash]) return hash;
+  /* D88 - detail mince pouziva hash #coin/<id>, trasa je 'coin'. */
+  if (hash.startsWith("coin/")) return "coin";
+  return "dashboard";
 }
 
 function Shell() {
