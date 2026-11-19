@@ -1,0 +1,333 @@
+/* D96 - testy IndexedDB vrstvy, slouceni ulozist, StorageManager a App Badging API.
+   Jen node:test a node:assert/strict, zadne externi zavislosti. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  IDB_NAME,
+  IDB_VERSION,
+  IDB_STORE,
+  WORKSPACE_KEY,
+  readWorkspaceIDB,
+  writeWorkspaceIDB,
+  clearWorkspaceIDB,
+  reconcileWorkspace,
+  workspacesEqual,
+  requestPersistentStorage,
+  readStorageStatus,
+  computeAttentionCount,
+  syncAppBadge,
+} from "./idb.js";
+
+/* Jednoduche pametove IndexedDB pro testy v Node. */
+function vytvoritFakeIDB() {
+  const databases = new Map();
+
+  return {
+    databases,
+    open(name, version) {
+      const req = {
+        result: null,
+        onupgradeneeded: null,
+        onsuccess: null,
+        onerror: null,
+        onblocked: null,
+      };
+      queueMicrotask(() => {
+        let entry = databases.get(name);
+        const isNew = !entry || entry.version < version;
+        if (!entry) {
+          entry = { version, stores: new Map(), closed: false };
+          databases.set(name, entry);
+        } else {
+          entry.version = version;
+        }
+        const db = {
+          name,
+          version,
+          objectStoreNames: {
+            contains(storeName) {
+              return entry.stores.has(storeName);
+            },
+          },
+          createObjectStore(storeName) {
+            if (!entry.stores.has(storeName)) {
+              entry.stores.set(storeName, new Map());
+            }
+            return {};
+          },
+          transaction(storeName) {
+            if (!entry.stores.has(storeName)) {
+              throw new Error("Missing object store: " + storeName);
+            }
+            const map = entry.stores.get(storeName);
+            const tx = {
+              oncomplete: null,
+              onabort: null,
+              onerror: null,
+              objectStore() {
+                return {
+                  get(key) {
+                    const r = { result: undefined, onsuccess: null, onerror: null };
+                    queueMicrotask(() => {
+                      r.result = map.has(key) ? structuredClone(map.get(key)) : undefined;
+                      if (r.onsuccess) r.onsuccess();
+                      if (tx.oncomplete) tx.oncomplete();
+                    });
+                    return r;
+                  },
+                  put(val, key) {
+                    const r = { result: key, onsuccess: null, onerror: null };
+                    queueMicrotask(() => {
+                      map.set(key, structuredClone(val));
+                      if (r.onsuccess) r.onsuccess();
+                      if (tx.oncomplete) tx.oncomplete();
+                    });
+                    return r;
+                  },
+                  delete(key) {
+                    const r = { result: undefined, onsuccess: null, onerror: null };
+                    queueMicrotask(() => {
+                      map.delete(key);
+                      if (r.onsuccess) r.onsuccess();
+                      if (tx.oncomplete) tx.oncomplete();
+                    });
+                    return r;
+                  },
+                };
+              },
+            };
+            return tx;
+          },
+          close() {
+            entry.closed = true;
+          },
+        };
+        req.result = db;
+        if (isNew && req.onupgradeneeded) req.onupgradeneeded();
+        if (req.onsuccess) req.onsuccess();
+      });
+      return req;
+    },
+  };
+}
+
+test("IndexedDB: chybejici nebo vadne API vraci null/false bez vyjimky", async () => {
+  assert.equal(await readWorkspaceIDB(undefined), null);
+  assert.equal(await readWorkspaceIDB(null), null);
+  assert.equal(await writeWorkspaceIDB({ jobs: [] }, null), false);
+  assert.equal(await writeWorkspaceIDB(null, vytvoritFakeIDB()), false);
+  assert.equal(await clearWorkspaceIDB(undefined), false);
+
+  const throwingIdb = {
+    open() {
+      throw new Error("SecurityError");
+    },
+  };
+  assert.equal(await readWorkspaceIDB(throwingIdb), null);
+  assert.equal(await writeWorkspaceIDB({ jobs: [] }, throwingIdb), false);
+  assert.equal(await clearWorkspaceIDB(throwingIdb), false);
+
+  const erroringIdb = {
+    open() {
+      const req = { onerror: null, onsuccess: null, onupgradeneeded: null };
+      queueMicrotask(() => {
+        if (req.onerror) req.onerror();
+      });
+      return req;
+    },
+  };
+  assert.equal(await readWorkspaceIDB(erroringIdb), null);
+  assert.equal(await writeWorkspaceIDB({ jobs: [] }, erroringIdb), false);
+});
+
+test("IndexedDB: zapis, cteni a vymazani v papayai-db-v1 / kv / workspace", async () => {
+  const fake = vytvoritFakeIDB();
+  assert.equal(await readWorkspaceIDB(fake), null);
+
+  const sample = {
+    jobs: [{ id: "j1", nazev: "Design system", zmeneno: "2026-03-05T10:00:00.000Z" }],
+    invoices: [],
+    clients: [],
+    notes: [],
+    promises: [],
+    deadlines: [],
+    payments: [],
+  };
+
+  const okWrite = await writeWorkspaceIDB(sample, fake);
+  assert.equal(okWrite, true);
+  assert.equal(fake.databases.has(IDB_NAME), true);
+  assert.equal(fake.databases.get(IDB_NAME).version, IDB_VERSION);
+  assert.equal(fake.databases.get(IDB_NAME).stores.has(IDB_STORE), true);
+  assert.equal(fake.databases.get(IDB_NAME).stores.get(IDB_STORE).has(WORKSPACE_KEY), true);
+
+  const record = await readWorkspaceIDB(fake);
+  assert.ok(record);
+  assert.equal(typeof record.updatedAt, "string");
+  assert.deepEqual(record.data, sample);
+
+  const okClear = await clearWorkspaceIDB(fake);
+  assert.equal(okClear, true);
+  assert.equal(await readWorkspaceIDB(fake), null);
+});
+
+test("reconcileWorkspace: prvni start migruje data z localStorage kdyz IndexedDB je prazdne", () => {
+  const localCache = {
+    jobs: [{ id: "j1", nazev: "Migration job", zmeneno: "2026-03-01T10:00:00.000Z" }],
+    payments: [{ id: "p1", castka: 12000, zmeneno: "2026-03-01T10:00:00.000Z" }],
+  };
+  const merged = reconcileWorkspace(localCache, null);
+  assert.equal(merged.jobs.length, 1);
+  assert.equal(merged.jobs[0].nazev, "Migration job");
+  assert.equal(merged.payments.length, 1);
+  assert.deepEqual(merged.clients, []);
+  assert.deepEqual(merged.invoices, []);
+});
+
+test("reconcileWorkspace: obnovi data z IndexedDB po promazani localStorage a zachova novejsi zmeneno", () => {
+  const tOld = "2026-03-01T08:00:00.000Z";
+  const tMid = "2026-03-02T08:00:00.000Z";
+  const tNew = "2026-03-03T08:00:00.000Z";
+
+  const localCache = {
+    jobs: [
+      { id: "j1", nazev: "Newer in cache", zmeneno: tNew, smazano: false },
+      { id: "j2", nazev: "Older in cache", zmeneno: tOld, smazano: false },
+      { id: "j-local-only", nazev: "Only cache", zmeneno: tMid, smazano: false },
+    ],
+    notes: [],
+  };
+
+  const idbRecord = {
+    updatedAt: tNew,
+    data: {
+      jobs: [
+        { id: "j1", nazev: "Older in IDB", zmeneno: tMid, smazano: false },
+        { id: "j2", nazev: "Newer in IDB", zmeneno: tNew, smazano: false },
+        { id: "j-idb-only", nazev: "Only IDB", zmeneno: tOld, smazano: false },
+      ],
+      notes: [{ id: "n1", text: "Durable note", zmeneno: tMid, smazano: false }],
+    },
+  };
+
+  const merged = reconcileWorkspace(localCache, idbRecord);
+  const byId = new Map(merged.jobs.map((j) => [j.id, j]));
+  assert.equal(byId.get("j1").nazev, "Newer in cache");
+  assert.equal(byId.get("j2").nazev, "Newer in IDB");
+  assert.equal(byId.get("j-local-only").nazev, "Only cache");
+  assert.equal(byId.get("j-idb-only").nazev, "Only IDB");
+  assert.equal(merged.notes.length, 1);
+  assert.equal(merged.notes[0].text, "Durable note");
+});
+
+test("workspacesEqual: rozpozna shodny i odlisny stav pracovniho prostoru", () => {
+  const a = reconcileWorkspace({ jobs: [{ id: "j1", nazev: "A" }] }, null);
+  const b = reconcileWorkspace({ jobs: [{ id: "j1", nazev: "A" }] }, null);
+  const c = reconcileWorkspace({ jobs: [{ id: "j1", nazev: "B" }] }, null);
+  assert.equal(workspacesEqual(a, b), true);
+  assert.equal(workspacesEqual(a, c), false);
+});
+
+test("requestPersistentStorage a readStorageStatus: bezpecne volani i bez navigatoru", async () => {
+  assert.equal(await requestPersistentStorage(undefined), false);
+  assert.equal(await requestPersistentStorage({}), false);
+  assert.equal(
+    await requestPersistentStorage({
+      storage: {
+        persist: async () => true,
+      },
+    }),
+    true
+  );
+  assert.equal(
+    await requestPersistentStorage({
+      storage: {
+        persist: async () => {
+          throw new Error("Blocked");
+        },
+      },
+    }),
+    false
+  );
+
+  const emptyStatus = await readStorageStatus(undefined, undefined);
+  assert.deepEqual(emptyStatus, {
+    indexedDBAvailable: false,
+    persisted: null,
+    usageBytes: null,
+    quotaBytes: null,
+  });
+
+  const fullStatus = await readStorageStatus(
+    {
+      storage: {
+        persisted: async () => true,
+        estimate: async () => ({ usage: 2048, quota: 1048576 }),
+      },
+    },
+    vytvoritFakeIDB()
+  );
+  assert.deepEqual(fullStatus, {
+    indexedDBAvailable: true,
+    persisted: true,
+    usageBytes: 2048,
+    quotaBytes: 1048576,
+  });
+});
+
+test("computeAttentionCount: pocita jen zive nesplnene terminy a nezaplacene faktury pred dneskem", () => {
+  const today = "2026-03-10";
+  const data = {
+    deadlines: [
+      { id: "d1", text: "Overdue active", deadline: "2026-03-09", hotovo: false, smazano: false },
+      { id: "d2", text: "Due today", deadline: "2026-03-10", hotovo: false, smazano: false },
+      { id: "d3", text: "Overdue done", deadline: "2026-03-01", hotovo: true, smazano: false },
+      { id: "d4", text: "Overdue deleted", deadline: "2026-03-01", hotovo: false, smazano: true },
+      { id: "d5", text: "No date", deadline: null, hotovo: false, smazano: false },
+    ],
+    invoices: [
+      { id: "i1", stav: "unpaid", splatnost: "2026-03-01", smazano: false },
+      { id: "i2", status: "unpaid", splatnost: "2026-03-09T12:00:00Z", smazano: false },
+      { id: "i3", stav: "paid", splatnost: "2026-03-01", smazano: false },
+      { id: "i4", stav: "unpaid", splatnost: "2026-03-10", smazano: false },
+      { id: "i5", stav: "unpaid", splatnost: "2026-03-01", smazano: true },
+    ],
+  };
+
+  assert.equal(computeAttentionCount(data, today), 3);
+  assert.equal(computeAttentionCount(null, today), 0);
+});
+
+test("syncAppBadge: nastavuje a maze odznak ikony a pohlcuje chyby", async () => {
+  const calls = [];
+  const mockNav = {
+    setAppBadge(n) {
+      calls.push(["set", n]);
+      return Promise.resolve();
+    },
+    clearAppBadge() {
+      calls.push(["clear"]);
+      return Promise.resolve();
+    },
+  };
+
+  assert.equal(syncAppBadge(4, mockNav), true);
+  assert.equal(syncAppBadge(0, mockNav), true);
+  assert.equal(syncAppBadge(-2, mockNav), true);
+  assert.deepEqual(calls, [["set", 4], ["clear"], ["clear"]]);
+
+  assert.equal(syncAppBadge(3, undefined), false);
+  assert.equal(syncAppBadge(3, {}), false);
+
+  const rejectingNav = {
+    setAppBadge() {
+      return Promise.reject(new Error("NotAllowedError"));
+    },
+    clearAppBadge() {
+      throw new Error("Sync error");
+    },
+  };
+  assert.equal(syncAppBadge(2, rejectingNav), true);
+  assert.equal(syncAppBadge(0, rejectingNav), false);
+  await new Promise((r) => setTimeout(r, 10));
+});

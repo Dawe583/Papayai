@@ -16,6 +16,9 @@ import {
   validateDeadline,
   validatePromise,
   jobFields,
+  addChecklistItem,
+  toggleChecklistItem,
+  removeChecklistItem,
   clientFields,
   paymentFields,
   invoiceFields,
@@ -284,12 +287,84 @@ test("validateClient: jmeno je povinne", () => {
 
 test("jobFields: jen sloupce tabulky zakazky, typy jako v databazi", () => {
   const out = jobFields({ nazev: "  Web  ", klient: "k1", faze: "3", cena: " 12500 ", termin: "2026-06-01", cokoli: 1 });
-  assert.deepEqual(out, { nazev: "Web", klient: "k1", faze: 3, cena: 12500, termin: "2026-06-01" });
+  assert.deepEqual(out, {
+    nazev: "Web",
+    klient: "k1",
+    faze: 3,
+    cena: 12500,
+    termin: "2026-06-01",
+    dalsiKrok: null,
+    checklist: [],
+  });
 });
 
 test("jobFields: prazdne volitelne hodnoty jsou null", () => {
   const out = jobFields({ nazev: "Web", klient: "", faze: 0, cena: "", termin: "" });
-  assert.deepEqual(out, { nazev: "Web", klient: null, faze: 0, cena: null, termin: null });
+  assert.deepEqual(out, {
+    nazev: "Web",
+    klient: null,
+    faze: 0,
+    cena: null,
+    termin: null,
+    dalsiKrok: null,
+    checklist: [],
+  });
+});
+
+test("jobFields: normalizuje dalsiKrok a checklist a pri undefined zachova existingJob", () => {
+  const normalized = jobFields({
+    nazev: "App",
+    faze: 2,
+    dalsiKrok: "  Send wireframes  ",
+    checklist: [
+      { id: "c1", text: "  Discovery ", done: 1 },
+      { id: "", text: "Prototype", done: 0 },
+      { id: "c3", text: "   ", done: true },
+    ],
+  });
+  assert.equal(normalized.dalsiKrok, "Send wireframes");
+  assert.equal(normalized.checklist.length, 2);
+  assert.deepEqual(normalized.checklist[0], { id: "c1", text: "Discovery", done: true });
+  assert.match(normalized.checklist[1].id, /^local-/);
+  assert.equal(normalized.checklist[1].text, "Prototype");
+  assert.equal(normalized.checklist[1].done, false);
+
+  const preserved = jobFields(
+    { nazev: "App v2", faze: 3 },
+    { dalsiKrok: "QA review", checklist: [{ id: "c1", text: "Tests", done: true }] }
+  );
+  assert.equal(preserved.dalsiKrok, "QA review");
+  assert.deepEqual(preserved.checklist, [{ id: "c1", text: "Tests", done: true }]);
+
+  const cleared = jobFields(
+    { nazev: "App v2", faze: 3, dalsiKrok: "   ", checklist: [] },
+    { dalsiKrok: "QA review", checklist: [{ id: "c1", text: "Tests", done: true }] }
+  );
+  assert.equal(cleared.dalsiKrok, null);
+  assert.deepEqual(cleared.checklist, []);
+});
+
+test("checklist helpery: pridani, prepnuti a odebrani bez mutace vstupu", () => {
+  const puvodni = [{ id: "i1", text: "Brief", done: false }];
+  const sNovou = addChecklistItem(puvodni, "  Kickoff call  ");
+  assert.equal(puvodni.length, 1);
+  assert.equal(sNovou.length, 2);
+  assert.equal(sNovou[1].text, "Kickoff call");
+  assert.equal(sNovou[1].done, false);
+  assert.match(sNovou[1].id, /^local-/);
+
+  const prazdna = addChecklistItem(sNovou, "   ");
+  assert.equal(prazdna.length, 2);
+
+  const prepnuto = toggleChecklistItem(sNovou, "i1");
+  assert.equal(prepnuto[0].done, true);
+  assert.equal(sNovou[0].done, false);
+  assert.equal(toggleChecklistItem(sNovou, "neexistuje"), sNovou);
+
+  const odebrano = removeChecklistItem(prepnuto, "i1");
+  assert.equal(odebrano.length, 1);
+  assert.equal(odebrano[0].text, "Kickoff call");
+  assert.equal(removeChecklistItem(odebrano, "neexistuje"), odebrano);
 });
 
 test("clientFields: web jde do data.web, ostatni jsou sloupce klienti", () => {

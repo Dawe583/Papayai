@@ -14,6 +14,7 @@ import "./styles/sentiment.css";
 import "./styles/screener.css";
 import "./styles/compare.css";
 import "./styles/forms.css";
+import "./styles/inspector.css";
 import "./styles/responsive.css";
 import "./styles/animations.css";
 

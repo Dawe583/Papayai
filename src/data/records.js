@@ -146,16 +146,81 @@ export function validateClient(input) {
   return errors;
 }
 
-/* Prevod overeneho vstupu formulare na sloupce tabulky zakazky. */
-export function jobFields(input) {
+/* Normalizuje polozky checklistu zakazky a vynecha prazdne texty. */
+function normalizovatChecklist(list) {
+  if (!Array.isArray(list)) return [];
+  const items = [];
+  for (const item of list) {
+    if (!item || typeof item !== "object") continue;
+    const text = orez(item.text);
+    if (text === "") continue;
+    const idRaw = orez(item.id);
+    items.push({
+      id: idRaw || newId(),
+      text,
+      done: Boolean(item.done),
+    });
+  }
+  return items;
+}
+
+/* Prida novou polozku na konec checklistu zakazky bez mutace vstupu. */
+export function addChecklistItem(checklist, text) {
+  const rows = seznam(checklist);
+  const clean = orez(text);
+  if (clean === "") return [...rows];
+  return [
+    ...rows,
+    {
+      id: newId(),
+      text: clean,
+      done: false,
+    },
+  ];
+}
+
+/* Prepne priznak done u polozky checklistu podle id bez mutace vstupu. */
+export function toggleChecklistItem(checklist, itemId) {
+  const rows = seznam(checklist);
+  const target = String(itemId ?? "");
+  if (!rows.some((item) => item && String(item.id) === target)) return rows;
+  return rows.map((item) =>
+    item && String(item.id) === target ? { ...item, done: !Boolean(item.done) } : item
+  );
+}
+
+/* Odstrani polozku checklistu podle id bez mutace vstupu. */
+export function removeChecklistItem(checklist, itemId) {
+  const rows = seznam(checklist);
+  const target = String(itemId ?? "");
+  if (!rows.some((item) => item && String(item.id) === target)) return rows;
+  return rows.filter((item) => Boolean(item) && String(item.id) !== target);
+}
+
+/* Prevod overeneho vstupu formulare na sloupce tabulky zakazky vcetne
+   dalsiKrok a checklist (0001_zaklad.sql). */
+export function jobFields(input, existingJob) {
   const v = input || {};
   const cena = orez(v.cena);
+  const dalsiKrok =
+    v.dalsiKrok === undefined
+      ? existingJob && existingJob.dalsiKrok != null
+        ? textNeboNull(existingJob.dalsiKrok)
+        : null
+      : textNeboNull(v.dalsiKrok);
+  const checklist = Array.isArray(v.checklist)
+    ? normalizovatChecklist(v.checklist)
+    : v.checklist === undefined && existingJob && Array.isArray(existingJob.checklist)
+      ? existingJob.checklist.map((item) => (item && typeof item === "object" ? { ...item } : item))
+      : [];
   return {
     nazev: orez(v.nazev),
     klient: textNeboNull(v.klient),
     faze: Number(orez(v.faze)),
     cena: cena === "" ? null : Number(cena),
     termin: textNeboNull(v.termin),
+    dalsiKrok,
+    checklist,
   };
 }
 

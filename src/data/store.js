@@ -1,7 +1,24 @@
-/* D86 - React store. Supabase data + localStorage fallback pro offline. */
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+/* D86/D96 - React store. Supabase data + IndexedDB odolne uloziste + teplou
+   localStorage cache pro okamzite prvni vykresleni bez bliknuti. */
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { configured, load, currentUser } from "./client";
-import { createRecord, updateRecord as patchRecord, softDeleteRecord, mergeCollection } from "./records";
+import {
+  createRecord,
+  localDate,
+  updateRecord as patchRecord,
+  softDeleteRecord,
+  mergeCollection,
+} from "./records.js";
+import {
+  clearWorkspaceIDB,
+  computeAttentionCount,
+  readWorkspaceIDB,
+  reconcileWorkspace,
+  requestPersistentStorage,
+  syncAppBadge,
+  workspacesEqual,
+  writeWorkspaceIDB,
+} from "./idb.js";
 
 const StoreContext = createContext(null);
 
@@ -61,6 +78,37 @@ export function StoreProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
+  const persistRequested = useRef(false);
+  const resetEpoch = useRef(0);
+
+  const ulozitOdolne = (next, userWrite = true) => {
+    writeCache(next);
+    writeWorkspaceIDB(next);
+    if (userWrite && !persistRequested.current) {
+      persistRequested.current = true;
+      requestPersistentStorage();
+    }
+  };
+
+  /* D96 - asynchronni nacteni a slouceni s IndexedDB po prvnim vykresleni.
+     Automaticky premigruje existujici papayai-cache-v2 a zachova novejsi upravy. */
+  useEffect(() => {
+    let aktivni = true;
+    const epoch = resetEpoch.current;
+    readWorkspaceIDB().then((idbRecord) => {
+      if (!aktivni || resetEpoch.current !== epoch) return;
+      setData((prev) => {
+        const merged = reconcileWorkspace(prev, idbRecord);
+        const zmeneno = !workspacesEqual(prev, merged);
+        writeCache(merged);
+        writeWorkspaceIDB(merged);
+        return zmeneno ? merged : prev;
+      });
+    });
+    return () => {
+      aktivni = false;
+    };
+  }, []);
 
   const refresh = async () => {
     if (!configured) return;
@@ -80,7 +128,7 @@ export function StoreProvider({ children }) {
         for (const key of Object.keys(TABLES)) {
           next[key] = mergeCollection(prev[key], loaded[key]);
         }
-        writeCache(next);
+        ulozitOdolne(next, false);
         return next;
       });
     }
@@ -91,6 +139,13 @@ export function StoreProvider({ children }) {
     refresh();
   }, []);
 
+  /* D96 - pocet polozek po splatnosti a synchronizace odznaku ikony aplikace. */
+  const attentionCount = useMemo(() => computeAttentionCount(data, localDate()), [data]);
+
+  useEffect(() => {
+    syncAppBadge(attentionCount);
+  }, [data, attentionCount]);
+
   const notify = (message, tone = "info") => {
     setToast({ message, tone, at: Date.now() });
     /* D95 - casovac starsi zpravy nesmi predcasne schovat tu novejsi. */
@@ -98,8 +153,7 @@ export function StoreProvider({ children }) {
     toastTimer.current = window.setTimeout(() => setToast(null), 3600);
   };
 
-  /* D87 - mistni zapis poznamky. Supabase neni nakonfigurovan, takze
-     poznamka pretrva v localStorage. Zadne vymyslena data. */
+  /* D87/D96 - mistni zapis poznamky do localStorage i IndexedDB. */
   const addNote = (text) => {
     const trimmed = String(text || "").trim();
     if (!trimmed) return null;
@@ -107,19 +161,18 @@ export function StoreProvider({ children }) {
     const note = createRecord("notes", { text: trimmed, cas: now.toISOString() }, now);
     setData((prev) => {
       const next = { ...prev, notes: [note, ...(prev.notes || [])] };
-      writeCache(next);
+      ulozitOdolne(next, true);
       return next;
     });
     notify("Note saved", "success");
     return note;
   };
 
-  /* D95 - mistni zapisy do kolekci. Kazdy zmeni stav, zapise cache a oznami
-     vysledek. Supabase sync zatim neni, radky maji tvar tabulky pro upsert. */
+  /* D95/D96 - mistni zapisy do kolekci se zrcadlenim v localStorage i IndexedDB. */
   const zapsat = (collection, change) => {
     setData((prev) => {
       const next = { ...prev, [collection]: change(prev[collection] || []) };
-      writeCache(next);
+      ulozitOdolne(next, true);
       return next;
     });
   };
@@ -170,27 +223,31 @@ export function StoreProvider({ children }) {
 
   /* Obnoveni celeho mistniho uloziste z overene JSON zalohy. */
   const replaceAllData = (nextData) => {
+    resetEpoch.current += 1;
     const src = nextData && typeof nextData === "object" ? nextData : {};
     const next = { ...EMPTY };
     for (const key of Object.keys(EMPTY)) {
       next[key] = Array.isArray(src[key]) ? src[key] : [];
     }
     setData(next);
-    writeCache(next);
+    ulozitOdolne(next, true);
     notify("Backup restored", "success");
     return next;
   };
 
   /* Vymazani vsech mistnich zaznamu po potvrzeni uzivatelem. */
   const clearAllData = () => {
+    resetEpoch.current += 1;
     const cleared = { ...EMPTY };
     setData(cleared);
     writeCache(cleared);
+    clearWorkspaceIDB();
     notify("Workspace cleared", "success");
   };
 
   const value = {
     data,
+    attentionCount,
     user,
     loading,
     toast,
