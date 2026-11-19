@@ -104,6 +104,11 @@
   --section-gap: var(--s4);
   --stat-min-h: 116px;
 
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --font-body: var(--font-sans);
+  --font-display: var(--font-sans);
+  --font-numeric: inherit;
   --font-root: clamp(15px, 0.35vw + 14px, 17px);
   --font-title: clamp(1.75rem, 1.1vw + 1.45rem, 2.125rem);
   --font-section: clamp(1.2rem, 0.5vw + 1.08rem, 1.45rem);
@@ -197,7 +202,7 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-body);
   font-size: var(--font-root);
   color: var(--text);
   background: var(--bg);

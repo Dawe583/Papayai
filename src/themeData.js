@@ -11,6 +11,7 @@ export const DEFAULT_APPEARANCE = Object.freeze({
   surface: "glass",
   corners: "apple",
   density: "comfortable",
+  font: "apple",
 });
 
 export const MODE_OPTIONS = [
@@ -34,6 +35,12 @@ export const CORNER_OPTIONS = [
 export const DENSITY_OPTIONS = [
   { id: "comfortable", label: "Comfortable", hint: "Standard breathing room" },
   { id: "compact", label: "Compact Pro", hint: "Tighter padding for dense data" },
+];
+
+export const FONT_OPTIONS = [
+  { id: "apple", label: "Apple Sans", hint: "Native SF Pro & system sans" },
+  { id: "editorial", label: "Editorial", hint: "Serif headings with clean sans body" },
+  { id: "terminal", label: "Terminal", hint: "Quant monospace numbers & headings" },
 ];
 
 export const PALETTES = [
@@ -462,9 +469,14 @@ const VALID_PALETTES = new Set(PALETTES.map((p) => p.id));
 const VALID_SURFACES = new Set(SURFACE_OPTIONS.map((o) => o.id));
 const VALID_CORNERS = new Set(CORNER_OPTIONS.map((o) => o.id));
 const VALID_DENSITIES = new Set(DENSITY_OPTIONS.map((o) => o.id));
+const VALID_FONTS = new Set(FONT_OPTIONS.map((o) => o.id));
 
 const systemFont =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+const editorialDisplayFont =
+  'Georgia, "Iowan Old Style", "Palatino Linotype", serif';
+const terminalMonoFont =
+  'ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace';
 
 function getStorage(storage) {
   if (storage) return storage;
@@ -494,6 +506,7 @@ export function normalizeAppearance(raw, legacyMode) {
     density: VALID_DENSITIES.has(input.density)
       ? input.density
       : DEFAULT_APPEARANCE.density,
+    font: VALID_FONTS.has(input.font) ? input.font : DEFAULT_APPEARANCE.font,
   };
 }
 
@@ -588,6 +601,7 @@ export function applyAppearanceToDom(appearance, doc, targetWindow) {
     root.setAttribute("data-surface", normalized.surface);
     root.setAttribute("data-corners", normalized.corners);
     root.setAttribute("data-density", normalized.density);
+    root.setAttribute("data-font", normalized.font);
   }
 
   if (targetDoc && typeof targetDoc.querySelector === "function") {
@@ -623,6 +637,19 @@ export function buildAppThemeOptions(resolvedMode = "dark", appearance = DEFAULT
     normalized.corners === "sharp" ? 4 : normalized.corners === "soft" ? 16 : 12;
   const buttonRadius = normalized.corners === "sharp" ? 6 : 999;
 
+  const isEditorial = normalized.font === "editorial";
+  const isTerminal = normalized.font === "terminal";
+  const bodyFont = systemFont;
+  const headingFont = isEditorial
+    ? editorialDisplayFont
+    : isTerminal
+      ? terminalMonoFont
+      : systemFont;
+  const headingStyle =
+    isEditorial || isTerminal
+      ? { fontFamily: headingFont, letterSpacing: isEditorial ? "-0.015em" : "-0.02em" }
+      : undefined;
+
   return {
     palette: {
       mode: modeKey,
@@ -641,7 +668,17 @@ export function buildAppThemeOptions(resolvedMode = "dark", appearance = DEFAULT
     shape: { borderRadius: baseRadius },
     spacing: 8,
     typography: {
-      fontFamily: systemFont,
+      fontFamily: bodyFont,
+      ...(headingStyle
+        ? {
+            h1: headingStyle,
+            h2: headingStyle,
+            h3: headingStyle,
+            h4: headingStyle,
+            h5: headingStyle,
+            h6: headingStyle,
+          }
+        : {}),
       button: { textTransform: "none", fontWeight: 600, letterSpacing: "-0.01em" },
     },
     components: {
