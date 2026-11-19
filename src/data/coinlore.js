@@ -3,6 +3,13 @@
 
 const BASE = "https://api.coinlore.net/api/tickers/";
 
+/* Bezpecne cislo: prazdny text a NaN/Infinity vedou na null, ne na NaN. */
+function num(v) {
+  if (v === "" || v === null || v === undefined) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
 /* Stazeni trhu a prevedeni zaznamu na tvar odpovidajici CoinGecko /coins/markets. */
 export async function fetchCoinLoreMarkets(limit = 50) {
   let raw;
@@ -15,20 +22,21 @@ export async function fetchCoinLoreMarkets(limit = 50) {
   }
   if (!raw || !Array.isArray(raw.data)) return [];
   return raw.data.map((r) => ({
-    id: "coinlore-" + r.id,
+    id: String(r.id),
     symbol: r.symbol ?? null,
     name: r.name ?? null,
-    current_price: Number(r.price_usd),
-    market_cap: Number(r.market_cap_usd),
-    market_cap_rank: Number(r.rank),
-    total_volume: Number(r.volume24),
-    price_change_percentage_24h: Number(r.percent_change_24h),
-    price_change_percentage_7d_in_currency: Number(r.percent_change_7d),
+    current_price: num(r.price_usd),
+    market_cap: num(r.market_cap_usd),
+    market_cap_rank: num(r.rank),
+    total_volume: num(r.volume24),
+    price_change_percentage_24h: num(r.percent_change_24h),
+    price_change_percentage_7d_in_currency: num(r.percent_change_7d),
     sparkline_in_7d: { price: [] },
     image: null,
     ath: null,
     ath_change_percentage: null,
-    circulating_supply: Number(r.msupply) || null,
+    circulating_supply: num(r.csupply),
+    max_supply: num(r.msupply),
   }));
 }
 
