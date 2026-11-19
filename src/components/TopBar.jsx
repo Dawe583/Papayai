@@ -1,6 +1,6 @@
 /* D95 - Horni sklenena lista s nadpisem sekce, Spotlight hledanim a 1-tap prepnutim tematu.
    Bez odstraneneho tlacitka Capture. UI anglicky, komentare cesky bez diakritiky. */
-import { Moon, Search, Sun } from "lucide-react";
+import { Eye, EyeOff, Moon, Search, Sun } from "lucide-react";
 import { writeAppearance } from "../themeData";
 
 /* Volitelny uzivatel: zobrazit pouze pole, ktera skutecne prisla v propu. */
@@ -32,6 +32,8 @@ export default function TopBar({
   onSearch,
   mode = "dark",
   onToggleTheme,
+  privacy = false,
+  onTogglePrivacy,
   user,
 }) {
   const isLight = mode === "light";
@@ -66,6 +68,21 @@ export default function TopBar({
           <kbd className="app-search-pill__kbd" aria-hidden="true">
             &#8984;K
           </kbd>
+        </button>
+
+        <button
+          type="button"
+          className={"app-icon-btn" + (privacy ? " is-active" : "")}
+          aria-pressed={privacy}
+          aria-label={privacy ? "Disable privacy mode (P)" : "Enable privacy mode (P)"}
+          title={privacy ? "Privacy mode on (P)" : "Privacy mode off (P)"}
+          onClick={onTogglePrivacy}
+        >
+          {privacy ? (
+            <EyeOff size={18} aria-hidden="true" />
+          ) : (
+            <Eye size={18} aria-hidden="true" />
+          )}
         </button>
 
         <button

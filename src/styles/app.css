@@ -343,6 +343,22 @@
   background: var(--surface-3);
 }
 
+.app-icon-btn.is-active {
+  border-color: var(--accent-border, var(--accent));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Globalni Privacy Mode (klavesa P): rozmazani castek bez odhaleni pri najeti. */
+[data-privacy="true"] .money-value,
+[data-privacy="true"] .kpi-amount,
+[data-privacy="true"] .networth-amount {
+  filter: blur(9px);
+  user-select: none;
+  -webkit-user-select: none;
+  transition: filter 180ms ease;
+}
+
 /* Obsah a mrizka */
 .app-content {
   flex: 1 1 auto;
@@ -705,6 +721,9 @@
 @media (prefers-reduced-motion: reduce) {
   .app-skeleton { animation: none; }
   .app-card--glow { transition: none; }
+  [data-privacy="true"] .money-value,
+  [data-privacy="true"] .kpi-amount,
+  [data-privacy="true"] .networth-amount { transition: none; }
 }
 
 /* Chybova hranice - obrazovka pri neocekavane chybe vykresleni */

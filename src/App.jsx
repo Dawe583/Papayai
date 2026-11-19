@@ -247,13 +247,76 @@ function activeRows(list) {
   return Array.isArray(list) ? list.filter((row) => row && !row.smazano) : [];
 }
 
+const PRIVACY_KEY = "papayai-privacy-v1";
+
+function readPrivacy() {
+  try {
+    return localStorage.getItem(PRIVACY_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+function writePrivacy(nextOn) {
+  try {
+    localStorage.setItem(PRIVACY_KEY, nextOn ? "on" : "off");
+  } catch {
+    /* private mode - jen pamet */
+  }
+}
+
+function applyPrivacyToDom(nextOn) {
+  if (typeof document === "undefined" || !document.documentElement) return;
+  if (nextOn) document.documentElement.setAttribute("data-privacy", "true");
+  else document.documentElement.removeAttribute("data-privacy");
+}
+
+function isEditableTarget(target) {
+  if (!target || typeof target !== "object") return false;
+  const tag = typeof target.tagName === "string" ? target.tagName.toUpperCase() : "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (target.isContentEditable) return true;
+  if (typeof target.closest === "function") {
+    return Boolean(
+      target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]')
+    );
+  }
+  return false;
+}
+
 function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
   const [route, setRoute] = useState(currentRoute);
   const [menuOpen, setMenuOpen] = useState(false);
   const [cmdkOpen, setCmdkOpen] = useState(false);
   const [navIntent, setNavIntent] = useState(null);
+  const [privacy, setPrivacy] = useState(readPrivacy);
   const { data, toast, user } = useStore();
   const market = useMarket();
+
+  const togglePrivacy = useCallback(() => {
+    setPrivacy((prev) => {
+      const next = !prev;
+      writePrivacy(next);
+      applyPrivacyToDom(next);
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    applyPrivacyToDom(privacy);
+  }, [privacy]);
+
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (!event || event.key === PRIVACY_KEY) {
+        const next = readPrivacy();
+        setPrivacy(next);
+        applyPrivacyToDom(next);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   const clearIntent = useCallback(() => setNavIntent(null), []);
 
@@ -274,18 +337,30 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  /* Klavesova zkratka Cmd+K / Ctrl+K otevira globalni Spotlight CommandPalette. */
+  /* Klavesove zkratky: Cmd+K / Ctrl+K otevira Spotlight, P prepina Privacy Mode. */
   useEffect(() => {
     const onKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === "k") {
         event.preventDefault();
         setMenuOpen(false);
         setCmdkOpen((prev) => !prev);
+        return;
+      }
+      if (
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        String(event.key).toLowerCase() === "p" &&
+        !cmdkOpen &&
+        !isEditableTarget(event.target)
+      ) {
+        event.preventDefault();
+        togglePrivacy();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [cmdkOpen, togglePrivacy]);
 
   /* Zive pocty ze skutecnych poli store.data a marketStore, zadna falesna cisla. */
   const counts = useMemo(() => {
@@ -344,6 +419,8 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
           onSearch={openCmdk}
           mode={mode}
           onToggleTheme={handleQuickThemeToggle}
+          privacy={privacy}
+          onTogglePrivacy={togglePrivacy}
           user={user}
         />
         <main className="app-content" data-view={route}>
@@ -351,6 +428,9 @@ function Shell({ mode, appearance, onSetThemeChoice, onSetPalette }) {
             intent={navIntent}
             onConsumeIntent={clearIntent}
             onNavigate={go}
+            onOpenSpotlight={openCmdk}
+            privacy={privacy}
+            onTogglePrivacy={togglePrivacy}
           />
         </main>
       </div>
