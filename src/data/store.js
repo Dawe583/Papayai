@@ -74,6 +74,21 @@ export function StoreProvider({ children }) {
     window.setTimeout(() => setToast(null), 3600);
   };
 
+  /* D87 - mistni zapis poznamky. Supabase neni nakonfigurovan, takze
+     poznamka pretrva v localStorage. Zadne vymyslena data. */
+  const addNote = (text) => {
+    const trimmed = String(text || "").trim();
+    if (!trimmed) return null;
+    const note = { id: "local-" + Date.now(), text: trimmed, cas: new Date().toISOString() };
+    setData((prev) => {
+      const next = { ...prev, notes: [note, ...(prev.notes || [])] };
+      writeCache(next);
+      return next;
+    });
+    notify("Note saved", "success");
+    return note;
+  };
+
   const value = {
     data,
     user,
@@ -82,6 +97,7 @@ export function StoreProvider({ children }) {
     configured,
     refresh,
     notify,
+    addNote,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

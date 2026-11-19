@@ -1,0 +1,36 @@
+# Papayai
+
+Osobní pracovní dashboard jako PWA. Jedno místo pro práci i peníze: zakázky (jobs), cash a peněžní tok, runway, klienti, poznámky, sliby, termíny a crypto.
+
+## Technologie
+
+React 18, Material UI 6 (MUI), Supabase JS, lucide-react a esbuild. Statický výstup bez serveru.
+
+## Build
+
+```
+npm install
+npm run build
+```
+
+Výstup: `dist/index.html`, `dist/app.js`, `dist/app.css`. Vývojový režim: `npm run dev` (watch).
+
+## Nasazení
+
+Vercel Git integrace, produkce běží na `dsakapp.vercel.app`. Ruční nasazení: `npm run deploy` (`vercel --prod`).
+
+## Konfigurace
+
+Proměnné `VITE_SUPABASE_URL` a `VITE_SUPABASE_ANON_KEY` se předávají v čase buildu přes `define` v `build.mjs`. Bez nich aplikace běží v lokálním režimu bez dat, prázdné tabulky, žádná vymyšlená data.
+
+## Data
+
+Supabase je jediný zdroj dat. localStorage slouží jen jako cache (`papayai-cache-v2`) pro offline režim. Aplikace netvoří ukázková ani vymyšlená data.
+
+## Design
+
+Inspirace D87 Whoop/Fomo. Specifikace v `docs/28-d87-design.md`.
+
+## Konvence
+
+UI je anglické, komentáře ve zdrojovém kódu české. Zakázané pomlčky (U+2010 až U+2015, U+2212) a znaky CJK se v kódu nepoužívají.

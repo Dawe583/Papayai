@@ -1,0 +1,10 @@
+/* D87 - barrel export vsech pohledu. */
+export { default as Dashboard } from "./Dashboard";
+export { default as Jobs } from "./Jobs";
+export { default as Cash } from "./Cash";
+export { default as Clients } from "./Clients";
+export { default as Capture } from "./Capture";
+export { default as Search } from "./Search";
+export { default as Settings } from "./Settings";
+export { default as Activity } from "./Activity";
+export { default as Insights } from "./Insights";
