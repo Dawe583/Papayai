@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ThemeProvider, CssBaseline } from "@mui/material";
 import { theme, lightTheme } from "./theme";
 import { StoreProvider, useStore } from "./data/store";
+import { MarketProvider } from "./data/marketStore";
 import {
   LayoutDashboard,
   BriefcaseBusiness,
@@ -14,6 +15,9 @@ import {
   Settings,
   Activity as ActivityIcon,
   ChartNoAxesCombined,
+  TrendingUp,
+  Coins,
+  ArrowLeftRight,
 } from "lucide-react";
 
 import { TabBar, TopBar, Sidebar, Toast } from "./components";
@@ -26,6 +30,10 @@ import SearchView from "./views/Search";
 import SettingsView from "./views/Settings";
 import ActivityView from "./views/Activity";
 import InsightsView from "./views/Insights";
+import Markets from "./views/Markets";
+import CoinDetail from "./views/CoinDetail";
+import WatchlistView from "./views/WatchlistView";
+import ConverterView from "./views/ConverterView";
 
 /* Mapa tras: titulek, ikona a komponenta obrazovky. */
 const ROUTES = {
@@ -38,15 +46,20 @@ const ROUTES = {
   settings: { title: "Settings", icon: Settings, view: SettingsView },
   activity: { title: "Activity", icon: ActivityIcon, view: ActivityView },
   insights: { title: "Insights", icon: ChartNoAxesCombined, view: InsightsView },
+  markets: { title: "Markets", icon: TrendingUp, view: Markets },
+  watchlist: { title: "Watchlist", icon: Coins, view: WatchlistView },
+  converter: { title: "Converter", icon: ArrowLeftRight, view: ConverterView },
+  /* Detail mince se ridi hash #coin/<id>, tato polozka jen brani fallbacku. */
+  coin: { title: "Coin detail", icon: TrendingUp, view: CoinDetail },
 };
 
 /* Bocni panel neobsahuje capture, to je akcni tlacitko. */
-const SIDEBAR_TABS = ["dashboard", "jobs", "cash", "clients", "activity", "insights", "search", "settings"].map(
+const SIDEBAR_TABS = ["dashboard", "jobs", "cash", "clients", "activity", "insights", "markets", "watchlist", "converter", "search", "settings"].map(
   (key) => ({ key, title: ROUTES[key].title, icon: ROUTES[key].icon })
 );
 
 /* Dalsi polozky v mobilni liste, ktere se vejdou az do menu. */
-const MORE_TABS = ["clients", "search", "activity", "insights", "settings"].map((key) => ({
+const MORE_TABS = ["clients", "search", "activity", "insights", "markets", "watchlist", "converter", "settings"].map((key) => ({
   key,
   title: ROUTES[key].title,
   icon: ROUTES[key].icon,
@@ -161,7 +174,9 @@ export default function App() {
     <ThemeProvider theme={mode === "light" ? lightTheme : theme}>
       <CssBaseline />
       <StoreProvider>
-        <Shell />
+        <MarketProvider>
+          <Shell />
+        </MarketProvider>
       </StoreProvider>
     </ThemeProvider>
   );
