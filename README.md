@@ -2,6 +2,14 @@
 
 Osobní pracovní dashboard jako PWA. Jedno místo pro práci i peníze: zakázky (jobs), cash a peněžní tok, runway, klienti, poznámky, sliby, termíny a crypto.
 
+## Obrazovky
+
+17 tras: Dashboard, Jobs, Cash, Clients, Capture, Search, Settings, Activity, Insights, Markets, Watchlist, Converter, Portfolio, Screener, Compare, Trends a detail mince.
+
+### Market tracker (D88 a D89)
+
+Trhy z veřejného CoinGecko API bez klíče: 50 mincí, globální statistiky, historický graf, heatmapa, trending coiny, kategorie a sentiment (Fear and Greed z alternative.me). Technické ukazatele SMA, EMA, RSI, lineární trend a volatilita se počítají z reálné historie cen. Screener filtruje mince podle tržní kapitalizace, objemu a změny. Portfolio počítá P and L z vlastních držeb v localStorage. Konvertor převádí mezi mincemi a fiat měnami (kurzy z Frankfurter API). Cenové alerty a watchlist se ukládají v localStorage. Export do CSV a JSON.
+
 ## Technologie
 
 React 18, Material UI 6 (MUI), Supabase JS, lucide-react a esbuild. Statický výstup bez serveru.
