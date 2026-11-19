@@ -16,12 +16,21 @@ import {
   ChevronRight,
   CircleAlert,
   FileText,
+  Pin,
+  PinOff,
   Plus,
+  Search,
   Square,
   StickyNote,
 } from "lucide-react";
 import { useStore } from "../data/store";
-import { localDate } from "../data/records";
+import {
+  isNotePinned,
+  localDate,
+  noteToDeadlinePayload,
+  sortAndFilterNotes,
+  toggleNotePinPatch,
+} from "../data/records";
 import {
   TASK_FILTERS,
   countDeadlineFilters,
@@ -100,15 +109,6 @@ function raditSliby(a, b) {
   return 0;
 }
 
-function raditPoznamky(a, b) {
-  const ta = Date.parse((a && (a.cas || a.zmeneno)) || "");
-  const tb = Date.parse((b && (b.cas || b.zmeneno)) || "");
-  if (Number.isFinite(ta) && Number.isFinite(tb)) return tb - ta;
-  if (Number.isFinite(ta)) return -1;
-  if (Number.isFinite(tb)) return 1;
-  return 0;
-}
-
 function NoteDialog({ note, onSave, onDelete, onClose }) {
   const [value, setValue] = useState(() => nazevPoznamky(note));
   const [submitted, setSubmitted] = useState(false);
@@ -179,7 +179,7 @@ function NoteDialog({ note, onSave, onDelete, onClose }) {
 }
 
 export default function Tasks({ intent, onConsumeIntent }) {
-  const { data, addNote, addRecord, updateRecord, removeRecord } = useStore();
+  const { data, addNote, addRecord, updateRecord, removeRecord, notify } = useStore();
   const [tab, setTab] = useState("Deadlines");
   const [deadlineFilter, setDeadlineFilter] = useState("open");
   const [promiseFilter, setPromiseFilter] = useState("Open");
@@ -187,6 +187,7 @@ export default function Tasks({ intent, onConsumeIntent }) {
   const [promiseForm, setPromiseForm] = useState(null);
   const [editingNote, setEditingNote] = useState(null);
   const [noteDraft, setNoteDraft] = useState("");
+  const [noteQuery, setNoteQuery] = useState("");
   const [noteError, setNoteError] = useState("");
   const [quickTitle, setQuickTitle] = useState("");
   const [quickDate, setQuickDate] = useState("");
@@ -271,7 +272,22 @@ export default function Tasks({ intent, onConsumeIntent }) {
     return serazene;
   }, [promises, promiseFilter]);
 
-  const serazenePoznamky = useMemo(() => [...notes].sort(raditPoznamky), [notes]);
+  const viditelnePoznamky = useMemo(
+    () => sortAndFilterNotes(notes, noteQuery),
+    [notes, noteQuery]
+  );
+
+  const prepnoutPripnuti = (note) => {
+    if (!note || !note.id) return;
+    updateRecord("notes", note.id, toggleNotePinPatch(note));
+  };
+
+  const prevestNaTermin = (note) => {
+    const payload = noteToDeadlinePayload(note);
+    if (!payload) return;
+    addRecord("deadlines", payload);
+    notify("Converted note to task", "success");
+  };
 
   const prepnoutHotovo = (ukol) => {
     if (!ukol || !ukol.id) return;
@@ -652,10 +668,34 @@ export default function Tasks({ intent, onConsumeIntent }) {
 
       {tab === "Notes" ? (
         <section className="app-section" aria-labelledby="notes-heading">
-          <div className="app-section-head">
+          <div className="app-section-head record-head">
             <h2 id="notes-heading">
               <StickyNote size={20} aria-hidden="true" /> Notes
             </h2>
+            <div className="record-head__tools">
+              <label
+                className="app-nav-btn"
+                style={{ width: "auto", flex: "0 1 260px", gap: 8, border: "1px solid var(--separator)" }}
+              >
+                <Search size={18} aria-hidden="true" />
+                <input
+                  type="text"
+                  value={noteQuery}
+                  onChange={(e) => setNoteQuery(e.target.value)}
+                  aria-label="Filter notes"
+                  placeholder="Filter notes"
+                  style={{
+                    flex: "1 1 auto",
+                    minWidth: 0,
+                    border: 0,
+                    background: "transparent",
+                    color: "inherit",
+                    font: "inherit",
+                    outline: "none",
+                  }}
+                />
+              </label>
+            </div>
           </div>
 
           <Card>
@@ -689,34 +729,72 @@ export default function Tasks({ intent, onConsumeIntent }) {
           </Card>
 
           <div className="app-section">
-            {serazenePoznamky.length === 0 ? (
+            {notes.length === 0 ? (
               <EmptyState
                 title="No notes yet."
                 detail="Saved workspace notes will appear here."
                 icon={StickyNote}
               />
+            ) : viditelnePoznamky.length === 0 ? (
+              <EmptyState
+                title="No matching notes."
+                detail="Try a different search."
+                icon={Search}
+              />
             ) : (
               <div className="app-list">
-                {serazenePoznamky.map((n, i) => {
+                {viditelnePoznamky.map((n, i) => {
                   const obsah = nazevPoznamky(n) || "Untitled note";
                   const datumText = den(n.cas || n.zmeneno) || "Saved";
+                  const pinned = isNotePinned(n);
                   return (
-                    <button
-                      type="button"
-                      className="app-list-item record-row"
-                      key={n.id || i}
-                      onClick={() => setEditingNote(n)}
-                      aria-label={"Edit note: " + obsah}
-                    >
-                      <span className="app-list-main record-row__grid record-row__grid--client">
-                        <span className="record-row__name">{obsah}</span>
-                        <span className="app-kpi-hint record-row__contact" />
-                        <span className="app-list-value record-row__city record-row__end">
-                          {datumText}
+                    <div className="app-list-item record-item" key={n.id || i}>
+                      <button
+                        type="button"
+                        className={"record-check note-pin-btn" + (pinned ? " is-pinned" : "")}
+                        aria-pressed={pinned}
+                        aria-label={(pinned ? "Unpin note: " : "Pin note: ") + obsah}
+                        title={pinned ? "Unpin note" : "Pin note"}
+                        onClick={() => prepnoutPripnuti(n)}
+                      >
+                        {pinned ? (
+                          <PinOff size={18} aria-hidden="true" />
+                        ) : (
+                          <Pin size={18} aria-hidden="true" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        className="record-row record-row--embedded"
+                        onClick={() => setEditingNote(n)}
+                        aria-label={"Edit note: " + obsah}
+                      >
+                        <span className="app-list-main record-row__grid record-row__grid--client">
+                          <span className="record-row__name record-row__title-group">
+                            <span className="record-row__title-text">{obsah}</span>
+                            {pinned ? (
+                              <span className="note-pin-badge">
+                                <Pin size={11} aria-hidden="true" />
+                                <span>Pinned</span>
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="app-kpi-hint record-row__contact" />
+                          <span className="app-list-value record-row__city record-row__end">
+                            {datumText}
+                          </span>
                         </span>
-                      </span>
-                      <ChevronRight size={16} aria-hidden="true" />
-                    </button>
+                        <ChevronRight size={16} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className="record-action"
+                        aria-label={"Convert note to task: " + obsah}
+                        onClick={() => prevestNaTermin(n)}
+                      >
+                        -&gt; Task
+                      </button>
+                    </div>
                   );
                 })}
               </div>
